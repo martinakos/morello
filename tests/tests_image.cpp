@@ -22,6 +22,7 @@
 
 
 #include "ct_image.h"
+#include "ct_screen_scale.h"
 #include "ct_text_iter_util.h"
 #include "tests_common.h"
 
@@ -201,3 +202,23 @@ TEST(MiscUtilsGroup, iter_util__get_words_count_ustring)
     ASSERT_EQ(CtTextIterUtil::get_words_count(text), CtTextIterUtil::get_words_count(pTextBuffer));
 }
 
+TEST(ScreenScale, CapturesThroughX11)
+{
+    using CtScreenScale::of_captures_through_x11;
+    // GNOME shows a program at 2/3 of its size when the scale is 1.33: a capture of 1000 pixels is 750 wide for the
+    // program, 1500 pixels of X11, and 1000 pixels of the screen again
+    EXPECT_NEAR(4. / 3., of_captures_through_x11({{"eDP-1", {2560, 1600}, 4. / 3.}}, "eDP-1", {3840, 2400}, 2.), 0.001);
+    // turned screen
+    EXPECT_NEAR(4. / 3., of_captures_through_x11({{"eDP-1", {2560, 1600}, 4. / 3.}}, "eDP-1", {2400, 3840}, 2.), 0.001);
+    // X11 with the size of the layout, for GNOME without native scaling of X11 programs
+    EXPECT_NEAR(4. / 3., of_captures_through_x11({{"eDP-1", {2560, 1600}, 4. / 3.}}, "eDP-1", {1920, 1200}, 1.), 0.001);
+    // whole scales
+    EXPECT_NEAR(1., of_captures_through_x11({{"DP-3", {1920, 1200}, 1.}, {"DP-4", {1920, 1200}, 1.}}, "DP-4", {1920, 1200}, 1.), 0.001);
+    EXPECT_NEAR(2., of_captures_through_x11({{"eDP-1", {2560, 1600}, 2.}}, "eDP-1", {2560, 1600}, 2.), 0.001);
+    // two screens: a capture has the biggest scale of the two
+    const std::vector<CtScreenScale::Monitor> two{{"eDP-1", {2560, 1600}, 4. / 3.}, {"DP-1", {1920, 1080}, 1.}};
+    EXPECT_NEAR(4. / 3., of_captures_through_x11(two, "DP-1", {3840, 2160}, 2.), 0.001);
+    // not GNOME, or an unknown screen
+    EXPECT_EQ(2., of_captures_through_x11({}, "eDP-1", {3840, 2400}, 2.));
+    EXPECT_EQ(2., of_captures_through_x11(two, "HDMI-1", {3840, 2160}, 2.));
+}

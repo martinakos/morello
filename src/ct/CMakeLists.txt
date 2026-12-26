@@ -50,6 +50,7 @@ add_library(morello_shared STATIC
   ct_image_xml.cc
   ct_icons.cc
   ct_open.cc
+  ct_screen_scale.cc
   ct_page_context.cc
   ct_object_host.cc
   ct_widgets.cc
@@ -116,6 +117,9 @@ target_link_libraries(morello_shared PUBLIC
   Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::PrintSupport
   PkgConfig::SQLITE PkgConfig::LIBXML2 PkgConfig::UCHARDET PkgConfig::PANGOCAIRO PkgConfig::HUNSPELL
 )
+if(UNIX AND NOT APPLE)
+  target_link_libraries(morello_shared PRIVATE Qt6::DBus)
+endif()
 if(USE_NCNN)
   target_compile_definitions(morello_shared PUBLIC HAVE_NCNN)
   target_link_libraries(morello_shared PRIVATE morello_paddleocr)

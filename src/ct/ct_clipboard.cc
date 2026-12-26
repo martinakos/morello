@@ -34,6 +34,7 @@
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
 #include "ct_parser.h"
+#include "ct_screen_scale.h"
 #include "ct_storage_control.h"
 #include "ct_storage_xml.h"
 #include "ct_text_iter_util.h"
@@ -373,7 +374,7 @@ std::optional<CtNodeContent> CtClipboard::_content_from_mime(const QMimeData* pM
     }
     if (pixbuf) {
         // As big on the screen as it was, whatever the scale of the screen and the zoom of the text
-        const double scale = view.devicePixelRatioF() * _pCtMainWin->get_rt_zoom_scale_factor();
+        const double scale = CtScreenScale::of_captures(view) * _pCtMainWin->get_rt_zoom_scale_factor();
         CtWidgetDesc desc = CtImagePng::make_desc(pixbuf);
         if (std::abs(scale - 1.) > 0.001) {
             desc.setProperty("display_width", std::to_string(std::max(1, qRound(pixbuf->get_width() / scale))));
