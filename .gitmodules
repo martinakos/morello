@@ -9,4 +9,4 @@
 	url = https://github.com/Avafly/PaddleOCR-ncnn-CPP.git
 [submodule "src/syntax-highlighting"]
 	path = src/syntax-highlighting
-	url = https://invent.kde.org/frameworks/syntax-highlighting.git
+	url = https://github.com/KDE/syntax-highlighting.git
