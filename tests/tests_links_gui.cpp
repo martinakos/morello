@@ -212,6 +212,46 @@ TEST_F(LinksGuiTest, TypingInACellAfterUndo)
     EXPECT_EQ("one new|", page());
 }
 
+// A command on another node, as an agent or "replace all" does, while the cursor is in a cell
+TEST_F(LinksGuiTest, TypingInACellAfterACommandOnANode)
+{
+    const auto pModel = _pBridge->getDocumentModel();
+    const auto f_add_node = [&]() {
+        _pBridge->pushNodeCommand(std::make_unique<AddNodeCommand>(pModel.get(), 3, 0, -1, CtNodeProps{}, CtNodeContent{}));
+    };
+    const auto f_in_nodes = [&]() {
+        auto pCommand = std::make_unique<CompoundCommand>("Replace all");
+        CtNodeProps before, after;
+        before.name = "Other";
+        after.name = "Changed";
+        pCommand->addCommand(std::make_unique<EditNodePropertiesCommand>(pModel.get(), 2, before, after));
+        pCommand->setNodeId(2);
+        _pBridge->executeInNodes(std::move(pCommand));
+    };
+    for (const std::function<void()>& f_command : {std::function<void()>{f_add_node}, std::function<void()>{f_in_nodes}}) {
+        _pWin->curr_buffer()->set_text("");
+        ASSERT_TRUE(edit_new_table());
+        type("one ");
+        new_step();
+        const size_t before = steps();
+        f_command();
+        QApplication::processEvents();
+        ASSERT_EQ(before + 1, steps());
+        EXPECT_EQ(_pTable->get_cell_view(0, 0), &_pWin->active_text_view());
+        type("new");
+        new_step();
+        EXPECT_EQ("one new|", page());
+        EXPECT_EQ("one new|", model());
+        EXPECT_EQ(before + 2, steps());
+        undo();
+        EXPECT_EQ("one |", page());
+        EXPECT_EQ("one |", model());
+        EXPECT_EQ(before + 1, steps()); // the command stays
+        redo();
+        EXPECT_EQ("one new|", page());
+    }
+}
+
 TEST_F(LinksGuiTest, MenuOfALinkInACell)
 {
     ASSERT_TRUE(edit_new_table());

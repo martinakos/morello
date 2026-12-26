@@ -261,6 +261,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     if (curr_iter) {
         beginTextEditSession(curr_iter.get_node_id());
     }
+    _resumeCellEdit();
 }
 
 void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
@@ -283,6 +284,7 @@ void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
     if (_commandManager.peekUndoCommand() == rawCmd) createTimelineEntry(rawCmd, rawCmd->getNodeId());
 
     if (const CtTreeIter currIter = _pMainWin->curr_tree_iter()) beginTextEditSession(currIter.get_node_id());
+    _resumeCellEdit();
 }
 
 void CtCommandBridge::endReplay()
@@ -333,7 +335,7 @@ void CtCommandBridge::redo()
     _resumeCellEdit();
 }
 
-// A cell keeps the focus after an undo or a redo: what is typed next is tracked again
+// A cell keeps the focus after an undo, a redo or a command on nodes: what is typed next is tracked again
 void CtCommandBridge::_resumeCellEdit()
 {
     if (!_active || !_pMainWin || isInUndoRedo()) return;
