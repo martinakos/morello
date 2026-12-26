@@ -32,7 +32,7 @@
 #include <algorithm>
 #include <cmath>
 
-static QColor to_qcolor(const std::string& text)
+QColor to_qcolor(const std::string& text)
 {
     CtColor color;
     if (not color.set(text)) return {};
@@ -891,12 +891,13 @@ void CtTextBuffer::set_text(const CtString& text)
     insert(begin(), text);
 }
 
-CtChildAnchorPtr CtTextBuffer::create_child_anchor(const CtTextIter& pos)
+CtChildAnchorPtr CtTextBuffer::create_child_anchor(const CtTextIter& pos, const CtWidgetDesc& desc/*= {}*/, const std::map<std::string, std::string>* pAttributes/*= nullptr*/)
 {
     const CtTextIter start = get_iter_at_offset(pos.get_offset());
     const int offset = start.get_offset();
-    const int setId = _pTagTable->set_common(_set_at(offset - 1), _set_at(offset));
+    const int setId = pAttributes ? _pTagTable->set_of(*pAttributes) : _pTagTable->set_common(_set_at(offset - 1), _set_at(offset));
     auto pAnchor = std::make_shared<CtChildAnchor>(_nextAnchorId++);
+    pAnchor->desc = desc;
     _signalInsertAnchor._before.emit(start, pAnchor);
     _anchors[pAnchor->_id] = pAnchor;
     QTextCursor cursor{_pDoc.get()};

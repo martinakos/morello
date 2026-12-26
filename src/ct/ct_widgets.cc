@@ -1,9 +1,8 @@
 /*
  * ct_widgets.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,270 +20,184 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_widgets.h"
-#include "ct_main_win.h"
-#include <glib/gstdio.h>
-#include "ct_app.h"
 
-CtTmp::~CtTmp()
-{
-    //std::cout << "~CtTmp()" << std::endl;
-    for (const auto& currPair : _mapHiddenFiles) {
-        if ( fs::is_regular_file(currPair.second) and
-             0 != g_remove(currPair.second) )
-        {
-            ctlog::error("!! g_remove");
-        }
-        g_free(currPair.second);
-    }
-    for (const auto& currPair : _mapHiddenDirs) {
-        fs::remove_all(currPair.second);
-        g_free(currPair.second);
-    }
-}
+#include "ct_widgets.h"
+#include "ct_image.h"
+#include "ct_logging.h"
+#include "ct_text_iter_util.h"
+#include "ct_text_view.h"
+#include <QApplication>
+#include <QContextMenuEvent>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QTemporaryDir>
+
+CtTmp::CtTmp() = default;
+CtTmp::~CtTmp() = default;
 
 fs::path CtTmp::getHiddenDirPath(const fs::path& visiblePath)
 {
-    if (not _mapHiddenDirs.count(visiblePath.string())) {
-        _mapHiddenDirs[visiblePath.string()] = g_dir_make_tmp(nullptr, nullptr);
-    }
-    return _mapHiddenDirs.at(visiblePath.string());
+    auto& pDir = _mapHiddenDirs[visiblePath.string()];
+    if (not pDir) pDir = std::make_unique<QTemporaryDir>();
+    return fs::path{CtString{pDir->path()}.raw()};
 }
 
 fs::path CtTmp::getHiddenFilePath(const fs::path& visiblePath)
 {
-    if (not _mapHiddenFiles.count(visiblePath.string())) {
-        fs::path tempDir = getHiddenDirPath(visiblePath);
-        fs::path basename = visiblePath.filename();
-        if (basename.extension() == ".ctxx") {
-            basename = basename.stem();
-            basename += ".ctbx";
-        }
-        else if (basename.extension() == ".ctzx") {
-            basename = basename.stem();
-            basename += ".ctdx";
-        }
-        else if (basename.extension() == ".ctx") {
-            basename = basename.stem();
-            basename += ".ctb";
-        }
-        else if (basename.extension() == ".ctz") {
-            basename = basename.stem();
-            basename += ".ctd";
-        }
-        _mapHiddenFiles[visiblePath.string()] = g_build_filename(tempDir.c_str(), basename.c_str(), nullptr);
-    }
-    return _mapHiddenFiles.at(visiblePath.string());
+    return getHiddenDirPath(visiblePath) / visiblePath.filename();
 }
 
-const double CtTextView::TEXT_SCROLL_MARGIN{0.1}; // margin as a [0.0,0.5] fraction of screen size
-
-CtAnchoredWidget::CtAnchoredWidget(CtMainWin* pCtMainWin, const int charOffset, const std::string& justification)
- : _pCtMainWin{pCtMainWin}
- , _pCtConfig{pCtMainWin->get_ct_config()}
- , _charOffset{charOffset}
- , _justification{justification}
- , _tsCreation{std::time(nullptr)}
- , _tsLastSave{std::time(nullptr)}
+CtAnchoredWidget::CtAnchoredWidget(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : QWidget{pParent}
+ , _pContext{pContext}
+ , _desc{desc}
 {
-    _frame.set_shadow_type(Gtk::ShadowType::SHADOW_NONE);
-    signal_button_press_event().connect([this](GdkEventButton* /*pEvent*/){
-        // Use the buffer that owns this anchor — for widgets embedded in rich-cell
-        // buffers, curr_buffer() is the wrong buffer and would trigger a GTK assertion.
-        if (_rParentBuffer) {
-            _rParentBuffer->place_cursor(_rParentBuffer->get_iter_at_child_anchor(_rTextChildAnchor));
+    setCursor(Qt::ArrowCursor);
+}
+
+CtAnchoredWidget::~CtAnchoredWidget() = default;
+
+CtWidgetDesc CtAnchoredWidget::to_widget_desc(const int charOffset) const
+{
+    CtWidgetDesc desc = _desc;
+    desc.setProperty("char_offset", std::to_string(charOffset));
+    return desc;
+}
+
+void CtAnchoredWidget::set_in_text(const CtTextBufferPtr& pBuffer, const CtChildAnchorPtr& pAnchor, CtTextView* pView)
+{
+    _pParentBuffer = pBuffer;
+    _pAnchor = pAnchor;
+    _pParentView = pView;
+}
+
+int CtAnchoredWidget::getOffset() const
+{
+    const CtTextBufferPtr pBuffer = get_parent_buffer();
+    return pBuffer ? pBuffer->get_iter_at_child_anchor(getTextChildAnchor()).get_offset() : _desc.getCharOffset();
+}
+
+std::string CtAnchoredWidget::getJustification() const
+{
+    const CtTextBufferPtr pBuffer = get_parent_buffer();
+    return pBuffer ? CtTextIterUtil::get_text_iter_alignment(pBuffer->get_iter_at_child_anchor(getTextChildAnchor())) : _desc.getJustification();
+}
+
+void CtAnchoredWidget::select_in_text()
+{
+    const CtTextBufferPtr pBuffer = get_parent_buffer();
+    const CtChildAnchorPtr pAnchor = getTextChildAnchor();
+    if (not pBuffer or not pAnchor or pAnchor->get_deleted()) return;
+    const CtTextIter start = pBuffer->get_iter_at_child_anchor(pAnchor);
+    CtTextIter end = start;
+    end.forward_char();
+    pBuffer->select_range(start, end);
+}
+
+void CtAnchoredWidget::setFlashHighlight(const bool on, const CtString& color/*= ""*/)
+{
+    _flashColor = on ? (color.empty() ? CtString{"#f9f06b"} : color) : CtString{};
+    update();
+}
+
+void CtAnchoredWidget::set_selected(const bool selected)
+{
+    if (selected == _selected) return;
+    _selected = selected;
+    update();
+}
+
+void CtAnchoredWidget::mousePressEvent(QMouseEvent* pEvent)
+{
+    pEvent->accept(); // the text below must not take it
+    _pContext->user_activity();
+    if (_pParentView) _pParentView->setFocus(Qt::MouseFocusReason);
+    select_in_text();
+    _pContext->object_clicked(this, pEvent->button(), false/*double_click*/, pEvent->globalPosition().toPoint());
+}
+
+void CtAnchoredWidget::mouseDoubleClickEvent(QMouseEvent* pEvent)
+{
+    pEvent->accept();
+    _pContext->object_clicked(this, pEvent->button(), true/*double_click*/, pEvent->globalPosition().toPoint());
+}
+
+void CtAnchoredWidget::contextMenuEvent(QContextMenuEvent* pEvent)
+{
+    pEvent->accept(); // the press of the button has already shown it
+}
+
+void CtAnchoredWidget::_paint_marks(QPainter& painter) const
+{
+    if (_selected) {
+        QColor color = palette().color(QPalette::Highlight);
+        color.setAlpha(90);
+        painter.fillRect(rect(), color);
+    }
+    if (not _flashColor.empty()) {
+        painter.setPen(QPen{QColor{_flashColor}, 4});
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRect(rect().adjusted(2, 2, -2, -2));
+    }
+}
+
+void CtAnchoredWidget::_size_changed()
+{
+    update();
+    _signalResized.emit();
+}
+
+namespace {
+
+class CtUnknownObject : public CtAnchoredWidget
+{
+public:
+    using CtAnchoredWidget::CtAnchoredWidget;
+    QSize get_object_size() const override { return QSize{160, 40}; }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter{this};
+        painter.setPen(palette().color(QPalette::Text));
+        painter.drawRect(rect().adjusted(0, 0, -1, -1));
+        painter.drawText(rect(), Qt::AlignCenter, "?");
+        _paint_marks(painter);
+    }
+};
+
+} // namespace
+
+CtAnchoredWidget* create_anchored_widget(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+{
+    switch (desc.type) {
+        case CtAnchWidgType::ImagePng: return new CtImagePng{pContext, desc, pParent};
+        case CtAnchWidgType::ImageAnchor: return new CtImageAnchor{pContext, desc, pParent};
+        case CtAnchWidgType::ImageLatex: return new CtImageLatex{pContext, desc, pParent};
+        case CtAnchWidgType::ImageEmbFile: return new CtImageEmbFile{pContext, desc, pParent};
+        case CtAnchWidgType::HorizLine: return new CtHorizLine{pContext, desc, pParent};
+        default: break;
+    }
+    return new CtUnknownObject{pContext, desc, pParent};
+}
+
+CtAnchoredWidget* get_anchored_widget(const CtTextIter& iter)
+{
+    const CtChildAnchorPtr pAnchor = iter.get_child_anchor();
+    return pAnchor ? dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get()) : nullptr;
+}
+
+std::vector<CtAnchoredWidget*> get_anchored_widgets(const CtTextBufferPtr& pBuffer, const int start/*= 0*/, const int end/*= -1*/)
+{
+    std::vector<CtAnchoredWidget*> widgets;
+    if (not pBuffer) return widgets;
+    if (0 == start and end < 0) {
+        for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+            if (auto pWidget = dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get())) widgets.push_back(pWidget);
         }
-        return true; // we need to block this or the focus will go to the text buffer below
+        return widgets;
+    }
+    const int last = end < 0 ? pBuffer->get_char_count() : end + 1;
+    pBuffer->for_each_run(start, last, [&widgets](int, const CtString&, const std::map<std::string, std::string>&, const CtChildAnchorPtr& pAnchor) {
+        if (auto pWidget = pAnchor ? dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get()) : nullptr) widgets.push_back(pWidget);
     });
-    add(_frame);
-}
-
-CtAnchoredWidget::~CtAnchoredWidget()
-{
-    _idleWrapModeConnection.disconnect();
-}
-
-void CtAnchoredWidget::setFlashHighlight(bool on, const CtString& color)
-{
-    if (on) {
-        if (!_flashCssProvider) {
-            _flashCssProvider = Gtk::CssProvider::create();
-            _frame.get_style_context()->add_provider(
-                _flashCssProvider, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
-        }
-        _flashCssProvider->load_from_data(
-            "frame.timeline-flash > border {"
-            "  border-style: solid;"
-            "  border-width: 4px;"
-            "  border-color: " + color + ";"
-            "  padding: 2px;"
-            "}");
-        _frame.set_shadow_type(Gtk::ShadowType::SHADOW_IN);
-        _frame.get_style_context()->add_class("timeline-flash");
-    }
-    else {
-        _frame.get_style_context()->remove_class("timeline-flash");
-        _frame.set_shadow_type(Gtk::ShadowType::SHADOW_NONE);
-        if (_flashCssProvider) {
-            _frame.get_style_context()->remove_provider(_flashCssProvider);
-            _flashCssProvider.reset();
-        }
-    }
-}
-
-void CtAnchoredWidget::updateJustification(const CtTextIter& textIter)
-{
-    updateJustification(CtTextIterUtil::get_text_iter_alignment(textIter, _pCtMainWin));
-}
-
-void CtAnchoredWidget::set_hidden(const bool hidden)
-{
-    _hidden = hidden;
-    set_visible(!hidden);
-}
-
-void CtAnchoredWidget::insertInTextBuffer(CtTextBufferPtr pTextBuffer)
-{
-    _rParentBuffer = pTextBuffer;
-    _rTextChildAnchor = pTextBuffer->create_child_anchor(pTextBuffer->get_iter_at_offset(_charOffset));
-    if (not _justification.empty()) {
-        CtTextIter textIterStart = pTextBuffer->get_iter_at_child_anchor(_rTextChildAnchor);
-        CtTextIter textIterEnd = textIterStart;
-        textIterEnd.forward_char();
-        CtString tagName = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_JUSTIFICATION, _justification);
-        pTextBuffer->apply_tag_by_name(tagName, textIterStart, textIterEnd);
-        std::optional<CtString> optTag = CtTextIterUtil::iter_get_tag_startingwith(textIterStart, CtConst::TAG_INVISIBLE_PREFIX);
-        if (optTag.has_value()) {
-            //ctlog::debug("{}", optTag.value().c_str());
-            set_hidden(true);
-        }
-    }
-}
-
-void CtAnchoredWidget::_on_frame_size_allocate(Gtk::Allocation& allocation)
-{
-    if (allocation == _lastAllocation) {
-        return;
-    }
-    const bool needWorkaround = _lastAllocation.get_height() != allocation.get_height();
-    _lastAllocation = allocation;
-    if (not needWorkaround) {
-        return;
-    }
-    _idleWrapModeConnection.disconnect();
-    CtMainWin* pCtMainWin = _pCtMainWin;
-    _idleWrapModeConnection = Glib::signal_idle().connect([pCtMainWin](){
-        CtTextView& textView = pCtMainWin->get_text_view();
-        CtConfig* pCtConfig = pCtMainWin->get_ct_config();
-        textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::WRAP_NONE : Gtk::WrapMode::WRAP_WORD_CHAR);
-        textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-        return false;
-    });
-}
-
-CtTreeView::CtTreeView(CtConfig* pCtConfig)
- : _pCtConfig{pCtConfig}
-{
-    set_headers_visible(false);
-    set_enable_search(false);
-    signal_query_tooltip().connect(ct_mem_fun(*this, &CtTreeView::_on_query_tooltip));
-    if (_pCtConfig->treeTooltips) {
-        set_tooltips_enable(true/*on*/);
-    }
-}
-
-void CtTreeView::set_tooltips_enable(const bool on)
-{
-    set_has_tooltip(on);
-}
-
-bool CtTreeView::_on_query_tooltip(int x, int y, bool keyboard_tooltip, const Glib::RefPtr<Gtk::Tooltip>& tooltip)
-{
-    GtkTreeModel* pModel = nullptr;
-    GtkTreePath* pPath = nullptr;
-    GtkTreeIter treeIter;
-    if (not gtk_tree_view_get_tooltip_context(gobj(), &x, &y, keyboard_tooltip,
-                                              &pModel, &pPath, &treeIter)) {
-        return false;
-    }
-
-    char* pNodeName = nullptr;
-    gtk_tree_model_get(pModel, &treeIter, 1 /* colNodeName */, &pNodeName, -1);
-    if (nullptr == pNodeName) {
-        gtk_tree_path_free(pPath);
-        return false;
-    }
-
-    tooltip->set_text(pNodeName);
-    g_free(pNodeName);
-    gtk_tree_view_set_tooltip_row(gobj(), tooltip->gobj(), pPath);
-    gtk_tree_path_free(pPath);
-    return true;
-}
-
-void CtTreeView::set_cursor_safe(const CtTreeRowIter& treeIter)
-{
-    Gtk::TreeRow row = *treeIter;
-    CtTreeRowIter iterParent = row.parent();
-    if (iterParent) {
-        expand_to_path(get_model()->get_path(iterParent));
-    }
-    set_cursor(get_model()->get_path(treeIter));
-}
-
-void CtTreeView::set_tree_node_name_wrap_width(const bool wrap_enabled, const int wrap_width)
-{
-    Gtk::TreeViewColumn* pTVCol0 = get_column(CtTreeView::TITLE_COL_NUM);
-    std::vector<Gtk::CellRenderer*> cellRenderers0 = pTVCol0->get_cells();
-    if (cellRenderers0.size() > 2) {
-        Gtk::CellRendererText *pCellRendererText = dynamic_cast<Gtk::CellRendererText*>(cellRenderers0[2]);
-        if (pCellRendererText) {
-            pCellRendererText->property_wrap_mode().set_value(Pango::WRAP_CHAR);
-            pCellRendererText->property_wrap_width().set_value(wrap_enabled ? wrap_width : -1);
-        }
-    }
-}
-
-CtStatusIcon::CtStatusIcon(CtApp& ctApp, CtConfig* pCtConfig)
- : _ctApp{ctApp}
- , _pCtConfig{pCtConfig}
-{
-}
-
-Gtk::StatusIcon* CtStatusIcon::get()
-{
-    if (not _rStatusIcon) {
-        _rStatusIcon = Gtk::StatusIcon::create(CtConst::APP_BIN_NAME);
-        _rStatusIcon->set_title(CtConst::APP_BIN_NAME);
-        _rStatusIcon->set_tooltip_markup(_("CherryTree Hierarchical Note Taking"));
-        _rStatusIcon->signal_button_press_event().connect([&](GdkEventButton* event) {
-            if (event->button == 1) { _ctApp.systray_show_hide_windows(); }
-            return false;
-        });
-        _rStatusIcon->signal_popup_menu().connect([&](unsigned button, uint32_t activate_time){
-            if (not _uStatusIconMenu) {
-                _uStatusIconMenu = std::make_unique<Gtk::Menu>();
-                auto item1 = CtMenu::create_menu_item(_uStatusIconMenu.get(),
-                                                      _("Show/Hide _CherryTree"),
-                                                      CtConst::APP_BIN_NAME,
-                                                      _pCtConfig->menusTooltips ? _("Toggle Show/Hide CherryTree") : nullptr);
-                item1->signal_activate().connect([&](){ _ctApp.systray_show_hide_windows(); });
-                auto item2 = CtMenu::create_menu_item(_uStatusIconMenu.get(),
-                                                      _("_Exit CherryTree"),
-                                                      "ct_quit-app",
-                                                      _pCtConfig->menusTooltips ? _("Exit from CherryTree") : nullptr);
-                item2->signal_activate().connect([&](){ _ctApp.close_all_windows(false/*fromKillCallback*/); });
-            }
-            _uStatusIconMenu->show_all();
-            _uStatusIconMenu->popup(button, activate_time);
-        });
-    }
-    return _rStatusIcon.get();
-}
-
-void CtStatusIcon::ensure_menu_hidden()
-{
-    if (_uStatusIconMenu) {
-        _uStatusIconMenu->hide();
-    }
+    return widgets;
 }

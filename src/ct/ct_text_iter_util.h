@@ -65,6 +65,9 @@ const char* get_text_iter_alignment(const CtTextIter& textIter);
 // Direction of the line at textIter
 CtTextDirection get_direction(const CtTextIter& textIter);
 
+// When the selection ends in a heading that hides its text, moves the end after the hidden text
+bool extend_selection_if_collapsed_text(CtTextIter& iter_sel_end);
+
 int get_words_count(const CtTextBufferPtr& text_buffer);
 
 CtString get_line_content(const CtTextBufferPtr& text_buffer, const int match_end_offset);

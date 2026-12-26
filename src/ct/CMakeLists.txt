@@ -34,7 +34,7 @@ if(WIN32)
   target_link_libraries(morello_core PRIVATE bcrypt)
 endif()
 
-file(GLOB CT_ICONS RELATIVE ${CMAKE_SOURCE_DIR}/icons CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/icons/*.svg)
+file(GLOB CT_ICONS RELATIVE ${CMAKE_SOURCE_DIR}/icons CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/icons/*.svg ${CMAKE_SOURCE_DIR}/icons/Breeze_*/*.svg)
 list(TRANSFORM CT_ICONS PREPEND ${CMAKE_SOURCE_DIR}/icons/ OUTPUT_VARIABLE CT_ICON_PATHS)
 
 add_library(morello_shared STATIC
@@ -45,6 +45,12 @@ add_library(morello_shared STATIC
   ct_text_edit_session.cc
   ct_pixbuf.cc
   ct_image_xml.cc
+  ct_icons.cc
+  ct_page_context.cc
+  ct_object_host.cc
+  ct_widgets.cc
+  ct_image.cc
+  ct_text_view.cc
   ct_parser.cc
   ct_parser_html.cc
   ct_parser_md.cc
@@ -55,6 +61,7 @@ target_link_libraries(morello_shared PUBLIC
   PkgConfig::SQLITE PkgConfig::LIBXML2 PkgConfig::UCHARDET PkgConfig::PANGOCAIRO PkgConfig::HUNSPELL
 )
 
+qt_add_resources(morello_shared morello_icons PREFIX /icons BASE ${CMAKE_SOURCE_DIR}/icons FILES ${CT_ICON_PATHS})
+
 add_executable(morello WIN32 ct_main.cc)
 target_link_libraries(morello PRIVATE morello_shared)
-qt_add_resources(morello morello_icons PREFIX /icons BASE ${CMAKE_SOURCE_DIR}/icons FILES ${CT_ICON_PATHS})

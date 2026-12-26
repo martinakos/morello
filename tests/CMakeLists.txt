@@ -42,5 +42,7 @@ morello_tests(run_tests_shared
   tests_text_buffer.cpp
   tests_lists.cpp
   tests_html_parse.cpp
+  tests_text_view.cpp
+  tests_image.cpp
 )
-target_link_libraries(run_tests_shared PRIVATE morello_shared)
+target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)

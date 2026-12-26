@@ -1,0 +1,125 @@
+/*
+ * ct_page_context.cc
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+
+#include "ct_page_context.h"
+#include "ct_logging.h"
+#include "ct_misc_utils.h"
+#include "ct_text_view.h"
+#include <QMimeData>
+#include <cmath>
+
+CtTextBufferPtr CtPageContext::get_new_text_buffer(const CtString& text/*= ""*/) const
+{
+    CtTextBufferPtr pBuffer = CtTextBuffer::create(_pTagTable);
+    if (not text.empty()) {
+        pBuffer->set_text(text);
+        pBuffer->set_modified(false);
+    }
+    return pBuffer;
+}
+
+double CtPageContext::get_rt_zoom_scale_factor() const
+{
+    const int resetSize = _pCtConfig->rtResetFontSize;
+    const double size = CtFontUtil::get_font_size_d(_pCtConfig->rtFont);
+    return resetSize > 0 and size > 0.0 ? size / resetSize : 1.0;
+}
+
+void CtPageContext::apply_fonts()
+{
+    QFont font{CtFontUtil::get_font_family(_pCtConfig->rtFont)};
+    const double size = CtFontUtil::get_font_size_d(_pCtConfig->rtFont);
+    if (size > 0.0) font.setPointSizeF(size);
+    if (not _pCtConfig->fallbackFontFamily.empty()) font.setFamilies(QStringList{font.family(), _pCtConfig->fallbackFontFamily});
+    _pTagTable->set_base_font(font);
+    _pTagTable->update_from_config();
+}
+
+void CtPageContext::zoom_text(const std::optional<bool> is_increase)
+{
+    constexpr double ZOOM_STEP_PT{0.5};
+    // Below this part of the normal size the text cannot be read
+    constexpr double ZOOM_OUT_MIN_RATIO{0.10};
+
+    const double size_pre = CtFontUtil::get_font_size_d(_pCtConfig->rtFont);
+    const bool dedicated_mono = _pCtConfig->msDedicatedFont and not _pCtConfig->monospaceFont.empty();
+    const double size_ms_pre = dedicated_mono ? CtFontUtil::get_font_size_d(_pCtConfig->monospaceFont) : 0.0;
+    double size_new{0.0}, size_ms_new{0.0};
+    if (0 == _pCtConfig->rtResetFontSize) _pCtConfig->rtResetFontSize = static_cast<int>(std::round(size_pre));
+    if (dedicated_mono and 0 == _pCtConfig->msResetFontSize) _pCtConfig->msResetFontSize = static_cast<int>(std::round(size_ms_pre));
+    if (is_increase.has_value()) {
+        const double step = is_increase.value() ? ZOOM_STEP_PT : -ZOOM_STEP_PT;
+        size_new = size_pre + step;
+        if (dedicated_mono) size_ms_new = std::max(1.0, size_ms_pre + step);
+        if (not is_increase.value() and size_new < ZOOM_OUT_MIN_RATIO * _pCtConfig->rtResetFontSize) return;
+    }
+    else {
+        size_new = _pCtConfig->rtResetFontSize;
+        if (dedicated_mono) size_ms_new = _pCtConfig->msResetFontSize;
+        if (size_new == size_pre and size_ms_new == size_ms_pre) return;
+    }
+    _pCtConfig->rtFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->rtFont), size_new);
+    if (size_ms_new > 0.0) _pCtConfig->monospaceFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->monospaceFont), size_ms_new);
+    apply_fonts();
+    on_zoom_changed();
+}
+
+void CtPageContext::apply_tag_to_selection(CtTextView& view, const std::string& property, const std::string& value)
+{
+    const CtTextBufferPtr& pBuffer = view.get_buffer();
+    CtTextIter start, end;
+    if (not pBuffer->get_selection_bounds(start, end)) return;
+    std::vector<CtTextTagPtr> old;
+    CtTextIter iter = start;
+    do {
+        for (const CtTextTagPtr& pTag : iter.get_tags()) {
+            if (str::startswith(pTag->property_name(), property + "_") and not vec::exists(old, pTag)) old.push_back(pTag);
+        }
+    } while (iter.forward_to_tag_toggle() and iter < end);
+    for (const CtTextTagPtr& pTag : old) pBuffer->remove_tag(pTag, start, end);
+    if (not value.empty()) pBuffer->apply_tag_by_name(_pTagTable->name_exist_or_create(property, value), start, end);
+}
+
+CtString CtPageContext::get_link_tooltip(const CtString& link) const
+{
+    const CtLinkEntry entry = CtMiscUtil::get_link_entry_from_property(link);
+    switch (entry.type) {
+        case CtLinkType::Webs: return str::replace(entry.webs, "amp;", "");
+        case CtLinkType::File: return entry.file;
+        case CtLinkType::Fold: return entry.fold;
+        default: return str::replace(link, "amp;", "");
+    }
+}
+
+QMimeData* CtPageContext::selection_to_mime(CtTextView& view)
+{
+    auto pMime = new QMimeData;
+    CtTextIter start, end;
+    if (view.get_buffer()->get_selection_bounds(start, end)) pMime->setText(view.get_buffer()->get_text(start, end));
+    return pMime;
+}
+
+void CtPageContext::mime_dropped(CtTextView& view, const QMimeData* pData)
+{
+    if (pData->hasText()) view.get_buffer()->insert_at_cursor(pData->text());
+}

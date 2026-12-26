@@ -146,36 +146,24 @@ bool alter_PATH_env_var()
 }
 #endif /* _WIN32 */
 
-std::string get_latex_dvipng_console_bin_prefix()
+std::string get_latex_dvipng_bin_dir()
 {
-    auto _get_latex_dvipng_console_bin_prefix = []()->std::string{
+    static const std::string bin_dir = []()->std::string{
 #if defined(_WIN32)
-        if (not _mingw64Dir.empty()) {
-            const fs::path binDir = _mingw64Dir / "bin";
-            const fs::path latexBin = binDir / "latex.exe";
-            const fs::path dvipngBin = binDir / "dvipng.exe";
-            if (fs::is_regular_file(latexBin) and fs::is_regular_file(dvipngBin)) {
-                ctlog::debug("found latex and dvipng in {}", binDir.c_str());
-                return binDir.string();
-            }
-            ctlog::debug("?? NOT FOUND latex and dvipng in {}", binDir.c_str());
+        if (_mingw64Dir.empty()) return "";
+        const fs::path folder = _mingw64Dir / "bin";
+        const char* const names[]{"latex.exe", "dvipng.exe"};
+#else // !_WIN32
+        const fs::path folder = _exePath.parent_path() / "x86_64-linux";
+        const char* const names[]{"latex", "dvipng"};
+#endif // !_WIN32
+        for (const char* name : names) {
+            if (not fs::is_regular_file(folder / name)) return "";
         }
-#else /* !_WIN32 */
-        const fs::path tinytex_bin_x86_64_linux = _exePath.parent_path() / "x86_64-linux";
-        if (fs::is_directory(tinytex_bin_x86_64_linux)) {
-            const fs::path tinytex_latex = tinytex_bin_x86_64_linux / "latex";
-            const fs::path tinytex_dvipng = tinytex_bin_x86_64_linux / "dvipng";
-            if (fs::is_regular_file(tinytex_latex) and fs::is_regular_file(tinytex_dvipng)) {
-                ctlog::debug("found latex and dvipng in {}", tinytex_bin_x86_64_linux.c_str());
-                return "cd " + tinytex_bin_x86_64_linux.string() + " && ./";
-            }
-            ctlog::debug("?? NOT FOUND latex and dvipng in {}", tinytex_bin_x86_64_linux.c_str());
-        }
-#endif /* !_WIN32 */
-        return "";
-    };
-    static const std::string latex_dvipng_console_bin_prefix = _get_latex_dvipng_console_bin_prefix();
-    return latex_dvipng_console_bin_prefix;
+        ctlog::debug("found latex and dvipng in {}", folder.string());
+        return folder.string();
+    }();
+    return bin_dir;
 }
 
 fs::path get_exe_path()

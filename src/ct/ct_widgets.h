@@ -1,9 +1,8 @@
 /*
  * ct_widgets.h
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,209 +20,92 @@
  * MA 02110-1301, USA.
  */
 
+
 #pragma once
 
 #include "ct_filesystem.h"
-#include "ct_node_content.h"
-
-#include <gtkmm.h>
-#include <sqlite3.h>
-
-#include <unordered_map>
+#include "ct_page_context.h"
+#include <QWidget>
+#include <map>
 #include <memory>
-#include <optional>
 
-class CtMDParser;
-class CtClipboard;
+class QTemporaryDir;
+
+// Folders for temporary files, deleted at the end
 class CtTmp
 {
 public:
-    CtTmp() {}
-    virtual ~CtTmp();
+    CtTmp();
+    ~CtTmp();
     fs::path getHiddenDirPath(const fs::path& visiblePath);
     fs::path getHiddenFilePath(const fs::path& visiblePath);
 
-protected:
-    std::unordered_map<std::string, char*> _mapHiddenDirs;
-    std::unordered_map<std::string, char*> _mapHiddenFiles;
+private:
+    std::map<std::string, std::unique_ptr<QTemporaryDir>> _mapHiddenDirs;
 };
 
-class CtMainWin;
-class CtAnchoredWidgetState;
-class CtStorageCache;
-
-class CtAnchoredWidget : public Gtk::EventBox
+// An object that is shown inside the text: an image, a table... Its data is in a CtWidgetDesc.
+// It lives while a view shows the text
+class CtAnchoredWidget : public QWidget, public CtEmbeddedObject
 {
 public:
-    CtAnchoredWidget(CtMainWin* pCtMainWin, const int charOffset, const std::string& justification);
+    CtAnchoredWidget(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent);
     ~CtAnchoredWidget() override;
 
-    void insertInTextBuffer(CtTextBufferPtr pTextBuffer);
-    CtChildAnchorPtr getTextChildAnchor() { return _rTextChildAnchor; }
+    CtAnchWidgType get_type() const { return _desc.type; }
+    CtWidgetDesc to_widget_desc(int charOffset) const override;
 
-    virtual void apply_width_height(const int parentTextWidth) = 0;
-    virtual void apply_syntax_highlighting(const bool forceReApply) = 0;
-    virtual void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) = 0;
-    virtual bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) = 0;
-    virtual void set_modified_false() = 0;
-    virtual CtAnchWidgType get_type() const = 0;
-    virtual std::shared_ptr<CtAnchoredWidgetState> get_state() = 0;
-    virtual CtWidgetDesc to_widget_desc(int charOffset) = 0;
+    // The size it needs, with the zoom of the text
+    virtual QSize get_object_size() const = 0;
+    virtual void apply_zoom(double /*scaleFactor*/) {}
+    virtual void apply_text_width(int /*textWidth*/) {}
 
-    void updateOffset(int charOffset) { _charOffset = charOffset; }
-    void updateJustification(const std::string& justification) { _justification = justification; }
-    void updateJustification(const CtTextIter& textIter);
+    void set_in_text(const CtTextBufferPtr& pBuffer, const CtChildAnchorPtr& pAnchor, CtTextView* pView);
+    CtTextBufferPtr get_parent_buffer() const { return _pParentBuffer.lock(); }
+    CtChildAnchorPtr getTextChildAnchor() const { return _pAnchor.lock(); }
+    CtTextView* get_parent_view() const { return _pParentView; }
+    int getOffset() const;
+    std::string getJustification() const;
+    // Selects it in the text
+    void select_in_text();
 
-    int getOffset() const { return _charOffset; }
-    const std::string& getJustification() const { return _justification; }
-
-    bool get_hidden() const { return _hidden; }
-    void set_hidden(const bool hidden);
-
-    int64_t getTsCreation() const { return _tsCreation; }
-    int64_t getTsLastSave() const { return _tsLastSave; }
-    void setTsCreation(int64_t ts) { _tsCreation = ts; }
-    void setTsLastSave(int64_t ts) { _tsLastSave = ts; }
-
-    bool operator<(const CtAnchoredWidget &other) { return getOffset() < other.getOffset(); }
-    bool operator>(const CtAnchoredWidget &other) { return getOffset() > other.getOffset(); }
+    int64_t getTsCreation() const { return _desc.getTsCreation(); }
+    int64_t getTsLastSave() const { return _desc.getTsLastSave(); }
+    void setTsCreation(const int64_t ts) { _desc.setProperty("ts_creation", std::to_string(ts)); }
+    void setTsLastSave(const int64_t ts) { _desc.setProperty("ts_lastsave", std::to_string(ts)); }
 
     void setFlashHighlight(bool on, const CtString& color = "");
+    bool getFlashHighlight() const { return not _flashColor.empty(); }
+    // It is inside the selected text
+    void set_selected(bool selected);
+    bool get_selected() const { return _selected; }
+
+    CtSignal<void()>& signal_resized() { return _signalResized; }
 
 protected:
-    void _on_frame_size_allocate(Gtk::Allocation& allocation);
+    void mousePressEvent(QMouseEvent* pEvent) override;
+    void mouseDoubleClickEvent(QMouseEvent* pEvent) override;
+    void contextMenuEvent(QContextMenuEvent* pEvent) override;
+    // Over what the object draws
+    void _paint_marks(QPainter& painter) const;
+    void _size_changed();
 
-protected:
-    CtMainWin* _pCtMainWin;
-    CtConfig* _pCtConfig;
-    int _charOffset;
-    std::string _justification;
-    int64_t _tsCreation{0};
-    int64_t _tsLastSave{0};
-    Gtk::Frame _frame;
-    Gtk::Label _labelWidget;
-    CtChildAnchorPtr _rTextChildAnchor;
-    CtTextBufferPtr _rParentBuffer; // buffer that owns _rTextChildAnchor
-    Gtk::Allocation _lastAllocation;
-    bool _hidden{false};
-    CtConnection _idleWrapModeConnection;
-    Glib::RefPtr<Gtk::CssProvider> _flashCssProvider;
-};
-
-class CtAnchWidgLink : public CtAnchoredWidget
-{
-public:
-    CtAnchWidgLink(CtMainWin* pCtMainWin,
-                   const int charOffset,
-                   CtLinkEntry& ctLinkEntry,
-                   const std::string& justification)
-     : CtAnchoredWidget{pCtMainWin, charOffset, justification}
-     , _ctLinkEntry{ctLinkEntry}
-    {}
-
-    void apply_width_height(const int/*parentTextWidth*/) override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-    }
-    void apply_syntax_highlighting(const bool/*forceReApply*/) override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-    }
-    void to_xml(CtXmlElement*/*p_node_parent*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/, const std::string&/*multifile_dir*/) override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-    }
-    bool to_sqlite(sqlite3*/*pDb*/, const int64_t/*node_id*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/) override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-        return false;
-    }
-    void set_modified_false() override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-    }
-    CtAnchWidgType get_type() const override { return CtAnchWidgType::Link; }
-    std::shared_ptr<CtAnchoredWidgetState> get_state() override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-        return std::shared_ptr<CtAnchoredWidgetState>{};
-    }
-    CtWidgetDesc to_widget_desc(int/*charOffset*/) override {
-        ctlog::warn("!! {} UNEXP", __FUNCTION__);
-        return CtWidgetDesc{};
-    }
-
-    const CtString& get_target_searchable() const {
-        return _ctLinkEntry.get_target_searchable();
-    }
-
-protected:
-    CtLinkEntry _ctLinkEntry;
-};
-
-class CtTreeView : public Gtk::TreeView
-{
-public:
-    const inline static int TITLE_COL_NUM = 0;
-
-    CtTreeView(CtConfig* pCtConfig);
-    virtual ~CtTreeView() {}
-
-    void set_cursor_safe(const CtTreeRowIter& iter);
-    void set_tree_node_name_wrap_width(const bool wrap_enabled, const int wrap_width);
-    void set_tooltips_enable(const bool on);
+    CtPageContext* const _pContext;
+    CtWidgetDesc _desc;
+    std::weak_ptr<CtTextBuffer> _pParentBuffer;
+    std::weak_ptr<CtChildAnchor> _pAnchor;   // it is the one that owns this object
+    CtTextView* _pParentView{nullptr};
+    CtSignal<void()> _signalResized;
 
 private:
-    bool _on_query_tooltip(int x, int y, bool keyboard_tooltip, const Glib::RefPtr<Gtk::Tooltip>& tooltip);
-
-    CtConfig* const _pCtConfig;
+    CtString _flashColor;
+    bool _selected{false};
 };
 
-class CtApp;
+// The widget for an object. For what this version does not know, a box that keeps its data
+CtAnchoredWidget* create_anchored_widget(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent);
 
-class CtStatusIcon
-{
-public:
-    CtStatusIcon(CtApp& ctApp, CtConfig* pCtConfig);
-
-    Gtk::StatusIcon* get();
-    void ensure_menu_hidden();
-
-private:
-    CtApp& _ctApp;
-    CtConfig* const _pCtConfig;
-    Glib::RefPtr<Gtk::StatusIcon> _rStatusIcon;
-    std::unique_ptr<Gtk::Menu> _uStatusIconMenu;
-};
-
-class CtTreeIter;
-class CtStorageEntity
-{
-public:
-    CtStorageEntity() = default;
-    virtual ~CtStorageEntity() = default;
-
-    virtual void close_connect() = 0;
-    virtual void reopen_connect() = 0;
-    virtual void test_connection() = 0;
-    virtual void try_reopen() = 0;
-
-    virtual bool populate_treestore(const fs::path& file_path, CtString& error) = 0;
-    virtual bool save_treestore(const fs::path& file_path,
-                                const CtStorageSyncPending& syncPending,
-                                CtString& error,
-                                const CtExporting exporting,
-                                const std::map<int64_t, int64_t>* pExpoMasterReassign = nullptr,
-                                const int start_offset = 0,
-                                const int end_offset = -1) = 0;
-    virtual void vacuum() = 0;
-    virtual void import_nodes(const fs::path& path, const CtTreeRowIter& parent_iter) = 0;
-
-    virtual CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id,
-                                                                  const std::string& syntax,
-                                                                  std::list<CtAnchoredWidget*>& widgets) const = 0;
-    virtual fs::path get_embedded_filepath(const CtTreeIter& ct_tree_iter, const std::string& filename) const = 0;
-
-    // Nodes holding PNG images without OCR data, or nullopt if the storage
-    // cannot tell without loading the nodes
-    virtual std::optional<std::vector<int64_t>> get_nodes_with_images_missing_ocr() const { return std::nullopt; }
-
-    void set_is_dry_run() { _isDryRun = true; }
-
-protected:
-    bool _isDryRun{false};
-};
+// The widget at a position of the text, when there is one
+CtAnchoredWidget* get_anchored_widget(const CtTextIter& iter);
+// The widgets between two offsets, both included
+std::vector<CtAnchoredWidget*> get_anchored_widgets(const CtTextBufferPtr& pBuffer, int start = 0, int end = -1);

@@ -177,6 +177,7 @@ public:
     int                                         backupNum{3};
     bool                                        customBackupDirOn{false};
     std::string                                 customBackupDir{""};
+    std::string                                 iconSet{"light"}; // light, dark or cherrytree
 
     // [keyboard]
     std::map<std::string, std::string>          customKbShortcuts;
@@ -186,6 +187,7 @@ public:
     static constexpr int                        textMarginLeft{7};
     static constexpr int                        textMarginRight{7};
     static constexpr int                        tabsWidth{4};
+    static constexpr int                        scrollBeyondLastLine{400}; // pixels
     static constexpr int                        anchorSize{20};
     static constexpr int                        embfileIconSize{48};
     static constexpr int                        scrollSliderMin{14};

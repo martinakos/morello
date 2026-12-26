@@ -1,0 +1,45 @@
+/*
+ * ct_icons.h
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+
+#pragma once
+
+#include "ct_pixbuf.h"
+#include <QIcon>
+#include <QPixmap>
+#include <string>
+
+// The icons of the program
+namespace CtIcons {
+
+// The set of the menus and the toolbar: "light", "dark" or empty for the first ones of CherryTree
+void set_icon_set(const std::string& iconSet);
+
+bool        exists(const std::string& name);
+QIcon       icon(const std::string& name);
+QPixmap     pixmap(const std::string& name, int size, qreal devicePixelRatio = 1.0);
+CtPixbufPtr pixbuf(const std::string& name, int size);
+
+// The one that the system shows for files with this name
+QIcon file_icon(const std::string& filename);
+
+} // namespace CtIcons

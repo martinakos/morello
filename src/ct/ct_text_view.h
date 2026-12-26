@@ -1,9 +1,8 @@
 /*
  * ct_text_view.h
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,144 +20,125 @@
  * MA 02110-1301, USA.
  */
 
+
 #pragma once
 
+#include "ct_page_context.h"
 #include "ct_types.h"
-#include "ct_column_edit.h"
-
-#include <gtkmm/textview.h>
-#ifdef HAVE_GSPELL
-#include <gspell/gspell.h>
-#endif
-#ifdef HAVE_LIBSPELLING
-#include <libspelling.h>
-#endif
+#include <QTextEdit>
 #include <memory>
-#include <unordered_map>
+#include <optional>
 
-class CtMainWin;
-struct CtStatusBar;
+class CtObjectHost;
 
-class CtTextView
+// Shows and edits the text of a page or of a table cell. Everything that changes the text goes
+// through its CtTextBuffer: QTextEdit only draws the text and moves the cursor
+class CtTextView : public QTextEdit
 {
+    Q_OBJECT
 public:
-    CtTextView(CtMainWin* pCtMainWin);
-    virtual ~CtTextView();
+    enum class Kind { Page, TableCell };
+    explicit CtTextView(CtPageContext* pContext, QWidget* pParent = nullptr, Kind kind = Kind::Page);
+    ~CtTextView() override;
 
-    GtkSourceView* gobj() { return _pGtkSourceView; }
-    Gtk::TextView& mm() { return *_pTextView; }
-    const Gtk::TextView& mm() const { return *_pTextView; }
-    CtTextBufferPtr get_buffer() { return _pTextView->get_buffer(); }
-    CtTextBufferPtr get_buffer() const { return _pTextView->get_buffer(); }
+    void set_buffer(const CtTextBufferPtr& pBuffer);
+    const CtTextBufferPtr& get_buffer() const { return _pBuffer; }
+    CtObjectHost* get_object_host() const { return _pHost.get(); }
+    CtPageContext* get_context() const { return _pContext; }
+    bool is_table_cell() const { return Kind::TableCell == _kind; }
 
-    void setup_for_syntax(const std::string& syntaxHighlighting); // pygtk: sourceview_set_properties
-    void set_pixels_inside_wrap(int space_around_lines, int relative_wrapped_space);
-    void set_selection_at_offset_n_delta(const int offset,
-                                         const int delta,
-                                         CtTextBufferPtr pTextBuffer = CtTextBufferPtr{});
-    int expand_collapsed_anchors(const int offset,
-                                 const int delta,
-                                 CtTextBufferPtr pTextBuffer = CtTextBufferPtr{});
-    void list_change_level(CtTextIter iter_insert, const CtListInfo& list_info, bool level_increase);
+    void set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground);
+    void set_line_wrap(bool wrap);
+    bool get_line_wrap() const { return LineWrapMode::WidgetWidth == lineWrapMode(); }
+    // Room for what goes below the text, such as a drawing
+    void set_bottom_margin(int pixels);
+
+    // Shows the text from this offset, with the selection. Opens the headings that hide it
+    void set_selection_at_offset_n_delta(int offset, int delta);
+    int  expand_collapsed_anchors(int offset, int delta);
+    void list_change_level(const CtTextIter& iter_insert, const CtListInfo& list_info, bool level_increase);
     void replace_text(const CtString& text, int start_offset, int end_offset);
+    // The part of the height, from 0 to 0.5, that stays free above and below
+    void scroll_to(const CtTextIter& iter, double margin = TEXT_SCROLL_MARGIN);
+    void insert_typed_text(const CtString& text);
+    void delete_text(bool forward, bool whole_word);
+    void select_paragraph(CtTextIter iter);
 
-    void for_event_after_double_click_button12(GdkEvent* event);
-    void for_event_after_triple_click_button12(GdkEvent* event);
-    void for_event_after_button_press(GdkEvent* event);
-    void for_event_after_key_press(GdkEvent* event, const CtString& syntaxHighlighting);
+    // In the coordinates of the viewport
+    QPointF scroll_offset() const;                              // of the text
+    std::optional<CtTextIter> get_char_at(const QPoint& pos) const; // only when it is over a character
+    CtTextIter get_iter_at(const QPoint& pos) const;            // the nearest place for the cursor
+    QRect get_iter_rect(const CtTextIter& iter) const;
+    int get_hovering_link_offset() const { return _hoveringLinkOffset; }
+    void set_hovering_link_offset(const int offset) { _hoveringLinkOffset = offset; }
 
-    void cursor_and_tooltips_handler(int x, int y);
-    void cursor_and_tooltips_reset();
-    void zoom_text(const std::optional<bool> is_increase, const std::string& syntaxHighlighting);
-    void set_spell_check(bool allow_on);
-    void synch_spell_check_change_from_gspell_right_click_menu();
+    // Called first. A function that returns true has done what the key asked for
+    CtSignal<bool(QKeyEvent*)>& signal_key_press() { return _signalKeyPress; }
+    CtSignal<void()>& signal_scrolled() { return _signalScrolled; }
 
-    void set_buffer(const CtTextBufferPtr& buffer);
-    CtColEditState column_edit_get_state() const {
-        return _columnEdit.get_state();
-    }
-    CtString column_edit_copy() const {
-        return _columnEdit.copy();
-    }
-    CtString column_edit_cut() {
-        return _columnEdit.cut();
-    }
-    void column_edit_paste(const std::string& column_txt) {
-        _columnEdit.paste(column_txt);
-    }
-    void column_edit_selection_update() {
-        _columnEdit.selection_update();
-    }
-    void column_edit_text_inserted(const CtTextIter& pos, const CtString& text) {
-        _columnEdit.text_inserted(pos, text);
-    }
-    void column_edit_text_removed(const CtTextIter& range_start, const CtTextIter& range_end) {
-        _columnEdit.text_removed(range_start, range_end);
-    }
-    bool column_edit_get_ctrl_down() {
-        return _columnEdit.get_ctrl_down();
-    }
-    bool column_edit_get_alt_down() {
-        return _columnEdit.get_alt_down();
-    }
-    bool column_edit_get_own_insert_delete_active() {
-        return _columnEdit.get_own_insert_delete_active();
-    }
-    uint64_t get_todo_rotate_time() { return _todoRotateTime; }
-    std::string get_syntax_highlighting() { return _syntaxHighlighting; }
+    static constexpr double TEXT_SCROLL_MARGIN{0.1};
+
+protected:
+    bool event(QEvent* pEvent) override;
+    bool viewportEvent(QEvent* pEvent) override;
+    void keyPressEvent(QKeyEvent* pEvent) override;
+    void inputMethodEvent(QInputMethodEvent* pEvent) override;
+    void mousePressEvent(QMouseEvent* pEvent) override;
+    void mouseMoveEvent(QMouseEvent* pEvent) override;
+    void mouseReleaseEvent(QMouseEvent* pEvent) override;
+    void mouseDoubleClickEvent(QMouseEvent* pEvent) override;
+    void contextMenuEvent(QContextMenuEvent* pEvent) override;
+    void wheelEvent(QWheelEvent* pEvent) override;
+    void paintEvent(QPaintEvent* pEvent) override;
+    void resizeEvent(QResizeEvent* pEvent) override;
+    void scrollContentsBy(int dx, int dy) override;
+    void focusInEvent(QFocusEvent* pEvent) override;
+    void dragEnterEvent(QDragEnterEvent* pEvent) override;
+    void dragMoveEvent(QDragMoveEvent* pEvent) override;
+    void dragLeaveEvent(QDragLeaveEvent* pEvent) override;
+    void dropEvent(QDropEvent* pEvent) override;
+    QMimeData* createMimeDataFromSelection() const override;
+    bool canInsertFromMimeData(const QMimeData* pSource) const override;
+    void insertFromMimeData(const QMimeData* pSource) override;
 
 private:
-    bool          _apply_tag_try_link(CtTextIter iter_end, int offset_cursor);
-    CtString _get_former_line_indentation(CtTextIter iter_start);
-    void          _special_char_replace(char32_t special_char, CtTextIter iter_start, CtTextIter iter_insert);
-    /// Replace the char between iter_start and iter_end with another one
-    void          _special_char_replace(CtString special_char, CtTextIter iter_start, CtTextIter iter_end);
-    void          _set_highlight_current_line_enabled(const bool enabled);
-#ifdef HAVE_LIBSPELLING
-    void          _libspelling_rebuild_adapter(GtkTextBuffer* pGtkTextBuffer);
-#endif
+    bool _can_change() const;
+    void _setup_document();
+    void _apply_margins();
+    void _apply_buffer_cursor();
+    void _on_view_cursor_moved();
+    bool _handle_tab(bool backwards);
+    void _handle_return(bool shift);
+    void _handle_navigation(QKeyEvent* pEvent);
+    bool _smart_home_end(QKeyEvent* pEvent);
+    void _leave_hidden_text(int key, int oldPosition, bool keep_anchor);
+    void _after_quote(char32_t quote);
+    void _after_space();
+    void _after_return(bool shift);
+    bool _apply_tag_try_link(CtTextIter iter_end, int offset_cursor);
+    CtString _get_former_line_indentation(CtTextIter iter_start) const;
+    void _special_char_replace(char32_t special_char, const CtTextIter& iter_start, const CtTextIter& iter_insert);
+    void _update_pointer(const QPoint& pos);
+    void _start_drag();
 
-    bool _on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, unsigned time);
-    void _on_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& context,
-                                int x,
-                                int y,
-                                const Gtk::SelectionData& selection_data,
-                                unsigned info,
-                                unsigned time);
-    void _on_drag_begin(const Glib::RefPtr<Gdk::DragContext>& context);
-    void _on_drag_end(const Glib::RefPtr<Gdk::DragContext>& context);
+    CtPageContext* const _pContext;
+    const Kind _kind;
+    std::unique_ptr<CtObjectHost> _pHost;
+    CtTextBufferPtr _pBuffer;
+    CtConnection _connCursorSet, _connFormats;
+    CtSignal<bool(QKeyEvent*)> _signalKeyPress;
+    CtSignal<void()> _signalScrolled;
+    bool _syncingCursor{false};
+    int  _bottomMargin{0};
+    int  _hoveringLinkOffset{-1};
+    CtString _toolTip;
 
-    bool _is_internal_drag{false};
-    int _drag_start_offset;
-    int _drag_end_offset;
-
-#ifdef MD_AUTO_REPLACEMENT
-    bool          _markdown_filter_active();
-#endif // MD_AUTO_REPLACEMENT
-
-public:
-    static const double TEXT_SCROLL_MARGIN;
-
-private:
-#ifdef HAVE_GSPELL
-    static std::unordered_map<std::string, GspellChecker*> _static_spell_checkers;
-    static GspellChecker* _get_spell_checker(const std::string& lang);
-#endif
-#ifdef HAVE_LIBSPELLING
-    SpellingChecker* _spellingChecker{nullptr};
-    SpellingTextBufferAdapter* _spellingAdapter{nullptr};
-#endif
-
-private:
-#ifdef MD_AUTO_REPLACEMENT
-    std::unique_ptr<CtMarkdownFilter> _md_handler;
-#endif // MD_AUTO_REPLACEMENT
-    CtMainWin* const _pCtMainWin;
-    CtConfig* const _pCtConfig;
-    CtStatusBar* const _pCtStatusBar;
-    GtkSourceView* const _pGtkSourceView;
-    Gtk::TextView* _pTextView;
-    CtColumnEdit _columnEdit;
-    uint32_t      _todoRotateTime{0};
-    std::string  _syntaxHighlighting;
+    std::optional<QPoint> _pressInSelection; // a drag of the selected text may start
+    bool _dragging{false};
+    bool _dropDone{false};
+    int  _dropPos{-1};
+    CtString _pressedLink;
+    QPoint _pressPos;
+    ulong _doubleClickTime{0};
+    QPoint _doubleClickPos;
 };

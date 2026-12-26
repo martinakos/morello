@@ -1,9 +1,8 @@
 /*
  * ct_image.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,557 +20,422 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_main_win.h"
+
 #include "ct_image.h"
-#include "ct_actions.h"
-#include "ct_storage_sqlite.h"
+#include "ct_icons.h"
 #include "ct_logging.h"
-#include "ct_storage_control.h"
-#include "ct_storage_multifile.h"
+#include "ct_misc_utils.h"
+#include "ct_text_iter_util.h"
+#include <QBuffer>
+#include <QDateTime>
+#include <QImageReader>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <map>
 #include <regex>
 #include <sstream>
 
-CtImage::CtImage(CtMainWin* pCtMainWin,
-                 const std::string& rawBlob,
-                 const char* mimeType,
-                 const int charOffset,
-                 const std::string& justification)
- : CtAnchoredWidget{pCtMainWin, charOffset, justification}
+QFont CtImage::_label_font() const
 {
-    Glib::RefPtr<Gdk::PixbufLoader> rPixbufLoader = Gdk::PixbufLoader::create(mimeType, true);
-    rPixbufLoader->write(reinterpret_cast<const uint8_t*>(rawBlob.c_str()), rawBlob.size());
-    rPixbufLoader->close();
-    _rPixbuf = rPixbufLoader->get_pixbuf();
-    _rOrigPixbuf = _rPixbuf;
-    _rZoomBasePixbuf = _rPixbuf;
-
-    _image.set(_rPixbuf);
-    _frame.add(_image);
-    show_all();
+    QFont font = _pContext->get_text_tag_table()->get_base_font();
+    font.setPointSizeF(std::max(1.0, font.pointSizeF() * 0.83));
+    font.setBold(true);
+    return font;
 }
 
-CtImage::CtImage(CtMainWin* pCtMainWin,
-                 const char* stockImage,
-                 const int size,
-                 const int charOffset,
-                 const std::string& justification)
- : CtAnchoredWidget{pCtMainWin, charOffset, justification}
+int CtImage::_label_height() const
 {
-    _rPixbuf = _pCtMainWin->get_icon_theme()->load_icon(stockImage, size);
-    _rOrigPixbuf = _rPixbuf;
-    _rZoomBasePixbuf = _rPixbuf;
-
-    _image.set(_rPixbuf);
-    _frame.add(_image);
-    show_all();
+    return _label().empty() ? 0 : QFontMetrics{_label_font()}.height();
 }
 
-CtImage::CtImage(CtMainWin* pCtMainWin,
-                 CtPixbufPtr pixBuf,
-                 const int charOffset,
-                 const std::string& justification)
- : CtAnchoredWidget{pCtMainWin, charOffset, justification}
+QSize CtImage::get_object_size() const
 {
-    _rPixbuf = pixBuf;
-    _rOrigPixbuf = _rPixbuf;
-    _rZoomBasePixbuf = _rPixbuf;
-
-    _image.set(_rPixbuf);
-    _frame.add(_image);
-    show_all();
-}
-
-void CtImage::save(const fs::path& file_name, const CtString& type)
-{
-    _rPixbuf->save(file_name.string(), type);
-}
-
-void CtImage::set_display_size(int w, int h)
-{
-    if (_rOrigPixbuf and (w != _rOrigPixbuf->get_width() or h != _rOrigPixbuf->get_height())) {
-        _rZoomBasePixbuf = _rOrigPixbuf->scale_simple(w, h, Gdk::INTERP_BILINEAR);
-        _rPixbuf = _rZoomBasePixbuf;
-        _image.set(_rPixbuf);
+    const QSize display = get_display_size();
+    QSize size{std::max(1, static_cast<int>(display.width() * _zoomFactor)), std::max(1, static_cast<int>(display.height() * _zoomFactor))};
+    const CtString label = _label();
+    if (not label.empty()) {
+        const QFontMetrics metrics{_label_font()};
+        size = QSize{std::max(size.width(), metrics.horizontalAdvance(label) + 2), size.height() + metrics.height()};
     }
+    return size;
 }
 
-void CtImage::apply_zoom(double scaleFactor)
+QRect CtImage::_picture_rect() const
 {
-    if (not _rZoomBasePixbuf) return;
-    if (std::abs(scaleFactor - 1.0) < 0.001) {
-        _rPixbuf = _rZoomBasePixbuf;
-    }
-    else {
-        const int w = std::max(1, (int)(_rZoomBasePixbuf->get_width() * scaleFactor));
-        const int h = std::max(1, (int)(_rZoomBasePixbuf->get_height() * scaleFactor));
-        // Scale from original full-res pixbuf when available for better quality
-        const auto& source = _rOrigPixbuf ? _rOrigPixbuf : _rZoomBasePixbuf;
-        _rPixbuf = source->scale_simple(w, h, Gdk::INTERP_BILINEAR);
-    }
-    _image.set(_rPixbuf);
+    const QSize display = get_display_size();
+    const int w = std::max(1, static_cast<int>(display.width() * _zoomFactor));
+    const int h = std::max(1, static_cast<int>(display.height() * _zoomFactor));
+    return QRect{(width() - w) / 2, _label_height(), w, h};
 }
 
-void CtImagePng::_setup_overlay()
+void CtImage::apply_zoom(const double scaleFactor)
 {
-    _frame.remove();
-    _overlay.add(_image);
-    _highlightArea.set_halign(Gtk::ALIGN_FILL);
-    _highlightArea.set_valign(Gtk::ALIGN_FILL);
-    _overlay.add_overlay(_highlightArea);
-    _overlay.set_overlay_pass_through(_highlightArea, true);
-    _highlightArea.signal_draw().connect(ct_mem_fun(*this, &CtImagePng::_on_overlay_draw));
-    _highlightArea.set_no_show_all(true);
-    _highlightArea.hide();
-    _frame.add(_overlay);
-    _overlay.show_all();
-    _highlightArea.hide();
+    if (std::abs(scaleFactor - _zoomFactor) < 0.0001) return;
+    _zoomFactor = scaleFactor;
+    _picture_changed();
 }
 
-CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
-                       const std::string& rawBlob,
-                       const CtString& link,
-                       const int charOffset,
-                       const std::string& justification)
- : CtImage{pCtMainWin, rawBlob, "image/png", charOffset, justification}
- , _link{link}
- , _rawBlobCache{rawBlob}
+void CtImage::_picture_changed()
 {
-    signal_button_press_event().connect(ct_mem_fun(*this, &CtImagePng::_on_button_press_event), false);
-    _setup_overlay();
-    update_label_widget();
+    _scaled = QPixmap{};
+    _size_changed();
 }
 
-CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
-                       CtPixbufPtr pixBuf,
-                       const CtString& link,
-                       const int charOffset,
-                       const std::string& justification)
- : CtImage{pCtMainWin, pixBuf, charOffset, justification}
- , _link{link}
+void CtImage::paintEvent(QPaintEvent*)
 {
-    signal_button_press_event().connect(ct_mem_fun(*this, &CtImagePng::_on_button_press_event), false);
-    _setup_overlay();
-    update_label_widget();
-}
-
-const std::string& CtImagePng::get_raw_blob()
-{
-    if (_rawBlobCache.empty()) {
-        g_autofree char* pBuffer{NULL};
-        size_t buffer_size;
-        const auto& source = _rOrigPixbuf ? _rOrigPixbuf : _rPixbuf;
-        source->save_to_buffer(pBuffer, buffer_size, "png");
-        _rawBlobCache.assign(pBuffer, buffer_size);
-    }
-    return _rawBlobCache;
-}
-
-void CtImagePng::to_xml(CtXmlElement* p_node_parent,
-                        const int offset_adjustment,
-                        CtStorageCache* storage_cache,
-                        const std::string& multifile_dir)
-{
-    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
-    p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
-    p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
-    p_image_node->set_attribute("link", _link);
-    if (_tsCreation != 0) p_image_node->set_attribute("ts_creation", std::to_string(_tsCreation));
-    if (_tsLastSave != 0) p_image_node->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
-    if (not _ocrText.empty()) p_image_node->set_attribute("ocr_text", _ocrText);
-    if (not _ocrBoxes.empty()) p_image_node->set_attribute("ocr_boxes", _ocrBoxes);
-    if (_rZoomBasePixbuf and _rOrigPixbuf and
-        (_rZoomBasePixbuf->get_width() != _rOrigPixbuf->get_width() or
-         _rZoomBasePixbuf->get_height() != _rOrigPixbuf->get_height()))
-    {
-        p_image_node->set_attribute("display_width", std::to_string(_rZoomBasePixbuf->get_width()));
-        p_image_node->set_attribute("display_height", std::to_string(_rZoomBasePixbuf->get_height()));
-    }
-    if (multifile_dir.empty()) {
-        std::string encodedBlob;
-        if (not storage_cache or not storage_cache->get_cached_image(this, encodedBlob)) {
-            encodedBlob = Glib::Base64::encode(get_raw_blob());
+    QPainter painter{this};
+    const QRect target = _picture_rect();
+    const qreal ratio = devicePixelRatioF();
+    const QSize pixels = QSizeF{target.width() * ratio, target.height() * ratio}.toSize();
+    if (_scaled.size() != pixels) {
+        if (const CtPixbufPtr pixbuf = get_orig_pixbuf()) {
+            const QImage& image = pixbuf->image();
+            _scaled = QPixmap::fromImage(image.size() == pixels ? image : image.scaled(pixels, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
         }
-        p_image_node->add_child_text(encodedBlob);
-    }
-    else {
-        std::string rawBlob;
-        if (not storage_cache or not storage_cache->get_cached_image(this, rawBlob)) {
-            rawBlob = get_raw_blob();
+        else {
+            _scaled = CtIcons::pixmap("ct_warning", std::max(16, std::min(pixels.width(), pixels.height()))).scaled(pixels, Qt::KeepAspectRatio);
         }
-        const std::string sha256sum = CtStorageMultiFile::save_blob(rawBlob, multifile_dir, ".png");
-        p_image_node->set_attribute("sha256sum", sha256sum);
+        _scaled.setDevicePixelRatio(ratio);
     }
+    painter.drawPixmap(target.topLeft(), _scaled);
+    _paint_over(painter);
+    const CtString label = _label();
+    if (not label.empty()) {
+        painter.setFont(_label_font());
+        painter.setPen(palette().color(QPalette::Text));
+        painter.drawText(QRect{0, 0, width(), _label_height()}, Qt::AlignLeft | Qt::AlignVCenter, label);
+    }
+    _paint_marks(painter);
 }
 
-CtWidgetDesc CtImagePng::to_widget_desc(int charOffset)
+void CtImage::hideEvent(QHideEvent* pEvent)
 {
-    CtWidgetDesc desc(CtAnchWidgType::ImagePng);
-    desc.setProperty("char_offset", std::to_string(charOffset));
-    desc.setProperty(CtConst::TAG_JUSTIFICATION, _justification);
-    desc.setProperty("link", _link);
-    desc.setProperty("ts_creation", std::to_string(_tsCreation));
-    desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
-    if (_rZoomBasePixbuf and _rOrigPixbuf and
-        (_rZoomBasePixbuf->get_width() != _rOrigPixbuf->get_width() or
-         _rZoomBasePixbuf->get_height() != _rOrigPixbuf->get_height()))
-    {
-        desc.setProperty("display_width", std::to_string(_rZoomBasePixbuf->get_width()));
-        desc.setProperty("display_height", std::to_string(_rZoomBasePixbuf->get_height()));
-    }
-    if (not _ocrText.empty()) desc.setProperty("ocr_text", _ocrText);
-    if (not _ocrBoxes.empty()) desc.setProperty("ocr_boxes", _ocrBoxes);
-    desc.contentData = Glib::Base64::encode(get_raw_blob());
-    desc.setProperty("_content", desc.contentData);
+    _scaled = QPixmap{}; // it is made again when the page scrolls back to it
+    CtAnchoredWidget::hideEvent(pEvent);
+}
+
+CtPixbufPtr CtImage::get_export_pixbuf() const
+{
+    const CtPixbufPtr pixbuf = get_orig_pixbuf();
+    const QSize size = get_display_size();
+    if (not pixbuf or (size.width() == pixbuf->get_width() and size.height() == pixbuf->get_height())) return pixbuf;
+    return pixbuf->scale_simple(size.width(), size.height());
+}
+
+bool CtImage::save(const fs::path& filepath) const
+{
+    const CtPixbufPtr pixbuf = get_orig_pixbuf();
+    return pixbuf and pixbuf->save(filepath.string());
+}
+
+static void set_content(CtWidgetDesc& desc, const std::string& content)
+{
+    desc.contentData = content;
+    desc.setProperty("_content", content);
+}
+
+static CtWidgetDesc new_desc(const CtAnchWidgType type, const std::string& justification)
+{
+    CtWidgetDesc desc{type};
+    desc.setProperty("char_offset", "0");
+    desc.setProperty(CtConst::TAG_JUSTIFICATION, justification);
+    const std::string now = std::to_string(std::time(nullptr));
+    desc.setProperty("ts_creation", now);
+    desc.setProperty("ts_lastsave", now);
     return desc;
 }
 
-bool CtImagePng::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* storage_cache)
+// CtImagePng
+
+CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : CtImage{pContext, desc, pParent}
+ , _origSize{size_of(desc)}
 {
-    bool retVal{true};
-    sqlite3_stmt *p_stmt;
-    if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
-        retVal = false;
+    const int w = CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0);
+    const int h = CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0);
+    _displaySize = w > 0 and h > 0 ? QSize{w, h} : _origSize;
+    _link_changed();
+}
+
+/*static*/CtWidgetDesc CtImagePng::make_desc(const CtPixbufPtr& pixbuf, const CtString& link/*= ""*/, const std::string& justification/*= left*/)
+{
+    CtWidgetDesc desc = new_desc(CtAnchWidgType::ImagePng, justification);
+    desc.setProperty("link", link);
+    set_content(desc, CtBase64::encode(pixbuf ? pixbuf->to_png() : std::string{}));
+    return desc;
+}
+
+/*static*/QSize CtImagePng::size_of(const CtWidgetDesc& desc)
+{
+    const std::string content = desc.getContent();
+    // A PNG file has its size in the first 24 bytes
+    const std::string start = CtBase64::decode(content.substr(0, 64));
+    if (start.size() >= 24 and 0 == start.compare(1, 3, "PNG") and 0 == start.compare(12, 4, "IHDR")) {
+        auto f_int = [&start](const size_t pos) {
+            int value{0};
+            for (size_t i = pos; i < pos + 4; ++i) value = value << 8 | static_cast<uint8_t>(start[i]);
+            return value;
+        };
+        const QSize size{f_int(16), f_int(20)};
+        if (size.width() > 0 and size.height() > 0) return size;
+    }
+    const CtPixbufPtr pixbuf = pixbuf_of(desc);
+    return pixbuf ? QSize{pixbuf->get_width(), pixbuf->get_height()} : QSize{48, 48};
+}
+
+/*static*/CtPixbufPtr CtImagePng::pixbuf_of(const CtWidgetDesc& desc)
+{
+    return CtPixbuf::create_from_data(CtBase64::decode(desc.getContent()));
+}
+
+/*static*/CtPixbufPtr CtImagePng::display_pixbuf_of(const CtWidgetDesc& desc)
+{
+    const CtPixbufPtr pixbuf = pixbuf_of(desc);
+    const int w = CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0);
+    const int h = CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0);
+    if (not pixbuf or w <= 0 or h <= 0 or (w == pixbuf->get_width() and h == pixbuf->get_height())) return pixbuf;
+    return pixbuf->scale_simple(w, h);
+}
+
+CtPixbufPtr CtImagePng::get_orig_pixbuf() const
+{
+    if (not _rOrigPixbuf) _rOrigPixbuf = pixbuf_of(_desc);
+    return _rOrigPixbuf;
+}
+
+void CtImagePng::hideEvent(QHideEvent* pEvent)
+{
+    _rOrigPixbuf.reset();
+    CtImage::hideEvent(pEvent);
+}
+
+void CtImagePng::set_orig_pixbuf(const CtPixbufPtr& pixbuf)
+{
+    if (not pixbuf) return;
+    set_content(_desc, CtBase64::encode(pixbuf->to_png()));
+    _rOrigPixbuf = pixbuf;
+    _origSize = QSize{pixbuf->get_width(), pixbuf->get_height()};
+    set_display_size(_origSize.width(), _origSize.height());
+}
+
+void CtImagePng::set_display_size(const int w, const int h)
+{
+    _displaySize = QSize{std::max(1, w), std::max(1, h)};
+    if (_displaySize == _origSize) {
+        _desc.properties.erase("display_width");
+        _desc.properties.erase("display_height");
     }
     else {
-        std::string rawBlob;
-        if (not storage_cache or not storage_cache->get_cached_image(this, rawBlob)) {
-            rawBlob = get_raw_blob();
-        }
-        const std::string link = _link;
-
-        sqlite3_bind_int64(p_stmt, 1, node_id);
-        sqlite3_bind_int64(p_stmt, 2, _charOffset+offset_adjustment);
-        sqlite3_bind_text(p_stmt, 3, _justification.c_str(), _justification.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 4, "", -1, SQLITE_STATIC); // anchor name
-        sqlite3_bind_blob(p_stmt, 5, rawBlob.c_str(), rawBlob.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 6, "", -1, SQLITE_STATIC); // filename
-        sqlite3_bind_text(p_stmt, 7, link.c_str(), link.size(), SQLITE_STATIC);
-        sqlite3_bind_int64(p_stmt, 8, 0); // time
-        if (_rZoomBasePixbuf and _rOrigPixbuf and
-            (_rZoomBasePixbuf->get_width() != _rOrigPixbuf->get_width() or
-             _rZoomBasePixbuf->get_height() != _rOrigPixbuf->get_height()))
-        {
-            sqlite3_bind_int64(p_stmt, 9, _rZoomBasePixbuf->get_width());
-            sqlite3_bind_int64(p_stmt, 10, _rZoomBasePixbuf->get_height());
-        }
-        else {
-            sqlite3_bind_int64(p_stmt, 9, 0);
-            sqlite3_bind_int64(p_stmt, 10, 0);
-        }
-        sqlite3_bind_int64(p_stmt, 11, _tsCreation);
-        sqlite3_bind_int64(p_stmt, 12, _tsLastSave);
-        sqlite3_bind_text(p_stmt, 13, _ocrText.c_str(), _ocrText.bytes(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 14, _ocrBoxes.c_str(), _ocrBoxes.size(), SQLITE_STATIC);
-        if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
-            retVal = false;
-        }
-        sqlite3_finalize(p_stmt);
+        _desc.setProperty("display_width", std::to_string(_displaySize.width()));
+        _desc.setProperty("display_height", std::to_string(_displaySize.height()));
     }
-    return retVal;
+    _picture_changed();
 }
 
-std::shared_ptr<CtAnchoredWidgetState> CtImagePng::get_state()
+std::string CtImagePng::get_raw_blob() const
 {
-    // Command pattern uses XML snapshots instead of widget state objects
-    return nullptr;
+    return CtBase64::decode(_desc.getContent());
 }
 
-void CtImagePng::update_label_widget()
+void CtImagePng::set_link(const CtString& link)
 {
-    if (!_link.empty()) {
-        _labelWidget.set_markup("<b><small>▲</small></b>");
-        _labelWidget.show();
-        _frame.set_label_widget(_labelWidget);
-    }
-    else {
-        _labelWidget.hide();
-    }
+    _desc.setProperty("link", link);
+    _link_changed();
+    _size_changed();
 }
 
-bool CtImagePng::_on_button_press_event(GdkEventButton* event)
+void CtImagePng::_link_changed()
 {
-    _pCtMainWin->get_ct_actions()->curr_image_anchor = this;
-    _pCtMainWin->get_ct_actions()->object_set_selection(this);
-    if (1 == event->button || 2 == event->button) {
-        if (event->type == GDK_2BUTTON_PRESS) {
-            if (_pCtConfig->doubleClickLink and not _link.empty()) {
-                _pCtMainWin->get_ct_actions()->link_clicked(_link, event->button == 2);
-            }
-            else {
-                _pCtMainWin->get_ct_actions()->image_edit();
-            }
-        }
-        else if (not _pCtConfig->doubleClickLink and not _link.empty()) {
-            _pCtMainWin->get_ct_actions()->link_clicked(_link, event->button == 2);
-        }
-    }
-    else if (3 == event->button) {
-        _pCtMainWin->get_ct_menu().find_action("img_link_dismiss")->signal_set_visible->emit(!_link.empty());
-        _pCtMainWin->get_ct_menu().get_popup_menu(CtMenu::POPUP_MENU_TYPE::Image)->popup_at_pointer((GdkEvent*)event);
-    }
-    return true; // do not propagate the event
+    const CtString link = get_link();
+    setCursor(link.empty() ? Qt::ArrowCursor : Qt::PointingHandCursor);
+    setToolTip(link.empty() ? CtString{} : _pContext->get_link_tooltip(link));
 }
 
-bool CtImagePng::_on_overlay_draw(const Cairo::RefPtr<Cairo::Context>& cr)
+void CtImagePng::set_ocr_text(const CtString& ocrText)
 {
-    if (_highlightRects.empty() or _ocrImgW <= 0 or _ocrImgH <= 0) return false;
-    const int dispW = _image.get_allocated_width();
-    const int dispH = _image.get_allocated_height();
-    const double scaleX = static_cast<double>(dispW) / _ocrImgW;
-    const double scaleY = static_cast<double>(dispH) / _ocrImgH;
+    if (ocrText.empty()) _desc.properties.erase("ocr_text");
+    else _desc.setProperty("ocr_text", ocrText);
+}
+
+void CtImagePng::set_ocr_boxes(const std::string& ocrBoxes)
+{
+    if (ocrBoxes.empty()) _desc.properties.erase("ocr_boxes");
+    else _desc.setProperty("ocr_boxes", ocrBoxes);
+}
+
+void CtImagePng::_paint_over(QPainter& painter) const
+{
+    if (_highlightRects.empty() or _ocrImgW <= 0 or _ocrImgH <= 0) return;
+    const QRect target = _picture_rect();
+    const double scaleX = static_cast<double>(target.width()) / _ocrImgW;
+    const double scaleY = static_cast<double>(target.height()) / _ocrImgH;
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen{QColor::fromRgbF(1.0f, 0.0f, 0.0f, 0.8f), 2.0});
+    painter.setBrush(QColor::fromRgbF(1.0f, 0.8f, 0.0f, 0.35f));
     for (const auto& pts : _highlightRects) {
-        cr->move_to(pts[0] * scaleX, pts[1] * scaleY);
-        cr->line_to(pts[2] * scaleX, pts[3] * scaleY);
-        cr->line_to(pts[4] * scaleX, pts[5] * scaleY);
-        cr->line_to(pts[6] * scaleX, pts[7] * scaleY);
-        cr->close_path();
-        cr->set_source_rgba(1.0, 0.8, 0.0, 0.35);
-        cr->fill_preserve();
-        cr->set_source_rgba(1.0, 0.0, 0.0, 0.8);
-        cr->set_line_width(2.0);
-        cr->stroke();
+        QPolygonF polygon;
+        for (size_t i = 0; i < 8; i += 2) polygon << QPointF{target.x() + pts[i] * scaleX, target.y() + pts[i + 1] * scaleY};
+        painter.drawPolygon(polygon);
     }
-    return false;
 }
 
-void CtImagePng::highlight_ocr_match(int matchStart, int matchEnd)
+void CtImagePng::highlight_ocr_match(const int matchStart, const int matchEnd)
 {
     _highlightRects.clear();
-    if (_ocrBoxes.empty()) return;
-    std::istringstream ss(_ocrBoxes);
+    std::istringstream ss{get_ocr_boxes()};
     std::string token;
     std::getline(ss, token, ';');
-    {
-        auto commaPos = token.find(',');
-        if (commaPos == std::string::npos) return;
-        _ocrImgW = std::stoi(token.substr(0, commaPos));
-        _ocrImgH = std::stoi(token.substr(commaPos + 1));
-    }
+    const std::vector<int> size = CtStrUtil::gstring_split_to_int(token.c_str(), ",");
+    if (size.size() < 2) return;
+    _ocrImgW = size[0];
+    _ocrImgH = size[1];
     while (std::getline(ss, token, ';')) {
-        std::istringstream ts(token);
-        std::string val;
-        std::vector<int> nums;
-        while (std::getline(ts, val, ',')) {
-            nums.push_back(std::stoi(val));
-        }
+        const std::vector<int> nums = CtStrUtil::gstring_split_to_int(token.c_str(), ",");
         if (nums.size() != 10) continue;
-        int lineStart = nums[0], lineEnd = nums[1];
-        if (matchStart < lineEnd and matchEnd > lineStart) {
-            _highlightRects.push_back({
-                static_cast<double>(nums[2]), static_cast<double>(nums[3]),
-                static_cast<double>(nums[4]), static_cast<double>(nums[5]),
-                static_cast<double>(nums[6]), static_cast<double>(nums[7]),
-                static_cast<double>(nums[8]), static_cast<double>(nums[9])
-            });
+        if (matchStart < nums[1] and matchEnd > nums[0]) { // start and end of the line in the text
+            std::array<double, 8> pts;
+            for (size_t i = 0; i < 8; ++i) pts[i] = nums[i + 2];
+            _highlightRects.push_back(pts);
         }
     }
-    if (not _highlightRects.empty()) {
-        _highlightArea.show();
-        _highlightArea.queue_draw();
-    }
+    update();
 }
 
 int CtImagePng::get_highlight_display_y() const
 {
     if (_highlightRects.empty() or _ocrImgH <= 0) return -1;
-    const int dispH = _image.get_allocated_height();
-    if (dispH <= 0) return -1;
-    const double scaleY = static_cast<double>(dispH) / _ocrImgH;
+    const QRect target = _picture_rect();
     const auto& pts = _highlightRects.front();
-    return static_cast<int>((pts[1] + pts[3] + pts[5] + pts[7]) / 4.0 * scaleY);
+    return target.y() + static_cast<int>((pts[1] + pts[3] + pts[5] + pts[7]) / 4.0 * target.height() / _ocrImgH);
 }
 
 void CtImagePng::clear_ocr_highlight()
 {
     _highlightRects.clear();
-    _highlightArea.hide();
+    update();
 }
 
-CtImageAnchor::CtImageAnchor(CtMainWin* pCtMainWin,
-                             const CtString& anchorName,
-                             const CtAnchorExpCollState expCollState,
-                             const int charOffset,
-                             const std::string& justification)
- : CtImage{pCtMainWin,
-           _get_stock_id_for_exp_coll_state(expCollState),
-           pCtMainWin->get_ct_config()->anchorSize,
-           charOffset,
-           justification}
- , _anchorName{anchorName}
- , _expCollState{expCollState}
+// CtImageAnchor
+
+CtImageAnchor::CtImageAnchor(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : CtImage{pContext, desc, pParent}
 {
-    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageAnchor::_on_button_press_event), false);
+    setCursor(Qt::PointingHandCursor);
+    setToolTip(get_anchor_name());
 }
 
-/*static*/const char* CtImageAnchor::_get_stock_id_for_exp_coll_state(const CtAnchorExpCollState expCollState)
+/*static*/CtWidgetDesc CtImageAnchor::make_desc(const CtString& anchorName, const CtAnchorExpCollState expCollState/*= None*/, const std::string& justification/*= left*/)
 {
-    if (CtAnchorExpCollState::None == expCollState) return "ct_anchor";
-    if (CtAnchorExpCollState::Collapsed == expCollState) return "ct_arrow-left";
-    return "ct_arrow-down";
-}
-
-void CtImageAnchor::_set_exp_coll_state(const CtAnchorExpCollState expCollState)
-{
-    if (expCollState != _expCollState) {
-        _expCollState = expCollState;
-        const char* stockImage = _get_stock_id_for_exp_coll_state(expCollState);
-        _rPixbuf = _pCtMainWin->get_icon_theme()->load_icon(stockImage, _pCtMainWin->get_ct_config()->anchorSize);
-        _image.set(_rPixbuf);
-    }
-}
-
-void CtImageAnchor::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
-{
-    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
-    p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
-    p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
-    p_image_node->set_attribute("anchor", _anchorName);
-    if (CtAnchorExpCollState::Collapsed == _expCollState) {
-        p_image_node->set_attribute("state", "coll");
-    }
-    if (_tsCreation != 0) p_image_node->set_attribute("ts_creation", std::to_string(_tsCreation));
-    if (_tsLastSave != 0) p_image_node->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
-}
-
-CtWidgetDesc CtImageAnchor::to_widget_desc(int charOffset)
-{
-    CtWidgetDesc desc(CtAnchWidgType::ImageAnchor);
-    desc.setProperty("char_offset", std::to_string(charOffset));
-    desc.setProperty(CtConst::TAG_JUSTIFICATION, _justification);
-    desc.setProperty("anchor", _anchorName);
-    desc.setProperty("ts_creation", std::to_string(_tsCreation));
-    desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
-    if (CtAnchorExpCollState::Collapsed == _expCollState) {
-        desc.setProperty("state", "coll");
-    }
+    CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageAnchor, justification);
+    desc.setProperty("anchor", anchorName);
+    if (CtAnchorExpCollState::Collapsed == expCollState) desc.setProperty("state", "coll");
     return desc;
 }
 
-bool CtImageAnchor::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
+void CtImageAnchor::set_anchor_name(const CtString& name)
 {
-    bool retVal{true};
-    sqlite3_stmt *p_stmt;
-    if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
-        retVal = false;
-    }
-    else {
-        const std::string anchor_name = _anchorName;
-        sqlite3_bind_int64(p_stmt, 1, node_id);
-        sqlite3_bind_int64(p_stmt, 2, _charOffset+offset_adjustment);
-        sqlite3_bind_text(p_stmt, 3, _justification.c_str(), _justification.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 4, anchor_name.c_str(), anchor_name.size(), SQLITE_STATIC);
-        sqlite3_bind_blob(p_stmt, 5, nullptr, 0, SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 6, "", -1, SQLITE_STATIC); // filename
-        if (CtAnchorExpCollState::Collapsed == _expCollState) {
-            sqlite3_bind_text(p_stmt, 7, "state:coll", 10, SQLITE_STATIC); // link field used in anchors for else
-        }
-        else {
-            sqlite3_bind_text(p_stmt, 7, "", -1, SQLITE_STATIC); // link
-        }
-        sqlite3_bind_int64(p_stmt, 8, 0); // time
-        sqlite3_bind_int64(p_stmt, 9, 0); // display_width
-        sqlite3_bind_int64(p_stmt, 10, 0); // display_height
-        sqlite3_bind_int64(p_stmt, 11, _tsCreation);
-        sqlite3_bind_int64(p_stmt, 12, _tsLastSave);
-        sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
-        if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
-            retVal = false;
-        }
-        sqlite3_finalize(p_stmt);
-    }
-    return retVal;
+    _desc.setProperty("anchor", name);
+    setToolTip(name);
+    update();
 }
 
-std::shared_ptr<CtAnchoredWidgetState> CtImageAnchor::get_state()
+CtAnchorExpCollState CtImageAnchor::get_exp_coll_state() const
 {
-    // Command pattern uses XML snapshots instead of widget state objects
-    return nullptr;
+    if (0 == CtStrUtil::is_header_anchor_name(get_anchor_name())) return CtAnchorExpCollState::None;
+    return "coll" == _desc.getAnchorState() ? CtAnchorExpCollState::Collapsed : CtAnchorExpCollState::Expanded;
+}
+
+std::string CtImageAnchor::_icon_name() const
+{
+    switch (get_exp_coll_state()) {
+        case CtAnchorExpCollState::Collapsed: return "ct_arrow-left";
+        case CtAnchorExpCollState::Expanded: return "ct_arrow-down";
+        default: return "ct_anchor";
+    }
+}
+
+CtPixbufPtr CtImageAnchor::get_orig_pixbuf() const
+{
+    return CtIcons::pixbuf(_icon_name(), CtConfig::anchorSize);
+}
+
+QSize CtImageAnchor::get_display_size() const
+{
+    return QSize{CtConfig::anchorSize, CtConfig::anchorSize};
+}
+
+void CtImageAnchor::paintEvent(QPaintEvent*)
+{
+    QPainter painter{this};
+    CtIcons::icon(_icon_name()).paint(&painter, _picture_rect());
+    _paint_marks(painter);
+}
+
+void CtImageAnchor::mousePressEvent(QMouseEvent* pEvent)
+{
+    CtAnchoredWidget::mousePressEvent(pEvent);
+    if (Qt::LeftButton == pEvent->button() and CtAnchorExpCollState::None != get_exp_coll_state()) toggle_exp_coll_state();
+}
+
+// The lines after the heading, until the next heading of the same level or of a higher one
+static bool heading_section(const CtTextBufferPtr& pBuffer, const CtTextIter& iterAnchor, const int headerNum, CtTextIter& start, CtTextIter& end)
+{
+    start = iterAnchor;
+    if (not start.ends_line()) (void)start.forward_to_line_end();
+    if (not start.forward_char()) return false;
+    end = pBuffer->end();
+    const CtTextTagTablePtr& pTagTable = pBuffer->get_tag_table();
+    for (int num = headerNum; num > 0; --num) {
+        const CtTextTagPtr pTagHeading = pTagTable->lookup(pTagTable->name_exist_or_create(CtConst::TAG_SCALE, "h" + std::to_string(num)));
+        CtTextIter next{start};
+        if (not next.has_tag(pTagHeading)) (void)next.forward_to_tag_toggle(pTagHeading);
+        if (next < end) end = next;
+    }
+    return start < end;
 }
 
 void CtImageAnchor::toggle_exp_coll_state()
 {
-    CtTextBufferPtr pTextBuffer = _pCtMainWin->curr_buffer();
-    CtTextIter textIterAnchor = pTextBuffer->get_iter_at_child_anchor(getTextChildAnchor());
-    const CtString& anchorName = get_anchor_name();
-    const int headerNum = CtStrUtil::is_header_anchor_name(anchorName);
-    if (0 == headerNum) {
-        ctlog::warn("!! unexp {} expCollState {}", anchorName.c_str(), CtAnchorExpCollState::Collapsed == _expCollState ? "coll" : "exp");
+    const CtTextBufferPtr pTextBuffer = get_parent_buffer();
+    const int headerNum = CtStrUtil::is_header_anchor_name(get_anchor_name());
+    if (not pTextBuffer or 0 == headerNum) return;
+    const CtTextTagTablePtr& pTagTable = pTextBuffer->get_tag_table();
+    auto f_tag = [&pTagTable](const int num) {
+        return pTagTable->lookup(pTagTable->name_exist_or_create(CtConst::TAG_INVISIBLE, "h" + std::to_string(num)));
+    };
+    CtTextIter start, end;
+    const bool has_section = heading_section(pTextBuffer, pTextBuffer->get_iter_at_child_anchor(getTextChildAnchor()), headerNum, start, end);
+    if (CtAnchorExpCollState::Expanded == get_exp_coll_state()) {
+        if (has_section) pTextBuffer->apply_tag(f_tag(headerNum), start, end);
+        _desc.setProperty("state", "coll");
     }
     else {
-        const std::string tagPropVal{"h" + std::to_string(headerNum)};
-        const std::string tagNameH = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_SCALE, tagPropVal);
-        const std::string tagNameInvis = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_INVISIBLE, tagPropVal);
-        CtTextTagPtr pTextTagH = _pCtMainWin->get_text_tag_table()->lookup(tagNameH);
-        if (CtAnchorExpCollState::Expanded == _expCollState) {
-            ctlog::debug("exp2coll {}", headerNum);
-            (void)textIterAnchor.forward_to_line_end();
-            (void)textIterAnchor.forward_char();
-            CtTextIter textIterEnd{textIterAnchor};
-            (void)textIterEnd.forward_to_tag_toggle(pTextTagH);
-            // we need to check if a lower header type is in the way / we don't want to include that in the collapsing section
-            for (int hTmp = headerNum - 1; hTmp > 0; --hTmp) {
-                const std::string tagPropValTmp{"h" + std::to_string(hTmp)};
-                const std::string tagNameHTmp = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_SCALE, tagPropValTmp);
-                CtTextTagPtr pTextTagHTmp = _pCtMainWin->get_text_tag_table()->lookup(tagNameHTmp);
-                CtTextIter textIterEndTmp{textIterAnchor};
-                (void)textIterEndTmp.forward_to_tag_toggle(pTextTagHTmp);
-                if (textIterEndTmp.get_offset() < textIterEnd.get_offset()) {
-                    textIterEnd = textIterEndTmp;
+        if (has_section) {
+            pTextBuffer->remove_tag(f_tag(headerNum), start, end);
+            // A file only keeps one of the headings that hide a line. The ones inside this one hide theirs again
+            for (CtAnchoredWidget* pWidget : get_anchored_widgets(pTextBuffer, start.get_offset(), end.get_offset())) {
+                auto pInner = dynamic_cast<CtImageAnchor*>(pWidget);
+                if (not pInner or CtAnchorExpCollState::Collapsed != pInner->get_exp_coll_state()) continue;
+                const int innerNum = CtStrUtil::is_header_anchor_name(pInner->get_anchor_name());
+                CtTextIter innerStart, innerEnd;
+                if (innerNum > headerNum and heading_section(pTextBuffer, pTextBuffer->get_iter_at_child_anchor(pInner->getTextChildAnchor()), innerNum, innerStart, innerEnd)) {
+                    pTextBuffer->apply_tag(f_tag(innerNum), innerStart, innerEnd);
                 }
             }
-            //(void)textIterEnd.backward_char();
-            //ctlog::debug("'{}'", pTextBuffer->get_text(textIterAnchor, textIterEnd).c_str());
-            pTextBuffer->apply_tag_by_name(tagNameInvis, textIterAnchor, textIterEnd);
-            _set_exp_coll_state(CtAnchorExpCollState::Collapsed);
-            std::list<CtAnchoredWidget*> anchoredWidgets = _pCtMainWin->curr_tree_iter().get_anchored_widgets(
-                textIterAnchor.get_offset(), textIterEnd.get_offset());
-            for (CtAnchoredWidget* pCtAnchoredWidget : anchoredWidgets) {
-                pCtAnchoredWidget->set_hidden(true);
-            }
         }
-        else {
-            ctlog::debug("coll2exp {}", headerNum);
-            CtTextTagPtr pTextTagInvis = _pCtMainWin->get_text_tag_table()->lookup(tagNameInvis);
-            (void)textIterAnchor.forward_to_tag_toggle(pTextTagInvis);
-            CtTextIter textIterEnd{textIterAnchor};
-            (void)textIterEnd.forward_to_tag_toggle(pTextTagInvis);
-            pTextBuffer->remove_tag_by_name(tagNameInvis, textIterAnchor, textIterEnd);
-            _set_exp_coll_state(CtAnchorExpCollState::Expanded);
-            std::list<CtAnchoredWidget*> anchoredWidgets = _pCtMainWin->curr_tree_iter().get_anchored_widgets(
-                textIterAnchor.get_offset(), textIterEnd.get_offset());
-            for (CtAnchoredWidget* pCtAnchoredWidget : anchoredWidgets) {
-                pCtAnchoredWidget->set_hidden(false);
-            }
-        }
-        _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
+        _desc.properties.erase("state");
     }
+    update();
+    _pContext->object_changed(this);
 }
 
-bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
-{
-    _pCtMainWin->get_ct_actions()->curr_anchor_anchor = this;
-    _pCtMainWin->get_ct_actions()->object_set_selection(this);
-    if (3 == event->button) {
-        _pCtMainWin->get_ct_menu().get_popup_menu(CtMenu::POPUP_MENU_TYPE::Anchor)->popup_at_pointer((GdkEvent*)event);
-    }
-    else if (1 == event->button) {
-        if (event->type == GDK_2BUTTON_PRESS) {
-            _pCtMainWin->get_ct_actions()->anchor_edit();
-        }
-        else if (CtAnchorExpCollState::None != _expCollState) {
-            toggle_exp_coll_state();
-        }
-    }
-    return true; // do not propagate the event
-}
+// CtImageLatex
 
 /*static*/const int CtImageLatex::PrintZoom{4};
-/*static*/const std::string CtImageLatex::LatexSpecialFilename{"__ct_special.tex"};
+/*static*/const std::string CtImageLatex::LatexSpecialFilename{CtConst::LATEX_FILENAME};
 /*static*/const CtString CtImageLatex::LatexTextDefault{"\\documentclass{article}\n"
                                                              "\\pagestyle{empty}\n"
                                                              "\\usepackage{amsmath}\n"
@@ -586,133 +450,26 @@ bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
 /*static*/bool CtImageLatex::_renderingBinariesLatexOk{true};
 /*static*/bool CtImageLatex::_renderingBinariesDviPngOk{true};
 
-CtImageLatex::CtImageLatex(CtMainWin* pCtMainWin,
-                           const CtString& latexText,
-                           const int charOffset,
-                           const std::string& justification,
-                           const size_t uniqueId)
- : CtImage{pCtMainWin, _get_latex_image(pCtMainWin, latexText, uniqueId), charOffset, justification}
- , _latexText{latexText}
- , _uniqueId{uniqueId}
+CtImageLatex::CtImageLatex(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : CtImage{pContext, desc, pParent}
 {
-    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageLatex::_on_button_press_event), false);
-    update_tooltip();
+    set_latex_text(desc.getContent());
 }
 
-void CtImageLatex::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
+/*static*/CtWidgetDesc CtImageLatex::make_desc(const CtString& latexText, const std::string& justification/*= left*/)
 {
-    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
-    p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
-    p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
-    p_image_node->set_attribute("filename", CtImageLatex::LatexSpecialFilename);
-    if (_tsCreation != 0) p_image_node->set_attribute("ts_creation", std::to_string(_tsCreation));
-    if (_tsLastSave != 0) p_image_node->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
-    p_image_node->add_child_text(_latexText);
-}
-
-CtWidgetDesc CtImageLatex::to_widget_desc(int charOffset)
-{
-    CtWidgetDesc desc(CtAnchWidgType::ImageLatex);
-    desc.setProperty("char_offset", std::to_string(charOffset));
-    desc.setProperty(CtConst::TAG_JUSTIFICATION, _justification);
-    desc.setProperty("filename", CtImageLatex::LatexSpecialFilename);
-    desc.setProperty("ts_creation", std::to_string(_tsCreation));
-    desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
-    desc.contentData = _latexText.raw();
-    desc.setProperty("_content", desc.contentData);
+    CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageLatex, justification);
+    desc.setProperty("filename", LatexSpecialFilename);
+    set_content(desc, latexText);
     return desc;
 }
 
-bool CtImageLatex::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
+void CtImageLatex::set_latex_text(const CtString& latexText)
 {
-    bool retVal{true};
-    sqlite3_stmt *p_stmt;
-    if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
-        retVal = false;
-    }
-    else {
-        sqlite3_bind_int64(p_stmt, 1, node_id);
-        sqlite3_bind_int64(p_stmt, 2, _charOffset+offset_adjustment);
-        sqlite3_bind_text(p_stmt, 3, _justification.c_str(), _justification.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 4, "", -1, SQLITE_STATIC); // anchor
-        sqlite3_bind_blob(p_stmt, 5, _latexText.c_str(), static_cast<int>(_latexText.bytes()), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 6, CtImageLatex::LatexSpecialFilename.c_str(), CtImageLatex::LatexSpecialFilename.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 7, "", -1, SQLITE_STATIC); // link
-        sqlite3_bind_int64(p_stmt, 8, 0); // time
-        sqlite3_bind_int64(p_stmt, 9, 0); // display_width
-        sqlite3_bind_int64(p_stmt, 10, 0); // display_height
-        sqlite3_bind_int64(p_stmt, 11, _tsCreation);
-        sqlite3_bind_int64(p_stmt, 12, _tsLastSave);
-        sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
-        if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
-            retVal = false;
-        }
-        sqlite3_finalize(p_stmt);
-    }
-    return retVal;
-}
-
-std::shared_ptr<CtAnchoredWidgetState> CtImageLatex::get_state()
-{
-    // Command pattern uses XML snapshots instead of widget state objects
-    return nullptr;
-}
-
-void CtImageLatex::update_tooltip()
-{
-    set_tooltip_text(_latexText);
-}
-
-#if defined(_WIN32)
-#define CONSOLE_SILENCE_OUTPUT  " > nul"
-#define CONSOLE_BIN_PREFIX      fs::get_latex_dvipng_console_bin_prefix()
-#else // !_WIN32
-#define CONSOLE_SILENCE_OUTPUT  " > /dev/null"
-#if defined(_FLATPAK_BUILD)
-#define CONSOLE_BIN_PREFIX      "cd /app/bin/.TinyTeX/bin/x86_64-linux && ./"
-#elif defined(_SNAP_BUILD)
-#define CONSOLE_BIN_PREFIX      "cd /snap/cherrytree/current/TinyTeX/bin/x86_64-linux && ./"
-#else // !_FLATPAK_BUILD && !_SNAP_BUILD
-#define CONSOLE_BIN_PREFIX      fs::get_latex_dvipng_console_bin_prefix()
-#endif // !_FLATPAK_BUILD
-#endif // !_WIN32
-
-#ifdef _WIN32
-// The full path when the program has its own copy: a relative one starts from the folder CherryTree was started in
-static const char* get_win_bin_cmd(const char* exeName)
-{
-    const std::string binPath = CONSOLE_BIN_PREFIX[0] ? (fs::path{CONSOLE_BIN_PREFIX} / exeName).string() : exeName;
-    return g_strdup_printf("\"%s\"", binPath.c_str());
-}
-#endif /* _WIN32 */
-
-static const char* get_latex_bin_cmd()
-{
-    auto _get_latex_bin_cmd = []()->const char*{
-#if defined(_WIN32)
-        return get_win_bin_cmd("latex.exe");
-#else /* !_WIN32 */
-        return g_strdup_printf("%slatex", CONSOLE_BIN_PREFIX);
-#endif /* !_WIN32 */
-    };
-    static const char* latex_bin_cmd = _get_latex_bin_cmd();
-    return latex_bin_cmd;
-}
-
-static const char* get_dvipng_bin_cmd()
-{
-    auto _get_dvipng_bin_cmd = []()->const char*{
-#if defined(_WIN32)
-        return get_win_bin_cmd("dvipng.exe");
-#else /* !_WIN32 */
-        return g_strdup_printf("%sdvipng", CONSOLE_BIN_PREFIX);
-#endif /* !_WIN32 */
-    };
-    static const char* dvipng_bin_cmd = _get_dvipng_bin_cmd();
-    return dvipng_bin_cmd;
+    if (latexText != get_latex_text()) set_content(_desc, latexText);
+    _rPixbuf = get_latex_image(_pContext->get_ct_config(), latexText);
+    setToolTip(QString{latexText}.toHtmlEscaped().replace('\n', "<br>"));
+    _picture_changed();
 }
 
 /*static*/bool CtImageLatex::isLatexTextSafe(const CtString& latexText)
@@ -772,163 +529,87 @@ static const char* get_dvipng_bin_cmd()
     return error;
 }
 
-/*static*/CtPixbufPtr CtImageLatex::_get_latex_image(CtMainWin* pCtMainWin, const CtString& latexText, const size_t uniqueId, const int zoom)
+// The full path when the program has its own copy
+static QString latex_program(const char* name)
 {
-    CtImageLatex::ensureRenderingBinariesTested();
-    if (not _renderingBinariesLatexOk or not _renderingBinariesDviPngOk) {
-        // fallback
-        return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
-    }
-    if (not isLatexTextSafe(latexText)) {
-        // blocked: dangerous file I/O commands detected
-        return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
-    }
-    const fs::path filename = std::to_string(uniqueId) +
-                              CtConst::CHAR_MINUS + std::to_string(getpid()) +
-                              CtConst::CHAR_MINUS + std::to_string(zoom) +
-                              CtConst::CHAR_MINUS + CtImageLatex::LatexSpecialFilename;
-    const fs::path tmp_filepath_tex = pCtMainWin->get_ct_tmp()->getHiddenFilePath(filename);
-    fs::file_set_contents(tmp_filepath_tex.string(), latexText);
-    const fs::path tmp_dirpath = tmp_filepath_tex.parent_path();
-    const fs::path tex_basename = tmp_filepath_tex.filename();
-    // https://github.com/giuspen/cherrytree/issues/2846
-    // Enforce TeX-level file access restrictions even if macro-based regex filtering is bypassed.
-    // openin_any/openout_any are set to paranoid mode and shell escape is disabled.
-    std::string cmd;
-    bool success = false;
-#ifdef _WIN32
-    const fs::path latexBinDir{CONSOLE_BIN_PREFIX};
-    const std::string texFormatsArg = CONSOLE_BIN_PREFIX[0]
-                                    ? fmt::sprintf(" --cnf-line=TEXFORMATS=\"%s\"", latexBinDir.string())
-                                    : "";
-    cmd = fmt::sprintf("%s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p%s -output-directory=. %s"
-                       , get_latex_bin_cmd(), texFormatsArg, tex_basename.c_str());
-    success = CtMiscUtil::system_cmd(cmd.c_str(), tmp_dirpath.c_str());
-#else /* !_WIN32 */
-    const std::string latex_bin_cmd = get_latex_bin_cmd();
-    if (latex_bin_cmd.find("&&") == std::string::npos) {
-        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-        cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
-                           CONSOLE_SILENCE_OUTPUT
-                           , quoted_tmp_dir, latex_bin_cmd.c_str(), quoted_tex_basename);
-        success = CtMiscUtil::system_cmd(cmd.c_str(), "");
-    }
-    else {
-        // Package builds with bundled TinyTeX need explicit execution from the tmp dir,
-        // otherwise openin/openout paranoid mode denies access to the source file in /tmp.
-    #if defined(_FLATPAK_BUILD)
-        const fs::path latex_exe{ "/app/bin/.TinyTeX/bin/x86_64-linux/latex" };
-        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-        g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
-        cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
-                   CONSOLE_SILENCE_OUTPUT
-                   , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
-        success = CtMiscUtil::system_cmd(cmd.c_str(), "");
-    #elif defined(_SNAP_BUILD)
-        const fs::path latex_exe{ "/snap/cherrytree/current/TinyTeX/bin/x86_64-linux/latex" };
-        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-        g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
-        cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
-                   CONSOLE_SILENCE_OUTPUT
-                   , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
-        success = CtMiscUtil::system_cmd(cmd.c_str(), "");
-    #else
-        // Portable/package builds may prepend a command chain (for example AppImage: "cd ... && ./latex").
-        // Extract the bundled latex executable path and run it from the temp directory.
-        static const std::string chain_prefix{"cd "};
-        static const std::string chain_suffix{" && ./latex"};
-        if (str::startswith(latex_bin_cmd, chain_prefix) and str::endswith(latex_bin_cmd, chain_suffix)) {
-            const std::string bin_dir = latex_bin_cmd.substr(chain_prefix.size(), latex_bin_cmd.size() - chain_prefix.size() - chain_suffix.size());
-            const fs::path latex_exe = fs::path{bin_dir} / "latex";
-            g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-            g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-            g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
-            cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
-                               CONSOLE_SILENCE_OUTPUT
-                               , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
-            success = CtMiscUtil::system_cmd(cmd.c_str(), "");
-        }
-        else {
-            // Fallback for unexpected command formats.
-            cmd = fmt::sprintf("%s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=%s %s"
-                               CONSOLE_SILENCE_OUTPUT
-                               , latex_bin_cmd.c_str(), tmp_dirpath.c_str(), tmp_filepath_tex.c_str());
-            success = CtMiscUtil::system_cmd(cmd.c_str(), CONSOLE_BIN_PREFIX);
-        }
+    const std::string folder = fs::get_latex_dvipng_bin_dir();
+#if defined(_WIN32)
+    const std::string file = std::string{name} + ".exe";
+#else
+    const std::string file{name};
 #endif
+    return CtString{folder.empty() ? file : (fs::path{folder} / file).string()};
+}
+
+static bool run_latex_program(const char* name, const QStringList& args, const QString& folder = "")
+{
+    QProcess process;
+    if (not folder.isEmpty()) process.setWorkingDirectory(folder);
+    process.setStandardInputFile(QProcess::nullDevice());
+    process.start(latex_program(name), args);
+    if (not process.waitForStarted()) return false;
+    if (not process.waitForFinished(60000)) {
+        ctlog::error("!! {} takes too long", name);
+        process.kill();
+        process.waitForFinished();
+        return false;
     }
-#endif /* _WIN32 */
-    std::string tmp_filepath_noext = tmp_filepath_tex.string();
-    tmp_filepath_noext = tmp_filepath_noext.substr(0, tmp_filepath_noext.size() - 3);
-    const fs::path tmp_filepath_dvi = tmp_filepath_noext + "dvi";
-    if (not success or not fs::is_regular_file(tmp_filepath_dvi)) {
-        if (success) ctlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_dvi.c_str());
-        g_autofree char* pLatexLog{nullptr};
-        if (g_file_get_contents((tmp_filepath_noext + "log").c_str(), &pLatexLog, nullptr, nullptr)) {
-            const std::string error = getErrorFromLog(pLatexLog);
-            if (not error.empty()) ctlog::error("!! LaTeX: {}", error);
-        }
-        // fallback
-        return pCtMainWin->get_icon_theme()->load_icon("ct_bug", 48);
+    return QProcess::NormalExit == process.exitStatus() and 0 == process.exitCode();
+}
+
+/*static*/CtPixbufPtr CtImageLatex::get_latex_image(const CtConfig* pCtConfig, const CtString& latexText, const int zoom/*= 1*/)
+{
+    // Every time that a page is shown it asks for its formulas
+    static std::map<std::pair<std::string, int>, CtPixbufPtr> s_images;
+    const int dpi = zoom * pCtConfig->latexSizeDpi;
+    const auto key = std::make_pair(latexText.raw(), dpi);
+    const auto it = s_images.find(key);
+    if (it != s_images.end()) return it->second;
+
+    ensureRenderingBinariesTested();
+    if (not _renderingBinariesLatexOk or not _renderingBinariesDviPngOk or not isLatexTextSafe(latexText)) {
+        return CtIcons::pixbuf("ct_warning", 48);
     }
-    const fs::path tmp_filepath_png = tmp_filepath_noext + "png";
-    const int latexSizeDpi = zoom * pCtMainWin->get_ct_config()->latexSizeDpi;
-#ifdef _WIN32
-    const std::string quoted_dvi = "\"" + tmp_filepath_dvi.string() + "\"";
-    const std::string quoted_png = "\"" + tmp_filepath_png.string() + "\"";
-#else /* !_WIN32 */
-    const std::string quoted_dvi = Glib::shell_quote(tmp_filepath_dvi.string());
-    const std::string quoted_png = Glib::shell_quote(tmp_filepath_png.string());
-#endif /* !_WIN32 */
-    cmd = fmt::sprintf("%s -q -T tight -D %d %s -o %s"
-#ifndef _WIN32
-                       CONSOLE_SILENCE_OUTPUT
-#endif /* !_WIN32 */
-                       , get_dvipng_bin_cmd(), latexSizeDpi, quoted_dvi, quoted_png);
-    success = CtMiscUtil::system_cmd(cmd.c_str(), CONSOLE_BIN_PREFIX);
-    if (not success or not fs::is_regular_file(tmp_filepath_png)) {
-        if (success) ctlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_png.c_str());
+    QTemporaryDir folder;
+    const fs::path tex = fs::path{CtString{folder.path()}.raw()} / "formula.tex";
+    fs::file_set_contents(tex.string(), latexText);
+    const std::string base = (tex.parent_path() / "formula.").string();
+    // https://github.com/giuspen/cherrytree/issues/2846
+    // TeX itself also refuses other files, in case a macro gets past isLatexTextSafe
+    QStringList args{"--interaction=batchmode", "-no-shell-escape", "--cnf-line=openin_any=p", "--cnf-line=openout_any=p", "-output-directory=."};
+#if defined(_WIN32)
+    const std::string binDir = fs::get_latex_dvipng_bin_dir();
+    if (not binDir.empty()) args << CtString{"--cnf-line=TEXFORMATS=" + binDir};
+#endif
+    args << "formula.tex";
+    if (not run_latex_program("latex", args, folder.path()) or not fs::is_regular_file(base + "dvi")) {
+        const std::string error = fs::is_regular_file(base + "log") ? getErrorFromLog(fs::file_get_contents(base + "log")) : "";
+        if (not error.empty()) ctlog::error("!! LaTeX: {}", error);
+        return s_images[key] = CtIcons::pixbuf("ct_bug", 48);
+    }
+    if (not run_latex_program("dvipng", {"-q", "-T", "tight", "-D", QString::number(dpi), "formula.dvi", "-o", "formula.png"}, folder.path())
+        or not fs::is_regular_file(base + "png"))
+    {
         _renderingBinariesDviPngOk = false;
-        // fallback
-        return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
+        return CtIcons::pixbuf("ct_warning", 48);
     }
-    CtPixbufPtr rPixbuf;
-    try {
-        rPixbuf = CtPixbuf::create_from_file(tmp_filepath_png.c_str());
-        return rPixbuf;
-    }
-    catch (CtError& error) {
-        ctlog::error("{} {}", __FUNCTION__, std::string(error.what()));
-    }
-    // fallback
-    return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
+    const CtPixbufPtr pixbuf = CtPixbuf::create_from_file(base + "png");
+    if (s_images.size() > 500) s_images.clear();
+    return s_images[key] = pixbuf ? pixbuf : CtIcons::pixbuf("ct_warning", 48);
 }
 
 /*static*/void CtImageLatex::ensureRenderingBinariesTested()
 {
-    if (_renderingBinariesTested) {
-        return;
-    }
+    if (_renderingBinariesTested) return;
     _renderingBinariesTested = true;
-    _renderingBinariesLatexOk = CtMiscUtil::system_cmd(fmt::sprintf("%s --version"
-#ifndef _WIN32
-                                                                    CONSOLE_SILENCE_OUTPUT
-#endif /* !_WIN32 */
-                                                                    , get_latex_bin_cmd()).c_str(), CONSOLE_BIN_PREFIX);
-    _renderingBinariesDviPngOk = CtMiscUtil::system_cmd(fmt::sprintf("%s --version"
-#ifndef _WIN32
-                                                                    CONSOLE_SILENCE_OUTPUT
-#endif /* !_WIN32 */
-                                                                    , get_dvipng_bin_cmd()).c_str(), CONSOLE_BIN_PREFIX);
+    _renderingBinariesLatexOk = run_latex_program("latex", {"--version"});
+    _renderingBinariesDviPngOk = run_latex_program("dvipng", {"--version"});
 }
 
 /*static*/CtString CtImageLatex::getRenderingErrorMessage(const CtString* pLatexText)
 {
     if (pLatexText and not isLatexTextSafe(*pLatexText)) {
-        return CtString{"<b><span foreground=\"red\">"} +
+        return CtString{"<b><span style=\"color:red\">"} +
                _("LaTeX rendering was blocked for security reasons") +
                CtString{"</span></b>\n"} +
                CtString{"* "} +
@@ -938,21 +619,21 @@ static const char* get_dvipng_bin_cmd()
                CtString{"\n"};
     }
     if (not _renderingBinariesLatexOk and not _renderingBinariesDviPngOk) {
-        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executables 'latex' and 'dvipng'") + CtString{"</span></b>\n"} +
+        return CtString{"<b><span style=\"color:red\">"} + _("Could not access the executables 'latex' and 'dvipng'") + CtString{"</span></b>\n"} +
                CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
                CtString{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n  <tt>$sudo apt install dvipng</tt>\n"} +
                CtString{"* "} + _("For example, on macOS the packages to install are:") +
                CtString{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
     }
     if (not _renderingBinariesLatexOk) {
-        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executable 'latex'") + CtString{"</span></b>\n"} +
+        return CtString{"<b><span style=\"color:red\">"} + _("Could not access the executable 'latex'") + CtString{"</span></b>\n"} +
                CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
                CtString{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n"} +
                CtString{"* "} + _("For example, on macOS the packages to install are:") +
                CtString{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
     }
     if (not _renderingBinariesDviPngOk) {
-        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executable 'dvipng'") + CtString{"</span></b>\n"} +
+        return CtString{"<b><span style=\"color:red\">"} + _("Could not access the executable 'dvipng'") + CtString{"</span></b>\n"} +
                CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
                CtString{"\n  <tt>$sudo apt install dvipng</tt>\n"} +
                CtString{"* "} + _("For example, on macOS the packages to install are:") +
@@ -961,24 +642,7 @@ static const char* get_dvipng_bin_cmd()
     return "";
 }
 
-bool CtImageLatex::_on_button_press_event(GdkEventButton* event)
-{
-    _pCtMainWin->get_ct_actions()->curr_latex_anchor = this;
-    _pCtMainWin->get_ct_actions()->object_set_selection(this);
-    if (event->button == 3) {
-        _pCtMainWin->get_ct_menu().get_popup_menu(CtMenu::POPUP_MENU_TYPE::Latex)->popup_at_pointer((GdkEvent*)event);
-    }
-    else if (event->type == GDK_2BUTTON_PRESS) {
-        _pCtMainWin->get_ct_actions()->latex_edit();
-    }
-    return true; // do not propagate the event
-}
-
-/*static*/size_t CtImageEmbFile::get_next_unique_id()
-{
-    static size_t next_unique_id{1};
-    return next_unique_id++;
-}
+// CtImageEmbFile
 
 /*static*/fs::path CtImageEmbFile::sanitize_filename(const fs::path& fileName)
 {
@@ -1016,358 +680,95 @@ bool CtImageLatex::_on_button_press_event(GdkEventButton* event)
     return fs::path{base};
 }
 
-/*static*/bool CtImageEmbFile::is_safe_multifile_file(const fs::path& filePath, const fs::path& rootDir)
+CtImageEmbFile::CtImageEmbFile(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : CtImage{pContext, desc, pParent}
 {
-    if (filePath.empty() or rootDir.empty()) {
-        return false;
-    }
-
-    const fs::path normalizedRoot = fs::canonical(rootDir, false);
-    const fs::path normalizedFile = fs::canonical(filePath, false);
-    const std::string relativePath = fs::relative(normalizedFile, normalizedRoot).string();
-    if (relativePath.empty() or relativePath == ".." or str::startswith(relativePath, "../") or str::startswith(relativePath, "..\\")) {
-        return false;
-    }
-
-    fs::path currentPath{normalizedFile};
-    while (currentPath != normalizedRoot) {
-        if (Glib::file_test(currentPath.string(), Glib::FILE_TEST_IS_SYMLINK)) {
-            return false;
-        }
-        const fs::path parentPath = currentPath.parent_path();
-        if (parentPath == currentPath) {
-            return false;
-        }
-        currentPath = parentPath;
-    }
-    return fs::is_regular_file(normalizedFile);
+    _update_tooltip();
 }
 
-CtImageEmbFile::CtImageEmbFile(CtMainWin* pCtMainWin,
-                               const fs::path& fileName,
-                               const std::string& rawBlob,
-                               const time_t timeSeconds,
-                               const int charOffset,
-                               const std::string& justification,
-                               const size_t uniqueId,
-                               const fs::path& pathLastMultiFile)
- : CtImage{pCtMainWin, _get_file_icon(pCtMainWin, sanitize_filename(fileName)), charOffset, justification}
- , _fileName{sanitize_filename(fileName)}
- , _rawBlob{rawBlob}
- , _timeSeconds{timeSeconds}
- , _uniqueId{uniqueId}
- , _pathLastMultiFile{pathLastMultiFile}
+/*static*/CtWidgetDesc CtImageEmbFile::make_desc(const fs::path& fileName, const std::string& rawBlob, const time_t timeSeconds, const std::string& justification/*= left*/)
 {
-    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageEmbFile::_on_button_press_event), false);
-    update_tooltip();
-    update_label_widget();
-}
-
-void CtImageEmbFile::_checkNonEmptyRawBlob(const char* multifile_dir)
-{
-    if (not _rawBlob.empty()) {
-        return;
-    }
-    // an embedded file can potentially be empty, but if that is the case, we will check if a constant file name exists
-    if (multifile_dir and multifile_dir[0]) {
-        // the current data format is multifile, let's check in the current multifile directory
-        const fs::path multifileRoot{multifile_dir};
-        const fs::path embfilePath = multifileRoot / _fileName;
-        if (is_safe_multifile_file(embfilePath, multifileRoot)) {
-            _rawBlob = fs::file_get_contents(embfilePath.string());
-            ctlog::debug("{} FROM multifile constant {}", __FUNCTION__, embfilePath.c_str());
-        }
-        else {
-            ctlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfilePath.c_str());
-            // let's check in the cleanup folder .before
-            const fs::path embfileBeforePath = multifileRoot / ".before" / _fileName;
-            if (is_safe_multifile_file(embfileBeforePath, multifileRoot)) {
-                _rawBlob = fs::file_get_contents(embfileBeforePath.string());
-                ctlog::debug("{} FROM multifile before constant {}", __FUNCTION__, embfileBeforePath.c_str());
-            }
-            else {
-                ctlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfileBeforePath.c_str());
-            }
-        }
-    }
-    if (not _rawBlob.empty()) {
-        return;
-    }
-    // let's check also if the embedded file was copied/moved and the original file is still in the old directory
-    const fs::path& multifileDocumentRoot = _pCtMainWin->get_ct_storage()->get_file_path();
-    if (not _pathLastMultiFile.empty()
-        and fs::is_directory(multifileDocumentRoot)
-        and is_safe_multifile_file(_pathLastMultiFile, multifileDocumentRoot)) {
-        _rawBlob = fs::file_get_contents(_pathLastMultiFile.string());
-        ctlog::debug("{} FROM multifile constant last {}", __FUNCTION__, _pathLastMultiFile.string());
-    }
-    else if (not _pathLastMultiFile.empty()) {
-        ctlog::warn("?? {} missing multifile constant last {}", __FUNCTION__, _pathLastMultiFile.c_str());
-    }
-}
-
-void CtImageEmbFile::to_xml(CtXmlElement* p_node_parent,
-                            const int offset_adjustment,
-                            CtStorageCache*,
-                            const std::string& multifile_dir)
-{
-    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
-    p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
-    p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
-    p_image_node->set_attribute("filename", _fileName.string());
-    p_image_node->set_attribute("time", std::to_string(_timeSeconds));
-    if (_tsCreation != 0) p_image_node->set_attribute("ts_creation", std::to_string(_tsCreation));
-    if (_tsLastSave != 0) p_image_node->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
-    if (multifile_dir.empty()) {
-        // target is not multifile
-        _checkNonEmptyRawBlob(nullptr/*multifile_dir*/);
-        const std::string encodedBlob = Glib::Base64::encode(_rawBlob);
-        p_image_node->add_child_text(encodedBlob);
-    }
-    else {
-        // target is multifile
-        if (_pCtMainWin->get_ct_config()->embfileMFNameOnDisk) {
-            // save as multifile constant name on disk.
-            // If _rawBlob is non-empty, the in-memory content is newer and must overwrite the on-disk file.
-            const fs::path embfilePath = fs::path{multifile_dir} / _fileName;
-            if (not fs::exists(embfilePath) or not _rawBlob.empty()) {
-                _checkNonEmptyRawBlob(multifile_dir.c_str());
-                fs::file_set_contents(embfilePath.string(), _rawBlob);
-                if (fs::exists(embfilePath)) {
-                    ctlog::debug("{} written multifile constant name {}, cleared _rawBlob", __FUNCTION__, embfilePath.c_str());
-                    _pathLastMultiFile = embfilePath;
-                    _rawBlob.clear();
-                }
-                else {
-                    ctlog::warn("!! {} multifile constant name {} could not write", __FUNCTION__, embfilePath.c_str());
-                }
-            }
-        }
-        else {
-            // save as multifile with sha256 as name
-            _checkNonEmptyRawBlob(multifile_dir.c_str());
-            const std::string sha256sum = CtStorageMultiFile::save_blob(_rawBlob, multifile_dir, _fileName.extension());
-            p_image_node->set_attribute("sha256sum", sha256sum);
-        }
-    }
-}
-
-CtWidgetDesc CtImageEmbFile::to_widget_desc(int charOffset)
-{
-    CtWidgetDesc desc(CtAnchWidgType::ImageEmbFile);
-    desc.setProperty("char_offset", std::to_string(charOffset));
-    desc.setProperty(CtConst::TAG_JUSTIFICATION, _justification);
-    desc.setProperty("filename", _fileName.string());
-    desc.setProperty("time", std::to_string(_timeSeconds));
-    desc.setProperty("ts_creation", std::to_string(_tsCreation));
-    desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
-    _checkNonEmptyRawBlob(nullptr/*multifile_dir*/);
-    desc.contentData = Glib::Base64::encode(_rawBlob);
-    desc.setProperty("_content", desc.contentData);
+    CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageEmbFile, justification);
+    desc.setProperty("filename", sanitize_filename(fileName).string());
+    desc.setProperty("time", std::to_string(timeSeconds));
+    set_content(desc, CtBase64::encode(rawBlob));
     return desc;
 }
 
-bool CtImageEmbFile::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
+CtPixbufPtr CtImageEmbFile::get_orig_pixbuf() const
 {
-    bool retVal{true};
-    sqlite3_stmt *p_stmt;
-    if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
-        retVal = false;
-    }
-    else {
-        const std::string file_name = _fileName.string();
-        sqlite3_bind_int64(p_stmt, 1, node_id);
-        sqlite3_bind_int64(p_stmt, 2, _charOffset+offset_adjustment);
-        sqlite3_bind_text(p_stmt, 3, _justification.c_str(), _justification.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 4, "", -1, SQLITE_STATIC); // anchor
-        _checkNonEmptyRawBlob(nullptr/*multifile_dir*/);
-        sqlite3_bind_blob(p_stmt, 5, _rawBlob.c_str(), _rawBlob.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 6, file_name.c_str(), file_name.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 7, "", -1, SQLITE_STATIC); // link
-        sqlite3_bind_int64(p_stmt, 8, _timeSeconds);
-        sqlite3_bind_int64(p_stmt, 9, 0); // display_width
-        sqlite3_bind_int64(p_stmt, 10, 0); // display_height
-        sqlite3_bind_int64(p_stmt, 11, _tsCreation);
-        sqlite3_bind_int64(p_stmt, 12, _tsLastSave);
-        sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
-        if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
-            retVal = false;
-        }
-        sqlite3_finalize(p_stmt);
-    }
-    return retVal;
+    const int size = CtConfig::embfileIconSize;
+    return CtPixbuf::create(CtIcons::file_icon(get_file_name().string()).pixmap(QSize{size, size}).toImage());
 }
 
-std::shared_ptr<CtAnchoredWidgetState> CtImageEmbFile::get_state()
+QSize CtImageEmbFile::get_display_size() const
 {
-    // Command pattern uses XML snapshots instead of widget state objects
-    return nullptr;
+    return QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize};
 }
 
-void CtImageEmbFile::update_label_widget()
+void CtImageEmbFile::set_file_name(const fs::path& path)
 {
-    if (_pCtMainWin->get_ct_config()->embfileShowFileName) {
-        _labelWidget.set_markup("<b><small>"+str::xml_escape(_fileName.string())+"</small></b>");
-        _labelWidget.show();
-        _frame.set_label_widget(_labelWidget);
-    }
-    else {
-        _labelWidget.hide();
-    }
+    _desc.setProperty("filename", sanitize_filename(path).string());
+    _update_tooltip();
+    _picture_changed();
 }
 
-void CtImageEmbFile::update_tooltip()
+std::string CtImageEmbFile::get_raw_blob() const
 {
-    const size_t embfileBytes{_rawBlob.size()};
-    if (embfileBytes > 0u) {
-        const double embfileKbytes{static_cast<double>(embfileBytes)/1024};
-        const double embfileMbytes{embfileKbytes/1024};
-        char humanReadableSize[16];
-        if (embfileMbytes > 1) {
-            snprintf(humanReadableSize, 16, "%.1f MB", embfileMbytes);
-        }
-        else {
-            snprintf(humanReadableSize, 16, "%.1f KB", embfileKbytes);
-        }
-        const Glib::DateTime dateTime{Glib::DateTime::create_now_local(static_cast<int64_t>(_timeSeconds))};
-        const CtString strDateTime = dateTime.format(_pCtMainWin->get_ct_config()->timestampFormat);
-        char buffTooltip[128];
-        snprintf(buffTooltip, 128, "%s\n%s (%zu Bytes)\n%s", _fileName.c_str(), humanReadableSize, embfileBytes, strDateTime.c_str());
-        set_tooltip_text(buffTooltip);
-    }
-    else {
-        set_tooltip_text(_fileName.string());
-    }
+    return CtBase64::decode(_desc.getContent());
 }
 
-/*static*/CtPixbufPtr CtImageEmbFile::_get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName)
+void CtImageEmbFile::set_raw_blob(const std::string& rawBlob)
 {
-    CtPixbufPtr result;
-#ifndef _WIN32
-    g_autofree char* ctype = g_content_type_guess(fileName.c_str(), NULL, 0, NULL);
-    if (ctype && !g_content_type_is_unknown(ctype)) {
-        if (GIcon* icon = g_content_type_get_icon(ctype)) { // Glib::wrap will unref object
-            Gtk::IconInfo info = pCtMainWin->get_icon_theme()->lookup_icon(Glib::wrap(icon), pCtMainWin->get_ct_config()->embfileIconSize, Gtk::ICON_LOOKUP_USE_BUILTIN);
-            result = info.load_icon();
-        }
-    }
-#else
-    (void)pCtMainWin; // unused on Windows GTK4 path
-    (void)fileName; // silence warning
-#endif // _WIN32
-    if (!result)
-        result = pCtMainWin->get_icon_theme()->load_icon("ct_file_icon", pCtMainWin->get_ct_config()->embfileIconSize);
-    return result;
+    set_content(_desc, CtBase64::encode(rawBlob));
+    _update_tooltip();
 }
 
-// Catches mouse buttons clicks upon files images
-bool CtImageEmbFile::_on_button_press_event(GdkEventButton* event)
+void CtImageEmbFile::set_time(const time_t time)
 {
-    _pCtMainWin->get_ct_actions()->curr_file_anchor = this;
-    _pCtMainWin->get_ct_actions()->object_set_selection(this);
-    if (event->button == 3) {
-        _pCtMainWin->get_ct_menu().get_popup_menu(CtMenu::POPUP_MENU_TYPE::EmbFile)->popup_at_pointer((GdkEvent*)event);
+    _desc.setProperty("time", std::to_string(time));
+    _update_tooltip();
+}
+
+void CtImageEmbFile::_update_tooltip()
+{
+    CtString tooltip{get_file_name().string()};
+    const std::string content = _desc.getContent();
+    size_t bytes = content.size() / 4 * 3;
+    for (size_t i = 1; i <= 2 and i <= content.size() and '=' == content[content.size() - i]; ++i) --bytes;
+    if (bytes > 0) {
+        const double kbytes = static_cast<double>(bytes) / 1024;
+        const std::string size = kbytes > 1024 ? CtString{QString::number(kbytes / 1024, 'f', 1) + " MB"} : CtString{QString::number(kbytes, 'f', 1) + " KB"};
+        tooltip += "\n" + ct_format("{} ({} Bytes)", size, bytes) + "\n" +
+                   str::time_format(_pContext->get_ct_config()->timestampFormat, get_time());
     }
-    else if (event->type == GDK_2BUTTON_PRESS) {
-        _pCtMainWin->get_ct_actions()->embfile_open();
-    }
-    return true; // do not propagate the event
+    setToolTip(tooltip);
 }
 
 // CtHorizLine
 
-/*static*/const std::string CtHorizLine::SpecialFilename{"__ct_horiz_line"};
-
-CtHorizLine::CtHorizLine(CtMainWin* pCtMainWin,
-                         const int charOffset,
-                         const std::string& justification)
- : CtAnchoredWidget{pCtMainWin, charOffset, justification}
+CtHorizLine::CtHorizLine(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
+ : CtAnchoredWidget{pContext, desc, pParent}
 {
-    _drawArea.set_size_request(100, 14);
-    _drawArea.signal_draw().connect(ct_mem_fun(*this, &CtHorizLine::_on_draw));
-    _frame.add(_drawArea);
-    show_all();
 }
 
-bool CtHorizLine::_on_draw(const Cairo::RefPtr<Cairo::Context>& cr)
+/*static*/CtWidgetDesc CtHorizLine::make_desc(const std::string& justification/*= left*/)
 {
-    const int width = _drawArea.get_allocated_width();
-    const int height = _drawArea.get_allocated_height();
-    auto styleCtx = _drawArea.get_style_context();
-    CtColor fgColor = styleCtx->get_color(Gtk::STATE_FLAG_NORMAL);
-    cr->set_source_rgba(fgColor.get_red(), fgColor.get_green(), fgColor.get_blue(), 1.0);
-    cr->set_line_width(2.0);
-    const double y = height / 2.0;
-    cr->move_to(0, y);
-    cr->line_to(width, y);
-    cr->stroke();
-    return true;
-}
-
-void CtHorizLine::apply_width_height(const int parentTextWidth)
-{
-    if (parentTextWidth > 0) {
-        _drawArea.set_size_request(parentTextWidth, 14);
-    }
-}
-
-void CtHorizLine::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&)
-{
-    CtXmlElement* p_node = p_node_parent->add_child("encoded_png");
-    p_node->set_attribute("char_offset", std::to_string(_charOffset + offset_adjustment));
-    p_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
-    p_node->set_attribute("filename", SpecialFilename);
-    if (_tsCreation != 0) p_node->set_attribute("ts_creation", std::to_string(_tsCreation));
-    if (_tsLastSave != 0) p_node->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
-}
-
-CtWidgetDesc CtHorizLine::to_widget_desc(int charOffset)
-{
-    CtWidgetDesc desc(CtAnchWidgType::HorizLine);
-    desc.setProperty("char_offset", std::to_string(charOffset));
-    desc.setProperty(CtConst::TAG_JUSTIFICATION, _justification);
-    desc.setProperty("filename", SpecialFilename);
-    desc.setProperty("ts_creation", std::to_string(_tsCreation));
-    desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
+    CtWidgetDesc desc = new_desc(CtAnchWidgType::HorizLine, justification);
+    desc.setProperty("filename", CtConst::HORIZ_LINE_FILENAME);
     return desc;
 }
 
-bool CtHorizLine::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
+void CtHorizLine::apply_text_width(const int textWidth)
 {
-    bool retVal{true};
-    sqlite3_stmt* p_stmt;
-    if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
-        retVal = false;
-    }
-    else {
-        sqlite3_bind_int64(p_stmt, 1, node_id);
-        sqlite3_bind_int64(p_stmt, 2, _charOffset + offset_adjustment);
-        sqlite3_bind_text(p_stmt, 3, _justification.c_str(), _justification.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 4, "", -1, SQLITE_STATIC); // anchor
-        sqlite3_bind_blob(p_stmt, 5, nullptr, 0, SQLITE_STATIC); // blob
-        sqlite3_bind_text(p_stmt, 6, SpecialFilename.c_str(), SpecialFilename.size(), SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 7, "", -1, SQLITE_STATIC); // link
-        sqlite3_bind_int64(p_stmt, 8, 0); // time
-        sqlite3_bind_int64(p_stmt, 9, 0); // display_width
-        sqlite3_bind_int64(p_stmt, 10, 0); // display_height
-        sqlite3_bind_int64(p_stmt, 11, _tsCreation);
-        sqlite3_bind_int64(p_stmt, 12, _tsLastSave);
-        sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
-        sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
-        if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
-            retVal = false;
-        }
-        sqlite3_finalize(p_stmt);
-    }
-    return retVal;
+    if (textWidth <= 0 or textWidth == _width) return;
+    _width = textWidth;
+    _size_changed();
 }
 
-std::shared_ptr<CtAnchoredWidgetState> CtHorizLine::get_state()
+void CtHorizLine::paintEvent(QPaintEvent*)
 {
-    return nullptr;
+    QPainter painter{this};
+    painter.fillRect(0, height() / 2 - 1, width(), 2, palette().color(QPalette::Text));
+    _paint_marks(painter);
 }

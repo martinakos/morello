@@ -180,6 +180,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "backup_num", backupNum);
     visit(g, "enable_custom_backup_dir", customBackupDirOn);
     visit(g, "custom_backup_dir", customBackupDir);
+    visit(g, "icon_set", iconSet);
 }
 
 /* This is the core instance which is unique and lives with the app */

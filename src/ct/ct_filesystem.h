@@ -60,7 +60,8 @@ bool alter_TEXMFROOT_env_var();
 bool alter_PATH_env_var();
 #endif /* _WIN32 */
 
-std::string get_latex_dvipng_console_bin_prefix();
+// The folder of the copy of latex and dvipng that comes with the program, or empty
+std::string get_latex_dvipng_bin_dir();
 
 bool copy_file(const path& from, const path& to);
 

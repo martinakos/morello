@@ -49,6 +49,7 @@ endif()
 add_subdirectory(src)
 
 if(BUILD_TESTING)
+  find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
   enable_testing()
   add_subdirectory(tests)
 endif()

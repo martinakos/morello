@@ -24,21 +24,16 @@
 
 #include "ct_node_content.h"
 #include "ct_text_buffer.h"
-#include <functional>
-
-// Called for each object of the text, with its description in pAnchor->desc, to show it.
-// An object that is not shown stays in the text and is not lost
-using CtObjectMaker = std::function<void(const CtChildAnchorPtr& pAnchor)>;
 
 // The text, its attributes and its objects, from start to end (-1 is the end of the text)
 CtNodeContent buildContentFromBuffer(const CtTextBufferPtr& buffer, int start = 0, int end = -1);
 
 // Replaces what is in the buffer
-void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr& buffer, const CtObjectMaker& f_make_object = {});
+void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr& buffer);
 
 // The same for a cell of a table
 CtCellContent buildCellFromBuffer(const CtTextBufferPtr& buffer);
-void buildBufferFromCell(const CtCellContent& cell, const CtTextBufferPtr& buffer, const CtObjectMaker& f_make_object = {});
+void buildBufferFromCell(const CtCellContent& cell, const CtTextBufferPtr& buffer);
 
 // Inserts one object
-CtChildAnchorPtr insertObject(const CtTextBufferPtr& buffer, const CtTextIter& pos, const CtWidgetDesc& desc, const CtObjectMaker& f_make_object = {});
+CtChildAnchorPtr insertObject(const CtTextBufferPtr& buffer, const CtTextIter& pos, const CtWidgetDesc& desc);

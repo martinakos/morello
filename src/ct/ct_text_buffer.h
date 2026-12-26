@@ -43,6 +43,9 @@ class CtTextIter;
 
 using CtTextBufferPtr = std::shared_ptr<CtTextBuffer>;
 
+// Not valid when the text is not a colour
+QColor to_qcolor(const std::string& text);
+
 // A named format, such as "weight_heavy". Any number of tags can be on the same character
 class CtTextTag
 {
@@ -155,8 +158,13 @@ public:
     int  get_id() const { return _id; }
     bool get_deleted() const { return _deleted; }
 
-    CtEmbeddedObject* pObject{nullptr};  // the widget, when there is one
-    CtWidgetDesc desc;                   // the object, while there is no widget for it
+    std::shared_ptr<CtEmbeddedObject> pObject;  // the widget, while a view shows the text
+    CtWidgetDesc desc;                          // the object, while there is no widget for it
+    CtWidgetDesc widget_desc(const int charOffset) const {
+        CtWidgetDesc ret = pObject ? pObject->to_widget_desc(charOffset) : desc;
+        ret.setProperty("char_offset", std::to_string(charOffset));
+        return ret;
+    }
     QSizeF size{16, 16};                 // of the widget
     qreal descent{0};                    // how much of it goes below the line of the text
 
@@ -324,7 +332,8 @@ public:
     CtTextIter erase(const CtTextIter& start, const CtTextIter& end);
     bool erase_selection();
     void set_text(const CtString& text);
-    CtChildAnchorPtr create_child_anchor(const CtTextIter& pos);
+    // A view that shows the text makes the widget. Without attributes it takes the tags that are on both sides
+    CtChildAnchorPtr create_child_anchor(const CtTextIter& pos, const CtWidgetDesc& desc = {}, const std::map<std::string, std::string>* pAttributes = nullptr);
     CtChildAnchorPtr anchor_by_id(int id) const;
     std::vector<CtChildAnchorPtr> get_child_anchors() const;     // in the order of the text
     // After a change of its size or of its place in the line

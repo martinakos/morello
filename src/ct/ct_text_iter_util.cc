@@ -215,6 +215,25 @@ CtTextDirection CtTextIterUtil::get_direction(const CtTextIter& textIter)
     return CtTextDirection::Neutral;
 }
 
+bool CtTextIterUtil::extend_selection_if_collapsed_text(CtTextIter& iter_sel_end)
+{
+    CtTextIter iter = iter_sel_end;
+    if ('\n' != iter.get_char() or not iter.backward_char()) return false;
+    const CtChildAnchorPtr pChildAnchor = iter.get_child_anchor();
+    if (not pChildAnchor) return false;
+    const CtWidgetDesc desc = pChildAnchor->widget_desc(0);
+    const int level = CtStrUtil::is_header_anchor_name(desc.getAnchorName());
+    if (CtAnchWidgType::ImageAnchor != desc.type or 0 == level or "coll" != desc.getAnchorState()) return false;
+    const CtTextTagTablePtr& pTagTable = iter.get_buffer()->get_tag_table();
+    const CtTextTagPtr pTagInvisible = pTagTable->lookup(pTagTable->name_exist_or_create(CtConst::TAG_INVISIBLE, "h" + std::to_string(level)));
+    iter = iter_sel_end;
+    (void)iter.forward_char();
+    if (not iter.has_tag(pTagInvisible)) return false;
+    (void)iter.forward_to_tag_toggle(pTagInvisible);
+    iter_sel_end = iter;
+    return true;
+}
+
 int CtTextIterUtil::get_words_count(const CtTextBufferPtr& text_buffer)
 {
     if (not text_buffer) {
