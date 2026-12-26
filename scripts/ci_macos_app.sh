@@ -32,8 +32,22 @@ cp -R "${VOLUME}/Morello.app" /Applications/
 hdiutil detach "${VOLUME}" > /dev/null
 check "the signature of the installed app is valid" codesign --verify --deep --strict "${APP}"
 
-OTHER_PATHS="$(find "${APP}/Contents" -type f \( -name '*.dylib' -o -path '*.framework/Versions/*/Qt*' -o -name morello \) -exec otool -L {} \; \
-  | awk '/^\t/ {print $1}' | grep -vE '^(/usr/lib/|/System/|@executable_path/|@rpath/Qt|@loader_path/)' | sort -u)"
+# the first path of a library is its own name, which nobody loads
+libraries_not_found() {
+  find "${APP}/Contents" -type f \( -name '*.dylib' -o -path '*.framework/Versions/*/Qt*' -o -name morello \) | while read -r file; do
+    own_name="$(otool -D "${file}" | sed 1d)"
+    otool -L "${file}" | awk '/^\t/ {print $1}' | while read -r path; do
+      case "${path}" in
+        "${own_name}" | /usr/lib/* | /System/*) ;;
+        @rpath/*) [ -e "${APP}/Contents/Frameworks/${path#@rpath/}" ] || echo "${path}" ;;
+        @executable_path/*) [ -e "${APP}/Contents/MacOS/${path#@executable_path/}" ] || echo "${path}" ;;
+        @loader_path/*) [ -e "$(dirname "${file}")/${path#@loader_path/}" ] || echo "${path}" ;;
+        *) echo "${path}" ;;
+      esac
+    done
+  done | sort -u
+}
+OTHER_PATHS="$(libraries_not_found)"
 check "all the libraries are in the app or part of macOS ${OTHER_PATHS}" test -z "${OTHER_PATHS}"
 
 sudo mv "${BREW}" "${BREW}.away"
