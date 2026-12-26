@@ -30,7 +30,7 @@
 
 class QLabel;
 class QProgressBar;
-class QPushButton;
+class QToolButton;
 
 // What the program is doing or, when it does nothing, the details of the selected node
 class CtStatusBar : public QFrame
@@ -64,19 +64,21 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* pEvent) override;
+    void paintEvent(QPaintEvent* pEvent) override;
 
 private:
     void _fit_fields();
-    QLabel* _add_label();
+    QLabel* _add_label(int marginLeft, int marginRight);
     QLabel* _pCursorPos;
     std::array<QLabel*, NumFields> _fields;
+    std::array<QFrame*, NumFields> _lines; // before each field
     Values _values;
     QLabel* _pMessage;
     QLabel* _pCanvasEdit;
     QLabel* _pZoom;
     QLabel* _pOcr;
     QProgressBar* _pProgressBar;
-    QPushButton* _pStopButton;
+    QToolButton* _pStopButton;
     std::vector<CtString> _msgStack;
     std::function<void()> _restoreFieldsCb;
     int _r{-1};

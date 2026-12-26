@@ -33,12 +33,14 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
-#include <QDoubleSpinBox>
-#include <QFontComboBox>
+#include <QFontDialog>
+#include <QGridLayout>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
+#include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRadioButton>
@@ -46,8 +48,34 @@
 #include <QScrollBar>
 #include <QSpinBox>
 #include <QStackedWidget>
+#include <QStyledItemDelegate>
 #include <QToolButton>
 #include <QVBoxLayout>
+
+namespace {
+
+constexpr int GROUP_SPACING{1};
+
+// The name of a page in the middle, and a bar beside the one that is shown
+class PageNameDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    void paint(QPainter* pPainter, const QStyleOptionViewItem& option, const QModelIndex& index) const override {
+        pPainter->save();
+        pPainter->setPen(option.palette.color(QPalette::WindowText));
+        pPainter->drawText(option.rect, Qt::AlignCenter, index.data().toString());
+        if (option.state & QStyle::State_Selected) {
+            pPainter->fillRect(QRect{option.rect.right() - 2, option.rect.y() + 4, 3, option.rect.height() - 8}, option.palette.color(QPalette::Highlight));
+        }
+        pPainter->restore();
+    }
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override {
+        return QSize{option.fontMetrics.horizontalAdvance(index.data().toString()) + 24, 44};
+    }
+};
+
+} // namespace
 
 CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
  : QDialog{pCtMainWin}
@@ -56,61 +84,85 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
  , _pConfig{pCtMainWin->get_ct_config()}
 {
     setWindowTitle(_("Preferences"));
-    resize(860, 600);
+    resize(790, 820);
     _pList = new QListWidget;
     _pList->setObjectName("pages");
-    _pList->setIconSize(QSize{20, 20});
+    _pList->setFrameShape(QFrame::NoFrame);
+    _pList->setItemDelegate(new PageNameDelegate{_pList});
+    _pList->viewport()->setBackgroundRole(QPalette::Window);
     _pPages = new QStackedWidget;
 
-    _add_page("ct_fmt-txt",         _("Text"),               &CtPrefDlg::_page_text);
-    _add_page("ct_fmt-txt-h1",      _("Format"),             &CtPrefDlg::_page_format);
-    _add_page("ct_insert",          _("Special Characters"), &CtPrefDlg::_page_special_chars);
-    _add_page("ct_cherries",        _("Tree Explorer"),      &CtPrefDlg::_page_tree);
-    _add_page("ct_color_bg",        _("Theme"),              &CtPrefDlg::_page_theme);
-    _add_page("ct_fonts",           _("Interface"),          &CtPrefDlg::_page_interface);
-    _add_page("ct_preferences",     _("Toolbar"),            &CtPrefDlg::_page_toolbar);
-    _add_page("ct_list_bulleted",   _("Menu Bar"),           &CtPrefDlg::_page_menubar);
-    _add_page("ct_list_bulleted",   _("Context Menus"),      &CtPrefDlg::_page_context_menus);
-    _add_page("ct_edit",            _("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
-    _add_page("ct_info",            _("Miscellaneous"),      &CtPrefDlg::_page_misc);
-    _add_page("ct_timestamp",       _("Timeline"),           &CtPrefDlg::_page_timeline);
+    _add_page(_("Text"),               &CtPrefDlg::_page_text);
+    _add_page(_("Format"),             &CtPrefDlg::_page_format);
+    _add_page(_("Special Characters"), &CtPrefDlg::_page_special_chars);
+    _add_page(_("Tree Explorer"),      &CtPrefDlg::_page_tree);
+    _add_page(_("Theme"),              &CtPrefDlg::_page_theme);
+    _add_page(_("Interface"),          &CtPrefDlg::_page_interface);
+    _add_page(_("Toolbar"),            &CtPrefDlg::_page_toolbar);
+    _add_page(_("Menu Bar"),           &CtPrefDlg::_page_menubar);
+    _add_page(_("Context Menus"),      &CtPrefDlg::_page_context_menus);
+    _add_page(_("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
+    _add_page(_("Miscellaneous"),      &CtPrefDlg::_page_misc);
+    _add_page(_("Timeline"),           &CtPrefDlg::_page_timeline);
 
-    _pList->setFixedWidth(_pList->sizeHintForColumn(0) + 2 * _pList->frameWidth() + 12);
+    _pList->setFixedWidth(_pList->sizeHintForColumn(0));
     connect(_pList, &QListWidget::currentRowChanged, _pPages, &QStackedWidget::setCurrentIndex);
     _pList->setCurrentRow(0);
 
     auto pLayout = new QVBoxLayout{this};
-    auto pRow = new QHBoxLayout;
+    auto pFrame = new QFrame;
+    pFrame->setFrameShape(QFrame::StyledPanel);
+    auto pRow = new QHBoxLayout{pFrame};
+    pRow->setContentsMargins(1, 1, 1, 1);
+    pRow->setSpacing(0);
+    auto pLine = new QFrame;
+    pLine->setFrameShape(QFrame::VLine);
+    pLine->setFixedWidth(1);
     pRow->addWidget(_pList);
+    pRow->addWidget(pLine);
     pRow->addWidget(_pPages, 1);
-    pLayout->addLayout(pRow);
-    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Close};
-    connect(pButtons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    pLayout->addWidget(pFrame, 1);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
+    pButtons->button(QDialogButtonBox::Ok)->setIcon(CtIcons::icon("ct_close"));
+    connect(pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     pLayout->addWidget(pButtons);
 }
 
 void CtPrefDlg::show_page(const int page) { _pList->setCurrentRow(page); }
 int CtPrefDlg::get_page_count() const { return _pPages->count(); }
 
-void CtPrefDlg::_add_page(const char* icon, const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*))
+void CtPrefDlg::_add_page(const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*))
 {
-    new QListWidgetItem{CtIcons::icon(icon), title, _pList};
+    new QListWidgetItem{title, _pList};
     auto pContent = new QWidget;
     auto pPage = new QVBoxLayout{pContent};
+    pPage->setContentsMargins(6, 3, 1, 3);
     (this->*fill)(pPage);
+    // The rows are close to each other, unlike what is in a row
+    for (QHBoxLayout* pRow : pContent->findChildren<QHBoxLayout*>()) {
+        if (GROUP_SPACING == pRow->spacing()) pRow->setSpacing(4);
+    }
     auto pScroll = new QScrollArea;
     pScroll->setObjectName("page_" + QString::number(_pPages->count()));
     pScroll->setWidgetResizable(true);
     pScroll->setFrameShape(QFrame::NoFrame);
     pScroll->setWidget(pContent);
+    // as white as the fields
+    QPalette colours = palette();
+    colours.setColor(QPalette::Window, colours.color(QPalette::Active, QPalette::Base));
+    pScroll->setPalette(colours);
     _pPages->addWidget(pScroll);
 }
 
 QVBoxLayout* CtPrefDlg::_group(QBoxLayout* pPage, const CtString& title)
 {
-    auto pGroup = new QGroupBox{title};
+    QGroupBox* const pGroup = CtDialogs::group_box(title);
+    pGroup->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
     pPage->addWidget(pGroup);
-    return new QVBoxLayout{pGroup};
+    auto pLayout = new QVBoxLayout{pGroup};
+    pLayout->setContentsMargins(6, 0, 6, 6);
+    pLayout->setSpacing(GROUP_SPACING);
+    return pLayout;
 }
 
 QCheckBox* CtPrefDlg::_check(QBoxLayout* pLayout, const CtString& text, bool& value, const std::function<void()>& after/*= {}*/)
@@ -148,9 +200,9 @@ QToolButton* CtPrefDlg::_button(const char* icon, const CtString& toolTip)
 {
     auto pButton = new QToolButton;
     pButton->setIcon(CtIcons::icon(icon));
-    pButton->setIconSize(QSize{20, 20});
+    pButton->setIconSize(QSize{16, 16});
+    pButton->setFixedWidth(36);
     pButton->setToolTip(toolTip);
-    pButton->setAutoRaise(true);
     return pButton;
 }
 
@@ -159,11 +211,15 @@ QPushButton* CtPrefDlg::_colour_button(std::string& value, const CtString& title
     auto pButton = new QPushButton;
     pButton->setToolTip(title);
     pButton->setAutoDefault(false);
-    pButton->setIconSize(QSize{36, 16});
+    pButton->setIconSize(QSize{30, 18});
     const auto f_show = [pButton, &value]() {
-        QPixmap pixmap{36, 16};
+        QPixmap pixmap{30, 18};
         const QColor colour = to_qcolor(value);
         pixmap.fill(colour.isValid() ? colour : QColor{Qt::transparent});
+        QPainter painter{&pixmap};
+        painter.setPen(QColor{0, 0, 0, 70});
+        painter.drawRect(pixmap.rect().adjusted(0, 0, -1, -1));
+        painter.end();
         pButton->setIcon(QIcon{pixmap});
     };
     f_show();
@@ -225,12 +281,11 @@ void CtPrefDlg::_page_text(QVBoxLayout* pPage)
     connect(pLanguage, &QComboBox::currentIndexChanged, this, f_spell);
     if (0 == pLanguage->count()) pSpell->addWidget(new QLabel{_("There is no dictionary installed in this computer.")});
 
-    QVBoxLayout* pTimestamp = _group(pPage, _("Timestamp Format"));
+    QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
     auto pTimestampRow = new QHBoxLayout;
     auto pFormat = new QLineEdit{_pConfig->timestampFormat};
     pFormat->setObjectName("timestamp_format");
-    auto pExample = new QLabel;
-    const auto f_example = [this, pExample]() { pExample->setText(str::time_format(_pConfig->timestampFormat, std::time(nullptr))); };
+    const auto f_example = [this, pFormat]() { pFormat->setToolTip(str::time_format(_pConfig->timestampFormat, std::time(nullptr))); };
     f_example();
     connect(pFormat, &QLineEdit::textChanged, this, [this, f_example](const QString& text) {
         _pConfig->timestampFormat = text;
@@ -242,21 +297,19 @@ void CtPrefDlg::_page_text(QVBoxLayout* pPage)
     connect(pReset, &QToolButton::clicked, this, [this, pFormat]() {
         if (CtDialogs::question_dialog(question_reset(), *this)) pFormat->setText(CtConst::TIMESTAMP_FORMAT_DEFAULT);
     });
+    pTimestampRow->addWidget(new QLabel{_("Timestamp Format")});
     pTimestampRow->addWidget(pFormat, 1);
     pTimestampRow->addWidget(pHelp);
     pTimestampRow->addWidget(pReset);
-    pTimestamp->addLayout(pTimestampRow);
-    pTimestamp->addWidget(pExample);
-
-    QVBoxLayout* pFiles = _group(pPage, _("Files and Links"));
-    _spin(pFiles, _("Embedded File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
-    _check(pFiles, _("Use Relative Paths for Files And Folders"), _pConfig->linksRelative);
+    pMisc->addLayout(pTimestampRow);
+    _spin(pMisc, _("Embedded File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
+    _check(pMisc, _("Use Relative Paths for Files And Folders"), _pConfig->linksRelative);
     pPage->addStretch();
 }
 
 void CtPrefDlg::_page_special_chars(QVBoxLayout* pPage)
 {
-    QVBoxLayout* pChars = _group(pPage, _("Special Characters"));
+    QVBoxLayout* pChars = _group(pPage, _("Text Editor"));
     auto pRow = new QHBoxLayout;
     auto pText = new QPlainTextEdit;
     pText->setObjectName("special_chars");
@@ -268,22 +321,35 @@ void CtPrefDlg::_page_special_chars(QVBoxLayout* pPage)
     connect(pReset, &QToolButton::clicked, this, [this, pText]() {
         if (CtDialogs::question_dialog(question_reset(), *this)) pText->setPlainText(CtConst::SPECIAL_CHARS_DEFAULT);
     });
+    pText->setFixedHeight(90);
+    auto pLabelColumn = new QVBoxLayout;
+    pLabelColumn->addStretch();
+    pLabelColumn->addWidget(new QLabel{_("Special Characters")});
+    pLabelColumn->addWidget(pReset, 0, Qt::AlignCenter);
+    pLabelColumn->addStretch();
+    pRow->addLayout(pLabelColumn);
     pRow->addWidget(pText, 1);
-    pRow->addWidget(pReset, 0, Qt::AlignTop);
     pChars->addLayout(pRow);
 
-    QVBoxLayout* pReplace = _group(pPage, _("Auto Replacement"));
-    _check(pReplace, _("Enable Smart Quotes Auto Replacement"), _pConfig->autoSmartQuotes);
-    _check(pReplace, _("Enable Symbol Auto Replacement"), _pConfig->enableSymbolAutoreplace);
-    auto pHelp = new QLabel{QString{"<table cellspacing='4'><tr><td colspan='6'><b>%1</b></td></tr>"
+    _check(pChars, _("Enable Smart Quotes Auto Replacement"), _pConfig->autoSmartQuotes);
+    auto pSymbolRow = new QHBoxLayout;
+    _check(pSymbolRow, _("Enable Symbol Auto Replacement"), _pConfig->enableSymbolAutoreplace);
+    QToolButton* pHelp = _button("ct_help", _("Supported Symbols Auto Replacements"));
+    pSymbolRow->addWidget(pHelp);
+    pSymbolRow->addStretch();
+    pChars->addLayout(pSymbolRow);
+    const QString symbols = QString{"<table cellspacing='4'><tr><td colspan='6'><b>%1</b></td></tr>"
         "<tr><td>--&gt;</td><td>→</td><td>&lt;--</td><td>←</td><td>&lt;-&gt;</td><td>↔</td></tr>"
         "<tr><td>==&gt;</td><td>⇒</td><td>&lt;==</td><td>⇐</td><td>&lt;=&gt;</td><td>⇔</td></tr>"
         "<tr><td>(c)</td><td>©</td><td>(r)</td><td>®</td><td>(tm)</td><td>™</td></tr>"
         "<tr><td colspan='6'><b>%2</b></td></tr>"
         "<tr><td>*</td><td>•</td><td>[]</td><td>☐</td><td>&lt;&gt;</td><td>◇</td></tr>"
         "<tr><td>-&gt;</td><td>→</td><td>=&gt;</td><td>⇒</td><td>::</td><td>▪</td></tr></table>"}
-        .arg(QString{_("Supported Symbols Auto Replacements")}, QString{_("Only at the Start of the Line")})};
-    pReplace->addWidget(pHelp);
+        .arg(QString{_("Supported Symbols Auto Replacements")}, QString{_("Only at the Start of the Line")});
+    connect(pHelp, &QToolButton::clicked, this, [this, symbols]() {
+        QMessageBox box{QMessageBox::Information, _("Info"), symbols, QMessageBox::Ok, this};
+        box.exec();
+    });
     pPage->addStretch();
 }
 
@@ -293,7 +359,7 @@ void CtPrefDlg::_page_tree(QVBoxLayout* pPage)
     auto pButtons = new QButtonGroup{this};
     auto pIcon = new QPushButton;
     pIcon->setAutoDefault(false);
-    pIcon->setIconSize(QSize{24, 24});
+    pIcon->setIconSize(QSize{16, 16});
     pIcon->setIcon(CtIcons::icon(CtStockIcon::at(_pConfig->defaultIconText)));
     pIcon->setEnabled(CtConst::NODE_ICON_TYPE_CUSTOM == _pConfig->nodesIcons);
     const auto f_update = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->get_tree_store().update_nodes_icon(); }); };
@@ -333,76 +399,76 @@ void CtPrefDlg::_page_tree(QVBoxLayout* pPage)
     pPage->addStretch();
 }
 
-void CtPrefDlg::_font_row(QBoxLayout* pLayout, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse/*= nullptr*/)
+void CtPrefDlg::_font_row(QGridLayout* pGrid, const char* icon, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse/*= nullptr*/)
 {
-    auto pRow = new QHBoxLayout;
-    auto pFamily = new QFontComboBox;
-    auto pSize = new QDoubleSpinBox;
-    pSize->setRange(4.0, 100.0);
-    pSize->setDecimals(1);
-    pSize->setSingleStep(1.0);
-    const auto f_show = [pFamily, pSize, &font]() {
-        const QSignalBlocker blockFamily{pFamily}, blockSize{pSize};
-        pFamily->setCurrentFont(QFont{CtFontUtil::get_font_family(font)});
-        pFamily->setEditText(CtFontUtil::get_font_family(font));
-        pSize->setValue(CtFontUtil::get_font_size_d(font));
+    const int row = pGrid->rowCount();
+    auto pIcon = new QLabel;
+    pIcon->setPixmap(CtIcons::pixmap(icon, 16, devicePixelRatioF()));
+    auto pButton = new QPushButton;
+    pButton->setAutoDefault(false);
+    pButton->setMinimumWidth(188);
+    const auto f_show = [pButton, &font]() {
+        pButton->setText(CtFontUtil::get_font_family(font) + "    " + CtString{QString::number(CtFontUtil::get_font_size_d(font))});
     };
     f_show();
-    const auto f_changed = [this]() {
+    const auto f_changed = [this, f_show]() {
+        f_show();
         _for_each_window([](CtMainWin* pWin) {
             pWin->update_theme();
             pWin->get_tree_store().update_nodes_icon();
         });
     };
-    connect(pFamily, &QFontComboBox::currentFontChanged, this, [&font, f_changed](const QFont& chosen) {
-        font = CtFontUtil::get_font_str(chosen.family(), CtFontUtil::get_font_size_d(font));
-        f_changed();
-    });
-    connect(pSize, &QDoubleSpinBox::valueChanged, this, [&font, &resetSize, f_changed](const double size) {
-        font = CtFontUtil::get_font_str(CtFontUtil::get_font_family(font), size);
-        resetSize = static_cast<int>(std::round(size)); // 100% of the zoom
+    connect(pButton, &QPushButton::clicked, this, [this, &font, &resetSize, f_changed]() {
+        QFont current{CtFontUtil::get_font_family(font)};
+        current.setPointSizeF(CtFontUtil::get_font_size_d(font));
+        bool isChosen{false};
+        const QFont chosen = QFontDialog::getFont(&isChosen, current, this, _("Pick a Font"));
+        if (not isChosen) return;
+        font = CtFontUtil::get_font_str(chosen.family(), chosen.pointSizeF());
+        resetSize = static_cast<int>(std::round(chosen.pointSizeF())); // 100% of the zoom
         f_changed();
     });
     QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
-    connect(pReset, &QToolButton::clicked, this, [&font, &resetSize, defaultFont, f_show, f_changed]() {
+    connect(pReset, &QToolButton::clicked, this, [&font, &resetSize, defaultFont, f_changed]() {
         font = defaultFont;
         resetSize = CtFontUtil::get_font_size(font);
-        f_show();
         f_changed();
     });
+    QWidget* pLabel{nullptr};
     if (pUse) {
         auto pCheck = new QCheckBox{label};
         pCheck->setChecked(*pUse);
-        pFamily->setEnabled(*pUse);
-        pSize->setEnabled(*pUse);
-        connect(pCheck, &QCheckBox::toggled, this, [pUse, pFamily, pSize, &font, &resetSize, f_changed](const bool on) {
+        pButton->setEnabled(*pUse);
+        connect(pCheck, &QCheckBox::toggled, this, [pUse, pButton, &font, &resetSize, f_changed](const bool on) {
             *pUse = on;
             resetSize = CtFontUtil::get_font_size(font);
-            pFamily->setEnabled(on);
-            pSize->setEnabled(on);
+            pButton->setEnabled(on);
             f_changed();
         });
-        pRow->addWidget(pCheck);
+        pLabel = pCheck;
     }
     else {
-        pRow->addWidget(new QLabel{label});
+        pLabel = new QLabel{label};
     }
-    pRow->itemAt(0)->widget()->setMinimumWidth(120);
-    pRow->addWidget(pFamily, 1);
-    pRow->addWidget(pSize);
-    pRow->addWidget(pReset);
-    pLayout->addLayout(pRow);
+    pGrid->addWidget(pIcon, row, 0);
+    pGrid->addWidget(pLabel, row, 1, Qt::AlignRight | Qt::AlignVCenter);
+    pGrid->addWidget(pButton, row, 2);
+    pGrid->addWidget(pReset, row, 3);
 }
 
 void CtPrefDlg::_page_interface(QVBoxLayout* pPage)
 {
-    QVBoxLayout* pFonts = _group(pPage, _("Fonts"));
-    _font_row(pFonts, _("Text"), _pConfig->rtFont, _pConfig->rtResetFontSize, CtConst::FONT_RT_DEFAULT);
-    _font_row(pFonts, _("Monospace"), _pConfig->monospaceFont, _pConfig->msResetFontSize, CtConst::FONT_MS_DEFAULT, &_pConfig->msDedicatedFont);
-    _font_row(pFonts, _("Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
+    auto pFonts = new QGridLayout;
+    pFonts->setColumnStretch(4, 1);
+    pFonts->setHorizontalSpacing(6);
+    pFonts->setVerticalSpacing(2);
+    _group(pPage, _("Fonts"))->addLayout(pFonts);
+    _font_row(pFonts, "ct_fonts", _("Text"), _pConfig->rtFont, _pConfig->rtResetFontSize, CtConst::FONT_RT_DEFAULT);
+    _font_row(pFonts, "ct_fmt-txt-monospace", _("Monospace"), _pConfig->monospaceFont, _pConfig->msResetFontSize, CtConst::FONT_MS_DEFAULT, &_pConfig->msDedicatedFont);
+    _font_row(pFonts, "ct_cherries", _("Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
 
-    QVBoxLayout* pToolbar = _group(pPage, _("Toolbar"));
-    _spin(pToolbar, _("Toolbar Icons Size"), "", _pConfig->toolbarIconSize, 2, 5, [this]() {
+    QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
+    _spin(pMisc, _("Toolbar Icons Size"), "", _pConfig->toolbarIconSize, 2, 5, [this]() {
         _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
     });
     pPage->addStretch();
@@ -425,7 +491,8 @@ void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
     QCheckBox* pBackup = _check(pSaving, _("Create a Backup Copy Before Saving"), _pConfig->backupCopy);
     auto pBackupBox = new QWidget;
     auto pBackupLayout = new QVBoxLayout{pBackupBox};
-    pBackupLayout->setContentsMargins(22, 0, 0, 0);
+    pBackupLayout->setContentsMargins(0, 0, 0, 0);
+    pBackupLayout->setSpacing(GROUP_SPACING);
     pSaving->addWidget(pBackupBox);
     pBackupBox->setEnabled(_pConfig->backupCopy);
     connect(pBackup, &QCheckBox::toggled, pBackupBox, &QWidget::setEnabled);
@@ -521,12 +588,11 @@ void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
 
 void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
 {
-    QVBoxLayout* pTimeline = _group(pPage, _("Timeline"));
     auto pOptions = new QWidget;
     auto pLayout = new QVBoxLayout{pOptions};
     pLayout->setContentsMargins(0, 0, 0, 0);
     pOptions->setEnabled(_pConfig->timelineEnabled);
-    QCheckBox* pEnable = _check(pTimeline, _("Enable Timeline"), _pConfig->timelineEnabled, [this, pOptions]() {
+    QCheckBox* pEnable = _check(pPage, _("Enable Timeline"), _pConfig->timelineEnabled, [this, pOptions]() {
         pOptions->setEnabled(_pConfig->timelineEnabled);
         _for_each_window([this](CtMainWin* pWin) {
             pWin->show_hide_timeline_panel(_pConfig->timelinePanelVisible);
@@ -535,26 +601,31 @@ void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
         });
     });
     pEnable->setObjectName("timeline_enabled");
-    pTimeline->addWidget(pOptions);
-    QSpinBox* pDays = _spin(pLayout, _("Retention (days of use)"), "", _pConfig->timelineMaxUseDays, 0, 365);
+    pPage->addWidget(pOptions);
+    QSpinBox* pDays = _spin(_group(pLayout, _("Retention")), _("Retention (days of use)"), "", _pConfig->timelineMaxUseDays, 0, 365);
     pDays->setToolTip(_("Entries are kept for this many days that Morello is actually used, not calendar days. 0 = unlimited."));
-    _spin(pLayout, _("Replay cycles"), "", _pConfig->timelineReplayCycles, 1, 10)
+
+    QVBoxLayout* pReplay = _group(pLayout, _("Replay"));
+    _spin(pReplay, _("Replay cycles"), "", _pConfig->timelineReplayCycles, 1, 10)
         ->setToolTip(_("Number of times to cycle between before/after states when replaying a timeline entry."));
     auto pColourRow = new QHBoxLayout;
     pColourRow->addWidget(new QLabel{_("Highlight Color")});
     pColourRow->addWidget(_colour_button(_pConfig->timelineHighlightColor, _("Highlight Color"), []() {}));
     pColourRow->addStretch();
-    pLayout->addLayout(pColourRow);
-    _check(pLayout, _("Show Node Icons"), _pConfig->timelineShowIcons, [this]() {
+    pReplay->addLayout(pColourRow);
+
+    QVBoxLayout* pDisplay = _group(pLayout, _("Display"));
+    _check(pDisplay, _("Show Node Icons"), _pConfig->timelineShowIcons, [this]() {
         _for_each_window([](CtMainWin* pWin) { pWin->get_timeline_panel()->update_show_icons(); });
     });
-    _check(pLayout, _("Show Visited Nodes"), _pConfig->timelineShowVisits)
+    _check(pDisplay, _("Show Visited Nodes"), _pConfig->timelineShowVisits)
         ->setToolTip(_("Opening a node adds it to the timeline, so that the timeline lists the nodes visited as well as the ones changed."));
-    auto pClear = new QPushButton{CtIcons::icon("ct_clear"), _("Clear Timeline")};
+
+    auto pClear = new QPushButton{_("Clear Timeline")};
     pClear->setAutoDefault(false);
     connect(pClear, &QPushButton::clicked, this, [this]() {
         if (CtDialogs::question_dialog(_("Are you sure to clear the timeline?"), *this)) _for_each_window([](CtMainWin* pWin) { pWin->get_timeline_panel()->clear(); });
     });
-    pLayout->addWidget(pClear, 0, Qt::AlignLeft);
+    _group(pLayout, _("Actions"))->addWidget(pClear, 0, Qt::AlignLeft);
     pPage->addStretch();
 }

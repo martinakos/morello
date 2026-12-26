@@ -39,6 +39,8 @@ class CtImagePng;
 class CtMainWin;
 class CtTreeIter;
 class QDialog;
+class QGroupBox;
+class QLabel;
 class QVBoxLayout;
 class QWidget;
 struct CtFindState;
@@ -67,6 +69,9 @@ CtString ask_area_password_dialog(const CtString& nodeName, QWidget& parent);
 CtString new_area_password_dialog(const CtString& nodeName, QWidget& parent);
 
 // ---- ct_dialogs_gen_purp.cc
+
+// A title in bold over what belongs to it, with a line around when it is framed
+QGroupBox* group_box(const CtString& title, const bool framed = false);
 
 // OK and Cancel at the bottom. False when the dialog is cancelled, and without a user in front of it
 bool run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout);
@@ -100,7 +105,7 @@ CtString img_n_entry_dialog(QWidget& parent,
                             const int64_t tsCreation = 0,
                             const int64_t tsLastSave = 0);
 
-// When an object was made and changed, for the dialogs of the objects
+// When an object was made and changed, for the dialogs of the objects. An unknown time, 0, is a line
 void append_widget_timestamps(QVBoxLayout* pLayout, const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat);
 
 struct CtFileSelectArgs

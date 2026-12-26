@@ -22,6 +22,7 @@
 
 #include "ct_dialogs.h"
 #include "ct_filesystem.h"
+#include "ct_style.h"
 #include "tests_common.h"
 #include <QApplication>
 #include <QTemporaryDir>
@@ -35,6 +36,7 @@ int main(int argc, char** argv)
     // small dictionaries for the tests, before the ones of the system
     qputenv("DICPATH", QByteArray::fromStdString(UT::unitTestsDataDir + "/hunspell"));
     QApplication app{argc, argv};
+    QApplication::setStyle(new CtStyle); // the one of the program, without the font and the colours of the desktop
     QApplication::setQuitOnLastWindowClosed(false);
     fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toUtf8().constData());
     ::testing::InitGoogleTest(&argc, argv);

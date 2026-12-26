@@ -27,7 +27,6 @@
 #include "ct_misc_utils.h"
 #include <QCheckBox>
 #include <QDoubleSpinBox>
-#include <QGridLayout>
 #include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
@@ -52,11 +51,15 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
 {
     const auto f_changed = [this]() { _update_theme(); };
     // A colour that may be left out: then the text keeps the one it has
-    const auto f_optional_colour = [this, f_changed](QBoxLayout* pLayout, const CtString& text, std::string& value, const char* first) {
-        auto pRow = new QHBoxLayout;
+    const auto f_icon = [this](QBoxLayout* pLayout, const char* icon) {
+        auto pLabel = new QLabel;
+        pLabel->setPixmap(CtIcons::pixmap(icon, 16, devicePixelRatioF()));
+        pLayout->addWidget(pLabel);
+    };
+    const auto f_optional_colour = [this, f_changed, f_icon](QHBoxLayout* pRow, const char* icon, const CtString& text, std::string& value, const char* first) {
+        f_icon(pRow, icon);
         auto pCheck = new QCheckBox{text};
         pCheck->setChecked(not value.empty());
-        pCheck->setMinimumWidth(190);
         QPushButton* pButton = _colour_button(value, text, f_changed);
         pButton->setEnabled(not value.empty());
         connect(pCheck, &QCheckBox::toggled, this, [this, &value, pButton, first, f_changed](const bool on) {
@@ -67,8 +70,6 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         });
         pRow->addWidget(pCheck);
         pRow->addWidget(pButton);
-        pRow->addStretch();
-        pLayout->addLayout(pRow);
     };
 
     QVBoxLayout* pScalable = _group(pPage, _("Scalable Tags"));
@@ -78,6 +79,8 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         CtScalableTag& tag = *_pConfig->scalablesTags[i];
         auto pTab = new QWidget;
         auto pLayout = new QVBoxLayout{pTab};
+        pLayout->setContentsMargins(6, 3, 6, 1);
+        pLayout->setSpacing(1);
         auto pScaleRow = new QHBoxLayout;
         auto pScale = new QDoubleSpinBox;
         pScale->setRange(0.1, 10.0);
@@ -90,23 +93,32 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         });
         pScaleRow->addWidget(new QLabel{_("Scale")});
         pScaleRow->addWidget(pScale);
+        f_icon(pScaleRow, "ct_fmt-txt-bold");
+        _check(pScaleRow, _("Bold"), tag.bold, f_changed);
+        f_icon(pScaleRow, "ct_fmt-txt-italic");
+        _check(pScaleRow, _("Italic"), tag.italic, f_changed);
+        f_icon(pScaleRow, "ct_fmt-txt-underline");
+        _check(pScaleRow, _("Underline"), tag.underline, f_changed);
         pScaleRow->addStretch();
         pLayout->addLayout(pScaleRow);
-        auto pStyleRow = new QHBoxLayout;
-        _check(pStyleRow, _("Bold"), tag.bold, f_changed);
-        _check(pStyleRow, _("Italic"), tag.italic, f_changed);
-        _check(pStyleRow, _("Underline"), tag.underline, f_changed);
-        pStyleRow->addStretch();
-        pLayout->addLayout(pStyleRow);
-        f_optional_colour(pLayout, _("Text Color Foreground"), tag.foreground, "#0000ff");
-        f_optional_colour(pLayout, _("Text Color Background"), tag.background, "#ffff00");
+        auto pColourRow = new QHBoxLayout;
+        f_optional_colour(pColourRow, "ct_color_fg", _("Text Color Foreground"), tag.foreground, "#0000ff");
+        f_optional_colour(pColourRow, "ct_color_bg", _("Text Color Background"), tag.background, "#ffff00");
+        pColourRow->addStretch();
+        pLayout->addLayout(pColourRow);
         pTabs->addTab(pTab, i + 1u < _pConfig->scalablesTags.size() ? "h" + QString::number(i + 1u) : QString{_("Small")});
     }
     pScalable->addWidget(pTabs);
 
     QVBoxLayout* pMonospace = _group(pPage, _("Monospace"));
-    f_optional_colour(pMonospace, _("Text Color Foreground"), _pConfig->monospaceFg, CtConst::DEFAULT_MONOSPACE_FG);
-    f_optional_colour(pMonospace, _("Text Color Background"), _pConfig->monospaceBg, "#e0e0e0");
+    auto pFgRow = new QHBoxLayout;
+    auto pBgRow = new QHBoxLayout;
+    f_optional_colour(pFgRow, "ct_color_fg", _("Text Color Foreground"), _pConfig->monospaceFg, CtConst::DEFAULT_MONOSPACE_FG);
+    f_optional_colour(pBgRow, "ct_color_bg", _("Text Color Background"), _pConfig->monospaceBg, "#e0e0e0");
+    for (QHBoxLayout* pRow : {pFgRow, pBgRow}) {
+        pRow->addStretch();
+        pMonospace->addLayout(pRow);
+    }
     pPage->addStretch();
 }
 
@@ -124,20 +136,17 @@ void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
         const ColourSet now{fg, bg, selFg, selBg};
         (now == light ? pLight : now == dark ? pDark : pCustom)->setChecked(true);
         auto pBox = new QWidget;
-        auto pGrid = new QGridLayout{pBox};
-        pGrid->setContentsMargins(22, 0, 0, 0);
+        auto pColours = new QHBoxLayout{pBox};
+        pColours->setContentsMargins(0, 0, 0, 0);
         const auto f_changed = [this]() { _update_theme(); };
-        int row{0};
-        const auto f_add = [&](const CtString& label, std::string& value) {
-            pGrid->addWidget(new QLabel{label}, row / 2, 2 * (row % 2));
-            pGrid->addWidget(_colour_button(value, label, f_changed), row / 2, 2 * (row % 2) + 1, Qt::AlignLeft);
-            ++row;
+        const auto f_add = [&](const CtString& label, const CtString& toolTip, std::string& value) {
+            if (not label.empty()) pColours->addWidget(new QLabel{label});
+            pColours->addWidget(_colour_button(value, toolTip, f_changed));
         };
-        f_add(_("Background"), bg);
-        f_add(_("Text"), fg);
-        f_add(_("Selection Background"), selBg);
-        f_add(_("Selection Foreground"), selFg);
-        pGrid->setColumnStretch(4, 1);
+        f_add("", _("Background"), bg);
+        f_add(_("Text"), _("Text"), fg);
+        f_add(_("Selection Background"), _("Selection Background"), selBg);
+        f_add(_("Text"), _("Selection Foreground"), selFg);
         pBox->setEnabled(pCustom->isChecked());
         connect(pCustom, &QRadioButton::toggled, pBox, &QWidget::setEnabled);
         const auto f_connect = [this, f_changed, &fg, &bg, &selFg, &selBg](QRadioButton* pRadio, const ColourSet& set) {
@@ -153,7 +162,13 @@ void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
         };
         f_connect(pLight, light);
         f_connect(pDark, dark);
-        for (QWidget* pWidget : std::initializer_list<QWidget*>{pLight, pDark, pCustom, pBox}) pGroup->addWidget(pWidget);
+        pGroup->addWidget(pLight);
+        pGroup->addWidget(pDark);
+        auto pCustomRow = new QHBoxLayout;
+        pCustomRow->addWidget(pCustom);
+        pCustomRow->addWidget(pBox);
+        pCustomRow->addStretch();
+        pGroup->addLayout(pCustomRow);
     };
     f_colours("tree", _("Tree Explorer"),
               {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_SEL_BG},
@@ -166,19 +181,18 @@ void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
 
     QVBoxLayout* pIcons = _group(pPage, _("Icon Theme"));
     const auto f_icons = [this, pIcons](const char* iconSet, const CtString& text) {
-        auto pRadio = new QRadioButton{text};
-        pRadio->setObjectName(QString{"icons_"} + iconSet);
-        pRadio->setChecked(_pConfig->iconSet == iconSet);
-        pIcons->addWidget(pRadio);
-        connect(pRadio, &QRadioButton::toggled, this, [this, iconSet](const bool on) {
-            if (not on) return;
+        auto pButton = new QPushButton{text};
+        pButton->setObjectName(QString{"icons_"} + iconSet);
+        pButton->setAutoDefault(false);
+        pIcons->addWidget(pButton);
+        connect(pButton, &QPushButton::clicked, this, [this, iconSet]() {
             _pConfig->iconSet = iconSet;
             CtIcons::set_icon_set(_pConfig->iconSet);
             _for_each_window([](CtMainWin* pWin) { pWin->icon_set_changed(); });
         });
     };
-    f_icons("light", _("Set Light Theme Icons"));
     f_icons("dark", _("Set Dark Theme Icons"));
+    f_icons("light", _("Set Light Theme Icons"));
     f_icons("cherrytree", _("Set Default Icons"));
     pPage->addStretch();
 }

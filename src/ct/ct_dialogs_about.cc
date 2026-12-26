@@ -29,13 +29,15 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QLabel>
+#include <QHBoxLayout>
 #include <QLineEdit>
-#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QStyle>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTextBrowser>
 #include <QVBoxLayout>
-#include <algorithm>
 
 static const char* const LICENCE_TEXT{
 "This program is free software; you can redistribute it and/or modify "
@@ -57,31 +59,49 @@ void CtDialogs::dialog_about(QWidget& parent)
     if (get_no_gui()) return;
     QDialog dialog{&parent};
     dialog.setWindowTitle(_("About Morello"));
-    dialog.resize(560, 460);
+    dialog.resize(480, 460);
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pLogo = new QLabel;
-    pLogo->setPixmap(QApplication::windowIcon().pixmap(96, 96));
-    pLogo->setAlignment(Qt::AlignCenter);
-    auto pName = new QLabel{QString{"<h2>Morello %1</h2>"}.arg(CtConst::CT_VERSION)};
-    pName->setAlignment(Qt::AlignCenter);
-    auto pText = new QLabel{QString{_("A Hierarchical Note Taking Application")} + "<br>" +
-        QString{_("Based on %1, a fork of %2")}
-            .arg(QString{"<a href='https://github.com/martinakos/cherrytree-docmodel'>CherryTree DocModel</a>"},
-                 QString{"<a href='https://www.giuspen.net/cherrytree/'>CherryTree</a>"})};
-    pText->setAlignment(Qt::AlignCenter);
-    pText->setOpenExternalLinks(true);
-    for (QWidget* pWidget : std::initializer_list<QWidget*>{pLogo, pName, pText}) pLayout->addWidget(pWidget);
     auto pTabs = new QTabWidget;
+    pTabs->setDocumentMode(true);
+    pTabs->tabBar()->setExpanding(true);
+    pTabs->tabBar()->setDrawBase(false);
+
+    auto pAbout = new QWidget;
+    auto pAboutLayout = new QVBoxLayout{pAbout};
+    pAboutLayout->setSpacing(10);
+    const auto f_label = [&](const QString& html) {
+        auto pLabel = new QLabel{html};
+        pLabel->setTextFormat(Qt::RichText);
+        pLabel->setAlignment(Qt::AlignCenter);
+        pLabel->setWordWrap(true);
+        pLabel->setOpenExternalLinks(true);
+        pAboutLayout->addWidget(pLabel);
+        return pLabel;
+    };
+    pAboutLayout->addStretch();
+    f_label(QString{})->setPixmap(QApplication::windowIcon().pixmap(128, 128));
+    f_label("<b>Morello</b>");
+    f_label(CtConst::CT_VERSION);
+    f_label(_("A Hierarchical Note Taking Application"));
+    f_label(QString{_("Based on %1, a fork of %2")}
+            .arg(QString{"<a href='https://github.com/martinakos/cherrytree-docmodel'>CherryTree DocModel</a>"},
+                 QString{"<a href='https://www.giuspen.net/cherrytree/'>CherryTree</a>"}));
+    f_label("<small>Morello, CherryTree DocModel: Copyright © 2026<br>Martin Tosas &lt;https://github.com/martinakos&gt;<br><br>"
+            "CherryTree: Copyright © 2009-2026<br>Giuseppe Penone &lt;giuspen@gmail.com&gt;<br>Evgenii Gurianov &lt;https://github.com/txe&gt;</small>");
+    pAboutLayout->addStretch();
+    pTabs->addTab(pAbout, _("About"));
+
     const auto f_tab = [pTabs](const CtString& title, const QString& html) {
         auto pBrowser = new QTextBrowser;
+        pBrowser->setFrameShape(QFrame::NoFrame);
         pBrowser->setOpenExternalLinks(true);
         pBrowser->setHtml(html);
         pTabs->addTab(pBrowser, title);
     };
     const QString github{"<a href='https://github.com/%1'>%1</a>"};
     f_tab(_("Authors"),
-        "<p><b>Morello, CherryTree DocModel</b><br>Copyright © 2026 Martin Tosas, " + github.arg("martinakos") + "</p>"
-        "<p><b>CherryTree</b><br>Copyright © 2009-2026<br>Giuseppe Penone, giuspen@gmail.com<br>Evgenii Gurianov, " + github.arg("txe") + "</p>"
+        "<p><b>Morello, CherryTree DocModel</b><br>Martin Tosas, " + github.arg("martinakos") + "</p>"
+        "<p><b>CherryTree</b><br>Giuseppe Penone, giuspen@gmail.com<br>Evgenii Gurianov, " + github.arg("txe") + "</p>"
         "<p><b>" + QString{_("Artwork by")} + "</b><br>Ugo Yak, https://www.instagram.com/ugoyak.art/<br>SVG Repo, https://www.svgrepo.com/<br>"
         "OCAL, http://www.openclipart.org/<br>Zeltak, zeltak@gmail.com<br>Angelo Penone, angelo.penone@gmail.com</p>");
     f_tab(_("License"), "<p>" + QString{LICENCE_TEXT}.replace("\n\n", "</p><p>") + "</p>");
@@ -99,9 +119,19 @@ void CtDialogs::info_dialog_with_copy(const CtString& message,
 {
     if (get_no_gui()) return;
     QDialog dialog{&parent};
-    dialog.setWindowTitle("Morello");
+    dialog.setWindowTitle(_("Info"));
     dialog.setMinimumWidth(620);
-    auto pLayout = new QVBoxLayout{&dialog};
+    auto pMainLayout = new QVBoxLayout{&dialog};
+    pMainLayout->setContentsMargins(16, 12, 16, 6);
+    auto pTop = new QHBoxLayout;
+    pTop->setSpacing(16);
+    pMainLayout->addLayout(pTop);
+    auto pPicture = new QLabel;
+    pPicture->setPixmap(dialog.style()->standardIcon(QStyle::SP_MessageBoxInformation).pixmap(48, 48));
+    pTop->addWidget(pPicture, 0, Qt::AlignTop);
+    auto pLayout = new QVBoxLayout;
+    pLayout->setSpacing(6);
+    pTop->addLayout(pLayout, 1);
     const auto f_label = [pLayout](const CtString& text) {
         if (text.empty()) return;
         auto pLabel = new QLabel{text};
@@ -116,7 +146,7 @@ void CtDialogs::info_dialog_with_copy(const CtString& message,
         auto pEntry = new QLineEdit{content};
         pEntry->setReadOnly(true);
         pEntry->setCursorPosition(0);
-        auto pCopy = new QPushButton{CtIcons::icon("ct_edit_copy"), _("Copy")};
+        auto pCopy = new QPushButton{_("Copy")};
         pCopy->setAutoDefault(false);
         QObject::connect(pCopy, &QPushButton::clicked, &dialog, [pEntry]() { QApplication::clipboard()->setText(pEntry->text()); });
         pRow->addWidget(pEntry, 1);
@@ -124,9 +154,9 @@ void CtDialogs::info_dialog_with_copy(const CtString& message,
         pLayout->addLayout(pRow);
     }
     f_label(messageAfter);
-    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Close};
-    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    pLayout->addWidget(pButtons);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    pMainLayout->addWidget(pButtons);
     dialog.exec();
 }
 
@@ -151,34 +181,44 @@ CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(QWidget& parent,
     if (not details.empty()) {
         QStringList lines;
         for (const CtString& line : details) lines.append(line);
-        auto pDetails = new QPlainTextEdit{lines.join('\n')};
-        pDetails->setReadOnly(true);
-        // a few lines, and a scrollbar for more
-        pDetails->setFixedHeight(pDetails->fontMetrics().lineSpacing() * static_cast<int>(std::clamp<size_t>(details.size() + 1u, 3u, 12u)) + 12);
-        pLayout->addWidget(pDetails);
+        auto pDetails = new QLabel{lines.join('\n')};
+        pDetails->setTextFormat(Qt::PlainText);
+        pDetails->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        pDetails->setWordWrap(true);
+        if (details.size() <= 12u) pLayout->addWidget(pDetails);
+        else {
+            auto pScroll = new QScrollArea;
+            pScroll->setWidgetResizable(true);
+            pScroll->setWidget(pDetails);
+            pScroll->setFixedHeight(pDetails->fontMetrics().lineSpacing() * 12);
+            pLayout->addWidget(pScroll);
+        }
     }
     if (preview) {
         auto pPicture = new QLabel;
         pPicture->setPixmap(QPixmap::fromImage(preview->image()));
         pLayout->addWidget(pPicture, 0, Qt::AlignCenter);
     }
-    auto pButtons = new QDialogButtonBox;
-    QPushButton* const pDeny = pButtons->addButton(_("Deny"), QDialogButtonBox::RejectRole);
-    QPushButton* const pTimed = offerTimed ? pButtons->addButton(_("Allow Deletions for 10 Minutes"), QDialogButtonBox::AcceptRole) : nullptr;
-    QPushButton* const pAllow = pButtons->addButton(_("Allow"), QDialogButtonBox::AcceptRole);
-    for (QPushButton* pButton : {pAllow, pTimed}) {
-        if (pButton) pButton->setAutoDefault(false);
-    }
+    CtAgentConfirm ret{CtAgentConfirm::Deny};
+    auto pButtons = new QHBoxLayout;
+    const auto f_button = [&](const CtString& label, const CtAgentConfirm answer) {
+        auto pButton = new QPushButton{label};
+        pButton->setAutoDefault(false);
+        pButtons->addWidget(pButton, 1);
+        QObject::connect(pButton, &QPushButton::clicked, &dialog, [&ret, &dialog, answer]() {
+            ret = answer;
+            dialog.done(CtAgentConfirm::Deny == answer ? QDialog::Rejected : QDialog::Accepted);
+        });
+        return pButton;
+    };
+    QPushButton* const pDeny = f_button(_("Deny"), CtAgentConfirm::Deny);
+    pDeny->setIcon(CtIcons::icon("ct_cancel"));
+    if (offerTimed) (void)f_button(_("Allow Deletions for 10 Minutes"), CtAgentConfirm::AllowTimed);
+    (void)f_button(_("Allow"), CtAgentConfirm::Allow);
     // Enter and Escape deny
     pDeny->setDefault(true);
     pDeny->setFocus();
-    pLayout->addWidget(pButtons);
-    CtAgentConfirm ret{CtAgentConfirm::Deny};
-    QObject::connect(pButtons, &QDialogButtonBox::clicked, &dialog, [&](const QAbstractButton* pButton) {
-        if (pButton == pAllow) ret = CtAgentConfirm::Allow;
-        else if (pTimed and pButton == pTimed) ret = CtAgentConfirm::AllowTimed;
-        dialog.done(CtAgentConfirm::Deny == ret ? QDialog::Rejected : QDialog::Accepted);
-    });
+    pLayout->addLayout(pButtons);
     dialog.exec();
     return ret;
 }

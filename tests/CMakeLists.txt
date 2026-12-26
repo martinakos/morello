@@ -61,6 +61,7 @@ morello_tests(run_tests_gui
   tests_command_gui_simulation.cpp
   tests_find_gui.cpp
   tests_preferences_gui.cpp
+  tests_style_gui.cpp
   tests_reference.cpp
   tests_imports_gui.cpp
   tests_exports_gui.cpp

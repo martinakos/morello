@@ -29,6 +29,7 @@
 #include "ct_icons.h"
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
+#include "ct_style.h"
 #include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>
@@ -210,6 +211,7 @@ int main(int argc, char *argv[])
     const bool withoutWindow = CtApp::is_without_window(request.args);
     // an export can take long, and the user may start Morello meanwhile
     if (withoutWindow) singleInstance.release();
+    else CtStyle::apply(app);
 
     CtApp ctApp{CtConfig::GetCtConfig(), session};
     if (withoutWindow) return write_reply(ctApp.run_command_line(request));

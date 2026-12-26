@@ -31,10 +31,10 @@
 #include "ct_main_win.h"
 #include "ct_status_bar.h"
 #include "ct_text_view.h"
+#include <QAbstractButton>
 #include <QActionGroup>
 #include <QApplication>
 #include <QClipboard>
-#include <QColorDialog>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QMenu>
@@ -529,33 +529,31 @@ void CtDrawingOverlay::updateScrollableExtent()
 namespace {
 
 // A colour that opens the colour dialog
-class ColorSwatch : public QToolButton
+class ColorSwatch : public QAbstractButton
 {
 public:
-    ColorSwatch(const std::string& color, const CtString& toolTip, std::function<void(const std::string&)> onChanged)
+    ColorSwatch(CtMainWin* pMainWin, const std::string& color, const CtString& toolTip, std::function<void(const std::string&)> onChanged)
+     : _color{QString::fromStdString(color)}
     {
         setToolTip(toolTip);
         setFocusPolicy(Qt::NoFocus);
-        _show(QColor{QString::fromStdString(color)});
-        connect(this, &QToolButton::clicked, this, [this, toolTip, onChanged = std::move(onChanged)]() {
-            const QColor color = QColorDialog::getColor(_color, window(), toolTip);
-            if (not color.isValid()) return;
-            _show(color);
-            onChanged(color.name().toStdString());
+        connect(this, &QAbstractButton::clicked, this, [this, pMainWin, onChanged = std::move(onChanged)]() {
+            CtString chosen{_color.name()};
+            if (CtDialogs::CtPickDlgState::SELECTED != CtDialogs::colour_pick_dialog(pMainWin, _("Pick a Color"), chosen, false/*allow_remove_colour*/)) return;
+            _color = QColor{chosen};
+            update();
+            onChanged(_color.name().toStdString());
         });
     }
-private:
-    void _show(const QColor& color) {
-        _color = color;
-        QPixmap pixmap{18, 18};
-        pixmap.fill(color);
-        QPainter painter{&pixmap};
-        painter.setPen(QColor{128, 128, 128});
-        painter.drawRect(0, 0, 17, 17);
-        painter.end();
-        setIcon(pixmap);
-        setIconSize(pixmap.size());
+    QSize sizeHint() const override { return {16, 32}; }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter{this};
+        painter.fillRect(rect(), _color);
+        painter.setPen(QColor{128, 128, 128, 153});
+        painter.drawRect(rect().adjusted(0, 0, -1, -1));
     }
+private:
     QColor _color;
 };
 
@@ -589,10 +587,10 @@ void CtDrawingOverlay::_buildToolbar()
     // Its colours are always light, as the ones of its icons need
     _pToolbar->setStyleSheet(
         "#drawing_toolbar { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f6f5f4, stop:1 #eeecea); border: 1px solid #b5b3af; border-radius: 9px; }"
-        "#drawing_toolbar QToolButton { min-width: 20px; min-height: 22px; padding: 3px 2px; border: none; border-radius: 5px; background: transparent; color: #202020; }"
+        "#drawing_toolbar QToolButton { min-width: 26px; min-height: 26px; padding: 2px; border: none; border-radius: 5px; background: transparent; color: #3d3d3d; }"
         "#drawing_toolbar QToolButton:hover { background: rgba(0, 0, 0, 20); }"
-        "#drawing_toolbar QToolButton:checked { background: #9cc2f0; }"
-        "#drawing_toolbar QToolButton::menu-indicator { width: 6px; height: 6px; subcontrol-position: right bottom; }"
+        "#drawing_toolbar QToolButton:checked { background: #1c71d8; color: white; }"
+        "#drawing_toolbar QToolButton::menu-indicator { image: none; }"
         "#drawing_toolbar QFrame#separator { background: #c0bfbc; max-width: 1px; margin: 4px 2px; }");
     auto pLayout = new QHBoxLayout{_pToolbar};
     pLayout->setContentsMargins(7, 4, 7, 4);
@@ -730,11 +728,14 @@ void CtDrawingOverlay::_buildToolbar()
     f_style(_("Dotted"), CtDrawingLineStyle::Dotted);
     f_style(_("Dash Dot"), CtDrawingLineStyle::DashDot);
 
-    pLayout->addWidget(new ColorSwatch{_currentColor, _("Stroke Color"), [this](const std::string& color) {
+    auto pColours = new QHBoxLayout;
+    pColours->setSpacing(0);
+    pLayout->addLayout(pColours);
+    pColours->addWidget(new ColorSwatch{_pMainWin, _currentColor, _("Stroke Color"), [this](const std::string& color) {
         _currentColor = color;
         _applyPropertyToSelection([color](CtDrawingStroke& s) { s.color = color; });
     }});
-    pLayout->addWidget(new ColorSwatch{_currentFillColor, _("Fill Color"), [this](const std::string& color) {
+    pColours->addWidget(new ColorSwatch{_pMainWin, _currentFillColor, _("Fill Color"), [this](const std::string& color) {
         _currentFillColor = color;
         _applyPropertyToSelection([color](CtDrawingStroke& s) { s.fillColor = color; });
     }});

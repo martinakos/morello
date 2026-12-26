@@ -51,6 +51,7 @@ add_library(morello_shared STATIC
   ct_icons.cc
   ct_open.cc
   ct_screen_scale.cc
+  ct_style.cc
   ct_page_context.cc
   ct_object_host.cc
   ct_widgets.cc

@@ -1,0 +1,175 @@
+/*
+ * tests_style_gui.cpp
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_dialogs.h"
+#include "ct_status_bar.h"
+#include "ct_style.h"
+#include "tests_gui_common.h"
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QHoverEvent>
+#include <QLabel>
+#include <QPushButton>
+#include <QScrollBar>
+#include <QTimer>
+#include <QToolButton>
+
+class StyleGuiTest : public GuiTest
+{
+protected:
+    void SetUp() override {
+        _pWin = open_shown(UT::testCtbDocPath);
+        _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_iter_first());
+    }
+    void TearDown() override {
+        CtDialogs::set_no_gui(true);
+        close_window(_pWin);
+    }
+    // Runs steps in a dialog that waits for the user
+    template<class F> void in_dialog(const char* name, F f) {
+        CtDialogs::set_no_gui(false);
+        QTimer::singleShot(50, [this, name, f]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            _wasInDialog = pDialog and pDialog->objectName() == name;
+            if (_wasInDialog) f(*pDialog);
+            if (pDialog and pDialog->isVisible()) pDialog->reject();
+        });
+    }
+    static QToolButton* swatch(const QDialog& dialog, const QString& colour) {
+        for (QToolButton* pButton : dialog.findChildren<QToolButton*>()) {
+            if (pButton->toolTip() == colour) return pButton;
+        }
+        return nullptr;
+    }
+    static QPushButton* accept_button(const QDialog& dialog) {
+        auto pButtons = dialog.findChild<QDialogButtonBox*>();
+        for (QAbstractButton* pButton : pButtons->buttons()) {
+            if (QDialogButtonBox::AcceptRole == pButtons->buttonRole(pButton)) return qobject_cast<QPushButton*>(pButton);
+        }
+        return nullptr;
+    }
+    CtMainWin* _pWin{nullptr};
+    bool       _wasInDialog{false};
+};
+
+TEST_F(StyleGuiTest, ScrollBarIsOverThePageAndShownWhenTheMouseMoves)
+{
+    CtTextView& view = _pWin->get_text_view();
+    CtString text;
+    for (int i = 0; i < 200; ++i) text += "line\n";
+    _pWin->curr_buffer()->set_text(text);
+    QApplication::processEvents();
+    QScrollBar* const pBar = view.verticalScrollBar();
+    ASSERT_TRUE(pBar->isVisible());
+
+    // it takes no room from the page
+    const int barLeft = pBar->mapTo(&view, QPoint{0, 0}).x();
+    const int pageRight = view.viewport()->mapTo(&view, QPoint{view.viewport()->width(), 0}).x();
+    EXPECT_LT(barLeft, pageRight);
+
+    auto pFader = pBar->findChild<CtScrollBarFader*>();
+    ASSERT_TRUE(pFader);
+    EXPECT_TRUE(QTest::qWaitFor([pFader]() { return pFader->get_opacity() <= 0.; }, 4000));
+    QHoverEvent hover{QEvent::HoverMove, QPointF{50, 50}, QPointF{50, 50}, QPointF{40, 40}};
+    QApplication::sendEvent(view.viewport(), &hover);
+    EXPECT_TRUE(QTest::qWaitFor([pFader]() { return pFader->get_opacity() >= 1.; }, 2000));
+    EXPECT_TRUE(QTest::qWaitFor([pFader]() { return pFader->get_opacity() <= 0.; }, 4000));
+
+    // also when the page moves without the mouse
+    pBar->setValue(pBar->maximum() / 2);
+    EXPECT_TRUE(QTest::qWaitFor([pFader]() { return pFader->get_opacity() >= 1.; }, 2000));
+}
+
+TEST_F(StyleGuiTest, StatusBarShowsTheFieldsThatFit)
+{
+    CtStatusBar bar;
+    bar.update_node_fields({"7", "", "", "12", "3 KB", "date <1>", "date 2", "0"});
+    bar.resize(1600, 30);
+    bar.show();
+    QApplication::processEvents();
+    const auto f_shown = [&bar](const QString& name) {
+        for (const QLabel* pLabel : bar.findChildren<QLabel*>()) {
+            if (pLabel->isVisible() and pLabel->text().contains(name)) return true;
+        }
+        return false;
+    };
+    for (const char* name : {"Node:", "Word Count:", "Size:", "Date Created:", "Date Modified:", "Subnodes:", "date &lt;1&gt;"}) {
+        EXPECT_TRUE(f_shown(name)) << name;
+    }
+    EXPECT_FALSE(f_shown("Tags:"));
+    bar.resize(400, 30);
+    QApplication::processEvents();
+    EXPECT_TRUE(f_shown("Node:"));
+    EXPECT_FALSE(f_shown("Subnodes:"));
+}
+
+TEST_F(StyleGuiTest, ColourOfThePalette)
+{
+    CtString colour{"#ff0000"};
+    in_dialog("colour_pick", [](QDialog& dialog) {
+        QToolButton* const pSwatch = swatch(dialog, "#33d17a");
+        ASSERT_TRUE(pSwatch);
+        pSwatch->click();
+        EXPECT_TRUE(pSwatch->isChecked());
+        accept_button(dialog)->click();
+    });
+    EXPECT_EQ(CtDialogs::CtPickDlgState::SELECTED, CtDialogs::colour_pick_dialog(_pWin, "Pick", colour, false/*allow_remove_colour*/));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ("#33d17a", colour.toStdString());
+}
+
+TEST_F(StyleGuiTest, ColourOfTheUserIsRemoved)
+{
+    auto& userPalette = _pWin->get_ct_config()->coloursUserPalette;
+    userPalette.move_or_push_front(CtColor{"#123456"});
+    const size_t numBefore = userPalette.size();
+    CtString colour{"#ff0000"};
+    in_dialog("colour_pick", [](QDialog& dialog) {
+        auto pRemove = dialog.findChild<QPushButton*>("remove");
+        ASSERT_TRUE(pRemove);
+        swatch(dialog, "#33d17a")->click();
+        EXPECT_FALSE(pRemove->isEnabled()); // only the ones of the user
+        QToolButton* const pSwatch = swatch(dialog, "#123456");
+        ASSERT_TRUE(pSwatch);
+        pSwatch->click();
+        EXPECT_TRUE(pRemove->isEnabled());
+        pRemove->click();
+    });
+    EXPECT_EQ(CtDialogs::CtPickDlgState::CANCEL, CtDialogs::colour_pick_dialog(_pWin, "Pick", colour, false/*allow_remove_colour*/));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ(numBefore - 1, userPalette.size());
+    EXPECT_EQ("#ff0000", colour.toStdString());
+}
+
+TEST_F(StyleGuiTest, ColourTakenAway)
+{
+    CtString colour{"#ff0000"};
+    in_dialog("colour_pick", [](QDialog& dialog) {
+        auto pButtons = dialog.findChild<QDialogButtonBox*>();
+        for (QAbstractButton* pButton : pButtons->buttons()) {
+            if (QDialogButtonBox::DestructiveRole == pButtons->buttonRole(pButton)) return pButton->click();
+        }
+        ADD_FAILURE();
+    });
+    EXPECT_EQ(CtDialogs::CtPickDlgState::REMOVE_COLOR, CtDialogs::colour_pick_dialog(_pWin, "Pick", colour, true/*allow_remove_colour*/));
+    EXPECT_TRUE(_wasInDialog);
+}

@@ -32,8 +32,8 @@
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QFormLayout>
 #include <QFrame>
+#include <QGridLayout>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -88,7 +88,7 @@ CtString format_size(const size_t bytes)
 
 QIcon colour_icon(const QColor& colour)
 {
-    QPixmap pixmap{32, 20};
+    QPixmap pixmap{30, 18};
     pixmap.fill(colour);
     return pixmap;
 }
@@ -105,7 +105,7 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     auto pLayout = new QVBoxLayout{&dialog};
 
     // ---- name
-    auto pNameBox = new QGroupBox{_("Node Name")};
+    auto pNameBox = group_box(_("Node Name"));
     auto pNameLayout = new QVBoxLayout{pNameBox};
     auto pEntryName = new QLineEdit{nodeData.name};
     pNameLayout->addWidget(pEntryName);
@@ -124,13 +124,14 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     pNameLayout->addLayout(pStyleLayout);
 
     auto pLookGrid = new QGridLayout;
+    pLookGrid->setHorizontalSpacing(8);
     pNameLayout->addLayout(pLookGrid);
     CtString colour = not nodeData.foregroundRgb24.empty() ? CtString{nodeData.foregroundRgb24} :
                       not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn : CtString{"red"};
     auto pUseColour = new QCheckBox{_("Use Selected Color")};
     pUseColour->setChecked(not nodeData.foregroundRgb24.empty());
     auto pColour = new QPushButton{colour_icon(to_qcolor(colour)), QString{}};
-    pColour->setIconSize(QSize{32, 20});
+    pColour->setIconSize(QSize{30, 18});
     pColour->setAutoDefault(false);
     pColour->setEnabled(pUseColour->isChecked());
     pLookGrid->addWidget(pUseColour, 0, 0);
@@ -140,6 +141,7 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     int iconId = pUseIcon->isChecked() ? static_cast<int>(nodeData.customIconId) : pCtConfig->lastIconSel;
     if (iconId <= 0 or iconId >= static_cast<int>(CtStockIcon::size())) iconId = CtConst::NODE_CUSTOM_ICONS_ORDERED.front();
     auto pIcon = new QPushButton{CtIcons::icon(CtStockIcon::at(iconId)), QString{}};
+    pIcon->setFixedWidth(pColour->sizeHint().width());
     pIcon->setAutoDefault(false);
     pIcon->setEnabled(pUseIcon->isChecked());
     pLookGrid->addWidget(pUseIcon, 1, 0);
@@ -167,7 +169,7 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     });
 
     // ---- tags
-    auto pTagsBox = new QGroupBox{_("Tags for Searching")};
+    auto pTagsBox = group_box(_("Tags for Searching"));
     auto pTagsLayout = new QHBoxLayout{pTagsBox};
     auto pEntryTags = new QLineEdit{nodeData.tags};
     auto pBrowseTags = new QPushButton{CtIcons::icon("ct_find"), QString{}};
@@ -188,10 +190,11 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     // ---- the rest
     const auto f_two_checks = [&](const CtString& label, const bool me, const bool subnodes) {
         auto pRow = new QHBoxLayout;
-        pRow->addWidget(new QLabel{label});
         pRow->addStretch();
+        pRow->addWidget(new QLabel{label});
         QCheckBox* pMe = f_check(_("This Node"), me, pRow);
         QCheckBox* pSubnodes = f_check(_("The Subnodes"), subnodes, pRow);
+        pRow->addStretch();
         pLayout->addLayout(pRow);
         return std::make_pair(pMe, pSubnodes);
     };
@@ -278,6 +281,7 @@ CtTreeIter CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin, const CtString& 
     dialog.resize(600, 500);
     auto pLayout = new QVBoxLayout{&dialog};
     auto pTree = new CtTreeView{pCtMainWin->get_ct_config()};
+    pTree->set_theme_colours();
     pTree->set_tree_store(&treeStore);
     pTree->setDragEnabled(false);
     pTree->setAcceptDrops(false);
@@ -311,7 +315,7 @@ CtExporting CtDialogs::selnode_selnodeandsub_alltree_dialog(QWidget& parent,
     std::vector<std::pair<QCheckBox*, bool*>> options;
     const auto f_option = [&](const CtString& label, bool* pValue) {
         if (not pValue) return;
-        if (options.empty()) {
+        if (options.size() < 2u) { // the name is for all, the others are for the pages of an export
             auto pLine = new QFrame;
             pLine->setFrameShape(QFrame::HLine);
             pLayout->addWidget(pLine);
@@ -340,15 +344,23 @@ void CtDialogs::summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& 
     QDialog dialog{pCtMainWin};
     dialog.setWindowTitle(_("Tree Summary Information"));
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pForm = new QFormLayout;
-    const auto f_add = [&](const CtString& label, const size_t num) { pForm->addRow(label, new QLabel{QString::number(num)}); };
+    auto pGrid = new QGridLayout;
+    pGrid->setContentsMargins(6, 6, 6, 6);
+    pGrid->setHorizontalSpacing(8);
+    pGrid->setVerticalSpacing(8);
+    pGrid->setColumnStretch(2, 1);
+    const auto f_add = [&](const CtString& label, const size_t num) {
+        const int row = pGrid->rowCount();
+        pGrid->addWidget(new QLabel{"<b>" + QString{label}.toHtmlEscaped() + "</b>"}, row, 0, Qt::AlignCenter);
+        pGrid->addWidget(new QLabel{QString::number(num)}, row, 1, Qt::AlignCenter);
+    };
     f_add(_("Number of Nodes"), summaryInfo.nodes_num);
     f_add(_("Number of Images"), summaryInfo.images_num);
     f_add(_("Number of LatexBoxes"), summaryInfo.latexes_num);
     f_add(_("Number of Embedded Files"), summaryInfo.embfile_num);
     f_add(_("Number of Tables"), summaryInfo.tables_num);
     f_add(_("Number of Anchors"), summaryInfo.anchors_num);
-    pLayout->addLayout(pForm);
+    pLayout->addLayout(pGrid);
     auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
     pLayout->addWidget(pButtons);
     QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);

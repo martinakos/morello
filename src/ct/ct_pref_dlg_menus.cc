@@ -175,13 +175,23 @@ private:
 
 static void add_editor(QVBoxLayout* pPage, UiListEditor* pEditor, QToolButton* pAdd, QToolButton* pRemove, QToolButton* pReset)
 {
+    pPage->setContentsMargins(0, 0, 0, 0);
+    pPage->setSpacing(1);
     auto pRow = new QHBoxLayout;
+    pRow->setSpacing(0);
+    auto pLine = new QFrame;
+    pLine->setFrameShape(QFrame::VLine);
+    pLine->setFixedWidth(1);
     auto pButtons = new QVBoxLayout;
+    pButtons->setContentsMargins(1, 0, 1, 1);
+    pButtons->setSpacing(1);
     pButtons->addWidget(pAdd);
     pButtons->addWidget(pRemove);
     pButtons->addStretch();
     pButtons->addWidget(pReset);
+    pEditor->setFrameShape(QFrame::NoFrame);
     pRow->addWidget(pEditor, 1);
+    pRow->addWidget(pLine);
     pRow->addLayout(pButtons);
     pPage->addLayout(pRow, 1);
     pAdd->setObjectName("add");
@@ -339,7 +349,7 @@ void CtPrefDlg::_page_context_menus(QVBoxLayout* pPage)
     auto pMenus = new QComboBox;
     pMenus->setObjectName("context_menus");
     for (const Popup& popup : popups) pMenus->addItem(popup.name);
-    pRow->addWidget(new QLabel{_("Menu:")});
+    pRow->addWidget(new QLabel{_("Context Menu:")});
     pRow->addWidget(pMenus, 1);
     pPage->addLayout(pRow);
 

@@ -21,56 +21,84 @@
  */
 
 #include "ct_status_bar.h"
+#include "ct_icons.h"
 #include "ct_misc_utils.h"
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <QProgressBar>
-#include <QPushButton>
+#include <QToolButton>
+#include <algorithm>
+
+namespace {
+constexpr int CURSOR_POS_WIDTH{84};
+}
 
 CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
  : QFrame{pParent}
 {
     auto pLayout = new QHBoxLayout{this};
-    pLayout->setContentsMargins(4, 2, 4, 2);
-    pLayout->setSpacing(10);
-    _pCursorPos = _add_label();
+    pLayout->setContentsMargins(0, 1, 0, 0); // the line on top
+    pLayout->setSpacing(0);
+    _pCursorPos = _add_label(8, 0);
+    _pCursorPos->setMinimumWidth(CURSOR_POS_WIDTH);
     pLayout->addWidget(_pCursorPos);
-    for (QLabel*& pField : _fields) {
-        pField = _add_label();
-        pField->hide();
-        pLayout->addWidget(pField);
+    for (size_t i = 0; i < NumFields; ++i) {
+        _lines[i] = new QFrame;
+        _lines[i]->setFrameShape(QFrame::VLine);
+        _lines[i]->setFixedWidth(1);
+        _lines[i]->hide();
+        pLayout->addWidget(_lines[i]);
+        _fields[i] = _add_label(8, 16);
+        _fields[i]->hide();
+        pLayout->addWidget(_fields[i]);
     }
-    _pMessage = _add_label();
+    _pMessage = _add_label(4, 4);
+    _pMessage->setTextFormat(Qt::PlainText);
     _pMessage->hide();
     pLayout->addWidget(_pMessage, 1);
     pLayout->addStretch(1);
-    _pCanvasEdit = _add_label();
-    _pCanvasEdit->setText(CtString{"<b>"} + _("Canvas Editing Mode") + "</b>");
+    _pCanvasEdit = _add_label(4, 4);
+    _pCanvasEdit->setText(CtString{"<b style=\"color:red\">"} + _("Canvas Editing Mode") + "</b>");
     _pCanvasEdit->hide();
     pLayout->addWidget(_pCanvasEdit);
-    _pOcr = _add_label();
+    pLayout->addStretch(1);
+    _pOcr = _add_label(4, 4);
     _pOcr->hide();
     pLayout->addWidget(_pOcr);
+    _pZoom = _add_label(4, 4);
+    _pZoom->setMinimumWidth(100);
+    _pZoom->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    pLayout->addWidget(_pZoom);
     _pProgressBar = new QProgressBar;
     _pProgressBar->setRange(0, 1000);
     _pProgressBar->setMaximumWidth(300);
+    _pProgressBar->setAlignment(Qt::AlignCenter);
     pLayout->addWidget(_pProgressBar);
-    _pStopButton = new QPushButton{_("Stop")};
-    connect(_pStopButton, &QPushButton::clicked, this, [this]() { _progressStop = true; });
+    _pStopButton = new QToolButton;
+    _pStopButton->setAutoRaise(true);
+    _pStopButton->setIcon(CtIcons::icon("ct_stop"));
+    _pStopButton->setToolTip(_("Stop"));
+    connect(_pStopButton, &QToolButton::clicked, this, [this]() { _progressStop = true; });
     pLayout->addWidget(_pStopButton);
-    _pZoom = _add_label();
-    pLayout->addWidget(_pZoom);
     set_progress_visible(false);
     update_zoom_level(100);
 }
 
-QLabel* CtStatusBar::_add_label()
+QLabel* CtStatusBar::_add_label(const int marginLeft, const int marginRight)
 {
     auto pLabel = new QLabel;
     // a long text does not make the window wider
     pLabel->setMinimumWidth(1);
     pLabel->setTextFormat(Qt::RichText);
+    pLabel->setContentsMargins(marginLeft, 4, marginRight, 4);
     return pLabel;
+}
+
+void CtStatusBar::paintEvent(QPaintEvent*)
+{
+    QPainter painter{this};
+    painter.fillRect(QRect{0, 0, width(), 1}, palette().color(QPalette::Midlight));
 }
 
 void CtStatusBar::update_node_fields(const Values& values)
@@ -80,7 +108,10 @@ void CtStatusBar::update_node_fields(const Values& values)
     _pMessage->hide();
     _values = values;
     for (size_t i = 0; i < NumFields; ++i) {
-        _fields[i]->setText(QString{"<b>"} + names[i].toHtmlEscaped() + ":</b> " + QString{values[i]}.toHtmlEscaped());
+        // the spaces between a time and a date stay
+        const QString value = QString{values[i]}.toHtmlEscaped().replace("  ", "&nbsp; ");
+        _fields[i]->setText(QString{"<b>%1:</b> <span style=\"font-weight:100; color:%3\">%2</span>"}
+                                .arg(names[i].toHtmlEscaped(), value, palette().color(QPalette::Text).name()));
     }
     _fit_fields();
 }
@@ -88,18 +119,19 @@ void CtStatusBar::update_node_fields(const Values& values)
 // Without room for all the fields the last ones are not shown, instead of cutting each one
 void CtStatusBar::_fit_fields()
 {
-    const int spacing = layout()->spacing();
-    int left = contentsRect().width() - 2 * spacing;
+    int left = contentsRect().width();
     for (const QWidget* pWidget : std::initializer_list<const QWidget*>{_pCursorPos, _pCanvasEdit, _pOcr, _pProgressBar, _pStopButton, _pZoom}) {
-        if (not pWidget->isHidden()) left -= pWidget->sizeHint().width() + spacing;
+        if (not pWidget->isHidden()) left -= std::max(pWidget->sizeHint().width(), pWidget->minimumWidth());
     }
     bool fits{true};
     for (size_t i = 0; i < NumFields; ++i) {
         if (not _values[i].empty()) {
-            left -= _fields[i]->sizeHint().width() + spacing;
+            left -= _fields[i]->sizeHint().width() + _lines[i]->width();
             if (left < 0 and i > Node) fits = false;
         }
-        _fields[i]->setVisible(fits and not _values[i].empty());
+        const bool isShown = fits and not _values[i].empty();
+        _fields[i]->setVisible(isShown);
+        _lines[i]->setVisible(isShown);
     }
 }
 
@@ -112,13 +144,13 @@ void CtStatusBar::resizeEvent(QResizeEvent* pEvent)
 void CtStatusBar::clear_node_fields()
 {
     for (QLabel* pField : _fields) pField->hide();
+    for (QFrame* pLine : _lines) pLine->hide();
     _values = {};
 }
 
 void CtStatusBar::update_status(const CtString& text)
 {
     clear_node_fields();
-    _pMessage->setTextFormat(Qt::PlainText);
     _pMessage->setText(text);
     _pMessage->show();
 }

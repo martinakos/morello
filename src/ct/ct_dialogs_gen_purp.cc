@@ -32,16 +32,33 @@
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
+#include <QGridLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QPushButton>
+#include <QToolButton>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <array>
+#include <functional>
 
 namespace {
 
 bool noGuiFlag{false};
+
+void give_space(QMessageBox& box)
+{
+    if (auto pGrid = qobject_cast<QGridLayout*>(box.layout())) {
+        pGrid->setContentsMargins(16, 12, 16, 6);
+        pGrid->setHorizontalSpacing(16);
+        pGrid->setVerticalSpacing(12);
+    }
+}
 
 int show_message(const QMessageBox::Icon icon, const CtString& title, const CtString& message, QWidget& parent,
                  const QMessageBox::StandardButtons buttons, const QMessageBox::StandardButton defaultButton)
@@ -51,6 +68,7 @@ int show_message(const QMessageBox::Icon icon, const CtString& title, const CtSt
     box.setText(message);
     box.setTextInteractionFlags(Qt::TextSelectableByMouse);
     box.setDefaultButton(defaultButton);
+    give_space(box);
     return box.exec();
 }
 
@@ -90,9 +108,15 @@ void CtDialogs::error_dialog(const CtString& message, QWidget& parent)
 CtYesNoCancel CtDialogs::exit_save_dialog(QWidget& parent)
 {
     if (noGuiFlag) return CtYesNoCancel::Cancel;
-    switch (show_message(QMessageBox::Warning, _("Warning"),
-                         CtString{_("The Current Document was Updated.")} + "\n\n" + _("Do you want to Save the Changes?"),
-                         parent, QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save)) {
+    QMessageBox box{QMessageBox::NoIcon, _("Warning"), QString{}, QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, &parent};
+    box.setTextFormat(Qt::RichText);
+    box.setText("<b>" + QString{_("The Current Document was Updated.")}.toHtmlEscaped() + "<br><br>" +
+                QString{_("Do you want to Save the Changes?")}.toHtmlEscaped() + "</b>");
+    box.setIconPixmap(CtIcons::pixmap("ct_warning", 48, parent.devicePixelRatioF()));
+    box.setDefaultButton(QMessageBox::Save);
+    box.button(QMessageBox::Discard)->setText(_("Discard"));
+    give_space(box);
+    switch (box.exec()) {
         case QMessageBox::Save:    return CtYesNoCancel::Yes;
         case QMessageBox::Discard: return CtYesNoCancel::No;
         default:                   return CtYesNoCancel::Cancel;
@@ -107,6 +131,7 @@ CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, QWidget& 
     auto pLayout = new QVBoxLayout{&dialog};
     auto pEntry = new QLineEdit;
     pEntry->setEchoMode(QLineEdit::Password);
+    pEntry->setClearButtonEnabled(true);
     pEntry->setMinimumWidth(350);
     auto pCheckShow = new QCheckBox{_("Show Password")};
     auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
@@ -125,7 +150,7 @@ CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& 
     if (noGuiFlag) return {};
     QDialog dialog{&parent};
     dialog.setWindowTitle(CtString{str::format(_("Password Protect '%s'"), nodeName)});
-    dialog.setMinimumWidth(400);
+    dialog.setMinimumWidth(480);
     auto pLayout = new QVBoxLayout{&dialog};
     auto pEntry1 = new QLineEdit;
     pEntry1->setEchoMode(QLineEdit::Password);
@@ -150,6 +175,13 @@ CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& 
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     pEntry1->setFocus();
     return QDialog::Accepted == dialog.exec() ? CtString{pEntry1->text()} : CtString{};
+}
+
+QGroupBox* CtDialogs::group_box(const CtString& title, const bool framed/*= false*/)
+{
+    auto pBox = new QGroupBox{title};
+    pBox->setFlat(not framed);
+    return pBox;
 }
 
 bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout)
@@ -255,6 +287,58 @@ CtString CtDialogs::emoji_dialog(QWidget& parent)
     return pList->currentItem()->text();
 }
 
+namespace {
+
+// One colour of the palette. The chosen one has a tick
+class ColourSwatch : public QToolButton
+{
+public:
+    explicit ColourSwatch(const QColor& colour) : _colour{colour}
+    {
+        setCheckable(true);
+        setFixedSize(48, 32);
+        setToolTip(colour.name());
+    }
+    const QColor& get_colour() const { return _colour; }
+
+    std::function<void()> onDoubleClick;
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter painter{this};
+        painter.setRenderHint(QPainter::Antialiasing);
+        const bool isLight = qGray(_colour.rgb()) > 128;
+        painter.setPen(underMouse() or hasFocus() ? palette().color(QPalette::Highlight) : QColor{0, 0, 0, 70});
+        painter.setBrush(_colour);
+        painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
+        if (not isChecked()) return;
+        painter.setPen(QPen{isLight ? Qt::black : Qt::white, 2.0});
+        const QPointF c = QRectF{rect()}.center();
+        painter.drawPolyline(QPolygonF{{c + QPointF{-6, 0}, c + QPointF{-2, 4}, c + QPointF{6, -5}}});
+    }
+    void mouseDoubleClickEvent(QMouseEvent* pEvent) override
+    {
+        QToolButton::mouseDoubleClickEvent(pEvent);
+        if (onDoubleClick) onDoubleClick();
+    }
+
+private:
+    const QColor _colour;
+};
+
+constexpr int PALETTE_COLUMNS{9};
+
+// The palette of GTK: from light to dark, for each column
+constexpr std::array<const char*, 45> DEFAULT_COLOURS{
+    "#99c1f1", "#8ff0a4", "#f9f06b", "#ffbe6f", "#f66151", "#dc8add", "#cdab8f", "#ffffff", "#77767b",
+    "#62a0ea", "#57e389", "#f8e45c", "#ffa348", "#ed333b", "#c061cb", "#b5835a", "#f6f5f4", "#5e5c64",
+    "#3584e4", "#33d17a", "#f6d32d", "#ff7800", "#e01b24", "#9141ac", "#986a44", "#deddda", "#3d3846",
+    "#1c71d8", "#2ec27e", "#f5c211", "#e66100", "#c01c28", "#813d9c", "#865e3c", "#c0bfbc", "#241f31",
+    "#1a5fb4", "#26a269", "#e5a50a", "#c64600", "#a51d2d", "#613583", "#63452c", "#9a9996", "#000000"};
+
+} // namespace
+
 CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
                                                         const CtString& title,
                                                         CtString& ret_colour,
@@ -263,40 +347,120 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
 {
     if (noGuiFlag) return CtPickDlgState::CANCEL;
     auto& userPalette = pCtMainWin->get_ct_config()->coloursUserPalette;
-    int customIdx{0};
-    for (const CtColor& color : userPalette) {
-        if (customIdx >= QColorDialog::customCount()) break;
-        QColorDialog::setCustomColor(customIdx++, to_qcolor(color.to_string()));
-    }
-    QColorDialog dialog{to_qcolor(ret_colour), pParent ? pParent : pCtMainWin};
+    QColor chosen = to_qcolor(ret_colour);
+    QDialog dialog{pParent ? pParent : pCtMainWin};
     dialog.setWindowTitle(title);
-    dialog.setOption(QColorDialog::DontUseNativeDialog);
+    dialog.setObjectName("colour_pick");
+    auto pLayout = new QVBoxLayout{&dialog};
+    pLayout->setContentsMargins(12, 12, 12, 6);
+    pLayout->setSpacing(12);
+
+    // ---- the colours: the ones of the palette, and below the ones of the user
+    auto pGridWidget = new QWidget;
+    auto pGrid = new QGridLayout{pGridWidget};
+    pGrid->setContentsMargins(0, 0, 0, 0);
+    pGrid->setSpacing(4);
+    pLayout->addWidget(pGridWidget);
+    auto pMore = new QPushButton{CtIcons::icon("ct_add"), QString{}};
+    pMore->setObjectName("add");
+    pMore->setToolTip(_("Add"));
+    auto pLess = new QPushButton{CtIcons::icon("ct_remove"), QString{}};
+    pLess->setObjectName("remove");
+    pLess->setToolTip(_("Remove User Colour from Palette"));
+    const auto f_is_of_user = [&userPalette](const QColor& colour) {
+        return std::any_of(userPalette.begin(), userPalette.end(), [&](const CtColor& user) { return to_qcolor(user.to_string()) == colour; });
+    };
+    std::vector<ColourSwatch*> swatches;
+    const auto f_choose = [&](const QColor& colour) {
+        chosen = colour;
+        for (ColourSwatch* pSwatch : swatches) pSwatch->setChecked(pSwatch->get_colour() == colour);
+        pLess->setEnabled(f_is_of_user(colour));
+    };
+    const auto f_fill = [&]() {
+        for (ColourSwatch* pSwatch : swatches) pSwatch->deleteLater();
+        swatches.clear();
+        const auto f_add = [&](const QColor& colour) {
+            const int num = static_cast<int>(swatches.size());
+            auto pSwatch = new ColourSwatch{colour};
+            pSwatch->onDoubleClick = [&dialog]() { dialog.accept(); };
+            QObject::connect(pSwatch, &QToolButton::clicked, &dialog, [&f_choose, colour]() { f_choose(colour); });
+            pGrid->addWidget(pSwatch, num / PALETTE_COLUMNS, num % PALETTE_COLUMNS);
+            swatches.push_back(pSwatch);
+        };
+        for (const char* colour : DEFAULT_COLOURS) f_add(QColor{colour});
+        for (const CtColor& colour : userPalette) f_add(to_qcolor(colour.to_string()));
+        f_choose(chosen);
+    };
+    f_fill();
+    auto pMoreLess = new QHBoxLayout;
+    pMoreLess->addWidget(pMore);
+    pMoreLess->addWidget(pLess);
+    pMoreLess->addStretch();
+    pLayout->addLayout(pMoreLess);
+
+    bool isNew{false};
+    QObject::connect(pMore, &QPushButton::clicked, &dialog, [&]() {
+        const QColor colour = QColorDialog::getColor(chosen, &dialog, title, QColorDialog::DontUseNativeDialog);
+        if (not colour.isValid()) return;
+        chosen = colour;
+        isNew = true;
+        dialog.accept();
+    });
+    QObject::connect(pLess, &QPushButton::clicked, &dialog, [&]() {
+        userPalette.remove_if([&](const CtColor& user) { return to_qcolor(user.to_string()) == chosen; });
+        f_fill();
+        dialog.adjustSize();
+    });
+
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Cancel};
+    pLayout->addWidget(pButtons);
     bool remove{false};
     if (allow_remove_colour) {
-        if (auto pButtons = dialog.findChild<QDialogButtonBox*>()) {
-            QPushButton* pRemove = pButtons->addButton(_("Remove"), QDialogButtonBox::ActionRole);
-            pRemove->setIcon(CtIcons::icon("ct_remove"));
-            QObject::connect(pRemove, &QPushButton::clicked, &dialog, [&]() {
-                remove = true;
-                dialog.reject();
-            });
-        }
+        QPushButton* const pRemove = pButtons->addButton(_("Remove"), QDialogButtonBox::DestructiveRole);
+        pRemove->setIcon(CtIcons::icon("ct_remove"));
+        QObject::connect(pRemove, &QPushButton::clicked, &dialog, [&]() {
+            remove = true;
+            dialog.reject();
+        });
     }
+    QPushButton* const pSelect = pButtons->addButton(_("Select"), QDialogButtonBox::AcceptRole);
+    pSelect->setIcon(CtIcons::icon("ct_painting"));
+    pSelect->setDefault(true);
+    QPalette green = pSelect->palette();
+    green.setColor(QPalette::Button, QColor{0x12, 0xa4, 0x28});
+    green.setColor(QPalette::ButtonText, Qt::white);
+    pSelect->setPalette(green);
+    for (QPushButton* pButton : {pMore, pLess}) pButton->setAutoDefault(false);
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    pSelect->setFocus();
+
     const int result = dialog.exec();
     if (remove) return CtPickDlgState::REMOVE_COLOR;
-    if (QDialog::Accepted != result) return CtPickDlgState::CANCEL;
-    ret_colour = dialog.selectedColor().name();
-    userPalette.move_or_push_front(CtColor{ret_colour});
+    if (QDialog::Accepted != result or not chosen.isValid()) return CtPickDlgState::CANCEL;
+    ret_colour = chosen.name();
+    const bool isDefault = std::any_of(DEFAULT_COLOURS.begin(), DEFAULT_COLOURS.end(), [&](const char* colour) { return QColor{colour} == chosen; });
+    if (not isDefault and (isNew or f_is_of_user(chosen))) userPalette.move_or_push_front(CtColor{ret_colour});
     return CtPickDlgState::SELECTED;
 }
 
 void CtDialogs::append_widget_timestamps(QVBoxLayout* pLayout, const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat)
 {
-    auto f_add = [&](const CtString& label, const int64_t timestamp) {
-        if (timestamp > 0) pLayout->addWidget(new QLabel{label + _(": ") + str::time_format(timestampFormat, timestamp)});
+    auto pFrame = new QFrame;
+    pFrame->setFrameShape(QFrame::StyledPanel);
+    auto pGrid = new QGridLayout{pFrame};
+    pGrid->setContentsMargins(4, 2, 4, 2);
+    pGrid->setHorizontalSpacing(6);
+    pGrid->setVerticalSpacing(2);
+    pGrid->setColumnStretch(1, 1);
+    int row{0};
+    const auto f_add = [&](const CtString& label, const int64_t timestamp) {
+        pGrid->addWidget(new QLabel{label + _(": ")}, row, 0);
+        pGrid->addWidget(new QLabel{timestamp > 0 ? QString{str::time_format(timestampFormat, timestamp)} : QString{"—"}}, row++, 1);
     };
     f_add(_("Created"), tsCreation);
     f_add(_("Modified"), tsLastSave);
+    pLayout->addWidget(pFrame);
 }
 
 CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
@@ -313,12 +477,14 @@ CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
     auto pLayout = new QVBoxLayout{&dialog};
     auto pRow = new QHBoxLayout;
     auto pImage = new QLabel;
-    pImage->setPixmap(CtIcons::pixmap(icon, 24, dialog.devicePixelRatioF()));
+    pImage->setPixmap(CtIcons::pixmap(icon, 16, dialog.devicePixelRatioF()));
     auto pEntry = new QLineEdit{entry_content};
-    pRow->addWidget(pImage);
-    pRow->addWidget(pEntry);
+    pEntry->selectAll();
+    if (*icon) pRow->addWidget(pImage);
+    else delete pImage;
+    pRow->addWidget(pEntry, 1);
     pLayout->addLayout(pRow);
-    append_widget_timestamps(pLayout, tsCreation, tsLastSave, timestampFormat);
+    if (not timestampFormat.empty()) append_widget_timestamps(pLayout, tsCreation, tsLastSave, timestampFormat);
     pEntry->setFocus();
     return run_ok_cancel(dialog, pLayout) ? CtString{pEntry->text().trimmed()} : CtString{};
 }

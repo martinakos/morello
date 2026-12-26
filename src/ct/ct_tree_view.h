@@ -44,6 +44,8 @@ public:
 
     // Reads the font and the colours of the configuration
     void apply_config();
+    // For a dialog, where the tree looks like the other lists
+    void set_theme_colours();
     // The selected row in another colour, to show where something was done
     void set_selection_marked(bool on);
 

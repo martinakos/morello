@@ -63,7 +63,7 @@ class ColorButton : public QToolButton
 public:
     ColorButton(CtMainWin& ctMainWin, const std::string& color) : _ctMainWin{ctMainWin}
     {
-        setIconSize(QSize{36, 16});
+        setIconSize(QSize{30, 18});
         set_color(color);
         connect(this, &QToolButton::clicked, this, [this]() {
             CtString color{_color.empty() ? "#ffffff" : _color};
@@ -196,7 +196,6 @@ public:
             pButton->setIcon(CtIcons::icon(icon));
             pButton->setIconSize(QSize{24, 24});
             pButton->setToolTip(tooltip);
-            pButton->setAutoRaise(true);
             connect(pButton, &QToolButton::clicked, this, f_click);
             return pButton;
         };
@@ -218,18 +217,23 @@ public:
         pScroll->setAlignment(Qt::AlignCenter);
         _pCropImage = new CropImage{pScroll};
         pScroll->setWidget(_pCropImage);
-        pTop->addWidget(f_button("ct_rotate-left", _("Rotate Left"), [f_rotate]() { f_rotate(false); }));
+        QToolButton* const pLeft = f_button("ct_rotate-left", _("Rotate Left"), [f_rotate]() { f_rotate(false); });
+        QToolButton* const pRight = f_button("ct_rotate-right", _("Rotate Right"), [f_rotate]() { f_rotate(true); });
+        for (QToolButton* pButton : {pLeft, pRight}) pButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+        pScroll->setFrameShape(QFrame::NoFrame);
+        pTop->addWidget(pLeft);
         pTop->addWidget(pScroll, 1);
-        pTop->addWidget(f_button("ct_rotate-right", _("Rotate Right"), [f_rotate]() { f_rotate(true); }));
+        pTop->addWidget(pRight);
 
         const CtString cropHelp = _("In order to crop the image, select the area with the mouse before clicking OK");
         auto pFlips = new QHBoxLayout;
         pLayout->addLayout(pFlips);
-        pFlips->addStretch();
-        pFlips->addWidget(f_button("ct_flip-horizontal", _("Flip Horizontally"), [f_flip]() { f_flip(true); }));
-        pFlips->addWidget(f_button("ct_edit_cut", cropHelp, [this, cropHelp]() { CtDialogs::info_dialog(cropHelp, *this); }));
-        pFlips->addWidget(f_button("ct_flip-vertical", _("Flip Vertically"), [f_flip]() { f_flip(false); }));
-        pFlips->addStretch();
+        for (QToolButton* pButton : {f_button("ct_flip-horizontal", _("Flip Horizontally"), [f_flip]() { f_flip(true); }),
+                                     f_button("ct_edit_cut", cropHelp, [this, cropHelp]() { CtDialogs::info_dialog(cropHelp, *this); }),
+                                     f_button("ct_flip-vertical", _("Flip Vertically"), [f_flip]() { f_flip(false); })}) {
+            pButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            pFlips->addWidget(pButton, 1);
+        }
 
         auto pSizes = new QHBoxLayout;
         pLayout->addLayout(pSizes);
@@ -391,7 +395,7 @@ CtString CtDialogs::latex_handle_dialog(CtMainWin& ctMainWin, const CtString& la
     CtConfig* const pCtConfig = ctMainWin.get_ct_config();
     QDialog dialog{&ctMainWin};
     dialog.setWindowTitle(_("Latex Text"));
-    dialog.resize(560, 340);
+    dialog.resize(480, 300);
     auto pLayout = new QVBoxLayout{&dialog};
     const CtString error_msg = CtImageLatex::getRenderingErrorMessage(&latex_text);
     if (not error_msg.empty()) {
@@ -469,21 +473,34 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin& ctMainWin, CtCanvasPropsDial
     QDialog dialog{&ctMainWin};
     dialog.setWindowTitle(_("Canvas Properties"));
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pForm = new QFormLayout;
-    pLayout->addLayout(pForm);
-
+    const auto f_row = [](QVBoxLayout* pTo, const std::initializer_list<QWidget*> widgets) {
+        auto pRow = new QHBoxLayout;
+        for (QWidget* pWidget : widgets) pRow->addWidget(pWidget);
+        pRow->addStretch();
+        pTo->addLayout(pRow);
+    };
+    auto pNameBox = group_box(_("Name"));
     auto pName = new QLineEdit{CtString{data.name}};
-    pForm->addRow(_("Name"), pName);
+    pName->selectAll();
+    (new QVBoxLayout{pNameBox})->addWidget(pName);
+    pLayout->addWidget(pNameBox);
+
+    auto pBackground = group_box(_("Background"));
+    auto pBgLayout = new QVBoxLayout{pBackground};
     auto pColor = new ColorButton{ctMainWin, data.bgColor};
-    pForm->addRow(_("Background Color"), pColor);
+    f_row(pBgLayout, {new QLabel{_("Color")}, pColor});
     auto pOpacity = spin_box(0, 100, qRound(data.bgOpacity * 100), 5);
-    pOpacity->setSuffix(" %");
-    pForm->addRow(_("Opacity"), pOpacity);
+    f_row(pBgLayout, {new QLabel{_("Opacity")}, pOpacity, new QLabel{"%"}});
+    pLayout->addWidget(pBackground);
+
+    auto pAppearance = group_box(_("Appearance"));
+    auto pAppearanceLayout = new QVBoxLayout{pAppearance};
     auto pCorner = spin_box(0, 50, qRound(data.cornerRadius));
-    pForm->addRow(_("Corner Radius"), pCorner);
+    f_row(pAppearanceLayout, {new QLabel{_("Corner Radius")}, pCorner});
     auto pBorder = new QCheckBox{_("Show Canvas Border When Inactive")};
     pBorder->setChecked(data.showBorderWhenInactive);
-    pForm->addRow(pBorder);
+    pAppearanceLayout->addWidget(pBorder);
+    pLayout->addWidget(pAppearance);
     append_widget_timestamps(pLayout, data.tsCreation, data.tsLastSave, ctMainWin.get_ct_config()->timestampFormat);
     if (not run_ok_cancel(dialog, pLayout)) return false;
 
@@ -502,17 +519,26 @@ CtDialogs::CtTableInsert CtDialogs::table_insert_dialog(CtMainWin& ctMainWin)
     dialog.setWindowTitle(_("Insert Table"));
     auto pLayout = new QVBoxLayout{&dialog};
     auto pSizes = new QWidget;
-    auto pForm = new QFormLayout{pSizes};
-    pForm->setContentsMargins(0, 0, 0, 0);
+    auto pSizesLayout = new QVBoxLayout{pSizes};
+    pSizesLayout->setContentsMargins(0, 0, 0, 0);
     pLayout->addWidget(pSizes);
     auto pRows = spin_box(1, 10000, pCtConfig->tableRows);
     auto pColumns = spin_box(1, 10000, pCtConfig->tableColumns);
     auto pWidth = spin_box(1, 10000, pCtConfig->tableColWidthDefault);
     auto pHeight = spin_box(0, 2000, pCtConfig->tableRowHeightDefault);
-    pForm->addRow(_("Rows"), pRows);
-    pForm->addRow(_("Columns"), pColumns);
-    pForm->addRow(_("Min Width"), pWidth);
-    pForm->addRow(_("Min Height"), pHeight);
+    const auto f_group = [&](const CtString& title, const CtString& label1, QSpinBox* pSpin1, const CtString& label2, QSpinBox* pSpin2) {
+        auto pBox = group_box(title);
+        auto pRow = new QHBoxLayout{pBox};
+        pRow->setContentsMargins(3, 6, 3, 6);
+        pRow->addWidget(new QLabel{label1});
+        pRow->addWidget(pSpin1, 1);
+        pRow->addSpacing(4);
+        pRow->addWidget(new QLabel{label2});
+        pRow->addWidget(pSpin2, 1);
+        pSizesLayout->addWidget(pBox);
+    };
+    f_group(_("Table Size"), _("Rows"), pRows, _("Columns"), pColumns);
+    f_group(_("Column Properties"), _("Min Width"), pWidth, _("Min Height"), pHeight);
     auto pFromFile = new QCheckBox{_("Import from CSV File")};
     pLayout->addWidget(pFromFile);
     QObject::connect(pFromFile, &QCheckBox::toggled, pSizes, &QWidget::setDisabled);
@@ -536,44 +562,40 @@ bool CtDialogs::table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& tabl
     dialog.setWindowTitle(_("Edit Table Properties"));
     auto pLayout = new QVBoxLayout{&dialog};
 
-    // A group with the choice of the cells that change. Its fields wait for a choice
-    const auto f_group = [&](const CtString& title, const std::vector<std::pair<CtString, Scope>>& scopes, QHBoxLayout*& pFields) {
-        auto pGroup = new QGroupBox{title};
-        auto pRow = new QHBoxLayout{pGroup};
+    pLayout->setSpacing(6);
+    // A group with the choice of the cells that change, and below the fields. They wait for a choice
+    const auto f_group = [&](const CtString& title, const std::vector<std::pair<CtString, Scope>>& scopes, const std::vector<QWidget*>& fields) {
+        auto pGroup = group_box(title, true/*framed*/);
+        auto pGrid = new QGridLayout{pGroup};
+        pGrid->setContentsMargins(6, 3, 6, 6);
         auto pScope = new QComboBox;
         pScope->addItem(_("None"), static_cast<int>(Scope::None));
         for (const auto& [name, scope] : scopes) pScope->addItem(name, static_cast<int>(scope));
-        pRow->addWidget(new QLabel{_("Apply to:")});
-        pRow->addWidget(pScope);
-        pRow->addSpacing(12);
-        auto pBox = new QWidget;
-        pFields = new QHBoxLayout{pBox};
-        pFields->setContentsMargins(0, 0, 0, 0);
-        pBox->setEnabled(false);
-        pRow->addWidget(pBox, 1);
-        QObject::connect(pScope, qOverload<int>(&QComboBox::currentIndexChanged), pBox, [pBox](const int idx) { pBox->setEnabled(idx > 0); });
+        const int columns = std::max(2, static_cast<int>(fields.size()));
+        pGrid->addWidget(new QLabel{_("Apply to:")}, 0, 0);
+        pGrid->addWidget(pScope, 0, 1, 1, columns - 1);
+        for (size_t i = 0u; i < fields.size(); ++i) {
+            fields[i]->setEnabled(false);
+            pGrid->addWidget(fields[i], 1, static_cast<int>(i), 1, 1u == fields.size() ? 2 : 1);
+        }
+        pGrid->setColumnStretch(columns, 1);
+        QObject::connect(pScope, qOverload<int>(&QComboBox::currentIndexChanged), pGroup, [fields](const int idx) {
+            for (QWidget* pField : fields) pField->setEnabled(idx > 0);
+        });
         pLayout->addWidget(pGroup);
         return pScope;
     };
     const auto f_scope = [](const QComboBox* pScope) { return static_cast<Scope>(pScope->currentData().toInt()); };
     const std::vector<std::pair<CtString, Scope>> allScopes{
         {_("Cell"), Scope::Cell}, {_("Row"), Scope::Row}, {_("Column"), Scope::Column}, {_("Table"), Scope::Table}};
-    QHBoxLayout* pFields{nullptr};
 
-    auto pWidthScope = f_group(_("Column Width"), {{_("Column"), Scope::Column}, {_("Table"), Scope::Table}}, pFields);
     const int colWidth = CtTableOps::col_width(table, col);
     auto pWidth = spin_box(1, 10000, colWidth > 0 ? colWidth : pCtConfig->tableColWidthDefault);
-    pFields->addWidget(new QLabel{_("Min Width")});
-    pFields->addWidget(pWidth);
-    pFields->addStretch();
+    auto pWidthScope = f_group(_("Column Width"), {{_("Column"), Scope::Column}, {_("Table"), Scope::Table}}, {new QLabel{_("Min Width")}, pWidth});
 
-    auto pHeightScope = f_group(_("Row Height"), {{_("Row"), Scope::Row}, {_("Table"), Scope::Table}}, pFields);
     auto pHeight = spin_box(0, 2000, get_row_min_height(style, row));
-    pFields->addWidget(new QLabel{_("Min Height")});
-    pFields->addWidget(pHeight);
-    pFields->addStretch();
+    auto pHeightScope = f_group(_("Row Height"), {{_("Row"), Scope::Row}, {_("Table"), Scope::Table}}, {new QLabel{_("Min Height")}, pHeight});
 
-    auto pAlignScope = f_group(_("Text Alignment"), allScopes, pFields);
     auto pHAlign = new QComboBox;
     pHAlign->addItem(_("Left"), "left");
     pHAlign->addItem(_("Center"), "center");
@@ -584,38 +606,23 @@ bool CtDialogs::table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& tabl
     pVAlign->addItem(_("Middle"), "middle");
     pVAlign->addItem(_("Bottom"), "bottom");
     pVAlign->setCurrentIndex(std::max(0, pVAlign->findData(QString::fromStdString(get_cell_valign(style, row, col)))));
-    pFields->addWidget(new QLabel{_("Horizontal:")});
-    pFields->addWidget(pHAlign);
-    pFields->addWidget(new QLabel{_("Vertical:")});
-    pFields->addWidget(pVAlign);
-    pFields->addStretch();
+    auto pAlignScope = f_group(_("Text Alignment"), allScopes, {new QLabel{_("Horizontal:")}, pHAlign, new QLabel{_("Vertical:")}, pVAlign});
 
-    auto pWrapScope = f_group(_("Text Reflow"), allScopes, pFields);
     auto pWrap = new QCheckBox{_("Wrap text")};
     pWrap->setChecked(get_cell_wrap(style, row, col, CtConfig::tableLineWrapping));
-    pFields->addWidget(pWrap);
-    pFields->addStretch();
+    auto pWrapScope = f_group(_("Text Reflow"), allScopes, {pWrap});
 
-    auto pBorderScope = f_group(_("Border"), allScopes, pFields);
     const auto itWidth = style.cellBorderWidths.find({row, col});
     const auto itColor = style.cellBorderColors.find({row, col});
     auto pBorderWidth = spin_box(0, 10, style.cellBorderWidths.end() != itWidth ? itWidth->second : style.borderWidth);
     auto pBorderColor = new ColorButton{ctMainWin, style.cellBorderColors.end() != itColor ? itColor->second : style.borderColor};
-    pFields->addWidget(new QLabel{_("Border Width")});
-    pFields->addWidget(pBorderWidth);
-    pFields->addWidget(new QLabel{_("Border Color")});
-    pFields->addWidget(pBorderColor);
-    pFields->addStretch();
+    auto pBorderScope = f_group(_("Border"), allScopes, {new QLabel{_("Border Width")}, pBorderWidth, new QLabel{_("Border Color")}, pBorderColor});
 
-    auto pBgScope = f_group(_("Background"), allScopes, pFields);
     auto pBgColor = new ColorButton{ctMainWin, get_cell_bg_color(style, row, col)};
     auto pBgClear = new QPushButton{_("Clear")};
     pBgClear->setAutoDefault(false);
     QObject::connect(pBgClear, &QPushButton::clicked, pBgColor, [pBgColor]() { pBgColor->set_color(""); });
-    pFields->addWidget(new QLabel{_("Background Color")});
-    pFields->addWidget(pBgColor);
-    pFields->addWidget(pBgClear);
-    pFields->addStretch();
+    auto pBgScope = f_group(_("Background"), allScopes, {new QLabel{_("Background Color")}, pBgColor, pBgClear});
 
     append_widget_timestamps(pLayout, CtStrUtil::stoll_or_default(table.getProperty("ts_creation"), 0),
                              CtStrUtil::stoll_or_default(table.getProperty("ts_lastsave"), 0), pCtConfig->timestampFormat);

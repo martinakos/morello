@@ -69,13 +69,15 @@ public:
      , _rows{rows}
     {
         setWindowTitle(title);
-        resize(std::max(500, pParent->width() * 2 / 3), 420);
+        resize(700, 420);
         auto pLayout = new QVBoxLayout{this};
         _pEntry = new QLineEdit{entryStr};
         _pEntry->setClearButtonEnabled(true);
+        _pEntry->addAction(CtIcons::icon("ct_find"), QLineEdit::LeadingPosition);
         _pList = new QTreeWidget;
         _pList->setColumnCount(3);
         _pList->setHeaderHidden(true);
+        _pList->setFrameShape(QFrame::NoFrame);
         _pList->setRootIsDecorated(false);
         _pList->setUniformRowHeights(true);
         _pList->setFocusPolicy(Qt::NoFocus);
@@ -123,6 +125,8 @@ private:
         _pList->clear();
         QColor pathColour = palette().color(QPalette::Text);
         pathColour.setAlphaF(0.5f);
+        QFont labelFont = font();
+        labelFont.setPointSizeF(1.3 * labelFont.pointSizeF());
         QList<QTreeWidgetItem*> items;
         for (const auto& [score, i] : found) {
             const PaletteRow& row = _rows[i];
@@ -131,6 +135,8 @@ private:
             pItem->setForeground(0, pathColour);
             pItem->setTextAlignment(0, Qt::AlignRight | Qt::AlignVCenter);
             pItem->setToolTip(0, row.path);
+            pItem->setFont(1, labelFont);
+            pItem->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
             if (not row.icon.isEmpty()) pItem->setIcon(1, CtIcons::icon(row.icon.toStdString()));
             items.push_back(pItem);
         }

@@ -35,6 +35,7 @@ class CtMainWin;
 class CtMenu;
 class QBoxLayout;
 class QCheckBox;
+class QGridLayout;
 class QListWidget;
 class QPushButton;
 class QSpinBox;
@@ -56,7 +57,7 @@ public:
     int get_page_count() const;
 
 private:
-    void _add_page(const char* icon, const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*));
+    void _add_page(const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*));
 
     // ct_pref_dlg.cc
     void _page_text(QVBoxLayout* pPage);
@@ -75,7 +76,7 @@ private:
     // ct_pref_dlg_kb_shortcuts.cc
     void _page_kb_shortcuts(QVBoxLayout* pPage);
 
-    // A frame with a title
+    // What belongs together, below a title
     QVBoxLayout* _group(QBoxLayout* pPage, const CtString& title);
     QCheckBox* _check(QBoxLayout* pLayout, const CtString& text, bool& value, const std::function<void()>& after = {});
     QSpinBox* _spin(QBoxLayout* pLayout, const CtString& before, const CtString& after, int& value, int min, int max, const std::function<void()>& changed = {});
@@ -83,7 +84,7 @@ private:
     // Shows the colour that is in value, and asks for another one
     // The buttons are drawn again by _colourButtonsRefresh, for a value changed by another control
     QPushButton* _colour_button(std::string& value, const CtString& title, const std::function<void()>& after);
-    void _font_row(QBoxLayout* pLayout, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse = nullptr);
+    void _font_row(QGridLayout* pGrid, const char* icon, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse = nullptr);
 
     void _for_each_window(const std::function<void(CtMainWin*)>& func);
     void _update_theme();

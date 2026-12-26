@@ -31,9 +31,10 @@
 #include "ct_open.h"
 #include <QAbstractTableModel>
 #include <QButtonGroup>
+#include <QCalendarWidget>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDateTimeEdit>
+#include <QDateTime>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QGridLayout>
@@ -43,9 +44,12 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSpinBox>
+#include <QTextCharFormat>
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
+#include <memory>
 #include <unordered_map>
 
 namespace {
@@ -91,6 +95,44 @@ QButtonGroup* radio_buttons(QWidget* pParent, const std::vector<CtString>& label
         pRadio->setChecked(static_cast<int>(i) == checked);
     }
     return pGroup;
+}
+
+// A day and a time. Not valid when cancelled
+QDateTime date_time_dialog(QWidget& parent, const CtString& title, const QDateTime& current)
+{
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(title);
+    dialog.setObjectName("date_time");
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pCalendar = new QCalendarWidget;
+    pCalendar->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);
+    pCalendar->setSelectedDate(current.date());
+    // The month has no colours of its own, and neither have the weekends
+    QTextCharFormat plain;
+    plain.setForeground(dialog.palette().color(QPalette::Text));
+    for (const Qt::DayOfWeek day : {Qt::Saturday, Qt::Sunday}) pCalendar->setWeekdayTextFormat(day, plain);
+    if (auto pMonth = pCalendar->findChild<QWidget*>("qt_calendar_navigationbar")) {
+        QPalette colours = dialog.palette();
+        colours.setColor(QPalette::Highlight, colours.color(QPalette::Base));
+        colours.setColor(QPalette::HighlightedText, colours.color(QPalette::Text));
+        pMonth->setPalette(colours);
+        for (QToolButton* pButton : pMonth->findChildren<QToolButton*>()) pButton->setPalette(colours);
+    }
+    pLayout->addWidget(pCalendar);
+    auto pTimeRow = new QHBoxLayout;
+    const auto f_spin = [pTimeRow](const int max, const int value) {
+        auto pSpin = new QSpinBox;
+        pSpin->setRange(0, max);
+        pSpin->setValue(value);
+        pTimeRow->addWidget(pSpin);
+        return pSpin;
+    };
+    QSpinBox* const pHour = f_spin(23, current.time().hour());
+    QSpinBox* const pMinute = f_spin(59, current.time().minute());
+    pLayout->addLayout(pTimeRow);
+    QObject::connect(pCalendar, &QCalendarWidget::activated, &dialog, &QDialog::accept);
+    if (not CtDialogs::run_ok_cancel(dialog, pLayout)) return {};
+    return QDateTime{pCalendar->selectedDate(), QTime{pHour->value(), pMinute->value()}};
 }
 
 QWidget* note(const char* icon, const CtString& text)
@@ -170,7 +212,7 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
                                                (multiple_nodes ? _("Search in Multiple Nodes") : _("Search in Current Node"))});
     auto pLayout = new QVBoxLayout{pDialog};
     const auto f_group = [pLayout](const CtString& title) {
-        auto pBox = new QGroupBox{QString{title}};
+        QGroupBox* const pBox = group_box(title);
         pLayout->addWidget(pBox);
         return pBox;
     };
@@ -187,10 +229,13 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
 
     QGroupBox* pOptionsBox = f_group(_("Search options"));
     auto pGrid = new QGridLayout{pOptionsBox};
+    pGrid->setColumnStretch(0, 1);
+    pGrid->setColumnStretch(1, 1);
+    pGrid->setVerticalSpacing(1);
     int row{0};
     const auto f_line = [&]() {
         auto pLine = new QFrame;
-        pLine->setFrameStyle(static_cast<int>(QFrame::HLine) | static_cast<int>(QFrame::Sunken));
+        pLine->setFrameShape(QFrame::HLine);
         pGrid->addWidget(pLine, row++, 0, 1, 2);
     };
     QCheckBox* pMatchCase = check_box(_("Match Case"), options.match_case);
@@ -199,12 +244,12 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
     auto pHelp = new QToolButton;
     pHelp->setIcon(CtIcons::icon("ct_help"));
     pHelp->setToolTip(CtString{_("Online Manual")});
-    pHelp->setAutoRaise(true);
+    pHelp->setMinimumWidth(80);
     QObject::connect(pHelp, &QToolButton::clicked, pDialog, []() { (void)CtOpen::web("https://www.pcre.org/current/doc/html/pcre2syntax.html"); });
     auto pRegExpRow = new QHBoxLayout;
     pRegExpRow->addWidget(pRegExp);
-    pRegExpRow->addWidget(pHelp);
     pRegExpRow->addStretch(1);
+    pRegExpRow->addWidget(pHelp);
     pGrid->addWidget(pMatchCase, row, 0);
     pGrid->addLayout(pRegExpRow, row++, 1);
     QCheckBox* pWholeWord = check_box(_("Whole Word"), options.whole_word);
@@ -219,7 +264,7 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
     ++row;
     f_line();
     QButtonGroup* pWords = radio_buttons(pDialog, {_("More Words, Exact Match"), _("More Words, Disregard Order"), _("More Words, Match Any")}, options.multiple_words);
-    pGrid->addWidget(pWords->button(0), row, 0);
+    pGrid->addWidget(pWords->button(0), row, 0, 2, 1);
     pGrid->addWidget(pWords->button(1), row++, 1);
     pGrid->addWidget(pWords->button(2), row++, 1);
     // They are only for a text that is not a regular expression
@@ -236,44 +281,66 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
     pGrid->addWidget(pDirection->button(1), row++, 1);
     f_line();
     QButtonGroup* pRange = radio_buttons(pDialog, {_("All, List Matches"), _("First From Selection"), _("First in All Range")}, options.all_firstsel_firstall);
-    pGrid->addWidget(pRange->button(0), row, 0);
+    pGrid->addWidget(pRange->button(0), row, 0, 2, 1);
     pGrid->addWidget(pRange->button(1), row++, 1);
     pGrid->addWidget(pRange->button(2), row++, 1);
 
-    struct Filter { CtSearchOptions::time_search* pOption; QCheckBox* pCheck; QDateTimeEdit* pEdit; };
+    struct Filter { CtSearchOptions::time_search* pOption; QCheckBox* pCheck; std::shared_ptr<QDateTime> pTime; };
     std::vector<Filter> filters;
     QCheckBox *pContent{nullptr}, *pNames{nullptr}, *pCanvases{nullptr}, *pImages{nullptr}, *pOnlySelected{nullptr};
     if (multiple_nodes) {
         auto pTimeGrid = new QGridLayout{f_group(_("Time filter"))};
+        pTimeGrid->setColumnStretch(0, 1);
+        pTimeGrid->setColumnStretch(1, 1);
+        pTimeGrid->setVerticalSpacing(1);
+        const auto f_grid_line = [pTimeGrid]() {
+            auto pLine = new QFrame;
+            pLine->setFrameShape(QFrame::HLine);
+            pTimeGrid->addWidget(pLine, pTimeGrid->rowCount(), 0, 1, 2);
+        };
         const auto f_filter = [&](const CtString& label, CtSearchOptions::time_search& option) {
-            auto pEdit = new QDateTimeEdit{QDateTime::fromSecsSinceEpoch(option.time)};
-            pEdit->setCalendarPopup(true);
+            auto pTime = std::make_shared<QDateTime>(QDateTime::fromSecsSinceEpoch(option.time));
+            const auto f_text = [](const QDateTime& time) { return QLocale{}.toString(time, "dddd, d MMMM yyyy, HH:mm"); };
+            auto pButton = new QPushButton{f_text(*pTime)};
+            pButton->setAutoDefault(false);
+            QObject::connect(pButton, &QPushButton::clicked, pDialog, [pDialog, pButton, pTime, label, f_text]() {
+                const QDateTime time = date_time_dialog(*pDialog, label, *pTime);
+                if (not time.isValid()) return;
+                *pTime = time;
+                pButton->setText(f_text(time));
+            });
             QCheckBox* pCheck = check_box(label, option.on);
-            pEdit->setEnabled(option.on);
-            QObject::connect(pCheck, &QCheckBox::toggled, pEdit, &QWidget::setEnabled);
-            const int line = static_cast<int>(filters.size());
-            pTimeGrid->addWidget(pCheck, line / 2 * 2, line % 2);
-            pTimeGrid->addWidget(pEdit, line / 2 * 2 + 1, line % 2);
-            filters.push_back(Filter{&option, pCheck, pEdit});
+            const int line = pTimeGrid->rowCount();
+            pTimeGrid->addWidget(pCheck, line, 0);
+            pTimeGrid->addWidget(pButton, line, 1);
+            filters.push_back(Filter{&option, pCheck, pTime});
         };
         f_filter(_("Node Created After"), options.ts_cre_after);
         f_filter(_("Node Created Before"), options.ts_cre_before);
+        f_grid_line();
         f_filter(_("Node Modified After"), options.ts_mod_after);
         f_filter(_("Node Modified Before"), options.ts_mod_before);
+        f_grid_line();
 
-        auto pWhere = new QGridLayout{f_group(_("Search in"))};
-        pWhere->addWidget(pContent = check_box(_("Node Content"), options.node_content), 0, 0);
-        pWhere->addWidget(pNames = check_box(_("Node Name and Tags"), options.node_name_n_tags), 0, 1);
-        pWhere->addWidget(pCanvases = check_box(_("Drawing Canvases"), options.drawing_canvases), 1, 0);
-        pWhere->addWidget(pImages = check_box(_("Text in Images"), options.text_in_images), 1, 1);
-        pWhere->addWidget(pOnlySelected = check_box(_("Only Selected Node and Subnodes"), options.only_sel_n_subnodes), 2, 0, 1, 2);
+        auto pWhere = new QHBoxLayout;
+        pWhere->setSpacing(8);
+        pLayout->addLayout(pWhere);
+        pWhere->addWidget(pContent = check_box(_("Node Content"), options.node_content));
+        pWhere->addWidget(pNames = check_box(_("Node Name and Tags"), options.node_name_n_tags));
+        pWhere->addWidget(pCanvases = check_box(_("Drawing Canvases"), options.drawing_canvases));
+        pWhere->addWidget(pImages = check_box(_("Text in Images"), options.text_in_images));
+        pWhere->addStretch();
+        pLayout->addWidget(pOnlySelected = check_box(_("Only Selected Node and Subnodes"), options.only_sel_n_subnodes));
         // There is no text to replace in them
         if (replace) for (QCheckBox* pCheck : {pCanvases, pImages}) { pCheck->setChecked(false); pCheck->setEnabled(false); }
     }
     QCheckBox* pIterated = check_box(_("Show Iterated Find/Replace Dialog"), options.iterative_dialog);
     pLayout->addWidget(pIterated);
     QCheckBox* pInLinks{nullptr};
-    if (replace) pLayout->addWidget(pInLinks = check_box(_("Replace in Link Targets"), options.replace_in_link_targets));
+    if (replace) {
+        pInLinks = check_box(_("Replace in Link Targets"), options.replace_in_link_targets);
+        (new QVBoxLayout{f_group(_("Replace options"))})->addWidget(pInLinks);
+    }
 
     auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
     pLayout->addWidget(pButtons);
@@ -310,7 +377,7 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
         options.direction_fw = 0 == pDirection->checkedId();
         options.all_firstsel_firstall = pRange->checkedId();
         options.iterative_dialog = pIterated->isChecked();
-        for (const Filter& filter : filters) *filter.pOption = {static_cast<std::time_t>(filter.pEdit->dateTime().toSecsSinceEpoch()), filter.pCheck->isChecked()};
+        for (const Filter& filter : filters) *filter.pOption = {static_cast<std::time_t>(filter.pTime->toSecsSinceEpoch()), filter.pCheck->isChecked()};
         if (multiple_nodes) {
             options.override_exclusions = pOverride->isChecked();
             options.node_content = pContent->isChecked();
@@ -383,10 +450,9 @@ void CtDialogs::match_dialog(CtMainWin* pCtMainWin, CtFindState& state)
     auto pView = new QTreeView;
     pView->setRootIsDecorated(false);
     pView->setUniformRowHeights(true);
-    pView->setAlternatingRowColors(true);
     pView->setModel(new MatchesModel{pActions, state.matches, pView});
-    pView->header()->resizeSection(0, 200);
-    pView->header()->resizeSection(1, 60);
+    pView->resizeColumnToContents(0);
+    pView->resizeColumnToContents(1);
     pLayout->addWidget(pView);
     add_notes(pLayout, state);
     auto pButtons = new QDialogButtonBox;

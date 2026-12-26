@@ -23,6 +23,7 @@
 #include "ct_tree_view.h"
 #include "ct_config.h"
 #include "ct_icons.h"
+#include <QApplication>
 #include <QContextMenuEvent>
 #include <QDrag>
 #include <QDropEvent>
@@ -114,12 +115,19 @@ void CtTreeView::apply_config()
     f_set(QPalette::Base, _pCtConfig->ttDefBg);
     f_set(QPalette::HighlightedText, _pCtConfig->ttSelFg);
     f_set(QPalette::Highlight, _pCtConfig->ttSelBg);
+    f_set(QPalette::Mid, _pCtConfig->ttDefFg); // the line around
     setPalette(colours);
     if (_pTreeStore) {
         const int size = _pTreeStore->get_tree_icon_size();
         setIconSize(QSize{size, size});
     }
     scheduleDelayedItemsLayout();
+}
+
+void CtTreeView::set_theme_colours()
+{
+    setPalette(QApplication::palette());
+    setFrameShape(QFrame::NoFrame);
 }
 
 void CtTreeView::set_selection_marked(const bool on)

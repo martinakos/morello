@@ -35,6 +35,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QRadioButton>
 #include <QTabWidget>
 #include <QToolBar>
@@ -150,9 +151,9 @@ TEST_F(PreferencesGuiTest, IconSets)
 {
     CtPrefDlg dialog{_pWin};
     const std::string light = CtIcons::svg("ct_save");
-    find<QRadioButton>(dialog, "icons_dark")->setChecked(true);
+    find<QPushButton>(dialog, "icons_dark")->click();
     const std::string dark = CtIcons::svg("ct_save");
-    find<QRadioButton>(dialog, "icons_cherrytree")->setChecked(true);
+    find<QPushButton>(dialog, "icons_cherrytree")->click();
     const std::string original = CtIcons::svg("ct_save");
     EXPECT_FALSE(light.empty());
     EXPECT_NE(light, dark);

@@ -79,7 +79,12 @@ void CtPrefDlg::_page_kb_shortcuts(QVBoxLayout* pPage)
     auto pTree = new QTreeWidget;
     pTree->setObjectName("shortcuts");
     pTree->setColumnCount(2);
-    pTree->setHeaderLabels(QStringList{_("Command"), _("Shortcut")});
+    pTree->setHeaderHidden(true);
+    pTree->setFrameShape(QFrame::NoFrame);
+    pTree->setIconSize(QSize{20, 20});
+    // the keys are before the description
+    pTree->header()->moveSection(1, 0);
+    pTree->setTreePosition(1);
     pTree->setMinimumHeight(300);
     pTree->header()->setStretchLastSection(false);
     pTree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -93,9 +98,11 @@ void CtPrefDlg::_page_kb_shortcuts(QVBoxLayout* pPage)
             category = action.category;
             pCategory = new QTreeWidgetItem{pTree, QStringList{QString::fromStdString(category)}};
             pCategory->setFlags(Qt::ItemIsEnabled);
+            pCategory->setForeground(0, palette().color(QPalette::Disabled, QPalette::Text));
         }
         auto pItem = new QTreeWidgetItem{pCategory, QStringList{QString::fromStdString(action.desc)}};
-        pItem->setIcon(0, CtIcons::icon(action.image));
+        pItem->setIcon(1, CtIcons::icon(action.image));
+        pItem->setTextAlignment(1, Qt::AlignRight | Qt::AlignVCenter);
         pItem->setData(0, Qt::UserRole, QString::fromStdString(action.id));
     }
     pTree->expandAll();
@@ -166,12 +173,20 @@ void CtPrefDlg::_page_kb_shortcuts(QVBoxLayout* pPage)
         f_changed();
     });
 
+    pPage->setContentsMargins(0, 0, 0, 0);
+    pPage->setSpacing(1);
+    auto pLine = new QFrame;
+    pLine->setFrameShape(QFrame::VLine);
+    pLine->setFixedWidth(1);
     auto pButtons = new QVBoxLayout;
+    pButtons->setContentsMargins(1, 0, 1, 1);
     pButtons->addWidget(pEdit);
     pButtons->addStretch();
     pButtons->addWidget(pReset);
     auto pRow = new QHBoxLayout;
+    pRow->setSpacing(0);
     pRow->addWidget(pTree, 1);
+    pRow->addWidget(pLine);
     pRow->addLayout(pButtons);
     pPage->addWidget(pFilter);
     pPage->addLayout(pRow, 1);
