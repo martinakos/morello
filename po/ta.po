@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2026-10-08 09:19\n"
 "Last-Translator: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
 "Language-Team: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
@@ -16,17 +16,26 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "No Node is Selected"
+msgstr "எந்த முனையும் தேர்ந்தெடுக்கப்படவில்லை"
+
+msgid "The Tree is Empty!"
+msgstr "மரம் காலியாக உள்ளது!"
+
+msgid "The Selected Node is Read Only."
+msgstr "தேர்ந்தெடுக்கப்பட்ட முனை மட்டும் படிக்கக்கூடியது."
+
+msgid "No Text is Selected."
+msgstr "எந்த உரையும் தேர்ந்தெடுக்கப்படவில்லை."
+
 msgid "Image Format Not Recognized"
 msgstr "பட வடிவம் அங்கீகரிக்கப்படவில்லை"
 
-msgid "Insert Table"
-msgstr "அட்டவணையைச் செருகவும்"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV கோப்பு"
-
-msgid "Insert a CodeBox"
-msgstr "ஒரு குறியீட்டுப்பெட்டியைச் செருகவும்"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -35,24 +44,55 @@ msgstr "உட்பொதிக்கப்பட்ட கோப்புக�
 msgid "Do you want to Continue?"
 msgstr "தொடர விரும்புகிறீர்களா?"
 
+msgid "Insert Anchor"
+msgstr "ஆங்கரைச் செருகவும்"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' முனையின் உள்ளடக்கத்தைப் பெறுவதில் தோல்வி"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "சிறப்பு எழுத்துக்கள்"
 
-msgid "Tabs Replaced"
-msgstr "தாவல்கள் மாற்றப்பட்டன"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "%sக்கு எழுதுவது தோல்வியடைந்தது"
 
-msgid "Lines Stripped"
-msgstr "கோடுகள் அகற்றப்பட்டன"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "எந்த உரையும் தேர்ந்தெடுக்கப்படவில்லை."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF கோப்பு"
+
+msgid "Plain Text Document"
+msgstr "எளிய உரை ஆவணம்"
+
+msgid "Morello File"
 msgstr "செர்ரிமர கோப்பு"
+
+msgid "Preferences File"
+msgstr "விருப்பத்தேர்வுகள் கோப்பு"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -62,12 +102,8 @@ msgstr ""
 "வேறு பெயர் அல்லது இருப்பிடத்தைப் பயன்படுத்தவும்."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"'%s' என்ற கோப்புறை ஏற்கனவே '%s' இல் உள்ளது. \n"
-"<b>அதை மாற்ற விரும்புகிறீர்களா?</b>"
 
 #, c-format
 msgid ""
@@ -77,60 +113,53 @@ msgstr ""
 "'%s' கோப்பு ஏற்கனவே '%s' இல் உள்ளது. \n"
 "<b>அதை மாற்ற விரும்புகிறீர்களா?</b>"
 
-msgid "PDF File"
-msgstr "PDF கோப்பு"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "எளிய உரை ஆவணம்"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "விருப்பத்தேர்வுகள் கோப்பு"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "பேனலில் கணினி தட்டு தோன்றியதா?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "உங்கள் கணினி அமைப்பு தட்டை ஆதரிக்கவில்லை"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "இந்த மாற்றம் செர்ரிமரை மீண்டும் தொடங்கிய பின்னரே செயல்படும்."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "தற்போதைய முனையில் மாற்றவும்"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "தற்போதைய முனையில் தேடவும்"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "பொருத்தங்கள்"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>'%s' வடிவத்தைக் காணவில்லை</b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "பல முனைகளில் மாற்றவும்"
-
-msgid "Search in Multiple Nodes"
-msgstr "பல முனைகளில் தேடவும்"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "இந்த அமர்வில் இதற்கு முன் எந்தத் தேடும் செய்யப்படவில்லை."
 
+msgid "Regular Expression"
+msgstr "வழக்கமான வெளிப்பாடு"
+
 msgid "Tags"
 msgstr "குறிச்சொற்கள்"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "இணைப்பு இனி இல்லாத ஒரு முனையைக் குறிக்கிறது (ஐடி = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "இந்த அமர்வில் இதற்கு முன் எந்த உரை வடிவமைப்பும் செய்யப்படவில்லை."
 
 msgid "Link Name"
 msgstr "இணைப்பு பெயர்"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "குறியீடு ஒரு பத்திக்குள் இல்லை."
 
 msgid "Insert/Edit Link"
 msgstr "இணைப்பைச் செருகு/திருத்து"
@@ -140,6 +169,9 @@ msgstr "முன்புற நிறத்தைத் தேர்ந்த�
 
 msgid "Pick a Background Color"
 msgstr "பின்னணி நிறத்தைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "புதிய பதிப்பைச் சரிபார்க்கிறது..."
@@ -159,27 +191,21 @@ msgstr "நீங்கள் டெவலப்மெண்ட் பதிப�
 msgid "Who is the Parent?"
 msgstr "பெற்றோர் யார்?"
 
-msgid "Cancel"
-msgstr "ரத்துசெய்"
-
-msgid "OK"
-msgstr "சரி"
-
 msgid "The Tree Root"
 msgstr "மரத்தின் வேர்"
 
 msgid "The Selected Node"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனை"
 
-msgid "Rename"
-msgstr "மறுபெயரிடவும்"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG படம்"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "%sக்கு எழுதுவது தோல்வியடைந்தது"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -189,44 +215,12 @@ msgstr "கோப்புறை இணைப்பு '%s' தவறானத�
 msgid "The File Link '%s' is Not Valid."
 msgstr "கோப்பு இணைப்பு '%s' தவறானது."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "கோப்புறை இணைப்பு '%s' தவறானது"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "இணைப்பு இனி இல்லாத ஒரு முனையைக் குறிக்கிறது (ஐடி = %s)"
+msgid "Edit Anchor"
+msgstr "ஆங்கரைத் திருத்து"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "'%s' என்ற பெயரில் எந்த அறிவிப்பையும் காணவில்லை"
-
-msgid "Edit CodeBox"
-msgstr "குறியீட்டுப்பெட்டியை திருத்து"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"நீங்கள் ஒரு கட்டளையை '%s' உடன் இணைக்க வேண்டும். \n"
-"விருப்பத்தேர்வுகள் உரையாடலில் அவ்வாறு செய்யவும்."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"'xterm' தொகுப்பை நிறுவவும் அல்லது விருப்பத்தேர்வுகள் உரையாடலில் வேறு முனையத்தை "
-"உள்ளமைக்கவும்."
-
-msgid "Edit Table Properties"
-msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
-
-msgid "Insert Anchor"
-msgstr "ஆங்கரைச் செருகவும்"
-
-msgid "Edit Anchor"
-msgstr "ஆங்கரைத் திருத்து"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "படிக்க மட்டும் முனையில் உட்பொதிக்கப்பட்ட கோப்பைத் திருத்த முடியாது."
@@ -234,26 +228,15 @@ msgstr "படிக்க மட்டும் முனையில் உட
 msgid "Embedded File Automatically Updated:"
 msgstr "உட்பொதிக்கப்பட்ட கோப்பு தானாகவே புதுப்பிக்கப்பட்டது:"
 
-msgid "No Node is Selected"
-msgstr "எந்த முனையும் தேர்ந்தெடுக்கப்படவில்லை"
+msgid "Rename"
+msgstr "மறுபெயரிடவும்"
 
-msgid "The Tree is Empty!"
-msgstr "மரம் காலியாக உள்ளது!"
-
-msgid "The Selected Node is Read Only."
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனை மட்டும் படிக்கக்கூடியது."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "இந்த அம்சம் செழுமையான உரை முனைகளில் மட்டுமே கிடைக்கும்."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "இந்த அம்சம் தானியங்கி தொடரியல் சிறப்பம்ச முனைகளில் கிடைக்காது."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "எந்த அட்டவணையும் தேர்ந்தெடுக்கப்படவில்லை."
-
-msgid "No CodeBox is Selected."
-msgstr "குறியீட்டுப்பெட்டி எதுவும் தேர்ந்தெடுக்கப்படவில்லை."
 
 msgid "New Child Node Properties"
 msgstr "புதிய குழந்தை முனை பண்புகள்"
@@ -264,12 +247,11 @@ msgstr "புதிய முனை பண்புகள்"
 msgid "Node Properties"
 msgstr "முனை பண்புகள்"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"முனை வகையை தானியங்கி தொடரியல் சிறப்பம்சமாக மாற்றுவது இந்த முனையில் உள்ள அனைத்து "
-"பணக்கார உரை வடிவமைப்பையும் நீக்குகிறது. நீங்கள் தொடர விரும்புகிறீர்களா?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -278,8 +260,21 @@ msgstr "<b>'%s' முனையை நீக்குவது உறுதி?<
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "முனையில் <b>குழந்தைகள் உள்ளனர், அவர்களும் நீக்கப்படுவார்கள்!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "புதிய பெற்றோரைத் தேர்ந்தெடுக்கவும்"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "புதிய பெற்றோர் நகரும் முனையாக இருக்க முடியாது!"
@@ -294,19 +289,20 @@ msgstr "புதிய பெற்றோர் அவரது குழந்
 msgid "%s Nodes Properties Changed"
 msgstr "%s முனைகளின் பண்புகள் மாற்றப்பட்டன"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"முனையின் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகளின் எண்ணிக்கை ஏற்கனவே அதிகபட்ச "
-"மதிப்பில் உள்ளது."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"முனையின் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகளின் எண்ணிக்கை ஏற்கனவே குறைந்தபட்ச "
-"மதிப்பில் உள்ளது."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "கருவிப்பட்டி ஐகான்களின் அளவு ஏற்கனவே அதிகபட்ச மதிப்பில் உள்ளது."
@@ -314,7 +310,14 @@ msgstr "கருவிப்பட்டி ஐகான்களின் அ�
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "கருவிப்பட்டி ஐகான்களின் அளவு ஏற்கனவே குறைந்தபட்ச மதிப்பில் உள்ளது."
 
-msgid "Print CherryTree version"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
 msgstr "செர்ரிமர பதிப்பை அச்சிடுங்கள்"
 
 msgid "Numeric node ID to select"
@@ -347,340 +350,53 @@ msgstr "ஏற்றுமதி பாதை ஏற்கனவே இருந
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "ஒரு கோப்பிற்கு ஏற்றுமதி செய்யவும் (HTML அல்லது TXTக்கு)"
 
-msgid "Password to open document"
-msgstr "ஆவணத்தைத் திறப்பதற்கான கடவுச்சொல்"
-
 msgid "Create a new window"
 msgstr "புதிய சாளரத்தை உருவாக்கவும்"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "முதன்மை அமர்வில் இருந்து சுயாதீனமாக இரண்டாம் நிலை அமர்வில் இயக்கவும்"
 
-msgid "Execute Code"
-msgstr "குறியீட்டை இயக்கவும்"
-
-msgid "Copy Code"
-msgstr "குறியீட்டை நகலெடு"
-
-msgid "Change CodeBox Properties"
-msgstr "குறியீட்டுப்பெட்டி பண்புகளை மாற்று"
-
-msgid "Arabic"
-msgstr "அரபு"
-
-msgid "Armenian"
-msgstr "ஆர்மீனியன்"
-
-msgid "Bulgarian"
-msgstr "பல்கேரியன்"
-
-msgid "Chinese Simplified"
-msgstr "சீன எளிமைப்படுத்தப்பட்டது"
-
-msgid "Chinese Traditional"
-msgstr "சீன பாரம்பரிய"
-
-msgid "Croatian"
-msgstr "குரோசியன்"
-
-msgid "Czech"
-msgstr "செக்"
-
-msgid "Dutch"
-msgstr "டச்சு"
-
-msgid "Finnish"
-msgstr "பின்னிச்"
-
-msgid "French"
-msgstr "பிரஞ்சு"
-
-msgid "German"
-msgstr "செர்மன்"
-
-msgid "Greek"
-msgstr "கிரேக்கம்"
-
-msgid "Hindi India"
-msgstr "இந்தியா அல்ல"
-
-msgid "Hungarian"
-msgstr "அங்கேரியன்"
-
-msgid "Italian"
-msgstr "இத்தாலிய"
-
-msgid "Japanese"
-msgstr "சப்பானியர்கள்"
-
-msgid "Kazakh"
-msgstr "கசாக்"
-
-msgid "Kazakh (Latin)"
-msgstr "கசாக் (லத்தீன்)"
-
-msgid "Korean"
-msgstr "கொரிய"
-
-msgid "Lithuanian"
-msgstr "லிதுவேனியன்"
-
-msgid "Persian"
-msgstr "பெர்சியன்"
-
-msgid "Polish"
-msgstr "போலீச்"
-
-msgid "Portuguese"
-msgstr "போர்த்துகீசியம்"
-
-msgid "Portuguese Brazil"
-msgstr "போர்த்துகீசிய பிரேசில்"
-
-msgid "Romanian"
-msgstr "ருமேனிய"
-
-msgid "Russian"
-msgstr "ரச்ய"
-
-msgid "Slovak"
-msgstr "ச்லோவாக்"
-
-msgid "Slovenian"
-msgstr "ச்லோவேனியன்"
-
-msgid "Spanish"
-msgstr "ச்பானிச்"
-
-msgid "Swedish"
-msgstr "ச்வீடிச்"
-
-msgid "Tamil"
-msgstr "தமிழ்"
-
-msgid "Turkish"
-msgstr "துருக்கிய"
-
-msgid "Ukrainian"
-msgstr "உக்ரேனிய"
-
-msgid "Start in CherryTree"
-msgstr "செர்ரிமரத்தில் தொடங்கவும்"
-
-msgid "New Document"
-msgstr "புதிய ஆவணம்"
-
-msgid "Open File"
-msgstr "கோப்பை திற"
-
-msgid "Open Folder"
-msgstr "கோப்புறையைத் திற"
-
-msgid "Create a new document or open an existing one."
-msgstr "புதிய ஆவணத்தை உருவாக்கவும் அல்லது ஏற்கனவே உள்ள ஒன்றைத் திறக்கவும்."
-
-msgid "Don't show again"
-msgstr "மீண்டும் காட்டாதே"
-
-msgid "Recent Documents"
-msgstr "சமீபத்திய ஆவணங்கள்"
-
-msgid "Name"
-msgstr "பெயர்"
-
-msgid "Path"
-msgstr "பாதை"
-
-msgid "Open Selected"
-msgstr "தேர்ந்தெடுக்கப்பட்டதைத் திறக்கவும்"
-
-msgid "Handle the Bookmarks List"
-msgstr "புத்தக்குறிகள் பட்டியலைக் கையாளவும்"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "தேர்ந்தெடுக்கப்பட்ட புத்தகக்குறியை மேலே நகர்த்தவும்"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "தேர்ந்தெடுக்கப்பட்ட புத்தகக்குறியை கீழே நகர்த்தவும்"
-
-msgid "Remove the Selected Bookmark"
-msgstr "தேர்ந்தெடுக்கப்பட்ட புத்தகக்குறியை அகற்றவும்"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "புத்தக்குறிகள் இறங்குவதை வரிசைப்படுத்தவும்"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "புத்தக்குறிகளை ஏறுவரிசைப்படுத்தவும்"
-
-msgid "Choose Storage Type"
-msgstr "சேமிப்பக வகையைத் தேர்ந்தெடுக்கவும்"
-
-msgid "Single SQLite File"
-msgstr "ஒற்றை SQLite கோப்பு"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "7-zip குறியாக்கம் செய்யப்பட்டு, கடவுச்சொல் பாதுகாக்கப்பட்ட ஒற்றை SQLite கோப்பு"
-
-msgid "Single XML File"
-msgstr "ஒற்றை XML கோப்பு"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "7-zip குறியாக்கம் செய்யப்பட்டு, கடவுச்சொல் பாதுகாக்கப்பட்ட ஒற்றை XML கோப்பு"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "படிநிலை கோப்புறை அமைப்பில் பல கோப்புகள்"
-
-msgid "Storage Type"
-msgstr "சேமிப்பக வகை"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT ஆவணத்தை மறைகுறியாக்கப்பட்ட 7zip காப்பகத்தில் சேமிக்கிறது. ஆவணத்தைப் பார்க்கும்போது "
-"அல்லது திருத்தும்போது, ​​CT மறைகுறியாக்கப்பட்ட காப்பகத்தை ஒரு தற்காலிக கோப்புறையில் "
-"பிரித்தெடுக்கிறது, மேலும் மறைகுறியாக்கப்படாத நகலில் வேலை செய்கிறது. மூடும் போது, ​​"
-"மறைகுறியாக்கப்படாத நகல் தற்காலிக கோப்பகத்தில் இருந்து நீக்கப்படும். பயன்பாடு அல்லது கணினி "
-"செயலிழப்பு ஏற்பட்டால், மறைகுறியாக்கப்படாத ஆவணம் தற்காலிக கோப்புறையில் இருக்கும்."
 
-msgid "Enter the New Password Twice"
-msgstr "புதிய கடவுச்சொல்லை இரண்டு முறை உள்ளிடவும்"
-
-msgid "Autosave Every"
-msgstr "ஒவ்வொன்றையும் தானாகச் சேமி"
-
-msgid "Minutes"
-msgstr "நிமிடங்கள்"
-
-msgid "The Password Fields Must be Filled."
-msgstr "கடவுச்சொல் புலங்கள் நிரப்பப்பட வேண்டும்."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "செருகப்பட்ட இரண்டு கடவுச்சொற்கள் பொருந்தவில்லை."
-
-msgid "Warning"
-msgstr "எச்சரிக்கை"
-
-msgid "Discard"
-msgstr "நிராகரி"
-
-msgid "Save"
-msgstr "சேமி"
-
-msgid "The Current Document was Updated."
-msgstr "தற்போதைய ஆவணம் புதுப்பிக்கப்பட்டது."
-
-msgid "Do you want to Save the Changes?"
-msgstr "மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?"
-
-msgid "Execute"
-msgstr "இயக்கு"
-
-msgid "Do you want to Execute the Code?"
-msgstr "குறியீட்டை இயக்க விரும்புகிறீர்களா?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "குறியீட்டை இயக்கும் முன் உறுதிப்படுத்தலைக் கேளுங்கள்"
-
-msgid "Use Internal Terminal"
-msgstr "உள் முனையத்தைப் பயன்படுத்தவும்"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"ஒரு படிநிலை குறிப்பு எடுத்து விண்ணப்பம், பணக்கார உரை மற்றும் தொடரியல் சிறப்பம்சங்கள் "
-"இடம்பெறும்"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
-msgstr ""
-"\n"
-"இந்த திட்டம் இலவச மென்பொருள்; நீங்கள் அதை மறுபகிர்வு செய்யலாம் மற்றும்/அல்லது மாற்றலாம் \n"
-"வெளியிடப்பட்ட குனு பொது பொது உரிமத்தின் விதிமுறைகளின் கீழ் \n"
-"இலவச மென்பொருள் அறக்கட்டளை; உரிமத்தின் பதிப்பு 3, அல்லது \n"
-"(உங்கள் விருப்பத்தின் பேரில்) ஏதேனும் பிந்தைய பதிப்பு. \n"
-"\n"
-"இந்த திட்டம் பயனுள்ளதாக இருக்கும் என்ற நம்பிக்கையில் விநியோகிக்கப்படுகிறது, \n"
-"ஆனால் எந்த உத்தரவாதமும் இல்லாமல்; மறைமுகமான பொறுப்பு கூட இல்லாமல் \n"
-"ஒரு குறிப்பிட்ட நோக்கத்திற்காக வணிகம் அல்லது உடற்தகுதி. பார்க்கவும் \n"
-"மேலும் விவரங்களுக்கு குனு பொது பொதுமக்கள் உரிமம். \n"
-"\n"
-"நீங்கள் குனு பொது பொதுமக்கள் உரிமத்தின் நகலைப் பெற்றிருக்க வேண்டும் \n"
-"இந்த திட்டத்துடன்; இல்லையென்றால், இலவச மென்பொருளுக்கு எழுதவும் \n"
-"அறக்கட்டளை, இன்க்., 51 பிராங்க்ளின் தெரு, ஐந்தாவது தளம், பாச்டன், \n"
-"MA 02110-1301, அமெரிக்கா.\n"
-
-msgid "About CherryTree"
+msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 
-msgid "Tree Summary Information"
-msgstr "மரத்தின் சுருக்கம் செய்தி"
+msgid "A Hierarchical Note Taking Application"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "பணக்கார உரை முனைகளின் எண்ணிக்கை"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "எளிய உரை முனைகளின் எண்ணிக்கை"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "குறியீடு முனைகளின் எண்ணிக்கை"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "படங்களின் எண்ணிக்கை"
+msgid "License"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "LatexBoxes எண்ணிக்கை"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "உட்பொதிக்கப்பட்ட கோப்புகளின் எண்ணிக்கை"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "அட்டவணைகளின் எண்ணிக்கை"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "குறியீடு பெட்டிகளின் எண்ணிக்கை"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Anchors"
-msgstr "அறிவிப்பாளர்களின் எண்ணிக்கை"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of Shared Nodes / Groups"
-msgstr "பகிரப்பட்ட முனைகள் / குழுக்களின் எண்ணிக்கை"
-
-msgid "Latex Text"
-msgstr "லேடெக்ச் உரை"
-
-msgid "Image Size dpi"
-msgstr "படத்தின் அளவு dpi"
-
-msgid "Tutorial"
-msgstr "பயிற்சி"
-
-msgid "Reference"
-msgstr "குறிப்பு"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "LaTeX கணிதம் மற்றும் சமன்பாடுகள் பயிற்சி"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "LaTeX கணித சின்னங்கள் குறிப்பு"
+msgid "Pick a Color"
+msgstr "ஒரு நிறத்தைத் தேர்ந்தெடுங்கள்"
 
 msgid "Image Properties"
 msgstr "பட பண்புகள்"
@@ -703,35 +419,95 @@ msgstr "கிடைமட்டமாக புரட்டவும்"
 msgid "Flip Vertically"
 msgstr "செங்குத்தாக புரட்டவும்"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "அகலம்"
 
 msgid "Height"
 msgstr "உயரம்"
 
-msgid "Plain Text"
-msgstr "சாதாரண எழுத்து"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "தானியங்கி தொடரியல் தனிப்படுத்தல்"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "வகை"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "படப்புள்ளிகள்"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "லேடெக்ச் உரை"
+
+msgid "Tutorial"
+msgstr "பயிற்சி"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "LaTeX கணிதம் மற்றும் சமன்பாடுகள் பயிற்சி"
+
+msgid "Reference"
+msgstr "குறிப்பு"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "LaTeX கணித சின்னங்கள் குறிப்பு"
+
+msgid "Image Size dpi"
+msgstr "படத்தின் அளவு dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "உரை"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "அளவு"
 
-msgid "Show Line Numbers"
-msgstr "வரி எண்களைக் காட்டு"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "பொருந்தும் அடைப்புக்குறிகளை முன்னிலைப்படுத்தவும்"
+msgid "Name"
+msgstr "பெயர்"
 
-msgid "Options"
-msgstr "விருப்பங்கள்"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "அட்டவணையைச் செருகவும்"
 
 msgid "Rows"
 msgstr "வரிசைகள்"
@@ -739,20 +515,86 @@ msgstr "வரிசைகள்"
 msgid "Columns"
 msgstr "நெடுவரிசைகள்"
 
-msgid "Default Width"
-msgstr "இயல்புநிலை அகலம்"
+msgid "Min Width"
+msgstr ""
 
-msgid "Table Size"
-msgstr "அட்டவணை அளவு"
-
-msgid "Column Properties"
-msgstr "நெடுவரிசை பண்புகள்"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "இலகுரக இடைமுகம் (பெரிய அட்டவணைகளுக்கு மிக வேகமாக)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "CSV கோப்பிலிருந்து இறக்குமதி செய்"
+
+msgid "Edit Table Properties"
+msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "அட்டவணை"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "வலது"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "அழி"
@@ -760,38 +602,77 @@ msgstr "அழி"
 msgid "Reset"
 msgstr "மீட்டமை"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"முனை பண்புகளில் அமைக்கப்பட்ட விலக்குகள் காரணமாக குறைந்தது ஒரு முனை தவிர்க்கப்பட்டது.\n"
+"அனைத்து விலக்குகளையும் நீக்க, இந்த மெனுவைப் பயன்படுத்தவும்:\n"
+"தேடல் -> தேடலில் இருந்து அனைத்து விலக்குகளையும் நீக்கு"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "முனை பெயர்"
+
+msgid "Line"
+msgstr "வரி"
+
+msgid "Line Content"
+msgstr "வரி உள்ளடக்கம்"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "பல முனைகளில் மாற்றவும்"
+
+msgid "Replace in Current Node"
+msgstr "தற்போதைய முனையில் மாற்றவும்"
+
+msgid "Search in Multiple Nodes"
+msgstr "பல முனைகளில் தேடவும்"
+
+msgid "Search in Current Node"
+msgstr "தற்போதைய முனையில் தேடவும்"
+
 msgid "Search for"
 msgstr "தேட வேண்டிய சொல்"
 
 msgid "Replace with"
 msgstr "இதனுடன் மாற்று"
 
-msgid "Replace in Link Targets"
-msgstr "இணைப்பு இலக்குகளில் மாற்று"
-
-msgid "Replace options"
-msgstr "மாற்று விருப்பங்கள்"
+msgid "Search options"
+msgstr "தேடல் விருப்பங்கள்"
 
 msgid "Match Case"
 msgstr "எழுத்து வகையைப் பொருத்து"
 
-msgid "Regular Expression"
-msgstr "வழக்கமான வெளிப்பாடு"
-
 msgid "Online Manual"
 msgstr "ஆன்லைன் கையேடு"
-
-msgid "Accent Insensitive"
-msgstr "உச்சரிப்பு புறக்கணிப்பு"
-
-msgid "Override Exclusions"
-msgstr "விலக்குகளை மீறுக"
 
 msgid "Whole Word"
 msgstr "முழு சொல்"
 
 msgid "Start Word"
 msgstr "சொல்லைத் தொடங்கு"
+
+msgid "Accent Insensitive"
+msgstr "உச்சரிப்பு புறக்கணிப்பு"
+
+msgid "Override Exclusions"
+msgstr "விலக்குகளை மீறுக"
 
 msgid "More Words, Exact Match"
 msgstr "பல சொற்கள், முழு பொருத்தம்"
@@ -817,6 +698,9 @@ msgstr "தேர்விலிருந்து முதலாவது"
 msgid "First in All Range"
 msgstr "முழு எல்லையிலும் முதலாவது"
 
+msgid "Time filter"
+msgstr "நேர வடிகட்டி"
+
 msgid "Node Created After"
 msgstr "பிறகு உருவாக்கப்பட்ட முனை"
 
@@ -829,8 +713,8 @@ msgstr "பிறகு மாற்றப்பட்ட முனை"
 msgid "Node Modified Before"
 msgstr "முன்பாக மாற்றப்பட்ட முனை"
 
-msgid "Time filter"
-msgstr "நேர வடிகட்டி"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "முனை உள்ளடக்கம்"
@@ -838,14 +722,17 @@ msgstr "முனை உள்ளடக்கம்"
 msgid "Node Name and Tags"
 msgstr "முனை பெயர் மற்றும் குறிச்சொற்கள்"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனை மற்றும் துணை முனைகள் மட்டும்"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "மறுநிகழ்வு தேடல்/மாற்று உரையாடலைக் காட்டு"
 
-msgid "Search options"
-msgstr "தேடல் விருப்பங்கள்"
+msgid "Replace in Link Targets"
+msgstr "இணைப்பு இலக்குகளில் மாற்று"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -854,37 +741,22 @@ msgstr ""
 "மாற்று புலம் காலியாக உள்ளது: காணப்பட்ட அனைத்து நிகழ்வுகளும் நீக்கப்படும்.\n"
 "தொடர வேண்டுமா?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"முனை பண்புகளில் அமைக்கப்பட்ட விலக்குகள் காரணமாக குறைந்தது ஒரு முனை தவிர்க்கப்பட்டது.\n"
-"அனைத்து விலக்குகளையும் நீக்க, இந்த மெனுவைப் பயன்படுத்தவும்:\n"
-"தேடல் -> தேடலில் இருந்து அனைத்து விலக்குகளையும் நீக்கு"
+msgid "Matches"
+msgstr "பொருத்தங்கள்"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>'%s' வடிவத்தைக் காணவில்லை</b>"
+
+msgid "Close"
+msgstr "மூடு"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "மறை ('%s' மூலம் மீட்டெடு)"
 
-msgid "Node Name"
-msgstr "முனை பெயர்"
-
-msgid "Line"
-msgstr "வரி"
-
-msgid "Line Content"
-msgstr "வரி உள்ளடக்கம்"
-
-msgid "Hide"
-msgstr "மறை"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "சமீபத்திய தேடல்/மாற்றை மீண்டும் செய்"
-
-msgid "Close"
-msgstr "மூடு"
 
 msgid "Find Previous"
 msgstr "முந்தையதைத் தேடு"
@@ -898,44 +770,79 @@ msgstr "மாற்று"
 msgid "Undo"
 msgstr "செயல்தவிர்"
 
-msgid "Remove"
-msgstr "அகற்று"
-
-msgid "Remove User Colour from Palette"
-msgstr "வண்ணப் பலகையில் இருந்து பயனர் நிறத்தை நீக்கு"
-
-msgid "Colour"
-msgstr "நிறம்"
-
-msgid "More"
-msgstr "மேலும்"
-
-msgid "Less"
-msgstr "குறைவு"
-
 msgid "Question"
 msgstr "கேள்வி"
 
 msgid "Info"
 msgstr "தகவல்"
 
+msgid "Warning"
+msgstr "எச்சரிக்கை"
+
 msgid "Error"
 msgstr "பிழை"
 
+msgid "The Current Document was Updated."
+msgstr "தற்போதைய ஆவணம் புதுப்பிக்கப்பட்டது."
+
+msgid "Do you want to Save the Changes?"
+msgstr "மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "கடவுச்சொல்"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "கடவுச்சொல் புலங்கள் நிரப்பப்பட வேண்டும்."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "செருகப்பட்ட இரண்டு கடவுச்சொற்கள் பொருந்தவில்லை."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "அகற்று"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "கோப்பைத் தேர்ந்தெடு"
-
-msgid "Open"
-msgstr "திற"
 
 msgid "Select Folder"
 msgstr "கோப்புறையைத் தேர்ந்தெடு"
 
 msgid "Save File as"
 msgstr "கோப்பை சேமி"
-
-msgid "Save To Folder"
-msgstr "கோப்புறையில் சேமிக்கவும்"
 
 msgid "To WebSite"
 msgstr "இணையத்தளத்திற்கு"
@@ -952,21 +859,54 @@ msgstr "முனைக்கு"
 msgid "Anchor Name (optional)"
 msgstr "ஆங்கர் பெயர் (விரும்பினால்)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனையில் ஆங்கர்கள் இல்லை."
 
 msgid "Choose Existing Anchor"
 msgstr "ஏற்கனவே உள்ள நங்கூரத்தைத் தேர்ந்தெடுக்கவும்"
 
-msgid "Anchor Name"
-msgstr "ஆங்கர் பெயர்"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "'%s' பேட்டர்ன் கிடைக்கவில்லை"
 
+msgid "Command Palette"
+msgstr "கட்டளை தட்டு"
+
+msgid "Quick Node Selection"
+msgstr "விரைவான முனை தேர்வு"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "பாதை"
+
 msgid "Bold"
 msgstr "தடிமான"
+
+msgid "Italic"
+msgstr "சாய்வெழுத்து"
+
+msgid "Underline"
+msgstr "அடிக்கோடு"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "தேர்ந்தெடுக்கப்பட்ட வண்ணத்தைப் பயன்படுத்தவும்"
@@ -974,17 +914,14 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட வண்ண�
 msgid "Use Selected Icon"
 msgstr "தேர்ந்தெடுக்கப்பட்ட ஐகானைப் பயன்படுத்தவும்"
 
-msgid "Rich Text"
-msgstr "பணக்கார உரை"
-
-msgid "Node Type"
-msgstr "முனை வகை"
+msgid "Select Node Icon"
+msgstr "முனை ஐகானைத் தேர்ந்தெடுக்கவும்"
 
 msgid "Tags for Searching"
 msgstr "தேடலுக்கான குறிச்சொற்கள்"
 
-msgid "Exclude from Searches"
-msgstr "தேடல்களிலிருந்து விலக்கு"
+msgid "Choose Existing Tag"
+msgstr "ஏற்கனவே உள்ள குறிச்சொல்லைத் தேர்ந்தெடுக்கவும்"
 
 msgid "This Node"
 msgstr "இந்த முனை"
@@ -992,26 +929,42 @@ msgstr "இந்த முனை"
 msgid "The Subnodes"
 msgstr "துணை முனைகள்"
 
+msgid "Exclude from Searches"
+msgstr "தேடல்களிலிருந்து விலக்கு"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "படிக்க மட்டும்"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "தனித்துவமான அடையாளம்"
 
-msgid "Shared Nodes Group"
-msgstr "பகிரப்பட்ட முனைகள் குழு"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "ஏற்கனவே உள்ள குறிச்சொல்லைத் தேர்ந்தெடுக்கவும்"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "குறிச்சொல் பெயர்"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "முனை ஐகானைத் தேர்ந்தெடுக்கவும்"
-
-msgid "Pick a Color"
-msgstr "ஒரு நிறத்தைத் தேர்ந்தெடுங்கள்"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "சம்பந்தப்பட்ட முனைகள்"
@@ -1040,8 +993,179 @@ msgstr "புதிய பக்கத்தில் புதிய முன
 msgid "Single File"
 msgstr "ஒற்றை கோப்பு"
 
+msgid "Tree Summary Information"
+msgstr "மரத்தின் சுருக்கம் செய்தி"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "படங்களின் எண்ணிக்கை"
+
+msgid "Number of LatexBoxes"
+msgstr "LatexBoxes எண்ணிக்கை"
+
+msgid "Number of Embedded Files"
+msgstr "உட்பொதிக்கப்பட்ட கோப்புகளின் எண்ணிக்கை"
+
+msgid "Number of Tables"
+msgstr "அட்டவணைகளின் எண்ணிக்கை"
+
+msgid "Number of Anchors"
+msgstr "அறிவிப்பாளர்களின் எண்ணிக்கை"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "அளவு மாற்றம்"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "குறியெண்"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1078,39 +1202,27 @@ msgstr "இயங்கக்கூடிய 'dvipng' ஐ அணுக முட
 msgid "Downloading"
 msgstr "பதிவிறக்கவும்"
 
+msgid "HTML Document"
+msgstr "HTML ஆவணம்"
+
+msgid "Markdown Document"
+msgstr "Markdown ஆவணம்"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "பட்டியலில் இருந்து நீக்கு"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "பாதை %s இல்லை"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "அண்மைக் கால செர்ரிமர ஆவணத்தைத் திறக்கவும்"
-
-msgid "_Hide"
-msgstr "_மறை"
-
-msgid "_Quit"
-msgstr "_விடு"
-
-msgid "Hide the Window"
-msgstr "சாளரத்தை மறை"
-
-msgid "Quit the Application"
-msgstr "விண்ணப்பத்திலிருந்து வெளியேறு"
-
-msgid "Spell Check"
-msgstr "எழுத்துப்பிழை சரிபார்ப்பு"
-
-msgid "Word Count"
-msgstr "சொல் எண்ணிக்கை"
-
-msgid "Date Created"
-msgstr "உருவாக்கப்பட்ட தேதி"
-
-msgid "Date Modified"
-msgstr "தேதி மாற்றப்பட்டது"
-
-msgid "Subnodes"
-msgstr "துணை முனைகள்"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1122,20 +1234,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "மூல மர முனை இனி கிடைக்காது."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "பட்டியல்பட்டியைக் காட்டு:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" என்பது செர்ரிமர கோப்பு அல்ல"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"செர்ரிமர பாதையை அலசுவதில் பிழை: \n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "கடைசி காப்புப்பிரதியைத் திறக்க விரும்புகிறீர்களா?"
@@ -1147,10 +1268,23 @@ msgstr "காப்புப் பிரதி தரவிலிருந்�
 msgid "No node named '%s' found."
 msgstr "'%s' என்ற பெயரில் எந்த முனையும் இல்லை."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "தற்காலிக கோப்புகள் உருவாக்கப்பட்டு வெளிப்புற பயன்பாடுகளுடன் திறக்கப்பட்டன."
 
-msgid "Quit the External Applications Before Quit CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
 msgstr "செர்ரி மரத்திலிருந்து வெளியேறும் முன் வெளிப்புற பயன்பாடுகளை விட்டு வெளியேறவும்."
 
 msgid "Did you Quit the External Applications?"
@@ -1163,26 +1297,12 @@ msgstr "சேமிக்க முடியாது: \"%s\" படிக்�
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "CT* கோப்பிற்கு வெளிப்புறப் புதுப்பித்தலுக்குப் பிறகு ஆவணம் மீண்டும் ஏற்றப்பட்டது."
 
-msgid "Copy Selection or All"
-msgstr "நகல் தேர்வு அல்லது அனைத்தும்"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "ஒட்டு"
-
-msgid "Menu"
-msgstr "பட்டி"
-
-msgid "Remove from list"
-msgstr "பட்டியலில் இருந்து நீக்கு"
-
-msgid "No recent documents"
-msgstr "சமீபத்திய ஆவணங்கள் இல்லை"
-
-msgid "Bookmarks"
-msgstr "புத்தகக்குறிகள்"
-
-msgid "No bookmarks"
-msgstr "புத்தகக்குறிகள் இல்லை"
+msgid "Toolbar"
+msgstr "கருவிப்பட்டை"
 
 msgid "_File"
 msgstr "கோப்பு (_F)"
@@ -1208,9 +1328,6 @@ msgstr "தேடல் (_S)"
 msgid "_View"
 msgstr "காட்சி (_V)"
 
-msgid "_Bookmarks"
-msgstr "புத்தக்குறிகள்"
-
 msgid "_Help"
 msgstr "உதவி (_H)"
 
@@ -1220,11 +1337,11 @@ msgstr "_தேதி முனையைச் செருகவும்"
 msgid "Node _Move"
 msgstr "முனை நகர்த்து"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "முனைகள் வரிசை"
-
-msgid "B_ookmarks"
-msgstr "புத்தக்குறிகள்"
 
 msgid "_Import"
 msgstr "இறக்குமதி"
@@ -1237,6 +1354,9 @@ msgstr "விருப்பங்கள்"
 
 msgid "_Recent Documents"
 msgstr "அண்மைகால ஆவணங்கள்"
+
+msgid "Open a Recent Morello Document"
+msgstr "அண்மைக் கால செர்ரிமர ஆவணத்தைத் திறக்கவும்"
 
 msgid "C_hange Case"
 msgstr "வழக்கு மாற்று"
@@ -1265,11 +1385,14 @@ msgstr "மாற்று (_R)"
 msgid "Ro_w"
 msgstr "வரிசை"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr ""
+
 msgid "_Table"
 msgstr "அட்டவணை"
-
-msgid "_CodeBox"
-msgstr "குறியீட்டுப்பெட்டி"
 
 msgid "File"
 msgstr "கோப்பு"
@@ -1277,20 +1400,14 @@ msgstr "கோப்பு"
 msgid "_New Instance..."
 msgstr "புதிய நிகழ்வு..."
 
-msgid "Start a New Instance of CherryTree"
+msgid "Start a New Instance of Morello"
 msgstr "செர்ரிமரத்தின் புதிய நிகழ்வைத் தொடங்கவும்"
 
 msgid "_Open File..."
 msgstr "கோப்பைத் திற..."
 
-msgid "Open a CherryTree File"
+msgid "Open a Morello File"
 msgstr "செர்ரிமர கோப்பைத் திறக்கவும்"
-
-msgid "Open Fo_lder..."
-msgstr "கோப்புறையைத் திற..."
-
-msgid "Open a CherryTree Folder"
-msgstr "செர்ரிமர கோப்புறையைத் திறக்கவும்"
 
 msgid "_Save"
 msgstr "_சேமி"
@@ -1346,11 +1463,11 @@ msgstr "ஆவணப் பாதையை _இடைநிலைப்பலக
 msgid "Copy Document Path to Clipboard"
 msgstr "ஆவணப் பாதையை இடைநிலைப்பலகைக்கு நகலெடு"
 
-msgid "E_xit CherryTree"
-msgstr "செர்ரிமரத்தை _வெளியேறு"
+msgid "_Quit"
+msgstr "_விடு"
 
-msgid "Exit from CherryTree"
-msgstr "செர்ரிமரத்திலிருந்து வெளியேறு"
+msgid "Quit the Application"
+msgstr "விண்ணப்பத்திலிருந்து வெளியேறு"
 
 msgid "Edit/Insert"
 msgstr "திருத்து/செருகு"
@@ -1385,9 +1502,6 @@ msgstr "அட்டவணையைச் செருகு..."
 msgid "Insert a Table"
 msgstr "ஒரு அட்டவணையைச் செருகவும்"
 
-msgid "Insert _CodeBox..."
-msgstr "குறியீட்டுப்பெட்டியைச் செருகு..."
-
 msgid "Insert _File..."
 msgstr "கோப்பைச் செருகு..."
 
@@ -1405,6 +1519,18 @@ msgstr "நங்கூரத்தைச் செருகு..."
 
 msgid "Insert an Anchor"
 msgstr "ஒரு நங்கூரத்தைச் செருகவும்"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "பொருளடக்கம் மற்றும் தலைப்பு சுருக்கிகளைச் செருகு..."
@@ -1424,11 +1550,14 @@ msgstr "சிறப்பு எழுத்தைச் செருகு..."
 msgid "Insert a Special Character"
 msgstr "ஒரு சிறப்பு எழுத்தைச் செருகவும்"
 
-msgid "Insert _Horizontal Rule"
-msgstr "கிடைமட்ட கோட்டைக் காட்டு"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "கிடைமட்ட கோட்டைச் செருகவும்"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "தேர்ந்தெடுத்த/சொல்லின் சிறிய எழுத்து"
@@ -1447,6 +1576,21 @@ msgstr "தேர்ந்தெடுத்த/சொல்லின் எழ�
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "தேர்ந்தெடுத்த உரையின்/அடிப்படைச் சொல்லின் எழுத்துருவை நிலைமாற்று"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "ஒட்டு"
 
 msgid "Cu_t as Plain Text"
 msgstr "எளிய உரையாக வெட்டு"
@@ -1625,6 +1769,24 @@ msgstr "வரிசைகளை _ஏறுமுகமாக வரிசைப
 msgid "Sort all the Rows Ascending"
 msgstr "அனைத்து வரிசைகளையும் ஏறுமுகமாக வரிசைப்படுத்து"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "_அட்டவணை பண்புகளைத் திருத்து..."
 
@@ -1636,78 +1798,6 @@ msgstr "_டேபிள் ஏற்றுமதி..."
 
 msgid "Export Table as CSV File"
 msgstr "அட்டவணையை CSV கோப்பாக ஏற்றுமதி செய்"
-
-msgid "Change CodeBox _Properties..."
-msgstr "குறியீட்டுப்பெட்டி பண்புகளை மாற்று..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "குறியீட்டுப்பெட்டியின் பண்புகளைத் திருத்து"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "குறியீட்டுப்பெட்டி உரை கோப்பிலிருந்து _ஏற்று..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "குறியீட்டுப்பெட்டி உள்ளடக்கத்தை உரை கோப்பிலிருந்து ஏற்று"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "குறியீட்டுப்பெட்டி உரை கோப்பிற்கு _சேமி..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "குறியீட்டுப்பெட்டி உள்ளடக்கத்தை உரை கோப்பிற்கு சேமி"
-
-msgid "C_ut CodeBox"
-msgstr "குறியீட்டுப்பெட்டியை வெட்டு"
-
-msgid "Cut the Selected CodeBox"
-msgstr "தேர்ந்தெடுக்கப்பட்ட குறியீட்டுப்பெட்டியை வெட்டு"
-
-msgid "_Copy CodeBox"
-msgstr "குறியீட்டுப்பெட்டியை நகலெடு"
-
-msgid "Copy the Selected CodeBox"
-msgstr "தேர்ந்தெடுக்கப்பட்ட குறியீட்டுப்பெட்டியை நகலெடு"
-
-msgid "_Copy CodeBox Content"
-msgstr "குறியீட்டுப்பெட்டி உள்ளடக்கத்தை நகலெடு"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "தேர்ந்தெடுக்கப்பட்ட குறியீட்டுப்பெட்டியின் உள்ளடக்கத்தை நகலெடு"
-
-msgid "_Delete CodeBox"
-msgstr "குறியீட்டுப்பெட்டியை நீக்கு"
-
-msgid "Delete the Selected CodeBox"
-msgstr "தேர்ந்தெடுக்கப்பட்ட குறியீட்டுப்பெட்டியை நீக்கவும்"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "குறியீட்டுப்பெட்டி வைத்த உள்ளடக்கத்தை நீக்கவும்"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "தேர்ந்தெடுக்கப்பட்ட குறியீட்டுப்பெட்டியை நீக்கவும் ஆனால் அதன் உள்ளடக்கத்தை வைத்திருங்கள்"
-
-msgid "Increase CodeBox Width"
-msgstr "குறியீட்டுப்பெட்டி அகலத்தை அதிகரி"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "குறியீட்டுப்பெட்டியின் அகலத்தை அதிகரிக்கவும்"
-
-msgid "Decrease CodeBox Width"
-msgstr "குறியீட்டுப்பெட்டி அகலத்தைக் குறைக்கவும்"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "குறியீட்டுப்பெட்டியின் அகலத்தைக் குறைக்கவும்"
-
-msgid "Increase CodeBox Height"
-msgstr "குறியீட்டுப்பெட்டி உயரத்தை அதிகரிக்கவும்"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "குறியீட்டுப்பெட்டியின் உயரத்தை அதிகரிக்கவும்"
-
-msgid "Decrease CodeBox Height"
-msgstr "குறியீட்டுப்பெட்டி உயரத்தைக் குறைக்கவும்"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "குறியீட்டுப்பெட்டியின் உயரத்தைக் குறைக்கவும்"
 
 msgid "Format"
 msgstr "வடிவம்"
@@ -1729,6 +1819,12 @@ msgstr "வடிவமைப்பை அகற்று"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "தேர்ந்தெடுக்கப்பட்ட உரையிலிருந்து வடிவமைப்பை அகற்றவும்"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "உரை வண்ண முன்பக்கம்"
@@ -1901,41 +1997,26 @@ msgstr "எழுத்துப்பிழை சரிபார்ப்ப�
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "எழுத்துப்பிழை சரிபார்ப்பை இயக்கு/முடக்கு என்பதை நிலைமாற்றவும்"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "_VIM பயன்முறையை இயக்கு/முடக்கு"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "VIM பயன்முறையை இயக்கு/முடக்கு என்பதை நிலைமாற்றவும்"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "பின் இடைவெளிகள் உரி"
-
-msgid "Strip Trailing Spaces"
-msgstr "பின் இடைவெளிகள் உரி"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "தாவல்களை இடைவெளிகளுடன் மாற்றவும்"
-
-msgid "Replace Tabs with Spaces"
-msgstr "தாவல்களை இடைவெளிகளுடன் மாற்றவும்"
-
 msgid "_Command Palette..."
 msgstr "கட்டளை தட்டு..."
 
-msgid "Command Palette"
-msgstr "கட்டளை தட்டு"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "குறியீடு அனைத்தையும் இயக்கவும்"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "அனைத்து குறியீட்டையும் குறியீடுபெட்டி அல்லது நோடில் இயக்கவும்"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "குறியீடு வரி அல்லது தேர்வை இயக்கவும்"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "நடப்பு வரி அல்லது தேர்ந்தெடுக்கப்பட்ட உரையிலிருந்து குறியீட்டை இயக்கவும்"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "மரம்"
@@ -1976,12 +2057,6 @@ msgstr "நகல் முனை _மற்றும் துணை முன�
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனை மற்றும் துணை முனைகளை நகலெடுக்கவும்"
 
-msgid "_Create Shared Node"
-msgstr "பகிரப்பட்ட முனையை உருவாக்கவும்"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் அதே தரவைப் பகிரும் புதிய முனையை உருவாக்கவும்"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "நகல் முனை மற்றும் S_ubnodes"
 
@@ -2012,24 +2087,6 @@ msgstr ""
 "தேர்ந்தெடுக்கப்பட்ட முனையின் கீழ் இன்றைய தேதிக்கான படிநிலை ஆண்டு/மாதம்/நாள் கொண்ட ஒரு "
 "முனையைச் செருகவும்"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "மரத்தின் வேரின் கீழ் T_omorrow இன் முனையைச் செருகவும்"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr ""
-"மரத்தின் வேரின் கீழ் நாளைக்கான படிநிலை ஆண்டு/மாதம்/நாள் கொண்ட ஒரு முனையைச் செருகவும்"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் கீழ் Tomorro_w இன் முனையைச் செருகவும்"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"தேர்ந்தெடுக்கப்பட்ட முனையின் கீழ் நாளைக்கான படிநிலை ஆண்டு/மாதம்/நாள் கொண்ட ஒரு முனையைச் "
-"செருகவும்"
-
 msgid "C_hange Node Properties..."
 msgstr "C_hange முனை பண்புகள்..."
 
@@ -2042,36 +2099,41 @@ msgstr "நிலைமாற்று _படிக்க மட்டும்
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் படிக்க மட்டும் பண்பை மாற்றவும்"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Node க்கான Cop_y இணைப்பு"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனைக்கான இணைப்பை இடைநிலைப்பலகைக்கு நகலெடு"
 
-msgid "Children _Inherit Syntax"
-msgstr "குழந்தைகள் மரபுரிமை தொடரியல்"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"தேர்ந்தெடுக்கப்பட்ட முனையின் குழந்தைகள் தொடரியல் சிறப்பம்சத்தை பெற்றோரின் தொடரியல் "
-"சிறப்பம்சமாக மாற்றவும்"
 
-msgid "_Handle Bookmarks..."
-msgstr "புத்தக்குறிகளைக் கையாளவும்..."
-
-msgid "Add to Boo_kmarks"
-msgstr "புத்தக்குறிகளில் சேர்க்கவும்"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "புத்தக்குறிகள் பட்டியலில் தற்போதைய முனையைச் சேர்க்கவும்"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Boo_kmarks இலிருந்து அகற்று"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "புத்தக்குறிகள் பட்டியலில் இருந்து தற்போதைய முனையை அகற்றவும்"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "அனைத்து முனைகளையும் விரிவாக்கு"
@@ -2151,9 +2213,6 @@ msgstr "கண்டுபிடி/மாற்று"
 msgid "_Quick Node Selection..."
 msgstr "_விரைவான முனை தேர்வு..."
 
-msgid "Quick Node Selection"
-msgstr "விரைவான முனை தேர்வு"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "முனைகள் பெயர்கள் மற்றும் குறிச்சொற்களில் கண்டறியவும்..."
 
@@ -2220,17 +2279,11 @@ msgstr "காட்டு/மறை _Tree Explorer"
 msgid "Toggle Show/Hide Tree"
 msgstr "மரத்தைக் காட்டு/மறை என்பதை நிலைமாற்று"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Te_rminal ஐக் காட்டு/மறை"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "டெர்மினலைக் காண்பி/மறை"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "முனை/உரை கவனம் நிலைமாற்று"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "முனை மற்றும் உரை இடையே கவனத்தை மாற்றவும்"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "பட்டியல் பட்டியைக் காட்டு/மறை"
@@ -2256,12 +2309,6 @@ msgstr "குழந்தைகளுக்கு வரிகள் முன�
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "நோட் பெற்றோர் மற்றும் குழந்தைகளுக்கு இடையே உள்ள கோடுகளைக் காண்பி/மறைத்தல்"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "முனையின் பெயரைக் காட்டு/மறை _தலைப்பு"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "முனை பெயர் தலைப்பைக் காண்பி/மறை"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "மரம்/உரை கவனம் மாற்று"
 
@@ -2280,63 +2327,20 @@ msgstr "_ கருவிப்பட்டி ஐகான்களின் �
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "கருவிப்பட்டி ஐகான்களின் அளவைக் குறைக்கவும்"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "முனை பெயர் தலைப்பில் மேலும் கடைசியாக _பார்த்த முனைகள்"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr ""
-"முனையின் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகளின் எண்ணிக்கையை அதிகரிக்கவும்"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "L_ess முனையின் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகள்"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "முனையின் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகளின் எண்ணிக்கையைக் குறைக்கவும்"
-
 msgid "Full Screen _On/Off"
 msgstr "முழுத்திரை ஆன்/ஆஃப்"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "முழுத் திரையை ஆன்/ஆஃப் செய்"
 
-msgid "_Always On Top On/Off"
-msgstr "_எப்போதும் டாப் ஆன்/ஆஃப்"
-
-msgid "Always On Top On/Off"
-msgstr "எப்போதும் டாப் ஆன்/ஆஃப்"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "தலைப்பு பட்டியில் பட்டியல் பட்டியை முடக்கவும்"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "தலைப்பு பட்டியில் பட்டியல் பட்டியை வைக்க வேண்டாம்"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "தலைப்பு பட்டியில் பட்டியல் பட்டியை இயக்கவும்"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "தலைப்பு பட்டியில் பட்டியல் பட்டியை வைக்கவும்"
-
 msgid "Import"
 msgstr "இறக்குமதி"
 
-msgid "From _CherryTree File"
+msgid "From _Morello File"
 msgstr "செர்ரிமர கோப்பிலிருந்து"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
+msgid "Add Nodes of a Morello File to the Current Tree"
 msgstr "தற்போதைய மரத்தில் செர்ரிமர கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _CherryTree Folder"
-msgstr "செர்ரிமர கோப்புறையிலிருந்து"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "தற்போதைய மரத்தில் செர்ரிமர கோப்புறையின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _Indented List File"
-msgstr "உள்தள்ளல் பட்டியல் கோப்பிலிருந்து"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "உள்தள்ளப்பட்ட பட்டியல் கோப்பிலிருந்து தற்போதைய மரத்தில் முனைகளைச் சேர்க்கவும்"
 
 msgid "From _Plain Text File"
 msgstr "எளிய உரை கோப்பிலிருந்து"
@@ -2374,60 +2378,6 @@ msgstr "குறைகுறி கோப்புகளின் கோப்�
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "குறைகுறி கோப்புகளின் கோப்புறையிலிருந்து தற்போதைய மரத்தில் முனைகளைச் சேர்க்கவும்"
 
-msgid "From _Gnote Folder"
-msgstr "_Gnote கோப்புறையிலிருந்து"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "தற்போதைய மரத்தில் ஒரு க்னோட் கோப்புறையின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _KeepNote Folder"
-msgstr "_KeepNote கோப்புறையிலிருந்து"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "தற்போதைய மரத்தில் கீப்நோட் கோப்புறையின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _Leo File"
-msgstr "_லியோ கோப்பிலிருந்து"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "தற்போதைய மரத்தில் லியோ கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _Mempad File"
-msgstr "_Mempad கோப்பிலிருந்து"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "தற்போதைய மரத்தில் ஒரு மெம்பேட் கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _NoteCase HTML File"
-msgstr "_NoteCase HTML கோப்பிலிருந்து"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "தற்போதைய மரத்தில் நோட்கேச் HTML கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _RedNotebook HTML File"
-msgstr "_RedNotebook HTML கோப்பிலிருந்து"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "தற்போதைய மரத்தில் RedNotebook HTML கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From T_omboy Folder"
-msgstr "T_omboy கோப்புறையிலிருந்து"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "தற்போதைய மரத்தில் டாம்பாய் கோப்புறையின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From T_reepad Lite File"
-msgstr "T_reepad லைட் கோப்பிலிருந்து"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "தற்போதைய மரத்தில் ட்ரீபேட் லைட் கோப்பின் முனைகளைச் சேர்க்கவும்"
-
-msgid "From _Zim Folder"
-msgstr "_Zim கோப்புறையிலிருந்து"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "தற்போதைய மரத்தில் சிம் கோப்புறையின் முனைகளைச் சேர்"
-
 msgid "Export"
 msgstr "ஏற்றுமதி"
 
@@ -2449,11 +2399,11 @@ msgstr "எளிய _உரைக்கு ஏற்றுமதி செய�
 msgid "Export to Plain Text"
 msgstr "எளிய உரைக்கு ஏற்றுமதி செய்"
 
-msgid "_Export To CherryTree"
+msgid "_Export To Morello"
 msgstr "செர்ரிமரத்திற்கு ஏற்றுமதி செய்"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "செர்ரிமர கோப்பு அல்லது கோப்புறைக்கு ஏற்றுமதி செய்"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "உதவி"
@@ -2467,31 +2417,25 @@ msgstr "இணையத்தில் புதிய பதிப்பு உ
 msgid "_Website"
 msgstr "இணையதளம்"
 
-msgid "Visit CherryTree's Website"
+msgid "Visit Morello's Website"
 msgstr "செர்ரிமரத்தின் இணையதளத்தைப் பார்வையிடு"
 
 msgid "_Source Code"
 msgstr "மூலக் குறியீடு"
 
-msgid "Browse CherryTree's Source Code Online"
+msgid "Browse Morello's Source Code Online"
 msgstr "செர்ரிமரத்தின் மூலக் குறியீட்டை இணையத்தில் பார்வையிடு"
 
 msgid "_Report a Bug"
 msgstr "பிழையைப் புகாரளி"
 
-msgid "Report a Bug in CherryTree"
+msgid "Report a Bug in Morello"
 msgstr "செர்ரிமரத்தில் உள்ள பிழையைப் புகாரளி"
-
-msgid "_Donate"
-msgstr "நன்கொடை அளி"
-
-msgid "Donate to Support CherryTree"
-msgstr "செர்ரிமரத்திற்கு ஆதரவளிக்க நன்கொடை அளி"
 
 msgid "Online _Manual"
 msgstr "இணையவழி கையேடு"
 
-msgid "CherryTree's Online Manual"
+msgid "Morello's Online Manual"
 msgstr "செர்ரிமரத்தின் இணையவழி கையேடு"
 
 msgid "_About"
@@ -2596,11 +2540,8 @@ msgstr "படத்தை PNG ஆகச் சேமி..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "தேர்ந்தெடுக்கப்பட்ட படத்தை PNG கோப்பாகச் சேமி"
 
-msgid "_Edit Image..."
-msgstr "படத்தைத் திருத்து..."
-
-msgid "Edit the Selected Image"
-msgstr "தேர்ந்தெடுக்கப்பட்ட படத்தைத் திருத்து"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "படத்தை வெட்டு"
@@ -2632,11 +2573,11 @@ msgstr "இணைப்பை நீக்கு"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "படத்துடன் தொடர்புடைய இணைப்பை நீக்கு"
 
-msgid "Show/Hide _CherryTree"
-msgstr "செர்ரிமரத்தைக் காட்டு/மறை"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "செர்ரிமரத்தைக் காட்டுதல்/மறைத்தலை மாற்றுக"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "அடிப்படை இணைப்பைத் திருத்து"
@@ -2662,15 +2603,6 @@ msgstr "இணைப்பை நீக்கு"
 msgid "Delete the Selected Link"
 msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நீக்கு"
 
-msgid "English"
-msgstr "ஆங்கிலம்"
-
-msgid "Text and Code"
-msgstr "உரை மற்றும் நிரல்"
-
-msgid "Plain Text and Code"
-msgstr "சாதாரண உரை மற்றும் நிரல்"
-
 msgid "Tree Explorer"
 msgstr "கிளை அமைப்பு உலாவி"
 
@@ -2680,11 +2612,11 @@ msgstr "தோற்றம்"
 msgid "Interface"
 msgstr "இடைமுகம்"
 
-msgid "Links"
-msgstr "இணைப்புகள்"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "கருவிப்பட்டை"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "விசைப்பலகை குறுக்குவழிகள்"
@@ -2692,98 +2624,318 @@ msgstr "விசைப்பலகை குறுக்குவழிகள�
 msgid "Miscellaneous"
 msgstr "பிற"
 
-msgid "Monospace"
-msgstr "சம-அகல எழுத்துரு"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "நிரல் எழுத்துரு"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "இந்த மாற்றம் செர்ரிமரை மீண்டும் தொடங்கிய பின்னரே செயல்படும்."
 
-msgid "Terminal Font"
-msgstr "முனைய எழுத்துரு"
+msgid "Spell Check"
+msgstr "எழுத்துப்பிழை சரிபார்ப்பு"
 
-msgid "Tree Font"
-msgstr "கிளை அமைப்பு எழுத்துரு"
+msgid "Enable Spell Check"
+msgstr "எழுத்துப்பிழை சரிபார்ப்பை செயல்படுத்து"
+
+msgid "Spell Check Language"
+msgstr "எழுத்துப்பிழை சரிபார்ப்பு மொழி"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "நேர முத்திரை வடிவம்"
 
 msgid "Reset to Default"
 msgstr "இயல்புநிலைக்கு மீட்டமை"
 
-msgid "Fonts"
-msgstr "எழுத்துருக்கள்"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "நிலைப்பட்டியில் சொல் எண்ணிக்கையைச் செயல்படுத்தவும்"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "சாளரத் தலைப்பில் ஆவணக் கோப்பகத்தைக் காட்டவும்"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "முனைப் பெயர் தலைப்பில் முழுப் பாதையைக் காட்டவும்"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "பட்டிப்பட்டியில் தனிப்பட்ட புத்தக்குறி பட்டி"
-
-msgid "Menubar in Titlebar"
-msgstr "தலைப்புப்பட்டியில் பட்டிப்பட்டி"
-
-msgid "Toolbar Icons Size"
-msgstr "கருவிப்பட்டை சின்னங்களின் அளவு"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "முனைப் பெயர் தலைப்பில் கடைசியாகப் பார்வையிட்ட முனைகள்"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "உருள் பட்டை ஸ்லைடரின் குறைந்தபட்ச அளவு (0 = கணினி இயல்புநிலை)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "உருள் பட்டை உரைத் திருத்தியின் மீது அமைகிறது"
-
-msgid "System Default"
-msgstr "கணினி இயல்புநிலை"
-
-msgid "Yes"
-msgstr "ஆம்"
-
-msgid "No"
-msgstr "இல்லை"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "சுட்டியை நகர்த்தும்போது குறிப்புகளைக் காட்டவும்"
-
-msgid "Menus"
-msgstr "பட்டிகள்"
-
-msgid "Max Search Results per Page"
-msgstr "ஒரு பக்கத்திற்கான அதிகஅளவு தேடல் முடிவுகள்"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "அமர்வுகளுக்கு இடையே தேடல்/மாற்றுதல் வரலாற்றைச் சேமிக்கவும்"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "தனிப்பயன் இணைய இணைப்புச் செயல்பாடு"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "தனிப்பயன் கோப்பு இணைப்புச் செயல்பாடு"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "தனிப்பயன் கோப்பக இணைப்புச் செயல்பாடு"
-
-msgid "Custom Actions"
-msgstr "தனிப்பயன் செயல்பாடுகள்"
-
-msgid "Colors"
-msgstr "நிறங்கள்"
-
-msgid "Double Click for Link Action"
-msgstr "இணைப்புச் செயல்பாட்டிற்கு இருமுறை கிளிக் செய்யவும்"
-
-msgid "Underline Links"
-msgstr "இணைப்புகளுக்கு அடிக்கோடிடவும்"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "கோப்புகள் மற்றும் கோப்பகங்களுக்குச் சார்புப் பாதைகளைப் பயன்படுத்தவும்"
 
-msgid "Anchor Size"
-msgstr "நங்கூரத்தின் அளவு"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "சிறப்பு மேற்கோள் குறிகளைத் தானாக மாற்றியமைப்பதைச் செயல்படுத்தவும்"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "குறியீடுகளைத் தானாக மாற்றியமைப்பதைச் செயல்படுத்தவும்"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "தானாக மாற்றியமைக்க ஆதரிக்கப்படும் குறியீடுகள்"
+
+msgid "Only at the Start of the Line"
+msgstr "வரியின் தொடக்கத்தில் மட்டும்"
+
+msgid "Default Text Nodes Icons"
+msgstr "இயல்புநிலை உரை முனைச் சின்னங்கள்"
+
+msgid "Use Different Cherries per Level"
+msgstr "ஒவ்வொரு நிலைக்கும் வெவ்வேறு சின்னங்களைப் பயன்படுத்து"
+
+msgid "No Icon"
+msgstr "சின்னம் இல்லை"
+
+msgid "Fonts"
+msgstr "எழுத்துருக்கள்"
+
+msgid "Monospace"
+msgstr "சம-அகல எழுத்துரு"
+
+msgid "Toolbar Icons Size"
+msgstr "கருவிப்பட்டை சின்னங்களின் அளவு"
+
+msgid "Saving"
+msgstr "சேமித்தல்"
+
+msgid "Autosave Every"
+msgstr "ஒவ்வொன்றையும் தானாகச் சேமி"
+
+msgid "Minutes"
+msgstr "நிமிடங்கள்"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "சேமிப்பதற்கு முன் காப்புப் பிரதியை உருவாக்கவும்"
+
+msgid "Number of Backups to Keep"
+msgstr "வைத்திருக்க வேண்டிய காப்புப் பிரதிகளின் எண்ணிக்கை"
+
+msgid "Custom Backup Directory"
+msgstr "தனிப்பயன் காப்புப் பிரதி அடைவு"
+
+msgid "Reload Document From Last Session"
+msgstr "கடைசி அமர்விலிருந்து ஆவணத்தை மீண்டும் ஏற்றவும்"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "பிழைத்திருத்தப் பதிவை இயக்கவும்"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "மொழி"
+
+msgid "Arabic"
+msgstr "அரபு"
+
+msgid "Armenian"
+msgstr "ஆர்மீனியன்"
+
+msgid "Bulgarian"
+msgstr "பல்கேரியன்"
+
+msgid "Chinese Simplified"
+msgstr "சீன எளிமைப்படுத்தப்பட்டது"
+
+msgid "Chinese Traditional"
+msgstr "சீன பாரம்பரிய"
+
+msgid "Croatian"
+msgstr "குரோசியன்"
+
+msgid "Czech"
+msgstr "செக்"
+
+msgid "Dutch"
+msgstr "டச்சு"
+
+msgid "English"
+msgstr "ஆங்கிலம்"
+
+msgid "Persian"
+msgstr "பெர்சியன்"
+
+msgid "Finnish"
+msgstr "பின்னிச்"
+
+msgid "French"
+msgstr "பிரஞ்சு"
+
+msgid "German"
+msgstr "செர்மன்"
+
+msgid "Greek"
+msgstr "கிரேக்கம்"
+
+msgid "Hindi India"
+msgstr "இந்தியா அல்ல"
+
+msgid "Hungarian"
+msgstr "அங்கேரியன்"
+
+msgid "Italian"
+msgstr "இத்தாலிய"
+
+msgid "Japanese"
+msgstr "சப்பானியர்கள்"
+
+msgid "Kazakh"
+msgstr "கசாக்"
+
+msgid "Kazakh (Latin)"
+msgstr "கசாக் (லத்தீன்)"
+
+msgid "Korean"
+msgstr "கொரிய"
+
+msgid "Lithuanian"
+msgstr "லிதுவேனியன்"
+
+msgid "Polish"
+msgstr "போலீச்"
+
+msgid "Portuguese"
+msgstr "போர்த்துகீசியம்"
+
+msgid "Portuguese Brazil"
+msgstr "போர்த்துகீசிய பிரேசில்"
+
+msgid "Romanian"
+msgstr "ருமேனிய"
+
+msgid "Russian"
+msgstr "ரச்ய"
+
+msgid "Slovak"
+msgstr "ச்லோவாக்"
+
+msgid "Slovenian"
+msgstr "ச்லோவேனியன்"
+
+msgid "Spanish"
+msgstr "ச்பானிச்"
+
+msgid "Swedish"
+msgstr "ச்வீடிச்"
+
+msgid "Tamil"
+msgstr "தமிழ்"
+
+msgid "Turkish"
+msgstr "துருக்கிய"
+
+msgid "Ukrainian"
+msgstr "உக்ரேனிய"
+
+msgid "System Default"
+msgstr "கணினி இயல்புநிலை"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "இயல்புநிலைக்கு மீட்டமைக்க உறுதியாக உள்ளீர்களா?"
+
+msgid "Scalable Tags"
+msgstr "அளவு மாற்றக்கூடிய குறிச்சொற்கள்"
+
+msgid "Text Color Foreground"
+msgstr "உரையின் முன்-நிறம்"
+
+msgid "Text Color Background"
+msgstr "உரையின் பின்னணி நிறம்"
+
+msgid "Small"
+msgstr "சிறிய"
+
+msgid "Light Background, Dark Text"
+msgstr "வெளிர் பின்னணி, அடர் உரை"
+
+msgid "Dark Background, Light Text"
+msgstr "அடர் பின்னணி, வெளிர் உரை"
+
+msgid "Custom Background"
+msgstr "தனிப்பயன் பின்னணி"
+
+msgid "Selection Background"
+msgstr "தேர்வுப் பகுதியின் பின்னணி"
+
+msgid "Selection Foreground"
+msgstr "தேர்வுப் பகுதியின் முன்புற நிறம்"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "சின்னத் தீம்"
+
+msgid "Set Light Theme Icons"
+msgstr "வெளிர் தீம் சின்னங்களை அமை"
+
+msgid "Set Dark Theme Icons"
+msgstr "அடர் தீம் சின்னங்களை அமை"
+
+msgid "Set Default Icons"
+msgstr "இயல்புநிலை சின்னங்களை அமை"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "விசைப்பலகை குறுக்குவழியைத் திருத்துக"
+
+msgid "No Keyboard Shortcut"
+msgstr "விசைப்பலகை குறுக்குவழி இல்லை"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "தேர்ந்தெடுக்கப்பட்டதை மாற்றவும்"
@@ -2799,89 +2951,29 @@ msgstr "தற்போது அதனுடன் தொடர்புடை�
 msgid "Do you want to steal the shortcut?"
 msgstr "இந்தக் குறுக்குவழியை நீங்கள் எடுத்துக்கொள்ள விரும்புகிறீர்களா?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "விசைப்பலகை குறுக்குவழியைத் திருத்துக"
+msgid "Split Toolbar"
+msgstr "கருவிப்பட்டையைப் பிரி"
 
-msgid "No Keyboard Shortcut"
-msgstr "விசைப்பலகை குறுக்குவழி இல்லை"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "வெளியேறும்போது தானாகச் சேமிக்கவும்"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "சேமிப்பதற்கு முன் காப்புப் பிரதியை உருவாக்கவும்"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "வைத்திருக்க வேண்டிய காப்புப் பிரதிகளின் எண்ணிக்கை"
+msgid "Select Element to Add"
+msgstr "சேர்க்க வேண்டிய உறுப்பைத் தேர்ந்தெடு"
 
-msgid "Custom Backup Directory"
-msgstr "தனிப்பயன் காப்புப் பிரதி அடைவு"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "கோப்புறையைத் தேர்ந்தெடு..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "பல கோப்பு சேமிப்பு; வட்டில் உட்பொதிக்கப்பட்ட கோப்புப் பெயரைப் பயன்படுத்தவும்"
-
-msgid "Saving"
-msgstr "சேமித்தல்"
-
-msgid "Automatically Check for Newer Version"
-msgstr "புதிய பதிப்பு உள்ளதா எனத் தானாகச் சரிபார்க்கவும்"
-
-msgid "Reload Document From Last Session"
-msgstr "கடைசி அமர்விலிருந்து ஆவணத்தை மீண்டும் ஏற்றவும்"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "ஆவணம் எதுவும் ஏற்றப்படாதபோது தொடக்க உரையாடல் பெட்டியைத் காட்டவும்"
-
-msgid "Reload After External Update to CT* File"
-msgstr "CT* கோப்பில் வெளிப்புறப் புதுப்பிப்புக்குப் பிறகு மீண்டும் ஏற்றவும்"
-
-msgid "Enable Debug Log"
-msgstr "பிழைத்திருத்தப் பதிவை இயக்கவும்"
-
-msgid "Debug Log Directory"
-msgstr "பிழைத்திருத்தப் பதிவுக்கான அடைவு"
-
-msgid "Enable System Tray Docking"
-msgstr "அமைப்பு தட்டில் பொருத்துவதை இயக்கவும்"
-
-msgid "Start Minimized in the System Tray"
-msgstr "அமைப்பு தட்டில் சுருக்கப்பட்ட நிலையில் தொடங்கவும்"
-
-msgid "System Tray"
-msgstr "அமைப்பு தட்டு"
-
-msgid "Language"
-msgstr "மொழி"
-
-msgid "URL"
-msgstr "முகவரி"
-
-msgid "Port"
-msgstr "துறைமுகம்"
-
-msgid "Username"
-msgstr "பயனர்பெயர்"
-
-msgid "Password"
-msgstr "கடவுச்சொல்"
-
-msgid "Proxy"
-msgstr "பதிலாள்"
-
-msgid "Show White Spaces"
-msgstr "வெற்றிடங்களைக் காட்டு"
-
-msgid "Highlight Current Line"
-msgstr "தற்போதைய வரியை முன்னிலைப்படுத்து"
-
-msgid "Text Editor"
-msgstr "உரைத் தொகுப்பி"
-
-msgid "Internal Terminal Shell"
-msgstr "உள் முனைய ஓடு"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "சேர்"
@@ -2889,264 +2981,95 @@ msgstr "சேர்"
 msgid "Remove Selected"
 msgstr "தேர்ந்தெடுக்கப்பட்டதை நீக்கு"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "முனை/குறியீடுப் பெட்டி வகைக்குரிய கட்டளை"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "முனையக் கட்டளை"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "குறியீடு இயக்கம்"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "சேர்க்க வேண்டிய உறுப்பைத் தேர்ந்தெடு"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "எழுத்துப்பிழை சரிபார்ப்பை செயல்படுத்து"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "எழுத்துப்பிழை சரிபார்ப்பு மொழி"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "குறியீடுப் பெட்டிகளைத் தானாக விரிவுபடுத்து"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "குறியீடுப் பெட்டிகளில் கருவிப்பட்டை உள்ளது"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "எளிமையான இடைமுகத்திற்கான அட்டவணை உயிரணுக்களின் வரம்பு எண்ணிக்கை"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "உட்பொதிக்கப்பட்ட கோப்புச் சின்னத்தின் அளவு"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "உட்பொதிக்கப்பட்ட கோப்பு அளவு வரம்பு (MB)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "உட்பொதிக்கப்பட்ட கோப்புச் சின்னத்தின் மேல் கோப்புப் பெயரைக் காட்டு"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "ஒற்றைக் கிளிக் மூலம் பொருட்களைத் தானாகத் தேர்ந்தெடுக்க வேண்டாம்"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Klipper உடன் KDE 6-இல் கிளிப்போர்டு தொடர்பான உறைதல் சிக்கலுக்கான தீர்வு"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "முனைக்குரிய 'செயலை ரத்து செய்தல்' படிகளின் வரம்பு"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "CamelCase உரையை அதே பெயருள்ள முனையுடன் தானாக இணை"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "URL-களைத் தானாக இணை"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "மும்முறை கிளிக் செய்யும்போது முழு பத்தியையும் தேர்ந்தெடு"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Markdown தானியங்கி மாற்றீட்டைச் செயல்படுத்து (சோதனை முறை)"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "அளவு மாற்றம்"
+msgid "Word Count"
+msgstr "சொல் எண்ணிக்கை"
 
-msgid "Italic"
-msgstr "சாய்வெழுத்து"
+msgid "Date Created"
+msgstr "உருவாக்கப்பட்ட தேதி"
 
-msgid "Underline"
-msgstr "அடிக்கோடு"
+msgid "Date Modified"
+msgstr "தேதி மாற்றப்பட்டது"
 
-msgid "Text Color Foreground"
-msgstr "உரையின் முன்-நிறம்"
+msgid "Subnodes"
+msgstr "துணை முனைகள்"
 
-msgid "Text Color Background"
-msgstr "உரையின் பின்னணி நிறம்"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "சிறிய"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "அளவு மாற்றக்கூடிய குறிச்சொற்கள்"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "புல்லட் பட்டியலுக்கான குறியீடுகள்"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "செய்ய வேண்டியவை பட்டியலுக்கான குறியீடுகள்"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "உள்ளடக்க அட்டவணைக்கான குறியீடுகள்"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "சிறப்பு இரட்டை மேற்கோள் குறிகளுக்கான குறியீடுகள்"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "சிறப்பு ஒற்றை மேற்கோள் குறிகளுக்கான குறியீடுகள்"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "சிறப்பு மேற்கோள் குறிகளைத் தானாக மாற்றியமைப்பதைச் செயல்படுத்தவும்"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "குறியீடுகளைத் தானாக மாற்றியமைப்பதைச் செயல்படுத்தவும்"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "தானாக மாற்றியமைக்க ஆதரிக்கப்படும் குறியீடுகள்"
-
-msgid "Only at the Start of the Line"
-msgstr "வரியின் தொடக்கத்தில் மட்டும்"
-
-msgid "Tab Width"
-msgstr "தாவல் இடைவெளி அளவு"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "தாவலுக்கு பதிலாக இடைவெளிகளைச் சேர்க்கவும்"
-
-msgid "Use Line Wrapping"
-msgstr "வரி மடிப்பு வசதியைப் பயன்படுத்தவும்"
-
-msgid "Line Wrapping Indentation"
-msgstr "வரி மடிப்புக்கான உள் தள்ளல்"
-
-msgid "Enable Automatic Indentation"
-msgstr "தானியங்கி உள் தள்ளலைச் செயல்படுத்தவும்"
-
-msgid "Scroll Beyond Last Line"
-msgstr "கடைசி வரிக்கு அப்பாலும் உருட்டவும்"
-
-msgid "Cursor Blinking"
-msgstr "கர்சர் மின்னுதல்"
-
-msgid "On"
-msgstr "இயக்கு"
-
-msgid "Off"
-msgstr "முடக்கு"
-
-msgid "Text Margin: Left"
-msgstr "உரை விளிம்பு: இடது"
-
-msgid "Right"
-msgstr "வலது"
-
-msgid "Vertical Space Around Lines"
-msgstr "வரிகளைச் சுற்றியுள்ள செங்குத்து இடைவெளி"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "மடிக்கப்பட்ட வரிகளுக்கு இடையிலான செங்குத்து இடைவெளி"
-
-msgid "Timestamp Format"
-msgstr "நேர முத்திரை வடிவம்"
-
-msgid "Horizontal Rule"
-msgstr "கிடைமட்டக் கோடு"
-
-msgid "Chars to Select at Double Click"
-msgstr "இருமுறை கிளிக் செய்யும்போது தேர்ந்தெடுக்கப்பட வேண்டிய எழுத்துகள்"
-
-msgid "Light Background, Dark Text"
-msgstr "வெளிர் பின்னணி, அடர் உரை"
-
-msgid "Dark Background, Light Text"
-msgstr "அடர் பின்னணி, வெளிர் உரை"
-
-msgid "Custom Background"
-msgstr "தனிப்பயன் பின்னணி"
-
-msgid "Text"
-msgstr "உரை"
-
-msgid "Selection Background"
-msgstr "தேர்வுப் பகுதியின் பின்னணி"
-
-msgid "Table"
-msgstr "அட்டவணை"
-
-msgid "Code"
-msgstr "குறியீடு"
-
-msgid "Style Schemes"
-msgstr "பாணித் திட்டங்கள்"
-
-msgid "Text Foreground"
-msgstr "உரை முன்புற நிறம்"
-
-msgid "Text Background"
-msgstr "உரை பின்னணி நிறம்"
-
-msgid "Selection Foreground"
-msgstr "தேர்வுப் பகுதியின் முன்புற நிறம்"
-
-msgid "Cursor"
-msgstr "கர்சர்"
-
-msgid "Current Line Background"
-msgstr "தற்போதைய வரி பின்னணி"
-
-msgid "Line Numbers Foreground"
-msgstr "வரி எண்களின் முன்புற நிறம்"
-
-msgid "Line Numbers Background"
-msgstr "வரி எண்களின் பின்னணி நிறம்"
-
-msgid "Style Scheme Editor"
-msgstr "பாணித் திட்டத் திருத்தி"
-
-msgid "Set Dark Theme Icons"
-msgstr "அடர் தீம் சின்னங்களை அமை"
-
-msgid "Set Light Theme Icons"
-msgstr "வெளிர் தீம் சின்னங்களை அமை"
-
-msgid "Set Default Icons"
-msgstr "இயல்புநிலை சின்னங்களை அமை"
-
-msgid "Icon Theme"
-msgstr "சின்னத் தீம்"
-
-msgid "Split Toolbar"
-msgstr "கருவிப்பட்டையைப் பிரி"
-
-msgid "Use Different Cherries per Level"
-msgstr "ஒவ்வொரு நிலைக்கும் வெவ்வேறு சின்னங்களைப் பயன்படுத்து"
-
-msgid "No Icon"
-msgstr "சின்னம் இல்லை"
-
-msgid "Hide Auxiliary Icon"
-msgstr "துணைச் சின்னத்தை மறை"
-
-msgid "Default Text Nodes Icons"
-msgstr "இயல்புநிலை உரை முனைச் சின்னங்கள்"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "விரிவாக்கப்பட்ட/சுருக்கப்பட்ட நிலையை மீட்டமை"
-
-msgid "Expand all Nodes"
-msgstr "அனைத்து முனைகளையும் விரிவுபடுத்து"
-
-msgid "Collapse all Nodes"
-msgstr "அனைத்தையும் முனைகளையும் சுருக்கு"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "புத்தக்குறிகளில் உள்ள முனைகள் எப்போதும் தெரியும் வகையில் இருக்க வேண்டும்"
-
-msgid "Nodes Status at Startup"
-msgstr "தொடக்கத்தில் முனைகளின் நிலை"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "கிளை அமைப்பின் முனைகளின் பெயர்கள் மடிக்கப்படும் அகலம்"
-
-msgid "Display Tree on the Right Side"
-msgstr "கிளை அமைப்பை வலது பக்கத்தில் காட்டு"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "சுட்டி மூலம் கிளிக் செய்யும்போது உரையின் மீது கவனத்தை மாற்று"
-
-msgid "Expand Node at Mouse Click"
-msgstr "சுட்டி மூலம் கிளிக் செய்யும்போது முனையை விரிவுபடுத்து"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' என்பது செல்லுபடியாகும் காப்பகம் அல்ல"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "வட்டில் எழுதப்படுகிறது..."
@@ -3155,20 +3078,10 @@ msgstr "வட்டில் எழுதப்படுகிறது..."
 msgid "You Have No Write Access to %s"
 msgstr "உங்களுக்கு %s-இல் எழுதும் அனுமதி இல்லை"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "%s-க்கான கடவுச்சொல்லை உள்ளிடவும்"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "சேமிக்கப்பட்ட ஆவணத்தின் ஒருமைப்பாடு சரிபார்ப்பு (integrity check) தோல்வியடைந்தது. "
 "கோப்பு -> இவ்வாறு சேமி என்பதை முயற்சிக்கவும்"
-
-msgid "Failed to encrypt the file"
-msgstr "கோப்பை மறைகுறியாக்கம் செய்வதில் தோல்வி"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "இதற்கு காப்புப்பிரதியிலிருந்து மீட்டமைத்தல் அவசியமாக இருந்தது:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3194,29 +3107,21 @@ msgstr ""
 "%s-ஐ மீண்டும் திறப்பது தோல்வியடைந்தது - கோப்பு காணப்படவில்லை. USB இயக்கி அல்லது "
 "பகிரப்பட்ட வளத்தை மீண்டும் இணைக்கவும்."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "செர்ரிமர படிநிலை குறிப்பு எடுத்தல் மென்பொருள்"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "செர்ரிமரத்திலிருந்து வெளியேறு"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML ஆவணம்"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown ஆவணம்"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad ஆவணம்"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "மரப்பலகை ஆவணம்"
-
-msgid "Leo Document"
-msgstr "லியோ ஆவணம்"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "இயல்புநிலைக்கு மீட்டமைக்க உறுதியாக உள்ளீர்களா?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "அண்மைக் கால வடிவம்"
+msgid "Time"
+msgstr ""

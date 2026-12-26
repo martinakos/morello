@@ -156,6 +156,16 @@ void info_dialog_with_copy(const CtString& message,
                            const CtString& messageAfter,
                            QWidget& parent);
 
+// Asks the user whether an AI agent may make a change. The details are shown one per line, and
+// the preview, when there is one, is a picture of what goes. offerTimed adds a button that
+// allows such changes for the next minutes, without asking
+enum class CtAgentConfirm { Deny, Allow, AllowTimed };
+CtAgentConfirm agent_confirm_dialog(QWidget& parent,
+                                    const CtString& summary,
+                                    const std::vector<CtString>& details,
+                                    const CtPixbufPtr& preview,
+                                    const bool offerTimed);
+
 // ---- ct_dialogs_find.cc
 
 // The page can be used while these are open. The first one starts the search

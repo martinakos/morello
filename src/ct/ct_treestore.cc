@@ -27,6 +27,7 @@
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
@@ -809,6 +810,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     if (not treeIter) {
         pTextView->set_buffer(CtTextBufferPtr{});
         pTextView->setEnabled(false);
+        if (CtOcrScan* const pOcrScan = _pCtMainWin->get_ocr_scan()) pOcrScan->page_shown(CtTextBufferPtr{});
         return;
     }
     ctlog::debug("Node {} > {}", treeIter.get_node_id(), treeIter.get_node_name());
@@ -817,6 +819,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     pTextView->set_line_wrap(treeIter.get_node_line_wrap());
     pTextView->set_buffer(pTextBuffer);
     pTextView->setEnabled(static_cast<bool>(pTextBuffer));
+    if (CtOcrScan* const pOcrScan = _pCtMainWin->get_ocr_scan()) pOcrScan->page_shown(pTextBuffer);
     if (not pTextBuffer) return;
     _curr_node_conn.push_back(pTextBuffer->signal_modified_changed().connect([this, pBuffer = pTextBuffer.get()]() {
         if (_pCtMainWin->user_active() and pBuffer->get_modified()) {

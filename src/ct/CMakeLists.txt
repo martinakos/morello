@@ -25,6 +25,7 @@ add_library(morello_core STATIC
   ct_widget_commands.cc
   ct_node_commands.cc
   ct_timeline_storage.cc
+  ct_json.cc
   ct_key_file.cc
   ct_config.cc
 )
@@ -86,10 +87,10 @@ add_library(morello_shared STATIC
   ct_export2txt.cc
   ct_export2html.cc
   ct_clipboard.cc
+  ct_imports.cc
   ct_menu.cc
   ct_menu_actions.cc
   ct_actions.cc
-  ct_actions_pending.cc
   ct_actions_edit.cc
   ct_actions_find.cc
   ct_actions_others.cc
@@ -98,17 +99,27 @@ add_library(morello_shared STATIC
   ct_actions_tree.cc
   ct_actions_view.cc
   ct_actions_help.cc
+  ct_actions_import.cc
+  ct_actions_export.cc
+  ct_export2pdf.cc
+  ct_agent_server.cc
+  ct_ocr.cc
   ct_actions_format.cc
   ct_main_win.cc
   ct_main_win_events.cc
   ct_main_win_file.cc
   ct_app.cc
+  ct_single_instance.cc
 )
 target_link_libraries(morello_shared PUBLIC
   morello_core morello_ksh
   Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::PrintSupport
   PkgConfig::SQLITE PkgConfig::LIBXML2 PkgConfig::UCHARDET PkgConfig::PANGOCAIRO PkgConfig::HUNSPELL
 )
+if(USE_NCNN)
+  target_compile_definitions(morello_shared PUBLIC HAVE_NCNN)
+  target_link_libraries(morello_shared PRIVATE morello_paddleocr)
+endif()
 
 qt_add_resources(morello_shared morello_icons PREFIX /icons BASE ${CMAKE_SOURCE_DIR}/icons FILES ${CT_ICON_PATHS})
 qt_add_resources(morello_shared morello_data PREFIX /data BASE ${CMAKE_SOURCE_DIR}/data FILES ${CMAKE_SOURCE_DIR}/data/emoji.txt)

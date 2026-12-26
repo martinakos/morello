@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2025-12-20 19:43+0000\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Ukrainian <kovtunos@yandex.ru>\n"
@@ -22,17 +22,26 @@ msgstr ""
 "X-Source-Language: C\n"
 "X-Generator: Poedit 3.8\n"
 
+msgid "No Node is Selected"
+msgstr "Гілку не виділено"
+
+msgid "The Tree is Empty!"
+msgstr "Дерево пусте!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Виділена гілка в режимі тільки для читання."
+
+msgid "No Text is Selected."
+msgstr "Текст не виділено."
+
 msgid "Image Format Not Recognized"
 msgstr "Формат зображення не розпізнаний"
 
-msgid "Insert Table"
-msgstr "Вставити таблицю"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "Файл CSV"
-
-msgid "Insert a CodeBox"
-msgstr "Вставити блок коду"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -41,24 +50,55 @@ msgstr "Максимальний розмір вбудованого файлу 
 msgid "Do you want to Continue?"
 msgstr "Ви хочете продовжувати?"
 
+msgid "Insert Anchor"
+msgstr "Вставити якір"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Не вдалося отримати вміст гілки '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Спеціальні символи"
 
-msgid "Tabs Replaced"
-msgstr "Табуляцію замінено"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Записати в %s не вдалося"
 
-msgid "Lines Stripped"
-msgstr "Очищені рядки"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Текст не виділено."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "Файл CherryTree"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "Файл PDF"
+
+msgid "Plain Text Document"
+msgstr "Текстовий документ"
+
+msgid "Morello File"
+msgstr "Файл Morello"
+
+msgid "Preferences File"
+msgstr "Файл налаштувань"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -68,12 +108,8 @@ msgstr ""
 "Використовуйте інше ім’я або місце розташування."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"Каталог '%s' вже існує в '%s'.\n"
-"<b>Замінити його?</b>"
 
 #, c-format
 msgid ""
@@ -83,60 +119,53 @@ msgstr ""
 "Файл '%s' вже існує в '%s'.\n"
 "<b>Замінити його?</b>"
 
-msgid "PDF File"
-msgstr "Файл PDF"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Текстовий документ"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Файл налаштувань"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Іконка з'явилась в системній панелі?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Ваша система не підтримує системну панель"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Зміни набудуть чинності після перезапускання CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Заміна в поточній гілці"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Пошук в поточній гілці"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Співпадання"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Шаблон '%s' не знайдено</b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Заміна в декількох гілках"
-
-msgid "Search in Multiple Nodes"
-msgstr "Пошук в декількох гілках"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "В цій сесії не було операції пошуку."
 
+msgid "Regular Expression"
+msgstr "Регулярний вираз"
+
 msgid "Tags"
 msgstr "Теги"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Посилання на неіснуючу гілку (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "В цій сесії не було операцій форматування тексту."
 
 msgid "Link Name"
 msgstr "Назва посилання"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Курсор за межами абзацу."
 
 msgid "Insert/Edit Link"
 msgstr "Вставити / Редагувати посилання"
@@ -146,6 +175,9 @@ msgstr "Вибор кольору тексту"
 
 msgid "Pick a Background Color"
 msgstr "Вибор кольору фону"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Перевірка наявності нових версій..."
@@ -165,27 +197,21 @@ msgstr "Ви використовуєте версію для розробник
 msgid "Who is the Parent?"
 msgstr "Вкажіть батьківську гілку?"
 
-msgid "Cancel"
-msgstr "Скасувати"
-
-msgid "OK"
-msgstr "Гаразд"
-
 msgid "The Tree Root"
 msgstr "Дерево"
 
 msgid "The Selected Node"
 msgstr "Виділена гілка"
 
-msgid "Rename"
-msgstr "Перейменувати"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "Зображення PNG"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Записати в %s не вдалося"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -195,43 +221,12 @@ msgstr "Посилання на каталог '%s' некоректне."
 msgid "The File Link '%s' is Not Valid."
 msgstr "Посилання на файл '%s' некоректне."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Посилання на каталог '%s' некоректне"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Посилання на неіснуючу гілку (Id = %s)"
+msgid "Edit Anchor"
+msgstr "Редагувати якір"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Якір з назвою '%s' не знайдено"
-
-msgid "Edit CodeBox"
-msgstr "Редагувати блок коду"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Ви повинні асоціювати команду з '%s'.\n"
-"Це можна зробити в діалозі налаштувань."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Встановіть пакет 'xterm' або налаштуйте інший термінал в діалозі налаштувань."
-
-msgid "Edit Table Properties"
-msgstr "Редагувати параметри таблиці"
-
-msgid "Insert Anchor"
-msgstr "Вставити якір"
-
-msgid "Edit Anchor"
-msgstr "Редагувати якір"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Неможливо редагувати вбудований файл в гілках тільки для читання."
@@ -239,26 +234,15 @@ msgstr "Неможливо редагувати вбудований файл в
 msgid "Embedded File Automatically Updated:"
 msgstr "Вбудований файл автоматично оновлено:"
 
-msgid "No Node is Selected"
-msgstr "Гілку не виділено"
+msgid "Rename"
+msgstr "Перейменувати"
 
-msgid "The Tree is Empty!"
-msgstr "Дерево пусте!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Виділена гілка в режимі тільки для читання."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Ця функція доступна лише в режимі форматованого тексту."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "Ця функція не доступна в режимі підсвічування синтаксису."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "Таблиця не виділена."
-
-msgid "No CodeBox is Selected."
-msgstr "Блок коду не виділено."
 
 msgid "New Child Node Properties"
 msgstr "Нові параметри дочірньої гілки"
@@ -269,12 +253,11 @@ msgstr "Нові параметри гілки"
 msgid "Node Properties"
 msgstr "Параметри гілки"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"При відключенні режиму форматування тексту, буде втрачено форматування для "
-"цієї гілки. Продовжити?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -283,8 +266,21 @@ msgstr "Ви впевнені, що хочете <b>видалити гілку 
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Гілка <b>має дочірні гілки, які теж будуть видалені!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Виберіть нову батьківську гілку"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Нову батьківську гілку неможливо пересунути!"
@@ -299,15 +295,20 @@ msgstr "Нова батьківська гілка не може бути доч
 msgid "%s Nodes Properties Changed"
 msgstr "%s параметри гілок змінені"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
-msgstr "Останні відвідані гілки у заголовку вже мають максимальну кількість."
+msgid "This node is already password protected."
+msgstr ""
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
-msgstr "Останні відвідані гілки у заголовку вже мають мінімальну кількість."
+msgid "This node is already inside a password protected area."
+msgstr ""
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Розмір іконок панелі інструментів максимальний."
@@ -315,8 +316,15 @@ msgstr "Розмір іконок панелі інструментів макс
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Розмір іконок панелі інструментів мінімальний."
 
-msgid "Print CherryTree version"
-msgstr "Показати версію CherryTree"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Показати версію Morello"
 
 msgid "Numeric node ID to select"
 msgstr "Числовий ідентифікатор гілки для вибору"
@@ -348,344 +356,53 @@ msgstr "Перезаписати, якщо файл існує"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Экспорт в файл (HTML або TXT)"
 
-msgid "Password to open document"
-msgstr "Пароль від документа"
-
 msgid "Create a new window"
 msgstr "Нове вікно"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Запустити другий сеанс"
 
-msgid "Execute Code"
-msgstr "Виконати код"
-
-msgid "Copy Code"
-msgstr "Копіювати код"
-
-msgid "Change CodeBox Properties"
-msgstr "Змінити параметри блока коду"
-
-msgid "Arabic"
-msgstr "Арабська"
-
-msgid "Armenian"
-msgstr "Вірменська"
-
-msgid "Bulgarian"
-msgstr "Болгарська"
-
-msgid "Chinese Simplified"
-msgstr "Китайська спрощена"
-
-msgid "Chinese Traditional"
-msgstr "Китайська традиційна"
-
-msgid "Croatian"
-msgstr "Хорватська"
-
-msgid "Czech"
-msgstr "Чеська"
-
-msgid "Dutch"
-msgstr "Голландська"
-
-msgid "Finnish"
-msgstr "Фінська"
-
-msgid "French"
-msgstr "Французька"
-
-msgid "German"
-msgstr "Німецька"
-
-msgid "Greek"
-msgstr "Грецька"
-
-msgid "Hindi India"
-msgstr "Хінді (Індія)"
-
-msgid "Hungarian"
-msgstr "Угорська"
-
-msgid "Italian"
-msgstr "Італійська"
-
-msgid "Japanese"
-msgstr "Японська"
-
-msgid "Kazakh"
-msgstr "Казахська"
-
-msgid "Kazakh (Latin)"
-msgstr "Казахська (Латинь)"
-
-msgid "Korean"
-msgstr "Корейська"
-
-msgid "Lithuanian"
-msgstr "Литовська"
-
-msgid "Persian"
-msgstr "Перська"
-
-msgid "Polish"
-msgstr "Польська"
-
-msgid "Portuguese"
-msgstr "Португальська"
-
-msgid "Portuguese Brazil"
-msgstr "Португальська бразильська"
-
-msgid "Romanian"
-msgstr "Румунська"
-
-msgid "Russian"
-msgstr "Російська"
-
-msgid "Slovak"
-msgstr "Словацька"
-
-msgid "Slovenian"
-msgstr "Словенська"
-
-msgid "Spanish"
-msgstr "Іспанська"
-
-msgid "Swedish"
-msgstr "Шведська"
-
-msgid "Tamil"
-msgstr "Тамільська"
-
-msgid "Turkish"
-msgstr "Турецька"
-
-msgid "Ukrainian"
-msgstr "Українська"
-
-msgid "Start in CherryTree"
-msgstr "Запустити в CherryTree"
-
-msgid "New Document"
-msgstr "Новий документ"
-
-msgid "Open File"
-msgstr "Відкрити файл"
-
-msgid "Open Folder"
-msgstr "Відкрити папку"
-
-msgid "Create a new document or open an existing one."
-msgstr "Створити новий документ або відкрити існуючий."
-
-msgid "Don't show again"
-msgstr "Не показувати знову"
-
-msgid "Recent Documents"
-msgstr "Недавні документи"
-
-msgid "Name"
-msgstr "Назва"
-
-msgid "Path"
-msgstr "Шлях"
-
-msgid "Open Selected"
-msgstr "Відкрити виділений"
-
-msgid "Handle the Bookmarks List"
-msgstr "Керування списком закладок"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Пересунути закладку вгору"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Пересунути закладку вниз"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Видалити закладку"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Закладки в порядку спадання"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Закладки в порядку зростання"
-
-msgid "Choose Storage Type"
-msgstr "Виберіть тип сховища"
-
-msgid "Single SQLite File"
-msgstr "Один SQLite файл"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Одинарний SQLite файл, зашифрований та захищений паролем"
-
-msgid "Single XML File"
-msgstr "Один XML файл"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Одинарний XML файл, зашифрований та захищений паролем"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Множинні файли в ієрархічній файловій структурі"
-
-msgid "Storage Type"
-msgstr "Тип сховища"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT зберігає документ в зашифрованому 7zip-архіві. Під час відкриття або "
-"редагування документа CT дістає його з зашифрованого файлу в тимчасову папку "
-"і працює з ним як з звичайним документом. Після закриття файлу незашифрована "
-"копія видаляється з тимчасової папки. Під час краху системи або програми "
-"незашифрована копія може залишитись в тимчасовій папці."
 
-msgid "Enter the New Password Twice"
-msgstr "Введіть пароль двічі"
-
-msgid "Autosave Every"
-msgstr "Автоматично зберігати кожні"
-
-msgid "Minutes"
-msgstr "Хвилин"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Пароль повинен бути уведений."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Уведені паролі не співпадають."
-
-msgid "Warning"
-msgstr "Попередження"
-
-msgid "Discard"
-msgstr "Не зберігати"
-
-msgid "Save"
-msgstr "Зберегти"
-
-msgid "The Current Document was Updated."
-msgstr "Поточний документ було оновлено."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Ви хочете зберегти зміни?"
-
-msgid "Execute"
-msgstr "Виконати"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Ви хочете виконати код?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Підтвердити виконання коду"
-
-msgid "Use Internal Terminal"
-msgstr "Використовувати внутрішній термінал"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Записник з ієрархічною структурою, можливістю форматувати текст та "
-"підсвічуванням синтаксису"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "About Morello"
+msgstr "Про програму Morello"
+
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"\n"
-"Ця програма є вільним програмним забезпеченням;\n"
-"ви можете розповсюджувати та/або змінювати його згідно з умовами\n"
-"Стандартної Громадської Ліцензії GNU,\n"
-"що опублікована Фондом вільного програмного забезпечення,\n"
-"або Ліцензії версії 3, або (на ваш розсуд) \n"
-"будь-якої більш пізньої версії.\n"
-"  \n"
-"Програма поширюється в надії, що вона буде корисною,\n"
-"але БЕЗ БУДЬ ЯКИХ ГАРАНТІЙНИХ ЗОБОВ'ЯЗАНЬ; \n"
-"навіть без  гарантійних зобов'язань, пов'язаних \n"
-"з СПОЖИВЧИМИ ВЛАСТИВОСТЯМИ ТА ПРИДАТНІСТЮ \n"
-"ДЛЯ ПЕВНИХ ЦІЛЕЙ. Для подробиць дивіться\n"
-"Стандартну Громадську Ліцензію GNU.\n"
-"\n"
-"Ви повинні були отримати копію Загальної Громадської\n"
-"Ліцензії GNU разом з цією програмою. Якщо це не так,\n"
-"напишіть у Фундацію Вільного ПЗ (Free Software Foundation, Inc., \n"
-"675 Mass Ave, Cambridge, MA 02139, USA.\n"
 
-msgid "About CherryTree"
-msgstr "Про програму CherryTree"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Сумарна інформація про дерево"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Кількість гілок з форматованим текстом"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Кількість гілок з простим текстом"
+msgid "License"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Кількість гілок з кодом"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Кількість зображень"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Кількість блоків LaTeX"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Кількість вбудованих файлів"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Кількість таблиць"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Кількість блоків коду"
-
-msgid "Number of Anchors"
-msgstr "Кількість якорів"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Кількість спільних гілок / групи"
-
-msgid "Latex Text"
-msgstr "LaTeX текст"
-
-msgid "Image Size dpi"
-msgstr "Розмір зображення dpi"
-
-msgid "Tutorial"
-msgstr "Підручник"
-
-msgid "Reference"
-msgstr "Довідник"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "Підручник з математичних рівнянь LaTeX"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "Довідник математичних символів LaTeX"
+msgid "Pick a Color"
+msgstr "Вибор кольору"
 
 msgid "Image Properties"
 msgstr "Параметри зображення"
@@ -707,35 +424,95 @@ msgstr "Перевернути горизонтально"
 msgid "Flip Vertically"
 msgstr "Перевернути вертикально"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Ширина"
 
 msgid "Height"
 msgstr "Висота"
 
-msgid "Plain Text"
-msgstr "Звичайний текст"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Автоматичне підсвічування синтаксису"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Тип"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "пікселів"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "LaTeX текст"
+
+msgid "Tutorial"
+msgstr "Підручник"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "Підручник з математичних рівнянь LaTeX"
+
+msgid "Reference"
+msgstr "Довідник"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "Довідник математичних символів LaTeX"
+
+msgid "Image Size dpi"
+msgstr "Розмір зображення dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Розмір"
 
-msgid "Show Line Numbers"
-msgstr "Показати номери рядків"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Підсвічування відповідних дужок"
+msgid "Name"
+msgstr "Назва"
 
-msgid "Options"
-msgstr "Налаштування"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Вставити таблицю"
 
 msgid "Rows"
 msgstr "Рядки"
@@ -743,20 +520,86 @@ msgstr "Рядки"
 msgid "Columns"
 msgstr "Стовпці"
 
-msgid "Default Width"
-msgstr "Ширина по-замовчуванню"
+msgid "Min Width"
+msgstr "Мінімальна ширина"
 
-msgid "Table Size"
-msgstr "Розмір таблиці"
-
-msgid "Column Properties"
-msgstr "Параметри стовпців"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Легкий інтерфейс (набагато швидше для великих таблиць)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Імпорт з файлу CSV"
+
+msgid "Edit Table Properties"
+msgstr "Редагувати параметри таблиці"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Таблиця"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Вправо"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Очистити"
@@ -764,38 +607,78 @@ msgstr "Очистити"
 msgid "Reset"
 msgstr "Обнулити"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Принаймні один вузол було пропущено через винятки, встановлені у "
+"властивостях вузла.\n"
+"Щоб очистити всі виключення, скористайтеся меню:\n"
+"Пошук -> Очистити всі виключення з пошуку"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Назва гілки"
+
+msgid "Line"
+msgstr "Рядок"
+
+msgid "Line Content"
+msgstr "Зміст рядка"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Заміна в декількох гілках"
+
+msgid "Replace in Current Node"
+msgstr "Заміна в поточній гілці"
+
+msgid "Search in Multiple Nodes"
+msgstr "Пошук в декількох гілках"
+
+msgid "Search in Current Node"
+msgstr "Пошук в поточній гілці"
+
 msgid "Search for"
 msgstr "Шукати"
 
 msgid "Replace with"
 msgstr "Замінити"
 
-msgid "Replace in Link Targets"
-msgstr "Замінити в цілях посилань"
-
-msgid "Replace options"
-msgstr "Параметри заміни"
+msgid "Search options"
+msgstr "Налаштування пошуку"
 
 msgid "Match Case"
 msgstr "Враховувати регістр"
 
-msgid "Regular Expression"
-msgstr "Регулярний вираз"
-
 msgid "Online Manual"
 msgstr "Посібник онлайн"
-
-msgid "Accent Insensitive"
-msgstr "Нечутливий до наголосу"
-
-msgid "Override Exclusions"
-msgstr "Ігнорувати виключення"
 
 msgid "Whole Word"
 msgstr "Ціле слово"
 
 msgid "Start Word"
 msgstr "Початок слова"
+
+msgid "Accent Insensitive"
+msgstr "Нечутливий до наголосу"
+
+msgid "Override Exclusions"
+msgstr "Ігнорувати виключення"
 
 msgid "More Words, Exact Match"
 msgstr "Декілька слів, точна співпадання"
@@ -821,6 +704,9 @@ msgstr "Перше від виділення"
 msgid "First in All Range"
 msgstr "Перше по всьому діапазону"
 
+msgid "Time filter"
+msgstr "Часовий фільтр"
+
 msgid "Node Created After"
 msgstr "Гілка створена після"
 
@@ -833,8 +719,8 @@ msgstr "Гілка змінена після"
 msgid "Node Modified Before"
 msgstr "Гілка змінена перед"
 
-msgid "Time filter"
-msgstr "Часовий фільтр"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Зміст гілки"
@@ -842,14 +728,17 @@ msgstr "Зміст гілки"
 msgid "Node Name and Tags"
 msgstr "Назва гілки та теги"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Тільки виділені гілки з дочірніми гілками"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Показати діалог останніх замін"
 
-msgid "Search options"
-msgstr "Налаштування пошуку"
+msgid "Replace in Link Targets"
+msgstr "Замінити в цілях посилань"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -858,38 +747,22 @@ msgstr ""
 "Поле заміни пусте: всі знайдені збіги буде видалено.\n"
 "Бажаєте продовжити?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Принаймні один вузол було пропущено через винятки, встановлені у "
-"властивостях вузла.\n"
-"Щоб очистити всі виключення, скористайтеся меню:\n"
-"Пошук -> Очистити всі виключення з пошуку"
+msgid "Matches"
+msgstr "Співпадання"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Шаблон '%s' не знайдено</b>"
+
+msgid "Close"
+msgstr "Закрити"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Cховати (Відновити з '%s')"
 
-msgid "Node Name"
-msgstr "Назва гілки"
-
-msgid "Line"
-msgstr "Рядок"
-
-msgid "Line Content"
-msgstr "Зміст рядка"
-
-msgid "Hide"
-msgstr "Сховати"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Повторити останню заміну"
-
-msgid "Close"
-msgstr "Закрити"
 
 msgid "Find Previous"
 msgstr "Найти попередній"
@@ -903,44 +776,79 @@ msgstr "Замінити"
 msgid "Undo"
 msgstr "Відмінити"
 
-msgid "Remove"
-msgstr "Видалити"
-
-msgid "Remove User Colour from Palette"
-msgstr "Видалити колір користувача з палітри"
-
-msgid "Colour"
-msgstr "Колір"
-
-msgid "More"
-msgstr "Більше"
-
-msgid "Less"
-msgstr "Менше"
-
 msgid "Question"
 msgstr "Питання"
 
 msgid "Info"
 msgstr "Інформація"
 
+msgid "Warning"
+msgstr "Попередження"
+
 msgid "Error"
 msgstr "Помилка"
 
+msgid "The Current Document was Updated."
+msgstr "Поточний документ було оновлено."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Ви хочете зберегти зміни?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Пароль повинен бути уведений."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Уведені паролі не співпадають."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Зберегти файл"
-
-msgid "Open"
-msgstr "Відкрити"
 
 msgid "Select Folder"
 msgstr "Виберіть каталог"
 
 msgid "Save File as"
 msgstr "Зберегти файл як"
-
-msgid "Save To Folder"
-msgstr "Зберегти в папку"
 
 msgid "To WebSite"
 msgstr "Вебсайт"
@@ -957,21 +865,54 @@ msgstr "Гілка"
 msgid "Anchor Name (optional)"
 msgstr "Назва якоря (по бажанню)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "В виділеній гілці немає якорів."
 
 msgid "Choose Existing Anchor"
 msgstr "Виберіть існуючий якір"
 
-msgid "Anchor Name"
-msgstr "Назва якора"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Шаблон '%s' не знайдено"
 
+msgid "Command Palette"
+msgstr "Палітра команд"
+
+msgid "Quick Node Selection"
+msgstr "Швидкий вибір гілку"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Шлях"
+
 msgid "Bold"
 msgstr "Напівжирний"
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgid "Underline"
+msgstr "Підкреслювання"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Використовувати вибраний колір"
@@ -979,17 +920,14 @@ msgstr "Використовувати вибраний колір"
 msgid "Use Selected Icon"
 msgstr "Використовувати іконку"
 
-msgid "Rich Text"
-msgstr "Форматований текст"
-
-msgid "Node Type"
-msgstr "Тип гілки"
+msgid "Select Node Icon"
+msgstr "Іконка для гілки"
 
 msgid "Tags for Searching"
 msgstr "Теги для пошуку"
 
-msgid "Exclude from Searches"
-msgstr "Виключити з пошуку"
+msgid "Choose Existing Tag"
+msgstr "Виберіть існуючий тег"
 
 msgid "This Node"
 msgstr "Ця гілка"
@@ -997,26 +935,42 @@ msgstr "Ця гілка"
 msgid "The Subnodes"
 msgstr "Дочірні гілки"
 
+msgid "Exclude from Searches"
+msgstr "Виключити з пошуку"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Тільки читання"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Винятковий ідентифікатор"
 
-msgid "Shared Nodes Group"
-msgstr "Група спільних гілок"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Виберіть існуючий тег"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Назва тегу"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Іконка для гілки"
-
-msgid "Pick a Color"
-msgstr "Вибор кольору"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Зв'язані гілки"
@@ -1045,8 +999,179 @@ msgstr "Новугілку з нової сторінки"
 msgid "Single File"
 msgstr "Один файл"
 
+msgid "Tree Summary Information"
+msgstr "Сумарна інформація про дерево"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Кількість зображень"
+
+msgid "Number of LatexBoxes"
+msgstr "Кількість блоків LaTeX"
+
+msgid "Number of Embedded Files"
+msgstr "Кількість вбудованих файлів"
+
+msgid "Number of Tables"
+msgstr "Кількість таблиць"
+
+msgid "Number of Anchors"
+msgstr "Кількість якорів"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Масштабування"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Зміст"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Попередження: зображення були зменшені!"
@@ -1084,39 +1209,27 @@ msgstr "Не вдалося отримати доступ до виконува�
 msgid "Downloading"
 msgstr "Завантаження"
 
+msgid "HTML Document"
+msgstr "HTML документ"
+
+msgid "Markdown Document"
+msgstr "Документ Markdown"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Видалити з списку"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Шлях %s не існує"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Відкрити недавній документ CherryTree"
-
-msgid "_Hide"
-msgstr "Сховати"
-
-msgid "_Quit"
-msgstr "Вийти"
-
-msgid "Hide the Window"
-msgstr "Сховати вікно"
-
-msgid "Quit the Application"
-msgstr "Вийти з програми"
-
-msgid "Spell Check"
-msgstr "Перевірка орфографії"
-
-msgid "Word Count"
-msgstr "Кількість слів"
-
-msgid "Date Created"
-msgstr "Дата створення"
-
-msgid "Date Modified"
-msgstr "Дата зміни"
-
-msgid "Subnodes"
-msgstr "Дочірні гілки"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1126,20 +1239,29 @@ msgstr "В цій сесії ви не виконували копіювання
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Гілка дерева недоступна."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Показати меню:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" не є файлом CherryTree"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Помилка відкриття шляху CherryTree:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Ви хочете відкрити останню резервну копію?"
@@ -1151,11 +1273,24 @@ msgstr "Не вдалося завантажити дані з резервно�
 msgid "No node named '%s' found."
 msgstr "Гілка з назвою '%s' не знайдено."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Тимчасові файли були створені чи відкриті зовнішньою програмою."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Завершити зовнішню програму перед виходом з CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Завершити зовнішню програму перед виходом з Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Ви завершили зовнішню програму?"
@@ -1167,26 +1302,12 @@ msgstr "Неможливо зберегти: \"%s\" лише для читанн
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Документ було перезавантажено після оновлення файла іншою програмою."
 
-msgid "Copy Selection or All"
-msgstr "Копіювати виділене або все"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Вставити"
-
-msgid "Menu"
-msgstr "Меню"
-
-msgid "Remove from list"
-msgstr "Видалити з списку"
-
-msgid "No recent documents"
-msgstr "Немає нещодавніх документів"
-
-msgid "Bookmarks"
-msgstr "Закладки"
-
-msgid "No bookmarks"
-msgstr "Немає закладок"
+msgid "Toolbar"
+msgstr "Панель інструментів"
 
 msgid "_File"
 msgstr "Файл"
@@ -1212,9 +1333,6 @@ msgstr "Пошук"
 msgid "_View"
 msgstr "Вид"
 
-msgid "_Bookmarks"
-msgstr "Закладки"
-
 msgid "_Help"
 msgstr "Допомога"
 
@@ -1224,11 +1342,11 @@ msgstr "Вставити гілку з датою"
 msgid "Node _Move"
 msgstr "Пересунути гілку"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "Сортування"
-
-msgid "B_ookmarks"
-msgstr "Закладки"
 
 msgid "_Import"
 msgstr "Імпорт"
@@ -1241,6 +1359,9 @@ msgstr "Налаштування"
 
 msgid "_Recent Documents"
 msgstr "Недавні документи"
+
+msgid "Open a Recent Morello Document"
+msgstr "Відкрити недавній документ Morello"
 
 msgid "C_hange Case"
 msgstr "Змінити регістр символів"
@@ -1269,11 +1390,14 @@ msgstr "Заміна"
 msgid "Ro_w"
 msgstr "Рядок"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "Рядок"
+
 msgid "_Table"
 msgstr "Таблиця"
-
-msgid "_CodeBox"
-msgstr "Блок коду"
 
 msgid "File"
 msgstr "Файл"
@@ -1281,20 +1405,14 @@ msgstr "Файл"
 msgid "_New Instance..."
 msgstr "Нове вікно..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "Відкрити нове вікно CherryTree"
+msgid "Start a New Instance of Morello"
+msgstr "Відкрити нове вікно Morello"
 
 msgid "_Open File..."
 msgstr "Відкрити файл..."
 
-msgid "Open a CherryTree File"
-msgstr "Відкрийте файл CherryTree"
-
-msgid "Open Fo_lder..."
-msgstr "Відкрити папку..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Відкрийте папку CherryTree"
+msgid "Open a Morello File"
+msgstr "Відкрийте файл Morello"
 
 msgid "_Save"
 msgstr "Зберегти"
@@ -1350,11 +1468,11 @@ msgstr "Шлях до документа в буфер обміну"
 msgid "Copy Document Path to Clipboard"
 msgstr "Скопіювати шлях до документа в буфер обміну"
 
-msgid "E_xit CherryTree"
-msgstr "Вийти з CherryTree"
+msgid "_Quit"
+msgstr "Вийти"
 
-msgid "Exit from CherryTree"
-msgstr "Вийти з CherryTree"
+msgid "Quit the Application"
+msgstr "Вийти з програми"
 
 msgid "Edit/Insert"
 msgstr "Редагування/Вставка"
@@ -1389,9 +1507,6 @@ msgstr "Вставити таблицю..."
 msgid "Insert a Table"
 msgstr "Вставити таблицю"
 
-msgid "Insert _CodeBox..."
-msgstr "Вставити блок коду..."
-
 msgid "Insert _File..."
 msgstr "Вставити файл..."
 
@@ -1409,6 +1524,18 @@ msgstr "Вставити якір..."
 
 msgid "Insert an Anchor"
 msgstr "Вставити якір"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Вставити таблицю змісту і заголовки колапсори..."
@@ -1428,11 +1555,14 @@ msgstr "Вставити символ..."
 msgid "Insert a Special Character"
 msgstr "Вставити спеціальний символ"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Bставити горизонтальну лінію"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Bставити горизонтальну лінію"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Нижній регістр"
@@ -1451,6 +1581,21 @@ msgstr "Перемкнути регістр символів"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Перемкнути регістр символів виділеного тексту"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Вставити"
 
 msgid "Cu_t as Plain Text"
 msgstr "Вирізати як звичайний текст"
@@ -1629,6 +1774,24 @@ msgstr "Сортувати рядки в порядку зростання"
 msgid "Sort all the Rows Ascending"
 msgstr "Сортувати рядки в порядку зростання"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Редагувати властивості таблиці..."
 
@@ -1640,78 +1803,6 @@ msgstr "Експорт таблиці..."
 
 msgid "Export Table as CSV File"
 msgstr "Експорт таблиці в файл CSV"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Змінити параметри блока коду..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Редагувати параметри блока коду"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Завантажити в блок коду з текстового файлу..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Завантажити в блок коду з текстового файлу"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Зберегти блок коду в текстовий файл..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Зберегти зміст блока коду в текстовий файл"
-
-msgid "C_ut CodeBox"
-msgstr "Вирізати блок коду"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Вирізати виділений блок коду"
-
-msgid "_Copy CodeBox"
-msgstr "Копіювати блок коду"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Копіювати виділений блок коду"
-
-msgid "_Copy CodeBox Content"
-msgstr "Копіювати текст блок коду"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Копіювати текст вибраного блок коду"
-
-msgid "_Delete CodeBox"
-msgstr "Видалити блок коду"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Видалити виділений блок коду"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Видалити блок коду зі зберіганням тексту"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Видалити блок коду зі зберіганням тексту"
-
-msgid "Increase CodeBox Width"
-msgstr "Збільшити ширину блока коду"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Збільшити ширину блока коду"
-
-msgid "Decrease CodeBox Width"
-msgstr "Зменшити ширину блока коду"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Зменшити ширину блока коду"
-
-msgid "Increase CodeBox Height"
-msgstr "Збільшити висоту блока коду"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Збільшити висоту блока коду"
-
-msgid "Decrease CodeBox Height"
-msgstr "Зменшити висоту блока коду"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Зменшити висоту блока коду"
 
 msgid "Format"
 msgstr "Форматування"
@@ -1733,6 +1824,12 @@ msgstr "Прибрати форматування"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Прибрати форматування тексту"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Колір тексту"
@@ -1905,41 +2002,26 @@ msgstr "Ввімкнути/Вимкнути перевірку орфограф�
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Ввімкнути/Вимкнути перевірку орфографії"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "Ввімкнути/Вимкнути режим VIM"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "Ввімкнути/Вимкнути режим VIM"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Очистити пробіли в кінці рядка"
-
-msgid "Strip Trailing Spaces"
-msgstr "Очистити пробіли в кінці рядка"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "Замінити табуляцію пробілами"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Замінити табуляцію пробілами"
-
 msgid "_Command Palette..."
 msgstr "Палітра команд..."
 
-msgid "Command Palette"
-msgstr "Палітра команд"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "Виконати весь код"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Виконати весь код у блоці коду або гілці"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Виконати рядок коду або виділеного тексту"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Виконати код з поточного рядка або виділеного тексту"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Дерево"
@@ -1980,12 +2062,6 @@ msgstr "Продублювати гілку з дочірніми гілками
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Продублювати виділену гілку з дочірніми гілками"
 
-msgid "_Create Shared Node"
-msgstr "Створити спільну гілку"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Створіть нову гілку з даними виділеної гілки"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Копіювати гілку з дочірніми гілками"
 
@@ -2015,24 +2091,6 @@ msgstr ""
 "Вставити гілку з ієрархією Рік/Місяць/День для сьогоднішнього дня під "
 "виділену гілку"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Вставити завтрашню гілку під дерево"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr ""
-"Вставити гілку з ієрархією Рік/Місяць/День для завтрашнього дня під дерево"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Вставити завтрашню гілку під виділену гілку"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"Вставити гілку з ієрархією Рік/Місяць/День для завтрашнього дня під виділену "
-"гілку"
-
 msgid "C_hange Node Properties..."
 msgstr "Змінити параметри гілки..."
 
@@ -2045,34 +2103,41 @@ msgstr "Тільки читання"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Режим тільки читання для гілки"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Копіювати посилання на гілку"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Копіювати посилання на гілку в буфер обміну"
 
-msgid "Children _Inherit Syntax"
-msgstr "Наслідувати синтаксис"
+msgid "_Browse Tags..."
+msgstr ""
 
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
-msgstr "Синхронізувати тип підсвічування синтаксису з батьківською гілкою"
-
-msgid "_Handle Bookmarks..."
-msgstr "Керування закладками..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Додати в закладки"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Добавити поточну гілку в закладки"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Видалити з закладок"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Видалити поточну гілку з закладок"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "Розгорнути гілки"
@@ -2152,9 +2217,6 @@ msgstr "Пошук/Заміна"
 msgid "_Quick Node Selection..."
 msgstr "Швидкий вибір гілку..."
 
-msgid "Quick Node Selection"
-msgstr "Швидкий вибір гілку"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Пошук по всіх гілках та тегах..."
 
@@ -2221,17 +2283,11 @@ msgstr "Показати / Сховати дерево"
 msgid "Toggle Show/Hide Tree"
 msgstr "Показати / Сховати дерево"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Показати / Сховати термінал"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Показати / Сховати термінал"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Переключити фокус Термінал/Текст"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Переключити фокус між Терміналом та Текстом"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Показати / Сховати меню"
@@ -2257,12 +2313,6 @@ msgstr "Показати / Сховати лінії"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Показати / Сховати лінії між батьківськими та дочірніми гілками"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Показати / Сховати заголовок"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Показати / Сховати заголовок гілки"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Переключити фокус Дерево/Текст"
 
@@ -2281,62 +2331,20 @@ msgstr "Зменшити іконки панелі інструментів"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Зменшити іконки панелі інструментів"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Більше останніх відвіданих гілок у гілки заголовку"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Збільшити кількість останніх відвіданих гілок у гілки заголовку"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Менше останніх відвіданих гілок у гілки заголовку"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Зменшити кількість останніх відвіданих гілок у гілки заголовку"
-
 msgid "Full Screen _On/Off"
 msgstr "Повноекранний режим"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Повноекранний режим"
 
-msgid "_Always On Top On/Off"
-msgstr "Завжди на передньому плані Увімкнено/Вимкнуто"
-
-msgid "Always On Top On/Off"
-msgstr "Завжди на передньому плані Увімкнено/Вимкнуто"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Вимкнути меню в заголовці"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Не показувати меню в заголовці"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Ввімкнути меню в заголовці"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Показувати меню в заголовці"
-
 msgid "Import"
 msgstr "Імпорт"
 
-msgid "From _CherryTree File"
-msgstr "З CherryTree"
+msgid "From _Morello File"
+msgstr "З Morello"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Імпортувати з файлу CherryTree в існуюче дерево"
-
-msgid "From _CherryTree Folder"
-msgstr "З папки CherryTree"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Імпортувати з папки CherryTree в існуюче дерево"
-
-msgid "From _Indented List File"
-msgstr "З файлу списку з відступами"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Імпортувати з файлу списку з відступами в існуюче дерево"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Імпортувати з файлу Morello в існуюче дерево"
 
 msgid "From _Plain Text File"
 msgstr "З текстового файлу"
@@ -2374,60 +2382,6 @@ msgstr "З папки з файлами Markdown"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Імпортувати з папки з файлами Markdown в існуюче дерево"
 
-msgid "From _Gnote Folder"
-msgstr "З Gnote"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Імпортувати з каталогу Gnote в існуюче дерево"
-
-msgid "From _KeepNote Folder"
-msgstr "З KeepNote"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Імпортувати з каталогу KeepNote в існуюче дерево"
-
-msgid "From _Leo File"
-msgstr "З Leo"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Імпортувати з файлу Leo в існуюче дерево"
-
-msgid "From _Mempad File"
-msgstr "З Mempad"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Імпортувати з файлу Mempad в існуюче дерево"
-
-msgid "From _NoteCase HTML File"
-msgstr "З HTML файлу NoteCase"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Імпортувати з HTML файлу NoteCase в існуюче дерево"
-
-msgid "From _RedNotebook HTML File"
-msgstr "З файлу RedNotebook HTML"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Імпортувати з RedNotebook HTML файлу в існуюче дерево"
-
-msgid "From T_omboy Folder"
-msgstr "З T_omboy"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Додати гілки з каталогу Tomboy в існуюче дерево"
-
-msgid "From T_reepad Lite File"
-msgstr "З T_reepad"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Імпортувати з файлу Treepad в існуюче дерево"
-
-msgid "From _Zim Folder"
-msgstr "З Zim"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Додати гілки з каталогу Zim в існуюче дерево"
-
 msgid "Export"
 msgstr "Експорт"
 
@@ -2449,11 +2403,11 @@ msgstr "Експорт в текстовий файл"
 msgid "Export to Plain Text"
 msgstr "Експорт в текстовий файл"
 
-msgid "_Export To CherryTree"
-msgstr "Експорт в CherryTree"
+msgid "_Export To Morello"
+msgstr "Експорт в Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Експорт в файл або папку CherryTree"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Допомога"
@@ -2467,32 +2421,26 @@ msgstr "Перевірте наявність новішої версії в І�
 msgid "_Website"
 msgstr "Вебсайт"
 
-msgid "Visit CherryTree's Website"
-msgstr "Відвідайте вебсайт CherryTree"
+msgid "Visit Morello's Website"
+msgstr "Відвідайте вебсайт Morello"
 
 msgid "_Source Code"
 msgstr "Вихідний код"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Перегляньте вихідний код CherryTree в Інтернеті"
+msgid "Browse Morello's Source Code Online"
+msgstr "Перегляньте вихідний код Morello в Інтернеті"
 
 msgid "_Report a Bug"
 msgstr "Повідомити про помилку"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Повідомити про помилку в CherryTree"
-
-msgid "_Donate"
-msgstr "_Пожертвувати"
-
-msgid "Donate to Support CherryTree"
-msgstr "Підтримати CherryTree пожертвою"
+msgid "Report a Bug in Morello"
+msgstr "Повідомити про помилку в Morello"
 
 msgid "Online _Manual"
 msgstr "Посібник онлайн"
 
-msgid "CherryTree's Online Manual"
-msgstr "Посібник онлайн CherryTree"
+msgid "Morello's Online Manual"
+msgstr "Посібник онлайн Morello"
 
 msgid "_About"
 msgstr "Про програму"
@@ -2596,11 +2544,8 @@ msgstr "Зберегти зображення в формат PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Зберегти виділене зображення в формат PNG"
 
-msgid "_Edit Image..."
-msgstr "Редагувати зображення..."
-
-msgid "Edit the Selected Image"
-msgstr "Редагувати виділене зображення"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Вирізати зображення"
@@ -2632,11 +2577,11 @@ msgstr "Забути посилання"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Забути посилання зв'язане з зображенням"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Показати / Сховати _CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Показати / Сховати CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Редагувати посилання"
@@ -2662,15 +2607,6 @@ msgstr "Видалити посилання"
 msgid "Delete the Selected Link"
 msgstr "Видалити виділене посилання"
 
-msgid "English"
-msgstr "Англійська"
-
-msgid "Text and Code"
-msgstr "Текст і код"
-
-msgid "Plain Text and Code"
-msgstr "Звичайний текст і код"
-
 msgid "Tree Explorer"
 msgstr "Дерево"
 
@@ -2680,11 +2616,11 @@ msgstr "Тема"
 msgid "Interface"
 msgstr "Інтерфейс"
 
-msgid "Links"
-msgstr "Посилання"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Панель інструментів"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Клавіатурні прив'язування"
@@ -2692,98 +2628,318 @@ msgstr "Клавіатурні прив'язування"
 msgid "Miscellaneous"
 msgstr "Різне"
 
-msgid "Monospace"
-msgstr "Моноширинний шрифт"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Шрифт коду"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Зміни набудуть чинності після перезапускання Morello."
 
-msgid "Terminal Font"
-msgstr "Шрифт терміналу"
+msgid "Spell Check"
+msgstr "Перевірка орфографії"
 
-msgid "Tree Font"
-msgstr "Шрифт дерева"
+msgid "Enable Spell Check"
+msgstr "Включити перевірку орфографії"
+
+msgid "Spell Check Language"
+msgstr "Мова перевірки орфографії"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Формат дати"
 
 msgid "Reset to Default"
 msgstr "Скинути налаштування"
 
-msgid "Fonts"
-msgstr "Шрифти"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Ввімкнути лічильник слів в статусному рядку"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Показувати шлях до документу в заголовку"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Показувати повний шлях в заголовці"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Окреме меню для закладок"
-
-msgid "Menubar in Titlebar"
-msgstr "Меню в заголовці"
-
-msgid "Toolbar Icons Size"
-msgstr "Розмір значків панелі інструментів"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Останні відвідані гілки у заголовку"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Мінімальний розмір прокрутки (0 = Система за замовчуванням)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Прокрутка накладається на текстовий редактор"
-
-msgid "System Default"
-msgstr "Скинути налаштування"
-
-msgid "Yes"
-msgstr "Так"
-
-msgid "No"
-msgstr "Ні"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Увімкнути підказки під час наведення"
-
-msgid "Menus"
-msgstr "Меню"
-
-msgid "Max Search Results per Page"
-msgstr "Максимальна кількість результатів на сторінку"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Зберігати історію пошуку/заміни між сесіями"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Відкривати веб-посилання"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Відкривати файли"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Відкривати каталоги"
-
-msgid "Custom Actions"
-msgstr "Інші дії"
-
-msgid "Colors"
-msgstr "Кольори"
-
-msgid "Double Click for Link Action"
-msgstr "Подвійне клік мишкою для дії з посиланням"
-
-msgid "Underline Links"
-msgstr "Підкреслювати посилання"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Використовувати відносні шляхи до файлів та каталогів"
 
-msgid "Anchor Size"
-msgstr "Розмір якора"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Ввімкнути автозаміну лапок"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Ввімкнути автозаміну символів"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Символи, що підтримуються для автозаміни"
+
+msgid "Only at the Start of the Line"
+msgstr "Тільки на початку рядка"
+
+msgid "Default Text Nodes Icons"
+msgstr "Іконки для текстових гілок"
+
+msgid "Use Different Cherries per Level"
+msgstr "Різні вишні на кожному рівні"
+
+msgid "No Icon"
+msgstr "Без іконки"
+
+msgid "Fonts"
+msgstr "Шрифти"
+
+msgid "Monospace"
+msgstr "Моноширинний шрифт"
+
+msgid "Toolbar Icons Size"
+msgstr "Розмір значків панелі інструментів"
+
+msgid "Saving"
+msgstr "Збереження"
+
+msgid "Autosave Every"
+msgstr "Автоматично зберігати кожні"
+
+msgid "Minutes"
+msgstr "Хвилин"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Створити резервну копію перед збереженням"
+
+msgid "Number of Backups to Keep"
+msgstr "Кількість резервних копій"
+
+msgid "Custom Backup Directory"
+msgstr "Каталог для резервних копій"
+
+msgid "Reload Document From Last Session"
+msgstr "Завантажити документ з останньої сесії"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Ввімкнути логування"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Arabic"
+msgstr "Арабська"
+
+msgid "Armenian"
+msgstr "Вірменська"
+
+msgid "Bulgarian"
+msgstr "Болгарська"
+
+msgid "Chinese Simplified"
+msgstr "Китайська спрощена"
+
+msgid "Chinese Traditional"
+msgstr "Китайська традиційна"
+
+msgid "Croatian"
+msgstr "Хорватська"
+
+msgid "Czech"
+msgstr "Чеська"
+
+msgid "Dutch"
+msgstr "Голландська"
+
+msgid "English"
+msgstr "Англійська"
+
+msgid "Persian"
+msgstr "Перська"
+
+msgid "Finnish"
+msgstr "Фінська"
+
+msgid "French"
+msgstr "Французька"
+
+msgid "German"
+msgstr "Німецька"
+
+msgid "Greek"
+msgstr "Грецька"
+
+msgid "Hindi India"
+msgstr "Хінді (Індія)"
+
+msgid "Hungarian"
+msgstr "Угорська"
+
+msgid "Italian"
+msgstr "Італійська"
+
+msgid "Japanese"
+msgstr "Японська"
+
+msgid "Kazakh"
+msgstr "Казахська"
+
+msgid "Kazakh (Latin)"
+msgstr "Казахська (Латинь)"
+
+msgid "Korean"
+msgstr "Корейська"
+
+msgid "Lithuanian"
+msgstr "Литовська"
+
+msgid "Polish"
+msgstr "Польська"
+
+msgid "Portuguese"
+msgstr "Португальська"
+
+msgid "Portuguese Brazil"
+msgstr "Португальська бразильська"
+
+msgid "Romanian"
+msgstr "Румунська"
+
+msgid "Russian"
+msgstr "Російська"
+
+msgid "Slovak"
+msgstr "Словацька"
+
+msgid "Slovenian"
+msgstr "Словенська"
+
+msgid "Spanish"
+msgstr "Іспанська"
+
+msgid "Swedish"
+msgstr "Шведська"
+
+msgid "Tamil"
+msgstr "Тамільська"
+
+msgid "Turkish"
+msgstr "Турецька"
+
+msgid "Ukrainian"
+msgstr "Українська"
+
+msgid "System Default"
+msgstr "Скинути налаштування"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Ви впевнені, що хочете скинути налаштування?"
+
+msgid "Scalable Tags"
+msgstr "Масштабовані теги"
+
+msgid "Text Color Foreground"
+msgstr "Колір тексту"
+
+msgid "Text Color Background"
+msgstr "Колір фону"
+
+msgid "Small"
+msgstr "Маленькі"
+
+msgid "Light Background, Dark Text"
+msgstr "Світлий фон, темний текст"
+
+msgid "Dark Background, Light Text"
+msgstr "Темний фон, світлий текст"
+
+msgid "Custom Background"
+msgstr "Інший колір фону"
+
+msgid "Selection Background"
+msgstr "Фон виділення"
+
+msgid "Selection Foreground"
+msgstr "Текст виділення"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Тема Іконок"
+
+msgid "Set Light Theme Icons"
+msgstr "Світла тема іконок"
+
+msgid "Set Dark Theme Icons"
+msgstr "Темна тема іконок"
+
+msgid "Set Default Icons"
+msgstr "Іконки по-замовчуванню"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Редагувати клавіші"
+
+msgid "No Keyboard Shortcut"
+msgstr "Немає клавіші"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Змінити виділене"
@@ -2799,90 +2955,29 @@ msgstr "Поточна дія '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Ви хочете перепризначити клавішу?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Редагувати клавіші"
+msgid "Split Toolbar"
+msgstr "Розділити панель інструментів"
 
-msgid "No Keyboard Shortcut"
-msgstr "Немає клавіші"
-
-msgid "Autosave on Quit"
-msgstr "Збереження при закритті"
-
-msgid "Create a Backup Copy Before Saving"
-msgstr "Створити резервну копію перед збереженням"
-
-msgid "Number of Backups to Keep"
-msgstr "Кількість резервних копій"
-
-msgid "Custom Backup Directory"
-msgstr "Каталог для резервних копій"
-
-msgid "Select Folder..."
-msgstr "Вибрати теку..."
-
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
+msgid "Open a Document"
 msgstr ""
-"Сховище для множинних файлів, використовуйте вбудоване ім'я файлу на диску"
 
-msgid "Saving"
-msgstr "Збереження"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Automatically Check for Newer Version"
-msgstr "Автоматично перевіряти оновлення"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Reload Document From Last Session"
-msgstr "Завантажити документ з останньої сесії"
+msgid "Select Element to Add"
+msgstr "Виберіть елемент для додання"
 
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Показувати стартовий діалог, якщо документ не завантажено"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Reload After External Update to CT* File"
-msgstr "Перезавантажити документ після оновлення файлу іншою програмою"
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Enable Debug Log"
-msgstr "Ввімкнути логування"
-
-msgid "Debug Log Directory"
-msgstr "Каталог для логів"
-
-msgid "Enable System Tray Docking"
-msgstr "Сховати в системний трей"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Звернути в трей після запуску"
-
-msgid "System Tray"
-msgstr "Системний лоток"
-
-msgid "Language"
-msgstr "Мова"
-
-msgid "URL"
-msgstr "URL-адреса"
-
-msgid "Port"
-msgstr "Порт"
-
-msgid "Username"
-msgstr "Ім'я користувача"
-
-msgid "Password"
-msgstr "Пароль"
-
-msgid "Proxy"
-msgstr "Проксі-сервер"
-
-msgid "Show White Spaces"
-msgstr "Відображувати пробільні символи"
-
-msgid "Highlight Current Line"
-msgstr "Підсвічування пробільні символи"
-
-msgid "Text Editor"
-msgstr "Текстовий редактор"
-
-msgid "Internal Terminal Shell"
-msgstr "Shell внутрішнього терміналу"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Додати"
@@ -2890,264 +2985,95 @@ msgstr "Додати"
 msgid "Remove Selected"
 msgstr "Видалити виділене"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Команда по типу гілки/блоку коду"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "Команда терміналу"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "Виконання коду"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "Виберіть елемент для додання"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "Включити перевірку орфографії"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "Мова перевірки орфографії"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "Автоматично розтягувати блоки коду"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "Блок коди мають панель інструментів"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Порогова кількість комірок таблиці для полегшеного інтерфейсу"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "Розмір іконки вбудованого файлу"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "Ліміт для вбудованого файлу (Мб)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Показувати назву над іконою вбудованого файлу"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Не вибирати об'єкти автоматично при одиночному кліці"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Обхідне рішення для зависань буфера обміну в KDE 6 з Klipper"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Ліміт операцій відміни"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Автоматично прикріпляти текст в CamelCase до ноди з такою ж назвою"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "URL-адреси автоматичного посилання"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Потрійне натискання виділяє параграф"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Ввімкнути автозаміну Markdown (Експерементально)"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "Масштабування"
+msgid "Word Count"
+msgstr "Кількість слів"
 
-msgid "Italic"
-msgstr "Курсив"
+msgid "Date Created"
+msgstr "Дата створення"
 
-msgid "Underline"
-msgstr "Підкреслювання"
+msgid "Date Modified"
+msgstr "Дата зміни"
 
-msgid "Text Color Foreground"
-msgstr "Колір тексту"
+msgid "Subnodes"
+msgstr "Дочірні гілки"
 
-msgid "Text Color Background"
-msgstr "Колір фону"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "Маленькі"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Масштабовані теги"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Символи для маркованого списку"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Символи для TODO списку"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Символи для змісту"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "Символи для автозаміни лапок"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "Символи для автозаміни лапок"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Ввімкнути автозаміну лапок"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "Ввімкнути автозаміну символів"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "Символи, що підтримуються для автозаміни"
-
-msgid "Only at the Start of the Line"
-msgstr "Тільки на початку рядка"
-
-msgid "Tab Width"
-msgstr "Ширина табуляції"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Використовувати пробіли замість табуляції"
-
-msgid "Use Line Wrapping"
-msgstr "Ввімкнути режим перенесення тексту"
-
-msgid "Line Wrapping Indentation"
-msgstr "Відступ для перенесення тексту"
-
-msgid "Enable Automatic Indentation"
-msgstr "Ввімкнути автоматичний відступ"
-
-msgid "Scroll Beyond Last Line"
-msgstr "Прокрутка за межі документу"
-
-msgid "Cursor Blinking"
-msgstr "Блимання курсору"
-
-msgid "On"
-msgstr "Увімк"
-
-msgid "Off"
-msgstr "Вимк"
-
-msgid "Text Margin: Left"
-msgstr "Текстове поле: Вліво"
-
-msgid "Right"
-msgstr "Вправо"
-
-msgid "Vertical Space Around Lines"
-msgstr "Вертикальний відступ"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Вертикальний відступ для рядків"
-
-msgid "Timestamp Format"
-msgstr "Формат дати"
-
-msgid "Horizontal Rule"
-msgstr "Горизонтальна лінія"
-
-msgid "Chars to Select at Double Click"
-msgstr "Символи для виділення подвійним нажаттям"
-
-msgid "Light Background, Dark Text"
-msgstr "Світлий фон, темний текст"
-
-msgid "Dark Background, Light Text"
-msgstr "Темний фон, світлий текст"
-
-msgid "Custom Background"
-msgstr "Інший колір фону"
-
-msgid "Text"
-msgstr "Текст"
-
-msgid "Selection Background"
-msgstr "Фон виділення"
-
-msgid "Table"
-msgstr "Таблиця"
-
-msgid "Code"
-msgstr "Код"
-
-msgid "Style Schemes"
-msgstr "Схема кольорів"
-
-msgid "Text Foreground"
-msgstr "Колір тексту"
-
-msgid "Text Background"
-msgstr "Колір фону"
-
-msgid "Selection Foreground"
-msgstr "Текст виділення"
-
-msgid "Cursor"
-msgstr "Курсор"
-
-msgid "Current Line Background"
-msgstr "Фон поточного рядка"
-
-msgid "Line Numbers Foreground"
-msgstr "Колір тексту нумерації рядків"
-
-msgid "Line Numbers Background"
-msgstr "Колір фону нумерації рядків"
-
-msgid "Style Scheme Editor"
-msgstr "Редактор схема кольорів"
-
-msgid "Set Dark Theme Icons"
-msgstr "Темна тема іконок"
-
-msgid "Set Light Theme Icons"
-msgstr "Світла тема іконок"
-
-msgid "Set Default Icons"
-msgstr "Іконки по-замовчуванню"
-
-msgid "Icon Theme"
-msgstr "Тема Іконок"
-
-msgid "Split Toolbar"
-msgstr "Розділити панель інструментів"
-
-msgid "Use Different Cherries per Level"
-msgstr "Різні вишні на кожному рівні"
-
-msgid "No Icon"
-msgstr "Без іконки"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Сховати допоміжну піктограму"
-
-msgid "Default Text Nodes Icons"
-msgstr "Іконки для текстових гілок"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Зберігати статус гілок"
-
-msgid "Expand all Nodes"
-msgstr "Розгорнути гілки"
-
-msgid "Collapse all Nodes"
-msgstr "Згорнути гілки"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Завжди видимі гілки в закладках"
-
-msgid "Nodes Status at Startup"
-msgstr "Статус гілок після запуску"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Ширина перенесення назв гілок"
-
-msgid "Display Tree on the Right Side"
-msgstr "Відображати дерево праворуч"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Перенести фокус на текст кліком мишки"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Розгорнути гілку кліком мишки"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' не є дійсним архівом"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Запис на диск..."
@@ -3156,20 +3082,10 @@ msgstr "Запис на диск..."
 msgid "You Have No Write Access to %s"
 msgstr "Недоступний запис у файл %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Введіть пароль для %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Не вдалося перевірити цілісність збереженого документа. Спробуйте Файл--"
 ">Зберегти як"
-
-msgid "Failed to encrypt the file"
-msgstr "Не вдалося зашифрувати файл"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Відновлення з резервної копії було необхідне для:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3192,351 +3108,21 @@ msgstr ""
 "%s не вдалося повторне відкриття - файл відсутній. Підключіть USB пристрій "
 "повторно."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "Записник CherryTree"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Вийти з CherryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML документ"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Документ Markdown"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Документ Mempad"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Документ Treepad"
-
-msgid "Leo Document"
-msgstr "Документ Leo"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Ви впевнені, що хочете скинути налаштування?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Останнє форматування"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Заміна в декількох гілках..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Пошук по декількох гілках..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Вставити таблицю змісту..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Вставити таблицю змісту"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "По-замовчуванню зберігається 3 бекапи в тому ж каталозі що і пошкоджений "
-#~ "документ. Вони мають суфікси (~, ~~, ~~~). Спочатку спробуйте бекап з "
-#~ "одною тільдою. Скопіюйте його в інший каталог, приберить тільду з назви і "
-#~ "відкрийте в CherryTree. Якщо цей бекап теж пошкоджений, спробуйте бекапи "
-#~ "з двома та трьома тільдами."
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Посібник онлайн"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "Документ CherryTree"
-
-#~ msgid "Not Protected"
-#~ msgstr "Не захищено"
-
-#~ msgid "Password Protected"
-#~ msgstr "Захищено паролем"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "Документ '%s' не знайдено"
-
-#~ msgid "Find _in Multiple Nodes"
-#~ msgstr "Пошук по декількох гілках"
-
-#~ msgid "Replace in _Multiple Nodes"
-#~ msgstr "Заміна в декількох гілках"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr ""
-#~ "Виконавчий файл Pandadoc не знайдено. Будь ласка перевірте його наявність"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "З файла використовуючи Pandadoc"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "Імпортувати в існуюче дерево, використовуючи Pandadoc"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "Зміна мови набуде чинності після перезапускання CherryTree"
-
-#~ msgid "click me"
-#~ msgstr "натисни сюди"
-
-#~ msgid "_Format"
-#~ msgstr "Форматування"
-
-#~ msgid "_Tools"
-#~ msgstr "Панель інструментів"
-
-#~ msgid "_List"
-#~ msgstr "Список"
-
-#~ msgid "_Row"
-#~ msgstr "Рядок"
-
-#~ msgid "_Print"
-#~ msgstr "_Друк"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Вставити дату"
-
-#~ msgid "Quit"
-#~ msgstr "Вихід"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "Замінити у виділеній гілці з дочірніми гілками"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Пошук в виділеній гілці з дочірніми гілками"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Пошук по всіх гілках"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Заміна в назвах гілок..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Пошук назви гілки..."
-
-#~ msgid "Monospace Text Color Background"
-#~ msgstr "Колір фону моноширинного шрифту"
-
-#~ msgid "Find in _All Nodes Contents"
-#~ msgstr "Пошук в серед усіх гілок"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Пошук в серед усіх гілок"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Пошук в виділеній гілці з дочірніми гілками"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Пошук в виділеній гілці з дочірніми гілками"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Заміна в усіх гілках"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Замінити в усіх гілках"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Замінити у виділеній гілці з дочірніми гілками"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Замінити у виділеній гілці з дочірніми гілками"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "Замінити в назвах гілок"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "Виконати блок коду"
-
-#~ msgid "For_matting"
-#~ msgstr "Форматування"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "Імпорт гілок"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "Експорт гілок"
-
-#~ msgid "E_xport"
-#~ msgstr "Експорт"
-
-#~ msgid "Editor"
-#~ msgstr "Редагування"
-
-#~ msgid "Monospace Background"
-#~ msgstr "Колір фону моноширинного шрифту"
-
-#~ msgid "Export to PDF at specified file path"
-#~ msgstr "Експорт в PDF в існуючий каталог"
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Експорт в декілька текстових файлів"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Експорт в декілька текстових файлів"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Експорт в текстовий файл"
-
-#~ msgid "Unknown"
-#~ msgstr "Невідомо"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(немає варіанту)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Додати \"{}\" в словник"
-
-#~ msgid "Ignore All"
-#~ msgstr "Ігнорувати все"
-
-#~ msgid "Languages"
-#~ msgstr "Варіанти"
-
-#~ msgid "Suggestions"
-#~ msgstr "Питання"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "Документ NoteCase"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "EPIM HTML документ"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "Документ KeyNote"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Документ Knowit"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr ""
-#~ "Файл '7za' не знайдений. Перевірте, чи встановлений пакет 'p7zip-full'"
-
-#~ msgid "Type To Search..."
-#~ msgstr "Набирайте для пошуку..."
-
-#~ msgid "Command Name"
-#~ msgstr "Назва команди"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "Не знайдені заголовки H1, H2, H3"
-
-#~ msgid "Min Width"
-#~ msgstr "Мінімальна ширина"
-
-#~ msgid "Max Width"
-#~ msgstr "Максимальна ширина"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Клікніть для редагування властивостей стовпця"
-
-#~ msgid "Table Column Action"
-#~ msgstr "Дії над стовпцями таблиці"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "З Basket"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Імпортувати з каталогу Basket в існуюче дерево"
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "З файлу Essential PIM"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "Імпортувати з файлу Essential PIM в існуюче дерево"
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "З KeyNote"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "Імпортувати з файлу KeyNote в існуюче дерево"
-
-#~ msgid "From K_nowit File"
-#~ msgstr "З K_nowit"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Імпортувати з файлу Knowit в існуюче дерево"
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "З TuxCards"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "Імпортувати з файлу TuxCards в існуюче дерево"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Вставити новий рядок"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Вставити символ нового рядка"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Використовувати AppIndicator"
-
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "Символи  %s  не дозволяються"
-
-#~ msgid "Text Font"
-#~ msgstr "Шрифт тексту"
-
-#~ msgid "Toggle Node _Expanded/Collapsed"
-#~ msgstr "Розвернути/Звернути гілку"
-
-#~ msgid "Toggle Expanded/Collapsed Status of the Selected Node"
-#~ msgstr "Переключитись між розвернутим/звернутим відображенням гілки"
-
-#~ msgid "_Find in Node"
-#~ msgstr "Пошук в гілці"
-
-#~ msgid "Find into the Selected Node"
-#~ msgstr "Пошук в виділеній гілці"
-
-#~ msgid "Find into all the Tree Nodes"
-#~ msgstr "Пошук серед усіх гілок"
-
-#~ msgid "_Replace in Node"
-#~ msgstr "Замінити в гілці"
-
-#~ msgid "Replace into the Selected Node"
-#~ msgstr "Замінити у виділеній гілці"
-
-#~ msgid "Replace in Node_s"
-#~ msgstr "Замінити в гілках"
-
-#~ msgid "Replace into all the Tree Nodes"
-#~ msgstr "Замінити в усіх гілках"
-
-#~ msgid "Code Nodes"
-#~ msgstr "Кодові гілка"
-
-#~ msgid "Use Cherries as Nodes Icons"
-#~ msgstr "Використовувати вишні в якості значків"
-
-#~ msgid "Do Not Display Nodes Icons"
-#~ msgstr "Не відображувати значки гілок"
-
-#~ msgid "All Nodes"
-#~ msgstr "Усі гілки"
-
-#~ msgid "_Bookmark This Node"
-#~ msgstr "Добавити в закладки"
-
-#~ msgid ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-#~ msgstr ""
-#~ "Авторські права © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-
-#~ msgid "Sort with Drag and Drop, Delete with the Delete Key"
-#~ msgstr "Сортувати за допомогою Drag and Drop, видаляти клавішею Delete"
-
-#~ msgid "Updated Embedded File"
-#~ msgstr "Кількість вбудованого файлу"
-
-#~ msgid "Find a Node from its Name"
-#~ msgstr "Пошук гілки по назві"
+msgid "Time"
+msgstr ""

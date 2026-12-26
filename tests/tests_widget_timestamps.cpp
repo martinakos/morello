@@ -29,7 +29,8 @@
 #include "ct_widget_commands.h"
 #include "ct_drawing.h"
 #include "ct_drawing_commands.h"
-#include "ct_storage_xml.h"
+#include "ct_xml.h"
+#include "ct_xml_helper.h"
 #include "gtest/gtest.h"
 #include <ctime>
 #include <thread>
@@ -43,19 +44,6 @@ static CtWidgetDesc makeWidget(CtAnchWidgType type, int64_t tsCr = 0, int64_t ts
     w.setProperty("char_offset", "0");
     if (tsCr != 0) w.setProperty("ts_creation", std::to_string(tsCr));
     if (tsLs != 0) w.setProperty("ts_lastsave", std::to_string(tsLs));
-    return w;
-}
-
-static CtWidgetDesc makeCodebox(int64_t tsCr = 0, int64_t tsLs = 0)
-{
-    auto w = makeWidget(CtAnchWidgType::CodeBox, tsCr, tsLs);
-    w.setProperty("syntax_highlighting", "python3");
-    w.setProperty("frame_width", "700");
-    w.setProperty("frame_height", "100");
-    w.setProperty("width_in_pixels", "1");
-    w.setProperty("highlight_brackets", "0");
-    w.setProperty("show_line_numbers", "0");
-    w.contentData = "print('hello')";
     return w;
 }
 
@@ -87,14 +75,6 @@ static CtWidgetDesc makeLatex(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::ImageLatex, tsCr, tsLs);
     w.contentData = "\\frac{1}{2}";
-    return w;
-}
-
-static CtWidgetDesc makeLightTable(int64_t tsCr = 0, int64_t tsLs = 0)
-{
-    auto w = makeWidget(CtAnchWidgType::TableLight, tsCr, tsLs);
-    w.setProperty("col_max", "60");
-    w.tableData = {{"A", "B"}, {"C", "D"}};
     return w;
 }
 
@@ -161,7 +141,7 @@ TEST(WidgetDescTimestamp, DefaultTimestampsAreZero)
 
 TEST(WidgetDescTimestamp, SetAndGetTimestamps)
 {
-    CtWidgetDesc w(CtAnchWidgType::CodeBox);
+    CtWidgetDesc w(CtAnchWidgType::TableRich);
     w.setProperty("ts_creation", "1700000000");
     w.setProperty("ts_lastsave", "1700001000");
     EXPECT_EQ(1700000000, w.getTsCreation());
@@ -224,24 +204,6 @@ TEST_F(WidgetTimestampTest, Latex_TimestampsStoredInModel)
     EXPECT_EQ(2000, desc.getTsLastSave());
 }
 
-TEST_F(WidgetTimestampTest, Codebox_TimestampsStoredInModel)
-{
-    auto w = makeCodebox(1000, 2000);
-    insertTextAndWidget(w);
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_EQ(2000, desc.getTsLastSave());
-}
-
-TEST_F(WidgetTimestampTest, LightTable_TimestampsStoredInModel)
-{
-    auto w = makeLightTable(1000, 2000);
-    insertTextAndWidget(w);
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_EQ(2000, desc.getTsLastSave());
-}
-
 TEST_F(WidgetTimestampTest, RichTable_TimestampsStoredInModel)
 {
     auto w = makeRichTable(1000, 2000);
@@ -276,9 +238,9 @@ TEST_F(WidgetTimestampTest, NoTimestampProperties_DefaultToZero)
     EXPECT_EQ(0, desc.getTsLastSave());
 }
 
-TEST_F(WidgetTimestampTest, Codebox_NoTimestampProperties_DefaultToZero)
+TEST_F(WidgetTimestampTest, Table_NoTimestampProperties_DefaultToZero)
 {
-    CtWidgetDesc w(CtAnchWidgType::CodeBox);
+    CtWidgetDesc w(CtAnchWidgType::TableRich);
     w.setProperty("char_offset", "0");
     w.setProperty("syntax_highlighting", "plain_text");
     w.setProperty("frame_width", "700");
@@ -327,7 +289,7 @@ TEST_F(WidgetTimestampTest, SetWidgetTsLastSave_NonexistentOffset_ReturnsZero)
 
 TEST_F(WidgetTimestampTest, SetWidgetTsLastSave_PreservesCreation)
 {
-    insertTextAndWidget(makeCodebox(500, 600));
+    insertTextAndWidget(makeRichTable(500, 600));
     auto& content = model->getNodeById(1)->getContent();
     content.setWidgetTsLastSave(5, 700);
     auto desc = content.getWidgetDescAt(5);
@@ -366,107 +328,7 @@ TEST_F(WidgetTimestampTest, ReplaceWidget_ReturnsOldTimestamps)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 6. Codebox content edit command: timestamps in undo/redo
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, EditCodeboxContent_Execute_UpdatesTimestamp)
-{
-    insertTextAndWidget(makeCodebox(1000, 2000));
-
-    EditCodeboxContentCommand cmd(
-        model, 1, 5,
-        "print('hello')", "print('world')"
-    );
-
-    cmd.execute();
-
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_GT(desc.getTsLastSave(), 2000);
-}
-
-TEST_F(WidgetTimestampTest, EditCodeboxContent_Undo_RestoresOldTimestamp)
-{
-    insertTextAndWidget(makeCodebox(1000, 2000));
-
-    EditCodeboxContentCommand cmd(
-        model, 1, 5,
-        "print('hello')", "print('world')"
-    );
-
-    cmd.execute();
-    auto afterExec = model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave();
-    EXPECT_GT(afterExec, 2000);
-
-    cmd.undo();
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_EQ(2000, desc.getTsLastSave());
-}
-
-TEST_F(WidgetTimestampTest, EditCodeboxContent_Redo_ReappliesNewTimestamp)
-{
-    insertTextAndWidget(makeCodebox(1000, 2000));
-
-    EditCodeboxContentCommand cmd(
-        model, 1, 5,
-        "print('hello')", "print('world')"
-    );
-
-    cmd.execute();
-    auto newTs = model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave();
-
-    cmd.undo();
-    EXPECT_EQ(2000, model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave());
-
-    cmd.redo();
-    EXPECT_EQ(newTs, model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave());
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 7. Light table cell edit command: timestamps in undo/redo
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, EditTableCell_Execute_UpdatesTimestamp)
-{
-    insertTextAndWidget(makeLightTable(1000, 2000));
-
-    EditTableCellCommand cmd(model, 1, 5, 0, 0, "A", "X");
-    cmd.execute();
-
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_GT(desc.getTsLastSave(), 2000);
-}
-
-TEST_F(WidgetTimestampTest, EditTableCell_Undo_RestoresOldTimestamp)
-{
-    insertTextAndWidget(makeLightTable(1000, 2000));
-
-    EditTableCellCommand cmd(model, 1, 5, 0, 0, "A", "X");
-    cmd.execute();
-    cmd.undo();
-
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(1000, desc.getTsCreation());
-    EXPECT_EQ(2000, desc.getTsLastSave());
-}
-
-TEST_F(WidgetTimestampTest, EditTableCell_Redo_ReappliesNewTimestamp)
-{
-    insertTextAndWidget(makeLightTable(1000, 2000));
-
-    EditTableCellCommand cmd(model, 1, 5, 0, 0, "A", "X");
-    cmd.execute();
-    auto newTs = model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave();
-
-    cmd.undo();
-    cmd.redo();
-    EXPECT_EQ(newTs, model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave());
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 8. Rich table cell edit command: timestamps in undo/redo (model-only path)
+// 6. Rich table cell edit command: timestamps in undo/redo (model-only path)
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, EditRichCell_Execute_UpdatesTimestamp)
@@ -517,7 +379,7 @@ TEST_F(WidgetTimestampTest, EditRichCell_Redo_ReappliesNewTimestamp)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 9. Drawing canvas commands: timestamps in undo/redo
+// 7. Drawing canvas commands: timestamps in undo/redo
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, DrawStroke_Execute_UpdatesCanvasTimestamp)
@@ -677,7 +539,7 @@ TEST_F(WidgetTimestampTest, CanvasProperties_UndoRedo_TimestampRoundTrip)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 10. Drawing canvas: creation timestamp unchanged by modification commands
+// 8. Drawing canvas: creation timestamp unchanged by modification commands
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, DrawStroke_DoesNotChangeCreationTimestamp)
@@ -694,7 +556,7 @@ TEST_F(WidgetTimestampTest, DrawStroke_DoesNotChangeCreationTimestamp)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 11. Legacy canvas without timestamps: modification still works
+// 9. Legacy canvas without timestamps: modification still works
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, DrawStroke_LegacyCanvas_ZeroCreationPreserved)
@@ -713,49 +575,7 @@ TEST_F(WidgetTimestampTest, DrawStroke_LegacyCanvas_ZeroCreationPreserved)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 12. Legacy codebox without timestamps: modification updates tsLastSave only
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, EditCodeboxContent_LegacyWidget_ZeroCreationPreserved)
-{
-    insertTextAndWidget(makeCodebox(0, 0));
-
-    EditCodeboxContentCommand cmd(model, 1, 5, "old", "new");
-    cmd.execute();
-
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(0, desc.getTsCreation());
-    EXPECT_GT(desc.getTsLastSave(), 0);
-
-    cmd.undo();
-    desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(0, desc.getTsCreation());
-    EXPECT_EQ(0, desc.getTsLastSave());
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 13. Legacy light table without timestamps: modification updates tsLastSave only
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, EditTableCell_LegacyWidget_ZeroCreationPreserved)
-{
-    insertTextAndWidget(makeLightTable(0, 0));
-
-    EditTableCellCommand cmd(model, 1, 5, 0, 0, "A", "X");
-    cmd.execute();
-
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(0, desc.getTsCreation());
-    EXPECT_GT(desc.getTsLastSave(), 0);
-
-    cmd.undo();
-    desc = model->getNodeById(1)->getContent().getWidgetDescAt(5);
-    EXPECT_EQ(0, desc.getTsCreation());
-    EXPECT_EQ(0, desc.getTsLastSave());
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 14. Legacy rich table without timestamps: modification updates tsLastSave only
+// 10. Legacy rich table without timestamps: modification updates tsLastSave only
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, EditRichCell_LegacyWidget_ZeroCreationPreserved)
@@ -779,32 +599,7 @@ TEST_F(WidgetTimestampTest, EditRichCell_LegacyWidget_ZeroCreationPreserved)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 15. Multiple edits: each command captures the timestamp from the *previous* edit
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, MultipleCodeboxEdits_ChainedTimestamps)
-{
-    insertTextAndWidget(makeCodebox(1000, 2000));
-
-    EditCodeboxContentCommand cmd1(model, 1, 5, "a", "b");
-    cmd1.execute();
-    auto ts1 = model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave();
-    EXPECT_GT(ts1, 2000);
-
-    EditCodeboxContentCommand cmd2(model, 1, 5, "b", "c");
-    cmd2.execute();
-    auto ts2 = model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave();
-    EXPECT_GE(ts2, ts1);
-
-    cmd2.undo();
-    EXPECT_EQ(ts1, model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave());
-
-    cmd1.undo();
-    EXPECT_EQ(2000, model->getNodeById(1)->getContent().getWidgetDescAt(5).getTsLastSave());
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 16. Widget desc XML round-trip preserves timestamps
+// 11. Widget desc XML round-trip preserves timestamps
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, XmlRoundTrip_ImageTimestampsPreserved)
@@ -816,18 +611,9 @@ TEST_F(WidgetTimestampTest, XmlRoundTrip_ImageTimestampsPreserved)
     EXPECT_NE(std::string::npos, xml.find("ts_lastsave=\"2000\""));
 }
 
-TEST_F(WidgetTimestampTest, XmlRoundTrip_CodeboxTimestampsPreserved)
-{
-    insertTextAndWidget(makeCodebox(1000, 2000));
-    auto& content = model->getNodeById(1)->getContent();
-    auto xml = content.toXml();
-    EXPECT_NE(std::string::npos, xml.find("ts_creation=\"1000\""));
-    EXPECT_NE(std::string::npos, xml.find("ts_lastsave=\"2000\""));
-}
-
 TEST_F(WidgetTimestampTest, XmlRoundTrip_TableTimestampsPreserved)
 {
-    insertTextAndWidget(makeLightTable(1000, 2000));
+    insertTextAndWidget(makeRichTable(1000, 2000));
     auto& content = model->getNodeById(1)->getContent();
     auto xml = content.toXml();
     EXPECT_NE(std::string::npos, xml.find("ts_creation=\"1000\""));
@@ -847,7 +633,7 @@ TEST_F(WidgetTimestampTest, XmlRoundTrip_NoTimestamps_OmittedFromXml)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 17. Drawing canvas XML round-trip preserves timestamps
+// 12. Drawing canvas XML round-trip preserves timestamps
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, DrawingXml_TimestampsPreservedInRoundTrip)
@@ -855,8 +641,8 @@ TEST_F(WidgetTimestampTest, DrawingXml_TimestampsPreservedInRoundTrip)
     std::vector<CtDrawingCanvas> canvases;
     canvases.push_back(makeCanvas(1000, 2000));
 
-    CtXmlDocument doc;
-    auto* root = doc.create_root_node("node");
+    CtXmlElement node{"node"};
+    CtXmlElement* root = &node;
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
     auto parsed = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -870,8 +656,8 @@ TEST_F(WidgetTimestampTest, DrawingXml_NoTimestamps_ParsedAsZero)
     std::vector<CtDrawingCanvas> canvases;
     canvases.push_back(makeCanvas(0, 0));
 
-    CtXmlDocument doc;
-    auto* root = doc.create_root_node("node");
+    CtXmlElement node{"node"};
+    CtXmlElement* root = &node;
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
     auto parsed = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -881,23 +667,7 @@ TEST_F(WidgetTimestampTest, DrawingXml_NoTimestamps_ParsedAsZero)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 18. Widget modification command on nonexistent widget (robustness)
-// ═══════════════════════════════════════════════════════════════════════════
-
-TEST_F(WidgetTimestampTest, EditCodeboxContent_NoWidgetAtOffset_NoTimestampCrash)
-{
-    auto node = model->getNodeById(1);
-    std::map<std::string, std::string> attrs;
-    node->getContent().insertText(0, "Hello", attrs);
-
-    EditCodeboxContentCommand cmd(model, 1, 99, "old", "new");
-    cmd.execute();
-    auto desc = model->getNodeById(1)->getContent().getWidgetDescAt(99);
-    EXPECT_EQ(CtAnchWidgType::None, desc.type);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 19. Multiple drawing commands in sequence: timestamps chain correctly
+// 13. Multiple drawing commands in sequence: timestamps chain correctly
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, MultipleDrawingCommands_ChainedTimestamps)
@@ -934,7 +704,7 @@ TEST_F(WidgetTimestampTest, MultipleDrawingCommands_ChainedTimestamps)
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 20. AddCanvas / DeleteCanvas preserve creation timestamps
+// 14. AddCanvas / DeleteCanvas preserve creation timestamps
 // ═══════════════════════════════════════════════════════════════════════════
 
 TEST_F(WidgetTimestampTest, AddCanvas_PreservesTimestamps)

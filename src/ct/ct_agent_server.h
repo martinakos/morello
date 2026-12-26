@@ -1,9 +1,8 @@
 /*
  * ct_agent_server.h
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,35 +22,40 @@
 
 #pragma once
 
-#include <glib.h>
+#include <QByteArray>
+#include <QObject>
+#include <cstdint>
 #include <functional>
-#include <map>
 #include <string>
 #include <vector>
 
 class CtMainWin;
+class QLocalServer;
+class QLocalSocket;
 
 // Lets an AI agent (Claude Code or any other MCP client) work on the open document.
 //
-// While access is allowed, the app listens on a Unix socket that only the current
-// user can open. The agent harness starts "cherrytree --mcp-stdio", which relays
-// MCP JSON-RPC messages (one per line) between its stdin/stdout and that socket.
-// Requests are served on the GTK main loop. Every change goes through the command
-// system, so it can be undone and shows in the timeline like an edit by the user.
-class CtAgentServer
+// While access is allowed, the program listens on a local socket that only the current user
+// can open. The agent starts "morello --mcp-stdio", which passes MCP JSON-RPC messages, one
+// per line, between its standard input and output and that socket. The requests run in the
+// thread of the user interface. Every change is a command, so it can be undone and shows in
+// the timeline like an edit by the user.
+class CtAgentServer : public QObject
 {
 public:
-    static CtAgentServer& instance();
+    // f_window gives the window the agent works on, or nullptr. The session is "" for the main one,
+    // "_2" for the one of -S
+    CtAgentServer(std::function<CtMainWin*()> f_window, const std::string& session);
+    ~CtAgentServer() override;
 
-    // Starts listening; returns false and sets rError when the socket cannot be opened
+    // Starts to listen. Returns false and says why in rError when it cannot
     bool start(std::string& rError);
     void stop();
-    bool is_running() const { return _listenFd >= 0; }
+    bool is_running() const { return nullptr != _pServer; }
 
-    // Socket path for the application id postfix ("" for the main session, "_2" for -S)
-    static std::string socket_path(const std::string& appIdPostfix);
-    // The command an MCP client runs to reach the main session, and its program alone
-    static std::string relay_command();
+    // The path of the socket, or the name of the pipe on Windows
+    static std::string socket_path(const std::string& session);
+    // The program that an MCP client runs to reach Morello
     static std::string relay_exe_path();
     // The command that registers the server in an agent, e.g. "claude"
     static std::string add_command(const std::string& agentProgram);
@@ -66,8 +70,8 @@ public:
                                  const std::string& argsJson,
                                  bool& rIsError);
 
-    // Body of "cherrytree --mcp-stdio [-S]": pipes stdin/stdout to the socket, returns the exit code
-    static int run_stdio_relay(int argc, char* argv[]);
+    // What "morello --mcp-stdio [-S]" does. Returns the exit code. Needs a QCoreApplication
+    static int run_stdio_relay(const std::string& session);
 
     // Tests: answers the confirmation dialog instead of the user (0 deny, 1 allow,
     // 2 allow deletions for 10 minutes), and replaces the monotonic clock (microseconds)
@@ -79,23 +83,9 @@ public:
     static void reset_session();
 
 private:
-    CtAgentServer() = default;
-    ~CtAgentServer();
+    void _read_client(QLocalSocket* pSocket);
 
-    struct Client {
-        int         fd{-1};
-        unsigned       sourceId{0};
-        std::string inBuf;
-    };
-
-    static bool _on_listen_ready(int fd, GIOCondition condition, void* user_data);
-    static bool _on_client_ready(int fd, GIOCondition condition, void* user_data);
-    // false when the client went away and must be dropped
-    bool _read_client(Client& client);
-    bool _handle_input(Client& client, const char* pData, size_t size);
-
-    int                   _listenFd{-1};
-    unsigned                 _listenSourceId{0};
-    std::string           _socketPath;
-    std::map<int, Client> _clients;
+    const std::function<CtMainWin*()> _f_window;
+    const std::string _session;
+    QLocalServer* _pServer{nullptr};
 };

@@ -1,6 +1,6 @@
-# CherryTree XML
+# Morello XML
 
-`read_node` with `format: "xml"` returns a rich_text node's content as CherryTree XML, and `set_node_content` with `format: "xml"` replaces it. Use this when Markdown and `format_text` are not enough, for example many colors, fonts and justification across a page. For ordinary edits prefer Markdown and `format_text`.
+`read_node` with `format: "xml"` returns the content of a node as Morello XML, and `set_node_content` with `format: "xml"` replaces it. Use this when Markdown and `format_text` are not enough, for example many colors, fonts and justification across a page. For ordinary edits prefer Markdown and `format_text`.
 
 ## The format
 
@@ -9,14 +9,14 @@ The content is a sequence of elements, without a root element:
 ```xml
 <rich_text scale="h1">Title
 </rich_text><rich_text>Plain text, </rich_text><rich_text weight="heavy" foreground="#c00000">bold red</rich_text><rich_text>.
-</rich_text><codebox char_offset="32" frame_width="500" frame_height="100" width_in_pixels="1" syntax_highlighting="sh" highlight_brackets="1" show_line_numbers="0" auto_resize_h="1">ls -l</codebox>
+</rich_text><table char_offset="32" is_rich="1" col_min="200" col_max="200" col_widths="0,0"><row><cell><rich_text>1</rich_text></cell><cell><rich_text family="monospace">ls -l</rich_text></cell></row><row><cell><rich_text weight="heavy">Item</rich_text></cell><cell><rich_text weight="heavy">Command</rich_text></cell></row></table>
 ```
 
 `rich_text` attributes: `weight="heavy"`, `style="italic"`, `underline="single"`, `strikethrough="true"`, `family="monospace"` (or a font family), `scale` (`h1`…`h6`, `small`, `sup`, `sub`), `foreground` / `background` (`#rrggbb`), `justification` (`center`, `right`, `fill`), `indent` (a number), `link` (`webs <url>`, `node <id> [anchor]`).
 
 Text is XML-escaped (`&amp;`, `&lt;`), and newlines are part of the text.
 
-Objects are `codebox`, `table` (with `row` / `cell` children, header row **last**) and `encoded_png` (images, anchors, LaTeX, files). Their `char_offset` is recomputed, so it need not be exact.
+Objects are `table` (with `is_rich="1"` and `row` / `cell` / `rich_text` children, header row **last**) and `encoded_png` (images, anchors, LaTeX, files). Their `char_offset` is recomputed, so it need not be exact.
 
 ## Images and attached files
 

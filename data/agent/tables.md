@@ -1,19 +1,20 @@
 # Tables
 
-Insert a table with `insert_object` (kind `table` or `rich_table`, property `rows`). Change it with `edit_table`, giving `object_index`, `expect_kind` and a list of `operations`. The operations apply in order, as one undo step; each sees the rows and columns left by the ones before. Rows and columns count from 0, and row 0 is the header.
+Insert a table with `insert_object` (kind `table`, property `rows`). Change it with `edit_table`, giving `object_index`, `expect_kind` and a list of `operations`. The operations apply in order, as one undo step; each sees the rows and columns left by the ones before. Rows and columns count from 0, and row 0 is the header.
 
-- `table` cells hold plain text. `rich_table` cells take inline Markdown (`**bold**`, `_italic_`, `` `code` ``, links).
+- The text of cells is inline Markdown (`**bold**`, `_italic_`, `` `code` ``, links). With `markdown: false` it is taken as it is, and with `language` (`Python`, `C++`, `Bash`…) it is code with the colors of that language.
+- A cell can hold images and other objects. Replacing the text of such a cell removes them, so it asks the user.
 - Per-cell styles (colors, borders, alignment) follow their cells when rows or columns are inserted, deleted or moved.
 
 ## Operations
 
 | op | fields |
 |---|---|
-| `set_cell` | `row`, `col`, `text` |
-| `insert_row` | `row` (the new row's index), `cells` (optional) |
+| `set_cell` | `row`, `col`, `text`, and `markdown` or `language` (optional) |
+| `insert_row` | `row` (the new row's index), `cells` (optional), and `markdown` or `language` |
 | `delete_row` | `row` — asks the user |
 | `move_row` | `row`, `to` |
-| `insert_col` | `col`, `cells` (optional, one per row) |
+| `insert_col` | `col`, `cells` (optional, one per row), and `markdown` or `language` |
 | `delete_col` | `col` — asks the user |
 | `move_col` | `col`, `to` |
 | `set_col_width` | `col`, `width` (0 = default) |

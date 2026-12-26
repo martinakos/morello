@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2026-05-11 18:00+0200\n"
 "Last-Translator: Erik Lovrič <erik.lovric@gmail.com>\n"
 "Language-Team: Slovenian\n"
@@ -19,17 +19,26 @@ msgstr ""
 "n%100==4 ? 2 : 3);\n"
 "X-Generator: Poedit 3.8\n"
 
+msgid "No Node is Selected"
+msgstr "Ni izbranega vozlišča"
+
+msgid "The Tree is Empty!"
+msgstr "Drevo je prazno!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Izbrano vozlišče je le za branje."
+
+msgid "No Text is Selected."
+msgstr "Ni izbranega besedila."
+
 msgid "Image Format Not Recognized"
 msgstr "Oblika slike ni prepoznana"
 
-msgid "Insert Table"
-msgstr "Vstavi tabelo"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV datoteka"
-
-msgid "Insert a CodeBox"
-msgstr "Vstavi kodno polje"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -38,24 +47,55 @@ msgstr "Največja velikost za vgrajeno datoteko je %s MB."
 msgid "Do you want to Continue?"
 msgstr "Ali želite nadaljevati?"
 
+msgid "Insert Anchor"
+msgstr "Vstavi sidro"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Ni uspelo pridobiti vsebine vozlišča '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Posebni znaki"
 
-msgid "Tabs Replaced"
-msgstr "Zamenjih tabulatorjev"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Pisanje v %s neuspešno"
 
-msgid "Lines Stripped"
-msgstr "Vrstic odstranjenih"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Ni izbranega besedila."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "CherryTree datoteka"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF datoteka"
+
+msgid "Plain Text Document"
+msgstr "Dokument z golim besedilom"
+
+msgid "Morello File"
+msgstr "Morello datoteka"
+
+msgid "Preferences File"
+msgstr "Datoteka z nastavitvami"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -65,12 +105,8 @@ msgstr ""
 "Prosim uporabi drugo ime ali lokacijo."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"Mapa '%s' že obstaja v '%s'.\n"
-"<b> Ali jo želite prepisati?</b>"
 
 #, c-format
 msgid ""
@@ -80,60 +116,53 @@ msgstr ""
 "Datoteka '%s' že obstaja v '%s'.\n"
 "<b> Ali jo želite prepisati?</b>"
 
-msgid "PDF File"
-msgstr "PDF datoteka"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Dokument z golim besedilom"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Datoteka z nastavitvami"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Ali se je orodna vrstica prikazala na panelu?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Vaš operacijski sistem ne podpira orodne vrstice"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Sprememba se bo uveljavila šele po ponovnem zagonu CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Zamenjaj v trenutnem vozlišču"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Iskanje v trenutnem vozlišču"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Ustreza"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Iskani vzorec '%s' ni bil najden<b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Zamenjaj v več vozliščih"
-
-msgid "Search in Multiple Nodes"
-msgstr "Išči v več vozliščih"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "V tej seji ni bilo preteklih iskanj."
 
+msgid "Regular Expression"
+msgstr "Regularni izraz"
+
 msgid "Tags"
 msgstr "Oznake"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Povezava se sklicuje na vozlišče, ki ne obstaja (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "Med trenutno sejo ni bilo prejšnjih sprememb oblike besedila."
 
 msgid "Link Name"
 msgstr "Ime povezave"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Kazalec ni v odstavku."
 
 msgid "Insert/Edit Link"
 msgstr "Vstavi/Uredi povezavo"
@@ -143,6 +172,9 @@ msgstr "Izberi barvo ospredja"
 
 msgid "Pick a Background Color"
 msgstr "Izberi barvo ozadja"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Preveri za posodobitve..."
@@ -162,27 +194,21 @@ msgstr "Uporabljate razvojno različico."
 msgid "Who is the Parent?"
 msgstr "Kdo je nadrejeni?"
 
-msgid "Cancel"
-msgstr "Prekliči"
-
-msgid "OK"
-msgstr "V redu"
-
 msgid "The Tree Root"
 msgstr "Temelj drevesa"
 
 msgid "The Selected Node"
 msgstr "Izbrano vozlišče"
 
-msgid "Rename"
-msgstr "Preimenuj"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG slika"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Pisanje v %s neuspešno"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -192,44 +218,12 @@ msgstr "Povezava mape '%s' ni veljavna."
 msgid "The File Link '%s' is Not Valid."
 msgstr "Povezava datoteke '%s' ni veljavna."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Povezava mape '%s' ni veljavna"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Povezava se sklicuje na vozlišče, ki ne obstaja (Id = %s)"
+msgid "Edit Anchor"
+msgstr "Uredi sidro"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Ni najdenega sidra z imenom '%s'"
-
-msgid "Edit CodeBox"
-msgstr "Uredi kodno polje"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Prirediti je potrebno ukaz '%s'.\n"
-"To storite v oknu s preferencami."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Namestite paket 'xterm' ali nastavite različni terminal v oknu s "
-"preferencami."
-
-msgid "Edit Table Properties"
-msgstr "Uredi lastnosti tabele"
-
-msgid "Insert Anchor"
-msgstr "Vstavi sidro"
-
-msgid "Edit Anchor"
-msgstr "Uredi sidro"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Ni mogoče urejati vgrajene datoteke v načinu le za branje."
@@ -237,26 +231,15 @@ msgstr "Ni mogoče urejati vgrajene datoteke v načinu le za branje."
 msgid "Embedded File Automatically Updated:"
 msgstr "Vgrajena datoteka je bila avtomatsko posodobljena:"
 
-msgid "No Node is Selected"
-msgstr "Ni izbranega vozlišča"
+msgid "Rename"
+msgstr "Preimenuj"
 
-msgid "The Tree is Empty!"
-msgstr "Drevo je prazno!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Izbrano vozlišče je le za branje."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Ta možnost je na voljo le v vozliščih z bogatim besedilom."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "Ta možnost ni na voljo v vozliščih s samodejnim poudarjanjem sintakse."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "Ni izbranega besedila."
-
-msgid "No CodeBox is Selected."
-msgstr "Ni izbranega kodnega polja."
 
 msgid "New Child Node Properties"
 msgstr "Lastnosti novega podrejenega vozlišča"
@@ -267,12 +250,11 @@ msgstr "Lastnosti novega vozlišča"
 msgid "Node Properties"
 msgstr "Lastnosti vozlišča"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Če tip vozlišča spremenite v Samodejno poudarjanje sintakse, odstranite vse "
-"oblikovanje bogatega besedila v tem vozlišču. Ali želite nadaljevati?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -281,8 +263,21 @@ msgstr "Ali ste prepričani, da <b>želite izbrisati vozlišče '%s'?</b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Vozlišče <b>ima podrejene, ki bodo prav tako izbrisani!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Izberite novega nadrejenega"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Novi nadrejeni ne mora biti vozlišče, ki se bo premaknilo!"
@@ -297,19 +292,20 @@ msgstr "Novi nadrejeni ne mora biti eno izmed podrejenih vozlišč!"
 msgid "%s Nodes Properties Changed"
 msgstr "%s spremenjenih lastnosti vozlišč"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Število nazadnje obiskanih vozlišč v glavi z imenom vozlišča je že doseglo "
-"največjo vrednost."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Število nazadnje obiskanih vozlišč v glavi z imenom vozlišča je že doseglo "
-"najmanjšo vrednost."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Velikost ikon v orodni vrstici je že maksimalna."
@@ -317,8 +313,15 @@ msgstr "Velikost ikon v orodni vrstici je že maksimalna."
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Velikost ikon v orodni vrstici je že minimalna."
 
-msgid "Print CherryTree version"
-msgstr "Izpiši CherryTree različico"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Izpiši Morello različico"
 
 msgid "Numeric node ID to select"
 msgstr "Številčni ID vozlišča za izbiro"
@@ -350,341 +353,53 @@ msgstr "Povozi v kolikor mapa za izvoz že obstaja"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Izvozi v posamezno datoteko (za HTML ali TXT)"
 
-msgid "Password to open document"
-msgstr "Geslo za odprtje dokumenta"
-
 msgid "Create a new window"
 msgstr "Ustvari novo okno"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Zaženi v drugi seji, neodvisni of glavne seje"
 
-msgid "Execute Code"
-msgstr "Izvedi kodo"
-
-msgid "Copy Code"
-msgstr "Kopiraj kodo"
-
-msgid "Change CodeBox Properties"
-msgstr "Spremeni lastnosti kodnega polja"
-
-msgid "Arabic"
-msgstr "Arabščina"
-
-msgid "Armenian"
-msgstr "Armenščina"
-
-msgid "Bulgarian"
-msgstr "Bolgarščina"
-
-msgid "Chinese Simplified"
-msgstr "Poenostavljena Kitajščina"
-
-msgid "Chinese Traditional"
-msgstr "Tradicionalna Kitajščina"
-
-msgid "Croatian"
-msgstr "Hrvaščina"
-
-msgid "Czech"
-msgstr "Češčina"
-
-msgid "Dutch"
-msgstr "Nizozemščina"
-
-msgid "Finnish"
-msgstr "Finščina"
-
-msgid "French"
-msgstr "Francoščina"
-
-msgid "German"
-msgstr "Nemščina"
-
-msgid "Greek"
-msgstr "Grščina"
-
-msgid "Hindi India"
-msgstr "Hindijščina"
-
-msgid "Hungarian"
-msgstr "Madžarščina"
-
-msgid "Italian"
-msgstr "Italijanščina"
-
-msgid "Japanese"
-msgstr "Japonščina"
-
-msgid "Kazakh"
-msgstr "Kazaščina"
-
-msgid "Kazakh (Latin)"
-msgstr "Kazaščina (Latinica)"
-
-msgid "Korean"
-msgstr "Korejščina"
-
-msgid "Lithuanian"
-msgstr "Litovščina"
-
-msgid "Persian"
-msgstr "Perzijščina"
-
-msgid "Polish"
-msgstr "Poljščina"
-
-msgid "Portuguese"
-msgstr "Portugalščina"
-
-msgid "Portuguese Brazil"
-msgstr "Brazilska Portugalščina"
-
-msgid "Romanian"
-msgstr "Romunščina"
-
-msgid "Russian"
-msgstr "Ruščina"
-
-msgid "Slovak"
-msgstr "Slovaščina"
-
-msgid "Slovenian"
-msgstr "Slovenščina"
-
-msgid "Spanish"
-msgstr "Španščina"
-
-msgid "Swedish"
-msgstr "Švedščina"
-
-msgid "Tamil"
-msgstr "Tamilščina"
-
-msgid "Turkish"
-msgstr "Turščina"
-
-msgid "Ukrainian"
-msgstr "Ukrajinščina"
-
-msgid "Start in CherryTree"
-msgstr "Zaženi v CherryTree"
-
-msgid "New Document"
-msgstr "Nov dokument"
-
-msgid "Open File"
-msgstr "Odpri datoteko"
-
-msgid "Open Folder"
-msgstr "Odpri mapo"
-
-msgid "Create a new document or open an existing one."
-msgstr "Ustvari nov dokment ali odpri obstoječega"
-
-msgid "Don't show again"
-msgstr "Ne prikaži znova"
-
-msgid "Recent Documents"
-msgstr "Nedavni dokumenti"
-
-msgid "Name"
-msgstr "Ime"
-
-msgid "Path"
-msgstr "Pot"
-
-msgid "Open Selected"
-msgstr "Odpri izbrano"
-
-msgid "Handle the Bookmarks List"
-msgstr "Vzdržuj seznam zaznamkov"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Premakni izbrani zaznamek navzgor"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Premakni izbrano zaznamek navzdol"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Odstrani izbrani zaznamek"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Razvrsti zaznamke padajoče"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Razvrsti zaznamke naraščajoče"
-
-msgid "Choose Storage Type"
-msgstr "Izberite vrsto shrambe"
-
-msgid "Single SQLite File"
-msgstr "Posamezna SQLite datoteka"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"Posamezna SQLite datoteka, šifrirana s programom 7-zip in zaščitena z geslom"
 
-msgid "Single XML File"
-msgstr "Posamezna XML datoteka"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
+msgid "The documents to open"
 msgstr ""
-"Posamezna XML datoteka, šifrirana s programom 7-zip in zaščitena z geslom"
 
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Več datotek v hierarhični strukturi map"
+msgid "About Morello"
+msgstr "O Morello aplikaciji"
 
-msgid "Storage Type"
-msgstr "Vrsta shrambe"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"CT shrani dokument v kriptiranem 7zip arhivu. Med listanjem in urejanjem "
-"dokumenta, CT razširi kriptirani arhiv v začasno mapo in dela na "
-"dekriptirani kopiji. Ob zaprtju se dekriptirana kopija izbriše iz začasne "
-"mape. V primeru sesutja aplikacije ali sistema bo dekriptiran dokument ostal "
-"v začasni mapi."
 
-msgid "Enter the New Password Twice"
-msgstr "Vnesite novo geslo dvakrat"
-
-msgid "Autosave Every"
-msgstr "Samodejno shrani vsakih"
-
-msgid "Minutes"
-msgstr "Minut"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Polja Geslo morata biti izpolnjena."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Vpisana gesla se ne ujemata."
-
-msgid "Warning"
-msgstr "Pozor"
-
-msgid "Discard"
-msgstr "Zavrzi"
-
-msgid "Save"
-msgstr "Shrani"
-
-msgid "The Current Document was Updated."
-msgstr "Trenutni dokument je bil posodobljen."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Ali želite shraniti spremembe?"
-
-msgid "Execute"
-msgstr "Izvedi"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Ali želite izvsti kodo?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Pred izvajanjem kode vprašajte za potrditev"
-
-msgid "Use Internal Terminal"
-msgstr "Uporabi notranji terminal"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "Based on %1, a fork of %2"
 msgstr ""
-"Hierarhična beležka, s podporo za bogato besedilo in obarvanje sintakse"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "Authors"
 msgstr ""
-"\n"
-"Ta program je prosto dostopen; Lahko ga razširjate in/ali spreminjate\n"
-"pod pogoji GNU Splošne Javne Licence, kakor objavljeno s strani\n"
-"Free Software Foundation; bodisi 3. različica licence, ali (po vaši\n"
-"izbiri) katerokoli kasnejšo različico.\n"
-" \n"
-"Program je razdeljen z upanjem da bo koristen, vendar BREZ VSAKRŠNEGA "
-"JAMSTVA;\n"
-"Tudi brez privzetega jamstva za PRODAJO ali PRIMERNOST ZA DOLOČEN NAMEN.  "
-"Glejte\n"
-"GNU Splošno Javno Licenco za podrobnosti.\n"
-"  \n"
-"S tem programom bi bili morali prejeti kopijo GNU General Public License\n"
-";Če licence niste prejeli, pišite Free Software Foundation, Inc.,\n"
-"51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n"
 
-msgid "About CherryTree"
-msgstr "O CherryTree aplikaciji"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Povzetek informacij o drevesu"
+msgid "License"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Število vozlišč z bogatim besedilom"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Število vozlišč z golim besedilom"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Število vozlišč s kodo"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Število slik"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Število Latex polj"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Število vgrajenih datotek"
-
-msgid "Number of Tables"
-msgstr "Število tabel"
-
-msgid "Number of CodeBoxes"
-msgstr "Število kodnih polj"
-
-msgid "Number of Anchors"
-msgstr "Število sider"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Število deljenih vozlišč / skupin"
-
-msgid "Latex Text"
-msgstr "Latex besedilo"
-
-msgid "Image Size dpi"
-msgstr "Velikost slike dpi"
-
-msgid "Tutorial"
-msgstr "Vodič"
-
-msgid "Reference"
-msgstr "Referenca"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "LaTeX matematika in vodič enačb"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "LaTeX referenca matematičnih simbolov"
+msgid "Pick a Color"
+msgstr "Izberi barvo"
 
 msgid "Image Properties"
 msgstr "Lastnosti slike"
@@ -705,35 +420,95 @@ msgstr "Obrni vodoravno"
 msgid "Flip Vertically"
 msgstr "Obrni navpično"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Širina"
 
 msgid "Height"
 msgstr "Višina"
 
-msgid "Plain Text"
-msgstr "Golo besedilo"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Samodejno obarvanje sintakse"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Tip"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "pikslov"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "Latex besedilo"
+
+msgid "Tutorial"
+msgstr "Vodič"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "LaTeX matematika in vodič enačb"
+
+msgid "Reference"
+msgstr "Referenca"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "LaTeX referenca matematičnih simbolov"
+
+msgid "Image Size dpi"
+msgstr "Velikost slike dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Besedilo"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Velikost"
 
-msgid "Show Line Numbers"
-msgstr "Prikaži številko vrstice"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Obarvaj pripadajoče oklepaje"
+msgid "Name"
+msgstr "Ime"
 
-msgid "Options"
-msgstr "Možnosti"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Vstavi tabelo"
 
 msgid "Rows"
 msgstr "Vrstice"
@@ -741,20 +516,86 @@ msgstr "Vrstice"
 msgid "Columns"
 msgstr "Stolpci"
 
-msgid "Default Width"
-msgstr "Privzeta širina"
+msgid "Min Width"
+msgstr "Minimalna širina"
 
-msgid "Table Size"
-msgstr "Velikost tabele"
-
-msgid "Column Properties"
-msgstr "Lastnosti stolpcev"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Lahkoten vmesnik (veliko hitrejši za velike tabele)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Uvozi iz CSV datoteke"
+
+msgid "Edit Table Properties"
+msgstr "Uredi lastnosti tabele"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Tabela"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Desno"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Pobriši"
@@ -762,38 +603,78 @@ msgstr "Pobriši"
 msgid "Reset"
 msgstr "Ponastavi"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Vsaj eno vozlišče je bilo preskočeno zaradi izključitev nastavljenih v "
+"lastnostih vozlišča.\n"
+"Če želite odstraniti vse izključitve, uporabite meni:\n"
+"Iskanje -> Počisti vse izključitve iz iskanja"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Ime vozlišča"
+
+msgid "Line"
+msgstr "Vrstica"
+
+msgid "Line Content"
+msgstr "Vsebina vrstice"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Zamenjaj v več vozliščih"
+
+msgid "Replace in Current Node"
+msgstr "Zamenjaj v trenutnem vozlišču"
+
+msgid "Search in Multiple Nodes"
+msgstr "Išči v več vozliščih"
+
+msgid "Search in Current Node"
+msgstr "Iskanje v trenutnem vozlišču"
+
 msgid "Search for"
 msgstr "Iskanje v"
 
 msgid "Replace with"
 msgstr "Zamenjaj z"
 
-msgid "Replace in Link Targets"
-msgstr "Zamenjaj v ciljih povezav"
-
-msgid "Replace options"
-msgstr "Zamenjaj možnosti"
+msgid "Search options"
+msgstr "Možnosti iskanja"
 
 msgid "Match Case"
 msgstr "Ujemanje velikosti pisave"
 
-msgid "Regular Expression"
-msgstr "Regularni izraz"
-
 msgid "Online Manual"
 msgstr "Spletna navodila"
-
-msgid "Accent Insensitive"
-msgstr "Neobčutljivost na poudarke"
-
-msgid "Override Exclusions"
-msgstr "Preglasi izključitve"
 
 msgid "Whole Word"
 msgstr "Cela beseda"
 
 msgid "Start Word"
 msgstr "Začetna beseda"
+
+msgid "Accent Insensitive"
+msgstr "Neobčutljivost na poudarke"
+
+msgid "Override Exclusions"
+msgstr "Preglasi izključitve"
 
 msgid "More Words, Exact Match"
 msgstr "Več besed, natančno ujemanje"
@@ -819,6 +700,9 @@ msgstr "Prvi iz izbora"
 msgid "First in All Range"
 msgstr "Prvi v vsem območju"
 
+msgid "Time filter"
+msgstr "Časovni filter"
+
 msgid "Node Created After"
 msgstr "Vozlišče ustvarjeno po"
 
@@ -831,8 +715,8 @@ msgstr "Vozlišče spremenjeno po"
 msgid "Node Modified Before"
 msgstr "Vozlišče spremenjeno pred"
 
-msgid "Time filter"
-msgstr "Časovni filter"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Vsebina vozlišča"
@@ -840,14 +724,17 @@ msgstr "Vsebina vozlišča"
 msgid "Node Name and Tags"
 msgstr "Ime in oznaka vozlišča"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Samo izbrano vozlišče in podrejena vozlišča"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Prikaži ponovljena najdi/zamenjaj okna"
 
-msgid "Search options"
-msgstr "Možnosti iskanja"
+msgid "Replace in Link Targets"
+msgstr "Zamenjaj v ciljih povezav"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -856,38 +743,22 @@ msgstr ""
 "Polje za zamenjavo je prazno: vsi najdeni primerki bodo izbrisani.\n"
 "Ali želite nadaljevati?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Vsaj eno vozlišče je bilo preskočeno zaradi izključitev nastavljenih v "
-"lastnostih vozlišča.\n"
-"Če želite odstraniti vse izključitve, uporabite meni:\n"
-"Iskanje -> Počisti vse izključitve iz iskanja"
+msgid "Matches"
+msgstr "Ustreza"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Iskani vzorec '%s' ni bil najden<b>"
+
+msgid "Close"
+msgstr "Zapri"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Skrij (Obnovi z '%s')"
 
-msgid "Node Name"
-msgstr "Ime vozlišča"
-
-msgid "Line"
-msgstr "Vrstica"
-
-msgid "Line Content"
-msgstr "Vsebina vrstice"
-
-msgid "Hide"
-msgstr "Skrij"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Ponovi zadnji najdi/zamenjaj"
-
-msgid "Close"
-msgstr "Zapri"
 
 msgid "Find Previous"
 msgstr "Najdi prejšnje"
@@ -901,44 +772,79 @@ msgstr "Zamenjaj"
 msgid "Undo"
 msgstr "Razveljavi"
 
-msgid "Remove"
-msgstr "Odstrani"
-
-msgid "Remove User Colour from Palette"
-msgstr "Odstrani uporabnikovo barvo iz palete"
-
-msgid "Colour"
-msgstr "Barva"
-
-msgid "More"
-msgstr "Več"
-
-msgid "Less"
-msgstr "Manj"
-
 msgid "Question"
 msgstr "Vprašanje"
 
 msgid "Info"
 msgstr "Informacije"
 
+msgid "Warning"
+msgstr "Pozor"
+
 msgid "Error"
 msgstr "Napaka"
 
+msgid "The Current Document was Updated."
+msgstr "Trenutni dokument je bil posodobljen."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Ali želite shraniti spremembe?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Geslo"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Polja Geslo morata biti izpolnjena."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Vpisana gesla se ne ujemata."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Odstrani"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Izberi datoteko"
-
-msgid "Open"
-msgstr "Odpri"
 
 msgid "Select Folder"
 msgstr "Izberi mapo"
 
 msgid "Save File as"
 msgstr "Shrani datoteko kot"
-
-msgid "Save To Folder"
-msgstr "Shrani v mapo"
 
 msgid "To WebSite"
 msgstr "Na spletno stran"
@@ -955,21 +861,54 @@ msgstr "V vozlišče"
 msgid "Anchor Name (optional)"
 msgstr "Ime sidra (neobvezno)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Ni sider v izbranem vozlišču."
 
 msgid "Choose Existing Anchor"
 msgstr "Izberi obstoječe sidro"
 
-msgid "Anchor Name"
-msgstr "Ime sidra"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Iskani vzorec %s ni bil najden"
 
+msgid "Command Palette"
+msgstr "Ukazna paleta"
+
+msgid "Quick Node Selection"
+msgstr "Hitri izbor vozlišča"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Pot"
+
 msgid "Bold"
 msgstr "Krepko"
+
+msgid "Italic"
+msgstr "Ležeče"
+
+msgid "Underline"
+msgstr "Podčrtano"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Uporabi izbrano barvo"
@@ -977,17 +916,14 @@ msgstr "Uporabi izbrano barvo"
 msgid "Use Selected Icon"
 msgstr "Uporabi izbrano ikono"
 
-msgid "Rich Text"
-msgstr "Bogato besedilo"
-
-msgid "Node Type"
-msgstr "Vrsta vozlišča"
+msgid "Select Node Icon"
+msgstr "Izberi ikono vozlišča"
 
 msgid "Tags for Searching"
 msgstr "Oznake za iskanje"
 
-msgid "Exclude from Searches"
-msgstr "Izpusti iz iskanj"
+msgid "Choose Existing Tag"
+msgstr "Izberi obstoječo oznako"
 
 msgid "This Node"
 msgstr "Trenutno vozlišče"
@@ -995,26 +931,42 @@ msgstr "Trenutno vozlišče"
 msgid "The Subnodes"
 msgstr "Podrejena vozlišča"
 
+msgid "Exclude from Searches"
+msgstr "Izpusti iz iskanj"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Le za branje"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Enolični identifikator"
 
-msgid "Shared Nodes Group"
-msgstr "Skupina deljenih vozlišč"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Izberi obstoječo oznako"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Ime oznake"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Izberi ikono vozlišča"
-
-msgid "Pick a Color"
-msgstr "Izberi barvo"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Vključena vozlišča"
@@ -1043,8 +995,179 @@ msgstr "Novo vozlišče na novi strani"
 msgid "Single File"
 msgstr "Posamezna datoteka"
 
+msgid "Tree Summary Information"
+msgstr "Povzetek informacij o drevesu"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Število slik"
+
+msgid "Number of LatexBoxes"
+msgstr "Število Latex polj"
+
+msgid "Number of Embedded Files"
+msgstr "Število vgrajenih datotek"
+
+msgid "Number of Tables"
+msgstr "Število tabel"
+
+msgid "Number of Anchors"
+msgstr "Število sider"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Merilo"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Indeks"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Pozor: ena ali več slik je bilo pomanjšanih ob vstopu na stran!"
@@ -1082,39 +1205,27 @@ msgstr "Ni bilo mogoče dostopiti do 'dvipng' izvršne datoteke"
 msgid "Downloading"
 msgstr "Prenašanje"
 
+msgid "HTML Document"
+msgstr "HTML dokument"
+
+msgid "Markdown Document"
+msgstr "Markdown dokument"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Odstrani iz seznama"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Pot %s ne obstaja"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Odpri nedavni CherryTree dokument"
-
-msgid "_Hide"
-msgstr "S_krij"
-
-msgid "_Quit"
-msgstr "_Izhod"
-
-msgid "Hide the Window"
-msgstr "Skrij okno"
-
-msgid "Quit the Application"
-msgstr "Izhod iz aplikacijo"
-
-msgid "Spell Check"
-msgstr "Preverjanje črkovanja"
-
-msgid "Word Count"
-msgstr "Število besed"
-
-msgid "Date Created"
-msgstr "Datum ustvaritve"
-
-msgid "Date Modified"
-msgstr "Datum spremembe"
-
-msgid "Subnodes"
-msgstr "Podrejena vozlišča"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1126,20 +1237,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Izvorno drevo ni več na voljo."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Prikaži vrstico menija:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" ni CherryTree datoteka"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Napaka pri razčlenjevanju CherryTree datoteke:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Ali želite odpreti zadnjo varnostno kopijo?"
@@ -1151,11 +1271,24 @@ msgstr "Neuspešno nalaganje iz varnostnih kopij podatkov"
 msgid "No node named '%s' found."
 msgstr "Ni najdenega vozlišča z imenom '%s'."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Začasne datoteke so bile ustvarjene in odprte z zunanjo aplikacijo."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Zaprite zunanjo aplikacijo pred zaprtjem CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Zaprite zunanjo aplikacijo pred zaprtjem Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Ali ste zaprli zunanjo aplikacijo?"
@@ -1167,26 +1300,12 @@ msgstr "Ni mogoče shraniti: »%s« je samo za branje"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Dokument je bil osvežen po zunanji posodobitvi CT* datoteke."
 
-msgid "Copy Selection or All"
-msgstr "Kopiraj izbrano ali vse"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Prilepi"
-
-msgid "Menu"
-msgstr "Meni"
-
-msgid "Remove from list"
-msgstr "Odstrani iz seznama"
-
-msgid "No recent documents"
-msgstr "Ni nedavnih dokumentov"
-
-msgid "Bookmarks"
-msgstr "Zaznamki"
-
-msgid "No bookmarks"
-msgstr "Ni zaznamkov"
+msgid "Toolbar"
+msgstr "Orodna vrstica"
 
 msgid "_File"
 msgstr "_Datoteka"
@@ -1212,9 +1331,6 @@ msgstr "_Iskanje"
 msgid "_View"
 msgstr "_Pogled"
 
-msgid "_Bookmarks"
-msgstr "Z_aznamki"
-
 msgid "_Help"
 msgstr "Po_moč"
 
@@ -1224,11 +1340,11 @@ msgstr "Vstavi vozlišče z _datumom"
 msgid "Node _Move"
 msgstr "_Premikaj vozlišče"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "_Razvrsti vozlišča"
-
-msgid "B_ookmarks"
-msgstr "Z_aznamki"
 
 msgid "_Import"
 msgstr "U_voz"
@@ -1241,6 +1357,9 @@ msgstr "_Nastavitve"
 
 msgid "_Recent Documents"
 msgstr "N_edavni dokumenti"
+
+msgid "Open a Recent Morello Document"
+msgstr "Odpri nedavni Morello dokument"
 
 msgid "C_hange Case"
 msgstr "_Spremeni pisavo"
@@ -1269,11 +1388,14 @@ msgstr "_Zamenjaj"
 msgid "Ro_w"
 msgstr "_Vrstica"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "_Vrstica"
+
 msgid "_Table"
 msgstr "_Tabela"
-
-msgid "_CodeBox"
-msgstr "_Kodno polje"
 
 msgid "File"
 msgstr "Datoteka"
@@ -1281,20 +1403,14 @@ msgstr "Datoteka"
 msgid "_New Instance..."
 msgstr "_Novi primerek..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "Zaženi novi primerek CherryTree"
+msgid "Start a New Instance of Morello"
+msgstr "Zaženi novi primerek Morello"
 
 msgid "_Open File..."
 msgstr "_Odpri datoteko..."
 
-msgid "Open a CherryTree File"
-msgstr "Odpri CherryTree datoteko"
-
-msgid "Open Fo_lder..."
-msgstr "Odpri _mapo..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Odpri CherryTree mapo"
+msgid "Open a Morello File"
+msgstr "Odpri Morello datoteko"
 
 msgid "_Save"
 msgstr "_Shrani"
@@ -1350,11 +1466,11 @@ msgstr "Pot _dokumenta v beležko"
 msgid "Copy Document Path to Clipboard"
 msgstr "Kopiraj pot do dokumenta v beležko"
 
-msgid "E_xit CherryTree"
-msgstr "_Zapri CherryTree"
+msgid "_Quit"
+msgstr "_Izhod"
 
-msgid "Exit from CherryTree"
-msgstr "Izhod iz CherryTree"
+msgid "Quit the Application"
+msgstr "Izhod iz aplikacijo"
 
 msgid "Edit/Insert"
 msgstr "Uredi/Dodaj"
@@ -1389,9 +1505,6 @@ msgstr "Vstavi _tabelo..."
 msgid "Insert a Table"
 msgstr "Vstavi tabelo"
 
-msgid "Insert _CodeBox..."
-msgstr "Vstavi _kodno polje..."
-
 msgid "Insert _File..."
 msgstr "Vstavi _datoteko..."
 
@@ -1409,6 +1522,18 @@ msgstr "Vstavi s_idro..."
 
 msgid "Insert an Anchor"
 msgstr "Vstavi sidro"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Vstavi _kazalo z možnostjo skrčitve/razširitve naslovov..."
@@ -1428,11 +1553,14 @@ msgstr "_Vstavi poseben znak..."
 msgid "Insert a Special Character"
 msgstr "Vstavi poseben znak"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Vstavi _vodoravno črto"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Vstavi vodoravno črto"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Mala pisava izbora/besede"
@@ -1451,6 +1579,21 @@ msgstr "_Spremeni malo/veliko pisavo v izboru/besedi"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Spremeni malo/veliko pisavo v izboru/besedi"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Prilepi"
 
 msgid "Cu_t as Plain Text"
 msgstr "Izreži kot _golo besedilo"
@@ -1629,6 +1772,24 @@ msgstr "Razvrsti vrstice _naraščajoče"
 msgid "Sort all the Rows Ascending"
 msgstr "Razvrsti vse vrstice naraščajoče"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "_Uredi lastnosti tabele..."
 
@@ -1640,78 +1801,6 @@ msgstr "Izvozi _tabelo..."
 
 msgid "Export Table as CSV File"
 msgstr "Izvozi zabelo kot CSV datoteko"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Spremeni _lastnosti kodnega polja..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Uredi lastnosti kodnega polja"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "_Naloži v kodno polje iz datoteke z besedilom..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Naloži vsebino datoteke z besedilom v kodno polje"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "_Shrani kodno polje v datoteko z besedilom..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Shrani vsebino kodnega polja v datoteko z besedilom"
-
-msgid "C_ut CodeBox"
-msgstr "_Izreži kodno polje"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Izreži izbrano kodno polje"
-
-msgid "_Copy CodeBox"
-msgstr "_Kopiraj kodno polje"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Kopiraj izbrano kodno polje"
-
-msgid "_Copy CodeBox Content"
-msgstr "_Kopiraj vsebino kodnega polja"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Kopiraj vsebino izbranega kodnega polja"
-
-msgid "_Delete CodeBox"
-msgstr "I_zbriši kodno polje"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Izbriši izbrano kodno polje"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Izbriši kodno _polje, zadrži vsebino"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Izbriši izbrano kodno polje, zadrži vsebino"
-
-msgid "Increase CodeBox Width"
-msgstr "Povečaj širino kodnega polja"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Povečaj širino kodnega polja"
-
-msgid "Decrease CodeBox Width"
-msgstr "Pomanjšaj širino kodnega polja"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Pomanjšaj širino kodnega polja"
-
-msgid "Increase CodeBox Height"
-msgstr "Povečaj višino kodnega polja"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Povečaj višino kodnega polja"
-
-msgid "Decrease CodeBox Height"
-msgstr "Pomanjšaj višino kodnega polja"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Pomanjšaj višino kodnega polja"
 
 msgid "Format"
 msgstr "Oblika"
@@ -1733,6 +1822,12 @@ msgstr "_Zavrzi obliko"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Zavrzi obliko izbranega besedila"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "_Barva besedila"
@@ -1905,41 +2000,26 @@ msgstr "O_mogoči/onemogoči črkovanje"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Omogoči/onemogoči črkovanje"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "O_mogoči/onemogoči VIM način"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "Preklopi omogoči/onemogoči VIM način"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Po_reži presledke na koncu"
-
-msgid "Strip Trailing Spaces"
-msgstr "Poreži presledke na koncu vrstice"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "_Zamenjaj tabulatorje s presledki"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Zamenjaj tabulatorje s presledki"
-
 msgid "_Command Palette..."
 msgstr "Ukazna paleta..."
 
-msgid "Command Palette"
-msgstr "Ukazna paleta"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "_Izvedi vso kodo"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Izvedi vso kodo iz kodnega polja ali vozlišča"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Izvedi kodo iz vrstice ali izbora"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Izvedi kodo iz trenutne vrstice ali izbranega besedila"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Drevo"
@@ -1980,12 +2060,6 @@ msgstr "Podvoji _vozlišče in podrejena vozlišča"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Podvoji izbrano vozlišče in podrejena vozlišča"
 
-msgid "_Create Shared Node"
-msgstr "_Ustvari deljeno vozlišče"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Dodaj vozlišče, ki bo delilo podatke z izbranim vozliščem"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Kopiraj _vozlišče in podrejena vozlišča"
 
@@ -2014,23 +2088,6 @@ msgid ""
 msgstr ""
 "Dodaj vozlišče s hierarhijo Leto/Mesec/Dan za danes pod izbranim vozliščem"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Vstavi vozlišče _jutrišnjega dneva pod temeljem drevesa"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr ""
-"Dodaj vozlišče s hierarhijo Leto/Mesec/Dan za jutri pod temeljem drevesa"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Vstavi vozlišče _jutrišnjega dneva pod izbranim vozliščem"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"Dodaj vozlišče s hierarhijo Leto/Mesec/Dan za jutri pod izbranim vozliščem"
-
 msgid "C_hange Node Properties..."
 msgstr "Spremeni _lastnosti vozlišča..."
 
@@ -2043,36 +2100,41 @@ msgstr "Preklopi v le za _branje"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Preklopi v le za branje izbrano vozlišče"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Kopiraj _povezavo do vozlišča"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopiraj povezavo trenutno izbranega vozlišča v beležko"
 
-msgid "Children _Inherit Syntax"
-msgstr "_Podrejena vozlišča podedujejo sintakso"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"Spremeni obarvanje sintakse izbranega podrejenega vozlišča v obliko "
-"nadrejenega vozlišča"
 
-msgid "_Handle Bookmarks..."
-msgstr "_Vzdržuj zaznamke..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Dodaj med _zaznamke"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Dodaj trenutno vozlišče med seznam zaznamkov"
-
-msgid "Remove from Boo_kmarks"
-msgstr "_Odstrani iz zaznamkov"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Odstrani trenutno vozlišče iz seznama zaznamkov"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "_Razširi vsa vozlišča"
@@ -2152,9 +2214,6 @@ msgstr "Najdi/Zamenjaj"
 msgid "_Quick Node Selection..."
 msgstr "_Hitri izbor vozlišča..."
 
-msgid "Quick Node Selection"
-msgstr "Hitri izbor vozlišča"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Najdi v _imenih vozlišč in oznakah..."
 
@@ -2221,17 +2280,11 @@ msgstr "Prikaži/Skrij _razsikovalca drevesne strukture"
 msgid "Toggle Show/Hide Tree"
 msgstr "Preklopi prikaži/skrij drevo"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Prikaži/Skrij _terminal"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Preklopi prikaži/skrij terminal"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Preklopi fokus med _terminalom in besedilom"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Preklopi fokus med terminalom in besedilom"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Prikaži/Skrij vrstico _menija"
@@ -2257,12 +2310,6 @@ msgstr "Prikaži/Skrij vrstico _razsikovalca drevesne strukture"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Preklopi prikaži/skrij vrstice med nadrejenim in podrejenimi vozlišči"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Prikaži/Skrij ime _vozlišča v glavi"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Preklopi prikaži/skrij ime vozlišča v glavi"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Preklopi _Fokus na drevo/besedilo"
 
@@ -2281,62 +2328,20 @@ msgstr "Po_manjšaj velikost ikon v orodni vrstici"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Pomanjšaj velikost ikon v orodni vrstici"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Več nazadnje _obiskanih vozlišč v glavi z imenom vozlišča"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Povečaj število nazadnje obiskanih vozlišč v glavi z imenom vozlišča"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Manj nazadnje _obiskanih vozlišč v glavi z imenom vozlišča"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Zmanjšaj število nazadnje obiskanih vozlišč v glavi z imenom vozlišča"
-
 msgid "Full Screen _On/Off"
 msgstr "_Celozaslonski način omogočeno/onemogočeno"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Preklopi celozaslonski način"
 
-msgid "_Always On Top On/Off"
-msgstr "_Način vedno na vrhu vklopljen/izklopljen"
-
-msgid "Always On Top On/Off"
-msgstr "Način vedno na vrhu vklopljen/izklopljen"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "O_nemogoči vrstico menija v naslovni vrstici"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Ne postavi vrstice menija v naslovni vrstici"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "_Omogoči vrstico menija v naslovni vrstici"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Postavi vrstico menija v naslovno vrstico"
-
 msgid "Import"
 msgstr "Uvoz"
 
-msgid "From _CherryTree File"
-msgstr "Iz _CherryTree datoteke"
+msgid "From _Morello File"
+msgstr "Iz _Morello datoteke"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Dodaj vozlišča CherryTree datoteke k trenutnemu drevesu"
-
-msgid "From _CherryTree Folder"
-msgstr "Iz _CherryTree mape"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Dodaj vozlišča CherryTree mape k trenutnemu drevesu"
-
-msgid "From _Indented List File"
-msgstr "Iz _Indented List datoteke"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Dodaj vozlišča iz Indented List datoteke k trenutnemu drevesu"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Dodaj vozlišča Morello datoteke k trenutnemu drevesu"
 
 msgid "From _Plain Text File"
 msgstr "Iz datoteke z _golim besedilom"
@@ -2375,60 +2380,6 @@ msgstr "Iz _mape z Markdown datotekami"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Dodaj vozlišča iz mape z Markdown datotekami k trenutnemu drevesu"
 
-msgid "From _Gnote Folder"
-msgstr "Iz _Gnote mape"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Dodaj vozlišča Gnote mape k trenutnemu drevesu"
-
-msgid "From _KeepNote Folder"
-msgstr "Iz _KeepNote mape"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Dodaj vozlišča KeepNote mape k trenutnemu drevesu"
-
-msgid "From _Leo File"
-msgstr "Iz _Leo datoteke"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Dodaj vozlišča iz Leo datoteke k trenutnemu drevesu"
-
-msgid "From _Mempad File"
-msgstr "Iz _Mempad datoteke"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Dodaj vozlišča iz Mempad datoteke k trenutnemu drevesu"
-
-msgid "From _NoteCase HTML File"
-msgstr "Iz _NoteCase HTML datoteke"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Dodaj vozlišča iz NoteCase HTML datoteke k trenutnemu drevesu"
-
-msgid "From _RedNotebook HTML File"
-msgstr "Iz _RedNotebook HTML datoteke"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Dodaj vozlišča RedNotebook HTML datoteke k trenutnemu drevesu"
-
-msgid "From T_omboy Folder"
-msgstr "Iz T_omboy mape"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Dodaj vozlišča iz Tomboy mape k trenutnemu drevesu"
-
-msgid "From T_reepad Lite File"
-msgstr "Iz T_reepad Lite datoteke"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Dodaj vozlišča iz Treepad Lite datoteke k trenutnemu drevesu"
-
-msgid "From _Zim Folder"
-msgstr "Iz _Zim mape"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Dodaj vozlišča iz Zim mape k trenutnemu drevesu"
-
 msgid "Export"
 msgstr "Izvoz"
 
@@ -2450,11 +2401,11 @@ msgstr "Izvozi v _Golo besedilo"
 msgid "Export to Plain Text"
 msgstr "Izvozi v golo besedilo"
 
-msgid "_Export To CherryTree"
-msgstr "_Izvozi v CherryTree"
+msgid "_Export To Morello"
+msgstr "_Izvozi v Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Izvozi v CherryTree  datoteko ali mapo"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Pomoč"
@@ -2468,32 +2419,26 @@ msgstr "Preveri ali je na voljo posodobitev na spletu"
 msgid "_Website"
 msgstr "_Spletna stran"
 
-msgid "Visit CherryTree's Website"
-msgstr "Obišči CherryTree spletno stran"
+msgid "Visit Morello's Website"
+msgstr "Obišči Morello spletno stran"
 
 msgid "_Source Code"
 msgstr "_Izvorna koda"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Prebrskaj CherryTree izvorno kodo na spletu"
+msgid "Browse Morello's Source Code Online"
+msgstr "Prebrskaj Morello izvorno kodo na spletu"
 
 msgid "_Report a Bug"
 msgstr "_Prijavi hrošča"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Prijavi napako ali hrošča v CherryTree"
-
-msgid "_Donate"
-msgstr "_Darovati"
-
-msgid "Donate to Support CherryTree"
-msgstr "Darovati za podporo CherryTree aplikacije"
+msgid "Report a Bug in Morello"
+msgstr "Prijavi napako ali hrošča v Morello"
 
 msgid "Online _Manual"
 msgstr "Spletna _navodila"
 
-msgid "CherryTree's Online Manual"
-msgstr "CherryTree spletna navodila"
+msgid "Morello's Online Manual"
+msgstr "Morello spletna navodila"
 
 msgid "_About"
 msgstr "_O aplikaciji"
@@ -2597,11 +2542,8 @@ msgstr "_Shrani sliko kot PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Shrani izbrano sliko kot PNG datoteko"
 
-msgid "_Edit Image..."
-msgstr "_Uredi sliko..."
-
-msgid "Edit the Selected Image"
-msgstr "Uredi izbrano sliko"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "_Izreži sliko"
@@ -2633,11 +2575,11 @@ msgstr "Z_avrzi povezavo"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Zavrzi povezavo o sliki"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Prikaži/Skrij _CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Preklopi prikaži/skrij CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Uredi spodnjo povezavo"
@@ -2663,15 +2605,6 @@ msgstr "_Izbriši povezavo"
 msgid "Delete the Selected Link"
 msgstr "Izbriši izbrano povezavo"
 
-msgid "English"
-msgstr "Angleščina"
-
-msgid "Text and Code"
-msgstr "Besedilo in koda"
-
-msgid "Plain Text and Code"
-msgstr "Golo besedilo in koda"
-
 msgid "Tree Explorer"
 msgstr "Raziskovalec drevesne strukture"
 
@@ -2681,11 +2614,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Vmesnik"
 
-msgid "Links"
-msgstr "Povezave"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Orodna vrstica"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Bližnjice"
@@ -2693,98 +2626,318 @@ msgstr "Bližnjice"
 msgid "Miscellaneous"
 msgstr "Razno"
 
-msgid "Monospace"
-msgstr "Enoširinske pisava"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Pisava kode"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Sprememba se bo uveljavila šele po ponovnem zagonu Morello."
 
-msgid "Terminal Font"
-msgstr "Font iz terminala"
+msgid "Spell Check"
+msgstr "Preverjanje črkovanja"
 
-msgid "Tree Font"
-msgstr "Pisava drevesa"
+msgid "Enable Spell Check"
+msgstr "Omogoči preverjanje črkovanja"
+
+msgid "Spell Check Language"
+msgstr "Jezik črkovanja"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Oblika časovne oznake"
 
 msgid "Reset to Default"
 msgstr "Ponastavi na privzeto"
 
-msgid "Fonts"
-msgstr "Pisave"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Omogoči štetje besed v statusni vrstici"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Prikaži mapo dokumenta v naslovnem oknu"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Prikaži polno ime v glavi vozlišča"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Namenski meni z zaznamki v vrstici menija"
-
-msgid "Menubar in Titlebar"
-msgstr "Vrstica menija v naslovni vrstici"
-
-msgid "Toolbar Icons Size"
-msgstr "Velikost ikon v orodni vrstici"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Zadnje obiskana vozlišča v glavi z imenom vozlišč"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Minimalna velikost drsnika (0 = sistemsko privzeto)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Drsnik prekriva urejevalnik besedila"
-
-msgid "System Default"
-msgstr "Sistemsko privzeto"
-
-msgid "Yes"
-msgstr "Da"
-
-msgid "No"
-msgstr "Ne"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Omogoči opise orodij pri lebdenju"
-
-msgid "Menus"
-msgstr "Meniji"
-
-msgid "Max Search Results per Page"
-msgstr "Največje število rezultatov iskanja na strani"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Shrani zgodovino iskanja/zamenjave med sejami"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Omogoči dejanje po meri ob kliku na spletno povezavo"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Omogoči dejanje po meri ob kliku na datotečno povezavo"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Omogoči dejanje po meri ob kliku na povezavo z mapo"
-
-msgid "Custom Actions"
-msgstr "Dejanje po meri"
-
-msgid "Colors"
-msgstr "Barve"
-
-msgid "Double Click for Link Action"
-msgstr "Dvojni klik za ustvaritev povezave"
-
-msgid "Underline Links"
-msgstr "Podčrtaj povezave"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Uporabi relativne poti za datoteke in mape"
 
-msgid "Anchor Size"
-msgstr "Velikost sidra"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Omogoči samodejno zamenjavo pametnih navednic"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Omogoči samodejno zamenjavo simbolov"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Podprti simboli samodejne zamenjave"
+
+msgid "Only at the Start of the Line"
+msgstr "Samo na začetku vrstice"
+
+msgid "Default Text Nodes Icons"
+msgstr "Privzete ikone vozlišč z besedilom"
+
+msgid "Use Different Cherries per Level"
+msgstr "Uporabi različne češnjice na različnih nivojih"
+
+msgid "No Icon"
+msgstr "Brez ikone"
+
+msgid "Fonts"
+msgstr "Pisave"
+
+msgid "Monospace"
+msgstr "Enoširinske pisava"
+
+msgid "Toolbar Icons Size"
+msgstr "Velikost ikon v orodni vrstici"
+
+msgid "Saving"
+msgstr "Shranjevanje"
+
+msgid "Autosave Every"
+msgstr "Samodejno shrani vsakih"
+
+msgid "Minutes"
+msgstr "Minut"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Napravi varnostno kopijo pred shranjevanjem"
+
+msgid "Number of Backups to Keep"
+msgstr "Število varnostnih kopij"
+
+msgid "Custom Backup Directory"
+msgstr "Mapa varnostne kopije po meri"
+
+msgid "Reload Document From Last Session"
+msgstr "Naloži dokument iz zadnje seje"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Omogoči dnevnik odpravljanja napak"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Jezik"
+
+msgid "Arabic"
+msgstr "Arabščina"
+
+msgid "Armenian"
+msgstr "Armenščina"
+
+msgid "Bulgarian"
+msgstr "Bolgarščina"
+
+msgid "Chinese Simplified"
+msgstr "Poenostavljena Kitajščina"
+
+msgid "Chinese Traditional"
+msgstr "Tradicionalna Kitajščina"
+
+msgid "Croatian"
+msgstr "Hrvaščina"
+
+msgid "Czech"
+msgstr "Češčina"
+
+msgid "Dutch"
+msgstr "Nizozemščina"
+
+msgid "English"
+msgstr "Angleščina"
+
+msgid "Persian"
+msgstr "Perzijščina"
+
+msgid "Finnish"
+msgstr "Finščina"
+
+msgid "French"
+msgstr "Francoščina"
+
+msgid "German"
+msgstr "Nemščina"
+
+msgid "Greek"
+msgstr "Grščina"
+
+msgid "Hindi India"
+msgstr "Hindijščina"
+
+msgid "Hungarian"
+msgstr "Madžarščina"
+
+msgid "Italian"
+msgstr "Italijanščina"
+
+msgid "Japanese"
+msgstr "Japonščina"
+
+msgid "Kazakh"
+msgstr "Kazaščina"
+
+msgid "Kazakh (Latin)"
+msgstr "Kazaščina (Latinica)"
+
+msgid "Korean"
+msgstr "Korejščina"
+
+msgid "Lithuanian"
+msgstr "Litovščina"
+
+msgid "Polish"
+msgstr "Poljščina"
+
+msgid "Portuguese"
+msgstr "Portugalščina"
+
+msgid "Portuguese Brazil"
+msgstr "Brazilska Portugalščina"
+
+msgid "Romanian"
+msgstr "Romunščina"
+
+msgid "Russian"
+msgstr "Ruščina"
+
+msgid "Slovak"
+msgstr "Slovaščina"
+
+msgid "Slovenian"
+msgstr "Slovenščina"
+
+msgid "Spanish"
+msgstr "Španščina"
+
+msgid "Swedish"
+msgstr "Švedščina"
+
+msgid "Tamil"
+msgstr "Tamilščina"
+
+msgid "Turkish"
+msgstr "Turščina"
+
+msgid "Ukrainian"
+msgstr "Ukrajinščina"
+
+msgid "System Default"
+msgstr "Sistemsko privzeto"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Ali ste prepričani, da želite ponastaviti na privzeto?"
+
+msgid "Scalable Tags"
+msgstr "Prilagodljive oznake"
+
+msgid "Text Color Foreground"
+msgstr "Barva besedila"
+
+msgid "Text Color Background"
+msgstr "Barva ozadja besedila"
+
+msgid "Small"
+msgstr "Majhno"
+
+msgid "Light Background, Dark Text"
+msgstr "Svetlo ozadje, temno besedilo"
+
+msgid "Dark Background, Light Text"
+msgstr "Temno ozadje, svetlo besedilo"
+
+msgid "Custom Background"
+msgstr "Ozadje po meri"
+
+msgid "Selection Background"
+msgstr "Ozadje izbora"
+
+msgid "Selection Foreground"
+msgstr "Ospredje izbora"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Tema ikone"
+
+msgid "Set Light Theme Icons"
+msgstr "Nastavi ikone za svetlo temo"
+
+msgid "Set Dark Theme Icons"
+msgstr "Nastavi ikone za temno temo"
+
+msgid "Set Default Icons"
+msgstr "Nastavi privzete ikone"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Uredi tipko kot bližnjica"
+
+msgid "No Keyboard Shortcut"
+msgstr "Brez tipke za bližnjico"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Spremeni izbrano"
@@ -2800,89 +2953,29 @@ msgstr "Trenutno povezano dejanje je '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Ali želite prevzeti bližnjico?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Uredi tipko kot bližnjica"
+msgid "Split Toolbar"
+msgstr "Razdeli orodno vrstico"
 
-msgid "No Keyboard Shortcut"
-msgstr "Brez tipke za bližnjico"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Samodejno shrani ob izhodu"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Napravi varnostno kopijo pred shranjevanjem"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Število varnostnih kopij"
+msgid "Select Element to Add"
+msgstr "Izberi element za dodajanje"
 
-msgid "Custom Backup Directory"
-msgstr "Mapa varnostne kopije po meri"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Izberi mapo..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Shramba več datotek, uporabi vgrajeno ime datoteke na disku"
-
-msgid "Saving"
-msgstr "Shranjevanje"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Samodejno preveri za posodobitve"
-
-msgid "Reload Document From Last Session"
-msgstr "Naloži dokument iz zadnje seje"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Prikaži pogovorno okno za začetek, ko ni naložen noben dokument"
-
-msgid "Reload After External Update to CT* File"
-msgstr "Naloži po zunanji posodobitvi CT* datoteke"
-
-msgid "Enable Debug Log"
-msgstr "Omogoči dnevnik odpravljanja napak"
-
-msgid "Debug Log Directory"
-msgstr "Mapa dnevnika odpravljanja napak"
-
-msgid "Enable System Tray Docking"
-msgstr "Omogoči priklop na sistemsko vrstico"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Začni minimizirano v sistemski vrstici"
-
-msgid "System Tray"
-msgstr "Sistemska vrstica"
-
-msgid "Language"
-msgstr "Jezik"
-
-msgid "URL"
-msgstr "URL naslov"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Uporabniško ime"
-
-msgid "Password"
-msgstr "Geslo"
-
-msgid "Proxy"
-msgstr "Proxy"
-
-msgid "Show White Spaces"
-msgstr "Prikaži presledke"
-
-msgid "Highlight Current Line"
-msgstr "Obarvaj trenutno vrstico"
-
-msgid "Text Editor"
-msgstr "Urejevalnik besedila"
-
-msgid "Internal Terminal Shell"
-msgstr "Notranji terminal (lupina)"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Dodaj"
@@ -2890,266 +2983,95 @@ msgstr "Dodaj"
 msgid "Remove Selected"
 msgstr "Odstrani izbrano"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Ukaz za vozlišče/Vrsto kodnega polja"
-
-msgid "Terminal Command"
-msgstr "Ukaz iz terminala"
-
-msgid "Code Execution"
-msgstr "Izvajanje kode"
-
-msgid "Select Element to Add"
-msgstr "Izberi element za dodajanje"
-
-msgid "Enable Spell Check"
-msgstr "Omogoči preverjanje črkovanja"
-
-msgid "Spell Check Language"
-msgstr "Jezik črkovanja"
-
-msgid "Expand CodeBoxes Automatically"
-msgstr "Avtomatsko razširi kodna polja"
-
-msgid "CodeBoxes Have Toolbar"
-msgstr "Kodna polja imajo orodno vrstico"
-
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Prag števila celic tabele za lahki vmesnik"
-
-msgid "Embedded File Icon Size"
-msgstr "Velikost ikone vgrajene datoteke"
-
-msgid "Embedded File Size Limit (MB)"
-msgstr "Omejitev velikosti vgrajene datoteke (MB)"
-
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Prikaži ime datoteke na vrhu ikone vgrajene datoteke"
-
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Ne izberi samodejno predmetov z enim klikom"
-
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Rešitev za zamrznitev zaradi odložišča v KDE 6 s Klipperjem"
-
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Omejitev števila razveljavitev na vozlišče"
-
-msgid "Auto Link CamelCase Text to Node With Same Name"
+msgid "Move Menu Up"
 msgstr ""
-"Samodejno poveži besedilo z velikimi začetnicami (CamelCase) z istoimenskim "
-"vozliščem"
 
-msgid "Auto Link URLs"
-msgstr "Samodejno povezovanje URL naslovov"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Ob trojnem kliku izberi celoten odstavek"
+msgid "Menu:"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Omogoči samodejno zamenjavo Markdown (Preizkusno)"
+msgid "Link"
+msgstr ""
 
-msgid "Scale"
-msgstr "Merilo"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Italic"
-msgstr "Ležeče"
+msgid "Image"
+msgstr ""
 
-msgid "Underline"
-msgstr "Podčrtano"
+msgid "LaTeX"
+msgstr ""
 
-msgid "Text Color Foreground"
-msgstr "Barva besedila"
+msgid "Anchor"
+msgstr ""
 
-msgid "Text Color Background"
-msgstr "Barva ozadja besedila"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Small"
-msgstr "Majhno"
+msgid "Protected"
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Prilagodljive oznake"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Znaki za seznam z oznakami"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Znaki za seznam opravil"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Znaki za kazalo"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Chars for Smart Double Quotes"
-msgstr "Znaki za pametne dvojne narekovaje"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Chars for Smart Single Quotes"
-msgstr "Znaki za pametne enojne narekovaje"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Omogoči samodejno zamenjavo pametnih navednic"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "Enable Symbol Auto Replacement"
-msgstr "Omogoči samodejno zamenjavo simbolov"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Supported Symbols Auto Replacements"
-msgstr "Podprti simboli samodejne zamenjave"
+msgid "Stop"
+msgstr ""
 
-msgid "Only at the Start of the Line"
-msgstr "Samo na začetku vrstice"
+msgid "Word Count"
+msgstr "Število besed"
 
-msgid "Tab Width"
-msgstr "Širina tabulatorja"
+msgid "Date Created"
+msgstr "Datum ustvaritve"
 
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Vstavi presledke namesto tabulatorjev"
+msgid "Date Modified"
+msgstr "Datum spremembe"
 
-msgid "Use Line Wrapping"
-msgstr "Uporabi prelom vrstice"
+msgid "Subnodes"
+msgstr "Podrejena vozlišča"
 
-msgid "Line Wrapping Indentation"
-msgstr "Zamik preloma vrstice"
+msgid "Zoom"
+msgstr ""
 
-msgid "Enable Automatic Indentation"
-msgstr "Omogoči samodejni zamik"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scroll Beyond Last Line"
-msgstr "Pomakni se čez zadnjo vrstico"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Cursor Blinking"
-msgstr "Utripanje kazalca"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "On"
-msgstr "Vklop"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Off"
-msgstr "Izklop"
-
-msgid "Text Margin: Left"
-msgstr "Levi rob besedila"
-
-msgid "Right"
-msgstr "Desno"
-
-msgid "Vertical Space Around Lines"
-msgstr "Navpični razmak vrstic"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Navpični razmak v vrsticah s prelomom"
-
-msgid "Timestamp Format"
-msgstr "Oblika časovne oznake"
-
-msgid "Horizontal Rule"
-msgstr "Vodoravna črta"
-
-msgid "Chars to Select at Double Click"
-msgstr "Izbira znakov ob dvojnem kliku"
-
-msgid "Light Background, Dark Text"
-msgstr "Svetlo ozadje, temno besedilo"
-
-msgid "Dark Background, Light Text"
-msgstr "Temno ozadje, svetlo besedilo"
-
-msgid "Custom Background"
-msgstr "Ozadje po meri"
-
-msgid "Text"
-msgstr "Besedilo"
-
-msgid "Selection Background"
-msgstr "Ozadje izbora"
-
-msgid "Table"
-msgstr "Tabela"
-
-msgid "Code"
-msgstr "Koda"
-
-msgid "Style Schemes"
-msgstr "Slog sheme"
-
-msgid "Text Foreground"
-msgstr "Ospredje besedila"
-
-msgid "Text Background"
-msgstr "Ozadje besedila"
-
-msgid "Selection Foreground"
-msgstr "Ospredje izbora"
-
-msgid "Cursor"
-msgstr "Kazalec"
-
-msgid "Current Line Background"
-msgstr "Ozadje trenutne vrstice"
-
-msgid "Line Numbers Foreground"
-msgstr "Ospredje oštevilčenja vrstice"
-
-msgid "Line Numbers Background"
-msgstr "Ozadje oštevilčenja vrstice"
-
-msgid "Style Scheme Editor"
-msgstr "Urejevalni sloga sheme"
-
-msgid "Set Dark Theme Icons"
-msgstr "Nastavi ikone za temno temo"
-
-msgid "Set Light Theme Icons"
-msgstr "Nastavi ikone za svetlo temo"
-
-msgid "Set Default Icons"
-msgstr "Nastavi privzete ikone"
-
-msgid "Icon Theme"
-msgstr "Tema ikone"
-
-msgid "Split Toolbar"
-msgstr "Razdeli orodno vrstico"
-
-msgid "Use Different Cherries per Level"
-msgstr "Uporabi različne češnjice na različnih nivojih"
-
-msgid "No Icon"
-msgstr "Brez ikone"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Skrij pomožno ikono"
-
-msgid "Default Text Nodes Icons"
-msgstr "Privzete ikone vozlišč z besedilom"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Obnovi razširjeno/skrčeno vozlišče"
-
-msgid "Expand all Nodes"
-msgstr "Razširi vsa vozlišča"
-
-msgid "Collapse all Nodes"
-msgstr "Skrči vsa vozlišča"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Vozlišča v zaznamkih vedno vidna"
-
-msgid "Nodes Status at Startup"
-msgstr "Stanje vozlišč ob zagonu"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Širina preloma imena vozlišč v drevesu"
-
-msgid "Display Tree on the Right Side"
-msgstr "Prikaži drevo desni strani"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Premakni fokus na besedilo ob kliku miške"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Razšiti vozlišče ob kliku miške"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' ni veljaven arhiv"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Pisanje na disk..."
@@ -3158,20 +3080,10 @@ msgstr "Pisanje na disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Ni pravice za pisanje v %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Vnesite geslo za %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Neuspešno preverjanje celovitosti shranjenega dokumenta. Poskusite Datoteka--"
 ">Shrani kot"
-
-msgid "Failed to encrypt the file"
-msgstr "Datoteko ni bilo mogoče šifrirati"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Obnovitev iz varnostne kopije je bila potrebna za:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3200,332 +3112,21 @@ msgstr ""
 "Ponovno odpiranje %s  neuspešno - datoteka ne obstaja. Znova pripnite USB "
 "ključek ali skupni vir."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "Hierarhično beleženje CherryTree"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "_Zapri CherryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML dokument"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown dokument"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad dokument"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Treepad dokument"
-
-msgid "Leo Document"
-msgstr "Leo dokument"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Ali ste prepričani, da želite ponastaviti na privzeto?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Oblikuj _zadnje"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Zamenjaj v več vozliščih..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Najdi v več vozliščih..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Vstavi ka_zalo..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Vstavi kazalo"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "V isti mapi poškodovanega dokumenta se nahajajo privzeto 3 varnostne "
-#~ "kopije, z istim imenom in tildami (~, ~~, ~~~) na koncu. Najprej "
-#~ "poskusite varnostno kopijo z eno tildo: kopirajte datoteko v drugo map, "
-#~ "odstranite zadnjo tildo in odprite s CherryTree. Če še vedno ne uspe, "
-#~ "poskusite tisto z dvema tildama in če še vedno ne uspe, poskusite s tremi "
-#~ "tildami."
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Spletna navodila aplikacije"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "Dokument CherryTree"
-
-#~ msgid "Not Protected"
-#~ msgstr "Ni zaščiteno"
-
-#~ msgid "Password Protected"
-#~ msgstr "Zaščiteno z geslom"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "Dokument %s ni bil najden"
-
-#~ msgid "Find _in Multiple Nodes"
-#~ msgstr "N_ajdi v več vozliščih"
-
-#~ msgid "Replace in _Multiple Nodes"
-#~ msgstr "Zamenjaj v _več vozliščih"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr ""
-#~ "Pandoc izvršljive datoteke ni mogoče najti, prepričajte se, da je v vaši "
-#~ "poti"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "Iz datateke z uporabo _Pandoca"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "Dodaj vozlišča k trenutnemu drevesu z uporabo Pandoca"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "Novi jezik bo na voljo ob ponovnem zagonu CherryTree"
-
-#~ msgid "click me"
-#~ msgstr "klikni me"
-
-#~ msgid "_Format"
-#~ msgstr "_Oblika"
-
-#~ msgid "_Tools"
-#~ msgstr "_Orodja"
-
-#~ msgid "_List"
-#~ msgstr "_Seznam"
-
-#~ msgid "_Row"
-#~ msgstr "_Vrstica"
-
-#~ msgid "_Print"
-#~ msgstr "_Tiskaj"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Vstavi č_asovno oznako"
-
-#~ msgid "Quit"
-#~ msgstr "Izhod"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "Zamenjaj v izbranem vozlišču in podrejenimi"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Išči v izbranem vozlišču in podrejenimi"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Išči v vseh vozliščih"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Zamenjaj v imenih vozlišč..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Išči v imenih vozlišč..."
-
-#~ msgid "Monospace Text Color Background"
-#~ msgstr "Barva ozadja enoširinske pisave"
-
-#~ msgid "Find in _All Nodes Contents"
-#~ msgstr "Najdi v vsebini v_seh vozlišč"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Najdi v vsebini vseh vozlišč"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Najdi v vsebini i_zbranega vozlišča in v podrejenih"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Najdi v vsebini izbranega vozlišča in v podrejenih vozliščih"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Zamenjaj v vsebini vse_h vozlišč"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Zamenjaj v vsebini vseh vozlišč"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Zamenjaj v vsebini iz_branega vozlišča in podrejenimi"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Zamenjaj v vsebini izbranega vozlišča in podrejenimi vozlišči"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "Zamenjaj v _imenih vozlišč"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "_Izvedi kodo iz kodnega polja"
-
-#~ msgid "For_matting"
-#~ msgstr "_Oblikovanje"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "_Uvozi vozlišča"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "_Izvozi vozlišč"
-
-#~ msgid "E_xport"
-#~ msgstr "I_zvoz"
-
-#~ msgid "Editor"
-#~ msgstr "Urejevalnik"
-
-#~ msgid "Monospace Background"
-#~ msgstr "Ozadje enoširinske pisave"
-
-#~ msgid "Export to PDF at specified file path"
-#~ msgstr "Izvozi kot PDF v sledeči mapi"
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Izvozi v več datotek z _golim besedilom"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Izvozi v več datotek z golim besedilom"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Izvozi v posamezno _datoteko z golim besedilom"
-
-#~ msgid "Unknown"
-#~ msgstr "Neznano"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(ni predlogov)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Dodaj \"{}\" v slovar"
-
-#~ msgid "Ignore All"
-#~ msgstr "Prezri vse"
-
-#~ msgid "Languages"
-#~ msgstr "Jeziki"
-
-#~ msgid "Suggestions"
-#~ msgstr "Predlogi"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "NoteCase dokument"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "EPIM HTML dokument"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "KeyNote dokument"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Knowit dokument"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr ""
-#~ "Binarno datoteko '7za' ni mogoče najti, preverite ali je paket 'p7zip-"
-#~ "full'pravilno nameščen"
-
-#~ msgid "Type To Search..."
-#~ msgstr "Vtipkajte za iskanje..."
-
-#~ msgid "Command Name"
-#~ msgstr "Ime ukaza"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "Ni bilo najdenega besedila z obliko H1, H2 ali H3"
-
-#~ msgid "Min Width"
-#~ msgstr "Minimalna širina"
-
-#~ msgid "Max Width"
-#~ msgstr "Maksimalna širina"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Klikni za ureditev nastavitev stolpca"
-
-#~ msgid "Table Column Action"
-#~ msgstr "Dejanje na stolpec v tabeli"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "Iz _Basket mape"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Dodaj vozlišča iz Basket mape k trenutnemu drevesu"
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "Iz _EssentialPIM HTML datoteke"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "Dodaj vozlišče iz EssentialPIM HTML datoteke k trenutnemu drevesu"
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "Iz _KeyNote datoteke"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "Dodaj vozlišča iz KeyNote datotekek k trenutnemu drevesu"
-
-#~ msgid "From K_nowit File"
-#~ msgstr "Iz K_nowit datoteke"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Dodaj vozlišča iz Knowit datoteke k trenutnemu drevesu"
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "Iz _TuxCards datoteke"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "Dodaj vozlišča iz TuxCards datoteke k trenutnemu drevesu"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Vstavi _novo vrstico"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Vstavi znak nove vrstice"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Uporabi AppIndicator za priklop"
-
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "Znaki %s niso dovoljeni"
-
-#~ msgid "Text Font"
-#~ msgstr "Pisava besedila"
-
-#~ msgid "Toggle Node _Expanded/Collapsed"
-#~ msgstr "Preklopi vozlišče r_azširjeno/skrčeno"
-
-#~ msgid "Toggle Expanded/Collapsed Status of the Selected Node"
-#~ msgstr "Preklopi v razširjeno/skrčeno stanje izbranega vozlišča"
-
-#~ msgid "Find into the Selected Node"
-#~ msgstr "Najdi v izbranem vozlišču"
-
-#~ msgid "Find into all the Tree Nodes"
-#~ msgstr "Najdi v vseh vozliščih drevesa"
-
-#~ msgid "_Replace in Node"
-#~ msgstr "_Zamenjaj v vozlišču"
-
-#~ msgid "Replace into the Selected Node"
-#~ msgstr "Zamenjaj v izbranem vozlišču"
-
-#~ msgid "Replace in Node_s"
-#~ msgstr "Zamenjaj v _vozliščih"
-
-#~ msgid "Replace into all the Tree Nodes"
-#~ msgstr "Zamenjaj v vseh vozliščih"
-
-#~ msgid "Code Nodes"
-#~ msgstr "Vozlišča s kodo"
-
-#~ msgid "Use Cherries as Nodes Icons"
-#~ msgstr "Uporabljaj češnjice kot ikone vozlišč"
-
-#~ msgid "Do Not Display Nodes Icons"
-#~ msgstr "Ne prikazuj ikon vozlišč"
-
-#~ msgid "All Nodes"
-#~ msgstr "Vsa vozlišča"
+msgid "Time"
+msgstr ""

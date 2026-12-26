@@ -1,8 +1,8 @@
 /*
  * ct_ocr.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,26 +21,28 @@
  */
 
 #include "ct_ocr.h"
+#include "ct_const.h"
+#include "ct_filesystem.h"
+#include "ct_image.h"
+#include "ct_command_bridge.h"
+#include "ct_logging.h"
+#include "ct_main_win.h"
+#include "ct_misc_utils.h"
+#include "ct_status_bar.h"
+#include "ct_storage_control.h"
+#include "ct_storage_sqlite.h"
 
 #ifdef HAVE_NCNN
 
-#include "ct_logging.h"
-#include "ct_treestore.h"
-#include "ct_image.h"
-#include "ct_filesystem.h"
-#include "config.h"
-
 #include "ocr_engine.h"
-
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTemporaryFile>
+#include <fcntl.h>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/utility.hpp>
 #include <opencv2/imgcodecs.hpp>
-
-#include <fstream>
-#include <algorithm>
-#include <thread>
 #include <unistd.h>
-#include <fcntl.h>
 #if defined(_WIN32)
 #include <clocale>
 #include <io.h>
@@ -48,6 +50,7 @@
 #else
 #include <pthread.h>
 #include <sched.h>
+#include <sys/resource.h>
 #endif
 
 namespace {
@@ -66,11 +69,16 @@ public:
 #endif
         _savedStderr = dup(STDERR_FILENO);
         const int devNull = open(nullDevice, O_WRONLY);
-        if (devNull >= 0) { dup2(devNull, STDERR_FILENO); close(devNull); }
+        if (devNull >= 0) {
+            (void)dup2(devNull, STDERR_FILENO);
+            close(devNull);
+        }
     }
     ~StderrSilencer()
     {
-        if (_savedStderr >= 0) { dup2(_savedStderr, STDERR_FILENO); close(_savedStderr); }
+        if (_savedStderr < 0) return;
+        (void)dup2(_savedStderr, STDERR_FILENO);
+        close(_savedStderr);
     }
     StderrSilencer(const StderrSilencer&) = delete;
     StderrSilencer& operator=(const StderrSilencer&) = delete;
@@ -79,129 +87,85 @@ private:
     int _savedStderr{-1};
 };
 
+std::unique_ptr<OCR::OCREngine> make_engine(const std::string& model_dir)
+{
+    const auto f_model = [&model_dir](const char* name) { return QString::fromStdString(model_dir + "/" + name); };
+    const QJsonObject config{
+        {"save", false},
+        {"det", QJsonObject{{"infer_threads", 1}, {"model_path", f_model("PP_OCRv6_tiny_det")}, {"padding", 0}, {"max_side_len", 768},
+                            {"box_thres", 0.45}, {"bitmap_thres", 0.2}, {"unclip_ratio", 1.4}, {"fp16", false}}},
+        {"cls", QJsonObject{{"infer_threads", 1}, {"reco_threads", 1}, {"model_path", f_model("PP_LCNet_x0_25_textline_ori")},
+                            {"enable", true}, {"most_angle", true}, {"fp16", false}}},
+        {"rec", QJsonObject{{"infer_threads", 1}, {"reco_threads", 1}, {"model_path", f_model("PP_OCRv6_tiny_rec")},
+                            {"keys_path", f_model("ppocr_keys_v6_tiny.txt")}, {"fp16", false}}}};
+    QTemporaryFile file;
+    if (not file.open()) return {};
+    file.write(QJsonDocument{config}.toJson());
+    file.close();
+    auto uEngine = std::make_unique<OCR::OCREngine>();
+    StderrSilencer stderrSilencer;
+    return uEngine->Initialize(file.fileName().toStdString()) ? std::move(uEngine) : nullptr;
+}
+
+CtOcrData read_picture(OCR::OCREngine& engine, const std::string& data)
+{
+    const std::vector<uchar> bytes(data.begin(), data.end());
+    const cv::Mat image = bytes.empty() ? cv::Mat{} : cv::imdecode(bytes, cv::IMREAD_COLOR);
+    // A picture that cannot be read counts as one without text: it is not tried again each time
+    if (image.empty()) return {"", "0,0"};
+    std::vector<OCR::OCRResult> results;
+    {
+        StderrSilencer stderrSilencer;
+        results = engine.Run(image);
+    }
+    CtOcrData ret;
+    ret.boxes = std::to_string(image.cols) + "," + std::to_string(image.rows);
+    int pos{0};
+    for (const OCR::OCRResult& result : results) {
+        if (not ret.text.empty()) {
+            ret.text += " ";
+            ++pos;
+        }
+        ret.text += result.line.text;
+        const int end = pos + CtOffset::num_chars(CtString{result.line.text});
+        if (4u == result.box.points.size()) {
+            ret.boxes += ";" + std::to_string(pos) + "," + std::to_string(end);
+            for (const auto& point : result.box.points) ret.boxes += "," + std::to_string(point.x) + "," + std::to_string(point.y);
+        }
+        pos = end;
+    }
+    return ret;
+}
+
 } // namespace
 
-CtOcrManager::CtOcrManager(const std::string& modelDir)
- : _modelDir{modelDir}
+/*static*/bool CtOcrReader::is_available()
 {
-    ctlog::info("CtOcrManager: loading models from {}", _modelDir);
-    _workerThread = std::thread(&CtOcrManager::_worker_func, this);
-}
-
-CtOcrManager::~CtOcrManager()
-{
-    _shutDown = true;
-    {
-        std::lock_guard<std::mutex> lock(_workerMutex);
-        _hasWork = true;
+    const fs::path dir = model_dir();
+    for (const char* name : {"PP_OCRv6_tiny_det.param", "PP_OCRv6_tiny_det.bin", "PP_OCRv6_tiny_rec.param", "PP_OCRv6_tiny_rec.bin", "ppocr_keys_v6_tiny.txt"}) {
+        if (not fs::is_regular_file(dir / name)) {
+            ctlog::info("OCR not available: no {}", (dir / name).string());
+            return false;
+        }
     }
-    _workerCv.notify_one();
-    if (_workerThread.joinable()) {
-        _workerThread.join();
-    }
-    while (auto optItem = _workQueue.try_pop_front()) {
-        delete *optItem;
-    }
-    if (not _runtimeConfigPath.empty()) {
-        fs::remove(_runtimeConfigPath);
-    }
-}
-
-bool CtOcrManager::enqueue(const std::string& pngBlob, int64_t nodeId, CtImagePng* pImagePng, bool priority)
-{
-    auto* pItem = new CtOcrWorkItem{pngBlob, nodeId, pImagePng, pImagePng->getOffset(), priority};
-    const bool pushed = priority ? _workQueue.push_front(pItem, true/*force*/) : _workQueue.push_back(pItem);
-    if (not pushed) {
-        delete pItem;
-        return false;
-    }
-    _pendingCount++;
-    _totalEnqueued++;
-    {
-        std::lock_guard<std::mutex> lock(_workerMutex);
-        _hasWork = true;
-    }
-    _workerCv.notify_one();
     return true;
 }
 
-void CtOcrManager::enqueue_all_missing(CtTreeStore& treeStore)
-{
-    size_t count = 0;
-    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& iter) -> bool {
-        CtTreeIter ctIter = treeStore.to_ct_tree_iter(iter);
-        std::list<CtAnchoredWidget*> widgets = ctIter.get_anchored_widgets_fast();
-        for (auto* pWidget : widgets) {
-            if (pWidget->get_type() != CtAnchWidgType::ImagePng) continue;
-            auto* pImagePng = dynamic_cast<CtImagePng*>(pWidget);
-            if (not pImagePng or not pImagePng->get_ocr_boxes().empty()) continue;
-            enqueue(pImagePng->get_raw_blob(), ctIter.get_node_id(), pImagePng);
-            ++count;
-        }
-        return false; // continue iteration
-    });
-    ctlog::info("CtOcrManager: enqueued {} images for OCR", count);
-}
-
-void CtOcrManager::enqueue_all(CtTreeStore& treeStore)
-{
-    size_t count = 0;
-    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& iter) -> bool {
-        CtTreeIter ctIter = treeStore.to_ct_tree_iter(iter);
-        std::list<CtAnchoredWidget*> widgets = ctIter.get_anchored_widgets_fast();
-        for (auto* pWidget : widgets) {
-            if (pWidget->get_type() != CtAnchWidgType::ImagePng) continue;
-            auto* pImagePng = dynamic_cast<CtImagePng*>(pWidget);
-            if (not pImagePng) continue;
-            enqueue(pImagePng->get_raw_blob(), ctIter.get_node_id(), pImagePng);
-            ++count;
-        }
-        return false;
-    });
-    ctlog::info("CtOcrManager: re-enqueued {} images for OCR", count);
-}
-
-/*static*/bool CtOcrManager::is_available()
-{
-    const std::string modelDir = fs::get_cherrytree_datadir().string() + "/data/ocr_models";
-    bool isDir = fs::is_directory(modelDir);
-    bool hasDet = fs::exists(modelDir + "/PP_OCRv6_tiny_det.param")
-              and fs::exists(modelDir + "/PP_OCRv6_tiny_det.bin");
-    bool hasRec = fs::exists(modelDir + "/PP_OCRv6_tiny_rec.param")
-              and fs::exists(modelDir + "/PP_OCRv6_tiny_rec.bin");
-    bool hasKeys = fs::exists(modelDir + "/ppocr_keys_v6_tiny.txt");
-    bool result = isDir and hasDet and hasRec and hasKeys;
-    if (not result) {
-        ctlog::info("CtOcrManager::is_available: dir={} det={} rec={} keys={} path={}",
-                     isDir, hasDet, hasRec, hasKeys, modelDir);
-    }
-    return result;
-}
-
-size_t CtOcrManager::pending_count() const
-{
-    return _pendingCount;
-}
-
-size_t CtOcrManager::total_enqueued() const
-{
-    return _totalEnqueued;
-}
-
-/*static*/void CtOcrManager::make_current_thread_background()
+/*static*/void CtOcrReader::make_current_thread_background()
 {
 #if defined(__linux__)
     // one core, also for the threads started by this one, which inherit this
-    unsigned numCpus = std::thread::hardware_concurrency();
+    const unsigned numCpus = std::thread::hardware_concurrency();
     if (numCpus > 1) {
         cpu_set_t cpuset;
         CPU_ZERO(&cpuset);
         CPU_SET(numCpus - 1, &cpuset);
         pthread_setaffinity_np(pthread_self(), sizeof(cpu_set_t), &cpuset);
     }
-    struct sched_param sp = {};
-    sp.sched_priority = 0;
-    pthread_setschedparam(pthread_self(), SCHED_BATCH, &sp);
+    sched_param param{};
+    pthread_setschedparam(pthread_self(), SCHED_BATCH, &param);
+    // for this thread only, on Linux: the user interface comes first also on the same core
+    setpriority(PRIO_PROCESS, 0, 19);
 #else
 #if defined(_WIN32)
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
@@ -214,136 +178,250 @@ size_t CtOcrManager::total_enqueued() const
 #endif
 }
 
-void CtOcrManager::_worker_func()
+void CtOcrReader::_thread_func()
 {
     make_current_thread_background();
-
 #if defined(_WIN32)
     // the OCR libraries open the files with the functions of the C library, which take the
     // paths, here in UTF-8, in the encoding of the locale: use UTF-8 in this thread only
     _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
     setlocale(LC_CTYPE, ".UTF-8");
-    _modelDir = fs::path{_modelDir}.string_unix(); // a backslash is an escape in the configuration
-    _runtimeConfigPath = fs::path{Glib::get_tmp_dir()}.string_unix() + "/ct_ocr_config_" + std::to_string(getpid()) + ".json";
-#else
-    _runtimeConfigPath = "/tmp/ct_ocr_config_" + std::to_string(getpid()) + ".json";
 #endif
-    {
-        std::ofstream f(_runtimeConfigPath);
-        f << "{\n"
-          << R"(  "save": false,)" << "\n"
-          << R"(  "det": {)" << "\n"
-          << R"(    "infer_threads": 1,)" << "\n"
-          << R"(    "model_path": ")" << _modelDir << R"(/PP_OCRv6_tiny_det",)" << "\n"
-          << R"(    "padding": 0,)" << "\n"
-          << R"(    "max_side_len": 768,)" << "\n"
-          << R"(    "box_thres": 0.45,)" << "\n"
-          << R"(    "bitmap_thres": 0.2,)" << "\n"
-          << R"(    "unclip_ratio": 1.4,)" << "\n"
-          << R"(    "fp16": false)" << "\n"
-          << "  },\n"
-          << R"(  "cls": {)" << "\n"
-          << R"(    "infer_threads": 1,)" << "\n"
-          << R"(    "reco_threads": 1,)" << "\n"
-          << R"(    "model_path": ")" << _modelDir << R"(/PP_LCNet_x0_25_textline_ori",)" << "\n"
-          << R"(    "enable": true,)" << "\n"
-          << R"(    "most_angle": true,)" << "\n"
-          << R"(    "fp16": false)" << "\n"
-          << "  },\n"
-          << R"(  "rec": {)" << "\n"
-          << R"(    "infer_threads": 1,)" << "\n"
-          << R"(    "reco_threads": 1,)" << "\n"
-          << R"(    "model_path": ")" << _modelDir << R"(/PP_OCRv6_tiny_rec",)" << "\n"
-          << R"(    "keys_path": ")" << _modelDir << R"(/ppocr_keys_v6_tiny.txt",)" << "\n"
-          << R"(    "fp16": false)" << "\n"
-          << "  }\n"
-          << "}\n";
-    }
-
-    _pOcrEngine = std::make_unique<OCR::OCREngine>();
-    {
-        bool ok{false};
+    const std::unique_ptr<OCR::OCREngine> uEngine = make_engine(_modelDir);
+    if (not uEngine) ctlog::error("OCR: the models in {} do not work", _modelDir);
+    while (true) {
+        Work work;
         {
-            StderrSilencer stderrSilencer;
-            ok = _pOcrEngine->Initialize(_runtimeConfigPath);
+            std::unique_lock<std::mutex> lock{_mutex};
+            _condition.wait(lock, [this]() { return _shutDown or not _queue.empty(); });
+            if (_shutDown) return;
+            work = std::move(_queue.front());
+            _queue.pop_front();
         }
-        if (not ok) {
-            ctlog::error("CtOcrManager: failed to initialize OCR engine from {}", _modelDir);
-            _pOcrEngine.reset();
-        } else {
-            ctlog::info("CtOcrManager: OCR engine initialized");
-        }
+        CtOcrData data;
+        if (uEngine) data = read_picture(*uEngine, CtBase64::decode(work.content));
+        // Not called when this object is not there any more
+        QMetaObject::invokeMethod(this, [this, work = std::move(work), data = std::move(data)]() { _done(work, data); }, Qt::QueuedConnection);
     }
-
-    while (not _shutDown) {
-        auto optItem = _workQueue.try_pop_front();
-        if (not optItem) {
-            std::unique_lock<std::mutex> lock(_workerMutex);
-            _workerCv.wait(lock, [this]{ return _hasWork.load() or _shutDown.load(); });
-            _hasWork = false;
-            continue;
-        }
-        CtOcrWorkItem* pItem = *optItem;
-        if (pItem->priority) {
-            ctlog::info("CtOcrManager: processing PRIORITY rescan for image at offset {} in node {}", pItem->charOffset, pItem->nodeId);
-        }
-        OcrData ocrData = _run_ocr(pItem->pngBlob);
-
-        CtOcrResult result;
-        result.nodeId = pItem->nodeId;
-        result.pImagePng = pItem->pImagePng;
-        result.ocrText = std::move(ocrData.text);
-        result.ocrBoxes = std::move(ocrData.boxes);
-        resultQueue.push_back(result);
-        _pendingCount--;
-        delete pItem;
-
-        dispatcherOcrResult.emit();
-    }
-    ctlog::info("CtOcrManager: worker thread stopped");
 }
 
-CtOcrManager::OcrData CtOcrManager::_run_ocr(const std::string& pngBlob)
-{
-    if (not _pOcrEngine or pngBlob.empty()) {
-        return {};
-    }
+#else // HAVE_NCNN
 
-    std::vector<uchar> buf(pngBlob.begin(), pngBlob.end());
-    cv::Mat image = cv::imdecode(buf, cv::IMREAD_COLOR);
-    if (image.empty()) {
-        ctlog::warn("CtOcrManager: failed to decode image blob ({} bytes)", pngBlob.size());
-        return {};
-    }
-
-    std::vector<OCR::OCRResult> results;
-    {
-        StderrSilencer stderrSilencer;
-        results = _pOcrEngine->Run(image);
-    }
-
-    OcrData data;
-    std::string boxes = std::to_string(image.cols) + "," + std::to_string(image.rows);
-    int pos = 0;
-    for (const auto& res : results) {
-        if (not data.text.empty()) {
-            data.text += " ";
-            pos++;
-        }
-        int startPos = pos;
-        data.text += res.line.text;
-        int endPos = pos + static_cast<int>(CtString{res.line.text}.size());
-        pos = endPos;
-        if (res.box.points.size() == 4) {
-            boxes += ";";
-            boxes += std::to_string(startPos) + "," + std::to_string(endPos);
-            for (const auto& pt : res.box.points) {
-                boxes += "," + std::to_string(pt.x) + "," + std::to_string(pt.y);
-            }
-        }
-    }
-    data.boxes = boxes;
-    return data;
-}
+/*static*/bool CtOcrReader::is_available() { return false; }
+/*static*/void CtOcrReader::make_current_thread_background() {}
+void CtOcrReader::_thread_func() {}
 
 #endif // HAVE_NCNN
+
+/*static*/std::string CtOcrReader::model_dir()
+{
+    return (fs::get_cherrytree_datadir() / "data" / "ocr_models").string();
+}
+
+CtOcrReader::CtOcrReader(const std::string& modelDir, ResultFunc f_result)
+ : _modelDir{modelDir}
+ , _f_result{std::move(f_result)}
+{
+    _thread = std::thread{&CtOcrReader::_thread_func, this};
+}
+
+CtOcrReader::~CtOcrReader()
+{
+    {
+        std::lock_guard<std::mutex> lock{_mutex};
+        _shutDown = true;
+    }
+    _condition.notify_one();
+    _thread.join();
+}
+
+bool CtOcrReader::is_pending(const int64_t nodeId, const std::string& content) const
+{
+    return 0u != _pending.count({nodeId, std::hash<std::string>{}(content)});
+}
+
+void CtOcrReader::enqueue(const int64_t nodeId, const std::string& content, const bool priority)
+{
+    const bool isNew = _pending.insert({nodeId, std::hash<std::string>{}(content)}).second;
+    if (not isNew and not priority) return;
+    {
+        std::lock_guard<std::mutex> lock{_mutex};
+        if (not isNew) {
+            const auto it = std::find_if(_queue.begin(), _queue.end(), [&](const Work& work) { return work.nodeId == nodeId and work.content == content; });
+            if (it == _queue.end()) return; // it is being read now
+            _queue.erase(it);
+        }
+        else {
+            _waitingBytes += content.size();
+        }
+        if (priority) _queue.push_front({nodeId, content});
+        else _queue.push_back({nodeId, content});
+    }
+    _condition.notify_one();
+}
+
+void CtOcrReader::_done(const Work& work, const CtOcrData& data)
+{
+    _pending.erase({work.nodeId, std::hash<std::string>{}(work.content)});
+    _waitingBytes -= work.content.size();
+    _f_result(work.nodeId, work.content, data);
+}
+
+// ---- CtOcrScan
+
+CtOcrScan::CtOcrScan(CtMainWin* pCtMainWin)
+ : _pCtMainWin{pCtMainWin}
+{
+    for (QTimer* pTimer : {&_timerStart, &_timerNextNode, &_timerPage, &_timerHide}) pTimer->setSingleShot(true);
+    _timerStart.setInterval(3000);
+    _timerPage.setInterval(1000);
+    _timerHide.setInterval(3000);
+    connect(&_timerStart, &QTimer::timeout, this, [this]() { read_all(false/*again*/); });
+    connect(&_timerNextNode, &QTimer::timeout, this, &CtOcrScan::_next_node);
+    connect(&_timerPage, &QTimer::timeout, this, [this]() {
+        if (const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter()) _read_node(treeIter.get_node_id(), false/*again*/, true/*priority*/);
+    });
+    connect(&_timerHide, &QTimer::timeout, this, [this]() { _pCtMainWin->get_status_bar().set_ocr_text(""); });
+}
+
+CtOcrReader& CtOcrScan::_reader()
+{
+    if (not _uReader) {
+        _uReader = std::make_unique<CtOcrReader>(CtOcrReader::model_dir(), [this](const int64_t nodeId, const std::string& content, const CtOcrData& data) {
+            _on_result(nodeId, content, data);
+        });
+    }
+    return *_uReader;
+}
+
+void CtOcrScan::document_opened()
+{
+    _timerStart.start();
+}
+
+void CtOcrScan::document_closed()
+{
+    for (QTimer* pTimer : {&_timerStart, &_timerNextNode, &_timerPage, &_timerHide}) pTimer->stop();
+    _connInsert.disconnect();
+    _nodes.clear();
+    _uReader.reset();
+    _total = 0;
+    _pCtMainWin->get_status_bar().set_ocr_text("");
+}
+
+void CtOcrScan::page_shown(const CtTextBufferPtr& pBuffer)
+{
+    _connInsert.disconnect();
+    if (not pBuffer) return;
+    _connInsert = pBuffer->signal_insert_child_anchor().connect([this](const CtTextIter&, const CtChildAnchorPtr& pAnchor) {
+        // The scan of the whole document comes first
+        if (CtAnchWidgType::ImagePng == pAnchor->widget_desc(0).type and not _timerStart.isActive()) _timerPage.start();
+    });
+}
+
+void CtOcrScan::read_all(const bool again)
+{
+    _timerStart.stop();
+    _nodes.clear();
+    // Looking into a page reads it from the file: the file tells which pages are of interest
+    std::optional<std::vector<int64_t>> nodeIds;
+    const CtStorageSqlite* const pStorage = again ? nullptr : _pCtMainWin->get_ct_storage()->get_storage_entity();
+    if (pStorage) nodeIds = pStorage->get_nodes_with_images_missing_ocr();
+    if (nodeIds) {
+        for (const int64_t nodeId : *nodeIds) _nodes.push_back({nodeId, false});
+    }
+    (void)_pCtMainWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+        // What was read before may have changed since the last save
+        if (not nodeIds or treeIter.get_node_buffer_already_loaded()) _nodes.push_back({treeIter.get_node_id(), again});
+        return false;
+    });
+    _timerNextNode.start(1);
+}
+
+// One page each time. It is a short timer, for the events of the user to come first
+void CtOcrScan::_next_node()
+{
+    if (_nodes.empty()) return;
+    if (not _uReader or not _uReader->is_full()) {
+        const auto [nodeId, again] = _nodes.front();
+        _nodes.pop_front();
+        _read_node(nodeId, again, false/*priority*/);
+    }
+    _timerNextNode.start(_uReader and _uReader->is_full() ? 500 : 1);
+}
+
+void CtOcrScan::_read_node(const int64_t nodeId, const bool again, const bool priority)
+{
+    const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    const CtTextBufferPtr pBuffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
+    if (not pBuffer) return;
+    for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+        const CtWidgetDesc desc = pAnchor->widget_desc(0);
+        if (CtAnchWidgType::ImagePng != desc.type or (not again and not desc.getProperty("ocr_boxes").empty())) continue;
+        _enqueue(nodeId, desc.getContent(), priority);
+    }
+}
+
+void CtOcrScan::read_picture(const int64_t nodeId, const std::string& content)
+{
+    _enqueue(nodeId, content, true/*priority*/);
+}
+
+void CtOcrScan::_enqueue(const int64_t nodeId, const std::string& content, const bool priority)
+{
+    const size_t before = _reader().pending_count();
+    if (0 == before) _total = 0;
+    _reader().enqueue(nodeId, content, priority);
+    _total += _reader().pending_count() - before;
+    _show_progress();
+}
+
+void CtOcrScan::_show_progress()
+{
+    const size_t pending = pending_count();
+    _pCtMainWin->get_status_bar().set_ocr_text(ct_format("OCR: {}/{}", _total - pending, _total));
+    if (0 == pending) _timerHide.start();
+    else _timerHide.stop();
+}
+
+void CtOcrScan::_on_result(const int64_t nodeId, const std::string& content, const CtOcrData& data)
+{
+    _show_progress();
+    CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    // The page or the picture may have been deleted meanwhile
+    if (data.boxes.empty() or not treeIter or not treeIter.get_node_buffer_already_loaded()) return;
+    const auto pModel = _pCtMainWin->get_command_bridge()->getDocumentModel()->getNodeById(nodeId);
+    const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
+    bool changed{false};
+    for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+        const int offset = pBuffer->get_iter_at_child_anchor(pAnchor).get_offset();
+        const CtWidgetDesc desc = pAnchor->widget_desc(offset);
+        if (CtAnchWidgType::ImagePng != desc.type or desc.getContent() != content) continue;
+        const auto f_set = [&data](CtWidgetDesc& to) {
+            if (data.text.empty()) to.properties.erase("ocr_text");
+            else to.setProperty("ocr_text", data.text);
+            to.setProperty("ocr_boxes", data.boxes);
+        };
+        if (auto pImage = dynamic_cast<CtImagePng*>(pAnchor->pObject.get())) {
+            pImage->set_ocr_text(data.text);
+            pImage->set_ocr_boxes(data.boxes);
+        }
+        else {
+            f_set(pAnchor->desc);
+        }
+        // An undo of another change keeps the text
+        if (pModel) {
+            CtWidgetDesc modelDesc = pModel->getContent().getWidgetDescAt(offset);
+            if (CtAnchWidgType::ImagePng == modelDesc.type and modelDesc.getContent() == content) {
+                f_set(modelDesc);
+                (void)pModel->getContent().replaceWidget(offset, modelDesc);
+            }
+        }
+        changed = true;
+    }
+    if (not changed) return;
+    // The user has not changed the page
+    const int64_t modificationTime = treeIter.get_node_modification_time();
+    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &treeIter);
+    treeIter.set_node_modification_time(modificationTime);
+}

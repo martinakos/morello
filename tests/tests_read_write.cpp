@@ -799,7 +799,8 @@ TEST_F(OcrMissingNodes, SqliteListsNodesWithUnscannedImages)
     int scanned{0};
     for (const CtChildAnchorPtr& pAnchor : nodeIter.get_node_text_buffer()->get_child_anchors()) {
         if (CtAnchWidgType::ImagePng != pAnchor->desc.type) continue;
-        pAnchor->desc.setProperty("ocr_boxes", "10,10");
+        pAnchor->desc.setProperty("ocr_boxes", "10,10;0,8,1,1,9,1,9,9,1,9");
+        pAnchor->desc.setProperty("ocr_text", "Счёт 日本 😀");
         ++scanned;
     }
     ASSERT_GT(scanned, 0);
@@ -812,6 +813,14 @@ TEST_F(OcrMissingNodes, SqliteListsNodesWithUnscannedImages)
     missing = f_missing(pWin3);
     ASSERT_TRUE(missing.has_value());
     EXPECT_EQ(f_sorted(*missing), (std::vector<int64_t>{2, 10}));
+    int kept{0};
+    for (const PlacedObject& object : objects_of(pWin3->get_tree_store().get_node_from_node_id(5))) {
+        if (CtAnchWidgType::ImagePng != object.desc.type) continue;
+        EXPECT_EQ("10,10;0,8,1,1,9,1,9,9,1,9", std::string{object.desc.getProperty("ocr_boxes")});
+        EXPECT_EQ("Счёт 日本 😀", std::string{object.desc.getProperty("ocr_text")});
+        ++kept;
+    }
+    EXPECT_EQ(scanned, kept);
     close_window(pWin3);
 }
 

@@ -21,10 +21,13 @@
  */
 
 #include "ct_actions.h"
+#include "ct_agent_server.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
+#include "ct_json.h"
 #include "ct_misc_utils.h"
 #include "ct_pref_dlg.h"
+#include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
@@ -107,18 +110,16 @@ void CtActions::file_new()
     _pCtMainWin->signal_app_new_instance().emit();
 }
 
-void CtActions::file_save_as()
+std::string CtActions::_ask_new_document_path(const fs::path& proposed_name)
 {
-    if (not _is_tree_not_empty_or_error()) return;
     const fs::path currDocFilepath = _pCtMainWin->get_ct_storage()->get_file_path();
     CtDialogs::CtFileSelectArgs args = document_select_args(currDocFilepath.empty() ? fs::path{} : currDocFilepath.parent_path());
     args.filter_pattern = {"*.ctbx"};
     args.overwrite_confirmation = false; // asked here, once the extension is there
-    if (not currDocFilepath.empty()) args.curr_file_name = currDocFilepath.filename().stem() + ".ctbx";
-    std::string filepath;
+    args.curr_file_name = proposed_name;
     while (true) {
-        filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
-        if (filepath.empty()) return;
+        std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+        if (filepath.empty()) return {};
         CtMiscUtil::filepath_extension_fix(CtDocType::SQLite, CtDocEncrypt::False, filepath);
         if (currDocFilepath == filepath) {
             CtDialogs::warning_dialog(_("The file/folder in use cannot be overwritten!\nPlease use a different name or location."), *_pCtMainWin);
@@ -132,10 +133,17 @@ void CtActions::file_save_as()
             CtDialogs::question_dialog(str::no_markup(str::format(_("A file '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
                 fs::path_get_basename(filepath), fs::path_get_dirname(filepath))), *_pCtMainWin))
         {
-            break;
+            return filepath;
         }
     }
-    (void)_pCtMainWin->file_save_as(filepath);
+}
+
+void CtActions::file_save_as()
+{
+    if (not _is_tree_not_empty_or_error()) return;
+    const fs::path currDocFilepath = _pCtMainWin->get_ct_storage()->get_file_path();
+    const std::string filepath = _ask_new_document_path(currDocFilepath.empty() ? fs::path{} : fs::path{currDocFilepath.filename().stem() + ".ctbx"});
+    if (not filepath.empty()) (void)_pCtMainWin->file_save_as(filepath);
 }
 
 void CtActions::file_open()
@@ -168,4 +176,34 @@ void CtActions::command_palette()
         commandId = CtDialogs::dialog_palette(_pCtMainWin);
     }
     if (const CtMenuAction* pAction = _pCtMainWin->get_ct_menu().find_action(commandId)) pAction->run_action();
+}
+
+void CtActions::toggle_agent_access()
+{
+    CtAgentServer* const pAgentServer = _pCtMainWin->get_agent_server();
+    if (not pAgentServer) return;
+    if (pAgentServer->is_running()) {
+        pAgentServer->stop();
+        _pCtConfig->agentAccessEnabled = false;
+        _pCtMainWin->get_status_bar().update_status(_("AI Agent Access Denied"));
+        return;
+    }
+    std::string error;
+    if (not pAgentServer->start(error)) {
+        CtDialogs::error_dialog(error, *_pCtMainWin);
+        return;
+    }
+    _pCtConfig->agentAccessEnabled = true;
+    _pCtMainWin->get_status_bar().update_status(_("AI Agent Access Allowed"));
+    // the JSON entry of the server, for the agents configured by a file
+    const std::string entry = "\"morello\": " + CtJson{{"command", CtAgentServer::relay_exe_path()},
+                                                       {"args", CtJson::array({"--mcp-stdio"})}}.dump();
+    CtDialogs::info_dialog_with_copy(CtString{_("AI agents can now read and change the open document.")} + "\n\n" +
+                                         _("To connect an agent, do this once:"),
+                                     {{_("Claude Code, in a terminal:"), CtAgentServer::add_command("claude")},
+                                      {_("Codex CLI, in a terminal:"), CtAgentServer::add_command("codex")},
+                                      {_("Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"), entry},
+                                      {_("GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"), entry}},
+                                     _("Deletions by an agent ask you first, and every change an agent makes can be undone with Undo."),
+                                     *_pCtMainWin);
 }

@@ -1,6 +1,6 @@
 # Formatting text
 
-Use `format_text` on a rich_text node. Name the text exactly as `read_node` shows it, without the `note_content` markers.
+Use `format_text` on a node. Name the text exactly as `read_node` shows it, without the `note_content` markers.
 
 - `text` must occur once in the node. Otherwise give `occurrence` (1 for the first) or `all: true`.
 - `set` applies attributes; `remove` clears them. One call is one undo step.

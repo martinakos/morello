@@ -23,22 +23,21 @@
  * MA 02110-1301, USA.
  */
 
-#ifdef HAVE_NCNN
-
-#include "ct_app.h"
-#include "ct_image.h"
-#include "ct_main_win.h"
-#include "ct_misc_utils.h"
+#include "ct_dialogs.h"
 #include "ct_ocr.h"
-#include "tests_common.h"
-
+#include "ct_status_bar.h"
+#include "ct_storage_control.h"
+#include "tests_gui_common.h"
+#include <QBuffer>
+#include <QDir>
+#include <QImage>
+#include <QLabel>
+#include <QPainter>
+#include <QTemporaryDir>
 #include <algorithm>
 #include <functional>
 #include <thread>
 #include <vector>
-
-#include <glib/gstdio.h>
-
 #if defined(_WIN32)
 #include <windows.h>
 #else
@@ -46,13 +45,15 @@
 #if defined(__linux__)
 #include <malloc.h>
 #include <sched.h>
+#elif defined(__APPLE__)
+#include <pthread.h>
 #endif
 #endif
 
 namespace {
 
 constexpr int kNodesWithImages{3};
-constexpr int kImagesPerNode{16};
+constexpr int kImagesPerNode{10};
 constexpr int kImages{kNodesWithImages * kImagesPerNode};
 
 // scripts/ci_report_tests.py shows these lines
@@ -63,7 +64,7 @@ void print_measure(const std::string& text)
 
 double now_ms()
 {
-    return ct_monotonic_usec() / 1000.0;
+    return static_cast<double>(ct_monotonic_usec()) / 1000.0;
 }
 
 // Processor time used so far by all the threads of the program
@@ -119,87 +120,55 @@ struct Times
     }
 };
 
-// A document of a few nodes full of screenshots, none of them read yet
-fs::path write_document(const fs::path& dir)
+// Nodes full of screenshots, none of them read yet, after one to type in
+void make_document(CtMainWin* pWin, const fs::path& filepath, const int nodesWithImages)
 {
     // a page of text as large as a usual screenshot, made of the small test images
-    auto rPage = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 1200, 800);
-    rPage->fill(0xffffffff);
-    int y{0};
-    for (const char* name : {"ocr_test_hello.png", "ocr_test_invoice.png", "ocr_test_mixed.png", "ocr_test_dark_bg.png", "ocr_test_colored.png"}) {
-        auto rPart = CtPixbuf::create_from_file(fs::build_filename(UT::unitTestsDataDir, name));
-        for (const int x : {0, 600}) {
-            rPart->copy_area(0, 0, rPart->get_width(), rPart->get_height(), rPage, x, y);
+    QImage page{1200, 800, QImage::Format_RGB32};
+    page.fill(Qt::white);
+    {
+        QPainter painter{&page};
+        int y{0};
+        for (const char* name : {"ocr_test_hello.png", "ocr_test_invoice.png", "ocr_test_mixed.png", "ocr_test_dark_bg.png", "ocr_test_colored.png"}) {
+            const QImage part{QString::fromStdString(UT::unitTestsDataDir + "/" + name)};
+            for (const int x : {0, 600}) painter.drawImage(x, y, part);
+            y += part.height();
         }
-        y += rPart->get_height();
     }
-    char* pBuffer{nullptr};
-    size_t bufferSize{0};
-    rPage->save_to_buffer(pBuffer, bufferSize, "png");
-    g_autofree char* pBase64 = g_base64_encode(reinterpret_cast<const unsigned char*>(pBuffer), bufferSize);
-    g_free(pBuffer);
-
-    std::string xml{"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cherrytree>"};
-    auto f_node = [&](const int id, const std::string& name, const std::string& content) {
-        xml += ct_format("<node name=\"{}\" unique_id=\"{}\" prog_lang=\"custom-colors\" tags=\"\" readonly=\"0\" "
-                           "custom_icon_id=\"0\" is_bold=\"0\" foreground=\"\" ts_creation=\"0\" ts_lastsave=\"0\">{}</node>",
-                           name, id, content);
+    const auto f_node = [&](const int id, const std::string& name, const CtNodeContent& content) {
+        CtNodeData nodeData;
+        nodeData.nodeId = id;
+        nodeData.name = name;
+        nodeData.pTextBuffer = pWin->get_new_text_buffer();
+        buildBufferFromContent(content, nodeData.pTextBuffer);
+        pWin->get_tree_store().append_node(nodeData);
+        pWin->get_ct_storage()->pending_new_db_node(id);
     };
-    f_node(1, "typing", "<rich_text>typing\n</rich_text>");
-    for (int node = 0; node < kNodesWithImages; ++node) {
-        std::string content{"<rich_text>images</rich_text>"};
+    CtNodeContent content;
+    content.insertText(0, "typing\n", {});
+    f_node(1, "typing", content);
+    for (int node = 0; node < nodesWithImages; ++node) {
+        CtNodeContent images;
         for (int image = 0; image < kImagesPerNode; ++image) {
-            content += ct_format("<encoded_png char_offset=\"{}\" justification=\"left\" link=\"\">{}</encoded_png>", 6 + image, pBase64);
+            page.setPixelColor(1199, 799, QColor{node, image, 0}); // each picture is another one
+            QByteArray png;
+            QBuffer buffer{&png};
+            page.save(&buffer, "PNG");
+            CtWidgetDesc desc{CtAnchWidgType::ImagePng};
+            desc.contentData = png.toBase64().toStdString();
+            images.insertWidget(image, desc);
         }
-        f_node(2 + node, ct_format("images{}", node), content);
+        f_node(2 + node, ct_format("images{}", node), images);
     }
-    xml += "</cherrytree>\n";
-    const fs::path filepath = dir / "ocr_scan.ctdx";
-    g_file_set_contents(filepath.c_str(), xml.c_str(), xml.size(), nullptr);
-    return filepath;
+    ASSERT_TRUE(pWin->file_save_as(filepath));
 }
-
-class TestOcrScanApp : public CtApp
-{
-public:
-    explicit TestOcrScanApp(std::function<void(CtMainWin*)> steps)
-     : CtApp{"_test_ocr_scan", Gio::APPLICATION_NON_UNIQUE}
-     , _steps{std::move(steps)}
-    {
-        _no_gui = true;
-    }
-
-private:
-    void on_activate() final
-    {
-        _on_startup();
-        auto quitGuard = scope_guard([this](void*) { quit(); });
-        // a window with its user interface: without it no image is read
-        CtMainWin* pWin = _create_window(false/*no_gui*/);
-        g_autofree char* pDir = g_dir_make_tmp("ct_ocr_XXXXXX", nullptr);
-        const fs::path dir{pDir};
-        const fs::path document = write_document(dir);
-        auto windowGuard = scope_guard([&](void*) {
-            pWin->force_exit() = true;
-            remove_window(*pWin);
-            fs::remove_all(dir);
-        });
-        pWin->resize(900, 600);
-        pWin->show_all();
-        ASSERT_TRUE(pWin->file_open(document, "typing"/*node*/, ""/*anchor*/, ""/*password*/));
-        ASSERT_TRUE(pWin->curr_tree_iter());
-        ASSERT_EQ("typing", pWin->curr_tree_iter().get_node_name());
-        _steps(pWin);
-    }
-
-    std::function<void(CtMainWin*)> _steps;
-};
 
 // Without using the processor while there is nothing to do
 void run_events_once()
 {
-    if (gtk_events_pending()) gtk_main_iteration_do(false);
-    else g_usleep(500);
+    QCoreApplication::sendPostedEvents();
+    QCoreApplication::processEvents();
+    std::this_thread::sleep_for(std::chrono::microseconds{300});
 }
 
 void run_events_for(const double ms)
@@ -220,24 +189,20 @@ bool run_events_until(const double timeoutMs, const std::function<bool()>& f_don
 
 void draw_now(CtMainWin* pWin)
 {
-    while (gtk_events_pending()) gtk_main_iteration_do(false);
-    pWin->get_text_view().mm().queue_draw();
-    if (auto rWindow = pWin->get_window()) rWindow->process_updates(true/*update_children*/);
+    QCoreApplication::processEvents();
+    pWin->get_text_view().viewport()->repaint();
 }
 
 // How long the user waits for each character typed to be on the screen. A key is pressed every
 // 16 ms, also while the user interface is busy: the wait counts from there
 void type_for(CtMainWin* pWin, const double ms, Times& times, const std::function<bool()>& f_go_on = []{ return true; })
 {
-    auto& textView = pWin->get_text_view().mm();
     const double end = now_ms() + ms;
     double keyPress = now_ms();
     int typed{0};
     while (now_ms() < end and f_go_on()) {
         while (now_ms() < keyPress) run_events_once();
-        auto rBuffer = textView.get_buffer();
-        rBuffer->insert(rBuffer->end(), ++typed % 60 ? "x" : "\n");
-        textView.scroll_to(rBuffer->get_insert());
+        GuiEventSimulator::simulate_char_typed(&pWin->get_text_view(), ++typed % 60 ? 'x' : '\n');
         draw_now(pWin);
         times.ms.push_back(now_ms() - keyPress);
         keyPress = std::max(keyPress + 16, now_ms());
@@ -248,9 +213,9 @@ void type_for(CtMainWin* pWin, const double ms, Times& times, const std::functio
 void switch_nodes(CtMainWin* pWin, const int rounds, Times& times)
 {
     for (int i = 0; i < rounds * (1 + kNodesWithImages); ++i) {
-        CtTreeIter iter = pWin->get_tree_store().get_node_from_node_id(1 + (i + 1) % (1 + kNodesWithImages));
+        const CtTreeIter treeIter = pWin->get_tree_store().get_node_from_node_id(1 + (i + 1) % (1 + kNodesWithImages));
         const double start = now_ms();
-        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(iter));
+        pWin->get_tree_view().set_cursor_safe(treeIter);
         draw_now(pWin);
         times.ms.push_back(now_ms() - start);
         run_events_for(50);
@@ -261,14 +226,11 @@ int count_read(CtMainWin* pWin, std::string* pWrongText = nullptr)
 {
     int numRead{0};
     for (int node = 0; node < kNodesWithImages; ++node) {
-        CtTreeIter iter = pWin->get_tree_store().get_node_from_node_id(2 + node);
-        for (auto* pWidget : iter.get_anchored_widgets_fast()) {
-            auto* pImage = dynamic_cast<CtImagePng*>(pWidget);
-            if (not pImage or pImage->get_ocr_boxes().empty()) continue;
+        for (const PlacedObject& object : objects_of(pWin->get_tree_store().get_node_from_node_id(2 + node))) {
+            if (object.desc.getProperty("ocr_boxes").empty()) continue;
             ++numRead;
-            if (pWrongText and std::string::npos == pImage->get_ocr_text().raw().find("12345")) {
-                *pWrongText = pImage->get_ocr_text();
-            }
+            const std::string text = object.desc.getProperty("ocr_text");
+            if (pWrongText and std::string::npos == text.find("12345")) *pWrongText = text;
         }
     }
     return numRead;
@@ -278,16 +240,9 @@ int count_read(CtMainWin* pWin, std::string* pWrongText = nullptr)
 bool wait_scan_start(CtMainWin* pWin)
 {
     return run_events_until(60000, [&]{
-        auto* pOcr = pWin->get_ocr_manager();
-        return pOcr and pOcr->total_enqueued() == static_cast<size_t>(kImages) and pOcr->pending_count() < static_cast<size_t>(kImages);
+        const CtOcrScan* const pOcrScan = pWin->get_ocr_scan();
+        return pOcrScan->total_count() == static_cast<size_t>(kImages) and pOcrScan->pending_count() < static_cast<size_t>(kImages);
     });
-}
-
-void run_app(std::function<void(CtMainWin*)> steps)
-{
-    if (not CtOcrManager::is_available()) GTEST_SKIP() << "OCR models not available";
-    TestOcrScanApp app{std::move(steps)};
-    app.run(0, nullptr);
 }
 
 // The longest pause that is not noticed as a stutter
@@ -303,105 +258,246 @@ void expect_as_fluid(const char* what, const Times& without, const Times& during
     EXPECT_LE(during.percentile(0.99), std::max(kNoticeableMs, without.percentile(0.99) + 16));
 }
 
+std::string test_picture(const char* name)
+{
+    return CtBase64::encode(fs::file_get_contents(UT::unitTestsDataDir + "/" + name));
+}
+
 } // namespace
 
-TEST(OcrScanGui, TypingIsAsFluidDuringAScan)
+// Reads pictures without a window
+class OcrReaderTest : public ::testing::Test
 {
-    run_app([](CtMainWin* pWin) {
-        Times without, during;
-        type_for(pWin, 2000, without);
-        ASSERT_TRUE(wait_scan_start(pWin));
-        type_for(pWin, 6000, during, [&]{ return pWin->get_ocr_manager()->pending_count() > 0; });
-        ASSERT_GT(during.ms.size(), 50u);
-        expect_as_fluid("typing", without, during);
-    });
-}
-
-TEST(OcrScanGui, SwitchingNodesIsAsFluidDuringAScan)
-{
-    run_app([](CtMainWin* pWin) {
-        Times first, without, during;
-        switch_nodes(pWin, 1, first); // loads the nodes
-        switch_nodes(pWin, 3, without);
-        ASSERT_EQ(0u, pWin->get_ocr_manager()->total_enqueued()) << "the scan started too early to compare";
-        ASSERT_TRUE(wait_scan_start(pWin));
-        switch_nodes(pWin, 6, during);
-        ASSERT_GT(pWin->get_ocr_manager()->pending_count(), 0u) << "the scan ended too early to compare";
-        expect_as_fluid("switching nodes", without, during);
-    });
-}
-
-TEST(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
-{
-    run_app([](CtMainWin* pWin) {
-        ASSERT_TRUE(wait_scan_start(pWin));
-        const double cpuStart = process_cpu_ms();
-        const double start = now_ms();
-        const size_t pendingStart = pWin->get_ocr_manager()->pending_count();
-        ASSERT_TRUE(run_events_until(120000, [&]{ return pWin->get_ocr_manager()->pending_count() == 0; }));
-        const double elapsed = now_ms() - start;
-        const double cpu = process_cpu_ms() - cpuStart;
-        print_measure(ct_format("{} images, {:.0f} ms each, {:.2f} cores used", pendingStart, elapsed / pendingStart, cpu / elapsed));
-        // the rest is the user interface, which shows the progress
-        EXPECT_LE(cpu / elapsed, 1.25);
-
-        std::string wrongText;
-        EXPECT_TRUE(run_events_until(10000, [&]{ return count_read(pWin) == kImages; })) << count_read(pWin) << " of " << kImages;
-        count_read(pWin, &wrongText);
-        EXPECT_EQ("", wrongText);
-        EXPECT_NE(std::string::npos, pWin->get_status_bar().ocrLabel.get_text().raw().find(ct_format("{0}/{0}", kImages)));
-    });
-}
-
-TEST(OcrScanGui, ModelsInAFolderWithLettersOfOtherLanguages)
-{
-    run_app([](CtMainWin* pWin) {
-        g_autofree char* pDir = g_dir_make_tmp("ct_модели_é_XXXXXX", nullptr);
-        ASSERT_TRUE(pDir);
-        const fs::path modelDir{pDir};
-        auto dirGuard = scope_guard([&](void*) { fs::remove_all(modelDir); });
-        const fs::path sourceDir = fs::get_cherrytree_datadir() / "data" / "ocr_models";
-        for (const char* name : {"PP_LCNet_x0_25_textline_ori.bin", "PP_LCNet_x0_25_textline_ori.param",
-                                 "PP_OCRv6_tiny_det.bin", "PP_OCRv6_tiny_det.param",
-                                 "PP_OCRv6_tiny_rec.bin", "PP_OCRv6_tiny_rec.param", "ppocr_keys_v6_tiny.txt"}) {
-            ASSERT_TRUE(fs::copy_file(sourceDir / name, modelDir / name)) << name;
+protected:
+    void SetUp() override
+    {
+        if (not CtOcrReader::is_available()) GTEST_SKIP() << "OCR models not available";
+    }
+    static CtOcrData read(const std::string& content, const std::string& modelDir = CtOcrReader::model_dir())
+    {
+        CtOcrData ret;
+        bool done{false};
+        CtOcrReader reader{modelDir, [&](int64_t, const std::string&, const CtOcrData& data) { ret = data; done = true; }};
+        reader.enqueue(1, content);
+        EXPECT_TRUE(reader.is_pending(1, content));
+        EXPECT_TRUE(run_events_until(30000, [&]{ return done; }));
+        EXPECT_FALSE(reader.is_pending(1, content));
+        return ret;
+    }
+    static void expect_words(const char* name, const std::vector<std::string>& words, const int lines)
+    {
+        const CtOcrData data = read(test_picture(name));
+        const std::string text = data.text;
+        for (const std::string& word : words) EXPECT_NE(std::string::npos, text.find(word)) << name << ": " << word << " not in: " << text;
+        if (lines > 0) {
+            EXPECT_EQ(lines, std::count(data.boxes.begin(), data.boxes.end(), ';'));
         }
-        CtImagePng* pImage{nullptr};
-        for (auto* pWidget : pWin->get_tree_store().get_node_from_node_id(2).get_anchored_widgets_fast()) {
-            pImage = dynamic_cast<CtImagePng*>(pWidget);
-            if (pImage) break;
-        }
-        ASSERT_TRUE(pImage);
-        CtOcrManager ocrManager{modelDir.string()};
-        ASSERT_TRUE(ocrManager.enqueue(pImage->get_raw_blob(), 2, pImage));
-        ASSERT_TRUE(run_events_until(30000, [&]{ return not ocrManager.resultQueue.empty(); }));
-        const std::string text = ocrManager.resultQueue.pop_front().ocrText;
-        EXPECT_NE(std::string::npos, text.find("12345")) << "got: " << text;
-    });
+    }
+};
+
+TEST_F(OcrReaderTest, SimpleText)        { expect_words("ocr_test_hello.png", {"Hello", "World"}, 0); }
+TEST_F(OcrReaderTest, MultiLineDocument) { expect_words("ocr_test_invoice.png", {"Invoice", "12345", "January", "2025", "42.50"}, 3); }
+TEST_F(OcrReaderTest, MixedSizes)        { expect_words("ocr_test_mixed.png", {"Error", "404", "Page Not Found", "URL"}, 3); }
+TEST_F(OcrReaderTest, DarkBackground)    { expect_words("ocr_test_dark_bg.png", {"Dark", "Background", "Text"}, 0); }
+TEST_F(OcrReaderTest, ColoredText)       { expect_words("ocr_test_colored.png", {"Warning", "Check", "Input"}, 0); }
+
+TEST_F(OcrReaderTest, PictureWithoutText)
+{
+    QImage blank{300, 100, QImage::Format_RGB32};
+    blank.fill(Qt::white);
+    QByteArray png;
+    QBuffer buffer{&png};
+    blank.save(&buffer, "PNG");
+    const CtOcrData data = read(png.toBase64().toStdString());
+    EXPECT_EQ("", std::string{data.text});
+    EXPECT_EQ("300,100", data.boxes);
 }
 
-TEST(OcrScanGui, ClosingBeforeTheScanStarts)
+TEST_F(OcrReaderTest, BrokenPictureIsNotTriedAgain)
+{
+    const CtOcrData data = read(CtBase64::encode("this is no picture"));
+    EXPECT_EQ("", std::string{data.text});
+    EXPECT_EQ("0,0", data.boxes);
+}
+
+TEST_F(OcrReaderTest, BoxesTellWhereEachLineIs)
+{
+    const CtOcrData data = read(test_picture("ocr_test_invoice.png"));
+    const QStringList parts = QString::fromStdString(data.boxes).split(';');
+    const QImage image{QString::fromStdString(UT::unitTestsDataDir + "/ocr_test_invoice.png")};
+    ASSERT_EQ(4, parts.size());
+    EXPECT_EQ(QString("%1,%2").arg(image.width()).arg(image.height()), parts[0]);
+    int expectedStart{0};
+    for (int i = 1; i < parts.size(); ++i) {
+        const QStringList numbers = parts[i].split(',');
+        ASSERT_EQ(10, numbers.size());
+        // the lines follow each other in the text, with a space between them
+        EXPECT_EQ(expectedStart, numbers[0].toInt());
+        expectedStart = numbers[1].toInt() + 1;
+    }
+    EXPECT_EQ(CtOffset::num_chars(data.text) + 1, expectedStart);
+}
+
+TEST_F(OcrReaderTest, ModelsInAFolderWithLettersOfOtherLanguages)
+{
+    const QTemporaryDir dir{QDir::tempPath() + "/ct_модели_é_XXXXXX"};
+    ASSERT_TRUE(dir.isValid());
+    for (const QFileInfo& info : QDir{QString::fromStdString(CtOcrReader::model_dir())}.entryInfoList(QDir::Files)) {
+        ASSERT_TRUE(QFile::copy(info.filePath(), dir.filePath(info.fileName())));
+    }
+    const std::string text = read(test_picture("ocr_test_invoice.png"), dir.path().toStdString()).text;
+    EXPECT_NE(std::string::npos, text.find("12345")) << "got: " << text;
+}
+
+TEST_F(OcrReaderTest, TheSamePictureWaitsOnce)
+{
+    int done{0};
+    CtOcrReader reader{CtOcrReader::model_dir(), [&](int64_t, const std::string&, const CtOcrData&) { ++done; }};
+    const std::string content = test_picture("ocr_test_hello.png");
+    for (int i = 0; i < 3; ++i) reader.enqueue(1, content, 2 == i/*priority*/);
+    reader.enqueue(2, content);
+    EXPECT_EQ(2u, reader.pending_count());
+    EXPECT_TRUE(run_events_until(30000, [&]{ return 0u == reader.pending_count(); }));
+    EXPECT_EQ(2, done);
+}
+
+class OcrScanGui : public GuiTest
+{
+protected:
+    void SetUp() override
+    {
+        if (not CtOcrReader::is_available()) GTEST_SKIP() << "OCR models not available";
+        // a window with its user interface: without it no image is read
+        _pWin = _app.create_window(false/*no_gui*/);
+        _pWin->setWindowState(Qt::WindowNoState);
+        _pWin->resize(900, 600);
+        _pWin->show();
+    }
+    void TearDown() override
+    {
+        if (_pWin) close_window(_pWin);
+    }
+    void open_scan_document(const int nodesWithImages = kNodesWithImages)
+    {
+        ASSERT_TRUE(_dir.isValid());
+        const fs::path filepath = fs::path{_dir.path().toStdString()} / "ocr_scan.ctbx";
+        CtMainWin* const pMaker = new_window();
+        make_document(pMaker, filepath, nodesWithImages);
+        close_window(pMaker);
+        ASSERT_TRUE(_pWin->file_open(filepath, "typing", ""));
+        ASSERT_TRUE(_pWin->curr_tree_iter());
+        ASSERT_EQ("typing", std::string{_pWin->curr_tree_iter().get_node_name()});
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->end());
+    }
+    void close_now()
+    {
+        close_window(_pWin);
+        _pWin = nullptr;
+    }
+
+    QTemporaryDir _dir;
+    CtMainWin* _pWin{nullptr};
+};
+
+TEST_F(OcrScanGui, TypingIsAsFluidDuringAScan)
+{
+    open_scan_document();
+    Times without, during;
+    type_for(_pWin, 2000, without);
+    ASSERT_TRUE(wait_scan_start(_pWin));
+    type_for(_pWin, 6000, during, [&]{ return _pWin->get_ocr_scan()->pending_count() > 0; });
+    ASSERT_GT(during.ms.size(), 50u);
+    expect_as_fluid("typing", without, during);
+}
+
+TEST_F(OcrScanGui, SwitchingNodesIsAsFluidDuringAScan)
+{
+    open_scan_document();
+    Times first, without, during;
+    switch_nodes(_pWin, 1, first); // loads the nodes
+    switch_nodes(_pWin, 3, without);
+    ASSERT_EQ(0u, _pWin->get_ocr_scan()->total_count()) << "the scan started too early to compare";
+    ASSERT_TRUE(wait_scan_start(_pWin));
+    switch_nodes(_pWin, 6, during);
+    ASSERT_GT(_pWin->get_ocr_scan()->pending_count(), 0u) << "the scan ended too early to compare";
+    expect_as_fluid("switching nodes", without, during);
+}
+
+TEST_F(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
+{
+    open_scan_document();
+    ASSERT_TRUE(wait_scan_start(_pWin));
+    const double cpuStart = process_cpu_ms();
+    const double start = now_ms();
+    const size_t pendingStart = _pWin->get_ocr_scan()->pending_count();
+    ASSERT_TRUE(run_events_until(120000, [&]{ return _pWin->get_ocr_scan()->pending_count() == 0; }));
+    const double elapsed = now_ms() - start;
+    const double cpu = process_cpu_ms() - cpuStart;
+    print_measure(ct_format("{} images, {:.0f} ms each, {:.2f} cores used", pendingStart, elapsed / static_cast<double>(pendingStart), cpu / elapsed));
+    // the rest is the user interface, which shows the progress
+    EXPECT_LE(cpu / elapsed, 1.25);
+
+    std::string wrongText;
+    EXPECT_EQ(kImages, count_read(_pWin, &wrongText));
+    EXPECT_EQ("", wrongText);
+    const auto labels = _pWin->get_status_bar().findChildren<QLabel*>();
+    const QString expected = QString("OCR: %1/%1").arg(kImages);
+    EXPECT_TRUE(std::any_of(labels.begin(), labels.end(), [&](const QLabel* pLabel) { return pLabel->text() == expected; }));
+    // the text is saved, and the modification time of the pages is the one of the user
+    EXPECT_TRUE(_pWin->get_file_save_needed());
+    EXPECT_EQ(0, _pWin->get_tree_store().get_node_from_node_id(2).get_node_modification_time());
+    // nothing is left to read
+    _pWin->get_ct_actions()->ocr_all_images();
+    run_events_for(200);
+    EXPECT_EQ(0u, _pWin->get_ocr_scan()->pending_count());
+    // unless it is asked for
+    _pWin->get_ct_actions()->reocr_all_images();
+    EXPECT_TRUE(run_events_until(10000, [&]{ return _pWin->get_ocr_scan()->pending_count() == kImages; }));
+}
+
+TEST_F(OcrScanGui, NewPictureIsReadAndUndoKeepsTheText)
+{
+    open_scan_document(0);
+    run_events_for(3200); // the first scan, that finds nothing
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    CtWidgetDesc desc{CtAnchWidgType::ImagePng};
+    desc.contentData = test_picture("ocr_test_invoice.png");
+    _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "Insert image", [&]() { (void)insertObject(pBuffer, pBuffer->get_iter_at_offset(4), desc); });
+    const auto f_text = [&]() {
+        const std::vector<PlacedObject> objects = objects_of(_pWin->curr_tree_iter());
+        return objects.empty() ? std::string{"no picture"} : std::string{objects.front().desc.getProperty("ocr_text")};
+    };
+    EXPECT_EQ("", f_text());
+    EXPECT_TRUE(run_events_until(30000, [&]{ return std::string::npos != f_text().find("12345"); })) << f_text();
+    // Undo builds the page again from the data
+    pBuffer->place_cursor(pBuffer->end());
+    GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), "abc");
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_NE(std::string::npos, f_text().find("12345")) << f_text();
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ("no picture", f_text());
+}
+
+TEST_F(OcrScanGui, ClosingBeforeTheScanStarts)
 {
 #if defined(__GLIBC__)
     // overwrite the memory that is freed, so that using a closed window does not work by luck
     mallopt(M_PERTURB, 165);
     auto perturbGuard = scope_guard([](void*) { mallopt(M_PERTURB, 0); });
 #endif
-    run_app([](CtMainWin*) {});
-    if (::testing::Test::IsSkipped()) return;
+    open_scan_document();
+    close_now();
     // the time when the scan of the closed window would have started
     run_events_for(3500);
 }
 
-TEST(OcrScanGui, ClosingDuringAScanIsQuick)
+TEST_F(OcrScanGui, ClosingDuringAScanIsQuick)
 {
-    double closeStart{0};
-    run_app([&](CtMainWin* pWin) {
-        ASSERT_TRUE(wait_scan_start(pWin));
-        ASSERT_GT(pWin->get_ocr_manager()->pending_count(), 10u);
-        closeStart = now_ms();
-    });
-    if (::testing::Test::IsSkipped()) return;
+    open_scan_document();
+    ASSERT_TRUE(wait_scan_start(_pWin));
+    ASSERT_GT(_pWin->get_ocr_scan()->pending_count(), 10u);
+    const double closeStart = now_ms();
+    close_now();
     // only the image being read is waited for
     const double closeMs = now_ms() - closeStart;
     print_measure(ct_format("closed in {:.0f} ms", closeMs));
@@ -409,23 +505,43 @@ TEST(OcrScanGui, ClosingDuringAScanIsQuick)
 }
 
 #ifndef __APPLE__
-TEST(OcrScanGui, TypingComesFirstOnASharedCore)
+// Last: the limit to one core stays until the end of the process
+TEST_F(OcrScanGui, ZTypingComesFirstOnASharedCore)
 {
-    // in a process of its own: the limit to one core stays until its end
-    ::testing::FLAGS_gtest_death_test_style = "threadsafe";
-    EXPECT_EXIT({
-        run_app([](CtMainWin* pWin) {
-            Times without, during;
-            ASSERT_TRUE(share_one_core());
-            type_for(pWin, 2000, without);
-            ASSERT_TRUE(wait_scan_start(pWin));
-            type_for(pWin, 6000, during, [&]{ return pWin->get_ocr_manager()->pending_count() > 0; });
-            ASSERT_GT(during.ms.size(), 50u);
-            expect_as_fluid("typing", without, during);
-        });
-        std::exit(::testing::Test::HasFailure() ? 1 : 0);
-    }, ::testing::ExitedWithCode(0), "");
+    open_scan_document();
+    Times without, during;
+    ASSERT_TRUE(share_one_core());
+    type_for(_pWin, 2000, without);
+    ASSERT_TRUE(wait_scan_start(_pWin));
+    type_for(_pWin, 6000, during, [&]{ return _pWin->get_ocr_scan()->pending_count() > 0; });
+    ASSERT_GT(during.ms.size(), 50u);
+    expect_as_fluid("typing", without, during);
 }
 #endif
 
-#endif // HAVE_NCNN
+// What keeps the user interface fluid during a scan
+TEST(OcrThreadTest, WorkGivesWayToTheUserInterface)
+{
+    std::thread worker{[]{
+        CtOcrReader::make_current_thread_background();
+#if defined(_WIN32)
+        EXPECT_EQ(THREAD_PRIORITY_BELOW_NORMAL, GetThreadPriority(GetCurrentThread()));
+#elif defined(__APPLE__)
+        EXPECT_EQ(QOS_CLASS_UTILITY, qos_class_self());
+#elif defined(__linux__)
+        EXPECT_EQ(SCHED_BATCH, sched_getscheduler(0));
+        if (std::thread::hardware_concurrency() > 1) {
+            // also for the threads it starts
+            std::thread{[]{
+                EXPECT_EQ(SCHED_BATCH, sched_getscheduler(0));
+                EXPECT_EQ(19, getpriority(PRIO_PROCESS, 0));
+                cpu_set_t cpuset;
+                ASSERT_EQ(0, sched_getaffinity(0, sizeof(cpu_set_t), &cpuset));
+                EXPECT_EQ(1, CPU_COUNT(&cpuset));
+                EXPECT_TRUE(CPU_ISSET(std::thread::hardware_concurrency() - 1, &cpuset));
+            }}.join();
+        }
+#endif
+    }};
+    worker.join();
+}

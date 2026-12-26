@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2025-12-09 21:36+0300\n"
 "Last-Translator: Ferhat AYDIN <ferhataydin44@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -18,17 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.8\n"
 
+msgid "No Node is Selected"
+msgstr "Seçili Not Yok"
+
+msgid "The Tree is Empty!"
+msgstr "Ağaç boş!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Seçili Not, Yalnız Okunabilir ve Düzenlenemez."
+
+msgid "No Text is Selected."
+msgstr "Seçili Metin Yok."
+
 msgid "Image Format Not Recognized"
 msgstr "Resim Dosyası Biçimi Belirlenemedi"
 
-msgid "Insert Table"
-msgstr "Tablo Ekle"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV Dosyası"
-
-msgid "Insert a CodeBox"
-msgstr "Kod Kutusu Ekle"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "Gömülü Dosya için boyut sınırı en fazla %s MB olmalı."
 msgid "Do you want to Continue?"
 msgstr "Devam etmek istiyor musunuz?"
 
+msgid "Insert Anchor"
+msgstr "Çapa Ekle"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' notunun içeriği alınamadı"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Özel Karakterler"
 
-msgid "Tabs Replaced"
-msgstr "Sekmeler Değiştirildi"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "%s Kısmına Yazma Hatası"
 
-msgid "Lines Stripped"
-msgstr "Boş Satırlar"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Seçili Metin Yok."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "CherryTree Dosyası"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF Dosyası"
+
+msgid "Plain Text Document"
+msgstr "Düz Metin Belgesi"
+
+msgid "Morello File"
+msgstr "Morello Dosyası"
+
+msgid "Preferences File"
+msgstr "Seçenekler Dosyası"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "Lütfen farklı bir konuma veya farklı bir isimle kayıt yapın."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"'%s' klasörü '%s' klasörünün içinde zaten mevcut.\n"
-"<b>Değiştirmek ister misiniz?</b>"
 
 #, c-format
 msgid ""
@@ -79,61 +115,53 @@ msgstr ""
 "'%s' dosyası '%s' klasörünün içinde zaten mevcut.\n"
 "<b>Değiştirmek ister misiniz?</b>"
 
-msgid "PDF File"
-msgstr "PDF Dosyası"
-
-msgid "Plain Text Document"
-msgstr "Düz Metin Belgesi"
-
-msgid "Preferences File"
-msgstr "Seçenekler Dosyası"
-
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Panelde Sistem Tepsisi göründü mü?"
-
-msgid "Your system does not support the System Tray"
-msgstr "Sisteminiz Sistem Tepsisini desteklemiyor"
-
-msgid "This Change will have Effect Only After Restarting CherryTree."
+msgid "AI Agent Access Denied"
 msgstr ""
-"Yapılan Değişiklikler CherryTree Yeniden Başlatıldığında Etkili Olacak."
 
-msgid "Replace in Current Node"
-msgstr "Aktif Notu Değiştir"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Aktif Not İçinde Ara"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Matches"
-msgstr "Eşleştirmeler"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Şablon '%s' bulunamadı</b>"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "Replace in Multiple Nodes"
-msgstr "Çoklu Notlarda Değiştir"
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Search in Multiple Nodes"
-msgstr "Çoklu Notlarda Ara"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
+
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
+
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Bu Oturumda Gerçekleştirilen Önceki Bir Arama Yok."
 
+msgid "Regular Expression"
+msgstr "Düzenli İfade"
+
 msgid "Tags"
 msgstr "Etiketler"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Link Verilen Not Yok (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "Bu Oturumda Gerçekleştirilen Önceki Metin Formatı Yok."
 
 msgid "Link Name"
 msgstr "Link İsmi"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "İmleç Bir Paragraf İçinde Değil."
 
 msgid "Insert/Edit Link"
 msgstr "Link Ekle/Düzenle"
@@ -143,6 +171,9 @@ msgstr "Yazı Rengini Seçin"
 
 msgid "Pick a Background Color"
 msgstr "Arkaplan Rengini Seçin"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Yeni Sürüm Kontrol Ediliyor..."
@@ -163,27 +194,21 @@ msgstr "Geliştirme Sürümünü Kullanıyorsunuz."
 msgid "Who is the Parent?"
 msgstr "Üst Not Hangisi?"
 
-msgid "Cancel"
-msgstr "Vazgeç"
-
-msgid "OK"
-msgstr "Tamam"
-
 msgid "The Tree Root"
 msgstr "Ağacın Kökü"
 
 msgid "The Selected Node"
 msgstr "Seçili Not"
 
-msgid "Rename"
-msgstr "Yeniden Adlandır"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG Resmi"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "%s Kısmına Yazma Hatası"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -193,44 +218,12 @@ msgstr "'%s' Geçerli Bir Klasör Linki Değil."
 msgid "The File Link '%s' is Not Valid."
 msgstr "'%s' Geçerli Bir Dosya Linki Değil."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "'%s' Geçerli Bir Klasör Linki Değil"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Link Verilen Not Yok (Id = %s)"
+msgid "Edit Anchor"
+msgstr "Çapa Düzenle"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "'%s' isminde çapa bulunamadı"
-
-msgid "Edit CodeBox"
-msgstr "Kod Kutusunu Düzenle"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"'%s' için bir komut belirlemesiniz.\n"
-"Seçenekler ekranına gidin."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"'xterm' paketini yükleyin ve seçenekler ekranında farklı bir terminal "
-"ayarlayın."
-
-msgid "Edit Table Properties"
-msgstr "Tablo Özelliklerini Düzenle"
-
-msgid "Insert Anchor"
-msgstr "Çapa Ekle"
-
-msgid "Edit Anchor"
-msgstr "Çapa Düzenle"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Yalnız Okunabilir Özelliğinde Olan Nottaki Gömülü Dosya Düzenlenemez."
@@ -238,26 +231,15 @@ msgstr "Yalnız Okunabilir Özelliğinde Olan Nottaki Gömülü Dosya Düzenlene
 msgid "Embedded File Automatically Updated:"
 msgstr "Gömülü Dosya Otomatik Güncellendi:"
 
-msgid "No Node is Selected"
-msgstr "Seçili Not Yok"
+msgid "Rename"
+msgstr "Yeniden Adlandır"
 
-msgid "The Tree is Empty!"
-msgstr "Ağaç boş!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Seçili Not, Yalnız Okunabilir ve Düzenlenemez."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Bu Özellik Sadece Zengin Metin Biçimindeki Notlarda Kullanılabilir."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "Bu Özellik Otomatik Söz Dizimi Kurallı Notlarda Kullanılamaz."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "Seçili Tablo Yok."
-
-msgid "No CodeBox is Selected."
-msgstr "Seçili Kod Kutusu Yok."
 
 msgid "New Child Node Properties"
 msgstr "Yeni Alt Not Özellikleri"
@@ -268,12 +250,11 @@ msgstr "Yeni Not Özellikleri"
 msgid "Node Properties"
 msgstr "Not Özellikleri"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Not türünü Otomatik Sözdizimi Vurgulama olarak değiştirmek, bu nottaki tüm "
-"zengin metin biçimlendirmelerini kaldırır. Devam etmek istiyor musunuz?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -282,8 +263,21 @@ msgstr "'%s' notunu <b>silmek istediğinizden emin misiniz?</b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Bu not, alt not(lar) içeriyor.<b>Tüm alt notlar da silinecek!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Yeni Üst Notu Seçin"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Yeni üst not, taşınan çok not olamaz!"
@@ -300,17 +294,20 @@ msgstr ""
 msgid "%s Nodes Properties Changed"
 msgstr "%s Notun Özellikleri Değişti"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Not Adı Başlığındaki Son Ziyaret Edilen Not Sayısı Zaten Maksimum Değerde."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Not Adı Başlığındaki Son Ziyaret Edilen Not Sayısı Zaten Minimum Değerde."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Araç Çubuğu Simge Boyutu Zaten En Büyük Değerinde Seçili Durumda."
@@ -318,8 +315,15 @@ msgstr "Araç Çubuğu Simge Boyutu Zaten En Büyük Değerinde Seçili Durumda.
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Araç Çubuğu Simge Boyutu Zaten En Küçük Değerinde Seçili Durumda."
 
-msgid "Print CherryTree version"
-msgstr "CherryTreeyi Sürümünü Yazdır"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Morelloyi Sürümünü Yazdır"
 
 msgid "Numeric node ID to select"
 msgstr "Seçilecek notun sayısal kimliği"
@@ -351,339 +355,53 @@ msgstr "Dışa aktarma yolu zaten mevcutsa üzerine yaz"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Tek dosya olarak dışa aktar (HTML veya TXT)"
 
-msgid "Password to open document"
-msgstr "Dökümanı açmak için şifre"
-
 msgid "Create a new window"
 msgstr "Yeni bir pencere oluştur"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Ana oturumdan bağımsız olarak ikincil oturumda çalıştır"
 
-msgid "Execute Code"
-msgstr "Kodu Çalıştır"
-
-msgid "Copy Code"
-msgstr "Kodu Kopyala"
-
-msgid "Change CodeBox Properties"
-msgstr "Kod Kutusu Özelliklerini Değiştir"
-
-msgid "Arabic"
-msgstr "Arapça"
-
-msgid "Armenian"
-msgstr "Ermenice"
-
-msgid "Bulgarian"
-msgstr "Bulgarca"
-
-msgid "Chinese Simplified"
-msgstr "Geleneksel Çince"
-
-msgid "Chinese Traditional"
-msgstr "Geleneksel Çince"
-
-msgid "Croatian"
-msgstr "Hırvat"
-
-msgid "Czech"
-msgstr "Çekçe"
-
-msgid "Dutch"
-msgstr "Hollanda"
-
-msgid "Finnish"
-msgstr "Fince"
-
-msgid "French"
-msgstr "Fransızca"
-
-msgid "German"
-msgstr "Almanca"
-
-msgid "Greek"
-msgstr "Yunanca"
-
-msgid "Hindi India"
-msgstr "Geleneksel Hintçe"
-
-msgid "Hungarian"
-msgstr "Macarca"
-
-msgid "Italian"
-msgstr "İtalyanca"
-
-msgid "Japanese"
-msgstr "Japonca"
-
-msgid "Kazakh"
-msgstr "Kazakça"
-
-msgid "Kazakh (Latin)"
-msgstr "Kazakça (Latin)"
-
-msgid "Korean"
-msgstr "Korece"
-
-msgid "Lithuanian"
-msgstr "Litvanca"
-
-msgid "Persian"
-msgstr "Farsça"
-
-msgid "Polish"
-msgstr "Polonyaca"
-
-msgid "Portuguese"
-msgstr "Portekizce"
-
-msgid "Portuguese Brazil"
-msgstr "Brezilya Portekizcesi"
-
-msgid "Romanian"
-msgstr "Romanca"
-
-msgid "Russian"
-msgstr "Rusça"
-
-msgid "Slovak"
-msgstr "Slovakça"
-
-msgid "Slovenian"
-msgstr "Slovakça"
-
-msgid "Spanish"
-msgstr "İspanyolca"
-
-msgid "Swedish"
-msgstr "İsveççe"
-
-msgid "Tamil"
-msgstr "Tamilce"
-
-msgid "Turkish"
-msgstr "Türkçe"
-
-msgid "Ukrainian"
-msgstr "Ukraynaca"
-
-msgid "Start in CherryTree"
-msgstr "CherryTree'de Başla"
-
-msgid "New Document"
-msgstr "Yeni Belge"
-
-msgid "Open File"
-msgstr "Dosya Aç"
-
-msgid "Open Folder"
-msgstr "Klasör Aç"
-
-msgid "Create a new document or open an existing one."
-msgstr "Yeni bir belge oluşturun veya mevcut bir belgeyi açın."
-
-msgid "Don't show again"
-msgstr "Bir daha gösterme"
-
-msgid "Recent Documents"
-msgstr "Son Belgeler"
-
-msgid "Name"
-msgstr "İsim"
-
-msgid "Path"
-msgstr "Yol"
-
-msgid "Open Selected"
-msgstr "Seçili Olanı Aç"
-
-msgid "Handle the Bookmarks List"
-msgstr "Yer İmleri Listesini Düzenle"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Seçili Yer İmini Üste Taşı"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Seçili Yer İmini Alta Taşı"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Seçili Yer İmini Sil"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Yer İmlerini Ters-Alfabetik Sırala (Z-A)"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Yer İmlerini Alfabetik Sırala (A-Z)"
-
-msgid "Choose Storage Type"
-msgstr "Kayıt Türünü Seçin"
-
-msgid "Single SQLite File"
-msgstr "Tekli SQLite dosyası"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Tekli SQLite Dosyası, 7-zip Şifrelenmiş ve Parola Korumalı"
-
-msgid "Single XML File"
-msgstr "Tekli XML dosyası"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Tekli XML Dosyası, 7-zip Şifrelenmiş ve Parola Korumalı"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Hiyerarşik Klasör Yapısında Birden Fazla Dosya"
-
-msgid "Storage Type"
-msgstr "Kayıt Türü"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT dosyaları şifreli 7Zip arşivinde kaydedilir. Bir dosyayı okurken veya "
-"düzenlerken, CT şifreli dosyayı geçici klasöre açarak şifresiz versiyonu "
-"üzerinde çalışır. Dosya kapatılırken şifresiz dosya geçici klasörden "
-"silinir. Herhangi bir sistem veya uygulama hatasında şifresiz dosyanın "
-"geçici klasörden silinmeyeceğini unutmayın."
 
-msgid "Enter the New Password Twice"
-msgstr "Yeni Parolayı İki Defa Yazın"
-
-msgid "Autosave Every"
-msgstr "Sürekli Otomatik Kayıt"
-
-msgid "Minutes"
-msgstr "Dakika"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Parola Alanları Doldurulmalı."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Girilen Parolalar Uyuşmuyor."
-
-msgid "Warning"
-msgstr "Uyarı"
-
-msgid "Discard"
-msgstr "At"
-
-msgid "Save"
-msgstr "Kaydet"
-
-msgid "The Current Document was Updated."
-msgstr "Aktif Doküman Güncellendi."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Değişiklikleri Kaydetmek İstediğinizden Emin misiniz?"
-
-msgid "Execute"
-msgstr "Çalıştır"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Kodu Çalıştırmak İstediğinizden Emin misiniz?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Kodu Çalıştırmadan Önce Onay İste"
-
-msgid "Use Internal Terminal"
-msgstr "Dahili Konsolu Kullan"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Zengin Metin ve Söz Dizimi Kuralları Özelliğine Sahip Bir Hiyerarşik Not "
-"Saklama Uygulaması"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "About Morello"
+msgstr "Morello Hakkında"
+
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"\n"
-" Bu yazılım bedavadır; dilediğiniz gibi kullanabilir, \n"
-"dağıtabilir ve/veya üzerinde değişiklik yapabilirsiniz. \n"
-"GNU Genel Kamu Lisansı v3 ile lisanslanmıştır. \n"
-"\n"
-"Bu yazılım herhangi bir garanti içermez. \n"
-"Kullanımıyla ilgili tüm sorumluluk ve \n"
-"yükümlülük size aittir. Daha fazla bilgi \n"
-"için GNU Kamu Lisansı belgesine bakabilirsiniz. \n"
-"\n"
-"Eğer GNU Kamu Lisansı ile ilgili bir probleminiz \n"
-"varsa aşağıda verilen adresle irtibata geçebilirsiniz. \n"
-"Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
 
-msgid "About CherryTree"
-msgstr "CherryTree Hakkında"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Ağaç Özet Bilgisi"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Zengin Metin Notlarının Sayısı"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Düz Metin Notlarının Sayısı"
+msgid "License"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Kod Notlarının Sayısı"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Resimlerin Sayısı"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Latex Kutularının Kutularının Sayısı"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Gömülü Dosyaların Sayısı"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Tabloların Sayısı"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Kod Kutularının Sayısı"
-
-msgid "Number of Anchors"
-msgstr "Çapaların Sayısı"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Paylaşılan Notların / Grupların Sayısı"
-
-msgid "Latex Text"
-msgstr "Latex Metni"
-
-msgid "Image Size dpi"
-msgstr "Resim dpi Boyutu"
-
-msgid "Tutorial"
-msgstr "Öğretici"
-
-msgid "Reference"
-msgstr "Referans"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "LaTeX Matematik ve Denklem Öğreticisi"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "Latex Matematik Referansı"
+msgid "Pick a Color"
+msgstr "Renk Seçin"
 
 msgid "Image Properties"
 msgstr "Resim Özellikleri"
@@ -705,35 +423,95 @@ msgstr "Yatay Çevir"
 msgid "Flip Vertically"
 msgstr "Dikey Çevir"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Genişlik"
 
 msgid "Height"
 msgstr "Yükseklik"
 
-msgid "Plain Text"
-msgstr "Düz Metin"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Otomatik sözdizimi vurgulama"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Tür"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "piksel"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "Latex Metni"
+
+msgid "Tutorial"
+msgstr "Öğretici"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "LaTeX Matematik ve Denklem Öğreticisi"
+
+msgid "Reference"
+msgstr "Referans"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "Latex Matematik Referansı"
+
+msgid "Image Size dpi"
+msgstr "Resim dpi Boyutu"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Metin"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Ebat"
 
-msgid "Show Line Numbers"
-msgstr "Satır Numaralarını Göster"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Köşeli Ayraçların Eşleştirmesini Vurgula"
+msgid "Name"
+msgstr "İsim"
 
-msgid "Options"
-msgstr "Seçenekler"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Tablo Ekle"
 
 msgid "Rows"
 msgstr "Satırlar"
@@ -741,20 +519,86 @@ msgstr "Satırlar"
 msgid "Columns"
 msgstr "Kolonlar"
 
-msgid "Default Width"
-msgstr "Varsayılan Genişlik"
+msgid "Min Width"
+msgstr "En Küçük Genişlik"
 
-msgid "Table Size"
-msgstr "Tablo Boyutu"
-
-msgid "Column Properties"
-msgstr "Kolon Özellikleri"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Hafif Arayüz (büyük tablolar için çok daha hızlı)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "CSV Dosyasından İçe Aktar"
+
+msgid "Edit Table Properties"
+msgstr "Tablo Özelliklerini Düzenle"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Tablo"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Sağ"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Temizle"
@@ -762,38 +606,77 @@ msgstr "Temizle"
 msgid "Reset"
 msgstr "Sıfırla"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Not özelliklerinde ayarlanan dışlamalar nedeniyle en az bir not atlandı.\n"
+"Tüm hariç tutmaları temizlemek için menüyü kullanın:\n"
+"Ara -> Arama Dışındaki Dışlamaları Temizle"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Not İsmi"
+
+msgid "Line"
+msgstr "Çizgi"
+
+msgid "Line Content"
+msgstr "Çizgi İçeriği"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Çoklu Notlarda Değiştir"
+
+msgid "Replace in Current Node"
+msgstr "Aktif Notu Değiştir"
+
+msgid "Search in Multiple Nodes"
+msgstr "Çoklu Notlarda Ara"
+
+msgid "Search in Current Node"
+msgstr "Aktif Not İçinde Ara"
+
 msgid "Search for"
 msgstr "Bunu Ara"
 
 msgid "Replace with"
 msgstr "Bununla Değiştir"
 
-msgid "Replace in Link Targets"
-msgstr "Bağlantı Hedeflerinde Değiştir"
-
-msgid "Replace options"
-msgstr "Değiştirme Ayarları"
+msgid "Search options"
+msgstr "Arama Ayarları"
 
 msgid "Match Case"
 msgstr "Birebir Eşleştir"
 
-msgid "Regular Expression"
-msgstr "Düzenli İfade"
-
 msgid "Online Manual"
 msgstr "İnternet Yardım Dosyası"
-
-msgid "Accent Insensitive"
-msgstr "Aksan Duyarsız"
-
-msgid "Override Exclusions"
-msgstr "İstisnaları Geçersiz Kıl"
 
 msgid "Whole Word"
 msgstr "Tam Kelime"
 
 msgid "Start Word"
 msgstr "Kelime Başlangıcı"
+
+msgid "Accent Insensitive"
+msgstr "Aksan Duyarsız"
+
+msgid "Override Exclusions"
+msgstr "İstisnaları Geçersiz Kıl"
 
 msgid "More Words, Exact Match"
 msgstr "Daha Fazla Kelime, Tam Eşleşme"
@@ -819,6 +702,9 @@ msgstr "Seçimden İlki"
 msgid "First in All Range"
 msgstr "Tüm Aralıkta İlki"
 
+msgid "Time filter"
+msgstr "Zaman filtresi"
+
 msgid "Node Created After"
 msgstr "Bu tarihten sonra oluşturulan not"
 
@@ -831,8 +717,8 @@ msgstr "Bu tarihten sonra düzenlenen not"
 msgid "Node Modified Before"
 msgstr "Bu tarihten önce düzenlenen not"
 
-msgid "Time filter"
-msgstr "Zaman filtresi"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Not İçeriği"
@@ -840,14 +726,17 @@ msgstr "Not İçeriği"
 msgid "Node Name and Tags"
 msgstr "Not İsmi ve Etiketleri"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Sadece Seçili Not ve Alt Notlar"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Yinelenenleri Bul/Değiştir Penceresini Göster"
 
-msgid "Search options"
-msgstr "Arama Ayarları"
+msgid "Replace in Link Targets"
+msgstr "Bağlantı Hedeflerinde Değiştir"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -856,37 +745,22 @@ msgstr ""
 "Değiştir alanı boş: bulunan tüm eşleşmeler silinecek.\n"
 "Devam etmek istiyor musunuz?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Not özelliklerinde ayarlanan dışlamalar nedeniyle en az bir not atlandı.\n"
-"Tüm hariç tutmaları temizlemek için menüyü kullanın:\n"
-"Ara -> Arama Dışındaki Dışlamaları Temizle"
+msgid "Matches"
+msgstr "Eşleştirmeler"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Şablon '%s' bulunamadı</b>"
+
+msgid "Close"
+msgstr "Kapat"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Gizle (Geri Yüklemek İçin %s Kısayolunu Kullanın)"
 
-msgid "Node Name"
-msgstr "Not İsmi"
-
-msgid "Line"
-msgstr "Çizgi"
-
-msgid "Line Content"
-msgstr "Çizgi İçeriği"
-
-msgid "Hide"
-msgstr "Gizle"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Son Aramayı/Değiştirmeyi Yinele"
-
-msgid "Close"
-msgstr "Kapat"
 
 msgid "Find Previous"
 msgstr "Öncekini Bul"
@@ -900,44 +774,79 @@ msgstr "Değiştir"
 msgid "Undo"
 msgstr "Geri Al"
 
-msgid "Remove"
-msgstr "Sil"
-
-msgid "Remove User Colour from Palette"
-msgstr "Kullanıcı Rengini Paletten Kaldır"
-
-msgid "Colour"
-msgstr "Renk"
-
-msgid "More"
-msgstr "Daha Fazla"
-
-msgid "Less"
-msgstr "Daha Az"
-
 msgid "Question"
 msgstr "Soru"
 
 msgid "Info"
 msgstr "Bilgi"
 
+msgid "Warning"
+msgstr "Uyarı"
+
 msgid "Error"
 msgstr "Hata"
 
+msgid "The Current Document was Updated."
+msgstr "Aktif Doküman Güncellendi."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Değişiklikleri Kaydetmek İstediğinizden Emin misiniz?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Parola Alanları Doldurulmalı."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Girilen Parolalar Uyuşmuyor."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Sil"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Dosya Seç"
-
-msgid "Open"
-msgstr "Aç"
 
 msgid "Select Folder"
 msgstr "Klasör Seç"
 
 msgid "Save File as"
 msgstr "Farklı Kaydet"
-
-msgid "Save To Folder"
-msgstr "Klasöre Kaydet"
 
 msgid "To WebSite"
 msgstr "Web Adresine"
@@ -954,21 +863,54 @@ msgstr "Nota"
 msgid "Anchor Name (optional)"
 msgstr "Çapa İsmine (İsteğe Bağlı)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Seçili Not İçinde Hiç Çapa Yok."
 
 msgid "Choose Existing Anchor"
 msgstr "Oluşturulmuş Çapa Seç"
 
-msgid "Anchor Name"
-msgstr "Çapa İsmi"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Şablon '%s' bulunamadı"
 
+msgid "Command Palette"
+msgstr "Komut Listesi"
+
+msgid "Quick Node Selection"
+msgstr "Hızlı Not Seçimi"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Yol"
+
 msgid "Bold"
 msgstr "Koyu"
+
+msgid "Italic"
+msgstr "Eğik"
+
+msgid "Underline"
+msgstr "Altı Çizili"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Seçili Rengi Kullan"
@@ -976,17 +918,14 @@ msgstr "Seçili Rengi Kullan"
 msgid "Use Selected Icon"
 msgstr "Seçili Simgeyi Kullan"
 
-msgid "Rich Text"
-msgstr "Zengin Metin"
-
-msgid "Node Type"
-msgstr "Not Tipi"
+msgid "Select Node Icon"
+msgstr "Not Simgesini Seç"
 
 msgid "Tags for Searching"
 msgstr "Aramada Kullanılacak Etiketler"
 
-msgid "Exclude from Searches"
-msgstr "Aramadan Hariç tut"
+msgid "Choose Existing Tag"
+msgstr "Var Olan Etiketi Seç"
 
 msgid "This Node"
 msgstr "Bu not"
@@ -994,26 +933,42 @@ msgstr "Bu not"
 msgid "The Subnodes"
 msgstr "Alt notlar"
 
+msgid "Exclude from Searches"
+msgstr "Aramadan Hariç tut"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Yalnızca Oku"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Benzersiz Kimlik"
 
-msgid "Shared Nodes Group"
-msgstr "Paylaşılan Notlar Grubu"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Var Olan Etiketi Seç"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Etiket İsmi"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Not Simgesini Seç"
-
-msgid "Pick a Color"
-msgstr "Renk Seçin"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "İçeren Notlar"
@@ -1042,8 +997,179 @@ msgstr "Özel Karakter Ekle"
 msgid "Single File"
 msgstr "Tek dosya"
 
+msgid "Tree Summary Information"
+msgstr "Ağaç Özet Bilgisi"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Resimlerin Sayısı"
+
+msgid "Number of LatexBoxes"
+msgstr "Latex Kutularının Kutularının Sayısı"
+
+msgid "Number of Embedded Files"
+msgstr "Gömülü Dosyaların Sayısı"
+
+msgid "Number of Tables"
+msgstr "Tabloların Sayısı"
+
+msgid "Number of Anchors"
+msgstr "Çapaların Sayısı"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Ölçek"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "İçindekiler"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Uyarı: Girilen Sayfada Bir Ya da Daha Fazla Resim Değiştirildi!"
@@ -1079,39 +1205,27 @@ msgstr "'dvipng' yürütülebilir dosyalarına erişilemedi"
 msgid "Downloading"
 msgstr "İndiriliyor"
 
+msgid "HTML Document"
+msgstr "HTML Belgesi"
+
+msgid "Markdown Document"
+msgstr "Markdown Belgesi"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Listeden Sil"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "%s Klasör Yolu Mevcut Değil"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Geçmişte Açılmış Bir CherryTree Dökümanı Aç"
-
-msgid "_Hide"
-msgstr "Gizle"
-
-msgid "_Quit"
-msgstr "Çı_kış"
-
-msgid "Hide the Window"
-msgstr "Pencereyi Gizle"
-
-msgid "Quit the Application"
-msgstr "Uygula_madan Çıkış"
-
-msgid "Spell Check"
-msgstr "Yazım Denetimi"
-
-msgid "Word Count"
-msgstr "Kelime Sayısı"
-
-msgid "Date Created"
-msgstr "Oluşturulma Tarihi"
-
-msgid "Date Modified"
-msgstr "Düzenlenme Tarihi"
-
-msgid "Subnodes"
-msgstr "Alt Notlar"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1123,20 +1237,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Kaynak Not Artık Kullanılmıyor."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Menü Çubuğunu Göster:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" bir CherryTree Dosyası Değil"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"CherryTree Dosyasını Ayrıştırırken Hata:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Son yedeklemeyi geri yüklemek ister misiniz?"
@@ -1148,11 +1271,24 @@ msgstr "Yedek Dosyasından Geri Yükleme Başarısız Oldu"
 msgid "No node named '%s' found."
 msgstr "'%s' isminde not bulunamadı."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Geçici Dosyalar Dış Uygulamalarla Oluşturuldu ve Açıldı."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "CherryTree Uygulamasından Çıkmadan Önce Dış Uygulamaları Kapatın."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Morello Uygulamasından Çıkmadan Önce Dış Uygulamaları Kapatın."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Dış Uygulamalardan Çıkmak İstediğinizden Emin misiniz?"
@@ -1164,26 +1300,12 @@ msgstr "Kaydedilemiyor: \"%s\" salt okunur"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Belge CT* Dosyasını Güncelledikten Sonra Tekrar Yüklendi."
 
-msgid "Copy Selection or All"
-msgstr "Seçimi veya Tümünü Kopyala"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Yapıştır"
-
-msgid "Menu"
-msgstr "Menü"
-
-msgid "Remove from list"
-msgstr "Listeden Sil"
-
-msgid "No recent documents"
-msgstr "Son kullanılan belge yok"
-
-msgid "Bookmarks"
-msgstr "Yer İmleri"
-
-msgid "No bookmarks"
-msgstr "Yer imi yok"
+msgid "Toolbar"
+msgstr "Araç Çubuğu"
 
 msgid "_File"
 msgstr "_Dosya"
@@ -1209,9 +1331,6 @@ msgstr "A_ra"
 msgid "_View"
 msgstr "_Görünüm"
 
-msgid "_Bookmarks"
-msgstr "Yer İ_mleri"
-
 msgid "_Help"
 msgstr "_Yardım"
 
@@ -1221,11 +1340,11 @@ msgstr "_Tarih Notu Ekle"
 msgid "Node _Move"
 msgstr "Notu _Taşı"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "Notları Sırala"
-
-msgid "B_ookmarks"
-msgstr "Yer İ_mleri"
 
 msgid "_Import"
 msgstr "İç_e Aktar"
@@ -1238,6 +1357,9 @@ msgstr "_Seçenekler"
 
 msgid "_Recent Documents"
 msgstr "Açılan Dökümanlar Geçmişi"
+
+msgid "Open a Recent Morello Document"
+msgstr "Geçmişte Açılmış Bir Morello Dökümanı Aç"
 
 msgid "C_hange Case"
 msgstr "Bü_yük/Küçük Harf Değiştir"
@@ -1266,11 +1388,14 @@ msgstr "Değ_iştir"
 msgid "Ro_w"
 msgstr "Satır"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "Satır"
+
 msgid "_Table"
 msgstr "_Tablo"
-
-msgid "_CodeBox"
-msgstr "_Kod Kutusu"
 
 msgid "File"
 msgstr "Dosya"
@@ -1278,20 +1403,14 @@ msgstr "Dosya"
 msgid "_New Instance..."
 msgstr "Yeni _Veritabanı..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "CherryTreeyi Yeni Bir Veri Tabanıyla Başlat"
+msgid "Start a New Instance of Morello"
+msgstr "Morelloyi Yeni Bir Veri Tabanıyla Başlat"
 
 msgid "_Open File..."
 msgstr "_Dosya Aç..."
 
-msgid "Open a CherryTree File"
-msgstr "Bir CherryTree Dosyası Aç"
-
-msgid "Open Fo_lder..."
-msgstr "_Klasör Aç..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Bir CherryTree Klasörü Aç"
+msgid "Open a Morello File"
+msgstr "Bir Morello Dosyası Aç"
 
 msgid "_Save"
 msgstr "_Kaydet"
@@ -1347,11 +1466,11 @@ msgstr "Panoya Belge Yolu"
 msgid "Copy Document Path to Clipboard"
 msgstr "Belge Yolunu Panoya Kopyala"
 
-msgid "E_xit CherryTree"
-msgstr "CherryTreeyi Kapat"
+msgid "_Quit"
+msgstr "Çı_kış"
 
-msgid "Exit from CherryTree"
-msgstr "CherryTreeden Çıkış"
+msgid "Quit the Application"
+msgstr "Uygula_madan Çıkış"
 
 msgid "Edit/Insert"
 msgstr "Ekle/Düzenle"
@@ -1386,9 +1505,6 @@ msgstr "_Tablo Ekle..."
 msgid "Insert a Table"
 msgstr "Bir Tablo Ekle"
 
-msgid "Insert _CodeBox..."
-msgstr "Kod Kutusu E_kle..."
-
 msgid "Insert _File..."
 msgstr "_Dosya Ekle..."
 
@@ -1406,6 +1522,18 @@ msgstr "Çapa Metin Ekle..."
 
 msgid "Insert an Anchor"
 msgstr "Çapa Metin Ekle"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "T_OC ve Başlık Daraltıcılarını Ekle..."
@@ -1425,11 +1553,14 @@ msgstr "Özel Karakter Ekle..."
 msgid "Insert a Special Character"
 msgstr "Özel Karakter Ekle"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Yatay Ayırıcı Çizgi Ekle"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Yatay Ayırıcı Çizgi Ekle"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Seçimi/Kelimeyi küçük harfe Dönüştür"
@@ -1448,6 +1579,21 @@ msgstr "Seçimin/Kelimenin Büyük/Küçük Harfini Diğerlerine Uydur"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Seçimin/Kelimenin Büyük/Küçük Harfini Diğerlerine Uydur"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Yapıştır"
 
 msgid "Cu_t as Plain Text"
 msgstr "Düz Metin Olarak Kes"
@@ -1626,6 +1772,24 @@ msgstr "Satırları Sırala (Z-A)"
 msgid "Sort all the Rows Ascending"
 msgstr "Tüm Satırları Sırala (Z-A)"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Tablo Özelliklerini Düzenle..."
 
@@ -1637,78 +1801,6 @@ msgstr "Tabloyu Dışa Aktar..."
 
 msgid "Export Table as CSV File"
 msgstr "Tabloyu CSV Dosyası Olarak Dışa Aktar"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Kod Kutusu Özelliklerini Değiştir..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Kod Kutusunun Özelliklerini Düzenle"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Metin Dosyasından Kod Kutusuna Yükle..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Bir Metin Dosyasından Kod Kutusuna İçerik Yükle"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Kod Kutusunu Metin Dosyası Olarak Kaydet..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Kod Kutusunun İçeriğini Bir Metin Dosyası Olarak Kaydet"
-
-msgid "C_ut CodeBox"
-msgstr "Kod Kutusunu Kes"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Seçili Kod Kutusunu Kes"
-
-msgid "_Copy CodeBox"
-msgstr "Kod Kutusunu Kopyala"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Seçili Kod Kutusunu Kopyala"
-
-msgid "_Copy CodeBox Content"
-msgstr "Kod Kutusunun İçeriğini Kopyala"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Seçili Kod Kutusunun İçeriğini Kopyala"
-
-msgid "_Delete CodeBox"
-msgstr "Kod Kutusunu Sil"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Seçili Kod Kutusunu Sil"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Kod Kutusunun İçeriğini Sil"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Seçili Kod Kutusunu Sil Fakat İçeriğini Sakla"
-
-msgid "Increase CodeBox Width"
-msgstr "Kod Kutusunun Genişliğini Arttır"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Kod Kutusunun Genişliğini Arttır"
-
-msgid "Decrease CodeBox Width"
-msgstr "Kod Kutusunun Genişliğini Azalt"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Kod Kutusunun Genişliğini Azalt"
-
-msgid "Increase CodeBox Height"
-msgstr "Kod Kutusunun Enini Arttır"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Kod Kutusunun Enini Arttır"
-
-msgid "Decrease CodeBox Height"
-msgstr "Kod Kutusunun Enini Azalt"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Kod Kutusunun Enini Azalt"
 
 msgid "Format"
 msgstr "Biçim"
@@ -1730,6 +1822,12 @@ msgstr "Biçimlendirmeyi Kaldır"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Seçili Metnin Biçimlendirmesini Kaldır"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Yazı Rengi"
@@ -1902,41 +2000,26 @@ msgstr "Yazım Kontrolünü Aktif/Pasif Yap"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Yazım Kontrolünün Aktif/Pasif Durumunu Değiştir"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "VIM Modunu Aktif/Pasif Yap"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "VIM Modunu Etkinleştir/Devre Dışı Bırak'ı Değiştir"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Şerit İzi Boşlukları"
-
-msgid "Strip Trailing Spaces"
-msgstr "Şerit İzi Boşlukları"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "Sekmeleri Boşlukla Değiştir"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Sekmeleri Boşlukla Değiştir"
-
 msgid "_Command Palette..."
 msgstr "Komut Listesi..."
 
-msgid "Command Palette"
-msgstr "Komut Listesi"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "Kodun Tümünü Çalıştır"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Kod Kutusundaki Kodu veya Notu Çalıştır"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Kod Satırını veya Seçimi Çalıştır"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Aktif Satırdan veya Seçili Metinden Kodu Çalıştır"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Ağaç"
@@ -1977,12 +2060,6 @@ msgstr "Notu ve Alt Notların Kopyasını Oluştur"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Seçili Notun Alt Notlarıyla Kopyasını Oluştur"
 
-msgid "_Create Shared Node"
-msgstr "Paylaşılan Not Oluştur"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Seçilen Not İle Aynı Verileri Paylaşan Yeni Bir Not Oluştur"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Notu ve Alt Notları Kopyala"
 
@@ -2009,21 +2086,6 @@ msgid ""
 "Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr "Yıl/Ay/Gün Hiyerarşisiyle Bugün İçin Seçili Not Altına Yeni Not Ekle"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "_Yarının Notunu En Üst Not Altına Ekle"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr "Yıl/Ay/Gün Hiyerarşisiyle Yarın İçin En Üst Not Altına Yeni Not Ekle"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "_Yarının Notunu Seçili Notun Altına Ekle"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr "Yıl/Ay/Gün Hiyerarşisiyle Yarın İçin Seçili Not Altına Yeni Not Ekle"
-
 msgid "C_hange Node Properties..."
 msgstr "Not Özelliklerini Değiştir..."
 
@@ -2036,34 +2098,41 @@ msgstr "Yalnız Okunabilir Yap"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Seçili Notun Yalnız Okunabilir Olarak Belirle"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Nota Linki Kopyala"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Seçili Nota Bağlantıyı Panoya Kopyala"
 
-msgid "Children _Inherit Syntax"
-msgstr "Söz Dizim Kuralını Al"
+msgid "_Browse Tags..."
+msgstr ""
 
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
-msgstr "Seçili Alt Notun Söz Dizim Kuralını Ana Notun Kuralından Alarak Kullan"
-
-msgid "_Handle Bookmarks..."
-msgstr "Yer İmlerini Düzenle..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Yer İmlerine Ekle"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Seçili Notu Yer İmlerine Listesine Ekle"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Ye_r İmlerinden Sil"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Seçili Notu Yer İmlerine Listesinden Sil"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "Tüm Notları Genişlet"
@@ -2143,9 +2212,6 @@ msgstr "Bul/Değiştir"
 msgid "_Quick Node Selection..."
 msgstr "_Hızlı Not Seçimi..."
 
-msgid "Quick Node Selection"
-msgstr "Hızlı Not Seçimi"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Not İsimlerini ve Etiketleri Bul..."
 
@@ -2212,17 +2278,11 @@ msgstr "Ağacı Göster/Gizle"
 msgid "Toggle Show/Hide Tree"
 msgstr "Ağaca Ait Göster/Gizle Ayarını Belirle"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Konsolu Göster/Gizle"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Konsola Ait Göster/Gizle Ayarını Belirle"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Konsol/Yazıya İmleci Götür"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Konsol/Yazıya İmleci Götür"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Menü Çubuğunu Göster/Gizle"
@@ -2248,12 +2308,6 @@ msgstr "Ana Nottan Alt Nota Satırları Göster/Gizle"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Ana/Alt Nota Arasındaki Çizginin Göster/Gizle Ayarını Belirle"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Not Başlığını Göster/Gizle"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Not Başlığının Göster/Gizle Ayarını Belirle"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Ağaç/Yazıya İmleci Götür"
 
@@ -2272,62 +2326,20 @@ msgstr "Araç Çubuğu Simge Boyutunu Küçült"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Araç Çubuğundaki Simgelerin Boyutunu Küçült"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Not Adı Başlığındaki Son Ziyaret Edilen Notlar"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Not Adı Başlığında Son Ziyaret Edilen Notların Sayısını Artırın"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Not Adı Başlığındaki Son Ziyaret Edilen Notlar"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Not Adı Başlığında Son Ziyaret Edilen Notların Sayısını Azaltın"
-
 msgid "Full Screen _On/Off"
 msgstr "Tam Ekran Aç/Kapat"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Tam Ekran Yap/Tam Ekrandan Çık"
 
-msgid "_Always On Top On/Off"
-msgstr "Daima En Üstte Aktif/Pasif"
-
-msgid "Always On Top On/Off"
-msgstr "Daima En Üstte Aktif/Pasif"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Başlık Çubuğunda Menüyü Kapat"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Başlık Çubuğuna Menüyü Ekleme"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Başlık Çubuğunda Menüyü Aktif Et"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Başlık Çubuğuna Menüyü Ekle"
-
 msgid "Import"
 msgstr "İçe Aktar"
 
-msgid "From _CherryTree File"
-msgstr "CherryTree Dosyasından"
+msgid "From _Morello File"
+msgstr "Morello Dosyasından"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Bir CherryTree Dosyasından Aktif CherryTree Dosyasına Not Ekle"
-
-msgid "From _CherryTree Folder"
-msgstr "CherryTree Klasöründen"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Bir CherryTree Klasöründen Aktif Ağaca Not Ekle"
-
-msgid "From _Indented List File"
-msgstr "Girintili Liste Dosyasından"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Girintili Liste Dosyasından Aktif Ağaca Not Ekle"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Bir Morello Dosyasından Aktif Morello Dosyasına Not Ekle"
 
 msgid "From _Plain Text File"
 msgstr "Düz Metin Dosyasından"
@@ -2365,60 +2377,6 @@ msgstr "Markdown Dosyalarının Klasöründen"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Markdown Dosyalarının Klasöründen Aktif Ağaca Bir Not Ekle"
 
-msgid "From _Gnote Folder"
-msgstr "Gnote Yazılımının Klasöründen Not Ekle"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Gnote Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-msgid "From _KeepNote Folder"
-msgstr "KeepNote Yazılımının Klasöründen Not Ekle"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "KeepNote Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-msgid "From _Leo File"
-msgstr "Leo Yazılımının Dosyasından Not Ekle"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Leo Yazılımının Dosyasından Aktif Ağaca Not Ekle"
-
-msgid "From _Mempad File"
-msgstr "Mempad Dosyasından Ekle"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Mempad Dosyasından Aktif Ağaca Not Ekle"
-
-msgid "From _NoteCase HTML File"
-msgstr "NoteCase HTML Dosyasından Not Ekle"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "NoteCase HTML Dosyasından Aktif Ağaca Bir Not Ekle"
-
-msgid "From _RedNotebook HTML File"
-msgstr "RedNotebook HTML Dosyasından"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "RedNotebook HTML  Dosyasından Aktif Ağaca Bir Not Ekle"
-
-msgid "From T_omboy Folder"
-msgstr "Tomboy  Yazılımının Klasöründen Not Ekle"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Tomboy  Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-msgid "From T_reepad Lite File"
-msgstr "Treepad Lite  Yazılımının Dosyasından Not Ekle"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Treepad Lite  Yazılımının Dosyasından Aktif Ağaca Not Ekle"
-
-msgid "From _Zim Folder"
-msgstr "Zim  Yazılımının Klasöründen Not Ekle"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Zim   Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
 msgid "Export"
 msgstr "Dışa Aktar"
 
@@ -2440,11 +2398,11 @@ msgstr "Düz Metin Olarak Dışa Aktar"
 msgid "Export to Plain Text"
 msgstr "Düz Metin Olarak Dışa Aktar"
 
-msgid "_Export To CherryTree"
-msgstr "CherryTree Yazılımından Dışa Aktar"
+msgid "_Export To Morello"
+msgstr "Morello Yazılımından Dışa Aktar"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "CherryTree Dosyası veya Klasörü Olarak Dışa Aktar"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Yardım"
@@ -2458,32 +2416,26 @@ msgstr "Kullanılabilir Yeni Sürümü Çevrimiçi Kontrol Et"
 msgid "_Website"
 msgstr "_Web Sitesi"
 
-msgid "Visit CherryTree's Website"
-msgstr "CherryTree'nin Sitesine Git"
+msgid "Visit Morello's Website"
+msgstr "Morello'nin Sitesine Git"
 
 msgid "_Source Code"
 msgstr "Kaynak Kodu"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "CherryTree'nin Kaynak Koduna Çevrimiçi Gözat"
+msgid "Browse Morello's Source Code Online"
+msgstr "Morello'nin Kaynak Koduna Çevrimiçi Gözat"
 
 msgid "_Report a Bug"
 msgstr "Bir Hata Bildir"
 
-msgid "Report a Bug in CherryTree"
-msgstr "CherryTree'de Bir Hata Bildir Dışa Aktar"
-
-msgid "_Donate"
-msgstr "_Bağış Yap"
-
-msgid "Donate to Support CherryTree"
-msgstr "CherryTree'yi Desteklemek İçin Bağış Yapın"
+msgid "Report a Bug in Morello"
+msgstr "Morello'de Bir Hata Bildir Dışa Aktar"
 
 msgid "Online _Manual"
 msgstr "Çevrimiçi Yardım Dosyası"
 
-msgid "CherryTree's Online Manual"
-msgstr "CherryTree'nin Çevrimiçi Yardım Dosyası"
+msgid "Morello's Online Manual"
+msgstr "Morello'nin Çevrimiçi Yardım Dosyası"
 
 msgid "_About"
 msgstr "Hakkında"
@@ -2587,11 +2539,8 @@ msgstr "PNG Olarak Farklı Kaydet..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Seçili Resmi PNG Olarak Kaydet"
 
-msgid "_Edit Image..."
-msgstr "Resmi Düzenle..."
-
-msgid "Edit the Selected Image"
-msgstr "Seçili Resmi Düzenle"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Resmi Kes"
@@ -2623,11 +2572,11 @@ msgstr "Linki Çıkar"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Resimle Bağlantılı Linki Çıkar"
 
-msgid "Show/Hide _CherryTree"
-msgstr "CherryTree Yazılımını Göster/Gizle"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "CherryTree Yazılımını Göster/Gizle"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Altı Çizili Linki Düzenle"
@@ -2653,15 +2602,6 @@ msgstr "Linki Sil"
 msgid "Delete the Selected Link"
 msgstr "Seçili Linki Sil"
 
-msgid "English"
-msgstr "İngilizce"
-
-msgid "Text and Code"
-msgstr "Metin ve Kod"
-
-msgid "Plain Text and Code"
-msgstr "Düz Metin ve Kod"
-
 msgid "Tree Explorer"
 msgstr "Ağaç Gezgini"
 
@@ -2671,11 +2611,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Arayüz"
 
-msgid "Links"
-msgstr "Linkler"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Araç Çubuğu"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Kısayollar"
@@ -2683,98 +2623,318 @@ msgstr "Kısayollar"
 msgid "Miscellaneous"
 msgstr "Çeşitli"
 
-msgid "Monospace"
-msgstr "Tekli Boşluk"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Kod Yazı Tipi"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Yapılan Değişiklikler Morello Yeniden Başlatıldığında Etkili Olacak."
 
-msgid "Terminal Font"
-msgstr "Terminal Yazı Tipi"
+msgid "Spell Check"
+msgstr "Yazım Denetimi"
 
-msgid "Tree Font"
-msgstr "Ağaç Yazı Tipi"
+msgid "Enable Spell Check"
+msgstr "Yazım Denetimini Aç"
+
+msgid "Spell Check Language"
+msgstr "Yazım Denetimi Dili"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Zaman Bilgisi Biçimi"
 
 msgid "Reset to Default"
 msgstr "Varsayılana Sıfırla"
 
-msgid "Fonts"
-msgstr "Yazı Tipleri"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Kelime Sayısını Durum Çubuğunda Göster"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Belge Dizinini Pencere Başlığında Göster"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Not Başlığında Tüm Dosya Yolunu Göster/Gizle"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Menü Çubuğunda Özel Yer İşaretleri Menüsü"
-
-msgid "Menubar in Titlebar"
-msgstr "Başlık Çubuğunda Menü Çubuğu"
-
-msgid "Toolbar Icons Size"
-msgstr "Araç Çubuğu Simge Boyutu"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Not Adı Başlağında Son Ziyaret Edilen Notlar"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Kaydırma Çubuğu Minimum Boyutu (0 = Sistem Varsayılanı)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Kaydırma Çubuğu Kaplamaları Metin Düzenleyicisi"
-
-msgid "System Default"
-msgstr "Sistem Varsayılanı"
-
-msgid "Yes"
-msgstr "Evet"
-
-msgid "No"
-msgstr "Hayır"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Fareyle Gezinirken Araç İpuçlarını Etkinleştir"
-
-msgid "Menus"
-msgstr "Menüler"
-
-msgid "Max Search Results per Page"
-msgstr "Sayfa Başına Maksimum Arama Sonucu"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Oturumlar Arasında Arama/Değiştirme Geçmişini Kaydet"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Özel Web Linki Tıklanma Durumunu Aktif Et"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Özel Dosya Tıklanma Durumunu Aktif Et"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Özel Klasör Tıklanma Durumunu Aktif Et"
-
-msgid "Custom Actions"
-msgstr "Özel Hareketler"
-
-msgid "Colors"
-msgstr "Renkler"
-
-msgid "Double Click for Link Action"
-msgstr "Bağlantı Eylemi için Çift Tıklama"
-
-msgid "Underline Links"
-msgstr "Altı Çizili Linkler"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Klasör ve Dosyalar İçin Göreceli Bağlantılar"
 
-msgid "Anchor Size"
-msgstr "Çapa Boyutu"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Akıllı Tırnakların Otomatik Değişimini Etkinleştir"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Sembollerin Otomatik Değişimini Etkinleştir"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Otomatik Değişimi Desteklenen Semboller"
+
+msgid "Only at the Start of the Line"
+msgstr "Sadece Satırın Başlangıcında"
+
+msgid "Default Text Nodes Icons"
+msgstr "Yazı Notlarında Varsayılan Simgeler"
+
+msgid "Use Different Cherries per Level"
+msgstr "Herbir Bölümde Farklı Çilek Simgeleri Kullan"
+
+msgid "No Icon"
+msgstr "Simge Yok"
+
+msgid "Fonts"
+msgstr "Yazı Tipleri"
+
+msgid "Monospace"
+msgstr "Tekli Boşluk"
+
+msgid "Toolbar Icons Size"
+msgstr "Araç Çubuğu Simge Boyutu"
+
+msgid "Saving"
+msgstr "Kaydediliyor"
+
+msgid "Autosave Every"
+msgstr "Sürekli Otomatik Kayıt"
+
+msgid "Minutes"
+msgstr "Dakika"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Kaydetmeden Önce Yedek Kopyası Oluştur"
+
+msgid "Number of Backups to Keep"
+msgstr "Saklamak İçin Yedekleri Numaralandır"
+
+msgid "Custom Backup Directory"
+msgstr "Özel Yedek Klasörü"
+
+msgid "Reload Document From Last Session"
+msgstr "Son Oturumu Yeniden Yükle"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Hata Ayıklama Kaydını Aktif Et"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "Arabic"
+msgstr "Arapça"
+
+msgid "Armenian"
+msgstr "Ermenice"
+
+msgid "Bulgarian"
+msgstr "Bulgarca"
+
+msgid "Chinese Simplified"
+msgstr "Geleneksel Çince"
+
+msgid "Chinese Traditional"
+msgstr "Geleneksel Çince"
+
+msgid "Croatian"
+msgstr "Hırvat"
+
+msgid "Czech"
+msgstr "Çekçe"
+
+msgid "Dutch"
+msgstr "Hollanda"
+
+msgid "English"
+msgstr "İngilizce"
+
+msgid "Persian"
+msgstr "Farsça"
+
+msgid "Finnish"
+msgstr "Fince"
+
+msgid "French"
+msgstr "Fransızca"
+
+msgid "German"
+msgstr "Almanca"
+
+msgid "Greek"
+msgstr "Yunanca"
+
+msgid "Hindi India"
+msgstr "Geleneksel Hintçe"
+
+msgid "Hungarian"
+msgstr "Macarca"
+
+msgid "Italian"
+msgstr "İtalyanca"
+
+msgid "Japanese"
+msgstr "Japonca"
+
+msgid "Kazakh"
+msgstr "Kazakça"
+
+msgid "Kazakh (Latin)"
+msgstr "Kazakça (Latin)"
+
+msgid "Korean"
+msgstr "Korece"
+
+msgid "Lithuanian"
+msgstr "Litvanca"
+
+msgid "Polish"
+msgstr "Polonyaca"
+
+msgid "Portuguese"
+msgstr "Portekizce"
+
+msgid "Portuguese Brazil"
+msgstr "Brezilya Portekizcesi"
+
+msgid "Romanian"
+msgstr "Romanca"
+
+msgid "Russian"
+msgstr "Rusça"
+
+msgid "Slovak"
+msgstr "Slovakça"
+
+msgid "Slovenian"
+msgstr "Slovakça"
+
+msgid "Spanish"
+msgstr "İspanyolca"
+
+msgid "Swedish"
+msgstr "İsveççe"
+
+msgid "Tamil"
+msgstr "Tamilce"
+
+msgid "Turkish"
+msgstr "Türkçe"
+
+msgid "Ukrainian"
+msgstr "Ukraynaca"
+
+msgid "System Default"
+msgstr "Sistem Varsayılanı"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Varsayılana sıfırlamak istediğinizden emin misiniz?"
+
+msgid "Scalable Tags"
+msgstr "Ölçeklenebilir Etiketler"
+
+msgid "Text Color Foreground"
+msgstr "Yazı Rengi"
+
+msgid "Text Color Background"
+msgstr "Yazı Zemin Rengi"
+
+msgid "Small"
+msgstr "Küçük"
+
+msgid "Light Background, Dark Text"
+msgstr "Açık Renk Arkaplan, Koyu Renk Metin"
+
+msgid "Dark Background, Light Text"
+msgstr "Koyu Renk Arkaplan, Açık Renk Metin"
+
+msgid "Custom Background"
+msgstr "Özel Arkaplan"
+
+msgid "Selection Background"
+msgstr "Seçili Zemin Rengi"
+
+msgid "Selection Foreground"
+msgstr "Seçili Yazı Rengi"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Simge Teması"
+
+msgid "Set Light Theme Icons"
+msgstr "Açık Tema Simgelerini Ayarla"
+
+msgid "Set Dark Theme Icons"
+msgstr "Koyu Tema Simgelerini Ayarla"
+
+msgid "Set Default Icons"
+msgstr "Varsayılan Simgeleri Ayarla"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Klavye Kısayollarını Düzenle"
+
+msgid "No Keyboard Shortcut"
+msgstr "Klavye Kısayolu Yok"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Seçili Olanı Değiştir"
@@ -2790,89 +2950,29 @@ msgstr "Aktif '%s' ilişkilendirildi"
 msgid "Do you want to steal the shortcut?"
 msgstr "Kısayolu değiştirmek (çalmak:) ) istediğinizden emin misiniz?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Klavye Kısayollarını Düzenle"
+msgid "Split Toolbar"
+msgstr "Araç Çubuğunu Böl"
 
-msgid "No Keyboard Shortcut"
-msgstr "Klavye Kısayolu Yok"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Çıkışta Otomatik Kaydet"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Kaydetmeden Önce Yedek Kopyası Oluştur"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Saklamak İçin Yedekleri Numaralandır"
+msgid "Select Element to Add"
+msgstr "Eklemek İçin Nesne Seçin"
 
-msgid "Custom Backup Directory"
-msgstr "Özel Yedek Klasörü"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Klasör Seç..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Çoklu Dosya Depolama, Diskte Gömülü Dosya Adı Kullan"
-
-msgid "Saving"
-msgstr "Kaydediliyor"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Yeni Sürümü Otomatik Kontrol Et"
-
-msgid "Reload Document From Last Session"
-msgstr "Son Oturumu Yeniden Yükle"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Belge Yüklenmediğinde Başlangıç İletişim Kutusunu Göster"
-
-msgid "Reload After External Update to CT* File"
-msgstr "CT* Dosyasını Güncelledikten Sonra Tekrar Yükle"
-
-msgid "Enable Debug Log"
-msgstr "Hata Ayıklama Kaydını Aktif Et"
-
-msgid "Debug Log Directory"
-msgstr "Hata Kaydı Klasörü"
-
-msgid "Enable System Tray Docking"
-msgstr "Sistem Çekmecesi Bağlantısını Etkinleştir"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Başlangıçta Sistem Çekmecesinde Başlat"
-
-msgid "System Tray"
-msgstr "Sistem Çekmecesi"
-
-msgid "Language"
-msgstr "Dil"
-
-msgid "URL"
-msgstr "URL (Link)"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Kullanıcı Adı"
-
-msgid "Password"
-msgstr "Parola"
-
-msgid "Proxy"
-msgstr "Proksi"
-
-msgid "Show White Spaces"
-msgstr "Beyaz Boşlukları Göster"
-
-msgid "Highlight Current Line"
-msgstr "Aktif Satırı Vurgula"
-
-msgid "Text Editor"
-msgstr "Metin Düzenleyici"
-
-msgid "Internal Terminal Shell"
-msgstr "Dahili Konsol Kabuğu"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Ekle"
@@ -2880,264 +2980,95 @@ msgstr "Ekle"
 msgid "Remove Selected"
 msgstr "Seçili Olanı Sil"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Herbir Not/Kod Kutusuna Komut"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "Terminal Komutu"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "Kod Yürütme"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "Eklemek İçin Nesne Seçin"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "Yazım Denetimini Aç"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "Yazım Denetimi Dili"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "Kod Kutularını Otomatik Genişlet"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "Kod Kutularında Araç Çubuğu Var"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Hafif Arayüz İçin Tablo Hücrelerinin Eşik Sayısı"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "Gömülü Dosya Simge Boyutu"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "Gömülü Dosya Boyutu (MB)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Gömülü Dosya Simgesinin Üstünde Dosya Adını Göster"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Tek Tıklamada Nesneleri Otomatik Seçme"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "KDE 6'da Klipper ile pano donmalarına karşı geçici çözüm"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Bir Notta Geri Alınabilecek Adım Sayısı Sınırı"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "CamelCase Metnini Aynı İsimle Nota Otomatik Bağla"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Otomatik Link URL leri"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Üç Tıklamada Tüm Paragrafı Seçin"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Otomatik Değiştirme İşaretlemeyi Etkinleştir (Deneysel)"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "Ölçek"
+msgid "Word Count"
+msgstr "Kelime Sayısı"
 
-msgid "Italic"
-msgstr "Eğik"
+msgid "Date Created"
+msgstr "Oluşturulma Tarihi"
 
-msgid "Underline"
-msgstr "Altı Çizili"
+msgid "Date Modified"
+msgstr "Düzenlenme Tarihi"
 
-msgid "Text Color Foreground"
-msgstr "Yazı Rengi"
+msgid "Subnodes"
+msgstr "Alt Notlar"
 
-msgid "Text Color Background"
-msgstr "Yazı Zemin Rengi"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "Küçük"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Ölçeklenebilir Etiketler"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Madde İşaretli Liste Karakterleri"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Yapılacaklar Listesi İçin Karakterler"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "İçindekiler İçin Karakterler"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "Akıllı Çift Tırnaklar İçin Karakterler"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "Akıllı Tek Tırnaklar İçin Karakterler"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Akıllı Tırnakların Otomatik Değişimini Etkinleştir"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "Sembollerin Otomatik Değişimini Etkinleştir"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "Otomatik Değişimi Desteklenen Semboller"
-
-msgid "Only at the Start of the Line"
-msgstr "Sadece Satırın Başlangıcında"
-
-msgid "Tab Width"
-msgstr "Tab Genişliği"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Sekmelerin Yerine Boşluk Ekle"
-
-msgid "Use Line Wrapping"
-msgstr "Satır Girintisi Kullan"
-
-msgid "Line Wrapping Indentation"
-msgstr "Satır Girintisi"
-
-msgid "Enable Automatic Indentation"
-msgstr "Otomatik Girintiyi Aktif Et"
-
-msgid "Scroll Beyond Last Line"
-msgstr "Son Satırın Ötesine Kaydır"
-
-msgid "Cursor Blinking"
-msgstr "İmleç Yanıp Sönüyor"
-
-msgid "On"
-msgstr "Açık"
-
-msgid "Off"
-msgstr "Kapalı"
-
-msgid "Text Margin: Left"
-msgstr "Metin Kenar Boşluğu: Sol"
-
-msgid "Right"
-msgstr "Sağ"
-
-msgid "Vertical Space Around Lines"
-msgstr "Çizgiler Etrafında Düşey Boşluk"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Girintili Satırlarda Düşey Boşluk"
-
-msgid "Timestamp Format"
-msgstr "Zaman Bilgisi Biçimi"
-
-msgid "Horizontal Rule"
-msgstr "Yatay Kural"
-
-msgid "Chars to Select at Double Click"
-msgstr "Karakteri Çift Tıklayarak Seç"
-
-msgid "Light Background, Dark Text"
-msgstr "Açık Renk Arkaplan, Koyu Renk Metin"
-
-msgid "Dark Background, Light Text"
-msgstr "Koyu Renk Arkaplan, Açık Renk Metin"
-
-msgid "Custom Background"
-msgstr "Özel Arkaplan"
-
-msgid "Text"
-msgstr "Metin"
-
-msgid "Selection Background"
-msgstr "Seçili Zemin Rengi"
-
-msgid "Table"
-msgstr "Tablo"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Style Schemes"
-msgstr "Şema Tarzı"
-
-msgid "Text Foreground"
-msgstr "Yazı Rengi"
-
-msgid "Text Background"
-msgstr "Zemin Rengi"
-
-msgid "Selection Foreground"
-msgstr "Seçili Yazı Rengi"
-
-msgid "Cursor"
-msgstr "İmleç"
-
-msgid "Current Line Background"
-msgstr "Aktif Çizgi Zemin Rengi"
-
-msgid "Line Numbers Foreground"
-msgstr "Satır Çizgi Numaraları Yazı Rengi"
-
-msgid "Line Numbers Background"
-msgstr "Satır Çizgi Numaraları Zemin Rengi"
-
-msgid "Style Scheme Editor"
-msgstr "Şema Tarzı Düzenleyici"
-
-msgid "Set Dark Theme Icons"
-msgstr "Koyu Tema Simgelerini Ayarla"
-
-msgid "Set Light Theme Icons"
-msgstr "Açık Tema Simgelerini Ayarla"
-
-msgid "Set Default Icons"
-msgstr "Varsayılan Simgeleri Ayarla"
-
-msgid "Icon Theme"
-msgstr "Simge Teması"
-
-msgid "Split Toolbar"
-msgstr "Araç Çubuğunu Böl"
-
-msgid "Use Different Cherries per Level"
-msgstr "Herbir Bölümde Farklı Çilek Simgeleri Kullan"
-
-msgid "No Icon"
-msgstr "Simge Yok"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Yardımcı simgeyi gizle"
-
-msgid "Default Text Nodes Icons"
-msgstr "Yazı Notlarında Varsayılan Simgeler"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Notları Genişlet/Daralt"
-
-msgid "Expand all Nodes"
-msgstr "Tüm Notları Genişlet"
-
-msgid "Collapse all Nodes"
-msgstr "Tüm Notları Daralt"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Yer İmlerindeki Notların Simgeleri Her Zaman Gizli"
-
-msgid "Nodes Status at Startup"
-msgstr "Başlangıçta Notların Durumu"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Ağaç Not İsimleri Girintileme Genişliği"
-
-msgid "Display Tree on the Right Side"
-msgstr "Ağacı Sağ Tarafta Göster"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Fareyle Tıklandığında Yazı Kutusuna Odaklan"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Fareyle Tıklandığında Notu Genişlet"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' Geçerli Bir Arşiv Değil"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Diske Yazılıyor..."
@@ -3146,20 +3077,10 @@ msgstr "Diske Yazılıyor..."
 msgid "You Have No Write Access to %s"
 msgstr "%s Klasörüne/Sürücüsüne Yazma İzniniz Yok"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "%s İçin Parolayı Girin"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Kaydedilen belgenin bütünlük denetimi başarısız oldu. Dosya-->Farklı Kaydet "
 "Deneyin"
-
-msgid "Failed to encrypt the file"
-msgstr "Dosya şifrelenemedi"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Yedeklemeden Geri Yükleme Şunun İçin Gerekliydi:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3184,345 +3105,21 @@ msgstr ""
 "%s tekrar açılamadı - dosya bulunamıyor. USB sürücüsünü veya dosya kaynağını "
 "yeniden bağlayın."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "CherryTree Hiyerarşik Notları Tutar"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "CherryTreeyi Kapat"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML Belgesi"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown Belgesi"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad Belgesi"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Treepad Belgesi"
-
-msgid "Leo Document"
-msgstr "Leo Belgesi"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Varsayılana sıfırlamak istediğinizden emin misiniz?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Son Biçimlendirme"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Çoklu Notlarda Değiştir..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Çoklu Notlarda Bul..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "İçindekiler Tablosu Ekle..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "İçindekiler Tablosu Ekle"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "Yedekleme dosyaları varsayılan olarak bozuk belgenin aynı klasöründe 3 "
-#~ "çeşittir, aynı isme ve sonunda yaklaşık işaretine (~, ~~, ~~~) sahiptir. "
-#~ "Önce bir yaklaşık işareti ile yedeklemeyi deneyin: dosyayı başka bir "
-#~ "dizine kopyalayın, sondaki yaklaşık işareti kaldırın ve CherryTree ile "
-#~ "açın. Hala başarısız olursa, iki işaretli olanı deneyin ve hala başarısız "
-#~ "olursa üç işaretli olanı deneyin."
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Uygulamanın İnternet Yardım Dosyası"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "CherryTree Dökümanı"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "%s Dökümanı Bulunamadı"
-
-#~ msgid "Not Protected"
-#~ msgstr "Korumasız"
-
-#~ msgid "Password Protected"
-#~ msgstr "Parola Korumalı"
-
-#~ msgid "Find _in Multiple Nodes"
-#~ msgstr "Çoklu Notlarda Bul"
-
-#~ msgid "Replace in _Multiple Nodes"
-#~ msgstr "Çoklu Notlarda Değiştir"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr ""
-#~ "Pandoc yürütülebilir dosyası bulunamadı, lütfen dizinde olduğundan emin "
-#~ "olun"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "_Pandoc Kullanarak Dosyadan"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "Pandoc Kullanarak Aktif Ağaca Bir Not Ekle"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "Yeni Dil CherryTree Yeniden Başlatılınca Aktif Olacak"
-
-#~ msgid "click me"
-#~ msgstr "buraya tıkla"
-
-#~ msgid "_Format"
-#~ msgstr "Biçim"
-
-#~ msgid "_Tools"
-#~ msgstr "Araçlar"
-
-#~ msgid "_List"
-#~ msgstr "Liste"
-
-#~ msgid "_Row"
-#~ msgstr "Satır"
-
-#~ msgid "_Print"
-#~ msgstr "Yazdı_r"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Zaman Ekle"
-
-#~ msgid "Quit"
-#~ msgstr "Çıkış"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "Seçili Notta ve Alt Notlarda Değiştir"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Seçili Notta ve Alt Notlarda Ara"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Tüm Notlarda Ara"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Not İsimlerinde Değiştir..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Not İsmi İçinde Ara..."
-
-#~ msgid "Monospace Text Color Background"
-#~ msgstr "Tek Aralıklı Yazı Zemin Rengi"
-
-#~ msgid "Find in _All Nodes Contents"
-#~ msgstr "Tüm Notlarda İçeriği Bul"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Tüm Notlarda İçeriği Bul"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Seçili Notta ve Alt Notlarda İçeriği Bul"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Seçili Notta ve Alt Notlarda İçeriği Bul"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Tüm Notlarda İçeriği Değiştir"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Tüm Ağaç Notlarında İçeriği Değiştir"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Seçili Notta ve Alt Notlarda İçeriği Değiştir"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Seçili Notta ve Alt Notlarda İçeriği Değiştir"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "Not İsimlerini Değiştir"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "Kod Kutusunu Çalıştır"
-
-#~ msgid "For_matting"
-#~ msgstr "_Biçimlendirme"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "Notları İç_e Aktar"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "Notları _Dışa Aktar"
-
-#~ msgid "E_xport"
-#~ msgstr "Dışa A_ktar"
-
-#~ msgid "Editor"
-#~ msgstr "Düzenleyici"
-
-#~ msgid "Monospace Background"
-#~ msgstr "Tek Aralıklı Arkaplan"
-
-#~ msgid "Export to PDF at specified file path"
-#~ msgstr "Belirtilen Dizin Yolunda PDF ye Aktar"
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Çoklu Düz Metin Dosyaları Olarak Dışa Aktar"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Çoklu Düz Metin Dosyaları Olarak Dışa Aktar"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Tek Düz Metin Dosyası Olarak Dışa Aktar"
-
-#~ msgid "Unknown"
-#~ msgstr "Bilinmeyen"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(öneri yok)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Sözlükten\"{}\" Ekle"
-
-#~ msgid "Ignore All"
-#~ msgstr "Tümünü Yoksay"
-
-#~ msgid "Languages"
-#~ msgstr "Diller"
-
-#~ msgid "Suggestions"
-#~ msgstr "Öneriler"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "NoteCase Belgesi"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "EPIM HTML Belgesi"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "KeyNote Belgesi"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Knowit Belgesi"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr ""
-#~ "'7za' Çalıştırılabilir Dosyası Bulunamadı, 'p7zip-full' Paketinin Kurulu "
-#~ "Olduğundan Emin Olun"
-
-#~ msgid "Type To Search..."
-#~ msgstr "Aramak İçin Yazın..."
-
-#~ msgid "Command Name"
-#~ msgstr "Komut İsmi"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "H1, H2 ya da H3 Biçimlendirmesi Bulunamadı"
-
-#~ msgid "Min Width"
-#~ msgstr "En Küçük Genişlik"
-
-#~ msgid "Max Width"
-#~ msgstr "En Büyük Genişlik"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Kolon Ayarlarını Düzenlemek İçin Tıklayın"
-
-#~ msgid "Table Column Action"
-#~ msgstr "Tablo Kolon İşlemi"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "Basket Yazılımının Klasöründen Not Ekle"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Basket Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "EssentialPIM Yazılımının Klasöründen Not Ekle"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "EssentialPIM Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "KeyNote Yazılımının Klasöründen Not Ekle"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "KeyNote Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-#~ msgid "From K_nowit File"
-#~ msgstr "Knowit Yazılımının Klasöründen Not Ekle"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Knowit Yazılımının Klasöründen Aktif Ağaca Not Ekle"
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "TuxCards  Yazılımının Dosyasından Not Ekle"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "TuxCards  Yazılımının Dosyasından Aktif Ağaca Not Ekle"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Yeni Satır Ekle"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Yeni Satır Karakteri Ekle"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Uygulama Göstericiyi Kullan"
-
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "%s Karakterine İzin Verilmiyor"
-
-#~ msgid "Text Font"
-#~ msgstr "Metin Yazı Tipi"
-
-#~ msgid "Toggle Node _Expanded/Collapsed"
-#~ msgstr "Nota Ait Ağacı Genişlet/Daralt"
-
-#~ msgid "Toggle Expanded/Collapsed Status of the Selected Node"
-#~ msgstr "Seçili Nota Ait Ağacı Genişlet/Daralt"
-
-#~ msgid "Find into the Selected Node"
-#~ msgstr "Seçili Not İçinde Bul"
-
-#~ msgid "Find into all the Tree Nodes"
-#~ msgstr "Tüm Notlarda Bul"
-
-#~ msgid "_Replace in Node"
-#~ msgstr "Not İçinde Değiştir"
-
-#~ msgid "Replace into the Selected Node"
-#~ msgstr "Seçili Not İçinde Değiştir"
-
-#~ msgid "Replace in Node_s"
-#~ msgstr "Notlarda Değiştir"
-
-#~ msgid "Replace into all the Tree Nodes"
-#~ msgstr "Tüm Notlarda Değiştir"
-
-#~ msgid "Code Nodes"
-#~ msgstr "Kod Notları"
-
-#~ msgid "Use Cherries as Nodes Icons"
-#~ msgstr "Not Simgelerinde Kiraz Resmi Kullan"
-
-#~ msgid "Do Not Display Nodes Icons"
-#~ msgstr "Notlarda Simge Gösterme"
-
-#~ msgid "All Nodes"
-#~ msgstr "Tüm Notlar"
-
-#~ msgid "_Bookmark This Node"
-#~ msgstr "Bu Notu Yer İmlerine Ekle"
-
-#~ msgid ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-#~ msgstr ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-
-#~ msgid "Sort with Drag and Drop, Delete with the Delete Key"
-#~ msgstr "Sürükleyerek Sıralayın, Del Tuşu İle Silin"
+msgid "Time"
+msgstr ""

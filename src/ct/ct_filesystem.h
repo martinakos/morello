@@ -111,6 +111,8 @@ bool remove(const path& p);
 
 path get_cherrytree_datadir();
 path get_cherrytree_localedir();
+// Of a socket only for this user: a path, or the name of a pipe on Windows
+std::string get_local_socket_path(const std::string& name);
 path get_cherrytree_configdir();
 // The settings of the original CherryTree, not used by DocModel
 path get_original_cherrytree_configdir();

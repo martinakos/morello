@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2024-03-02 22:35+0300\n"
 "Last-Translator: mil0d1med <milodi500@gmail.com>\n"
 "Language-Team: Arabic\n"
@@ -18,17 +18,26 @@ msgstr ""
 "X-Generator: Poedit 3.4.2\n"
 "X-Poedit-Bookmarks: -1,-1,-1,-1,-1,-1,-1,-1,290,-1\n"
 
+msgid "No Node is Selected"
+msgstr "لم يتم تحديد أي فرع"
+
+msgid "The Tree is Empty!"
+msgstr "هذه الشجرة فارغة (بدون أفرع)"
+
+msgid "The Selected Node is Read Only."
+msgstr "الفرع المحدد للقراءة فقط."
+
+msgid "No Text is Selected."
+msgstr "لم يتم تحديد أي نص."
+
 msgid "Image Format Not Recognized"
 msgstr "نوعية الصورة غير معروفة"
 
-msgid "Insert Table"
-msgstr "إدراج  جذول"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "ملف CSV"
-
-msgid "Insert a CodeBox"
-msgstr "إدراج نص برمجي"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "الحجم الأقصى للملفات المضمنة %s ميغا باي
 msgid "Do you want to Continue?"
 msgstr "هل تريد الإكمال؟"
 
+msgid "Insert Anchor"
+msgstr "إدراج مرساة"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "فشل في استرداد محتوى الفرع '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "أحرف خاصة"
 
-msgid "Tabs Replaced"
-msgstr "استبدال علامات التبويب"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "فشلت الكتابة ف %s"
 
-msgid "Lines Stripped"
-msgstr "خطوط مجردة"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "لم يتم تحديد أي نص."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "ملف PDF"
+
+msgid "Plain Text Document"
+msgstr "مستند نصي عادي"
+
+msgid "Morello File"
 msgstr "ملف تشيري تري"
+
+msgid "Preferences File"
+msgstr "إعدادات الملف"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "الرجاء استخدام اسم أو موقع مختلف."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"مجلد '%s' موجود بالفعل في '%s'.\n"
-"<b>هل تريد استبداله؟</b>"
 
 #, c-format
 msgid ""
@@ -79,60 +115,53 @@ msgstr ""
 "ملف '%s' موجود بالفعل في '%s'.\n"
 "<b>هل تريد استبداله؟</b>"
 
-msgid "PDF File"
-msgstr "ملف PDF"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "مستند نصي عادي"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "إعدادات الملف"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "هل ظهرت أيقونة النظام على اللوحة؟"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "نظامك لا يدعم الأيقونات المصغرة"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "سيكون لهذا التغيير تأثير فقط بعد إعادة تشغيل البنامج."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "إستبدال في المجلد الحالي"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "بحث في المجلد الحالي"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "مطابقة"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "لم يتم العثور على النمط '%s'"
-
-msgid "Replace in Multiple Nodes"
-msgstr "استبدال في _كل الفروع"
-
-msgid "Search in Multiple Nodes"
-msgstr "البحث في كل الفروع"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "لم يتم إجراء بحث سابق خلال هذه الجلسة."
 
+msgid "Regular Expression"
+msgstr "تعبير عادي"
+
 msgid "Tags"
 msgstr "كلمات دلالية"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "الرابط موجه لفرع لم يعد موجود (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "لم يتم تنفيذ أي تنسيق نصي سابق أثناء هذه الجلسة."
 
 msgid "Link Name"
 msgstr "إسم الرابط"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "المؤشر ليس في الفقرة."
 
 msgid "Insert/Edit Link"
 msgstr "تضمين/تعديل الرابط"
@@ -142,6 +171,9 @@ msgstr "إختر لون المقدمة"
 
 msgid "Pick a Background Color"
 msgstr "إختر لون الخلفية"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "جاري التحقق من التحديثات..."
@@ -161,27 +193,21 @@ msgstr "أنت تستخدم إصدار قيد التطوير من الرنامج
 msgid "Who is the Parent?"
 msgstr "من هي الشجرة الأم؟"
 
-msgid "Cancel"
-msgstr "إلغاء"
-
-msgid "OK"
-msgstr "حسنًا"
-
 msgid "The Tree Root"
 msgstr "الشجرة الجذر"
 
 msgid "The Selected Node"
 msgstr "الفرع المحدد"
 
-msgid "Rename"
-msgstr "إعادة التسمية"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "صورة PNG"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "فشلت الكتابة ف %s"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -191,43 +217,12 @@ msgstr "إرتباط المجلد '%s' غير صالح."
 msgid "The File Link '%s' is Not Valid."
 msgstr "إرتباط الملف '%s' غير صالح."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "إرتباط المجلد '%s' غير صالح"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "الرابط موجه لفرع لم يعد موجود (Id = %s)"
+msgid "Edit Anchor"
+msgstr "تعديل المرساة"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "لم ييتم إيجاد أي مرساة باسم '%s'"
-
-msgid "Edit CodeBox"
-msgstr "تعديل خانة النص البرمجي"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"يجب إقران أمر إلى '%s'.\n"
-"القيام بذلك في مربع التفضيلات."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"قم بتثبيت الحزمة \"xterm\" أو تكوين محطه مختلفة في مربع حوار التفضيلات."
-
-msgid "Edit Table Properties"
-msgstr "تعديل خصائص الجدول"
-
-msgid "Insert Anchor"
-msgstr "إدراج مرساة"
-
-msgid "Edit Anchor"
-msgstr "تعديل المرساة"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "لا يمكن تحرير الملف المضمن في فرع للقراءة فقط."
@@ -235,26 +230,15 @@ msgstr "لا يمكن تحرير الملف المضمن في فرع للقرا�
 msgid "Embedded File Automatically Updated:"
 msgstr "تم تحديث الملف المضمن تلقائيا:"
 
-msgid "No Node is Selected"
-msgstr "لم يتم تحديد أي فرع"
+msgid "Rename"
+msgstr "إعادة التسمية"
 
-msgid "The Tree is Empty!"
-msgstr "هذه الشجرة فارغة (بدون أفرع)"
-
-msgid "The Selected Node is Read Only."
-msgstr "الفرع المحدد للقراءة فقط."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "هذه الميزة متاحة فقط في أفرع النص المنسق."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "هذه الميزة غير متوفرة في الأفرع ذات التنسيق التلقائي."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "لم يتم تحديد أي نص."
-
-msgid "No CodeBox is Selected."
-msgstr "لم يتم تحديد خانة النص البرمجي."
 
 msgid "New Child Node Properties"
 msgstr "خصائص الغصن الجديد"
@@ -265,12 +249,11 @@ msgstr "خصائص الفرع الجديد"
 msgid "Node Properties"
 msgstr "خصائص الفرع"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"تغيير نوع الفرع إلى التنسيق التلقائي سيحذف كل تنسيقات النص المنسق في هذا "
-"الفرع. هل تريد المتابعة؟"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -279,8 +262,21 @@ msgstr "هل أنت متأكد <b>من حذف الفرع '%s'؟<b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "الفرع <b>ذو أغصان, سيتم حذفهم مع الفرغ!<b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "إختر الشجرة الأم"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "لا يمكن أن تكون الشجرة الأم الجديدة  هو الفرع المراد نقله!"
@@ -295,15 +291,20 @@ msgstr "الشجرة الأم الجديدة لا يمكن أن تكون أحد 
 msgid "%s Nodes Properties Changed"
 msgstr "%s خصائص الفرع تم تغييرها"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
-msgstr "عدد الفروع الأخيرة المزورة على رأس اسم الفرع بلغ الحد الأقصى بالفعل."
+msgid "This node is already password protected."
+msgstr ""
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
-msgstr "عدد الفروع الأخيرة المزورة على رأس اسم الفرع بلغ الحد الأدنى بالفعل."
+msgid "This node is already inside a password protected area."
+msgstr ""
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "يبلغ حجم رموز شريط الأدوات القيمة القصوى بالفعل."
@@ -311,7 +312,14 @@ msgstr "يبلغ حجم رموز شريط الأدوات القيمة القصو
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "حجم أيقونات شريط الأدوات في الحد الأذني بالفعل."
 
-msgid "Print CherryTree version"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
 msgstr "عرض إصدار البرنامج"
 
 msgid "Numeric node ID to select"
@@ -344,332 +352,53 @@ msgstr "الكتابة فوقه إذا كان مسار التصدير موجود
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "تصدير إلى ملف واحد (بتنسيق HTML أو TXT)"
 
-msgid "Password to open document"
-msgstr "كلمة المرور لفتح المستند"
-
 msgid "Create a new window"
 msgstr "إنشاء نافذة جديدة"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "تشغيل في جلسة ثانوية، مستقلة عن الجلسة الرئيسية"
 
-msgid "Execute Code"
-msgstr "تنفيد الكود"
-
-msgid "Copy Code"
-msgstr "نسخ الكود"
-
-msgid "Change CodeBox Properties"
-msgstr "تغيير خصائص صندوق الكود"
-
-msgid "Arabic"
-msgstr "العربية"
-
-msgid "Armenian"
-msgstr "الأرمينية"
-
-msgid "Bulgarian"
-msgstr "البلغارية"
-
-msgid "Chinese Simplified"
-msgstr "الصينية المبسطة"
-
-msgid "Chinese Traditional"
-msgstr "الصينية التقليدية"
-
-msgid "Croatian"
-msgstr "الكرواتية"
-
-msgid "Czech"
-msgstr "التشيكية"
-
-msgid "Dutch"
-msgstr "الهولاندية"
-
-msgid "Finnish"
-msgstr "الفنلندية"
-
-msgid "French"
-msgstr "الفرنسية"
-
-msgid "German"
-msgstr "الألمانية"
-
-msgid "Greek"
-msgstr "اليونانية"
-
-msgid "Hindi India"
-msgstr "الهندية"
-
-msgid "Hungarian"
-msgstr "الهنغاريه"
-
-msgid "Italian"
-msgstr "الإيطالية"
-
-msgid "Japanese"
-msgstr "اليبانية"
-
-msgid "Kazakh"
-msgstr "الكازاخستانية"
-
-msgid "Kazakh (Latin)"
-msgstr "الكازاخستانية (لاتينيه)"
-
-msgid "Korean"
-msgstr "الكورية"
-
-msgid "Lithuanian"
-msgstr "الليتوانية"
-
-msgid "Persian"
-msgstr "الفارسية"
-
-msgid "Polish"
-msgstr "البولندية"
-
-msgid "Portuguese"
-msgstr "البرتغالية"
-
-msgid "Portuguese Brazil"
-msgstr "الإسبانية(البرازيل)"
-
-msgid "Romanian"
-msgstr "الرومانية"
-
-msgid "Russian"
-msgstr "الروسية"
-
-msgid "Slovak"
-msgstr "السلوفاكية"
-
-msgid "Slovenian"
-msgstr "السلوفينية"
-
-msgid "Spanish"
-msgstr "الإسبانية"
-
-msgid "Swedish"
-msgstr "السويدية"
-
-msgid "Tamil"
-msgstr "التاميلية"
-
-msgid "Turkish"
-msgstr "التركية"
-
-msgid "Ukrainian"
-msgstr "الأكرانية"
-
-msgid "Start in CherryTree"
-msgstr "بدء في تشيري تري"
-
-msgid "New Document"
-msgstr "مستند جديد"
-
-msgid "Open File"
-msgstr "فتح ملف"
-
-msgid "Open Folder"
-msgstr "فتح مجلد"
-
-msgid "Create a new document or open an existing one."
-msgstr "إنشاء مستند جديد أو فتح مستند موجود."
-
-msgid "Don't show again"
-msgstr "لا تظهر مجددًا"
-
-msgid "Recent Documents"
-msgstr "المستندات الأخيرة"
-
-msgid "Name"
-msgstr "الاسم"
-
-msgid "Path"
-msgstr "المسار"
-
-msgid "Open Selected"
-msgstr "فتح المحدد"
-
-msgid "Handle the Bookmarks List"
-msgstr "مقبض قائمة الإشارات المرجعية"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "نقل الإشارة المرجعية المحددة للأعلى"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "نقل الإشارة المرجعية المحددة للأسفل"
-
-msgid "Remove the Selected Bookmark"
-msgstr "حذف الإشارة المرجعية المحددة"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "فرز الإشارات المرجعية تنازليًا"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "فرز الإشارات المرجعية تصاعديا"
-
-msgid "Choose Storage Type"
-msgstr "إختر نوع التخزين"
-
-msgid "Single SQLite File"
-msgstr "ملف SQLite واحد"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "ملف SQLite واحد، مشفر بـ 7-zip ومحمي بكلمة مرور"
-
-msgid "Single XML File"
-msgstr "ملف XML واحد"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "ملف XML واحد، مشفر بـ 7-zip ومحمي بكلمة مرور"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "ملفات متعددة في بنية مجلدات هرمية"
-
-msgid "Storage Type"
-msgstr "نوع التخزين"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"يحفظ البرنامج المستند في أرشيف 7zip مشفر. عند عرض المستند أو تحريره، يقوم "
-"البرنامج باستخراج الأرشيف المشفر إلى مجلد مؤقت ، ويعمل على النسخة غير "
-"المشفرة. عند الإغلاق، يتم حذف النسخة غير المشفرة من الدليل المؤقت. يرجى "
-"الإنتباه أنه في حالة تعطل التطبيق أو النظام، سيظل المستند غير المشفر في "
-"المجلد المؤقت."
 
-msgid "Enter the New Password Twice"
-msgstr "أدخل كلمة المرور مرتين"
-
-msgid "Autosave Every"
-msgstr "حفظ تلقائي كل"
-
-msgid "Minutes"
-msgstr "دقيقة"
-
-msgid "The Password Fields Must be Filled."
-msgstr "يجب ملء حقول كلمة المرور."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "كلمتا المرور المُدرجتان غير متطابقتين."
-
-msgid "Warning"
-msgstr "تحذير"
-
-msgid "Discard"
-msgstr "تجاهل"
-
-msgid "Save"
-msgstr "حفظ"
-
-msgid "The Current Document was Updated."
-msgstr "تم تحديث الملف."
-
-msgid "Do you want to Save the Changes?"
-msgstr "هل تريد حفظ التغييرات؟"
-
-msgid "Execute"
-msgstr "نفّذ"
-
-msgid "Do you want to Execute the Code?"
-msgstr "هل تريد تنفيذ النص البرمجي؟"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "طلب التأكيد قبل تنفيذ الكود"
-
-msgid "Use Internal Terminal"
-msgstr "استخدام المحطه الداخلية"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
-msgstr "تطبيق لتدوين وتسجيل الملاحظات بشكل هرمي, ذو خصائص و إضافات متنوعة"
-
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "The documents to open"
 msgstr ""
-"\n"
-"هذا البرنامج هو برنامج مجاني, يمكنك إعادة تعديله وتوزيعه\n"
-"بموجب شروط رخصة GNU للبرمجيات الحرة والمفتوحة المصدر,\n"
-"\n"
-"تمت كتابة وتوزيع البرنامج على أمل يكون مفيدا لكل المستخدمين على حد سواء, "
-"وبدون أي ضمانات. كما ننوه أن هذا البرنامج يأتي مع نسخة من رخصة \n"
-"GNU العمومية المتاحة للعامة. \n"
-"إذا لم تتلقى رخصتك أرسل رسالة إلى مكتب البرمجيات الحرة... شارع فرانكلين 51, "
-"الطابق الخامس, بوسطن, MA 02110-1301, USA.\n"
 
-msgid "About CherryTree"
+msgid "About Morello"
 msgstr "عن البرنامج"
 
-msgid "Tree Summary Information"
-msgstr "ملخص معلومات الشجرة الأم"
+msgid "A Hierarchical Note Taking Application"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "عدد أفرع النص المنسق"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "عدد أفرع النص العادي"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "عدد الأفرع البرمجية"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "عدد الصور"
+msgid "License"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "عدد خانات النصوص البرمجية"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "عدد الملفات المضمنة"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "عدد الجداول"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "عدد خانات النصوص البرمجية"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Anchors"
-msgstr "عدد المراسي"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of Shared Nodes / Groups"
-msgstr "عدد الأفرع البرمجية \\ المجموعات"
-
-msgid "Latex Text"
-msgstr "نص \"latex\""
-
-msgid "Image Size dpi"
-msgstr "حجم الصورة dpi"
-
-msgid "Tutorial"
-msgstr "الدليل التعليمي"
-
-msgid "Reference"
-msgstr "مرجع"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "دليل تعليمي لرياضيات ومعادلات LaTeX"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "مرجع رموز رياضيات LaTeX"
+msgid "Pick a Color"
+msgstr "إختر لون"
 
 msgid "Image Properties"
 msgstr "خصائص الصورة"
@@ -690,35 +419,95 @@ msgstr "قلب أفقيًا"
 msgid "Flip Vertically"
 msgstr "قلب رأسيًا"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "عرض"
 
 msgid "Height"
 msgstr "طول"
 
-msgid "Plain Text"
-msgstr "نص عادي"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "تسليط الضوء التلقائي على بناء الجملة"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "نوع"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "بكسل"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "نص \"latex\""
+
+msgid "Tutorial"
+msgstr "الدليل التعليمي"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "دليل تعليمي لرياضيات ومعادلات LaTeX"
+
+msgid "Reference"
+msgstr "مرجع"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "مرجع رموز رياضيات LaTeX"
+
+msgid "Image Size dpi"
+msgstr "حجم الصورة dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "الحجم"
 
-msgid "Show Line Numbers"
-msgstr "إظهار أرقام الأسطر"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "تسليط الضوء على الأقواس المتطابقة"
+msgid "Name"
+msgstr "الاسم"
 
-msgid "Options"
-msgstr "خيارات"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "إدراج  جذول"
 
 msgid "Rows"
 msgstr "صفوف"
@@ -726,20 +515,86 @@ msgstr "صفوف"
 msgid "Columns"
 msgstr "الأعمدة"
 
-msgid "Default Width"
-msgstr "Default Width"
+msgid "Min Width"
+msgstr ""
 
-msgid "Table Size"
-msgstr "حجم الجدول"
-
-msgid "Column Properties"
-msgstr "خصائص العمود"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "واجهة خفيفة (أسرع بكثير للجداول الكبيرة)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "الاستيراد من ملف CSV"
+
+msgid "Edit Table Properties"
+msgstr "تعديل خصائص الجدول"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "الجدول"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "يمين"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "مسح"
@@ -747,38 +602,77 @@ msgstr "مسح"
 msgid "Reset"
 msgstr "إعادة تعيين"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"تم تخطي فرع واحد على الأقل بسبب الاستثناءات المحددة في خصائص الفرع.\n"
+"لمسح جميع الاستثناءات، استخدم القائمة:\n"
+"بحث -> مسح جميع الاستثناءات من البحث"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "إسم الفرع"
+
+msgid "Line"
+msgstr "سطر"
+
+msgid "Line Content"
+msgstr "محتوى السطر"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "استبدال في _كل الفروع"
+
+msgid "Replace in Current Node"
+msgstr "إستبدال في المجلد الحالي"
+
+msgid "Search in Multiple Nodes"
+msgstr "البحث في كل الفروع"
+
+msgid "Search in Current Node"
+msgstr "بحث في المجلد الحالي"
+
 msgid "Search for"
 msgstr "البحث عن"
 
 msgid "Replace with"
 msgstr "استبدال ب"
 
-msgid "Replace in Link Targets"
-msgstr "الاستبدال في وجهات الروابط"
-
-msgid "Replace options"
-msgstr "خيارات الاستبدال"
+msgid "Search options"
+msgstr "خيارات البحث"
 
 msgid "Match Case"
 msgstr "طابق الحالات"
 
-msgid "Regular Expression"
-msgstr "تعبير عادي"
-
 msgid "Online Manual"
 msgstr "طريقة الإستخدام"
-
-msgid "Accent Insensitive"
-msgstr "غير حساس للتشكيل"
-
-msgid "Override Exclusions"
-msgstr "تجاوز الاستثناءات"
 
 msgid "Whole Word"
 msgstr "الكلمة بالكامل"
 
 msgid "Start Word"
 msgstr "بداية الكلمة"
+
+msgid "Accent Insensitive"
+msgstr "غير حساس للتشكيل"
+
+msgid "Override Exclusions"
+msgstr "تجاوز الاستثناءات"
 
 msgid "More Words, Exact Match"
 msgstr "كلمات أكثر، تطابق دقيق"
@@ -804,6 +698,9 @@ msgstr "الأول من الاختيار"
 msgid "First in All Range"
 msgstr "الأول من كل بعد"
 
+msgid "Time filter"
+msgstr "فلترة بالتوقيت"
+
 msgid "Node Created After"
 msgstr "تم إنشاء الفرع بعد"
 
@@ -816,8 +713,8 @@ msgstr "تم تعديل الفرع بعد"
 msgid "Node Modified Before"
 msgstr "تم تعديل الفرع قبل"
 
-msgid "Time filter"
-msgstr "فلترة بالتوقيت"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "محتوى الفرع"
@@ -825,14 +722,17 @@ msgstr "محتوى الفرع"
 msgid "Node Name and Tags"
 msgstr "اسم الفرع والكلمات المفتاحية"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "الفرع المحدد وأغصانه فقط"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "إظهار مربع البحث/استبدال الحوار"
 
-msgid "Search options"
-msgstr "خيارات البحث"
+msgid "Replace in Link Targets"
+msgstr "الاستبدال في وجهات الروابط"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -841,37 +741,22 @@ msgstr ""
 "حقل الاستبدال فارغ: سيتم حذف جميع التكرارات الموجودة.\n"
 "هل تريد المتابعة؟"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"تم تخطي فرع واحد على الأقل بسبب الاستثناءات المحددة في خصائص الفرع.\n"
-"لمسح جميع الاستثناءات، استخدم القائمة:\n"
-"بحث -> مسح جميع الاستثناءات من البحث"
+msgid "Matches"
+msgstr "مطابقة"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "لم يتم العثور على النمط '%s'"
+
+msgid "Close"
+msgstr "إغلاق"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "إخفاء (إسترجاع '%s')"
 
-msgid "Node Name"
-msgstr "إسم الفرع"
-
-msgid "Line"
-msgstr "سطر"
-
-msgid "Line Content"
-msgstr "محتوى السطر"
-
-msgid "Hide"
-msgstr "إخفاء"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "كرر أخر بحث/استبدال"
-
-msgid "Close"
-msgstr "إغلاق"
 
 msgid "Find Previous"
 msgstr "البحث عن السابق"
@@ -885,44 +770,79 @@ msgstr "إستبدال"
 msgid "Undo"
 msgstr "عودة"
 
-msgid "Remove"
-msgstr "إزالة"
-
-msgid "Remove User Colour from Palette"
-msgstr "إزالة لون المستخدم من اللوحة"
-
-msgid "Colour"
-msgstr "اللون"
-
-msgid "More"
-msgstr "المزيد"
-
-msgid "Less"
-msgstr "أقل"
-
 msgid "Question"
 msgstr "سؤال"
 
 msgid "Info"
 msgstr "معلومات"
 
+msgid "Warning"
+msgstr "تحذير"
+
 msgid "Error"
 msgstr "خطأ"
 
+msgid "The Current Document was Updated."
+msgstr "تم تحديث الملف."
+
+msgid "Do you want to Save the Changes?"
+msgstr "هل تريد حفظ التغييرات؟"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "يجب ملء حقول كلمة المرور."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "كلمتا المرور المُدرجتان غير متطابقتين."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "اختر ملف"
-
-msgid "Open"
-msgstr "فتح"
 
 msgid "Select Folder"
 msgstr "حدد مجلد"
 
 msgid "Save File as"
 msgstr "حفظ الملف ك"
-
-msgid "Save To Folder"
-msgstr "حفظ إلى مجلد"
 
 msgid "To WebSite"
 msgstr "توجيه إلى موقع"
@@ -939,21 +859,54 @@ msgstr "توجيه إلى فرع"
 msgid "Anchor Name (optional)"
 msgstr "اسم المرساة (اختياري)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "لا توجد نقاط ارتساء في الفرع المحدد."
 
 msgid "Choose Existing Anchor"
 msgstr "اختر المرساة الحالية"
 
-msgid "Anchor Name"
-msgstr "إسم المرساة"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "لم يتم إيجاد '%s' النمط"
 
+msgid "Command Palette"
+msgstr "لوحة القيادة"
+
+msgid "Quick Node Selection"
+msgstr "اختيار الفرع بسرعة"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "المسار"
+
 msgid "Bold"
 msgstr "عريض"
+
+msgid "Italic"
+msgstr "مائل"
+
+msgid "Underline"
+msgstr "تسطير"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "إستخدام اللون المحدد"
@@ -961,17 +914,14 @@ msgstr "إستخدام اللون المحدد"
 msgid "Use Selected Icon"
 msgstr "إستخدام الأيقونة المحددة"
 
-msgid "Rich Text"
-msgstr "النص الغني"
-
-msgid "Node Type"
-msgstr "نوع الفرع"
+msgid "Select Node Icon"
+msgstr "إختر أيقونة الفرع"
 
 msgid "Tags for Searching"
 msgstr "كلمات دلالية للبحث"
 
-msgid "Exclude from Searches"
-msgstr "استبعاد من عمليات البحث"
+msgid "Choose Existing Tag"
+msgstr "كلمة دلالية موجودة من قبل"
 
 msgid "This Node"
 msgstr "هذا الفرع"
@@ -979,26 +929,42 @@ msgstr "هذا الفرع"
 msgid "The Subnodes"
 msgstr "الفرع المضمن"
 
+msgid "Exclude from Searches"
+msgstr "استبعاد من عمليات البحث"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "محمي ضد الكتابة"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "هويه فريده"
 
-msgid "Shared Nodes Group"
-msgstr "مجموعة الافرع المشتركة"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "كلمة دلالية موجودة من قبل"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "إسم الكلمة الدلالية"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "إختر أيقونة الفرع"
-
-msgid "Pick a Color"
-msgstr "إختر لون"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "الأفرع ذات صلة"
@@ -1027,8 +993,179 @@ msgstr "فرع جديد في صفحة جديدة"
 msgid "Single File"
 msgstr "ملف واحد"
 
+msgid "Tree Summary Information"
+msgstr "ملخص معلومات الشجرة الأم"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "عدد الصور"
+
+msgid "Number of LatexBoxes"
+msgstr "عدد خانات النصوص البرمجية"
+
+msgid "Number of Embedded Files"
+msgstr "عدد الملفات المضمنة"
+
+msgid "Number of Tables"
+msgstr "عدد الجداول"
+
+msgid "Number of Anchors"
+msgstr "عدد المراسي"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "مقياس"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "فهرس"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "تحذير: تم تقليل صورة واحدة أو أكثر لدخول الصفحة!"
@@ -1064,39 +1201,27 @@ msgstr "تعذر الوصول إلى البرنامج القابل للتنفي�
 msgid "Downloading"
 msgstr "يتم التحميل"
 
+msgid "HTML Document"
+msgstr "مستند HTML"
+
+msgid "Markdown Document"
+msgstr "مستند Markdown"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "حذف من القائمة"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "المسار %s غير موجود"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "فتح أخر وثيقة"
-
-msgid "_Hide"
-msgstr "_إخفاء"
-
-msgid "_Quit"
-msgstr "_إغلاق"
-
-msgid "Hide the Window"
-msgstr "إخفاء النافدة"
-
-msgid "Quit the Application"
-msgstr "الخروج من البرنامج"
-
-msgid "Spell Check"
-msgstr "التدقيق الإملائي"
-
-msgid "Word Count"
-msgstr "عدد الكلمات"
-
-msgid "Date Created"
-msgstr "تاريخ إنشاء الملف"
-
-msgid "Date Modified"
-msgstr "تاريخ تعديل الملف"
-
-msgid "Subnodes"
-msgstr "الأغصان الفرعية"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1106,20 +1231,29 @@ msgstr "لم يتم تنفيذ أي تنسيق نصي سابق أثناء هذه
 msgid "The Source Tree Node is No Longer Available."
 msgstr "فرع شجرة المصدر لم تعد متاحة."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "إظهار/إخفاء _شريط الأدوات:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" ليس ملف تشيري تري"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"خطأ في تحليل مسار :\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "هل تريد فتح آخر نسخة احتياطية؟"
@@ -1131,11 +1265,24 @@ msgstr "فشل في التحميل من بيانات النسخة الاحتيا
 msgid "No node named '%s' found."
 msgstr "لم ييتم إيجاد أي مرساة باسم '%s'."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "تم إنشاء الملفات المؤقتة وفتحها باستخدام تطبيقات خارجية."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "قم بإنهاء التطبيقات الخارجية قبل الخروج من CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "قم بإنهاء التطبيقات الخارجية قبل الخروج من Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "هل قمت بإنهاء التطبيقات الخارجية؟"
@@ -1147,26 +1294,12 @@ msgstr "لا يمكن الحفظ: \"%s\" للقراءة فقط"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "تم إعادة تحميل المستند بعد التحديث الخارجي لملف *CT."
 
-msgid "Copy Selection or All"
-msgstr "نسخ الاختيار أو الكل"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "لصق"
-
-msgid "Menu"
-msgstr "القائمة"
-
-msgid "Remove from list"
-msgstr "حذف من القائمة"
-
-msgid "No recent documents"
-msgstr "لا توجد مستندات حديثة"
-
-msgid "Bookmarks"
-msgstr "إشارات مرجعية"
-
-msgid "No bookmarks"
-msgstr "لا توجد إشارات مرجعية"
+msgid "Toolbar"
+msgstr "شريط الأدوات"
 
 msgid "_File"
 msgstr "_ملف"
@@ -1192,9 +1325,6 @@ msgstr "_بحث"
 msgid "_View"
 msgstr "_رؤية"
 
-msgid "_Bookmarks"
-msgstr "_إشارات مرجعية"
-
 msgid "_Help"
 msgstr "_مساعدة"
 
@@ -1204,11 +1334,11 @@ msgstr "إدراج فرع ال_تاريخ"
 msgid "Node _Move"
 msgstr "_نقل الفرع"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "سرد ال_فروع"
-
-msgid "B_ookmarks"
-msgstr "إ_شارات مرجعية"
 
 msgid "_Import"
 msgstr "_إستيراد"
@@ -1221,6 +1351,9 @@ msgstr "_خصائص"
 
 msgid "_Recent Documents"
 msgstr "_الملفات الأخيرة"
+
+msgid "Open a Recent Morello Document"
+msgstr "فتح أخر وثيقة"
 
 msgid "C_hange Case"
 msgstr "تغيير الحالة"
@@ -1249,11 +1382,14 @@ msgstr "_إستبدال"
 msgid "Ro_w"
 msgstr "ص_ف"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "_صف"
+
 msgid "_Table"
 msgstr "_الجدول"
-
-msgid "_CodeBox"
-msgstr "_ق_ص خانة النص البرمجي"
 
 msgid "File"
 msgstr "ملف"
@@ -1261,19 +1397,13 @@ msgstr "ملف"
 msgid "_New Instance..."
 msgstr "_نافدة جديدة..."
 
-msgid "Start a New Instance of CherryTree"
+msgid "Start a New Instance of Morello"
 msgstr "فتح نافدة جديدة من البرنامج"
 
 msgid "_Open File..."
 msgstr "_فتح ملف..."
 
-msgid "Open a CherryTree File"
-msgstr "فتح ملف تشيري تري"
-
-msgid "Open Fo_lder..."
-msgstr "_فتح مجلد..."
-
-msgid "Open a CherryTree Folder"
+msgid "Open a Morello File"
 msgstr "فتح ملف تشيري تري"
 
 msgid "_Save"
@@ -1330,10 +1460,10 @@ msgstr "_مسار المستند إلى الحافظة"
 msgid "Copy Document Path to Clipboard"
 msgstr "نسخ مسار المستند إلى الحافظة"
 
-msgid "E_xit CherryTree"
-msgstr "إغلا_ق البرنامج"
+msgid "_Quit"
+msgstr "_إغلاق"
 
-msgid "Exit from CherryTree"
+msgid "Quit the Application"
 msgstr "الخروج من البرنامج"
 
 msgid "Edit/Insert"
@@ -1369,9 +1499,6 @@ msgstr "إدراج _جدول..."
 msgid "Insert a Table"
 msgstr "إدراح جدول"
 
-msgid "Insert _CodeBox..."
-msgstr "إدراج خانة _نص برمجي..."
-
 msgid "Insert _File..."
 msgstr "إدراج _ملف..."
 
@@ -1389,6 +1516,18 @@ msgstr "إدراج _مرساة..."
 
 msgid "Insert an Anchor"
 msgstr "إدراج مرساة"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "إدراج جدول _محتوى وأزرار طي العناوين..."
@@ -1408,11 +1547,14 @@ msgstr "إدراج أحرف _خاصة..."
 msgid "Insert a Special Character"
 msgstr "إدراج أحرف خاصة"
 
-msgid "Insert _Horizontal Rule"
-msgstr "إدراج _سطر أفقي"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "إدراج سطر أفقي"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "خفض حالة التحديد/للكلمة"
@@ -1431,6 +1573,21 @@ msgstr "تبديل حالة التحديد/الكلمة"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "تبديل حالة التحديد/الكلمة الأساسية"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "لصق"
 
 msgid "Cu_t as Plain Text"
 msgstr "ق_ص كنص عادي"
@@ -1609,6 +1766,24 @@ msgstr "رتب الصفوف _تصاعديًا"
 msgid "Sort all the Rows Ascending"
 msgstr "رتب كل الصفوف تصاعديًا"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "_تعديل خصائص الجدول..."
 
@@ -1620,78 +1795,6 @@ msgstr "_تصدير الجدول..."
 
 msgid "Export Table as CSV File"
 msgstr "تصدير الجدول بصيغة CSV"
-
-msgid "Change CodeBox _Properties..."
-msgstr "تغيير _خصائص خانة النص البرمجي..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "تعديل خصائص خانة النص البرمجي"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "تحميل المحتوى من ملف نصي..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "تحميل محتوى خانة النص البرمجي من ملف نصي"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "_حفظ خانة النص البرمجي إلى ملف نص عادي..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "حفظ محتوى خانة النص البرمجي إلى ملف نص"
-
-msgid "C_ut CodeBox"
-msgstr "ق_ص خانة النص البرمجي"
-
-msgid "Cut the Selected CodeBox"
-msgstr "قص خانة النص البرمجي"
-
-msgid "_Copy CodeBox"
-msgstr "_نسخ خانة النص البرمجي"
-
-msgid "Copy the Selected CodeBox"
-msgstr "نسخ خانة النص البرمجي"
-
-msgid "_Copy CodeBox Content"
-msgstr "_نسخ محتويات النص البرمجي"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "نسخ محتويات النص البرمجي الذي اخترته"
-
-msgid "_Delete CodeBox"
-msgstr "_حذف خانة النص البرمجي"
-
-msgid "Delete the Selected CodeBox"
-msgstr "حذف خانة النص البرمجي المحددة"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "حذف خانة النص البرمجي مع _إبقاء المحتوى"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "حذف خانة النص البرمجي مع ترك محتوى الخانة"
-
-msgid "Increase CodeBox Width"
-msgstr "زيادة عرض خانة النص البرمجي"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "قم بزيادة عرض خانة النص البرمجي"
-
-msgid "Decrease CodeBox Width"
-msgstr "تصغير عرض خانة النص البرمجي"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "قم تصغير عرض خانة النص البرمجي"
-
-msgid "Increase CodeBox Height"
-msgstr "زيادة ارتفاع خانة النص البرمجي"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "قم بزيادة ارتفاع خانة النص البرمجي"
-
-msgid "Decrease CodeBox Height"
-msgstr "تصغير ارتفاع خانة النص البرمجي"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "قم بتصغير ارتفاع خانة النص البرمجي"
 
 msgid "Format"
 msgstr "صيغة"
@@ -1713,6 +1816,12 @@ msgstr "_إزالة التنسيق"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "إزالة التنسيق من النص المحدد"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "لون _النص في المقدمة"
@@ -1885,41 +1994,26 @@ msgstr "تفعيل/تعطيل خاصية _ الإملاء"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "تمكين/تعطيل التدقيق الإملائي"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "تفعيل/تعطيل وضع _VIM"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "تمكين/تعطيل وضع VIM"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "زيادة مساحة ال_شريط"
-
-msgid "Strip Trailing Spaces"
-msgstr "زيادة مساحة الشريط"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "_استبدال ب"
-
-msgid "Replace Tabs with Spaces"
-msgstr "استبدال علامة التبويب ب مساحة"
-
 msgid "_Command Palette..."
 msgstr "_لوحة القيادة..."
 
-msgid "Command Palette"
-msgstr "لوحة القيادة"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "_تنفيد الكود"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "تنفيد الكود في النص البرمجي المضمن او الفرع"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "تنفيذ سطر الكود أو الاختيار"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "تنفيذ الكود من السطر الحالي أو النص المختار"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "الشجرة الأم"
@@ -1960,12 +2054,6 @@ msgstr "كرر الفرع _مع أغصانه"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "كرر الفرع المحدد مع أغصانه"
 
-msgid "_Create Shared Node"
-msgstr "إنشاء فرع مشترك"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "إنشاء فرع جديدة تشترك في نفس البيانات الموجودة في الفرع  المحدد"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "نسخ الفرع _مع أغصانه"
 
@@ -1992,21 +2080,6 @@ msgid ""
 "Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr "إدراج فرع بالتسلسل الهرمي سنة/شهر/يوم لليوم تحت الفرع المختار"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "إدراج فرع ال_غد تحت جذر الشجرة"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr "إدراج فرع بالتسلسل الهرمي سنة/شهر/يوم للغد تحت جذر الشجرة"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "إدراج عقدة الغد تحت الفرع المختار"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr "إدراج فرع بالتسلسل الهرمي سنة/شهر/يوم للغد تحت الفرع المختار"
-
 msgid "C_hange Node Properties..."
 msgstr "تغيير _خصائص الفرع..."
 
@@ -2019,34 +2092,41 @@ msgstr "تفعيل وضع _القراءة فقط"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "تفعيل وضع القراءة فقط في الفرع المحدد"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "نس_خ الرابط إلى الفرع"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "انسخ رابط الفرع المحدد إلى الحافظة"
 
-msgid "Children _Inherit Syntax"
-msgstr "تبني خصائص نص الشجرة الأم"
+msgid "_Browse Tags..."
+msgstr ""
 
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
-msgstr "تغيير خصائص النص في الفرع المحدد إلى الخصائص الخاصة بالشجرة الأم"
-
-msgid "_Handle Bookmarks..."
-msgstr "_مقبض الإشارات المرجعية..."
-
-msgid "Add to Boo_kmarks"
-msgstr "إضافة إلى القائمة _المرجعية"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "إضافة الفرع الحالي إلى القائمة المرجعية"
-
-msgid "Remove from Boo_kmarks"
-msgstr "حذف من الإشارات _المرجعية"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "حذف الفرع الحالي من القائمة المرجعية"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "تو_سيع الفروع"
@@ -2126,9 +2206,6 @@ msgstr "بحث/إستبدال"
 msgid "_Quick Node Selection..."
 msgstr "_اختيار الفرع بسرعة..."
 
-msgid "Quick Node Selection"
-msgstr "اختيار الفرع بسرعة"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "ابحث في أسماء _الفروع و الكلمات المفتاحية..."
 
@@ -2195,17 +2272,11 @@ msgstr "إظهار/إخفاء مستكشف الأشجار"
 msgid "Toggle Show/Hide Tree"
 msgstr "تبديل إظهار/إخفاء الشجرة"
 
-msgid "Show/Hide Te_rminal"
-msgstr "إظهار/إخفاء المح_طه"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "تبديل إظهار/إخفاء المحطه"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "تبديل _التركيز على محطه/نص"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "تبديل التركيز بين المحطه والنص"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "إظهار/إخفاء _شريط الأدوات"
@@ -2231,12 +2302,6 @@ msgstr "إظهار/إخفاء أسطر الفرع في الغصن"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "تفعيل إظهار/إخفاء رأس اسم الفرع"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "إظهار / إخفاء عنوان الفرع"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "تبديل إظهار/إخفاء رأس اسم الفرع"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "تبديل _التركيز على شجرة/نص"
 
@@ -2255,62 +2320,20 @@ msgstr "_تصغير حجم رموز شريط الأدوات"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "تصغير حجم رموز شريط الأدوات"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "المزيد من آخر الفروع _المزورة على رأس اسم الفرع"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "زيادة عدد الفروع الأخيرة المزورة على رأس اسم الفرع"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "_تقليل آخر الفروع المزورة على رأس اسم الفرع"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "تقليل عدد الفروع الأخيرة المزورة على رأس اسم الفرع"
-
 msgid "Full Screen _On/Off"
 msgstr "ملئ الشاشة تشغيل/إيقاف"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "تبديل ملء الشاشة تفعيل/إيقاف"
 
-msgid "_Always On Top On/Off"
-msgstr "_دائمًا في الأعلى تفعيل/إيقاف"
-
-msgid "Always On Top On/Off"
-msgstr "دائمًا في الأعلى تفعيل/إيقاف"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "إيقاف شريط القائمة في_ شريط العنوان"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "عدم وضع شريط القوائم في شريط العنوان"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "تفعيل شريط القائمة في_ شريط العنوان"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "وضع شريط القائمة في شريط العنوان"
-
 msgid "Import"
 msgstr "إستيراد"
 
-msgid "From _CherryTree File"
-msgstr "من ملف _CherryTree"
+msgid "From _Morello File"
+msgstr "من ملف _Morello"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "إضافة ملف CherryTree إلى الشجرة الحالية"
-
-msgid "From _CherryTree Folder"
-msgstr "من مجلد تشيري تري"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "إضافة فرع من مجلد تشيري تري إلى الشجرة الحالية"
-
-msgid "From _Indented List File"
-msgstr "من ملف قائمة مُبوَّبة"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "إضافة فرع من ملف قائمة مُبوَّبة إلى الشجرة الحالية"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "إضافة ملف Morello إلى الشجرة الحالية"
 
 msgid "From _Plain Text File"
 msgstr "من ملف نص عادي"
@@ -2348,60 +2371,6 @@ msgstr "من _مجلد ملفات Markdown"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "إضافة فروع من مجلد Markdown Files إلى الشجرة الحالية"
 
-msgid "From _Gnote Folder"
-msgstr "من مجلد _Gnote"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "أضف فروع مجلد Gnote إلى الشجرة الحالية"
-
-msgid "From _KeepNote Folder"
-msgstr "من مجلد _keepNote"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "أضف فروع مجلد KeepNote إلى الشجرة الحالية"
-
-msgid "From _Leo File"
-msgstr "من ملف _Leo"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "أضف فروع ملف Leo إلى الشجرة الحالية"
-
-msgid "From _Mempad File"
-msgstr "من ملف _Mempad"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "أضف فروع ملف Memepad إلى الشجرة الحالية"
-
-msgid "From _NoteCase HTML File"
-msgstr "من ملف NoteCase_ HTML"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "إضافة فروع ملف NoteCase HTML إلى الشجرة الحالية"
-
-msgid "From _RedNotebook HTML File"
-msgstr "من ملف RedNotebook HTML"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "إضافة فروع ملف RedNotebook HTML إلى الشجرة الحالية"
-
-msgid "From T_omboy Folder"
-msgstr "من مجلد T_omboy"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "أضف فروع من مجلد Tomboy إلى الشجرة الحالية"
-
-msgid "From T_reepad Lite File"
-msgstr "من ملف T_reepad Lite"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "إضافة فروع ملف Treepad Lite إلى الشجرة الحالية"
-
-msgid "From _Zim Folder"
-msgstr "من مجلد _Zim"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "أضف فروع مجلد Zim للشجرة الحالية"
-
 msgid "Export"
 msgstr "تصدير"
 
@@ -2423,11 +2392,11 @@ msgstr "تصدير إلى نص_عادي"
 msgid "Export to Plain Text"
 msgstr "تصدير بصيغة نص عادي"
 
-msgid "_Export To CherryTree"
+msgid "_Export To Morello"
 msgstr "_تصدير إلى تشيري تري"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "تصدير إلى ملف أو مجلد تشيري تري"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "مساعدة"
@@ -2441,31 +2410,25 @@ msgstr "التحقق من وجود نسخة أحدث متاحة على الإن�
 msgid "_Website"
 msgstr "موقع الويب"
 
-msgid "Visit CherryTree's Website"
+msgid "Visit Morello's Website"
 msgstr "زيارة موقع تشيري تري الالكتروني"
 
 msgid "_Source Code"
 msgstr "_مصدر الكود"
 
-msgid "Browse CherryTree's Source Code Online"
+msgid "Browse Morello's Source Code Online"
 msgstr "تصفح كود تشيري تري عبر الانترنت"
 
 msgid "_Report a Bug"
 msgstr "_الإبلاغ عن خطأ"
 
-msgid "Report a Bug in CherryTree"
+msgid "Report a Bug in Morello"
 msgstr "الإبلاغ عن خلل في تشيري تري"
-
-msgid "_Donate"
-msgstr "_تبرع"
-
-msgid "Donate to Support CherryTree"
-msgstr "تبرع لدعم تشيري تري"
 
 msgid "Online _Manual"
 msgstr "طريقة _الاستخدام(أونلاين)"
 
-msgid "CherryTree's Online Manual"
+msgid "Morello's Online Manual"
 msgstr "الدليل الالكتروني لتشيري تري"
 
 msgid "_About"
@@ -2570,11 +2533,8 @@ msgstr "_حفظ بصيغة PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "حفظ الصورة المحددة بصيغة PNG"
 
-msgid "_Edit Image..."
-msgstr "_تعديل الصورة..."
-
-msgid "Edit the Selected Image"
-msgstr "تعديل الصورة المحددة"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "ق_ص الصورة"
@@ -2606,11 +2566,11 @@ msgstr "ت_جاهل الرابط"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "تجاهل الرابط المرتبط بالصورة"
 
-msgid "Show/Hide _CherryTree"
-msgstr "إظهار/إخفاء_CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "تبديل إظهار/إخفاء CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "تعديل الرابط الأساسي"
@@ -2636,15 +2596,6 @@ msgstr "_حذف الإرتباط"
 msgid "Delete the Selected Link"
 msgstr "حذف الإرتباط المحدد"
 
-msgid "English"
-msgstr "الإنجليزية"
-
-msgid "Text and Code"
-msgstr "النص والنص البرمجي"
-
-msgid "Plain Text and Code"
-msgstr "نص عادي و نص برمجي"
-
 msgid "Tree Explorer"
 msgstr "تصفح الشجرة"
 
@@ -2654,11 +2605,11 @@ msgstr "المظهر"
 msgid "Interface"
 msgstr "واجهة"
 
-msgid "Links"
-msgstr "روابط"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "شريط الأدوات"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "إختصارات لوحة المفاتيح"
@@ -2666,98 +2617,318 @@ msgstr "إختصارات لوحة المفاتيح"
 msgid "Miscellaneous"
 msgstr "متنوع"
 
-msgid "Monospace"
-msgstr "خط Monospace"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "خط الكود الرمجي"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "سيكون لهذا التغيير تأثير فقط بعد إعادة تشغيل البنامج."
 
-msgid "Terminal Font"
-msgstr "خط المحطه"
+msgid "Spell Check"
+msgstr "التدقيق الإملائي"
 
-msgid "Tree Font"
-msgstr "خط الشجرة الأم"
+msgid "Enable Spell Check"
+msgstr "تفعيل خاصية التدقيق الإملائي"
+
+msgid "Spell Check Language"
+msgstr "لغة التدقيق الإملائي"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "تنسيق الطابع الزمني"
 
 msgid "Reset to Default"
 msgstr "إعادة تعيين إلى الوضع الافتراضي"
 
-msgid "Fonts"
-msgstr "الخط"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "تفعيل ميزة عداد الكلمات"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "إظهار دليل المستند في عنوان النافذة"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "إظهار المسار الكامل في رأس الفرع"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "قائمة الإشارات المرجعية المخصصة في شريط القائمة"
-
-msgid "Menubar in Titlebar"
-msgstr "شريط القائمة في شريط العنوان"
-
-msgid "Toolbar Icons Size"
-msgstr "حجم أيقونات شريط الأدوات"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "آخر فرع تمت زيارته على رأس اسم الفرع"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "الحد الأدنى لحجم مزلاج شريط التمرير (0 = الافتراضي للنظام)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "شريط التمرير يغطي محرر النص"
-
-msgid "System Default"
-msgstr "النظام الافتراضي"
-
-msgid "Yes"
-msgstr "نعم"
-
-msgid "No"
-msgstr "لا"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "تفعيل التلميحات عند التحويم"
-
-msgid "Menus"
-msgstr "القوائم"
-
-msgid "Max Search Results per Page"
-msgstr "الحد الأقصى لنتائج البحث لكل صفحة"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "حفظ سجل البحث/الاستبدال بين الجلسات"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "تفعيل رابط ويب خاص برابط نقر مزدوج"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "تفعيل ملف خاص برابط نقر مزدوج"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "تفعيل مجلد خاص برابط نقر مزدوج"
-
-msgid "Custom Actions"
-msgstr "حركة خاصة"
-
-msgid "Colors"
-msgstr "اللون"
-
-msgid "Double Click for Link Action"
-msgstr "انقر نقرًا مزدوجًا لتنفيذ إجراء الرابط"
-
-msgid "Underline Links"
-msgstr "خط تحت الروابط"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استخدم المسارات النسبية للملفات والمجلدات"
 
-msgid "Anchor Size"
-msgstr "حجم المرسات"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "تفعيل التبديل التلقائي لعلامات التنصيص"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "تفعيل الاستبدال التلقائي للرموز"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "الاستبدال التلقائي للرموز المدعومة"
+
+msgid "Only at the Start of the Line"
+msgstr "فقط عند بداية السطر"
+
+msgid "Default Text Nodes Icons"
+msgstr "أيقونات أفرع النص الإفتراضية"
+
+msgid "Use Different Cherries per Level"
+msgstr "استخدم أنواع مختلفة من الكرز لكل مستوى"
+
+msgid "No Icon"
+msgstr "بدون أيقونة"
+
+msgid "Fonts"
+msgstr "الخط"
+
+msgid "Monospace"
+msgstr "خط Monospace"
+
+msgid "Toolbar Icons Size"
+msgstr "حجم أيقونات شريط الأدوات"
+
+msgid "Saving"
+msgstr "يتم الحفط"
+
+msgid "Autosave Every"
+msgstr "حفظ تلقائي كل"
+
+msgid "Minutes"
+msgstr "دقيقة"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "قم بإنشاء نسخة احتياطية قبل الحفظ"
+
+msgid "Number of Backups to Keep"
+msgstr "عدد النسخ الإحتياطية المراج حفظها"
+
+msgid "Custom Backup Directory"
+msgstr "مجلد نسخ عشوائي"
+
+msgid "Reload Document From Last Session"
+msgstr "إعادة فتح المستند من أخر جلسة تعديل"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "تفعيل سجل التصحيح"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Armenian"
+msgstr "الأرمينية"
+
+msgid "Bulgarian"
+msgstr "البلغارية"
+
+msgid "Chinese Simplified"
+msgstr "الصينية المبسطة"
+
+msgid "Chinese Traditional"
+msgstr "الصينية التقليدية"
+
+msgid "Croatian"
+msgstr "الكرواتية"
+
+msgid "Czech"
+msgstr "التشيكية"
+
+msgid "Dutch"
+msgstr "الهولاندية"
+
+msgid "English"
+msgstr "الإنجليزية"
+
+msgid "Persian"
+msgstr "الفارسية"
+
+msgid "Finnish"
+msgstr "الفنلندية"
+
+msgid "French"
+msgstr "الفرنسية"
+
+msgid "German"
+msgstr "الألمانية"
+
+msgid "Greek"
+msgstr "اليونانية"
+
+msgid "Hindi India"
+msgstr "الهندية"
+
+msgid "Hungarian"
+msgstr "الهنغاريه"
+
+msgid "Italian"
+msgstr "الإيطالية"
+
+msgid "Japanese"
+msgstr "اليبانية"
+
+msgid "Kazakh"
+msgstr "الكازاخستانية"
+
+msgid "Kazakh (Latin)"
+msgstr "الكازاخستانية (لاتينيه)"
+
+msgid "Korean"
+msgstr "الكورية"
+
+msgid "Lithuanian"
+msgstr "الليتوانية"
+
+msgid "Polish"
+msgstr "البولندية"
+
+msgid "Portuguese"
+msgstr "البرتغالية"
+
+msgid "Portuguese Brazil"
+msgstr "الإسبانية(البرازيل)"
+
+msgid "Romanian"
+msgstr "الرومانية"
+
+msgid "Russian"
+msgstr "الروسية"
+
+msgid "Slovak"
+msgstr "السلوفاكية"
+
+msgid "Slovenian"
+msgstr "السلوفينية"
+
+msgid "Spanish"
+msgstr "الإسبانية"
+
+msgid "Swedish"
+msgstr "السويدية"
+
+msgid "Tamil"
+msgstr "التاميلية"
+
+msgid "Turkish"
+msgstr "التركية"
+
+msgid "Ukrainian"
+msgstr "الأكرانية"
+
+msgid "System Default"
+msgstr "النظام الافتراضي"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "هل أنت متأكد من رغبتك في العودة إلى الوضع الإفتراضي؟"
+
+msgid "Scalable Tags"
+msgstr "علامات قابلة للتحجيم"
+
+msgid "Text Color Foreground"
+msgstr "لون النص في المقدمة"
+
+msgid "Text Color Background"
+msgstr "خلفية لون النص"
+
+msgid "Small"
+msgstr "صغير"
+
+msgid "Light Background, Dark Text"
+msgstr "خلفية فاتحة, نص غامق"
+
+msgid "Dark Background, Light Text"
+msgstr "خلفية غامقة, نص فاتح"
+
+msgid "Custom Background"
+msgstr "تخصيص الخلفية"
+
+msgid "Selection Background"
+msgstr "الخلفية المحددة"
+
+msgid "Selection Foreground"
+msgstr "المقدمة المحددة"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "مظهر الأيقونات"
+
+msgid "Set Light Theme Icons"
+msgstr "استخدام أيقونات فاتحة اللون"
+
+msgid "Set Dark Theme Icons"
+msgstr "استخدام أيقونات غامقة اللون"
+
+msgid "Set Default Icons"
+msgstr "استخدام كأيقونات إفتراضية"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "تعديل إختصارات لوحة المفاتيخ"
+
+msgid "No Keyboard Shortcut"
+msgstr "بدون إختصارات"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "تغيير المحدد"
@@ -2773,89 +2944,29 @@ msgstr "الإجراء الحالي المقترن هو '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "هل تريد أخد الاختصار؟"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "تعديل إختصارات لوحة المفاتيخ"
+msgid "Split Toolbar"
+msgstr "شريط أدوات الانقسام"
 
-msgid "No Keyboard Shortcut"
-msgstr "بدون إختصارات"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "حفظ عند الخروج"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "قم بإنشاء نسخة احتياطية قبل الحفظ"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "عدد النسخ الإحتياطية المراج حفظها"
+msgid "Select Element to Add"
+msgstr "حدد عنصرًا لإضافته"
 
-msgid "Custom Backup Directory"
-msgstr "مجلد نسخ عشوائي"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "تحديد مجلد..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "تخزين ملفات متعددة، استخدام اسم الملف المضمن على القرص"
-
-msgid "Saving"
-msgstr "يتم الحفط"
-
-msgid "Automatically Check for Newer Version"
-msgstr "التحقق التلقائي من التحديثات"
-
-msgid "Reload Document From Last Session"
-msgstr "إعادة فتح المستند من أخر جلسة تعديل"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "إظهار مربع حوار البداية عند عدم تحميل أي مستند"
-
-msgid "Reload After External Update to CT* File"
-msgstr "إعادة التحميل بعد التحديث الخارجي لملف *CT"
-
-msgid "Enable Debug Log"
-msgstr "تفعيل سجل التصحيح"
-
-msgid "Debug Log Directory"
-msgstr "مجلد سجل التصحيح"
-
-msgid "Enable System Tray Docking"
-msgstr "تفعيل أيقونة التطبيق في الخلفية"
-
-msgid "Start Minimized in the System Tray"
-msgstr "تشغيل  التطبيق في الخلفية (أيقونة مصغرة)"
-
-msgid "System Tray"
-msgstr "أيقونة مصغرة"
-
-msgid "Language"
-msgstr "اللغة"
-
-msgid "URL"
-msgstr "عنوان URL"
-
-msgid "Port"
-msgstr "المنفذ"
-
-msgid "Username"
-msgstr "اسم المستخدم"
-
-msgid "Password"
-msgstr "كلمة المرور"
-
-msgid "Proxy"
-msgstr "الوكيل"
-
-msgid "Show White Spaces"
-msgstr "عرض المساحات البيضاء"
-
-msgid "Highlight Current Line"
-msgstr "تسليط الضوء على الخط الحالي"
-
-msgid "Text Editor"
-msgstr "محرر النصوص"
-
-msgid "Internal Terminal Shell"
-msgstr "غلاف المحطه الداخلي"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "إضافة"
@@ -2863,264 +2974,95 @@ msgstr "إضافة"
 msgid "Remove Selected"
 msgstr "حدف المحدد"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "أمر لكل فرع/نوع خانة النص البرمجي"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "امر المحطه"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "تنفيذ الكود"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "حدد عنصرًا لإضافته"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "تفعيل خاصية التدقيق الإملائي"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "لغة التدقيق الإملائي"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "توسيع خانة النص البرمجي تلقائيا"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "النص البرمجي يحتوي على شريط أدوات"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "عتبة عدد خلايا الجدول للواجهة الخفيفة"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "حجم أيقونة الملف المصمن"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "حد حجم الملف المضمن (ميغابايت)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "إظهار اسم الملف أعلى رمز الملف المضمن"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "لا تحدد الكائنات تلقائيًا عند النقر المفرد"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "حل مؤقت للتجمد المتعلق بالحافظة في KDE 6 مع Klipper"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "حد الخطوات غير القابلة للتنفيذ لكل فرع"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "ربط تلقائي لنص CamelCase  إلى الفرع الذي بنفس الإسم"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "ربط عناوين URL تلقائيًا"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "عند النقر 3 مرات, حدد الفقرة ب أكملها"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "تمكين الاستبدال التلقائي (تجريبي)"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "مقياس"
+msgid "Word Count"
+msgstr "عدد الكلمات"
 
-msgid "Italic"
-msgstr "مائل"
+msgid "Date Created"
+msgstr "تاريخ إنشاء الملف"
 
-msgid "Underline"
-msgstr "تسطير"
+msgid "Date Modified"
+msgstr "تاريخ تعديل الملف"
 
-msgid "Text Color Foreground"
-msgstr "لون النص في المقدمة"
+msgid "Subnodes"
+msgstr "الأغصان الفرعية"
 
-msgid "Text Color Background"
-msgstr "خلفية لون النص"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "صغير"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "علامات قابلة للتحجيم"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "أحرف لقائمة نقطية"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "أحرف لقائمة المهام"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "أحرف لمحتوى الجدول"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "أحرف لعلامات تنصيص مزدوجة"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "أحرف لعلامة تنصيص واحدة"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "تفعيل التبديل التلقائي لعلامات التنصيص"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "تفعيل الاستبدال التلقائي للرموز"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "الاستبدال التلقائي للرموز المدعومة"
-
-msgid "Only at the Start of the Line"
-msgstr "فقط عند بداية السطر"
-
-msgid "Tab Width"
-msgstr "علامة تبويب"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "إدراج مساحة بدل علامات التبويب"
-
-msgid "Use Line Wrapping"
-msgstr "استخدام التفاف الأسطر"
-
-msgid "Line Wrapping Indentation"
-msgstr "المسافة البادئة للالتفاف على الخط"
-
-msgid "Enable Automatic Indentation"
-msgstr "تفعيل الحجز التلقائي للمسافة"
-
-msgid "Scroll Beyond Last Line"
-msgstr "انتقل إلى ما بعد السطر الأخير"
-
-msgid "Cursor Blinking"
-msgstr "وميض المؤشر"
-
-msgid "On"
-msgstr "تشغيل"
-
-msgid "Off"
-msgstr "إيقاف"
-
-msgid "Text Margin: Left"
-msgstr "هامش النص: يسار"
-
-msgid "Right"
-msgstr "يمين"
-
-msgid "Vertical Space Around Lines"
-msgstr "مسافة عمودية حول الخطوط"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "مسافة عمودية في خطوط ملفوفة"
-
-msgid "Timestamp Format"
-msgstr "تنسيق الطابع الزمني"
-
-msgid "Horizontal Rule"
-msgstr "قاعدة أفقية"
-
-msgid "Chars to Select at Double Click"
-msgstr "تحديد الأحرف عند النقر المزدوج"
-
-msgid "Light Background, Dark Text"
-msgstr "خلفية فاتحة, نص غامق"
-
-msgid "Dark Background, Light Text"
-msgstr "خلفية غامقة, نص فاتح"
-
-msgid "Custom Background"
-msgstr "تخصيص الخلفية"
-
-msgid "Text"
-msgstr "نص"
-
-msgid "Selection Background"
-msgstr "الخلفية المحددة"
-
-msgid "Table"
-msgstr "الجدول"
-
-msgid "Code"
-msgstr "نص برمجي"
-
-msgid "Style Schemes"
-msgstr "أسلوب التنسيق"
-
-msgid "Text Foreground"
-msgstr "مقدمة النص"
-
-msgid "Text Background"
-msgstr "خلفية النص"
-
-msgid "Selection Foreground"
-msgstr "المقدمة المحددة"
-
-msgid "Cursor"
-msgstr "مؤشر الماوس"
-
-msgid "Current Line Background"
-msgstr "خلفية السطر الحالي"
-
-msgid "Line Numbers Foreground"
-msgstr "مقدمة الأسطر المرقمة"
-
-msgid "Line Numbers Background"
-msgstr "خلفية الأسطر المرقمة"
-
-msgid "Style Scheme Editor"
-msgstr "تعديل  أسلوب التنسيق"
-
-msgid "Set Dark Theme Icons"
-msgstr "استخدام أيقونات غامقة اللون"
-
-msgid "Set Light Theme Icons"
-msgstr "استخدام أيقونات فاتحة اللون"
-
-msgid "Set Default Icons"
-msgstr "استخدام كأيقونات إفتراضية"
-
-msgid "Icon Theme"
-msgstr "مظهر الأيقونات"
-
-msgid "Split Toolbar"
-msgstr "شريط أدوات الانقسام"
-
-msgid "Use Different Cherries per Level"
-msgstr "استخدم أنواع مختلفة من الكرز لكل مستوى"
-
-msgid "No Icon"
-msgstr "بدون أيقونة"
-
-msgid "Hide Auxiliary Icon"
-msgstr "إخفاء الأيقونة المساعدة"
-
-msgid "Default Text Nodes Icons"
-msgstr "أيقونات أفرع النص الإفتراضية"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "طي الفروع/توسيع الفروع"
-
-msgid "Expand all Nodes"
-msgstr "توسيع كافة الفروع"
-
-msgid "Collapse all Nodes"
-msgstr "طي كافة الفروع"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "حالة الفروع في القوام المرجعية ظاهرة دائما"
-
-msgid "Nodes Status at Startup"
-msgstr "حالة الفروع عند بدأ التشغيل"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "عرض التفاف أسماء فروع الشجرة"
-
-msgid "Display Tree on the Right Side"
-msgstr "عرض الشجرة على الجانب الأيمن"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "انقل التركيز إلى النص عند النقر بالماوس"
-
-msgid "Expand Node at Mouse Click"
-msgstr "توسيع الفرع عند النقر بالماوس"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' ليس أرشيفًا صالحًا"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "يتم الكتابة..."
@@ -3129,18 +3071,8 @@ msgstr "يتم الكتابة..."
 msgid "You Have No Write Access to %s"
 msgstr "ليس لديك صلاحية الكتابة على الملف %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "إضافة كلمة مرور %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "فشل في التحقق من سلامة المستند المحفوظ. حاول ملف-->حفظ بإسم"
-
-msgid "Failed to encrypt the file"
-msgstr "فشل في تشفير الملف"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "كانت الاستعادة من النسخة الاحتياطية ضرورية لـ:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3161,151 +3093,21 @@ msgid ""
 msgstr ""
 "%s فشل في إعادة الفتح - الملف مفقود. أعد توصيل محرك USB أو المورد المشترك."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "برنامح تدوين الملاحظات بشكل هرمي"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "_إغلاق البرنامج"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "مستند HTML"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "مستند Markdown"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "مستند Mempad"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "مستند Treepad"
-
-msgid "Leo Document"
-msgstr "مستند Leo"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "هل أنت متأكد من رغبتك في العودة إلى الوضع الإفتراضي؟"
-
-#~ msgid "Format _Latest"
-#~ msgstr "أخر _تنسيق"
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "إدراج جدول محتوى..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "أدخل جدول المحتويات"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "ملفات النسخ الاحتياطي افتراضيا 3 في المجلد الذي يحتوي المستند المعطوب، "
-#~ "بنفس الاسم إضافة للعلامات التالية (~, ~~, ~~~). حاول أولا النسخ الاحتياطي "
-#~ "بعلامة واحدة (~) : قم بنسخ المستند إلى مجلد أخر، قم بحذف علامة (~) من "
-#~ "الاسم و قم بفتحه عبر البرنامج. إذا لم ينجح هذا الأمر حاول مجددا مع "
-#~ "المستند الذي يحمل علامتين من العلامات التالية (~~)، إذا لم يفلح هذا، حاول "
-#~ "مع المستند الذي يحمل (---)."
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "استبدال في _كل الفروع..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "ابحث في كل محتوى الفرع..."
-
-#~ msgid "CherryTree Document"
-#~ msgstr "مستند CherryTree"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "من مجلد بإستخدام _Pandoc"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "أضف فرع إلى الشجرة الحالية بإستخدام Pandoc"
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "طريقة الاستخدام عبر الويب"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "سيتم تطبيق اللغة المختارة بعد إعادة تشغيل البرنامج"
-
-#~ msgid "Not Protected"
-#~ msgstr "غير محمي"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "الوثيقة %s لم يم إيجادها"
-
-#~ msgid "click me"
-#~ msgstr "إضغط"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr ""
-#~ "تعذر العثور على ملف Pandoc القابل للتنفيذ ، يرجى التأكد من أنه في مسارك "
-#~ "المحدد"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "إستبدال في الفرع المحدد و الأغصان الخاصة به"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "بحث في الفرع المحدد والأغصان الخاصة به"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "بحث في كل الفروع"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "إستبدال في الفرع المسمى..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "بحث في الفرع المسمى..."
-
-#~ msgid "Quit"
-#~ msgstr "الخروج"
-
-#~ msgid "Monospace Text Color Background"
-#~ msgstr "خلفية نص أحادية اللون"
-
-#~ msgid "_Format"
-#~ msgstr "_صيغة"
-
-#~ msgid "_Tools"
-#~ msgstr "_أدوات"
-
-#~ msgid "_List"
-#~ msgstr "_لائحة"
-
-#~ msgid "_Row"
-#~ msgstr "_صف"
-
-#~ msgid "_Print"
-#~ msgstr "_طباعة"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "إدراج تا_ريخ وتوقيت اللحظة"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "ابحث في جميع محتويات أفرع الشجرة"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "ابحث في الفرع _المحدد ومحتويات الأغصان الفرعية"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "ابحث في الفرع المحدد ومحتويات اللأغصان الفرعية"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "تبديل في _كل محتوى الفروع"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "استبدال في كل محتوى الفروع الشجرية"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "استبدال في الفروع _المحددة, كما ومحتوى الأغصان"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "استبدال في الفرع المحدد والأغصان المتفرعة عنه"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "استبدل في _أسماء الفروع"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "_تنفيد الكود البرمجي المضمن في الخانة"
+msgid "Time"
+msgstr ""

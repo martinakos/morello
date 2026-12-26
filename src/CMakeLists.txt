@@ -5,5 +5,8 @@ target_include_directories(morello_aes SYSTEM PUBLIC aes)
 target_compile_options(morello_aes PRIVATE $<$<CONFIG:Debug>:-O2>)
 
 include(syntax-highlighting.cmake)
+if(USE_NCNN)
+  include(ocr.cmake)
+endif()
 
 add_subdirectory(ct)

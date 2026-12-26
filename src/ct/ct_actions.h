@@ -42,6 +42,8 @@ class CtTextView;
 class QTimer;
 
 // What the menus, the toolbars and the shortcuts do
+class CtImporterInterface;
+struct CtImportedNode;
 class CtActions
 {
 public:
@@ -98,8 +100,6 @@ public:
     void node_unprotect();
     void node_change_password();
     void tree_lock_protected_areas();
-    // An export writes the protected content without encryption. False when the user does not want it
-    bool _protected_areas_warn_before_export();
     void node_date_from_root() { _node_date(false/*from_sel_not_root*/); }
     void node_date_from_sel() { _node_date(true/*from_sel_not_root*/); }
     void node_up();
@@ -316,6 +316,8 @@ public:
     void import_node_from_html_directory();
     void import_node_from_md_file();
     void import_nodes_from_md_directory();
+    // Adds the nodes under this one, or under the root of the tree, as one step for the undo
+    void import_nodes(CtImportedNode& imported, const CtTreeIter& parentIter);
 
     // ---- ct_actions_export.cc
     void export_print_page_setup();
@@ -324,6 +326,10 @@ public:
     void export_to_html();
     void export_to_txt();
     void export_to_ct();
+    // Without questions, for the command line: the whole document. False after a failure
+    bool export_to_pdf_auto(const std::string& dir, bool overwrite);
+    bool export_to_html_auto(const std::string& dir, bool overwrite, bool single_file);
+    bool export_to_txt_auto(const std::string& dir, bool overwrite, bool single_file);
 
     // ---- ct_actions_help.cc
     void check_for_newer_version();
@@ -339,6 +345,20 @@ public:
     void toggle_drawing_mode();
 
 private:
+    // The path for a new document, without the one in use. Empty when cancelled
+    std::string _ask_new_document_path(const fs::path& proposed_name);
+    // Locked areas are not in an export. False when the user does not want to go on without them
+    bool _protected_areas_warn_before_export();
+    // An empty auto_path asks the user what to export and where
+    bool _export_print(bool save_to_pdf, const fs::path& auto_path, bool auto_overwrite);
+    bool _export_to_html(const fs::path& auto_path, bool auto_overwrite);
+    bool _export_to_txt(const fs::path& auto_path, bool auto_overwrite);
+    // The options that are not null are asked. The selection is from start to end, that is -1 for all the page
+    CtExporting _ask_what_to_export(int& start, int& end, bool* pNewNodePage, bool* pIndexInPage, bool* pSingleFile);
+    fs::path _ask_export_filepath(const fs::path& proposed_name, const char* extension, const CtString& filter_name);
+    void _import_from_file(CtImporterInterface& importer);
+    void _import_from_dir(CtImporterInterface& importer);
+    void _import_path(CtImporterInterface& importer, const fs::path& path);
     // The table where the user is, or false after saying that there is none
     bool _is_there_table_or_error(const bool to_change = true);
     // Changes the current table as one step for the undo, and goes to a cell of it
@@ -355,6 +375,8 @@ private:
     void _text_replace(const char* description, const int start, const int end, const CtNodeContent& content);
     void _text_selection_change_case(const char change_type);
     void _headers_toc(const bool expand);
+
+    CtExportOptions _export_options;
 
     // The object may be made again while the file is open: it is found by its name and date
     struct CtEmbFileOpened {
@@ -405,7 +427,6 @@ private:
     bool _find_replace_last(const CtFinder& finder);
     void _find_remember_selection();
 
-    void _not_ready(const char* what);
 
     CtMainWin* const _pCtMainWin;
     CtConfig* const  _pCtConfig;

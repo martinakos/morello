@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cherrytree-0.37.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2026-01-11 21:18+0200\n"
 "Last-Translator: delphina <delphina.2009@yahoo.gr>\n"
 "Language-Team: Greek <delphina.2009@yahoo.gr>\n"
@@ -18,17 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.8\n"
 
+msgid "No Node is Selected"
+msgstr "Δεν έχεις επιλέξει κόμβο"
+
+msgid "The Tree is Empty!"
+msgstr "Το δένδρο είναι άδειο!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Ο επιλεγμένος κόμβος είναι μόνο προς ανάγνωση."
+
+msgid "No Text is Selected."
+msgstr "Δεν έχει επιλεγεί κείμενο."
+
 msgid "Image Format Not Recognized"
 msgstr "Ο τύπος της εικόνας δεν αναγνωρίζεται"
 
-msgid "Insert Table"
-msgstr "Εισαγωγή πίνακα"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "Αρχείο CSV"
-
-msgid "Insert a CodeBox"
-msgstr "Εισαγωγή ενός πλαισίου κώδικα"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "Το μέγιστο μέγεθος για ενσωματωμένα αρ�
 msgid "Do you want to Continue?"
 msgstr "Θέλεις να συνεχίσεις;"
 
+msgid "Insert Anchor"
+msgstr "Εισαγωγή άγκυρας"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Αποτυχία ανάκτησης περιεχομένου του κόμβου '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Ειδικοί χαρακτήρες"
 
-msgid "Tabs Replaced"
-msgstr "Καρτέλες αντικαταστάθηκαν"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Εγγραφή σε %s απέτυχε"
 
-msgid "Lines Stripped"
-msgstr "Διακριτή διαγραφή γραμμών"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Δεν έχει επιλεγεί κείμενο."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "Αρχείο CherryTree"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "Αρχείο PDF"
+
+msgid "Plain Text Document"
+msgstr "Έγγραφο TEXT"
+
+msgid "Morello File"
+msgstr "Αρχείο Morello"
+
+msgid "Preferences File"
+msgstr "Ιδιότητες"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "Παρακαλώ χρησιμοποιείστε διαφορετικό όνομα ή διαφορετική τοποθεσία."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"Υπάρχει ήδη ένας φάκελος '%s' στο '%s'.\n"
-"<b>Θέλετε να αντικατασταθεί; <b>"
 
 #, c-format
 msgid ""
@@ -79,53 +115,49 @@ msgstr ""
 "Υπάρχει ήδη ένας φάκελος '%s' στο '%s'.\n"
 "<b> Θέλετε να αντικατασταθεί;<b>"
 
-msgid "PDF File"
-msgstr "Αρχείο PDF"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Έγγραφο TEXT"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Ιδιότητες"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Έχει εμφανιστεί ο Δίσκος Συστήματος στο πάνελ;"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Το σύστημά σας δεν υποστηρίζει τον Δίσκο Συστήματος"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Η αλλαγή αυτή θα έχει ισχύ μόνο μετά την επανεκκίνηση του CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Αντικατάσταση στον Τρέχοντα Κόμβο"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Αναζήτηση στον Τρέχοντα Κόμβο"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Αντιπαραβολές"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b> Το πρότυπο '%s' δεν βρέθηκε </b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Αντικατάσταση σε όλους τους κόμβους"
-
-msgid "Search in Multiple Nodes"
-msgstr "Αναζήτηση σε όλους τους κόμβους"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr ""
 "Δεν πραγματοποιήθηκε προηγούμενη αναζήτηση κατά τη διάρκεια αυτής της "
 "συνεδρίας."
 
+msgid "Regular Expression"
+msgstr "Κοινή έκφραση"
+
 msgid "Tags"
 msgstr "Ετικέτες"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Ο σύνδεσμος παραπέμπει σε έναν κόμβο ο οποίος δεν υπάρχει πια (Id =%s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr ""
@@ -135,9 +167,6 @@ msgstr ""
 msgid "Link Name"
 msgstr "Ονομασία συνδέσμου"
 
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Ο κέρσορας ΔΕΝ βρίσκεται σε παράγραφο."
-
 msgid "Insert/Edit Link"
 msgstr "Εισαγωγή/επεξεργασία συνδέσμου"
 
@@ -146,6 +175,9 @@ msgstr "Επιλογή χρώματος κειμένου"
 
 msgid "Pick a Background Color"
 msgstr "Επιλογή χρώματος φόντου"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Έλεγχος για νεότερη έκδοση."
@@ -167,27 +199,21 @@ msgstr "Χρησιμοποιείτε μία υπό ανάπτυξη έκδοση
 msgid "Who is the Parent?"
 msgstr "Ποιος είναι ο γονέας ;"
 
-msgid "Cancel"
-msgstr "Ακύρωση"
-
-msgid "OK"
-msgstr "Εντάξει"
-
 msgid "The Tree Root"
 msgstr "Η ρίζα του δένδρου"
 
 msgid "The Selected Node"
 msgstr "Ο επιλεγμένος κόμβος"
 
-msgid "Rename"
-msgstr "Μετονομασία"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "Εικόνα PNG"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Εγγραφή σε %s απέτυχε"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -197,44 +223,12 @@ msgstr "Ο σύνδεσμος του φακέλου '%s' δεν είναι έγ�
 msgid "The File Link '%s' is Not Valid."
 msgstr "Ο σύνδεσμος του αρχείου '%s' δεν είναι έγκυρος."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Ο σύνδεσμος του φακέλου '%s' δεν είναι έγκυρος"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Ο σύνδεσμος παραπέμπει σε έναν κόμβο ο οποίος δεν υπάρχει πια (Id =%s)"
+msgid "Edit Anchor"
+msgstr "Επεξεργασία άγκυρας"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Δεν βρέθηκε άγκυρα με την ονομασία '%s'"
-
-msgid "Edit CodeBox"
-msgstr "Επεξεργασία του πλαισίου κώδικα"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Θα πρέπει να συνδέσετε μια εντολή στο « %s ».\n"
-"Πράξτε το στο διάλογο προτιμήσεων."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Εγκαταστήστε το πακέτο « xterm » ή διαμορφώστε ένα διαφορετικό τερματικό στο "
-"διάλογο προτιμήσεων."
-
-msgid "Edit Table Properties"
-msgstr "Επεξεργασία ιδιοτήτων πίνακα"
-
-msgid "Insert Anchor"
-msgstr "Εισαγωγή άγκυρας"
-
-msgid "Edit Anchor"
-msgstr "Επεξεργασία άγκυρας"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr ""
@@ -244,29 +238,15 @@ msgstr ""
 msgid "Embedded File Automatically Updated:"
 msgstr "Το ενσωματωμένο αρχείο ενημερώθηκε αυτόματα:"
 
-msgid "No Node is Selected"
-msgstr "Δεν έχεις επιλέξει κόμβο"
+msgid "Rename"
+msgstr "Μετονομασία"
 
-msgid "The Tree is Empty!"
-msgstr "Το δένδρο είναι άδειο!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Ο επιλεγμένος κόμβος είναι μόνο προς ανάγνωση."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
+#, c-format
+msgid "The files to read the text of images are not in %s"
 msgstr ""
-"Αυτή η ιδιότητα είναι διαθέσιμη μόνο στους κόμβους εμπλουτισμένου κειμένου."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr ""
-"Αυτή η ιδιότητα ΔΕΝ είναι διαθέσιμη στους κόμβους με σύνταξη αυτόματης "
-"επισήμανσης."
 
 msgid "No Table is Selected."
 msgstr "Δεν έχει επιλεγεί πίνακας."
-
-msgid "No CodeBox is Selected."
-msgstr "Δεν έχει επιλεγεί πλαίσιο κώδικα."
 
 msgid "New Child Node Properties"
 msgstr "Ιδιότητες νέου υποκόμβου"
@@ -277,12 +257,11 @@ msgstr "Ιδιότητες νέου κόμβου"
 msgid "Node Properties"
 msgstr "Ιδιότητες κόμβου"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Φεύγοντας από την μορφοποίηση εμπλουτισμένου κειμένου, όλες οι μορφοποιήσεις "
-"αυτού του κόμβου θα χαθούν οριστικά. Θέλετε να συνεχίσετε;"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -291,8 +270,21 @@ msgstr "Είσαι σίγουρος ότι θέλεις την <b>διαγραφ
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Ο κόμβος <b>έχει υποκόμβους, οι οποίοι επίσης θα διαγραφούν!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Επιλογή του νέου γονέα"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Άκυρη μετακίνηση γονέα!"
@@ -307,17 +299,20 @@ msgstr "Ο νέος γονέας δεν μπορεί να ανήκει σε υπ
 msgid "%s Nodes Properties Changed"
 msgstr "Ιδιότητες κόμβου %s Άλλαξαν"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Ο αριθμός των προσφάτων κόμβων στο όνομα τίτλου κόμβου είναι ήδη ο μέγιστος."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Ο αριθμός των προσφάτων κόμβων στο όνομα τίτλου κόμβου είναι ήδη ο ελάχιστος."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Το μέγεθος των εικονιδίων της εργαλειοθήκης είναι το μέγιστο."
@@ -325,8 +320,15 @@ msgstr "Το μέγεθος των εικονιδίων της εργαλειο�
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Το μέγεθος των εικονιδίων της εργαλειοθήκης είναι το ελάχιστο."
 
-msgid "Print CherryTree version"
-msgstr "Εκτύπωση έκδοσης CherryTree"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Εκτύπωση έκδοσης Morello"
 
 msgid "Numeric node ID to select"
 msgstr "Αριθμητικό αναγνωριστικό του κόμβου προς επιλογή"
@@ -358,343 +360,53 @@ msgstr "Αντικατάσταση εάν η διαδρομή εξαγωγής �
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Εξαγωγή σε μονό αρχείο (για HTML ή TXT)"
 
-msgid "Password to open document"
-msgstr "Κωδικός για άνοιγμα αρχείου"
-
 msgid "Create a new window"
 msgstr "Δημιουργία νέου παραθύρου"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Εκτέλεση σε δευτερεύουσα συνεδρία, ανεξάρτητα από την κύρια συνεδρία"
 
-msgid "Execute Code"
-msgstr "Εκτέλεση κώδικα"
-
-msgid "Copy Code"
-msgstr "Αντιγραφή κώδικα"
-
-msgid "Change CodeBox Properties"
-msgstr "Ιδιότητες πλαισίου κώδικα"
-
-msgid "Arabic"
-msgstr "Αραβικά"
-
-msgid "Armenian"
-msgstr "Αρμενικά"
-
-msgid "Bulgarian"
-msgstr "Βουλγάρικα"
-
-msgid "Chinese Simplified"
-msgstr "Κινέζικα απλά"
-
-msgid "Chinese Traditional"
-msgstr "Κινέζικα παραδοσιακά"
-
-msgid "Croatian"
-msgstr "Κροάτικα"
-
-msgid "Czech"
-msgstr "Τσέχικα"
-
-msgid "Dutch"
-msgstr "Δανικά"
-
-msgid "Finnish"
-msgstr "Φινλανδικά"
-
-msgid "French"
-msgstr "Γαλλικά"
-
-msgid "German"
-msgstr "Γερμανικά"
-
-msgid "Greek"
-msgstr "Ελληνικά"
-
-msgid "Hindi India"
-msgstr "Ινδικά (Χίντι)"
-
-msgid "Hungarian"
-msgstr "Ουγγρικά"
-
-msgid "Italian"
-msgstr "Ιταλικά"
-
-msgid "Japanese"
-msgstr "Ιαπωνικά"
-
-msgid "Kazakh"
-msgstr "Καζακικά"
-
-msgid "Kazakh (Latin)"
-msgstr "Καζακικά (Λατινική γραφή)"
-
-msgid "Korean"
-msgstr "Κορεάτικα"
-
-msgid "Lithuanian"
-msgstr "Λιθουανικά"
-
-msgid "Persian"
-msgstr "Περσικά"
-
-msgid "Polish"
-msgstr "Πολωνικά"
-
-msgid "Portuguese"
-msgstr "Πορτογαλικά"
-
-msgid "Portuguese Brazil"
-msgstr "Πορτογαλικά Βραζιλίας"
-
-msgid "Romanian"
-msgstr "Ρουμανικά"
-
-msgid "Russian"
-msgstr "Ρώσικα"
-
-msgid "Slovak"
-msgstr "Σλοβακικά"
-
-msgid "Slovenian"
-msgstr "Σλοβενικά"
-
-msgid "Spanish"
-msgstr "Ισπανικά"
-
-msgid "Swedish"
-msgstr "Σουηδικά"
-
-msgid "Tamil"
-msgstr "Ταμιλικά"
-
-msgid "Turkish"
-msgstr "Τούρκικα"
-
-msgid "Ukrainian"
-msgstr "Ουκρανικά"
-
-msgid "Start in CherryTree"
-msgstr "Εκκίνηση στο CherryTree"
-
-msgid "New Document"
-msgstr "Νέο έγγραφο"
-
-msgid "Open File"
-msgstr "Άνοιγμα αρχείου"
-
-msgid "Open Folder"
-msgstr "Άνοιγμα φακέλου"
-
-msgid "Create a new document or open an existing one."
-msgstr "Δημιουργήστε νέο έγγραφο ή ανοίξτε ένα υπάρχον."
-
-msgid "Don't show again"
-msgstr "Να μην εμφανιστεί ξανά"
-
-msgid "Recent Documents"
-msgstr "Πρόσφατα έγγραφα"
-
-msgid "Name"
-msgstr "Όνομα"
-
-msgid "Path"
-msgstr "Διαδρομή"
-
-msgid "Open Selected"
-msgstr "Άνοιγμα επιλεγμένου"
-
-msgid "Handle the Bookmarks List"
-msgstr "Επεξεργασία της λίστας σελιδοδεικτών"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Μετακίνηση Επιλεγμένου Σελιδοδείκτη προς τα επάνω"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Μετακίνηση Επιλεγμένου Σελιδοδείκτη προς τα κάτω"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Μετακίνηση Επιλεγμένου Σελιδοδείκτη"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Φθίνουσα Ταξινόμηση Σελιδοδεικτών"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Αύξουσα Ταξινόμηση Σελιδοδεικτών"
-
-msgid "Choose Storage Type"
-msgstr "Επιλογή τύπου αποθήκευσης"
-
-msgid "Single SQLite File"
-msgstr "Μονό Αρχείο SQLite"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Μονό Αρχείο SQLite, με κρυπτογράφηση 7-zip και προστατευμένο με κωδικό"
-
-msgid "Single XML File"
-msgstr "Μονό Αρχείο XML"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Μονό Αρχείο XML, με κρυπτογράφηση 7-zip και προστατευμένο με κωδικό"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Πολλαπλά Αρχείο σε Ιεραρχική Δομή Φακέλου"
-
-msgid "Storage Type"
-msgstr "Τύπος αποθήκευσης"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"Το CT αποθηκεύει το έγγραφο σε ένα κρυπτογραφημένο αρχείο 7zip. Κατά την "
-"προβολή ή την επεξεργασία του εγγράφου, το CT εξάγει το κρυπτογραφημένο "
-"αρχείο σε έναν προσωρινό φάκελο, και εργάζεται στο μη κρυπτογραφημένο "
-"αντίγραφο. Κατά το κλείσιμο, το μη κρυπτογραφημένο αντίγραφο διαγράφεται από "
-"τον προσωρινό κατάλογο. Να σημειωθεί ότι στην περίπτωση της εφαρμογής ή "
-"κατάρρευση του συστήματος, το μη κρυπτογραφημένο έγγραφο θα παραμείνει στον "
-"προσωρινό φάκελο."
 
-msgid "Enter the New Password Twice"
-msgstr "Εισαγωγή του νέου κωδικού εκ νέου"
-
-msgid "Autosave Every"
-msgstr "Αυτόματη αποθήκευση κάθε"
-
-msgid "Minutes"
-msgstr "Λεπτά"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Τα πεδία κωδικών πρέπει να συμπληρώνονται."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Οι δύο καταχωρημένοι κωδικοί δεν ταιριάζουν."
-
-msgid "Warning"
-msgstr "Προειδοποίηση"
-
-msgid "Discard"
-msgstr "Απόρριψη"
-
-msgid "Save"
-msgstr "Αποθήκευση"
-
-msgid "The Current Document was Updated."
-msgstr "Το παρόν έγγραφο ενημερώθηκε."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Θέλεις να αποθηκευτούν οι αλλαγές;"
-
-msgid "Execute"
-msgstr "Εκτέλεση"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Θέλεις να εκτελεστεί ο κώδικας;"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Ερώτηση πριν την εκτέλεση κώδικα"
-
-msgid "Use Internal Terminal"
-msgstr "Χρησιμοποίηση Εσωτερικού Τερματικού"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Μια εφαρμογή ιεραρχικών σημειώσεων, με χαρακτηριστικά εμπλουτισμένου "
-"κειμένου και επισημάνσεις σύνταξης κειμένου"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "About Morello"
+msgstr "Περί Morello"
+
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"\n"
-"Αυτό το πρόγραμμα είναι ελεύθερο λογισμικό. Επιτρέπεται η αναδιανομή ή / και "
-"τροποποίησή του \n"
-"υπό τους όρους της GNU General Public License όπως δημοσιεύεται από \n"
-"το Ίδρυμα Ελεύθερου Λογισμικού, είτε της έκδοσης 3 της Άδειας, ή \n"
-"(κατ' επιλογή σας) οποιαδήποτε μεταγενέστερης έκδοσης.\n"
-"\n"
-"Αυτό το πρόγραμμα διανέμεται με την ελπίδα ότι θα είναι χρήσιμο, \n"
-"αλλά ΧΩΡΙΣ ΚΑΜΙΑ ΕΓΓΥΗΣΗ, χωρίς καν την υπονοούμενη εγγύηση της \n"
-"ΕΜΠΟΡΕΥΣΙΜΟΤΗΤΑΣ ή ΚΑΤΑΛΛΗΛΟΤΗΤΑΣ ΓΙΑ ΕΝΑ ΣΥΓΚΕΚΡΙΜΕΝΟ ΣΚΟΠΟ. Δείτε το \n"
-"GNU General Public License για περισσότερες λεπτομέρειες. \n"
-" \n"
-"Θα πρέπει να έχετε λάβει ένα αντίγραφο της GNU General Public License \n"
-"μαζί με αυτό το πρόγραμμα. Αν όχι, γράψτε στο Free Software \n"
-"Ίδρυμα, Inc., 51 Franklin Street, Fifth Floor, Boston, \n"
-"MA 02110-1301, USA. \n"
 
-msgid "About CherryTree"
-msgstr "Περί CherryTree"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Συνοπτικές πληροφορίες δένδρου"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Αριθμός Μορφοποιημένων Σημειώσεων"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Αριθμός κόμβων αμορφοποίητου κειμένου"
+msgid "License"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Αριθμός κόμβων κώδικα"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Αριθμός εικόνων"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Αριθμός Latexbox"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Αριθμός ένθετων αρχείων"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Αριθμός πινάκων"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Αριθμός πλαισίων κώδικα"
-
-msgid "Number of Anchors"
-msgstr "Αριθμός αγκυρών"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Αριθμός Διαμοιρασμένων Κόμβων / Ομάδων"
-
-msgid "Latex Text"
-msgstr "Κείμενο Latex"
-
-msgid "Image Size dpi"
-msgstr "Μέγεθος Εικόνας (dpi)"
-
-msgid "Tutorial"
-msgstr "Οδηγός"
-
-msgid "Reference"
-msgstr "Πηγή"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "Οδηγός μαθηματικών και εξισώσεων LaTeX"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "Πηγή Μαθηματικών Συμβόλων LaTeX"
+msgid "Pick a Color"
+msgstr "Επιλογή χρώματος"
 
 msgid "Image Properties"
 msgstr "Ιδιότητες εικόνας"
@@ -717,35 +429,95 @@ msgstr "Οριζόντια Αναστροφή"
 msgid "Flip Vertically"
 msgstr "Κάθετη Αναστροφή"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Πλάτος"
 
 msgid "Height"
 msgstr "Ύψος"
 
-msgid "Plain Text"
-msgstr "Αμορφοποίητο κείμενο"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Σύνταξη αυτόματης επισήμανσης"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Τύπος"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "εικονοκύτταρα (pixels)"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "Κείμενο Latex"
+
+msgid "Tutorial"
+msgstr "Οδηγός"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "Οδηγός μαθηματικών και εξισώσεων LaTeX"
+
+msgid "Reference"
+msgstr "Πηγή"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "Πηγή Μαθηματικών Συμβόλων LaTeX"
+
+msgid "Image Size dpi"
+msgstr "Μέγεθος Εικόνας (dpi)"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Κείμενο"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Μέγεθος"
 
-msgid "Show Line Numbers"
-msgstr "Εμφάνιση αρίθμησης γραμμών"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Επισήμανση αντιπαραβαλλόμενων αγκυλών"
+msgid "Name"
+msgstr "Όνομα"
 
-msgid "Options"
-msgstr "Επιλογές"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Εισαγωγή πίνακα"
 
 msgid "Rows"
 msgstr "Γραμμές"
@@ -753,20 +525,86 @@ msgstr "Γραμμές"
 msgid "Columns"
 msgstr "Στήλες"
 
-msgid "Default Width"
-msgstr "Προκαθορισμένο πλάτος"
+msgid "Min Width"
+msgstr "Ελάχιστο πλάτος"
 
-msgid "Table Size"
-msgstr "Μέγεθος πίνακα"
-
-msgid "Column Properties"
-msgstr "Ιδιότητες στήλης"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Ελαφρύτερη διεπαφή (πιο γρήγορη για μεγάλους πίνακες)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Εισαγωγή από αρχείο CSV"
+
+msgid "Edit Table Properties"
+msgstr "Επεξεργασία ιδιοτήτων πίνακα"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Πίνακας"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Δεξιά"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Εκκαθάριση"
@@ -774,38 +612,78 @@ msgstr "Εκκαθάριση"
 msgid "Reset"
 msgstr "Επαναφορά"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Τουλάχιστον ένας κόμβος παρακάμφθηκε εξαιτίας των σετ περιορισμών των "
+"ιδιοτήτων κόμβου.\n"
+"Για να καθαρίσετε όλους τους περιορισμούς, χρησιμοποιήστε το μενού:\n"
+"Αναζήτηση -> Εκκαθάριση Όλων των Περιορισμών από την Αναζήτηση"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Ονομασία κόμβου"
+
+msgid "Line"
+msgstr "Γραμμή"
+
+msgid "Line Content"
+msgstr "Περιεχόμενο γραμμής"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Αντικατάσταση σε όλους τους κόμβους"
+
+msgid "Replace in Current Node"
+msgstr "Αντικατάσταση στον Τρέχοντα Κόμβο"
+
+msgid "Search in Multiple Nodes"
+msgstr "Αναζήτηση σε όλους τους κόμβους"
+
+msgid "Search in Current Node"
+msgstr "Αναζήτηση στον Τρέχοντα Κόμβο"
+
 msgid "Search for"
 msgstr "Αναζήτηση για"
 
 msgid "Replace with"
 msgstr "Αντικατάσταση με ..."
 
-msgid "Replace in Link Targets"
-msgstr "Αντικατάσταση στους στόχους συνδέσμων"
-
-msgid "Replace options"
-msgstr "Επιλογές αντικατάστασης"
+msgid "Search options"
+msgstr "Επιλογές αναζήτησης"
 
 msgid "Match Case"
 msgstr "Πανομοιότυπα"
 
-msgid "Regular Expression"
-msgstr "Κοινή έκφραση"
-
 msgid "Online Manual"
 msgstr "Διαδικτυακό εγχειρίδιο"
-
-msgid "Accent Insensitive"
-msgstr "Προφορά χωρίς ευαισθησία"
-
-msgid "Override Exclusions"
-msgstr "Παράκαμψη αποκλεισμών"
 
 msgid "Whole Word"
 msgstr "Ολόκληρη λέξη"
 
 msgid "Start Word"
 msgstr "Αρχή λέξης"
+
+msgid "Accent Insensitive"
+msgstr "Προφορά χωρίς ευαισθησία"
+
+msgid "Override Exclusions"
+msgstr "Παράκαμψη αποκλεισμών"
 
 msgid "More Words, Exact Match"
 msgstr "Περισσότερες λέξεις, ακριβής αντιστοιχία"
@@ -831,6 +709,9 @@ msgstr "Πρώτο από την επιλογή"
 msgid "First in All Range"
 msgstr "Πρώτο σε ολόκληρη την περιοχή"
 
+msgid "Time filter"
+msgstr "Φίλτρο χρόνου"
+
 msgid "Node Created After"
 msgstr "Ύστερος κόμβος"
 
@@ -843,8 +724,8 @@ msgstr "Ύστερος τροποποιημένος κόμβος"
 msgid "Node Modified Before"
 msgstr "Πρότερος τροποποιημένος κόμβος"
 
-msgid "Time filter"
-msgstr "Φίλτρο χρόνου"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Περιεχόμενο κόμβου"
@@ -852,14 +733,17 @@ msgstr "Περιεχόμενο κόμβου"
 msgid "Node Name and Tags"
 msgstr "Όνομα κόμβου και ετικέτες"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Μόνο επιλεγμένοι κόμβοι και υποκόμβοι"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Παραθύρου επαναλαμβανόμενης αναζήτησης/αντικατάστασης"
 
-msgid "Search options"
-msgstr "Επιλογές αναζήτησης"
+msgid "Replace in Link Targets"
+msgstr "Αντικατάσταση στους στόχους συνδέσμων"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -868,38 +752,22 @@ msgstr ""
 "Το πεδίο αντικατάστασης είναι κενό: όλες οι εμφανίσεις θα διαγραφούν.\n"
 "Θέλετε να συνεχίσετε;"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Τουλάχιστον ένας κόμβος παρακάμφθηκε εξαιτίας των σετ περιορισμών των "
-"ιδιοτήτων κόμβου.\n"
-"Για να καθαρίσετε όλους τους περιορισμούς, χρησιμοποιήστε το μενού:\n"
-"Αναζήτηση -> Εκκαθάριση Όλων των Περιορισμών από την Αναζήτηση"
+msgid "Matches"
+msgstr "Αντιπαραβολές"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b> Το πρότυπο '%s' δεν βρέθηκε </b>"
+
+msgid "Close"
+msgstr "Κλείσιμο"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Απόκρυψη (Αποκατάσταση με '%s')"
 
-msgid "Node Name"
-msgstr "Ονομασία κόμβου"
-
-msgid "Line"
-msgstr "Γραμμή"
-
-msgid "Line Content"
-msgstr "Περιεχόμενο γραμμής"
-
-msgid "Hide"
-msgstr "Απόκρυψη"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Επιλογή τελευταίας αναζήτησης/αντικατάστασης"
-
-msgid "Close"
-msgstr "Κλείσιμο"
 
 msgid "Find Previous"
 msgstr "Αναζήτηση προηγουμένου"
@@ -913,44 +781,79 @@ msgstr "Αντικατάσταση"
 msgid "Undo"
 msgstr "Αναίρεση"
 
-msgid "Remove"
-msgstr "Αφαίρεση"
-
-msgid "Remove User Colour from Palette"
-msgstr "Αφαίρεση χρώματος χρήστη από την παλέτα"
-
-msgid "Colour"
-msgstr "Χρώμα"
-
-msgid "More"
-msgstr "Περισσότερα"
-
-msgid "Less"
-msgstr "Λιγότερα"
-
 msgid "Question"
 msgstr "Ερώτημα"
 
 msgid "Info"
 msgstr "Πληροφορία"
 
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
 msgid "Error"
 msgstr "Σφάλμα"
 
+msgid "The Current Document was Updated."
+msgstr "Το παρόν έγγραφο ενημερώθηκε."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Θέλεις να αποθηκευτούν οι αλλαγές;"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Κωδικός"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Τα πεδία κωδικών πρέπει να συμπληρώνονται."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Οι δύο καταχωρημένοι κωδικοί δεν ταιριάζουν."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Αφαίρεση"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Επιλογή αρχείου"
-
-msgid "Open"
-msgstr "Άνοιγμα"
 
 msgid "Select Folder"
 msgstr "Επιλογή φακέλου"
 
 msgid "Save File as"
 msgstr "Αποθήκευση αρχείου ως"
-
-msgid "Save To Folder"
-msgstr "Αποθήκευση Σε Φάκελο"
 
 msgid "To WebSite"
 msgstr "Προς ιστοσελίδα"
@@ -967,21 +870,54 @@ msgstr "Προς κόμβο"
 msgid "Anchor Name (optional)"
 msgstr "Ονομασία άγκυρας (προαιρετικό)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Δεν υπάρχουν άγκυρες στον επιλεγμένο κόμβο."
 
 msgid "Choose Existing Anchor"
 msgstr "Επιλογή υπάρχων κόμβου"
 
-msgid "Anchor Name"
-msgstr "Ονομασία κόμβου"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Το πρότυπο '%s' δεν βρέθηκε"
 
+msgid "Command Palette"
+msgstr "Παλέτα εντολών"
+
+msgid "Quick Node Selection"
+msgstr "Επέλεξε Γρήγορο Κόμβο"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Διαδρομή"
+
 msgid "Bold"
 msgstr "Έντονα"
+
+msgid "Italic"
+msgstr "Πλάγια"
+
+msgid "Underline"
+msgstr "Υπογράμμιση"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Χρήση επιλεγμένου χρώματος"
@@ -989,17 +925,14 @@ msgstr "Χρήση επιλεγμένου χρώματος"
 msgid "Use Selected Icon"
 msgstr "Χρήση της επιλεγμένης εικόνας"
 
-msgid "Rich Text"
-msgstr "Μορφοποιημένο κείμενο"
-
-msgid "Node Type"
-msgstr "Τύπος κόμβου"
+msgid "Select Node Icon"
+msgstr "Επιλογή εικονιδίου του κόμβου"
 
 msgid "Tags for Searching"
 msgstr "Ετικέτες για αναζήτηση"
 
-msgid "Exclude from Searches"
-msgstr "Αποκλεισμός από Αναζητήσεις"
+msgid "Choose Existing Tag"
+msgstr "Επιλογή υπάρχουσας ετικέτας"
 
 msgid "This Node"
 msgstr "Παρών κόμβος"
@@ -1007,26 +940,42 @@ msgstr "Παρών κόμβος"
 msgid "The Subnodes"
 msgstr "Τους υποκόμβους"
 
+msgid "Exclude from Searches"
+msgstr "Αποκλεισμός από Αναζητήσεις"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Μόνο προς ανάγνωση"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Μοναδικό Id"
 
-msgid "Shared Nodes Group"
-msgstr "Ομάδα κοινών κόμβων"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Επιλογή υπάρχουσας ετικέτας"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Ονομασία ετικέτας"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Επιλογή εικονιδίου του κόμβου"
-
-msgid "Pick a Color"
-msgstr "Επιλογή χρώματος"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Εμπλεκόμενοι κόμβοι"
@@ -1055,8 +1004,179 @@ msgstr "Νέος κόμβος σε νέα σελίδα"
 msgid "Single File"
 msgstr "Μονό Αρχείο"
 
+msgid "Tree Summary Information"
+msgstr "Συνοπτικές πληροφορίες δένδρου"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Αριθμός εικόνων"
+
+msgid "Number of LatexBoxes"
+msgstr "Αριθμός Latexbox"
+
+msgid "Number of Embedded Files"
+msgstr "Αριθμός ένθετων αρχείων"
+
+msgid "Number of Tables"
+msgstr "Αριθμός πινάκων"
+
+msgid "Number of Anchors"
+msgstr "Αριθμός αγκυρών"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Κλίμακα"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Ευρετήριο"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1096,39 +1216,27 @@ msgstr "Αδυναμία πρόσβασης στο αρχείο 'dvipng'"
 msgid "Downloading"
 msgstr "Γίνεται λήψη"
 
+msgid "HTML Document"
+msgstr "Έγγραφο HTML"
+
+msgid "Markdown Document"
+msgstr "Έγγραφο Markdown"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Απομάκρυνση από την λίστα"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Η διαδρομή %s δεν υπάρχει"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Άνοιγμα ενός πρόσφατου εγγράφου CherryTree"
-
-msgid "_Hide"
-msgstr "Απόκρυψη"
-
-msgid "_Quit"
-msgstr "Εγκατάλειψη"
-
-msgid "Hide the Window"
-msgstr "Απόκρυψη παραθύρου"
-
-msgid "Quit the Application"
-msgstr "Εγκατάλειψη της εφαρμογής"
-
-msgid "Spell Check"
-msgstr "Ορθογραφικός έλεγχος"
-
-msgid "Word Count"
-msgstr "Καταμέτρηση λέξεων"
-
-msgid "Date Created"
-msgstr "Ημερομηνία δημιουργίας"
-
-msgid "Date Modified"
-msgstr "Ημερομηνία τροποποίησης"
-
-msgid "Subnodes"
-msgstr "Υποκόμβοι"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1140,20 +1248,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Ο κόμβος του πηγαίου δέντρου δεν είναι πλέον διαθέσιμος."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Εμφάνιση Μπάρας Μενού:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "Το \"%s\" ΔΕΝ είναι έγγραφο CherryTree"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Σφάλμα ανάλυσης της διαδρομής CherryTree:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Θέλεις να ανοίξεις το τελευταίο εφεδρικό αρχείο;"
@@ -1165,12 +1282,25 @@ msgstr "Αποτυχία ανάκτησης εφεδρικών αρχείων"
 msgid "No node named '%s' found."
 msgstr "Δεν βρέθηκε κόμβος με την ονομασία '%s'."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr ""
 "Δημιουργήθηκαν προσωρινά αρχεία και ανοίχτηκαν με εξωτερικές εφαρμογές."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Εγκαταλείψτε την εξωτερική εφαρμογή πριν εγκαταλείψετε το CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Εγκαταλείψτε την εξωτερική εφαρμογή πριν εγκαταλείψετε το Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Εγκαταλείψατε τις εξωτερικές εφαρμογές;"
@@ -1182,26 +1312,12 @@ msgstr "Αδυναμία αποθήκευσης: το \"%s\" είναι μόνο
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Το έγγραφο ανανεώθηκε έπειτα από εξωτερική ενημέρωση στο αρχείο CT* ."
 
-msgid "Copy Selection or All"
-msgstr "Αντιγραφή επιλογής ή όλων"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Επικόλληση"
-
-msgid "Menu"
-msgstr "Μενού"
-
-msgid "Remove from list"
-msgstr "Απομάκρυνση από την λίστα"
-
-msgid "No recent documents"
-msgstr "Δεν υπάρχουν πρόσφατα έγγραφα"
-
-msgid "Bookmarks"
-msgstr "Σελιδοδείκτες"
-
-msgid "No bookmarks"
-msgstr "Δεν υπάρχουν σελιδοδείκτες"
+msgid "Toolbar"
+msgstr "Εργαλειοθήκη"
 
 msgid "_File"
 msgstr "Αρχείο"
@@ -1227,9 +1343,6 @@ msgstr "Αναζήτηση"
 msgid "_View"
 msgstr "Προβολή"
 
-msgid "_Bookmarks"
-msgstr "Σελιδοδείκτες"
-
 msgid "_Help"
 msgstr "Βοήθεια"
 
@@ -1239,11 +1352,11 @@ msgstr "Εισαγωγή κόμβου _ημερομηνίας"
 msgid "Node _Move"
 msgstr "Μετακίνηση κόμβου"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "Ταξινόμηση κόμβων"
-
-msgid "B_ookmarks"
-msgstr "Σελιδοδείκτες"
 
 msgid "_Import"
 msgstr "Εισαγωγή"
@@ -1256,6 +1369,9 @@ msgstr "Ιδιότητες"
 
 msgid "_Recent Documents"
 msgstr "Πρόσφατα έγγραφα"
+
+msgid "Open a Recent Morello Document"
+msgstr "Άνοιγμα ενός πρόσφατου εγγράφου Morello"
 
 msgid "C_hange Case"
 msgstr "Αλλαγή σε πεζά/κεφαλαία"
@@ -1284,11 +1400,14 @@ msgstr "Αντικατάσταση"
 msgid "Ro_w"
 msgstr "Γραμμή"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "_Γραμμή"
+
 msgid "_Table"
 msgstr "Πίνακας"
-
-msgid "_CodeBox"
-msgstr "Πλαίσιο κώδικα"
 
 msgid "File"
 msgstr "Αρχείο"
@@ -1296,20 +1415,14 @@ msgstr "Αρχείο"
 msgid "_New Instance..."
 msgstr "Νέα αρχειοθήκη..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "Έναρξη νέας αρχειοθήκης CherryTree"
+msgid "Start a New Instance of Morello"
+msgstr "Έναρξη νέας αρχειοθήκης Morello"
 
 msgid "_Open File..."
 msgstr "Άνοιγμα αρχείου..."
 
-msgid "Open a CherryTree File"
-msgstr "Άνοιγμα ενός Εγγράφου CherryTree"
-
-msgid "Open Fo_lder..."
-msgstr "Άνοιγμα φακέλου..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Άνοιγμα εγγράφου CherryTree"
+msgid "Open a Morello File"
+msgstr "Άνοιγμα ενός Εγγράφου Morello"
 
 msgid "_Save"
 msgstr "Αποθήκευση"
@@ -1365,11 +1478,11 @@ msgstr "Μονοπάτι εγγράφου στο πρόχειρο"
 msgid "Copy Document Path to Clipboard"
 msgstr "Αντιγραφή του μονοπατιού του εγγράφου στο πρόχειρο"
 
-msgid "E_xit CherryTree"
-msgstr "Έξοδος CherryTree"
+msgid "_Quit"
+msgstr "Εγκατάλειψη"
 
-msgid "Exit from CherryTree"
-msgstr "Έξοδος από το CherryTree"
+msgid "Quit the Application"
+msgstr "Εγκατάλειψη της εφαρμογής"
 
 msgid "Edit/Insert"
 msgstr "Επεξεργασία/Εισαγωγή"
@@ -1404,9 +1517,6 @@ msgstr "Εισαγωγή πίνακα..."
 msgid "Insert a Table"
 msgstr "Εισάγεται έναν πίνακα"
 
-msgid "Insert _CodeBox..."
-msgstr "Εισαγωγή Πλαισίου Κώδικα..."
-
 msgid "Insert _File..."
 msgstr "Εισαγωγή αρχείου..."
 
@@ -1424,6 +1534,18 @@ msgstr "Εισαγωγή άγκυρας..."
 
 msgid "Insert an Anchor"
 msgstr "Εισάγεται μία άγκυρα"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Εισάγετε Πίνακα Περιεχομένων και Σύμπτυκτες Κεφαλίδας..."
@@ -1443,11 +1565,14 @@ msgstr "Εισαγωγή Ειδικού Χαρακτήρα..."
 msgid "Insert a Special Character"
 msgstr "Εισαγωγή Ειδικού Χαρακτήρα"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Εισαγωγή Οριζόντιου Χάρακα"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Εισαγωγή ενός οριζοντίου χάρακα"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Πεζά γράμματα της επιλογής/λέξεως"
@@ -1467,6 +1592,21 @@ msgstr "Εναλλαγή πεζών-κεφαλαίων γραμμάτων της
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr ""
 "Εναλλαγή πεζών-κεφαλαίων γραμμάτων  της επιλογής/της υπογεγραμμένης λέξεως"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Επικόλληση"
 
 msgid "Cu_t as Plain Text"
 msgstr "Αποκοπή ως αμορφοποίητο κείμενο"
@@ -1645,6 +1785,24 @@ msgstr "Αύξουσα ταξινόμηση γραμμών"
 msgid "Sort all the Rows Ascending"
 msgstr "Αύξουσα ταξινόμηση όλων των γραμμών"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Επεξεργασία Ιδιοτήτων Πίνακα..."
 
@@ -1656,79 +1814,6 @@ msgstr "Εξαγωγή πίνακα..."
 
 msgid "Export Table as CSV File"
 msgstr "Εξαγωγή πίνακα ως αρχείο CSV"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Αλλαγή Ιδιοτήτων Πλαισίου Κώδικα..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Επεξεργασία των ιδιοτήτων του πλαισίου κώδικα"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Φόρτωση πλαισίου κώδικα από Αρχείο κειμένου τύπου Text..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Φόρτωση πλαισίου κώδικα από αρχείο κειμένου τύπου Text"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Αποθήκευση πλαισίου κώδικα σε αρχείο Text..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Αποθήκευση πλαισίου κώδικα από αρχείο κειμένου τύπου Text"
-
-msgid "C_ut CodeBox"
-msgstr "Αποκοπή πλαισίου κώδικα"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Αποκοπή του επιλεγμένου πλαισίου κώδικα"
-
-msgid "_Copy CodeBox"
-msgstr "Αντιγραφή πλαισίου κώδικα"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Αντιγραφή του επιλεγμένου πλαισίου κώδικα"
-
-msgid "_Copy CodeBox Content"
-msgstr "Αντιγραφή περιεχομένου πλαισίου κώδικα"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Αντιγραφή του περιεχομένου του επιλεγμένου πλαισίου κώδικα"
-
-msgid "_Delete CodeBox"
-msgstr "Διαγραφή πλαισίου κώδικα"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Διαγραφή του επιλεγμένου πλαισίου κώδικα"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Διαγραφή πλαισίου κώδικα _Διατήρηση περιεχομένου"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr ""
-"Διαγραφή του επιλεγμένου πλαισίου κώδικα, διατηρώντας όμως το περιεχόμενό του"
-
-msgid "Increase CodeBox Width"
-msgstr "Αύξηση πλάτους πλαισίου κώδικα"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Αύξηση πλάτους του πλαισίου κώδικα"
-
-msgid "Decrease CodeBox Width"
-msgstr "Μείωση πλάτους πλαισίου κώδικα"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Μείωση πλάτους του πλαισίου κώδικα"
-
-msgid "Increase CodeBox Height"
-msgstr "Αύξηση ύψους πλαισίου κώδικα"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Αύξηση ύψους του πλαισίου κώδικα"
-
-msgid "Decrease CodeBox Height"
-msgstr "Μείωση ύψους πλαισίου κώδικα"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Μείωση ύψους πλαισίου κώδικα"
 
 msgid "Format"
 msgstr "Μορφοποίηση"
@@ -1750,6 +1835,12 @@ msgstr "Καθαρισμός μορφοποίησης"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Καθαρισμός μορφοποίησης από το επιλεγμένο κείμενο"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Χρώμα γραμματοσειράς"
@@ -1928,41 +2019,26 @@ msgstr "Ενεργοποίηση/απενεργοποίηση ελέγχου ο�
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Ενεργοποίησης/απενεργοποίησης του ελέγχου της ορθογραφίας"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "Ενεργοποίηση/απενεργοποίηση λειτουργίας VIM"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "Ενεργοποίηση/απενεργοποίηση της λειτουργίας VIM"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Αφαίρεση διαστημάτων σε ακολουθία"
-
-msgid "Strip Trailing Spaces"
-msgstr "Αφαίρεση διαστημάτων σε ακολουθία"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "Αντικατάσταση καρτελών με"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Αντικατάσταση καρτελών με κενά"
-
 msgid "_Command Palette..."
 msgstr "Παλέτα εντολών..."
 
-msgid "Command Palette"
-msgstr "Παλέτα εντολών"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "Εκτέλεση όλου του κώδικα"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Εκτέλεση όλου του κώδικα εντός του πλαισίου ή του κόμβου"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Εκτέλεση γραμμής εντολών ή επιλογής"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Εκτέλεση Κώδικα από την τρέχουσα γραμμή ή το επιλεγμένο κείμενο"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Δέντρο"
@@ -2003,12 +2079,6 @@ msgstr "Αντίγραφο Κόμβου και Υποκόμβων"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Αντέγραψε τον επιλεγμένο κόμβο και υποκόμβους"
 
-msgid "_Create Shared Node"
-msgstr "Δημιουργία Κοινού Κόμβου"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Προσθήκη ενός κόμβου με ίδια δεδομένα με τον επιλεγμένο κόμβο"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Αντιγραφή Επιλεγμένου κόμβου και υποκόμβων"
 
@@ -2039,25 +2109,6 @@ msgstr ""
 "Εισαγωγή ενός ιεραρχημένου κόμβου κατά Έτος/Μήνας/Ημέρα για σήμερα κάτω από "
 "επιλεγμένο κόμβο"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Εισαγωγή _αυριανού κόμβου κάτω από το αρχικό δέντρο"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr ""
-"Εισαγωγή ενός ιεραρχημένου κόμβου κατά Έτος/Μήνας/Ημέρα για αύριο κάτω από "
-"το αρχικό δέντρο"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Εισαγωγή αυριανού κόμβου κάτω από επιλεγμένο κόμβο"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"Εισαγωγή ενός ιεραρχημένου κόμβου κατά Έτος/Μήνας/Ημέρα για αύριο κάτω από "
-"επιλεγμένο κόμβο"
-
 msgid "C_hange Node Properties..."
 msgstr "Αλλαγή ιδιοτήτων κόμβου..."
 
@@ -2070,36 +2121,41 @@ msgstr "Μόνο προς ανάγνωση"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Εναλλαγή της ιδιότητας μόνο για ανάγνωση στην τρέχουσα σημείωση"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Αντιγραφή συνδέσμου στον κόμβο"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Αντιγραφή συνδέσμου για τον επιλεγμένο κόμβο στο πρόχειρο"
 
-msgid "Children _Inherit Syntax"
-msgstr "Οι υποκόμβοι να κληρονομούν τη σύνταξη του κόμβου"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"Αλλαγή της σύνταξης επισήμανσης των επιλεγμένων υποκόμβων σε αυτή των γονέων "
-"κόμβων"
 
-msgid "_Handle Bookmarks..."
-msgstr "Επεξεργασία σελιδοδεικτών..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Προσθήκη στους σελιδοδείκτες"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Προσθήκη του τρέχοντος κόμβου στους σελιδοδείκτες"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Απομάκρυνση από τους σελιδο_δείκτες"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Απομάκρυνση του τρέχοντος κόμβου από τους σελιδοδείκτες"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "Ανάπτυξη κόμβων"
@@ -2179,9 +2235,6 @@ msgstr "Αναζήτηση/Αντικατάσταση"
 msgid "_Quick Node Selection..."
 msgstr "_Επιλογή Γρήγορου Κόμβου..."
 
-msgid "Quick Node Selection"
-msgstr "Επέλεξε Γρήγορο Κόμβο"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Αναζήτηση στους κόμβους και στις ετικέτες..."
 
@@ -2249,17 +2302,11 @@ msgstr "Εμφάνιση/Απόκρυψη περιηγητή Δέντρου"
 msgid "Toggle Show/Hide Tree"
 msgstr "Εμφάνιση/απόκρυψη του δέντρου"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Εμφάνιση/Απόκρυψη τερματικού"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Εμφάνιση/απόκρυψη του τερματικού"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Εναλλαγή εστίασης σε τερματικό/κείμενο"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Εναλλαγή εστίασης μεταξύ τερματικού και κειμένου"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Εμφάνιση/Απόκρυψη Μπάρας Μενού"
@@ -2285,12 +2332,6 @@ msgstr "Εμφάνιση/Απόκρυψη κόμβου Γονέα και Παι�
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Εναλλαγή εμφάνισης/απόκρυψης μεταξύ κόμβου γονέα και παιδιού"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Εμφάνιση/Απόκρυψη Επικεφαλίδας"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Εμφάνιση/απόκρυψη της επικεφαλίδας του κόμβου"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Εστίαση δένδρο/κείμενο"
 
@@ -2309,62 +2350,20 @@ msgstr "Μείωση μεγέθους εικονιδίων"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Ελάττωση μεγέθους όλων των εικονιδίων της εργαλειοθήκης"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Πιο πρόσφατες επισκέψεις κόμβων στην επικεφαλίδα"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Αύξηση του αριθμού πιο προσφάτων επισκέψεων κόμβων στην επικεφαλίδα"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Λιγότερες πιο πρόσφατες επισκέψεις κόμβων στην επικεφαλίδα"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Μείωση του αριθμού πιο προσφάτων επισκέψεων κόμβων στην επικεφαλίδα"
-
 msgid "Full Screen _On/Off"
 msgstr "Ενεργοποίηση/Απενεργοποίηση Πλήρους Οθόνης"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Ενεργοποίηση/απενεργοποίηση πλήρους οθόνης"
 
-msgid "_Always On Top On/Off"
-msgstr "Πάντα στην Κορυφή Ενεργοποίηση/Απενεργοποίηση"
-
-msgid "Always On Top On/Off"
-msgstr "Πάντα στην Κορυφή Ενεργοποίηση/Απενεργοποίηση"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Απενεργοποίηση Μπάρας Μενού στην Μπάρα Τίτλου"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Μη τοποθέτηση της Μπάρας Μενού στην Μπάρα Τίτλου"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Ενεργοποίηση της Μπάρας Μενού στην Μπάρα Τίτλου"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Τοποθέτηση της Μπάρας Μενού στην Μπάρα Τίτλου"
-
 msgid "Import"
 msgstr "Εισαγωγή Ιδιοτήτων"
 
-msgid "From _CherryTree File"
-msgstr "Από αρχείο CherryTree"
+msgid "From _Morello File"
+msgstr "Από αρχείο Morello"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο CherryTree στο τρέχων δένδρο"
-
-msgid "From _CherryTree Folder"
-msgstr "Από φάκελο CherryTree"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο CherryTree στο τρέχων δένδρο"
-
-msgid "From _Indented List File"
-msgstr "Από αρχείο λίστας εσοχής"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο λίστας εσοχής στο τρέχων δέντρο"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Εισαγωγή κόμβων από αρχείο Morello στο τρέχων δένδρο"
 
 msgid "From _Plain Text File"
 msgstr "Από αρχείο TEXT"
@@ -2402,60 +2401,6 @@ msgstr "Από φάκελο με αρχεία Markdown"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Εισαγωγή κόμβων από φάκελο με αρχεία Markdown στο τρέχων δέντρο"
 
-msgid "From _Gnote Folder"
-msgstr "Από φάκελο Gnote"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Εισαγωγή κόμβων από φάκελο Gnote στο τρέχων δένδρο"
-
-msgid "From _KeepNote Folder"
-msgstr "Από φάκελο KeepNote"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Εισαγωγή κόμβων από φάκελο KeepNote στο τρέχων δένδρο"
-
-msgid "From _Leo File"
-msgstr "Από αρχείο Leo"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο Leo στο τρέχων δένδρο"
-
-msgid "From _Mempad File"
-msgstr "Από αρχείο Mempad"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο Mempad στο τρέχων δένδρο"
-
-msgid "From _NoteCase HTML File"
-msgstr "Από αρχείο NoteCase HTML"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο NoteCase HTML στο τρέχων δένδρο"
-
-msgid "From _RedNotebook HTML File"
-msgstr "Από φάκελο RedNotebook HTML"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Εισαγωγή κόμβων από φάκελο RedNotebook HTML στο τρέχων δένδρο"
-
-msgid "From T_omboy Folder"
-msgstr "Από φάκελο Tomboy"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Εισαγωγή κόμβων από φάκελο Tomboy στο τρέχων δένδρο"
-
-msgid "From T_reepad Lite File"
-msgstr "Από αρχείο Treepad Lite"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Εισαγωγή κόμβων από αρχείο Treepad στο τρέχων δένδρο"
-
-msgid "From _Zim Folder"
-msgstr "Από φάκελο Zim"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Εισαγωγή κόμβων από φάκελο Zim στο τρέχων δένδρο"
-
 msgid "Export"
 msgstr "Εξαγωγή"
 
@@ -2477,11 +2422,11 @@ msgstr "Εξαγωγή σε αρχείο TEXT"
 msgid "Export to Plain Text"
 msgstr "Εξαγωγή σε αρχείο TEXT"
 
-msgid "_Export To CherryTree"
-msgstr "Εξαγωγή σε έγγραφο CherryTree"
+msgid "_Export To Morello"
+msgstr "Εξαγωγή σε έγγραφο Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Εξαγωγή σε έγγραφο ή φάκελο CherryTree"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Βοήθεια"
@@ -2495,32 +2440,26 @@ msgstr "Έλεγχος για νεότερη διαθέσιμη έκδοση σ�
 msgid "_Website"
 msgstr "Ιστότοπος"
 
-msgid "Visit CherryTree's Website"
-msgstr "Επίσκεψη ιστοτόπου CherryTree"
+msgid "Visit Morello's Website"
+msgstr "Επίσκεψη ιστοτόπου Morello"
 
 msgid "_Source Code"
 msgstr "Πηγαίος κώδικας"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Περιήγηση στον Online Πηγαίο Κώδικα του CherryTree"
+msgid "Browse Morello's Source Code Online"
+msgstr "Περιήγηση στον Online Πηγαίο Κώδικα του Morello"
 
 msgid "_Report a Bug"
 msgstr "Αναφορά Σφάλματος"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Αναφορά σφάλματος στο CherryTree"
-
-msgid "_Donate"
-msgstr "Δωρεά"
-
-msgid "Donate to Support CherryTree"
-msgstr "Δωρεά για την υποστήριξη του CherryTree"
+msgid "Report a Bug in Morello"
+msgstr "Αναφορά σφάλματος στο Morello"
 
 msgid "Online _Manual"
 msgstr "Διαδικτυακό _εγχειρίδιο"
 
-msgid "CherryTree's Online Manual"
-msgstr "Διαδικτυακό εγχειρίδιο CherryTree"
+msgid "Morello's Online Manual"
+msgstr "Διαδικτυακό εγχειρίδιο Morello"
 
 msgid "_About"
 msgstr "Περί"
@@ -2624,11 +2563,8 @@ msgstr "Αποθήκευση εικόνας ως PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Αποθήκευση της επιλεγμένης εικόνας σε αρχείο PNG"
 
-msgid "_Edit Image..."
-msgstr "Επεξεργασία εικόνας..."
-
-msgid "Edit the Selected Image"
-msgstr "Επεξεργασία της επιλεγμένης εικόνας"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Αποκοπή εικόνας"
@@ -2660,11 +2596,11 @@ msgstr "Αφαίρεση συνδέσμου"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Αφαίρεση συνδέσμου από την εικόνα"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Εμφάνιση/απόκρυψη CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Εμφάνιση/απόκρυψη της εφαρμογής CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Επεξεργασία του ενσωματωμένου συνδέσμου"
@@ -2690,15 +2626,6 @@ msgstr "Διαγραφή συνδέσμου"
 msgid "Delete the Selected Link"
 msgstr "Διαγραφή του επιλεγμένου συνδέσμου"
 
-msgid "English"
-msgstr "Αγγλικά"
-
-msgid "Text and Code"
-msgstr "Κείμενο και Κώδικας"
-
-msgid "Plain Text and Code"
-msgstr "Αμορφοποίητο Κείμενο και Κώδικας"
-
 msgid "Tree Explorer"
 msgstr "Περιηγητής Δέντρου"
 
@@ -2708,11 +2635,11 @@ msgstr "Θέμα"
 msgid "Interface"
 msgstr "Διεπαφή"
 
-msgid "Links"
-msgstr "Σύνδεσμοι"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Εργαλειοθήκη"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
@@ -2720,99 +2647,318 @@ msgstr "Συντομεύσεις πληκτρολογίου"
 msgid "Miscellaneous"
 msgstr "Διάφορα"
 
-msgid "Monospace"
-msgstr "Γραμματοσειρά Monospace"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Γραμματοσειρά Κώδικα"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Η αλλαγή αυτή θα έχει ισχύ μόνο μετά την επανεκκίνηση του Morello."
 
-msgid "Terminal Font"
-msgstr "Φόντο Γραμμής Εντολών"
+msgid "Spell Check"
+msgstr "Ορθογραφικός έλεγχος"
 
-msgid "Tree Font"
-msgstr "Γραμματοσειρά Δένδρου"
+msgid "Enable Spell Check"
+msgstr "Ενεργοποίηση ορθογραφικού ελέγχου"
+
+msgid "Spell Check Language"
+msgstr "Γλώσσα ορθογραφικού ελέγχου"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Μορφοποίηση χρονικής σήμανσης"
 
 msgid "Reset to Default"
 msgstr "Επαναφορά προεπιλογών"
 
-msgid "Fonts"
-msgstr "Γραμματοσειρές"
-
-msgid "Enable Word Count in Statusbar"
-msgstr "Ενεργοποίηση της καταμέτρησης λέξεων στη γραμμή κατάστασης"
-
-msgid "Show the Document Directory in the Window Title"
-msgstr "Εμφάνιση της διαδρομής εγγράφου στον τίτλο του παραθύρου"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Εμφάνιση πλήρους διαδρομής στην επικεφαλίδα του ονόματος κόμβου"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Αποκλειστικό μενού σελιδοδεικτών στη γραμμή μενού"
-
-msgid "Menubar in Titlebar"
-msgstr "Μπάρα μενού στην μπάρα τίτλου"
-
-msgid "Toolbar Icons Size"
-msgstr "Μέγεθος εικονιδίων γραμμής εργαλείων"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Πρόσφατες επισκέψεις κόμβων στην επικεφαλίδα"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
+msgid "Files and Links"
 msgstr ""
-"Ελάχιστο μέγεθος ρυθμιστικού γραμμής κύλισης (0 = Προεπιλογή συστήματος)"
 
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Επεξεργαστής κειμένου επικαλύψεων γραμμής κύλισης"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "System Default"
-msgstr "Προεπιλογή συστήματος"
-
-msgid "Yes"
-msgstr "Ναι"
-
-msgid "No"
-msgstr "Όχι"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Ενεργοποίηση συμβουλών εργαλείων κατά την τοποθέτηση του κέρσορα"
-
-msgid "Menus"
-msgstr "Μενού"
-
-msgid "Max Search Results per Page"
-msgstr "Μέγιστος Αριθμός Αναζητήσεων ανά Σελίδα"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Αποθήκευση ιστορικού αναζήτησης/αντικατάστασης μεταξύ συνεδριών"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Ενεργοποίηση προσαρμοσμένης ενέργειας διαδικτυακού συνδέσμου"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Ενεργοποίηση προσαρμοσμένης ενέργειας συνδέσμου προς αρχείο"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Ενεργοποίηση προσαρμοσμένης ενέργειας συνδέσμου προς φάκελο"
-
-msgid "Custom Actions"
-msgstr "Προσαρμοσμένες ενέργειες"
-
-msgid "Colors"
-msgstr "Χρώματα"
-
-msgid "Double Click for Link Action"
-msgstr "Διπλό κλικ για σύνδεση στο σύνδεσμο"
-
-msgid "Underline Links"
-msgstr "Υπογράμμιση συνδέσμων"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Χρησιμοποίησε σχετικές διαδρομές για αρχεία και φακέλους"
 
-msgid "Anchor Size"
-msgstr "Μέγεθος άγκυρας"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Ενεργοποίηση αυτόματης αντικατάστασης έξυπνων εισαγωγικών"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Ενεργοποίηση αντικατάστασης συμβόλου"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Υποστηριζόμενα σύμβολα αυτόματης αντικατάστασης"
+
+msgid "Only at the Start of the Line"
+msgstr "Μόνο στην αρχή της Γραμμής"
+
+msgid "Default Text Nodes Icons"
+msgstr "Προεπιλεγμένα εικονίδια κόμβων κειμένου"
+
+msgid "Use Different Cherries per Level"
+msgstr "Χρήση διαφορετικών κερασιών ανά επίπεδο"
+
+msgid "No Icon"
+msgstr "Καμία εικόνα"
+
+msgid "Fonts"
+msgstr "Γραμματοσειρές"
+
+msgid "Monospace"
+msgstr "Γραμματοσειρά Monospace"
+
+msgid "Toolbar Icons Size"
+msgstr "Μέγεθος εικονιδίων γραμμής εργαλείων"
+
+msgid "Saving"
+msgstr "Αποθήκευση"
+
+msgid "Autosave Every"
+msgstr "Αυτόματη αποθήκευση κάθε"
+
+msgid "Minutes"
+msgstr "Λεπτά"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Δημιουργία ενός αντιγράφου ασφαλείας πριν την αποθήκευση"
+
+msgid "Number of Backups to Keep"
+msgstr "Αριθμός αντιγράφων ασφαλείας προς κράτηση"
+
+msgid "Custom Backup Directory"
+msgstr "Προσαρμοσμένη θέση αντιγράφου ασφαλείας"
+
+msgid "Reload Document From Last Session"
+msgstr "Άνοιγμα εγγράφου τελευταίας συνεδρίας"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Ενεργοποίηση απασφαλμάτωσης"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Γλώσσα"
+
+msgid "Arabic"
+msgstr "Αραβικά"
+
+msgid "Armenian"
+msgstr "Αρμενικά"
+
+msgid "Bulgarian"
+msgstr "Βουλγάρικα"
+
+msgid "Chinese Simplified"
+msgstr "Κινέζικα απλά"
+
+msgid "Chinese Traditional"
+msgstr "Κινέζικα παραδοσιακά"
+
+msgid "Croatian"
+msgstr "Κροάτικα"
+
+msgid "Czech"
+msgstr "Τσέχικα"
+
+msgid "Dutch"
+msgstr "Δανικά"
+
+msgid "English"
+msgstr "Αγγλικά"
+
+msgid "Persian"
+msgstr "Περσικά"
+
+msgid "Finnish"
+msgstr "Φινλανδικά"
+
+msgid "French"
+msgstr "Γαλλικά"
+
+msgid "German"
+msgstr "Γερμανικά"
+
+msgid "Greek"
+msgstr "Ελληνικά"
+
+msgid "Hindi India"
+msgstr "Ινδικά (Χίντι)"
+
+msgid "Hungarian"
+msgstr "Ουγγρικά"
+
+msgid "Italian"
+msgstr "Ιταλικά"
+
+msgid "Japanese"
+msgstr "Ιαπωνικά"
+
+msgid "Kazakh"
+msgstr "Καζακικά"
+
+msgid "Kazakh (Latin)"
+msgstr "Καζακικά (Λατινική γραφή)"
+
+msgid "Korean"
+msgstr "Κορεάτικα"
+
+msgid "Lithuanian"
+msgstr "Λιθουανικά"
+
+msgid "Polish"
+msgstr "Πολωνικά"
+
+msgid "Portuguese"
+msgstr "Πορτογαλικά"
+
+msgid "Portuguese Brazil"
+msgstr "Πορτογαλικά Βραζιλίας"
+
+msgid "Romanian"
+msgstr "Ρουμανικά"
+
+msgid "Russian"
+msgstr "Ρώσικα"
+
+msgid "Slovak"
+msgstr "Σλοβακικά"
+
+msgid "Slovenian"
+msgstr "Σλοβενικά"
+
+msgid "Spanish"
+msgstr "Ισπανικά"
+
+msgid "Swedish"
+msgstr "Σουηδικά"
+
+msgid "Tamil"
+msgstr "Ταμιλικά"
+
+msgid "Turkish"
+msgstr "Τούρκικα"
+
+msgid "Ukrainian"
+msgstr "Ουκρανικά"
+
+msgid "System Default"
+msgstr "Προεπιλογή συστήματος"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Είσαι σίγουρος/η για την επαναφορά των προεπιλογών;"
+
+msgid "Scalable Tags"
+msgstr "Κλιμακούμενες ετικέτες"
+
+msgid "Text Color Foreground"
+msgstr "Χρώμα γραμματοσειράς"
+
+msgid "Text Color Background"
+msgstr "Χρώμα φόντου"
+
+msgid "Small"
+msgstr "Μικρά"
+
+msgid "Light Background, Dark Text"
+msgstr "Ανοιχτόχρωμο φόντο, σκουρόχρωμο κείμενο"
+
+msgid "Dark Background, Light Text"
+msgstr "Σκουρόχρωμο φόντο, ανοιχτόχρωμο κείμενο"
+
+msgid "Custom Background"
+msgstr "Προσαρμοσμένο φόντο"
+
+msgid "Selection Background"
+msgstr "Επιλογή Φόντου"
+
+msgid "Selection Foreground"
+msgstr "Επιλογή Γραμματοσειράς"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Θέμα Εικονοδίου"
+
+msgid "Set Light Theme Icons"
+msgstr "Ορισμός Εικονιδίων Ανοιχτού Θέματος"
+
+msgid "Set Dark Theme Icons"
+msgstr "Ορισμός Εικονιδίων Σκούρου Θέματος"
+
+msgid "Set Default Icons"
+msgstr "Ορισμός Προεπιλεγμένων Εικονιδίων"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Επεξεργασία συντόμευσης πληκτρολογίου"
+
+msgid "No Keyboard Shortcut"
+msgstr "Καμία συντόμευση πληκτρολογίου"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Αλλαγή επιλεγμένου"
@@ -2828,90 +2974,29 @@ msgstr "Η τρέχουσα συνδεμένη ενέργεια είναι '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Θέλεις να «κλέψεις» την συντόμευση;"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Επεξεργασία συντόμευσης πληκτρολογίου"
+msgid "Split Toolbar"
+msgstr "Χωρισμός Εργαλειοθήκης"
 
-msgid "No Keyboard Shortcut"
-msgstr "Καμία συντόμευση πληκτρολογίου"
-
-msgid "Autosave on Quit"
-msgstr "Αυτόματη αποθήκευση στο κλείσιμο"
-
-msgid "Create a Backup Copy Before Saving"
-msgstr "Δημιουργία ενός αντιγράφου ασφαλείας πριν την αποθήκευση"
-
-msgid "Number of Backups to Keep"
-msgstr "Αριθμός αντιγράφων ασφαλείας προς κράτηση"
-
-msgid "Custom Backup Directory"
-msgstr "Προσαρμοσμένη θέση αντιγράφου ασφαλείας"
-
-msgid "Select Folder..."
-msgstr "Επιλογή φακέλου..."
-
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
+msgid "Open a Document"
 msgstr ""
-"Αποθήκευση Πολλαπλών Αρχείων, Χρήση Ενσωματωμένου Ονόματος Αρχείου Στο Δίσκο"
 
-msgid "Saving"
-msgstr "Αποθήκευση"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Automatically Check for Newer Version"
-msgstr "Αυτόματος έλεγχος νεοτέρων εκδόσεων"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Reload Document From Last Session"
-msgstr "Άνοιγμα εγγράφου τελευταίας συνεδρίας"
+msgid "Select Element to Add"
+msgstr "Επιλέξτε στοιχείο για προσθήκη"
 
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Εμφάνιση παραθύρου εκκίνησης όταν δεν φορτωθεί έγγραφο"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Reload After External Update to CT* File"
-msgstr "Επαναφόρτωση μετά από εξωτερική ενημέρωση του αρχείου CT*"
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Enable Debug Log"
-msgstr "Ενεργοποίηση απασφαλμάτωσης"
-
-msgid "Debug Log Directory"
-msgstr "Θέση αρχείο απασφαλμάτωσης"
-
-msgid "Enable System Tray Docking"
-msgstr "Ενεργοποίηση «καρφιτσώματος» στην περιοχή ειδοποιήσεων"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Εκκίνηση στην περιοχή ειδοποιήσεων"
-
-msgid "System Tray"
-msgstr "Περιοχή Ειδοποιήσεων"
-
-msgid "Language"
-msgstr "Γλώσσα"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Port"
-msgstr "Θύρα"
-
-msgid "Username"
-msgstr "Όνομα"
-
-msgid "Password"
-msgstr "Κωδικός"
-
-msgid "Proxy"
-msgstr "Διακομιστής μεσολάβησης"
-
-msgid "Show White Spaces"
-msgstr "Εμφάνιση λευκών διαστημάτων"
-
-msgid "Highlight Current Line"
-msgstr "Σήμανση τρέχουσας σειράς"
-
-msgid "Text Editor"
-msgstr "Επεξεργαστής κειμένου"
-
-msgid "Internal Terminal Shell"
-msgstr "Κέλυφος Εσωτερικού Τερματικού"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Προσθήκη"
@@ -2919,265 +3004,95 @@ msgstr "Προσθήκη"
 msgid "Remove Selected"
 msgstr "Αφαίρεση επιλεγμένου"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Εντολή ανά τύπο Κόμβου / Πλαισίου κώδικα"
-
-msgid "Terminal Command"
-msgstr "Τερματικό εντολών"
-
-msgid "Code Execution"
-msgstr "Εκτέλεση Κώδικα"
-
-msgid "Select Element to Add"
-msgstr "Επιλέξτε στοιχείο για προσθήκη"
-
-msgid "Enable Spell Check"
-msgstr "Ενεργοποίηση ορθογραφικού ελέγχου"
-
-msgid "Spell Check Language"
-msgstr "Γλώσσα ορθογραφικού ελέγχου"
-
-msgid "Expand CodeBoxes Automatically"
-msgstr "Αυτόματη επιμήκυνση πλαισίων κώδικα"
-
-msgid "CodeBoxes Have Toolbar"
-msgstr "Τα Πλαίσια Κώδικα έχουν Μπάρα Εργαλείων"
-
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Αριθμός κατωφλιού κελιών πίνακα για ελαφριά διεπαφή"
-
-msgid "Embedded File Icon Size"
-msgstr "Μέγεθος εικονιδίου ενσωματωμένου αρχείου"
-
-msgid "Embedded File Size Limit (MB)"
-msgstr "Όριο μεγέθους ενσωματωμένου αρχείου (MB)"
-
-msgid "Show File Name on Top of Embedded File Icon"
+msgid "Move Menu Up"
 msgstr ""
-"Εμφάνιση ονόματος αρχείου πάνω από το εικονίδιο του ενσωματωμένου αρχείου"
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Χωρίς αυτόματη επιλογή αντικειμένων με ένα κλικ"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Επίλυση παγώματος σχετικού με πρόχειρο στο KDE 6 με Klipper"
+msgid "Menu:"
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Όριο βημάτων αναίρεσης ανά κόμβο"
+msgid "Link"
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Αυτόματη σύνδεση κειμένου CamelCase σε κόμβο με το ίδιο όνομα"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Αυτόματη σύνδεση των URL"
+msgid "Image"
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Επιλογή όλης της παραγράφου με τριπλό κλικ"
+msgid "LaTeX"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Ενεργοποίηση αυτόματης αντικατάστασης εισαγωγικών (Πειραματικό)"
+msgid "Anchor"
+msgstr ""
 
-msgid "Scale"
-msgstr "Κλίμακα"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Italic"
-msgstr "Πλάγια"
+msgid "Protected"
+msgstr ""
 
-msgid "Underline"
-msgstr "Υπογράμμιση"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Text Color Foreground"
-msgstr "Χρώμα γραμματοσειράς"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Text Color Background"
-msgstr "Χρώμα φόντου"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Small"
-msgstr "Μικρά"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Κλιμακούμενες ετικέτες"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Χαρακτήρες για λίστα με κουκκίδες"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Χαρακτήρες για Λίστα Todo"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Χαρακτήρες για πίνακα περιεχομένων"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Chars for Smart Double Quotes"
-msgstr "Χαρακτήρες για την επιλογή \"\""
+msgid "Stop"
+msgstr ""
 
-msgid "Chars for Smart Single Quotes"
-msgstr "Χαρακτήρες για την επιλογή ''"
+msgid "Word Count"
+msgstr "Καταμέτρηση λέξεων"
 
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Ενεργοποίηση αυτόματης αντικατάστασης έξυπνων εισαγωγικών"
+msgid "Date Created"
+msgstr "Ημερομηνία δημιουργίας"
 
-msgid "Enable Symbol Auto Replacement"
-msgstr "Ενεργοποίηση αντικατάστασης συμβόλου"
+msgid "Date Modified"
+msgstr "Ημερομηνία τροποποίησης"
 
-msgid "Supported Symbols Auto Replacements"
-msgstr "Υποστηριζόμενα σύμβολα αυτόματης αντικατάστασης"
+msgid "Subnodes"
+msgstr "Υποκόμβοι"
 
-msgid "Only at the Start of the Line"
-msgstr "Μόνο στην αρχή της Γραμμής"
+msgid "Zoom"
+msgstr ""
 
-msgid "Tab Width"
-msgstr "Πλάτος Tab"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Εισαγωγή κενών αντί Tabs"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Use Line Wrapping"
-msgstr "Χρήση αναδίπλωσης γραμμής"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Line Wrapping Indentation"
-msgstr "Αναδίπλωσης γραμμών με εσοχές"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Enable Automatic Indentation"
-msgstr "Ενεργοποίηση αυτόματων εσοχών"
-
-msgid "Scroll Beyond Last Line"
-msgstr "Κύλιση Πέρα από την Τελευταία Γραμμ΄΄η"
-
-msgid "Cursor Blinking"
-msgstr "Τρεμόπαιγμα κέρσορα"
-
-msgid "On"
-msgstr "Ενεργοποίηση"
-
-msgid "Off"
-msgstr "Απενεργοποίηση"
-
-msgid "Text Margin: Left"
-msgstr "Περιθώριο κειμένου: Αριστερά"
-
-msgid "Right"
-msgstr "Δεξιά"
-
-msgid "Vertical Space Around Lines"
-msgstr "Κάθετο διάστημα τριγύρω των γραμμών"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Κάθετο διάστημα στις αναδιπλωμένες γραμμές"
-
-msgid "Timestamp Format"
-msgstr "Μορφοποίηση χρονικής σήμανσης"
-
-msgid "Horizontal Rule"
-msgstr "Οριζόντιος χάρακας"
-
-msgid "Chars to Select at Double Click"
-msgstr "Χαρακτήρες για την επιλογή με διπλό κλικ"
-
-msgid "Light Background, Dark Text"
-msgstr "Ανοιχτόχρωμο φόντο, σκουρόχρωμο κείμενο"
-
-msgid "Dark Background, Light Text"
-msgstr "Σκουρόχρωμο φόντο, ανοιχτόχρωμο κείμενο"
-
-msgid "Custom Background"
-msgstr "Προσαρμοσμένο φόντο"
-
-msgid "Text"
-msgstr "Κείμενο"
-
-msgid "Selection Background"
-msgstr "Επιλογή Φόντου"
-
-msgid "Table"
-msgstr "Πίνακας"
-
-msgid "Code"
-msgstr "Κώδικας"
-
-msgid "Style Schemes"
-msgstr "Σχέδιο Στυλ"
-
-msgid "Text Foreground"
-msgstr "Κείμενο γραμματοσειράς"
-
-msgid "Text Background"
-msgstr "Κείμενο φόντου"
-
-msgid "Selection Foreground"
-msgstr "Επιλογή Γραμματοσειράς"
-
-msgid "Cursor"
-msgstr "Κέρσορας"
-
-msgid "Current Line Background"
-msgstr "Παρούσα γραμμή Φόντου"
-
-msgid "Line Numbers Foreground"
-msgstr "Πρώτο πλάνο αριθμών γραμμής"
-
-msgid "Line Numbers Background"
-msgstr "Υπόβαθρο αριθμών γραμμής"
-
-msgid "Style Scheme Editor"
-msgstr "Επεξεργαστής Στυλ Σχεδίου"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ορισμός Εικονιδίων Σκούρου Θέματος"
-
-msgid "Set Light Theme Icons"
-msgstr "Ορισμός Εικονιδίων Ανοιχτού Θέματος"
-
-msgid "Set Default Icons"
-msgstr "Ορισμός Προεπιλεγμένων Εικονιδίων"
-
-msgid "Icon Theme"
-msgstr "Θέμα Εικονοδίου"
-
-msgid "Split Toolbar"
-msgstr "Χωρισμός Εργαλειοθήκης"
-
-msgid "Use Different Cherries per Level"
-msgstr "Χρήση διαφορετικών κερασιών ανά επίπεδο"
-
-msgid "No Icon"
-msgstr "Καμία εικόνα"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Απόκρυψη βοηθητικού εικονιδίου"
-
-msgid "Default Text Nodes Icons"
-msgstr "Προεπιλεγμένα εικονίδια κόμβων κειμένου"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Επαναφορά κατάστασης ανάπτυξης/σύμπτυξης"
-
-msgid "Expand all Nodes"
-msgstr "Ανάπτυξη όλων των κόμβων"
-
-msgid "Collapse all Nodes"
-msgstr "Σύμπτυξη όλων των κόμβων"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Πάντα ορατοί οι κόμβοι στους σελιδοδείκτες"
-
-msgid "Nodes Status at Startup"
-msgstr "Κατάσταση κόμβων στο ξεκίνημα"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Πλάτος αναδίπλωσης ονομασιών των κόμβων του δένδρου"
-
-msgid "Display Tree on the Right Side"
-msgstr "Εμφάνιση δένδρου στην δεξιά πλευρά"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Μετακίνηση της εστίασης στο κείμενο με το κλικ του ποντικιού"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Ανάπτυξη κόμβου στο κλικ του ποντικιού"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "Το '%s' δεν είναι έγκυρο αρχείο"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Εγγραφή στον δίσκο..."
@@ -3186,20 +3101,10 @@ msgstr "Εγγραφή στον δίσκο..."
 msgid "You Have No Write Access to %s"
 msgstr "Δεν έχετε πρόσβαση γραφής στο %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Εισαγωγή κωδικού για %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Αποτυχία ελέγχου ακεραιότητας του αποθηκευμένου εγγράφου. Δοκιμάστε Φάκελος--"
 "> Αποθήκευση ως"
-
-msgid "Failed to encrypt the file"
-msgstr "Αποτυχία κρυπτογράφησης φακέλου"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Η επανάκτηση δεδομένων από το εφεδρικό αρχείο ήταν αναγκαία για το:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3227,336 +3132,21 @@ msgstr ""
 "Απέτυχε εκ νέου το άνοιγμα του %s - το αρχείο λείπει. Επανασυνδέστε το "
 "στικάκι USB ή την κοινή πηγή."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "Ιεραρχική καταγραφή σημειώσεων CherryTree"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Έξοδος CherryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "Έγγραφο HTML"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Έγγραφο Markdown"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Έγγραφο Mempad"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Έγγραφο Treepad"
-
-msgid "Leo Document"
-msgstr "Έγγραφο Leo"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Είσαι σίγουρος/η για την επαναφορά των προεπιλογών;"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Μορφοποίηση τελευταίου"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Αντικατάσταση σε Πολλαπλούς Κόμβους..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Αναζήτηση σε Πολλαπλούς Κόμβους..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Εισαγωγή Πίνακα Περιεχομένου..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Εισαγωγή ενός Πίνακα Περιεχομένου"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "Τα εφεδρικά αρχεία είναι από προεπιλογή 3 στον ίδιο φάκελο του "
-#~ "κατεστραμμένου εγγράφου, με το ίδιο όνομα συν τα σύμβολα (~, ~~, ~~~). "
-#~ "Δοκιμάστε πρώτα το εφεδρικό αρχείο με ένα ~: αντιγράψτε το φάκελο σε άλλο "
-#~ "μονοπάτι, διαγράψτε το σύμβολο ~ και ανοίξτε το έγγραφο με την εφαρμογή "
-#~ "cherrytree. Αν αποτύχει και αυτό, δοκιμάστε το επόμενο αρχείο με τα "
-#~ "σύμβολα ~~ και εάν αποτύχει και αυτό, δοκιμάστε το τελευταίο με τα "
-#~ "σύμβολα ~~~."
-
-#~ msgid "Unknown"
-#~ msgstr "Άγνωστο"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(Δεν υπάρχουν προτάσεις)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Προσθήκη \"{}\" στο λεξικό"
-
-#~ msgid "Ignore All"
-#~ msgstr "Αγνόησέ τα όλα"
-
-#~ msgid "Languages"
-#~ msgstr "Γλώσσες"
-
-#~ msgid "Suggestions"
-#~ msgstr "Υποδείξεις"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "Έγγραφο CherryTree"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "Έγγραφο NoteCase"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "Έγγραφο EPIM HTML"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "Έγγραφο KeyNote"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Έγγραφο Knowit"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr ""
-#~ "Δυαδική εκτελέσιμη «7za» δεν βρέθηκε, ελέγξτε το πακέτο «p7zip-full» για "
-#~ "την σωστή εγκατάσταση"
-
-#~ msgid "Type To Search..."
-#~ msgstr "Πληκτρολογήστε για αναζήτηση..."
-
-#~ msgid "Command Name"
-#~ msgstr "Ονομασία εντολής"
-
-#~ msgid "click me"
-#~ msgstr "«Κλικ» εδώ"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "Δεν βρέθηκε μορφοποίηση τύπου Υ1, Υ2 ή Υ3"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Αναζήτηση στον επιλεγμένο κόμβο και υποκόμβους."
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Αναζήτηση σε όλους τους κόμβους"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Αντικατάσταση των ονομασιών των κόμβων"
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Αναζήτηση ονομασία ενός κόμβου..."
-
-#~ msgid "Min Width"
-#~ msgstr "Ελάχιστο πλάτος"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Κάντε κλικ για την επεξεργασία των ρυθμίσεων των στηλών."
-
-#~ msgid "Table Column Action"
-#~ msgstr "Ενέργειες στήλης πίνακα"
-
-#~ msgid "_Print"
-#~ msgstr "_Εκτύπωση"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Εισαγωγή χρ_ονικής σήμανσης"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Αναζήτηση στα περιεχόμενα όλων των κόμβων του δένδρου"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Αναζήτηση στα περιεχόμενα του _επιλεγμένου κόμβου και των υποκόμβων"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Αναζήτηση στα περιεχόμενα του επιλεγμένου κόμβου και υποκόμβων"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Αντικατάσταση _στους κόμβους"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Αντικατάσταση στο περιεχόμενο όλων των κόμβων του δένδρου"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Αντικατάσταση στο περιεχόμενο του _επιλεγμένου Κόμβου και Υποκόμβων"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Αντικατάσταση στο περιεχόμενο του επιλεγμένου κόμβου και υποκόμβων"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "_Μετονομασία κόμβων"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "Από φάκελο _Basket"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Εισαγωγή κόμβων από φάκελο Basket στο τρέχων δένδρο."
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "Από αρχείο _EssentialPIM HTML"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "Εισαγωγή κόμβων από αρχείο EssentialPIM HTML στο τρέχων δένδρο."
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "Από αρχείο K_eyNote"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "Εισαγωγή κόμβων από αρχείο KeyNote στο τρέχων δένδρο."
-
-#~ msgid "From K_nowit File"
-#~ msgstr "Από αρχείο K_nowit"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Εισαγωγή κόμβων από αρχείο Knowit στο τρέχων δένδρο."
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "Από αρχείο _TuxCards"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "Εισαγωγή κόμβων από αρχείο TuxCards στο τρέχων δένδρο."
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Εξαγωγή σε πολλαπλά αρχεία _TEXT"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Εξαγωγή σε πολλαπλά αρχεία TEXT"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Εξαγωγή σε ένα _μονό αρχείο TEXT"
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Η εφαρμογή έχει διαδικτυακό εγχειρίδιο"
-
-#~ msgid "For_matting"
-#~ msgstr "Μορ_φοποίηση"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "_Εισαγωγή κόμβου"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "_Εξαγωγή κόμβου"
-
-#~ msgid "E_xport"
-#~ msgstr "Ε_ξαγωγή"
-
-#~ msgid "_List"
-#~ msgstr "_Λίστα"
-
-#~ msgid "_Row"
-#~ msgstr "_Γραμμή"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Εισαγωγή _νέας γραμμής"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Εισαγωγή χαρακτήρα νέας γραμμής"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "_Εκτέλεση του κώδικα εντός πλαισίου"
-
-#~ msgid "Editor"
-#~ msgstr "Επεξεργαστής"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Χρήση εικονιδίου στην περιοχή ειδοποιήσεων ενός Dock"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr ""
-#~ "Η νέα γλώσσα θα είναι διαθέσιμη μόνο μετά την επανεκκίνηση του CherryTree"
-
-#~ msgid "Not Protected"
-#~ msgstr "Απροστάτευτο"
-
-#, python-format
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "Οι χαρακτήρες  %s  δεν επιτρέπονται"
-
-#, python-format
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "Το έγγραφο %s δεν βρέθηκε"
-
-#~ msgid "Text Font"
-#~ msgstr "Γραμματοσειρά Κειμένου"
-
-#~ msgid "Find a Node from its Name"
-#~ msgstr "Αναζήτηση ενός κόμβου κατά όνομα"
-
-#~ msgid "Replace in Node_s"
-#~ msgstr "_Αντικατάσταση στους κόμβους"
-
-#~ msgid "Toggle Node _Expanded/Collapsed"
-#~ msgstr "Εναλλαγή _ανάπτυξης/σύμπτυξης"
-
-#~ msgid "Toggle Expanded/Collapsed Status of the Selected Node"
-#~ msgstr "Εναλλαγή κατάστασης ανάπτυξης/σύμπτυξης του επιλεγμένου κόμβου"
-
-#~ msgid "_Bookmark This Node"
-#~ msgstr "Προσθήκη στους _σελιδοδείκτες"
-
-#~ msgid ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-#~ msgstr ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-
-#~ msgid ""
-#~ "Chinese Simplified (zh_CN) Channing Wong <mamimoluo@gmail.com>\n"
-#~ "Czech (cs) Pavel Fric <fripohled@blogspot.com>\n"
-#~ "Dutch (nl) Patrick Vijgeboom <pj.vijgeboom@gmail.com>\n"
-#~ "French (fr) Benoît D'Angelo <benoit.dangelo@gmx.fr> (former Ludovic "
-#~ "Troisi)\n"
-#~ "German (de) Frank Brungräber <calexu@arcor.de> (former Sven Neubauer)\n"
-#~ "Italian (it) Giuseppe Penone <giuspen@gmail.com>\n"
-#~ "Polish (pl) Marcin Swierczynski <orneo1212@gmail.com>\n"
-#~ "Portuguese Brazil (pt_BR) Vinicius Schmidt <viniciussm@rocketmail.com>\n"
-#~ "Russian (ru) Andriy Kovtun <kovtunos@yandex.ru>\n"
-#~ "Spanish (es) Daniel MC <i.e.betel@gmail.com>\n"
-#~ "Ukrainian (uk) Andriy Kovtun <kovtunos@yandex.ru>"
-#~ msgstr ""
-#~ "Chinese Simplified (zh_CN) Channing Wong <mamimoluo@gmail.com>\n"
-#~ "Czech (cs) Pavel Fric <fripohled@blogspot.com>\n"
-#~ "Dutch (nl) Patrick Vijgeboom <pj.vijgeboom@gmail.com>\n"
-#~ "French (fr) Benoît D'Angelo <benoit.dangelo@gmx.fr> (former Ludovic "
-#~ "Troisi)\n"
-#~ "German (de) Frank Brungräber <calexu@arcor.de> (former Sven Neubauer)\n"
-#~ "Italian (it) Giuseppe Penone <giuspen@gmail.com>\n"
-#~ "Polish (pl) Marcin Swierczynski <orneo1212@gmail.com>\n"
-#~ "Portuguese Brazil (pt_BR) Vinicius Schmidt <viniciussm@rocketmail.com>\n"
-#~ "Russian (ru) Andriy Kovtun <kovtunos@yandex.ru>\n"
-#~ "Spanish (es) Daniel MC <i.e.betel@gmail.com>\n"
-#~ "Ukrainian (uk) Andriy Kovtun <kovtunos@yandex.ru>"
-
-#~ msgid ""
-#~ "<b>The current document was updated</b>,\n"
-#~ "do you want to save the changes?"
-#~ msgstr ""
-#~ "<b>Το παρόν έγγραφο ενημερώθηκε</b>,\n"
-#~ "θέλετε να αποθηκευτούν οι αλλαγές;"
-
-#~ msgid "Sort with Drag and Drop, Delete with the Delete Key"
-#~ msgstr "Ταξινόμηση με «σύρε και ρίξε», διαγραφή με το πλήκτρο διαγραφής"
-
-#~ msgid "Use Cherries as Nodes Icons"
-#~ msgstr "Χρήση κερασιών ως εικονίδια κόμβων"
-
-#~ msgid "Use Bullets as Nodes Icons"
-#~ msgstr "Χρήση κουκίδων ως εικονίδια κόμβων"
-
-#~ msgid "Do Not Display Nodes Icons"
-#~ msgstr "Χωρίς εικονίδια κόμβων"
-
-#~ msgid "All Nodes"
-#~ msgstr "Όλοι οι κόμβοι"
-
-#~ msgid "Code Nodes"
-#~ msgstr "Κόμβοι Κώδικα"
-
-#~ msgid ""
-#~ "Automatic Syntax Highlighting Must be Disabled in order to Use This "
-#~ "Feature"
-#~ msgstr ""
-#~ "Η σύνταξη αυτόματης επισήμανσης πρέπει να είναι απενεργοποιημένη για να "
-#~ "χρησιμοποιηθεί αυτό το χαρακτηριστικό"
-
-#~ msgid "Search a Node"
-#~ msgstr "Αναζήτηση ενός κόμβου "
+msgid "Time"
+msgstr ""

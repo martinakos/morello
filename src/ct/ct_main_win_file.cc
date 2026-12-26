@@ -27,6 +27,7 @@
 #include "ct_logging.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
@@ -209,6 +210,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
     if (not is_reload) _show_document_warnings(filepath);
     menu_update_undo_redo_menus();
     drawings_changed();
+    if (_uOcrScan) _uOcrScan->document_opened();
     return true;
 }
 
@@ -294,6 +296,7 @@ void CtMainWin::reset()
     auto on_scope_exit = scope_guard([this](void*) { user_active() = true; });
     user_active() = false;
 
+    if (_uOcrScan) _uOcrScan->document_closed();
     CtTreeIter none;
     _uCtTreestore->text_view_apply_textbuffer(none, _pTextView);
     _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));

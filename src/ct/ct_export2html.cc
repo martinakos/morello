@@ -128,7 +128,8 @@ CtString CtExport2Html::_get_page_html(const CtTreeIter& tree_iter, const int se
     for (size_t i = 0; i < node_lines.size(); ++i) {
         if (i + 1u < node_lines.size() or not node_lines[i].empty()) html_text += _wrap_html_line(node_lines[i], rtl_for_lines[i]);
     }
-    return html_text + _get_canvases_html(tree_iter, page);
+    // The canvases float over the page, they are not a part of the selected text
+    return sel_end < 0 ? html_text + _get_canvases_html(tree_iter, page) : html_text;
 }
 
 void CtExport2Html::node_export_to_html(const CtTreeIter& tree_iter,
@@ -427,6 +428,8 @@ CtString CtExport2Html::_get_doc_css() const
     css += " }\n";
     // Each line is a <p>, and the browser would leave an empty line between two of them
     css += "    div.page p { margin: 0; }\n";
+    // The spaces at the start of a line are the indentation of code
+    css += "    div.page p, div.page td, div.page th { white-space: pre-wrap; }\n";
     css += "    div.page h1.title { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
     css += "    .tree, .tree-panel { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
     css += "    .page-panel, .page-panel iframe { background: " + pageBg + "; }\n";
@@ -499,8 +502,8 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
             else if (0u == row) cellStyle += "background-color: transparent; ";
             cellStyle += "text-align: " + get_cell_halign(style, row, col) + "; ";
             cellStyle += "vertical-align: " + get_cell_valign(style, row, col) + "; ";
-            if (not get_cell_wrap(style, row, col, CtConfig::tableLineWrapping)) cellStyle += "white-space: nowrap; ";
-            const CtString tag = 0u == row ? "th" : "td";
+            if (not get_cell_wrap(style, row, col, CtConfig::tableLineWrapping)) cellStyle += "white-space: pre; ";
+            const CtString tag = 0u == row and numRows > 1u ? "th" : "td"; // the old code boxes have only one row
             table_html += "<" + tag + " style=\"" + cellStyle + "\">" + content + "</" + tag + ">";
         }
         table_html += "</tr>";

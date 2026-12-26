@@ -5,7 +5,7 @@ import os
 import subprocess
 import glob
 
-APP_NAME = "cherrytree"
+APP_NAME = "morello"
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 
 parser = argparse.ArgumentParser()

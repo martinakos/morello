@@ -138,8 +138,11 @@ bool CtSpell::is_correct(const QString& word) const
     if (not correct) {
         _encoder->resetState();
         const QByteArray encoded = _encoder->encode(plain);
-        // A letter that the dictionary cannot write is of another language
-        correct = not _encoder->hasError() and _uHunspell->spell(encoded.toStdString());
+        // A letter that the dictionary cannot write is of another language. The encoder can say that
+        // there was an error when there was none, so the word is read back
+        _decoder->resetState();
+        const QString readBack = _decoder->decode(encoded);
+        correct = readBack == plain and _uHunspell->spell(encoded.toStdString());
     }
     if (_cache.size() > 200000) _cache.clear();
     _cache.insert(word, correct);

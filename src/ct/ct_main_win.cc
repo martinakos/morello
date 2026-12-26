@@ -29,6 +29,7 @@
 #include "ct_logging.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_object_host.h"
 #include "ct_spell.h"
 #include "ct_status_bar.h"
@@ -101,6 +102,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
 
     _uCtActions = std::make_unique<CtActions>(this);
     _uCtMenu = std::make_unique<CtMenu>(this);
+    if (not _no_gui and CtOcrReader::is_available()) _uOcrScan = std::make_unique<CtOcrScan>(this);
     _pTreeView->signal_context_menu().connect([this](const QPoint& globalPos) { _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Node, globalPos); });
     menu_rebuild_menubar();
     menu_rebuild_toolbars();
@@ -143,6 +145,7 @@ CtMainWin::~CtMainWin()
 {
     _userActive = false;
     _forceExit = true;
+    _uOcrScan.reset();
     // The views first: they give the data of the objects back to the text
     _pTextView->set_buffer(CtTextBufferPtr{});
     _pTreeView->set_tree_store(nullptr);

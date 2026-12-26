@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.30.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2026-05-11 01:03+0200\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Polish\n"
@@ -18,17 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.9\n"
 
+msgid "No Node is Selected"
+msgstr "Nie zaznaczono gałęzi"
+
+msgid "The Tree is Empty!"
+msgstr "Drzewo jest puste!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Zaznaczona gałąź jest tylko do odczytu."
+
+msgid "No Text is Selected."
+msgstr "Żaden tekst nie jest zaznaczony."
+
 msgid "Image Format Not Recognized"
 msgstr "Nierozpoznany format obrazka"
 
-msgid "Insert Table"
-msgstr "Dodaj ta_belę"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "Plik CSV"
-
-msgid "Insert a CodeBox"
-msgstr "Dodaj pole kodu"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "Maksymalny rozmiar dla dołączonego pliku wynosi %s MB."
 msgid "Do you want to Continue?"
 msgstr "Czy chcesz kontynuować?"
 
+msgid "Insert Anchor"
+msgstr "Dod_aj Kotwicę"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nie można odczytać zawartości gałęzi '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Znaki specjalne"
 
-msgid "Tabs Replaced"
-msgstr "Zamieniono TABy"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Zapis do %s nie powiódł się"
 
-msgid "Lines Stripped"
-msgstr "Linie przekreślone"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Żaden tekst nie jest zaznaczony."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "Plik CherryTree"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "Plik PDF"
+
+msgid "Plain Text Document"
+msgstr "Dokument tekstowy"
+
+msgid "Morello File"
+msgstr "Plik Morello"
+
+msgid "Preferences File"
+msgstr "Plik Ustawień"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "Wybierz inną nazwę lub lokalizację."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"Folder '%s' już istnieje w '%s'.\n"
-"<b>Czy chcesz go zamienić?</b>"
 
 #, c-format
 msgid ""
@@ -79,60 +115,53 @@ msgstr ""
 "Plik '%s' już istnieje w '%s'.\n"
 "<b>Czy chcesz go zamienić?</b>"
 
-msgid "PDF File"
-msgstr "Plik PDF"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Dokument tekstowy"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Plik Ustawień"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Czy zasobnik systemowy pojawił się na panelu?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Twój system nie wspiera zasobnika systemowego"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Ta zmiana zostanie zatwierdzona po ponownym uruchomieniu CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Zamień w aktualnej gałęzi"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Szukaj w aktualnej gałęzi"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Pasujące"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Wyrażenie '%s' nie zostało znalezione</b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Zamień we wszystkich gałęziach"
-
-msgid "Search in Multiple Nodes"
-msgstr "Szukaj w wielu gałęziach"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Nie wykonywano wcześniej szukania w tej sesji."
 
+msgid "Regular Expression"
+msgstr "Wyrażenie regularne"
+
 msgid "Tags"
 msgstr "Tagi"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Link prowadzi do gałęzi która już nie istnieje (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "Nie wykonywano wcześniej żadnego formatowania w tej sesji."
 
 msgid "Link Name"
 msgstr "Nazwa linku"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Kursor nie znajduje się w paragrafie."
 
 msgid "Insert/Edit Link"
 msgstr "Dodaj/Zmień Link"
@@ -142,6 +171,9 @@ msgstr "Wybierz kolor podstawowy"
 
 msgid "Pick a Background Color"
 msgstr "Wybierz kolor tła"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Sprawdzanie czy jest nowa wersja..."
@@ -161,27 +193,21 @@ msgstr "Używasz wersji deweloperskiej."
 msgid "Who is the Parent?"
 msgstr "Kto jest rodzicem?"
 
-msgid "Cancel"
-msgstr "Anuluj"
-
-msgid "OK"
-msgstr "OK"
-
 msgid "The Tree Root"
 msgstr "Główna gałąź drzewa"
 
 msgid "The Selected Node"
 msgstr "Zaznaczona gałąź"
 
-msgid "Rename"
-msgstr "Zmień nazwę"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "Obrazek PNG"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Zapis do %s nie powiódł się"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -191,42 +217,12 @@ msgstr "Link do katalogu '%s' nie jest prawidłowy."
 msgid "The File Link '%s' is Not Valid."
 msgstr "Link do pliku '%s' nie jest prawidłowy."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Link do katalogu '%s' nie jest prawidłowy"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Link prowadzi do gałęzi która już nie istnieje (Id = %s)"
+msgid "Edit Anchor"
+msgstr "Zmień Kotwicę"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Brak kotwicy o nazwie '%s'"
-
-msgid "Edit CodeBox"
-msgstr "Zmień pole kodu"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Musisz przypisać polecenie do '%s'.\n"
-"Możesz to zrobić w ustawieniach."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr "Zainstaluj pakiet 'xterm' lub ustaw inny terminal w ustawieniach."
-
-msgid "Edit Table Properties"
-msgstr "Edytuj właściwości tabeli"
-
-msgid "Insert Anchor"
-msgstr "Dod_aj Kotwicę"
-
-msgid "Edit Anchor"
-msgstr "Zmień Kotwicę"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Nie można edytować dołączonego pliku w gałęzi tylko do odczytu."
@@ -234,26 +230,15 @@ msgstr "Nie można edytować dołączonego pliku w gałęzi tylko do odczytu."
 msgid "Embedded File Automatically Updated:"
 msgstr "Dołączone pliki automatycznie zaktualizowane:"
 
-msgid "No Node is Selected"
-msgstr "Nie zaznaczono gałęzi"
+msgid "Rename"
+msgstr "Zmień nazwę"
 
-msgid "The Tree is Empty!"
-msgstr "Drzewo jest puste!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Zaznaczona gałąź jest tylko do odczytu."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Ta funkcja jest dostępna tylko w gałęziach z formatowaniem."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "Ta funkcja nie jest dostępna w gałęzi z kolorowaniem składni."
+#, c-format
+msgid "The files to read the text of images are not in %s"
+msgstr ""
 
 msgid "No Table is Selected."
 msgstr "Nie zaznaczono tabeli."
-
-msgid "No CodeBox is Selected."
-msgstr "Nie zaznaczono pola kodu."
 
 msgid "New Child Node Properties"
 msgstr "Zmień właściwości nowej podrzędnej gałęzi"
@@ -264,12 +249,11 @@ msgstr "Właściwości nowej gałęzi"
 msgid "Node Properties"
 msgstr "Właściwości gałęzi"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Zmiana typu gałęzi na automatyczne kolorowanie składni spowoduje utratę "
-"formatowania. Czy chcesz kontynuować?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -278,8 +262,21 @@ msgstr "Jesteś pewien, że chcesz <b>Usunąć gałąź '%s'?</b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Gałąź <b>posiada gałęzie podrzędne, one także zostaną usunięte!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Wybierz nową gałąź nadrzędną"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Nowa gałęź nadrzędna nie może być gałęzią przenoszoną!"
@@ -294,19 +291,20 @@ msgstr "Nowa gałąź nadrzędna nie może być jedną z jej gałęzi podrzędny
 msgid "%s Nodes Properties Changed"
 msgstr "Właściwości gałęzi %s zmienione"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Liczba ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi jest już "
-"maksymalna."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Liczba ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi jest już "
-"minimalna."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Rozmiar ikon w pasku narzędzi jest już największy."
@@ -314,8 +312,15 @@ msgstr "Rozmiar ikon w pasku narzędzi jest już największy."
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Rozmiar ikon w pasku narzędzi jest już najmniejszy."
 
-msgid "Print CherryTree version"
-msgstr "Wyświetl wersję CherryTree"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Wyświetl wersję Morello"
 
 msgid "Numeric node ID to select"
 msgstr "Numeryczny identyfikator wybieranej gałęzi"
@@ -347,340 +352,53 @@ msgstr "Zamień jeśli ścieżka istnieje"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Wyeksportuj do jednego pliku (HTML lub TXT)"
 
-msgid "Password to open document"
-msgstr "Hasło do otwarcia dokumentu"
-
 msgid "Create a new window"
 msgstr "Stwórz nowe okno"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Uruchom w sesji dodatkowej, niezależnie od sesji głównej"
 
-msgid "Execute Code"
-msgstr "Wykonaj kod"
-
-msgid "Copy Code"
-msgstr "Skopiuj kod"
-
-msgid "Change CodeBox Properties"
-msgstr "Zmień właściwości _pola kodu"
-
-msgid "Arabic"
-msgstr "Arabski"
-
-msgid "Armenian"
-msgstr "Ormiański"
-
-msgid "Bulgarian"
-msgstr "Bułgarski"
-
-msgid "Chinese Simplified"
-msgstr "Chiński Uproszczony"
-
-msgid "Chinese Traditional"
-msgstr "Chiński Tradycyjny"
-
-msgid "Croatian"
-msgstr "Chorwacki"
-
-msgid "Czech"
-msgstr "Czeski"
-
-msgid "Dutch"
-msgstr "Holenderski"
-
-msgid "Finnish"
-msgstr "Fiński"
-
-msgid "French"
-msgstr "Francuski"
-
-msgid "German"
-msgstr "Niemiecki"
-
-msgid "Greek"
-msgstr "Grecki"
-
-msgid "Hindi India"
-msgstr "Hindi (Indie)"
-
-msgid "Hungarian"
-msgstr "Węgierski"
-
-msgid "Italian"
-msgstr "Włoski"
-
-msgid "Japanese"
-msgstr "Japoński"
-
-msgid "Kazakh"
-msgstr "Kazachski"
-
-msgid "Kazakh (Latin)"
-msgstr "Kazachski (alfabet łaciński)"
-
-msgid "Korean"
-msgstr "Koreański"
-
-msgid "Lithuanian"
-msgstr "Litewski"
-
-msgid "Persian"
-msgstr "Perski"
-
-msgid "Polish"
-msgstr "Polski"
-
-msgid "Portuguese"
-msgstr "Portugalski"
-
-msgid "Portuguese Brazil"
-msgstr "Portugalski Brazylia"
-
-msgid "Romanian"
-msgstr "Rumuński"
-
-msgid "Russian"
-msgstr "Rosyjski"
-
-msgid "Slovak"
-msgstr "Słowacki"
-
-msgid "Slovenian"
-msgstr "Słoweński"
-
-msgid "Spanish"
-msgstr "Hiszpański"
-
-msgid "Swedish"
-msgstr "Szwedzki"
-
-msgid "Tamil"
-msgstr "Tamilski"
-
-msgid "Turkish"
-msgstr "Turecki"
-
-msgid "Ukrainian"
-msgstr "Ukraiński"
-
-msgid "Start in CherryTree"
-msgstr "Uruchom w CherryTree"
-
-msgid "New Document"
-msgstr "Nowy dokument"
-
-msgid "Open File"
-msgstr "Otwórz plik"
-
-msgid "Open Folder"
-msgstr "Otwórz folder"
-
-msgid "Create a new document or open an existing one."
-msgstr "Utwórz nowy dokument lub otwórz istniejący."
-
-msgid "Don't show again"
-msgstr "Nie pokazuj ponownie"
-
-msgid "Recent Documents"
-msgstr "Ostatnie dokumenty"
-
-msgid "Name"
-msgstr "Nazwa"
-
-msgid "Path"
-msgstr "Ścieżka"
-
-msgid "Open Selected"
-msgstr "Otwórz zaznaczone"
-
-msgid "Handle the Bookmarks List"
-msgstr "Obsłuż listę zakładek"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Przenieś zaznaczoną zakładkę wyżej"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Przenieś zaznaczoną zakładkę niżej"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Usuń zaznaczoną zakładkę"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Posortuj zakładki malejąco"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Posortuj zakładki rosnąco"
-
-msgid "Choose Storage Type"
-msgstr "Wybierz typ magazynu"
-
-msgid "Single SQLite File"
-msgstr "Pojedynczy plik SQLite"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Pojedynczy plik SQLite zaszyfrowany poprzez 7-zip i z hasłem"
-
-msgid "Single XML File"
-msgstr "Pojedynczy plik XML"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Pojedynczy plik XML zaszyfrowany poprzez 7-zip i z hasłem"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Zapis wieloplikowy z hierarchiczną strukturą folderów"
-
-msgid "Storage Type"
-msgstr "Typ magazynu"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT zapisuje dokument w zaszyfrowanym archiwum 7zip. Gdy dokument jest "
-"przeglądany lub edytowany, CT wypakowuje go do katalogu tymczasowego, i "
-"pracuje na niezaszyfrowanej wersji dokumentu. Gdy aplikacja jest zamykana "
-"plik jest usuwany. Gdy aplikacja lub system się zawiesi plik pozostaje w "
-"katalogu tymczasowym."
 
-msgid "Enter the New Password Twice"
-msgstr "Wprowadź nowe hasło dwa razy"
-
-msgid "Autosave Every"
-msgstr "Autozapis co"
-
-msgid "Minutes"
-msgstr "Minut"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Pola haseł muszą być wypełnione."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Dwa wprowadzone hasła nie są jednakowe."
-
-msgid "Warning"
-msgstr "Ostrzeżenie"
-
-msgid "Discard"
-msgstr "Odrzuć"
-
-msgid "Save"
-msgstr "Zapisz"
-
-msgid "The Current Document was Updated."
-msgstr "Dokument został zaktualizowany."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Czy chcesz zapisać zmiany?"
-
-msgid "Execute"
-msgstr "Wykonaj"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Czy chcesz wykonać kod?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Poproś o potwierdzenie przed wykonaniem kodu"
-
-msgid "Use Internal Terminal"
-msgstr "Użyj wbudowanego terminala"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
-msgstr "Strukturalny Notes. Cechy: WYSIWYG edytor oraz kolorowanie składni"
-
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "The documents to open"
 msgstr ""
-"\n"
-"Ten program jest wolnym oprogramowaniem; możesz go rozprowadzać dalej i / "
-"lub modyfikować \n"
-"zgodnie z warunkami licencji GNU General Public License opublikowanej "
-"przez \n"
-"Free Software Foundation w wersji 3 licencji lub \n"
-"(do wyboru) którejś z późniejszych wersji. \n"
-"\n"
-"Niniejszy program rozpowszechniany jest z nadzieją, iż będzie przydatny, \n"
-"ale BEZ JAKIEJKOLWIEK GWARANCJI, nawet domyślnej gwarancji \n"
-"HANDLOWEJ albo PRZYDATNOŚCI DO OKREŚLONYCH ZASTOSOWAŃ. Zobacz \n"
-"GNU General Public License po więcej szczegółów. \n"
-"\n"
-"Powinieneś otrzymać kopię Powszechnej Licencji Publicznej GNU \n"
-"Wraz z tym programem, a jeśli nie, napisz do Free Software \n"
-"Foundation, Inc, 51 Franklin Street, Fifth Floor, Boston, \n"
-"MA 02110-1301, USA. \n"
 
-msgid "About CherryTree"
-msgstr "Informacje o CherryTree"
+msgid "About Morello"
+msgstr "Informacje o Morello"
 
-msgid "Tree Summary Information"
-msgstr "Skrócone informacje o drzewie"
+msgid "A Hierarchical Note Taking Application"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Ilość gałęzi z formatowaniem"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Ilość tekstowych gałęzi"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Ilość gałęzi z kodem"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Ilość obrazków"
+msgid "License"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Ilość pól Latex"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Ilość załączonych plików"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Ilość tabel"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Ilość gałęzi z polem kodu"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Anchors"
-msgstr "Ilość kotwic"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of Shared Nodes / Groups"
-msgstr "Ilość wspólnych gałęzi / grup"
-
-msgid "Latex Text"
-msgstr "Tekst Latex"
-
-msgid "Image Size dpi"
-msgstr "Wielkość obrazka dpi"
-
-msgid "Tutorial"
-msgstr "Tutorial"
-
-msgid "Reference"
-msgstr "Referencje"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "Samouczek dotyczący matematyki i notacji LaTeX"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "Objaśnienia symboli matematycznych LaTeX"
+msgid "Pick a Color"
+msgstr "Wybierz kolor"
 
 msgid "Image Properties"
 msgstr "Właściwości obrazka"
@@ -701,35 +419,95 @@ msgstr "Odwróć poziomo"
 msgid "Flip Vertically"
 msgstr "Odwróć pionowo"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Długość"
 
 msgid "Height"
 msgstr "Wysokość"
 
-msgid "Plain Text"
-msgstr "Zwykły tekst"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Automatyczne kolorowanie składni"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Typ"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "pikseli"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "Tekst Latex"
+
+msgid "Tutorial"
+msgstr "Tutorial"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "Samouczek dotyczący matematyki i notacji LaTeX"
+
+msgid "Reference"
+msgstr "Referencje"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "Objaśnienia symboli matematycznych LaTeX"
+
+msgid "Image Size dpi"
+msgstr "Wielkość obrazka dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Rozmiar"
 
-msgid "Show Line Numbers"
-msgstr "Wyświetl numery wierszy"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Zaznacz pasujące nawiasy"
+msgid "Name"
+msgstr "Nazwa"
 
-msgid "Options"
-msgstr "Opcje"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Dodaj ta_belę"
 
 msgid "Rows"
 msgstr "Wiersze"
@@ -737,20 +515,86 @@ msgstr "Wiersze"
 msgid "Columns"
 msgstr "Kolumny"
 
-msgid "Default Width"
-msgstr "Domyślna szerokość"
+msgid "Min Width"
+msgstr "Minimalna szerokość"
 
-msgid "Table Size"
-msgstr "Rozmiar tabeli"
-
-msgid "Column Properties"
-msgstr "Właściwości kolumn"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Lekki interfejs (znacznie szybszy w przypadku dużych tabel)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Importuj z pliku CSV"
+
+msgid "Edit Table Properties"
+msgstr "Edytuj właściwości tabeli"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Tabela"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Prawo"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Wyczyść"
@@ -758,38 +602,78 @@ msgstr "Wyczyść"
 msgid "Reset"
 msgstr "Reset"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Pominięto conajmniej jedną gałąź z powodu wykluczeń ustawionych we "
+"właściwościach gałęzi.\n"
+"Aby usunąć wszystkie wykluczenia, użyj menu:\n"
+"Szukaj -> Wyczyść wszystkie wykluczenia z Wyszukiwania"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Nazwa gałęzi"
+
+msgid "Line"
+msgstr "Linia"
+
+msgid "Line Content"
+msgstr "Zawartość linii"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Zamień we wszystkich gałęziach"
+
+msgid "Replace in Current Node"
+msgstr "Zamień w aktualnej gałęzi"
+
+msgid "Search in Multiple Nodes"
+msgstr "Szukaj w wielu gałęziach"
+
+msgid "Search in Current Node"
+msgstr "Szukaj w aktualnej gałęzi"
+
 msgid "Search for"
 msgstr "Szukaj"
 
 msgid "Replace with"
 msgstr "Zamień na"
 
-msgid "Replace in Link Targets"
-msgstr "Zamieniaj wewnątrz linków"
-
-msgid "Replace options"
-msgstr "Opcje zamieniania"
+msgid "Search options"
+msgstr "Opcje szukania"
 
 msgid "Match Case"
 msgstr "Pasująca wielkość"
 
-msgid "Regular Expression"
-msgstr "Wyrażenie regularne"
-
 msgid "Online Manual"
 msgstr "Poradnik online"
-
-msgid "Accent Insensitive"
-msgstr "Niewrażliwy na akcent"
-
-msgid "Override Exclusions"
-msgstr "Zastąp wykluczenia"
 
 msgid "Whole Word"
 msgstr "Całe słowo"
 
 msgid "Start Word"
 msgstr "Początkowe słowo"
+
+msgid "Accent Insensitive"
+msgstr "Niewrażliwy na akcent"
+
+msgid "Override Exclusions"
+msgstr "Zastąp wykluczenia"
 
 msgid "More Words, Exact Match"
 msgstr "Więcej słów, dokładne dopasowanie"
@@ -815,6 +699,9 @@ msgstr "Pierwszy z zaznaczenia"
 msgid "First in All Range"
 msgstr "Pierwszy w zasięgu"
 
+msgid "Time filter"
+msgstr "Filtr czasowy"
+
 msgid "Node Created After"
 msgstr "Gałąź utworzona po"
 
@@ -827,8 +714,8 @@ msgstr "Gałąź zmieniona po"
 msgid "Node Modified Before"
 msgstr "Gałąź zmieniona przed"
 
-msgid "Time filter"
-msgstr "Filtr czasowy"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Zawartość gałęzi"
@@ -836,14 +723,17 @@ msgstr "Zawartość gałęzi"
 msgid "Node Name and Tags"
 msgstr "Nazwa gałęzi i tagi"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Tylko zaznaczona gałąź i podgałęzie"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Pokaż okno Znajdź/Zamien"
 
-msgid "Search options"
-msgstr "Opcje szukania"
+msgid "Replace in Link Targets"
+msgstr "Zamieniaj wewnątrz linków"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -852,38 +742,22 @@ msgstr ""
 "Pole Zamień na jest puste: wszystkie wyniki zostaną wyczyszczone.\n"
 "Czy kontynuować?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Pominięto conajmniej jedną gałąź z powodu wykluczeń ustawionych we "
-"właściwościach gałęzi.\n"
-"Aby usunąć wszystkie wykluczenia, użyj menu:\n"
-"Szukaj -> Wyczyść wszystkie wykluczenia z Wyszukiwania"
+msgid "Matches"
+msgstr "Pasujące"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Wyrażenie '%s' nie zostało znalezione</b>"
+
+msgid "Close"
+msgstr "Zamknij"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Ukryj (przywróć '%s')"
 
-msgid "Node Name"
-msgstr "Nazwa gałęzi"
-
-msgid "Line"
-msgstr "Linia"
-
-msgid "Line Content"
-msgstr "Zawartość linii"
-
-msgid "Hide"
-msgstr "Ukryj"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Iteruj ostatnią zamianę"
-
-msgid "Close"
-msgstr "Zamknij"
 
 msgid "Find Previous"
 msgstr "Znajdź poprzedni"
@@ -897,44 +771,79 @@ msgstr "Zamień"
 msgid "Undo"
 msgstr "Cofnij"
 
-msgid "Remove"
-msgstr "Usuń"
-
-msgid "Remove User Colour from Palette"
-msgstr "Usuń kolor użytkownika z palety"
-
-msgid "Colour"
-msgstr "Kolor"
-
-msgid "More"
-msgstr "Więcej"
-
-msgid "Less"
-msgstr "Mniej"
-
 msgid "Question"
 msgstr "Pytanie"
 
 msgid "Info"
 msgstr "Informacje"
 
+msgid "Warning"
+msgstr "Ostrzeżenie"
+
 msgid "Error"
 msgstr "Błąd"
 
+msgid "The Current Document was Updated."
+msgstr "Dokument został zaktualizowany."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Czy chcesz zapisać zmiany?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Pola haseł muszą być wypełnione."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Dwa wprowadzone hasła nie są jednakowe."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Wybierz Plik"
-
-msgid "Open"
-msgstr "Otwórz"
 
 msgid "Select Folder"
 msgstr "Wybierz Katalog"
 
 msgid "Save File as"
 msgstr "Zapisz plik jako"
-
-msgid "Save To Folder"
-msgstr "Zapisz do folderu"
 
 msgid "To WebSite"
 msgstr "Do strony internetowej"
@@ -951,21 +860,54 @@ msgstr "Do gałęzi"
 msgid "Anchor Name (optional)"
 msgstr "Nazwa Kotwicy (opcjonalnie)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Brak kotwic w aktualnej gałęzi."
 
 msgid "Choose Existing Anchor"
 msgstr "Wybierz istniejącą kotwice"
 
-msgid "Anchor Name"
-msgstr "Nazwa kotwicy"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Wyrażenie '%s' nie zostało znalezione"
 
+msgid "Command Palette"
+msgstr "Paleta poleceń"
+
+msgid "Quick Node Selection"
+msgstr "Szybkie wybieranie gałęzi"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Ścieżka"
+
 msgid "Bold"
 msgstr "Pogrubienie"
+
+msgid "Italic"
+msgstr "Kursywa"
+
+msgid "Underline"
+msgstr "Podkreślenie"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Użyj zaznaczonego koloru"
@@ -973,17 +915,14 @@ msgstr "Użyj zaznaczonego koloru"
 msgid "Use Selected Icon"
 msgstr "Użyj wybranej ikony"
 
-msgid "Rich Text"
-msgstr "Formatowanie"
-
-msgid "Node Type"
-msgstr "Typ gałęzi"
+msgid "Select Node Icon"
+msgstr "Wybierz ikonę gałęzi"
 
 msgid "Tags for Searching"
 msgstr "Tagi do szukania"
 
-msgid "Exclude from Searches"
-msgstr "Wyklucz z Wyszukiwania"
+msgid "Choose Existing Tag"
+msgstr "Wybierz istniejący znacznik"
 
 msgid "This Node"
 msgstr "Ta gałąź"
@@ -991,26 +930,42 @@ msgstr "Ta gałąź"
 msgid "The Subnodes"
 msgstr "Podgałęzie"
 
+msgid "Exclude from Searches"
+msgstr "Wyklucz z Wyszukiwania"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Tylko do odczytu"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Unikalny ID"
 
-msgid "Shared Nodes Group"
-msgstr "Grupa wspólnych gałęzi"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Wybierz istniejący znacznik"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Nazwa tagu"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Wybierz ikonę gałęzi"
-
-msgid "Pick a Color"
-msgstr "Wybierz kolor"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Uwzględnione gałęzie"
@@ -1039,8 +994,179 @@ msgstr "Nowa gałąź na nowej stronie"
 msgid "Single File"
 msgstr "Pojedynczy Plik"
 
+msgid "Tree Summary Information"
+msgstr "Skrócone informacje o drzewie"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Ilość obrazków"
+
+msgid "Number of LatexBoxes"
+msgstr "Ilość pól Latex"
+
+msgid "Number of Embedded Files"
+msgstr "Ilość załączonych plików"
+
+msgid "Number of Tables"
+msgstr "Ilość tabel"
+
+msgid "Number of Anchors"
+msgstr "Ilość kotwic"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Skala"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Indeks"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1078,39 +1204,27 @@ msgstr "Nie znaleziono pliku wykonywalnego 'dvipng'"
 msgid "Downloading"
 msgstr "Pobieranie"
 
+msgid "HTML Document"
+msgstr "Dokument HTML"
+
+msgid "Markdown Document"
+msgstr "Dokument Markdown"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Usuń z listy"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Ścieżka %s nie istnieje"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Otwórz ostatni dokument CherryTree"
-
-msgid "_Hide"
-msgstr "Ukryj"
-
-msgid "_Quit"
-msgstr "_Zakończ"
-
-msgid "Hide the Window"
-msgstr "Ukryj okno"
-
-msgid "Quit the Application"
-msgstr "Zamknij aplikację"
-
-msgid "Spell Check"
-msgstr "Sprawdzanie pisowni"
-
-msgid "Word Count"
-msgstr "Ilość słów"
-
-msgid "Date Created"
-msgstr "Data utworzenia"
-
-msgid "Date Modified"
-msgstr "Data modyfikacji"
-
-msgid "Subnodes"
-msgstr "Podgałęzie"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1122,20 +1236,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Gałąź źródłowa nie jest już dostępna."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Wyświetl/Ukryj pasek menu:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" nie jest dokumentem CherryTree"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Błąd parsowania ścieżki CherryTree:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Czy chcesz otworzyć ostatnią kopię zapasową?"
@@ -1147,11 +1270,24 @@ msgstr "Nie można odczytać kopii zapasowej"
 msgid "No node named '%s' found."
 msgstr "Nie znaleziono węzła o nazwie '%s'."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Pliki tymczasowe zostały stworzone i otwarte w Zewnętrznej aplikacji."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Wyjdź z zewnętrznych aplikacji przed zamknięciem CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Wyjdź z zewnętrznych aplikacji przed zamknięciem Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Czy zewnętrzne aplikacje zostały zamknięte?"
@@ -1163,26 +1299,12 @@ msgstr "Nie można zapisać: \"%s\" jest tylko do odczytu"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Dokument został przeładowany po zewnętrznej zmiane pliku CT*."
 
-msgid "Copy Selection or All"
-msgstr "Skopiuj zaznaczenie lub wszystko"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Wklej"
-
-msgid "Menu"
-msgstr "Menu"
-
-msgid "Remove from list"
-msgstr "Usuń z listy"
-
-msgid "No recent documents"
-msgstr "Brak ostatnich dokumentów"
-
-msgid "Bookmarks"
-msgstr "Zakładki"
-
-msgid "No bookmarks"
-msgstr "Brak zakładek"
+msgid "Toolbar"
+msgstr "Panel narzędzi"
 
 msgid "_File"
 msgstr "_Plik"
@@ -1208,9 +1330,6 @@ msgstr "Sz_ukaj"
 msgid "_View"
 msgstr "_Widok"
 
-msgid "_Bookmarks"
-msgstr "Za_kładki"
-
 msgid "_Help"
 msgstr "_Pomoc"
 
@@ -1220,11 +1339,11 @@ msgstr "Wstaw gałąź z _datą"
 msgid "Node _Move"
 msgstr "Przenieś gałąź"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "_Sortowanie gałęzi"
-
-msgid "B_ookmarks"
-msgstr "Za_kładki"
 
 msgid "_Import"
 msgstr "_Import"
@@ -1237,6 +1356,9 @@ msgstr "Ustawienia"
 
 msgid "_Recent Documents"
 msgstr "_Ostatnie dokumenty"
+
+msgid "Open a Recent Morello Document"
+msgstr "Otwórz ostatni dokument Morello"
 
 msgid "C_hange Case"
 msgstr "_Zmień wielkość znaków"
@@ -1265,11 +1387,14 @@ msgstr "_Zamień"
 msgid "Ro_w"
 msgstr "_Wiersz"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "Wiersz"
+
 msgid "_Table"
 msgstr "_Tabela"
-
-msgid "_CodeBox"
-msgstr "_Pole kodu"
 
 msgid "File"
 msgstr "Plik"
@@ -1277,20 +1402,14 @@ msgstr "Plik"
 msgid "_New Instance..."
 msgstr "_Nowa instancja..."
 
-msgid "Start a New Instance of CherryTree"
+msgid "Start a New Instance of Morello"
 msgstr "Uruchom nową instancję programu"
 
 msgid "_Open File..."
 msgstr "_Otwórz plik..."
 
-msgid "Open a CherryTree File"
-msgstr "Otwórz plik CherryTree"
-
-msgid "Open Fo_lder..."
-msgstr "_Otwórz folder..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Otwórz folder CherryTree"
+msgid "Open a Morello File"
+msgstr "Otwórz plik Morello"
 
 msgid "_Save"
 msgstr "Zapi_sz"
@@ -1346,11 +1465,11 @@ msgstr "Ścieżka _dokumentu do schowka"
 msgid "Copy Document Path to Clipboard"
 msgstr "Kopiuj ścieżkę dokumentu do schowka"
 
-msgid "E_xit CherryTree"
-msgstr "Zakończ Ch_erryTree"
+msgid "_Quit"
+msgstr "_Zakończ"
 
-msgid "Exit from CherryTree"
-msgstr "Zakończ CherryTree"
+msgid "Quit the Application"
+msgstr "Zamknij aplikację"
 
 msgid "Edit/Insert"
 msgstr "Edytuj/Wstaw"
@@ -1385,9 +1504,6 @@ msgstr "Dodaj _tabelę..."
 msgid "Insert a Table"
 msgstr "Dodaj tabelę"
 
-msgid "Insert _CodeBox..."
-msgstr "Dodaj pole _kodu..."
-
 msgid "Insert _File..."
 msgstr "Dodaj _plik..."
 
@@ -1405,6 +1521,18 @@ msgstr "Dodaj _kotwicę..."
 
 msgid "Insert an Anchor"
 msgstr "Dodaj kotwicę"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Dodaj spis treści i zwijacze nagłówków..."
@@ -1424,11 +1552,14 @@ msgstr "Wstaw _znak specjalny..."
 msgid "Insert a Special Character"
 msgstr "Dodaj znak specjalny"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Dodaj p_oziomą linię"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Dodaj poziomą linię"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Małe znaki zaznaczenia/słowa"
@@ -1447,6 +1578,21 @@ msgstr "Przełącz wielkość zaznaczenia/słowa"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Przełącz wielkość zaznaczenia/słowa"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Wklej"
 
 msgid "Cu_t as Plain Text"
 msgstr "Wytnij jako surowy tekst"
@@ -1625,6 +1771,24 @@ msgstr "Posortuj wszystkie wiersze rosnąco"
 msgid "Sort all the Rows Ascending"
 msgstr "Posortuj wszystkie wiersze rosnąco"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Edytuj _właściwości tabeli..."
 
@@ -1636,78 +1800,6 @@ msgstr "_Eksport tabeli..."
 
 msgid "Export Table as CSV File"
 msgstr "Eksportuj tabelę jako plik CSV"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Zmień właściwości _pola kodu..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Zmień właściwości pola kodu"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Załaduj kod z pliku tekstowego..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Załaduj treść pola kodu z pliku tekstowego"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Zapisz kod do pliku tekstowego..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Zapisz treść pola kodu do pliku tekstowego"
-
-msgid "C_ut CodeBox"
-msgstr "_Wytnij pole kodu"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Wytnij zaznaczone pole kodu"
-
-msgid "_Copy CodeBox"
-msgstr "Kopiuj pole kodu"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Kopiuj zaznaczone pole kodu"
-
-msgid "_Copy CodeBox Content"
-msgstr "Kopiuj zawartość pola kodu"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Kopiuj zawartość zaznaczonego pola kodu"
-
-msgid "_Delete CodeBox"
-msgstr "_Usuń pole kodu"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Usuń zaznaczone pole kodu"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "_Usuń pole kodu, zachowaj zawartość"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Usuń zaznaczone pole kodu, ale zachowaj zawartość"
-
-msgid "Increase CodeBox Width"
-msgstr "Zwiększ szerokość pola kodu"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Zwiększ szerokość pola kodu"
-
-msgid "Decrease CodeBox Width"
-msgstr "Zmniejsz szerokość pola kodu"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Zmniejsz szerokość pola kodu"
-
-msgid "Increase CodeBox Height"
-msgstr "Zwiększ wysokość pola kodu"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Zwiększ wysokość pola kodu"
-
-msgid "Decrease CodeBox Height"
-msgstr "Zmniejsz wysokość pola kodu"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Zmniejsz wysokość pola kodu"
 
 msgid "Format"
 msgstr "Formatowanie"
@@ -1729,6 +1821,12 @@ msgstr "Usuń formatowanie"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Usuń formatowanie z zaznaczonego tekstu"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Kolor tekstu"
@@ -1901,41 +1999,26 @@ msgstr "Włącz/Wyłącz sprawdzanie pisowni"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Przełącz sprawdzanie pisowni"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "Włącz/Wyłącz tryb _VIM"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "Przełącz tryb VIM"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Usuń _nadmiarowe spacje"
-
-msgid "Strip Trailing Spaces"
-msgstr "Usuń nadmiarowe spacje"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "_Zamień TABy na spacje"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Zamień z TABy na spacje"
-
 msgid "_Command Palette..."
 msgstr "Paleta _poleceń..."
 
-msgid "Command Palette"
-msgstr "Paleta poleceń"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "Wykonaj cały kod"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Wykonaj cały kod z pola kodu lub węzła"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Wykonaj linie kodu lub zaznaczenie"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Wykonaj kod z bieżącej linii lub z zaznaczenia"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Drzewo"
@@ -1976,12 +2059,6 @@ msgstr "Duplikuj gałąź i jej podrzędne"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Duplikuj zaznaczoną gałąź wraz z podrzędnymi gałęziami"
 
-msgid "_Create Shared Node"
-msgstr "_Utwórz gałąź wspólną"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Dodaj gałąź wspólną z tymi samymi danymi co zaznaczona"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Kopiuj gałąź i podgałęzie"
 
@@ -2008,21 +2085,6 @@ msgid ""
 "Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr "Wstaw gałąź z datą Rok/Miesiąc/Dzień na dziś pod zaznaczonym węzłem"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Wstaw _jutrzejszą gałąź w węźle głównym"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr "Wstaw gałąź z datą Rok/Miesiąc/Dzień na jutro w węźle głównym"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Wstaw _jutrzejszą gałąź pod zaznaczonym węzłem"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr "Wstaw gałąź z datą Rok/Miesiąc/Dzień na jutro pod zaznaczonym węzłem"
-
 msgid "C_hange Node Properties..."
 msgstr "_Zmień właściwości gałęzi..."
 
@@ -2035,34 +2097,41 @@ msgstr "Przełącz tylko do odczytu"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Przełącz 'tylko do odczytu' dla zaznaczonego tekstu"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Kopiuj link do gałęzi"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopiuj link do zaznaczonej gałęzi do schowka"
 
-msgid "Children _Inherit Syntax"
-msgstr "Podgałęzie dziedziczą składnię"
+msgid "_Browse Tags..."
+msgstr ""
 
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
-msgstr "Odziedzicz kolorowanie składni po nadrzędnej gałęzi"
-
-msgid "_Handle Bookmarks..."
-msgstr "_Zarządzaj Zakładkami..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Dodaj do Za_kładek"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Dodaj zakładkę do aktualnej gałęzi"
-
-msgid "Remove from Boo_kmarks"
-msgstr "_Usuń z zakładek"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Usuń aktualną gałąź z listy zakładek"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "_Rozwiń wszystkie gałęzie"
@@ -2142,9 +2211,6 @@ msgstr "Znajdź/Zamień"
 msgid "_Quick Node Selection..."
 msgstr "_Szybkie wybieranie gałęzi..."
 
-msgid "Quick Node Selection"
-msgstr "Szybkie wybieranie gałęzi"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Znajdź w _nazwach gałęzi i tagach..."
 
@@ -2211,17 +2277,11 @@ msgstr "Wyświetl/Ukryj Drzewo Gałęzi"
 msgid "Toggle Show/Hide Tree"
 msgstr "Przełącz wyświetlanie Drzewa"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Wyświetl/Ukryj Te_rminal"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Przełącz wyświetlanie Terminala"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Przełącz aktywność Terminal/Tekst"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Przełącz aktywnosc pomiędzy Terminalem a Tekstem"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Wyświetl/Ukryj pasek menu"
@@ -2247,12 +2307,6 @@ msgstr "Przełącz wyświetlanie linii pomiędzy gałęziami i podgałęziami"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Przełącz wyświetlanie linii pomiędzy gałęziami i podgałęziami"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Wyświetl/Ukryj nagłówek nazwy gałęzi"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Przełącz wyświetlanie nagłówka nazwy gałęzi"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Przełącz aktywność drzewa/tekstu"
 
@@ -2271,62 +2325,20 @@ msgstr "Zmniejsz rozmiar ikon na pasku narzędzi"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Zmniejsz rozmiar ikon na pasku narzędzi"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Więcej ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Zwiększ liczbę ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Mniej ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Zmniejsz liczbę ostatnio odwiedzonych gałęzi w nagłówku nazwy gałęzi"
-
 msgid "Full Screen _On/Off"
 msgstr "Pełny ekran Włącz/Wyłącz"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Przełącz pełny ekran"
 
-msgid "_Always On Top On/Off"
-msgstr "Z_awsze na wierzchu Wł/Wył"
-
-msgid "Always On Top On/Off"
-msgstr "Zawsze u góry Wł/Wył"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Wyłącz Menu w pasku tytułowym"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Nie umieszczaj menu w pasku tytułu"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Menu w pasku tytułowym"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Umieść menu w pasku tytułu"
-
 msgid "Import"
 msgstr "Import"
 
-msgid "From _CherryTree File"
-msgstr "Z pliku _CherryTree"
+msgid "From _Morello File"
+msgstr "Z pliku _Morello"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Dodaj gałąź z pliku CherryTree do aktualnego drzewa"
-
-msgid "From _CherryTree Folder"
-msgstr "Z folderu _CherryTree"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Dodaj gałęzie z folderu CherryTree do aktualnego drzewa"
-
-msgid "From _Indented List File"
-msgstr "Z _pliku listy z wcięciami"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Dodaj gałęzie z pliku listy z wcięciami do aktualnego drzewa"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Dodaj gałąź z pliku Morello do aktualnego drzewa"
 
 msgid "From _Plain Text File"
 msgstr "Z pojedynczego pliku tekstowewgo"
@@ -2364,60 +2376,6 @@ msgstr "Z katalogu z plikami Markdown"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Dodaj gałęzie z katalogu z plikami Markdown do aktualnego drzewa"
 
-msgid "From _Gnote Folder"
-msgstr "Z katalogu _Gnote"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Dodaj gałęzie z katalogu Gnote do aktualnego drzewa"
-
-msgid "From _KeepNote Folder"
-msgstr "Z katalogu _KeepNote"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Dodaj gałęzie z katalogu KeepNote do aktualnego drzewa"
-
-msgid "From _Leo File"
-msgstr "Z pliku _Leo"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Dodaj gałęzie z pliku Leo do aktualnego drzewa"
-
-msgid "From _Mempad File"
-msgstr "Z pliku _Mempad"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Dodaj gałęzie z pliku Mempad do aktualnego drzewa"
-
-msgid "From _NoteCase HTML File"
-msgstr "Z pliku HTML _NoteCase"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Dodaj gałęzie z pliku HTML NoteCase do aktualnego drzewa"
-
-msgid "From _RedNotebook HTML File"
-msgstr "Z pliku HTML programu _RedNotebook"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Dodaj gałęzie z pliku HTML RedNotebook do aktualnego drzewa"
-
-msgid "From T_omboy Folder"
-msgstr "Z katalogu T_omboy"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Dodaj gałęzie z katalogu Tomboy do aktualnego drzewa"
-
-msgid "From T_reepad Lite File"
-msgstr "Z pliku T_reepad"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Dodaj gałęzie z pliku Treepad Lite do aktualnego drzewa"
-
-msgid "From _Zim Folder"
-msgstr "Z katalogu _Zim"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Dodaj gałęzie z katalogu Zim do aktualnego drzewa"
-
 msgid "Export"
 msgstr "Eksport"
 
@@ -2439,11 +2397,11 @@ msgstr "Eksportuj jako plik tekstowy"
 msgid "Export to Plain Text"
 msgstr "Eksportuj jako plik tekstowy"
 
-msgid "_Export To CherryTree"
-msgstr "_Eksportuj do dokumentu CherryTree"
+msgid "_Export To Morello"
+msgstr "_Eksportuj do dokumentu Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Eksportuj do pliku lub folderu CherryTree"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Pomoc"
@@ -2457,31 +2415,25 @@ msgstr "Sprawdź czy jest nowa wersja programu"
 msgid "_Website"
 msgstr "_Strona internetowa"
 
-msgid "Visit CherryTree's Website"
-msgstr "Wyświetl stronę internetową CherryTree"
+msgid "Visit Morello's Website"
+msgstr "Wyświetl stronę internetową Morello"
 
 msgid "_Source Code"
 msgstr "_Kod źródłowy"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Przeglądaj kod źródłowy CherryTree online"
+msgid "Browse Morello's Source Code Online"
+msgstr "Przeglądaj kod źródłowy Morello online"
 
 msgid "_Report a Bug"
 msgstr "_Zgłoś błąd"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Zgłoś błąd w CherryTree"
-
-msgid "_Donate"
-msgstr "Wspomóż"
-
-msgid "Donate to Support CherryTree"
-msgstr "Wspomóż CherryTree"
+msgid "Report a Bug in Morello"
+msgstr "Zgłoś błąd w Morello"
 
 msgid "Online _Manual"
 msgstr "_Poradnik online"
 
-msgid "CherryTree's Online Manual"
+msgid "Morello's Online Manual"
 msgstr "Poradnik online"
 
 msgid "_About"
@@ -2586,11 +2538,8 @@ msgstr "_Zapisz obrazek jako PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Zapisz zaznaczony obrazek jako PNG"
 
-msgid "_Edit Image..."
-msgstr "_Edytuj Obrazek..."
-
-msgid "Edit the Selected Image"
-msgstr "Zmień zaznaczony obrazek"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Wytnij obrazek"
@@ -2622,11 +2571,11 @@ msgstr "Odrzuć link"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Odrzuć link przypisany do obrazu"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Wyświetl/Ukryj _CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Przełącz wyświetlanie CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Zmień link"
@@ -2652,15 +2601,6 @@ msgstr "_Usuń link"
 msgid "Delete the Selected Link"
 msgstr "Usuń zaznaczony link"
 
-msgid "English"
-msgstr "Angielski"
-
-msgid "Text and Code"
-msgstr "Tekst i kod"
-
-msgid "Plain Text and Code"
-msgstr "Zwykły dokument tekstowy i kod"
-
 msgid "Tree Explorer"
 msgstr "Drzewo Gałęzi"
 
@@ -2670,11 +2610,11 @@ msgstr "Motyw"
 msgid "Interface"
 msgstr "Interfejs"
 
-msgid "Links"
-msgstr "Linki"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Panel narzędzi"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Skróty klawiszowe"
@@ -2682,98 +2622,318 @@ msgstr "Skróty klawiszowe"
 msgid "Miscellaneous"
 msgstr "Inne"
 
-msgid "Monospace"
-msgstr "Stała szerokość"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Czcionka kodu"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Ta zmiana zostanie zatwierdzona po ponownym uruchomieniu Morello."
 
-msgid "Terminal Font"
-msgstr "Czcionka terminala"
+msgid "Spell Check"
+msgstr "Sprawdzanie pisowni"
 
-msgid "Tree Font"
-msgstr "Czcionka drzewa"
+msgid "Enable Spell Check"
+msgstr "Włącz sprawdzanie pisowni"
+
+msgid "Spell Check Language"
+msgstr "Język sprawdzania pisowni"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Format czasu"
 
 msgid "Reset to Default"
 msgstr "Przywróć domyślne"
 
-msgid "Fonts"
-msgstr "Czcionki"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Włącz zliczanie słów w pasku statusu"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Pokazuj katalog dokumentu w tytule okna"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Wyświetl pełną ścieżkę w nagłówku nazwy gałęzi"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Dedykowane menu zakładek w Menu"
-
-msgid "Menubar in Titlebar"
-msgstr "Menu w pasku tytułowym"
-
-msgid "Toolbar Icons Size"
-msgstr "Rozmiar ikon na pasku narzędzi"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Ostatnio wyświetlana gałąź na nagłówku gałęzi"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Rozmiar suwaka (0 = domyślnie dla systemu)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Suwak nachodzi na edytor tekstu"
-
-msgid "System Default"
-msgstr "Domyślne systemowe"
-
-msgid "Yes"
-msgstr "Tak"
-
-msgid "No"
-msgstr "Nie"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Włącz podpowiedzi po najechaniu kursorem"
-
-msgid "Menus"
-msgstr "Menu"
-
-msgid "Max Search Results per Page"
-msgstr "Liczba wyników wyszukiwania na stronę"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Zapisuj historię Znajdź/Zamień pomiędzy sesjami"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Włącz własne akcje dla linków internetowych"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Włącz własne akcje dla linków do pliku"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Włącz własne akcje dla linków do katalogu"
-
-msgid "Custom Actions"
-msgstr "Własne akcje"
-
-msgid "Colors"
-msgstr "Kolory"
-
-msgid "Double Click for Link Action"
-msgstr "Kliknij dwa razy by otworzyć link"
-
-msgid "Underline Links"
-msgstr "Podkreśl linki"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Użyj ścieżek względnych dla plików i katalogów"
 
-msgid "Anchor Size"
-msgstr "Rozmiar kotwicy"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Włącz inteligentne cudzysłowia"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Włącz automatyczną zamianę symboli"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Automatyczna zamiana symboli"
+
+msgid "Only at the Start of the Line"
+msgstr "Tylko na początku linii"
+
+msgid "Default Text Nodes Icons"
+msgstr "Domyślna ikona gałęzi tekstowej"
+
+msgid "Use Different Cherries per Level"
+msgstr "Użyj róznych wisienek z każdym poziomem"
+
+msgid "No Icon"
+msgstr "Bez ikony"
+
+msgid "Fonts"
+msgstr "Czcionki"
+
+msgid "Monospace"
+msgstr "Stała szerokość"
+
+msgid "Toolbar Icons Size"
+msgstr "Rozmiar ikon na pasku narzędzi"
+
+msgid "Saving"
+msgstr "Zapisywanie"
+
+msgid "Autosave Every"
+msgstr "Autozapis co"
+
+msgid "Minutes"
+msgstr "Minut"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Stwórz kopię zapasową przed zapisem"
+
+msgid "Number of Backups to Keep"
+msgstr "Ilość kopii zapasowych do pozostawienia"
+
+msgid "Custom Backup Directory"
+msgstr "Własny katalog kopii zapasowych"
+
+msgid "Reload Document From Last Session"
+msgstr "Wczytaj dokument z poprzedniej sesji"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Włącz logi debugowania"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Język"
+
+msgid "Arabic"
+msgstr "Arabski"
+
+msgid "Armenian"
+msgstr "Ormiański"
+
+msgid "Bulgarian"
+msgstr "Bułgarski"
+
+msgid "Chinese Simplified"
+msgstr "Chiński Uproszczony"
+
+msgid "Chinese Traditional"
+msgstr "Chiński Tradycyjny"
+
+msgid "Croatian"
+msgstr "Chorwacki"
+
+msgid "Czech"
+msgstr "Czeski"
+
+msgid "Dutch"
+msgstr "Holenderski"
+
+msgid "English"
+msgstr "Angielski"
+
+msgid "Persian"
+msgstr "Perski"
+
+msgid "Finnish"
+msgstr "Fiński"
+
+msgid "French"
+msgstr "Francuski"
+
+msgid "German"
+msgstr "Niemiecki"
+
+msgid "Greek"
+msgstr "Grecki"
+
+msgid "Hindi India"
+msgstr "Hindi (Indie)"
+
+msgid "Hungarian"
+msgstr "Węgierski"
+
+msgid "Italian"
+msgstr "Włoski"
+
+msgid "Japanese"
+msgstr "Japoński"
+
+msgid "Kazakh"
+msgstr "Kazachski"
+
+msgid "Kazakh (Latin)"
+msgstr "Kazachski (alfabet łaciński)"
+
+msgid "Korean"
+msgstr "Koreański"
+
+msgid "Lithuanian"
+msgstr "Litewski"
+
+msgid "Polish"
+msgstr "Polski"
+
+msgid "Portuguese"
+msgstr "Portugalski"
+
+msgid "Portuguese Brazil"
+msgstr "Portugalski Brazylia"
+
+msgid "Romanian"
+msgstr "Rumuński"
+
+msgid "Russian"
+msgstr "Rosyjski"
+
+msgid "Slovak"
+msgstr "Słowacki"
+
+msgid "Slovenian"
+msgstr "Słoweński"
+
+msgid "Spanish"
+msgstr "Hiszpański"
+
+msgid "Swedish"
+msgstr "Szwedzki"
+
+msgid "Tamil"
+msgstr "Tamilski"
+
+msgid "Turkish"
+msgstr "Turecki"
+
+msgid "Ukrainian"
+msgstr "Ukraiński"
+
+msgid "System Default"
+msgstr "Domyślne systemowe"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Jesteś pewien, że chcesz przywrócić ustawienia do wartości domyślnych?"
+
+msgid "Scalable Tags"
+msgstr "Skalowalne tagi"
+
+msgid "Text Color Foreground"
+msgstr "Kolor tekstu"
+
+msgid "Text Color Background"
+msgstr "Kolor tła"
+
+msgid "Small"
+msgstr "Pomniejszony"
+
+msgid "Light Background, Dark Text"
+msgstr "Jasne tło, Ciemny tekst"
+
+msgid "Dark Background, Light Text"
+msgstr "Ciemne tło, Jasny tekst"
+
+msgid "Custom Background"
+msgstr "Własne tło"
+
+msgid "Selection Background"
+msgstr "Tło zaznaczenia"
+
+msgid "Selection Foreground"
+msgstr "Kolor zaznaczenia"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Motyw ikon"
+
+msgid "Set Light Theme Icons"
+msgstr "Jasny motyw ikon"
+
+msgid "Set Dark Theme Icons"
+msgstr "Ciemny motyw ikon"
+
+msgid "Set Default Icons"
+msgstr "Domyślne ikony"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Zmień skróty klawiszowe"
+
+msgid "No Keyboard Shortcut"
+msgstr "Brak skrótu klawiszowego"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Zmień zaznaczoną"
@@ -2789,89 +2949,29 @@ msgstr "Aktualnie przypisana akcja to '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Czy chcesz podmienić skrót?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Zmień skróty klawiszowe"
+msgid "Split Toolbar"
+msgstr "Podziel panel narzędzi"
 
-msgid "No Keyboard Shortcut"
-msgstr "Brak skrótu klawiszowego"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Autozapis przy wyjściu"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Stwórz kopię zapasową przed zapisem"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Ilość kopii zapasowych do pozostawienia"
+msgid "Select Element to Add"
+msgstr "Zaznacz element do dodania"
 
-msgid "Custom Backup Directory"
-msgstr "Własny katalog kopii zapasowych"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Wybierz folder..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Zapis wieloplikowy, używaj na dysku nazw dołączonych plików"
-
-msgid "Saving"
-msgstr "Zapisywanie"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Automatycznie sprawdź wersję"
-
-msgid "Reload Document From Last Session"
-msgstr "Wczytaj dokument z poprzedniej sesji"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Pokazuj okienko startowe gdy nie ma załadowanego dokumentu"
-
-msgid "Reload After External Update to CT* File"
-msgstr "Przeładuj zewnętrzne zmiany w pliku CT"
-
-msgid "Enable Debug Log"
-msgstr "Włącz logi debugowania"
-
-msgid "Debug Log Directory"
-msgstr "Katalog logów debugowania"
-
-msgid "Enable System Tray Docking"
-msgstr "Włącz dokowanie w ikonie"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Na starcie uruchom w zasobniku"
-
-msgid "System Tray"
-msgstr "Zasobnik systemowy"
-
-msgid "Language"
-msgstr "Język"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Użytkownik"
-
-msgid "Password"
-msgstr "Hasło"
-
-msgid "Proxy"
-msgstr "Proxy"
-
-msgid "Show White Spaces"
-msgstr "Pokazuj białe znaki"
-
-msgid "Highlight Current Line"
-msgstr "Podświetlaj aktualną linię"
-
-msgid "Text Editor"
-msgstr "Edytor tekstu"
-
-msgid "Internal Terminal Shell"
-msgstr "Powłoka wbudowanego terminala"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Dodaj"
@@ -2879,264 +2979,95 @@ msgstr "Dodaj"
 msgid "Remove Selected"
 msgstr "Usuń zaznaczone"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Polecenie dla Gałęzi/Pola kodu"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "Polecenie terminala"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "Wykonywanie kodu"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "Zaznacz element do dodania"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "Włącz sprawdzanie pisowni"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "Język sprawdzania pisowni"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "Rozszerz pole kodu automatycznie"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "Pola kodu mają pasek narzędzi"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Progowa liczba komórek tabeli dla lekkiego interfejsu"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "Rozmiar ikony dołączonego pliku"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "Limit rozmiaru dla dołączonego pliku (MB)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Wyświetl nazwę pliku powyżej ikony dołączonego pliku"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Nie zaznaczaj obiektów automatycznie przy pojedynczym kliknięciu"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Obejście problemów z zawieszaniem się schowka w Klipper na KDE 6"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Ilość cofnięć dla każdej gałęzi"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Automatycznie linkuj tekst CamelCase do gałęzi o takiej samej nazwie"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Automatycznie konwertuj linki"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Przy potrójnym kliknięciu zaznacz cały paragraf"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Włącz inteligentną zamianę Markdown"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "Skala"
+msgid "Word Count"
+msgstr "Ilość słów"
 
-msgid "Italic"
-msgstr "Kursywa"
+msgid "Date Created"
+msgstr "Data utworzenia"
 
-msgid "Underline"
-msgstr "Podkreślenie"
+msgid "Date Modified"
+msgstr "Data modyfikacji"
 
-msgid "Text Color Foreground"
-msgstr "Kolor tekstu"
+msgid "Subnodes"
+msgstr "Podgałęzie"
 
-msgid "Text Color Background"
-msgstr "Kolor tła"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "Pomniejszony"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Skalowalne tagi"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Znaki dla wypunktowania"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Znaki dla listy do zrobienia"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Znaki dla spisu treści"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "Znaki dla inteligentnych podwójnych cudzysłowiów"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "Znaki dla inteligentnych pojedynczych cudzysłowiów"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Włącz inteligentne cudzysłowia"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "Włącz automatyczną zamianę symboli"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "Automatyczna zamiana symboli"
-
-msgid "Only at the Start of the Line"
-msgstr "Tylko na początku linii"
-
-msgid "Tab Width"
-msgstr "Rozmiar Tabulatora"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Wstaw spacje zamiast tabulatorów"
-
-msgid "Use Line Wrapping"
-msgstr "Użyj zawijania wierszy"
-
-msgid "Line Wrapping Indentation"
-msgstr "Wcięcia zawijanych wierszy"
-
-msgid "Enable Automatic Indentation"
-msgstr "Włącz automatyczne wcięcia"
-
-msgid "Scroll Beyond Last Line"
-msgstr "Przewiń poniżej ostatni wierszy"
-
-msgid "Cursor Blinking"
-msgstr "Miganie kursora"
-
-msgid "On"
-msgstr "Włącz"
-
-msgid "Off"
-msgstr "Wyłącz"
-
-msgid "Text Margin: Left"
-msgstr "Wyrównanie tekstu: lewo"
-
-msgid "Right"
-msgstr "Prawo"
-
-msgid "Vertical Space Around Lines"
-msgstr "Pionowy odstęp pomiędzy wierszami"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Pionowy odstęp pomiędzy wierszami zawiniętymi"
-
-msgid "Timestamp Format"
-msgstr "Format czasu"
-
-msgid "Horizontal Rule"
-msgstr "Dodaj poziomą linijkę"
-
-msgid "Chars to Select at Double Click"
-msgstr "Znaki do zaznaczenia przez podwójne kliknięcie"
-
-msgid "Light Background, Dark Text"
-msgstr "Jasne tło, Ciemny tekst"
-
-msgid "Dark Background, Light Text"
-msgstr "Ciemne tło, Jasny tekst"
-
-msgid "Custom Background"
-msgstr "Własne tło"
-
-msgid "Text"
-msgstr "Tekst"
-
-msgid "Selection Background"
-msgstr "Tło zaznaczenia"
-
-msgid "Table"
-msgstr "Tabela"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Style Schemes"
-msgstr "Schemat stylu"
-
-msgid "Text Foreground"
-msgstr "Kolor tekstu"
-
-msgid "Text Background"
-msgstr "Kolor tła"
-
-msgid "Selection Foreground"
-msgstr "Kolor zaznaczenia"
-
-msgid "Cursor"
-msgstr "Kursor"
-
-msgid "Current Line Background"
-msgstr "Tło aktualnej lini"
-
-msgid "Line Numbers Foreground"
-msgstr "Kolor numerów lini"
-
-msgid "Line Numbers Background"
-msgstr "Tło numerów lini"
-
-msgid "Style Scheme Editor"
-msgstr "Edytor schematów stylu"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ciemny motyw ikon"
-
-msgid "Set Light Theme Icons"
-msgstr "Jasny motyw ikon"
-
-msgid "Set Default Icons"
-msgstr "Domyślne ikony"
-
-msgid "Icon Theme"
-msgstr "Motyw ikon"
-
-msgid "Split Toolbar"
-msgstr "Podziel panel narzędzi"
-
-msgid "Use Different Cherries per Level"
-msgstr "Użyj róznych wisienek z każdym poziomem"
-
-msgid "No Icon"
-msgstr "Bez ikony"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Ukryj ikonę pomocniczą"
-
-msgid "Default Text Nodes Icons"
-msgstr "Domyślna ikona gałęzi tekstowej"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Przywróć stan Zwiniętych/Rozwiniętych"
-
-msgid "Expand all Nodes"
-msgstr "Rozwiń wszystkie gałęzie"
-
-msgid "Collapse all Nodes"
-msgstr "Zwiń wszystkie gałęzie"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Gałęzie z zakładek zawsze widoczne"
-
-msgid "Nodes Status at Startup"
-msgstr "Stan gałęzi przy starcie"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Szerokość załamywania nazwy gałęzi"
-
-msgid "Display Tree on the Right Side"
-msgstr "Wyświetlaj drzewo po prawej stronie"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Przenieś aktywność przez kliknięcie myszą"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Rozwiń gałąź przez kliknięcie myszą"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' nie jest poprawnym archiwum"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Zapisywanie na dysk..."
@@ -3145,20 +3076,10 @@ msgstr "Zapisywanie na dysk..."
 msgid "You Have No Write Access to %s"
 msgstr "Nie masz uprawnień do zapisu dla %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Wprowadź hasło dla %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Nieudana kontrola integralności zapisanego dokumentu. Spróbuj Plik-->Zapisz "
 "jako"
-
-msgid "Failed to encrypt the file"
-msgstr "Nie udało się zaszyfrować pliku"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Konieczne było wczytanie kopii zapasowej dla:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3184,344 +3105,21 @@ msgstr ""
 "%s nie został odczytany - brak pliku. Podłącz ponownie pamięć USB lub "
 "udostępniony zasób."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "CherryTree Strukturalny Notes"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Zakończ Ch_erryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "Dokument HTML"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Dokument Markdown"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Dokument Mempad"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Dokument Treepad"
-
-msgid "Leo Document"
-msgstr "Dokument Leo"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Jesteś pewien, że chcesz przywrócić ustawienia do wartości domyślnych?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Ostatnie formatowanie"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Zamień we wszystkich gałęziach..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Znajdź w gałęziach..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Dodaj _spis treści..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Dodaj spis treści"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "Domyślnie są 3 pliki kopii zapasowej w folderze uszkodzonego dokumentu, o "
-#~ "tej samej nazwie plus końcowe tyldy (~, ~~, ~~~). Spróbuj najpierw "
-#~ "przywrócić kopię zapasową z jedną tyldą: skopiuj plik do innego katalogu, "
-#~ "usuń końcową tyldę i otwórz za pomocą cherrytree. Jeśli to nie zadziała, "
-#~ "wypróbuj tę z dwiema tyldami, a jeśli i to się nie powiedzie, wypróbuj "
-#~ "plik kopii z trzema tyldami."
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Poradnik aplikacji online"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "Dokument CherryTree"
-
-#~ msgid "Not Protected"
-#~ msgstr "Bez ochrony"
-
-#~ msgid "Password Protected"
-#~ msgstr "Chroniony hasłem"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "Dokument '%s' nie został znaleziony"
-
-#~ msgid "Find _in Multiple Nodes"
-#~ msgstr "Znajdź w gałęz_iach"
-
-#~ msgid "Replace in _Multiple Nodes"
-#~ msgstr "Za_mień we wszystkich gałęziach"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr ""
-#~ "Plik wykonywalny Pandoc nie został znaleziony, upewnij się, że jest "
-#~ "dostępny"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "Z pliku uzywając _Pandoc"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "Dodaj gałąź z użyciem Pandoc"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "Nowy język będzie dostępny po zrestartowaniu CherryTree"
-
-#~ msgid "click me"
-#~ msgstr "wciśnij mnie"
-
-#~ msgid "For_matting"
-#~ msgstr "F_ormatowanie"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "_Importuj gałęzie"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "Eksportuj gałęzie"
-
-#~ msgid "E_xport"
-#~ msgstr "Eksport"
-
-#~ msgid "_Print"
-#~ msgstr "_Drukuj"
-
-#~ msgid "Editor"
-#~ msgstr "Edytor"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Dodaj date/godzinę"
-
-#~ msgid "Find in _All Nodes Contents"
-#~ msgstr "Znajdź w treści wszystkich gałęzi"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Znajdź w treści wszystkich gałęzi"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Znajdź w treści zaznaczonych gałęzi i podgałęzi"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Znajdź w treści zaznaczonych gałęzi i podgałęzi"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Zamień w treści wszystkich gałęzi"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Zamień w treści wszystkich gałęzi"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Zamień w treści zaznaczonej gałęzi i podgałęzi"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Zamień w treści zaznaczonej gałęzi i podgałęzi"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "Zamień w nazwach gałęzi"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "Wykonaj kod z pola kodu"
-
-#~ msgid "_List"
-#~ msgstr "_Lista"
-
-#~ msgid "_Row"
-#~ msgstr "Wiersz"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "Zamień w zaznaczonej gałęzi i podgałęziach"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Szukaj w zaznaczonej gałęzi i podgałęziach"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Szukaj we wszystkich gałęziach"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Zamień w nazwach gałęzi..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Szukaj po nazwie gałęzi..."
-
-#~ msgid "Quit"
-#~ msgstr "Zakończ"
-
-#~ msgid "Monospace Background"
-#~ msgstr "Tło Monospace"
-
-#~ msgid "Export to PDF at specified file path"
-#~ msgstr "Wyeksportuj do PDF w wybranym folderze"
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Eksportuj do wielu plików _tekstowych"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Eksportuj do wielu plików tekstowych"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Eksportuj jako pojedynczy plik tekstowy"
-
-#~ msgid "Unknown"
-#~ msgstr "Nieznany"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(brak sugestii)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Dodaj \"{}\" do słownika"
-
-#~ msgid "Ignore All"
-#~ msgstr "Ignoruj wszystkie"
-
-#~ msgid "Languages"
-#~ msgstr "Język"
-
-#~ msgid "Suggestions"
-#~ msgstr "Sugestie"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "Dokument NoteCase"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "Dokument HTML EPIM"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "Dokument KeyNote"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Dokument Knowit"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr "Program '7za' nie został znaleziony, Zainstaluj pakiet 'p7zip-full'"
-
-#~ msgid "Type To Search..."
-#~ msgstr "Wprowadź aby wyszukać..."
-
-#~ msgid "Command Name"
-#~ msgstr "Nazwa polecenia"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "Nie znaleziono żadnego H1, H2 lub H3"
-
-#~ msgid "Min Width"
-#~ msgstr "Minimalna szerokość"
-
-#~ msgid "Max Width"
-#~ msgstr "Maksymalna Szerokość"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Kliknij aby zmienić ustawienia kolumn"
-
-#~ msgid "Table Column Action"
-#~ msgstr "Akcja kolumny tabeli"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "Z folderu Koszyk"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Dodaj gałąź z folderu Koszyk do aktualnego drzewa"
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "Z pliku HTML _EssentialPIM"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "Dodaj gałąź z pliku HTML EssentialPIM do aktualnego drzewa"
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "Z pliku K_eyNote"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "Dodaj gałęzie z pliku KeyNote do aktualnego drzewa"
-
-#~ msgid "From K_nowit File"
-#~ msgstr "Z pliku K_nowit"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Dodaj gałęzie z pliku Knowit do aktualnego drzewa"
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "Z pliku _TuxCards"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "Dodaj gałęzie z pliku TuxCards do aktualnego drzewa"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Dodaj _Nową linię"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Wstaw znak nowej lini"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Użyj AppIndicator do dokowania"
-
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "Znak %s jest niedozwolony"
-
-#~ msgid "Text Font"
-#~ msgstr "Czcionka tekstu"
-
-#~ msgid "Toggle Node _Expanded/Collapsed"
-#~ msgstr "Przełącz stan Zwiniętych/Rozwiniętych gałęzi"
-
-#~ msgid "Toggle Expanded/Collapsed Status of the Selected Node"
-#~ msgstr "Przełącz stan Zwiniętych/Rozwiniętych gałęzi w zaznaczonej gałęzi"
-
-#~ msgid "_Find in Node"
-#~ msgstr "Znajdź w gałęzi"
-
-#~ msgid "Find into the Selected Node"
-#~ msgstr "Znajdź w zaznaczonej gałęzi"
-
-#~ msgid "Find into all the Tree Nodes"
-#~ msgstr "Znajdź we wszystkich gałęziach"
-
-#~ msgid "_Replace in Node"
-#~ msgstr "Zamień w gałęzi"
-
-#~ msgid "Replace into the Selected Node"
-#~ msgstr "Zamień w zaznaczonej gałęzi"
-
-#~ msgid "Replace in Node_s"
-#~ msgstr "Zamień w gałęzi"
-
-#~ msgid "Replace into all the Tree Nodes"
-#~ msgstr "Zamień we wszystkich gałęziach"
-
-#~ msgid "Code Nodes"
-#~ msgstr "Gałąź kodu"
-
-#~ msgid "Use Cherries as Nodes Icons"
-#~ msgstr "Użyj wisienek jako ikony gałęzi"
-
-#~ msgid "Do Not Display Nodes Icons"
-#~ msgstr "Nie wyświetlaj ikon gałęzi"
-
-#~ msgid "All Nodes"
-#~ msgstr "Wszystkie gałęzie"
-
-#~ msgid "_Bookmark This Node"
-#~ msgstr "Dodaj zakładkę"
-
-#~ msgid ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-#~ msgstr ""
-#~ "Copyright © 2009-2014\n"
-#~ "Giuseppe Penone <giuspen@gmail.com>"
-
-#~ msgid "Sort with Drag and Drop, Delete with the Delete Key"
-#~ msgstr ""
-#~ "Sortuj za pomocą Przytrzymaj i upuść, Usuwaj za pomocą przycisku Delete"
-
-#~ msgid "Updated Embedded File"
-#~ msgstr "Zaktualizuj dołączony plik"
-
-#~ msgid "Find a Node from its Name"
-#~ msgstr "Znajdź gałąź po nazwie"
+msgid "Time"
+msgstr ""

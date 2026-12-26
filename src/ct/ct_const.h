@@ -34,6 +34,7 @@ struct CtConst {
 const inline static char* CT_VERSION   {PACKAGE_VERSION};
 const inline static char* APP_NAME     {PACKAGE_NAME};
 const inline static char* APP_BIN_NAME {PACKAGE_BIN_NAME};
+const inline static char* APP_ID {"io.github.martinakos.morello"};
 const inline static char* APP_TITLE    {PACKAGE_TITLE};
 
 const inline static char* CONFIG_FILENAME     {"config.cfg"};

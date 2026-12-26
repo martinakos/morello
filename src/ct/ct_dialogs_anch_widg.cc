@@ -27,6 +27,7 @@
 #include "ct_image.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_open.h"
 #include "ct_table_ops.h"
 #include <QCheckBox>
@@ -337,22 +338,49 @@ private:
     QCheckBox* _pLock{nullptr};
 };
 
-void ImageDialog::_add_ocr(CtMainWin& /*ctMainWin*/, QVBoxLayout* pLayout)
+void ImageDialog::_add_ocr(CtMainWin& ctMainWin, QVBoxLayout* pLayout)
 {
-    const bool hasOcr = not _pImagePng->get_ocr_text().empty();
     auto pRow = new QHBoxLayout;
     pLayout->addLayout(pRow);
-    auto pStatus = new QLabel{CtString{_("OCR")} + ": " + (hasOcr ? _("Scanned") : _("Not scanned"))};
+    auto pStatus = new QLabel;
     pRow->addWidget(pStatus);
     auto pShow = new QPushButton{_("Show OCR Text")};
     pShow->setCheckable(true);
-    pShow->setEnabled(hasOcr);
     pRow->addWidget(pShow);
+    const auto f_update = [this, pStatus, pShow](const bool scanning) {
+        const bool hasText = _pImagePng and not _pImagePng->get_ocr_text().empty();
+        const bool scanned = _pImagePng and not _pImagePng->get_ocr_boxes().empty();
+        pStatus->setText(CtString{_("OCR")} + ": " + (scanning ? _("Scanning...") : hasText ? _("Scanned") : scanned ? _("No text found") : _("Not scanned")));
+        pShow->setEnabled(hasText and not scanning);
+    };
+    f_update(false/*scanning*/);
     connect(pShow, &QPushButton::toggled, this, [this](const bool on) {
         if (not _pImagePng) return;
         if (on) _pImagePng->highlight_ocr_match(0, static_cast<int>(_pImagePng->get_ocr_text().size()));
         else _pImagePng->clear_ocr_highlight();
     });
+    if (CtOcrScan* const pOcrScan = ctMainWin.get_ocr_scan()) {
+        auto pRescan = new QPushButton{_("Rescan OCR")};
+        pRescan->setAutoDefault(false);
+        pRow->addWidget(pRescan);
+        const int64_t nodeId = ctMainWin.curr_tree_iter().get_node_id();
+        const std::string content = _pImagePng->to_widget_desc(0).getContent();
+        auto pTimer = new QTimer{this};
+        pTimer->setInterval(200);
+        connect(pRescan, &QPushButton::clicked, this, [pOcrScan, nodeId, content, pShow, pRescan, pTimer, f_update]() {
+            pShow->setChecked(false);
+            pOcrScan->read_picture(nodeId, content);
+            pRescan->setEnabled(false);
+            f_update(true/*scanning*/);
+            pTimer->start();
+        });
+        connect(pTimer, &QTimer::timeout, this, [pOcrScan, nodeId, content, pRescan, pTimer, f_update]() {
+            if (pOcrScan->is_pending(nodeId, content)) return;
+            pTimer->stop();
+            pRescan->setEnabled(true);
+            f_update(false/*scanning*/);
+        });
+    }
     pRow->addStretch();
 }
 

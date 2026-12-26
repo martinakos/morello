@@ -62,7 +62,3 @@ bool CtActions::_is_there_text_selection_or_error()
     return false;
 }
 
-void CtActions::_not_ready(const char* what)
-{
-    CtDialogs::info_dialog(ct_format("This does not work yet: {}", what), *_pCtMainWin);
-}

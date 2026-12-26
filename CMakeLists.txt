@@ -47,6 +47,9 @@ if(WITH_ASAN)
 endif()
 
 add_subdirectory(src)
+if(USE_NLS)
+  include(cmake/translations.cmake)
+endif()
 
 if(BUILD_TESTING)
   find_package(Qt6 6.4 REQUIRED COMPONENTS Test)

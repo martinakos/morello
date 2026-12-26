@@ -30,10 +30,12 @@
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTextBrowser>
 #include <QVBoxLayout>
+#include <algorithm>
 
 static const char* const LICENCE_TEXT{
 "This program is free software; you can redistribute it and/or modify "
@@ -126,4 +128,57 @@ void CtDialogs::info_dialog_with_copy(const CtString& message,
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     pLayout->addWidget(pButtons);
     dialog.exec();
+}
+
+CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(QWidget& parent,
+                                                          const CtString& summary,
+                                                          const std::vector<CtString>& details,
+                                                          const CtPixbufPtr& preview,
+                                                          const bool offerTimed)
+{
+    if (get_no_gui()) return CtAgentConfirm::Deny;
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(_("AI Agent"));
+    dialog.setMinimumWidth(500);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pSummary = new QLabel{summary};
+    pSummary->setTextFormat(Qt::PlainText);
+    pSummary->setWordWrap(true);
+    QFont font = pSummary->font();
+    font.setBold(true);
+    pSummary->setFont(font);
+    pLayout->addWidget(pSummary);
+    if (not details.empty()) {
+        QStringList lines;
+        for (const CtString& line : details) lines.append(line);
+        auto pDetails = new QPlainTextEdit{lines.join('\n')};
+        pDetails->setReadOnly(true);
+        // a few lines, and a scrollbar for more
+        pDetails->setFixedHeight(pDetails->fontMetrics().lineSpacing() * static_cast<int>(std::clamp<size_t>(details.size() + 1u, 3u, 12u)) + 12);
+        pLayout->addWidget(pDetails);
+    }
+    if (preview) {
+        auto pPicture = new QLabel;
+        pPicture->setPixmap(QPixmap::fromImage(preview->image()));
+        pLayout->addWidget(pPicture, 0, Qt::AlignCenter);
+    }
+    auto pButtons = new QDialogButtonBox;
+    QPushButton* const pDeny = pButtons->addButton(_("Deny"), QDialogButtonBox::RejectRole);
+    QPushButton* const pTimed = offerTimed ? pButtons->addButton(_("Allow Deletions for 10 Minutes"), QDialogButtonBox::AcceptRole) : nullptr;
+    QPushButton* const pAllow = pButtons->addButton(_("Allow"), QDialogButtonBox::AcceptRole);
+    for (QPushButton* pButton : {pAllow, pTimed}) {
+        if (pButton) pButton->setAutoDefault(false);
+    }
+    // Enter and Escape deny
+    pDeny->setDefault(true);
+    pDeny->setFocus();
+    pLayout->addWidget(pButtons);
+    CtAgentConfirm ret{CtAgentConfirm::Deny};
+    QObject::connect(pButtons, &QDialogButtonBox::clicked, &dialog, [&](const QAbstractButton* pButton) {
+        if (pButton == pAllow) ret = CtAgentConfirm::Allow;
+        else if (pTimed and pButton == pTimed) ret = CtAgentConfirm::AllowTimed;
+        dialog.done(CtAgentConfirm::Deny == ret ? QDialog::Rejected : QDialog::Accepted);
+    });
+    dialog.exec();
+    return ret;
 }

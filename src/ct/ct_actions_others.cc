@@ -31,6 +31,7 @@
 #include "ct_logging.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_open.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
@@ -439,6 +440,31 @@ void CtActions::image_edit()
             }
             if (result.pixelsChanged or result.displaySize != pImage->get_display_size()) object_change(pImage, desc, "Edit image");
         });
+}
+
+static CtOcrScan* ocr_scan_or_tell(CtMainWin* pCtMainWin)
+{
+    CtOcrScan* const pOcrScan = pCtMainWin->get_ocr_scan();
+    if (not pOcrScan) CtDialogs::error_dialog(str::format(_("The files to read the text of images are not in %s"), CtOcrReader::model_dir()), *pCtMainWin);
+    return pOcrScan;
+}
+
+void CtActions::image_ocr()
+{
+    if (not curr_image_anchor or not _is_there_selected_node_or_error()) return;
+    if (CtOcrScan* const pOcrScan = ocr_scan_or_tell(_pCtMainWin)) {
+        pOcrScan->read_picture(_pCtMainWin->curr_tree_iter().get_node_id(), curr_image_anchor->to_widget_desc(0).getContent());
+    }
+}
+
+void CtActions::ocr_all_images()
+{
+    if (CtOcrScan* const pOcrScan = ocr_scan_or_tell(_pCtMainWin)) pOcrScan->read_all(false/*again*/);
+}
+
+void CtActions::reocr_all_images()
+{
+    if (CtOcrScan* const pOcrScan = ocr_scan_or_tell(_pCtMainWin)) pOcrScan->read_all(true/*again*/);
 }
 
 void CtActions::image_link_edit()

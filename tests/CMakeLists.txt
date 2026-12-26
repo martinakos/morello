@@ -35,6 +35,7 @@ morello_tests(run_tests_core
   tests_old_objects.cpp
   tests_table_ops.cpp
   tests_find.cpp
+  tests_ocr.cpp
 )
 target_link_libraries(run_tests_core PRIVATE morello_core)
 
@@ -47,6 +48,7 @@ morello_tests(run_tests_shared
   tests_text_view.cpp
   tests_image.cpp
   tests_drawing_overlay.cpp
+  tests_widget_timestamps.cpp
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
 
@@ -59,9 +61,31 @@ morello_tests(run_tests_gui
   tests_command_gui_simulation.cpp
   tests_find_gui.cpp
   tests_preferences_gui.cpp
+  tests_imports_gui.cpp
+  tests_exports_gui.cpp
   tests_code_and_spelling.cpp
   tests_clipboard_gui.cpp
   tests_drawing_gui.cpp
   tests_timeline_gui.cpp
+  tests_agent_server.cpp
+  tests_command_descriptions.cpp
 )
 target_link_libraries(run_tests_gui PRIVATE morello_shared Qt6::Test)
+
+# In a program of its own: it measures times, and one test keeps the program on one processor core
+if(USE_NCNN)
+  morello_tests(run_tests_ocr
+    tests_gui_main.cpp
+    tests_ocr_gui.cpp
+  )
+  target_link_libraries(run_tests_ocr PRIVATE morello_shared Qt6::Test)
+endif()
+
+# The program itself, from its command line
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME cli_node_duplicate
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_node_duplicate.py $<TARGET_FILE:morello>
+                   ${CMAKE_CURRENT_SOURCE_DIR}/data_данные/test_документ.ctb)
+  set_tests_properties(cli_node_duplicate PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()

@@ -1,8 +1,8 @@
 /*
  * ct_ocr.h
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,78 +22,106 @@
 
 #pragma once
 
-#ifdef HAVE_NCNN
-
-#include <string>
-#include <memory>
-#include <thread>
-#include <atomic>
-#include <mutex>
+#include "ct_string.h"
+#include "ct_text_buffer.h"
+#include <QObject>
+#include <QTimer>
 #include <condition_variable>
-#include <glibmm/ustring.h>
-#include <glibmm/dispatcher.h>
-#include "ct_types.h"
+#include <deque>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
 
-class CtTreeStore;
-class CtImagePng;
+class CtMainWin;
 
-namespace OCR { class OCREngine; }
-
-struct CtOcrWorkItem {
-    std::string pngBlob;
-    int64_t      nodeId;
-    CtImagePng* pImagePng;
-    int         charOffset{0};
-    bool        priority{false};
+// The text of a picture and where it is: "width,height;start,end,x1,y1,x2,y2,x3,y3,x4,y4;..."
+struct CtOcrData
+{
+    CtString    text;
+    std::string boxes;
 };
 
-struct CtOcrResult {
-    int64_t         nodeId;
-    CtImagePng*    pImagePng;
-    CtString  ocrText;
-    std::string    ocrBoxes;
-};
-
-class CtOcrManager
+// Reads the text of pictures in a thread of its own, one at a time
+class CtOcrReader : public QObject
 {
 public:
-    CtOcrManager(const std::string& modelDir);
-    ~CtOcrManager();
+    using ResultFunc = std::function<void(int64_t nodeId, const std::string& content, const CtOcrData& data)>;
 
-    bool enqueue(const std::string& pngBlob, int64_t nodeId, CtImagePng* pImagePng, bool priority = false);
-    void enqueue_all_missing(CtTreeStore& treeStore);
-    void enqueue_all(CtTreeStore& treeStore);
+    // f_result is called in the thread of the user interface
+    CtOcrReader(const std::string& modelDir, ResultFunc f_result);
+    // Waits only for the picture that is being read
+    ~CtOcrReader() override;
 
+    static std::string model_dir();
+    // The program was built with OCR, and its models are installed
     static bool is_available();
     // Keep the work of the calling thread out of the way of the user interface: it uses one
     // core at most, and gives way to the threads of the user interface
     static void make_current_thread_background();
-    size_t pending_count() const;
-    size_t total_enqueued() const;
 
-    Glib::Dispatcher dispatcherOcrResult;
-    ThreadSafeDEQueue<CtOcrResult, 256> resultQueue;
-
-    struct OcrData {
-        CtString text;
-        std::string boxes;
-    };
+    // content is the picture in base64, as in the document. A picture that is waiting is not added again
+    void enqueue(int64_t nodeId, const std::string& content, bool priority = false);
+    size_t pending_count() const { return _pending.size(); }
+    bool   is_pending(int64_t nodeId, const std::string& content) const;
+    // The pictures that are waiting use too much memory to add more
+    bool is_full() const { return _waitingBytes > 64u * 1024u * 1024u; }
 
 private:
-    void _worker_func();
-    OcrData _run_ocr(const std::string& pngBlob);
+    struct Work { int64_t nodeId; std::string content; };
+    void _thread_func();
+    void _done(const Work& work, const CtOcrData& data);
 
-    ThreadSafeDEQueue<CtOcrWorkItem*, 1024> _workQueue;
-    std::thread _workerThread;
-    std::atomic<bool> _shutDown{false};
-    std::atomic<bool> _hasWork{false};
-    std::mutex _workerMutex;
-    std::condition_variable _workerCv;
-    std::atomic<size_t> _pendingCount{0};
-    std::atomic<size_t> _totalEnqueued{0};
-    std::string _modelDir;
-    std::string _runtimeConfigPath;
-    std::unique_ptr<OCR::OCREngine> _pOcrEngine;
+    const std::string _modelDir;
+    const ResultFunc _f_result;
+    std::set<std::pair<int64_t, size_t>> _pending;   // node and hash of the picture
+    size_t _waitingBytes{0};
+    std::deque<Work> _queue;
+    std::mutex _mutex;
+    std::condition_variable _condition;
+    bool _shutDown{false};
+    std::thread _thread;
 };
 
-#endif // HAVE_NCNN
+// Reads the text of the pictures of a document, so that the search finds it
+class CtOcrScan : public QObject
+{
+public:
+    explicit CtOcrScan(CtMainWin* pCtMainWin);
+    ~CtOcrScan() override { _connInsert.disconnect(); }
+
+    // A document was opened: its pictures without text are read some seconds later
+    void document_opened();
+    // Another document, or none
+    void document_closed();
+    // Pictures may be new in the page that is shown
+    void page_shown(const CtTextBufferPtr& pBuffer);
+
+    // All pictures of the document. With again, also the ones that were read before
+    void read_all(bool again);
+    void read_picture(int64_t nodeId, const std::string& content);
+
+    size_t pending_count() const { return _uReader ? _uReader->pending_count() : 0; }
+    bool   is_pending(int64_t nodeId, const std::string& content) const { return _uReader and _uReader->is_pending(nodeId, content); }
+    size_t total_count() const { return _total; }
+    bool   nodes_left() const { return not _nodes.empty(); }
+
+private:
+    CtOcrReader& _reader();
+    void _next_node();
+    void _read_node(int64_t nodeId, bool again, bool priority);
+    void _enqueue(int64_t nodeId, const std::string& content, bool priority);
+    void _on_result(int64_t nodeId, const std::string& content, const CtOcrData& data);
+    void _show_progress();
+
+    CtMainWin* const _pCtMainWin;
+    std::unique_ptr<CtOcrReader> _uReader;
+    std::deque<std::pair<int64_t, bool>> _nodes;     // to look into, with again
+    QTimer _timerStart, _timerNextNode, _timerPage, _timerHide;
+    CtConnection _connInsert;
+    size_t _total{0};
+};

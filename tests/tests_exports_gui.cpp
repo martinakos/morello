@@ -1,0 +1,333 @@
+/*
+ * tests_exports_gui.cpp
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_actions.h"
+#include "ct_export2pdf.h"
+#include "ct_dialogs.h"
+#include "ct_table_ops.h"
+#include "tests_gui_common.h"
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+
+namespace {
+
+const std::string richTableDoc{(fs::path{UT::unitTestsDataDir} / "test_rich_table.ctbx").string()};
+
+std::string read_file(const fs::path& filepath) { return fs::file_get_contents(filepath.string()); }
+
+// All the streams of a PDF file without their compression, after the file itself
+std::string pdf_content(const fs::path& filepath)
+{
+    const std::string file = read_file(filepath);
+    std::string all{file};
+    size_t pos{0};
+    while (std::string::npos != (pos = file.find("stream\n", pos))) {
+        pos += 7;
+        const size_t end = file.find("endstream", pos);
+        if (std::string::npos == end) break;
+        if (pos < 10 or 0 != file.compare(pos - 10, 3, "end")) {
+            // qUncompress wants the size first, that can be wrong
+            QByteArray data(4, '\1');
+            data.append(file.data() + pos, static_cast<qsizetype>(end - pos));
+            all += qUncompress(data).toStdString();
+        }
+        pos = end + 9;
+    }
+    return all;
+}
+
+int count_of(const std::string& text, const std::string& what)
+{
+    int count{0};
+    for (size_t pos = text.find(what); std::string::npos != pos; pos = text.find(what, pos + what.size())) ++count;
+    return count;
+}
+
+} // namespace
+
+class ExportsGuiTest : public GuiTest
+{
+protected:
+    fs::path dir() const { return fs::path{_dir.path().toStdString()}; }
+    void set_page(CtMainWin* pWin, const CtNodeContent& content)
+    {
+        buildBufferFromContent(content, pWin->get_tree_store().get_ct_iter_first().get_node_text_buffer());
+    }
+    // The text of the pages, empty when the computer has no pdftotext
+    CtString pdf_text(const fs::path& filepath)
+    {
+        if (QStandardPaths::findExecutable("pdftotext").isEmpty()) return {};
+        QProcess process;
+        process.start("pdftotext", {"-layout", CtString{filepath.string()}, "-"});
+        process.waitForFinished();
+        return CtString{QString::fromUtf8(process.readAllStandardOutput())};
+    }
+    QTemporaryDir _dir;
+};
+
+TEST_F(ExportsGuiTest, TxtOfDocument)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_txt_auto((dir() / "missing" / "folder").string(), false, true/*single_file*/));
+    const fs::path filepath = dir() / "missing" / "folder" / (fs::path_get_basename(UT::testCtbDocPath) + ".txt");
+    const std::string expected = read_file(fs::path{UT::unitTestsDataDir} / "test.export.txt");
+    EXPECT_EQ(expected, str::replace(read_file(filepath), "\r\n", "\n"));
+
+    // Without overwrite the file stays as it is
+    fs::file_set_contents(filepath.string(), "mine");
+    EXPECT_TRUE(pWin->get_ct_actions()->export_to_txt_auto(filepath.parent_path().string(), false, true));
+    EXPECT_EQ("mine", read_file(filepath));
+    EXPECT_TRUE(pWin->get_ct_actions()->export_to_txt_auto(filepath.parent_path().string(), true, true));
+    EXPECT_NE("mine", read_file(filepath));
+
+    // One file for each page
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_txt_auto(dir().string(), true, false));
+    const fs::path folder = dir() / (fs::path_get_basename(UT::testCtbDocPath) + "_TXT");
+    EXPECT_EQ(pWin->get_tree_store().nodes_count(), fs::get_dir_entries(folder).size());
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, HtmlOfDocument)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_html_auto(dir().string(), true, true/*single_file*/));
+    const fs::path folder = dir() / (fs::path_get_basename(UT::testCtbDocPath) + "_HTML");
+    const auto f_body = [](const std::string& html) { return html.substr(html.find("<body>")); };
+    const std::string expected = read_file(fs::path{UT::unitTestsDataDir} / "test.export.html");
+    EXPECT_EQ(f_body(expected), f_body(read_file(folder / "index.html")));
+    EXPECT_TRUE(fs::is_regular_file(folder / "res" / "styles5.css"));
+    EXPECT_TRUE(fs::is_regular_file(folder / "images" / "2-1.png"));
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, PdfOfDocument)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_pdf_auto(dir().string(), false));
+    const fs::path filepath = dir() / (fs::path_get_basename(UT::testCtbDocPath) + ".pdf");
+    const std::string pdf = pdf_content(filepath);
+    EXPECT_EQ(0u, pdf.rfind("%PDF", 0));
+    EXPECT_NE(std::string::npos, pdf.find("%%EOF"));
+    // Two pages with the same five links: two of them go to other pages
+    EXPECT_NE(std::string::npos, pdf.find("(http://www.ansa.it)"));
+    EXPECT_NE(std::string::npos, pdf.find("(file:///etc/fstab)"));
+    const CtString text = pdf_text(filepath);
+    if (not text.empty()) {
+        for (const char* words : {"Table of Contents", "ciao plain", "link to web ansa.it", "йцукенгшщз", "print(\"ciao!\")", "1/"}) {
+            EXPECT_NE(CtString::npos, text.find(words)) << words;
+        }
+    }
+    close_window(pWin);
+}
+
+// The error must not open a dialog, that would stop the program for ever
+TEST_F(ExportsGuiTest, FolderThatCannotBeMade)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    fs::file_set_contents((dir() / "file").string(), "not a folder");
+    const std::string folder = (dir() / "file" / "folder").string();
+    EXPECT_FALSE(pWin->get_ct_actions()->export_to_txt_auto(folder, true, true));
+    EXPECT_FALSE(pWin->get_ct_actions()->export_to_html_auto(folder, true, true));
+    EXPECT_FALSE(pWin->get_ct_actions()->export_to_pdf_auto(folder, true));
+    EXPECT_EQ("not a folder", read_file(dir() / "file"));
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, HtmlOfRichTable)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_html_auto(dir().string(), true, false));
+    const fs::path folder = dir() / (fs::path_get_basename(richTableDoc) + "_HTML");
+    const std::string html = read_file(folder / "rich_table_test_1.html");
+    for (const char* part : {
+            R"(<colgroup><col style="width: 200px;"/><col style="width: 200px;"/><col style="width: 200px;"/></colgroup>)",
+            R"(<tr style="height: 200px;">)",
+            "border: 6px solid #000000", "border-collapse: collapse", "background-color: #ffffff",
+            "background-color: #ffbe6f",      // of a cell
+            "border: 6px solid #e01b24",      // of a cell
+            "<th style=", "text-align: right", "vertical-align: middle", "white-space: pre; ",
+            "<strong>inside</strong>", R"(<img src="images/)", "this is one text that expands the column"})
+    {
+        EXPECT_NE(std::string::npos, html.find(part)) << part;
+    }
+    // This cell wraps, the others do not
+    const size_t pos = html.find("this is something very interesting until you realise");
+    ASSERT_NE(std::string::npos, pos);
+    const size_t tag = html.rfind('<', pos);
+    EXPECT_EQ(std::string::npos, html.substr(tag, pos - tag).find("white-space: pre;"));
+    EXPECT_LE(5u, fs::get_dir_entries(folder / "images").size()); // and the icons of the tree
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, PdfOfTableOnSeveralPages)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    std::vector<std::vector<CtCellContent>> cells(200, std::vector<CtCellContent>(3));
+    for (size_t row = 0; row < cells.size(); ++row) {
+        for (size_t col = 0; col < 3; ++col) cells[row][col].textSpans = {CtTextSpan{ct_format("r{}c{}", row, col)}};
+    }
+    // Taller than a page, and wider than its column
+    cells[50][1].textSpans = {CtTextSpan{str::repeat("tall\n", 120)}};
+    CtWidgetDesc table = CtTableOps::make_table(cells, 100);
+    CtNodeContent content;
+    (void)content.insertText(0, "before\n", {});
+    content.insertWidget(7, table);
+    set_page(pWin, content);
+
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+    EXPECT_GT(pages.size(), 4);
+    EXPECT_LT(pages.size(), 12);
+    const fs::path filepath = dir() / "table.pdf";
+    pages.write_pdf(filepath);
+    const CtString text = pdf_text(filepath);
+    if (not text.empty()) {
+        for (size_t row = 0; row < cells.size(); ++row) {
+            EXPECT_NE(CtString::npos, text.find(ct_format("r{}c0 ", row))) << row;
+        }
+        EXPECT_EQ(120, text.count("tall"));
+        EXPECT_GT(text.count("r0c0"), 3); // the header is on each page
+    }
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, PdfLinks)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    const int64_t nodeId = pWin->get_tree_store().get_ct_iter_first().get_node_id();
+    const auto f_link = [](const CtString& text, const std::string& link) { return CtTextSpan{text, {{"link", link}}}; };
+    CtNodeContent content;
+    int pos{0};
+    for (const CtTextSpan& span : {
+            f_link("quotes", "webs http://a.b/?x=1&y=it's"), CtTextSpan{" "},
+            f_link("spaces", "webs http://a.b/ñ\u00A0"), CtTextSpan{" "},
+            f_link("file", "file " + CtBase64::encode("/tmp/a b'ñ.txt")), CtTextSpan{" "},
+            f_link("itself", "node " + std::to_string(nodeId)), CtTextSpan{" "},
+            f_link("missing page", "node 987654"), CtTextSpan{"\n"},
+            CtTextSpan{str::repeat("long words ", 40), {{"link", "webs http://long.com"}}}})
+    {
+        pos = content.insertText(pos, span.text, span.attributes);
+    }
+    // The same link inside a table
+    std::vector<std::vector<CtCellContent>> cells(2, std::vector<CtCellContent>(1));
+    cells[1][0].textSpans = {f_link("in a cell", "webs http://cell.com")};
+    content.insertWidget(pos, CtTableOps::make_table(cells, 100));
+    set_page(pWin, content);
+
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+    const fs::path filepath = dir() / "links.pdf";
+    pages.write_pdf(filepath);
+    const std::string pdf = pdf_content(filepath);
+    EXPECT_NE(std::string::npos, pdf.find("(http://a.b/?x=1&y=it's)"));
+    EXPECT_NE(std::string::npos, pdf.find("(http://a.b/%C3%B1)")) << pdf.substr(pdf.find("http://a.b"), 60);
+    EXPECT_NE(std::string::npos, pdf.find("(file:///tmp/a%20b'%C3%B1.txt)"));
+    EXPECT_NE(std::string::npos, pdf.find("(http://cell.com)"));
+    EXPECT_NE(std::string::npos, pdf.find("n." + std::to_string(nodeId)));
+    EXPECT_EQ(std::string::npos, pdf.find("n.987654"));
+    // Each line of the text has its part of the link
+    EXPECT_GT(count_of(pdf, "(http://long.com)"), 2);
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, PdfOfPictureAndCanvas)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    CtNodeContent content;
+    QImage big{3000, 4000, QImage::Format_RGB32};
+    big.fill(Qt::red);
+    (void)content.insertText(0, "text ", {});
+    content.insertWidget(5, CtImagePng::make_desc(CtPixbuf::create(big), "webs http://picture.com"));
+    set_page(pWin, content);
+    CtDrawingCanvas canvas;
+    canvas.width = 2000;
+    canvas.height = 500;
+    canvas.bgColor = "#00ff00";
+    canvas.bgOpacity = 1.0;
+    pWin->get_tree_store().get_ct_iter_first().set_drawing_canvases({canvas});
+
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), true);
+    EXPECT_TRUE(pages.pictures_reduced());
+    EXPECT_GT(pages.size(), 1);
+    // Both are inside the paper
+    int red{0}, green{0};
+    for (int page = 0; page < pages.size(); ++page) {
+        QImage image{pages.paper_size().toSize(), QImage::Format_ARGB32_Premultiplied};
+        image.fill(Qt::white);
+        {
+            CtCairo cr{image};
+            pages.draw_page(cr, page);
+        }
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const QColor color = image.pixelColor(x, y);
+                const bool isRed = color == QColor{Qt::red}, isGreen = color == QColor{Qt::green};
+                red += isRed;
+                green += isGreen;
+                if (0 == x or image.width() - 1 == x) {
+                    EXPECT_FALSE(isRed or isGreen);
+                }
+            }
+        }
+    }
+    EXPECT_GT(red, 300000);
+    EXPECT_GT(green, 50000);
+    pages.write_pdf(dir() / "pictures.pdf");
+    EXPECT_NE(std::string::npos, pdf_content(dir() / "pictures.pdf").find("(http://picture.com)"));
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, SelectionOfPage)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    CtNodeContent content;
+    (void)content.insertText(0, "one two three", {});
+    set_page(pWin, content);
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false, 4, 7);
+    pages.write_pdf(dir() / "selection.pdf");
+    const CtString text = pdf_text(dir() / "selection.pdf");
+    if (not text.empty()) {
+        EXPECT_NE(CtString::npos, text.find("two"));
+        EXPECT_EQ(CtString::npos, text.find("one"));
+        EXPECT_EQ(CtString::npos, text.find("three"));
+    }
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, PageSetup)
+{
+    const fs::path filepath = fs::get_cherrytree_print_page_setup_cfg_filepath();
+    (void)fs::remove(filepath);
+    EXPECT_EQ(QPageSize::A4, CtPageSetup::load().pageSize().id());
+    const QPageLayout layout{QPageSize{QPageSize::Letter}, QPageLayout::Landscape, QMarginsF{10, 20, 30, 40}, QPageLayout::Point};
+    ASSERT_TRUE(CtPageSetup::save(layout));
+    const QPageLayout loaded = CtPageSetup::load();
+    EXPECT_EQ(QPageLayout::Landscape, loaded.orientation());
+    EXPECT_NEAR(792.0, loaded.fullRect(QPageLayout::Point).width(), 1.0);
+    EXPECT_NEAR(612.0, loaded.fullRect(QPageLayout::Point).height(), 1.0);
+    EXPECT_NEAR(20.0, loaded.margins(QPageLayout::Point).top(), 0.5);
+    (void)fs::remove(filepath);
+}

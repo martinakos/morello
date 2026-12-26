@@ -1,9 +1,8 @@
 /*
  * ct_actions_import.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,386 +21,181 @@
  */
 
 #include "ct_actions.h"
-#include "ct_clipboard.h"
-#include "ct_imports.h"
-#include "ct_storage_control.h"
-#include "ct_export2html.h"
-#include "ct_storage_xml.h"
 #include "ct_command_bridge.h"
+#include "ct_config.h"
+#include "ct_dialogs.h"
+#include "ct_imports.h"
 #include "ct_logging.h"
-#include "ct_gtk_compat.h"
-#include <optional>
+#include "ct_misc_utils.h"
+#include "ct_node_commands.h"
+#include "ct_storage_control.h"
+#include "ct_storage_xml.h"
+#include "ct_tree_view.h"
+#include <QDialog>
+#include <QRadioButton>
+#include <QVBoxLayout>
 
-// GtkSourceView 5 removed begin/end_not_undoable_action
-#if GTK_SOURCE_MAJOR_VERSION >= 5
-#define CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(buf) /* no-op */
-#define CT_SOURCE_BUFFER_END_NOT_UNDOABLE(buf)   /* no-op */
-#else
-#define CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(buf) gtk_source_buffer_begin_not_undoable_action(buf)
-#define CT_SOURCE_BUFFER_END_NOT_UNDOABLE(buf)   gtk_source_buffer_end_not_undoable_action(buf)
-#endif
-
-static std::optional<CtTreeRowIter> select_parent_dialog(CtMainWin* pCtMainWin)
+// Nothing when it is cancelled, an empty node for the root of the tree
+static std::optional<CtTreeIter> select_parent_dialog(CtMainWin* pCtMainWin)
 {
-    if (!pCtMainWin->curr_tree_iter()) {
-        return CtTreeRowIter{};
-    }
-    Gtk::Dialog dialog{"Who is the Parent?",
-                       *pCtMainWin,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    dialog.set_transient_for(*pCtMainWin);
-
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.set_default_size(350, -1);
-
-    Gtk::RadioButton radiobutton_root{"The Tree Root"};
-    Gtk::RadioButton radiobutton_curr_node{"The Selected Node"};
-    radiobutton_curr_node.join_group(radiobutton_root);
-    auto pContentArea = dialog.get_content_area();
-    pContentArea->pack_start(radiobutton_root);
-    pContentArea->pack_start(radiobutton_curr_node);
-    pContentArea->show_all();
-
-    auto on_key_press_dialog = [&](GdkEventKey* pEventKey)->bool{
-        if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
-            Gtk::Button* pButton = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_ACCEPT));
-            pButton->grab_focus();
-            pButton->clicked();
-            return true;
-        }
-        if (GDK_KEY_Escape == pEventKey->keyval) {
-            Gtk::Button* pButton = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_REJECT));
-            pButton->grab_focus();
-            pButton->clicked();
-            return true;
-        }
-        return false;
-    };
-    dialog.signal_key_press_event().connect(on_key_press_dialog, false/*call me before other*/);
-
-    if (dialog.run() == Gtk::RESPONSE_ACCEPT) {
-        if (radiobutton_curr_node.get_active()) {
-            return pCtMainWin->curr_tree_iter();
-        }
-        return CtTreeRowIter{};
-    }
-    return std::nullopt;
-}
-
-// Import a node from a html file
-void CtActions::import_node_from_html_file()
-{
-    CtHtmlImport importer(_pCtConfig);
-    _import_from_file(&importer);
-}
-
-// Import a directory of html files - non recursive
-void CtActions::import_node_from_html_directory()
-{
-    CtHtmlImport importer(_pCtConfig);
-    _import_from_dir(&importer, "");
-}
-
-void CtActions::import_nodes_from_ct_folder()
-{
-    try {
-        const std::string folder_path = CtDialogs::folder_select_dialog(_pCtMainWin, _pCtConfig->pickDirImport);
-        if (folder_path.empty()) return; // No folder selected
-        _pCtConfig->pickDirImport = fs::path_get_dirname(folder_path);
-
-        std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
-        if (not parent_iter.has_value()) {
-            return;
-        }
-
-        // Add the nodes through the storage type
-        _pCtMainWin->get_ct_storage()->add_nodes_from_storage(folder_path, parent_iter.value(), true/*is_folder*/);
-    }
-    catch(std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
+    const CtTreeIter current = pCtMainWin->curr_tree_iter();
+    if (not current) return CtTreeIter{};
+    QDialog dialog{pCtMainWin};
+    dialog.setWindowTitle(_("Who is the Parent?"));
+    dialog.setMinimumWidth(350);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pRoot = new QRadioButton{_("The Tree Root")};
+    auto pSelected = new QRadioButton{_("The Selected Node")};
+    pRoot->setChecked(true);
+    pLayout->addWidget(pRoot);
+    pLayout->addWidget(pSelected);
+    if (not CtDialogs::run_ok_cancel(dialog, pLayout)) return std::nullopt;
+    return pSelected->isChecked() ? current : CtTreeIter{};
 }
 
 void CtActions::import_nodes_from_ct_file()
 {
+    CtDialogs::CtFileSelectArgs args{};
+    args.curr_folder = _pCtConfig->pickDirImport;
+    args.filter_name = _("Morello File");
+    args.filter_pattern = {"*.ctbx", "*.ctb"};
+    const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
+    if (filepath.empty()) return;
+    _pCtConfig->pickDirImport = fs::path{filepath}.parent_path().string();
+    const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin);
+    if (not parentIter) return;
     try {
-        CtDialogs::CtFileSelectArgs args{};
-        args.curr_folder = _pCtConfig->pickDirImport;
-        args.filter_name = _("CherryTree File");
-        args.filter_pattern.push_back("*.ctbx");
-        args.filter_pattern.push_back("*.ctxx");
-        args.filter_pattern.push_back("*.ctdx");
-        args.filter_pattern.push_back("*.ctzx");
-        args.filter_pattern.push_back("*.ctb"); // legacy extensions
-        args.filter_pattern.push_back("*.ctx");
-        args.filter_pattern.push_back("*.ctd");
-        args.filter_pattern.push_back("*.ctz");
-
-        const std::string file_path = CtDialogs::file_select_dialog(_pCtMainWin, args);
-        if (file_path.empty()) return; // No file selected
-        _pCtConfig->pickDirImport = fs::path_get_dirname(file_path);
-
-        std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
-        if (not parent_iter.has_value()) {
-            return;
-        }
-
-        // Add the nodes through the storage type
-        _pCtMainWin->get_ct_storage()->add_nodes_from_storage(file_path, parent_iter.value(), false/*is_folder*/);
+        _pCtMainWin->get_ct_storage()->add_nodes_from_storage(filepath, *parentIter);
     }
-    catch(std::exception& e) {
+    catch (const std::exception& e) {
         ctlog::error("{}: {}", __FUNCTION__, e.what());
+        CtDialogs::error_dialog(CtString{str::format(_("The file '%s' could not be imported."), filepath)} + "\n\n" + CtString{e.what()}, *_pCtMainWin);
     }
+}
+
+void CtActions::import_node_from_html_file()
+{
+    CtHtmlImport importer{_pCtConfig};
+    _import_from_file(importer);
+}
+
+void CtActions::import_node_from_html_directory()
+{
+    CtHtmlImport importer{_pCtConfig};
+    _import_from_dir(importer);
 }
 
 void CtActions::import_node_from_plaintext_file()
 {
-    CtPlainTextImport importer(_pCtConfig);
-    _import_from_file(&importer);
+    CtPlainTextImport importer;
+    _import_from_file(importer);
 }
 
 void CtActions::import_nodes_from_plaintext_directory()
 {
-    CtPlainTextImport importer(_pCtConfig);
-    _import_from_dir(&importer, "");
+    CtPlainTextImport importer;
+    _import_from_dir(importer);
 }
 
 void CtActions::import_node_from_md_file()
 {
-    CtMDImport importer(_pCtConfig);
-    _import_from_file(&importer);
+    CtMDImport importer{_pCtConfig};
+    _import_from_file(importer);
 }
 
 void CtActions::import_nodes_from_md_directory()
 {
-    CtMDImport importer(_pCtConfig);
-    _import_from_dir(&importer, "");
+    CtMDImport importer{_pCtConfig};
+    _import_from_dir(importer);
 }
 
-void CtActions::import_nodes_from_zim_directory()
-{
-    CtZimImport importer{_pCtConfig};
-    _import_from_dir(&importer, fs::build_filename(fs::get_home_dir(), "Notebooks", "Notes"));
-}
-
-void CtActions::import_nodes_from_gnote_directory()
-{
-    CtTomboyImport importer(_pCtConfig);
-    _import_from_dir(&importer, fs::build_filename(g_get_user_data_dir(), "gnote"));
-}
-
-void CtActions::import_nodes_from_tomboy_directory()
-{
-    CtTomboyImport importer(_pCtConfig);
-    _import_from_dir(&importer, fs::build_filename(g_get_user_data_dir(), "tomboy"));
-}
-
-void CtActions::import_nodes_from_keepnote_directory() {
-    try {
-        CtKeepnoteImport importer(_pCtConfig);
-        _import_from_dir(&importer, "");
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_treepad_file()
-{
-    try {
-        CtTreepadImporter importer;
-        _import_from_file(&importer, true/*dummy_root*/);
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_mempad_file()
-{
-    try {
-        CtMempadImporter importer;
-        _import_from_file(&importer, true/*dummy_root*/);
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_indented_list_file()
-{
-    try {
-        CtIndentedListImporter importer;
-        _import_from_file(&importer, true/*dummy_root*/);
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_leo_file()
-{
-    try {
-        CtLeoImporter importer;
-        _import_from_file(&importer);
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_rednotebook_html()
-{
-    try {
-        CtRedNotebookImporter importer{_pCtConfig};
-        _import_from_file(&importer);
-    } catch(const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
-    }
-}
-
-void CtActions::import_nodes_from_notecase_html()
-{
-    CtNoteCaseHTMLImporter importer{_pCtConfig};
-    _import_from_file(&importer);
-}
-
-void CtActions::_import_from_file(CtImporterInterface* importer, const bool dummy_root)
+void CtActions::_import_from_file(CtImporterInterface& importer)
 {
     CtDialogs::CtFileSelectArgs args{};
     args.curr_folder = _pCtConfig->pickDirImport;
-    args.filter_name = importer->file_pattern_name();
-    args.filter_pattern = importer->file_patterns();
-    args.filter_mime = importer->file_mime_types();
+    args.filter_name = importer.file_pattern_name();
+    args.filter_pattern = importer.file_patterns();
     const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
-    ctlog::debug("{} {}", __FUNCTION__, filepath);
-    _pCtConfig->pickDirImport = fs::path_get_dirname(filepath);
+    _pCtConfig->pickDirImport = fs::path{filepath}.parent_path().string();
+    _import_path(importer, filepath);
+}
 
+void CtActions::_import_from_dir(CtImporterInterface& importer)
+{
+    const std::string folder = CtDialogs::folder_select_dialog(_pCtMainWin, _pCtConfig->pickDirImport);
+    if (folder.empty()) return;
+    _pCtConfig->pickDirImport = folder;
+    _import_path(importer, folder);
+}
+
+void CtActions::_import_path(CtImporterInterface& importer, const fs::path& path)
+{
+    CtString reason;
     try {
-        std::unique_ptr<CtImportedNode> pNode = importer->import_file(filepath);
+        const std::unique_ptr<CtImportedNode> pNode = fs::is_directory(path) ? CtImports::traverse_dir(path, &importer) : importer.import_file(path);
         if (pNode) {
-            _create_imported_nodes(pNode.get(), dummy_root);
+            if (const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin)) import_nodes(*pNode, *parentIter);
+            return;
         }
+        reason = _("There is nothing of this kind in it.");
     }
-    catch (std::exception& ex) {
-        ctlog::error("import exception: {}", ex.what());
+    catch (const std::exception& e) {
+        ctlog::error("import exception: {}", e.what());
+        reason = e.what();
     }
+    CtDialogs::error_dialog(CtString{str::format(_("The file '%s' could not be imported."), path.string())} + "\n\n" + reason, *_pCtMainWin);
 }
 
-void CtActions::_import_from_dir(CtImporterInterface* importer, const std::string& custom_dir)
+void CtActions::import_nodes(CtImportedNode& imported, const CtTreeIter& parentIter)
 {
-    std::string start_dir = custom_dir.empty() or not fs::is_directory(custom_dir) ? _pCtConfig->pickDirImport : custom_dir;
-    std::string import_dir = CtDialogs::folder_select_dialog(_pCtMainWin, start_dir);
-    if (import_dir.empty()) return;
-    if (custom_dir.empty()) {
-        _pCtConfig->pickDirImport = import_dir;
-    }
-    try {
-        auto dir_node = CtImports::traverse_dir(import_dir, importer);
-        _create_imported_nodes(dir_node.get());
-    }
-    catch (std::exception& ex) {
-        ctlog::error("import exception: {}", ex.what());
-    }
-}
-
-void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const bool dummy_root)
-{
-    if (not imported_nodes) {
-        return;
-    }
-
-    // to apply functions to nodes
-    std::function<void(CtImportedNode*, std::function<void(CtImportedNode*)>)> f_foreach_node;
-    f_foreach_node = [&](CtImportedNode* imported_node, std::function<void(CtImportedNode*)> f_apply) {
-        f_apply(imported_node);
-        for (auto& node : imported_node->children) {
-            f_foreach_node(node.get(), f_apply);
-        }
+    const auto f_for_each = [](CtImportedNode& node, const std::function<void(CtImportedNode&)>& f_apply) {
+        std::function<void(CtImportedNode&)> f_node;
+        f_node = [&](CtImportedNode& each) {
+            f_apply(each);
+            for (const auto& pChild : each.children) f_node(*pChild);
+        };
+        f_node(node);
     };
+    CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
+    CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
+    CtDocumentModel* pModel = bridge.getDocumentModel().get();
 
-    // setup node id
-    std::map<CtString, int64_t> node_ids;
-    CtTreeStore& ct_treestore = _pCtMainWin->get_tree_store();
-    int64_t max_node_id = ct_treestore.node_id_get();
-    f_foreach_node(imported_nodes, [&](CtImportedNode* node) {
-        node->node_id = max_node_id++;
-        node_ids[node->node_name] = node->node_id;
+    // The numbers of the nodes, and the links to them by name
+    std::map<CtString, int64_t> nodeIds;
+    int64_t nextNodeId = treeStore.node_id_get();
+    f_for_each(imported, [&](CtImportedNode& node) {
+        node.node_id = nextNodeId++;
+        nodeIds[node.node_name] = node.node_id;
+    });
+    f_for_each(imported, [&](CtImportedNode& node) {
+        for (const auto& [name, elements] : node.content_broken_links) {
+            const auto it = nodeIds.find(name);
+            if (it == nodeIds.end()) continue;
+            for (CtXmlElement* pElement : elements) pElement->set_attribute(CtConst::TAG_LINK, "node " + std::to_string(it->second));
+        }
     });
 
-    // fix broken links, node name -> node id
-    f_foreach_node(imported_nodes, [&](CtImportedNode* node) {
-        for (auto& broken_link : node->content_broken_links)
-            if (node_ids.count(broken_link.first))
-                for (CtXmlElement* link_el : broken_link.second)
-                    link_el->set_attribute(CtConst::TAG_LINK, "node " + std::to_string(node_ids[broken_link.first]));
-    });
-
-    auto f_create_node = [&](CtImportedNode* imported_node, CtTreeRowIter curr_iter, bool is_child) {
-        CtNodeData node_data{};
-        node_data.name = imported_node->node_name;
-        node_data.nodeId = imported_node->node_id;
-        node_data.syntax = imported_node->node_syntax;
-        node_data.tsCreation = std::time(nullptr);
-        node_data.tsLastSave = node_data.tsCreation;
-        node_data.sequence = -1;
-        if (imported_node->has_content()) {
-            CtTextBufferPtr pTextBuffer = _pCtMainWin->get_new_text_buffer();
-            auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(pTextBuffer->gobj());
-            CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
-            for (CtXmlNode* xml_slot : imported_node->xml_content->get_root_node()->get_children("slot")) {
-                for (CtXmlNode* child: xml_slot->get_children()) {
-                    CtTextIter insert_iter = pTextBuffer->get_insert()->get_iter();
-                    CtStorageXmlHelper{_pCtMainWin}.get_text_buffer_one_slot_from_xml(pTextBuffer, child, node_data.anchoredWidgets, &insert_iter, -1, "");
-                }
-            }
-            CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
-            pTextBuffer->set_modified(false);
-            node_data.pTextBuffer = pTextBuffer;
-        }
-        else {
-            node_data.pTextBuffer = _pCtMainWin->get_new_text_buffer();
-        }
-
-        CtTreeRowIter node_iter;
-        if (is_child and curr_iter)
-            node_iter = ct_treestore.append_node(&node_data, &curr_iter /* as parent */);
-        else if (curr_iter)
-            node_iter = ct_treestore.insert_node(&node_data, curr_iter /* after */);
-        else
-            node_iter = ct_treestore.append_node(&node_data);
-
-        CtTreeIter ct_tree_iter = ct_treestore.to_ct_tree_iter(node_iter);
-        ct_tree_iter.pending_new_db_node();
-        ct_treestore.update_node_aux_icon(ct_tree_iter);
-        return node_iter;
+    // One step for the undo
+    auto compound = std::make_unique<CompoundCommand>("Import " + imported.node_name.raw());
+    const std::function<void(const CtImportedNode&, int64_t, int)> f_add = [&](const CtImportedNode& node, const int64_t parentId, const int position) {
+        CtNodeProps props;
+        props.name = node.node_name;
+        props.tsCreation = std::time(nullptr);
+        props.tsLastSave = props.tsCreation;
+        const CtNodeContent content = node.has_content() ? CtStorageXmlHelper::clip_from_xml(node.xml_content->write_to_string()) : CtNodeContent{};
+        compound->addCommand(std::make_unique<AddNodeCommand>(pModel, node.node_id, parentId, position, props, content));
+        int childPosition{0};
+        for (const auto& pChild : node.children) f_add(*pChild, node.node_id, childPosition++);
     };
+    const int64_t parentId = parentIter ? parentIter.get_node_id() : 0;
+    int position{0};
+    for (CtTreeIter child = parentIter ? parentIter.first_child() : treeStore.get_iter_first(); child; ++child) ++position;
+    if (imported.has_content()) f_add(imported, parentId, position);
+    else for (const auto& pChild : imported.children) f_add(*pChild, parentId, position++); // the folder itself is no node
+    if (compound->isEmpty()) return;
+    bridge.pushNodeCommand(std::move(compound));
 
-    // just create nodes
-    std::function<void(CtTreeRowIter, CtImportedNode*)> f_create_nodes;
-    f_create_nodes = [&](CtTreeRowIter curr_iter, CtImportedNode* imported_node) {
-        auto iter = f_create_node(imported_node, curr_iter, true);
-        for (auto& child : imported_node->children)
-            f_create_nodes(iter, child.get());
-    };
-
-    std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
-    if (not parent_iter.has_value()) {
-        return;
-    }
-    if (not dummy_root and imported_nodes->has_content()) {
-        f_create_nodes(parent_iter.value(), imported_nodes);
-    }
-    else { // skip top if it's dir
-        for (auto& child : imported_nodes->children) {
-            f_create_nodes(parent_iter.value(), child.get());
-        }
-    }
-
-    ct_treestore.nodes_sequences_fix(parent_iter.value(), true);
-    // The rows were created directly in the GTK tree; the model must know them
-    // too, otherwise node commands (delete, move, edit) on them fail silently.
-    if (auto* pBridge = _pCtMainWin->get_command_bridge()) {
-        pBridge->registerNewChildrenInModel(parent_iter.value());
-    }
+    treeStore.nodes_sequences_fix(parentIter, true/*process_children*/);
     _pCtMainWin->update_window_save_needed();
 }

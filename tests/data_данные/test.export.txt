@@ -52,10 +52,8 @@ anchored widgets:
 
 codebox:
 
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-def test_function:
-    print "hi there йцукенгшщз"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+| def test_function:
+    print "hi there йцукенгшщз" |
 
 
 anchor:
@@ -80,9 +78,7 @@ embedded file:
 
 latex equation:
 
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 $a^2+b^2=c^2$
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 link to web ansa.it
@@ -97,10 +93,8 @@ anchored widgets:
 
 codebox:
 
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-def test_function:
-    print "hi there йцукенгшщз"
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+| def test_function:
+    print "hi there йцукенгшщз" |
 
 
 anchor:
@@ -125,9 +119,7 @@ embedded file:
 
 latex equation:
 
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 $a^2+b^2=c^2$
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 link to web ansa.it

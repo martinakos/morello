@@ -38,8 +38,10 @@
 #include <unordered_set>
 
 class CtActions;
+class CtAgentServer;
 class CtCommandBridge;
 class CtMenu;
+class CtOcrScan;
 class CtStatusBar;
 class CtStorageControl;
 class CtTextView;
@@ -72,6 +74,10 @@ public:
     CtStorageControl* get_ct_storage() const { return _uCtStorage.get(); }
     CtProtectedAreas& get_protected_areas() const { return *_uCtProtectedAreas; }
     CtActions*        get_ct_actions() const { return _uCtActions.get(); }
+    CtOcrScan*        get_ocr_scan() const { return _uOcrScan.get(); } // null when OCR is not available
+    // Of the program: lets an AI agent work on the documents
+    CtAgentServer*    get_agent_server() const { return _pAgentServer; }
+    void              set_agent_server(CtAgentServer* pAgentServer) { _pAgentServer = pAgentServer; }
     CtTmp*            get_ct_tmp() const { return _pCtTmp; }
     CtCommandBridge*  get_command_bridge() const { return _uCommandBridge.get(); }
     CtTimelinePanel*  get_timeline_panel() const { return _pTimelinePanel; }
@@ -235,6 +241,7 @@ private:
     CursorPlace  _lastCursorPlace;
 
     const bool   _no_gui;
+    CtAgentServer* _pAgentServer{nullptr};
     CtTmp* const _pCtTmp;
 
     std::unique_ptr<CtTreeStore>      _uCtTreestore;
@@ -242,6 +249,7 @@ private:
     std::unique_ptr<CtCommandBridge>  _uCommandBridge;
     std::unique_ptr<CtStorageControl> _uCtStorage;
     std::unique_ptr<CtActions>        _uCtActions;
+    std::unique_ptr<CtOcrScan>        _uOcrScan;
     std::unique_ptr<CtMenu>           _uCtMenu;
 
     QSplitter*             _pSplitterTree{nullptr};

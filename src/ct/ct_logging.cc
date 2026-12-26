@@ -204,8 +204,7 @@ void write(const Level level, const std::string& message)
 {
     const std::string line = "[" + QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz").toStdString() + "] [" + level_to_str(level) + "] " + message + "\n";
     const QMutexLocker lock{&g_mutex};
-    std::fputs(line.c_str(), stdout);
-    if (level >= Level::warn) std::fflush(stdout);
+    std::fputs(line.c_str(), stderr); // the standard output is for the answers to a command line
     if (g_file) {
         g_file->write(line.c_str(), static_cast<qint64>(line.size()));
         g_file->flush();

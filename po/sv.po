@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.38.11\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2024-09-22 08:35+0200\n"
 "Last-Translator: Åke Engelbrektson <eson@svenskasprakfiler.se>\n"
 "Language-Team: Swedish\n"
@@ -18,17 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.4.4\n"
 
+msgid "No Node is Selected"
+msgstr "Ingen kod vald"
+
+msgid "The Tree is Empty!"
+msgstr "Trädet är tomt!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Den valda posten är skrivskyddad."
+
+msgid "No Text is Selected."
+msgstr "Ingen text markerad."
+
 msgid "Image Format Not Recognized"
 msgstr "Bildformatet kan inte identifieras"
 
-msgid "Insert Table"
-msgstr "Infoga tabell"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV-fil"
-
-msgid "Insert a CodeBox"
-msgstr "Infoga en kodbox"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "Maximal storlek på inbäddade filer är %s MB."
 msgid "Do you want to Continue?"
 msgstr "Vill du fortsätta?"
 
+msgid "Insert Anchor"
+msgstr "Infoga fästpunkt"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Kunde inte hämta innehållet i post \"%s\""
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Specialtecken"
 
-msgid "Tabs Replaced"
-msgstr "Tabbar ersatta"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Kunde inte skriva till %s"
 
-msgid "Lines Stripped"
-msgstr "Rader rensade"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Ingen text markerad."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "CherryTree-fil"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF-fil"
+
+msgid "Plain Text Document"
+msgstr "Oformaterat textdokument"
+
+msgid "Morello File"
+msgstr "Morello-fil"
+
+msgid "Preferences File"
+msgstr "Inställningsfil"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "Använd ett annat namn eller lagringsplats."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"En mapp \"%s\" finns redan i \"%s\".\n"
-"<b>Vill du ersätta den?</b>"
 
 #, c-format
 msgid ""
@@ -79,60 +115,53 @@ msgstr ""
 "En fil \"%s\" finns redan i \"%s\".\n"
 "<b>Vill du ersätta den?</b>"
 
-msgid "PDF File"
-msgstr "PDF-fil"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Oformaterat textdokument"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Inställningsfil"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Har systemfältet visats på panelen?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Ditt system stödjer inte systemfältet"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Denna ändring blir tillgängligt först efter omstart av CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Ersätt i aktuell post"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Sök i aktuell post"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Matchar"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Mönstret \"%s\" hittades inte</b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Ersätt i flera poster"
-
-msgid "Search in Multiple Nodes"
-msgstr "Sök i flera poster"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Ingen sökning har utförts tidigare under denna session."
 
+msgid "Regular Expression"
+msgstr "Regular Expression"
+
 msgid "Tags"
 msgstr "Taggar"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Länken pekar mot en post som inte finns längre (ID=%s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "Ingen textformatering har utförts tidigare under denna session."
 
 msgid "Link Name"
 msgstr "Länknamn"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Markören är inte i något stycke."
 
 msgid "Insert/Edit Link"
 msgstr "Infoga/Redigera länk"
@@ -142,6 +171,9 @@ msgstr "Välj en förgrundsfärg"
 
 msgid "Pick a Background Color"
 msgstr "Välj en bakgrundsfärg"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Söker efter nyare version..."
@@ -161,27 +193,21 @@ msgstr "Du använder en utvecklingsversion."
 msgid "Who is the Parent?"
 msgstr "Vilken är den överordnade?"
 
-msgid "Cancel"
-msgstr "Avbryt"
-
-msgid "OK"
-msgstr "OK"
-
 msgid "The Tree Root"
 msgstr "Trädroten"
 
 msgid "The Selected Node"
 msgstr "Markerad post"
 
-msgid "Rename"
-msgstr "Byt namn"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG-bild"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Kunde inte skriva till %s"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -191,44 +217,12 @@ msgstr "Mapplänken \"%s\" är inte giltig."
 msgid "The File Link '%s' is Not Valid."
 msgstr "Fillänken \"%s\" är inte giltig."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Mapplänken \"%s\" är inte giltig"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Länken pekar mot en post som inte finns längre (ID=%s)"
+msgid "Edit Anchor"
+msgstr "Redigera fästpunkt"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Ingen fästpunkt kallad \"%s\" hittades"
-
-msgid "Edit CodeBox"
-msgstr "Redigera kodbox"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Du måste associera ett kommando med \"%s\".\n"
-"Gör så i inställningarna."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Installera paketet \"xterm\" eller konfigurera en annan terminal i "
-"inställningarna."
-
-msgid "Edit Table Properties"
-msgstr "Redigera tabellegenskaper"
-
-msgid "Insert Anchor"
-msgstr "Infoga fästpunkt"
-
-msgid "Edit Anchor"
-msgstr "Redigera fästpunkt"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Kan inte redigera inbäddad fil i skrivskyddad post."
@@ -236,28 +230,15 @@ msgstr "Kan inte redigera inbäddad fil i skrivskyddad post."
 msgid "Embedded File Automatically Updated:"
 msgstr "Inbäddad fil automatiskt uppdaterad:"
 
-msgid "No Node is Selected"
-msgstr "Ingen kod vald"
+msgid "Rename"
+msgstr "Byt namn"
 
-msgid "The Tree is Empty!"
-msgstr "Trädet är tomt!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Den valda posten är skrivskyddad."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Denna funktion finns bara tillgänglig i Rich Text-poster."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
+#, c-format
+msgid "The files to read the text of images are not in %s"
 msgstr ""
-"Denna funktion finns inte tillgänglig i poster med automatisk "
-"syntaxmarkering."
 
 msgid "No Table is Selected."
 msgstr "Ingen tabell markerad."
-
-msgid "No CodeBox is Selected."
-msgstr "Ingen kodbox vald."
 
 msgid "New Child Node Properties"
 msgstr "Nya egenskaper för underordnad post"
@@ -268,12 +249,11 @@ msgstr "Nya postegenskaper"
 msgid "Node Properties"
 msgstr "Postegenskaper"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Att ändra posttypen till Automatisk syntaxmarkering tar bort all RTF-"
-"formatering i denna post. Vill du fortsätta?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -282,8 +262,21 @@ msgstr "Vill du verkligen <b>ta bort posten \"%s\"?</b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Posten har <b>underordnade poster, de kommer också att tas bort!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Välj ny överordnad"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Ny överordnad kan inte vara den post som flyttas!"
@@ -298,15 +291,20 @@ msgstr "Den nya överordnade mappen kan inte vara en av dess underordnade!"
 msgid "%s Nodes Properties Changed"
 msgstr "%s postegenskaper ändrade"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
-msgstr "Antalet senast besökta poster i postnamnhuvudet är redan maximalt."
+msgid "This node is already password protected."
+msgstr ""
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
-msgstr "Antalet senast besökta poster i postnamnhuvudet är redan minimalt."
+msgid "This node is already inside a password protected area."
+msgstr ""
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Storleken på verktygsfältets ikoner är redan största möjliga."
@@ -314,8 +312,15 @@ msgstr "Storleken på verktygsfältets ikoner är redan största möjliga."
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Storleken på verktygsfältets ikoner är redan minsta möjliga."
 
-msgid "Print CherryTree version"
-msgstr "Skriv ut CherryTree-version"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Skriv ut Morello-version"
 
 msgid "Numeric node ID to select"
 msgstr "Numeriskt ID för noden som ska väljas"
@@ -347,340 +352,53 @@ msgstr "Skriv över om exportsökvägen redan finns"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Exportera till en enskild fil (för HTML och TXT)"
 
-msgid "Password to open document"
-msgstr "Lösenord för att öppna dokument"
-
 msgid "Create a new window"
 msgstr "Skapa ett nytt fönster"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Kör i sekundär session, oberoende av huvudsessionen"
 
-msgid "Execute Code"
-msgstr "Exekvera kod"
-
-msgid "Copy Code"
-msgstr "Kopiera kod"
-
-msgid "Change CodeBox Properties"
-msgstr "Ändra kodboxegenskaper"
-
-msgid "Arabic"
-msgstr "Arabiska"
-
-msgid "Armenian"
-msgstr "Armeniska"
-
-msgid "Bulgarian"
-msgstr "Bulgariska"
-
-msgid "Chinese Simplified"
-msgstr "Förenklad kinesiska"
-
-msgid "Chinese Traditional"
-msgstr "Kinesiska (Traditionell)"
-
-msgid "Croatian"
-msgstr "Kroatiska"
-
-msgid "Czech"
-msgstr "Tjeckiska"
-
-msgid "Dutch"
-msgstr "Nederländska"
-
-msgid "Finnish"
-msgstr "Slutför"
-
-msgid "French"
-msgstr "Franska"
-
-msgid "German"
-msgstr "Tyska"
-
-msgid "Greek"
-msgstr "Grekiska"
-
-msgid "Hindi India"
-msgstr "Hindi (Indien)"
-
-msgid "Hungarian"
-msgstr "Ungerska"
-
-msgid "Italian"
-msgstr "Italienska"
-
-msgid "Japanese"
-msgstr "Japanska"
-
-msgid "Kazakh"
-msgstr "Kazakiska"
-
-msgid "Kazakh (Latin)"
-msgstr "Kazakiska (Latin)"
-
-msgid "Korean"
-msgstr "Koreanska"
-
-msgid "Lithuanian"
-msgstr "Litauiska"
-
-msgid "Persian"
-msgstr "Persiska"
-
-msgid "Polish"
-msgstr "Polska"
-
-msgid "Portuguese"
-msgstr "Portugisiska"
-
-msgid "Portuguese Brazil"
-msgstr "Portugisisk-brasilienska"
-
-msgid "Romanian"
-msgstr "Rumänska"
-
-msgid "Russian"
-msgstr "Ryska"
-
-msgid "Slovak"
-msgstr "Slovakiska"
-
-msgid "Slovenian"
-msgstr "Slovenska"
-
-msgid "Spanish"
-msgstr "Spanska"
-
-msgid "Swedish"
-msgstr "Svenska"
-
-msgid "Tamil"
-msgstr "Tamil"
-
-msgid "Turkish"
-msgstr "Turkiska"
-
-msgid "Ukrainian"
-msgstr "Ukrainska"
-
-msgid "Start in CherryTree"
-msgstr "Starta i CherryTree"
-
-msgid "New Document"
-msgstr "Nytt dokument"
-
-msgid "Open File"
-msgstr "Öppna fil"
-
-msgid "Open Folder"
-msgstr "Öppna mapp"
-
-msgid "Create a new document or open an existing one."
-msgstr "Skapa ett nytt dokument eller öppna ett befintligt."
-
-msgid "Don't show again"
-msgstr "Visa inte igen"
-
-msgid "Recent Documents"
-msgstr "Senaste dokument"
-
-msgid "Name"
-msgstr "Namn"
-
-msgid "Path"
-msgstr "Sökväg"
-
-msgid "Open Selected"
-msgstr "Öppna markerat"
-
-msgid "Handle the Bookmarks List"
-msgstr "Hantera bokmärkeslistan"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Flytta upp markerat bokmärke"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Flytta ner markerat bokmärke"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Ta bort markerat bokmärke"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Sortera bokmärken sjunkande"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Sortera bokmärken stigande"
-
-msgid "Choose Storage Type"
-msgstr "Välj lagringstyp"
-
-msgid "Single SQLite File"
-msgstr "Enskild SQLite-fil"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Enskild SQLite-fil, 7-zip-krypterad och lösenordsskyddad"
-
-msgid "Single XML File"
-msgstr "Enskild XML-fil"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Enskild XML-fil, 7-zip-krypterad och lösenordsskyddad"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Flera filer i hierarkisk mappstruktur"
-
-msgid "Storage Type"
-msgstr "Lagringstyp"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT sparar dokumentet som ett krypterat 7zip-arkiv. Vid visning eller "
-"redigering av dokumentet, extraherar CT det krypterade arkivet till en "
-"temporär mapp och arbetar på den avkrypterade kopian. Vid stängning tas den "
-"avkrypterade kopian bort från den temporära mappen. Notera att om programmet "
-"eller systemet kraschar, kvarstår det avkrypterade dokumentet i den "
-"temporära mappen."
 
-msgid "Enter the New Password Twice"
-msgstr "Ange det nya lösenordet två gånger"
-
-msgid "Autosave Every"
-msgstr "Spara automatiskt varje"
-
-msgid "Minutes"
-msgstr "Minuter"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Lösenordsfältet måste fyllas i."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "De två angivna lösenorden stämmer inte överens."
-
-msgid "Warning"
-msgstr "Varning"
-
-msgid "Discard"
-msgstr "Förkasta"
-
-msgid "Save"
-msgstr "Spara"
-
-msgid "The Current Document was Updated."
-msgstr "Aktuellt dokument uppdaterades."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Vill du spara ändringarna?"
-
-msgid "Execute"
-msgstr "Kör"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Vill du köra koden?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Be om bekräftelse innan koden körs"
-
-msgid "Use Internal Terminal"
-msgstr "Använd intern terminal"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Ett hierarkiskt anteckningsprogram, innehållande både Rich Text och "
-"syntaxmarkering"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "About Morello"
+msgstr "Om Morello"
+
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"\n"
-"Detta program är fri mjukvara! Du kan återdistribuera och/eller \n"
-"modifiera det, under villkoren för GNU General Public License som \n"
-"den publiceras av Free Software Foundation. Antingen version 3 \n"
-"av licensen, eller valfri senare version.\n"
-"\n"
-"Programmet distribueras i hopp om att det skall vara användbart, \n"
-"men UTAN NÅGRA GARANTIER. Utan ens underförstådd garanti om \n"
-"SÄLJBARHET eller LÄMPLIGHET FÖR ETT VISST ÄNDAMÅL. \n"
-"Se GNU General Public License för mer detaljerad info.\n"
-"\n"
-"Du bör ha fått en kopia av GNU General Public License tillsammans med \n"
-"det här programmet. Om inte, skriv till Free Software Foundation, Inc., \n"
-"51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n"
 
-msgid "About CherryTree"
-msgstr "Om CherryTree"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Sammanfattad trädinformation"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Antal Rich Text-poster"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Antal oformaterade textposter"
+msgid "License"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Antal kodposter"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Antal bilder"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Antal Latex-boxar"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Antal inbäddade filer"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Antal tabeller"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Antal kodboxar"
-
-msgid "Number of Anchors"
-msgstr "Antal fästpunkter"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Antal delade poster/grupper"
-
-msgid "Latex Text"
-msgstr "Latex-text"
-
-msgid "Image Size dpi"
-msgstr "Bildstorlek dpi"
-
-msgid "Tutorial"
-msgstr "Handledning"
-
-msgid "Reference"
-msgstr "Referens"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "LaTeX-matematik och ekvationshandledning"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "LaTeX-matematik symbolreferenser"
+msgid "Pick a Color"
+msgstr "Välj en färg"
 
 msgid "Image Properties"
 msgstr "Bildegenskaper"
@@ -701,35 +419,95 @@ msgstr "Spegelvänd horisontellt"
 msgid "Flip Vertically"
 msgstr "Spegelvänd vertikalt"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Bredd"
 
 msgid "Height"
 msgstr "Höjd"
 
-msgid "Plain Text"
-msgstr "Oformaterad text"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Automatisk syntaxmarkering"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Typ"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "bildpunkter"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "Latex-text"
+
+msgid "Tutorial"
+msgstr "Handledning"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "LaTeX-matematik och ekvationshandledning"
+
+msgid "Reference"
+msgstr "Referens"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "LaTeX-matematik symbolreferenser"
+
+msgid "Image Size dpi"
+msgstr "Bildstorlek dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Storlek"
 
-msgid "Show Line Numbers"
-msgstr "Visa radnummer"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Belys matchande klamrar"
+msgid "Name"
+msgstr "Namn"
 
-msgid "Options"
-msgstr "Alternativ"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Infoga tabell"
 
 msgid "Rows"
 msgstr "Rader"
@@ -737,20 +515,86 @@ msgstr "Rader"
 msgid "Columns"
 msgstr "Kolumner"
 
-msgid "Default Width"
-msgstr "Standardbredd"
+msgid "Min Width"
+msgstr "Minimibredd"
 
-msgid "Table Size"
-msgstr "Tabellstorlek"
-
-msgid "Column Properties"
-msgstr "Kolumnegenskaper"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Förenklat gränssnitt (mycket snabbare för stora tabeller)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Importera från CSV-fil"
+
+msgid "Edit Table Properties"
+msgstr "Redigera tabellegenskaper"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Tabell"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Höger"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Rensa"
@@ -758,38 +602,78 @@ msgstr "Rensa"
 msgid "Reset"
 msgstr "Återställ"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Minst en post hoppades över på grund av undantag som angetts i "
+"postegenskaperna.\n"
+"För att ta bort alla undantag, använd menyn:\n"
+"Sök > Ta bort alla undantag från sökning"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Postnamn"
+
+msgid "Line"
+msgstr "Rad"
+
+msgid "Line Content"
+msgstr "Radinnehåll"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Ersätt i flera poster"
+
+msgid "Replace in Current Node"
+msgstr "Ersätt i aktuell post"
+
+msgid "Search in Multiple Nodes"
+msgstr "Sök i flera poster"
+
+msgid "Search in Current Node"
+msgstr "Sök i aktuell post"
+
 msgid "Search for"
 msgstr "Sök efter"
 
 msgid "Replace with"
 msgstr "Ersätt med"
 
-msgid "Replace in Link Targets"
-msgstr "Ersätt i länkmål"
-
-msgid "Replace options"
-msgstr "Ersättningsalternativ"
+msgid "Search options"
+msgstr "Sökalternativ"
 
 msgid "Match Case"
 msgstr "Skiftläge"
 
-msgid "Regular Expression"
-msgstr "Regular Expression"
-
 msgid "Online Manual"
 msgstr "Online-manual"
-
-msgid "Accent Insensitive"
-msgstr "Accentokänslig"
-
-msgid "Override Exclusions"
-msgstr "Åsidosätt undantag"
 
 msgid "Whole Word"
 msgstr "Hela ord"
 
 msgid "Start Word"
 msgstr "Startord"
+
+msgid "Accent Insensitive"
+msgstr "Accentokänslig"
+
+msgid "Override Exclusions"
+msgstr "Åsidosätt undantag"
 
 msgid "More Words, Exact Match"
 msgstr "Fler ord, exakt träff"
@@ -815,6 +699,9 @@ msgstr "Första i markerat"
 msgid "First in All Range"
 msgstr "Första i hela intervallet"
 
+msgid "Time filter"
+msgstr "Tidsfilter"
+
 msgid "Node Created After"
 msgstr "Post skapad efter"
 
@@ -827,8 +714,8 @@ msgstr "Post ändrad efter"
 msgid "Node Modified Before"
 msgstr "Post ändrad före"
 
-msgid "Time filter"
-msgstr "Tidsfilter"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Postinnehåll"
@@ -836,14 +723,17 @@ msgstr "Postinnehåll"
 msgid "Node Name and Tags"
 msgstr "Postnamn och taggar"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Endast markerad post och underposter"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Visa upprepad dialog för Sök/Ersätt"
 
-msgid "Search options"
-msgstr "Sökalternativ"
+msgid "Replace in Link Targets"
+msgstr "Ersätt i länkmål"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -852,38 +742,22 @@ msgstr ""
 "Ersättningsfältet är tomt: alla funna förekomster kommer att raderas.\n"
 "Vill du fortsätta?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Minst en post hoppades över på grund av undantag som angetts i "
-"postegenskaperna.\n"
-"För att ta bort alla undantag, använd menyn:\n"
-"Sök > Ta bort alla undantag från sökning"
+msgid "Matches"
+msgstr "Matchar"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Mönstret \"%s\" hittades inte</b>"
+
+msgid "Close"
+msgstr "Stäng"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Dölj (återställ med \"%s\")"
 
-msgid "Node Name"
-msgstr "Postnamn"
-
-msgid "Line"
-msgstr "Rad"
-
-msgid "Line Content"
-msgstr "Radinnehåll"
-
-msgid "Hide"
-msgstr "Dölj"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Upprepa senaste Sök/Ersätt"
-
-msgid "Close"
-msgstr "Stäng"
 
 msgid "Find Previous"
 msgstr "Sök föregående"
@@ -897,44 +771,79 @@ msgstr "Ersätt"
 msgid "Undo"
 msgstr "Ångra"
 
-msgid "Remove"
-msgstr "Ta bort"
-
-msgid "Remove User Colour from Palette"
-msgstr "Ta bort användarfärg från paletten"
-
-msgid "Colour"
-msgstr "Färg"
-
-msgid "More"
-msgstr "Mer"
-
-msgid "Less"
-msgstr "Mindre"
-
 msgid "Question"
 msgstr "Fråga"
 
 msgid "Info"
 msgstr "Info"
 
+msgid "Warning"
+msgstr "Varning"
+
 msgid "Error"
 msgstr "Fel"
 
+msgid "The Current Document was Updated."
+msgstr "Aktuellt dokument uppdaterades."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Vill du spara ändringarna?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Lösenord"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Lösenordsfältet måste fyllas i."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "De två angivna lösenorden stämmer inte överens."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Ta bort"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Välj fil"
-
-msgid "Open"
-msgstr "Öppna"
 
 msgid "Select Folder"
 msgstr "Välj mappa"
 
 msgid "Save File as"
 msgstr "Spara fil som"
-
-msgid "Save To Folder"
-msgstr "Spara i mapp"
 
 msgid "To WebSite"
 msgstr "Till webbplats"
@@ -951,21 +860,54 @@ msgstr "Till post"
 msgid "Anchor Name (optional)"
 msgstr "Fästpunktsnamn (valfritt)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Det finns inga fästpunkter i markerad post."
 
 msgid "Choose Existing Anchor"
 msgstr "Välj befintlig fästpunkt"
 
-msgid "Anchor Name"
-msgstr "Fästpunktsnamn"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Mönstret \"%s\" hittades inte"
 
+msgid "Command Palette"
+msgstr "Kommandopalett"
+
+msgid "Quick Node Selection"
+msgstr "Snabbpostval"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Sökväg"
+
 msgid "Bold"
 msgstr "Fet"
+
+msgid "Italic"
+msgstr "Kursiv"
+
+msgid "Underline"
+msgstr "Stryk under"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Använd vald färg"
@@ -973,17 +915,14 @@ msgstr "Använd vald färg"
 msgid "Use Selected Icon"
 msgstr "Använd vald ikon"
 
-msgid "Rich Text"
-msgstr "Rich Text"
-
-msgid "Node Type"
-msgstr "Posttyp"
+msgid "Select Node Icon"
+msgstr "Välj postikon"
 
 msgid "Tags for Searching"
 msgstr "Taggar för sökning"
 
-msgid "Exclude from Searches"
-msgstr "Undanta från sökningar"
+msgid "Choose Existing Tag"
+msgstr "Välj befintlig tagg"
 
 msgid "This Node"
 msgstr "Denna post"
@@ -991,26 +930,42 @@ msgstr "Denna post"
 msgid "The Subnodes"
 msgstr "Underposter"
 
+msgid "Exclude from Searches"
+msgstr "Undanta från sökningar"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Skrivskyddad"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Unikt ID"
 
-msgid "Shared Nodes Group"
-msgstr "Grupp för delade poster"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Välj befintlig tagg"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Taggnamn"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Välj postikon"
-
-msgid "Pick a Color"
-msgstr "Välj en färg"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Involverade poster"
@@ -1039,8 +994,179 @@ msgstr "Ny post på ny sida"
 msgid "Single File"
 msgstr "Enskild fil"
 
+msgid "Tree Summary Information"
+msgstr "Sammanfattad trädinformation"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Antal bilder"
+
+msgid "Number of LatexBoxes"
+msgstr "Antal Latex-boxar"
+
+msgid "Number of Embedded Files"
+msgstr "Antal inbäddade filer"
+
+msgid "Number of Tables"
+msgstr "Antal tabeller"
+
+msgid "Number of Anchors"
+msgstr "Antal fästpunkter"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Skala"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Index"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Varning: En eller flera bilder reducerades för att öppna sidan!"
@@ -1076,39 +1202,27 @@ msgstr "Kunde inte komma åt den körbara \"dvipng-filen\""
 msgid "Downloading"
 msgstr "Nerladdning"
 
+msgid "HTML Document"
+msgstr "HTML-dokument"
+
+msgid "Markdown Document"
+msgstr "Markdown-dokument"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Ta bort från listan"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Sökvägen %s finns inte"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Öppna ett tidigare CherryTree-dokument"
-
-msgid "_Hide"
-msgstr "_Dölj"
-
-msgid "_Quit"
-msgstr "A_vsluta"
-
-msgid "Hide the Window"
-msgstr "Dölj fönstret"
-
-msgid "Quit the Application"
-msgstr "Avsluta programmet"
-
-msgid "Spell Check"
-msgstr "Stavningskontroll"
-
-msgid "Word Count"
-msgstr "Ordräkning"
-
-msgid "Date Created"
-msgstr "Skapad"
-
-msgid "Date Modified"
-msgstr "Ändrad"
-
-msgid "Subnodes"
-msgstr "Underposter"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1120,20 +1234,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Källträdposten finns inte längre tillgänglig."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Visa menyfält:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s\" är inte en CherryTree-fil"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Fel vid tolkning av CherryTree-sökvägen:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Vill du öppna den senaste säkerhetskopian?"
@@ -1145,11 +1268,24 @@ msgstr "Kunde inte läsa in från säkerhetskopian"
 msgid "No node named '%s' found."
 msgstr "Ingen post kallad \"%s\" hittades."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Temporära filer skapades och öppnades med externa program."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Avsluta externa program innan CherryTree avslutas."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Avsluta externa program innan Morello avslutas."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Har du avslutat de externa programmen?"
@@ -1161,26 +1297,12 @@ msgstr "Kan inte spara: \"%s\" är skrivskyddad"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Dokumentet lästes in igen, efter extern uppdatering till CT*-fil."
 
-msgid "Copy Selection or All"
-msgstr "Kopiera markerat eller alla"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Klistra in"
-
-msgid "Menu"
-msgstr "Meny"
-
-msgid "Remove from list"
-msgstr "Ta bort från listan"
-
-msgid "No recent documents"
-msgstr "Inga nyligen använda dokument"
-
-msgid "Bookmarks"
-msgstr "Bokmärken"
-
-msgid "No bookmarks"
-msgstr "Inga bokmärken"
+msgid "Toolbar"
+msgstr "Verktygsfält"
 
 msgid "_File"
 msgstr "_Arkiv"
@@ -1206,9 +1328,6 @@ msgstr "_Sök"
 msgid "_View"
 msgstr "_Visa"
 
-msgid "_Bookmarks"
-msgstr "_Bokmärken"
-
 msgid "_Help"
 msgstr "_Hjälp"
 
@@ -1218,11 +1337,11 @@ msgstr "Infoga en _datumpost"
 msgid "Node _Move"
 msgstr "_Flytta post"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "_Sortera poster"
-
-msgid "B_ookmarks"
-msgstr "_Bokmärken"
 
 msgid "_Import"
 msgstr "_Importera"
@@ -1235,6 +1354,9 @@ msgstr "_Inställningar"
 
 msgid "_Recent Documents"
 msgstr "_Tidigare dokument"
+
+msgid "Open a Recent Morello Document"
+msgstr "Öppna ett tidigare Morello-dokument"
 
 msgid "C_hange Case"
 msgstr "_Ändra skiftläge"
@@ -1263,11 +1385,14 @@ msgstr "_Ersätt"
 msgid "Ro_w"
 msgstr "Ra_d"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr "_Rad"
+
 msgid "_Table"
 msgstr "_Tabell"
-
-msgid "_CodeBox"
-msgstr "_Kodbox"
 
 msgid "File"
 msgstr "Arkiv"
@@ -1275,20 +1400,14 @@ msgstr "Arkiv"
 msgid "_New Instance..."
 msgstr "Ny _instans..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "Starta en ny instans av CherryTree"
+msgid "Start a New Instance of Morello"
+msgstr "Starta en ny instans av Morello"
 
 msgid "_Open File..."
 msgstr "_Öppna fil..."
 
-msgid "Open a CherryTree File"
-msgstr "Öppna en CherryTree-fil"
-
-msgid "Open Fo_lder..."
-msgstr "_Öppna mapp..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Öppna en CherryTree-mapp"
+msgid "Open a Morello File"
+msgstr "Öppna en Morello-fil"
 
 msgid "_Save"
 msgstr "_Spara"
@@ -1344,11 +1463,11 @@ msgstr "_Dokumentsökväg till urklipp"
 msgid "Copy Document Path to Clipboard"
 msgstr "Kopiera dokumentsökväg till urklipp"
 
-msgid "E_xit CherryTree"
-msgstr "A_vsluta CherryTree"
+msgid "_Quit"
+msgstr "A_vsluta"
 
-msgid "Exit from CherryTree"
-msgstr "Avsluta CherryTree"
+msgid "Quit the Application"
+msgstr "Avsluta programmet"
 
 msgid "Edit/Insert"
 msgstr "Redigera/Infoga"
@@ -1383,9 +1502,6 @@ msgstr "Infoga _tabell..."
 msgid "Insert a Table"
 msgstr "Infoga en tabell"
 
-msgid "Insert _CodeBox..."
-msgstr "Infoga en _kodbox..."
-
 msgid "Insert _File..."
 msgstr "Infoga _fil..."
 
@@ -1403,6 +1519,18 @@ msgstr "Infoga en _fästpunkt..."
 
 msgid "Insert an Anchor"
 msgstr "Infoga en fästpunkt"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Infoga T_OC och rubrikkomprimerare..."
@@ -1422,11 +1550,14 @@ msgstr "Infoga _specialtecken..."
 msgid "Insert a Special Character"
 msgstr "Infoga ett specialtecken"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Infoga _horisontell avgränsare"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Infoga horisontell avgränsare"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Gemener för markering/ord"
@@ -1445,6 +1576,21 @@ msgstr "_Växla skiftläge för markering/ord"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Växla skiftläge för markering/underliggande ord"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Klistra in"
 
 msgid "Cu_t as Plain Text"
 msgstr "Klipp ut som _oformaterad text"
@@ -1623,6 +1769,24 @@ msgstr "Sortera s_tigande"
 msgid "Sort all the Rows Ascending"
 msgstr "Sortera alla rader stigande"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "_Redigera tabellegenskaper..."
 
@@ -1634,78 +1798,6 @@ msgstr "_Tabellexport..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportera tabell som CSV-fil"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Ändra kodbox_egenskaper..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Redigera egenskaperna för kodboxen"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Kodbox _inläsning från textfil..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Läs in kodboxinnehållet från en textfil"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Kodbox _spara till textfil..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Spara kodboxinnehållet till en textfil"
-
-msgid "C_ut CodeBox"
-msgstr "Klipp ut _kodbox"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Klipp ut markerad kodbox"
-
-msgid "_Copy CodeBox"
-msgstr "_Kopiera kodbox"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Kopiera markerad kodbox"
-
-msgid "_Copy CodeBox Content"
-msgstr "_Kopiera kodboxinnehåll"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Kopiera innehållet i markerad kodbox"
-
-msgid "_Delete CodeBox"
-msgstr "_Ta bort kodbox"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Ta bort markerad kodbox"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Ta bort kodbox _bevara innehåll"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Ta bort markerad kodbox men bevara innehållet"
-
-msgid "Increase CodeBox Width"
-msgstr "Öka kodboxbredden"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Utöka kodboxens bredd"
-
-msgid "Decrease CodeBox Width"
-msgstr "Minska kodboxens bredd"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Minska kodboxens bredd"
-
-msgid "Increase CodeBox Height"
-msgstr "Öka kodboxhöjden"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Utöka kodboxens höjd"
-
-msgid "Decrease CodeBox Height"
-msgstr "Minska kodboxens höjd"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Minska kodboxens höjd"
 
 msgid "Format"
 msgstr "Formatera"
@@ -1727,6 +1819,12 @@ msgstr "_Ta bort formatering"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Ta bort formateringen från markerad text"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Textfärg _förgrund"
@@ -1899,41 +1997,26 @@ msgstr "Aktivera/Inaktivera _stavningskontroll"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Stavningskontroll på/av"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "Aktivera/Inaktivera _VIM-läge"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "VIM-läge på/av"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Ta _bort efterföljande blanksteg"
-
-msgid "Strip Trailing Spaces"
-msgstr "Ta bort efterföljande blanksteg"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "_Ersätt tabbar med blanksteg"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Ersätt tabbar med blanksteg"
-
 msgid "_Command Palette..."
 msgstr "_Kommandopalett..."
 
-msgid "Command Palette"
-msgstr "Kommandopalett"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "_Exekvera all kod"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Exekvera all kod i kodbox eller post"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "E_xekvera kodrad eller markerat"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Exekvera kod från aktuell rad eller markerad text"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Träd"
@@ -1974,12 +2057,6 @@ msgstr "_Duplicera post och underposter"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Duplicera markerad post och underposter"
 
-msgid "_Create Shared Node"
-msgstr "_Skapa delad post"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Skapa en ny post som delar samma data som den markerade posten"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "_Kopiera post och underposter"
 
@@ -2006,22 +2083,6 @@ msgid ""
 "Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr "Infoga en post med hierarkin År/Månad/Dag för idag under markerad post"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Infoga _morgondagens post under trädroten"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr "Infoga en post med hierarkin År/Månad/Dag för imorgon under trädroten"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Infoga _morgondagens post under markerad post"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"Infoga en post med hierarkin År/Månad/Dag för imorgon under markerad post"
-
 msgid "C_hange Node Properties..."
 msgstr "Ändra _postegenskaper..."
 
@@ -2034,36 +2095,41 @@ msgstr "_Skrivskydd på/av"
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Skrivskydd på/av för markerad post"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Ko_piera länk till post"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopiera länk markerad post, till urklipp"
 
-msgid "Children _Inherit Syntax"
-msgstr "_Ärv syntax"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"Ändra markerad underposts syntaxmarkering till överordnad posts "
-"syntaxmarkering"
 
-msgid "_Handle Bookmarks..."
-msgstr "_Hantera bokmärken..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Lägg till i _Bokmärken"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Lägg till aktuell post i bokmärkeslistan"
-
-msgid "Remove from Boo_kmarks"
-msgstr "_Ta bort från bokmärken"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Ta bort aktuell post från bokmärkeslistan"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "E_xpandera alla poster"
@@ -2143,9 +2209,6 @@ msgstr "Sök/Ersätt"
 msgid "_Quick Node Selection..."
 msgstr "_Snabbpostval..."
 
-msgid "Quick Node Selection"
-msgstr "Snabbpostval"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Sök i _postnamn och taggar..."
 
@@ -2212,17 +2275,11 @@ msgstr "Visa/Dölj _trädutforskare"
 msgid "Toggle Show/Hide Tree"
 msgstr "Visa/Dölj trädstruktur"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Visa/Dölj te_rminal"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Visa/Dölj terminal"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Växla fokus träd/te_xt"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Växla fokus mellan terminal och text"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Visa/Dölj _menyfält"
@@ -2248,12 +2305,6 @@ msgstr "Visa/Dölj _rader mellan överordnad post och underpost"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Visa/Dölj rader mellan överordnad post och underpost"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Visa/Dölj postnamns_rubrik"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Visa/Dölj postnamnsrubrik"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "_Fokusera träd/text"
 
@@ -2272,62 +2323,20 @@ msgstr "_Minska storleken på verktygsfältets ikoner"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Minska storleken på verktygsfältets ikoner"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Fler senast _besökta poster i postnamnhuvudet"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Öka antalet senast besökta poster i postnamnhuvudet"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Färre senast _besökta poster i postnamnhuvudet"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Minska antalet senast besökta poster i postnamnhuvudet"
-
 msgid "Full Screen _On/Off"
 msgstr "Helskärmsläge på/av"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Helskärmsläge på/av"
 
-msgid "_Always On Top On/Off"
-msgstr "_Alltid överst - På/Av"
-
-msgid "Always On Top On/Off"
-msgstr "Alltid överst - På/Av"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Inaktivera _Menyfält i namnlisten"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Placera inte menyfältet i namnlisten"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Aktivera _menyfält i namnlisten"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Placera inte menyfältet i namnlisten"
-
 msgid "Import"
 msgstr "Importera"
 
-msgid "From _CherryTree File"
-msgstr "Från _CherryTree-fil"
+msgid "From _Morello File"
+msgstr "Från _Morello-fil"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Lägg till poster från en CherryTree-fil till aktuellt träd"
-
-msgid "From _CherryTree Folder"
-msgstr "Från _CherryTree-mapp"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Lägg till poster från en CherryTree-mapp till aktuellt träd"
-
-msgid "From _Indented List File"
-msgstr "Från i_ndragen listfil-fil"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Lägg till poster från en indragen listfil till aktuellt träd"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Lägg till poster från en Morello-fil till aktuellt träd"
 
 msgid "From _Plain Text File"
 msgstr "Från _oformaterad textfil"
@@ -2366,60 +2375,6 @@ msgstr "Från _mapp med Markdown-filer"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Lägg till poster från en mapp med Markdown-filer till aktuellt träd"
 
-msgid "From _Gnote Folder"
-msgstr "Från _Gnote-mapp"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Lägg till poster från en Gnote-mapp till aktuellt träd"
-
-msgid "From _KeepNote Folder"
-msgstr "Från _KeepNote-mapp"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Lägg till poster från en KeepNote-mapp till aktuellt träd"
-
-msgid "From _Leo File"
-msgstr "Från _Leo-fil"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Lägg till poster från en Leo-fil till aktuellt träd"
-
-msgid "From _Mempad File"
-msgstr "Från _Mempad-fil"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Lägg till poster från en Mempad-fil till aktuellt träd"
-
-msgid "From _NoteCase HTML File"
-msgstr "Från _NoteCase HTML-fil"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Lägg till poster från en NoteCase HTML-fil till aktuellt träd"
-
-msgid "From _RedNotebook HTML File"
-msgstr "Från _RedNotebook HTML-fil"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Lägg till poster från en RedNotebook HTML-fil till aktuellt träd"
-
-msgid "From T_omboy Folder"
-msgstr "Från T_omboy-mapp"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Lägg till poster från en Tomboy-mapp till aktuellt träd"
-
-msgid "From T_reepad Lite File"
-msgstr "Från T_reepad Lite-fil"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Lägg till poster från en Treepad Lite-fil till aktuellt träd"
-
-msgid "From _Zim Folder"
-msgstr "Från _Zim-mapp"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Lägg till poster från en Zim-mapp till aktuellt träd"
-
 msgid "Export"
 msgstr "Exportera"
 
@@ -2441,11 +2396,11 @@ msgstr "Exportera till oformaterad _text"
 msgid "Export to Plain Text"
 msgstr "Exportera till oformaterad text"
 
-msgid "_Export To CherryTree"
-msgstr "_Exportera till CherryTree"
+msgid "_Export To Morello"
+msgstr "_Exportera till Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Exportera till CherryTree-fil eller -mapp"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Hjälp"
@@ -2459,32 +2414,26 @@ msgstr "Sök efter en nyare version online"
 msgid "_Website"
 msgstr "_Webbsida"
 
-msgid "Visit CherryTree's Website"
-msgstr "Besök CherryTree's webbplats"
+msgid "Visit Morello's Website"
+msgstr "Besök Morello's webbplats"
 
 msgid "_Source Code"
 msgstr "_Källkod"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Bläddra i CherryTree's källkod online"
+msgid "Browse Morello's Source Code Online"
+msgstr "Bläddra i Morello's källkod online"
 
 msgid "_Report a Bug"
 msgstr "_Rapportera ett fel"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Rapportera ett fel i CherryTree"
-
-msgid "_Donate"
-msgstr "_Donera"
-
-msgid "Donate to Support CherryTree"
-msgstr "Donera för att stödja CherryTree"
+msgid "Report a Bug in Morello"
+msgstr "Rapportera ett fel i Morello"
 
 msgid "Online _Manual"
 msgstr "Online-_manual"
 
-msgid "CherryTree's Online Manual"
-msgstr "CherryTree's online-manual"
+msgid "Morello's Online Manual"
+msgstr "Morello's online-manual"
 
 msgid "_About"
 msgstr "_Om"
@@ -2588,11 +2537,8 @@ msgstr "_Spara bild som PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Spara markerad bild som en PNG-fil"
 
-msgid "_Edit Image..."
-msgstr "_Redigera bild..."
-
-msgid "Edit the Selected Image"
-msgstr "Redigera markerad bild"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Klipp ut _bild"
@@ -2624,11 +2570,11 @@ msgstr "A_vfärda länk"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Avfärda länken som associeras med bilden"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Visa/Dölj _CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Visa/Dölj CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Redigera den underliggande länken"
@@ -2654,15 +2600,6 @@ msgstr "_Ta bort länk"
 msgid "Delete the Selected Link"
 msgstr "Ta bort markerad länk"
 
-msgid "English"
-msgstr "Engelska"
-
-msgid "Text and Code"
-msgstr "Text och kod"
-
-msgid "Plain Text and Code"
-msgstr "Oformaterad text och kod"
-
 msgid "Tree Explorer"
 msgstr "Trädutforskare"
 
@@ -2672,11 +2609,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Gränssnitt"
 
-msgid "Links"
-msgstr "Länkar"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Verktygsfält"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Tangenbordsgenvägar"
@@ -2684,98 +2621,318 @@ msgstr "Tangenbordsgenvägar"
 msgid "Miscellaneous"
 msgstr "Diverse"
 
-msgid "Monospace"
-msgstr "Monospace"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Kodteckensnitt"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Denna ändring blir tillgängligt först efter omstart av Morello."
 
-msgid "Terminal Font"
-msgstr "Terminalteckensnitt"
+msgid "Spell Check"
+msgstr "Stavningskontroll"
 
-msgid "Tree Font"
-msgstr "Trädteckensnitt"
+msgid "Enable Spell Check"
+msgstr "Aktivera stavningskontroll"
+
+msgid "Spell Check Language"
+msgstr "Stavningsspråk"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Tidsstämpelformat"
 
 msgid "Reset to Default"
 msgstr "Återställ till standard"
 
-msgid "Fonts"
-msgstr "Teckensnitt"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Aktivera ordräknare i statusfältet"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Visa dokumenmappen i fönsterrubriken"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Visa fullständig sökväg i postnamnsrubriken"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Dedikerad bokmärkesmeny i menyfältet"
-
-msgid "Menubar in Titlebar"
-msgstr "Menyfält i namnlisten"
-
-msgid "Toolbar Icons Size"
-msgstr "Verktygsfältets ikonstorlek"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Senast besökta poster i postrubriken"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Minsta storlek på skrollisten (0=Systemstandard)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Textredigerare för rullningslistöverlägg"
-
-msgid "System Default"
-msgstr "Systemstandard"
-
-msgid "Yes"
-msgstr "Ja"
-
-msgid "No"
-msgstr "Nej"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Aktivera knappbeskrivning vid hovring"
-
-msgid "Menus"
-msgstr "Menyer"
-
-msgid "Max Search Results per Page"
-msgstr "Max anta sökträffar per sida"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Spara sök/ersätt-historik mellan sessioner"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Aktivera anpassad klickåtgärd för webblänk"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Aktivera anpassad klickåtgärd för fillänk"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Aktivera anpassad klickåtgärd för mapplänk"
-
-msgid "Custom Actions"
-msgstr "Anpassade åtgärder"
-
-msgid "Colors"
-msgstr "Färger"
-
-msgid "Double Click for Link Action"
-msgstr "Dubbelklick för länkåtgärd"
-
-msgid "Underline Links"
-msgstr "Stryk under länkar"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Använd relativa sökvägar för filer och mappar"
 
-msgid "Anchor Size"
-msgstr "Fästpunktsstorlek"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Aktivera automatisk ersättning av smarta citationstecken"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Aktivera automatisk ersättning av tecken"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Automatisk ersättning av tecken som stöds"
+
+msgid "Only at the Start of the Line"
+msgstr "Endast i början på raden"
+
+msgid "Default Text Nodes Icons"
+msgstr "Standardikoner för textposter"
+
+msgid "Use Different Cherries per Level"
+msgstr "Använd olika körsbär per nivå"
+
+msgid "No Icon"
+msgstr "Ingen ikon"
+
+msgid "Fonts"
+msgstr "Teckensnitt"
+
+msgid "Monospace"
+msgstr "Monospace"
+
+msgid "Toolbar Icons Size"
+msgstr "Verktygsfältets ikonstorlek"
+
+msgid "Saving"
+msgstr "Sparar"
+
+msgid "Autosave Every"
+msgstr "Spara automatiskt varje"
+
+msgid "Minutes"
+msgstr "Minuter"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Skapa en säkerhetskopia före spara"
+
+msgid "Number of Backups to Keep"
+msgstr "Antal säkerhetskopior att spara"
+
+msgid "Custom Backup Directory"
+msgstr "Anpassad säkerhetskopieringsmapp"
+
+msgid "Reload Document From Last Session"
+msgstr "Läs in dokument från senaste sessionen"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Aktivera felsökningslogg"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Arabic"
+msgstr "Arabiska"
+
+msgid "Armenian"
+msgstr "Armeniska"
+
+msgid "Bulgarian"
+msgstr "Bulgariska"
+
+msgid "Chinese Simplified"
+msgstr "Förenklad kinesiska"
+
+msgid "Chinese Traditional"
+msgstr "Kinesiska (Traditionell)"
+
+msgid "Croatian"
+msgstr "Kroatiska"
+
+msgid "Czech"
+msgstr "Tjeckiska"
+
+msgid "Dutch"
+msgstr "Nederländska"
+
+msgid "English"
+msgstr "Engelska"
+
+msgid "Persian"
+msgstr "Persiska"
+
+msgid "Finnish"
+msgstr "Slutför"
+
+msgid "French"
+msgstr "Franska"
+
+msgid "German"
+msgstr "Tyska"
+
+msgid "Greek"
+msgstr "Grekiska"
+
+msgid "Hindi India"
+msgstr "Hindi (Indien)"
+
+msgid "Hungarian"
+msgstr "Ungerska"
+
+msgid "Italian"
+msgstr "Italienska"
+
+msgid "Japanese"
+msgstr "Japanska"
+
+msgid "Kazakh"
+msgstr "Kazakiska"
+
+msgid "Kazakh (Latin)"
+msgstr "Kazakiska (Latin)"
+
+msgid "Korean"
+msgstr "Koreanska"
+
+msgid "Lithuanian"
+msgstr "Litauiska"
+
+msgid "Polish"
+msgstr "Polska"
+
+msgid "Portuguese"
+msgstr "Portugisiska"
+
+msgid "Portuguese Brazil"
+msgstr "Portugisisk-brasilienska"
+
+msgid "Romanian"
+msgstr "Rumänska"
+
+msgid "Russian"
+msgstr "Ryska"
+
+msgid "Slovak"
+msgstr "Slovakiska"
+
+msgid "Slovenian"
+msgstr "Slovenska"
+
+msgid "Spanish"
+msgstr "Spanska"
+
+msgid "Swedish"
+msgstr "Svenska"
+
+msgid "Tamil"
+msgstr "Tamil"
+
+msgid "Turkish"
+msgstr "Turkiska"
+
+msgid "Ukrainian"
+msgstr "Ukrainska"
+
+msgid "System Default"
+msgstr "Systemstandard"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Vill du verkligen återställa till standardvärden?"
+
+msgid "Scalable Tags"
+msgstr "Skalbara taggar"
+
+msgid "Text Color Foreground"
+msgstr "Textfärg förgrund"
+
+msgid "Text Color Background"
+msgstr "Textfärgs bakgrund"
+
+msgid "Small"
+msgstr "Liten"
+
+msgid "Light Background, Dark Text"
+msgstr "Ljus bakgrund, mörk text"
+
+msgid "Dark Background, Light Text"
+msgstr "Mörk bakgrund, ljus text"
+
+msgid "Custom Background"
+msgstr "Anpassad bakgrund"
+
+msgid "Selection Background"
+msgstr "Markeringsbakgrund"
+
+msgid "Selection Foreground"
+msgstr "Markeringsförgrund"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Ikontema"
+
+msgid "Set Light Theme Icons"
+msgstr "Ange ljusa temaikoner"
+
+msgid "Set Dark Theme Icons"
+msgstr "Ange mörka temaikoner"
+
+msgid "Set Default Icons"
+msgstr "Ange standardikoner"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Redigera tangentbordsgenväg"
+
+msgid "No Keyboard Shortcut"
+msgstr "Ingen tangentbordsgenväg"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Ändra markerat"
@@ -2791,89 +2948,29 @@ msgstr "Nuvarande associerad åtgärd är \"%s\""
 msgid "Do you want to steal the shortcut?"
 msgstr "Vill du stjäla genvägen?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Redigera tangentbordsgenväg"
+msgid "Split Toolbar"
+msgstr "Dela verktygsfält"
 
-msgid "No Keyboard Shortcut"
-msgstr "Ingen tangentbordsgenväg"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Spara automatiskt vid avslut"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Skapa en säkerhetskopia före spara"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Antal säkerhetskopior att spara"
+msgid "Select Element to Add"
+msgstr "Välj element att lägga till"
 
-msgid "Custom Backup Directory"
-msgstr "Anpassad säkerhetskopieringsmapp"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Välj mapp..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Lagring av flera filer, använd inbäddat filnamn på disk"
-
-msgid "Saving"
-msgstr "Sparar"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Sök automatiskt efter nya versioner"
-
-msgid "Reload Document From Last Session"
-msgstr "Läs in dokument från senaste sessionen"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Visa startdialogruta när inget dokument är inläst"
-
-msgid "Reload After External Update to CT* File"
-msgstr "Läs in igen efter extern uppdatering till CT*-fil"
-
-msgid "Enable Debug Log"
-msgstr "Aktivera felsökningslogg"
-
-msgid "Debug Log Directory"
-msgstr "Mapp för felsökningslogg"
-
-msgid "Enable System Tray Docking"
-msgstr "Aktivera systemfältsdockning"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Starta minimerad till systemfältet"
-
-msgid "System Tray"
-msgstr "Systemfältet"
-
-msgid "Language"
-msgstr "Språk"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Användarnamn"
-
-msgid "Password"
-msgstr "Lösenord"
-
-msgid "Proxy"
-msgstr "Proxy"
-
-msgid "Show White Spaces"
-msgstr "Visa blanksteg"
-
-msgid "Highlight Current Line"
-msgstr "Belys aktuell rad"
-
-msgid "Text Editor"
-msgstr "Textredigerare"
-
-msgid "Internal Terminal Shell"
-msgstr "Internt terminalskal"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Lägg till"
@@ -2881,264 +2978,95 @@ msgstr "Lägg till"
 msgid "Remove Selected"
 msgstr "Ta bort markerat"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Kommando per post/kodboxtyp"
+msgid "Move Menu Up"
+msgstr ""
 
-msgid "Terminal Command"
-msgstr "Terminalkommando"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Code Execution"
-msgstr "Kodexekvering"
+msgid "Menu:"
+msgstr ""
 
-msgid "Select Element to Add"
-msgstr "Välj element att lägga till"
+msgid "Link"
+msgstr ""
 
-msgid "Enable Spell Check"
-msgstr "Aktivera stavningskontroll"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Spell Check Language"
-msgstr "Stavningsspråk"
+msgid "Image"
+msgstr ""
 
-msgid "Expand CodeBoxes Automatically"
-msgstr "Expandera kodboxar automatiskt"
+msgid "LaTeX"
+msgstr ""
 
-msgid "CodeBoxes Have Toolbar"
-msgstr "Kodrutor har verktygsfält"
+msgid "Anchor"
+msgstr ""
 
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Tröskelvärde för antal tabellceller i förenklat gränssnitt"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Embedded File Icon Size"
-msgstr "Ikonstorlek för inbäddad fil"
+msgid "Protected"
+msgstr ""
 
-msgid "Embedded File Size Limit (MB)"
-msgstr "Inbäddad filstorleksgräns (MB)"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Visa filnamn ovanför ikon för inbäddad fil"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Markera inte objekt automatiskt vid enkelklick"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
-msgstr "Lösning för urklippsrelaterade frysningar i KDE 6 med Klipper"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Gräns för ångrade steg per post"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Länka CamelCase-text automatiskt till posten med samma namn"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Länka webbadresser automatiskt"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Markera hela stycket vid trippelklick"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Aktivera automatisk ersättning av Markdown (Experimentellt)"
+msgid "Stop"
+msgstr ""
 
-msgid "Scale"
-msgstr "Skala"
+msgid "Word Count"
+msgstr "Ordräkning"
 
-msgid "Italic"
-msgstr "Kursiv"
+msgid "Date Created"
+msgstr "Skapad"
 
-msgid "Underline"
-msgstr "Stryk under"
+msgid "Date Modified"
+msgstr "Ändrad"
 
-msgid "Text Color Foreground"
-msgstr "Textfärg förgrund"
+msgid "Subnodes"
+msgstr "Underposter"
 
-msgid "Text Color Background"
-msgstr "Textfärgs bakgrund"
+msgid "Zoom"
+msgstr ""
 
-msgid "Small"
-msgstr "Liten"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Skalbara taggar"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Tecken för punktlista"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Tecken för Att-göra-listan"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Tecken för tabell över innehåll"
-
-msgid "Chars for Smart Double Quotes"
-msgstr "Tecken för smarta dubbla citattecken"
-
-msgid "Chars for Smart Single Quotes"
-msgstr "Tecken för smarta enkla citattecken"
-
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Aktivera automatisk ersättning av smarta citationstecken"
-
-msgid "Enable Symbol Auto Replacement"
-msgstr "Aktivera automatisk ersättning av tecken"
-
-msgid "Supported Symbols Auto Replacements"
-msgstr "Automatisk ersättning av tecken som stöds"
-
-msgid "Only at the Start of the Line"
-msgstr "Endast i början på raden"
-
-msgid "Tab Width"
-msgstr "Tabulatorbredd"
-
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Infoga blanksteg istället för tabbar"
-
-msgid "Use Line Wrapping"
-msgstr "Använd radbrytning"
-
-msgid "Line Wrapping Indentation"
-msgstr "Radbrytningsindrag"
-
-msgid "Enable Automatic Indentation"
-msgstr "Aktivera automatiskt indrag"
-
-msgid "Scroll Beyond Last Line"
-msgstr "Skrolla bortom sista raden"
-
-msgid "Cursor Blinking"
-msgstr "Blinkande markör"
-
-msgid "On"
-msgstr "På"
-
-msgid "Off"
-msgstr "Av"
-
-msgid "Text Margin: Left"
-msgstr "Textmarginal: Vänster"
-
-msgid "Right"
-msgstr "Höger"
-
-msgid "Vertical Space Around Lines"
-msgstr "Vertikalt mellanrum runt rader"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Vertikalt mellanrum i radbrutna rader"
-
-msgid "Timestamp Format"
-msgstr "Tidsstämpelformat"
-
-msgid "Horizontal Rule"
-msgstr "Horisontell avgränsare"
-
-msgid "Chars to Select at Double Click"
-msgstr "Tecken att välja vid dubbelklick"
-
-msgid "Light Background, Dark Text"
-msgstr "Ljus bakgrund, mörk text"
-
-msgid "Dark Background, Light Text"
-msgstr "Mörk bakgrund, ljus text"
-
-msgid "Custom Background"
-msgstr "Anpassad bakgrund"
-
-msgid "Text"
-msgstr "Text"
-
-msgid "Selection Background"
-msgstr "Markeringsbakgrund"
-
-msgid "Table"
-msgstr "Tabell"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Style Schemes"
-msgstr "Stilscheman"
-
-msgid "Text Foreground"
-msgstr "Textförgrund"
-
-msgid "Text Background"
-msgstr "Textbakgrund"
-
-msgid "Selection Foreground"
-msgstr "Markeringsförgrund"
-
-msgid "Cursor"
-msgstr "Markör"
-
-msgid "Current Line Background"
-msgstr "Bakgrund för aktuell rad"
-
-msgid "Line Numbers Foreground"
-msgstr "Radnummerförgrund"
-
-msgid "Line Numbers Background"
-msgstr "Bakgrund för radnummer"
-
-msgid "Style Scheme Editor"
-msgstr "Stilschemaredigerare"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ange mörka temaikoner"
-
-msgid "Set Light Theme Icons"
-msgstr "Ange ljusa temaikoner"
-
-msgid "Set Default Icons"
-msgstr "Ange standardikoner"
-
-msgid "Icon Theme"
-msgstr "Ikontema"
-
-msgid "Split Toolbar"
-msgstr "Dela verktygsfält"
-
-msgid "Use Different Cherries per Level"
-msgstr "Använd olika körsbär per nivå"
-
-msgid "No Icon"
-msgstr "Ingen ikon"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Dölj den extra ikonen"
-
-msgid "Default Text Nodes Icons"
-msgstr "Standardikoner för textposter"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Återställ status för expandera/komprimera"
-
-msgid "Expand all Nodes"
-msgstr "Expandera alla poster"
-
-msgid "Collapse all Nodes"
-msgstr "Komprimera alla poster"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Poster i bokmärken alltid synliga"
-
-msgid "Nodes Status at Startup"
-msgstr "Poststatus vid uppstart"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Radbrytningsbredd för trädposter"
-
-msgid "Display Tree on the Right Side"
-msgstr "Visa trädet på höger sida"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Flytta fokus till text vid musklick"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Expandera post vid musklick"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "\"%s\" är inte ett giltigt arkiv"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Skriver till disk..."
@@ -3147,20 +3075,10 @@ msgstr "Skriver till disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Du har inte skrivbehörighet i %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Ange lösenord för %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Misslyckad integritetskontroll av det sparade dokumentet. Försök med Arkiv --"
 "> Spara som"
-
-msgid "Failed to encrypt the file"
-msgstr "Kunde inte kryptera filen"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "En återställning från säkerhetskopia var nödvändig för:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3185,288 +3103,21 @@ msgstr ""
 "%s återöppning misslyckades - Filen saknas. Återanslut USB-disk eller delad "
 "resurs!"
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "CherryTree hierarkiska anteckningar"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Avsluta CherryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML-dokument"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown-dokument"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad-dokument"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Treepad-dokument"
-
-msgid "Leo Document"
-msgstr "Leo-dokument"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Vill du verkligen återställa till standardvärden?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Formatera _senaste"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Ersätt i flera poster..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Sök i flera poster..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Infoga T_OC..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Infoga tabell över innehåll"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "Säkerhetskopieringsfiler finns som standard 3 i samma mapp som det "
-#~ "skadade dokumentet, med samma namn plus efterföljande tilder (~, ~~, "
-#~ "~~~). Prova först säkerhetskopian med en tilde: Kopiera filen till en "
-#~ "annan katalog, ta bort den efterföljande tilde och öppna med cherrytree. "
-#~ "Om det fortfarande misslyckas, prova den med två tilder och om det "
-#~ "fortfarande misslyckas prova den med tre tilder."
-
-#~ msgid "Application's Online Manual"
-#~ msgstr "Programmets online-manual"
-
-#~ msgid "CherryTree Document"
-#~ msgstr "CherryTree-dokument"
-
-#~ msgid "Not Protected"
-#~ msgstr "Inte skyddad"
-
-#~ msgid "Password Protected"
-#~ msgstr "Lösenordsskyddad"
-
-#~ msgid "The Document %s was Not Found"
-#~ msgstr "Dokumentet \"%s\" hittades inte"
-
-#~ msgid "Find _in Multiple Nodes"
-#~ msgstr "Sök _i flera poster"
-
-#~ msgid "Replace in _Multiple Nodes"
-#~ msgstr "Ersätt i _flera poster"
-
-#~ msgid ""
-#~ "Pandoc executable could not be found, please ensure it is in your path"
-#~ msgstr "Körbar Pandoc kunde inte hittas, tillse att den finns på din sökväg"
-
-#~ msgid "From File using _Pandoc"
-#~ msgstr "Från fil med hjälp av _Pandoc"
-
-#~ msgid "Add a node to the current tree using Pandoc"
-#~ msgstr "Lägg till en post till aktuellt träd, med hjälp av Pandoc"
-
-#~ msgid "The New Language will be Available Only After Restarting CherryTree"
-#~ msgstr "Det nya språket blir tillgängligt först efter omstart av CherryTree"
-
-#~ msgid "click me"
-#~ msgstr "klicka mig"
-
-#~ msgid "_Format"
-#~ msgstr "_Formatera"
-
-#~ msgid "_Tools"
-#~ msgstr "_Verktyg"
-
-#~ msgid "_List"
-#~ msgstr "_Lista"
-
-#~ msgid "_Row"
-#~ msgstr "_Rad"
-
-#~ msgid "_Print"
-#~ msgstr "_Skriv ut"
-
-#~ msgid "Insert Ti_mestamp"
-#~ msgstr "Infoga ti_dsstämpel"
-
-#~ msgid "Quit"
-#~ msgstr "Avsluta"
-
-#~ msgid "Replace in Selected Node and Subnodes"
-#~ msgstr "Ersätt i markerad post och underposter"
-
-#~ msgid "Search in Selected Node and Subnodes"
-#~ msgstr "Sök i markerad post med underposter"
-
-#~ msgid "Search in All Nodes"
-#~ msgstr "Sök i alla poster"
-
-#~ msgid "Replace in Node Names..."
-#~ msgstr "Ersätt i postnamn..."
-
-#~ msgid "Search For a Node Name..."
-#~ msgstr "Sök efter ett postnamn..."
-
-#~ msgid "Monospace Text Color Background"
-#~ msgstr "Monospace textfärg bakgrund"
-
-#~ msgid "Find into All the Tree Nodes Contents"
-#~ msgstr "Sök i alla trädposters innehåll"
-
-#~ msgid "Find in _Selected Node and Subnodes Contents"
-#~ msgstr "Sök i _markerad posts och underposters innehåll"
-
-#~ msgid "Find into the Selected Node and Subnodes Contents"
-#~ msgstr "Sök i markerad posts och underposters innehåll"
-
-#~ msgid "Replace in _All Nodes Contents"
-#~ msgstr "Ersätt i _alla posters innehåll"
-
-#~ msgid "Replace into All the Tree Nodes Contents"
-#~ msgstr "Ersätt i alla trädposters innehåll"
-
-#~ msgid "Replace in _Selected Node and Subnodes Contents"
-#~ msgstr "Ersätt i _markerad post och underposters innehåll"
-
-#~ msgid "Replace into the Selected Node and Subnodes Contents"
-#~ msgstr "Ersätt i markerad post och underposters innehåll"
-
-#~ msgid "Replace in Nodes _Names"
-#~ msgstr "Ersätt i post_namn"
-
-#~ msgid "_Execute CodeBox Code"
-#~ msgstr "_Exekvera kodboxkod"
-
-#~ msgid "For_matting"
-#~ msgstr "For_matering"
-
-#~ msgid "Nodes _Import"
-#~ msgstr "_Importera poster"
-
-#~ msgid "Nodes E_xport"
-#~ msgstr "E_xportera poster"
-
-#~ msgid "E_xport"
-#~ msgstr "E_xportera"
-
-#~ msgid "Editor"
-#~ msgstr "Redigerare"
-
-#~ msgid "Monospace Background"
-#~ msgstr "Bakgrund för fastbredd"
-
-#~ msgid "Export to PDF at specified file path"
-#~ msgstr "Exportera till PDF på angiven mappsökväg"
-
-#~ msgid "Export to Multiple Plain _Text Files"
-#~ msgstr "Exportera till flera oformaterade _textfiler"
-
-#~ msgid "Export to Multiple Plain Text Files"
-#~ msgstr "Exportera till flera oformaterade textfiler"
-
-#~ msgid "Export to _Single Plain Text File"
-#~ msgstr "Exportera till _enskild oformaterad textfil"
-
-#~ msgid "Unknown"
-#~ msgstr "Okänd"
-
-#~ msgid "(no suggestions)"
-#~ msgstr "(inga förslag)"
-
-#~ msgid "Add \"{}\" to Dictionary"
-#~ msgstr "Lägg till \"{}\" i ordboken"
-
-#~ msgid "Ignore All"
-#~ msgstr "Ignorera alla"
-
-#~ msgid "Languages"
-#~ msgstr "Språk"
-
-#~ msgid "Suggestions"
-#~ msgstr "Förslag"
-
-#~ msgid "NoteCase Document"
-#~ msgstr "NoteCase-dokument"
-
-#~ msgid "EPIM HTML Document"
-#~ msgstr "EPIM HTML-dokument"
-
-#~ msgid "KeyNote Document"
-#~ msgstr "KeyNote-dokument"
-
-#~ msgid "Knowit Document"
-#~ msgstr "Knowit-dokument"
-
-#~ msgid ""
-#~ "Binary Executable '7za' Not Found, Check The Package 'p7zip-full' to be "
-#~ "Installed Properly"
-#~ msgstr ""
-#~ "Binär exekverbar \"7za\" hittades inte. Tillse att paketet \"p7zip-full\" "
-#~ "är korrekt installerat."
-
-#~ msgid "Type To Search..."
-#~ msgstr "Skriv för att söka..."
-
-#~ msgid "Command Name"
-#~ msgstr "Kommandonamn"
-
-#~ msgid "Not Any H1, H2 or H3 Formatting Found"
-#~ msgstr "Ingen H1-, H2- eller H3-formatering hittades"
-
-#~ msgid "Min Width"
-#~ msgstr "Minimibredd"
-
-#~ msgid "Max Width"
-#~ msgstr "Maxbredd"
-
-#~ msgid "Click to Edit the Column Settings"
-#~ msgstr "Klicka för att redigera kolumninställningar"
-
-#~ msgid "Table Column Action"
-#~ msgstr "Tabellkolumnåtgärd"
-
-#~ msgid "From _Basket Folder"
-#~ msgstr "Från _Basket-mapp"
-
-#~ msgid "Add Nodes of a Basket Folder to the Current Tree"
-#~ msgstr "Lägg till poster från en korgmapp till aktuellt träd"
-
-#~ msgid "From _EssentialPIM HTML File"
-#~ msgstr "Från _EssentialPIM HTML-fil"
-
-#~ msgid "Add Node from an EssentialPIM HTML File to the Current Tree"
-#~ msgstr "Lägg till en post från en EssentialPIM HTML-fil till aktuellt träd"
-
-#~ msgid "From K_eyNote File"
-#~ msgstr "Från K_eyNote-fil"
-
-#~ msgid "Add Nodes of a KeyNote File to the Current Tree"
-#~ msgstr "Lägg till poster från en KeyNote-fil till aktuellt träd"
-
-#~ msgid "From K_nowit File"
-#~ msgstr "Från K_nowit-fil"
-
-#~ msgid "Add Nodes of a Knowit File to the Current Tree"
-#~ msgstr "Lägg till poster från en Knowit-fil till aktuellt träd"
-
-#~ msgid "From _TuxCards File"
-#~ msgstr "Från _TuxCards-fil"
-
-#~ msgid "Add Nodes of a TuxCards File to the Current Tree"
-#~ msgstr "Lägg till poster från en TuxCards-fil till aktuellt träd"
-
-#~ msgid "Insert _NewLine"
-#~ msgstr "Infoga ny _rad"
-
-#~ msgid "Insert NewLine Char"
-#~ msgstr "Infoga ny-rad-tecken"
-
-#~ msgid "Use AppIndicator for Docking"
-#~ msgstr "Använd programindikator för dockning"
-
-#~ msgid "The Characters  %s  are Not Allowed"
-#~ msgstr "Tecknen  %s  är inte tillåtna"
+msgid "Time"
+msgstr ""

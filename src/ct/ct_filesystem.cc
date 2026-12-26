@@ -328,10 +328,16 @@ std::uintmax_t remove_all(const path& dir)
     return count;
 }
 
+// The program or a test, before being installed
+static bool runs_from_build_tree()
+{
+    static const std::string buildDir = fs::exists(_CMAKE_BINARY_DIR) ? fs::canonical(_CMAKE_BINARY_DIR).string() + "/" : std::string{};
+    return not buildDir.empty() and str::startswith(_exePath.string(), buildDir);
+}
+
 fs::path get_cherrytree_datadir()
 {
-    if (_exePath.parent_path() == fs::canonical(_CMAKE_BINARY_DIR)) {
-        // we're running from the build sources
+    if (runs_from_build_tree()) {
         return _CMAKE_SOURCE_DIR;
     }
 #ifdef _WIN32
@@ -344,10 +350,20 @@ fs::path get_cherrytree_datadir()
 #endif // _WIN32
 }
 
+std::string get_local_socket_path(const std::string& name)
+{
+#ifdef _WIN32
+    // the names of the pipes are the same for all the users of the computer
+    return std::string{CtConst::APP_ID} + "." + name + "." + qEnvironmentVariable("USERNAME").toStdString();
+#else
+    return fs::build_filename(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation).toStdString(),
+                              CtConst::APP_BIN_NAME, name + ".sock");
+#endif
+}
+
 fs::path get_cherrytree_localedir()
 {
-    if (_exePath.parent_path() == fs::canonical(_CMAKE_BINARY_DIR)) {
-        // we're running from the build sources
+    if (runs_from_build_tree()) {
         return fs::path{_CMAKE_BINARY_DIR} / "translations";
     }
     return get_cherrytree_datadir() / "translations";

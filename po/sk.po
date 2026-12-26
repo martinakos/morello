@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2026-05-17 19:20+0200\n"
 "Last-Translator: Michal Fusaty <fusaty@proton.me>\n"
 "Language-Team: Slovak\n"
@@ -18,17 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 "X-Generator: Poedit 3.9\n"
 
+msgid "No Node is Selected"
+msgstr "Nie je vybraný žiadny uzol"
+
+msgid "The Tree is Empty!"
+msgstr "Strom je prázdny!"
+
+msgid "The Selected Node is Read Only."
+msgstr "Vybraný uzol je len na čítanie."
+
+msgid "No Text is Selected."
+msgstr "Nie je vybraný žiadny text."
+
 msgid "Image Format Not Recognized"
 msgstr "Formát obrázka nebol rozpoznaný"
 
-msgid "Insert Table"
-msgstr "Vložiť tabuľku"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV súbor"
-
-msgid "Insert a CodeBox"
-msgstr "Vložiť pole s kódom"
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -37,24 +46,55 @@ msgstr "Maximálna veľkosť vložených súborov je %s MB."
 msgid "Do you want to Continue?"
 msgstr "Želáte si pokračovať?"
 
+msgid "Insert Anchor"
+msgstr "Vložiť kotvu"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nepodarilo sa načítať obsah uzla '%s'"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Špeciálne znaky"
 
-msgid "Tabs Replaced"
-msgstr "Karty"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Zápis do %s zlyhal"
 
-msgid "Lines Stripped"
-msgstr "Odstránené čiary"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Nie je vybraný žiadny text."
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "CherryTree súbor"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF súbor"
+
+msgid "Plain Text Document"
+msgstr "Obyčajný textový dokument"
+
+msgid "Morello File"
+msgstr "Morello súbor"
+
+msgid "Preferences File"
+msgstr "Súbor s nastaveniami"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -64,12 +104,8 @@ msgstr ""
 "Použite iný názov alebo umiestnenie."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"Priečinok '%s' už existuje v '%s'.\n"
-"<b>Chcete ho odstrániť?</b>"
 
 #, c-format
 msgid ""
@@ -79,52 +115,48 @@ msgstr ""
 "Súbor '%s' už existuje v '%s'.\n"
 "<b>Chcete ho odstrániť?</b>"
 
-msgid "PDF File"
-msgstr "PDF súbor"
+msgid "AI Agent Access Denied"
+msgstr ""
 
-msgid "Plain Text Document"
-msgstr "Obyčajný textový dokument"
+msgid "AI Agent Access Allowed"
+msgstr ""
 
-msgid "Preferences File"
-msgstr "Súbor s nastaveniami"
+msgid "AI agents can now read and change the open document."
+msgstr ""
 
-msgid "Has the System Tray appeared on the panel?"
-msgstr "Objavila sa na paneli systémová lišta?"
+msgid "To connect an agent, do this once:"
+msgstr ""
 
-msgid "Your system does not support the System Tray"
-msgstr "Váš systém nepodporuje systémovú lištu"
+msgid "Claude Code, in a terminal:"
+msgstr ""
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Táto zmena sa prejaví až po reštartovaní CherryTree."
+msgid "Codex CLI, in a terminal:"
+msgstr ""
 
-msgid "Replace in Current Node"
-msgstr "Nahradiť vo vybranom uzle"
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Search in Current Node"
-msgstr "Vyhľadávať vo vybranom uzle"
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
 
-msgid "Matches"
-msgstr "Zhody"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Vzor '%s' nebol nájdený</b>"
-
-msgid "Replace in Multiple Nodes"
-msgstr "Nahradiť vo viacerých uzloch"
-
-msgid "Search in Multiple Nodes"
-msgstr "Vyhľadávať vo viacerých uzloch"
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr ""
 "Počas tejto relácie nebolo vykonané žiadne predchádzajúce vyhľadávanie."
 
+msgid "Regular Expression"
+msgstr "Regulárny výraz"
+
 msgid "Tags"
 msgstr "Značky"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr "Odkaz sa vzťahuje na uzol, ktorý už neexistuje (Id = %s)"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr ""
@@ -132,9 +164,6 @@ msgstr ""
 
 msgid "Link Name"
 msgstr "Názov odkazu"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Kurzor nie je v odseku."
 
 msgid "Insert/Edit Link"
 msgstr "Vložiť/Upraviť odkaz"
@@ -144,6 +173,9 @@ msgstr "Vybrať farbu popredia"
 
 msgid "Pick a Background Color"
 msgstr "Vybrať farbu pozadia"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Kontrola novšej verzie..."
@@ -164,27 +196,21 @@ msgstr "Používate vývojársku verziu."
 msgid "Who is the Parent?"
 msgstr "Ktorý uzol je nadradený?"
 
-msgid "Cancel"
-msgstr "Zrušiť"
-
-msgid "OK"
-msgstr "OK"
-
 msgid "The Tree Root"
 msgstr "Koreň stromu"
 
 msgid "The Selected Node"
 msgstr "Vybraný uzol"
 
-msgid "Rename"
-msgstr "Premenovať"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG obrázok"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Zápis do %s zlyhal"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -194,44 +220,12 @@ msgstr "Odkaz na priečinok '%s' nie je platný."
 msgid "The File Link '%s' is Not Valid."
 msgstr "Odkaz na súbor '%s' nie je platný."
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "Odkaz na priečinok '%s' nie je platný"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr "Odkaz sa vzťahuje na uzol, ktorý už neexistuje (Id = %s)"
+msgid "Edit Anchor"
+msgstr "Upraviť kotvu"
 
 #, c-format
 msgid "No anchor named '%s' found"
 msgstr "Nenašla sa žiadna kotva s názvom '%s'"
-
-msgid "Edit CodeBox"
-msgstr "Upraviť pole s kódom"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Musíte priradiť príkaz k '%s'.\n"
-"Urobte tak v dialógovom okne s nastaveniami."
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Nainštalujte balík 'xterm' alebo nakonfigurujte iný terminál v dialógovom "
-"okne s nastaveniami."
-
-msgid "Edit Table Properties"
-msgstr "Upraviť vlastnosti tabuľky"
-
-msgid "Insert Anchor"
-msgstr "Vložiť kotvu"
-
-msgid "Edit Anchor"
-msgstr "Upraviť kotvu"
 
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "Nie je možné upraviť vložený súbor v uzle určenom len na čítanie."
@@ -239,27 +233,15 @@ msgstr "Nie je možné upraviť vložený súbor v uzle určenom len na čítani
 msgid "Embedded File Automatically Updated:"
 msgstr "Vložený súbor sa automaticky aktualizuje:"
 
-msgid "No Node is Selected"
-msgstr "Nie je vybraný žiadny uzol"
+msgid "Rename"
+msgstr "Premenovať"
 
-msgid "The Tree is Empty!"
-msgstr "Strom je prázdny!"
-
-msgid "The Selected Node is Read Only."
-msgstr "Vybraný uzol je len na čítanie."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Táto funkcia je k dispozícii len v uzloch s formátovaným textom."
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
+#, c-format
+msgid "The files to read the text of images are not in %s"
 msgstr ""
-"Táto funkcia nie je k dispozícii v uzloch s automatickým zvýraznením syntaxe."
 
 msgid "No Table is Selected."
 msgstr "Nie je vybraná žiadna tabuľka."
-
-msgid "No CodeBox is Selected."
-msgstr "Nie je vybrané žiadne pole s kódom."
 
 msgid "New Child Node Properties"
 msgstr "Vlastnosti nového podriadeného uzla"
@@ -270,12 +252,11 @@ msgstr "Vlastnosti nového uzla"
 msgid "Node Properties"
 msgstr "Vlastnosti uzla"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"Zmena typu uzla na Automatické Zvýraznenie Syntaxu odstráni všetky "
-"formátovania textu v tomto uzle. Chcete pokračovať?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -284,8 +265,21 @@ msgstr "Určite chcete <b>odstrániť uzol '%s'?</b>"
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Uzol <b>má podriadené uzly, ktoré budú tiež odstránené!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Vybrať nový nadradený uzol"
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Nový nadradený uzol nemôže byť ten samotný uzol, ktorý sa má presunúť!"
@@ -300,19 +294,20 @@ msgstr "Nový rodič nemôže byť jedným z jeho detí!"
 msgid "%s Nodes Properties Changed"
 msgstr "%s Zmenené vlastnosti uzlov"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Počet naposledy navštívených uzlov v hlavičke Uzlu je už na maximálnej "
-"hodnote."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Počet naposledy navštívených uzlov v hlavičke Uzlu je už na minimálnej "
-"hodnote."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Veľkosť ikon na paneli nástrojov je už nastavená na maximálnu hodnotu."
@@ -320,8 +315,15 @@ msgstr "Veľkosť ikon na paneli nástrojov je už nastavená na maximálnu hodn
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Veľkosť ikon na paneli nástrojov je už nastavená na minimálnu hodnotu."
 
-msgid "Print CherryTree version"
-msgstr "Verzia CherryTree"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
+msgstr "Verzia Morello"
 
 msgid "Numeric node ID to select"
 msgstr "Číselné ID uzla na výber"
@@ -353,338 +355,53 @@ msgstr "Prepísať, ak už existuje exportná cesta"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "Exportovať do jedného súboru (pre HTML alebo TXT)"
 
-msgid "Password to open document"
-msgstr "Heslo na otvorenie dokumentu"
-
 msgid "Create a new window"
 msgstr "Vytvoriť nové okno"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Spustiť v sekundárnej relácii, nezávisle od hlavnej relácie"
 
-msgid "Execute Code"
-msgstr "Spustiť kód"
-
-msgid "Copy Code"
-msgstr "Kopírovať kód"
-
-msgid "Change CodeBox Properties"
-msgstr "Zmeniť vlastnosti poľa s kódom"
-
-msgid "Arabic"
-msgstr "Arabčina"
-
-msgid "Armenian"
-msgstr "Arménčina"
-
-msgid "Bulgarian"
-msgstr "Bulharčina"
-
-msgid "Chinese Simplified"
-msgstr "Zjednodušená čínština"
-
-msgid "Chinese Traditional"
-msgstr "Tradičná čínština"
-
-msgid "Croatian"
-msgstr "Chorvátčina"
-
-msgid "Czech"
-msgstr "Čeština"
-
-msgid "Dutch"
-msgstr "Holandčina"
-
-msgid "Finnish"
-msgstr "Fínčina"
-
-msgid "French"
-msgstr "Francúzština"
-
-msgid "German"
-msgstr "Nemčina"
-
-msgid "Greek"
-msgstr "Gréčtina"
-
-msgid "Hindi India"
-msgstr "Indická Hindčina"
-
-msgid "Hungarian"
-msgstr "Maďarčina"
-
-msgid "Italian"
-msgstr "Taliančina"
-
-msgid "Japanese"
-msgstr "Japončina"
-
-msgid "Kazakh"
-msgstr "Kazaština"
-
-msgid "Kazakh (Latin)"
-msgstr "Kazaština (Latinská abeceda)"
-
-msgid "Korean"
-msgstr "Kórejčina"
-
-msgid "Lithuanian"
-msgstr "Litovčina"
-
-msgid "Persian"
-msgstr "Perzština"
-
-msgid "Polish"
-msgstr "Poľština"
-
-msgid "Portuguese"
-msgstr "Portugalčina"
-
-msgid "Portuguese Brazil"
-msgstr "Brazílska Portugalčina"
-
-msgid "Romanian"
-msgstr "Rumunčina"
-
-msgid "Russian"
-msgstr "Ruština"
-
-msgid "Slovak"
-msgstr "Slovenčina"
-
-msgid "Slovenian"
-msgstr "Slovinčina"
-
-msgid "Spanish"
-msgstr "Španielčina"
-
-msgid "Swedish"
-msgstr "Švédčina"
-
-msgid "Tamil"
-msgstr "Tamilčina"
-
-msgid "Turkish"
-msgstr "Turečtina"
-
-msgid "Ukrainian"
-msgstr "Ukrajinčina"
-
-msgid "Start in CherryTree"
-msgstr "Spustiť v CherryTree"
-
-msgid "New Document"
-msgstr "Nový dokument"
-
-msgid "Open File"
-msgstr "Otvoriť súbor"
-
-msgid "Open Folder"
-msgstr "Otvoriť priečinok"
-
-msgid "Create a new document or open an existing one."
-msgstr "Vytvoriť nový dokument alebo otvoriť existujúci."
-
-msgid "Don't show again"
-msgstr "Znovu nezobrazovať"
-
-msgid "Recent Documents"
-msgstr "Nedávne dokumenty"
-
-msgid "Name"
-msgstr "Názov"
-
-msgid "Path"
-msgstr "Cesta"
-
-msgid "Open Selected"
-msgstr "Otvoriť vybrané"
-
-msgid "Handle the Bookmarks List"
-msgstr "Pracovať so zoznamom záložiek"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Presunúť vybranú záložku nahor"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Presunúť vybranú záložku nadol"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Odstrániť vybranú záložku"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Zoradiť záložky zostupne"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Zoradiť záložky vzostupne"
-
-msgid "Choose Storage Type"
-msgstr "Vybrať typ úložiska"
-
-msgid "Single SQLite File"
-msgstr "Jeden SQLite súbor"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "Jeden súbor SQLite, zašifrovaný so 7-zip a chránený heslom"
-
-msgid "Single XML File"
-msgstr "Jeden XML súbor"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "Jeden súbor XML, zašifrovaný so 7-zip a chránený heslom"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Viacero súborov v hierarchickej štruktúre priečinkov"
-
-msgid "Storage Type"
-msgstr "Typ úložiska"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CT uloží dokument do zašifrovaného archívu 7zip. Pri prezeraní alebo úprave "
-"dokumentu CT extrahuje zašifrovaný archív do dočasného priečinka a pracuje s "
-"nezašifrovanou kópiou. Pri zatvorení sa nezašifrovaná kópia z dočasného "
-"adresára odstráni. Upozorňujeme, že v prípade zlyhania aplikácie alebo "
-"systému zostane nezašifrovaný dokument v dočasnom priečinku."
 
-msgid "Enter the New Password Twice"
-msgstr "Zadajte nové heslo dvakrát"
-
-msgid "Autosave Every"
-msgstr "Automaticky uložiť každých"
-
-msgid "Minutes"
-msgstr "Minúty"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Polia s heslom musia byť vyplnené."
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Dve zadané heslá sa nezhodujú."
-
-msgid "Warning"
-msgstr "Varovanie"
-
-msgid "Discard"
-msgstr "Zahodiť"
-
-msgid "Save"
-msgstr "Uložiť"
-
-msgid "The Current Document was Updated."
-msgstr "Aktuálny dokument bol aktualizovaný."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Chcete uložiť zmeny?"
-
-msgid "Execute"
-msgstr "Vykonať"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Želáte si spustiť kód?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Požiadať o potvrdenie pred spustením kódu"
-
-msgid "Use Internal Terminal"
-msgstr "Použiť interný terminál"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Hierarchická aplikácia na písanie poznámok s funkciami formátovania textu a "
-"zvýrazňovaním syntaxe"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
+msgid "About Morello"
+msgstr "O aplikácií Morello"
+
+msgid "A Hierarchical Note Taking Application"
 msgstr ""
-"\n"
-"Tento program je slobodný softvér; môžete ho šíriť a/alebo upravovať podľa "
-"podmienok Všeobecnej verejnej licencie GNU, ako ju vydala Nadácia slobodného "
-"softvéru (Free Software Foundation); buď podľa verzie 3 licencie, alebo "
-"(podľa vlastného uváženia) podľa akejkoľvek novšej verzie.\n"
-"\n"
-"Tento program sa šíri v nádeji, že bude užitočný, ale BEZ AKEJKOĽVEK ZÁRUKY; "
-"dokonca ani bez implicitnej záruky PREDAJNOSTI alebo VHODNOSTI NA KONKRÉTNY "
-"ÚČEL.  Viac informácií nájdete vo Všeobecnej verejnej licencii GNU.\n"
-"\n"
-"Spolu s týmto programom ste mali dostať kópiu Všeobecnej verejnej licencie "
-"GNU; ak nie, napíšte na adresu Free Software Foundation, Inc. 51 Franklin "
-"Street, Fifth Floor, Boston, MA 02110-1301, USA.\n"
 
-msgid "About CherryTree"
-msgstr "O aplikácií CherryTree"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Tree Summary Information"
-msgstr "Súhrnné informácie o strome"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Počet uzlov formátovaného textu"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Počet uzlov obyčajného textu"
+msgid "License"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Počet uzlov kódu"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Počet obrázkov"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "Počet LaTeX políčok"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Počet vložených súborov"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Počet tabuliek"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "Počet políčok s kódom"
-
-msgid "Number of Anchors"
-msgstr "Počet kotiev"
-
-msgid "Number of Shared Nodes / Groups"
-msgstr "Počet zdieľaných uzlov / skupín"
-
-msgid "Latex Text"
-msgstr "LaTeX text"
-
-msgid "Image Size dpi"
-msgstr "Veľkosť obrázka dpi"
-
-msgid "Tutorial"
-msgstr "Tutoriál"
-
-msgid "Reference"
-msgstr "Odkaz"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "Tutoriál LaTeX matematiky a rovníc"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "Odkaz matematických symbolov LaTeXu"
+msgid "Pick a Color"
+msgstr "Vybrať farbu"
 
 msgid "Image Properties"
 msgstr "Vlastnosti obrázka"
@@ -707,35 +424,95 @@ msgstr "Horizontálne preklopenie"
 msgid "Flip Vertically"
 msgstr "Vertikálne preklopenie"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "Šírka"
 
 msgid "Height"
 msgstr "Výška"
 
-msgid "Plain Text"
-msgstr "Obyčajný text"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Automatické zvýrazňovanie syntaxe"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Typ"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "pixely"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "LaTeX text"
+
+msgid "Tutorial"
+msgstr "Tutoriál"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "Tutoriál LaTeX matematiky a rovníc"
+
+msgid "Reference"
+msgstr "Odkaz"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "Odkaz matematických symbolov LaTeXu"
+
+msgid "Image Size dpi"
+msgstr "Veľkosť obrázka dpi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Veľkosť"
 
-msgid "Show Line Numbers"
-msgstr "Zobraziť čísla riadkov"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Zvýrazniť zodpovedajúce zátvorky"
+msgid "Name"
+msgstr "Názov"
 
-msgid "Options"
-msgstr "Možnosti"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Vložiť tabuľku"
 
 msgid "Rows"
 msgstr "Riadky"
@@ -743,20 +520,86 @@ msgstr "Riadky"
 msgid "Columns"
 msgstr "Stĺpce"
 
-msgid "Default Width"
-msgstr "Predvolená šírka"
+msgid "Min Width"
+msgstr ""
 
-msgid "Table Size"
-msgstr "Veľkosť tabuľky"
-
-msgid "Column Properties"
-msgstr "Vlastnosti stĺpca"
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Ľahké rozhranie (oveľa rýchlejšie pre veľké tabuľky)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Importovať z CSV súboru"
+
+msgid "Edit Table Properties"
+msgstr "Upraviť vlastnosti tabuľky"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Tabuľka"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Napravo"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Vyčistiť"
@@ -764,38 +607,78 @@ msgstr "Vyčistiť"
 msgid "Reset"
 msgstr "Obnoviť"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"Aspoň jeden uzol bol vynechaný z dôvodu vylúčení nastavených vo "
+"vlastnostiach uzla.\n"
+"Ak chcete vymazať všetky vylúčenia, použite ponuku:\n"
+"Vyhľadávanie -> Vymazať všetky vylúčenia z vyhľadávania"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Meno uzla"
+
+msgid "Line"
+msgstr "Riadok"
+
+msgid "Line Content"
+msgstr "Obsah riadku"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr "Nahradiť vo viacerých uzloch"
+
+msgid "Replace in Current Node"
+msgstr "Nahradiť vo vybranom uzle"
+
+msgid "Search in Multiple Nodes"
+msgstr "Vyhľadávať vo viacerých uzloch"
+
+msgid "Search in Current Node"
+msgstr "Vyhľadávať vo vybranom uzle"
+
 msgid "Search for"
 msgstr "Vyhľadávať"
 
 msgid "Replace with"
 msgstr "Nahradiť"
 
-msgid "Replace in Link Targets"
-msgstr "Nahradiť v cieľoch odkazov"
-
-msgid "Replace options"
-msgstr "Možnosti nahradenia"
+msgid "Search options"
+msgstr "Možnosti vyhľadávania"
 
 msgid "Match Case"
 msgstr "Rozlišovať veľké a malé písmená"
 
-msgid "Regular Expression"
-msgstr "Regulárny výraz"
-
 msgid "Online Manual"
 msgstr "Online manuál"
-
-msgid "Accent Insensitive"
-msgstr "Ignorovať diakritiku"
-
-msgid "Override Exclusions"
-msgstr "Prepísať vylúčenia"
 
 msgid "Whole Word"
 msgstr "Celé slovo"
 
 msgid "Start Word"
 msgstr "Začiatok slova"
+
+msgid "Accent Insensitive"
+msgstr "Ignorovať diakritiku"
+
+msgid "Override Exclusions"
+msgstr "Prepísať vylúčenia"
 
 msgid "More Words, Exact Match"
 msgstr "Viac slov, presná zhoda"
@@ -821,6 +704,9 @@ msgstr "Prvý z výberu"
 msgid "First in All Range"
 msgstr "Prvý v celom rozsahu"
 
+msgid "Time filter"
+msgstr "Časový filter"
+
 msgid "Node Created After"
 msgstr "Uzol vytvorený po"
 
@@ -833,8 +719,8 @@ msgstr "Uzol modifikovaný po"
 msgid "Node Modified Before"
 msgstr "Uzol modifikovaný pred"
 
-msgid "Time filter"
-msgstr "Časový filter"
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Obsah uzla"
@@ -842,14 +728,17 @@ msgstr "Obsah uzla"
 msgid "Node Name and Tags"
 msgstr "Názov uzla a značky"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Iba vybraný uzol a poduzly"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "Zobraziť dialógové okno na opakovanie vyhľadávania/nahrádzania"
 
-msgid "Search options"
-msgstr "Možnosti vyhľadávania"
+msgid "Replace in Link Targets"
+msgstr "Nahradiť v cieľoch odkazov"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -858,38 +747,22 @@ msgstr ""
 "Pole „Nahradiť“ je prázdne: všetky nájdené výskyty budú vymazané.\n"
 "Chcete pokračovať?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Aspoň jeden uzol bol vynechaný z dôvodu vylúčení nastavených vo "
-"vlastnostiach uzla.\n"
-"Ak chcete vymazať všetky vylúčenia, použite ponuku:\n"
-"Vyhľadávanie -> Vymazať všetky vylúčenia z vyhľadávania"
+msgid "Matches"
+msgstr "Zhody"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
+msgstr "<b>Vzor '%s' nebol nájdený</b>"
+
+msgid "Close"
+msgstr "Zavrieť"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Skryť (Obnoviť pomocou '%s')"
 
-msgid "Node Name"
-msgstr "Meno uzla"
-
-msgid "Line"
-msgstr "Riadok"
-
-msgid "Line Content"
-msgstr "Obsah riadku"
-
-msgid "Hide"
-msgstr "Skryť"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Iterovať najnovšie nájdenie/náhradenie"
-
-msgid "Close"
-msgstr "Zavrieť"
 
 msgid "Find Previous"
 msgstr "Nájsť predchádzajúce"
@@ -903,44 +776,79 @@ msgstr "Nahradiť"
 msgid "Undo"
 msgstr "Späť"
 
-msgid "Remove"
-msgstr "Odstrániť"
-
-msgid "Remove User Colour from Palette"
-msgstr "Odstrániť užívateľskú farbu z palety"
-
-msgid "Colour"
-msgstr "Farba"
-
-msgid "More"
-msgstr "Viac"
-
-msgid "Less"
-msgstr "Menej"
-
 msgid "Question"
 msgstr "Otázka"
 
 msgid "Info"
 msgstr "Info"
 
+msgid "Warning"
+msgstr "Varovanie"
+
 msgid "Error"
 msgstr "Chyba"
 
+msgid "The Current Document was Updated."
+msgstr "Aktuálny dokument bol aktualizovaný."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Chcete uložiť zmeny?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Heslo"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Polia s heslom musia byť vyplnené."
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Dve zadané heslá sa nezhodujú."
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Odstrániť"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Vybrať súbor"
-
-msgid "Open"
-msgstr "Otvoriť"
 
 msgid "Select Folder"
 msgstr "Vybrať priečinok"
 
 msgid "Save File as"
 msgstr "Uložiť súbor ako"
-
-msgid "Save To Folder"
-msgstr "Uložiť do súboru"
 
 msgid "To WebSite"
 msgstr "Pre webstránku"
@@ -957,21 +865,54 @@ msgstr "Pre uzol"
 msgid "Anchor Name (optional)"
 msgstr "Názov kotvy (voliteľný)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Vo vybranom uzle nie sú žiadne kotvy."
 
 msgid "Choose Existing Anchor"
 msgstr "Vybrať existujúcu kotvu"
 
-msgid "Anchor Name"
-msgstr "Meno kotvy"
-
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Výraz '%s' nebol nájdený"
 
+msgid "Command Palette"
+msgstr "Paleta príkazov"
+
+msgid "Quick Node Selection"
+msgstr "Rýchly výber uzla"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Cesta"
+
 msgid "Bold"
 msgstr "Tučné"
+
+msgid "Italic"
+msgstr "Kurzíva"
+
+msgid "Underline"
+msgstr "Podčiarknutie"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Použiť vybranú farbu"
@@ -979,17 +920,14 @@ msgstr "Použiť vybranú farbu"
 msgid "Use Selected Icon"
 msgstr "Použiť vybranú ikonku"
 
-msgid "Rich Text"
-msgstr "Formátovaný text"
-
-msgid "Node Type"
-msgstr "Typ uzla"
+msgid "Select Node Icon"
+msgstr "Vybrať ikonku uzla"
 
 msgid "Tags for Searching"
 msgstr "Značky pre vyhľadávanie"
 
-msgid "Exclude from Searches"
-msgstr "Vylúčiť z vyhľadávania"
+msgid "Choose Existing Tag"
+msgstr "Vybrať existujúcu značku"
 
 msgid "This Node"
 msgstr "Tento uzol"
@@ -997,26 +935,42 @@ msgstr "Tento uzol"
 msgid "The Subnodes"
 msgstr "Poduzly"
 
+msgid "Exclude from Searches"
+msgstr "Vylúčiť z vyhľadávania"
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Len na čítanie"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Jedinečné ID"
 
-msgid "Shared Nodes Group"
-msgstr "Skupina zdieľaných uzlov"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Vybrať existujúcu značku"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Názov značky"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Vybrať ikonku uzla"
-
-msgid "Pick a Color"
-msgstr "Vybrať farbu"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Zapojené uzly"
@@ -1045,8 +999,179 @@ msgstr "Nový uzol na novej stránke"
 msgid "Single File"
 msgstr "Jeden súbor"
 
+msgid "Tree Summary Information"
+msgstr "Súhrnné informácie o strome"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Počet obrázkov"
+
+msgid "Number of LatexBoxes"
+msgstr "Počet LaTeX políčok"
+
+msgid "Number of Embedded Files"
+msgstr "Počet vložených súborov"
+
+msgid "Number of Tables"
+msgstr "Počet tabuliek"
+
+msgid "Number of Anchors"
+msgstr "Počet kotiev"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Stupnica"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Index"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1086,39 +1211,27 @@ msgstr "Nepodarilo sa získať prístup k spustiteľnému súboru 'dvipng'"
 msgid "Downloading"
 msgstr "Sťahovanie"
 
+msgid "HTML Document"
+msgstr "HTML dokument"
+
+msgid "Markdown Document"
+msgstr "Markdown dokument"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Odstrániť zo zoznamu"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "Cesta %s neexistuje"
-
-msgid "Open a Recent CherryTree Document"
-msgstr "Otvor nedávny CherryTree dokument"
-
-msgid "_Hide"
-msgstr "Skryť"
-
-msgid "_Quit"
-msgstr "Ukončiť"
-
-msgid "Hide the Window"
-msgstr "Skryť okno"
-
-msgid "Quit the Application"
-msgstr "Ukončiť aplikáciu"
-
-msgid "Spell Check"
-msgstr "Overenie pravopisu"
-
-msgid "Word Count"
-msgstr "Počet slov"
-
-msgid "Date Created"
-msgstr "Dátum vytvorenia"
-
-msgid "Date Modified"
-msgstr "Dátum modifikácie"
-
-msgid "Subnodes"
-msgstr "Poduzly"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1130,20 +1243,29 @@ msgstr ""
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Uzol zdrojového stromu už nie je k dispozícii."
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Zobraziť panel s ponukami:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "%s nie je CherryTree súbor"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Chyba pri analyzovaní cesty CherryTree:\n"
-"\"%s“"
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Chcete otvoriť poslednú zálohu?"
@@ -1155,11 +1277,24 @@ msgstr "Nepodarilo sa načítať údaje zo zálohy"
 msgid "No node named '%s' found."
 msgstr "Nenašiel sa žiadny uzol s názvom '%s'."
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Dočasné súbory boli vytvorené a otvorené pomocou externých aplikácií."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "Ukončiť externé aplikácie pred ukončením CherryTree."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Ukončiť externé aplikácie pred ukončením Morello."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Ukončili ste externé aplikácie?"
@@ -1171,26 +1306,12 @@ msgstr "Uloženie nie je možné: „%s“ je len na čítanie"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Dokument bol opäť nahraný po externej aktualizácii súboru CT*."
 
-msgid "Copy Selection or All"
-msgstr "Kopírovať výber, alebo všetko"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Prilepiť"
-
-msgid "Menu"
-msgstr "Ponuka"
-
-msgid "Remove from list"
-msgstr "Odstrániť zo zoznamu"
-
-msgid "No recent documents"
-msgstr "Žiadne nedávne dokumenty"
-
-msgid "Bookmarks"
-msgstr "Záložky"
-
-msgid "No bookmarks"
-msgstr "Žiadne záložky"
+msgid "Toolbar"
+msgstr "Panej nástrojov"
 
 msgid "_File"
 msgstr "Súbor"
@@ -1216,9 +1337,6 @@ msgstr "Vyhľadávanie"
 msgid "_View"
 msgstr "Zobrazenie"
 
-msgid "_Bookmarks"
-msgstr "Záložky"
-
 msgid "_Help"
 msgstr "Pomoc"
 
@@ -1228,11 +1346,11 @@ msgstr "Vložiť _dátumový uzol"
 msgid "Node _Move"
 msgstr "Posun uzla"
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "Triedenie uzlov"
-
-msgid "B_ookmarks"
-msgstr "Záložky"
 
 msgid "_Import"
 msgstr "Importovať"
@@ -1245,6 +1363,9 @@ msgstr "Preferencie"
 
 msgid "_Recent Documents"
 msgstr "Nedávne dokumenty"
+
+msgid "Open a Recent Morello Document"
+msgstr "Otvor nedávny Morello dokument"
 
 msgid "C_hange Case"
 msgstr "Zmeň veľkosť písmen"
@@ -1273,11 +1394,14 @@ msgstr "Nahradiť"
 msgid "Ro_w"
 msgstr "Riadok"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr ""
+
 msgid "_Table"
 msgstr "Tabuľka"
-
-msgid "_CodeBox"
-msgstr "Pole s kódom"
 
 msgid "File"
 msgstr "Súbor"
@@ -1285,20 +1409,14 @@ msgstr "Súbor"
 msgid "_New Instance..."
 msgstr "Nová inštancia ..."
 
-msgid "Start a New Instance of CherryTree"
-msgstr "Spustiť novú inštanciu CherryTree"
+msgid "Start a New Instance of Morello"
+msgstr "Spustiť novú inštanciu Morello"
 
 msgid "_Open File..."
 msgstr "Otvoriť súbor..."
 
-msgid "Open a CherryTree File"
-msgstr "Otvor CherryTree súbor"
-
-msgid "Open Fo_lder..."
-msgstr "Otvoriť priečinok..."
-
-msgid "Open a CherryTree Folder"
-msgstr "Otvoriť CherryTree priečinok"
+msgid "Open a Morello File"
+msgstr "Otvor Morello súbor"
 
 msgid "_Save"
 msgstr "Uložiť"
@@ -1354,11 +1472,11 @@ msgstr "Cesta k Dokumentu do Schránky"
 msgid "Copy Document Path to Clipboard"
 msgstr "Kopírovať Cestu k Dokumentu do Schránky"
 
-msgid "E_xit CherryTree"
-msgstr "Ukončiť CherryTree"
+msgid "_Quit"
+msgstr "Ukončiť"
 
-msgid "Exit from CherryTree"
-msgstr "Odísť z CherryTree"
+msgid "Quit the Application"
+msgstr "Ukončiť aplikáciu"
 
 msgid "Edit/Insert"
 msgstr "Upraviť/Vložiť"
@@ -1393,9 +1511,6 @@ msgstr "Vložiť tabuľku..."
 msgid "Insert a Table"
 msgstr "Vložiť tabuľku"
 
-msgid "Insert _CodeBox..."
-msgstr "Vložiť pole s kódom..."
-
 msgid "Insert _File..."
 msgstr "Vložiť súbor..."
 
@@ -1413,6 +1528,18 @@ msgstr "Vložiť kotvu..."
 
 msgid "Insert an Anchor"
 msgstr "Vložiť kotvu"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Vložiť Obsah a Zbalenie hlavičky..."
@@ -1432,11 +1559,14 @@ msgstr "Vložiť špeciálny znak..."
 msgid "Insert a Special Character"
 msgstr "Vložiť špeciálny znak"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Vložiť horizontálnu čiaru"
+msgid "Insert _Emoji..."
+msgstr ""
 
-msgid "Insert Horizontal Rule"
-msgstr "Vložiť horizontálnu čiaru"
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Malé písmená výberu/slova"
@@ -1455,6 +1585,21 @@ msgstr "Prepnúť veľkosť výberu-slova"
 
 msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Prepnúť veľkosť písmen výberu/podkladového slova"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Prilepiť"
 
 msgid "Cu_t as Plain Text"
 msgstr "Vystrihnúť ako obyčajný text"
@@ -1633,6 +1778,24 @@ msgstr "Zoradiť riadky vzostupne"
 msgid "Sort all the Rows Ascending"
 msgstr "Zoradiť všetky riadky vzostupne"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Upraviť vlastnosti tabuľky..."
 
@@ -1644,78 +1807,6 @@ msgstr "Exportovať tabuľku..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportovať tabuľku ako CSV súbor"
-
-msgid "Change CodeBox _Properties..."
-msgstr "Zmeniť vlastnosti poľa s kódom..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr "Zmeniť vlastnosti poľa s kódom"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "Nahrať pole s kódom z textového súboru..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr "Nahrať obsah poľa s kódom z textového súboru"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Uložiť pole s kódom do textového súboru..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr "Uložiť obsah poľa s kódom do textového súboru"
-
-msgid "C_ut CodeBox"
-msgstr "Vystrihnúť pole s kódom"
-
-msgid "Cut the Selected CodeBox"
-msgstr "Vystrihnúť vybrané pole s kódom"
-
-msgid "_Copy CodeBox"
-msgstr "Kopírovať pole s kódom"
-
-msgid "Copy the Selected CodeBox"
-msgstr "Kopírovať vybrané pole s kódom"
-
-msgid "_Copy CodeBox Content"
-msgstr "Kopírovať obsah pola s kódom"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr "Kopírovať obsah vyraného poľa s kódom"
-
-msgid "_Delete CodeBox"
-msgstr "Odstránenie pola s kódom"
-
-msgid "Delete the Selected CodeBox"
-msgstr "Odstránenie vybraného pola s kódom"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "Odstránenie pola s kódom - zachovanie obsahu"
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr "Odstránenie vybraného pola s kódom, pri zachovaní jeho obsahu"
-
-msgid "Increase CodeBox Width"
-msgstr "Rozšíriť pole s kódom"
-
-msgid "Increase the Width of the CodeBox"
-msgstr "Zväčšiť šírku pola s kódom"
-
-msgid "Decrease CodeBox Width"
-msgstr "Zúžiť pole s kódom"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr "Zmenšiť šírku pola s kódom"
-
-msgid "Increase CodeBox Height"
-msgstr "Zvýšiť pole s kódom"
-
-msgid "Increase the Height of the CodeBox"
-msgstr "Zvýšenie výšky pola s kódom"
-
-msgid "Decrease CodeBox Height"
-msgstr "Znížiť pole s kódom"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr "Zníženie výšky pola s kódom"
 
 msgid "Format"
 msgstr "Formátovať"
@@ -1737,6 +1828,12 @@ msgstr "Odstrániť formátovanie"
 
 msgid "Remove the Formatting from the Selected Text"
 msgstr "Odstrániť formátovanie vybraného textu"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Farba písma"
@@ -1909,41 +2006,26 @@ msgstr "Povoliť/zakázať kontrolu pravopisu"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Prepnúť povolenie/zakázanie kontroly pravopisu"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "Povoliť/zakázať režim VIM"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "Prepnúť povolenie/zakázanie režimu VIM"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Odstránenie koncových medzier"
-
-msgid "Strip Trailing Spaces"
-msgstr "Odstránenie koncových medzier"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "Nahradenie tabulátorov medzerami"
-
-msgid "Replace Tabs with Spaces"
-msgstr "Nahradenie tabulátorov medzerami"
-
 msgid "_Command Palette..."
 msgstr "Paleta príkazov..."
 
-msgid "Command Palette"
-msgstr "Paleta príkazov"
+msgid "Allow/Deny _AI Agent Access"
+msgstr ""
 
-msgid "_Execute Code All"
-msgstr "Spustiť všetok kód"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
+msgstr ""
 
-msgid "Execute All Code in CodeBox or Node"
-msgstr "Spustiť všetok kód v kódovom poli, alebo uzly"
+msgid "OCR All _Images"
+msgstr ""
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Spustiť riadok kódu, alebo výber"
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
 
-msgid "Execute Code from Current Line or Selected Text"
-msgstr "Spustiť kód zo súčasného riadku, alebo vybraného textu"
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Strom"
@@ -1984,12 +2066,6 @@ msgstr "Duplikovať uzol a poduzly"
 msgid "Duplicate the Selected Node and the Subnodes"
 msgstr "Duplikovať vybraný uzol a poduzly"
 
-msgid "_Create Shared Node"
-msgstr "Vytvoriť zdieľaný uzol"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr "Vytvoriť nový uzol, ktorý zdieľa rovnaké údaje ako vybraný uzol"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Kopírovať uzol a poduzly"
 
@@ -2016,21 +2092,6 @@ msgid ""
 "Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr "Vložiť uzol s hierarchiou Rok/Mesiac/Deň na dnes pod vybraný uzol"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Vložiť _zajtrajší uzol pod koreň stromu"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr "Vložiť uzol s hierarchiou Rok/Mesiac/Deň na zajtra pod koreň stromu"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Vložiť _zajtrajší uzol pod vybraný uzol"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr "Vložiť uzol s hierarchiou Rok/Mesiac/Deň na zajtra pod vybraný uzol"
-
 msgid "C_hange Node Properties..."
 msgstr "Zmeniť vlastnosti uzla..."
 
@@ -2043,36 +2104,41 @@ msgstr "Prepnúť \"iba čítanie\""
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Prepnúť \"iba čítanie\" pre vybraný uzol"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Kopírovať odkaz na uzol"
 
 msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopírovať odkaz na vybraný uzol do schránky"
 
-msgid "Children _Inherit Syntax"
-msgstr "Dediť syntax"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"Zmeniť zvýraznenie syntaxe detí vybraného uzla na zvýraznenie syntaxe "
-"rodičovského uzla"
 
-msgid "_Handle Bookmarks..."
-msgstr "Pracovať so záložkami..."
-
-msgid "Add to Boo_kmarks"
-msgstr "Pridať do záložiek"
-
-msgid "Add the Current Node to the Bookmarks List"
-msgstr "Pridať súčasný uzol do zoznamu záložiek"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Odstrániť zo záložiek"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr "Odstrániť súčasný uzol zo zoznamu záložiek"
+msgid "Browse the Tags and the Nodes That Have Them"
+msgstr ""
 
 msgid "E_xpand All Nodes"
 msgstr "Rozbaliť všetky uzly"
@@ -2152,9 +2218,6 @@ msgstr "Nájsť/Nahradiť"
 msgid "_Quick Node Selection..."
 msgstr "Rýchly výber uzlov..."
 
-msgid "Quick Node Selection"
-msgstr "Rýchly výber uzla"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Nájsť v názvoch a značkách uzlov..."
 
@@ -2221,17 +2284,11 @@ msgstr "Ukázať/Skryť stromového priezkumníka"
 msgid "Toggle Show/Hide Tree"
 msgstr "Ukázať/Skryť strom"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Ukázať/Skryť terminál"
+msgid "Show/Hide _Timeline Panel"
+msgstr ""
 
-msgid "Toggle Show/Hide Terminal"
-msgstr "Ukázať/Skryť terminál"
-
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Prepnúť zaostrenie terminálu/textu"
-
-msgid "Toggle Focus Between Terminal and Text"
-msgstr "Prepnúť zaostrenie medzi terminálom a textom"
+msgid "Toggle Show/Hide Timeline Panel"
+msgstr ""
 
 msgid "Show/Hide _Menubar"
 msgstr "Zobraziť/skryť panel ponúk"
@@ -2257,12 +2314,6 @@ msgstr "Zobraziť/skryť čiary od nadradených uzlov k podradeným"
 msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr "Prepnúť zobrazenie/skrytie čiar od nadradených uzlov k podradeným"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Zobraziť/skryť názov uzla v hlavičke"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr "Prepínanie zobrazenia/skrytia názvu uzla v hlavičke"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Prepnúť zaostrenie stromu/textu"
 
@@ -2281,62 +2332,20 @@ msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Viac naposledy navštívených uzlov v hlavičke názvu uzla"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr "Zvýšiť počet naposledy navštívených uzlov v hlavičke názvu uzla"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Menej nedávno navštívených uzlov v hlavičke názvu uzla"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr "Znížiť počet nedávno navštívených uzlov v hlavičke názvu uzla"
-
 msgid "Full Screen _On/Off"
 msgstr "Zapnúť/Vypnúť zobrazenie na celú obrazovku"
 
 msgid "Toggle Full Screen On/Off"
 msgstr "Prepnúť zapnutie/vypnutie zobrazenia na celú obrazovku"
 
-msgid "_Always On Top On/Off"
-msgstr "Zapnúť/Vypnúť \"Vždy na vrchu\""
-
-msgid "Always On Top On/Off"
-msgstr "Zapnúť/Vypnúť \"Vždy na vrchu\""
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Zakázať panel ponúk v paneli názvov"
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr "Neumiestniť panel ponúk do panela názvov"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Povoliť panel ponúk v paneli názvov"
-
-msgid "Place the Menubar in the Titlebar"
-msgstr "Umiestniť panel ponúk do panela názvov"
-
 msgid "Import"
 msgstr "Importovať"
 
-msgid "From _CherryTree File"
-msgstr "Z CherryTree súboru"
+msgid "From _Morello File"
+msgstr "Z Morello súboru"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
-msgstr "Pridať uzly zo súboru CherryTree do aktuálneho stromu"
-
-msgid "From _CherryTree Folder"
-msgstr "Z CherryTree priečinka"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr "Pridať uzly z priečinka CherryTree do aktuálneho stromu"
-
-msgid "From _Indented List File"
-msgstr "Zo súboru Indented List"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr "Pridať uzly zo súboru Indented List do aktuálneho stromu"
+msgid "Add Nodes of a Morello File to the Current Tree"
+msgstr "Pridať uzly zo súboru Morello do aktuálneho stromu"
 
 msgid "From _Plain Text File"
 msgstr "Z textového súboru"
@@ -2374,60 +2383,6 @@ msgstr "Z priečinka s Markdown súbormi"
 msgid "Add Nodes from a Folder of Markdown Files to the Current Tree"
 msgstr "Pridať uzly z priečinka s Markdown súbormi do aktuálneho stromu"
 
-msgid "From _Gnote Folder"
-msgstr "Z Gnote priečinka"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr "Pridať uzly z priečinka Gnote do aktuálneho stromu"
-
-msgid "From _KeepNote Folder"
-msgstr "Z KeepNote priečinka"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr "Pridať uzly z priečinka KeepNote do aktuálneho stromu"
-
-msgid "From _Leo File"
-msgstr "Z Leo súboru"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr "Pridať uzly z Leo súboru do aktuálneho stromu"
-
-msgid "From _Mempad File"
-msgstr "Z Mempad súboru"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr "Pridať uzly z Mempad súboru do aktuálneho stromu"
-
-msgid "From _NoteCase HTML File"
-msgstr "Z NoteCase HTML súboru"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr "Pridať uzly z NoteCase HTML súboru do aktuálneho stromu"
-
-msgid "From _RedNotebook HTML File"
-msgstr "Z RedNotebook HTML súboru"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr "Pridať uzly z RedNotebook HTML súboru do aktuálneho stromu"
-
-msgid "From T_omboy Folder"
-msgstr "Z Tomboy priečinka"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr "Pridať uzly z Tomboy priečinka do aktuálneho stromu"
-
-msgid "From T_reepad Lite File"
-msgstr "Z Treepad Lite súboru"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr "Pridať uzly z Treepad Lite súboru do aktuálneho stromu"
-
-msgid "From _Zim Folder"
-msgstr "Zo Zim priečinka"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr "Pridať uzly zo Zim priečinka do aktuálneho stromu"
-
 msgid "Export"
 msgstr "Exportovať"
 
@@ -2449,11 +2404,11 @@ msgstr "Exportovať do textovej podoby"
 msgid "Export to Plain Text"
 msgstr "Exportovať do textovej podoby"
 
-msgid "_Export To CherryTree"
-msgstr "Exportovať do CherryTree"
+msgid "_Export To Morello"
+msgstr "Exportovať do Morello"
 
-msgid "Export To CherryTree File or Folder"
-msgstr "Exportovať do CherryTree súboru alebo priečinka"
+msgid "Export To a Morello File"
+msgstr ""
 
 msgid "Help"
 msgstr "Nápoveda"
@@ -2467,32 +2422,26 @@ msgstr "Vyhľadať novú verziu dostupnú online"
 msgid "_Website"
 msgstr "Webstránka"
 
-msgid "Visit CherryTree's Website"
-msgstr "Navštíviť CherryTree webstránku"
+msgid "Visit Morello's Website"
+msgstr "Navštíviť Morello webstránku"
 
 msgid "_Source Code"
 msgstr "Zdrojový kód"
 
-msgid "Browse CherryTree's Source Code Online"
-msgstr "Prehliadať zdrojový kód CherryTree online"
+msgid "Browse Morello's Source Code Online"
+msgstr "Prehliadať zdrojový kód Morello online"
 
 msgid "_Report a Bug"
 msgstr "Nahlásiť chybu"
 
-msgid "Report a Bug in CherryTree"
-msgstr "Nahlásiť chybu v CherryTree"
-
-msgid "_Donate"
-msgstr "Prispieť"
-
-msgid "Donate to Support CherryTree"
-msgstr "Prispejte na podporu CherryTree"
+msgid "Report a Bug in Morello"
+msgstr "Nahlásiť chybu v Morello"
 
 msgid "Online _Manual"
 msgstr "Online manuál"
 
-msgid "CherryTree's Online Manual"
-msgstr "CherryTree online manuál"
+msgid "Morello's Online Manual"
+msgstr "Morello online manuál"
 
 msgid "_About"
 msgstr "O aplikácií"
@@ -2596,11 +2545,8 @@ msgstr "Uložiť obrázok ako PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Uložiť vybraný obrázok ako súbor PNG"
 
-msgid "_Edit Image..."
-msgstr "Upraviť obrázok..."
-
-msgid "Edit the Selected Image"
-msgstr "Upraviť vybraný obrázok"
+msgid "Image _Properties..."
+msgstr ""
 
 msgid "C_ut Image"
 msgstr "Vystrihnúť obrázok"
@@ -2632,11 +2578,11 @@ msgstr "Zrušiť odkaz"
 msgid "Dismiss the Link Associated to the Image"
 msgstr "Zrušiť odkaz priradený k obrázku"
 
-msgid "Show/Hide _CherryTree"
-msgstr "Zobraziť/Skryť CherryTree"
+msgid "_OCR This Image"
+msgstr ""
 
-msgid "Toggle Show/Hide CherryTree"
-msgstr "Prepnúť zobrazenie/skrytie CherryTree"
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr "Upraviť označený odkaz"
@@ -2662,15 +2608,6 @@ msgstr "Odstrániť odkaz"
 msgid "Delete the Selected Link"
 msgstr "Odstrániť vybraný odkaz"
 
-msgid "English"
-msgstr "Angličtina"
-
-msgid "Text and Code"
-msgstr "Text a kód"
-
-msgid "Plain Text and Code"
-msgstr "Obyčajný text a kód"
-
 msgid "Tree Explorer"
 msgstr "Stromový prieskumník"
 
@@ -2680,11 +2617,11 @@ msgstr "Téma"
 msgid "Interface"
 msgstr "Rozhranie"
 
-msgid "Links"
-msgstr "Odkazy"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Panej nástrojov"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové skratky"
@@ -2692,98 +2629,318 @@ msgstr "Klávesové skratky"
 msgid "Miscellaneous"
 msgstr "Rôzne"
 
-msgid "Monospace"
-msgstr "Monospace"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Písmo pre kód"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Táto zmena sa prejaví až po reštartovaní Morello."
 
-msgid "Terminal Font"
-msgstr "Písmo pre terminál"
+msgid "Spell Check"
+msgstr "Overenie pravopisu"
 
-msgid "Tree Font"
-msgstr "Písmo pre strom"
+msgid "Enable Spell Check"
+msgstr "Povoliť overenie pravopisu"
+
+msgid "Spell Check Language"
+msgstr "Jazyk overovania pravopisu"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Formát časovej pečiatky"
 
 msgid "Reset to Default"
 msgstr "Obnoviť predvolené"
 
-msgid "Fonts"
-msgstr "Písma"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Povoliť počítanie slov na stavovom riadku"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Zobraziť adresár dokumentov v názve okna"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Zobraziť úplnú cestu v hlavičke názvu uzla"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Vyhradená ponuka záložiek v paneli ponúk"
-
-msgid "Menubar in Titlebar"
-msgstr "Panel ponúk v paneli názvov"
-
-msgid "Toolbar Icons Size"
-msgstr "Veľkosť ikon panela nástrojov"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Naposledy navštívené uzly v hlavičke názvu uzla"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Minimálna veľkosť posuvníka (0 = predvolené nastavenie systému)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Posuvník prekrýva textový editor"
-
-msgid "System Default"
-msgstr "Predvolené nastavenie systému"
-
-msgid "Yes"
-msgstr "Áno"
-
-msgid "No"
-msgstr "Nie"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Povoliť tipy pri prejdení myšou"
-
-msgid "Menus"
-msgstr "Ponuky"
-
-msgid "Max Search Results per Page"
-msgstr "Maximálny počet výsledkov vyhľadávania na stránku"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Uložiť históriu vyhľadávania a nahradzovania medzi reláciami"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Povoliť vlastnú akciu pri kliknutí na internetový odkaz"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Povoliť vlastnú akciu pri kliknutí na odkaz súboru"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Povoliť vlastnú akciu pri kliknutí na odkaz priečinka"
-
-msgid "Custom Actions"
-msgstr "Vlastné akcie"
-
-msgid "Colors"
-msgstr "Farby"
-
-msgid "Double Click for Link Action"
-msgstr "Dvojité ťuknutie na odkaz ho otvorí"
-
-msgid "Underline Links"
-msgstr "Podčiarknuť odkazy"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Použíť relatívne cesty pre súbory a priečinky"
 
-msgid "Anchor Size"
-msgstr "Veľkosť kotvy"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Povoliť automatickú výmenu inteligentných úvodzoviek"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Povoliť automatickú výmenu symbolov"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Podporované automatické nahrádzanie symbolov"
+
+msgid "Only at the Start of the Line"
+msgstr "Iba na začiatku riadku"
+
+msgid "Default Text Nodes Icons"
+msgstr "Predvolené ikonky textových uzlov"
+
+msgid "Use Different Cherries per Level"
+msgstr "Používanie rôznych čerešní na úrovniach"
+
+msgid "No Icon"
+msgstr "Žiadna ikonka"
+
+msgid "Fonts"
+msgstr "Písma"
+
+msgid "Monospace"
+msgstr "Monospace"
+
+msgid "Toolbar Icons Size"
+msgstr "Veľkosť ikon panela nástrojov"
+
+msgid "Saving"
+msgstr "Ukladanie"
+
+msgid "Autosave Every"
+msgstr "Automaticky uložiť každých"
+
+msgid "Minutes"
+msgstr "Minúty"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Vytvoriť záložnú kópiu pred uložením"
+
+msgid "Number of Backups to Keep"
+msgstr "Počet záloh, ktoré sa majú zachovať"
+
+msgid "Custom Backup Directory"
+msgstr "Vlastný adresár zálohovania"
+
+msgid "Reload Document From Last Session"
+msgstr "Znovu načítať dokument z poslednej relácie"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Povoliť Debug záznam"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Jazyk"
+
+msgid "Arabic"
+msgstr "Arabčina"
+
+msgid "Armenian"
+msgstr "Arménčina"
+
+msgid "Bulgarian"
+msgstr "Bulharčina"
+
+msgid "Chinese Simplified"
+msgstr "Zjednodušená čínština"
+
+msgid "Chinese Traditional"
+msgstr "Tradičná čínština"
+
+msgid "Croatian"
+msgstr "Chorvátčina"
+
+msgid "Czech"
+msgstr "Čeština"
+
+msgid "Dutch"
+msgstr "Holandčina"
+
+msgid "English"
+msgstr "Angličtina"
+
+msgid "Persian"
+msgstr "Perzština"
+
+msgid "Finnish"
+msgstr "Fínčina"
+
+msgid "French"
+msgstr "Francúzština"
+
+msgid "German"
+msgstr "Nemčina"
+
+msgid "Greek"
+msgstr "Gréčtina"
+
+msgid "Hindi India"
+msgstr "Indická Hindčina"
+
+msgid "Hungarian"
+msgstr "Maďarčina"
+
+msgid "Italian"
+msgstr "Taliančina"
+
+msgid "Japanese"
+msgstr "Japončina"
+
+msgid "Kazakh"
+msgstr "Kazaština"
+
+msgid "Kazakh (Latin)"
+msgstr "Kazaština (Latinská abeceda)"
+
+msgid "Korean"
+msgstr "Kórejčina"
+
+msgid "Lithuanian"
+msgstr "Litovčina"
+
+msgid "Polish"
+msgstr "Poľština"
+
+msgid "Portuguese"
+msgstr "Portugalčina"
+
+msgid "Portuguese Brazil"
+msgstr "Brazílska Portugalčina"
+
+msgid "Romanian"
+msgstr "Rumunčina"
+
+msgid "Russian"
+msgstr "Ruština"
+
+msgid "Slovak"
+msgstr "Slovenčina"
+
+msgid "Slovenian"
+msgstr "Slovinčina"
+
+msgid "Spanish"
+msgstr "Španielčina"
+
+msgid "Swedish"
+msgstr "Švédčina"
+
+msgid "Tamil"
+msgstr "Tamilčina"
+
+msgid "Turkish"
+msgstr "Turečtina"
+
+msgid "Ukrainian"
+msgstr "Ukrajinčina"
+
+msgid "System Default"
+msgstr "Predvolené nastavenie systému"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Určite chcete obnoviť predvolené nastavenia?"
+
+msgid "Scalable Tags"
+msgstr "Škálovateľné značky"
+
+msgid "Text Color Foreground"
+msgstr "Farba písma"
+
+msgid "Text Color Background"
+msgstr "Farba pozadia"
+
+msgid "Small"
+msgstr "Malé"
+
+msgid "Light Background, Dark Text"
+msgstr "Svetlé pozadie, tmavý text"
+
+msgid "Dark Background, Light Text"
+msgstr "Tmavé pozadie, svetlý text"
+
+msgid "Custom Background"
+msgstr "Vlastné pozadie"
+
+msgid "Selection Background"
+msgstr "Pozadie výberu"
+
+msgid "Selection Foreground"
+msgstr "Výber popredia"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Téma ikon"
+
+msgid "Set Light Theme Icons"
+msgstr "Nastaviť ikony svetlej témy"
+
+msgid "Set Dark Theme Icons"
+msgstr "Nastaviť ikony tmavej témy"
+
+msgid "Set Default Icons"
+msgstr "Nastaviť predvolené ikony"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Upraviť klávesovú skratku"
+
+msgid "No Keyboard Shortcut"
+msgstr "Žiadna klávesová skratka"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Zmeniť vybrané"
@@ -2799,89 +2956,29 @@ msgstr "Aktuálna pridružená akcia je '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Chcete ukradnúť túto skratku?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Upraviť klávesovú skratku"
+msgid "Split Toolbar"
+msgstr "Rozdeliť panel nástrojov"
 
-msgid "No Keyboard Shortcut"
-msgstr "Žiadna klávesová skratka"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Automaticky uložiť pri ukončení"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Vytvoriť záložnú kópiu pred uložením"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Počet záloh, ktoré sa majú zachovať"
+msgid "Select Element to Add"
+msgstr "Vybrať prvok ktorý chcete pridať"
 
-msgid "Custom Backup Directory"
-msgstr "Vlastný adresár zálohovania"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Vybrať priečinok..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Ukladanie viacerých súborov, použite vložený názov súboru na disku"
-
-msgid "Saving"
-msgstr "Ukladanie"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Automaticky skontrolovať existenciu novšej verzie"
-
-msgid "Reload Document From Last Session"
-msgstr "Znovu načítať dokument z poslednej relácie"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Zobraziť úvodné dialógové okno, ak nie je načítaný žiadny dokument"
-
-msgid "Reload After External Update to CT* File"
-msgstr "Opätovne načítať po externej aktualizácii súboru CT*"
-
-msgid "Enable Debug Log"
-msgstr "Povoliť Debug záznam"
-
-msgid "Debug Log Directory"
-msgstr "Adresár Debug záznamov"
-
-msgid "Enable System Tray Docking"
-msgstr "Povoliť dokovanie v systémovej lište"
-
-msgid "Start Minimized in the System Tray"
-msgstr "Spustiť v minimalizovanej podobe v systémovej lište"
-
-msgid "System Tray"
-msgstr "Systémová lišta"
-
-msgid "Language"
-msgstr "Jazyk"
-
-msgid "URL"
-msgstr "URL Adresa"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Meno užívateľa"
-
-msgid "Password"
-msgstr "Heslo"
-
-msgid "Proxy"
-msgstr "Proxy"
-
-msgid "Show White Spaces"
-msgstr "Zobraziť prázdne miesta"
-
-msgid "Highlight Current Line"
-msgstr "Zvýrazniť aktuálny riadok"
-
-msgid "Text Editor"
-msgstr "Textový editor"
-
-msgid "Internal Terminal Shell"
-msgstr "Vnútorný terminál"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Pridať"
@@ -2889,266 +2986,95 @@ msgstr "Pridať"
 msgid "Remove Selected"
 msgstr "Odstrániť vybrané"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Príkaz na uzol/typ kódového poľa"
-
-msgid "Terminal Command"
-msgstr "Príkaz pre terminál"
-
-msgid "Code Execution"
-msgstr "Spustenie kódu"
-
-msgid "Select Element to Add"
-msgstr "Vybrať prvok ktorý chcete pridať"
-
-msgid "Enable Spell Check"
-msgstr "Povoliť overenie pravopisu"
-
-msgid "Spell Check Language"
-msgstr "Jazyk overovania pravopisu"
-
-msgid "Expand CodeBoxes Automatically"
-msgstr "Automaticky rozšíriť polia s kódom"
-
-msgid "CodeBoxes Have Toolbar"
-msgstr "Polia s kódom majú panel nástrojov"
-
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Prahový počet buniek tabuľky pre ľahké rozhranie"
-
-msgid "Embedded File Icon Size"
-msgstr "Veľkosť ikony vloženého súboru"
-
-msgid "Embedded File Size Limit (MB)"
-msgstr "Limit veľkosti vloženého súboru (MB)"
-
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Zobraziť názov súboru v hornej časti ikony vloženého súboru"
-
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Nevyberať automaticky objekty jedným kliknutím"
-
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
+msgid "Move Menu Up"
 msgstr ""
-"Dočasné riešenie zamŕzania súvisiaceho so schránkou v prostredí KDE 6 s "
-"aplikáciou Klipper"
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Limit zrušiteľných krokov na uzol"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Automatické prepojenie textu CamelCase s uzlom s rovnakým názvom"
+msgid "Menu:"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Automatické prepojenie URL"
+msgid "Link"
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Pri trojitom kliknutí vybrať celý odsek"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Povoliť automatické nahradenie Markdown (experimentálne)"
+msgid "Image"
+msgstr ""
 
-msgid "Scale"
-msgstr "Stupnica"
+msgid "LaTeX"
+msgstr ""
 
-msgid "Italic"
-msgstr "Kurzíva"
+msgid "Anchor"
+msgstr ""
 
-msgid "Underline"
-msgstr "Podčiarknutie"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Text Color Foreground"
-msgstr "Farba písma"
+msgid "Protected"
+msgstr ""
 
-msgid "Text Color Background"
-msgstr "Farba pozadia"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Small"
-msgstr "Malé"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Škálovateľné značky"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Znaky pre zoznam s odrážkami"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Znaky pre zoznam úloh"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Znaky pre tabuľku obsahu"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Chars for Smart Double Quotes"
-msgstr "Znaky pre inteligentné dvojité úvodzovky"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "Chars for Smart Single Quotes"
-msgstr "Chars pre inteligentné jednoduché úvodzovky"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Povoliť automatickú výmenu inteligentných úvodzoviek"
+msgid "Stop"
+msgstr ""
 
-msgid "Enable Symbol Auto Replacement"
-msgstr "Povoliť automatickú výmenu symbolov"
+msgid "Word Count"
+msgstr "Počet slov"
 
-msgid "Supported Symbols Auto Replacements"
-msgstr "Podporované automatické nahrádzanie symbolov"
+msgid "Date Created"
+msgstr "Dátum vytvorenia"
 
-msgid "Only at the Start of the Line"
-msgstr "Iba na začiatku riadku"
+msgid "Date Modified"
+msgstr "Dátum modifikácie"
 
-msgid "Tab Width"
-msgstr "Tab šírka"
+msgid "Subnodes"
+msgstr "Poduzly"
 
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Použiť medzery namiesto tabulátorov"
+msgid "Zoom"
+msgstr ""
 
-msgid "Use Line Wrapping"
-msgstr "Použiť zalamovanie riadkov"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Line Wrapping Indentation"
-msgstr "Odsadenie zalamovania riadkov"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Enable Automatic Indentation"
-msgstr "Povoliť automatické odsadenie"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Scroll Beyond Last Line"
-msgstr "Posúvať za posledný riadok"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Cursor Blinking"
-msgstr "Blikanie kurzora"
-
-msgid "On"
-msgstr "Zapnuté"
-
-msgid "Off"
-msgstr "Vypnuté"
-
-msgid "Text Margin: Left"
-msgstr "Okraj textu: naľavo"
-
-msgid "Right"
-msgstr "Napravo"
-
-msgid "Vertical Space Around Lines"
-msgstr "Vertikálny priestor okolo riadkov"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Vertikálny priestor v zabalených riadkoch"
-
-msgid "Timestamp Format"
-msgstr "Formát časovej pečiatky"
-
-msgid "Horizontal Rule"
-msgstr "Horizontálna čiara"
-
-msgid "Chars to Select at Double Click"
-msgstr "Znaky na výber pri dvojitom kliknutí"
-
-msgid "Light Background, Dark Text"
-msgstr "Svetlé pozadie, tmavý text"
-
-msgid "Dark Background, Light Text"
-msgstr "Tmavé pozadie, svetlý text"
-
-msgid "Custom Background"
-msgstr "Vlastné pozadie"
-
-msgid "Text"
-msgstr "Text"
-
-msgid "Selection Background"
-msgstr "Pozadie výberu"
-
-msgid "Table"
-msgstr "Tabuľka"
-
-msgid "Code"
-msgstr "Kód"
-
-msgid "Style Schemes"
-msgstr "Schémy štýlu"
-
-msgid "Text Foreground"
-msgstr "Textové popredie"
-
-msgid "Text Background"
-msgstr "Textové pozadie"
-
-msgid "Selection Foreground"
-msgstr "Výber popredia"
-
-msgid "Cursor"
-msgstr "Kurzor"
-
-msgid "Current Line Background"
-msgstr "Pozadie aktuálneho riadku"
-
-msgid "Line Numbers Foreground"
-msgstr "Popredie čísel riadku"
-
-msgid "Line Numbers Background"
-msgstr "Pozadie čísel riadku"
-
-msgid "Style Scheme Editor"
-msgstr "Editor štýlovej schémy"
-
-msgid "Set Dark Theme Icons"
-msgstr "Nastaviť ikony tmavej témy"
-
-msgid "Set Light Theme Icons"
-msgstr "Nastaviť ikony svetlej témy"
-
-msgid "Set Default Icons"
-msgstr "Nastaviť predvolené ikony"
-
-msgid "Icon Theme"
-msgstr "Téma ikon"
-
-msgid "Split Toolbar"
-msgstr "Rozdeliť panel nástrojov"
-
-msgid "Use Different Cherries per Level"
-msgstr "Používanie rôznych čerešní na úrovniach"
-
-msgid "No Icon"
-msgstr "Žiadna ikonka"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Skryť pomocnú ikonu"
-
-msgid "Default Text Nodes Icons"
-msgstr "Predvolené ikonky textových uzlov"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Obnoviť stav rozbalené/zbalené"
-
-msgid "Expand all Nodes"
-msgstr "Rozbaliť všetky uzly"
-
-msgid "Collapse all Nodes"
-msgstr "Zbaliť všetky uzly"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Uzly v záložkách vždy viditeľné"
-
-msgid "Nodes Status at Startup"
-msgstr "Stav uzlov pri spustení"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Najväčšia šírka názvu uzla pred zabelením"
-
-msgid "Display Tree on the Right Side"
-msgstr "Zobraziť strom na pravej strane"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Presunúť zaostrenie na text pri kliknutí myšou"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Rozbaliť uzol pri kliknutí myšou"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' nie je platný archív"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Zapisuje sa na disk..."
@@ -3157,19 +3083,9 @@ msgstr "Zapisuje sa na disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Nemáte prístup na zapisovanie do %s"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Zadajte heslo pre %s"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Neúspešná kontrola integrity uloženého dokumentu. Skúste Súbor-->Uložiť ako"
-
-msgid "Failed to encrypt the file"
-msgstr "Nepodarilo sa zašifrovať súbor"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Obnovenie zo zálohy bolo potrebné lebo:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -3194,55 +3110,21 @@ msgstr ""
 "%s opätovné otvorenie zlyhalo - súbor chýba. Opätovne pripojte USB disk "
 "alebo zdieľaný zdroj."
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "Hierarchické zaznamenávanie poznámok CherryTree"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Opustiť CherryTree"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML dokument"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown dokument"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad dokument"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Treepad dokument"
-
-msgid "Leo Document"
-msgstr "Leo dokument"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Určite chcete obnoviť predvolené nastavenia?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Zopakovať formátovanie"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Nahradiť vo viacerých uzloch..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Nájsť vo viacerých uzloch..."
-
-#~ msgid "Insert T_OC..."
-#~ msgstr "Vložiť obsah..."
-
-#~ msgid "Insert Table of Contents"
-#~ msgstr "Vložiť obsah"
-
-#~ msgid ""
-#~ "Backup files are by default 3 in the same folder of the corrupted "
-#~ "document, with the same name plus trailing tildes (~, ~~, ~~~). Try first "
-#~ "the backup with one tilde: copy the file to another directory, remove the "
-#~ "trailing tilde and open with cherrytree. If it still fails, try the one "
-#~ "with two tildes and if it still fails try the one with three tildes."
-#~ msgstr ""
-#~ "Záložné súbory sú štandardne 3 v rovnakom priečinku poškodeného dokumentu "
-#~ "s rovnakým názvom a koncovými tildami (~, ~~, ~~~). Vyskúšajte najprv "
-#~ "zálohu s jednou tildou: skopírujte súbor do iného adresára, odstráňte "
-#~ "koncovú tildu a otvorte ho pomocou programu cherrytree. Ak sa to stále "
-#~ "nepodarí, skúste tú s dvoma tildami, a ak sa to stále nepodarí, skúste tú "
-#~ "s tromi tildami."
+msgid "Time"
+msgstr ""

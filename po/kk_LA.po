@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 10:08+0000\n"
+"POT-Creation-Date: 2026-12-26 11:29+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Qazaq (latyn)<camilot55@yandex.ru>\n"
@@ -23,23 +23,34 @@ msgstr ""
 "X-Source-Language: C\n"
 "X-Generator: Poedit 3.4.2\n"
 
+msgid "No Node is Selected"
+msgstr "Tarmaq tańdalmaǵan"
+
+msgid "The Tree is Empty!"
+msgstr ""
+"<b> Bos aǵash! </b>\n"
+"\n"
+"Sizdiń birinshi aǵashyńyz quryńyz!\n"
+"Bastapqyda jumys jańa butaq qosylyńyz:\n"
+"<b>Basty mázir\\Aǵash\\Jańa butaq </b>"
+
+msgid "The Selected Node is Read Only."
+msgstr ""
+"Mynaý butaq qol jetetin <b>\"Oqý ǵana!\"</b>.\n"
+"\n"
+"Redaksıalaý úshin qasıetti ózgert taral."
+
+msgid "No Text is Selected."
+msgstr "Mátin erekshelengen emes"
+
 msgid "Image Format Not Recognized"
 msgstr "Beıne pishim tanymal emes"
 
-msgid "Insert Table"
-msgstr "Keste ústemelený"
+msgid "Inserting a Table inside a Rich Table Cell is not supported."
+msgstr ""
 
 msgid "CSV File"
 msgstr "CSV faıl"
-
-msgid "Insert a CodeBox"
-msgstr ""
-"CodeBox\n"
-"\n"
-"Codebox kiristirý\n"
-"CodeBox - bul baǵdarlamashy jıi qoldanatyn ártúrli\n"
-"fýnksıalar men prosedýralardy jáne jaı ǵana ártúrli\n"
-"kodtardy saqtaýǵa arnalǵan konteıner."
 
 #, c-format
 msgid "The Maximum Size for Embedded Files is %s MB."
@@ -50,24 +61,55 @@ msgstr ""
 msgid "Do you want to Continue?"
 msgstr "Jalǵastyrady ma?"
 
+msgid "Insert Anchor"
+msgstr "Zákir ústemelený"
+
+msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
+msgstr ""
+
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' tarmaǵynyń mazmunyn alý múmkin bolmady"
 
+msgid ""
+"Inserting a Table of Contents inside a Rich Table Cell is not supported."
+msgstr ""
+
 msgid "Special Characters"
 msgstr "Nyshandar"
 
-msgid "Tabs Replaced"
-msgstr " tabýlásıalar aýystyrylǵan"
+#, c-format
+msgid "Write to %s Failed"
+msgstr "Jazba %s sátti bolmady"
 
-msgid "Lines Stripped"
-msgstr " jol tazalanǵan"
+msgid "Some Password Protected Areas are Locked."
+msgstr ""
 
-msgid "No Text is Selected."
-msgstr "Mátin erekshelengen emes"
+msgid "Their content will be left out of the export:"
+msgstr ""
 
-msgid "CherryTree File"
-msgstr "Faıl CherryTree"
+msgid "Continue anyway?"
+msgstr ""
+
+msgid "PDF File"
+msgstr "PDF qujat "
+
+msgid "Plain Text Document"
+msgstr "Mátindi qujat"
+
+msgid "Morello File"
+msgstr "Faıl Morello"
+
+msgid "Preferences File"
+msgstr "Teńshelimderdi faıl"
+
+#, c-format
+msgid "Error Parsing the File '%s'"
+msgstr ""
+
+#, c-format
+msgid "Cannot write the file '%s'"
+msgstr ""
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -77,12 +119,8 @@ msgstr ""
 "Basqa ataýdy nemese Oryndy paıdalanyńyz."
 
 #, c-format
-msgid ""
-"A folder '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
+msgid "'%s' is a Folder"
 msgstr ""
-"'%s' qaltasy '%s ' ishinde burynnan bar.\n"
-"<b>Aýystyrý kerek pe?</b>"
 
 #, c-format
 msgid ""
@@ -92,72 +130,57 @@ msgstr ""
 "'%s' faıl '%s ' ishinde burynnan bar.\n"
 "<b>Aýystyrý kerek pe?</b>"
 
-msgid "PDF File"
-msgstr "PDF qujat "
-
-msgid "Plain Text Document"
-msgstr "Mátindi qujat"
-
-msgid "Preferences File"
-msgstr "Teńshelimderdi faıl"
-
-msgid "Has the System Tray appeared on the panel?"
-msgstr "CherryTree belgishe málimdemelerdiń tóńiregidegi paıda boldy ma?"
-
-msgid "Your system does not support the System Tray"
+msgid "AI Agent Access Denied"
 msgstr ""
-" \n"
-"Sizdiń júıeńiz málimdemelerdi oblys qostalmaıdy!"
 
-msgid "This Change will have Effect Only After Restarting CherryTree."
-msgstr "Cherrytree qaıta iske qosylǵannan keıin ózgerister kúshine enedi."
-
-msgid "Replace in Current Node"
-msgstr "Almastyryl taral..."
-
-msgid "Search in Current Node"
-msgstr "Tabyl taral..."
-
-msgid "Matches"
-msgstr " sáıkestikter"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
+msgid "AI Agent Access Allowed"
 msgstr ""
-"Qujatta izdeý aıaqtaldy.\n"
-"\n"
-"Qajetti element <b>' %s '</b > tabylmady"
 
-msgid "Replace in Multiple Nodes"
+msgid "AI agents can now read and change the open document."
 msgstr ""
-"Butaqtarda aýystyryńyz\n"
-"\n"
-"Barlyq tarmaqtardaǵy mátindi nemese basqa mazmundy aýystyryńyz"
 
-msgid "Search in Multiple Nodes"
+msgid "To connect an agent, do this once:"
 msgstr ""
-"Butaqtarda tabyńyz\n"
-"\n"
-"Tarmaq mazmunyndaǵy mátindi\n"
-"nemese basqa mazmundy izdeý"
+
+msgid "Claude Code, in a terminal:"
+msgstr ""
+
+msgid "Codex CLI, in a terminal:"
+msgstr ""
+
+msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
+msgstr ""
+
+msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
+msgstr ""
+
+msgid ""
+"Deletions by an agent ask you first, and every change an agent makes can be "
+"undone with Undo."
+msgstr ""
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Áli de siz izdestirý júrgizildińiz nemese mátinniń aýystyrýyn"
 
+msgid "Regular Expression"
+msgstr "Júıeli aıtylý"
+
 msgid "Tags"
 msgstr "Tegter"
 
-msgid ": "
-msgstr ": "
+#, c-format
+msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
+msgstr ""
+"Butaqqa durys emes silteme.\n"
+"\n"
+"Endi taral bolmaıdy (Id = %s).\n"
+"Ol joıylǵan nemese ózgertilgen shyǵar"
 
 msgid "No Previous Text Format Was Performed During This Session."
 msgstr "Áli de siz mátinniń qalyptaýy júrgizildińiz"
 
 msgid "Link Name"
 msgstr "Silteme ústemelený"
-
-msgid "The Cursor is Not into a Paragraph."
-msgstr "Júgirgi azatjoldyń syrtyna"
 
 msgid "Insert/Edit Link"
 msgstr "Siltemeniń qasıeti"
@@ -167,6 +190,9 @@ msgstr "Tústi tańdańyz"
 
 msgid "Pick a Background Color"
 msgstr "Tústi tańdańyz"
+
+msgid "Highlight as Code"
+msgstr ""
 
 msgid "Checking for Newer Version..."
 msgstr "Jańa boljamnyń qol jetimdiligin tekseris..."
@@ -186,27 +212,21 @@ msgstr "Siz óńdeýshi úshin nobaıdy paıdalanyńyz"
 msgid "Who is the Parent?"
 msgstr "Qosylý..."
 
-msgid "Cancel"
-msgstr "Boldyrmaý"
-
-msgid "OK"
-msgstr "Jaraıdy"
-
 msgid "The Tree Root"
 msgstr "Aǵash"
 
 msgid "The Selected Node"
 msgstr "Butaq"
 
-msgid "Rename"
-msgstr "Qaıta atalý"
+#, c-format
+msgid "The file '%s' could not be imported."
+msgstr ""
+
+msgid "There is nothing of this kind in it."
+msgstr ""
 
 msgid "PNG Image"
 msgstr "PNG beıne"
-
-#, c-format
-msgid "Write to %s Failed"
-msgstr "Jazba %s sátti bolmady"
 
 #, c-format
 msgid "The Folder Link '%s' is Not Valid."
@@ -216,17 +236,8 @@ msgstr "%s muqabaǵa durys emes silteme"
 msgid "The File Link '%s' is Not Valid."
 msgstr "%s faılǵa durys emes silteme "
 
-#, c-format
-msgid "The Folder Link '%s' is Not Valid"
-msgstr "%s muqabaǵa durys emes silteme"
-
-#, c-format
-msgid "The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"
-msgstr ""
-"Butaqqa durys emes silteme.\n"
-"\n"
-"Endi taral bolmaıdy (Id = %s).\n"
-"Ol joıylǵan nemese ózgertilgen shyǵar"
+msgid "Edit Anchor"
+msgstr "Zákirdiń qasıeti"
 
 #, c-format
 msgid "No anchor named '%s' found"
@@ -235,68 +246,21 @@ msgstr ""
 "\n"
 "Siz izdegen zákir <b> '%s ' < / b> tabylmady!"
 
-msgid "Edit CodeBox"
-msgstr "CodeBox qasıet"
-
-#, c-format
-msgid ""
-"You must associate a command to '%s'.\n"
-"Do so in the Preferences Dialog."
-msgstr ""
-"Siz tilmen pármenge baılanysýyńyz kerek <b>' %s '</b>.\n"
-"\n"
-"Bul qoldanba teńshelimderindegi jasaýǵa bolady"
-
-msgid ""
-"Install the package 'xterm' or configure a different terminal in the "
-"Preferences Dialog."
-msgstr ""
-"Xterm deste ornatylyńyz nemese qoldanba teńshelimderindegi basqa termınal "
-"teńsheńiz"
-
-msgid "Edit Table Properties"
-msgstr "Kesteniń qasıeti"
-
-msgid "Insert Anchor"
-msgstr "Zákir ústemelený"
-
-msgid "Edit Anchor"
-msgstr "Zákirdiń qasıeti"
-
 msgid "Cannot Edit Embedded File in Read Only Node."
 msgstr "<b>\"Oqý ǵana!\"</b> faıldy múmkin emes redaksıalaý"
 
 msgid "Embedded File Automatically Updated:"
 msgstr "Faıl avtomatty túrde jańartylǵan:"
 
-msgid "No Node is Selected"
-msgstr "Tarmaq tańdalmaǵan"
+msgid "Rename"
+msgstr "Qaıta atalý"
 
-msgid "The Tree is Empty!"
+#, c-format
+msgid "The files to read the text of images are not in %s"
 msgstr ""
-"<b> Bos aǵash! </b>\n"
-"\n"
-"Sizdiń birinshi aǵashyńyz quryńyz!\n"
-"Bastapqyda jumys jańa butaq qosylyńyz:\n"
-"<b>Basty mázir\\Aǵash\\Jańa butaq </b>"
-
-msgid "The Selected Node is Read Only."
-msgstr ""
-"Mynaý butaq qol jetetin <b>\"Oqý ǵana!\"</b>.\n"
-"\n"
-"Redaksıalaý úshin qasıetti ózgert taral."
-
-msgid "This Feature is Available Only in Rich Text Nodes."
-msgstr "Formattalǵan mátin úshin túsinikti tek qana mynaý fýnksıa"
-
-msgid "This Feature is Not Available in Automatic Syntax Highlighting Nodes."
-msgstr "Mynaý fýnksıa sıntaksıstiń kómeski jaryǵy úshin jetispedi"
 
 msgid "No Table is Selected."
 msgstr "Mátin erekshelengen emes"
-
-msgid "No CodeBox is Selected."
-msgstr "Tarmaq tańdalmaǵan"
 
 msgid "New Child Node Properties"
 msgstr "Qasıet jańa enshiles taral"
@@ -307,13 +271,11 @@ msgstr "Qasıet jańa taral"
 msgid "Node Properties"
 msgstr "Qasıet taral"
 
-msgid ""
-"Changing the node type to Automatic Syntax Highlighting removes all rich "
-"text formatting in this node. Do you want to Continue?"
+msgid "This Password Protected Area is Locked."
 msgstr ""
-"<b> \"Avtomatty sıntaksısti bólekteý\" </b> kúıine ózgertý \n"
-"osy fılıal úshin barlyq mátin pishimdeýlerin joıady.\n"
-"Jalǵastyrady ma?"
+
+msgid "Unlock it first, so that you can see what would be deleted."
+msgstr ""
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -324,8 +286,21 @@ msgstr ""
 msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "<b> Da kelesi enshiles sylyn taral!</b>"
 
+msgid "A password protected area cannot contain another one."
+msgstr ""
+
+msgid "Move out of the Password Protected Area?"
+msgstr ""
+
+msgid "This node and its subnodes will no longer be encrypted."
+msgstr ""
+
 msgid "Select the New Parent"
 msgstr "Atany tańdańyz..."
+
+#, c-format
+msgid "Node '%s' not found"
+msgstr ""
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Jańa ata-ana butaǵy múmkin emes oryn almasady! "
@@ -340,17 +315,20 @@ msgstr "Jańa ata-ana butaǵy enshiles múmkin emes bolady!"
 msgid "%s Nodes Properties Changed"
 msgstr "%s qasıetteri tazartyldy"
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Maximum Value."
+msgid "This node is already password protected."
 msgstr ""
-"Taqyryptaǵy sońǵy kirgen fılıal ataýlarynyń sany maksımaldy mánge jetti."
 
-msgid ""
-"The Number of Last Visited Nodes on Node Name Header is already at the "
-"Minimum Value."
+msgid "This node is already inside a password protected area."
 msgstr ""
-"Taqyryptaǵy sońǵy kirgen fılıal ataýlarynyń sany eń tómengi mánge jetti."
+
+msgid "This node is not password protected."
+msgstr ""
+
+msgid "Remove the Password Protection?"
+msgstr ""
+
+msgid "This document has no password protected areas."
+msgstr ""
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Qural-saımandar ólshem maksımaldy"
@@ -358,7 +336,14 @@ msgstr "Qural-saımandar ólshem maksımaldy"
 msgid "The Size of the Toolbar Icons is already at the Minimum Value."
 msgstr "Qural-saımandar ólshem mınımaldy"
 
-msgid "Print CherryTree version"
+#, c-format
+msgid "AI agent deletions allowed until %s"
+msgstr ""
+
+msgid "Show this help"
+msgstr ""
+
+msgid "Print Morello version"
 msgstr "Mór úshin nobaı"
 
 msgid "Numeric node ID to select"
@@ -391,342 +376,53 @@ msgstr "Eger bolyp qoıdylardy faıl bolsa qaıta jazyp alý"
 msgid "Export to a single file (for HTML or TXT)"
 msgstr "(HTML úshin nemese TXT) bir faılǵa eksport"
 
-msgid "Password to open document"
-msgstr "Qujattyń paroli"
-
 msgid "Create a new window"
 msgstr "Jańa tereze qurý"
 
 msgid "Run in secondary session, independent from main session"
 msgstr "Ekinshi sesıany bastaý"
 
-msgid "Execute Code"
-msgstr "Kodty oryndaý"
-
-msgid "Copy Code"
-msgstr "Kodty kóshirý"
-
-msgid "Change CodeBox Properties"
-msgstr "CodeBox qasıet..."
-
-msgid "Arabic"
-msgstr "Arab tili"
-
-msgid "Armenian"
-msgstr "Armán"
-
-msgid "Bulgarian"
-msgstr "Bolgarlyq"
-
-msgid "Chinese Simplified"
-msgstr "Qytaı jeńildetilgeni"
-
-msgid "Chinese Traditional"
-msgstr "Qytaı (dástúrli)"
-
-msgid "Croatian"
-msgstr "Horvat"
-
-msgid "Czech"
-msgstr "Cheh"
-
-msgid "Dutch"
-msgstr "Golandıalyq"
-
-msgid "Finnish"
-msgstr "Fın"
-
-msgid "French"
-msgstr "Fransýz"
-
-msgid "German"
-msgstr "Nemis"
-
-msgid "Greek"
-msgstr "Grek"
-
-msgid "Hindi India"
-msgstr "Hındı (Úndistan)"
-
-msgid "Hungarian"
-msgstr "Vengr"
-
-msgid "Italian"
-msgstr "Italıalyq"
-
-msgid "Japanese"
-msgstr "Japon"
-
-msgid "Kazakh"
-msgstr "Qazaq"
-
-msgid "Kazakh (Latin)"
-msgstr "Qazaq (latyn)"
-
-msgid "Korean"
-msgstr "Káris"
-
-msgid "Lithuanian"
-msgstr "Lıtvalyq"
-
-msgid "Persian"
-msgstr "Parsy"
-
-msgid "Polish"
-msgstr "Polák"
-
-msgid "Portuguese"
-msgstr "Portýgal"
-
-msgid "Portuguese Brazil"
-msgstr "Portýgal (Brazılıa)"
-
-msgid "Romanian"
-msgstr "Rýmyn"
-
-msgid "Russian"
-msgstr "Orys"
-
-msgid "Slovak"
-msgstr "Slovak tili"
-
-msgid "Slovenian"
-msgstr "Slovenıa"
-
-msgid "Spanish"
-msgstr "Ispan"
-
-msgid "Swedish"
-msgstr "Shved"
-
-msgid "Tamil"
-msgstr "Tamil tili"
-
-msgid "Turkish"
-msgstr "Túrik"
-
-msgid "Ukrainian"
-msgstr "Ýkraına"
-
-msgid "Start in CherryTree"
-msgstr "CherryTree-de iske qosý"
-
-msgid "New Document"
-msgstr "Jana qujat"
-
-msgid "Open File"
-msgstr "Faıldy ashý"
-
-msgid "Open Folder"
-msgstr "Qaltany ashý"
-
-msgid "Create a new document or open an existing one."
-msgstr "Jana qujat jasańyz nemese bar bireýın ashıńyz."
-
-msgid "Don't show again"
-msgstr "Qaıta kórsetpe"
-
-msgid "Recent Documents"
-msgstr "Juýyrda ashylğan qujattar"
-
-msgid "Name"
-msgstr "Ataýy"
-
-msgid "Path"
-msgstr "Jol"
-
-msgid "Open Selected"
-msgstr "Tańdalğandy ashý"
-
-msgid "Handle the Bookmarks List"
-msgstr "Betbelgiler"
-
-msgid "Move the Selected Bookmark Up"
-msgstr "Ústine oryn almasý"
-
-msgid "Move the Selected Bookmark Down"
-msgstr "Tómen oryn almasý"
-
-msgid "Remove the Selected Bookmark"
-msgstr "Betbelgi alystap ketý"
-
-msgid "Sort the Bookmarks Descending"
-msgstr "Kemý boıymen suryptalý"
-
-msgid "Sort the Bookmarks Ascending"
-msgstr "Ósý boıymen suryptalý"
-
-msgid "Choose Storage Type"
-msgstr "Faıldyń túri"
-
-msgid "Single SQLite File"
-msgstr "SQLite faıl"
-
-msgid "Single SQLite File, 7-zip Encrypted and Password Protected"
-msgstr "SQLite faıly, 7-zip shıfrlanǵan jáne qupıa sózben qorǵalǵan"
-
-msgid "Single XML File"
-msgstr "Faıl XML"
-
-msgid "Single XML File, 7-zip Encrypted and Password Protected"
-msgstr "XML faıly, 7-zip shıfrlanǵan jáne qupıa sózben qorǵalǵan"
-
-msgid "Multiple Files in Hierarchical Folder Structure"
-msgstr "Ierarhıalyq qalta qurylymyndaǵy birneshe faıl"
-
-msgid "Storage Type"
-msgstr "Túr:"
-
-msgid ""
-"CT saves the document in an encrypted 7zip archive. When viewing or editing "
-"the document, CT extracts the encrypted archive to a temporary folder, and "
-"works on the unencrypted copy. When closing, the unencrypted copy is deleted "
-"from the temporary directory. Note that in the case of application or system "
-"crash, the unencrypted document will remain in the temporary folder."
+msgid "Connect an AI agent with the running Morello"
 msgstr ""
-"CherryTree qujaty shıfrlanǵan 7zip-arhıve saqtalynady. Ashýy ýaqytynda "
-"nemese qujat CherryTree redaksıalaý shıfrlanǵan arhıviden ýaqytsha muqabaǵa "
-"onysy alady jáne qalaı kádimgi arhıvpen onymen jumys isteıdi. Shıfrlanbalǵan "
-"dokýment kóshirmesi faıldyń jabýynan keıin ýaqytsha muqabadan alystaıdy. "
-"Júıeniń kúıreýi ýaqytynda nemese shıfrlanbalǵan qujat qoldanba ýaqytsha "
-"muqabada múmkin qalý."
 
-msgid "Enter the New Password Twice"
-msgstr "Engizińiz jáne tekseris úshin paról rastalyńyz"
-
-msgid "Autosave Every"
-msgstr "Avtosaqtaý ár"
-
-msgid "Minutes"
-msgstr "mınýttar"
-
-msgid "The Password Fields Must be Filled."
-msgstr "Siz paról bermedińiz "
-
-msgid "The Two Inserted Passwords Do Not Match."
-msgstr "Paróldardy úılespeıdi "
-
-msgid "Warning"
-msgstr "Eskertý"
-
-msgid "Discard"
-msgstr "Tastau"
-
-msgid "Save"
-msgstr "Saqtaý"
-
-msgid "The Current Document was Updated."
-msgstr "CherryTree qujatty ózgertilgen boldy."
-
-msgid "Do you want to Save the Changes?"
-msgstr "Qujatta ózgeristi saqtalady ma?"
-
-msgid "Execute"
-msgstr "Oryndaý"
-
-msgid "Do you want to Execute the Code?"
-msgstr "Kodty oryndaıdy ma?"
-
-msgid "Ask Confirmation Before Executing the Code"
-msgstr "Kodty oryndamas buryn rastaýdy surańyz"
-
-msgid "Use Internal Terminal"
-msgstr "Kiristirilgen termınaldy paıdalanyńyz"
-
-msgid ""
-"A Hierarchical Note Taking Application, featuring Rich Text and Syntax "
-"Highlighting"
+msgid "The documents to open"
 msgstr ""
-"Mátinniń qalyptaýynyń múmkindigimen qoıyn kitapsha ıerarhıalyq aǵashqa uqsas "
-"qurylym jáne sıntaksıstiń kómeski jaryǵymen"
 
-msgid ""
-"\n"
-"This program is free software; you can redistribute it and/or modify\n"
-"it under the terms of the GNU General Public License as published by\n"
-"the Free Software Foundation; either version 3 of the License, or\n"
-"(at your option) any later version.\n"
-"\n"
-"This program is distributed in the hope that it will be useful,\n"
-"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-"GNU General Public License for more details.\n"
-"\n"
-"You should have received a copy of the GNU General Public License\n"
-"along with this program; if not, write to the Free Software\n"
-"Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,\n"
-"MA 02110-1301, USA.\n"
-msgstr ""
-"\n"
-"Mynaý baǵdarlama erkin baǵdarlamalyq qamtamasyz etýdi bolyp kórinedi;\n"
-"siz tarata alasyz jáne/nemese onynyń sharttarǵa sáıkes ózgertý GNU\n"
-"standartty Qoǵamdyq lısenzıa, erkin baǵdarlamalyq qamtamasyz etýdi\n"
-"jarıalanǵan qormen, nemese nobaıdyń lısenzıasy 3, (sizdiń qaraýyńyzǵa)\n"
-"nemese nobaı kez-kelgen kenjeleý.\n"
-"\n"
-"Ne ol kádege asar edi bolǵanyn, Qandaı bolǵanyn baǵdarlama úmitte\n"
-"taratady,biraq onda Nıa kepildik berilgen mindetteme bol bytqan;\n"
-"tipti Tutynýshyqa sıetterimen baılanǵan janama kepildik berilgen \n"
-"mindettemelersiz jáne Belgili maqsattar úshin jaramdylyqpen.\n"
-"Egjeı-tegjeıler úshin GNU Standartty Qoǵamdyq lısenzıaǵa qarańyz.\n"
-"\n"
-"Bolǵan is siz baǵdarlama bunymen birge Standartty Qoǵamdyq lısenzıa\n"
-"GNU kóshirme bolyp shyǵýyńyz kerek. Eger dál osylaı emes bul bolsa, \n"
-"boıymen qorǵa Erkin jazyńyz, 675 Mass Ave, Cambridge, MA 02139, USA.\n"
-
-msgid "About CherryTree"
+msgid "About Morello"
 msgstr "Málimetter"
 
-msgid "Tree Summary Information"
-msgstr "Aǵash týraly aqparat"
+msgid "A Hierarchical Note Taking Application"
+msgstr ""
 
-msgid "Number of Rich Text Nodes"
-msgstr "Formattalǵan mátinmen butaqtaryn san"
+msgid "Based on %1, a fork of %2"
+msgstr ""
 
-msgid "Number of Plain Text Nodes"
-msgstr "Mátinniń obychymmen butaqtaryn san"
+msgid "Authors"
+msgstr ""
 
-msgid "Number of Code Nodes"
-msgstr "Kodpen butaqtaryn san"
+msgid "Artwork by"
+msgstr ""
 
-msgid "Number of Images"
-msgstr "Beıneler"
+msgid "License"
+msgstr ""
 
-msgid "Number of LatexBoxes"
-msgstr "LaTeX-ov"
+msgid "Copy"
+msgstr ""
 
-msgid "Number of Embedded Files"
-msgstr "Faıldyq"
+msgid "AI Agent"
+msgstr ""
 
-msgid "Number of Tables"
-msgstr "Kesteler"
+msgid "Deny"
+msgstr ""
 
-msgid "Number of CodeBoxes"
-msgstr "CodeBox-ov"
+msgid "Allow Deletions for 10 Minutes"
+msgstr ""
 
-msgid "Number of Anchors"
-msgstr "Zákirler"
+msgid "Allow"
+msgstr ""
 
-msgid "Number of Shared Nodes / Groups"
-msgstr "Jalpy tarmaqtar / toptar"
-
-msgid "Latex Text"
-msgstr "LaTeX mátin"
-
-msgid "Image Size dpi"
-msgstr "Dpi sýret ólshemi"
-
-msgid "Tutorial"
-msgstr "Basshylyq"
-
-msgid "Reference"
-msgstr "Anyqtama"
-
-msgid "LaTeX Math and Equations Tutorial"
-msgstr "LaTeX matematıkalyq teńdeýler boıynsha oqýlyq"
-
-msgid "LaTeX Math Symbols Reference"
-msgstr "LaTeX matematıkalyq sımvoldarynyń anyqtamalyǵy"
+msgid "Pick a Color"
+msgstr "Tústi tańdańyz"
 
 msgid "Image Properties"
 msgstr "Beıneniń qasıeti"
@@ -749,35 +445,95 @@ msgstr "Kóldeneńinen aýdaryńyz"
 msgid "Flip Vertically"
 msgstr "Tiginen aýdaryńyz"
 
+msgid "Pixels"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Lock aspect ratio"
+msgstr ""
+
 msgid "Width"
 msgstr "En"
 
 msgid "Height"
 msgstr "Bıiktik"
 
-msgid "Plain Text"
-msgstr "Kádimgi mátin"
+msgid "Show OCR Text"
+msgstr ""
 
-msgid "Automatic Syntax Highlighting"
-msgstr "Sıntaksıstiń kómeski jaryǵy"
+msgid "OCR"
+msgstr ""
 
-msgid "Type"
-msgstr "Túr"
+msgid "Scanning..."
+msgstr ""
 
-msgid "pixels"
-msgstr "pıkselder"
+msgid "Scanned"
+msgstr ""
+
+msgid "No text found"
+msgstr ""
+
+msgid "Not scanned"
+msgstr ""
+
+msgid "Rescan OCR"
+msgstr ""
+
+msgid "Latex Text"
+msgstr "LaTeX mátin"
+
+msgid "Tutorial"
+msgstr "Basshylyq"
+
+msgid "LaTeX Math and Equations Tutorial"
+msgstr "LaTeX matematıkalyq teńdeýler boıynsha oqýlyq"
+
+msgid "Reference"
+msgstr "Anyqtama"
+
+msgid "LaTeX Math Symbols Reference"
+msgstr "LaTeX matematıkalyq sımvoldarynyń anyqtamalyǵy"
+
+msgid "Image Size dpi"
+msgstr "Dpi sýret ólshemi"
+
+msgid "Insert Text"
+msgstr ""
+
+msgid "Edit Text"
+msgstr ""
+
+msgid "Text"
+msgstr "Mátin"
+
+msgid "Font"
+msgstr ""
 
 msgid "Size"
 msgstr "Ólshem"
 
-msgid "Show Line Numbers"
-msgstr "Joldardy nómirleý"
+msgid "Canvas Properties"
+msgstr ""
 
-msgid "Highlight Matching Brackets"
-msgstr "Jańa saýǵan jaqshalar jaryq túsirý"
+msgid "Name"
+msgstr "Ataýy"
 
-msgid "Options"
-msgstr "Teńshelim"
+msgid "Background Color"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Corner Radius"
+msgstr ""
+
+msgid "Show Canvas Border When Inactive"
+msgstr ""
+
+msgid "Insert Table"
+msgstr "Keste ústemelený"
 
 msgid "Rows"
 msgstr "Joldar sany:"
@@ -785,20 +541,86 @@ msgstr "Joldar sany:"
 msgid "Columns"
 msgstr "San baǵana:"
 
-msgid "Default Width"
-msgstr "Maǵyna:"
+msgid "Min Width"
+msgstr ""
 
-msgid "Table Size"
-msgstr "Kesteniń ólshemi"
-
-msgid "Column Properties"
-msgstr "Baǵananyń eni "
-
-msgid "Lightweight Interface (much faster for large tables)"
-msgstr "Jeńil ınterfeıs (úlken kesteler úshin jyldamyraq)"
+msgid "Min Height"
+msgstr ""
 
 msgid "Import from CSV File"
 msgstr "Faıl CSV derekterin ımporttaý"
+
+msgid "Edit Table Properties"
+msgstr "Kesteniń qasıeti"
+
+msgid "None"
+msgstr ""
+
+msgid "Apply to:"
+msgstr ""
+
+msgid "Cell"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Table"
+msgstr "Keste"
+
+msgid "Column Width"
+msgstr ""
+
+msgid "Row Height"
+msgstr ""
+
+msgid "Text Alignment"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr "Oń jaqta"
+
+msgid "Top"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Horizontal:"
+msgstr ""
+
+msgid "Vertical:"
+msgstr ""
+
+msgid "Text Reflow"
+msgstr ""
+
+msgid "Wrap text"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Border Width"
+msgstr ""
+
+msgid "Border Color"
+msgstr ""
+
+msgid "Background"
+msgstr ""
 
 msgid "Clear"
 msgstr "Tazalaý"
@@ -806,38 +628,85 @@ msgstr "Tazalaý"
 msgid "Reset"
 msgstr "Qalpyna keltirý"
 
+msgid ""
+"At least one password protected area was skipped because it is locked.\n"
+"Unlock it and search again to include its content."
+msgstr ""
+
+msgid ""
+"At least one node was skipped because of exclusions set in the node "
+"properties.\n"
+"In order to clear all the exclusions, use the menu:\n"
+"Search -> Clear All Exclusions From Search"
+msgstr ""
+"По крайней мере одна ветвь была пропущена из-за установленных в её свойствач "
+"исключений.\n"
+"Чтобы снять все исключения, воспользуйтесь меню:\n"
+"Поиск -> Удалить все исключения из поиска"
+
+msgid "At least one node was not changed because it is read only."
+msgstr ""
+
+msgid "Node Name"
+msgstr "Esim"
+
+msgid "Line"
+msgstr "Jol"
+
+msgid "Line Content"
+msgstr "Ishindegi"
+
+msgid "Text in Images"
+msgstr ""
+
+msgid "Canvas"
+msgstr ""
+
+msgid "Replace in Multiple Nodes"
+msgstr ""
+"Butaqtarda aýystyryńyz\n"
+"\n"
+"Barlyq tarmaqtardaǵy mátindi nemese basqa mazmundy aýystyryńyz"
+
+msgid "Replace in Current Node"
+msgstr "Almastyryl taral..."
+
+msgid "Search in Multiple Nodes"
+msgstr ""
+"Butaqtarda tabyńyz\n"
+"\n"
+"Tarmaq mazmunyndaǵy mátindi\n"
+"nemese basqa mazmundy izdeý"
+
+msgid "Search in Current Node"
+msgstr "Tabyl taral..."
+
 msgid "Search for"
 msgstr "Tabylý:"
 
 msgid "Replace with"
 msgstr "Almastyrylý:"
 
-msgid "Replace in Link Targets"
-msgstr "Silteme nysandarynan aýystyrý"
-
-msgid "Replace options"
-msgstr "Aýystyrý parametrleri"
+msgid "Search options"
+msgstr "Izdestirýdiń parametrleri"
 
 msgid "Match Case"
 msgstr "Regıstrdi eskerilý"
 
-msgid "Regular Expression"
-msgstr "Júıeli aıtylý"
-
 msgid "Online Manual"
 msgstr "Ǵalamtorda málimet"
-
-msgid "Accent Insensitive"
-msgstr "Joıýǵa sezimtaldyq"
-
-msgid "Override Exclusions"
-msgstr "Erekshelikterdi joıý"
 
 msgid "Whole Word"
 msgstr "Sóz ǵana tutastaı"
 
 msgid "Start Word"
 msgstr "Sózdiń basy"
+
+msgid "Accent Insensitive"
+msgstr "Joıýǵa sezimtaldyq"
+
+msgid "Override Exclusions"
+msgstr "Erekshelikterdi joıý"
 
 msgid "More Words, Exact Match"
 msgstr "Qosymsha sózder, dál sáıkestik"
@@ -863,6 +732,9 @@ msgstr "Birinshi týra kelý erekshelengen"
 msgid "First in All Range"
 msgstr "Barlyq qujat boıymen birinshi týra kelý "
 
+msgid "Time filter"
+msgstr "Kúni boıymen taral..."
+
 msgid "Node Created After"
 msgstr "Keıin jaratylǵan"
 
@@ -875,8 +747,8 @@ msgstr "Keıin ózgertilgen"
 msgid "Node Modified Before"
 msgstr "Deıin ózgertilgen"
 
-msgid "Time filter"
-msgstr "Kúni boıymen taral..."
+msgid "Search in"
+msgstr ""
 
 msgid "Node Content"
 msgstr "Túıin mazmuny"
@@ -884,14 +756,17 @@ msgstr "Túıin mazmuny"
 msgid "Node Name and Tags"
 msgstr "Butaq atymen jáne tegter"
 
+msgid "Drawing Canvases"
+msgstr ""
+
 msgid "Only Selected Node and Subnodes"
 msgstr "Butaǵy enshiles"
 
 msgid "Show Iterated Find/Replace Dialog"
 msgstr "\"Týra kelý ....\" dıalogktik terezeniń kórsetý"
 
-msgid "Search options"
-msgstr "Izdestirýdiń parametrleri"
+msgid "Replace in Link Targets"
+msgstr "Silteme nysandarynan aýystyrý"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -900,38 +775,25 @@ msgstr ""
 "Aýystyrý órisi bos: barlyq tabyldğan jazbalytar joıylady.\n"
 "Jalğastırğyńyz kele me?"
 
-msgid ""
-"At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
+msgid "Matches"
+msgstr " sáıkestikter"
+
+#, c-format
+msgid "<b>The pattern '%s' was not found</b>"
 msgstr ""
-"По крайней мере одна ветвь была пропущена из-за установленных в её свойствач "
-"исключений.\n"
-"Чтобы снять все исключения, воспользуйтесь меню:\n"
-"Поиск -> Удалить все исключения из поиска"
+"Qujatta izdeý aıaqtaldy.\n"
+"\n"
+"Qajetti element <b>' %s '</b > tabylmady"
+
+msgid "Close"
+msgstr "Jabý"
 
 #, c-format
 msgid "Hide (Restore with '%s')"
 msgstr "Oraý/Qalpyna kelý ('%s')"
 
-msgid "Node Name"
-msgstr "Esim"
-
-msgid "Line"
-msgstr "Jol"
-
-msgid "Line Content"
-msgstr "Ishindegi"
-
-msgid "Hide"
-msgstr "Jasyrý"
-
 msgid "Iterate Latest Find/Replace"
 msgstr "Qaıtalaný Tabylý/Almastyrylý"
-
-msgid "Close"
-msgstr "Jabý"
 
 msgid "Find Previous"
 msgstr "Aldyńǵy"
@@ -945,44 +807,79 @@ msgstr "Almastyrý"
 msgid "Undo"
 msgstr "Boldyrmaý"
 
-msgid "Remove"
-msgstr "Tazalaný"
-
-msgid "Remove User Colour from Palette"
-msgstr "Palıtradan retteletin tústi alyp tastańyz"
-
-msgid "Colour"
-msgstr "Túsi"
-
-msgid "More"
-msgstr "Kóbirek"
-
-msgid "Less"
-msgstr "Azyraq"
-
 msgid "Question"
 msgstr "Suraq"
 
 msgid "Info"
 msgstr "Aqparat"
 
+msgid "Warning"
+msgstr "Eskertý"
+
 msgid "Error"
 msgstr "Qate"
 
+msgid "The Current Document was Updated."
+msgstr "CherryTree qujatty ózgertilgen boldy."
+
+msgid "Do you want to Save the Changes?"
+msgstr "Qujatta ózgeristi saqtalady ma?"
+
+#, c-format
+msgid "Enter Password for '%s'"
+msgstr ""
+
+msgid "Show Password"
+msgstr ""
+
+#, c-format
+msgid "Password Protect '%s'"
+msgstr ""
+
+msgid "Password"
+msgstr "Qupıa Sóz"
+
+msgid "Repeat Password"
+msgstr ""
+
+msgid "This node and all its subnodes will be encrypted in the document."
+msgstr ""
+
+msgid "If you lose this password the content cannot be recovered."
+msgstr ""
+
+msgid "The Password Fields Must be Filled."
+msgstr "Siz paról bermedińiz "
+
+msgid "The Two Inserted Passwords Do Not Match."
+msgstr "Paróldardy úılespeıdi "
+
+msgid "Search"
+msgstr ""
+
+msgid "Insert an Emoji"
+msgstr ""
+
+msgid "Remove"
+msgstr "Tazalaný"
+
+msgid ": "
+msgstr ": "
+
+msgid "Created"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
 msgid "Select File"
 msgstr "Ashylý..."
-
-msgid "Open"
-msgstr "Ashý"
 
 msgid "Select Folder"
 msgstr "Tańdaý..."
 
 msgid "Save File as"
 msgstr "Basqasha saqtaý..."
-
-msgid "Save To Folder"
-msgstr "Qaltaǵa saqtaý"
 
 msgid "To WebSite"
 msgstr "Saıt:   "
@@ -999,14 +896,14 @@ msgstr "Tarmaq:"
 msgid "Anchor Name (optional)"
 msgstr " Siltemege zákir qosylý (opsıaly)"
 
+msgid "Find"
+msgstr ""
+
 msgid "There are No Anchors in the Selected Node."
 msgstr "Bul tarmaqta ıakor joq"
 
 msgid "Choose Existing Anchor"
 msgstr "Zákirdi tańdańyz"
-
-msgid "Anchor Name"
-msgstr "Zákirdiń aty"
 
 #, c-format
 msgid "The pattern '%s' was not found"
@@ -1015,8 +912,48 @@ msgstr ""
 "\n"
 "Qajetti element <b>' %s '</b > tabylmady!"
 
+msgid "Command Palette"
+msgstr ""
+"Pármen...\n"
+"\n"
+"Oryndaý súısinemin \n"
+"\"Faıl\\Teńshelim...\\Ystyq perneler\""
+
+msgid "Quick Node Selection"
+msgstr ""
+"Jyldam izdeý...Найти в именах ветвей и тегах\n"
+"\n"
+"Tarmaqtardaǵy mátindi nemese basqa mazmundy jyldam izdeý"
+
+msgid "Browse Tags"
+msgstr ""
+
+msgid "Search Tag"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Node"
+msgstr ""
+
+msgid "Path"
+msgstr "Jol"
+
 msgid "Bold"
 msgstr "Jartylaı semiz"
+
+msgid "Italic"
+msgstr "Kýrsıv"
+
+msgid "Underline"
+msgstr "Syzyp kórsetilgeni"
+
+msgid "Strikethrough"
+msgstr ""
 
 msgid "Use Selected Color"
 msgstr "Taqyryp"
@@ -1024,17 +961,14 @@ msgstr "Taqyryp"
 msgid "Use Selected Icon"
 msgstr "Belgishe taral"
 
-msgid "Rich Text"
-msgstr "Formattalǵan mátin"
-
-msgid "Node Type"
-msgstr "Túr"
+msgid "Select Node Icon"
+msgstr "Belgisheniń aýysymy"
 
 msgid "Tags for Searching"
 msgstr "Izdestirý úshin tegter"
 
-msgid "Exclude from Searches"
-msgstr "Izdeýden shyǵarý: "
+msgid "Choose Existing Tag"
+msgstr "Tegter"
 
 msgid "This Node"
 msgstr "butaq "
@@ -1042,26 +976,42 @@ msgstr "butaq "
 msgid "The Subnodes"
 msgstr "enshiles"
 
+msgid "Exclude from Searches"
+msgstr "Izdeýden shyǵarý: "
+
+msgid "Hide from AI Agents"
+msgstr ""
+
 msgid "Read Only"
 msgstr "Oqý ǵana"
+
+msgid "Wrap Lines"
+msgstr ""
+
+msgid "Password Protected (unlocked)"
+msgstr ""
+
+msgid "Password Protected (locked)"
+msgstr ""
+
+#, c-format
+msgid "Inside the protected area '%s'"
+msgstr ""
 
 msgid "Unique Id"
 msgstr "Biregeı ID"
 
-msgid "Shared Nodes Group"
-msgstr "Butaqtardy toptastyrý"
+msgid "Total Size"
+msgstr ""
 
-msgid "Choose Existing Tag"
-msgstr "Tegter"
+msgid "…"
+msgstr ""
 
-msgid "Tag Name"
-msgstr "Teg"
+msgid "Images"
+msgstr ""
 
-msgid "Select Node Icon"
-msgstr "Belgisheniń aýysymy"
-
-msgid "Pick a Color"
-msgstr "Tústi tańdańyz"
+msgid "OCR Scanned"
+msgstr ""
 
 msgid "Involved Nodes"
 msgstr "Tańdaý..."
@@ -1090,8 +1040,179 @@ msgstr "Jańa betten jańa butaǵy"
 msgid "Single File"
 msgstr "Bir faıl"
 
+msgid "Tree Summary Information"
+msgstr "Aǵash týraly aqparat"
+
+msgid "Number of Nodes"
+msgstr ""
+
+msgid "Number of Images"
+msgstr "Beıneler"
+
+msgid "Number of LatexBoxes"
+msgstr "LaTeX-ov"
+
+msgid "Number of Embedded Files"
+msgstr "Faıldyq"
+
+msgid "Number of Tables"
+msgstr "Kesteler"
+
+msgid "Number of Anchors"
+msgstr "Zákirler"
+
+msgid "Select"
+msgstr ""
+
+msgid "Pencil"
+msgstr ""
+
+msgid "Polyline"
+msgstr ""
+
+msgid "Bezier Curve"
+msgstr ""
+
+msgid "Shape"
+msgstr ""
+
+msgid "Rectangle"
+msgstr ""
+
+msgid "Shape (Rectangle)"
+msgstr ""
+
+msgid "Rounded Rectangle"
+msgstr ""
+
+msgid "Shape (Rounded Rectangle)"
+msgstr ""
+
+msgid "Ellipse"
+msgstr ""
+
+msgid "Shape (Ellipse)"
+msgstr ""
+
+msgid "Triangle"
+msgstr ""
+
+msgid "Shape (Triangle)"
+msgstr ""
+
+msgid "Diamond"
+msgstr ""
+
+msgid "Shape (Diamond)"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "Shape (Arrow)"
+msgstr ""
+
+msgid "Double Arrow"
+msgstr ""
+
+msgid "Shape (Double Arrow)"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Scale"
+msgstr "Ólshem"
+
+msgid "Line Width"
+msgstr ""
+
+msgid "Arrow Heads"
+msgstr ""
+
+msgid "End (Solid)"
+msgstr ""
+
+msgid "End (Open)"
+msgstr ""
+
+msgid "Start (Solid)"
+msgstr ""
+
+msgid "Start (Open)"
+msgstr ""
+
+msgid "Both (Solid)"
+msgstr ""
+
+msgid "Both (Open)"
+msgstr ""
+
+msgid "Line Style"
+msgstr ""
+
+msgid "Solid"
+msgstr ""
+
+msgid "Dashed"
+msgstr ""
+
+msgid "Dotted"
+msgstr ""
+
+msgid "Dash Dot"
+msgstr ""
+
+msgid "Stroke Color"
+msgstr ""
+
+msgid "Fill Color"
+msgstr ""
+
+msgid "Fill shapes"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Delete Drawing Canvas"
+msgstr ""
+
+msgid "Are you sure you want to delete this drawing canvas?"
+msgstr ""
+
+msgid "Cut Strokes"
+msgstr ""
+
+msgid "Copy Strokes"
+msgstr ""
+
+msgid "Paste Strokes"
+msgstr ""
+
+msgid "Delete Strokes"
+msgstr ""
+
+msgid "Canvas Properties..."
+msgstr ""
+
+msgid "Cut Drawing Canvas"
+msgstr ""
+
+msgid "Copy Drawing Canvas"
+msgstr ""
+
+msgid "Paste Drawing Canvas"
+msgstr ""
+
 msgid "Index"
 msgstr "Ustaý"
+
+msgid "Table of Contents"
+msgstr ""
+
+msgid "The Printer Does Not Work"
+msgstr ""
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Eskertý: bir nemese birneshe keskin azaıtyldy"
@@ -1129,51 +1250,27 @@ msgstr "'dvipng' oryndalatyn faılyna kirý múmkin bolmady"
 msgid "Downloading"
 msgstr "Júkteý"
 
+msgid "HTML Document"
+msgstr "HTML qujat"
+
+msgid "Markdown Document"
+msgstr "Markdown qujat"
+
+msgid "No actions to undo"
+msgstr ""
+
+msgid "No actions to redo"
+msgstr ""
+
+msgid "Remove from list"
+msgstr "Áńgimeden alystap ketý"
+
+msgid "No Recent Documents"
+msgstr ""
+
 #, c-format
 msgid "The Path %s does Not Exist"
 msgstr "<b>' %s '</b> joly joq"
-
-msgid "Open a Recent CherryTree Document"
-msgstr ""
-"Áńgime...\n"
-"\n"
-"Mynda shaqyryńyz, úshin qandaı bolǵan \n"
-"isiniń buryn ashylǵan qujattaryna qaraý.\n"
-"Da CherryTree jaqynda ashylǵan qujattar\n"
-"áńgimeden alystap ketýge bolady"
-
-msgid "_Hide"
-msgstr "Oraý..."
-
-msgid "_Quit"
-msgstr "Shyǵý"
-
-msgid "Hide the Window"
-msgstr ""
-"Oraý...\n"
-"\n"
-"CherryTree málimdemelerdiń tóńirekteridegin oraý"
-
-msgid "Quit the Application"
-msgstr ""
-"Shyǵý\n"
-"\n"
-"CherryTree shyǵý"
-
-msgid "Spell Check"
-msgstr "Emle"
-
-msgid "Word Count"
-msgstr "Sózder"
-
-msgid "Date Created"
-msgstr "Jaratylǵan"
-
-msgid "Date Modified"
-msgstr "Ózgertilgen"
-
-msgid "Subnodes"
-msgstr "Ishki tarmaqtar"
 
 msgid ""
 "No Previous Node Copy Was Performed During This Session or the Source Tree "
@@ -1183,20 +1280,29 @@ msgstr "Siz butaqty kóshirmedińiz nemese aǵash Qol jetimdi emes"
 msgid "The Source Tree Node is No Longer Available."
 msgstr "Aǵash butaǵy qol jetimdi emes"
 
+#, c-format
+msgid ""
+"There is no spell checking dictionary for '%s'. Choose another one in the "
+"preferences."
+msgstr ""
+
+msgid "No Suggestions"
+msgstr ""
+
+msgid "_Add to Dictionary"
+msgstr ""
+
+msgid "_Ignore"
+msgstr ""
+
 msgid "Show Menubar:"
 msgstr "Mázir jolaǵyn kórsetý:"
 
 #, c-format
-msgid "\"%s\" is Not a CherryTree File"
-msgstr "\"%s \" CherryTree qujatty bolyp kórinbeıdi"
-
-#, c-format
 msgid ""
-"Error Parsing the CherryTree Path:\n"
+"Error Parsing the Document:\n"
 "\"%s\""
 msgstr ""
-"Faıl CherryTree ashýyn qate:\n"
-"\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Sońǵy saqtyq kóshirmeni ashý kerek pe?"
@@ -1211,11 +1317,24 @@ msgstr ""
 "\n"
 "Qajetti tarmaq <b> '%s ' < / b> tabylmady!"
 
+#, c-format
+msgid ""
+"%s nodes of this document showed the page of another node. Morello has given "
+"each of them a copy of its own, and the file keeps them when it is saved."
+msgstr ""
+
+#, c-format
+msgid ""
+"You are loading a legacy document format (%s).\n"
+"Use \"Save As\" to save it as a %s file to correctly support all features of "
+"this version."
+msgstr ""
+
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Jaratylǵan basqa qoldanba ashylǵan ýaqytsha faıldary qaı."
 
-msgid "Quit the External Applications Before Quit CherryTree."
-msgstr "CherryTree shyǵatyn esikti aldynda syrtqy qoldanbany jabyńyz."
+msgid "Quit the External Applications Before Quit Morello."
+msgstr "Morello shyǵatyn esikti aldynda syrtqy qoldanbany jabyńyz."
 
 msgid "Did you Quit the External Applications?"
 msgstr "Siz syrtqy qoldanba bitirdińiz be?"
@@ -1227,26 +1346,12 @@ msgstr "Saqtaý mümkin emes: \"%s\" tek oqýğa arnaldğan"
 msgid "The Document was Reloaded After External Update to CT* File."
 msgstr "Qujat basqa baǵdarlama jańartqannan keıin qaıta júkteldi"
 
-msgid "Copy Selection or All"
-msgstr "Bólektelgen nemese barlyǵyn kóshirý"
+#, c-format
+msgid "Move to '%s'"
+msgstr ""
 
-msgid "Paste"
-msgstr "Kiristirý"
-
-msgid "Menu"
-msgstr "Mázir"
-
-msgid "Remove from list"
-msgstr "Áńgimeden alystap ketý"
-
-msgid "No recent documents"
-msgstr "Sońǵy qujattar joq"
-
-msgid "Bookmarks"
-msgstr "Betbelgiler"
-
-msgid "No bookmarks"
-msgstr "Betbelgiler joq"
+msgid "Toolbar"
+msgstr "Qural-saımandar paneli"
 
 msgid "_File"
 msgstr "Faıl"
@@ -1272,9 +1377,6 @@ msgstr "Izdestirý"
 msgid "_View"
 msgstr "Túr"
 
-msgid "_Bookmarks"
-msgstr "Betbelgiler"
-
 msgid "_Help"
 msgstr "Málimet"
 
@@ -1284,11 +1386,11 @@ msgstr "_Kún butaǵyn kiristirý"
 msgid "Node _Move"
 msgstr "Oryn almasý..."
 
+msgid "Password _Protection"
+msgstr ""
+
 msgid "Nod_es Sort"
 msgstr "Suryptalý..."
-
-msgid "B_ookmarks"
-msgstr "Betbelgiler"
 
 msgid "_Import"
 msgstr "Import..."
@@ -1301,6 +1403,15 @@ msgstr "Teńshelim..."
 
 msgid "_Recent Documents"
 msgstr "Áńgime... "
+
+msgid "Open a Recent Morello Document"
+msgstr ""
+"Áńgime...\n"
+"\n"
+"Mynda shaqyryńyz, úshin qandaı bolǵan \n"
+"isiniń buryn ashylǵan qujattaryna qaraý.\n"
+"Da Morello jaqynda ashylǵan qujattar\n"
+"áńgimeden alystap ketýge bolady"
 
 msgid "C_hange Case"
 msgstr "Regıstrdi ózgertý"
@@ -1329,11 +1440,14 @@ msgstr "Almastyrylý..."
 msgid "Ro_w"
 msgstr "Jol"
 
+msgid "Co_lumn"
+msgstr ""
+
+msgid "_Row"
+msgstr ""
+
 msgid "_Table"
 msgstr "Keste"
-
-msgid "_CodeBox"
-msgstr "CodeBox"
 
 msgid "File"
 msgstr "Faıl"
@@ -1341,29 +1455,20 @@ msgstr "Faıl"
 msgid "_New Instance..."
 msgstr "Qurý..."
 
-msgid "Start a New Instance of CherryTree"
+msgid "Start a New Instance of Morello"
 msgstr ""
 "Qurý...\n"
 "\n"
-"CherryTree jańa dana qurý"
+"Morello jańa dana qurý"
 
 msgid "_Open File..."
 msgstr "Ashylý..."
 
-msgid "Open a CherryTree File"
+msgid "Open a Morello File"
 msgstr ""
 "Ashylý...\n"
 "\n"
-"CherryTree bar fail ashylý"
-
-msgid "Open Fo_lder..."
-msgstr "Ashylý..."
-
-msgid "Open a CherryTree Folder"
-msgstr ""
-"Ashylý...\n"
-"\n"
-"Bar CherryTree qaltasyn ashyńyz"
+"Morello bar fail ashylý"
 
 msgid "_Save"
 msgstr "Saqtalý"
@@ -1442,10 +1547,10 @@ msgstr ""
 "\n"
 "Qujat jolyn almasý býferine kóshirý"
 
-msgid "E_xit CherryTree"
+msgid "_Quit"
 msgstr "Shyǵý"
 
-msgid "Exit from CherryTree"
+msgid "Quit the Application"
 msgstr ""
 "Shyǵý\n"
 "\n"
@@ -1501,9 +1606,6 @@ msgstr ""
 "\n"
 "Qujatqa keste ústemelený"
 
-msgid "Insert _CodeBox..."
-msgstr "CodeBox"
-
 msgid "Insert _File..."
 msgstr "Faıl"
 
@@ -1540,6 +1642,18 @@ msgstr ""
 "árili-berili siltemeni paıdalansyn, \"keste 7 qara\" sondaı. \n"
 "Eger ishindegi basqa jerge oryn aýystyrsa zákirge silteme \n"
 "avtomatty túrde jańartylady"
+
+msgid "New _Drawing Canvas"
+msgstr ""
+
+msgid "Create a New Drawing Canvas"
+msgstr ""
+
+msgid "Canvas _Editing Mode"
+msgstr ""
+
+msgid "Toggle Canvas Editing Mode On/Off"
+msgstr ""
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Mazmuny..."
@@ -1578,17 +1692,14 @@ msgstr ""
 "quqyq, taýar tańbasy, azatjoldy nyshan jáne taǵy basqalar.\n"
 "Baǵdarlama parametrlerinde tańbalardy qosýǵa nemese ózgertýge bolady"
 
-msgid "Insert _Horizontal Rule"
-msgstr "Syzyq"
-
-msgid "Insert Horizontal Rule"
+msgid "Insert _Emoji..."
 msgstr ""
-"Syzyq\n"
-"\n"
-"Qujatqa kóldeneń bólý syzyǵyn salyńyz.\n"
-"\n"
-"Kóldeneń bólý syzyǵy bolady\n"
-"baǵdarlama parametrlerinde teńsheý"
+
+msgid "Insert Horizontal _Line"
+msgstr ""
+
+msgid "Insert Horizontal Line"
+msgstr ""
 
 msgid "_Lower Case of Selection/Word"
 msgstr "kishi"
@@ -1616,6 +1727,21 @@ msgstr ""
 "ózgertý\n"
 "\n"
 "Áribi bári erekshelengen túrlendirý mátin kishi nemese Tirkeý qaǵazysy"
+
+msgid "Cu_t"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "_Copy"
+msgstr ""
+
+msgid "_Paste"
+msgstr ""
+
+msgid "Paste"
+msgstr "Kiristirý"
 
 msgid "Cu_t as Plain Text"
 msgstr "Mátin qıý"
@@ -1887,6 +2013,24 @@ msgstr ""
 "\n"
 "Ósý boıymen kesteniń joly bári suryptalý"
 
+msgid "Cell Align H. _Left"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Left"
+msgstr ""
+
+msgid "Cell Align H. _Center"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Center"
+msgstr ""
+
+msgid "Cell Align H. _Right"
+msgstr ""
+
+msgid "Align Current Cell Content Horizontally Right"
+msgstr ""
+
 msgid "_Edit Table Properties..."
 msgstr "Kesteniń qasıeti..."
 
@@ -1904,117 +2048,6 @@ msgstr ""
 "Kesteniń eksporty\n"
 "\n"
 "CSV faılǵa kesteniń derekteri eksporttalý"
-
-msgid "Change CodeBox _Properties..."
-msgstr "CodeBox qasıet..."
-
-msgid "Edit the Properties of the CodeBox"
-msgstr ""
-"CodeBox qasıet...\n"
-"\n"
-"Qasıet CodeBox ózgertý"
-
-msgid "CodeBox _Load From Text File..."
-msgstr "CodeBox júktelý..."
-
-msgid "Load the CodeBox Content From a Text File"
-msgstr ""
-"CodeBox júktelý...\n"
-"\n"
-"CodeBox mátindik faıldan baǵdarlama kodty júktelý"
-
-msgid "CodeBox _Save To Text File..."
-msgstr "Saqtalý CodeBox..."
-
-msgid "Save the CodeBox Content To a Text File"
-msgstr ""
-"Saqtalý CodeBox...\n"
-"\n"
-"Ishindegi CodeBox mátindik faılǵa saqtalý"
-
-msgid "C_ut CodeBox"
-msgstr "CodeBox qıý"
-
-msgid "Cut the Selected CodeBox"
-msgstr ""
-"CodeBox қию\n"
-"\n"
-"CodeBox almasý býferine qıý"
-
-msgid "_Copy CodeBox"
-msgstr "CodeBox kóshirip alý"
-
-msgid "Copy the Selected CodeBox"
-msgstr ""
-"CodeBox kóshirip alý\n"
-"\n"
-"CodeBox almasý býferine kóshirip alý"
-
-msgid "_Copy CodeBox Content"
-msgstr "Codebox mazmunyn kóshirý"
-
-msgid "Copy the Content of the Selected CodeBox"
-msgstr ""
-"Codebox mazmunyn kóshirý\n"
-"\n"
-"Codebox mazmunyn almasý býferine kóshirý"
-
-msgid "_Delete CodeBox"
-msgstr "CodeBox alystap ketý"
-
-msgid "Delete the Selected CodeBox"
-msgstr ""
-"CodeBox alystap ketý\n"
-"\n"
-"CodeBox qujattan alystap ketý"
-
-msgid "Delete CodeBox _Keep Content"
-msgstr "CodeBox alystap ketý..."
-
-msgid "Delete the Selected CodeBox But Keep Its Content"
-msgstr ""
-"CodeBox alystap ketý..\n"
-"\n"
-"Saqtaýy bar CodeBox ishindegi alystap ketý.\n"
-"\n"
-"CodeBox júksaýyt ǵana alystaıdy, al CodeBox \n"
-"ustalatyn mátin qujatqa qystyrylady"
-
-msgid "Increase CodeBox Width"
-msgstr "Endi úlkeıtý"
-
-msgid "Increase the Width of the CodeBox"
-msgstr ""
-"Endi úlkeıtý\n"
-"\n"
-"CodeBox endi úlkeıtý"
-
-msgid "Decrease CodeBox Width"
-msgstr "Endi azaıý"
-
-msgid "Decrease the Width of the CodeBox"
-msgstr ""
-"Endi azaıý\n"
-"\n"
-"CodeBox еndi azaıý"
-
-msgid "Increase CodeBox Height"
-msgstr "Bıiktikti úlkeıtý"
-
-msgid "Increase the Height of the CodeBox"
-msgstr ""
-"Bıiktikti úlkeıtý\n"
-"\n"
-"CodeBox bıiktikti úlkeıtý"
-
-msgid "Decrease CodeBox Height"
-msgstr "Bıiktikti azaıý"
-
-msgid "Decrease the Height of the CodeBox"
-msgstr ""
-"Bıiktikti azaıý\n"
-"\n"
-"CodeBox bıiktikti azaıý"
 
 msgid "Format"
 msgstr "Pishim"
@@ -2042,6 +2075,12 @@ msgstr ""
 "Pishimdi tazalaný\n"
 "\n"
 "Erekshelengen mátinnen qalyptaýy alystap ketý"
+
+msgid "Highlight as _Code..."
+msgstr ""
+
+msgid "Color the Selected Text as Code"
+msgstr ""
 
 msgid "Text _Color Foreground"
 msgstr "Mátin"
@@ -2320,58 +2359,26 @@ msgstr "Emle"
 msgid "Toggle Enable/Disable Spell Check"
 msgstr "Orfografıany tekserýdi qosyp, óshirý"
 
-msgid "Enable/Disable _VIM Mode"
-msgstr "VIM rejımi"
-
-msgid "Toggle Enable/Disable VIM Mode"
-msgstr "VIM rejımin qosý / óshirý"
-
-msgid "Stri_p Trailing Spaces"
-msgstr "Bos oryn alystap ketý"
-
-msgid "Strip Trailing Spaces"
-msgstr ""
-"Bos oryn alystap ketý\n"
-"\n"
-"Artyq bos oryndar joldardyń sońynda alystap ketý"
-
-msgid "_Replace Tabs with Spaces"
-msgstr "Tabýlásıany aýystyrý"
-
-msgid "Replace Tabs with Spaces"
-msgstr ""
-"Tabýlásıany aýystyrý\n"
-"\n"
-"Tabýlásıany bos oryndarmen aýystyrý"
-
 msgid "_Command Palette..."
 msgstr "Pármen..."
 
-msgid "Command Palette"
+msgid "Allow/Deny _AI Agent Access"
 msgstr ""
-"Pármen...\n"
-"\n"
-"Oryndaý súısinemin \n"
-"\"Faıl\\Teńshelim...\\Ystyq perneler\""
 
-msgid "_Execute Code All"
-msgstr "Barlyǵyn oryndańyz..."
-
-msgid "Execute All Code in CodeBox or Node"
+msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr ""
-"Barlyǵyn oryndańyz...\n"
-"\n"
-"Codebox nemese fılıaldan barlyq kodty oryndańyz\n"
-"aýdarmashynyń nemese kompılátordyń kómegimen"
 
-msgid "E_xecute Code Line or Selection"
-msgstr "Kodty oryndaý..."
-
-msgid "Execute Code from Current Line or Selected Text"
+msgid "OCR All _Images"
 msgstr ""
-"Kodty oryndaý...\n"
-"\n"
-"Aǵymdaǵy joldan nemese tańdalǵan mátinnen kodty oryndańyz"
+
+msgid "Run OCR on All Images Without OCR Text"
+msgstr ""
+
+msgid "_Re-OCR All Images"
+msgstr ""
+
+msgid "Re-run OCR on All Images"
+msgstr ""
 
 msgid "Tree"
 msgstr "Aǵash"
@@ -2430,15 +2437,6 @@ msgstr ""
 "\n"
 "Kóshirilip alynsyn jáne butaq birge enshiles ústemelený"
 
-msgid "_Create Shared Node"
-msgstr "Ortaq fılıal qurý"
-
-msgid "Create a New Node Sharing the Same Data of the Selected Node"
-msgstr ""
-"Jalpy tarmaq\n"
-"\n"
-"Tańdalǵan butaqtardy paıdalanyp jalpy tarmaq jasaıdy"
-
 msgid "Copy Node and S_ubnodes"
 msgstr "Qyzdarmen kóshirý"
 
@@ -2485,35 +2483,6 @@ msgstr ""
 "Eger búgingi kúnimen butaqta bolsa, onda butaq, \n"
 "qosylmaǵanynda emes, belsendi bolǵanynda"
 
-msgid "Insert T_omorrow's Node Under Tree Root"
-msgstr "Erteńgi butaqty tamyrǵa salyńyz..."
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Tree Root"
-msgstr ""
-"Butaqty tamyrǵa salyńyz...\n"
-"\n"
-"Aǵashtyń tamyryna Jyl/Aı/Kún ıerarhıasy bar erteńgi kúnge arnalǵan butaqty "
-"salyńyz.\n"
-"\n"
-"Eger erteńgi kúnimen butaqta bolsa, onda butaq, \n"
-"qosylmaǵanynda emes, belsendi bolǵanynda"
-
-msgid "Insert Tomorro_w's Node Under Selected Node"
-msgstr "Keıin erteńgi butaqty salyńyz..."
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Tomorrow Under the Selected "
-"Node"
-msgstr ""
-"Keıin butaqty salyńyz...\n"
-"\n"
-"Bólektelgennen keıin jyl/Aı/Kún ıerarhıasy bar erteńgi kúnge arnalǵan "
-"tarmaqty salyńyz.\n"
-"\n"
-"Eger erteńgi kúnimen butaqta bolsa, onda butaq, \n"
-"qosylmaǵanynda emes, belsendi bolǵanynda"
-
 msgid "C_hange Node Properties..."
 msgstr "Qasıet taral..."
 
@@ -2532,6 +2501,30 @@ msgstr ""
 "\n"
 "Qalyptaýdan qujattyń mátini qorǵansyn jáne redaksıalaý"
 
+msgid "_Password Protect Subtree..."
+msgstr ""
+
+msgid "Encrypt the Selected Node and its Subnodes with a Password"
+msgstr ""
+
+msgid "Chan_ge Subtree Password..."
+msgstr ""
+
+msgid "Change the Password of the Selected Password Protected Area"
+msgstr ""
+
+msgid "Remo_ve Password Protection..."
+msgstr ""
+
+msgid "Remove the Password Protection from the Selected Area"
+msgstr ""
+
+msgid "_Lock Protected Areas"
+msgstr ""
+
+msgid "Lock Every Unlocked Password Protected Area Now"
+msgstr ""
+
 msgid "Cop_y Link to Node"
 msgstr "Siltemeni kóshirip alý"
 
@@ -2541,38 +2534,11 @@ msgstr ""
 "\n"
 "Almasý býferine butaqqa siltemeni kóshirip alý"
 
-msgid "Children _Inherit Syntax"
-msgstr "Sıntaksıs mura etý"
-
-msgid ""
-"Change the Selected Node's Children Syntax Highlighting to the Parent's "
-"Syntax Highlighting"
+msgid "_Browse Tags..."
 msgstr ""
-"Sıntaksıs mura etý\n"
-"\n"
-"Ata-ana butaǵy bar sıntaksıstiń kómeski \n"
-"jaryǵyn túrdi sınhronızasıalaný"
 
-msgid "_Handle Bookmarks..."
-msgstr "Betbelgilermen basqarý"
-
-msgid "Add to Boo_kmarks"
-msgstr "Betbelgide qosylý"
-
-msgid "Add the Current Node to the Bookmarks List"
+msgid "Browse the Tags and the Nodes That Have Them"
 msgstr ""
-"Betbelgide qosylý\n"
-"\n"
-"Betbelgilerdi tizbege butaq qosylý"
-
-msgid "Remove from Boo_kmarks"
-msgstr "Betbelgilerden alystap ketý"
-
-msgid "Remove the Current Node from the Bookmarks List"
-msgstr ""
-"Betbelgilerden alystap ketý\n"
-"\n"
-"Betbelgilerdi tizbeden butaq alystap ketý"
 
 msgid "E_xpand All Nodes"
 msgstr "Jazylý..."
@@ -2689,12 +2655,6 @@ msgstr "Tabylý/Almastyrylý"
 msgid "_Quick Node Selection..."
 msgstr "Jyldam izdeý..."
 
-msgid "Quick Node Selection"
-msgstr ""
-"Jyldam izdeý...Найти в именах ветвей и тегах\n"
-"\n"
-"Tarmaqtardaǵy mátindi nemese basqa mazmundy jyldam izdeý"
-
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Butaq atymen jáne tegter"
 
@@ -2802,24 +2762,11 @@ msgstr ""
 "sholýshysy, jáne onyń butaqtary boıymen \n"
 "tez oryn aýystyrý"
 
-msgid "Show/Hide Te_rminal"
-msgstr "Терминал"
-
-msgid "Toggle Show/Hide Terminal"
+msgid "Show/Hide _Timeline Panel"
 msgstr ""
-"Терминал\n"
-"\n"
-"Termınaldy kórsetý/jasyrý"
 
-msgid "Toggle Focus Terminal/Te_xt"
-msgstr "Fokýs aýdarý..."
-
-msgid "Toggle Focus Between Terminal and Text"
+msgid "Toggle Show/Hide Timeline Panel"
 msgstr ""
-"Fokýs aýdarý...\n"
-"\n"
-"Aǵashtyń sholýshysynyń aralyǵynda \n"
-"fokýs aýdarsyn jáne Mátindik redaktormen"
 
 msgid "Show/Hide _Menubar"
 msgstr "Basty mázir"
@@ -2866,15 +2813,6 @@ msgstr ""
 "Kórsetý/Jasyrý baılanys jelisi baratyn\n"
 "ata-analar atynan butaqtary enshiles"
 
-msgid "Show/Hide Node Name _Header"
-msgstr "Taqyryp"
-
-msgid "Toggle Show/Hide Node Name Header"
-msgstr ""
-"Taqyryp\n"
-"\n"
-"Kórsetý/Jasyryný taqyryp mátindik redaktorda taral"
-
 msgid "Toggle _Focus Tree/Text"
 msgstr "Fokýs aýdarý..."
 
@@ -2903,24 +2841,6 @@ msgstr ""
 "\n"
 "Qural - ólshemdi azaıý belgishelerin paneliniń saımandar"
 
-msgid "More Last _Visited Nodes on Node Name Header"
-msgstr "Taqyrypqa qosý"
-
-msgid "Increase the Number of Last Visited Nodes on Node Name Header"
-msgstr ""
-"Taqyrypqa qosý\n"
-"\n"
-"Taqyrypqa sońǵy kirgen fılıaldyń aty bar batyrmany qosyńyz"
-
-msgid "L_ess Last Visited Nodes on Node Name Header"
-msgstr "Taqyryptan joıý"
-
-msgid "Decrease the Number of Last Visited Nodes on Node Name Header"
-msgstr ""
-"Taqyryptan joıý\n"
-"\n"
-"Taqyrypta sońǵy kirgen fılıaldyń aty bar túımeni joıyńyz"
-
 msgid "Full Screen _On/Off"
 msgstr "Ekran tart"
 
@@ -2930,62 +2850,17 @@ msgstr ""
 "\n"
 "Tolyq ekrandy qaraý"
 
-msgid "_Always On Top On/Off"
-msgstr "Árqashan joǵarydan"
-
-msgid "Always On Top On/Off"
-msgstr ""
-"Árqashan joǵarydan\n"
-"\n"
-"CherryTree terezesin basqalardyń ústine bekitińiz"
-
-msgid "Disable Menubar i_n Titlebar"
-msgstr "Basty mázir..."
-
-msgid "Do Not Place the Menubar in the Titlebar"
-msgstr ""
-"Basty mázir...\n"
-"\n"
-"Negizgi mázir jolaǵyn tereze taqyrybynyń astyna jyljytyńyz"
-
-msgid "Enable Menubar i_n Titlebar"
-msgstr "Basty mázir..."
-
-msgid "Place the Menubar in the Titlebar"
-msgstr ""
-"Basty mázir...\n"
-"\n"
-"Negizgi mázir jolaǵyn tereze taqyrybyna jyljytyńyz"
-
 msgid "Import"
 msgstr "Import"
 
-msgid "From _CherryTree File"
-msgstr "Faıl CherryTree"
+msgid "From _Morello File"
+msgstr "Faıl Morello"
 
-msgid "Add Nodes of a CherryTree File to the Current Tree"
+msgid "Add Nodes of a Morello File to the Current Tree"
 msgstr ""
-"Faıl CherryTree derekterin ımport\n"
+"Faıl Morello derekterin ımport\n"
 "\n"
-"Faıl CherryTree syrtqy derekterin bolyp shyǵý"
-
-msgid "From _CherryTree Folder"
-msgstr "CherryTree qaltasynan"
-
-msgid "Add Nodes of a CherryTree Folder to the Current Tree"
-msgstr ""
-"CherryTree qaltasynan derekterdi ımporttaý\n"
-"\n"
-"CherryTree qaltasynan syrtqy derekterdi alyńyz"
-
-msgid "From _Indented List File"
-msgstr "Faıldar tiziminen"
-
-msgid "Add Nodes from an Indented List File to the Current Tree"
-msgstr ""
-"Faıldar tiziminen derekterdi ımporttaý\n"
-"\n"
-"Faıldar tiziminen syrtqy derekterdi alyńyz"
+"Faıl Morello syrtqy derekterin bolyp shyǵý"
 
 msgid "From _Plain Text File"
 msgstr "Mátindik faıldan"
@@ -3041,87 +2916,6 @@ msgstr ""
 "\n"
 "Markdown muqabadan syrtqy derekteri faıldarmen bolyp shyǵý"
 
-msgid "From _Gnote Folder"
-msgstr "Gnote"
-
-msgid "Add Nodes of a Gnote Folder to the Current Tree"
-msgstr ""
-"Gnote derekterin ımport\n"
-"\n"
-"Muqaba Gnote syrtqy derekterin bolyp shyǵý"
-
-msgid "From _KeepNote Folder"
-msgstr "KeepNote"
-
-msgid "Add Nodes of a KeepNote Folder to the Current Tree"
-msgstr ""
-"KeepNote derekterin ımport\n"
-"\n"
-"Muqaba KeepNote syrtqy derekterin bolyp shyǵý"
-
-msgid "From _Leo File"
-msgstr "Leo"
-
-msgid "Add Nodes of a Leo File to the Current Tree"
-msgstr ""
-"Leo derekterin ımport\n"
-"\n"
-"Faıl Leo syrtqy derekterin bolyp shyǵý"
-
-msgid "From _Mempad File"
-msgstr "Faıl Mempad"
-
-msgid "Add Nodes of a Mempad File to the Current Tree"
-msgstr ""
-"Mempad derekterin ımport\n"
-"\n"
-"Faıl Mempad syrtqy derekterin bolyp shyǵý"
-
-msgid "From _NoteCase HTML File"
-msgstr "NoteCase HTML faıldan"
-
-msgid "Add Nodes of a NoteCase HTML File to the Current Tree"
-msgstr ""
-"NoteCase HTML faıldan derekterin ımport\n"
-"\n"
-"NoteCase HTML faıldan syrtqy derekterin bolyp shyǵý"
-
-msgid "From _RedNotebook HTML File"
-msgstr "RedNotebook HTML"
-
-msgid "Add Nodes of a RedNotebook HTML file to the Current Tree"
-msgstr ""
-"RedNotebook HTML derekterin ımport\n"
-"\n"
-"Faıl RedNotebook HTML syrtqy derekterin bolyp shyǵý"
-
-msgid "From T_omboy Folder"
-msgstr "Tomboy"
-
-msgid "Add Nodes of a Tomboy Folder to the Current Tree"
-msgstr ""
-"Tomboy derekterin ımport\n"
-"\n"
-"Muqaba Tomboy syrtqy derekterin bolyp shyǵý"
-
-msgid "From T_reepad Lite File"
-msgstr "Treepad"
-
-msgid "Add Nodes of a Treepad Lite File to the Current Tree"
-msgstr ""
-"Treepad derekterin ımport\n"
-"\n"
-"Файл Treepad syrtqy derekterin bolyp shyǵý"
-
-msgid "From _Zim Folder"
-msgstr "Zim"
-
-msgid "Add Nodes of a Zim Folder to the Current Tree"
-msgstr ""
-"Zim derekterin ımport\n"
-"\n"
-"Мұқаба Zim syrtqy derekterin bolyp shyǵý"
-
 msgid "Export"
 msgstr "Eksport"
 
@@ -3155,15 +2949,11 @@ msgstr ""
 "TXT faılǵa túrlendirý: tańdalǵan mátin úzindi, \n"
 "butaq, butaǵy enshiles nemese aǵash bári tolyǵymen"
 
-msgid "_Export To CherryTree"
-msgstr "CherryTree qujatqa túrlendirý"
+msgid "_Export To Morello"
+msgstr "Morello qujatqa túrlendirý"
 
-msgid "Export To CherryTree File or Folder"
+msgid "Export To a Morello File"
 msgstr ""
-"CherryTree qujatqa túrlendirý\n"
-"\n"
-"CherryTree faılǵa túrlendirý: tańdalǵan mátin úzindi, \n"
-"butaq, butaǵy enshiles nemese aǵash bári tolyǵymen"
 
 msgid "Help"
 msgstr "Málimet"
@@ -3180,44 +2970,38 @@ msgstr ""
 msgid "_Website"
 msgstr "Vebsaıt"
 
-msgid "Visit CherryTree's Website"
+msgid "Visit Morello's Website"
 msgstr ""
 "Vebsaıt\n"
 "\n"
-"CherryTree veb saıtyna kirińiz"
+"Morello veb saıtyna kirińiz"
 
 msgid "_Source Code"
 msgstr "Bastapqy kod"
 
-msgid "Browse CherryTree's Source Code Online"
+msgid "Browse Morello's Source Code Online"
 msgstr ""
 "Bastapqy kod\n"
 "\n"
-"CherryTree bastapqy kodyn onlaın kórý"
+"Morello bastapqy kodyn onlaın kórý"
 
 msgid "_Report a Bug"
 msgstr "Qate týraly habarlaý"
 
-msgid "Report a Bug in CherryTree"
+msgid "Report a Bug in Morello"
 msgstr ""
 "Qate týraly habarlaý\n"
 "\n"
-"CherryTree - de-kate turaly habarlaý"
-
-msgid "_Donate"
-msgstr "_Qaırymdylyq"
-
-msgid "Donate to Support CherryTree"
-msgstr "CherryTree qoldaýyna qaırymdylyq jasańyz"
+"Morello - de-kate turaly habarlaý"
 
 msgid "Online _Manual"
 msgstr "Ǵalamtorda málimet"
 
-msgid "CherryTree's Online Manual"
+msgid "Morello's Online Manual"
 msgstr ""
 "Ǵalamtorda málimet\n"
 "\n"
-"CherryTree boıymen málimettiń onlaınynyń kórsetý"
+"Morello boıymen málimettiń onlaınynyń kórsetý"
 
 msgid "_About"
 msgstr "Baǵdarlama týraly..."
@@ -3375,14 +3159,8 @@ msgstr ""
 "\n"
 "PNG pishimde beıneni saqtalý"
 
-msgid "_Edit Image..."
-msgstr "Beıneniń qasıeti..."
-
-msgid "Edit the Selected Image"
+msgid "Image _Properties..."
 msgstr ""
-"Beıneniń qasıeti...\n"
-"\n"
-"Beıneniń qasıetin ózgertý: en, bıiktik jáne burylys"
 
 msgid "C_ut Image"
 msgstr "Beıne qıý"
@@ -3429,14 +3207,11 @@ msgstr ""
 "\n"
 "Siltemesin beınege qatysty tazalaný"
 
-msgid "Show/Hide _CherryTree"
-msgstr "CherryTree ashylý"
-
-msgid "Toggle Show/Hide CherryTree"
+msgid "_OCR This Image"
 msgstr ""
-"CherryTree ashylý\n"
-"\n"
-"CherryTree aktıvtendirý"
+
+msgid "Run OCR on This Image"
+msgstr ""
 
 msgid "Edit the Underlying Link"
 msgstr ""
@@ -3477,15 +3252,6 @@ msgstr ""
 "\n"
 "Siltemeni alystaıdy jáne qujattan mátin"
 
-msgid "English"
-msgstr "Aǵylshyn"
-
-msgid "Text and Code"
-msgstr "Mátin jáne kod"
-
-msgid "Plain Text and Code"
-msgstr "Kádimgi mátin jáne kod"
-
 msgid "Tree Explorer"
 msgstr "Aǵashtyń sholýshysy"
 
@@ -3495,11 +3261,11 @@ msgstr "Taqyryp"
 msgid "Interface"
 msgstr "Interfeıs"
 
-msgid "Links"
-msgstr "Silteme"
+msgid "Menu Bar"
+msgstr ""
 
-msgid "Toolbar"
-msgstr "Qural-saımandar paneli"
+msgid "Context Menus"
+msgstr ""
 
 msgid "Keyboard Shortcuts"
 msgstr "Ystyq perneler"
@@ -3507,98 +3273,318 @@ msgstr "Ystyq perneler"
 msgid "Miscellaneous"
 msgstr "Ár túrli"
 
-msgid "Monospace"
-msgstr "Birkelki mátin"
+msgid "Timeline"
+msgstr ""
 
-msgid "Code Font"
-msgstr "Kodtyń mátini"
+msgid "This Change will have Effect Only After Restarting Morello."
+msgstr "Morello qaıta iske qosylǵannan keıin ózgerister kúshine enedi."
 
-msgid "Terminal Font"
-msgstr "Termınal mátini"
+msgid "Spell Check"
+msgstr "Emle"
 
-msgid "Tree Font"
-msgstr "Aǵashtyń mátini"
+msgid "Enable Spell Check"
+msgstr "Orfografıany tekserý"
+
+msgid "Spell Check Language"
+msgstr "Sózdik:"
+
+msgid "There is no dictionary installed in this computer."
+msgstr ""
+
+msgid "Timestamp Format"
+msgstr "Kúniniń pishimi"
 
 msgid "Reset to Default"
 msgstr "Úndemeý boıynshaǵa maǵyna"
 
-msgid "Fonts"
-msgstr "Qaripter"
+msgid "Files and Links"
+msgstr ""
 
-msgid "Enable Word Count in Statusbar"
-msgstr "Sózderdi qalyp-jaǵdaı jolynda san"
+msgid "Embedded File Size Limit"
+msgstr ""
 
-msgid "Show the Document Directory in the Window Title"
-msgstr "Basty terezeni taqyrypta faılǵa jol"
-
-msgid "Show the Full Path in the Node Name Header"
-msgstr "Taqyrypta jol taral"
-
-msgid "Dedicated Bookmarks Menu in Menubar"
-msgstr "Betbelgilerdi basty mázirde tizbe"
-
-msgid "Menubar in Titlebar"
-msgstr "Taqyryp jolaǵyndaǵy negizgi mázir"
-
-msgid "Toolbar Icons Size"
-msgstr "Quraldar taqtasyndaǵy belgishelerdiń ólshemi"
-
-msgid "Last Visited Nodes on Node Name Header"
-msgstr "Sońǵy poseshennyeler taqyrypta taral"
-
-msgid "Scrollbar Slider Minimum Size (0 = System Default)"
-msgstr "Aınaldyrý jolaǵynyń mınımaldy ólshemi (0 = ádepki)"
-
-msgid "Scrollbar Overlays Text Editor"
-msgstr "Mátindik redaktordaǵy aınaldyrý jolaǵy"
-
-msgid "System Default"
-msgstr "Úndemeý boıynshaǵa"
-
-msgid "Yes"
-msgstr "Iá"
-
-msgid "No"
-msgstr "Joq"
-
-msgid "Enable Tooltips When Hovering"
-msgstr "Qalqymaly keńesterdi qosyńyz"
-
-msgid "Menus"
-msgstr "Mázir"
-
-msgid "Max Search Results per Page"
-msgstr "Bettegi izdeý nátıjeleriniń maksımaldy sany"
-
-msgid "Save Search/Replace History Between Sessions"
-msgstr "Sessıyalar arasyndağy izdeý/aýystyrý tarıhyn saqtaý"
-
-msgid "Enable Custom Web Link Clicked Action"
-msgstr "Veb-betke siltemeniń ashýynda"
-
-msgid "Enable Custom File Link Clicked Action"
-msgstr "Faılǵa siltemeniń ashýynda"
-
-msgid "Enable Custom Folder Link Clicked Action"
-msgstr "Muqabaǵa siltemeniń ashýynda"
-
-msgid "Custom Actions"
-msgstr "Is-áreket"
-
-msgid "Colors"
-msgstr "Túsken"
-
-msgid "Double Click for Link Action"
-msgstr "Silteme úshin eki ret basyńyz"
-
-msgid "Underline Links"
-msgstr "Silteme astyn syzý"
+msgid "MB"
+msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Faıldarǵa salystyrmaly joldardy paıdalansyn jáne muqabalarǵa"
 
-msgid "Anchor Size"
-msgstr "Zákirdiń belgishesin ólshem"
+msgid "Auto Replacement"
+msgstr ""
+
+msgid "Enable Smart Quotes Auto Replacement"
+msgstr "Tyrnaqshalardyń avtoalmastyrýy"
+
+msgid "Enable Symbol Auto Replacement"
+msgstr "Nyshandardy avtoalmastyrý"
+
+msgid "Supported Symbols Auto Replacements"
+msgstr "Qostalatyn nyshandar"
+
+msgid "Only at the Start of the Line"
+msgstr "Jol basynda ǵana"
+
+msgid "Default Text Nodes Icons"
+msgstr "Belgisheler"
+
+msgid "Use Different Cherries per Level"
+msgstr "Ár deńgeı úshin ár túrlisi shıeler"
+
+msgid "No Icon"
+msgstr "Belgishesiz"
+
+msgid "Fonts"
+msgstr "Qaripter"
+
+msgid "Monospace"
+msgstr "Birkelki mátin"
+
+msgid "Toolbar Icons Size"
+msgstr "Quraldar taqtasyndaǵy belgishelerdiń ólshemi"
+
+msgid "Saving"
+msgstr "Saqtaý"
+
+msgid "Autosave Every"
+msgstr "Avtosaqtaý ár"
+
+msgid "Minutes"
+msgstr "mınýttar"
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
+msgstr ""
+
+msgid "Create a Backup Copy Before Saving"
+msgstr "Rezeretik kóshirme qurý"
+
+msgid "Number of Backups to Keep"
+msgstr "Rezeretik kóshirmelerdiń sany"
+
+msgid "Custom Backup Directory"
+msgstr "Rezeretik kóshirmeler úshin muqaba"
+
+msgid "Reload Document From Last Session"
+msgstr "Sońǵy ashylǵan qujatty júkteý"
+
+msgid "Ask Before AI Agents Delete"
+msgstr ""
+
+msgid "Enable Debug Log"
+msgstr "Saıdy paıdalansyn-faıl"
+
+#, c-format
+msgid "The log is written in %s"
+msgstr ""
+
+msgid "Language"
+msgstr "Tel"
+
+msgid "Arabic"
+msgstr "Arab tili"
+
+msgid "Armenian"
+msgstr "Armán"
+
+msgid "Bulgarian"
+msgstr "Bolgarlyq"
+
+msgid "Chinese Simplified"
+msgstr "Qytaı jeńildetilgeni"
+
+msgid "Chinese Traditional"
+msgstr "Qytaı (dástúrli)"
+
+msgid "Croatian"
+msgstr "Horvat"
+
+msgid "Czech"
+msgstr "Cheh"
+
+msgid "Dutch"
+msgstr "Golandıalyq"
+
+msgid "English"
+msgstr "Aǵylshyn"
+
+msgid "Persian"
+msgstr "Parsy"
+
+msgid "Finnish"
+msgstr "Fın"
+
+msgid "French"
+msgstr "Fransýz"
+
+msgid "German"
+msgstr "Nemis"
+
+msgid "Greek"
+msgstr "Grek"
+
+msgid "Hindi India"
+msgstr "Hındı (Úndistan)"
+
+msgid "Hungarian"
+msgstr "Vengr"
+
+msgid "Italian"
+msgstr "Italıalyq"
+
+msgid "Japanese"
+msgstr "Japon"
+
+msgid "Kazakh"
+msgstr "Qazaq"
+
+msgid "Kazakh (Latin)"
+msgstr "Qazaq (latyn)"
+
+msgid "Korean"
+msgstr "Káris"
+
+msgid "Lithuanian"
+msgstr "Lıtvalyq"
+
+msgid "Polish"
+msgstr "Polák"
+
+msgid "Portuguese"
+msgstr "Portýgal"
+
+msgid "Portuguese Brazil"
+msgstr "Portýgal (Brazılıa)"
+
+msgid "Romanian"
+msgstr "Rýmyn"
+
+msgid "Russian"
+msgstr "Orys"
+
+msgid "Slovak"
+msgstr "Slovak tili"
+
+msgid "Slovenian"
+msgstr "Slovenıa"
+
+msgid "Spanish"
+msgstr "Ispan"
+
+msgid "Swedish"
+msgstr "Shved"
+
+msgid "Tamil"
+msgstr "Tamil tili"
+
+msgid "Turkish"
+msgstr "Túrik"
+
+msgid "Ukrainian"
+msgstr "Ýkraına"
+
+msgid "System Default"
+msgstr "Úndemeý boıynshaǵa"
+
+msgid "Enable Timeline"
+msgstr ""
+
+msgid "Retention (days of use)"
+msgstr ""
+
+msgid ""
+"Entries are kept for this many days that Morello is actually used, not "
+"calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay cycles"
+msgstr ""
+
+msgid ""
+"Number of times to cycle between before/after states when replaying a "
+"timeline entry."
+msgstr ""
+
+msgid "Highlight Color"
+msgstr ""
+
+msgid "Show Node Icons"
+msgstr ""
+
+msgid "Show Visited Nodes"
+msgstr ""
+
+msgid ""
+"Opening a node adds it to the timeline, so that the timeline lists the nodes "
+"visited as well as the ones changed."
+msgstr ""
+
+msgid "Clear Timeline"
+msgstr ""
+
+msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Úndemeý boıynshaǵa maǵyna qalpyna keledi me?"
+
+msgid "Scalable Tags"
+msgstr "Masshtab jasalatyn tegter"
+
+msgid "Text Color Foreground"
+msgstr "Mátin"
+
+msgid "Text Color Background"
+msgstr "Fon"
+
+msgid "Small"
+msgstr "Usaq"
+
+msgid "Light Background, Dark Text"
+msgstr "Ashyq fondaǵy qarańǵy mátin"
+
+msgid "Dark Background, Light Text"
+msgstr "Qarańǵy fondaǵy ashyq má"
+
+msgid "Custom Background"
+msgstr "Fon"
+
+msgid "Selection Background"
+msgstr "Erekshelengen mátinniń fony"
+
+msgid "Selection Foreground"
+msgstr "Erekshelengen mátin"
+
+msgid "Page"
+msgstr ""
+
+msgid "Icon Theme"
+msgstr "Taqyryby"
+
+msgid "Set Light Theme Icons"
+msgstr "Jaryq belgisheleri"
+
+msgid "Set Dark Theme Icons"
+msgstr "Qara belgisheler"
+
+msgid "Set Default Icons"
+msgstr "Ádetti belgisheler"
+
+msgid "Edit Keyboard Shortcut"
+msgstr "Jańa tirkesim..."
+
+msgid "No Keyboard Shortcut"
+msgstr "Berilgen emes"
+
+msgid "Press the Keys"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
 
 msgid "Change Selected"
 msgstr "Perneler kombınasıasyn ózgertý"
@@ -3616,89 +3602,29 @@ msgstr "Osy tirkesim <b>' %s '</b> is-áreketti oryndaıdy"
 msgid "Do you want to steal the shortcut?"
 msgstr "Perneler kombınasıasyn qaıta anyqtaıdy ma?"
 
-msgid "Edit Keyboard Shortcut"
-msgstr "Jańa tirkesim..."
+msgid "Split Toolbar"
+msgstr "Bólgish"
 
-msgid "No Keyboard Shortcut"
-msgstr "Berilgen emes"
+msgid "Open a Document"
+msgstr ""
 
-msgid "Autosave on Quit"
-msgstr "Jabýda saqtalý"
+msgid "New Submenu..."
+msgstr ""
 
-msgid "Create a Backup Copy Before Saving"
-msgstr "Rezeretik kóshirme qurý"
+msgid "Move to Parent..."
+msgstr ""
 
-msgid "Number of Backups to Keep"
-msgstr "Rezeretik kóshirmelerdiń sany"
+msgid "Select Element to Add"
+msgstr "Jıi paıdalanylatyn pármender"
 
-msgid "Custom Backup Directory"
-msgstr "Rezeretik kóshirmeler úshin muqaba"
+msgid "Submenu Name"
+msgstr ""
 
-msgid "Select Folder..."
-msgstr "Qaltany tańdaý..."
+msgid "Select the Target Parent Node"
+msgstr ""
 
-msgid "Multiple Files Storage, Use Embedded File Name On Disk"
-msgstr "Birneshe faıldy saqtaý, dıskidegi kiristirilgen faıl ataýyn paıdalaný"
-
-msgid "Saving"
-msgstr "Saqtaý"
-
-msgid "Automatically Check for Newer Version"
-msgstr "Jańarýlardy bar bolý tekserý"
-
-msgid "Reload Document From Last Session"
-msgstr "Sońǵy ashylǵan qujatty júkteý"
-
-msgid "Show Start Dialog When No Document Is Loaded"
-msgstr "Eshbir qujat jüktelmegende bastapqy daıalogty kórsetý"
-
-msgid "Reload After External Update to CT* File"
-msgstr "Qujat ózgeristen keıin qaıta júktelý"
-
-msgid "Enable Debug Log"
-msgstr "Saıdy paıdalansyn-faıl"
-
-msgid "Debug Log Directory"
-msgstr "Tańdaý... "
-
-msgid "Enable System Tray Docking"
-msgstr "CherryTree málimdemelerdiń tóńirekteridegin belgisheni beıneleý"
-
-msgid "Start Minimized in the System Tray"
-msgstr "CherryTree málimdemelerdiń tóńirekteridegi starttan keıin burylý"
-
-msgid "System Tray"
-msgstr "Esepter jaqtaýy"
-
-msgid "Language"
-msgstr "Tel"
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Port"
-msgstr "Port"
-
-msgid "Username"
-msgstr "Logın"
-
-msgid "Password"
-msgstr "Qupıa Sóz"
-
-msgid "Proxy"
-msgstr "Proksı"
-
-msgid "Show White Spaces"
-msgstr "Bos oryndy beıneleý"
-
-msgid "Highlight Current Line"
-msgstr "Belsendi jol jaryq túsirý"
-
-msgid "Text Editor"
-msgstr "Mátindik redaktor"
-
-msgid "Internal Terminal Shell"
-msgstr "Kiristirilgen termınaldy paıdalanyńyz"
+msgid "The name of the node cannot have a comma or braces."
+msgstr ""
 
 msgid "Add"
 msgstr "Jıi paıdalanylatyn pármender qosylý"
@@ -3706,265 +3632,95 @@ msgstr "Jıi paıdalanylatyn pármender qosylý"
 msgid "Remove Selected"
 msgstr "Jıi paıdalanylatyn pármender alystap ketý"
 
-msgid "Command per Node/CodeBox Type"
-msgstr "Kompılátordyń/ınterpretatorynyń pármeni"
-
-msgid "Terminal Command"
-msgstr "Termınaldyń pármeni"
-
-msgid "Code Execution"
-msgstr "Kodtyń oryndaýy"
-
-msgid "Select Element to Add"
-msgstr "Jıi paıdalanylatyn pármender"
-
-msgid "Enable Spell Check"
-msgstr "Orfografıany tekserý"
-
-msgid "Spell Check Language"
-msgstr "Sózdik:"
-
-msgid "Expand CodeBoxes Automatically"
-msgstr "Ishindegi CodeBox boıymen ózdiginen tańdaý"
-
-msgid "CodeBoxes Have Toolbar"
-msgstr "Codebox ishindegi quraldar taqtasy"
-
-msgid "Threshold Number of Table Cells for Lightweight Interface"
-msgstr "Jeńil ınterfeıs úshin keste uıashyqtarynyń sany"
-
-msgid "Embedded File Icon Size"
-msgstr "Qystyrtylatyn faıldy belgisheniń ólshemi"
-
-msgid "Embedded File Size Limit (MB)"
-msgstr "Qystyrtylatyn faıl maksımal ólshem (МB)"
-
-msgid "Show File Name on Top of Embedded File Icon"
-msgstr "Belgisheniń ústinde faıl aty"
-
-msgid "Do Not Auto-Select Objects on Single Click"
-msgstr "Bir ret basqanda nysandardy avtomatty türde tańdamaý"
-
-msgid "Workaround for clipboard-related freezes on KDE 6 with Klipper"
+msgid "Move Menu Up"
 msgstr ""
-"KDE 6-da Klipper arqyly almasý buferine baılanysty toqtaýlardan arylý joly"
 
-msgid "Limit of Undoable Steps Per Node"
-msgstr "Toqtatýdyń operasıalaryn eń joǵary san"
+msgid "Move Menu Down"
+msgstr ""
 
-msgid "Auto Link CamelCase Text to Node With Same Name"
-msgstr "Camelcase мәтінін филиалға байланыстыру"
+msgid "Menu:"
+msgstr ""
 
-msgid "Auto Link URLs"
-msgstr "Avtomatty URL siltemeleri"
+msgid "Link"
+msgstr ""
 
-msgid "At Triple Click Select the Whole Paragraph"
-msgstr "Úsh eseli basýmen paragrafty ereksheleý"
+msgid "Table Cell"
+msgstr ""
 
-msgid "Enable Markdown Auto Replacement (Experimental)"
-msgstr "Markdown avtoalmastyrý qosý (Eksperımentaldi)"
+msgid "Image"
+msgstr ""
 
-msgid "Scale"
-msgstr "Ólshem"
+msgid "LaTeX"
+msgstr ""
 
-msgid "Italic"
-msgstr "Kýrsıv"
+msgid "Anchor"
+msgstr ""
 
-msgid "Underline"
-msgstr "Syzyp kórsetilgeni"
+msgid "Embedded File"
+msgstr ""
 
-msgid "Text Color Foreground"
-msgstr "Mátin"
+msgid "Protected"
+msgstr ""
 
-msgid "Text Color Background"
-msgstr "Fon"
+msgid "Invalid node."
+msgstr ""
 
-msgid "Small"
-msgstr "Usaq"
+msgid "Failed to read the content of the area."
+msgstr ""
 
-msgid "Scalable Tags"
-msgstr "Masshtab jasalatyn tegter"
+msgid "Failed to encrypt the content of the area."
+msgstr ""
 
-msgid "Chars for Bulleted List"
-msgstr "Tańbalanǵan tizim"
+msgid "Failed to derive the encryption key."
+msgstr ""
 
-msgid "Chars for Todo List"
-msgstr "Tapsyrmalar tizim"
+msgid "The area is not unlocked."
+msgstr ""
 
-msgid "Chars for Table Of Content"
-msgstr "Mazmun"
+msgid "Wrong Password"
+msgstr ""
 
-msgid "Chars for Smart Double Quotes"
-msgstr "Qosarlanǵan tyrnaqshalardyń avtoalmastyrýy úshin"
+msgid "Failed to restore the content of the area."
+msgstr ""
 
-msgid "Chars for Smart Single Quotes"
-msgstr "Tyrnaqshalardyń avtoalmastyrýy úshin"
+msgid "Canvas Editing Mode"
+msgstr ""
 
-msgid "Enable Smart Quotes Auto Replacement"
-msgstr "Tyrnaqshalardyń avtoalmastyrýy"
+msgid "Stop"
+msgstr ""
 
-msgid "Enable Symbol Auto Replacement"
-msgstr "Nyshandardy avtoalmastyrý"
+msgid "Word Count"
+msgstr "Sózder"
 
-msgid "Supported Symbols Auto Replacements"
-msgstr "Qostalatyn nyshandar"
+msgid "Date Created"
+msgstr "Jaratylǵan"
 
-msgid "Only at the Start of the Line"
-msgstr "Jol basynda ǵana"
+msgid "Date Modified"
+msgstr "Ózgertilgen"
 
-msgid "Tab Width"
-msgstr "Tabýlásıanyń eni"
+msgid "Subnodes"
+msgstr "Ishki tarmaqtar"
 
-msgid "Insert Spaces Instead of Tabs"
-msgstr "Tabýlásıa orynyna bos oryndar"
+msgid "Zoom"
+msgstr ""
 
-msgid "Use Line Wrapping"
-msgstr "Jol aýystyrylý"
+msgid ""
+"Open it in cherrytree-docmodel, choose File > Save As, and save it as "
+"SQLite, Not Protected (.ctbx)."
+msgstr ""
 
-msgid "Line Wrapping Indentation"
-msgstr "Joldardy sheginis"
+msgid "Morello does not open documents that are a folder with files."
+msgstr ""
 
-msgid "Enable Automatic Indentation"
-msgstr "Avtomatty sheginis"
+msgid ""
+"Morello does not open encrypted documents. It has password protected areas."
+msgstr ""
 
-msgid "Scroll Beyond Last Line"
-msgstr "Aınaldyrý joldyń syrtyna"
+msgid "Morello does not open XML documents."
+msgstr ""
 
-msgid "Cursor Blinking"
-msgstr "Jypylyqtaıtyn kýrsor"
-
-msgid "On"
-msgstr "Qosýly"
-
-msgid "Off"
-msgstr "Óshirýli"
-
-msgid "Text Margin: Left"
-msgstr "Mátin órisi: Sol jaqta"
-
-msgid "Right"
-msgstr "Oń jaqta"
-
-msgid "Vertical Space Around Lines"
-msgstr "Jolaralyq ınterval"
-
-msgid "Vertical Space in Wrapped Lines"
-msgstr "Joldardy tik sheginis"
-
-msgid "Timestamp Format"
-msgstr "Kúniniń pishimi"
-
-msgid "Horizontal Rule"
-msgstr "Gorızontal syzyq"
-
-msgid "Chars to Select at Double Click"
-msgstr "Mátindi eki ret túrtý arqyly bólekteńiz"
-
-msgid "Light Background, Dark Text"
-msgstr "Ashyq fondaǵy qarańǵy mátin"
-
-msgid "Dark Background, Light Text"
-msgstr "Qarańǵy fondaǵy ashyq má"
-
-msgid "Custom Background"
-msgstr "Fon"
-
-msgid "Text"
-msgstr "Mátin"
-
-msgid "Selection Background"
-msgstr "Erekshelengen mátinniń fony"
-
-msgid "Table"
-msgstr "Keste"
-
-msgid "Code"
-msgstr "Kod"
-
-msgid "Style Schemes"
-msgstr "Mátindik redaktor"
-
-msgid "Text Foreground"
-msgstr "Mátin"
-
-msgid "Text Background"
-msgstr "Fon"
-
-msgid "Selection Foreground"
-msgstr "Erekshelengen mátin"
-
-msgid "Cursor"
-msgstr "Júgirgi"
-
-msgid "Current Line Background"
-msgstr "Belsendi joldy fon"
-
-msgid "Line Numbers Foreground"
-msgstr "Joldardy nómirleý"
-
-msgid "Line Numbers Background"
-msgstr "Joldardy nómirleýdiń fony"
-
-msgid "Style Scheme Editor"
-msgstr "Kúıge keltiriletin taqyryp"
-
-msgid "Set Dark Theme Icons"
-msgstr "Qara belgisheler"
-
-msgid "Set Light Theme Icons"
-msgstr "Jaryq belgisheleri"
-
-msgid "Set Default Icons"
-msgstr "Ádetti belgisheler"
-
-msgid "Icon Theme"
-msgstr "Taqyryby"
-
-msgid "Split Toolbar"
-msgstr "Bólgish"
-
-msgid "Use Different Cherries per Level"
-msgstr "Ár deńgeı úshin ár túrlisi shıeler"
-
-msgid "No Icon"
-msgstr "Belgishesiz"
-
-msgid "Hide Auxiliary Icon"
-msgstr "Qosymsha belgisheni jasyrý"
-
-msgid "Default Text Nodes Icons"
-msgstr "Belgisheler"
-
-msgid "Restore Expanded/Collapsed Status"
-msgstr "Butaqtardy kúı este saqtaý"
-
-msgid "Expand all Nodes"
-msgstr "Aǵashtyń barlyq butaqtaryn ashyńyz"
-
-msgid "Collapse all Nodes"
-msgstr "Aǵashtyń barlyq butaqtaryn orańyz"
-
-msgid "Nodes in Bookmarks Always Visible"
-msgstr "Betbelgilerdegi jasyrynbaý taral"
-
-msgid "Nodes Status at Startup"
-msgstr "Kúı"
-
-msgid "Tree Nodes Names Wrapping Width"
-msgstr "Tasymaldaýdyń eni atymen taral"
-
-msgid "Display Tree on the Right Side"
-msgstr "Aǵashtyń sholýshysy oń jaqtan"
-
-msgid "Move Focus to Text at Mouse Click"
-msgstr "Tyshqannyń aıǵaıymen mátinge fokýsti oryn aýystyrý"
-
-msgid "Expand Node at Mouse Click"
-msgstr "Tyshqannyń aıǵaıymen butaqty shashyp tastaý"
-
-#, c-format
-msgid "'%s' is Not a Valid Archive"
-msgstr "'%s' ruqsat etilmegen Muraǵat"
+msgid "This is not a document of Morello."
+msgstr ""
 
 msgid "Writing to Disk..."
 msgstr "Dıskke jazba..."
@@ -3973,21 +3729,11 @@ msgstr "Dıskke jazba..."
 msgid "You Have No Write Access to %s"
 msgstr "Faılǵa <b>\"%s\"</b> jazba qol jetpes"
 
-#, c-format
-msgid "Enter Password for %s"
-msgstr "Úshin paról %s engizińiz"
-
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Qujat búlingen.\n"
 "\n"
 "Ony basqa atpen saqtaýǵa tyrysyńyz (Faıl-->Basqasha saqtaý...)."
-
-msgid "Failed to encrypt the file"
-msgstr "Faıldy shıfrlaý múmkin bolmady"
-
-msgid "A Restore From Backup Was Necessary For:"
-msgstr "Saqtyq kóshirmeden qalpyna keltirý qajet:"
 
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
@@ -4019,35 +3765,21 @@ msgstr ""
 "\n"
 "USB qurylǵysyn nemese ortaq resýrsty qaıta qosyńyz!"
 
-msgid "CherryTree Hierarchical Note Taking"
-msgstr "CherryTree qoıyn kitapsha"
+msgid "Visited"
+msgstr ""
 
-msgid "_Exit CherryTree"
-msgstr "Shyǵý"
+msgid "1 action"
+msgstr ""
 
-msgid "HTML Document"
-msgstr "HTML qujat"
+#, c-format
+msgid "%s actions"
+msgstr ""
 
-msgid "Markdown Document"
-msgstr "Markdown qujat"
+msgid "deleted"
+msgstr ""
 
-msgid "Mempad Document"
-msgstr "Mempad qujat"
+msgid "Operation"
+msgstr ""
 
-msgid "Treepad Document"
-msgstr "Treepad qujat"
-
-msgid "Leo Document"
-msgstr "Leo qujat"
-
-msgid "Are you sure to Reset to Default?"
-msgstr "Úndemeý boıynshaǵa maǵyna qalpyna keledi me?"
-
-#~ msgid "Format _Latest"
-#~ msgstr "Úlgi boıymen pishim"
-
-#~ msgid "Replace in Multiple Nodes..."
-#~ msgstr "Fılıaldarǵa aýystyryńyz..."
-
-#~ msgid "Find in Multiple Nodes..."
-#~ msgstr "Fılıaldardan tabyńyz..."
+msgid "Time"
+msgstr ""

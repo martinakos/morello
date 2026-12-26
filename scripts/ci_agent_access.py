@@ -2,7 +2,7 @@
 """Check AI agent access with the real program: connect to it as an agent does and use its tools.
 
 Usage: ci_agent_access.py PROGRAM DOCUMENT
-It uses the settings folder of the user, so it stops when CherryTree has settings there already.
+It uses the settings folder of the user, so it stops when Morello has settings there already.
 """
 
 import json
@@ -15,7 +15,7 @@ import threading
 import time
 import traceback
 
-APP_NAME = "cherrytree-docmodel"
+APP_NAME = "morello"
 START_SECONDS = 60
 REPLY_SECONDS = 30
 
@@ -72,11 +72,11 @@ class Agent:
 
 
 def start_app(program, document):
-    """Start CherryTree and wait until an agent can connect."""
+    """Start Morello and wait until an agent can connect."""
     app = subprocess.Popen([program, document])
     end = time.monotonic() + START_SECONDS
     while True:
-        assert app.poll() is None, f"CherryTree ended with exit code {app.returncode}"
+        assert app.poll() is None, f"Morello ended with exit code {app.returncode}"
         agent = Agent(program)
         try:
             agent.request("initialize", {"protocolVersion": "2025-06-18"})
@@ -98,12 +98,12 @@ def check_tools(program, agent):
     assert agent.tool("list_tree")["nodes"], "the document has no nodes"
 
     text = "Größe, данные, 日本語 and 🌳"
-    node_id = agent.tool("add_node", name="Agent " + text, type="plain_text", content=text)["id"]
+    node_id = agent.tool("add_node", name="Agent " + text, markdown=False, content=text)["id"]
     assert text in agent.tool("read_node", id=node_id)["text"]
 
     # more than fits in the buffers of the connection, in both directions
     big = "".join(f"line {i} {text}\n" for i in range(20000))
-    big_id = agent.tool("add_node", name="Big", type="plain_text", content=big)["id"]
+    big_id = agent.tool("add_node", name="Big", markdown=False, content=big)["id"]
     assert big.strip() in agent.tool("read_node", id=big_id)["text"]
 
     # another agent at the same time
@@ -111,7 +111,7 @@ def check_tools(program, agent):
     assert text in other.tool("read_node", id=node_id)["text"]
     other.close()
 
-    # an agent that is killed in the middle of a reply leaves CherryTree running
+    # an agent that is killed in the middle of a reply leaves Morello running
     killed = Agent(program)
     killed.send("tools/call", {"name": "read_node", "arguments": {"id": big_id}})
     killed.process.stdout.read(1)
@@ -137,7 +137,7 @@ def main(program, document):
         config_dir = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), APP_NAME)
     config_path = os.path.join(config_dir, "config.cfg")
     if os.path.exists(config_path):
-        sys.exit(f"{config_path} exists: this check would change the settings of CherryTree")
+        sys.exit(f"{config_path} exists: this check would change the settings of Morello")
     os.makedirs(config_dir, exist_ok=True)
     with open(config_path, "w", encoding="utf-8") as config:
         config.write("[state]\nagent_access_enabled=true\n")
@@ -150,8 +150,8 @@ def main(program, document):
         agent = Agent(program)
         code = agent.process.wait(timeout=10)
         message = agent.process.stderr.read().decode("utf-8", "replace")
-        assert code == 1 and "Cannot reach CherryTree" in message, f"without CherryTree: {code} {message}"
-        print("without CherryTree the agent gets an error")
+        assert code == 1 and "Cannot reach Morello" in message, f"without Morello: {code} {message}"
+        print("without Morello the agent gets an error")
 
         app, agent = start_app(program, document)
         try:
@@ -164,7 +164,7 @@ def main(program, document):
             app.kill()
             app.wait()
         agent.wait_end()
-        print("the connection ends when CherryTree ends")
+        print("the connection ends when Morello ends")
 
         # the killed program left its socket file behind
         app, agent = start_app(program, document)
