@@ -23,24 +23,14 @@
 
 #include "ct_actions.h"
 #include "ct_drawing.h"
-#include "ct_command_bridge.h"
 
 void CtActions::new_drawing_canvas()
 {
-    if (!_is_there_selected_node_or_error()) return;
-
-    auto* overlay = _pCtMainWin->get_drawing_overlay();
-    if (!overlay) return;
-
-    auto* bridge = _pCtMainWin->get_command_bridge();
-    if (!bridge || !bridge->isActive()) return;
-
-    overlay->beginCreateCanvas();
+    if (_is_there_selected_node_or_error()) _pCtMainWin->get_drawing_overlay()->beginCreateCanvas();
 }
 
 void CtActions::toggle_drawing_mode()
 {
-    auto* overlay = _pCtMainWin->get_drawing_overlay();
-    if (!overlay) return;
-    overlay->setDrawingMode(!overlay->isDrawingMode());
+    CtDrawingOverlay* const pOverlay = _pCtMainWin->get_drawing_overlay();
+    pOverlay->setDrawingMode(not pOverlay->isDrawingMode());
 }

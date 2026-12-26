@@ -43,6 +43,7 @@ class CtMenu;
 class CtStatusBar;
 class CtStorageControl;
 class CtTextView;
+class CtDrawingOverlay;
 class CtTimelinePanel;
 class CtTmp;
 class CtTreeView;
@@ -112,7 +113,16 @@ public:
     bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
     // The canvases of a page as they are now, also while they are being changed
     std::vector<CtDrawingCanvas> get_node_drawing_canvases(const CtTreeIter& treeIter) const;
-    void   drawings_changed() {}
+    // Shows them again
+    void   drawings_changed();
+    CtDrawingOverlay* get_drawing_overlay() const { return _pDrawingOverlay; }
+    void   update_drawing_mode_toggle(bool on);
+    // The place on the page of the last change, (-1, -1) when there is none
+    void   set_last_canvas_edit_pos(const int64_t nodeId, const int x, const int y) { _nodesLastCanvasEditPos[nodeId] = {x, y}; }
+    std::pair<int, int> get_last_canvas_edit_pos(const int64_t nodeId) const {
+        const auto it = _nodesLastCanvasEditPos.find(nodeId);
+        return it != _nodesLastCanvasEditPos.end() ? it->second : std::pair<int, int>{-1, -1};
+    }
 
     // ---- what the window shows
     void config_apply();
@@ -236,6 +246,7 @@ private:
     CtTextView*            _pTextView{nullptr};
     QPointer<CtTextView>   _pActiveCell;
     CtTimelinePanel*       _pTimelinePanel{nullptr};
+    CtDrawingOverlay*      _pDrawingOverlay{nullptr};
     CtStatusBar*           _pStatusBar{nullptr};
     std::vector<QToolBar*> _toolbars;
 

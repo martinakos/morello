@@ -178,6 +178,15 @@ struct CtCanvasPropsDialogData
     int64_t     tsCreation{0};
     int64_t     tsLastSave{0};
 };
+struct CtDrawingText
+{
+    CtString    text;
+    std::string fontFamily{"Sans"};
+    double      fontSize{14.0};
+};
+// A text of a canvas
+bool drawing_text_dialog(CtMainWin& ctMainWin, CtDrawingText& data);
+
 bool canvas_properties_dialog(CtMainWin& ctMainWin, CtCanvasPropsDialogData& data);
 
 enum class CtTableInsert { Cancel, Ok, OkFromFile };

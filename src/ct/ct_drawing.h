@@ -30,8 +30,14 @@
 #include <map>
 #include <functional>
 #include "ct_drawing_types.h"
+#include <QPixmap>
+#include <QTimer>
+#include <QWidget>
 
+class CtCairo;
 class CtMainWin;
+class QFrame;
+class QToolButton;
 
 enum class CtDrawingHitZone {
     None,
@@ -61,15 +67,20 @@ enum class CtDrawingDragType {
     ScaleSelection
 };
 
-class CtDrawingOverlay {
+// Shows the canvases of the page, and draws on them. It covers the text view
+class CtDrawingOverlay : public QWidget
+{
 public:
-    CtDrawingOverlay(CtMainWin* pMainWin);
-    ~CtDrawingOverlay() = default;
+    explicit CtDrawingOverlay(CtMainWin* pMainWin);
 
-    Gtk::Overlay& getOverlay() { return _overlay; }
-    Gtk::DrawingArea& getDrawingArea() { return _drawingArea; }
-
-    void addToolbarToOverlay();
+    // The mouse, in the coordinates of this widget
+    struct PointerEvent {
+        double x, y;
+        Qt::MouseButton button;
+        bool ctrl;
+        bool doubleClick;
+        QPoint globalPos;
+    };
 
     void setDrawingMode(bool on);
     bool isDrawingMode() const { return _drawingMode; }
@@ -91,7 +102,8 @@ public:
     static const CtDrawingCanvas& getClipboard() { return _clipboard.value(); }
     static bool hasClipboard() { return _clipboard.has_value(); }
     static void clearClipboard() { _clipboard.reset(); }
-    static constexpr const char* CLIPBOARD_TARGET = "application/x-cherrytree-canvas";
+    void pasteCanvasInTheMiddle();
+    static constexpr const char* CLIPBOARD_TARGET = "application/x-morello-canvas";
 
     static void setStrokeClipboard(const std::vector<CtDrawingStroke>& s) { _strokeClipboard = s; }
     static const std::vector<CtDrawingStroke>& getStrokeClipboard() { return _strokeClipboard; }
@@ -112,46 +124,58 @@ public:
 
     int getSelectedCanvasIdx() const { return _selectedCanvasIdx; }
 
-    void setFlashCanvasIdx(int idx) { _flashCanvasIdx = idx; _drawingArea.queue_draw(); }
+    void setFlashCanvasIdx(int idx) { _flashCanvasIdx = idx; _redraw(); }
     int getFlashCanvasIdx() const { return _flashCanvasIdx; }
     void setFlashColor(const std::string& color) { _flashColor = color; }
 
     // Highlight of a timeline replay: rectangles in page coordinates (overlay
     // coordinates plus the scroll offsets), filled as one translucent area
-    void setHighlightRegion(std::vector<Gdk::Rectangle> pageRects, const std::string& color);
+    void setHighlightRegion(std::vector<QRect> pageRects, const std::string& color);
     void clearHighlightRegion();
-    const std::vector<Gdk::Rectangle>& getHighlightRegion() const { return _highlightRects; }
+    const std::vector<QRect>& getHighlightRegion() const { return _highlightRects; }
     // the outlines it is drawn along, corners in page coordinates
     const std::vector<std::vector<std::pair<double, double>>>& getHighlightOutlines() const { return _highlightOutlines; }
 
-    // A picture of the overlay drawn over everything below it, so that changes made
-    // meanwhile are not seen until it is cleared
-    void showSnapshot(Cairo::RefPtr<Cairo::ImageSurface> snapshot);
-    void clearSnapshot();
-    bool hasSnapshot() const { return static_cast<bool>(_snapshot); }
     const std::string& getHighlightColor() const { return _highlightColor; }
 
-private:
-    bool _onDraw(const Cairo::RefPtr<Cairo::Context>& cr);
-    bool _onButtonPress(GdkEventButton* event);
-    bool _onButtonRelease(GdkEventButton* event);
-    bool _onMotionNotify(GdkEventMotion* event);
-    bool _onScroll(GdkEventScroll* event);
+    QFrame* getToolbar() const { return _pToolbar; }
 
-public:
     // Paint a canvas with no editing chrome: background then strokes. Shared
     // with the on-screen painter below so the exported picture cannot drift
     // away from what the editor shows.
-    static void render_for_export(const Cairo::RefPtr<Cairo::Context>& cr,
+    static void render_for_export(CtCairo& cr,
                                   const CtDrawingCanvas& canvas,
                                   const double originX,
                                   const double originY,
                                   const double scale);
+
+protected:
+    bool event(QEvent* pEvent) override;
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override;
+    void paintEvent(QPaintEvent* pEvent) override;
+    void keyPressEvent(QKeyEvent* pEvent) override;
+    void mousePressEvent(QMouseEvent* pEvent) override;
+    void mouseDoubleClickEvent(QMouseEvent* pEvent) override;
+    void mouseMoveEvent(QMouseEvent* pEvent) override;
+    void mouseReleaseEvent(QMouseEvent* pEvent) override;
+    void wheelEvent(QWheelEvent* pEvent) override;
+
 private:
-    void _drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
+    void _onDraw(CtCairo& cr);
+    bool _onButtonPress(const PointerEvent* event);
+    bool _onButtonRelease(const PointerEvent* event);
+    bool _onMotionNotify(const PointerEvent* event);
+
+    double _scrollX() const;
+    double _scrollY() const;
+    // The ones of the page that is shown
+    const std::vector<CtDrawingCanvas>* _canvases() const;
+    const CtDrawingCanvas* _selectedCanvas() const;
+    void _redraw();
+    void _drawCanvas(CtCairo& cr,
                      const CtDrawingCanvas& canvas,
                      int idx, double hScroll, double vScroll, double zoom);
-    static void _drawRoundedRect(const Cairo::RefPtr<Cairo::Context>& cr,
+    static void _drawRoundedRect(CtCairo& cr,
                                  double x, double y, double w, double h, double r);
 
     CtDrawingHitZone _hitTest(double mx, double my, const CtDrawingCanvas& canvas,
@@ -163,13 +187,17 @@ private:
     double _distPointToSegment(double px, double py,
                                double ax, double ay, double bx, double by);
 
-    void _showContextMenu(GdkEventButton* event);
-    void _showStrokeContextMenu(GdkEventButton* event);
+    void _canvasProperties();
+    void _canvasRemove();
+    void _canvasDelete();
+    void _canvasPasteAt(double pageX, double pageY);
+    void _showContextMenu(const PointerEvent* event);
+    void _showStrokeContextMenu(const PointerEvent* event);
 
     void _strokeBoundingBox(const CtDrawingStroke& stroke,
                             double& minX, double& minY, double& maxX, double& maxY,
                             bool ignoreRotation = false);
-    void _drawSelectionHighlight(const Cairo::RefPtr<Cairo::Context>& cr,
+    void _drawSelectionHighlight(CtCairo& cr,
                                  const CtDrawingStroke& stroke,
                                  double cx, double cy, double zoom);
     void _copySelectedStrokes();
@@ -185,15 +213,14 @@ private:
     void _hideToolbar();
     void _updateToolbarPosition();
     void _updateToolButtonStates();
-    static bool _onGetChildPosition(GtkOverlay* overlay, GtkWidget* widget,
-                                         GdkRectangle* alloc, void* data);
-    void _showTextDialog(double canvasX, double canvasY, size_t canvasIdx,
-                         const CtDrawingStroke* existingStroke = nullptr, int existingIdx = -1);
+    // A text to be written, or to be changed when it has a stroke
+    struct TextRequest { double x, y; size_t canvasIdx; int strokeIdx; };
+    void _showTextDialog(const TextRequest& request);
 
-    static void _drawStroke(const Cairo::RefPtr<Cairo::Context>& cr,
+    static void _drawStroke(CtCairo& cr,
                             const CtDrawingStroke& stroke,
                             double cx, double cy, double zoom);
-    static void _drawArrowHead(const Cairo::RefPtr<Cairo::Context>& cr,
+    static void _drawArrowHead(CtCairo& cr,
                         double tipX, double tipY,
                         double fromX, double fromY,
                         double lineWidth, double zoom,
@@ -205,8 +232,6 @@ private:
     static std::vector<CtDrawingStroke> _strokeClipboard;
 
     CtMainWin* _pMainWin;
-    Gtk::Overlay _overlay;
-    Gtk::DrawingArea _drawingArea;
 
     bool _drawingMode{false};
     int _selectedCanvasIdx{-1};
@@ -227,18 +252,15 @@ private:
 
     int _flashCanvasIdx{-1};
     std::string _flashColor{"#FFFF00"};
-    std::vector<Gdk::Rectangle> _highlightRects;
+    std::vector<QRect> _highlightRects;
     // outlines of the union of _highlightRects, in page coordinates
     std::vector<std::vector<std::pair<double, double>>> _highlightOutlines;
-    Cairo::RefPtr<Cairo::ImageSurface> _snapshot;
     std::string _highlightColor;
 
-    Gtk::Box* _pToolbarBox{nullptr};
-    Gtk::EventBox* _pToolbarEventBox{nullptr};
+    QFrame* _pToolbar{nullptr};
     bool _toolbarVisible{false};
-    int _toolbarPosX{0};
-    int _toolbarPosY{0};
-    std::vector<Gtk::ToggleButton*> _toolButtons;
+    std::vector<QToolButton*> _toolButtons;
+    std::optional<TextRequest> _textRequest;
 
     bool _previewActive{false};
     CtDrawingPoint _previewStart{0.0, 0.0};
@@ -250,10 +272,6 @@ private:
     bool _bezierActive{false};
     int _bezierPhase{0};
     std::vector<CtDrawingPoint> _bezierPoints;
-
-    Gtk::Image* _pLineToolIcon{nullptr};
-    Gtk::Image* _pShapeToolIcon{nullptr};
-    Gtk::Image* _pRotateToolIcon{nullptr};
 
     CtDrawingDragType _dragType{CtDrawingDragType::None};
     CtDrawingHitZone _resizeZone{CtDrawingHitZone::None};
@@ -302,20 +320,18 @@ private:
     std::map<int, CtDrawingElementType> _scalePreBakeTypes;
 
     bool _updatingToolButtons{false};
-    bool _updatingScrollExtent{false};
 
     bool _targetSignActive{false};
     bool _targetSignFlashOn{false};
     int _targetSignFlashCount{0};
     int _targetSignBufX{0};
     int _targetSignBufY{0};
-    CtConnection _targetSignTimeout;
+    QTimer _targetSignTimer;
 
     static constexpr double EDGE_HIT_THRESHOLD = 8.0;
     static constexpr double HEADER_HEIGHT = 28.0;
     static constexpr double MIN_CANVAS_WIDTH = 80.0;
     static constexpr double MIN_CANVAS_HEIGHT = 60.0;
     static constexpr double STROKE_HIT_THRESHOLD = 5.0;
-    static constexpr double TOOLBAR_HEIGHT = 42.0;
     static constexpr double TOOLBAR_GAP = 6.0;
 };

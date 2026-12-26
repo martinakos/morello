@@ -25,6 +25,7 @@
 #include "ct_clipboard.h"
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
+#include "ct_drawing.h"
 #include "ct_logging.h"
 #include "ct_icons.h"
 #include "ct_menu.h"
@@ -136,6 +137,11 @@ void CtMainWin::_on_tree_cursor_changed()
         // Go Back and Go Forward keep the list as it is
         if (not _navigatingHistory) _add_to_visited(nodeId);
     }
+
+    // The canvases of this page, and none is being edited
+    if (_pDrawingOverlay->isDrawingMode()) _pDrawingOverlay->setDrawingMode(false);
+    _pDrawingOverlay->resetSelection();
+    _pDrawingOverlay->refresh();
 
     // Begin new edit session for command bridge AFTER cursor restoration,
     // so the session captures the correct initial cursor position.

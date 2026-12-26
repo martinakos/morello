@@ -180,6 +180,7 @@ void CtMenu::_add(CtMenuAction action)
     _byId[added.id] = &added;
     if (not added.run_action) return;
     added.pAction = new QAction{mnemonic_to_qt(added.name), _pCtMainWin};
+    if ("toggle_drawing_mode" == added.id) added.pAction->setCheckable(true);
     added.pAction->setIcon(CtIcons::icon(added.image));
     added.pAction->setObjectName(QString::fromStdString(added.id));
     added.pAction->setStatusTip(QString::fromStdString(added.desc));

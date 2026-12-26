@@ -46,6 +46,7 @@ morello_tests(run_tests_shared
   tests_html_parse.cpp
   tests_text_view.cpp
   tests_image.cpp
+  tests_drawing_overlay.cpp
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
 
@@ -59,5 +60,7 @@ morello_tests(run_tests_gui
   tests_find_gui.cpp
   tests_code_and_spelling.cpp
   tests_clipboard_gui.cpp
+  tests_drawing_gui.cpp
+  tests_timeline_gui.cpp
 )
 target_link_libraries(run_tests_gui PRIVATE morello_shared Qt6::Test)

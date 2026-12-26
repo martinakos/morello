@@ -55,8 +55,10 @@ public:
     void set_default_alignment(Qt::Alignment alignment);
     void set_line_wrap(bool wrap);
     bool get_line_wrap() const { return LineWrapMode::WidgetWidth == lineWrapMode(); }
-    // Room for what goes below the text, such as a drawing
-    void set_bottom_margin(int pixels);
+    // The page can be scrolled at least this far, for what goes beyond the text, such as a drawing
+    void set_minimum_extent(int width, int height);
+    // Gives the whole text and its objects their places now. Qt leaves the end of a long text for later
+    void finish_layout();
 
     // Shows the text from this offset, with the selection. Opens the headings that hide it
     void set_selection_at_offset_n_delta(int offset, int delta);
@@ -82,6 +84,8 @@ public:
     std::optional<CtTextIter> get_char_at(const QPoint& pos) const; // only when it is over a character
     CtTextIter get_iter_at(const QPoint& pos) const;            // the nearest place for the cursor
     QRect get_iter_rect(const CtTextIter& iter) const;
+    // One for each line of the text between the two offsets
+    std::vector<QRect> get_range_rects(int start, int end) const;
     int get_hovering_link_offset() const { return _hoveringLinkOffset; }
     void set_hovering_link_offset(const int offset) { _hoveringLinkOffset = offset; }
 
@@ -119,6 +123,7 @@ private:
     bool _can_change() const;
     void _setup_document();
     void _apply_margins();
+    void _apply_minimum_extent();
     void _apply_buffer_cursor();
     void _on_view_cursor_moved();
     bool _handle_tab(bool backwards);
@@ -146,7 +151,7 @@ private:
     CtSignal<void()> _signalScrolled;
     QTimer _primaryTimer;
     bool _syncingCursor{false};
-    int  _bottomMargin{0};
+    QSize _minimumExtent{0, 0};
     int  _hoveringLinkOffset{-1};
     CtString _toolTip;
 

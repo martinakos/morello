@@ -23,12 +23,15 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_cairo.h"
 #include "ct_document_model.h"
 #include "ct_drawing.h"
 #include "ct_drawing_commands.h"
 #include "ct_xml_helper.h"
 #include "ct_types.h"
 #include "gtest/gtest.h"
+#include <QClipboard>
+#include <QGuiApplication>
 #include <cmath>
 #include <memory>
 
@@ -255,15 +258,14 @@ TEST_F(DrawingCommandTest, ClipboardClear_OnNewCopy_ResetsHasClipboard)
 {
     CtDrawingOverlay::setClipboard(makeCanvas(10, 20, 300, 250));
     EXPECT_TRUE(CtDrawingOverlay::hasClipboard());
-    // Simulates what the GTK clear callback does when another operation
-    // claims the clipboard — _clipboard.reset() is now called.
-    CtDrawingOverlay::clearClipboard();
+    // Something else is copied
+    QGuiApplication::clipboard()->setText("text");
+    QCoreApplication::processEvents();
     EXPECT_FALSE(CtDrawingOverlay::hasClipboard());
 }
 
 TEST(DrawingRender, EllipseAfterTextHasNoLineToTheText)
 {
-    Gtk::Main::init_gtkmm_internals(); // no application here to do it; Pango::init() is not exported on Windows
     CtDrawingCanvas canvas;
     canvas.width = 300;
     canvas.height = 100;
@@ -279,17 +281,18 @@ TEST(DrawingRender, EllipseAfterTextHasNoLineToTheText)
     ellipse.points = {{200, 30}, {280, 80}};
     canvas.strokes = {text, ellipse};
 
-    auto rSurface = Cairo::ImageSurface::create(Cairo::FORMAT_RGB24, 300, 100);
-    auto rContext = Cairo::Context::create(rSurface);
-    CtDrawingOverlay::render_for_export(rContext, canvas, 0/*originX*/, 0/*originY*/, 1.0/*scale*/);
-    rSurface->flush();
+    QImage image{300, 100, QImage::Format_ARGB32_Premultiplied};
+    image.fill(Qt::white);
+    {
+        CtCairo cairo{image};
+        CtDrawingOverlay::render_for_export(cairo, canvas, 0/*originX*/, 0/*originY*/, 1.0/*scale*/);
+    }
 
     // the area between the two is blank
     int numDrawn{0};
     for (int y = 0; y < 100; ++y) {
-        const auto pRow = reinterpret_cast<const uint32_t*>(rSurface->get_data() + y * rSurface->get_stride());
         for (int x = 60; x < 190; ++x) {
-            if ((pRow[x] & 0xffffffu) != 0xffffffu) ++numDrawn;
+            if (image.pixelColor(x, y) != QColor{Qt::white}) ++numDrawn;
         }
     }
     EXPECT_EQ(0, numDrawn);

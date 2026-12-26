@@ -22,13 +22,29 @@
  */
 
 #include "ct_drawing.h"
-#include "ct_drawing_commands.h"
-#include "ct_main_win.h"
+#include "ct_cairo.h"
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
-#include <glibmm/i18n.h>
-#include <cmath>
+#include "ct_drawing_commands.h"
+#include "ct_i18n.h"
+#include "ct_icons.h"
+#include "ct_main_win.h"
+#include "ct_status_bar.h"
+#include "ct_text_view.h"
+#include <QActionGroup>
+#include <QApplication>
+#include <QClipboard>
+#include <QColorDialog>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QMenu>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QScrollBar>
+#include <QToolButton>
 #include <algorithm>
+#include <cmath>
 #include <map>
 
 static void parseColor(const std::string& hex, double& r, double& g, double& b)
@@ -42,18 +58,29 @@ static void parseColor(const std::string& hex, double& r, double& g, double& b)
     }
 }
 
+// The size of the text of a stroke
+static void measureText(const CtDrawingStroke& stroke, const double fontSize, int& width, int& height)
+{
+    static QImage image{1, 1, QImage::Format_ARGB32_Premultiplied};
+    CtCairo cairo{image};
+    CtPangoLayout layout{cairo};
+    layout.set_text(stroke.textContent);
+    layout.set_font(stroke.fontFamily, fontSize);
+    layout.get_pixel_size(width, height);
+}
+
 // Outlines of the union of rectangles, as closed loops of corners going clockwise
 // on screen (holes anticlockwise): the cells of the grid made by all rectangle edges
 // are marked inside or outside, and the edges between the two are linked into loops
-static std::vector<std::vector<std::pair<double, double>>> unionOutlines(const std::vector<Gdk::Rectangle>& rects)
+static std::vector<std::vector<std::pair<double, double>>> unionOutlines(const std::vector<QRect>& rects)
 {
     std::vector<int> xs, ys;
     for (const auto& r : rects) {
-        if (r.get_width() <= 0 or r.get_height() <= 0) continue;
-        xs.push_back(r.get_x());
-        xs.push_back(r.get_x() + r.get_width());
-        ys.push_back(r.get_y());
-        ys.push_back(r.get_y() + r.get_height());
+        if (r.width() <= 0 or r.height() <= 0) continue;
+        xs.push_back(r.x());
+        xs.push_back(r.x() + r.width());
+        ys.push_back(r.y());
+        ys.push_back(r.y() + r.height());
     }
     std::vector<std::vector<std::pair<double, double>>> loops;
     if (xs.empty()) return loops;
@@ -65,11 +92,11 @@ static std::vector<std::vector<std::pair<double, double>>> unionOutlines(const s
     const int ny = static_cast<int>(ys.size()) - 1;
     std::vector<char> inside(static_cast<size_t>(nx) * ny, 0);
     for (const auto& r : rects) {
-        if (r.get_width() <= 0 or r.get_height() <= 0) continue;
-        const int i0 = std::lower_bound(xs.begin(), xs.end(), r.get_x()) - xs.begin();
-        const int i1 = std::lower_bound(xs.begin(), xs.end(), r.get_x() + r.get_width()) - xs.begin();
-        const int j0 = std::lower_bound(ys.begin(), ys.end(), r.get_y()) - ys.begin();
-        const int j1 = std::lower_bound(ys.begin(), ys.end(), r.get_y() + r.get_height()) - ys.begin();
+        if (r.width() <= 0 or r.height() <= 0) continue;
+        const int i0 = std::lower_bound(xs.begin(), xs.end(), r.x()) - xs.begin();
+        const int i1 = std::lower_bound(xs.begin(), xs.end(), r.x() + r.width()) - xs.begin();
+        const int j0 = std::lower_bound(ys.begin(), ys.end(), r.y()) - ys.begin();
+        const int j1 = std::lower_bound(ys.begin(), ys.end(), r.y() + r.height()) - ys.begin();
         for (int j = j0; j < j1; ++j) {
             for (int i = i0; i < i1; ++i) inside[static_cast<size_t>(j) * nx + i] = 1;
         }
@@ -121,13 +148,13 @@ static std::vector<std::vector<std::pair<double, double>>> unionOutlines(const s
 }
 
 // A closed outline with every corner rounded, outward or inward alike
-static void roundedOutlinePath(const Cairo::RefPtr<Cairo::Context>& cr,
+static void roundedOutlinePath(CtCairo& cr,
                                const std::vector<std::pair<double, double>>& loop,
                                double radius, double dx, double dy)
 {
     constexpr double kappa = 0.5523; // cubic curve close to a quarter circle
     const size_t n = loop.size();
-    cr->begin_new_sub_path();
+    cr.begin_new_sub_path();
     for (size_t k = 0; k < n; ++k) {
         const auto& a = loop[(k + n - 1) % n];
         const auto& b = loop[k];
@@ -140,36 +167,36 @@ static void roundedOutlinePath(const Cairo::RefPtr<Cairo::Context>& cr,
         const double y1 = b.second - (b.second - a.second) / lenIn * r;
         const double x2 = b.first + (c.first - b.first) / lenOut * r;
         const double y2 = b.second + (c.second - b.second) / lenOut * r;
-        if (k == 0) cr->move_to(x1 - dx, y1 - dy);
-        else cr->line_to(x1 - dx, y1 - dy);
-        cr->curve_to(x1 + (b.first - x1) * kappa - dx, y1 + (b.second - y1) * kappa - dy,
+        if (k == 0) cr.move_to(x1 - dx, y1 - dy);
+        else cr.line_to(x1 - dx, y1 - dy);
+        cr.curve_to(x1 + (b.first - x1) * kappa - dx, y1 + (b.second - y1) * kappa - dy,
                      x2 + (b.first - x2) * kappa - dx, y2 + (b.second - y2) * kappa - dy,
                      x2 - dx, y2 - dy);
     }
-    cr->close_path();
+    cr.close_path();
 }
 
-static void applyLineStyle(const Cairo::RefPtr<Cairo::Context>& cr, CtDrawingLineStyle style, double lineWidth)
+static void applyLineStyle(CtCairo& cr, CtDrawingLineStyle style, double lineWidth)
 {
     switch (style) {
     case CtDrawingLineStyle::Dashed: {
         std::vector<double> d{lineWidth * 3.0, lineWidth * 3.0};
-        cr->set_dash(d, 0.0);
+        cr.set_dash(d, 0.0);
         break;
     }
     case CtDrawingLineStyle::Dotted: {
         std::vector<double> d{lineWidth, lineWidth * 3.0};
-        cr->set_dash(d, 0.0);
+        cr.set_dash(d, 0.0);
         break;
     }
     case CtDrawingLineStyle::DashDot: {
         std::vector<double> d{lineWidth * 3.0, lineWidth * 2.5, lineWidth, lineWidth * 2.5};
-        cr->set_dash(d, 0.0);
+        cr.set_dash(d, 0.0);
         break;
     }
     case CtDrawingLineStyle::Solid:
     default:
-        cr->unset_dash();
+        cr.unset_dash();
         break;
     }
 }
@@ -179,150 +206,240 @@ std::vector<CtDrawingStroke> CtDrawingOverlay::_strokeClipboard;
 
 void CtDrawingOverlay::setClipboard(const CtDrawingCanvas& c)
 {
+    _clipboard.reset();
+    if (not qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        _clipboard = c;
+        return;
+    }
+    QClipboard* const pClipboard = QGuiApplication::clipboard();
+    static bool connected{false};
+    if (not connected) {
+        connected = true;
+        // Something else was copied
+        QObject::connect(pClipboard, &QClipboard::dataChanged, pClipboard, [pClipboard]() {
+            const QMimeData* const pMime = pClipboard->mimeData();
+            if (not pMime or not pMime->hasFormat(CLIPBOARD_TARGET)) _clipboard.reset();
+        });
+    }
+    auto pMime = new QMimeData;
+    pMime->setData(CLIPBOARD_TARGET, "1");
+    pClipboard->setMimeData(pMime);
     _clipboard = c;
-    auto display = Gdk::Display::get_default();
-    if (!display) return;
-    auto clipboard = Gtk::Clipboard::get();
-    std::vector<Gtk::TargetEntry> targets;
-    targets.push_back(Gtk::TargetEntry(CLIPBOARD_TARGET, Gtk::TARGET_SAME_APP));
-    clipboard->set(targets,
-        [](Gtk::SelectionData& data, unsigned) {
-            data.set(CLIPBOARD_TARGET, "1");
-        },
-        []() { _clipboard.reset(); });
 }
 
+// It lies over the page, and lets the mouse through unless the canvases are being edited.
+// The parent is the text view and not its viewport, which moves its children when it scrolls
 CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
-    : _pMainWin(pMainWin)
+    : QWidget{&pMainWin->get_text_view()}
+    , _pMainWin(pMainWin)
 {
-    _drawingArea.set_can_focus(true);
-    _drawingArea.set_hexpand(true);
-    _drawingArea.set_vexpand(true);
+    hide();
+    setMouseTracking(true);
+    setFocusPolicy(Qt::ClickFocus);
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setAttribute(Qt::WA_NoSystemBackground);
 
-    _drawingArea.signal_draw().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onDraw));
-    _drawingArea.add_events(Gdk::BUTTON_PRESS_MASK | Gdk::BUTTON_RELEASE_MASK |
-                            Gdk::POINTER_MOTION_MASK | Gdk::BUTTON_MOTION_MASK |
-                            Gdk::SCROLL_MASK | Gdk::SMOOTH_SCROLL_MASK |
-                            Gdk::KEY_PRESS_MASK);
-    _drawingArea.signal_button_press_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onButtonPress), false);
-    _drawingArea.signal_button_release_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onButtonRelease), false);
-    _drawingArea.signal_motion_notify_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onMotionNotify), false);
-    _drawingArea.signal_scroll_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onScroll), false);
-    _drawingArea.signal_key_press_event().connect([this](GdkEventKey* ev) -> bool {
-        if (ev->keyval == GDK_KEY_Escape && _polylineActive) {
-            _polylineActive = false;
-            _previewActive = false;
-            _polylinePoints.clear();
-            _drawingArea.queue_draw();
-            return true;
+    CtTextView& textView = _pMainWin->get_text_view();
+    textView.viewport()->installEventFilter(this);
+    textView.signal_scrolled().connect([this]() {
+        _redraw();
+        if (_toolbarVisible) _updateToolbarPosition();
+    });
+    _targetSignTimer.setInterval(300);
+    connect(&_targetSignTimer, &QTimer::timeout, this, [this]() {
+        _targetSignFlashOn = !_targetSignFlashOn;
+        if (++_targetSignFlashCount >= 5) {
+            _targetSignActive = false;
+            _targetSignTimer.stop();
         }
-        if (ev->keyval == GDK_KEY_Escape && _bezierActive) {
-            _bezierActive = false;
-            _bezierPhase = 0;
-            _previewActive = false;
-            _bezierPoints.clear();
-            _drawingArea.queue_draw();
-            return true;
-        }
-        if (_currentTool == CtDrawingTool::Select ||
-            _currentTool == CtDrawingTool::Rotate ||
-            _currentTool == CtDrawingTool::Scale) {
-            if (ev->keyval == GDK_KEY_Escape) {
-                _clearStrokeSelection();
-                _drawingArea.queue_draw();
-                return true;
-            }
-            if ((ev->keyval == GDK_KEY_Delete || ev->keyval == GDK_KEY_BackSpace) &&
-                !_selectedStrokeIndices.empty()) {
-                _deleteSelectedStrokes();
-                return true;
-            }
-            bool ctrl = (ev->state & GDK_CONTROL_MASK) != 0;
-            if (ctrl && (ev->keyval == GDK_KEY_c || ev->keyval == GDK_KEY_C)) {
-                _copySelectedStrokes();
-                return true;
-            }
-            if (ctrl && (ev->keyval == GDK_KEY_x || ev->keyval == GDK_KEY_X)) {
-                _cutSelectedStrokes();
-                return true;
-            }
-            if (ctrl && (ev->keyval == GDK_KEY_v || ev->keyval == GDK_KEY_V)) {
-                _pasteStrokes();
-                return true;
-            }
-        }
-        return false;
-    }, false);
-    _drawingArea.signal_realize().connect([this]() {
-        if (auto gdkWin = _drawingArea.get_window()) {
-            gdk_window_set_pass_through(gdkWin->gobj(), !_drawingMode);
-        }
+        _redraw();
     });
 
     _buildToolbar();
 }
 
+bool CtDrawingOverlay::eventFilter(QObject* pObject, QEvent* pEvent)
+{
+    if (pObject == _pMainWin->get_text_view().viewport() and (QEvent::Resize == pEvent->type() or QEvent::Move == pEvent->type() or QEvent::Show == pEvent->type())) {
+        setGeometry(_pMainWin->get_text_view().viewport()->geometry());
+        if (_toolbarVisible) _updateToolbarPosition();
+    }
+    return QWidget::eventFilter(pObject, pEvent);
+}
+
+double CtDrawingOverlay::_scrollX() const { return _pMainWin->get_text_view().scroll_offset().x(); }
+double CtDrawingOverlay::_scrollY() const { return _pMainWin->get_text_view().scroll_offset().y(); }
+
+const std::vector<CtDrawingCanvas>* CtDrawingOverlay::_canvases() const
+{
+    const CtTreeIter treeIter = _pMainWin->curr_tree_iter();
+    CtCommandBridge* const pBridge = _pMainWin->get_command_bridge();
+    if (not treeIter or not pBridge or not pBridge->isActive()) return nullptr;
+    const auto pNode = pBridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
+    return pNode ? &pNode->getDrawingCanvases() : nullptr;
+}
+
+// A widget over the page makes scrolling slower, so it is only there when it has something to show
+void CtDrawingOverlay::_redraw()
+{
+    const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
+    const bool needed = _drawingMode or _targetSignActive or not _highlightRects.empty() or (pCanvases and not pCanvases->empty());
+    if (needed and isHidden()) {
+        setGeometry(_pMainWin->get_text_view().viewport()->geometry());
+        show();
+        raise();
+        if (_pToolbar) _pToolbar->raise();
+    }
+    else if (not needed and not isHidden()) {
+        hide();
+    }
+    update();
+}
+
+void CtDrawingOverlay::paintEvent(QPaintEvent* pEvent)
+{
+    QPainter painter{this};
+    const QRect area = pEvent->rect();
+    const qreal ratio = devicePixelRatioF();
+    QImage image{(QSizeF{area.size()} * ratio).toSize(), QImage::Format_ARGB32_Premultiplied};
+    if (image.isNull()) return;
+    image.fill(Qt::transparent);
+    {
+        CtCairo cairo{image};
+        cairo.scale(ratio, ratio);
+        cairo.translate(-area.x(), -area.y());
+        cairo.rectangle(area.x(), area.y(), area.width(), area.height());
+        cairo.clip();
+        _onDraw(cairo);
+    }
+    image.setDevicePixelRatio(ratio);
+    painter.drawImage(area.topLeft(), image);
+}
+
+void CtDrawingOverlay::keyPressEvent(QKeyEvent* pEvent)
+{
+    const int key = pEvent->key();
+    if (Qt::Key_Escape == key and (_polylineActive or _bezierActive)) {
+        _polylineActive = false;
+        _polylinePoints.clear();
+        _bezierActive = false;
+        _bezierPhase = 0;
+        _bezierPoints.clear();
+        _previewActive = false;
+        _redraw();
+        return;
+    }
+    if (CtDrawingTool::Select == _currentTool or CtDrawingTool::Rotate == _currentTool or CtDrawingTool::Scale == _currentTool) {
+        if (Qt::Key_Escape == key) {
+            _clearStrokeSelection();
+            _redraw();
+            return;
+        }
+        if ((Qt::Key_Delete == key or Qt::Key_Backspace == key) and not _selectedStrokeIndices.empty()) {
+            _deleteSelectedStrokes();
+            return;
+        }
+        if (pEvent->matches(QKeySequence::Copy))  { _copySelectedStrokes(); return; }
+        if (pEvent->matches(QKeySequence::Cut))   { _cutSelectedStrokes(); return; }
+        if (pEvent->matches(QKeySequence::Paste)) { _pasteStrokes(); return; }
+    }
+    // The text does not get the keys while a canvas is edited
+    pEvent->accept();
+}
+
+// These keys are shortcuts of the menus too, for the text
+bool CtDrawingOverlay::event(QEvent* pEvent)
+{
+    if (QEvent::ShortcutOverride == pEvent->type() and _drawingMode) {
+        auto pKey = static_cast<QKeyEvent*>(pEvent);
+        const bool strokes = CtDrawingTool::Select == _currentTool or CtDrawingTool::Rotate == _currentTool or CtDrawingTool::Scale == _currentTool;
+        if (Qt::Key_Escape == pKey->key() or
+            (strokes and (Qt::Key_Delete == pKey->key() or Qt::Key_Backspace == pKey->key() or pKey->matches(QKeySequence::Copy) or
+                          pKey->matches(QKeySequence::Cut) or (pKey->matches(QKeySequence::Paste) and not hasClipboard())))) {
+            pEvent->accept();
+            return true;
+        }
+    }
+    return QWidget::event(pEvent);
+}
+
+namespace {
+
+CtDrawingOverlay::PointerEvent pointer_event(const QMouseEvent* pEvent, const bool doubleClick = false)
+{
+    return {pEvent->position().x(), pEvent->position().y(), pEvent->button(), pEvent->modifiers().testFlag(Qt::ControlModifier), doubleClick,
+            pEvent->globalPosition().toPoint()};
+}
+
+} // namespace
+
+void CtDrawingOverlay::mousePressEvent(QMouseEvent* pEvent)
+{
+    const PointerEvent event = pointer_event(pEvent);
+    (void)_onButtonPress(&event);
+}
+
+void CtDrawingOverlay::mouseDoubleClickEvent(QMouseEvent* pEvent)
+{
+    const PointerEvent event = pointer_event(pEvent, true/*doubleClick*/);
+    (void)_onButtonPress(&event);
+}
+
+void CtDrawingOverlay::mouseMoveEvent(QMouseEvent* pEvent)
+{
+    const PointerEvent event = pointer_event(pEvent);
+    (void)_onMotionNotify(&event);
+}
+
+void CtDrawingOverlay::mouseReleaseEvent(QMouseEvent* pEvent)
+{
+    const PointerEvent event = pointer_event(pEvent);
+    (void)_onButtonRelease(&event);
+}
+
+void CtDrawingOverlay::wheelEvent(QWheelEvent* pEvent)
+{
+    // The page scrolls or changes its zoom, as when no canvas is edited
+    QWheelEvent toPage{pEvent->position(), pEvent->globalPosition(), pEvent->pixelDelta(), pEvent->angleDelta(), pEvent->buttons(), pEvent->modifiers(),
+                       pEvent->phase(), pEvent->inverted()};
+    QCoreApplication::sendEvent(_pMainWin->get_text_view().viewport(), &toPage);
+    pEvent->accept();
+}
+
 void CtDrawingOverlay::beginCreateCanvas()
 {
+    if (not _drawingMode) setDrawingMode(true);
+    if (not _drawingMode) return;
     _createCanvasMode = true;
-    if (!_drawingMode) {
-        setDrawingMode(true);
-    }
-    auto gdkWin = _drawingArea.get_window();
-    if (gdkWin) {
-        gdkWin->set_cursor(Gdk::Cursor::create(gdkWin->get_display(), Gdk::CROSSHAIR));
-    }
-}
-
-void CtDrawingOverlay::addToolbarToOverlay()
-{
-    if (!_pToolbarEventBox) return;
-    _overlay.add_overlay(*_pToolbarEventBox);
-    _overlay.set_overlay_pass_through(*_pToolbarEventBox, false);
-    g_signal_connect(_overlay.gobj(), "get-child-position",
-                     G_CALLBACK(&CtDrawingOverlay::_onGetChildPosition), this);
-}
-
-bool CtDrawingOverlay::_onGetChildPosition(GtkOverlay*, GtkWidget* widget,
-                                                GdkRectangle* alloc, void* data)
-{
-    auto* self = static_cast<CtDrawingOverlay*>(data);
-    if (widget != GTK_WIDGET(self->_pToolbarEventBox->gobj())) return false;
-    GtkRequisition req;
-    gtk_widget_get_preferred_size(widget, nullptr, &req);
-    alloc->x = self->_toolbarPosX;
-    alloc->y = self->_toolbarPosY;
-    alloc->width = req.width;
-    alloc->height = req.height;
-    return true;
+    setCursor(Qt::CrossCursor);
 }
 
 void CtDrawingOverlay::setDrawingMode(bool on)
 {
+    // A page that cannot be changed
+    if (on and not _pMainWin->page_can_change()) on = false;
     _drawingMode = on;
-    if (!on) {
+    if (not on) {
         _deleteStrokeMode = false;
         _createCanvasMode = false;
         _dragType = CtDrawingDragType::None;
         _previewActive = false;
+        _textRequest.reset();
         _hideToolbar();
+        unsetCursor();
     }
-    _overlay.set_overlay_pass_through(_drawingArea, !_drawingMode);
-    if (_drawingArea.get_realized()) {
-        if (auto gdkWin = _drawingArea.get_window()) {
-            gdk_window_set_pass_through(gdkWin->gobj(), !_drawingMode);
-        }
-    }
-    _drawingArea.queue_draw();
-    _pMainWin->get_status_bar().canvasEditLabel.set_visible(on);
+    setAttribute(Qt::WA_TransparentForMouseEvents, not on);
+    _redraw();
+    _pMainWin->get_status_bar().set_canvas_editing(on);
     _pMainWin->update_drawing_mode_toggle(on);
 
-    if (on && _selectedCanvasIdx >= 0) {
-        _showToolbar();
-    }
+    if (on and _selectedCanvasIdx >= 0) _showToolbar();
     if (on) {
-        _drawingArea.grab_focus();
+        setFocus();
         updateScrollableExtent();
+    }
+    else if (hasFocus()) {
+        _pMainWin->get_text_view().setFocus();
     }
 }
 
@@ -358,10 +475,9 @@ void CtDrawingOverlay::setCurrentTool(CtDrawingTool tool)
     _scaleTextDims.clear();
     _scalePreBakePoints.clear();
     _scalePreBakeRotations.clear();
-
     _scalePreBakeTypes.clear();
     _updateToolButtonStates();
-    _drawingArea.queue_draw();
+    _redraw();
 }
 
 void CtDrawingOverlay::resetSelection()
@@ -390,738 +506,312 @@ void CtDrawingOverlay::resetSelection()
     _scaleTextDims.clear();
     _scalePreBakePoints.clear();
     _scalePreBakeRotations.clear();
-
     _scalePreBakeTypes.clear();
     _hideToolbar();
-    _drawingArea.queue_draw();
+    _redraw();
 }
 
 void CtDrawingOverlay::refresh()
 {
-    _drawingArea.queue_draw();
+    _redraw();
     updateScrollableExtent();
+    if (_toolbarVisible) _updateToolbarPosition();
 }
 
 void CtDrawingOverlay::updateScrollableExtent()
 {
-    if (_updatingScrollExtent) return;
-
-    auto* bridge = _pMainWin->get_command_bridge();
-    if (!bridge || !bridge->isActive()) return;
-    auto treeIter = _pMainWin->curr_tree_iter();
-    if (!treeIter) return;
-    auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-    if (!nodeModel) return;
-
-    auto& textView = _pMainWin->get_text_view().mm();
-    const auto& canvases = nodeModel->getDrawingCanvases();
-
-    if (canvases.empty()) {
-        if (textView.get_bottom_margin() != 0) {
-            textView.set_bottom_margin(0);
+    if (not _pMainWin->curr_tree_iter()) return;
+    // Everything of the canvases can be reached with the scroll bars
+    double right = 0.0, bottom = 0.0;
+    const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
+    if (pCanvases and not pCanvases->empty()) {
+        const double zoom = _pMainWin->get_rt_zoom_scale_factor();
+        for (const CtDrawingCanvas& c : *pCanvases) {
+            right = std::max(right, (c.x + c.width) * zoom);
+            bottom = std::max(bottom, (c.y + c.height) * zoom);
         }
-        textView.set_size_request(-1, -1);
-        return;
+        right += 50.0;
+        bottom += 50.0;
     }
-
-    double zoom = _pMainWin->get_rt_zoom_scale_factor();
-    double maxRight = 0.0, maxBottom = 0.0;
-
-    for (const auto& c : canvases) {
-        double r = (c.x + c.width) * zoom;
-        double b = (c.y + c.height) * zoom;
-        if (r > maxRight) maxRight = r;
-        if (b > maxBottom) maxBottom = b;
-    }
-
-    maxRight += 50.0;
-    maxBottom += 50.0;
-
-    _updatingScrollExtent = true;
-
-    // Vertical: extend via text view bottom margin so GTK naturally enlarges
-    // the scroll range instead of fighting set_upper().
-    auto buffer = textView.get_buffer();
-    Gdk::Rectangle lastRect;
-    textView.get_iter_location(buffer->end(), lastRect);
-    double textHeight = lastRect.get_y() + lastRect.get_height();
-
-    int neededMargin = 0;
-    if (maxBottom > textHeight) {
-        neededMargin = static_cast<int>(maxBottom - textHeight);
-    }
-    if (textView.get_bottom_margin() != neededMargin) {
-        textView.set_bottom_margin(neededMargin);
-    }
-
-    // Horizontal: widen the text view so POLICY_AUTOMATIC shows the scrollbar,
-    // then override page_size which GtkTextView inflates to allocation width.
-    auto& sw = _pMainWin->getScrolledwindowText();
-    auto hAdj = sw.get_hadjustment();
-    if (hAdj) {
-        double viewportWidth = sw.get_allocated_width();
-        auto* vsb = sw.get_vscrollbar();
-        if (vsb && vsb->get_visible() && !sw.get_overlay_scrolling()) {
-            viewportWidth -= vsb->get_allocated_width();
-        }
-
-        if (maxRight > viewportWidth && viewportWidth > 1) {
-            textView.set_size_request(static_cast<int>(maxRight), -1);
-            hAdj->set_upper(maxRight);
-            hAdj->set_page_size(viewportWidth);
-        } else {
-            textView.set_size_request(-1, -1);
-        }
-    }
-
-    _updatingScrollExtent = false;
+    _pMainWin->get_text_view().set_minimum_extent(static_cast<int>(right), static_cast<int>(bottom));
 }
+
+// ---- Toolbar
+
+namespace {
+
+// A colour that opens the colour dialog
+class ColorSwatch : public QToolButton
+{
+public:
+    ColorSwatch(const std::string& color, const CtString& toolTip, std::function<void(const std::string&)> onChanged)
+    {
+        setToolTip(toolTip);
+        setFocusPolicy(Qt::NoFocus);
+        _show(QColor{QString::fromStdString(color)});
+        connect(this, &QToolButton::clicked, this, [this, toolTip, onChanged = std::move(onChanged)]() {
+            const QColor color = QColorDialog::getColor(_color, window(), toolTip);
+            if (not color.isValid()) return;
+            _show(color);
+            onChanged(color.name().toStdString());
+        });
+    }
+private:
+    void _show(const QColor& color) {
+        _color = color;
+        QPixmap pixmap{18, 18};
+        pixmap.fill(color);
+        QPainter painter{&pixmap};
+        painter.setPen(QColor{128, 128, 128});
+        painter.drawRect(0, 0, 17, 17);
+        painter.end();
+        setIcon(pixmap);
+        setIconSize(pixmap.size());
+    }
+    QColor _color;
+};
+
+QPixmap line_style_picture(const CtDrawingLineStyle style, const int width, const int height, const qreal ratio)
+{
+    QImage image{(QSizeF{QSize{width, height}} * ratio).toSize(), QImage::Format_ARGB32_Premultiplied};
+    image.fill(Qt::transparent);
+    {
+        CtCairo cr{image};
+        cr.scale(ratio, ratio);
+        cr.set_source_rgb(0.3, 0.3, 0.3);
+        cr.set_line_width(2.0);
+        cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
+        applyLineStyle(cr, style, 2.0);
+        cr.move_to(2, height / 2.0);
+        cr.line_to(width - 2, height / 2.0);
+        cr.stroke();
+    }
+    image.setDevicePixelRatio(ratio);
+    return QPixmap::fromImage(image);
+}
+
+} // namespace
 
 void CtDrawingOverlay::_buildToolbar()
 {
-    _pToolbarBox = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 2));
-    _pToolbarBox->get_style_context()->add_class("drawing-toolbar");
+    _pToolbar = new QFrame{&_pMainWin->get_text_view()};
+    _pToolbar->hide();
+    _pToolbar->setObjectName("drawing_toolbar");
+    _pToolbar->setCursor(Qt::ArrowCursor);
+    // Its colours are always light, as the ones of its icons need
+    _pToolbar->setStyleSheet(
+        "#drawing_toolbar { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f6f5f4, stop:1 #eeecea); border: 1px solid #b5b3af; border-radius: 9px; }"
+        "#drawing_toolbar QToolButton { min-width: 20px; min-height: 22px; padding: 3px 2px; border: none; border-radius: 5px; background: transparent; color: #202020; }"
+        "#drawing_toolbar QToolButton:hover { background: rgba(0, 0, 0, 20); }"
+        "#drawing_toolbar QToolButton:checked { background: #9cc2f0; }"
+        "#drawing_toolbar QToolButton::menu-indicator { width: 6px; height: 6px; subcontrol-position: right bottom; }"
+        "#drawing_toolbar QFrame#separator { background: #c0bfbc; max-width: 1px; margin: 4px 2px; }");
+    auto pLayout = new QHBoxLayout{_pToolbar};
+    pLayout->setContentsMargins(7, 4, 7, 4);
+    pLayout->setSpacing(2);
 
-    auto makeCss = []() {
-        auto css = Gtk::CssProvider::create();
-        css->load_from_data(
-            ".drawing-toolbar {"
-            "  background: linear-gradient(to bottom, #f6f5f4, #eeecea);"
-            "  border: 1px solid #b5b3af;"
-            "  border-radius: 9px;"
-            "  padding: 4px 6px;"
-            "  box-shadow: 0 2px 4px rgba(0,0,0,0.15);"
-            "}"
-            ".drawing-toolbar button {"
-            "  min-width: 28px; min-height: 28px;"
-            "  padding: 2px;"
-            "  border-radius: 5px;"
-            "  background: transparent;"
-            "  border: none;"
-            "  box-shadow: none;"
-            "}"
-            ".drawing-toolbar button:hover {"
-            "  background: rgba(0,0,0,0.08);"
-            "}"
-            ".drawing-toolbar button:checked {"
-            "  background: #1c71d8;"
-            "}"
-            ".drawing-toolbar button:checked image {"
-            "  color: white;"
-            "}"
-            ".drawing-toolbar .separator {"
-            "  min-width: 1px;"
-            "  background: #c0bfbc;"
-            "  margin: 4px 4px;"
-            "}"
-            ".drawing-toolbar .color-swatch {"
-            "  min-width: 0; min-height: 0;"
-            "  padding: 0; margin: 0;"
-            "}"
-        );
-        return css;
+    const auto f_button = [&](const char* icon, const CtString& toolTip) {
+        auto pButton = new QToolButton;
+        if (icon) {
+            pButton->setIcon(CtIcons::icon(icon));
+            pButton->setIconSize(QSize{18, 18});
+        }
+        pButton->setToolTip(toolTip);
+        pButton->setFocusPolicy(Qt::NoFocus);
+        pLayout->addWidget(pButton);
+        return pButton;
     };
-    auto css = makeCss();
-    _pToolbarBox->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-
-    auto addToolBtn = [&](const char* iconName, CtDrawingTool tool) -> Gtk::ToggleButton* {
-        auto* btn = Gtk::manage(new Gtk::ToggleButton());
-        btn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        auto* img = Gtk::manage(new Gtk::Image());
-        img->set_from_resource(std::string("/icons/") + iconName);
-        img->set_pixel_size(18);
-        btn->set_image(*img);
-        btn->set_always_show_image(true);
-        btn->set_tooltip_text(
-            tool == CtDrawingTool::Select ? _("Select") :
-            tool == CtDrawingTool::Pencil ? _("Pencil") :
-            tool == CtDrawingTool::Line   ? _("Line") :
-            tool == CtDrawingTool::Shape  ? _("Shape") :
-            tool == CtDrawingTool::Text   ? _("Text") :
-                                            _("Rotate"));
-        btn->signal_clicked().connect([this, btn, tool]() {
-            if (_updatingToolButtons) return;
-            if (btn->get_active()) {
-                setCurrentTool(tool);
-            } else if (_currentTool == tool) {
-                btn->set_active(true);
-            }
-        });
-        _pToolbarBox->pack_start(*btn, false, false);
-        _toolButtons.push_back(btn);
-        return btn;
+    const auto f_menu = [](QToolButton* pButton) {
+        auto pMenu = new QMenu{pButton};
+        pButton->setMenu(pMenu);
+        pButton->setPopupMode(QToolButton::InstantPopup);
+        return pMenu;
+    };
+    const auto f_separator = [&]() {
+        auto pSeparator = new QFrame;
+        pSeparator->setObjectName("separator");
+        pSeparator->setFixedWidth(5);
+        pLayout->addWidget(pSeparator);
     };
 
-    addToolBtn("ct_draw_select.svg", CtDrawingTool::Select);
-
-    // Pencil/Line/Polyline/Bezier submenu
-    auto* lineBtn = addToolBtn("ct_draw_pencil.svg", CtDrawingTool::Pencil);
-    _pLineToolIcon = dynamic_cast<Gtk::Image*>(lineBtn->get_image());
-    auto* lineMenu = Gtk::manage(new Gtk::Menu());
-    {
-        struct LineEntry { const char* label; const char* icon; CtDrawingTool tool; CtDrawingElementType type; };
-        LineEntry lineTypes[] = {
-            {_("Pencil"), "ct_draw_pencil.svg", CtDrawingTool::Pencil, CtDrawingElementType::Freehand},
-            {_("Line"), "ct_draw_line.svg", CtDrawingTool::Line, CtDrawingElementType::Line},
-            {_("Polyline"), "ct_draw_polyline.svg", CtDrawingTool::Line, CtDrawingElementType::Polyline},
-            {_("Bezier Curve"), "ct_draw_bezier.svg", CtDrawingTool::Line, CtDrawingElementType::BezierCurve}
-        };
-        for (auto& lt : lineTypes) {
-            auto* img = Gtk::manage(new Gtk::Image());
-            img->set_from_resource(std::string("/icons/") + lt.icon);
-            img->set_pixel_size(16);
-            auto* box = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 6));
-            box->pack_start(*img, false, false);
-            box->pack_start(*Gtk::manage(new Gtk::Label(lt.label)), false, false);
-            auto* item = Gtk::manage(new Gtk::MenuItem());
-            item->add(*box);
-            CtDrawingTool ltool = lt.tool;
-            CtDrawingElementType ltype = lt.type;
-            const char* licon = lt.icon;
-            item->signal_activate().connect([this, ltool, ltype, licon, lineBtn]() {
-                if (ltool == CtDrawingTool::Line) {
-                    _currentLineType = ltype;
-                }
-                if (_pLineToolIcon) {
-                    _pLineToolIcon->set_from_resource(std::string("/icons/") + licon);
-                    _pLineToolIcon->set_pixel_size(18);
-                }
-                lineBtn->set_tooltip_text(
-                    ltool == CtDrawingTool::Pencil ? _("Pencil") :
-                    ltype == CtDrawingElementType::Line ? _("Line") :
-                    ltype == CtDrawingElementType::Polyline ? _("Polyline") :
-                                                              _("Bezier Curve"));
-                setCurrentTool(ltool);
-            });
-            lineMenu->append(*item);
-        }
-        lineMenu->show_all();
-    }
-    lineBtn->signal_button_press_event().connect([this, lineMenu, lineBtn](GdkEventButton* ev) -> bool {
-        if (ev->button == 1) {
-            lineMenu->popup_at_widget(lineBtn, Gdk::GRAVITY_SOUTH, Gdk::GRAVITY_NORTH, nullptr);
-            return true;
-        }
-        return false;
-    }, false);
-
-    // Shape tool — left click opens submenu (Rectangle / Ellipse / Triangle / Diamond)
-    auto* shapeBtn = addToolBtn("ct_draw_rectangle.svg", CtDrawingTool::Shape);
-    _pShapeToolIcon = dynamic_cast<Gtk::Image*>(shapeBtn->get_image());
-    auto* shapeMenu = Gtk::manage(new Gtk::Menu());
-    {
-        struct ShapeEntry { const char* label; const char* icon; CtDrawingElementType type; };
-        ShapeEntry shapeTypes[] = {
-            {_("Rectangle"), "ct_draw_rectangle.svg", CtDrawingElementType::Rectangle},
-            {_("Rounded Rectangle"), "ct_draw_rounded_rectangle.svg", CtDrawingElementType::RoundedRectangle},
-            {_("Ellipse"), "ct_draw_ellipse.svg", CtDrawingElementType::Ellipse},
-            {_("Triangle"), "ct_draw_triangle.svg", CtDrawingElementType::Triangle},
-            {_("Diamond"), "ct_draw_diamond.svg", CtDrawingElementType::Diamond},
-            {_("Arrow"), "ct_draw_arrow.svg", CtDrawingElementType::Arrow},
-            {_("Double Arrow"), "ct_draw_double_arrow.svg", CtDrawingElementType::DoubleArrow}
-        };
-        for (auto& st : shapeTypes) {
-            auto* img = Gtk::manage(new Gtk::Image());
-            img->set_from_resource(std::string("/icons/") + st.icon);
-            img->set_pixel_size(16);
-            auto* box = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 6));
-            box->pack_start(*img, false, false);
-            box->pack_start(*Gtk::manage(new Gtk::Label(st.label)), false, false);
-            auto* item = Gtk::manage(new Gtk::MenuItem());
-            item->add(*box);
-            CtDrawingElementType stype = st.type;
-            const char* sicon = st.icon;
-            item->signal_activate().connect([this, stype, sicon, shapeBtn]() {
-                _currentShapeType = stype;
-                if (_pShapeToolIcon) {
-                    _pShapeToolIcon->set_from_resource(std::string("/icons/") + sicon);
-                    _pShapeToolIcon->set_pixel_size(18);
-                }
-                shapeBtn->set_tooltip_text(
-                    stype == CtDrawingElementType::Rectangle        ? _("Shape (Rectangle)") :
-                    stype == CtDrawingElementType::RoundedRectangle ? _("Shape (Rounded Rectangle)") :
-                    stype == CtDrawingElementType::Ellipse          ? _("Shape (Ellipse)") :
-                    stype == CtDrawingElementType::Triangle          ? _("Shape (Triangle)") :
-                    stype == CtDrawingElementType::Diamond           ? _("Shape (Diamond)") :
-                    stype == CtDrawingElementType::Arrow             ? _("Shape (Arrow)") :
-                    stype == CtDrawingElementType::DoubleArrow       ? _("Shape (Double Arrow)") :
-                                                                       _("Shape"));
-                setCurrentTool(CtDrawingTool::Shape);
-            });
-            shapeMenu->append(*item);
-        }
-        shapeMenu->show_all();
-    }
-    shapeBtn->signal_button_press_event().connect([this, shapeMenu, shapeBtn](GdkEventButton* ev) -> bool {
-        if (ev->button == 1) {
-            shapeMenu->popup_at_widget(shapeBtn, Gdk::GRAVITY_SOUTH, Gdk::GRAVITY_NORTH, nullptr);
-            return true;
-        }
-        return false;
-    }, false);
-
-    addToolBtn("ct_draw_text.svg", CtDrawingTool::Text);
-
-    // Rotate/Scale submenu
-    auto* rotateBtn = addToolBtn("ct_draw_rotate.svg", CtDrawingTool::Rotate);
-    _pRotateToolIcon = dynamic_cast<Gtk::Image*>(rotateBtn->get_image());
-    {
-        auto* menu = Gtk::manage(new Gtk::Menu());
-        struct Entry { const char* label; const char* icon; CtDrawingTool tool; };
-        Entry entries[] = {
-            {_("Rotate"), "ct_draw_rotate.svg", CtDrawingTool::Rotate},
-            {_("Scale"), "ct_draw_scale.svg", CtDrawingTool::Scale}
-        };
-        for (auto& e : entries) {
-            auto* img = Gtk::manage(new Gtk::Image());
-            img->set_from_resource(std::string("/icons/") + e.icon);
-            img->set_pixel_size(16);
-            auto* box = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 6));
-            box->pack_start(*img, false, false);
-            box->pack_start(*Gtk::manage(new Gtk::Label(e.label)), false, false);
-            auto* item = Gtk::manage(new Gtk::MenuItem());
-            item->add(*box);
-            CtDrawingTool etool = e.tool;
-            const char* eicon = e.icon;
-            item->signal_activate().connect([this, etool, eicon, rotateBtn]() {
-                if (_pRotateToolIcon) {
-                    _pRotateToolIcon->set_from_resource(std::string("/icons/") + eicon);
-                    _pRotateToolIcon->set_pixel_size(18);
-                }
-                rotateBtn->set_tooltip_text(
-                    etool == CtDrawingTool::Rotate ? _("Rotate") : _("Scale"));
-                setCurrentTool(etool);
-            });
-            menu->append(*item);
-        }
-        menu->show_all();
-        rotateBtn->signal_button_press_event().connect([this, menu, rotateBtn](GdkEventButton* ev) -> bool {
-            if (ev->button == 1) {
-                menu->popup_at_widget(rotateBtn, Gdk::GRAVITY_SOUTH, Gdk::GRAVITY_NORTH, nullptr);
-                return true;
-            }
-            return false;
-        }, false);
-    }
-
-    // separator
-    auto* sep1 = Gtk::manage(new Gtk::Separator(Gtk::ORIENTATION_VERTICAL));
-    sep1->get_style_context()->add_class("separator");
-    sep1->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    _pToolbarBox->pack_start(*sep1, false, false);
-
-    // thickness dropdown
-    auto* thickBtn = Gtk::manage(new Gtk::MenuButton());
-    thickBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    thickBtn->set_tooltip_text(_("Line Width"));
-    auto* thickLabel = Gtk::manage(new Gtk::Label("2px"));
-    thickBtn->add(*thickLabel);
-    auto* thickMenu = Gtk::manage(new Gtk::Menu());
-    for (int tw = 1; tw <= 10; ++tw) {
-        std::string label = std::to_string(tw) + "px";
-        auto* item = Gtk::manage(new Gtk::MenuItem(label));
-        item->signal_activate().connect([this, tw, thickLabel]() {
-            _currentLineWidth = static_cast<double>(tw);
-            thickLabel->set_text(std::to_string(tw) + "px");
-            _applyPropertyToSelection([tw](CtDrawingStroke& s) {
-                s.lineWidth = static_cast<double>(tw);
-            });
-        });
-        thickMenu->append(*item);
-    }
-    thickMenu->show_all();
-    thickBtn->set_popup(*thickMenu);
-    _pToolbarBox->pack_start(*thickBtn, false, false);
-
-    // arrow head dropdown
-    auto* arrowBtn = Gtk::manage(new Gtk::MenuButton());
-    arrowBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    arrowBtn->set_tooltip_text(_("Arrow Heads"));
-    auto* arrowImg = Gtk::manage(new Gtk::Image());
-    arrowImg->set_from_resource("/icons/ct_draw_line.svg");
-    arrowImg->set_pixel_size(16);
-    arrowBtn->set_image(*arrowImg);
-    arrowBtn->set_always_show_image(true);
-    auto* arrowMenu = Gtk::manage(new Gtk::Menu());
-    {
-        struct ArrowEntry { const char* label; const char* icon;
-                            CtDrawingArrowHead head; CtDrawingArrowStyle style; };
-        ArrowEntry arrowTypes[] = {
-            {_("None"), "ct_draw_line.svg",
-             CtDrawingArrowHead::None, CtDrawingArrowStyle::Solid},
-            {_("End (Solid)"), "ct_draw_arrow_end_solid.svg",
-             CtDrawingArrowHead::End, CtDrawingArrowStyle::Solid},
-            {_("End (Open)"), "ct_draw_arrow_end_open.svg",
-             CtDrawingArrowHead::End, CtDrawingArrowStyle::Open},
-            {_("Start (Solid)"), "ct_draw_arrow_start_solid.svg",
-             CtDrawingArrowHead::Start, CtDrawingArrowStyle::Solid},
-            {_("Start (Open)"), "ct_draw_arrow_start_open.svg",
-             CtDrawingArrowHead::Start, CtDrawingArrowStyle::Open},
-            {_("Both (Solid)"), "ct_draw_arrow_both_solid.svg",
-             CtDrawingArrowHead::Both, CtDrawingArrowStyle::Solid},
-            {_("Both (Open)"), "ct_draw_arrow_both_open.svg",
-             CtDrawingArrowHead::Both, CtDrawingArrowStyle::Open},
-        };
-        for (auto& at : arrowTypes) {
-            auto* img = Gtk::manage(new Gtk::Image());
-            img->set_from_resource(std::string("/icons/") + at.icon);
-            img->set_pixel_size(16);
-            auto* box = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 6));
-            box->pack_start(*img, false, false);
-            box->pack_start(*Gtk::manage(new Gtk::Label(at.label)), false, false);
-            auto* item = Gtk::manage(new Gtk::MenuItem());
-            item->add(*box);
-            CtDrawingArrowHead aHead = at.head;
-            CtDrawingArrowStyle aStyle = at.style;
-            const char* aIcon = at.icon;
-            item->signal_activate().connect([this, aHead, aStyle, aIcon, arrowImg]() {
-                _currentArrowHead = aHead;
-                _currentArrowStyle = aStyle;
-                arrowImg->set_from_resource(std::string("/icons/") + aIcon);
-                arrowImg->set_pixel_size(16);
-                _applyPropertyToSelection([aHead, aStyle](CtDrawingStroke& s) {
-                    s.arrowHead = aHead;
-                    s.arrowStyle = aStyle;
-                });
-            });
-            arrowMenu->append(*item);
-        }
-        arrowMenu->show_all();
-    }
-    arrowBtn->set_popup(*arrowMenu);
-    _pToolbarBox->pack_start(*arrowBtn, false, false);
-
-    // line style dropdown — drawn line previews instead of text
-    auto* styleBtn = Gtk::manage(new Gtk::MenuButton());
-    styleBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    styleBtn->set_tooltip_text(_("Line Style"));
-    auto makeStyleDraw = [](CtDrawingLineStyle st, int w, int h) {
-        auto* da = Gtk::manage(new Gtk::DrawingArea());
-        da->set_size_request(w, h);
-        da->signal_draw().connect([st, w, h](const Cairo::RefPtr<Cairo::Context>& cr) -> bool {
-            cr->set_source_rgb(0.3, 0.3, 0.3);
-            cr->set_line_width(2.0);
-            cr->set_line_cap(Cairo::LINE_CAP_ROUND);
-            applyLineStyle(cr, st, 2.0);
-            cr->move_to(2, h / 2.0);
-            cr->line_to(w - 2, h / 2.0);
-            cr->stroke();
-            return true;
-        });
-        return da;
+    // The tools
+    const auto f_tool = [&](const char* icon, const CtString& toolTip) {
+        QToolButton* const pButton = f_button(icon, toolTip);
+        pButton->setCheckable(true);
+        _toolButtons.push_back(pButton);
+        return pButton;
     };
-    auto styleBtnStyle = std::make_shared<CtDrawingLineStyle>(CtDrawingLineStyle::Solid);
-    auto* styleBtnDraw = Gtk::manage(new Gtk::DrawingArea());
-    styleBtnDraw->set_size_request(24, 16);
-    styleBtnDraw->signal_draw().connect([styleBtnStyle, styleBtnDraw](const Cairo::RefPtr<Cairo::Context>& cr) -> bool {
-        int w = styleBtnDraw->get_allocated_width();
-        int h = styleBtnDraw->get_allocated_height();
-        cr->set_source_rgb(0.3, 0.3, 0.3);
-        cr->set_line_width(2.0);
-        cr->set_line_cap(Cairo::LINE_CAP_ROUND);
-        applyLineStyle(cr, *styleBtnStyle, 2.0);
-        cr->move_to(2, h / 2.0);
-        cr->line_to(w - 2, h / 2.0);
-        cr->stroke();
-        return true;
+    // A tool of a menu takes the place of the button
+    const auto f_choice = [this](QMenu* pMenu, QToolButton* pButton, const char* icon, const CtString& label, const CtString& toolTip, std::function<void()> choose) {
+        pMenu->addAction(CtIcons::icon(icon), label, this, [pButton, icon, toolTip, choose = std::move(choose)]() {
+            pButton->setIcon(CtIcons::icon(icon));
+            pButton->setToolTip(toolTip);
+            choose();
+        });
+    };
+    const auto f_only_checked = [this](QToolButton* pButton, const CtDrawingTool tool) {
+        // Another click leaves it chosen
+        connect(pButton, &QToolButton::clicked, this, [this, tool]() { setCurrentTool(tool); });
+    };
+    f_only_checked(f_tool("ct_draw_select", _("Select")), CtDrawingTool::Select);
+
+    QToolButton* const pLineButton = f_tool("ct_draw_pencil", _("Pencil"));
+    QMenu* const pLineMenu = f_menu(pLineButton);
+    f_choice(pLineMenu, pLineButton, "ct_draw_pencil", _("Pencil"), _("Pencil"), [this]() { setCurrentTool(CtDrawingTool::Pencil); });
+    const auto f_line = [&](const char* icon, const CtString& label, const CtDrawingElementType type) {
+        f_choice(pLineMenu, pLineButton, icon, label, label, [this, type]() {
+            _currentLineType = type;
+            setCurrentTool(CtDrawingTool::Line);
+        });
+    };
+    f_line("ct_draw_line", _("Line"), CtDrawingElementType::Line);
+    f_line("ct_draw_polyline", _("Polyline"), CtDrawingElementType::Polyline);
+    f_line("ct_draw_bezier", _("Bezier Curve"), CtDrawingElementType::BezierCurve);
+
+    QToolButton* const pShapeButton = f_tool("ct_draw_rectangle", _("Shape"));
+    QMenu* const pShapeMenu = f_menu(pShapeButton);
+    const auto f_shape = [&](const char* icon, const CtString& label, const CtString& toolTip, const CtDrawingElementType type) {
+        f_choice(pShapeMenu, pShapeButton, icon, label, toolTip, [this, type]() {
+            _currentShapeType = type;
+            setCurrentTool(CtDrawingTool::Shape);
+        });
+    };
+    f_shape("ct_draw_rectangle", _("Rectangle"), _("Shape (Rectangle)"), CtDrawingElementType::Rectangle);
+    f_shape("ct_draw_rounded_rectangle", _("Rounded Rectangle"), _("Shape (Rounded Rectangle)"), CtDrawingElementType::RoundedRectangle);
+    f_shape("ct_draw_ellipse", _("Ellipse"), _("Shape (Ellipse)"), CtDrawingElementType::Ellipse);
+    f_shape("ct_draw_triangle", _("Triangle"), _("Shape (Triangle)"), CtDrawingElementType::Triangle);
+    f_shape("ct_draw_diamond", _("Diamond"), _("Shape (Diamond)"), CtDrawingElementType::Diamond);
+    f_shape("ct_draw_arrow", _("Arrow"), _("Shape (Arrow)"), CtDrawingElementType::Arrow);
+    f_shape("ct_draw_double_arrow", _("Double Arrow"), _("Shape (Double Arrow)"), CtDrawingElementType::DoubleArrow);
+
+    f_only_checked(f_tool("ct_draw_text", _("Text")), CtDrawingTool::Text);
+
+    QToolButton* const pRotateButton = f_tool("ct_draw_rotate", _("Rotate"));
+    QMenu* const pRotateMenu = f_menu(pRotateButton);
+    f_choice(pRotateMenu, pRotateButton, "ct_draw_rotate", _("Rotate"), _("Rotate"), [this]() { setCurrentTool(CtDrawingTool::Rotate); });
+    f_choice(pRotateMenu, pRotateButton, "ct_draw_scale", _("Scale"), _("Scale"), [this]() { setCurrentTool(CtDrawingTool::Scale); });
+
+    f_separator();
+
+    // The look of what is drawn next, and of what is selected
+    QToolButton* const pWidthButton = f_button(nullptr, _("Line Width"));
+    pWidthButton->setText("2px");
+    QMenu* const pWidthMenu = f_menu(pWidthButton);
+    for (int width = 1; width <= 10; ++width) {
+        const QString label = QString::number(width) + "px";
+        pWidthMenu->addAction(label, this, [this, width, label, pWidthButton]() {
+            _currentLineWidth = width;
+            pWidthButton->setText(label);
+            _applyPropertyToSelection([width](CtDrawingStroke& s) { s.lineWidth = width; });
+        });
+    }
+
+    QToolButton* const pArrowButton = f_button("ct_draw_line", _("Arrow Heads"));
+    QMenu* const pArrowMenu = f_menu(pArrowButton);
+    const auto f_arrow = [&](const char* icon, const CtString& label, const CtDrawingArrowHead head, const CtDrawingArrowStyle style) {
+        f_choice(pArrowMenu, pArrowButton, icon, label, _("Arrow Heads"), [this, head, style]() {
+            _currentArrowHead = head;
+            _currentArrowStyle = style;
+            _applyPropertyToSelection([head, style](CtDrawingStroke& s) {
+                s.arrowHead = head;
+                s.arrowStyle = style;
+            });
+        });
+    };
+    f_arrow("ct_draw_line", _("None"), CtDrawingArrowHead::None, CtDrawingArrowStyle::Solid);
+    f_arrow("ct_draw_arrow_end_solid", _("End (Solid)"), CtDrawingArrowHead::End, CtDrawingArrowStyle::Solid);
+    f_arrow("ct_draw_arrow_end_open", _("End (Open)"), CtDrawingArrowHead::End, CtDrawingArrowStyle::Open);
+    f_arrow("ct_draw_arrow_start_solid", _("Start (Solid)"), CtDrawingArrowHead::Start, CtDrawingArrowStyle::Solid);
+    f_arrow("ct_draw_arrow_start_open", _("Start (Open)"), CtDrawingArrowHead::Start, CtDrawingArrowStyle::Open);
+    f_arrow("ct_draw_arrow_both_solid", _("Both (Solid)"), CtDrawingArrowHead::Both, CtDrawingArrowStyle::Solid);
+    f_arrow("ct_draw_arrow_both_open", _("Both (Open)"), CtDrawingArrowHead::Both, CtDrawingArrowStyle::Open);
+
+    QToolButton* const pStyleButton = f_button(nullptr, _("Line Style"));
+    pStyleButton->setIconSize(QSize{24, 16});
+    pStyleButton->setIcon(line_style_picture(CtDrawingLineStyle::Solid, 24, 16, devicePixelRatioF()));
+    QMenu* const pStyleMenu = f_menu(pStyleButton);
+    const auto f_style = [&](const CtString& label, const CtDrawingLineStyle style) {
+        pStyleMenu->addAction(line_style_picture(style, 24, 16, devicePixelRatioF()), label, this, [this, style, pStyleButton]() {
+            _currentLineStyle = style;
+            pStyleButton->setIcon(line_style_picture(style, 24, 16, devicePixelRatioF()));
+            _applyPropertyToSelection([style](CtDrawingStroke& s) { s.lineStyle = style; });
+        });
+    };
+    f_style(_("Solid"), CtDrawingLineStyle::Solid);
+    f_style(_("Dashed"), CtDrawingLineStyle::Dashed);
+    f_style(_("Dotted"), CtDrawingLineStyle::Dotted);
+    f_style(_("Dash Dot"), CtDrawingLineStyle::DashDot);
+
+    pLayout->addWidget(new ColorSwatch{_currentColor, _("Stroke Color"), [this](const std::string& color) {
+        _currentColor = color;
+        _applyPropertyToSelection([color](CtDrawingStroke& s) { s.color = color; });
+    }});
+    pLayout->addWidget(new ColorSwatch{_currentFillColor, _("Fill Color"), [this](const std::string& color) {
+        _currentFillColor = color;
+        _applyPropertyToSelection([color](CtDrawingStroke& s) { s.fillColor = color; });
+    }});
+
+    QToolButton* const pOpacityButton = f_button(nullptr, _("Opacity"));
+    pOpacityButton->setText("100%");
+    QMenu* const pOpacityMenu = f_menu(pOpacityButton);
+    for (const int percent : {100, 75, 50, 25}) {
+        const QString label = QString::number(percent) + "%";
+        pOpacityMenu->addAction(label, this, [this, percent, label, pOpacityButton]() {
+            _currentOpacity = percent / 100.0;
+            pOpacityButton->setText(label);
+            _applyPropertyToSelection([percent](CtDrawingStroke& s) { s.opacity = percent / 100.0; });
+        });
+    }
+
+    QToolButton* const pFillButton = f_button(nullptr, _("Fill shapes"));
+    pFillButton->setText(_("Fill"));
+    pFillButton->setCheckable(true);
+    connect(pFillButton, &QToolButton::toggled, this, [this](const bool filled) {
+        _currentFilled = filled;
+        _applyPropertyToSelection([filled](CtDrawingStroke& s) { s.filled = filled; });
     });
-    styleBtn->add(*styleBtnDraw);
-    auto* styleMenu = Gtk::manage(new Gtk::Menu());
-    CtDrawingLineStyle styles[] = {
-        CtDrawingLineStyle::Solid,
-        CtDrawingLineStyle::Dashed,
-        CtDrawingLineStyle::Dotted,
-        CtDrawingLineStyle::DashDot
-    };
-    for (auto sv : styles) {
-        auto* item = Gtk::manage(new Gtk::MenuItem());
-        item->add(*makeStyleDraw(sv, 80, 16));
-        item->signal_activate().connect([this, sv, styleBtnStyle, styleBtnDraw]() {
-            _currentLineStyle = sv;
-            *styleBtnStyle = sv;
-            styleBtnDraw->queue_draw();
-            _applyPropertyToSelection([sv](CtDrawingStroke& s) {
-                s.lineStyle = sv;
-            });
-        });
-        styleMenu->append(*item);
-    }
-    styleMenu->show_all();
-    styleBtn->set_popup(*styleMenu);
-    _pToolbarBox->pack_start(*styleBtn, false, false);
 
-    // stroke color / fill color — two half-width swatches touching
-    auto strokeColor = std::make_shared<CtColor>();
-    strokeColor->set_red(0); strokeColor->set_green(0); strokeColor->set_blue(0); strokeColor->set_alpha(1.0);
-    auto fillColor = std::make_shared<CtColor>();
-    fillColor->set_red(1.0); fillColor->set_green(1.0); fillColor->set_blue(1.0); fillColor->set_alpha(1.0);
+    f_separator();
 
-    auto makeColorSwatch = [&](std::shared_ptr<CtColor> color, const char* tooltip,
-                               std::function<void(const std::string&)> onChanged) {
-        auto* da = Gtk::manage(new Gtk::DrawingArea());
-        da->set_size_request(16, 18);
-        da->signal_draw().connect([color, da](const Cairo::RefPtr<Cairo::Context>& cr) -> bool {
-            int w = da->get_allocated_width();
-            int h = da->get_allocated_height();
-            cr->set_source_rgba(color->get_red(), color->get_green(), color->get_blue(), 1.0);
-            cr->paint();
-            cr->set_source_rgba(0.5, 0.5, 0.5, 0.6);
-            cr->set_line_width(0.5);
-            cr->rectangle(0.25, 0.25, w - 0.5, h - 0.5);
-            cr->stroke();
-            return true;
-        });
-        auto* ev = Gtk::manage(new Gtk::EventBox());
-        ev->add(*da);
-        ev->set_tooltip_text(tooltip);
-        ev->signal_button_press_event().connect([this, color, da, onChanged](GdkEventButton* event) -> bool {
-            if (event->button != 1) return false;
-            auto* dlg = new Gtk::ColorChooserDialog(_("Choose Color"),
-                *dynamic_cast<Gtk::Window*>(_pMainWin));
-            dlg->set_rgba(*color);
-            dlg->signal_response().connect([dlg, color, da, onChanged](int resp) {
-                if (resp == Gtk::RESPONSE_OK) {
-                    *color = dlg->get_rgba();
-                    char buf[8];
-                    snprintf(buf, sizeof(buf), "#%02x%02x%02x",
-                             static_cast<int>(color->get_red() * 255),
-                             static_cast<int>(color->get_green() * 255),
-                             static_cast<int>(color->get_blue() * 255));
-                    onChanged(std::string(buf));
-                    da->queue_draw();
-                }
-                delete dlg;
-            });
-            dlg->show();
-            return true;
-        });
-        return ev;
-    };
-
-    auto* colorBox = Gtk::manage(new Gtk::Box(Gtk::ORIENTATION_HORIZONTAL, 0));
-    colorBox->get_style_context()->add_class("color-swatch");
-    colorBox->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    colorBox->pack_start(*makeColorSwatch(strokeColor, _("Stroke Color"),
-        [this](const std::string& c) {
-            _currentColor = c;
-            _applyPropertyToSelection([c](CtDrawingStroke& s) { s.color = c; });
-        }), false, false);
-    colorBox->pack_start(*makeColorSwatch(fillColor, _("Fill Color"),
-        [this](const std::string& c) {
-            _currentFillColor = c;
-            _applyPropertyToSelection([c](CtDrawingStroke& s) { s.fillColor = c; });
-        }), false, false);
-    _pToolbarBox->pack_start(*colorBox, false, false);
-
-    // opacity dropdown
-    auto* opacBtn = Gtk::manage(new Gtk::MenuButton());
-    opacBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    opacBtn->set_tooltip_text(_("Opacity"));
-    auto* opacLabel = Gtk::manage(new Gtk::Label("100%"));
-    opacBtn->add(*opacLabel);
-    auto* opacMenu = Gtk::manage(new Gtk::Menu());
-    struct OpacEntry { const char* label; double val; };
-    OpacEntry opacs[] = {{"100%", 1.0}, {"75%", 0.75}, {"50%", 0.5}, {"25%", 0.25}};
-    for (auto& o : opacs) {
-        auto* item = Gtk::manage(new Gtk::MenuItem(o.label));
-        double ov = o.val;
-        const char* ol = o.label;
-        item->signal_activate().connect([this, ov, ol, opacLabel]() {
-            _currentOpacity = ov;
-            opacLabel->set_text(ol);
-            _applyPropertyToSelection([ov](CtDrawingStroke& s) {
-                s.opacity = ov;
-            });
-        });
-        opacMenu->append(*item);
-    }
-    opacMenu->show_all();
-    opacBtn->set_popup(*opacMenu);
-    _pToolbarBox->pack_start(*opacBtn, false, false);
-
-    // filled toggle
-    auto* filledBtn = Gtk::manage(new Gtk::ToggleButton(_("Fill")));
-    filledBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    filledBtn->set_tooltip_text(_("Fill shapes"));
-    filledBtn->signal_toggled().connect([this, filledBtn]() {
-        _currentFilled = filledBtn->get_active();
-        bool filled = _currentFilled;
-        _applyPropertyToSelection([filled](CtDrawingStroke& s) {
-            s.filled = filled;
-        });
-    });
-    _pToolbarBox->pack_start(*filledBtn, false, false);
-
-    // separator
-    auto* sep2 = Gtk::manage(new Gtk::Separator(Gtk::ORIENTATION_VERTICAL));
-    sep2->get_style_context()->add_class("separator");
-    sep2->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    _pToolbarBox->pack_start(*sep2, false, false);
-
-    // canvas properties button
-    auto* propsBtn = Gtk::manage(new Gtk::Button());
-    propsBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    propsBtn->set_tooltip_text(_("Canvas Properties"));
-    auto* propsImg = Gtk::manage(new Gtk::Image());
-    propsImg->set_from_icon_name("preferences-system", Gtk::ICON_SIZE_SMALL_TOOLBAR);
-    propsBtn->set_image(*propsImg);
-    propsBtn->set_always_show_image(true);
-    propsBtn->signal_clicked().connect([this]() {
-        if (_selectedCanvasIdx < 0) return;
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto treeIter = _pMainWin->curr_tree_iter();
-        if (!treeIter || !bridge) return;
-        auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-        if (!nodeModel) return;
-        const auto& canvases = nodeModel->getDrawingCanvases();
-        size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-        if (ci >= canvases.size()) return;
-        const auto& canvas = canvases[ci];
-        CtDialogs::CtCanvasPropsDialogData data;
-        data.name = canvas.name;
-        data.bgColor = canvas.bgColor;
-        data.bgOpacity = canvas.bgOpacity;
-        data.cornerRadius = canvas.cornerRadius;
-        data.showBorderWhenInactive = canvas.showBorderWhenInactive;
-        data.tsCreation = canvas.tsCreation;
-        data.tsLastSave = canvas.tsLastSave;
-        if (CtDialogs::canvas_properties_dialog(_pMainWin, data)) {
-            if (data.name != canvas.name || data.bgColor != canvas.bgColor ||
-                std::abs(data.bgOpacity - canvas.bgOpacity) > 0.001 ||
-                std::abs(data.cornerRadius - canvas.cornerRadius) > 0.001 ||
-                data.showBorderWhenInactive != canvas.showBorderWhenInactive) {
-                auto cmd = std::make_unique<CanvasPropertiesCommand>(
-                    bridge->getDocumentModel(), treeIter.get_node_id(), ci,
-                    canvas.name, data.name,
-                    canvas.bgColor, data.bgColor,
-                    canvas.bgOpacity, data.bgOpacity,
-                    canvas.cornerRadius, data.cornerRadius,
-                    canvas.showBorderWhenInactive, data.showBorderWhenInactive);
-                bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(-1, -1);
-                _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-            }
-        }
-    });
-    _pToolbarBox->pack_start(*propsBtn, false, false);
-
-    // delete canvas button
-    auto* delBtn = Gtk::manage(new Gtk::Button());
-    delBtn->get_style_context()->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    delBtn->set_tooltip_text(_("Delete Drawing Canvas"));
-    auto* delImg = Gtk::manage(new Gtk::Image());
-    delImg->set_from_icon_name("edit-delete", Gtk::ICON_SIZE_SMALL_TOOLBAR);
-    delBtn->set_image(*delImg);
-    delBtn->set_always_show_image(true);
-    delBtn->signal_clicked().connect([this]() {
-        if (_selectedCanvasIdx < 0) return;
-        Gtk::MessageDialog dlg(*_pMainWin, _("Are you sure you want to delete this drawing canvas?"),
-                               false, Gtk::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO);
-        if (dlg.run() != Gtk::RESPONSE_YES) return;
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto treeIter = _pMainWin->curr_tree_iter();
-        if (!treeIter) return;
-        auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-        if (!nodeModel) return;
-        const auto& canvases = nodeModel->getDrawingCanvases();
-        size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-        if (ci >= canvases.size()) return;
-        auto cmd = std::make_unique<DeleteCanvasCommand>(
-            bridge->getDocumentModel(), treeIter.get_node_id(),
-            canvases[ci], ci);
-        bridge->executeCommand(std::move(cmd));
-        _recordCanvasEditPos(-1, -1);
-        _selectedCanvasIdx = -1;
-        _hideToolbar();
-        _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    });
-    _pToolbarBox->pack_start(*delBtn, false, false);
-
-    _pToolbarEventBox = Gtk::manage(new Gtk::EventBox());
-    _pToolbarEventBox->add(*_pToolbarBox);
-    _pToolbarEventBox->set_above_child(false);
-
-    _pToolbarBox->show_all();
-    _pToolbarEventBox->set_no_show_all(true);
-    _pToolbarEventBox->hide();
-
-    auto connectScrollUpdate = [this]() {
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        if (hAdj) hAdj->signal_value_changed().connect([this]() {
-            if (_toolbarVisible) _updateToolbarPosition();
-        });
-        if (vAdj) vAdj->signal_value_changed().connect([this]() {
-            if (_toolbarVisible) _updateToolbarPosition();
-        });
-    };
-    _pMainWin->getScrolledwindowText().signal_realize().connect(connectScrollUpdate);
-
-    _pMainWin->get_text_view().mm().signal_size_allocate().connect(
-        [this](Gtk::Allocation&) { updateScrollableExtent(); }, true);
+    connect(f_button("ct_preferences", _("Canvas Properties")), &QToolButton::clicked, this, [this]() { _canvasProperties(); });
+    connect(f_button("ct_edit_delete", _("Delete Drawing Canvas")), &QToolButton::clicked, this, [this]() { _canvasDelete(); });
 
     _updateToolButtonStates();
 }
 
 void CtDrawingOverlay::_showToolbar()
 {
-    if (!_pToolbarEventBox) return;
     _toolbarVisible = true;
-    _pToolbarEventBox->show();
+    _pToolbar->adjustSize();
     _updateToolbarPosition();
+    _pToolbar->show();
+    _pToolbar->raise();
 }
 
 void CtDrawingOverlay::_hideToolbar()
 {
-    if (!_pToolbarEventBox) return;
     _toolbarVisible = false;
-    _pToolbarEventBox->hide();
+    _pToolbar->hide();
 }
 
 void CtDrawingOverlay::_updateToolbarPosition()
 {
-    if (!_pToolbarEventBox || _selectedCanvasIdx < 0) return;
+    const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
+    if (not pCanvases or _selectedCanvasIdx < 0 or static_cast<size_t>(_selectedCanvasIdx) >= pCanvases->size()) return;
 
-    auto* bridge = _pMainWin->get_command_bridge();
-    if (!bridge || !bridge->isActive()) return;
-    auto treeIter = _pMainWin->curr_tree_iter();
-    if (!treeIter) return;
-    auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-    if (!nodeModel) return;
-    const auto& canvases = nodeModel->getDrawingCanvases();
-    if (static_cast<size_t>(_selectedCanvasIdx) >= canvases.size()) return;
+    const double zoom = _pMainWin->get_rt_zoom_scale_factor();
+    const CtDrawingCanvas& canvas = (*pCanvases)[static_cast<size_t>(_selectedCanvasIdx)];
+    const double cx = canvas.x * zoom - _scrollX();
+    const double cy = canvas.y * zoom - _scrollY();
+    const QSize size = _pToolbar->sizeHint();
 
-    auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    double hScroll = hAdj ? hAdj->get_value() : 0.0;
-    double vScroll = vAdj ? vAdj->get_value() : 0.0;
-    double zoom = _pMainWin->get_rt_zoom_scale_factor();
-
-    const auto& canvas = canvases[_selectedCanvasIdx];
-    double cx = canvas.x * zoom - hScroll;
-    double cy = canvas.y * zoom - vScroll;
-    double cw = canvas.width * zoom;
-    double ch = canvas.height * zoom;
-
-    int tbW = 0, tbH = 0;
-    _pToolbarEventBox->get_preferred_width(tbW, tbW);
-    _pToolbarEventBox->get_preferred_height(tbH, tbH);
-
-    int areaH = _drawingArea.get_allocated_height();
-    double tbX = cx + (cw - tbW) / 2.0;
-    double tbY = cy + ch + TOOLBAR_GAP;
-
-    if (tbY + tbH > areaH) {
-        tbY = cy - tbH - TOOLBAR_GAP;
-    }
-
-    int newX = static_cast<int>(std::max(0.0, tbX));
-    int newY = static_cast<int>(std::max(0.0, tbY));
-    if (_toolbarPosX != newX || _toolbarPosY != newY) {
-        _toolbarPosX = newX;
-        _toolbarPosY = newY;
-        _pToolbarEventBox->queue_resize();
-    }
+    // Below the canvas, or above it when there is no room
+    double x = cx + (canvas.width * zoom - size.width()) / 2.0;
+    double y = cy + canvas.height * zoom + TOOLBAR_GAP;
+    if (y + size.height() > height()) y = cy - size.height() - TOOLBAR_GAP;
+    x = std::max(0.0, std::min(x, static_cast<double>(width() - size.width())));
+    y = std::max(0.0, std::min(y, static_cast<double>(height() - size.height())));
+    _pToolbar->move(pos() + QPoint{static_cast<int>(x), static_cast<int>(y)});
 }
 
 void CtDrawingOverlay::_updateToolButtonStates()
@@ -1130,49 +820,39 @@ void CtDrawingOverlay::_updateToolButtonStates()
     _updatingToolButtons = true;
     for (size_t i = 0; i < 5; ++i) {
         if (i == 0) {
-            _toolButtons[i]->set_active(_currentTool == CtDrawingTool::Select);
+            _toolButtons[i]->setChecked(_currentTool == CtDrawingTool::Select);
         } else if (i == 1) {
-            _toolButtons[i]->set_active(_currentTool == CtDrawingTool::Pencil ||
+            _toolButtons[i]->setChecked(_currentTool == CtDrawingTool::Pencil ||
                                         _currentTool == CtDrawingTool::Line);
         } else if (i == 2) {
-            _toolButtons[i]->set_active(_currentTool == CtDrawingTool::Shape);
+            _toolButtons[i]->setChecked(_currentTool == CtDrawingTool::Shape);
         } else if (i == 3) {
-            _toolButtons[i]->set_active(_currentTool == CtDrawingTool::Text);
+            _toolButtons[i]->setChecked(_currentTool == CtDrawingTool::Text);
         } else if (i == 4) {
-            _toolButtons[i]->set_active(_currentTool == CtDrawingTool::Rotate ||
+            _toolButtons[i]->setChecked(_currentTool == CtDrawingTool::Rotate ||
                                         _currentTool == CtDrawingTool::Scale);
         }
     }
     _updatingToolButtons = false;
 }
 
-bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
+void CtDrawingOverlay::_onDraw(CtCairo& cr)
 {
-    if (_snapshot) {
-        int x{0}, y{0};
-        _drawingArea.translate_coordinates(_overlay, 0, 0, x, y);
-        cr->set_source(_snapshot, -x, -y);
-        cr->paint();
-        return true;
-    }
-
     auto treeIter = _pMainWin->curr_tree_iter();
-    if (!treeIter) return false;
+    if (!treeIter) return;
 
     auto* bridge = _pMainWin->get_command_bridge();
-    if (!bridge || !bridge->isActive()) return false;
+    if (!bridge || !bridge->isActive()) return;
 
     auto docModel = bridge->getDocumentModel();
     auto nodeModel = docModel->getNodeById(treeIter.get_node_id());
-    if (!nodeModel) return false;
+    if (!nodeModel) return;
 
     const auto& canvases = nodeModel->getDrawingCanvases();
-    if (canvases.empty() && !_drawingMode && !_targetSignActive && _highlightRects.empty()) return false;
+    if (canvases.empty() && !_drawingMode && !_targetSignActive && _highlightRects.empty()) return;
 
-    auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    double hScroll = hAdj ? hAdj->get_value() : 0.0;
-    double vScroll = vAdj ? vAdj->get_value() : 0.0;
+    const double hScroll = _scrollX();
+    const double vScroll = _scrollY();
     double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
     for (size_t i = 0; i < canvases.size(); ++i) {
@@ -1188,25 +868,25 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
         double margin = 6.0;
         double fr, fg, fb;
         parseColor(_flashColor, fr, fg, fb);
-        cr->set_source_rgba(fr, fg, fb, 0.7);
-        cr->set_line_width(4.0);
-        cr->rectangle(fx - margin, fy - margin, fw + 2 * margin, fh + 2 * margin);
-        cr->stroke();
+        cr.set_source_rgba(fr, fg, fb, 0.7);
+        cr.set_line_width(4.0);
+        cr.rectangle(fx - margin, fy - margin, fw + 2 * margin, fh + 2 * margin);
+        cr.stroke();
     }
 
     if (not _highlightRects.empty()) {
         // the outline of the union, so overlapping parts are not darker and the
         // corners where lines of different length meet are rounded too
-        cr->save();
-        cr->set_fill_rule(Cairo::FILL_RULE_WINDING);
+        cr.save();
+        cr.set_fill_rule(CAIRO_FILL_RULE_WINDING);
         for (const auto& loop : _highlightOutlines) {
             roundedOutlinePath(cr, loop, 12.0, hScroll, vScroll);
         }
         double hr, hg, hb;
         parseColor(_highlightColor, hr, hg, hb);
-        cr->set_source_rgba(hr, hg, hb, 0.4);
-        cr->fill();
-        cr->restore();
+        cr.set_source_rgba(hr, hg, hb, 0.4);
+        cr.fill();
+        cr.restore();
     }
 
     if (_dragType == CtDrawingDragType::CreateCanvas) {
@@ -1214,15 +894,15 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
         double sy = std::min(_dragStartY, _dragStartY + _dragCanvasOrigH);
         double pw = std::abs(_dragCanvasOrigW);
         double ph = std::abs(_dragCanvasOrigH);
-        cr->rectangle(sx, sy, pw, ph);
-        cr->set_source_rgba(0.2, 0.5, 1.0, 0.3);
-        cr->fill_preserve();
-        cr->set_source_rgba(0.2, 0.5, 1.0, 0.8);
-        cr->set_line_width(1.0);
+        cr.rectangle(sx, sy, pw, ph);
+        cr.set_source_rgba(0.2, 0.5, 1.0, 0.3);
+        cr.fill_preserve();
+        cr.set_source_rgba(0.2, 0.5, 1.0, 0.8);
+        cr.set_line_width(1.0);
         std::vector<double> dashes{6.0, 3.0};
-        cr->set_dash(dashes, 0.0);
-        cr->stroke();
-        cr->unset_dash();
+        cr.set_dash(dashes, 0.0);
+        cr.stroke();
+        cr.unset_dash();
     }
 
     if (_dragType == CtDrawingDragType::SelectBand) {
@@ -1230,15 +910,15 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
         double sy = std::min(_selectBandStartY, _selectBandEndY);
         double sw = std::abs(_selectBandEndX - _selectBandStartX);
         double sh = std::abs(_selectBandEndY - _selectBandStartY);
-        cr->rectangle(sx, sy, sw, sh);
-        cr->set_source_rgba(0.2, 0.5, 1.0, 0.15);
-        cr->fill_preserve();
-        cr->set_source_rgba(0.2, 0.5, 1.0, 0.7);
-        cr->set_line_width(1.0);
+        cr.rectangle(sx, sy, sw, sh);
+        cr.set_source_rgba(0.2, 0.5, 1.0, 0.15);
+        cr.fill_preserve();
+        cr.set_source_rgba(0.2, 0.5, 1.0, 0.7);
+        cr.set_line_width(1.0);
         std::vector<double> dashes{4.0, 3.0};
-        cr->set_dash(dashes, 0.0);
-        cr->stroke();
-        cr->unset_dash();
+        cr.set_dash(dashes, 0.0);
+        cr.stroke();
+        cr.unset_dash();
     }
 
     // draw preview for line/shape tools (not polyline/bezier — those have their own blocks)
@@ -1251,19 +931,19 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
                 double pcx = canvas.x * zoom - hScroll;
                 double pcy = canvas.y * zoom - vScroll;
 
-                cr->save();
+                cr.save();
                 double pcw = canvas.width * zoom;
                 double pch = canvas.height * zoom;
                 _drawRoundedRect(cr, pcx, pcy, pcw, pch, canvas.cornerRadius * zoom);
-                cr->clip();
+                cr.clip();
 
                 double r, g, b;
                 parseColor(_currentColor, r, g, b);
-                cr->set_source_rgba(r, g, b, _currentOpacity);
-                cr->set_line_width(_currentLineWidth * zoom);
-                cr->set_line_cap(Cairo::LINE_CAP_ROUND);
+                cr.set_source_rgba(r, g, b, _currentOpacity);
+                cr.set_line_width(_currentLineWidth * zoom);
+                cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
                 std::vector<double> dashes{6.0, 4.0};
-                cr->set_dash(dashes, 0.0);
+                cr.set_dash(dashes, 0.0);
 
                 double sx = pcx + _previewStart.x * zoom;
                 double sy = pcy + _previewStart.y * zoom;
@@ -1271,9 +951,9 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
                 double ey = pcy + _previewEnd.y * zoom;
 
                 if (_currentTool == CtDrawingTool::Line) {
-                    cr->move_to(sx, sy);
-                    cr->line_to(ex, ey);
-                    cr->stroke();
+                    cr.move_to(sx, sy);
+                    cr.line_to(ex, ey);
+                    cr.stroke();
                     if (_currentArrowHead == CtDrawingArrowHead::End || _currentArrowHead == CtDrawingArrowHead::Both) {
                         _drawArrowHead(cr, ex, ey, sx, sy, _currentLineWidth, zoom, _currentArrowStyle);
                     }
@@ -1287,61 +967,61 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
                     double rh = std::abs(ey - sy);
                     if (_currentShapeType == CtDrawingElementType::Ellipse) {
                         if (rw > 0 && rh > 0) {
-                            cr->save();
-                            cr->translate(rx + rw / 2.0, ry + rh / 2.0);
-                            cr->scale(rw / 2.0, rh / 2.0);
-                            cr->arc(0, 0, 1.0, 0, 2.0 * M_PI);
-                            cr->restore();
-                            cr->stroke();
+                            cr.save();
+                            cr.translate(rx + rw / 2.0, ry + rh / 2.0);
+                            cr.scale(rw / 2.0, rh / 2.0);
+                            cr.arc(0, 0, 1.0, 0, 2.0 * M_PI);
+                            cr.restore();
+                            cr.stroke();
                         }
                     } else if (_currentShapeType == CtDrawingElementType::Triangle) {
-                        cr->move_to(rx + rw / 2.0, ry);
-                        cr->line_to(rx, ry + rh);
-                        cr->line_to(rx + rw, ry + rh);
-                        cr->close_path();
-                        cr->stroke();
+                        cr.move_to(rx + rw / 2.0, ry);
+                        cr.line_to(rx, ry + rh);
+                        cr.line_to(rx + rw, ry + rh);
+                        cr.close_path();
+                        cr.stroke();
                     } else if (_currentShapeType == CtDrawingElementType::Diamond) {
-                        cr->move_to(rx + rw / 2.0, ry);
-                        cr->line_to(rx + rw, ry + rh / 2.0);
-                        cr->line_to(rx + rw / 2.0, ry + rh);
-                        cr->line_to(rx, ry + rh / 2.0);
-                        cr->close_path();
-                        cr->stroke();
+                        cr.move_to(rx + rw / 2.0, ry);
+                        cr.line_to(rx + rw, ry + rh / 2.0);
+                        cr.line_to(rx + rw / 2.0, ry + rh);
+                        cr.line_to(rx, ry + rh / 2.0);
+                        cr.close_path();
+                        cr.stroke();
                     } else if (_currentShapeType == CtDrawingElementType::RoundedRectangle) {
                         double rr = std::min(std::min(rw, rh) * 0.25, 12.0 * zoom);
                         _drawRoundedRect(cr, rx, ry, rw, rh, rr);
-                        cr->stroke();
+                        cr.stroke();
                     } else if (_currentShapeType == CtDrawingElementType::Arrow) {
-                        cr->move_to(rx, ry + rh * 0.3);
-                        cr->line_to(rx + rw * 0.65, ry + rh * 0.3);
-                        cr->line_to(rx + rw * 0.65, ry);
-                        cr->line_to(rx + rw, ry + rh * 0.5);
-                        cr->line_to(rx + rw * 0.65, ry + rh);
-                        cr->line_to(rx + rw * 0.65, ry + rh * 0.7);
-                        cr->line_to(rx, ry + rh * 0.7);
-                        cr->close_path();
-                        cr->stroke();
+                        cr.move_to(rx, ry + rh * 0.3);
+                        cr.line_to(rx + rw * 0.65, ry + rh * 0.3);
+                        cr.line_to(rx + rw * 0.65, ry);
+                        cr.line_to(rx + rw, ry + rh * 0.5);
+                        cr.line_to(rx + rw * 0.65, ry + rh);
+                        cr.line_to(rx + rw * 0.65, ry + rh * 0.7);
+                        cr.line_to(rx, ry + rh * 0.7);
+                        cr.close_path();
+                        cr.stroke();
                     } else if (_currentShapeType == CtDrawingElementType::DoubleArrow) {
-                        cr->move_to(rx, ry + rh * 0.5);
-                        cr->line_to(rx + rw * 0.35, ry);
-                        cr->line_to(rx + rw * 0.35, ry + rh * 0.3);
-                        cr->line_to(rx + rw * 0.65, ry + rh * 0.3);
-                        cr->line_to(rx + rw * 0.65, ry);
-                        cr->line_to(rx + rw, ry + rh * 0.5);
-                        cr->line_to(rx + rw * 0.65, ry + rh);
-                        cr->line_to(rx + rw * 0.65, ry + rh * 0.7);
-                        cr->line_to(rx + rw * 0.35, ry + rh * 0.7);
-                        cr->line_to(rx + rw * 0.35, ry + rh);
-                        cr->close_path();
-                        cr->stroke();
+                        cr.move_to(rx, ry + rh * 0.5);
+                        cr.line_to(rx + rw * 0.35, ry);
+                        cr.line_to(rx + rw * 0.35, ry + rh * 0.3);
+                        cr.line_to(rx + rw * 0.65, ry + rh * 0.3);
+                        cr.line_to(rx + rw * 0.65, ry);
+                        cr.line_to(rx + rw, ry + rh * 0.5);
+                        cr.line_to(rx + rw * 0.65, ry + rh);
+                        cr.line_to(rx + rw * 0.65, ry + rh * 0.7);
+                        cr.line_to(rx + rw * 0.35, ry + rh * 0.7);
+                        cr.line_to(rx + rw * 0.35, ry + rh);
+                        cr.close_path();
+                        cr.stroke();
                     } else {
-                        cr->rectangle(rx, ry, rw, rh);
-                        cr->stroke();
+                        cr.rectangle(rx, ry, rw, rh);
+                        cr.stroke();
                     }
                 }
 
-                cr->unset_dash();
-                cr->restore();
+                cr.unset_dash();
+                cr.restore();
             }
         }
     }
@@ -1356,43 +1036,43 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
                 double pcx = canvas.x * zoom - hScroll;
                 double pcy = canvas.y * zoom - vScroll;
 
-                cr->save();
+                cr.save();
                 double pcw = canvas.width * zoom;
                 double pch = canvas.height * zoom;
                 _drawRoundedRect(cr, pcx, pcy, pcw, pch, canvas.cornerRadius * zoom);
-                cr->clip();
+                cr.clip();
 
                 double r, g, b;
                 parseColor(_currentColor, r, g, b);
-                cr->set_source_rgba(r, g, b, _currentOpacity);
-                cr->set_line_width(_currentLineWidth * zoom);
-                cr->set_line_cap(Cairo::LINE_CAP_ROUND);
-                cr->set_line_join(Cairo::LINE_JOIN_ROUND);
+                cr.set_source_rgba(r, g, b, _currentOpacity);
+                cr.set_line_width(_currentLineWidth * zoom);
+                cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
+                cr.set_line_join(CAIRO_LINE_JOIN_ROUND);
 
                 // committed segments (solid)
                 if (_polylinePoints.size() >= 2) {
-                    cr->move_to(pcx + _polylinePoints[0].x * zoom,
+                    cr.move_to(pcx + _polylinePoints[0].x * zoom,
                                 pcy + _polylinePoints[0].y * zoom);
                     for (size_t pi = 1; pi < _polylinePoints.size(); ++pi) {
-                        cr->line_to(pcx + _polylinePoints[pi].x * zoom,
+                        cr.line_to(pcx + _polylinePoints[pi].x * zoom,
                                     pcy + _polylinePoints[pi].y * zoom);
                     }
-                    cr->stroke();
+                    cr.stroke();
                 }
 
                 // dashed segment from last point to current mouse
                 if (_previewActive) {
                     std::vector<double> dashes{6.0, 4.0};
-                    cr->set_dash(dashes, 0.0);
-                    cr->move_to(pcx + _polylinePoints.back().x * zoom,
+                    cr.set_dash(dashes, 0.0);
+                    cr.move_to(pcx + _polylinePoints.back().x * zoom,
                                 pcy + _polylinePoints.back().y * zoom);
-                    cr->line_to(pcx + _previewEnd.x * zoom,
+                    cr.line_to(pcx + _previewEnd.x * zoom,
                                 pcy + _previewEnd.y * zoom);
-                    cr->stroke();
-                    cr->unset_dash();
+                    cr.stroke();
+                    cr.unset_dash();
                 }
 
-                cr->restore();
+                cr.restore();
             }
         }
     }
@@ -1407,17 +1087,17 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
                 double pcx = canvas.x * zoom - hScroll;
                 double pcy = canvas.y * zoom - vScroll;
 
-                cr->save();
+                cr.save();
                 double pcw = canvas.width * zoom;
                 double pch = canvas.height * zoom;
                 _drawRoundedRect(cr, pcx, pcy, pcw, pch, canvas.cornerRadius * zoom);
-                cr->clip();
+                cr.clip();
 
                 double r, g, b;
                 parseColor(_currentColor, r, g, b);
-                cr->set_source_rgba(r, g, b, _currentOpacity);
-                cr->set_line_width(_currentLineWidth * zoom);
-                cr->set_line_cap(Cairo::LINE_CAP_ROUND);
+                cr.set_source_rgba(r, g, b, _currentOpacity);
+                cr.set_line_width(_currentLineWidth * zoom);
+                cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
 
                 double p0x = pcx + _bezierPoints[0].x * zoom;
                 double p0y = pcy + _bezierPoints[0].y * zoom;
@@ -1426,56 +1106,56 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
 
                 if (_bezierPhase == 1) {
                     std::vector<double> dashes{6.0, 4.0};
-                    cr->set_dash(dashes, 0.0);
-                    cr->move_to(p0x, p0y);
-                    cr->line_to(mx, my);
-                    cr->stroke();
-                    cr->unset_dash();
+                    cr.set_dash(dashes, 0.0);
+                    cr.move_to(p0x, p0y);
+                    cr.line_to(mx, my);
+                    cr.stroke();
+                    cr.unset_dash();
                 } else if (_bezierPhase == 2) {
                     double p3x = pcx + _bezierPoints[1].x * zoom;
                     double p3y = pcy + _bezierPoints[1].y * zoom;
                     // default CP2: 1/3 from P3 toward P0 (straight arrival at end)
                     double c2x = p3x + (p0x - p3x) / 3.0;
                     double c2y = p3y + (p0y - p3y) / 3.0;
-                    cr->move_to(p0x, p0y);
-                    cr->curve_to(mx, my, c2x, c2y, p3x, p3y);
-                    cr->stroke();
+                    cr.move_to(p0x, p0y);
+                    cr.curve_to(mx, my, c2x, c2y, p3x, p3y);
+                    cr.stroke();
                     // handle line from P0 to CP1
                     std::vector<double> dashes{4.0, 3.0};
-                    cr->set_dash(dashes, 0.0);
-                    cr->set_line_width(1.0);
-                    cr->move_to(p0x, p0y);
-                    cr->line_to(mx, my);
-                    cr->stroke();
-                    cr->unset_dash();
-                    cr->arc(mx, my, 3.0, 0, 2.0 * M_PI);
-                    cr->fill();
+                    cr.set_dash(dashes, 0.0);
+                    cr.set_line_width(1.0);
+                    cr.move_to(p0x, p0y);
+                    cr.line_to(mx, my);
+                    cr.stroke();
+                    cr.unset_dash();
+                    cr.arc(mx, my, 3.0, 0, 2.0 * M_PI);
+                    cr.fill();
                 } else if (_bezierPhase == 3) {
                     double p3x = pcx + _bezierPoints[1].x * zoom;
                     double p3y = pcy + _bezierPoints[1].y * zoom;
                     double c1x = pcx + _bezierPoints[2].x * zoom;
                     double c1y = pcy + _bezierPoints[2].y * zoom;
-                    cr->move_to(p0x, p0y);
-                    cr->curve_to(c1x, c1y, mx, my, p3x, p3y);
-                    cr->stroke();
+                    cr.move_to(p0x, p0y);
+                    cr.curve_to(c1x, c1y, mx, my, p3x, p3y);
+                    cr.stroke();
                     // handle lines
                     std::vector<double> dashes{4.0, 3.0};
-                    cr->set_dash(dashes, 0.0);
-                    cr->set_line_width(1.0);
-                    cr->move_to(p0x, p0y);
-                    cr->line_to(c1x, c1y);
-                    cr->stroke();
-                    cr->move_to(p3x, p3y);
-                    cr->line_to(mx, my);
-                    cr->stroke();
-                    cr->unset_dash();
-                    cr->arc(c1x, c1y, 3.0, 0, 2.0 * M_PI);
-                    cr->fill();
-                    cr->arc(mx, my, 3.0, 0, 2.0 * M_PI);
-                    cr->fill();
+                    cr.set_dash(dashes, 0.0);
+                    cr.set_line_width(1.0);
+                    cr.move_to(p0x, p0y);
+                    cr.line_to(c1x, c1y);
+                    cr.stroke();
+                    cr.move_to(p3x, p3y);
+                    cr.line_to(mx, my);
+                    cr.stroke();
+                    cr.unset_dash();
+                    cr.arc(c1x, c1y, 3.0, 0, 2.0 * M_PI);
+                    cr.fill();
+                    cr.arc(mx, my, 3.0, 0, 2.0 * M_PI);
+                    cr.fill();
                 }
 
-                cr->restore();
+                cr.restore();
             }
         }
     }
@@ -1489,25 +1169,23 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
         double alpha = _targetSignFlashOn ? 0.8 : 0.0;
 
         if (alpha > 0.0) {
-            cr->set_source_rgba(0.9, 0.1, 0.1, alpha);
-            cr->set_line_width(2.5);
-            cr->arc(cx, cy, r, 0, 2 * M_PI);
-            cr->stroke();
-            cr->arc(cx, cy, ri, 0, 2 * M_PI);
-            cr->stroke();
-            cr->move_to(cx - arm, cy);
-            cr->line_to(cx + arm, cy);
-            cr->stroke();
-            cr->move_to(cx, cy - arm);
-            cr->line_to(cx, cy + arm);
-            cr->stroke();
+            cr.set_source_rgba(0.9, 0.1, 0.1, alpha);
+            cr.set_line_width(2.5);
+            cr.arc(cx, cy, r, 0, 2 * M_PI);
+            cr.stroke();
+            cr.arc(cx, cy, ri, 0, 2 * M_PI);
+            cr.stroke();
+            cr.move_to(cx - arm, cy);
+            cr.line_to(cx + arm, cy);
+            cr.stroke();
+            cr.move_to(cx, cy - arm);
+            cr.line_to(cx, cy + arm);
+            cr.stroke();
         }
     }
-
-    return false;
 }
 
-/*static*/void CtDrawingOverlay::render_for_export(const Cairo::RefPtr<Cairo::Context>& cr,
+/*static*/void CtDrawingOverlay::render_for_export(CtCairo& cr,
                                                   const CtDrawingCanvas& canvas,
                                                   const double originX,
                                                   const double originY,
@@ -1524,22 +1202,22 @@ bool CtDrawingOverlay::_onDraw(const Cairo::RefPtr<Cairo::Context>& cr)
     {
         double bgR, bgG, bgB;
         parseColor(canvas.bgColor, bgR, bgG, bgB);
-        cr->save();
+        cr.save();
         _drawRoundedRect(cr, cx, cy, cw, ch, radius);
-        cr->clip();
-        cr->rectangle(cx, cy, cw, ch);
-        cr->set_source_rgba(bgR, bgG, bgB, canvas.bgOpacity);
-        cr->fill();
-        cr->restore();
+        cr.clip();
+        cr.rectangle(cx, cy, cw, ch);
+        cr.set_source_rgba(bgR, bgG, bgB, canvas.bgOpacity);
+        cr.fill();
+        cr.restore();
     }
 
-    cr->save();
+    cr.save();
     _drawRoundedRect(cr, cx, cy, cw, ch, radius);
-    cr->clip();
+    cr.clip();
     for (const auto& stroke : canvas.strokes) {
         _drawStroke(cr, stroke, cx, cy, scale);
     }
-    cr->restore();
+    cr.restore();
 }
 
 void CtDrawingOverlay::showTargetSign(int widgetX, int widgetY)
@@ -1550,41 +1228,17 @@ void CtDrawingOverlay::showTargetSign(int widgetX, int widgetY)
     _targetSignFlashCount = 0;
     _targetSignBufX = widgetX;
     _targetSignBufY = widgetY;
-    _drawingArea.queue_draw();
+    _redraw();
 
-    _targetSignTimeout = Glib::signal_timeout().connect([this]() -> bool {
-        _targetSignFlashCount++;
-        _targetSignFlashOn = !_targetSignFlashOn;
-        _drawingArea.queue_draw();
-        if (_targetSignFlashCount >= 5) {
-            _targetSignActive = false;
-            _drawingArea.queue_draw();
-            return false;
-        }
-        return true;
-    }, 300);
+    _targetSignTimer.start();
 }
 
-void CtDrawingOverlay::setHighlightRegion(std::vector<Gdk::Rectangle> pageRects, const std::string& color)
+void CtDrawingOverlay::setHighlightRegion(std::vector<QRect> pageRects, const std::string& color)
 {
     _highlightRects = std::move(pageRects);
     _highlightOutlines = unionOutlines(_highlightRects);
     _highlightColor = color;
-    _drawingArea.queue_draw();
-}
-
-void CtDrawingOverlay::showSnapshot(Cairo::RefPtr<Cairo::ImageSurface> snapshot)
-{
-    _snapshot = std::move(snapshot);
-    _drawingArea.queue_draw();
-}
-
-void CtDrawingOverlay::clearSnapshot()
-{
-    if (not _snapshot) return;
-    _snapshot = Cairo::RefPtr<Cairo::ImageSurface>{};
-    // what is below the picture is not repainted by redrawing this area alone
-    _overlay.queue_draw();
+    _redraw();
 }
 
 void CtDrawingOverlay::clearHighlightRegion()
@@ -1592,28 +1246,24 @@ void CtDrawingOverlay::clearHighlightRegion()
     if (_highlightRects.empty()) return;
     _highlightRects.clear();
     _highlightOutlines.clear();
-    _drawingArea.queue_draw();
+    _redraw();
 }
 
 void CtDrawingOverlay::cancelTargetSign()
 {
     if (_targetSignActive) {
         _targetSignActive = false;
-        _drawingArea.queue_draw();
+        _redraw();
     }
-    if (_targetSignTimeout.connected()) {
-        _targetSignTimeout.disconnect();
-    }
+    _targetSignTimer.stop();
 }
 
 void CtDrawingOverlay::_recordCanvasEditPos(double widgetX, double widgetY)
 {
     auto treeIter = _pMainWin->curr_tree_iter();
     if (!treeIter) return;
-    auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    double hScroll = hAdj ? hAdj->get_value() : 0.0;
-    double vScroll = vAdj ? vAdj->get_value() : 0.0;
+    const double hScroll = _scrollX();
+    const double vScroll = _scrollY();
     double zoom = _pMainWin->get_rt_zoom_scale_factor();
     if (widgetX < 0 && _selectedCanvasIdx >= 0) {
         auto* bridge = _pMainWin->get_command_bridge();
@@ -1634,7 +1284,7 @@ void CtDrawingOverlay::_recordCanvasEditPos(double widgetX, double widgetY)
     _pMainWin->set_last_canvas_edit_pos(treeIter.get_node_id(), bufX, bufY);
 }
 
-void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
+void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
                                     const CtDrawingCanvas& canvas,
                                     int idx, double hScroll, double vScroll, double zoom)
 {
@@ -1650,63 +1300,60 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
     {
         double bgR, bgG, bgB;
         parseColor(canvas.bgColor, bgR, bgG, bgB);
-        cr->save();
+        cr.save();
         _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
-        cr->clip();
+        cr.clip();
         double headerH = showChrome ? std::min(HEADER_HEIGHT * zoom, ch) : 0.0;
-        cr->rectangle(cx, cy + headerH, cw, ch - headerH);
-        cr->set_source_rgba(bgR, bgG, bgB, canvas.bgOpacity);
-        cr->fill();
-        cr->restore();
+        cr.rectangle(cx, cy + headerH, cw, ch - headerH);
+        cr.set_source_rgba(bgR, bgG, bgB, canvas.bgOpacity);
+        cr.fill();
+        cr.restore();
     }
 
     if (showChrome) {
         // border
         _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
         if (_drawingMode && idx == _selectedCanvasIdx) {
-            cr->set_source_rgba(0.2, 0.5, 1.0, 0.8);
-            cr->set_line_width(2.0);
+            cr.set_source_rgba(0.2, 0.5, 1.0, 0.8);
+            cr.set_line_width(2.0);
         } else {
-            cr->set_source_rgba(0.5, 0.5, 0.5, 0.6);
-            cr->set_line_width(1.0);
+            cr.set_source_rgba(0.5, 0.5, 0.5, 0.6);
+            cr.set_line_width(1.0);
             std::vector<double> dashes{4.0, 2.0};
-            cr->set_dash(dashes, 0.0);
+            cr.set_dash(dashes, 0.0);
         }
-        cr->stroke();
-        cr->unset_dash();
+        cr.stroke();
+        cr.unset_dash();
 
         // header bar — clip to canvas shape so large corner radii don't overflow
         double headerH = std::min(HEADER_HEIGHT * zoom, ch);
-        cr->save();
+        cr.save();
         _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
-        cr->clip();
-        cr->rectangle(cx, cy, cw, headerH);
-        cr->set_source_rgba(0.6, 0.6, 0.6, 1.0);
-        cr->fill();
-        cr->restore();
+        cr.clip();
+        cr.rectangle(cx, cy, cw, headerH);
+        cr.set_source_rgba(0.6, 0.6, 0.6, 1.0);
+        cr.fill();
+        cr.restore();
 
         if (!canvas.name.empty()) {
-            auto layout = Pango::Layout::create(cr);
-            layout->set_text(canvas.name);
-            Pango::FontDescription fontDesc;
-            fontDesc.set_family("Sans");
-            fontDesc.set_size(static_cast<int>(10 * zoom * Pango::SCALE));
-            layout->set_font_description(fontDesc);
-            layout->set_ellipsize(Pango::ELLIPSIZE_END);
-            layout->set_width(static_cast<int>((cw - 12 * zoom) * Pango::SCALE));
-            layout->set_alignment(Pango::ALIGN_CENTER);
+            CtPangoLayout layout{cr};
+            layout.set_text(canvas.name);
+            layout.set_font("Sans", 10 * zoom);
+            layout.set_ellipsize(PANGO_ELLIPSIZE_END);
+            layout.set_width(static_cast<int>((cw - 12 * zoom) * PANGO_SCALE));
+            layout.set_alignment(PANGO_ALIGN_CENTER);
             int textW, textH;
-            layout->get_pixel_size(textW, textH);
-            cr->set_source_rgba(0.1, 0.1, 0.1, 0.9);
-            cr->move_to(cx + 6 * zoom, cy + (headerH - textH) / 2.0);
-            layout->show_in_cairo_context(cr);
+            layout.get_pixel_size(textW, textH);
+            cr.set_source_rgba(0.1, 0.1, 0.1, 0.9);
+            cr.move_to(cx + 6 * zoom, cy + (headerH - textH) / 2.0);
+            layout.show_in_cairo_context(cr);
         }
     }
 
     // clip strokes to canvas bounds
-    cr->save();
+    cr.save();
     _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
-    cr->clip();
+    cr.clip();
 
     // render strokes
     for (const auto& stroke : canvas.strokes) {
@@ -1738,18 +1385,18 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
                 double gh = (_rotateGroupBBoxMaxY - _rotateGroupBBoxMinY) * zoom;
                 double pivotX = cx + _rotateGroupCenterX * zoom;
                 double pivotY = cy + _rotateGroupCenterY * zoom;
-                cr->set_source_rgba(0.2, 0.5, 1.0, 0.6);
-                cr->set_line_width(1.5);
+                cr.set_source_rgba(0.2, 0.5, 1.0, 0.6);
+                cr.set_line_width(1.5);
                 std::vector<double> dashes{4.0, 3.0};
-                cr->set_dash(dashes, 0.0);
-                cr->save();
-                cr->translate(pivotX, pivotY);
-                cr->rotate(_rotateGroupDelta);
-                cr->translate(-pivotX, -pivotY);
-                cr->rectangle(gx, gy, gw, gh);
-                cr->stroke();
-                cr->restore();
-                cr->unset_dash();
+                cr.set_dash(dashes, 0.0);
+                cr.save();
+                cr.translate(pivotX, pivotY);
+                cr.rotate(_rotateGroupDelta);
+                cr.translate(-pivotX, -pivotY);
+                cr.rectangle(gx, gy, gw, gh);
+                cr.stroke();
+                cr.restore();
+                cr.unset_dash();
             } else {
                 double bMinX = 1e9, bMinY = 1e9, bMaxX = -1e9, bMaxY = -1e9;
                 for (int si : _selectedStrokeIndices) {
@@ -1768,13 +1415,13 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
                     double gy = cy + bMinY * zoom;
                     double gw = (bMaxX - bMinX) * zoom;
                     double gh = (bMaxY - bMinY) * zoom;
-                    cr->set_source_rgba(0.2, 0.5, 1.0, 0.6);
-                    cr->set_line_width(1.5);
+                    cr.set_source_rgba(0.2, 0.5, 1.0, 0.6);
+                    cr.set_line_width(1.5);
                     std::vector<double> dashes{4.0, 3.0};
-                    cr->set_dash(dashes, 0.0);
-                    cr->rectangle(gx, gy, gw, gh);
-                    cr->stroke();
-                    cr->unset_dash();
+                    cr.set_dash(dashes, 0.0);
+                    cr.rectangle(gx, gy, gw, gh);
+                    cr.stroke();
+                    cr.unset_dash();
                 }
 
                 if (_currentTool == CtDrawingTool::Scale) {
@@ -1785,14 +1432,14 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
                         {cx + bMinX * zoom, cy + bMaxY * zoom},
                         {cx + bMaxX * zoom, cy + bMaxY * zoom}
                     };
-                    cr->set_source_rgba(0.2, 0.5, 1.0, 0.9);
-                    cr->set_line_width(1.5);
+                    cr.set_source_rgba(0.2, 0.5, 1.0, 0.9);
+                    cr.set_line_width(1.5);
                     for (int h = 0; h < 4; ++h) {
-                        cr->rectangle(corners[h][0] - hs, corners[h][1] - hs, hs * 2, hs * 2);
-                        cr->fill_preserve();
-                        cr->set_source_rgba(1.0, 1.0, 1.0, 0.9);
-                        cr->stroke();
-                        cr->set_source_rgba(0.2, 0.5, 1.0, 0.9);
+                        cr.rectangle(corners[h][0] - hs, corners[h][1] - hs, hs * 2, hs * 2);
+                        cr.fill_preserve();
+                        cr.set_source_rgba(1.0, 1.0, 1.0, 0.9);
+                        cr.stroke();
+                        cr.set_source_rgba(0.2, 0.5, 1.0, 0.9);
                     }
                 }
             }
@@ -1817,57 +1464,46 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
             double p3y = cy + sel.points[3].y * zoom;
 
             // tangent lines (dashed)
-            cr->set_source_rgba(0.3, 0.3, 0.8, 0.7);
-            cr->set_line_width(1.0);
+            cr.set_source_rgba(0.3, 0.3, 0.8, 0.7);
+            cr.set_line_width(1.0);
             std::vector<double> handleDashes{4.0, 3.0};
-            cr->set_dash(handleDashes, 0.0);
-            cr->move_to(p0x, p0y);
-            cr->line_to(c1x, c1y);
-            cr->stroke();
-            cr->move_to(p3x, p3y);
-            cr->line_to(c2x, c2y);
-            cr->stroke();
-            cr->unset_dash();
+            cr.set_dash(handleDashes, 0.0);
+            cr.move_to(p0x, p0y);
+            cr.line_to(c1x, c1y);
+            cr.stroke();
+            cr.move_to(p3x, p3y);
+            cr.line_to(c2x, c2y);
+            cr.stroke();
+            cr.unset_dash();
 
             constexpr double handleR = 5.0;
 
             // control points CP1, CP2 — filled circles
-            cr->set_source_rgba(0.2, 0.4, 0.9, 0.85);
-            cr->arc(c1x, c1y, handleR, 0, 2 * M_PI);
-            cr->fill();
-            cr->arc(c2x, c2y, handleR, 0, 2 * M_PI);
-            cr->fill();
+            cr.set_source_rgba(0.2, 0.4, 0.9, 0.85);
+            cr.arc(c1x, c1y, handleR, 0, 2 * M_PI);
+            cr.fill();
+            cr.arc(c2x, c2y, handleR, 0, 2 * M_PI);
+            cr.fill();
 
             // endpoints P0, P3 — hollow circles
-            cr->set_source_rgba(0.2, 0.4, 0.9, 0.85);
-            cr->set_line_width(1.5);
-            cr->arc(p0x, p0y, handleR, 0, 2 * M_PI);
-            cr->stroke();
-            cr->arc(p3x, p3y, handleR, 0, 2 * M_PI);
-            cr->stroke();
+            cr.set_source_rgba(0.2, 0.4, 0.9, 0.85);
+            cr.set_line_width(1.5);
+            cr.arc(p0x, p0y, handleR, 0, 2 * M_PI);
+            cr.stroke();
+            cr.arc(p3x, p3y, handleR, 0, 2 * M_PI);
+            cr.stroke();
         }
     }
 
-    cr->restore();
+    cr.restore();
 }
 
 /*static*/void CtDrawingOverlay::_strokeCenter(const CtDrawingStroke& stroke, double& centerX, double& centerY)
 {
     if (stroke.points.empty()) { centerX = centerY = 0.0; return; }
     if (stroke.type == CtDrawingElementType::Text && !stroke.textContent.empty()) {
-        // A standalone pango context, so this can measure text without a widget
-        // and be shared with the export painter. Created once.
-        static Cairo::RefPtr<Cairo::Surface> s_measureSurface =
-            Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, 1, 1);
-        static Cairo::RefPtr<Cairo::Context> s_measureCr = Cairo::Context::create(s_measureSurface);
-        auto layout = Glib::wrap(pango_cairo_create_layout(s_measureCr->cobj()));
-        layout->set_text(stroke.textContent);
-        Pango::FontDescription fd;
-        fd.set_family(stroke.fontFamily);
-        fd.set_size(static_cast<int>(stroke.fontSize * Pango::SCALE));
-        layout->set_font_description(fd);
         int pw, ph;
-        layout->get_pixel_size(pw, ph);
+        measureText(stroke, stroke.fontSize, pw, ph);
         const auto& ft = stroke.fontTransform;
         centerX = stroke.points[0].x + (ft.a * pw + ft.b * ph) / 2.0;
         centerY = stroke.points[0].y + (ft.c * pw + ft.d * ph) / 2.0;
@@ -1892,26 +1528,26 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
     }
 }
 
-/*static*/void CtDrawingOverlay::_drawStroke(const Cairo::RefPtr<Cairo::Context>& cr,
+/*static*/void CtDrawingOverlay::_drawStroke(CtCairo& cr,
                                     const CtDrawingStroke& stroke,
                                     double cx, double cy, double zoom)
 {
     double r, g, b;
     parseColor(stroke.color, r, g, b);
-    cr->set_source_rgba(r, g, b, stroke.opacity);
-    cr->set_line_width(stroke.lineWidth * zoom);
-    cr->set_line_cap(Cairo::LINE_CAP_ROUND);
-    cr->set_line_join(Cairo::LINE_JOIN_ROUND);
+    cr.set_source_rgba(r, g, b, stroke.opacity);
+    cr.set_line_width(stroke.lineWidth * zoom);
+    cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
+    cr.set_line_join(CAIRO_LINE_JOIN_ROUND);
 
     double fr, fg, fb;
     parseColor(stroke.fillColor, fr, fg, fb);
     auto fillAndStroke = [&]() {
         if (stroke.filled) {
-            cr->set_source_rgba(fr, fg, fb, stroke.opacity);
-            cr->fill_preserve();
-            cr->set_source_rgba(r, g, b, stroke.opacity);
+            cr.set_source_rgba(fr, fg, fb, stroke.opacity);
+            cr.fill_preserve();
+            cr.set_source_rgba(r, g, b, stroke.opacity);
         }
-        cr->stroke();
+        cr.stroke();
     };
 
     applyLineStyle(cr, stroke.lineStyle, stroke.lineWidth * zoom);
@@ -1921,38 +1557,36 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         _strokeCenter(stroke, scx, scy);
         double pivotX = cx + scx * zoom;
         double pivotY = cy + scy * zoom;
-        cr->save();
-        cr->translate(pivotX, pivotY);
-        cr->rotate(stroke.rotation);
-        cr->translate(-pivotX, -pivotY);
+        cr.save();
+        cr.translate(pivotX, pivotY);
+        cr.rotate(stroke.rotation);
+        cr.translate(-pivotX, -pivotY);
     }
 
     switch (stroke.type) {
     case CtDrawingElementType::Text: {
-        cr->unset_dash();
+        cr.unset_dash();
         if (stroke.points.empty() || stroke.textContent.empty()) break;
-        auto layout = Pango::Layout::create(cr);
-        layout->set_text(stroke.textContent);
-        Pango::FontDescription fd;
-        fd.set_family(stroke.fontFamily);
-        fd.set_size(static_cast<int>(stroke.fontSize * zoom * Pango::SCALE));
-        layout->set_font_description(fd);
+        CtPangoLayout layout{cr};
+        layout.set_text(stroke.textContent);
+        layout.set_font(stroke.fontFamily, stroke.fontSize * zoom);
         double tx = cx + stroke.points[0].x * zoom;
         double ty = cy + stroke.points[0].y * zoom;
         const auto& ft = stroke.fontTransform;
         if (!ft.isIdentity()) {
-            cr->save();
-            cr->translate(tx, ty);
-            Cairo::Matrix m(ft.a, ft.c, ft.b, ft.d, 0, 0);
-            cr->transform(m);
-            cr->translate(-tx, -ty);
+            cr.save();
+            cr.translate(tx, ty);
+            cairo_matrix_t m;
+            cairo_matrix_init(&m, ft.a, ft.c, ft.b, ft.d, 0, 0);
+            cr.transform(m);
+            cr.translate(-tx, -ty);
         }
-        cr->move_to(tx, ty);
-        layout->show_in_cairo_context(cr);
+        cr.move_to(tx, ty);
+        layout.show_in_cairo_context(cr);
         // drop the current point the text leaves, or an ellipse drawn next starts with a line from it
-        cr->begin_new_path();
+        cr.begin_new_path();
         if (!ft.isIdentity()) {
-            cr->restore();
+            cr.restore();
         }
         break;
     }
@@ -1962,9 +1596,9 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double y0 = cy + stroke.points[0].y * zoom;
         double x1 = cx + stroke.points[1].x * zoom;
         double y1 = cy + stroke.points[1].y * zoom;
-        cr->move_to(x0, y0);
-        cr->line_to(x1, y1);
-        cr->stroke();
+        cr.move_to(x0, y0);
+        cr.line_to(x1, y1);
+        cr.stroke();
         if (stroke.arrowHead == CtDrawingArrowHead::End || stroke.arrowHead == CtDrawingArrowHead::Both) {
             _drawArrowHead(cr, x1, y1, x0, y0, stroke.lineWidth, zoom, stroke.arrowStyle);
         }
@@ -1975,11 +1609,11 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
     }
     case CtDrawingElementType::Polyline: {
         if (stroke.points.size() < 2) break;
-        cr->move_to(cx + stroke.points[0].x * zoom, cy + stroke.points[0].y * zoom);
+        cr.move_to(cx + stroke.points[0].x * zoom, cy + stroke.points[0].y * zoom);
         for (size_t j = 1; j < stroke.points.size(); ++j) {
-            cr->line_to(cx + stroke.points[j].x * zoom, cy + stroke.points[j].y * zoom);
+            cr.line_to(cx + stroke.points[j].x * zoom, cy + stroke.points[j].y * zoom);
         }
-        cr->stroke();
+        cr.stroke();
         if (stroke.arrowHead == CtDrawingArrowHead::End || stroke.arrowHead == CtDrawingArrowHead::Both) {
             size_t last = stroke.points.size() - 1;
             _drawArrowHead(cr, cx + stroke.points[last].x * zoom, cy + stroke.points[last].y * zoom,
@@ -2003,9 +1637,9 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double c2y = cy + stroke.points[2].y * zoom;
         double x3 = cx + stroke.points[3].x * zoom;
         double y3 = cy + stroke.points[3].y * zoom;
-        cr->move_to(x0, y0);
-        cr->curve_to(c1x, c1y, c2x, c2y, x3, y3);
-        cr->stroke();
+        cr.move_to(x0, y0);
+        cr.curve_to(c1x, c1y, c2x, c2y, x3, y3);
+        cr.stroke();
         if (stroke.arrowHead == CtDrawingArrowHead::End || stroke.arrowHead == CtDrawingArrowHead::Both) {
             _drawArrowHead(cr, x3, y3, c2x, c2y, stroke.lineWidth, zoom, stroke.arrowStyle);
         }
@@ -2022,7 +1656,7 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double y1 = cy + stroke.points[1].y * zoom;
         double rx = std::min(x0, x1), ry = std::min(y0, y1);
         double rw = std::abs(x1 - x0), rh = std::abs(y1 - y0);
-        cr->rectangle(rx, ry, rw, rh);
+        cr.rectangle(rx, ry, rw, rh);
         fillAndStroke();
         break;
     }
@@ -2048,11 +1682,11 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double ex = std::min(x0, x1), ey = std::min(y0, y1);
         double ew = std::abs(x1 - x0), eh = std::abs(y1 - y0);
         if (ew > 0 && eh > 0) {
-            cr->save();
-            cr->translate(ex + ew / 2.0, ey + eh / 2.0);
-            cr->scale(ew / 2.0, eh / 2.0);
-            cr->arc(0, 0, 1.0, 0, 2.0 * M_PI);
-            cr->restore();
+            cr.save();
+            cr.translate(ex + ew / 2.0, ey + eh / 2.0);
+            cr.scale(ew / 2.0, eh / 2.0);
+            cr.arc(0, 0, 1.0, 0, 2.0 * M_PI);
+            cr.restore();
             fillAndStroke();
         }
         break;
@@ -2065,10 +1699,10 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double y1 = cy + stroke.points[1].y * zoom;
         double rx = std::min(x0, x1), ry = std::min(y0, y1);
         double rw = std::abs(x1 - x0), rh = std::abs(y1 - y0);
-        cr->move_to(rx + rw / 2.0, ry);
-        cr->line_to(rx, ry + rh);
-        cr->line_to(rx + rw, ry + rh);
-        cr->close_path();
+        cr.move_to(rx + rw / 2.0, ry);
+        cr.line_to(rx, ry + rh);
+        cr.line_to(rx + rw, ry + rh);
+        cr.close_path();
         fillAndStroke();
         break;
     }
@@ -2080,11 +1714,11 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double y1 = cy + stroke.points[1].y * zoom;
         double rx = std::min(x0, x1), ry = std::min(y0, y1);
         double rw = std::abs(x1 - x0), rh = std::abs(y1 - y0);
-        cr->move_to(rx + rw / 2.0, ry);
-        cr->line_to(rx + rw, ry + rh / 2.0);
-        cr->line_to(rx + rw / 2.0, ry + rh);
-        cr->line_to(rx, ry + rh / 2.0);
-        cr->close_path();
+        cr.move_to(rx + rw / 2.0, ry);
+        cr.line_to(rx + rw, ry + rh / 2.0);
+        cr.line_to(rx + rw / 2.0, ry + rh);
+        cr.line_to(rx, ry + rh / 2.0);
+        cr.close_path();
         fillAndStroke();
         break;
     }
@@ -2094,14 +1728,14 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double ry = cy + std::min(stroke.points[0].y, stroke.points[1].y) * zoom;
         double rw = std::abs(stroke.points[1].x - stroke.points[0].x) * zoom;
         double rh = std::abs(stroke.points[1].y - stroke.points[0].y) * zoom;
-        cr->move_to(rx, ry + rh * 0.3);
-        cr->line_to(rx + rw * 0.65, ry + rh * 0.3);
-        cr->line_to(rx + rw * 0.65, ry);
-        cr->line_to(rx + rw, ry + rh * 0.5);
-        cr->line_to(rx + rw * 0.65, ry + rh);
-        cr->line_to(rx + rw * 0.65, ry + rh * 0.7);
-        cr->line_to(rx, ry + rh * 0.7);
-        cr->close_path();
+        cr.move_to(rx, ry + rh * 0.3);
+        cr.line_to(rx + rw * 0.65, ry + rh * 0.3);
+        cr.line_to(rx + rw * 0.65, ry);
+        cr.line_to(rx + rw, ry + rh * 0.5);
+        cr.line_to(rx + rw * 0.65, ry + rh);
+        cr.line_to(rx + rw * 0.65, ry + rh * 0.7);
+        cr.line_to(rx, ry + rh * 0.7);
+        cr.close_path();
         fillAndStroke();
         break;
     }
@@ -2111,46 +1745,46 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
         double ry = cy + std::min(stroke.points[0].y, stroke.points[1].y) * zoom;
         double rw = std::abs(stroke.points[1].x - stroke.points[0].x) * zoom;
         double rh = std::abs(stroke.points[1].y - stroke.points[0].y) * zoom;
-        cr->move_to(rx, ry + rh * 0.5);
-        cr->line_to(rx + rw * 0.35, ry);
-        cr->line_to(rx + rw * 0.35, ry + rh * 0.3);
-        cr->line_to(rx + rw * 0.65, ry + rh * 0.3);
-        cr->line_to(rx + rw * 0.65, ry);
-        cr->line_to(rx + rw, ry + rh * 0.5);
-        cr->line_to(rx + rw * 0.65, ry + rh);
-        cr->line_to(rx + rw * 0.65, ry + rh * 0.7);
-        cr->line_to(rx + rw * 0.35, ry + rh * 0.7);
-        cr->line_to(rx + rw * 0.35, ry + rh);
-        cr->close_path();
+        cr.move_to(rx, ry + rh * 0.5);
+        cr.line_to(rx + rw * 0.35, ry);
+        cr.line_to(rx + rw * 0.35, ry + rh * 0.3);
+        cr.line_to(rx + rw * 0.65, ry + rh * 0.3);
+        cr.line_to(rx + rw * 0.65, ry);
+        cr.line_to(rx + rw, ry + rh * 0.5);
+        cr.line_to(rx + rw * 0.65, ry + rh);
+        cr.line_to(rx + rw * 0.65, ry + rh * 0.7);
+        cr.line_to(rx + rw * 0.35, ry + rh * 0.7);
+        cr.line_to(rx + rw * 0.35, ry + rh);
+        cr.close_path();
         fillAndStroke();
         break;
     }
     case CtDrawingElementType::Freehand:
     default: {
         if (stroke.points.size() < 2) break;
-        cr->move_to(cx + stroke.points[0].x * zoom, cy + stroke.points[0].y * zoom);
+        cr.move_to(cx + stroke.points[0].x * zoom, cy + stroke.points[0].y * zoom);
         for (size_t j = 1; j < stroke.points.size(); ++j) {
-            cr->line_to(cx + stroke.points[j].x * zoom, cy + stroke.points[j].y * zoom);
+            cr.line_to(cx + stroke.points[j].x * zoom, cy + stroke.points[j].y * zoom);
         }
         bool closed = (stroke.points.size() >= 3 &&
             stroke.points.front() == stroke.points.back());
         if (closed) {
-            cr->close_path();
+            cr.close_path();
             fillAndStroke();
         } else {
-            cr->stroke();
+            cr.stroke();
         }
         break;
     }
     }
-    cr->unset_dash();
+    cr.unset_dash();
 
     if (std::abs(stroke.rotation) > 1e-6) {
-        cr->restore();
+        cr.restore();
     }
 }
 
-/*static*/void CtDrawingOverlay::_drawArrowHead(const Cairo::RefPtr<Cairo::Context>& cr,
+/*static*/void CtDrawingOverlay::_drawArrowHead(CtCairo& cr,
                                        double tipX, double tipY,
                                        double fromX, double fromY,
                                        double lineWidth, double zoom,
@@ -2171,33 +1805,33 @@ void CtDrawingOverlay::_drawCanvas(const Cairo::RefPtr<Cairo::Context>& cr,
     double lx = bx + px * arrowHalfW, ly = by + py * arrowHalfW;
     double rx = bx - px * arrowHalfW, ry = by - py * arrowHalfW;
 
-    cr->unset_dash();
+    cr.unset_dash();
     if (style == CtDrawingArrowStyle::Solid) {
-        cr->move_to(tipX, tipY);
-        cr->line_to(lx, ly);
-        cr->line_to(rx, ry);
-        cr->close_path();
-        cr->fill();
+        cr.move_to(tipX, tipY);
+        cr.line_to(lx, ly);
+        cr.line_to(rx, ry);
+        cr.close_path();
+        cr.fill();
     } else {
-        cr->set_line_cap(Cairo::LINE_CAP_ROUND);
-        cr->set_line_join(Cairo::LINE_JOIN_ROUND);
-        cr->move_to(lx, ly);
-        cr->line_to(tipX, tipY);
-        cr->line_to(rx, ry);
-        cr->stroke();
+        cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
+        cr.set_line_join(CAIRO_LINE_JOIN_ROUND);
+        cr.move_to(lx, ly);
+        cr.line_to(tipX, tipY);
+        cr.line_to(rx, ry);
+        cr.stroke();
     }
 }
 
-/*static*/void CtDrawingOverlay::_drawRoundedRect(const Cairo::RefPtr<Cairo::Context>& cr,
+/*static*/void CtDrawingOverlay::_drawRoundedRect(CtCairo& cr,
                                          double x, double y, double w, double h, double r)
 {
     r = std::min(r, std::min(w / 2.0, h / 2.0));
-    cr->begin_new_sub_path();
-    cr->arc(x + w - r, y + r, r, -M_PI / 2.0, 0.0);
-    cr->arc(x + w - r, y + h - r, r, 0.0, M_PI / 2.0);
-    cr->arc(x + r, y + h - r, r, M_PI / 2.0, M_PI);
-    cr->arc(x + r, y + r, r, M_PI, 3.0 * M_PI / 2.0);
-    cr->close_path();
+    cr.begin_new_sub_path();
+    cr.arc(x + w - r, y + r, r, -M_PI / 2.0, 0.0);
+    cr.arc(x + w - r, y + h - r, r, 0.0, M_PI / 2.0);
+    cr.arc(x + r, y + h - r, r, M_PI / 2.0, M_PI);
+    cr.arc(x + r, y + r, r, M_PI, 3.0 * M_PI / 2.0);
+    cr.close_path();
 }
 
 CtDrawingHitZone CtDrawingOverlay::_hitTest(double mx, double my,
@@ -2308,16 +1942,8 @@ int CtDrawingOverlay::_hitTestStroke(double mx, double my,
         switch (stroke.type) {
         case CtDrawingElementType::Text: {
             if (pts.empty() || stroke.textContent.empty()) continue;
-            auto surface = Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, 1, 1);
-            auto tmpCr = Cairo::Context::create(surface);
-            auto layout = Pango::Layout::create(tmpCr);
-            layout->set_text(stroke.textContent);
-            Pango::FontDescription fd;
-            fd.set_family(stroke.fontFamily);
-            fd.set_size(static_cast<int>(stroke.fontSize * zoom * Pango::SCALE));
-            layout->set_font_description(fd);
             int tw, th;
-            layout->get_pixel_size(tw, th);
+            measureText(stroke, stroke.fontSize * zoom, tw, th);
             double tx = cx + pts[0].x * zoom;
             double ty = cy + pts[0].y * zoom;
             const auto& ft = stroke.fontTransform;
@@ -2535,25 +2161,15 @@ int CtDrawingOverlay::_hitTestStroke(double mx, double my,
     return bestDist <= threshold ? bestIdx : -1;
 }
 
-bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
+bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
 {
     if (!_drawingMode) return false;
 
-    if (_toolbarVisible && _pToolbarEventBox && _pToolbarEventBox->get_visible()) {
-        auto alloc = _pToolbarEventBox->get_allocation();
-        if (event->x >= alloc.get_x() && event->x <= alloc.get_x() + alloc.get_width() &&
-            event->y >= alloc.get_y() && event->y <= alloc.get_y() + alloc.get_height()) {
-            return true;
-        }
-    }
-
-    auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    double hScroll = hAdj ? hAdj->get_value() : 0.0;
-    double vScroll = vAdj ? vAdj->get_value() : 0.0;
+    const double hScroll = _scrollX();
+    const double vScroll = _scrollY();
     double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
-    if (event->button == 3) {
+    if (event->button == Qt::RightButton) {
         int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
         if (ci >= 0) {
             _selectedCanvasIdx = ci;
@@ -2567,7 +2183,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                     _lastClickCanvasY = (event->y - csy) / zoom;
                 }
             }
-            _drawingArea.queue_draw();
+            _redraw();
         } else {
             _selectedCanvasIdx = -1;
         }
@@ -2575,7 +2191,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
         return true;
     }
 
-    if (event->button != 1) return false;
+    if (event->button != Qt::LeftButton) return false;
 
     if (_createCanvasMode) {
         _dragStartX = event->x;
@@ -2600,7 +2216,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
     } else {
         _selectedCanvasIdx = ci;
     }
-    _drawingArea.grab_focus();
+    setFocus();
 
     auto* bridge = _pMainWin->get_command_bridge();
     auto nodeModel = bridge->getDocumentModel()->getNodeById(_pMainWin->curr_tree_iter().get_node_id());
@@ -2694,7 +2310,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
             double my = (event->y - canvasScreenY) / zoom;
             _lastClickCanvasX = mx;
             _lastClickCanvasY = my;
-            bool ctrlHeld = (event->state & GDK_CONTROL_MASK) != 0;
+            bool ctrlHeld = event->ctrl;
 
             // check Bezier handle hit first (when exactly one BezierCurve selected)
             if (_selectStrokeIdx >= 0 &&
@@ -2768,7 +2384,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
             }
             _selectDragPointIdx = -1;
             _selectOrigPoints.clear();
-            _drawingArea.queue_draw();
+            _redraw();
             return true;
         }
 
@@ -2807,7 +2423,6 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                         auto& canvasMut = nodeModel->getDrawingCanvasesMut()[ci];
                         _scalePreBakePoints.clear();
                         _scalePreBakeRotations.clear();
-                    
                         _scalePreBakeTypes.clear();
                         for (int idx : _selectedStrokeIndices) {
                             if (static_cast<size_t>(idx) >= canvasMut.strokes.size()) continue;
@@ -2919,16 +2534,8 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                                     double cx, cy;
                                     _strokeCenter(canvasMut.strokes[idx], cx, cy);
                                     _scaleOrigTextCenters[idx] = {cx, cy};
-                                    auto surface = Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, 1, 1);
-                                    auto tmpCr = Cairo::Context::create(surface);
-                                    auto layout = Pango::Layout::create(tmpCr);
-                                    layout->set_text(canvasMut.strokes[idx].textContent);
-                                    Pango::FontDescription fd;
-                                    fd.set_family(canvasMut.strokes[idx].fontFamily);
-                                    fd.set_size(static_cast<int>(canvasMut.strokes[idx].fontSize * Pango::SCALE));
-                                    layout->set_font_description(fd);
                                     int tw, th;
-                                    layout->get_pixel_size(tw, th);
+                                    measureText(canvasMut.strokes[idx], canvasMut.strokes[idx].fontSize, tw, th);
                                     _scaleTextDims[idx] = {tw, th};
                                 }
                             }
@@ -2964,7 +2571,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
             _scalePreBakeRotations.clear();
 
             _scalePreBakeTypes.clear();
-            _drawingArea.queue_draw();
+            _redraw();
             return true;
         }
 
@@ -3028,7 +2635,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                 _bezierPhase = 0;
                 _bezierPoints.clear();
             }
-            _drawingArea.queue_draw();
+            _redraw();
             return true;
         } else if (_currentTool == CtDrawingTool::Line && _currentLineType == CtDrawingElementType::Polyline) {
             if (!_polylineActive) {
@@ -3038,7 +2645,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                 _previewActive = true;
                 _previewEnd = {px, py};
             } else {
-                if (event->type == GDK_2BUTTON_PRESS) {
+                if (event->doubleClick) {
                     _previewActive = false;
                     _polylineActive = false;
                     while (_polylinePoints.size() >= 2) {
@@ -3073,7 +2680,7 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
                     _polylinePoints.push_back({px, py});
                 }
             }
-            _drawingArea.queue_draw();
+            _redraw();
             return true;
         } else if (_currentTool == CtDrawingTool::Line || _currentTool == CtDrawingTool::Shape) {
             _selectedStrokeIndices.clear();
@@ -3082,14 +2689,10 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
             _previewEnd = {px, py};
             _dragType = CtDrawingDragType::Draw;
         } else if (_currentTool == CtDrawingTool::Text) {
-            if (event->type == GDK_2BUTTON_PRESS) {
-                int si = _hitTestStroke(event->x, event->y, canvas, hScroll, vScroll, zoom);
-                if (si >= 0 && canvas.strokes[si].type == CtDrawingElementType::Text) {
-                    _showTextDialog(px, py, ci, &canvas.strokes[si], si);
-                }
-            } else {
-                _showTextDialog(px, py, ci);
-            }
+            // The dialog opens when the button is released. A text that is there already is edited
+            const int si = _hitTestStroke(event->x, event->y, canvas, hScroll, vScroll, zoom);
+            const bool onText = si >= 0 && canvas.strokes[si].type == CtDrawingElementType::Text;
+            _textRequest = TextRequest{px, py, static_cast<size_t>(ci), onText ? si : -1};
             return true;
         } else {
             // Pencil — freehand drawing
@@ -3105,21 +2708,21 @@ bool CtDrawingOverlay::_onButtonPress(GdkEventButton* event)
             newStroke.type = CtDrawingElementType::Freehand;
             newStroke.points.push_back({px, py});
             canvasMut.strokes.push_back(std::move(newStroke));
-            _drawingArea.queue_draw();
+            _redraw();
         }
     }
 
     return true;
 }
 
-bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
+bool CtDrawingOverlay::_onMotionNotify(const PointerEvent* event)
 {
     if (!_drawingMode) return false;
 
     if (_dragType == CtDrawingDragType::CreateCanvas) {
         _dragCanvasOrigW = event->x - _dragStartX;
         _dragCanvasOrigH = event->y - _dragStartY;
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3131,15 +2734,13 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 const auto& canvases2 = nm->getDrawingCanvases();
                 if (static_cast<size_t>(_selectedCanvasIdx) < canvases2.size()) {
                     double zoom2 = _pMainWin->get_rt_zoom_scale_factor();
-                    auto hAdj2 = _pMainWin->getScrolledwindowText().get_hadjustment();
-                    auto vAdj2 = _pMainWin->getScrolledwindowText().get_vadjustment();
-                    double hS = hAdj2 ? hAdj2->get_value() : 0.0;
-                    double vS = vAdj2 ? vAdj2->get_value() : 0.0;
+                    const double hS = _scrollX();
+                    const double vS = _scrollY();
                     double ccx = canvases2[_selectedCanvasIdx].x * zoom2 - hS;
                     double ccy = canvases2[_selectedCanvasIdx].y * zoom2 - vS;
                     _previewEnd.x = (event->x - ccx) / zoom2;
                     _previewEnd.y = (event->y - ccy) / zoom2;
-                    _drawingArea.queue_draw();
+                    _redraw();
                 }
             }
         }
@@ -3149,13 +2750,11 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
     if (_dragType == CtDrawingDragType::None) {
         if (_createCanvasMode) return false;
 
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScroll = hAdj ? hAdj->get_value() : 0.0;
-        double vScroll = vAdj ? vAdj->get_value() : 0.0;
+        const double hScroll = _scrollX();
+        const double vScroll = _scrollY();
         double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
-        Gdk::CursorType cursorType = Gdk::ARROW;
+        Qt::CursorShape cursorType = Qt::ArrowCursor;
         int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
         if (ci >= 0) {
             auto* bridge = _pMainWin->get_command_bridge();
@@ -3164,20 +2763,20 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 if (nodeModel) {
                     auto zone = _hitTest(event->x, event->y, nodeModel->getDrawingCanvases()[ci], hScroll, vScroll, zoom);
                     switch (zone) {
-                        case CtDrawingHitZone::TopLeft:     cursorType = Gdk::TOP_LEFT_CORNER; break;
-                        case CtDrawingHitZone::TopRight:    cursorType = Gdk::TOP_RIGHT_CORNER; break;
-                        case CtDrawingHitZone::BottomLeft:  cursorType = Gdk::BOTTOM_LEFT_CORNER; break;
-                        case CtDrawingHitZone::BottomRight: cursorType = Gdk::BOTTOM_RIGHT_CORNER; break;
-                        case CtDrawingHitZone::Left:        cursorType = Gdk::LEFT_SIDE; break;
-                        case CtDrawingHitZone::Right:       cursorType = Gdk::RIGHT_SIDE; break;
-                        case CtDrawingHitZone::Top:         cursorType = Gdk::TOP_SIDE; break;
-                        case CtDrawingHitZone::Bottom:      cursorType = Gdk::BOTTOM_SIDE; break;
-                        case CtDrawingHitZone::Header:      cursorType = Gdk::FLEUR; break;
+                        case CtDrawingHitZone::TopLeft:     cursorType = Qt::SizeFDiagCursor; break;
+                        case CtDrawingHitZone::TopRight:    cursorType = Qt::SizeBDiagCursor; break;
+                        case CtDrawingHitZone::BottomLeft:  cursorType = Qt::SizeBDiagCursor; break;
+                        case CtDrawingHitZone::BottomRight: cursorType = Qt::SizeFDiagCursor; break;
+                        case CtDrawingHitZone::Left:        cursorType = Qt::SizeHorCursor; break;
+                        case CtDrawingHitZone::Right:       cursorType = Qt::SizeHorCursor; break;
+                        case CtDrawingHitZone::Top:         cursorType = Qt::SizeVerCursor; break;
+                        case CtDrawingHitZone::Bottom:      cursorType = Qt::SizeVerCursor; break;
+                        case CtDrawingHitZone::Header:      cursorType = Qt::SizeAllCursor; break;
                         case CtDrawingHitZone::Interior:
                             if (_currentTool == CtDrawingTool::Rotate) {
                                 const auto& canvases2 = nodeModel->getDrawingCanvases();
                                 int si = _hitTestStroke(event->x, event->y, canvases2[ci], hScroll, vScroll, zoom);
-                                if (si >= 0) cursorType = Gdk::EXCHANGE;
+                                if (si >= 0) cursorType = Qt::CrossCursor;
                             }
                             else if (_currentTool == CtDrawingTool::Select) {
                                 const auto& canvases2 = nodeModel->getDrawingCanvases();
@@ -3196,19 +2795,19 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                                             double ddx = smx - sel.points[pi].x;
                                             double ddy = smy - sel.points[pi].y;
                                             if (ddx * ddx + ddy * ddy <= hitR * hitR) {
-                                                cursorType = Gdk::HAND2;
+                                                cursorType = Qt::PointingHandCursor;
                                                 break;
                                             }
                                         }
                                     }
                                 }
-                                if (cursorType == Gdk::ARROW) {
+                                if (cursorType == Qt::ArrowCursor) {
                                     int si = _hitTestStroke(event->x, event->y, canvases2[ci], hScroll, vScroll, zoom);
                                     if (si >= 0) {
                                         if (_selectedStrokeIndices.count(si)) {
-                                            cursorType = Gdk::FLEUR;
+                                            cursorType = Qt::SizeAllCursor;
                                         } else {
-                                            cursorType = Gdk::HAND1;
+                                            cursorType = Qt::PointingHandCursor;
                                         }
                                     }
                                 }
@@ -3234,9 +2833,9 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                                         {bMinX, bMinY}, {bMaxX, bMinY},
                                         {bMinX, bMaxY}, {bMaxX, bMaxY}
                                     };
-                                    Gdk::CursorType cornerCursors[] = {
-                                        Gdk::TOP_LEFT_CORNER, Gdk::TOP_RIGHT_CORNER,
-                                        Gdk::BOTTOM_LEFT_CORNER, Gdk::BOTTOM_RIGHT_CORNER
+                                    Qt::CursorShape cornerCursors[] = {
+                                        Qt::SizeFDiagCursor, Qt::SizeBDiagCursor,
+                                        Qt::SizeBDiagCursor, Qt::SizeFDiagCursor
                                     };
                                     for (int h = 0; h < 4; ++h) {
                                         double sx = csx + corners[h][0] * zoom;
@@ -3249,13 +2848,13 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                                         }
                                     }
                                 }
-                                if (cursorType == Gdk::ARROW) {
+                                if (cursorType == Qt::ArrowCursor) {
                                     int si = _hitTestStroke(event->x, event->y, canvases2[ci], hScroll, vScroll, zoom);
                                     if (si >= 0) {
                                         if (_selectedStrokeIndices.count(si)) {
-                                            cursorType = Gdk::FLEUR;
+                                            cursorType = Qt::SizeAllCursor;
                                         } else {
-                                            cursorType = Gdk::HAND1;
+                                            cursorType = Qt::PointingHandCursor;
                                         }
                                     }
                                 }
@@ -3266,14 +2865,7 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 }
             }
         }
-        auto gdkWin = _drawingArea.get_window();
-        if (gdkWin) {
-            if (cursorType == Gdk::ARROW) {
-                gdkWin->set_cursor();
-            } else {
-                gdkWin->set_cursor(Gdk::Cursor::create(gdkWin->get_display(), cursorType));
-            }
-        }
+        setCursor(cursorType);
         return false;
     }
 
@@ -3297,7 +2889,7 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
         canvas.y = _dragCanvasOrigY + dy;
         if (_toolbarVisible) _updateToolbarPosition();
         updateScrollableExtent();
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3308,16 +2900,14 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 pts[i].x = _moveStrokeOrigPoints[i].x + dx;
                 pts[i].y = _moveStrokeOrigPoints[i].y + dy;
             }
-            _drawingArea.queue_draw();
+            _redraw();
         }
         return true;
     }
 
     if (_dragType == CtDrawingDragType::RotateStroke) {
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScrollR = hAdj ? hAdj->get_value() : 0.0;
-        double vScrollR = vAdj ? vAdj->get_value() : 0.0;
+        const double hScrollR = _scrollX();
+        const double vScrollR = _scrollY();
         double canvasScreenX = canvas.x * zoom - hScrollR;
         double canvasScreenY = canvas.y * zoom - vScrollR;
         double emx = (event->x - canvasScreenX) / zoom;
@@ -3351,14 +2941,14 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                     stroke.rotation = _rotateSelOrigRotations[idx] + delta;
                 }
             }
-            _drawingArea.queue_draw();
+            _redraw();
         } else if (_rotateStrokeIdx >= 0 && static_cast<size_t>(_rotateStrokeIdx) < canvas.strokes.size()) {
             double scx, scy;
             _strokeCenter(canvas.strokes[_rotateStrokeIdx], scx, scy);
             double currentAngle = std::atan2(emy - scy, emx - scx);
             double delta = currentAngle - _rotateStartAngle;
             canvas.strokes[_rotateStrokeIdx].rotation = _rotateOrigRotation + delta;
-            _drawingArea.queue_draw();
+            _redraw();
         }
         return true;
     }
@@ -3368,16 +2958,14 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
             _selectDragPointIdx >= 0 &&
             static_cast<size_t>(_selectStrokeIdx) < canvas.strokes.size())
         {
-            auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-            auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            double hScroll = hAdj ? hAdj->get_value() : 0.0;
-            double vScroll = vAdj ? vAdj->get_value() : 0.0;
+            const double hScroll = _scrollX();
+            const double vScroll = _scrollY();
             double canvasScreenX = canvas.x * zoom - hScroll;
             double canvasScreenY = canvas.y * zoom - vScroll;
             double mx = (event->x - canvasScreenX) / zoom;
             double my = (event->y - canvasScreenY) / zoom;
             canvas.strokes[_selectStrokeIdx].points[_selectDragPointIdx] = {mx, my};
-            _drawingArea.queue_draw();
+            _redraw();
         }
         return true;
     }
@@ -3385,7 +2973,7 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
     if (_dragType == CtDrawingDragType::SelectBand) {
         _selectBandEndX = event->x;
         _selectBandEndY = event->y;
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3399,7 +2987,7 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 }
             }
         }
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3408,10 +2996,8 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
         double bboxH = _scaleBBoxMaxY - _scaleBBoxMinY;
         if (bboxW < 1.0) bboxW = 1.0;
         if (bboxH < 1.0) bboxH = 1.0;
-        auto hAdjS = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdjS = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScrollS = hAdjS ? hAdjS->get_value() : 0.0;
-        double vScrollS = vAdjS ? vAdjS->get_value() : 0.0;
+        const double hScrollS = _scrollX();
+        const double vScrollS = _scrollY();
         double canvasScreenX = canvas.x * zoom - hScrollS;
         double canvasScreenY = canvas.y * zoom - vScrollS;
         double mx = (event->x - canvasScreenX) / zoom;
@@ -3458,7 +3044,7 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
                 }
             }
         }
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3497,34 +3083,30 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
         canvas.height = newH;
         if (_toolbarVisible) _updateToolbarPosition();
         updateScrollableExtent();
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
     if (_dragType == CtDrawingDragType::Draw) {
         if (_previewActive) {
-            auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-            auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            double hScroll = hAdj ? hAdj->get_value() : 0.0;
-            double vScroll = vAdj ? vAdj->get_value() : 0.0;
+            const double hScroll = _scrollX();
+            const double vScroll = _scrollY();
 
             double cx = canvas.x * zoom - hScroll;
             double cy = canvas.y * zoom - vScroll;
             _previewEnd.x = (event->x - cx) / zoom;
             _previewEnd.y = (event->y - cy) / zoom;
-            _drawingArea.queue_draw();
+            _redraw();
         } else if (!canvas.strokes.empty()) {
-            auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-            auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            double hScroll = hAdj ? hAdj->get_value() : 0.0;
-            double vScroll = vAdj ? vAdj->get_value() : 0.0;
+            const double hScroll = _scrollX();
+            const double vScroll = _scrollY();
 
             double cx = canvas.x * zoom - hScroll;
             double cy = canvas.y * zoom - vScroll;
             double px = (event->x - cx) / zoom;
             double py = (event->y - cy) / zoom;
             canvas.strokes.back().points.push_back({px, py});
-            _drawingArea.queue_draw();
+            _redraw();
         }
         return true;
     }
@@ -3532,9 +3114,15 @@ bool CtDrawingOverlay::_onMotionNotify(GdkEventMotion* event)
     return false;
 }
 
-bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
+bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
 {
-    if (!_drawingMode || event->button != 1) return false;
+    if (!_drawingMode || event->button != Qt::LeftButton) return false;
+    if (_textRequest) {
+        const TextRequest request = *_textRequest;
+        _textRequest.reset();
+        _showTextDialog(request);
+        return true;
+    }
     if (_dragType == CtDrawingDragType::None) return false;
 
     if (_dragType == CtDrawingDragType::CreateCanvas) {
@@ -3544,14 +3132,12 @@ bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
         auto* bridge = _pMainWin->get_command_bridge();
         auto treeIter = _pMainWin->curr_tree_iter();
         if (!bridge || !bridge->isActive() || !treeIter) {
-            _drawingArea.queue_draw();
+            _redraw();
             return true;
         }
 
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScroll = hAdj ? hAdj->get_value() : 0.0;
-        double vScroll = vAdj ? vAdj->get_value() : 0.0;
+        const double hScroll = _scrollX();
+        const double vScroll = _scrollY();
         double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
         double sx = std::min(_dragStartX, event->x);
@@ -3581,10 +3167,9 @@ bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
             _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
         }
 
-        auto gdkWin = _drawingArea.get_window();
-        if (gdkWin) gdkWin->set_cursor();
+        setCursor(Qt::ArrowCursor);
         updateScrollableExtent();
-        _drawingArea.queue_draw();
+        _redraw();
         return true;
     }
 
@@ -3733,10 +3318,8 @@ bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
         _selectOrigPoints.clear();
     }
     else if (_dragType == CtDrawingDragType::SelectBand) {
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScroll = hAdj ? hAdj->get_value() : 0.0;
-        double vScroll = vAdj ? vAdj->get_value() : 0.0;
+        const double hScroll = _scrollX();
+        const double vScroll = _scrollY();
         double zoom2 = _pMainWin->get_rt_zoom_scale_factor();
         double canvasScreenX = canvas.x * zoom2 - hScroll;
         double canvasScreenY = canvas.y * zoom2 - vScroll;
@@ -3746,7 +3329,7 @@ bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
         double bandMaxX = (std::max(_selectBandStartX, _selectBandEndX) - canvasScreenX) / zoom2;
         double bandMaxY = (std::max(_selectBandStartY, _selectBandEndY) - canvasScreenY) / zoom2;
 
-        bool ctrlHeld = (event->state & GDK_CONTROL_MASK) != 0;
+        bool ctrlHeld = event->ctrl;
         std::set<int> hits;
         for (size_t si = 0; si < canvas.strokes.size(); ++si) {
             double sMinX, sMinY, sMaxX, sMaxY;
@@ -3973,113 +3556,66 @@ bool CtDrawingOverlay::_onButtonRelease(GdkEventButton* event)
     }
 
     _dragType = CtDrawingDragType::None;
-    _drawingArea.queue_draw();
+    _redraw();
     return true;
 }
 
-bool CtDrawingOverlay::_onScroll(GdkEventScroll* event)
+void CtDrawingOverlay::_showTextDialog(const TextRequest& request)
 {
-    if (event->state & GDK_CONTROL_MASK) {
-        auto& textview = _pMainWin->get_text_view();
-        bool zoomIn = (event->direction == GDK_SCROLL_UP) ||
-                      (event->direction == GDK_SCROLL_SMOOTH && event->delta_y < 0);
-        textview.zoom_text(zoomIn, _pMainWin->curr_tree_iter().get_node_syntax_highlighting());
-        return true;
+    CtCommandBridge* const bridge = _pMainWin->get_command_bridge();
+    const CtTreeIter treeIter = _pMainWin->curr_tree_iter();
+    const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
+    if (not pCanvases or request.canvasIdx >= pCanvases->size()) return;
+    const std::vector<CtDrawingStroke>& strokes = (*pCanvases)[request.canvasIdx].strokes;
+    std::optional<CtDrawingStroke> existingStroke;
+    if (request.strokeIdx >= 0 and static_cast<size_t>(request.strokeIdx) < strokes.size()) existingStroke = strokes[static_cast<size_t>(request.strokeIdx)];
+
+    CtDialogs::CtDrawingText text;
+    if (existingStroke) {
+        text.text = CtString{existingStroke->textContent};
+        text.fontFamily = existingStroke->fontFamily;
+        text.fontSize = existingStroke->fontSize;
     }
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    if (!vAdj) return false;
-    double delta = 0.0;
-    if (event->direction == GDK_SCROLL_UP) delta = -vAdj->get_step_increment() * 3;
-    else if (event->direction == GDK_SCROLL_DOWN) delta = vAdj->get_step_increment() * 3;
-    else if (event->direction == GDK_SCROLL_SMOOTH) delta = event->delta_y * vAdj->get_step_increment() * 3;
-    if (delta != 0.0) {
-        vAdj->set_value(std::clamp(vAdj->get_value() + delta,
-                                   vAdj->get_lower(),
-                                   vAdj->get_upper() - vAdj->get_page_size()));
-    }
-    return true;
-}
-
-void CtDrawingOverlay::_showTextDialog(double canvasX, double canvasY, size_t canvasIdx,
-                                        const CtDrawingStroke* existingStroke, int existingIdx)
-{
-    Gtk::Dialog dlg(_("Insert Text"), *_pMainWin, true);
-    dlg.add_button(_("Cancel"), Gtk::RESPONSE_CANCEL);
-    dlg.add_button(_("OK"), Gtk::RESPONSE_OK);
-    dlg.set_default_response(Gtk::RESPONSE_OK);
-
-    auto* box = dlg.get_content_area();
-    box->set_spacing(8);
-    box->set_margin_start(12);
-    box->set_margin_end(12);
-    box->set_margin_top(8);
-
-    auto* entry = Gtk::manage(new Gtk::Entry());
-    entry->set_activates_default(true);
-    if (existingStroke) entry->set_text(existingStroke->textContent);
-    box->pack_start(*Gtk::manage(new Gtk::Label(_("Text:"))), false, false);
-    box->pack_start(*entry, false, false);
-
-    auto* fontBtn = Gtk::manage(new Gtk::FontButton());
-    std::string fontStr = existingStroke ? existingStroke->fontFamily : _currentColor.empty() ? "Sans" : "Sans";
-    double fontSize = existingStroke ? existingStroke->fontSize : 14.0;
-    fontBtn->set_font_name(fontStr + " " + std::to_string(static_cast<int>(fontSize)));
-    box->pack_start(*Gtk::manage(new Gtk::Label(_("Font:"))), false, false);
-    box->pack_start(*fontBtn, false, false);
-
-    box->show_all();
-
-    if (dlg.run() != Gtk::RESPONSE_OK) return;
-
-    std::string text = entry->get_text();
-    if (text.empty()) return;
-
-    Pango::FontDescription fd(fontBtn->get_font_name());
-    std::string family = fd.get_family();
-    double fsize = fd.get_size() / Pango::SCALE;
-
-    auto* bridge = _pMainWin->get_command_bridge();
-    auto treeIter = _pMainWin->curr_tree_iter();
-    if (!bridge || !treeIter) return;
+    if (not CtDialogs::drawing_text_dialog(*_pMainWin, text) or text.text.empty()) return;
 
     CtDrawingStroke stroke;
-    stroke.type = CtDrawingElementType::Text;
-    stroke.color = _currentColor;
-    stroke.lineWidth = _currentLineWidth;
-    stroke.opacity = _currentOpacity;
-    stroke.lineStyle = _currentLineStyle;
-    stroke.textContent = text;
-    stroke.fontFamily = family;
-    stroke.fontSize = fsize;
-    stroke.points.push_back({
-        existingStroke ? existingStroke->points[0].x : canvasX,
-        existingStroke ? existingStroke->points[0].y : canvasY
-    });
+    if (existingStroke) {
+        stroke = *existingStroke; // with its colour, its place and its turn
+    }
+    else {
+        stroke.type = CtDrawingElementType::Text;
+        stroke.color = _currentColor;
+        stroke.lineWidth = _currentLineWidth;
+        stroke.opacity = _currentOpacity;
+        stroke.lineStyle = _currentLineStyle;
+        stroke.points.push_back({request.x, request.y});
+    }
+    stroke.textContent = text.text.raw();
+    stroke.fontFamily = text.fontFamily;
+    stroke.fontSize = text.fontSize;
 
-    if (existingStroke && existingIdx >= 0) {
+    if (existingStroke) {
         auto compound = std::make_unique<CompoundCommand>("Edit text");
         compound->setNodeId(treeIter.get_node_id());
-        compound->setDrawingCanvasIdx(static_cast<int>(canvasIdx));
+        compound->setDrawingCanvasIdx(static_cast<int>(request.canvasIdx));
         compound->setDocumentModel(bridge->getDocumentModel());
         compound->addCommand(std::make_unique<EraseStrokeCommand>(
             bridge->getDocumentModel(), treeIter.get_node_id(),
-            canvasIdx, *existingStroke, static_cast<size_t>(existingIdx)));
+            request.canvasIdx, *existingStroke, static_cast<size_t>(request.strokeIdx)));
         compound->addCommand(std::make_unique<DrawStrokeCommand>(
             bridge->getDocumentModel(), treeIter.get_node_id(),
-            canvasIdx, std::move(stroke)));
+            request.canvasIdx, std::move(stroke)));
         bridge->executeCommand(std::move(compound));
     } else {
-        auto cmd = std::make_unique<DrawStrokeCommand>(
+        bridge->executeCommand(std::make_unique<DrawStrokeCommand>(
             bridge->getDocumentModel(), treeIter.get_node_id(),
-            canvasIdx, std::move(stroke));
-        bridge->executeCommand(std::move(cmd));
+            request.canvasIdx, std::move(stroke)));
     }
     _recordCanvasEditPos(-1, -1);
     _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    auto nm = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-    if (nm && canvasIdx < nm->getDrawingCanvases().size()) {
-        _selectedStrokeIndices.clear();
-        _selectedStrokeIndices.insert(static_cast<int>(nm->getDrawingCanvases()[canvasIdx].strokes.size()) - 1);
+    _selectedStrokeIndices.clear();
+    if (const std::vector<CtDrawingCanvas>* const pNow = _canvases(); pNow and request.canvasIdx < pNow->size()) {
+        _selectedStrokeIndices.insert(static_cast<int>((*pNow)[request.canvasIdx].strokes.size()) - 1);
     }
 }
 
@@ -4096,16 +3632,8 @@ void CtDrawingOverlay::_strokeBoundingBox(const CtDrawingStroke& stroke,
     double _textCornersX[4]{}, _textCornersY[4]{};
     bool _hasTextCorners = false;
     if (stroke.type == CtDrawingElementType::Text && !stroke.textContent.empty()) {
-        auto surface = Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, 1, 1);
-        auto tmpCr = Cairo::Context::create(surface);
-        auto layout = Pango::Layout::create(tmpCr);
-        layout->set_text(stroke.textContent);
-        Pango::FontDescription fd;
-        fd.set_family(stroke.fontFamily);
-        fd.set_size(static_cast<int>(stroke.fontSize * Pango::SCALE));
-        layout->set_font_description(fd);
         int tw, th;
-        layout->get_pixel_size(tw, th);
+        measureText(stroke, stroke.fontSize, tw, th);
         const auto& ft = stroke.fontTransform;
         double ax = stroke.points[0].x, ay = stroke.points[0].y;
         _textCornersX[0] = ax;                               _textCornersY[0] = ay;
@@ -4202,7 +3730,7 @@ void CtDrawingOverlay::_strokeBoundingBox(const CtDrawingStroke& stroke,
     }
 }
 
-void CtDrawingOverlay::_drawSelectionHighlight(const Cairo::RefPtr<Cairo::Context>& cr,
+void CtDrawingOverlay::_drawSelectionHighlight(CtCairo& cr,
                                                 const CtDrawingStroke& stroke,
                                                 double cx, double cy, double zoom)
 {
@@ -4215,28 +3743,28 @@ void CtDrawingOverlay::_drawSelectionHighlight(const Cairo::RefPtr<Cairo::Contex
     double sw = (maxX - minX) * zoom;
     double sh = (maxY - minY) * zoom;
 
-    cr->set_source_rgba(0.2, 0.5, 1.0, 0.6);
-    cr->set_line_width(1.5);
+    cr.set_source_rgba(0.2, 0.5, 1.0, 0.6);
+    cr.set_line_width(1.5);
     std::vector<double> dashes{4.0, 3.0};
-    cr->set_dash(dashes, 0.0);
+    cr.set_dash(dashes, 0.0);
 
     if (!axisAligned && std::abs(stroke.rotation) > 1e-6) {
         double scx, scy;
         _strokeCenter(stroke, scx, scy);
         double pivotX = cx + scx * zoom;
         double pivotY = cy + scy * zoom;
-        cr->save();
-        cr->translate(pivotX, pivotY);
-        cr->rotate(stroke.rotation);
-        cr->translate(-pivotX, -pivotY);
-        cr->rectangle(sx, sy, sw, sh);
-        cr->stroke();
-        cr->restore();
+        cr.save();
+        cr.translate(pivotX, pivotY);
+        cr.rotate(stroke.rotation);
+        cr.translate(-pivotX, -pivotY);
+        cr.rectangle(sx, sy, sw, sh);
+        cr.stroke();
+        cr.restore();
     } else {
-        cr->rectangle(sx, sy, sw, sh);
-        cr->stroke();
+        cr.rectangle(sx, sy, sw, sh);
+        cr.stroke();
     }
-    cr->unset_dash();
+    cr.unset_dash();
 }
 
 void CtDrawingOverlay::_applyPropertyToSelection(std::function<void(CtDrawingStroke&)> mutate)
@@ -4282,7 +3810,7 @@ void CtDrawingOverlay::_applyPropertyToSelection(std::function<void(CtDrawingStr
     if (anyChanged) {
         bridge->executeCommand(std::move(compound));
         _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-        _drawingArea.queue_draw();
+        _redraw();
     }
 }
 
@@ -4376,7 +3904,7 @@ void CtDrawingOverlay::_pasteStrokes(double canvasX, double canvasY)
     bridge->executeCommand(std::move(compound));
     _selectStrokeIdx = -1;
     _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    _drawingArea.queue_draw();
+    _redraw();
 }
 
 void CtDrawingOverlay::_deleteSelectedStrokes()
@@ -4409,200 +3937,136 @@ void CtDrawingOverlay::_deleteSelectedStrokes()
     bridge->executeCommand(std::move(compound));
     _clearStrokeSelection();
     _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    _drawingArea.queue_draw();
+    _redraw();
 }
 
-void CtDrawingOverlay::_showStrokeContextMenu(GdkEventButton* event)
+// ---- Commands on the whole canvas
+
+const CtDrawingCanvas* CtDrawingOverlay::_selectedCanvas() const
 {
-    auto* menu = Gtk::manage(new Gtk::Menu());
-
-    auto* cutItem = Gtk::manage(new Gtk::MenuItem(_("Cut Strokes")));
-    cutItem->signal_activate().connect([this]() { _cutSelectedStrokes(); });
-    menu->append(*cutItem);
-
-    auto* copyItem = Gtk::manage(new Gtk::MenuItem(_("Copy Strokes")));
-    copyItem->signal_activate().connect([this]() { _copySelectedStrokes(); });
-    menu->append(*copyItem);
-
-    auto* pasteItem = Gtk::manage(new Gtk::MenuItem(_("Paste Strokes")));
-    pasteItem->set_sensitive(!_strokeClipboard.empty());
-    pasteItem->signal_activate().connect([this]() {
-        _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY);
-    });
-    menu->append(*pasteItem);
-
-    menu->append(*Gtk::manage(new Gtk::SeparatorMenuItem()));
-
-    auto* deleteItem = Gtk::manage(new Gtk::MenuItem(_("Delete Strokes")));
-    deleteItem->signal_activate().connect([this]() { _deleteSelectedStrokes(); });
-    menu->append(*deleteItem);
-
-    menu->show_all();
-    menu->popup_at_pointer(reinterpret_cast<GdkEvent*>(event));
+    const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
+    if (not pCanvases or _selectedCanvasIdx < 0 or static_cast<size_t>(_selectedCanvasIdx) >= pCanvases->size()) return nullptr;
+    return &(*pCanvases)[static_cast<size_t>(_selectedCanvasIdx)];
 }
 
-void CtDrawingOverlay::_showContextMenu(GdkEventButton* event)
+void CtDrawingOverlay::_canvasProperties()
 {
-    if ((_currentTool == CtDrawingTool::Select ||
-         _currentTool == CtDrawingTool::Rotate ||
-         _currentTool == CtDrawingTool::Scale) && !_selectedStrokeIndices.empty()) {
+    const CtDrawingCanvas* const pCanvas = _selectedCanvas();
+    if (not pCanvas) return;
+    const CtDrawingCanvas canvas = *pCanvas;
+    CtDialogs::CtCanvasPropsDialogData data;
+    data.name = canvas.name;
+    data.bgColor = canvas.bgColor;
+    data.bgOpacity = canvas.bgOpacity;
+    data.cornerRadius = canvas.cornerRadius;
+    data.showBorderWhenInactive = canvas.showBorderWhenInactive;
+    data.tsCreation = canvas.tsCreation;
+    data.tsLastSave = canvas.tsLastSave;
+    if (not CtDialogs::canvas_properties_dialog(*_pMainWin, data)) return;
+    if (data.name == canvas.name and data.bgColor == canvas.bgColor and std::abs(data.bgOpacity - canvas.bgOpacity) <= 0.001 and
+        std::abs(data.cornerRadius - canvas.cornerRadius) <= 0.001 and data.showBorderWhenInactive == canvas.showBorderWhenInactive) return;
+    CtCommandBridge* const bridge = _pMainWin->get_command_bridge();
+    bridge->executeCommand(std::make_unique<CanvasPropertiesCommand>(
+        bridge->getDocumentModel(), _pMainWin->curr_tree_iter().get_node_id(), static_cast<size_t>(_selectedCanvasIdx),
+        canvas.name, data.name,
+        canvas.bgColor, data.bgColor,
+        canvas.bgOpacity, data.bgOpacity,
+        canvas.cornerRadius, data.cornerRadius,
+        canvas.showBorderWhenInactive, data.showBorderWhenInactive));
+    _recordCanvasEditPos(-1, -1);
+    _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
+}
+
+void CtDrawingOverlay::_canvasRemove()
+{
+    const CtDrawingCanvas* const pCanvas = _selectedCanvas();
+    if (not pCanvas) return;
+    CtCommandBridge* const bridge = _pMainWin->get_command_bridge();
+    const auto canvasIdx = static_cast<size_t>(_selectedCanvasIdx);
+    _recordCanvasEditPos(-1, -1);
+    _clearStrokeSelection();
+    _selectedCanvasIdx = -1;
+    _hideToolbar();
+    bridge->executeCommand(std::make_unique<DeleteCanvasCommand>(
+        bridge->getDocumentModel(), _pMainWin->curr_tree_iter().get_node_id(), *pCanvas, canvasIdx));
+    _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
+}
+
+void CtDrawingOverlay::_canvasDelete()
+{
+    if (not _selectedCanvas()) return;
+    if (CtDialogs::question_dialog(_("Are you sure you want to delete this drawing canvas?"), *_pMainWin)) _canvasRemove();
+}
+
+void CtDrawingOverlay::_canvasPasteAt(const double pageX, const double pageY)
+{
+    if (not _clipboard or not _canvases()) return;
+    CtDrawingCanvas canvas = *_clipboard;
+    canvas.x = pageX;
+    canvas.y = pageY;
+    CtCommandBridge* const bridge = _pMainWin->get_command_bridge();
+    bridge->executeCommand(std::make_unique<AddCanvasCommand>(
+        bridge->getDocumentModel(), _pMainWin->curr_tree_iter().get_node_id(), std::move(canvas)));
+    _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
+    refresh();
+}
+
+void CtDrawingOverlay::pasteCanvasInTheMiddle()
+{
+    if (not _clipboard) return;
+    const double zoom = _pMainWin->get_rt_zoom_scale_factor();
+    const QSize size = _pMainWin->get_text_view().viewport()->size();
+    _canvasPasteAt(std::max(0.0, (_scrollX() + size.width() * 0.5) / zoom - _clipboard->width * 0.5),
+                   std::max(0.0, (_scrollY() + size.height() * 0.5) / zoom - _clipboard->height * 0.5));
+}
+
+// ---- Context menus
+
+void CtDrawingOverlay::_showStrokeContextMenu(const PointerEvent* event)
+{
+    auto pMenu = new QMenu{this};
+    pMenu->setAttribute(Qt::WA_DeleteOnClose);
+    pMenu->addAction(CtIcons::icon("ct_edit_cut"), _("Cut Strokes"), this, [this]() { _cutSelectedStrokes(); });
+    pMenu->addAction(CtIcons::icon("ct_edit_copy"), _("Copy Strokes"), this, [this]() { _copySelectedStrokes(); });
+    pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); })->setEnabled(not _strokeClipboard.empty());
+    pMenu->addSeparator();
+    pMenu->addAction(CtIcons::icon("ct_edit_delete"), _("Delete Strokes"), this, [this]() { _deleteSelectedStrokes(); });
+    pMenu->popup(event->globalPos);
+}
+
+void CtDrawingOverlay::_showContextMenu(const PointerEvent* event)
+{
+    const bool strokeTool = CtDrawingTool::Select == _currentTool or CtDrawingTool::Rotate == _currentTool or CtDrawingTool::Scale == _currentTool;
+    if (strokeTool and _selectedCanvasIdx >= 0 and not _selectedStrokeIndices.empty()) {
         _showStrokeContextMenu(event);
         return;
     }
-
-    auto* menu = Gtk::manage(new Gtk::Menu());
-    bool hasSelection = _selectedCanvasIdx >= 0;
-
-    if (hasSelection) {
-        // Canvas Properties
-        auto* propsItem = Gtk::manage(new Gtk::MenuItem(_("Canvas Properties...")));
-        propsItem->signal_activate().connect([this]() {
-            if (_selectedCanvasIdx < 0) return;
-            auto* bridge = _pMainWin->get_command_bridge();
-            auto treeIter = _pMainWin->curr_tree_iter();
-            if (!treeIter || !bridge) return;
-            auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-            if (!nodeModel) return;
-            const auto& canvases = nodeModel->getDrawingCanvases();
-            size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-            if (ci >= canvases.size()) return;
-            const auto& canvas = canvases[ci];
-
-            CtDialogs::CtCanvasPropsDialogData data;
-            data.name = canvas.name;
-            data.bgColor = canvas.bgColor;
-            data.bgOpacity = canvas.bgOpacity;
-            data.cornerRadius = canvas.cornerRadius;
-            data.showBorderWhenInactive = canvas.showBorderWhenInactive;
-            data.tsCreation = canvas.tsCreation;
-            data.tsLastSave = canvas.tsLastSave;
-
-            if (CtDialogs::canvas_properties_dialog(_pMainWin, data)) {
-                if (data.name != canvas.name || data.bgColor != canvas.bgColor ||
-                    std::abs(data.bgOpacity - canvas.bgOpacity) > 0.001 ||
-                    std::abs(data.cornerRadius - canvas.cornerRadius) > 0.001 ||
-                    data.showBorderWhenInactive != canvas.showBorderWhenInactive) {
-                    auto cmd = std::make_unique<CanvasPropertiesCommand>(
-                        bridge->getDocumentModel(), treeIter.get_node_id(), ci,
-                        canvas.name, data.name,
-                        canvas.bgColor, data.bgColor,
-                        canvas.bgOpacity, data.bgOpacity,
-                        canvas.cornerRadius, data.cornerRadius,
-                        canvas.showBorderWhenInactive, data.showBorderWhenInactive);
-                    bridge->executeCommand(std::move(cmd));
-                    _recordCanvasEditPos(-1, -1);
-                    _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-                }
-            }
-        });
-        menu->append(*propsItem);
-
-        menu->append(*Gtk::manage(new Gtk::SeparatorMenuItem()));
+    const bool onCanvas = _selectedCanvasIdx >= 0;
+    auto pMenu = new QMenu{this};
+    pMenu->setAttribute(Qt::WA_DeleteOnClose);
+    if (onCanvas) {
+        pMenu->addAction(CtIcons::icon("ct_preferences"), _("Canvas Properties..."), this, [this]() { _canvasProperties(); });
+        pMenu->addSeparator();
     }
-
-    // Cut Drawing Canvas
-    auto* cutItem = Gtk::manage(new Gtk::MenuItem(_("Cut Drawing Canvas")));
-    cutItem->set_sensitive(hasSelection);
-    cutItem->signal_activate().connect([this]() {
-        if (_selectedCanvasIdx < 0) return;
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto treeIter = _pMainWin->curr_tree_iter();
-        if (!treeIter || !bridge) return;
-        auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-        if (!nodeModel) return;
-        const auto& canvases = nodeModel->getDrawingCanvases();
-        size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-        if (ci >= canvases.size()) return;
-
-        setClipboard(canvases[ci]);
-        auto cmd = std::make_unique<DeleteCanvasCommand>(
-            bridge->getDocumentModel(), treeIter.get_node_id(),
-            canvases[ci], ci);
-        bridge->executeCommand(std::move(cmd));
-        _recordCanvasEditPos(-1, -1);
-        _selectedCanvasIdx = -1;
-        _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    });
-    menu->append(*cutItem);
-
-    // Copy Drawing Canvas
-    auto* copyItem = Gtk::manage(new Gtk::MenuItem(_("Copy Drawing Canvas")));
-    copyItem->set_sensitive(hasSelection);
-    copyItem->signal_activate().connect([this]() {
-        if (_selectedCanvasIdx < 0) return;
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto treeIter = _pMainWin->curr_tree_iter();
-        if (!treeIter || !bridge) return;
-        auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-        if (!nodeModel) return;
-        const auto& canvases = nodeModel->getDrawingCanvases();
-        size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-        if (ci >= canvases.size()) return;
-
-        setClipboard(canvases[ci]);
-    });
-    menu->append(*copyItem);
-
-    // Paste Drawing Canvas
-    auto* pasteItem = Gtk::manage(new Gtk::MenuItem(_("Paste Drawing Canvas")));
-    pasteItem->set_sensitive(_clipboard.has_value());
-    pasteItem->signal_activate().connect([this, event]() {
-        if (!_clipboard.has_value()) return;
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto treeIter = _pMainWin->curr_tree_iter();
-        if (!treeIter || !bridge) return;
-
-        CtDrawingCanvas canvas = _clipboard.value();
-
-        auto hAdj = _pMainWin->getScrolledwindowText().get_hadjustment();
-        auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        double hScroll = hAdj ? hAdj->get_value() : 0.0;
-        double vScroll = vAdj ? vAdj->get_value() : 0.0;
-        double zoom = _pMainWin->get_rt_zoom_scale_factor();
-
-        canvas.x = (event->x + hScroll) / zoom;
-        canvas.y = (event->y + vScroll) / zoom;
-
-        auto cmd = std::make_unique<AddCanvasCommand>(
-            bridge->getDocumentModel(), treeIter.get_node_id(),
-            std::move(canvas));
-        bridge->executeCommand(std::move(cmd));
-        _recordCanvasEditPos(event->x, event->y);
-        _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-    });
-    menu->append(*pasteItem);
-
-    if (hasSelection) {
-        menu->append(*Gtk::manage(new Gtk::SeparatorMenuItem()));
-
-        // Delete Drawing Canvas
-        auto* deleteCanvasItem = Gtk::manage(new Gtk::MenuItem(_("Delete Drawing Canvas")));
-        deleteCanvasItem->signal_activate().connect([this]() {
-            if (_selectedCanvasIdx < 0) return;
-            Gtk::MessageDialog dlg(*_pMainWin, _("Are you sure you want to delete this drawing canvas?"),
-                                   false, Gtk::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO);
-            if (dlg.run() != Gtk::RESPONSE_YES) return;
-
-            auto* bridge = _pMainWin->get_command_bridge();
-            auto treeIter = _pMainWin->curr_tree_iter();
-            if (!treeIter) return;
-            auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
-            if (!nodeModel) return;
-            const auto& canvases = nodeModel->getDrawingCanvases();
-            size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-            if (ci >= canvases.size()) return;
-
-            auto cmd = std::make_unique<DeleteCanvasCommand>(
-                bridge->getDocumentModel(), treeIter.get_node_id(),
-                canvases[ci], ci);
-            bridge->executeCommand(std::move(cmd));
-            _recordCanvasEditPos(-1, -1);
-            _selectedCanvasIdx = -1;
-            _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
-        });
-        menu->append(*deleteCanvasItem);
+    pMenu->addAction(CtIcons::icon("ct_edit_cut"), _("Cut Drawing Canvas"), this, [this]() {
+        const CtDrawingCanvas* const pCanvas = _selectedCanvas();
+        if (not pCanvas) return;
+        setClipboard(*pCanvas);
+        _canvasRemove();
+    })->setEnabled(onCanvas);
+    pMenu->addAction(CtIcons::icon("ct_edit_copy"), _("Copy Drawing Canvas"), this, [this]() {
+        if (const CtDrawingCanvas* const pCanvas = _selectedCanvas()) setClipboard(*pCanvas);
+    })->setEnabled(onCanvas);
+    const double zoom = _pMainWin->get_rt_zoom_scale_factor();
+    const double pageX = (event->x + _scrollX()) / zoom;
+    const double pageY = (event->y + _scrollY()) / zoom;
+    pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Drawing Canvas"), this, [this, pageX, pageY]() { _canvasPasteAt(pageX, pageY); })->setEnabled(hasClipboard());
+    if (onCanvas) {
+        pMenu->addSeparator();
+        if (strokeTool and hasStrokeClipboard()) {
+            pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); });
+        }
+        pMenu->addAction(CtIcons::icon("ct_edit_delete"), _("Delete Drawing Canvas"), this, [this]() { _canvasDelete(); });
     }
-
-    menu->show_all();
-    menu->popup_at_pointer(reinterpret_cast<GdkEvent*>(event));
+    pMenu->popup(event->globalPos);
 }

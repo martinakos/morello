@@ -56,6 +56,8 @@ add_library(morello_shared STATIC
   ct_text_view.cc
   ct_spell.cc
   ct_code_colours.cc
+  ct_drawing.cc
+  ct_actions_draw.cc
   ct_parser.cc
   ct_parser_html.cc
   ct_parser_md.cc

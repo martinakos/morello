@@ -22,6 +22,8 @@
  */
 
 #include "ct_export2html.h"
+#include "ct_cairo.h"
+#include "ct_drawing.h"
 #include "ct_base.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
@@ -339,9 +341,36 @@ CtString CtExport2Html::_get_image_html(const CtWidgetDesc& desc, Page& page)
     return image_html;
 }
 
-CtString CtExport2Html::_get_canvases_html(const CtTreeIter& /*tree_iter*/, Page& /*page*/)
+// The canvases have no place in the text: their pictures go at the end of the page
+CtString CtExport2Html::_get_canvases_html(const CtTreeIter& tree_iter, Page& page)
 {
-    return {};
+    CtString html;
+    int num{0};
+    for (const CtDrawingCanvas& canvas : tree_iter.get_drawing_canvases()) {
+        ++num;
+        if (canvas.width <= 0.0 or canvas.height <= 0.0) continue;
+        QImage image{qCeil(canvas.width), qCeil(canvas.height), QImage::Format_ARGB32_Premultiplied};
+        if (image.isNull()) continue;
+        image.fill(Qt::transparent);
+        {
+            CtCairo cairo{image};
+            CtDrawingOverlay::render_for_export(cairo, canvas, 0.0, 0.0, 1.0);
+        }
+        CtString src;
+        if (page.pNode) {
+            const std::string image_name = std::to_string(tree_iter.get_node_id()) + "-canvas-" + std::to_string(num) + ".png";
+            if (not image.save(CtString{(_images_dir / image_name).string()}, "PNG")) {
+                throw std::runtime_error(str::format(_("Write to %s Failed"), (_images_dir / image_name).string()));
+            }
+            src = "images/" + image_name;
+        }
+        else {
+            src = "data:image/png;base64," + CtBase64::encode(CtPixbuf::create(image)->to_png());
+        }
+        const CtString name = canvas.name.empty() ? CtString{"drawing"} : CtString{str::xml_escape(canvas.name)};
+        html += "<div><img src=\"" + src + "\" alt=\"" + name + "\" /></div>\n";
+    }
+    return html;
 }
 
 // A line with an object that is a block, such as a table, does not go in a <p>: the browser

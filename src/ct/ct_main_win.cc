@@ -24,6 +24,7 @@
 #include "ct_actions.h"
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
+#include "ct_drawing.h"
 #include "ct_icons.h"
 #include "ct_logging.h"
 #include "ct_menu.h"
@@ -73,6 +74,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pSplitterRight->setChildrenCollapsible(false);
     _pTextView = new CtTextView{this};
     _pSplitterRight->addWidget(_pTextView);
+    _pDrawingOverlay = new CtDrawingOverlay{this};
     _pTimelinePanel = new CtTimelinePanel{this};
     _pSplitterRight->addWidget(_pTimelinePanel);
     _pSplitterRight->setStretchFactor(0, 1);
@@ -201,7 +203,18 @@ void CtMainWin::on_zoom_changed()
     apply_for_each_window([](CtMainWin* pWin) {
         pWin->get_text_view().get_object_host()->apply_zoom(pWin->get_rt_zoom_scale_factor());
         pWin->update_node_zoom_label();
+        pWin->drawings_changed();
     });
+}
+
+void CtMainWin::drawings_changed()
+{
+    _pDrawingOverlay->refresh();
+}
+
+void CtMainWin::update_drawing_mode_toggle(const bool on)
+{
+    if (CtMenuAction* const pAction = _uCtMenu ? _uCtMenu->find_action("toggle_drawing_mode") : nullptr) pAction->pAction->setChecked(on);
 }
 
 void CtMainWin::zoom_tree(const std::optional<bool> is_increase)

@@ -23,16 +23,70 @@
 #pragma once
 
 #include "ct_command.h"
+#include "ct_drawing_types.h"
+#include "ct_node_content.h"
 #include "ct_treestore.h"
 #include "ct_types.h"
+#include <QAbstractItemModel>
+#include <QPersistentModelIndex>
+#include <QTimer>
+#include <QTreeView>
 #include <QWidget>
 #include <deque>
 #include <optional>
+#include <set>
+#include <string>
 #include <vector>
 
 class CtMainWin;
+class CtTextView;
 
-// The recent actions and visits, the newest first. The consecutive ones on a node are together
+// The recent actions and visits, the newest first. The rows at the top are the entries: the
+// consecutive actions on one node, and the visit that started them. Below each one, its actions
+class CtTimelineModel : public QAbstractItemModel
+{
+    Q_OBJECT
+public:
+    enum Column { ColIcon, ColNode, ColOperation, ColTime, NUM_COLUMNS };
+    struct Group {
+        int64_t nodeId{0};
+        std::vector<CtTimelineEntry> actions; // the newest first
+        std::optional<CtTimelineEntry> visit;
+        int64_t serial{0};                    // one less than the entry below
+    };
+    explicit CtTimelineModel(CtMainWin* pCtMainWin, QObject* pParent) : QAbstractItemModel{pParent}, _pCtMainWin{pCtMainWin} {}
+
+    const std::deque<Group>& groups() const { return _groups; }
+    // All of them must be changed through these, so that the list is right
+    void add_group(int64_t nodeId, const std::optional<CtTimelineEntry>& visit);
+    void add_action(const CtTimelineEntry& entry); // to the newest group
+    void replace_newest_action(const CtTimelineEntry& entry);
+    void set_groups(std::deque<Group>&& groups);
+    // For changes in what the rows show, or in data that they do not show
+    std::deque<Group>& groups_mut() { return _groups; }
+    void update_all_rows();
+
+    bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const;
+    // Empty for the row of a group
+    const CtTimelineEntry* action_at(const QModelIndex& index) const;
+    const Group* group_at(const QModelIndex& index) const;
+
+    QModelIndex index(int row, int column, const QModelIndex& parent = {}) const override;
+    QModelIndex parent(const QModelIndex& index) const override;
+    int rowCount(const QModelIndex& parent = {}) const override;
+    int columnCount(const QModelIndex& = {}) const override { return NUM_COLUMNS; }
+    QVariant data(const QModelIndex& index, int role) const override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+
+private:
+    QString _operation_of(const Group& group) const;
+    QString _time_text(int64_t timestamp) const;
+
+    CtMainWin* const _pCtMainWin;
+    std::deque<Group> _groups;
+};
+
+// The list of the timeline. A click on an action shows what it changed, in the page
 class CtTimelinePanel : public QWidget
 {
     Q_OBJECT
@@ -58,10 +112,15 @@ public:
     void load_entries(const std::vector<CtTimelineEntry>& entries);
 
     void refresh_names();
+    void update_show_icons();
     // The name and path stored with the newest action on the node; false when none
-    bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const;
+    bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const { return _pModel->find_node_name(nodeId, name, path); }
 
-    bool isReplaying() const { return false; }
+    // Also while the place of an action is highlighted
+    bool isReplaying() const { return _timer.isActive(); }
+
+    QTreeView& getTreeView() { return *_pTreeView; }
+    CtTimelineModel& getModel() { return *_pModel; }
 
     // Offset correction: apply shifts from a new command to all older entries for the same node
     void adjustOffsetsForNode(int64_t nodeId, const std::vector<CtCommand::OffsetShift>& shifts);
@@ -70,23 +129,70 @@ public:
     void updateCursorScroll(int64_t nodeId, CtFileOffset cursorPos, int scrollPos);
 
     // The tree is leaving a node: the replay's changes to its buffer are not edits
-    void on_node_leaving() {}
+    void on_node_leaving();
     // The tree has switched to another node: a running replay or highlight stops
-    void on_node_switched() {}
+    void on_node_switched();
+
+    // What a click on a row does
+    void activate_row(const QModelIndex& index);
+
+protected:
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override;
 
 private:
-    // The consecutive actions on one node, the newest first, and the visit that started them
-    struct Group {
-        int64_t nodeId{0};
-        std::vector<CtTimelineEntry> actions;
-        std::optional<CtTimelineEntry> visit;
+    struct ReplayState {
+        enum class Kind { None, Text, Drawing, Highlight, Canvas, TreeRow } kind{Kind::None};
+        int64_t nodeId{-1};
+        int  cycle{0};
+        bool showingBefore{true};
+        // text
+        CtNodeContent restoreContent, beforeContent, afterContent;
+        CtTextBufferPtr pBuffer;
+        bool bufferWasModified{false};
+        int    cursorPos{-1};
+        double scrollPos{-1.0};
+        // drawing
+        std::vector<CtDrawingCanvas> restoreCanvases, beforeCanvases, afterCanvases;
+        int canvasIdx{-1};
     };
-    // From actions newest first
-    void _fill_groups(const std::vector<CtTimelineEntry>& entries);
+
     void _changed();
+    void _fill_groups(const std::vector<CtTimelineEntry>& entries); // newest first
+    void _unfold_only(int groupRow); // none with -1
+
+    void _open_node(int64_t nodeId);
+    bool _select_node(int64_t nodeId);
+    void _navigate_to_entry(const CtTimelineEntry& entry);
+
+    // The actions on the node with these types, the newest first, up to the entry. Empty when it is not there
+    std::vector<const CtTimelineEntry*> _actions_until(const CtTimelineEntry& entry, const std::set<std::string>& actionTypes) const;
+    void _replay_entry(const CtTimelineEntry& entry);
+    bool _replay_text(const CtTimelineEntry& entry);
+    bool _replay_drawing(const CtTimelineEntry& entry);
+    void _highlight_place(const CtTimelineEntry& entry);
+    void _flash_canvas(int canvasIdx);
+    void _flash_tree_row();
+    void _on_timer();
+    void _stop_replay();
+
+    void _show_content(const CtNodeContent& content, const CtNodeContent* pOtherState);
+    void _show_canvases(const std::vector<CtDrawingCanvas>& canvases, const std::vector<CtDrawingCanvas>* pOtherState);
+
+    void _scroll_to_span(double top, double height);
+    void _scroll_to_text(int offset, int length);
+    void _scroll_to_canvas(const CtDrawingCanvas& canvas, const CtDrawingCanvas* pOtherCanvas);
+
+    void _highlight_content_change(const CtNodeContent& shown, const CtNodeContent& other);
+    void _highlight_canvas_change(const std::vector<CtDrawingCanvas>& shown, const std::vector<CtDrawingCanvas>& other, int canvasIdx);
+    // With the scroll offsets of the page added
+    std::vector<QRect> _text_range_page_rects(const CtTextView& view, int start, int end) const;
+    void _highlight_page_rects(std::vector<QRect> pageRects);
 
     CtMainWin* const _pCtMainWin;
-    std::deque<Group> _groups;
+    QTreeView*       _pTreeView{nullptr};
+    CtTimelineModel* _pModel{nullptr};
+    QTimer           _timer;
+    ReplayState      _replay;
     // the timeline itself is opening a node: not a visit
     bool _selectingNode{false};
 };

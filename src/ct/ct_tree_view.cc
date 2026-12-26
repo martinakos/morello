@@ -122,6 +122,19 @@ void CtTreeView::apply_config()
     scheduleDelayedItemsLayout();
 }
 
+void CtTreeView::set_selection_marked(const bool on)
+{
+    if (not on) {
+        apply_config();
+        return;
+    }
+    QPalette colours = palette();
+    const bool isDark = colours.color(QPalette::Base).lightness() < 128;
+    colours.setColor(QPalette::Highlight, isDark ? QColor{0x55, 0x44, 0x00} : QColor{0xff, 0xff, 0xaa});
+    colours.setColor(QPalette::HighlightedText, colours.color(QPalette::Text));
+    setPalette(colours);
+}
+
 void CtTreeView::set_cursor_safe(const CtTreeIter& treeIter)
 {
     if (not _pTreeStore or not treeIter) return;

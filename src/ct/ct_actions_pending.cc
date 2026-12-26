@@ -52,5 +52,3 @@ void CtActions::online_code() { _not_ready("online_code"); }
 void CtActions::online_issues() { _not_ready("online_issues"); }
 void CtActions::folder_cfg_open() { _not_ready("folder_cfg_open"); }
 void CtActions::dialog_about() { _not_ready("dialog_about"); }
-void CtActions::new_drawing_canvas() { _not_ready("new_drawing_canvas"); }
-void CtActions::toggle_drawing_mode() { _not_ready("toggle_drawing_mode"); }

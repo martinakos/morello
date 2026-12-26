@@ -38,6 +38,7 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QScrollBar>
+#include <QtMath>
 #include <QStyleHints>
 #include <QTextFrame>
 #include <QTextLayout>
@@ -54,6 +55,8 @@ CtTextView::CtTextView(CtPageContext* pContext, QWidget* pParent/*= nullptr*/, c
     setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     viewport()->setMouseTracking(true);
     verticalScrollBar()->setSingleStep(20);
+    connect(verticalScrollBar(), &QScrollBar::rangeChanged, this, [this]() { _apply_minimum_extent(); });
+    connect(horizontalScrollBar(), &QScrollBar::rangeChanged, this, [this]() { _apply_minimum_extent(); });
     _pHost = std::make_unique<CtObjectHost>(this, pContext);
     const CtConfig* const pConfig = pContext->get_ct_config();
     set_colors(to_qcolor(pConfig->rtDefFg), to_qcolor(pConfig->rtDefBg), to_qcolor(pConfig->rtSelFg), to_qcolor(pConfig->rtSelBg));
@@ -149,7 +152,7 @@ void CtTextView::_apply_margins()
     const qreal left = isPage ? CtConfig::textMarginLeft : 2;
     const qreal right = isPage ? CtConfig::textMarginRight : 2;
     const qreal top = isPage ? 1 : 0;
-    const qreal bottom = std::max(beyond, _bottomMargin);
+    const qreal bottom = beyond;
     if (format.leftMargin() == left and format.rightMargin() == right and format.topMargin() == top and format.bottomMargin() == bottom) return;
     format.setLeftMargin(left);
     format.setRightMargin(right);
@@ -160,11 +163,31 @@ void CtTextView::_apply_margins()
     verticalScrollBar()->setValue(scroll);
 }
 
-void CtTextView::set_bottom_margin(const int pixels)
+void CtTextView::set_minimum_extent(const int width, const int height)
 {
-    if (pixels == _bottomMargin) return;
-    _bottomMargin = pixels;
-    _apply_margins();
+    if (QSize{width, height} == _minimumExtent) return;
+    _minimumExtent = {width, height};
+    // From the size of the text, which may be the larger one now
+    const QSizeF text = document()->documentLayout()->documentSize();
+    horizontalScrollBar()->setRange(0, std::max(0, qCeil(text.width()) - viewport()->width()));
+    verticalScrollBar()->setRange(0, std::max(0, qCeil(text.height()) - viewport()->height()));
+    _apply_minimum_extent();
+}
+
+void CtTextView::finish_layout()
+{
+    (void)document()->documentLayout()->blockBoundingRect(document()->lastBlock());
+    _pHost->place_widgets();
+}
+
+// QTextEdit sets the scroll bars for the text alone, each time that the size of the text or of
+// the view changes
+void CtTextView::_apply_minimum_extent()
+{
+    const int right = _minimumExtent.width() - viewport()->width();
+    const int bottom = _minimumExtent.height() - viewport()->height();
+    if (_minimumExtent.width() > 0 and horizontalScrollBar()->maximum() < right) horizontalScrollBar()->setRange(0, right);
+    if (_minimumExtent.height() > 0 and verticalScrollBar()->maximum() < bottom) verticalScrollBar()->setRange(0, bottom);
 }
 
 void CtTextView::set_background(const QColor& color)
@@ -246,6 +269,29 @@ QRect CtTextView::get_iter_rect(const CtTextIter& iter) const
     const int length = iter.ends_line() or iter.is_end() ? 0 : (iter.get_char() > 0xffff ? 2 : 1);
     const qreal x2 = line.cursorToX(inBlock + length);
     return QRectF{origin.x() + std::min(x1, x2), origin.y() + line.y(), std::abs(x2 - x1), line.height()}.toRect();
+}
+
+std::vector<QRect> CtTextView::get_range_rects(const int start, const int end) const
+{
+    std::vector<QRect> rects;
+    const QPointF scroll = scroll_offset();
+    for (QTextBlock block = document()->findBlock(start); block.isValid() and block.position() < end; block = block.next()) {
+        const QTextLayout* const pLayout = block.layout();
+        if (not block.isVisible() or not pLayout) continue;
+        const QPointF origin = document()->documentLayout()->blockBoundingRect(block).topLeft() - scroll;
+        for (int i = 0; i < pLayout->lineCount(); ++i) {
+            const QTextLine line = pLayout->lineAt(i);
+            const int from = std::max(start - block.position(), line.textStart());
+            const int to = std::min(end - block.position(), line.textStart() + line.textLength());
+            // an empty line has only its line end
+            const bool isEmptyLine = 0 == line.textLength() and start <= block.position();
+            if (from >= to and not isEmptyLine) continue;
+            const qreal x1 = line.cursorToX(from);
+            const qreal x2 = line.cursorToX(std::max(from, to));
+            rects.push_back(QRectF{origin.x() + std::min(x1, x2), origin.y() + line.y(), std::max(std::abs(x2 - x1), 2.0), line.height()}.toRect());
+        }
+    }
+    return rects;
 }
 
 CtTextIter CtTextView::get_iter_at(const QPoint& pos) const

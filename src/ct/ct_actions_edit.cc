@@ -27,6 +27,7 @@
 #include "ct_command_bridge.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
+#include "ct_drawing.h"
 #include "ct_filesystem.h"
 #include "ct_image.h"
 #include "ct_list.h"
@@ -522,7 +523,9 @@ void CtActions::copy_rich_text()
 
 void CtActions::paste_rich_text()
 {
-    if (_can_format_or_error()) CtClipboard{_pCtMainWin}.paste(_active_view());
+    if (not _can_format_or_error()) return;
+    if (CtDrawingOverlay::hasClipboard()) _pCtMainWin->get_drawing_overlay()->pasteCanvasInTheMiddle();
+    else CtClipboard{_pCtMainWin}.paste(_active_view());
 }
 
 void CtActions::cut_as_plain_text()

@@ -35,6 +35,7 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFontDatabase>
+#include <QFontComboBox>
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -413,6 +414,27 @@ void CtDialogs::image_handle_dialog(CtMainWin& ctMainWin,
     }
     auto pDialog = new ImageDialog{ctMainWin, picture, displaySize, pImagePng, onAccept};
     pDialog->show();
+}
+
+bool CtDialogs::drawing_text_dialog(CtMainWin& ctMainWin, CtDrawingText& data)
+{
+    QDialog dialog{&ctMainWin};
+    dialog.setWindowTitle(data.text.empty() ? _("Insert Text") : _("Edit Text"));
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pForm = new QFormLayout;
+    pLayout->addLayout(pForm);
+    auto pText = new QLineEdit{data.text};
+    pForm->addRow(_("Text"), pText);
+    auto pFont = new QFontComboBox;
+    pFont->setCurrentText(CtString{data.fontFamily});
+    pForm->addRow(_("Font"), pFont);
+    auto pSize = spin_box(4, 200, qRound(data.fontSize));
+    pForm->addRow(_("Size"), pSize);
+    if (not run_ok_cancel(dialog, pLayout)) return false;
+    data.text = CtString{pText->text()};
+    data.fontFamily = CtString{pFont->currentText()}.raw();
+    data.fontSize = pSize->value();
+    return true;
 }
 
 bool CtDialogs::canvas_properties_dialog(CtMainWin& ctMainWin, CtCanvasPropsDialogData& data)
