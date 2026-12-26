@@ -21,6 +21,7 @@
  */
 
 #include "ct_actions.h"
+#include "ct_code_colours.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_list.h"
@@ -118,13 +119,6 @@ void CtActions::_change_indent(const int change)
 void CtActions::_list_handler(const CtListType listType)
 {
     if (_can_format_or_error()) CtList{_pCtConfig, _active_view().get_buffer()}.list_handler(listType);
-}
-
-void CtActions::apply_tag_link()
-{
-    if (not _can_format_or_error()) return;
-    _link_entry = CtLinkEntry{};
-    _format_selection("link", CtConst::TAG_LINK, "");
 }
 
 // ---- The format of another text
@@ -366,4 +360,79 @@ void CtActions::apply_tag(const CtString& tag_property,
         _save_tags_as_latest(text_buffer, startOffset);
         _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
     }
+}
+
+// ---- Code
+
+void CtActions::highlight_as_code()
+{
+    if (not _can_format_or_error() or not _is_there_text_selection_or_error()) return;
+    const std::vector<CtCodeColours::Language>& languages = CtCodeColours::languages();
+    // The last ones used come first
+    std::vector<std::string> used = str::split(_pCtConfig->codeLanguagesUsed, ";");
+    std::vector<std::string> names;
+    std::vector<CtDialogs::CtChooseItem> items;
+    for (const std::string& name : used) {
+        const auto it = std::find_if(languages.begin(), languages.end(), [&name](const auto& language) { return language.name == name; });
+        if (it == languages.end()) continue;
+        names.push_back(name);
+        items.push_back({"ct_done", it->label});
+    }
+    for (const CtCodeColours::Language& language : languages) {
+        if (vec::exists(used, language.name)) continue;
+        names.push_back(language.name);
+        items.push_back({"", language.label});
+    }
+    const std::optional<size_t> choice = CtDialogs::choose_item_dialog(*_pCtMainWin, _("Highlight as Code"), items, 0u, false/*as_grid*/, true/*with_filter*/);
+    if (not choice) return;
+    const std::string language = names[*choice];
+    std::string newUsed = language;
+    int count{1};
+    for (const std::string& name : used) if (not name.empty() and name != language and ++count <= 8) newUsed += ";" + name;
+    _pCtConfig->codeLanguagesUsed = newUsed;
+    highlight_selection_as_code(language);
+}
+
+void CtActions::highlight_selection_as_code(const std::string& language)
+{
+    CtTextView& view = _active_view();
+    const CtTextBufferPtr pBuffer = view.get_buffer();
+    CtTextIter start, end;
+    if (not pBuffer->get_selection_bounds(start, end)) return;
+    const int startOffset = start.get_offset();
+    const int endOffset = end.get_offset();
+    // The background where the text is
+    std::string background = _pCtConfig->rtDefBg;
+    if (const auto pTable = dynamic_cast<const CtTableRich*>(view.parentWidget())) {
+        size_t row{0u}, col{0u};
+        if (pTable->find_cell(&view, row, col)) {
+            if (const std::string cell = get_cell_bg_color(pTable->getTableStyle(), row, col); not cell.empty()) background = cell;
+        }
+    }
+    const QColor colour = to_qcolor(background);
+    const bool dark = colour.isValid() and colour.lightness() < 128;
+    const std::vector<CtCodeColours::Part> parts = CtCodeColours::colour(pBuffer->get_slice(start, end), language, dark);
+    _pCtMainWin->text_change(view, CtMainWin::TextChange::Other, "Highlight as code", [&]() {
+        QTextCursor batch{pBuffer->document()};
+        batch.beginEditBlock();
+        // Only the colours of the code remain, so that a second time gives the same result
+        for_each_tags_run(pBuffer, startOffset, endOffset, [&](const CtTextIter& from, const CtTextIter& to, const std::vector<CtTextTagPtr>& tags) {
+            for (const CtTextTagPtr& pTag : tags) {
+                for (const char* property : {CtConst::TAG_FOREGROUND, CtConst::TAG_WEIGHT, CtConst::TAG_STYLE, CtConst::TAG_UNDERLINE, CtConst::TAG_FAMILY}) {
+                    if (str::startswith(pTag->property_name(), tag_prefix(property))) pBuffer->remove_tag(pTag, from, to);
+                }
+            }
+        });
+        pBuffer->apply_tag_by_name(pBuffer->get_tag_table()->name_exist_or_create(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE),
+                                   pBuffer->get_iter_at_offset(startOffset), pBuffer->get_iter_at_offset(endOffset));
+        for (const CtCodeColours::Part& part : parts) {
+            for (const auto& [property, value] : part.attributes) {
+                pBuffer->apply_tag_by_name(pBuffer->get_tag_table()->name_exist_or_create(property, value),
+                                           pBuffer->get_iter_at_offset(startOffset + part.start), pBuffer->get_iter_at_offset(startOffset + part.end));
+            }
+        }
+        batch.endEditBlock();
+    });
+    pBuffer->select_range(pBuffer->get_iter_at_offset(startOffset), pBuffer->get_iter_at_offset(endOffset));
+    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
 }

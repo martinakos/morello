@@ -24,6 +24,7 @@
 #include "ct_widgets.h"
 #include "ct_image.h"
 #include "ct_logging.h"
+#include "ct_table.h"
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include <QApplication>
@@ -97,14 +98,14 @@ void CtAnchoredWidget::select_in_text()
 void CtAnchoredWidget::setFlashHighlight(const bool on, const CtString& color/*= ""*/)
 {
     _flashColor = on ? (color.empty() ? CtString{"#f9f06b"} : color) : CtString{};
-    update();
+    _marks_changed();
 }
 
 void CtAnchoredWidget::set_selected(const bool selected)
 {
     if (selected == _selected) return;
     _selected = selected;
-    update();
+    _marks_changed();
 }
 
 void CtAnchoredWidget::mousePressEvent(QMouseEvent* pEvent)
@@ -173,6 +174,7 @@ CtAnchoredWidget* create_anchored_widget(CtPageContext* pContext, const CtWidget
         case CtAnchWidgType::ImageAnchor: return new CtImageAnchor{pContext, desc, pParent};
         case CtAnchWidgType::ImageLatex: return new CtImageLatex{pContext, desc, pParent};
         case CtAnchWidgType::ImageEmbFile: return new CtImageEmbFile{pContext, desc, pParent};
+        case CtAnchWidgType::TableRich: return new CtTableRich{pContext, desc, pParent};
         case CtAnchWidgType::HorizLine: return new CtHorizLine{pContext, desc, pParent};
         default: break;
     }

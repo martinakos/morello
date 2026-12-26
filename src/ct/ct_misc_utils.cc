@@ -468,6 +468,30 @@ bool CtStrUtil::is_str_true(const CtString& inStr)
     return retVal;
 }
 
+std::vector<std::pair<size_t, size_t>> CtStrUtil::get_web_links_offsets(const CtString& plain_text)
+{
+    std::vector<std::pair<size_t, size_t>> web_links;
+    const QString& text = plain_text;
+    const auto f_link_starts = [&text](const qsizetype pos) {
+        for (const std::string_view starter : CtConst::WEB_LINK_STARTERS) {
+            if (QStringView{text}.mid(pos).startsWith(QLatin1String{starter.data(), static_cast<int>(starter.size())})) return true;
+        }
+        return false;
+    };
+    static const QString invalid{CtConst::URL_INVALID_CHARS};
+    for (qsizetype pos = 0; pos + 7 < text.size(); ++pos) {
+        if (not f_link_starts(pos)) continue;
+        // An address in brackets ends where they close
+        const QChar before = pos > 0 ? text[pos - 1] : QChar{};
+        const QChar closing = '(' == before ? QChar{')'} : ('[' == before ? QChar{']'} : QChar{});
+        qsizetype end = pos + 3;
+        while (end < text.size() and not invalid.contains(text[end]) and (closing.isNull() or text[end] != closing)) ++end;
+        web_links.emplace_back(static_cast<size_t>(pos), static_cast<size_t>(end));
+        pos = end;
+    }
+    return web_links;
+}
+
 int CtStrUtil::is_header_anchor_name(const CtString& anchorName)
 {
     static CtRegexPtr pRegExpAnchorNamePattern = CtRegex::create("h(\\d+)-\\d+");

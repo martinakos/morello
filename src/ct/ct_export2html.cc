@@ -22,14 +22,61 @@
  */
 
 #include "ct_export2html.h"
-#include "ct_misc_utils.h"
-#include "ct_main_win.h"
-#include "ct_image.h"
+#include "ct_base.h"
 #include "ct_dialogs.h"
-#include "ct_storage_control.h"
-#include "ct_logging.h"
-#include "ct_filesystem.h"
+#include "ct_icons.h"
+#include "ct_image.h"
 #include "ct_list.h"
+#include "ct_logging.h"
+#include "ct_main_win.h"
+#include "ct_misc_utils.h"
+#include "ct_storage_control.h"
+#include "ct_table_ops.h"
+#include "ct_text_iter_util.h"
+#include <QFile>
+
+namespace {
+
+const char* const HTML_HEADER = R"HTML(<!doctype html>
+<html>
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <title>%s</title>
+  <meta name="generator" content="Morello">
+  <link rel="stylesheet" href="res/styles5.css" type="text/css" />
+%s</head>
+<body>
+)HTML"; // after <body> should not be any whitespaces
+const char* const HTML_FOOTER = R"HTML(
+</body>
+</html>
+)HTML";
+const char* const HTML_HEADER_CLIPBOARD = R"HTML(<!doctype html>
+<html>
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+</head>
+<body><div style="font-family:sans-serif">
+)HTML";
+const char* const HTML_FOOTER_CLIPBOARD = R"HTML(
+</div></body>
+</html>
+)HTML";
+
+// A file of the exports. A copy in the folder of the configuration, that the user can change, comes first
+void copy_shared_file(const char* name, const fs::path& to_dir)
+{
+    const fs::path config_filepath = fs::get_cherrytree_configdir() / name;
+    if (not fs::is_regular_file(config_filepath)) {
+        (void)fs::mkdir_with_parents(fs::get_cherrytree_configdir().string());
+        (void)fs::copy_file(fs::get_cherrytree_datadir() / "data" / name, config_filepath);
+    }
+    if (not fs::copy_file(config_filepath, to_dir / name)) {
+        throw std::runtime_error(str::format(_("Write to %s Failed"), (to_dir / name).string()));
+    }
+}
+
+} // namespace
 
 CtExport2Html::CtExport2Html(CtMainWin* pCtMainWin)
  : _pCtMainWin{pCtMainWin}
@@ -37,15 +84,11 @@ CtExport2Html::CtExport2Html(CtMainWin* pCtMainWin)
 {
 }
 
-bool CtExport2Html::prepare_html_folder(fs::path dir_place,
-                                        fs::path new_folder,
-                                        bool export_overwrite,
-                                        fs::path& export_path)
+bool CtExport2Html::prepare_html_folder(fs::path dir_place, fs::path new_folder, const bool export_overwrite, fs::path& export_path)
 {
     if (dir_place.empty()) {
         dir_place = CtDialogs::folder_select_dialog(_pCtMainWin, _pCtConfig->pickDirExport);
-        if (dir_place.empty())
-            return false;
+        if (dir_place.empty()) return false;
     }
     new_folder = CtMiscUtil::clean_from_chars_not_for_filename(new_folder.string()) + "_HTML";
     new_folder = fs::prepare_export_folder(dir_place, new_folder, export_overwrite);
@@ -53,127 +96,62 @@ bool CtExport2Html::prepare_html_folder(fs::path dir_place,
     _images_dir = _export_dir / "images";
     _embed_dir = _export_dir / "EmbeddedFiles";
     _res_dir = _export_dir / "res";
-    fs::mkdir_with_parents(_export_dir.c_str(), 0777);
-    fs::mkdir_with_parents(_images_dir.c_str(), 0777);
-    fs::mkdir_with_parents(_embed_dir.c_str(), 0777);
-    fs::mkdir_with_parents(_res_dir.c_str(), 0777);
-
-    // The stylesheet is copied to the config dir once and reused from there so
-    // that a user can customise it. That also means a shipped fix never reaches
-    // anyone who already has a copy, so the file is versioned: bump the number
-    // when data/*.css changes and existing users pick the new one up, keeping
-    // any edits they made to the old file.
-    fs::path config_dir = fs::get_cherrytree_configdir();
-    fs::path styles_css_filepath = config_dir / "styles5.css";
-    if (not fs::is_regular_file(styles_css_filepath)) {
-        fs::path styles_css_original = fs::path(fs::get_cherrytree_datadir()) / fs::path("data") / "styles5.css";
-        fs::copy_file(styles_css_original, styles_css_filepath);
+    for (const fs::path& dir : {_export_dir, _images_dir, _embed_dir, _res_dir}) {
+        if (not fs::mkdir_with_parents(dir.string())) throw std::runtime_error(str::format(_("Write to %s Failed"), dir.string()));
     }
-    fs::copy_file(styles_css_filepath, _res_dir / "styles5.css");
-
-    fs::path styles_js_filepath = config_dir / "script3.js";
-    if (not fs::is_regular_file(styles_js_filepath)) {
-        fs::path script_js_original = fs::get_cherrytree_datadir() / "data" / "script3.js";
-        fs::copy_file(script_js_original, styles_js_filepath);
-    }
-    fs::copy_file(styles_js_filepath, _res_dir / "script3.js");
-
+    copy_shared_file("styles5.css", _res_dir);
+    copy_shared_file("script3.js", _res_dir);
     export_path = _export_dir;
-
     return true;
 }
 
-void CtExport2Html::node_export_to_html(CtTreeIter tree_iter,
+void CtExport2Html::_write_file(const fs::path& filepath, const CtString& html_text) const
+{
+    if (not fs::file_set_contents(filepath.string(), html_text)) {
+        throw std::runtime_error(str::format(_("Write to %s Failed"), filepath.string()));
+    }
+}
+
+CtString CtExport2Html::_get_page_html(const CtTreeIter& tree_iter, const int sel_start, const int sel_end, const bool single_file)
+{
+    const CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
+    if (not pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name()));
+    const int start = std::max(0, sel_start);
+    const int end = sel_end < 0 ? pTextBuffer->get_char_count() : sel_end;
+    Page page{&tree_iter, single_file};
+    const std::vector<CtString> node_lines = str::split(_get_text_html(pTextBuffer, start, end, page), "\n");
+    std::vector<bool> rtl_for_lines = CtStrUtil::get_rtl_for_lines(pTextBuffer->get_text(pTextBuffer->get_iter_at_offset(start), pTextBuffer->get_iter_at_offset(end)));
+    rtl_for_lines.resize(std::max(rtl_for_lines.size(), node_lines.size()), false);
+    CtString html_text;
+    for (size_t i = 0; i < node_lines.size(); ++i) {
+        if (i + 1u < node_lines.size() or not node_lines[i].empty()) html_text += _wrap_html_line(node_lines[i], rtl_for_lines[i]);
+    }
+    return html_text + _get_canvases_html(tree_iter, page);
+}
+
+void CtExport2Html::node_export_to_html(const CtTreeIter& tree_iter,
                                         const CtExportOptions& options,
                                         const CtString& index,
-                                        int sel_start,
-                                        int sel_end)
+                                        const int sel_start,
+                                        const int sel_end)
 {
-    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
-    if (not pTextBuffer) {
-        throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
-    }
-    CtString html_text = str::format(HTML_HEADER, tree_iter.get_node_name().raw(), _get_doc_css().raw());
-    if (not index.empty() and options.index_in_page) {
-        auto script = R"HTML(
-            <script type='text/javascript'>
-                function in_frame () { try { return window.self !== window.top; } catch (e) { return true; } }
-                if (!in_frame()) {
-                    var page = location.pathname.substring(location.pathname.lastIndexOf("/") + 1);
-                    window.location = 'index.html#' + page;
-                }
-            </script>)HTML";
-        html_text = str::replace(html_text, "<script></script>", script);
-    }
+    CtString html_text = str::format(HTML_HEADER, str::xml_escape(tree_iter.get_node_name()), _get_doc_css());
     html_text += "<div class='page'>";
-    if (options.include_node_name) {
-        html_text += "<h1 class='title'>" + tree_iter.get_node_name() + "</h1><br/>";
-    }
-    std::vector<CtString> html_slots;
-    std::vector<CtAnchoredWidget*> widgets;
-    if (tree_iter.get_node_is_text()) {
-        CtString node_html_text;
-        _html_get_from_treestore_node(tree_iter, sel_start, sel_end, html_slots, widgets, false/*single_file*/);
-        int images_count{0};
-        for (size_t i = 0; i < html_slots.size(); ++i) {
-            node_html_text += html_slots[i];
-            if (i < widgets.size()) {
-                try {
-                    if (dynamic_cast<CtHorizLine*>(widgets[i]))
-                        node_html_text += "<hr/>";
-                    else if (auto embfile = dynamic_cast<CtImageEmbFile*>(widgets[i]))
-                        node_html_text += _get_embfile_html(embfile, tree_iter, _embed_dir);
-                    else if (auto image = dynamic_cast<CtImage*>(widgets[i]))
-                        node_html_text += _get_image_html(image, _images_dir, images_count, &tree_iter, false/*single_file*/);
-                    else if (auto table = dynamic_cast<CtTableCommon*>(widgets[i]))
-                        node_html_text += _get_table_html(table, &tree_iter, &images_count, false/*single_file*/);
-                    else if (auto codebox = dynamic_cast<CtCodebox*>(widgets[i]))
-                        node_html_text += _get_codebox_html(codebox);
-                }
-                catch (std::exception& ex) {
-                    ctlog::debug("caught ex: {}", ex.what());
-                }
-                catch (...) {
-                    ctlog::debug("unknown ex");
-                }
-            }
-        }
-        CtTextIter start_iter = pTextBuffer->get_iter_at_offset(sel_start == -1 ? 0 : sel_start);
-        CtTextIter end_iter = sel_end == -1 ? pTextBuffer->end() : pTextBuffer->get_iter_at_offset(sel_end);
-        std::vector<CtString> node_lines = str::split(node_html_text, "\n");
-        if (node_lines.size() > 0) {
-            std::vector<bool> rtl_for_lines = CtStrUtil::get_rtl_for_lines(start_iter.get_text(end_iter));
-            while (rtl_for_lines.size() < node_lines.size()) { rtl_for_lines.push_back(false); }
-            const size_t lastIdx = node_lines.size() - 1;
-            for (size_t i = 0; i <= lastIdx; ++i) {
-                if (i < lastIdx or not node_lines.at(i).empty()) {
-                    html_text += _wrap_html_line(node_lines.at(i), rtl_for_lines.at(i));
-                }
-            }
-            html_text += _get_canvases_html(tree_iter, _images_dir, images_count);
-        }
-    }
-    else {
-        html_text += _html_get_from_code_buffer(pTextBuffer, sel_start, sel_end, tree_iter.get_node_syntax_highlighting());
-    }
+    if (options.include_node_name) html_text += "<h1 class='title'>" + str::xml_escape(tree_iter.get_node_name()) + "</h1><br/>";
+    html_text += _get_page_html(tree_iter, sel_start, sel_end, false/*single_file*/);
     if (not index.empty() and not options.index_in_page) {
-        html_text += CtString("<p align=\"center\">") + "<img src=\"" + fs::build_filename("images", "home.svg") + "\" height=\"22\" width=\"22\">" +
-                CtConst::CHAR_SPACE + CtConst::CHAR_SPACE + "<a href=\"index.html\">" + _("Index") + "</a></p>";
+        html_text += "<p align=\"center\"><img src=\"images/home.svg\" height=\"22\" width=\"22\">" +
+            CtConst::CHAR_SPACE + CtConst::CHAR_SPACE + "<a href=\"index.html\">" + _("Index") + "</a></p>";
     }
     html_text += "</div>"; // div class='page'
     html_text += HTML_FOOTER;
-
-    fs::path node_html_filepath = _export_dir / _get_html_filename(tree_iter);
-    g_file_set_contents(node_html_filepath.c_str(), html_text.c_str(), (ssize_t)html_text.bytes(), nullptr);
+    _write_file(_export_dir / _get_html_filename(tree_iter).raw(), html_text);
 }
 
-void CtExport2Html::nodes_all_export_to_multiple_html(bool all_tree,
-                                                      const CtExportOptions& options)
+void CtExport2Html::nodes_all_export_to_multiple_html(const bool all_tree, const CtExportOptions& options)
 {
-    fs::path home_svg = fs::get_cherrytree_datadir() / fs::path("icons") / "ct_home.svg";
-    fs::copy_file(home_svg, _images_dir / "home.svg");
+    (void)fs::file_set_contents((_images_dir / "home.svg").string(), CtIcons::svg("ct_home"));
 
-    // create tree links text
     CtString tree_links_text = // dont' use R"HTML, it gives unnecessary " "
           "<div class='tree'>\n"
           "<p>\n"
@@ -181,16 +159,16 @@ void CtExport2Html::nodes_all_export_to_multiple_html(bool all_tree,
           "<button onclick='expandAllSubtrees()'>Expand All</button> <button onclick='collapseAllSubtrees()'>Collapse All</button>\n"
           "</p>\n"
           "<ul class='outermost'>\n";
-    CtTreeIter tree_iter = all_tree ? _pCtMainWin->get_tree_store().get_ct_iter_first() : _pCtMainWin->curr_tree_iter();
-    for (; tree_iter; ++tree_iter) {
-        _tree_links_text_iter(tree_iter, tree_links_text, 1, options.index_in_page);
+    const CtTreeIter first_iter = all_tree ? _pCtMainWin->get_tree_store().get_ct_iter_first() : _pCtMainWin->curr_tree_iter();
+    for (CtTreeIter tree_iter = first_iter; tree_iter; ++tree_iter) {
+        _tree_links_text_iter(tree_iter, tree_links_text, options.index_in_page);
         if (not all_tree) break;
     }
     tree_links_text += "</ul>\n";
     tree_links_text += "</div>\n";
 
     // create index html page
-    CtString html_text = str::format(HTML_HEADER, _pCtMainWin->get_ct_storage()->get_file_name().string(), _get_doc_css().raw());
+    CtString html_text = str::format(HTML_HEADER, str::xml_escape(_pCtMainWin->get_ct_storage()->get_file_name().string()), _get_doc_css());
     if (options.index_in_page) {
         html_text += "<div class='two-panels'>\n<div class='tree-panel'>\n";
         html_text += tree_links_text;
@@ -203,422 +181,225 @@ void CtExport2Html::nodes_all_export_to_multiple_html(bool all_tree,
     }
     html_text += "<script src='res/script3.js'></script>\n";
     html_text += HTML_FOOTER;
-    fs::path node_html_filepath = _export_dir / "index.html";
-    g_file_set_contents(node_html_filepath.c_str(), html_text.c_str(), (ssize_t)html_text.bytes(), nullptr);
+    _write_file(_export_dir / "index.html", html_text);
 
-    // create html pages
-    // function to iterate nodes
-    std::function<void(CtTreeIter)> f_traverseFunc;
-    f_traverseFunc = [this, &f_traverseFunc, &options, &tree_links_text](CtTreeIter tree_iter) {
+    const std::function<void(const CtTreeIter&)> f_node = [&](const CtTreeIter& tree_iter) {
         node_export_to_html(tree_iter, options, tree_links_text, -1, -1);
-        for (auto child_iter = tree_iter->children().begin(); child_iter != tree_iter->children().end(); ++child_iter) {
-            f_traverseFunc(_pCtMainWin->get_tree_store().to_ct_tree_iter(child_iter));
-        }
+        for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_node(child);
     };
-    // start to iterarte nodes
-    tree_iter = all_tree ? _pCtMainWin->get_tree_store().get_ct_iter_first() : _pCtMainWin->curr_tree_iter();
-    for (; tree_iter; ++tree_iter) {
-        f_traverseFunc(tree_iter);
+    for (CtTreeIter tree_iter = first_iter; tree_iter; ++tree_iter) {
+        f_node(tree_iter);
         if (not all_tree) break;
     }
 }
 
-void CtExport2Html::nodes_all_export_to_single_html(bool all_tree, const CtExportOptions&)
+void CtExport2Html::nodes_all_export_to_single_html(const bool all_tree, const CtExportOptions&)
 {
-    fs::path index_html_filepath = _export_dir / "index.html";
-    Glib::RefPtr<Gio::File> rFile = Gio::File::create_for_path(index_html_filepath.string());
-    Glib::RefPtr<Gio::FileOutputStream> rFileStream = rFile->append_to();
+    const std::string filepath = (_export_dir / "index.html").string();
+    QFile file{QString::fromStdString(filepath)};
+    const auto f_write = [&](const CtString& text) {
+        const std::string& raw = text;
+        if (file.write(raw.data(), static_cast<qint64>(raw.size())) != static_cast<qint64>(raw.size())) {
+            throw std::runtime_error(str::format(_("Write to %s Failed"), filepath));
+        }
+    };
+    if (not file.open(QIODevice::WriteOnly)) throw std::runtime_error(str::format(_("Write to %s Failed"), filepath));
+    f_write(str::format(HTML_HEADER, str::xml_escape(_pCtMainWin->get_ct_storage()->get_file_name().string()), _get_doc_css()));
 
-    // create html pages
-    // function to iterate nodes
-    CtString tree_links_text;
-    std::function<void(CtTreeIter, int)> f_traverseFunc;
-    f_traverseFunc = [this, &f_traverseFunc, rFileStream](CtTreeIter tree_iter, int node_level) {
+    const std::function<void(const CtTreeIter&, const int)> f_node = [&](const CtTreeIter& tree_iter, const int node_level) {
         CtString html_text = "<div class='page'>";
         html_text += "<a name=\"" + _get_html_filename(tree_iter) + "\"></a>";
-        html_text += "<h1 class='title level-" + std::to_string(node_level) + "'>" + tree_iter.get_node_name() + "</h1><br/>";
-        std::vector<CtString> html_slots;
-        std::vector<CtAnchoredWidget*> widgets;
-        if (tree_iter.get_node_is_text()) {
-            CtString node_html_text;
-            _html_get_from_treestore_node(tree_iter, -1, -1, html_slots, widgets, true/*single_file*/);
-            int images_count = 0;
-            for (size_t i = 0; i < html_slots.size(); ++i) {
-                node_html_text += html_slots[i];
-                if (i < widgets.size()) {
-                    try {
-                        if (dynamic_cast<CtHorizLine*>(widgets[i]))
-                            node_html_text += "<hr/>";
-                        else if (auto embfile = dynamic_cast<CtImageEmbFile*>(widgets[i]))
-                            node_html_text += _get_embfile_html(embfile, tree_iter, _embed_dir);
-                        else if (auto image = dynamic_cast<CtImage*>(widgets[i]))
-                            node_html_text += _get_image_html(image, _images_dir, images_count, &tree_iter, true/*single_file*/);
-                        else if (auto table = dynamic_cast<CtTableCommon*>(widgets[i]))
-                            node_html_text += _get_table_html(table, &tree_iter, &images_count, true/*single_file*/);
-                        else if (auto codebox = dynamic_cast<CtCodebox*>(widgets[i]))
-                            node_html_text += _get_codebox_html(codebox);
-                    }
-                    catch (std::exception& ex) {
-                        ctlog::debug("caught ex: {}", ex.what());
-                    }
-                    catch (...) {
-                        ctlog::debug("unknown ex");
-                    }
-                }
-            }
-            std::vector<CtString> node_lines = str::split(node_html_text, "\n");
-            if (node_lines.size() > 0) {
-                std::vector<bool> rtl_for_lines = CtStrUtil::get_rtl_for_lines(tree_iter.get_node_text_buffer()->get_text());
-                while (rtl_for_lines.size() < node_lines.size()) { rtl_for_lines.push_back(false); }
-                const size_t lastIdx = node_lines.size() - 1;
-                for (size_t i = 0; i <= lastIdx; ++i) {
-                    if (i < lastIdx or not node_lines.at(i).empty()) {
-                        html_text += _wrap_html_line(node_lines.at(i), rtl_for_lines.at(i));
-                    }
-                }
-                html_text += _get_canvases_html(tree_iter, _images_dir, images_count);
-            }
-        }
-        else {
-            CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
-            if (not pTextBuffer) {
-                throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
-            }
-            html_text += _html_get_from_code_buffer(pTextBuffer, -1, -1, tree_iter.get_node_syntax_highlighting());
-        }
+        html_text += "<h1 class='title level-" + std::to_string(node_level) + "'>" + str::xml_escape(tree_iter.get_node_name()) + "</h1><br/>";
+        html_text += _get_page_html(tree_iter, -1, -1, true/*single_file*/);
         html_text += "</div>"; // div class='page'
-        rFileStream->write(html_text.c_str(), html_text.bytes());
-        html_text.clear();
-
-        for (auto child_iter = tree_iter->children().begin(); child_iter != tree_iter->children().end(); ++child_iter) {
-            f_traverseFunc(_pCtMainWin->get_tree_store().to_ct_tree_iter(child_iter), node_level + 1);
-        }
+        f_write(html_text);
+        for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_node(child, node_level + 1);
     };
-
-    CtString html_header = str::format(HTML_HEADER, _pCtMainWin->get_ct_storage()->get_file_name().string(), _get_doc_css().raw());
-    rFileStream->write(html_header.c_str(), html_header.bytes());
-
-    // start to iterarte nodes
     CtTreeIter tree_iter = all_tree ? _pCtMainWin->get_tree_store().get_ct_iter_first() : _pCtMainWin->curr_tree_iter();
     for (; tree_iter; ++tree_iter) {
-        f_traverseFunc(tree_iter, 1);
+        f_node(tree_iter, 1);
         if (not all_tree) break;
     }
-    rFileStream->write(HTML_FOOTER.c_str(), HTML_FOOTER.bytes());
-    rFileStream->flush();
-    rFileStream->close();
+    f_write(HTML_FOOTER);
 }
 
-CtString CtExport2Html::_get_node_icon_html(CtTreeIter& tree_iter)
+CtString CtExport2Html::_get_node_icon_html(const CtTreeIter& tree_iter)
 {
-    CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
-    const char* icon_name = treeStore.get_node_icon(treeStore.get_store()->iter_depth(tree_iter),
-                                                    tree_iter.get_node_syntax_highlighting(),
-                                                    tree_iter.get_node_custom_icon_id());
-    if (not icon_name) return {};
-    const std::string filename = std::string{"icon_"} + icon_name + ".png";
-    // The icons live in the compiled gresource, not as installable files, so
-    // take the same pixbuf the tree draws and write it out once per distinct
-    // icon rather than trying to copy an svg that is not on disk.
+    const std::string icon_name = tree_iter.get_node_icon();
+    if (icon_name.empty()) return {};
+    const std::string filename = "icon_" + icon_name + ".png";
+    // The icons are inside the program: each one is written once
     if (_exported_icon_names.insert(icon_name).second) {
-        try {
-            auto rPixbuf = _pCtMainWin->get_icon_theme()->load_icon(icon_name, treeStore.get_tree_icon_size());
-            if (rPixbuf) rPixbuf->save((_images_dir / filename).string(), "png");
-        }
-        catch (const CtError& ex) {
-            ctlog::warn("html export: node icon {} not exported, {}", icon_name, ex.what().raw());
+        const CtPixbufPtr pixbuf = CtIcons::pixbuf(icon_name, _pCtMainWin->get_tree_store().get_tree_icon_size());
+        if (not pixbuf or not pixbuf->save((_images_dir / filename).string())) {
+            ctlog::warn("html export: node icon {} not exported", icon_name);
             return {};
         }
     }
-    return "<img src='" + CtString{fs::build_filename("images", filename)} +
-           "' class='ct-node-icon' alt=''/> ";
+    return "<img src='images/" + CtString{filename} + "' class='ct-node-icon' alt=''/> ";
 }
 
-void CtExport2Html::_tree_links_text_iter(CtTreeIter tree_iter,
-                                          CtString& tree_links_text,
-                                          int tree_count_level,
-                                          bool index_in_page)
+void CtExport2Html::_tree_links_text_iter(const CtTreeIter& tree_iter, CtString& tree_links_text, const bool index_in_page)
 {
-    CtString href = str::replace(_get_html_filename(tree_iter), "'", "\\'");
-    CtString node_name = _get_node_icon_html(tree_iter) + tree_iter.get_node_name();
-    if (tree_iter->children().empty()) {
-        if (index_in_page)
-            tree_links_text += "<li class='leaf'><a href='#' onclick=\"changeFrame('" + href + "')\">" + node_name + "</a></li>\n";
-        else
-            tree_links_text += "<li class='leaf'><a href='" + href + "'>" + node_name + "</a></li>\n";
+    const CtString href = str::replace(_get_html_filename(tree_iter), "'", "\\'");
+    const CtString node_name = _get_node_icon_html(tree_iter) + str::xml_escape(tree_iter.get_node_name());
+    const CtString link = index_in_page ?
+        "<a href='#' onclick=\"changeFrame('" + href + "')\">" + node_name + "</a>" :
+        "<a href='" + href + "'>" + node_name + "</a>";
+    CtTreeIter child = tree_iter.first_child();
+    if (not child) {
+        tree_links_text += "<li class='leaf'>" + link + "</li>\n";
+        return;
+    }
+    tree_links_text += "<li><button onclick='toggleSubTree(this)'>-</button> " + link + "</li>";
+    tree_links_text += "<ul class='subtree'>\n";
+    for (; child; ++child) _tree_links_text_iter(child, tree_links_text, index_in_page);
+    tree_links_text += "</ul>\n";
+}
+
+CtString CtExport2Html::selection_export_to_html(const CtTextBufferPtr& text_buffer, const CtTextIter& start_iter, const CtTextIter& end_iter)
+{
+    Page page;
+    CtString html_text = _get_text_html(text_buffer, start_iter.get_offset(), end_iter.get_offset(), page);
+    // <br/> for the ends of the lines: the lists would be broken by a <p> for each line
+    while (not html_text.empty() and str::endswith(html_text, "\n")) html_text = html_text.substr(0, html_text.size() - 1);
+    return HTML_HEADER_CLIPBOARD + str::replace(html_text, "\n", "<br/>") + HTML_FOOTER_CLIPBOARD;
+}
+
+CtString CtExport2Html::table_export_to_html(const CtWidgetDesc& table)
+{
+    Page page;
+    return HTML_HEADER_CLIPBOARD + _get_table_html(table, page) + HTML_FOOTER_CLIPBOARD;
+}
+
+CtString CtExport2Html::_get_text_html(const CtTextBufferPtr& pBuffer, const int start, const int end, Page& page)
+{
+    CtString html_text;
+    int from{start};
+    for (const CtWidgetDesc& desc : get_objects(pBuffer, start, end)) {
+        html_text += html_process_slot(_pCtConfig, _pCtMainWin, from, desc.getCharOffset(), pBuffer, page.single_file);
+        html_text += _get_object_html(desc, page);
+        from = desc.getCharOffset() + 1;
+    }
+    return html_text + html_process_slot(_pCtConfig, _pCtMainWin, from, end, pBuffer, page.single_file);
+}
+
+CtString CtExport2Html::_get_object_html(const CtWidgetDesc& desc, Page& page)
+{
+    switch (desc.type) {
+        case CtAnchWidgType::HorizLine:    return "<hr/>";
+        case CtAnchWidgType::ImageAnchor:  return "<a name=\"" + str::xml_escape(desc.getAnchorName()) + "\"></a>";
+        case CtAnchWidgType::ImageEmbFile: if (page.pNode) return _get_embfile_html(desc, *page.pNode); [[fallthrough]];
+        case CtAnchWidgType::ImagePng:
+        case CtAnchWidgType::ImageLatex:   return _get_image_html(desc, page);
+        case CtAnchWidgType::TableRich:    return _get_table_html(desc, page);
+        default:                           return {};
+    }
+}
+
+CtString CtExport2Html::_get_embfile_html(const CtWidgetDesc& desc, const CtTreeIter& tree_iter)
+{
+    const std::string file_name = CtImageEmbFile::sanitize_filename(desc.getFileName()).string();
+    const std::string name = std::to_string(tree_iter.get_node_id()) + "-" + file_name;
+    if (not fs::file_set_contents((_embed_dir / name).string(), CtBase64::decode(desc.getContent()))) {
+        throw std::runtime_error(str::format(_("Write to %s Failed"), (_embed_dir / name).string()));
+    }
+    const CtString justification = desc.getProperty(CtConst::TAG_JUSTIFICATION);
+    const CtString style = CtConst::TAG_PROP_VAL_CENTER == justification ? "margin-left:auto;margin-right:auto" :
+        (CtConst::TAG_PROP_VAL_RIGHT == justification ? "margin-left:auto" : "display:inline-table");
+    return "<table style=\"" + style + "\"><tr><td><a href=\"EmbeddedFiles/" + str::xml_escape(name) + "\">Linked file: " +
+        str::xml_escape(file_name) + " </a></td></tr></table>";
+}
+
+CtString CtExport2Html::_get_image_html(const CtWidgetDesc& desc, Page& page)
+{
+    CtPixbufPtr pixbuf;
+    if (CtAnchWidgType::ImagePng == desc.type) pixbuf = CtImagePng::display_pixbuf_of(desc);
+    else if (CtAnchWidgType::ImageLatex == desc.type) pixbuf = CtImageLatex::get_latex_image(_pCtConfig, desc.getContent());
+    else pixbuf = CtPixbuf::create(CtIcons::file_icon(desc.getFileName()).pixmap(QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize}).toImage());
+    if (not pixbuf) return {};
+
+    CtString image_html;
+    if (page.pNode) {
+        ++page.images_count;
+        const std::string image_name = std::to_string(page.pNode->get_node_id()) + "-" + std::to_string(page.images_count) + ".png";
+        if (not pixbuf->save((_images_dir / image_name).string())) {
+            throw std::runtime_error(str::format(_("Write to %s Failed"), (_images_dir / image_name).string()));
+        }
+        const CtString src = "images/" + image_name;
+        image_html = "<img src=\"" + src + "\" alt=\"" + src + "\" />";
     }
     else {
-        if (index_in_page)
-            tree_links_text += "<li><button onclick='toggleSubTree(this)'>-</button> <a href='#' onclick=\"changeFrame('" + href + "')\">" + node_name + "</a></li>";
-        else
-            tree_links_text += "<li><button onclick='toggleSubTree(this)'>-</button> <a href='" + href + "'>" + node_name +"</a></li>";
-        tree_links_text += "<ul class='subtree'>\n";
-        for (auto child_iter = tree_iter->children().begin(); child_iter != tree_iter->children().end(); ++child_iter) {
-            _tree_links_text_iter(_pCtMainWin->get_tree_store().to_ct_tree_iter(child_iter), tree_links_text, tree_count_level + 1, index_in_page);
-        }
-        tree_links_text += "</ul>\n";
+        image_html = "<img src=\"data:image/png;base64," + CtBase64::encode(pixbuf->to_png()) + "\" />";
     }
-}
-
-CtString CtExport2Html::selection_export_to_html(CtTextBufferPtr text_buffer,
-                                                      CtTextIter start_iter,
-                                                      CtTextIter end_iter,
-                                                      const CtString& syntax_highlighting,
-                                                      const std::list<CtAnchoredWidget*>* pCellWidgets/*=nullptr*/)
-{
-    CtString html_text{HTML_HEADER_CLIPBOARD};
-    if (syntax_highlighting == CtConst::RICH_TEXT_ID) {
-        CtString node_html_text;
-        int images_count{0};
-        fs::path tempFolder = _pCtMainWin->get_ct_tmp()->getHiddenDirPath("IMAGE_TEMP_FOLDER");
-        int start_offset = start_iter.get_offset();
-        std::list<CtAnchoredWidget*> widgets;
-        if (pCellWidgets) {
-            for (auto* w : *pCellWidgets) {
-                if (auto anchor = w->getTextChildAnchor()) {
-                    auto wIter = text_buffer->get_iter_at_child_anchor(anchor);
-                    int off = wIter.get_offset();
-                    if (off >= start_iter.get_offset() && off < end_iter.get_offset()) {
-                        widgets.push_back(w);
-                    }
-                }
-            }
-        }
-        else {
-            widgets = _pCtMainWin->curr_tree_iter().get_anchored_widgets(start_iter.get_offset(), end_iter.get_offset());
-        }
-        for (CtAnchoredWidget* widget : widgets) {
-            int end_offset = widget->getOffset();
-            node_html_text += html_process_slot(_pCtConfig, _pCtMainWin, start_offset, end_offset, text_buffer, false/*single_file*/);
-            if (dynamic_cast<CtHorizLine*>(widget)) node_html_text += "<hr/>";
-            else if (CtImage* image = dynamic_cast<CtImage*>(widget)) node_html_text += _get_image_html(image, tempFolder, images_count, nullptr, false/*single_file*/);
-            else if (auto table = dynamic_cast<CtTableCommon*>(widget)) node_html_text += _get_table_html(table, nullptr, &images_count, false/*single_file*/);
-            else if (auto codebox = dynamic_cast<CtCodebox*>(widget)) node_html_text += _get_codebox_html(codebox);
-            start_offset = end_offset;
-        }
-        node_html_text += html_process_slot(_pCtConfig, _pCtMainWin, start_offset, end_iter.get_offset(), text_buffer, false/*single_file*/);
-
-        // For clipboard, use <br/> for line breaks instead of wrapping each line
-        // in <p> tags — the <p> wrapping breaks <ul>/<ol> list structure and
-        // produces invalid HTML that external apps cannot parse correctly.
-        while (node_html_text.size() >= 1 and node_html_text[node_html_text.size() - 1] == '\n') {
-            node_html_text.erase(node_html_text.size() - 1);
-        }
-        html_text += str::replace(node_html_text, "\n", "<br/>");
+    const CtString link = CtAnchWidgType::ImagePng == desc.type ? CtString{desc.getLink()} : CtString{};
+    if (not link.empty()) {
+        image_html = "<a href=\"" + str::xml_escape(_get_href_from_link_prop_val(_pCtMainWin, link, page.single_file)) + "\">" + image_html + "</a>";
     }
-    else {
-        html_text += _html_get_from_code_buffer(text_buffer,
-                                                start_iter.get_offset(),
-                                                end_iter.get_offset(),
-                                                syntax_highlighting,
-                                                true/*from_selection*/);
-    }
-    html_text += HTML_FOOTER_CLIPBOARD;
-    return html_text;
-}
-
-CtString CtExport2Html::table_export_to_html(CtTableCommon* table)
-{
-    CtString html_text{HTML_HEADER_CLIPBOARD};
-    html_text += _get_table_html(table);
-    html_text += HTML_FOOTER_CLIPBOARD;
-    return html_text;
-}
-
-CtString CtExport2Html::codebox_export_to_html(CtCodebox* codebox)
-{
-    CtString html_text{HTML_HEADER_CLIPBOARD};
-    html_text += _get_codebox_html(codebox);
-    html_text += HTML_FOOTER_CLIPBOARD;
-    return html_text;
-}
-
-CtString CtExport2Html::_get_embfile_html(CtImageEmbFile* embfile,
-                                               CtTreeIter tree_iter,
-                                               fs::path embed_dir)
-{
-    CtString embfile_align_text = _get_object_alignment_string(embfile->getJustification());
-    fs::path embfile_name = std::to_string(tree_iter.get_node_id_data_holder()) + "-" +  embfile->get_file_name().string();
-    fs::path embfile_rel_path = "EmbeddedFiles" / embfile_name;
-    CtString embfile_html = "<table style=\"" + embfile_align_text + "\"><tr><td><a href=\"" +
-            embfile_rel_path.string_unix() + "\">Linked file: " + embfile->get_file_name().string() + " </a></td></tr></table>";
-
-    g_file_set_contents((embed_dir / embfile_name).c_str(), embfile->get_raw_blob().c_str(), (ssize_t)embfile->get_raw_blob().size(), nullptr);
-
-    return embfile_html;
-}
-
-CtString CtExport2Html::_get_image_html(CtImage* image,
-                                             const fs::path& images_dir,
-                                             int& images_count,
-                                             CtTreeIter* pCtTreeIter,
-                                             const bool single_file)
-{
-    if (CtImageAnchor* imageAnchor = dynamic_cast<CtImageAnchor*>(image)) {
-        return "<a name=\"" + imageAnchor->get_anchor_name() + "\"></a>";
-    }
-    images_count += 1;
-    CtString image_name, image_rel_path;
-    if (pCtTreeIter) {
-        image_name = std::to_string(pCtTreeIter->get_node_id_data_holder()) + "-" + std::to_string(images_count) + ".png";
-        image_rel_path = (fs::path{"images"} / image_name).string_unix();
-    }
-    else if (single_file) {
-        image_name = std::to_string(images_count) + ".png";
-        image_rel_path = (fs::path{"images"} / image_name).string_unix();
-    }
-    else {
-        // Clipboard path: embed as base64 data URI so external apps can paste the image
-        g_autofree char* pBuffer{NULL};
-        size_t buffer_size;
-        image->get_export_pixbuf()->save_to_buffer(pBuffer, buffer_size, "png");
-        CtString data_uri = "data:image/png;base64," + Glib::Base64::encode(std::string(pBuffer, buffer_size));
-        CtString image_html = "<img src=\"" + data_uri + "\" />";
-        CtImagePng* png = dynamic_cast<CtImagePng*>(image);
-        if (png and not png->get_link().empty()) {
-            CtString href = _get_href_from_link_prop_val(_pCtMainWin, png->get_link(), single_file);
-            image_html = "<a href=\"" + href + "\">" + image_html + "</a>";
-        }
-        return image_html;
-    }
-
-    CtString image_html = "<img src=\"" + image_rel_path + "\" alt=\"" + image_rel_path + "\" />";
-    CtImagePng* png = dynamic_cast<CtImagePng*>(image);
-    if (png and not png->get_link().empty()) {
-        CtString href = _get_href_from_link_prop_val(_pCtMainWin, png->get_link(), single_file);
-        image_html = "<a href=\"" + href + "\">" + image_html + "</a>";
-    }
-
-    image->get_export_pixbuf()->save((images_dir / image_name).string(), "png");
     return image_html;
 }
 
-// The shipped stylesheet pins a font so an export looks the same everywhere, but
-// that also means it never looks like the editor. Emit the user's configured
-// fonts as an override. Sizes are the un-zoomed ones, so the exported file does
-// not depend on the zoom level in force when it was made.
-// Wrap one line of node content for output.
-//
-// Two things this gets right that the plain "<p>" + line + "</p>" did not:
-//  - A line holding a block element (table, div, hr, list, pre) must not go
-//    inside a <p>: the browser closes the paragraph at the block start, which
-//    splits lists and breaks table nesting. Such a line is wrapped in a <div>.
-//  - Paragraph alignment arrives as a marker class on a span, because
-//    text-align does nothing on an inline element. Move it onto the wrapper.
-CtString CtExport2Html::_wrap_html_line(const CtString& line, const bool is_rtl)
+CtString CtExport2Html::_get_canvases_html(const CtTreeIter& /*tree_iter*/, Page& /*page*/)
+{
+    return {};
+}
+
+// A line with an object that is a block, such as a table, does not go in a <p>: the browser
+// closes the paragraph at the start of the block. The alignment comes as a comment, because
+// it does nothing on a <span>
+/*static*/CtString CtExport2Html::_wrap_html_line(CtString line, const bool is_rtl)
 {
     CtString style;
-    CtString content = line;
-    if (content.find("<!--ct-align-center-->") != CtString::npos)       style = " style=\"text-align: center;\"";
-    else if (content.find("<!--ct-align-right-->") != CtString::npos)   style = " style=\"text-align: right;\"";
-    else if (content.find("<!--ct-align-justify-->") != CtString::npos) style = " style=\"text-align: justify;\"";
-    for (const char* marker : {"<!--ct-align-center-->", "<!--ct-align-right-->", "<!--ct-align-justify-->"}) {
-        content = str::replace(content, marker, "");
+    for (const char* align : {"center", "right", "justify"}) {
+        const CtString marker = CtString{"<!--ct-align-"} + align + "-->";
+        if (line.find(marker) == CtString::npos) continue;
+        if (style.empty()) style = CtString{" style=\"text-align: "} + align + ";\"";
+        line = str::replace(line, marker, "");
     }
-
-    bool has_block = false;
-    for (const char* tag : {"<table", "<div", "<hr", "<ul", "<ol", "<pre"}) {
-        if (content.find(tag) != CtString::npos) { has_block = true; break; }
+    bool has_block{false};
+    for (const char* block : {"<table", "<div", "<hr", "<ul", "<ol", "<pre"}) {
+        if (line.find(block) != CtString::npos) has_block = true;
     }
     const CtString tag = has_block ? "div" : "p";
-    const CtString dir = is_rtl ? " dir=\"rtl\"" : "";
-    return "<" + tag + dir + style + ">" + content + "</" + tag + ">";
+    return "<" + tag + (is_rtl ? " dir=\"rtl\"" : "") + style + ">" + line + "</" + tag + ">";
 }
 
-// Drawing canvases are document-model objects rather than anchored widgets, so
-// they never reach the widget dispatch and used to be dropped from every export.
-// Render each with the same painter the editor uses and emit it as an image.
-CtString CtExport2Html::_get_canvases_html(CtTreeIter tree_iter, const fs::path& images_dir, int& images_count)
+// The exported pages have the fonts and the colours of the program. The sizes are the ones
+// without zoom, and the selectors win over an older copy of the stylesheet
+CtString CtExport2Html::_get_doc_css() const
 {
-    CtString html;
-    const auto canvases = tree_iter.get_drawing_canvases();
-    for (size_t i = 0; i < canvases.size(); ++i) {
-        const CtDrawingCanvas& canvas = canvases[i];
-        if (canvas.width <= 0.0 or canvas.height <= 0.0) continue;
-        const int w = std::max(1, static_cast<int>(std::ceil(canvas.width)));
-        const int h = std::max(1, static_cast<int>(std::ceil(canvas.height)));
-        auto surface = Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, w, h);
-        auto cr = Cairo::Context::create(surface);
-        CtDrawingOverlay::render_for_export(cr, canvas, 0.0, 0.0, 1.0);
-        surface->flush();
-        auto pixbuf = CtPixbuf::create(surface, 0, 0, w, h);
-        if (not pixbuf) continue;
-        ++images_count;
-        const std::string name = std::to_string(tree_iter.get_node_id_data_holder()) + "-canvas-" +
-                                 std::to_string(i + 1) + ".png";
-        pixbuf->save((images_dir / name).string(), "png");
-        html += "<div><img src=\"" + CtString{(fs::path("images") / name).string_unix()} +
-                "\" alt=\"" + str::xml_escape(canvas.name.empty() ? CtString{"drawing"} : CtString{canvas.name}) +
-                "\" /></div>";
-    }
-    return html;
-}
-
-CtString CtExport2Html::_get_doc_css()
-{
-    auto f_size = [](const CtString& fontStr, const int resetSize)->int{
+    const auto f_size = [](const CtString& fontStr, const int resetSize) {
         return resetSize > 0 ? resetSize : CtFontUtil::get_font_size(fontStr);
     };
-    auto f_hex = [](const CtColor& rgba)->std::string{
-        char buf[8];
-        snprintf(buf, sizeof buf, "#%02x%02x%02x",
-                 static_cast<int>(rgba.get_red()   * 255),
-                 static_cast<int>(rgba.get_green() * 255),
-                 static_cast<int>(rgba.get_blue()  * 255));
-        return buf;
-    };
-    const CtConfig* cfg = _pCtMainWin->get_ct_config();
-    // The monospace tag and a codebox look nothing alike on screen. The tag is a
-    // character style -- family and colours, and GTK cannot draw a border on a
-    // text tag at all -- while a codebox really is a framed box. Give each its
-    // own rule here, with a div.page prefix so these beat the shipped stylesheet
-    // even when an installed copy of it is older than this build.
+    const auto f_hex = [](const CtColor& color) { return CtRgbUtil::rgb_to_string_24(color); };
+    const CtConfig* cfg = _pCtConfig;
     const bool msDedicated = cfg->msDedicatedFont and not cfg->monospaceFont.empty();
-    const CtString msFamily = CtFontUtil::get_font_family(msDedicated ? cfg->monospaceFont : cfg->codeFont);
-    const int msSize = msDedicated ? f_size(cfg->monospaceFont, cfg->msResetFontSize)
-                                   : f_size(cfg->codeFont, cfg->codeResetFontSize);
-    // Colours come from the editor rather than from the stylesheet's own fixed
-    // palette: pages from the rich text style scheme, codeboxes from the code
-    // one, and the index tree from the tree colours. The node title banner has
-    // no counterpart on screen, so it follows the tree -- it names the node the
-    // way a tree row does.
+    const int rtSize = f_size(cfg->rtFont, cfg->rtResetFontSize);
+    const CtString msFamily = msDedicated ? CtFontUtil::get_font_family(cfg->monospaceFont) : CtString{CtTextTagTable::monospace_family()};
+    const int msSize = msDedicated ? f_size(cfg->monospaceFont, cfg->msResetFontSize) : rtSize;
     const std::string pageBg = f_hex(cfg->get_rt_bg_color());
     const std::string pageFg = f_hex(cfg->get_rt_fg_color());
-    const std::string codeBg = f_hex(cfg->get_style_scheme_bg_color(cfg->taStyleScheme));
-    const std::string codeFg = f_hex(cfg->get_style_scheme_fg_color(cfg->taStyleScheme));
 
     CtString css = "  <style type=\"text/css\">\n";
     css += "    body, div.page { font-family: \"" + CtFontUtil::get_font_family(cfg->rtFont) +
-           "\", sans-serif; font-size: " + std::to_string(f_size(cfg->rtFont, cfg->rtResetFontSize)) + "pt;"
+           "\", sans-serif; font-size: " + std::to_string(rtSize) + "pt;"
            " color: " + pageFg + "; background-color: " + pageBg + "; }\n";
-    css += "    div.page pre, div.page .codebox { font-family: \"" + CtFontUtil::get_font_family(cfg->codeFont) +
-           "\", monospace; font-size: " + std::to_string(f_size(cfg->codeFont, cfg->codeResetFontSize)) + "pt;"
-           " color: " + codeFg + "; background-color: " + codeBg + "; }\n";
     css += "    div.page code { font-family: \"" + msFamily +
            "\", monospace; font-size: " + std::to_string(msSize) + "pt;"
            " border: none; padding: 0;";
-    // Colours travel as a pair or not at all. The configured monospace
-    // foreground defaults to a light grey meant for the editor's dark theme --
-    // emitting that on its own over a light page would render the text
-    // invisible. With no configured background, inherit the page colours the
-    // way every other run of exported text does.
+    // The colours go together: the default one of the text is for a dark background
     if (not cfg->monospaceBg.empty()) {
         css += " background-color: " + cfg->monospaceBg + ";";
         if (not cfg->monospaceFg.empty()) css += " color: " + cfg->monospaceFg + ";";
     }
     else {
-        // stated rather than left out: an installed stylesheet older than this
-        // build paints a codebox grey behind every monospace run
         css += " background-color: transparent;";
     }
     css += " }\n";
-    // One buffer line becomes one <p>, so the browser's default paragraph margin
-    // would open a blank line between every pair of lines. The editor puts the
-    // configured space around lines there, nothing more.
-    css += "    div.page p { margin: " + std::to_string(cfg->spaceAroundLines) + "px 0; }\n";
+    // Each line is a <p>, and the browser would leave an empty line between two of them
+    css += "    div.page p { margin: 0; }\n";
     css += "    div.page h1.title { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
-    css += "    .tree, .tree-panel { color: " + cfg->ttDefFg +
-           "; background: " + cfg->ttDefBg + "; }\n";
+    css += "    .tree, .tree-panel { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
     css += "    .page-panel, .page-panel iframe { background: " + pageBg + "; }\n";
     css += "    .tree li:hover { color: " + cfg->ttSelFg + "; background: " + cfg->ttSelBg + "; }\n";
     css += "    img.ct-node-icon { vertical-align: text-bottom; border: none; }\n";
@@ -626,351 +407,76 @@ CtString CtExport2Html::_get_doc_css()
     return css;
 }
 
-CtString CtExport2Html::_get_codebox_html(CtCodebox* codebox)
+CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
 {
-    CtString codebox_html = "<div class=\"codebox\">";
-    codebox_html += _html_get_from_code_buffer(codebox->get_buffer(), -1, -1, codebox->get_syntax_highlighting());
-    codebox_html += "</div>";
-    return codebox_html;
-}
+    const CtTableStyle style = CtTableStyle::fromWidgetDesc(table);
+    const size_t numRows = CtTableOps::num_rows(table);
+    const size_t numCols = CtTableOps::num_cols(table);
 
-CtString CtExport2Html::_get_rich_cell_html(CtRichCell* pCell,
-                                                 CtTreeIter* pTreeIter,
-                                                 int* pImagesCount,
-                                                 bool single_file)
-{
-    auto rBuffer = pCell->get_buffer();
-    if (not rBuffer) return {};
-
-    // Refresh widget offsets from their child anchors so they are accurate
-    // (the cell content may have been edited after load).
-    std::vector<CtAnchoredWidget*> widgets;
-    widgets.reserve(pCell->getEmbeddedWidgets().size());
-    for (CtTextIter it = rBuffer->begin(); ; ) {
-        CtChildAnchorPtr rAnchor = it.get_child_anchor();
-        if (rAnchor) {
-            for (CtAnchoredWidget* pW : pCell->getEmbeddedWidgets()) {
-                if (pW->getTextChildAnchor() == rAnchor) {
-                    pW->updateOffset(it.get_offset());
-                    widgets.push_back(pW);
-                    break;
-                }
-            }
-        }
-        if (not it.forward_char()) break;
-    }
-    std::sort(widgets.begin(), widgets.end(),
-              [](CtAnchoredWidget* a, CtAnchoredWidget* b) { return a->getOffset() < b->getOffset(); });
-
-    int dummy_images_count{0};
-    int& images_count = pImagesCount ? *pImagesCount : dummy_images_count;
-
-    CtString cell_html;
-    int start_offset{0};
-    for (CtAnchoredWidget* pW : widgets) {
-        const int widget_offset = pW->getOffset();
-        cell_html += html_process_slot(_pCtConfig, _pCtMainWin, start_offset, widget_offset, rBuffer, single_file);
-        if (auto* pEmbFile = dynamic_cast<CtImageEmbFile*>(pW)) {
-            if (pTreeIter) {
-                cell_html += _get_embfile_html(pEmbFile, *pTreeIter, _embed_dir);
-            }
-        }
-        else if (auto* pImage = dynamic_cast<CtImage*>(pW)) {
-            cell_html += _get_image_html(pImage, _images_dir, images_count, pTreeIter, single_file);
-        }
-        start_offset = widget_offset + 1; // skip past the OBJECT REPLACEMENT CHARACTER
-    }
-    cell_html += html_process_slot(_pCtConfig, _pCtMainWin, start_offset, -1, rBuffer, single_file);
-
-    // html_process_slot uses '\n' as the line separator; the outer code splits the
-    // node body on '\n' to wrap each line in <p>...</p>. Inside a <td>, newlines
-    // would leak out and break the paragraph wrapping, so convert them to <br/>.
-    cell_html = str::replace(cell_html, "\n", "<br/>");
-    while (cell_html.size() >= 5 and cell_html.compare(cell_html.size() - 5, 5, "<br/>") == 0) {
-        cell_html.erase(cell_html.size() - 5);
-    }
-    return cell_html;
-}
-
-CtString CtExport2Html::_get_table_html(CtTableCommon* table,
-                                             CtTreeIter* pTreeIter,
-                                             int* pImagesCount,
-                                             bool single_file)
-{
-    auto* pRichTable = dynamic_cast<CtTableRich*>(table);
-    std::vector<std::vector<CtString>> rows;
-    if (not pRichTable) {
-        table->write_strings_matrix(rows);
-    }
-    const CtTableStyle& style = table->getTableStyle();
-
-    // Only emit inline styles when they differ from the default appearance
-    const bool hasCustomBorder = (style.borderWidth != 1 || style.borderColor != "#000000");
-    const bool hasCustomBg = !style.tableBgColor.empty();
-    const bool hasCustomCellBg = !style.cellBgColors.empty();
-    const bool hasCustomCellBorder = !style.cellBorderWidths.empty() || !style.cellBorderColors.empty();
-    const bool hasAnyStyling = hasCustomBorder || hasCustomBg || hasCustomCellBg || hasCustomCellBorder;
-
+    // Only what is different from the default look
+    const bool hasCustomBorder = style.borderWidth != 1 or style.borderColor != "#000000";
+    const bool hasCustomCellBorder = not style.cellBorderWidths.empty() or not style.cellBorderColors.empty();
     std::string tableStyle;
-    if (hasCustomBorder) {
-        if (style.borderWidth > 0) {
-            tableStyle += "border: " + std::to_string(style.borderWidth) + "px solid " + style.borderColor + "; ";
-        }
+    if (hasCustomBorder and style.borderWidth > 0) {
+        tableStyle += "border: " + std::to_string(style.borderWidth) + "px solid " + style.borderColor + "; ";
     }
-    if (hasAnyStyling) {
-        // Per-cell borders need collapsed borders; otherwise adjacent cells double up.
-        tableStyle += "border-collapse: collapse; ";
+    if (hasCustomBorder or hasCustomCellBorder or not style.tableBgColor.empty() or not style.cellBgColors.empty()) {
+        tableStyle += "border-collapse: collapse; "; // the cells do not have two borders between them
     }
-    if (hasCustomBg) {
-        tableStyle += "background-color: " + style.tableBgColor + "; ";
-    }
+    if (not style.tableBgColor.empty()) tableStyle += "background-color: " + style.tableBgColor + "; ";
 
     CtString table_html = "<table class=\"table\"";
-    if (!tableStyle.empty()) {
-        table_html += " style=\"" + CtString{tableStyle} + "\"";
-    }
+    if (not tableStyle.empty()) table_html += " style=\"" + tableStyle + "\"";
     table_html += ">";
-
-    // Preserve column widths so the exported table matches what the user sees in the editor.
-    {
-        const auto colWidths = table->get_col_widths();
-        CtString colgroup;
-        for (size_t i = 0; i < colWidths.size(); ++i) {
-            const int w = colWidths.at(i);
-            if (w > 0) {
-                colgroup += "<col style=\"width: " + std::to_string(w) + "px;\"/>";
-            }
-            else {
-                colgroup += "<col/>";
-            }
+    if (numCols > 0) {
+        table_html += "<colgroup>";
+        for (const int width : CtTableOps::col_widths(table)) {
+            if (width > 0) table_html += "<col style=\"width: " + std::to_string(width) + "px;\"/>";
+            else table_html += "<col/>";
         }
-        if (!colgroup.empty()) {
-            table_html += "<colgroup>" + colgroup + "</colgroup>";
-        }
+        table_html += "</colgroup>";
     }
 
-    const size_t numRows = pRichTable ? pRichTable->get_num_rows() : rows.size();
-    const size_t numCols = pRichTable ? pRichTable->get_num_columns()
-                                      : (rows.empty() ? 0u : rows.front().size());
-
-    auto resolveCellBorderWidth = [&](size_t r, size_t c) -> int {
-        const auto it = style.cellBorderWidths.find({r, c});
-        return (it != style.cellBorderWidths.end()) ? it->second : style.borderWidth;
-    };
-    auto resolveCellBorderColor = [&](size_t r, size_t c) -> std::string {
-        const auto it = style.cellBorderColors.find({r, c});
-        return (it != style.cellBorderColors.end()) ? it->second : style.borderColor;
-    };
-    auto resolveCellBg = [&](size_t r, size_t c) -> std::string {
-        const auto it = style.cellBgColors.find({r, c});
-        if (it != style.cellBgColors.end()) return it->second;
-        return style.tableBgColor; // empty if not set
-    };
-    auto resolveCellHAlign = [&](size_t r, size_t c) -> std::string {
-        const auto it = style.cellHAlign.find({r, c});
-        if (it != style.cellHAlign.end()) return it->second;
-        return style.tableHAlignDefault;
-    };
-    auto resolveCellVAlign = [&](size_t r, size_t c) -> std::string {
-        const auto it = style.cellVAlign.find({r, c});
-        if (it != style.cellVAlign.end()) return it->second;
-        return style.tableVAlignDefault;
-    };
-    auto resolveCellWrap = [&](size_t r, size_t c) -> bool {
-        // Returns true if wrap is on (the default), false if off.
-        const auto it = style.cellWrap.find({r, c});
-        if (it != style.cellWrap.end()) return it->second;
-        if (style.tableWrapDefaultSet) return style.tableWrapDefault;
-        return true; // default: wrap on
-    };
-
-    auto resolveRowMinHeight = [&](size_t r) -> int {
-        const auto it = style.rowMinHeights.find(r);
-        if (it != style.rowMinHeights.end()) return it->second;
-        return style.rowMinHeightDefault;
-    };
-
-    bool first{true};
-    for (size_t rowIdx = 0; rowIdx < numRows; ++rowIdx) {
-        const int rowMinH = resolveRowMinHeight(rowIdx);
-        if (rowMinH > 0) {
-            table_html += "<tr style=\"height: " + std::to_string(rowMinH) + "px;\">";
-        }
-        else {
-            table_html += "<tr>";
-        }
-        for (size_t colIdx = 0; colIdx < numCols; ++colIdx) {
+    const CtTextBufferPtr pBuffer = _pCtMainWin->get_new_text_buffer();
+    for (size_t row = 0; row < numRows; ++row) {
+        const int rowMinHeight = get_row_min_height(style, row);
+        if (rowMinHeight > 0) table_html += "<tr style=\"height: " + std::to_string(rowMinHeight) + "px;\">";
+        else table_html += "<tr>";
+        for (size_t col = 0; col < numCols; ++col) {
             CtString content;
-            if (pRichTable) {
-                // Rich cells: serialize per-cell formatted HTML (formatting + embedded widgets).
-                CtRichCell* pCell = pRichTable->getRichCell(rowIdx, colIdx);
-                if (pCell) {
-                    content = _get_rich_cell_html(pCell, pTreeIter, pImagesCount, single_file);
-                }
+            if (col < table.richTableData[row].size()) {
+                buildBufferFromCell(table.richTableData[row][col], pBuffer);
+                content = str::replace(_get_text_html(pBuffer, 0, pBuffer->get_char_count(), page), "\n", "<br/>");
+                while (str::endswith(content, "<br/>")) content = content.substr(0, content.size() - 5);
             }
-            else {
-                content = str::xml_escape(rows.at(rowIdx).at(colIdx));
-            }
-            if (content.empty()) {
-                content = " "; // Otherwise the table will render with squashed cells
-            }
+            if (content.empty()) content = " "; // otherwise the cells are squashed
+
             std::string cellStyle;
-            if (hasCustomBorder || hasCustomCellBorder) {
-                const int w = resolveCellBorderWidth(rowIdx, colIdx);
-                if (w > 0) {
-                    cellStyle += "border: " + std::to_string(w) + "px solid " +
-                                 resolveCellBorderColor(rowIdx, colIdx) + "; ";
+            if (hasCustomBorder or hasCustomCellBorder) {
+                const auto itWidth = style.cellBorderWidths.find({row, col});
+                const auto itColor = style.cellBorderColors.find({row, col});
+                const int width = style.cellBorderWidths.end() != itWidth ? itWidth->second : style.borderWidth;
+                if (width > 0) {
+                    cellStyle += "border: " + std::to_string(width) + "px solid " +
+                        (style.cellBorderColors.end() != itColor ? itColor->second : style.borderColor) + "; ";
                 }
                 else {
                     cellStyle += "border: none; ";
                 }
             }
-            // Browsers (and historically the shipped styles4.css) fill <th> with a grey
-            // background. The CherryTree editor doesn't grey its headers, so always emit
-            // an explicit background-color on header cells to neutralise that default.
-            const std::string bgColor = resolveCellBg(rowIdx, colIdx);
-            if (!bgColor.empty()) {
-                cellStyle += "background-color: " + bgColor + "; ";
-            }
-            else if (first) {
-                cellStyle += "background-color: transparent; ";
-            }
-            // Horizontal alignment. styles4.css centers cells by default, but the
-            // CherryTree editor uses left-alignment for rich cells; emit the resolved
-            // halign (or "left" for rich tables) so the export matches what the user sees.
-            const std::string halign = resolveCellHAlign(rowIdx, colIdx);
-            if (!halign.empty()) {
-                cellStyle += "text-align: " + halign + "; ";
-            }
-            else if (pRichTable) {
-                cellStyle += "text-align: left; ";
-            }
-            // Vertical alignment. Browsers default <td> to "middle"; CherryTree's editor
-            // shows rich cells top-aligned, so emit "top" when nothing else is set.
-            const std::string valign = resolveCellVAlign(rowIdx, colIdx);
-            if (!valign.empty()) {
-                cellStyle += "vertical-align: " + valign + "; ";
-            }
-            else if (pRichTable) {
-                cellStyle += "vertical-align: top; ";
-            }
-            // Word wrapping: when the editor has wrap off, the cell expands to fit its content.
-            if (!resolveCellWrap(rowIdx, colIdx)) {
-                cellStyle += "white-space: nowrap; ";
-            }
-            const CtString cellAttr = cellStyle.empty() ? "" : CtString{" style=\"" + cellStyle + "\""};
-            if (first) {
-                table_html += "<th" + cellAttr + ">" + content + "</th>";
-            } else {
-                table_html += "<td" + cellAttr + ">" + content + "</td>";
-            }
-        }
-        if (first) {
-            first = false;
+            // The browsers have a grey header, centred cells and text in the middle: the program does not
+            const std::string bgColor = get_cell_bg_color(style, row, col);
+            if (not bgColor.empty()) cellStyle += "background-color: " + bgColor + "; ";
+            else if (0u == row) cellStyle += "background-color: transparent; ";
+            cellStyle += "text-align: " + get_cell_halign(style, row, col) + "; ";
+            cellStyle += "vertical-align: " + get_cell_valign(style, row, col) + "; ";
+            if (not get_cell_wrap(style, row, col, CtConfig::tableLineWrapping)) cellStyle += "white-space: nowrap; ";
+            const CtString tag = 0u == row ? "th" : "td";
+            table_html += "<" + tag + " style=\"" + cellStyle + "\">" + content + "</" + tag + ">";
         }
         table_html += "</tr>";
     }
-    table_html += "</table>";
-    return table_html;
-}
-
-CtString CtExport2Html::_html_get_from_code_buffer(const CtTextBufferPtr& code_buffer,
-                                                        int sel_start,
-                                                        int sel_end,
-                                                        const std::string& syntax_highlighting,
-                                                        const bool from_selection/*=false*/)
-{
-    CtTextIter curr_iter = sel_start >= 0 ? code_buffer->get_iter_at_offset(sel_start) : code_buffer->begin();
-    CtTextIter end_iter = sel_end >= 0 ? code_buffer->get_iter_at_offset(sel_end) : code_buffer->end();
-
-    _pCtMainWin->apply_syntax_highlighting(code_buffer, syntax_highlighting, false/*forceReApply*/);
-    gtk_source_buffer_ensure_highlight(GTK_SOURCE_BUFFER(code_buffer->gobj()), curr_iter.gobj(), end_iter.gobj());
-
-    CtString html_text;
-    CtString former_tag_str = CtConst::COLOR_48_BLACK;
-    bool span_opened = false;
-    for (;;) {
-        std::vector<CtTextTagPtr> curr_tags = curr_iter.get_tags();
-        if (curr_tags.size() > 0) {
-            CtString curr_tag_str{CtConst::COLOR_48_BLACK};
-            int font_weight = curr_tags[0]->property_weight().get_value();
-            for (auto& curr_tag : curr_tags) {
-                if (curr_tag->property_foreground_set()) {
-                    CtString tmpTagStr = curr_tag->property_foreground_rgba().get_value().to_string();
-                    if (tmpTagStr != curr_tag_str) {
-                        curr_tag_str = tmpTagStr;
-                        font_weight = curr_tag->property_weight().get_value();
-                        break;
-                    }
-                }
-            }
-            if (curr_tag_str == CtConst::COLOR_48_BLACK) {
-                if (former_tag_str != curr_tag_str) {
-                    former_tag_str = curr_tag_str;
-                    // end of tag
-                    html_text += "</span>";
-                    span_opened = false;
-                }
-            }
-            else {
-                if (former_tag_str != curr_tag_str) {
-                    former_tag_str = curr_tag_str;
-                    if (span_opened) html_text += "</span>";
-                    // start of tag
-                    CtString color = CtRgbUtil::rgb_to_no_white(curr_tag_str);
-                    color = CtRgbUtil::get_rgb24str_from_str_any(color);
-                    html_text += "<span style=\"color:" + color + ";font-weight:" + std::to_string(font_weight) + "\">";
-                    span_opened = true;
-                }
-            }
-        }
-        else if (span_opened) {
-            span_opened = false;
-            former_tag_str = CtConst::COLOR_48_BLACK;
-            html_text += "</span>";
-        }
-        CtString sym = str::xml_escape(CtString(1, curr_iter.get_char()));
-        html_text += sym;
-        if (not curr_iter.forward_char() || (sel_end >= 0 && curr_iter.get_offset() >= sel_end)) {
-            if (span_opened) html_text += "</span>";
-            break;
-        }
-    }
-
-    html_text = str::replace(html_text, CtConst::CHAR_NEWLINE, "<br />");
-    if (from_selection) html_text = "<pre style=\"display:inline;\">" + html_text + "</pre>";
-    else html_text = "<pre>" + html_text + "</pre>";
-    //ctlog::debug("{}", html_text);
-    return html_text;
-}
-
-void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
-                                                  int sel_start,
-                                                  int sel_end,
-                                                  std::vector<CtString>& out_slots,
-                                                  std::vector<CtAnchoredWidget*>& out_widgets,
-                                                  const bool single_file)
-{
-    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
-    if (not pTextBuffer) {
-        throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
-    }
-    auto widgets = tree_iter.get_anchored_widgets(sel_start, sel_end);
-    out_widgets = std::vector<CtAnchoredWidget*>(widgets.begin(), widgets.end()); // copy from list to vector
-
-    out_slots.clear();
-    int start_offset = sel_start == -1 ? 0 : sel_start;
-    for (auto widget : out_widgets) {
-        int end_offset = widget->getOffset();
-        out_slots.push_back(html_process_slot(_pCtConfig, _pCtMainWin, start_offset, end_offset, pTextBuffer, single_file));
-        start_offset = end_offset;
-    }
-    if (sel_end == -1) {
-        out_slots.push_back(html_process_slot(_pCtConfig, _pCtMainWin, start_offset, -1, pTextBuffer, single_file));
-    }
-    else {
-        out_slots.push_back(html_process_slot(_pCtConfig, _pCtMainWin, start_offset, sel_end, pTextBuffer, single_file));
-    }
+    return table_html + "</table>";
 }
 
 /*static*/int CtExport2Html::_html_process_list_info_change(CtString& curr_html_text,
@@ -1013,7 +519,7 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
     };
     if (/*FROM*/CtListType::None == pListInfoFrom->type) {
         if (/*TO*/CtListType::None == pListInfoTo->type) {
-            ctlog::debug("?? unexp None to None");
+            ctlog::debug("list change from none to none");
         }
         else if (/*TO*/CtListType::Number == pListInfoTo->type) {
             f_increase_level_ol();
@@ -1117,11 +623,11 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
 }
 
 /*static*/CtString CtExport2Html::html_process_slot(const CtConfig* const pCtConfig,
-                                                         CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
-                                                         int start_offset,
-                                                         int end_offset,
-                                                         CtTextBufferPtr curr_buffer,
-                                                         const bool single_file)
+                                                    CtMainWin* const pCtMainWin,
+                                                    const int start_offset,
+                                                    const int end_offset,
+                                                    const CtTextBufferPtr& curr_buffer,
+                                                    const bool single_file)
 {
     CtString curr_html_text;
     CtListInfo curr_list_info;
@@ -1131,11 +637,8 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
                                                          CtCurrAttributesMap& curr_attributes,
                                                          CtListInfo* pCurrListInfo)
     {
-        //ctlog::debug("'{}' t={} s={} l={} c={} n={}", start_iter.get_text(curr_iter), static_cast<int>(pCurrListInfo->type),
-        //    pCurrListInfo->startoffs, pCurrListInfo->level, pCurrListInfo->count_nl, pCurrListInfo->num_seq);
         CtString list_html_tags;
         const int forward_start = _html_process_list_info_change(list_html_tags, nested_list_types, &curr_list_info, pCurrListInfo);
-        //ctlog::debug("fw={} +'{}'", forward_start, list_html_tags.raw());
         if (list_html_tags.size() > 0) curr_html_text += list_html_tags;
         if (forward_start > 0) {
             while ('\n' == start_iter.get_char()) {
@@ -1144,7 +647,6 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
             start_iter.forward_chars(forward_start);
         }
         const CtString html_slot = _html_text_serialize(pCtMainWin, start_iter, curr_iter, curr_attributes, single_file);
-        //ctlog::debug("slot({})='{}'", html_slot.size(), html_slot.raw());
         curr_html_text += html_slot;
     };
     CtTextIterUtil::generic_process_slot(pCtConfig, start_offset, end_offset, curr_buffer, f_html_serialise, true/*list_info*/);
@@ -1152,7 +654,7 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
     for (auto header : {CtConst::TAG_PROP_VAL_H1, CtConst::TAG_PROP_VAL_H2, CtConst::TAG_PROP_VAL_H3,
                         CtConst::TAG_PROP_VAL_H4, CtConst::TAG_PROP_VAL_H5, CtConst::TAG_PROP_VAL_H6})
     {
-        curr_html_text = str::replace(curr_html_text, ("</" + CtString{header} + "><" + CtString{header} + " >").c_str(), "");
+        curr_html_text = str::replace(curr_html_text, "</" + CtString{header} + "><" + CtString{header} + " >", CtString{});
     }
     CtListInfo list_info_none;
     (void)_html_process_list_info_change(curr_html_text, nested_list_types, &curr_list_info, &list_info_none);
@@ -1160,11 +662,11 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
     return curr_html_text;
 }
 
-/*static*/CtString CtExport2Html::_html_text_serialize(CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
-                                                            CtTextIter start_iter,
-                                                            CtTextIter end_iter,
-                                                            const CtCurrAttributesMap& curr_attributes,
-                                                            const bool single_file)
+/*static*/CtString CtExport2Html::_html_text_serialize(CtMainWin* const pCtMainWin,
+                                                       const CtTextIter& start_iter,
+                                                       const CtTextIter& end_iter,
+                                                       const CtCurrAttributesMap& curr_attributes,
+                                                       const bool single_file)
 {
     CtString html_attrs;
     bool superscript_active{false};
@@ -1273,7 +775,7 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
 
     // split by \n to support RTL lines
     CtString html_text;
-    std::vector<CtString> lines = str::split(start_iter.get_text(end_iter), "\n");
+    std::vector<CtString> lines = str::split(start_iter.get_buffer()->get_text(start_iter, end_iter), "\n");
     const size_t lastIdx = lines.size() - 1;
     for (size_t i = 0; i < lines.size(); ++i) {
         CtString tagged_text = str::xml_escape(lines[i]);
@@ -1312,43 +814,25 @@ void CtExport2Html::_html_get_from_treestore_node(CtTreeIter tree_iter,
     return html_text;
 }
 
-/*static*/std::string CtExport2Html::_get_href_from_link_prop_val(CtMainWin* const pCtMainWin,
-                                                                  const CtString& link_prop_val,
-                                                                  const bool single_file)
+/*static*/std::string CtExport2Html::_get_href_from_link_prop_val(CtMainWin* const pCtMainWin, const CtString& link_prop_val, const bool single_file)
 {
-    CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(link_prop_val);
-    if (CtLinkType::None == link_entry.type) {
-        return "";
-    }
-
-    std::string href;
-    if (CtLinkType::Webs == link_entry.type) {
-        href = link_entry.webs;
-    }
-    else if (CtLinkType::File == link_entry.type) {
-        href = "file://" + link_process_filepath(link_entry.file, pCtMainWin->get_ct_storage()->get_file_path().parent_path().string(), true/*forHtml*/);
-    }
-    else if (CtLinkType::Fold == link_entry.type) {
-        href = "file://" + link_process_folderpath(link_entry.fold, pCtMainWin->get_ct_storage()->get_file_path().parent_path().string(), true/*forHtml*/);
-    }
-    else if (CtLinkType::Node == link_entry.type) {
-        CtTreeIter node = pCtMainWin->get_tree_store().get_node_from_node_id(link_entry.node_id);
-        if (node) {
-            href = _get_html_filename(node);
-            if (not link_entry.anch.empty()) {
-                if (single_file) {
-                    href = "#" + link_entry.anch;
-                }
-                else {
-                    href += "#" + link_entry.anch;
-                }
-            }
-            else if (single_file) {
-                href = "#" + href; // we use the name of the multi file html file as a single file anchor name
-            }
+    const CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(link_prop_val);
+    const auto f_doc_dir = [pCtMainWin]() { return pCtMainWin->get_ct_storage()->get_file_path().parent_path().string(); };
+    switch (link_entry.type) {
+        case CtLinkType::Webs: return link_entry.webs;
+        case CtLinkType::File: return "file://" + link_process_filepath(link_entry.file, f_doc_dir(), true/*forHtml*/);
+        case CtLinkType::Fold: return "file://" + link_process_folderpath(link_entry.fold, f_doc_dir(), true/*forHtml*/);
+        case CtLinkType::Node: {
+            const CtTreeIter node = pCtMainWin->get_tree_store().get_node_from_node_id(link_entry.node_id);
+            if (not node) return "";
+            const std::string file_name = _get_html_filename(node);
+            const std::string anchor = link_entry.anch;
+            // in a single file the name of the file of a page is an anchor
+            if (single_file) return "#" + (anchor.empty() ? file_name : anchor);
+            return anchor.empty() ? file_name : file_name + "#" + anchor;
         }
+        default: return "";
     }
-    return href;
 }
 
 std::string CtExport2Html::link_process_filepath(const std::string& filepath_raw, const std::string& relative_to, const bool forHtml)
@@ -1369,18 +853,10 @@ std::string CtExport2Html::link_process_folderpath(const std::string& folderpath
     return forHtml ? folderpath.string_unix() : folderpath.string();
 }
 
-// Returns the style attribute(s) according to the alignment
-CtString CtExport2Html::_get_object_alignment_string(CtString alignment)
-{
-    if (alignment == CtConst::TAG_PROP_VAL_CENTER) return "margin-left:auto;margin-right:auto";
-    if (alignment == CtConst::TAG_PROP_VAL_RIGHT) return "margin-left:auto";
-    return "display:inline-table";
-}
-
 // Get the HTML page filename given the tree iter
-/*static*/CtString CtExport2Html::_get_html_filename(CtTreeIter tree_iter)
+/*static*/CtString CtExport2Html::_get_html_filename(const CtTreeIter& tree_iter)
 {
-    CtString name = CtMiscUtil::get_node_hierarchical_name(tree_iter, "--"/*separator*/,
+    const CtString name = CtMiscUtil::get_node_hierarchical_name(tree_iter, "--"/*separator*/,
         true/*for_filename*/, true/*root_to_leaf*/, true/*trail_node_id*/, ".html"/*trailer*/);
     return str::replace(name, "#", "~");
 }

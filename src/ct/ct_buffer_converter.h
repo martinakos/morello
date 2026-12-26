@@ -24,6 +24,7 @@
 
 #include "ct_node_content.h"
 #include "ct_text_buffer.h"
+#include <vector>
 
 // The text, its attributes and its objects, from start to end (-1 is the end of the text)
 CtNodeContent buildContentFromBuffer(const CtTextBufferPtr& buffer, int start = 0, int end = -1);
@@ -37,3 +38,10 @@ void buildBufferFromCell(const CtCellContent& cell, const CtTextBufferPtr& buffe
 
 // Inserts one object
 CtChildAnchorPtr insertObject(const CtTextBufferPtr& buffer, const CtTextIter& pos, const CtWidgetDesc& desc);
+
+// Inserts a content, for example a pasted one, and returns the position after it.
+// The last characters of it do not give their format to what comes next
+int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent& content);
+
+// The objects from start to end (-1 is the end of the text), with their offsets in the text
+std::vector<CtWidgetDesc> get_objects(const CtTextBufferPtr& buffer, int start = 0, int end = -1);

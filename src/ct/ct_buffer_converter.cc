@@ -68,11 +68,20 @@ void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr&
     QTextCursor batch{buffer->document()};
     batch.beginEditBlock();
     buffer->erase(buffer->begin(), buffer->end());
+    (void)insertContent(buffer, 0, content);
+    batch.endEditBlock();
+}
+
+int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent& content)
+{
+    if (not buffer) return offset;
+    QTextCursor batch{buffer->document()};
+    batch.beginEditBlock();
     const auto& elements = content.getElements();
     std::map<std::string, std::string> before;
     for (auto it = elements.begin(); it != elements.end(); ++it) {
         if (it->isTextSpan()) {
-            buffer->insert_with_attributes(buffer->end(), it->textSpan.text, it->textSpan.attributes);
+            offset = buffer->insert_with_attributes(buffer->get_iter_at_offset(offset), it->textSpan.text, it->textSpan.attributes).get_offset();
             before = it->textSpan.attributes;
         }
         else if (it->isWidget()) {
@@ -80,10 +89,22 @@ void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr&
             const auto next = std::find_if(it, elements.end(), [](const CtContentElement& elem) { return elem.isTextSpan(); });
             const std::map<std::string, std::string> attributes = object_attributes(it->widget,
                 next == elements.end() ? std::map<std::string, std::string>{} : common_attributes(before, next->textSpan.attributes));
-            buffer->create_child_anchor(buffer->end(), it->widget, &attributes);
+            (void)buffer->create_child_anchor(buffer->get_iter_at_offset(offset), it->widget, &attributes);
+            ++offset;
         }
     }
     batch.endEditBlock();
+    return offset;
+}
+
+std::vector<CtWidgetDesc> get_objects(const CtTextBufferPtr& buffer, const int start/*= 0*/, const int end/*= -1*/)
+{
+    std::vector<CtWidgetDesc> objects;
+    if (not buffer) return objects;
+    buffer->for_each_run(start, end, [&objects](const int offset, const CtString& /*text*/, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
+        if (pAnchor) objects.push_back(object_desc(pAnchor, offset, attributes));
+    });
+    return objects;
 }
 
 CtNodeContent buildContentFromBuffer(const CtTextBufferPtr& buffer, const int start/*= 0*/, const int end/*= -1*/)

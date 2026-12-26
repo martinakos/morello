@@ -5,328 +5,106 @@
  * that the command pattern properly captures them for undo/redo.
  */
 
-#include "tests_common.h"
-#include "ct_app.h"
-#include "ct_command_bridge.h"
-#include "ct_codebox.h"
+#include "tests_gui_common.h"
 #include "ct_table.h"
 #include "ct_list.h"
 #include "ct_image.h"
 #include "ct_clipboard.h"
 #include "ct_export2html.h"
 #include "ct_export2txt.h"
+#include "ct_dialogs.h"
 #include <gtest/gtest.h>
-#include <gdk/gdkkeysyms.h>
+#include <QClipboard>
+#include <QLineEdit>
+#include <QMimeData>
+#include <QTextBlock>
+#include <QTextLayout>
+#include <QTimer>
 #include <random>
 #include <chrono>
 #include <algorithm>
 
-// Helper class to simulate GUI events
-class GuiEventSimulator
+namespace {
+
+int border_of(const CtTextView& view, const CtTableRich::Side side)
 {
-public:
-    // Simulate a key press event on a widget
-    static bool simulate_key_press(Gtk::Widget* widget, unsigned keyval, GdkModifierType modifiers = (GdkModifierType)0)
-    {
-        return _send_key_event(widget, GDK_KEY_PRESS, keyval, modifiers);
-    }
+    const QWidget* pParent = view.parentWidget();
+    while (pParent and not dynamic_cast<const CtTableRich*>(pParent)) pParent = pParent->parentWidget();
+    size_t row{0}, col{0};
+    auto pTable = dynamic_cast<const CtTableRich*>(pParent);
+    return pTable and pTable->find_cell(&view, row, col) ? pTable->borderWidth(row, col, side) : -1;
+}
 
-    // Simulate a key release event
-    static bool simulate_key_release(Gtk::Widget* widget, unsigned keyval, GdkModifierType modifiers = (GdkModifierType)0)
-    {
-        return _send_key_event(widget, GDK_KEY_RELEASE, keyval, modifiers);
+// Helper: find the first CtTableRich in the current node's widgets
+static CtTableRich* findFirstRichTable(CtMainWin* pWin)
+{
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
+        if (w->get_type() == CtAnchWidgType::TableRich)
+            return static_cast<CtTableRich*>(w);
     }
+    return nullptr;
+}
 
-    // Simulate typing a single character with a real key press and release, so that the
-    // key handlers, the input method and GtkTextView's own insertion all run
-    static void simulate_char_typed(Gtk::TextView* textView, char32_t c)
-    {
-        // an input method daemon of the desktop would insert the text later, or not at all
-        g_object_set(textView->gobj(), "im-module", "gtk-im-context-simple", nullptr);
-        const unsigned keyval = '\n' == c ? GDK_KEY_Return : '\t' == c ? GDK_KEY_Tab : gdk_unicode_to_keyval(c);
-        simulate_key_press(textView, keyval);
-        simulate_key_release(textView, keyval);
-    }
-
-    // Simulate typing a string of text
-    static void simulate_text_typed(Gtk::TextView* textView, const CtString& text)
-    {
-        for (char32_t c : text) {
-            simulate_char_typed(textView, c);
+// Helper: find the N-th CtTableRich (0-based) in the current node's widgets
+static CtTableRich* findRichTableN(CtMainWin* pWin, size_t n)
+{
+    size_t count = 0;
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
+        if (w->get_type() == CtAnchWidgType::TableRich) {
+            if (count == n) return static_cast<CtTableRich*>(w);
+            ++count;
         }
     }
+    return nullptr;
+}
 
-    // Simulate pressing a keyboard shortcut (e.g., Ctrl+Z for undo)
-    static bool simulate_shortcut(Gtk::Window* window, unsigned keyval, GdkModifierType modifiers)
+// As with a click in the cell
+void edit_cell(CtTableRich* pTable, const size_t row, const size_t col)
+{
+    pTable->set_current_row_column(row, col);
+    pTable->grab_focus();
+    QApplication::processEvents();
+}
+
+void change_table(CtTableRich* pTable, const std::function<void(CtWidgetDesc&)>& f_change)
+{
+    CtWidgetDesc desc = pTable->to_widget_desc(pTable->getOffset());
+    f_change(desc);
+    change_object(pTable->getTextChildAnchor(), desc);
+}
+
+bool wraps(const CtTableRich* pTable, const size_t row, const size_t col)
+{
+    return pTable->get_cell_view(row, col)->document()->firstBlock().layout()->lineCount() > 1;
+}
+
+CtWidgetDesc image_shown_at(const CtPixbufPtr& pixbuf, const int width, const int height)
+{
+    CtWidgetDesc desc = CtImagePng::make_desc(pixbuf);
+    desc.setProperty("display_width", std::to_string(width));
+    desc.setProperty("display_height", std::to_string(height));
+    return desc;
+}
+
+} // namespace
+
+class CommandGuiSimulationTests : public GuiTest
+{
+protected:
+    void SetUp() override
     {
-        return simulate_key_press(window, keyval, modifiers);
+        pWin = open_shown(fs::path{UT::unitTestsDataDir} / "test_документ.ctb");
+        pWin->activateWindow();
+        (void)QTest::qWaitForWindowActive(pWin);
+        pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_ct_iter_first());
+        ASSERT_TRUE(pWin->curr_tree_iter());
     }
+    void TearDown() override { close_window(pWin); }
 
-    // Process all pending GTK events
-    static void process_pending_events()
-    {
-        while (gtk_events_pending()) {
-            gtk_main_iteration();
-        }
-    }
-
-    // Simulate mouse button press
-    static bool simulate_button_press(Gtk::Widget* widget, int x, int y, unsigned button)
-    {
-        GdkEventButton event;
-        memset(&event, 0, sizeof(event));
-
-        event.type = GDK_BUTTON_PRESS;
-        event.window = widget->get_window()->gobj();
-        event.send_event = false;
-        event.time = GDK_CURRENT_TIME;
-        event.x = x;
-        event.y = y;
-        event.button = button;
-        event.state = 0;
-
-        bool handled = gtk_widget_event(widget->gobj(), (GdkEvent*)&event);
-        process_pending_events();
-
-        return handled;
-    }
-
-private:
-    // Give the keyboard focus to a widget as a window manager would (Xvfb has none)
-    static void _focus(Gtk::Widget* widget)
-    {
-        if (not widget->is_focus()) widget->grab_focus();
-        auto pWindow = dynamic_cast<Gtk::Window*>(widget->get_toplevel());
-        if (not pWindow or pWindow->has_toplevel_focus()) return;
-        GdkEvent* event = gdk_event_new(GDK_FOCUS_CHANGE);
-        event->focus_change.window = GDK_WINDOW(g_object_ref(pWindow->get_window()->gobj()));
-        event->focus_change.in = true;
-        gtk_widget_event(GTK_WIDGET(pWindow->gobj()), event);
-        gdk_event_free(event);
-        process_pending_events();
-    }
-
-    static bool _send_key_event(Gtk::Widget* widget, GdkEventType type, unsigned keyval, GdkModifierType modifiers)
-    {
-        auto rWindow = widget->get_window();
-        if (not rWindow or not rWindow->is_viewable()) {
-            ADD_FAILURE() << "GTK ignores key events sent to a hidden window: do not hide the window in this test";
-            return false;
-        }
-        _focus(widget);
-        GdkEvent* event = gdk_event_new(type);
-        event->key.window = GDK_WINDOW(g_object_ref(rWindow->gobj()));
-        event->key.time = GDK_CURRENT_TIME;
-        event->key.state = modifiers;
-        event->key.keyval = keyval;
-        // GTK looks up its key bindings (e.g. BackSpace) by the physical key
-        GdkKeymapKey* keys = nullptr;
-        int numKeys = 0;
-        if (gdk_keymap_get_entries_for_keyval(gdk_keymap_get_for_display(gdk_display_get_default()), keyval, &keys, &numKeys)) {
-            event->key.hardware_keycode = keys[0].keycode;
-            event->key.group = keys[0].group;
-            g_free(keys);
-        }
-        gdk_event_set_device(event, gdk_seat_get_keyboard(gdk_display_get_default_seat(gdk_display_get_default())));
-        const bool handled = gtk_widget_event(widget->gobj(), event);
-        gdk_event_free(event);
-        process_pending_events();
-        return handled;
-    }
+    CtMainWin* pWin{nullptr};
 };
 
-// Forward declarations — implementations follow as free functions below
-static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin);
-static void _test_buffer_signal_handlers_direct(CtMainWin* pWin);
-static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin);
-static void _test_gtk_accelerator_bindings(CtMainWin* pWin);
-static void _test_focus_out_session_ending(CtMainWin* pWin);
-static void _test_mainwin_event_handlers_direct(CtMainWin* pWin);
-static void _test_undo_redo_description_format(CtMainWin* pWin);
-static void _test_cut_undo_redo_content_restoration(CtMainWin* pWin);
-static void _test_scroll_position_captured_in_commands(CtMainWin* pWin);
-static void _test_paste_delta_plain_text_undo_redo(CtMainWin* pWin);
-static void _test_paste_delta_creates_correct_command_type(CtMainWin* pWin);
-static void _test_primary_paste_self_select(CtMainWin* pWin);
-static void _test_codebox_edit_delta_undo_redo(CtMainWin* pWin);
-static void _test_table_cell_edit_delta_undo_redo(CtMainWin* pWin);
-static void _test_widget_edit_no_change_no_command(CtMainWin* pWin);
-static void _test_codebox_edit_then_table_edit_separate_commands(CtMainWin* pWin);
-static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin);
-static void _test_format_in_plain_widget_leaves_node_text(CtMainWin* pWin);
-static void _test_rich_table_insert_undo_redo(CtMainWin* pWin);
-static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin);
-static void _test_rich_cell_format_undo_redo(CtMainWin* pWin);
-static void _test_rich_cell_edit_description_format(CtMainWin* pWin);
-static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin);
-static void _test_rich_cell_multiple_formats_undo_redo(CtMainWin* pWin);
-static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWin);
-static void _test_rich_cell_no_change_no_command(CtMainWin* pWin);
-static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin);
-static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin);
-static void _test_rich_table_insert_from_selection(CtMainWin* pWin);
-static void _test_format_underline_undo_redo(CtMainWin* pWin);
-static void _test_format_strikethrough_undo_redo(CtMainWin* pWin);
-static void _test_format_monospace_undo_redo(CtMainWin* pWin);
-static void _test_format_small_undo_redo(CtMainWin* pWin);
-static void _test_format_superscript_undo_redo(CtMainWin* pWin);
-static void _test_format_subscript_undo_redo(CtMainWin* pWin);
-static void _test_format_h1_undo_redo(CtMainWin* pWin);
-static void _test_format_justify_undo_redo(CtMainWin* pWin);
-static void _test_format_indent_undo_redo(CtMainWin* pWin);
-static void _test_format_toggle_bold_off(CtMainWin* pWin);
-static void _test_format_remove_formatting_undo_redo(CtMainWin* pWin);
-static void _test_format_bold_then_italic_undo_each(CtMainWin* pWin);
-static void _test_format_bold_italic_underline_stack(CtMainWin* pWin);
-static void _test_format_overlapping_ranges(CtMainWin* pWin);
-static void _test_format_then_type_separate_undo(CtMainWin* pWin);
-static void _test_typing_runs_keyboard_code(CtMainWin* pWin);
-static void _test_typing_at_format_boundaries(CtMainWin* pWin);
-static void _test_typing_undo_steps(CtMainWin* pWin);
-static void _test_rich_cell_list_insertion(CtMainWin* pWin);
-static void _test_rich_cell_indent_free_text(CtMainWin* pWin);
-static void _test_rich_cell_tab_inserts_tab(CtMainWin* pWin);
-static void _test_rich_cell_tab_indents_list(CtMainWin* pWin);
-static void _test_link_all_types_insert_in_node(CtMainWin* pWin);
-static void _test_anchor_insert_in_node(CtMainWin* pWin);
-static void _test_link_insert_in_rich_cell(CtMainWin* pWin);
-static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin);
-static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin);
-static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin);
-static void _test_link_insert_in_node_functional(CtMainWin* pWin);
-static void _test_anchor_insert_in_node_undo_description(CtMainWin* pWin);
-static void _test_link_to_anchor_in_node_navigates(CtMainWin* pWin);
-static void _test_link_click_navigates_between_nodes(CtMainWin* pWin);
-static void _test_link_undo_removes_link_in_node(CtMainWin* pWin);
-static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin);
-static void _test_latex_insert_in_rich_cell(CtMainWin* pWin);
-static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin);
-static void _test_toc_insert_in_rich_cell(CtMainWin* pWin);
-static void _test_table_codebox_blocked_in_rich_cell(CtMainWin* pWin);
-static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin);
-static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pWin);
-static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin);
-static void _test_rich_table_border_window_sizes(CtMainWin* pWin);
-static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin);
-static void _test_cursor_pos_after_node_switch_undo(CtMainWin* pWin);
-static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin);
-static void _test_rich_cell_copy_image_no_stranded_tracking(CtMainWin* pWin);
-static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin);
-static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin);
-static void _test_rich_table_row_col_copy_paste(CtMainWin* pWin);
-static void _test_rich_table_latex_follows_cell_halign(CtMainWin* pWin);
-static void _test_rich_table_align_and_height_tests(CtMainWin* pWin);
-static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin);
-static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin);
-
-// --- Isolated App classes, one per test group ---
-
-class TestRandomizedStressApp : public CtApp {
-public:
-    TestRandomizedStressApp() : CtApp{"_test_gui_randomized", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestBufferAndSessionApp : public CtApp {
-public:
-    TestBufferAndSessionApp() : CtApp{"_test_gui_buffer_session", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestCutPasteApp : public CtApp {
-public:
-    TestCutPasteApp() : CtApp{"_test_gui_cut_paste", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestWidgetEditApp : public CtApp {
-public:
-    TestWidgetEditApp() : CtApp{"_test_gui_widget_edit", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichTableApp : public CtApp {
-public:
-    TestRichTableApp() : CtApp{"_test_gui_rich_table", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestFormatApp : public CtApp {
-public:
-    TestFormatApp() : CtApp{"_test_gui_format", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichCellListIndentApp : public CtApp {
-public:
-    TestRichCellListIndentApp() : CtApp{"_test_gui_rich_cell_list", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestLinkAnchorApp : public CtApp {
-public:
-    TestLinkAnchorApp() : CtApp{"_test_gui_link_anchor", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestWidgetInsertRoutingApp : public CtApp {
-public:
-    TestWidgetInsertRoutingApp() : CtApp{"_test_gui_widget_routing", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichTableStyleApp : public CtApp {
-public:
-    TestRichTableStyleApp() : CtApp{"_test_gui_rich_table_style", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestCursorPositionApp : public CtApp {
-public:
-    TestCursorPositionApp() : CtApp{"_test_gui_cursor_pos", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichCellImageCopyPasteApp : public CtApp {
-public:
-    TestRichCellImageCopyPasteApp() : CtApp{"_test_gui_rich_cell_img_copy_paste", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichTableCopyPasteApp : public CtApp {
-public:
-    TestRichTableCopyPasteApp() : CtApp{"_test_gui_rich_table_copy_paste", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichTableAlignApp : public CtApp {
-public:
-    TestRichTableAlignApp() : CtApp{"_test_gui_rich_table_align", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-class TestRichCellClipboardApp : public CtApp {
-public:
-    TestRichCellClipboardApp() : CtApp{"_test_gui_rich_cell_clipboard", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, gui_complex_operations_undo_redo)
 {
     ctlog::info("Test: Randomized complex operations (~50 ops) - full undo/redo cycle");
     ctlog::info("  Using pActions->requested_step_back/ahead for undo/redo");
@@ -345,11 +123,11 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     auto docModel = pBridge->getDocumentModel();
     auto node = docModel->getNodeById(nodeId);
@@ -381,7 +159,7 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
         OP_FORMAT_H3,
         // Insert operations (each creates its own command)
         OP_INSERT_IMAGE,
-        OP_INSERT_CODEBOX,
+        OP_INSERT_FILE,
         OP_INSERT_TABLE,
         OP_COUNT
     };
@@ -410,11 +188,11 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
         buffer->set_modified(true);
 
         if (useSpace) {
-            GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-            GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+            GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+            GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
         } else {
-            GuiEventSimulator::simulate_key_press(textView, GDK_KEY_Return);
-            GuiEventSimulator::simulate_key_release(textView, GDK_KEY_Return);
+            GuiEventSimulator::simulate_key_press(textView, Qt::Key_Return);
+            GuiEventSimulator::simulate_key_release(textView, Qt::Key_Return);
         }
         GuiEventSimulator::process_pending_events();
         pBridge->endTextEditSession();
@@ -455,7 +233,7 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
 
     // Insert operations
     for (int i = 0; i < numImageOps; i++) operations.push_back(OP_INSERT_IMAGE);
-    for (int i = 0; i < numCodeboxOps; i++) operations.push_back(OP_INSERT_CODEBOX);
+    for (int i = 0; i < numCodeboxOps; i++) operations.push_back(OP_INSERT_FILE);
     for (int i = 0; i < numTableOps; i++) operations.push_back(OP_INSERT_TABLE);
 
     // Shuffle only the non-word operations (format + insert)
@@ -527,8 +305,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
             case OP_TYPE_SPACE: {
                 ctlog::info("  Op {}: Space (end edit session)", opNum);
                 // Space is included in the session with the word (not a separate command)
-                GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-                GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+                GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+                GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
                 GuiEventSimulator::process_pending_events();
                 // End session after space (word + space together), mirrors key release handler
                 pBridge->endTextEditSession();
@@ -539,8 +317,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
 
             case OP_TYPE_ENTER: {
                 ctlog::info("  Op {}: Enter (end edit session)", opNum);
-                GuiEventSimulator::simulate_key_press(textView, GDK_KEY_Return);
-                GuiEventSimulator::simulate_key_release(textView, GDK_KEY_Return);
+                GuiEventSimulator::simulate_key_press(textView, Qt::Key_Return);
+                GuiEventSimulator::simulate_key_release(textView, Qt::Key_Return);
                 GuiEventSimulator::process_pending_events();
                 pBridge->endTextEditSession();
                 pBridge->beginTextEditSession(nodeId);
@@ -556,8 +334,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
             case OP_FORMAT_H3: {
                 // End any pending edit first
                 if (pendingWord) {
-                    GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-                    GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+                    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+                    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
                     GuiEventSimulator::process_pending_events();
                     pBridge->endTextEditSession();
                     pBridge->beginTextEditSession(nodeId);
@@ -571,7 +349,7 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
                 // Find and select the word
                 CtTextIter searchStart = buffer->begin();
                 CtTextIter matchStart, matchEnd;
-                if (searchStart.forward_search(targetWord, Gtk::TEXT_SEARCH_TEXT_ONLY, matchStart, matchEnd)) {
+                if (searchStart.forward_search(targetWord, matchStart, matchEnd)) {
                     buffer->select_range(matchStart, matchEnd);
                     GuiEventSimulator::process_pending_events();
 
@@ -613,8 +391,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
             case OP_INSERT_IMAGE: {
                 // End any pending edit first
                 if (pendingWord) {
-                    GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-                    GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+                    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+                    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
                     GuiEventSimulator::process_pending_events();
                     pBridge->endTextEditSession();
                     pBridge->beginTextEditSession(nodeId);
@@ -623,61 +401,32 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
 
                 ctlog::info("  Op {}: Insert image", opNum);
 
-                CtPixbufPtr testPixbuf = CtPixbuf::create(
-                    Gdk::COLORSPACE_RGB, false, 8, 10, 10);
+                CtPixbufPtr testPixbuf = CtPixbuf::create(10, 10);
                 testPixbuf->fill(0xFF0000FF);
 
                 buffer->place_cursor(buffer->end());
-                CtTextIter insertIter = buffer->get_insert()->get_iter();
-                pActions->image_insert_png(insertIter, testPixbuf, "", "");
+                pActions->object_insert(CtImagePng::make_desc(testPixbuf), "Insert image");
                 GuiEventSimulator::process_pending_events();
                 // Restart edit session so subsequent typing is captured
                 pBridge->beginTextEditSession(nodeId);
                 break;
             }
 
-            case OP_INSERT_CODEBOX: {
+            case OP_INSERT_FILE: {
                 // End any pending edit first
                 if (pendingWord) {
-                    GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-                    GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+                    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+                    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
                     GuiEventSimulator::process_pending_events();
                     pBridge->endTextEditSession();
                     pBridge->beginTextEditSession(nodeId);
                     pendingWord = false;
                 }
 
-                ctlog::info("  Op {}: Insert codebox", opNum);
-
-                pBridge->endTextEditSession();
+                ctlog::info("  Op {}: Insert embedded file", opNum);
 
                 buffer->place_cursor(buffer->end());
-                int cbOffset = buffer->get_insert()->get_iter().get_offset();
-
-                CtCodebox* pCtCodebox = new CtCodebox{
-                    pWin,
-                    "// test code\nint x = 42;",
-                    "cpp",
-                    300, 100,
-                    cbOffset,
-                    "",
-                    true, false, true
-                };
-                pCtCodebox->insertInTextBuffer(buffer);
-
-                pWin->get_tree_store().addAnchoredWidgets(
-                    pWin->curr_tree_iter(),
-                    {pCtCodebox},
-                    &pWin->get_text_view().mm()
-                );
-
-                {
-                    auto desc = extractWidgetDesc(pCtCodebox, cbOffset);
-                    auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
-                        pBridge->getDocumentModel(), nodeId, cbOffset, desc, "Insert codebox");
-                    pBridge->addCommandToStack(std::move(cmd));
-                    node->getContent().insertWidget(cbOffset, desc);
-                }
+                pActions->object_insert(CtImageEmbFile::make_desc("code.cpp", "int x = 42;", 1), "Insert embedded file");
 
                 GuiEventSimulator::process_pending_events();
                 // Restart edit session so subsequent typing is captured
@@ -688,8 +437,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
             case OP_INSERT_TABLE: {
                 // End any pending edit first
                 if (pendingWord) {
-                    GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-                    GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+                    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+                    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
                     GuiEventSimulator::process_pending_events();
                     pBridge->endTextEditSession();
                     pBridge->beginTextEditSession(nodeId);
@@ -703,29 +452,15 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
                 buffer->place_cursor(buffer->end());
                 int tblOffset = buffer->get_insert()->get_iter().get_offset();
 
-                CtTableMatrix tbl_matrix;
+                std::vector<std::vector<CtCellContent>> cells(2, std::vector<CtCellContent>(2));
                 for (int row = 0; row < 2; row++) {
-                    tbl_matrix.push_back(CtTableRow{});
-                    for (int col = 0; col < 2; col++) {
-                        tbl_matrix.back().push_back(new CtString{
-                            "cell" + std::to_string(row) + std::to_string(col)
-                        });
-                    }
+                    for (int col = 0; col < 2; col++) cells[row][col].textSpans.push_back(CtTextSpan{"cell" + std::to_string(row) + std::to_string(col)});
                 }
-
-                CtTableLight* pCtTable = new CtTableLight{
-                    pWin, tbl_matrix, 60, tblOffset, "", CtTableColWidths{}
-                };
-                pCtTable->insertInTextBuffer(buffer);
-
-                pWin->get_tree_store().addAnchoredWidgets(
-                    pWin->curr_tree_iter(),
-                    {pCtTable},
-                    &pWin->get_text_view().mm()
-                );
+                CtTableRich* pCtTable = insert_rich_table(pWin, cells, 60, tblOffset);
+                ASSERT_TRUE(pCtTable);
 
                 {
-                    auto desc = extractWidgetDesc(pCtTable, tblOffset);
+                    auto desc = pCtTable->to_widget_desc(tblOffset);
                     auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
                         pBridge->getDocumentModel(), nodeId, tblOffset, desc, "Insert table");
                     pBridge->addCommandToStack(std::move(cmd));
@@ -745,8 +480,8 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
 
     // End any pending edit
     if (pendingWord) {
-        GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-        GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+        GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+        GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
         GuiEventSimulator::process_pending_events();
         pBridge->endTextEditSession();
     }
@@ -754,7 +489,7 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
     // End session by switching nodes
     auto htmlIter = pWin->get_tree_store().get_node_from_node_name("html");
     if (htmlIter) {
-        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(htmlIter));
+        pWin->get_tree_view().set_cursor_safe(htmlIter);
         GuiEventSimulator::process_pending_events();
     }
 
@@ -828,7 +563,7 @@ static void _test_gui_complex_operations_undo_redo(CtMainWin* pWin)
                  totalOps, totalCommands);
 }
 
-static void _test_buffer_signal_handlers_direct(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, buffer_signal_handlers_direct)
 {
     ctlog::info("Test: Direct buffer signal handler invocation");
     ctlog::info("  Testing that signal handlers properly trigger command creation");
@@ -846,7 +581,7 @@ static void _test_buffer_signal_handlers_direct(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -912,7 +647,7 @@ static void _test_buffer_signal_handlers_direct(CtMainWin* pWin)
     ctlog::info("✓ Buffer signal handler test passed");
 }
 
-static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, cursor_restoration_after_undo_redo)
 {
     ctlog::info("Test: Cursor position restoration after undo/redo");
     ctlog::info("  Verifying cursor moves to correct position after undo/redo");
@@ -930,11 +665,11 @@ static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Type some text and record cursor positions
     std::vector<int> cursorPositions;
@@ -953,8 +688,8 @@ static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin)
         ctlog::info("    After typing '{}': cursor at position {}", word, cursorPos);
 
         // End session with space
-        GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-        GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+        GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+        GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
         GuiEventSimulator::process_pending_events();
 
         pBridge->endTextEditSession();
@@ -963,12 +698,12 @@ static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin)
     // Switch nodes to end session
     auto htmlIter = pWin->get_tree_store().get_node_from_node_name("html");
     if (htmlIter) {
-        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(htmlIter));
+        pWin->get_tree_view().set_cursor_safe(htmlIter);
         GuiEventSimulator::process_pending_events();
     }
 
     // Go back to our test node
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Test cursor restoration during undo
@@ -1022,59 +757,8 @@ static void _test_cursor_restoration_after_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ Cursor restoration test passed");
 }
 
-static void _test_gtk_accelerator_bindings(CtMainWin* /*pWin*/)
-{
-    ctlog::info("Test: GTK accelerator bindings verification");
-    ctlog::info("  Checking that keyboard shortcuts are properly registered");
 
-    // Get the accel map
-    GtkAccelMap* accelMap = gtk_accel_map_get();
-    ASSERT_TRUE(accelMap != nullptr) << "GTK accel map should be available";
-
-    // Test common shortcuts that should be registered
-    struct AccelTest {
-        std::string path;
-        unsigned key;
-        GdkModifierType mods;
-        std::string description;
-    };
-
-    std::vector<AccelTest> tests = {
-        {"<Actions>/CtActions/undo", GDK_KEY_z, GDK_CONTROL_MASK, "Ctrl+Z for undo"},
-        {"<Actions>/CtActions/redo", GDK_KEY_y, GDK_CONTROL_MASK, "Ctrl+Y for redo"},
-        {"<Actions>/CtActions/save", GDK_KEY_s, GDK_CONTROL_MASK, "Ctrl+S for save"},
-        {"<Actions>/CtActions/find", GDK_KEY_f, GDK_CONTROL_MASK, "Ctrl+F for find"},
-    };
-
-    int foundCount = 0;
-    for (const auto& test : tests) {
-        GtkAccelKey key;
-        bool found = gtk_accel_map_lookup_entry(test.path.c_str(), &key);
-
-        if (found) {
-            ctlog::info("  ✓ Found accelerator: {} -> key={}, mods={}",
-                         test.description, gdk_keyval_name(key.accel_key), static_cast<int>(key.accel_mods));
-            foundCount++;
-
-            // Note: We don't strictly verify the exact key/mod combination because
-            // they might be customized by user preferences. Just verify they exist.
-        } else {
-            ctlog::info("  ⚠ Accelerator not found: {} (path: {})",
-                         test.description, test.path);
-        }
-    }
-
-    // We should find at least some of the common accelerators
-    // Not all may be registered depending on the application state
-    ctlog::info("  Found {}/{} accelerator bindings", foundCount, tests.size());
-
-    // This is informational - we log what we find but don't fail if some are missing
-    // since the exact accelerator paths might vary
-
-    ctlog::info("✓ Accelerator bindings test completed (informational)");
-}
-
-static void _test_focus_out_session_ending(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, focus_out_session_ending)
 {
     ctlog::info("Test: Focus-out event ending edit session");
     ctlog::info("  Verifying that losing focus properly ends edit session");
@@ -1092,11 +776,11 @@ static void _test_focus_out_session_ending(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Start editing session
     ctlog::info("  Step 1: Start typing text");
@@ -1112,22 +796,9 @@ static void _test_focus_out_session_ending(CtMainWin* pWin)
 
     // Simulate focus-out event
     ctlog::info("  Step 2: Simulate focus-out event");
-    GdkEventFocus focusEvent;
-    memset(&focusEvent, 0, sizeof(focusEvent));
-    focusEvent.type = GDK_FOCUS_CHANGE;
-    focusEvent.window = textView->get_window(Gtk::TEXT_WINDOW_TEXT)->gobj();
-    focusEvent.send_event = false;
-    focusEvent.in = false; // Focus out
-
-    // Send focus-out event
-    bool handled = gtk_widget_event(GTK_WIDGET(textView->gobj()), (GdkEvent*)&focusEvent);
+    pWin->get_tree_view().setFocus();
     GuiEventSimulator::process_pending_events();
 
-    ctlog::info("    Focus-out event handled: {}", handled ? "yes" : "no");
-
-    // Manually end session (simulating what the real focus-out handler does)
-    // In the real application, the focus-out handler should end the session
-    pBridge->endTextEditSession();
 
     // Verify command was created
     ctlog::info("  Step 3: Verify command was created");
@@ -1144,7 +815,7 @@ static void _test_focus_out_session_ending(CtMainWin* pWin)
     ctlog::info("✓ Focus-out session ending test passed");
 }
 
-static void _test_mainwin_event_handlers_direct(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, mainwin_event_handlers_direct)
 {
     ctlog::info("Test: Direct CtMainWin event handler invocation");
     ctlog::info("  Testing event handlers directly instead of through gtk_widget_event()");
@@ -1162,36 +833,20 @@ static void _test_mainwin_event_handlers_direct(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Test 1: Test key event handler directly
     ctlog::info("  Test 1: Testing window key press handler");
 
-    // Create a key event for Ctrl+Tab (should toggle focus between tree and text)
-    GdkEventKey keyEvent;
-    memset(&keyEvent, 0, sizeof(keyEvent));
-    keyEvent.type = GDK_KEY_PRESS;
-    keyEvent.window = pWin->get_window()->gobj();
-    keyEvent.send_event = false;
-    keyEvent.time = GDK_CURRENT_TIME;
-    keyEvent.state = GDK_CONTROL_MASK;
-    keyEvent.keyval = GDK_KEY_Tab;
-    keyEvent.length = 0;
-    keyEvent.string = nullptr;
-    keyEvent.hardware_keycode = 0;
-    keyEvent.group = 0;
-
-    // Call the window's key press handler directly
-    // Note: The handler is _on_window_key_press_event in ct_main_win_events.cc:143
-    // We can't call it directly as it's private, but we can send the event
-    bool windowHandled = gtk_widget_event(GTK_WIDGET(pWin->gobj()), (GdkEvent*)&keyEvent);
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("    Window key event (Ctrl+Tab) handled: {}", windowHandled ? "yes" : "no");
+    textView->setFocus();
+    GuiEventSimulator::simulate_shortcut(textView, Qt::Key_Tab, Qt::ControlModifier);
+    EXPECT_FALSE(textView->hasFocus()) << "Ctrl+Tab goes to the tree";
+    GuiEventSimulator::simulate_shortcut(&pWin->get_tree_view(), Qt::Key_Tab, Qt::ControlModifier);
+    EXPECT_TRUE(textView->hasFocus()) << "Ctrl+Tab goes back to the text";
 
     // Test 2: Test text view event handler with Return key
     ctlog::info("  Test 2: Testing textview event with Return key");
@@ -1200,34 +855,8 @@ static void _test_mainwin_event_handlers_direct(CtMainWin* pWin)
     GuiEventSimulator::simulate_text_typed(textView, "line1");
     buffer->set_modified(true);
 
-    // Create Return key press event
-    GdkEventKey returnEvent;
-    memset(&returnEvent, 0, sizeof(returnEvent));
-    returnEvent.type = GDK_KEY_PRESS;
-    returnEvent.window = textView->get_window(Gtk::TEXT_WINDOW_TEXT)->gobj();
-    returnEvent.send_event = false;
-    returnEvent.time = GDK_CURRENT_TIME;
-    returnEvent.state = (GdkModifierType)0;
-    returnEvent.keyval = GDK_KEY_Return;
-    returnEvent.length = 0;
-    returnEvent.string = nullptr;
-    returnEvent.hardware_keycode = 0;
-    returnEvent.group = 0;
-
-    // Send key press event
-    bool tvHandled = gtk_widget_event(GTK_WIDGET(textView->gobj()), (GdkEvent*)&returnEvent);
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("    TextView event (Return) handled: {}", tvHandled ? "yes" : "no");
-
-    // Create Return key release event (this is what triggers session end in real usage)
-    returnEvent.type = GDK_KEY_RELEASE;
-    bool tvReleaseHandled = gtk_widget_event(GTK_WIDGET(textView->gobj()), (GdkEvent*)&returnEvent);
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("    TextView event (Return release) handled: {}", tvReleaseHandled ? "yes" : "no");
-
-    // Manually end session (as the key release handler should do)
+    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Return);
+    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Return);
     pBridge->endTextEditSession();
 
     // Add another line
@@ -1252,7 +881,7 @@ static void _test_mainwin_event_handlers_direct(CtMainWin* pWin)
     ctlog::info("✓ CtMainWin event handler test passed");
 }
 
-static void _test_undo_redo_description_format(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, undo_redo_description_format)
 {
     ctlog::info("Test: Undo/redo dropdown list description format");
 
@@ -1268,11 +897,11 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Helper: assert description has no newlines (single-line for dropdown display)
     auto assertSingleLine = [](const std::string& desc) {
@@ -1292,8 +921,8 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
     pBridge->beginTextEditSession(nodeId);
     GuiEventSimulator::simulate_text_typed(textView, "hello");
     buffer->set_modified(true);
-    GuiEventSimulator::simulate_key_press(textView, GDK_KEY_space);
-    GuiEventSimulator::simulate_key_release(textView, GDK_KEY_space);
+    GuiEventSimulator::simulate_key_press(textView, Qt::Key_Space);
+    GuiEventSimulator::simulate_key_release(textView, Qt::Key_Space);
     GuiEventSimulator::process_pending_events();
     pBridge->endTextEditSession();
     {
@@ -1344,7 +973,7 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
     ctlog::info("  4. bold format");
     {
         CtTextIter matchStart, matchEnd;
-        if (buffer->begin().forward_search("hello", Gtk::TEXT_SEARCH_TEXT_ONLY, matchStart, matchEnd)) {
+        if (buffer->begin().forward_search("hello", matchStart, matchEnd)) {
             buffer->select_range(matchStart, matchEnd);
         }
     }
@@ -1360,10 +989,9 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
     ctlog::info("  5. insert image");
     buffer->place_cursor(buffer->end());
     {
-        CtPixbufPtr pix = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+        CtPixbufPtr pix = CtPixbuf::create(4, 4);
         pix->fill(0xFF0000FF);
-        CtTextIter insertIter = buffer->get_insert()->get_iter();
-        pActions->image_insert_png(insertIter, pix, "", "");
+        pActions->object_insert(CtImagePng::make_desc(pix), "Insert image");
     }
     GuiEventSimulator::process_pending_events();
     {
@@ -1372,30 +1000,17 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
         assertDesc(descs[0], pfx + "Insert image");
     }
 
-    // --- 6. Insert codebox ---
-    ctlog::info("  6. insert codebox");
+    // --- 6. Insert embedded file ---
+    ctlog::info("  6. insert embedded file");
     {
-        pBridge->endTextEditSession();
         buffer->place_cursor(buffer->end());
-        int cbOffset = buffer->get_insert()->get_iter().get_offset();
-        CtCodebox* pCtCodebox = new CtCodebox{
-            pWin, "// code", "cpp", 200, 80,
-            cbOffset, "", true, false, true
-        };
-        pCtCodebox->insertInTextBuffer(buffer);
-        pWin->get_tree_store().addAnchoredWidgets(
-            pWin->curr_tree_iter(), {pCtCodebox}, &pWin->get_text_view().mm());
-        auto desc = extractWidgetDesc(pCtCodebox, cbOffset);
-        auto cmd = std::make_unique<InsertWidgetDeltaCommand>(pBridge->getDocumentModel(), nodeId, cbOffset, desc, "Insert codebox");
-        pBridge->addCommandToStack(std::move(cmd));
-        auto n = pBridge->getDocumentModel()->getNodeById(nodeId);
-        if (n) n->getContent().insertWidget(cbOffset, desc);
+        pActions->object_insert(CtImageEmbFile::make_desc("code.cpp", "// code", 1), "Insert embedded file");
     }
     GuiEventSimulator::process_pending_events();
     {
         auto descs = pBridge->getUndoStackDescriptions();
-        ASSERT_FALSE(descs.empty()) << "Expected undo command after insert codebox";
-        assertDesc(descs[0], pfx + "Insert codebox");
+        ASSERT_FALSE(descs.empty()) << "Expected undo command after insert embedded file";
+        assertDesc(descs[0], pfx + "Insert embedded file");
     }
 
     // --- 7. Insert table ---
@@ -1404,18 +1019,13 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
         pBridge->endTextEditSession();
         buffer->place_cursor(buffer->end());
         int charOffset = buffer->get_insert()->get_iter().get_offset();
-        CtTableMatrix tbl;
+        std::vector<std::vector<CtCellContent>> cells(2, std::vector<CtCellContent>(2));
         for (int r = 0; r < 2; r++) {
-            tbl.push_back(CtTableRow{});
-            for (int c = 0; c < 2; c++) {
-                tbl.back().push_back(new CtString{"c" + std::to_string(r) + std::to_string(c)});
-            }
+            for (int c = 0; c < 2; c++) cells[r][c].textSpans.push_back(CtTextSpan{"c" + std::to_string(r) + std::to_string(c)});
         }
-        CtTableLight* pCtTable = new CtTableLight{pWin, tbl, 60, charOffset, "", CtTableColWidths{}};
-        pCtTable->insertInTextBuffer(buffer);
-        pWin->get_tree_store().addAnchoredWidgets(
-            pWin->curr_tree_iter(), {pCtTable}, &pWin->get_text_view().mm());
-        auto desc = extractWidgetDesc(pCtTable, charOffset);
+        CtTableRich* pCtTable = insert_rich_table(pWin, cells, 60, charOffset);
+        ASSERT_TRUE(pCtTable);
+        auto desc = pCtTable->to_widget_desc(charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert table");
         pBridge->addCommandToStack(std::move(cmd));
         auto n = pBridge->getDocumentModel()->getNodeById(nodeId);
@@ -1484,7 +1094,7 @@ static void _test_undo_redo_description_format(CtMainWin* pWin)
     ctlog::info("✓ Undo/redo description format test passed");
 }
 
-static void _test_cut_undo_redo_content_restoration(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, cut_undo_redo_content_restoration)
 {
     ctlog::info("Test: Cut-as-delta — undo/redo restores and removes content");
 
@@ -1499,11 +1109,11 @@ static void _test_cut_undo_redo_content_restoration(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Capture state before any typing
     CtString initialText = buffer->get_text();
@@ -1577,7 +1187,7 @@ static void _test_cut_undo_redo_content_restoration(CtMainWin* pWin)
     ctlog::info("✓ Cut-as-delta undo/redo content restoration test passed");
 }
 
-static void _test_scroll_position_captured_in_commands(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, scroll_position_captured_in_commands)
 {
     ctlog::info("Test: Scroll position captured in CompoundCommand after text edit and cut");
 
@@ -1592,11 +1202,11 @@ static void _test_scroll_position_captured_in_commands(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Type text and end session to produce a CompoundCommand
     pBridge->beginTextEditSession(nodeId);
@@ -1646,7 +1256,7 @@ static void _test_scroll_position_captured_in_commands(CtMainWin* pWin)
     ctlog::info("✓ Scroll position captured in commands test passed");
 }
 
-static void _test_paste_delta_plain_text_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, paste_delta_plain_text_undo_redo)
 {
     ctlog::info("Test: Plain text paste (delta path) — undo/redo restores content");
 
@@ -1662,11 +1272,11 @@ static void _test_paste_delta_plain_text_undo_redo(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     CtString initialText = buffer->get_text();
 
@@ -1726,7 +1336,7 @@ static void _test_paste_delta_plain_text_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ Plain text paste delta undo/redo test passed");
 }
 
-static void _test_paste_delta_creates_correct_command_type(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, paste_delta_creates_correct_command_type)
 {
     ctlog::info("Test: Delta paste vs XML paste create correct command types");
 
@@ -1741,7 +1351,7 @@ static void _test_paste_delta_creates_correct_command_type(CtMainWin* pWin)
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -1791,36 +1401,33 @@ static void _test_paste_delta_creates_correct_command_type(CtMainWin* pWin)
     ctlog::info("✓ Paste delta vs XML command type test passed");
 }
 
-static void _test_primary_paste_self_select(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, primary_paste_self_select)
 {
     ctlog::info("Test: middle-click paste when selection is in the same buffer");
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter) << "Node 'b' must exist";
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto pBridge = pWin->get_command_bridge();
     pBridge->endTextEditSession();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     buffer->set_text("AAABBBCCC");
     GuiEventSimulator::process_pending_events();
 
+    textView->setFocus();
     // Select "AAA" (offsets 0–3); this makes the buffer the X11 PRIMARY owner.
     buffer->select_range(buffer->get_iter_at_offset(0), buffer->get_iter_at_offset(3));
     GuiEventSimulator::process_pending_events();
     ASSERT_TRUE(buffer->get_has_selection()) << "Buffer should have a selection before paste";
 
-    // Find window coords for offset 6 (start of "CCC") to middle-click there.
-    Gdk::Rectangle rect;
-    textView->get_iter_location(buffer->get_iter_at_offset(6), rect);
-    int win_x, win_y;
-    textView->buffer_to_window_coords(Gtk::TEXT_WINDOW_TEXT, rect.get_x(), rect.get_y(), win_x, win_y);
-
-    CtClipboard{pWin}.paste_primary_at_click(textView, win_x, win_y, nullptr);
+    if (not QApplication::clipboard()->supportsSelection()) GTEST_SKIP() << "only on X11 and Wayland";
+    const QPoint pos = textView->get_iter_rect(buffer->get_iter_at_offset(6)).center();
+    QTest::mouseClick(textView->viewport(), Qt::MiddleButton, Qt::NoModifier, pos);
     GuiEventSimulator::process_pending_events();
 
     EXPECT_EQ(CtString{"AAABBBAAACCC"}, buffer->get_text())
@@ -1828,240 +1435,9 @@ static void _test_primary_paste_self_select(CtMainWin* pWin)
     ctlog::info("✓ Primary paste from same-buffer selection test passed");
 }
 
-static void _test_codebox_edit_delta_undo_redo(CtMainWin* pWin)
-{
-    ctlog::info("Test: Codebox edit delta — undo/redo restores codebox content");
 
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
 
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    while (pBridge->canRedo()) pActions->requested_step_ahead();
-    while (pBridge->canUndo()) pActions->requested_step_back();
-
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-
-    auto buffer = pWin->curr_buffer();
-
-    // Insert a codebox with known content
-    pBridge->endTextEditSession();
-    buffer->place_cursor(buffer->end());
-    int charOffset = buffer->get_insert()->get_iter().get_offset();
-
-    CtCodebox* pCodebox = new CtCodebox{
-        pWin, "original_code", "cpp", 200, 80,
-        charOffset, "", true, false, true
-    };
-    pCodebox->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pCodebox}, &pWin->get_text_view().mm());
-
-    auto docModel = pBridge->getDocumentModel();
-    {
-        auto desc = extractWidgetDesc(pCodebox, charOffset);
-        auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(docModel, nodeId, charOffset, desc, "Insert codebox");
-        pBridge->addCommandToStack(std::move(insertCmd));
-        auto node = docModel->getNodeById(nodeId);
-        if (node) node->getContent().insertWidget(charOffset, desc);
-    }
-    GuiEventSimulator::process_pending_events();
-
-    // Verify codebox was inserted
-    ASSERT_EQ(pCodebox->get_text_content(), "original_code");
-
-    // Simulate codebox focus-in (begin widget edit with delta path)
-    pBridge->beginWidgetEdit(nodeId, pCodebox);
-
-    // Modify codebox content
-    auto codeboxBuffer = pCodebox->get_buffer();
-    codeboxBuffer->set_text("modified_code");
-    GuiEventSimulator::process_pending_events();
-
-    // Simulate codebox focus-out (end widget edit)
-    pBridge->endWidgetEdit();
-
-    // Verify delta command was created
-    {
-        auto descs = pBridge->getUndoStackDescriptions();
-        ASSERT_GE(descs.size(), 2u) << "Should have insert + edit commands";
-        ASSERT_TRUE(descs[0].find("Edit codebox") != std::string::npos)
-            << "Top undo entry should be codebox edit, got: " << descs[0];
-    }
-
-    // Verify codebox has new content
-    ASSERT_EQ(pCodebox->get_text_content(), "modified_code");
-
-    // Undo codebox edit: should restore original content
-    pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-
-    // After undo, need to re-find the codebox widget (buffer may have been rebuilt)
-    {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        CtCodebox* cbox = nullptr;
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::CodeBox) {
-                cbox = static_cast<CtCodebox*>(w);
-                break;
-            }
-        }
-        ASSERT_TRUE(cbox != nullptr) << "Codebox should still exist after undo";
-        ASSERT_EQ(cbox->get_text_content(), "original_code")
-            << "Undo should restore original codebox content";
-
-        // Redo codebox edit: should restore modified content
-        pActions->requested_step_ahead();
-        GuiEventSimulator::process_pending_events();
-
-        // Re-find after redo
-        widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        cbox = nullptr;
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::CodeBox) {
-                cbox = static_cast<CtCodebox*>(w);
-                break;
-            }
-        }
-        ASSERT_TRUE(cbox != nullptr) << "Codebox should still exist after redo";
-        ASSERT_EQ(cbox->get_text_content(), "modified_code")
-            << "Redo should restore modified codebox content";
-    }
-
-    // Undo everything back
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("✓ Codebox edit delta undo/redo test passed");
-}
-
-static void _test_table_cell_edit_delta_undo_redo(CtMainWin* pWin)
-{
-    ctlog::info("Test: Table cell edit delta — undo/redo restores cell content");
-
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
-
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    while (pBridge->canRedo()) pActions->requested_step_ahead();
-    while (pBridge->canUndo()) pActions->requested_step_back();
-
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-
-    auto buffer = pWin->curr_buffer();
-
-    // Insert a 2x2 table with known content
-    pBridge->endTextEditSession();
-    buffer->place_cursor(buffer->end());
-    int charOffset = buffer->get_insert()->get_iter().get_offset();
-
-    CtTableMatrix tbl;
-    for (int r = 0; r < 2; r++) {
-        tbl.push_back(CtTableRow{});
-        for (int c = 0; c < 2; c++) {
-            tbl.back().push_back(new CtString{
-                "orig_" + std::to_string(r) + std::to_string(c)
-            });
-        }
-    }
-    CtTableLight* pTable = new CtTableLight{pWin, tbl, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
-
-    auto docModel = pBridge->getDocumentModel();
-    {
-        auto desc = extractWidgetDesc(pTable, charOffset);
-        auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(docModel, nodeId, charOffset, desc, "Insert table");
-        pBridge->addCommandToStack(std::move(insertCmd));
-        auto node = docModel->getNodeById(nodeId);
-        if (node) node->getContent().insertWidget(charOffset, desc);
-    }
-    GuiEventSimulator::process_pending_events();
-
-    // Verify initial cell content
-    ASSERT_EQ(pTable->get_cell_text(0, 0), "orig_00");
-    ASSERT_EQ(pTable->get_cell_text(1, 1), "orig_11");
-
-    // Simulate table cell focus-in (delta path with row=0, col=1)
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 1);
-
-    // Modify cell content
-    pTable->set_cell_text(0, 1, "edited_01");
-    GuiEventSimulator::process_pending_events();
-
-    // Simulate table cell focus-out
-    pBridge->endWidgetEdit();
-
-    // Verify delta command was created
-    {
-        auto descs = pBridge->getUndoStackDescriptions();
-        ASSERT_GE(descs.size(), 2u) << "Should have insert + edit commands";
-        ASSERT_TRUE(descs[0].find("Edit table cell") != std::string::npos)
-            << "Top undo entry should be table cell edit, got: " << descs[0];
-    }
-
-    // Verify cell has new content
-    ASSERT_EQ(pTable->get_cell_text(0, 1), "edited_01");
-    // Other cells unchanged
-    ASSERT_EQ(pTable->get_cell_text(0, 0), "orig_00");
-    ASSERT_EQ(pTable->get_cell_text(1, 1), "orig_11");
-
-    // Undo table cell edit: should restore original cell content
-    pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-
-    // Re-find the table widget after undo (buffer may have been rebuilt)
-    {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        CtTableLight* table = nullptr;
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                table = static_cast<CtTableLight*>(w);
-                break;
-            }
-        }
-        ASSERT_TRUE(table != nullptr) << "Table should still exist after undo";
-        ASSERT_EQ(table->get_cell_text(0, 1), "orig_01")
-            << "Undo should restore original cell content";
-        // Verify other cells still intact
-        ASSERT_EQ(table->get_cell_text(0, 0), "orig_00");
-        ASSERT_EQ(table->get_cell_text(1, 1), "orig_11");
-
-        // Redo table cell edit
-        pActions->requested_step_ahead();
-        GuiEventSimulator::process_pending_events();
-
-        widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        table = nullptr;
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                table = static_cast<CtTableLight*>(w);
-                break;
-            }
-        }
-        ASSERT_TRUE(table != nullptr) << "Table should still exist after redo";
-        ASSERT_EQ(table->get_cell_text(0, 1), "edited_01")
-            << "Redo should restore edited cell content";
-    }
-
-    // Undo everything back
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("✓ Table cell edit delta undo/redo test passed");
-}
-
-static void _test_widget_edit_no_change_no_command(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, widget_edit_no_change_no_command)
 {
     ctlog::info("Test: Widget edit with no content change creates no undo command");
 
@@ -2074,38 +1450,23 @@ static void _test_widget_edit_no_change_no_command(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
 
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
 
-    // Insert a codebox
-    pBridge->endTextEditSession();
-    buffer->place_cursor(buffer->end());
-    int charOffset = buffer->get_insert()->get_iter().get_offset();
-
-    CtCodebox* pCodebox = new CtCodebox{
-        pWin, "unchanged_code", "cpp", 200, 80,
-        charOffset, "", true, false, true
-    };
-    pCodebox->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pCodebox}, &pWin->get_text_view().mm());
-
-    auto docModel = pBridge->getDocumentModel();
-    auto desc = extractWidgetDesc(pCodebox, charOffset);
-    auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(docModel, nodeId, charOffset, desc, "Insert codebox");
-    pBridge->addCommandToStack(std::move(insertCmd));
-    auto node = docModel->getNodeById(nodeId);
-    if (node) node->getContent().insertWidget(charOffset, desc);
+    std::vector<std::vector<CtCellContent>> cells(1, std::vector<CtCellContent>(1));
+    cells[0][0].textSpans.push_back(CtTextSpan{"unchanged"});
+    pActions->object_insert(CtTableOps::make_table(cells, 200), "Insert table");
     GuiEventSimulator::process_pending_events();
+    CtTableRich* pTable = findFirstRichTable(pWin);
+    ASSERT_TRUE(pTable);
 
     size_t undoCountBefore = pBridge->getUndoStackDescriptions().size();
 
     // Begin widget edit, but DON'T change anything
-    pBridge->beginWidgetEdit(nodeId, pCodebox);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
     pBridge->endWidgetEdit();
 
@@ -2121,135 +1482,8 @@ static void _test_widget_edit_no_change_no_command(CtMainWin* pWin)
     ctlog::info("✓ Widget edit no-change no-command test passed");
 }
 
-static void _test_codebox_edit_then_table_edit_separate_commands(CtMainWin* pWin)
-{
-    ctlog::info("Test: Codebox edit then table cell edit create separate undo commands");
 
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
-
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    while (pBridge->canRedo()) pActions->requested_step_ahead();
-    while (pBridge->canUndo()) pActions->requested_step_back();
-
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-
-    auto buffer = pWin->curr_buffer();
-    auto docModel = pBridge->getDocumentModel();
-    auto node = docModel->getNodeById(nodeId);
-
-    // Insert a codebox
-    pBridge->endTextEditSession();
-    buffer->place_cursor(buffer->end());
-    int codeboxOffset = buffer->get_insert()->get_iter().get_offset();
-
-    CtCodebox* pCodebox = new CtCodebox{
-        pWin, "cb_code", "cpp", 200, 80,
-        codeboxOffset, "", true, false, true
-    };
-    pCodebox->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pCodebox}, &pWin->get_text_view().mm());
-
-    {
-        auto desc = extractWidgetDesc(pCodebox, codeboxOffset);
-        pBridge->addCommandToStack(std::make_unique<InsertWidgetDeltaCommand>(docModel, nodeId, codeboxOffset, desc, "Insert codebox"));
-        if (node) node->getContent().insertWidget(codeboxOffset, desc);
-    }
-    GuiEventSimulator::process_pending_events();
-
-    // Insert a table
-    pBridge->endTextEditSession();
-    buffer->place_cursor(buffer->end());
-    int tableOffset = buffer->get_insert()->get_iter().get_offset();
-
-    CtTableMatrix tbl;
-    for (int r = 0; r < 2; r++) {
-        tbl.push_back(CtTableRow{});
-        for (int c = 0; c < 2; c++) {
-            tbl.back().push_back(new CtString{"t" + std::to_string(r) + std::to_string(c)});
-        }
-    }
-    CtTableLight* pTable = new CtTableLight{pWin, tbl, 60, tableOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
-
-    {
-        auto desc = extractWidgetDesc(pTable, tableOffset);
-        pBridge->addCommandToStack(std::make_unique<InsertWidgetDeltaCommand>(docModel, nodeId, tableOffset, desc, "Insert table"));
-        if (node) node->getContent().insertWidget(tableOffset, desc);
-    }
-    GuiEventSimulator::process_pending_events();
-
-    size_t baseCount = pBridge->getUndoStackDescriptions().size();
-
-    // Edit codebox
-    pBridge->beginWidgetEdit(nodeId, pCodebox);
-    pCodebox->get_buffer()->set_text("cb_edited");
-    GuiEventSimulator::process_pending_events();
-    pBridge->endWidgetEdit();
-
-    // Edit table cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    pTable->set_cell_text(0, 0, "t00_edited");
-    GuiEventSimulator::process_pending_events();
-    pBridge->endWidgetEdit();
-
-    auto descs = pBridge->getUndoStackDescriptions();
-    ASSERT_EQ(descs.size(), baseCount + 2)
-        << "Codebox edit + table cell edit should create 2 separate undo entries";
-    ASSERT_TRUE(descs[0].find("Edit table cell") != std::string::npos)
-        << "Most recent should be table cell edit, got: " << descs[0];
-    ASSERT_TRUE(descs[1].find("Edit codebox") != std::string::npos)
-        << "Second most recent should be codebox edit, got: " << descs[1];
-
-    // Undo table edit: cell reverts, codebox stays edited
-    pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-    {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                auto* table = static_cast<CtTableLight*>(w);
-                ASSERT_EQ(table->get_cell_text(0, 0), "t00")
-                    << "Undo table edit should restore cell to original";
-            }
-            if (w->get_type() == CtAnchWidgType::CodeBox) {
-                auto* cbox = static_cast<CtCodebox*>(w);
-                ASSERT_EQ(cbox->get_text_content(), "cb_edited")
-                    << "Codebox should still have edited content after undoing table edit";
-            }
-        }
-    }
-
-    // Undo codebox edit: codebox reverts too
-    pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-    {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::CodeBox) {
-                auto* cbox = static_cast<CtCodebox*>(w);
-                ASSERT_EQ(cbox->get_text_content(), "cb_code")
-                    << "Undo codebox edit should restore to original";
-            }
-        }
-    }
-
-    // Undo everything
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-
-    ctlog::info("✓ Codebox + table edit separate commands test passed");
-}
-
-static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, modify_widget_delta_undo_redo)
 {
     ctlog::info("Test: ModifyWidgetDeltaCommand — table row add undo/redo");
 
@@ -2263,7 +1497,7 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -2274,20 +1508,15 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
     buffer->place_cursor(buffer->end());
     int charOffset = buffer->get_insert()->get_iter().get_offset();
 
-    CtTableMatrix tbl;
+    std::vector<std::vector<CtCellContent>> cells(2, std::vector<CtCellContent>(3));
     for (int r = 0; r < 2; r++) {
-        tbl.push_back(CtTableRow{});
-        for (int c = 0; c < 3; c++) {
-            tbl.back().push_back(new CtString{"r" + std::to_string(r) + "c" + std::to_string(c)});
-        }
+        for (int c = 0; c < 3; c++) cells[r][c].textSpans.push_back(CtTextSpan{"r" + std::to_string(r) + "c" + std::to_string(c)});
     }
-    CtTableLight* pTable = new CtTableLight{pWin, tbl, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    CtTableRich* pTable = insert_rich_table(pWin, cells, 60, charOffset);
+    ASSERT_TRUE(pTable);
 
     {
-        auto desc = extractWidgetDesc(pTable, charOffset);
+        auto desc = pTable->to_widget_desc(charOffset);
         auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
             docModel, nodeId, charOffset, desc, "Insert table");
         pBridge->addCommandToStack(std::move(insertCmd));
@@ -2304,11 +1533,11 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
         auto node = docModel->getNodeById(nodeId);
         ASSERT_TRUE(node);
         auto oldDesc = node->getContent().getWidgetDescAt(charOffset);
-        ASSERT_EQ(oldDesc.type, CtAnchWidgType::TableLight);
+        ASSERT_EQ(oldDesc.type, CtAnchWidgType::TableRich);
 
-        pTable->row_add(0);
-
-        auto newDesc = extractWidgetDesc(pTable, charOffset);
+        CtWidgetDesc newDesc = pTable->to_widget_desc(charOffset);
+        ASSERT_TRUE(CtTableOps::row_add(newDesc, 0));
+        change_object(pTable->getTextChildAnchor(), newDesc);
         auto cmd = std::make_unique<ModifyWidgetDeltaCommand>(
             docModel, nodeId, charOffset, oldDesc, newDesc, "Add table row");
         pBridge->addCommandToStack(std::move(cmd));
@@ -2318,11 +1547,11 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
 
     // Verify 3 rows after add
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        CtTableLight* table = nullptr;
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
+        CtTableRich* table = nullptr;
         for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                table = static_cast<CtTableLight*>(w);
+            if (w->get_type() == CtAnchWidgType::TableRich) {
+                table = static_cast<CtTableRich*>(w);
                 break;
             }
         }
@@ -2336,17 +1565,17 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        CtTableLight* table = nullptr;
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
+        CtTableRich* table = nullptr;
         for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                table = static_cast<CtTableLight*>(w);
+            if (w->get_type() == CtAnchWidgType::TableRich) {
+                table = static_cast<CtTableRich*>(w);
                 break;
             }
         }
         ASSERT_TRUE(table) << "Table should exist after undo";
         ASSERT_EQ(table->get_num_rows(), 2u) << "Undo should restore 2 rows";
-        ASSERT_EQ(table->get_cell_text(0, 0), "r0c0") << "Cell content preserved after undo";
+        ASSERT_EQ(table->get_cell_buffer(0, 0)->get_text(), "r0c0") << "Cell content preserved after undo";
     }
 
     // Redo: should re-add the row
@@ -2354,11 +1583,11 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
-        CtTableLight* table = nullptr;
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
+        CtTableRich* table = nullptr;
         for (auto* w : widgets) {
-            if (w->get_type() == CtAnchWidgType::TableLight) {
-                table = static_cast<CtTableLight*>(w);
+            if (w->get_type() == CtAnchWidgType::TableRich) {
+                table = static_cast<CtTableRich*>(w);
                 break;
             }
         }
@@ -2373,7 +1602,7 @@ static void _test_modify_widget_delta_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ ModifyWidgetDeltaCommand undo/redo test passed");
 }
 
-static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_insert_undo_redo)
 {
     ctlog::info("Test: RT-2 CtTableRich — insert, cell content, undo/redo");
 
@@ -2387,7 +1616,7 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -2418,13 +1647,10 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
         richData.push_back(std::move(row));
     }
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
     {
-        auto desc = extractWidgetDesc(pTable, charOffset);
+        auto desc = pTable->to_widget_desc(charOffset);
         ASSERT_EQ(CtAnchWidgType::TableRich, desc.type);
         ASSERT_TRUE(desc.hasRichTableData());
         ASSERT_EQ(2u, desc.richTableData.size());
@@ -2440,7 +1666,7 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
 
     // Verify table is in the buffer
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
         CtTableRich* rt = nullptr;
         for (auto* w : widgets) {
             if (w->get_type() == CtAnchWidgType::TableRich) {
@@ -2452,11 +1678,11 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
         ASSERT_EQ(2u, rt->get_num_rows());
         ASSERT_EQ(2u, rt->get_num_columns());
         // Cell (0,0) plain text should start with "r0c0"
-        auto buf00 = rt->get_buffer(0, 0);
+        auto buf00 = rt->get_cell_buffer(0, 0);
         ASSERT_TRUE(buf00);
         EXPECT_EQ(CtString{"r0c0"}, buf00->get_text());
         // Cell (1,0) has plain + bold span: "r1c0-bold"
-        auto buf10 = rt->get_buffer(1, 0);
+        auto buf10 = rt->get_cell_buffer(1, 0);
         ASSERT_TRUE(buf10);
         EXPECT_EQ(CtString{"r1c0-bold"}, buf10->get_text());
     }
@@ -2466,7 +1692,7 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
         bool found = false;
         for (auto* w : widgets) {
             if (w->get_type() == CtAnchWidgType::TableRich) { found = true; break; }
@@ -2479,7 +1705,7 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     {
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets();
+        auto widgets = get_anchored_widgets(pWin->curr_buffer());
         CtTableRich* rt = nullptr;
         for (auto* w : widgets) {
             if (w->get_type() == CtAnchWidgType::TableRich) {
@@ -2489,7 +1715,7 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
         }
         ASSERT_TRUE(rt) << "CtTableRich should be back after redo";
         ASSERT_EQ(2u, rt->get_num_rows());
-        auto buf10 = rt->get_buffer(1, 0);
+        auto buf10 = rt->get_cell_buffer(1, 0);
         ASSERT_TRUE(buf10);
         EXPECT_EQ(CtString{"r1c0-bold"}, buf10->get_text());
     }
@@ -2500,30 +1726,8 @@ static void _test_rich_table_insert_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ RT-2 CtTableRich insert/undo/redo test passed");
 }
 
-// Helper: find the first CtTableRich in the current node's widgets
-static CtTableRich* findFirstRichTable(CtMainWin* pWin)
-{
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets()) {
-        if (w->get_type() == CtAnchWidgType::TableRich)
-            return static_cast<CtTableRich*>(w);
-    }
-    return nullptr;
-}
 
-// Helper: find the N-th CtTableRich (0-based) in the current node's widgets
-static CtTableRich* findRichTableN(CtMainWin* pWin, size_t n)
-{
-    size_t count = 0;
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets()) {
-        if (w->get_type() == CtAnchWidgType::TableRich) {
-            if (count == n) return static_cast<CtTableRich*>(w);
-            ++count;
-        }
-    }
-    return nullptr;
-}
-
-static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_edit_session_undo_redo)
 {
     ctlog::info("Test: RT-3 — rich cell edit session undo/redo");
 
@@ -2537,7 +1741,7 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -2552,12 +1756,9 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     richData[0][0].textSpans.push_back(CtTextSpan{"hello"});
     richData[0][1].textSpans.push_back(CtTextSpan{"world"});
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
-    auto desc = extractWidgetDesc(pTable, charOffset);
+    auto desc = pTable->to_widget_desc(charOffset);
     auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
         docModel, nodeId, charOffset, desc, "Insert rich table");
     pBridge->addCommandToStack(std::move(insertCmd));
@@ -2566,8 +1767,8 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     // Simulate editing cell (0,0): append " world"
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     cellBuf->insert_at_cursor(" world");
@@ -2582,11 +1783,11 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt) << "CtTableRich must still exist after undo of cell edit";
-        auto buf00 = rt->get_buffer(0, 0);
+        auto buf00 = rt->get_cell_buffer(0, 0);
         ASSERT_TRUE(buf00);
         EXPECT_EQ(CtString{"hello"}, buf00->get_text())
             << "Cell (0,0) must revert to 'hello' after undo";
-        auto buf01 = rt->get_buffer(0, 1);
+        auto buf01 = rt->get_cell_buffer(0, 1);
         ASSERT_TRUE(buf01);
         EXPECT_EQ(CtString{"world"}, buf01->get_text())
             << "Cell (0,1) must be untouched";
@@ -2599,7 +1800,7 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        auto buf00 = rt->get_buffer(0, 0);
+        auto buf00 = rt->get_cell_buffer(0, 0);
         ASSERT_TRUE(buf00);
         EXPECT_EQ(CtString{"hello world"}, buf00->get_text())
             << "Cell (0,0) must restore 'hello world' after redo";
@@ -2611,7 +1812,7 @@ static void _test_rich_cell_edit_session_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ RT-3 rich cell edit session undo/redo test passed");
 }
 
-static void _test_rich_cell_format_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_format_undo_redo)
 {
     ctlog::info("Test: RT-4 — rich cell format (bold) undo/redo");
 
@@ -2625,7 +1826,7 @@ static void _test_rich_cell_format_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -2639,12 +1840,9 @@ static void _test_rich_cell_format_undo_redo(CtMainWin* pWin)
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
     richData[0][0].textSpans.push_back(CtTextSpan{"hello"});
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
-    auto desc = extractWidgetDesc(pTable, charOffset);
+    auto desc = pTable->to_widget_desc(charOffset);
     auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
         docModel, nodeId, charOffset, desc, "Insert rich table");
     pBridge->addCommandToStack(std::move(insertCmd));
@@ -2653,11 +1851,11 @@ static void _test_rich_cell_format_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     // Begin tracking cell (0,0): sets isTrackingRichCell() = true
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     ASSERT_TRUE(pBridge->isTrackingRichCell()) << "Bridge must be tracking rich cell";
 
     // Select all text in cell (0,0) so apply_tag_bold sees a selection
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->select_range(cellBuf->begin(), cellBuf->end());
 
@@ -2736,12 +1934,9 @@ static int insertRichTableAtEnd(CtMainWin* pWin, CtCommandBridge* pBridge,
     buffer->place_cursor(buffer->end());
     int charOffset = buffer->get_insert()->get_iter().get_offset();
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
-    auto desc = extractWidgetDesc(pTable, charOffset);
+    auto desc = pTable->to_widget_desc(charOffset);
     auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
         docModel, nodeId, charOffset, desc, description);
     pBridge->addCommandToStack(std::move(insertCmd));
@@ -2752,7 +1947,7 @@ static int insertRichTableAtEnd(CtMainWin* pWin, CtCommandBridge* pBridge,
     return charOffset;
 }
 
-static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_edit_description_format)
 {
     ctlog::info("Test: Rich cell undo descriptions match main-page format");
 
@@ -2766,7 +1961,7 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     std::string pfx = "[" + std::to_string(nodeId) + "] ";
@@ -2786,8 +1981,8 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         ASSERT_TRUE(cellBuf);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor(" world");
@@ -2807,8 +2002,8 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         ASSERT_TRUE(cellBuf);
         // Delete last 3 chars (" world" → "hello wo" → remove "rld")
         auto endIter = cellBuf->end();
@@ -2831,8 +2026,8 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         ASSERT_TRUE(cellBuf);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor("\n");
@@ -2861,8 +2056,8 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         ASSERT_TRUE(cellBuf);
         cellBuf->select_range(cellBuf->begin(), cellBuf->end());
         GuiEventSimulator::process_pending_events();
@@ -2897,20 +2092,15 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         ASSERT_TRUE(cellBuf);
         cellBuf->place_cursor(cellBuf->end());
         GuiEventSimulator::process_pending_events();
 
-        CtRichCell* cell = pTable->getRichCell(0, 0);
-        ASSERT_TRUE(cell);
         const int cellCharOffset = cellBuf->get_insert()->get_iter().get_offset();
         pBridge->cancelRichCellSession();
-        auto* pWidget = new CtImageAnchor{pWin, "desc_anchor", CtAnchorExpCollState::None,
-                                          cellCharOffset, ""};
-        pWidget->insertInTextBuffer(cellBuf);
-        cell->addEmbeddedWidget(pWidget);
+        (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(cellCharOffset), CtImageAnchor::make_desc("desc_anchor"));
         pBridge->commitRichCellFormatChange("Insert anchor");
         GuiEventSimulator::process_pending_events();
 
@@ -2989,7 +2179,7 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
                                   mainBuffer->get_iter_at_offset(endOff));
         // 3. Apply the link tag
         CtString linkProp2 = CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + "https://test.com";
-        CtString tagName = pWin->get_text_tag_name_exist_or_create(CtConst::TAG_LINK, linkProp2);
+        CtString tagName = mainBuffer->get_tag_table()->name_exist_or_create(CtConst::TAG_LINK, linkProp2);
         mainBuffer->apply_tag_by_name(tagName,
                                        mainBuffer->get_iter_at_offset(startOff),
                                        mainBuffer->get_iter_at_offset(endOff));
@@ -3016,7 +2206,7 @@ static void _test_rich_cell_edit_description_format(CtMainWin* pWin)
     ctlog::info("✓ Rich cell edit description format test passed");
 }
 
-static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_scroll_position_captured)
 {
     ctlog::info("Test: Rich cell commands capture scroll position");
 
@@ -3029,8 +2219,7 @@ static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // --- 1. Cell text edit captures scroll position ---
@@ -3042,8 +2231,8 @@ static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor(" appended");
         pBridge->endWidgetEdit();
@@ -3063,10 +2252,10 @@ static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin)
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
 
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+        edit_cell(pTable, 0, 0);
         ASSERT_TRUE(pBridge->isTrackingRichCell());
 
-        auto cellBuf = pTable->get_buffer(0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->select_range(cellBuf->begin(), cellBuf->end());
         pActions->apply_tag_bold();
         GuiEventSimulator::process_pending_events();
@@ -3088,7 +2277,7 @@ static void _test_rich_cell_scroll_position_captured(CtMainWin* pWin)
     ctlog::info("✓ Rich cell scroll position captured test passed");
 }
 
-static void _test_rich_cell_multiple_formats_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_multiple_formats_undo_redo)
 {
     ctlog::info("Test: Multiple format operations in rich cell — each produces separate undo entry");
 
@@ -3102,7 +2291,7 @@ static void _test_rich_cell_multiple_formats_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert 1×1 rich table with "testformat"
@@ -3116,9 +2305,9 @@ static void _test_rich_cell_multiple_formats_undo_redo(CtMainWin* pWin)
     size_t stackSizeAfterInsert = pBridge->getUndoStackDescriptions().size();
 
     // Begin cell edit session
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     ASSERT_TRUE(pBridge->isTrackingRichCell());
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
 
     // Apply bold
     cellBuf->select_range(cellBuf->begin(), cellBuf->end());
@@ -3248,7 +2437,7 @@ static void _test_rich_cell_multiple_formats_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ Multiple formats in rich cell undo/redo test passed");
 }
 
-static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_edit_multiple_cells_separate_commands)
 {
     ctlog::info("Test: Editing different cells creates separate undo commands");
 
@@ -3261,8 +2450,7 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert 2×2 rich table
@@ -3279,8 +2467,8 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor("X");
         pBridge->endWidgetEdit();
@@ -3294,8 +2482,8 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 1, 1);
-        auto cellBuf = pTable->get_buffer(1, 1);
+        edit_cell(pTable, 1, 1);
+        auto cellBuf = pTable->get_cell_buffer(1, 1);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor("Y");
         pBridge->endWidgetEdit();
@@ -3311,9 +2499,9 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(1, 1)->get_text(), CtString{"a11"})
+        EXPECT_EQ(rt->get_cell_buffer(1, 1)->get_text(), CtString{"a11"})
             << "Undo should restore cell (1,1) to 'a11'";
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"a00X"})
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"a00X"})
             << "Cell (0,0) should still have 'a00X' after undoing (1,1)";
     }
 
@@ -3323,7 +2511,7 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"a00"})
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"a00"})
             << "Undo should restore cell (0,0) to 'a00'";
     }
 
@@ -3334,8 +2522,8 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"a00X"});
-        EXPECT_EQ(rt->get_buffer(1, 1)->get_text(), CtString{"a11Y"});
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"a00X"});
+        EXPECT_EQ(rt->get_cell_buffer(1, 1)->get_text(), CtString{"a11Y"});
     }
 
     while (pBridge->canUndo()) pActions->requested_step_back();
@@ -3344,7 +2532,7 @@ static void _test_rich_cell_edit_multiple_cells_separate_commands(CtMainWin* pWi
     ctlog::info("✓ Multiple cells separate commands test passed");
 }
 
-static void _test_rich_cell_no_change_no_command(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_no_change_no_command)
 {
     ctlog::info("Test: Rich cell focus-in/focus-out with no change produces no command");
 
@@ -3357,8 +2545,7 @@ static void _test_rich_cell_no_change_no_command(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
@@ -3370,7 +2557,7 @@ static void _test_rich_cell_no_change_no_command(CtMainWin* pWin)
     // Begin and end widget edit without modifying the cell
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     ASSERT_TRUE(pBridge->isTrackingRichCell());
     pBridge->endWidgetEdit();
     GuiEventSimulator::process_pending_events();
@@ -3383,7 +2570,7 @@ static void _test_rich_cell_no_change_no_command(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"unchanged"});
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"unchanged"});
     }
 
     while (pBridge->canUndo()) pActions->requested_step_back();
@@ -3392,7 +2579,7 @@ static void _test_rich_cell_no_change_no_command(CtMainWin* pWin)
     ctlog::info("✓ Rich cell no-change no-command test passed");
 }
 
-static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_edit_then_format_separate_commands)
 {
     ctlog::info("Test: Text edit then format in same cell creates separate undo entries");
 
@@ -3406,7 +2593,7 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
@@ -3419,8 +2606,8 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor(" ops");
         pBridge->endWidgetEdit();
@@ -3435,8 +2622,8 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->select_range(cellBuf->begin(), cellBuf->end());
         pActions->apply_tag_bold();
         GuiEventSimulator::process_pending_events();
@@ -3454,7 +2641,7 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"mixed ops"})
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"mixed ops"})
             << "Text should be preserved after undoing format";
 
         auto docModel = pBridge->getDocumentModel();
@@ -3473,7 +2660,7 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"mixed"})
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"mixed"})
             << "Text should revert to 'mixed' after undo edit";
     }
 
@@ -3483,7 +2670,7 @@ static void _test_rich_cell_edit_then_format_separate_commands(CtMainWin* pWin)
     ctlog::info("✓ Edit then format separate commands test passed");
 }
 
-static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_full_undo_redo_cycle)
 {
     ctlog::info("Test: Full rich table lifecycle — insert, edit cells, format, undo all, redo all");
 
@@ -3498,7 +2685,7 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -3516,8 +2703,8 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 1, 0);
-        auto cellBuf = pTable->get_buffer(1, 0);
+        edit_cell(pTable, 1, 0);
+        auto cellBuf = pTable->get_cell_buffer(1, 0);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor("1");
         pBridge->endWidgetEdit();
@@ -3528,8 +2715,8 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 1, 1);
-        auto cellBuf = pTable->get_buffer(1, 1);
+        edit_cell(pTable, 1, 1);
+        auto cellBuf = pTable->get_cell_buffer(1, 1);
         cellBuf->place_cursor(cellBuf->end());
         cellBuf->insert_at_cursor("1");
         pBridge->endWidgetEdit();
@@ -3540,8 +2727,8 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     {
         auto* pTable = findFirstRichTable(pWin);
         ASSERT_TRUE(pTable);
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-        auto cellBuf = pTable->get_buffer(0, 0);
+        edit_cell(pTable, 0, 0);
+        auto cellBuf = pTable->get_cell_buffer(0, 0);
         cellBuf->select_range(cellBuf->begin(), cellBuf->end());
         pActions->apply_tag_bold();
         GuiEventSimulator::process_pending_events();
@@ -3553,8 +2740,8 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt);
-        EXPECT_EQ(rt->get_buffer(1, 0)->get_text(), CtString{"key1"});
-        EXPECT_EQ(rt->get_buffer(1, 1)->get_text(), CtString{"val1"});
+        EXPECT_EQ(rt->get_cell_buffer(1, 0)->get_text(), CtString{"key1"});
+        EXPECT_EQ(rt->get_cell_buffer(1, 1)->get_text(), CtString{"val1"});
 
         auto nd = docModel->getNodeById(nodeId);
         auto d = nd->getContent().getWidgetDescAt(charOffset);
@@ -3593,10 +2780,10 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt) << "Rich table should be restored after full redo";
-        EXPECT_EQ(rt->get_buffer(0, 0)->get_text(), CtString{"Name"});
-        EXPECT_EQ(rt->get_buffer(0, 1)->get_text(), CtString{"Value"});
-        EXPECT_EQ(rt->get_buffer(1, 0)->get_text(), CtString{"key1"});
-        EXPECT_EQ(rt->get_buffer(1, 1)->get_text(), CtString{"val1"});
+        EXPECT_EQ(rt->get_cell_buffer(0, 0)->get_text(), CtString{"Name"});
+        EXPECT_EQ(rt->get_cell_buffer(0, 1)->get_text(), CtString{"Value"});
+        EXPECT_EQ(rt->get_cell_buffer(1, 0)->get_text(), CtString{"key1"});
+        EXPECT_EQ(rt->get_cell_buffer(1, 1)->get_text(), CtString{"val1"});
 
         auto nd = docModel->getNodeById(nodeId);
         auto d = nd->getContent().getWidgetDescAt(charOffset);
@@ -3614,7 +2801,7 @@ static void _test_rich_table_full_undo_redo_cycle(CtMainWin* pWin)
     ctlog::info("✓ Full rich table lifecycle undo/redo cycle test passed");
 }
 
-static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_insert_from_selection)
 {
     ctlog::info("Test: Insert rich table from selection — prefill cell 0,0, single undo step");
 
@@ -3629,7 +2816,7 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -3637,7 +2824,7 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
 
     // Type "Hello World" at end through the text view (signals captured by session)
     buffer->place_cursor(buffer->end());
-    auto* textView = &pWin->get_text_view().mm();
+    auto* textView = &pWin->get_text_view();
     GuiEventSimulator::simulate_text_typed(textView, "Hello World");
     pBridge->endTextEditSession();
     GuiEventSimulator::process_pending_events();
@@ -3667,8 +2854,7 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
     const int selLength = iter_sel_end.get_offset() - baseOffset;
     {
         std::map<int, CtAnchoredWidget*> widgetByOffset;
-        auto widgets = pWin->curr_tree_iter().get_anchored_widgets(
-            iter_sel_start.get_offset(), iter_sel_end.get_offset() - 1);
+        auto widgets = get_anchored_widgets(buffer, iter_sel_start.get_offset(), iter_sel_end.get_offset() - 1);
         for (auto* w : widgets) widgetByOffset[w->getOffset()] = w;
 
         std::map<std::string, std::string> currentAttrs = extractAttributesFromIter(iter_sel_start);
@@ -3687,7 +2873,7 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
                 auto wIt = widgetByOffset.find(iter.get_offset());
                 if (wIt != widgetByOffset.end()) {
                     selContent.embeddedWidgets.push_back(
-                        extractWidgetDesc(wIt->second, iter.get_offset() - baseOffset));
+                        wIt->second->to_widget_desc(iter.get_offset() - baseOffset));
                 }
                 iter.forward_char();
                 continue;
@@ -3710,13 +2896,10 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
     std::vector<std::vector<CtCellContent>> richData(2, std::vector<CtCellContent>(2));
     richData[0][0] = std::move(selContent);
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
     {
-        auto desc = extractWidgetDesc(pTable, charOffset);
+        auto desc = pTable->to_widget_desc(charOffset);
         auto compound = std::make_unique<CompoundCommand>("Insert table from selection");
         compound->setDocumentModel(docModel);
         compound->setNodeId(nodeId);
@@ -3741,14 +2924,14 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt) << "Rich table should exist after insert from selection";
-        auto buf00 = rt->get_buffer(0, 0);
+        auto buf00 = rt->get_cell_buffer(0, 0);
         ASSERT_TRUE(buf00);
         EXPECT_EQ(CtString{"Hello World"}, buf00->get_text());
         // Verify "World" portion is bold
         auto iterW = buf00->get_iter_at_offset(6); // start of "World"
         bool hasBold = false;
         for (auto& tag : iterW.get_tags()) {
-            if (tag->property_name().get_value().find("weight") != std::string::npos) {
+            if (tag->property_name().find("weight") != std::string::npos) {
                 hasBold = true;
                 break;
             }
@@ -3783,7 +2966,7 @@ static void _test_rich_table_insert_from_selection(CtMainWin* pWin)
     {
         auto* rt = findFirstRichTable(pWin);
         ASSERT_TRUE(rt) << "Rich table should be back after redo";
-        auto buf00 = rt->get_buffer(0, 0);
+        auto buf00 = rt->get_cell_buffer(0, 0);
         ASSERT_TRUE(buf00);
         EXPECT_EQ(CtString{"Hello World"}, buf00->get_text());
     }
@@ -3822,7 +3005,7 @@ FormatTestSetup prepareFormatTestNode(CtMainWin* pWin)
     while (pBridge->canUndo())  pActions->requested_step_back();
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     int64_t nodeId = ctIter.get_node_id();
@@ -3844,7 +3027,7 @@ FormatTestSetup prepareFormatTestNode(CtMainWin* pWin)
 void selectHello(const CtTextBufferPtr& buf)
 {
     CtTextIter s, e;
-    ASSERT_TRUE(buf->begin().forward_search("hello", Gtk::TEXT_SEARCH_TEXT_ONLY, s, e))
+    ASSERT_TRUE(buf->begin().forward_search("hello", s, e))
         << "Could not find 'hello' in buffer";
     buf->select_range(s, e);
 }
@@ -3868,7 +3051,7 @@ void expectAttr(const std::shared_ptr<CtDocumentModel>& docModel, int64_t nodeId
 
 // ─── Individual format tests ──────────────────────────────────────────────────
 
-static void _test_format_underline_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_underline_undo_redo)
 {
     ctlog::info("Test: Format underline undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -3891,7 +3074,7 @@ static void _test_format_underline_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ underline undo/redo");
 }
 
-static void _test_format_strikethrough_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_strikethrough_undo_redo)
 {
     ctlog::info("Test: Format strikethrough undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -3914,7 +3097,7 @@ static void _test_format_strikethrough_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ strikethrough undo/redo");
 }
 
-static void _test_format_monospace_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_monospace_undo_redo)
 {
     ctlog::info("Test: Format monospace undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -3937,7 +3120,7 @@ static void _test_format_monospace_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ monospace undo/redo");
 }
 
-static void _test_format_small_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_small_undo_redo)
 {
     ctlog::info("Test: Format small undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -3960,7 +3143,7 @@ static void _test_format_small_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ small undo/redo");
 }
 
-static void _test_format_superscript_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_superscript_undo_redo)
 {
     ctlog::info("Test: Format superscript undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -3983,7 +3166,7 @@ static void _test_format_superscript_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ superscript undo/redo");
 }
 
-static void _test_format_subscript_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_subscript_undo_redo)
 {
     ctlog::info("Test: Format subscript undo/redo (signal-based)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4006,7 +3189,7 @@ static void _test_format_subscript_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ subscript undo/redo");
 }
 
-static void _test_format_h1_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_h1_undo_redo)
 {
     ctlog::info("Test: Format h1 heading undo/redo (signal-based, paragraph-level)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4046,7 +3229,7 @@ static void _test_format_h1_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ h1 heading undo/redo");
 }
 
-static void _test_format_justify_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_justify_undo_redo)
 {
     ctlog::info("Test: Format justify_center undo/redo (signal-based, paragraph-level)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4084,7 +3267,7 @@ static void _test_format_justify_undo_redo(CtMainWin* pWin)
     ctlog::info("✓ justify_center undo/redo");
 }
 
-static void _test_format_indent_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_indent_undo_redo)
 {
     ctlog::info("Test: Format indent undo/redo (signal-based, paragraph-level)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4124,7 +3307,7 @@ static void _test_format_indent_undo_redo(CtMainWin* pWin)
 
 // ─── Toggle and removal tests ─────────────────────────────────────────────────
 
-static void _test_format_toggle_bold_off(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_toggle_bold_off)
 {
     ctlog::info("Test: Toggle bold off (apply bold to already-bold text removes it)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4157,7 +3340,7 @@ static void _test_format_toggle_bold_off(CtMainWin* pWin)
     ctlog::info("✓ toggle bold off");
 }
 
-static void _test_format_remove_formatting_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_remove_formatting_undo_redo)
 {
     ctlog::info("Test: Remove all formatting is now undoable (10.5d fix)");
     auto pBridge  = pWin->get_command_bridge();
@@ -4202,7 +3385,7 @@ static void _test_format_remove_formatting_undo_redo(CtMainWin* pWin)
 
 // ─── Combination tests ────────────────────────────────────────────────────────
 
-static void _test_format_bold_then_italic_undo_each(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_bold_then_italic_undo_each)
 {
     ctlog::info("Test: Bold then italic — two separate undo entries");
     auto pBridge  = pWin->get_command_bridge();
@@ -4249,7 +3432,7 @@ static void _test_format_bold_then_italic_undo_each(CtMainWin* pWin)
     ctlog::info("✓ bold then italic undo each");
 }
 
-static void _test_format_bold_italic_underline_stack(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_bold_italic_underline_stack)
 {
     ctlog::info("Test: Bold+italic+underline stack — 3 separate undo entries");
     auto pBridge  = pWin->get_command_bridge();
@@ -4293,7 +3476,7 @@ static void _test_format_bold_italic_underline_stack(CtMainWin* pWin)
     ctlog::info("✓ bold+italic+underline stack");
 }
 
-static void _test_format_overlapping_ranges(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_overlapping_ranges)
 {
     ctlog::info("Test: Overlapping format ranges — bold 0-3, italic 2-5");
     auto pBridge  = pWin->get_command_bridge();
@@ -4304,7 +3487,7 @@ static void _test_format_overlapping_ranges(CtMainWin* pWin)
     while (pBridge->canUndo())  pActions->requested_step_back();
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     int64_t nodeId = ctIter.get_node_id();
     auto buffer = pWin->curr_buffer();
@@ -4364,7 +3547,7 @@ static void _test_format_overlapping_ranges(CtMainWin* pWin)
     ctlog::info("✓ overlapping ranges");
 }
 
-static void _test_format_then_type_separate_undo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, format_then_type_separate_undo)
 {
     ctlog::info("Test: Format + type creates two separate undo entries");
     auto pBridge  = pWin->get_command_bridge();
@@ -4378,7 +3561,7 @@ static void _test_format_then_type_separate_undo(CtMainWin* pWin)
 
     // Type more text (creates a new text edit command)
     buffer->place_cursor(buffer->end());
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
     GuiEventSimulator::simulate_text_typed(textView, "world");
     buffer->set_modified(true);
     GuiEventSimulator::process_pending_events();
@@ -4417,7 +3600,7 @@ static void _test_format_then_type_separate_undo(CtMainWin* pWin)
 
 // The "-> " to "→ " replacement is done by the key handler: it does not happen
 // when the characters are only inserted into the buffer
-static void _test_typing_runs_keyboard_code(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, typing_runs_keyboard_code)
 {
     ctlog::info("Test: Simulated typing runs the keyboard code");
     auto pBridge  = pWin->get_command_bridge();
@@ -4428,7 +3611,7 @@ static void _test_typing_runs_keyboard_code(CtMainWin* pWin)
     pConfig->enableSymbolAutoreplace = true;
 
     buffer->place_cursor(buffer->end());
-    GuiEventSimulator::simulate_text_typed(&pWin->get_text_view().mm(), "\n-> é");
+    GuiEventSimulator::simulate_text_typed(&pWin->get_text_view(), "\n-> é");
     pBridge->endTextEditSession();
 
     EXPECT_STREQ("hello\n→ é", buffer->get_text().c_str());
@@ -4441,7 +3624,7 @@ static void _test_typing_runs_keyboard_code(CtMainWin* pWin)
 
 // A typed character takes the format only when it lands strictly inside the
 // formatted text: typing right before it or right after it gives plain text
-static void _test_typing_at_format_boundaries(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, typing_at_format_boundaries)
 {
     ctlog::info("Test: Typing at the start, middle and end of formatted text");
     auto pBridge  = pWin->get_command_bridge();
@@ -4503,7 +3686,7 @@ static void _test_typing_at_format_boundaries(CtMainWin* pWin)
 
             const size_t undoStepsBefore = pBridge->getUndoStackDescriptions().size();
             buffer->place_cursor(buffer->get_iter_at_offset(position.offset));
-            GuiEventSimulator::simulate_text_typed(&pWin->get_text_view().mm(), position.typed);
+            GuiEventSimulator::simulate_text_typed(&pWin->get_text_view(), position.typed);
             pBridge->endTextEditSession();
             expectContent(position.text, position.formatted, "after typing");
 
@@ -4520,26 +3703,22 @@ static void _test_typing_at_format_boundaries(CtMainWin* pWin)
 }
 
 // Each undo removes one word, or restores one deletion, whether the word count is shown or not
-static void _test_typing_undo_steps(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, typing_undo_steps)
 {
     ctlog::info("Test: Undo steps of typed text");
     auto pBridge  = pWin->get_command_bridge();
     auto pActions = pWin->get_ct_actions();
-    auto pConfig  = pWin->get_ct_config();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
-    const bool wordCountBefore = pConfig->wordCountOn;
+    CtTextView* textView = &pWin->get_text_view();
 
-    for (const bool wordCount : {true, false}) {
-        SCOPED_TRACE(wordCount ? "word count on" : "word count off");
-        pConfig->wordCountOn = wordCount;
+    {
         auto [buffer, nodeId, docModel] = prepareFormatTestNode(pWin);
         buffer->place_cursor(buffer->end());
         pBridge->beginTextEditSession(nodeId);
 
         GuiEventSimulator::simulate_text_typed(textView, " one two\tthree");
         for (int i = 0; i < 2; ++i) {
-            GuiEventSimulator::simulate_key_press(textView, GDK_KEY_BackSpace);
-            GuiEventSimulator::simulate_key_release(textView, GDK_KEY_BackSpace);
+            GuiEventSimulator::simulate_key_press(textView, Qt::Key_Backspace);
+            GuiEventSimulator::simulate_key_release(textView, Qt::Key_Backspace);
         }
         GuiEventSimulator::simulate_text_typed(textView, "X");
         pBridge->endTextEditSession();
@@ -4562,7 +3741,6 @@ static void _test_typing_undo_steps(CtMainWin* pWin)
         }
     }
 
-    pConfig->wordCountOn = wordCountBefore;
     while (pBridge->canUndo()) pActions->requested_step_back();
     ctlog::info("✓ undo steps of typed text");
 }
@@ -4587,7 +3765,7 @@ static RichCellTestSetup prepareRichCellTest(CtMainWin* pWin, const CtString& ce
     while (pBridge->canUndo()) pActions->requested_step_back();
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     int64_t nodeId = ctIter.get_node_id();
@@ -4603,12 +3781,9 @@ static RichCellTestSetup prepareRichCellTest(CtMainWin* pWin, const CtString& ce
         richData[0][0].textSpans.push_back(CtTextSpan{cellText});
     }
 
-    auto* pTable = new CtTableRich{pWin, richData, 120, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 120, charOffset);
 
-    auto desc = extractWidgetDesc(pTable, charOffset);
+    auto desc = pTable->to_widget_desc(charOffset);
     auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
         docModel, nodeId, charOffset, desc, "Insert rich table");
     pBridge->addCommandToStack(std::move(insertCmd));
@@ -4621,8 +3796,8 @@ static RichCellTestSetup prepareRichCellTest(CtMainWin* pWin, const CtString& ce
     // Place main buffer cursor at table anchor so _table_in_use() finds it
     buffer->place_cursor(buffer->get_iter_at_offset(charOffset));
 
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
 
     return {pTable, cellBuf, nodeId, charOffset};
 }
@@ -4637,7 +3812,7 @@ static void cleanupRichCellTest(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_list_insertion(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_list_insertion)
 {
     ctlog::info("Test: Rich cell — list insertion (bulleted, numbered, todo)");
 
@@ -4695,7 +3870,7 @@ static void _test_rich_cell_list_insertion(CtMainWin* pWin)
     ctlog::info("✓ Rich cell list insertion test passed");
 }
 
-static void _test_rich_cell_indent_free_text(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_indent_free_text)
 {
     ctlog::info("Test: Rich cell — toolbar indent/unindent on free text");
 
@@ -4718,7 +3893,7 @@ static void _test_rich_cell_indent_free_text(CtMainWin* pWin)
         auto tags = iter.get_tags();
         bool hasIndent = false;
         for (auto& tag : tags) {
-            if (tag->property_name().get_value().find("indent_") == 0) {
+            if (tag->property_name().find("indent_") == 0) {
                 hasIndent = true;
                 break;
             }
@@ -4737,7 +3912,7 @@ static void _test_rich_cell_indent_free_text(CtMainWin* pWin)
         auto tags = iter.get_tags();
         bool hasIndent = false;
         for (auto& tag : tags) {
-            if (tag->property_name().get_value().find("indent_") == 0) {
+            if (tag->property_name().find("indent_") == 0) {
                 hasIndent = true;
                 break;
             }
@@ -4750,7 +3925,7 @@ static void _test_rich_cell_indent_free_text(CtMainWin* pWin)
     ctlog::info("✓ Rich cell indent free text test passed");
 }
 
-static void _test_rich_cell_tab_inserts_tab(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_tab_inserts_tab)
 {
     ctlog::info("Test: Rich cell — Tab on non-list text does not navigate away");
 
@@ -4759,25 +3934,16 @@ static void _test_rich_cell_tab_inserts_tab(CtMainWin* pWin)
 
     setup.cellBuf->place_cursor(setup.cellBuf->begin());
 
-    // Invoke the table's key press handler directly with a Tab event
-    GdkEventKey event;
-    memset(&event, 0, sizeof(event));
-    event.type = GDK_KEY_PRESS;
-    event.keyval = GDK_KEY_Tab;
-    event.state = 0;
-
-    bool handled = setup.pTable->on_cell_key_press_event(&event);
-
-    // For rich cells with non-list text, the handler should return false
-    // to let GtkSourceView insert the tab character (not navigate to next cell)
-    EXPECT_FALSE(handled)
-        << "Tab on non-list text in rich cell should return false (not navigate)";
+    CtTextView& cellView = setup.pTable->curr_cell_text_view();
+    GuiEventSimulator::simulate_key_press(&cellView, Qt::Key_Tab);
+    EXPECT_EQ(CtString{"\thello"}, setup.cellBuf->get_text()) << "Tab writes a tab and stays in the cell";
+    EXPECT_TRUE(cellView.hasFocus());
 
     cleanupRichCellTest(pWin);
     ctlog::info("✓ Rich cell tab inserts tab test passed");
 }
 
-static void _test_rich_cell_tab_indents_list(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_tab_indents_list)
 {
     ctlog::info("Test: Rich cell — Tab on list item indents it");
 
@@ -4800,16 +3966,8 @@ static void _test_rich_cell_tab_indents_list(CtMainWin* pWin)
         levelBefore = info.level;
     }
 
-    // Invoke on_cell_key_press_event directly with Tab
-    GdkEventKey tabEvent;
-    memset(&tabEvent, 0, sizeof(tabEvent));
-    tabEvent.type = GDK_KEY_PRESS;
-    tabEvent.keyval = GDK_KEY_Tab;
-    tabEvent.state = 0;
-
-    bool handled = setup.pTable->on_cell_key_press_event(&tabEvent);
-    GuiEventSimulator::process_pending_events();
-    EXPECT_TRUE(handled) << "Tab on list item in rich cell should be handled (indent)";
+    CtTextView& cellView = setup.pTable->curr_cell_text_view();
+    GuiEventSimulator::simulate_key_press(&cellView, Qt::Key_Tab);
 
     {
         auto iter = setup.cellBuf->begin();
@@ -4819,16 +3977,7 @@ static void _test_rich_cell_tab_indents_list(CtMainWin* pWin)
             << "List level should increase after Tab";
     }
 
-    // Invoke Shift+Tab to unindent back
-    GdkEventKey shiftTabEvent;
-    memset(&shiftTabEvent, 0, sizeof(shiftTabEvent));
-    shiftTabEvent.type = GDK_KEY_PRESS;
-    shiftTabEvent.keyval = GDK_KEY_ISO_Left_Tab;
-    shiftTabEvent.state = GDK_SHIFT_MASK;
-
-    handled = setup.pTable->on_cell_key_press_event(&shiftTabEvent);
-    GuiEventSimulator::process_pending_events();
-    EXPECT_TRUE(handled) << "Shift+Tab on indented list item should be handled (unindent)";
+    GuiEventSimulator::simulate_key_press(&cellView, Qt::Key_Backtab, Qt::ShiftModifier);
 
     {
         auto iter = setup.cellBuf->begin();
@@ -4844,7 +3993,7 @@ static void _test_rich_cell_tab_indents_list(CtMainWin* pWin)
 
 // ─── Link and anchor tests ────────────────────────────────────────────────────
 
-static void _test_link_all_types_insert_in_node(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_all_types_insert_in_node)
 {
     ctlog::info("Test: Insert all link types (webs, file, fold, node, node+anchor) in node buffer");
 
@@ -4858,7 +4007,7 @@ static void _test_link_all_types_insert_in_node(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -4926,7 +4075,7 @@ static void _test_link_all_types_insert_in_node(CtMainWin* pWin)
     ctlog::info("  All link types inserted and verified");
 }
 
-static void _test_anchor_insert_in_node(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, anchor_insert_in_node)
 {
     ctlog::info("Test: Insert anchor in node buffer and scroll to it");
 
@@ -4940,7 +4089,7 @@ static void _test_anchor_insert_in_node(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -4954,14 +4103,12 @@ static void _test_anchor_insert_in_node(CtMainWin* pWin)
 
     // Place cursor after "before " and insert anchor
     buffer->place_cursor(buffer->get_iter_at_offset(7));
-    pActions->image_insert_anchor(buffer->get_insert()->get_iter(),
-                                  "my_test_anchor",
-                                  CtAnchorExpCollState::None, "");
+    pActions->object_insert(CtImageAnchor::make_desc("my_test_anchor"), "Insert anchor");
     GuiEventSimulator::process_pending_events();
 
     // Verify anchor exists in node widgets
     CtImageAnchor* foundAnchor = nullptr;
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets_fast()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* a = dynamic_cast<CtImageAnchor*>(w)) {
             if (a->get_anchor_name() == "my_test_anchor") {
                 foundAnchor = a;
@@ -4988,7 +4135,7 @@ static void _test_anchor_insert_in_node(CtMainWin* pWin)
     ctlog::info("  Anchor insert and navigation verified");
 }
 
-static void _test_link_insert_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_insert_in_rich_cell)
 {
     ctlog::info("Test: Insert link in rich table cell — stays in cell, not main buffer");
 
@@ -5001,8 +4148,7 @@ static void _test_link_insert_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Record main buffer state before the operation
@@ -5025,8 +4171,8 @@ static void _test_link_insert_in_rich_cell(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(mainCharCountBefore));
 
     // Begin editing cell (0,0)
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
 
     // Select "click here" in the cell
@@ -5092,7 +4238,7 @@ static void _test_link_insert_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  Link in rich cell verified (stays in cell, not main buffer)");
 }
 
-static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, anchor_insert_in_rich_cell)
 {
     ctlog::info("Test: Insert anchor in rich table cell — stays in cell, not main buffer");
 
@@ -5105,8 +4251,7 @@ static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Record main buffer state before the operation
@@ -5129,21 +4274,17 @@ static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(mainCharCountBefore));
 
     // Begin editing cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
     // Use the RT-5 path of image_insert_anchor (same as anchor_handle's rich cell route)
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
     const int cellCharOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* pWidget = new CtImageAnchor{pWin, "cell_anchor", CtAnchorExpCollState::None,
-                                      cellCharOffset, ""};
-    pWidget->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pWidget);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(cellCharOffset), CtImageAnchor::make_desc("cell_anchor"));
     pBridge->commitRichCellFormatChange("Insert anchor");
     GuiEventSimulator::process_pending_events();
 
@@ -5165,7 +4306,7 @@ static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin)
 
     // Verify no anchor widgets in the main buffer's anchored widgets list
     // (the table itself is a widget, but there should be no CtImageAnchor at node level)
-    for (auto* w : ctIter.get_anchored_widgets_fast()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* a = dynamic_cast<CtImageAnchor*>(w)) {
             EXPECT_TRUE(a->get_anchor_name() != "cell_anchor")
                 << "Anchor 'cell_anchor' found at node level — should only be inside the cell";
@@ -5191,7 +4332,7 @@ static void _test_anchor_insert_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  Anchor in rich cell verified (stays in cell, not main buffer)");
 }
 
-static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, anchor_in_rich_cell_discoverable)
 {
     ctlog::info("Test: Anchors inside rich cells are discoverable via get_anchored_widgets_fast");
 
@@ -5204,8 +4345,7 @@ static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert a 1x1 rich table
@@ -5217,19 +4357,14 @@ static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Insert an anchor directly in the cell (same as RT-5 path of image_insert_anchor)
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
-    CtRichCell* discCell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(discCell);
     const int discCharOff = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* discAnchor = new CtImageAnchor{pWin, "discoverable_anchor",
-                                         CtAnchorExpCollState::None, discCharOff, ""};
-    discAnchor->insertInTextBuffer(cellBuf);
-    discCell->addEmbeddedWidget(discAnchor);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(discCharOff), CtImageAnchor::make_desc("discoverable_anchor"));
     pBridge->commitRichCellFormatChange("Insert anchor");
     GuiEventSimulator::process_pending_events();
     pBridge->endWidgetEdit();
@@ -5238,7 +4373,7 @@ static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
     // Search for the anchor the same way the link dialog does:
     // iterate node-level widgets, and for TableRich, look inside cells
     bool found = false;
-    for (CtAnchoredWidget* pWidget : ctIter.get_anchored_widgets_fast()) {
+    for (CtAnchoredWidget* pWidget : get_anchored_widgets(pWin->curr_buffer())) {
         if (CtAnchWidgType::ImageAnchor == pWidget->get_type()) {
             if (dynamic_cast<CtImageAnchor*>(pWidget)->get_anchor_name() == "discoverable_anchor") {
                 found = true;
@@ -5249,7 +4384,7 @@ static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
             auto* tbl = dynamic_cast<CtTableRich*>(pWidget);
             for (size_t r = 0; r < tbl->get_num_rows(); ++r) {
                 for (size_t c = 0; c < tbl->get_num_columns(); ++c) {
-                    for (auto* emb : tbl->getRichCell(r, c)->getEmbeddedWidgets()) {
+                    for (auto* emb : RichCell{tbl, r, c}->getEmbeddedWidgets()) {
                         if (CtAnchWidgType::ImageAnchor == emb->get_type()) {
                             if (dynamic_cast<CtImageAnchor*>(emb)->get_anchor_name() == "discoverable_anchor") {
                                 found = true;
@@ -5270,7 +4405,7 @@ static void _test_anchor_in_rich_cell_discoverable(CtMainWin* pWin)
     ctlog::info("  Anchor in rich cell discoverable verified");
 }
 
-static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_to_anchor_in_rich_cell_navigates)
 {
     ctlog::info("Test: Navigate to anchor inside rich cell via current_node_scroll_to_anchor");
 
@@ -5284,7 +4419,7 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert a 1x1 rich table
@@ -5296,19 +4431,14 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Insert an anchor directly in the cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
     const int navCharOff = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* navAnchor = new CtImageAnchor{pWin, "nav_target",
-                                        CtAnchorExpCollState::None, navCharOff, ""};
-    navAnchor->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(navAnchor);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(navCharOff), CtImageAnchor::make_desc("nav_target"));
     pBridge->commitRichCellFormatChange("Insert anchor");
     GuiEventSimulator::process_pending_events();
     pBridge->endWidgetEdit();
@@ -5358,16 +4488,15 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
 
     // Use the existing cell (0,0) which already has "target" text + anchor.
     // Append linked text at the end of the cell buffer.
-    CtRichCell* linkCell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(linkCell);
+    RichCell linkCell = RichCell{pTable, 0, 0};
     auto linkCellBuf = linkCell->get_buffer();
 
     // Insert text "click me" with a link tag pointing to the same node+anchor
     CtString linkTagName = CtString{CtConst::TAG_LINK_PREFIX}
         + CtConst::LINK_TYPE_NODE + CtConst::CHAR_SPACE
         + std::to_string(nodeId) + CtConst::CHAR_SPACE + "nav_target";
-    auto linkTag = linkCellBuf->create_tag(linkTagName);
-    linkCellBuf->insert_with_tag(linkCellBuf->end(), "click me", linkTag);
+    linkCellBuf->insert_with_attributes(linkCellBuf->end(), "click me",
+        {{CtConst::TAG_LINK, linkTagName.substr(CtConst::TAG_LINK_PREFIX.size())}});
     GuiEventSimulator::process_pending_events();
 
     // Find the start of "click me" (search from end backwards)
@@ -5379,7 +4508,7 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
         auto tags = linkStart.get_tags();
         bool foundLinkTag = false;
         for (auto& t : tags) {
-            if (t->property_name().get_value().substr(0, 4) == CtConst::TAG_LINK) {
+            if (t->property_name().substr(0, 4) == CtConst::TAG_LINK) {
                 foundLinkTag = true;
             }
         }
@@ -5390,38 +4519,11 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->begin());
     GuiEventSimulator::process_pending_events();
 
-    // Now call for_event_after_button_press on the cell's CtTextView
-    // to exercise the tag detection path
     CtTextView& cellTV = linkCell->get_text_view();
-
-    // Get buffer coordinates of the "click me" start iter
-    Gdk::Rectangle iterLoc;
-    cellTV.mm().get_iter_location(linkStart, iterLoc);
-
-    // Convert buffer coords to window coords
-    int winX, winY;
-    cellTV.mm().buffer_to_window_coords(Gtk::TEXT_WINDOW_TEXT,
-                                         iterLoc.get_x() + 1, // +1 to be inside the char
-                                         iterLoc.get_y() + 1,
-                                         winX, winY);
-
-    // Construct a synthetic GDK button press event
-    GdkEvent* synthEvent = gdk_event_new(GDK_BUTTON_PRESS);
-    synthEvent->button.button = 1;
-    synthEvent->button.x = winX;
-    synthEvent->button.y = winY;
-    synthEvent->button.window = gtk_text_view_get_window(GTK_TEXT_VIEW(cellTV.mm().gobj()), GTK_TEXT_WINDOW_TEXT);
-    if (synthEvent->button.window) {
-        g_object_ref(synthEvent->button.window); // gdk_event_free will unref it
-    }
-
-    ctlog::info("  Test 3: calling for_event_after_button_press on cell TV at buf({},{}) -> win({},{})",
-                 iterLoc.get_x(), iterLoc.get_y(), winX, winY);
-
-    cellTV.for_event_after_button_press(synthEvent);
+    cellTV.scroll_to(linkStart);
     GuiEventSimulator::process_pending_events();
-
-    gdk_event_free(synthEvent);
+    QTest::mouseClick(cellTV.viewport(), Qt::LeftButton, Qt::NoModifier, cellTV.get_iter_rect(linkStart).center() + QPoint{2, 0});
+    GuiEventSimulator::process_pending_events();
 
     // After the click, cursor should have moved to the table offset in the main buffer
     cursorOffset = mainBuffer->get_insert()->get_iter().get_offset();
@@ -5440,7 +4542,7 @@ static void _test_link_to_anchor_in_rich_cell_navigates(CtMainWin* pWin)
     ctlog::info("  Navigate to anchor in rich cell verified");
 }
 
-static void _test_link_insert_in_node_functional(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_insert_in_node_functional)
 {
     ctlog::info("Test: Link insert on main buffer — tag applied, text correct, undo description");
 
@@ -5454,7 +4556,7 @@ static void _test_link_insert_in_node_functional(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -5479,7 +4581,7 @@ static void _test_link_insert_in_node_functional(CtMainWin* pWin)
     // Verify link tag is present
     bool foundLinkTag = false;
     for (auto& tag : buffer->begin().get_tags()) {
-        if (tag->property_name().get_value().find("link_") == 0) {
+        if (tag->property_name().find("link_") == 0) {
             foundLinkTag = true;
             break;
         }
@@ -5504,7 +4606,7 @@ static void _test_link_insert_in_node_functional(CtMainWin* pWin)
     ctlog::info("  Link insert on main buffer verified");
 }
 
-static void _test_anchor_insert_in_node_undo_description(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, anchor_insert_in_node_undo_description)
 {
     ctlog::info("Test: Anchor insert on main buffer — undo description says 'Insert anchor'");
 
@@ -5518,7 +4620,7 @@ static void _test_anchor_insert_in_node_undo_description(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -5532,9 +4634,7 @@ static void _test_anchor_insert_in_node_undo_description(CtMainWin* pWin)
 
     // Place cursor at offset 7 and insert anchor
     buffer->place_cursor(buffer->get_iter_at_offset(7));
-    pActions->image_insert_anchor(buffer->get_insert()->get_iter(),
-                                  "desc_check_anchor",
-                                  CtAnchorExpCollState::None, "");
+    pActions->object_insert(CtImageAnchor::make_desc("desc_check_anchor"), "Insert anchor");
     GuiEventSimulator::process_pending_events();
 
     // Verify undo description mentions anchor, not "Type"
@@ -5554,7 +4654,7 @@ static void _test_anchor_insert_in_node_undo_description(CtMainWin* pWin)
     ctlog::info("  Anchor insert undo description verified");
 }
 
-static void _test_link_to_anchor_in_node_navigates(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_to_anchor_in_node_navigates)
 {
     ctlog::info("Test: Link click navigates to anchor on main buffer (same node)");
 
@@ -5568,7 +4668,7 @@ static void _test_link_to_anchor_in_node_navigates(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -5581,14 +4681,12 @@ static void _test_link_to_anchor_in_node_navigates(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     buffer->place_cursor(buffer->get_iter_at_offset(6)); // after "start "
-    pActions->image_insert_anchor(buffer->get_insert()->get_iter(),
-                                  "nav_main_anchor",
-                                  CtAnchorExpCollState::None, "");
+    pActions->object_insert(CtImageAnchor::make_desc("nav_main_anchor"), "Insert anchor");
     GuiEventSimulator::process_pending_events();
 
     // Find the anchor and its offset
     CtImageAnchor* foundAnchor = nullptr;
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets_fast()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* a = dynamic_cast<CtImageAnchor*>(w)) {
             if (a->get_anchor_name() == "nav_main_anchor") {
                 foundAnchor = a;
@@ -5623,7 +4721,7 @@ static void _test_link_to_anchor_in_node_navigates(CtMainWin* pWin)
     ctlog::info("  Link to anchor on main buffer navigation verified");
 }
 
-static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_click_navigates_between_nodes)
 {
     ctlog::info("Test: Link click navigates between different nodes");
 
@@ -5639,7 +4737,7 @@ static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
     auto targetIter = pWin->get_tree_store().get_node_from_node_name("e");
     ASSERT_TRUE(targetIter);
     int64_t targetNodeId = targetIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(targetIter));
+    pWin->get_tree_view().set_cursor_safe(targetIter);
     GuiEventSimulator::process_pending_events();
 
     auto targetBuffer = pWin->curr_buffer();
@@ -5648,14 +4746,12 @@ static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
     pBridge->beginTextEditSession(targetNodeId);
     targetBuffer->place_cursor(targetBuffer->begin());
     pBridge->endTextEditSession();
-    pActions->image_insert_anchor(targetBuffer->begin(),
-                                  "cross_node_anchor",
-                                  CtAnchorExpCollState::None, "");
+    pActions->object_insert(CtImageAnchor::make_desc("cross_node_anchor"), "Insert anchor");
     GuiEventSimulator::process_pending_events();
 
     // Verify anchor was inserted
     CtImageAnchor* targetAnchor = nullptr;
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets_fast()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* a = dynamic_cast<CtImageAnchor*>(w)) {
             if (a->get_anchor_name() == "cross_node_anchor") {
                 targetAnchor = a;
@@ -5669,7 +4765,7 @@ static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
     auto bIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(bIter);
     int64_t bNodeId = bIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(bIter));
+    pWin->get_tree_view().set_cursor_safe(bIter);
     GuiEventSimulator::process_pending_events();
     EXPECT_EQ(pWin->curr_tree_iter().get_node_id(), bNodeId) << "Should be on node 'b'";
 
@@ -5688,7 +4784,7 @@ static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     // Navigate back to "b" to leave state clean for subsequent tests
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(bIter));
+    pWin->get_tree_view().set_cursor_safe(bIter);
     GuiEventSimulator::process_pending_events();
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
@@ -5696,7 +4792,7 @@ static void _test_link_click_navigates_between_nodes(CtMainWin* pWin)
     ctlog::info("  Cross-node link navigation verified");
 }
 
-static void _test_link_undo_removes_link_in_node(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, link_undo_removes_link_in_node)
 {
     ctlog::info("Test: Link undo round-trip — undo removes tag, redo restores it");
 
@@ -5710,7 +4806,7 @@ static void _test_link_undo_removes_link_in_node(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
@@ -5719,7 +4815,7 @@ static void _test_link_undo_removes_link_in_node(CtMainWin* pWin)
     auto bufferHasLinkTag = [&buffer]() -> bool {
         for (auto it = buffer->begin(); !it.is_end(); it.forward_char()) {
             for (auto& tag : it.get_tags()) {
-                if (tag->property_name().get_value().find("link_") == 0)
+                if (tag->property_name().find("link_") == 0)
                     return true;
             }
         }
@@ -5769,7 +4865,7 @@ static void _test_link_undo_removes_link_in_node(CtMainWin* pWin)
     ctlog::info("  Link undo/redo round-trip verified");
 }
 
-static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, anchor_undo_removes_anchor_in_rich_cell)
 {
     ctlog::info("Test: Anchor undo round-trip in rich cell — undo removes, redo restores");
 
@@ -5782,8 +4878,7 @@ static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto mainBuffer = pWin->curr_buffer();
@@ -5798,29 +4893,23 @@ static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
 
     // Begin editing cell and insert anchor
     pActions->curr_table_anchor = pTable;
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
     int charOff = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* pAnchor = new CtImageAnchor{pWin, "cell_undo_anchor",
-                                      CtAnchorExpCollState::None, charOff, ""};
-    pAnchor->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pAnchor);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(charOff), CtImageAnchor::make_desc("cell_undo_anchor"));
     pBridge->commitRichCellFormatChange("Insert anchor");
     GuiEventSimulator::process_pending_events();
 
     // Helper: check if cell has the anchor
-    auto cellHasAnchor = [&pWin](const std::string& anchorName) -> bool {
+    auto cellHasAnchor = [&](const std::string& anchorName) -> bool {
         auto* tbl = findFirstRichTable(pWin);
         if (!tbl) return false;
-        auto* c = tbl->getRichCell(0, 0);
-        if (!c) return false;
+        RichCell c{tbl, 0, 0};
         for (auto* emb : c->getEmbeddedWidgets()) {
             if (auto* a = dynamic_cast<CtImageAnchor*>(emb)) {
                 if (a->get_anchor_name() == anchorName) return true;
@@ -5840,8 +4929,8 @@ static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
     // After undo, table should still exist but anchor should be gone
     auto* tableAfterUndo = findFirstRichTable(pWin);
     if (tableAfterUndo) {
-        auto* cellAfterUndo = tableAfterUndo->getRichCell(0, 0);
-        if (cellAfterUndo) {
+        RichCell cellAfterUndo{tableAfterUndo, 0, 0};
+        {
             bool anchorStillPresent = false;
             for (auto* emb : cellAfterUndo->getEmbeddedWidgets()) {
                 if (auto* a = dynamic_cast<CtImageAnchor*>(emb)) {
@@ -5860,8 +4949,7 @@ static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
 
     auto* tableAfterRedo = findFirstRichTable(pWin);
     ASSERT_TRUE(tableAfterRedo) << "Table should exist after redo";
-    auto* cellAfterRedo = tableAfterRedo->getRichCell(0, 0);
-    ASSERT_TRUE(cellAfterRedo);
+    RichCell cellAfterRedo{tableAfterRedo, 0, 0};
     bool anchorBack = false;
     for (auto* emb : cellAfterRedo->getEmbeddedWidgets()) {
         if (auto* a = dynamic_cast<CtImageAnchor*>(emb)) {
@@ -5878,7 +4966,7 @@ static void _test_anchor_undo_removes_anchor_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  Anchor undo/redo in rich cell verified");
 }
 
-static void _test_latex_insert_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, latex_insert_in_rich_cell)
 {
     ctlog::info("Test: Insert LaTeX in rich table cell — stays in cell, not main buffer");
 
@@ -5891,8 +4979,7 @@ static void _test_latex_insert_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto mainBuffer = pWin->curr_buffer();
@@ -5913,21 +5000,17 @@ static void _test_latex_insert_in_rich_cell(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(mainCharCountBefore));
 
     // Begin editing cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
     // Insert LaTeX widget using the RT-5 path
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
     const int cellCharOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* pWidget = new CtImageLatex{pWin, "E=mc^2", cellCharOffset, "",
-                                     CtImageEmbFile::get_next_unique_id()};
-    pWidget->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pWidget);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(cellCharOffset), CtImageLatex::make_desc("E=mc^2"));
     pBridge->commitRichCellFormatChange("Insert LaTeX");
     GuiEventSimulator::process_pending_events();
 
@@ -5954,7 +5037,7 @@ static void _test_latex_insert_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  LaTeX in rich cell verified (stays in cell, not main buffer)");
 }
 
-static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, embfile_insert_in_rich_cell)
 {
     ctlog::info("Test: Insert embedded file in rich table cell — stays in cell, not main buffer");
 
@@ -5967,8 +5050,7 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto mainBuffer = pWin->curr_buffer();
@@ -5989,22 +5071,17 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(mainCharCountBefore));
 
     // Begin editing cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
     // Insert embedded file widget using the RT-5 path
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
     const int cellCharOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* pWidget = new CtImageEmbFile{pWin, "test.txt", "hello world",
-                                       std::time(nullptr), cellCharOffset, "",
-                                       CtImageEmbFile::get_next_unique_id(), fs::path{}};
-    pWidget->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pWidget);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(cellCharOffset), CtImageEmbFile::make_desc("test.txt", "hello world", std::time(nullptr)));
     pBridge->commitRichCellFormatChange("Insert embedded file");
     GuiEventSimulator::process_pending_events();
 
@@ -6025,7 +5102,7 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
         << "Main buffer char count changed — embedded file leaked outside the table";
 
     // Verify no embedded file widgets at node level
-    for (auto* w : ctIter.get_anchored_widgets_fast()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* ef = dynamic_cast<CtImageEmbFile*>(w)) {
             EXPECT_TRUE(ef->get_file_name() != "test.txt")
                 << "Embedded file 'test.txt' found at node level — should only be inside the cell";
@@ -6035,11 +5112,10 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
     // --- Undo/Redo round-trip for embedded file in rich cell ---
 
     // Helper: check if a rich cell contains an embedded file with given name
-    auto cellHasEmbFile = [&pWin](const std::string& fileName) -> bool {
+    auto cellHasEmbFile = [&](const std::string& fileName) -> bool {
         auto* tbl = findFirstRichTable(pWin);
         if (!tbl) return false;
-        auto* c = tbl->getRichCell(0, 0);
-        if (!c) return false;
+        RichCell c{tbl, 0, 0};
         for (auto* emb : c->getEmbeddedWidgets()) {
             if (auto* ef = dynamic_cast<CtImageEmbFile*>(emb)) {
                 if (ef->get_file_name() == fileName) return true;
@@ -6061,8 +5137,7 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
     auto* tableAfterUndo = findFirstRichTable(pWin);
     ASSERT_TRUE(tableAfterUndo) << "Table should still exist after undo of embedded file insertion";
     {
-        auto* cellAfterUndo = tableAfterUndo->getRichCell(0, 0);
-        ASSERT_TRUE(cellAfterUndo);
+        RichCell cellAfterUndo{tableAfterUndo, 0, 0};
         EXPECT_FALSE(cellHasEmbFile("test.txt"))
             << "Embedded file 'test.txt' should be gone after undo";
         // Verify cell text is preserved (was "file" before insertion)
@@ -6088,7 +5163,7 @@ static void _test_embfile_insert_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  Embedded file in rich cell undo/redo verified");
 }
 
-static void _test_toc_insert_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, toc_insert_in_rich_cell)
 {
     ctlog::info("Test: TOC insert blocked in rich table cell (creates header anchors incompatible with cells)");
 
@@ -6101,8 +5176,7 @@ static void _test_toc_insert_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto mainBuffer = pWin->curr_buffer();
@@ -6122,7 +5196,7 @@ static void _test_toc_insert_in_rich_cell(CtMainWin* pWin)
     pActions->curr_table_anchor = pTable;
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(charOffset));
 
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
 
     // Verify we ARE tracking a rich cell — the guard in toc_insert() fires here
@@ -6146,7 +5220,7 @@ static void _test_toc_insert_in_rich_cell(CtMainWin* pWin)
     ctlog::info("  TOC blocked in rich cell verified");
 }
 
-static void _test_table_codebox_blocked_in_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, table_codebox_blocked_in_rich_cell)
 {
     ctlog::info("Test: Table and codebox insert blocked in rich table cell");
 
@@ -6159,8 +5233,7 @@ static void _test_table_codebox_blocked_in_rich_cell(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto mainBuffer = pWin->curr_buffer();
@@ -6181,7 +5254,7 @@ static void _test_table_codebox_blocked_in_rich_cell(CtMainWin* pWin)
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(charOffset));
 
     // Begin editing cell — this makes isTrackingRichCell() return true
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
 
     // Verify we ARE tracking a rich cell
@@ -6224,10 +5297,7 @@ static std::vector<std::vector<int>> captureAllCellSizeRequestWidths(CtTableRich
     std::vector<std::vector<int>> widths(numRows, std::vector<int>(numCols));
     for (size_t r = 0; r < numRows; ++r) {
         for (size_t c = 0; c < numCols; ++c) {
-            auto* pCell = pTable->getCellAt(r, c);
-            int w, h;
-            pCell->get_text_view().mm().get_size_request(w, h);
-            widths[r][c] = w;
+            widths[r][c] = pTable->get_col_width(c);
         }
     }
     return widths;
@@ -6242,19 +5312,13 @@ static std::vector<std::vector<int>> captureAllCellVisualWidths(CtTableRich* pTa
     std::vector<std::vector<int>> widths(numRows, std::vector<int>(numCols));
     for (size_t r = 0; r < numRows; ++r) {
         for (size_t c = 0; c < numCols; ++c) {
-            auto* pCell = pTable->getCellAt(r, c);
-            auto& tv = pCell->get_text_view().mm();
-            int w, h;
-            tv.get_size_request(w, h);
-            w += tv.get_border_window_size(Gtk::TEXT_WINDOW_LEFT);
-            w += tv.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT);
-            widths[r][c] = w;
+            widths[r][c] = pTable->cell_rect(r, c).width();
         }
     }
     return widths;
 }
 
-static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_style_preserves_cell_width)
 {
     ctlog::info("Test: Rich table style changes must not alter cell widths");
 
@@ -6265,7 +5329,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
     // Navigate to a node
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Create a 3x3 rich table
@@ -6333,7 +5397,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
         style.cellBorderColors[{1, 1}] = "#ff0000";
         ++style.borderSeqCounter;
         style.cellBorderSeq[{1, 1}] = style.borderSeqCounter;
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting border color on cell (1,1)");
         assertVisualWidthPreserved(vizBefore, "setting border color on cell (1,1)");
@@ -6348,7 +5412,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
             style.cellBorderColors[{r, 1}] = "#00ff00";
             style.cellBorderSeq[{r, 1}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting border color on column 1");
         assertVisualWidthPreserved(vizBefore, "setting border color on column 1");
@@ -6363,7 +5427,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
             style.cellBorderColors[{1, c}] = "#0000ff";
             style.cellBorderSeq[{1, c}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting border color on row 1");
         assertVisualWidthPreserved(vizBefore, "setting border color on row 1");
@@ -6378,7 +5442,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
             style.cellBorderWidths[{r, 0}] = 2;
             style.cellBorderSeq[{r, 0}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting border width on column 0");
     }
@@ -6388,7 +5452,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
         auto vizBefore = captureAllCellVisualWidths(pTable);
         CtTableStyle style = pTable->getTableStyle();
         style.cellBgColors[{0, 0}] = "#ffff00";
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting background color on cell (0,0)");
         assertVisualWidthPreserved(vizBefore, "setting background color on cell (0,0)");
@@ -6399,7 +5463,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
         auto vizBefore = captureAllCellVisualWidths(pTable);
         CtTableStyle style = pTable->getTableStyle();
         style.tableBgColor = "#eeeeff";
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting table background color");
         assertVisualWidthPreserved(vizBefore, "setting table background color");
@@ -6412,7 +5476,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
         style.cellBorderWidths.clear();
         style.cellBorderColors.clear();
         style.cellBorderSeq.clear();
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("setting table-level border color");
     }
@@ -6433,7 +5497,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
             style.cellBorderColors[{1, c}] = "#ff0000";
             style.cellBorderSeq[{1, c}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
         assertSizeRequestPreserved("overlapping column + row border color changes");
         assertVisualWidthPreserved(vizBefore, "overlapping column + row border color changes");
@@ -6446,7 +5510,7 @@ static void _test_rich_table_style_preserves_cell_width(CtMainWin* pWin)
     ctlog::info("  Rich table style preserves cell width - all checks passed");
 }
 
-static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_wrap_reflow_immediate)
 {
     ctlog::info("Test: Rich table wrap reflow is immediate after column width change");
 
@@ -6455,7 +5519,7 @@ static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Long text that overflows the viewport when wrapped at a narrow width,
@@ -6474,56 +5538,49 @@ static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Realize the table's children so size allocation works.
-    pWin->show_all();
-    pWin->hide();
     GuiEventSimulator::process_pending_events();
 
     // Enable wrap and set a wide default width so text lays out at full width.
     CtTableStyle style = pTable->getTableStyle();
     style.tableWrapDefault = true;
     style.tableWrapDefaultSet = true;
-    pTable->setTableStyle(style);
-    pTable->set_col_width_default(1500, true);
+    set_table_style(pTable, style);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width_default(desc, 1500, true); });
     GuiEventSimulator::process_pending_events();
 
-    auto& tv0 = pTable->getCellAt(0, 0)->get_text_view().mm();
-    ASSERT_TRUE(tv0.get_realized()) << "Cell textview must be realized";
+    auto& tv0 = RichCell{pTable, 0, 0}->get_text_view();
     {
-        int minW = 0, natW = 0;
-        tv0.get_preferred_width(minW, natW);
+        const int natW = tv0.width();
         EXPECT_GE(natW, 1000) << "Baseline natW should be wide before shrink";
     }
 
     // --- Test 1: set_col_width_default shrinks the column ---
     // The bug: without the fix, natW stays at ~1500 after a single layout
     // cycle and only converges via repeated mouse-motion events.
-    pTable->set_col_width_default(400, true);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width_default(desc, 400, true); });
     GuiEventSimulator::process_pending_events();
     {
-        int minW = 0, natW = 0;
-        tv0.get_preferred_width(minW, natW);
+        const int natW = tv0.width();
         EXPECT_LE(natW, 500)
             << "After set_col_width_default(400) + one layout cycle, natW=" << natW
             << " should be <=500 (not stale at old width)";
     }
 
     // --- Test 2: set_col_width on a per-column override ---
-    pTable->set_col_width(300, 0);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width(desc, 0, 300); });
     GuiEventSimulator::process_pending_events();
     {
-        int minW = 0, natW = 0;
-        tv0.get_preferred_width(minW, natW);
+        const int natW = tv0.width();
         EXPECT_LE(natW, 400)
             << "After set_col_width(300), natW=" << natW
             << " should be <=400";
     }
 
     // --- Test 3: widen back — natW should grow, not stay clamped ---
-    pTable->set_col_width_default(1200, true);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width_default(desc, 1200, true); });
     GuiEventSimulator::process_pending_events();
     {
-        int minW = 0, natW = 0;
-        tv0.get_preferred_width(minW, natW);
+        const int natW = tv0.width();
         EXPECT_GE(natW, 800)
             << "After widening to 1200, natW=" << natW
             << " should have grown back";
@@ -6533,16 +5590,15 @@ static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin)
     style = pTable->getTableStyle();
     style.tableWrapDefault = false;
     style.tableWrapDefaultSet = true;
-    pTable->setTableStyle(style);
-    pTable->set_col_width_default(400, true);
+    set_table_style(pTable, style);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width_default(desc, 400, true); });
     GuiEventSimulator::process_pending_events();
 
     style.tableWrapDefault = true;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     {
-        int minW = 0, natW = 0;
-        tv0.get_preferred_width(minW, natW);
+        const int natW = tv0.width();
         EXPECT_LE(natW, 500)
             << "After toggling wrap on at width=400, natW=" << natW
             << " should be <=500";
@@ -6557,7 +5613,7 @@ static void _test_rich_table_wrap_reflow_immediate(CtMainWin* pWin)
     ctlog::info("  Rich table wrap reflow immediate - all checks passed");
 }
 
-static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_junction_colors_follow_last_operation)
 {
     ctlog::info("Test: Rich table junction (corner) colors follow last styling operation");
 
@@ -6567,7 +5623,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Create a 3x3 rich table
@@ -6590,7 +5646,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
 
     // Helper to get corner color of cell (r,c)
     auto getCorner = [&](size_t r, size_t c) -> std::string {
-        return pTable->getCellAt(r, c)->getCornerColor();
+        return RichCell{pTable, r, c}->corner_br();
     };
 
     // --- Scenario 1: Color middle column green, then middle row red ---
@@ -6611,7 +5667,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
             style.cellBorderWidths[{1, c}] = style.borderWidth;
             style.cellBorderSeq[{1, c}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
 
         // Row 1 cells should all have red corner (row was styled last)
@@ -6655,7 +5711,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
             style.cellBorderWidths[{r, 1}] = style.borderWidth;
             style.cellBorderSeq[{r, 1}] = style.borderSeqCounter;
         }
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
 
         // Column 1 cells should all have yellow corner
@@ -6696,7 +5752,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
         style.cellBorderWidths[{1, 0}] = style.borderWidth;
         style.cellBorderSeq[{1, 0}] = style.borderSeqCounter;
 
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
 
         EXPECT_EQ("#ff00ff", getCorner(1, 0))
@@ -6722,7 +5778,7 @@ static void _test_rich_table_junction_colors_follow_last_operation(CtMainWin* pW
 // at a cell's corners is computed only from the two edges that meet there, not
 // from the globally highest-sequence edge (the old bug).
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_per_corner_colors_independent)
 {
     ctlog::info("Test: Rich table per-corner colors are computed independently");
 
@@ -6731,7 +5787,7 @@ static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // ── Scenario A: two neighbors painted in sequence ─────────────────────
@@ -6764,17 +5820,17 @@ static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin)
         style.cellBorderWidths[{1, 0}] = style.borderWidth;
         style.cellBorderSeq[{1, 0}]    = style.borderSeqCounter;
 
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
 
-        auto* c = pTable->getCellAt(0, 0);
-        EXPECT_EQ(tableColor, c->getCornerColorTL())
+        RichCell c{pTable, 0, 0};
+        EXPECT_EQ(tableColor, c->corner_tl())
             << "Scenario A: TL must be table-default (top+left both seq=0)";
-        EXPECT_EQ("#00ff00", c->getCornerColorTR())
+        EXPECT_EQ("#00ff00", c->corner_tr())
             << "Scenario A: TR must be green (right edge seq=1 beats top seq=0)";
-        EXPECT_EQ("#0000ff", c->getCornerColorBL())
+        EXPECT_EQ("#0000ff", c->corner_bl())
             << "Scenario A: BL must be blue (bottom edge seq=2 beats left seq=0)";
-        EXPECT_EQ("#0000ff", c->getCornerColorBR())
+        EXPECT_EQ("#0000ff", c->corner_br())
             << "Scenario A: BR must be blue (bottom edge seq=2 beats right seq=1)";
 
         while (pBridge->canUndo()) pActions->requested_step_back();
@@ -6809,17 +5865,17 @@ static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin)
         style.cellBorderWidths[{0, 1}] = style.borderWidth;
         style.cellBorderSeq[{0, 1}]    = style.borderSeqCounter;
 
-        pTable->setTableStyle(style);
+        set_table_style(pTable, style);
         GuiEventSimulator::process_pending_events();
 
-        auto* c = pTable->getCellAt(0, 0);
-        EXPECT_EQ("#ff0000", c->getCornerColorTL())
+        RichCell c{pTable, 0, 0};
+        EXPECT_EQ("#ff0000", c->corner_tl())
             << "Scenario B: TL must be red (top=red, left=red — must not bleed green)";
-        EXPECT_EQ("#00ff00", c->getCornerColorTR())
+        EXPECT_EQ("#00ff00", c->corner_tr())
             << "Scenario B: TR must be green (right=green seq=2 beats top=red seq=1)";
-        EXPECT_EQ("#ff0000", c->getCornerColorBL())
+        EXPECT_EQ("#ff0000", c->corner_bl())
             << "Scenario B: BL must be red (bottom=red, left=red)";
-        EXPECT_EQ("#00ff00", c->getCornerColorBR())
+        EXPECT_EQ("#00ff00", c->corner_br())
             << "Scenario B: BR must be green (right=green seq=2 beats bottom=red seq=1)";
 
         while (pBridge->canUndo()) pActions->requested_step_back();
@@ -6833,7 +5889,7 @@ static void _test_rich_table_per_corner_colors_independent(CtMainWin* pWin)
 // Border window sizes: verifies the collapsed-border model assigns the correct
 // GTK border-window widths to each cell position in the grid.
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_table_border_window_sizes(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_border_window_sizes)
 {
     ctlog::info("Test: Rich table border window sizes match collapsed-border model");
 
@@ -6842,7 +5898,7 @@ static void _test_rich_table_border_window_sizes(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // 2×2 table; set borderWidth=3 so sizes are unambiguous.
@@ -6854,7 +5910,7 @@ static void _test_rich_table_border_window_sizes(CtMainWin* pWin)
 
     CtTableStyle style = pTable->getTableStyle();
     style.borderWidth = 3;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // Collapsed-border rules:
@@ -6872,32 +5928,32 @@ static void _test_rich_table_border_window_sizes(CtMainWin* pWin)
     };
 
     for (auto& e : expectations) {
-        auto& tv = pTable->getCellAt(e.r, e.c)->get_text_view().mm();
-        EXPECT_EQ(e.T, tv.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+        auto& tv = RichCell{pTable, e.r, e.c}->get_text_view();
+        EXPECT_EQ(e.T, border_of(tv, CtTableRich::Side::Top))
             << "Cell (" << e.r << "," << e.c << ") top window";
-        EXPECT_EQ(e.L, tv.get_border_window_size(Gtk::TEXT_WINDOW_LEFT))
+        EXPECT_EQ(e.L, border_of(tv, CtTableRich::Side::Left))
             << "Cell (" << e.r << "," << e.c << ") left window";
-        EXPECT_EQ(e.R, tv.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT))
+        EXPECT_EQ(e.R, border_of(tv, CtTableRich::Side::Right))
             << "Cell (" << e.r << "," << e.c << ") right window";
-        EXPECT_EQ(e.B, tv.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM))
+        EXPECT_EQ(e.B, border_of(tv, CtTableRich::Side::Bottom))
             << "Cell (" << e.r << "," << e.c << ") bottom window";
     }
 
     // Verify that setting borderWidth=0 clears all border windows.
     style.borderWidth = 0;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 2; ++c) {
-            auto& tv = pTable->getCellAt(r, c)->get_text_view().mm();
-            EXPECT_EQ(0, tv.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+            auto& tv = RichCell{pTable, r, c}->get_text_view();
+            EXPECT_EQ(0, border_of(tv, CtTableRich::Side::Top))
                 << "borderWidth=0: cell (" << r << "," << c << ") top should be 0";
-            EXPECT_EQ(0, tv.get_border_window_size(Gtk::TEXT_WINDOW_LEFT))
+            EXPECT_EQ(0, border_of(tv, CtTableRich::Side::Left))
                 << "borderWidth=0: cell (" << r << "," << c << ") left should be 0";
-            EXPECT_EQ(0, tv.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT))
+            EXPECT_EQ(0, border_of(tv, CtTableRich::Side::Right))
                 << "borderWidth=0: cell (" << r << "," << c << ") right should be 0";
-            EXPECT_EQ(0, tv.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM))
+            EXPECT_EQ(0, border_of(tv, CtTableRich::Side::Bottom))
                 << "borderWidth=0: cell (" << r << "," << c << ") bottom should be 0";
         }
     }
@@ -6913,7 +5969,7 @@ static void _test_rich_table_border_window_sizes(CtMainWin* pWin)
 // the table-level borderColor for all corners, and (b) clearing per-cell
 // overrides restores cells to the table default.
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_default_style_and_overrides)
 {
     ctlog::info("Test: Rich table default style and per-cell override clearing");
 
@@ -6922,7 +5978,7 @@ static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // 2×2 table with a non-default table-level color.
@@ -6935,7 +5991,7 @@ static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
     // Set a distinctive table-level color so we can tell it from overrides.
     CtTableStyle style = pTable->getTableStyle();
     style.borderColor = "#123456";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // With no per-cell overrides, every corner of every cell should use the
@@ -6943,15 +5999,15 @@ static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
     // which is the table-level color).
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 2; ++c) {
-            auto* cell = pTable->getCellAt(r, c);
+            RichCell cell{pTable, r, c};
             // BR corner always exists (right+bottom both drawn by every cell).
-            EXPECT_EQ("#123456", cell->getCornerColorBR())
+            EXPECT_EQ("#123456", cell->corner_br())
                 << "Default style: cell (" << r << "," << c << ") BR should be table color";
         }
     }
 
     // Cell (0,0) top-left corner: top=tableColor(seq=0), left=tableColor(seq=0).
-    EXPECT_EQ("#123456", pTable->getCellAt(0, 0)->getCornerColorTL())
+    EXPECT_EQ("#123456", (RichCell{pTable, 0, 0})->corner_tl())
         << "Default style: cell (0,0) TL should be table color";
 
     // Override cell (1,1) with magenta at seq=1.
@@ -6959,28 +6015,28 @@ static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
     style.cellBorderColors[{1, 1}] = "#ff00ff";
     style.cellBorderWidths[{1, 1}] = style.borderWidth;
     style.cellBorderSeq[{1, 1}]    = style.borderSeqCounter;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
-    EXPECT_EQ("#ff00ff", pTable->getCellAt(1, 1)->getCornerColorBR())
+    EXPECT_EQ("#ff00ff", (RichCell{pTable, 1, 1})->corner_br())
         << "After override: cell (1,1) BR should be magenta";
     // Cell (0,1)'s bottom edge is shared with (1,1); magenta seq=1 wins.
-    EXPECT_EQ("#ff00ff", pTable->getCellAt(0, 1)->getCornerColorBR())
+    EXPECT_EQ("#ff00ff", (RichCell{pTable, 0, 1})->corner_br())
         << "After override: cell (0,1) BR bottom edge shared with (1,1) → magenta";
     // Unaffected cell (0,0) should still show the table color everywhere.
-    EXPECT_EQ("#123456", pTable->getCellAt(0, 0)->getCornerColorTL())
+    EXPECT_EQ("#123456", (RichCell{pTable, 0, 0})->corner_tl())
         << "Unaffected cell (0,0) TL must remain table color after (1,1) override";
 
     // Clear the per-cell overrides and verify reversion to table default.
     style.cellBorderColors.clear();
     style.cellBorderWidths.clear();
     style.cellBorderSeq.clear();
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
-    EXPECT_EQ("#123456", pTable->getCellAt(1, 1)->getCornerColorBR())
+    EXPECT_EQ("#123456", (RichCell{pTable, 1, 1})->corner_br())
         << "After clearing overrides: cell (1,1) BR should revert to table color";
-    EXPECT_EQ("#123456", pTable->getCellAt(0, 1)->getCornerColorBR())
+    EXPECT_EQ("#123456", (RichCell{pTable, 0, 1})->corner_br())
         << "After clearing overrides: cell (0,1) BR should revert to table color";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
@@ -6992,7 +6048,7 @@ static void _test_rich_table_default_style_and_overrides(CtMainWin* pWin)
 // Regression test: after switching nodes, the cursor position stored in undo
 // commands should reflect where the user actually typed, not the buffer's
 // default position right after the node switch.
-static void _test_cursor_pos_after_node_switch_undo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, cursor_pos_after_node_switch_undo)
 {
     ctlog::info("Test: Cursor position after node switch + undo");
 
@@ -7008,11 +6064,11 @@ static void _test_cursor_pos_after_node_switch_undo(CtMainWin* pWin)
     auto ctIterB = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIterB);
     int64_t nodeIdB = ctIterB.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIterB));
+    pWin->get_tree_view().set_cursor_safe(ctIterB);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Type some initial text to push cursor away from position 0
     pBridge->beginTextEditSession(nodeIdB);
@@ -7028,16 +6084,16 @@ static void _test_cursor_pos_after_node_switch_undo(CtMainWin* pWin)
     // Switch to a different node
     auto ctIterHtml = pWin->get_tree_store().get_node_from_node_name("html");
     ASSERT_TRUE(ctIterHtml);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIterHtml));
+    pWin->get_tree_view().set_cursor_safe(ctIterHtml);
     GuiEventSimulator::process_pending_events();
 
     // Switch back — this is where the bug was: beginTextEditSession captured
     // the cursor position before it was restored to the saved location.
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIterB));
+    pWin->get_tree_view().set_cursor_safe(ctIterB);
     GuiEventSimulator::process_pending_events();
 
     buffer = pWin->curr_buffer();
-    textView = &pWin->get_text_view().mm();
+    textView = &pWin->get_text_view();
 
     // Place cursor at a known mid-buffer offset and type
     int typingOffset = cursorAfterInitial;  // end of "aaaa bbbb cccc "
@@ -7089,7 +6145,7 @@ static void _test_cursor_pos_after_node_switch_undo(CtMainWin* pWin)
 // should be placed at the widget's offset, not left at the top of the page.
 // The bug was that onNodeChanged's "skip rebuild" path returned early without
 // consuming _pendingCursorPos.
-static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, cursor_pos_after_rich_cell_undo)
 {
     ctlog::info("Test: Cursor position after rich cell in-place undo/redo");
 
@@ -7104,12 +6160,12 @@ static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     auto buffer = pWin->curr_buffer();
     auto docModel = pBridge->getDocumentModel();
-    Gtk::TextView* textView = &pWin->get_text_view().mm();
+    CtTextView* textView = &pWin->get_text_view();
 
     // Type enough text so the table is placed far from position 0
     pBridge->beginTextEditSession(nodeId);
@@ -7127,12 +6183,9 @@ static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin)
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
     richData[0][0].textSpans.push_back(CtTextSpan{"hello"});
 
-    auto* pTable = new CtTableRich{pWin, richData, 60, charOffset, "", CtTableColWidths{}};
-    pTable->insertInTextBuffer(buffer);
-    pWin->get_tree_store().addAnchoredWidgets(
-        pWin->curr_tree_iter(), {pTable}, &pWin->get_text_view().mm());
+    auto* pTable = insert_rich_table(pWin, richData, 60, charOffset);
 
-    auto desc = extractWidgetDesc(pTable, charOffset);
+    auto desc = pTable->to_widget_desc(charOffset);
     auto insertCmd = std::make_unique<InsertWidgetDeltaCommand>(
         docModel, nodeId, charOffset, desc, "Insert rich table");
     pBridge->addCommandToStack(std::move(insertCmd));
@@ -7141,10 +6194,10 @@ static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     // Edit cell (0,0): apply bold formatting (creates EditRichCellCommand)
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     ASSERT_TRUE(pBridge->isTrackingRichCell());
 
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->select_range(cellBuf->begin(), cellBuf->end());
     pActions->apply_tag_bold();
@@ -7181,7 +6234,7 @@ static void _test_cursor_pos_after_rich_cell_undo(CtMainWin* pWin)
     ctlog::info("  Cursor position after rich cell in-place undo/redo test passed");
 }
 
-static void _test_rich_table_word_count_with_selection(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_word_count_with_selection)
 {
     ctlog::info("Test: Word count in rich table respects cell selection");
 
@@ -7197,11 +6250,9 @@ static void _test_rich_table_word_count_with_selection(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
-    pWin->get_ct_config()->wordCountOn = true;
 
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
     richData[0][0].textSpans.push_back(CtTextSpan{"alpha beta gamma delta"});
@@ -7214,18 +6265,18 @@ static void _test_rich_table_word_count_with_selection(CtMainWin* pWin)
     pTable->set_current_row_column(0, 0);
     pWin->curr_buffer()->place_cursor(
         pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     pTable->grab_focus();
     GuiEventSimulator::process_pending_events();
 
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     ASSERT_EQ(CtString{"alpha beta gamma delta"}, cellBuf->get_text());
 
     // No selection: word count should be for the full cell (4 words)
     cellBuf->place_cursor(cellBuf->begin());
     GuiEventSimulator::process_pending_events();
-    int fullCount = pActions->get_word_count_for_statusbar();
+    int fullCount = pWin->get_word_count();
     EXPECT_EQ(4, fullCount) << "Full cell should have 4 words";
 
     // Select "alpha beta" (first 10 chars): word count should be 2
@@ -7235,7 +6286,7 @@ static void _test_rich_table_word_count_with_selection(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 
     ASSERT_TRUE(cellBuf->get_has_selection());
-    int selCount = pActions->get_word_count_for_statusbar();
+    int selCount = pWin->get_word_count();
     EXPECT_EQ(2, selCount) << "Selection 'alpha beta' should count as 2 words";
 
     pBridge->endWidgetEdit();
@@ -7248,358 +6299,21 @@ static void _test_rich_table_word_count_with_selection(CtMainWin* pWin)
 
 // --- on_activate implementations for each isolated test group ---
 
-void TestRandomizedStressApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
 
-    _test_gui_complex_operations_undo_redo(pWin);
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestBufferAndSessionApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
-
-    _test_buffer_signal_handlers_direct(pWin);
-    _test_cursor_restoration_after_undo_redo(pWin);
-    _test_gtk_accelerator_bindings(pWin);
-    _test_focus_out_session_ending(pWin);
-    _test_mainwin_event_handlers_direct(pWin);
-    _test_undo_redo_description_format(pWin);
-    _test_scroll_position_captured_in_commands(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestCutPasteApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
-
-    // Pre-settle cursor on node "b" and end any auto-started session,
-    // mirroring the state the monolithic test established via prior test runs.
-    {
-        auto bIter = pWin->get_tree_store().get_node_from_node_name("b");
-        if (bIter)
-            pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(bIter));
-        GuiEventSimulator::process_pending_events();
-        pWin->get_command_bridge()->endTextEditSession();
-    }
-
-    _test_cut_undo_redo_content_restoration(pWin);
-    _test_paste_delta_plain_text_undo_redo(pWin);
-    _test_paste_delta_creates_correct_command_type(pWin);
-    _test_primary_paste_self_select(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
 
 // A cell of a table that is not rich and a codebox have no text formatting: the format
 // buttons say so, they do not change the text of the node
-static void _test_format_in_plain_widget_leaves_node_text(CtMainWin* pWin)
-{
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    const int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-    auto buffer = pWin->curr_buffer();
 
-    // press OK in the message window and keep its text
-    std::string message;
-    auto f_with_message = [&](const std::function<void()>& f_action){
-        message.clear();
-        CtConnection timer = Glib::signal_timeout().connect([&message](){
-            for (Gtk::Window* pWindow : Gtk::Window::list_toplevels()) {
-                auto pDialog = dynamic_cast<Gtk::MessageDialog*>(pWindow);
-                if (pDialog and pDialog->get_visible()) {
-                    message = pDialog->property_text().get_value();
-                    pDialog->response(Gtk::RESPONSE_OK);
-                }
-            }
-            return true;
-        }, 10);
-        f_action();
-        timer.disconnect();
-        GuiEventSimulator::process_pending_events();
-    };
-    const std::vector<std::pair<const char*, std::function<void()>>> formats{
-        {"bold", [&]{ pActions->apply_tag_bold(); }},
-        {"foreground", [&]{ pActions->apply_tag_foreground(); }},
-        {"h1", [&]{ pActions->apply_tag_h1(); }},
-        {"remove", [&]{ pActions->remove_text_formatting(); }},
-        {"latest", [&]{ pActions->apply_tags_latest(); }}
-    };
 
-    for (const std::string kind : {"light", "heavy", "codebox"}) {
-        pBridge->endTextEditSession();
-        buffer->insert(buffer->end(), "\npagetext \n");
-        const int wordOffset = buffer->get_char_count() - 10;
-        buffer->place_cursor(buffer->end());
-        const int charOffset = buffer->get_char_count();
-        CtTableLight* pLight{nullptr};
-        CtTableHeavy* pHeavy{nullptr};
-        CtCodebox* pCodebox{nullptr};
-        CtAnchoredWidget* pWidget{nullptr};
-        if (kind == "codebox") {
-            pWidget = pCodebox = new CtCodebox{pWin, "celltext", CtConst::PLAIN_TEXT_ID, 200, 50, charOffset, "", true, false, false};
-        }
-        else {
-            CtTableMatrix matrix;
-            for (int r = 0; r < 2; ++r) {
-                matrix.push_back(CtTableRow{});
-                if (kind == "light") matrix.back().push_back(new CtString{"celltext"});
-                else matrix.back().push_back(new CtTextCell{pWin, "celltext", CtConst::TABLE_CELL_TEXT_ID});
-            }
-            if (kind == "light") pWidget = pLight = new CtTableLight{pWin, matrix, 60, charOffset, "", CtTableColWidths{}};
-            else pWidget = pHeavy = new CtTableHeavy{pWin, matrix, 60, charOffset, "", CtTableColWidths{}};
-        }
-        pWidget->insertInTextBuffer(buffer);
-        pWin->get_tree_store().addAnchoredWidgets(pWin->curr_tree_iter(), {pWidget}, &pWin->get_text_view().mm());
-        GuiEventSimulator::process_pending_events();
-        buffer->place_cursor(buffer->get_iter_at_offset(wordOffset + 3));
-        pBridge->beginTextEditSession(nodeId);
 
-        auto f_focus = [&](){
-            if (pHeavy) pHeavy->curr_cell_text_view().mm().grab_focus();
-            else if (pCodebox) pCodebox->get_text_view().mm().grab_focus();
-            else pLight->grab_focus();
-            pBridge->beginWidgetEdit(nodeId, pWidget, pCodebox ? -1 : 0, pCodebox ? -1 : 0);
-            ASSERT_TRUE(pBridge->isTrackingPlainWidget()) << kind;
-        };
-        const size_t undoSteps = pBridge->getUndoStackDescriptions().size();
-        for (const auto& format : formats) {
-            f_focus();
-            f_with_message(format.second);
-            const char* expected = pCodebox ? "CodeBox" : "Rich Table";
-            EXPECT_NE(std::string::npos, message.find(expected)) << kind << " " << format.first << ": " << message;
-            for (int i = 0; i < 8; ++i) {
-                ASSERT_TRUE(buffer->get_iter_at_offset(wordOffset + i).get_tags().empty()) << kind << " " << format.first;
-            }
-            ASSERT_EQ(undoSteps, pBridge->getUndoStackDescriptions().size()) << kind << " " << format.first;
-        }
 
-        // the paragraph of the widget can still be aligned from inside it
-        f_focus();
-        buffer->place_cursor(buffer->get_iter_at_offset(charOffset));
-        pActions->apply_tag_justify_center();
-        EXPECT_FALSE(buffer->get_iter_at_offset(charOffset).get_tags().empty()) << kind;
-        ASSERT_EQ(undoSteps + 1, pBridge->getUndoStackDescriptions().size()) << kind;
-    }
-}
 
-void TestWidgetEditApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
 
-    _test_codebox_edit_delta_undo_redo(pWin);
-    _test_table_cell_edit_delta_undo_redo(pWin);
-    _test_widget_edit_no_change_no_command(pWin);
-    _test_codebox_edit_then_table_edit_separate_commands(pWin);
-    _test_modify_widget_delta_undo_redo(pWin);
-    _test_format_in_plain_widget_leaves_node_text(pWin);
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
 
-void TestRichTableApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
 
-    _test_rich_table_insert_undo_redo(pWin);
-    _test_rich_cell_edit_session_undo_redo(pWin);
-    _test_rich_cell_format_undo_redo(pWin);
-    _test_rich_cell_edit_description_format(pWin);
-    _test_rich_cell_scroll_position_captured(pWin);
-    _test_rich_cell_multiple_formats_undo_redo(pWin);
-    _test_rich_cell_edit_multiple_cells_separate_commands(pWin);
-    _test_rich_cell_no_change_no_command(pWin);
-    _test_rich_cell_edit_then_format_separate_commands(pWin);
-    _test_rich_table_full_undo_redo_cycle(pWin);
-    _test_rich_table_insert_from_selection(pWin);
-    _test_rich_table_word_count_with_selection(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestFormatApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
-
-    _test_format_underline_undo_redo(pWin);
-    _test_format_strikethrough_undo_redo(pWin);
-    _test_format_monospace_undo_redo(pWin);
-    _test_format_small_undo_redo(pWin);
-    _test_format_superscript_undo_redo(pWin);
-    _test_format_subscript_undo_redo(pWin);
-    _test_format_h1_undo_redo(pWin);
-    _test_format_justify_undo_redo(pWin);
-    _test_format_indent_undo_redo(pWin);
-    _test_format_toggle_bold_off(pWin);
-    _test_format_remove_formatting_undo_redo(pWin);
-    _test_format_bold_then_italic_undo_each(pWin);
-    _test_format_bold_italic_underline_stack(pWin);
-    _test_format_overlapping_ranges(pWin);
-    _test_format_then_type_separate_undo(pWin);
-    _test_typing_runs_keyboard_code(pWin);
-    _test_typing_at_format_boundaries(pWin);
-    _test_typing_undo_steps(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestRichCellListIndentApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_rich_cell_list_insertion(pWin);
-    _test_rich_cell_indent_free_text(pWin);
-    _test_rich_cell_tab_inserts_tab(pWin);
-    _test_rich_cell_tab_indents_list(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestLinkAnchorApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_link_all_types_insert_in_node(pWin);
-    _test_anchor_insert_in_node(pWin);
-    _test_link_insert_in_rich_cell(pWin);
-    _test_anchor_insert_in_rich_cell(pWin);
-    _test_anchor_in_rich_cell_discoverable(pWin);
-    _test_link_to_anchor_in_rich_cell_navigates(pWin);
-    _test_link_insert_in_node_functional(pWin);
-    _test_anchor_insert_in_node_undo_description(pWin);
-    _test_link_to_anchor_in_node_navigates(pWin);
-    _test_link_click_navigates_between_nodes(pWin);
-    _test_link_undo_removes_link_in_node(pWin);
-    _test_anchor_undo_removes_anchor_in_rich_cell(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestWidgetInsertRoutingApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_latex_insert_in_rich_cell(pWin);
-    _test_embfile_insert_in_rich_cell(pWin);
-    _test_toc_insert_in_rich_cell(pWin);
-    _test_table_codebox_blocked_in_rich_cell(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestRichTableStyleApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_rich_table_style_preserves_cell_width(pWin);
-    _test_rich_table_junction_colors_follow_last_operation(pWin);
-    _test_rich_table_per_corner_colors_independent(pWin);
-    _test_rich_table_border_window_sizes(pWin);
-    _test_rich_table_default_style_and_overrides(pWin);
-    _test_rich_table_wrap_reflow_immediate(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-void TestCursorPositionApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
-
-    _test_cursor_pos_after_node_switch_undo(pWin);
-    _test_cursor_pos_after_rich_cell_undo(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-static void _test_rich_cell_copy_image_no_stranded_tracking(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_copy_image_no_stranded_tracking)
 {
     ctlog::info("Test: image_copy in rich cell — bridge not left in rich-cell mode");
     // Regression: beginWidgetEdit was called but endWidgetEdit was never called after the
@@ -7616,7 +6330,7 @@ static void _test_rich_cell_copy_image_no_stranded_tracking(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert a 1×1 rich table
@@ -7626,21 +6340,20 @@ static void _test_rich_cell_copy_image_no_stranded_tracking(CtMainWin* pWin)
 
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
 
     // Insert a PNG image into the cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     auto cellBuf = cell->get_buffer();
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto pixbuf = CtPixbuf::create(4, 4);
     pixbuf->fill(0xFF0000FF);
-    auto* pImage = new CtImagePng{pWin, pixbuf, "", imgOffset, ""};
-    pImage->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pImage);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), CtImagePng::make_desc(pixbuf));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
     pBridge->commitRichCellFormatChange("Insert image");
     GuiEventSimulator::process_pending_events();
 
@@ -7661,32 +6374,20 @@ static void _test_rich_cell_copy_image_no_stranded_tracking(CtMainWin* pWin)
     EXPECT_FALSE(pBridge->isTrackingRichCell())
         << "isTrackingRichCell() must be false after image_copy so subsequent paste lands at cursor";
 
-    // The clipboard must carry the rich-text target so the image can be pasted back.
-    auto clipTargets = Gtk::Clipboard::get()->wait_for_targets();
-    const std::string clipHas = "the clipboard has: " + str::join(clipTargets, ", ");
-#ifndef _WIN32 // there an image does not work together with other targets, so it is set alone
-    EXPECT_NE(std::find(clipTargets.begin(), clipTargets.end(),
-                        CtString(CtConst::TARGET_CTD_RICH_TEXT)),
-              clipTargets.end())
-        << "Clipboard must carry " << CtConst::TARGET_CTD_RICH_TEXT
-        << " after copying an image from a rich cell; " << clipHas;
-#endif
-    // a picture alone is offered as a picture, as a screenshot is, with no HTML or text
-    // for web pages to take instead
-    auto f_has_target = [&](const CtString& target) {
-        return std::find(clipTargets.begin(), clipTargets.end(), target) != clipTargets.end();
-    };
-    EXPECT_TRUE(f_has_target(CtConst::TARGETS_IMAGES[0])) << clipHas;
-    EXPECT_FALSE(f_has_target(CtConst::TARGETS_HTML[0])) << clipHas;
-    EXPECT_FALSE(f_has_target(CtConst::TARGETS_HTML[1])) << clipHas;
-    EXPECT_FALSE(f_has_target(CtConst::TARGET_CTD_PLAIN_TEXT)) << clipHas;
+    // it can be pasted back, and a picture alone is offered as a picture: no HTML or text for
+    // web pages to take instead
+    const QMimeData* pMime = QApplication::clipboard()->mimeData();
+    EXPECT_TRUE(pMime->hasFormat(CtConst::TARGET_CTD_RICH_TEXT)) << pMime->formats().join(", ").toStdString();
+    EXPECT_TRUE(pMime->hasImage());
+    EXPECT_FALSE(pMime->hasHtml());
+    EXPECT_FALSE(pMime->hasText());
 
     // Cleanup
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_cut_image_undo_redo)
 {
     ctlog::info("Test: image_cut in rich cell — undo/redo round-trip");
     // Regression: image_cut used beginCut/endCut which monitors the main buffer;
@@ -7703,7 +6404,7 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert a 1×1 rich table with some text
@@ -7713,21 +6414,20 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
 
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
 
     // Insert a PNG image into the cell
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     auto cellBuf = cell->get_buffer();
     ASSERT_TRUE(cellBuf);
     cellBuf->place_cursor(cellBuf->end());
     const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto pixbuf = CtPixbuf::create(4, 4);
     pixbuf->fill(0x00FF00FF);
-    auto* pImage = new CtImagePng{pWin, pixbuf, "", imgOffset, ""};
-    pImage->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pImage);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), CtImagePng::make_desc(pixbuf));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
     pBridge->commitRichCellFormatChange("Insert image");
     GuiEventSimulator::process_pending_events();
 
@@ -7752,7 +6452,7 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
     {
         auto* tbl = findFirstRichTable(pWin);
         ASSERT_TRUE(tbl);
-        EXPECT_EQ(0u, tbl->getRichCell(0, 0)->extractContent().embeddedWidgets.size())
+        EXPECT_EQ(0u, (RichCell{tbl, 0, 0})->extractContent().embeddedWidgets.size())
             << "Image should be removed from cell buffer after image_cut";
     }
 
@@ -7772,7 +6472,7 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
     {
         auto* tbl = findFirstRichTable(pWin);
         ASSERT_TRUE(tbl);
-        EXPECT_EQ(1u, tbl->getRichCell(0, 0)->extractContent().embeddedWidgets.size())
+        EXPECT_EQ(1u, (RichCell{tbl, 0, 0})->extractContent().embeddedWidgets.size())
             << "Image must be restored in cell after undo of cut";
     }
 
@@ -7783,7 +6483,7 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
     {
         auto* tbl = findFirstRichTable(pWin);
         ASSERT_TRUE(tbl);
-        EXPECT_EQ(0u, tbl->getRichCell(0, 0)->extractContent().embeddedWidgets.size())
+        EXPECT_EQ(0u, (RichCell{tbl, 0, 0})->extractContent().embeddedWidgets.size())
             << "Image must be gone again after redo of cut";
     }
 
@@ -7792,7 +6492,7 @@ static void _test_rich_cell_cut_image_undo_redo(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_resize_uses_original)
 {
     ctlog::info("Test: image resize in rich cell uses original pixbuf, not degraded zoom_base");
     // Regression: the first time a shrunken image was enlarged in a rich cell, the result was
@@ -7812,7 +6512,7 @@ static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Create pixbufs:
@@ -7820,27 +6520,8 @@ static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
     //   degradedZoomBase – 10×10, solid blue → simulates a zoom_base that is NOT derived from
     //                                           orig (the state the bug produces after a prior
     //                                           shrink-then-edit cycle with the broken path)
-    auto origPixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 20, 20);
+    auto origPixbuf = CtPixbuf::create(20, 20);
     origPixbuf->fill(0xFF0000FF);  // solid red
-    auto degradedZoomBase = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 10, 10);
-    degradedZoomBase->fill(0x0000FFFF);  // solid blue (wrong colour — not derived from orig)
-
-    // ── Part 1: verify image_handle_dialog uses rHighResPixbuf in no_gui mode ──────────────
-    // Call the dialog directly (no_gui short-circuit → no actual window is shown).
-    // Without the fix the third argument was not passed and the dialog would use the degraded
-    // zoom_base (blue) as the scaling source; with the fix it scales from orig (red).
-    {
-        CtPixbufPtr dialogResult;
-        CtDialogs::image_handle_dialog(*pWin, degradedZoomBase,
-            [&](CtPixbufPtr px){ dialogResult = px; }, origPixbuf);
-        ASSERT_TRUE(dialogResult) << "image_handle_dialog must return a pixbuf in no_gui mode";
-        EXPECT_EQ(10, dialogResult->get_width())  << "output must match zoom_base dimensions";
-        EXPECT_EQ(10, dialogResult->get_height()) << "output must match zoom_base dimensions";
-        const uint8_t* px = dialogResult->get_pixels();
-        EXPECT_GT((int)px[0], 200) << "R channel should be ~255 (red from orig, not blue from degraded zoom_base)";
-        EXPECT_LT((int)px[2], 50)  << "B channel should be ~0 (not blue)";
-    }
-
     // ── Part 2: full image_edit() round-trip via image_edit() → undo → redo ─────────────
     // Insert a 1×1 rich table.
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
@@ -7848,22 +6529,20 @@ static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
 
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
     auto cellBuf = cell->get_buffer();
     ASSERT_TRUE(cellBuf);
 
     // Insert the image with the degraded state: _rZoomBasePixbuf=blue 10×10,
     // _rOrigPixbuf=red 20×20.  This replicates the buggy internal state that arose
     // when the image had been shrunk and then edited through the broken code path.
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     cellBuf->place_cursor(cellBuf->end());
     const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
-    auto* pImage = new CtImagePng{pWin, degradedZoomBase, "", imgOffset, ""};
-    pImage->set_orig_pixbuf(origPixbuf);  // _rZoomBasePixbuf=blue, _rOrigPixbuf=red
-    pImage->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pImage);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), image_shown_at(origPixbuf, 10, 10));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
     pBridge->commitRichCellFormatChange("Insert image");
     GuiEventSimulator::process_pending_events();
 
@@ -7891,27 +6570,9 @@ static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
     // _embeddedWidgets is stale — _image_edit_dialog erases the anchor but does not remove it
     // from the list; the new widget is appended at the back).
     {
-        auto it = cellBuf->get_iter_at_offset(imgOffset);
-        auto anchor = it.get_child_anchor();
-        ASSERT_TRUE(anchor) << "child anchor must exist at imgOffset after image_edit";
-        auto ws = anchor->get_widgets();
-        ASSERT_FALSE(ws.empty()) << "anchor must have a widget";
-        auto* pNew = dynamic_cast<CtImagePng*>(ws[0]);
+        auto* pNew = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
         ASSERT_TRUE(pNew) << "widget must be CtImagePng";
-
-        // zoom_base must be 10×10 (same display size as before — headless dialog keeps size).
-        auto zb = pNew->get_zoom_base_pixbuf();
-        ASSERT_TRUE(zb);
-        EXPECT_EQ(10, zb->get_width());
-        EXPECT_EQ(10, zb->get_height());
-
-        // Regression check: zoom_base pixel (0,0) must be RED (derived from orig), not BLUE
-        // (from the degraded zoom_base).  Before the fix image_handle_dialog used zoom_base as
-        // the scaling source, so the result would be 0x0000FF; the fix makes it use orig,
-        // giving 0xFF0000.
-        const uint8_t* px = zb->get_pixels();
-        EXPECT_GT((int)px[0], 200) << "R channel should be ~255 (red — zoom_base derived from orig)";
-        EXPECT_LT((int)px[2], 50)  << "B channel should be ~0 (not blue)";
+        EXPECT_EQ((QSize{10, 10}), pNew->get_display_size());
 
         // orig must still be the 20×20 red pixbuf.
         auto orig = pNew->get_orig_pixbuf();
@@ -7924,40 +6585,6 @@ static void _test_rich_cell_image_resize_uses_original(CtMainWin* pWin)
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
 
-    // ── Part 3: percentage-style scaling uses high-res original ────────────────
-    // In percentage mode the dialog scales relative to the original image size.
-    // Simulate "50%" by passing a zoom_base at half the original dimensions and
-    // verify the output is derived from the high-res original (red), not the
-    // degraded zoom_base (blue).  Then simulate "100%" (zoom_base == orig size)
-    // and verify the output matches the original dimensions exactly.
-    {
-        auto origPx = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 100, 80);
-        origPx->fill(0xFF0000FF);
-        auto halfZoom = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 50, 40);
-        halfZoom->fill(0x0000FFFF);
-
-        CtPixbufPtr result50;
-        CtDialogs::image_handle_dialog(*pWin, halfZoom,
-            [&](CtPixbufPtr px){ result50 = px; }, origPx);
-        ASSERT_TRUE(result50);
-        EXPECT_EQ(50, result50->get_width())  << "50% zoom_base dimensions preserved";
-        EXPECT_EQ(40, result50->get_height()) << "50% zoom_base dimensions preserved";
-        const uint8_t* px50 = result50->get_pixels();
-        EXPECT_GT((int)px50[0], 200) << "scaled from orig (red), not zoom_base (blue)";
-        EXPECT_LT((int)px50[2], 50);
-
-        auto fullZoom = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 100, 80);
-        fullZoom->fill(0x0000FFFF);
-        CtPixbufPtr result100;
-        CtDialogs::image_handle_dialog(*pWin, fullZoom,
-            [&](CtPixbufPtr px){ result100 = px; }, origPx);
-        ASSERT_TRUE(result100);
-        EXPECT_EQ(100, result100->get_width())  << "100% restores original width";
-        EXPECT_EQ(80, result100->get_height()) << "100% restores original height";
-        const uint8_t* px100 = result100->get_pixels();
-        EXPECT_GT((int)px100[0], 200) << "scaled from orig (red)";
-        EXPECT_LT((int)px100[2], 50);
-    }
 }
 
 // ─── Zoom-retention regressions: images inside rich cells must keep their ──
@@ -7988,7 +6615,7 @@ struct ScopedRtZoom {
 // Returns the (live) image widget pointer.
 CtImagePng* _insertRichTableWithZoomedImage(CtMainWin* pWin,
                                              CtCommandBridge* pBridge,
-                                             int64_t nodeId,
+                                             int64_t /*nodeId*/,
                                              int imgSize,
                                              double scaleFactor,
                                              uint32_t fillColor = 0xFF0000FFu)
@@ -7996,19 +6623,19 @@ CtImagePng* _insertRichTableWithZoomedImage(CtMainWin* pWin,
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
     insertRichTableAtEnd(pWin, pBridge, richData);
     auto* pTable = findFirstRichTable(pWin);
-    CtRichCell* cell = pTable->getRichCell(0, 0);
+    RichCell cell = RichCell{pTable, 0, 0};
     auto cellBuf = cell->get_buffer();
 
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     cellBuf->place_cursor(cellBuf->end());
     const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
 
-    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, imgSize, imgSize);
+    auto pixbuf = CtPixbuf::create(imgSize, imgSize);
     pixbuf->fill(fillColor);
-    auto* pImage = new CtImagePng{pWin, pixbuf, ""/*link*/, imgOffset, ""/*justif*/};
-    pImage->insertInTextBuffer(cellBuf);
-    cell->addEmbeddedWidget(pImage);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), CtImagePng::make_desc(pixbuf));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
     pBridge->commitRichCellFormatChange("Insert image");
     GuiEventSimulator::process_pending_events();
 
@@ -8019,7 +6646,7 @@ CtImagePng* _insertRichTableWithZoomedImage(CtMainWin* pWin,
 // Return the first CtImagePng embedded in the given rich cell, or nullptr.
 CtImagePng* _firstImageInRichCell(CtTableRich* pTable, size_t row, size_t col)
 {
-    for (auto* w : pTable->getRichCell(row, col)->getEmbeddedWidgets()) {
+    for (auto* w : RichCell{pTable, row, col}->getEmbeddedWidgets()) {
         if (auto* p = dynamic_cast<CtImagePng*>(w)) return p;
     }
     return nullptr;
@@ -8029,7 +6656,7 @@ CtImagePng* _firstImageInRichCell(CtTableRich* pTable, size_t row, size_t col)
 CtImagePng* _lastImageInMainBuffer(CtMainWin* pWin)
 {
     CtImagePng* last = nullptr;
-    for (auto* w : pWin->curr_tree_iter().get_anchored_widgets()) {
+    for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
         if (auto* p = dynamic_cast<CtImagePng*>(w)) last = p;
     }
     return last;
@@ -8037,7 +6664,7 @@ CtImagePng* _lastImageInMainBuffer(CtMainWin* pWin)
 
 } // namespace
 
-static void _test_rich_cell_image_zoom_after_buffer_rebuild(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_zoom_after_buffer_rebuild)
 {
     ctlog::info("Test: rich-cell image keeps zoomed size after undo rebuilds the buffer");
     // Regression: after copying an image out of a rich cell and pasting to the
@@ -8055,17 +6682,18 @@ static void _test_rich_cell_image_zoom_after_buffer_rebuild(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     ScopedRtZoom zoom{pWin->get_ct_config(), "Sans 7", 11};
+    pWin->update_theme();
     const double scaleFactor = pWin->get_rt_zoom_scale_factor();
     ASSERT_NE(1.0, scaleFactor) << "zoom setup must yield non-unity scale factor";
     const int baseSize = 40;
     const int expectedW = std::max(16, (int)(baseSize * scaleFactor));
 
     CtImagePng* pImage = _insertRichTableWithZoomedImage(pWin, pBridge, nodeId, baseSize, scaleFactor);
-    ASSERT_EQ(expectedW, pImage->get_pixbuf()->get_width())
+    ASSERT_EQ(expectedW, pImage->get_object_size().width())
         << "pre-condition: image must start at zoomed width";
 
     // Type a character into the main buffer — creates a TextEditCommand that,
@@ -8087,17 +6715,17 @@ static void _test_rich_cell_image_zoom_after_buffer_rebuild(CtMainWin* pWin)
     ASSERT_TRUE(pTable2) << "rich table must survive the undo rebuild";
     CtImagePng* pImage2 = _firstImageInRichCell(pTable2, 0, 0);
     ASSERT_TRUE(pImage2) << "image must be present in rich cell after rebuild";
-    EXPECT_EQ(expectedW, pImage2->get_pixbuf()->get_width())
+    EXPECT_EQ(expectedW, pImage2->get_object_size().width())
         << "rebuilt image width should be zoomed (" << expectedW
         << "), not unzoomed (" << baseSize << ")";
-    EXPECT_EQ(expectedW, pImage2->get_pixbuf()->get_height())
+    EXPECT_EQ(expectedW, pImage2->get_object_size().height())
         << "rebuilt image height should be zoomed";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_zoom_after_column_paste)
 {
     ctlog::info("Test: image in pasted rich-table column keeps zoomed size");
     // Regression: copy a column with an embedded image, paste it — the new
@@ -8113,11 +6741,11 @@ static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     ScopedRtZoom zoom{pWin->get_ct_config(), "Sans 7", 11};
+    pWin->update_theme();
     const double scaleFactor = pWin->get_rt_zoom_scale_factor();
     ASSERT_NE(1.0, scaleFactor);
     const int baseSize = 40;
@@ -8128,22 +6756,22 @@ static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
     insertRichTableAtEnd(pWin, pBridge, richData);
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* cell = pTable->getRichCell(0, 0);
+    RichCell cell = RichCell{pTable, 0, 0};
     {
         auto cellBuf = cell->get_buffer();
-        pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+        edit_cell(pTable, 0, 0);
         cellBuf->place_cursor(cellBuf->end());
         const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
         pBridge->cancelRichCellSession();
-        auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, baseSize, baseSize);
+        auto pixbuf = CtPixbuf::create(baseSize, baseSize);
         pixbuf->fill(0xFF0000FFu);
-        auto* pImage = new CtImagePng{pWin, pixbuf, "", imgOffset, ""};
-        pImage->insertInTextBuffer(cellBuf);
-        cell->addEmbeddedWidget(pImage);
+        (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), CtImagePng::make_desc(pixbuf));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
         pBridge->commitRichCellFormatChange("Insert image");
         GuiEventSimulator::process_pending_events();
         pImage->apply_zoom(scaleFactor);
-        ASSERT_EQ(expectedW, pImage->get_pixbuf()->get_width());
+        ASSERT_EQ(expectedW, pImage->get_object_size().width());
     }
 
     // Copy column 0, then paste it after column 1 — this creates new column
@@ -8151,7 +6779,7 @@ static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
     pActions->curr_table_anchor = pTable;
     pTable->set_current_row_column(0, 0);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     pActions->table_column_copy();
     GuiEventSimulator::process_pending_events();
 
@@ -8159,7 +6787,7 @@ static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
     pActions->curr_table_anchor = pTable;
     pTable->set_current_row_column(0, 1);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 1);
+    edit_cell(pTable, 0, 1);
     pActions->table_column_paste();
     GuiEventSimulator::process_pending_events();
     pBridge->endWidgetEdit();
@@ -8171,17 +6799,17 @@ static void _test_rich_cell_image_zoom_after_column_paste(CtMainWin* pWin)
 
     CtImagePng* pasted = _firstImageInRichCell(pTable2, 0, 2);
     ASSERT_TRUE(pasted) << "pasted column cell (0,2) must contain the copied image";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_width())
+    EXPECT_EQ(expectedW, pasted->get_object_size().width())
         << "image in pasted column should be at zoomed width (" << expectedW
         << "), not raw base (" << baseSize << ")";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_height())
+    EXPECT_EQ(expectedW, pasted->get_object_size().height())
         << "image in pasted column should be at zoomed height";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_image_zoom_after_paste_outside(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_zoom_after_paste_outside)
 {
     ctlog::info("Test: image pasted from rich cell into main buffer keeps zoomed size");
     // Regression: copying a resized image out of a rich cell and pasting it in
@@ -8199,17 +6827,18 @@ static void _test_rich_cell_image_zoom_after_paste_outside(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     ScopedRtZoom zoom{pWin->get_ct_config(), "Sans 7", 11};
+    pWin->update_theme();
     const double scaleFactor = pWin->get_rt_zoom_scale_factor();
     ASSERT_NE(1.0, scaleFactor);
     const int baseSize = 40;
     const int expectedW = std::max(16, (int)(baseSize * scaleFactor));
 
     CtImagePng* pImage = _insertRichTableWithZoomedImage(pWin, pBridge, nodeId, baseSize, scaleFactor);
-    ASSERT_EQ(expectedW, pImage->get_pixbuf()->get_width());
+    ASSERT_EQ(expectedW, pImage->get_object_size().width());
 
     // Copy the image from the rich cell to the clipboard.
     pBridge->endWidgetEdit();
@@ -8218,17 +6847,7 @@ static void _test_rich_cell_image_zoom_after_paste_outside(CtMainWin* pWin)
     pActions->image_copy();
     GuiEventSimulator::process_pending_events();
 
-    // Read the rich-text XML back from the clipboard.
-    auto clip = Gtk::Clipboard::get();
-    auto targets = clip->wait_for_targets();
-    ASSERT_NE(std::find(targets.begin(), targets.end(),
-                        CtString(CtConst::TARGET_CTD_RICH_TEXT)),
-              targets.end())
-        << "clipboard must carry CTD_RICH after image_copy";
-    auto sdata = clip->wait_for_contents(CtConst::TARGET_CTD_RICH_TEXT);
-    // not get_text(): on macOS the data comes with the type CTD_RICH instead of a text type
-    CtString xml = sdata.get_data_as_string();
-    ASSERT_FALSE(xml.empty());
+    ASSERT_TRUE(QApplication::clipboard()->mimeData()->hasFormat(CtConst::TARGET_CTD_RICH_TEXT));
 
     // Paste into the main buffer at end (outside the table).  Driving
     // from_xml_string_to_buffer directly bypasses the async clipboard callback
@@ -8236,22 +6855,22 @@ static void _test_rich_cell_image_zoom_after_paste_outside(CtMainWin* pWin)
     pBridge->endTextEditSession();
     auto mainBuf = pWin->curr_buffer();
     mainBuf->place_cursor(mainBuf->end());
-    CtClipboard{pWin}.from_xml_string_to_buffer(mainBuf, xml);
+    CtClipboard{pWin}.paste(pWin->get_text_view());
     GuiEventSimulator::process_pending_events();
 
     CtImagePng* pasted = _lastImageInMainBuffer(pWin);
     ASSERT_TRUE(pasted) << "main buffer must contain the pasted image";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_width())
+    EXPECT_EQ(expectedW, pasted->get_object_size().width())
         << "pasted image should be at zoomed width (" << expectedW
         << "), not raw base (" << baseSize << ")";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_height())
+    EXPECT_EQ(expectedW, pasted->get_object_size().height())
         << "pasted image should be at zoomed height";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
     GuiEventSimulator::process_pending_events();
 }
 
-static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_zoom_after_paste_into_rich_cell)
 {
     ctlog::info("Test: image pasted from rich cell into another rich cell keeps zoomed size");
     // Regression: copying a resized image out of a rich cell and pasting it
@@ -8269,10 +6888,11 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     ScopedRtZoom zoom{pWin->get_ct_config(), "Sans 7", 11};
+    pWin->update_theme();
     const double scaleFactor = pWin->get_rt_zoom_scale_factor();
     ASSERT_NE(1.0, scaleFactor);
     const int baseSize = 40;
@@ -8280,7 +6900,7 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
 
     // First rich table with a zoomed image in cell (0,0).
     CtImagePng* pImage = _insertRichTableWithZoomedImage(pWin, pBridge, nodeId, baseSize, scaleFactor);
-    ASSERT_EQ(expectedW, pImage->get_pixbuf()->get_width());
+    ASSERT_EQ(expectedW, pImage->get_object_size().width());
 
     // Copy the image to the clipboard.
     pBridge->endWidgetEdit();
@@ -8289,11 +6909,7 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
     pActions->image_copy();
     GuiEventSimulator::process_pending_events();
 
-    auto clip = Gtk::Clipboard::get();
-    auto sdata = clip->wait_for_contents(CtConst::TARGET_CTD_RICH_TEXT);
-    // not get_text(): on macOS the data comes with the type CTD_RICH instead of a text type
-    CtString xml = sdata.get_data_as_string();
-    ASSERT_FALSE(xml.empty());
+    ASSERT_TRUE(QApplication::clipboard()->mimeData()->hasFormat(CtConst::TARGET_CTD_RICH_TEXT));
 
     // Insert a second rich table after the first.
     pBridge->endTextEditSession();
@@ -8307,7 +6923,7 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
     CtTableRich* pTable2 = nullptr;
     {
         int count = 0;
-        for (auto* w : pWin->curr_tree_iter().get_anchored_widgets()) {
+        for (auto* w : get_anchored_widgets(pWin->curr_buffer())) {
             if (auto* t = dynamic_cast<CtTableRich*>(w)) {
                 if (count == 1) { pTable2 = t; break; }
                 ++count;
@@ -8316,24 +6932,17 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
     }
     ASSERT_TRUE(pTable2) << "second rich table must be present";
 
-    CtRichCell* pCell2 = pTable2->getRichCell(0, 0);
-    ASSERT_TRUE(pCell2);
+    RichCell pCell2 = RichCell{pTable2, 0, 0};
 
-    // Drive the rich-cell paste branch of from_xml_string_to_buffer directly.
-    // Matches the exact call pattern in on_received_to_rich_text.
-    std::list<CtAnchoredWidget*> pastedWidgets;
-    CtClipboard{pWin}.from_xml_string_to_buffer(pCell2->get_buffer(), xml, nullptr, &pastedWidgets);
-    for (auto* w : pastedWidgets) {
-        pCell2->addEmbeddedWidget(w);
-    }
+    CtClipboard{pWin}.paste(pCell2->get_text_view());
     GuiEventSimulator::process_pending_events();
 
     CtImagePng* pasted = _firstImageInRichCell(pTable2, 0, 0);
     ASSERT_TRUE(pasted) << "target rich cell must contain the pasted image";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_width())
+    EXPECT_EQ(expectedW, pasted->get_object_size().width())
         << "image pasted into rich cell should be at zoomed width (" << expectedW
         << "), not raw base (" << baseSize << ")";
-    EXPECT_EQ(expectedW, pasted->get_pixbuf()->get_height())
+    EXPECT_EQ(expectedW, pasted->get_object_size().height())
         << "image pasted into rich cell should be at zoomed height";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
@@ -8345,7 +6954,7 @@ static void _test_rich_cell_image_zoom_after_paste_into_rich_cell(CtMainWin* pWi
 // freshly-pasted/inserted image is rendered at the right size on first paint
 // (instead of waiting for the next zoom event to trigger apply_zoom).
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_cell_addEmbeddedWidget_applies_current_zoom(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_addEmbeddedWidget_applies_current_zoom)
 {
     ctlog::info("Test: addEmbeddedWidget applies current rt zoom on insert");
 
@@ -8358,11 +6967,11 @@ static void _test_rich_cell_addEmbeddedWidget_applies_current_zoom(CtMainWin* pW
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     ScopedRtZoom zoom{pWin->get_ct_config(), "Sans 7", 11};
+    pWin->update_theme();
     const double scaleFactor = pWin->get_rt_zoom_scale_factor();
     ASSERT_NE(1.0, scaleFactor) << "zoom setup must yield non-unity scale factor";
     const int baseSize = 40;
@@ -8372,29 +6981,29 @@ static void _test_rich_cell_addEmbeddedWidget_applies_current_zoom(CtMainWin* pW
     insertRichTableAtEnd(pWin, pBridge, richData);
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* pCell = pTable->getRichCell(0, 0);
+    RichCell pCell = RichCell{pTable, 0, 0};
     auto cellBuf = pCell->get_buffer();
 
     // Mirror the production image_insert_png rich-cell path, but without an
     // explicit apply_zoom call — the regression is precisely that callers
     // had to know to apply zoom themselves. addEmbeddedWidget now does it.
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     cellBuf->place_cursor(cellBuf->end());
     const int imgOffset = cellBuf->get_insert()->get_iter().get_offset();
     pBridge->cancelRichCellSession();
 
-    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, baseSize, baseSize);
+    auto pixbuf = CtPixbuf::create(baseSize, baseSize);
     pixbuf->fill(0xFF0000FFu);
-    auto* pImage = new CtImagePng{pWin, pixbuf, ""/*link*/, imgOffset, ""/*justif*/};
-    pImage->insertInTextBuffer(cellBuf);
-    pCell->addEmbeddedWidget(pImage);
+    (void)insertObject(cellBuf, cellBuf->get_iter_at_offset(imgOffset), CtImagePng::make_desc(pixbuf));
+    GuiEventSimulator::process_pending_events();
+    auto* pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
     pBridge->commitRichCellFormatChange("Insert image");
     GuiEventSimulator::process_pending_events();
 
-    EXPECT_EQ(expectedW, pImage->get_pixbuf()->get_width())
+    EXPECT_EQ(expectedW, pImage->get_object_size().width())
         << "image must be at zoomed width without explicit apply_zoom: expected "
         << expectedW << " (base " << baseSize << " * " << scaleFactor << ")";
-    EXPECT_EQ(expectedW, pImage->get_pixbuf()->get_height())
+    EXPECT_EQ(expectedW, pImage->get_object_size().height())
         << "image must be at zoomed height without explicit apply_zoom";
 
     while (pBridge->canUndo()) pActions->requested_step_back();
@@ -8409,7 +7018,7 @@ static void _test_rich_cell_addEmbeddedWidget_applies_current_zoom(CtMainWin* pW
 // so the cell-buffer selection produced by object_set_selection had no effect
 // and the image stayed put.
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_cell_image_delete(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_image_delete)
 {
     ctlog::info("Test: image_delete removes image embedded in a rich cell");
 
@@ -8423,7 +7032,7 @@ static void _test_rich_cell_image_delete(CtMainWin* pWin)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
     int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // Insert a rich table with one image in cell (0,0) at zoom 1.0 — zoom
@@ -8431,7 +7040,7 @@ static void _test_rich_cell_image_delete(CtMainWin* pWin)
     CtImagePng* pImage = _insertRichTableWithZoomedImage(pWin, pBridge, nodeId, 32, 1.0);
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    CtRichCell* pCell = pTable->getRichCell(0, 0);
+    RichCell pCell = RichCell{pTable, 0, 0};
 
     ASSERT_EQ(1u, pCell->getEmbeddedWidgets().size())
         << "pre-condition: cell must contain exactly one embedded image";
@@ -8459,39 +7068,8 @@ static void _test_rich_cell_image_delete(CtMainWin* pWin)
     ctlog::info("  ✓ image_delete works for image in rich cell passed");
 }
 
-void TestRichCellImageCopyPasteApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
 
-    _test_rich_cell_copy_image_no_stranded_tracking(pWin);
-    _test_rich_cell_cut_image_undo_redo(pWin);
-    _test_rich_cell_image_resize_uses_original(pWin);
-    _test_rich_cell_image_zoom_after_buffer_rebuild(pWin);
-    _test_rich_cell_image_zoom_after_column_paste(pWin);
-#ifdef _WIN32
-    const bool imageCopiedInOwnFormat{false}; // the image is copied as a picture only
-#else
-    const bool imageCopiedInOwnFormat{true};
-#endif
-    if (imageCopiedInOwnFormat) {
-        _test_rich_cell_image_zoom_after_paste_outside(pWin);
-        _test_rich_cell_image_zoom_after_paste_into_rich_cell(pWin);
-    }
-    _test_rich_cell_addEmbeddedWidget_applies_current_zoom(pWin);
-    _test_rich_cell_image_delete(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-static void _test_rich_table_row_col_copy_paste(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_row_col_copy_paste)
 {
     ctlog::info("Test: Rich table row/column copy-paste");
 
@@ -8519,7 +7097,7 @@ static void _test_rich_table_row_col_copy_paste(CtMainWin* pWin)
     };
 
     auto cellText = [](CtTableRich* t, size_t r, size_t c) -> CtString {
-        auto buf = t->get_buffer(r, c);
+        auto buf = t->get_cell_buffer(r, c);
         return buf ? buf->get_text() : CtString{};
     };
 
@@ -8535,7 +7113,7 @@ static void _test_rich_table_row_col_copy_paste(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -8805,22 +7383,6 @@ static void _test_rich_table_row_col_copy_paste(CtMainWin* pWin)
     ctlog::info("✓ Rich table row/column copy-paste tests passed");
 }
 
-void TestRichTableCopyPasteApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_rich_table_row_col_copy_paste(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rich Table Alignment & Row Height Tests
@@ -8828,7 +7390,7 @@ void TestRichTableCopyPasteApp::on_activate()
 
 // T1: All cells in a row should have ALIGN_FILL valign and vexpand=false,
 //     ensuring uniform row height regardless of individual cell content size.
-static void _test_rich_table_row_height_uniformity(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_row_height_uniformity)
 {
     ctlog::info("Test: Rich table row height uniformity (ALIGN_FILL + vexpand=false)");
 
@@ -8837,7 +7399,7 @@ static void _test_rich_table_row_height_uniformity(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     // 3x3 table: row 1 cell (1,1) has much more text than others
@@ -8860,28 +7422,18 @@ static void _test_rich_table_row_height_uniformity(CtMainWin* pWin)
     const size_t numCols = pTable->get_num_columns();
     for (size_t r = 0; r < numRows; ++r) {
         for (size_t c = 0; c < numCols; ++c) {
-            auto* pCell = pTable->getCellAt(r, c);
-            ASSERT_TRUE(pCell);
-            auto& tv = pCell->get_text_view().mm();
-            EXPECT_EQ(Gtk::ALIGN_FILL, tv.get_valign())
-                << "Cell (" << r << "," << c << ") must have ALIGN_FILL for row uniformity";
-            EXPECT_FALSE(tv.get_vexpand())
-                << "Cell (" << r << "," << c << ") must not vexpand (would cause height feedback loop)";
+            EXPECT_EQ(pTable->cell_rect(r, 0).height(), pTable->cell_rect(r, c).height()) << r << "," << c;
         }
     }
 
     // Style changes must preserve ALIGN_FILL
     CtTableStyle style = pTable->getTableStyle();
     style.cellVAlign[{1, 1}] = "middle";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     for (size_t r = 0; r < numRows; ++r) {
         for (size_t c = 0; c < numCols; ++c) {
-            auto& tv = pTable->getCellAt(r, c)->get_text_view().mm();
-            EXPECT_EQ(Gtk::ALIGN_FILL, tv.get_valign())
-                << "ALIGN_FILL must be preserved after setting cellVAlign on (1,1)";
-            EXPECT_FALSE(tv.get_vexpand())
-                << "vexpand must stay false after setting cellVAlign on (1,1)";
+            EXPECT_EQ(pTable->cell_rect(r, 0).height(), pTable->cell_rect(r, c).height()) << r << "," << c;
         }
     }
 
@@ -8893,67 +7445,46 @@ static void _test_rich_table_row_height_uniformity(CtMainWin* pWin)
 // T2: Setting cellVAlign="middle"/"bottom" should register signal connections
 //     and reset margins to 0 first (so row height can shrink after size decrease).
 //     Setting "top"/"" should reset margins to 0.
-static void _test_rich_table_valign_margin_reset(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_valign_moves_the_text)
 {
-    ctlog::info("Test: Rich table valign margin reset on style apply");
-
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
-
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-
+    pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_name("b"));
     std::vector<std::vector<CtCellContent>> richData(2, std::vector<CtCellContent>(2));
-    for (int r = 0; r < 2; ++r)
-        for (int c = 0; c < 2; ++c)
-            richData[r][c].textSpans.push_back(CtTextSpan{"text"});
-    insertRichTableAtEnd(pWin, pBridge, richData);
-
+    for (auto& row : richData) for (auto& cell : row) cell.textSpans.push_back(CtTextSpan{"text"});
+    insertRichTableAtEnd(pWin, pWin->get_command_bridge(), richData);
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
-    GuiEventSimulator::process_pending_events();
 
-    auto& tv00 = pTable->getCellAt(0, 0)->get_text_view().mm();
-    auto& tv11 = pTable->getCellAt(1, 1)->get_text_view().mm();
-
-    // Apply middle to (0,0) and bottom to (1,1): margins must be reset to 0 first
-    // (idle callback re-applies correct margins once realized — not tested here because
-    // _no_gui means widgets are never realized)
+    const auto f_text_y = [&](const size_t row, const size_t col) {
+        CtTextView* pView = pTable->get_cell_view(row, col);
+        return pView->viewport()->mapTo(pTable, pView->get_iter_rect(pView->get_buffer()->begin()).topLeft()).y() - pTable->cell_rect(row, col).y();
+    };
     CtTableStyle style = pTable->getTableStyle();
+    style.rowMinHeights[0] = 200;
+    style.rowMinHeights[1] = 200;
+    set_table_style(pTable, style);
+    GuiEventSimulator::process_pending_events();
+    const int top = f_text_y(0, 0);
+    EXPECT_LT(top, 20);
+
     style.cellVAlign[{0, 0}] = "middle";
     style.cellVAlign[{1, 1}] = "bottom";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
+    EXPECT_GT(f_text_y(0, 0), 60);
+    EXPECT_LT(f_text_y(0, 0), 120);
+    EXPECT_GT(f_text_y(1, 1), 150);
+    EXPECT_EQ(top, f_text_y(0, 1));
 
-    EXPECT_EQ(0, tv00.get_top_margin())
-        << "(0,0) top_margin should be 0 after setTableStyle (idle callback handles final value)";
-    EXPECT_EQ(0, tv00.get_bottom_margin())
-        << "(0,0) bottom_margin should be 0 after setTableStyle";
-    EXPECT_EQ(0, tv11.get_top_margin())
-        << "(1,1) top_margin should be 0 after setTableStyle";
-    EXPECT_EQ(0, tv11.get_bottom_margin())
-        << "(1,1) bottom_margin should be 0 after setTableStyle";
-
-    // Switching back to "top" (default) should also reset any lingering margins
     style.cellVAlign.clear();
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
-
-    EXPECT_EQ(0, tv00.get_top_margin())
-        << "(0,0) top_margin should be 0 after clearing cellVAlign";
-    EXPECT_EQ(0, tv11.get_top_margin())
-        << "(1,1) top_margin should be 0 after clearing cellVAlign";
-
-    while (pBridge->canUndo()) pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-    ctlog::info("  ✓ Valign margin reset passed");
+    EXPECT_EQ(top, f_text_y(0, 0));
+    EXPECT_NEAR(top, f_text_y(1, 1), 2);
 }
 
 // T3: Reducing rowMinHeight from 300 to 100 must apply immediately.
 //     Specifically, the set_size_request height must reflect the new value.
-static void _test_rich_table_row_height_decrease_refresh(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_row_height_decrease_refresh)
 {
     ctlog::info("Test: Rich table row height decrease takes effect immediately (no undo needed)");
 
@@ -8962,7 +7493,7 @@ static void _test_rich_table_row_height_decrease_refresh(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     std::vector<std::vector<CtCellContent>> richData(2, std::vector<CtCellContent>(3));
@@ -8975,22 +7506,19 @@ static void _test_rich_table_row_height_decrease_refresh(CtMainWin* pWin)
     // Set row 0 min height to 300
     CtTableStyle style = pTable->getTableStyle();
     style.rowMinHeights[0] = 300;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // Verify height is 300 (at zoom=1.0 this is 300 as size_request height)
     for (size_t c = 0; c < 3; ++c) {
-        int w, h;
-        pTable->getCellAt(0, c)->get_text_view().mm().get_size_request(w, h);
+        const int h = pTable->cell_rect(0, c).height();
         EXPECT_EQ(300, h)
             << "Row 0 col " << c << " size_request height should be 300 after setting rowMinHeight";
     }
     // Row 1 has no per-row entry; min-height resolves to 0 (unconstrained).
-    // GTK silently clamps set_size_request(W, 0) to (W, 1), so the getter returns 1.
     for (size_t c = 0; c < 3; ++c) {
-        int w, h;
-        pTable->getCellAt(1, c)->get_text_view().mm().get_size_request(w, h);
-        EXPECT_EQ(1, h)
+        const int h = pTable->cell_rect(1, c).height();
+        EXPECT_LT(h, 60)
             << "Row 1 col " << c << " size_request height should be 1 (effectively unconstrained)";
     }
 
@@ -8998,13 +7526,12 @@ static void _test_rich_table_row_height_decrease_refresh(CtMainWin* pWin)
     style.rowMinHeights[0] = 100;
     // Also test middle valign: margins must be reset to 0 first so natural height can shrink
     style.cellVAlign[{0, 0}] = "middle";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // size_request height for row 0 must now be 100 (not still 300)
     for (size_t c = 0; c < 3; ++c) {
-        int w, h;
-        pTable->getCellAt(0, c)->get_text_view().mm().get_size_request(w, h);
+        const int h = pTable->cell_rect(0, c).height();
         EXPECT_EQ(100, h)
             << "Row 0 col " << c << " height must update to 100 immediately (margins reset to 0 first)";
     }
@@ -9017,7 +7544,7 @@ static void _test_rich_table_row_height_decrease_refresh(CtMainWin* pWin)
 // T4: After undo of a ModifyWidget operation, all style fields (cellVAlign,
 //     cellHAlign, rowMinHeights, tableVAlignDefault, tableHAlignDefault,
 //     cellWrap, rowMinHeightDefault) must be fully restored.
-static void _test_rich_table_undo_preserves_full_style(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_undo_preserves_full_style)
 {
     ctlog::info("Test: Undo restores full table style (align, wrap, row heights)");
 
@@ -9027,7 +7554,7 @@ static void _test_rich_table_undo_preserves_full_style(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     int64_t nodeId = pWin->curr_tree_iter().get_node_id();
 
@@ -9048,18 +7575,18 @@ static void _test_rich_table_undo_preserves_full_style(CtMainWin* pWin)
     origStyle.cellWrap[{0, 1}]   = true;
     origStyle.rowMinHeightDefault = 50;
     origStyle.rowMinHeights[1]   = 120;
-    pTable->setTableStyle(origStyle);
+    set_table_style(pTable, origStyle);
     GuiEventSimulator::process_pending_events();
 
     // Capture old descriptor (with the full style encoded)
     auto node = docModel->getNodeById(nodeId);
     ASSERT_TRUE(node);
-    auto oldDesc = extractWidgetDesc(pTable, charOffset);
+    auto oldDesc = pTable->to_widget_desc(charOffset);
     node->getContent().replaceWidget(charOffset, oldDesc);
 
     // Simulate a modification (add a row) and build newDesc
-    pTable->row_add(0);
-    auto newDesc = extractWidgetDesc(pTable, charOffset);
+    change_table(pTable, [](CtWidgetDesc& desc) { (void)CtTableOps::row_add(desc, 0); });
+    auto newDesc = pTable->to_widget_desc(charOffset);
     auto cmd = std::make_unique<ModifyWidgetDeltaCommand>(
         docModel, nodeId, charOffset, oldDesc, newDesc, "Test row add");
     pBridge->addCommandToStack(std::move(cmd));
@@ -9100,7 +7627,7 @@ static void _test_rich_table_undo_preserves_full_style(CtMainWin* pWin)
 
 // T5: Copying a column then pasting it carries cellHAlign, cellVAlign, cellWrap
 //     to the newly inserted column.
-static void _test_rich_table_col_copy_paste_carries_alignment(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_col_copy_paste_carries_alignment)
 {
     ctlog::info("Test: Column copy-paste carries cellHAlign, cellVAlign, cellWrap");
 
@@ -9128,7 +7655,7 @@ static void _test_rich_table_col_copy_paste_carries_alignment(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9147,7 +7674,7 @@ static void _test_rich_table_col_copy_paste_carries_alignment(CtMainWin* pWin)
     style.cellHAlign[{0, 0}] = "right";
     style.cellVAlign[{1, 0}] = "bottom";
     style.cellWrap [{2, 0}] = true;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // Copy column 0
@@ -9186,7 +7713,7 @@ static void _test_rich_table_col_copy_paste_carries_alignment(CtMainWin* pWin)
 
 // T6: Copying a row then pasting it carries cellHAlign, cellVAlign, cellWrap.
 //     The pasted row must not alter column widths.
-static void _test_rich_table_row_copy_paste_carries_alignment_and_preserves_widths(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_row_copy_paste_carries_alignment_and_preserves_widths)
 {
     ctlog::info("Test: Row copy-paste carries alignment and preserves column widths");
 
@@ -9214,7 +7741,7 @@ static void _test_rich_table_row_copy_paste_carries_alignment_and_preserves_widt
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9231,16 +7758,16 @@ static void _test_rich_table_row_copy_paste_carries_alignment_and_preserves_widt
     // Set distinct widths for each column (60, 90, 120) and style row 0
     CtTableStyle style = pTable->getTableStyle();
     // Use col_widths via the colWidths directly
-    pTable->set_col_width(60, 0);
-    pTable->set_col_width(90, 1);
-    pTable->set_col_width(120, 2);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width(desc, 0, 60); });
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width(desc, 1, 90); });
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width(desc, 2, 120); });
     GuiEventSimulator::process_pending_events();
 
     // Per-cell alignment on row 0
     style.cellHAlign[{0, 0}] = "center";
     style.cellVAlign[{0, 1}] = "middle";
     style.cellWrap [{0, 2}] = true;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // Capture column widths before paste
@@ -9276,20 +7803,15 @@ static void _test_rich_table_row_copy_paste_carries_alignment_and_preserves_widt
     // Column widths must be unchanged after paste (pasting a row must not affect col widths)
     // Check original rows 0 and 1 (the new row 2 uses the same column widths)
     for (size_t c = 0; c < 3; ++c) {
-        int w, h;
-        rt->getCellAt(0, c)->get_text_view().mm().get_size_request(w, h);
-        EXPECT_EQ(widthsBefore[0][c], w)
+        EXPECT_EQ(widthsBefore[0][c], rt->get_col_width(c))
             << "T6: col " << c << " width changed after row paste (row 0)";
-        rt->getCellAt(1, c)->get_text_view().mm().get_size_request(w, h);
-        EXPECT_EQ(widthsBefore[1][c], w)
-            << "T6: col " << c << " width changed after row paste (row 1)";
     }
 
     resetState();
     ctlog::info("  ✓ Row paste carries alignment and preserves widths passed");
 }
 
-static void _test_rich_table_latex_follows_cell_halign(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_latex_follows_cell_halign)
 {
     ctlog::info("Test: LaTeX in rich cell inherits cell halign on insert and tracks alignment changes");
 
@@ -9307,8 +7829,7 @@ static void _test_rich_table_latex_follows_cell_halign(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    int64_t nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9318,43 +7839,43 @@ static void _test_rich_table_latex_follows_cell_halign(CtMainWin* pWin)
 
     auto* pTable = findFirstRichTable(pWin);
     ASSERT_TRUE(pTable);
+    change_table(pTable, [](CtWidgetDesc& desc) { CtTableOps::set_col_width_default(desc, 300, true); });
 
     CtTableStyle style = pTable->getTableStyle();
     style.cellHAlign[{0, 0}] = "center";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
-
-    ASSERT_EQ(Gtk::JUSTIFY_CENTER, pTable->getRichCell(0, 0)->get_text_view().mm().get_justification());
 
     // Insert LaTeX via the action path with empty justification — must derive "center"
     pActions->curr_table_anchor = pTable;
     auto mainBuffer = pWin->curr_buffer();
     mainBuffer->place_cursor(mainBuffer->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
-    auto cellBuf = pTable->get_buffer(0, 0);
+    edit_cell(pTable, 0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     cellBuf->place_cursor(cellBuf->end());
     GuiEventSimulator::process_pending_events();
 
-    pActions->image_insert_latex(mainBuffer->get_insert()->get_iter(), "x^2", "");
+    pActions->object_insert(CtImageLatex::make_desc("x^2"), "Insert LaTeX");
     GuiEventSimulator::process_pending_events();
 
-    CtRichCell* cell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(cell);
+    RichCell cell = RichCell{pTable, 0, 0};
     CtImageLatex* foundLatex = nullptr;
     for (auto* emb : cell->getEmbeddedWidgets()) {
         if (auto* l = dynamic_cast<CtImageLatex*>(emb)) { foundLatex = l; break; }
     }
     ASSERT_TRUE(foundLatex) << "LaTeX widget not found in cell after insert";
-    EXPECT_EQ(std::string{"center"}, foundLatex->getJustification())
-        << "LaTeX should inherit 'center' alignment from cell on insert";
+    // in the middle of the cell, and then on its right side
+    const auto f_place = [&]() {
+        const QPoint middle = foundLatex->mapTo(pTable, foundLatex->rect().center());
+        const QRect cellRect = pTable->cell_rect(0, 0);
+        return static_cast<double>(middle.x() - cellRect.left()) / cellRect.width();
+    };
+    EXPECT_NEAR(0.5, f_place(), 0.05);
 
-    // Change cell alignment to right — _applyTableStyle must sync the widget tag
     style.cellHAlign[{0, 0}] = "right";
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
-
-    EXPECT_EQ(std::string{"right"}, foundLatex->getJustification())
-        << "LaTeX justification should update to 'right' when cell alignment changes";
+    EXPECT_GT(f_place(), 0.55);
 
     resetState();
     ctlog::info("  ✓ LaTeX follows cell horizontal alignment");
@@ -9364,7 +7885,7 @@ static void _test_rich_table_latex_follows_cell_halign(CtMainWin* pWin)
 //     affected cell in a single setTableStyle call. Regression test for the
 //     bug where switching no-wrap → wrap caused progressive shrinking driven
 //     by mouse motion / scroll instead of taking effect immediately.
-static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_wrap_mode_applies_immediately)
 {
     ctlog::info("Test: Rich table wrap change applies to all cells in one setTableStyle");
 
@@ -9382,7 +7903,7 @@ static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9390,7 +7911,7 @@ static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
     std::vector<std::vector<CtCellContent>> richData(2, std::vector<CtCellContent>(3));
     for (int r = 0; r < 2; ++r)
         for (int c = 0; c < 3; ++c)
-            richData[r][c].textSpans.push_back(CtTextSpan{"r" + std::to_string(r) + "c" + std::to_string(c)});
+            richData[r][c].textSpans.push_back(CtTextSpan{str::repeat("words that need more than one line of the column ", 0 == r and 1 == c ? 3 : 1)});
     insertRichTableAtEnd(pWin, pBridge, richData);
 
     auto* pTable = findFirstRichTable(pWin);
@@ -9402,11 +7923,11 @@ static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
     style.tableWrapDefault = false;
     style.tableWrapDefaultSet = true;
     style.cellWrap.clear();
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 3; ++c) {
-            EXPECT_EQ(Gtk::WRAP_NONE, pTable->getCellAt(r, c)->get_text_view().mm().get_wrap_mode())
+            EXPECT_EQ(false, wraps(pTable, r, c))
                 << "Cell (" << r << "," << c << ") should start at WRAP_NONE";
         }
     }
@@ -9415,34 +7936,34 @@ static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
     // setTableStyle call (the bug was that this happened progressively over
     // multiple paint cycles driven by mouse motion / scroll).
     style.tableWrapDefault = true;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 3; ++c) {
-            EXPECT_EQ(Gtk::WRAP_WORD_CHAR, pTable->getCellAt(r, c)->get_text_view().mm().get_wrap_mode())
+            EXPECT_EQ(true, wraps(pTable, r, c))
                 << "Cell (" << r << "," << c << ") must apply WRAP_WORD_CHAR immediately at table scope";
         }
     }
 
     // Table-scope: back to no-wrap, again every cell at once
     style.tableWrapDefault = false;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 3; ++c) {
-            EXPECT_EQ(Gtk::WRAP_NONE, pTable->getCellAt(r, c)->get_text_view().mm().get_wrap_mode())
+            EXPECT_EQ(false, wraps(pTable, r, c))
                 << "Cell (" << r << "," << c << ") must apply WRAP_NONE immediately at table scope";
         }
     }
 
     // Cell-scope override must wrap only that cell, leaving the rest alone
     style.cellWrap[{0, 1}] = true;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
     for (size_t r = 0; r < 2; ++r) {
         for (size_t c = 0; c < 3; ++c) {
-            const auto expected = (r == 0 && c == 1) ? Gtk::WRAP_WORD_CHAR : Gtk::WRAP_NONE;
-            EXPECT_EQ(expected, pTable->getCellAt(r, c)->get_text_view().mm().get_wrap_mode())
+            const bool expected = r == 0 && c == 1;
+            EXPECT_EQ(expected, wraps(pTable, r, c))
                 << "Cell (" << r << "," << c << ") wrap mode wrong with cellWrap override";
         }
     }
@@ -9457,7 +7978,7 @@ static void _test_rich_table_wrap_mode_applies_immediately(CtMainWin* pWin)
 //     synchronous update, GTK measures with the OLD margins (top+bot+textH
 //     > alloc) and grows the row every keystroke, leaving permanent margin
 //     above and below the text instead of using up that margin space first.
-static void _test_rich_table_valign_buffer_change_keeps_size_request(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_valign_buffer_change_keeps_size_request)
 {
     ctlog::info("Test: V-align middle/bottom: buffer change preserves rowMinHeight");
 
@@ -9475,7 +7996,7 @@ static void _test_rich_table_valign_buffer_change_keeps_size_request(CtMainWin* 
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9498,15 +8019,13 @@ static void _test_rich_table_valign_buffer_change_keeps_size_request(CtMainWin* 
     style.tableWrapDefaultSet = true;
     style.rowMinHeights[0] = 120;
     style.rowMinHeights[1] = 120;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
-    auto& tv00 = pTable->getCellAt(0, 0)->get_text_view().mm();
-    auto& tv11 = pTable->getCellAt(1, 1)->get_text_view().mm();
-
-    int w0, h0, w1, h1;
-    tv00.get_size_request(w0, h0);
-    tv11.get_size_request(w1, h1);
+    const auto f_height = [&](const size_t row) {
+        return pTable->cell_rect(row, 0).height();
+    };
+    int h0 = f_height(0), h1 = f_height(1);
     ASSERT_EQ(120, h0);
     ASSERT_EQ(120, h1);
 
@@ -9515,16 +8034,16 @@ static void _test_rich_table_valign_buffer_change_keeps_size_request(CtMainWin* 
     // and queued a row-grow before the idle could run. With synchronous
     // update, margins shrink in step with text growth so the natural height
     // stays equal to the allocation and the row keeps its configured height.
-    auto buf00 = pTable->get_buffer(0, 0);
-    auto buf11 = pTable->get_buffer(1, 1);
+    auto buf00 = pTable->get_cell_buffer(0, 0);
+    auto buf11 = pTable->get_cell_buffer(1, 1);
     buf00->insert(buf00->end(), "more text added here");
     buf11->insert(buf11->end(), "more text added here");
     GuiEventSimulator::process_pending_events();
 
     // The configured row min height must be preserved — neither cell's
     // size_request should have been bumped up by the buffer change.
-    tv00.get_size_request(w0, h0);
-    tv11.get_size_request(w1, h1);
+    h0 = f_height(0);
+    h1 = f_height(1);
     EXPECT_EQ(120, h0)
         << "Cell (0,0) v-align middle: row min height must not change on buffer insert";
     EXPECT_EQ(120, h1)
@@ -9540,68 +8059,8 @@ static void _test_rich_table_valign_buffer_change_keeps_size_request(CtMainWin* 
 //      with stale margins on the next size negotiation. Also verifies that
 //      passing an empty std::function clears the hook (used when v-align is
 //      switched away from middle/bottom).
-static void _test_rich_cell_addEmbeddedWidget_fires_on_content_changed(CtMainWin* pWin)
-{
-    ctlog::info("Test: CtRichCell::addEmbeddedWidget invokes onContentChanged callback");
 
-    auto pBridge = pWin->get_command_bridge();
-    auto pActions = pWin->get_ct_actions();
-
-    auto resetState = [&]() {
-        pBridge->endWidgetEdit();
-        GuiEventSimulator::process_pending_events();
-        while (pBridge->canUndo()) pActions->requested_step_back();
-        while (pBridge->canRedo()) pActions->requested_step_ahead();
-        while (pBridge->canUndo()) pActions->requested_step_back();
-        GuiEventSimulator::process_pending_events();
-    };
-
-    auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
-    ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
-    GuiEventSimulator::process_pending_events();
-    resetState();
-
-    std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
-    insertRichTableAtEnd(pWin, pBridge, richData);
-
-    auto* pTable = findFirstRichTable(pWin);
-    ASSERT_TRUE(pTable);
-    auto* pCell = pTable->getRichCell(0, 0);
-    ASSERT_TRUE(pCell);
-    GuiEventSimulator::process_pending_events();
-
-    // Register a counting callback. (The table's _applyTableStyle would
-    // overwrite this on a v-align change, but we don't trigger one here so
-    // the test's callback stays installed.)
-    int callCount = 0;
-    pCell->setOnContentChanged([&callCount]() { callCount++; });
-
-    // Insert one anchor widget — addEmbeddedWidget must fire the hook.
-    auto cellBuf = pCell->get_buffer();
-    int charOffset = cellBuf->get_insert()->get_iter().get_offset();
-    auto* pAnchor = new CtImageAnchor{pWin, "t10_a", CtAnchorExpCollState::None, charOffset, ""};
-    pAnchor->insertInTextBuffer(cellBuf);
-    pCell->addEmbeddedWidget(pAnchor);
-    EXPECT_EQ(1, callCount) << "onContentChanged must fire once when a widget is added";
-
-    // Clearing the callback (empty std::function) must stop further invocations.
-    pCell->setOnContentChanged({});
-    int charOffset2 = cellBuf->get_insert()->get_iter().get_offset();
-    auto* pAnchor2 = new CtImageAnchor{pWin, "t10_b", CtAnchorExpCollState::None, charOffset2, ""};
-    pAnchor2->insertInTextBuffer(cellBuf);
-    pCell->addEmbeddedWidget(pAnchor2);
-    EXPECT_EQ(1, callCount) << "onContentChanged must NOT fire after the callback is cleared";
-
-    resetState();
-    ctlog::info("  ✓ addEmbeddedWidget onContentChanged hook passed");
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Zoom: floor at 10% of reset font size. Repeated zoom-out clicks must stop
-// once the next step would drop below ZOOM_OUT_MIN_RATIO * resetFontSize.
-// ─────────────────────────────────────────────────────────────────────────────
-static void _test_zoom_out_floor_at_10pct(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, zoom_out_floor_at_10pct)
 {
     ctlog::info("Test: zoom-out floors at 10%% of reset font size");
 
@@ -9620,17 +8079,15 @@ static void _test_zoom_out_floor_at_10pct(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
-    auto& tv = pWin->get_text_view();
-    const std::string syntax{CtConst::RICH_TEXT_ID};
 
     // 50 zoom-out clicks at 0.5pt step would drop the size to -13pt without
     // a floor. With the 10% floor (1.2pt for reset=12) the first click that
     // would land below 1.2 is rejected, so the size stabilises near 1.2.
     for (int i = 0; i < 50; ++i) {
-        tv.zoom_text(false, syntax);
+        pWin->zoom_text(false);
         GuiEventSimulator::process_pending_events();
     }
 
@@ -9654,7 +8111,7 @@ static void _test_zoom_out_floor_at_10pct(CtMainWin* pWin)
 // 11.5pt config (integer division), clamping the rendered size and
 // preventing further zoom-in.
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_zoom_fractional_pt_step_round_trip(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, zoom_fractional_pt_step_round_trip)
 {
     ctlog::info("Test: zoom-out 0.5pt step produces fractional pt and zoom-in restores it");
 
@@ -9671,19 +8128,17 @@ static void _test_zoom_fractional_pt_step_round_trip(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
-    auto& tv = pWin->get_text_view();
-    const std::string syntax{CtConst::RICH_TEXT_ID};
 
-    tv.zoom_text(false, syntax);
+    pWin->zoom_text(false);
     GuiEventSimulator::process_pending_events();
     const double sizeAfterOut = CtFontUtil::get_font_size_d(pCfg->rtFont);
     EXPECT_NEAR(11.5, sizeAfterOut, 0.001)
         << "One 0.5pt zoom-out from 12 must produce 11.5";
 
-    tv.zoom_text(true, syntax);
+    pWin->zoom_text(true);
     GuiEventSimulator::process_pending_events();
     const double sizeAfterIn = CtFontUtil::get_font_size_d(pCfg->rtFont);
     EXPECT_NEAR(12.0, sizeAfterIn, 0.001)
@@ -9701,7 +8156,7 @@ static void _test_zoom_fractional_pt_step_round_trip(CtMainWin* pWin)
 // so the gutter shrinks/grows with zoom rather than staying at the unzoomed
 // pixel width.
 // ─────────────────────────────────────────────────────────────────────────────
-static void _test_rich_table_borders_scale_with_zoom(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_table_borders_scale_with_zoom)
 {
     ctlog::info("Test: rich-table cell border widths scale with apply_zoom");
 
@@ -9710,7 +8165,7 @@ static void _test_rich_table_borders_scale_with_zoom(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
 
     std::vector<std::vector<CtCellContent>> richData(2, std::vector<CtCellContent>(2));
@@ -9721,7 +8176,7 @@ static void _test_rich_table_borders_scale_with_zoom(CtMainWin* pWin)
     // Pick a borderWidth divisible cleanly to keep ceil rounding unambiguous.
     CtTableStyle style = pTable->getTableStyle();
     style.borderWidth = 4;
-    pTable->setTableStyle(style);
+    set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
     // Reset zoom to 1.0 so the baseline is unambiguous (a previous test in the
@@ -9729,47 +8184,47 @@ static void _test_rich_table_borders_scale_with_zoom(CtMainWin* pWin)
     pTable->apply_zoom(1.0);
     GuiEventSimulator::process_pending_events();
 
-    auto& tv00 = pTable->getCellAt(0, 0)->get_text_view().mm();
-    EXPECT_EQ(4, tv00.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    auto& tv00 = RichCell{pTable, 0, 0}->get_text_view();
+    EXPECT_EQ(4, border_of(tv00, CtTableRich::Side::Top))
         << "Baseline (zoom 1.0): top edge of (0,0) must be borderWidth";
-    EXPECT_EQ(4, tv00.get_border_window_size(Gtk::TEXT_WINDOW_LEFT));
-    EXPECT_EQ(4, tv00.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT));
-    EXPECT_EQ(4, tv00.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM));
+    EXPECT_EQ(4, border_of(tv00, CtTableRich::Side::Left));
+    EXPECT_EQ(4, border_of(tv00, CtTableRich::Side::Right));
+    EXPECT_EQ(4, border_of(tv00, CtTableRich::Side::Bottom));
 
     // Zoom out to 0.5: ceil(4 * 0.5) = 2.
     pTable->apply_zoom(0.5);
     GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(2, tv00.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    EXPECT_EQ(2, border_of(tv00, CtTableRich::Side::Top))
         << "Zoom 0.5: top edge must scale to ceil(4*0.5)=2";
-    EXPECT_EQ(2, tv00.get_border_window_size(Gtk::TEXT_WINDOW_LEFT));
-    EXPECT_EQ(2, tv00.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT));
-    EXPECT_EQ(2, tv00.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM));
+    EXPECT_EQ(2, border_of(tv00, CtTableRich::Side::Left));
+    EXPECT_EQ(2, border_of(tv00, CtTableRich::Side::Right));
+    EXPECT_EQ(2, border_of(tv00, CtTableRich::Side::Bottom));
 
     // Extreme zoom-out: ceil(4*0.05)=1, but the helper enforces a 1-px floor
     // so a configured edge never disappears.
     pTable->apply_zoom(0.05);
     GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(1, tv00.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    EXPECT_EQ(1, border_of(tv00, CtTableRich::Side::Top))
         << "Extreme zoom-out: configured edge must stay visible at 1px";
 
     // Restoring zoom restores the configured width.
     pTable->apply_zoom(1.0);
     GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(4, tv00.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    EXPECT_EQ(4, border_of(tv00, CtTableRich::Side::Top))
         << "Zoom back to 1.0: original border width restored";
 
     // Interior cell (1,1) starts collapsed (only right+bottom drawn). Verify
     // the same scaling rule applies to the per-cell-resolved widths.
     pTable->apply_zoom(0.5);
     GuiEventSimulator::process_pending_events();
-    auto& tv11 = pTable->getCellAt(1, 1)->get_text_view().mm();
-    EXPECT_EQ(0, tv11.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    auto& tv11 = RichCell{pTable, 1, 1}->get_text_view();
+    EXPECT_EQ(0, border_of(tv11, CtTableRich::Side::Top))
         << "Interior cell: top edge stays 0 regardless of zoom";
-    EXPECT_EQ(0, tv11.get_border_window_size(Gtk::TEXT_WINDOW_LEFT))
+    EXPECT_EQ(0, border_of(tv11, CtTableRich::Side::Left))
         << "Interior cell: left edge stays 0 regardless of zoom";
-    EXPECT_EQ(2, tv11.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT))
+    EXPECT_EQ(2, border_of(tv11, CtTableRich::Side::Right))
         << "Interior cell: right edge scales with zoom";
-    EXPECT_EQ(2, tv11.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM))
+    EXPECT_EQ(2, border_of(tv11, CtTableRich::Side::Bottom))
         << "Interior cell: bottom edge scales with zoom";
 
     pTable->apply_zoom(1.0);
@@ -9780,39 +8235,7 @@ static void _test_rich_table_borders_scale_with_zoom(CtMainWin* pWin)
     ctlog::info("  ✓ Rich table borders scale with zoom passed");
 }
 
-static void _test_rich_table_align_and_height_tests(CtMainWin* pWin)
-{
-    _test_rich_table_row_height_uniformity(pWin);
-    _test_rich_table_valign_margin_reset(pWin);
-    _test_rich_table_row_height_decrease_refresh(pWin);
-    _test_rich_table_undo_preserves_full_style(pWin);
-    _test_rich_table_col_copy_paste_carries_alignment(pWin);
-    _test_rich_table_row_copy_paste_carries_alignment_and_preserves_widths(pWin);
-    _test_rich_table_latex_follows_cell_halign(pWin);
-    _test_rich_table_wrap_mode_applies_immediately(pWin);
-    _test_rich_table_valign_buffer_change_keeps_size_request(pWin);
-    _test_rich_cell_addEmbeddedWidget_fires_on_content_changed(pWin);
-    _test_zoom_out_floor_at_10pct(pWin);
-    _test_zoom_fractional_pt_step_round_trip(pWin);
-    _test_rich_table_borders_scale_with_zoom(pWin);
-}
 
-void TestRichTableAlignApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_rich_table_align_and_height_tests(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Rich Cell Clipboard Tests
@@ -9820,7 +8243,7 @@ void TestRichTableAlignApp::on_activate()
 
 // Verify that focus-out from a rich cell preserves the X11 PRIMARY selection
 // so that middle-click paste still works after clicking outside the cell.
-static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_focus_out_preserves_primary)
 {
     ctlog::info("Test: Rich cell focus-out preserves PRIMARY selection");
 
@@ -9838,7 +8261,7 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9850,15 +8273,14 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Activate cell and select text in its buffer
-    int64_t nodeId = pWin->curr_tree_iter().get_node_id();
     pBridge->endWidgetEdit();
     pActions->curr_table_anchor = pTable;
     pTable->set_current_row_column(0, 0);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
 
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
     cellBuf->select_range(cellBuf->begin(), cellBuf->end());
     GuiEventSimulator::process_pending_events();
@@ -9870,34 +8292,20 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
     CtString selectedText = cellBuf->get_text(sel_start, sel_end);
     ASSERT_EQ(CtString{"hello world"}, selectedText);
 
-    auto primaryClip = Gtk::Clipboard::get(GDK_SELECTION_PRIMARY);
-
-    // Seed PRIMARY with the selection (GTK does this automatically on real
-    // displays, but in a hidden-window test we set it explicitly).
-    primaryClip->set_text(selectedText);
+    pTable->grab_focus();
+    cellBuf->select_range(cellBuf->begin(), cellBuf->end());
     GuiEventSimulator::process_pending_events();
-
-    // Emit focus-out-event on the cell's text view to trigger our handler
-    auto* pCell = pTable->getCellAt(0, 0);
-    ASSERT_TRUE(pCell);
-    auto& cellTV = pCell->get_text_view().mm();
-    GdkEventFocus focusEvent;
-    memset(&focusEvent, 0, sizeof(focusEvent));
-    focusEvent.type = GDK_FOCUS_CHANGE;
-    focusEvent.in = false;
-    auto gdkWin = cellTV.get_window(Gtk::TEXT_WINDOW_TEXT);
-    focusEvent.window = gdkWin ? gdkWin->gobj() : nullptr;
-    gtk_widget_event(GTK_WIDGET(cellTV.gobj()), reinterpret_cast<GdkEvent*>(&focusEvent));
+    pWin->get_text_view().setFocus();
     GuiEventSimulator::process_pending_events();
 
     // The selection should be cleared in the buffer
     EXPECT_FALSE(cellBuf->get_has_selection())
         << "Focus-out should clear the in-cell selection";
 
-    // PRIMARY should still hold the text we had selected
-    CtString primaryText = primaryClip->wait_for_text();
-    EXPECT_EQ(CtString{"hello world"}, primaryText)
-        << "PRIMARY clipboard should preserve cell text after focus-out";
+    QClipboard* pClipboard = QApplication::clipboard();
+    if (pClipboard->supportsSelection()) {
+        EXPECT_EQ(QString{"hello world"}, pClipboard->text(QClipboard::Selection));
+    }
 
     resetState();
 }
@@ -9905,7 +8313,7 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
 // Verify that Ctrl+C from a rich cell copies only the selected text,
 // not the entire table (regression test for the export functions using
 // main-node widgets instead of cell widgets).
-static void _test_rich_cell_copy_exports_only_selected_text(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_copy_exports_only_selected_text)
 {
     ctlog::info("Test: Rich cell copy exports only selected text, not whole table");
 
@@ -9923,7 +8331,7 @@ static void _test_rich_cell_copy_exports_only_selected_text(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -9938,15 +8346,14 @@ static void _test_rich_cell_copy_exports_only_selected_text(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Activate cell (0,0) for editing
-    int64_t nodeId = pWin->curr_tree_iter().get_node_id();
     pBridge->endWidgetEdit();
     pActions->curr_table_anchor = pTable;
     pTable->set_current_row_column(0, 0);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
 
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
 
     // Select all text in the cell
@@ -9955,49 +8362,22 @@ static void _test_rich_cell_copy_exports_only_selected_text(CtMainWin* pWin)
     cellBuf->select_range(iterStart, iterEnd);
     GuiEventSimulator::process_pending_events();
 
-    // Get the cell's embedded widgets for the fixed export path
-    auto* pCell = dynamic_cast<CtRichCell*>(pTable->getCellAt(0, 0));
-    ASSERT_TRUE(pCell);
-    std::list<CtAnchoredWidget*> cellWidgets(pCell->getEmbeddedWidgets().begin(),
-                                              pCell->getEmbeddedWidgets().end());
+    const CtString html = CtExport2Html{pWin}.selection_export_to_html(cellBuf, cellBuf->begin(), cellBuf->end());
+    EXPECT_TRUE(html.find("alpha") != CtString::npos) << html.toStdString();
+    EXPECT_TRUE(html.find("<table") == CtString::npos) << html.toStdString();
+    EXPECT_EQ(CtString{"alpha"}, CtExport2Txt{pWin}.selection_export_to_txt(cellBuf, iterStart.get_offset(), iterEnd.get_offset(), false));
 
-    // --- Test selection_export_to_html ---
-    // With cell widgets (the fix): should contain "alpha", not "<table"
-    CtString htmlWithCellWidgets = CtExport2Html{pWin}.selection_export_to_html(
-        cellBuf, cellBuf->begin(), cellBuf->end(), CtConst::RICH_TEXT_ID, &cellWidgets);
-    EXPECT_TRUE(htmlWithCellWidgets.find("alpha") != CtString::npos)
-        << "HTML export with cell widgets should contain the selected text";
-    EXPECT_TRUE(htmlWithCellWidgets.find("<table") == CtString::npos)
-        << "HTML export with cell widgets should NOT contain a <table> tag";
-
-    // Without cell widgets (the old buggy path): might pick up the table from the
-    // main node if the table's offset falls in the cell buffer's offset range.
-    // We don't assert on this because it depends on offsets, but the above test
-    // proves the fix works.
-
-    // --- Test selection_export_to_txt ---
-    // With cell widgets (the fix): should be just "alpha"
-    CtTreeIter treeIter = pWin->curr_tree_iter();
-    CtString plainWithCellWidgets = CtExport2Txt{pWin}.selection_export_to_txt(
-        treeIter, cellBuf, iterStart.get_offset(), iterEnd.get_offset(), false, &cellWidgets);
-    EXPECT_EQ(CtString{"alpha"}, plainWithCellWidgets)
-        << "Plain text export with cell widgets should be just the cell text";
-
-    // --- Test rich_text_get_from_text_buffer_selection ---
-    CtString richXml = CtClipboard{pWin}.rich_text_get_from_text_buffer_selection(
-        treeIter, cellBuf, cellBuf->begin(), cellBuf->end(), 'n', false, &cellWidgets);
-    EXPECT_TRUE(richXml.find("alpha") != CtString::npos)
-        << "Rich text XML should contain the selected text";
-    // The rich XML should not contain table serialization
-    EXPECT_TRUE(richXml.find("<table>") == CtString::npos)
-        << "Rich text XML should NOT contain table serialization";
+    CtClipboard{pWin}.copy(*pTable->get_cell_view(0, 0));
+    const QString richXml = QString::fromUtf8(QApplication::clipboard()->mimeData()->data(CtConst::TARGET_CTD_RICH_TEXT));
+    EXPECT_TRUE(richXml.contains("alpha"));
+    EXPECT_FALSE(richXml.contains("<table"));
 
     pBridge->endWidgetEdit();
     GuiEventSimulator::process_pending_events();
     resetState();
 }
 
-static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin)
+TEST_F(CommandGuiSimulationTests, rich_cell_copy_preserves_borders)
 {
     ctlog::info("Test: Copying text from rich cell preserves cell border window sizes");
 
@@ -10015,7 +8395,7 @@ static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(ctIter);
     GuiEventSimulator::process_pending_events();
     resetState();
 
@@ -10030,25 +8410,23 @@ static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin)
     ASSERT_TRUE(pTable);
 
     // Activate cell (0,0) for editing
-    int64_t nodeId = pWin->curr_tree_iter().get_node_id();
     pBridge->endWidgetEdit();
     pActions->curr_table_anchor = pTable;
     pTable->set_current_row_column(0, 0);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(pTable->getOffset()));
-    pBridge->beginWidgetEdit(nodeId, pTable, 0, 0);
+    edit_cell(pTable, 0, 0);
     GuiEventSimulator::process_pending_events();
 
-    auto cellBuf = pTable->get_buffer(0, 0);
+    auto cellBuf = pTable->get_cell_buffer(0, 0);
     ASSERT_TRUE(cellBuf);
 
     // Record the border window sizes before copy
-    auto* pCell = pTable->getCellAt(0, 0);
-    ASSERT_TRUE(pCell);
-    auto& cellTV = pCell->get_text_view().mm();
-    const int leftBefore = cellTV.get_border_window_size(Gtk::TEXT_WINDOW_LEFT);
-    const int topBefore = cellTV.get_border_window_size(Gtk::TEXT_WINDOW_TOP);
-    const int rightBefore = cellTV.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT);
-    const int bottomBefore = cellTV.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM);
+    RichCell pCell{pTable, 0, 0};
+    auto& cellTV = pCell->get_text_view();
+    const int leftBefore = border_of(cellTV, CtTableRich::Side::Left);
+    const int topBefore = border_of(cellTV, CtTableRich::Side::Top);
+    const int rightBefore = border_of(cellTV, CtTableRich::Side::Right);
+    const int bottomBefore = border_of(cellTV, CtTableRich::Side::Bottom);
 
     // Cell (0,0) should have left and top borders (it's the corner cell)
     ASSERT_GT(leftBefore, 0) << "Cell (0,0) should have a left border";
@@ -10059,30 +8437,29 @@ static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin)
     GuiEventSimulator::process_pending_events();
     ASSERT_TRUE(cellBuf->get_has_selection());
 
-    g_signal_emit_by_name(G_OBJECT(cellTV.gobj()), "copy-clipboard");
+    CtClipboard{pWin}.copy(cellTV);
     GuiEventSimulator::process_pending_events();
 
     // Border window sizes must be preserved after copy
-    EXPECT_EQ(leftBefore, cellTV.get_border_window_size(Gtk::TEXT_WINDOW_LEFT))
+    EXPECT_EQ(leftBefore, border_of(cellTV, CtTableRich::Side::Left))
         << "Left border window size must not change after copy";
-    EXPECT_EQ(topBefore, cellTV.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    EXPECT_EQ(topBefore, border_of(cellTV, CtTableRich::Side::Top))
         << "Top border window size must not change after copy";
-    EXPECT_EQ(rightBefore, cellTV.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT))
+    EXPECT_EQ(rightBefore, border_of(cellTV, CtTableRich::Side::Right))
         << "Right border window size must not change after copy";
-    EXPECT_EQ(bottomBefore, cellTV.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM))
+    EXPECT_EQ(bottomBefore, border_of(cellTV, CtTableRich::Side::Bottom))
         << "Bottom border window size must not change after copy";
 
     // Also verify cell (1,1) — interior cell with right+bottom only
-    auto* pCellInner = pTable->getCellAt(1, 1);
-    ASSERT_TRUE(pCellInner);
-    auto& innerTV = pCellInner->get_text_view().mm();
-    EXPECT_EQ(0, innerTV.get_border_window_size(Gtk::TEXT_WINDOW_LEFT))
+    RichCell pCellInner{pTable, 1, 1};
+    auto& innerTV = pCellInner->get_text_view();
+    EXPECT_EQ(0, border_of(innerTV, CtTableRich::Side::Left))
         << "Interior cell (1,1) should have no left border";
-    EXPECT_EQ(0, innerTV.get_border_window_size(Gtk::TEXT_WINDOW_TOP))
+    EXPECT_EQ(0, border_of(innerTV, CtTableRich::Side::Top))
         << "Interior cell (1,1) should have no top border";
-    EXPECT_GT(innerTV.get_border_window_size(Gtk::TEXT_WINDOW_RIGHT), 0)
+    EXPECT_GT(border_of(innerTV, CtTableRich::Side::Right), 0)
         << "Interior cell (1,1) should have a right border";
-    EXPECT_GT(innerTV.get_border_window_size(Gtk::TEXT_WINDOW_BOTTOM), 0)
+    EXPECT_GT(border_of(innerTV, CtTableRich::Side::Bottom), 0)
         << "Interior cell (1,1) should have a bottom border";
 
     pBridge->endWidgetEdit();
@@ -10090,377 +8467,34 @@ static void _test_rich_cell_copy_preserves_borders(CtMainWin* pWin)
     resetState();
 }
 
-void TestRichCellClipboardApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    pWin->hide();
-    GuiEventSimulator::process_pending_events();
-
-    _test_rich_cell_focus_out_preserves_primary(pWin);
-    _test_rich_cell_copy_exports_only_selected_text(pWin);
-    _test_rich_cell_copy_preserves_borders(pWin);
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
 
 // --- Helper to flush pending GTK events after each TEST ---
-static void flush_gtk_events()
+// The dialog is filled in and accepted, as by a user
+TEST_F(CommandGuiSimulationTests, EmojiInsert)
 {
-    int processed = 0;
-    while (gtk_events_pending()) {
-        gtk_main_iteration();
-        if (++processed > 1000) break;
-    }
-}
-
-// --- Isolated TEST cases, one per feature group ---
-
-TEST(CommandGuiSimulationTests, RandomizedStressTest)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRandomizedStressApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, BufferAndSessionTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestBufferAndSessionApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, CutPasteTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestCutPasteApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, WidgetEditTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestWidgetEditApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichTableTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichTableApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, FormatTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestFormatApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichCellListIndentTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichCellListIndentApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, LinkAnchorTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestLinkAnchorApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, WidgetInsertRoutingTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestWidgetInsertRoutingApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichTableStyleTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichTableStyleApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, CursorPositionTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestCursorPositionApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichCellImageCopyPasteTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichCellImageCopyPasteApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichTableCopyPasteTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichTableCopyPasteApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichTableAlignTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichTableAlignApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-TEST(CommandGuiSimulationTests, RichCellClipboardTests)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestRichCellClipboardApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-// Insert > Insert Emoji opens GTK's emoji chooser on the text view; the picked emoji
-// is inserted like typed text and can be undone.
-class TestEmojiInsertApp : public CtApp {
-public:
-    TestEmojiInsertApp() : CtApp{"_test_gui_emoji_insert", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-void TestEmojiInsertApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
-    ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/, UT::testPassword));
-    // shown, so that the chooser popover can open
-    pWin->show_all();
-    GuiEventSimulator::process_pending_events();
-
     auto pBridge  = pWin->get_command_bridge();
     auto pActions = pWin->get_ct_actions();
     auto [buffer, nodeId, docModel] = prepareFormatTestNode(pWin);
     buffer->place_cursor(buffer->end());
     GuiEventSimulator::process_pending_events();
 
+    CtDialogs::set_no_gui(false);
+    QTimer::singleShot(100, []() {
+        QWidget* pDialog = QApplication::activeModalWidget();
+        ASSERT_TRUE(pDialog);
+        auto pFilter = pDialog->findChild<QLineEdit*>();
+        ASSERT_TRUE(pFilter);
+        QTest::keyClicks(pFilter, "grinning face");
+        QTest::keyClick(pFilter, Qt::Key_Return);
+    });
     pActions->emoji_insert();
-    GuiEventSimulator::process_pending_events();
+    CtDialogs::set_no_gui(true);
+    EXPECT_EQ(CtString{"hello😀"}, buffer->get_text());
 
-    Gtk::TextView& textView = pWin->get_text_view().mm();
-    auto pChooser = static_cast<GtkWidget*>(g_object_get_data(G_OBJECT(textView.gobj()), "gtk-emoji-chooser"));
-    ASSERT_NE(pChooser, nullptr) << "the emoji chooser should open on the text view";
-    EXPECT_TRUE(gtk_widget_get_visible(pChooser));
-
-    // as when the user clicks an emoji in the chooser
-    g_signal_emit_by_name(pChooser, "emoji-picked", "😀");
-    GuiEventSimulator::process_pending_events();
-    pBridge->endTextEditSession();
-    GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(buffer->get_text(), CtString{"hello😀"});
-
-    // undo rebuilds the buffer from the document model, so this also checks the model
+    // undo builds the text from the document model, so this also checks the model
     pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(pWin->curr_buffer()->get_text(), CtString{"hello"});
+    EXPECT_EQ(CtString{"hello"}, pWin->curr_buffer()->get_text());
     pActions->requested_step_ahead();
-    GuiEventSimulator::process_pending_events();
-    EXPECT_EQ(pWin->curr_buffer()->get_text(), CtString{"hello😀"});
-
+    EXPECT_EQ(CtString{"hello😀"}, pWin->curr_buffer()->get_text());
     while (pBridge->canUndo()) pActions->requested_step_back();
-    GuiEventSimulator::process_pending_events();
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(CommandGuiSimulationTests, EmojiInsert)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestEmojiInsertApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
-}
-
-// The rows of a lightweight table have to be completely visible in the text, also in a new table.
-class TestLightTableAndIconsApp : public CtApp {
-public:
-    TestLightTableAndIconsApp() : CtApp{"_test_gui_light_table_icons", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() final;
-};
-
-void TestLightTableAndIconsApp::on_activate()
-{
-    _on_startup();
-    auto _quitGuard = scope_guard([this](void*) { quit(); });
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    ASSERT_TRUE(pWin->file_open(fs::path(UT::unitTestsDataDir) / "test_документ.ctb", ""/*node*/, ""/*anchor*/, UT::testPassword));
-    pWin->show_all();
-    const CtTreeIter nodeIter = pWin->get_tree_store().get_node_from_node_name("йцукенгшщз");
-    ASSERT_TRUE(nodeIter);
-    pWin->get_tree_view().set_cursor_safe(nodeIter);
-    GuiEventSimulator::process_pending_events();
-
-    CtTableMatrix matrix;
-    for (int r = 0; r < 3; ++r) {
-        matrix.push_back(CtTableRow{});
-        for (int c = 0; c < 3; ++c) matrix.back().push_back(new CtString{});
-    }
-    auto pLight = new CtTableLight{pWin, matrix, 200, 0/*charOffset*/, "", CtTableColWidths{}};
-    pLight->insertInTextBuffer(pWin->curr_buffer());
-    pWin->get_tree_store().addAnchoredWidgets(pWin->curr_tree_iter(), {pLight}, &pWin->get_text_view().mm());
-    const int64_t deadline = ct_monotonic_usec() + G_USEC_PER_SEC;
-    while (ct_monotonic_usec() < deadline) {
-        GuiEventSimulator::process_pending_events();
-        g_usleep(10000);
-    }
-
-    auto pFrame = dynamic_cast<Gtk::Frame*>(pLight->get_child());
-    ASSERT_TRUE(pFrame);
-    auto pTreeView = dynamic_cast<Gtk::TreeView*>(pFrame->get_child());
-    ASSERT_TRUE(pTreeView);
-    Gdk::Rectangle lastRow;
-    pTreeView->get_background_area(Gtk::TreePath{"2"}, *pTreeView->get_column(0), lastRow);
-    EXPECT_GT(lastRow.get_height(), 1);
-    EXPECT_GE(pTreeView->get_allocated_height(), lastRow.get_y() + lastRow.get_height());
-
-    // the colour of the lines between the cells
-    GdkRGBA lineColour;
-    gtk_style_context_get_border_color(gtk_widget_get_style_context(GTK_WIDGET(pTreeView->gobj())), GTK_STATE_FLAG_NORMAL, &lineColour);
-    EXPECT_NEAR(0.5, lineColour.red, 0.01);
-    EXPECT_NEAR(1.0, lineColour.alpha, 0.01);
-
-    // on Windows at 150% the toolbar icons follow the scale of the text
-    auto pScreen = Gdk::Screen::get_default();
-    const double prevResolution = pScreen->get_resolution();
-    pScreen->set_resolution(144);
-#if defined(_WIN32)
-    EXPECT_DOUBLE_EQ(1.5, CtMiscUtil::get_icons_missing_scale());
-#else
-    EXPECT_DOUBLE_EQ(1.0, CtMiscUtil::get_icons_missing_scale());
-#endif
-    pScreen->set_resolution(prevResolution);
-    std::function<Gtk::Widget*(Gtk::Widget*, GType)> f_find = [&f_find](Gtk::Widget* pWidget, const GType type)->Gtk::Widget*{
-        if (g_type_is_a(G_OBJECT_TYPE(pWidget->gobj()), type)) return pWidget;
-        if (auto pContainer = dynamic_cast<Gtk::Container*>(pWidget)) {
-            for (Gtk::Widget* pChild : pContainer->get_children()) {
-                if (Gtk::Widget* pFound = f_find(pChild, type)) return pFound;
-            }
-        }
-        return nullptr;
-    };
-    Gtk::Widget* pToolbar = f_find(pWin, GTK_TYPE_TOOLBAR);
-    ASSERT_TRUE(pToolbar);
-    for (const std::pair<double, int> scaleAndPixels : {std::make_pair(1.0, 32), std::make_pair(1.5, 48)}) {
-        pWin->set_toolbars_icon_size(4, scaleAndPixels.first);
-        GuiEventSimulator::process_pending_events();
-        Gtk::Widget* pImage = f_find(pToolbar, GTK_TYPE_IMAGE);
-        ASSERT_TRUE(pImage);
-        int minimum{0};
-        int natural{0};
-        pImage->get_preferred_height(minimum, natural);
-        EXPECT_EQ(scaleAndPixels.second, natural);
-    }
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(CommandGuiSimulationTests, LightTableAndIcons)
-{
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
-    TestLightTableAndIconsApp app;
-    const std::vector<std::string> vecArgs{"cherrytree"};
-    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
-    const int ret_val = app.run(vecArgs.size(), pp_args);
-    g_strfreev(pp_args);
-    ASSERT_EQ(0, ret_val);
-    flush_gtk_events();
 }

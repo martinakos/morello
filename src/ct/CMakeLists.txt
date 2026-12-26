@@ -14,6 +14,8 @@ add_library(morello_core STATIC
   ct_misc_utils.cc
   ct_node_content.cc
   ct_table_style.cc
+  ct_table_ops.cc
+  ct_find.cc
   ct_xml_helper.cc
   ct_document_model.cc
   ct_delta_engine.cc
@@ -49,8 +51,11 @@ add_library(morello_shared STATIC
   ct_page_context.cc
   ct_object_host.cc
   ct_widgets.cc
+  ct_table.cc
   ct_image.cc
   ct_text_view.cc
+  ct_spell.cc
+  ct_code_colours.cc
   ct_parser.cc
   ct_parser_html.cc
   ct_parser_md.cc
@@ -65,14 +70,21 @@ add_library(morello_shared STATIC
   ct_dialogs_gen_purp.cc
   ct_dialogs_tree.cc
   ct_dialogs_link.cc
+  ct_dialogs_find.cc
+  ct_dialogs_anch_widg.cc
   ct_dialogs_palette.cc
   ct_status_bar.cc
+  ct_export2txt.cc
+  ct_export2html.cc
+  ct_clipboard.cc
   ct_menu.cc
   ct_menu_actions.cc
   ct_actions.cc
   ct_actions_pending.cc
   ct_actions_edit.cc
+  ct_actions_find.cc
   ct_actions_others.cc
+  ct_actions_table.cc
   ct_actions_file.cc
   ct_actions_tree.cc
   ct_actions_view.cc
@@ -89,6 +101,7 @@ target_link_libraries(morello_shared PUBLIC
 )
 
 qt_add_resources(morello_shared morello_icons PREFIX /icons BASE ${CMAKE_SOURCE_DIR}/icons FILES ${CT_ICON_PATHS})
+qt_add_resources(morello_shared morello_data PREFIX /data BASE ${CMAKE_SOURCE_DIR}/data FILES ${CMAKE_SOURCE_DIR}/data/emoji.txt)
 
 add_executable(morello WIN32 ct_main.cc)
 target_link_libraries(morello PRIVATE morello_shared)

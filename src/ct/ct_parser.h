@@ -247,6 +247,7 @@ public:
 
 private:
     void _parse_style_attribute(const CtString& style_data);
+    void _parse_font(const char** atts);
     void _start_adding_tag_styles();
     void _add_tag_style(const std::string& style, const std::string& value);
     void _end_adding_tag_styles();

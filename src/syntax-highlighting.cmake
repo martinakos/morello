@@ -105,6 +105,6 @@ add_library(morello_ksh STATIC
 set_target_properties(morello_ksh PROPERTIES AUTOMOC ON)
 target_include_directories(morello_ksh SYSTEM PUBLIC ${KSH_DIR}/src/lib ${KSH_BIN}/include)
 target_link_libraries(morello_ksh PUBLIC Qt6::Gui)
-target_compile_definitions(morello_ksh PRIVATE QT_USE_QSTRINGBUILDER)
+target_compile_definitions(morello_ksh PRIVATE QT_USE_QSTRINGBUILDER HAS_SYNTAX_RESOURCE)
 target_compile_options(morello_ksh PRIVATE -w)
 target_compile_options(ksh_indexer PRIVATE -w)

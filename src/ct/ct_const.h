@@ -133,7 +133,6 @@ const inline static char* TREE_TEXT_SEL_BG       {"#5294e2"};
 const inline static char* DEFAULT_MONOSPACE_FG   {COLOR_24_BLACK};
 const inline static char* DEFAULT_MONOSPACE_BG   {COLOR_24_DGRAY};
 
-const inline static char* GTKSPELLCHECK_TAG_NAME  {"gtkspellchecker-misspelled"};
 const inline static char* TAG_WEIGHT              {"weight"};
 const inline static CtString TAG_WEIGHT_PREFIX         {"weight_"};
 const inline static char* TAG_FOREGROUND          {"foreground"};

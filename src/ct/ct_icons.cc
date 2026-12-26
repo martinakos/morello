@@ -50,6 +50,12 @@ bool CtIcons::exists(const std::string& name)
     return QFile::exists(icon_path(name));
 }
 
+std::string CtIcons::svg(const std::string& name)
+{
+    QFile file{icon_path(name)};
+    return file.open(QIODevice::ReadOnly) ? file.readAll().toStdString() : std::string{};
+}
+
 QIcon CtIcons::icon(const std::string& name)
 {
     const auto it = s_icons.find(name);

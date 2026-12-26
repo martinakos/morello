@@ -259,6 +259,11 @@ static void _read_map(const CtWidgetDesc& desc, const char* name, std::map<Key, 
 // Only what is not the default
 void CtTableStyle::toWidgetDesc(CtWidgetDesc& desc) const
 {
+    for (const char* name : {"border_width", "border_color", "table_bg_color", "cell_bg_colors", "cell_border_widths", "cell_border_colors",
+                             "cell_border_seq", "border_seq_counter", "row_height_default", "row_heights", "halign_default", "valign_default",
+                             "cell_halign", "cell_valign", "wrap_default", "cell_wrap"}) {
+        desc.properties.erase(name);
+    }
     if (borderWidth != 1) desc.setProperty("border_width", std::to_string(borderWidth));
     if (borderColor != "#000000") desc.setProperty("border_color", borderColor);
     if (not tableBgColor.empty()) desc.setProperty("table_bg_color", tableBgColor);

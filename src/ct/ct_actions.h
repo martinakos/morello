@@ -25,7 +25,11 @@
 #include "ct_const.h"
 #include "ct_main_win.h"
 #include "ct_text_buffer.h"
+#include "ct_find_state.h"
+#include "ct_image.h"
+#include "ct_table.h"
 #include "ct_types.h"
+#include <QPointer>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -35,6 +39,7 @@
 class CtAnchoredWidget;
 class CtCommand;
 class CtTextView;
+class QTimer;
 
 // What the menus, the toolbars and the shortcuts do
 class CtActions
@@ -44,6 +49,13 @@ public:
     ~CtActions();
 
     CtMainWin* getCtMainWin() const { return _pCtMainWin; }
+
+    // The objects that the actions of the context menus work on
+    QPointer<CtTableRich>    curr_table_anchor;
+    QPointer<CtImagePng>     curr_image_anchor;
+    QPointer<CtImageLatex>   curr_latex_anchor;
+    QPointer<CtImageEmbFile> curr_file_anchor;
+    QPointer<CtImageAnchor>  curr_anchor_anchor;
 
     bool _is_there_selected_node_or_error();
     bool _is_tree_not_empty_or_error();
@@ -167,6 +179,8 @@ public:
     void list_todo_handler() { _list_handler(CtListType::Todo); }
     void apply_tag_link();
     void highlight_as_code();
+    // The selected text, in the colours of a language
+    void highlight_selection_as_code(const std::string& language);
 
     // ---- ct_actions_edit.cc
     void requested_step_back();
@@ -200,7 +214,16 @@ public:
     void text_row_up();
     void text_row_down();
 
+    // An attached file with this content. Nothing when it is too big and the user does not want it
+    std::optional<CtWidgetDesc> embfile_desc_from_path(const std::string& filepath);
+    // Inserts an object where the user is writing, in the page or in a cell, as one step for the undo
+    void object_insert(CtWidgetDesc desc, const std::string& description);
+    // Gives other data to an object, as one step for the undo
+    void object_change(CtAnchoredWidget* pWidget, CtWidgetDesc newDesc, const std::string& description);
+
     // ---- ct_actions_others.cc
+    void object_clicked(CtAnchoredWidget* pWidget, const Qt::MouseButton button, const bool double_click, const QPoint& globalPos);
+    void link_clicked(const CtString& link, const bool from_wheel);
     void current_node_scroll_to_anchor(const CtString& anchor_name);
     bool get_were_embfiles_opened() const { return _embfiles_opened > 0u; }
     void link_cut();
@@ -272,6 +295,18 @@ public:
     void replace_in_multiple_nodes();
     void replace_again();
     void find_allmatchesdialog_restore();
+    // What the search dialog starts, with the options and the state below
+    void find_start();
+    // The next match, or the one before it
+    void find_step(bool backwards);
+    // Replaces the match that is shown or, when it is already replaced, the next one
+    void replace_step();
+    void find_show_match(const CtFindMatch& match);
+    void find_clear_highlights();
+    // The name of the node, with its tags, and where it is
+    std::pair<CtString, CtString> find_node_names(int64_t nodeId) const;
+    CtSearchOptions& find_options() { return _findOptions; }
+    CtFindState&     find_state() { return _findState; }
 
     // ---- ct_actions_import.cc
     void import_nodes_from_ct_file();
@@ -304,6 +339,35 @@ public:
     void toggle_drawing_mode();
 
 private:
+    // The table where the user is, or false after saying that there is none
+    bool _is_there_table_or_error(const bool to_change = true);
+    // Changes the current table as one step for the undo, and goes to a cell of it
+    void _table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change);
+    void _table_column_width(const int change);
+    void _table_cell_align(const std::string& halign);
+    void _object_to_clipboard(CtAnchoredWidget* pWidget, const bool cut);
+    void _object_delete(CtAnchoredWidget* pWidget, const std::string& description);
+    // The text of the link under the mouse is selected. False when there is no link
+    bool _link_select();
+    void _picture_save(const CtImage* pImage);
+    void _embfiles_check();
+    // Replaces a part of the text where the user is writing, as one step for the undo
+    void _text_replace(const char* description, const int start, const int end, const CtNodeContent& content);
+    void _text_selection_change_case(const char change_type);
+    void _headers_toc(const bool expand);
+
+    // The object may be made again while the file is open: it is found by its name and date
+    struct CtEmbFileOpened {
+        fs::path    tmp_filepath;
+        time_t      mod_time{0};
+        int64_t     node_id{0};
+        std::string file_name;
+        std::string ts_creation;
+        std::string last_content;
+    };
+    std::vector<CtEmbFileOpened> _embfiles_open;
+    std::unique_ptr<QTimer> _uEmbfilesTimer;
+
     void _file_save(const bool need_vacuum);
 
     CtTreeIter _node_add(const bool add_as_child);
@@ -329,12 +393,26 @@ private:
     void _remove_format_tags(const CtTextBufferPtr& text_buffer, const int start, const int end, const bool dismiss_link);
     void _save_tags_as_latest(const CtTextBufferPtr& pTextBuffer, const int offset);
 
+    void _find_dialog(CtFindState::Type type, bool replace);
+    std::vector<CtTreeIter> _find_nodes();
+    std::vector<CtFindMatch> _find_in_node(const CtTreeIter& treeIter, const CtFinder& finder);
+    // Nothing when the regular expression is not valid: the user has been told
+    std::optional<CtFinder> _find_make_finder();
+    // from_ends: from the first node, or from the last one. use_selection: the selected text also counts
+    bool _find_next(const CtFinder& finder, bool backwards, bool from_ends, bool use_selection);
+    void _find_all(const CtFinder& finder);
+    void _find_nothing();
+    bool _find_replace_last(const CtFinder& finder);
+    void _find_remember_selection();
+
     void _not_ready(const char* what);
 
     CtMainWin* const _pCtMainWin;
     CtConfig* const  _pCtConfig;
     bool             _in_action{false};
     CtLinkEntry      _link_entry;
+    CtSearchOptions  _findOptions;
+    CtFindState      _findState;
     size_t           _embfiles_opened{0u};
 };
 

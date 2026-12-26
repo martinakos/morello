@@ -55,6 +55,8 @@ public:
     CtAnchWidgType get_type() const { return _desc.type; }
     CtWidgetDesc to_widget_desc(int charOffset) const override;
 
+    // Shows other data, for example after an undo. False if a new widget has to be made
+    virtual bool set_desc(const CtWidgetDesc& /*desc*/) { return false; }
     // The size it needs, with the zoom of the text
     virtual QSize get_object_size() const = 0;
     virtual void apply_zoom(double /*scaleFactor*/) {}
@@ -91,6 +93,8 @@ protected:
     // Over what the object draws
     void _paint_marks(QPainter& painter) const;
     void _size_changed();
+    // It is selected, or not any more
+    virtual void _marks_changed() { update(); }
 
     CtPageContext* const _pContext;
     CtWidgetDesc _desc;

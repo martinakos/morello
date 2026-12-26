@@ -74,6 +74,56 @@ CtNodeContent CtStorageXmlHelper::content_from_xml(CtXmlElement* p_node)
     return content;
 }
 
+CtString CtStorageXmlHelper::clip_to_xml(const CtNodeContent& content)
+{
+    CtXmlDocument doc;
+    CtXmlElement* pRoot = doc.create_root_node("root");
+    CtNodeContent text;
+    const auto f_flush = [&]() {
+        if (0u == text.length()) return;
+        CtXmlHelper::content_to_xml(pRoot->add_child("slot"), text);
+        text = CtNodeContent{};
+    };
+    for (const CtContentElement& element : content.getElements()) {
+        if (element.isTextSpan()) {
+            text.insertText(static_cast<int>(text.length()), element.textSpan.text, element.textSpan.attributes);
+            continue;
+        }
+        f_flush();
+        CtXmlHelper::object_to_xml(pRoot->add_child("slot"), element.widget, CtFileOffset{0});
+    }
+    f_flush();
+    return doc.write_to_string();
+}
+
+CtNodeContent CtStorageXmlHelper::clip_from_xml(const CtString& xml)
+{
+    CtXmlParser parser;
+    if (not CtXmlHelper::safe_parse_memory(parser, xml) or parser.get_document()->get_root_node()->get_name() != "root") {
+        throw std::invalid_argument("the clipboard has no rich text");
+    }
+    CtNodeContent content;
+    for (CtXmlNode* pSlot : parser.get_document()->get_root_node()->get_children()) {
+        auto pSlotElement = dynamic_cast<CtXmlElement*>(pSlot);
+        if (not pSlotElement or pSlotElement->get_name() != "slot") continue;
+        for (CtXmlNode* pChild : pSlotElement->get_children()) {
+            // Everything goes one after the other, whatever offset it had
+            auto pElement = dynamic_cast<CtXmlElement*>(pChild);
+            if (not pElement) continue;
+            CtXmlDocument doc;
+            auto pCopy = static_cast<CtXmlElement*>(doc.create_root_node("node")->import_node(pElement));
+            if (not pCopy->get_attribute_value("char_offset").empty()) pCopy->set_attribute("char_offset", "0");
+            const CtNodeContent part = content_from_xml(doc.get_root_node());
+            for (const CtContentElement& element : part.getElements()) {
+                const int offset = static_cast<int>(content.length());
+                if (element.isTextSpan()) content.insertText(offset, element.textSpan.text, element.textSpan.attributes);
+                else content.insertWidget(offset, element.widget);
+            }
+        }
+    }
+    return content;
+}
+
 CtNodeProps CtStorageXmlHelper::props_from_xml(const CtXmlElement* p_node)
 {
     auto f_bool = [p_node](const char* name) { return CtStrUtil::is_str_true(p_node->get_attribute_value(name)); };

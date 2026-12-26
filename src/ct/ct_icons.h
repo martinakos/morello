@@ -38,6 +38,8 @@ bool        exists(const std::string& name);
 QIcon       icon(const std::string& name);
 QPixmap     pixmap(const std::string& name, int size, qreal devicePixelRatio = 1.0);
 CtPixbufPtr pixbuf(const std::string& name, int size);
+// The file of the icon
+std::string svg(const std::string& name);
 
 // The one that the system shows for files with this name
 QIcon file_icon(const std::string& filename);

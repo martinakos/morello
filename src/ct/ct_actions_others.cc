@@ -20,10 +20,27 @@
  * MA 02110-1301, USA.
  */
 
+
 #include "ct_actions.h"
+#include "ct_buffer_converter.h"
+#include "ct_clipboard.h"
+#include "ct_config.h"
 #include "ct_dialogs.h"
+#include "ct_filesystem.h"
+#include "ct_image.h"
+#include "ct_logging.h"
+#include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_status_bar.h"
+#include "ct_storage_control.h"
+#include "ct_text_iter_util.h"
 #include "ct_text_view.h"
+#include "ct_tree_view.h"
+#include <QCoreApplication>
+#include <QDesktopServices>
+#include <QTimer>
+#include <QUrl>
+#include <ctime>
 
 namespace {
 
@@ -32,34 +49,426 @@ bool is_anchor(const CtWidgetDesc& desc, const CtString& name)
     return CtAnchWidgType::ImageAnchor == desc.type and name == desc.getAnchorName();
 }
 
-bool table_has_anchor(const CtWidgetDesc& desc, const CtString& name)
+} // namespace
+
+// ---- What is common to all objects
+
+void CtActions::object_clicked(CtAnchoredWidget* pWidget, const Qt::MouseButton button, const bool double_click, const QPoint& globalPos)
 {
-    for (const auto& row : desc.richTableData) {
-        for (const CtCellContent& cell : row) {
-            for (const CtWidgetDesc& embedded : cell.embeddedWidgets) {
-                if (is_anchor(embedded, name)) return true;
-            }
-        }
+    const bool right = Qt::RightButton == button;
+    if (auto pImage = dynamic_cast<CtImagePng*>(pWidget)) {
+        curr_image_anchor = pImage;
+        if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::Image, globalPos);
+        else if (double_click) image_edit();
+        else if (not pImage->get_link().empty()) link_clicked(pImage->get_link(), Qt::MiddleButton == button);
     }
-    return false;
+    else if (auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget)) {
+        curr_anchor_anchor = pAnchor;
+        if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::Anchor, globalPos);
+        else if (double_click and CtAnchorExpCollState::None == pAnchor->get_exp_coll_state()) anchor_edit();
+    }
+    else if (auto pLatex = dynamic_cast<CtImageLatex*>(pWidget)) {
+        curr_latex_anchor = pLatex;
+        if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::Latex, globalPos);
+        else if (double_click) latex_edit();
+    }
+    else if (auto pFile = dynamic_cast<CtImageEmbFile*>(pWidget)) {
+        curr_file_anchor = pFile;
+        if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::EmbFile, globalPos);
+        else if (double_click) embfile_open();
+    }
+    else if (auto pTable = dynamic_cast<CtTableRich*>(pWidget)) {
+        curr_table_anchor = pTable;
+        if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::TableCell, globalPos);
+    }
 }
 
-} // namespace
+void CtActions::_object_to_clipboard(CtAnchoredWidget* pWidget, const bool cut)
+{
+    if (not pWidget or not pWidget->get_parent_view()) return;
+    if (cut and not _is_curr_node_not_read_only_or_error()) return;
+    CtTextView& view = *pWidget->get_parent_view();
+    pWidget->select_in_text();
+    if (cut) {
+        view.setFocus();
+        CtClipboard{_pCtMainWin}.cut(view);
+    }
+    else CtClipboard{_pCtMainWin}.copy(view);
+}
+
+void CtActions::_object_delete(CtAnchoredWidget* pWidget, const std::string& description)
+{
+    if (not pWidget or not pWidget->get_parent_view() or not _is_curr_node_not_read_only_or_error()) return;
+    CtTextView& view = *pWidget->get_parent_view();
+    const CtTextBufferPtr pBuffer = view.get_buffer();
+    const int offset = pWidget->getOffset();
+    curr_image_anchor.clear();
+    curr_latex_anchor.clear();
+    curr_file_anchor.clear();
+    curr_anchor_anchor.clear();
+    view.setFocus();
+    const auto f_erase = [&]() { (void)pBuffer->erase(pBuffer->get_iter_at_offset(offset), pBuffer->get_iter_at_offset(offset + 1)); };
+    if (view.is_table_cell()) {
+        _pCtMainWin->text_change(view, CtMainWin::TextChange::Other, description, f_erase);
+    }
+    else {
+        _pCtMainWin->text_undo_point(view);
+        f_erase();
+        _pCtMainWin->text_undo_point(view);
+    }
+}
+
+void CtActions::_picture_save(const CtImage* pImage)
+{
+    if (not pImage) return;
+    CtDialogs::CtFileSelectArgs args{};
+    args.curr_folder = _pCtConfig->pickDirImg;
+    args.filter_name = _("PNG Image");
+    args.filter_pattern = {"*.png"};
+    std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    if (filepath.empty()) return;
+    _pCtConfig->pickDirImg = fs::path{filepath}.parent_path().string();
+    if (not str::endswith(filepath, ".png")) filepath += ".png";
+    if (not pImage->save(filepath)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
+}
+
+// ---- Links in the text
+
+bool CtActions::_link_select()
+{
+    CtTextView& view = _active_view();
+    const CtTextBufferPtr pBuffer = view.get_buffer();
+    if (not pBuffer) return false;
+    if (view.get_hovering_link_offset() >= 0) pBuffer->place_cursor(pBuffer->get_iter_at_offset(view.get_hovering_link_offset()));
+    return not CtTextIterUtil::link_check_around_cursor(pBuffer).empty();
+}
+
+void CtActions::link_cut()
+{
+    if (_is_curr_node_not_read_only_or_error() and _link_select()) CtClipboard{_pCtMainWin}.cut(_active_view());
+}
+
+void CtActions::link_copy()
+{
+    if (_link_select()) CtClipboard{_pCtMainWin}.copy(_active_view());
+}
+
+void CtActions::link_dismiss()
+{
+    if (_is_curr_node_not_read_only_or_error() and _link_select()) _remove_text_formatting(true/*dismiss_link*/);
+}
+
+void CtActions::link_delete()
+{
+    if (not _is_curr_node_not_read_only_or_error() or not _link_select()) return;
+    CtTextView& view = _active_view();
+    _pCtMainWin->text_undo_point(view);
+    (void)view.get_buffer()->erase_selection();
+    _pCtMainWin->text_undo_point(view);
+    view.setFocus();
+}
+
+void CtActions::link_clicked(const CtString& link, const bool from_wheel)
+{
+    const CtLinkEntry entry = CtMiscUtil::get_link_entry_from_property(link);
+    const auto f_absolute = [this](const std::string& target) {
+        const fs::path filepath = fs::path{target}.string_native();
+        return filepath.is_relative() ? fs::canonical(filepath, _pCtMainWin->get_ct_storage()->get_file_path().parent_path()) : filepath;
+    };
+    const auto f_open = [](const fs::path& filepath) {
+        (void)QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(filepath.string())));
+    };
+    const auto f_open_folder = [&](const fs::path& folderpath) {
+        if (fs::is_directory(folderpath)) f_open(folderpath);
+        else CtDialogs::error_dialog(str::format(_("The Folder Link '%s' is Not Valid."), folderpath.string()), *_pCtMainWin);
+    };
+    switch (entry.type) {
+        case CtLinkType::Webs:
+            (void)QDesktopServices::openUrl(QUrl{QString{str::replace(entry.webs, "amp;", "")}, QUrl::TolerantMode});
+            break;
+        case CtLinkType::File: {
+            const fs::path filepath = f_absolute(entry.file);
+            if (from_wheel) f_open_folder(filepath.parent_path());
+            else if (fs::is_regular_file(filepath)) f_open(filepath);
+            else CtDialogs::error_dialog(str::format(_("The File Link '%s' is Not Valid."), filepath.string()), *_pCtMainWin);
+            break;
+        }
+        case CtLinkType::Fold: {
+            const fs::path folderpath = f_absolute(entry.fold);
+            f_open_folder(from_wheel ? folderpath.parent_path() : folderpath);
+            break;
+        }
+        case CtLinkType::Node: {
+            const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(entry.node_id);
+            if (not treeIter) {
+                CtDialogs::error_dialog(str::format(_("The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"), std::to_string(entry.node_id)), *_pCtMainWin);
+                return;
+            }
+            _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
+            _pCtMainWin->get_text_view().setFocus();
+            if (not entry.anch.empty()) current_node_scroll_to_anchor(entry.anch);
+            break;
+        }
+        case CtLinkType::None:
+            CtDialogs::error_dialog(str::format("Tag Name Not Recognized! (%s)", link), *_pCtMainWin);
+            break;
+    }
+}
+
+// ---- Anchors
+
+void CtActions::anchor_cut()    { _object_to_clipboard(curr_anchor_anchor, true/*cut*/); }
+void CtActions::anchor_copy()   { _object_to_clipboard(curr_anchor_anchor, false/*cut*/); }
+void CtActions::anchor_delete() { _object_delete(curr_anchor_anchor, "Delete anchor"); }
+
+void CtActions::anchor_edit()
+{
+    if (not curr_anchor_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    const CtString old = curr_anchor_anchor->get_anchor_name();
+    const CtString name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, _("Edit Anchor"), old, "ct_anchor", _pCtConfig->timestampFormat,
+                                                        curr_anchor_anchor->getTsCreation(), curr_anchor_anchor->getTsLastSave());
+    if (not curr_anchor_anchor or name.empty() or name == old) return;
+    CtWidgetDesc desc = curr_anchor_anchor->to_widget_desc(0);
+    desc.setProperty("anchor", name);
+    object_change(curr_anchor_anchor, desc, "Edit anchor");
+}
+
+void CtActions::anchor_link_to_clipboard()
+{
+    if (curr_anchor_anchor) CtClipboard{_pCtMainWin}.anchor_link_to_clipboard(_pCtMainWin->curr_tree_iter(), curr_anchor_anchor->get_anchor_name());
+}
 
 void CtActions::current_node_scroll_to_anchor(const CtString& anchor_name)
 {
     if (not _is_there_selected_node_or_error()) return;
     CtTextView& view = _pCtMainWin->get_text_view();
-    const CtTextBufferPtr pBuffer = view.get_buffer();
-    for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
-        const CtWidgetDesc desc = pAnchor->widget_desc(0);
-        if (not is_anchor(desc, anchor_name) and not table_has_anchor(desc, anchor_name)) continue;
-        CtTextIter iter = pBuffer->get_iter_at_child_anchor(pAnchor);
-        iter.forward_char();
-        pBuffer->place_cursor(iter);
-        view.scroll_to(iter);
-        view.setFocus();
+    for (const CtWidgetDesc& desc : get_objects(view.get_buffer(), 0, view.get_buffer()->end().get_offset())) {
+        if (is_anchor(desc, anchor_name)) {
+            view.set_selection_at_offset_n_delta(desc.getCharOffset(), 1);
+            view.setFocus();
+            return;
+        }
+        for (size_t row = 0; row < desc.richTableData.size(); ++row) {
+            for (size_t col = 0; col < desc.richTableData[row].size(); ++col) {
+                for (const CtWidgetDesc& embedded : desc.richTableData[row][col].embeddedWidgets) {
+                    if (not is_anchor(embedded, anchor_name)) continue;
+                    view.set_selection_at_offset_n_delta(desc.getCharOffset(), 1);
+                    auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(view.get_buffer()->get_iter_at_offset(desc.getCharOffset())));
+                    if (not pTable) return;
+                    pTable->set_current_row_column(row, col);
+                    CtTextView& cell = pTable->curr_cell_text_view();
+                    cell.get_buffer()->place_cursor(cell.get_buffer()->get_iter_at_offset(embedded.getCharOffset()));
+                    pTable->grab_focus();
+                    return;
+                }
+            }
+        }
+    }
+    CtDialogs::warning_dialog(str::format(_("No anchor named '%s' found"), anchor_name), *_pCtMainWin);
+}
+
+// ---- Attached files
+
+void CtActions::embfile_cut()    { _object_to_clipboard(curr_file_anchor, true/*cut*/); }
+void CtActions::embfile_copy()   { _object_to_clipboard(curr_file_anchor, false/*cut*/); }
+void CtActions::embfile_delete() { _object_delete(curr_file_anchor, "Delete embedded file"); }
+
+void CtActions::embfile_save()
+{
+    if (not curr_file_anchor) return;
+    CtDialogs::CtFileSelectArgs args{};
+    args.curr_folder = _pCtConfig->pickDirFile;
+    args.curr_file_name = curr_file_anchor->get_file_name();
+    const std::string blob = curr_file_anchor->get_raw_blob();
+    const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    if (filepath.empty()) return;
+    _pCtConfig->pickDirFile = fs::path{filepath}.parent_path().string();
+    if (not fs::file_set_contents(filepath, blob)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
+}
+
+void CtActions::embfile_open()
+{
+    if (not curr_file_anchor) return;
+    if (0 == curr_file_anchor->getTsCreation()) curr_file_anchor->setTsCreation(std::time(nullptr));
+    const CtWidgetDesc desc = curr_file_anchor->to_widget_desc(0);
+    const int64_t node_id = _pCtMainWin->curr_tree_iter().get_node_id();
+    const std::string blob = curr_file_anchor->get_raw_blob();
+    const std::string file_name = curr_file_anchor->get_file_name().string();
+    const std::string ts_creation = desc.getProperty("ts_creation");
+    CtEmbFileOpened* pOpened{nullptr};
+    for (CtEmbFileOpened& opened : _embfiles_open) {
+        if (node_id == opened.node_id and file_name == opened.file_name and ts_creation == opened.ts_creation and blob == opened.last_content) pOpened = &opened;
+    }
+    if (not pOpened) {
+        // each opened file has a name of its own, also when two attached files have the same one
+        const std::string tmp_name = std::to_string(node_id) + "-" + std::to_string(++_embfiles_opened) + "-" +
+            std::to_string(QCoreApplication::applicationPid()) + "-" + file_name;
+        _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), 0, node_id, file_name, ts_creation, blob});
+        pOpened = &_embfiles_open.back();
+    }
+    if (not fs::file_set_contents(pOpened->tmp_filepath.string(), blob)) {
+        CtDialogs::error_dialog(str::format(_("Write to %s Failed"), pOpened->tmp_filepath.string()), *_pCtMainWin);
         return;
     }
-    CtDialogs::warning_dialog(str::format(_("No Anchor Named '%s' Found."), anchor_name), *_pCtMainWin);
+    pOpened->mod_time = fs::getmtime(pOpened->tmp_filepath);
+    if (not CtDialogs::get_no_gui()) (void)QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(pOpened->tmp_filepath.string())));
+    if (not _uEmbfilesTimer) {
+        _uEmbfilesTimer = std::make_unique<QTimer>();
+        QObject::connect(_uEmbfilesTimer.get(), &QTimer::timeout, _uEmbfilesTimer.get(), [this]() { _embfiles_check(); });
+        _uEmbfilesTimer->start(500);
+    }
+}
+
+// The attached files that were changed by another program go back to the page
+void CtActions::_embfiles_check()
+{
+    for (size_t i = 0; i < _embfiles_open.size(); ++i) {
+        CtEmbFileOpened& opened = _embfiles_open[i];
+        if (not fs::is_regular_file(opened.tmp_filepath)) continue; // some programs delete it and write it again
+        const time_t mod_time = fs::getmtime(opened.tmp_filepath);
+        if (mod_time == opened.mod_time) continue;
+        opened.mod_time = mod_time;
+        std::string content;
+        try { content = fs::file_get_contents(opened.tmp_filepath.string()); }
+        catch (const std::exception& ex) { ctlog::warn("{}: {}", opened.tmp_filepath.string(), ex.what()); continue; }
+        if (content == opened.last_content) continue;
+
+        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
+        if (not treeIter) continue;
+        if (treeIter.get_node_read_only()) {
+            CtDialogs::warning_dialog(_("Cannot Edit Embedded File in Read Only Node."), *_pCtMainWin);
+            return;
+        }
+        _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
+        if (_pCtMainWin->curr_tree_iter().get_node_id() != opened.node_id) continue;
+
+        CtImageEmbFile* pFound{nullptr};
+        const auto f_look = [&](const CtTextBufferPtr& pBuffer) {
+            for (CtAnchoredWidget* pWidget : get_anchored_widgets(pBuffer)) {
+                auto pFile = dynamic_cast<CtImageEmbFile*>(pWidget);
+                if (not pFile or pFile->get_file_name().string() != opened.file_name) continue;
+                if (pFile->to_widget_desc(0).getProperty("ts_creation") != opened.ts_creation and pFile->get_raw_blob() != opened.last_content) continue;
+                if (not pFound or pFile->get_raw_blob() == opened.last_content) pFound = pFile;
+            }
+        };
+        const CtTextBufferPtr pPage = _pCtMainWin->get_text_view().get_buffer();
+        f_look(pPage);
+        for (CtAnchoredWidget* pWidget : get_anchored_widgets(pPage)) {
+            auto pTable = dynamic_cast<CtTableRich*>(pWidget);
+            if (not pTable) continue;
+            for (size_t row = 0; row < pTable->get_num_rows(); ++row) {
+                for (size_t col = 0; col < pTable->get_num_columns(); ++col) {
+                    if (const CtTextBufferPtr pCell = pTable->get_cell_buffer(row, col)) f_look(pCell);
+                }
+            }
+        }
+        if (not pFound) continue;
+        opened.last_content = content;
+        const CtWidgetDesc fresh = CtImageEmbFile::make_desc(opened.file_name, content, std::time(nullptr));
+        CtWidgetDesc desc = pFound->to_widget_desc(0);
+        desc.contentData = fresh.contentData;
+        desc.setProperty("time", fresh.getProperty("time"));
+        object_change(pFound, desc, "Update embedded file");
+        _pCtMainWin->get_status_bar().update_status(_("Embedded File Automatically Updated:") + CtConst::CHAR_SPACE + opened.file_name);
+        return; // the next one, in the next round
+    }
+}
+
+void CtActions::embfile_rename()
+{
+    if (not curr_file_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    const std::string old = curr_file_anchor->get_file_name().string();
+    const CtString name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, _("Rename"), old, "", _pCtConfig->timestampFormat,
+                                                        curr_file_anchor->getTsCreation(), curr_file_anchor->getTsLastSave());
+    if (not curr_file_anchor or name.empty()) return;
+    const std::string new_name = CtImageEmbFile::sanitize_filename(std::string{name}).string();
+    if (new_name == old) return;
+    CtWidgetDesc desc = curr_file_anchor->to_widget_desc(0);
+    for (CtEmbFileOpened& opened : _embfiles_open) {
+        if (opened.file_name == old and opened.ts_creation == desc.getProperty("ts_creation")) opened.file_name = new_name;
+    }
+    desc.setProperty("filename", new_name);
+    object_change(curr_file_anchor, desc, "Rename embedded file");
+}
+
+// ---- LaTeX
+
+void CtActions::latex_cut()    { _object_to_clipboard(curr_latex_anchor, true/*cut*/); }
+void CtActions::latex_copy()   { _object_to_clipboard(curr_latex_anchor, false/*cut*/); }
+void CtActions::latex_delete() { _object_delete(curr_latex_anchor, "Delete LaTeX"); }
+void CtActions::latex_save()   { _picture_save(curr_latex_anchor); }
+
+void CtActions::latex_edit()
+{
+    if (not curr_latex_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    CtImageLatex::ensureRenderingBinariesTested();
+    const CtString old = curr_latex_anchor->get_latex_text();
+    const CtString latex_text = CtDialogs::latex_handle_dialog(*_pCtMainWin, old, curr_latex_anchor->getTsCreation(), curr_latex_anchor->getTsLastSave());
+    if (not curr_latex_anchor or latex_text.empty() or latex_text == old) return;
+    CtWidgetDesc desc = curr_latex_anchor->to_widget_desc(0);
+    desc.contentData = CtImageLatex::make_desc(latex_text).contentData;
+    object_change(curr_latex_anchor, desc, "Edit LaTeX");
+}
+
+// ---- Images
+
+void CtActions::image_cut()    { _object_to_clipboard(curr_image_anchor, true/*cut*/); }
+void CtActions::image_copy()   { _object_to_clipboard(curr_image_anchor, false/*cut*/); }
+void CtActions::image_delete() { _object_delete(curr_image_anchor, "Delete image"); }
+void CtActions::image_save()   { _picture_save(curr_image_anchor); }
+
+void CtActions::image_edit()
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    const QPointer<CtImagePng> pImage = curr_image_anchor;
+    CtDialogs::image_handle_dialog(*_pCtMainWin, pImage->get_orig_pixbuf(), pImage->get_display_size(), pImage,
+        [this, pImage](const CtDialogs::CtImageDialogResult& result) {
+            if (not pImage) return; // the page was changed while the dialog was open
+            CtWidgetDesc desc = pImage->to_widget_desc(0);
+            if (result.pixelsChanged) {
+                desc.contentData = CtImagePng::make_desc(result.picture).contentData;
+                desc.properties.erase("ocr_text");
+                desc.properties.erase("ocr_boxes");
+            }
+            if (result.displaySize == QSize{result.picture->get_width(), result.picture->get_height()}) {
+                desc.properties.erase("display_width");
+                desc.properties.erase("display_height");
+            }
+            else {
+                desc.setProperty("display_width", std::to_string(result.displaySize.width()));
+                desc.setProperty("display_height", std::to_string(result.displaySize.height()));
+            }
+            if (result.pixelsChanged or result.displaySize != pImage->get_display_size()) object_change(pImage, desc, "Edit image");
+        });
+}
+
+void CtActions::image_link_edit()
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    const CtString old = curr_image_anchor->get_link();
+    _link_entry = CtLinkEntry{};
+    if (old.empty()) {
+        _link_entry.type = CtLinkType::Webs;
+    }
+    else {
+        _link_entry = CtMiscUtil::get_link_entry_from_property(old);
+        if (CtLinkType::None == _link_entry.type) {
+            CtDialogs::error_dialog(str::format("Tag Name Not Recognized! (%s)", old), *_pCtMainWin);
+            return;
+        }
+    }
+    if (not CtDialogs::link_handle_dialog(*_pCtMainWin, _("Insert/Edit Link"), _link_entry)) return;
+    const CtString link = CtMiscUtil::get_link_property_from_entry(_link_entry);
+    if (not curr_image_anchor or link.empty() or link == old) return;
+    CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
+    desc.setProperty("link", link);
+    object_change(curr_image_anchor, desc, "Edit image link");
+}
+
+void CtActions::image_link_dismiss()
+{
+    if (not curr_image_anchor or curr_image_anchor->get_link().empty() or not _is_curr_node_not_read_only_or_error()) return;
+    CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
+    desc.properties.erase("link");
+    object_change(curr_image_anchor, desc, "Dismiss image link");
 }

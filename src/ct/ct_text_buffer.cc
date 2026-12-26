@@ -212,10 +212,6 @@ const QTextCharFormat& CtTextTagTable::set_format(const int setId)
         else if (not pTag->family.empty()) {
             format.setFontFamilies({pTag->family == CtConst::TAG_PROP_VAL_MONOSPACE ? monospace_family() : QString{CtString{pTag->family}}});
         }
-        if (not pTag->underlineColor.empty()) {
-            format.setUnderlineStyle(QTextCharFormat::SpellCheckUnderline);
-            format.setUnderlineColor(to_qcolor(pTag->underlineColor));
-        }
         if (CtTextTag::Rise::Sub == pTag->rise) format.setVerticalAlignment(QTextCharFormat::AlignSubScript);
         else if (CtTextTag::Rise::Super == pTag->rise) format.setVerticalAlignment(QTextCharFormat::AlignSuperScript);
         scale *= pTag->scale;
@@ -1017,7 +1013,7 @@ void CtTextBuffer::_update_lines(const int start, const int end)
 {
     for (QTextBlock block = _pDoc->findBlock(start); block.isValid() and block.position() <= end; block = block.next()) {
         const int setId = _set_at(block.position());
-        Qt::Alignment alignment = Qt::AlignLeft;
+        std::optional<Qt::Alignment> alignment; // none is the alignment of the cell, in a table
         int indent{0};
         bool visible{true};
         if (setId > 0) {
@@ -1031,7 +1027,7 @@ void CtTextBuffer::_update_lines(const int start, const int end)
             }
         }
         QTextBlockFormat format;
-        if (Qt::AlignLeft != alignment) format.setAlignment(alignment);
+        if (alignment) format.setAlignment(*alignment);
         const int margin = indent * CtConst::INDENT_MARGIN + _wrappingIndent;
         if (margin > 0) format.setLeftMargin(margin);
         if (_wrappingIndent > 0) format.setTextIndent(-_wrappingIndent);

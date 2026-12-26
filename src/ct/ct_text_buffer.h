@@ -71,7 +71,6 @@ public:
     std::string font;                 // family and size, wins over family
     std::string justification;        // of the line, when its first character has the tag
     int indent{0};                    // levels, of the line too
-    std::string underlineColor;       // a wavy line, for the spelling
 
 private:
     friend class CtTextTagTable;
@@ -362,6 +361,8 @@ public:
     int property_cursor_position() const { return _cursor.position(); }
     // The view has moved its cursor
     void cursor_moved_by_view(const QTextCursor& cursor);
+    // The attributes of the document in the format of some of its text
+    const std::map<std::string, std::string>& attributes_of(const QTextCharFormat& format) const { return get_tag_table()->set_attributes(format.intProperty(PROP_TAG_SET)); }
     const QTextCursor& cursor() const { return _cursor; }
 
     void begin_user_action();

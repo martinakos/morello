@@ -1,9 +1,8 @@
 /*
  * ct_dialogs_find.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,892 +20,430 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_dialogs.h"
-#include "ct_main_win.h"
 #include "ct_actions.h"
-#include "ct_image.h"
-
-static void s_clear_ocr_highlights(CtMainWin* pCtMainWin)
-{
-    CtTreeIter tree_iter = pCtMainWin->curr_tree_iter();
-    if (not tree_iter) return;
-    for (auto* pWidget : tree_iter.get_anchored_widgets_fast()) {
-        if (pWidget->get_type() == CtAnchWidgType::ImagePng) {
-            if (auto* pImg = dynamic_cast<CtImagePng*>(pWidget)) {
-                pImg->clear_ocr_highlight();
-            }
-        }
-    }
-}
+#include "ct_config.h"
+#include "ct_dialogs.h"
+#include "ct_find_state.h"
+#include "ct_icons.h"
+#include "ct_main_win.h"
+#include "ct_menu.h"
+#include "ct_misc_utils.h"
+#include <QAbstractTableModel>
+#include <QButtonGroup>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDateTimeEdit>
+#include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QGridLayout>
+#include <QGroupBox>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QToolButton>
+#include <QTreeView>
+#include <QUrl>
+#include <QVBoxLayout>
+#include <unordered_map>
 
 namespace {
 
+// What was written before, and at the end a line to forget it
+QComboBox* history_combo(CtMaxSizedList<CtString>& history, const CtString& text)
+{
+    auto pCombo = new QComboBox;
+    pCombo->setEditable(true);
+    pCombo->setInsertPolicy(QComboBox::NoInsert);
+    pCombo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    pCombo->setMinimumContentsLength(30);
+    pCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    pCombo->setMaxVisibleItems(30);
+    pCombo->setCompleter(nullptr);
+    pCombo->lineEdit()->setClearButtonEnabled(true);
+    for (const CtString& item : history) pCombo->addItem(item);
+    if (not history.empty()) pCombo->addItem(CtString{"× "} + _("Reset"), true);
+    pCombo->setCurrentIndex(-1);
+    pCombo->setEditText(text);
+    QObject::connect(pCombo, qOverload<int>(&QComboBox::activated), pCombo, [pCombo, &history](const int index) {
+        if (not pCombo->itemData(index).toBool()) return;
+        history.clear();
+        pCombo->clear();
+    });
+    return pCombo;
 }
 
-void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
-                              const CtString& title,
-                              CtSearchOptions& s_options,
-                              CtSearchState& s_state,
-                              bool multiple_nodes)
+QCheckBox* check_box(const CtString& label, const bool checked)
 {
-    auto pDialog = new Gtk::Dialog{title,
-                                   *pCtMainWin,
-                                   Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    s_state.searchfinddialog.reset(pDialog);
+    auto pCheck = new QCheckBox{QString{label}};
+    pCheck->setChecked(checked);
+    return pCheck;
+}
 
-    Gtk::Button* button_cancel = CtMiscUtil::dialog_add_button(pDialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    Gtk::Button* button_ok = CtMiscUtil::dialog_add_button(pDialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
+// One of several. The id of each one is its position
+QButtonGroup* radio_buttons(QWidget* pParent, const std::vector<CtString>& labels, const int checked)
+{
+    auto pGroup = new QButtonGroup{pParent};
+    for (size_t i = 0u; i < labels.size(); ++i) {
+        auto pRadio = new QRadioButton{QString{labels[i]}};
+        pGroup->addButton(pRadio, static_cast<int>(i));
+        pRadio->setChecked(static_cast<int>(i) == checked);
+    }
+    return pGroup;
+}
 
-    pDialog->set_position(Gtk::WIN_POS_CENTER_ON_PARENT);
-    pDialog->set_default_size(400, -1);
+QWidget* note(const char* icon, const CtString& text)
+{
+    auto pWidget = new QWidget;
+    auto pLayout = new QHBoxLayout{pWidget};
+    pLayout->setContentsMargins(0, 0, 0, 0);
+    auto pIcon = new QLabel;
+    pIcon->setPixmap(CtIcons::icon(icon).pixmap(20, 20));
+    pLayout->addWidget(pIcon);
+    auto pLabel = new QLabel{text};
+    pLabel->setTextFormat(Qt::PlainText);
+    pLabel->setWordWrap(true);
+    pLayout->addWidget(pLabel, 1);
+    return pWidget;
+}
 
-    auto search_combo = Gtk::manage(new Gtk::ComboBoxText{true/*has_entry*/});
-    auto search_entry = dynamic_cast<Gtk::Entry*>(search_combo->get_entry());
-    search_entry->set_text(s_options.str_find);
-    search_entry->set_icon_from_icon_name("ct_clear", Gtk::ENTRY_ICON_SECONDARY);
-    search_entry->set_icon_tooltip_text(_("Clear"), Gtk::ENTRY_ICON_SECONDARY);
-    search_entry->signal_icon_press().connect([search_entry](Gtk::EntryIconPosition icon_pos, const GdkEventButton* /*event*/){
-        if (icon_pos == Gtk::ENTRY_ICON_SECONDARY) {
-            search_entry->set_text("");
-        }
-    });
+// What was left out of the search
+void add_notes(QVBoxLayout* pLayout, const CtFindState& state)
+{
+    if (state.skippedLocked) {
+        pLayout->addWidget(note("ct_shield", _("At least one password protected area was skipped because it is locked.\nUnlock it and search again to include its content.")));
+    }
+    if (state.skippedExcluded) {
+        pLayout->addWidget(note("ct_ghost", _("At least one node was skipped because of exclusions set in the node properties.\nIn order to clear all the exclusions, use the menu:\nSearch -> Clear All Exclusions From Search")));
+    }
+    if (state.skippedReadOnly) {
+        pLayout->addWidget(note("ct_locked", _("At least one node was not changed because it is read only.")));
+    }
+}
 
-    // Populate search history dropdown
-    auto& latest_searches = pCtMainWin->get_ct_config()->latestSearches;
-    if (!latest_searches.empty()) {
-        search_combo->append("__ct_reset_search__", "× " + CtString{_("Reset")});
-        for (auto it = latest_searches.rbegin(); it != latest_searches.rend(); ++it) {
-            search_combo->prepend(*it); // prepend in reverse to show most recent first
+class MatchesModel : public QAbstractTableModel
+{
+public:
+    MatchesModel(CtActions* pActions, const std::vector<CtFindMatch>& matches, QObject* pParent)
+     : QAbstractTableModel{pParent}, _pActions{pActions}, _matches{matches} {}
+    int rowCount(const QModelIndex& parent = {}) const override { return parent.isValid() ? 0 : static_cast<int>(_matches.size()); }
+    int columnCount(const QModelIndex& parent = {}) const override { return parent.isValid() ? 0 : 3; }
+    QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override {
+        if (Qt::Horizontal != orientation or Qt::DisplayRole != role) return {};
+        return QString{0 == section ? _("Node Name") : 1 == section ? _("Line") : _("Line Content")};
+    }
+    QVariant data(const QModelIndex& index, const int role) const override {
+        if (not index.isValid() or static_cast<size_t>(index.row()) >= _matches.size()) return {};
+        const CtFindMatch& match = _matches[static_cast<size_t>(index.row())];
+        if (Qt::ToolTipRole == role) return QString{_names(match.node_id).second};
+        if (Qt::DisplayRole != role) return {};
+        if (0 == index.column()) return QString{_names(match.node_id).first};
+        if (1 == index.column()) return match.line_num > 0 ? QVariant{match.line_num} : QVariant{};
+        switch (match.kind) {
+            case CtFindMatch::Kind::ImageText: return QString{CtString{"["} + _("Text in Images") + "] " + match.line};
+            case CtFindMatch::Kind::Canvas:    return QString{CtString{"["} + _("Canvas") + "] " + match.line};
+            default:                           return QString{match.line};
         }
     }
-
-    search_combo->signal_changed().connect([search_combo, search_entry, &latest_searches](){
-        if (search_combo->get_active_id() == "__ct_reset_search__") {
-            latest_searches.clear();
-            search_combo->remove_all();
-            search_entry->set_text("");
-        }
-    });
-
-    button_ok->set_sensitive(s_options.str_find.length() != 0);
-    search_entry->signal_changed().connect([button_ok, search_entry](){
-        button_ok->set_sensitive(search_entry->get_text().length() != 0);
-    });
-    auto search_frame = Gtk::manage(new Gtk::Frame{std::string("<b>")+_("Search for")+"</b>"});
-    dynamic_cast<Gtk::Label*>(search_frame->get_label_widget())->set_use_markup(true);
-    search_frame->set_shadow_type(Gtk::SHADOW_NONE);
-    search_frame->add(*search_combo);
-
-    Gtk::Frame* replace_frame{nullptr};
-    Gtk::Entry* replace_entry{nullptr};
-    Gtk::ComboBoxText* replace_combo{nullptr};
-    if (s_state.replace_active) {
-        replace_combo = Gtk::manage(new Gtk::ComboBoxText{true/*has_entry*/});
-        replace_entry = dynamic_cast<Gtk::Entry*>(replace_combo->get_entry());
-        replace_entry->set_text(""); // always start empty so the user is not surprised by a leftover replace from a previous session
-        replace_entry->set_icon_from_icon_name("ct_clear", Gtk::ENTRY_ICON_SECONDARY);
-        replace_entry->set_icon_tooltip_text(_("Clear"), Gtk::ENTRY_ICON_SECONDARY);
-        replace_entry->signal_icon_press().connect([replace_entry](Gtk::EntryIconPosition icon_pos, const GdkEventButton* /*event*/){
-            if (icon_pos == Gtk::ENTRY_ICON_SECONDARY) {
-                replace_entry->set_text("");
-            }
-        });
-
-        // Populate replace history dropdown
-        auto& latest_replaces = pCtMainWin->get_ct_config()->latestReplaces;
-        if (!latest_replaces.empty()) {
-            replace_combo->append("__ct_reset_replace__", "× " + CtString{_("Reset")});
-            for (auto it = latest_replaces.rbegin(); it != latest_replaces.rend(); ++it) {
-                replace_combo->prepend(*it); // prepend in reverse to show most recent first
-            }
-        }
-
-        replace_combo->signal_changed().connect([replace_combo, replace_entry, &latest_replaces](){
-            if (replace_combo->get_active_id() == "__ct_reset_replace__") {
-                latest_replaces.clear();
-                replace_combo->remove_all();
-                replace_entry->set_text("");
-            }
-        });
-
-        replace_frame = Gtk::manage(new Gtk::Frame{std::string("<b>")+_("Replace with")+"</b>"});
-        dynamic_cast<Gtk::Label*>(replace_frame->get_label_widget())->set_use_markup(true);
-        replace_frame->set_shadow_type(Gtk::SHADOW_NONE);
-        replace_frame->add(*replace_combo);
+private:
+    const std::pair<CtString, CtString>& _names(const int64_t nodeId) const {
+        const auto it = _cache.find(nodeId);
+        return it != _cache.end() ? it->second : _cache.emplace(nodeId, _pActions->find_node_names(nodeId)).first->second;
     }
-    Gtk::Frame* replace_opt_frame{nullptr};
-    Gtk::CheckButton* replace_in_link_targets_checkbutton{nullptr};
-    if (s_state.replace_active) {
-        replace_in_link_targets_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Replace in Link Targets")});
-        replace_in_link_targets_checkbutton->set_active(s_options.replace_in_link_targets);
-        auto replace_opt_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 1/*spacing*/});
-        replace_opt_vbox->pack_start(*replace_in_link_targets_checkbutton);
-        replace_opt_frame = Gtk::manage(new Gtk::Frame{CtString("<b>")+_("Replace options")+"</b>"});
-        dynamic_cast<Gtk::Label*>(replace_opt_frame->get_label_widget())->set_use_markup(true);
-        replace_opt_frame->set_shadow_type(Gtk::SHADOW_NONE);
-        replace_opt_frame->add(*replace_opt_vbox);
+    CtActions* const _pActions;
+    const std::vector<CtFindMatch> _matches;
+    mutable std::unordered_map<int64_t, std::pair<CtString, CtString>> _cache;
+};
+
+} // namespace
+
+void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool multiple_nodes, const bool replace)
+{
+    delete state.pSearchDialog;
+    CtConfig* const pCtConfig = pCtMainWin->get_ct_config();
+    auto pDialog = new QDialog{pCtMainWin};
+    state.pSearchDialog = pDialog;
+    pDialog->setAttribute(Qt::WA_DeleteOnClose);
+    pDialog->setObjectName("search");
+    pDialog->setWindowTitle(CtString{replace ? (multiple_nodes ? _("Replace in Multiple Nodes") : _("Replace in Current Node")) :
+                                               (multiple_nodes ? _("Search in Multiple Nodes") : _("Search in Current Node"))});
+    auto pLayout = new QVBoxLayout{pDialog};
+    const auto f_group = [pLayout](const CtString& title) {
+        auto pBox = new QGroupBox{QString{title}};
+        pLayout->addWidget(pBox);
+        return pBox;
+    };
+
+    QComboBox* pSearch = history_combo(pCtConfig->latestSearches, options.str_find);
+    pSearch->setObjectName("search_for");
+    (new QVBoxLayout{f_group(_("Search for"))})->addWidget(pSearch);
+    QComboBox* pReplace{nullptr};
+    if (replace) {
+        pReplace = history_combo(pCtConfig->latestReplaces, ""); // always empty, so that an old one is not used by mistake
+        pReplace->setObjectName("replace_with");
+        (new QVBoxLayout{f_group(_("Replace with"))})->addWidget(pReplace);
     }
-    auto opt_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 1/*spacing*/});
-    auto reg_exp_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 1/*spacing*/});
-    auto four_1_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    four_1_hbox->set_homogeneous(true);
-    auto four_2_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    four_2_hbox->set_homogeneous(true);
-    auto four_3_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    four_3_hbox->set_homogeneous(true);
-    auto bw_fw_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    bw_fw_hbox->set_homogeneous(true);
-    auto three_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    three_hbox->set_homogeneous(true);
-    auto three_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto match_case_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Match Case")});
-    match_case_checkbutton->set_active(s_options.match_case);
-    auto reg_exp_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Regular Expression")});
-    reg_exp_checkbutton->set_active(s_options.reg_exp);
-    auto reg_exp_help_button = Gtk::manage(new Gtk::Button{});
-    reg_exp_help_button->set_image(*pCtMainWin->new_managed_image_from_stock("ct_help", Gtk::ICON_SIZE_BUTTON));
-    reg_exp_help_button->set_tooltip_text(_("Online Manual"));
-    reg_exp_hbox->pack_start(*reg_exp_checkbutton);
-    reg_exp_hbox->pack_start(*reg_exp_help_button);
-    auto accent_insensitive_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Accent Insensitive")});
-    accent_insensitive_checkbutton->set_active(s_options.accent_insensitive);
-    auto override_exclusions_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Override Exclusions")});
-    override_exclusions_checkbutton->set_active(s_options.override_exclusions);
-    auto whole_word_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Whole Word")});
-    whole_word_checkbutton->set_active(s_options.whole_word);
-    auto start_word_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Start Word")});
-    start_word_checkbutton->set_active(s_options.start_word);
 
-    auto multiple_words_exact_match_radiobutton = Gtk::manage(new Gtk::RadioButton{_("More Words, Exact Match")});
-    auto multiple_words_disregard_order_radiobutton = Gtk::manage(new Gtk::RadioButton{_("More Words, Disregard Order")});
-    auto multiple_words_match_any_radiobutton = Gtk::manage(new Gtk::RadioButton{_("More Words, Match Any")});
-    multiple_words_disregard_order_radiobutton->join_group(*multiple_words_exact_match_radiobutton);
-    multiple_words_match_any_radiobutton->join_group(*multiple_words_exact_match_radiobutton);
-    if (0 == *s_options.pMultipleWordsSearchType) multiple_words_exact_match_radiobutton->set_active();
-    else if (1 == *s_options.pMultipleWordsSearchType)  multiple_words_disregard_order_radiobutton->set_active();
-    else multiple_words_match_any_radiobutton->set_active();
+    QGroupBox* pOptionsBox = f_group(_("Search options"));
+    auto pGrid = new QGridLayout{pOptionsBox};
+    int row{0};
+    const auto f_line = [&]() {
+        auto pLine = new QFrame;
+        pLine->setFrameStyle(static_cast<int>(QFrame::HLine) | static_cast<int>(QFrame::Sunken));
+        pGrid->addWidget(pLine, row++, 0, 1, 2);
+    };
+    QCheckBox* pMatchCase = check_box(_("Match Case"), options.match_case);
+    QCheckBox* pRegExp = check_box(_("Regular Expression"), options.reg_exp);
+    pRegExp->setObjectName("reg_exp");
+    auto pHelp = new QToolButton;
+    pHelp->setIcon(CtIcons::icon("ct_help"));
+    pHelp->setToolTip(CtString{_("Online Manual")});
+    pHelp->setAutoRaise(true);
+    QObject::connect(pHelp, &QToolButton::clicked, pDialog, []() { QDesktopServices::openUrl(QUrl{"https://www.pcre.org/current/doc/html/pcre2syntax.html"}); });
+    auto pRegExpRow = new QHBoxLayout;
+    pRegExpRow->addWidget(pRegExp);
+    pRegExpRow->addWidget(pHelp);
+    pRegExpRow->addStretch(1);
+    pGrid->addWidget(pMatchCase, row, 0);
+    pGrid->addLayout(pRegExpRow, row++, 1);
+    QCheckBox* pWholeWord = check_box(_("Whole Word"), options.whole_word);
+    QCheckBox* pStartWord = check_box(_("Start Word"), options.start_word);
+    pGrid->addWidget(pWholeWord, row, 0);
+    pGrid->addWidget(pStartWord, row++, 1);
+    QCheckBox* pAccents = check_box(_("Accent Insensitive"), options.accent_insensitive);
+    QCheckBox* pOverride = check_box(_("Override Exclusions"), options.override_exclusions);
+    pGrid->addWidget(pAccents, row, 0);
+    if (multiple_nodes) pGrid->addWidget(pOverride, row, 1);
+    else pOverride->setParent(pDialog), pOverride->hide();
+    ++row;
+    f_line();
+    QButtonGroup* pWords = radio_buttons(pDialog, {_("More Words, Exact Match"), _("More Words, Disregard Order"), _("More Words, Match Any")}, options.multiple_words);
+    pGrid->addWidget(pWords->button(0), row, 0);
+    pGrid->addWidget(pWords->button(1), row++, 1);
+    pGrid->addWidget(pWords->button(2), row++, 1);
+    // They are only for a text that is not a regular expression
+    const auto f_enable = [=](const bool reg_exp) {
+        for (QAbstractButton* pButton : pWords->buttons()) pButton->setEnabled(not reg_exp);
+        pWholeWord->setEnabled(not reg_exp);
+        pStartWord->setEnabled(not reg_exp);
+    };
+    QObject::connect(pRegExp, &QCheckBox::toggled, pDialog, f_enable);
+    f_enable(options.reg_exp);
+    f_line();
+    QButtonGroup* pDirection = radio_buttons(pDialog, {_("Forward"), _("Backward")}, options.direction_fw ? 0 : 1);
+    pGrid->addWidget(pDirection->button(0), row, 0);
+    pGrid->addWidget(pDirection->button(1), row++, 1);
+    f_line();
+    QButtonGroup* pRange = radio_buttons(pDialog, {_("All, List Matches"), _("First From Selection"), _("First in All Range")}, options.all_firstsel_firstall);
+    pGrid->addWidget(pRange->button(0), row, 0);
+    pGrid->addWidget(pRange->button(1), row++, 1);
+    pGrid->addWidget(pRange->button(2), row++, 1);
 
-    auto fw_radiobutton = Gtk::manage(new Gtk::RadioButton{_("Forward")});
-    auto bw_radiobutton = Gtk::manage(new Gtk::RadioButton{_("Backward")});
-    bw_radiobutton->join_group(*fw_radiobutton);
-    if (s_options.direction_fw) fw_radiobutton->set_active();
-    else bw_radiobutton->set_active();
-
-    auto all_radiobutton = Gtk::manage(new Gtk::RadioButton{_("All, List Matches")});
-    auto first_from_radiobutton = Gtk::manage(new Gtk::RadioButton{_("First From Selection")});
-    auto first_all_radiobutton = Gtk::manage(new Gtk::RadioButton{_("First in All Range")});
-    first_from_radiobutton->join_group(*all_radiobutton);
-    first_all_radiobutton->join_group(*all_radiobutton);
-    if (0 == s_options.all_firstsel_firstall) all_radiobutton->set_active();
-    else if (1 == s_options.all_firstsel_firstall) first_from_radiobutton->set_active();
-    else first_all_radiobutton->set_active();
-
-    Gtk::Frame* ts_frame{nullptr};
-    Gtk::CheckButton* ts_node_created_after_checkbutton{nullptr};
-    Gtk::CheckButton* ts_node_created_before_checkbutton{nullptr};
-    Gtk::CheckButton* ts_node_modified_after_checkbutton{nullptr};
-    Gtk::CheckButton* ts_node_modified_before_checkbutton{nullptr};
+    struct Filter { CtSearchOptions::time_search* pOption; QCheckBox* pCheck; QDateTimeEdit* pEdit; };
+    std::vector<Filter> filters;
+    QCheckBox *pContent{nullptr}, *pNames{nullptr}, *pCanvases{nullptr}, *pImages{nullptr}, *pOnlySelected{nullptr};
     if (multiple_nodes) {
-        std::string ts_format{"%A, %d %B %Y, %H:%M"};
-        ts_node_created_after_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Created After")});
-        CtString ts_label = str::time_format(ts_format, s_options.ts_cre_after.time);
-        auto ts_node_created_after_button = Gtk::manage(new Gtk::Button{ts_label});
-        auto ts_node_created_after_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-        ts_node_created_after_hbox->set_homogeneous(true);
-        ts_node_created_after_hbox->pack_start(*ts_node_created_after_checkbutton);
-        ts_node_created_after_hbox->pack_start(*ts_node_created_after_button);
-        ts_node_created_before_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Created Before")});
-        ts_label = str::time_format(ts_format, s_options.ts_cre_before.time);
-        auto ts_node_created_before_button = Gtk::manage(new Gtk::Button{ts_label});
-        auto ts_node_created_before_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-        ts_node_created_before_hbox->set_homogeneous(true);
-        ts_node_created_before_hbox->pack_start(*ts_node_created_before_checkbutton);
-        ts_node_created_before_hbox->pack_start(*ts_node_created_before_button);
-        ts_node_modified_after_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Modified After")});
-        ts_label = str::time_format(ts_format, s_options.ts_mod_after.time);
-        auto ts_node_modified_after_button = Gtk::manage(new Gtk::Button{ts_label});
-        auto ts_node_modified_after_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-        ts_node_modified_after_hbox->set_homogeneous(true);
-        ts_node_modified_after_hbox->pack_start(*ts_node_modified_after_checkbutton);
-        ts_node_modified_after_hbox->pack_start(*ts_node_modified_after_button);
-        ts_node_modified_before_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Modified Before")});
-        ts_label = str::time_format(ts_format, s_options.ts_mod_before.time);
-        auto ts_node_modified_before_button = Gtk::manage(new Gtk::Button{ts_label});
-        auto ts_node_modified_before_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-        ts_node_modified_before_hbox->set_homogeneous(true);
-        ts_node_modified_before_hbox->pack_start(*ts_node_modified_before_checkbutton);
-        ts_node_modified_before_hbox->pack_start(*ts_node_modified_before_button);
-        ts_node_created_after_checkbutton->set_active(s_options.ts_cre_after.on);
-        ts_node_created_before_checkbutton->set_active(s_options.ts_cre_before.on);
-        ts_node_modified_after_checkbutton->set_active(s_options.ts_mod_after.on);
-        ts_node_modified_before_checkbutton->set_active(s_options.ts_mod_before.on);
-        auto ts_node_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-        ts_node_vbox->pack_start(*ts_node_created_after_hbox);
-        ts_node_vbox->pack_start(*ts_node_created_before_hbox);
-        ts_node_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-        ts_node_vbox->pack_start(*ts_node_modified_after_hbox);
-        ts_node_vbox->pack_start(*ts_node_modified_before_hbox);
-
-        ts_frame = Gtk::manage(new Gtk::Frame{std::string("<b>")+_("Time filter")+"</b>"});
-        dynamic_cast<Gtk::Label*>(ts_frame->get_label_widget())->set_use_markup(true);
-        ts_frame->set_shadow_type(Gtk::SHADOW_NONE);
-        ts_frame->add(*ts_node_vbox);
-
-        auto on_ts_node_button_clicked = [pDialog, ts_format](Gtk::Button* button, const char* title, std::time_t* ts_value) {
-            std::time_t new_time = CtDialogs::date_select_dialog(*pDialog, title, *ts_value);
-            if (new_time == 0) return;
-            *ts_value = new_time;
-            button->set_label(str::time_format(ts_format, new_time));
+        auto pTimeGrid = new QGridLayout{f_group(_("Time filter"))};
+        const auto f_filter = [&](const CtString& label, CtSearchOptions::time_search& option) {
+            auto pEdit = new QDateTimeEdit{QDateTime::fromSecsSinceEpoch(option.time)};
+            pEdit->setCalendarPopup(true);
+            QCheckBox* pCheck = check_box(label, option.on);
+            pEdit->setEnabled(option.on);
+            QObject::connect(pCheck, &QCheckBox::toggled, pEdit, &QWidget::setEnabled);
+            const int line = static_cast<int>(filters.size());
+            pTimeGrid->addWidget(pCheck, line / 2 * 2, line % 2);
+            pTimeGrid->addWidget(pEdit, line / 2 * 2 + 1, line % 2);
+            filters.push_back(Filter{&option, pCheck, pEdit});
         };
-        ts_node_created_after_button->signal_clicked().connect(
-            sigc::bind(on_ts_node_button_clicked,
-                       ts_node_created_after_button,
-                       _("Node Created After"),
-                       &s_options.ts_cre_after.time));
-        ts_node_created_before_button->signal_clicked().connect(
-            sigc::bind(on_ts_node_button_clicked,
-                       ts_node_created_before_button,
-                       _("Node Created Before"),
-                       &s_options.ts_cre_before.time));
-        ts_node_modified_after_button->signal_clicked().connect(
-            sigc::bind(on_ts_node_button_clicked,
-                       ts_node_modified_after_button,
-                       _("Node Modified After"),
-                       &s_options.ts_mod_after.time));
-        ts_node_modified_before_button->signal_clicked().connect(
-            sigc::bind(on_ts_node_button_clicked,
-                       ts_node_modified_before_button,
-                       _("Node Modified Before"),
-                       &s_options.ts_mod_before.time));
-    }
-    auto node_content_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Content")});
-    node_content_checkbutton->set_active(s_options.node_content);
-    auto node_name_n_tags_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Name and Tags")});
-    node_name_n_tags_checkbutton->set_active(s_options.node_name_n_tags);
-    auto drawing_canvases_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Drawing Canvases")});
-    drawing_canvases_checkbutton->set_active(s_options.drawing_canvases);
-    auto text_in_images_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Text in Images")});
-    text_in_images_checkbutton->set_active(s_options.text_in_images);
-    auto hbox_node_content_name_n_tags = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-    hbox_node_content_name_n_tags->pack_start(*node_content_checkbutton);
-    hbox_node_content_name_n_tags->pack_start(*node_name_n_tags_checkbutton);
-    hbox_node_content_name_n_tags->pack_start(*drawing_canvases_checkbutton);
-    hbox_node_content_name_n_tags->pack_start(*text_in_images_checkbutton);
-    auto only_sel_n_subnodes_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Only Selected Node and Subnodes")});
-    only_sel_n_subnodes_checkbutton->set_active(s_options.only_sel_n_subnodes);
-    auto iter_dialog_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Show Iterated Find/Replace Dialog")});
-    iter_dialog_checkbutton->set_active(s_options.iterative_dialog);
-    four_1_hbox->pack_start(*match_case_checkbutton);
-    four_1_hbox->pack_start(*reg_exp_hbox);
-    four_2_hbox->pack_start(*whole_word_checkbutton);
-    four_2_hbox->pack_start(*start_word_checkbutton);
-    four_3_hbox->pack_start(*accent_insensitive_checkbutton);
-    four_3_hbox->pack_start(*override_exclusions_checkbutton);
-    bw_fw_hbox->pack_start(*fw_radiobutton);
-    bw_fw_hbox->pack_start(*bw_radiobutton);
-    three_hbox->pack_start(*all_radiobutton);
-    three_vbox->pack_start(*first_from_radiobutton);
-    three_vbox->pack_start(*first_all_radiobutton);
-    three_hbox->pack_start(*three_vbox);
-    opt_vbox->pack_start(*four_1_hbox);
-    opt_vbox->pack_start(*four_2_hbox);
-    opt_vbox->pack_start(*four_3_hbox);
-    opt_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-    auto multiple_words_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    auto multiple_words_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    multiple_words_hbox->set_homogeneous(true);
-    multiple_words_hbox->pack_start(*multiple_words_exact_match_radiobutton);
-    multiple_words_hbox->pack_start(*multiple_words_vbox);
-    multiple_words_vbox->pack_start(*multiple_words_disregard_order_radiobutton);
-    multiple_words_vbox->pack_start(*multiple_words_match_any_radiobutton);
-    opt_vbox->pack_start(*multiple_words_hbox);
-    opt_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-    opt_vbox->pack_start(*bw_fw_hbox);
-    opt_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-    opt_vbox->pack_start(*three_hbox);
-    opt_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-    if (multiple_nodes) {
-        opt_vbox->pack_start(*ts_frame);
-        opt_vbox->pack_start(*Gtk::manage(new Gtk::Separator{}));
-        opt_vbox->pack_start(*hbox_node_content_name_n_tags);
-        opt_vbox->pack_start(*only_sel_n_subnodes_checkbutton);
-    }
-    opt_vbox->pack_start(*iter_dialog_checkbutton);
-    auto opt_frame = Gtk::manage(new Gtk::Frame{CtString("<b>")+_("Search options")+"</b>"});
-    dynamic_cast<Gtk::Label*>(opt_frame->get_label_widget())->set_use_markup(true);
-    opt_frame->set_shadow_type(Gtk::SHADOW_NONE);
-    opt_frame->add(*opt_vbox);
-    auto content_area = pDialog->get_content_area();
-    content_area->set_spacing(5);
-    content_area->pack_start(*search_frame);
-    if (s_state.replace_active) content_area->pack_start(*replace_frame);
-    content_area->pack_start(*opt_frame);
-    if (s_state.replace_active) content_area->pack_start(*replace_opt_frame);
-    content_area->show_all();
-    search_entry->grab_focus();
+        f_filter(_("Node Created After"), options.ts_cre_after);
+        f_filter(_("Node Created Before"), options.ts_cre_before);
+        f_filter(_("Node Modified After"), options.ts_mod_after);
+        f_filter(_("Node Modified Before"), options.ts_mod_before);
 
-    reg_exp_help_button->signal_clicked().connect([](){
-        fs::open_weblink("https://www.geany.org/manual/gtk/glib/glib-regex-syntax.html");
-    });
+        auto pWhere = new QGridLayout{f_group(_("Search in"))};
+        pWhere->addWidget(pContent = check_box(_("Node Content"), options.node_content), 0, 0);
+        pWhere->addWidget(pNames = check_box(_("Node Name and Tags"), options.node_name_n_tags), 0, 1);
+        pWhere->addWidget(pCanvases = check_box(_("Drawing Canvases"), options.drawing_canvases), 1, 0);
+        pWhere->addWidget(pImages = check_box(_("Text in Images"), options.text_in_images), 1, 1);
+        pWhere->addWidget(pOnlySelected = check_box(_("Only Selected Node and Subnodes"), options.only_sel_n_subnodes), 2, 0, 1, 2);
+        // There is no text to replace in them
+        if (replace) for (QCheckBox* pCheck : {pCanvases, pImages}) { pCheck->setChecked(false); pCheck->setEnabled(false); }
+    }
+    QCheckBox* pIterated = check_box(_("Show Iterated Find/Replace Dialog"), options.iterative_dialog);
+    pLayout->addWidget(pIterated);
+    QCheckBox* pInLinks{nullptr};
+    if (replace) pLayout->addWidget(pInLinks = check_box(_("Replace in Link Targets"), options.replace_in_link_targets));
 
-    auto press_enter = [button_ok](GdkEventKey* pEventKey){
-        if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
-            if (button_ok && button_ok->get_sensitive()) {
-                button_ok->clicked();
-                return true;
-            }
-        }
-        return false;
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
+    pLayout->addWidget(pButtons);
+    QPushButton* pOk = pButtons->button(QDialogButtonBox::Ok);
+    pOk->setDefault(true);
+    const auto f_can_search = [=]() {
+        pOk->setEnabled(not pSearch->currentText().isEmpty() and
+                        (not pContent or pContent->isChecked() or pNames->isChecked() or pCanvases->isChecked() or pImages->isChecked()));
     };
-    pDialog->signal_key_press_event().connect(press_enter);
-    search_entry->signal_key_press_event().connect(press_enter, false);
-    if (replace_entry) {
-        search_entry->signal_key_press_event().connect([replace_entry](GdkEventKey* pEventKey){
-            if (GDK_KEY_Tab == pEventKey->keyval or GDK_KEY_ISO_Left_Tab == pEventKey->keyval) {
-                replace_entry->grab_focus();
-                return true;
-            }
-            return false;
-        }, false);
-        replace_entry->signal_key_press_event().connect(press_enter, false);
-    }
-
-    button_cancel->signal_clicked().connect([pDialog, &s_state, pCtMainWin](){
-        pDialog->get_position(s_state.searchDialogPos[0], s_state.searchDialogPos[1]);
-        s_clear_ocr_highlights(pCtMainWin);
-        pDialog->hide();
-    });
-
-    button_ok->signal_clicked().connect([pDialog,
-                                         &s_state,
-                                         &s_options,
-                                         multiple_nodes,
-                                         search_entry,
-                                         replace_entry,
-                                         match_case_checkbutton,
-                                         reg_exp_checkbutton,
-                                         accent_insensitive_checkbutton,
-                                         override_exclusions_checkbutton,
-                                         whole_word_checkbutton,
-                                         start_word_checkbutton,
-                                         multiple_words_exact_match_radiobutton,
-                                         multiple_words_disregard_order_radiobutton,
-                                         fw_radiobutton,
-                                         all_radiobutton,
-                                         first_from_radiobutton,
-                                         ts_node_created_after_checkbutton,
-                                         ts_node_created_before_checkbutton,
-                                         ts_node_modified_after_checkbutton,
-                                         ts_node_modified_before_checkbutton,
-                                         node_content_checkbutton,
-                                         node_name_n_tags_checkbutton,
-                                         drawing_canvases_checkbutton,
-                                         text_in_images_checkbutton,
-                                         only_sel_n_subnodes_checkbutton,
-                                         iter_dialog_checkbutton,
-                                         replace_in_link_targets_checkbutton,
-                                         pCtMainWin](){
-        // Protection against accidental empty-replace-all (#2850):
-        // warn when replace is active, the replace field is empty, and "All, List Matches" is selected
-        if (replace_entry and replace_entry->get_text().empty() and all_radiobutton->get_active()) {
-            if (not CtDialogs::question_dialog(
-                    _("The Replace field is empty: all found occurrences will be erased.\nDo you want to continue?"),
-                    *pDialog)) {
-                return;
-            }
+    QObject::connect(pSearch, &QComboBox::editTextChanged, pDialog, f_can_search);
+    for (QCheckBox* pCheck : {pContent, pNames, pCanvases, pImages}) if (pCheck) QObject::connect(pCheck, &QCheckBox::toggled, pDialog, f_can_search);
+    f_can_search();
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, pDialog, &QDialog::reject);
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, pDialog, [=, &options, &state]() {
+        // All the matches would be deleted (cherrytree #2850)
+        if (pReplace and pReplace->currentText().isEmpty() and pRange->checkedId() == 0 and
+            not question_dialog(_("The Replace field is empty: all found occurrences will be erased.\nDo you want to continue?"), *pDialog))
+        {
+            return;
         }
-        pDialog->get_position(s_state.searchDialogPos[0], s_state.searchDialogPos[1]);
-        pDialog->hide();
-
-        s_options.str_find = search_entry->get_text();
-        if (!s_options.str_find.empty()) {
-            pCtMainWin->get_ct_config()->latestSearches.move_or_push_front(s_options.str_find);
+        options.str_find = CtString{pSearch->currentText()};
+        pCtConfig->latestSearches.move_or_push_front(CtString{pSearch->currentText()});
+        if (pReplace) {
+            options.str_replace = CtString{pReplace->currentText()};
+            if (not pReplace->currentText().isEmpty()) pCtConfig->latestReplaces.move_or_push_front(CtString{pReplace->currentText()});
+            options.replace_in_link_targets = pInLinks->isChecked();
         }
-
-        if (replace_entry) {
-            s_options.str_replace = replace_entry->get_text();
-            if (!s_options.str_replace.empty()) {
-                pCtMainWin->get_ct_config()->latestReplaces.move_or_push_front(s_options.str_replace);
-            }
-        }
-        s_options.match_case = match_case_checkbutton->get_active();
-        s_options.reg_exp = reg_exp_checkbutton->get_active();
-        s_options.accent_insensitive = accent_insensitive_checkbutton->get_active();
-        s_options.override_exclusions = override_exclusions_checkbutton->get_active();
-        s_options.whole_word = whole_word_checkbutton->get_active();
-        s_options.start_word = start_word_checkbutton->get_active();
-
-        if (multiple_words_exact_match_radiobutton->get_active()) *s_options.pMultipleWordsSearchType = 0;
-        else if (multiple_words_disregard_order_radiobutton->get_active()) *s_options.pMultipleWordsSearchType = 1;
-        else *s_options.pMultipleWordsSearchType = 2;
-
-        s_options.direction_fw = fw_radiobutton->get_active();
-        if (all_radiobutton->get_active())              s_options.all_firstsel_firstall = 0;
-        else if (first_from_radiobutton->get_active())  s_options.all_firstsel_firstall = 1;
-        else                                            s_options.all_firstsel_firstall = 2;
-        s_options.ts_cre_after.on = multiple_nodes ? ts_node_created_after_checkbutton->get_active() : false;
-        s_options.ts_cre_before.on = multiple_nodes ? ts_node_created_before_checkbutton->get_active() : false;
-        s_options.ts_mod_after.on = multiple_nodes ? ts_node_modified_after_checkbutton->get_active() : false;
-        s_options.ts_mod_before.on = multiple_nodes ? ts_node_modified_before_checkbutton->get_active() : false;
-        s_options.node_content = node_content_checkbutton->get_active();
-        s_options.node_name_n_tags = node_name_n_tags_checkbutton->get_active();
-        s_options.drawing_canvases = drawing_canvases_checkbutton->get_active();
-        s_options.text_in_images = text_in_images_checkbutton->get_active();
-        s_options.only_sel_n_subnodes = only_sel_n_subnodes_checkbutton->get_active();
-        s_options.iterative_dialog = iter_dialog_checkbutton->get_active();
-        s_options.replace_in_link_targets = replace_in_link_targets_checkbutton ? replace_in_link_targets_checkbutton->get_active() : false;
-        // special cases (#2190)
-        if (s_options.reg_exp and s_options.str_find == ".*" ) {
-            s_options.node_content = false;
-            s_options.node_name_n_tags = true;
-        }
-
-        s_state.curr_find_pattern = s_options.str_find;
+        options.match_case = pMatchCase->isChecked();
+        options.reg_exp = pRegExp->isChecked();
+        options.accent_insensitive = pAccents->isChecked();
+        options.whole_word = pWholeWord->isChecked();
+        options.start_word = pStartWord->isChecked();
+        options.multiple_words = pCtConfig->multipleWordsSearchType = pWords->checkedId();
+        options.direction_fw = 0 == pDirection->checkedId();
+        options.all_firstsel_firstall = pRange->checkedId();
+        options.iterative_dialog = pIterated->isChecked();
+        for (const Filter& filter : filters) *filter.pOption = {static_cast<std::time_t>(filter.pEdit->dateTime().toSecsSinceEpoch()), filter.pCheck->isChecked()};
         if (multiple_nodes) {
-            s_state.curr_find_type = CtCurrFindType::MultipleNodes;
-            pCtMainWin->get_ct_actions()->find_in_multiple_nodes_ok_clicked();
+            options.override_exclusions = pOverride->isChecked();
+            options.node_content = pContent->isChecked();
+            options.node_name_n_tags = pNames->isChecked();
+            if (not replace) {
+                options.drawing_canvases = pCanvases->isChecked();
+                options.text_in_images = pImages->isChecked();
+            }
+            options.only_sel_n_subnodes = pOnlySelected->isChecked();
+            // Every node has a line with any text: only the names are wanted (cherrytree #2190)
+            if (options.reg_exp and options.str_find == ".*") {
+                options.node_content = false;
+                options.node_name_n_tags = true;
+            }
         }
-        else {
-            s_state.curr_find_type = CtCurrFindType::SingleNode;
-            pCtMainWin->get_ct_actions()->find_in_selected_node_ok_clicked();
-        }
+        state.type = multiple_nodes ? CtFindState::Type::MultipleNodes : CtFindState::Type::SingleNode;
+        state.replace = replace;
+        pDialog->accept();
+        // After the dialog has gone
+        CtActions* const pActions = pCtMainWin->get_ct_actions();
+        QMetaObject::invokeMethod(pCtMainWin, [pActions]() { pActions->find_start(); }, Qt::QueuedConnection);
     });
-    s_state.searchfinddialog->show();
-    if (s_state.searchDialogPos[0] >= 0) {
-        s_state.searchfinddialog->move(s_state.searchDialogPos[0], s_state.searchDialogPos[1]);
+    QObject::connect(pDialog, &QDialog::rejected, pCtMainWin, [pCtMainWin]() { pCtMainWin->get_ct_actions()->find_clear_highlights(); });
+    pSearch->lineEdit()->selectAll();
+    pSearch->setFocus();
+    pDialog->show();
+}
+
+void CtDialogs::no_matches_dialog(CtMainWin* pCtMainWin, const CtFindState& state, const CtString& pattern)
+{
+    if (get_no_gui()) {
+        ctlog::info("not found: {}", pattern);
+        return;
     }
+    QDialog dialog{pCtMainWin};
+    dialog.setObjectName("no_matches");
+    dialog.setWindowTitle(CtString{"'"} + pattern + "'  -  0 " + _("Matches"));
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pLabel = new QLabel{CtString{str::format(str::no_markup(_("<b>The pattern '%s' was not found</b>")), pattern)}};
+    pLabel->setTextFormat(Qt::PlainText);
+    pLabel->setWordWrap(true);
+    pLayout->addWidget(pLabel);
+    add_notes(pLayout, state);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    pLayout->addWidget(pButtons);
+    dialog.setMinimumWidth(300);
+    (void)dialog.exec();
 }
 
-void CtDialogs::no_matches_dialog(CtMainWin* pCtMainWin,
-                                  const CtString& title,
-                                  const CtString& message)
+void CtDialogs::match_dialog(CtMainWin* pCtMainWin, CtFindState& state)
 {
-    Gtk::Dialog dialog{title,
-                       *pCtMainWin,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.set_default_size(300, -1);
-    Gtk::Label message_label{message};
-    message_label.set_use_markup(true);
-    message_label.set_margin_start(3);
-    message_label.set_margin_end(3);
-    message_label.set_margin_top(5);
-    message_label.set_margin_bottom(5);
-    Gtk::Box vbox{Gtk::ORIENTATION_VERTICAL, 5/*spacing*/};
-    vbox.pack_start(message_label);
-    if (CtProtectedAreas::get_hit_locked_area()) {
-        auto pHBoxLocked = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-        Gtk::Image* pImageLocked = pCtMainWin->new_managed_image_from_stock("ct_shield", Gtk::ICON_SIZE_BUTTON);
-        pImageLocked->set_margin_start(3);
-        pImageLocked->set_margin_end(3);
-        pHBoxLocked->pack_start(*pImageLocked, false, false);
-        auto pLabelLocked = Gtk::manage(new Gtk::Label{_("At least one password protected area was skipped because it is locked.\nUnlock it and search again to include its content.")});
-        pLabelLocked->set_xalign(0.0);
-        pHBoxLocked->pack_start(*pLabelLocked, false, false);
-        vbox.pack_start(*pHBoxLocked);
+    if (state.pMatchesDialog) {
+        state.pMatchesDialog->raise();
+        state.pMatchesDialog->activateWindow();
+        return;
     }
-    if (CtTreeIter::get_hit_exclusion_from_search()) {
-        auto pHBoxExclusions = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-        Gtk::Image* pImageExclusions = pCtMainWin->new_managed_image_from_stock("ct_ghost", Gtk::ICON_SIZE_BUTTON);
-        pImageExclusions->set_margin_start(3);
-        pImageExclusions->set_margin_end(3);
-        pHBoxExclusions->pack_start(*pImageExclusions, false, false);
-        auto pLabelExclusions = Gtk::manage(new Gtk::Label{_("At least one node was skipped because of exclusions set in the node properties.\nIn order to clear all the exclusions, use the menu:\nSearch -> Clear All Exclusions From Search")});
-        pLabelExclusions->set_xalign(0.0);
-        pHBoxExclusions->pack_start(*pLabelExclusions);
-        vbox.pack_start(*pHBoxExclusions, false, false);
+    if (state.matches.empty()) {
+        warning_dialog(_("No Previous Search Was Performed During This Session."), *pCtMainWin);
+        return;
     }
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->pack_start(vbox);
-    pContentArea->show_all();
-    dialog.run();
-}
+    CtActions* const pActions = pCtMainWin->get_ct_actions();
+    auto pDialog = new QDialog{pCtMainWin};
+    state.pMatchesDialog = pDialog;
+    pDialog->setAttribute(Qt::WA_DeleteOnClose);
+    pDialog->setObjectName("matches");
+    pDialog->setWindowTitle(CtString{"'"} + pActions->find_options().str_find + "'  -  " + std::to_string(state.matches.size()) + " " + _("Matches"));
+    pDialog->resize(700, 350);
+    auto pLayout = new QVBoxLayout{pDialog};
+    auto pView = new QTreeView;
+    pView->setRootIsDecorated(false);
+    pView->setUniformRowHeights(true);
+    pView->setAlternatingRowColors(true);
+    pView->setModel(new MatchesModel{pActions, state.matches, pView});
+    pView->header()->resizeSection(0, 200);
+    pView->header()->resizeSection(1, 60);
+    pLayout->addWidget(pView);
+    add_notes(pLayout, state);
+    auto pButtons = new QDialogButtonBox;
+    const CtString shortcut = pCtMainWin->get_ct_menu().get_shortcut_text("toggle_show_allmatches_dlg");
+    QPushButton* pHide = pButtons->addButton(CtString{shortcut.empty() ? CtString{_("Close")} : CtString{str::format(_("Hide (Restore with '%s')"), shortcut)}}, QDialogButtonBox::RejectRole);
+    pHide->setIcon(CtIcons::icon("ct_close"));
+    pHide->setAutoDefault(false);
+    pLayout->addWidget(pButtons);
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, pDialog, &QDialog::reject);
 
-/*static*/Glib::RefPtr<CtMatchDialogStore> CtMatchDialogStore::create(const size_t maxMatchesInPage)
-{
-    Glib::RefPtr<CtMatchDialogStore> rModel{new CtMatchDialogStore{maxMatchesInPage}};
-    rModel->set_column_types(rModel->columns);
-    return rModel;
-}
-
-void CtMatchDialogStore::deep_clear()
-{
-    clear();
-    saved_path.clear();
-    _page_idx = 0;
-    _all_matches.clear();
-}
-
-CtMatchRowData* CtMatchDialogStore::add_row(const int64_t node_id,
-                                            const CtString& node_name,
-                                            const CtString& node_hier_name,
-                                            const int start_offset,
-                                            const int end_offset,
-                                            const int line_num,
-                                            const CtString& line_content,
-                                            const CtAnchWidgType anch_type,
-                                            const int anch_cell_idx,
-                                            const int anch_offs_start,
-                                            const int anch_offs_end)
-{
-    _all_matches.push_back(CtMatchRowData{
-        .node_id = node_id,
-        .node_name = node_name,
-        .node_hier_name = node_hier_name,
-        .start_offset = start_offset,
-        .end_offset = end_offset,
-        .line_num = line_num,
-        .line_content = line_content,
-        .anch_type = anch_type,
-        .anch_cell_idx = anch_cell_idx,
-        .anch_offs_start = anch_offs_start,
-        .anch_offs_end = anch_offs_end
-    });
-    return &_all_matches.back();
-}
-
-void CtMatchDialogStore::load_current_page()
-{
-    if (get_iter("0")) {
-        return; // already populated
+    if (state.selectedRow >= 0) {
+        const QModelIndex index = pView->model()->index(state.selectedRow, 0);
+        pView->setCurrentIndex(index);
+        pView->scrollTo(index, QAbstractItemView::PositionAtCenter);
     }
-    const size_t iMax = (_page_idx + 1) * cMaxMatchesInPage;
-    for (size_t i = _page_idx * cMaxMatchesInPage; i < iMax; ++i) {
-        if (i >= _all_matches.size()) break;
-        (void)_add_row(_all_matches.at(i));
-    }
-}
-
-void CtMatchDialogStore::load_next_page()
-{
-    if (not has_next_page()) return;
-    clear();
-    ++_page_idx;
-    load_current_page();
-}
-
-void CtMatchDialogStore::load_prev_page()
-{
-    if (not has_prev_page()) return;
-    clear();
-    --_page_idx;
-    load_current_page();
-}
-
-size_t CtMatchDialogStore::get_tot_matches()
-{
-    return _all_matches.size();
-}
-
-bool CtMatchDialogStore::is_multipage()
-{
-    return _all_matches.size() > cMaxMatchesInPage;
-}
-
-bool CtMatchDialogStore::has_next_page()
-{
-    return _all_matches.size() > cMaxMatchesInPage*(_page_idx + 1);
-}
-
-bool CtMatchDialogStore::has_prev_page()
-{
-    return _page_idx > 0;
-}
-
-std::string CtMatchDialogStore::get_this_page_range()
-{
-    const size_t match_idx_start = _page_idx * cMaxMatchesInPage;
-    size_t match_idx_end = (_page_idx + 1) * cMaxMatchesInPage - 1;
-    if (match_idx_end >= _all_matches.size()) match_idx_end = _all_matches.size() - 1;
-    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
-}
-
-std::string CtMatchDialogStore::get_next_page_range()
-{
-    if (not has_next_page()) return "";
-    const size_t match_idx_start = (_page_idx + 1) * cMaxMatchesInPage;
-    size_t match_idx_end = (_page_idx + 2) * cMaxMatchesInPage - 1;
-    if (match_idx_end >= _all_matches.size()) match_idx_end = _all_matches.size() - 1;
-    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
-}
-
-std::string CtMatchDialogStore::get_prev_page_range()
-{
-    if (not has_prev_page()) return "";
-    const size_t match_idx_start = (_page_idx - 1) * cMaxMatchesInPage;
-    const size_t match_idx_end = _page_idx * cMaxMatchesInPage - 1;
-    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
-}
-
-CtTreeRowIter CtMatchDialogStore::_add_row(const CtMatchRowData& row_data) {
-    CtTreeRowIter retIter = append();
-    Gtk::TreeRow row = *retIter;
-    row[columns.node_id] = row_data.node_id;
-    row[columns.node_name] = row_data.node_name;
-    row[columns.node_hier_name] = row_data.node_hier_name;
-    row[columns.start_offset] = row_data.start_offset;
-    row[columns.end_offset] = row_data.end_offset;
-    row[columns.line_num] = row_data.line_num;
-    row[columns.line_content] = row_data.line_content;
-    row[columns.anch_type] = row_data.anch_type;
-    row[columns.anch_cell_idx] = row_data.anch_cell_idx;
-    row[columns.anch_offs_start] = row_data.anch_offs_start;
-    row[columns.anch_offs_end] = row_data.anch_offs_end;
-    return retIter;
-}
-
-void CtDialogs::match_dialog(const std::string& str_find,
-                             CtMainWin* pCtMainWin,
-                             CtSearchState& s_state)
-{
-    auto rModel = s_state.match_store;
-    auto pMatchesDialog = new Gtk::Dialog{"",
-                                          *pCtMainWin,
-                                          Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    s_state.pMatchStoreDialog = pMatchesDialog;
-    pMatchesDialog->set_transient_for(*pCtMainWin);
-    if (rModel->dlg_size[0] > 0) {
-        pMatchesDialog->set_default_size(rModel->dlg_size[0], rModel->dlg_size[1]);
-        pMatchesDialog->move(rModel->dlg_pos[0], rModel->dlg_pos[1]);
-    }
-    else {
-        pMatchesDialog->set_default_size(700, 350);
-        pMatchesDialog->set_position(Gtk::WIN_POS_CENTER_ON_PARENT);
-    }
-    Gtk::Button* pButtonPrev = pMatchesDialog->add_button("", Gtk::RESPONSE_NO);
-    Gtk::Button* pButtonNext = pMatchesDialog->add_button("", Gtk::RESPONSE_YES);
-    pButtonPrev->set_image_from_icon_name("ct_go-back");
-    pButtonPrev->set_always_show_image(true);
-    pButtonNext->set_image_from_icon_name("ct_go-forward");
-    pButtonNext->set_always_show_image(true);
-    pButtonNext->set_image_position(Gtk::PositionType::POS_RIGHT);
-    CtMenuAction* pAction = pCtMainWin->get_ct_menu().find_action("toggle_show_allmatches_dlg");
-    CtString label = CtStrUtil::get_accelerator_label(pAction->get_shortcut(pCtMainWin->get_ct_config()));
-    Gtk::Button* pButtonHide = pMatchesDialog->add_button(str::format(_("Hide (Restore with '%s')"), label.raw()), Gtk::RESPONSE_CLOSE);
-    pButtonHide->set_image_from_icon_name("ct_close", Gtk::ICON_SIZE_BUTTON);
-    pButtonHide->set_always_show_image(true);
-
-    rModel->load_current_page();
-    auto pTreeview = Gtk::manage(new Gtk::TreeView{rModel});
-    pTreeview->append_column(_("Node Name"), rModel->columns.node_name);
-    pTreeview->append_column(_("Line"), rModel->columns.line_num);
-    pTreeview->append_column(_("Line Content"), rModel->columns.line_content);
-    pTreeview->set_tooltip_column(2/*rModel->columns.node_hier_name*/);
-    pTreeview->set_margin_bottom(20); // so overlay horiz scroll doesn't hide the last result in the page
-    auto pScrolledBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 3/*spacing*/});
-    pScrolledBox->pack_start(*pTreeview);
-    if (CtProtectedAreas::get_hit_locked_area()) {
-        auto pHBoxLocked = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-        Gtk::Image* pImageLocked = pCtMainWin->new_managed_image_from_stock("ct_shield", Gtk::ICON_SIZE_BUTTON);
-        pImageLocked->set_margin_start(3);
-        pImageLocked->set_margin_end(3);
-        pHBoxLocked->pack_start(*pImageLocked, false, false);
-        auto pLabelLocked = Gtk::manage(new Gtk::Label{_("At least one password protected area was skipped because it is locked.\nUnlock it and search again to include its content.")});
-        pLabelLocked->set_xalign(0.0);
-        pHBoxLocked->pack_start(*pLabelLocked, false, false);
-        pScrolledBox->pack_start(*pHBoxLocked, false, false);
-    }
-    if (CtTreeIter::get_hit_exclusion_from_search()) {
-        auto pHBoxExclusions = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-        Gtk::Image* pImageExclusions = pCtMainWin->new_managed_image_from_stock("ct_ghost", Gtk::ICON_SIZE_BUTTON);
-        pImageExclusions->set_margin_start(3);
-        pImageExclusions->set_margin_end(3);
-        pHBoxExclusions->pack_start(*pImageExclusions, false, false);
-        auto pLabelExclusions = Gtk::manage(new Gtk::Label{_("At least one node was skipped because of exclusions set in the node properties.\nIn order to clear all the exclusions, use the menu:\nSearch -> Clear All Exclusions From Search")});
-        pLabelExclusions->set_xalign(0.0);
-        pHBoxExclusions->pack_start(*pLabelExclusions);
-        pScrolledBox->pack_start(*pHBoxExclusions, false, false);
-    }
-    auto pScrolledwindowAllmatches = Gtk::manage(new Gtk::ScrolledWindow{});
-    pScrolledwindowAllmatches->set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-    pScrolledwindowAllmatches->add(*pScrolledBox);
-
-    Gtk::Box* pContentArea = pMatchesDialog->get_content_area();
-    pContentArea->pack_start(*pScrolledwindowAllmatches);
-
-    auto select_found_line = [pTreeview, &s_state, pCtMainWin](){
-        if (s_state.in_loading) {
-            //ctlog::debug("in_loading");
-            return;
-        }
-        CtTreeRowIter list_iter = pTreeview->get_selection()->get_selected();
-        if (not list_iter) {
-            //ctlog::debug("!get_selected");
-            return;
-        }
-        int64_t node_id = list_iter->get_value(s_state.match_store->columns.node_id);
-        CtTreeIter tree_iter = pCtMainWin->get_tree_store().get_node_from_node_id(node_id);
-        if (not tree_iter) {
-            CtDialogs::error_dialog(str::format(_("The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"), node_id),
-                                    *pCtMainWin);
-            s_state.match_store->erase(list_iter);
-            return;
-        }
-        CtTextView& ct_text_view = pCtMainWin->get_text_view();
-        // remove previous selection because it can cause freezing in specific cases, see more in issue
-        auto rCurrBuffer = ct_text_view.get_buffer();
-        rCurrBuffer->place_cursor(rCurrBuffer->begin());
-
-        pCtMainWin->get_tree_view().set_cursor_safe(tree_iter);
-        // new text buffer after selected node changed
-        rCurrBuffer = ct_text_view.get_buffer();
-
-        const int start_offset = list_iter->get_value(s_state.match_store->columns.start_offset);
-        const int end_offset = list_iter->get_value(s_state.match_store->columns.end_offset);
-        const CtAnchWidgType anch_type = list_iter->get_value(s_state.match_store->columns.anch_type);
-        ct_text_view.set_selection_at_offset_n_delta(start_offset, end_offset - start_offset, rCurrBuffer);
-        if (anch_type != CtAnchWidgType::ImagePng) {
-            ct_text_view.mm().scroll_to(rCurrBuffer->get_insert(), CtTextView::TEXT_SCROLL_MARGIN);
-        }
-        //ctlog::debug("anch_type={}", static_cast<int>(anch_type));
-        if (CtAnchWidgType::None != anch_type) {
-            const size_t anch_cell_idx = list_iter->get_value(s_state.match_store->columns.anch_cell_idx);
-            const int anch_offs_start = list_iter->get_value(s_state.match_store->columns.anch_offs_start);
-            const int anch_offs_end = list_iter->get_value(s_state.match_store->columns.anch_offs_end);
-            CtActions::find_match_in_obj_focus(start_offset,
-                                               rCurrBuffer,
-                                               pCtMainWin,
-                                               tree_iter,
-                                               anch_type,
-                                               anch_cell_idx,
-                                               anch_offs_start,
-                                               anch_offs_end);
-        }
-
-        // pump events so UI's not going to freeze (#835)
-        while (gdk_events_pending()) gtk_main_iteration();
+    const auto f_show = [pActions, &state](const QModelIndex& index) {
+        if (not index.isValid() or static_cast<size_t>(index.row()) >= state.matches.size()) return;
+        state.selectedRow = index.row();
+        pActions->find_show_match(state.matches[static_cast<size_t>(index.row())]);
     };
-
-    if (not rModel->saved_path.empty()) {
-        auto iter = rModel->get_iter(rModel->saved_path);
-        if (iter) {
-            pTreeview->set_cursor(rModel->get_path(iter));
-            pTreeview->scroll_to_row(rModel->get_path(iter), 0.5);
-            select_found_line();
-        }
-    }
-
-    pTreeview->signal_cursor_changed().connect(select_found_line);
-
-    auto on_allmatchesdialog_delete_event = [pMatchesDialog, rModel, pTreeview, &s_state, pCtMainWin](GdkEventAny* /*any_event*/)->bool{
-        pMatchesDialog->get_position(rModel->dlg_pos[0], rModel->dlg_pos[1]);
-        pMatchesDialog->get_size(rModel->dlg_size[0], rModel->dlg_size[1]);
-        CtTreeRowIter list_iter = pTreeview->get_selection()->get_selected();
-        rModel->saved_path = list_iter ? pTreeview->get_model()->get_path(list_iter).to_string() : "";
-
-        s_clear_ocr_highlights(pCtMainWin);
-        s_state.pMatchStoreDialog = nullptr;
-        delete pMatchesDialog; // should delete ourselves
-        return false;
-    };
-    pMatchesDialog->signal_delete_event().connect(on_allmatchesdialog_delete_event);
-    pButtonHide->signal_clicked().connect([pMatchesDialog](){
-        pMatchesDialog->close();
-    });
-    auto f_reEval_multipage = [&str_find, rModel, pMatchesDialog, pButtonPrev, pButtonNext](){
-        CtString title = "'" + str_find + "'  -  " + std::to_string(rModel->get_tot_matches()) + CtConst::CHAR_SPACE + _("Matches");
-        if (rModel->is_multipage()) {
-            title += "  -  " + rModel->get_this_page_range();
-        }
-        pMatchesDialog->set_title(title);
-        if (rModel->has_prev_page()) {
-            pButtonPrev->set_label(rModel->get_prev_page_range());
-            pButtonPrev->set_visible(true);
-        }
-        else {
-            pButtonPrev->set_visible(false);
-        }
-        if (rModel->has_next_page()) {
-            pButtonNext->set_label(rModel->get_next_page_range());
-            pButtonNext->set_visible(true);
-        }
-        else {
-            pButtonNext->set_visible(false);
-        }
-    };
-
-    pButtonPrev->signal_clicked().connect([&s_state, f_reEval_multipage](){
-        s_state.in_loading = true;
-        s_state.match_store->load_prev_page();
-        s_state.in_loading = false;
-        f_reEval_multipage();
-    });
-    pButtonNext->signal_clicked().connect([&s_state, f_reEval_multipage](){
-        s_state.in_loading = true;
-        s_state.match_store->load_next_page();
-        s_state.in_loading = false;
-        f_reEval_multipage();
-    });
-
-    pMatchesDialog->show_all();
-    f_reEval_multipage();
+    QObject::connect(pView->selectionModel(), &QItemSelectionModel::currentChanged, pDialog, f_show);
+    // The same line again, after the page was moved
+    QObject::connect(pView, &QTreeView::clicked, pDialog, f_show);
+    QObject::connect(pDialog, &QDialog::rejected, pCtMainWin, [pActions]() { pActions->find_clear_highlights(); });
+    pView->setFocus();
+    pDialog->show();
 }
 
-// Iterated Find/Replace Dialog
-void CtDialogs::iterated_find_dialog(CtMainWin* pCtMainWin, CtSearchState& s_state)
+void CtDialogs::iterated_find_dialog(CtMainWin* pCtMainWin, CtFindState& state)
 {
-    if (not s_state.iteratedfinddialog) {
-        ctlog::debug("+iteratedfinddialog");
-        auto pDialog = new Gtk::Dialog{_("Iterate Latest Find/Replace"),
-                                       *pCtMainWin,
-                                       Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-        pDialog->set_transient_for(*pCtMainWin);
-        auto button_close = pDialog->add_button(_("Close"), 0);
-        auto button_find_bw = pDialog->add_button(_("Find Previous"), 4);
-        auto button_find_fw = pDialog->add_button(_("Find Next"), 1);
-        auto button_replace = pDialog->add_button(_("Replace"), 2);
-        auto button_undo = pDialog->add_button(_("Undo"), 3);
-        pDialog->set_position(Gtk::WIN_POS_CENTER_ON_PARENT);
-        button_close->set_image_from_icon_name("ct_close", Gtk::ICON_SIZE_BUTTON);
-        button_find_bw->set_image_from_icon_name("ct_find_back", Gtk::ICON_SIZE_BUTTON);
-        button_find_fw->set_image_from_icon_name("ct_find_again", Gtk::ICON_SIZE_BUTTON);
-        button_replace->set_image_from_icon_name("ct_find_replace", Gtk::ICON_SIZE_BUTTON);
-        button_undo->set_image_from_icon_name("ct_undo", Gtk::ICON_SIZE_BUTTON);
-        button_close->set_always_show_image(true);
-        button_find_bw->set_always_show_image(true);
-        button_find_fw->set_always_show_image(true);
-        button_replace->set_always_show_image(true);
-        button_undo->set_always_show_image(true);
-
-        button_find_fw->grab_focus();
-        button_find_fw->grab_default();
-
-        button_close->signal_clicked().connect([pDialog, &s_state, pCtMainWin](){
-            pDialog->get_position(s_state.iterDialogPos[0], s_state.iterDialogPos[1]);
-            s_clear_ocr_highlights(pCtMainWin);
-            pDialog->hide();
-        });
-        button_find_fw->signal_clicked().connect([pDialog, &s_state, pCtMainWin](){
-            pDialog->get_position(s_state.iterDialogPos[0], s_state.iterDialogPos[1]);
-            pDialog->hide();
-            s_state.replace_active = false;
-            pCtMainWin->get_ct_actions()->find_again_iter(true/*fromIterativeDialog*/);
-        });
-        button_find_bw->signal_clicked().connect([pDialog, &s_state, pCtMainWin](){
-            pDialog->get_position(s_state.iterDialogPos[0], s_state.iterDialogPos[1]);
-            pDialog->hide();
-            s_state.replace_active = false;
-            pCtMainWin->get_ct_actions()->find_back_iter(true/*fromIterativeDialog*/);
-        });
-        button_replace->signal_clicked().connect([pDialog, &s_state, pCtMainWin](){
-            pDialog->get_position(s_state.iterDialogPos[0], s_state.iterDialogPos[1]);
-            pDialog->hide();
-            s_state.replace_active = true;
-            s_state.replace_subsequent = true;
-            pCtMainWin->get_ct_actions()->find_again_iter(true/*fromIterativeDialog*/);
-            s_state.replace_subsequent = false;
-        });
-        button_undo->signal_clicked().connect([pCtMainWin](){
-            pCtMainWin->get_ct_actions()->requested_step_back();
-        });
-
-        s_state.iteratedfinddialog.reset(pDialog);
+    if (state.pIteratedDialog) {
+        state.pIteratedDialog->show();
+        state.pIteratedDialog->raise();
+        return;
     }
-    s_state.iteratedfinddialog->show();
-    if (s_state.iterDialogPos[0] >= 0) {
-        s_state.iteratedfinddialog->move(s_state.iterDialogPos[0], s_state.iterDialogPos[1]);
-    }
+    CtActions* const pActions = pCtMainWin->get_ct_actions();
+    auto pDialog = new QDialog{pCtMainWin};
+    state.pIteratedDialog = pDialog;
+    pDialog->setObjectName("iterated");
+    pDialog->setWindowTitle(CtString{_("Iterate Latest Find/Replace")});
+    auto pLayout = new QHBoxLayout{pDialog};
+    const auto f_button = [&](const char* name, const char* icon, const CtString& label, std::function<void()> f_do) {
+        auto pButton = new QPushButton{CtIcons::icon(icon), QString{label}};
+        pButton->setObjectName(name);
+        pButton->setAutoDefault(true);
+        pLayout->addWidget(pButton);
+        QObject::connect(pButton, &QPushButton::clicked, pDialog, std::move(f_do));
+        return pButton;
+    };
+    (void)f_button("close", "ct_close", _("Close"), [pDialog]() { pDialog->reject(); });
+    (void)f_button("previous", "ct_find_back", _("Find Previous"), [pActions]() { pActions->find_step(true/*backwards*/); });
+    QPushButton* pNext = f_button("next", "ct_find_again", _("Find Next"), [pActions]() { pActions->find_step(false/*backwards*/); });
+    (void)f_button("replace", "ct_find_replace", _("Replace"), [pActions]() { pActions->replace_step(); });
+    (void)f_button("undo", "ct_undo", _("Undo"), [pActions]() { pActions->requested_step_back(); });
+    QObject::connect(pDialog, &QDialog::rejected, pCtMainWin, [pActions]() { pActions->find_clear_highlights(); });
+    pNext->setDefault(true);
+    pNext->setFocus();
+    pDialog->show();
 }

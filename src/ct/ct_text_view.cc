@@ -27,10 +27,12 @@
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
 #include "ct_object_host.h"
+#include "ct_spell.h"
 #include "ct_text_iter_util.h"
 #include "ct_widgets.h"
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
+#include <QClipboard>
 #include <QDrag>
 #include <QHelpEvent>
 #include <QMimeData>
@@ -63,6 +65,10 @@ CtTextView::CtTextView(CtPageContext* pContext, QWidget* pParent/*= nullptr*/, c
         _setup_document();
         _pHost->apply_zoom(_pContext->get_rt_zoom_scale_factor());
     });
+    // Not at every step of a selection made with the mouse
+    _primaryTimer.setSingleShot(true);
+    _primaryTimer.setInterval(100);
+    connect(&_primaryTimer, &QTimer::timeout, this, &CtTextView::_share_selection);
     set_buffer(nullptr);
 }
 
@@ -88,6 +94,7 @@ void CtTextView::set_colors(const QColor& text, const QColor& background, const 
 void CtTextView::set_buffer(const CtTextBufferPtr& pBuffer)
 {
     _connCursorSet.disconnect();
+    _uSpell.reset();
     _pHost->set_buffer(nullptr);
     _hoveringLinkOffset = -1;
     _pressInSelection.reset();
@@ -110,6 +117,14 @@ void CtTextView::set_buffer(const CtTextBufferPtr& pBuffer)
     _syncingCursor = false;
     setReadOnly(not _pBuffer);
     _pHost->place_widgets();
+    update_spell_check();
+}
+
+void CtTextView::update_spell_check()
+{
+    const bool on = _pBuffer and _pContext->get_ct_config()->enableSpellCheck;
+    if (on and not _uSpell) _uSpell = std::make_unique<CtSpellHighlighter>(_pBuffer);
+    else if (not on) _uSpell.reset();
 }
 
 void CtTextView::_setup_document()
@@ -152,6 +167,22 @@ void CtTextView::set_bottom_margin(const int pixels)
     _apply_margins();
 }
 
+void CtTextView::set_background(const QColor& color)
+{
+    QPalette colors = palette();
+    if (colors.color(QPalette::Base) == color) return;
+    colors.setColor(QPalette::Base, color);
+    setPalette(colors);
+}
+
+void CtTextView::set_default_alignment(const Qt::Alignment alignment)
+{
+    QTextOption option = document()->defaultTextOption();
+    if (option.alignment() == alignment) return;
+    option.setAlignment(alignment);
+    document()->setDefaultTextOption(option);
+}
+
 void CtTextView::set_line_wrap(const bool wrap)
 {
     const LineWrapMode mode = wrap ? LineWrapMode::WidgetWidth : LineWrapMode::NoWrap;
@@ -174,7 +205,18 @@ void CtTextView::_apply_buffer_cursor()
     }
     _syncingCursor = wasSyncing;
     _pHost->schedule_placing();
+    if (_pBuffer->get_has_selection() and hasFocus()) _primaryTimer.start();
     if (not wasSyncing) _pContext->cursor_moved(*this);
+}
+
+// The selected text can be pasted with the middle button, on the systems that work like that
+void CtTextView::_share_selection()
+{
+    _primaryTimer.stop();
+    QClipboard* pClipboard = QGuiApplication::clipboard();
+    if (_pBuffer and _pBuffer->get_has_selection() and pClipboard->supportsSelection()) {
+        pClipboard->setMimeData(_pContext->selection_to_mime(*this), QClipboard::Selection);
+    }
 }
 
 void CtTextView::_on_view_cursor_moved()
@@ -182,6 +224,7 @@ void CtTextView::_on_view_cursor_moved()
     if (not _pBuffer or _syncingCursor) return;
     _pBuffer->cursor_moved_by_view(textCursor());
     _pHost->schedule_placing();
+    if (_pBuffer->get_has_selection()) _primaryTimer.start();
     _pContext->cursor_moved(*this);
 }
 
@@ -235,6 +278,28 @@ void CtTextView::scroll_to(const CtTextIter& iter, const double margin/*= TEXT_S
     const int width = viewport()->width();
     if (rect.left() < 0) horizontalScrollBar()->setValue(horizontalScrollBar()->value() + rect.left() - 10);
     else if (rect.left() > width) horizontalScrollBar()->setValue(horizontalScrollBar()->value() + rect.left() - width + 10);
+}
+
+void CtTextView::show_rect(const QRect& rect)
+{
+    const auto f_scroll = [](QScrollBar* pBar, const int start, const int end, const int size) {
+        if (start < 0) pBar->setValue(pBar->value() + start - 4);
+        else if (end > size) pBar->setValue(pBar->value() + std::min(start - 4, end + 4 - size));
+    };
+    f_scroll(verticalScrollBar(), rect.top(), rect.bottom() + 1, viewport()->height());
+    f_scroll(horizontalScrollBar(), rect.left(), rect.right() + 1, viewport()->width());
+}
+
+bool CtTextView::cursor_is_in_first_line() const
+{
+    QTextCursor cursor = textCursor();
+    return not cursor.movePosition(QTextCursor::Up);
+}
+
+bool CtTextView::cursor_is_in_last_line() const
+{
+    QTextCursor cursor = textCursor();
+    return not cursor.movePosition(QTextCursor::Down);
 }
 
 int CtTextView::expand_collapsed_anchors(const int offset, const int delta)
@@ -866,6 +931,7 @@ void CtTextView::mousePressEvent(QMouseEvent* pEvent)
 {
     _pContext->user_activity();
     if (not _pBuffer) return;
+    if (_primaryTimer.isActive()) _share_selection();
     const QPoint pos = pEvent->pos();
     const std::optional<CtTextIter> iterChar = get_char_at(pos);
     _pressedLink.clear();
@@ -984,7 +1050,8 @@ void CtTextView::wheelEvent(QWheelEvent* pEvent)
         pEvent->accept();
         return;
     }
-    QTextEdit::wheelEvent(pEvent);
+    if (is_table_cell()) pEvent->ignore(); // the page scrolls
+    else QTextEdit::wheelEvent(pEvent);
 }
 
 // Over a link or a to-do box the pointer is a hand
@@ -1098,10 +1165,7 @@ void CtTextView::dropEvent(QDropEvent* pEvent)
 // Qt calls these three for the text that a middle click pastes
 QMimeData* CtTextView::createMimeDataFromSelection() const
 {
-    auto pMime = new QMimeData;
-    CtTextIter start, end;
-    if (_pBuffer and _pBuffer->get_selection_bounds(start, end)) pMime->setText(_pBuffer->get_text(start, end));
-    return pMime;
+    return _pBuffer ? _pContext->selection_to_mime(const_cast<CtTextView&>(*this)) : new QMimeData;
 }
 
 bool CtTextView::canInsertFromMimeData(const QMimeData* pSource) const
@@ -1111,12 +1175,10 @@ bool CtTextView::canInsertFromMimeData(const QMimeData* pSource) const
 
 void CtTextView::insertFromMimeData(const QMimeData* pSource)
 {
-    if (not _can_change() or not pSource->hasText()) return;
-    _pContext->text_undo_point(*this);
-    _pBuffer->begin_user_action();
-    _pBuffer->insert_at_cursor(pSource->text());
-    _pBuffer->end_user_action();
-    _pContext->text_undo_point(*this);
+    if (not _can_change()) return;
+    // The middle button has just moved the cursor of the view, without a signal
+    _pBuffer->cursor_moved_by_view(textCursor());
+    _pContext->mime_dropped(*this, pSource);
 }
 
 // Drawing
@@ -1151,4 +1213,12 @@ void CtTextView::focusInEvent(QFocusEvent* pEvent)
 {
     QTextEdit::focusInEvent(pEvent);
     _pContext->view_got_focus(*this);
+}
+
+void CtTextView::focusOutEvent(QFocusEvent* pEvent)
+{
+    QTextEdit::focusOutEvent(pEvent);
+    // A menu and another window give the focus back
+    if (Qt::PopupFocusReason == pEvent->reason() or Qt::ActiveWindowFocusReason == pEvent->reason() or Qt::MenuBarFocusReason == pEvent->reason()) return;
+    _pContext->view_lost_focus(*this);
 }

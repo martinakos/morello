@@ -23,124 +23,78 @@
 
 #pragma once
 
+#include "ct_buffer_converter.h"
+#include "ct_config.h"
+#include "ct_filesystem.h"
+#include "ct_treestore.h"
+#include "ct_types.h"
+#include <list>
 #include <set>
 
-#include "ct_table.h"
-#include "ct_codebox.h"
-#include "ct_image.h"
-#include "ct_treestore.h"
-#include "ct_dialogs.h" // CtExportOptions
-#include "ct_misc_utils.h"
+class CtMainWin;
 
 class CtExport2Html
 {
-private:
-    const CtString HTML_HEADER = R"HTML(<!doctype html>
-<html>
-<head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <title>%s</title>
-  <meta name="generator" content="CherryTree">
-  <link rel="stylesheet" href="res/styles5.css" type="text/css" />
-%s</head>
-<body>
-)HTML"; // after <body> should not be any whitespaces
-    const CtString HTML_HEADER_CLIPBOARD = R"HTML(<!doctype html>
-<html>
-<head>
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
-</head>
-<body><div style="font-family:sans-serif">
-)HTML";
-    const CtString HTML_FOOTER_CLIPBOARD = R"HTML(
-</div></body>
-</html>
-)HTML";
-    const CtString HTML_FOOTER = R"HTML(
-</body>
-</html>
-)HTML";
-
 public:
-    CtExport2Html(CtMainWin* pCtMainWin);
+    explicit CtExport2Html(CtMainWin* pCtMainWin);
 
     static CtString html_process_slot(const CtConfig* const pCtConfig,
-                                           CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
-                                           int start_offset,
-                                           int end_offset,
-                                           CtTextBufferPtr curr_buffer,
-                                           const bool single_file);
+                                      CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
+                                      const int start_offset,
+                                      const int end_offset,
+                                      const CtTextBufferPtr& curr_buffer,
+                                      const bool single_file);
 
-    void          node_export_to_html(CtTreeIter tree_iter, const CtExportOptions& options, const CtString& index, int sel_start, int sel_end);
-    void          nodes_all_export_to_multiple_html(bool all_tree, const CtExportOptions& options);
-    void          nodes_all_export_to_single_html(bool all_tree, const CtExportOptions& options);
-    CtString selection_export_to_html(CtTextBufferPtr text_buffer, CtTextIter start_iter,
-                                           CtTextIter end_iter, const CtString& syntax_highlighting,
-                                           const std::list<CtAnchoredWidget*>* pCellWidgets = nullptr);
-    CtString table_export_to_html(CtTableCommon* table);
-    CtString codebox_export_to_html(CtCodebox* codebox);
-    bool          prepare_html_folder(fs::path dir_place, fs::path new_folder, bool export_overwrite, fs::path& export_path);
+    void     node_export_to_html(const CtTreeIter& tree_iter, const CtExportOptions& options, const CtString& index, const int sel_start, const int sel_end);
+    void     nodes_all_export_to_multiple_html(const bool all_tree, const CtExportOptions& options);
+    void     nodes_all_export_to_single_html(const bool all_tree, const CtExportOptions& options);
+    // For the clipboard: the pictures are inside the text
+    CtString selection_export_to_html(const CtTextBufferPtr& text_buffer, const CtTextIter& start_iter, const CtTextIter& end_iter);
+    CtString table_export_to_html(const CtWidgetDesc& table);
+    // False when the user does not choose a folder
+    bool     prepare_html_folder(fs::path dir_place, fs::path new_folder, const bool export_overwrite, fs::path& export_path);
 
-private:
-    CtString _get_embfile_html(CtImageEmbFile* embfile, CtTreeIter tree_iter, fs::path embed_dir);
-    CtString _get_image_html(CtImage* image,
-                                  const fs::path& images_dir,
-                                  int& images_count,
-                                  CtTreeIter* tree_iter,
-                                  const bool single_file);
-    CtString _wrap_html_line(const CtString& line, const bool is_rtl);
-    CtString _get_canvases_html(CtTreeIter tree_iter, const fs::path& images_dir, int& images_count);
-    CtString _get_doc_css();
-    CtString _get_codebox_html(CtCodebox* codebox);
-    CtString _get_table_html(CtTableCommon* table,
-                                  CtTreeIter* pTreeIter = nullptr,
-                                  int* pImagesCount = nullptr,
-                                  bool single_file = false);
-    CtString _get_rich_cell_html(class CtRichCell* pCell,
-                                      CtTreeIter* pTreeIter,
-                                      int* pImagesCount,
-                                      bool single_file);
-
-    CtString _html_get_from_code_buffer(const CtTextBufferPtr& code_buffer,
-                                             int sel_start,
-                                             int sel_end,
-                                             const std::string &syntax_highlighting,
-                                             const bool from_selection = false);
-    void _html_get_from_treestore_node(CtTreeIter node_iter,
-                                       int sel_start,
-                                       int sel_end,
-                                       std::vector<CtString>& out_slots,
-                                       std::vector<CtAnchoredWidget*>& out_widgets,
-                                       const bool single_file);
-    static int _html_process_list_info_change(CtString& html,
-                                              std::list<CtListType>& nested_list_types,
-                                              CtListInfo* pListInfoFrom,
-                                              const CtListInfo* pListInfoTo);
-    static CtString _html_text_serialize(CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
-                                              CtTextIter start_iter,
-                                              CtTextIter end_iter,
-                                              const CtCurrAttributesMap& curr_attributes,
-                                              const bool single_file);
-    static std::string _get_href_from_link_prop_val(CtMainWin* const pCtMainWin,
-                                                    const CtString& link_prop_val,
-                                                    const bool single_file);
-    CtString _get_object_alignment_string(CtString alignment);
-
-    CtString _get_node_icon_html(CtTreeIter& tree_iter);
-    void _tree_links_text_iter(CtTreeIter tree_iter, CtString& tree_links_text, int tree_count_level, bool index_in_page);
-
-    static CtString _get_html_filename(CtTreeIter tree_iter);
-
-public:
     static std::string link_process_filepath(const std::string& filepath_raw, const std::string& relative_to, const bool forHtml);
     static std::string link_process_folderpath(const std::string& folderpath_raw, const std::string& relative_to, const bool forHtml);
 
 private:
+    // What is being written. Without a node it is for the clipboard
+    struct Page {
+        const CtTreeIter* pNode{nullptr};
+        bool              single_file{false};
+        int               images_count{0};
+    };
+    // The text and the objects between two offsets. The lines are separated by \n
+    CtString _get_text_html(const CtTextBufferPtr& pBuffer, const int start, const int end, Page& page);
+    CtString _get_object_html(const CtWidgetDesc& desc, Page& page);
+    CtString _get_page_html(const CtTreeIter& tree_iter, const int sel_start, const int sel_end, const bool single_file);
+    CtString _get_embfile_html(const CtWidgetDesc& desc, const CtTreeIter& tree_iter);
+    CtString _get_image_html(const CtWidgetDesc& desc, Page& page);
+    CtString _get_canvases_html(const CtTreeIter& tree_iter, Page& page);
+    CtString _get_table_html(const CtWidgetDesc& table, Page& page);
+    CtString _get_doc_css() const;
+    CtString _get_node_icon_html(const CtTreeIter& tree_iter);
+    void     _tree_links_text_iter(const CtTreeIter& tree_iter, CtString& tree_links_text, const bool index_in_page);
+    void     _write_file(const fs::path& filepath, const CtString& html_text) const;
+
+    static CtString _wrap_html_line(CtString line, const bool is_rtl);
+    static int _html_process_list_info_change(CtString& html,
+                                              std::list<CtListType>& nested_list_types,
+                                              CtListInfo* pListInfoFrom,
+                                              const CtListInfo* pListInfoTo);
+    static CtString _html_text_serialize(CtMainWin* const pCtMainWin,
+                                         const CtTextIter& start_iter,
+                                         const CtTextIter& end_iter,
+                                         const CtCurrAttributesMap& curr_attributes,
+                                         const bool single_file);
+    static std::string _get_href_from_link_prop_val(CtMainWin* const pCtMainWin, const CtString& link_prop_val, const bool single_file);
+    static CtString _get_html_filename(const CtTreeIter& tree_iter);
+
     CtMainWin* const _pCtMainWin;
     const CtConfig* const _pCtConfig;
     fs::path _export_dir;
     fs::path _images_dir;
-    std::set<std::string> _exported_icon_names;
     fs::path _embed_dir;
     fs::path _res_dir;
+    std::set<std::string> _exported_icon_names;
 };

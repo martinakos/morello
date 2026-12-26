@@ -23,6 +23,7 @@
 #include "ct_actions.h"
 #include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
+#include "ct_clipboard.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_logging.h"
@@ -599,4 +600,9 @@ void CtActions::tree_lock_protected_areas()
     CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
     if (areas.has_any()) areas.lock_all();
     else CtDialogs::info_dialog(_("This document has no password protected areas."), *_pCtMainWin);
+}
+
+void CtActions::node_link_to_clipboard()
+{
+    if (_is_there_selected_node_or_error()) CtClipboard{_pCtMainWin}.node_link_to_clipboard(_pCtMainWin->curr_tree_iter());
 }

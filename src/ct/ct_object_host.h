@@ -50,6 +50,8 @@ public:
     void place_widgets();
     // The same, when the events that are waiting have been handled
     void schedule_placing();
+    // Shows other data in the place of an object
+    void set_object_desc(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc);
     QRect anchor_rect(const CtTextIter& iter) const; // in the viewport
 
     QSizeF intrinsicSize(QTextDocument* pDoc, int posInDocument, const QTextFormat& format) override;
@@ -68,6 +70,13 @@ private:
     std::vector<QPointer<CtAnchoredWidget>> _shown;
     double _zoomFactor{1.0};
     int _textWidth{0};
+    bool _inBatch{false};
     bool _placing{false};
     bool _scheduled{false};
 };
+
+// Gives other data to an object of a text, that may be on the screen or not
+void change_object(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc);
+// True if the only difference between the text and this content were the data of some objects,
+// that are up to date now: nothing was built again
+bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& content);

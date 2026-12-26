@@ -107,6 +107,9 @@ bool is_str_true(const CtString& inStr);
 
 int is_header_anchor_name(const CtString& anchorName);
 
+// The web addresses in a text: start and end of each one
+std::vector<std::pair<size_t, size_t>> get_web_links_offsets(const CtString& plain_text);
+
 bool is_256sum(const CtString& in_string);
 
 int64_t gint64_from_gstring(const char* inGstring, bool hexPrefix=false);

@@ -75,8 +75,6 @@ enum class CtDuplicateShared { None, Duplicate, Shared };
 
 enum class CtRestoreExpColl : int { FROM_STR=0, ALL_EXP=1, ALL_COLL=2 };
 
-enum class CtMatchType { None, Content, NameNTags, DrawingCanvases, TextInImages };
-
 using CtDelayedTextBufferMap = std::unordered_map<int64_t, std::shared_ptr<CtXmlDocument>>;
 using CtCurrAttributesMap = std::unordered_map<std::string_view, std::string>;
 
@@ -396,8 +394,8 @@ private:
 
 struct CtSearchOptions {
     struct time_search {
-        std::time_t time;
-        bool        on;
+        std::time_t time{0};
+        bool        on{false};
     };
 
     time_search ts_cre_after;
@@ -412,7 +410,7 @@ struct CtSearchOptions {
     bool        override_exclusions{false};
     bool        whole_word{false};
     bool        start_word{false};
-    int*        pMultipleWordsSearchType{nullptr}; // 0: exact match, 1: disregard order (AND), 2: match any (OR)
+    int         multiple_words{0}; // 0: exact match, 1: disregard order (AND), 2: match any (OR)
     bool        direction_fw{true};
     int         all_firstsel_firstall{0};
     bool        iterative_dialog{true};
@@ -424,16 +422,3 @@ struct CtSearchOptions {
     bool        replace_in_link_targets{false};
 };
 
-struct CtMatchRowData {
-    int64_t          node_id;
-    CtString   node_name;
-    CtString   node_hier_name;
-    int             start_offset;
-    int             end_offset;
-    int             line_num;
-    CtString   line_content;
-    CtAnchWidgType  anch_type;
-    int             anch_cell_idx;
-    int             anch_offs_start;
-    int             anch_offs_end;
-};

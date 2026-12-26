@@ -22,19 +22,29 @@
 
 #include "ct_main_win.h"
 #include "ct_actions.h"
+#include "ct_clipboard.h"
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
 #include "ct_logging.h"
+#include "ct_icons.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_spell.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
+#include "ct_table.h"
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
 #include "ct_tree_view.h"
 #include <QAbstractTextDocumentLayout>
+#include <QApplication>
+#include <QClipboard>
 #include <QCloseEvent>
+#include <QGuiApplication>
+#include <QMenu>
+#include <QMimeData>
+#include <QPointer>
 #include <QScrollBar>
 #include <cmath>
 
@@ -318,6 +328,31 @@ void CtMainWin::format_change(CtTextView& view, const char* name, const std::fun
     _uCommandBridge->beginTextEditSession(nodeId);
 }
 
+void CtMainWin::text_change(CtTextView& view, const TextChange kind, const std::string& description, const std::function<void()>& f_change)
+{
+    const CtTreeIter treeIter = curr_tree_iter();
+    if (not _uCommandBridge->isActive() or not treeIter or _uCommandBridge->isSuppressingTextEdits()) {
+        f_change();
+        return;
+    }
+    if (view.is_table_cell()) {
+        view_got_focus(view);
+        _uCommandBridge->flushRichCellSession();
+        _uCommandBridge->cancelRichCellSession();
+        f_change();
+        _uCommandBridge->commitRichCellFormatChange(description);
+        return;
+    }
+    const int64_t nodeId = treeIter.get_node_id();
+    _uCommandBridge->endTextEditSession();
+    if (TextChange::Cut == kind) _uCommandBridge->beginCut(nodeId);
+    else _uCommandBridge->beginPaste(nodeId, TextChange::PastePlain != kind/*useSnapshotPath*/);
+    f_change();
+    if (TextChange::Cut == kind) _uCommandBridge->endCut();
+    else _uCommandBridge->endPaste(description);
+    _uCommandBridge->beginTextEditSession(nodeId);
+}
+
 int64_t CtMainWin::get_node_id_from_name(const CtString& name) const
 {
     const CtTreeIter treeIter = _uCtTreestore->get_node_from_node_name(name);
@@ -340,13 +375,25 @@ void CtMainWin::cursor_moved(CtTextView& view)
     if (not pBuffer or _forceExit) return;
     const CtTextIter iter = pBuffer->get_insert()->get_iter();
     _pStatusBar->new_cursor_pos(iter.get_line() + 1, iter.get_line_offset());
-    if (_userActive and not view.is_table_cell() and not _uCommandBridge->isInUndoRedo()) _uCommandBridge->onCursorMoved();
+    // Typing moves the cursor too. Only a move without a change of the text ends what is typed
+    const CursorPlace place{pBuffer.get(), pBuffer->document()->revision(), iter.get_offset()};
+    const bool moved = place.pBuffer == _lastCursorPlace.pBuffer and place.revision == _lastCursorPlace.revision and place.offset != _lastCursorPlace.offset;
+    _lastCursorPlace = place;
+    if (moved and _userActive and not view.is_table_cell() and not _uCommandBridge->isInUndoRedo()) _uCommandBridge->onCursorMoved();
     // the number of words of the selection
     update_statusbar_info_later();
 }
 
 void CtMainWin::text_context_menu(CtTextView& view, const QPoint& globalPos)
 {
+    if (const std::optional<std::pair<int, int>> word = view.get_spell() ? view.get_spell()->misspelled_at(view.get_buffer()->cursor().position()) : std::nullopt) {
+        auto pMenu = new QMenu{this};
+        pMenu->setAttribute(Qt::WA_DeleteOnClose);
+        _fill_spell_menu(pMenu, view, word->first, word->second);
+        _uCtMenu->fill_popup_menu(pMenu, view.is_table_cell() ? CtMenu::POPUP_MENU_TYPE::TableCell : CtMenu::POPUP_MENU_TYPE::Text);
+        pMenu->popup(globalPos);
+        return;
+    }
     if (view.is_table_cell()) {
         _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::TableCell, globalPos);
         return;
@@ -364,6 +411,38 @@ void CtMainWin::text_context_menu(CtTextView& view, const QPoint& globalPos)
     _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Link, globalPos);
 }
 
+// What to do with a word that is not in the dictionary
+void CtMainWin::_fill_spell_menu(QMenu* pMenu, CtTextView& view, const int start, const int end)
+{
+    const CtTextBufferPtr pBuffer = view.get_buffer();
+    const CtString word = pBuffer->get_text(pBuffer->get_iter_at_offset(start), pBuffer->get_iter_at_offset(end));
+    const QPointer<CtTextView> pView{&view};
+    std::vector<CtString> suggestions = CtSpell::get().suggestions(word);
+    if (suggestions.size() > 8u) suggestions.resize(8u);
+    for (const CtString& suggestion : suggestions) {
+        QAction* pAction = pMenu->addAction(QString{suggestion}.replace("&", "&&"), this, [this, pView, word, suggestion, start, end]() {
+            if (not pView or not page_can_change()) return;
+            const CtTextBufferPtr pNow = pView->get_buffer();
+            const CtTextIter from = pNow->get_iter_at_offset(start), to = pNow->get_iter_at_offset(end);
+            if (pNow->get_text(from, to) != word) return;
+            const std::map<std::string, std::string> attributes = from.get_attributes();
+            text_change(*pView, TextChange::Other, "Correct spelling", [&]() {
+                (void)pNow->erase(from, to);
+                const CtTextIter after = pNow->insert_with_attributes(pNow->get_iter_at_offset(start), suggestion, attributes);
+                pNow->place_cursor(after);
+            });
+        });
+        QFont font = pAction->font();
+        font.setBold(true);
+        pAction->setFont(font);
+    }
+    if (suggestions.empty()) pMenu->addAction(QString{_("No Suggestions")})->setEnabled(false);
+    pMenu->addSeparator();
+    pMenu->addAction(CtIcons::icon("ct_add"), QString{_("_Add to Dictionary")}.replace("_", "&"), this, [word]() { CtSpell::get().add_to_dictionary(word); });
+    pMenu->addAction(QString{_("_Ignore")}.replace("_", "&"), this, [word]() { CtSpell::get().ignore(word); });
+    pMenu->addSeparator();
+}
+
 CtTextView& CtMainWin::active_text_view() const
 {
     return _pActiveCell and _uCommandBridge->isTrackingRichCell() ? *_pActiveCell : *_pTextView;
@@ -372,7 +451,62 @@ CtTextView& CtMainWin::active_text_view() const
 void CtMainWin::view_got_focus(CtTextView& view)
 {
     _pActiveCell = view.is_table_cell() ? &view : nullptr;
-    if (not view.is_table_cell() and _uCommandBridge->isTrackingRichCell()) _uCommandBridge->endWidgetEdit();
+    if (not _uCommandBridge->isActive()) return;
+    if (not view.is_table_cell()) {
+        if (_uCommandBridge->isTrackingRichCell()) _uCommandBridge->endWidgetEdit();
+        return;
+    }
+    auto pTable = dynamic_cast<CtTableRich*>(view.parentWidget());
+    size_t row, col;
+    if (not pTable or not pTable->find_cell(&view, row, col)) return;
+    pTable->set_current_row_column(row, col);
+    _uCtActions->curr_table_anchor = pTable;
+    if (const CtTreeIter treeIter = curr_tree_iter()) {
+        _uCommandBridge->beginWidgetEdit(treeIter.get_node_id(), pTable, static_cast<int>(row), static_cast<int>(col));
+    }
+}
+
+void CtMainWin::view_lost_focus(CtTextView& view)
+{
+    if (not view.is_table_cell()) return;
+    // Only the cell that has the focus shows a selection. For the middle button it is still there
+    const CtTextBufferPtr& pBuffer = view.get_buffer();
+    CtTextIter start, end;
+    if (pBuffer and pBuffer->get_selection_bounds(start, end)) {
+        const QString text = pBuffer->get_text(start, end);
+        pBuffer->place_cursor(pBuffer->get_insert()->get_iter());
+        if (QGuiApplication::clipboard()->supportsSelection()) QGuiApplication::clipboard()->setText(text, QClipboard::Selection);
+    }
+    // Another cell, or the page, does it when it gets the focus
+    const auto pNew = QApplication::focusWidget();
+    if (_uCommandBridge->isTrackingRichCell() and not dynamic_cast<CtTextView*>(pNew)) _uCommandBridge->endWidgetEdit();
+}
+
+void CtMainWin::link_clicked(CtTextView&, const CtString& link, const bool from_wheel)
+{
+    _uCtActions->link_clicked(link, from_wheel);
+}
+
+void CtMainWin::clipboard_copy(CtTextView& view) { CtClipboard{this}.copy(view); }
+void CtMainWin::clipboard_cut(CtTextView& view) { CtClipboard{this}.cut(view); }
+void CtMainWin::clipboard_paste(CtTextView& view) { CtClipboard{this}.paste(view); }
+
+QMimeData* CtMainWin::selection_to_mime(CtTextView& view)
+{
+    CtTextIter start, end;
+    if (not view.get_buffer()->get_selection_bounds(start, end)) return new QMimeData;
+    return CtClipboard{this}.selection_to_mime(view.get_buffer(), start, end);
+}
+
+void CtMainWin::mime_dropped(CtTextView& view, const QMimeData* pData)
+{
+    view.get_buffer()->place_cursor(view.get_buffer()->get_insert()->get_iter());
+    CtClipboard{this}.paste_mime(view, pData);
+}
+
+void CtMainWin::object_clicked(CtAnchoredWidget* pWidget, const Qt::MouseButton button, const bool double_click, const QPoint& globalPos)
+{
+    _uCtActions->object_clicked(pWidget, button, double_click, globalPos);
 }
 
 void CtMainWin::object_changed(CtAnchoredWidget*)

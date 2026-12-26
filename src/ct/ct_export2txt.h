@@ -23,32 +23,28 @@
 
 #pragma once
 
-#include <gtkmm/textiter.h>
+#include "ct_buffer_converter.h"
+#include "ct_filesystem.h"
 #include "ct_treestore.h"
-#include "ct_table.h"
-#include "ct_dialogs.h"
+#include "ct_types.h"
 
-class CtImageLatex;
+class CtMainWin;
 
 class CtExport2Txt
 {
 public:
-    CtExport2Txt(CtMainWin* pCtMainWin);
+    explicit CtExport2Txt(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} {}
 
-public:
-    CtString node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end);
-    void          nodes_all_export_to_txt(bool all_tree, fs::path export_dir, fs::path single_txt_filepath, CtExportOptions export_options);
-    CtString selection_export_to_txt(CtTreeIter tree_iter, CtTextBufferPtr text_buffer, int sel_start, int sel_end, bool check_link_target,
-                                          const std::list<CtAnchoredWidget*>* pCellWidgets = nullptr);
+    // Also writes it to filepath, when it is not empty
+    CtString node_export_to_txt(const CtTreeIter& tree_iter, const fs::path& filepath, const CtExportOptions& export_options, const int sel_start, const int sel_end);
+    // One file for each node in export_dir, or all in single_txt_filepath
+    void     nodes_all_export_to_txt(const bool all_tree, const fs::path& export_dir, const fs::path& single_txt_filepath, const CtExportOptions& export_options);
+    // With check_link_target, for a text that is only a link it is where the link goes
+    CtString selection_export_to_txt(const CtTextBufferPtr& text_buffer, const int sel_start, const int sel_end, const bool check_link_target);
 
-    CtString get_table_plain(CtTableCommon* table_orig);
-    CtString get_codebox_plain(CtCodebox* codebox);
-    CtString get_latex_plain(CtImageLatex* latex);
-
-private:
-    CtString _plain_process_slot(int start_offset, int end_offset, CtTextBufferPtr curr_buffer, bool check_link_target);
-    CtString _tag_link_in_given_iter(CtTextIter iter);
+    static CtString get_table_plain(const CtWidgetDesc& table);
+    static CtString get_latex_plain(const CtWidgetDesc& latex);
 
 private:
-    CtMainWin* _pCtMainWin;
+    CtMainWin* const _pCtMainWin;
 };

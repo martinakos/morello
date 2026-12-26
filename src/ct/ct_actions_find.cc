@@ -1,9 +1,8 @@
 /*
  * ct_actions_find.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,1748 +21,588 @@
  */
 
 #include "ct_actions.h"
-#include <gtkmm/dialog.h>
-#include <glibmm/regex.h>
-#include <regex>
-#include "ct_image.h"
+#include "ct_buffer_converter.h"
+#include "ct_command_bridge.h"
+#include "ct_const.h"
 #include "ct_dialogs.h"
-#include "ct_logging.h"
+#include "ct_image.h"
+#include "ct_main_win.h"
+#include "ct_node_commands.h"
+#include "ct_status_bar.h"
+#include "ct_table.h"
+#include "ct_text_commands.h"
+#include "ct_text_iter_util.h"
+#include "ct_text_view.h"
+#include "ct_tree_view.h"
+#include <QApplication>
+#include <QDialog>
+#include <QElapsedTimer>
+#include <QMenuBar>
+#include <QToolBar>
+#include <climits>
 
-void CtActions::find_matches_store_reset()
+namespace {
+
+// The window does not answer to the user, except for the Stop button, while a long search goes on
+class BusyWindow
 {
-    _s_state.match_store = CtMatchDialogStore::create(_pCtConfig->maxMatchesInPage);
-    if (_s_state.pMatchStoreDialog) {
-        delete _s_state.pMatchStoreDialog;
-        _s_state.pMatchStoreDialog = nullptr;
+public:
+    explicit BusyWindow(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} { _timer.start(); }
+    ~BusyWindow() {
+        if (_shown) {
+            _set_enabled(true);
+            _pCtMainWin->get_status_bar().set_progress_visible(false);
+        }
     }
-}
+    // False when the user wants to stop
+    bool step(const size_t done, const size_t total, const size_t found) {
+        if (_timer.elapsed() < (_shown ? 100 : 400)) return true;
+        CtStatusBar& statusBar = _pCtMainWin->get_status_bar();
+        if (not _shown) {
+            _shown = true;
+            statusBar.set_progress_stop(false);
+            statusBar.set_progress_visible(true);
+            _set_enabled(false);
+        }
+        statusBar.set_progress(total > 0u ? static_cast<double>(done) / static_cast<double>(total) : 0.0, std::to_string(found));
+        QApplication::processEvents();
+        _timer.restart();
+        return not statusBar.is_progress_stop();
+    }
+private:
+    void _set_enabled(const bool enabled) {
+        if (not enabled) _pFocus = QApplication::focusWidget();
+        _pCtMainWin->menuBar()->setEnabled(enabled);
+        _pCtMainWin->get_tree_view().setEnabled(enabled);
+        _pCtMainWin->get_text_view().setEnabled(enabled);
+        for (QToolBar* pToolBar : _pCtMainWin->get_toolbars()) pToolBar->setEnabled(enabled);
+        if (enabled and _pFocus) _pFocus->setFocus();
+    }
+    CtMainWin* const  _pCtMainWin;
+    QElapsedTimer     _timer;
+    QPointer<QWidget> _pFocus;
+    bool              _shown{false};
+};
 
-void CtActions::_find_init()
+bool in_same_text(const CtFindMatch& a, const CtFindMatch& b)
 {
-    _s_state.pMatchStoreDialog = nullptr;
-    find_matches_store_reset();
-    std::time_t curr_time = std::time(nullptr);
-    std::time_t yesterday_time = curr_time - 86400; //24*60*60
-    _s_options.ts_cre_after  = {yesterday_time, false};
-    _s_options.ts_mod_after  = {yesterday_time, false};
-    _s_options.ts_cre_before = {curr_time, false};
-    _s_options.ts_mod_before = {curr_time, false};
+    return a.node_id == b.node_id and a.table == b.table and a.row == b.row and a.col == b.col;
 }
 
-void CtActions::find_in_selected_node()
+std::pair<int, int> selection_of(const CtTextBufferPtr& pBuffer)
 {
-    _s_state.replace_active = false;
-    find_replace_in_selected_node();
+    CtTextIter start, end;
+    (void)pBuffer->get_selection_bounds(start, end);
+    return {start.get_offset(), end.get_offset()};
 }
 
-void CtActions::find_replace_in_selected_node()
+std::vector<int> path_of(const CtTreeIter& iter)
+{
+    return CtStrUtil::gstring_split_to_int(iter.get_path().c_str(), ":");
+}
+
+} // namespace
+
+// ---- What the menu starts
+
+void CtActions::find_in_selected_node()      { _find_dialog(CtFindState::Type::SingleNode, false/*replace*/); }
+void CtActions::replace_in_selected_node()   { _find_dialog(CtFindState::Type::SingleNode, true/*replace*/); }
+void CtActions::replace_in_multiple_nodes()  { _find_dialog(CtFindState::Type::MultipleNodes, true/*replace*/); }
+
+void CtActions::find_in_multiple_nodes_act()
+{
+    _findOptions.node_content = true;
+    _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/);
+}
+
+void CtActions::find_a_node()
+{
+    _findOptions.node_content = false;
+    _findOptions.node_name_n_tags = true;
+    _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/);
+}
+
+void CtActions::_find_dialog(const CtFindState::Type type, const bool replace)
 {
     if (not _is_there_selected_node_or_error()) return;
-
-    if (not _s_state.from_find_iterated) {
-        _s_state.latest_node_offset_match_start = -1;
-        _s_state.latest_node_offset_match_end = -1;
-        _s_state.latest_node_offset_node_id = -1;
-        _s_state.find_iter_anchlist_size = 0u;
-        text_view_n_buffer_codebox_proof proof = _get_text_view_n_buffer_codebox_proof();
-        CtString entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
-        if (entry_predefined_text.length()) {
-            _s_options.str_find = entry_predefined_text;
-        }
-        CtString title = _s_state.replace_active ? _("Replace in Current Node") : _("Search in Current Node");
-        CtDialogs::dialog_search(_pCtMainWin, title, _s_options, _s_state, false/*multiple_nodes*/);
+    if (0 == _findOptions.ts_cre_after.time) {
+        const std::time_t now = std::time(nullptr);
+        for (CtSearchOptions::time_search* pFilter : {&_findOptions.ts_cre_after, &_findOptions.ts_mod_after}) pFilter->time = now - 24*60*60;
+        for (CtSearchOptions::time_search* pFilter : {&_findOptions.ts_cre_before, &_findOptions.ts_mod_before}) pFilter->time = now;
     }
-    else {
-        find_in_selected_node_ok_clicked();
-    }
+    _findOptions.multiple_words = _pCtConfig->multipleWordsSearchType;
+    // Of a selection of several lines, only the first one
+    const CtString selected = CtTextIterUtil::get_selected_text(_active_view().get_buffer());
+    if (const CtString line = selected.substr(0, selected.find('\n')); not line.empty()) _findOptions.str_find = line;
+    CtDialogs::search_dialog(_pCtMainWin, _findOptions, _findState, CtFindState::Type::MultipleNodes == type, replace);
 }
 
-void CtActions::find_in_selected_node_ok_clicked()
+void CtActions::find_again()
 {
-    Glib::RefPtr<Glib::Regex> re_pattern = _create_re_pattern(_s_state.curr_find_pattern);
-    if (not re_pattern) return;
-
-    bool forward = _s_options.direction_fw;
-    if (_s_state.from_find_back) {
-        forward = not forward;
-        _s_state.from_find_back = false;
-    }
-    const bool first_fromsel = 1 == _s_options.all_firstsel_firstall or _s_state.from_find_iterated;
-    const bool all_matches = 0 == _s_options.all_firstsel_firstall;
-    _s_state.matches_num = 0;
-
-    // searching start
-    auto on_scope_exit = scope_guard([&](void*) { _pCtMainWin->user_active() = true; });
-    _pCtMainWin->user_active() = false;
-
-    if (all_matches) {
-        _s_state.match_store->deep_clear();
-        _s_state.all_matches_first_in_node = true;
-    }
-    CtTreeIter::clear_hit_exclusion_from_search();
-
-    CtTextBufferPtr curr_buffer = _pCtMainWin->get_text_view().get_buffer();
-
-    while (_parse_node_content_iter(_pCtMainWin->curr_tree_iter(),
-                                    curr_buffer,
-                                    re_pattern,
-                                    forward,
-                                    first_fromsel,
-                                    all_matches,
-                                    true/*first_node*/))
-    {
-        ++_s_state.matches_num;
-        if (not all_matches) break;
-    }
-    if (0 == _s_state.matches_num) {
-        CtDialogs::no_matches_dialog(_pCtMainWin,
-                                     "'" + _s_options.str_find + "'  -  0 " + _("Matches"),
-                                     str::format(_("<b>The pattern '%s' was not found</b>"), str::xml_escape(_s_state.curr_find_pattern)));
-    }
-    else if (all_matches) {
-        CtDialogs::match_dialog(_s_options.str_find, _pCtMainWin, _s_state);
-    }
-    else if (_s_options.iterative_dialog) {
-        CtDialogs::iterated_find_dialog(_pCtMainWin, _s_state);
-    }
-}
-
-static int _count_nodes(const Gtk::TreeNodeChildren& children);
-
-static int _count_nodes(const Gtk::TreeNodeChildren& children)
-{
-    int count{1};
-    for (const auto& child : children) {
-        count += _count_nodes(child.children());
-    }
-    return count;
-}
-
-void CtActions::find_in_multiple_nodes()
-{
-    _s_state.replace_active = false;
-    find_replace_in_multiple_nodes();
-}
-
-void CtActions::find_replace_in_multiple_nodes()
-{
-    if (not _is_there_selected_node_or_error()) return;
-
-    if (not _s_state.from_find_iterated) {
-        _s_state.latest_node_offset_match_start = -1;
-        _s_state.latest_node_offset_match_end = -1;
-        _s_state.latest_node_offset_node_id = -1;
-        _s_state.find_iter_anchlist_size = 0u;
-        if (_s_state.find_iterated_last_name_n_tags_id > 0) {
-            _s_state.find_iterated_last_name_n_tags_id = 0;
-            ctlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
-        }
-        if (_s_state.find_iterated_last_drawing_canvases_id > 0) {
-            _s_state.find_iterated_last_drawing_canvases_id = 0;
-        }
-        if (_s_state.find_iterated_last_text_in_images_id > 0) {
-            _s_state.find_iterated_last_text_in_images_id = 0;
-        }
-        text_view_n_buffer_codebox_proof proof = _get_text_view_n_buffer_codebox_proof();
-        CtString entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
-        if (not entry_predefined_text.empty()) {
-            _s_options.str_find = entry_predefined_text;
-        }
-        CtString title = _s_state.replace_active ? _("Replace in Multiple Nodes") : _("Search in Multiple Nodes");
-        CtDialogs::dialog_search(_pCtMainWin, title, _s_options, _s_state, true/*multiple_nodes*/);
-    }
-    else {
-        find_in_multiple_nodes_ok_clicked();
-    }
-}
-
-void CtActions::find_in_multiple_nodes_ok_clicked()
-{
-    Glib::RefPtr<Glib::Regex> re_pattern = _create_re_pattern(_s_state.curr_find_pattern);
-    if (not re_pattern) return;
-
-    CtStatusBar& ctStatusBar = _pCtMainWin->get_status_bar();
-    CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
-
-    CtTreeRowIter node_iter;
-    bool forward = _s_options.direction_fw;
-    if (_s_state.from_find_back) {
-        forward = not forward;
-        _s_state.from_find_back = false;
-    }
-    const bool first_fromsel = 1 == _s_options.all_firstsel_firstall or _s_state.from_find_iterated;
-    const bool all_matches = 0 == _s_options.all_firstsel_firstall;
-    if (first_fromsel or _s_options.only_sel_n_subnodes) {
-        _s_state.first_useful_node = false; // no one node content was parsed yet
-        node_iter = _pCtMainWin->curr_tree_iter();
-    }
-    else {
-        _s_state.first_useful_node = true; // all range will be parsed so no matter
-        node_iter = forward ? ctTreeStore.get_iter_first() : ctTreeStore.get_tree_iter_last_sibling(ctTreeStore.get_store()->children());
-    }
-    _s_state.matches_num = 0;
-    if (all_matches) {
-        _s_state.match_store->deep_clear();
-    }
-    CtTreeIter::clear_hit_exclusion_from_search();
-    CtProtectedAreas::clear_hit_locked_area();
-
-    // searching start
-    bool user_active_restore = _pCtMainWin->user_active();
-    _pCtMainWin->user_active() = false;
-    _s_state.processed_nodes = 0;
-    _s_state.latest_matches = 0;
-    _s_state.counted_nodes = _s_options.only_sel_n_subnodes ? _count_nodes(_pCtMainWin->curr_tree_iter()->children()) : (_count_nodes(ctTreeStore.get_store()->children()) - 1);
-    if (all_matches) {
-        ctStatusBar.progressBar.set_text("0");
-        ctStatusBar.progressBar.show();
-        ctStatusBar.stopButton.show();
-        ctStatusBar.set_progress_stop(false);
-        while (gtk_events_pending()) gtk_main_iteration();
-    }
-    std::time_t search_start_time = std::time(nullptr);
-    while (node_iter) {
-        _s_state.all_matches_first_in_node = true;
-        CtTreeIter ct_node_iter = ctTreeStore.to_ct_tree_iter(node_iter);
-        if (_s_options.node_content) {
-            CtTextBufferPtr pTextBuffer = ct_node_iter.get_node_text_buffer();
-            if (not pTextBuffer) {
-                CtDialogs::error_dialog(str::format(_("Failed to retrieve the content of the node '%s'"), ct_node_iter.get_node_name().raw()), *_pCtMainWin);
-                break;
-            }
-        }
-        CtMatchType matchType{CtMatchType::None};
-        auto f_matchTypeNotNone = [&](){
-            matchType = _parse_given_node_content(ct_node_iter, re_pattern, forward, first_fromsel, all_matches, matchType);
-            return CtMatchType::None != matchType;
-        };
-        while (f_matchTypeNotNone()) {
-            ++_s_state.matches_num;
-            if (not all_matches or ctStatusBar.is_progress_stop()) break;
-        }
-        ++_s_state.processed_nodes;
-        if (_s_state.matches_num > 0 and not all_matches) break;
-        if (_s_options.only_sel_n_subnodes and not _s_state.from_find_iterated) break;
-        CtTreeRowIter last_top_node_iter = node_iter; // we need this if we start from a node that is not in top level
-        if (forward) { ++node_iter; }
-        else         { --node_iter; }
-        if (not node_iter and _s_options.only_sel_n_subnodes) break;
-        // code that, in case we start from a node that is not top level, climbs towards the top
-        while (not node_iter) {
-            node_iter = last_top_node_iter->parent();
-            if (node_iter) {
-                last_top_node_iter = node_iter;
-                // we do not check the parent on purpose, only the uncles in the proper direction
-                if (forward) { ++node_iter; }
-                else         { --node_iter; }
-            }
-            else break;
-        }
-        if (ctStatusBar.is_progress_stop()) break;
-        if (all_matches) {
-            _update_all_matches_progress();
-        }
-    }
-    std::time_t search_end_time = std::time(nullptr);
-    ctlog::debug("Search took {} sec", search_end_time - search_start_time);
-
-    _pCtMainWin->user_active() = user_active_restore;
-    if (0 == _s_state.matches_num) {
-        CtDialogs::no_matches_dialog(_pCtMainWin,
-                                     "'" + _s_options.str_find + "'  -  0 " + _("Matches"),
-                                     str::format(_("<b>The pattern '%s' was not found</b>"), str::xml_escape(_s_state.curr_find_pattern)));
-    }
-    else {
-        if (all_matches) {
-            CtDialogs::match_dialog(_s_options.str_find, _pCtMainWin, _s_state);
-        }
-        else {
-            if (_s_options.iterative_dialog) {
-                CtDialogs::iterated_find_dialog(_pCtMainWin, _s_state);
-            }
-        }
-    }
-    if (all_matches) {
-        ctStatusBar.progressBar.hide();
-        ctStatusBar.stopButton.hide();
-        ctStatusBar.set_progress_stop(false);
-    }
-}
-
-// Continue the previous search (a_node/in_selected_node/in_all_nodes)
-void CtActions::find_again_iter(const bool fromIterativeDialog)
-{
-    const bool restore_iterative_dialog = _s_options.iterative_dialog;
-    _s_options.iterative_dialog = fromIterativeDialog;
-    _s_state.from_find_iterated = true;
-    if (0u != _s_state.find_iter_anchlist_size) {
-        if (_s_state.from_find_back == _s_options.direction_fw) {
-            if (_s_state.find_iter_anchlist_idx >= 1u) {
-                --_s_state.find_iter_anchlist_idx;
-                ctlog::debug("{}-- {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
-            }
-            else {
-                ctlog::debug("{} LOLIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
-                _s_state.find_iter_anchlist_size = 0u;
-                CtTextBufferPtr text_buffer = _pCtMainWin->get_text_view().get_buffer();
-                CtTextIter min_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first);
-                if (not min_iter.backward_char()) {
-                    ctlog::debug("?? {} obj at offs 0", __FUNCTION__);
-                    _s_state.find_back_exclude_obj_offs_zero = true;
-                }
-                else {
-                    text_buffer->place_cursor(min_iter);
-                }
-            }
-        }
-        else {
-            if (_s_state.find_iter_anchlist_idx < (_s_state.find_iter_anchlist_size - 1u)) {
-                ++_s_state.find_iter_anchlist_idx;
-                ctlog::debug("{}++ {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
-            }
-            else {
-                ctlog::debug("{} HILIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
-                _s_state.find_iter_anchlist_size = 0u;
-                CtTextBufferPtr text_buffer = _pCtMainWin->get_text_view().get_buffer();
-                CtTextIter max_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.second);
-                text_buffer->place_cursor(max_iter);
-            }
-        }
-    }
-    switch (_s_state.curr_find_type) {
-        case CtCurrFindType::SingleNode: {
-            find_replace_in_selected_node();
-        } break;
-        case CtCurrFindType::MultipleNodes: {
-            find_replace_in_multiple_nodes();
-        } break;
-        default:
-            CtDialogs::warning_dialog(_("No Previous Search Was Performed During This Session."), *_pCtMainWin);
-    }
-    _s_state.from_find_iterated = false;
-    _s_options.iterative_dialog = restore_iterative_dialog;
-}
-
-// Continue the previous search (a_node/in_selected_node/in_all_nodes) but in Opposite Direction
-void CtActions::find_back_iter(const bool fromIterativeDialog)
-{
-    _s_state.from_find_back = true;
-    _s_state.replace_active = false;
-    find_again_iter(fromIterativeDialog);
-}
-
-// Replace a pattern in the selected Node
-void CtActions::replace_in_selected_node()
-{
-    _s_state.replace_active = true;
-    _s_state.replace_subsequent = false;
-    find_replace_in_selected_node();
-}
-
-// Replace the pattern in all the Tree Nodes
-void CtActions::replace_in_multiple_nodes()
-{
-    _s_state.replace_active = true;
-    _s_state.replace_subsequent = false;
-    find_replace_in_multiple_nodes();
-}
-
-// Continue the previous replace (a_node/in_selected_node/in_all_nodes)
-void CtActions::replace_again()
-{
-    _s_state.replace_active = true;
-    _s_state.replace_subsequent = true;
-    find_again_iter(false/*fromIterativeDialog*/);
-    _s_state.replace_active = false;
-    _s_state.replace_subsequent = false;
-}
-
-// Restore AllMatchesDialog
-void CtActions::find_allmatchesdialog_restore()
-{
-    CtDialogs::match_dialog(_s_options.str_find, _pCtMainWin, _s_state);
-}
-
-// Returns True if pattern was found, False otherwise
-CtMatchType CtActions::_parse_given_node_content(CtTreeIter node_iter,
-                                                 Glib::RefPtr<Glib::Regex> re_pattern,
-                                                 bool forward,
-                                                 bool first_fromsel,
-                                                 bool all_matches,
-                                                 CtMatchType thisNodeLastMatchType)
-{
-    const int64_t argNodeId = node_iter.get_node_id();
-    std::optional<bool> optFirstNode;
-    if (not _s_state.first_useful_node) {
-        // first_fromsel plus first_node not already parsed
-        CtTreeIter selTreeIter = _pCtMainWin->curr_tree_iter();
-        if (not selTreeIter or argNodeId == selTreeIter.get_node_id()) {
-            _s_state.first_useful_node = true; // a first_node was parsed
-            optFirstNode = true;
-        }
-    }
-    else {
-        // not first_fromsel or first_fromsel with first_node already parsed
-        optFirstNode = false;
-    }
-    // A locked protected area has no descendants in the tree, so nothing of it
-    // can be reached from here; count it so the user can be told it was skipped.
-    if (_pCtMainWin->get_protected_areas().is_locked(node_iter.get_node_id())) {
-        CtProtectedAreas::note_hit_locked_area();
-        return CtMatchType::None;
-    }
-    if (optFirstNode.has_value() and (not node_iter.get_node_is_excluded_from_search() or _s_options.override_exclusions)) {
-        if (_s_options.node_content) {
-            if (_parse_node_content_iter(node_iter,
-                                         node_iter.get_node_text_buffer(),
-                                         re_pattern,
-                                         forward,
-                                         first_fromsel,
-                                         all_matches,
-                                         optFirstNode.value()))
-            {
-                return CtMatchType::Content;
-            }
-        }
-        if (_s_options.node_name_n_tags and
-            (not all_matches or CtMatchType::NameNTags != thisNodeLastMatchType))
-        {
-            if (_parse_node_name_n_tags_iter(node_iter, re_pattern, all_matches)) {
-                if (_s_state.find_iterated_last_name_n_tags_id <= 0 or
-                    _s_state.find_iterated_last_name_n_tags_id != argNodeId)
-                {
-                    _s_state.find_iterated_last_name_n_tags_id = argNodeId;
-                    //ctlog::debug("{} find_iterated_last_name_n_tags_id {}", __FUNCTION__, _s_state.find_iterated_last_name_n_tags_id);
-                    return CtMatchType::NameNTags;
-                }
-                ctlog::debug("skipped name_n_tags {}", argNodeId);
-            }
-        }
-        if (_s_state.find_iterated_last_name_n_tags_id > 0) {
-            _s_state.find_iterated_last_name_n_tags_id = 0;
-            //ctlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
-        }
-        if (_s_options.drawing_canvases and
-            (not all_matches or CtMatchType::DrawingCanvases != thisNodeLastMatchType))
-        {
-            if (_parse_node_drawing_canvases_iter(node_iter, re_pattern, all_matches)) {
-                if (_s_state.find_iterated_last_drawing_canvases_id <= 0 or
-                    _s_state.find_iterated_last_drawing_canvases_id != argNodeId)
-                {
-                    _s_state.find_iterated_last_drawing_canvases_id = argNodeId;
-                    return CtMatchType::DrawingCanvases;
-                }
-            }
-        }
-        if (_s_state.find_iterated_last_drawing_canvases_id > 0) {
-            _s_state.find_iterated_last_drawing_canvases_id = 0;
-        }
-        if (_s_options.text_in_images and
-            (not all_matches or CtMatchType::TextInImages != thisNodeLastMatchType))
-        {
-            if (_parse_node_image_ocr_text_iter(node_iter, re_pattern, all_matches)) {
-                if (_s_state.find_iterated_last_text_in_images_id <= 0 or
-                    _s_state.find_iterated_last_text_in_images_id != argNodeId)
-                {
-                    _s_state.find_iterated_last_text_in_images_id = argNodeId;
-                    return CtMatchType::TextInImages;
-                }
-            }
-        }
-        if (_s_state.find_iterated_last_text_in_images_id > 0) {
-            _s_state.find_iterated_last_text_in_images_id = 0;
-        }
-    }
-
-    CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
-    if (not node_iter.get_node_children_are_excluded_from_search() or _s_options.override_exclusions) {
-        // check for children
-        if (not node_iter->children().empty()) {
-            CtTreeRowIter child_iter = forward ? node_iter->children().begin() : --node_iter->children().end();
-            while (child_iter and not _pCtMainWin->get_status_bar().is_progress_stop()) {
-                _s_state.all_matches_first_in_node = true;
-                CtTreeIter ct_node_iter = ctTreeStore.to_ct_tree_iter(child_iter);
-                if (_s_options.node_content) {
-                    CtTextBufferPtr pTextBuffer = ct_node_iter.get_node_text_buffer();
-                    if (not pTextBuffer) {
-                        CtDialogs::error_dialog(str::format(_("Failed to retrieve the content of the node '%s'"), ct_node_iter.get_node_name().raw()), *_pCtMainWin);
-                        break;
-                    }
-                }
-                CtMatchType matchType{CtMatchType::None};
-                auto f_matchTypeNotNone = [&](){
-                    matchType = _parse_given_node_content(ct_node_iter, re_pattern, forward, first_fromsel, all_matches, matchType);
-                    return CtMatchType::None != matchType;
-                };
-                while (f_matchTypeNotNone()) {
-                    ++_s_state.matches_num;
-                    if (not all_matches or _pCtMainWin->get_status_bar().is_progress_stop()) break;
-                }
-                if (_s_state.matches_num > 0 and not all_matches) break;
-                if (forward) child_iter = ++child_iter;
-                else         child_iter = --child_iter;
-                _s_state.processed_nodes += 1;
-                if (all_matches) {
-                    _update_all_matches_progress();
-                }
-            }
-        }
-    }
-    return CtMatchType::None;
-}
-
-// Returns True if pattern was found, False otherwise
-bool CtActions::_parse_node_name_n_tags_iter(CtTreeIter& node_iter,
-                                             Glib::RefPtr<Glib::Regex> re_pattern,
-                                             const bool all_matches)
-{
-    if (not _is_node_within_time_filter(node_iter)) {
-        return false;
-    }
-
-    CtString node_name = node_iter.get_node_name();
-    if (_s_options.accent_insensitive) {
-        node_name = str::diacritical_to_ascii(node_name);
-    }
-    CtString text_tags = node_iter.get_node_tags();
-    Glib::MatchInfo match_info;
-    if (text_tags.empty()) {
-        (void)re_pattern->match(node_name, match_info);
-    }
-    else {
-        if (_s_options.accent_insensitive) {
-            text_tags = str::diacritical_to_ascii(text_tags);
-        }
-        (void)re_pattern->match(node_name + CtConst::CHAR_SPACE + text_tags, match_info);
-    }
-
-    if (match_info.matches()) {
-        if (all_matches) {
-            int64_t node_id = node_iter.get_node_id();
-            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/);
-            const CtString line_content = CtTextIterUtil::get_first_line_content(node_iter.get_node_text_buffer());
-            _s_state.match_store->add_row(node_id,
-                                          text_tags.empty() ? node_name : node_name + "\n [" +  _("Tags") + _(": ") + text_tags + "]",
-                                          str::xml_escape(node_hier_name),
-                                          0, 0, 0/*line_num*/, line_content, CtAnchWidgType::None, 0, 0, 0);
-        }
-        if (_s_state.replace_active and not node_iter.get_node_read_only()) {
-            CtString replacer_text = _s_options.str_replace;
-            node_name = re_pattern->replace(node_name.c_str(), -1, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
-            node_iter.set_node_name(node_name);
-            node_iter.pending_edit_db_node_prop();
-        }
-        if (not all_matches) {
-            _pCtMainWin->get_tree_view().set_cursor_safe(node_iter);
-            _pCtMainWin->get_text_view().mm().grab_focus();
-        }
-        return true;
-    }
-    return false;
-}
-
-bool CtActions::_parse_node_drawing_canvases_iter(CtTreeIter& node_iter,
-                                                  Glib::RefPtr<Glib::Regex> re_pattern,
-                                                  const bool all_matches)
-{
-    if (not _is_node_within_time_filter(node_iter)) {
-        return false;
-    }
-
-    const auto& canvases = node_iter.get_drawing_canvases();
-    if (canvases.empty()) {
-        return false;
-    }
-
-    bool found = false;
-    for (const auto& canvas : canvases) {
-        CtString canvas_name{canvas.name};
-        if (_s_options.accent_insensitive) {
-            canvas_name = str::diacritical_to_ascii(canvas_name);
-        }
-        Glib::MatchInfo match_info;
-        bool name_matches = not canvas_name.empty() and re_pattern->match(canvas_name, match_info);
-
-        std::vector<CtString> matching_texts;
-        for (const auto& stroke : canvas.strokes) {
-            if (stroke.type != CtDrawingElementType::Text or stroke.textContent.empty()) {
-                continue;
-            }
-            CtString text{stroke.textContent};
-            if (_s_options.accent_insensitive) {
-                text = str::diacritical_to_ascii(text);
-            }
-            Glib::MatchInfo text_match;
-            if (re_pattern->match(text, text_match)) {
-                matching_texts.emplace_back(stroke.textContent);
-            }
-        }
-
-        if (not name_matches and matching_texts.empty()) {
-            continue;
-        }
-        found = true;
-
-        if (all_matches) {
-            int64_t node_id = node_iter.get_node_id();
-            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
-            CtString display_name = CtString("[") + _("Canvas") + ": " + canvas.name.c_str() + "]";
-            if (not matching_texts.empty()) {
-                for (const auto& txt : matching_texts) {
-                    _s_state.match_store->add_row(node_id,
-                                                  display_name,
-                                                  str::xml_escape(node_hier_name),
-                                                  0, 0, 0, txt, CtAnchWidgType::None, 0, 0, 0);
-                }
-            }
-            if (name_matches) {
-                _s_state.match_store->add_row(node_id,
-                                              display_name,
-                                              str::xml_escape(node_hier_name),
-                                              0, 0, 0, canvas_name, CtAnchWidgType::None, 0, 0, 0);
-            }
-        }
-    }
-
-    if (found and not all_matches) {
-        _pCtMainWin->get_tree_view().set_cursor_safe(node_iter);
-        _pCtMainWin->get_text_view().mm().grab_focus();
-    }
-    return found;
-}
-
-bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
-                                                 Glib::RefPtr<Glib::Regex> re_pattern,
-                                                 const bool all_matches)
-{
-    if (not _is_node_within_time_filter(node_iter)) {
-        return false;
-    }
-
-    std::list<CtAnchoredWidget*> anchWidgets = node_iter.get_anchored_widgets_fast();
-    bool found = false;
-    CtImagePng* pMatchedImage{nullptr};
-    int matchedOffset{0};
-    for (auto* pWidget : anchWidgets) {
-        if (pWidget->get_type() != CtAnchWidgType::ImagePng) continue;
-        auto* pImagePng = dynamic_cast<CtImagePng*>(pWidget);
-        if (not pImagePng) continue;
-        CtString ocrText = pImagePng->get_ocr_text();
-        if (ocrText.empty()) continue;
-        if (_s_options.accent_insensitive) {
-            ocrText = str::diacritical_to_ascii(ocrText);
-        }
-        Glib::MatchInfo match_info;
-        if (not re_pattern->match(ocrText, match_info)) continue;
-        found = true;
-        if (all_matches) {
-            int64_t node_id = node_iter.get_node_id();
-            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
-            CtString node_name = node_iter.get_node_name();
-            const CtString& fullOcrText = pImagePng->get_ocr_text();
-            do {
-                int match_start_byte{0}, match_end_byte{0};
-                match_info.fetch_pos(0, match_start_byte, match_end_byte);
-                int match_start = str::byte_pos_to_symb_pos(ocrText, match_start_byte);
-                int match_end = str::byte_pos_to_symb_pos(ocrText, match_end_byte);
-                const int ctx = 20;
-                int snipStart = std::max(0, match_start - ctx);
-                int snipEnd = std::min(static_cast<int>(fullOcrText.size()), match_end + ctx);
-                CtString snippet;
-                if (snipStart > 0) snippet += "...";
-                snippet += fullOcrText.substr(snipStart, snipEnd - snipStart);
-                if (snipEnd < static_cast<int>(fullOcrText.size())) snippet += "...";
-                _s_state.match_store->add_row(node_id,
-                                              node_name,
-                                              str::xml_escape(node_hier_name),
-                                              pWidget->getOffset(), pWidget->getOffset() + 1, 0,
-                                              CtString{"[Image OCR] "} + snippet,
-                                              CtAnchWidgType::ImagePng, 0, match_start, match_end);
-            } while (match_info.next());
-        }
-        else {
-            int match_start_byte{0}, match_end_byte{0};
-            match_info.fetch_pos(0, match_start_byte, match_end_byte);
-            int match_start = str::byte_pos_to_symb_pos(ocrText, match_start_byte);
-            int match_end = str::byte_pos_to_symb_pos(ocrText, match_end_byte);
-            pImagePng->highlight_ocr_match(match_start, match_end);
-            pMatchedImage = pImagePng;
-            matchedOffset = pWidget->getOffset();
-        }
-    }
-    if (found and not all_matches) {
-        _pCtMainWin->get_tree_view().set_cursor_safe(node_iter);
-        _pCtMainWin->get_text_view().mm().grab_focus();
-        if (pMatchedImage) {
-            auto pTextBuffer = _pCtMainWin->get_text_view().get_buffer();
-            CtTextIter anchorIt = pTextBuffer->get_iter_at_offset(matchedOffset);
-            const int highlightY = pMatchedImage->get_highlight_display_y();
-            Gdk::Rectangle iterRect;
-            _pCtMainWin->get_text_view().mm().get_iter_location(anchorIt, iterRect);
-            const int targetBufY = iterRect.get_y() + (highlightY >= 0 ? highlightY : iterRect.get_height() / 2);
-            auto vadj = _pCtMainWin->get_text_view().mm().get_vadjustment();
-            if (vadj) {
-                const double viewH = vadj->get_page_size();
-                vadj->set_value(std::max(0.0, targetBufY - viewH / 2.0));
-            }
-        }
-    }
-    return found;
-}
-
-// Returns True if pattern was found, False otherwise
-bool CtActions::_parse_node_content_iter(const CtTreeIter& tree_iter,
-                                         CtTextBufferPtr text_buffer,
-                                         Glib::RefPtr<Glib::Regex> re_pattern,
-                                         bool forward,
-                                         bool first_fromsel,
-                                         bool all_matches,
-                                         bool first_node)
-{
-    if (not _is_node_within_time_filter(tree_iter)) {
-        return false;
-    }
-
-    CtTextIter start_iter;
-    if ((first_fromsel and first_node) or (all_matches and not _s_state.all_matches_first_in_node)) {
-        start_iter = _get_inner_start_iter(text_buffer, forward, all_matches);
-    }
-    else {
-        start_iter = forward ? text_buffer->begin() : text_buffer->end();
-        if (all_matches) _s_state.all_matches_first_in_node = false;
-    }
-    bool pattern_found = _find_pattern(tree_iter, text_buffer, re_pattern, start_iter, forward, all_matches);
-
-    if (_s_state.replace_active and pattern_found)
-        _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false/*new_machine_state*/, &tree_iter);
-    return pattern_found;
-}
-
-// Get start_iter when not at beginning or end
-CtTextIter CtActions::_get_inner_start_iter(CtTextBufferPtr text_buffer,
-                                               const bool forward,
-                                               const bool all_matches)
-{
-    CtTextIter min_iter, max_iter;
-    if (all_matches and _s_state.latest_match_offsets.first >= 0 and _s_state.latest_match_offsets.second >= 0) {
-        min_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first);
-        max_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.second);
-    }
-    else if (text_buffer->get_has_selection()) {
-        text_buffer->get_selection_bounds(min_iter, max_iter);
-    }
-    else {
-        min_iter = text_buffer->get_iter_at_mark(text_buffer->get_insert());
-        max_iter = min_iter;
-    }
-    CtTextIter start_iter;
-    if (not _s_state.replace_active or _s_state.replace_subsequent) {
-        // it's a find or subsequent replace, so we want, given a selected word, to find for the subsequent one
-        if (forward)    start_iter = max_iter;
-        else            start_iter = min_iter;
-    }
-    else {
-        // it's a first replace, so we want, given a selected word, to replace starting from this one
-        if (forward)    start_iter = min_iter;
-        else            start_iter = max_iter;
-    }
-    //ctlog::debug("fw={} m={} M={} -> s={}", forward, min_iter.get_offset(), max_iter.get_offset(), start_iter.get_offset());
-    return start_iter;
-}
-
-//"""Returns True if the given node_iter is within the Time Filter"""
-bool CtActions::_is_node_within_time_filter(const CtTreeIter& node_iter)
-{
-    int64_t ts_cre = node_iter.get_node_creating_time();
-    if (_s_options.ts_cre_after.on and ts_cre < _s_options.ts_cre_after.time)
-        return false;
-    if (_s_options.ts_cre_before.on and ts_cre > _s_options.ts_cre_before.time)
-        return false;
-    int64_t ts_mod = node_iter.get_node_modification_time();
-    if (_s_options.ts_mod_after.on and ts_mod < _s_options.ts_mod_after.time)
-        return false;
-    if (_s_options.ts_mod_before.on and ts_mod > _s_options.ts_mod_before.time)
-        return false;
-    return true;
-}
-
-Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(CtString pattern)
-{
-    if (_s_options.accent_insensitive) {
-        pattern = str::diacritical_to_ascii(pattern);
-    }
-    bool temp_reg_exp{false};
-    if (not _s_options.reg_exp and 0 != *_s_options.pMultipleWordsSearchType) {
-        const std::vector<CtString> splitted = str::split(pattern, " ", true/*compress*/);
-        if (splitted.size() > 1u) {
-            temp_reg_exp = true;
-            pattern.clear();
-            if (1 == *_s_options.pMultipleWordsSearchType) {
-                // 1 = disregard order = AND -> (?=.*Word1)(?=.*Word2).*
-                for (const CtString& element : splitted) {
-                    pattern += "(?=.*" + Glib::Regex::escape_string(element) + ")";
-                }
-                pattern += ".*";
-            }
-            else {
-                // 2 = match any = OR -> .*(Word1|Word2).*
-                pattern += ".*(";
-                bool first_loop{true};
-                for (const CtString& element : splitted) {
-                    if (first_loop) { first_loop = false; }
-                    else { pattern += "|"; }
-                    pattern += Glib::Regex::escape_string(element);
-                }
-                pattern += ").*";
-            }
-            ctlog::debug("auto reg_exp {}", pattern.c_str());
-        }
-    }
-    if (not _s_options.reg_exp and not temp_reg_exp) { // NOT REGULAR EXPRESSION
-        pattern = Glib::Regex::escape_string(pattern);     // backslashes all non alphanum chars => to not spoil re
-        if (_s_options.whole_word)      // WHOLE WORD
-            pattern = "\\b" + pattern + "\\b";
-        else if (_s_options.start_word) // START WORD
-            pattern = "\\b" + pattern;
-    }
-    try {
-        if (_s_options.match_case)
-            return Glib::Regex::create(CtString{"(?m)"} + pattern);
-        else
-            return Glib::Regex::create(CtString{"(?mi)"} + pattern);
-    }
-    catch (Glib::RegexError& e) {
-        CtDialogs::error_dialog(str::xml_escape(e.what()), *_pCtMainWin);
-        return Glib::RefPtr<Glib::Regex>();
-    }
-}
-
-bool CtActions::_find_pattern(CtTreeIter tree_iter,
-                              CtTextBufferPtr text_buffer,
-                              Glib::RefPtr<Glib::Regex> re_pattern,
-                              CtTextIter start_iter,
-                              bool forward,
-                              bool all_matches)
-{
-    // CtTextBuffer uses symbols positions
-    // Glib::Regex uses byte positions
-    CtString text = text_buffer->get_text();
-    if (_s_options.accent_insensitive) {
-        text = str::diacritical_to_ascii(text);
-    }
-
-    const int64_t node_id = tree_iter.get_node_id();
-    const int start_offset = start_iter.get_offset();
-    const int num_objs_before_start = _get_num_objs_before_offset(text_buffer, start_offset);
-    const int position_fw_start_or_bw_end = str::symb_pos_to_byte_pos(text, std::max(0, start_offset - num_objs_before_start));
-    std::pair<int, int> match_offsets{-1, -1};
-    if (forward) {
-        Glib::MatchInfo match_info;
-        (void)re_pattern->match(text, position_fw_start_or_bw_end, match_info);
-        while (match_info.matches()) {
-            std::pair<int,int> curr_pair;
-            match_info.fetch_pos(0, curr_pair.first, curr_pair.second);
-            if (curr_pair.first >= _s_state.latest_node_offset_match_end or
-                node_id != _s_state.latest_node_offset_node_id)
-            {
-                match_offsets = curr_pair;
-                _s_state.latest_node_offset_match_start = match_offsets.first;
-                _s_state.latest_node_offset_match_end = match_offsets.second;
-                break;
-            }
-            match_info.next();
-        }
-    }
-    else {
-        Glib::MatchInfo match_info;
-        (void)re_pattern->match(text, position_fw_start_or_bw_end, 0/*start_position*/, match_info);
-        std::deque<std::pair<int,int>> match_deque;
-        while (match_info.matches()) {
-            std::pair<int,int> curr_pair;
-            match_info.fetch_pos(0, curr_pair.first, curr_pair.second);
-            match_deque.push_front(curr_pair);
-            match_info.next();
-        }
-        for (const auto& curr_pair : match_deque) {
-            if (curr_pair.second <= _s_state.latest_node_offset_match_start or
-                node_id != _s_state.latest_node_offset_node_id)
-            {
-                match_offsets = curr_pair;
-                _s_state.latest_node_offset_match_start = match_offsets.first;
-                _s_state.latest_node_offset_match_end = match_offsets.second;
-                break;
-            }
-        }
-    }
-    _s_state.latest_node_offset_node_id = node_id;
-    if (match_offsets.first != -1) {
-        match_offsets.first = str::byte_pos_to_symb_pos(text, match_offsets.first);
-        match_offsets.second = str::byte_pos_to_symb_pos(text, match_offsets.second);
-    }
-    CtAnchMatchList anchMatchList;
-    int obj_search_start_offs = start_iter.get_offset();
-    int obj_search_end_offs = match_offsets.first != -1 ? match_offsets.first : (forward ? text_buffer->end().get_offset() : 0);
-    if (not forward) {
-        std::swap(obj_search_start_offs, obj_search_end_offs);
-    }
-    if (tree_iter.get_node_is_rich_text() and
-        _check_pattern_in_object_between(tree_iter,
-                                         re_pattern,
-                                         obj_search_start_offs,
-                                         obj_search_end_offs,
-                                         forward,
-                                         all_matches,
-                                         anchMatchList))
-    {
-        // find_iter_anchlist_idx is always 0 for all_matches, changes only in iterative find
-        if (not all_matches) {
-            if (0u == _s_state.find_iter_anchlist_size) {
-                // first iteration in anch match list
-                _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
-            }
-            else if (anchMatchList.size() != _s_state.find_iter_anchlist_size) {
-                ctlog::debug("?? find_iter_anchlist_size {}->{}", _s_state.find_iter_anchlist_size, anchMatchList.size());
-                _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
-            }
-            else if (_s_state.find_iter_anchlist_idx >= anchMatchList.size()) {
-                ctlog::debug("?? after anchMatchList of {}", anchMatchList.size());
-                _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
-            }
-            if (not forward and _s_state.find_back_exclude_obj_offs_zero) {
-                anchMatchList.clear();
-                _s_state.find_iter_anchlist_size = 0u;
-                _s_state.find_back_exclude_obj_offs_zero = false;
-                ctlog::debug("find_back_exclude_obj_offs_zero");
-                return false;
-            }
-            _s_state.find_iter_anchlist_size = anchMatchList.size();
-            ctlog::debug("anchMatchList {}->{} {}/{}",
-                obj_search_start_offs, obj_search_end_offs,
-                _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
-        }
-        match_offsets.first = anchMatchList[0]->start_offset;
-        match_offsets.second = match_offsets.first + 1;
-    }
-    else {
-        if (not all_matches) {
-            if (0u != _s_state.find_iter_anchlist_size) {
-                _s_state.find_iter_anchlist_size = 0u;
-            }
-        }
-    }
-    if (match_offsets.first == -1) return false;
-
-    // match found!
-    const int num_objs = _get_num_objs_before_offset(text_buffer, match_offsets.first);
-    if (0u == anchMatchList.size()) {
-        _s_state.latest_match_offsets.first = match_offsets.first + num_objs;
-        _s_state.latest_match_offsets.second = match_offsets.second + num_objs;
-    }
-    else {
-        // the match offset comes from the anchored widget
-        _s_state.latest_match_offsets.first = match_offsets.first;
-        _s_state.latest_match_offsets.second = match_offsets.second;
-        _s_state.latest_node_offset_match_start = match_offsets.first - num_objs;
-        _s_state.latest_node_offset_match_end = match_offsets.second - num_objs;
-    }
-    auto f_match_replace_link = [this, &tree_iter, &re_pattern](CtTextBufferPtr pTextBuffer,
-                                                                const int textIterOffset,
-                                                                const int startOffset,
-                                                                int& endOffset)->bool{
-        if (tree_iter.get_node_read_only()) return false;
-        CtTextIter textIter = pTextBuffer->get_iter_at_offset(textIterOffset);
-        if (not textIter) {
-            ctlog::warn("!! f_match_replace_link unexp no TextIter offset {}", textIterOffset);
-            return false;
-        }
-        CtString tag_property = CtMiscUtil::link_check_around_cursor(pTextBuffer, textIter);
-        if (tag_property.empty()) {
-            ctlog::warn("!! f_match_replace_link unexp no link_check_around_cursor offset {}", textIterOffset);
-            return false;
-        }
-        CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(tag_property);
-        if (CtLinkType::None == link_entry.type) {
-            ctlog::warn("!! f_match_replace_link unexp CtLinkType::None tag_property '{}'", tag_property.c_str());
-            return false;
-        }
-        CtString text_searchable = link_entry.get_target_searchable();
-        const CtString pre_text = text_searchable.substr(0, startOffset);
-        const CtString origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
-        const CtString post_text = text_searchable.substr(endOffset);
-        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
-        // use re_pattern->replace for the cases with \n, maybe it even helps with groups
-        if (_s_options.reg_exp) {
-            replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
-        }
-        const CtString out_text_searchable = pre_text + replacer_text + post_text;
-        link_entry.set_target_searchable(out_text_searchable);
-        const CtString property_value = CtMiscUtil::get_link_property_from_entry(link_entry);
-        _pCtMainWin->get_ct_actions()->apply_tag(CtConst::TAG_LINK, property_value);
-        endOffset = startOffset + replacer_text.size();
-        _s_state.replace_subsequent = true;
-        tree_iter.pending_edit_db_node_buff();
-        return true;
-    };
-    auto f_match_replace_image_png = [this, &tree_iter, &re_pattern](CtImagePng* pImagePng,
-                                                                     const int startOffset,
-                                                                     int& endOffset)->bool{
-        if (tree_iter.get_node_read_only()) return false;
-        CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(pImagePng->get_link());
-        CtString text_searchable = link_entry.get_target_searchable();
-        const CtString pre_text = text_searchable.substr(0, startOffset);
-        const CtString origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
-        const CtString post_text = text_searchable.substr(endOffset);
-        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
-        // use re_pattern->replace for the cases with \n, maybe it even helps with groups
-        if (_s_options.reg_exp) {
-            replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
-        }
-        const CtString out_text_searchable = pre_text + replacer_text + post_text;
-        link_entry.set_target_searchable(out_text_searchable);
-        pImagePng->set_link(CtMiscUtil::get_link_property_from_entry(link_entry));
-        endOffset = startOffset + replacer_text.size();
-        _s_state.replace_subsequent = true;
-        tree_iter.pending_edit_db_node_buff();
-        return true;
-    };
-    auto f_match_replace_light_table = [this, &tree_iter, &re_pattern](CtTableLight* pTableLight,
-                                                                       const int cellIdx,
-                                                                       const int startOffset,
-                                                                       int& endOffset)->bool{
-        if (tree_iter.get_node_read_only()) return false;
-        const std::pair<size_t, size_t> rowIdxColIdx = pTableLight->get_row_idx_col_idx(cellIdx);
-        const CtString in_cell_text = pTableLight->get_cell_text(rowIdxColIdx.first, rowIdxColIdx.second);
-        const CtString pre_text = in_cell_text.substr(0, startOffset);
-        const CtString origin_text = in_cell_text.substr(startOffset, endOffset - startOffset);
-        const CtString post_text = in_cell_text.substr(endOffset);
-        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
-        // use re_pattern->replace for the cases with \n, maybe it even helps with groups
-        if (_s_options.reg_exp) {
-            replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
-        }
-        const CtString out_cell_text = pre_text + replacer_text + post_text;
-        pTableLight->set_cell_text(rowIdxColIdx.first, rowIdxColIdx.second, out_cell_text);
-        endOffset = startOffset + replacer_text.size();
-        _s_state.replace_subsequent = true;
-        tree_iter.pending_edit_db_node_buff();
-        return true;
-    };
-    auto f_match_replace_text_buffer = [this, &tree_iter, &re_pattern](CtTextBufferPtr pTextBuffer,
-                                                                       const int startOffset,
-                                                                       int& endOffset)->bool{
-        if (tree_iter.get_node_read_only()) return false;
-        CtTextIter sel_start = pTextBuffer->get_iter_at_offset(startOffset);
-        CtTextIter sel_end = pTextBuffer->get_iter_at_offset(endOffset);
-        CtString origin_text = sel_start.get_text(sel_end);
-        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
-        // use re_pattern->replace for the cases with \n, maybe it even helps with groups
-        if (_s_options.reg_exp) {
-            replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
-        }
-        // Collect unique CherryTree formatting tags from the matched range before erasing
-        auto f_is_ct_tag = [](const CtString& name)->bool{
-            return str::startswith(name, CtConst::TAG_WEIGHT_PREFIX)
-                or str::startswith(name, CtConst::TAG_FOREGROUND_PREFIX)
-                or str::startswith(name, CtConst::TAG_BACKGROUND_PREFIX)
-                or str::startswith(name, CtConst::TAG_STYLE_PREFIX)
-                or str::startswith(name, CtConst::TAG_UNDERLINE_PREFIX)
-                or str::startswith(name, CtConst::TAG_STRIKETHROUGH_PREFIX)
-                or str::startswith(name, CtConst::TAG_INDENT_PREFIX)
-                or str::startswith(name, CtConst::TAG_SCALE_PREFIX)
-                or str::startswith(name, CtConst::TAG_INVISIBLE_PREFIX)
-                or str::startswith(name, CtConst::TAG_JUSTIFICATION_PREFIX)
-                or str::startswith(name, CtConst::TAG_LINK_PREFIX)
-                or str::startswith(name, CtConst::TAG_FAMILY_PREFIX);
-        };
-        std::vector<CtTextTagPtr> range_tags;
-        {
-            CtTextIter it = pTextBuffer->get_iter_at_offset(startOffset);
-            const CtTextIter end_it = pTextBuffer->get_iter_at_offset(endOffset);
-            while (it.compare(end_it) < 0) {
-                for (const auto& tag : it.get_tags()) {
-                    if (not f_is_ct_tag(tag->property_name())) continue;
-                    bool already_present{false};
-                    for (const auto& existing : range_tags) {
-                        if (existing.get() == tag.get()) { already_present = true; break; }
-                    }
-                    if (not already_present) range_tags.push_back(tag);
-                }
-                if (not it.forward_char()) break;
-            }
-        }
-        pTextBuffer->erase(sel_start, sel_end);
-        pTextBuffer->insert(pTextBuffer->get_iter_at_offset(startOffset), replacer_text);
-        // Re-apply preserved tags to the replacement text
-        if (not range_tags.empty() and replacer_text.size() > 0u) {
-            CtTextIter new_start = pTextBuffer->get_iter_at_offset(startOffset);
-            CtTextIter new_end = pTextBuffer->get_iter_at_offset(startOffset + (int)replacer_text.size());
-            for (const auto& tag : range_tags) {
-                pTextBuffer->apply_tag(tag, new_start, new_end);
-            }
-        }
-        endOffset = startOffset + replacer_text.size();
-        _s_state.replace_subsequent = true;
-        tree_iter.pending_edit_db_node_buff();
-        return true;
-    };
-    if (all_matches) {
-        const int64_t node_id = tree_iter.get_node_id();
-        const CtString node_name = tree_iter.get_node_name();
-        const std::string node_hier_name = CtMiscUtil::get_node_hierarchical_name(tree_iter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/);
-        const CtString esc_node_hier_name = str::xml_escape(node_hier_name);
-        const CtString text_tags = tree_iter.get_node_tags();
-        const CtString node_name_w_tags = text_tags.empty() ? node_name : node_name + "\n [" +  _("Tags") + _(": ") + text_tags + "]";
-        if (0u == anchMatchList.size()) {
-            const int line_num = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first).get_line()/*0-based indexing*/ + 1;
-            const CtString line_content = CtTextIterUtil::get_line_content(text_buffer, _s_state.latest_match_offsets.second);
-            if (_s_state.replace_active) {
-                if (not f_match_replace_text_buffer(text_buffer,
-                                                    _s_state.latest_match_offsets.first,
-                                                    _s_state.latest_match_offsets.second))
-                {
-                    return false;
-                }
-            }
-            (void)_s_state.match_store->add_row(node_id,
-                                                node_name_w_tags,
-                                                esc_node_hier_name,
-                                                _s_state.latest_match_offsets.first,
-                                                _s_state.latest_match_offsets.second,
-                                                line_num,
-                                                line_content,
-                                                CtAnchWidgType::None, 0, 0, 0);
-        }
-        else {
-            int last_obj_offs{0};
-            size_t last_cell_idx{0u};
-            int accumulated_delta_offs{0};
-            for (std::shared_ptr<CtAnchMatch>& pAnchMatch : anchMatchList) {
-                _s_state.latest_match_offsets.first = pAnchMatch->start_offset;
-                _s_state.latest_match_offsets.second = _s_state.latest_match_offsets.first + 1;
-                const int line_num = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first).get_line()/*0-based indexing*/ + 1;
-                if ( _s_state.replace_active and
-                     ( CtAnchWidgType::CodeBox == pAnchMatch->anch_type or
-                       CtAnchWidgType::TableHeavy == pAnchMatch->anch_type or
-                       CtAnchWidgType::TableLight == pAnchMatch->anch_type or
-                       CtAnchWidgType::TableRich == pAnchMatch->anch_type or
-                       CtAnchWidgType::ImagePng == pAnchMatch->anch_type or
-                       CtAnchWidgType::Link == pAnchMatch->anch_type ) )
-                {
-                    if ( last_obj_offs == pAnchMatch->start_offset and
-                         last_cell_idx == pAnchMatch->anch_cell_idx )
-                    {
-                        // we have a subsequent replace in the same cell, we need to apply the accumulated delta
-                        pAnchMatch->anch_offs_start += accumulated_delta_offs;
-                        pAnchMatch->anch_offs_end += accumulated_delta_offs;
-                    }
-                    else {
-                        last_obj_offs = pAnchMatch->start_offset;
-                        last_cell_idx = pAnchMatch->anch_cell_idx;
-                        accumulated_delta_offs = 0;
-                    }
-                    if (CtAnchWidgType::CodeBox == pAnchMatch->anch_type) {
-                        if (auto pCodebox = dynamic_cast<CtCodebox*>(pAnchMatch->pAnchWidg)) {
-                            const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                            if (not f_match_replace_text_buffer(pCodebox->get_text_view().get_buffer(),
-                                                                pAnchMatch->anch_offs_start,
-                                                                pAnchMatch->anch_offs_end))
-                            {
-                                return false;
-                            }
-                            accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                        }
-                        else {
-                            ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
-                        }
-                    }
-                    else if (CtAnchWidgType::TableHeavy == pAnchMatch->anch_type) {
-                        if (auto pTable = dynamic_cast<CtTableHeavy*>(pAnchMatch->pAnchWidg)) {
-                            const std::pair<size_t, size_t> rowIdxColIdx = pTable->get_row_idx_col_idx(pAnchMatch->anch_cell_idx);
-                            const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                            if (not f_match_replace_text_buffer(pTable->get_buffer(rowIdxColIdx.first, rowIdxColIdx.second),
-                                                                pAnchMatch->anch_offs_start,
-                                                                pAnchMatch->anch_offs_end))
-                            {
-                                return false;
-                            }
-                            accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                        }
-                        else {
-                            ctlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
-                        }
-                    }
-                    else if (CtAnchWidgType::TableLight == pAnchMatch->anch_type) {
-                        if (auto pTable = dynamic_cast<CtTableLight*>(pAnchMatch->pAnchWidg)) {
-                            const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                            if (not f_match_replace_light_table(pTable,
-                                                                pAnchMatch->anch_cell_idx,
-                                                                pAnchMatch->anch_offs_start,
-                                                                pAnchMatch->anch_offs_end))
-                            {
-                                return false;
-                            }
-                            accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                        }
-                        else {
-                            ctlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
-                        }
-                    }
-                    else if (CtAnchWidgType::TableRich == pAnchMatch->anch_type) {
-                        if (auto pTable = dynamic_cast<CtTableRich*>(pAnchMatch->pAnchWidg)) {
-                            const std::pair<size_t, size_t> rowIdxColIdx = pTable->get_row_idx_col_idx(pAnchMatch->anch_cell_idx);
-                            const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                            if (not f_match_replace_text_buffer(pTable->get_buffer(rowIdxColIdx.first, rowIdxColIdx.second),
-                                                                pAnchMatch->anch_offs_start,
-                                                                pAnchMatch->anch_offs_end))
-                            {
-                                return false;
-                            }
-                            accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                        }
-                        else {
-                            ctlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
-                        }
-                    }
-                    else if (CtAnchWidgType::ImagePng == pAnchMatch->anch_type) {
-                        if (auto pImagePng = dynamic_cast<CtImagePng*>(pAnchMatch->pAnchWidg)) {
-                            const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                            if (not f_match_replace_image_png(pImagePng,
-                                                              pAnchMatch->anch_offs_start,
-                                                              pAnchMatch->anch_offs_end))
-                            {
-                                return false;
-                            }
-                            accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                        }
-                        else {
-                            ctlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
-                        }
-                    }
-                    else if (CtAnchWidgType::Link == pAnchMatch->anch_type) {
-                        // we cannot rely on pAnchMatch->pAnchWidg as that is immediately freed
-                        const int prev_anch_offs_end = pAnchMatch->anch_offs_end;
-                        if (not f_match_replace_link(text_buffer,
-                                                     pAnchMatch->start_offset,
-                                                     pAnchMatch->anch_offs_start,
-                                                     pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                        accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
-                    }
-                }
-                const CtString line_content = pAnchMatch->line_content.size() <= CtTextIterUtil::LINE_CONTENT_LIMIT ?
-                    pAnchMatch->line_content : pAnchMatch->line_content.substr(0u, CtTextIterUtil::LINE_CONTENT_LIMIT) + "...";
-                (void)_s_state.match_store->add_row(node_id,
-                                                    node_name_w_tags,
-                                                    esc_node_hier_name,
-                                                    _s_state.latest_match_offsets.first,
-                                                    _s_state.latest_match_offsets.second,
-                                                    line_num,
-                                                    line_content,
-                                                    pAnchMatch->anch_type,
-                                                    pAnchMatch->anch_cell_idx,
-                                                    pAnchMatch->anch_offs_start,
-                                                    pAnchMatch->anch_offs_end);
-            }
-        }
-    }
-    else {
-        CtTreeIter curr_tree_iter = _pCtMainWin->curr_tree_iter();
-        if (not curr_tree_iter or curr_tree_iter.get_node_id() != tree_iter.get_node_id()) {
-            _pCtMainWin->get_tree_view().set_cursor_safe(tree_iter);
-        }
-        CtTextView& ct_text_view = _pCtMainWin->get_text_view();
-        ct_text_view.set_selection_at_offset_n_delta(_s_state.latest_match_offsets.first, match_offsets.second - match_offsets.first);
-        if (anchMatchList.size() > 0u) {
-            auto& pAnchMatch = anchMatchList[_s_state.find_iter_anchlist_idx];
-            if (pAnchMatch->anch_type != CtAnchWidgType::ImagePng) {
-                ct_text_view.mm().scroll_to(text_buffer->get_insert(), CtTextView::TEXT_SCROLL_MARGIN);
-            }
-        }
-        else {
-            ct_text_view.mm().scroll_to(text_buffer->get_insert(), CtTextView::TEXT_SCROLL_MARGIN);
-        }
-        if (anchMatchList.size() > 0u) {
-            auto& pAnchMatch = anchMatchList[_s_state.find_iter_anchlist_idx];
-            if (_s_state.replace_active) {
-                if (CtAnchWidgType::CodeBox == pAnchMatch->anch_type) {
-                    if (CtCodebox* pCodebox = dynamic_cast<CtCodebox*>(pAnchMatch->pAnchWidg)) {
-                        if (not f_match_replace_text_buffer(pCodebox->get_text_view().get_buffer(),
-                                                            pAnchMatch->anch_offs_start,
-                                                            pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                    }
-                    else {
-                        ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
-                    }
-                }
-                else if (CtAnchWidgType::TableHeavy == pAnchMatch->anch_type) {
-                    if (auto pTable = dynamic_cast<CtTableHeavy*>(pAnchMatch->pAnchWidg)) {
-                        const std::pair<size_t, size_t> rowIdxColIdx = pTable->get_row_idx_col_idx(pAnchMatch->anch_cell_idx);
-                        if (not f_match_replace_text_buffer(pTable->get_buffer(rowIdxColIdx.first, rowIdxColIdx.second),
-                                                            pAnchMatch->anch_offs_start,
-                                                            pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                    }
-                    else {
-                        ctlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
-                    }
-                }
-                else if (CtAnchWidgType::TableLight == pAnchMatch->anch_type) {
-                    if (auto pTable = dynamic_cast<CtTableLight*>(pAnchMatch->pAnchWidg)) {
-                        if (not f_match_replace_light_table(pTable,
-                                                            pAnchMatch->anch_cell_idx,
-                                                            pAnchMatch->anch_offs_start,
-                                                            pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                    }
-                    else {
-                        ctlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
-                    }
-                }
-                else if (CtAnchWidgType::TableRich == pAnchMatch->anch_type) {
-                    if (auto pTable = dynamic_cast<CtTableRich*>(pAnchMatch->pAnchWidg)) {
-                        const std::pair<size_t, size_t> rowIdxColIdx = pTable->get_row_idx_col_idx(pAnchMatch->anch_cell_idx);
-                        if (not f_match_replace_text_buffer(pTable->get_buffer(rowIdxColIdx.first, rowIdxColIdx.second),
-                                                            pAnchMatch->anch_offs_start,
-                                                            pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                    }
-                    else {
-                        ctlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
-                    }
-                }
-                else if (CtAnchWidgType::ImagePng == pAnchMatch->anch_type) {
-                    if (auto pImagePng = dynamic_cast<CtImagePng*>(pAnchMatch->pAnchWidg)) {
-                        if (not f_match_replace_image_png(pImagePng,
-                                                          pAnchMatch->anch_offs_start,
-                                                          pAnchMatch->anch_offs_end))
-                        {
-                            return false;
-                        }
-                    }
-                    else {
-                        ctlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
-                    }
-                }
-                else if (CtAnchWidgType::Link == pAnchMatch->anch_type) {
-                    // we cannot rely on pAnchMatch->pAnchWidg as that is immediately freed
-                    if (not f_match_replace_link(text_buffer,
-                                                 pAnchMatch->start_offset,
-                                                 pAnchMatch->anch_offs_start,
-                                                 pAnchMatch->anch_offs_end))
-                    {
-                        return false;
-                    }
-                }
-            }
-            CtActions::find_match_in_obj_focus(_s_state.latest_match_offsets.first,
-                                               text_buffer,
-                                               _pCtMainWin,
-                                               tree_iter,
-                                               pAnchMatch->anch_type,
-                                               pAnchMatch->anch_cell_idx,
-                                               pAnchMatch->anch_offs_start,
-                                               pAnchMatch->anch_offs_end);
-        }
-        else if (_s_state.replace_active) {
-            if (not f_match_replace_text_buffer(text_buffer,
-                                                _s_state.latest_match_offsets.first,
-                                                _s_state.latest_match_offsets.second))
-            {
-                return false;
-            }
-            ct_text_view.set_selection_at_offset_n_delta(_s_state.latest_match_offsets.first,
-                _s_state.latest_match_offsets.second - _s_state.latest_match_offsets.first);
-        }
-    }
-    return true;
-}
-
-/*static*/void CtActions::find_match_in_obj_focus(const int obj_offset,
-                                                  CtTextBufferPtr pTextBuffer,
-                                                  CtMainWin* pCtMainWin,
-                                                  const CtTreeIter& tree_iter,
-                                                  const CtAnchWidgType anch_type,
-                                                  const size_t anch_cell_idx,
-                                                  const int anch_offs_start,
-                                                  const int anch_offs_end)
-{
-    //ctlog::debug("{} obj={} cell={} {}->{}", __FUNCTION__, obj_offset, anch_cell_idx, anch_offs_start, anch_offs_end);
-    for (auto* pWidget : tree_iter.get_anchored_widgets_fast()) {
-        if (pWidget->get_type() == CtAnchWidgType::ImagePng) {
-            if (auto* pImg = dynamic_cast<CtImagePng*>(pWidget)) {
-                pImg->clear_ocr_highlight();
-            }
-        }
-    }
-    CtTextIter anchor_iter = pTextBuffer->get_iter_at_offset(obj_offset);
-    if (CtAnchWidgType::Link == anch_type) {
-        std::optional<CtString> tag_name = CtTextIterUtil::iter_get_tag_startingwith(anchor_iter, CtConst::TAG_LINK_PREFIX);
-        if (tag_name.has_value()) {
-            CtTextTagPtr pTextTag = pCtMainWin->get_text_tag_table()->lookup(tag_name.value());
-            CtTextIter textIterEndTmp{anchor_iter};
-            (void)textIterEndTmp.forward_to_tag_toggle(pTextTag);
-            CtTextIter textIterStartTmp{anchor_iter};
-            (void)textIterStartTmp.backward_to_tag_toggle(pTextTag);
-            const int start_offset = textIterStartTmp.get_offset();
-            const int end_offset = textIterEndTmp.get_offset();
-            pCtMainWin->get_text_view().set_selection_at_offset_n_delta(start_offset, end_offset - start_offset, pTextBuffer);
-        }
-        else {
-            ctlog::debug("? {} !tag_name", __FUNCTION__);
-        }
+    if (CtFindState::Type::None == _findState.type) {
+        CtDialogs::warning_dialog(_("No Previous Search Was Performed During This Session."), *_pCtMainWin);
         return;
     }
-    CtChildAnchorPtr pChildAnchor = anchor_iter.get_child_anchor();
-    if (pChildAnchor) {
-        CtAnchoredWidget* pCtAnchoredWidget = tree_iter.get_anchored_widget(pChildAnchor);
-        if (pCtAnchoredWidget) {
-            switch (anch_type) {
-                case CtAnchWidgType::CodeBox: {
-                    if (auto pCodebox = dynamic_cast<CtCodebox*>(pCtAnchoredWidget)) {
-                        pCodebox->get_text_view().set_selection_at_offset_n_delta(anch_offs_start,
-                            anch_offs_end - anch_offs_start);
-                    }
-                    else {
-                        ctlog::debug("? {} !pCodebox", __FUNCTION__);
-                    }
-                } break;
-                case CtAnchWidgType::TableHeavy: [[fallthrough]];
-                case CtAnchWidgType::TableLight: [[fallthrough]];
-                case CtAnchWidgType::TableRich: {
-                    if (auto pTable = dynamic_cast<CtTableCommon*>(pCtAnchoredWidget)) {
-                        const size_t num_columns = pTable->get_num_columns();
-                        const size_t rowIdx = anch_cell_idx / num_columns;
-                        const size_t colIdx = anch_cell_idx % num_columns;
-                        pTable->set_current_row_column(rowIdx, colIdx);
-                        pTable->grab_focus();
-                        pTable->set_selection_at_offset_n_delta(anch_offs_start,
-                            anch_offs_end - anch_offs_start);
-                    }
-                    else {
-                        ctlog::debug("? {} !pTable", __FUNCTION__);
-                    }
-                } break;
-                case CtAnchWidgType::ImagePng: {
-                    if (auto pImagePng = dynamic_cast<CtImagePng*>(pCtAnchoredWidget)) {
-                        pImagePng->highlight_ocr_match(anch_offs_start, anch_offs_end);
-                        const int highlightY = pImagePng->get_highlight_display_y();
-                        Gdk::Rectangle iterRect;
-                        pCtMainWin->get_text_view().mm().get_iter_location(anchor_iter, iterRect);
-                        const int targetBufY = iterRect.get_y() + (highlightY >= 0 ? highlightY : iterRect.get_height() / 2);
-                        auto vadj = pCtMainWin->get_text_view().mm().get_vadjustment();
-                        if (vadj) {
-                            const double viewH = vadj->get_page_size();
-                            vadj->set_value(std::max(0.0, targetBufY - viewH / 2.0));
-                        }
-                    }
-                } break;
-                default: break;
-            }
+    find_step(false/*backwards*/);
+}
+
+void CtActions::find_back()
+{
+    if (CtFindState::Type::None == _findState.type) find_again();
+    else find_step(true/*backwards*/);
+}
+
+void CtActions::replace_again()
+{
+    if (CtFindState::Type::None == _findState.type) find_again();
+    else replace_step();
+}
+
+void CtActions::find_allmatchesdialog_restore()
+{
+    CtDialogs::match_dialog(_pCtMainWin, _findState);
+}
+
+// ---- The search
+
+std::optional<CtFinder> CtActions::_find_make_finder()
+{
+    try {
+        return CtFinder{_findOptions, _findOptions.str_find};
+    }
+    catch (const CtError& e) {
+        CtDialogs::error_dialog(CtString{_("Regular Expression")} + ": " + e.what(), *_pCtMainWin);
+        return std::nullopt;
+    }
+}
+
+void CtActions::find_start()
+{
+    if (not _is_there_selected_node_or_error()) return;
+    const std::optional<CtFinder> finder = _find_make_finder();
+    if (not finder) return;
+    _findState.last.reset();
+    _findState.rangeRoot = _findOptions.only_sel_n_subnodes and CtFindState::Type::MultipleNodes == _findState.type ?
+                           _pCtMainWin->curr_tree_iter().get_node_id() : 0;
+    if (0 == _findOptions.all_firstsel_firstall) {
+        _find_all(*finder);
+        return;
+    }
+    const bool found = _find_next(*finder, not _findOptions.direction_fw, 2 == _findOptions.all_firstsel_firstall, _findState.replace);
+    if (not found) {
+        _find_nothing();
+        return;
+    }
+    if (_findState.replace) (void)_find_replace_last(*finder);
+    if (_findOptions.iterative_dialog) CtDialogs::iterated_find_dialog(_pCtMainWin, _findState);
+}
+
+void CtActions::find_step(const bool backwards)
+{
+    if (not _is_there_selected_node_or_error()) return;
+    if (const std::optional<CtFinder> finder = _find_make_finder()) {
+        if (not _find_next(*finder, backwards == _findOptions.direction_fw, false/*from_ends*/, false/*use_selection*/)) _find_nothing();
+    }
+}
+
+void CtActions::replace_step()
+{
+    if (not _is_there_selected_node_or_error()) return;
+    const std::optional<CtFinder> finder = _find_make_finder();
+    if (not finder) return;
+    const auto [start, end] = selection_of(_active_view().get_buffer());
+    const bool lastIsShown = _findState.last and not _findState.lastIsReplaced and
+                             _findState.last->node_id == _pCtMainWin->curr_tree_iter().get_node_id() and
+                             _findState.pLastBuffer == _active_view().get_buffer().get() and
+                             _findState.lastSelection == std::make_pair(start, end);
+    if (not lastIsShown and not _find_next(*finder, not _findOptions.direction_fw, false/*from_ends*/, false/*use_selection*/)) {
+        _find_nothing();
+        return;
+    }
+    (void)_find_replace_last(*finder);
+}
+
+void CtActions::_find_nothing()
+{
+    CtDialogs::no_matches_dialog(_pCtMainWin, _findState, _findOptions.str_find);
+}
+
+// The nodes to search, in the order of the tree
+std::vector<CtTreeIter> CtActions::_find_nodes()
+{
+    _findState.skippedLocked = false;
+    _findState.skippedExcluded = false;
+    _findState.skippedReadOnly = false;
+    std::vector<CtTreeIter> nodes;
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    if (CtFindState::Type::SingleNode == _findState.type) {
+        if (not _pCtMainWin->get_protected_areas().is_locked(currIter.get_node_id())) nodes.push_back(currIter);
+        else _findState.skippedLocked = true;
+        return nodes;
+    }
+    const auto f_in_time = [this](const CtTreeIter& iter) {
+        const int64_t created = iter.get_node_creating_time();
+        const int64_t modified = iter.get_node_modification_time();
+        return (not _findOptions.ts_cre_after.on or created >= _findOptions.ts_cre_after.time) and
+               (not _findOptions.ts_cre_before.on or created <= _findOptions.ts_cre_before.time) and
+               (not _findOptions.ts_mod_after.on or modified >= _findOptions.ts_mod_after.time) and
+               (not _findOptions.ts_mod_before.on or modified <= _findOptions.ts_mod_before.time);
+    };
+    const std::function<void(const CtTreeIter&)> f_add = [&](const CtTreeIter& iter) {
+        // A locked area has nothing below it in the tree
+        if (_pCtMainWin->get_protected_areas().is_locked(iter.get_node_id())) {
+            _findState.skippedLocked = true;
+            return;
         }
-        else {
-            ctlog::debug("? {} !pCtAnchoredWidget", __FUNCTION__);
+        if (iter.get_node_is_excluded_from_search() and not _findOptions.override_exclusions) _findState.skippedExcluded = true;
+        else if (f_in_time(iter)) nodes.push_back(iter);
+        if (iter.get_node_children_are_excluded_from_search() and not _findOptions.override_exclusions) {
+            if (iter.first_child()) _findState.skippedExcluded = true;
+            return;
+        }
+        for (CtTreeIter child = iter.first_child(); child; ++child) f_add(child);
+    };
+    CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
+    if (const CtTreeIter root = _findState.rangeRoot > 0 ? treeStore.get_node_from_node_id(_findState.rangeRoot) : CtTreeIter{}) f_add(root);
+    else for (CtTreeIter iter = treeStore.get_ct_iter_first(); iter; ++iter) f_add(iter);
+    return nodes;
+}
+
+std::vector<CtFindMatch> CtActions::_find_in_node(const CtTreeIter& treeIter, const CtFinder& finder)
+{
+    std::vector<CtFindMatch> matches;
+    const bool several = CtFindState::Type::MultipleNodes == _findState.type;
+    CtFinder::Where where;
+    where.content = not several or _findOptions.node_content;
+    where.link_targets = where.content and (not _findState.replace or _findOptions.replace_in_link_targets);
+    where.image_texts = several and not _findState.replace and _findOptions.text_in_images;
+    if (where.content or where.image_texts) {
+        const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
+        if (not pBuffer) throw CtError{str::format(_("Failed to retrieve the content of the node '%s'"), treeIter.get_node_name())};
+        matches = finder.in_content(buildContentFromBuffer(pBuffer), where);
+    }
+    // These come after the page
+    const auto f_add = [&matches](const CtFindMatch::Kind kind, const int start, const CtString& line) {
+        CtFindMatch match;
+        match.kind = kind;
+        match.start = match.end = INT_MAX;
+        match.in_start = start;
+        match.line = line;
+        matches.push_back(match);
+    };
+    if (several and _findOptions.node_name_n_tags) {
+        const CtString tags = treeIter.get_node_tags();
+        if (finder.is_in(tags.empty() ? treeIter.get_node_name() : treeIter.get_node_name() + " " + tags)) {
+            f_add(CtFindMatch::Kind::NameAndTags, 0, treeIter.get_node_name());
         }
     }
+    if (several and not _findState.replace and _findOptions.drawing_canvases) {
+        const std::vector<CtDrawingCanvas> canvases = _pCtMainWin->get_node_drawing_canvases(treeIter);
+        for (size_t i = 0u; i < canvases.size(); ++i) {
+            if (finder.is_in(canvases[i].name)) f_add(CtFindMatch::Kind::Canvas, static_cast<int>(i), canvases[i].name);
+            for (const CtDrawingStroke& stroke : canvases[i].strokes) {
+                if (CtDrawingElementType::Text == stroke.type and finder.is_in(stroke.textContent)) {
+                    f_add(CtFindMatch::Kind::Canvas, static_cast<int>(i), stroke.textContent);
+                }
+            }
+        }
+    }
+    for (CtFindMatch& match : matches) match.node_id = treeIter.get_node_id();
+    return matches;
+}
+
+bool CtActions::_find_next(const CtFinder& finder, const bool backwards, const bool from_ends, const bool use_selection)
+{
+    std::vector<CtTreeIter> nodes = _find_nodes();
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    const int64_t currId = currIter.get_node_id();
+    const CtTextView& view = _active_view();
+    const auto [selStart, selEnd] = selection_of(view.get_buffer());
+
+    // Where the search starts: after the last match, or after the cursor
+    CtFindMatch place;
+    const bool afterLast = _findState.last and _findState.last->node_id == currId and
+                           _findState.pLastBuffer == view.get_buffer().get() and _findState.lastSelection == std::make_pair(selStart, selEnd);
+    if (afterLast) place = *_findState.last;
     else {
-        ctlog::debug("? {} !pChildAnchor", __FUNCTION__);
-    }
-}
-
-bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
-                                         CtAnchoredWidget* pAnchWidg,
-                                         CtAnchMatchList& anchMatchList)
-{
-    bool retVal{false};
-    const CtAnchWidgType anchWidgType = pAnchWidg->get_type();
-    switch (anchWidgType) {
-        case CtAnchWidgType::ImageEmbFile: {
-            if (CtImageEmbFile* pImageEmbFile = dynamic_cast<CtImageEmbFile*>(pAnchWidg)) {
-                CtString text = pImageEmbFile->get_file_name().string();
-                if (_s_options.accent_insensitive) {
-                    text = str::diacritical_to_ascii(text);
-                }
-                if (re_pattern->match(text)) {
-                    auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                    pAnchMatch->start_offset = pAnchWidg->getOffset();
-                    pAnchMatch->line_content = text;
-                    pAnchMatch->anch_type = anchWidgType;
-                    pAnchMatch->pAnchWidg = pAnchWidg;
-                    anchMatchList.push_back(pAnchMatch);
-                    retVal = true;
-                }
-            }
-            else {
-                ctlog::warn("!! unexp no CtImageEmbFile");
-            }
-        } break;
-        case CtAnchWidgType::ImageAnchor: {
-            if (CtImageAnchor* pImageAnchor = dynamic_cast<CtImageAnchor*>(pAnchWidg)) {
-                CtString text = pImageAnchor->get_anchor_name();
-                if (_s_options.accent_insensitive) {
-                    text = str::diacritical_to_ascii(text);
-                }
-                if (re_pattern->match(text)) {
-                    auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                    pAnchMatch->start_offset = pAnchWidg->getOffset();
-                    pAnchMatch->line_content = text;
-                    pAnchMatch->anch_type = anchWidgType;
-                    pAnchMatch->pAnchWidg = pAnchWidg;
-                    anchMatchList.push_back(pAnchMatch);
-                    retVal = true;
-                }
-            }
-            else {
-                ctlog::warn("!! unexp no CtImageAnchor");
-            }
-        } break;
-        case CtAnchWidgType::ImagePng: {
-            if (_s_state.replace_active and not _s_options.replace_in_link_targets) break;
-            if (CtImagePng* pCtImagePng = dynamic_cast<CtImagePng*>(pAnchWidg)) {
-                CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(pCtImagePng->get_link());
-                if (CtLinkType::None != link_entry.type) {
-                    CtString text = link_entry.get_target_searchable();
-                    if (_s_options.accent_insensitive) {
-                        text = str::diacritical_to_ascii(text);
-                    }
-                    Glib::MatchInfo match_info;
-                    if (re_pattern->match(text, match_info)) {
-                        CtAnchMatchList localAnchMatchList;
-                        while (match_info.matches()) {
-                            int match_start_offset, match_end_offset;
-                            match_info.fetch_pos(0, match_start_offset, match_end_offset);
-                            match_start_offset = str::byte_pos_to_symb_pos(text, match_start_offset);
-                            match_end_offset = str::byte_pos_to_symb_pos(text, match_end_offset);
-                            auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                            pAnchMatch->start_offset = pAnchWidg->getOffset();
-                            pAnchMatch->line_content = text;
-                            pAnchMatch->anch_type = anchWidgType;
-                            pAnchMatch->anch_offs_start = match_start_offset;
-                            pAnchMatch->anch_offs_end = match_end_offset;
-                            pAnchMatch->pAnchWidg = pAnchWidg;
-                            localAnchMatchList.push_back(pAnchMatch);
-                            match_info.next();
-                        }
-                        for (auto& pAnchMatch : localAnchMatchList) {
-                            anchMatchList.push_back(pAnchMatch);
-                        }
-                        retVal = true;
-                    }
-                }
-            }
-            else {
-                ctlog::warn("!! unexp no CtImagePng");
-            }
-        } break;
-        case CtAnchWidgType::Link: {
-            if (_s_state.replace_active and not _s_options.replace_in_link_targets) break;
-            if (CtAnchWidgLink* pAnchWidgLink = dynamic_cast<CtAnchWidgLink*>(pAnchWidg)) {
-                CtString text = pAnchWidgLink->get_target_searchable();
-                if (_s_options.accent_insensitive) {
-                    text = str::diacritical_to_ascii(text);
-                }
-                Glib::MatchInfo match_info;
-                if (re_pattern->match(text, match_info)) {
-                    CtAnchMatchList localAnchMatchList;
-                    while (match_info.matches()) {
-                        int match_start_offset, match_end_offset;
-                        match_info.fetch_pos(0, match_start_offset, match_end_offset);
-                        match_start_offset = str::byte_pos_to_symb_pos(text, match_start_offset);
-                        match_end_offset = str::byte_pos_to_symb_pos(text, match_end_offset);
-                        auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                        pAnchMatch->start_offset = pAnchWidg->getOffset();
-                        pAnchMatch->line_content = text;
-                        pAnchMatch->anch_type = anchWidgType;
-                        pAnchMatch->anch_offs_start = match_start_offset;
-                        pAnchMatch->anch_offs_end = match_end_offset;
-                        //pAnchMatch->pAnchWidg = pAnchWidg; THIS TEMPORARY ANCHOR-LIKE WIDGET WILL BE FREED IMMEDIATELY!
-                        localAnchMatchList.push_back(pAnchMatch);
-                        match_info.next();
-                    }
-                    for (auto& pAnchMatch : localAnchMatchList) {
-                        anchMatchList.push_back(pAnchMatch);
-                    }
-                    retVal = true;
-                }
-            }
-            else {
-                ctlog::warn("!! unexp no CtAnchWidgLink");
-            }
-        } break;
-        case CtAnchWidgType::CodeBox: {
-            if (CtCodebox* pCodebox = dynamic_cast<CtCodebox*>(pAnchWidg)) {
-                CtString text = pCodebox->get_text_content();
-                if (_s_options.accent_insensitive) {
-                    text = str::diacritical_to_ascii(text);
-                }
-                Glib::MatchInfo match_info;
-                if (re_pattern->match(text, match_info)) {
-                    CtAnchMatchList localAnchMatchList;
-                    while (match_info.matches()) {
-                        int match_start_offset, match_end_offset;
-                        match_info.fetch_pos(0, match_start_offset, match_end_offset);
-                        match_start_offset = str::byte_pos_to_symb_pos(text, match_start_offset);
-                        match_end_offset = str::byte_pos_to_symb_pos(text, match_end_offset);
-                        auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                        pAnchMatch->start_offset = pAnchWidg->getOffset();
-                        pAnchMatch->line_content = CtTextIterUtil::get_line_content(pCodebox->get_buffer(), match_end_offset);
-                        pAnchMatch->anch_type = anchWidgType;
-                        pAnchMatch->anch_offs_start = match_start_offset;
-                        pAnchMatch->anch_offs_end = match_end_offset;
-                        pAnchMatch->pAnchWidg = pAnchWidg;
-                        localAnchMatchList.push_back(pAnchMatch);
-                        match_info.next();
-                    }
-                    for (auto& pAnchMatch : localAnchMatchList) {
-                        anchMatchList.push_back(pAnchMatch);
-                    }
-                    retVal = true;
-                }
-            }
-            else {
-                ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
-            }
-        } break;
-        case CtAnchWidgType::TableHeavy:
-        case CtAnchWidgType::TableLight:
-        case CtAnchWidgType::TableRich: {
-            if (auto pTable = dynamic_cast<CtTableCommon*>(pAnchWidg)) {
-                std::vector<std::vector<CtString>> rows;
-                pTable->write_strings_matrix(rows);
-                CtAnchMatchList localAnchMatchList;
-                size_t rowIdx{0u};
-                for (auto& row : rows) {
-                    size_t colIdx{0u};
-                    for (CtString& text : row) {
-                        if (_s_options.accent_insensitive) {
-                            text = str::diacritical_to_ascii(text);
-                        }
-                        Glib::MatchInfo match_info;
-                        if (re_pattern->match(text, match_info)) {
-                            while (match_info.matches()) {
-                                int match_start_offset, match_end_offset;
-                                match_info.fetch_pos(0, match_start_offset, match_end_offset);
-                                match_start_offset = str::byte_pos_to_symb_pos(text, match_start_offset);
-                                match_end_offset = str::byte_pos_to_symb_pos(text, match_end_offset);
-                                auto pAnchMatch = std::make_shared<CtAnchMatch>();
-                                pAnchMatch->start_offset = pAnchWidg->getOffset();
-                                pAnchMatch->line_content = pTable->get_line_content(rowIdx, colIdx, match_end_offset);
-                                pAnchMatch->anch_type = anchWidgType;
-                                pAnchMatch->anch_offs_start = match_start_offset;
-                                pAnchMatch->anch_offs_end = match_end_offset;
-                                pAnchMatch->anch_cell_idx = pTable->get_num_columns()*rowIdx + colIdx;
-                                pAnchMatch->pAnchWidg = pAnchWidg;
-                                localAnchMatchList.push_back(pAnchMatch);
-                                match_info.next();
-                            }
-                        }
-                        ++colIdx;
-                    }
-                    ++rowIdx;
-                }
-                if (localAnchMatchList.size() > 0u) {
-                    for (auto& pAnchMatch : localAnchMatchList) {
-                        anchMatchList.push_back(pAnchMatch);
-                    }
-                    retVal = true;
-                }
-            }
-            else {
-                ctlog::warn("!! {} unexp no CtTableCommon", __FUNCTION__);
-            }
-        } break;
-        default: break;
-    }
-    return retVal;
-}
-
-bool CtActions::_check_pattern_in_object_between(CtTreeIter tree_iter,
-                                                 Glib::RefPtr<Glib::Regex> re_pattern,
-                                                 int start_offset,
-                                                 int end_offset,
-                                                 const bool forward,
-                                                 const bool all_matches,
-                                                 CtAnchMatchList& anchMatchList)
-{
-    bool retVal{false};
-    std::list<CtAnchoredWidget*> obj_vec = tree_iter.get_anchored_widgets(start_offset, end_offset, true/*also_links*/);
-    if (not forward) {
-        // get_anchored_widgets detects link spans by their START position (checked against end_offset),
-        // but assigns the LAST char of the span as the CtAnchWidgLink offset.
-        // For backward search this causes links whose span straddles end_offset to be included
-        // with an offset > end_offset, making the backward iterator re-find the same link endlessly.
-        // Remove and free those out-of-range link objects before reversing.
-        for (auto it = obj_vec.begin(); it != obj_vec.end(); ) {
-            if ((*it)->getOffset() > end_offset) {
-                if (CtAnchWidgType::Link == (*it)->get_type()) {
-                    delete *it;
-                }
-                it = obj_vec.erase(it);
-            }
-            else {
-                ++it;
-            }
-        }
-        std::reverse(obj_vec.begin(), obj_vec.end());
-    }
-    for (CtAnchoredWidget* pAnchWidg : obj_vec) {
-        if (_check_pattern_in_object(re_pattern, pAnchWidg, anchMatchList)) {
-            if (not retVal) {
-                retVal = true;
-            }
-            if (not all_matches) {
+        place.node_id = currId;
+        place.start = place.end = (backwards != use_selection) ? selStart : selEnd;
+        if (view.is_table_cell()) {
+            for (CtAnchoredWidget* pWidget : get_anchored_widgets(_pCtMainWin->curr_buffer())) {
+                size_t row{0u}, col{0u};
+                auto pTable = dynamic_cast<CtTableRich*>(pWidget);
+                if (not pTable or not pTable->find_cell(&view, row, col)) continue;
+                place.table = pTable->getOffset();
+                place.row = static_cast<int>(row);
+                place.col = static_cast<int>(col);
                 break;
             }
         }
     }
-    // cleanup for get_anchored_widgets with also_links!
-    for (CtAnchoredWidget* pAnchWidg : obj_vec) {
-        if (CtAnchWidgType::Link == pAnchWidg->get_type()) {
-            delete pAnchWidg;
+    const auto f_is_after = [&](const CtFindMatch& match) {
+        if (not afterLast) return not (match < place);
+        // The new text of a replacement may be empty, and then the next match is in the same place
+        if (CtFindMatch::Kind::Text == match.kind and CtFindMatch::Kind::Text == place.kind and in_same_text(place, match)) return match.start >= place.end;
+        return place < match;
+    };
+    const auto f_is_before = [&](const CtFindMatch& match) {
+        if (not (match < place)) return false;
+        return INT_MAX == place.start or not in_same_text(place, match) or match.end <= place.start or
+               (afterLast and CtFindMatch::Kind::Text != match.kind);
+    };
+
+    // The nodes from the current one. A search can start in a node that is not searched itself: its place
+    // is the one of the tree
+    if (backwards) std::reverse(nodes.begin(), nodes.end());
+    size_t first{0u};
+    if (not from_ends) {
+        const std::vector<int> currPath = path_of(currIter);
+        while (first < nodes.size() and (backwards ? currPath < path_of(nodes[first]) : path_of(nodes[first]) < currPath)) ++first;
+    }
+    std::optional<CtFindMatch> found;
+    CtString error;
+    {
+        BusyWindow busy{_pCtMainWin};
+        for (size_t i = first; i < nodes.size() and not found; ++i) {
+            if (not busy.step(i, nodes.size(), 0u)) return true;
+            std::vector<CtFindMatch> matches;
+            try {
+                matches = _find_in_node(nodes[i], finder);
+            }
+            catch (const std::exception& e) {
+                error = e.what();
+                break;
+            }
+            const bool isCurrent = not from_ends and nodes[i].get_node_id() == currId;
+            if (backwards) {
+                for (auto it = matches.rbegin(); it != matches.rend() and not found; ++it) if (not isCurrent or f_is_before(*it)) found = *it;
+            }
+            else {
+                for (auto it = matches.begin(); it != matches.end() and not found; ++it) if (not isCurrent or f_is_after(*it)) found = *it;
+            }
         }
     }
-    return retVal;
+    if (not error.empty()) {
+        CtDialogs::error_dialog(error, *_pCtMainWin);
+        return true;
+    }
+    if (not found) return false;
+    find_show_match(*found);
+    _findState.last = found;
+    _findState.lastIsReplaced = false;
+    _find_remember_selection();
+    return true;
 }
 
-int CtActions::_get_num_objs_before_offset(CtTextBufferPtr text_buffer, int max_offset)
+void CtActions::_find_remember_selection()
 {
-    int num_objs = 0;
-    int local_limit_offset = max_offset;
-    CtTextIter curr_iter = text_buffer->get_iter_at_offset(0);
-    int curr_offset = curr_iter.get_offset();
-    while (curr_offset <= local_limit_offset) {
-        auto anchor = curr_iter.get_child_anchor();
-        if (anchor) {
-            num_objs += 1;
-            local_limit_offset += 1;
+    const CtTextBufferPtr pBuffer = _active_view().get_buffer();
+    _findState.pLastBuffer = pBuffer.get();
+    _findState.lastSelection = selection_of(pBuffer);
+}
+
+void CtActions::_find_all(const CtFinder& finder)
+{
+    if (_findState.pMatchesDialog) _findState.pMatchesDialog->close();
+    _findState.matches.clear();
+    _findState.selectedRow = -1;
+    const std::vector<CtTreeIter> nodes = _find_nodes();
+    CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
+    bridge.endTextEditSession();
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    auto pCommand = std::make_unique<CompoundCommand>("Replace all");
+    std::vector<CtTreeIter> changedNodes;
+    {
+        BusyWindow busy{_pCtMainWin};
+        for (size_t i = 0u; i < nodes.size(); ++i) {
+            if (not busy.step(i, nodes.size(), _findState.matches.size())) {
+                if (_findState.replace) { // nothing is changed
+                    _findState.matches.clear();
+                    bridge.beginTextEditSession(currIter.get_node_id());
+                    return;
+                }
+                break;
+            }
+            std::vector<CtFindMatch> matches;
+            try {
+                matches = _find_in_node(nodes[i], finder);
+            }
+            catch (const std::exception& e) {
+                CtDialogs::error_dialog(e.what(), *_pCtMainWin);
+                continue;
+            }
+            if (matches.empty()) continue;
+            if (_findState.replace) {
+                const int64_t nodeId = nodes[i].get_node_id();
+                if (nodes[i].get_node_read_only()) {
+                    _findState.skippedReadOnly = true;
+                    continue;
+                }
+                std::vector<CtFindMatch> inPage;
+                bool inName{false};
+                for (const CtFindMatch& match : matches) {
+                    if (INT_MAX != match.start) inPage.push_back(match);
+                    else if (CtFindMatch::Kind::NameAndTags == match.kind) inName = true;
+                }
+                bool changed{false};
+                if (not inPage.empty()) {
+                    const CtNodeContent before = buildContentFromBuffer(nodes[i].get_node_text_buffer());
+                    CtNodeContent after = finder.replace(before, inPage, _findOptions.str_replace);
+                    if (after != before) {
+                        const int firstChange = inPage.front().page_start();
+                        pCommand->addCommand(std::make_unique<TextEditCommand>(bridge.getDocumentModel(), nodeId, before, std::move(after), firstChange, firstChange, "Replace all"));
+                        changed = true;
+                    }
+                    std::copy(inPage.begin(), inPage.end(), matches.begin()); // with the new positions. The others are after them
+                }
+                if (inName) {
+                    const CtNodeProps props = nodePropsFromIter(nodes[i]);
+                    CtNodeProps newProps = props;
+                    newProps.name = finder.replace_in_text(props.name, _findOptions.str_replace);
+                    if (newProps.name != props.name and not newProps.name.empty()) {
+                        pCommand->addCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), nodeId, props, newProps));
+                        changed = true;
+                    }
+                }
+                if (changed) changedNodes.push_back(nodes[i]);
+            }
+            _findState.matches.insert(_findState.matches.end(), matches.begin(), matches.end());
         }
-        if (not curr_iter.forward_char())
-            break;
-        int next_offset = curr_iter.get_offset();
-        if (next_offset == curr_offset)
-            break;
-        curr_offset = next_offset;
     }
-    return num_objs;
+    if (not changedNodes.empty()) {
+        // To undo this from the page where the user is, when it is one of them
+        const bool currChanged = std::any_of(changedNodes.begin(), changedNodes.end(), [&](const CtTreeIter& iter) { return iter.get_node_id() == currIter.get_node_id(); });
+        pCommand->setNodeId(currChanged ? currIter.get_node_id() : changedNodes.front().get_node_id());
+        bridge.executeInNodes(std::move(pCommand));
+        for (const CtTreeIter& iter : changedNodes) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false/*new_machine_state*/, &iter);
+    }
+    else bridge.beginTextEditSession(currIter.get_node_id());
+    if (_findState.matches.empty()) _find_nothing();
+    else CtDialogs::match_dialog(_pCtMainWin, _findState);
 }
 
-void CtActions::_update_all_matches_progress()
+// ---- One replacement
+
+bool CtActions::_find_replace_last(const CtFinder& finder)
 {
-    double frac = double(_s_state.processed_nodes)/double(_s_state.counted_nodes);
-    _pCtMainWin->get_status_bar().progressBar.set_fraction(frac);
-    if (_s_state.matches_num != _s_state.latest_matches) {
-        _s_state.latest_matches = _s_state.matches_num;
-        _pCtMainWin->get_status_bar().progressBar.set_text(std::to_string(_s_state.matches_num));
+    if (not _findState.last) return false;
+    CtFindMatch match = *_findState.last;
+    if (not _is_curr_node_not_read_only_or_error()) return false;
+    const CtString& with = _findOptions.str_replace;
+    if (CtFindMatch::Kind::NameAndTags == match.kind) {
+        const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+        const CtNodeProps props = nodePropsFromIter(treeIter);
+        CtNodeProps newProps = props;
+        newProps.name = finder.replace_in_text(props.name, with);
+        if (newProps.name != props.name and not newProps.name.empty()) {
+            CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
+            bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), treeIter.get_node_id(), props, newProps));
+        }
     }
-    while (gtk_events_pending()) gtk_main_iteration();
+    else if (CtFindMatch::Kind::Text == match.kind or CtFindMatch::Kind::LinkTarget == match.kind or CtFindMatch::Kind::ImageLink == match.kind) {
+        // In the text where the match is: the page or a cell, which has the focus now
+        const CtTextBufferPtr pBuffer = _active_view().get_buffer();
+        const CtNodeContent before = buildContentFromBuffer(pBuffer);
+        std::vector<CtFindMatch> one{match};
+        one[0].table = one[0].row = one[0].col = -1;
+        const CtNodeContent after = finder.replace(before, one, with);
+        if (CtFindMatch::Kind::ImageLink == match.kind) {
+            if (CtAnchoredWidget* pWidget = get_anchored_widget(pBuffer->get_iter_at_offset(match.start))) {
+                object_change(pWidget, after.getWidgetDescAt(match.start), "Replace");
+            }
+        }
+        else if (after != before) {
+            CtNodeContent part;
+            for (const CtContentElement& element : after.extractRange(one[0].start, one[0].end - one[0].start).elements) {
+                if (element.isTextSpan()) part.insertText(static_cast<int>(part.length()), element.textSpan.text, element.textSpan.attributes);
+                else part.insertWidget(static_cast<int>(part.length()), element.widget);
+            }
+            _text_replace("Replace", match.start, match.end, part);
+            _active_view().set_selection_at_offset_n_delta(one[0].start, one[0].end - one[0].start);
+        }
+        match.start = one[0].start;
+        match.end = one[0].end;
+        match.in_end = one[0].in_end;
+        match.line = one[0].line;
+        // The next match of the same link is after the new text
+        if (match.in_end > match.in_start) match.in_start = match.in_end - 1;
+    }
+    _findState.last = match;
+    _findState.lastIsReplaced = true;
+    _find_remember_selection();
+    return true;
+}
+
+// ---- What the user sees
+
+std::pair<CtString, CtString> CtActions::find_node_names(const int64_t nodeId) const
+{
+    const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    if (not treeIter) return {};
+    CtString name = treeIter.get_node_name();
+    if (const CtString tags = treeIter.get_node_tags(); not tags.empty()) name += CtString{"  ["} + _("Tags") + ": " + tags + "]";
+    return {name, CtMiscUtil::get_node_hierarchical_name(treeIter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/)};
+}
+
+void CtActions::find_clear_highlights()
+{
+    for (QWidget* pWidget : _pCtMainWin->get_text_view().findChildren<QWidget*>()) {
+        if (auto pImage = dynamic_cast<CtImagePng*>(pWidget)) pImage->clear_ocr_highlight();
+    }
+}
+
+void CtActions::find_show_match(const CtFindMatch& match)
+{
+    const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(match.node_id);
+    if (not treeIter) {
+        CtDialogs::error_dialog(str::format(_("The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"), match.node_id), *_pCtMainWin);
+        return;
+    }
+    find_clear_highlights();
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    if (not currIter or currIter.get_node_id() != match.node_id) _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
+    CtTextView& page = _pCtMainWin->get_text_view();
+    const CtTextBufferPtr pBuffer = page.get_buffer();
+    if (not pBuffer) return;
+    if (CtFindMatch::Kind::NameAndTags == match.kind) {
+        page.setFocus();
+        return;
+    }
+    if (CtFindMatch::Kind::Canvas == match.kind) {
+        const std::vector<CtDrawingCanvas> canvases = _pCtMainWin->get_node_drawing_canvases(treeIter);
+        if (static_cast<size_t>(match.in_start) < canvases.size()) {
+            const double zoom = _pCtMainWin->get_rt_zoom_scale_factor();
+            const CtDrawingCanvas& canvas = canvases[static_cast<size_t>(match.in_start)];
+            _pCtMainWin->text_scroll_to(std::max(0.0, (canvas.y + canvas.height / 2.0) * zoom - page.viewport()->height() / 2.0));
+        }
+        page.setFocus();
+        return;
+    }
+    CtTextView* pView = &page;
+    if (match.in_cell()) {
+        (void)page.expand_collapsed_anchors(match.table, 1);
+        page.scroll_to(pBuffer->get_iter_at_offset(match.table));
+        auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pBuffer->get_iter_at_offset(match.table)));
+        pView = pTable ? pTable->get_cell_view(static_cast<size_t>(match.row), static_cast<size_t>(match.col)) : nullptr;
+        if (not pView) return; // the page has changed since the search
+        pTable->set_current_row_column(static_cast<size_t>(match.row), static_cast<size_t>(match.col));
+    }
+    pView->setFocus();
+    if (&_active_view() != pView) _pCtMainWin->view_got_focus(*pView); // the window of the search may have the focus
+    pView->set_selection_at_offset_n_delta(match.start, match.end - match.start);
+    QRect rect = pView->get_iter_rect(pView->get_buffer()->get_iter_at_offset(match.start));
+    if (CtFindMatch::Kind::ImageText == match.kind) {
+        if (auto pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(pView->get_buffer()->get_iter_at_offset(match.start)))) {
+            // The places of the lines in the picture count characters
+            const CtString text = pImage->get_ocr_text();
+            pImage->highlight_ocr_match(CtOffset::to_file(text, match.in_start).value, CtOffset::to_file(text, match.in_end).value);
+            if (const int y = pImage->get_highlight_display_y(); y >= 0) rect = QRect{rect.left(), rect.top() + y, rect.width(), 1};
+        }
+    }
+    else if (not match.in_cell()) return;
+    // The middle of the page shows it
+    const QRect inPage{pView->viewport()->mapTo(page.viewport(), rect.topLeft()), rect.size()};
+    const int height = page.viewport()->height();
+    if (inPage.top() < 0 or inPage.bottom() > height) _pCtMainWin->text_scroll_to(std::max(0.0, _pCtMainWin->text_scroll_pos() + inPage.center().y() - height / 2.0));
+    page.show_rect(QRect{pView->viewport()->mapTo(page.viewport(), rect.topLeft()), rect.size()});
 }

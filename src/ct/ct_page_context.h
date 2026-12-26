@@ -75,6 +75,8 @@ public:
     virtual void cursor_moved(CtTextView&) {}
     virtual void text_context_menu(CtTextView&, const QPoint& /*globalPos*/) {}
     virtual void view_got_focus(CtTextView&) {}
+    // The focus is in another part of the window
+    virtual void view_lost_focus(CtTextView&) {}
 
     virtual void clipboard_copy(CtTextView&) {}
     virtual void clipboard_cut(CtTextView&) {}

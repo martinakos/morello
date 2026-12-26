@@ -184,7 +184,6 @@ public:
     std::map<std::string, std::string>          customKbShortcuts;
 
     // Fixed values
-    static constexpr int                        maxMatchesInPage{500};
     static constexpr int                        textMarginLeft{7};
     static constexpr int                        textMarginRight{7};
     static constexpr int                        tabsWidth{4};

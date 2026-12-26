@@ -22,175 +22,102 @@
  */
 
 #include "ct_export2txt.h"
-#include "ct_main_win.h"
 #include "ct_image.h"
+#include "ct_main_win.h"
+#include "ct_misc_utils.h"
 
-CtExport2Txt::CtExport2Txt(CtMainWin* pCtMainWin)
- : _pCtMainWin(pCtMainWin)
+CtString CtExport2Txt::node_export_to_txt(const CtTreeIter& tree_iter, const fs::path& filepath, const CtExportOptions& export_options, const int sel_start, const int sel_end)
 {
-}
-
-// Export the Selected Node To Txt
-CtString CtExport2Txt::node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end)
-{
-    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
-    if (not pTextBuffer) {
-        throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
-    }
+    const CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
+    if (not pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name()));
     CtString plain_text;
     if (export_options.include_node_name) {
-        for (int i = 0; i < 1+_pCtMainWin->get_tree_store().get_store()->iter_depth(tree_iter); ++i) {
-            plain_text += "#";
-        }
-        plain_text += CtConst::CHAR_SPACE + tree_iter.get_node_name() + CtConst::CHAR_NEWLINE;
+        plain_text = str::repeat("#", 1 + tree_iter.get_depth()) + CtConst::CHAR_SPACE + tree_iter.get_node_name() + CtConst::CHAR_NEWLINE;
     }
-    plain_text += selection_export_to_txt(tree_iter, pTextBuffer, sel_start, sel_end, false);
+    plain_text += selection_export_to_txt(pTextBuffer, sel_start, sel_end, false/*check_link_target*/);
     plain_text += str::repeat(CtConst::CHAR_NEWLINE, 2);
-    if (not filepath.empty()) {
-        CtMiscUtil::text_file_set_contents_add_cr_on_win(filepath.string(), plain_text);
+    if (not filepath.empty() and not CtMiscUtil::text_file_set_contents_add_cr_on_win(filepath.string(), plain_text)) {
+        throw std::runtime_error(str::format(_("Write to %s Failed"), filepath.string()));
     }
     return plain_text;
 }
 
-// Export All Nodes To Txt
-void CtExport2Txt::nodes_all_export_to_txt(bool all_tree, fs::path export_dir, fs::path single_txt_filepath, CtExportOptions export_options)
+void CtExport2Txt::nodes_all_export_to_txt(const bool all_tree, const fs::path& export_dir, const fs::path& single_txt_filepath, const CtExportOptions& export_options)
 {
-    // function to iterate nodes
     CtString tree_plain_text;
-    std::function<void(CtTreeIter)> f_traverseFunc;
-    f_traverseFunc = [this, &f_traverseFunc, &export_options, &tree_plain_text, &export_dir](CtTreeIter tree_iter) {
+    std::function<void(const CtTreeIter&)> f_node = [&](const CtTreeIter& tree_iter) {
         if (export_dir.empty()) {
             tree_plain_text += node_export_to_txt(tree_iter, "", export_options, -1, -1);
         }
         else {
-            fs::path filepath = export_dir / CtMiscUtil::get_node_hierarchical_name(tree_iter, "--"/*separator*/,
-                                                true/*for_filename*/, true/*root_to_leaf*/, true/*trail_node_id*/, ".txt"/*trailer*/);
-            node_export_to_txt(tree_iter, filepath, export_options, -1, -1);
+            const fs::path filepath = export_dir / CtMiscUtil::get_node_hierarchical_name(tree_iter, "--"/*separator*/,
+                true/*for_filename*/, true/*root_to_leaf*/, true/*trail_node_id*/, ".txt"/*trailer*/);
+            (void)node_export_to_txt(tree_iter, filepath, export_options, -1, -1);
         }
-        for (auto child_iter = tree_iter->children().begin(); child_iter != tree_iter->children().end(); ++child_iter) {
-            f_traverseFunc(_pCtMainWin->get_tree_store().to_ct_tree_iter(child_iter));
-        }
+        for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_node(child);
     };
-    // start to iterarte nodes
     CtTreeIter tree_iter = all_tree ? _pCtMainWin->get_tree_store().get_ct_iter_first() : _pCtMainWin->curr_tree_iter();
     for (; tree_iter; ++tree_iter) {
-        f_traverseFunc(tree_iter);
-        if (!all_tree) break;
+        f_node(tree_iter);
+        if (not all_tree) break;
     }
-
-    if (not single_txt_filepath.empty()) {
-        CtMiscUtil::text_file_set_contents_add_cr_on_win(single_txt_filepath.string(), tree_plain_text);
+    if (not single_txt_filepath.empty() and not CtMiscUtil::text_file_set_contents_add_cr_on_win(single_txt_filepath.string(), tree_plain_text)) {
+        throw std::runtime_error(str::format(_("Write to %s Failed"), single_txt_filepath.string()));
     }
 }
 
-// Export the Buffer To Txt
-CtString CtExport2Txt::selection_export_to_txt(CtTreeIter tree_iter, CtTextBufferPtr text_buffer, int sel_start, int sel_end, bool check_link_target,
-                                                    const std::list<CtAnchoredWidget*>* pCellWidgets/*=nullptr*/)
+CtString CtExport2Txt::selection_export_to_txt(const CtTextBufferPtr& text_buffer, const int sel_start, const int sel_end, const bool check_link_target)
 {
-    CtString plain_text;
-    std::list<CtAnchoredWidget*> widgets;
-    if (pCellWidgets) {
-        for (auto* w : *pCellWidgets) {
-            if (auto anchor = w->getTextChildAnchor()) {
-                auto wIter = text_buffer->get_iter_at_child_anchor(anchor);
-                int off = wIter.get_offset();
-                if (off >= sel_start && off < sel_end) {
-                    widgets.push_back(w);
-                }
-            }
+    const int start = std::max(0, sel_start);
+    const int end = sel_end < 0 ? text_buffer->get_char_count() : sel_end;
+    const auto f_text = [&text_buffer](const int from, const int to) {
+        return text_buffer->get_text(text_buffer->get_iter_at_offset(from), text_buffer->get_iter_at_offset(to));
+    };
+    const std::vector<CtWidgetDesc> objects = get_objects(text_buffer, start, end);
+    if (check_link_target and objects.empty() and end > start) {
+        const auto f_link = [&text_buffer](const int offset) {
+            const auto attributes = text_buffer->get_iter_at_offset(offset).get_attributes();
+            const auto it = attributes.find(std::string{CtConst::TAG_LINK});
+            return attributes.end() != it ? CtString{it->second} : CtString{};
+        };
+        const CtString link = f_link(start);
+        if (not link.empty() and not str::startswith(link, CtConst::LINK_TYPE_NODE) and link == f_link((start + end) / 2) and link == f_link(end - 1)) {
+            return _pCtMainWin->get_link_tooltip(link);
         }
     }
-    else {
-        widgets = tree_iter.get_anchored_widgets(sel_start, sel_end);
+    CtString plain_text;
+    int from{start};
+    for (const CtWidgetDesc& desc : objects) {
+        plain_text += f_text(from, desc.getCharOffset());
+        if (CtAnchWidgType::HorizLine == desc.type) plain_text += "---";
+        else if (CtAnchWidgType::TableRich == desc.type) plain_text += get_table_plain(desc);
+        else if (CtAnchWidgType::ImageLatex == desc.type) plain_text += get_latex_plain(desc);
+        from = desc.getCharOffset() + 1;
     }
-
-    int start_offset = sel_start >= 0 ? sel_start : 0;
-    for (CtAnchoredWidget* widget : widgets) {
-        int end_offset = widget->getOffset();
-        CtString text_slot = _plain_process_slot(start_offset, end_offset, text_buffer, false);
-        plain_text += text_slot;
-        if (dynamic_cast<CtHorizLine*>(widget)) plain_text += "---";
-        else if (auto ctTable = dynamic_cast<CtTableCommon*>(widget)) plain_text += get_table_plain(ctTable);
-        else if (auto ctCodebox = dynamic_cast<CtCodebox*>(widget)) plain_text += get_codebox_plain(ctCodebox);
-        else if (auto ctLatex = dynamic_cast<CtImageLatex*>(widget)) plain_text += get_latex_plain(ctLatex);
-        start_offset = end_offset;
-    }
-    plain_text += _plain_process_slot(start_offset, sel_end, text_buffer, check_link_target && widgets.empty());
-    return plain_text;
+    return plain_text + f_text(from, end);
 }
 
-CtString CtExport2Txt::get_table_plain(CtTableCommon* table_orig)
+/*static*/CtString CtExport2Txt::get_table_plain(const CtWidgetDesc& table)
 {
-    std::vector<std::vector<CtString>> rows;
-    table_orig->write_strings_matrix(rows);
     CtString table_plain = CtConst::CHAR_NEWLINE;
-    for (const auto& row : rows) {
+    for (const auto& row : table.richTableData) {
         table_plain += CtConst::CHAR_PIPE;
-        for (const CtString& cell : row) {
-            table_plain += CtConst::CHAR_SPACE + cell + CtConst::CHAR_SPACE + CtConst::CHAR_PIPE;
+        for (const CtCellContent& cell : row) {
+            table_plain += CtConst::CHAR_SPACE + cell.getPlainText() + CtConst::CHAR_SPACE + CtConst::CHAR_PIPE;
         }
         table_plain += CtConst::CHAR_NEWLINE;
     }
     return table_plain;
 }
 
-CtString CtExport2Txt::get_codebox_plain(CtCodebox* codebox)
+/*static*/CtString CtExport2Txt::get_latex_plain(const CtWidgetDesc& latex)
 {
-    CtString codebox_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
-    codebox_plain += codebox->get_text_content();
-    codebox_plain += CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
-    return codebox_plain;
-}
-
-CtString CtExport2Txt::get_latex_plain(CtImageLatex* latex)
-{
-    CtString latex_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
-    CtString latex_text = latex->get_latex_text();
-    const CtString::size_type begin_doc = latex_text.find("\\begin{document}");
-    if (std::string::npos != begin_doc) {
-        const CtString::size_type end_doc = latex_text.rfind("\\end{document}");
-        if (std::string::npos != end_doc and end_doc > begin_doc) {
-            const auto begin_doc2 = begin_doc + 17;
-            latex_text = latex_text.substr(begin_doc2, end_doc - begin_doc2 - 1);
-        }
+    std::string latex_text = latex.getContent();
+    static const std::string begin{"\\begin{document}"};
+    const size_t begin_doc = latex_text.find(begin);
+    const size_t end_doc = latex_text.rfind("\\end{document}");
+    if (std::string::npos != begin_doc and std::string::npos != end_doc and end_doc > begin_doc + begin.size()) {
+        latex_text = latex_text.substr(begin_doc + begin.size(), end_doc - begin_doc - begin.size());
     }
-    latex_plain += latex_text;
-    latex_plain += CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
-    return latex_plain;
+    return CtConst::CHAR_NEWLINE + str::trim(CtString{latex_text}) + CtConst::CHAR_NEWLINE;
 }
-
-// Process a Single plain Slot
-CtString CtExport2Txt::_plain_process_slot(int start_offset, int end_offset, CtTextBufferPtr curr_buffer, bool check_link_target)
-{
-    if (end_offset == -1)
-        end_offset = curr_buffer->end().get_offset();
-    // begin operations
-    CtTextIter start_iter = curr_buffer->get_iter_at_offset(start_offset);
-    CtTextIter end_iter = curr_buffer->get_iter_at_offset(end_offset);
-    // todo: check how check_link_target works
-    if (!check_link_target)
-        return curr_buffer->get_text(start_iter, end_iter);
-
-    CtString start_link = _tag_link_in_given_iter(start_iter);
-    CtString middle_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset((start_offset+end_offset)/2-1));
-    CtString end_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset(end_offset-1));
-    if (start_link !="" && start_link == middle_link && middle_link == end_link && !str::startswith(start_link, "node"))
-    {
-        return _pCtMainWin->sourceview_hovering_link_get_tooltip(start_link);
-    }
-    else
-    {
-        return curr_buffer->get_text(start_iter, end_iter);
-    }
-}
-
-// Check for tag link in given_iter
-CtString CtExport2Txt::_tag_link_in_given_iter(CtTextIter iter)
-{
-    for (auto tag: iter.get_tags())
-        if (str::startswith(tag->property_name().get_value(), CtConst::TAG_LINK_PREFIX))
-            return tag->property_name().get_value().substr(5);
-    return "";
-}
-
-

@@ -25,6 +25,7 @@
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include "ct_buffer_converter.h"
+#include "ct_object_host.h"
 #include "ct_const.h"
 #include "ct_delta_engine.h"
 #include "ct_logging.h"
@@ -275,6 +276,29 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     if (curr_iter) {
         beginTextEditSession(curr_iter.get_node_id());
     }
+}
+
+void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
+{
+    if (!_active || !cmd || cmd->isEmpty()) return;
+    if (_widgetEditNodeId != 0) endWidgetEdit();
+    endTextEditSession();
+
+    const double scrollPos = _scrollPos();
+    CompoundCommand* const rawCmd = cmd.get();
+    _currentOp = BridgeOp::ExecutingNodeOp;
+    _inCommandExecution = true;
+    ++_undoRedoGeneration;
+    _pendingScrollPos = scrollPos;
+    _commandManager.executeCommand(std::move(cmd));
+    _inCommandExecution = false;
+    _pendingCursorPos = -1;
+    _pendingScrollPos = -1.0;
+    _currentOp = BridgeOp::None;
+    if (_commandManager.peekUndoCommand() == rawCmd) createTimelineEntry(rawCmd, rawCmd->getNodeId());
+
+    if (const CtTreeIter currIter = _pMainWin->curr_tree_iter()) beginTextEditSession(currIter.get_node_id());
+    _pMainWin->menu_update_undo_redo_menus();
 }
 
 void CtCommandBridge::endReplay()
@@ -1056,11 +1080,11 @@ void CtCommandBridge::beginPaste(int64_t nodeId, bool useSnapshotPath)
     }
 }
 
-void CtCommandBridge::endPaste()
+void CtCommandBridge::endPaste(const std::string& description/*= "Paste clipboard"*/)
 {
     if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingPaste) return;
-    if (_editSession->isActive()) _endCaptureSession("Paste clipboard");
-    else _endCaptureSnapshot("Paste clipboard");
+    if (_editSession->isActive()) _endCaptureSession(description);
+    else _endCaptureSnapshot(description);
 }
 
 void CtCommandBridge::beginCut(int64_t nodeId)
@@ -1268,6 +1292,10 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
     try {
         if (!isCurrentNode) {
             buildBufferForNode(nodeId, node->getContent(), treeBuffer);
+            // The one on the screen is marked by the action that changed it
+            if (_bridge->_currentOp != BridgeOp::Replay) {
+                _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &treeIter);
+            }
         } else if (_bridge->_pendingCursorPos >= 0 || _bridge->_inCommandExecution) {
             buildBufferForNode(nodeId, node->getContent(), treeBuffer);
 
@@ -1299,6 +1327,12 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
     const bool prevUserActive = win.user_active();
     win.user_active() = false;
     auto on_scope_exit = scope_guard([&](void*) { win.user_active() = prevUserActive; });
+
+    // The widgets that did not change stay, and also the cells of a table that did
+    if (update_only_objects(buf, content)) {
+        buf->set_modified(true);
+        return;
+    }
 
     // The cell of a table that has the focus is about to be deleted
     if (win.curr_buffer() == buf && win.get_text_view().isAncestorOf(QApplication::focusWidget())) {
@@ -1521,6 +1555,17 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, Timeli
     if (!_pMainWin->get_ct_config()->timelineEnabled) return;
     auto* panel = _pMainWin->get_timeline_panel();
     if (!panel) return;
+    // A change of several nodes has an entry for each one
+    if (const auto pCompound = dynamic_cast<const CompoundCommand*>(cmd)) {
+        std::set<int64_t> nodeIds;
+        pCompound->collectNodeIds(nodeIds);
+        if (nodeIds.size() > 1u) {
+            for (const auto& pCommand : pCompound->getCommands()) {
+                createTimelineEntry(pCommand.get(), pCommand->getNodeId(), step);
+            }
+            return;
+        }
+    }
     // The timeline is not encrypted: it does not get what is done inside a password protected area
     const int64_t areaId = 0 != areaIdBefore ? areaIdBefore : _protectedAreaId(nodeId);
     if (0 != areaId) {

@@ -172,6 +172,40 @@ void CtHtml2Xml::feed(const CtString& html)
     _rich_text_save_pending();
 }
 
+namespace {
+
+// The value of font-family, in lower case
+bool is_monospace_font(const CtString& families)
+{
+    static const std::set<std::string> generic{"monospace", "ui-monospace"};
+    static const std::vector<std::string> names{"mono", "courier", "consol", "menlo", "monaco", "code", "fixed", "terminal", "typewriter", "hack", "inconsolata"};
+    bool first{true};
+    for (const CtString& family : str::split(families, ",")) {
+        const std::string name = str::trim(str::replace(str::replace(family, "'", ""), "\"", "")).raw();
+        if (name.empty()) continue;
+        if (generic.count(name)) return true;
+        if (first and std::any_of(names.begin(), names.end(), [&name](const std::string& part) { return std::string::npos != name.find(part); })) return true;
+        first = false;
+    }
+    return false;
+}
+
+} // namespace
+
+// Only the font of the style: the background of a program where the code was copied is not wanted
+void CtHtml2Xml::_parse_font(const char** atts)
+{
+    for (const auto& tag_attr : char2list_attrs(atts)) {
+        if (tag_attr.name != CtConst::TAG_STYLE) continue;
+        for (const CtString& style : str::split(CtString{tag_attr.value.begin()}.lowercase(), ";")) {
+            const CtString trimmed = str::trim(style);
+            if (str::startswith(trimmed, "font-family") and is_monospace_font(trimmed.substr(trimmed.find(':') + 1))) {
+                _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
+            }
+        }
+    }
+}
+
 void CtHtml2Xml::_parse_style_attribute(const CtString& style_data)
 {
     for (CtString& style_attribute : str::split(style_data, ";")) {
@@ -201,6 +235,8 @@ void CtHtml2Xml::_parse_style_attribute(const CtString& style_data)
         } else if (attr_name == "font-style") {
             if (attr_value == CtConst::TAG_PROP_VAL_ITALIC)
                 _add_tag_style(CtConst::TAG_STYLE, CtConst::TAG_PROP_VAL_ITALIC);
+        } else if (attr_name == "font-family") {
+            if (is_monospace_font(attr_value)) _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
         } else if (attr_name == "font-size") {
             try {
                 attr_value = str::replace(attr_value, "pt", "");
@@ -319,8 +355,12 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
                 if (tag_attr.name == "src")
                     _insert_image(tag_attr.value.begin(), "");
         }
-        else if (tag == "pre") _html_pre_tag_open = true;
-        else if (tag == "code") _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
+        else if (tag == "div") _parse_font(atts);
+        else if (tag == "pre") {
+            _html_pre_tag_open = true;
+            _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
+        }
+        else if (tag == "code" or tag == "tt" or tag == "kbd" or tag == "samp") _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
         else if (tag == "dt") _rich_text_serialize(CtConst::CHAR_NEWLINE);
         else if (tag == "dd") _rich_text_serialize(CtConst::CHAR_NEWLINE + CtString(CtConst::CHAR_TAB));
     }
@@ -389,7 +429,8 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
             else if (tag == "i" || tag == "em") _add_tag_style(CtConst::TAG_STYLE, CtConst::TAG_PROP_VAL_ITALIC);
             else if (tag == "u") _add_tag_style(CtConst::TAG_UNDERLINE, CtConst::TAG_PROP_VAL_SINGLE);
             else if (tag == "s") _add_tag_style(CtConst::TAG_STRIKETHROUGH, CtConst::TAG_PROP_VAL_TRUE);
-            else if (tag == "code") _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
+            else if (tag == "div") _parse_font(atts);
+            else if (tag == "code" or tag == "pre" or tag == "tt" or tag == "kbd" or tag == "samp") _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
             else if (tag == "span") {
                 for (const auto& tag_attr : char2list_attrs(atts))
                     if (tag_attr.name == CtConst::TAG_STYLE)

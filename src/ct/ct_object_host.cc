@@ -22,6 +22,7 @@
 
 
 #include "ct_object_host.h"
+#include "ct_buffer_converter.h"
 #include "ct_logging.h"
 #include "ct_text_view.h"
 #include <QAbstractTextDocumentLayout>
@@ -113,7 +114,20 @@ void CtObjectHost::_widget_resized(const CtChildAnchorPtr& pAnchor)
     if (size != pAnchor->size) {
         pAnchor->size = size;
         _pBuffer->child_anchor_resized(pAnchor);
+        // An object that grows while the user writes in it must not be cut
+        if (not _inBatch and pWidget->isVisible()) place_widgets();
     }
+    schedule_placing();
+}
+
+void CtObjectHost::set_object_desc(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc)
+{
+    auto pWidget = dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get());
+    if (pWidget and pWidget->set_desc(desc)) return;
+    if (pWidget) _drop_widget(pAnchor);
+    pAnchor->desc = desc;
+    _make_widget(pAnchor);
+    _pBuffer->child_anchor_resized(pAnchor);
     schedule_placing();
 }
 
@@ -131,7 +145,9 @@ void CtObjectHost::apply_zoom(const double scaleFactor)
 {
     _zoomFactor = scaleFactor;
     if (not _pBuffer) return;
+    _inBatch = true;
     for (CtAnchoredWidget* pWidget : get_anchored_widgets(_pBuffer)) pWidget->apply_zoom(scaleFactor);
+    _inBatch = false;
 }
 
 void CtObjectHost::apply_text_width(const int textWidth)
@@ -139,7 +155,9 @@ void CtObjectHost::apply_text_width(const int textWidth)
     if (textWidth == _textWidth) return;
     _textWidth = textWidth;
     if (not _pBuffer) return;
+    _inBatch = true;
     for (CtAnchoredWidget* pWidget : get_anchored_widgets(_pBuffer)) pWidget->apply_text_width(textWidth);
+    _inBatch = false;
 }
 
 QSizeF CtObjectHost::intrinsicSize(QTextDocument*, int, const QTextFormat& format)
@@ -218,4 +236,40 @@ void CtObjectHost::place_widgets()
     }
     _shown = std::move(shown);
     _placing = false;
+}
+
+void change_object(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc)
+{
+    auto pWidget = dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get());
+    if (pWidget and pWidget->get_parent_view()) pWidget->get_parent_view()->get_object_host()->set_object_desc(pAnchor, desc);
+    else pAnchor->desc = desc;
+}
+
+bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& content)
+{
+    const CtNodeContent current = buildContentFromBuffer(pBuffer);
+    const auto& oldElements = current.getElements();
+    const auto& newElements = content.getElements();
+    if (oldElements.size() != newElements.size()) return false;
+    std::vector<std::pair<int, const CtWidgetDesc*>> changes;
+    int offset{0};
+    for (size_t i = 0; i < newElements.size(); ++i) {
+        const CtContentElement& oldElem = oldElements[i];
+        const CtContentElement& newElem = newElements[i];
+        if (oldElem.type != newElem.type) return false;
+        if (newElem.isTextSpan()) {
+            if (not (oldElem.textSpan == newElem.textSpan)) return false;
+        }
+        else {
+            CtWidgetDesc desc = newElem.widget;
+            desc.setProperty("char_offset", std::to_string(offset));
+            if (oldElem.widget.type != desc.type or oldElem.widget.getJustification() != desc.getJustification()) return false;
+            if (not (oldElem.widget == desc)) changes.emplace_back(offset, &newElem.widget);
+        }
+        offset += static_cast<int>(newElem.length());
+    }
+    for (const auto& [pos, pDesc] : changes) {
+        if (const CtChildAnchorPtr pAnchor = pBuffer->get_iter_at_offset(pos).get_child_anchor()) change_object(pAnchor, *pDesc);
+    }
+    return true;
 }

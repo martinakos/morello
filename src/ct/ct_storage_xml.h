@@ -55,4 +55,9 @@ CtTreeIter node_from_xml(CtMainWin* pCtMainWin,
                          const int64_t new_id,
                          const CtXmlElement* p_page = nullptr);
 
+// The clipboard: a part of a page, as cherrytree writes it there
+CtString      clip_to_xml(const CtNodeContent& content);
+// Throws std::invalid_argument when it is something else
+CtNodeContent clip_from_xml(const CtString& xml);
+
 } // namespace CtStorageXmlHelper

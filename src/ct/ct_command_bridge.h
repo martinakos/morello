@@ -109,7 +109,7 @@ public:
     //   attributes before tags are applied, so formatted runs lose formatting.
     // useSnapshotPath=true (default): use structured snapshot path.
     void beginPaste(int64_t nodeId, bool useSnapshotPath = true);
-    void endPaste();
+    void endPaste(const std::string& description = "Paste clipboard");
 
     // Cut helpers (captures before/after for undo)
     void beginCut(int64_t nodeId);
@@ -154,6 +154,10 @@ public:
 
     // The cell of a table that is being edited. Its text is another buffer, and each change
     // of it is one command
+    // Runs changes of the text or of the properties of several nodes as one step for the undo.
+    // The page of the current node is built again
+    void executeInNodes(std::unique_ptr<CompoundCommand> cmd);
+
     void beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget, int row, int col);
     void endWidgetEdit();
 

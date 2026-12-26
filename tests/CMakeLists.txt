@@ -33,6 +33,8 @@ morello_tests(run_tests_core
   tests_offsets.cpp
   tests_config.cpp
   tests_old_objects.cpp
+  tests_table_ops.cpp
+  tests_find.cpp
 )
 target_link_libraries(run_tests_core PRIVATE morello_core)
 
@@ -53,5 +55,9 @@ morello_tests(run_tests_gui
   tests_read_write.cpp
   tests_protected_area.cpp
   tests_command_undo_redo.cpp
+  tests_command_gui_simulation.cpp
+  tests_find_gui.cpp
+  tests_code_and_spelling.cpp
+  tests_clipboard_gui.cpp
 )
 target_link_libraries(run_tests_gui PRIVATE morello_shared Qt6::Test)

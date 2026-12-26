@@ -128,6 +128,8 @@ public:
     void error_msg_from_thread(const std::string& message);
     void menu_update_undo_redo_menus();
     void menu_set_items_recent_documents() {}
+    // The spelling was switched on or off, or has another language
+    void spell_check_changed();
     void menu_rebuild_menubar();
     void menu_rebuild_toolbars();
     void show_hide_toolbars(bool visible);
@@ -148,11 +150,23 @@ public:
     void user_activity() override;
     void text_undo_point(CtTextView& view) override;
     void format_change(CtTextView& view, const char* name, const std::function<void()>& f_change) override;
+    enum class TextChange { Cut, Paste, PastePlain, Other };
+    // Runs a change of the text of a view as one step for the undo. PastePlain is for a text
+    // without format and without objects
+    void text_change(CtTextView& view, const TextChange kind, const std::string& description, const std::function<void()>& f_change);
     int64_t get_node_id_from_name(const CtString& name) const override;
     CtString get_link_tooltip(const CtString& link) const override;
     void cursor_moved(CtTextView& view) override;
     void text_context_menu(CtTextView& view, const QPoint& globalPos) override;
     void view_got_focus(CtTextView& view) override;
+    void view_lost_focus(CtTextView& view) override;
+    void link_clicked(CtTextView& view, const CtString& link, bool from_wheel) override;
+    void clipboard_copy(CtTextView& view) override;
+    void clipboard_cut(CtTextView& view) override;
+    void clipboard_paste(CtTextView& view) override;
+    QMimeData* selection_to_mime(CtTextView& view) override;
+    void mime_dropped(CtTextView& view, const QMimeData* pData) override;
+    void object_clicked(CtAnchoredWidget* pWidget, Qt::MouseButton button, bool double_click, const QPoint& globalPos) override;
     void object_changed(CtAnchoredWidget* pWidget) override;
 
     // ---- CtNodeDeletionView
@@ -196,7 +210,15 @@ private:
     void _show_document_warnings(const fs::path& filepath);
     void _mod_time_check();
     void _build_undo_menu(QMenu* pMenu, bool isUndo);
+    void _fill_spell_menu(QMenu* pMenu, CtTextView& view, int start, int end);
     void _build_recent_docs_menu(QMenu* pMenu);
+
+    struct CursorPlace {
+        const CtTextBuffer* pBuffer{nullptr};
+        int revision{0};
+        int offset{0};
+    };
+    CursorPlace  _lastCursorPlace;
 
     const bool   _no_gui;
     CtTmp* const _pCtTmp;

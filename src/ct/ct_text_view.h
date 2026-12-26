@@ -26,10 +26,12 @@
 #include "ct_page_context.h"
 #include "ct_types.h"
 #include <QTextEdit>
+#include <QTimer>
 #include <memory>
 #include <optional>
 
 class CtObjectHost;
+class CtSpellHighlighter;
 
 // Shows and edits the text of a page or of a table cell. Everything that changes the text goes
 // through its CtTextBuffer: QTextEdit only draws the text and moves the cursor
@@ -48,6 +50,9 @@ public:
     bool is_table_cell() const { return Kind::TableCell == _kind; }
 
     void set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground);
+    void set_background(const QColor& color);
+    // Of the lines without an alignment of their own
+    void set_default_alignment(Qt::Alignment alignment);
     void set_line_wrap(bool wrap);
     bool get_line_wrap() const { return LineWrapMode::WidgetWidth == lineWrapMode(); }
     // Room for what goes below the text, such as a drawing
@@ -60,6 +65,14 @@ public:
     void replace_text(const CtString& text, int start_offset, int end_offset);
     // The part of the height, from 0 to 0.5, that stays free above and below
     void scroll_to(const CtTextIter& iter, double margin = TEXT_SCROLL_MARGIN);
+    // Scrolls only if it cannot be seen
+    // The spelling was switched on or off
+    void update_spell_check();
+    // Nothing when the spelling is not checked
+    CtSpellHighlighter* get_spell() const { return _uSpell.get(); }
+    void show_rect(const QRect& rect);
+    bool cursor_is_in_first_line() const;
+    bool cursor_is_in_last_line() const;
     void insert_typed_text(const CtString& text);
     void delete_text(bool forward, bool whole_word);
     void select_paragraph(CtTextIter iter);
@@ -93,6 +106,7 @@ protected:
     void resizeEvent(QResizeEvent* pEvent) override;
     void scrollContentsBy(int dx, int dy) override;
     void focusInEvent(QFocusEvent* pEvent) override;
+    void focusOutEvent(QFocusEvent* pEvent) override;
     void dragEnterEvent(QDragEnterEvent* pEvent) override;
     void dragMoveEvent(QDragMoveEvent* pEvent) override;
     void dragLeaveEvent(QDragLeaveEvent* pEvent) override;
@@ -120,14 +134,17 @@ private:
     void _special_char_replace(char32_t special_char, const CtTextIter& iter_start, const CtTextIter& iter_insert);
     void _update_pointer(const QPoint& pos);
     void _start_drag();
+    void _share_selection();
 
     CtPageContext* const _pContext;
     const Kind _kind;
     std::unique_ptr<CtObjectHost> _pHost;
     CtTextBufferPtr _pBuffer;
+    std::unique_ptr<CtSpellHighlighter> _uSpell;
     CtConnection _connCursorSet, _connFormats;
     CtSignal<bool(QKeyEvent*)> _signalKeyPress;
     CtSignal<void()> _signalScrolled;
+    QTimer _primaryTimer;
     bool _syncingCursor{false};
     int  _bottomMargin{0};
     int  _hoveringLinkOffset{-1};

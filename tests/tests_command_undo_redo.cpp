@@ -4,12 +4,15 @@
  * Verifies that the command pattern properly implements undo/redo.
  */
 
+#include "ct_clipboard.h"
 #include "tests_gui_common.h"
 #include "ct_const.h"
+#include "ct_text_iter_util.h"
 #include "ct_text_commands.h"
 #include "ct_node_commands.h"
 #include <gtest/gtest.h>
 #include <fstream>
+#include <QMimeData>
 
 class CommandUndoRedoTests : public GuiTest {};
 
@@ -139,7 +142,6 @@ static void _run_tests(CtMainWin* pWin)
     ctlog::info("=== All command undo/redo tests passed! ===");
 }
 
-#if 0 // clipboard
 // ─── Middle-click PRIMARY-selection paste ────────────────────────────────────
 //
 // Regression test for the bug where middle-click paste (X11 PRIMARY selection)
@@ -181,13 +183,11 @@ TEST_F(CommandUndoRedoTests, MiddleClickPrimaryPasteCreatesUndoCommand)
     const CtString originalText = buffer->get_text();
     const size_t baselineUndoSize = pBridge->getUndoStackDescriptions().size();
 
-    // Stage the PRIMARY selection (the same buffer GTK pastes from on middle-click).
+    // What the text view does with a middle click
     const CtString pasteText = "PRIMARY-paste-test";
-    Gtk::Clipboard::get(GDK_SELECTION_PRIMARY)->set_text(pasteText);
-    drainEvents();
-
-    // Invoke the same code path the middle-click button-press handler runs.
-    CtClipboard{pWin}.paste_from_primary(&pWin->get_text_view(), nullptr);
+    QMimeData mimeData;
+    mimeData.setText(pasteText);
+    pWin->mime_dropped(pWin->get_text_view(), &mimeData);
     drainEvents();
 
     // The text must have been inserted ...
@@ -208,8 +208,6 @@ TEST_F(CommandUndoRedoTests, MiddleClickPrimaryPasteCreatesUndoCommand)
 
     close_window(pWin);
 }
-
-#endif
 
 // ─── InsertTextCommand space description ────────────────────────────────────
 // Regression: single-space InsertTextCommands used to return "" as description,
@@ -386,7 +384,6 @@ TEST_F(CommandUndoRedoTests, PushNodeCommand_RestartsEditSession)
     close_window(pWin);
 }
 
-#if 0 // clipboard
 // ─── Paste of formatted text survives undo/redo ─────────────────────────────
 // Regression: pasting rich text with formatting but no widgets used the
 // lightweight delta path, which captured run attributes during the insert-text
@@ -410,7 +407,6 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("d");
     ASSERT_TRUE(ctIter);
-    ASSERT_TRUE(ctIter.get_node_is_rich_text());
     ctIter.set_node_read_only(false);
     pWin->get_tree_view().set_cursor_safe(ctIter);
     drainEvents();
@@ -418,16 +414,8 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
 
-    CtPairCodeboxMainWin pair{nullptr, pWin};
-    GtkTextView* pGtkTextView = GTK_TEXT_VIEW(pWin->get_text_view().gobj());
-
-    const std::string boldTagName =
-        pWin->get_text_tag_name_exist_or_create(CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY);
-    auto boldTag = buffer->get_tag_table()->lookup(boldTagName);
-    ASSERT_TRUE(boldTag);
-
     auto isBoldAtOffset = [&](int offset) {
-        return buffer->get_iter_at_offset(offset).has_tag(boldTag);
+        return CtTextIterUtil::iter_get_tag_startingwith(buffer->get_iter_at_offset(offset), CtConst::TAG_WEIGHT).has_value();
     };
     const CtString boldWord = "PASTETEST";
     auto countBoldWord = [&]() {
@@ -441,7 +429,7 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
     {
         CtTextIter endIter = buffer->end();
         const int boldStart = endIter.get_offset();
-        buffer->insert_with_tags_by_name(endIter, boldWord, std::vector<CtString>{boldTagName});
+        buffer->insert_with_attributes(endIter, boldWord, {{CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}});
         drainEvents();
         ASSERT_TRUE(isBoldAtOffset(boldStart));
         buffer->select_range(buffer->get_iter_at_offset(boldStart),
@@ -450,7 +438,7 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
     }
 
     // Copy the bold selection (sets the CherryTree rich-text clipboard target).
-    CtClipboard::on_copy_clipboard(pGtkTextView, &pair);
+    CtClipboard{pWin}.copy(pWin->get_text_view());
     drainEvents();
 
     // Paste at the very start of the buffer, where there is no pre-existing
@@ -462,7 +450,7 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
     const size_t boldWordsBefore = countBoldWord();
     const size_t baselineUndo = pBridge->getUndoStackDescriptions().size();
 
-    CtClipboard::on_paste_clipboard(pGtkTextView, &pair);
+    CtClipboard{pWin}.paste(pWin->get_text_view());
     drainEvents();
 
     // Paste inserted a bold copy at offset 0 and pushed an undo command.
@@ -483,4 +471,3 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
 
     close_window(pWin);
 }
-#endif

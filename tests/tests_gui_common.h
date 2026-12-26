@@ -24,11 +24,14 @@
 
 #include "ct_actions.h"
 #include "ct_app.h"
+#include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
 #include "ct_config.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_object_host.h"
+#include "ct_table.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include "ct_text_iter_util.h"
@@ -80,6 +83,43 @@ inline std::vector<PlacedObject> objects_of(const CtTreeIter& treeIter)
     }
     return ret;
 }
+
+// Puts a table in the page that is shown, without a step for the undo
+inline CtTableRich* insert_rich_table(CtMainWin* pWin, const std::vector<std::vector<CtCellContent>>& cells, const int col_width, const int offset)
+{
+    const CtTextBufferPtr pBuffer = pWin->curr_buffer();
+    (void)insertObject(pBuffer, pBuffer->get_iter_at_offset(offset), CtTableOps::make_table(cells, col_width));
+    QApplication::processEvents();
+    return dynamic_cast<CtTableRich*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset)));
+}
+
+inline void set_table_style(CtTableRich* pTable, const CtTableStyle& style)
+{
+    CtWidgetDesc desc = pTable->to_widget_desc(pTable->getOffset());
+    style.toWidgetDesc(desc);
+    change_object(pTable->getTextChildAnchor(), desc);
+}
+
+// One cell of a table
+class RichCell
+{
+public:
+    RichCell(CtTableRich* pTable, const size_t row, const size_t col) : _pTable{pTable}, _row{row}, _col{col} {}
+    const RichCell* operator->() const { return this; }
+    CtTextBufferPtr get_buffer() const { return _pTable->get_cell_buffer(_row, _col); }
+    CtTextView& get_text_view() const { return *_pTable->get_cell_view(_row, _col); }
+    std::vector<CtAnchoredWidget*> getEmbeddedWidgets() const { return get_anchored_widgets(get_buffer()); }
+    CtCellContent extractContent() const { return _pTable->to_widget_desc(0).richTableData.at(_row).at(_col); }
+    CtString get_text_content() const { return get_buffer()->get_text(); }
+    CtCellBorders borders() const { return get_cell_borders(_pTable->getTableStyle(), _row, _col, _pTable->get_num_rows(), _pTable->get_num_columns()); }
+    std::string corner_tl() const { return borders().cornerTL; }
+    std::string corner_tr() const { return borders().cornerTR; }
+    std::string corner_bl() const { return borders().cornerBL; }
+    std::string corner_br() const { return borders().cornerBR; }
+private:
+    CtTableRich* const _pTable;
+    const size_t _row, _col;
+};
 
 // The keyboard and the mouse
 class GuiEventSimulator

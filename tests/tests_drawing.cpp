@@ -1535,14 +1535,6 @@ TEST(DrawingSearchTest, SearchOptionsDefault_DrawingCanvasesEnabled)
     EXPECT_TRUE(opts.drawing_canvases);
 }
 
-TEST(DrawingSearchTest, MatchType_DrawingCanvasesExists)
-{
-    CtMatchType mt = CtMatchType::DrawingCanvases;
-    EXPECT_NE(CtMatchType::None, mt);
-    EXPECT_NE(CtMatchType::Content, mt);
-    EXPECT_NE(CtMatchType::NameNTags, mt);
-}
-
 TEST(DrawingSearchTest, ModelCanvasSearchableContent)
 {
     auto model = std::make_shared<CtDocumentModel>();

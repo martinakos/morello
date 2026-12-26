@@ -1,0 +1,204 @@
+/*
+ * tests_clipboard_gui.cpp
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_actions.h"
+#include "ct_buffer_converter.h"
+#include "ct_clipboard.h"
+#include "ct_command_bridge.h"
+#include "ct_image.h"
+#include "ct_node_commands.h"
+#include "tests_gui_common.h"
+#include <QMimeData>
+#include <QTemporaryDir>
+#include <QUrl>
+#include <memory>
+
+class ClipboardTest : public GuiTest
+{
+protected:
+    void SetUp() override {
+        GuiTest::SetUp();
+        pWin = new_window();
+        pWin->show();
+        CtCommandBridge& bridge = *pWin->get_command_bridge();
+        for (const int64_t id : {1, 2}) {
+            CtNodeProps props;
+            props.name = "page";
+            bridge.pushNodeCommand(std::make_unique<AddNodeCommand>(bridge.getDocumentModel().get(), id, 0, -1, props, CtNodeContent{}));
+        }
+        show(1);
+    }
+    void TearDown() override {
+        close_window(pWin);
+        GuiTest::TearDown();
+    }
+    void show(const int64_t id) {
+        pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_id(id));
+        pWin->get_text_view().setFocus();
+        QApplication::processEvents();
+    }
+    CtTextBufferPtr buffer() { return pWin->curr_buffer(); }
+    std::string text() { return buffer()->get_text().raw(); }
+    void set_text(const CtString& value) {
+        buffer()->set_text(value);
+        pWin->text_undo_point(pWin->get_text_view());
+    }
+    void select(const int start, const int end) { buffer()->select_range(buffer()->get_iter_at_offset(start), buffer()->get_iter_at_offset(end)); }
+    // Everything on the page, except the identifiers of the objects
+    std::string content() {
+        const CtNodeContent page = buildContentFromBuffer(buffer());
+        std::string all;
+        for (const auto& element : page.getElements()) {
+            if (element.isTextSpan()) {
+                all += element.textSpan.text.raw();
+                for (const auto& [name, value] : element.textSpan.attributes) all += " " + name + "=" + value;
+            }
+            else {
+                const CtWidgetDesc& desc = element.widget;
+                all += "<" + std::to_string(static_cast<int>(desc.type)) + " " + std::to_string(desc.contentData.size());
+                for (const auto& row : desc.richTableData) for (const auto& cell : row) {
+                    all += "[";
+                    for (const auto& span : cell.textSpans) all += span.text.raw();
+                    all += std::to_string(cell.embeddedWidgets.size()) + "]";
+                }
+                all += ">";
+            }
+            all += "|";
+        }
+        return all;
+    }
+    CtMainWin* pWin{nullptr};
+};
+
+TEST_F(ClipboardTest, WholePageToAnotherPage)
+{
+    CtActions& actions = *pWin->get_ct_actions();
+    set_text("bold é😀 link\nplain\n");
+    const auto f_mark = [this](const int start, const int end, const char* property, const char* value) {
+        buffer()->apply_tag_by_name(buffer()->get_tag_table()->name_exist_or_create(property, value), buffer()->get_iter_at_offset(start), buffer()->get_iter_at_offset(end));
+    };
+    f_mark(0, 8, CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY);
+    f_mark(5, 8, CtConst::TAG_FOREGROUND, "#ff0000");
+    f_mark(9, 13, CtConst::TAG_LINK, "webs https://example.org");
+    buffer()->place_cursor(buffer()->end());
+    QImage image{8, 6, QImage::Format_ARGB32};
+    image.fill(Qt::green);
+    QMimeData mime;
+    mime.setImageData(image);
+    CtClipboard{pWin}.paste_mime(pWin->get_text_view(), &mime);
+    CtCellContent cell;
+    cell.textSpans.emplace_back(CtString{"cell 😀"});
+    insert_rich_table(pWin, {{cell, cell}, {cell, CtCellContent{}}}, 60, buffer()->get_char_count());
+    const std::string whole = content();
+    EXPECT_NE(std::string::npos, whole.find("cell 😀")) << whole;
+
+    select(0, buffer()->get_char_count());
+    actions.copy_rich_text();
+    show(2);
+    actions.paste_rich_text();
+    EXPECT_EQ(whole, content());
+    actions.requested_step_back();
+    EXPECT_EQ("", text());
+    actions.requested_step_ahead();
+    EXPECT_EQ(whole, content());
+
+    // Only the text
+    set_text("");
+    actions.paste_as_plain_text();
+    EXPECT_NE(std::string::npos, text().find("bold é😀 link\nplain"));
+    EXPECT_EQ(std::string::npos, content().find("weight"));
+
+    // Cut is one step
+    show(1);
+    select(0, buffer()->get_char_count());
+    const size_t steps = pWin->get_command_bridge()->getUndoStackDescriptions().size();
+    actions.cut_rich_text();
+    EXPECT_EQ("", text());
+    EXPECT_EQ(steps + 1u, pWin->get_command_bridge()->getUndoStackDescriptions().size());
+    actions.requested_step_back();
+    EXPECT_EQ(whole, content());
+}
+
+TEST_F(ClipboardTest, OtherKindsOfContent)
+{
+    CtClipboard clipboard{pWin};
+    // An address in a text becomes a link
+    QMimeData mime;
+    mime.setText("see https://example.org/a?b=1 now\r\nsecond");
+    clipboard.paste_mime(pWin->get_text_view(), &mime);
+    EXPECT_EQ("see https://example.org/a?b=1 now\nsecond", text());
+    EXPECT_NE(std::string::npos, content().find("https://example.org/a?b=1 link=webs https://example.org/a?b=1|")) << content();
+
+    // A file is attached
+    set_text("");
+    const QTemporaryDir tmpDir;
+    const std::string path = tmpDir.filePath("some file.txt").toStdString();
+    ASSERT_TRUE(fs::file_set_contents(path, "x"));
+    QMimeData files;
+    files.setUrls({QUrl::fromLocalFile(QString::fromStdString(path))});
+    clipboard.paste_mime(pWin->get_text_view(), &files);
+    ASSERT_EQ(1u, objects_of(pWin->curr_tree_iter()).size());
+    EXPECT_EQ(CtAnchWidgType::ImageEmbFile, objects_of(pWin->curr_tree_iter())[0].desc.type);
+    // A folder
+    set_text("");
+    files.setUrls({QUrl::fromLocalFile(tmpDir.path())});
+    clipboard.paste_mime(pWin->get_text_view(), &files);
+    EXPECT_NE(std::string::npos, content().find("link=fold ")) << content();
+
+    // An HTML table is a table
+    set_text("");
+    QMimeData html;
+    html.setHtml("<p>before</p><table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td><b>d</b></td></tr></table>");
+    clipboard.paste_mime(pWin->get_text_view(), &html);
+    EXPECT_NE(std::string::npos, content().find("[a0][b0][c0][d0]")) << content();
+}
+
+TEST_F(ClipboardTest, RowsAndCase)
+{
+    CtActions& actions = *pWin->get_ct_actions();
+    const auto f_check = [&](const std::function<void()>& func, const char* before, const char* after) {
+        ASSERT_EQ(before, text());
+        func();
+        EXPECT_EQ(after, text());
+        actions.requested_step_back();
+        EXPECT_EQ(before, text());
+        actions.requested_step_ahead();
+        EXPECT_EQ(after, text());
+    };
+    set_text("one\ntwo é😀\nthree");
+    buffer()->place_cursor(buffer()->get_iter_at_offset(5));
+    f_check([&]() { actions.text_row_up(); }, "one\ntwo é😀\nthree", "two é😀\none\nthree");
+    buffer()->place_cursor(buffer()->get_iter_at_offset(1));
+    f_check([&]() { actions.text_row_down(); }, "two é😀\none\nthree", "one\ntwo é😀\nthree");
+    set_text("one\ntwo é😀\nthree");
+    buffer()->place_cursor(buffer()->get_iter_at_offset(5));
+    f_check([&]() { actions.text_row_selection_duplicate(); }, "one\ntwo é😀\nthree", "one\ntwo é😀\ntwo é😀\nthree");
+    set_text("one\ntwo é😀\nthree");
+    buffer()->place_cursor(buffer()->get_iter_at_offset(5));
+    f_check([&]() { actions.text_row_delete(); }, "one\ntwo é😀\nthree", "one\nthree");
+    set_text("one two é😀 ß");
+    select(4, 13);
+    f_check([&]() { actions.text_selection_upper_case(); }, "one two é😀 ß", "one TWO É😀 SS");
+    set_text("One TWO");
+    select(0, 7);
+    f_check([&]() { actions.text_selection_toggle_case(); }, "One TWO", "oNE two");
+}

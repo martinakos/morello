@@ -60,11 +60,6 @@ struct CtTableStyle {
     static CtTableStyle fromWidgetDesc(const CtWidgetDesc& desc);
     void toWidgetDesc(CtWidgetDesc& desc) const;
 
-    // Transient pending column-width change from the properties dialog (not serialized).
-    int  pendingColWidthVal{-1};
-    bool pendingColWidthTable{false};
-    size_t pendingColWidthIdx{0};
-
     void remapAfterRowDelete(size_t row);
     void remapAfterRowInsert(size_t afterRow);
     void remapAfterColDelete(size_t col);

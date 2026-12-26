@@ -22,21 +22,26 @@
 
 #pragma once
 
+#include "ct_node_content.h"
+#include "ct_pixbuf.h"
 #include "ct_string.h"
 #include "ct_types.h"
 #include "ct_filesystem.h"
 #include <ctime>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
+class CtImagePng;
 class CtMainWin;
 class CtTreeIter;
 class QDialog;
 class QVBoxLayout;
 class QWidget;
+struct CtFindState;
 struct CtNodeData;
 
 // All messages are plain text
@@ -76,7 +81,11 @@ std::optional<size_t> choose_item_dialog(QWidget& parent,
                                          const CtString& title,
                                          const std::vector<CtChooseItem>& items,
                                          const size_t selected = 0u,
-                                         const bool as_grid = false);
+                                         const bool as_grid = false,
+                                         const bool with_filter = false);
+
+// Empty when cancelled
+CtString emoji_dialog(QWidget& parent);
 
 enum class CtPickDlgState { SELECTED, CANCEL, REMOVE_COLOR };
 CtPickDlgState colour_pick_dialog(CtMainWin* pCtMainWin, const CtString& title, CtString& colour, const bool allow_remove_colour);
@@ -132,5 +141,49 @@ bool link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, CtLinkEntry
 std::string dialog_palette(CtMainWin* pCtMainWin);
 // The id of the chosen node, -1 when cancelled
 int64_t dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr);
+
+// ---- ct_dialogs_find.cc
+
+// The page can be used while these are open. The first one starts the search
+void search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool multiple_nodes, const bool replace);
+void iterated_find_dialog(CtMainWin* pCtMainWin, CtFindState& state);
+void match_dialog(CtMainWin* pCtMainWin, CtFindState& state);
+void no_matches_dialog(CtMainWin* pCtMainWin, const CtFindState& state, const CtString& pattern);
+
+// ---- ct_dialogs_anch_widg.cc
+
+// The changed text, empty when cancelled
+CtString latex_handle_dialog(CtMainWin& ctMainWin, const CtString& latex_text, const int64_t tsCreation = 0, const int64_t tsLastSave = 0);
+
+struct CtImageDialogResult
+{
+    CtPixbufPtr picture;
+    QSize       displaySize;
+    bool        pixelsChanged{false};  // rotated, flipped or cut
+};
+// The page can be used while the dialog is open. pImagePng is the object, when it is not a new one
+void image_handle_dialog(CtMainWin& ctMainWin,
+                         const CtPixbufPtr& picture,
+                         const QSize displaySize,
+                         CtImagePng* pImagePng,
+                         const std::function<void(const CtImageDialogResult&)>& onAccept);
+
+struct CtCanvasPropsDialogData
+{
+    std::string name;
+    std::string bgColor{"#ffffff"};
+    double      bgOpacity{1.0};
+    double      cornerRadius{0.0};
+    bool        showBorderWhenInactive{true};
+    int64_t     tsCreation{0};
+    int64_t     tsLastSave{0};
+};
+bool canvas_properties_dialog(CtMainWin& ctMainWin, CtCanvasPropsDialogData& data);
+
+enum class CtTableInsert { Cancel, Ok, OkFromFile };
+// The numbers go to the configuration
+CtTableInsert table_insert_dialog(CtMainWin& ctMainWin);
+// The properties of a table, starting with the ones of a cell. False when nothing has to change
+bool table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& table, const size_t row, const size_t col);
 
 } // namespace CtDialogs

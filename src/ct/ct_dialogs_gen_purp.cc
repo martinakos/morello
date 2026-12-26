@@ -30,6 +30,7 @@
 #include <QColorDialog>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFile>
 #include <QFileDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -164,7 +165,8 @@ std::optional<size_t> CtDialogs::choose_item_dialog(QWidget& parent,
                                                     const CtString& title,
                                                     const std::vector<CtChooseItem>& items,
                                                     const size_t selected,
-                                                    const bool as_grid)
+                                                    const bool as_grid/*= false*/,
+                                                    const bool with_filter/*= false*/)
 {
     QDialog dialog{&parent};
     dialog.setWindowTitle(title);
@@ -184,9 +186,73 @@ std::optional<size_t> CtDialogs::choose_item_dialog(QWidget& parent,
     }
     pList->setCurrentRow(static_cast<int>(std::min(selected, items.empty() ? 0u : items.size() - 1u)));
     QObject::connect(pList, &QListWidget::itemActivated, &dialog, &QDialog::accept);
+    if (with_filter) {
+        auto pFilter = new QLineEdit;
+        pFilter->setPlaceholderText(_("Search"));
+        pFilter->setClearButtonEnabled(true);
+        QObject::connect(pFilter, &QLineEdit::textChanged, pList, [pList](const QString& text) {
+            int first{-1};
+            for (int i = 0; i < pList->count(); ++i) {
+                const bool found = pList->item(i)->text().contains(text, Qt::CaseInsensitive);
+                pList->item(i)->setHidden(not found);
+                // What starts with the text wins, such as C over CSS for "c"
+                if (found and (first < 0 or (pList->item(i)->text().startsWith(text, Qt::CaseInsensitive) and
+                                             not pList->item(first)->text().startsWith(text, Qt::CaseInsensitive)))) first = i;
+            }
+            pList->setCurrentRow(first);
+        });
+        pLayout->addWidget(pFilter);
+        pFilter->setFocus();
+    }
     pLayout->addWidget(pList);
-    if (not run_ok_cancel(dialog, pLayout) or pList->currentRow() < 0) return std::nullopt;
+    if (not run_ok_cancel(dialog, pLayout) or pList->currentRow() < 0 or pList->currentItem()->isHidden()) return std::nullopt;
     return static_cast<size_t>(pList->currentRow());
+}
+
+CtString CtDialogs::emoji_dialog(QWidget& parent)
+{
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(_("Insert an Emoji"));
+    dialog.resize(520, 420);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pFilter = new QLineEdit;
+    pFilter->setPlaceholderText(_("Search"));
+    pFilter->setClearButtonEnabled(true);
+    pLayout->addWidget(pFilter);
+    auto pList = new QListWidget;
+    pList->setViewMode(QListView::IconMode);
+    pList->setMovement(QListView::Static);
+    pList->setResizeMode(QListView::Adjust);
+    pList->setUniformItemSizes(true);
+    pList->setGridSize(QSize{44, 44});
+    QFont font = pList->font();
+    font.setPointSize(20);
+    pList->setFont(font);
+    QFile file{":/data/emoji.txt"};
+    if (file.open(QIODevice::ReadOnly)) {
+        for (const QString& line : QString::fromUtf8(file.readAll()).split('\n', Qt::SkipEmptyParts)) {
+            const qsizetype space = line.indexOf(' ');
+            auto pItem = new QListWidgetItem{line.left(space), pList};
+            pItem->setTextAlignment(Qt::AlignCenter);
+            pItem->setToolTip(line.mid(space + 1));
+        }
+    }
+    QObject::connect(pFilter, &QLineEdit::textChanged, pList, [pList](const QString& text) {
+        int first{-1};
+        for (int i = 0; i < pList->count(); ++i) {
+            QListWidgetItem* pItem = pList->item(i);
+            const bool found = pItem->toolTip().contains(text, Qt::CaseInsensitive);
+            pItem->setHidden(not found);
+            if (found and first < 0) first = i;
+        }
+        pList->setCurrentRow(first);
+    });
+    QObject::connect(pList, &QListWidget::itemClicked, &dialog, &QDialog::accept);
+    QObject::connect(pList, &QListWidget::itemActivated, &dialog, &QDialog::accept);
+    pLayout->addWidget(pList);
+    pFilter->setFocus();
+    if (not run_ok_cancel(dialog, pLayout) or not pList->currentItem()) return {};
+    return pList->currentItem()->text();
 }
 
 CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,

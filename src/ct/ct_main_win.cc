@@ -29,6 +29,7 @@
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
 #include "ct_object_host.h"
+#include "ct_spell.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_text_iter_util.h"
@@ -181,6 +182,8 @@ void CtMainWin::config_apply()
     show_hide_statusbar(_pCtConfig->statusbarVisible);
     show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
     update_theme();
+    if (_pCtConfig->enableSpellCheck) (void)CtSpell::get().set_language(_pCtConfig->spellCheckLang);
+    _pTextView->update_spell_check();
 }
 
 void CtMainWin::update_theme()
@@ -429,4 +432,16 @@ void CtMainWin::config_update_data_from_curr_status()
 {
     _ensure_curr_doc_in_recent_docs();
     if (isVisible()) _remember_window_geometry();
+}
+
+void CtMainWin::spell_check_changed()
+{
+    if (_pCtConfig->enableSpellCheck and not CtSpell::get().set_language(_pCtConfig->spellCheckLang)) {
+        CtDialogs::error_dialog(str::format(_("There is no spell checking dictionary for '%s'. Choose another one in the preferences."), _pCtConfig->spellCheckLang), *this);
+    }
+    _pTextView->update_spell_check();
+    for (QWidget* pWidget : _pTextView->findChildren<QWidget*>()) {
+        if (auto pView = dynamic_cast<CtTextView*>(pWidget)) pView->update_spell_check();
+    }
+    update_selected_node_statusbar_info();
 }
