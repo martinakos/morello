@@ -1,9 +1,8 @@
 /*
  * ct_menu.h
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,145 +22,84 @@
 
 #pragma once
 
-#include <string>
-#include <sigc++/sigc++.h>
-#include <sigc++/signal.h>
-#include <gtkmm.h>
-#include <functional>
-#include <memory>
-#include <unordered_map>
 #include "ct_types.h"
+#include <QKeySequence>
+#include <QPoint>
+#include <functional>
+#include <list>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
-class CtConfig;
 class CtActions;
+class CtConfig;
 class CtMainWin;
+class QAction;
+class QMenu;
+class QMenuBar;
+class QToolBar;
+class QWidget;
 
+// A command of the program. The menus, the toolbars and the shortcut share its QAction
 struct CtMenuAction
 {
-    std::string category;
+    std::string category;           // where the preferences list it, empty when it has no shortcut
     std::string id;
     std::string image;
-    std::string name;
-    std::string built_in_shortcut;
+    std::string name;               // with _ before the letter to press
+    std::string built_in_shortcut;  // such as <control><shift>s
     std::string desc;
     std::function<void()> run_action;
+    QAction* pAction{nullptr};      // null for the titles of the submenus
 
-    // Sensitivity/visibility update hooks
-    // GTK3 keeps real signals for menu items/toolbuttons
-    std::shared_ptr<CtSignal<void(bool)>> signal_set_sensitive;
-    std::shared_ptr<CtSignal<void(bool)>> signal_set_visible;
-
-    CtMenuAction();
-
-    // Template constructor accepting const char* or std::string for string parameters
-    template<typename RunT>
-    CtMenuAction(std::string_view category_, std::string_view id_, std::string_view image_, 
-                 std::string_view name_, std::string_view built_in_shortcut_, std::string_view desc_, RunT run)
-     : category(category_)
-     , id(id_)
-     , image(image_)
-     , name(name_)
-     , built_in_shortcut(built_in_shortcut_)
-     , desc(desc_)
-     , run_action([run]() mutable { run(); })
-    {
-        signal_set_sensitive = std::make_shared<CtSignal<void(bool)>>();
-        signal_set_visible = std::make_shared<CtSignal<void(bool)>>();
-    }
-
-    const std::string& get_shortcut(CtConfig* pCtConfig) const;
-    bool is_shortcut_overridden(CtConfig* pCtConfig) const;
+    const std::string& get_shortcut(const CtConfig* pCtConfig) const;
+    bool is_shortcut_overridden(const CtConfig* pCtConfig) const;
 };
 
 class CtMenu
 {
 public:
-    CtMenu(CtMainWin* pCtMainWin);
+    enum POPUP_MENU_TYPE {Node, Text, Link, Image, Latex, Anchor, EmbFile, TableCell, PopupMenuNum};
+    using FillMenu = std::function<void(QMenu*)>;
 
-public:
-    const char*       None       = "";
-    const std::string KB_CONTROL = "<control>";
-    const std::string KB_SHIFT   = "<shift>";
-    const std::string KB_ALT     = "<alt>";
-    const std::string KB_META    = "<meta>";
+    explicit CtMenu(CtMainWin* pCtMainWin);
 
-    enum POPUP_MENU_TYPE {Node, Text, Code, Link, Codebox, Image, Latex, Anchor, EmbFile, Terminal, TableCell, PopupMenuNum};
+    CtMenuAction*                  find_action(const std::string& id);
+    const std::list<CtMenuAction>& get_actions() const { return _actions; }
+    void                           set_sensitive(const std::string& id, const bool sensitive);
+    // The shortcut as people read it, such as Ctrl+Shift+S
+    CtString                       get_shortcut_text(const std::string& id);
+    // Reads the shortcuts of the configuration again
+    void                           update_shortcuts();
 
-public:
-   static Gtk::MenuItem* create_menu_item(Gtk::Menu* pMenu, const char* name, const char* image, const char* desc);
+    void                   build_menubar(QMenuBar* pMenuBar);
+    QMenu*                 get_recent_docs_menu() const { return _pRecentDocsMenu; }
+    std::vector<QToolBar*> build_toolbars(QWidget* pParent,
+                                          const FillMenu& f_undo_menu,
+                                          const FillMenu& f_redo_menu,
+                                          const FillMenu& f_recent_docs_menu);
+    void                   fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType);
+    void                   show_popup_menu(const POPUP_MENU_TYPE popupMenuType, const QPoint& globalPos);
 
-public:
-    void init_actions(CtActions* pActions);
+    // The list of the configuration for a menu of the menu bar, null for another id
+    static std::string* get_menubar_ui_list(CtConfig* pCtConfig, const std::string& menuId);
 
-    CtMenuAction*  find_action(const std::string& id);
-    const std::list<CtMenuAction>& get_actions() { return _actions; }
-    Glib::RefPtr<Gtk::AccelGroup> get_accel_group() { return _pAccelGroup; }
-
-    static Gtk::MenuItem*   find_menu_item(Gtk::MenuShell* menuShell, std::string name);
-    static Gtk::AccelLabel* get_accel_label(Gtk::MenuItem* item);
-
-    std::vector<Gtk::Toolbar*> build_toolbars(Gtk::MenuToolButton*& pRecentDocsMenuToolButton, Gtk::ToolButton*& pToolButtonSave,
-                                               Gtk::MenuToolButton*& pUndoMenuToolButton, Gtk::MenuToolButton*& pRedoMenuToolButton,
-                                               Gtk::ToggleToolButton*& pToggleDrawingModeButton);
-    Gtk::MenuBar*              build_menubar();
-    Gtk::Menu*                 build_bookmarks_menu(std::list<std::tuple<int64_t, CtString, const char*>>& bookmarks,
-                                                    sigc::slot<void, int64_t>& bookmark_action,
-                                                    const bool isTopMenu);
-    Gtk::Menu*                 build_recent_docs_menu(const CtRecentDocsFilepaths& recentDocsFilepaths,
-                                                      sigc::slot<void, const std::string&>& recent_doc_open_action,
-                                                      sigc::slot<void, const std::string&>& recent_doc_rm_action);
-
-    Gtk::Menu*                 get_popup_menu(POPUP_MENU_TYPE popupMenuType);
-    void                       build_popup_menu(Gtk::Menu* pMenu, POPUP_MENU_TYPE popupMenuType);
-    void                       build_popup_menu_table_cell(Gtk::Menu* pMenu, const bool first_row, const bool first_col, const bool last_row, const bool last_col);
-    void                       invalidate_popup_menus();
-    std::string&               getMenubarSubmenuConfig(const std::string& menuId);
+    static CtString     escape_mnemonic(const CtString& text);          // to show the text as it is
+    static CtString     mnemonic_to_qt(const std::string& name);        // _File -> &File
+    static CtString     mnemonic_remove(const std::string& name);       // _File -> File
+    // The configuration writes the shortcuts as GTK does
+    static QKeySequence shortcut_to_qt(const std::string& shortcut);
+    static std::string  shortcut_from_qt(const QKeySequence& keySequence);
 
 private:
-    void                    _walk_menu_xml(Gtk::MenuShell* pMenuShell, const char* document, const char* xpath);
-    void                    _walk_menu_xml(Gtk::MenuShell* pMenuShell, CtXmlNode* pNode);
-    Gtk::Menu*              _add_menu_submenu(Gtk::MenuShell* pMenuShell, const char* id, const char* name, const char* image);
-    Gtk::MenuItem*          _add_menu_item(Gtk::MenuShell* pMenuShell,
-                                           CtMenuAction* pAction,
-                                           std::list<CtConnection>* pListConnections = nullptr);
-    static Gtk::MenuItem*   _add_menu_item_full(Gtk::MenuShell* pMenuShell,
-                                                const char* name,
-                                                const char* image,
-                                                const char* shortcut,
-                                                Glib::RefPtr<Gtk::AccelGroup> accelGroup,
-                                                const char* desc,
-                                                void* action_data,
-                                                CtSignal<void(bool)>* signal_set_sensitive,
-                                                CtSignal<void(bool)>* signal_set_visible,
-                                                std::list<CtConnection>* pListConnections = nullptr,
-                                                const bool use_underline = true);
-    static void             _add_menu_item_image_or_label(Gtk::MenuItem* pMenuItem, const char* image, Gtk::AccelLabel* label);
-    Gtk::SeparatorMenuItem* _add_menu_separator(Gtk::MenuShell* pMenuShell);
+    void   _init_actions(CtActions* pActions);
+    void   _add(CtMenuAction action);
+    void   _fill_menu(QMenu* pMenu, const std::string& uiList);
+    QMenu* _new_submenu(QWidget* pParent, const CtMenuAction& action);
 
-    std::vector<std::string> _get_ui_str_toolbars();
-    std::string              _get_ui_str_menu();
-    std::string              _get_popup_menu_ui_str_node();
-    std::string              _get_popup_menu_ui_str_text();
-    std::string              _get_popup_menu_ui_str_code();
-    std::string              _get_popup_menu_ui_str_image();
-    std::string              _get_popup_menu_ui_str_latex();
-    std::string              _get_popup_menu_ui_str_anchor();
-    std::string              _get_popup_menu_ui_str_embfile();
-    std::string              _get_popup_menu_ui_str_terminal();
-    std::string              _get_popup_menu_ui_str_link();
-    std::string              _get_popup_menu_ui_str_codebox();
-    std::string              _get_popup_menu_ui_str_table_cell();
-public:
-    static std::string       generate_menu_xml(const std::string& configStr);
-private:
-    void                     _add_move_to_parent_menu_item(Gtk::MenuShell* pMenuShell, const std::string& nodeName);
-
-private:
-    CtMainWin*                    const _pCtMainWin;
-    CtConfig*                     const _pCtConfig;
-    std::list<CtMenuAction>       _actions;
-    Glib::RefPtr<Gtk::Builder>    _rGtkBuilder;
-    Glib::RefPtr<Gtk::AccelGroup> _pAccelGroup;
-    Gtk::Menu*                    _popupMenus[POPUP_MENU_TYPE::PopupMenuNum] = {};
-    std::list<CtConnection>   _curr_bookm_submenu_sigc_conn;
+    CtMainWin* const        _pCtMainWin;
+    CtConfig* const         _pCtConfig;
+    std::list<CtMenuAction> _actions;
+    std::unordered_map<std::string, CtMenuAction*> _byId;
+    QMenu*                  _pRecentDocsMenu{nullptr};
 };

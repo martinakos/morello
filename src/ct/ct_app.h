@@ -1,9 +1,8 @@
 /*
  * ct_app.h
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,67 +22,43 @@
 
 #pragma once
 
-#include <glibmm/i18n.h>
-#include <gtkmm.h>
+#include "ct_text_buffer.h"
+#include <QObject>
+#include <memory>
+#include <string>
+#include <vector>
 
-#include "ct_config.h"
-#include "ct_main_win.h"
-#include "ct_actions.h"
-#include "ct_export2pdf.h"
-#include "ct_widgets.h"
-
+class CtConfig;
 class CtMainWin;
-class CtApp : public Gtk::Application
+class CtTmp;
+
+// The program: its configuration and its windows
+class CtApp : public QObject
 {
-protected:
-    CtApp(const CtString application_id_postfix = CtString{}, Gio::ApplicationFlags flags = Gio::APPLICATION_FLAGS_NONE);
+    Q_OBJECT
+public:
+    explicit CtApp(CtConfig* pCtConfig, QObject* pParent = nullptr);
     ~CtApp() override;
 
-public:
-    static Glib::RefPtr<CtApp> create(const CtString application_id_postfix = CtString{});
-    void                       close_all_windows(const bool fromKillCallback);
-    void                       systray_show_hide_windows();
+    CtConfig*                      get_ct_config() const { return _pCtConfig; }
+    const std::vector<CtMainWin*>& get_windows() const { return _windows; }
 
-protected:
-    CtConfig* const _pCtConfig;
-    std::unique_ptr<CtTmp> _uCtTmp;
-    Glib::RefPtr<Gtk::IconTheme> _rIcontheme;
-    Glib::RefPtr<Gtk::TextTagTable> _rTextTagTable;
-    Glib::RefPtr<Gtk::CssProvider> _rCssProvider;
-    GtkSourceLanguageManager* _pGtkSourceLanguageManager{nullptr};
-    std::unique_ptr<CtStatusIcon> _uCtStatusIcon;
-
-protected:
-    CtString _node_to_focus;
-    CtString _anchor_to_focus;
-    std::string   _export_to_html_dir;
-    std::string   _export_to_txt_dir;
-    std::string   _export_to_pdf_dir;
-    CtString _password;
-    bool          _export_overwrite{false};
-    bool          _export_single_file{false};
-    bool          _new_window{false};
-    bool          _initDone{false};
-    bool          _no_gui{false};
-    std::mutex    _quitOrHideWinMutex;
-
-protected:
-    void        on_activate() override;
-    int         on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& command_line) override;
-    void        on_open(const Gio::Application::type_vec_files& files, const CtString& hint) override;
-    void        on_window_removed(Gtk::Window* window) override;
-
-    void        _on_startup();
-    void        _add_main_option_entries();
-    void        _print_gresource_icons();
-
-protected:
-    CtMainWin*  _create_window(const bool no_gui = false);
-    CtMainWin*  _get_window_by_path(const std::string& filepath);
-    bool        _quit_or_hide_window(CtMainWin* pCtMainWin, const bool fromDelete, const bool fromKillCallback);
-    int         _on_handle_local_options(const Glib::RefPtr<Glib::VariantDict>& rOptions);
+    // The window is deleted once it is closed
+    CtMainWin* create_window(const bool no_gui = false);
+    CtMainWin* get_window_by_path(const std::string& filepath) const;
+    // Opens the documents, each one in a window. Without documents, the last one that was open
+    void       open(const std::vector<std::string>& filepaths, const std::string& node = "", const std::string& anchor = "");
+    void       remove_window(CtMainWin* pWin);
+    // False when the user cancels it
+    bool       close_all_windows();
 
 private:
-    Gtk::Window* _pWinToCopyFrom{nullptr};
-    int64_t       _nodeIdToCopyFrom;
+    void _write_config();
+
+    CtConfig* const        _pCtConfig;
+    std::unique_ptr<CtTmp> _uCtTmp;
+    CtTextTagTablePtr      _pTagTable;
+    std::vector<CtMainWin*> _windows;
+    CtMainWin*             _pWinToCopyFrom{nullptr};
+    int64_t                _nodeIdToCopyFrom{0};
 };

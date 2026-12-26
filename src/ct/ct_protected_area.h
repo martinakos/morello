@@ -25,9 +25,8 @@
 
 #include "ct_crypto.h"
 #include "ct_types.h"
-#include <glib.h>
-#include <glibmm/ustring.h>
-#include <sigc++/connection.h>
+#include "ct_treestore.h"
+#include <QTimer>
 #include <map>
 #include <set>
 #include <string>
@@ -35,7 +34,6 @@
 #include <vector>
 
 class CtMainWin;
-class CtTreeIter;
 
 // One password protected area: the subtree rooted at nodeId, serialised to XML
 // and encrypted. While the area is locked these bytes are all that exists of the
@@ -48,11 +46,8 @@ struct CtProtectedAreaRecord
 };
 
 // Serialisation of a protected subtree to and from the XML that goes inside the
-// encrypted payload. The schema is the one the .ctd backend already uses, so the
-// existing serialisers cover rich text, images, codeboxes, tables, anchors and
-// drawing canvases; only the subtree walk lives here, because
-// CtStorageXmlHelper::node_to_xml handles a single node and the recursion in
-// CtStorageXml::_nodes_to_xml is private to that backend.
+// encrypted payload, in the format of the XML documents of cherrytree. Only the walk of
+// the subtree lives here: CtStorageXmlHelper::node_to_xml handles a single node.
 namespace CtProtectedAreaSerial {
 
 // The subtree rooted at rootIter, the root node itself included, as a standalone
@@ -76,7 +71,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
 class CtProtectedAreas
 {
 public:
-    explicit CtProtectedAreas(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} {}
+    explicit CtProtectedAreas(CtMainWin* pCtMainWin);
     ~CtProtectedAreas() { clear(); }
 
     CtProtectedAreas(const CtProtectedAreas&) = delete;
@@ -151,7 +146,7 @@ private:
     // collects the ids of every node below rootIter, deepest last
     std::vector<int64_t> _descendant_ids(CtTreeIter rootIter) const;
     // drops the descendants from the model, which makes the observer tear down
-    // the GTK rows, the nav history, the bookmarks and the pending db state
+    // the rows of the tree, the nav history, the bookmarks and the pending db state
     void _drop_descendants(CtTreeIter rootIter);
     bool _reseal_from_tree(const int64_t nodeId, CtString& rError);
 
@@ -160,7 +155,7 @@ private:
     std::set<int64_t> _areaIdsToRemove;
 
     CtMainWin* const _pCtMainWin;
-    CtConnection _lockTimerConnection;
+    QTimer _lockTimer;
     int _idleMinutes{0};
     std::map<int64_t, CtProtectedAreaRecord> _records;
     std::map<int64_t, std::string>           _derivedKeys; // unlocked areas only

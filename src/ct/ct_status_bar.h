@@ -1,0 +1,83 @@
+/*
+ * ct_status_bar.h
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#pragma once
+
+#include "ct_string.h"
+#include <QFrame>
+#include <array>
+#include <functional>
+#include <vector>
+
+class QLabel;
+class QProgressBar;
+class QPushButton;
+
+// What the program is doing or, when it does nothing, the details of the selected node
+class CtStatusBar : public QFrame
+{
+    Q_OBJECT
+public:
+    explicit CtStatusBar(QWidget* pParent = nullptr);
+
+    // A message until pop() is called. Messages may be one over another
+    void push(const CtString& text);
+    void pop();
+    // A message until the details of a node are shown again
+    void update_status(const CtString& text);
+
+    enum Field { Node, Tags, SpellCheck, WordCount, Size, DateCreated, DateModified, Subnodes, NumFields };
+    using Values = std::array<CtString, NumFields>;
+    // An empty value is not shown
+    void update_node_fields(const Values& values);
+    void clear_node_fields();
+    CtString get_field(Field field) const;
+    CtString get_message() const;
+    void set_restore_callback(std::function<void()> cb) { _restoreFieldsCb = std::move(cb); }
+
+    void new_cursor_pos(int r, int c);
+    void update_zoom_level(int zoomPercent);
+    void set_canvas_editing(bool on);
+    void set_ocr_text(const CtString& text);
+
+    void set_progress_visible(bool visible);
+    void set_progress(double fraction, const CtString& text);
+    void set_progress_stop(bool stop) { _progressStop = stop; }
+    bool is_progress_stop() const { return _progressStop; }
+
+private:
+    QLabel* _add_label();
+    QLabel* _pCursorPos;
+    std::array<QLabel*, NumFields> _fields;
+    Values _values;
+    QLabel* _pMessage;
+    QLabel* _pCanvasEdit;
+    QLabel* _pZoom;
+    QLabel* _pOcr;
+    QProgressBar* _pProgressBar;
+    QPushButton* _pStopButton;
+    std::vector<CtString> _msgStack;
+    std::function<void()> _restoreFieldsCb;
+    int _r{-1};
+    int _c{-1};
+    bool _progressStop{false};
+};

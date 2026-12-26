@@ -174,3 +174,27 @@ std::string MoveNodeCommand::getDescription() const
     return "[" + std::to_string(_nodeId) + "] Move node";
 }
 
+
+// ─── SortNodesCommand ─────────────────────────────────────────────────────────
+
+SortNodesCommand::SortNodesCommand(CtDocumentModel* model,
+                                   int64_t nodeId,
+                                   CtDocumentModel::ChildrenOrder oldOrder,
+                                   CtDocumentModel::ChildrenOrder newOrder)
+    : _model(model), _nodeId(nodeId), _oldOrder(std::move(oldOrder)), _newOrder(std::move(newOrder))
+{}
+
+void SortNodesCommand::execute()
+{
+    _model->setChildrenOrder(_newOrder);
+}
+
+void SortNodesCommand::undo()
+{
+    _model->setChildrenOrder(_oldOrder);
+}
+
+std::string SortNodesCommand::getDescription() const
+{
+    return "[" + std::to_string(_nodeId) + "] Sort nodes";
+}

@@ -23,31 +23,31 @@
 
 #pragma once
 
-#include "ct_types.h"
-#include "ct_widgets.h"
+#include "ct_storage_sqlite.h"
 #include "ct_timeline_storage.h"
-#include <glibmm/miscutils.h>
+#include "ct_treestore.h"
+#include "ct_types.h"
+#include <memory>
 #include <thread>
 
 class CtMainWin;
-class CtTreeStore;
+
+// The open document: what has to be written, saving with a backup, and the timeline file beside it
 class CtStorageControl
 {
 public:
     static CtStorageControl* create_dummy_storage(CtMainWin* pCtMainWin);
     static CtStorageControl* load_from(CtMainWin* pCtMainWin,
                                        const fs::path& file_path,
-                                       const CtDocType doc_type,
-                                       CtString& error,
-                                       CtString password = "");
+                                       CtString& error);
     static CtStorageControl* save_as(CtMainWin* pCtMainWin,
                                      const fs::path& file_path,
-                                     const CtDocType doc_type,
-                                     const CtString& password,
                                      CtString& error,
                                      const CtExporting export_type,
                                      const int start_offset = 0,
                                      const int end_offset = -1);
+    // Why the program does not open this file, or empty when it does
+    static CtString why_not_supported(const fs::path& file_path);
     static bool document_integrity_check_pass(CtMainWin* pCtMainWin,
                                               const fs::path& file_path,
                                               CtString& error);
@@ -59,23 +59,22 @@ public:
         CtTreeStore* pCtTreeStore,
         const std::unordered_map<int64_t, CtStorageNodeState>& nodes_to_write_dict);
 
-    virtual ~CtStorageControl();
+    ~CtStorageControl();
+    CtStorageControl(const CtStorageControl&) = delete;
+    CtStorageControl& operator=(const CtStorageControl&) = delete;
 
-    ThreadSafeDEQueue<std::shared_ptr<CtBackupEncryptData>,1000> backupEncryptDEQueue;
-
-    bool save(bool need_vacuum, CtString& error);
+    bool save(const bool need_vacuum, CtString& error);
     bool try_reopen(CtString& error);
-    CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id,
-                                                          const std::string& syntax,
-                                                          std::list<CtAnchoredWidget*>& widgets) const;
-    fs::path get_embedded_filepath(const CtTreeIter& ct_tree_iter, const std::string& filename) const;
-    const fs::path& get_file_path() { return _file_path; }
-    time_t get_mod_time() { return _mod_time; }
-    fs::path get_file_name() { return _file_path.empty() ? "" : _file_path.filename(); }
-    fs::path get_file_dir()  { return _file_path.empty() ? "" : _file_path.parent_path(); }
+    CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;
+    const fs::path& get_file_path() const { return _file_path; }
+    time_t get_mod_time() const { return _mod_time; }
+    fs::path get_file_name() const { return _file_path.empty() ? "" : _file_path.filename(); }
+    fs::path get_file_dir() const { return _file_path.empty() ? "" : _file_path.parent_path(); }
 
-    const CtStorageSyncPending* get_storage_sync_pending() { return &_syncPending; }
-    CtStorageEntity*            get_storage_entity() { return _storage.get(); }
+    const CtStorageSyncPending* get_storage_sync_pending() const { return &_syncPending; }
+    CtStorageSqlite*            get_storage_entity() const { return _storage.get(); }
+    // Nodes of an older version that showed the page of another one, and now have their own
+    size_t                      get_num_separated_shared_nodes() const { return _numSeparated; }
 
     void pending_edit_db_node_prop(const int64_t node_id);
     void pending_edit_db_node_buff(const int64_t node_id);
@@ -90,45 +89,26 @@ public:
     // from when it was on.
     void hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node = {});
 
-    /**
-     * @brief Add the nodes from an external CT file to the current tree
-     * Operates on all CT files, uses the appropraite StorageEntity derivative and extracts
-     * encrypted files
-     * @param path: The path to the external CT file
-     */
-    void add_nodes_from_storage(const fs::path& fpath, CtTreeRowIter parent_iter, const bool is_folder);
+    // Adds the nodes of another document below this one. Throws when it is not possible
+    void add_nodes_from_storage(const fs::path& path, const CtTreeIter& parent_iter);
 
 private:
-    static std::unique_ptr<CtStorageEntity> _get_entity_by_type(CtMainWin* pCtMainWin, CtDocType file_type);
-    static fs::path _extract_file(CtMainWin* pCtMainWin, const fs::path& file_path, CtString& password);
-    static bool     _package_file(const fs::path& file_from, const fs::path& file_to, const CtString& password);
+    explicit CtStorageControl(CtMainWin* pCtMainWin);
 
-    CtStorageControl(CtMainWin* pCtMainWin);
-
-    CtMainWin*                 const _pCtMainWin;
-    CtConfig*                  const _pCtConfig;
-    fs::path                         _file_path;
-    time_t                           _mod_time{0};
-    CtString                    _password;
-    fs::path                         _extracted_file_path;
-    std::unique_ptr<CtStorageEntity>  _storage;
+    CtMainWin* const                   _pCtMainWin;
+    CtConfig* const                    _pCtConfig;
+    fs::path                           _file_path;
+    time_t                             _mod_time{0};
+    std::unique_ptr<CtStorageSqlite>   _storage;
     std::unique_ptr<CtTimelineStorage> _timelineStorage;
-    CtStorageSyncPending             _syncPending;
+    CtStorageSyncPending               _syncPending;
+    size_t                             _numSeparated{0u};
+    bool                               _savedOnce{false};
 
-    std::unique_ptr<std::thread> _pThreadBackupEncrypt;
-    void _backupEncryptThread();
-    bool _backupEncryptKeepGoing{true};
-};
-
-class CtImagePng;
-class CtStorageCache
-{
-public:
-    void generate_cache(CtMainWin* pCtMainWin, const CtStorageSyncPending* pending, bool for_xml);
-    bool get_cached_image(CtImagePng* image, std::string& cached_image);
-
-private:
-    void _parallel_fetch_pixbufers(const std::vector<CtImagePng*>& image_widgets, bool for_xml);
-
-    std::unordered_map<CtImagePng*, std::string> _cached_images;
+    // Checks and moves the copies made before each save
+    struct BackupJob { std::string file_path; std::string main_backup; };
+    ThreadSafeDEQueue<std::shared_ptr<BackupJob>, 1000> _backupQueue;
+    std::unique_ptr<std::thread> _pBackupThread;
+    void _backup_thread();
+    bool _backup_job(const BackupJob& job);
 };

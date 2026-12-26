@@ -79,7 +79,6 @@ enum class CtMatchType { None, Content, NameNTags, DrawingCanvases, TextInImages
 
 using CtDelayedTextBufferMap = std::unordered_map<int64_t, std::shared_ptr<CtXmlDocument>>;
 using CtCurrAttributesMap = std::unordered_map<std::string_view, std::string>;
-using CtSharedNodesMap = std::map<int64_t, std::set<int64_t>>;
 
 enum class CtLinkType { None, Webs, File, Fold, Node };
 
@@ -319,17 +318,11 @@ struct CtExportOptions
 
 struct CtSummaryInfo
 {
-    size_t nodes_rich_text_num{0u};
-    size_t nodes_plain_text_num{0u};
-    size_t nodes_code_num{0u};
-    size_t nodes_shared_tot{0u};
-    size_t nodes_shared_groups{0u};
+    size_t nodes_num{0u};
     size_t images_num{0u};
     size_t latexes_num{0u};
     size_t embfile_num{0u};
-    size_t heavytables_num{0u};
-    size_t lighttables_num{0u};
-    size_t codeboxes_num{0u};
+    size_t tables_num{0u};
     size_t anchors_num{0u};
 };
 

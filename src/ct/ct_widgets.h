@@ -59,6 +59,8 @@ public:
     virtual QSize get_object_size() const = 0;
     virtual void apply_zoom(double /*scaleFactor*/) {}
     virtual void apply_text_width(int /*textWidth*/) {}
+    // The text of a cell, when it is a table
+    virtual CtTextBufferPtr get_cell_buffer(size_t /*row*/, size_t /*col*/) const { return {}; }
 
     void set_in_text(const CtTextBufferPtr& pBuffer, const CtChildAnchorPtr& pAnchor, CtTextView* pView);
     CtTextBufferPtr get_parent_buffer() const { return _pParentBuffer.lock(); }

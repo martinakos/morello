@@ -1,9 +1,8 @@
 /*
  * ct_main_win.h
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,471 +22,212 @@
 
 #pragma once
 
-#include <sigc++/sigc++.h>
+#include "ct_node_commands.h"
+#include "ct_page_context.h"
+#include "ct_protected_area.h"
+#include "ct_signal.h"
+#include "ct_treestore.h"
+#include "ct_types.h"
+#include <QMainWindow>
+#include <QPointer>
+#include <QTimer>
+#include <deque>
+#include <memory>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
-#include <optional>
-#include <deque>
 
-#include <glibmm/i18n.h>
-#include <memory>
-#include <gtkmm.h>
-#include <sigc++/sigc++.h>
-#include <sigc++/signal.h>
-#include <sigc++/functors/slot.h>
-#include <gtksourceview/gtksource.h>
-#include "ct_treestore.h"
-#include "ct_protected_area.h"
-#include "ct_misc_utils.h"
-#include "ct_menu.h"
-#include "ct_widgets.h"
-#include "ct_config.h"
-#include "ct_table.h"
-#include "ct_image.h"
-#include "ct_export2pdf.h"
-#include "ct_drawing.h"
-#ifdef HAVE_NCNN
-#include "ct_ocr.h"
-#else
-class CtOcrManager;
-#endif
-#include "ct_timeline_panel.h"
-
-struct CtStatusBar
-{
-    Gtk::Label       cursorPos;
-    Gtk::Label       nodeField;
-    Gtk::Label       typeField;
-    Gtk::Label       tagsField;
-    Gtk::Label       spellField;
-    Gtk::Label       wordCountField;
-    Gtk::Label       sizeField;
-    Gtk::Label       dateCreatedField;
-    Gtk::Label       dateModifiedField;
-    Gtk::Label       subnodesField;
-    Gtk::Separator   fieldSeparators[9];
-    Gtk::Label       messageLabel;
-    Gtk::Label       canvasEditLabel;
-    Gtk::Label       zoomLabel;
-    Gtk::Label       ocrLabel;
-    Gtk::ProgressBar progressBar;
-    Gtk::Button      stopButton;
-    Gtk::Frame       frame;
-    Gtk::Box         hbox{Gtk::ORIENTATION_HORIZONTAL};
-
-    void set_progress_stop(bool stop) { _progress_stop = stop; }
-    bool is_progress_stop()           { return _progress_stop; }
-    void push(const CtString& text);
-    void pop();
-    void update_status(const CtString& text);
-    void update_node_fields(const CtString& nodeId,
-                            const CtString& type,
-                            const CtString& tags,
-                            const CtString& spell,
-                            const CtString& wordCount,
-                            const CtString& size,
-                            const CtString& dateCreated,
-                            const CtString& dateModified,
-                            const CtString& subnodes);
-    void clear_node_fields();
-    void set_restore_callback(std::function<void()> cb) { _restoreFieldsCb = std::move(cb); }
-    void new_cursor_pos(const int r, const int c);
-    void update_zoom_level(int zoomPercent);
-
-private:
-    static void _set_field(Gtk::Label& label, Gtk::Separator& sep, const CtString& boldKey, const CtString& val);
-    bool _progress_stop{false};
-    int _r{-1};
-    int _c{-1};
-    std::vector<CtString> _msgStack;
-    std::function<void()> _restoreFieldsCb;
-};
-
-struct CtWinHeader
-{
-    Gtk::Box         headerBox{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::Box         buttonBox{Gtk::ORIENTATION_HORIZONTAL, 2};
-    Gtk::Label       nameLabel;
-    Gtk::Image       nodeIcon;
-    Gtk::Image       lockIcon;
-    Gtk::Image       bookmarkIcon;
-    Gtk::Image       ghostIcon;
-    Gtk::EventBox    eventBox;
-    std::unordered_map<Gtk::Button*, int64_t> button_to_node_id;
-};
-
-class CtConfig;
 class CtActions;
-class CtTmp;
+class CtCommandBridge;
 class CtMenu;
-class CtPrint;
+class CtStatusBar;
 class CtStorageControl;
+class CtTextView;
+class CtTimelinePanel;
+class CtTmp;
+class CtTreeView;
+class QMenu;
+class QSplitter;
+class QToolBar;
 
-class CtMainWin : public Gtk::ApplicationWindow
+// The window of one document
+class CtMainWin : public QMainWindow, public CtPageContext, public CtNodeDeletionView
 {
+    Q_OBJECT
 public:
-    CtMainWin(
-        bool                     no_gui,
-        CtConfig*                pCtConfig,
-        CtTmp*                   pCtTmp,
-        Gtk::IconTheme*          pGtkIconTheme,
-        Glib::RefPtr<Gtk::TextTagTable> rGtkTextTagTable,
-        Glib::RefPtr<Gtk::CssProvider> rGtkCssProvider,
-        CtStatusIcon*            pCtStatusIcon,
-        GtkSourceLanguageManager* pGtkSourceLanguageManager
-    );
-    virtual ~CtMainWin();
+    CtMainWin(bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, const CtTextTagTablePtr& pTagTable);
+    ~CtMainWin() override;
 
-    void config_apply();
-    void config_update_data_from_curr_status();
-    void text_view_apply_cursor_position(CtTreeIter& treeIter, const int cursor_pos, const int v_adj_val);
+    // ---- the parts
+    CtTextBufferPtr   curr_buffer() const;
+    CtTreeIter        curr_tree_iter() const;
+    CtTreeStore&      get_tree_store() const { return *_uCtTreestore; }
+    CtTreeView&       get_tree_view() const { return *_pTreeView; }
+    CtTextView&       get_text_view() const { return *_pTextView; }
+    // The page, or the cell of a table where the user is writing
+    CtTextView&       active_text_view() const;
+    CtStatusBar&      get_status_bar() const { return *_pStatusBar; }
+    CtMenu&           get_ct_menu() const { return *_uCtMenu; }
+    CtStorageControl* get_ct_storage() const { return _uCtStorage.get(); }
+    CtProtectedAreas& get_protected_areas() const { return *_uCtProtectedAreas; }
+    CtActions*        get_ct_actions() const { return _uCtActions.get(); }
+    CtTmp*            get_ct_tmp() const { return _pCtTmp; }
+    CtCommandBridge*  get_command_bridge() const { return _uCommandBridge.get(); }
+    CtTimelinePanel*  get_timeline_panel() const { return _pTimelinePanel; }
 
-    void update_theme();
+    // False while the program itself selects nodes and changes pages
+    bool&         user_active() { return _userActive; }
+    bool&         force_exit() { return _forceExit; }
+    bool          no_gui() const { return _no_gui; }
 
-    bool file_open(const fs::path& filepath,
-                   const std::string& node_to_focus,
-                   const std::string& anchor_to_focus,
-                   const CtString password = "",
-                   const bool is_reload = false);
+    // ---- files (ct_main_win_file.cc)
+    bool file_open(const fs::path& filepath, const std::string& node_to_focus, const std::string& anchor_to_focus, const bool is_reload = false);
     bool file_save_ask_user();
     bool file_save(const bool need_vacuum);
-    void file_save_as(const std::string& new_filepath, const CtDocType doc_type, const CtString& password);
+    bool file_save_as(const fs::path& new_filepath);
+    bool file_insert_plain_text(const fs::path& filepath);
     void file_autosave_restart();
     // the autosave interval has passed: save now, or once a timeline replay has finished
     void file_autosave_due();
-    void mod_time_sentinel_restart();
-    bool file_insert_plain_text(const fs::path& filepath);
-
     void reset();
     void update_window_save_needed(const CtSaveNeededUpdType update_type = CtSaveNeededUpdType::None,
                                    const bool new_machine_state = false,
                                    const CtTreeIter* give_tree_iter = nullptr);
-    void re_load_current_buffer(const bool new_machine_state = false);
-    void switch_buffer_text_source(CtTextBufferPtr text_buffer, CtTreeIter tree_iter, const std::string& new_syntax, const std::string& old_syntax);
     void update_window_save_not_needed();
-    bool get_file_save_needed();
-
-    void update_selected_node_statusbar_info();
-    void update_node_zoom_label();
-    double get_rt_zoom_scale_factor() const; // 1.0 when not zoomed
-
-    void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, int64_t nodeIdToCopyFrom);
-
-    CtTextBufferPtr     curr_buffer() { return _ctTextview.get_buffer(); }
-    CtTreeIter                        curr_tree_iter()  {
-        return _uCtTreestore->to_ct_tree_iter(_uCtTreeview->get_selection()->get_selected());
-    }
-    CtTreeStore&                      get_tree_store()  { return *_uCtTreestore; }
-    bool                              has_tree_store() const { return _uCtTreestore != nullptr; }
-    CtTreeView&                       get_tree_view()   { return *_uCtTreeview; }
-    CtTextView&                       get_text_view()   { return _ctTextview; }
-    CtStatusBar&                      get_status_bar()  { return _ctStatusBar; }
-    CtMenu&                           get_ct_menu()     { return *_uCtMenu; }
-    CtPrint&                          get_ct_print()    { return *_uCtPrint; }
-    CtConfig*                         get_ct_config()   { return _pCtConfig; }
-    CtStorageControl*                 get_ct_storage()  { return _uCtStorage.get(); }
-    CtProtectedAreas&                 get_protected_areas() { return *_uCtProtectedAreas; }
-    bool                              prompt_unlock_if_locked(CtTreeIter& treeIter);
-    CtActions*                        get_ct_actions()  { return _uCtActions.get(); }
-    CtTmp*                            get_ct_tmp()      { return _pCtTmp; }
-    Gtk::IconTheme*                   get_icon_theme()  { return _pGtkIconTheme; }
-    class CtCommandBridge*            get_command_bridge() { return _pCtCommandBridge.get(); }
-    Glib::RefPtr<Gtk::TextTagTable>&  get_text_tag_table() { return _rGtkTextTagTable; }
-    Glib::RefPtr<Gtk::CssProvider>&   get_css_provider()   { return _rGtkCssProvider; }
-    GtkSourceLanguageManager*         get_language_manager() { return _pGtkSourceLanguageManager; }
-#ifdef HAVE_NCNN
-    CtOcrManager*                     get_ocr_manager() { _init_ocr_manager(); return _pOcrManager.get(); }
-#else
-    CtOcrManager*                     get_ocr_manager() { return nullptr; }
-#endif
-
-    Gtk::StatusIcon*                  get_status_icon() { return _pCtStatusIcon->get(); }
-
-    Gtk::ScrolledWindow&              getScrolledwindowText() { return _scrolledwindowText; }
-    CtDrawingOverlay*                 get_drawing_overlay() { return _pDrawingOverlay.get(); }
-    void                              update_drawing_mode_toggle(bool active);
-
-    bool&         user_active()      { return _userActive; } // use as a function, because it's easier to put breakpoint
-    bool&         force_exit()       { return _forceExit; }
-    bool          no_gui()           { return _no_gui; }
-    int&          cursor_key_press() { return _cursorKeyPress; }
-    int&          hovering_link_iter_offset() { return _hovering_link_iter_offset; }
-    void          tree_clear_expanded_nodes() { _treeExpandedNodeIds.clear(); }
-
-public:
-    const char*               get_code_icon_name(std::string code_type);
-    Gtk::Image*               new_managed_image_from_stock(const std::string& stockImage, Gtk::BuiltinIconSize size);
-    void                      apply_syntax_highlighting(CtTextBufferPtr text_buffer, const std::string& syntax, const bool forceReApply);
-    void                      reapply_syntax_highlighting(const char target/*'r':RichText, 'p':PlainTextNCode, 't':Table*/);
-    void                      resetup_for_syntax(const char target/*'r':RichText, 'p':PlainTextNCode*/);
-    void                      codeboxes_reload_toolbar();
-    CtTextBufferPtr get_new_text_buffer(const CtString& textContent="");
-    std::string               get_text_tag_name_exist_or_create(const std::string& propertyName, const std::string& propertyValue);
-    void                      apply_scalable_properties(CtTextTagPtr rTextTag, CtScalableTag* pCtScalableTag);
-    CtString             sourceview_hovering_link_get_tooltip(const CtString& link);
-    bool                      apply_tag_try_automatic_bounds(CtTextBufferPtr text_buffer, CtTextIter iter_start);
-    void                      apply_tag_try_automatic_bounds_paragraph(CtTextBufferPtr text_buffer, CtTextIter iter_start);
-
-private:
-    Gtk::Box&      _init_status_bar();
-    Gtk::EventBox& _init_window_header();
-    void           _resolve_bookmarks_submenus();
-
-public:
+    bool get_file_save_needed() const;
     void window_title_update(std::optional<bool> saveNeeded = std::nullopt);
+    // Writes in the configuration what has to be there the next time
+    void config_update_data_from_curr_status();
 
-    void window_header_update();
-    void window_header_update_lock_icon(const bool show);
-    void window_header_update_ghost_icon(const bool show);
-    void window_header_update_bookmark_icon(const bool show);
+    // ---- the page
+    void   text_view_apply_cursor_position(const CtTreeIter& treeIter, const int cursor_pos, const int v_adj_val);
+    double text_scroll_pos() const;
+    void   text_scroll_to(double pos);
+    // Shows the page of the selected node again, after it was replaced
+    void   re_load_current_buffer();
+    void   resetPrevTreeIter() { _prevTreeIter = CtTreeIter{}; }
+    // The last node was deleted
+    void   no_node_is_selected();
+    // Asks for the password when the node is a locked protected area. True when the node can be shown
+    bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
+    // The canvases of a page as they are now, also while they are being changed
+    std::vector<CtDrawingCanvas> get_node_drawing_canvases(const CtTreeIter& treeIter) const;
+    void   drawings_changed() {}
 
-    void menu_update_bookmark_menu_item(bool is_bookmarked);
-    void menu_update_doc_path_menu_item();
-    void menu_set_bookmark_menu_items();
-    void menu_top_optional_bookmarks_enforce();
-
-    void maybe_show_start_dialog();
-
-    void menu_set_items_recent_documents();
-    void menu_set_visible_exit_app(bool visible);
-    void menu_rebuild_toolbars(bool new_toolbar);
-    void menu_rebuild_menubar();
+    // ---- what the window shows
+    void config_apply();
+    void update_theme();
+    void update_selected_node_statusbar_info();
+    // The same, when the user stops writing for a moment
+    void update_statusbar_info_later();
+    void update_node_zoom_label();
+    int  get_word_count() const;
+    void status_push(const CtString& text);
+    void status_pop();
+    // May be called from any thread
+    void error_msg_from_thread(const std::string& message);
     void menu_update_undo_redo_menus();
+    void menu_set_items_recent_documents() {}
+    void menu_rebuild_menubar();
+    void menu_rebuild_toolbars();
+    void show_hide_toolbars(bool visible);
+    void show_hide_menubar(bool visible);
+    void show_hide_statusbar(bool visible);
+    void show_hide_tree_lines();
+    void show_hide_tree_view(bool visible);
+    void show_hide_timeline_panel(bool visible);
+    const std::vector<QToolBar*>& get_toolbars() const { return _toolbars; }
+    void zoom_tree(const std::optional<bool> is_increase);
+    void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, const int64_t nodeIdToCopyFrom);
+    void open_recent_document(const std::string& filepath);
 
-    void config_switch_tree_side();
-    void config_switch_header_full_width();
+    // ---- CtPageContext
+    void on_zoom_changed() override;
+    bool page_is_read_only() const override;
+    bool page_can_change() override;
+    void user_activity() override;
+    void text_undo_point(CtTextView& view) override;
+    void format_change(CtTextView& view, const char* name, const std::function<void()>& f_change) override;
+    int64_t get_node_id_from_name(const CtString& name) const override;
+    CtString get_link_tooltip(const CtString& link) const override;
+    void cursor_moved(CtTextView& view) override;
+    void text_context_menu(CtTextView& view, const QPoint& globalPos) override;
+    void view_got_focus(CtTextView& view) override;
+    void object_changed(CtAnchoredWidget* pWidget) override;
 
-    void show_hide_toolbars(bool visible)   { for (auto pToolbar : _pToolbars) pToolbar->property_visible() = visible; }
-    void show_hide_menubar(bool visible)    {
-        if (visible) _pScrolledWindowMenuBar->set_policy(Gtk::POLICY_NEVER, Gtk::POLICY_NEVER);
-        else _pScrolledWindowMenuBar->set_policy(Gtk::POLICY_EXTERNAL, Gtk::POLICY_EXTERNAL);
-    }
-    void set_toolbars_icon_size(int size, const double scale = CtMiscUtil::get_icons_missing_scale()) {
-        const Gtk::IconSize iconSize = CtMiscUtil::getIconSizeScaled(size, scale);
-        // not the property, that only accepts the built-in sizes
-        for (auto pToolbar: _pToolbars) pToolbar->set_icon_size(iconSize);
-    }
-    void show_hide_statusbar(bool visible)  { _ctStatusBar.hbox.property_visible() = visible; }
-    void show_hide_tree_lines(bool visible) { _uCtTreeview->set_enable_tree_lines(visible); }
-    void show_hide_tree_view(bool visible)  { _scrolledwindowTree.property_visible() = visible; }
+    // ---- CtNodeDeletionView
+    void onBeforeNodesDeleted(int64_t nextSelectedId) override;
+    void onNodesDeleted() override;
+    void onNodesRestored(int64_t topNodeId,
+                         const std::vector<int64_t>& bookmarkedIds,
+                         const std::vector<int64_t>& visitedIds,
+                         size_t visitedIdx) override;
 
-    Gtk::Widget* get_vte()        { return _pVte; }
-    bool         is_vte_visible() { return _hBoxVte.property_visible(); }
-    bool         show_hide_vte_cmd_passed_as_first_in_session(bool visible, const char* first_cmd_passed); // return true if the command was passed as first in the session
-    void         exec_in_vte(const std::string& shell_cmd);
-    void         update_vte_settings();
-    void         restart_vte(const char* first_cmd_passed);
+    // ---- the program
+    CtSignal<void()>& signal_app_new_instance() { return _signalAppNewInstance; }
+    CtSignal<void()>& signal_app_tree_node_copy() { return _signalAppTreeNodeCopy; }
+    CtSignal<void()>& signal_app_tree_node_paste() { return _signalAppTreeNodePaste; }
+    // The window has been closed, and nothing is left to save
+    CtSignal<void()>& signal_closed() { return _signalClosed; }
+    void set_apply_for_each_window(std::function<void(const std::function<void(CtMainWin*)>&)> func) { _applyForEachWindow = std::move(func); }
+    void apply_for_each_window(const std::function<void(CtMainWin*)>& func);
 
-    void show_hide_win_header(bool visible) { _ctWinHeader.headerBox.property_visible() = visible; }
-    void show_hide_timeline_panel(bool visible) { _uCtTimelinePanel->get_widget().property_visible() = visible; }
-    CtTimelinePanel* get_timeline_panel() { return _uCtTimelinePanel.get(); }
-
-    void resetPrevTreeIter()                { _prevTreeIter = CtTreeIter(); }
-
-    void save_position()                    { get_position(_savedXpos, _savedYpos); }
-    void restore_position()                 { if (_savedXpos != -1) move(_savedXpos, _savedYpos); }
-
-    bool start_on_systray_is_active() const;
-    void start_on_systray_delayed_file_open_set(const std::string& filepath, const std::string& nodename, const std::string& anchorname);
-    bool start_on_systray_delayed_file_open_kick();
-    void set_systray_can_hide(const bool systrayCanHide) { _systrayCanHide = systrayCanHide; }
-    bool get_systray_can_hide() const { return _systrayCanHide; }
-
-    void toggle_always_on_top() { _alwaysOnTop = not _alwaysOnTop; set_keep_above(_alwaysOnTop); }
-
-    void resetAutoSaveCounter() { if (_autoSaveCounter) { _autoSaveCounter = 0; ctlog::debug("autoSaveCounter->0"); } }
-
-private:
-    bool _on_window_key_press_event(GdkEventKey* event);
-    bool _on_window_configure_event(GdkEventConfigure* configure_event);
-
-    void _on_treeview_cursor_changed(); // pygtk: on_node_changed
-    bool _on_treeview_button_release_event(GdkEventButton* event);
-    void _on_treeview_event_after(GdkEvent* event); // pygtk: on_event_after_tree
-    void _on_treeview_row_activated(const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*);
-    void _on_treeview_row_expanded(const CtTreeRowIter&, const Gtk::TreeModel::Path&);
-    void _on_treeview_row_collapsed(const CtTreeRowIter&, const Gtk::TreeModel::Path&);
-    bool _on_treeview_test_collapse_row(const CtTreeRowIter&,const Gtk::TreeModel::Path&);
-    
-    bool _on_treeview_key_press_event(GdkEventKey* event);
-    bool _on_treeview_popup_menu();
-    bool _on_treeview_scroll_event(GdkEventScroll* event);
-    bool _on_treeview_drag_motion(const Glib::RefPtr<Gdk::DragContext>& context,
-                                  int x,
-                                  int y,
-                                  unsigned time);
-    void _on_treeview_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& context,
-                                         int x,
-                                         int y,
-                                         const Gtk::SelectionData& selection_data,
-                                         unsigned info,
-                                         unsigned time);
-    void _on_treeview_drag_data_get(const Glib::RefPtr<Gdk::DragContext>& context,
-                                    Gtk::SelectionData& selection_data,
-                                    unsigned info,
-                                    unsigned time);
-
-    void _on_textview_populate_popup(Gtk::Menu* menu);
-    bool _on_textview_motion_notify_event(GdkEventMotion* event);
-    bool _on_textview_visibility_notify_event(GdkEventVisibility* event);
-    void _on_textview_size_allocate(Gtk::Allocation& allocation);
-    bool _on_textview_event(GdkEvent* event);
-    void _on_textview_event_after(GdkEvent* event);
-    bool _on_textview_scroll_event(GdkEventScroll* event);
-
-    void _reset_CtTreestore_CtTreeview();
-    void _ensure_curr_doc_in_recent_docs();
-    void _zoom_tree(const std::optional<bool> is_increase);
-    bool _try_move_focus_to_anchored_widget_if_on_it();
-    void _treeview_restore_expanded_descendants(const CtTreeRowIter& iter);
-
-private:
-    const bool                   _no_gui;
-    CtConfig*                    _pCtConfig;
-    CtTmp*                       _pCtTmp;
-    Gtk::Widget*                 _pVte{nullptr};
-    GPid                         _vtePid{0};
-    Gtk::IconTheme*              _pGtkIconTheme;
-    Glib::RefPtr<Gtk::TextTagTable> _rGtkTextTagTable;
-    Glib::RefPtr<Gtk::CssProvider>  _rGtkCssProvider;
-    GtkSourceLanguageManager*    const _pGtkSourceLanguageManager;
-
-    CtStatusIcon*                _pCtStatusIcon;
-
-    std::unique_ptr<CtActions>        _uCtActions;
-    std::unique_ptr<CtMenu>           _uCtMenu;
-    std::unique_ptr<CtPrint>          _uCtPrint;
-    std::unique_ptr<CtStorageControl> _uCtStorage;
-    std::unique_ptr<CtProtectedAreas> _uCtProtectedAreas;
-
-    Gtk::Box                     _vboxMain{Gtk::ORIENTATION_VERTICAL};
-    Gtk::Box                     _vboxText{Gtk::ORIENTATION_VERTICAL};
-    Gtk::Box                     _hBoxVte{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::Paned                   _hPaned{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::Paned                   _hPanedRight{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::Paned                   _vPaned{Gtk::ORIENTATION_VERTICAL};
-    Gtk::HeaderBar*              _pHeaderBar{nullptr};
-    Gtk::MenuBar*                _pMenuBar{nullptr};
-    Gtk::ScrolledWindow*         _pScrolledWindowMenuBar{nullptr};
-    std::vector<Gtk::Toolbar*>   _pToolbars;
-    CtStatusBar                  _ctStatusBar;
-    CtWinHeader                  _ctWinHeader;
-    std::array<Gtk::MenuItem*,3> _pBookmarksSubmenus{nullptr,nullptr,nullptr};
-    Gtk::MenuItem*               _pRecentDocsSubmenu{nullptr};
-    Gtk::MenuToolButton*         _pRecentDocsMenuToolButton{nullptr};
-    Gtk::ToolButton*             _pSaveToolButton{nullptr};
-    Gtk::MenuToolButton*         _pUndoMenuToolButton{nullptr};
-    Gtk::MenuToolButton*         _pRedoMenuToolButton{nullptr};
-    Gtk::ToggleToolButton*       _pToggleDrawingModeButton{nullptr};
-    bool                         _updatingDrawingModeToggle{false};
-    bool                         _updatingUndoRedoMenus{false};
-    void _setup_undo_redo_popovers();
-    void _setup_drawing_mode_toggle();
-    CtMenuAction*                _pSaveMenuAction{nullptr};
-    Gtk::ScrolledWindow          _scrolledwindowTree;
-    Gtk::ScrolledWindow          _scrolledwindowText;
-    std::unique_ptr<CtTreeStore> _uCtTreestore;
-    std::unique_ptr<CtTreeView>  _uCtTreeview;
-    CtTextView                   _ctTextview;
-    std::unique_ptr<class CtCommandBridge> _pCtCommandBridge;
-    std::unique_ptr<CtPairCodeboxMainWin> _uCtPairCodeboxMainWin;
-    std::unique_ptr<CtDrawingOverlay> _pDrawingOverlay;
-#ifdef HAVE_NCNN
-    std::unique_ptr<CtOcrManager> _pOcrManager;
-    bool _ocrAvailable{false};
-    std::vector<int64_t> _ocrNodeIds;
-    size_t _ocrNodeIdx{0};
-    int _ocrImgSkip{0};
-    void _init_ocr_manager();
-    void _ocr_start_scan();
-    void _ocr_enqueue_incremental();
-    void _ocr_enqueue_next_node();
-    void _on_ocr_result_ready();
-    void _process_one_ocr_result();
-#endif
-    std::unique_ptr<CtTimelinePanel>   _uCtTimelinePanel;
-
-    Glib::RefPtr<Gtk::CssProvider> _css_provider_theme;
-
-private:
-    bool                _userActive{true}; // pygtk: user_active
-    bool                _isUpdatingStatusbarInfo{false};
-    bool                _forceExit{false};
-    int                 _cursorKeyPress{-1};
-    int                 _autoSaveCounter{0};
-    int                 _hovering_link_iter_offset{-1};
-    int                 _prevTextviewWidth{0};
-    bool                _fileSaveNeeded{false}; // pygtk: file_update
-    std::unordered_map<int64_t, int64_t> _latestStatusbarUpdateTime; // pygtk: latest_statusbar_update_time
-    CtTreeIter          _prevTreeIter;
-    int                 _savedXpos{-1};
-    int                 _savedYpos{-1};
-    CtConnection    _autosave_timout_connection;
-    CtConnection    _autosave_after_replay_connection;
-    CtConnection    _mod_time_sentinel_timout_connection;
-    CtConnection    _startDialogShowConn;
-    bool                _tree_just_auto_expanded{false};
-    bool                _treeRestoreInProgress{false};
-    bool                _drag_shift_held{false};
-    std::unordered_set<int64_t> _treeExpandedNodeIds;
-    std::unordered_map<int64_t, int> _nodesCursorPos;
-    std::unordered_map<int64_t, int> _nodesVScrollPos;
-    std::unordered_set<int64_t>      _nodesEditedSinceLastVisit;
-    std::unordered_map<int64_t, std::pair<int,int>> _nodesLastCanvasEditPos;
-
-public:
-    void set_last_canvas_edit_pos(int64_t nodeId, int bufX, int bufY) { _nodesLastCanvasEditPos[nodeId] = {bufX, bufY}; }
-    std::pair<int,int> get_last_canvas_edit_pos(int64_t nodeId) const {
-        auto it = _nodesLastCanvasEditPos.find(nodeId);
-        return it != _nodesLastCanvasEditPos.end() ? it->second : std::pair<int,int>{-1, -1};
-    }
-    // Navigation history (back/forward buttons) - public for friend class CtCommandBridge
-    std::deque<int64_t>  _visitedNodes;
+    // The nodes that were visited, for Go Back and Go Forward
+    std::deque<int64_t> _visitedNodes;
     size_t              _visitedNodesIdx{0};
     bool                _navigatingHistory{false};
 
-private:
+    // Where the last change of the canvases of each node was
+    std::unordered_map<int64_t, std::pair<int, int>> _nodesLastCanvasEditPos;
 
-    std::string         _startOnSystray_delayedFilepath;
-    std::string         _startOnSystray_delayedNodeName;
-    std::string         _startOnSystray_delayedAnchorName;
-    bool                _systrayCanHide{true};
-
-    bool                _alwaysOnTop{false};
-    bool                _startDialogShown{false};
-
-public:
-    // Unified signals for GTK3/GTK4
-    CtSignal<void()>             signal_app_new_instance;
-    CtSignal<void()>             signal_app_show_hide_main_win;
-    CtSignal<void()>             signal_app_tree_node_copy;
-    CtSignal<void()>             signal_app_tree_node_paste;
-    CtSignal<void, std::function<void(CtMainWin*)>> signal_app_apply_for_each_window;
-    CtSignal<void(CtMainWin*)> signal_app_quit_or_hide_window;
-    CtSignal<void(CtMainWin*)> signal_app_quit_window;
-
-public:
-    // Helper wrappers to emit/connect signals from translation units that
-    // don't include the full sigc++ definitions (avoids incomplete-type issues).
-    void emit_app_new_instance();
-    void emit_app_show_hide_main_win();
-    void emit_app_tree_node_copy();
-    void emit_app_tree_node_paste();
-    void connect_app_tree_node_copy(const std::function<void()>& cb);
-    void connect_app_tree_node_paste(const std::function<void()>& cb);
-    void emit_app_apply_for_each_window(const std::function<void(CtMainWin*)>& cb);
-    void emit_app_quit_or_hide_window(CtMainWin* pWin);
-    void emit_app_quit_window(CtMainWin* pWin);
-
-    void connect_app_new_instance(const std::function<void()>& cb);
-    void connect_app_apply_for_each_window(const std::function<void(std::function<void(CtMainWin*)>)>& cb);
-    void connect_app_quit_or_hide_window(const std::function<void(CtMainWin*)>& cb);
-    void connect_app_quit_window(const std::function<void(CtMainWin*)>& cb);
-
-public:
-    Glib::Dispatcher dispatcherErrorMsg;
-    ThreadSafeDEQueue<std::string, 2> errorsDEQueue;
+protected:
+    void closeEvent(QCloseEvent* pEvent) override;
+    void changeEvent(QEvent* pEvent) override;
 
 private:
-    void _on_dispatcher_error_msg();
+    void _on_tree_cursor_changed();
+    bool _on_tree_key_press(QKeyEvent* pEvent);
+    void _on_node_dropped(const CtTreeIter& movedIter, const CtTreeIter& targetIter, int place, bool shift);
+    bool _on_text_key_press(QKeyEvent* pEvent);
+    void _add_to_visited(int64_t nodeId);
+    void _remember_window_geometry();
+    void _ensure_curr_doc_in_recent_docs();
+    CtRecentDocRestore _curr_doc_restore() const;
+    void _show_document_warnings(const fs::path& filepath);
+    void _mod_time_check();
+    void _build_undo_menu(QMenu* pMenu, bool isUndo);
+    void _build_recent_docs_menu(QMenu* pMenu);
+
+    const bool   _no_gui;
+    CtTmp* const _pCtTmp;
+
+    std::unique_ptr<CtTreeStore>      _uCtTreestore;
+    std::unique_ptr<CtProtectedAreas> _uCtProtectedAreas;
+    std::unique_ptr<CtCommandBridge>  _uCommandBridge;
+    std::unique_ptr<CtStorageControl> _uCtStorage;
+    std::unique_ptr<CtActions>        _uCtActions;
+    std::unique_ptr<CtMenu>           _uCtMenu;
+
+    QSplitter*             _pSplitterTree{nullptr};
+    QSplitter*             _pSplitterRight{nullptr};
+    CtTreeView*            _pTreeView{nullptr};
+    CtTextView*            _pTextView{nullptr};
+    QPointer<CtTextView>   _pActiveCell;
+    CtTimelinePanel*       _pTimelinePanel{nullptr};
+    CtStatusBar*           _pStatusBar{nullptr};
+    std::vector<QToolBar*> _toolbars;
+
+    bool _userActive{true};
+    bool _forceExit{false};
+    bool _fileSaveNeeded{false};
+    bool _isUpdatingStatusbarInfo{false};
+    int  _autoSaveCounter{0};
+    CtTreeIter _prevTreeIter;
+    struct PagePlace { int cursor; int scroll; };
+    std::unordered_map<int64_t, PagePlace> _nodesPlaces;
+    std::unordered_set<int64_t>            _nodesEditedSinceLastVisit;
+    QTimer _timerAutosave, _timerAutosaveAfterReplay, _timerModTime, _timerStatusbar;
+
+    CtSignal<void()> _signalAppNewInstance, _signalAppTreeNodeCopy, _signalAppTreeNodePaste, _signalClosed;
+    std::function<void(const std::function<void(CtMainWin*)>&)> _applyForEachWindow;
 };

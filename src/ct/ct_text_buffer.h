@@ -312,6 +312,9 @@ public:
     CtTextIter get_iter_at_child_anchor(const CtChildAnchorPtr& pAnchor);
     int get_char_count() const { return _pDoc->characterCount() - 1; }
     int get_line_count() const { return _pDoc->blockCount(); }
+    // Positions in the files count characters
+    CtFileOffset to_file_offset(int offset) const;
+    int from_file_offset(CtFileOffset offset) const;
 
     // The text without the objects
     CtString get_text(const CtTextIter& start, const CtTextIter& end, bool include_hidden_chars = true) const;

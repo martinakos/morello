@@ -21,9 +21,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_app.h"
-#include "ct_command_bridge.h"
-#include "ct_misc_utils.h"
+#include "tests_gui_common.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "ct_storage_sqlite.h"
@@ -34,9 +32,7 @@
 #include "ct_timeline_storage.h"
 #include "ct_menu.h"
 #include "ct_const.h"
-#include "tests_common.h"
 
-#include "gtest/gtest.h"
 
 #include <sqlite3.h>
 #include <fstream>
@@ -46,24 +42,15 @@
 
 // ── protecting a node is persisted, and marked in the level bitfield ───────
 
-class ProtectedFlagRoundTripApp : public CtApp
-{
-public:
-    ProtectedFlagRoundTripApp() : CtApp{"_test_protflag_rt", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaFlag : public GuiTest {};
 
-void ProtectedFlagRoundTripApp::on_activate()
+TEST_F(ProtectedAreaFlag, SqliteSaveAndReload)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin1 = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin1 = new_window();
     ASSERT_TRUE(pWin1->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     fs::path tmpDir = pWin1->get_ct_tmp()->getHiddenDirPath("UT_PROTFLAG");
-    fs::path tmpDoc = tmpDir / "protflag_test.ctb";
-    pWin1->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = tmpDir / "protflag_test.ctbx";
+    pWin1->file_save_as(tmpDoc);
 
     CtTreeIter treeIter = pWin1->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(treeIter);
@@ -74,8 +61,7 @@ void ProtectedFlagRoundTripApp::on_activate()
     ASSERT_TRUE(pWin1->get_protected_areas().protect(treeIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(pWin1->file_save(false/*need_vacuum*/));
 
-    pWin1->force_exit() = true;
-    remove_window(*pWin1);
+    close_window(pWin1);
 
     // Raw file check: the storage marks bit 3 of node.level so that a leftover
     // protected_area row can be recognised as stale, and it leaves the other
@@ -94,7 +80,7 @@ void ProtectedFlagRoundTripApp::on_activate()
     }
 
     // reopening finds the area again, from the protected_area table
-    CtMainWin* pWin2 = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin2 = new_window();
     ASSERT_TRUE(pWin2->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
     EXPECT_TRUE(pWin2->get_protected_areas().is_protected_root(nodeId)) << "protection not persisted";
     EXPECT_TRUE(pWin2->get_protected_areas().is_locked(nodeId));
@@ -104,39 +90,23 @@ void ProtectedFlagRoundTripApp::on_activate()
     ASSERT_TRUE(treeIterD);
     EXPECT_FALSE(pWin2->get_protected_areas().is_protected_root(treeIterD.get_node_id()));
 
-    pWin2->force_exit() = true;
-    remove_window(*pWin2);
-}
-
-TEST(ProtectedAreaFlag, SqliteSaveAndReload)
-{
-    ProtectedFlagRoundTripApp app;
-    app.run(0, nullptr);
+    close_window(pWin2);
 }
 
 // ── the protected_area table stores and returns an encrypted blob ───────────
 
-class ProtectedAreaTableApp : public CtApp
-{
-public:
-    ProtectedAreaTableApp() : CtApp{"_test_protarea_tbl", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaTable : public GuiTest {};
 
-void ProtectedAreaTableApp::on_activate()
+TEST_F(ProtectedAreaTable, WriteReadDelete)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
     const std::string secretXml = "<node name=\"diary\"><rich_text>the treasure is buried under the oak</rich_text></node>";
 
-    CtMainWin* pWin1 = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin1 = new_window();
     ASSERT_TRUE(pWin1->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
 
     fs::path tmpDir = pWin1->get_ct_tmp()->getHiddenDirPath("UT_PROTAREA");
-    fs::path tmpDoc = tmpDir / "protarea_test.ctb";
-    pWin1->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = tmpDir / "protarea_test.ctbx";
+    pWin1->file_save_as(tmpDoc);
 
     CtTreeIter treeIter = pWin1->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(treeIter);
@@ -154,7 +124,7 @@ void ProtectedAreaTableApp::on_activate()
     record.tsLastSave = 1234567890;
     ASSERT_TRUE(CtCrypto::seal(secretXml, "swordfish", record.envelope, 1000u/*fast for tests*/));
 
-    auto* pStorage = dynamic_cast<CtStorageSqlite*>(pWin1->get_ct_storage()->get_storage_entity());
+    auto* pStorage = pWin1->get_ct_storage()->get_storage_entity();
     ASSERT_TRUE(pStorage) << "expected the sqlite backend";
     pStorage->write_protected_area(record);
 
@@ -196,32 +166,18 @@ void ProtectedAreaTableApp::on_activate()
     pStorage->remove_protected_area(protectedNodeId);
     EXPECT_TRUE(pStorage->read_protected_areas().empty());
 
-    pWin1->force_exit() = true;
-    remove_window(*pWin1);
-}
-
-TEST(ProtectedAreaTable, WriteReadDelete)
-{
-    ProtectedAreaTableApp app;
-    app.run(0, nullptr);
+    close_window(pWin1);
 }
 
 // ── the payload serialiser round-trips a whole subtree ──────────────────────
 
-class SubtreeSerialisationApp : public CtApp
-{
-public:
-    SubtreeSerialisationApp() : CtApp{"_test_subtree_serial", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
-
 namespace {
+
+CtTextBufferPtr new_page() { return CtTextBuffer::create(CtTextTagTable::create(CtConfig::GetCtConfig())); }
 
 struct NodeSnapshot {
     int64_t        nodeId{0};
     CtString name;
-    std::string   syntax;
     CtString text;
     size_t        numWidgets{0};
     int           depth{0};
@@ -234,11 +190,10 @@ void collect_subtree(CtTreeIter iter, std::vector<NodeSnapshot>& rCollected, con
         NodeSnapshot snapshot;
         snapshot.nodeId = iter.get_node_id();
         snapshot.name = iter.get_node_name();
-        snapshot.syntax = iter.get_node_syntax_highlighting();
         snapshot.depth = depth;
         auto pBuffer = iter.get_node_text_buffer();
         if (pBuffer) snapshot.text = pBuffer->get_text();
-        snapshot.numWidgets = iter.get_anchored_widgets_fast().size();
+        snapshot.numWidgets = objects_of(iter).size();
         rCollected.push_back(snapshot);
         CtTreeIter child = iter.first_child();
         collect_subtree(child, rCollected, depth + 1);
@@ -248,12 +203,11 @@ void collect_subtree(CtTreeIter iter, std::vector<NodeSnapshot>& rCollected, con
 
 } // anonymous namespace
 
-void SubtreeSerialisationApp::on_activate()
-{
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
+class ProtectedAreaSerial : public GuiTest {};
 
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+TEST_F(ProtectedAreaSerial, SubtreeRoundTrip)
+{
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
 
@@ -281,16 +235,12 @@ void SubtreeSerialisationApp::on_activate()
 
     // now drop the descendants, the way locking will
     {
-        for (CtTreeIter child = rootIter.first_child(); child; ++child) {
-            child.remove_all_embedded_widgets();
-        }
-        while (not rootIter->children().empty()) {
-            ctTreeStore.get_store()->erase(rootIter->children().begin());
+        while (rootIter.first_child()) {
+            ctTreeStore.remove_node(rootIter.first_child());
         }
     }
-    ASSERT_TRUE(rootIter->children().empty());
-    rootIter.remove_all_embedded_widgets();
-    rootIter.set_node_text_buffer(pWin->get_new_text_buffer(), before[0].syntax);
+    ASSERT_TRUE(not rootIter.first_child());
+    rootIter.set_node_text_buffer(new_page());
     EXPECT_TRUE(rootIter.get_node_text_buffer()->get_text().empty());
 
     // and restore
@@ -306,38 +256,19 @@ void SubtreeSerialisationApp::on_activate()
     for (size_t i = 0; i < before.size(); ++i) {
         EXPECT_EQ(before[i].nodeId, after[i].nodeId)   << "node id differs at " << i;
         EXPECT_EQ(before[i].name, after[i].name)       << "name differs at " << i;
-        EXPECT_EQ(before[i].syntax, after[i].syntax)   << "syntax differs at " << i;
         EXPECT_EQ(before[i].text, after[i].text)       << "text differs at " << i;
         EXPECT_EQ(before[i].depth, after[i].depth)     << "depth differs at " << i;
         EXPECT_EQ(before[i].numWidgets, after[i].numWidgets) << "widget count differs at " << i;
     }
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaSerial, SubtreeRoundTrip)
-{
-    SubtreeSerialisationApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── widgets and drawing canvases survive the payload round-trip ─────────────
 
-class WidgetPayloadApp : public CtApp
+TEST_F(ProtectedAreaSerial, WidgetsAndCanvasesRoundTrip)
 {
-public:
-    WidgetPayloadApp() : CtApp{"_test_widget_payload", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
-
-void WidgetPayloadApp::on_activate()
-{
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
 
@@ -345,7 +276,7 @@ void WidgetPayloadApp::on_activate()
     // by id and not by name, because it also has a shared instance
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_id(5);
     ASSERT_TRUE(rootIter);
-    ASSERT_TRUE(rootIter->children().empty()) << "this test wants a leaf node";
+    ASSERT_TRUE(not rootIter.first_child()) << "this test wants a leaf node";
 
     // give it a drawing canvas too, so that path is covered
     auto* pBridge = pWin->get_command_bridge();
@@ -367,24 +298,20 @@ void WidgetPayloadApp::on_activate()
 
     auto f_widgetTypeCounts = [](CtTreeIter& iter){
         std::map<CtAnchWidgType, size_t> counts;
-        for (CtAnchoredWidget* pWidget : iter.get_anchored_widgets_fast()) {
-            ++counts[pWidget->get_type()];
-        }
+        for (const PlacedObject& object : objects_of(iter)) ++counts[object.desc.type];
         return counts;
     };
     const std::map<CtAnchWidgType, size_t> countsBefore = f_widgetTypeCounts(rootIter);
     const CtString textBefore = rootIter.get_node_text_buffer()->get_text();
-    const std::string syntaxBefore = rootIter.get_node_syntax_highlighting();
     ASSERT_FALSE(countsBefore.empty()) << "expected widgets on node 5";
 
     const std::string payloadXml = CtProtectedAreaSerial::subtree_to_xml(pWin, rootIter);
     ASSERT_FALSE(payloadXml.empty());
 
     // wipe the node content, then bring it back from the payload
-    rootIter.remove_all_embedded_widgets();
-    rootIter.set_node_text_buffer(pWin->get_new_text_buffer(), syntaxBefore);
+    rootIter.set_node_text_buffer(new_page());
     pNodeModel->getDrawingCanvasesMut().clear();
-    ASSERT_TRUE(rootIter.get_anchored_widgets_fast().empty());
+    ASSERT_TRUE(objects_of(rootIter).empty());
 
     ASSERT_TRUE(CtProtectedAreaSerial::subtree_from_xml(pWin, payloadXml, rootIter));
 
@@ -401,37 +328,21 @@ void WidgetPayloadApp::on_activate()
     EXPECT_EQ("#123456", canvasesAfter[0].strokes[0].color);
     EXPECT_EQ(2u, canvasesAfter[0].strokes[0].points.size());
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaSerial, WidgetsAndCanvasesRoundTrip)
-{
-    WidgetPayloadApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── end to end: subtree -> xml -> sealed blob -> sqlite -> back again ───────
 
-class EndToEndPayloadApp : public CtApp
-{
-public:
-    EndToEndPayloadApp() : CtApp{"_test_e2e_payload", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaEndToEnd : public GuiTest {};
 
-void EndToEndPayloadApp::on_activate()
+TEST_F(ProtectedAreaEndToEnd, SealStoreReadUnsealRestore)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
 
     fs::path tmpDir = pWin->get_ct_tmp()->getHiddenDirPath("UT_E2E");
-    fs::path tmpDoc = tmpDir / "e2e_test.ctb";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = tmpDir / "e2e_test.ctbx";
+    pWin->file_save_as(tmpDoc);
 
     // NB: file_save_as goes through CtMainWin::_reset_CtTreestore_CtTreeview(),
     // which destroys and rebuilds the tree store, so the reference must be taken
@@ -470,18 +381,14 @@ void EndToEndPayloadApp::on_activate()
     record.nodeId = rootNodeId;
     ASSERT_TRUE(CtCrypto::seal(payloadXml, "hunter2", record.envelope, 1000u/*fast for tests*/));
 
-    auto* pStorage = dynamic_cast<CtStorageSqlite*>(pWin->get_ct_storage()->get_storage_entity());
+    auto* pStorage = pWin->get_ct_storage()->get_storage_entity();
     ASSERT_TRUE(pStorage);
     pStorage->write_protected_area(record);
 
-    for (CtTreeIter child = rootIter.first_child(); child; ++child) {
-        child.remove_all_embedded_widgets();
+    while (rootIter.first_child()) {
+            ctTreeStore.remove_node(rootIter.first_child());
     }
-    while (not rootIter->children().empty()) {
-        ctTreeStore.get_store()->erase(rootIter->children().begin());
-    }
-    rootIter.remove_all_embedded_widgets();
-    rootIter.set_node_text_buffer(pWin->get_new_text_buffer(), before[0].syntax);
+    rootIter.set_node_text_buffer(new_page());
 
     // unlock: read back, unseal, restore
     std::vector<CtProtectedAreaRecord> stored = pStorage->read_protected_areas();
@@ -509,31 +416,15 @@ void EndToEndPayloadApp::on_activate()
         EXPECT_EQ(before[i].numWidgets, after[i].numWidgets) << "at " << i;
     }
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaEndToEnd, SealStoreReadUnsealRestore)
-{
-    EndToEndPayloadApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── protect, save, reopen locked, unlock ───────────────────────────────────
 
-class ProtectLifecycleApp : public CtApp
-{
-public:
-    ProtectLifecycleApp() : CtApp{"_test_protect_lifecycle", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaLifecycle : public GuiTest {};
 
-void ProtectLifecycleApp::on_activate()
+TEST_F(ProtectedAreaLifecycle, ProtectSaveReopenUnlock)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
     const CtString secretText = "correct-horse-battery-staple-42";
     const CtString rootSecretText = "root-level-secret-zebra-99";
     fs::path tmpDoc;
@@ -542,10 +433,10 @@ void ProtectLifecycleApp::on_activate()
 
     // ── phase 1: protect a subtree and save ────────────────────────────────
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_LIFECYCLE") / "lifecycle.ctb";
-        pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_LIFECYCLE") / "lifecycle.ctbx";
+        pWin->file_save_as(tmpDoc);
 
         CtTreeStore& ctTreeStore = pWin->get_tree_store();
         CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
@@ -570,7 +461,7 @@ void ProtectLifecycleApp::on_activate()
         EXPECT_TRUE(areas.is_protected_root(rootNodeId));
         EXPECT_TRUE(areas.is_unlocked(rootNodeId)) << "the area stays open right after protecting";
         // the subtree is still there to work in
-        EXPECT_FALSE(rootIter->children().empty());
+        EXPECT_FALSE(not rootIter.first_child());
 
         // nesting is refused
         CtTreeIter innerIter = ctTreeStore.get_node_from_node_name("sh");
@@ -579,8 +470,7 @@ void ProtectLifecycleApp::on_activate()
         EXPECT_EQ(rootNodeId, areas.enclosing_area_id(innerIter));
 
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
 
     // ── phase 2: the saved file must not hold the plaintext ────────────────
@@ -619,7 +509,7 @@ void ProtectLifecycleApp::on_activate()
 
     // ── phase 3: reopen, it is locked, then unlock and compare ─────────────
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
         CtTreeStore& ctTreeStore = pWin->get_tree_store();
         CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -630,13 +520,13 @@ void ProtectLifecycleApp::on_activate()
         CtTreeIter rootIter = ctTreeStore.get_node_from_node_id(rootNodeId);
         ASSERT_TRUE(rootIter) << "the protected root itself stays visible";
         EXPECT_EQ("b", rootIter.get_node_name());
-        EXPECT_TRUE(rootIter->children().empty()) << "the descendants must not be in the tree while locked";
+        EXPECT_TRUE(not rootIter.first_child()) << "the descendants must not be in the tree while locked";
         EXPECT_FALSE(ctTreeStore.get_node_from_node_id(before[1].nodeId)) << "a locked descendant is reachable";
 
         CtString error;
         EXPECT_FALSE(areas.unlock(rootNodeId, "wrong password", error));
         EXPECT_TRUE(areas.is_locked(rootNodeId));
-        EXPECT_TRUE(rootIter->children().empty()) << "a failed unlock must not leak anything";
+        EXPECT_TRUE(not rootIter.first_child()) << "a failed unlock must not leak anything";
 
         ASSERT_TRUE(areas.unlock(rootNodeId, "swordfish", error)) << error.raw();
         EXPECT_TRUE(areas.is_unlocked(rootNodeId));
@@ -665,38 +555,22 @@ void ProtectLifecycleApp::on_activate()
         // locking again puts it away
         ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
         EXPECT_TRUE(areas.is_locked(rootNodeId));
-        EXPECT_TRUE(rootIter->children().empty());
+        EXPECT_TRUE(not rootIter.first_child());
 
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
-}
-
-TEST(ProtectedAreaLifecycle, ProtectSaveReopenUnlock)
-{
-    ProtectLifecycleApp app;
-    app.run(0, nullptr);
 }
 
 // ── locking purges the undo history of the nodes that leave the tree ────────
 
-class LockPurgesUndoApp : public CtApp
-{
-public:
-    LockPurgesUndoApp() : CtApp{"_test_lock_purge_undo", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaUndo : public GuiTest {};
 
-void LockPurgesUndoApp::on_activate()
+TEST_F(ProtectedAreaUndo, LockPurgesHistoryOfLockedNodes)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_PURGE") / "purge.ctb";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_PURGE") / "purge.ctbx";
+    pWin->file_save_as(tmpDoc);
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -737,35 +611,19 @@ void LockPurgesUndoApp::on_activate()
     EXPECT_NE(std::string::npos, remaining[0].find("edit outside")) << "the wrong entry was purged: " << remaining[0];
     EXPECT_EQ(std::string::npos, remaining[0].find("edit inside"));
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaUndo, LockPurgesHistoryOfLockedNodes)
-{
-    LockPurgesUndoApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── changing the password invalidates the old one ───────────────────────────
 
-class ChangePasswordApp : public CtApp
-{
-public:
-    ChangePasswordApp() : CtApp{"_test_change_password", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaPassword : public GuiTest {};
 
-void ChangePasswordApp::on_activate()
+TEST_F(ProtectedAreaPassword, ChangePasswordInvalidatesTheOldOne)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_CHGPW") / "chgpw.ctb";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_CHGPW") / "chgpw.ctbx";
+    pWin->file_save_as(tmpDoc);
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -786,7 +644,7 @@ void ChangePasswordApp::on_activate()
     EXPECT_FALSE(areas.unlock(rootNodeId, "first-password", error));
     EXPECT_TRUE(areas.is_locked(rootNodeId));
     ASSERT_TRUE(areas.unlock(rootNodeId, "second-password", error)) << error.raw();
-    EXPECT_FALSE(rootIter->children().empty()) << "the content came back under the new password";
+    EXPECT_FALSE(not rootIter.first_child()) << "the content came back under the new password";
 
     // Change and remove ask for the password also while the area is unlocked, and
     // only the right one is accepted
@@ -797,37 +655,21 @@ void ChangePasswordApp::on_activate()
     EXPECT_FALSE(areas.unprotect(rootNodeId, "wrong password", error));
     EXPECT_TRUE(areas.is_protected_root(rootNodeId));
     EXPECT_TRUE(areas.is_unlocked(rootNodeId)) << "a wrong password must not lock the area";
-    EXPECT_FALSE(rootIter->children().empty());
+    EXPECT_FALSE(not rootIter.first_child());
     EXPECT_TRUE(areas.unlock(rootNodeId, "second-password", error)) << error.raw();
     EXPECT_TRUE(areas.unprotect(rootNodeId, "second-password", error)) << error.raw();
     EXPECT_FALSE(areas.is_protected_root(rootNodeId));
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaPassword, ChangePasswordInvalidatesTheOldOne)
-{
-    ChangePasswordApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── every action referenced by the default menus really exists ──────────────
 
-class MenuActionIdsApp : public CtApp
-{
-public:
-    MenuActionIdsApp() : CtApp{"_test_menu_action_ids", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaMenu : public GuiTest {};
 
-void MenuActionIdsApp::on_activate()
+TEST_F(ProtectedAreaMenu, DefaultMenuActionIdsAllResolve)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     CtMenu& menu = pWin->get_ct_menu();
 
     std::set<std::string> knownIds;
@@ -856,113 +698,31 @@ void MenuActionIdsApp::on_activate()
         EXPECT_NE(0u, knownIds.count(actionId)) << "action '" << actionId << "' is not registered";
     }
 
-    // two actions on the same keys: only one of them ever runs. The comparison is on the
-    // parsed keys, where "L" and "l" are the same. The terminal's own shortcuts work
-    // only when it has the focus, so they may repeat others.
-    std::map<std::pair<unsigned, unsigned>, std::string> actionByKeys;
+    // two actions on the same keys: only one of them ever runs
+    std::map<QString, std::string> actionByKeys;
     for (const CtMenuAction& action : menu.get_actions()) {
-        if (action.built_in_shortcut.empty() or str::startswith(action.id, "term_")) continue;
-        unsigned key{0};
-        GdkModifierType mod{};
-        gtk_accelerator_parse(action.built_in_shortcut.c_str(), &key, &mod);
-        ASSERT_NE(0u, key) << action.id << " has the invalid shortcut " << action.built_in_shortcut;
-        const auto inserted = actionByKeys.insert({{key, static_cast<unsigned>(mod)}, action.id});
+        if (action.built_in_shortcut.empty()) continue;
+        const QKeySequence keys = CtMenu::shortcut_to_qt(action.built_in_shortcut);
+        ASSERT_EQ(1, keys.count()) << action.id << " has the invalid shortcut " << action.built_in_shortcut;
+        ASSERT_NE(Qt::Key_unknown, keys[0].key()) << action.id << " has the invalid shortcut " << action.built_in_shortcut;
+        const auto inserted = actionByKeys.insert({keys.toString(), action.id});
         EXPECT_TRUE(inserted.second) << action.id << " and " << inserted.first->second
                                      << " share the shortcut " << action.built_in_shortcut;
+        EXPECT_EQ(keys, CtMenu::shortcut_to_qt(CtMenu::shortcut_from_qt(keys))) << action.id;
     }
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaMenu, DefaultMenuActionIdsAllResolve)
-{
-    MenuActionIdsApp app;
-    app.run(0, nullptr);
-}
-
-// ── formats that cannot hold the blobs must refuse, not drop content ────────
-
-class NonSqliteRefusalApp : public CtApp
-{
-public:
-    NonSqliteRefusalApp() : CtApp{"_test_nonsqlite_refuse", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
-
-void NonSqliteRefusalApp::on_activate()
-{
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
-    ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    fs::path tmpDir = pWin->get_ct_tmp()->getHiddenDirPath("UT_NOSQL");
-    pWin->file_save_as((tmpDir / "nosql.ctb").string(), CtDocType::SQLite, ""/*password*/);
-
-    CtTreeStore& ctTreeStore = pWin->get_tree_store();
-    CtProtectedAreas& areas = pWin->get_protected_areas();
-    CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
-    ASSERT_TRUE(rootIter);
-    const int64_t rootNodeId = rootIter.get_node_id();
-
-    CtString error;
-    ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
-    ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
-
-    // with a locked area the XML backend must refuse rather than write a file
-    // that silently lacks the protected content
-    {
-        CtStorageXml xmlStorage{pWin};
-        CtString saveError;
-        const fs::path xmlPath = tmpDir / "should_not_exist.ctd";
-        EXPECT_FALSE(xmlStorage.save_treestore(xmlPath, CtStorageSyncPending{}, saveError,
-                                               CtExporting::NONESAVEAS));
-        EXPECT_FALSE(saveError.empty()) << "the refusal must explain itself";
-        EXPECT_FALSE(fs::is_regular_file(xmlPath)) << "no file should have been written";
-    }
-
-    // once unlocked it is allowed through, that is the confirmed decrypt path
-    ASSERT_TRUE(areas.unlock(rootNodeId, "swordfish", error)) << error.raw();
-    {
-        CtStorageXml xmlStorage{pWin};
-        CtString saveError;
-        const fs::path xmlPath = tmpDir / "unlocked_ok.ctd";
-        EXPECT_TRUE(xmlStorage.save_treestore(xmlPath, CtStorageSyncPending{}, saveError,
-                                              CtExporting::NONESAVEAS)) << saveError.raw();
-        EXPECT_TRUE(fs::is_regular_file(xmlPath));
-    }
-
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaFormats, XmlRefusesWhileLockedAndAcceptsWhenUnlocked)
-{
-    NonSqliteRefusalApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── bookmarks inside an area survive a lock/unlock cycle ───────────────────
 
-class BookmarkSurvivalApp : public CtApp
-{
-public:
-    BookmarkSurvivalApp() : CtApp{"_test_bookmark_survival", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaBookmarks : public GuiTest {};
 
-void BookmarkSurvivalApp::on_activate()
+TEST_F(ProtectedAreaBookmarks, SurviveALockUnlockCycle)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    pWin->file_save_as((pWin->get_ct_tmp()->getHiddenDirPath("UT_BOOKM") / "bookm.ctb").string(),
-                       CtDocType::SQLite, ""/*password*/);
+    pWin->file_save_as(pWin->get_ct_tmp()->getHiddenDirPath("UT_BOOKM") / "bookm.ctbx");
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -986,35 +746,18 @@ void BookmarkSurvivalApp::on_activate()
     EXPECT_TRUE(ctTreeStore.is_node_bookmarked(insideNodeId))
         << "the bookmark should have travelled inside the encrypted payload";
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaBookmarks, SurviveALockUnlockCycle)
-{
-    BookmarkSurvivalApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── locking must stop showing the content that was on screen ───────────────
 
-class LockStopsShowingApp : public CtApp
-{
-public:
-    LockStopsShowingApp() : CtApp{"_test_cursormove", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaLock : public GuiTest {};
 
-void LockStopsShowingApp::on_activate()
+TEST_F(ProtectedAreaLock, LockStopsShowingTheContent)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    pWin->file_save_as((pWin->get_ct_tmp()->getHiddenDirPath("UT_CURSOR") / "cursor.ctb").string(),
-                       CtDocType::SQLite, ""/*password*/);
+    pWin->file_save_as(pWin->get_ct_tmp()->getHiddenDirPath("UT_CURSOR") / "cursor.ctbx");
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -1039,36 +782,20 @@ void LockStopsShowingApp::on_activate()
     // the whole point: it must not still be on screen after the area closed
     EXPECT_EQ(std::string::npos, pWin->curr_buffer()->get_text().raw().find(secretText.raw()))
         << "the locked content is still displayed after the area closed";
-    EXPECT_TRUE(rootIter->children().empty());
+    EXPECT_TRUE(not rootIter.first_child());
     EXPECT_TRUE(areas.is_locked(rootNodeId));
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaLock, LockStopsShowingTheContent)
-{
-    LockStopsShowingApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── removing the protection must actually stick across a reopen ────────────
 // Regression test for the reported bug: unprotect cleared the in memory record
 // but left the protected_area row behind, so the area came back on reload.
 
-class UnprotectPersistsApp : public CtApp
-{
-public:
-    UnprotectPersistsApp() : CtApp{"_test_unprotect_persists", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaUnprotect : public GuiTest {};
 
-void UnprotectPersistsApp::on_activate()
+TEST_F(ProtectedAreaUnprotect, RemovingProtectionSurvivesAReopen)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
     fs::path tmpDoc;
     int64_t childNodeId{0};
     int64_t parentNodeId{0};
@@ -1076,10 +803,10 @@ void UnprotectPersistsApp::on_activate()
 
     // protect a child node, save
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_UNPROT") / "unprot.ctb";
-        pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_UNPROT") / "unprot.ctbx";
+        pWin->file_save_as(tmpDoc);
 
         CtTreeStore& ctTreeStore = pWin->get_tree_store();
         CtTreeIter childIter = ctTreeStore.get_node_from_node_name("sh");
@@ -1093,13 +820,12 @@ void UnprotectPersistsApp::on_activate()
         CtString error;
         ASSERT_TRUE(pWin->get_protected_areas().protect(childIter, "swordfish", error)) << error.raw();
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
 
     // reopen, remove the protection, save, close
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
         CtProtectedAreas& areas = pWin->get_protected_areas();
         ASSERT_TRUE(areas.is_protected_root(childNodeId));
@@ -1108,13 +834,12 @@ void UnprotectPersistsApp::on_activate()
         ASSERT_TRUE(areas.unprotect(childNodeId, "swordfish", error)) << error.raw();
         EXPECT_FALSE(areas.is_protected_root(childNodeId));
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
 
     // reopen again: it must be an ordinary node
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
         CtTreeStore& ctTreeStore = pWin->get_tree_store();
         CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -1127,7 +852,7 @@ void UnprotectPersistsApp::on_activate()
         ASSERT_TRUE(childIter);
         // its content and its subtree are back in the open
         EXPECT_EQ(secretText, childIter.get_node_text_buffer()->get_text());
-        EXPECT_FALSE(childIter->children().empty()) << "the subnodes did not come back";
+        EXPECT_FALSE(not childIter.first_child()) << "the subnodes did not come back";
 
         // and now the parent can be protected, which was the second symptom
         CtTreeIter parentIter = ctTreeStore.get_node_from_node_id(parentNodeId);
@@ -1135,39 +860,21 @@ void UnprotectPersistsApp::on_activate()
         CtString error;
         EXPECT_TRUE(areas.protect(parentIter, "newpassword", error)) << error.raw();
 
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
-}
-
-TEST(ProtectedAreaUnprotect, RemovingProtectionSurvivesAReopen)
-{
-    UnprotectPersistsApp app;
-    app.run(0, nullptr);
 }
 
 // ── a document already left in the broken state repairs itself ─────────────
 
-class StaleBlobRepairApp : public CtApp
+TEST_F(ProtectedAreaUnprotect, StaleBlobIsIgnoredAndCleanedUp)
 {
-public:
-    StaleBlobRepairApp() : CtApp{"_test_stale_blob_repair", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
-
-void StaleBlobRepairApp::on_activate()
-{
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
     fs::path tmpDoc;
     int64_t nodeId{0};
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_STALE") / "stale.ctb";
-        pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_STALE") / "stale.ctbx";
+        pWin->file_save_as(tmpDoc);
         CtTreeIter iter = pWin->get_tree_store().get_node_from_node_name("b");
         ASSERT_TRUE(iter);
         nodeId = iter.get_node_id();
@@ -1177,7 +884,7 @@ void StaleBlobRepairApp::on_activate()
         CtProtectedAreaRecord record;
         record.nodeId = nodeId;
         ASSERT_TRUE(CtCrypto::seal("<cherrytree_protected_area/>", "pw", record.envelope, 1000u));
-        auto* pStorage = dynamic_cast<CtStorageSqlite*>(pWin->get_ct_storage()->get_storage_entity());
+        auto* pStorage = pWin->get_ct_storage()->get_storage_entity();
         ASSERT_TRUE(pStorage);
         pStorage->write_protected_area(record);
 
@@ -1187,33 +894,25 @@ void StaleBlobRepairApp::on_activate()
         ASSERT_EQ(1u, staleIds.size()) << "and it should be reported as stale";
         EXPECT_EQ(nodeId, staleIds[0]);
 
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
 
     {
-        CtMainWin* pWin = _create_window(true/*start_hidden*/);
+        CtMainWin* pWin = new_window();
         ASSERT_TRUE(pWin->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
         EXPECT_FALSE(pWin->get_protected_areas().is_protected_root(nodeId));
         EXPECT_FALSE(pWin->get_protected_areas().is_locked(nodeId));
 
         // and saving clears it out of the document for good
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
-        auto* pStorage = dynamic_cast<CtStorageSqlite*>(pWin->get_ct_storage()->get_storage_entity());
+        auto* pStorage = pWin->get_ct_storage()->get_storage_entity();
         ASSERT_TRUE(pStorage);
         std::vector<int64_t> staleIds;
         EXPECT_TRUE(pStorage->read_protected_areas(&staleIds).empty());
         EXPECT_TRUE(staleIds.empty()) << "the stale row should have been deleted from the table";
 
-        pWin->force_exit() = true;
-        remove_window(*pWin);
+        close_window(pWin);
     }
-}
-
-TEST(ProtectedAreaUnprotect, StaleBlobIsIgnoredAndCleanedUp)
-{
-    StaleBlobRepairApp app;
-    app.run(0, nullptr);
 }
 
 // ── the drawings of a protected root stay inside the blob ───────────────────
@@ -1221,23 +920,14 @@ TEST(ProtectedAreaUnprotect, StaleBlobIsIgnoredAndCleanedUp)
 // The overlay renders the canvases from the model and the storage writes them
 // from there, so the drawings stayed on screen and were saved unencrypted.
 
-class LockedRootCanvasApp : public CtApp
-{
-public:
-    LockedRootCanvasApp() : CtApp{"_test_locked_root_canvas", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaCanvas : public GuiTest {};
 
-void LockedRootCanvasApp::on_activate()
+TEST_F(ProtectedAreaCanvas, LockedRootKeepsDrawingsInBlobOnly)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
-    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_ROOTCANVAS") / "root_canvas.ctb";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_ROOTCANVAS") / "root_canvas.ctbx";
+    pWin->file_save_as(tmpDoc);
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -1295,14 +985,7 @@ void LockedRootCanvasApp::on_activate()
     ASSERT_EQ(1u, pNodeModel->getDrawingCanvases().size()) << "unlock must bring the drawing back";
     EXPECT_EQ("secret sketch", pNodeModel->getDrawingCanvases()[0].name);
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaCanvas, LockedRootKeepsDrawingsInBlobOnly)
-{
-    LockedRootCanvasApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── the timeline, a separate file without encryption, hides what is in areas ─
@@ -1340,27 +1023,18 @@ void timeline_edit(CtMainWin* pWin, const int64_t nodeId, const std::string& des
 
 } // namespace
 
-class TimelineHidesAreasApp : public CtApp
-{
-public:
-    TimelineHidesAreasApp() : CtApp{"_test_timeline_area", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
+class ProtectedAreaTimeline : public GuiTest {};
 
-void TimelineHidesAreasApp::on_activate()
+TEST_F(ProtectedAreaTimeline, ContentOfAnAreaIsNotRecorded)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     CtConfig* pConfig = pWin->get_ct_config();
     pConfig->timelineEnabled = true;
     pConfig->timelineShowVisits = true;
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_TLAREA") / "tlarea.ctbx";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
-    const fs::path timelinePath = CtTimelineStorage::get_timeline_file_path(tmpDoc, CtDocType::SQLite);
+    pWin->file_save_as(tmpDoc);
+    const fs::path timelinePath = CtTimelineStorage::get_timeline_file_path(tmpDoc);
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtProtectedAreas& areas = pWin->get_protected_areas();
@@ -1411,7 +1085,7 @@ void TimelineHidesAreasApp::on_activate()
         EXPECT_EQ("b", entry.nodeName);
         EXPECT_EQ(std::string{_("Protected")}, entry.actionDescription);
         EXPECT_TRUE(entry.deltaData.empty());
-        EXPECT_EQ(-1, entry.regionOffset);
+        EXPECT_EQ(-1, entry.regionOffset.value);
     }
 
     // the entries of a node moved into the area are hidden as well
@@ -1449,38 +1123,20 @@ void TimelineHidesAreasApp::on_activate()
     timeline_edit(pWin, insideId, "Type \"open again\"");
     EXPECT_EQ((Summary{insideEdited, areaProtected, areaVisited}), timeline_summary(pWin));
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaTimeline, ContentOfAnAreaIsNotRecorded)
-{
-    TimelineHidesAreasApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }
 
 // ── entries on an area already in a timeline file are hidden when it opens ───
 
-class TimelineFileCleanedApp : public CtApp
-{
-public:
-    explicit TimelineFileCleanedApp(const bool timelineEnabled)
-     : CtApp{"_test_timeline_clean", Gio::APPLICATION_NON_UNIQUE}, _timelineEnabled{timelineEnabled} { _no_gui = true; }
-private:
-    void on_activate() override;
-    const bool _timelineEnabled;
-};
+class ProtectedAreaOldTimeline : public GuiTest, public ::testing::WithParamInterface<bool> {};
 
-void TimelineFileCleanedApp::on_activate()
+TEST_P(ProtectedAreaOldTimeline, EntriesAreHidden)
 {
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin1 = _create_window(true/*start_hidden*/);
-    pWin1->get_ct_config()->timelineEnabled = _timelineEnabled;
+    CtMainWin* pWin1 = new_window();
+    pWin1->get_ct_config()->timelineEnabled = GetParam();
     ASSERT_TRUE(pWin1->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     fs::path tmpDoc = pWin1->get_ct_tmp()->getHiddenDirPath("UT_TLCLEAN") / "tlclean.ctbx";
-    pWin1->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    pWin1->file_save_as(tmpDoc);
     CtTreeStore& ctTreeStore1 = pWin1->get_tree_store();
     CtTreeIter rootIter = ctTreeStore1.get_node_from_node_name("b");
     CtTreeIter insideIter = ctTreeStore1.get_node_from_node_name("html");
@@ -1492,8 +1148,7 @@ void TimelineFileCleanedApp::on_activate()
     CtString error;
     ASSERT_TRUE(pWin1->get_protected_areas().protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(pWin1->file_save(false/*need_vacuum*/));
-    pWin1->force_exit() = true;
-    remove_window(*pWin1);
+    close_window(pWin1);
 
     auto f_entry = [](const int64_t nodeId, const std::string& description, const std::string& path){
         CtTimelineEntry entry;
@@ -1506,7 +1161,7 @@ void TimelineFileCleanedApp::on_activate()
         return entry;
     };
     {
-        auto pStorage = CtTimelineStorage::open(tmpDoc, CtDocType::SQLite);
+        auto pStorage = CtTimelineStorage::open(tmpDoc);
         ASSERT_TRUE(pStorage);
         pStorage->writeEntries({f_entry(outsideId, "heron-outside", "d"),
                                 f_entry(rootId, "ocelot-root", "b"),
@@ -1514,11 +1169,11 @@ void TimelineFileCleanedApp::on_activate()
                                 // written before entries had names
                                 f_entry(insideId, "ocelot-nameless", "")});
     }
-    const fs::path timelinePath = CtTimelineStorage::get_timeline_file_path(tmpDoc, CtDocType::SQLite);
+    const fs::path timelinePath = CtTimelineStorage::get_timeline_file_path(tmpDoc);
     ASSERT_NE(std::string::npos, read_whole_file(timelinePath).find("ocelot-inside"));
 
-    CtMainWin* pWin2 = _create_window(true/*start_hidden*/);
-    pWin2->get_ct_config()->timelineEnabled = _timelineEnabled;
+    CtMainWin* pWin2 = new_window();
+    pWin2->get_ct_config()->timelineEnabled = GetParam();
     pWin2->get_ct_config()->timelineMaxUseDays = 0;
     ASSERT_TRUE(pWin2->file_open(tmpDoc, ""/*node*/, ""/*anchor*/));
     std::string timelineBytes = read_whole_file(timelinePath);
@@ -1532,60 +1187,32 @@ void TimelineFileCleanedApp::on_activate()
     EXPECT_EQ(std::string::npos, timelineBytes.find("ocelot"));
     EXPECT_NE(std::string::npos, timelineBytes.find("heron-outside"));
     {
-        auto pStorage = CtTimelineStorage::open(tmpDoc, CtDocType::SQLite);
+        auto pStorage = CtTimelineStorage::open(tmpDoc);
         ASSERT_TRUE(pStorage);
         EXPECT_EQ((std::vector<std::string>{std::to_string(outsideId) + ":INS",
                                             std::to_string(rootId) + ":" + CtTimelinePanel::PROTECTED_ACTION_TYPE}),
                   timeline_summary(pStorage->readEntries()));
     }
 
-    pWin2->force_exit() = true;
-    remove_window(*pWin2);
+    close_window(pWin2);
 }
 
-TEST(ProtectedAreaTimeline, EntriesInAnOldFileAreHidden)
-{
-    TimelineFileCleanedApp app{true/*timelineEnabled*/};
-    app.run(0, nullptr);
-}
-
-TEST(ProtectedAreaTimeline, EntriesInAnOldFileAreHiddenWithTheTimelineOff)
-{
-    TimelineFileCleanedApp app{false/*timelineEnabled*/};
-    app.run(0, nullptr);
-}
+INSTANTIATE_TEST_SUITE_P(TimelineOnAndOff, ProtectedAreaOldTimeline, ::testing::Bool());
 
 // ── the icon in the tree tells whether the area is locked ───────────────────
 
-class LockIconApp : public CtApp
+TEST_F(ProtectedAreaLock, IconFollowsLockAndUnlock)
 {
-public:
-    LockIconApp() : CtApp{"_test_lock_icon", Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
-private:
-    void on_activate() override;
-};
-
-void LockIconApp::on_activate()
-{
-    _on_startup();
-    auto quitGuard = scope_guard([this](void*) { quit(); });
-
-    CtMainWin* pWin = _create_window(true/*start_hidden*/);
+    CtMainWin* pWin = new_window();
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
     fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_LOCKICON") / "lockicon.ctbx";
-    pWin->file_save_as(tmpDoc.string(), CtDocType::SQLite, ""/*password*/);
+    pWin->file_save_as(tmpDoc);
 
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
     const int64_t rootId = rootIter.get_node_id();
-    // the pixels of the icon next to the node name
-    auto f_icon = [&]()->std::string{
-        const CtTreeRowIter iter = ctTreeStore.get_node_from_node_id(rootId);
-        const CtPixbufPtr rPixbuf = iter->get_value(ctTreeStore.get_columns().rColPixbufAux);
-        if (not rPixbuf) return "";
-        return std::string{reinterpret_cast<const char*>(rPixbuf->get_pixels()), rPixbuf->get_byte_length()};
-    };
+    const auto f_icon = [&]() { return ctTreeStore.get_node_from_node_id(rootId).get_node_aux_icon(); };
     CtProtectedAreas& areas = pWin->get_protected_areas();
     CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
@@ -1600,12 +1227,5 @@ void LockIconApp::on_activate()
     ASSERT_TRUE(areas.unlock(rootId, "swordfish", error)) << error.raw();
     EXPECT_TRUE(iconUnlocked == f_icon()) << "the icon did not change back when the area unlocked";
 
-    pWin->force_exit() = true;
-    remove_window(*pWin);
-}
-
-TEST(ProtectedAreaLock, IconFollowsLockAndUnlock)
-{
-    LockIconApp app;
-    app.run(0, nullptr);
+    close_window(pWin);
 }

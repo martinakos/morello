@@ -184,6 +184,12 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
 }
 
 /* This is the core instance which is unique and lives with the app */
+/*static*/ const CtConfig& CtConfig::defaults()
+{
+    static const CtConfig config{std::string{}};
+    return config;
+}
+
 CtConfig::CtConfig()
  : _configFilepath{fs::get_cherrytree_config_filepath()}
  , _configFilepathTmp{_configFilepath.string() + ".tmp"}
@@ -229,7 +235,7 @@ bool CtConfig::_load_from_file()
     move_from_tmp();
     CtKeyFile keyFile;
     if (not keyFile.load_from_file(_configFilepath.string())) {
-        ctlog::warn("{} missing", _configFilepath.string());
+        if (not _configFilepath.empty()) ctlog::warn("{} missing", _configFilepath.string());
         return false;
     }
     _read_state(keyFile);

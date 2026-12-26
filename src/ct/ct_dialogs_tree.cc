@@ -1,9 +1,8 @@
 /*
  * ct_dialogs_tree.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,520 +20,248 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_buffer_converter.h"
+#include "ct_config.h"
 #include "ct_dialogs.h"
+#include "ct_icons.h"
 #include "ct_main_win.h"
+#include "ct_misc_utils.h"
+#include "ct_protected_area.h"
+#include "ct_tree_view.h"
 #include "ct_treestore.h"
-#include "ct_image.h"
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QFrame>
+#include <QGroupBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QTimer>
+#include <QVBoxLayout>
 
 namespace {
 
-CtPixbufPtr _create_colour_swatch(const CtColor& colour)
+struct SubtreeStats
 {
-    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, true, 8, 32, 20);
-    const uint32_t red = static_cast<uint32_t>(colour.get_red() * 255.0);
-    const uint32_t green = static_cast<uint32_t>(colour.get_green() * 255.0);
-    const uint32_t blue = static_cast<uint32_t>(colour.get_blue() * 255.0);
-    pixbuf->fill((red << 24) | (green << 16) | (blue << 8) | 0xff);
-    return pixbuf;
-}
-
-
-size_t _calc_node_size(CtTreeIter treeIter)
-{
-    size_t totalBytes = 0;
-    CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
-    if (pTextBuffer) {
-        totalBytes += pTextBuffer->get_text().bytes();
-    }
-    totalBytes += treeIter.get_node_name().bytes();
-    totalBytes += treeIter.get_node_tags().bytes();
-    for (auto* pWidget : treeIter.get_anchored_widgets_fast()) {
-        switch (pWidget->get_type()) {
-            case CtAnchWidgType::ImagePng:
-                totalBytes += dynamic_cast<CtImagePng*>(pWidget)->get_raw_blob().size();
-                break;
-            case CtAnchWidgType::ImageEmbFile:
-                totalBytes += dynamic_cast<CtImageEmbFile*>(pWidget)->get_raw_blob().size();
-                break;
-            case CtAnchWidgType::CodeBox:
-                totalBytes += dynamic_cast<CtCodebox*>(pWidget)->get_text_content().bytes();
-                break;
-            case CtAnchWidgType::ImageLatex:
-                totalBytes += dynamic_cast<CtImageLatex*>(pWidget)->get_latex_text().bytes();
-                break;
-            case CtAnchWidgType::TableHeavy:
-            case CtAnchWidgType::TableLight:
-            case CtAnchWidgType::TableRich: {
-                auto* pTable = dynamic_cast<CtTableCommon*>(pWidget);
-                for (size_t r = 0; r < pTable->get_num_rows(); ++r) {
-                    for (size_t c = 0; c < pTable->get_num_columns(); ++c) {
-                        auto* pCell = pTable->getCellAt(r, c);
-                        if (pCell) totalBytes += pCell->get_text_content().bytes();
-                    }
-                }
-                break;
-            }
-            default:
-                break;
-        }
-    }
-    return totalBytes;
-}
-
-size_t _calc_subtree_size(CtTreeIter treeIter)
-{
-    size_t totalBytes = _calc_node_size(treeIter);
-    CtTreeIter child = treeIter.first_child();
-    while (child) {
-        totalBytes += _calc_subtree_size(child);
-        ++child;
-    }
-    return totalBytes;
-}
-
-CtString _format_size(size_t bytes)
-{
-    if (bytes < 1024) {
-        return std::to_string(bytes) + " B";
-    }
-    else if (bytes < 1024 * 1024) {
-        char buf[32];
-        snprintf(buf, sizeof(buf), "%.1f KB", bytes / 1024.0);
-        return buf;
-    }
-    else {
-        char buf[32];
-        snprintf(buf, sizeof(buf), "%.1f MB", bytes / (1024.0 * 1024.0));
-        return buf;
-    }
-}
-
-struct ImageStats {
-    int total{0};
-    int scanned{0};
+    size_t bytes{0u};
+    int    images{0};
+    int    imagesScanned{0};
 };
 
-void _calc_node_image_stats(CtTreeIter treeIter, ImageStats& stats)
+void add_object_stats(const CtWidgetDesc& desc, SubtreeStats& stats)
 {
-    for (auto* pWidget : treeIter.get_anchored_widgets_fast()) {
-        if (pWidget->get_type() == CtAnchWidgType::ImagePng) {
-            ++stats.total;
-            if (not dynamic_cast<CtImagePng*>(pWidget)->get_ocr_boxes().empty()) {
-                ++stats.scanned;
-            }
+    stats.bytes += desc.contentData.size();
+    if (CtAnchWidgType::ImagePng == desc.type) {
+        ++stats.images;
+        if (not desc.getProperty("ocr_boxes").empty()) ++stats.imagesScanned;
+    }
+    for (const auto& row : desc.richTableData) {
+        for (const CtCellContent& cell : row) {
+            stats.bytes += cell.getPlainText().bytes();
+            for (const CtWidgetDesc& cellObject : cell.embeddedWidgets) add_object_stats(cellObject, stats);
         }
     }
 }
 
-void _calc_subtree_image_stats(CtTreeIter treeIter, ImageStats& stats)
+void add_subtree_stats(const CtTreeIter& treeIter, SubtreeStats& stats)
 {
-    _calc_node_image_stats(treeIter, stats);
-    CtTreeIter child = treeIter.first_child();
-    while (child) {
-        _calc_subtree_image_stats(child, stats);
-        ++child;
+    stats.bytes += treeIter.get_node_name().bytes() + treeIter.get_node_tags().bytes();
+    if (const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer()) {
+        const CtNodeContent content = buildContentFromBuffer(pBuffer);
+        for (const CtContentElement& element : content.getElements()) {
+            if (element.isWidget()) add_object_stats(element.widget, stats);
+            else stats.bytes += element.textSpan.text.bytes();
+        }
     }
+    for (CtTreeIter childIter = treeIter.first_child(); childIter; ++childIter) add_subtree_stats(childIter, stats);
 }
 
-} // anonymous namespace
+CtString format_size(const size_t bytes)
+{
+    if (bytes < 1024u) return std::to_string(bytes) + " B";
+    if (bytes < 1024u * 1024u) return QString::number(static_cast<double>(bytes) / 1024.0, 'f', 1) + " KB";
+    return QString::number(static_cast<double>(bytes) / (1024.0 * 1024.0), 'f', 1) + " MB";
+}
 
-bool CtDialogs::node_prop_dialog(const CtString &title,
-                                 CtMainWin* pCtMainWin,
-                                 CtNodeData& nodeData,
-                                 const std::set<CtString>& tags_set)
+QIcon colour_icon(const QColor& colour)
+{
+    QPixmap pixmap{32, 20};
+    pixmap.fill(colour);
+    return pixmap;
+}
+
+} // namespace
+
+bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, CtNodeData& nodeData, const std::set<CtString>& tags_set)
 {
     CtConfig* pCtConfig = pCtMainWin->get_ct_config();
-    Gtk::Dialog dialog = Gtk::Dialog{title,
-                                     *pCtMainWin,
-                                     Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
+    CtTreeStore& treeStore = pCtMainWin->get_tree_store();
+    QDialog dialog{pCtMainWin};
+    dialog.setWindowTitle(title);
+    dialog.setMinimumWidth(420);
+    auto pLayout = new QVBoxLayout{&dialog};
 
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-
-    dialog.set_default_size(300, -1);
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    auto name_entry = Gtk::manage(new Gtk::Entry);
-    name_entry->set_text(nodeData.name);
-
-    auto grid_icons = Gtk::manage(new Gtk::Grid{});
-    grid_icons->set_row_spacing(0);
-    grid_icons->set_column_spacing(0);
-    grid_icons->set_row_homogeneous(true);
-
-    auto is_bold_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Bold")});
-    is_bold_checkbutton->set_active(nodeData.isBold);
-
-    auto is_italic_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Italic")});
-    is_italic_checkbutton->set_active(nodeData.isItalic);
-    auto is_underline_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Underline")});
-    is_underline_checkbutton->set_active(nodeData.isUnderline);
-    auto is_strikethrough_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Strikethrough")});
-    is_strikethrough_checkbutton->set_active(nodeData.isStrikethrough);
-
-    auto fg_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Use Selected Color")});
-    fg_checkbutton->set_active(not nodeData.foregroundRgb24.empty());
-    CtString real_fg = not nodeData.foregroundRgb24.empty() ? nodeData.foregroundRgb24 : (not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn.c_str() : "red");
-    CtColor selected_colour{real_fg};
-    auto fg_colorbutton = Gtk::manage(new Gtk::Button);
-    auto fg_colour_swatch = Gtk::manage(new Gtk::Image{_create_colour_swatch(selected_colour)});
-    fg_colorbutton->set_image(*fg_colour_swatch);
-    fg_colorbutton->set_size_request(44, 30);
-    fg_colorbutton->set_sensitive(not nodeData.foregroundRgb24.empty());
-
-    auto c_icon_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Use Selected Icon")});
-    c_icon_checkbutton->set_active(nodeData.customIconId > 0 and nodeData.customIconId < CtStockIcon::size());
-    auto c_icon_button = Gtk::manage(new Gtk::Button);
-    int currCustomIconId = c_icon_checkbutton->get_active() ? nodeData.customIconId : pCtConfig->lastIconSel;
-    c_icon_button->set_image(*pCtMainWin->new_managed_image_from_stock(CtStockIcon::at(currCustomIconId), Gtk::ICON_SIZE_BUTTON));
-    c_icon_button->set_sensitive(c_icon_checkbutton->get_active());
-
-    grid_icons->attach(*fg_checkbutton, 0, 1, 1, 1);
-    grid_icons->attach(*fg_colorbutton, 1, 1, 1, 1);
-    grid_icons->attach(*c_icon_checkbutton, 0, 2, 1, 1);
-    grid_icons->attach(*c_icon_button, 1, 2, 1, 1);
-
-    auto format_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    format_hbox->set_spacing(8);
-    format_hbox->pack_start(*is_bold_checkbutton, false, false);
-    format_hbox->pack_start(*is_italic_checkbutton, false, false);
-    format_hbox->pack_start(*is_underline_checkbutton, false, false);
-    format_hbox->pack_start(*is_strikethrough_checkbutton, false, false);
-
-    auto name_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    name_vbox->pack_start(*name_entry);
-    name_vbox->pack_start(*format_hbox);
-    name_vbox->pack_start(*grid_icons);
-    auto name_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Node Name")+"</b>"});
-    dynamic_cast<Gtk::Label*>(name_frame->get_label_widget())->set_use_markup(true);
-    name_frame->set_shadow_type(Gtk::SHADOW_NONE);
-    name_frame->add(*name_vbox);
-    auto radiobutton_rich_text = Gtk::manage(new Gtk::RadioButton{_("Rich Text")});
-    Gtk::RadioButton::Group rbGroup = radiobutton_rich_text->get_group();
-    auto radiobutton_plain_text = Gtk::manage(new Gtk::RadioButton{rbGroup, _("Plain Text")});
-    auto radiobutton_auto_syntax_highl = Gtk::manage(new Gtk::RadioButton{rbGroup, _("Automatic Syntax Highlighting")});
-    auto button_prog_lang = Gtk::manage(new Gtk::Button);
-    std::string syntax_hl_id = nodeData.syntax;
-    if (CtConst::RICH_TEXT_ID == nodeData.syntax or CtConst::PLAIN_TEXT_ID == nodeData.syntax) {
-        syntax_hl_id = pCtConfig->autoSynHighl;
-    }
-    std::string stock_id = pCtMainWin->get_code_icon_name(syntax_hl_id);
-    button_prog_lang->set_label(syntax_hl_id);
-    button_prog_lang->set_image(*pCtMainWin->new_managed_image_from_stock(stock_id, Gtk::ICON_SIZE_MENU));
-    if (CtConst::RICH_TEXT_ID == nodeData.syntax) {
-        radiobutton_rich_text->set_active(true);
-        button_prog_lang->set_sensitive(false);
-    }
-    else if (CtConst::PLAIN_TEXT_ID == nodeData.syntax) {
-        radiobutton_plain_text->set_active(true);
-        button_prog_lang->set_sensitive(false);
-    }
-    else {
-        radiobutton_auto_syntax_highl->set_active(true);
-    }
-    auto type_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    type_vbox->pack_start(*radiobutton_rich_text);
-    type_vbox->pack_start(*radiobutton_plain_text);
-    type_vbox->pack_start(*radiobutton_auto_syntax_highl);
-    type_vbox->pack_start(*button_prog_lang);
-    auto type_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Node Type")+"</b>"});
-    dynamic_cast<Gtk::Label*>(type_frame->get_label_widget())->set_use_markup(true);
-    type_frame->set_shadow_type(Gtk::SHADOW_NONE);
-    type_frame->add(*type_vbox);
-    type_frame->set_sensitive(not nodeData.isReadOnly);
-
-    auto tags_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 2/*spacing*/});
-    auto tags_entry = Gtk::manage(new Gtk::Entry);
-    tags_entry->set_text(nodeData.tags);
-    auto button_browse_tags = Gtk::manage(new Gtk::Button);
-    button_browse_tags->set_image(*pCtMainWin->new_managed_image_from_stock("ct_find", Gtk::ICON_SIZE_BUTTON));
-    button_browse_tags->set_sensitive(not tags_set.empty());
-    tags_hbox->pack_start(*tags_entry);
-    tags_hbox->pack_start(*button_browse_tags, false, false);
-    auto tags_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Tags for Searching")+"</b>"});
-    dynamic_cast<Gtk::Label*>(tags_frame->get_label_widget())->set_use_markup(true);
-    tags_frame->set_shadow_type(Gtk::SHADOW_NONE);
-    tags_frame->add(*tags_hbox);
-
-    auto excl_label = Gtk::manage(new Gtk::Label{_("Exclude from Searches")});
-    auto excl_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 2/*spacing*/});
-    excl_hbox->set_margin_start(5);
-    auto excl_me_checkbutton = Gtk::manage(new Gtk::CheckButton{_("This Node")});
-    excl_me_checkbutton->set_active(nodeData.excludeMeFromSearch);
-    auto excl_ch_checkbutton = Gtk::manage(new Gtk::CheckButton{_("The Subnodes")});
-    excl_ch_checkbutton->set_active(nodeData.excludeChildrenFromSearch);
-    excl_hbox->pack_start(*excl_label);
-    excl_hbox->pack_start(*excl_me_checkbutton);
-    excl_hbox->pack_start(*excl_ch_checkbutton);
-
-    auto agent_label = Gtk::manage(new Gtk::Label{_("Hide from AI Agents")});
-    auto agent_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 2/*spacing*/});
-    agent_hbox->set_margin_start(5);
-    auto agent_me_checkbutton = Gtk::manage(new Gtk::CheckButton{_("This Node")});
-    agent_me_checkbutton->set_active(nodeData.hideMeFromAgent);
-    auto agent_ch_checkbutton = Gtk::manage(new Gtk::CheckButton{_("The Subnodes")});
-    agent_ch_checkbutton->set_active(nodeData.hideChildrenFromAgent);
-    agent_hbox->pack_start(*agent_label);
-    agent_hbox->pack_start(*agent_me_checkbutton);
-    agent_hbox->pack_start(*agent_ch_checkbutton);
-
-    auto ro_wrap_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 5});
-    auto ro_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Read Only")});
-    ro_checkbutton->set_active(nodeData.isReadOnly);
-    auto wrap_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Wrap Lines")});
-    wrap_checkbutton->set_active(nodeData.lineWrap);
-    ro_wrap_hbox->pack_start(*ro_checkbutton, false, false);
-    ro_wrap_hbox->pack_start(*wrap_checkbutton, false, false);
-
-    // Protection state is shown, not edited: it is changed from the
-    // Tree -> Password Protection menu, which asks for the password.
-    CtProtectedAreas& protectedAreas = pCtMainWin->get_protected_areas();
-    if (protectedAreas.is_protected_root(nodeData.nodeId)) {
-        const bool isUnlocked = protectedAreas.is_unlocked(nodeData.nodeId);
-        auto protected_label = Gtk::manage(new Gtk::Label{});
-        protected_label->set_markup(CtString{"<b>"} +
-            (isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")) + "</b>");
-        protected_label->set_margin_start(10);
-        auto protected_image = pCtMainWin->new_managed_image_from_stock(isUnlocked ? "ct_keys" : "ct_shield",
-                                                                       Gtk::ICON_SIZE_BUTTON);
-        ro_wrap_hbox->pack_start(*protected_image, false, false);
-        ro_wrap_hbox->pack_start(*protected_label, false, false);
-    }
-    else {
-        const int64_t enclosingAreaId = protectedAreas.enclosing_area_id(
-            pCtMainWin->get_tree_store().get_node_from_node_id(nodeData.nodeId));
-        if (0 != enclosingAreaId) {
-            const CtString areaName = pCtMainWin->get_tree_store().get_node_name_from_node_id(enclosingAreaId);
-            auto inside_label = Gtk::manage(new Gtk::Label{});
-            inside_label->set_markup(str::format(_("Inside the protected area '%s'"), areaName.raw()));
-            inside_label->set_margin_start(10);
-            ro_wrap_hbox->pack_start(*inside_label, false, false);
-        }
-    }
-
-    CtString id_str = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
-    CtTreeIter currIter = pCtMainWin->get_tree_store().get_node_from_node_id(nodeData.nodeId);
-    bool hasCurrIter = static_cast<bool>(currIter);
-    if (hasCurrIter) {
-        id_str += CtString{"  —  "} + _("Total Size") + _(": ") + _("…");
-        id_str += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + _("…");
-    }
-    CtSharedNodesMap shared_nodes_map;
-    if (pCtMainWin->get_tree_store().populate_shared_nodes_map(shared_nodes_map) > 0u) {
-        for (auto& currPair : shared_nodes_map) {
-            if (nodeData.nodeId == currPair.first or
-                nodeData.sharedNodesMasterId == currPair.first)
-            {
-                id_str += CtConst::CHAR_NEWLINE + _("Shared Nodes Group") + ": " + std::to_string(currPair.first);
-                for (const int64_t nodeId : currPair.second) {
-                    id_str += ", " + std::to_string(nodeId);
-                }
-                break;
-            }
-        }
-    }
-    auto id_label = Gtk::manage(new Gtk::Label{id_str});
-    id_label->set_xalign(0.0);
-    id_label->set_margin_start(3);
-    id_label->set_margin_end(3);
-
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->set_spacing(5);
-    pContentArea->pack_start(*name_frame);
-    pContentArea->pack_start(*type_frame);
-    pContentArea->pack_start(*tags_frame);
-    pContentArea->pack_start(*excl_hbox);
-    pContentArea->pack_start(*agent_hbox);
-    pContentArea->pack_start(*ro_wrap_hbox);
-    pContentArea->pack_start(*id_label);
-    pContentArea->show_all();
-    name_entry->grab_focus();
-
-    if (hasCurrIter) {
-        Glib::signal_timeout().connect_once([id_label, currIter, &nodeData](){
-            size_t subtreeSize = _calc_subtree_size(currIter);
-            ImageStats imgStats;
-            _calc_subtree_image_stats(currIter, imgStats);
-
-            CtString updated = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
-            updated += CtString{"  —  "} + _("Total Size") + _(": ") + _format_size(subtreeSize);
-
-            if (imgStats.total > 0) {
-                updated += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + std::to_string(imgStats.total);
-                updated += CtString{"  —  "} + _("OCR Scanned") + _(": ")
-                    + std::to_string(imgStats.scanned) + "/" + std::to_string(imgStats.total);
-            }
-            else {
-                updated += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + _("None");
-            }
-
-            CtString current = id_label->get_text();
-            auto firstNewline = current.find('\n');
-            if (firstNewline != CtString::npos) {
-                auto secondNewline = current.find('\n', firstNewline + 1);
-                CtString tail;
-                if (secondNewline != CtString::npos) {
-                    tail = current.substr(secondNewline);
-                }
-                updated += tail;
-            }
-            id_label->set_text(updated);
-        }, 50);
-    }
-
-    button_prog_lang->signal_clicked().connect([&dialog, pCtMainWin, button_prog_lang](){
-        auto rItemStore = CtChooseDialogListStore::create();
-        unsigned pathSelectIdx{0};
-        unsigned pathCurrIdx{0};
-        const auto currSyntaxHighl = button_prog_lang->get_label();
-        const char * const * pLanguageIDs = gtk_source_language_manager_get_language_ids(pCtMainWin->get_language_manager());
-        for (auto pLang = pLanguageIDs; *pLang; ++pLang) {
-            GtkSourceLanguage* pLanguage = gtk_source_language_manager_get_language(pCtMainWin->get_language_manager(), *pLang);
-            if (pLanguage and gtk_source_language_get_hidden(pLanguage)) continue;
-            rItemStore->add_row(pCtMainWin->get_code_icon_name(*pLang), "", *pLang);
-            if (*pLang == currSyntaxHighl) {
-                pathSelectIdx = pathCurrIdx;
-            }
-            ++pathCurrIdx;
-        }
-        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
-                                                                     _("Automatic Syntax Highlighting"),
-                                                                     rItemStore,
-                                                                     nullptr/*single_column_name*/,
-                                                                     std::to_string(pathSelectIdx),
-                                                                     std::make_pair(200, pCtMainWin->get_ct_config()->winRect[3]));
-        if (treeIter) {
-            const CtString syntax_hl_id = treeIter->get_value(rItemStore->columns.desc);
-            const std::string stock_id = pCtMainWin->get_code_icon_name(syntax_hl_id);
-            button_prog_lang->set_label(syntax_hl_id);
-            button_prog_lang->set_image(*pCtMainWin->new_managed_image_from_stock(stock_id, Gtk::ICON_SIZE_MENU));
-        }
-    });
-    radiobutton_auto_syntax_highl->signal_toggled().connect([radiobutton_auto_syntax_highl, button_prog_lang](){
-       button_prog_lang->set_sensitive(radiobutton_auto_syntax_highl->get_active());
-    });
-    button_browse_tags->signal_clicked().connect([&dialog, tags_entry, &tags_set](){
-        auto itemStore = CtChooseDialogListStore::create();
-        for (const auto& tag : tags_set) {
-            itemStore->add_row("", "", tag);
-        }
-        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog, _("Choose Existing Tag"), itemStore, _("Tag Name"));
-        if (treeIter) {
-            std::string cur_tag = tags_entry->get_text();
-            if  (str::endswith(cur_tag, CtConst::CHAR_SPACE)) {
-                tags_entry->set_text(cur_tag + treeIter->get_value(itemStore->columns.desc));
-            }
-            else {
-                tags_entry->set_text(cur_tag + CtConst::CHAR_SPACE + treeIter->get_value(itemStore->columns.desc));
-            }
-        }
-    });
-    ro_checkbutton->signal_toggled().connect([ro_checkbutton, type_frame](){
-        type_frame->set_sensitive(not ro_checkbutton->get_active());
-    });
-    fg_checkbutton->signal_toggled().connect([fg_colorbutton, fg_checkbutton](){
-        fg_colorbutton->set_sensitive(fg_checkbutton->get_active());
-    });
-    fg_colorbutton->signal_clicked().connect([pCtMainWin, fg_colour_swatch, &selected_colour](){
-        CtString ret_colour = selected_colour.to_string();
-        CtDialogs::CtPickDlgState res{CtDialogs::CtPickDlgState::CALL_AGAIN};
-        while (CtDialogs::CtPickDlgState::CALL_AGAIN == res) {
-            res = CtDialogs::colour_pick_dialog(pCtMainWin, _("Pick a Color"), ret_colour, false/*allow_remove_colour*/);
-        }
-        if (CtPickDlgState::SELECTED == res) {
-            selected_colour = CtColor{ret_colour};
-            fg_colour_swatch->set(_create_colour_swatch(selected_colour));
-        }
-    });
-    c_icon_checkbutton->signal_toggled().connect([c_icon_checkbutton, c_icon_button, &nodeData, &currCustomIconId](){
-        const bool custom_icon_active = c_icon_checkbutton->get_active();
-        c_icon_button->set_sensitive(custom_icon_active);
-        if (custom_icon_active) {
-            nodeData.customIconId = currCustomIconId;
-        }
-        else {
-            nodeData.customIconId = 0;
-        }
-    });
-    c_icon_button->signal_clicked().connect([&dialog, pCtMainWin, c_icon_button, &nodeData, &currCustomIconId](){
-        auto itemStore = CtChooseDialogListStore::create();
-        int pathCurrIdx{0};
-        int pathSelectIdx{0};
-        for (const auto i : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
-            itemStore->add_row(CtStockIcon::at(i), std::to_string(i), "");
-            if (static_cast<int>(nodeData.customIconId) == i) {
-                pathSelectIdx = pathCurrIdx;
-            }
-            ++pathCurrIdx;
-        }
-        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
-                                                                     _("Select Node Icon"),
-                                                                     itemStore,
-                                                                     nullptr/*single_column_name*/,
-                                                                     std::to_string(pathSelectIdx),
-                                                                     std::make_pair(200, pCtMainWin->get_ct_config()->winRect[3]));
-        if (treeIter) {
-            nodeData.customIconId = static_cast<uint32_t>(std::stoi(treeIter->get_value(itemStore->columns.key)));
-            currCustomIconId = nodeData.customIconId;
-            c_icon_button->set_label("");
-            c_icon_button->property_always_show_image() = true; // to fix not showing image on Win32
-            c_icon_button->set_image(*pCtMainWin->new_managed_image_from_stock(treeIter->get_value(itemStore->columns.stock_id), Gtk::ICON_SIZE_BUTTON));
-        }
-    });
-    auto on_key_press_dialog = [&](GdkEventKey* pEventKey)->bool{
-        if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
-            Gtk::Button* pButton = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_ACCEPT));
-            pButton->grab_focus();
-            pButton->clicked();
-            return true;
-        }
-        if (GDK_KEY_Escape == pEventKey->keyval) {
-            Gtk::Button* pButton = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_REJECT));
-            pButton->grab_focus();
-            pButton->clicked();
-            return true;
-        }
-        return false;
+    // ---- name
+    auto pNameBox = new QGroupBox{_("Node Name")};
+    auto pNameLayout = new QVBoxLayout{pNameBox};
+    auto pEntryName = new QLineEdit{nodeData.name};
+    pNameLayout->addWidget(pEntryName);
+    auto pStyleLayout = new QHBoxLayout;
+    const auto f_check = [](const CtString& label, const bool on, QBoxLayout* pTo) {
+        auto pCheck = new QCheckBox{label};
+        pCheck->setChecked(on);
+        pTo->addWidget(pCheck);
+        return pCheck;
     };
-    dialog.signal_key_press_event().connect(on_key_press_dialog, false/*call me before other*/);
+    auto pBold = f_check(_("Bold"), nodeData.isBold, pStyleLayout);
+    auto pItalic = f_check(_("Italic"), nodeData.isItalic, pStyleLayout);
+    auto pUnderline = f_check(_("Underline"), nodeData.isUnderline, pStyleLayout);
+    auto pStrikethrough = f_check(_("Strikethrough"), nodeData.isStrikethrough, pStyleLayout);
+    pStyleLayout->addStretch();
+    pNameLayout->addLayout(pStyleLayout);
 
-    if (dialog.run() != Gtk::RESPONSE_ACCEPT) {
-        return false;
-    }
+    auto pLookGrid = new QGridLayout;
+    pNameLayout->addLayout(pLookGrid);
+    CtString colour = not nodeData.foregroundRgb24.empty() ? CtString{nodeData.foregroundRgb24} :
+                      not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn : CtString{"red"};
+    auto pUseColour = new QCheckBox{_("Use Selected Color")};
+    pUseColour->setChecked(not nodeData.foregroundRgb24.empty());
+    auto pColour = new QPushButton{colour_icon(to_qcolor(colour)), QString{}};
+    pColour->setIconSize(QSize{32, 20});
+    pColour->setAutoDefault(false);
+    pColour->setEnabled(pUseColour->isChecked());
+    pLookGrid->addWidget(pUseColour, 0, 0);
+    pLookGrid->addWidget(pColour, 0, 1);
+    auto pUseIcon = new QCheckBox{_("Use Selected Icon")};
+    pUseIcon->setChecked(nodeData.customIconId > 0 and nodeData.customIconId < static_cast<uint32_t>(CtStockIcon::size()));
+    int iconId = pUseIcon->isChecked() ? static_cast<int>(nodeData.customIconId) : pCtConfig->lastIconSel;
+    if (iconId <= 0 or iconId >= static_cast<int>(CtStockIcon::size())) iconId = CtConst::NODE_CUSTOM_ICONS_ORDERED.front();
+    auto pIcon = new QPushButton{CtIcons::icon(CtStockIcon::at(iconId)), QString{}};
+    pIcon->setAutoDefault(false);
+    pIcon->setEnabled(pUseIcon->isChecked());
+    pLookGrid->addWidget(pUseIcon, 1, 0);
+    pLookGrid->addWidget(pIcon, 1, 1);
+    pLookGrid->setColumnStretch(2, 1);
+    pLayout->addWidget(pNameBox);
+    QObject::connect(pUseColour, &QCheckBox::toggled, pColour, &QWidget::setEnabled);
+    QObject::connect(pUseIcon, &QCheckBox::toggled, pIcon, &QWidget::setEnabled);
+    QObject::connect(pColour, &QPushButton::clicked, &dialog, [&]() {
+        if (CtPickDlgState::SELECTED == colour_pick_dialog(pCtMainWin, _("Pick a Color"), colour, false/*allow_remove_colour*/)) {
+            pColour->setIcon(colour_icon(to_qcolor(colour)));
+        }
+    });
+    QObject::connect(pIcon, &QPushButton::clicked, &dialog, [&]() {
+        std::vector<CtChooseItem> items;
+        size_t selected{0u};
+        for (const int id : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+            if (id == iconId) selected = items.size();
+            items.push_back(CtChooseItem{CtStockIcon::at(id), {}});
+        }
+        if (const auto chosen = choose_item_dialog(dialog, _("Select Node Icon"), items, selected, true/*as_grid*/)) {
+            iconId = CtConst::NODE_CUSTOM_ICONS_ORDERED.at(*chosen);
+            pIcon->setIcon(CtIcons::icon(CtStockIcon::at(iconId)));
+        }
+    });
 
-    nodeData.name = str::trim(name_entry->get_text());
-    nodeData.name = str::replace(nodeData.name, "\r", ""); // the given name can contain \r and \n as a result
-    nodeData.name = str::replace(nodeData.name, "\n", ""); // of a copy & paste
-    nodeData.name = str::replace(nodeData.name, "\t", " ");
+    // ---- tags
+    auto pTagsBox = new QGroupBox{_("Tags for Searching")};
+    auto pTagsLayout = new QHBoxLayout{pTagsBox};
+    auto pEntryTags = new QLineEdit{nodeData.tags};
+    auto pBrowseTags = new QPushButton{CtIcons::icon("ct_find"), QString{}};
+    pBrowseTags->setToolTip(_("Choose Existing Tag"));
+    pBrowseTags->setAutoDefault(false);
+    pBrowseTags->setEnabled(not tags_set.empty());
+    pTagsLayout->addWidget(pEntryTags);
+    pTagsLayout->addWidget(pBrowseTags);
+    pLayout->addWidget(pTagsBox);
+    QObject::connect(pBrowseTags, &QPushButton::clicked, &dialog, [&]() {
+        std::vector<CtChooseItem> items;
+        for (const CtString& tag : tags_set) items.push_back(CtChooseItem{"", tag});
+        if (const auto chosen = choose_item_dialog(dialog, _("Choose Existing Tag"), items)) {
+            pEntryTags->setText((pEntryTags->text().trimmed() + QString{" "} + QString{items.at(*chosen).text}).trimmed());
+        }
+    });
 
-    if (nodeData.name.empty()) {
-        nodeData.name = CtConst::CHAR_QUESTION;
+    // ---- the rest
+    const auto f_two_checks = [&](const CtString& label, const bool me, const bool subnodes) {
+        auto pRow = new QHBoxLayout;
+        pRow->addWidget(new QLabel{label});
+        pRow->addStretch();
+        QCheckBox* pMe = f_check(_("This Node"), me, pRow);
+        QCheckBox* pSubnodes = f_check(_("The Subnodes"), subnodes, pRow);
+        pLayout->addLayout(pRow);
+        return std::make_pair(pMe, pSubnodes);
+    };
+    const auto [pExcludeMe, pExcludeChildren] = f_two_checks(_("Exclude from Searches"), nodeData.excludeMeFromSearch, nodeData.excludeChildrenFromSearch);
+    const auto [pHideMe, pHideChildren] = f_two_checks(_("Hide from AI Agents"), nodeData.hideMeFromAgent, nodeData.hideChildrenFromAgent);
+    auto pLastRow = new QHBoxLayout;
+    auto pReadOnly = f_check(_("Read Only"), nodeData.isReadOnly, pLastRow);
+    auto pLineWrap = f_check(_("Wrap Lines"), nodeData.lineWrap, pLastRow);
+    pLastRow->addStretch();
+    pLayout->addLayout(pLastRow);
+
+    // The protection is shown here, and changed in the menu Tree, that asks for the password
+    const CtTreeIter currIter = treeStore.get_node_from_node_id(nodeData.nodeId);
+    const CtProtectedAreas& areas = pCtMainWin->get_protected_areas();
+    if (areas.is_protected_root(nodeData.nodeId)) {
+        const bool isUnlocked = areas.is_unlocked(nodeData.nodeId);
+        auto pImage = new QLabel;
+        pImage->setPixmap(CtIcons::pixmap(isUnlocked ? "ct_keys" : "ct_shield", 20, dialog.devicePixelRatioF()));
+        pLastRow->addWidget(pImage);
+        pLastRow->addWidget(new QLabel{isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")});
     }
-    if (radiobutton_rich_text->get_active()) {
-        nodeData.syntax = CtConst::RICH_TEXT_ID;
+    else if (currIter) {
+        const int64_t areaId = areas.enclosing_area_id(currIter);
+        if (0 != areaId) pLastRow->addWidget(new QLabel{CtString{str::format(_("Inside the protected area '%s'"), treeStore.get_node_name_from_node_id(areaId))}});
     }
-    else if (radiobutton_plain_text->get_active()) {
-        nodeData.syntax = CtConst::PLAIN_TEXT_ID;
+    if (currIter) {
+        const CtString idText = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
+        auto pInfo = new QLabel{idText + "  —  " + _("Total Size") + _(": ") + _("…") + "\n" + _("Images") + _(": ") + _("…")};
+        pInfo->setTextFormat(Qt::PlainText);
+        pInfo->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        pLayout->addWidget(pInfo);
+        // All the pages below are read for this, and the dialog does not wait for it
+        QTimer::singleShot(50, pInfo, [pInfo, currIter, idText]() {
+            SubtreeStats stats;
+            add_subtree_stats(currIter, stats);
+            CtString text = idText + "  —  " + _("Total Size") + _(": ") + format_size(stats.bytes) + "\n" + _("Images") + _(": ");
+            if (stats.images > 0) {
+                text += std::to_string(stats.images) + "  —  " + _("OCR Scanned") + _(": ") +
+                        std::to_string(stats.imagesScanned) + "/" + std::to_string(stats.images);
+            }
+            else {
+                text += _("None");
+            }
+            pInfo->setText(text);
+        });
     }
-    else {
-        nodeData.syntax = button_prog_lang->get_label();
-        pCtConfig->autoSynHighl = nodeData.syntax;
-    }
-    nodeData.tags = tags_entry->get_text();
-    nodeData.isReadOnly = ro_checkbutton->get_active();
-    nodeData.lineWrap = wrap_checkbutton->get_active();
-    nodeData.excludeMeFromSearch = excl_me_checkbutton->get_active();
-    nodeData.excludeChildrenFromSearch = excl_ch_checkbutton->get_active();
-    nodeData.hideMeFromAgent = agent_me_checkbutton->get_active();
-    nodeData.hideChildrenFromAgent = agent_ch_checkbutton->get_active();
-    if (c_icon_checkbutton->get_active()) {
-        pCtConfig->lastIconSel = nodeData.customIconId;
-    }
-    nodeData.isBold = is_bold_checkbutton->get_active();
-    nodeData.isItalic = is_italic_checkbutton->get_active();
-    nodeData.isUnderline = is_underline_checkbutton->get_active();
-    nodeData.isStrikethrough = is_strikethrough_checkbutton->get_active();
-    if (fg_checkbutton->get_active()) {
-        nodeData.foregroundRgb24 = CtRgbUtil::get_rgb24str_from_str_any(selected_colour.to_string());
+    pEntryName->setFocus();
+    pEntryName->selectAll();
+
+    if (not run_ok_cancel(dialog, pLayout)) return false;
+
+    // what was pasted may have more than one line
+    QString name = pEntryName->text().trimmed();
+    name.remove('\r').remove('\n').replace('\t', ' ');
+    nodeData.name = name.isEmpty() ? CtString{CtConst::CHAR_QUESTION} : CtString{name};
+    nodeData.tags = pEntryTags->text();
+    nodeData.isReadOnly = pReadOnly->isChecked();
+    nodeData.lineWrap = pLineWrap->isChecked();
+    nodeData.excludeMeFromSearch = pExcludeMe->isChecked();
+    nodeData.excludeChildrenFromSearch = pExcludeChildren->isChecked();
+    nodeData.hideMeFromAgent = pHideMe->isChecked();
+    nodeData.hideChildrenFromAgent = pHideChildren->isChecked();
+    nodeData.isBold = pBold->isChecked();
+    nodeData.isItalic = pItalic->isChecked();
+    nodeData.isUnderline = pUnderline->isChecked();
+    nodeData.isStrikethrough = pStrikethrough->isChecked();
+    nodeData.customIconId = pUseIcon->isChecked() ? static_cast<uint32_t>(iconId) : 0u;
+    if (pUseIcon->isChecked()) pCtConfig->lastIconSel = iconId;
+    if (pUseColour->isChecked()) {
+        nodeData.foregroundRgb24 = CtRgbUtil::get_rgb24str_from_str_any(colour);
         pCtConfig->currColour_nn = nodeData.foregroundRgb24;
     }
     else {
@@ -543,164 +270,87 @@ bool CtDialogs::node_prop_dialog(const CtString &title,
     return true;
 }
 
-CtTreeRowIter CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin,
-                                            Gtk::TreeView& parentTreeView,
-                                            const CtString& title,
-                                            CtTreeStore* pCtTreeStore,
-                                            CtTreeRowIter sel_tree_iter)
+CtTreeIter CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin, const CtString& title, const CtTreeIter& selected)
 {
-    Gtk::Dialog dialog{title,
-                       *pCtMainWin,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done");
-
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.set_default_size(600, 500);
-    Gtk::TreeView treeview_2{pCtTreeStore->get_store()};
-    treeview_2.set_headers_visible(false);
-    treeview_2.set_search_column(1);
-    treeview_2.append_column("", pCtTreeStore->get_columns().rColPixbuf);
-    treeview_2.append_column("", pCtTreeStore->get_columns().colNodeName);
-    Gtk::ScrolledWindow scrolledwindow;
-    scrolledwindow.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-    scrolledwindow.add(treeview_2);
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->pack_start(scrolledwindow);
-
-    auto expand_collapse_row = [&treeview_2](Gtk::TreePath path){
-        if (treeview_2.row_expanded(path)) {
-            treeview_2.collapse_row(path);
-        }
-        else {
-            treeview_2.expand_row(path, false);
-        }
-    };
-
-    treeview_2.signal_event().connect([&treeview_2, &expand_collapse_row](GdkEvent* event)->bool{
-        bool retVal{false}; // propagate event
-        if ( (event->type != GDK_BUTTON_PRESS) &&
-             (event->type != GDK_2BUTTON_PRESS) &&
-             (event->type != GDK_KEY_PRESS) )
-        {
-            // do nothing
-        }
-        else if ( (event->type == GDK_BUTTON_PRESS) &&
-                  (event->button.button == 2) )
-        {
-            Gtk::TreePath path_at_click;
-            if (treeview_2.get_path_at_pos((int)event->button.x, (int)event->button.y, path_at_click))
-            {
-                expand_collapse_row(path_at_click);
-                retVal = true; // stop event
-            }
-        }
-        else if ( (event->type == GDK_2BUTTON_PRESS) &&
-                  (event->button.button == 1) )
-        {
-            if (treeview_2.get_selection()->get_selected()) {
-                expand_collapse_row(treeview_2.get_model()->get_path(treeview_2.get_selection()->get_selected()));
-                retVal = true; // stop event
-            }
-        }
-        else if ( (event->type == GDK_KEY_PRESS) &&
-                  (treeview_2.get_selection()->get_selected()) )
-        {
-            if (event->key.keyval == GDK_KEY_Left) {
-                treeview_2.collapse_row(treeview_2.get_model()->get_path(treeview_2.get_selection()->get_selected()));
-                retVal = true; // stop event
-            }
-            else if (event->key.keyval == GDK_KEY_Right) {
-                treeview_2.expand_row(treeview_2.get_model()->get_path(treeview_2.get_selection()->get_selected()), false);
-                retVal = true; // stop event
-            }
-        }
-        return retVal;
-    });
-
-    pContentArea->show_all();
-    std::string expanded_collapsed_string = pCtTreeStore->treeview_get_tree_expanded_collapsed_string(parentTreeView);
-    pCtTreeStore->treeview_set_tree_expanded_collapsed_string(expanded_collapsed_string, treeview_2, pCtMainWin->get_ct_config()->nodesBookmExp);
-    if (sel_tree_iter) {
-        Gtk::TreePath sel_path = treeview_2.get_model()->get_path(sel_tree_iter);
-        treeview_2.expand_to_path(sel_path);
-        treeview_2.set_cursor(sel_path);
-        treeview_2.scroll_to_row(sel_path);
-    }
-
-    return dialog.run() == Gtk::RESPONSE_ACCEPT ? treeview_2.get_selection()->get_selected() : CtTreeRowIter{};
+    CtTreeStore& treeStore = pCtMainWin->get_tree_store();
+    QDialog dialog{pCtMainWin};
+    dialog.setWindowTitle(title);
+    dialog.resize(600, 500);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pTree = new CtTreeView{pCtMainWin->get_ct_config()};
+    pTree->set_tree_store(&treeStore);
+    pTree->setDragEnabled(false);
+    pTree->setAcceptDrops(false);
+    treeStore.treeview_set_tree_expanded_collapsed_string(treeStore.treeview_get_tree_expanded_collapsed_string(pCtMainWin->get_tree_view()), *pTree);
+    if (selected) pTree->set_cursor_safe(selected);
+    pLayout->addWidget(pTree);
+    pTree->setFocus();
+    return run_ok_cancel(dialog, pLayout) ? pTree->get_selected() : CtTreeIter{};
 }
 
-// Dialog to select between the Selected Node/Selected Node + Subnodes/All Tree
-CtExporting CtDialogs::selnode_selnodeandsub_alltree_dialog(Gtk::Window& parent,
-                                                            bool also_selection,
+CtExporting CtDialogs::selnode_selnodeandsub_alltree_dialog(QWidget& parent,
+                                                            const bool also_selection,
                                                             bool* last_include_node_name,
                                                             bool* last_new_node_page,
                                                             bool* last_index_in_page,
                                                             bool* last_single_file)
 {
-    Gtk::Dialog dialog{_("Involved Nodes"),
-                       parent,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    dialog.set_transient_for(parent);
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(_("Involved Nodes"));
+    auto pLayout = new QVBoxLayout{&dialog};
+    const auto f_radio = [&](const CtString& label) {
+        auto pRadio = new QRadioButton{label};
+        pLayout->addWidget(pRadio);
+        return pRadio;
+    };
+    QRadioButton* pSelection = also_selection ? f_radio(_("Selected Text Only")) : nullptr;
+    QRadioButton* pNode = f_radio(_("Selected Node Only"));
+    QRadioButton* pNodeAndSub = f_radio(_("Selected Node and Subnodes"));
+    QRadioButton* pAllTree = f_radio(_("All the Tree"));
+    pNode->setChecked(true);
+    std::vector<std::pair<QCheckBox*, bool*>> options;
+    const auto f_option = [&](const CtString& label, bool* pValue) {
+        if (not pValue) return;
+        if (options.empty()) {
+            auto pLine = new QFrame;
+            pLine->setFrameShape(QFrame::HLine);
+            pLayout->addWidget(pLine);
+        }
+        auto pCheck = new QCheckBox{label};
+        pCheck->setChecked(*pValue);
+        pLayout->addWidget(pCheck);
+        options.emplace_back(pCheck, pValue);
+    };
+    f_option(_("Include Node Name"), last_include_node_name);
+    f_option(_("Links Tree in Every Page"), last_index_in_page);
+    f_option(_("New Node in New Page"), last_new_node_page);
+    f_option(_("Single File"), last_single_file);
 
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
+    const bool accepted = run_ok_cancel(dialog, pLayout);
+    for (const auto& [pCheck, pValue] : options) *pValue = pCheck->isChecked();
+    if (not accepted) return CtExporting::NONESAVE;
+    if (pSelection and pSelection->isChecked()) return CtExporting::SELECTED_TEXT;
+    if (pNodeAndSub->isChecked()) return CtExporting::CURRENT_NODE_AND_SUBNODES;
+    return pAllTree->isChecked() ? CtExporting::ALL_TREE : CtExporting::CURRENT_NODE;
+}
 
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-
-    auto radiobutton_selection = Gtk::RadioButton{_("Selected Text Only")};
-    auto radiobutton_selnode = Gtk::RadioButton{_("Selected Node Only")};
-    auto radiobutton_selnodeandsub = Gtk::RadioButton{_("Selected Node and Subnodes")};
-    auto radiobutton_alltree = Gtk::RadioButton{_("All the Tree")};
-    radiobutton_selnodeandsub.join_group(radiobutton_selnode);
-    radiobutton_alltree.join_group(radiobutton_selnode);
-
-    auto content_area = dialog.get_content_area();
-    if (also_selection) {
-        radiobutton_selection.join_group(radiobutton_selnode);
-        content_area->pack_start(radiobutton_selection);
-    }
-    content_area->pack_start(radiobutton_selnode);
-    content_area->pack_start(radiobutton_selnodeandsub);
-    content_area->pack_start(radiobutton_alltree);
-
-    auto separator_item_1 = Gtk::Separator();
-    auto checkbutton_node_name = Gtk::CheckButton(_("Include Node Name"));
-    if (last_include_node_name != nullptr) {
-        checkbutton_node_name.set_active(*last_include_node_name);
-        content_area->pack_start(separator_item_1);
-        content_area->pack_start(checkbutton_node_name);
-    }
-    auto separator_item_2 = Gtk::Separator();
-    auto checkbutton_index_in_page = Gtk::CheckButton(_("Links Tree in Every Page"));
-    if (last_index_in_page != nullptr) {
-        checkbutton_index_in_page.set_active(*last_index_in_page);
-        content_area->pack_start(separator_item_2);
-        content_area->pack_start(checkbutton_index_in_page);
-    }
-    auto checkbutton_new_node_page = Gtk::CheckButton(_("New Node in New Page"));
-    if (last_new_node_page != nullptr) {
-        checkbutton_new_node_page.set_active(*last_new_node_page);
-        content_area->pack_start(checkbutton_new_node_page);
-    }
-    auto checkbutton_single_file = Gtk::CheckButton(_("Single File"));
-    if (last_single_file != nullptr) {
-        checkbutton_single_file.set_active(*last_single_file);
-        content_area->pack_start(checkbutton_single_file);
-    }
-    content_area->show_all();
-    const int response = dialog.run();
-
-    if (last_include_node_name != nullptr) *last_include_node_name = checkbutton_node_name.get_active();
-    if (last_index_in_page != nullptr) *last_index_in_page = checkbutton_index_in_page.get_active();
-    if (last_new_node_page != nullptr) *last_new_node_page = checkbutton_new_node_page.get_active();
-    if (last_single_file != nullptr) *last_single_file = checkbutton_single_file.get_active();
-
-    if (response != Gtk::RESPONSE_ACCEPT) return CtExporting::NONESAVE;
-    if (radiobutton_selnode.get_active()) return CtExporting::CURRENT_NODE;
-    if (radiobutton_selnodeandsub.get_active()) return CtExporting::CURRENT_NODE_AND_SUBNODES;
-    if (radiobutton_alltree.get_active()) return CtExporting::ALL_TREE;
-    return CtExporting::SELECTED_TEXT;
+void CtDialogs::summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& summaryInfo)
+{
+    if (get_no_gui()) return;
+    QDialog dialog{pCtMainWin};
+    dialog.setWindowTitle(_("Tree Summary Information"));
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pForm = new QFormLayout;
+    const auto f_add = [&](const CtString& label, const size_t num) { pForm->addRow(label, new QLabel{QString::number(num)}); };
+    f_add(_("Number of Nodes"), summaryInfo.nodes_num);
+    f_add(_("Number of Images"), summaryInfo.images_num);
+    f_add(_("Number of LatexBoxes"), summaryInfo.latexes_num);
+    f_add(_("Number of Embedded Files"), summaryInfo.embfile_num);
+    f_add(_("Number of Tables"), summaryInfo.tables_num);
+    f_add(_("Number of Anchors"), summaryInfo.anchors_num);
+    pLayout->addLayout(pForm);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
+    pLayout->addWidget(pButtons);
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    (void)dialog.exec();
 }

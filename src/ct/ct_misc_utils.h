@@ -272,6 +272,9 @@ CtString diacritical_to_ascii(const CtString& in_text);
 
 CtString re_escape(const CtString& text);
 
+// Without the <b> that some translated texts have
+CtString no_markup(const CtString& text);
+
 CtString time_format(const std::string& format, const time_t& time);
 
 CtString swapcase(const CtString& text);

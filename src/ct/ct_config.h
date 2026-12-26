@@ -34,6 +34,7 @@ class CtConfig
 {
 public:
     static CtConfig* GetCtConfig(); /* This is the core instance which is unique and lives with the app */
+    static const CtConfig& defaults(); // the default values, without any file
     CtConfig(const std::string filepath); /* This is a temporary instance (used for e.g. import) */
 
     bool getInitLoadFromFileOk() { return _initLoadFromFileOk; }

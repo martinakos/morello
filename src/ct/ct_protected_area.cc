@@ -34,7 +34,8 @@
 #include <functional>
 #include <optional>
 #include <ctime>
-#include <glibmm/main.h>
+#include "ct_buffer_converter.h"
+#include "ct_xml_helper.h"
 
 namespace CtProtectedAreaSerial {
 
@@ -56,28 +57,10 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
         CtXmlElement* pRootElement = xmlDoc.create_root_node(PAYLOAD_ROOT_ELEMENT);
         pRootElement->set_attribute("version", PAYLOAD_VERSION);
 
-        CtStorageXmlHelper xmlHelper{pCtMainWin};
-        std::function<void(CtTreeIter&, CtXmlElement*)> f_nodeToXmlRecursive;
-        f_nodeToXmlRecursive = [&](CtTreeIter& ctTreeIter, CtXmlElement* pParentElement) {
-            // node_to_xml reads the buffer, which forces the lazy load; an area is
-            // only ever serialised while unlocked, so it must be there
-            if (not ctTreeIter.get_node_text_buffer()) {
-                throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"),
-                                                     ctTreeIter.get_node_name().raw()));
-            }
-            CtXmlElement* pNodeElement = xmlHelper.node_to_xml(&ctTreeIter,
-                                                                 pParentElement,
-                                                                 std::string{}/*multifile_dir*/,
-                                                                 nullptr/*storage_cache*/,
-                                                                 CtExporting::NONESAVE,
-                                                                 nullptr/*pExpoMasterReassign*/,
-                                                                 0/*start_offset*/,
-                                                                 -1/*end_offset*/);
-            CtTreeIter ctTreeIterChild = ctTreeIter.first_child();
-            while (ctTreeIterChild) {
-                f_nodeToXmlRecursive(ctTreeIterChild, pNodeElement);
-                ++ctTreeIterChild;
-            }
+        std::function<void(const CtTreeIter&, CtXmlElement*)> f_nodeToXmlRecursive;
+        f_nodeToXmlRecursive = [&](const CtTreeIter& treeIter, CtXmlElement* pParentElement) {
+            CtXmlElement* pNodeElement = CtStorageXmlHelper::node_to_xml(pCtMainWin, treeIter, pParentElement);
+            for (CtTreeIter child = treeIter.first_child(); child; ++child) f_nodeToXmlRecursive(child, pNodeElement);
         };
         f_nodeToXmlRecursive(rootIter, pRootElement);
 
@@ -87,17 +70,11 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
         {
             CtTreeStore& ctTreeStore = pCtMainWin->get_tree_store();
             std::vector<std::string> bookmarkedIds;
-            std::function<void(CtTreeIter)> f_collectBookmarks;
-            f_collectBookmarks = [&](CtTreeIter iter) {
-                while (iter) {
-                    if (ctTreeStore.is_node_bookmarked(iter.get_node_id())) {
-                        bookmarkedIds.push_back(std::to_string(iter.get_node_id()));
-                    }
-                    f_collectBookmarks(iter.first_child());
-                    ++iter;
-                }
-            };
-            f_collectBookmarks(rootIter);
+            std::vector<int64_t> nodeIds = rootIter.get_children_node_ids();
+            nodeIds.insert(nodeIds.begin(), rootIter.get_node_id());
+            for (const int64_t nodeId : nodeIds) {
+                if (ctTreeStore.is_node_bookmarked(nodeId)) bookmarkedIds.push_back(std::to_string(nodeId));
+            }
             if (not bookmarkedIds.empty()) {
                 pRootElement->set_attribute("bookmarks", str::join(bookmarkedIds, ","));
             }
@@ -141,58 +118,48 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
             return false;
         }
 
-        CtStorageXmlHelper xmlHelper{pCtMainWin};
         CtTreeStore& ctTreeStore = pCtMainWin->get_tree_store();
 
+        // the shared nodes of older versions have no page of their own, only the number of the node that has it
+        std::map<int64_t, const CtXmlElement*> elementById;
+        std::function<void(const CtXmlElement*)> f_collectElements;
+        auto f_id = [](const CtXmlElement* pElement, const char* name) {
+            return CtStrUtil::gint64_from_gstring(pElement->get_attribute_value(name).c_str());
+        };
+        f_collectElements = [&](const CtXmlElement* pElement) {
+            elementById[f_id(pElement, "unique_id")] = pElement;
+            for (const CtXmlNode* pNode : pElement->get_children("node")) f_collectElements(static_cast<const CtXmlElement*>(pNode));
+        };
+        f_collectElements(pProtectedRootNodeElement);
+        auto f_page = [&](const CtXmlElement* pElement)->const CtXmlElement* {
+            const auto it = elementById.find(f_id(pElement, "master_id"));
+            return elementById.end() == it ? nullptr : it->second;
+        };
+
         // the root node already exists in the tree, only its content comes back
-        const std::string rootSyntax = pProtectedRootNodeElement->get_attribute_value("prog_lang");
-        std::list<CtAnchoredWidget*> rootWidgets;
-        CtTextBufferPtr pRootBuffer = xmlHelper.create_buffer_and_widgets_from_xml(
-            pProtectedRootNodeElement, rootSyntax, rootWidgets, nullptr/*text_insert_pos*/,
-            -1/*force_offset*/, std::string{}/*multifile_dir*/);
-        if (not pRootBuffer) {
-            ctlog::error("!! {} could not rebuild the root buffer", __FUNCTION__);
-            return false;
-        }
-        rootIter.set_node_text_buffer(pRootBuffer, rootSyntax);
-        if (not rootWidgets.empty()) {
-            ctTreeStore.addAnchoredWidgets(rootIter, rootWidgets, &pCtMainWin->get_text_view().mm());
-        }
-        auto* pBridge = pCtMainWin->get_command_bridge();
-        if (pBridge and pBridge->isActive()) {
-            auto pNodeModel = pBridge->getDocumentModel()->getNodeById(rootIter.get_node_id());
-            if (pNodeModel) {
-                pNodeModel->getDrawingCanvasesMut() = CtXmlHelper::drawing_canvases_from_xml(pProtectedRootNodeElement);
+        {
+            CtXmlDocument pageDoc;
+            const CtXmlElement* pPage = f_page(pProtectedRootNodeElement);
+            CtXmlElement* pCopy = pageDoc.create_root_node_by_import(pPage ? pPage : pProtectedRootNodeElement);
+            const CtTextBufferPtr pRootBuffer = pCtMainWin->get_new_text_buffer();
+            buildBufferFromContent(CtStorageXmlHelper::content_from_xml(pCopy), pRootBuffer);
+            pRootBuffer->set_modified(false);
+            rootIter.set_node_text_buffer(pRootBuffer);
+            auto* pBridge = pCtMainWin->get_command_bridge();
+            if (pBridge and pBridge->isActive()) {
+                auto pNodeModel = pBridge->getDocumentModel()->getNodeById(rootIter.get_node_id());
+                if (pNodeModel) pNodeModel->getDrawingCanvasesMut() = CtXmlHelper::drawing_canvases_from_xml(pCopy);
             }
         }
 
-        // and the descendants are appended back under it, keeping their ids;
-        // a new_id other than -1 also makes the buffers build eagerly, which is
-        // what we want because the decrypted payload is thrown away right after
-        CtDelayedTextBufferMap unusedDelayedBuffers;
-        std::function<void(CtXmlElement*, CtTreeRowIter)> f_childrenFromXmlRecursive;
-        f_childrenFromXmlRecursive = [&](CtXmlElement* pParentElement, CtTreeRowIter parentIter) {
+        // and the descendants are appended back under it, keeping their ids
+        std::function<void(CtXmlElement*, const CtTreeIter&)> f_childrenFromXmlRecursive;
+        f_childrenFromXmlRecursive = [&](CtXmlElement* pParentElement, const CtTreeIter& parentIter) {
             int64_t sequence{0};
-            for (CtXmlNode* pNode : pParentElement->get_children()) {
-                if (pNode->get_name() != "node") continue;
+            for (CtXmlNode* pNode : pParentElement->get_children("node")) {
                 CtXmlElement* pNodeElement = static_cast<CtXmlElement*>(pNode);
-                ++sequence;
-                const int64_t nodeId = CtStrUtil::gint64_from_gstring(
-                    pNodeElement->get_attribute_value("unique_id").c_str());
-                CtTreeRowIter newIter = xmlHelper.node_from_xml(pNodeElement,
-                                                                          sequence,
-                                                                          parentIter,
-                                                                          nodeId/*new_id, keeps the id*/,
-                                                                          nullptr/*pHasDuplicatedId*/,
-                                                                          nullptr/*pIsSharedNonMaster*/,
-                                                                          nullptr/*pImportedIdsRemap*/,
-                                                                          unusedDelayedBuffers,
-                                                                          false/*isDryRun*/,
-                                                                          std::string{}/*multifile_dir*/);
-                if (not newIter) {
-                    ctlog::error("!! {} could not restore node {}", __FUNCTION__, nodeId);
-                    continue;
-                }
+                const int64_t nodeId = f_id(pNodeElement, "unique_id");
+                const CtTreeIter newIter = CtStorageXmlHelper::node_from_xml(pCtMainWin, pNodeElement, ++sequence, parentIter, nodeId, f_page(pNodeElement));
                 f_childrenFromXmlRecursive(pNodeElement, newIter);
             }
         };
@@ -208,8 +175,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
                 if (ctTreeStore.bookmarks_add(bookmarkNodeId)) anyAdded = true;
             }
             if (anyAdded) {
-                ctTreeStore.pending_edit_db_bookmarks();
-                pCtMainWin->menu_set_bookmark_menu_items();
+                pCtMainWin->get_ct_storage()->pending_edit_db_bookmarks();
             }
         }
         return true;
@@ -223,6 +189,20 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
 } // namespace CtProtectedAreaSerial
 
 // ── CtProtectedAreas ───────────────────────────────────────────────────────
+
+CtProtectedAreas::CtProtectedAreas(CtMainWin* pCtMainWin)
+ : _pCtMainWin{pCtMainWin}
+{
+    _lockTimer.setInterval(60*1000); // the idle time is counted in minutes
+    QObject::connect(&_lockTimer, &QTimer::timeout, [this]() {
+        if (++_idleMinutes < _pCtMainWin->get_ct_config()->protectedAreaLockMinutes) return;
+        _idleMinutes = 0;
+        if (not _derivedKeys.empty()) {
+            ctlog::debug("protected areas: relocking after {} idle min", _pCtMainWin->get_ct_config()->protectedAreaLockMinutes);
+            lock_all();
+        }
+    });
+}
 
 void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
                                     const std::vector<int64_t>& staleAreaIds)
@@ -384,18 +364,7 @@ void CtProtectedAreas::hide_timeline_content_of(CtTreeIter iter)
 
 std::vector<int64_t> CtProtectedAreas::_descendant_ids(CtTreeIter rootIter) const
 {
-    std::vector<int64_t> ids;
-    if (not rootIter) return ids;
-    std::function<void(CtTreeIter)> f_collect;
-    f_collect = [&](CtTreeIter iter) {
-        while (iter) {
-            ids.push_back(iter.get_node_id());
-            f_collect(iter.first_child());
-            ++iter;
-        }
-    };
-    f_collect(rootIter.first_child());
-    return ids;
+    return rootIter ? rootIter.get_children_node_ids() : std::vector<int64_t>{};
 }
 
 std::set<int64_t> CtProtectedAreas::node_ids_owned_by_areas() const
@@ -419,7 +388,7 @@ void CtProtectedAreas::_drop_descendants(CtTreeIter rootIter)
         return;
     }
     // Remove through the model and let BridgeObserver::onNodeDeleted do the rest:
-    // it erases the GTK rows, cleans the navigation history and the bookmarks,
+    // it erases the rows of the tree, cleans the navigation history and the bookmarks,
     // moves the cursor off a node about to die, and marks the rows for removal
     // from the database. Reimplementing that here would miss the stale iterator
     // guard it carries.
@@ -455,29 +424,6 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
             return false;
         }
     }
-    // A shared node group must sit wholly inside the area or wholly outside it.
-    // Locking removes the nodes inside from the tree, and an instance left
-    // outside would then point at a master that is no longer there.
-    {
-        std::set<int64_t> insideIds{rootNodeId};
-        for (const int64_t descendantId : _descendant_ids(rootIter)) insideIds.insert(descendantId);
-        CtSharedNodesMap sharedNodesMap;
-        _pCtMainWin->get_tree_store().populate_shared_nodes_map(sharedNodesMap);
-        for (const auto& groupPair : sharedNodesMap) {
-            std::set<int64_t> wholeGroup = groupPair.second;
-            wholeGroup.insert(groupPair.first); // the master itself
-            unsigned numInside{0u};
-            for (const int64_t groupNodeId : wholeGroup) {
-                if (0u != insideIds.count(groupNodeId)) ++numInside;
-            }
-            if (0u != numInside and wholeGroup.size() != numInside) {
-                rError = _("This area contains a shared node whose other instances are outside it.\n"
-                           "Move them in or out before protecting the area.");
-                return false;
-            }
-        }
-    }
-
     const std::string payloadXml = CtProtectedAreaSerial::subtree_to_xml(_pCtMainWin, rootIter);
     if (payloadXml.empty()) { rError = _("Failed to read the content of the area."); return false; }
 
@@ -499,7 +445,7 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
     // their rows must go: from now on they exist only inside the blob
     std::vector<int64_t> descendantIds = _descendant_ids(rootIter);
     if (not descendantIds.empty()) {
-        _pCtMainWin->get_tree_store().pending_rm_db_nodes(descendantIds);
+        _pCtMainWin->get_ct_storage()->pending_rm_db_nodes(descendantIds);
     }
     hide_timeline_content_of(rootIter);
     // and the root's own row must be rewritten, or the plaintext that was
@@ -568,8 +514,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     _drop_descendants(rootIter);
 
     // and the root keeps its row but not its content
-    rootIter.remove_all_embedded_widgets();
-    rootIter.set_node_text_buffer(_pCtMainWin->get_new_text_buffer(), rootIter.get_node_syntax_highlighting());
+    rootIter.set_node_text_buffer(_pCtMainWin->get_new_text_buffer());
     // The model node of the root must be emptied as well: the drawing overlay
     // renders the canvases from the model and the storage writes them from
     // there, so leaving them in place would keep the drawings on screen and
@@ -653,9 +598,9 @@ bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password,
         return false;
     }
 
-    // the restored nodes exist in the GTK tree only; register them in the model.
+    // the restored nodes exist in the tree only; register them in the model.
     // CtDocumentModel::addNode does not notify, so this cannot create duplicate
-    // GTK rows (unlike removeNodeWithChildren, which does notify)
+    // rows (unlike removeNodeWithChildren, which does notify)
     auto* pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge and pBridge->isActive()) {
         for (CtTreeIter child = rootIter.first_child(); child; ++child) {
@@ -725,7 +670,7 @@ std::vector<CtProtectedAreaRecord> CtProtectedAreas::records_for_save()
 
 void CtProtectedAreas::timer_stop()
 {
-    _lockTimerConnection.disconnect();
+    _lockTimer.stop();
     _idleMinutes = 0;
 }
 
@@ -739,20 +684,7 @@ void CtProtectedAreas::timer_restart()
         return;
     }
     ctlog::debug("protected areas: relock after {} idle min", lockMinutes);
-    // same shape as CtMainWin::file_autosave_restart: tick a minute at a time
-    _lockTimerConnection = Glib::signal_timeout().connect_seconds([this, lockMinutes]() {
-        if (++_idleMinutes < lockMinutes) return true;
-        _idleMinutes = 0;
-        bool anyUnlocked{false};
-        for (const int64_t nodeId : area_ids()) {
-            if (is_unlocked(nodeId)) { anyUnlocked = true; break; }
-        }
-        if (anyUnlocked) {
-            ctlog::debug("protected areas: relocking after {} idle min", lockMinutes);
-            lock_all();
-        }
-        return true;
-    }, 60/*1 min iter*/);
+    _lockTimer.start();
 }
 
 bool CtProtectedAreas::change_password(const int64_t nodeId, const std::string& newPassword, CtString& rError)

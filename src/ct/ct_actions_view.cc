@@ -1,9 +1,8 @@
 /*
  * ct_actions_view.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,34 +20,23 @@
  * MA 02110-1301, USA.
  */
 
-#include <sigc++/sigc++.h>
 #include "ct_actions.h"
-#include <gtkmm/dialog.h>
+#include "ct_misc_utils.h"
+#include "ct_config.h"
 #include "ct_dialogs.h"
-
-void CtActions::toggle_show_hide_vte()
-{
-    _pCtConfig->vteVisible = not _pCtMainWin->is_vte_visible();
-    (void)_pCtMainWin->show_hide_vte_cmd_passed_as_first_in_session(_pCtConfig->vteVisible, nullptr/*first_cmd_passed*/);
-    if (_pCtConfig->vteVisible) {
-        Gtk::Widget* pVte = _pCtMainWin->get_vte();
-        if (pVte) pVte->grab_focus();
-    }
-    else {
-        _pCtMainWin->get_text_view().mm().grab_focus();
-    }
-}
+#include "ct_menu.h"
+#include "ct_text_view.h"
+#include "ct_timeline_panel.h"
+#include "ct_tree_view.h"
+#include <QApplication>
+#include <QToolBar>
 
 void CtActions::toggle_show_hide_tree()
 {
     _pCtConfig->treeVisible = not _pCtConfig->treeVisible;
     _pCtMainWin->show_hide_tree_view(_pCtConfig->treeVisible);
-    if (_pCtConfig->treeVisible) {
-        _pCtMainWin->get_tree_view().grab_focus();
-    }
-    else {
-        _pCtMainWin->get_text_view().mm().grab_focus();
-    }
+    if (_pCtConfig->treeVisible) _pCtMainWin->get_tree_view().setFocus();
+    else _pCtMainWin->get_text_view().setFocus();
 }
 
 void CtActions::toggle_show_hide_menubar()
@@ -56,10 +44,10 @@ void CtActions::toggle_show_hide_menubar()
     _pCtConfig->menubarVisible = not _pCtConfig->menubarVisible;
     _pCtMainWin->show_hide_menubar(_pCtConfig->menubarVisible);
     _pCtMainWin->window_title_update();
+    // a way back for who does not know the shortcut
     if (not _pCtConfig->menubarVisible and std::string::npos == _pCtConfig->toolbarUiList.find("toggle_show_menubar")) {
-        ctlog::debug("toolbar + toggle_show_menubar");
         _pCtConfig->toolbarUiList += ",toggle_show_menubar";
-    _pCtMainWin->signal_app_apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true/*new_toolbar*/); });
+        _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
     }
 }
 
@@ -75,128 +63,58 @@ void CtActions::toggle_show_hide_statusbar()
     _pCtMainWin->show_hide_statusbar(_pCtConfig->statusbarVisible);
 }
 
-void CtActions::toggle_show_hide_node_name_header()
-{
-    _pCtConfig->showNodeNameHeader = not _pCtConfig->showNodeNameHeader;
-    _pCtMainWin->show_hide_win_header(_pCtConfig->showNodeNameHeader);
-}
-
 void CtActions::toggle_show_hide_tree_lines()
 {
     _pCtConfig->treeLinesVisible = not _pCtConfig->treeLinesVisible;
-    _pCtMainWin->show_hide_tree_lines(_pCtConfig->treeLinesVisible);
+    _pCtMainWin->show_hide_tree_lines();
 }
 
 void CtActions::toggle_show_hide_timeline_panel()
 {
-    if (!_pCtConfig->timelineEnabled) return;
+    if (not _pCtConfig->timelineEnabled) return;
     _pCtConfig->timelinePanelVisible = not _pCtConfig->timelinePanelVisible;
     _pCtMainWin->show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
-    if (_pCtConfig->timelinePanelVisible) {
-        _pCtMainWin->get_timeline_panel()->refresh_names();
-    }
+    if (_pCtConfig->timelinePanelVisible) _pCtMainWin->get_timeline_panel()->refresh_names();
 }
 
 void CtActions::toggle_focus_tree_text()
 {
-    if (_pCtMainWin->get_tree_view().has_focus()) {
-        _pCtMainWin->get_text_view().mm().grab_focus();
-    }
-    else {
-        _pCtMainWin->get_tree_view().grab_focus();
-    }
-}
-
-void CtActions::toggle_focus_vte_text()
-{
-    if (_pCtMainWin->is_vte_visible() and _pCtMainWin->get_text_view().mm().has_focus()) {
-        Gtk::Widget* pVte = _pCtMainWin->get_vte();
-        if (pVte) pVte->grab_focus();
-    }
-    else {
-        _pCtMainWin->get_text_view().mm().grab_focus();
-    }
+    if (_pCtMainWin->get_tree_view().hasFocus()) _pCtMainWin->get_text_view().setFocus();
+    else _pCtMainWin->get_tree_view().setFocus();
 }
 
 void CtActions::nodes_expand_all()
 {
-    _pCtMainWin->get_tree_view().expand_all();
+    _pCtMainWin->get_tree_view().expandAll();
 }
 
 void CtActions::nodes_collapse_all()
 {
-    _pCtMainWin->get_tree_view().collapse_all();
-    _pCtMainWin->tree_clear_expanded_nodes();
+    _pCtMainWin->get_tree_view().collapseAll();
 }
 
-void CtActions::more_nodes_on_node_name_header()
+void CtActions::_toolbar_icons_size(const int change)
 {
-    if (_pCtConfig->toolbarIconSize >= 100) {
-        CtDialogs::info_dialog(_("The Number of Last Visited Nodes on Node Name Header is already at the Maximum Value."), *_pCtMainWin);
-        return;
-    }
-    ++_pCtConfig->nodesOnNodeNameHeader;
-    _pCtMainWin->window_header_update();
-}
-
-void CtActions::less_nodes_on_node_name_header()
-{
-    if (_pCtConfig->nodesOnNodeNameHeader <= 0) {
-        CtDialogs::info_dialog(_("The Number of Last Visited Nodes on Node Name Header is already at the Minimum Value."), *_pCtMainWin);
-        return;
-    }
-    --_pCtConfig->nodesOnNodeNameHeader;
-    _pCtMainWin->window_header_update();
-}
-
-void CtActions::toolbar_icons_size_increase()
-{
-    if (_pCtConfig->toolbarIconSize >= 5) {
+    const int newSize = _pCtConfig->toolbarIconSize + change;
+    if (newSize > 5) {
         CtDialogs::info_dialog(_("The Size of the Toolbar Icons is already at the Maximum Value."), *_pCtMainWin);
         return;
     }
-    _pCtConfig->toolbarIconSize += 1;
-    _pCtMainWin->set_toolbars_icon_size(_pCtConfig->toolbarIconSize);
-}
-
-void CtActions::toolbar_icons_size_decrease()
-{
-    if (_pCtConfig->toolbarIconSize <= 2) {
+    if (newSize < 2) {
         CtDialogs::info_dialog(_("The Size of the Toolbar Icons is already at the Minimum Value."), *_pCtMainWin);
         return;
     }
-    _pCtConfig->toolbarIconSize -= 1;
-    _pCtMainWin->set_toolbars_icon_size(_pCtConfig->toolbarIconSize);
-}
-
-void CtActions::toggle_always_on_top()
-{
-    _pCtMainWin->toggle_always_on_top();
+    _pCtConfig->toolbarIconSize = newSize;
+    _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
 }
 
 void CtActions::toggle_fullscreen()
 {
-    if (_pCtMainWin->get_titlebar()) {
-        // unfullscreen doesn't work with the custom titlebar, so we can only maximise
-        if (_pCtMainWin->property_is_maximized()) {
-            _pCtMainWin->unmaximize();
-        }
-        else {
-            _pCtMainWin->maximize();
-        }
+    if (_pCtMainWin->isFullScreen()) {
+        if (_pCtConfig->winIsMaximised) _pCtMainWin->showMaximized();
+        else _pCtMainWin->showNormal();
     }
     else {
-        if (_pCtMainWin->get_window()->get_state() & GDK_WINDOW_STATE_FULLSCREEN) {
-            _pCtMainWin->unfullscreen();
-        }
-        else {
-            _pCtMainWin->fullscreen();
-        }
+        _pCtMainWin->showFullScreen();
     }
-}
-
-void CtActions::_menubar_in_titlebar_set(const bool setOn)
-{
-    _pCtConfig->menubarInTitlebar = setOn;
-    CtDialogs::info_dialog(_("This Change will have Effect Only After Restarting CherryTree."), *_pCtMainWin);
 }

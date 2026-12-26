@@ -66,6 +66,8 @@
 enum class CtAnchWidgType { None, CodeBox, TableHeavy, TableLight, TableRich, ImagePng, ImageAnchor, ImageLatex, ImageEmbFile, Link, HorizLine };
 #endif
 
+class CtXmlElement;
+
 // Rich content for a single table cell: formatted text runs + embedded widgets.
 // Used in CtWidgetDesc::richTableData for rich tables.
 struct CtCellContent {
@@ -322,6 +324,8 @@ public:
 
     // Serialization
     static CtNodeContent fromXml(const CtString& xml);
+    // The element of a node. Its offsets are changed from the ones of files to the ones in memory
+    static CtNodeContent fromXmlElement(CtXmlElement* pNode);
     CtString toXml() const;
 
     // Equality comparison (element-wise)

@@ -1,9 +1,8 @@
-﻿/*
+/*
  * ct_main_win.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,1581 +20,390 @@
  * MA 02110-1301, USA.
  */
 
-#include <sigc++/sigc++.h>
-#include <sigc++/signal.h>
-#include <sigc++/functors/slot.h>
 #include "ct_main_win.h"
 #include "ct_actions.h"
-#include "ct_storage_control.h"
-#include "ct_clipboard.h"
-#include "ct_dialogs.h"
 #include "ct_command_bridge.h"
+#include "ct_dialogs.h"
+#include "ct_icons.h"
+#include "ct_logging.h"
+#include "ct_menu.h"
+#include "ct_misc_utils.h"
+#include "ct_object_host.h"
+#include "ct_status_bar.h"
+#include "ct_storage_control.h"
+#include "ct_text_iter_util.h"
+#include "ct_text_view.h"
+#include "ct_timeline_panel.h"
+#include "ct_tree_view.h"
+#include <QGuiApplication>
+#include <QMenu>
+#include <QMenuBar>
+#include <QScreen>
+#include <QSplitter>
+#include <QToolBar>
+#include <QVBoxLayout>
+#include <cmath>
 
-void CtStatusBar::_set_field(Gtk::Label& label, Gtk::Separator& sep, const CtString& boldKey, const CtString& val)
-{
-    if (val.empty()) {
-        label.hide();
-        sep.hide();
-    }
-    else {
-        label.set_markup("<b>" + Glib::Markup::escape_text(boldKey) +
-                         "</b> <span foreground=\"black\" font_weight=\"thin\">" +
-                         Glib::Markup::escape_text(val) + "</span>");
-        label.show();
-        sep.show();
-    }
-}
-
-void CtStatusBar::update_node_fields(const CtString& nodeId,
-                                     const CtString& type,
-                                     const CtString& tags,
-                                     const CtString& spell,
-                                     const CtString& wordCount,
-                                     const CtString& size,
-                                     const CtString& dateCreated,
-                                     const CtString& dateModified,
-                                     const CtString& subnodes)
-{
-    messageLabel.hide();
-    _set_field(nodeField,         fieldSeparators[0], CtString{_("Node")} + _(": "), nodeId);
-    _set_field(typeField,         fieldSeparators[1], CtString{_("Type")} + _(": "), type);
-    _set_field(tagsField,         fieldSeparators[2], CtString{_("Tags")} + _(": "), tags);
-    _set_field(spellField,        fieldSeparators[3], CtString{_("Spell Check")} + _(": "), spell);
-    _set_field(wordCountField,    fieldSeparators[4], CtString{_("Word Count")} + _(": "), wordCount);
-    _set_field(sizeField,         fieldSeparators[5], CtString{_("Size")} + _(": "), size);
-    _set_field(dateCreatedField,  fieldSeparators[6], CtString{_("Date Created")} + _(": "), dateCreated);
-    _set_field(dateModifiedField, fieldSeparators[7], CtString{_("Date Modified")} + _(": "), dateModified);
-    _set_field(subnodesField,     fieldSeparators[8], CtString{_("Subnodes")} + _(": "), subnodes);
-}
-
-void CtStatusBar::clear_node_fields()
-{
-    nodeField.hide();
-    typeField.hide();
-    tagsField.hide();
-    spellField.hide();
-    wordCountField.hide();
-    sizeField.hide();
-    dateCreatedField.hide();
-    dateModifiedField.hide();
-    subnodesField.hide();
-    for (auto& sep : fieldSeparators) sep.hide();
-}
-
-void CtStatusBar::push(const CtString& text)
-{
-    _msgStack.push_back(text);
-    clear_node_fields();
-    messageLabel.set_text(text);
-    messageLabel.show();
-}
-
-void CtStatusBar::pop()
-{
-    if (not _msgStack.empty()) {
-        _msgStack.pop_back();
-    }
-    if (not _msgStack.empty()) {
-        messageLabel.set_text(_msgStack.back());
-        messageLabel.show();
-    }
-    else {
-        messageLabel.set_text("");
-        messageLabel.hide();
-        if (_restoreFieldsCb) _restoreFieldsCb();
-    }
-}
-
-void CtStatusBar::update_status(const CtString& text)
-{
-    clear_node_fields();
-    messageLabel.set_text(text);
-    messageLabel.show();
-}
-
-void CtStatusBar::update_zoom_level(int zoomPercent)
-{
-    zoomLabel.set_markup(ct_format(" <b>Zoom: {}%</b> ", zoomPercent > 0 ? zoomPercent : 100));
-}
-
-void CtStatusBar::new_cursor_pos(const int r, const int c)
-{
-    if (_r != r or _c != c) {
-#if GLIBMM_MAJOR_VERSION > 2 || (GLIBMM_MAJOR_VERSION == 2 && GLIBMM_MINOR_VERSION >= 62)
-        cursorPos.set_markup(CtString::sprintf(" <b>(%d,%d)</b>", r, c));
-#else /* glibmm < 2.62 */
-        cursorPos.set_markup(ct_format(" <b>({},{})</b>", r, c));
-#endif /* glibmm < 2.62 */
-        _r = r;
-        _c = c;
-    }
-}
-
-CtMainWin::CtMainWin(bool                            no_gui,
-                     CtConfig*                       pCtConfig,
-                     CtTmp*                          pCtTmp,
-                     Gtk::IconTheme*                 pGtkIconTheme,
-                     Glib::RefPtr<Gtk::TextTagTable> rGtkTextTagTable,
-                     Glib::RefPtr<Gtk::CssProvider>  rGtkCssProvider,
-                     CtStatusIcon*                   pCtStatusIcon,
-                     GtkSourceLanguageManager*       pGtkSourceLanguageManager)
- : Gtk::ApplicationWindow{}
+CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, const CtTextTagTablePtr& pTagTable)
+ : CtPageContext{pCtConfig, pTagTable}
  , _no_gui{no_gui}
- , _pCtConfig{pCtConfig}
  , _pCtTmp{pCtTmp}
- , _pGtkIconTheme{pGtkIconTheme}
- , _rGtkTextTagTable{rGtkTextTagTable}
- , _rGtkCssProvider{rGtkCssProvider}
- , _pGtkSourceLanguageManager{pGtkSourceLanguageManager}
- , _pCtStatusIcon{pCtStatusIcon}
- , _ctTextview{this}
 {
+    if (_no_gui) CtDialogs::set_no_gui(true);
+    setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
+    // The toolbars are changed in the preferences
+    setContextMenuPolicy(Qt::NoContextMenu);
 
-    get_style_context()->add_class("ct-app-win");
-    set_icon(_pGtkIconTheme->load_icon(CtConst::APP_BIN_NAME, 48));
-
-    _uCtActions.reset(new CtActions{this});
-    _uCtMenu.reset(new CtMenu{this});
-    _pSaveMenuAction = _uCtMenu->find_action("ct_save");
-    _uCtPrint.reset(new CtPrint{this});
+    _uCtTreestore = std::make_unique<CtTreeStore>(this);
+    _uCtProtectedAreas = std::make_unique<CtProtectedAreas>(this);
     _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));
-    _uCtProtectedAreas.reset(new CtProtectedAreas{this});
+    _uCommandBridge = std::make_unique<CtCommandBridge>(this);
+    _uCommandBridge->setActive(true);
 
-    _pCtCommandBridge.reset(new CtCommandBridge{this});
-    _pCtCommandBridge->setActive(true);
+    auto pCentral = new QWidget;
+    auto pLayout = new QVBoxLayout{pCentral};
+    pLayout->setContentsMargins(0, 0, 0, 0);
+    pLayout->setSpacing(0);
+    _pSplitterTree = new QSplitter{Qt::Horizontal};
+    _pSplitterTree->setChildrenCollapsible(false);
+    _pTreeView = new CtTreeView{pCtConfig};
+    _pSplitterTree->addWidget(_pTreeView);
+    _pSplitterRight = new QSplitter{Qt::Horizontal};
+    _pSplitterRight->setChildrenCollapsible(false);
+    _pTextView = new CtTextView{this};
+    _pSplitterRight->addWidget(_pTextView);
+    _pTimelinePanel = new CtTimelinePanel{this};
+    _pSplitterRight->addWidget(_pTimelinePanel);
+    _pSplitterRight->setStretchFactor(0, 1);
+    _pSplitterRight->setStretchFactor(1, 0);
+    _pSplitterTree->addWidget(_pSplitterRight);
+    _pSplitterTree->setStretchFactor(0, 0);
+    _pSplitterTree->setStretchFactor(1, 1);
+    pLayout->addWidget(_pSplitterTree, 1);
+    _pStatusBar = new CtStatusBar;
+    _pStatusBar->set_restore_callback([this]() { update_selected_node_statusbar_info(); });
+    pLayout->addWidget(_pStatusBar);
+    setCentralWidget(pCentral);
 
-    _pDrawingOverlay.reset(new CtDrawingOverlay{this});
-    _uCtTimelinePanel.reset(new CtTimelinePanel{this});
-
-#ifdef HAVE_NCNN
-    _ocrAvailable = not _no_gui and CtOcrManager::is_available();
-#endif
-
-    _scrolledwindowTree.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-    _scrolledwindowTree.get_style_context()->add_class("ct-tree-scroll-panel");
-    _scrolledwindowText.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-    _scrolledwindowText.add(_ctTextview.mm());
-    _pDrawingOverlay->getOverlay().add(_scrolledwindowText);
-    _pDrawingOverlay->getOverlay().add_overlay(_pDrawingOverlay->getDrawingArea());
-    _pDrawingOverlay->getOverlay().set_overlay_pass_through(_pDrawingOverlay->getDrawingArea(), true);
-    _pDrawingOverlay->addToolbarToOverlay();
-    if (!_pCtConfig->nodeNameHeaderFullWidth) {
-        _vboxText.pack_start(_init_window_header(), false, false);
-    }
-    _vboxText.pack_start(_pDrawingOverlay->getOverlay());
-    _hPanedRight.pack1(_vboxText, Gtk::EXPAND);
-    _hPanedRight.pack2(_uCtTimelinePanel->get_widget(), Gtk::FILL);
-    if (_pCtConfig->treeRightSide) {
-        _hPaned.pack1(_hPanedRight, Gtk::EXPAND);
-        _hPaned.pack2(_scrolledwindowTree, Gtk::FILL);
-    }
-    else {
-        _hPaned.pack1(_scrolledwindowTree, Gtk::FILL);
-        _hPaned.pack2(_hPanedRight, Gtk::EXPAND);
-    }
-    _vPaned.pack1(_hPaned, Gtk::EXPAND);
-    _hPaned.property_wide_handle() = true;
-
-    _vPaned.pack2(_hBoxVte, Gtk::FILL);
-    _vPaned.property_wide_handle() = true;
-
-    _pMenuBar = _uCtMenu->build_menubar();
-    _pScrolledWindowMenuBar = Gtk::manage(new Gtk::ScrolledWindow{});
-    _pScrolledWindowMenuBar->add(*_pMenuBar);
-    _pMenuBar->set_name("MenuBar");
-    _resolve_bookmarks_submenus();
-    _pRecentDocsSubmenu = CtMenu::find_menu_item(_pMenuBar, "RecentDocsSubMenu");
-    _pMenuBar->show_all();
-    add_accel_group(_uCtMenu->get_accel_group());
-    _pToolbars = _uCtMenu->build_toolbars(_pRecentDocsMenuToolButton, _pSaveToolButton, _pUndoMenuToolButton, _pRedoMenuToolButton, _pToggleDrawingModeButton);
-    _setup_drawing_mode_toggle();
-
-        if (_pCtConfig->menubarInTitlebar) {
-        _pHeaderBar = Gtk::manage(new Gtk::HeaderBar{});
-        // GTK3-only APIs guarded
-        _pHeaderBar->set_has_subtitle(false);
-        _pHeaderBar->set_show_close_button(true);
-        _pHeaderBar->pack_start(*Gtk::manage(new Gtk::Label{" "}));
-        _pHeaderBar->pack_start(*_pScrolledWindowMenuBar);
-        _pHeaderBar->pack_start(*Gtk::manage(new Gtk::Label{" "}));
-        // Ensure full visibility of header bar contents on GTK3
-        _pHeaderBar->show_all();
-        set_titlebar(*_pHeaderBar);
-    }
-    else {
-        _vboxMain.pack_start(*_pScrolledWindowMenuBar, false, false);
-    }
-    for (auto pToolbar : _pToolbars) {
-        _vboxMain.pack_start(*pToolbar, false, false);
-    }
-    _setup_undo_redo_popovers();
-    // Main layout assembly
-    if (_pCtConfig->nodeNameHeaderFullWidth) {
-        _vboxMain.pack_start(_init_window_header(), false, false);
-    }
-    _vboxMain.pack_start(_vPaned);
-    _vboxMain.pack_start(_init_status_bar(), false, false);
-    _vboxMain.show_all();
-    add(_vboxMain);
-
-    _reset_CtTreestore_CtTreeview();
-
-    auto& textView = _ctTextview.mm();
-    textView.get_style_context()->add_class("ct-view-panel");
-    textView.set_sensitive(false);
-
-    // GTK3 signal connections (popup/event/motion) not available in GTK4
-    textView.signal_populate_popup().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_populate_popup));
-    textView.signal_motion_notify_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_motion_notify_event));
-    textView.signal_visibility_notify_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_visibility_notify_event));
-    textView.signal_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_event));
-    textView.signal_event_after().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_event_after));
-    textView.signal_scroll_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_scroll_event));
-
-    _uCtPairCodeboxMainWin.reset(new CtPairCodeboxMainWin{nullptr, this});
-    g_signal_connect(G_OBJECT(_ctTextview.gobj()), "cut-clipboard", G_CALLBACK(CtClipboard::on_cut_clipboard), _uCtPairCodeboxMainWin.get());
-    g_signal_connect(G_OBJECT(_ctTextview.gobj()), "copy-clipboard", G_CALLBACK(CtClipboard::on_copy_clipboard), _uCtPairCodeboxMainWin.get());
-    g_signal_connect(G_OBJECT(_ctTextview.gobj()), "paste-clipboard", G_CALLBACK(CtClipboard::on_paste_clipboard), _uCtPairCodeboxMainWin.get());
-    // g_signal_connect runs BEFORE the default handler, so returning true for middle-click
-    // suppresses GtkTextView's built-in PRIMARY paste (which would bypass our undo tracking).
-    g_signal_connect(G_OBJECT(_ctTextview.gobj()), "button-press-event", G_CALLBACK(CtClipboard::on_button_press_event), _uCtPairCodeboxMainWin.get());
-
-    signal_key_press_event().connect(ct_mem_fun(*this, &CtMainWin::_on_window_key_press_event), false);
-    signal_show().connect([this](){
-        auto rGdkWin = this->get_window();
-        if (rGdkWin) {
-            rGdkWin->set_events(rGdkWin->get_events() | Gdk::STRUCTURE_MASK);
-        }
+    _pTreeView->set_tree_store(_uCtTreestore.get());
+    _pTreeView->signal_cursor_changed().connect([this]() { _on_tree_cursor_changed(); });
+    _pTreeView->signal_key_press().connect([this](QKeyEvent* pEvent) { return _on_tree_key_press(pEvent); });
+    _pTreeView->signal_zoom().connect([this](const bool bigger) { zoom_tree(bigger); });
+    _pTreeView->signal_node_dropped().connect([this](const CtTreeIter& movedIter, const CtTreeIter& targetIter, const CtTreeView::DropPlace place, const bool shift) {
+        _on_node_dropped(movedIter, targetIter, static_cast<int>(place), shift);
     });
+    _pTextView->signal_key_press().connect([this](QKeyEvent* pEvent) { return _on_text_key_press(pEvent); });
+    _pTextView->setEnabled(false);
 
+    _uCtActions = std::make_unique<CtActions>(this);
+    _uCtMenu = std::make_unique<CtMenu>(this);
+    _pTreeView->signal_context_menu().connect([this](const QPoint& globalPos) { _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Node, globalPos); });
+    menu_rebuild_menubar();
+    menu_rebuild_toolbars();
+
+    _timerStatusbar.setSingleShot(true);
+    _timerStatusbar.setInterval(300);
+    connect(&_timerStatusbar, &QTimer::timeout, this, [this]() { update_selected_node_statusbar_info(); });
+    _timerAutosave.setInterval(60 * 1000);
+    connect(&_timerAutosave, &QTimer::timeout, this, [this]() {
+        if (++_autoSaveCounter < _pCtConfig->autosaveMinutes) return;
+        _autoSaveCounter = 0;
+        file_autosave_due();
+    });
+    _timerAutosaveAfterReplay.setSingleShot(true);
+    _timerAutosaveAfterReplay.setInterval(500);
+    connect(&_timerAutosaveAfterReplay, &QTimer::timeout, this, [this]() { file_autosave_due(); });
     file_autosave_restart();
-    mod_time_sentinel_restart();
+    if (not _no_gui) {
+        _timerModTime.setInterval(5 * 1000);
+        connect(&_timerModTime, &QTimer::timeout, this, [this]() { _mod_time_check(); });
+        _timerModTime.start();
+    }
 
-    window_title_update(false/*saveNeeded*/);
+    // The window, where it was the last time and inside a screen that is still there
+    const int* const rect = _pCtConfig->winRect;
+    resize(std::max(300, rect[2]), std::max(200, rect[3]));
+    if (QGuiApplication::screenAt(QPoint{rect[0] + 20, rect[1] + 20})) move(rect[0], rect[1]);
+    _pSplitterTree->setSizes({_pCtConfig->hpanedPos, std::max(100, width() - _pCtConfig->hpanedPos)});
+    _pSplitterRight->setSizes({std::max(100, width() - _pCtConfig->hpanedPos - _pCtConfig->hpanedRightPos), _pCtConfig->hpanedRightPos});
+    connect(_pSplitterTree, &QSplitter::splitterMoved, this, [this]() { _remember_window_geometry(); });
+    connect(_pSplitterRight, &QSplitter::splitterMoved, this, [this]() { _remember_window_geometry(); });
+    if (_pCtConfig->winIsMaximised) setWindowState(windowState() | Qt::WindowMaximized);
 
     config_apply();
-
-    menu_set_items_recent_documents();
-    if (auto a = _uCtMenu->find_action("ct_vacuum")) {
-        if (a->signal_set_visible) {
-            a->signal_set_visible->emit(false);
-        }
-    }
-    menu_update_doc_path_menu_item();
-    menu_top_optional_bookmarks_enforce();
-
-    if (_no_gui) {
-        set_visible(false);
-    }
-    else {
-        if (start_on_systray_is_active()) {
-            /* Calling the 'present()' function apparently sets up selected
-               node visibility within the TreeView panel, whereas this
-               node setup is skipped when only calling 'set_visible(false)'.
-               Calling 'present()' and then hiding the window with
-               'set_visible(false)' works to place the selected node within
-               the visible portion of the TreeView panel but does not seem
-               like the correct way to achieve this. Is there a function
-               that specifically sets the selected node to the top row of
-               the visible area in the panel?
-            */
-            present();
-            set_visible(false);
-        }
-        else
-        {
-            present();
-        }
-        Glib::signal_idle().connect_once([this](){
-            // hpanedPos always stores the tree width (Gtk::FILL child).
-            // When treeRightSide=true, pack1 is text (EXPAND), so position = total - tree_width.
-            if (_pCtConfig->treeRightSide) {
-                _hPaned.property_position() = _hPaned.get_allocation().get_width() - _pCtConfig->hpanedPos;
-            }
-            else {
-                _hPaned.property_position() = _pCtConfig->hpanedPos;
-            } // must be after present() + process events pending (#1534, #1918, #2126)
-            _vPaned.property_position() = _pCtConfig->vpanedPos;
-            int hPanedRightW = _hPanedRight.get_allocation().get_width();
-            if (hPanedRightW > _pCtConfig->hpanedRightPos) {
-                _hPanedRight.property_position() = hPanedRightW - _pCtConfig->hpanedRightPos;
-            }
-            _uCtTimelinePanel->get_widget().property_visible() = _pCtConfig->timelineEnabled && _pCtConfig->timelinePanelVisible;
-            _ctTextview.mm().signal_size_allocate().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_size_allocate));
-            signal_configure_event().connect(ct_mem_fun(*this, &CtMainWin::_on_window_configure_event), false);
-
-            // show status icon if needed
-            if (_pCtConfig->systrayOn) {
-                get_status_icon()->set_visible(true);
-            }
-        });
-    }
-
-    dispatcherErrorMsg.connect(ct_mem_fun(*this, &CtMainWin::_on_dispatcher_error_msg));
+    window_title_update(false/*saveNeeded*/);
+    update_selected_node_statusbar_info();
 }
-
-// --- Signal emit/connect wrappers ------------------------------
-void CtMainWin::emit_app_new_instance()
-{
-    signal_app_new_instance.emit();
-}
-
-void CtMainWin::emit_app_show_hide_main_win()
-{
-    signal_app_show_hide_main_win.emit();
-}
-
-void CtMainWin::emit_app_tree_node_copy()
-{
-    signal_app_tree_node_copy.emit();
-}
-
-void CtMainWin::emit_app_tree_node_paste()
-{
-    signal_app_tree_node_paste.emit();
-}
-
-void CtMainWin::connect_app_tree_node_copy(const std::function<void()>& cb)
-{
-    signal_app_tree_node_copy.connect(sigc::slot<void>(cb));
-}
-
-void CtMainWin::connect_app_tree_node_paste(const std::function<void()>& cb)
-{
-    signal_app_tree_node_paste.connect(sigc::slot<void>(cb));
-}
-
-void CtMainWin::emit_app_apply_for_each_window(const std::function<void(CtMainWin*)>& cb)
-{
-    signal_app_apply_for_each_window.emit(cb);
-}
-
-void CtMainWin::emit_app_quit_or_hide_window(CtMainWin* pWin)
-{
-    signal_app_quit_or_hide_window.emit(pWin);
-}
-
-void CtMainWin::emit_app_quit_window(CtMainWin* pWin)
-{
-    signal_app_quit_window.emit(pWin);
-}
-
-void CtMainWin::connect_app_new_instance(const std::function<void()>& cb)
-{
-    signal_app_new_instance.connect(sigc::slot<void>(cb));
-}
-
-void CtMainWin::connect_app_apply_for_each_window(const std::function<void(std::function<void(CtMainWin*)>)>& cb)
-{
-    signal_app_apply_for_each_window.connect(sigc::slot<void, std::function<void(CtMainWin*)>>(cb));
-}
-
-void CtMainWin::connect_app_quit_or_hide_window(const std::function<void(CtMainWin*)>& cb)
-{
-    signal_app_quit_or_hide_window.connect(sigc::slot<void, CtMainWin*>(cb));
-}
-
-void CtMainWin::connect_app_quit_window(const std::function<void(CtMainWin*)>& cb)
-{
-    signal_app_quit_window.connect(sigc::slot<void, CtMainWin*>(cb));
-}
-
 
 CtMainWin::~CtMainWin()
 {
-    _autosave_timout_connection.disconnect();
-    _autosave_after_replay_connection.disconnect();
-    _mod_time_sentinel_timout_connection.disconnect();
-    //std::cout << "~CtMainWin" << std::endl;
+    _userActive = false;
+    _forceExit = true;
+    // The views first: they give the data of the objects back to the text
+    _pTextView->set_buffer(CtTextBufferPtr{});
+    _pTreeView->set_tree_store(nullptr);
+    _uCtMenu.reset();
+    delete takeCentralWidget();
+    _uCtActions.reset();
+    _uCommandBridge.reset();
+    _uCtProtectedAreas.reset();
+    _uCtStorage.reset();
+    _uCtTreestore.reset();
 }
 
-void CtMainWin::_on_dispatcher_error_msg()
+CtTextBufferPtr CtMainWin::curr_buffer() const
 {
-    const std::string eroor_msg = errorsDEQueue.pop_front();
-    CtDialogs::error_dialog(eroor_msg, *this);
+    return _pTextView->get_buffer();
 }
 
-bool CtMainWin::start_on_systray_is_active() const
+CtTreeIter CtMainWin::curr_tree_iter() const
 {
-    return _pCtConfig->systrayOn and _pCtConfig->startOnSystray;
+    return _pTreeView->get_selected();
 }
 
-void CtMainWin::start_on_systray_delayed_file_open_set(const std::string& filepath, const std::string& nodename, const std::string& anchorname)
+std::vector<CtDrawingCanvas> CtMainWin::get_node_drawing_canvases(const CtTreeIter& treeIter) const
 {
-    _startOnSystray_delayedFilepath = filepath;
-    _startOnSystray_delayedNodeName = nodename;
-    _startOnSystray_delayedAnchorName = anchorname;
+    const auto pNodeModel = _uCommandBridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
+    return pNodeModel ? pNodeModel->getDrawingCanvases() : treeIter.get_drawing_canvases();
 }
 
-bool CtMainWin::start_on_systray_delayed_file_open_kick()
+void CtMainWin::apply_for_each_window(const std::function<void(CtMainWin*)>& func)
 {
-    if (not _startOnSystray_delayedFilepath.empty()) {
-        const std::string startOnSystray_delayedFilepath = _startOnSystray_delayedFilepath;
-        const std::string startOnSystray_delayedNodeName = _startOnSystray_delayedNodeName;
-        const std::string startOnSystray_delayedAnchorName = _startOnSystray_delayedAnchorName;
-        _startOnSystray_delayedFilepath.clear();
-        _startOnSystray_delayedNodeName.clear();
-        _startOnSystray_delayedAnchorName.clear();
-        if (file_open(startOnSystray_delayedFilepath, startOnSystray_delayedNodeName, startOnSystray_delayedAnchorName)) {
-            return true;
-        }
-        ctlog::warn("%s Couldn't open file: %s", __FUNCTION__, _startOnSystray_delayedFilepath);
-    }
-    return false;
-}
-
-const char* CtMainWin::get_code_icon_name(std::string code_type)
-{
-    for (const auto& iconPair : CtConst::NODE_CODE_ICONS) {
-        if (0 == strcmp(iconPair.first, code_type.c_str())) {
-            return iconPair.second;
-        }
-    }
-    return CtStockIcon::at(CtConst::NODE_ICON_CODE_ID);
-}
-
-Gtk::Image* CtMainWin::new_managed_image_from_stock(const std::string& stockImage, Gtk::BuiltinIconSize size)
-{
-    auto pImage = Gtk::manage(new Gtk::Image{});
-    pImage->set_from_icon_name(stockImage, size);
-    return pImage;
-}
-
-void CtMainWin::_reset_CtTreestore_CtTreeview()
-{
-    _prevTreeIter = CtTreeIter{};
-    _nodesCursorPos.clear();
-    _nodesVScrollPos.clear();
-    _treeExpandedNodeIds.clear();
-    _treeRestoreInProgress = false;
-
-    _scrolledwindowTree.remove();
-    _uCtTreeview.reset(new CtTreeView{_pCtConfig});
-    _scrolledwindowTree.add(*_uCtTreeview);
-    _uCtTreeview->show();
-
-    _uCtTreestore.reset(new CtTreeStore{this});
-    _uCtTreestore->tree_view_connect(_uCtTreeview.get());
-    _uCtMenu->invalidate_popup_menus();
-    _uCtTreeview->set_tree_node_name_wrap_width(_pCtConfig->cherryWrapEnabled, _pCtConfig->cherryWrapWidth);
-    show_hide_tree_lines(_pCtConfig->treeLinesVisible);
-
-    _tree_just_auto_expanded = false;
-    _uCtTreeview->signal_cursor_changed().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_cursor_changed));
-    _uCtTreeview->signal_button_release_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_button_release_event));
-    _uCtTreeview->signal_event_after().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_event_after));
-    _uCtTreeview->signal_row_activated().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_activated));
-    _uCtTreeview->signal_row_expanded().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_expanded));
-    _uCtTreeview->signal_row_collapsed().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_collapsed));
-    _uCtTreeview->signal_test_collapse_row().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_test_collapse_row));
-    _uCtTreeview->signal_key_press_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_key_press_event), false);
-    _uCtTreeview->signal_scroll_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_scroll_event));
-    _uCtTreeview->signal_popup_menu().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_popup_menu));
-
-    _uCtTreeview->drag_source_set(std::vector<Gtk::TargetEntry>{Gtk::TargetEntry{"CT_DND", Gtk::TARGET_SAME_WIDGET, 0}},
-                                  Gdk::BUTTON1_MASK,
-                                  Gdk::ACTION_MOVE);
-    _uCtTreeview->drag_dest_set(std::vector<Gtk::TargetEntry>{Gtk::TargetEntry{"CT_DND", Gtk::TARGET_SAME_WIDGET, 0}},
-                                Gtk::DEST_DEFAULT_ALL,
-                                Gdk::ACTION_MOVE);
-    _uCtTreeview->signal_drag_motion().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_motion));
-    _uCtTreeview->signal_drag_data_received().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_data_received));
-    _uCtTreeview->signal_drag_data_get().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_data_get));
-
-    _uCtTreeview->get_style_context()->add_class("ct-tree-panel");
-    _uCtTreeview->set_margin_bottom(20);  // so horiz scroll doens't prevent to select the bottom element
+    if (_applyForEachWindow) _applyForEachWindow(func);
+    else func(this);
 }
 
 void CtMainWin::config_apply()
 {
-    move(_pCtConfig->winRect[0], _pCtConfig->winRect[1]);
-    set_default_size(_pCtConfig->winRect[2], _pCtConfig->winRect[3]);
-    if (_pCtConfig->winIsMaximised) {
-        maximize();
-    }
-
     show_hide_tree_view(_pCtConfig->treeVisible);
-    (void)show_hide_vte_cmd_passed_as_first_in_session(_pCtConfig->vteVisible, nullptr/*first_cmd_passed*/);
     show_hide_menubar(_pCtConfig->menubarVisible);
-    show_hide_win_header(_pCtConfig->showNodeNameHeader);
-    _ctWinHeader.nodeIcon.hide();
-    _ctWinHeader.lockIcon.hide();
-    _ctWinHeader.bookmarkIcon.hide();
-    _ctWinHeader.ghostIcon.hide();
-
-    menu_rebuild_toolbars(false);
+    show_hide_toolbars(_pCtConfig->toolbarVisible);
     show_hide_statusbar(_pCtConfig->statusbarVisible);
-
-    _ctStatusBar.progressBar.hide();
-    _ctStatusBar.stopButton.hide();
-
-    menu_set_visible_exit_app(_pCtConfig->systrayOn);
-
-    auto pGtkSourceView = GTK_SOURCE_VIEW(_ctTextview.gobj());
-    auto& textView = _ctTextview.mm();
-    gtk_source_view_set_show_line_numbers(pGtkSourceView, _pCtConfig->showLineNumbers);
-    gtk_source_view_set_insert_spaces_instead_of_tabs(pGtkSourceView, _pCtConfig->spacesInsteadTabs);
-    gtk_source_view_set_tab_width(pGtkSourceView, _pCtConfig->tabsWidth);
-    textView.set_indent(_pCtConfig->wrappingIndent);
-    textView.set_pixels_above_lines(_pCtConfig->spaceAroundLines);
-    textView.set_pixels_below_lines(_pCtConfig->spaceAroundLines);
-    _ctTextview.set_pixels_inside_wrap(_pCtConfig->spaceAroundLines, _pCtConfig->relativeWrappedSpace);
-    textView.set_wrap_mode(_pCtConfig->lineWrapping ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-
-    Glib::RefPtr<Gtk::Settings> pSettings = Gtk::Settings::get_default();
-    if (2 != _pCtConfig->cursorBlink) {
-        pSettings->property_gtk_cursor_blink() = _pCtConfig->cursorBlink;
-    }
-    pSettings->property_gtk_cursor_blink_timeout() = INT_MAX; /*otherwise the cursor stops blinking after 10 sec of inactivity*/
-    if (2 != _pCtConfig->overlayScroll) {
-//        Gtk::Settings::get_default()->property_gtk_overlay_scrolling() = _pCtConfig->overlayScroll;
-        _scrolledwindowText.set_overlay_scrolling(static_cast<bool>(_pCtConfig->overlayScroll));
-    }
+    show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
     update_theme();
-}
-
-void CtMainWin::config_update_data_from_curr_status()
-{
-    _ensure_curr_doc_in_recent_docs();
-    _ctTextview.synch_spell_check_change_from_gspell_right_click_menu();
 }
 
 void CtMainWin::update_theme()
 {
-    auto font_to_string = [](const Pango::FontDescription& font, const CtString&
-#if defined(_WIN32)
-                                                                                      fallbackFont
-#endif /* _WIN32 */
-                            )->std::string{
-        // adds fallback font on Win32; on Linux, fonts work ok without explicit fallback
-        // https://docs.gtk.org/gtk3/css-properties.html#font-properties
-        // NOTE: {{ and }} are ct_format escapes for { and }
-        std::string retStr = ct_format(" {{ font-family: \"{}\"", Glib::locale_from_utf8(font.get_family()));
-#if defined(_WIN32)
-        retStr += ct_format(",\"{}\"", fallbackFont.raw());
-#endif /* _WIN32 */
-        const Pango::Style style_enum = font.get_style();
-        const char* style_str = "normal";
-        switch (style_enum) {
-            case Pango::Style::STYLE_OBLIQUE: style_str = "oblique"; break;
-            case Pango::Style::STYLE_ITALIC: style_str = "italic"; break;
-            default: break;
-        }
-        const Pango::Stretch stretch_enum = font.get_stretch();
-        const char* stretch_str = "normal";
-        switch (stretch_enum) {
-            case Pango::Stretch::STRETCH_ULTRA_CONDENSED: stretch_str = "ultra-condensed"; break;
-            case Pango::Stretch::STRETCH_EXTRA_CONDENSED: stretch_str = "extra-condensed"; break;
-            case Pango::Stretch::STRETCH_CONDENSED: stretch_str = "condensed"; break;
-            case Pango::Stretch::STRETCH_SEMI_CONDENSED: stretch_str = "semi-condensed"; break;
-            case Pango::Stretch::STRETCH_SEMI_EXPANDED: stretch_str = "semi-expanded"; break;
-            case Pango::Stretch::STRETCH_EXPANDED: stretch_str = "expanded"; break;
-            case Pango::Stretch::STRETCH_EXTRA_EXPANDED: stretch_str = "extra-expanded"; break;
-            case Pango::Stretch::STRETCH_ULTRA_EXPANDED: stretch_str = "ultra-expanded"; break;
-            default: break;
-        }
-        const Pango::Variant variant_enum = font.get_variant();
-        const char* variant_str = Pango::Variant::VARIANT_SMALL_CAPS == variant_enum ? "small-caps" : "normal";
-        // Emit font-size as fractional pt (preserves zoom precision below 1pt).
-        // GTK accepts decimal values in CSS; integer division here would truncate
-        // an 11.5pt font to "11pt", clamping the rendered size and breaking
-        // zoom-in after any fractional zoom-out step.
-        const double sizePt = (double)font.get_size() / (double)Pango::SCALE;
-        retStr += ct_format("; font-size: {:.3f}pt; font-weight: {}; font-style: {}; font-stretch: {}; font-variant: {}; }} ",
-            sizePt, std::to_string(font.get_weight()), style_str, stretch_str, variant_str);
-        return retStr;
-    };
-
-    std::string rtFont = font_to_string(Pango::FontDescription(_pCtConfig->rtFont), _pCtConfig->fallbackFontFamily);
-    std::string plFont = font_to_string(Pango::FontDescription(_pCtConfig->ptFont), _pCtConfig->fallbackFontFamily);
-    std::string codeFont = font_to_string(Pango::FontDescription(_pCtConfig->codeFont), "monospace");
-    std::string treeFont = font_to_string(Pango::FontDescription(_pCtConfig->treeFont), _pCtConfig->fallbackFontFamily);
-
-    std::string css_str;
-    css_str.reserve(1100);
-    css_str += ".ct-view-panel.ct-view-rich-text" + rtFont;
-    css_str += ".ct-view-panel.ct-view-plain-text" + plFont;
-    css_str += ".ct-view-panel.ct-view-code" + codeFont;
-    if (get_ct_config()->scrollBeyondLastLine) {
-        css_str += ".ct-view-panel { padding-bottom: 400px; } ";
-    }
-    css_str += ".ct-cboxtoolbar { background-color: transparent; } ";
-    css_str += ".ct-codebox.ct-view-plain-text" + plFont;
-    css_str += ".ct-codebox.ct-view-code" + codeFont;
-    css_str += ".ct-tree-panel" + treeFont;
-    css_str += ".ct-table-light" + rtFont;
-    css_str += ".ct-table .ct-view-rich-text" + rtFont;
-    css_str += ".ct-table-rich .ct-view-rich-text" + rtFont;
-    css_str += " ";
-    css_str += ".ct-tree-panel { color: " + _pCtConfig->ttDefFg + "; background-color: " + _pCtConfig->ttDefBg + "; } ";
-    css_str += ".ct-tree-panel:selected { color: " + _pCtConfig->ttSelFg + "; background: " + _pCtConfig->ttSelBg + "; } ";
-    css_str += ".ct-tree-scroll-panel { background-color: " + _pCtConfig->ttDefBg + "; border: 1px solid black; } ";
-    css_str += ".ct-header-panel { background-color: " + _pCtConfig->ttDefBg + "; border-bottom: 2px solid @borders; } ";
-    css_str += ".ct-header-panel button { margin: 0; padding: 0 4px 0 4px; } ";
-    css_str += ".ct-status-bar bar { margin: 0px; } ";
-#if defined(_WIN32)
-    // without this the progress bar height is 1 or 2 px, hardly visible (#2373)
-    css_str += ".ct-status-bar progressbar trough, progressbar progress { min-height: 16px; } ";
-#endif // _WIN32
-    if (_pCtConfig->scrollSliderMin) {
-        // scrollbar too thin (#2427)
-        css_str += "scrollbar slider { " + ct_format("min-width: {0}px; min-height: {0}px;", _pCtConfig->scrollSliderMin) + " } ";
-    }
-    css_str += ".ct-table-header-cell { font-weight: bold; } ";
-    // the border colour is also the colour of the lines between the cells, almost white in the default theme
-    css_str += ".ct-table-light { border: 1px solid gray; } ";
-    css_str += ".ct-table grid { background: #cccccc; border-style:solid; border-width: 1px; border-color: gray; } ";
-    css_str += "toolbar { padding: 2px 2px 2px 2px; } ";
-    css_str += "toolbar button { padding: 0px; } ";
-    css_str += "textview border { background-color: transparent; } "; // Loss of transparency with PNGs (#1402, #2132)
-    {
-        CtColor bgRgba = _pCtConfig->get_rt_bg_color();
-        std::string bgHex = ct_format("#{:02x}{:02x}{:02x}",
-            static_cast<int>(bgRgba.get_red()   * 255),
-            static_cast<int>(bgRgba.get_green() * 255),
-            static_cast<int>(bgRgba.get_blue()  * 255));
-        // only the main text view ('>': code boxes and tables are inside it and keep their style scheme background)
-        css_str += "textview.ct-view-panel > border { background-color: " + bgHex + "; } ";
-        css_str += "textview.ct-view-panel > text { background-color: " + bgHex + "; } ";
-        css_str += "textview.ct-view-panel { background-color: " + bgHex + "; } ";
-    }
-    //printf("css_str_len=%zu\n", css_str.size());
-
-    if (_css_provider_theme) {
-        Gtk::StyleContext::remove_provider_for_screen(get_screen(), _css_provider_theme);
-    }
-    _css_provider_theme = Gtk::CssProvider::create();
-    gtk_css_provider_load_from_data(_css_provider_theme->gobj_copy(), css_str.c_str(), css_str.size(), nullptr);
-    // _css_provider_theme->load_from_data(theme_css); second call of load_from_data erases css from the first call on mac
-    get_style_context()->add_provider_for_screen(get_screen(), _css_provider_theme, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    apply_fonts();
+    _pTreeView->apply_config();
+    _pTextView->set_colors(to_qcolor(_pCtConfig->get_rt_fg_color().to_string()), to_qcolor(_pCtConfig->get_rt_bg_color().to_string()),
+                           to_qcolor(_pCtConfig->rtSelFg), to_qcolor(_pCtConfig->rtSelBg));
+    _pTextView->get_object_host()->apply_zoom(get_rt_zoom_scale_factor());
+    update_node_zoom_label();
 }
 
-Gtk::Box& CtMainWin::_init_status_bar()
+void CtMainWin::on_zoom_changed()
 {
-    std::vector<Gtk::Label*> fields = {
-        &_ctStatusBar.nodeField,
-        &_ctStatusBar.typeField,
-        &_ctStatusBar.tagsField,
-        &_ctStatusBar.spellField,
-        &_ctStatusBar.wordCountField,
-        &_ctStatusBar.sizeField,
-        &_ctStatusBar.dateCreatedField,
-        &_ctStatusBar.dateModifiedField,
-        &_ctStatusBar.subnodesField,
-    };
-    for (auto* label : fields) {
-        label->set_xalign(0.0f);
-        label->set_margin_top(4);
-        label->set_margin_bottom(4);
-        label->set_margin_start(8);
-        label->set_margin_end(16);
-        label->set_no_show_all(true);
-        label->hide();
-    }
-
-    _ctStatusBar.cursorPos.set_size_request(80, -1);
-    _ctStatusBar.cursorPos.set_xalign(0.0f);
-    _ctStatusBar.cursorPos.set_margin_start(4);
-    _ctStatusBar.cursorPos.set_margin_top(4);
-    _ctStatusBar.cursorPos.set_margin_bottom(4);
-    _ctStatusBar.messageLabel.set_xalign(0.0f);
-    _ctStatusBar.messageLabel.set_margin_top(4);
-    _ctStatusBar.messageLabel.set_margin_bottom(4);
-    _ctStatusBar.messageLabel.set_no_show_all(true);
-    _ctStatusBar.messageLabel.hide();
-    _ctStatusBar.canvasEditLabel.set_xalign(0.5f);
-    _ctStatusBar.canvasEditLabel.set_margin_top(4);
-    _ctStatusBar.canvasEditLabel.set_margin_bottom(4);
-    _ctStatusBar.canvasEditLabel.set_markup(" <b><span foreground='red'>Canvas Editing</span></b> ");
-    _ctStatusBar.canvasEditLabel.set_no_show_all(true);
-    _ctStatusBar.canvasEditLabel.hide();
-    _ctStatusBar.ocrLabel.set_xalign(1.0f);
-    _ctStatusBar.ocrLabel.set_margin_top(4);
-    _ctStatusBar.ocrLabel.set_margin_bottom(4);
-    _ctStatusBar.ocrLabel.set_no_show_all(true);
-    _ctStatusBar.ocrLabel.hide();
-    _ctStatusBar.zoomLabel.set_size_request(100, -1);
-    _ctStatusBar.zoomLabel.set_xalign(1.0f);
-    _ctStatusBar.zoomLabel.set_margin_end(4);
-    _ctStatusBar.zoomLabel.set_margin_top(4);
-    _ctStatusBar.zoomLabel.set_margin_bottom(4);
-
-    for (auto& sep : _ctStatusBar.fieldSeparators) {
-        sep.set_no_show_all(true);
-        sep.hide();
-    }
-
-    _ctStatusBar.frame.set_shadow_type(Gtk::SHADOW_NONE);
-    _ctStatusBar.frame.add(_ctStatusBar.progressBar);
-    _ctStatusBar.stopButton.set_image_from_icon_name("ct_stop", Gtk::ICON_SIZE_MENU);
-    _ctStatusBar.hbox.pack_start(_ctStatusBar.cursorPos, false, false);
-    for (size_t i = 0; i < fields.size(); ++i) {
-        _ctStatusBar.hbox.pack_start(_ctStatusBar.fieldSeparators[i], false, false);
-        _ctStatusBar.hbox.pack_start(*fields[i], false, false);
-    }
-    _ctStatusBar.hbox.pack_start(_ctStatusBar.messageLabel, true, true);
-    _ctStatusBar.hbox.pack_end(_ctStatusBar.stopButton, false, true);
-    _ctStatusBar.hbox.pack_end(_ctStatusBar.frame, false, true);
-    _ctStatusBar.hbox.pack_end(_ctStatusBar.zoomLabel, false, false);
-    _ctStatusBar.hbox.pack_end(_ctStatusBar.ocrLabel, false, false);
-    _ctStatusBar.hbox.pack_end(_ctStatusBar.canvasEditLabel, true, true);
-
-    _ctStatusBar.hbox.get_style_context()->add_class("ct-status-bar");
-    _ctStatusBar.frame.set_border_width(1);
-    _ctStatusBar.hbox.set_border_width(0);
-
-    _ctStatusBar.set_restore_callback([this]() { update_selected_node_statusbar_info(); });
-    _ctStatusBar.stopButton.signal_clicked().connect([this](){
-        _ctStatusBar.set_progress_stop(true);
-        _ctStatusBar.stopButton.hide();
-    });
-    _ctStatusBar.set_progress_stop(false);
-    return _ctStatusBar.hbox;
-}
-
-Gtk::EventBox& CtMainWin::_init_window_header()
-{
-    _ctWinHeader.nameLabel.set_margin_start(10);
-    _ctWinHeader.nameLabel.set_margin_end(10);
-    _ctWinHeader.nameLabel.set_ellipsize(Pango::EllipsizeMode::ELLIPSIZE_MIDDLE);
-    _ctWinHeader.lockIcon.set_from_icon_name("ct_locked", Gtk::ICON_SIZE_MENU);
-    _ctWinHeader.nodeIcon.set_margin_start(2);
-    _ctWinHeader.nodeIcon.hide();
-    _ctWinHeader.lockIcon.set_margin_start(2);
-    _ctWinHeader.lockIcon.hide();
-    _ctWinHeader.bookmarkIcon.set_from_icon_name("ct_pin", Gtk::ICON_SIZE_MENU);
-    _ctWinHeader.bookmarkIcon.set_margin_start(2);
-    _ctWinHeader.bookmarkIcon.hide();
-    _ctWinHeader.ghostIcon.set_from_icon_name("ct_ghost", Gtk::ICON_SIZE_MENU);
-    _ctWinHeader.ghostIcon.set_margin_start(2);
-    _ctWinHeader.ghostIcon.hide();
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.buttonBox, false, false);
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.nodeIcon, false, false);
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.lockIcon, false, false);
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.bookmarkIcon, false, false);
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.ghostIcon, false, false);
-    _ctWinHeader.headerBox.pack_start(_ctWinHeader.nameLabel, true, true);
-    _ctWinHeader.headerBox.set_margin_end(8);
-    _ctWinHeader.eventBox.add(_ctWinHeader.headerBox);
-    _ctWinHeader.eventBox.get_style_context()->add_class("ct-header-panel");
-    return _ctWinHeader.eventBox;
-}
-
-void CtMainWin::window_header_update()
-{
-    if (_no_gui) return;
-
-    CtTreeIter currTreeIter = curr_tree_iter();
-
-    std::string name = _pCtConfig->nodeNameHeaderShowFullPath ?
-        CtMiscUtil::get_node_hierarchical_name(currTreeIter, " / ", false).c_str() : currTreeIter.get_node_name().c_str();
-    std::string foreground = currTreeIter.get_node_foreground();
-    foreground = foreground.empty() ? _pCtConfig->ttDefFg : foreground;
-    if (_pCtConfig->showNodeNameLabel) {
-        _ctWinHeader.nameLabel.set_markup(
-            "<span foreground=\"" + foreground + "\" font_desc=\"" + _pCtConfig->treeFont + "\" font_weight=\"bold\">" + str::xml_escape(name) + "</span>");
-    }
-    else {
-        _ctWinHeader.nameLabel.set_label("");
-    }
-    CtTreeStore& ctTreestore = get_tree_store();
-    const char* node_icon = ctTreestore.get_node_icon(
-        ctTreestore.get_store()->iter_depth(currTreeIter),
-        currTreeIter.get_node_syntax_highlighting(),
-        currTreeIter.get_node_custom_icon_id());
-    const int icon_size = ctTreestore.get_tree_icon_size();
-    _ctWinHeader.nodeIcon.set(get_icon_theme()->load_icon(node_icon, icon_size));
-    _ctWinHeader.nodeIcon.set_visible(true);
-    _ctWinHeader.lockIcon.set(get_icon_theme()->load_icon("ct_locked", icon_size));
-    _ctWinHeader.bookmarkIcon.set(get_icon_theme()->load_icon("ct_pin", icon_size));
-    _ctWinHeader.ghostIcon.set(get_icon_theme()->load_icon("ct_ghost", icon_size));
-
-    // update last visited buttons
-    _ctWinHeader.buttonBox.set_homogeneous(!_pCtConfig->nodesOnNodeNameHeaderAutoSize);
-    if (0 == _pCtConfig->nodesOnNodeNameHeader) {
-        for (auto pButton : _ctWinHeader.buttonBox.get_children()) {
-            _ctWinHeader.buttonBox.remove(*pButton);
-        }
-    }
-    else {
-        // add more buttons if that is needed
-        while ((int)_ctWinHeader.buttonBox.get_children().size() < _pCtConfig->nodesOnNodeNameHeader) {
-            auto pButton = Gtk::manage(new Gtk::Button);
-            auto pHBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 1});
-            auto pImage = Gtk::manage(new Gtk::Image);
-            auto pLabel = Gtk::manage(new Gtk::Label);
-            pHBox->pack_start(*pImage);
-            pHBox->pack_start(*pLabel);
-            pButton->add(*pHBox);
-            auto f_on_click = [this](Gtk::Button* pButton) {
-                auto node_id = _ctWinHeader.button_to_node_id.find(pButton);
-                if (node_id != _ctWinHeader.button_to_node_id.end()) {
-                    if (CtTreeIter tree_iter = get_tree_store().get_node_from_node_id(node_id->second)) {
-                        _uCtTreeview->set_cursor_safe(tree_iter);
-                    }
-                    _ctTextview.mm().grab_focus();
-                }
-            };
-            pButton->signal_clicked().connect(sigc::bind(f_on_click, pButton));
-            _ctWinHeader.buttonBox.add(*pButton);
-        }
-
-        // update button labels and node_ids
-        const int64_t curr_node_id = currTreeIter.get_node_id();
-        int button_idx{0};
-        std::vector<Gtk::Widget*> buttons = _ctWinHeader.buttonBox.get_children();
-        // Populate recent nodes from navigation history
-        _ctWinHeader.button_to_node_id.clear();
-        for (auto iter = _visitedNodes.rbegin(); iter != _visitedNodes.rend(); ++iter) {
-            if (!_pCtConfig->nodesOnNodeNameHeaderFIFO && *iter == curr_node_id) continue;
-            if (CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(*iter)) {
-                CtString name = "<span font_desc=\"" + _pCtConfig->treeFont + "\">" + str::xml_escape(ct_tree_iter.get_node_name()) + "</span>";
-                CtString tooltip = CtMiscUtil::get_node_hierarchical_name(ct_tree_iter, "/", false);
-                if (auto pButton = dynamic_cast<Gtk::Button*>(buttons[buttons.size() - 1 - button_idx])) {
-                    if (auto pHBox = dynamic_cast<Gtk::Box*>(pButton->get_child())) {
-                        std::vector<Gtk::Widget*> hbox_children = pHBox->get_children();
-                        for (auto pWidget : hbox_children) {
-                            if (auto pLabel = dynamic_cast<Gtk::Label*>(pWidget)) {
-                                pLabel->set_label(name);
-                                pLabel->set_use_markup(true);
-                                pLabel->set_ellipsize(_pCtConfig->nodesOnNodeNameHeaderAutoSize ? Pango::ELLIPSIZE_NONE : Pango::ELLIPSIZE_END);
-                            }
-                            else if (auto pImage = dynamic_cast<Gtk::Image*>(pWidget)) {
-                                const char* node_icon = ctTreestore.get_node_icon(
-                                    ctTreestore.get_store()->iter_depth(ct_tree_iter),
-                                    ct_tree_iter.get_node_syntax_highlighting(),
-                                    ct_tree_iter.get_node_custom_icon_id());
-                                pImage->set(get_icon_theme()->load_icon(node_icon, icon_size));
-                            }
-                            else {
-                                ctlog::debug("? pLabel pImage");
-                            }
-                        }
-                    }
-                    else {
-                        ctlog::debug("? pHBox");
-                    }
-                    pButton->set_tooltip_text(tooltip);
-                    if (_pCtConfig->nodesOnNodeNameHeaderAutoSize) {
-                        pButton->set_size_request(-1, -1);
-                    }
-                    pButton->show_all();
-                    _ctWinHeader.button_to_node_id[pButton] = *iter;
-                }
-                else {
-                    ctlog::debug("? pButton");
-                }
-                ++button_idx;
-                if (button_idx == _pCtConfig->nodesOnNodeNameHeader) {
-                    break;
-                }
-            }
-        }
-        for (; button_idx < (int)buttons.size(); ++button_idx) {
-            buttons[buttons.size() - 1 - button_idx]->hide();
-        }
-    }
-}
-
-void CtMainWin::window_header_update_lock_icon(const bool show)
-{
-    _ctWinHeader.lockIcon.set_visible(show);
-}
-
-void CtMainWin::window_header_update_ghost_icon(const bool show)
-{
-    _ctWinHeader.ghostIcon.set_visible(show);
-}
-
-void CtMainWin::window_header_update_bookmark_icon(const bool show)
-{
-    _ctWinHeader.bookmarkIcon.set_visible(show);
-}
-
-void CtMainWin::_resolve_bookmarks_submenus()
-{
-    if (_pMenuBar) {
-        if (Gtk::MenuItem* pTreeMenuItem = CtMenu::find_menu_item(_pMenuBar, "TreeMenu")) {
-            if (Gtk::Menu* pTreeMenu = pTreeMenuItem->get_submenu()) {
-                _pBookmarksSubmenus[0] = CtMenu::find_menu_item(pTreeMenu, "BookmarksSubMenu");
-            }
-        }
-        _pBookmarksSubmenus[2] = CtMenu::find_menu_item(_pMenuBar, "BookmarksMenu");
-    }
-    if (_uCtMenu) {
-        if (Gtk::Menu* pPopupMenuTree = _uCtMenu->get_popup_menu(CtMenu::POPUP_MENU_TYPE::Node)) {
-            _pBookmarksSubmenus[1] = CtMenu::find_menu_item(pPopupMenuTree, "BookmarksSubMenu");
-        }
-    }
-}
-
-void CtMainWin::menu_top_optional_bookmarks_enforce()
-{
-    auto pBookmarksMenu = dynamic_cast<Gtk::Widget*>(_pBookmarksSubmenus[2]);
-    if (pBookmarksMenu) {
-        pBookmarksMenu->set_visible(_pCtConfig->bookmarksInTopMenu);
-    }
-}
-
-void CtMainWin::menu_update_bookmark_menu_item(bool is_bookmarked)
-{
-    // GTK3: bookmark menu update handled differently
-    (void)is_bookmarked; // silence unused warning in GTK3
-}
-
-void CtMainWin::menu_update_doc_path_menu_item()
-{
-    if (auto action = _uCtMenu->find_action("doc_path_clip")) {
-        if (action->signal_set_visible) {
-            action->signal_set_visible->emit(not _uCtStorage->get_file_path().empty());
-        }
-    }
-}
-
-void CtMainWin::maybe_show_start_dialog()
-{
-    if (_startDialogShown || _no_gui || not _pCtConfig->showStartDialog) {
-        return;
-    }
-    if (not get_visible()) {
-        if (not _startDialogShowConn.connected()) {
-            _startDialogShowConn = signal_show().connect([this]() {
-                if (_startDialogShowConn.connected()) {
-                    _startDialogShowConn.disconnect();
-                }
-                maybe_show_start_dialog();
-            });
-        }
-        return;
-    }
-    if (not _uCtStorage->get_file_path().empty()) {
-        return;
-    }
-    if (get_tree_store().get_iter_first()) {
-        return;
-    }
-
-    _startDialogShown = true;
-    Glib::signal_idle().connect_once([this]() {
-        if (not _uCtStorage->get_file_path().empty() || get_tree_store().get_iter_first()) {
-            return;
-        }
-        bool dont_show_again{false};
-        std::string recent_filepath;
-        CtDialogs::CtStartDialogAction action = CtDialogs::start_dialog(
-            this,
-            _pCtConfig->recentDocsFilepaths,
-            _pCtConfig->rememberRecentDocs,
-            recent_filepath,
-            dont_show_again);
-        if (dont_show_again) {
-            _pCtConfig->showStartDialog = false;
-        }
-        switch (action) {
-            case CtDialogs::CtStartDialogAction::NewDoc:
-                _uCtActions->node_add();
-                break;
-            case CtDialogs::CtStartDialogAction::OpenFile:
-                _uCtActions->file_open();
-                break;
-            case CtDialogs::CtStartDialogAction::OpenFolder:
-                _uCtActions->folder_open();
-                break;
-            case CtDialogs::CtStartDialogAction::OpenRecent:
-                if (not recent_filepath.empty()) {
-                    file_open(recent_filepath, ""/*node*/, ""/*anchor*/);
-                }
-                break;
-            case CtDialogs::CtStartDialogAction::None:
-            default:
-                break;
-        }
+    apply_for_each_window([](CtMainWin* pWin) {
+        pWin->get_text_view().get_object_host()->apply_zoom(pWin->get_rt_zoom_scale_factor());
+        pWin->update_node_zoom_label();
     });
 }
 
-void CtMainWin::menu_set_bookmark_menu_items()
+void CtMainWin::zoom_tree(const std::optional<bool> is_increase)
 {
-    _resolve_bookmarks_submenus();
+    const double size_pre = CtFontUtil::get_font_size_d(_pCtConfig->treeFont);
+    if (0 == _pCtConfig->treeResetFontSize) _pCtConfig->treeResetFontSize = static_cast<int>(std::round(size_pre));
+    const double size_new = is_increase.has_value() ? std::max(6.0, size_pre + (is_increase.value() ? 1.0 : -1.0)) : _pCtConfig->treeResetFontSize;
+    if (size_new == size_pre) return;
+    _pCtConfig->treeFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->treeFont), size_new);
+    apply_for_each_window([](CtMainWin* pWin) {
+        pWin->get_tree_store().update_nodes_icon();
+        pWin->get_tree_view().apply_config();
+    });
+}
 
-    std::list<std::tuple<int64_t, CtString, const char*>> bookmarks;
-    for (const int64_t& node_id : _uCtTreestore->bookmarks_get()) {
-        CtTreeIter ct_tree_iter = _uCtTreestore->get_node_from_node_id(node_id);
-        bookmarks.push_back(std::make_tuple(node_id,
-            ct_tree_iter.get_node_name(),
-            _uCtTreestore->get_node_icon(_uCtTreestore->get_store()->iter_depth(ct_tree_iter),
-                ct_tree_iter.get_node_syntax_highlighting(),
-                ct_tree_iter.get_node_custom_icon_id())));
+void CtMainWin::update_node_zoom_label()
+{
+    _pStatusBar->update_zoom_level(static_cast<int>(std::round(100.0 * get_rt_zoom_scale_factor())));
+}
+
+int CtMainWin::get_word_count() const
+{
+    CtTextBufferPtr pBuffer = curr_buffer();
+    if (_uCommandBridge->isTrackingRichCell()) {
+        if (const CtTextBufferPtr pCellBuffer = _uCommandBridge->getActiveRichCellBuffer()) pBuffer = pCellBuffer;
     }
+    if (not pBuffer) return 0;
+    CtTextIter start, end;
+    if (pBuffer->get_selection_bounds(start, end)) return CtTextIterUtil::get_words_count(pBuffer->get_text(start, end));
+    return CtTextIterUtil::get_words_count(pBuffer->get_text());
+}
 
-    sigc::slot<void, int64_t> bookmark_action = [&](int64_t node_id) {
-        CtTreeIter tree_iter = _uCtTreestore->get_node_from_node_id(node_id);
-        if (tree_iter) {
-            _uCtTreeview->set_cursor_safe(tree_iter);
+void CtMainWin::update_statusbar_info_later()
+{
+    if (not _no_gui) _timerStatusbar.start();
+}
+
+void CtMainWin::update_selected_node_statusbar_info()
+{
+    if (_isUpdatingStatusbarInfo or _forceExit) return;
+    _isUpdatingStatusbarInfo = true;
+    auto on_scope_exit = scope_guard([this](void*) { _isUpdatingStatusbarInfo = false; });
+
+    const CtTreeIter treeIter = curr_tree_iter();
+    if (not treeIter) {
+        _pStatusBar->update_status(_("No Node is Selected"));
+        return;
+    }
+    CtStatusBar::Values values;
+    values[CtStatusBar::Node] = std::to_string(treeIter.get_node_id());
+    values[CtStatusBar::Tags] = treeIter.get_node_tags();
+    if (_pCtConfig->enableSpellCheck) values[CtStatusBar::SpellCheck] = _pCtConfig->spellCheckLang;
+    values[CtStatusBar::WordCount] = std::to_string(get_word_count());
+
+    size_t totalBytes = treeIter.get_node_name().bytes() + treeIter.get_node_tags().bytes();
+    if (const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer()) {
+        totalBytes += pBuffer->get_text().bytes();
+        for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+            const CtWidgetDesc desc = pAnchor->widget_desc(0);
+            totalBytes += desc.contentData.size();
+            for (const auto& row : desc.richTableData) {
+                for (const CtCellContent& cell : row) totalBytes += cell.getPlainText().bytes();
+            }
         }
-    };
-    for (unsigned i = 0; i < _pBookmarksSubmenus.size(); ++i) {
-        if (_pBookmarksSubmenus[i]) {
-            _pBookmarksSubmenus[i]->set_submenu(*_uCtMenu->build_bookmarks_menu(bookmarks, bookmark_action, 2 == i/*isTopMenu*/));
-        }
+    }
+    values[CtStatusBar::Size] = totalBytes < 1024 ? CtString{str::format("%s B", totalBytes)} :
+        CtString{totalBytes < 1024 * 1024 ? QString::number(totalBytes / 1024.0, 'f', 1) + " KB" : QString::number(totalBytes / (1024.0 * 1024.0), 'f', 1) + " MB"};
+
+    if (treeIter.get_node_creating_time() > 0) {
+        values[CtStatusBar::DateCreated] = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_creating_time());
+    }
+    if (treeIter.get_node_modification_time() > 0) {
+        values[CtStatusBar::DateModified] = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_modification_time());
+    }
+    size_t children{0u};
+    for (CtTreeIter child = treeIter.first_child(); child; ++child) ++children;
+    values[CtStatusBar::Subnodes] = std::to_string(children);
+    if (children > 0u) {
+        const size_t descendants = treeIter.get_children_node_ids().size();
+        if (descendants != children) values[CtStatusBar::Subnodes] += CtConst::CHAR_SLASH + std::to_string(descendants);
+    }
+    _pStatusBar->update_node_fields(values);
+}
+
+void CtMainWin::status_push(const CtString& text)
+{
+    _pStatusBar->push(text);
+    // It is shown before a work that does not let the window draw
+    if (isVisible()) _pStatusBar->repaint();
+}
+
+void CtMainWin::status_pop()
+{
+    _pStatusBar->pop();
+}
+
+void CtMainWin::error_msg_from_thread(const std::string& message)
+{
+    QMetaObject::invokeMethod(this, [this, message]() { CtDialogs::error_dialog(message, *this); }, Qt::QueuedConnection);
+}
+
+void CtMainWin::show_hide_tree_view(const bool visible) { _pTreeView->setVisible(visible); }
+void CtMainWin::show_hide_statusbar(const bool visible) { _pStatusBar->setVisible(visible); }
+void CtMainWin::show_hide_tree_lines() { _pTreeView->viewport()->update(); }
+void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->setVisible(_pCtConfig->timelineEnabled and visible); }
+
+void CtMainWin::show_hide_toolbars(const bool visible)
+{
+    for (QToolBar* pToolbar : _toolbars) pToolbar->setVisible(visible);
+}
+
+void CtMainWin::show_hide_menubar(const bool visible)
+{
+    menuBar()->setVisible(visible);
+}
+
+void CtMainWin::menu_rebuild_menubar()
+{
+    _uCtMenu->build_menubar(menuBar());
+    if (QMenu* pMenu = _uCtMenu->get_recent_docs_menu()) {
+        connect(pMenu, &QMenu::aboutToShow, this, [this, pMenu]() { _build_recent_docs_menu(pMenu); });
     }
 }
 
-void CtMainWin::menu_set_items_recent_documents()
+void CtMainWin::menu_rebuild_toolbars()
 {
-    if (not _pCtConfig->rememberRecentDocs) return;
-    sigc::slot<void, const std::string&> recent_doc_open_action = [&](const std::string& filepath){
-        if (fs::exists(filepath)) {
-            if (file_open(filepath, ""/*node*/, ""/*anchor*/)) {
-                _pCtConfig->recentDocsFilepaths.move_or_push_front(fs_canonicalize_filename(filepath));
-                menu_set_items_recent_documents();
-            }
-        }
-        else {
-            g_autofree char* title = g_strdup_printf(_("The Path %s does Not Exist"), str::xml_escape(filepath).c_str());
-            CtDialogs::error_dialog(CtString{title}, *this);
-            _pCtConfig->recentDocsFilepaths.move_or_push_back(fs_canonicalize_filename(filepath));
-            menu_set_items_recent_documents();
-        }
-    };
-    sigc::slot<void, const std::string&> recent_doc_rm_action = [&](const std::string& filepath){
-        _pCtConfig->recentDocsFilepaths.remove(filepath);
-        menu_set_items_recent_documents();
-    };
-    if (_pRecentDocsSubmenu) {
-        Gtk::Menu* pMenu = _pRecentDocsSubmenu->get_submenu();
-        delete pMenu;
-        _pRecentDocsSubmenu->set_submenu(*_uCtMenu->build_recent_docs_menu(_pCtConfig->recentDocsFilepaths,
-                                                                           recent_doc_open_action,
-                                                                           recent_doc_rm_action));
+    for (QToolBar* pToolbar : _toolbars) {
+        removeToolBar(pToolbar);
+        removeToolBarBreak(pToolbar);
+        pToolbar->deleteLater();
     }
-    if (_pRecentDocsMenuToolButton) {
-        _pRecentDocsMenuToolButton->set_arrow_tooltip_text(_("Open a Recent CherryTree Document"));
-        Gtk::Menu* pMenu = _pRecentDocsMenuToolButton->get_menu();
-        delete pMenu;
-        _pRecentDocsMenuToolButton->set_menu(*_uCtMenu->build_recent_docs_menu(_pCtConfig->recentDocsFilepaths,
-                                                                               recent_doc_open_action,
-                                                                               recent_doc_rm_action));
+    _toolbars = _uCtMenu->build_toolbars(this,
+        [this](QMenu* pMenu) { _build_undo_menu(pMenu, true/*isUndo*/); },
+        [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
+        [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
+    for (QToolBar* pToolbar : _toolbars) {
+        if (pToolbar != _toolbars.front()) addToolBarBreak();
+        addToolBar(pToolbar);
+        pToolbar->setVisible(_pCtConfig->toolbarVisible);
     }
 }
 
 void CtMainWin::menu_update_undo_redo_menus()
 {
-    // No-op: undo/redo dropdowns are now handled by _show_undo_redo_popover()
+    if (not _uCtMenu) return;
+    _uCtMenu->set_sensitive("act_undo", _uCommandBridge->canUndo());
+    _uCtMenu->set_sensitive("act_redo", _uCommandBridge->canRedo());
 }
 
-namespace {
-struct UndoRedoCols : public Gtk::TreeModel::ColumnRecord {
-    Gtk::TreeModelColumn<CtString> desc;
-    Gtk::TreeModelColumn<size_t>        idx;
-    UndoRedoCols() { add(desc); add(idx); }
-};
-UndoRedoCols g_undoRedoCols;
-} // namespace
-
-void CtMainWin::_setup_drawing_mode_toggle()
+void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
 {
-    if (!_pToggleDrawingModeButton) return;
-    _pToggleDrawingModeButton->signal_toggled().connect([this](){
-        if (_updatingDrawingModeToggle) return;
-        auto* overlay = get_drawing_overlay();
-        if (!overlay) return;
-        overlay->setDrawingMode(_pToggleDrawingModeButton->get_active());
-    });
-}
-
-void CtMainWin::update_drawing_mode_toggle(bool active)
-{
-    if (_pToggleDrawingModeButton) {
-        _updatingDrawingModeToggle = true;
-        _pToggleDrawingModeButton->set_active(active);
-        _updatingDrawingModeToggle = false;
+    pMenu->clear();
+    const std::vector<std::string> descriptions = isUndo ? _uCommandBridge->getUndoStackDescriptions() : _uCommandBridge->getRedoStackDescriptions();
+    if (descriptions.empty()) {
+        pMenu->addAction(isUndo ? _("No actions to undo") : _("No actions to redo"))->setEnabled(false);
+        return;
     }
-}
-
-void CtMainWin::_setup_undo_redo_popovers()
-{
-    auto setup_one = [this](Gtk::MenuToolButton* pButton, bool isUndo) {
-        if (!pButton) return;
-        pButton->set_arrow_tooltip_text(isUndo ? _("Undo Multiple Actions") : _("Redo Multiple Actions"));
-
-        // Dummy menu — only purpose is to keep the arrow button sensitive.
-        auto* pDummy = new Gtk::Menu();
-        pButton->set_menu(*pDummy);
-
-        // WINDOW_POPUP bypasses GtkMenuShell's captured_event, which would
-        // otherwise swallow clicks on non-MenuItem children (e.g. TreeView rows).
-        auto* pPopup = new Gtk::Window(Gtk::WINDOW_POPUP);
-        pPopup->set_type_hint(Gdk::WINDOW_TYPE_HINT_COMBO);
-        pPopup->set_transient_for(*this);
-        g_signal_connect(G_OBJECT(pButton->gobj()), "destroy",
-            G_CALLBACK(+[](GtkWidget*, void* data) { delete static_cast<Gtk::Window*>(data); }),
-            static_cast<void*>(pPopup));
-
-        auto* pScrolled = Gtk::manage(new Gtk::ScrolledWindow());
-        pScrolled->set_policy(Gtk::POLICY_NEVER, Gtk::POLICY_AUTOMATIC);
-
-        auto* pTreeView = Gtk::manage(new Gtk::TreeView());
-        pTreeView->set_headers_visible(false);
-        pTreeView->set_activate_on_single_click(true);
-        pTreeView->set_hover_selection(true);
-        pTreeView->append_column("", g_undoRedoCols.desc);
-        pTreeView->get_column(0)->set_sizing(Gtk::TREE_VIEW_COLUMN_AUTOSIZE);
-        pTreeView->set_margin_start(6);
-        pTreeView->set_margin_end(6);
-        pScrolled->add(*pTreeView);
-        pPopup->add(*pScrolled);
-
-        // gtk_grab_add routes events from outside the popup to the popup window,
-        // while events inside the popup (TreeView, Scrollbar) still go directly
-        // to their widgets because they are ancestors of the grab widget.
-        auto dismiss = [pPopup, pDummy]() {
-            gtk_grab_remove(GTK_WIDGET(pPopup->gobj()));
-            pPopup->hide();
-            g_signal_emit_by_name(pDummy->gobj(), "deactivate");
-        };
-
-        pTreeView->signal_row_activated().connect([this, dismiss, pTreeView, isUndo](
-                const Gtk::TreeModel::Path& path, Gtk::TreeViewColumn*) {
-            auto pModel = pTreeView->get_model();
-            if (!pModel) return;
-            auto iter = pModel->get_iter(path);
-            if (!iter) return;
-            size_t idx = (*iter)[g_undoRedoCols.idx];
-            dismiss();
-            if (idx == 0) return;
-            auto pBr = get_command_bridge();
-            if (pBr) {
-                if (isUndo) pBr->undo(idx);
-                else        pBr->redo(idx);
-            }
+    size_t count{0u};
+    for (const std::string& description : descriptions) {
+        ++count;
+        pMenu->addAction(CtMenu::escape_mnemonic(description), this, [this, isUndo, count]() {
+            if (isUndo) _uCommandBridge->undo(count);
+            else _uCommandBridge->redo(count);
         });
-
-        // Click outside popup (event redirected here by gtk_grab_add)
-        pPopup->signal_button_press_event().connect([pPopup, dismiss](GdkEventButton* ev) -> bool {
-            int popX = 0, popY = 0, popW = 0, popH = 0;
-            pPopup->get_position(popX, popY);
-            pPopup->get_size(popW, popH);
-            if ((int)ev->x_root < popX || (int)ev->x_root >= popX + popW ||
-                (int)ev->y_root < popY || (int)ev->y_root >= popY + popH) {
-                dismiss();
-                return true;
-            }
-            return false;
-        }, false);
-
-        pPopup->signal_key_press_event().connect([dismiss](GdkEventKey* ev) -> bool {
-            if (ev->keyval == GDK_KEY_Escape) { dismiss(); return true; }
-            return false;
-        }, false);
-
-        this->signal_focus_out_event().connect([pPopup, dismiss](GdkEventFocus*) -> bool {
-            if (pPopup->get_visible()) {
-                dismiss();
-            }
-            return false;
-        }, false);
-
-        pButton->signal_show_menu().connect([this, pButton, pDummy, pPopup, pScrolled, pTreeView, isUndo]() {
-            if (_updatingUndoRedoMenus) return;
-            _updatingUndoRedoMenus = true;
-            auto pBridge = get_command_bridge();
-            if (!pBridge) { _updatingUndoRedoMenus = false; return; }
-
-            auto pStore = Gtk::ListStore::create(g_undoRedoCols);
-            auto descriptions = isUndo ? pBridge->getUndoStackDescriptions() : pBridge->getRedoStackDescriptions();
-            if (descriptions.empty()) {
-                auto row = *pStore->append();
-                row[g_undoRedoCols.desc] = isUndo ? _("No actions to undo") : _("No actions to redo");
-                row[g_undoRedoCols.idx] = 0;
-                pTreeView->set_sensitive(false);
-            } else {
-                pTreeView->set_sensitive(true);
-                size_t i = 0;
-                for (const auto& d : descriptions) {
-                    auto row = *pStore->append();
-                    row[g_undoRedoCols.desc] = d;
-                    row[g_undoRedoCols.idx] = ++i;
-                }
-            }
-            pTreeView->set_model(pStore);
-
-            const int popW = 250;
-            int minH = 0, natH = 0;
-            pTreeView->get_preferred_height(minH, natH);
-            int targetH = natH > 0 ? std::min(natH, 600) : 300;
-            pScrolled->set_size_request(popW, targetH);
-
-            _updatingUndoRedoMenus = false;
-
-            Glib::signal_idle().connect_once([this, pButton, pDummy, pPopup, popW]() {
-                pDummy->popdown();
-
-                auto gdkBtnWin = pButton->get_window();
-                if (!gdkBtnWin) return;
-                int originX = 0, originY = 0;
-                gdkBtnWin->get_origin(originX, originY);
-                auto alloc = pButton->get_allocation();
-                // Start below the dropdown arrow (right ~20px of the button)
-                int screenX = originX + alloc.get_x() + alloc.get_width() - 20;
-                int screenY = originY + alloc.get_y() + alloc.get_height();
-
-                pPopup->move(screenX, screenY);
-                pPopup->show_all();
-                gtk_grab_add(GTK_WIDGET(pPopup->gobj()));
-            });
-        });
-    };
-
-    setup_one(_pUndoMenuToolButton, true);
-    setup_one(_pRedoMenuToolButton, false);
-}
-
-void CtMainWin::menu_set_visible_exit_app(bool visible)
-{
-    if (auto quit_label = CtMenu::get_accel_label(CtMenu::find_menu_item(_pMenuBar, "quit_app"))) {
-        quit_label->set_label(visible ? _("_Hide") : _("_Quit"));
-        quit_label->set_tooltip_markup(visible ?  _("Hide the Window") : _("Quit the Application"));
-    }
-    CtMenu::find_menu_item(_pMenuBar, "exit_app")->set_visible(visible);
-}
-
-void CtMainWin::menu_rebuild_toolbars(bool new_toolbar)
-{
-    if (new_toolbar) {
-        _pRecentDocsMenuToolButton = nullptr;
-        _pSaveToolButton = nullptr;
-        for (auto pToolbar : _pToolbars) {
-            _vboxMain.remove(*pToolbar);
-        }
-        _pToolbars = _uCtMenu->build_toolbars(_pRecentDocsMenuToolButton, _pSaveToolButton, _pUndoMenuToolButton, _pRedoMenuToolButton, _pToggleDrawingModeButton);
-    _setup_drawing_mode_toggle();
-        for (auto toolbar = _pToolbars.rbegin(); toolbar != _pToolbars.rend(); ++toolbar) {
-            _vboxMain.pack_start(*(*toolbar), false, false);
-            if (not _pCtConfig->menubarInTitlebar) {
-                _vboxMain.reorder_child(*(*toolbar), 1);
-            }
-            else {
-                _vboxMain.reorder_child(*(*toolbar), 0);
-            }
-        }
-        menu_set_items_recent_documents();
-        _setup_undo_redo_popovers();
-        window_title_update();
-        for (auto pToolbar : _pToolbars) {
-            pToolbar->show_all();
-        }
-    }
-
-    show_hide_toolbars(_pCtConfig->toolbarVisible);
-    for (auto pToolbar : _pToolbars) {
-        pToolbar->set_toolbar_style(Gtk::ToolbarStyle::TOOLBAR_ICONS);
-    }
-    set_toolbars_icon_size(_pCtConfig->toolbarIconSize);
-}
-
-void CtMainWin::menu_rebuild_menubar()
-{
-    _pScrolledWindowMenuBar->remove();
-    _pMenuBar = _uCtMenu->build_menubar();
-    _pScrolledWindowMenuBar->add(*_pMenuBar);
-    _pBookmarksSubmenus[0] = CtMenu::find_menu_item(_pMenuBar, "BookmarksSubMenu");
-    auto pPopupMenuTree = _uCtMenu->get_popup_menu(CtMenu::POPUP_MENU_TYPE::Node);
-    for (Gtk::Widget* child : pPopupMenuTree->get_children()) {
-        if (auto menuItem = dynamic_cast<Gtk::MenuItem*>(child)) {
-            if (menuItem->has_submenu()) {
-                _pBookmarksSubmenus[1] = menuItem;
-                break;
-            }
-        }
-    }
-    _pBookmarksSubmenus[2] = CtMenu::find_menu_item(_pMenuBar, "BookmarksMenu");
-    _pRecentDocsSubmenu = CtMenu::find_menu_item(_pMenuBar, "RecentDocsSubMenu");
-    menu_set_bookmark_menu_items();
-    menu_set_items_recent_documents();
-    menu_top_optional_bookmarks_enforce();
-    _pMenuBar->show_all();
-}
-
-void CtMainWin::config_switch_tree_side()
-{
-    auto tree_width = _scrolledwindowTree.get_width();
-    auto text_width = _hPanedRight.get_width();
-
-    _hPaned.remove(_scrolledwindowTree);
-    _hPaned.remove(_hPanedRight);
-    if (_pCtConfig->treeRightSide) {
-        _hPaned.pack1(_hPanedRight, Gtk::EXPAND);
-        _hPaned.pack2(_scrolledwindowTree, Gtk::FILL);
-        _hPaned.property_position() = text_width;
-    }
-    else {
-        _hPaned.pack1(_scrolledwindowTree, Gtk::FILL);
-        _hPaned.pack2(_hPanedRight, Gtk::EXPAND);
-        _hPaned.property_position() = tree_width;
-    }
-    // Always save tree_width so hpanedPos is the stable FILL child width in both configurations.
-    _pCtConfig->hpanedPos = tree_width;
-}
-
-void CtMainWin::config_switch_header_full_width()
-{
-    auto& header = _ctWinHeader.eventBox;
-    auto* parent = header.get_parent();
-    if (parent) {
-        static_cast<Gtk::Box*>(parent)->remove(header);
-    }
-    if (_pCtConfig->nodeNameHeaderFullWidth) {
-        _vboxMain.pack_start(header, false, false);
-        int pos = 0;
-        for (auto* child : _vboxMain.get_children()) {
-            if (child == &_vPaned) break;
-            pos++;
-        }
-        _vboxMain.reorder_child(header, pos);
-    }
-    else {
-        _vboxText.pack_start(header, false, false);
-        _vboxText.reorder_child(header, 0);
-    }
-    header.show();
-}
-
-void CtMainWin::_zoom_tree(const std::optional<bool> is_increase)
-{
-    Glib::RefPtr<Gtk::StyleContext> pContext = _uCtTreeview->get_style_context();
-    const Pango::FontDescription fontDesc = pContext->get_font(pContext->get_state());
-    const int size_pre = fontDesc.get_size() / Pango::SCALE;
-    int size_new = 0;
-    if (is_increase.has_value()) {
-        if (0 == _pCtConfig->treeResetFontSize) {
-            _pCtConfig->treeResetFontSize = size_pre;
-            ctlog::debug("{} set reset to {}", __FUNCTION__, size_pre);
-        }
-        size_new = size_pre + (is_increase.value() ? 1 : -1);
-    }
-    else {
-        // it's a reset
-        if (0 == _pCtConfig->treeResetFontSize || size_pre == _pCtConfig->treeResetFontSize) {
-            ctlog::debug("{} reset not necessary", __FUNCTION__);
-        }
-        else {
-            size_new = _pCtConfig->treeResetFontSize;
-        }
-    }
-    if (size_new > 0) {
-        if (size_new < 6) size_new = 6;
-        _pCtConfig->treeFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->treeFont), size_new);
-    signal_app_apply_for_each_window([](CtMainWin* win) {
-        win->update_theme();
-        win->window_header_update();
-        win->get_tree_store().update_nodes_icon(CtTreeRowIter{}, false);
-    });
     }
 }
 
-void CtMainWin::reset()
+void CtMainWin::_build_recent_docs_menu(QMenu* pMenu)
 {
-    auto on_scope_exit = scope_guard([&](void*) { user_active() = true; });
-    user_active() = false;
-
-    _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));
-    _uCtProtectedAreas->clear(); // a new document has no protected areas yet
-    _pCtCommandBridge->resetForNewDocument();
-
-    _reset_CtTreestore_CtTreeview();
-    _uCtTimelinePanel->clear();
-
-    _latestStatusbarUpdateTime.clear();
-    for (auto pButton : _ctWinHeader.buttonBox.get_children()) {
-        pButton->hide();
+    pMenu->clear();
+    QMenu* pMenuRemove{nullptr};
+    if (_pCtConfig->rememberRecentDocs) {
+        for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
+            pMenu->addAction(CtIcons::icon(fs::exists(filepath) ? "ct_open" : "ct_urgent"), CtMenu::escape_mnemonic(filepath.string()), this,
+                             [this, path = filepath.string()]() { open_recent_document(path); });
+        }
+        if (not _pCtConfig->recentDocsFilepaths.empty()) pMenuRemove = pMenu->addMenu(CtIcons::icon("ct_edit_delete"), _("Remove from list"));
     }
-    _ctWinHeader.nameLabel.set_markup("");
-    _ctWinHeader.nodeIcon.set_visible(false);
-    window_header_update_lock_icon(false);
-    window_header_update_ghost_icon(false);
-    window_header_update_bookmark_icon(false);
-    menu_set_bookmark_menu_items();
-    {
-        auto a = _uCtMenu->find_action("ct_vacuum");
-        if (a && a->signal_set_visible) a->signal_set_visible->emit(false);
-    }
-    menu_update_doc_path_menu_item();
-    menu_top_optional_bookmarks_enforce();
-
-    update_window_save_not_needed();
-    _ctTextview.set_buffer(CtTextBufferPtr{});
-    _ctTextview.set_spell_check(false);
-    if (not _no_gui) {
-        _ctTextview.mm().set_sensitive(false);
-    }
-}
-
-void CtMainWin::update_selected_node_statusbar_info()
-{
-    if (_isUpdatingStatusbarInfo or force_exit()) {
+    if (not pMenuRemove) {
+        pMenu->addAction(_("No Recent Documents"))->setEnabled(false);
         return;
     }
-    _isUpdatingStatusbarInfo = true;
-    auto on_scope_exit = scope_guard([this](void*) { _isUpdatingStatusbarInfo = false; });
-
-    CtTreeIter treeIter = curr_tree_iter();
-    if (not treeIter) {
-        _ctStatusBar.clear_node_fields();
-        _ctStatusBar.update_status(_("No Node is Selected"));
-        return;
+    for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
+        pMenuRemove->addAction(CtIcons::icon("ct_edit_delete"), CtMenu::escape_mnemonic(filepath.string()), this,
+                               [this, path = filepath]() { _pCtConfig->recentDocsFilepaths.remove(path); });
     }
-
-    CtString typeStr;
-    const std::string syntaxHighl = treeIter.get_node_syntax_highlighting();
-    if (CtConst::RICH_TEXT_ID == syntaxHighl)       typeStr = _("Rich Text");
-    else if (CtConst::PLAIN_TEXT_ID == syntaxHighl) typeStr = _("Plain Text");
-    else                                            typeStr = syntaxHighl;
-
-    CtString spellStr;
-    if (_pCtConfig->enableSpellCheck && treeIter.get_node_is_text()) {
-        spellStr = _pCtConfig->spellCheckLang;
-    }
-
-    CtString wordCountStr;
-    if (_pCtConfig->wordCountOn and _uCtActions) {
-        wordCountStr = std::to_string(_uCtActions->get_word_count_for_statusbar());
-    }
-
-    CtString sizeStr;
-    if (_pCtConfig->nodeSizeOn) {
-        size_t totalBytes = 0;
-        auto pTextBuffer = treeIter.get_node_text_buffer();
-        if (pTextBuffer) {
-            totalBytes += pTextBuffer->get_text().bytes();
-        }
-        totalBytes += treeIter.get_node_name().bytes();
-        totalBytes += treeIter.get_node_tags().bytes();
-        for (auto* pWidget : treeIter.get_anchored_widgets_fast()) {
-            switch (pWidget->get_type()) {
-                case CtAnchWidgType::ImagePng:
-                    totalBytes += dynamic_cast<CtImagePng*>(pWidget)->get_raw_blob().size();
-                    break;
-                case CtAnchWidgType::ImageEmbFile:
-                    totalBytes += dynamic_cast<CtImageEmbFile*>(pWidget)->get_raw_blob().size();
-                    break;
-                case CtAnchWidgType::CodeBox:
-                    totalBytes += dynamic_cast<CtCodebox*>(pWidget)->get_text_content().bytes();
-                    break;
-                case CtAnchWidgType::ImageLatex:
-                    totalBytes += dynamic_cast<CtImageLatex*>(pWidget)->get_latex_text().bytes();
-                    break;
-                case CtAnchWidgType::TableHeavy:
-                case CtAnchWidgType::TableLight:
-                case CtAnchWidgType::TableRich: {
-                    auto* pTable = dynamic_cast<CtTableCommon*>(pWidget);
-                    for (size_t r = 0; r < pTable->get_num_rows(); ++r) {
-                        for (size_t c = 0; c < pTable->get_num_columns(); ++c) {
-                            auto* pCell = pTable->getCellAt(r, c);
-                            if (pCell) totalBytes += pCell->get_text_content().bytes();
-                        }
-                    }
-                    break;
-                }
-                default:
-                    break;
-            }
-        }
-        char buf[32];
-        if (totalBytes < 1024)
-            snprintf(buf, sizeof(buf), "%zu B", totalBytes);
-        else if (totalBytes < 1024 * 1024)
-            snprintf(buf, sizeof(buf), "%.1f KB", totalBytes / 1024.0);
-        else
-            snprintf(buf, sizeof(buf), "%.1f MB", totalBytes / (1024.0 * 1024.0));
-        sizeStr = buf;
-    }
-
-    CtString dateCreatedStr;
-    if (treeIter.get_node_creating_time() > 0) {
-        dateCreatedStr = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_creating_time());
-    }
-    CtString dateModifiedStr;
-    if (treeIter.get_node_modification_time() > 0) {
-        dateModifiedStr = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_modification_time());
-    }
-
-    CtString subnodesStr;
-    if (_pCtConfig->subnodesOn) {
-        size_t direct_children_count{0};
-        for (auto child_iter = treeIter->children().begin(); child_iter != treeIter->children().end(); ++child_iter) {
-            ++direct_children_count;
-        }
-        if (direct_children_count > 0) {
-            const size_t total_children_count = treeIter.get_children_node_ids().size();
-            subnodesStr = std::to_string(direct_children_count);
-            if (direct_children_count != total_children_count) {
-                subnodesStr += CtConst::CHAR_SLASH + std::to_string(total_children_count);
-            }
-        }
-        else {
-            subnodesStr = "0";
-        }
-    }
-
-    _ctStatusBar.update_node_fields(
-        std::to_string(treeIter.get_node_id()),
-        typeStr,
-        treeIter.get_node_tags(),
-        spellStr,
-        wordCountStr,
-        sizeStr,
-        dateCreatedStr,
-        dateModifiedStr,
-        subnodesStr);
 }
 
-void CtMainWin::update_node_zoom_label()
+void CtMainWin::open_recent_document(const std::string& filepath)
 {
-    CtTreeIter treeIter = curr_tree_iter();
-    if (not treeIter) {
-        _ctStatusBar.update_zoom_level(100);
+    if (fs::exists(filepath)) {
+        (void)file_open(filepath, ""/*node*/, ""/*anchor*/);
         return;
     }
-    const std::string syntaxHighl = treeIter.get_node_syntax_highlighting();
-    int resetSize = 0;
-    std::string fontStr;
-    if (syntaxHighl == CtConst::RICH_TEXT_ID or syntaxHighl == CtConst::TABLE_CELL_TEXT_ID) {
-        resetSize = _pCtConfig->rtResetFontSize;
-        fontStr = _pCtConfig->rtFont;
-    }
-    else if (syntaxHighl == CtConst::PLAIN_TEXT_ID) {
-        resetSize = _pCtConfig->ptResetFontSize;
-        fontStr = _pCtConfig->ptFont;
-    }
-    else {
-        resetSize = _pCtConfig->codeResetFontSize;
-        fontStr = _pCtConfig->codeFont;
-    }
-    if (resetSize <= 0) {
-        _ctStatusBar.update_zoom_level(100);
-        return;
-    }
-    const double currSize = CtFontUtil::get_font_size_d(fontStr);
-    const int zoomPercent = (int)std::round(100.0 * currSize / resetSize);
-    _ctStatusBar.update_zoom_level(zoomPercent);
+    CtDialogs::error_dialog(str::format(_("The Path %s does Not Exist"), filepath), *this);
+    _pCtConfig->recentDocsFilepaths.move_or_push_back(filepath);
 }
 
-double CtMainWin::get_rt_zoom_scale_factor() const
-{
-    const int resetSize = _pCtConfig->rtResetFontSize;
-    if (resetSize <= 0) return 1.0;
-    const double currSize = CtFontUtil::get_font_size_d(_pCtConfig->rtFont);
-    return (currSize != (double)resetSize) ? currSize / resetSize : 1.0;
-}
-
-void CtMainWin::tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, int64_t nodeIdToCopyFrom)
+void CtMainWin::tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, const int64_t nodeIdToCopyFrom)
 {
     if (not pWinToCopyFrom) {
         CtDialogs::warning_dialog(_("No Previous Node Copy Was Performed During This Session or the Source Tree is No Longer Available."), *this);
         return;
     }
-    CtTreeStore& other_ct_tree_store = pWinToCopyFrom->get_tree_store();
-    CtTreeIter   other_ct_tree_iter = other_ct_tree_store.get_node_from_node_id(nodeIdToCopyFrom);
+    const CtTreeIter other_ct_tree_iter = pWinToCopyFrom->get_tree_store().get_node_from_node_id(nodeIdToCopyFrom);
     if (not other_ct_tree_iter) {
         CtDialogs::warning_dialog(_("The Source Tree Node is No Longer Available."), *this);
         return;
@@ -1603,131 +411,22 @@ void CtMainWin::tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, int
     _uCtActions->node_subnodes_paste2(other_ct_tree_iter, pWinToCopyFrom);
 }
 
-#ifdef HAVE_NCNN
-void CtMainWin::_init_ocr_manager()
+void CtMainWin::_remember_window_geometry()
 {
-    if (_pOcrManager or not _ocrAvailable) return;
-    const std::string modelDir = fs::get_cherrytree_datadir().string() + "/data/ocr_models";
-    _pOcrManager.reset(new CtOcrManager{modelDir});
-    _pOcrManager->dispatcherOcrResult.connect(ct_mem_fun(*this, &CtMainWin::_on_ocr_result_ready));
+    _pCtConfig->winIsMaximised = isMaximized();
+    const QRect rect = normalGeometry();
+    if (rect.width() > 0 and rect.height() > 0) {
+        _pCtConfig->winRect[0] = isMaximized() ? rect.x() : x();
+        _pCtConfig->winRect[1] = isMaximized() ? rect.y() : y();
+        _pCtConfig->winRect[2] = rect.width();
+        _pCtConfig->winRect[3] = rect.height();
+    }
+    if (_pTreeView->isVisible()) _pCtConfig->hpanedPos = _pSplitterTree->sizes().at(0);
+    if (_pTimelinePanel->isVisible()) _pCtConfig->hpanedRightPos = _pSplitterRight->sizes().at(1);
 }
 
-void CtMainWin::_ocr_start_scan()
+void CtMainWin::config_update_data_from_curr_status()
 {
-    _init_ocr_manager();
-    if (_pOcrManager) _ocr_enqueue_incremental();
+    _ensure_curr_doc_in_recent_docs();
+    if (isVisible()) _remember_window_geometry();
 }
-
-// The walk goes one node per step. Each step is a short timeout, not an idle: an idle
-// chain is always pending, so the event loop run on a node switch would run the whole
-// walk, loading every node, before showing the selected one.
-void CtMainWin::_ocr_enqueue_incremental()
-{
-    _ocrNodeIds.clear();
-    _ocrNodeIdx = 0;
-    _ocrImgSkip = 0;
-    // Checking a node loads it: visit only the nodes the storage lists as having
-    // unscanned images when it can tell, every node otherwise
-    std::optional<std::vector<int64_t>> nodesMissingOcr;
-    if (CtStorageEntity* pStorageEntity = _uCtStorage ? _uCtStorage->get_storage_entity() : nullptr) {
-        nodesMissingOcr = pStorageEntity->get_nodes_with_images_missing_ocr();
-    }
-    if (nodesMissingOcr) {
-        _ocrNodeIds = std::move(*nodesMissingOcr);
-    }
-    else {
-        get_tree_store().get_store()->foreach_iter([this](const CtTreeRowIter& iter) -> bool {
-            CtTreeIter ctIter = get_tree_store().to_ct_tree_iter(iter);
-            _ocrNodeIds.push_back(ctIter.get_node_id());
-            return false;
-        });
-    }
-    ctlog::info("CtOcrManager: checking {} nodes for images without OCR", _ocrNodeIds.size());
-    if (not _ocrNodeIds.empty()) {
-        Glib::signal_timeout().connect_once(ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
-    }
-}
-
-void CtMainWin::_ocr_enqueue_next_node()
-{
-    if (_ocrNodeIdx >= _ocrNodeIds.size() or not _pOcrManager) return;
-    const int64_t nodeId = _ocrNodeIds[_ocrNodeIdx];
-    CtTreeIter ctIter = get_tree_store().get_node_from_node_id(nodeId);
-    bool queueFull = false;
-    if (ctIter) {
-        int imgIdx = 0;
-        for (auto* pWidget : ctIter.get_anchored_widgets_fast()) {
-            if (pWidget->get_type() != CtAnchWidgType::ImagePng) continue;
-            auto* pImagePng = dynamic_cast<CtImagePng*>(pWidget);
-            if (not pImagePng or not pImagePng->get_ocr_boxes().empty()) continue;
-            if (imgIdx++ < _ocrImgSkip) continue;
-            if (not _pOcrManager->enqueue(pImagePng->get_raw_blob(), nodeId, pImagePng)) {
-                queueFull = true;
-                break;
-            }
-            _ocrImgSkip++;
-        }
-    }
-    if (queueFull) {
-        Glib::signal_timeout().connect_once(
-            ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 500);
-        return;
-    }
-    _ocrNodeIdx++;
-    _ocrImgSkip = 0;
-    if (_ocrNodeIdx < _ocrNodeIds.size()) {
-        Glib::signal_timeout().connect_once(ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
-    }
-    else {
-        _ocrNodeIds.clear();
-        ctlog::info("CtOcrManager: incremental enqueue complete, {} images queued", _pOcrManager->total_enqueued());
-    }
-}
-
-void CtMainWin::_on_ocr_result_ready()
-{
-    _process_one_ocr_result();
-}
-
-void CtMainWin::_process_one_ocr_result()
-{
-    if (not _pOcrManager or _pOcrManager->resultQueue.empty()) return;
-
-    auto optResult = _pOcrManager->resultQueue.peek();
-    if (not optResult.has_value()) return;
-    CtOcrResult result = _pOcrManager->resultQueue.pop_front();
-
-    CtTreeIter nodeIter = get_tree_store().get_node_from_node_id(result.nodeId);
-    bool matched = false;
-    if (nodeIter) {
-        for (auto* pWidget : nodeIter.get_anchored_widgets_fast()) {
-            if (pWidget != result.pImagePng) continue;
-            result.pImagePng->set_ocr_text(result.ocrText);
-            result.pImagePng->set_ocr_boxes(result.ocrBoxes);
-            update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &nodeIter);
-            matched = true;
-            break;
-        }
-    }
-    if (not matched) {
-        ctlog::warn("CtOcrManager: result for node {} dropped — image widget not found", result.nodeId);
-    }
-
-    const size_t remaining = _pOcrManager->pending_count();
-    const size_t total = _pOcrManager->total_enqueued();
-    if (remaining > 0) {
-        _ctStatusBar.ocrLabel.set_markup(
-            CtString::compose(" <small>OCR: %1/%2</small> ", total - remaining, total));
-        _ctStatusBar.ocrLabel.show();
-    }
-    else {
-        _ctStatusBar.ocrLabel.set_markup(
-            CtString::compose(" <small>OCR: %1/%2</small> ", total, total));
-        Glib::signal_timeout().connect_once(ct_mem_fun(_ctStatusBar.ocrLabel, &Gtk::Widget::hide), 3000);
-    }
-
-    if (not _pOcrManager->resultQueue.empty()) {
-        Glib::signal_idle().connect_once(ct_mem_fun(*this, &CtMainWin::_process_one_ocr_result));
-    }
-}
-#endif

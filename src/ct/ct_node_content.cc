@@ -963,6 +963,18 @@ CtNodeContent CtNodeContent::fromXml(const CtString& xml)
             ctlog::error("CtNodeContent::fromXml: no root element");
             return content;
         }
+        return fromXmlElement(root);
+    }
+    catch (const std::exception& e) {
+        ctlog::error("CtNodeContent::fromXml: exception: {}", e.what());
+        return content;
+    }
+}
+
+CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
+{
+    CtNodeContent content;
+    try {
         CtXmlOffsets::from_file(root);
 
         // Iterate through child nodes
@@ -1149,7 +1161,7 @@ CtNodeContent CtNodeContent::fromXml(const CtString& xml)
         return content;
     }
     catch (const std::exception& e) {
-        ctlog::error("CtNodeContent::fromXml: exception: {}", e.what());
+        ctlog::error("CtNodeContent::fromXmlElement: exception: {}", e.what());
         return content;
     }
 }

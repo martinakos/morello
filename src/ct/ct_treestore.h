@@ -23,92 +23,52 @@
 
 #pragma once
 
+#include "ct_document_model.h"
+#include "ct_text_buffer.h"
 #include "ct_types.h"
-#include "ct_drawing.h"
-#include <gtkmm.h>
+#include <QAbstractItemModel>
+#include <functional>
+#include <list>
+#include <memory>
 #include <set>
 #include <unordered_map>
+#include <vector>
 
 class CtMainWin;
-class CtAnchoredWidget;
+class CtTextView;
 class CtTreeView;
+struct CtTreeRow;
 
-struct CtNodeData
+struct CtNodeData : public CtNodeProps
 {
-    int64_t         nodeId{0};
-    int64_t         sharedNodesMasterId{0};
-    int64_t         sequence{-1};
-    // the following fields are ignored in a shared node, the master id's are used
-    CtString  name;
-    std::string    syntax;
-    CtString  tags;
-    bool           isReadOnly{false};
-    uint32_t        customIconId{0};
-    bool           isBold{false};
-    bool           isItalic{false};
-    bool           isUnderline{false};
-    bool           isStrikethrough{false};
-    bool           excludeMeFromSearch{false};
-    bool           excludeChildrenFromSearch{false};
-    bool           lineWrap{false};
-    bool           hideMeFromAgent{false};
-    bool           hideChildrenFromAgent{false};
-    std::string    foregroundRgb24;
-    int64_t         tsCreation{0};
-    int64_t         tsLastSave{0};
-    CtTextBufferPtr pTextBuffer;
-    std::list<CtAnchoredWidget*> anchoredWidgets;
+    int64_t                      nodeId{0};
+    int64_t                      sequence{-1};
+    CtTextBufferPtr              pTextBuffer;        // empty until the page is needed
     std::vector<CtDrawingCanvas> drawingCanvases;
 };
 
-struct CtTreeModelColumns : public Gtk::TreeModelColumnRecord
-{
-    CtTreeModelColumns() {
-        add(rColPixbuf); add(colNodeName); add(rColTextBuffer); add(colNodeUniqueId); add(colSharedNodesMasterId);
-        add(colSyntaxHighlighting); add(colNodeSequence); add(colNodeTags); add(colNodeIsReadOnly);
-        add(colNodeIsExcludedFromSearch); add(colNodeChildrenAreExcludedFromSearch); add(colNodeLineWrap);
-        add(colNodeIsHiddenFromAgent); add(colNodeChildrenAreHiddenFromAgent);
-        add(rColPixbufAux); add(colCustomIconId); add(colWeight); add(colForeground);
-        add(colStyle); add(colUnderline); add(colStrikethrough);
-        add(colTsCreation); add(colTsLastSave); add(colAnchoredWidgets); add(colDrawingCanvases);
-    }
-    Gtk::TreeModelColumn<CtPixbufPtr>    rColPixbuf;
-    Gtk::TreeModelColumn<CtString>                colNodeName;
-    Gtk::TreeModelColumn<CtTextBufferPtr>  rColTextBuffer;
-    Gtk::TreeModelColumn<int64_t>                       colNodeUniqueId;
-    Gtk::TreeModelColumn<int64_t>                       colSharedNodesMasterId;
-    Gtk::TreeModelColumn<std::string>                  colSyntaxHighlighting;
-    Gtk::TreeModelColumn<int64_t>                       colNodeSequence;
-    Gtk::TreeModelColumn<CtString>                colNodeTags;
-    Gtk::TreeModelColumn<bool>                         colNodeIsReadOnly;
-    Gtk::TreeModelColumn<bool>                         colNodeIsExcludedFromSearch;
-    Gtk::TreeModelColumn<bool>                         colNodeChildrenAreExcludedFromSearch;
-    Gtk::TreeModelColumn<bool>                         colNodeLineWrap;
-    Gtk::TreeModelColumn<bool>                         colNodeIsHiddenFromAgent;
-    Gtk::TreeModelColumn<bool>                         colNodeChildrenAreHiddenFromAgent;
-    Gtk::TreeModelColumn<CtPixbufPtr>    rColPixbufAux;
-    Gtk::TreeModelColumn<uint16_t>                      colCustomIconId;
-    Gtk::TreeModelColumn<int>                          colWeight;
-    Gtk::TreeModelColumn<std::string>                  colForeground;
-    Gtk::TreeModelColumn<Pango::Style>                 colStyle;
-    Gtk::TreeModelColumn<Pango::Underline>             colUnderline;
-    Gtk::TreeModelColumn<bool>                         colStrikethrough;
-    Gtk::TreeModelColumn<int64_t>                       colTsCreation;
-    Gtk::TreeModelColumn<int64_t>                       colTsLastSave;
-    Gtk::TreeModelColumn<std::list<CtAnchoredWidget*>> colAnchoredWidgets;
-    Gtk::TreeModelColumn<std::vector<CtDrawingCanvas>> colDrawingCanvases;
-};
-
-class CtMainWin;
-
-class CtTreeIter : public CtTreeRowIter
+// A row of the tree. It turns to false when the row is removed, or after the last one of its siblings
+class CtTreeIter
 {
 public:
-    CtTreeIter(CtTreeRowIter iter, const CtTreeModelColumns* _columns, CtMainWin* pCtMainWin);
-    CtTreeIter() {} // invalid, casting to bool will give false
+    CtTreeIter() = default;
+    CtTreeIter(const std::shared_ptr<CtTreeRow>& pRow, CtMainWin* pCtMainWin) : _pRow{pRow}, _pCtMainWin{pCtMainWin} {}
+
+    explicit operator bool() const { return not _pRow.expired(); }
+    // Next and previous sibling
+    CtTreeIter& operator++();
+    CtTreeIter& operator--();
+    CtTreeIter  operator++(int) { CtTreeIter ret{*this}; ++*this; return ret; }
+    CtTreeIter  operator--(int) { CtTreeIter ret{*this}; --*this; return ret; }
+    friend bool operator==(const CtTreeIter& a, const CtTreeIter& b) { return a._pRow.lock() == b._pRow.lock(); }
+    friend bool operator!=(const CtTreeIter& a, const CtTreeIter& b) { return not (a == b); }
 
     CtTreeIter  parent() const;
     CtTreeIter  first_child() const;
+    CtTreeIter  last_child() const;
+    int         get_position() const;       // among its siblings
+    int         get_depth() const;          // 0 for the nodes at the top
+    std::string get_path() const;           // such as 0:2:1
 
     bool          get_node_is_excluded_from_search() const;
     void          set_node_is_excluded_from_search(const bool val);
@@ -130,144 +90,161 @@ public:
     void          set_node_is_strikethrough(const bool val);
     bool          get_node_read_only() const;
     void          set_node_read_only(const bool val);
-    int64_t        get_node_sequence() const;
-    int64_t        get_node_id() const;
-    void          set_node_id(const int64_t new_id);
-    int64_t        get_node_shared_master_id() const;
-    void          set_node_shared_master_id(const int64_t new_master_id);
-    int64_t        get_node_id_data_holder() const;
+    int64_t       get_node_sequence() const;
+    void          set_node_sequence(const int64_t num);
+    int64_t       get_node_id() const;
     std::vector<int64_t> get_children_node_ids() const;
-    uint16_t       get_node_custom_icon_id() const;
-    CtPixbufPtr get_node_icon() const;
-    CtString get_node_name() const;
+    uint32_t      get_node_custom_icon_id() const;
+    std::string   get_node_icon() const;
+    std::string   get_node_aux_icon() const; // the small one beside the first
+    CtString      get_node_name() const;
     void          set_node_name(const CtString& node_name);
-    CtString get_node_tags() const;
+    CtString      get_node_tags() const;
     std::string   get_node_foreground() const;
-    std::string   get_node_syntax_highlighting() const;
-    bool          get_node_is_rich_text() const;
-    bool          get_node_is_plain_text() const;
-    bool          get_node_is_text() const;
-    bool          get_node_is_code() const { return not get_node_is_text(); }
-    int64_t        get_node_creating_time() const;
-    int64_t        get_node_modification_time() const;
+    int64_t       get_node_creating_time() const;
+    int64_t       get_node_modification_time() const;
     void          set_node_modification_time(const int64_t modification_time);
-    void          set_node_sequence(int64_t num);
 
-    void                      set_node_text_buffer(CtTextBufferPtr new_buffer, const std::string& new_syntax_highlighting);
+    void            set_node_text_buffer(const CtTextBufferPtr& new_buffer);
+    // Reads the page from the file the first time
     CtTextBufferPtr get_node_text_buffer() const;
-    bool                      get_node_buffer_already_loaded() const;
+    bool            get_node_buffer_already_loaded() const;
 
-    std::vector<CtDrawingCanvas> get_drawing_canvases() const;
+    const std::vector<CtDrawingCanvas>& get_drawing_canvases() const;
     void set_drawing_canvases(const std::vector<CtDrawingCanvas>& canvases);
-
-    void                         remove_all_embedded_widgets();
-    std::list<CtAnchoredWidget*> get_anchored_widgets_fast(const char doSort = 'n') const;
-    std::list<CtAnchoredWidget*> get_anchored_widgets(const int start_offset = -1,
-                                                      const int end_offset = -1,
-                                                      const bool also_links = false) const;
-    CtAnchoredWidget*            get_anchored_widget(CtChildAnchorPtr rChildAnchor) const;
 
     void pending_edit_db_node_prop();
     void pending_edit_db_node_buff();
     void pending_edit_db_node_hier();
     void pending_new_db_node();
 
-    const char* get_cherrytree_filepath() const;
-
-    static int  get_pango_weight_from_is_bold(const bool isBold);
-    static bool get_is_bold_from_pango_weight(const int pangoWeight);
-
     static bool get_hit_exclusion_from_search() { return _hitExclusionFromSearch; }
     static void clear_hit_exclusion_from_search() { _hitExclusionFromSearch = false; }
 
 private:
-    const CtTreeModelColumns* _pColumns{nullptr};
-    CtMainWin*                _pCtMainWin{nullptr};
+    friend class CtTreeStore;
+    std::shared_ptr<CtTreeRow> _row(const char* func) const;
+
+    std::weak_ptr<CtTreeRow> _pRow;
+    CtMainWin*               _pCtMainWin{nullptr};
 
     static bool _hitExclusionFromSearch;
 };
+using CtTreeRowIter = CtTreeIter;
 
-class CtTextView;
+namespace CtMiscUtil {
 
-class CtTreeStore : public sigc::trackable
+// The name of the node with the ones of the nodes above it
+std::string get_node_hierarchical_name(const CtTreeIter& tree_iter,
+                                       const char* separator = "--",
+                                       const bool for_filename = true,
+                                       const bool root_to_leaf = true,
+                                       const bool trail_node_id = false,
+                                       const char* trailer = "");
+
+} // namespace CtMiscUtil
+
+CtNodeProps nodePropsFromIter(const CtTreeIter& iter);
+// Everything but the text
+CtNodeData nodeDataFromModel(const CtNodeModel& node);
+
+// The nodes of the document, as the tree view shows them
+class CtTreeStore : public QAbstractItemModel
 {
+    Q_OBJECT
 public:
-    CtTreeStore(CtMainWin* pCtMainWin);
-    virtual ~CtTreeStore();
+    static constexpr int ROLE_AUX_ICON = Qt::UserRole + 1;   // name of the small icon after the one of the node
+    static constexpr const char* DRAG_MIME = "application/x-morello-node";
 
-    void          tree_view_connect(Gtk::TreeView* pTreeView);
-    void          text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* pTextView);
+    explicit CtTreeStore(CtMainWin* pCtMainWin);
+    ~CtTreeStore() override;
 
-    void          get_node_data(const CtTreeRowIter& treeIter, CtNodeData& nodeData, const bool loadTextBuffer);
-    bool          populate_summary_info(CtSummaryInfo& summaryInfo);
-    unsigned      tree_clear_property_exclude_from_search();
-    unsigned      populate_shared_nodes_map(CtSharedNodesMap& sharedNodesMap) const;
+    // ---- QAbstractItemModel
+    QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex{}) const override;
+    QModelIndex parent(const QModelIndex& child) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex{}) const override;
+    int columnCount(const QModelIndex& = QModelIndex{}) const override { return 1; }
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
+    Qt::DropActions supportedDropActions() const override { return Qt::MoveAction; }
+    QStringList mimeTypes() const override { return {DRAG_MIME}; }
+    QMimeData* mimeData(const QModelIndexList& indexes) const override;
 
-    void          update_node_data(const CtTreeRowIter& treeIter, const CtNodeData& nodeData);
-    void          update_node_icon(const CtTreeRowIter& treeIter);
-    void          update_nodes_icon(CtTreeRowIter father_iter,  bool cherry_only);
-    void          update_node_aux_icon(const CtTreeRowIter& treeIter);
+    QModelIndex to_index(const CtTreeIter& treeIter) const;
+    CtTreeIter  to_iter(const QModelIndex& index) const;
 
-    CtTreeRowIter append_node(CtNodeData* pNodeData, const CtTreeRowIter* pParentIter=nullptr);
-    CtTreeRowIter insert_node(CtNodeData* pNodeData, const CtTreeRowIter& afterIter);
+    // ---- rows
+    CtTreeIter get_iter_first() const;
+    CtTreeIter get_ct_iter_first() const { return get_iter_first(); }
+    CtTreeIter get_iter(const std::string& path) const;
+    // In the order of the tree. It stops when the function returns true
+    bool       foreach(const std::function<bool(CtTreeIter&)>& func) const;
+    size_t     nodes_count() const { return _byId.size(); }
+    bool       empty() const;
 
-    void addAnchoredWidgets(CtTreeIter ctTreeIter, std::list<CtAnchoredWidget*> anchoredWidgetList, Gtk::TextView* pTextView);
+    CtTreeIter append_node(const CtNodeData& nodeData, const CtTreeIter& parentIter = {});
+    // position -1 is after the last one
+    CtTreeIter insert_node(const CtNodeData& nodeData, const CtTreeIter& parentIter, int position);
+    CtTreeIter insert_node_after(const CtNodeData& nodeData, const CtTreeIter& afterIter);
+    void       remove_node(const CtTreeIter& treeIter);
+    void       move_node(const CtTreeIter& treeIter, const CtTreeIter& newParentIter, int newPosition);
+    void       clear();
 
-    void treeview_set_tree_path_n_text_cursor(CtTreeView* pTreeView,
-                                              const std::string& node_path,
-                                              const int cursor_pos,
-                                              const int v_adj_val);
-    std::string treeview_get_tree_expanded_collapsed_string(Gtk::TreeView& treeView);
-    void        treeview_set_tree_expanded_collapsed_string(const std::string& expanded_collapsed_string, Gtk::TreeView& treeView, bool nodes_bookm_exp);
+    CtNodeData get_node_data(const CtTreeIter& treeIter, const bool loadTextBuffer) const;
+    void       update_node_data(const CtTreeIter& treeIter, const CtNodeData& nodeData);
+    void       update_node_props(const CtTreeIter& treeIter, const CtNodeProps& props);
+    void       update_node_icon(const CtTreeIter& treeIter);
+    void       update_node_aux_icon(const CtTreeIter& treeIter);
+    void       update_nodes_icon();
 
-    int64_t                         node_id_get(int64_t original_id=-1,
-                                               std::unordered_map<int64_t,int64_t> remapping_ids=std::unordered_map<int64_t,int64_t>{});
-    void                           add_used_tags(const CtString& tags);
-    const std::set<CtString>& get_used_tags() { return _usedTags; }
-    bool                           is_node_bookmarked(const int64_t node_id);
-    std::string                    get_node_name_from_node_id(const int64_t node_id);
-    CtTreeIter                     get_node_from_node_id(const int64_t node_id);
-    CtTreeIter                     get_node_from_node_name(const CtString& node_name);
+    // ---- the views
+    void        text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* pTextView);
+    void        treeview_set_tree_path_n_text_cursor(CtTreeView* pTreeView,
+                                                     const std::string& node_path,
+                                                     const CtFileOffset cursor_pos,
+                                                     const int v_adj_val);
+    std::string treeview_get_tree_expanded_collapsed_string(const CtTreeView& treeView) const;
+    void        treeview_set_tree_expanded_collapsed_string(const std::string& expanded_collapsed_string, CtTreeView& treeView);
 
-    bool                           bookmarks_add(int64_t nodeId);
-    bool                           bookmarks_remove(int64_t nodeId);
-    const std::list<int64_t>&       bookmarks_get();
-    void                           bookmarks_set(const std::list<int64_t>& bookmarks);
+    // ---- the document
+    // A number that no node has, also not the ones deleted since the last save
+    int64_t                         node_id_get() const;
+    void                            add_used_tags(const CtString& tags);
+    const std::set<CtString>&       get_used_tags() const { return _usedTags; }
+    CtString                        get_node_name_from_node_id(const int64_t node_id) const;
+    CtTreeIter                      get_node_from_node_id(const int64_t node_id) const;
+    CtTreeIter                      get_node_from_node_name(const CtString& node_name) const;
 
-    Glib::RefPtr<Gtk::TreeStore>    get_store() { return _rTreeStore; }
-    CtTreeRowIter                   get_iter_first();
-    CtTreeIter                      get_ct_iter_first();
-    CtTreeRowIter                   get_tree_iter_last_sibling(const Gtk::TreeNodeChildren& children);
-    Gtk::TreePath                   get_path(CtTreeRowIter tree_iter);
-    CtTreeIter                      get_iter(Gtk::TreePath& path);
-    CtTreeIter                      to_ct_tree_iter(CtTreeRowIter tree_iter) const;
+    // Bookmarks are not shown: the ones of the file are kept, for cherrytree
+    bool                            is_node_bookmarked(const int64_t node_id) const;
+    bool                            bookmarks_add(const int64_t nodeId);
+    bool                            bookmarks_remove(const int64_t nodeId);
+    const std::list<int64_t>&       bookmarks_get() const { return _bookmarks; }
+    void                            bookmarks_set(const std::list<int64_t>& bookmarks) { _bookmarks = bookmarks; }
 
-    void nodes_sequences_fix(CtTreeRowIter father_iter, bool process_children);
+    void                            nodes_sequences_fix(const CtTreeIter& father_iter, const bool process_children);
+    unsigned                        tree_clear_property_exclude_from_search();
+    bool                            populate_summary_info(CtSummaryInfo& summaryInfo) const;
 
-    const CtTreeModelColumns& get_columns() const { return _columns; }
+    std::string                     get_node_icon(const int nodeDepth, const uint32_t customIconId) const;
+    int                             get_tree_icon_size() const;
 
-    void pending_edit_db_bookmarks();
-    void pending_rm_db_nodes(const std::vector<int64_t>& node_ids);
-    const char* get_node_icon(int nodeDepth, const std::string &syntax, uint32_t customIconId);
-    int get_tree_icon_size() const;
-
-protected:
-    CtPixbufPtr _get_node_icon(int nodeDepth, const std::string &syntax, uint32_t customIconId);
-    void                      _iter_delete_anchored_widgets(const Gtk::TreeModel::Children& children);
-
-    void _on_textbuffer_modified_changed(CtTextBufferPtr pTextBuffer);
-    void _on_textbuffer_insert(const CtTextIter& pos, const CtString& text, int bytes);
-    void _on_textbuffer_erase(const CtTextIter& range_start, const CtTextIter& range_end);
-    void _on_textbuffer_mark_set(const CtTextIter& iter, const CtTextMarkPtr& rMark);
+    // Name, tags or any other property of a node, and nodes that come and go
+    CtSignal<void()>& signal_nodes_changed() { return _signalNodesChanged; }
 
 private:
-    CtTreeModelColumns              _columns;
-    Glib::RefPtr<Gtk::TreeStore>    _rTreeStore;
-    std::list<int64_t>               _bookmarks;
-    std::set<CtString>         _usedTags;
-    std::map<int64_t, CtString> _nodes_names_dict; // for link tooltips
-    std::list<CtConnection>     _curr_node_sigc_conn;
-    CtMainWin*                      _pCtMainWin;
-    mutable int                     _cached_icon_size{-1};
-    mutable CtString           _cached_tree_font;
+    friend class CtTreeIter;
+    CtTreeRow* _row(const QModelIndex& index) const;
+    CtTreeIter _iter(CtTreeRow* pRow) const;
+    void       _changed(const CtTreeRow* pRow);
+    void       _update_icons(CtTreeRow& row, const bool also_below);
+    std::string _aux_icon(const CtTreeRow& row) const;
+
+    CtMainWin* const                        _pCtMainWin;
+    std::shared_ptr<CtTreeRow>              _pRoot;       // not a node
+    std::unordered_map<int64_t, CtTreeRow*> _byId;
+    std::list<int64_t>                      _bookmarks;
+    std::set<CtString>                      _usedTags;
+    std::list<CtConnection>                 _curr_node_conn;
+    CtSignal<void()>                        _signalNodesChanged;
 };

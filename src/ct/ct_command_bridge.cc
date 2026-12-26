@@ -22,25 +22,40 @@
  */
 
 #include "ct_command_bridge.h"
-#include "ct_main_win.h"
-#include "ct_timeline_panel.h"
-#include "ct_delta_engine.h"
-#include "ct_storage_xml.h"
-#include "ct_logging.h"
-#include "ct_gtk_compat.h"
-#include "ct_text_commands.h"
-#include "ct_widget_commands.h"
-#include "ct_node_commands.h"
+#include "ct_text_view.h"
+#include "ct_tree_view.h"
+#include "ct_buffer_converter.h"
 #include "ct_const.h"
+#include "ct_delta_engine.h"
+#include "ct_logging.h"
+#include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_node_commands.h"
+#include "ct_storage_control.h"
+#include "ct_text_commands.h"
+#include "ct_timeline_panel.h"
+#include "ct_widgets.h"
+#include <QApplication>
 #include <functional>
-#include <chrono>
 #include <set>
 
-// Forward declaration (defined later in this file, used by endTextEditSession and endFormatChange)
-static std::pair<std::string, std::string> decomposeTagName(const std::string& tagName);
-
-// CtCommandBridge implementation
+// The attribute and the value of a tag name like "weight_heavy" into (attribute, value) pair.
+// Returns ("", "") for unknown / non-formatting tags.
+static std::pair<std::string, std::string> decomposeTagName(const std::string& tagName)
+{
+    if (str::startswith(tagName, CtConst::TAG_WEIGHT_PREFIX))        return {CtConst::TAG_WEIGHT,        tagName.substr(7)};
+    if (str::startswith(tagName, CtConst::TAG_FOREGROUND_PREFIX))    return {CtConst::TAG_FOREGROUND,    tagName.substr(11)};
+    if (str::startswith(tagName, CtConst::TAG_BACKGROUND_PREFIX))    return {CtConst::TAG_BACKGROUND,    tagName.substr(11)};
+    if (str::startswith(tagName, CtConst::TAG_SCALE_PREFIX))         return {CtConst::TAG_SCALE,         tagName.substr(6)};
+    if (str::startswith(tagName, CtConst::TAG_JUSTIFICATION_PREFIX)) return {CtConst::TAG_JUSTIFICATION, tagName.substr(14)};
+    if (str::startswith(tagName, CtConst::TAG_STYLE_PREFIX))         return {CtConst::TAG_STYLE,         tagName.substr(6)};
+    if (str::startswith(tagName, CtConst::TAG_UNDERLINE_PREFIX))     return {CtConst::TAG_UNDERLINE,     tagName.substr(10)};
+    if (str::startswith(tagName, CtConst::TAG_STRIKETHROUGH_PREFIX)) return {CtConst::TAG_STRIKETHROUGH, tagName.substr(14)};
+    if (str::startswith(tagName, CtConst::TAG_INDENT_PREFIX))        return {CtConst::TAG_INDENT,        tagName.substr(7)};
+    if (str::startswith(tagName, CtConst::TAG_FAMILY_PREFIX))        return {CtConst::TAG_FAMILY,        tagName.substr(7)};
+    if (str::startswith(tagName, CtConst::TAG_LINK_PREFIX))          return {CtConst::TAG_LINK,          tagName.substr(5)};
+    return {"", ""};
+}
 
 CtCommandBridge::CtCommandBridge(CtMainWin* pMainWin)
     : _pMainWin(pMainWin)
@@ -71,8 +86,6 @@ CtCommandBridge::~CtCommandBridge()
 {
     ctlog::debug("CtCommandBridge: destroying");
 
-    _scrollFixupConnection.disconnect();
-    _scrollRestoreConnection.disconnect();
     if (_docModel && _observer) {
         _docModel->removeObserver(_observer.get());
     }
@@ -85,16 +98,15 @@ void CtCommandBridge::initializeFromExistingDocument()
     ctlog::info("CtCommandBridge: initializing model hierarchy from existing document");
 
     // Suppress observer notifications — we're just populating the structural
-    // skeleton; GTK is already the source of truth here.
+    // skeleton; the tree is already the source of truth here.
     _docModel->suppressNotifications(true);
 
     auto& treeStore = _pMainWin->get_tree_store();
 
     auto iter = treeStore.get_iter_first();
     for (; iter; ++iter) {
-        registerSubtreeInModel(treeStore.to_ct_tree_iter(iter), 0);
+        registerSubtreeInModel(iter, 0);
     }
-
 
     _docModel->suppressNotifications(false);
     ctlog::info("CtCommandBridge: model hierarchy initialized");
@@ -103,7 +115,7 @@ void CtCommandBridge::initializeFromExistingDocument()
 // Registers a node and everything under it in the document model, properties
 // only: the content is captured lazily, when a snapshot is needed or a text edit
 // session begins. CtDocumentModel::addNode does not notify, so this never
-// creates GTK rows and is safe to call for a subtree that already has them.
+// creates rows and is safe to call for a subtree that already has them.
 void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t parentId)
 {
     if (!_active || !_pMainWin || !ctTreeIter) return;
@@ -113,7 +125,6 @@ void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t pare
     if (!_docModel->getNodeById(nid)) {
         auto nodeModel = std::make_shared<CtNodeModel>(nid);
         nodeModel->applyProps(nodePropsFromIter(ctTreeIter));
-        nodeModel->setSharedMasterId(ctTreeIter.get_node_shared_master_id());
         nodeModel->setSequence(ctTreeIter.get_node_sequence());
         // Content is NOT loaded here — it is captured lazily when a snapshot
         // is needed (e.g. before node_delete) or via beginTextEditSession.
@@ -126,107 +137,29 @@ void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t pare
     }
 }
 
-void CtCommandBridge::registerNewChildrenInModel(CtTreeRowIter parentIter)
+void CtCommandBridge::registerNewChildrenInModel(const CtTreeIter& parentIter)
 {
     if (!_active || !_pMainWin) return;
-    auto& treeStore = _pMainWin->get_tree_store();
-    int64_t parentId = 0;
-    CtTreeIter child;
-    if (parentIter) {
-        CtTreeIter parentCtIter = treeStore.to_ct_tree_iter(parentIter);
-        if (parentCtIter) parentId = parentCtIter.get_node_id();
-        child = parentCtIter.first_child();
-    } else {
-        child = treeStore.to_ct_tree_iter(treeStore.get_iter_first());
-    }
+    const int64_t parentId = parentIter ? parentIter.get_node_id() : 0;
+    CtTreeIter child = parentIter ? parentIter.first_child() : _pMainWin->get_tree_store().get_iter_first();
     for (; child; ++child) {
-        if (!_docModel->getNodeById(child.get_node_id())) {
-            registerSubtreeInModel(child, parentId);
-        }
+        if (!_docModel->getNodeById(child.get_node_id())) registerSubtreeInModel(child, parentId);
     }
 }
 
 void CtCommandBridge::syncModelFromTree()
 {
-    if (!_active) {
-        return;
-    }
-
-    if (!_pMainWin) {
-        ctlog::error("CtCommandBridge: no main window for tree sync");
-        return;
-    }
-
+    if (!_active || !_pMainWin) return;
     ctlog::info("CtCommandBridge: synchronizing model from tree");
-
-    // Reset model but preserve root node and shared_ptr identity
     _docModel->removeObserver(_observer.get());
     _docModel->reset();
     _docModel->addObserver(_observer.get());
-
-    // Traverse tree and populate model
-    auto& treeStore = _pMainWin->get_tree_store();
-    auto iter = treeStore.get_iter_first();
-
-    if (!iter) {
-        ctlog::debug("CtCommandBridge: tree is empty, nothing to sync");
-        return;
-    }
-
-    // Recursive helper to add nodes
-    std::function<void(CtTreeRowIter, int64_t)> addNodeRecursive;
-    addNodeRecursive = [&](CtTreeRowIter gtkIter, int64_t parentId) {
-        if (!gtkIter) return;
-
-        CtTreeIter treeIter = treeStore.to_ct_tree_iter(gtkIter);
-        if (!treeIter) return;
-
-        // Get node data
-        int64_t nodeId = treeIter.get_node_id();
-
-        // Create node model and sync ALL properties from GTK
-        auto nodeModel = std::make_shared<CtNodeModel>(nodeId);
-        nodeModel->applyProps(nodePropsFromIter(treeIter));
-        nodeModel->setSharedMasterId(treeIter.get_node_shared_master_id());
-        nodeModel->setSequence(treeIter.get_node_sequence());
-
-        // Get buffer content
-        auto buffer = treeIter.get_node_text_buffer();
-        if (buffer) {
-            nodeModel->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        }
-
-        // Add to document model
-        bool added = _docModel->addNode(nodeModel, parentId, -1);
-        if (added) {
-            ctlog::debug("CtCommandBridge: synced node {} '{}' (parent: {})",
-                         nodeId, nodeModel->getName().c_str(), parentId);
-        } else {
-            ctlog::error("CtCommandBridge: failed to sync node {} '{}' (parent: {})",
-                         nodeId, nodeModel->getName().c_str(), parentId);
-            return; // Don't try to add children if parent failed
-        }
-
-        // Recursively add children
-        auto gtkChildren = gtkIter->children();
-        if (!gtkChildren.empty()) {
-            for (auto child : gtkChildren) {
-                addNodeRecursive(child, nodeId);
-            }
-        }
-    };
-
-    // Add all root nodes - iterate through GTK tree model
-    // Parent ID 0 is the virtual root node in the document model
-    auto gtkStore = treeStore.get_store();
-    if (gtkStore) {
-        Gtk::TreeModel::Children roots = gtkStore->children();
-        for (auto rootIter : roots) {
-            addNodeRecursive(rootIter, 0);
-        }
-    }
-
-    ctlog::info("CtCommandBridge: model sync complete");
+    initializeFromExistingDocument();
+    _pMainWin->get_tree_store().foreach([this](CtTreeIter& treeIter) {
+        const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
+        if (pBuffer) _docModel->getNodeById(treeIter.get_node_id())->setContent(buildContentFromBuffer(pBuffer));
+        return false; /* false for continue */
+    });
 }
 
 void CtCommandBridge::resetForNewDocument()
@@ -240,6 +173,10 @@ void CtCommandBridge::resetForNewDocument()
 
     // Clear all undo/redo history — it belongs to the previous document.
     _commandManager.clear();
+
+    if (_richCellSession && _richCellSession->isActive()) {
+        _richCellSession->cancel();
+    }
 
     // Drop all node models — they belong to the previous document.
     // Nodes for the new document will be added lazily on first edit visit.
@@ -255,6 +192,8 @@ void CtCommandBridge::resetForNewDocument()
     _widgetEditNodeId = 0;
     _captureNodeId = 0;
     _formatChangeNodeId = 0;
+    _pendingCursorPos = -1;
+    _pendingScrollPos = -1.0;
 }
 
 void CtCommandBridge::executeCommand(std::unique_ptr<CtCommand> cmd)
@@ -318,7 +257,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     // the node's name and path before a delete removes it
     std::string nameBefore, pathBefore;
     if (CtTreeIter nodeIter = _pMainWin->get_tree_store().get_node_from_node_id(cmd->getNodeId())) {
-        nameBefore = nodeIter.get_node_name().raw();
+        nameBefore = nodeIter.get_node_name();
         pathBefore = CtMiscUtil::get_node_hierarchical_name(nodeIter, " / ", false/*for_filename*/);
     }
     // asked before the command too: it may delete the node or move it out of the area
@@ -331,7 +270,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
 
     // Restart an edit session so subsequent keystrokes are captured.
     // Without this, characters typed before the next cursor-change or
-    // special-key event go into the GTK buffer untracked.
+    // special-key event go into the buffer untracked.
     auto curr_iter = _pMainWin->curr_tree_iter();
     if (curr_iter) {
         beginTextEditSession(curr_iter.get_node_id());
@@ -341,13 +280,37 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
 void CtCommandBridge::endReplay()
 {
     _currentOp = BridgeOp::None;
-    // The last replay rebuild left the scroll fixup connected; drop it once
-    // layout has settled so it does not fight later user scrolling
-    _scrollRestoreConnection.disconnect();
-    _scrollRestoreConnection = Glib::signal_idle().connect([this]() -> bool {
-        _scrollFixupConnection.disconnect();
-        return false;
-    }, Glib::PRIORITY_LOW);
+}
+
+double CtCommandBridge::_scrollPos() const
+{
+    return _pMainWin->text_scroll_pos();
+}
+
+std::shared_ptr<CtNodeModel> CtCommandBridge::_syncedNode(CtTreeIter& treeIter, const bool force)
+{
+    const int64_t nodeId = treeIter.get_node_id();
+    const CtTextBufferPtr buffer = treeIter.get_node_text_buffer();
+    std::shared_ptr<CtNodeModel> node = _docModel->getNodeById(nodeId);
+    if (!node) {
+        // Attach under the real parent when the model knows it, so that
+        // position-based node commands stay correct; root otherwise.
+        const CtTreeIter parentIter = treeIter.parent();
+        const int64_t parentId = parentIter && _docModel->getNodeById(parentIter.get_node_id()) ? parentIter.get_node_id() : 0;
+        node = std::make_shared<CtNodeModel>(nodeId);
+        node->applyProps(nodePropsFromIter(treeIter));
+        node->setSequence(treeIter.get_node_sequence());
+        node->getDrawingCanvasesMut() = treeIter.get_drawing_canvases();
+        node->setContent(buildContentFromBuffer(buffer));
+        _docModel->addNode(node, parentId);
+        return node;
+    }
+    const int bufferLen = buffer->get_char_count();
+    const int modelLen = static_cast<int>(node->getContent().length());
+    if (bufferLen != modelLen or force) {
+        node->setContent(buildContentFromBuffer(buffer));
+    }
+    return node;
 }
 
 void CtCommandBridge::undo()
@@ -372,7 +335,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         return;
     }
 
-    // Reentrancy guard - prevent nested undo/redo calls during GTK event processing
+    // Reentrancy guard - prevent nested undo/redo calls
     if (isInUndoRedo()) {
         ctlog::warn("CtCommandBridge: {} called while another undo/redo is in progress, ignoring", opName);
         return;
@@ -407,19 +370,10 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     // Use the command's stored scroll position if available (reliable for all command types).
     double const cmdScrollPos = isUndo ? cmd->getOldScrollPos() : cmd->getNewScrollPos();
 
-    // Save current scroll position as fallback before the buffer gets rebuilt
-    double savedScrollVal = 0;
-    if (not _pMainWin->no_gui()) {
-        savedScrollVal = _pMainWin->getScrolledwindowText().get_vadjustment()->get_value();
-    }
-    // Prefer command's stored scroll position over current vadjustment
-    if (cmdScrollPos >= 0) {
-        savedScrollVal = cmdScrollPos;
-    }
-
-    // Pass scroll position to the observer so it can restore it synchronously
-    // after rebuilding the buffer, preventing a visible flash to the top of the node.
-    _pendingScrollPos = _pMainWin->no_gui() ? -1.0 : savedScrollVal;
+    // The scroll position stored in the command, or the one of now. The observer restores it
+    // right after it has built the page again, so the page does not jump
+    const double savedScrollVal = cmdScrollPos >= 0 ? cmdScrollPos : _scrollPos();
+    _pendingScrollPos = savedScrollVal;
 
     // Switch to the affected node if it's different from current
     auto curr_iter = _pMainWin->curr_tree_iter();
@@ -427,7 +381,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         auto& treeStore = _pMainWin->get_tree_store();
         auto affectedIter = treeStore.get_node_from_node_id(affectedNodeId);
         if (affectedIter) {
-            _pMainWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(affectedIter));
+            _pMainWin->get_tree_view().set_cursor_safe(affectedIter);
         }
     }
 
@@ -486,68 +440,33 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         }
     }
 
-    // Restore cursor and scroll after layout settles.
-    // Use PRIORITY_LOW so this runs after GTK's size-allocation pass — for nodes
-    // with many anchored widgets, PRIORITY_DEFAULT_IDLE fires too early and
-    // scroll_to computes the wrong pixel position.
-    // The connection is kept so the destructor can cancel it: the callback
-    // dereferences this bridge and the main window.
-    if (not _pMainWin->no_gui()) {
-        int const drawingCanvasIdx = cmd->getDrawingCanvasIdx();
-        _scrollRestoreConnection.disconnect();
-        _scrollRestoreConnection = Glib::signal_idle().connect(
-            [this, pMainWin = _pMainWin, scrollTargetOffset, savedScrollVal, cmdScrollPos, drawingCanvasIdx, affectedNodeId]() -> bool {
-            // Disconnect the signal_changed fixup — this idle callback takes over
-            _scrollFixupConnection.disconnect();
-            if (auto buf = pMainWin->curr_buffer()) {
-                Gtk::TextView& tv = pMainWin->get_text_view().mm();
-                auto adj = pMainWin->getScrolledwindowText().get_vadjustment();
-                if (drawingCanvasIdx >= 0) {
-                    // Drawing command: center viewport on the affected canvas
-                    adj->set_value(savedScrollVal);
-                    auto docModel = _docModel;
-                    if (docModel) {
-                        auto nodeModel = docModel->getNodeById(affectedNodeId);
-                        if (nodeModel) {
-                            const auto& canvases = nodeModel->getDrawingCanvases();
-                            if (static_cast<size_t>(drawingCanvasIdx) < canvases.size()) {
-                                double zoom = pMainWin->get_rt_zoom_scale_factor();
-                                const auto& canvas = canvases[drawingCanvasIdx];
-                                double canvasTopY = canvas.y * zoom;
-                                double canvasBotY = (canvas.y + canvas.height) * zoom;
-                                double viewTop = adj->get_value();
-                                double viewBot = viewTop + adj->get_page_size();
-                                if (canvasTopY < viewTop || canvasBotY > viewBot) {
-                                    double canvasCenterY = (canvas.y + canvas.height / 2.0) * zoom;
-                                    double targetScroll = canvasCenterY - adj->get_page_size() / 2.0;
-                                    targetScroll = std::clamp(targetScroll, 0.0, adj->get_upper() - adj->get_page_size());
-                                    adj->set_value(targetScroll);
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // Text command: place cursor and verify it's visible
-                    if (cmdScrollPos < 0 && scrollTargetOffset >= 0) {
-                        int maxOff = buf->get_char_count();
-                        auto targetIter = buf->get_iter_at_offset(std::min(scrollTargetOffset, maxOff));
-                        buf->place_cursor(targetIter);
-                    }
-                    adj->set_value(savedScrollVal);
-                    Gdk::Rectangle iterRect, visibleRect;
-                    auto cursorIter = buf->get_iter_at_mark(buf->get_insert());
-                    tv.get_iter_location(cursorIter, iterRect);
-                    tv.get_visible_rect(visibleRect);
-                    if (iterRect.get_y() < visibleRect.get_y() ||
-                        iterRect.get_y() + iterRect.get_height() > visibleRect.get_y() + visibleRect.get_height())
-                    {
-                        tv.scroll_to(cursorIter, CtTextView::TEXT_SCROLL_MARGIN);
-                    }
-                }
+    CtTextView& textView = _pMainWin->get_text_view();
+    const CtTextBufferPtr buffer = _pMainWin->curr_buffer();
+    if (!buffer) return;
+    const int drawingCanvasIdx = cmd->getDrawingCanvasIdx();
+    if (drawingCanvasIdx >= 0) {
+        // the change is in a drawing: show it when it is out of view
+        _pMainWin->text_scroll_to(savedScrollVal);
+        const auto nodeModel = _docModel->getNodeById(affectedNodeId);
+        if (nodeModel && static_cast<size_t>(drawingCanvasIdx) < nodeModel->getDrawingCanvases().size()) {
+            const CtDrawingCanvas& canvas = nodeModel->getDrawingCanvases()[static_cast<size_t>(drawingCanvasIdx)];
+            const double zoom = _pMainWin->get_rt_zoom_scale_factor();
+            const double viewHeight = textView.viewport()->height();
+            const double viewTop = _scrollPos();
+            if (canvas.y * zoom < viewTop || (canvas.y + canvas.height) * zoom > viewTop + viewHeight) {
+                _pMainWin->text_scroll_to(std::max(0.0, (canvas.y + canvas.height / 2.0) * zoom - viewHeight / 2.0));
             }
-            pMainWin->get_text_view().mm().queue_draw();
-            return false; // run once
-        }, Glib::PRIORITY_LOW);
+        }
+        return;
+    }
+    if (cmdScrollPos < 0 && scrollTargetOffset >= 0) {
+        buffer->place_cursor(buffer->get_iter_at_offset(std::min(scrollTargetOffset, buffer->get_char_count())));
+    }
+    _pMainWin->text_scroll_to(savedScrollVal);
+    const CtTextIter cursorIter = buffer->get_insert()->get_iter();
+    const QRect cursorRect = textView.get_iter_rect(cursorIter);
+    if (cursorRect.top() < 0 || cursorRect.bottom() > textView.viewport()->height()) {
+        textView.scroll_to(cursorIter);
     }
 }
 
@@ -662,81 +581,16 @@ void CtCommandBridge::beginTextEditSession(int64_t nodeId)
         return;
     }
 
-    ctlog::debug("CtCommandBridge: node {} buffer address = {}", nodeId, static_cast<void*>(buffer.get()));
-
-    // Re-sync the node model from the buffer to ensure model matches buffer.
-    // This handles cases where the buffer was modified without an active session
-    // (e.g., widget insertion, key events not captured by session).
-    // After undo/redo, skip this — the model is the source of truth and the buffer
-    // was rebuilt from it. Re-syncing would overwrite the correct model state.
-    if (_skipNextModelSync) {
-        _skipNextModelSync = false;
-        // Defensive: verify model and buffer agree on content length.
-        // If they diverge (e.g. a prior undo/redo partially failed), force re-sync
-        // so the model recovers rather than staying permanently out of sync.
-        auto node = _docModel->getNodeById(nodeId);
-        int bufferLen = buffer->get_char_count();
-        int modelLen = node ? static_cast<int>(node->getContent().length()) : -1;
-        if (node && modelLen != bufferLen) {
-            ctlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
-                         "(model={}, buffer={}) — forcing re-sync", nodeId, modelLen, bufferLen);
-            node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        } else {
-            ctlog::info("CtCommandBridge: SKIPPING model re-sync after undo/redo for node {}", nodeId);
-        }
-    } else {
-        auto node = _docModel->getNodeById(nodeId);
-        if (!node) {
-            // Lazy: first visit to this node — add it to the model now (only this one node,
-            // not all nodes). This replaces the old eager syncModelFromTree() call.
-            auto newNode = std::make_shared<CtNodeModel>(nodeId);
-            newNode->setName(treeIter.get_node_name());
-            newNode->setSyntax(treeIter.get_node_syntax_highlighting());
-            newNode->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-            newNode->getDrawingCanvasesMut() = treeIter.get_drawing_canvases();
-            // Attach under the real parent when the model knows it, so that
-            // position-based node commands stay correct; root otherwise.
-            int64_t parentId = 0;
-            CtTreeIter parentIter = treeIter.parent();
-            if (parentIter && _docModel->getNodeById(parentIter.get_node_id())) {
-                parentId = parentIter.get_node_id();
-            }
-            _docModel->addNode(newNode, parentId);
-            ctlog::info("CtCommandBridge: lazy-added node {} to model on first edit visit (parent {})", nodeId, parentId);
-        } else if (nodeId == _lastSyncedNodeId) {
-            // The previous session for this node ended cleanly — delta commands kept
-            // the model in sync.  Verify model/buffer agree before skipping re-sync:
-            // a new empty node can end its first session with "no changes" (both empty),
-            // but between sessions the buffer may receive keypress content that the
-            // model never saw.
-            int bufLen = buffer->get_char_count();
-            int modLen = static_cast<int>(node->getContent().length());
-            if (modLen != bufLen) {
-                ctlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
-                             "(model={}, buffer={}) — forcing re-sync despite delta-sync flag",
-                             nodeId, modLen, bufLen);
-                node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-            } else {
-                ctlog::debug("CtCommandBridge: skipping model re-sync for node {} (delta-synced)", nodeId);
-            }
-        } else if (node->getContent().isEmpty() && buffer->get_char_count() > 0) {
-            // Node was registered by initializeFromExistingDocument() (props-only, no content).
-            // Sync content from the live buffer before starting the edit session.
-            ctlog::info("CtCommandBridge: syncing content for props-only node {} on first edit visit", nodeId);
-            node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        } else if (buffer->get_modified()) {
-            // Buffer was modified outside a tracked session (e.g., switched back from
-            // another node, or widget edit changed the buffer).  Re-sync from XML.
-            ctlog::info("CtCommandBridge: re-syncing model from buffer for node {} (buffer modified)", nodeId);
-            node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        }
-    }
+    // The model follows the text while a session is active. The buffer may have changed without
+    // one: then the content is read again. After undo and redo the page was built from the
+    // model, and after a session that ended well both are the same. Different lengths show
+    // that something went wrong, and always read the content again.
+    const bool inSync = _skipNextModelSync || nodeId == _lastSyncedNodeId || !buffer->get_modified();
+    _skipNextModelSync = false;
+    (void)_syncedNode(treeIter, !inSync);
 
     // Capture scroll position at session start so it can be restored on undo
-    {
-        auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        _sessionScrollPosOld = adj ? adj->get_value() : -1.0;
-    }
+    _sessionScrollPosOld = _scrollPos();
 
     // Begin signal-based capture
     _editSession->begin(nodeId, buffer, &treeIter);
@@ -749,6 +603,28 @@ void CtCommandBridge::beginTextEditSession(int64_t nodeId)
     // observer doesn't modify the model via onBufferInsert/onBufferErase.
     if (isInUndoRedo()) {
         _editSession->setSuppressCapture(true);
+    }
+}
+
+void CtCommandBridge::_addTagChanges(CompoundCommand& compound, const int64_t nodeId, const std::vector<CtTextEditSession::TagChange>& tagChanges)
+{
+    for (const auto& tc : tagChanges) {
+        const auto [attr, val] = decomposeTagName(tc.tagName);
+        if (attr.empty()) {
+            ctlog::warn("CtCommandBridge: unknown tag '{}', skipping", tc.tagName);
+            continue;
+        }
+        const int len = tc.end - tc.start;
+        if (tc.isApply) {
+            auto fmtCmd = std::make_unique<ApplyFormatCommand>(_docModel, nodeId, tc.start, len, attr, val, -1, -1);
+            fmtCmd->captureOldValues();
+            compound.addCommand(std::move(fmtCmd));
+        }
+        else {
+            auto rfmCmd = std::make_unique<RemoveFormatCommand>(_docModel, nodeId, tc.start, len, attr, -1, -1);
+            rfmCmd->captureOldValues();
+            compound.addCommand(std::move(rfmCmd));
+        }
     }
 }
 
@@ -789,9 +665,6 @@ void CtCommandBridge::endTextEditSession()
         return;
     }
 
-    // Get widgets from the node
-    auto widgets = sessionTreeIter.get_anchored_widgets();
-
     // Get current cursor position
     int cursorPos = buffer->get_insert()->get_iter().get_offset();
 
@@ -800,7 +673,7 @@ void CtCommandBridge::endTextEditSession()
     _editSession->stopTagCapture();
 
     // End session and get command — always a CompoundCommand of delta commands
-    auto cmd = _editSession->end(buffer, widgets, cursorPos);
+    auto cmd = _editSession->end(buffer, {}, cursorPos);
 
     // If we have tag changes, inject them into the compound command
     if (!tagChanges.empty()) {
@@ -816,25 +689,7 @@ void CtCommandBridge::endTextEditSession()
             cmd = std::move(tagCompound);
             cc = dynamic_cast<CompoundCommand*>(cmd.get());
         }
-        for (const auto& tc : tagChanges) {
-            auto [attr, val] = decomposeTagName(tc.tagName);
-            if (attr.empty()) {
-                ctlog::warn("CtCommandBridge: endTextEditSession — unknown tag '{}', skipping", tc.tagName);
-                continue;
-            }
-            int len = tc.end - tc.start;
-            if (tc.isApply) {
-                auto fmtCmd = std::make_unique<ApplyFormatCommand>(
-                    _docModel, nodeId, tc.start, len, attr, val, -1, -1);
-                fmtCmd->captureOldValues();
-                cc->addCommand(std::move(fmtCmd));
-            } else {
-                auto rfmCmd = std::make_unique<RemoveFormatCommand>(
-                    _docModel, nodeId, tc.start, len, attr, -1, -1);
-                rfmCmd->captureOldValues();
-                cc->addCommand(std::move(rfmCmd));
-            }
-        }
+        _addTagChanges(*cc, nodeId, tagChanges);
     }
 
     if (cmd) {
@@ -842,17 +697,8 @@ void CtCommandBridge::endTextEditSession()
 
         // Stamp scroll positions so undo/redo can restore the viewport
         if (auto* cc = dynamic_cast<CompoundCommand*>(cmd.get())) {
-            double scrollPosNew = -1.0;
-            auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            if (adj) scrollPosNew = adj->get_value();
-            // _sessionScrollPosOld == 0 is likely stale from node load (captured
-            // before images were laid out).  Fall back to the current scroll so
-            // undoing the first edit doesn't jump to the top of the node.
-            double scrollPosOld = _sessionScrollPosOld;
-            if (scrollPosOld == 0 && scrollPosNew > 0) {
-                scrollPosOld = scrollPosNew;
-            }
-            cc->setOldScrollPos(scrollPosOld);
+            const double scrollPosNew = _scrollPos();
+            cc->setOldScrollPos(_sessionScrollPosOld);
             cc->setNewScrollPos(scrollPosNew);
         }
 
@@ -863,8 +709,7 @@ void CtCommandBridge::endTextEditSession()
     }
 
     // Mark this node's model as in sync — delta commands maintained it.
-    // The next beginTextEditSession for the same node can skip the expensive
-    // buffer re-serialization (which re-encodes every PNG image).
+    // The next beginTextEditSession for the same node does not read the buffer again.
     _lastSyncedNodeId = nodeId;
 }
 
@@ -889,716 +734,205 @@ void CtCommandBridge::onCursorMoved()
     beginTextEditSession(nodeId);
 }
 
-void CtCommandBridge::beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget, int row, int col)
+CtChildAnchorPtr CtCommandBridge::_anchorAt(const int64_t nodeId, const int charOffset) const
 {
-    if (!_active || !_pMainWin) {
-        _lastSyncedNodeId = -1;
-        return;
-    }
+    if (!_pMainWin || charOffset < 0) return {};
+    const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    if (!treeIter || !treeIter.get_node_buffer_already_loaded()) return {};
+    return treeIter.get_node_text_buffer()->get_iter_at_offset(charOffset).get_child_anchor();
+}
 
-    // Don't start widget tracking during paste/cut/format/undo/redo
-    // (prevents spurious GTK focus events from corrupting the enum state)
-    if (isSuppressingTextEdits() || isInUndoRedo()) {
-        return;
-    }
+CtTextBufferPtr CtCommandBridge::_cellBuffer(const int64_t nodeId, const int charOffset, const int row, const int col) const
+{
+    if (0 == nodeId || row < 0 || col < 0) return {};
+    const CtChildAnchorPtr pAnchor = _anchorAt(nodeId, charOffset);
+    const auto* pWidget = pAnchor ? dynamic_cast<const CtAnchoredWidget*>(pAnchor->pObject.get()) : nullptr;
+    return pWidget ? pWidget->get_cell_buffer(static_cast<size_t>(row), static_cast<size_t>(col)) : CtTextBufferPtr{};
+}
 
-    // Flush any active text edit first so it gets its own undo entry
-    if (_editSession && _editSession->isActive()) {
-        endTextEditSession();
-    }
-    // Invalidate AFTER endTextEditSession (which sets _lastSyncedNodeId = nodeId)
-    _lastSyncedNodeId = -1;
+CtAnchoredWidget* CtCommandBridge::getActiveTable() const
+{
+    const CtChildAnchorPtr pAnchor = isTrackingRichCell() ? _anchorAt(_widgetEditNodeId, _widgetEditCharOffset) : CtChildAnchorPtr{};
+    return pAnchor ? dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get()) : nullptr;
+}
 
-    // If we're already tracking a different node, flush it first
-    if (_widgetEditNodeId != 0 && _widgetEditNodeId != nodeId) {
-        endWidgetEdit();
-    }
+void CtCommandBridge::beginWidgetEdit(const int64_t nodeId, CtAnchoredWidget* widget, const int row, const int col)
+{
+    if (!_active || !_pMainWin || !widget || row < 0 || col < 0) return;
+    if (isSuppressingTextEdits() || isInUndoRedo()) return;
 
-    // Already tracking this node.
-    // For table delta path: if the cell changed, flush the old cell and re-capture.
-    // (The XML path captured the whole node so cell changes didn't matter, but the
-    //  delta path tracks a single cell.)
-    if (_widgetEditNodeId != 0) {
-        if (_widgetEditRow >= 0 && (row != _widgetEditRow || col != _widgetEditCol)) {
-            endWidgetEdit();
-            // Fall through to re-capture for the new cell.
-        } else {
-            return;
-        }
-    }
+    const int charOffset = widget->getOffset();
+    if (_widgetEditNodeId == nodeId && _widgetEditCharOffset == charOffset && _widgetEditRow == row && _widgetEditCol == col) return;
+    if (_widgetEditNodeId != 0) endWidgetEdit(); // another cell
 
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: beginWidgetEdit - node {} not found", nodeId);
-        return;
-    }
+    // What was typed in the page is a command of its own
+    if (_editSession && _editSession->isActive()) endTextEditSession();
 
-    auto buffer = treeIter.get_node_text_buffer();
-    if (!buffer) {
-        ctlog::error("CtCommandBridge: beginWidgetEdit - no buffer for node {}", nodeId);
+    const CtTextBufferPtr cellBuf = _cellBuffer(nodeId, charOffset, row, col);
+    if (!cellBuf) {
+        ctlog::error("CtCommandBridge: beginWidgetEdit - no cell ({},{}) at offset {} of node {}", row, col, charOffset, nodeId);
+        beginTextEditSession(nodeId);
         return;
     }
 
     _currentOp = BridgeOp::TrackingWidget;
     _widgetEditNodeId = nodeId;
-    // When focus is inside a child widget (table cell, codebox), the node
-    // buffer's insert mark is stale (often 0).  Use the widget's char offset
-    // so that undo scrolls to the widget rather than jumping to the top.
-    _widgetEditOldCursorPos = widget ? widget->getOffset()
-                                     : buffer->get_insert()->get_iter().get_offset();
-    {
-        auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        _widgetEditOldScrollPos = adj ? adj->get_value() : -1.0;
-    }
-
-    // For CtCodebox: lightweight delta (text only).
-    // For tables with row/col: lightweight delta (single cell text).
-    // For unknown widgets or tables without row/col: XML snapshot fallback.
-    if (widget && widget->get_type() == CtAnchWidgType::CodeBox) {
-        auto* codebox = static_cast<CtCodebox*>(widget);
-        _widgetEditCharOffset = widget->getOffset();
-        _widgetEditRow = -1;
-        _widgetEditCol = -1;
-        _widgetEditIsRichCell = false;
-        _widgetEditOldContent = codebox->get_text_content().raw();
-        // Delta path tracks codebox text directly; no content snapshot needed.
-        _widgetEditInitialContent = CtNodeContent{};
-        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta path) codebox at offset {}",
-                      _widgetEditCharOffset);
-    } else if (widget && row >= 0 && col >= 0 &&
-               widget->get_type() == CtAnchWidgType::TableRich) {
-        _widgetEditCharOffset = widget->getOffset();
-        _widgetEditRow = row;
-        _widgetEditCol = col;
-        _widgetEditIsRichCell = true;
-        if (_docModel) {
-            auto node = _docModel->getNodeById(nodeId);
-            if (node) {
-                auto desc = node->getContent().getWidgetDescAt(widget->getOffset());
-                if (desc.hasRichTableData() &&
-                    (size_t)row < desc.richTableData.size() &&
-                    (size_t)col < desc.richTableData[row].size()) {
-                    _widgetEditOldCellContent = desc.richTableData[row][col];
-                }
-            }
-        }
-        // Rich-cell edits are tracked via _richCellSession + EditRichCellCommand;
-        // no content snapshot needed (and re-encoding every image would be expensive).
-        _widgetEditInitialContent = CtNodeContent{};
-        // Start a cell-level edit session for per-word undo granularity
-        auto* richTable = static_cast<CtTableRich*>(widget);
-        auto cellBuf = richTable->get_buffer(row, col);
-        if (cellBuf && _richCellSession) {
-            if (_richCellSession->isActive()) _richCellSession->cancel();
-            _richCellSession->begin(nodeId, cellBuf);
-        }
-        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta) rich cell ({},{}) at offset {}",
-                      row, col, _widgetEditCharOffset);
-    } else if (widget && row >= 0 && col >= 0 &&
-               (widget->get_type() == CtAnchWidgType::TableLight ||
-                widget->get_type() == CtAnchWidgType::TableHeavy)) {
-        _widgetEditCharOffset = widget->getOffset();
-        _widgetEditRow = row;
-        _widgetEditCol = col;
-        _widgetEditIsRichCell = false;
-        if (widget->get_type() == CtAnchWidgType::TableLight) {
-            _widgetEditOldContent = static_cast<CtTableLight*>(widget)->get_cell_text(row, col).raw();
-        } else {
-            auto buf = static_cast<CtTableHeavy*>(widget)->get_buffer(row, col);
-            _widgetEditOldContent = buf ? buf->get_text().raw() : std::string{};
-        }
-        // Delta path tracks the cell text directly; no content snapshot needed.
-        _widgetEditInitialContent = CtNodeContent{};
-        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta path) table cell ({},{}) at offset {}",
-                      row, col, _widgetEditCharOffset);
-    } else {
-        _widgetEditCharOffset = -1;
-        _widgetEditRow = -1;
-        _widgetEditCol = -1;
-        _widgetEditIsRichCell = false;
-        _widgetEditOldContent.clear();
-        _widgetEditInitialContent = buildContentFromBuffer(buffer, treeIter.get_anchored_widgets());
-    }
+    _widgetEditCharOffset = charOffset;
+    _widgetEditRow = row;
+    _widgetEditCol = col;
+    // The cursor of the page is somewhere else: undo has to go back to the table
+    _widgetEditOldCursorPos = charOffset;
+    _widgetEditOldScrollPos = _scrollPos();
+    _widgetEditOldCellContent = buildCellFromBuffer(cellBuf);
+    if (_richCellSession->isActive()) _richCellSession->cancel();
+    _richCellSession->begin(nodeId, cellBuf);
 }
 
 void CtCommandBridge::endWidgetEdit()
 {
-    if (_widgetEditNodeId == 0 || !_active || !_pMainWin) {
-        return;
-    }
+    if (_widgetEditNodeId == 0 || !_active || !_pMainWin) return;
 
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_widgetEditNodeId);
+    commitRichCellFormatChange(); // what is left to be a command, text included
+    if (_richCellSession->isActive()) _richCellSession->cancel();
 
-    auto clearState = [&]() {
-        _widgetEditNodeId = 0;
-        _widgetEditInitialContent = CtNodeContent{};
-        _widgetEditOldCursorPos = -1;
-        _widgetEditOldScrollPos = -1.0;
-        _widgetEditCharOffset = -1;
-        _widgetEditRow = -1;
-        _widgetEditCol = -1;
-        _widgetEditIsRichCell = false;
-        _widgetEditOldContent.clear();
-        _widgetEditOldCellContent = CtCellContent{};
-        if (_richCellSession && _richCellSession->isActive()) _richCellSession->cancel();
-    };
+    const int64_t nodeId = _widgetEditNodeId;
+    _widgetEditNodeId = 0;
+    _widgetEditOldCursorPos = -1;
+    _widgetEditOldScrollPos = -1.0;
+    _widgetEditCharOffset = -1;
+    _widgetEditRow = -1;
+    _widgetEditCol = -1;
+    _widgetEditOldCellContent = CtCellContent{};
 
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: endWidgetEdit - node {} not found", _widgetEditNodeId);
-        clearState();
-        return;
-    }
-
-    auto buffer = treeIter.get_node_text_buffer();
-    if (!buffer) {
-        ctlog::error("CtCommandBridge: endWidgetEdit - no buffer for node {}", _widgetEditNodeId);
-        clearState();
-        return;
-    }
-
-    // When focus is inside a child widget the node buffer insert mark is stale;
-    // use the widget's char offset so undo/redo scrolls to the widget.
-    int newCursorPos = (_widgetEditCharOffset >= 0) ? _widgetEditCharOffset
-                     : buffer->get_insert()->get_iter().get_offset();
-
-    // Save state before clearState() zeroes it
-    const int64_t savedNodeId = _widgetEditNodeId;
-    const int savedCharOffset = _widgetEditCharOffset;
-    const int savedRow = _widgetEditRow;
-    const int savedCol = _widgetEditCol;
-
-    // Delta path: find the widget by stored char offset and compare content.
-    if (savedCharOffset != -1) {
-        auto widgetList = treeIter.get_anchored_widgets();
-
-        if (savedRow >= 0) {
-            // Table delta path: compare single cell content.
-            CtCellContent newRichContent;
-            CtString newCellText;
-            bool foundRich = false;
-            bool foundWidget = false;
-            for (auto* w : widgetList) {
-                if (w->getOffset() == savedCharOffset) {
-                    if (w->get_type() == CtAnchWidgType::TableRich) {
-                        auto* rt = static_cast<CtTableRich*>(w);
-                        newRichContent = rt->getRichCell(savedRow, savedCol)->extractContent();
-                        foundRich = true;
-                    } else if (w->get_type() == CtAnchWidgType::TableLight) {
-                        newCellText = static_cast<CtTableLight*>(w)->get_cell_text(savedRow, savedCol);
-                        foundWidget = true;
-                    } else if (w->get_type() == CtAnchWidgType::TableHeavy) {
-                        auto buf = static_cast<CtTableHeavy*>(w)->get_buffer(savedRow, savedCol);
-                        newCellText = buf ? buf->get_text() : CtString{};
-                        foundWidget = true;
-                    }
-                    break;
-                }
-            }
-
-            if (foundRich) {
-                // Flush the cell session (creates an EditRichCellCommand if there are pending changes)
-                flushRichCellSession();
-                clearState();
-                if (!isInUndoRedo()) {
-                    _currentOp = BridgeOp::None;
-                    beginTextEditSession(savedNodeId);
-                }
-                return;
-            }
-
-            CtString oldCellText(_widgetEditOldContent);
-            if (foundWidget && newCellText != oldCellText) {
-                auto node = _docModel->getNodeById(_widgetEditNodeId);
-                if (node && node->getContent().setWidgetTableCell(
-                        savedCharOffset, (size_t)savedRow, (size_t)savedCol, newCellText)) {
-                    int64_t now = std::time(nullptr);
-                    node->getContent().setWidgetTsLastSave(savedCharOffset, now);
-                    setLiveWidgetTsLastSave(_widgetEditNodeId, savedCharOffset, now);
-                    auto cmd = std::make_unique<EditTableCellCommand>(
-                        _docModel,
-                        _widgetEditNodeId,
-                        savedCharOffset,
-                        (size_t)savedRow,
-                        (size_t)savedCol,
-                        oldCellText,
-                        newCellText,
-                        _widgetEditOldCursorPos,
-                        newCursorPos
-                    );
-                    double scrollPosNew = -1.0;
-                    auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-                    if (adj) scrollPosNew = adj->get_value();
-                    cmd->setOldScrollPos(_widgetEditOldScrollPos);
-                    cmd->setNewScrollPos(scrollPosNew);
-                    ctlog::info("CtCommandBridge: endWidgetEdit created delta table cell command");
-                    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), savedNodeId);
-                    _commandManager.addCommandToStack(std::move(cmd));
-                    clearState();
-                    if (!isInUndoRedo()) {
-                        _currentOp = BridgeOp::None;
-                        beginTextEditSession(savedNodeId);
-                    }
-                    return;
-                }
-                // setWidgetTableCell failed (model not in sync) — fall through to XML path
-                ctlog::warn("CtCommandBridge: endWidgetEdit table delta failed, falling back to XML path");
-            } else if (foundWidget) {
-                ctlog::debug("CtCommandBridge: endWidgetEdit - no table cell content change");
-                clearState();
-                if (!isInUndoRedo()) {
-                    _currentOp = BridgeOp::None;
-                    beginTextEditSession(savedNodeId);
-                }
-                return;
-            }
-            // Widget not found at offset — fall through to XML path
-        } else {
-            // Codebox delta path: compare full text content.
-            std::string newContent;
-            bool foundWidget = false;
-            for (auto* w : widgetList) {
-                if (w->getOffset() == savedCharOffset && w->get_type() == CtAnchWidgType::CodeBox) {
-                    newContent = static_cast<CtCodebox*>(w)->get_text_content().raw();
-                    foundWidget = true;
-                    break;
-                }
-            }
-
-            if (foundWidget && newContent != _widgetEditOldContent) {
-                // Update model to reflect new content
-                auto node = _docModel->getNodeById(_widgetEditNodeId);
-                if (node && node->getContent().setWidgetContentData(savedCharOffset, newContent)) {
-                    int64_t now = std::time(nullptr);
-                    node->getContent().setWidgetTsLastSave(savedCharOffset, now);
-                    setLiveWidgetTsLastSave(_widgetEditNodeId, savedCharOffset, now);
-                    auto cmd = std::make_unique<EditCodeboxContentCommand>(
-                        _docModel,
-                        _widgetEditNodeId,
-                        savedCharOffset,
-                        _widgetEditOldContent,
-                        newContent,
-                        _widgetEditOldCursorPos,
-                        newCursorPos
-                    );
-                    double scrollPosNew = -1.0;
-                    auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-                    if (adj) scrollPosNew = adj->get_value();
-                    cmd->setOldScrollPos(_widgetEditOldScrollPos);
-                    cmd->setNewScrollPos(scrollPosNew);
-                    ctlog::info("CtCommandBridge: endWidgetEdit created delta codebox command");
-                    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), savedNodeId);
-                    _commandManager.addCommandToStack(std::move(cmd));
-                    clearState();
-                    if (!isInUndoRedo()) {
-                        _currentOp = BridgeOp::None;
-                        beginTextEditSession(savedNodeId);
-                    }
-                    return;
-                }
-                // setWidgetContentData failed (model not in sync) — fall through to XML path
-                ctlog::warn("CtCommandBridge: endWidgetEdit delta failed, falling back to XML path");
-            } else if (foundWidget) {
-                ctlog::debug("CtCommandBridge: endWidgetEdit - no codebox content change");
-                clearState();
-                if (!isInUndoRedo()) {
-                    _currentOp = BridgeOp::None;
-                    beginTextEditSession(savedNodeId);
-                }
-                return;
-            }
-            // Widget not found at offset — fall through to XML path
-        }
-    }
-
-    // Fallback for unknown/unsupported widget types — no delta command available.
-    // Sync model so display stays coherent, but undo is not recorded.
-    CtNodeContent finalContent = buildContentFromBuffer(buffer, treeIter.get_anchored_widgets());
-
-    if (_widgetEditInitialContent == finalContent) {
-        ctlog::debug("CtCommandBridge: endWidgetEdit - no changes detected");
-    } else {
-        ctlog::warn("CtCommandBridge: endWidgetEdit - unknown widget type modified; model synced but undo not available");
-        auto node = _docModel->getNodeById(_widgetEditNodeId);
-        if (node) node->setContent(finalContent);
-    }
-    clearState();
-
-    // Restart the outer-buffer edit session so edits after the widget are captured.
-    // Skip during undo/redo — those operations restart the session themselves.
+    // Restart the session of the page, so edits after the table are captured.
+    // Undo and redo do it themselves.
     if (!isInUndoRedo()) {
         _currentOp = BridgeOp::None;
-        beginTextEditSession(savedNodeId);
+        beginTextEditSession(nodeId);
     }
 }
 
-bool CtCommandBridge::isTrackingRichCell() const
+void CtCommandBridge::_pushRichCellCommand(const CtCellContent& newContent, std::string description)
 {
-    return _currentOp == BridgeOp::TrackingWidget && _widgetEditIsRichCell;
-}
-
-bool CtCommandBridge::isTrackingPlainWidget() const
-{
-    return _currentOp == BridgeOp::TrackingWidget && !_widgetEditIsRichCell;
-}
-
-bool CtCommandBridge::isTrackingTableCell() const
-{
-    return _currentOp == BridgeOp::TrackingWidget && _widgetEditRow >= 0;
-}
-
-CtTextBufferPtr CtCommandBridge::getActiveRichCellBuffer()
-{
-    if (!isTrackingRichCell() || !_pMainWin) return {};
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_widgetEditNodeId);
-    if (!treeIter) return {};
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->getOffset() == _widgetEditCharOffset && w->get_type() == CtAnchWidgType::TableRich) {
-            return static_cast<CtTableRich*>(w)->getRichCell(_widgetEditRow, _widgetEditCol)->get_buffer();
-        }
+    const int64_t now = std::time(nullptr);
+    if (auto node = _docModel->getNodeById(_widgetEditNodeId)) {
+        node->getContent().setWidgetRichTableCell(_widgetEditCharOffset, _widgetEditRow, _widgetEditCol, newContent);
+        node->getContent().setWidgetTsLastSave(_widgetEditCharOffset, now);
     }
-    return {};
-}
+    setLiveWidgetTsLastSave(_widgetEditNodeId, _widgetEditCharOffset, now);
 
-CtRichCell* CtCommandBridge::getActiveRichCellPtr() const
-{
-    if (!isTrackingRichCell() || !_pMainWin) return nullptr;
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_widgetEditNodeId);
-    if (!treeIter) return nullptr;
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->getOffset() == _widgetEditCharOffset && w->get_type() == CtAnchWidgType::TableRich) {
-            return static_cast<CtTableRich*>(w)->getRichCell(_widgetEditRow, _widgetEditCol);
-        }
-    }
-    return nullptr;
+    // The offset of the table in the page is the cursor for undo and redo: the cursor of the
+    // cell means nothing in the page
+    auto cmd = std::make_unique<EditRichCellCommand>(
+        _docModel, this, _widgetEditNodeId, _widgetEditCharOffset,
+        static_cast<size_t>(_widgetEditRow), static_cast<size_t>(_widgetEditCol),
+        _widgetEditOldCellContent, newContent,
+        _widgetEditOldCursorPos, _widgetEditCharOffset,
+        std::move(description));
+    cmd->setOldScrollPos(_widgetEditOldScrollPos);
+    cmd->setNewScrollPos(_scrollPos());
+    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), _widgetEditNodeId);
+    _commandManager.addCommandToStack(std::move(cmd));
+
+    _widgetEditOldCellContent = newContent;
 }
 
 void CtCommandBridge::flushRichCellSession()
 {
     if (!_richCellSession || !_richCellSession->isActive()) return;
-    if (!isTrackingRichCell() || !_pMainWin) {
+    const CtTextBufferPtr cellBuf = _widgetEditNodeId != 0 ? getActiveRichCellBuffer() : CtTextBufferPtr{};
+    if (!cellBuf) {
         _richCellSession->cancel();
         return;
     }
 
-    // Find the rich table and cell
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_widgetEditNodeId);
-    if (!treeIter) { _richCellSession->cancel(); return; }
+    // The text that the session captured gives the description of the command. Changes of
+    // tags are not captured: they are for commitRichCellFormatChange
+    const bool hadCaptures = _richCellSession->hasCapturedCommands();
+    const auto compound = _richCellSession->end(cellBuf, {}, cellBuf->property_cursor_position());
 
-    CtTableRich* richTable = nullptr;
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->getOffset() == _widgetEditCharOffset && w->get_type() == CtAnchWidgType::TableRich) {
-            richTable = static_cast<CtTableRich*>(w);
-            break;
+    const CtCellContent newContent = buildCellFromBuffer(cellBuf);
+    if (newContent != _widgetEditOldCellContent) {
+        if (compound) {
+            std::string desc = compound->getDescription();
+            // the command puts the number of the node in front itself
+            const std::string prefix = "[" + std::to_string(_widgetEditNodeId) + "] ";
+            if (str::startswith(desc, prefix)) desc = desc.substr(prefix.length());
+            _pushRichCellCommand(newContent, std::move(desc));
         }
-    }
-    if (!richTable) { _richCellSession->cancel(); return; }
-
-    auto* cell = richTable->getRichCell(_widgetEditRow, _widgetEditCol);
-    if (!cell) { _richCellSession->cancel(); return; }
-
-    auto cellBuf = cell->get_buffer();
-
-    // Check if the session captured any buffer insert/erase events before ending it.
-    // (Format tag changes don't fire these signals, so the session would be empty.)
-    bool hadCaptures = _richCellSession->hasCapturedCommands();
-
-    // End the session to get a compound command (used for its description only)
-    std::list<CtAnchoredWidget*> emptyWidgets;
-    int cellCursorPos = cellBuf ? cellBuf->get_insert()->get_iter().get_offset() : -1;
-    auto compound = _richCellSession->end(cellBuf, emptyWidgets, cellCursorPos);
-    // Use the widget's char offset in the node buffer for undo/redo cursor
-    // positioning — the cell buffer cursor offset is meaningless in the node buffer.
-    int cursorPos = _widgetEditCharOffset;
-
-    // Extract current cell content
-    CtCellContent newContent = cell->extractContent();
-
-    if (newContent == _widgetEditOldCellContent) {
-        // No net change — restart session without pushing a command
-        if (cellBuf) {
-            _richCellSession->begin(_widgetEditNodeId, cellBuf);
-        }
-        return;
-    }
-
-    // No compound command: either all captured commands had empty descriptions
-    // (e.g. spaces only) or content changed outside signal capture (e.g. format
-    // tag applied before commitRichCellFormatChange).  Don't create an undo
-    // entry here — format changes are handled by commitRichCellFormatChange,
-    // and space-only edits match main-page behaviour.  Only update the baseline
-    // when text signals were actually captured (space-only case); for format-tag
-    // changes (no captures) leave the baseline for commitRichCellFormatChange.
-    if (!compound) {
-        if (hadCaptures) {
-            if (_docModel) {
-                auto node = _docModel->getNodeById(_widgetEditNodeId);
-                if (node) {
-                    node->getContent().setWidgetRichTableCell(
-                        _widgetEditCharOffset, _widgetEditRow, _widgetEditCol, newContent);
-                }
+        else if (hadCaptures) {
+            // only spaces: no command, as in the page
+            if (auto node = _docModel->getNodeById(_widgetEditNodeId)) {
+                node->getContent().setWidgetRichTableCell(_widgetEditCharOffset, _widgetEditRow, _widgetEditCol, newContent);
             }
             _widgetEditOldCellContent = newContent;
         }
-        if (cellBuf) {
-            _richCellSession->begin(_widgetEditNodeId, cellBuf);
-        }
-        return;
     }
-
-    // Build description from the compound command
-    std::string desc;
-    if (compound) {
-        desc = compound->getDescription();
-        // Strip "N " prefix — EditRichCellCommand adds its own
-        std::string prefix = "[" + std::to_string(_widgetEditNodeId) + "] ";
-        if (desc.find(prefix) == 0) {
-            desc = desc.substr(prefix.length());
-        }
-    }
-
-    // Sync model
-    int64_t now = std::time(nullptr);
-    if (_docModel) {
-        auto node = _docModel->getNodeById(_widgetEditNodeId);
-        if (node) {
-            node->getContent().setWidgetRichTableCell(
-                _widgetEditCharOffset, _widgetEditRow, _widgetEditCol, newContent);
-            node->getContent().setWidgetTsLastSave(_widgetEditCharOffset, now);
-        }
-    }
-    setLiveWidgetTsLastSave(_widgetEditNodeId, _widgetEditCharOffset, now);
-
-    auto cmd = std::make_unique<EditRichCellCommand>(
-        _docModel,
-        this,
-        _widgetEditNodeId,
-        _widgetEditCharOffset,
-        (size_t)_widgetEditRow,
-        (size_t)_widgetEditCol,
-        _widgetEditOldCellContent,
-        newContent,
-        _widgetEditOldCursorPos,
-        cursorPos,
-        std::move(desc));
-
-    double scrollPosNew = -1.0;
-    auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    if (adj) scrollPosNew = adj->get_value();
-    cmd->setOldScrollPos(_widgetEditOldScrollPos);
-    cmd->setNewScrollPos(scrollPosNew);
-
-    ctlog::info("CtCommandBridge: flushRichCellSession — EditRichCellCommand added");
-    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), _widgetEditNodeId);
-    _commandManager.addCommandToStack(std::move(cmd));
-
-    // Update baseline for next flush
-    _widgetEditOldCellContent = newContent;
-    _widgetEditOldCursorPos = cursorPos;
-
-    // Begin a new cell session for the next word
-    if (cellBuf) {
-        _richCellSession->begin(_widgetEditNodeId, cellBuf);
-    }
+    _richCellSession->begin(_widgetEditNodeId, cellBuf);
 }
 
 void CtCommandBridge::cancelRichCellSession()
 {
-    if (_richCellSession && _richCellSession->isActive()) {
-        _richCellSession->cancel();
-    }
-}
-
-void CtCommandBridge::applyRichCellInPlace(int64_t nodeId,
-                                           int charOffset,
-                                           size_t row,
-                                           size_t col,
-                                           const CtCellContent& content)
-{
-    ctlog::debug("applyRichCellInPlace: node={} off={} ({},{}) widgets={} spans={}",
-                  nodeId, charOffset, row, col,
-                  content.embeddedWidgets.size(), content.textSpans.size());
-    // Update the model first.
-    if (_docModel) {
-        if (auto node = _docModel->getNodeById(nodeId)) {
-            node->getContent().setWidgetRichTableCell(charOffset, row, col, content);
-        }
-    }
-
-    // Update the live CtRichCell widget directly so we don't have to tear
-    // down and rebuild the whole table widget tree (which crashes when the
-    // focused cell text view is destroyed mid-rebuild).
-    CtTextBufferPtr cellBuf;
-    bool foundCell = false;
-    if (_pMainWin) {
-        auto treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
-        if (treeIter) {
-            for (auto* w : treeIter.get_anchored_widgets()) {
-                if (w->getOffset() == charOffset && w->get_type() == CtAnchWidgType::TableRich) {
-                    auto* richTable = static_cast<CtTableRich*>(w);
-                    if (auto* cell = richTable->getRichCell(row, col)) {
-                        foundCell = true;
-                        ctlog::debug("applyRichCellInPlace: calling populateFromContent on cell {:p}", (void*)cell);
-                        // Cancel any active rich cell signal capture before
-                        // mutating the cell buffer — populateFromContent fires
-                        // erase/insert signals that would otherwise be captured
-                        // as edits and turn into a spurious EditRichCellCommand
-                        // on the next flushRichCellSession (clobbering the redo
-                        // stack via addCommandToStack).
-                        if (_richCellSession && _richCellSession->isActive()) {
-                            _richCellSession->cancel();
-                        }
-                        cell->populateFromContent(content);
-                        cellBuf = cell->get_buffer();
-                        ctlog::debug("applyRichCellInPlace: after populateFromContent, cell buffer char count={}",
-                                      cellBuf ? cellBuf->get_char_count() : -1);
-                    }
-                    break;
-                }
-            }
-        }
-    }
-    if (!foundCell) {
-        ctlog::warn("applyRichCellInPlace: did NOT find rich cell at ({},{}) off={} for node {}",
-                     row, col, charOffset, nodeId);
-    }
-
-    // If we're still tracking this cell, resync the baseline so that the next
-    // flushRichCellSession sees newContent == baseline and bails out cleanly,
-    // and restart the session against the (now-rewritten) cell buffer.
-    if (_widgetEditNodeId == nodeId &&
-        _widgetEditCharOffset == charOffset &&
-        _widgetEditRow == (int)row &&
-        _widgetEditCol == (int)col)
-    {
-        _widgetEditOldCellContent = content;
-        if (_richCellSession && cellBuf) {
-            _richCellSession->begin(nodeId, cellBuf);
-        }
-    }
-
-    // Tell the observer to skip the full rebuild for this notification —
-    // we've already brought GTK in line with the model above.
-    _skipNextRebuildNodeId = nodeId;
-    if (_docModel) {
-        _docModel->notifyNodeChanged(nodeId);
-    }
-    _skipNextRebuildNodeId = -1;
-}
-
-void CtCommandBridge::setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts)
-{
-    if (!_pMainWin) return;
-    auto treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
-    if (!treeIter) return;
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->getOffset() == charOffset) {
-            w->setTsLastSave(ts);
-            break;
-        }
-    }
+    if (_richCellSession && _richCellSession->isActive()) _richCellSession->cancel();
 }
 
 void CtCommandBridge::commitRichCellFormatChange(std::string description)
 {
-    if (!isTrackingRichCell() || !_pMainWin) return;
+    if (_widgetEditNodeId == 0 || !_pMainWin) return;
 
-    // Flush any pending text edits so they get their own undo entry before the format change
+    // What was typed before is a command of its own
     flushRichCellSession();
 
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_widgetEditNodeId);
-    if (!treeIter) return;
+    const CtTextBufferPtr cellBuf = getActiveRichCellBuffer();
+    if (!cellBuf) return;
+    const CtCellContent newContent = buildCellFromBuffer(cellBuf);
+    if (newContent != _widgetEditOldCellContent) _pushRichCellCommand(newContent, std::move(description));
 
-    CtTableRich* richTable = nullptr;
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->getOffset() == _widgetEditCharOffset && w->get_type() == CtAnchWidgType::TableRich) {
-            richTable = static_cast<CtTableRich*>(w);
-            break;
-        }
-    }
-    if (!richTable) return;
-
-    auto* cell = richTable->getRichCell(_widgetEditRow, _widgetEditCol);
-    CtCellContent newContent = cell->extractContent();
-
-    if (newContent == _widgetEditOldCellContent) {
-        // No change — but ensure the session is restarted if it was cancelled
-        auto cellBuffer = cell->get_buffer();
-        if (_richCellSession && !_richCellSession->isActive() && cellBuffer) {
-            _richCellSession->begin(_widgetEditNodeId, cellBuffer);
-        }
-        return;
-    }
-
-    // Sync model
-    if (_docModel) {
-        auto node = _docModel->getNodeById(_widgetEditNodeId);
-        if (node) {
-            node->getContent().setWidgetRichTableCell(
-                _widgetEditCharOffset, _widgetEditRow, _widgetEditCol, newContent);
-        }
-    }
-
-    auto cellBuffer = cell->get_buffer();
-    // Use the widget's char offset in the node buffer for undo/redo cursor
-    // positioning — the cell buffer cursor offset is meaningless in the node buffer.
-    int cursorPos = _widgetEditCharOffset;
-
-    auto cmd = std::make_unique<EditRichCellCommand>(
-        _docModel,
-        this,
-        _widgetEditNodeId,
-        _widgetEditCharOffset,
-        _widgetEditRow,
-        _widgetEditCol,
-        _widgetEditOldCellContent,
-        newContent,
-        cursorPos,
-        cursorPos,
-        std::move(description));
-
-    double scrollPosNew = -1.0;
-    auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    if (adj) scrollPosNew = adj->get_value();
-    cmd->setOldScrollPos(_widgetEditOldScrollPos);
-    cmd->setNewScrollPos(scrollPosNew);
-
-    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), _widgetEditNodeId);
-    _commandManager.addCommandToStack(std::move(cmd));
-
-    // Update baseline so subsequent edits in the same cell track from the new state.
-    _widgetEditOldCellContent = newContent;
-
-    // Ensure the session is active for subsequent edits (it may have been
-    // cancelled before a bulk operation like paste).
-    if (_richCellSession && !_richCellSession->isActive() && cellBuffer) {
-        _richCellSession->begin(_widgetEditNodeId, cellBuffer);
-    }
-
-    ctlog::info("CtCommandBridge: commitRichCellFormatChange — EditRichCellCommand added");
+    // it may have been cancelled before a change of many things at once, such as a paste
+    if (!_richCellSession->isActive()) _richCellSession->begin(_widgetEditNodeId, cellBuf);
 }
 
-// Decompose a GTK tag name like "weight_heavy" into (attribute, value) pair.
-// Returns ("", "") for unknown / non-formatting tags.
-static std::pair<std::string, std::string> decomposeTagName(const std::string& tagName)
+void CtCommandBridge::applyRichCellInPlace(const int64_t nodeId,
+                                           const int charOffset,
+                                           const size_t row,
+                                           const size_t col,
+                                           const CtCellContent& content)
 {
-    if (str::startswith(tagName, CtConst::TAG_WEIGHT_PREFIX))        return {CtConst::TAG_WEIGHT,        tagName.substr(7)};
-    if (str::startswith(tagName, CtConst::TAG_FOREGROUND_PREFIX))    return {CtConst::TAG_FOREGROUND,    tagName.substr(11)};
-    if (str::startswith(tagName, CtConst::TAG_BACKGROUND_PREFIX))    return {CtConst::TAG_BACKGROUND,    tagName.substr(11)};
-    if (str::startswith(tagName, CtConst::TAG_SCALE_PREFIX))         return {CtConst::TAG_SCALE,         tagName.substr(6)};
-    if (str::startswith(tagName, CtConst::TAG_JUSTIFICATION_PREFIX)) return {CtConst::TAG_JUSTIFICATION, tagName.substr(14)};
-    if (str::startswith(tagName, CtConst::TAG_STYLE_PREFIX))         return {CtConst::TAG_STYLE,         tagName.substr(6)};
-    if (str::startswith(tagName, CtConst::TAG_UNDERLINE_PREFIX))     return {CtConst::TAG_UNDERLINE,     tagName.substr(10)};
-    if (str::startswith(tagName, CtConst::TAG_STRIKETHROUGH_PREFIX)) return {CtConst::TAG_STRIKETHROUGH, tagName.substr(14)};
-    if (str::startswith(tagName, CtConst::TAG_INDENT_PREFIX))        return {CtConst::TAG_INDENT,        tagName.substr(7)};
-    if (str::startswith(tagName, CtConst::TAG_FAMILY_PREFIX))        return {CtConst::TAG_FAMILY,        tagName.substr(7)};
-    if (str::startswith(tagName, CtConst::TAG_LINK_PREFIX))          return {CtConst::TAG_LINK,          tagName.substr(5)};
-    return {"", ""};
+    if (auto node = _docModel->getNodeById(nodeId)) {
+        node->getContent().setWidgetRichTableCell(charOffset, row, col, content);
+    }
+
+    const int iRow = static_cast<int>(row);
+    const int iCol = static_cast<int>(col);
+    if (const CtTextBufferPtr cellBuf = _cellBuffer(nodeId, charOffset, iRow, iCol)) {
+        // The session would take what follows as something typed by the user
+        const bool isTracked = _widgetEditNodeId == nodeId && _widgetEditCharOffset == charOffset && _widgetEditRow == iRow && _widgetEditCol == iCol;
+        if (_richCellSession->isActive()) _richCellSession->cancel();
+        buildBufferFromCell(content, cellBuf);
+        if (isTracked) {
+            _widgetEditOldCellContent = content;
+            _richCellSession->begin(nodeId, cellBuf);
+        }
+    }
+    else if (const CtChildAnchorPtr pAnchor = _anchorAt(nodeId, charOffset)) {
+        // no view shows the table: its data is in the text
+        if (row < pAnchor->desc.richTableData.size() && col < pAnchor->desc.richTableData[row].size()) {
+            pAnchor->desc.richTableData[row][col] = content;
+        }
+    }
+
+    // The page already shows the change
+    _skipNextRebuildNodeId = nodeId;
+    _docModel->notifyNodeChanged(nodeId);
+    _skipNextRebuildNodeId = -1;
+}
+
+void CtCommandBridge::setLiveWidgetTsLastSave(const int64_t nodeId, const int charOffset, const int64_t ts)
+{
+    const CtChildAnchorPtr pAnchor = _anchorAt(nodeId, charOffset);
+    if (!pAnchor) return;
+    if (auto* pWidget = dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get())) pWidget->setTsLastSave(ts);
+    else pAnchor->desc.setProperty("ts_lastsave", std::to_string(ts));
 }
 
 void CtCommandBridge::beginFormatChange(int64_t nodeId, const std::string& formatType)
@@ -1631,7 +965,7 @@ void CtCommandBridge::beginFormatChange(int64_t nodeId, const std::string& forma
     _captureFormatType = formatType;
     _formatChangeOldCursorPos = buffer->get_insert()->get_iter().get_offset();
 
-    // Start tag-signal capture — no XML snapshot needed
+    // Start tag-signal capture
     _editSession->startTagCapture(buffer);
 }
 
@@ -1680,25 +1014,7 @@ void CtCommandBridge::endFormatChange()
     compound->setOldCursorPos(_formatChangeOldCursorPos);
     compound->setNewCursorPos(_formatChangeNewCursorPos);
 
-    for (const auto& tc : tagChanges) {
-        auto [attr, val] = decomposeTagName(tc.tagName);
-        if (attr.empty()) {
-            ctlog::warn("CtCommandBridge: endFormatChange — unknown tag '{}', skipping", tc.tagName);
-            continue;
-        }
-        int len = tc.end - tc.start;
-        if (tc.isApply) {
-            auto fmtCmd = std::make_unique<ApplyFormatCommand>(
-                _docModel, _formatChangeNodeId, tc.start, len, attr, val, -1, -1);
-            fmtCmd->captureOldValues();
-            compound->addCommand(std::move(fmtCmd));
-        } else {
-            auto rfmCmd = std::make_unique<RemoveFormatCommand>(
-                _docModel, _formatChangeNodeId, tc.start, len, attr, -1, -1);
-            rfmCmd->captureOldValues();
-            compound->addCommand(std::move(rfmCmd));
-        }
-    }
+    _addTagChanges(*compound, _formatChangeNodeId, tagChanges);
 
     if (compound->isEmpty()) {
         return;
@@ -1709,215 +1025,60 @@ void CtCommandBridge::endFormatChange()
     executeCommand(std::move(compound));
 }
 
-// Apply formatting via model-first path
-void CtCommandBridge::applyFormatV2(
-    int64_t nodeId,
-    int selStart,
-    int selEnd,
-    const std::string& attribute,
-    const std::string& value,
-    int oldCursorPos,
-    int newCursorPos)
-{
-    if (!_active || !_pMainWin) {
-        return;
-    }
-
-    ctlog::debug("CtCommandBridge::applyFormatV2: {}={} on range [{}, {}) in node {}, cursor {} -> {}",
-                  attribute, value, selStart, selEnd, nodeId, oldCursorPos, newCursorPos);
-
-    // Create the format command
-    // The command will capture old values during execute() and handle undo/redo
-    auto cmd = std::make_unique<ApplyFormatCommand>(
-        _docModel,
-        nodeId,
-        selStart,
-        selEnd - selStart,  // Command takes length, not end offset
-        attribute,
-        value,
-        oldCursorPos,
-        newCursorPos
-    );
-
-    // Set pending cursor position so observer will update the buffer
-    _pendingCursorPos = newCursorPos;
-
-    // Execute command - this updates the model and notifies observers
-    // The observer will see _pendingCursorPos and update the buffer
-    _inCommandExecution = true;  // Treat this like undo/redo for observer
-    cmd->execute();
-    _inCommandExecution = false;
-
-    // Process GTK events to ensure buffer update is complete
-    while (gtk_events_pending()) {
-        gtk_main_iteration();
-    }
-
-    // Add to undo stack
-    if (!isInUndoRedo()) createTimelineEntry(cmd.get(), nodeId);
-    _commandManager.addCommandToStack(std::move(cmd));
-
-    ctlog::info("CtCommandBridge::applyFormatV2: format command created and executed");
-}
-
 void CtCommandBridge::beginPaste(int64_t nodeId, bool useSnapshotPath)
 {
-    if (!useSnapshotPath) {
-        // Delta path: same pattern as cut — open a session to capture buffer signals.
-        if (!_active || !_pMainWin) return;
+    if (!_active || !_pMainWin) return;
+    if (_widgetEditNodeId != 0) endWidgetEdit();
+    if (_editSession->isActive()) endTextEditSession();
+    if (_currentOp == BridgeOp::CapturingPaste) {
+        ctlog::warn("CtCommandBridge: beginPaste called while already capturing, ending the previous one first");
+        endPaste();
+    }
 
-        if (_widgetEditNodeId != 0) endWidgetEdit();
-        if (_editSession && _editSession->isActive()) endTextEditSession();
-
-        auto& treeStore = _pMainWin->get_tree_store();
-        CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-        if (!treeIter) { ctlog::error("CtCommandBridge: beginPaste - node {} not found", nodeId); return; }
-        auto buffer = treeIter.get_node_text_buffer();
-        if (!buffer) { ctlog::error("CtCommandBridge: beginPaste - no buffer for node {}", nodeId); return; }
-
-        if (!_skipNextModelSync) {
-            auto node = _docModel->getNodeById(nodeId);
-            if (!node) {
-                auto newNode = std::make_shared<CtNodeModel>(nodeId);
-                newNode->setName(treeIter.get_node_name());
-                newNode->setSyntax(treeIter.get_node_syntax_highlighting());
-                newNode->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-                _docModel->addNode(newNode, 0);
-            } else if (buffer->get_modified()) {
-                node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-            }
-        }
-        _skipNextModelSync = false;
-
-        {
-            auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            _sessionScrollPosOld = adj ? adj->get_value() : -1.0;
-        }
-
-        _currentOp = BridgeOp::CapturingPaste;
-        _captureNodeId = nodeId;
+    CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    const CtTextBufferPtr buffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
+    if (!buffer) {
+        ctlog::error("CtCommandBridge: beginPaste - no text for node {}", nodeId);
+        return;
+    }
+    (void)_syncedNode(treeIter, !_skipNextModelSync && nodeId != _lastSyncedNodeId && buffer->get_modified());
+    _skipNextModelSync = false;
+    _sessionScrollPosOld = _scrollPos();
+    _currentOp = BridgeOp::CapturingPaste;
+    _captureNodeId = nodeId;
+    if (useSnapshotPath) {
+        _lastSyncedNodeId = -1;
+        _captureInitialContent = buildContentFromBuffer(buffer);
+        _captureOldCursorPos = buffer->property_cursor_position();
+    }
+    else {
         _editSession->begin(nodeId, buffer, &treeIter);
-    } else {
-        // XML snapshot path (default, safe for all paste types)
-        beginXmlCapture(BridgeOp::CapturingPaste, nodeId);
     }
 }
 
 void CtCommandBridge::endPaste()
 {
     if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingPaste) return;
-
-    int64_t pasteNodeId = _captureNodeId;
-
-    // Session (delta) path — session is active when useSnapshotPath was false
-    if (_editSession && _editSession->isActive()) {
-        auto& treeStore = _pMainWin->get_tree_store();
-        CtTreeIter treeIter = treeStore.get_node_from_node_id(_captureNodeId);
-        if (!treeIter) {
-            _editSession->cancel();
-            _currentOp = BridgeOp::None;
-            _captureNodeId = 0;
-            return;
-        }
-        auto buffer = treeIter.get_node_text_buffer();
-        if (!buffer) {
-            _editSession->cancel();
-            _currentOp = BridgeOp::None;
-            _captureNodeId = 0;
-            return;
-        }
-
-        auto widgets = treeIter.get_anchored_widgets();
-        int cursorPos = buffer->get_insert()->get_iter().get_offset();
-        auto cmd = _editSession->end(buffer, widgets, cursorPos);
-
-        if (cmd) {
-            if (auto* cc = dynamic_cast<CompoundCommand*>(cmd.get())) {
-                cc->setDescription("[" + std::to_string(_captureNodeId) + "] Paste clipboard");
-                double scrollPosNew = -1.0;
-                auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-                if (adj) scrollPosNew = adj->get_value();
-                cc->setOldScrollPos(_sessionScrollPosOld);
-                cc->setNewScrollPos(scrollPosNew);
-            }
-            ctlog::info("CtCommandBridge: paste command created (delta), adding to undo stack");
-            addCommandToStack(std::move(cmd));
-        }
-
-        _currentOp = BridgeOp::None;
-        _captureNodeId = 0;
-    } else {
-        // XML snapshot path
-        endXmlCapture("Paste clipboard");
-    }
-
-    // Re-apply cell borders on all rich tables in the node. Pasting content
-    // can shift widget positions, and GTK3 may fail to repaint the border
-    // windows of embedded text views after the re-layout.
-    _refreshRichTableBorders(pasteNodeId);
-}
-
-void CtCommandBridge::_refreshRichTableBorders(int64_t nodeId)
-{
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-    if (!treeIter) return;
-    for (auto* w : treeIter.get_anchored_widgets()) {
-        if (w->get_type() == CtAnchWidgType::TableRich) {
-            static_cast<CtTableRich*>(w)->refreshCellBorders();
-        }
-    }
+    if (_editSession->isActive()) _endCaptureSession("Paste clipboard");
+    else _endCaptureSnapshot("Paste clipboard");
 }
 
 void CtCommandBridge::beginCut(int64_t nodeId)
 {
-    if (!_active || !_pMainWin) {
-        return;
-    }
+    if (!_active || !_pMainWin) return;
+    // Flush any pending edit so each gets its own undo entry.
+    if (_widgetEditNodeId != 0) endWidgetEdit();
+    if (_editSession->isActive()) endTextEditSession();
 
-    // Flush any pending widget or text edit so each gets its own undo entry.
-    if (_widgetEditNodeId != 0) {
-        endWidgetEdit();
-    }
-    if (_editSession && _editSession->isActive()) {
-        endTextEditSession();
-    }
-
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: beginCut - node {} not found", nodeId);
-        return;
-    }
-
-    auto buffer = treeIter.get_node_text_buffer();
+    CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
+    const CtTextBufferPtr buffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
     if (!buffer) {
-        ctlog::error("CtCommandBridge: beginCut - no buffer for node {}", nodeId);
+        ctlog::error("CtCommandBridge: beginCut - no text for node {}", nodeId);
         return;
     }
-
-    // Ensure node is in model (lazy init), then re-sync if needed.
-    if (!_skipNextModelSync) {
-        auto node = _docModel->getNodeById(nodeId);
-        if (!node) {
-            auto newNode = std::make_shared<CtNodeModel>(nodeId);
-            newNode->setName(treeIter.get_node_name());
-            newNode->setSyntax(treeIter.get_node_syntax_highlighting());
-            newNode->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-            _docModel->addNode(newNode, 0);
-        } else if (buffer->get_modified()) {
-            node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        }
-    }
+    (void)_syncedNode(treeIter, !_skipNextModelSync && nodeId != _lastSyncedNodeId && buffer->get_modified());
     _skipNextModelSync = false;
-
-    // Capture scroll position for undo scroll restoration.
-    {
-        auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-        _sessionScrollPosOld = adj ? adj->get_value() : -1.0;
-    }
-
-    // Mark cut in progress and open a session so the deletion is captured as a delta.
+    _sessionScrollPosOld = _scrollPos();
     _currentOp = BridgeOp::CapturingCut;
     _captureNodeId = nodeId;
     _editSession->begin(nodeId, buffer, &treeIter);
@@ -1925,147 +1086,44 @@ void CtCommandBridge::beginCut(int64_t nodeId)
 
 void CtCommandBridge::endCut()
 {
-    if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingCut) {
-        return;
-    }
+    if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingCut) return;
+    _endCaptureSession("Cut clipboard");
+}
 
-    if (!_editSession || !_editSession->isActive()) {
-        _currentOp = BridgeOp::None;
-        _captureNodeId = 0;
-        return;
-    }
-
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_captureNodeId);
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: endCut - node {} not found", _captureNodeId);
-        _editSession->cancel();
-        _currentOp = BridgeOp::None;
-        _captureNodeId = 0;
-        return;
-    }
-
-    auto buffer = treeIter.get_node_text_buffer();
-    if (!buffer) {
-        ctlog::error("CtCommandBridge: endCut - no buffer for node {}", _captureNodeId);
-        _editSession->cancel();
-        _currentOp = BridgeOp::None;
-        _captureNodeId = 0;
-        return;
-    }
-
-    auto widgets = treeIter.get_anchored_widgets();
-    int cursorPos = buffer->get_insert()->get_iter().get_offset();
-    auto cmd = _editSession->end(buffer, widgets, cursorPos);
-
-    if (cmd) {
-        if (auto* cc = dynamic_cast<CompoundCommand*>(cmd.get())) {
-            cc->setDescription("[" + std::to_string(_captureNodeId) + "] Cut clipboard");
-            double scrollPosNew = -1.0;
-            auto adj = _pMainWin->getScrolledwindowText().get_vadjustment();
-            if (adj) scrollPosNew = adj->get_value();
-            cc->setOldScrollPos(_sessionScrollPosOld);
-            cc->setNewScrollPos(scrollPosNew);
+void CtCommandBridge::_endCaptureSession(const std::string& description)
+{
+    const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(_captureNodeId);
+    const CtTextBufferPtr buffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
+    if (buffer && _editSession->isActive()) {
+        if (auto cmd = _editSession->end(buffer, {}, buffer->property_cursor_position())) {
+            if (auto* cc = dynamic_cast<CompoundCommand*>(cmd.get())) {
+                cc->setDescription("[" + std::to_string(_captureNodeId) + "] " + description);
+                cc->setOldScrollPos(_sessionScrollPosOld);
+                cc->setNewScrollPos(_scrollPos());
+            }
+            addCommandToStack(std::move(cmd));
         }
-        ctlog::info("CtCommandBridge: cut command created (delta), adding to undo stack");
-        addCommandToStack(std::move(cmd));
     }
-
-    int64_t cutNodeId = _captureNodeId;
+    else {
+        _editSession->cancel();
+    }
     _currentOp = BridgeOp::None;
     _captureNodeId = 0;
-    _refreshRichTableBorders(cutNodeId);
 }
 
-void CtCommandBridge::beginXmlCapture(BridgeOp op, int64_t nodeId)
+void CtCommandBridge::_endCaptureSnapshot(const std::string& description)
 {
-    _lastSyncedNodeId = -1;  // XML capture modifies buffer outside delta tracking
-    if (!_active || !_pMainWin) {
-        return;
+    const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(_captureNodeId);
+    const CtTextBufferPtr buffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
+    if (buffer) {
+        const CtNodeContent finalContent = buildContentFromBuffer(buffer);
+        if (!(_captureInitialContent == finalContent)) {
+            addCommandToStack(std::make_unique<TextEditCommand>(
+                _docModel, _captureNodeId, _captureInitialContent, finalContent,
+                _captureOldCursorPos, buffer->property_cursor_position(), description));
+            if (const auto node = _docModel->getNodeById(_captureNodeId)) node->setContent(finalContent);
+        }
     }
-
-    if (_widgetEditNodeId != 0) {
-        endWidgetEdit();
-    }
-
-    // If already capturing a paste, end it first (cut now has its own path)
-    if (_currentOp == BridgeOp::CapturingPaste) {
-        ctlog::warn("CtCommandBridge: beginXmlCapture called while already capturing paste, ending first");
-        endXmlCapture("Paste clipboard");
-    }
-
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-    auto buffer = _pMainWin->curr_buffer();
-    if (!buffer) {
-        ctlog::error("CtCommandBridge: no current buffer for XML capture");
-        return;
-    }
-
-    // Lazy: ensure node is in model before capturing initial state.
-    if (!_docModel->getNodeById(nodeId) && treeIter) {
-        auto newNode = std::make_shared<CtNodeModel>(nodeId);
-        newNode->setName(treeIter.get_node_name());
-        newNode->setSyntax(treeIter.get_node_syntax_highlighting());
-        newNode->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-        _docModel->addNode(newNode, 0);
-    }
-
-    _currentOp = op;
-    _captureNodeId = nodeId;
-    _captureInitialContent = buildContentFromBuffer(buffer, treeIter.get_anchored_widgets());
-    _captureOldCursorPos = buffer->property_cursor_position();
-}
-
-void CtCommandBridge::endXmlCapture(const std::string& description)
-{
-    if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingPaste) {
-        return;
-    }
-
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(_captureNodeId);
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: node {} not found in tree for XML capture end", _captureNodeId);
-        _currentOp = BridgeOp::None;
-        return;
-    }
-
-    auto buffer = _pMainWin->curr_buffer();
-    if (!buffer) {
-        ctlog::error("CtCommandBridge: no current buffer for XML capture end");
-        _currentOp = BridgeOp::None;
-        return;
-    }
-
-    CtNodeContent finalContent = buildContentFromBuffer(buffer, treeIter.get_anchored_widgets());
-    _captureNewCursorPos = buffer->property_cursor_position();
-
-    if (_captureInitialContent == finalContent) {
-        _currentOp = BridgeOp::None;
-        return;
-    }
-
-    auto cmd = std::make_unique<TextEditCommand>(
-        _docModel,
-        _captureNodeId,
-        _captureInitialContent,
-        finalContent,
-        _captureOldCursorPos,
-        _captureNewCursorPos,
-        description
-    );
-
-    ctlog::info("CtCommandBridge: {} command created, adding to undo stack", description);
-    addCommandToStack(std::move(cmd));
-
-    // Update document model
-    auto node = _docModel->getNodeById(_captureNodeId);
-    if (node) {
-        node->setContent(finalContent);
-        _docModel->notifyNodeChanged(_captureNodeId);
-    }
-
     _currentOp = BridgeOp::None;
     _captureNodeId = 0;
     _captureInitialContent = CtNodeContent{};
@@ -2079,15 +1137,9 @@ void CtCommandBridge::commitWidgetModification(
     const std::string& description)
 {
     // Capture cursor and scroll position so undo/redo restores them
-    int cursorPos = -1;
-    double scrollPos = -1.0;
-    if (_pMainWin && !_pMainWin->no_gui()) {
-        if (auto buf = _pMainWin->curr_buffer()) {
-            cursorPos = buf->get_insert()->get_iter().get_offset();
-        }
-        scrollPos = _pMainWin->getScrolledwindowText().get_vadjustment()->get_value();
-    }
-
+    const CtTextBufferPtr buffer = _pMainWin->curr_buffer();
+    const int cursorPos = buffer ? buffer->property_cursor_position() : -1;
+    const double scrollPos = _scrollPos();
     auto cmd = std::make_unique<ModifyWidgetDeltaCommand>(
         _docModel, nodeId, charOffset, oldDesc, newDesc, description,
         cursorPos, cursorPos);
@@ -2102,185 +1154,18 @@ void CtCommandBridge::commitWidgetModification(
 
 void CtCommandBridge::registerNewNode(int64_t nodeId, int64_t parentId)
 {
-    if (!_active) {
-        return;
-    }
-
-    if (!_pMainWin) {
-        ctlog::error("CtCommandBridge: no main window for registering new node");
-        return;
-    }
-
-    // Check if node already exists in model
-    if (_docModel->getNodeById(nodeId)) {
-        ctlog::debug("CtCommandBridge: node {} already exists in model", nodeId);
-        return;
-    }
-
-    auto& treeStore = _pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
+    if (!_active || !_pMainWin || _docModel->getNodeById(nodeId)) return;
+    const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (!treeIter) {
         ctlog::error("CtCommandBridge: could not find node {} in tree", nodeId);
         return;
     }
-
-    // Create and add node to model, syncing all properties from GTK
     auto nodeModel = std::make_shared<CtNodeModel>(nodeId);
-    nodeModel->setName(treeIter.get_node_name());
-    nodeModel->setSyntax(treeIter.get_node_syntax_highlighting());
-    nodeModel->setTags(treeIter.get_node_tags());
-    nodeModel->setReadOnly(treeIter.get_node_read_only());
-    nodeModel->setBold(treeIter.get_node_is_bold());
-    nodeModel->setItalic(treeIter.get_node_is_italic());
-    nodeModel->setUnderline(treeIter.get_node_is_underline());
-    nodeModel->setStrikethrough(treeIter.get_node_is_strikethrough());
-    nodeModel->setCustomIconId(treeIter.get_node_custom_icon_id());
-    nodeModel->setForegroundRgb24(treeIter.get_node_foreground());
-    nodeModel->setExcludedFromSearch(treeIter.get_node_is_excluded_from_search());
-    nodeModel->setChildrenExcludedFromSearch(treeIter.get_node_children_are_excluded_from_search());
-    nodeModel->setLineWrap(treeIter.get_node_line_wrap());
-    nodeModel->setHiddenFromAgent(treeIter.get_node_is_hidden_from_agent());
-    nodeModel->setChildrenHiddenFromAgent(treeIter.get_node_children_are_hidden_from_agent());
-    nodeModel->setCreationTime(treeIter.get_node_creating_time());
-    nodeModel->setLastSaveTime(treeIter.get_node_modification_time());
-    nodeModel->setSharedMasterId(treeIter.get_node_shared_master_id());
+    nodeModel->applyProps(nodePropsFromIter(treeIter));
     nodeModel->setSequence(treeIter.get_node_sequence());
-    auto buffer = treeIter.get_node_text_buffer();
-    if (buffer) {
-        nodeModel->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
-    }
-
+    nodeModel->getDrawingCanvasesMut() = treeIter.get_drawing_canvases();
+    if (const CtTextBufferPtr buffer = treeIter.get_node_text_buffer()) nodeModel->setContent(buildContentFromBuffer(buffer));
     _docModel->addNode(nodeModel, parentId);
-    ctlog::debug("CtCommandBridge: registered new node {} '{}' (parent: {})",
-                  nodeId, treeIter.get_node_name().c_str(), parentId);
-}
-
-void CtCommandBridge::updateBufferFromXml(CtTextBufferPtr buffer, const CtString& xml, const std::string& syntax, const CtTreeIter* treeIter)
-{
-    // XML-based buffer updates are needed to properly restore widgets during undo/redo
-    if (!buffer || !_pMainWin || xml.empty()) {
-        return;
-    }
-
-    ctlog::debug("CtCommandBridge: deserializing XML to buffer (syntax: {}, xml length: {})", syntax, xml.size());
-
-    try {
-        // Parse XML string
-        CtXmlParser parser;
-        parser.parse_memory(xml);
-        if (!parser) {
-            ctlog::error("CtCommandBridge: XML parsing failed");
-            return;
-        }
-
-        CtXmlElement* p_root = parser.get_document()->get_root_node();
-        if (!p_root) {
-            ctlog::error("CtCommandBridge: no root element in XML");
-            return;
-        }
-
-        // Use the provided tree iter, or fall back to current iter if not provided
-        auto target_iter = treeIter ? *treeIter : _pMainWin->curr_tree_iter();
-
-        // Determine which cursor position to restore
-        // Priority: pending cursor pos from undo/redo > current cursor position
-        int cursor_offset;
-        if (_pendingCursorPos >= 0) {
-            cursor_offset = _pendingCursorPos;
-            ctlog::debug("CtCommandBridge: restoring cursor to pending position: {}", cursor_offset);
-            _pendingCursorPos = -1;  // Consume the pending position
-        } else {
-            cursor_offset = buffer->get_insert()->get_iter().get_offset();
-        }
-
-        // Clear current buffer FIRST - this removes widget anchors from buffer
-        ctlog::debug("CtCommandBridge: clearing buffer");
-        buffer->erase(buffer->begin(), buffer->end());
-        ctlog::debug("CtCommandBridge: buffer cleared");
-
-        // Delete old widgets from target node AFTER clearing buffer
-        // (widgets must be unanchored before deletion)
-        if (target_iter) {
-            Gtk::TreeRow row = *static_cast<CtTreeRowIter>(target_iter);
-            auto widget_list = row.get_value(_pMainWin->get_tree_store().get_columns().colAnchoredWidgets);
-            ctlog::debug("CtCommandBridge: deleting {} old widgets", widget_list.size());
-            for (CtAnchoredWidget* widget : widget_list) {
-                delete widget;
-            }
-            widget_list.clear();
-            // Update the row with empty list
-            row.set_value(_pMainWin->get_tree_store().get_columns().colAnchoredWidgets, widget_list);
-            ctlog::debug("CtCommandBridge: old widgets deleted");
-        }
-
-        // Use existing storage helper to deserialize DIRECTLY into the buffer
-        CtStorageXmlHelper xml_helper(_pMainWin);
-        std::list<CtAnchoredWidget*> widgets;
-
-        // Deserialize each XML slot directly into the existing buffer
-        auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(buffer->gobj());
-        CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
-
-        ctlog::debug("CtCommandBridge: deserializing XML slots");
-        int slotCount = 0;
-        for (CtXmlNode* xml_slot : p_root->get_children()) {
-            slotCount++;
-            const CtXmlElement* elem = dynamic_cast<const CtXmlElement*>(xml_slot);
-            if (elem) {
-                ctlog::debug("CtCommandBridge: processing slot {}: {}", slotCount, elem->get_name().c_str());
-            }
-            if (!xml_helper.get_text_buffer_one_slot_from_xml(buffer, xml_slot, widgets, nullptr, -1, "")) {
-                ctlog::error("CtCommandBridge: failed to deserialize XML slot {}", slotCount);
-                break;
-            }
-        }
-        ctlog::debug("CtCommandBridge: deserialized {} slots, {} widgets", slotCount, widgets.size());
-
-        CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
-        ctlog::debug("CtCommandBridge: source buffer not-undoable block ended");
-
-        // Restore cursor position after deserialization
-        // Clamp the offset to valid range in case buffer is now shorter
-        // Use get_char_count() to include child anchors (widgets), not just visible text
-        int new_length = buffer->get_char_count();
-        int restored_offset = std::min(cursor_offset, new_length);
-        ctlog::debug("CtCommandBridge: restoring cursor to offset {} (requested {}, buffer length {})",
-                     restored_offset, cursor_offset, new_length);
-        auto restore_iter = buffer->get_iter_at_offset(restored_offset);
-        buffer->place_cursor(restore_iter);
-        ctlog::debug("CtCommandBridge: cursor restored");
-
-        // Add new widgets to target node's anchored widgets list
-        if (!widgets.empty() && target_iter) {
-            ctlog::debug("CtCommandBridge: adding {} widgets to tree node", widgets.size());
-            _pMainWin->get_tree_store().addAnchoredWidgets(target_iter, widgets, &_pMainWin->get_text_view().mm());
-
-            // Verify widgets were added
-            auto added_widgets = target_iter.get_anchored_widgets();
-            ctlog::debug("CtCommandBridge: after addAnchoredWidgets, tree node has {} widgets", added_widgets.size());
-        } else if (!widgets.empty()) {
-            ctlog::warn("CtCommandBridge: no tree iter for widgets, widgets will be lost");
-        }
-
-        ctlog::debug("CtCommandBridge: buffer deserialization complete, text length: {}, total char count (incl. widgets): {}",
-                      buffer->get_text().size(), buffer->get_char_count());
-    }
-    catch (const CtError& e) {
-        ctlog::error("CtCommandBridge: XML deserialization failed (CtError): {}", std::string{e.what()});
-        throw;  // Re-throw to let caller handle
-    }
-    catch (const CtXmlError& e) {
-        ctlog::error("CtCommandBridge: XML deserialization failed (CtXmlError): {}", e.what());
-        throw;  // Re-throw to let caller handle
-    }
-    catch (const std::exception& e) {
-        ctlog::error("CtCommandBridge: XML deserialization failed (std::exception): {}", e.what());
-        throw;  // Re-throw to let caller handle
-    }
-    catch (...) {
-        ctlog::error("CtCommandBridge: XML deserialization failed (unknown exception)");
-        throw;  // Re-throw to let caller handle
-    }
 }
 
 // BridgeObserver implementation
@@ -2327,9 +1212,8 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
     ctlog::debug("BridgeObserver::onNodeChanged: node {} changed, inCommandExecution={}, pendingCursorPos={}",
                  nodeId, _bridge->_inCommandExecution, _bridge->_pendingCursorPos);
 
-    // applyRichCellInPlace already updated the live cell widget; skip the
-    // full rebuild path so we don't tear down and recreate the focused cell
-    // text view (which triggers a GTK assertion).
+    // applyRichCellInPlace already changed the cell: the page is not built again, so the
+    // cell keeps the focus
     if (_bridge->_skipNextRebuildNodeId == nodeId) {
         ctlog::debug("BridgeObserver::onNodeChanged: skipping rebuild for node {} (in-place rich cell update)", nodeId);
         // Still consume pending cursor/scroll so they don't get lost or applied
@@ -2348,10 +1232,7 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
             _bridge->_pendingCursorPos = -1;
         }
         if (_bridge->_pendingScrollPos >= 0) {
-            auto adj = _bridge->_pMainWin->getScrolledwindowText().get_vadjustment();
-            if (adj) {
-                adj->set_value(_bridge->_pendingScrollPos);
-            }
+            _bridge->_pMainWin->text_scroll_to(_bridge->_pendingScrollPos);
             _bridge->_pendingScrollPos = -1.0;
         }
         return;
@@ -2386,9 +1267,9 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
     // Rebuild buffer from structured model content (handles both text-only and widget nodes)
     try {
         if (!isCurrentNode) {
-            buildBufferForNode(nodeId, node->getContent(), treeBuffer, treeIter, false);
+            buildBufferForNode(nodeId, node->getContent(), treeBuffer);
         } else if (_bridge->_pendingCursorPos >= 0 || _bridge->_inCommandExecution) {
-            buildBufferForNode(nodeId, node->getContent(), treeBuffer, treeIter);
+            buildBufferForNode(nodeId, node->getContent(), treeBuffer);
 
             if (_bridge->_pendingCursorPos >= 0) {
                 int cursor_offset = _bridge->_pendingCursorPos;
@@ -2397,30 +1278,8 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
                 auto restore_iter = treeBuffer->get_iter_at_offset(std::min(cursor_offset, max_offset));
                 treeBuffer->place_cursor(restore_iter);
             }
-            // Restore scroll position synchronously to prevent a visible flash
-            // to the top of the node.  Widgets may not be fully laid out yet so
-            // this value gets clamped — the signal_changed handler below and the
-            // deferred idle callback in undo()/redo() will re-apply it as widgets
-            // are sized and the vadjustment upper increases.
             if (_bridge->_pendingScrollPos >= 0) {
-                auto adj = _bridge->_pMainWin->getScrolledwindowText().get_vadjustment();
-                if (adj) {
-                    adj->set_value(_bridge->_pendingScrollPos);
-
-                    // Keep restoring scroll whenever vadjustment bounds change
-                    // (i.e. as widgets are laid out and the content height grows).
-                    // This fires during GTK's layout phase, BEFORE the draw, so
-                    // the user never sees a frame at the wrong scroll position.
-                    double targetScroll = _bridge->_pendingScrollPos;
-                    _bridge->_scrollFixupConnection.disconnect();
-                    _bridge->_scrollFixupConnection = adj->signal_changed().connect(
-                        [adj, targetScroll]() {
-                            double maxVal = adj->get_upper() - adj->get_page_size();
-                            if (maxVal > 0) {
-                                adj->set_value(std::min(targetScroll, maxVal));
-                            }
-                        });
-                }
+                _bridge->_pMainWin->text_scroll_to(_bridge->_pendingScrollPos);
                 _bridge->_pendingScrollPos = -1.0;
             }
         }
@@ -2433,633 +1292,217 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
 void CtCommandBridge::BridgeObserver::buildBufferForNode(
     int64_t nodeId,
     const CtNodeContent& content,
-    const CtTextBufferPtr& buf,
-    CtTreeIter& iter,
-    bool attachToView)
+    const CtTextBufferPtr& buf)
 {
-    // Suspend user_active for the duration of the programmatic rebuild so
-    // signal handlers (focus-out, motion, button-press) on cells about to be
-    // destroyed bail out early instead of touching marks on buffers that
-    // are mid-teardown.
-    bool const prevUserActive = _bridge->_pMainWin->user_active();
-    _bridge->_pMainWin->user_active() = false;
-    struct UserActiveRestore {
-        CtMainWin* win; bool prev;
-        ~UserActiveRestore() { win->user_active() = prev; }
-    } userActiveRestore{_bridge->_pMainWin, prevUserActive};
+    // This is not an edit of the user
+    CtMainWin& win = *_bridge->_pMainWin;
+    const bool prevUserActive = win.user_active();
+    win.user_active() = false;
+    auto on_scope_exit = scope_guard([&](void*) { win.user_active() = prevUserActive; });
 
-    // Grab focus back to the main text view before deleting widgets — if a
-    // rich cell's text view still has focus, destroying it triggers GTK to
-    // access the cell buffer's insert mark whose internal line pointer is
-    // already NULL, causing an assertion crash.
-    // Skip when no_gui=true (headless tests): no rich cells have focus, and
-    // grab_focus() on a hidden window can hang waiting for X11 focus events.
-    if (attachToView && !_bridge->_pMainWin->no_gui()) {
-        _bridge->_pMainWin->get_text_view().mm().grab_focus();
+    // The cell of a table that has the focus is about to be deleted
+    if (win.curr_buffer() == buf && win.get_text_view().isAncestorOf(QApplication::focusWidget())) {
+        win.get_text_view().setFocus();
     }
-
-    // Delete old widgets before clearing buffer (they're unanchored by the clear)
-    Gtk::TreeRow row = *static_cast<CtTreeRowIter>(iter);
-    auto old_widgets = row.get_value(_bridge->_pMainWin->get_tree_store().get_columns().colAnchoredWidgets);
-    for (CtAnchoredWidget* w : old_widgets) { delete w; }
-    old_widgets.clear();
-    row.set_value(_bridge->_pMainWin->get_tree_store().get_columns().colAnchoredWidgets, old_widgets);
-
-    auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(buf->gobj());
-    CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
-    std::list<CtAnchoredWidget*> new_widgets;
     try {
-        new_widgets = buildBufferFromContent(content, buf, _bridge->_pMainWin);
+        buildBufferFromContent(content, buf);
     } catch (const std::exception& e) {
-        ctlog::error("BridgeObserver::buildBufferForNode: exception in buildBufferFromContent for node {}: {}", nodeId, e.what());
-        buf->set_text("(Content reconstruction failed due to corrupt data)");
-    } catch (...) {
-        ctlog::error("BridgeObserver::buildBufferForNode: unknown exception in buildBufferFromContent for node {}", nodeId);
+        ctlog::error("BridgeObserver::buildBufferForNode: node {}: {}", nodeId, e.what());
         buf->set_text("(Content reconstruction failed due to corrupt data)");
     }
-    CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
-
-    if (!new_widgets.empty()) {
-        Gtk::TextView* pView = attachToView ? &_bridge->_pMainWin->get_text_view().mm() : nullptr;
-        _bridge->_pMainWin->get_tree_store().addAnchoredWidgets(iter, new_widgets, pView);
-
-        // Apply current zoom level to the freshly-created widgets. Otherwise
-        // undo/redo that rebuilds the buffer would reset images and tables to
-        // their unzoomed size until the user navigates away and back.
-        if (attachToView && iter.get_node_is_rich_text()) {
-            const double scaleFactor = _bridge->_pMainWin->get_rt_zoom_scale_factor();
-            if (scaleFactor != 1.0) {
-                for (auto* widget : new_widgets) {
-                    const auto wtype = widget->get_type();
-                    if (wtype == CtAnchWidgType::ImagePng or wtype == CtAnchWidgType::ImageLatex) {
-                        static_cast<CtImage*>(widget)->apply_zoom(scaleFactor);
-                    }
-                    else if (wtype == CtAnchWidgType::CodeBox) {
-                        static_cast<CtCodebox*>(widget)->apply_zoom(scaleFactor);
-                    }
-                    else if (wtype == CtAnchWidgType::TableHeavy) {
-                        static_cast<CtTableHeavy*>(widget)->apply_zoom(scaleFactor);
-                    }
-                    else if (wtype == CtAnchWidgType::TableLight) {
-                        static_cast<CtTableLight*>(widget)->apply_zoom(scaleFactor);
-                    }
-                    else if (wtype == CtAnchWidgType::TableRich) {
-                        auto* pTable = static_cast<CtTableRich*>(widget);
-                        pTable->apply_zoom(scaleFactor);
-                        for (size_t r = 0; r < pTable->get_num_rows(); ++r) {
-                            for (size_t c = 0; c < pTable->get_num_columns(); ++c) {
-                                for (auto* emb : pTable->getRichCell(r, c)->getEmbeddedWidgets()) {
-                                    const auto embType = emb->get_type();
-                                    if (embType == CtAnchWidgType::ImagePng or embType == CtAnchWidgType::ImageLatex) {
-                                        static_cast<CtImage*>(emb)->apply_zoom(scaleFactor);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
+    buf->set_modified(true);
 }
 
 void CtCommandBridge::BridgeObserver::onNodeAdded(int64_t nodeId, int64_t parentId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-
     ctlog::debug("BridgeObserver: node {} added to parent {}", nodeId, parentId);
 
-    auto node = _bridge->_docModel->getNodeById(nodeId);
+    const auto node = _bridge->_docModel->getNodeById(nodeId);
     if (!node) {
         ctlog::error("BridgeObserver: cannot add node {}, not found in model", nodeId);
         return;
     }
 
-    CtNodeData nodeData;
-    nodeDataFromModel(*node, nodeData);
+    CtNodeData nodeData = nodeDataFromModel(*node);
+    // The page is not in the file yet, so it cannot be read later
+    nodeData.pTextBuffer = _bridge->_pMainWin->get_new_text_buffer();
+    if (!node->getContent().isEmpty()) buildBufferFromContent(node->getContent(), nodeData.pTextBuffer);
 
-    // Create text buffer from model content so the node is immediately usable
-    // without falling back to (not-yet-saved) storage.
-    if (nodeData.sharedNodesMasterId <= 0) {
-        nodeData.pTextBuffer = _bridge->_pMainWin->get_new_text_buffer();
-        const auto& content = node->getContent();
-        if (!content.isEmpty()) {
-            nodeData.anchoredWidgets = buildBufferFromContent(
-                content, nodeData.pTextBuffer, _bridge->_pMainWin);
+    CtTreeStore& treeStore = _bridge->_pMainWin->get_tree_store();
+    const CtTreeIter parentIter = parentId > 0 ? treeStore.get_node_from_node_id(parentId) : CtTreeIter{}; // 0 is the virtual root
+    CtTreeIter newIter = treeStore.insert_node(nodeData, parentIter, _positionInModel(*node));
+
+    // So that the storage knows about this node
+    if (newIter) newIter.pending_new_db_node();
+}
+
+int CtCommandBridge::BridgeObserver::_positionInModel(const CtNodeModel& node)
+{
+    if (const auto parent = node.getParent()) {
+        const auto& siblings = parent->getChildren();
+        for (size_t i = 0; i < siblings.size(); ++i) {
+            if (siblings[i]->getNodeId() == node.getNodeId()) return static_cast<int>(i);
         }
     }
-
-    auto& treeStore = _bridge->_pMainWin->get_tree_store();
-
-    // Determine GTK parent iter
-    CtTreeRowIter* parentIter = nullptr;
-    CtTreeRowIter parentGtkIter;
-    if (parentId > 0) {  // 0 is the virtual root
-        auto parentCtIter = treeStore.get_node_from_node_id(parentId);
-        if (parentCtIter) {
-            parentGtkIter = static_cast<CtTreeRowIter>(parentCtIter);
-            parentIter = &parentGtkIter;
-        }
-    }
-
-    // Honor position from model: find where this node sits among its siblings
-    auto modelNode = node;
-    auto modelParent = modelNode->getParent();
-    int position = -1;
-    if (modelParent) {
-        const auto& siblings = modelParent->getChildren();
-        for (int i = 0; i < static_cast<int>(siblings.size()); ++i) {
-            if (siblings[i]->getNodeId() == nodeId) { position = i; break; }
-        }
-    }
-
-    CtTreeRowIter newGtkIter;
-    if (position == 0) {
-        // Prepend as first child
-        auto pGtkStore = treeStore.get_store();
-        CtTreeRowIter prependIter;
-        if (parentIter) {
-            prependIter = pGtkStore->prepend((*parentIter)->children());
-        } else {
-            prependIter = pGtkStore->prepend(pGtkStore->children());
-        }
-        treeStore.update_node_data(prependIter, nodeData);
-        treeStore.update_node_aux_icon(prependIter);
-        newGtkIter = prependIter;
-    } else if (position > 0 && modelParent) {
-        // Insert after (position-1)th sibling in GTK
-        const auto& siblings = modelParent->getChildren();
-        int64_t prevSibId = siblings[position - 1]->getNodeId();
-        CtTreeIter prevSibGtk = treeStore.get_node_from_node_id(prevSibId);
-        if (prevSibGtk) {
-            auto pGtkStore = treeStore.get_store();
-            auto insertedIter = pGtkStore->insert_after(static_cast<CtTreeRowIter>(prevSibGtk));
-            treeStore.update_node_data(insertedIter, nodeData);
-            treeStore.update_node_aux_icon(insertedIter);
-            newGtkIter = insertedIter;
-        } else {
-            newGtkIter = treeStore.append_node(&nodeData, parentIter);
-        }
-    } else {
-        newGtkIter = treeStore.append_node(&nodeData, parentIter);
-    }
-
-    // Queue a pending-new so storage knows about this node
-    if (newGtkIter) {
-        treeStore.to_ct_tree_iter(newGtkIter).pending_new_db_node();
-    }
-
-    ctlog::debug("BridgeObserver: added node {} to GTK tree at position {}", nodeId, position);
+    return -1;
 }
 
 void CtCommandBridge::BridgeObserver::onNodeDeleted(int64_t nodeId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-
     ctlog::debug("BridgeObserver: node {} deleted", nodeId);
 
-    auto& win      = *_bridge->_pMainWin;
-    auto& treeStore = win.get_tree_store();
+    CtMainWin& win = *_bridge->_pMainWin;
+    CtTreeStore& treeStore = win.get_tree_store();
 
     // Remove from navigation history
     for (auto it = win._visitedNodes.begin(); it != win._visitedNodes.end(); ) {
         if (*it == nodeId) {
             it = win._visitedNodes.erase(it);
             if (win._visitedNodesIdx > 0) --win._visitedNodesIdx;
-        } else { ++it; }
+        }
+        else ++it;
     }
+    (void)treeStore.bookmarks_remove(nodeId);
 
-    // Remove bookmark (silent — DeleteNodeCommand already updated the menu before pushing)
-    bool wasBookmarked = treeStore.bookmarks_remove(nodeId);
-    (void)wasBookmarked;  // menu refresh handled by the command after full subtree removal
-
-    auto nodeIter = treeStore.get_node_from_node_id(nodeId);
+    const CtTreeIter nodeIter = treeStore.get_node_from_node_id(nodeId);
     if (!nodeIter) {
-        ctlog::warn("BridgeObserver: node {} not found in GTK tree for deletion", nodeId);
+        ctlog::warn("BridgeObserver: node {} not found in the tree for deletion", nodeId);
         return;
     }
 
-    // If this is the currently selected node, pre-select a neighbour and clear
-    // _prevTreeIter before erasing — otherwise the cursor-changed handler fires
-    // on the stale (dangling) iterator and segfaults.
-    CtTreeIter currIter = win.curr_tree_iter();
+    // The selection goes to a neighbour before the row is gone
+    const CtTreeIter currIter = win.curr_tree_iter();
+    bool lastNode{false};
     if (currIter && currIter.get_node_id() == nodeId) {
-        CtTreeRowIter nextSel = --static_cast<CtTreeRowIter>(nodeIter);
-        if (!nextSel) nextSel = ++static_cast<CtTreeRowIter>(nodeIter);
-        if (!nextSel) nextSel = static_cast<CtTreeRowIter>(nodeIter)->parent();
-
+        CtTreeIter nextSel = nodeIter;
+        --nextSel;
+        if (!nextSel) { nextSel = nodeIter; ++nextSel; }
+        if (!nextSel) nextSel = nodeIter.parent();
         win.resetPrevTreeIter();
-        if (nextSel) {
-            win.get_tree_view().set_cursor_safe(nextSel);
-        } else {
-            // Tree will be empty after this deletion
-            win.curr_buffer()->set_text("");
-            win.window_header_update();
-            win.update_selected_node_statusbar_info();
-            win.get_text_view().mm().set_sensitive(false);
-        }
+        if (nextSel) win.get_tree_view().set_cursor_safe(nextSel);
+        else lastNode = true;
     }
 
-    // Remove from GTK tree (children already removed by prior bottom-up notifications)
-    auto gtkStore = treeStore.get_store();
-    if (gtkStore) {
-        gtkStore->erase(static_cast<CtTreeRowIter>(nodeIter));
-        ctlog::debug("BridgeObserver: removed node {} from GTK tree", nodeId);
-    }
+    // the nodes below it were removed by the notifications before this one
+    treeStore.remove_node(nodeIter);
+    if (lastNode) win.no_node_is_selected();
 
-    // Keep storage pending state consistent: remove any pending write for this
-    // node and schedule it for DB removal (covers both forward delete and
-    // undo-of-add; pending_new_db_node cancels the rm_set entry on re-add).
-    treeStore.pending_rm_db_nodes({nodeId});
+    // Remove any pending write for this node and schedule it for removal from the file (covers
+    // both a delete and the undo of an add; pending_new_db_node cancels it when it is added again).
+    win.get_ct_storage()->pending_rm_db_nodes({nodeId});
 }
 
 void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
+    ctlog::debug("BridgeObserver: node {} moved to parent {} at position {}", nodeId, newParentId, newPosition);
 
-    ctlog::debug("BridgeObserver: node {} moved to parent {} at position {}",
-                  nodeId, newParentId, newPosition);
-
-    auto& treeStore = _bridge->_pMainWin->get_tree_store();
-
-    // Snapshot expanded paths by nodeId before erasing
-    std::set<int64_t> expandedIds;
-    auto& treeView = _bridge->_pMainWin->get_tree_view();
-    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& it) {
-        if (treeView.row_expanded(treeStore.get_store()->get_path(it))) {
-            CtTreeIter ci = treeStore.to_ct_tree_iter(it);
-            if (ci) expandedIds.insert(ci.get_node_id());
-        }
-        return false;
-    });
-
-    auto nodeIter = treeStore.get_node_from_node_id(nodeId);
-    if (!nodeIter) {
-        ctlog::error("BridgeObserver: cannot move node {}, not found in GTK tree", nodeId);
+    CtMainWin& win = *_bridge->_pMainWin;
+    CtTreeStore& treeStore = win.get_tree_store();
+    CtTreeIter movedIter = treeStore.get_node_from_node_id(nodeId);
+    const auto node = _bridge->_docModel->getNodeById(nodeId);
+    if (!movedIter || !node) {
+        ctlog::error("BridgeObserver: cannot move node {}, not found", nodeId);
         return;
     }
-    auto node = _bridge->_docModel->getNodeById(nodeId);
-    if (!node) {
-        ctlog::error("BridgeObserver: cannot move node {}, not found in model", nodeId);
-        return;
-    }
+    const CtTreeIter newParentIter = newParentId > 0 ? treeStore.get_node_from_node_id(newParentId) : CtTreeIter{};
+    treeStore.move_node(movedIter, newParentIter, _positionInModel(*node));
 
-    // Save all text buffers AND anchored-widget lists from the GTK subtree BEFORE
-    // erasing it.  GTK implicitly destroys children when the parent row is erased,
-    // so we must harvest both to avoid null-buffer rows and missing widget references
-    // (e.g. CtTableRich cells showing as broken placeholders) after re-insert.
-    struct SavedNodeState {
-        CtTextBufferPtr    buffer;
-        std::list<CtAnchoredWidget*>     widgets;
-    };
-    std::unordered_map<int64_t, SavedNodeState> savedState;
-    std::function<void(const CtTreeRowIter&)> collectState;
-    collectState = [&](const CtTreeRowIter& it) {
-        CtTreeIter ci = treeStore.to_ct_tree_iter(it);
-        if (ci) {
-            SavedNodeState s;
-            s.buffer  = ci.get_node_text_buffer();
-            s.widgets = ci.get_anchored_widgets_fast('n'); // 'n' = no sort, just fetch
-            savedState[ci.get_node_id()] = std::move(s);
-        }
-        for (const auto& child : it->children())
-            collectState(child);
-    };
-    collectState(static_cast<CtTreeRowIter>(nodeIter));
-
-    // Build CtNodeData helper — restores saved buffer and widget list for the row.
-    auto makeNodeData = [&](const std::shared_ptr<CtNodeModel>& n) {
-        CtNodeData d;
-        nodeDataFromModel(*n, d);
-        auto it = savedState.find(n->getNodeId());
-        if (it != savedState.end()) {
-            d.pTextBuffer    = it->second.buffer;
-            d.anchoredWidgets = it->second.widgets;
-        } else if (d.sharedNodesMasterId <= 0) {
-            // Node was never visited — rebuild buffer+widgets from model content.
-            d.pTextBuffer = _bridge->_pMainWin->get_new_text_buffer();
-            const auto& content = n->getContent();
-            if (!content.isEmpty())
-                d.anchoredWidgets = buildBufferFromContent(content, d.pTextBuffer, _bridge->_pMainWin);
-        }
-        return d;
-    };
-
-    // Erase old position (children erased implicitly by GTK TreeStore).
-    // Reset _prevTreeIter first so the cursor-changed signal fired by the erase
-    // doesn't dereference a dangling iterator (same fix as onNodeDeleted).
-    auto gtkStore = treeStore.get_store();
-    auto& win = *_bridge->_pMainWin;
-    CtTreeIter currSel = win.curr_tree_iter();
-    if (currSel && currSel.get_node_id() == nodeId) {
-        win.resetPrevTreeIter();
-    }
-    gtkStore->erase(static_cast<CtTreeRowIter>(nodeIter));
-
-    // Determine new parent iter
-    CtTreeRowIter* newParentGtkPtr = nullptr;
-    CtTreeRowIter newParentGtkIter;
-    if (newParentId > 0) {
-        auto parentCtIter = treeStore.get_node_from_node_id(newParentId);
-        if (parentCtIter) {
-            newParentGtkIter = static_cast<CtTreeRowIter>(parentCtIter);
-            newParentGtkPtr  = &newParentGtkIter;
-        }
-    }
-
-    // Insert at correct position
-    auto modelParent = node->getParent();
-    int pos = -1;
-    if (modelParent) {
-        const auto& sibs = modelParent->getChildren();
-        for (int i = 0; i < static_cast<int>(sibs.size()); ++i) {
-            if (sibs[i]->getNodeId() == nodeId) { pos = i; break; }
-        }
-    }
-
-    CtNodeData topData = makeNodeData(node);
-    CtTreeRowIter newGtkIter;
-    if (pos == 0) {
-        auto it = newParentGtkPtr ? gtkStore->prepend((*newParentGtkPtr)->children())
-                                  : gtkStore->prepend(gtkStore->children());
-        treeStore.update_node_data(it, topData);
-        treeStore.update_node_aux_icon(it);
-        newGtkIter = it;
-    } else if (pos > 0 && modelParent) {
-        int64_t prevId = modelParent->getChildren()[pos - 1]->getNodeId();
-        CtTreeIter prevGtk = treeStore.get_node_from_node_id(prevId);
-        if (prevGtk) {
-            auto it = gtkStore->insert_after(static_cast<CtTreeRowIter>(prevGtk));
-            treeStore.update_node_data(it, topData);
-            treeStore.update_node_aux_icon(it);
-            newGtkIter = it;
-        } else {
-            newGtkIter = treeStore.append_node(&topData, newParentGtkPtr);
-        }
-    } else {
-        newGtkIter = treeStore.append_node(&topData, newParentGtkPtr);
-    }
-
-    // Recursively rebuild children from model (buffers restored from savedBuffers)
-    std::function<void(int64_t, CtTreeRowIter*)> rebuildChildren;
-    rebuildChildren = [&](int64_t pid, CtTreeRowIter* parentGtk) {
-        auto pn = _bridge->_docModel->getNodeById(pid);
-        if (!pn) return;
-        for (const auto& child : pn->getChildren()) {
-            CtNodeData cd = makeNodeData(child);
-            auto childCtIter = treeStore.append_node(&cd, parentGtk);
-            auto childGtk = static_cast<CtTreeRowIter>(childCtIter);
-            rebuildChildren(child->getNodeId(), &childGtk);
-        }
-    };
-    auto newGtkIterForChildren = newGtkIter;
-    rebuildChildren(nodeId, &newGtkIterForChildren);
-
-    // Mark the moved node for DB hierarchy update — without this, the DB still
-    // records the old father_id and _remove_db_node_with_children will cascade-
-    // delete this node if the old parent is later removed.
-    treeStore.to_ct_tree_iter(newGtkIter).pending_edit_db_node_hier();
+    // Without this the file still has the old parent, and removing that one later would
+    // remove this node too
+    movedIter.pending_edit_db_node_hier();
 
     // A move across the boundary of a password protected area changes whether
     // each node in the subtree owns rows of its own, so the whole subtree has
     // to be re-marked, not just the node that moved.
-    {
-        CtProtectedAreas& areas = win.get_protected_areas();
-        if (areas.has_any()) {
-            CtTreeIter movedIter = treeStore.to_ct_tree_iter(newGtkIter);
-            const bool nowInsideArea = 0 != areas.enclosing_area_id(movedIter) and
-                                       not areas.is_protected_root(movedIter.get_node_id());
-            std::vector<int64_t> subtreeIds;
-            std::function<void(CtTreeIter)> f_collect;
-            f_collect = [&](CtTreeIter iter) {
-                while (iter) {
-                    subtreeIds.push_back(iter.get_node_id());
-                    f_collect(iter.first_child());
-                    ++iter;
-                }
-            };
-            f_collect(movedIter.first_child());
-            if (nowInsideArea) {
-                // from now on these live in the blob, so their rows must go
-                subtreeIds.push_back(movedIter.get_node_id());
-                treeStore.pending_rm_db_nodes(subtreeIds);
-                areas.hide_timeline_content_of(movedIter);
-            }
-            else {
-                // back out in the open: they need rows of their own again
-                for (const int64_t subtreeNodeId : subtreeIds) {
-                    CtTreeIter subtreeIter = treeStore.get_node_from_node_id(subtreeNodeId);
-                    if (subtreeIter) subtreeIter.pending_new_db_node();
-                }
+    CtProtectedAreas& areas = win.get_protected_areas();
+    if (areas.has_any()) {
+        std::vector<int64_t> subtreeIds = movedIter.get_children_node_ids();
+        if (0 != areas.enclosing_area_id(movedIter) and not areas.is_protected_root(nodeId)) {
+            // from now on these live in the blob, so their rows must go
+            subtreeIds.push_back(nodeId);
+            win.get_ct_storage()->pending_rm_db_nodes(subtreeIds);
+            areas.hide_timeline_content_of(movedIter);
+        }
+        else {
+            // back out in the open: they need rows of their own again
+            for (const int64_t subtreeNodeId : subtreeIds) {
+                CtTreeIter subtreeIter = treeStore.get_node_from_node_id(subtreeNodeId);
+                if (subtreeIter) subtreeIter.pending_new_db_node();
             }
         }
     }
 
-    // Re-apply expansion state
-    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& it) {
-        CtTreeIter ci = treeStore.to_ct_tree_iter(it);
-        if (ci && expandedIds.count(ci.get_node_id())) {
-            treeView.expand_row(treeStore.get_store()->get_path(it), false);
-        }
-        return false;
-    });
-
-    // Fix sequences at both old parent (newParentId is already the new one)
-    treeStore.nodes_sequences_fix(CtTreeRowIter(), true);
-
-    // Keep the moved node selected
-    CtTreeIter movedIter = treeStore.get_node_from_node_id(nodeId);
-    if (movedIter) {
-        treeView.set_cursor_safe(movedIter);
-    }
-
-    _bridge->_pMainWin->update_window_save_needed();
-    ctlog::debug("BridgeObserver: moved node {} to parent {} at position {}",
-                  nodeId, newParentId, pos);
+    treeStore.nodes_sequences_fix(CtTreeIter{}, true/*process_children*/);
+    win.get_tree_view().set_cursor_safe(movedIter);
+    win.update_window_save_needed();
 }
 
 void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-    ctlog::debug("BridgeObserver: tree structure changed — full rebuild");
+    ctlog::debug("BridgeObserver: tree structure changed");
 
-    auto& win       = *_bridge->_pMainWin;
-    auto& treeStore  = win.get_tree_store();
-    auto& treeView   = win.get_tree_view();
-    auto  gtkStore   = treeStore.get_store();
-
-    // Snapshot expanded node ids and currently selected node
-    std::set<int64_t> expandedIds;
-    int64_t selectedId = -1;
-    {
-        CtTreeIter sel = win.curr_tree_iter();
-        if (sel) selectedId = sel.get_node_id();
-    }
-    gtkStore->foreach_iter([&](const CtTreeRowIter& it) {
-        if (treeView.row_expanded(gtkStore->get_path(it))) {
-            CtTreeIter ci = treeStore.to_ct_tree_iter(it);
-            if (ci) expandedIds.insert(ci.get_node_id());
-        }
-        return false;
-    });
-
-    // Clear GTK tree
-    win.resetPrevTreeIter();
-    gtkStore->clear();
-
-    // Rebuild from model depth-first
-    std::function<void(const std::shared_ptr<CtNodeModel>&, CtTreeRowIter*)> rebuild;
-    rebuild = [&](const std::shared_ptr<CtNodeModel>& node, CtTreeRowIter* parentGtk) {
-        CtNodeData d;
-        d.nodeId              = node->getNodeId();
-        d.sharedNodesMasterId = node->getSharedMasterId();
-        d.sequence            = node->getSequence();
-        d.name                = node->getName();
-        d.syntax              = node->getSyntax();
-        d.tags                = node->getTags();
-        d.isReadOnly          = node->isReadOnly();
-        d.isBold              = node->isBold();
-        d.isItalic            = node->isItalic();
-        d.isUnderline         = node->isUnderline();
-        d.isStrikethrough     = node->isStrikethrough();
-        d.customIconId        = node->getCustomIconId();
-        d.foregroundRgb24     = node->getForegroundRgb24();
-        d.excludeMeFromSearch       = node->isExcludedFromSearch();
-        d.excludeChildrenFromSearch = node->areChildrenExcludedFromSearch();
-        d.lineWrap            = node->isLineWrap();
-        d.hideMeFromAgent       = node->isHiddenFromAgent();
-        d.hideChildrenFromAgent = node->areChildrenHiddenFromAgent();
-        d.tsCreation          = node->getCreationTime();
-        d.tsLastSave          = node->getLastSaveTime();
-        auto gtkIter = treeStore.append_node(&d, parentGtk);
-        auto gtkIterForChildren = static_cast<CtTreeRowIter>(gtkIter);
-        for (const auto& child : node->getChildren()) {
-            rebuild(child, &gtkIterForChildren);
+    // The nodes are the same ones, in other places
+    CtMainWin& win = *_bridge->_pMainWin;
+    CtTreeStore& treeStore = win.get_tree_store();
+    std::function<void(const CtNodeModel&, const CtTreeIter&)> f_place;
+    f_place = [&](const CtNodeModel& parent, const CtTreeIter& parentIter) {
+        int position{0};
+        for (const auto& child : parent.getChildren()) {
+            CtTreeIter childIter = treeStore.get_node_from_node_id(child->getNodeId());
+            if (!childIter) {
+                ctlog::error("BridgeObserver: node {} not found in the tree", child->getNodeId());
+                continue;
+            }
+            if (childIter.parent() != parentIter or childIter.get_position() != position) {
+                treeStore.move_node(childIter, parentIter, position);
+                childIter.pending_edit_db_node_hier();
+            }
+            ++position;
+            f_place(*child, childIter);
         }
     };
-
-    auto root = _bridge->_docModel->getRootNode();
-    if (root) {
-        for (const auto& child : root->getChildren()) {
-            rebuild(child, nullptr);
-        }
-    }
-
-    // Re-apply expansion
-    gtkStore->foreach_iter([&](const CtTreeRowIter& it) {
-        CtTreeIter ci = treeStore.to_ct_tree_iter(it);
-        if (ci && expandedIds.count(ci.get_node_id())) {
-            treeView.expand_row(gtkStore->get_path(it), false);
-        }
-        return false;
-    });
-
-    // Restore selection
-    if (selectedId >= 0) {
-        CtTreeIter sel = treeStore.get_node_from_node_id(selectedId);
-        if (sel) treeView.set_cursor_safe(sel);
-    }
-
+    if (const auto root = _bridge->_docModel->getRootNode()) f_place(*root, CtTreeIter{});
+    treeStore.nodes_sequences_fix(CtTreeIter{}, true/*process_children*/);
     win.update_window_save_needed();
 }
 
 void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
-        int64_t nodeId, const CtNodeProps& oldProps, const CtNodeProps& newProps)
+        int64_t nodeId, const CtNodeProps& /*oldProps*/, const CtNodeProps& newProps)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-
-    auto& win       = *_bridge->_pMainWin;
-    auto& treeStore  = win.get_tree_store();
+    CtMainWin& win = *_bridge->_pMainWin;
+    CtTreeStore& treeStore = win.get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        ctlog::error("BridgeObserver::onNodePropertiesChanged: node {} not in GTK tree", nodeId);
+        ctlog::error("BridgeObserver::onNodePropertiesChanged: node {} not in the tree", nodeId);
         return;
     }
+    treeStore.update_node_props(treeIter, newProps);
 
-    bool prevUA = win.user_active();
-    win.user_active() = false;
-    struct UAGuard { bool& ref; bool prev; ~UAGuard() { ref = prev; } } ua{win.user_active(), prevUA};
-
-    // Update all GTK columns from newProps
-    const auto& cols = treeStore.get_columns();
-    auto gtkIter = static_cast<CtTreeRowIter>(treeIter);
-    gtkIter->set_value(cols.colNodeName, newProps.name);
-    gtkIter->set_value(cols.colSyntaxHighlighting, newProps.syntax);
-    gtkIter->set_value(cols.colNodeTags, newProps.tags);
-    gtkIter->set_value(cols.colNodeIsReadOnly, newProps.isReadOnly);
-    gtkIter->set_value(cols.colNodeIsExcludedFromSearch, newProps.excludeMeFromSearch);
-    gtkIter->set_value(cols.colNodeChildrenAreExcludedFromSearch, newProps.excludeChildrenFromSearch);
-    gtkIter->set_value(cols.colNodeLineWrap, newProps.lineWrap);
-    gtkIter->set_value(cols.colNodeIsHiddenFromAgent, newProps.hideMeFromAgent);
-    gtkIter->set_value(cols.colNodeChildrenAreHiddenFromAgent, newProps.hideChildrenFromAgent);
-    gtkIter->set_value(cols.colCustomIconId, static_cast<uint16_t>(newProps.customIconId));
-    gtkIter->set_value(cols.colForeground, newProps.foregroundRgb24);
-    gtkIter->set_value(cols.colWeight,
-        CtTreeIter::get_pango_weight_from_is_bold(newProps.isBold));
-    gtkIter->set_value(cols.colStyle,
-        newProps.isItalic ? Pango::Style::STYLE_ITALIC : Pango::Style::STYLE_NORMAL);
-    gtkIter->set_value(cols.colUnderline,
-        newProps.isUnderline ? Pango::Underline::UNDERLINE_SINGLE : Pango::Underline::UNDERLINE_NONE);
-    gtkIter->set_value(cols.colStrikethrough, newProps.isStrikethrough);
-    gtkIter->set_value(cols.colTsCreation, newProps.tsCreation);
-    gtkIter->set_value(cols.colTsLastSave, newProps.tsLastSave);
-
-    // Syntax change: rebuild buffer
-    if (oldProps.syntax != newProps.syntax) {
-        win.switch_buffer_text_source(
-            treeIter.get_node_text_buffer(), treeIter,
-            newProps.syntax, oldProps.syntax);
-    }
-
-    // Refresh main icon when syntax or custom icon changed
-    if (oldProps.syntax != newProps.syntax || oldProps.customIconId != newProps.customIconId) {
-        treeStore.update_node_icon(treeIter);
-    }
-
-    // Update aux icon (read-only, custom icon, etc.)
-    treeStore.update_node_aux_icon(treeIter);
-
-    // If this is the currently-displayed node, refresh header/statusbar/textview
-    CtTreeIter currIter = win.curr_tree_iter();
+    const CtTreeIter currIter = win.curr_tree_iter();
     if (currIter && currIter.get_node_id() == nodeId) {
-        win.window_header_update();
-        win.window_header_update_lock_icon(newProps.isReadOnly);
-        win.window_header_update_ghost_icon(
-            newProps.excludeMeFromSearch || newProps.excludeChildrenFromSearch);
         win.update_selected_node_statusbar_info();
-        win.get_text_view().mm().set_editable(!newProps.isReadOnly);
-        win.get_text_view().mm().set_wrap_mode(newProps.lineWrap ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
+        win.get_text_view().set_line_wrap(newProps.lineWrap);
     }
-
-    // Refresh bookmark menu if this node is bookmarked
-    if (treeStore.is_node_bookmarked(nodeId)) {
-        win.menu_set_bookmark_menu_items();
-    }
-
-    treeIter.pending_edit_db_node_prop();
-    win.update_window_save_needed(CtSaveNeededUpdType::npro);
+    win.update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &treeIter);
 }
 
 void CtCommandBridge::BridgeObserver::onNodeDrawingChanged(int64_t nodeId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-    auto* overlay = _bridge->_pMainWin->get_drawing_overlay();
-    if (overlay) {
-        overlay->refresh();
-    }
+    _bridge->_pMainWin->drawings_changed();
     if (_bridge->_currentOp == BridgeOp::Replay) return;
-    auto& treeStore = _bridge->_pMainWin->get_tree_store();
-    CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
+    CtTreeIter treeIter = _bridge->_pMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (treeIter) {
-        auto nodeModel = _bridge->_docModel->getNodeById(nodeId);
-        if (nodeModel) {
+        if (const auto nodeModel = _bridge->_docModel->getNodeById(nodeId)) {
             treeIter.set_drawing_canvases(nodeModel->getDrawingCanvases());
         }
         treeIter.pending_edit_db_node_buff();
-        _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::None,
-                                                       false/*new_machine_state*/,
-                                                       &treeIter);
+        _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, false/*new_machine_state*/, &treeIter);
     }
 }
 
@@ -3107,13 +1550,13 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, Timeli
     entry.useDay = _pMainWin->get_ct_config()->timelineUseDay;
     entry.actionDescription = desc;
     entry.actionType = cmd->getActionType();
-    entry.regionOffset = cmd->getRegionOffset();
+    entry.regionOffset = CtFileOffset{cmd->getRegionOffset()};
     entry.regionLength = cmd->getRegionLength();
     entry.canvasIdx = cmd->getCanvasIndex();
 
     // The node's name and path, so that the entry still names the node once it is deleted
     if (CtTreeIter nodeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId)) {
-        entry.nodeName = nodeIter.get_node_name().raw();
+        entry.nodeName = nodeIter.get_node_name();
         entry.nodePath = CtMiscUtil::get_node_hierarchical_name(nodeIter, " / ", false/*for_filename*/);
     }
     else if (not nameBefore.empty()) {
@@ -3133,14 +1576,10 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, Timeli
     if (isUndo) entry.deltaData = CtDeltaEngine::markUndone(entry.deltaData);
 
     // Capture cursor/scroll
-    auto rBuffer = _pMainWin->curr_buffer();
-    if (rBuffer) {
-        entry.cursorPos = rBuffer->get_insert()->get_iter().get_offset();
+    if (const CtTextBufferPtr buffer = _pMainWin->curr_buffer()) {
+        entry.cursorPos = buffer->to_file_offset(buffer->property_cursor_position());
     }
-    auto vAdj = _pMainWin->getScrolledwindowText().get_vadjustment();
-    if (vAdj) {
-        entry.scrollPos = static_cast<int>(vAdj->get_value());
-    }
+    entry.scrollPos = static_cast<int>(_scrollPos());
 
     panel->add_entry(entry);
 }

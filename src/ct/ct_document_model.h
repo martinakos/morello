@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <map>
 #include <memory>
 #include <vector>
 #include <set>
@@ -241,6 +242,9 @@ public:
     bool removeNode(int64_t nodeId);
     bool removeNodeWithChildren(int64_t nodeId);   // recursive, notifies bottom-up
     bool moveNode(int64_t nodeId, int64_t newParentId, int newPosition);
+    // The children of each parent in another order. A list must have the same nodes
+    using ChildrenOrder = std::map<int64_t, std::vector<int64_t>>;
+    void setChildrenOrder(const ChildrenOrder& order);
 
     // Property and content mutations (called by node commands)
     bool updateNodeProperties(int64_t nodeId, const CtNodeProps& p);

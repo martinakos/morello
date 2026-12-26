@@ -46,3 +46,12 @@ morello_tests(run_tests_shared
   tests_image.cpp
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
+
+# With the window of the program
+morello_tests(run_tests_gui
+  tests_gui_main.cpp
+  tests_read_write.cpp
+  tests_protected_area.cpp
+  tests_command_undo_redo.cpp
+)
+target_link_libraries(run_tests_gui PRIVATE morello_shared Qt6::Test)

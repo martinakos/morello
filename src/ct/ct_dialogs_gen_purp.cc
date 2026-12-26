@@ -1,9 +1,8 @@
 /*
  * ct_dialogs_gen_purp.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,663 +21,275 @@
  */
 
 #include "ct_dialogs.h"
+#include "ct_config.h"
+#include "ct_icons.h"
 #include "ct_main_win.h"
+#include "ct_logging.h"
+#include "ct_misc_utils.h"
+#include <QCheckBox>
+#include <QColorDialog>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFileDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QVBoxLayout>
 
 namespace {
 
-int _run_native_dialog_blocking(Gtk::NativeDialog& dialog)
+bool noGuiFlag{false};
+
+int show_message(const QMessageBox::Icon icon, const CtString& title, const CtString& message, QWidget& parent,
+                 const QMessageBox::StandardButtons buttons, const QMessageBox::StandardButton defaultButton)
 {
-    int response = GTK_RESPONSE_NONE;
-    bool response_received = false;
-    auto loop = Glib::MainLoop::create(false);
-    dialog.signal_response().connect([&](int resp) {
-        response = resp;
-        response_received = true;
-        dialog.hide();
-        if (loop->is_running()) {
-            loop->quit();
-        }
+    QMessageBox box{icon, title, QString{}, buttons, &parent};
+    box.setTextFormat(Qt::PlainText);
+    box.setText(message);
+    box.setTextInteractionFlags(Qt::TextSelectableByMouse);
+    box.setDefaultButton(defaultButton);
+    return box.exec();
+}
+
+} // namespace
+
+void CtDialogs::set_no_gui(const bool noGui) { noGuiFlag = noGui; }
+bool CtDialogs::get_no_gui() { return noGuiFlag; }
+
+bool CtDialogs::question_dialog(const CtString& message, QWidget& parent)
+{
+    if (noGuiFlag) {
+        ctlog::warn("question, answered no: {}", message);
+        return false;
+    }
+    return QMessageBox::Yes == show_message(QMessageBox::Question, _("Question"), message, parent,
+                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+}
+
+void CtDialogs::info_dialog(const CtString& message, QWidget& parent)
+{
+    if (noGuiFlag) ctlog::info("{}", message);
+    else (void)show_message(QMessageBox::Information, _("Info"), message, parent, QMessageBox::Ok, QMessageBox::Ok);
+}
+
+void CtDialogs::warning_dialog(const CtString& message, QWidget& parent)
+{
+    if (noGuiFlag) ctlog::warn("{}", message);
+    else (void)show_message(QMessageBox::Warning, _("Warning"), message, parent, QMessageBox::Ok, QMessageBox::Ok);
+}
+
+void CtDialogs::error_dialog(const CtString& message, QWidget& parent)
+{
+    if (noGuiFlag) ctlog::error("{}", message);
+    else (void)show_message(QMessageBox::Critical, _("Error"), message, parent, QMessageBox::Ok, QMessageBox::Ok);
+}
+
+CtYesNoCancel CtDialogs::exit_save_dialog(QWidget& parent)
+{
+    if (noGuiFlag) return CtYesNoCancel::Cancel;
+    switch (show_message(QMessageBox::Warning, _("Warning"),
+                         CtString{_("The Current Document was Updated.")} + "\n\n" + _("Do you want to Save the Changes?"),
+                         parent, QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save)) {
+        case QMessageBox::Save:    return CtYesNoCancel::Yes;
+        case QMessageBox::Discard: return CtYesNoCancel::No;
+        default:                   return CtYesNoCancel::Cancel;
+    }
+}
+
+CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, QWidget& parent)
+{
+    if (noGuiFlag) return {};
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(CtString{str::format(_("Enter Password for '%s'"), nodeName)});
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pEntry = new QLineEdit;
+    pEntry->setEchoMode(QLineEdit::Password);
+    pEntry->setMinimumWidth(350);
+    auto pCheckShow = new QCheckBox{_("Show Password")};
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
+    pLayout->addWidget(pEntry);
+    pLayout->addWidget(pCheckShow);
+    pLayout->addWidget(pButtons);
+    QObject::connect(pCheckShow, &QCheckBox::toggled, pEntry, [pEntry](const bool on) { pEntry->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password); });
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    pEntry->setFocus();
+    return QDialog::Accepted == dialog.exec() ? CtString{pEntry->text()} : CtString{};
+}
+
+CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& parent)
+{
+    if (noGuiFlag) return {};
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(CtString{str::format(_("Password Protect '%s'"), nodeName)});
+    dialog.setMinimumWidth(400);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pEntry1 = new QLineEdit;
+    pEntry1->setEchoMode(QLineEdit::Password);
+    pEntry1->setPlaceholderText(_("Password"));
+    auto pEntry2 = new QLineEdit;
+    pEntry2->setEchoMode(QLineEdit::Password);
+    pEntry2->setPlaceholderText(_("Repeat Password"));
+    auto pCheckShow = new QCheckBox{_("Show Password")};
+    auto pWarning = new QLabel{CtString{"<b>"} + _("This node and all its subnodes will be encrypted in the document.") + "</b><br>" +
+                               _("If you lose this password the content cannot be recovered.")};
+    pWarning->setWordWrap(true);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
+    for (QWidget* pWidget : std::initializer_list<QWidget*>{pEntry1, pEntry2, pCheckShow, pWarning, pButtons}) pLayout->addWidget(pWidget);
+    QObject::connect(pCheckShow, &QCheckBox::toggled, &dialog, [pEntry1, pEntry2](const bool on) {
+        for (QLineEdit* pEntry : {pEntry1, pEntry2}) pEntry->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
     });
-    dialog.show();
-    if (not response_received) {
-        loop->run();
-    }
-    return response;
-}
-
-}
-
-CtDialogTextEntry::CtDialogTextEntry(const CtString& title,
-                                     const bool forPassword,
-                                     Gtk::Window* pParentWin)
-{
-    set_title(title);
-    set_transient_for(*pParentWin);
-    property_destroy_with_parent() = true;
-    set_modal();
-
-    (void)CtMiscUtil::dialog_add_button(this, _("Cancel"), Gtk::RESPONSE_CANCEL, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(this, _("OK"), Gtk::RESPONSE_OK, "ct_done", true/*isDefault*/);
-    _entry.set_icon_from_gicon(Gio::ThemedIcon::create("ct_clear"), Gtk::ENTRY_ICON_SECONDARY);
-    _entry.set_size_request(350, -1);
-    if (forPassword) {
-        _entry.set_visibility(false);
-    }
-    get_content_area()->pack_start(_entry, true, true, 0);
-    if (forPassword) {
-        _checkbuttonShow.set_label(_("Show Password"));
-        _checkbuttonShow.signal_toggled().connect([this](){
-            _entry.set_visibility(_checkbuttonShow.get_active());
-        });
-        get_content_area()->pack_start(_checkbuttonShow, false, false, 0);
-    }
-    _entry.signal_key_press_event().connect(ct_mem_fun(*this, &CtDialogTextEntry::_on_entry_key_press_event), false/*call me before other*/);
-    _entry.signal_icon_press().connect(ct_mem_fun(*this, &CtDialogTextEntry::_on_entry_icon_press));
-    get_content_area()->show_all();
-}
-
-bool CtDialogTextEntry::_on_entry_key_press_event(GdkEventKey* pEventKey)
-{
-    if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
-        Gtk::Button* pButton = static_cast<Gtk::Button*>(get_widget_for_response(Gtk::RESPONSE_OK));
-        pButton->grab_focus();
-        pButton->clicked();
-        return true;
-    }
-    if (GDK_KEY_Escape == pEventKey->keyval) {
-        Gtk::Button* pButton = static_cast<Gtk::Button*>(get_widget_for_response(Gtk::RESPONSE_CANCEL));
-        pButton->grab_focus();
-        pButton->clicked();
-        return true;
-    }
-    return false;
-}
-
-CtTreeRowIter CtDialogs::choose_item_dialog(Gtk::Window& parent,
-                                            const CtString& title,
-                                            Glib::RefPtr<CtChooseDialogListStore> pModel,
-                                            const char* single_column_name/*= nullptr*/,
-                                            const std::string& pathToSelect/*= "0"*/,
-                                            std::optional<std::pair<int,int>> use_size/*= std::nullopt*/,
-                                            const bool column_is_colour/*= false*/)
-{
-    Gtk::Dialog dialog{title,
-                       parent,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    dialog.set_transient_for(parent);
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    int use_width, use_height;
-    if (use_size.has_value()) { use_width = use_size.value().first; use_height = use_size.value().second; }
-    else { parent.get_size(use_width, use_height); use_width = 200; }
-    dialog.set_default_size(use_width, use_height);
-    auto pScrolledwindow = Gtk::manage(new Gtk::ScrolledWindow{});
-    pScrolledwindow->set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-    auto pElementsTreeview = Gtk::manage(new Gtk::TreeView{pModel});
-    pElementsTreeview->set_headers_visible(false);
-    const auto treePathToSelect = Gtk::TreePath{pathToSelect};
-    pElementsTreeview->get_selection()->select(treePathToSelect);
-    pElementsTreeview->signal_row_activated().connect([&](const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*) {
-        if (CtTreeRowIter iter = pElementsTreeview->get_selection()->get_selected()) {
-            static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_ACCEPT))->clicked();
-        }
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, [&]() {
+        if (pEntry1->text().isEmpty()) error_dialog(_("The Password Fields Must be Filled."), dialog);
+        else if (pEntry1->text() != pEntry2->text()) error_dialog(_("The Two Inserted Passwords Do Not Match."), dialog);
+        else dialog.accept();
     });
-    Gtk::CellRendererPixbuf pixbuf_renderer;
-    if (nullptr == single_column_name) {
-        pixbuf_renderer.property_stock_size() = Gtk::BuiltinIconSize::ICON_SIZE_LARGE_TOOLBAR;
-        const int col_num = pElementsTreeview->append_column("", pixbuf_renderer) - 1;
-        pElementsTreeview->get_column(col_num)->add_attribute(pixbuf_renderer, "icon-name", pModel->columns.stock_id);
-        pElementsTreeview->append_column("", pModel->columns.desc);
-        pElementsTreeview->set_search_column(2);
-    } else {
-        const int col_num = pElementsTreeview->append_column(single_column_name, pModel->columns.desc) - 1;
-        if (column_is_colour) {
-            Gtk::TreeViewColumn* pTVCol = pElementsTreeview->get_column(col_num);
-            std::vector<Gtk::CellRenderer*> cellRenderers = pTVCol->get_cells();
-            if (cellRenderers.size() > 0) {
-                auto pCellRendererText = dynamic_cast<Gtk::CellRendererText*>(cellRenderers.front());
-                if (pCellRendererText) {
-                    pTVCol->add_attribute(pCellRendererText->property_foreground(), pModel->columns.desc);
-                }
-            }
-        }
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    pEntry1->setFocus();
+    return QDialog::Accepted == dialog.exec() ? CtString{pEntry1->text()} : CtString{};
+}
+
+bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout)
+{
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog};
+    pLayout->addWidget(pButtons);
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    return not noGuiFlag and QDialog::Accepted == dialog.exec();
+}
+
+std::optional<size_t> CtDialogs::choose_item_dialog(QWidget& parent,
+                                                    const CtString& title,
+                                                    const std::vector<CtChooseItem>& items,
+                                                    const size_t selected,
+                                                    const bool as_grid)
+{
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(title);
+    dialog.resize(as_grid ? 460 : 400, 480);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pList = new QListWidget;
+    if (as_grid) {
+        pList->setViewMode(QListView::IconMode);
+        pList->setMovement(QListView::Static);
+        pList->setResizeMode(QListView::Adjust);
+        pList->setIconSize(QSize{32, 32});
+        pList->setGridSize(QSize{44, 44});
     }
-    pScrolledwindow->add(*pElementsTreeview);
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->pack_start(*pScrolledwindow);
-    pContentArea->show_all();
-    pElementsTreeview->grab_focus();
-    pElementsTreeview->scroll_to_row(treePathToSelect, 0.5);
-    return Gtk::RESPONSE_ACCEPT == dialog.run() ? pElementsTreeview->get_selection()->get_selected() : CtTreeRowIter{};
-}
-
-CtString CtDialogs::img_n_entry_dialog(Gtk::Window& parent,
-                                            const CtString& title,
-                                            const CtString& entry_content,
-                                            const char* img_stock,
-                                            const CtString& timestampFormat,
-                                            int64_t tsCreation,
-                                            int64_t tsLastSave)
-{
-    Gtk::Dialog dialog{title,
-                       parent,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.set_default_size(300, -1);
-    Gtk::Image image;
-    image.set_from_icon_name(img_stock, Gtk::ICON_SIZE_BUTTON);
-    Gtk::Entry entry;
-    entry.set_text(entry_content);
-    Gtk::Box hbox{Gtk::ORIENTATION_HORIZONTAL, 5/*spacing*/};
-    hbox.pack_start(image, false, false);
-    hbox.pack_start(entry);
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->pack_start(hbox);
-    append_widget_timestamps(*pContentArea, tsCreation, tsLastSave, timestampFormat);
-    pContentArea->show_all();
-    entry.grab_focus();
-    entry.signal_activate().connect([&](){ if (not entry.get_text().empty()) dialog.response(Gtk::RESPONSE_ACCEPT); });
-    return Gtk::RESPONSE_ACCEPT == dialog.run() ? str::trim(entry.get_text()) : "";
-}
-
-std::time_t CtDialogs::date_select_dialog(Gtk::Window& parent,
-                                          const CtString& title,
-                                          const std::time_t& curr_time)
-{
-    Gtk::Dialog dialog{title,
-                       parent,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    dialog.set_transient_for(parent);
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    std::tm struct_time = *std::localtime(&curr_time);
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    Gtk::Calendar calendar;
-    calendar.select_month((unsigned)(struct_time.tm_mon), (unsigned)(struct_time.tm_year + 1900));
-    calendar.select_day((unsigned)struct_time.tm_mday);
-    Glib::RefPtr<Gtk::Adjustment> rAdj_h = Gtk::Adjustment::create(struct_time.tm_hour, 0, 23, 1);
-    Gtk::SpinButton spinbutton_h{rAdj_h};
-    spinbutton_h.set_value(struct_time.tm_hour);
-    Glib::RefPtr<Gtk::Adjustment> rAdj_m = Gtk::Adjustment::create(struct_time.tm_min, 0, 59, 1);
-    Gtk::SpinButton spinbutton_m{rAdj_m};
-    spinbutton_m.set_value(struct_time.tm_min);
-    Gtk::Box hbox{Gtk::ORIENTATION_HORIZONTAL};
-    hbox.pack_start(spinbutton_h);
-    hbox.pack_start(spinbutton_m);
-    pContentArea->pack_start(calendar);
-    pContentArea->pack_start(hbox);
-    pContentArea->show_all();
-    if (dialog.run() != Gtk::RESPONSE_ACCEPT) return 0;
-    unsigned new_year, new_month, new_day;
-    calendar.get_date(new_year, new_month, new_day);
-    std::tm tmtime = {};
-    tmtime.tm_year = (int)new_year - 1900;
-    tmtime.tm_mon = (int)(new_month);
-    tmtime.tm_mday = (int)new_day;
-    tmtime.tm_hour = spinbutton_h.get_value_as_int();
-    tmtime.tm_min = spinbutton_m.get_value_as_int();
-    std::time_t new_time = std::mktime(&tmtime);
-    return new_time;
+    for (const CtChooseItem& item : items) {
+        auto pItem = new QListWidgetItem{item.text, pList};
+        if (not item.icon.empty()) pItem->setIcon(CtIcons::icon(item.icon));
+    }
+    pList->setCurrentRow(static_cast<int>(std::min(selected, items.empty() ? 0u : items.size() - 1u)));
+    QObject::connect(pList, &QListWidget::itemActivated, &dialog, &QDialog::accept);
+    pLayout->addWidget(pList);
+    if (not run_ok_cancel(dialog, pLayout) or pList->currentRow() < 0) return std::nullopt;
+    return static_cast<size_t>(pList->currentRow());
 }
 
 CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
                                                         const CtString& title,
                                                         CtString& ret_colour,
-                                                        bool allow_remove_colour)
+                                                        const bool allow_remove_colour)
 {
-    Gtk::ColorChooserDialog dialog{title};
-    dialog.set_transient_for(*pCtMainWin);
-    dialog.set_modal(true);
-    dialog.property_destroy_with_parent() = true;
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    // The ColorChooserDialog adds Cancel and Select Color buttons internally using plain text
-    // (no stock image), so we must explicitly set images and force them to show
-    if (auto* pBtnCancel = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_CANCEL))) {
-        pBtnCancel->set_image(*pCtMainWin->new_managed_image_from_stock("ct_close", Gtk::ICON_SIZE_BUTTON));
-        pBtnCancel->set_always_show_image(true);
+    if (noGuiFlag) return CtPickDlgState::CANCEL;
+    auto& userPalette = pCtMainWin->get_ct_config()->coloursUserPalette;
+    int customIdx{0};
+    for (const CtColor& color : userPalette) {
+        if (customIdx >= QColorDialog::customCount()) break;
+        QColorDialog::setCustomColor(customIdx++, to_qcolor(color.to_string()));
     }
-    if (auto* pBtnOk = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK))) {
-        pBtnOk->set_image(*pCtMainWin->new_managed_image_from_stock("ct_painting", Gtk::ICON_SIZE_BUTTON));
-        pBtnOk->set_always_show_image(true);
-    }
+    QColorDialog dialog{to_qcolor(ret_colour), pCtMainWin};
+    dialog.setWindowTitle(title);
+    dialog.setOption(QColorDialog::DontUseNativeDialog);
+    bool remove{false};
     if (allow_remove_colour) {
-        Gtk::Button* pBtnRemove = dialog.add_button(_("Remove"), Gtk::RESPONSE_NONE);
-        pBtnRemove->set_image(*pCtMainWin->new_managed_image_from_stock("ct_remove", Gtk::ICON_SIZE_BUTTON));
-        pBtnRemove->set_always_show_image(true);
-    }
-    // from gtk3 branch gtk-3-24 file gtk/gtk/gtkcolorchooserwidget.c function add_default_palette
-    const char* default_colors[45]{
-        "#99c1f1", "#62a0ea", "#3584e4", "#1c71d8", "#1a5fb4", /* Blue */
-        "#8ff0a4", "#57e389", "#33d17a", "#2ec27e", "#26a269", /* Green */
-        "#f9f06b", "#f8e45c", "#f6d32d", "#f5c211", "#e5a50a", /* Yellow */
-        "#ffbe6f", "#ffa348", "#ff7800", "#e66100", "#c64600", /* Orange */
-        "#f66151", "#ed333b", "#e01b24", "#c01c28", "#a51d2d", /* Red */
-        "#dc8add", "#c061cb", "#9141ac", "#813d9c", "#613583", /* Purple */
-        "#cdab8f", "#b5835a", "#986a44", "#865e3c", "#63452c", /* Brown */
-        "#ffffff", "#f6f5f4", "#deddda", "#c0bfbc", "#9a9996", /* Light */
-        "#77767b", "#5e5c64", "#3d3846", "#241f31", "#000000"};/* Dark */
-    std::vector<CtColor> default_colours;
-    auto& coloursUserPalette = pCtMainWin->get_ct_config()->coloursUserPalette;
-    auto f_add_palette = [&](){
-        default_colours.clear();
-        std::vector<CtColor> palette_colours;
-        size_t column_idx{0u};
-        for (int i = 0; i < 45; ++i) {
-            const CtColor curr_colour{default_colors[i]};
-            default_colours.push_back(curr_colour);
-            palette_colours.push_back(curr_colour);
-            if (coloursUserPalette.size() > 0u) {
-                if (4 == i % 5) {
-                    if (coloursUserPalette.size() > column_idx) palette_colours.push_back(*coloursUserPalette.at(column_idx));
-                    else palette_colours.push_back(CtColor{});
-                    if (coloursUserPalette.size() > 9u) {
-                        if (coloursUserPalette.size() > (9+column_idx)) palette_colours.push_back(*coloursUserPalette.at(9+column_idx));
-                        else palette_colours.push_back(CtColor{});
-                    }
-                    ++column_idx;
-                }
-            }
-        }
-        dialog.add_palette(Gtk::Orientation::ORIENTATION_VERTICAL, 5 + (coloursUserPalette.size() + 8)/9, palette_colours);
-    };
-    f_add_palette();
-    dialog.set_rgba(CtColor{ret_colour});
-
-    auto on_key_press_dialog = [&](GdkEventKey* pEventKey)->bool{
-        if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
-            Gtk::Button* pButton = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK));
-            pButton->grab_focus();
-            pButton->clicked();
-            return true;
-        }
-        return false;
-    };
-    dialog.signal_key_press_event().connect(on_key_press_dialog, false/*call me before other*/);
-
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    std::vector<Gtk::Widget*> content_children = pContentArea->get_children();
-    //ctlog::debug("{} content_children", content_children.size());
-    if (content_children.size() > 0u) {
-        auto pInnerBox = dynamic_cast<Gtk::Box*>(content_children.front());
-        if (pInnerBox) {
-            std::vector<Gtk::Widget*> inner_children = pInnerBox->get_children();
-            //ctlog::debug("{} inner_children", inner_children.size());
-            if (inner_children.size() > 0u) {
-                auto pInner2Box = dynamic_cast<Gtk::Box*>(inner_children.front());
-                if (pInner2Box) {
-                    std::vector<Gtk::Widget*> inner2_children = pInner2Box->get_children();
-                    ctlog::debug("{} inner2_children", inner2_children.size());
-                    if (3u == inner2_children.size()) {
-                        inner2_children.at(1)->hide();
-                        inner2_children.at(2)->hide();
-                        auto hbox_more_less = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-                        auto button_more = Gtk::manage(new Gtk::Button{});
-                        button_more->set_image(*pCtMainWin->new_managed_image_from_stock("ct_add", Gtk::ICON_SIZE_BUTTON));
-                        hbox_more_less->pack_start(*button_more, false, false);
-                        auto button_less = Gtk::manage(new Gtk::Button{});
-                        button_less->set_image(*pCtMainWin->new_managed_image_from_stock("ct_remove", Gtk::ICON_SIZE_BUTTON));
-                        button_less->set_sensitive(coloursUserPalette.size() > 0u);
-                        hbox_more_less->pack_start(*button_less, false, false);
-                        hbox_more_less->show_all();
-                        pInner2Box->pack_start(*hbox_more_less, false, false);
-                        button_more->signal_clicked().connect([&](){
-                            dialog.property_show_editor() = true;
-                        });
-                        button_less->signal_clicked().connect([&](){
-                            auto itemStore = CtChooseDialogListStore::create();
-                            for (const CtColor& curr_rgba : coloursUserPalette) {
-                                itemStore->add_row("", "", curr_rgba.to_string());
-                            }
-                            const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
-                                                                                         _("Remove User Colour from Palette"),
-                                                                                         itemStore,
-                                                                                         _("Colour"),
-                                                                                         "0"/*pathToSelect*/,
-                                                                                         std::nullopt/*use_size*/,
-                                                                                         true/*column_is_colour*/);
-                            if (treeIter) {
-                                const CtString colour_to_rm = treeIter->get_value(itemStore->columns.desc);
-                                for (const CtColor& curr_rgba : coloursUserPalette) {
-                                    if (colour_to_rm == curr_rgba.to_string()) {
-                                        coloursUserPalette.remove(curr_rgba);
-                                        break;
-                                    }
-                                }
-                                dialog.response(Gtk::RESPONSE_HELP);
-                            }
-                        });
-                    }
-                }
-            }
+        if (auto pButtons = dialog.findChild<QDialogButtonBox*>()) {
+            QPushButton* pRemove = pButtons->addButton(_("Remove"), QDialogButtonBox::ActionRole);
+            pRemove->setIcon(CtIcons::icon("ct_remove"));
+            QObject::connect(pRemove, &QPushButton::clicked, &dialog, [&]() {
+                remove = true;
+                dialog.reject();
+            });
         }
     }
-
-    const int response = dialog.run();
-
-    if (Gtk::RESPONSE_NONE == response) {
-        return CtPickDlgState::REMOVE_COLOR;
-    }
-    if (Gtk::RESPONSE_HELP == response) {
-        return CtPickDlgState::CALL_AGAIN;
-    }
-    if (Gtk::RESPONSE_OK != response) {
-        return CtPickDlgState::CANCEL;
-    }
-    const CtColor sel_colour = dialog.get_rgba();
-    ret_colour = CtRgbUtil::rgb_to_string_24(sel_colour);
-    if (not vec::exists(default_colours, sel_colour)) {
-        coloursUserPalette.move_or_push_front(sel_colour);
-    }
+    const int result = dialog.exec();
+    if (remove) return CtPickDlgState::REMOVE_COLOR;
+    if (QDialog::Accepted != result) return CtPickDlgState::CANCEL;
+    ret_colour = dialog.selectedColor().name();
+    userPalette.move_or_push_front(CtColor{ret_colour});
     return CtPickDlgState::SELECTED;
 }
 
-// Returns True if the user presses OK
-bool CtDialogs::question_dialog(const CtString& message,
-                                Gtk::Window& parent)
+void CtDialogs::append_widget_timestamps(QVBoxLayout* pLayout, const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat)
 {
-    Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO, true/*modal*/};
-    dialog.set_title(_("Question"));
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    auto* pBtnYes = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_YES));
-    pBtnYes->set_image_from_icon_name("ct_done", Gtk::ICON_SIZE_BUTTON);
-    pBtnYes->set_always_show_image(true);
-    pBtnYes->grab_focus();
-    auto* pBtnNo = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_NO));
-    pBtnNo->set_image_from_icon_name("ct_close", Gtk::ICON_SIZE_BUTTON);
-    pBtnNo->set_always_show_image(true);
-    return (Gtk::RESPONSE_YES == dialog.run());
+    auto f_add = [&](const CtString& label, const int64_t timestamp) {
+        if (timestamp > 0) pLayout->addWidget(new QLabel{label + _(": ") + str::time_format(timestampFormat, timestamp)});
+    };
+    f_add(_("Created"), tsCreation);
+    f_add(_("Modified"), tsLastSave);
 }
 
-void CtDialogs::info_dialog(const CtString& message,
-                            Gtk::Window& parent)
+CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
+                                       const CtString& title,
+                                       const CtString& entry_content,
+                                       const char* icon,
+                                       const CtString& timestampFormat,
+                                       const int64_t tsCreation,
+                                       const int64_t tsLastSave)
 {
-    Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_INFO, Gtk::BUTTONS_OK, true/*modal*/};
-    dialog.set_title(_("Info"));
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    auto* pBtnOkInfo = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK));
-    pBtnOkInfo->set_image_from_icon_name("ct_done", Gtk::ICON_SIZE_BUTTON);
-    pBtnOkInfo->set_always_show_image(true);
-    dialog.run();
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(title);
+    dialog.setMinimumWidth(350);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pRow = new QHBoxLayout;
+    auto pImage = new QLabel;
+    pImage->setPixmap(CtIcons::pixmap(icon, 24, dialog.devicePixelRatioF()));
+    auto pEntry = new QLineEdit{entry_content};
+    pRow->addWidget(pImage);
+    pRow->addWidget(pEntry);
+    pLayout->addLayout(pRow);
+    append_widget_timestamps(pLayout, tsCreation, tsLastSave, timestampFormat);
+    pEntry->setFocus();
+    return run_ok_cancel(dialog, pLayout) ? CtString{pEntry->text().trimmed()} : CtString{};
 }
 
-void CtDialogs::info_dialog_with_copy(const CtString& message,
-                                      const std::vector<std::pair<CtString, CtString>>& itemsToCopy,
-                                      const CtString& messageAfter,
-                                      Gtk::Window& parent)
+namespace {
+
+QString existing_folder(const fs::path& folder)
 {
-    auto pGrid = Gtk::manage(new Gtk::Grid{});
-    pGrid->set_row_spacing(4);
-    pGrid->set_column_spacing(6);
-    int row{0};
-    for (const auto& item : itemsToCopy) {
-        const CtString textToCopy = item.second;
-        auto pLabel = Gtk::manage(new Gtk::Label{});
-        pLabel->set_markup(item.first);
-        pLabel->set_xalign(0.0);
-        auto pEntry = Gtk::manage(new Gtk::Entry{});
-        pEntry->set_text(textToCopy);
-        pEntry->set_editable(false);
-        pEntry->set_width_chars(std::min(70, static_cast<int>(textToCopy.size())));
-        pEntry->set_hexpand(true);
-        auto pButtonCopy = Gtk::manage(new Gtk::Button{_("Copy")});
-        pButtonCopy->signal_clicked().connect([pButtonCopy, textToCopy](){
-            Gtk::Clipboard::get()->set_text(textToCopy);
-            pButtonCopy->set_label(_("Copied"));
-        });
-        pGrid->attach(*pLabel, 0, row++, 2, 1);
-        pGrid->attach(*pEntry, 0, row);
-        pGrid->attach(*pButtonCopy, 1, row++);
-    }
-    auto pLabelAfter = Gtk::manage(new Gtk::Label{});
-    pLabelAfter->set_markup(messageAfter);
-    Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_INFO, Gtk::BUTTONS_OK, true/*modal*/};
-    dialog.set_title(_("Info"));
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    dialog.get_message_area()->pack_start(*pGrid, false, false);
-    dialog.get_message_area()->pack_start(*pLabelAfter, false, false);
-    dialog.get_message_area()->show_all();
-    auto* pBtnOkInfo = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK));
-    pBtnOkInfo->set_image_from_icon_name("ct_done", Gtk::ICON_SIZE_BUTTON);
-    pBtnOkInfo->set_always_show_image(true);
-    dialog.run();
+    return QString::fromStdString((folder.empty() or not fs::is_directory(folder)) ? fs::get_home_dir() : folder.string());
 }
 
-CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(Gtk::Window& parent,
-                                                          const CtString& summary,
-                                                          const std::vector<CtString>& details,
-                                                          CtPixbufPtr preview,
-                                                          const bool offerTimed)
+QString name_filter(const CtDialogs::CtFileSelectArgs& args)
 {
-    enum { RESPONSE_ALLOW = 1, RESPONSE_ALLOW_TIMED = 2 };
-    CtString detailsText;
-    for (const CtString& line : details) {
-        if (not detailsText.empty()) detailsText += "\n";
-        detailsText += line;
-    }
-    Gtk::Dialog dialog{_("AI Agent"), parent, true/*modal*/};
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    auto pLabelSummary = Gtk::manage(new Gtk::Label{});
-    pLabelSummary->set_markup("<b>" + str::xml_escape(summary) + "</b>");
-    pLabelSummary->set_line_wrap(true);
-    pLabelSummary->set_max_width_chars(80);
-    pLabelSummary->set_xalign(0.0);
-    auto pLabelDetails = Gtk::manage(new Gtk::Label{detailsText});
-    pLabelDetails->set_line_wrap(true);
-    pLabelDetails->set_max_width_chars(80);
-    pLabelDetails->set_selectable(true);
-    pLabelDetails->set_xalign(0.0);
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->set_spacing(8);
-    pContentArea->set_border_width(8);
-    pContentArea->pack_start(*pLabelSummary, false, false);
-    if (not detailsText.empty()) pContentArea->pack_start(*pLabelDetails, false, false);
-    if (preview) pContentArea->pack_start(*Gtk::manage(new Gtk::Image{preview}), false, false);
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Deny"), Gtk::RESPONSE_REJECT, "ct_cancel", true/*isDefault*/);
-    if (offerTimed) {
-        dialog.add_button(_("Allow Deletions for 10 Minutes"), RESPONSE_ALLOW_TIMED);
-    }
-    dialog.add_button(_("Allow"), RESPONSE_ALLOW);
-    pContentArea->show_all();
-    const int response = dialog.run();
-    if (RESPONSE_ALLOW == response) return CtAgentConfirm::Allow;
-    if (RESPONSE_ALLOW_TIMED == response and offerTimed) return CtAgentConfirm::AllowTimed;
-    return CtAgentConfirm::Deny;
+    if (args.filter_pattern.empty()) return {};
+    QStringList patterns;
+    for (const CtString& pattern : args.filter_pattern) patterns.push_back(pattern);
+    return args.filter_name + " (" + CtString{patterns.join(' ')} + ")";
 }
 
-void CtDialogs::warning_dialog(const CtString& message,
-                               Gtk::Window& parent)
+} // namespace
+
+std::string CtDialogs::file_select_dialog(QWidget* pParentWin, const CtFileSelectArgs& args)
 {
-    Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_WARNING, Gtk::BUTTONS_OK, true/*modal*/};
-    dialog.set_title(_("Warning"));
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    auto* pBtnOkWarn = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK));
-    pBtnOkWarn->set_image_from_icon_name("ct_done", Gtk::ICON_SIZE_BUTTON);
-    pBtnOkWarn->set_always_show_image(true);
-    dialog.run();
+    if (noGuiFlag) return {};
+    return QFileDialog::getOpenFileName(pParentWin, _("Select File"), existing_folder(args.curr_folder), name_filter(args)).toStdString();
 }
 
-void CtDialogs::error_dialog(const CtString& message,
-                             Gtk::Window& parent)
+std::string CtDialogs::folder_select_dialog(QWidget* pParentWin, const std::string& curr_folder)
 {
-    if (auto* pCtMainWin = dynamic_cast<CtMainWin*>(&parent)) {
-        if (pCtMainWin->no_gui()) {
-            // Export from the command line: nobody can close a dialog, and the program would wait for ever
-            ctlog::error("{}", message.raw());
-            return;
-        }
-    }
-    Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_ERROR, Gtk::BUTTONS_OK, true/*modal*/};
-    dialog.set_title(_("Error"));
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.property_destroy_with_parent() = true;
-    auto* pBtnOkErr = static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_OK));
-    pBtnOkErr->set_image_from_icon_name("ct_done", Gtk::ICON_SIZE_BUTTON);
-    pBtnOkErr->set_always_show_image(true);
-    dialog.run();
+    if (noGuiFlag) return {};
+    return QFileDialog::getExistingDirectory(pParentWin, _("Select Folder"), existing_folder(curr_folder)).toStdString();
 }
 
-std::string CtDialogs::file_select_dialog(Gtk::Window* pParentWin, const CtFileSelectArgs& args)
+std::string CtDialogs::file_save_as_dialog(QWidget* pParentWin, const CtFileSelectArgs& args)
 {
-    auto native_chooser = Gtk::FileChooserNative::create(_("Select File"), *pParentWin,
-                                                         Gtk::FILE_CHOOSER_ACTION_OPEN, _("Open"), _("Cancel"));
-    Gtk::FileChooser& chooser = *native_chooser.operator->();
-    if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser.set_current_folder(fs::get_home_dir());
-    }
-    else {
-        chooser.set_current_folder(args.curr_folder.string());
-    }
-    if (not args.filter_pattern.empty() or not args.filter_mime.empty()) {
-        Glib::RefPtr<Gtk::FileFilter> rFileFilter = Gtk::FileFilter::create();
-        rFileFilter->set_name(args.filter_name);
-        for (const auto& element : args.filter_pattern) {
-            rFileFilter->add_pattern(element);
-        }
-        for (const auto& element : args.filter_mime) {
-            rFileFilter->add_mime_type(element);
-        }
-        chooser.add_filter(rFileFilter);
-    }
-    return _run_native_dialog_blocking(*native_chooser.operator->()) == GTK_RESPONSE_ACCEPT ? chooser.get_filename() : "";
-}
-
-std::string CtDialogs::folder_select_dialog(Gtk::Window* pParentWin, const std::string& curr_folder)
-{
-    auto native_chooser = Gtk::FileChooserNative::create(_("Select Folder"), *pParentWin,
-                                                         Gtk::FILE_CHOOSER_ACTION_SELECT_FOLDER, _("Open"), _("Cancel"));
-    Gtk::FileChooser& chooser = *native_chooser.operator->();
-    if (curr_folder.empty() or not fs::is_directory(curr_folder)) {
-        chooser.set_current_folder(fs::get_home_dir());
-    }
-    else {
-        chooser.set_current_folder(curr_folder);
-    }
-    return _run_native_dialog_blocking(*native_chooser.operator->()) == GTK_RESPONSE_ACCEPT ? chooser.get_filename() : "";
-}
-
-std::string CtDialogs::file_save_as_dialog(Gtk::Window* pParentWin, const CtFileSelectArgs& args)
-{
-    auto native_chooser = Gtk::FileChooserNative::create(_("Save File as"), *pParentWin,
-                                                         Gtk::FILE_CHOOSER_ACTION_SAVE, _("Save"), _("Cancel"));
-    Gtk::FileChooser& chooser = *native_chooser.operator->();
-    chooser.set_do_overwrite_confirmation(args.overwrite_confirmation);
-    if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser.set_current_folder(fs::get_home_dir());
-    }
-    else {
-        chooser.set_current_folder(args.curr_folder.string());
-    }
-    if (not args.curr_file_name.empty()) {
-        chooser.set_current_name(args.curr_file_name.string());
-    }
-    if (not args.filter_pattern.empty()) {
-        Glib::RefPtr<Gtk::FileFilter> rFileFilter = Gtk::FileFilter::create();
-        rFileFilter->set_name(args.filter_name);
-        for (const CtString& element : args.filter_pattern) {
-            rFileFilter->add_pattern(element);
-        }
-        chooser.add_filter(rFileFilter);
-    }
-    return _run_native_dialog_blocking(*native_chooser.operator->()) == GTK_RESPONSE_ACCEPT ? chooser.get_filename() : "";
-}
-
-std::string CtDialogs::folder_save_as_dialog(Gtk::Window* pParentWin, const CtFileSelectArgs& args)
-{
-    // GTK4 minimal: use SELECT_FOLDER instead of create folder
-    auto chooser = std::make_unique<Gtk::FileChooserDialog>(*pParentWin, _("Save To Folder"), Gtk::FILE_CHOOSER_ACTION_CREATE_FOLDER);
-    (void)CtMiscUtil::dialog_add_button(chooser.get(), _("Cancel"), Gtk::RESPONSE_CANCEL, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(chooser.get(), _("Save"), Gtk::RESPONSE_ACCEPT, "ct_save-as");
-    chooser->property_destroy_with_parent() = true;
-    //chooser->set_do_overwrite_confirmation(true); unfortunately works only with Gtk::FILE_CHOOSER_ACTION_SAVE
-    if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser->set_current_folder(fs::get_home_dir());
-    }
-    else {
-        chooser->set_current_folder(args.curr_folder.string());
-    }
-    if (not args.curr_file_name.empty()) {
-        chooser->set_current_name(args.curr_file_name.string());
-    }
-    return chooser->run() == Gtk::RESPONSE_ACCEPT ? chooser->get_filename() : "";
-}
-
-CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, Gtk::Window& parent)
-{
-    CtDialogTextEntry dialogTextEntry{str::format(_("Enter Password for '%s'"), nodeName.raw()),
-                                      true/*forPassword*/,
-                                      &parent};
-    if (Gtk::RESPONSE_OK != dialogTextEntry.run()) {
-        return CtString{};
-    }
-    return dialogTextEntry.get_entry_text();
-}
-
-CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, Gtk::Window& parent)
-{
-    Gtk::Dialog dialog{str::format(_("Password Protect '%s'"), nodeName.raw()),
-                       parent,
-                       Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};
-    CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    Gtk::Button* pButtonOk = CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done");
-    dialog.set_default_size(400, -1);
-    dialog.set_position(Gtk::WIN_POS_CENTER_ON_PARENT);
-
-    Gtk::Entry entry_passw_1;
-    entry_passw_1.set_visibility(false);
-    entry_passw_1.set_placeholder_text(_("Password"));
-    Gtk::Entry entry_passw_2;
-    entry_passw_2.set_visibility(false);
-    entry_passw_2.set_placeholder_text(_("Repeat Password"));
-
-    Gtk::Label label_warning;
-    label_warning.set_markup(CtString{"<b>"} +
-        _("This node and all its subnodes will be encrypted in the document.") + "</b>\n" +
-        _("If you lose this password the content cannot be recovered."));
-    label_warning.set_width_chars(60);
-    label_warning.set_line_wrap(true);
-
-    Gtk::CheckButton checkbutton_show{_("Show Password")};
-    checkbutton_show.signal_toggled().connect([&](){
-        const bool isVisible = checkbutton_show.get_active();
-        entry_passw_1.set_visibility(isVisible);
-        entry_passw_2.set_visibility(isVisible);
-    });
-
-    Gtk::Box* pContentArea = dialog.get_content_area();
-    pContentArea->set_spacing(6);
-    pContentArea->pack_start(entry_passw_1, false, false);
-    pContentArea->pack_start(entry_passw_2, false, false);
-    pContentArea->pack_start(checkbutton_show, false, false);
-    pContentArea->pack_start(label_warning, false, false);
-    pContentArea->show_all();
-    entry_passw_1.grab_focus();
-
-    auto f_onEntryActivate = [&pButtonOk](){ pButtonOk->clicked(); };
-    entry_passw_1.signal_activate().connect(f_onEntryActivate);
-    entry_passw_2.signal_activate().connect(f_onEntryActivate);
-
-    while (true) {
-        if (Gtk::RESPONSE_ACCEPT != dialog.run()) {
-            return CtString{};
-        }
-        const CtString password = entry_passw_1.get_text();
-        if (password.empty()) {
-            error_dialog(_("The Password Fields Must be Filled."), dialog);
-            continue;
-        }
-        if (password != entry_passw_2.get_text()) {
-            error_dialog(_("The Two Inserted Passwords Do Not Match."), dialog);
-            continue;
-        }
-        return password;
-    }
+    if (noGuiFlag) return {};
+    QString proposed = existing_folder(args.curr_folder);
+    if (not args.curr_file_name.empty()) proposed += "/" + QString::fromStdString(args.curr_file_name.string());
+    return QFileDialog::getSaveFileName(pParentWin, _("Save File as"), proposed, name_filter(args), nullptr,
+                                        args.overwrite_confirmation ? QFileDialog::Options{} : QFileDialog::DontConfirmOverwrite).toStdString();
 }

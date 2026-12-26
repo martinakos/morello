@@ -1,9 +1,8 @@
 /*
  * ct_main.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,14 +20,29 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_app.h"
+#include "ct_config.h"
+#include "ct_const.h"
+#include "ct_filesystem.h"
+#include "ct_icons.h"
 #include <QApplication>
-#include <QMainWindow>
 
 int main(int argc, char *argv[])
 {
     QApplication app{argc, argv};
-    QMainWindow window;
-    window.setWindowTitle("Morello");
-    window.show();
-    return app.exec();
+    QApplication::setApplicationName(CtConst::APP_BIN_NAME);
+    QApplication::setApplicationDisplayName("Morello");
+    QApplication::setApplicationVersion(CtConst::CT_VERSION);
+    QGuiApplication::setDesktopFileName("io.github.martinakos.morello");
+    QApplication::setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
+    fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toStdString().c_str());
+
+    CtApp ctApp{CtConfig::GetCtConfig()};
+    std::vector<std::string> filepaths;
+    const QStringList arguments = QApplication::arguments();
+    for (int i = 1; i < arguments.size(); ++i) {
+        if (not arguments.at(i).startsWith('-')) filepaths.push_back(arguments.at(i).toStdString());
+    }
+    ctApp.open(filepaths);
+    return QApplication::exec();
 }

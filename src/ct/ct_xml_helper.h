@@ -23,6 +23,7 @@
 #pragma once
 
 #include "ct_drawing_types.h"
+#include "ct_node_content.h"
 #include "ct_string.h"
 #include "ct_xml.h"
 #include <vector>
@@ -44,6 +45,13 @@ void code_to_xml(CtXmlElement* parent,
                  const int char_offset,
                  const CtString& justification,
                  const int width);
+
+// An object as it is in memory. Its offset is the one of files
+void object_to_xml(CtXmlElement* parent, const CtWidgetDesc& desc, const CtFileOffset offset);
+// Style and rows of a rich table, for the text of a table in SQLite files
+void rich_table_to_xml(CtXmlElement* pTable, const CtWidgetDesc& desc);
+// The text and the objects of a page
+void content_to_xml(CtXmlElement* parent, const CtNodeContent& content, const bool with_objects = true);
 
 void horizontal_line_to_xml(CtXmlElement* parent, const int char_offset);
 

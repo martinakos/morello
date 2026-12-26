@@ -23,146 +23,108 @@
 
 #pragma once
 
-#include "ct_types.h"
-#include "ct_widgets.h"
+#include "ct_document_model.h"
 #include "ct_filesystem.h"
 #include "ct_protected_area.h"
-#include "ct_drawing.h"
+#include "ct_text_buffer.h"
+#include "ct_treestore.h"
+#include "ct_types.h"
+#include <list>
+#include <optional>
 #include <sqlite3.h>
-#include <glibmm/refptr.h>
-#include <gtkmm/textbuffer.h>
-#include <gtkmm/treeiter.h>
+#include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 class CtMainWin;
-class CtAnchoredWidget;
-class CtTreeIter;
-class CtStorageCache;
 
-class CtStorageSqlite : public CtStorageEntity
+// The document file. Pages, objects and tables of older versions are converted when they are read:
+// see "One kind of page and one kind of table" in ct_table_style.h
+class CtStorageSqlite
 {
 public:
-    CtStorageSqlite(CtMainWin* pCtMainWin)
-     : _pCtMainWin{pCtMainWin}
-    {}
+    explicit CtStorageSqlite(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} {}
     ~CtStorageSqlite();
+    CtStorageSqlite(const CtStorageSqlite&) = delete;
+    CtStorageSqlite& operator=(const CtStorageSqlite&) = delete;
 
-    void close_connect() override;
-    void reopen_connect() override;
-    void test_connection() override;
-    void try_reopen() override;
+    // Reads the file without changing anything in the program. Also in another thread
+    void set_is_dry_run() { _isDryRun = true; }
 
-    bool populate_treestore(const fs::path& file_path, CtString& error) override;
+    void close_connect();
+    void reopen_connect();
+    void test_connection();
+    void try_reopen();
+
+    bool populate_treestore(const fs::path& file_path, CtString& error);
     bool save_treestore(const fs::path& file_path,
                         const CtStorageSyncPending& syncPending,
                         CtString& error,
                         const CtExporting export_type,
-                        const std::map<int64_t, int64_t>* pExpoMasterReassign = nullptr,
                         const int start_offset = 0,
-                        const int end_offset = -1) override;
-    void vacuum() override;
-    void import_nodes(const fs::path& path, const CtTreeRowIter& parent_iter) override;
+                        const int end_offset = -1);
+    void vacuum();
+    void import_nodes(const fs::path& path, const CtTreeIter& parent_iter);
 
-    CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id,
-                                                          const std::string& syntax,
-                                                          std::list<CtAnchoredWidget*>& widgets) const override;
+    CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;
+    // PNG images without OCR data, or nullopt when the file cannot tell
+    std::optional<std::vector<int64_t>> get_nodes_with_images_missing_ocr() const;
 
-    fs::path get_embedded_filepath(const CtTreeIter&/*ct_tree_iter*/, const std::string&/*filename*/) const override { return ""; }
-    std::optional<std::vector<int64_t>> get_nodes_with_images_missing_ocr() const override;
+    // The nodes that showed the text of another one. Each has now its own copy, not yet in the file
+    std::vector<int64_t> get_separated_shared_nodes() const;
 
-private:
-    void _open_db(const fs::path& path);
-    void _close_db();
-    bool _check_database_integrity();
-
-    CtTreeRowIter _node_from_db(const int64_t node_id,
-                                const int64_t master_id,
-                                const int64_t sequence,
-                                CtTreeRowIter parent_iter,
-                                const int64_t new_id);
-
-    /**
-     * @brief Check that the database contains the required tables
-     *
-     * @param db
-     */
-    void                _fix_db_tables();
-    /**
-     * @brief Get a list of field names for a table
-     * @warning Only hardcoded table names should be passed to this method
-     * @param table_name
-     * @return std::unordered_set<std::string>
-     */
-    std::unordered_set<std::string> _get_table_field_names(std::string_view table_name);
-
-    void                _image_from_db(const int64_t& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const;
-    void                _codebox_from_db(const int64_t& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const;
-    void                _table_from_db(const int64_t& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const;
-
-    void                _create_all_tables_in_db();
-    void                _write_bookmarks_to_db(const std::list<int64_t>& bookmarks);
-    void                _write_node_to_db(const CtTreeIter* ct_tree_iter,
-                                          const int64_t sequence,
-                                          const int64_t node_father_id,
-                                          const CtStorageNodeState& write_dict,
-                                          const int start_offset,
-                                          const int end_offset,
-                                          CtStorageCache* storage_cache,
-                                          const CtExporting export_type,
-                                          const std::map<int64_t, int64_t>* pExpoMasterReassign);
-
-    std::list<std::pair<int64_t,int64_t>> _get_children_node_ids_from_db(const int64_t father_id);
-    void                _remove_db_node_with_children(const int64_t node_id);
-
-    void                _exec_no_callback(const char* sqlCmd);
-    void                _exec_bind_int64(const char* sqlCmd, const int64_t bind_int64);
-
-    std::vector<CtDrawingCanvas> _drawing_canvases_from_db(int64_t nodeId) const;
-    void                _write_drawing_canvases_to_db(int64_t nodeId, const std::vector<CtDrawingCanvas>& canvases);
-
-public:
     // The encrypted blobs of the password protected areas. The table is created
     // on demand so that documents written by older versions gain it silently.
     // Records whose node is gone, or whose node no longer carries the protected
     // bit, are left over from a removed protection: they are skipped and their
     // ids reported through pStaleIdsOut so the caller can delete the rows.
     std::vector<CtProtectedAreaRecord> read_protected_areas(std::vector<int64_t>* pStaleIdsOut = nullptr) const;
-    void                write_protected_area(const CtProtectedAreaRecord& record);
-    void                remove_protected_area(const int64_t nodeId);
-private:
+    void write_protected_area(const CtProtectedAreaRecord& record);
+    void remove_protected_area(const int64_t nodeId);
 
-public:
-    static const char TABLE_NODE_CREATE[];
-    static const char TABLE_NODE_INSERT[];
-    static const char TABLE_NODE_DELETE[];
-    static const char TABLE_CODEBOX_CREATE[];
-    static const char TABLE_CODEBOX_INSERT[];
-    static const char TABLE_CODEBOX_DELETE[];
-    static const char TABLE_TABLE_CREATE[];
-    static const char TABLE_TABLE_INSERT[];
-    static const char TABLE_TABLE_DELETE[];
-    static const char TABLE_IMAGE_CREATE[];
-    static const char TABLE_IMAGE_INSERT[];
-    static const char TABLE_IMAGE_DELETE[];
-    static const char TABLE_CHILDREN_CREATE[];
-    static const char TABLE_CHILDREN_INSERT[];
-    static const char TABLE_CHILDREN_DELETE[];
-    static const char TABLE_BOOKMARK_CREATE[];
-    static const char TABLE_BOOKMARK_INSERT[];
-    static const char TABLE_BOOKMARK_DELETE[];
-    static const char TABLE_DRAWING_CANVAS_CREATE[];
-    static const char TABLE_DRAWING_CANVAS_DELETE[];
-    static const char TABLE_DRAWING_STROKE_CREATE[];
-    static const char TABLE_DRAWING_STROKE_DELETE[];
-    static const char TABLE_PROTECTED_AREA_CREATE[];
-    static const char TABLE_PROTECTED_AREA_INSERT[];
-    static const char TABLE_PROTECTED_AREA_DELETE[];
     static const std::string ERR_SQLITE_PREPV2;
     static const std::string ERR_SQLITE_STEP;
-    static const char* safe_sqlite3_column_text(sqlite3_stmt* stmt, int iCol);
 
 private:
-    CtMainWin*    _pCtMainWin;
-    sqlite3*      _pDb{nullptr};
-    fs::path      _file_path;
+    void _open_db(const fs::path& path);
+    void _close_db();
+    // Empty when the file is fine
+    std::string _database_problems() const;
+
+    CtNodeData _node_from_db(const int64_t node_id, const int64_t master_id, const int64_t sequence) const;
+    // Throws when the text cannot be read
+    CtNodeContent _content_from_db(const int64_t node_id) const;
+    CtTextBufferPtr _buffer_from_db(const int64_t node_id) const;
+    void _images_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const;
+    void _codeboxes_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const;
+    void _tables_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const;
+    std::vector<CtDrawingCanvas> _drawing_canvases_from_db(const int64_t node_id) const;
+    std::list<std::pair<int64_t, int64_t>> _get_children_node_ids_from_db(const int64_t father_id) const;
+
+    void _create_all_tables_in_db();
+    void _write_bookmarks_to_db(const std::list<int64_t>& bookmarks);
+    void _write_node_to_db(const CtTreeIter& tree_iter,
+                           const int64_t sequence,
+                           const int64_t node_father_id,
+                           CtStorageNodeState node_state,
+                           const int start_offset,
+                           const int end_offset);
+    void _write_object_to_db(const int64_t node_id, const int64_t offset, const CtWidgetDesc& desc);
+    void _write_drawing_canvases_to_db(const int64_t node_id, const std::vector<CtDrawingCanvas>& canvases);
+    void _remove_db_node_with_children(const int64_t node_id);
+
+    // Adds the columns that a file of an older version does not have
+    void _fix_db_tables();
+    std::unordered_set<std::string> _get_table_field_names(const std::string& table_name) const;
+
+    void _exec_no_callback(const char* sqlCmd) const;
+    void _exec_bind_int64(const char* sqlCmd, const int64_t bind_int64);
+
+    CtMainWin* const _pCtMainWin;
+    sqlite3*         _pDb{nullptr};
+    fs::path         _file_path;
+    bool             _isDryRun{false};
+    // Until the first save, the text of these nodes is the one of another node in the file
+    std::unordered_map<int64_t, int64_t> _sharedMasters;
+    mutable std::unordered_map<std::string, std::unordered_set<std::string>> _drawingFields;
 };

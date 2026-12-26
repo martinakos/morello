@@ -651,6 +651,16 @@ int CtTextBuffer::_set_at(const int offset) const
     return pRun ? pRun->setId : 0;
 }
 
+CtFileOffset CtTextBuffer::to_file_offset(const int offset) const
+{
+    return CtOffset::to_file(_pDoc->toRawText(), offset);
+}
+
+int CtTextBuffer::from_file_offset(const CtFileOffset offset) const
+{
+    return CtOffset::from_file(_pDoc->toRawText(), offset);
+}
+
 CtTextIter CtTextBuffer::get_iter_at_offset(const int offset)
 {
     const int count = get_char_count();

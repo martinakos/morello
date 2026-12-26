@@ -25,6 +25,7 @@
 #include "ct_filesystem.h"
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
+#include "ct_table_style.h"
 
 static CtXmlElement* _add_rich_table(CtXmlElement* parent,
                                      const int char_offset,
@@ -72,6 +73,121 @@ void CtXmlHelper::code_to_xml(CtXmlElement* parent,
     CtXmlElement* pText = pTable->add_child("row")->add_child("cell")->add_child("rich_text");
     pText->set_attribute(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
     pText->add_child_text(code);
+}
+
+static void _set_if_there(CtXmlElement* pElement, const CtWidgetDesc& desc, const char* name)
+{
+    const std::string value = desc.getProperty(name);
+    if (not value.empty()) pElement->set_attribute(name, value);
+}
+
+static void _set_times(CtXmlElement* pElement, const CtWidgetDesc& desc)
+{
+    if (0 != desc.getTsCreation()) pElement->set_attribute("ts_creation", std::to_string(desc.getTsCreation()));
+    if (0 != desc.getTsLastSave()) pElement->set_attribute("ts_lastsave", std::to_string(desc.getTsLastSave()));
+}
+
+static void _span_to_xml(CtXmlElement* parent, const CtTextSpan& span)
+{
+    CtXmlElement* pText = parent->add_child("rich_text");
+    for (const auto& [name, value] : span.attributes) {
+        if (not value.empty()) pText->set_attribute(name, value);
+    }
+    pText->add_child_text(span.text);
+}
+
+void CtXmlHelper::rich_table_to_xml(CtXmlElement* pTable, const CtWidgetDesc& desc)
+{
+    CtWidgetDesc style;
+    CtTableStyle::fromWidgetDesc(desc).toWidgetDesc(style);
+    for (const auto& [name, value] : style.properties) pTable->set_attribute(name, value);
+    if (desc.richTableData.empty()) return;
+    auto row_to_xml = [pTable](const std::vector<CtCellContent>& row) {
+        CtXmlElement* pRow = pTable->add_child("row");
+        for (const CtCellContent& cell : row) {
+            CtXmlElement* pCell = pRow->add_child("cell");
+            if (cell.textSpans.empty() and cell.embeddedWidgets.empty()) {
+                pCell->add_child("rich_text");
+                continue;
+            }
+            for (const CtTextSpan& span : cell.textSpans) _span_to_xml(pCell, span);
+            std::vector<int> offsets;
+            for (const CtWidgetDesc& object : cell.embeddedWidgets) offsets.push_back(object.getCharOffset());
+            std::vector<int*> pOffsets;
+            for (int& offset : offsets) pOffsets.push_back(&offset);
+            CtXmlOffsets::to_file(cell.getPlainText(), pOffsets);
+            for (size_t i = 0; i < offsets.size(); ++i) object_to_xml(pCell, cell.embeddedWidgets[i], CtFileOffset{offsets[i]});
+        }
+    };
+    // the header is the last one in the file
+    for (size_t i = 1; i < desc.richTableData.size(); ++i) row_to_xml(desc.richTableData[i]);
+    row_to_xml(desc.richTableData.front());
+}
+
+void CtXmlHelper::object_to_xml(CtXmlElement* parent, const CtWidgetDesc& desc, const CtFileOffset offset)
+{
+    const bool isTable = CtAnchWidgType::TableRich == desc.type;
+    CtXmlElement* pElement = parent->add_child(isTable ? "table" : "encoded_png");
+    pElement->set_attribute("char_offset", std::to_string(offset.value));
+    pElement->set_attribute(CtConst::TAG_JUSTIFICATION, desc.getJustification());
+    switch (desc.type) {
+        case CtAnchWidgType::TableRich:
+            pElement->set_attribute("col_min", std::to_string(desc.getColWidthDefault()));
+            pElement->set_attribute("col_max", std::to_string(desc.getColWidthDefault()));
+            pElement->set_attribute("col_widths", desc.getColWidthsStr());
+            pElement->set_attribute("is_rich", "1");
+            _set_times(pElement, desc);
+            rich_table_to_xml(pElement, desc);
+            break;
+        case CtAnchWidgType::ImagePng:
+            pElement->set_attribute("link", desc.getLink());
+            _set_times(pElement, desc);
+            for (const char* name : {"ocr_text", "ocr_boxes", "display_width", "display_height"}) _set_if_there(pElement, desc, name);
+            pElement->add_child_text(desc.getContent());
+            break;
+        case CtAnchWidgType::ImageAnchor:
+            pElement->set_attribute("anchor", desc.getAnchorName());
+            _set_if_there(pElement, desc, "state");
+            _set_times(pElement, desc);
+            break;
+        case CtAnchWidgType::ImageLatex:
+        case CtAnchWidgType::ImageEmbFile:
+        case CtAnchWidgType::HorizLine:
+            pElement->set_attribute("filename", desc.getFileName());
+            _set_if_there(pElement, desc, "time");
+            _set_times(pElement, desc);
+            if (CtAnchWidgType::HorizLine != desc.type) pElement->add_child_text(desc.getContent());
+            break;
+        default:
+            ctlog::error("!! {} type {}", __FUNCTION__, static_cast<int>(desc.type));
+    }
+}
+
+void CtXmlHelper::content_to_xml(CtXmlElement* parent, const CtNodeContent& content, const bool with_objects/*= true*/)
+{
+    // the text around an object that has the same format is one piece
+    CtTextSpan span;
+    bool pending{false};
+    for (const CtContentElement& elem : content.getElements()) {
+        if (not elem.isTextSpan()) continue;
+        if (pending and span.attributes == elem.textSpan.attributes) {
+            span.text += elem.textSpan.text;
+            continue;
+        }
+        if (pending) _span_to_xml(parent, span);
+        span = elem.textSpan;
+        pending = true;
+    }
+    if (pending) _span_to_xml(parent, span);
+    if (not with_objects) return;
+    int offset{0};  // in characters
+    for (const CtContentElement& elem : content.getElements()) {
+        if (elem.isWidget()) {
+            object_to_xml(parent, elem.widget, CtFileOffset{offset});
+            ++offset;
+        }
+        else offset += CtOffset::num_chars(elem.textSpan.text);
+    }
 }
 
 void CtXmlHelper::horizontal_line_to_xml(CtXmlElement* parent, const int char_offset)

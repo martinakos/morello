@@ -1174,6 +1174,13 @@ CtString str::re_escape(const CtString& text)
     return CtRegex::escape_string(text);
 }
 
+CtString str::no_markup(const CtString& text)
+{
+    QString ret = text;
+    ret.remove("<b>").remove("</b>");
+    return ret;
+}
+
 CtString str::time_format(const std::string& format, const time_t& time)
 {
     std::tm* localtime = std::localtime(&time);

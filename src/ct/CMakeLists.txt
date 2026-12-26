@@ -54,6 +54,33 @@ add_library(morello_shared STATIC
   ct_parser.cc
   ct_parser_html.cc
   ct_parser_md.cc
+  ct_treestore.cc
+  ct_tree_view.cc
+  ct_storage_xml.cc
+  ct_storage_sqlite.cc
+  ct_storage_control.cc
+  ct_protected_area.cc
+  ct_command_bridge.cc
+  ct_timeline_panel.cc
+  ct_dialogs_gen_purp.cc
+  ct_dialogs_tree.cc
+  ct_dialogs_link.cc
+  ct_dialogs_palette.cc
+  ct_status_bar.cc
+  ct_menu.cc
+  ct_menu_actions.cc
+  ct_actions.cc
+  ct_actions_pending.cc
+  ct_actions_edit.cc
+  ct_actions_others.cc
+  ct_actions_file.cc
+  ct_actions_tree.cc
+  ct_actions_view.cc
+  ct_actions_format.cc
+  ct_main_win.cc
+  ct_main_win_events.cc
+  ct_main_win_file.cc
+  ct_app.cc
 )
 target_link_libraries(morello_shared PUBLIC
   morello_core morello_ksh

@@ -28,15 +28,13 @@
 #include "ct_text_commands.h"
 #include "ct_widget_commands.h"
 #include "ct_node_content.h"
-#include <gtkmm.h>
+#include "ct_text_edit_session.h"
+#include "ct_treestore.h"
 #include <memory>
 #include <set>
 
-// Forward declarations
 class CtMainWin;
-class CtTreeIter;
 class CtAnchoredWidget;
-class CtRichCell;
 
 // High-level operation currently in progress.
 // Replaces five individual boolean flags and makes illegal state combinations
@@ -54,10 +52,10 @@ enum class BridgeOp {
 };
 
 // Bridge class to integrate new command system with existing code
-class CtCommandBridge {
+class CtCommandBridge : public CtRichCellView {
 public:
     CtCommandBridge(CtMainWin* pMainWin);
-    ~CtCommandBridge();
+    ~CtCommandBridge() override;
 
     // Initialize the document model from existing tree
     void initializeFromExistingDocument();
@@ -66,10 +64,10 @@ public:
     // password protected area is unlocked and its nodes reappear in the tree.
     void registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t parentId);
     // Registers every child of parentIter (root level when invalid) that the
-    // model does not know yet. Used after imports, which create GTK rows only.
-    void registerNewChildrenInModel(CtTreeRowIter parentIter);
+    // model does not know yet. Used after imports, which create rows of the tree only.
+    void registerNewChildrenInModel(const CtTreeIter& parentIter);
 
-    // Synchronize model with current GTK tree state
+    // Builds the model again from the tree, with the content of all nodes
     void syncModelFromTree();
 
     // Get the command manager
@@ -104,16 +102,6 @@ public:
     // Format change helpers (captures before/after for undo)
     void beginFormatChange(int64_t nodeId, const std::string& formatType);
     void endFormatChange();
-
-    // Apply formatting via model-first path
-    void applyFormatV2(
-        int64_t nodeId,
-        int selStart,
-        int selEnd,
-        const std::string& attribute,
-        const std::string& value,
-        int oldCursorPos,
-        int newCursorPos);
 
     // Paste helpers (captures before/after for undo).
     // useSnapshotPath=false: use session-based delta path (same as cut). Only
@@ -164,28 +152,18 @@ public:
     // under ExecutingNodeOp so buffer-signal handlers don't capture side-effects.
     void pushNodeCommand(std::unique_ptr<CtCommand> cmd);
 
-    // Widget edit tracking.
-    // widget: the specific widget gaining focus (nullptr = unknown, uses XML path).
-    //         For CtCodebox: lightweight delta path (text only).
-    //         For CtTableHeavy/CtTableLight with row/col: lightweight delta path (cell text).
-    //         For unknown widgets or tables without row/col: XML snapshot fallback.
-    void beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget = nullptr, int row = -1, int col = -1);
+    // The cell of a table that is being edited. Its text is another buffer, and each change
+    // of it is one command
+    void beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget, int row, int col);
     void endWidgetEdit();
 
-    // RT-4: Rich cell format support.
-    // Returns true when the tracked widget is a CtTableRich cell.
-    bool isTrackingRichCell() const;
-    // Returns true when the tracked widget has no text formatting: a CtCodebox or a
-    // CtTableHeavy/CtTableLight cell.
-    bool isTrackingPlainWidget() const;
-    // Returns true when the tracked widget is a cell of any type of table.
-    bool isTrackingTableCell() const;
-    // Returns the GTK buffer of the active rich cell (empty RefPtr if none).
-    CtTextBufferPtr getActiveRichCellBuffer();
-    // Returns the active CtRichCell pointer, or nullptr if not in a rich cell.
-    CtRichCell* getActiveRichCellPtr() const;
-    // Call after applying a format tag to the active rich cell's GTK buffer.
-    // Captures old→new cell content delta and pushes an EditRichCellCommand.
+    // A cell of a table is being edited
+    bool isTrackingRichCell() const { return _currentOp == BridgeOp::TrackingWidget; }
+    CtTextBufferPtr getActiveRichCellBuffer() const { return _cellBuffer(_widgetEditNodeId, _widgetEditCharOffset, _widgetEditRow, _widgetEditCol); }
+    CtAnchoredWidget* getActiveTable() const;
+    int getActiveCellRow() const { return _widgetEditRow; }
+    int getActiveCellCol() const { return _widgetEditCol; }
+    // After applying a format to the active cell: one command with what changed in it
     void commitRichCellFormatChange(std::string description = "Format text");
 
     // Flush the rich cell edit session: end the current session, create an
@@ -199,7 +177,7 @@ public:
     void cancelRichCellSession();
 
     // Commit a widget structural modification: create ModifyWidgetDeltaCommand and sync model.
-    // Call AFTER modifying the live GTK widget. oldDesc must have been captured BEFORE modification.
+    // Call AFTER modifying the widget. oldDesc must have been captured BEFORE modification.
     void commitWidgetModification(
         int64_t nodeId,
         int charOffset,
@@ -226,34 +204,35 @@ public:
     void setPendingCursorPos(int pos) { _pendingCursorPos = pos; }
     void setPendingScrollPos(double pos) { _pendingScrollPos = pos; }
 
-    // Apply a rich-cell content change to both the model and the live cell widget
-    // in-place, bypassing the full buffer/widget rebuild path. Used by
-    // EditRichCellCommand undo/redo to avoid the GTK assertion that triggers
-    // when destroying the focused cell text view as part of a rebuild.
+    // Changes the content of a cell in the model and in the page, without building the
+    // page again: the cell keeps the focus
     void applyRichCellInPlace(int64_t nodeId,
                               int charOffset,
                               size_t row,
                               size_t col,
-                              const CtCellContent& content);
-
-    void setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts);
+                              const CtCellContent& content) override;
+    void setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts) override;
 
 private:
     // Shared implementation of undo() and redo()
     void _undoRedo(bool isUndo);
 
-    // Helper to update buffer from XML
-    void updateBufferFromXml(CtTextBufferPtr buffer, const CtString& xml, const std::string& syntax = "custom-colors", const CtTreeIter* treeIter = nullptr);
+    // The node in the model, with the content of its buffer. It is added when it is not there
+    std::shared_ptr<CtNodeModel> _syncedNode(CtTreeIter& treeIter, bool force);
+    // Changes of the tags as commands of a compound
+    void _addTagChanges(CompoundCommand& compound, int64_t nodeId, const std::vector<CtTextEditSession::TagChange>& tagChanges);
+    double _scrollPos() const;
+    // The anchor of an object of the page, when the node was already read
+    CtChildAnchorPtr _anchorAt(int64_t nodeId, int charOffset) const;
+    // Empty when no view shows the table
+    CtTextBufferPtr _cellBuffer(int64_t nodeId, int charOffset, int row, int col) const;
+    // A change of the cell that is being edited, as a command
+    void _pushRichCellCommand(const CtCellContent& newContent, std::string description);
 
-    // Re-apply cell borders on all rich tables in the given node.
-    void _refreshRichTableBorders(int64_t nodeId);
-
-    // Shared implementation for paste/cut begin: flush widget edit, guard against re-entry,
-    // snapshot initial structured content.
-    void beginXmlCapture(BridgeOp op, int64_t nodeId);
-
-    // Shared implementation for paste/cut end: diff initial vs final, create command.
-    void endXmlCapture(const std::string& description);
+    // The end of a paste or a cut: a command with what the session captured, or with the
+    // content before and after
+    void _endCaptureSession(const std::string& description);
+    void _endCaptureSnapshot(const std::string& description);
 
     // Observer implementation for model changes
     class BridgeObserver : public CtDocumentObserver {
@@ -271,12 +250,10 @@ private:
         void onNodeDrawingChanged(int64_t nodeId) override;
 
     private:
-        // Named helper replacing the inline lambda in onNodeChanged
         void buildBufferForNode(int64_t nodeId,
                                 const CtNodeContent& content,
-                                const CtTextBufferPtr& buf,
-                                CtTreeIter& iter,
-                                bool attachToView = true);
+                                const CtTextBufferPtr& buf);
+        static int _positionInModel(const CtNodeModel& node);
 
         CtCommandBridge* _bridge;
 
@@ -309,20 +286,14 @@ private:
     int _formatChangeOldCursorPos{-1};
     int _formatChangeNewCursorPos{-1};
 
-    // Widget edit tracking (focus-in / focus-out snapshot approach)
-    // _widgetEditNodeId != 0 serves as the "tracking" guard (replaces _trackingWidgetEdit)
+    // The cell that is being edited, when _widgetEditNodeId is not 0
     int64_t _widgetEditNodeId{0};
-    CtNodeContent _widgetEditInitialContent;
     int _widgetEditOldCursorPos{-1};
     double _widgetEditOldScrollPos{-1.0};
-    // Widget delta path (active when _widgetEditCharOffset != -1)
-    // _widgetEditRow >= 0 means table delta (vs codebox delta)
     int _widgetEditCharOffset{-1};
     int _widgetEditRow{-1};
     int _widgetEditCol{-1};
-    std::string _widgetEditOldContent;       // codebox: UTF-8 text; plain table cell: UTF-8 raw bytes
-    CtCellContent _widgetEditOldCellContent; // rich table cell: structured content snapshot
-    bool _widgetEditIsRichCell{false};       // true when the tracked widget is a CtTableRich cell
+    CtCellContent _widgetEditOldCellContent;
 
     // Unified paste/cut capture fields (shared between CapturingPaste and CapturingCut)
     int64_t _captureNodeId{0};
@@ -331,18 +302,8 @@ private:
     int _captureNewCursorPos{-1};
 
     // Cursor and scroll position restoration after undo/redo (consumed by observer in onNodeChanged).
-    // Restoring scroll synchronously in the observer prevents the view from flashing to
-    // the top of the node between the buffer rebuild and the deferred idle callback.
     int _pendingCursorPos{-1};
     double _pendingScrollPos{-1.0};
-
-    // Connection that keeps restoring scroll as widget layout changes vadjustment bounds.
-    // Connected during buffer rebuild in onNodeChanged, disconnected by the idle callback.
-    CtConnection _scrollFixupConnection;
-
-    // Deferred cursor/scroll restore scheduled by _undoRedo; disconnected in
-    // the destructor because the callback dereferences this bridge.
-    CtConnection _scrollRestoreConnection;
 
     // Scroll position captured at beginTextEditSession (before-edit state)
     double _sessionScrollPosOld{-1.0};

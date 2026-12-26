@@ -460,6 +460,25 @@ bool CtDocumentModel::removeNodeWithChildren(int64_t nodeId)
     return true;
 }
 
+void CtDocumentModel::setChildrenOrder(const ChildrenOrder& order)
+{
+    bool changed{false};
+    for (const auto& [parentId, childrenIds] : order) {
+        const auto parent = getNodeById(parentId);
+        if (!parent) continue;
+        std::vector<std::shared_ptr<CtNodeModel>> children;
+        for (const int64_t childId : childrenIds) {
+            const auto child = getNodeById(childId);
+            if (child && child->getParent() == parent.get()) children.push_back(child);
+        }
+        if (children.size() != parent->getChildren().size() || children == parent->getChildren()) continue;
+        parent->clearChildren();
+        for (const auto& child : children) parent->addChild(child);
+        changed = true;
+    }
+    if (changed) notifyTreeStructureChanged();
+}
+
 bool CtDocumentModel::updateNodeProperties(int64_t nodeId, const CtNodeProps& p)
 {
     auto node = getNodeById(nodeId);

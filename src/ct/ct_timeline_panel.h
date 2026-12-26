@@ -1,9 +1,8 @@
 /*
  * ct_timeline_panel.h
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,25 +22,22 @@
 
 #pragma once
 
-#include <gtkmm.h>
-#include "ct_types.h"
 #include "ct_command.h"
-#include "ct_node_content.h"
-#include "ct_drawing.h"
-#include <functional>
-#include <unordered_set>
+#include "ct_treestore.h"
+#include "ct_types.h"
+#include <QWidget>
+#include <deque>
 #include <optional>
+#include <vector>
 
 class CtMainWin;
-class CtAnchoredWidget;
-class CtTreeIter;
 
-class CtTimelinePanel
+// The recent actions and visits, the newest first. The consecutive ones on a node are together
+class CtTimelinePanel : public QWidget
 {
+    Q_OBJECT
 public:
-    CtTimelinePanel(CtMainWin* pCtMainWin);
-
-    Gtk::ScrolledWindow& get_widget() { return _scrolledWindow; }
+    explicit CtTimelinePanel(CtMainWin* pCtMainWin);
 
     void add_entry(const CtTimelineEntry& entry);
     // The user opened a node: an entry for it on top, when visits are shown and the
@@ -62,186 +58,35 @@ public:
     void load_entries(const std::vector<CtTimelineEntry>& entries);
 
     void refresh_names();
-    // Shows or hides the node icons, as the preferences say
-    void update_show_icons();
     // The name and path stored with the newest action on the node; false when none
     bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const;
 
-    bool isReplaying() const { return _replayState.timeout.connected(); }
-    bool isReplayingCanvas() const { return _replayState.replayingCanvas; }
-    bool isReplayingTreeRow() const { return _replayState.replayingTreeRow; }
-
-    Gtk::TreeView& getTreeView() { return _treeView; }
+    bool isReplaying() const { return false; }
 
     // Offset correction: apply shifts from a new command to all older entries for the same node
     void adjustOffsetsForNode(int64_t nodeId, const std::vector<CtCommand::OffsetShift>& shifts);
 
     // Update cursor/scroll on the top-level row for a node (navigate-away path)
-    void updateCursorScroll(int64_t nodeId, int cursorPos, int scrollPos);
+    void updateCursorScroll(int64_t nodeId, CtFileOffset cursorPos, int scrollPos);
 
     // The tree is leaving a node: the replay's changes to its buffer are not edits
-    void on_node_leaving();
+    void on_node_leaving() {}
     // The tree has switched to another node: a running replay or highlight stops
-    void on_node_switched();
+    void on_node_switched() {}
 
 private:
-    void _on_row_activated(const Gtk::TreeModel::Path& path, Gtk::TreeViewColumn* column);
-    void _navigate_to_entry(const CtTimelineEntry& entry);
-    void _replayEntry(const CtTimelineEntry& entry);
-    void _stopReplay();
-    void _finish_cancelled_replay();
-    bool _replay_model_tick();
-    void _restoreBufferModified();
-    void _restartEditSession(int64_t nodeId);
-    // Show one state of a model replay, drawn only once its layout is settled, with
-    // what differs from pOtherState highlighted (no highlight when nullptr)
-    void _show_replay_content(const CtNodeContent& content, const CtNodeContent* pOtherState);
-
-    // Highlight of what the replayed entry changes, in the state on display, drawn
-    // on the overlay in page coordinates (overlay coordinates plus the scroll offsets)
-    void _highlight_content_change(const CtNodeContent& shown, const CtNodeContent& other);
-    void _highlight_canvas_change(const std::vector<CtDrawingCanvas>& shown,
-                                  const std::vector<CtDrawingCanvas>& other, int canvasIdx);
-    void _highlight_page_rects(std::vector<Gdk::Rectangle> pageRects);
-    void _clear_highlight();
-    // one rectangle per display line covering [start, end) of the buffer of view
-    std::vector<Gdk::Rectangle> _text_range_page_rects(Gtk::TextView& view, int start, int end);
-    Gdk::Rectangle _widget_page_rect(Gtk::Widget& widget);
-
-    // Bring what an entry changed into view, scrolling only when it is not already
-    // visible; each returns the new scroll value
-    double _scroll_to_span(double top, double height);
-    double _center_view_on_offset(int offset, int length);
-    double _center_view_on_canvas(const CtDrawingCanvas& canvas, const CtDrawingCanvas* pOtherCanvas = nullptr);
-    // Run pending events so GTK lays out the buffer, ignoring timeline clicks meanwhile
-    void _settle_layout();
-    void _settle_layout_until_stable();
-    // What is drawn stays as it is between the click and the view in place
-    // returns false when the view was already frozen (or cannot be)
-    bool _freeze_text_view();
-    void _thaw_text_view();
-
-    void _set_row(const Gtk::TreeModel::Row& row, const CtTimelineEntry& entry);
-    CtTimelineEntry _get_row(const Gtk::TreeModel::Row& row) const;
-    // Entry rows group the consecutive actions on one node: the node name and icon on the
-    // entry, the actions as its children, newest first
-    void _set_group_row(const Gtk::TreeModel::Row& row, int64_t nodeId);
-    void _set_group_name(const Gtk::TreeModel::Row& row);
-    void _update_group_summary(const Gtk::TreeModel::Row& row);
-    // Fills the list from actions newest first, the newest entry unfolded
+    // The consecutive actions on one node, the newest first, and the visit that started them
+    struct Group {
+        int64_t nodeId{0};
+        std::vector<CtTimelineEntry> actions;
+        std::optional<CtTimelineEntry> visit;
+    };
+    // From actions newest first
     void _fill_groups(const std::vector<CtTimelineEntry>& entries);
-    // Every action row, newest first; stops when func returns false
-    void _for_each_action(const std::function<bool(const Gtk::TreeModel::Row&)>& func) const;
-    void _on_group_activated(const Gtk::TreeModel::Path& path, int64_t nodeId);
-    void _on_row_expanded(const CtTreeRowIter& iter, const Gtk::TreeModel::Path& path);
-    void _fold_other_entries(const CtTreeRowIter& iter);
-    // An entry row starting with a visit: the visit as a saved entry
-    void _set_group_visit(const Gtk::TreeModel::Row& row, const CtTimelineEntry& visit);
-    CtTimelineEntry _get_group_visit(const Gtk::TreeModel::Row& row) const;
-    // Opens the node, stopping a running replay
-    void _open_node(int64_t nodeId);
-    // Selects the node in the tree, without a replay
-    void _select_node(int64_t nodeId);
-    // Entries of a node with one of the given action types, newest first
-    std::vector<CtTimelineEntry> _collect_node_entries(int64_t nodeId, const std::unordered_set<std::string>& actionTypes) const;
-    static int _find_entry(const std::vector<CtTimelineEntry>& entries, const CtTimelineEntry& entry);
+    void _changed();
 
-    CtMainWin* _pCtMainWin;
-
-    class ColumnsTimeline : public Gtk::TreeModel::ColumnRecord {
-    public:
-        ColumnsTimeline() {
-            add(colIcon);
-            add(colName);
-            add(colOperation);
-            add(colTimestamp);
-            add(colNodeId);
-            add(colCursorPos);
-            add(colScrollPos);
-            add(colTimestampRaw);
-            add(colActionType);
-            add(colRegionOffset);
-            add(colRegionLength);
-            add(colCanvasIdx);
-            add(colUseDay);
-            add(colDeltaData);
-            add(colIsGroup);
-            add(colNodeName);
-            add(colNodePath);
-            add(colTooltip);
-            add(colNameMarkup);
-            add(colVisitTime);
-        }
-        Gtk::TreeModelColumn<CtPixbufPtr> colIcon;
-        Gtk::TreeModelColumn<CtString>              colName;
-        Gtk::TreeModelColumn<CtString>              colOperation;
-        Gtk::TreeModelColumn<CtString>              colTimestamp;
-        Gtk::TreeModelColumn<int64_t>                     colNodeId;
-        Gtk::TreeModelColumn<int>                        colCursorPos;
-        Gtk::TreeModelColumn<int>                        colScrollPos;
-        Gtk::TreeModelColumn<int64_t>                     colTimestampRaw;
-        Gtk::TreeModelColumn<CtString>              colActionType;
-        Gtk::TreeModelColumn<int>                        colRegionOffset;
-        Gtk::TreeModelColumn<int>                        colRegionLength;
-        Gtk::TreeModelColumn<int>                        colCanvasIdx;
-        Gtk::TreeModelColumn<int>                        colUseDay;
-        Gtk::TreeModelColumn<std::string>                colDeltaData;
-        Gtk::TreeModelColumn<bool>                       colIsGroup;
-        Gtk::TreeModelColumn<std::string>                colNodeName; // as stored with the action
-        Gtk::TreeModelColumn<std::string>                colNodePath; // as stored with the action
-        Gtk::TreeModelColumn<CtString>              colTooltip;  // markup: the node path
-        Gtk::TreeModelColumn<CtString>              colNameMarkup; // the name as shown: bold, "(deleted)" after it
-        Gtk::TreeModelColumn<int64_t>                     colVisitTime;  // entry rows started by a visit: its time, else 0
-    };
-
-    ColumnsTimeline               _columns;
-    Glib::RefPtr<Gtk::TreeStore> _rTreeStore;
-    Gtk::TreeView                _treeView;
-    Gtk::TreeViewColumn*         _pIconColumn{nullptr};
-    Gtk::ScrolledWindow          _scrolledWindow;
-    bool                         _updatingList{false};
+    CtMainWin* const _pCtMainWin;
+    std::deque<Group> _groups;
     // the timeline itself is opening a node: not a visit
-    bool                         _selectingNode{false};
-    // Replay code is running and may run the event loop (laying out a state): a node
-    // switch or a timeline click meanwhile only cancels the replay, which stops itself
-    // as soon as the step it is in returns, then goes to the entry clicked if any
-    bool                         _replayBusy{false};
-    bool                         _replayCancelled{false};
-    std::optional<CtTimelineEntry> _pendingEntry;
-    // the node of an entry clicked meanwhile, opened without a replay
-    std::optional<int64_t>          _pendingNodeId;
-
-    void _replayViaModel(const CtTimelineEntry& entry);
-    void _replayViaDrawingModel(const CtTimelineEntry& entry);
-    void _replayFallbackHighlight(const CtTimelineEntry& entry);
-    void _replayCanvas(int canvasIdx);
-    void _replayTreeRow(int64_t nodeId);
-
-    struct ReplayState {
-        CtConnection timeout;
-        int canvasIdx{-1};
-        bool replayingCanvas{false};
-        bool replayingTreeRow{false};
-        // Model-based replay (text content)
-        CtNodeContent restoreContent;
-        CtNodeContent beforeContent;
-        CtNodeContent afterContent;
-        int64_t replayNodeId{-1};
-        int cycleCount{0};
-        int maxCycles{3};
-        bool showingBefore{true};
-        int cursorPos{0};
-        double scrollPos{-1.0};
-        // Drawing model replay
-        std::vector<CtDrawingCanvas> restoreCanvases;
-        std::vector<CtDrawingCanvas> beforeCanvases;
-        std::vector<CtDrawingCanvas> afterCanvases;
-        bool replayingDrawing{false};
-        // Fallback highlight
-        CtTextTagPtr highlightTag;
-        // Buffer changed only for display; its modified flag is put back at the end
-        CtTextBufferPtr displayBuffer;
-        bool displayBufferWasModified{false};
-    };
-    ReplayState _replayState;
+    bool _selectingNode{false};
 };

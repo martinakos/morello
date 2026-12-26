@@ -155,3 +155,26 @@ private:
     int64_t _newParentId;
     int _newPosition;
 };
+
+// ─── SortNodesCommand ─────────────────────────────────────────────────────────
+// The children of one or more nodes in another order.
+class SortNodesCommand : public CtCommand {
+public:
+    // nodeId is the node that the command is shown with
+    SortNodesCommand(CtDocumentModel* model,
+                     int64_t nodeId,
+                     CtDocumentModel::ChildrenOrder oldOrder,
+                     CtDocumentModel::ChildrenOrder newOrder);
+
+    void execute() override;
+    void undo() override;
+    std::string getDescription() const override;
+    int64_t getNodeId() const override { return _nodeId; }
+    std::string getActionType() const override { return "NMv"; }
+
+private:
+    CtDocumentModel* _model;
+    int64_t _nodeId;
+    CtDocumentModel::ChildrenOrder _oldOrder;
+    CtDocumentModel::ChildrenOrder _newOrder;
+};
