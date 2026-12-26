@@ -56,7 +56,7 @@ void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
 void CtMainWin::update_window_save_not_needed()
 {
     window_title_update(false/*saveNeeded*/);
-    _fileSaveNeeded = false;
+    _fileSaveNeeded = _backgroundSaveNeeded = false;
     if (const CtTreeIter treeIter = curr_tree_iter()) {
         if (const CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer()) pTextBuffer->set_modified(false);
     }
@@ -228,6 +228,7 @@ void CtMainWin::_show_document_warnings(const fs::path& filepath)
 
 bool CtMainWin::file_save_ask_user()
 {
+    _pTimelinePanel->stop_replay();
     if (_uCtActions->get_were_embfiles_opened()) {
         if (not CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
                                            _("Quit the External Applications Before Quit Morello.") + "\n\n" +
@@ -235,7 +236,10 @@ bool CtMainWin::file_save_ask_user()
             return false;
         }
     }
-    if (not get_file_save_needed()) return true;
+    if (not get_file_save_needed() or not _uCtStorage->has_real_changes()) {
+        _save_background_changes();
+        return true;
+    }
     switch (CtDialogs::exit_save_dialog(*this)) {
         case CtYesNoCancel::Cancel: return false;
         case CtYesNoCancel::No: return true;
@@ -246,12 +250,37 @@ bool CtMainWin::file_save_ask_user()
     return not get_file_save_needed();
 }
 
+// With no change of the user in the document
+void CtMainWin::_save_background_changes()
+{
+    const fs::path filePath = _uCtStorage->get_file_path();
+    if (filePath.empty() or not fs::exists(filePath) or _uCtStorage->is_changed_outside()) return;
+    try {
+        CtString error;
+        if (_backgroundSaveNeeded and QFileInfo{QString::fromStdString(filePath.string())}.isWritable()) {
+            _uCommandBridge->endTextEditSession();
+            const bool ok = _uCtStorage->save(false/*need_vacuum*/, error);
+            if (const CtTreeIter treeIter = curr_tree_iter()) _uCommandBridge->beginTextEditSession(treeIter.get_node_id());
+            if (ok) update_window_save_not_needed();
+            else ctlog::error("{}: {}", __FUNCTION__, error);
+        }
+        else {
+            _uCtStorage->write_timeline();
+        }
+    }
+    catch (const std::exception& e) {
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
+    }
+}
+
 bool CtMainWin::file_save(const bool need_vacuum)
 {
+    // it shows past content in the page, that must not go into the file
+    _pTimelinePanel->stop_replay();
     _autoSaveCounter = 0;
     const fs::path filePath = _uCtStorage->get_file_path();
     if (filePath.empty()) return false;
-    if (not get_file_save_needed() and not need_vacuum) return false;
+    if (not get_file_save_needed() and not _backgroundSaveNeeded and not need_vacuum) return false;
     if (_uCtTreestore->empty()) return false;
     if (fs::exists(filePath) and not QFileInfo{QString::fromStdString(filePath.string())}.isWritable()) {
         CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), fs::to_show(filePath)), *this);
@@ -271,6 +300,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
 
 bool CtMainWin::file_save_as(const fs::path& new_filepath)
 {
+    _pTimelinePanel->stop_replay();
     _autoSaveCounter = 0;
     _uCommandBridge->endTextEditSession();
     CtString error;

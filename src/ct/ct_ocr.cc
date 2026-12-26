@@ -421,8 +421,5 @@ void CtOcrScan::_on_result(const int64_t nodeId, const std::string& content, con
         changed = true;
     }
     if (not changed) return;
-    // The user has not changed the page
-    const int64_t modificationTime = treeIter.get_node_modification_time();
-    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &treeIter);
-    treeIter.set_node_modification_time(modificationTime);
+    _pCtMainWin->get_ct_storage()->write_ocr(nodeId, content, data.text, data.boxes);
 }

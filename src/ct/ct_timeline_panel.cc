@@ -373,7 +373,7 @@ void CtTimelinePanel::hide_protected_content()
 
 void CtTimelinePanel::clear()
 {
-    _stop_replay();
+    stop_replay();
     _pModel->set_groups({});
     _changed();
 }
@@ -480,7 +480,7 @@ void CtTimelinePanel::_open_node(const int64_t nodeId)
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     if (currIter and currIter.get_node_id() == nodeId) {
         // no node switch to stop a replay running on this node
-        _stop_replay();
+        stop_replay();
         return;
     }
     (void)_select_node(nodeId);
@@ -506,7 +506,7 @@ bool CtTimelinePanel::_select_node(const int64_t nodeId)
 
 void CtTimelinePanel::_navigate_to_entry(const CtTimelineEntry& entry)
 {
-    _stop_replay();
+    stop_replay();
     if (not _select_node(entry.nodeId)) return;
     const CtTextBufferPtr pBuffer = _pCtMainWin->curr_buffer();
     if (not pBuffer) return;
@@ -690,11 +690,11 @@ void CtTimelinePanel::_on_timer()
     const bool isDrawing = ReplayState::Kind::Drawing == _replay.kind;
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     if (not (isText or isDrawing) or not currIter or currIter.get_node_id() != _replay.nodeId) {
-        _stop_replay();
+        stop_replay();
         return;
     }
     if (not _replay.showingBefore and ++_replay.cycle >= _pCtMainWin->get_ct_config()->timelineReplayCycles) {
-        _stop_replay();
+        stop_replay();
         return;
     }
     _replay.showingBefore = not _replay.showingBefore;
@@ -708,7 +708,7 @@ void CtTimelinePanel::_on_timer()
     }
 }
 
-void CtTimelinePanel::_stop_replay()
+void CtTimelinePanel::stop_replay()
 {
     _timer.stop();
     const ReplayState::Kind kind = _replay.kind;
@@ -752,7 +752,7 @@ void CtTimelinePanel::on_node_leaving()
 void CtTimelinePanel::on_node_switched()
 {
     // the node replayed is no longer on display, so it is not rebuilt in view
-    _stop_replay();
+    stop_replay();
 }
 
 void CtTimelinePanel::_show_content(const CtNodeContent& content, const CtNodeContent* pOtherState)

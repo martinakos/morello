@@ -156,6 +156,7 @@ CtMainWin::~CtMainWin()
     _uCtProtectedAreas.reset();
     _uCtStorage.reset();
     _uCtTreestore.reset();
+    delete_removed_widgets(this);
 }
 
 CtTextBufferPtr CtMainWin::curr_buffer() const

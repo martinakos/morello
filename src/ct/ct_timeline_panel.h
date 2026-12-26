@@ -118,6 +118,8 @@ public:
 
     // Also while the place of an action is highlighted
     bool isReplaying() const { return _timer.isActive(); }
+    // The page is again as it was before the replay
+    void stop_replay();
 
     QTreeView& getTreeView() { return *_pTreeView; }
     CtTimelineModel& getModel() { return *_pModel; }
@@ -173,7 +175,6 @@ private:
     void _flash_canvas(int canvasIdx);
     void _flash_tree_row();
     void _on_timer();
-    void _stop_replay();
 
     void _show_content(const CtNodeContent& content, const CtNodeContent* pOtherState);
     void _show_canvases(const std::vector<CtDrawingCanvas>& canvases, const std::vector<CtDrawingCanvas>* pOtherState);

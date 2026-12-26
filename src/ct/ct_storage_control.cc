@@ -227,10 +227,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             _storage->reopen_connect();
         }
         // write the timeline to its separate storage if available
-        if (_timelineStorage and _syncPending.timeline_to_write) {
-            _timelineStorage->writeEntries(_pCtMainWin->get_timeline_panel()->get_all_entries());
-            _syncPending.timeline_to_write = false;
-        }
+        write_timeline();
         if (not _timelineStorage and not _syncPending.timeline_nodes_to_hide.empty()) {
             hide_protected_content_in_timeline_file(_syncPending.timeline_nodes_to_hide);
         }
@@ -384,6 +381,50 @@ void CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
     }
     std::vector<CtTimelineEntry> entries = pTimelineStorage->readEntries();
     if (areas.hide_timeline_content(entries, area_by_node)) pTimelineStorage->writeEntries(entries);
+}
+
+bool CtStorageControl::is_changed_outside() const
+{
+    return _mod_time > 0 and fs::getmtime(_file_path) > _mod_time;
+}
+
+void CtStorageControl::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes)
+{
+    if (not _storage) return; // not in a file yet: everything is written the first time
+    // a file of an older version has no place for it, and gets one only when the user saves
+    const bool hasPlace = _storage->get_nodes_with_images_missing_ocr().has_value();
+    if (hasPlace and not is_changed_outside() and 0u == _pCtMainWin->get_protected_areas().node_ids_owned_by_areas().count(node_id)) {
+        try {
+            const bool written = _storage->write_ocr(node_id, content, ocr_text, ocr_boxes);
+            _mod_time = fs::getmtime(_file_path);
+            if (written) return;
+        }
+        catch (const std::exception& e) {
+            ctlog::warn("{} node {}: {}", __FUNCTION__, node_id, e.what());
+        }
+    }
+    pending_edit_db_node_buff(node_id);
+    if (hasPlace) _pCtMainWin->background_save_needed();
+}
+
+void CtStorageControl::write_timeline()
+{
+    if (not _timelineStorage or not _syncPending.timeline_to_write) return;
+    _timelineStorage->writeEntries(_pCtMainWin->get_timeline_panel()->get_all_entries());
+    _syncPending.timeline_to_write = false;
+}
+
+bool CtStorageControl::has_real_changes() const
+{
+    if (not _storage or _syncPending.nodes_to_write_dict.empty() or not _syncPending.nodes_to_rm_set.empty() or _syncPending.bookmarks_to_write) return true;
+    for (const auto& [nodeId, state] : _syncPending.nodes_to_write_dict) {
+        if (not state.is_update_of_existing or state.prop or state.hier) return true;
+    }
+    for (const auto& nodeState : _syncPending.nodes_to_write_dict) {
+        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeState.first);
+        if (not treeIter or not _storage->is_page_as_in_file(treeIter)) return true;
+    }
+    return false;
 }
 
 void CtStorageControl::add_nodes_from_storage(const fs::path& path, const CtTreeIter& parent_iter)

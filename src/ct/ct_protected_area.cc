@@ -217,7 +217,7 @@ void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
         _areaIdsToRemove.insert(staleId);
     }
     if (not staleAreaIds.empty()) {
-        _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false/*new_machine_state*/);
+        _pCtMainWin->background_save_needed();
     }
     // the tree was built before the areas were known, so the roots still show
     // whatever aux icon they had; refresh them now

@@ -71,6 +71,13 @@ public:
     fs::path get_file_name() const { return _file_path.empty() ? "" : _file_path.filename(); }
     fs::path get_file_dir() const { return _file_path.empty() ? "" : _file_path.parent_path(); }
 
+    // Another program wrote the file after this one read or wrote it
+    bool is_changed_outside() const;
+    // What Morello does by itself goes into the file at once, without the changes of the user, or else with the next save
+    void write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes);
+    void write_timeline();
+    // False when all the changes were undone: a save would write what the file already has. True if in doubt
+    bool has_real_changes() const;
     const CtStorageSyncPending* get_storage_sync_pending() const { return &_syncPending; }
     CtStorageSqlite*            get_storage_entity() const { return _storage.get(); }
     // Nodes of an older version that showed the page of another one, and now have their own

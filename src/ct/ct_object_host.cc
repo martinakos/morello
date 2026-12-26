@@ -69,6 +69,22 @@ void CtObjectHost::set_buffer(const CtTextBufferPtr& pBuffer)
     _connsLayout.push_back(connect(pDoc->documentLayout(), &QAbstractTextDocumentLayout::update, this, [this]() { schedule_placing(); }));
 }
 
+// Out of their text, and deleted when Qt goes back to its event loop
+static std::vector<std::pair<const CtPageContext*, QPointer<CtAnchoredWidget>>> removedWidgets;
+
+void delete_removed_widgets(const CtPageContext* pContext)
+{
+    // deleting one can add the ones in its cells, so the search starts again each time
+    const auto f_next = [pContext]() {
+        return std::find_if(removedWidgets.begin(), removedWidgets.end(), [pContext](const auto& removed) { return removed.first == pContext; });
+    };
+    for (auto it = f_next(); it != removedWidgets.end(); it = f_next()) {
+        const QPointer<CtAnchoredWidget> pWidget = it->second;
+        removedWidgets.erase(it);
+        delete pWidget.data();
+    }
+}
+
 void CtObjectHost::_make_widget(const CtChildAnchorPtr& pAnchor)
 {
     if (pAnchor->pObject) return;
@@ -86,11 +102,13 @@ void CtObjectHost::_make_widget(const CtChildAnchorPtr& pAnchor)
     if (_textWidth > 0) pWidget->apply_text_width(_textWidth);
     pAnchor->size = pWidget->get_object_size();
     // It may be deleted by a click on itself, so not at once
-    pAnchor->pObject = std::shared_ptr<CtEmbeddedObject>(pWidget, [pGuard = QPointer<CtAnchoredWidget>{pWidget}](CtEmbeddedObject*) {
+    pAnchor->pObject = std::shared_ptr<CtEmbeddedObject>(pWidget, [pContext = _pContext, pGuard = QPointer<CtAnchoredWidget>{pWidget}](CtEmbeddedObject*) {
         if (not pGuard) return;
         pGuard->hide();
         pGuard->setParent(nullptr);
         pGuard->deleteLater();
+        removedWidgets.erase(std::remove_if(removedWidgets.begin(), removedWidgets.end(), [](const auto& removed) { return not removed.second; }), removedWidgets.end());
+        removedWidgets.emplace_back(pContext, pGuard);
     });
     const std::weak_ptr<CtChildAnchor> pWeak = pAnchor;
     pWidget->signal_resized().connect([this, pWeak]() {

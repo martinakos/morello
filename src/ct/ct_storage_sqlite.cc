@@ -30,6 +30,7 @@
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
 #include "ct_storage_control.h"
+#include "ct_table_ops.h"
 #include "ct_table_style.h"
 #include "ct_xml_helper.h"
 #include <chrono>
@@ -522,6 +523,56 @@ CtTextBufferPtr CtStorageSqlite::get_delayed_text_buffer(const int64_t node_id) 
     return _buffer_from_db(it != _sharedMasters.end() ? it->second : node_id);
 }
 
+bool CtStorageSqlite::is_page_as_in_file(const CtTreeIter& tree_iter) const
+{
+    const int64_t node_id = tree_iter.get_node_id();
+    if (not tree_iter.get_node_buffer_already_loaded() or _pCtMainWin->get_protected_areas().is_protected_root(node_id)) return false;
+    const auto f_canvases = [](std::vector<CtDrawingCanvas> canvases) {
+        for (CtDrawingCanvas& canvas : canvases) canvas.tsLastSave = 0;
+        CtXmlDocument doc;
+        CtXmlHelper::drawing_canvases_to_xml(doc.create_root_node("node"), canvases);
+        return doc.write_to_string();
+    };
+    // The date of the last change of an object, and its OCR data, are not changes of the user
+    const auto f_object = [](CtWidgetDesc desc) {
+        for (const char* name : {"ts_lastsave", "ocr_text", "ocr_boxes"}) desc.properties.erase(name);
+        if (CtAnchWidgType::TableRich == desc.type) CtTableOps::make_regular(desc);
+        // the file has the texts of a cell in more pieces, and an empty one for an empty cell
+        for (auto& row : desc.richTableData) {
+            for (CtCellContent& cell : row) {
+                std::vector<CtTextSpan> spans;
+                for (CtTextSpan& span : cell.textSpans) {
+                    if (span.text.empty()) continue;
+                    if (not spans.empty() and spans.back().attributes == span.attributes) spans.back().text += span.text;
+                    else spans.push_back(std::move(span));
+                }
+                cell.textSpans = std::move(spans);
+                for (CtWidgetDesc& object : cell.embeddedWidgets) {
+                    for (const char* name : {"ts_lastsave", "ocr_text", "ocr_boxes"}) object.properties.erase(name);
+                }
+            }
+        }
+        return desc;
+    };
+    try {
+        const CtTextBufferPtr pInFile = CtTextBuffer::create();
+        buildBufferFromContent(_content_from_db(node_id), pInFile);
+        const CtNodeContent contentInFile = buildContentFromBuffer(pInFile);
+        const CtNodeContent contentNow = buildContentFromBuffer(tree_iter.get_node_text_buffer());
+        const bool same = std::equal(contentInFile.getElements().begin(), contentInFile.getElements().end(),
+                                     contentNow.getElements().begin(), contentNow.getElements().end(),
+                                     [&f_object](const CtContentElement& a, const CtContentElement& b) {
+            if (a.isTextSpan() != b.isTextSpan()) return false;
+            return a.isTextSpan() ? a.textSpan == b.textSpan : isSameObject(f_object(a.widget), f_object(b.widget));
+        });
+        return same and f_canvases(_drawing_canvases_from_db(node_id)) == f_canvases(_pCtMainWin->get_node_drawing_canvases(tree_iter));
+    }
+    catch (const std::exception& e) { // it is not in the file, for example
+        ctlog::debug("{} node {}: {}", __FUNCTION__, node_id, e.what());
+        return false;
+    }
+}
+
 CtTextBufferPtr CtStorageSqlite::_buffer_from_db(const int64_t node_id) const
 {
     try {
@@ -706,6 +757,18 @@ std::optional<std::vector<int64_t>> CtStorageSqlite::get_nodes_with_images_missi
         nodeIds.push_back(sqlite3_column_int64(stmt, 0));
     }
     return nodeIds;
+}
+
+bool CtStorageSqlite::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes)
+{
+    CHECKED_STMT(stmt, "UPDATE image SET ocr_text=?, ocr_boxes=? WHERE node_id=? AND png=? AND IFNULL(filename,'')='' AND IFNULL(anchor,'')=''");
+    const std::string blob = CtBase64::decode(content);
+    stmt.bind(1, ocr_text);
+    stmt.bind(2, ocr_boxes);
+    stmt.bind(3, node_id);
+    stmt.bind_blob(4, blob);
+    stmt.run(_pDb);
+    return sqlite3_changes(_pDb) > 0;
 }
 
 std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::vector<int64_t>* pStaleIdsOut/*= nullptr*/) const

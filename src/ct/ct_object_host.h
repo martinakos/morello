@@ -75,6 +75,9 @@ private:
     bool _scheduled{false};
 };
 
+// The widgets that are not in a text any more must not outlive their window
+void delete_removed_widgets(const CtPageContext* pContext);
+
 // Gives other data to an object of a text, that may be on the screen or not
 void change_object(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc);
 // True if the only difference between the text, whose content is current, and this content were the data of some objects,

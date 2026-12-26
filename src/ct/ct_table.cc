@@ -89,6 +89,10 @@ std::unique_ptr<CtTableRich::Cell> CtTableRich::_make_cell(const CtCellContent& 
         pRaw->contentIsOld = true;
         if (not _busy) _pContext->object_changed(this);
     });
+    // a change of only the format is not a change of the text
+    const auto f_format_changed = [pRaw](const CtTextTagPtr&, const CtTextIter&, const CtTextIter&) { pRaw->contentIsOld = true; };
+    pCell->pBuffer->signal_apply_tag().connect(f_format_changed);
+    pCell->pBuffer->signal_remove_tag().connect(f_format_changed);
     if (isVisible()) pView->show();
     return pCell;
 }

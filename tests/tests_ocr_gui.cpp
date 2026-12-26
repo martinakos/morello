@@ -447,8 +447,11 @@ TEST_F(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
     const auto labels = _pWin->get_status_bar().findChildren<QLabel*>();
     const QString expected = QString("OCR: %1/%1").arg(kImages);
     EXPECT_TRUE(std::any_of(labels.begin(), labels.end(), [&](const QLabel* pLabel) { return pLabel->text() == expected; }));
-    // the text is saved, and the modification time of the pages is the one of the user
-    EXPECT_TRUE(_pWin->get_file_save_needed());
+    // the text is in the file already, and the modification time of the pages is the one of the user
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    const auto missing = _pWin->get_ct_storage()->get_storage_entity()->get_nodes_with_images_missing_ocr();
+    ASSERT_TRUE(missing.has_value());
+    EXPECT_TRUE(missing->empty());
     EXPECT_EQ(0, _pWin->get_tree_store().get_node_from_node_id(2).get_node_modification_time());
     // nothing is left to read
     _pWin->get_ct_actions()->ocr_all_images();

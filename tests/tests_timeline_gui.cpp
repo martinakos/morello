@@ -12,8 +12,11 @@
 #include "ct_drawing_commands.h"
 #include "ct_image.h"
 #include "ct_node_commands.h"
+#include "ct_protected_area.h"
+#include "ct_storage_control.h"
 #include "ct_table_ops.h"
 #include "ct_timeline_panel.h"
+#include <sqlite3.h>
 #include <QScrollBar>
 #include <QTemporaryDir>
 #include <algorithm>
@@ -1601,6 +1604,134 @@ TEST_F(TimelineReplayTest, AnotherActionDuringReplayKeepsContent)
     EXPECT_TRUE(f_state(5) == before5) << "the replayed node lost its content";
     EXPECT_FALSE(pWin->get_file_save_needed()) << "browsing the timeline must not mark the document modified";
     close(pWin);
+}
+
+// A save during a replay writes the page as it is now, not the past content on the screen
+TEST_F(TimelineReplayTest, SaveDuringReplayKeepsContent)
+{
+    CtMainWin* pWin = open_window();
+    const fs::path path = fs::path{pWin->get_ct_tmp()->getHiddenDirPath("UT_REPLAY_SAVE")} / "replay.ctbx";
+    ASSERT_TRUE(pWin->file_save_as(path));
+    select(pWin, 1);
+    pWin->get_command_bridge()->beginTextEditSession(1);
+    add_text(pWin, "\nnew words\n");
+    const CtString now = pWin->curr_buffer()->get_text();
+    CtTimelinePanel* const panel = pWin->get_timeline_panel();
+    panel->activate_row(timeline_action_index(panel, 0));
+    ASSERT_TRUE(panel->isReplaying());
+    ASSERT_NE(now, pWin->curr_buffer()->get_text());
+    pWin->get_ct_actions()->file_save();
+    EXPECT_FALSE(panel->isReplaying());
+    EXPECT_FALSE(pWin->get_file_save_needed());
+    EXPECT_EQ(now, pWin->curr_buffer()->get_text());
+    close(pWin);
+
+    pWin = open_window(path.string().c_str());
+    EXPECT_EQ(now, pWin->get_tree_store().get_node_from_node_id(1).get_node_text_buffer()->get_text());
+    close(pWin);
+}
+
+// A change of only the format of a cell goes into the file
+TEST_F(TimelineReplayTest, FormatOfACellIsSaved)
+{
+    CtMainWin* pWin = open_window();
+    const fs::path path = fs::path{pWin->get_ct_tmp()->getHiddenDirPath("UT_CELL_FORMAT")} / "cell.ctbx";
+    ASSERT_TRUE(pWin->file_save_as(path));
+    const auto f_table = [&pWin]() {
+        for (CtAnchoredWidget* pWidget : get_anchored_widgets(pWin->curr_buffer(), 0, pWin->curr_buffer()->get_char_count())) {
+            auto pTable = dynamic_cast<CtTableRich*>(pWidget);
+            if (pTable and pTable->get_num_columns() > 1) return pTable;
+        }
+        return static_cast<CtTableRich*>(nullptr);
+    };
+    for (const bool bold : {true, false}) { // and then without it again
+        select(pWin, 5);
+        ASSERT_TRUE(f_table());
+        CtTextView* const pCell = f_table()->get_cell_view(0, 0);
+        pCell->setFocus();
+        pWin->view_got_focus(*pCell);
+        pCell->get_buffer()->select_range(pCell->get_buffer()->begin(), pCell->get_buffer()->end());
+        pWin->get_ct_actions()->apply_tag_bold();
+        drainEvents();
+        ASSERT_EQ(bold, is_bold(pCell->get_buffer(), 0));
+        pWin->get_ct_actions()->file_save();
+        close(pWin);
+
+        pWin = open_window(path.string().c_str());
+        select(pWin, 5);
+        ASSERT_TRUE(f_table());
+        EXPECT_EQ(bold, is_bold(f_table()->get_cell_view(0, 0)->get_buffer(), 0));
+    }
+    close(pWin);
+}
+
+// Closing asks to save only when the file would get something new
+TEST_F(TimelineReplayTest, UndoneChangesNeedNoSave)
+{
+    // the first one has a plain table, that is converted when it is read
+    const QTemporaryDir dir;
+    const fs::path byDocmodel = fs::path{dir.path().toStdString()} / "older.ctbx";
+    ASSERT_TRUE(fs::copy_file(fs::path{UT::unitTestsDataDir}.parent_path() / "reference" / "saved_by_docmodel.ctbx", byDocmodel));
+    sqlite3* pDb{nullptr};
+    ASSERT_EQ(SQLITE_OK, sqlite3_open(byDocmodel.string().c_str(), &pDb));
+    EXPECT_EQ(SQLITE_OK, sqlite3_exec(pDb, "UPDATE grid SET txt='<table col_widths=\"0,0\"><row><cell>a b</cell><cell></cell></row><row><cell>c</cell><cell>d</cell></row></table>',"
+                                           " ts_creation=0, ts_lastsave=0 WHERE node_id=17", nullptr, nullptr, nullptr));
+    sqlite3_close(pDb);
+    int tables{0};
+    for (const bool older : {true, false}) {
+        CtMainWin* const pWin = older ? open_window(byDocmodel.string().c_str()) : open_window();
+        if (not older) {
+            ASSERT_TRUE(pWin->file_save_as(fs::path{pWin->get_ct_tmp()->getHiddenDirPath("UT_UNDONE")} / "undone.ctbx"));
+        }
+        const CtStorageControl* const pStorage = pWin->get_ct_storage();
+        CtActions* const pActions = pWin->get_ct_actions();
+        const auto f_bold_and_undo = [&](const std::string& what) {
+            pActions->apply_tag_bold();
+            drainEvents();
+            EXPECT_TRUE(pStorage->has_real_changes()) << what;
+            pActions->requested_step_back();
+            drainEvents();
+            EXPECT_TRUE(pWin->get_file_save_needed()) << what;
+            EXPECT_FALSE(pStorage->has_real_changes()) << what;
+        };
+        std::vector<int64_t> nodeIds;
+        (void)pWin->get_tree_store().foreach([&](CtTreeIter& iter) {
+            if (not iter.get_node_read_only() and not pWin->get_protected_areas().is_protected_root(iter.get_node_id())) nodeIds.push_back(iter.get_node_id());
+            return false;
+        });
+        for (const int64_t nodeId : nodeIds) {
+            const std::string what = std::to_string(nodeId) + (older ? " older" : "");
+            select(pWin, nodeId);
+            const CtTextBufferPtr pBuffer = pWin->curr_buffer();
+            const std::u32string text = pBuffer->get_text().toStdU32String();
+            const size_t start = text.find_first_not_of(U" \n");
+            if (0 == start) {
+                pBuffer->select_range(pBuffer->get_iter_at_offset(static_cast<int>(start)), pBuffer->get_iter_at_offset(static_cast<int>(start) + 1));
+                f_bold_and_undo(what);
+            }
+            for (CtAnchoredWidget* pWidget : get_anchored_widgets(pBuffer, 0, pBuffer->get_char_count())) {
+                auto pTable = dynamic_cast<CtTableRich*>(pWidget);
+                if (not pTable or 0 == pTable->get_cell_view(0, 0)->get_buffer()->get_char_count()) continue;
+                CtTextView* const pCell = pTable->get_cell_view(0, 0);
+                pCell->setFocus();
+                pWin->view_got_focus(*pCell);
+                pCell->get_buffer()->select_range(pCell->get_buffer()->begin(), pCell->get_buffer()->end());
+                f_bold_and_undo(what + " table");
+                ++tables;
+                break; // the undo may have built the others again
+            }
+            pWin->get_text_view().setFocus();
+            pWin->view_got_focus(pWin->get_text_view());
+        }
+        EXPECT_GT(nodeIds.size(), 3u);
+        EXPECT_TRUE(pWin->file_save_ask_user()); // no question
+        // a name is not compared: it asks
+        CtTreeIter iter = pWin->curr_tree_iter();
+        pWin->update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &iter);
+        EXPECT_TRUE(pStorage->has_real_changes());
+        close(pWin);
+    }
+    EXPECT_GT(tables, 1);
 }
 
 // Another node in the tree stops the replay at once, with the replayed node back as it was

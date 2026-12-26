@@ -101,6 +101,8 @@ public:
                                    const bool new_machine_state = false,
                                    const CtTreeIter* give_tree_iter = nullptr);
     void update_window_save_not_needed();
+    // Something that the user did not do is not in the file: it is saved without a question
+    void background_save_needed() { _backgroundSaveNeeded = true; }
     bool get_file_save_needed() const;
     void window_title_update(std::optional<bool> saveNeeded = std::nullopt);
     // Writes in the configuration what has to be there the next time
@@ -264,6 +266,8 @@ private:
     bool _userActive{true};
     bool _forceExit{false};
     bool _fileSaveNeeded{false};
+    bool _backgroundSaveNeeded{false};
+    void _save_background_changes();
     bool _isUpdatingStatusbarInfo{false};
     int  _autoSaveCounter{0};
     CtTreeIter _prevTreeIter;

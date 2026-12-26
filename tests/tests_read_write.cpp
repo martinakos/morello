@@ -24,7 +24,11 @@
 #include "tests_gui_common.h"
 #include "ct_storage_control.h"
 #include "ct_storage_sqlite.h"
+#include "ct_protected_area.h"
+#include "ct_timeline_panel.h"
+#include <QTemporaryDir>
 #include <algorithm>
+#include <fstream>
 #include <list>
 
 namespace {
@@ -845,3 +849,126 @@ TEST_F(OcrMissingNodes, SqliteListsNodesWithUnscannedImages)
     close_window(pWin3);
 }
 
+// What Morello does by itself goes into the file without a question, and without the changes of the user
+class BackgroundSaves : public GuiTest
+{
+protected:
+    static constexpr const char* BOXES{"10,10;0,8,1,1,9,1,9,9,1,9"};
+
+    CtMainWin* open(const fs::path& path)
+    {
+        CtMainWin* const pWin = new_window();
+        EXPECT_TRUE(pWin->file_open(path, ""/*node*/, ""/*anchor*/));
+        return pWin;
+    }
+    fs::path saved_copy()
+    {
+        CtMainWin* const pWin = open(UT::testCtbDocPath);
+        const fs::path path = fs::path{_dir.path().toStdString()} / "background.ctbx";
+        EXPECT_TRUE(pWin->file_save_as(path));
+        close_window(pWin);
+        return path;
+    }
+    // As the scan does: the picture gets it, and then the file
+    static void set_ocr(CtMainWin* pWin, const int64_t nodeId, const std::string& text)
+    {
+        for (const CtChildAnchorPtr& pAnchor : pWin->get_tree_store().get_node_from_node_id(nodeId).get_node_text_buffer()->get_child_anchors()) {
+            const CtWidgetDesc desc = pAnchor->widget_desc(0);
+            if (CtAnchWidgType::ImagePng != desc.type) continue;
+            pAnchor->desc.setProperty("ocr_text", text);
+            pAnchor->desc.setProperty("ocr_boxes", BOXES);
+            pWin->get_ct_storage()->write_ocr(nodeId, desc.getContent(), text, BOXES);
+        }
+    }
+    static std::string get_ocr(CtMainWin* pWin, const int64_t nodeId)
+    {
+        for (const PlacedObject& object : objects_of(pWin->get_tree_store().get_node_from_node_id(nodeId))) {
+            if (CtAnchWidgType::ImagePng == object.desc.type) return object.desc.getProperty("ocr_text");
+        }
+        return "no picture";
+    }
+
+    QTemporaryDir _dir;
+};
+
+TEST_F(BackgroundSaves, OcrWithoutTheChangesOfTheUser)
+{
+    const fs::path path = saved_copy();
+    CtMainWin* pWin = open(path);
+    const CtString before = pWin->get_tree_store().get_node_from_node_id(5).get_node_text_buffer()->get_text();
+    set_ocr(pWin, 5, "Счёт 😀");
+    EXPECT_FALSE(pWin->get_file_save_needed());
+    EXPECT_FALSE(pWin->get_ct_storage()->is_changed_outside()) << "it would be opened again";
+    // the user has changes in the same page
+    pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_id(5));
+    pWin->curr_buffer()->insert(pWin->curr_buffer()->end(), "not saved");
+    EXPECT_TRUE(pWin->get_ct_storage()->has_real_changes());
+    set_ocr(pWin, 5, "Счёт 日本");
+    EXPECT_TRUE(pWin->get_ct_storage()->has_real_changes());
+    close_window(pWin); // without saving
+
+    pWin = open(path);
+    EXPECT_EQ("Счёт 日本", get_ocr(pWin, 5));
+    EXPECT_EQ(before, pWin->get_tree_store().get_node_from_node_id(5).get_node_text_buffer()->get_text());
+    close_window(pWin);
+}
+
+TEST_F(BackgroundSaves, OcrInAProtectedArea)
+{
+    const fs::path path = saved_copy();
+    CtMainWin* pWin = open(path);
+    CtString error;
+    CtTreeIter rootIter = pWin->get_tree_store().get_node_from_node_id(5);
+    ASSERT_TRUE(pWin->get_protected_areas().protect(rootIter, "swordfish", error)) << error.raw();
+    ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
+    set_ocr(pWin, 5, "secret text");
+    EXPECT_FALSE(pWin->get_file_save_needed());
+    EXPECT_TRUE(pWin->file_save_ask_user()); // no question, which would wait for an answer
+    close_window(pWin);
+
+    std::ifstream file{path.string(), std::ios::binary};
+    const std::string bytes{std::istreambuf_iterator<char>{file}, {}};
+    EXPECT_EQ(std::string::npos, bytes.find("secret text")) << "it must only be in the encrypted part";
+    pWin = open(path);
+    ASSERT_TRUE(pWin->get_protected_areas().unlock(5, "swordfish", error)) << error.raw();
+    EXPECT_EQ("secret text", get_ocr(pWin, 5));
+    close_window(pWin);
+}
+
+// A file of an older version gets no new columns until the user saves
+TEST_F(BackgroundSaves, OlderFileStaysAsItIs)
+{
+    const fs::path path = fs::path{_dir.path().toStdString()} / "older.ctb";
+    ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, path));
+    const auto f_bytes = [&path]() {
+        std::ifstream file{path.string(), std::ios::binary};
+        return std::string{std::istreambuf_iterator<char>{file}, {}};
+    };
+    const std::string before = f_bytes();
+    CtMainWin* const pWin = open(path);
+    set_ocr(pWin, 5, "text");
+    EXPECT_FALSE(pWin->get_file_save_needed());
+    EXPECT_TRUE(pWin->file_save_ask_user());
+    close_window(pWin);
+    EXPECT_TRUE(before == f_bytes());
+}
+
+TEST_F(BackgroundSaves, VisitsInTheTimeline)
+{
+    const fs::path path = saved_copy();
+    const auto f_visits = [](CtMainWin* pWin, const int64_t nodeId) {
+        const auto entries = pWin->get_timeline_panel()->get_all_entries();
+        return std::count_if(entries.begin(), entries.end(), [nodeId](const CtTimelineEntry& entry) { return entry.nodeId == nodeId and "VIS" == entry.actionType; });
+    };
+    CtMainWin* pWin = open(path);
+    const auto before = f_visits(pWin, 2);
+    for (const int64_t nodeId : {2, 1}) pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_id(nodeId));
+    const auto visits = f_visits(pWin, 2);
+    EXPECT_GT(visits, before);
+    EXPECT_TRUE(pWin->file_save_ask_user());
+    close_window(pWin);
+
+    pWin = open(path);
+    EXPECT_EQ(visits, f_visits(pWin, 2));
+    close_window(pWin);
+}
