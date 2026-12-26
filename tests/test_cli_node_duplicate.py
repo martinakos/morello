@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """CLI integration test against a disposable copy of an existing document."""
 
+from contextlib import closing
 import os
 from pathlib import Path
 import re
@@ -35,7 +36,7 @@ def check_running_program(executable, document, source_id, env, runtime_dir, run
             raise AssertionError("The program does not listen")
         created = run(document, "-i", source_id, "--duplicate")
         check(created.returncode == 0, f"Duplicate in the running program failed: {created.stderr.strip()}")
-        with sqlite3.connect(document) as db:
+        with closing(sqlite3.connect(document)) as db:
             count = db.execute("SELECT COUNT(*) FROM node WHERE node_id = ?", (int(created.stdout),)).fetchone()[0]
         check(count == 1, "The running program did not save the duplicate")
         check(app.poll() is None, "The program ended")
@@ -67,7 +68,7 @@ def main(executable, fixture):
                 check=False,
             )
 
-        with sqlite3.connect(document) as db:
+        with closing(sqlite3.connect(document)) as db:
             row = db.execute("""
                 SELECT n.node_id, n.txt, n.syntax
                 FROM node n JOIN children c ON c.node_id = n.node_id
@@ -112,7 +113,7 @@ def main(executable, fixture):
             refused = run(other_document, "-i", source_id, "--duplicate")
             check(refused.returncode == 2, f"A {extension} document must be rejected with status 2")
 
-        with sqlite3.connect(document) as db:
+        with closing(sqlite3.connect(document)) as db:
             new_row = db.execute("SELECT name, txt, syntax FROM node WHERE node_id = ?", (new_id,)).fetchone()
             check(new_row is not None, "Duplicate was not persisted")
             check(new_row[0] == "CLI integration test", "Duplicate name differs")

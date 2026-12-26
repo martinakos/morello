@@ -35,6 +35,7 @@
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #ifndef _WIN32
@@ -140,6 +141,20 @@ bool is_frame_missing()
     return not qEnvironmentVariableIsSet("QT_QPA_PLATFORM") and not qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") and
            not qEnvironmentVariableIsEmpty("DISPLAY") and qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains("GNOME");
 }
+
+// Qt has an option --name for X11 and takes it away together with its value, but leaves --name=VALUE
+void keep_name_option(int& argc, char* argv[])
+{
+    static std::string nameArg;
+    for (int i = 1; i + 1 < argc and 0 != strcmp(argv[i], "--"); ++i) {
+        if (0 != strcmp(argv[i], "--name")) continue;
+        nameArg = std::string{"--name="} + argv[i + 1];
+        argv[i] = nameArg.data();
+        std::copy(argv + i + 2, argv + argc + 1, argv + i + 1); // with the null at the end
+        --argc;
+        return;
+    }
+}
 #endif
 
 } // namespace
@@ -157,6 +172,7 @@ int main(int argc, char *argv[])
     }
 
 #if !defined(_WIN32) && !defined(__APPLE__)
+    keep_name_option(argc, argv);
     // exports and the like also work without a screen, e.g. on a server
     if (qEnvironmentVariableIsEmpty("DISPLAY") and qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") and not qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
         QStringList args;

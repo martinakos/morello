@@ -50,7 +50,7 @@ static fs::path _portableConfigDir;
 #if defined(_WIN32)
 static fs::path _mingw64Dir;
 #else
-static fs::path _packageUsrDir; // usr in an AppImage, Contents/Resources in a macOS app, or empty
+static fs::path _packageUsrDir; // usr in a package, Contents/Resources in a macOS app, or empty
 #endif // _WIN32
 
 static QString qpath(const std::string& p) { return QString::fromUtf8(p.data(), static_cast<qsizetype>(p.size())); }
@@ -198,10 +198,10 @@ void register_exe_path_detect_if_portable(const char* exe_path)
 #else // !_WIN32
     const fs::path portableConfigDir = _exePath.parent_path() / "config";
     _packageUsrDir.clear();
-    if (not fs::getenv("APPIMAGE").empty()) {
-        // APPIMAGE=/home/giuspen/git/cherrytree/build/CherryTree-825b1d77-x86_64.AppImage
-        // exePath: /tmp/.mount_CherryaUjoTO/usr/bin/cherrytree
-        _packageUsrDir = _exePath.parent_path().parent_path();
+    // e.g. /usr/bin/morello, /tmp/.mount_MorellUjoTO/usr/bin/morello, squashfs-root/usr/bin/morello
+    const fs::path usrDir = _exePath.parent_path().parent_path();
+    if (fs::is_directory(usrDir / "share" / CtConst::APP_BIN_NAME)) {
+        _packageUsrDir = usrDir;
     }
 #if defined(__APPLE__)
     // e.g. /Applications/Morello.app/Contents/MacOS/morello

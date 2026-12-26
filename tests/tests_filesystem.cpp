@@ -23,6 +23,7 @@
 
 #include "ct_filesystem.h"
 #include "tests_common.h"
+#include <QTemporaryDir>
 
 TEST(FileSystemGroup, path_stem)
 {
@@ -68,13 +69,22 @@ TEST(FileSystemGroup, get_cherrytree_localedir)
 TEST(FileSystemGroup, package_dirs)
 {
     const std::string exePath = fs::get_exe_path().string();
-    const std::string installedDirname = fs::path{MORELLO_DATADIR}.filename().string();
+    const QTemporaryDir temporaryDir;
+    // the folder may have links in its path, as /tmp in macOS
+    const std::string usrDir = fs::canonical(temporaryDir.path().toStdString()).string() + "/usr";
+    const std::string shareDir = usrDir + "/share/" + CtConst::APP_BIN_NAME;
+    const std::string usrExePath = usrDir + "/bin/" + CtConst::APP_BIN_NAME;
 
-    ASSERT_TRUE(fs::setenv("APPIMAGE", "/tmp/Morello.AppImage"));
-    fs::register_exe_path_detect_if_portable("/tmp/.mount_Cherry/usr/bin/morello");
-    EXPECT_EQ("/tmp/.mount_Cherry/usr/share/" + installedDirname, fs::get_cherrytree_datadir().string());
-    EXPECT_EQ("/tmp/.mount_Cherry/usr/share/" + installedDirname + "/translations", fs::get_cherrytree_localedir().string());
-    unsetenv("APPIMAGE");
+    // a package with its data, in any folder
+    ASSERT_TRUE(fs::mkdir_with_parents(shareDir));
+    fs::register_exe_path_detect_if_portable(usrExePath.c_str());
+    EXPECT_EQ(shareDir, fs::get_cherrytree_datadir().string());
+    EXPECT_EQ(shareDir + "/translations", fs::get_cherrytree_localedir().string());
+
+    // a program alone uses the installed data
+    ASSERT_TRUE(fs::remove(shareDir));
+    fs::register_exe_path_detect_if_portable(usrExePath.c_str());
+    EXPECT_STREQ(MORELLO_DATADIR, fs::get_cherrytree_datadir().c_str());
 
     fs::register_exe_path_detect_if_portable(exePath.c_str());
     EXPECT_STREQ(_CMAKE_SOURCE_DIR, fs::get_cherrytree_datadir().c_str());

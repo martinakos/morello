@@ -37,7 +37,7 @@ std::vector<CtSpell::Language> find_languages()
     std::vector<fs::path> folders{fs::get_cherrytree_datadir() / "hunspell"};
     if (const QByteArray fromEnv = qgetenv("DICPATH"); not fromEnv.isEmpty()) folders.emplace_back(fromEnv.toStdString());
 #if defined(__APPLE__)
-    folders.emplace_back(fs::get_user_home_dir() / "Library" / "Spelling");
+    folders.emplace_back(fs::path{fs::get_home_dir()} / "Library" / "Spelling");
     folders.emplace_back("/Library/Spelling");
     folders.emplace_back("/opt/homebrew/share/hunspell");
 #endif

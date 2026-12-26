@@ -831,12 +831,14 @@ CtString CtFontUtil::get_font_str(const CtString& fontFamily, const double fontS
     return fontFamily + CtConst::CHAR_SPACE + ct_format("{:.1f}", fontSize);
 }
 
+static constexpr size_t RGB24_STR_SIZE = 8; // "#rrggbb" and the end
+
 void CtRgbUtil::set_rgb24str_from_rgb24int(uint32_t rgb24Int, char* rgb24StrOut)
 {
     uint8_t r = (rgb24Int >> 16) & 0xff;
     uint8_t g = (rgb24Int >> 8) & 0xff;
     uint8_t b = rgb24Int & 0xff;
-    sprintf(rgb24StrOut, "#%.2x%.2x%.2x", r, g, b);
+    snprintf(rgb24StrOut, RGB24_STR_SIZE, "#%.2x%.2x%.2x", r, g, b);
 }
 
 uint32_t CtRgbUtil::get_rgb24int_from_rgb24str(const char* rgb24Str)
@@ -858,7 +860,7 @@ char* CtRgbUtil::set_rgb24str_from_str_any(const char* rgbStrAny, char* rgb24Str
         r >>= 8;
         g >>= 8;
         b >>= 8;
-        sprintf(rgb24StrOut, "#%.2x%.2x%.2x", r, g, b);
+        snprintf(rgb24StrOut, RGB24_STR_SIZE, "#%.2x%.2x%.2x", r, g, b);
         return rgb24StrOut;
     }
     const char* scanStart = '#' == rgbStrAny[0] ? rgbStrAny + 1 : rgbStrAny;
@@ -870,17 +872,17 @@ char* CtRgbUtil::set_rgb24str_from_str_any(const char* rgbStrAny, char* rgb24Str
             r >>= 8;
             g >>= 8;
             b >>= 8;
-            sprintf(rgb24StrOut, "#%.2x%.2x%.2x", r, g, b);
+            snprintf(rgb24StrOut, RGB24_STR_SIZE, "#%.2x%.2x%.2x", r, g, b);
         } break;
         case 6: {
-            sprintf(rgb24StrOut, "#%s", scanStart);
+            snprintf(rgb24StrOut, RGB24_STR_SIZE, "#%s", scanStart);
         } break;
         case 3: {
-            sprintf(rgb24StrOut, "#%c%c%c%c%c%c", scanStart[0], scanStart[0], scanStart[1], scanStart[1], scanStart[2], scanStart[2]);
+            snprintf(rgb24StrOut, RGB24_STR_SIZE, "#%c%c%c%c%c%c", scanStart[0], scanStart[0], scanStart[1], scanStart[1], scanStart[2], scanStart[2]);
         } break;
         default:
             ctlog::error("!! set_rgb24str_from_str_any {}", rgbStrAny);
-            sprintf(rgb24StrOut, "#");
+            snprintf(rgb24StrOut, RGB24_STR_SIZE, "#");
     }
     return rgb24StrOut;
 }
@@ -904,7 +906,7 @@ CtString CtRgbUtil::rgb_to_no_white(CtString in_rgb)
             r = max_48 - r;
             g = max_48 - g;
             b = max_48 - b;
-            sprintf(out_rgb, "#%.4x%.4x%.4x", r, g, b);
+            snprintf(out_rgb, sizeof(out_rgb), "#%.4x%.4x%.4x", r, g, b);
             return out_rgb;
         }
     }
@@ -922,7 +924,7 @@ CtString CtRgbUtil::rgb_to_no_white(CtString in_rgb)
             r = max_24 - r;
             g = max_24 - g;
             b = max_24 - b;
-            sprintf(out_rgb, "#%.2x%.2x%.2x", r, g, b);
+            snprintf(out_rgb, sizeof(out_rgb), "#%.2x%.2x%.2x", r, g, b);
             return out_rgb;
         }
     }

@@ -89,4 +89,12 @@ if(Python3_FOUND)
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_node_duplicate.py $<TARGET_FILE:morello>
                    ${CMAKE_CURRENT_SOURCE_DIR}/data_данные/test_документ.ctb)
   set_tests_properties(cli_node_duplicate PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+  # with a screen Qt has more options of its own
+  find_program(XVFB_RUN xvfb-run)
+  if(XVFB_RUN AND NOT WIN32 AND NOT APPLE)
+    add_test(NAME cli_node_duplicate_x11
+             COMMAND ${XVFB_RUN} -a ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_node_duplicate.py
+                     $<TARGET_FILE:morello> ${CMAKE_CURRENT_SOURCE_DIR}/data_данные/test_документ.ctb)
+    set_tests_properties(cli_node_duplicate_x11 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=xcb")
+  endif()
 endif()
