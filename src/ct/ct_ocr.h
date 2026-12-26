@@ -108,7 +108,6 @@ public:
     size_t pending_count() const { return _uReader ? _uReader->pending_count() : 0; }
     bool   is_pending(int64_t nodeId, const std::string& content) const { return _uReader and _uReader->is_pending(nodeId, content); }
     size_t total_count() const { return _total; }
-    bool   nodes_left() const { return not _nodes.empty(); }
 
 private:
     CtOcrReader& _reader();

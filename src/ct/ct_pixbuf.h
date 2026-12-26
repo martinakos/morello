@@ -42,12 +42,9 @@ public:
     static CtPixbufPtr create(int width, int height, bool has_alpha = false);
     static CtPixbufPtr create_from_data(const std::string& data);
     static CtPixbufPtr create_from_file(const std::string& filepath);
-    // Drawn at this size, when the file is an SVG
-    static CtPixbufPtr create_from_file(const std::string& filepath, int width, int height);
 
     int  get_width() const { return _image.width(); }
     int  get_height() const { return _image.height(); }
-    bool get_has_alpha() const { return _image.hasAlphaChannel(); }
     const QImage& image() const { return _image; }
 
     CtPixbufPtr scale_simple(int width, int height) const;

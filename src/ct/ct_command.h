@@ -193,10 +193,6 @@ public:
     size_t undoStackSize() const { return _undoStack.size(); }
     size_t redoStackSize() const { return _redoStack.size(); }
 
-    // Get description of next undo/redo action
-    std::string getUndoDescription() const;
-    std::string getRedoDescription() const;
-
     // Peek at the next command to be undone/redone (returns nullptr if stack is empty)
     CtCommand* peekUndoCommand() const;
     CtCommand* peekRedoCommand() const;
@@ -217,10 +213,6 @@ public:
     // resurrect the plaintext of nodes that are no longer in the tree.
     // Returns how many entries were dropped.
     size_t purgeCommandsForNodes(const std::set<int64_t>& nodeIds);
-
-    // Set maximum undo stack depth (0 = unlimited)
-    void setMaxUndoDepth(size_t depth);
-    size_t getMaxUndoDepth() const { return _maxUndoDepth; }
 
 private:
     void trimUndoStack();

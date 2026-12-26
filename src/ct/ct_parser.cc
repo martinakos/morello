@@ -29,18 +29,6 @@
 #include "ct_xml_helper.h"
 #include "ct_image_xml.h"
 
-void CtDocumentBuilder::wipe()
-{
-    _document = std::make_shared<CtXmlDocument>();
-    _current_element = _build_root_el();
-    _currOffset = 0;
-}
-
-CtXmlElement* CtDocumentBuilder::_build_root_el()
-{
-    return _document->create_root_node("root")->add_child("slot")->add_child("rich_text");
-}
-
 CtDocumentBuilder::CtDocumentBuilder(const CtConfig* pCtConfig)
  : _pCtConfig{pCtConfig}
  , _current_element{_document->create_root_node("root")->add_child("slot")->add_child("rich_text")}
@@ -57,36 +45,12 @@ void CtDocumentBuilder::add_image(const std::string& path)
     }
 }
 
-void CtDocumentBuilder::add_broken_link(const std::string& link)
-{
-    _broken_links[link].emplace_back(_current_element);
-}
-
-void CtDocumentBuilder::add_superscript_tag(std::optional<std::string> text)
-{
-    _current_element->set_attribute(CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUP);
-
-    if (text) add_text(*text);
-}
-
-void CtDocumentBuilder::add_subscript_tag(std::optional<std::string> text)
-{
-    _current_element->set_attribute(CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUB);
-
-    if (text) add_text(*text);
-}
-
 void CtDocumentBuilder::add_code(const std::string& text)
 {
     close_current_tag();
     CtXmlHelper::code_to_xml(_current_element->get_parent(), text, _currOffset, CtConst::TAG_PROP_VAL_LEFT, CtConst::CODE_TABLE_WIDTH);
     close_current_tag();
     ++_currOffset;
-}
-
-void CtDocumentBuilder::add_ordered_list(unsigned int level, const std::string &data)
-{
-    add_text(ct_format("{}. {}", level, data));
 }
 
 void CtDocumentBuilder::add_todo_list(checkbox_state state, const std::string& text)
@@ -152,20 +116,6 @@ void CtDocumentBuilder::add_text(std::string text, bool close_tag /* = true */)
     }
 }
 
-void CtDocumentBuilder::with_last_element(const std::function<void()>& func)
-{
-    CtXmlElement* curr_tmp = _current_element;
-    if (_last_element) _current_element = _last_element;
-
-    try {
-        func();
-    } catch(const std::exception&) {
-        _current_element = curr_tmp;
-        throw;
-    }
-    _current_element = curr_tmp;
-}
-
 void CtDocumentBuilder::add_horizontal_line()
 {
     close_current_tag();
@@ -181,12 +131,6 @@ void CtDocumentBuilder::close_current_tag()
         // Reset the tags
         _open_tags.clear();
     }
-}
-
-void CtDocumentBuilder::add_newline()
-{
-    // Add a newline, if tags are empty no need to close the current tag
-    add_text(CtConst::CHAR_NEWLINE, !_open_tags.empty());
 }
 
 void CtDocumentBuilder::add_italic_tag(std::optional<std::string> data)

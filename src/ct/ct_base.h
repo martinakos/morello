@@ -52,10 +52,7 @@ public:
     explicit operator bool() const { return matches(); }
     // Go to the next match in the same text
     bool next();
-    int get_match_count() const { return matches() ? _match.lastCapturedIndex() + 1 : 0; }
     CtString fetch(const int group) const { return _match.captured(group); }
-    std::vector<CtString> fetch_all() const;
-    bool fetch_pos(const int group, int& start, int& end) const;
 private:
     friend class CtRegex;
     QRegularExpressionMatchIterator _iter;
@@ -71,14 +68,11 @@ public:
     enum Flags { NONE = 0, CASELESS = 1, DOTALL = 2, MULTILINE = 4 };
     // Throws CtError when the pattern is not valid
     static CtRegexPtr create(const CtString& pattern, const int flags = NONE);
-    static CtString escape_string(const CtString& text);
     bool match(const CtString& text) const { return _re.match(text).hasMatch(); }
     bool match(const CtString& text, CtMatchInfo& info) const { return match(text, 0, info); }
     bool match(const CtString& text, const int start_position, CtMatchInfo& info) const;
     // "\\1" in the replacement is the first group
     CtString replace(const CtString& text, const CtString& replacement) const;
-    // The text of the groups is also in the result
-    std::vector<CtString> split(const CtString& text) const;
     const QRegularExpression& re() const { return _re; }
 private:
     explicit CtRegex(QRegularExpression re) : _re{std::move(re)} {}
@@ -95,10 +89,6 @@ public:
     // "#rgb", "#rrggbb", "#rrrrggggbbbb", "rgb(1,2,3)", "rgba(1,2,3,0.5)" or a colour name
     bool set(const CtString& text);
     void set_rgba(const double r, const double g, const double b, const double a = 1.0) { _r = r; _g = g; _b = b; _a = a; }
-    void set_red(const double v) { _r = v; }
-    void set_green(const double v) { _g = v; }
-    void set_blue(const double v) { _b = v; }
-    void set_alpha(const double v) { _a = v; }
     double get_red() const { return _r; }
     double get_green() const { return _g; }
     double get_blue() const { return _b; }

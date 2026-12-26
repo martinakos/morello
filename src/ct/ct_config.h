@@ -190,9 +190,7 @@ public:
     static constexpr int                        scrollBeyondLastLine{400}; // pixels
     static constexpr int                        anchorSize{20};
     static constexpr int                        embfileIconSize{48};
-    static constexpr int                        scrollSliderMin{14};
     static constexpr int                        wrappingIndent{-14};
-    static constexpr int                        relativeWrappedSpace{50};
     static constexpr bool                       tableLineWrapping{false}; // of the tables without a choice of their own
     static inline const CtStringSplittable      charsListbul{CtConst::CHARS_LISTBUL_DEFAULT};
     static inline const CtStringSplittable      charsToc{CtConst::CHARS_TOC_DEFAULT};

@@ -94,7 +94,6 @@ void CtMainWin::_on_tree_cursor_changed()
                 _nodesPlaces[prevNodeId] = place;
                 if (_nodesEditedSinceLastVisit.erase(prevNodeId) > 0) {
                     _pTimelinePanel->updateCursorScroll(prevNodeId, pTextBuffer->to_file_offset(place.cursor), place.scroll);
-                    _nodesLastCanvasEditPos.erase(prevNodeId);
                 }
             }
         }

@@ -77,26 +77,6 @@ void CtNodeModel::removeChild(std::shared_ptr<CtNodeModel> child)
     }
 }
 
-void CtNodeModel::removeChildAt(size_t index)
-{
-    if (index >= _children.size()) {
-        ctlog::warn("Attempted to remove child at invalid index {} from node {}", index, _nodeId);
-        return;
-    }
-
-    _children[index]->setParent(nullptr);
-    _children.erase(_children.begin() + index);
-}
-
-int CtNodeModel::getChildIndex(const std::shared_ptr<CtNodeModel>& child) const
-{
-    auto it = std::find(_children.begin(), _children.end(), child);
-    if (it == _children.end()) {
-        return -1;
-    }
-    return std::distance(_children.begin(), it);
-}
-
 CtNodeProps CtNodeModel::captureProps() const
 {
     CtNodeProps p;
@@ -477,19 +457,6 @@ void CtDocumentModel::setChildrenOrder(const ChildrenOrder& order)
         changed = true;
     }
     if (changed) notifyTreeStructureChanged();
-}
-
-bool CtDocumentModel::updateNodeProperties(int64_t nodeId, const CtNodeProps& p)
-{
-    auto node = getNodeById(nodeId);
-    if (!node) {
-        ctlog::error("updateNodeProperties: node {} not found", nodeId);
-        return false;
-    }
-    CtNodeProps oldP = node->captureProps();
-    node->applyProps(p);
-    notifyNodePropertiesChanged(nodeId, oldP, p);
-    return true;
 }
 
 bool CtDocumentModel::setNodeContent(int64_t nodeId, const CtNodeContent& c, bool notify)

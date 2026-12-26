@@ -124,69 +124,10 @@ TEST(MiscUtilsGroup, iter_util__startswith_any)
     ASSERT_TRUE(not CtTextIterUtil::startswith_any(pTextBuffer->begin(), std::array<const char*, 3>{"M", "Sai", "123"}));
 }
 
-TEST(MiscUtilsGroup, iter_util__startswith_url)
+TEST(MiscUtilsGroup, str__startswith_url)
 {
-    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
-    {
-        CtString curr_text{"http://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"https://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ftp://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"mailto:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciaociao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciao:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciao/ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciao:/ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciao/:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        CtString curr_text{"ciao\nciao://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
+    for (const char* url : {"http://ciao", "https://ciao", "ftp://ciao", "mailto:ciao"}) EXPECT_TRUE(str::startswith_url(url)) << url;
+    for (const char* text : {"ciaociao", "ciao:ciao", "ciao/ciao", "ciao:/ciao", "ciao/:ciao", "ciao\nciao://ciao"}) EXPECT_FALSE(str::startswith_url(text)) << text;
 }
 
 TEST(MiscUtilsGroup, iter_util__get_words_count_ustring)

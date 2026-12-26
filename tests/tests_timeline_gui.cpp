@@ -337,41 +337,6 @@ TEST_F(TimelineGuiTest, AllTests)
         drainEvents();
     }
 
-    // --- RemoveEntriesForNode ---
-    {
-        ctlog::info("RemoveEntriesForNode");
-        panel->clear();
-        drainEvents();
-
-        CtTimelineEntry e1;
-        e1.nodeId = 111;
-        e1.timestamp = 1000;
-        e1.actionDescription = "Keep";
-        e1.actionType = "INS";
-        e1.useDay = 1;
-        panel->add_entry(e1);
-
-        CtTimelineEntry e2;
-        e2.nodeId = 222;
-        e2.timestamp = 2000;
-        e2.actionDescription = "Remove";
-        e2.actionType = "DEL";
-        e2.useDay = 1;
-        panel->add_entry(e2);
-
-        panel->remove_entries_for_node(222);
-        drainEvents();
-
-        auto entries = panel->get_all_entries();
-        EXPECT_EQ(entries.size(), 1u);
-        if (!entries.empty()) {
-            EXPECT_EQ(entries[0].nodeId, 111);
-        }
-
-        panel->clear();
-        drainEvents();
-    }
-
     // --- Grouping: the actions in a row on one node are one entry ---
     {
         ctlog::info("Grouping_ConsecutiveActionsOneEntry");
@@ -418,8 +383,9 @@ TEST_F(TimelineGuiTest, AllTests)
         // a new entry is unfolded, also when an older one was
         panel->add_entry(f_entry(333, 4000, "C1"));
         f_check({{333, 1u, true}, {111, 1u, false}, {222, 1u, false}, {111, 2u, false}});
-        panel->remove_entries_for_node(333);
         entries = panel->get_all_entries();
+        ASSERT_EQ(5u, entries.size());
+        entries.erase(entries.begin()); // without C
 
         // the same entries from a saved timeline
         panel->load_entries(entries);
@@ -427,7 +393,9 @@ TEST_F(TimelineGuiTest, AllTests)
         EXPECT_EQ(panel->get_all_entries().size(), 4u);
 
         // without B in between, the two entries of A become one
-        panel->remove_entries_for_node(222);
+        ASSERT_EQ(222, entries[1].nodeId);
+        entries.erase(entries.begin() + 1);
+        panel->load_entries(entries);
         f_check({{111, 3u, true}});
         entries = panel->get_all_entries();
         ASSERT_EQ(entries.size(), 3u);

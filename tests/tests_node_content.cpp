@@ -392,7 +392,6 @@ TEST(CtNodeContentTest, RichTable_CtCellContent_PlainText)
     CtCellContent cell;
     cell.textSpans.emplace_back("hello");
     EXPECT_EQ("hello", cell.getPlainText());
-    EXPECT_TRUE(cell.isPlainText());
 }
 
 TEST(CtNodeContentTest, RichTable_CtCellContent_Formatted)
@@ -402,7 +401,6 @@ TEST(CtNodeContentTest, RichTable_CtCellContent_Formatted)
     cell.textSpans.emplace_back("bold", boldAttr);
     cell.textSpans.emplace_back(" normal");
     EXPECT_EQ("bold normal", cell.getPlainText());
-    EXPECT_FALSE(cell.isPlainText());  // has formatting
 }
 
 TEST(CtNodeContentTest, RichTable_WidgetDesc_HasRichTableData)

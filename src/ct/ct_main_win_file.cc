@@ -335,7 +335,6 @@ void CtMainWin::reset()
     _prevTreeIter = CtTreeIter{};
     _nodesPlaces.clear();
     _nodesEditedSinceLastVisit.clear();
-    _nodesLastCanvasEditPos.clear();
     _visitedNodes.clear();
     _visitedNodesIdx = 0;
     _uCtTreestore->clear();

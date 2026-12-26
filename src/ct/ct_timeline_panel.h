@@ -99,7 +99,6 @@ public:
     void add_visit(const CtTreeIter& visitedIter);
     // Action type of the saved entry that records a visit
     static constexpr const char* VISIT_ACTION_TYPE{"VIS"};
-    void remove_entries_for_node(int64_t nodeId);
     // Something was done inside a password protected area: only that is recorded, on the
     // root of the area, once for each stay in it
     void add_protected_entry(int64_t areaId);

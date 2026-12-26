@@ -50,8 +50,6 @@ public:
     explicit CtActions(CtMainWin* pCtMainWin);
     ~CtActions();
 
-    CtMainWin* getCtMainWin() const { return _pCtMainWin; }
-
     // The objects that the actions of the context menus work on
     QPointer<CtTableRich>    curr_table_anchor;
     QPointer<CtImagePng>     curr_image_anchor;

@@ -124,7 +124,6 @@ public:
 
     CtString lowercase() const { return toLower(); }
     CtString uppercase() const { return toUpper(); }
-    CtString casefold() const { return toCaseFolded(); }
 
     CtString& operator+=(const CtString& s) { QString::append(s); return *this; }
     CtString& operator+=(const char* s) { QString::append(QString::fromUtf8(s)); return *this; }
@@ -183,10 +182,7 @@ struct CtFileOffset
 namespace CtChar {
 inline bool is_space(const char32_t c) { return QChar::isSpace(c); }
 inline bool is_alnum(const char32_t c) { return QChar::isLetterOrNumber(c); }
-inline bool is_alpha(const char32_t c) { return QChar::isLetter(c); }
-inline bool is_lower(const char32_t c) { return QChar::isLower(c); }
 inline bool is_upper(const char32_t c) { return QChar::isUpper(c); }
-inline char32_t to_lower(const char32_t c) { return QChar::toLower(c); }
 inline char32_t to_upper(const char32_t c) { return QChar::toUpper(c); }
 inline int digit_value(const char32_t c) { return QChar::digitValue(c); }
 } // namespace CtChar

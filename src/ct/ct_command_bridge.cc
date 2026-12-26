@@ -148,21 +148,6 @@ void CtCommandBridge::registerNewChildrenInModel(const CtTreeIter& parentIter)
     }
 }
 
-void CtCommandBridge::syncModelFromTree()
-{
-    if (!_active || !_pMainWin) return;
-    ctlog::info("CtCommandBridge: synchronizing model from tree");
-    _docModel->removeObserver(_observer.get());
-    _docModel->reset();
-    _docModel->addObserver(_observer.get());
-    initializeFromExistingDocument();
-    _pMainWin->get_tree_store().foreach([this](CtTreeIter& treeIter) {
-        const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
-        if (pBuffer) _docModel->getNodeById(treeIter.get_node_id())->setContent(buildContentFromBuffer(pBuffer));
-        return false; /* false for continue */
-    });
-}
-
 void CtCommandBridge::resetForNewDocument()
 {
     ctlog::info("CtCommandBridge: resetting for new document");
@@ -770,12 +755,6 @@ CtTextBufferPtr CtCommandBridge::_cellBuffer(const int64_t nodeId, const int cha
     return pWidget ? pWidget->get_cell_buffer(static_cast<size_t>(row), static_cast<size_t>(col)) : CtTextBufferPtr{};
 }
 
-CtAnchoredWidget* CtCommandBridge::getActiveTable() const
-{
-    const CtChildAnchorPtr pAnchor = isTrackingRichCell() ? _anchorAt(_widgetEditNodeId, _widgetEditCharOffset) : CtChildAnchorPtr{};
-    return pAnchor ? dynamic_cast<CtAnchoredWidget*>(pAnchor->pObject.get()) : nullptr;
-}
-
 void CtCommandBridge::beginWidgetEdit(const int64_t nodeId, CtAnchoredWidget* widget, const int row, const int col)
 {
     if (!_active || !_pMainWin || !widget || row < 0 || col < 0) return;
@@ -1170,22 +1149,6 @@ void CtCommandBridge::commitWidgetModification(
     if (node) {
         node->getContent().replaceWidget(charOffset, newDesc);
     }
-}
-
-void CtCommandBridge::registerNewNode(int64_t nodeId, int64_t parentId)
-{
-    if (!_active || !_pMainWin || _docModel->getNodeById(nodeId)) return;
-    const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
-    if (!treeIter) {
-        ctlog::error("CtCommandBridge: could not find node {} in tree", nodeId);
-        return;
-    }
-    auto nodeModel = std::make_shared<CtNodeModel>(nodeId);
-    nodeModel->applyProps(nodePropsFromIter(treeIter));
-    nodeModel->setSequence(treeIter.get_node_sequence());
-    nodeModel->getDrawingCanvasesMut() = treeIter.get_drawing_canvases();
-    if (const CtTextBufferPtr buffer = treeIter.get_node_text_buffer()) nodeModel->setContent(buildContentFromBuffer(buffer));
-    _docModel->addNode(nodeModel, parentId);
 }
 
 // BridgeObserver implementation

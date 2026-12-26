@@ -69,7 +69,6 @@ public:
     CtChildAnchorPtr getTextChildAnchor() const { return _pAnchor.lock(); }
     CtTextView* get_parent_view() const { return _pParentView; }
     int getOffset() const;
-    std::string getJustification() const;
     // Selects it in the text
     void select_in_text();
 
@@ -77,9 +76,6 @@ public:
     int64_t getTsLastSave() const { return _desc.getTsLastSave(); }
     void setTsCreation(const int64_t ts) { _desc.setProperty("ts_creation", std::to_string(ts)); }
     void setTsLastSave(const int64_t ts) { _desc.setProperty("ts_lastsave", std::to_string(ts)); }
-
-    void setFlashHighlight(bool on, const CtString& color = "");
-    bool getFlashHighlight() const { return not _flashColor.empty(); }
     // It is inside the selected text
     void set_selected(bool selected);
     bool get_selected() const { return _selected; }
@@ -104,7 +100,6 @@ protected:
     CtSignal<void()> _signalResized;
 
 private:
-    CtString _flashColor;
     bool _selected{false};
 };
 

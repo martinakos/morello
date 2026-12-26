@@ -245,15 +245,6 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
         _redraw();
         if (_toolbarVisible) _updateToolbarPosition();
     });
-    _targetSignTimer.setInterval(300);
-    connect(&_targetSignTimer, &QTimer::timeout, this, [this]() {
-        _targetSignFlashOn = !_targetSignFlashOn;
-        if (++_targetSignFlashCount >= 5) {
-            _targetSignActive = false;
-            _targetSignTimer.stop();
-        }
-        _redraw();
-    });
 
     _buildToolbar();
 }
@@ -283,7 +274,7 @@ const std::vector<CtDrawingCanvas>* CtDrawingOverlay::_canvases() const
 void CtDrawingOverlay::_redraw()
 {
     const std::vector<CtDrawingCanvas>* const pCanvases = _canvases();
-    const bool needed = _drawingMode or _targetSignActive or not _highlightRects.empty() or (pCanvases and not pCanvases->empty());
+    const bool needed = _drawingMode or not _highlightRects.empty() or (pCanvases and not pCanvases->empty());
     if (needed and isHidden()) {
         setGeometry(_pMainWin->get_text_view().viewport()->geometry());
         show();
@@ -420,7 +411,6 @@ void CtDrawingOverlay::setDrawingMode(bool on)
     if (on and not _pMainWin->page_can_change()) on = false;
     _drawingMode = on;
     if (not on) {
-        _deleteStrokeMode = false;
         _createCanvasMode = false;
         _dragType = CtDrawingDragType::None;
         _previewActive = false;
@@ -452,7 +442,6 @@ void CtDrawingOverlay::setCurrentTool(CtDrawingTool tool)
                           _currentTool == CtDrawingTool::Scale ||
                           _currentTool == CtDrawingTool::Rotate);
     _currentTool = tool;
-    _deleteStrokeMode = (tool == CtDrawingTool::Rubber);
     _previewActive = false;
     _polylineActive = false;
     _polylinePoints.clear();
@@ -483,7 +472,6 @@ void CtDrawingOverlay::setCurrentTool(CtDrawingTool tool)
 void CtDrawingOverlay::resetSelection()
 {
     _selectedCanvasIdx = -1;
-    _deleteStrokeMode = false;
     _createCanvasMode = false;
     _dragType = CtDrawingDragType::None;
     _previewActive = false;
@@ -849,7 +837,7 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
     if (!nodeModel) return;
 
     const auto& canvases = nodeModel->getDrawingCanvases();
-    if (canvases.empty() && !_drawingMode && !_targetSignActive && _highlightRects.empty()) return;
+    if (canvases.empty() && !_drawingMode && _highlightRects.empty()) return;
 
     const double hScroll = _scrollX();
     const double vScroll = _scrollY();
@@ -1159,30 +1147,6 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
             }
         }
     }
-
-    if (_targetSignActive) {
-        double cx = _targetSignBufX;
-        double cy = _targetSignBufY;
-        double r = 25.0;
-        double ri = 10.0;
-        double arm = 32.0;
-        double alpha = _targetSignFlashOn ? 0.8 : 0.0;
-
-        if (alpha > 0.0) {
-            cr.set_source_rgba(0.9, 0.1, 0.1, alpha);
-            cr.set_line_width(2.5);
-            cr.arc(cx, cy, r, 0, 2 * M_PI);
-            cr.stroke();
-            cr.arc(cx, cy, ri, 0, 2 * M_PI);
-            cr.stroke();
-            cr.move_to(cx - arm, cy);
-            cr.line_to(cx + arm, cy);
-            cr.stroke();
-            cr.move_to(cx, cy - arm);
-            cr.line_to(cx, cy + arm);
-            cr.stroke();
-        }
-    }
 }
 
 /*static*/void CtDrawingOverlay::render_for_export(CtCairo& cr,
@@ -1220,19 +1184,6 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
     cr.restore();
 }
 
-void CtDrawingOverlay::showTargetSign(int widgetX, int widgetY)
-{
-    cancelTargetSign();
-    _targetSignActive = true;
-    _targetSignFlashOn = true;
-    _targetSignFlashCount = 0;
-    _targetSignBufX = widgetX;
-    _targetSignBufY = widgetY;
-    _redraw();
-
-    _targetSignTimer.start();
-}
-
 void CtDrawingOverlay::setHighlightRegion(std::vector<QRect> pageRects, const std::string& color)
 {
     _highlightRects = std::move(pageRects);
@@ -1247,41 +1198,6 @@ void CtDrawingOverlay::clearHighlightRegion()
     _highlightRects.clear();
     _highlightOutlines.clear();
     _redraw();
-}
-
-void CtDrawingOverlay::cancelTargetSign()
-{
-    if (_targetSignActive) {
-        _targetSignActive = false;
-        _redraw();
-    }
-    _targetSignTimer.stop();
-}
-
-void CtDrawingOverlay::_recordCanvasEditPos(double widgetX, double widgetY)
-{
-    auto treeIter = _pMainWin->curr_tree_iter();
-    if (!treeIter) return;
-    const double hScroll = _scrollX();
-    const double vScroll = _scrollY();
-    double zoom = _pMainWin->get_rt_zoom_scale_factor();
-    if (widgetX < 0 && _selectedCanvasIdx >= 0) {
-        auto* bridge = _pMainWin->get_command_bridge();
-        auto nodeModel = bridge ? bridge->getDocumentModel()->getNodeById(treeIter.get_node_id()) : nullptr;
-        if (nodeModel) {
-            const auto& canvases = nodeModel->getDrawingCanvases();
-            size_t ci = static_cast<size_t>(_selectedCanvasIdx);
-            if (ci < canvases.size()) {
-                int bufX = static_cast<int>(canvases[ci].x + canvases[ci].width / 2);
-                int bufY = static_cast<int>(canvases[ci].y + canvases[ci].height / 2);
-                _pMainWin->set_last_canvas_edit_pos(treeIter.get_node_id(), bufX, bufY);
-                return;
-            }
-        }
-    }
-    int bufX = static_cast<int>((widgetX + hScroll) / zoom);
-    int bufY = static_cast<int>((widgetY + vScroll) / zoom);
-    _pMainWin->set_last_canvas_edit_pos(treeIter.get_node_id(), bufX, bufY);
 }
 
 void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
@@ -2583,7 +2499,6 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
                     bridge->getDocumentModel(), treeIter.get_node_id(),
                     static_cast<size_t>(ci), canvas.strokes[si], static_cast<size_t>(si));
                 bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(event->x, event->y);
                 _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
             }
             return true;
@@ -2670,7 +2585,6 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
                             bridge->getDocumentModel(), _pMainWin->curr_tree_iter().get_node_id(), ci,
                             std::move(newStroke));
                         bridge->executeCommand(std::move(cmd));
-                        _recordCanvasEditPos(event->x, event->y);
                         _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
                         _selectedStrokeIndices.clear();
                         _selectedStrokeIndices.insert(static_cast<int>(canvas.strokes.size()) - 1);
@@ -3163,7 +3077,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                 _selectedCanvasIdx = static_cast<int>(nodeModel->getDrawingCanvases().size()) - 1;
                 _showToolbar();
             }
-            _recordCanvasEditPos(event->x, event->y);
             _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
         }
 
@@ -3197,7 +3110,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                 bridge->getDocumentModel(), treeIter.get_node_id(), ci,
                 _dragCanvasOrigX, _dragCanvasOrigY, newX, newY);
             bridge->executeCommand(std::move(cmd));
-            _recordCanvasEditPos(event->x, event->y);
             _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
         }
         updateScrollableExtent();
@@ -3220,7 +3132,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                     static_cast<size_t>(_moveStrokeIdx),
                     _moveStrokeOrigPoints, std::move(newPoints));
                 bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(event->x, event->y);
                 _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
             }
         }
@@ -3310,7 +3221,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                     static_cast<size_t>(_selectStrokeIdx),
                     _selectOrigPoints, std::move(newPoints));
                 bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(event->x, event->y);
                 _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
             }
         }
@@ -3503,7 +3413,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                 _dragCanvasOrigX, _dragCanvasOrigY, _dragCanvasOrigW, _dragCanvasOrigH,
                 newX, newY, newW, newH);
             bridge->executeCommand(std::move(cmd));
-            _recordCanvasEditPos(event->x, event->y);
             _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
         }
         updateScrollableExtent();
@@ -3534,7 +3443,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                     bridge->getDocumentModel(), treeIter.get_node_id(), ci,
                     std::move(newStroke));
                 bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(event->x, event->y);
                 _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
                 _selectedStrokeIndices.clear();
                 _selectedStrokeIndices.insert(static_cast<int>(canvas.strokes.size()) - 1);
@@ -3547,7 +3455,6 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
                     bridge->getDocumentModel(), treeIter.get_node_id(), ci,
                     std::move(finishedStroke));
                 bridge->executeCommand(std::move(cmd));
-                _recordCanvasEditPos(event->x, event->y);
                 _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
                 _selectedStrokeIndices.clear();
                 _selectedStrokeIndices.insert(static_cast<int>(canvas.strokes.size()) - 1);
@@ -3611,7 +3518,6 @@ void CtDrawingOverlay::_showTextDialog(const TextRequest& request)
             bridge->getDocumentModel(), treeIter.get_node_id(),
             request.canvasIdx, std::move(stroke)));
     }
-    _recordCanvasEditPos(-1, -1);
     _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
     _selectedStrokeIndices.clear();
     if (const std::vector<CtDrawingCanvas>* const pNow = _canvases(); pNow and request.canvasIdx < pNow->size()) {
@@ -3973,7 +3879,6 @@ void CtDrawingOverlay::_canvasProperties()
         canvas.bgOpacity, data.bgOpacity,
         canvas.cornerRadius, data.cornerRadius,
         canvas.showBorderWhenInactive, data.showBorderWhenInactive));
-    _recordCanvasEditPos(-1, -1);
     _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
 }
 
@@ -3983,7 +3888,6 @@ void CtDrawingOverlay::_canvasRemove()
     if (not pCanvas) return;
     CtCommandBridge* const bridge = _pMainWin->get_command_bridge();
     const auto canvasIdx = static_cast<size_t>(_selectedCanvasIdx);
-    _recordCanvasEditPos(-1, -1);
     _clearStrokeSelection();
     _selectedCanvasIdx = -1;
     _hideToolbar();

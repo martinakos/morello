@@ -4,7 +4,6 @@
 #define PACKAGE_NAME "cherrytree"
 
 /* Name shown to the user */
-#define PACKAGE_TITLE "Morello"
 
 /* Name of the program, its icon and its folders */
 #define PACKAGE_BIN_NAME "morello"

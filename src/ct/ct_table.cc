@@ -444,12 +444,6 @@ bool CtTableRich::find_cell(const QWidget* pView, size_t& row, size_t& col) cons
     return false;
 }
 
-CtString CtTableRich::get_line_content(const size_t row, const size_t col, const int match_end_offset) const
-{
-    const CtTextBufferPtr pBuffer = get_cell_buffer(row, col);
-    return pBuffer ? CtTextIterUtil::get_line_content(pBuffer, match_end_offset) : CtString{"!?"};
-}
-
 void CtTableRich::set_current_row_column(const size_t row, const size_t col)
 {
     if (row < get_num_rows()) _currentRow = row;
@@ -463,12 +457,6 @@ void CtTableRich::grab_focus()
     // it may have had the focus already
     _pContext->view_got_focus(view);
     _show_cursor_of(&view);
-}
-
-void CtTableRich::set_selection_at_offset_n_delta(const int offset, const int delta)
-{
-    curr_cell_text_view().set_selection_at_offset_n_delta(offset, delta);
-    _show_cursor_of(&curr_cell_text_view());
 }
 
 // The page scrolls to the cursor, when the table has its place
@@ -640,7 +628,7 @@ void CtTableRich::resizeEvent(QResizeEvent* pEvent)
 
 void CtTableRich::_marks_changed()
 {
-    if (not get_selected() and not getFlashHighlight()) {
+    if (not get_selected()) {
         if (_pMarks) _pMarks->hide();
         return;
     }

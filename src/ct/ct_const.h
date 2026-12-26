@@ -35,13 +35,11 @@ const inline static char* CT_VERSION   {PACKAGE_VERSION};
 const inline static char* APP_NAME     {PACKAGE_NAME};
 const inline static char* APP_BIN_NAME {PACKAGE_BIN_NAME};
 const inline static char* APP_ID {"io.github.martinakos.morello"};
-const inline static char* APP_TITLE    {PACKAGE_TITLE};
 
 const inline static char* CONFIG_FILENAME     {"config.cfg"};
 const inline static char* PRINT_CFG_FILENAME  {"print_page_setup.cfg"};
 const inline static char* LANG_CFG_FILENAME   {"lang.cfg"};
 const inline static char* LOG_CFG_FILENAME    {"log.cfg"};
-const inline static char* ICONS_DIRNAME       {"icons"};
 
 // New extensions for docmodel (used for saving)
 const inline static std::string CTDOC_XML_NOENC     {".ctdx"};
@@ -73,9 +71,7 @@ const inline static char* CHERRY_PURPLE            {"cherry_purple"};
 const inline static char* CHERRY_BLACK             {"cherry_black"};
 const inline static char* CHERRY_GRAY              {"cherry_grey"};
 const inline static char* RICH_TEXT_ID             {"custom-colors"};
-const inline static char* TABLE_CELL_TEXT_ID       {"table-cell-text"};
 const inline static char* PLAIN_TEXT_ID            {"plain-text"};
-const inline static char* STYLE_APPLIED_ID         {"<style-applied>"};
 const inline static char* TIMESTAMP_FORMAT_DEFAULT {"%H:%M   %d-%m-%Y"};
 const inline static char* FONT_RT_DEFAULT          {"Sans 12"};
 const inline static char* FONT_TREE_DEFAULT        {"Sans 10"};
@@ -102,15 +98,11 @@ const inline static char* COLOR_48_LINK_WEBS     {"#00008989ffff"};
 const inline static char* COLOR_48_LINK_NODE     {"#071c838e071c"};
 const inline static char* COLOR_48_LINK_FILE     {"#8b8b69691414"};
 const inline static char* COLOR_48_LINK_FOLD     {"#7f7f7f7f7f7f"};
-const inline static char* COLOR_48_YELLOW        {"#bbbbbbbb0000"};
-const inline static char* COLOR_48_WHITE         {"#ffffffffffff"};
-const inline static char* COLOR_48_BLACK         {"#000000000000"};
 const inline static char* COLOR_24_BLACK         {"#000000"};
 const inline static char* COLOR_24_WHITE         {"#ffffff"};
 const inline static char* COLOR_24_BLUEBG        {"#001b33"};
 const inline static char* COLOR_24_LBLACK        {"#0b0c0c"};
 const inline static char* COLOR_24_LGRAY         {"#e0e0e0"};
-const inline static char* COLOR_24_DGRAY         {"#7f7f7f"};
 const inline static char* SCALABLE_H1_DEFAULT    {"1728;;;0;0;0"};
 const inline static char* SCALABLE_H2_DEFAULT    {"1440;;;0;0;0"};
 const inline static char* SCALABLE_H3_DEFAULT    {"1200;;;0;0;0"};
@@ -132,7 +124,6 @@ const inline static char* TREE_TEXT_LIGHT_FG     {COLOR_24_LBLACK};
 const inline static char* TREE_TEXT_LIGHT_BG     {COLOR_24_LGRAY};
 const inline static char* TREE_TEXT_SEL_BG       {"#5294e2"};
 const inline static char* DEFAULT_MONOSPACE_FG   {COLOR_24_BLACK};
-const inline static char* DEFAULT_MONOSPACE_BG   {COLOR_24_DGRAY};
 
 const inline static char* TAG_WEIGHT              {"weight"};
 const inline static CtString TAG_WEIGHT_PREFIX         {"weight_"};
@@ -158,7 +149,6 @@ const inline static char* TAG_JUSTIFICATION       {"justification"};
 const inline static CtString TAG_JUSTIFICATION_PREFIX  {"justification_"};
 const inline static char* TAG_LINK                {"link"};
 const inline static CtString TAG_LINK_PREFIX           {"link_"};
-const inline static char* TAG_SEPARATOR           {"separator"};
 const inline static char* TAG_SEPARATOR_ANSI_REPR {"---------"};
 
 const inline static char* TAG_PROP_VAL_HEAVY        {"heavy"};
@@ -179,7 +169,6 @@ const inline static char* TAG_PROP_VAL_LEFT         {"left"};
 const inline static char* TAG_PROP_VAL_CENTER       {"center"};
 const inline static char* TAG_PROP_VAL_RIGHT        {"right"};
 const inline static char* TAG_PROP_VAL_FILL         {"fill"};
-const inline static CtString TAG_ID_MONOSPACE {TAG_FAMILY + CtString{"_"} + TAG_PROP_VAL_MONOSPACE};
 
 const inline static char* STR_KEY_UP                {"Up"};
 const inline static char* STR_KEY_DOWN              {"Down"};
@@ -188,19 +177,14 @@ const inline static char* STR_KEY_RIGHT             {"Right"};
 const inline static char* STR_STOCK_CT_IMP          {"ct_import_in_cherrytree"};
 
 const inline static int MAX_FILE_NAME_LEN              {142};
-const inline static int WHITE_SPACE_BETW_PIXB_AND_TEXT {3};
-const inline static int GRID_SLIP_OFFSET               {3};
 // Objects that the file keeps as an image with one of these file names
 const inline static char* HORIZ_LINE_FILENAME     {"__ct_horiz_line"};
 const inline static char* LATEX_FILENAME          {"__ct_special.tex"};
 const inline static int CODE_TABLE_WIDTH               {500};
 const inline static int INDENT_MARGIN                  {50};
-const inline static int TREE_DRAG_EDGE_PROX            {10};
-const inline static int TREE_DRAG_EDGE_SCROLL          {15};
 
 const inline static std::string CHAR_SPACE          {" "};
 const inline static std::string CHAR_NEWLINE        {"\n"};
-const inline static std::string CHAR_NEWPAGE        {"\x0c"};
 const inline static std::string CHAR_CR             {"\r"};
 const inline static std::string CHAR_TAB            {"\t"};
 const inline static std::array<char32_t, 4> CHARS_LISTNUM {'.', ')', '-', '>'};
@@ -208,28 +192,15 @@ const inline static std::string CHAR_DOT            {"."};
 const inline static std::string CHAR_TILDE          {"~"};
 const inline static std::string CHAR_MINUS          {"-"};
 const inline static std::string CHAR_DQUOTE         {"\""};
-const inline static std::string CHAR_SQUOTE         {"'"};
-const inline static std::string CHAR_GRAVE          {"`"};
 const inline static std::string CHAR_SLASH          {"/"};
 const inline static std::string CHAR_BSLASH         {"\\"};
-const inline static std::string CHAR_SQ_BR_OPEN     {"["};
-const inline static std::string CHAR_SQ_BR_CLOSE    {"]"};
-const inline static std::string CHAR_PARENTH_OPEN   {"("};
-const inline static std::string CHAR_PARENTH_CLOSE  {")"};
 const inline static std::string CHAR_LESSER         {"<"};
 const inline static std::string CHAR_GREATER        {">"};
 const inline static std::string CHAR_STAR           {"*"};
 const inline static std::string CHAR_QUESTION       {"?"};
-const inline static std::string CHAR_COMMA          {","};
 const inline static std::string CHAR_COLON          {":"};
-const inline static std::string CHAR_SEMICOLON      {";"};
 const inline static std::string CHAR_USCORE         {"_"};
-const inline static std::string CHAR_EQUAL          {"="};
-const inline static std::string CHAR_BR_OPEN        {"{"};
-const inline static std::string CHAR_BR_CLOSE       {"}"};
-const inline static std::string CHAR_CARET          {"^"};
 const inline static std::string CHAR_PIPE           {"|"};
-const inline static std::string CHAR_AMPERSAND      {"&"};
 
 const inline static std::array<std::string_view, 4> WEB_LINK_STARTERS {
     "http://",
@@ -253,13 +224,6 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
     TAG_JUSTIFICATION,
     TAG_LINK,
     TAG_INDENT
-};
-
-const inline static std::array<const char*, 4> TAG_ALIGNMENTS {
-    TAG_PROP_VAL_LEFT,
-    TAG_PROP_VAL_RIGHT,
-    TAG_PROP_VAL_CENTER,
-    TAG_PROP_VAL_FILL
 };
 
 const inline static char* TOOLBAR_SPLIT {"toolbar_split"};
@@ -384,12 +348,10 @@ const inline static std::vector<const char*> AVAILABLE_LANGS {
     "ja", "kk_KZ", "kk_LA", "ko", "lt", "nl", "pl", "pt", "pt_BR", "ro", "ru", "sk", "sl", "sv", "ta", "tr", "uk", "zh_CN", "zh_TW"
 };
 
-const inline static int NODE_ICON_CODE_ID          {38};
 const inline static int NODE_ICON_BULLET_ID        {25};
 const inline static int NODE_ICON_NO_ICON_ID       {26};
 const inline static int NODE_ICON_SEL_DEFAULT     {132};
 const inline static int MAX_TOOLTIP_LINK_CHARS     {150};
-const inline static int ADVISED_TABLE_LIGHT_HEAVY  {25};
 
 // do not use _NODE_CUSTOM_ICONS directly, use wrapper CtStockIcon instead
 const inline static std::vector<const char*> _NODE_CUSTOM_ICONS {
@@ -707,64 +669,12 @@ const inline static std::array<const char*, 11> NODE_CHERRY_ICONS {
     CHERRY_GRAY         // 10
 };
 
-const inline static std::vector<std::pair<const char*, const char*>> NODE_CODE_ICONS {
-    std::make_pair("c",             "ct_c"),
-    std::make_pair("c-sharp",       "ct_csharp"),
-    std::make_pair("cmake",         "ct_cmake"),
-    std::make_pair("cpp",           "ct_cpp"),
-    std::make_pair("css",           "ct_css"),
-    std::make_pair("csv",           "ct_csv"),
-    std::make_pair("diff",          "ct_diff"),
-    std::make_pair("dosbatch",      "ct_term-red"),
-    std::make_pair("go",            "ct_go"),
-    std::make_pair("gtk-doc",       "ct_gtk"),
-    std::make_pair("gtkrc",         "ct_gtk"),
-    std::make_pair("html",          "ct_html"),
-    std::make_pair("ini",           "ct_ini"),
-    std::make_pair("java",          "ct_java"),
-    std::make_pair("js",            "ct_js"),
-    std::make_pair("json",          "ct_json"),
-    std::make_pair("latex",         "ct_latex"),
-    std::make_pair("lua",           "ct_lua"),
-    std::make_pair("markdown",      "ct_markdown"),
-    std::make_pair("markdown-extra","ct_markdown"),
-    std::make_pair("matlab",        "ct_matlab"),
-    std::make_pair("meson",         "ct_meson"),
-    std::make_pair("perl",          "ct_perl"),
-    std::make_pair("php",           "ct_php"),
-    std::make_pair("powershell",    "ct_term-red"),
-    std::make_pair("python",        "ct_python"),
-    std::make_pair("python3",       "ct_python"),
-    std::make_pair("ruby",          "ct_ruby"),
-    std::make_pair("rust",          "ct_rust"),
-    std::make_pair("scala",         "ct_scala"),
-    std::make_pair("sh",            "ct_term"),
-    std::make_pair("sql",           "ct_db"),
-    std::make_pair("swift",         "ct_swift"),
-    std::make_pair("xml",           "ct_xml"),
-    std::make_pair("yaml",          "ct_yaml"),
-};
-
 const inline static std::array<std::string_view, 4>  INVALID_HTML_TAGS = {
     "script", "title", "head", "html"
 };
 
-// Documents that can be opened
-const inline static std::vector<std::string> CT_FILE_EXTENSIONS_FILTER = {
-    "*.ctbx", "*.ctb"
-};
-
-const inline static CtString TARGET_CTD_PLAIN_TEXT = "UTF8_STRING";
 const inline static CtString TARGET_CTD_RICH_TEXT = "CTD_RICH";
 const inline static CtString TARGET_CTD_TABLE = "CTD_TABLE";
-const inline static CtString TARGET_WIN_HTML = "HTML Format";
-const inline static std::vector<CtString> TARGETS_HTML = {"text/html", TARGET_WIN_HTML};
-const inline static CtString TARGET_URI_LIST = "text/uri-list";
-const inline static std::vector<CtString> TARGETS_PLAIN_TEXT = {"UTF8_STRING", "COMPOUND_TEXT", "STRING", "TEXT", "text/plain;charset=utf-8", "text/plain"};
-const inline static std::vector<CtString> TARGETS_IMAGES = {
-    "image/png", "image/jpeg", "image/bmp", "image/tiff", "image/webp", "image/x-MS-bmp", "image/x-bmp",
-    "public.png", "public.jpeg", "public.tiff"
-};
 const inline static CtString TAG_UL_START = "<ul>";
 const inline static CtString TAG_UL_END = "</ul>";
 const inline static CtString TAG_OL_START = "<ol>";

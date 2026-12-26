@@ -50,8 +50,6 @@ public:
     // An empty value is not shown
     void update_node_fields(const Values& values);
     void clear_node_fields();
-    CtString get_field(Field field) const;
-    CtString get_message() const;
     void set_restore_callback(std::function<void()> cb) { _restoreFieldsCb = std::move(cb); }
 
     void new_cursor_pos(int r, int c);

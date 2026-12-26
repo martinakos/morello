@@ -51,22 +51,6 @@ std::string escape(const CtString& text, const bool is_attribute)
 
 } // namespace
 
-CtXmlNode* CtXmlNode::get_next_sibling() const
-{
-    if (not _pParent) return nullptr;
-    const auto& v = _pParent->_children;
-    for (size_t i = 0; i + 1 < v.size(); ++i) if (v[i].get() == this) return v[i + 1].get();
-    return nullptr;
-}
-
-CtXmlNode* CtXmlNode::get_previous_sibling() const
-{
-    if (not _pParent) return nullptr;
-    const auto& v = _pParent->_children;
-    for (size_t i = 1; i < v.size(); ++i) if (v[i].get() == this) return v[i - 1].get();
-    return nullptr;
-}
-
 /*static*/void CtXmlNode::remove_node(CtXmlNode* pNode)
 {
     if (not pNode or not pNode->_pParent) return;
@@ -102,11 +86,6 @@ void CtXmlElement::set_attribute(const CtString& name, const CtString& value)
 {
     for (auto& a : _attributes) if (a.get_name() == name) { a.set_value(value); return; }
     _attributes.emplace_back(name, value);
-}
-
-void CtXmlElement::remove_attribute(const CtString& name)
-{
-    _attributes.erase(std::remove_if(_attributes.begin(), _attributes.end(), [&name](const CtXmlAttribute& a) { return a.get_name() == name; }), _attributes.end());
 }
 
 CtXmlElement::NodeList CtXmlElement::get_children(const CtString& name) const
@@ -210,17 +189,6 @@ std::string CtXmlDocument::_write(const int indent) const
     return out;
 }
 
-static bool save_file(const std::string& filepath, const std::string& content)
-{
-    QSaveFile file{QString::fromStdString(filepath)};
-    return file.open(QIODevice::WriteOnly) and
-           static_cast<qint64>(content.size()) == file.write(content.data(), static_cast<qint64>(content.size())) and
-           file.commit();
-}
-
-bool CtXmlDocument::write_to_file(const std::string& filepath) const { return save_file(filepath, write_to_string()); }
-bool CtXmlDocument::write_to_file_formatted(const std::string& filepath) const { return save_file(filepath, write_to_string_formatted()); }
-
 void CtXmlDocument::parse(const std::string& xml)
 {
     _uRoot.reset();
@@ -251,14 +219,6 @@ void CtXmlDocument::parse(const std::string& xml)
     }
 }
 
-void CtXmlParser::parse_file(const std::string& filepath)
-{
-    QFile file{QString::fromStdString(filepath)};
-    if (not file.open(QIODevice::ReadOnly)) throw CtXmlError{"cannot read " + filepath};
-    _document.parse(file.readAll().toStdString());
-    _parsed = true;
-}
-
 static void convert_offsets(const CtString& text, std::vector<int*>& offsets, const bool to_file)
 {
     // with no character above U+FFFF both are the same
@@ -281,10 +241,9 @@ static void convert_offsets(const CtString& text, std::vector<int*>& offsets, co
     }
 }
 
-void CtXmlOffsets::from_file(const CtString& text, std::vector<int*> offsets) { convert_offsets(text, offsets, false/*to_file*/); }
 void CtXmlOffsets::to_file(const CtString& text, std::vector<int*> offsets) { convert_offsets(text, offsets, true/*to_file*/); }
 
-static void convert_tree(CtXmlElement* pRoot, const bool to_file)
+static void convert_tree_from_file(CtXmlElement* pRoot)
 {
     CtString text;
     std::vector<std::pair<CtXmlElement*, int>> objects;
@@ -301,14 +260,13 @@ static void convert_tree(CtXmlElement* pRoot, const bool to_file)
             if (ok) objects.emplace_back(pElement, offset);
         }
         for (CtXmlNode* pRow : pElement->get_children("row")) {
-            for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) convert_tree(static_cast<CtXmlElement*>(pCell), to_file);
+            for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) convert_tree_from_file(static_cast<CtXmlElement*>(pCell));
         }
     }
     std::vector<int*> offsets;
     for (auto& object : objects) offsets.push_back(&object.second);
-    convert_offsets(text, offsets, to_file);
+    convert_offsets(text, offsets, false/*to_file*/);
     for (const auto& object : objects) object.first->set_attribute("char_offset", std::to_string(object.second));
 }
 
-void CtXmlOffsets::from_file(CtXmlElement* pRoot) { if (pRoot) convert_tree(pRoot, false/*to_file*/); }
-void CtXmlOffsets::to_file(CtXmlElement* pRoot) { if (pRoot) convert_tree(pRoot, true/*to_file*/); }
+void CtXmlOffsets::from_file(CtXmlElement* pRoot) { if (pRoot) convert_tree_from_file(pRoot); }

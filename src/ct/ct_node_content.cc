@@ -114,15 +114,6 @@ CtString CtCellContent::getPlainText() const
     return result;
 }
 
-bool CtCellContent::isPlainText() const
-{
-    if (!embeddedWidgets.empty()) return false;
-    for (const auto& span : textSpans) {
-        if (!span.attributes.empty()) return false;
-    }
-    return true;
-}
-
 bool CtCellContent::operator==(const CtCellContent& other) const
 {
     return textSpans == other.textSpans && embeddedWidgets == other.embeddedWidgets;

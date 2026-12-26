@@ -58,8 +58,6 @@ public:
     // Opens the documents, each one in a window. Without documents, the last one that was open
     void       open(const std::vector<std::string>& filepaths, const std::string& node = "", const std::string& anchor = "");
     void       remove_window(CtMainWin* pWin);
-    // False when the user cancels it
-    bool       close_all_windows();
 
     // Does what a command line asks for: opens windows, exports, or duplicates a node
     CtCliReply run_command_line(const CtCliRequest& request);

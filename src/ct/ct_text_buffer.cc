@@ -67,13 +67,6 @@ void CtTextTagTable::add(const CtTextTagPtr& pTag)
     if (not pTag->property_name().empty()) _byName[pTag->property_name().raw()] = pTag;
 }
 
-void CtTextTagTable::set_priority(const CtTextTagPtr& pTag, const int priority)
-{
-    pTag->_priority = priority;
-    for (Set& set : _sets) _sort_set(set);
-    formats_changed();
-}
-
 void CtTextTagTable::formats_changed()
 {
     for (Set& set : _sets) set.format.reset();
@@ -326,24 +319,11 @@ void CtTextTagTable::update_from_config()
 
 // ---- CtTextIter
 
-void CtTextIter::set_offset(const int offset) { *this = _pBuffer->get_iter_at_offset(offset); }
 bool CtTextIter::is_end() const { return not _pBuffer or _offset >= _pBuffer->get_char_count(); }
 int CtTextIter::get_line() const { return _pBuffer ? std::max(0, _pBuffer->_pDoc->findBlock(_offset).blockNumber()) : 0; }
 int CtTextIter::get_line_offset() const { return _pBuffer ? _offset - _pBuffer->_line_at(_offset).start : 0; }
 bool CtTextIter::starts_line() const { return 0 == get_line_offset(); }
 bool CtTextIter::ends_line() const { return is_end() or '\n' == get_char(); }
-
-int CtTextIter::get_visible_line_offset() const
-{
-    int visible{0};
-    CtTextIter iter{_pBuffer, _offset - get_line_offset()};
-    while (iter._offset < _offset) {
-        const auto tags = iter.get_tags();
-        if (std::none_of(tags.begin(), tags.end(), [](const CtTextTagPtr& pTag) { return pTag->invisible; })) ++visible;
-        if (not iter.forward_char()) break;
-    }
-    return visible;
-}
 
 void CtTextIter::set_line_offset(const int offset)
 {
@@ -437,11 +417,6 @@ bool CtTextIter::forward_to_line_end()
     return not is_end();
 }
 
-void CtTextIter::forward_to_end()
-{
-    if (_pBuffer) _offset = _pBuffer->get_char_count();
-}
-
 bool CtTextIter::forward_word_end()
 {
     if (is_end()) return false;
@@ -508,8 +483,6 @@ std::vector<CtTextTagPtr> CtTextIter::get_toggled_tags(const bool toggled_on) co
 }
 
 bool CtTextIter::has_tag(const CtTextTagPtr& pTag) const { return _pBuffer and _pBuffer->_pTagTable->set_has(_set_here(), pTag); }
-bool CtTextIter::starts_tag(const CtTextTagPtr& pTag) const { return has_tag(pTag) and not _pBuffer->_pTagTable->set_has(_set_before(), pTag); }
-bool CtTextIter::ends_tag(const CtTextTagPtr& pTag) const { return _pBuffer and not has_tag(pTag) and _pBuffer->_pTagTable->set_has(_set_before(), pTag); }
 
 bool CtTextIter::toggles_tag(const CtTextTagPtr& pTag/*= {}*/) const
 {
@@ -1136,13 +1109,11 @@ bool CtTextBuffer::get_selection_bounds(CtTextIter& start, CtTextIter& end)
 void CtTextBuffer::begin_user_action()
 {
     QTextCursor{_pDoc.get()}.beginEditBlock();
-    _signalBeginUserAction.emit();
 }
 
 void CtTextBuffer::end_user_action()
 {
     QTextCursor{_pDoc.get()}.endEditBlock();
-    _signalEndUserAction.emit();
 }
 
 void CtTextBuffer::set_modified(const bool modified/*= true*/)

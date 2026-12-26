@@ -244,11 +244,6 @@ std::optional<CtWidgetDesc> CtClipboard::table_part_from_clipboard(const bool is
     return part;
 }
 
-void CtClipboard::plain_text_to_clipboard(const CtString& text)
-{
-    QGuiApplication::clipboard()->setText(text);
-}
-
 void CtClipboard::node_link_to_clipboard(const CtTreeIter& node)
 {
     CtNodeContent content;

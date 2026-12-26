@@ -65,14 +65,12 @@ public:
     CtTextView& curr_cell_text_view() const { return *get_cell_view(current_row(), current_column()); }
     // False when the view is not of this table
     bool find_cell(const QWidget* pView, size_t& row, size_t& col) const;
-    CtString get_line_content(size_t row, size_t col, int match_end_offset) const;
 
     // As they are on the screen
     QRect cell_rect(size_t row, size_t col) const;   // with its borders
     int  borderWidth(size_t row, size_t col, Side side) const;
 
     void grab_focus();
-    void set_selection_at_offset_n_delta(int offset, int delta);
 
 protected:
     void paintEvent(QPaintEvent* pEvent) override;

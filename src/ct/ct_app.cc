@@ -212,14 +212,6 @@ void CtApp::open(const std::vector<std::string>& filepaths, const std::string& n
     }
 }
 
-bool CtApp::close_all_windows()
-{
-    for (CtMainWin* pWin : std::vector<CtMainWin*>{_windows}) {
-        if (not pWin->close()) return false;
-    }
-    return true;
-}
-
 void CtApp::kill()
 {
     _isKilled = true;

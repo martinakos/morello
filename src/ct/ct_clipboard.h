@@ -56,7 +56,6 @@ public:
     // Nothing when the clipboard has something else
     std::optional<CtWidgetDesc> table_part_from_clipboard(const bool is_column);
 
-    void plain_text_to_clipboard(const CtString& text);
     void node_link_to_clipboard(const CtTreeIter& node);
     void anchor_link_to_clipboard(const CtTreeIter& node, const CtString& anchor_name);
 

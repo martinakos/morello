@@ -50,7 +50,7 @@ class path;
 
 enum class CtYesNoCancel { Yes, No, Cancel };
 
-enum class CtDocType { None, XML, SQLite, MultiFile };
+enum class CtDocType { None, XML, SQLite };
 
 enum class CtDocEncrypt { None, True, False };
 
@@ -61,21 +61,12 @@ enum class CtAnchWidgType { None, CodeBox, TableHeavy, TableLight, TableRich, Im
 
 enum class CtAnchorExpCollState { None, Expanded, Collapsed };
 
-enum class CtPixTabCBox { Pixbuf, Table, CodeBox };
-
 enum class CtSaveNeededUpdType { None, nbuf, npro, ndel, book };
-
-enum class CtXmlNodeType { None, RichText, EncodedPng, Table, CodeBox };
 
 enum class CtExporting { NONESAVE, NONESAVEAS, SELECTED_TEXT, CURRENT_NODE, CURRENT_NODE_AND_SUBNODES, ALL_TREE };
 
 enum class CtListType { None, Todo, Bullet, Number };
 
-enum class CtDuplicateShared { None, Duplicate, Shared };
-
-enum class CtRestoreExpColl : int { FROM_STR=0, ALL_EXP=1, ALL_COLL=2 };
-
-using CtDelayedTextBufferMap = std::unordered_map<int64_t, std::shared_ptr<CtXmlDocument>>;
 using CtCurrAttributesMap = std::unordered_map<std::string_view, std::string>;
 
 enum class CtLinkType { None, Webs, File, Fold, Node };
@@ -155,8 +146,6 @@ struct CtRecentDocRestore
     int           v_adj_val{0};   // text vertical scrollbar position in the current node
 };
 using CtRecentDocsRestore = std::unordered_map<std::string, CtRecentDocRestore>;
-
-using CtTableColWidths = std::vector<int>;
 
 template<class TYPE>
 class CtMaxSizedList : public std::list<TYPE>

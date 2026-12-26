@@ -22,7 +22,7 @@
 
 #include "ct_dialogs.h"
 #include "ct_filesystem.h"
-#include "gtest/gtest.h"
+#include "tests_common.h"
 #include <QApplication>
 #include <QTemporaryDir>
 
@@ -32,6 +32,8 @@ int main(int argc, char** argv)
     QTemporaryDir configDir;
     qputenv("XDG_CONFIG_HOME", configDir.path().toUtf8());
     qputenv("XDG_DATA_HOME", configDir.path().toUtf8());
+    // small dictionaries for the tests, before the ones of the system
+    qputenv("DICPATH", QByteArray::fromStdString(UT::unitTestsDataDir + "/hunspell"));
     QApplication app{argc, argv};
     QApplication::setQuitOnLastWindowClosed(false);
     fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toUtf8().constData());

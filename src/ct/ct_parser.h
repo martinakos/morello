@@ -79,15 +79,11 @@ public:
     void add_italic_tag(std::optional<std::string> data);
     void add_strikethrough_tag(std::optional<std::string> data);
     void add_list(uint8_t level, const std::string& data);
-    void add_ordered_list(unsigned int level, const std::string &data);
     void add_todo_list(checkbox_state state, const std::string& data);
     /// Add a link, text should contain the full qualified name (e.g https://example.com)
     void add_link(const std::string& text);
-    void add_superscript_tag(std::optional<std::string> text);
-    void add_subscript_tag(std::optional<std::string> text);
     void add_text(std::string text, bool close_tag = true);
     void close_current_tag();
-    void add_newline();
     void add_monospace_tag(std::optional<std::string> text);
     void add_tag_data(std::string_view, std::string data);
     /// Code goes in a table with one cell
@@ -95,10 +91,6 @@ public:
     void add_table(const std::vector<std::vector<CtString>>& table_matrix);
     void add_image(const std::string& path);
     void add_horizontal_line();
-    void add_broken_link(const std::string& link);
-
-    /// Rollback to last element and run func
-    void with_last_element(const std::function<void()>& func);
 
     [[nodiscard]] constexpr bool tag_empty() const
     {
@@ -107,17 +99,12 @@ public:
     }
 
     std::string to_string() { return _document->write_to_string(); }
-    CtXmlNode* root_node() const { return _document->get_root_node(); }
     const broken_links_t& broken_links() const { return _broken_links; }
     std::shared_ptr<CtXmlDocument> document() const { return _document; }
-
-    void wipe();
 
 private:
     const CtConfig* const _pCtConfig;
     std::unordered_map<std::string_view, bool> _open_tags;
-
-    CtXmlElement* _build_root_el();
 
     // XML generation
     std::shared_ptr<CtXmlDocument> _document{std::make_unique<CtXmlDocument>()};
@@ -132,11 +119,8 @@ class CtDocBuildingParser : public CtParserInterface
 {
 public:
     explicit CtDocBuildingParser(CtConfig* config) : _doc_builder{config} {}
-    void wipe_doc() { _doc_builder.wipe(); }
 
     constexpr const CtDocumentBuilder& doc() const { return _doc_builder; }
-
-    std::string xml_doc_string() { return _doc_builder.to_string(); }
 
 protected:
     constexpr CtDocumentBuilder& doc_builder() { return _doc_builder; }

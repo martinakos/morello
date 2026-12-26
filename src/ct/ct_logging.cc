@@ -159,15 +159,6 @@ std::string ct_vformat(const std::string_view format, const std::vector<CtFormat
 
 namespace ctlog {
 
-Level level_from_str(const std::string& name)
-{
-    for (const Level l : {Level::trace, Level::debug, Level::info, Level::warn, Level::err, Level::critical, Level::off}) {
-        if (name == level_to_str(l)) return l;
-    }
-    if ("warn" == name) return Level::warn;
-    return Level::off;
-}
-
 const char* level_to_str(const Level level)
 {
     switch (level) {
@@ -183,7 +174,6 @@ const char* level_to_str(const Level level)
 }
 
 void set_level(const Level level) { g_level = level; }
-Level get_level() { return g_level; }
 bool should_log(const Level level) { return level >= g_level.load() and Level::off != level; }
 
 void set_file(const std::string& filepath)

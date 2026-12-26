@@ -333,18 +333,6 @@ void CtTimelinePanel::updateCursorScroll(const int64_t nodeId, const CtFileOffse
     }
 }
 
-void CtTimelinePanel::remove_entries_for_node(const int64_t nodeId)
-{
-    std::vector<CtTimelineEntry> entries = get_all_entries();
-    const auto newEnd = std::remove_if(entries.begin(), entries.end(), [nodeId](const CtTimelineEntry& entry) { return entry.nodeId == nodeId; });
-    if (entries.end() == newEnd) return;
-    entries.erase(newEnd, entries.end());
-    // built again, so that the entries before and after the ones removed join
-    // when they are on the same node
-    _fill_groups(entries);
-    _changed();
-}
-
 void CtTimelinePanel::add_protected_entry(const int64_t areaId)
 {
     CtTimelineEntry entry = _pCtMainWin->get_protected_areas().protected_timeline_entry(areaId);

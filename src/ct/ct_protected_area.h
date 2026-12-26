@@ -132,12 +132,6 @@ public:
     // was removed or the record turned out to be stale. Cleared once consumed.
     std::vector<int64_t> take_area_ids_to_remove();
 
-    // Set when a search or an export walks past a locked area, so the user can
-    // be told that something was skipped. Mirrors CtTreeIter's exclusion flag.
-    static bool get_hit_locked_area() { return _hitLockedArea; }
-    static void clear_hit_locked_area() { _hitLockedArea = false; }
-    static void note_hit_locked_area() { _hitLockedArea = true; }
-
     // Inactivity relock. The timer ticks once a minute and counts idle minutes;
     // note_activity() resets the count and is called from the key press, text
     // view and tree selection handlers.
@@ -154,8 +148,6 @@ private:
     bool _reseal_from_tree(const int64_t nodeId, CtString& rError);
     // whether the nodes of an unlocked area changed since it was sealed
     bool _has_changes(CtTreeIter rootIter) const;
-
-    inline static bool _hitLockedArea{false};
 
     std::set<int64_t> _areaIdsToRemove;
     std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved

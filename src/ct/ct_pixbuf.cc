@@ -62,12 +62,6 @@ static CtPixbufPtr read_image(QImageReader& reader, const QSize& size)
     return read_image(reader, {});
 }
 
-/*static*/CtPixbufPtr CtPixbuf::create_from_file(const std::string& filepath, const int width, const int height)
-{
-    QImageReader reader{CtString{filepath}};
-    return read_image(reader, QSize{width, height});
-}
-
 CtPixbufPtr CtPixbuf::scale_simple(const int width, const int height) const
 {
     return create(_image.scaled(std::max(1, width), std::max(1, height), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));

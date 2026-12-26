@@ -115,16 +115,6 @@ void CtStatusBar::clear_node_fields()
     _values = {};
 }
 
-CtString CtStatusBar::get_field(const Field field) const
-{
-    return _values[field];
-}
-
-CtString CtStatusBar::get_message() const
-{
-    return _pMessage->isHidden() ? CtString{} : CtString{_pMessage->text()};
-}
-
 void CtStatusBar::update_status(const CtString& text)
 {
     clear_node_fields();

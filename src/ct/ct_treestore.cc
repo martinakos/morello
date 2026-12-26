@@ -63,7 +63,6 @@ private:
     mutable size_t _position{0};
 };
 
-/*static*/bool CtTreeIter::_hitExclusionFromSearch{false};
 
 std::shared_ptr<CtTreeRow> CtTreeIter::_row(const char* func) const
 {
@@ -107,12 +106,6 @@ CtTreeIter CtTreeIter::first_child() const
     return pRow and not pRow->children.empty() ? CtTreeIter{pRow->children.front(), _pCtMainWin} : CtTreeIter{};
 }
 
-CtTreeIter CtTreeIter::last_child() const
-{
-    const auto pRow = _row(__FUNCTION__);
-    return pRow and not pRow->children.empty() ? CtTreeIter{pRow->children.back(), _pCtMainWin} : CtTreeIter{};
-}
-
 int CtTreeIter::get_position() const
 {
     const auto pRow = _row(__FUNCTION__);
@@ -138,17 +131,13 @@ std::string CtTreeIter::get_path() const
 bool CtTreeIter::get_node_is_excluded_from_search() const
 {
     const auto pRow = _row(__FUNCTION__);
-    if (not pRow or not pRow->data.excludeMeFromSearch) return false;
-    _hitExclusionFromSearch = true;
-    return true;
+    return pRow and pRow->data.excludeMeFromSearch;
 }
 
 bool CtTreeIter::get_node_children_are_excluded_from_search() const
 {
     const auto pRow = _row(__FUNCTION__);
-    if (not pRow or not pRow->data.excludeChildrenFromSearch) return false;
-    _hitExclusionFromSearch = true;
-    return true;
+    return pRow and pRow->data.excludeChildrenFromSearch;
 }
 
 void CtTreeIter::set_node_is_excluded_from_search(const bool val)
@@ -215,14 +204,6 @@ bool CtTreeIter::get_node_is_bold() const
 {
     const auto pRow = _row(__FUNCTION__);
     return pRow ? pRow->data.isBold : false;
-}
-
-void CtTreeIter::set_node_is_bold(const bool val)
-{
-    const auto pRow = _row(__FUNCTION__);
-    if (not pRow) return;
-    pRow->data.isBold = val;
-    _pCtMainWin->get_tree_store()._changed(pRow.get());
 }
 
 bool CtTreeIter::get_node_is_italic() const
@@ -334,14 +315,6 @@ CtString CtTreeIter::get_node_name() const
 {
     const auto pRow = _row(__FUNCTION__);
     return pRow ? pRow->data.name : CtString{};
-}
-
-void CtTreeIter::set_node_name(const CtString& val)
-{
-    const auto pRow = _row(__FUNCTION__);
-    if (not pRow) return;
-    pRow->data.name = val;
-    _pCtMainWin->get_tree_store()._changed(pRow.get());
 }
 
 CtString CtTreeIter::get_node_tags() const
@@ -634,11 +607,6 @@ CtTreeIter CtTreeStore::append_node(const CtNodeData& nodeData, const CtTreeIter
     return insert_node(nodeData, parentIter, -1);
 }
 
-CtTreeIter CtTreeStore::insert_node_after(const CtNodeData& nodeData, const CtTreeIter& afterIter)
-{
-    return insert_node(nodeData, afterIter.parent(), afterIter.get_position() + 1);
-}
-
 CtTreeIter CtTreeStore::insert_node(const CtNodeData& nodeData, const CtTreeIter& parentIter, int position)
 {
     CtTreeRow* pParent = parentIter ? parentIter._pRow.lock().get() : _pRoot.get();
@@ -723,20 +691,6 @@ CtNodeData CtTreeStore::get_node_data(const CtTreeIter& treeIter, const bool loa
     if (loadTextBuffer) (void)treeIter.get_node_text_buffer();
     const auto pRow = treeIter._row(__FUNCTION__);
     return pRow ? pRow->data : CtNodeData{};
-}
-
-void CtTreeStore::update_node_data(const CtTreeIter& treeIter, const CtNodeData& nodeData)
-{
-    const auto pRow = treeIter._row(__FUNCTION__);
-    if (not pRow) return;
-    if (pRow->data.nodeId != nodeData.nodeId) {
-        _byId.erase(pRow->data.nodeId);
-        _byId[nodeData.nodeId] = pRow.get();
-    }
-    pRow->data = nodeData;
-    _update_icons(*pRow, false/*also_below*/);
-    add_used_tags(nodeData.tags);
-    _signalNodesChanged.emit();
 }
 
 void CtTreeStore::update_node_props(const CtTreeIter& treeIter, const CtNodeProps& props)

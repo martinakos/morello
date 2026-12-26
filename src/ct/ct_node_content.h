@@ -76,8 +76,6 @@ struct CtCellContent {
     std::vector<struct CtWidgetDesc> embeddedWidgets;
 
     CtString getPlainText() const;
-    // True when there is no formatting and no embedded widgets.
-    bool isPlainText() const;
 
     bool operator==(const CtCellContent& other) const;
     bool operator!=(const CtCellContent& other) const { return !(*this == other); }
@@ -148,11 +146,7 @@ struct CtWidgetDesc {
     std::string getContent()            const { return !contentData.empty() ? contentData : getProperty("_content"); }
     // CodeBox
     std::string getSyntaxHighlighting() const { return getProperty("syntax_highlighting"); }
-    int         getFrameWidth()         const { return std::stoi(getProperty("frame_width", "0")); }
-    int         getFrameHeight()        const { return std::stoi(getProperty("frame_height", "0")); }
     bool        isWidthInPixels()       const { const auto v = getProperty("width_in_pixels");    return v == "1" || v == "true"; }
-    bool        isHighlightBrackets()   const { const auto v = getProperty("highlight_brackets"); return v == "1" || v == "true"; }
-    bool        isShowLineNumbers()     const { const auto v = getProperty("show_line_numbers");  return v == "1" || v == "true"; }
     // Table
     int         getColWidthDefault()    const { return std::stoi(getProperty("col_max", "60")); }
     std::string getColWidthsStr()       const { return getProperty("col_widths"); }

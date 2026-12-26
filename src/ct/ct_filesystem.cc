@@ -135,8 +135,6 @@ std::string get_user_config_dir()
 #endif
 }
 
-bool alter_locale_env_var(const std::string& key, const std::string& val) { return fs::setenv(key, val); }
-
 #if defined(_WIN32)
 bool alter_TEXMFROOT_env_var()
 {
@@ -433,30 +431,6 @@ fs::path get_cherrytree_logcfg_filepath()
 fs::path get_cherrytree_config_filepath()
 {
     return fs::canonical(get_cherrytree_configdir() / CtConst::CONFIG_FILENAME);
-}
-
-fs::path get_cherrytree_config_icons_dirpath()
-{
-    return get_cherrytree_configdir() / CtConst::ICONS_DIRNAME;
-}
-
-void set_cherrytree_config_icons(const char* folderName)
-{
-    const fs::path configIcons_dst = get_cherrytree_config_icons_dirpath();
-    if (fs::exists(configIcons_dst)) {
-        fs::remove_all(configIcons_dst);
-    }
-    if (folderName) {
-        const fs::path installedIcons_src = get_cherrytree_datadir() / CtConst::ICONS_DIRNAME / folderName;
-        if (not fs::is_directory(installedIcons_src)) {
-            ctlog::warn("{} missing {}", __FUNCTION__, installedIcons_src.string());
-            return;
-        }
-        fs::mkdir_with_parents(configIcons_dst.string());
-        for (const auto& filepath : fs::get_dir_entries(installedIcons_src)) {
-            fs::copy_file(filepath, configIcons_dst / filepath.filename());
-        }
-    }
 }
 
 std::string download_file(const std::string& filepath,

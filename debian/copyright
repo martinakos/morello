@@ -1,19 +1,15 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: cherrytree-docmodel
-Source: https://www.giuspen.net/cherrytree/
+Upstream-Name: Morello
+Source: https://github.com/martinakos/morello
 
 Files: *
 Copyright: 2009-2025 Giuseppe Penone <giuspen@gmail.com>
                      Evgenii Gurianov <https://github.com/txe>
 License: GPL-3.0+
 
-Files: src/7za/*
+Files: src/aes/*
 Copyright: 1999-2016 Igor Pavlov
-License: See src/7za/License.txt
-
-Files: src/fmt/*
-Copyright: 2012-2016, Victor Zverovich
-License: See src/fmt/LICENSE.rst
+License: See src/aes/License.txt
 
 Files: debian/*
 Copyright: 2011-2014 Vincent Cheng <vcheng@debian.org>

@@ -205,10 +205,6 @@ int main(int argc, char *argv[])
     (void)fs::alter_PATH_env_var();
 #endif
     (void)fs::mkdir_with_parents(fs::get_cherrytree_configdir().string());
-    if (not fs::exists(fs::get_cherrytree_config_filepath()) and not fs::exists(fs::get_cherrytree_config_icons_dirpath())) {
-        // first start: the light theme icons are the default
-        fs::set_cherrytree_config_icons("Breeze_Light_icons");
-    }
     QApplication::setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
 
     const bool withoutWindow = CtApp::is_without_window(request.args);

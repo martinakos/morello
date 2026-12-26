@@ -48,7 +48,6 @@ public:
 
     // An empty code is no dictionary. False when it is not installed
     bool set_language(const std::string& code);
-    const std::string& get_language() const { return _code; }
     bool is_on() const { return static_cast<bool>(_uHunspell); }
 
     bool is_correct(const QString& word) const;

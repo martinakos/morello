@@ -67,9 +67,6 @@ public:
     // model does not know yet. Used after imports, which create rows of the tree only.
     void registerNewChildrenInModel(const CtTreeIter& parentIter);
 
-    // Builds the model again from the tree, with the content of all nodes
-    void syncModelFromTree();
-
     // Get the command manager
     CtCommandManager& getCommandManager() { return _commandManager; }
 
@@ -164,9 +161,6 @@ public:
     // A cell of a table is being edited
     bool isTrackingRichCell() const { return _currentOp == BridgeOp::TrackingWidget; }
     CtTextBufferPtr getActiveRichCellBuffer() const { return _cellBuffer(_widgetEditNodeId, _widgetEditCharOffset, _widgetEditRow, _widgetEditCol); }
-    CtAnchoredWidget* getActiveTable() const;
-    int getActiveCellRow() const { return _widgetEditRow; }
-    int getActiveCellCol() const { return _widgetEditCol; }
     // After applying a format to the active cell: one command with what changed in it
     void commitRichCellFormatChange(std::string description = "Format text");
 
@@ -188,9 +182,6 @@ public:
         const CtWidgetDesc& oldDesc,
         const CtWidgetDesc& newDesc,
         const std::string& description);
-
-    // Register a newly created node with the document model
-    void registerNewNode(int64_t nodeId, int64_t parentId);
 
     // Reset all state for a new document (clears undo stacks, model, active session).
     // Must be called whenever a new file is opened so stale undo entries are discarded.

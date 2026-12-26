@@ -53,8 +53,6 @@ std::string get_user_config_dir();
 void register_exe_path_detect_if_portable(const char* exe_path);
 path get_exe_path();
 
-bool alter_locale_env_var(const std::string& key, const std::string& val);
-
 #if defined(_WIN32)
 bool alter_TEXMFROOT_env_var();
 bool alter_PATH_env_var();
@@ -124,9 +122,6 @@ path get_cherrytree_langcfg_filepath();
 path get_cherrytree_logcfg_filepath();
 std::optional<path> get_cherrytree_logdir();
 path get_cherrytree_config_filepath();
-path get_cherrytree_config_icons_dirpath();
-// Replace the icons of the user with the installed ones in folderName, or just remove them if nullptr
-void set_cherrytree_config_icons(const char* folderName);
 // filepath is a url. Empty when it fails
 std::string download_file(const std::string& filepath,
                           const std::string& referer = "",

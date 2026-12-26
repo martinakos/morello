@@ -34,8 +34,6 @@ std::optional<CtString> iter_get_tag_startingwith(const CtTextIter& iter, const 
 
 bool startswith(CtTextIter text_iter, const char* pChar);
 
-bool startswith_url(CtTextIter text_iter);
-
 CtString get_selected_text(const CtTextBufferPtr& pTextBuffer);
 
 template<class container>
@@ -60,18 +58,10 @@ void generic_process_slot(const CtConfig* const pCtConfig,
                           SerializeFunc serialize_func,
                           const bool list_info = false);
 
-const char* get_text_iter_alignment(const CtTextIter& textIter);
-
-// Direction of the line at textIter
-CtTextDirection get_direction(const CtTextIter& textIter);
-
 // When the selection ends in a heading that hides its text, moves the end after the hidden text
 bool extend_selection_if_collapsed_text(CtTextIter& iter_sel_end);
 
 int get_words_count(const CtTextBufferPtr& text_buffer);
-
-CtString get_line_content(const CtTextBufferPtr& text_buffer, const int match_end_offset);
-CtString get_first_line_content(const CtTextBufferPtr& text_buffer);
 
 // If the cursor is on a link, selects the link and returns its property
 CtString link_check_around_cursor(const CtTextBufferPtr& pTextBuffer, std::optional<CtTextIter> optTextIter = std::nullopt);

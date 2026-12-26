@@ -42,8 +42,6 @@ std::string table_to_csv(const CtStringTable& table);
 
 namespace CtMiscUtil {
 
-bool system_cmd(const char* shell_cmd, const char* cwd);
-
 std::string get_ct_language();
 
 std::string get_doc_extension(const CtDocType ctDocType, const CtDocEncrypt ctDocEncrypt);
@@ -63,8 +61,6 @@ bool mime_type_contains(const std::string& filepath, const char* type);
 
 enum class URI_TYPE { LOCAL_FILEPATH, WEB_URL, UNKNOWN };
 URI_TYPE get_uri_type(const std::string& uri);
-
-void parallel_for(size_t first, size_t last, std::function<void(size_t)> f);
 
 bool text_file_set_contents_add_cr_on_win(const std::string& filepath, const std::string& text_content);
 
@@ -86,9 +82,6 @@ inline const char* get_str_pointer<std::string_view>(const std::string_view& str
 
 int get_words_count(const CtString& text);
 
-const inline static size_t LINE_CONTENT_LIMIT{100u};
-CtString get_line_content(const CtString& text_multiline, const int match_end_offset);
-
 } // namespace CtTextIterUtil
 
 enum class CtTextDirection { LTR, RTL, Neutral };
@@ -98,8 +91,6 @@ namespace CtStrUtil {
 CtTextDirection char_direction(const char32_t ch);
 // Direction of the first character that has one
 CtTextDirection find_base_dir(const CtString& text);
-// Position of the first character with this direction, or -1
-int find_start_of_dir(const CtString& text, const CtTextDirection dir);
 
 std::vector<bool> get_rtl_for_lines(const CtString& text);
 
@@ -110,8 +101,6 @@ int is_header_anchor_name(const CtString& anchorName);
 // The web addresses in a text: start and end of each one
 std::vector<std::pair<size_t, size_t>> get_web_links_offsets(const CtString& plain_text);
 
-bool is_256sum(const CtString& in_string);
-
 int64_t gint64_from_gstring(const char* inGstring, bool hexPrefix=false);
 
 int stoi_or_default(const std::string& inStr, int defaultVal = 0);
@@ -120,7 +109,6 @@ int64_t stoll_or_default(const std::string& inStr, int64_t defaultVal = 0);
 uint32_t guint32_from_hex_chars(const char* hexChars, uint8_t numChars);
 
 std::vector<int> gstring_split_to_int(const char* inStr, const char* delimiter, int max_tokens=-1);
-std::vector<int64_t> gstring_split_to_int64(const char* inStr, const char* delimiter, int max_tokens=-1);
 
 // 1.0.0 or v1.0.0 as numbers, empty for something else
 std::vector<int64_t> version_split(const std::string& text);
@@ -146,30 +134,8 @@ bool contains(const container& array, const char* el)
     return false;
 }
 
-template<class String>
-bool contains_words(const String& text, const std::vector<String>& words, bool require_all = true)
-{
-    for (auto& word : words) {
-        if (text.find(word) != String::npos) {
-            if (not require_all) {
-                return true;
-            }
-        }
-        else if (require_all) {
-            return false;
-        }
-    }
-    return require_all;
-}
-
 // https://stackoverflow.com/questions/642213/how-to-implement-a-natural-sort-algorithm-in-c
 int natural_compare(const CtString& left, const CtString& right);
-
-// Returns a version of text in which all occurrences of words
-// are highlighted using Pango markup
-CtString highlight_words(const CtString& text,
-                              std::vector<CtString> words,
-                              const CtString& markup_tag = "b");
 
 std::string get_internal_link_from_http_url(std::string link_url);
 
@@ -272,8 +238,6 @@ CtString sanitize_for_editor(const CtString& text);
 
 CtString diacritical_to_ascii(const CtString& in_text);
 
-CtString re_escape(const CtString& text);
-
 // Without the <b> that some translated texts have
 CtString no_markup(const CtString& text);
 
@@ -338,20 +302,6 @@ std::string join(const STRLIST& cnt, const std::string& delim)
         retStr += v;
     }
     return retStr;
-}
-
-template<class Vector>
-std::string join_numbers(const Vector& in_numbers_vec, const char* delimiter=" ")
-{
-    std::string outString;
-    bool firstIteration{true};
-    for(const auto& element : in_numbers_vec)
-    {
-        if (not firstIteration) outString += delimiter;
-        else firstIteration = false;
-        outString += std::to_string(element);
-    }
-    return outString;
 }
 
 CtString repeat(const CtString& input, int num);

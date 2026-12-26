@@ -125,12 +125,6 @@ public:
     void   drawings_changed();
     CtDrawingOverlay* get_drawing_overlay() const { return _pDrawingOverlay; }
     void   update_drawing_mode_toggle(bool on);
-    // The place on the page of the last change, (-1, -1) when there is none
-    void   set_last_canvas_edit_pos(const int64_t nodeId, const int x, const int y) { _nodesLastCanvasEditPos[nodeId] = {x, y}; }
-    std::pair<int, int> get_last_canvas_edit_pos(const int64_t nodeId) const {
-        const auto it = _nodesLastCanvasEditPos.find(nodeId);
-        return it != _nodesLastCanvasEditPos.end() ? it->second : std::pair<int, int>{-1, -1};
-    }
 
     // ---- what the window shows
     void config_apply();
@@ -144,7 +138,6 @@ public:
     void status_pop();
     // May be called from any thread
     void error_msg_from_thread(const std::string& message);
-    void menu_set_items_recent_documents() {}
     // The spelling was switched on or off, or has another language
     void spell_check_changed();
     // The icons of the configuration are other ones
@@ -211,9 +204,6 @@ public:
     std::deque<int64_t> _visitedNodes;
     size_t              _visitedNodesIdx{0};
     bool                _navigatingHistory{false};
-
-    // Where the last change of the canvases of each node was
-    std::unordered_map<int64_t, std::pair<int, int>> _nodesLastCanvasEditPos;
 
 protected:
     void closeEvent(QCloseEvent* pEvent) override;

@@ -65,7 +65,6 @@ public:
 
     CtTreeIter  parent() const;
     CtTreeIter  first_child() const;
-    CtTreeIter  last_child() const;
     int         get_position() const;       // among its siblings
     int         get_depth() const;          // 0 for the nodes at the top
     std::string get_path() const;           // such as 0:2:1
@@ -84,7 +83,6 @@ public:
     bool          get_node_is_italic() const;
     bool          get_node_is_underline() const;
     bool          get_node_is_strikethrough() const;
-    void          set_node_is_bold(const bool val);
     void          set_node_is_italic(const bool val);
     void          set_node_is_underline(const bool val);
     void          set_node_is_strikethrough(const bool val);
@@ -98,7 +96,6 @@ public:
     std::string   get_node_icon() const;
     std::string   get_node_aux_icon() const; // the small one beside the first
     CtString      get_node_name() const;
-    void          set_node_name(const CtString& node_name);
     CtString      get_node_tags() const;
     std::string   get_node_foreground() const;
     int64_t       get_node_creating_time() const;
@@ -118,19 +115,13 @@ public:
     void pending_edit_db_node_hier();
     void pending_new_db_node();
 
-    static bool get_hit_exclusion_from_search() { return _hitExclusionFromSearch; }
-    static void clear_hit_exclusion_from_search() { _hitExclusionFromSearch = false; }
-
 private:
     friend class CtTreeStore;
     std::shared_ptr<CtTreeRow> _row(const char* func) const;
 
     std::weak_ptr<CtTreeRow> _pRow;
     CtMainWin*               _pCtMainWin{nullptr};
-
-    static bool _hitExclusionFromSearch;
 };
-using CtTreeRowIter = CtTreeIter;
 
 namespace CtMiscUtil {
 
@@ -185,13 +176,11 @@ public:
     CtTreeIter append_node(const CtNodeData& nodeData, const CtTreeIter& parentIter = {});
     // position -1 is after the last one
     CtTreeIter insert_node(const CtNodeData& nodeData, const CtTreeIter& parentIter, int position);
-    CtTreeIter insert_node_after(const CtNodeData& nodeData, const CtTreeIter& afterIter);
     void       remove_node(const CtTreeIter& treeIter);
     void       move_node(const CtTreeIter& treeIter, const CtTreeIter& newParentIter, int newPosition);
     void       clear();
 
     CtNodeData get_node_data(const CtTreeIter& treeIter, const bool loadTextBuffer) const;
-    void       update_node_data(const CtTreeIter& treeIter, const CtNodeData& nodeData);
     void       update_node_props(const CtTreeIter& treeIter, const CtNodeProps& props);
     void       update_node_icon(const CtTreeIter& treeIter);
     void       update_node_aux_icon(const CtTreeIter& treeIter);
@@ -220,7 +209,6 @@ public:
     bool                            bookmarks_add(const int64_t nodeId);
     bool                            bookmarks_remove(const int64_t nodeId);
     const std::list<int64_t>&       bookmarks_get() const { return _bookmarks; }
-    void                            bookmarks_set(const std::list<int64_t>& bookmarks) { _bookmarks = bookmarks; }
 
     void                            nodes_sequences_fix(const CtTreeIter& father_iter, const bool process_children);
     unsigned                        tree_clear_property_exclude_from_search();

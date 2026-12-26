@@ -46,7 +46,6 @@ public:
     void set_buffer(const CtTextBufferPtr& pBuffer);
     const CtTextBufferPtr& get_buffer() const { return _pBuffer; }
     CtObjectHost* get_object_host() const { return _pHost.get(); }
-    CtPageContext* get_context() const { return _pContext; }
     bool is_table_cell() const { return Kind::TableCell == _kind; }
 
     void set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground);
@@ -54,7 +53,6 @@ public:
     // Of the lines without an alignment of their own
     void set_default_alignment(Qt::Alignment alignment);
     void set_line_wrap(bool wrap);
-    bool get_line_wrap() const { return LineWrapMode::WidgetWidth == lineWrapMode(); }
     // The page can be scrolled at least this far, for what goes beyond the text, such as a drawing
     void set_minimum_extent(int width, int height);
     // Gives the whole text and its objects their places now. Qt leaves the end of a long text for later
@@ -87,7 +85,6 @@ public:
     // One for each line of the text between the two offsets
     std::vector<QRect> get_range_rects(int start, int end) const;
     int get_hovering_link_offset() const { return _hoveringLinkOffset; }
-    void set_hovering_link_offset(const int offset) { _hoveringLinkOffset = offset; }
 
     // Called first. A function that returns true has done what the key asked for
     CtSignal<bool(QKeyEvent*)>& signal_key_press() { return _signalKeyPress; }

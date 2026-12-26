@@ -53,9 +53,7 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
-#include <future>
 #include <list>
-#include <thread>
 #ifndef __APPLE__
 #include <uchardet/uchardet.h>
 #else
@@ -297,91 +295,6 @@ CtMiscUtil::URI_TYPE CtMiscUtil::get_uri_type(const std::string &uri)
     else return URI_TYPE::UNKNOWN;
 }
 
-bool CtMiscUtil::system_cmd(const char* shell_cmd, const char* cwd)
-{
-    bool success{false};
-#ifdef _WIN32
-    std::wstring utf16_command = QString::fromUtf8(shell_cmd).toStdWString();
-    const std::wstring utf16_cwd = QString::fromUtf8(cwd).toStdWString();
-    STARTUPINFOW si;
-    PROCESS_INFORMATION pi;
-    ZeroMemory(&si, sizeof(si));
-    si.cb = sizeof(si);
-    ZeroMemory(&pi, sizeof(pi));
-    success = CreateProcessW(NULL/*lpApplicationName*/,
-                             utf16_command.data(),
-                             NULL/*lpProcessAttributes*/,
-                             NULL/*lpThreadAttributes*/,
-                             false/*bInheritHandles*/,
-                             CREATE_NO_WINDOW/*dwCreationFlags*/,
-                             NULL/*lpEnvironment*/,
-                             utf16_cwd.empty() ? NULL : utf16_cwd.c_str(),
-                             &si, &pi);
-    if (success) {
-        WaitForSingleObject(pi.hProcess, INFINITE);
-        DWORD exit_code;
-        GetExitCodeProcess(pi.hProcess, &exit_code);
-        CloseHandle(pi.hProcess);
-        CloseHandle(pi.hThread);
-        if (0 != exit_code) {
-            ctlog::error("!! GetExitCodeProcess(cmd='{}' cwd='{}') returned {}", shell_cmd, cwd, exit_code);
-            success = false;
-        }
-    }
-    else {
-        ctlog::error("!! CreateProcessW(cmd='{}' cwd='{}')", shell_cmd, cwd);
-    }
-#else /* !_WIN32 */
-    (void)cwd;
-    const int retVal = std::system(shell_cmd);
-    if (WEXITSTATUS(retVal) != 0) {
-        ctlog::error("!! system({}) returned {}", shell_cmd, retVal);
-    }
-    else {
-        success = true;
-    }
-#endif /* !_WIN32 */
-    return success;
-}
-
-// analog to tbb::parallel_for
-void CtMiscUtil::parallel_for(size_t first, size_t last, std::function<void(size_t)> f)
-{
-    size_t concur_num = std::thread::hardware_concurrency();
-    if (concur_num == 0) concur_num = 4;
-    if (first == last) return;
-    if (last < first) return;
-    if (last - first < concur_num) // to make slice calc simpler
-        concur_num = last - first;
-    size_t slice_item_num = (last - first) / concur_num;
-    size_t slice_leftover = (last - first) % concur_num;
-
-    std::list<std::thread> td_tasks;
-    size_t td_first = first;
-    for  (size_t thread_index = 0; thread_index < concur_num; ++thread_index)
-    {
-        std::packaged_task<void(size_t, size_t)> task([f](size_t slice_start, size_t slice_end)
-        {
-            for (size_t index = slice_start; index < slice_end; ++index)
-                f(index);
-        });
-
-        size_t td_slice = slice_item_num;
-        if (slice_leftover != 0) {
-            td_slice += 1;
-            slice_leftover -= 1;
-        }
-        if (td_first + td_slice > last)
-            td_slice = last - td_first;
-
-        td_tasks.emplace_back(std::thread(std::move(task), td_first, td_first + td_slice));
-        td_first += td_slice;
-    }
-
-    for (auto& task: td_tasks)
-        task.join();
-}
-
 bool str::startswith_url(const char* pChar)
 {
     // look for mailto:anything or alpha://anything
@@ -404,22 +317,6 @@ int CtTextIterUtil::get_words_count(const CtString& text)
     return words;
 }
 
-CtString CtTextIterUtil::get_line_content(const CtString& text_multiline, const int match_end_offset)
-{
-    std::vector<CtString> splitted = str::split(text_multiline, "\n");
-    int sum_rows_chars{0};
-    for (const CtString& line_content : splitted) {
-        sum_rows_chars += line_content.size();
-        ++sum_rows_chars; // newline
-        if (sum_rows_chars >= match_end_offset) {
-            return line_content.size() <= LINE_CONTENT_LIMIT ?
-                line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
-        }
-    }
-    ctlog::warn("!! {} offs {}", __FUNCTION__, match_end_offset);
-    return "!?";
-}
-
 CtTextDirection CtStrUtil::char_direction(const char32_t ch)
 {
     switch (QChar::direction(ch)) {
@@ -436,16 +333,6 @@ CtTextDirection CtStrUtil::find_base_dir(const CtString& text)
         if (CtTextDirection::Neutral != dir) return dir;
     }
     return CtTextDirection::Neutral;
-}
-
-int CtStrUtil::find_start_of_dir(const CtString& text, const CtTextDirection dir)
-{
-    int pos{0};
-    for (const char32_t ch : text.toUcs4()) {
-        if (char_direction(ch) == dir) return pos;
-        pos += ch > 0xFFFF ? 2 : 1;
-    }
-    return -1;
 }
 
 std::vector<bool> CtStrUtil::get_rtl_for_lines(const CtString& text)
@@ -505,15 +392,6 @@ int CtStrUtil::is_header_anchor_name(const CtString& anchorName)
     return 0;
 }
 
-bool CtStrUtil::is_256sum(const CtString& in_string)
-{
-    if (64 == in_string.size()) {
-        static CtRegexPtr pRegExp256sum = CtRegex::create("^[0-9a-f]+$");
-        return pRegExp256sum->match(in_string);
-    }
-    return false;
-}
-
 int64_t CtStrUtil::gint64_from_gstring(const char* inGstring, bool hexPrefix)
 {
     return strtoll(inGstring, nullptr, hexPrefix or strstr(inGstring, "0x") ? 16 : 10);
@@ -560,15 +438,6 @@ std::vector<int> CtStrUtil::gstring_split_to_int(const char* inStr, const char* 
     for (const std::string& token : str::split(std::string{inStr}, delimiter)) {
         if (max_tokens > 0 and static_cast<int>(retVec.size()) >= max_tokens) break;
         retVec.push_back(static_cast<int>(gint64_from_gstring(token.c_str())));
-    }
-    return retVec;
-}
-std::vector<int64_t> CtStrUtil::gstring_split_to_int64(const char* inStr, const char* delimiter, int max_tokens)
-{
-    std::vector<int64_t> retVec;
-    for (const std::string& token : str::split(std::string{inStr}, delimiter)) {
-        if (max_tokens > 0 and static_cast<int>(retVec.size()) >= max_tokens) break;
-        retVec.push_back(static_cast<int64_t>(gint64_from_gstring(token.c_str())));
     }
     return retVec;
 }
@@ -633,45 +502,6 @@ int CtStrUtil::natural_compare(const CtString& left, const CtString& right)
     if (l != left.end()) return +1;
     if (r != right.end()) return -1;
     return 0;
-}
-
-CtString CtStrUtil::highlight_words(const CtString& text,
-                                         std::vector<CtString> words,
-                                         const CtString& markup_tag/*= "b"*/)
-{
-    if (words.empty()) {
-        return str::xml_escape(text);
-    }
-
-    for (auto& word : words) {
-        word = str::re_escape(word);
-    }
-
-    // Build a regular expression of the form "(word1|word2|...)", matching any of the words.
-    // The outer parentheses also define a capturing group, which is important (see below).
-    CtString pattern = "(" + str::join(words, "|") + ")";
-    auto regex = CtRegex::create(pattern, CtRegex::CASELESS);
-
-    CtString builder;
-    // Regex.split also returns capturing group matches from the "delimiter",
-    // and since the entire pattern is a capturing group, the result is all of the text,
-    // split into matches and non-matches of words
-    for (auto part : regex->split(text)) {
-        auto part_markup = str::xml_escape(part);
-
-        // Note that while Regex.match looks for matches anywhere within a string,
-        // partial matches cannot occur here because the parts are already split
-        // along pattern boundaries
-        if (regex->match(part)) {
-            builder += "<" + markup_tag + ">";
-            builder += part_markup;
-            builder += "</" + markup_tag + ">";
-        } else {
-            builder += part_markup;
-        }
-    }
-
-    return builder;
 }
 
 std::string CtStrUtil::get_internal_link_from_http_url(std::string link_url)
@@ -1202,11 +1032,6 @@ CtString str::diacritical_to_ascii(const CtString& in_text)
         }
     }
     return tmp_str;
-}
-
-CtString str::re_escape(const CtString& text)
-{
-    return CtRegex::escape_string(text);
 }
 
 CtString str::no_markup(const CtString& text)

@@ -42,8 +42,6 @@ public:
     virtual CtPixbufPtr get_orig_pixbuf() const = 0;
     // The size without the zoom of the text
     virtual QSize get_display_size() const = 0;
-    // For an export: the display size, that never depends on the zoom of the text
-    CtPixbufPtr get_export_pixbuf() const;
     bool save(const fs::path& filepath) const;
 
 protected:
@@ -75,12 +73,9 @@ public:
 
     CtPixbufPtr get_orig_pixbuf() const override;
     QSize get_display_size() const override { return _displaySize; }
-    void set_orig_pixbuf(const CtPixbufPtr& pixbuf);
     void set_display_size(int w, int h);
 
-    std::string get_raw_blob() const;
     CtString get_link() const { return _desc.getLink(); }
-    void set_link(const CtString& link);
     CtString get_ocr_text() const { return _desc.getProperty("ocr_text"); }
     void set_ocr_text(const CtString& ocrText);
     std::string get_ocr_boxes() const { return _desc.getProperty("ocr_boxes"); }
@@ -116,7 +111,6 @@ public:
     QSize get_display_size() const override;
 
     CtString get_anchor_name() const { return _desc.getAnchorName(); }
-    void set_anchor_name(const CtString& name);
     CtAnchorExpCollState get_exp_coll_state() const;
     // Shows or hides the text that goes from this heading to the next one
     void toggle_exp_coll_state();
@@ -149,7 +143,6 @@ public:
     QSize get_display_size() const override { return _rPixbuf ? QSize{_rPixbuf->get_width(), _rPixbuf->get_height()} : QSize{48, 48}; }
     CtString get_latex_text() const { return _desc.getContent(); }
     void set_latex_text(const CtString& latexText);
-    CtPixbufPtr get_image_for_print() const { return get_latex_image(_pContext->get_ct_config(), get_latex_text(), PrintZoom); }
 
 private:
     CtPixbufPtr _rPixbuf;
@@ -170,11 +163,8 @@ public:
     QSize get_display_size() const override;
 
     fs::path    get_file_name() const { return sanitize_filename(_desc.getFileName()); }
-    void        set_file_name(const fs::path& path);
     std::string get_raw_blob() const;
-    void        set_raw_blob(const std::string& rawBlob);
     time_t      get_time() const { return static_cast<time_t>(_desc.getFileTime()); }
-    void        set_time(time_t time);
 
 protected:
     CtString _label() const override { return get_file_name().string(); }

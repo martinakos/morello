@@ -117,14 +117,6 @@ void CtImage::hideEvent(QHideEvent* pEvent)
     CtAnchoredWidget::hideEvent(pEvent);
 }
 
-CtPixbufPtr CtImage::get_export_pixbuf() const
-{
-    const CtPixbufPtr pixbuf = get_orig_pixbuf();
-    const QSize size = get_display_size();
-    if (not pixbuf or (size.width() == pixbuf->get_width() and size.height() == pixbuf->get_height())) return pixbuf;
-    return pixbuf->scale_simple(size.width(), size.height());
-}
-
 bool CtImage::save(const fs::path& filepath) const
 {
     const CtPixbufPtr pixbuf = get_orig_pixbuf();
@@ -212,15 +204,6 @@ void CtImagePng::hideEvent(QHideEvent* pEvent)
     CtImage::hideEvent(pEvent);
 }
 
-void CtImagePng::set_orig_pixbuf(const CtPixbufPtr& pixbuf)
-{
-    if (not pixbuf) return;
-    set_content(_desc, CtBase64::encode(pixbuf->to_png()));
-    _rOrigPixbuf = pixbuf;
-    _origSize = QSize{pixbuf->get_width(), pixbuf->get_height()};
-    set_display_size(_origSize.width(), _origSize.height());
-}
-
 void CtImagePng::set_display_size(const int w, const int h)
 {
     _displaySize = QSize{std::max(1, w), std::max(1, h)};
@@ -233,18 +216,6 @@ void CtImagePng::set_display_size(const int w, const int h)
         _desc.setProperty("display_height", std::to_string(_displaySize.height()));
     }
     _picture_changed();
-}
-
-std::string CtImagePng::get_raw_blob() const
-{
-    return CtBase64::decode(_desc.getContent());
-}
-
-void CtImagePng::set_link(const CtString& link)
-{
-    _desc.setProperty("link", link);
-    _link_changed();
-    _size_changed();
 }
 
 void CtImagePng::_link_changed()
@@ -333,13 +304,6 @@ CtImageAnchor::CtImageAnchor(CtPageContext* pContext, const CtWidgetDesc& desc, 
     desc.setProperty("anchor", anchorName);
     if (CtAnchorExpCollState::Collapsed == expCollState) desc.setProperty("state", "coll");
     return desc;
-}
-
-void CtImageAnchor::set_anchor_name(const CtString& name)
-{
-    _desc.setProperty("anchor", name);
-    setToolTip(name);
-    update();
 }
 
 CtAnchorExpCollState CtImageAnchor::get_exp_coll_state() const
@@ -706,28 +670,9 @@ QSize CtImageEmbFile::get_display_size() const
     return QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize};
 }
 
-void CtImageEmbFile::set_file_name(const fs::path& path)
-{
-    _desc.setProperty("filename", sanitize_filename(path).string());
-    _update_tooltip();
-    _picture_changed();
-}
-
 std::string CtImageEmbFile::get_raw_blob() const
 {
     return CtBase64::decode(_desc.getContent());
-}
-
-void CtImageEmbFile::set_raw_blob(const std::string& rawBlob)
-{
-    set_content(_desc, CtBase64::encode(rawBlob));
-    _update_tooltip();
-}
-
-void CtImageEmbFile::set_time(const time_t time)
-{
-    _desc.setProperty("time", std::to_string(time));
-    _update_tooltip();
 }
 
 void CtImageEmbFile::_update_tooltip()

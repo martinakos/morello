@@ -61,21 +61,6 @@ bool CtMatchInfo::next()
     return true;
 }
 
-std::vector<CtString> CtMatchInfo::fetch_all() const
-{
-    std::vector<CtString> ret;
-    for (int i = 0; i < get_match_count(); ++i) ret.push_back(fetch(i));
-    return ret;
-}
-
-bool CtMatchInfo::fetch_pos(const int group, int& start, int& end) const
-{
-    if (not matches() or group >= get_match_count()) return false;
-    start = static_cast<int>(_match.capturedStart(group));
-    end = static_cast<int>(_match.capturedEnd(group));
-    return true;
-}
-
 CtRegexPtr CtRegex::create(const CtString& pattern, const int flags)
 {
     QRegularExpression::PatternOptions options{QRegularExpression::UseUnicodePropertiesOption};
@@ -89,17 +74,6 @@ CtRegexPtr CtRegex::create(const CtString& pattern, const int flags)
     return CtRegexPtr{new CtRegex{std::move(re)}};
 }
 
-CtString CtRegex::escape_string(const CtString& text)
-{
-    CtString ret;
-    for (const char32_t c : text) {
-        if (0 == c) { ret += "\\0"; continue; }
-        if (c < 0x80 and CtString{"\\|()[]{}^$*+?.#-"}.find(c) != CtString::npos) ret += '\\';
-        static_cast<QString&>(ret).append(QChar{static_cast<char16_t>(c)});
-    }
-    return ret;
-}
-
 bool CtRegex::match(const CtString& text, const int start_position, CtMatchInfo& info) const
 {
     info._iter = _re.globalMatch(text, start_position);
@@ -110,23 +84,6 @@ CtString CtRegex::replace(const CtString& text, const CtString& replacement) con
 {
     QString ret{text};
     ret.replace(_re, replacement);
-    return ret;
-}
-
-std::vector<CtString> CtRegex::split(const CtString& text) const
-{
-    std::vector<CtString> ret;
-    if (text.empty()) return ret;
-    qsizetype last{0};
-    auto iter = _re.globalMatch(text);
-    while (iter.hasNext()) {
-        const QRegularExpressionMatch m = iter.next();
-        if (0 == m.capturedLength()) continue;
-        ret.push_back(text.mid(last, m.capturedStart() - last));
-        for (int i = 1; i <= m.lastCapturedIndex(); ++i) ret.push_back(m.captured(i));
-        last = m.capturedEnd();
-    }
-    ret.push_back(text.mid(last));
     return ret;
 }
 

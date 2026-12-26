@@ -56,7 +56,6 @@ public:
     explicit CtTextTag(const CtString& name) : _name{name} {}
 
     const CtString& property_name() const { return _name; }
-    int get_priority() const { return _priority; }
 
     std::optional<int> weight;        // as in QFont
     bool italic{false};
@@ -89,7 +88,6 @@ public:
 
     CtTextTagPtr lookup(const CtString& name) const;
     void add(const CtTextTagPtr& pTag);
-    void set_priority(const CtTextTagPtr& pTag, int priority);
 
     // The tag for an attribute of the document, such as weight and heavy. Returns its name
     std::string name_exist_or_create(const std::string& propertyName, const std::string& propertyValue);
@@ -154,7 +152,6 @@ class CtChildAnchor
 {
 public:
     explicit CtChildAnchor(const int id) : _id{id} {}
-    int  get_id() const { return _id; }
     bool get_deleted() const { return _deleted; }
 
     std::shared_ptr<CtEmbeddedObject> pObject;  // the widget, while a view shows the text
@@ -165,7 +162,6 @@ public:
         return ret;
     }
     QSizeF size{16, 16};                 // of the widget
-    qreal descent{0};                    // how much of it goes below the line of the text
 
 private:
     friend class CtTextBuffer;
@@ -185,12 +181,9 @@ public:
     explicit operator bool() const { return _pBuffer and not is_end(); }
     CtTextBuffer* get_buffer() const { return _pBuffer; }
     int  get_offset() const { return _offset; }
-    void set_offset(int offset);
     int  get_line() const;
     int  get_line_offset() const;
-    int  get_visible_line_offset() const;
     void set_line_offset(int offset);
-    bool is_start() const { return 0 == _offset; }
     bool is_end() const;
     bool starts_line() const;
     bool ends_line() const;
@@ -205,7 +198,6 @@ public:
     bool forward_line();
     bool forward_to_line_end();
     bool forward_word_end();
-    void forward_to_end();
     // True if it moved
     bool backward_char();
     bool backward_chars(int count);
@@ -218,15 +210,12 @@ public:
     std::vector<CtTextTagPtr> get_toggled_tags(bool toggled_on) const;
     bool has_tag(const CtTextTagPtr& pTag) const;
     bool toggles_tag(const CtTextTagPtr& pTag = {}) const;
-    bool starts_tag(const CtTextTagPtr& pTag) const;
-    bool ends_tag(const CtTextTagPtr& pTag) const;
     bool forward_to_tag_toggle(const CtTextTagPtr& pTag = {});
-    bool backward_to_tag_toggle(const CtTextTagPtr& pTag = {});
 
+    bool backward_to_tag_toggle(const CtTextTagPtr& pTag = {});
     bool forward_search(const CtString& text, CtTextIter& match_start, CtTextIter& match_end) const;
 
     int compare(const CtTextIter& other) const { return _offset < other._offset ? -1 : (_offset > other._offset ? 1 : 0); }
-    bool in_range(const CtTextIter& start, const CtTextIter& end) const { return _offset >= start._offset and _offset < end._offset; }
     void order(CtTextIter& second) { if (second._offset < _offset) std::swap(*this, second); }
     friend bool operator==(const CtTextIter& a, const CtTextIter& b) { return a._offset == b._offset; }
     friend bool operator!=(const CtTextIter& a, const CtTextIter& b) { return a._offset != b._offset; }
@@ -354,7 +343,6 @@ public:
     CtTextMarkPtr get_selection_bound() const { return _pMarkBound; }
     CtTextMarkPtr create_mark(const CtTextIter& pos, bool left_gravity = true) { return create_mark("", pos, left_gravity); }
     CtTextMarkPtr create_mark(const CtString& name, const CtTextIter& pos, bool left_gravity = true);
-    void delete_mark(const CtTextMarkPtr&) {}
     void move_mark(const CtTextMarkPtr& pMark, const CtTextIter& pos);
     void place_cursor(const CtTextIter& pos) { select_range(pos, pos); }
     void select_range(const CtTextIter& insert, const CtTextIter& bound);
@@ -379,8 +367,6 @@ public:
     CtEditSignal<const CtTextTagPtr&, const CtTextIter&, const CtTextIter&>& signal_remove_tag() { return _signalRemoveTag; }
     CtSignal<void()>& signal_changed() { return _signalChanged; }
     CtSignal<void()>& signal_modified_changed() { return _signalModifiedChanged; }
-    CtSignal<void()>& signal_begin_user_action() { return _signalBeginUserAction; }
-    CtSignal<void()>& signal_end_user_action() { return _signalEndUserAction; }
     CtSignal<void(const CtTextIter&, const CtTextMarkPtr&)>& signal_mark_set() { return _signalMarkSet; }
     // Our code has moved the cursor or the selection
     CtSignal<void()>& signal_cursor_set() { return _signalCursorSet; }
@@ -421,6 +407,6 @@ private:
     CtEditSignal<const CtTextIter&, const CtTextIter&> _signalErase;
     CtEditSignal<const CtTextIter&, const CtChildAnchorPtr&> _signalInsertAnchor;
     CtEditSignal<const CtTextTagPtr&, const CtTextIter&, const CtTextIter&> _signalApplyTag, _signalRemoveTag;
-    CtSignal<void()> _signalChanged, _signalModifiedChanged, _signalBeginUserAction, _signalEndUserAction, _signalCursorSet;
+    CtSignal<void()> _signalChanged, _signalModifiedChanged, _signalCursorSet;
     CtSignal<void(const CtTextIter&, const CtTextMarkPtr&)> _signalMarkSet;
 };

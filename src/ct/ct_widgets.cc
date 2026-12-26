@@ -78,12 +78,6 @@ int CtAnchoredWidget::getOffset() const
     return pBuffer ? pBuffer->get_iter_at_child_anchor(getTextChildAnchor()).get_offset() : _desc.getCharOffset();
 }
 
-std::string CtAnchoredWidget::getJustification() const
-{
-    const CtTextBufferPtr pBuffer = get_parent_buffer();
-    return pBuffer ? CtTextIterUtil::get_text_iter_alignment(pBuffer->get_iter_at_child_anchor(getTextChildAnchor())) : _desc.getJustification();
-}
-
 void CtAnchoredWidget::select_in_text()
 {
     const CtTextBufferPtr pBuffer = get_parent_buffer();
@@ -93,12 +87,6 @@ void CtAnchoredWidget::select_in_text()
     CtTextIter end = start;
     end.forward_char();
     pBuffer->select_range(start, end);
-}
-
-void CtAnchoredWidget::setFlashHighlight(const bool on, const CtString& color/*= ""*/)
-{
-    _flashColor = on ? (color.empty() ? CtString{"#f9f06b"} : color) : CtString{};
-    _marks_changed();
 }
 
 void CtAnchoredWidget::set_selected(const bool selected)
@@ -134,11 +122,6 @@ void CtAnchoredWidget::_paint_marks(QPainter& painter) const
         QColor color = palette().color(QPalette::Highlight);
         color.setAlpha(90);
         painter.fillRect(rect(), color);
-    }
-    if (not _flashColor.empty()) {
-        painter.setPen(QPen{QColor{_flashColor}, 4});
-        painter.setBrush(Qt::NoBrush);
-        painter.drawRect(rect().adjusted(2, 2, -2, -2));
     }
 }
 

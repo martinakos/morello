@@ -58,39 +58,6 @@ bool CtTextIterUtil::startswith(CtTextIter text_iter, const char* pChar)
     return true;
 }
 
-bool CtTextIterUtil::startswith_url(CtTextIter text_iter)
-{
-    // look for mailto:anything or alpha://anything
-    if (CtTextIterUtil::startswith(text_iter, "mailto:")) {
-        return true;
-    }
-    int curr_state{0};
-    while (true) {
-        const char32_t curr_char = text_iter.get_char();
-        if (0 == curr_state) {
-            if (not CtChar::is_alpha(curr_char)) {
-                if (':' == curr_char) {
-                    ++curr_state;
-                }
-                else return false;
-            }
-        }
-        else if (1 == curr_state or 2 == curr_state) {
-            if ('/' == curr_char) {
-                ++curr_state;
-            }
-            else return false;
-        }
-        else if (3 == curr_state) {
-            return true;
-        }
-        if (not text_iter.forward_char()) {
-            return false;
-        }
-    }
-    return false;
-}
-
 bool CtTextIterUtil::rich_text_attributes_update(const CtTextIter& text_iter,
                                                  const CtCurrAttributesMap& curr_attributes,
                                                  CtCurrAttributesMap& delta_attributes)
@@ -172,49 +139,6 @@ void CtTextIterUtil::generic_process_slot(const CtConfig* const pCtConfig,
     }
 }
 
-const char* CtTextIterUtil::get_text_iter_alignment(const CtTextIter& textIter)
-{
-    const auto attributes = textIter.get_attributes();
-    const auto it = attributes.find(CtConst::TAG_JUSTIFICATION);
-    if (it != attributes.end()) {
-        for (const char* currAlignType : CtConst::TAG_ALIGNMENTS) {
-            if (it->second == currAlignType) return currAlignType;
-        }
-    }
-    return CtConst::TAG_PROP_VAL_LEFT;
-}
-
-CtTextDirection CtTextIterUtil::get_direction(const CtTextIter& textIter)
-{
-    {
-        CtTextIter backwards{textIter};
-        while (backwards.backward_char()) {
-            const char32_t wc = backwards.get_char();
-            if ('\n' == wc) {
-                break;
-            }
-            CtTextDirection retDir = CtStrUtil::char_direction(wc);
-            if (CtTextDirection::Neutral != retDir) {
-                return retDir;
-            }
-        }
-    }
-    {
-        CtTextIter forwards{textIter};
-        while (forwards.forward_char()) {
-            const char32_t wc = forwards.get_char();
-            if ('\n' == wc) {
-                break;
-            }
-            CtTextDirection retDir = CtStrUtil::char_direction(wc);
-            if (CtTextDirection::Neutral != retDir) {
-                return retDir;
-            }
-        }
-    }
-    return CtTextDirection::Neutral;
-}
-
 bool CtTextIterUtil::extend_selection_if_collapsed_text(CtTextIter& iter_sel_end)
 {
     CtTextIter iter = iter_sel_end;
@@ -240,39 +164,6 @@ int CtTextIterUtil::get_words_count(const CtTextBufferPtr& text_buffer)
         return 0;
     }
     return get_words_count(text_buffer->get_text(true));
-}
-
-CtString CtTextIterUtil::get_line_content(const CtTextBufferPtr& text_buffer, const int match_end_offset)
-{
-    CtTextIter line_start = text_buffer->get_iter_at_offset(match_end_offset);
-    CtTextIter line_end = line_start;
-    if (not line_start.backward_char()) return "";
-    while (line_start.get_char() != '\n')
-        if (not line_start.backward_char())
-            break;
-    if (line_start.get_char() == '\n')
-        line_start.forward_char();
-    while (line_end.get_char() != '\n')
-        if (not line_end.forward_char())
-            break;
-    CtString line_content = text_buffer->get_text(line_start, line_end);
-    return line_content.size() <= LINE_CONTENT_LIMIT ?
-        line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
-}
-
-CtString CtTextIterUtil::get_first_line_content(const CtTextBufferPtr& text_buffer)
-{
-    CtTextIter start_iter = text_buffer->get_iter_at_offset(0);
-    while (start_iter.get_char() == '\n')
-        if (not start_iter.forward_char())
-            return "";
-    CtTextIter end_iter = start_iter;
-    while (end_iter.get_char() != '\n')
-        if (not end_iter.forward_char())
-            break;
-    CtString line_content = text_buffer->get_text(start_iter, end_iter);
-    return line_content.size() <= LINE_CONTENT_LIMIT ?
-        line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
 }
 
 CtString CtTextIterUtil::link_check_around_cursor(const CtTextBufferPtr& pTextBuffer, std::optional<CtTextIter> optTextIter/*= std::nullopt*/)

@@ -182,29 +182,6 @@ TEST(CtDocumentModelTest, RestoreSubtree_PreservesPosition)
     EXPECT_EQ(5, children[2]->getNodeId());
 }
 
-// ─── Test 4: updateNodeProperties notifies observer with onNodePropertiesChanged
-
-TEST(CtDocumentModelTest, UpdateNodeProperties_NotifiesObserver)
-{
-    CtDocumentModel model;
-    ObserverLog log;
-    model.addObserver(&log);
-
-    auto node = model.createNode(10);
-    model.addNode(node, 0, -1);
-    log.clear();
-
-    CtNodeProps p;
-    p.name = "renamed";
-    bool ok = model.updateNodeProperties(10, p);
-    EXPECT_TRUE(ok);
-    EXPECT_EQ(CtString("renamed"), model.getNodeById(10)->getName());
-
-    // Exactly one props-changed notification, no spurious content-changed
-    EXPECT_EQ(1, log.countType("props"));
-    EXPECT_EQ(0, log.countType("changed"));
-}
-
 // ─── Test 5: moveNode at position -1 (append) vs explicit index ───────────────
 
 TEST(CtDocumentModelTest, MoveNode_Sequencing)

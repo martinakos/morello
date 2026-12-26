@@ -54,8 +54,6 @@ TEST(XmlGroup, errors_and_nodes)
     parser.parse_memory("<a><b/>t<c/></a>");
     CtXmlElement* pRoot = parser.get_document()->get_root_node();
     CtXmlNode* pB = pRoot->get_first_child("b");
-    EXPECT_EQ("text", pB->get_next_sibling()->get_name());
-    EXPECT_EQ(pB, pB->get_next_sibling()->get_previous_sibling());
     CtXmlNode::remove_node(pB);
     EXPECT_EQ(2u, pRoot->get_children().size());
     CtXmlDocument other;

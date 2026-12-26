@@ -558,7 +558,7 @@ TEST_F(ReadWrite, CodeBoxInAPageIsSavedAsATable)
 
 TEST_F(ReadWrite, OtherFormatsAreRefusedWithAnExplanation)
 {
-    for (const std::string& filepath : {UT::testCtdDocPath, UT::testCtxDocPath, UT::testCtzDocPath, UT::testRichTableDocPath, UT::testMultiFilePath}) {
+    for (const std::string& filepath : {UT::testCtdDocPath, UT::testCtxDocPath, UT::testCtzDocPath, UT::testRichTableDocPath, UT::unitTestsDataDir/*a folder*/}) {
         EXPECT_FALSE(CtStorageControl::why_not_supported(filepath).empty()) << filepath;
         CtMainWin* pWin = new_window();
         EXPECT_FALSE(pWin->file_open(filepath, "", "")) << filepath;

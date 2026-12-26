@@ -112,16 +112,6 @@ TEST(MiscUtilsGroup, is_header_anchor_name)
     ASSERT_EQ(6, CtStrUtil::is_header_anchor_name("h6-50"));
 }
 
-TEST(MiscUtilsGroup, is_256sum)
-{
-    ASSERT_TRUE( CtStrUtil::is_256sum("5fca3acaf280d30c46d74bf1a281324ceda43272ddad16942010a1cbfcda3107"));
-    ASSERT_TRUE( CtStrUtil::is_256sum("e3e7946d63c8627b1d0633cd03b18493166ddd2c0fa1b8b17bc7c590abaa8bcb"));
-    ASSERT_FALSE(CtStrUtil::is_256sum("e3e7946d63c8627b1d0633cd03b18493166ddd2c0fa1b8b17bc7c590abaa8bcG"));
-    ASSERT_FALSE(CtStrUtil::is_256sum("G3e7946d63c8627b1d0633cd03b18493166ddd2c0fa1b8b17bc7c590abaa8bcb"));
-    ASSERT_FALSE(CtStrUtil::is_256sum("e3e7946d63c8627b1d0633cd03b18493166ddd2c0fa1b8b17bc7c590abaa8bc"));
-    ASSERT_FALSE(CtStrUtil::is_256sum("e3e7946d63c8627b1d0633cd03b18493166ddd2c0fa1b8b17bc7c590abaa8bcbb"));
-}
-
 TEST(MiscUtilsGroup, str__replace)
 {
     {
@@ -211,12 +201,6 @@ TEST(MiscUtilsGroup, gstring_split_to_int)
 {
     std::vector<int> splittedVec = CtStrUtil::gstring_split_to_int("-1, 1,0, 1000", ",");
     ASSERT_TRUE(std::vector<int>({-1, 1, 0, 1000}) == splittedVec);
-}
-
-TEST(MiscUtilsGroup, gstring_split_to_int64)
-{
-    std::vector<int64_t> splittedVec = CtStrUtil::gstring_split_to_int64("-1, 1,0, 1000", ",");
-    ASSERT_TRUE(std::vector<int64_t>({-1, 1, 0, 1000}) == splittedVec);
 }
 
 TEST(MiscUtilsGroup, contains)
@@ -404,12 +388,6 @@ TEST(MiscUtilsGroup, str__join)
     }
 }
 
-TEST(MiscUtilsGroup, str__join_numbers)
-{
-    std::vector<int64_t> vecToJoin({-1, 1, 0, 1000});
-    ASSERT_STREQ("-1,1,0,1000", str::join_numbers(vecToJoin, ",").c_str());
-}
-
 TEST(MiscUtilsGroup, str__swapcase)
 {
     ASSERT_STREQ("CheRrY", str::swapcase("cHErRy").c_str());
@@ -533,47 +511,6 @@ TEST(MiscUtilsGroup, text_file_set_contents_add_cr_on_win)
     ASSERT_STREQ(text_file_expected.c_str(), fs::file_get_contents(test_file_path.string()).c_str());
 }
 
-TEST(MiscUtilsGroup, parallel_for)
-{
-    auto check_range_in_vec = [](const std::vector<int>& vec, const size_t& first, const size_t& last) -> bool {
-        for (size_t i = 0; i < vec.size(); ++i) {
-            if (i >= first && i < last) {
-                if (vec[i] != 1)
-                    return false;
-            } else if (vec[i] != 0)
-                return false;
-        }
-        return true;
-    };
-
-    // test check_range_in_vec
-    std::vector<int> vec(4, 0);
-    ASSERT_TRUE(check_range_in_vec(vec, 0, 0) == true);
-    ASSERT_TRUE(check_range_in_vec(vec, 0, 1) == false);
-    vec[1] = 1;
-    ASSERT_TRUE(check_range_in_vec(vec, 1, 1) == false);
-    ASSERT_TRUE(check_range_in_vec(vec, 1, 2) == true);
-    vec[1] = 2;
-    ASSERT_TRUE(check_range_in_vec(vec, 1, 1) == false);
-    ASSERT_TRUE(check_range_in_vec(vec, 1, 2) == false);
-
-    // parallel_for splits the given range on slices, one slice per thread.
-    // The formula to calculate slices is not simple, so the unit test checks that every element
-    // in the given range is processed, processed only once, no one is skipped,
-    // and elements that are out of the range should not be touched.
-    // To be sure, it is checked for different combinations of ranges, including empty range.
-    size_t vec_len = 30;
-    for (size_t first = 0; first < vec_len; ++first)
-        for (size_t last = first; last < vec_len; ++last)
-        {
-            std::vector<int> vec(vec_len + 1, 0);
-            CtMiscUtil::parallel_for(first, last, [&](size_t index){
-                vec[index] += 1;
-            });
-            ASSERT_TRUE(check_range_in_vec(vec, first, last));
-        }
-}
-
 TEST(MiscUtilsGroup, get_link_entry_from_property)
 {
     ASSERT_EQ(CtLinkType::Webs, CtMiscUtil::get_link_entry_from_property("webs https://example.com").type);
@@ -596,31 +533,6 @@ TEST(MiscUtilsGroup, find_base_dir)
 {
     ASSERT_EQ(CtTextDirection::LTR, CtStrUtil::find_base_dir("Test 123"));
     ASSERT_EQ(CtTextDirection::RTL, CtStrUtil::find_base_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו"));
-}
-
-TEST(MiscUtilsGroup, find_start_of_dir)
-{
-    ASSERT_EQ(0, CtStrUtil::find_start_of_dir("Test 123", CtTextDirection::LTR));
-    ASSERT_EQ(-1, CtStrUtil::find_start_of_dir("Test 123", CtTextDirection::RTL));
-    ASSERT_EQ(0, CtStrUtil::find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", CtTextDirection::RTL));
-    ASSERT_EQ(-1, CtStrUtil::find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", CtTextDirection::LTR));
-    ASSERT_EQ(8, CtStrUtil::find_start_of_dir("Test 123" "עִבְרִית", CtTextDirection::RTL));
-    ASSERT_EQ(8, CtStrUtil::find_start_of_dir("עִבְרִית" "Test 123", CtTextDirection::LTR));
-}
-
-TEST(MiscUtilsGroup, contains_words)
-{
-    ASSERT_TRUE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}));
-    ASSERT_FALSE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"quattro"}}));
-    ASSERT_TRUE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"quattro"}}, false/*require_all*/));
-    ASSERT_FALSE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"quattro"}, CtString{"cinque"}}, false/*require_all*/));
-}
-
-TEST(MiscUtilsGroup, highlight_words)
-{
-    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}).c_str());
-    ASSERT_STREQ("uno <u>due</u> <u>tre</u>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}, "u").c_str());
-    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"due"}}).c_str());
 }
 
 TEST(MiscUtilsGroup, rgb_contrast_and_luminance)

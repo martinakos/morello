@@ -85,15 +85,9 @@ public:
     void setDrawingMode(bool on);
     bool isDrawingMode() const { return _drawingMode; }
 
-    void setDeleteStrokeMode(bool on) { _deleteStrokeMode = on; }
-    bool isDeleteStrokeMode() const { return _deleteStrokeMode; }
-
     void resetSelection();
     void refresh();
     void updateScrollableExtent();
-
-    void showTargetSign(int bufferX, int bufferY);
-    void cancelTargetSign();
 
     void beginCreateCanvas();
     bool isCreateCanvasMode() const { return _createCanvasMode; }
@@ -110,22 +104,9 @@ public:
     static bool hasStrokeClipboard() { return !_strokeClipboard.empty(); }
     static void clearStrokeClipboard() { _strokeClipboard.clear(); }
 
-    double getCurrentLineWidth() const { return _currentLineWidth; }
-    void setCurrentLineWidth(double w) { _currentLineWidth = w; }
-
-    std::string getCurrentColor() const { return _currentColor; }
-    void setCurrentColor(const std::string& c) { _currentColor = c; }
-
-    double getCurrentOpacity() const { return _currentOpacity; }
-    void setCurrentOpacity(double o) { _currentOpacity = o; }
-
-    CtDrawingTool getCurrentTool() const { return _currentTool; }
     void setCurrentTool(CtDrawingTool tool);
 
-    int getSelectedCanvasIdx() const { return _selectedCanvasIdx; }
-
     void setFlashCanvasIdx(int idx) { _flashCanvasIdx = idx; _redraw(); }
-    int getFlashCanvasIdx() const { return _flashCanvasIdx; }
     void setFlashColor(const std::string& color) { _flashColor = color; }
 
     // Highlight of a timeline replay: rectangles in page coordinates (overlay
@@ -206,7 +187,6 @@ private:
     void _deleteSelectedStrokes();
     void _clearStrokeSelection();
     void _applyPropertyToSelection(std::function<void(CtDrawingStroke&)> mutate);
-    void _recordCanvasEditPos(double widgetX, double widgetY);
 
     void _buildToolbar();
     void _showToolbar();
@@ -235,7 +215,6 @@ private:
 
     bool _drawingMode{false};
     int _selectedCanvasIdx{-1};
-    bool _deleteStrokeMode{false};
     bool _createCanvasMode{false};
 
     CtDrawingTool _currentTool{CtDrawingTool::Pencil};
@@ -321,12 +300,6 @@ private:
 
     bool _updatingToolButtons{false};
 
-    bool _targetSignActive{false};
-    bool _targetSignFlashOn{false};
-    int _targetSignFlashCount{0};
-    int _targetSignBufX{0};
-    int _targetSignBufY{0};
-    QTimer _targetSignTimer;
 
     static constexpr double EDGE_HIT_THRESHOLD = 8.0;
     static constexpr double HEADER_HEIGHT = 28.0;

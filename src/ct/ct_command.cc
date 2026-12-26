@@ -324,22 +324,6 @@ bool CtCommandManager::canRedo() const
     return !_redoStack.empty();
 }
 
-std::string CtCommandManager::getUndoDescription() const
-{
-    if (!canUndo()) {
-        return "";
-    }
-    return _undoStack.back()->getDescription();
-}
-
-std::string CtCommandManager::getRedoDescription() const
-{
-    if (!canRedo()) {
-        return "";
-    }
-    return _redoStack.back()->getDescription();
-}
-
 CtCommand* CtCommandManager::peekUndoCommand() const
 {
     if (!canUndo()) {
@@ -457,12 +441,6 @@ void CtCommandManager::clear()
     ctlog::debug("Clearing command history");
     _undoStack.clear();
     _redoStack.clear();
-}
-
-void CtCommandManager::setMaxUndoDepth(size_t depth)
-{
-    _maxUndoDepth = depth;
-    trimUndoStack();
 }
 
 void CtCommandManager::trimUndoStack()

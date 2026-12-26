@@ -84,7 +84,6 @@ public:
     void setName(const CtString& name) { _name = name; }
 
     CtString getTags() const { return _tags; }
-    void setTags(const CtString& tags) { _tags = tags; }
 
 
     bool isReadOnly() const { return _isReadOnly; }
@@ -100,32 +99,10 @@ public:
     void setUnderline(bool underline) { _isUnderline = underline; }
 
     bool isStrikethrough() const { return _isStrikethrough; }
-    void setStrikethrough(bool strikethrough) { _isStrikethrough = strikethrough; }
-
-    uint32_t getCustomIconId() const { return _customIconId; }
-    void setCustomIconId(uint32_t iconId) { _customIconId = iconId; }
-
-    std::string getForegroundRgb24() const { return _foregroundRgb24; }
-    void setForegroundRgb24(const std::string& color) { _foregroundRgb24 = color; }
-
-    bool isExcludedFromSearch() const { return _excludeMeFromSearch; }
-    void setExcludedFromSearch(bool excluded) { _excludeMeFromSearch = excluded; }
-
-    bool areChildrenExcludedFromSearch() const { return _excludeChildrenFromSearch; }
-    void setChildrenExcludedFromSearch(bool excluded) { _excludeChildrenFromSearch = excluded; }
 
     bool isLineWrap() const { return _lineWrap; }
     void setLineWrap(bool lineWrap) { _lineWrap = lineWrap; }
     bool isHiddenFromAgent() const { return _hideMeFromAgent; }
-    void setHiddenFromAgent(bool hidden) { _hideMeFromAgent = hidden; }
-    bool areChildrenHiddenFromAgent() const { return _hideChildrenFromAgent; }
-    void setChildrenHiddenFromAgent(bool hidden) { _hideChildrenFromAgent = hidden; }
-
-    int64_t getCreationTime() const { return _tsCreation; }
-    void setCreationTime(int64_t timestamp) { _tsCreation = timestamp; }
-
-    int64_t getLastSaveTime() const { return _tsLastSave; }
-    void setLastSaveTime(int64_t timestamp) { _tsLastSave = timestamp; }
 
     int64_t getSequence() const { return _sequence; }
     void setSequence(int64_t seq) { _sequence = seq; }
@@ -148,8 +125,6 @@ public:
     void addChild(std::shared_ptr<CtNodeModel> child);
     void insertChild(size_t index, std::shared_ptr<CtNodeModel> child);
     void removeChild(std::shared_ptr<CtNodeModel> child);
-    void removeChildAt(size_t index);
-    int getChildIndex(const std::shared_ptr<CtNodeModel>& child) const;
 
     // Bulk property capture/restore (for undo/redo)
     CtNodeProps captureProps() const;
@@ -246,8 +221,6 @@ public:
     using ChildrenOrder = std::map<int64_t, std::vector<int64_t>>;
     void setChildrenOrder(const ChildrenOrder& order);
 
-    // Property and content mutations (called by node commands)
-    bool updateNodeProperties(int64_t nodeId, const CtNodeProps& p);
     bool setNodeContent(int64_t nodeId, const CtNodeContent& c, bool notify = true);
 
     // Subtree snapshot/restore for delete-undo (identity-preserving)

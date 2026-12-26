@@ -38,22 +38,16 @@
 namespace UT {
 
 const std::string unitTestsDataDir{fs::build_filename(_CMAKE_SOURCE_DIR, "tests", "data_данные")};
-const std::string ctzInputPath{fs::build_filename(unitTestsDataDir, "7zr.ctz")};
-const std::string ctxInputPath{fs::build_filename(unitTestsDataDir, "7zr.ctx")};
 const std::string testCtbDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctb")};
 const std::string testCtdDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctd")};
 const std::string testRichTableDocPath{fs::build_filename(unitTestsDataDir, "test_rich_table.ctdx")};
 const std::string testCtxDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctx")};
 const std::string testCtzDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctz")};
-const std::string testMultiFilePath{fs::build_filename(unitTestsDataDir, "test_папка")};
-const std::string testMultiFileSourCherry{fs::build_filename(unitTestsDataDir, "SourCherry")};
 const std::string testBomUtf8Path{fs::build_filename(unitTestsDataDir, "bom_utf8.txt")};
 const std::string testBomUtf32BEPath{fs::build_filename(unitTestsDataDir, "bom_utf32be.txt")};
 const std::string testBomUtf32LEPath{fs::build_filename(unitTestsDataDir, "bom_utf32le.txt")};
 const std::string testBomUtf16BEPath{fs::build_filename(unitTestsDataDir, "bom_utf16be.txt")};
 const std::string testBomUtf16LEPath{fs::build_filename(unitTestsDataDir, "bom_utf16le.txt")};
-const char testPassword[]{"7zr"};
-const char testPasswordBis[]{"7zr2"};
 const std::string testImagePng{fs::build_filename(unitTestsDataDir, "testimage.png")};
 const std::string testImageJpg{fs::build_filename(unitTestsDataDir, "testimage.jpg")};
 const std::string testImageBmp{fs::build_filename(unitTestsDataDir, "testimage.bmp")};

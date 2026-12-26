@@ -59,8 +59,6 @@ public:
 
     virtual CtString get_name() const = 0;
     CtXmlElement* get_parent() const { return _pParent; }
-    CtXmlNode* get_next_sibling() const;
-    CtXmlNode* get_previous_sibling() const;
     // Take a node out of its parent and delete it
     static void remove_node(CtXmlNode* pNode);
 
@@ -80,7 +78,6 @@ public:
     CtString get_name() const override { return "text"; }
     const CtString& get_content() const { return _content; }
     void set_content(const CtString& content) { _content = content; }
-    bool is_white_space() const { return static_cast<const QString&>(_content).trimmed().isEmpty(); }
 protected:
     std::unique_ptr<CtXmlNode> _clone() const override { return std::make_unique<CtXmlTextNode>(_content); }
     void _write(std::string& out, const int indent) const override;
@@ -95,13 +92,11 @@ public:
 
     explicit CtXmlElement(const CtString& name) : _name{name} {}
     CtString get_name() const override { return _name; }
-    void set_name(const CtString& name) { _name = name; }
 
     CtString get_attribute_value(const CtString& name) const;
     const CtXmlAttribute* get_attribute(const CtString& name) const;
     std::vector<const CtXmlAttribute*> get_attributes() const;
     void set_attribute(const CtString& name, const CtString& value);
-    void remove_attribute(const CtString& name);
 
     // All the children, or only those with a name
     NodeList get_children(const CtString& name = "") const;
@@ -110,7 +105,6 @@ public:
     CtXmlTextNode* add_child_text(const CtString& text);
     CtXmlTextNode* get_child_text() const;
     void set_child_text(const CtString& text);
-    bool has_child_text() const { return nullptr != get_child_text(); }
     // Add a copy of a node, of this or of another document
     CtXmlNode* import_node(const CtXmlNode* pNode);
 
@@ -135,8 +129,6 @@ public:
     // UTF-8 text with the XML declaration, written as libxml2 does
     std::string write_to_string() const { return _write(-1); }
     std::string write_to_string_formatted() const { return _write(0); }
-    bool write_to_file(const std::string& filepath) const;
-    bool write_to_file_formatted(const std::string& filepath) const;
 
     // Throws CtXmlError. Text made only of spaces is kept
     void parse(const std::string& xml);
@@ -149,7 +141,6 @@ class CtXmlParser
 {
 public:
     void parse_memory(const CtString& xml) { _document.parse(xml.raw()); _parsed = true; }
-    void parse_file(const std::string& filepath);
     CtXmlDocument* get_document() { return &_document; }
     explicit operator bool() const { return _parsed; }
 private:
@@ -162,9 +153,6 @@ private:
 // object counts as one. The cells of the tables inside are converted too.
 namespace CtXmlOffsets {
 void from_file(CtXmlElement* pRoot);
-void to_file(CtXmlElement* pRoot);
-
-// The same for a text and the offsets of the objects in it, in growing order
-void from_file(const CtString& text, std::vector<int*> offsets);
+// For a text and the offsets of the objects in it
 void to_file(const CtString& text, std::vector<int*> offsets);
 } // namespace CtXmlOffsets
