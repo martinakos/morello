@@ -25,11 +25,16 @@ def plain_text(node_xml):
 
 def check_running_program(executable, document, source_id, env, runtime_dir, run):
     """The command goes to the Morello that is running, and a kill ends it."""
+    if sys.platform == "darwin":
+        # macOS has one place for this, whatever the environment says
+        runtime_dir = Path.home() / "Library" / "Application Support" / "morello"
+    start = time.time()
     app = subprocess.Popen([str(executable), "-S", str(document)], env=env,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(200):
-            if list(runtime_dir.glob("**/instance_2.sock")):
+            # not a file that another Morello left there
+            if any(path.stat().st_mtime > start - 2 for path in runtime_dir.glob("**/instance_2.sock")):
                 break
             time.sleep(0.05)
         else:

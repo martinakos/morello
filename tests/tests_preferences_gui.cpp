@@ -315,9 +315,11 @@ TEST_F(PreferencesGuiTest, KeyboardShortcuts)
     }
     EXPECT_GT(rows, 100);
     ASSERT_TRUE(pSave);
-    EXPECT_EQ("Ctrl+Alt+J", pSave->text(1));
+    // a Mac shows the symbols of its keys
+    const QString shown = QKeySequence{"Ctrl+Alt+J"}.toString(QKeySequence::NativeText);
+    EXPECT_EQ(shown, pSave->text(1));
     EXPECT_TRUE(pSave->font(0).bold());
-    find<QLineEdit>(dialog, "shortcut_filter")->setText("alt+j");
+    find<QLineEdit>(dialog, "shortcut_filter")->setText(shown.right(5).toLower());
     EXPECT_FALSE(pSave->isHidden());
     int visible{0};
     for (QTreeWidgetItemIterator it{pTree}; *it; ++it) {
