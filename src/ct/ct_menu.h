@@ -80,6 +80,8 @@ public:
                                           const FillMenu& f_recent_docs_menu);
     void                   fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType);
     void                   show_popup_menu(const POPUP_MENU_TYPE popupMenuType, const QPoint& globalPos);
+    // The entries of the first type, and then the ones of the second
+    void                   show_popup_menu(const std::vector<POPUP_MENU_TYPE>& popupMenuTypes, const QPoint& globalPos);
 
     // The list of the configuration for a menu of the menu bar, null for another id
     static std::string* get_menubar_ui_list(CtConfig* pCtConfig, const std::string& menuId);

@@ -69,7 +69,9 @@ public:
     // The size of the picture of a description, without reading all of it
     static QSize size_of(const CtWidgetDesc& desc);
     static CtPixbufPtr pixbuf_of(const CtWidgetDesc& desc);          // as it is saved
-    static CtPixbufPtr display_pixbuf_of(const CtWidgetDesc& desc);  // with its display size
+    static QSize display_size_of(const CtWidgetDesc& desc);
+    // For other programs: as it is saved, with at most two pixels for each one of its display size
+    static CtPixbufPtr export_pixbuf_of(const CtWidgetDesc& desc);
 
     CtPixbufPtr get_orig_pixbuf() const override;
     QSize get_display_size() const override { return _displaySize; }

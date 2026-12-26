@@ -206,6 +206,39 @@ TEST_F(ClipboardTest, OtherKindsOfContent)
     EXPECT_NE(std::string::npos, content().find("[a0][b0][c0][d0]")) << content();
 }
 
+// Other programs get the pixels of the picture, and the web pages also the size that it has here
+TEST_F(ClipboardTest, PictureShownSmaller)
+{
+    struct Case { QSize shown; QSize copied; std::string attributes; };
+    for (const Case& testCase : {Case{{60, 40}, {60, 40}, ""},
+                                 Case{{45, 30}, {60, 40}, " width=\"45\" height=\"30\""},
+                                 Case{{30, 20}, {60, 40}, " width=\"30\" height=\"20\""},
+                                 Case{{15, 10}, {30, 20}, " width=\"15\" height=\"10\""},
+                                 Case{{120, 80}, {60, 40}, " width=\"120\" height=\"80\""}}) {
+        SCOPED_TRACE(testCase.shown.width());
+        set_text("a");
+        QImage image{60, 40, QImage::Format_ARGB32};
+        image.fill(Qt::red);
+        CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+        desc.setProperty("display_width", std::to_string(testCase.shown.width()));
+        desc.setProperty("display_height", std::to_string(testCase.shown.height()));
+        (void)insertObject(buffer(), buffer()->end(), desc);
+
+        CtClipboard clipboard{pWin};
+        const std::unique_ptr<QMimeData> pPicture{clipboard.selection_to_mime(buffer(), buffer()->get_iter_at_offset(1), buffer()->end())};
+        EXPECT_EQ(testCase.copied, qvariant_cast<QImage>(pPicture->imageData()).size());
+
+        const std::unique_ptr<QMimeData> pAll{clipboard.selection_to_mime(buffer(), buffer()->begin(), buffer()->end())};
+        const QString html = pAll->html();
+        const QString start = "base64,";
+        const qsizetype from = html.indexOf(start) + start.size();
+        const qsizetype to = html.indexOf('"', from);
+        ASSERT_GT(from, start.size());
+        EXPECT_EQ(testCase.copied, QImage::fromData(QByteArray::fromBase64(html.mid(from, to - from).toLatin1())).size());
+        EXPECT_EQ("\"" + testCase.attributes + " />", html.mid(to, static_cast<qsizetype>(testCase.attributes.size()) + 4).toStdString());
+    }
+}
+
 TEST_F(ClipboardTest, RowsAndCase)
 {
     CtActions& actions = *pWin->get_ct_actions();

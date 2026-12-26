@@ -211,6 +211,7 @@ public:
 private:
     // Shared implementation of undo() and redo()
     void _undoRedo(bool isUndo);
+    void _resumeCellEdit();
 
     // The node in the model, with the content of its buffer. It is added when it is not there
     std::shared_ptr<CtNodeModel> _syncedNode(CtTreeIter& treeIter, bool force);

@@ -399,13 +399,9 @@ void CtMainWin::text_context_menu(CtTextView& view, const QPoint& globalPos)
         pMenu->popup(globalPos);
         return;
     }
-    if (view.is_table_cell()) {
-        _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::TableCell, globalPos);
-        return;
-    }
     const int linkOffset = view.get_hovering_link_offset();
     if (linkOffset < 0) {
-        _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Text, globalPos);
+        _uCtMenu->show_popup_menu(view.is_table_cell() ? CtMenu::POPUP_MENU_TYPE::TableCell : CtMenu::POPUP_MENU_TYPE::Text, globalPos);
         return;
     }
     const CtTextBufferPtr& pBuffer = view.get_buffer();
@@ -413,7 +409,8 @@ void CtMainWin::text_context_menu(CtTextView& view, const QPoint& globalPos)
     if (not pBuffer->get_selection_bounds(start, end) or linkOffset < start.get_offset() or linkOffset > end.get_offset()) {
         pBuffer->place_cursor(pBuffer->get_iter_at_offset(linkOffset));
     }
-    _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Link, globalPos);
+    if (view.is_table_cell()) _uCtMenu->show_popup_menu({CtMenu::POPUP_MENU_TYPE::Link, CtMenu::POPUP_MENU_TYPE::TableCell}, globalPos);
+    else _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Link, globalPos);
 }
 
 // What to do with a word that is not in the dictionary

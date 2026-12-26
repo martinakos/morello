@@ -1983,7 +1983,7 @@ TEST_F(TimelineReplayTest, ImageEdit)
     ASSERT_EQ(objects_of(pWin->curr_tree_iter()).size(), imagesBefore + 1);
     const auto f_width = [&]() {
         auto pImage = dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset)));
-        return pImage ? CtImagePng::display_pixbuf_of(pImage->to_widget_desc(offset))->get_width() : 0;
+        return pImage ? CtImagePng::display_size_of(pImage->to_widget_desc(offset)).width() : 0;
     };
     ASSERT_EQ(f_width(), 40);
     const CtChildAnchorPtr pAnchor = pBuffer->get_iter_at_offset(offset).get_child_anchor();

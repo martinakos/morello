@@ -372,9 +372,14 @@ void CtMenu::fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType)
 
 void CtMenu::show_popup_menu(const POPUP_MENU_TYPE popupMenuType, const QPoint& globalPos)
 {
+    show_popup_menu(std::vector<POPUP_MENU_TYPE>{popupMenuType}, globalPos);
+}
+
+void CtMenu::show_popup_menu(const std::vector<POPUP_MENU_TYPE>& popupMenuTypes, const QPoint& globalPos)
+{
     auto pMenu = new QMenu{_pCtMainWin};
     pMenu->setAttribute(Qt::WA_DeleteOnClose);
-    fill_popup_menu(pMenu, popupMenuType);
+    for (const POPUP_MENU_TYPE popupMenuType : popupMenuTypes) fill_popup_menu(pMenu, popupMenuType);
     if (pMenu->isEmpty()) delete pMenu;
     else pMenu->popup(globalPos);
 }

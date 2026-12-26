@@ -317,11 +317,18 @@ CtString CtExport2Html::_get_embfile_html(const CtWidgetDesc& desc, const CtTree
 CtString CtExport2Html::_get_image_html(const CtWidgetDesc& desc, Page& page)
 {
     CtPixbufPtr pixbuf;
-    if (CtAnchWidgType::ImagePng == desc.type) pixbuf = CtImagePng::display_pixbuf_of(desc);
+    if (CtAnchWidgType::ImagePng == desc.type) pixbuf = CtImagePng::export_pixbuf_of(desc);
     else if (CtAnchWidgType::ImageLatex == desc.type) pixbuf = CtImageLatex::get_latex_image(_pCtConfig, desc.getContent());
     else pixbuf = CtPixbuf::create(CtIcons::file_icon(desc.getFileName()).pixmap(QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize}).toImage());
     if (not pixbuf) return {};
 
+    CtString size;
+    if (CtAnchWidgType::ImagePng == desc.type) {
+        const QSize shown = CtImagePng::display_size_of(desc);
+        if (shown != QSize{pixbuf->get_width(), pixbuf->get_height()}) {
+            size = " width=\"" + std::to_string(shown.width()) + "\" height=\"" + std::to_string(shown.height()) + "\"";
+        }
+    }
     CtString image_html;
     if (page.pNode) {
         ++page.images_count;
@@ -330,10 +337,10 @@ CtString CtExport2Html::_get_image_html(const CtWidgetDesc& desc, Page& page)
             throw std::runtime_error(str::format(_("Write to %s Failed"), (_images_dir / image_name).string()));
         }
         const CtString src = "images/" + image_name;
-        image_html = "<img src=\"" + src + "\" alt=\"" + src + "\" />";
+        image_html = "<img src=\"" + src + "\" alt=\"" + src + "\"" + size + " />";
     }
     else {
-        image_html = "<img src=\"data:image/png;base64," + CtBase64::encode(pixbuf->to_png()) + "\" />";
+        image_html = "<img src=\"data:image/png;base64," + CtBase64::encode(pixbuf->to_png()) + "\"" + size + " />";
     }
     const CtString link = CtAnchWidgType::ImagePng == desc.type ? CtString{desc.getLink()} : CtString{};
     if (not link.empty()) {

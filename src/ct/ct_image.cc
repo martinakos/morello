@@ -183,13 +183,19 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
     return CtPixbuf::create_from_data(CtBase64::decode(desc.getContent()));
 }
 
-/*static*/CtPixbufPtr CtImagePng::display_pixbuf_of(const CtWidgetDesc& desc)
+/*static*/QSize CtImagePng::display_size_of(const CtWidgetDesc& desc)
+{
+    const QSize size{CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0), CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0)};
+    return size.isEmpty() ? size_of(desc) : size;
+}
+
+/*static*/CtPixbufPtr CtImagePng::export_pixbuf_of(const CtWidgetDesc& desc)
 {
     const CtPixbufPtr pixbuf = pixbuf_of(desc);
-    const int w = CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0);
-    const int h = CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0);
-    if (not pixbuf or w <= 0 or h <= 0 or (w == pixbuf->get_width() and h == pixbuf->get_height())) return pixbuf;
-    return pixbuf->scale_simple(w, h);
+    if (not pixbuf) return pixbuf;
+    const QSize size{pixbuf->get_width(), pixbuf->get_height()};
+    const QSize limited = size.boundedTo(2 * display_size_of(desc));
+    return limited == size ? pixbuf : pixbuf->scale_simple(limited.width(), limited.height());
 }
 
 CtPixbufPtr CtImagePng::get_orig_pixbuf() const

@@ -121,6 +121,33 @@ TEST_F(ExportsGuiTest, HtmlOfDocument)
     close_window(pWin);
 }
 
+TEST_F(ExportsGuiTest, HtmlOfPictureShownSmaller)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    QImage image{60, 40, QImage::Format_ARGB32};
+    image.fill(Qt::red);
+    CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+    desc.setProperty("display_width", "30");
+    desc.setProperty("display_height", "20");
+    CtNodeContent content;
+    content.append(desc);
+    set_page(pWin, content);
+    ASSERT_TRUE(pWin->get_ct_actions()->export_to_html_auto(dir().string(), true/*overwrite*/, false/*single_file*/));
+    bool isFound{false};
+    for (const auto& entry : std::filesystem::recursive_directory_iterator{dir().string()}) {
+        if (entry.path().extension() != ".html") continue;
+        const std::string html = read_file(fs::path{entry.path().string()});
+        if (std::string::npos == html.find("width=\"30\" height=\"20\" />")) continue;
+        isFound = true;
+        const std::string start{"<img src=\"images/"};
+        const size_t to = html.find("\" alt=", html.find("width=\"30\"") - 40);
+        const size_t from = html.rfind(start, to) + start.size();
+        EXPECT_EQ((QSize{60, 40}), QImage{QString::fromStdString((entry.path().parent_path() / "images" / html.substr(from, to - from)).string())}.size());
+    }
+    EXPECT_TRUE(isFound);
+    close_window(pWin);
+}
+
 TEST_F(ExportsGuiTest, PdfOfDocument)
 {
     CtMainWin* pWin = open_document(UT::testCtbDocPath);

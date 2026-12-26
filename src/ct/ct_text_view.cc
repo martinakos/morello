@@ -792,17 +792,13 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
             } break;
         }
     }
-    // Apply Link to Node Tag if the text is a node name
-    auto apply_tag_try_node_name = [this](CtTextIter iter_start, CtTextIter iter_end){
-        CtString node_name = _pBuffer->get_text(iter_start, iter_end);
-        const int64_t node_id = node_name.empty() ? 0 : _pContext->get_node_id_from_name(node_name);
-        if (node_id > 0) {
-            _pBuffer->select_range(iter_start, iter_end);
-            CtString property_value = std::string{CtConst::LINK_TYPE_NODE} + CtConst::CHAR_SPACE + std::to_string(node_id);
+    // One step for the undo. The cursor stays where it is
+    const auto f_link = [this, &offset_cursor](const int start, const int end, const CtString& property_value) {
+        _pContext->format_change(*this, "link", [&]() {
+            _pBuffer->select_range(_pBuffer->get_iter_at_offset(start), _pBuffer->get_iter_at_offset(end));
             _pContext->apply_tag_to_selection(*this, CtConst::TAG_LINK, property_value);
-            return true;
-        }
-        return false;
+            if (offset_cursor != -1) _pBuffer->place_cursor(_pBuffer->get_iter_at_offset(offset_cursor));
+        });
     };
 
     bool tag_applied = false;
@@ -830,16 +826,19 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
             }
         }
         if (curr_state == 2) {
-            int start_offset = iter_start.get_offset()+2;
-            int end_offset = iter_end.get_offset()-2;
-            if (apply_tag_try_node_name(_pBuffer->get_iter_at_offset(start_offset), _pBuffer->get_iter_at_offset(end_offset)))
-            {
+            // A link to a node, when the text between the brackets is its name
+            const int start_offset = iter_start.get_offset()+2;
+            const int end_offset = iter_end.get_offset()-2;
+            const CtString node_name = _pBuffer->get_text(_pBuffer->get_iter_at_offset(start_offset), _pBuffer->get_iter_at_offset(end_offset));
+            const int64_t node_id = node_name.empty() ? 0 : _pContext->get_node_id_from_name(node_name);
+            if (node_id > 0) {
                 tag_applied = true;
                 _pBuffer->erase(_pBuffer->get_iter_at_offset(end_offset), _pBuffer->get_iter_at_offset(end_offset+2));
                 _pBuffer->erase(_pBuffer->get_iter_at_offset(start_offset-2), _pBuffer->get_iter_at_offset(start_offset));
                 if (offset_cursor != -1) {
                     offset_cursor -= 4;
                 }
+                f_link(start_offset-2, end_offset-2, std::string{CtConst::LINK_TYPE_NODE} + CtConst::CHAR_SPACE + std::to_string(node_id));
             }
         }
     }
@@ -885,18 +884,13 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
                 }
                 if (restoreClose) iter_end.forward_char(); // last char was not to be dropped
             }
-            _pBuffer->select_range(iter_start, iter_end);
             CtString link_url = _pBuffer->get_text(iter_start, iter_end);
             if (not str::startswith_url(link_url.c_str())) {
                 link_url = "http://" + link_url;
             }
-            CtString property_value = CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + link_url;
-            _pContext->apply_tag_to_selection(*this, CtConst::TAG_LINK, property_value);
+            f_link(iter_start.get_offset(), iter_end.get_offset(), CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + link_url);
             tag_applied = true;
         }
-    }
-    if (tag_applied and offset_cursor != -1) {
-        _pBuffer->place_cursor(_pBuffer->get_iter_at_offset(offset_cursor));
     }
     return tag_applied;
 }

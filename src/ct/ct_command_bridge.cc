@@ -324,11 +324,22 @@ std::shared_ptr<CtNodeModel> CtCommandBridge::_syncedNode(CtTreeIter& treeIter, 
 void CtCommandBridge::undo()
 {
     _undoRedo(true/*isUndo*/);
+    _resumeCellEdit();
 }
 
 void CtCommandBridge::redo()
 {
     _undoRedo(false/*isUndo*/);
+    _resumeCellEdit();
+}
+
+// A cell keeps the focus after an undo or a redo: what is typed next is tracked again
+void CtCommandBridge::_resumeCellEdit()
+{
+    if (!_active || !_pMainWin || isInUndoRedo()) return;
+    // The one of the window: the application has none while a menu closes
+    auto pView = dynamic_cast<CtTextView*>(_pMainWin->focusWidget());
+    if (pView && pView->is_table_cell() && pView->isVisible()) _pMainWin->view_got_focus(*pView);
 }
 
 // Shared body of undo() and redo(): the two differ only in which stack is

@@ -962,7 +962,8 @@ TEST_F(BackgroundSaves, VisitsInTheTimeline)
     };
     CtMainWin* pWin = open(path);
     const auto before = f_visits(pWin, 2);
-    for (const int64_t nodeId : {2, 1}) pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_id(nodeId));
+    // 3 first: the timeline of the test document may end with 2, and then a visit to 2 adds nothing
+    for (const int64_t nodeId : {3, 2, 1}) pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_id(nodeId));
     const auto visits = f_visits(pWin, 2);
     EXPECT_GT(visits, before);
     EXPECT_TRUE(pWin->file_save_ask_user());

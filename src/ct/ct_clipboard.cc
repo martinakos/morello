@@ -192,7 +192,7 @@ QMimeData* CtClipboard::selection_to_mime(const CtTextBufferPtr& pBuffer, const 
     pMime->setData(CtConst::TARGET_CTD_RICH_TEXT, to_bytes(CtStorageXmlHelper::clip_to_xml(content)));
     if (pAlone and CtAnchWidgType::ImagePng == pAlone->type) {
         // Only the picture, as for a screenshot: a web page would take the HTML before it
-        if (const CtPixbufPtr pixbuf = CtImagePng::display_pixbuf_of(*pAlone)) pMime->setImageData(pixbuf->image());
+        if (const CtPixbufPtr pixbuf = CtImagePng::export_pixbuf_of(*pAlone)) pMime->setImageData(pixbuf->image());
         return pMime;
     }
     if (pAlone and CtAnchWidgType::ImageLatex == pAlone->type) {
