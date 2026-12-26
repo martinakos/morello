@@ -27,10 +27,10 @@
 #include "ct_image.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_open.h"
 #include "ct_table_ops.h"
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -50,7 +50,6 @@
 #include <QSpinBox>
 #include <QTimer>
 #include <QToolButton>
-#include <QUrl>
 #include <QVBoxLayout>
 #include <cmath>
 #include <QPainterPath>
@@ -386,7 +385,7 @@ CtString CtDialogs::latex_handle_dialog(CtMainWin& ctMainWin, const CtString& la
         auto pButton = new QPushButton{CtIcons::icon("ct_link_website"), label};
         pButton->setToolTip(tooltip);
         pButton->setAutoDefault(false);
-        QObject::connect(pButton, &QPushButton::clicked, &dialog, [url]() { QDesktopServices::openUrl(QUrl{QString{url}}); });
+        QObject::connect(pButton, &QPushButton::clicked, &dialog, [url]() { (void)CtOpen::web(url); });
         pColumn->addWidget(pButton);
     };
     f_link(_("Tutorial"), _("LaTeX Math and Equations Tutorial"), "https://latex-tutorial.com/tutorials/amsmath/");

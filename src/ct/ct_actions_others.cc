@@ -31,15 +31,14 @@
 #include "ct_logging.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_open.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include <QCoreApplication>
-#include <QDesktopServices>
 #include <QTimer>
-#include <QUrl>
 #include <ctime>
 
 namespace {
@@ -176,7 +175,7 @@ void CtActions::link_clicked(const CtString& link, const bool from_wheel)
         return filepath.is_relative() ? fs::canonical(filepath, _pCtMainWin->get_ct_storage()->get_file_path().parent_path()) : filepath;
     };
     const auto f_open = [](const fs::path& filepath) {
-        (void)QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(filepath.string())));
+        (void)CtOpen::path(filepath);
     };
     const auto f_open_folder = [&](const fs::path& folderpath) {
         if (fs::is_directory(folderpath)) f_open(folderpath);
@@ -184,7 +183,7 @@ void CtActions::link_clicked(const CtString& link, const bool from_wheel)
     };
     switch (entry.type) {
         case CtLinkType::Webs:
-            (void)QDesktopServices::openUrl(QUrl{QString{str::replace(entry.webs, "amp;", "")}, QUrl::TolerantMode});
+            (void)CtOpen::web(str::replace(entry.webs, "amp;", ""));
             break;
         case CtLinkType::File: {
             const fs::path filepath = f_absolute(entry.file);
@@ -311,7 +310,7 @@ void CtActions::embfile_open()
         return;
     }
     pOpened->mod_time = fs::getmtime(pOpened->tmp_filepath);
-    if (not CtDialogs::get_no_gui()) (void)QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdString(pOpened->tmp_filepath.string())));
+    if (not CtDialogs::get_no_gui()) (void)CtOpen::path(pOpened->tmp_filepath);
     if (not _uEmbfilesTimer) {
         _uEmbfilesTimer = std::make_unique<QTimer>();
         QObject::connect(_uEmbfilesTimer.get(), &QTimer::timeout, _uEmbfilesTimer.get(), [this]() { _embfiles_check(); });

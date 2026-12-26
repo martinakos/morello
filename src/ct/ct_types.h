@@ -249,8 +249,12 @@ private:
 
 public:
     CtStringSplittable(const CtString& str) : _string_cache(str) {
-        for (const auto ch : _string_cache) {
-            _internal_vec.emplace_back(1, ch);
+        // by characters: the ones over U+FFFF are two positions of the string
+        const QString& text = _string_cache;
+        for (qsizetype i = 0; i < text.size();) {
+            const qsizetype length = text.at(i).isHighSurrogate() and i + 1 < text.size() ? 2 : 1;
+            _internal_vec.emplace_back(text.mid(i, length));
+            i += length;
         }
     }
 

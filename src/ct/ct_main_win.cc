@@ -52,6 +52,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
  , _pCtTmp{pCtTmp}
 {
     if (_no_gui) CtDialogs::set_no_gui(true);
+    CtIcons::set_icon_set(_pCtConfig->iconSet);
     setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
     // The toolbars are changed in the preferences
     setContextMenuPolicy(Qt::NoContextMenu);
@@ -355,6 +356,26 @@ void CtMainWin::menu_rebuild_toolbars()
         addToolBar(pToolbar);
         pToolbar->setVisible(_pCtConfig->toolbarVisible);
     }
+}
+
+void CtMainWin::icon_set_changed()
+{
+    CtIcons::set_icon_set(_pCtConfig->iconSet);
+    _uCtMenu->update_shortcuts(); // gives the actions their icons
+    menu_rebuild_menubar();
+    menu_rebuild_toolbars();
+    _uCtTreestore->update_nodes_icon();
+    _pTimelinePanel->update_show_icons();
+    if (CtTextBufferPtr pBuffer = curr_buffer()) re_load_current_buffer();
+}
+
+void CtMainWin::preferences_changed()
+{
+    config_apply();
+    icon_set_changed();
+    file_autosave_restart();
+    get_protected_areas().timer_restart();
+    update_selected_node_statusbar_info();
 }
 
 void CtMainWin::menu_update_undo_redo_menus()

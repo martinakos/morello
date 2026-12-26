@@ -28,12 +28,12 @@
 #include "ct_main_win.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_open.h"
 #include <QAbstractTableModel>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTimeEdit>
-#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QGridLayout>
@@ -45,7 +45,6 @@
 #include <QRadioButton>
 #include <QToolButton>
 #include <QTreeView>
-#include <QUrl>
 #include <QVBoxLayout>
 #include <unordered_map>
 
@@ -201,7 +200,7 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
     pHelp->setIcon(CtIcons::icon("ct_help"));
     pHelp->setToolTip(CtString{_("Online Manual")});
     pHelp->setAutoRaise(true);
-    QObject::connect(pHelp, &QToolButton::clicked, pDialog, []() { QDesktopServices::openUrl(QUrl{"https://www.pcre.org/current/doc/html/pcre2syntax.html"}); });
+    QObject::connect(pHelp, &QToolButton::clicked, pDialog, []() { (void)CtOpen::web("https://www.pcre.org/current/doc/html/pcre2syntax.html"); });
     auto pRegExpRow = new QHBoxLayout;
     pRegExpRow->addWidget(pRegExp);
     pRegExpRow->addWidget(pHelp);

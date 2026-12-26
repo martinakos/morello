@@ -1,9 +1,8 @@
 /*
  * ct_actions_help.cc
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,75 +21,62 @@
  */
 
 #include "ct_actions.h"
-#include <glib/gstdio.h>
+#include "ct_config.h"
+#include "ct_dialogs.h"
+#include "ct_logging.h"
+#include "ct_main_win.h"
+#include "ct_misc_utils.h"
+#include "ct_open.h"
+#include "ct_status_bar.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 
-static const char* const DOCMODEL_REPOSITORY{"https://github.com/martinakos/cherrytree-docmodel"};
+static const char* const MORELLO_REPOSITORY{"https://github.com/martinakos/morello"};
+static const char* const MORELLO_HELP{"https://martinakos.github.io/morello/"};
+static const char* const MORELLO_LATEST_RELEASE{"https://api.github.com/repos/martinakos/morello/releases/latest"};
 
-void CtActions::online_help()
-{
-    fs::open_weblink("https://martinakos.github.io/cherrytree-docmodel/");
-}
-
-void CtActions::online_home()
-{
-    fs::open_weblink(DOCMODEL_REPOSITORY);
-}
-
-void CtActions::online_code()
-{
-    fs::open_weblink(DOCMODEL_REPOSITORY);
-}
-
-void CtActions::online_issues()
-{
-    fs::open_weblink(std::string{DOCMODEL_REPOSITORY} + "/issues");
-}
-
-void CtActions::online_donate()
-{
-    fs::open_weblink("https://www.giuspen.net/supporters/");
-}
+void CtActions::online_help()   { (void)CtOpen::web(MORELLO_HELP); }
+void CtActions::online_home()   { (void)CtOpen::web(MORELLO_REPOSITORY); }
+void CtActions::online_code()   { (void)CtOpen::web(MORELLO_REPOSITORY); }
+void CtActions::online_issues() { (void)CtOpen::web(QString{MORELLO_REPOSITORY} + "/issues"); }
 
 void CtActions::dialog_about()
 {
-    CtDialogs::dialog_about(*_pCtMainWin, _pCtMainWin->get_icon_theme()->load_icon(CtConst::APP_BIN_NAME, 128));
+    CtDialogs::dialog_about(*_pCtMainWin);
 }
 
 void CtActions::folder_cfg_open()
 {
-    fs::open_folderpath(fs::get_cherrytree_configdir(), _pCtConfig);
+    (void)CtOpen::path(fs::get_cherrytree_configdir());
 }
 
 void CtActions::check_for_newer_version()
 {
-    auto& statusbar = _pCtMainWin->get_status_bar();
-    statusbar.update_status(_("Checking for Newer Version..."));
-    while (gtk_events_pending()) gtk_main_iteration();
-
-    // the latest release, as JSON; its tag is like "v1.7.4-docmodel.23"
-    const std::string latest_release = fs::download_file("https://api.github.com/repos/martinakos/cherrytree-docmodel/releases/latest");
-    const std::size_t tag_pos = latest_release.find("\"tag_name\"");
-    const std::vector<int64_t> latest_v = std::string::npos == tag_pos ?
-        std::vector<int64_t>{} : CtStrUtil::docmodel_version_split(latest_release.substr(tag_pos));
-    if (latest_v.empty()) {
-        statusbar.update_status(_("Failed to Retrieve Latest Version Information - Try Again Later."));
-        return;
-    }
-    const std::vector<int64_t> local_v = CtStrUtil::docmodel_version_split(PACKAGE_VERSION);
-    if (local_v.empty()) {
-        ctlog::error("unexpected version {}", PACKAGE_VERSION);
-        return;
-    }
-    const std::string trail_latest_from_srv = ct_format(" ({}.{}.{}+docmodel{})", latest_v[0], latest_v[1], latest_v[2], latest_v[3]);
-    if (latest_v > local_v) {
-        CtDialogs::info_dialog(CtString{_("A Newer Version Is Available!")} + trail_latest_from_srv, *_pCtMainWin);
-        _pCtMainWin->update_selected_node_statusbar_info();
-    }
-    else if (latest_v == local_v) {
-        statusbar.update_status(CtString{_("You Are Using the Latest Version Available.")} + trail_latest_from_srv);
-    }
-    else {
-        statusbar.update_status(_("You Are Using a Development Version."));
-        ctlog::debug("latest from server{}", trail_latest_from_srv);
-    }
+    _pCtMainWin->get_status_bar().update_status(_("Checking for Newer Version..."));
+    auto pManager = new QNetworkAccessManager{_pCtMainWin};
+    QNetworkRequest request{QUrl{MORELLO_LATEST_RELEASE}};
+    request.setTransferTimeout(15 * 1000);
+    QNetworkReply* pReply = pManager->get(request);
+    QObject::connect(pReply, &QNetworkReply::finished, _pCtMainWin, [this, pManager, pReply]() {
+        pManager->deleteLater();
+        CtStatusBar& statusbar = _pCtMainWin->get_status_bar();
+        // the tag of the latest release is like v1.0.0
+        const QString tag = QJsonDocument::fromJson(pReply->readAll()).object().value("tag_name").toString();
+        const std::vector<int64_t> latest = CtStrUtil::version_split(tag.toStdString());
+        const std::vector<int64_t> local = CtStrUtil::version_split(CtConst::CT_VERSION);
+        if (latest.empty()) {
+            ctlog::warn("latest version: {}", pReply->errorString().toStdString());
+            statusbar.update_status(_("Failed to Retrieve Latest Version Information - Try Again Later."));
+            return;
+        }
+        const CtString trail{" (" + tag + ")"};
+        if (latest > local) {
+            CtDialogs::info_dialog(_("A Newer Version Is Available!") + trail, *_pCtMainWin);
+            _pCtMainWin->update_selected_node_statusbar_info();
+        }
+        else if (latest == local) statusbar.update_status(_("You Are Using the Latest Version Available.") + trail);
+        else statusbar.update_status(_("You Are Using a Development Version."));
+    });
 }

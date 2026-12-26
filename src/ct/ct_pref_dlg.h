@@ -1,9 +1,8 @@
 /*
  * ct_pref_dlg.h
  *
- * Copyright 2009-2024
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,102 +22,79 @@
 
 #pragma once
 
-#include <glibmm/i18n.h>
-#include <gtkmm/dialog.h>
-#include <gtkmm/liststore.h>
-#include <glibmm/value.h>
-#include <glibmm/ustring.h>
-#include "ct_menu.h"
+#include "ct_i18n.h"
+#include "ct_string.h"
+#include <QDialog>
+#include <functional>
+#include <set>
+#include <string>
+#include <vector>
 
-class CtMainWin;
 class CtConfig;
+class CtMainWin;
+class CtMenu;
+class QBoxLayout;
+class QCheckBox;
+class QListWidget;
+class QPushButton;
+class QSpinBox;
+class QStackedWidget;
+class QToolButton;
+class QTreeWidget;
+class QTreeWidgetItem;
+class QVBoxLayout;
 
-class CtPrefDlg : public Gtk::Dialog
+// The preferences, one page for each subject. A change is seen at once in all the windows
+class CtPrefDlg : public QDialog
 {
 public:
-    CtPrefDlg(CtMainWin* pCtMainWin);
+    explicit CtPrefDlg(CtMainWin* pCtMainWin);
+
+    static CtString question_reset() { return _("Are you sure to Reset to Default?"); }
+
+    void show_page(int page);
+    int get_page_count() const;
 
 private:
-    Gtk::Widget* build_tab_text_n_code();
-    Gtk::Widget* build_tab_rich_text();
-    Gtk::Widget* build_tab_format();
-    Gtk::Widget* build_tab_plain_text_n_code();
-    Gtk::Widget* build_tab_special_characters();
-    Gtk::Widget* build_tab_tree();
-    Gtk::Widget* build_tab_theme();
-    Gtk::Widget* build_tab_interface();
-    Gtk::Widget* build_tab_links();
-    Gtk::Widget* build_tab_toolbar();
-    Gtk::Widget* build_tab_menubar();
-    Gtk::Widget* build_tab_context_menus();
-    Gtk::Widget* build_tab_kb_shortcuts();
-    Gtk::Widget* build_tab_misc();
-    Gtk::Widget* build_tab_timeline();
+    void _add_page(const char* icon, const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*));
 
-private:
-    enum RESTART_REASON{MONOSPACE         = 1 << 0,  EMBFILE_SIZE        = 1 << 1,
-                        SHOW_EMBFILE_NAME = 1 << 2,  LINKS               = 1 << 3,
-                        ANCHOR_SIZE       = 1 << 4,  COLOR               = 1 << 5,
-                        SCALABLE_TAGS     = 1 << 6,  LANG                = 1 << 7,
-                        SHORTCUT          = 1 << 8,  CODEBOX_AUTORESIZE  = 1 << 9,
-                        TREE_NODE_WRAP    = 1 << 10, DEBUG_LOG           = 1 << 11,
-                        CURSOR_BLINK      = 1 << 12, MENUBAR_IN_TITLEBAR = 1 << 13,
-                        OVERLAY_SCROLL    = 1 << 14, MENUS_TOOLTIPS      = 1 << 15,
-                        TEXT_MARGIN       = 1 << 16};
+    // ct_pref_dlg.cc
+    void _page_text(QVBoxLayout* pPage);
+    void _page_special_chars(QVBoxLayout* pPage);
+    void _page_tree(QVBoxLayout* pPage);
+    void _page_interface(QVBoxLayout* pPage);
+    void _page_misc(QVBoxLayout* pPage);
+    void _page_timeline(QVBoxLayout* pPage);
+    // ct_pref_dlg_format.cc
+    void _page_format(QVBoxLayout* pPage);
+    void _page_theme(QVBoxLayout* pPage);
+    // ct_pref_dlg_menus.cc
+    void _page_toolbar(QVBoxLayout* pPage);
+    void _page_menubar(QVBoxLayout* pPage);
+    void _page_context_menus(QVBoxLayout* pPage);
+    // ct_pref_dlg_kb_shortcuts.cc
+    void _page_kb_shortcuts(QVBoxLayout* pPage);
 
-    const CtString reset_warning = CtString{"<b>"}+_("Are you sure to Reset to Default?")+"</b>";
+    // A frame with a title
+    QVBoxLayout* _group(QBoxLayout* pPage, const CtString& title);
+    QCheckBox* _check(QBoxLayout* pLayout, const CtString& text, bool& value, const std::function<void()>& after = {});
+    QSpinBox* _spin(QBoxLayout* pLayout, const CtString& before, const CtString& after, int& value, int min, int max, const std::function<void()>& changed = {});
+    QToolButton* _button(const char* icon, const CtString& toolTip);
+    // Shows the colour that is in value, and asks for another one
+    // The buttons are drawn again by _colourButtonsRefresh, for a value changed by another control
+    QPushButton* _colour_button(std::string& value, const CtString& title, const std::function<void()>& after);
+    void _font_row(QBoxLayout* pLayout, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse = nullptr);
 
-private:
-    void need_restart(RESTART_REASON reason, const char* msg = nullptr);
+    void _for_each_window(const std::function<void(CtMainWin*)>& func);
+    void _update_theme();
+    // Once for each reason
+    void _need_restart(const std::string& reason);
 
-    void _fill_custom_exec_commands_model(Glib::RefPtr<Gtk::ListStore> rModel);
-    void _add_new_command_in_model(Gtk::TreeView* pTreeview, Glib::RefPtr<Gtk::ListStore> rModel);
-    void _remove_command_from_model(Gtk::TreeView* pTreeview, Glib::RefPtr<Gtk::ListStore> rModel);
-    std::set<std::string> _get_code_exec_type_keys();
-
-    void fill_toolbar_model(Glib::RefPtr<Gtk::ListStore> model);
-    void populate_row_in_toolbar_model(CtTreeRowIter row, const CtString& key);
-    bool add_new_item_in_toolbar_model(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
-    void update_config_toolbar_from_model(Glib::RefPtr<Gtk::ListStore> model);
-
-    void fill_menu_editor_model(Glib::RefPtr<Gtk::ListStore> model, const std::string& configStr);
-    void populate_row_in_menu_editor(CtTreeRowIter row, const CtString& key, int depth);
-    bool add_new_item_in_menu_editor(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
-    bool remove_selected_from_menu_editor(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
-    std::string update_config_from_menu_editor(Glib::RefPtr<Gtk::ListStore> model);
-
-    void fill_shortcut_model(Glib::RefPtr<Gtk::TreeStore> model);
-    bool edit_shortcut(Gtk::TreeView* treeview);
-    bool edit_shortcut_dialog(std::string& shortcut, const std::string& default_shortcut);
-
-    void apply_for_each_window(std::function<void(CtMainWin*)> callback);
-
-public:
-    static std::string get_code_exec_term_run(CtMainWin* pCtMainWin);
-    static std::string get_code_exec_type_cmd(CtMainWin* pCtMainWin, const std::string code_type);
-    static std::string get_code_exec_ext(CtMainWin* pCtMainWin, const std::string code_type);
-    static Gtk::Frame* new_managed_frame_with_align(const CtString& frameLabel, Gtk::Widget* pFrameChild);
-
-private:
-    struct UniversalModelColumns : public Gtk::TreeModelColumnRecord
-    {
-       Gtk::TreeModelColumn<CtString>  icon;
-       Gtk::TreeModelColumn<CtString>  key;
-       Gtk::TreeModelColumn<CtString>  ext;
-       Gtk::TreeModelColumn<CtString>  desc;
-       Gtk::TreeModelColumn<CtString>  shortcut;
-       Gtk::TreeModelColumn<int>            colWeight;
-       UniversalModelColumns() { add(icon); add(key); add(ext); add(desc); add(shortcut); add(colWeight); }
-    };
-
-private:
-    UniversalModelColumns _commandModelColumns;
-    UniversalModelColumns _toolbarModelColumns;
-    UniversalModelColumns _menuEditorModelColumns;
-    UniversalModelColumns _shortcutModelColumns;
     CtMainWin* const      _pCtMainWin;
     CtMenu* const         _pCtMenu;
     CtConfig* const       _pConfig;
-    int                   _restartReasons{0};
-    const std::map<std::string, CtString> _mapCountryLanguages;
+    QListWidget*          _pList{nullptr};
+    QStackedWidget*       _pPages{nullptr};
+    std::set<std::string> _restartReasons;
+    std::vector<std::function<void()>> _colourButtonsRefresh;
 };

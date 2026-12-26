@@ -64,7 +64,11 @@ public:
     void set_progress_stop(bool stop) { _progressStop = stop; }
     bool is_progress_stop() const { return _progressStop; }
 
+protected:
+    void resizeEvent(QResizeEvent* pEvent) override;
+
 private:
+    void _fit_fields();
     QLabel* _add_label();
     QLabel* _pCursorPos;
     std::array<QLabel*, NumFields> _fields;

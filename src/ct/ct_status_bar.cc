@@ -80,9 +80,33 @@ void CtStatusBar::update_node_fields(const Values& values)
     _pMessage->hide();
     _values = values;
     for (size_t i = 0; i < NumFields; ++i) {
-        _fields[i]->setVisible(not values[i].empty());
         _fields[i]->setText(QString{"<b>"} + names[i].toHtmlEscaped() + ":</b> " + QString{values[i]}.toHtmlEscaped());
     }
+    _fit_fields();
+}
+
+// Without room for all the fields the last ones are not shown, instead of cutting each one
+void CtStatusBar::_fit_fields()
+{
+    const int spacing = layout()->spacing();
+    int left = contentsRect().width() - 2 * spacing;
+    for (const QWidget* pWidget : std::initializer_list<const QWidget*>{_pCursorPos, _pCanvasEdit, _pOcr, _pProgressBar, _pStopButton, _pZoom}) {
+        if (not pWidget->isHidden()) left -= pWidget->sizeHint().width() + spacing;
+    }
+    bool fits{true};
+    for (size_t i = 0; i < NumFields; ++i) {
+        if (not _values[i].empty()) {
+            left -= _fields[i]->sizeHint().width() + spacing;
+            if (left < 0 and i > Node) fits = false;
+        }
+        _fields[i]->setVisible(fits and not _values[i].empty());
+    }
+}
+
+void CtStatusBar::resizeEvent(QResizeEvent* pEvent)
+{
+    QFrame::resizeEvent(pEvent);
+    _fit_fields();
 }
 
 void CtStatusBar::clear_node_fields()

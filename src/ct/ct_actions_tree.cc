@@ -216,6 +216,11 @@ void CtActions::node_subnodes_paste2(const CtTreeIter& other_ct_tree_iter, CtMai
 
 // ---- Changes of a node
 
+void CtActions::tree_browse_tags()
+{
+    if (not CtDialogs::get_no_gui()) CtDialogs::tags_window(_pCtMainWin);
+}
+
 void CtActions::node_edit()
 {
     CT_ONE_ACTION_AT_A_TIME();

@@ -122,9 +122,8 @@ uint32_t guint32_from_hex_chars(const char* hexChars, uint8_t numChars);
 std::vector<int> gstring_split_to_int(const char* inStr, const char* delimiter, int max_tokens=-1);
 std::vector<int64_t> gstring_split_to_int64(const char* inStr, const char* delimiter, int max_tokens=-1);
 
-// The numbers of the first DocModel version in the text, as {major, minor, patch, docmodel}:
-// "1.7.4+docmodel23" (the program) or "v1.7.4-docmodel.23" (a release tag); empty if none
-std::vector<int64_t> docmodel_version_split(const std::string& text);
+// 1.0.0 or v1.0.0 as numbers, empty for something else
+std::vector<int64_t> version_split(const std::string& text);
 
 template<class type>
 int custom_compare(const type& str, const char* el)

@@ -24,10 +24,6 @@
 
 // The actions that are still to be ported
 
-void CtActions::dialog_preferences() { _not_ready("dialog_preferences"); }
-void CtActions::preferences_import() { _not_ready("preferences_import"); }
-void CtActions::preferences_export() { _not_ready("preferences_export"); }
-void CtActions::tree_browse_tags() { _not_ready("tree_browse_tags"); }
 void CtActions::toggle_agent_access() { _not_ready("toggle_agent_access"); }
 void CtActions::image_ocr() { _not_ready("image_ocr"); }
 void CtActions::ocr_all_images() { _not_ready("ocr_all_images"); }
@@ -45,10 +41,3 @@ void CtActions::export_to_pdf() { _not_ready("export_to_pdf"); }
 void CtActions::export_to_html() { _not_ready("export_to_html"); }
 void CtActions::export_to_txt() { _not_ready("export_to_txt"); }
 void CtActions::export_to_ct() { _not_ready("export_to_ct"); }
-void CtActions::check_for_newer_version() { _not_ready("check_for_newer_version"); }
-void CtActions::online_help() { _not_ready("online_help"); }
-void CtActions::online_home() { _not_ready("online_home"); }
-void CtActions::online_code() { _not_ready("online_code"); }
-void CtActions::online_issues() { _not_ready("online_issues"); }
-void CtActions::folder_cfg_open() { _not_ready("folder_cfg_open"); }
-void CtActions::dialog_about() { _not_ready("dialog_about"); }

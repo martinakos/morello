@@ -573,14 +573,14 @@ std::vector<int64_t> CtStrUtil::gstring_split_to_int64(const char* inStr, const 
     return retVec;
 }
 
-std::vector<int64_t> CtStrUtil::docmodel_version_split(const std::string& text)
+std::vector<int64_t> CtStrUtil::version_split(const std::string& text)
 {
-    static const auto re = CtRegex::create("(\\d+)\\.(\\d+)\\.(\\d+)[+-]docmodel\\.?(\\d+)");
+    static const auto re = CtRegex::create("^v?(\\d+)\\.(\\d+)\\.(\\d+)$");
     const CtString searched{text}; // match refers to it
     CtMatchInfo match;
     if (not re->match(searched, match)) return {};
     std::vector<int64_t> version;
-    for (int i = 1; i <= 4; ++i) version.push_back(std::stoll(match.fetch(i)));
+    for (int i = 1; i <= 3; ++i) version.push_back(std::stoll(match.fetch(i)));
     return version;
 }
 

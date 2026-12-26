@@ -57,6 +57,8 @@ protected:
     CtMainWin* open_shown(const fs::path& filepath)
     {
         CtMainWin* pWin = open_document(filepath);
+        pWin->setWindowState(Qt::WindowNoState);
+        pWin->resize(963, 630);
         pWin->show();
         QApplication::processEvents();
         return pWin;

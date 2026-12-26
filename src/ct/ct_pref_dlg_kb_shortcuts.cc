@@ -1,9 +1,8 @@
 /*
  * ct_pref_dlg_kb_shortcuts.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,257 +21,158 @@
  */
 
 #include "ct_pref_dlg.h"
+#include "ct_config.h"
+#include "ct_dialogs.h"
+#include "ct_icons.h"
 #include "ct_main_win.h"
-#include <optional>
+#include "ct_menu.h"
+#include "ct_misc_utils.h"
+#include <QHeaderView>
+#include <QKeySequenceEdit>
+#include <QLabel>
+#include <QLineEdit>
+#include <QRadioButton>
+#include <QToolButton>
+#include <QTreeWidget>
+#include <QVBoxLayout>
 
-namespace {
-
+// False when it is cancelled
+static bool edit_shortcut_dialog(QWidget& parent, const CtString& title, std::string& shortcut, const std::string& builtIn, QToolButton* pReset)
+{
+    QDialog dialog{&parent};
+    dialog.setWindowTitle(_("Edit Keyboard Shortcut"));
+    dialog.setMinimumWidth(400);
+    auto pLayout = new QVBoxLayout{&dialog};
+    auto pNone = new QRadioButton{_("No Keyboard Shortcut")};
+    auto pSome = new QRadioButton{_("Press the Keys")};
+    auto pKeys = new QKeySequenceEdit;
+    auto pRow = new QHBoxLayout;
+    pRow->addWidget(pSome);
+    pRow->addWidget(pKeys, 1);
+    pRow->addWidget(pReset);
+    pLayout->addWidget(new QLabel{title});
+    pLayout->addWidget(pNone);
+    pLayout->addLayout(pRow);
+    const auto f_show = [=](const std::string& value) {
+        pKeys->setKeySequence(CtMenu::shortcut_to_qt(value));
+        (value.empty() ? pNone : pSome)->setChecked(true);
+    };
+    f_show(shortcut);
+    QObject::connect(pReset, &QToolButton::clicked, &dialog, [f_show, builtIn]() { f_show(builtIn); });
+    QObject::connect(pKeys, &QKeySequenceEdit::keySequenceChanged, &dialog, [pKeys, pSome](const QKeySequence& keys) {
+        if (keys.isEmpty()) return;
+        pSome->setChecked(true);
+        if (keys.count() > 1) pKeys->setKeySequence(QKeySequence{keys[static_cast<uint>(keys.count() - 1)]}); // the last one wins
+    });
+    pKeys->setFocus();
+    if (not CtDialogs::run_ok_cancel(dialog, pLayout)) return false;
+    shortcut = pSome->isChecked() ? CtMenu::shortcut_from_qt(pKeys->keySequence()) : "";
+    return true;
 }
 
-Gtk::Widget* CtPrefDlg::build_tab_kb_shortcuts()
+void CtPrefDlg::_page_kb_shortcuts(QVBoxLayout* pPage)
 {
-    Glib::RefPtr<Gtk::TreeStore> treestore = Gtk::TreeStore::create(_shortcutModelColumns);
-    fill_shortcut_model(treestore);
-    auto treeview = Gtk::manage(new Gtk::TreeView{treestore});
-    treeview->set_headers_visible(false);
-    treeview->set_reorderable(true);
-    treeview->set_size_request(300, 300);
-    treeview->set_reorderable(false);
-    treeview->set_search_column(1);
+    auto pFilter = new QLineEdit;
+    pFilter->setObjectName("shortcut_filter");
+    pFilter->setPlaceholderText(_("Search"));
+    pFilter->setClearButtonEnabled(true);
+    auto pTree = new QTreeWidget;
+    pTree->setObjectName("shortcuts");
+    pTree->setColumnCount(2);
+    pTree->setHeaderLabels(QStringList{_("Command"), _("Shortcut")});
+    pTree->setMinimumHeight(300);
+    pTree->header()->setStretchLastSection(false);
+    pTree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    pTree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
 
-    // icon column
-    Gtk::CellRendererPixbuf pixbuf_renderer;
-    pixbuf_renderer.property_stock_size() = Gtk::BuiltinIconSize::ICON_SIZE_LARGE_TOOLBAR;
-    const int col_num_pixbuf = treeview->append_column("", pixbuf_renderer) - 1;
-    treeview->get_column(col_num_pixbuf)->add_attribute(pixbuf_renderer, "icon-name", _shortcutModelColumns.icon);
-    // shortcut column
-    auto shortcut_cell_renderer = Gtk::manage(new Gtk::CellRendererText{});
-    shortcut_cell_renderer->property_xalign() = 1;
-    auto shortcut_column = Gtk::manage(new Gtk::TreeViewColumn{});
-    shortcut_column->pack_start(*shortcut_cell_renderer, true);
-    shortcut_column->set_cell_data_func(*shortcut_cell_renderer, [&](Gtk::CellRenderer* cell,
-        const CtTreeRowIter& iter
-    ){
-        ((Gtk::CellRendererText*)cell)->property_markup() = "  " + str::xml_escape(CtStrUtil::get_accelerator_label(iter->get_value(_shortcutModelColumns.shortcut))) + "  ";
-    });
-    shortcut_column->add_attribute(shortcut_cell_renderer->property_weight(), _shortcutModelColumns.colWeight);
-    treeview->append_column(*shortcut_column);
-    // desc column
-    auto desc_cell_renderer = Gtk::manage(new Gtk::CellRendererText{});
-    auto desc_column = Gtk::manage(new Gtk::TreeViewColumn{});
-    desc_column->pack_start(*desc_cell_renderer, true);
-    desc_column->add_attribute(desc_cell_renderer->property_text(), _shortcutModelColumns.desc);
-    desc_column->add_attribute(desc_cell_renderer->property_weight(), _shortcutModelColumns.colWeight);
-    treeview->append_column(*desc_column);
-
-    treeview->expand_all();
-    auto scrolledwindow = Gtk::manage(new Gtk::ScrolledWindow{});
-    scrolledwindow->add(*treeview);
-
-    auto vbox_buttons = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto button_edit = Gtk::manage(new Gtk::Button{});
-    button_edit->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_edit",  Gtk::ICON_SIZE_BUTTON));
-    button_edit->set_tooltip_text(_("Change Selected"));
-    auto button_reset = Gtk::manage(new Gtk::Button{});
-    
-    button_reset->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo",  Gtk::ICON_SIZE_BUTTON));
-    button_reset->set_tooltip_text(_("Reset to Default"));
-    vbox_buttons->pack_start(*button_edit, false, false);
-    vbox_buttons->pack_start(*Gtk::manage(new Gtk::Label{}), true, true);
-    vbox_buttons->pack_start(*button_reset, false, false);
-    auto hbox_main = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    hbox_main->pack_start(*scrolledwindow, true, true);
-    hbox_main->pack_start(*vbox_buttons, false, false);
-
-    auto pMainBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 3/*spacing*/});
-    pMainBox->pack_start(*hbox_main);
-
-    auto f_after_treestore_changes = [this, scrolledwindow, treeview, treestore](){
-        const auto vscroll = scrolledwindow->get_vadjustment()->get_value();
-        auto tree_iter = treeview->get_selection()->get_selected();
-        std::optional<Gtk::TreePath> tree_path;
-        if (tree_iter) tree_path = treestore->get_path(tree_iter);
-        fill_shortcut_model(treestore);
-        treeview->expand_all();
-        while (gtk_events_pending()) gtk_main_iteration();
-        scrolledwindow->get_vadjustment()->set_value(vscroll);
-        if (tree_path.has_value()) treeview->set_cursor(tree_path.value());
-        need_restart(RESTART_REASON::SHORTCUT);
-    };
-    button_edit->signal_clicked().connect([this, treeview, f_after_treestore_changes](){
-        if (edit_shortcut(treeview)) {
-            f_after_treestore_changes();
-        }
-    });
-    button_reset->signal_clicked().connect([this, f_after_treestore_changes](){
-        if (CtDialogs::question_dialog(reset_warning, *this)) {
-            _pConfig->customKbShortcuts.clear();
-            f_after_treestore_changes();
-        }
-    });
-    treeview->signal_row_activated().connect([this, treeview, f_after_treestore_changes](const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*){
-        if (edit_shortcut(treeview)) {
-            f_after_treestore_changes();
-        }
-    });
-    auto button_edit_test_sensitive = [this, button_edit, treeview](){
-        auto iter_sel = treeview->get_selection()->get_selected();
-        button_edit->set_sensitive(iter_sel and not iter_sel->get_value(_shortcutModelColumns.key).empty());
-    };
-    treeview->signal_cursor_changed().connect(button_edit_test_sensitive);
-    button_edit_test_sensitive();
-
-    return pMainBox;
-}
-
-bool CtPrefDlg::edit_shortcut(Gtk::TreeView* treeview)
-{
-    auto tree_iter = treeview->get_selection()->get_selected();
-    if (not tree_iter or tree_iter->get_value(_shortcutModelColumns.key).empty()) return false;
-    std::string id = tree_iter->get_value(_shortcutModelColumns.key);
-    std::string shortcut = tree_iter->get_value(_shortcutModelColumns.shortcut);
-    const std::string& default_shortcut = _pCtMainWin->get_ct_menu().find_action(id)->built_in_shortcut;
-    if (edit_shortcut_dialog(shortcut, default_shortcut)) {
-        if (not shortcut.empty()) {
-            for (const CtMenuAction& action : _pCtMenu->get_actions()) {
-                if (action.id != id and
-                    CtString{action.get_shortcut(_pCtMainWin->get_ct_config())}.lowercase() == CtString{shortcut}.lowercase())
-                {
-                    std::string message = "<b>" + str::format(_("The Keyboard Shortcut '%s' is already in use."), str::xml_escape(CtStrUtil::get_accelerator_label(shortcut))) + "</b>\n\n";
-                    message += str::format(_("The current associated action is '%s'"), str::xml_escape(str::replace(action.name, "_", ""))) + "\n\n";
-                    message += "<b>" + std::string(_("Do you want to steal the shortcut?")) + "</b>";
-                    if (!CtDialogs::question_dialog(message, *this))
-                        return false;
-                    _pCtMainWin->get_ct_config()->customKbShortcuts[action.id] = "";
-                }
-            }
-        }
-        _pCtMainWin->get_ct_config()->customKbShortcuts[id] = shortcut;
-        return true;
-    }
-    return false;
-}
-
-bool CtPrefDlg::edit_shortcut_dialog(std::string& shortcut, const std::string& default_shortcut)
-{
-        Gtk::Dialog dialog{
-        _("Edit Keyboard Shortcut"), *this,
-        Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT
-        };
-
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("Cancel"), Gtk::RESPONSE_REJECT, "ct_cancel");
-    (void)CtMiscUtil::dialog_add_button(&dialog, _("OK"), Gtk::RESPONSE_ACCEPT, "ct_done", true/*isDefault*/);
-
-    
-    dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-    dialog.set_default_size(400, 100);
-    auto radiobutton_kb_none = Gtk::manage(new Gtk::RadioButton{_("No Keyboard Shortcut")});
-    auto radiobutton_kb_shortcut = Gtk::manage(new Gtk::RadioButton{});
-    radiobutton_kb_shortcut->join_group(*radiobutton_kb_none);
-    auto ctrl_toggle = Gtk::manage(new Gtk::ToggleButton{"Ctrl"});
-    auto shift_toggle = Gtk::manage(new Gtk::ToggleButton{"Shift"});
-    auto alt_toggle = Gtk::manage(new Gtk::ToggleButton{"Alt"});
-    auto meta_toggle = Gtk::manage(new Gtk::ToggleButton{"Meta"});
-    ctrl_toggle->set_size_request(70, 1);
-    shift_toggle->set_size_request(70, 1);
-    alt_toggle->set_size_request(70, 1);
-    meta_toggle->set_size_request(70,1);
-    auto key_entry = Gtk::manage(new Gtk::Entry{});
-    auto button_reset = Gtk::manage(new Gtk::Button{});
-    button_reset->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo",  Gtk::ICON_SIZE_BUTTON));
-    button_reset->set_tooltip_text(_("Reset to Default"));
-    auto vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto hbox_combo = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 5/*spacing*/});
-    auto hbox_reset = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
-    hbox_combo->pack_start(*radiobutton_kb_shortcut);
-    hbox_combo->pack_start(*ctrl_toggle);
-    hbox_combo->pack_start(*shift_toggle);
-    hbox_combo->pack_start(*alt_toggle);
-    hbox_combo->pack_start(*meta_toggle);
-    hbox_combo->pack_start(*key_entry);
-    hbox_reset->pack_start(*Gtk::manage(new Gtk::Label{}), true, true);
-    hbox_reset->pack_start(*button_reset, false, false);
-    vbox->pack_start(*radiobutton_kb_none);
-    vbox->pack_start(*hbox_combo);
-    vbox->pack_start(*hbox_reset);
-    auto content_area = dialog.get_content_area();
-    content_area->pack_start(*vbox);
-
-    auto f_apply_shortcut = [&](const std::string in_shortcut){
-        std::string kb_shortcut_key = in_shortcut;
-        kb_shortcut_key = str::replace(kb_shortcut_key, _pCtMenu->KB_CONTROL.c_str(), "");
-        kb_shortcut_key = str::replace(kb_shortcut_key, _pCtMenu->KB_SHIFT.c_str(), "");
-        kb_shortcut_key = str::replace(kb_shortcut_key, _pCtMenu->KB_ALT.c_str(), "");
-        kb_shortcut_key = str::replace(kb_shortcut_key, _pCtMenu->KB_META.c_str(), "");
-        key_entry->set_text(kb_shortcut_key);
-        if (kb_shortcut_key.empty()) radiobutton_kb_none->set_active();
-        else radiobutton_kb_shortcut->set_active();
-        ctrl_toggle->set_active(in_shortcut.find(_pCtMenu->KB_CONTROL) != std::string::npos);
-        shift_toggle->set_active(in_shortcut.find(_pCtMenu->KB_SHIFT) != std::string::npos);
-        alt_toggle->set_active(in_shortcut.find(_pCtMenu->KB_ALT) != std::string::npos);
-        meta_toggle->set_active(in_shortcut.find(_pCtMenu->KB_META) != std::string::npos);
-    };
-    f_apply_shortcut(shortcut);
-
-    auto f_kb_shortcut_on_off = [ctrl_toggle, shift_toggle, alt_toggle, meta_toggle, key_entry, radiobutton_kb_shortcut](){
-        const bool isSensitive = radiobutton_kb_shortcut->get_active();
-        ctrl_toggle->set_sensitive(isSensitive);
-        shift_toggle->set_sensitive(isSensitive);
-        alt_toggle->set_sensitive(isSensitive);
-        meta_toggle->set_sensitive(isSensitive);
-        key_entry->set_sensitive(isSensitive);
-    };
-    f_kb_shortcut_on_off();
-
-    radiobutton_kb_shortcut->signal_toggled().connect(f_kb_shortcut_on_off);
-    radiobutton_kb_none->signal_toggled().connect(f_kb_shortcut_on_off);
-
-    key_entry->signal_key_press_event().connect([key_entry](GdkEventKey* key)->bool{
-        CtString keyname = gdk_keyval_name(key->keyval);
-        if (keyname.size() == 1) keyname = keyname.uppercase();
-        key_entry->set_text(keyname);
-        key_entry->select_region(0, (int)keyname.size());
-        return true;
-    }, false);
-
-    button_reset->signal_clicked().connect([&](){
-        f_apply_shortcut(default_shortcut);
-    });
-
-    content_area->show_all();
-    if (dialog.run() != Gtk::RESPONSE_ACCEPT)
-        return false;
-
-    const std::string was_shortcut{shortcut};
-    shortcut.clear();
-    if (radiobutton_kb_shortcut->get_active() and not key_entry->get_text().empty()) {
-        if (ctrl_toggle->get_active()) shortcut += _pCtMenu->KB_CONTROL;
-        if (shift_toggle->get_active()) shortcut += _pCtMenu->KB_SHIFT;
-        if (alt_toggle->get_active()) shortcut += _pCtMenu->KB_ALT;
-        if (meta_toggle->get_active()) shortcut += _pCtMenu->KB_META;
-        shortcut += key_entry->get_text();
-    }
-    return shortcut != was_shortcut;
-}
-
-void CtPrefDlg::fill_shortcut_model(Glib::RefPtr<Gtk::TreeStore> model)
-{
-    model->clear();
-    std::string category_name = "no name";
-    Gtk::TreeModel::Row cat_row;
+    QTreeWidgetItem* pCategory{nullptr};
+    std::string category;
     for (const CtMenuAction& action : _pCtMenu->get_actions()) {
-        if (action.category.empty()) continue;
-        if (action.category != category_name) {
-            category_name = action.category;
-            cat_row = *model->append();
-            cat_row[_shortcutModelColumns.desc] = action.category;
+        if (action.category.empty() or not action.run_action) continue;
+        if (not pCategory or action.category != category) {
+            category = action.category;
+            pCategory = new QTreeWidgetItem{pTree, QStringList{QString::fromStdString(category)}};
+            pCategory->setFlags(Qt::ItemIsEnabled);
         }
-        auto row = *model->append(cat_row.children());
-        row[_shortcutModelColumns.icon] = action.image;
-        row[_shortcutModelColumns.key] = action.id;
-        row[_shortcutModelColumns.desc] = action.desc;
-        row[_shortcutModelColumns.shortcut] = action.get_shortcut(_pCtMainWin->get_ct_config());
-        const bool is_overridden = action.is_shortcut_overridden(_pCtMainWin->get_ct_config());
-        row[_shortcutModelColumns.colWeight] = CtTreeIter::get_pango_weight_from_is_bold(is_overridden);
+        auto pItem = new QTreeWidgetItem{pCategory, QStringList{QString::fromStdString(action.desc)}};
+        pItem->setIcon(0, CtIcons::icon(action.image));
+        pItem->setData(0, Qt::UserRole, QString::fromStdString(action.id));
     }
+    pTree->expandAll();
+    const auto f_show = [this, pTree]() {
+        for (QTreeWidgetItemIterator it{pTree}; *it; ++it) {
+            const std::string id = (*it)->data(0, Qt::UserRole).toString().toStdString();
+            const CtMenuAction* pAction = id.empty() ? nullptr : _pCtMenu->find_action(id);
+            if (not pAction) continue;
+            (*it)->setText(1, _pCtMenu->get_shortcut_text(id));
+            QFont font = pTree->font();
+            font.setBold(pAction->is_shortcut_overridden(_pConfig));
+            (*it)->setFont(0, font);
+            (*it)->setFont(1, font);
+        }
+    };
+    f_show();
+    const auto f_changed = [this, f_show]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->get_ct_menu().update_shortcuts(); });
+        f_show();
+    };
+    connect(pFilter, &QLineEdit::textChanged, pTree, [pTree](const QString& text) {
+        for (int i = 0; i < pTree->topLevelItemCount(); ++i) {
+            QTreeWidgetItem* pTop = pTree->topLevelItem(i);
+            bool some{false};
+            for (int j = 0; j < pTop->childCount(); ++j) {
+                QTreeWidgetItem* pItem = pTop->child(j);
+                const bool found = pItem->text(0).contains(text, Qt::CaseInsensitive) or pItem->text(1).contains(text, Qt::CaseInsensitive);
+                pItem->setHidden(not found);
+                some = some or found;
+            }
+            pTop->setHidden(not some);
+        }
+    });
+
+    QToolButton* pEdit = _button("ct_edit", _("Change Selected"));
+    pEdit->setEnabled(false);
+    const auto f_edit = [this, pTree, f_changed]() {
+        const QTreeWidgetItem* pItem = pTree->currentItem();
+        const CtMenuAction* pAction = pItem ? _pCtMenu->find_action(pItem->data(0, Qt::UserRole).toString().toStdString()) : nullptr;
+        if (not pAction) return;
+        std::string shortcut = pAction->get_shortcut(_pConfig);
+        if (not edit_shortcut_dialog(*this, pAction->desc, shortcut, pAction->built_in_shortcut, _button("ct_undo", _("Reset to Default")))) return;
+        const QKeySequence keys = CtMenu::shortcut_to_qt(shortcut);
+        if (keys == CtMenu::shortcut_to_qt(pAction->get_shortcut(_pConfig))) return;
+        for (const CtMenuAction& other : _pCtMenu->get_actions()) {
+            if (keys.isEmpty()) break;
+            if (other.id == pAction->id or not other.run_action or keys != CtMenu::shortcut_to_qt(other.get_shortcut(_pConfig))) continue;
+            const CtString message = str::format(_("The Keyboard Shortcut '%s' is already in use."), CtString{keys.toString(QKeySequence::NativeText)}) + "\n\n" +
+                                     str::format(_("The current associated action is '%s'"), CtMenu::mnemonic_remove(other.name)) + "\n\n" +
+                                     _("Do you want to steal the shortcut?").raw();
+            if (not CtDialogs::question_dialog(message, *this)) return;
+            _pConfig->customKbShortcuts[other.id] = "";
+        }
+        if (keys == CtMenu::shortcut_to_qt(pAction->built_in_shortcut)) _pConfig->customKbShortcuts.erase(pAction->id);
+        else _pConfig->customKbShortcuts[pAction->id] = shortcut;
+        f_changed();
+    };
+    connect(pEdit, &QToolButton::clicked, this, f_edit);
+    connect(pTree, &QTreeWidget::itemActivated, this, f_edit);
+    connect(pTree, &QTreeWidget::currentItemChanged, pEdit, [pEdit](const QTreeWidgetItem* pItem) {
+        pEdit->setEnabled(pItem and pItem->data(0, Qt::UserRole).isValid());
+    });
+    QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
+    pReset->setObjectName("shortcuts_reset");
+    connect(pReset, &QToolButton::clicked, this, [this, f_changed]() {
+        if (not CtDialogs::question_dialog(question_reset(), *this)) return;
+        _pConfig->customKbShortcuts.clear();
+        f_changed();
+    });
+
+    auto pButtons = new QVBoxLayout;
+    pButtons->addWidget(pEdit);
+    pButtons->addStretch();
+    pButtons->addWidget(pReset);
+    auto pRow = new QHBoxLayout;
+    pRow->addWidget(pTree, 1);
+    pRow->addLayout(pButtons);
+    pPage->addWidget(pFilter);
+    pPage->addLayout(pRow, 1);
 }

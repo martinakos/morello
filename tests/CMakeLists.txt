@@ -58,6 +58,7 @@ morello_tests(run_tests_gui
   tests_command_undo_redo.cpp
   tests_command_gui_simulation.cpp
   tests_find_gui.cpp
+  tests_preferences_gui.cpp
   tests_code_and_spelling.cpp
   tests_clipboard_gui.cpp
   tests_drawing_gui.cpp

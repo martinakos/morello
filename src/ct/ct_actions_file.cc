@@ -24,6 +24,7 @@
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_misc_utils.h"
+#include "ct_pref_dlg.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
@@ -44,6 +45,48 @@ CtDialogs::CtFileSelectArgs document_select_args(const fs::path& folder)
 }
 
 } // namespace
+
+void CtActions::dialog_preferences()
+{
+    if (CtDialogs::get_no_gui()) return;
+    CtPrefDlg dialog{_pCtMainWin};
+    dialog.exec();
+    _pCtMainWin->config_update_data_from_curr_status();
+    (void)_pCtConfig->write_to_file();
+}
+
+static CtDialogs::CtFileSelectArgs preferences_select_args()
+{
+    CtDialogs::CtFileSelectArgs args{};
+    args.filter_name = _("Preferences File");
+    args.filter_pattern = {"*.cfg"};
+    return args;
+}
+
+void CtActions::preferences_import()
+{
+    const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, preferences_select_args());
+    if (filepath.empty()) return;
+    CtConfig imported{filepath};
+    if (not imported.getInitLoadFromFileOk()) {
+        CtDialogs::error_dialog(str::format(_("Error Parsing the File '%s'"), filepath), *_pCtMainWin);
+        return;
+    }
+    _pCtConfig->import_preferences(imported);
+    _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->preferences_changed(); });
+}
+
+void CtActions::preferences_export()
+{
+    CtDialogs::CtFileSelectArgs args = preferences_select_args();
+    args.curr_file_name = "config_" + str::time_format("%Y.%m.%d_%H.%M.%S", std::time(nullptr)).raw() + ".cfg";
+    const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    if (filepath.empty()) return;
+    _pCtMainWin->config_update_data_from_curr_status();
+    if (not _pCtConfig->write_to_file(filepath)) {
+        CtDialogs::error_dialog(str::format(_("Cannot write the file '%s'"), filepath), *_pCtMainWin);
+    }
+}
 
 void CtActions::doc_path_to_clipboard()
 {

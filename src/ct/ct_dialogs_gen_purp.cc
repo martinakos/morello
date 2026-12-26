@@ -258,7 +258,8 @@ CtString CtDialogs::emoji_dialog(QWidget& parent)
 CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
                                                         const CtString& title,
                                                         CtString& ret_colour,
-                                                        const bool allow_remove_colour)
+                                                        const bool allow_remove_colour,
+                                                        QWidget* pParent/*= nullptr*/)
 {
     if (noGuiFlag) return CtPickDlgState::CANCEL;
     auto& userPalette = pCtMainWin->get_ct_config()->coloursUserPalette;
@@ -267,7 +268,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
         if (customIdx >= QColorDialog::customCount()) break;
         QColorDialog::setCustomColor(customIdx++, to_qcolor(color.to_string()));
     }
-    QColorDialog dialog{to_qcolor(ret_colour), pCtMainWin};
+    QColorDialog dialog{to_qcolor(ret_colour), pParent ? pParent : pCtMainWin};
     dialog.setWindowTitle(title);
     dialog.setOption(QColorDialog::DontUseNativeDialog);
     bool remove{false};

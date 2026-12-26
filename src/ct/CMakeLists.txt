@@ -48,6 +48,7 @@ add_library(morello_shared STATIC
   ct_pixbuf.cc
   ct_image_xml.cc
   ct_icons.cc
+  ct_open.cc
   ct_page_context.cc
   ct_object_host.cc
   ct_widgets.cc
@@ -75,6 +76,12 @@ add_library(morello_shared STATIC
   ct_dialogs_find.cc
   ct_dialogs_anch_widg.cc
   ct_dialogs_palette.cc
+  ct_dialogs_tags.cc
+  ct_dialogs_about.cc
+  ct_pref_dlg.cc
+  ct_pref_dlg_format.cc
+  ct_pref_dlg_menus.cc
+  ct_pref_dlg_kb_shortcuts.cc
   ct_status_bar.cc
   ct_export2txt.cc
   ct_export2html.cc
@@ -90,6 +97,7 @@ add_library(morello_shared STATIC
   ct_actions_file.cc
   ct_actions_tree.cc
   ct_actions_view.cc
+  ct_actions_help.cc
   ct_actions_format.cc
   ct_main_win.cc
   ct_main_win_events.cc

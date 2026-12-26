@@ -296,7 +296,7 @@ TEST_F(TextViewTest, Links)
     EXPECT_EQ(Qt::PointingHandCursor, view.viewport()->cursor().shape());
     EXPECT_EQ(6, view.get_hovering_link_offset());
     QTest::mouseMove(view.viewport(), view.get_iter_rect(buffer->begin()).center());
-    EXPECT_EQ(Qt::IBeamCursor, view.viewport()->cursor().shape());
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return Qt::IBeamCursor == view.viewport()->cursor().shape(); }));
     QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, link);
     QCoreApplication::processEvents();
     EXPECT_EQ("webs http://www.example.com", context.clicked);

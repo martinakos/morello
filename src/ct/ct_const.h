@@ -264,7 +264,7 @@ const inline static std::array<const char*, 4> TAG_ALIGNMENTS {
 const inline static char* TOOLBAR_SPLIT {"toolbar_split"};
 const inline static char* TOOLBAR_VEC_DEFAULT {
     "tree_add_node,tree_add_subnode,separator,go_node_prev,go_node_next,separator,act_undo,act_redo,"
-    "separator,ct_open_folder,*,ct_save,export_pdf,separator,find_in_allnodes,separator,"
+    "separator,*,ct_save,export_pdf,separator,find_in_allnodes,separator,"
     "handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,fmt_unindent,separator,"
     "table_cell_align_left,table_cell_align_center,table_cell_align_right,separator,"
     "insert_horiz_line,handle_image,handle_table,handle_latex,handle_embfile,handle_link,"
@@ -278,12 +278,12 @@ const inline static char* MENUBAR_TOP_LEVEL_DEFAULT {
     "FileMenu,EditMenu,InsertMenu,FormatMenu,ToolsMenu,TreeMenu,SearchMenu,ViewMenu,HelpMenu"
 };
 const inline static char* MENUBAR_FILE_DEFAULT {
-    "ct_new_inst,ct_open_folder,ct_open_file,{RecentDocsSubMenu,},separator,{ImportSubMenu,"
+    "ct_new_inst,ct_open_file,{RecentDocsSubMenu,},separator,{ImportSubMenu,"
     "import_ct_file,import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
     "import_md_file,import_md_folder,},{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
     "separator,ct_vacuum,ct_save,ct_save_as,separator,print_page_setup,do_print,separator,"
     "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},tree_parse_info,"
-    "doc_path_clip,separator,quit_app,exit_app"
+    "doc_path_clip,separator,quit_app"
 };
 const inline static char* MENUBAR_EDIT_DEFAULT {
     "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,"

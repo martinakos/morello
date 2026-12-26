@@ -1,9 +1,8 @@
 /*
  * ct_pref_dlg.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026
+ * martinakos
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,703 +20,541 @@
  * MA 02110-1301, USA.
  */
 
-#include <sigc++/sigc++.h>
 #include "ct_pref_dlg.h"
+#include "ct_dialogs.h"
+#include "ct_icons.h"
 #include "ct_main_win.h"
-#include "ct_actions.h"
+#include "ct_misc_utils.h"
+#include "ct_open.h"
+#include "ct_protected_area.h"
+#include "ct_spell.h"
+#include "ct_timeline_panel.h"
+#include <QButtonGroup>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QFontComboBox>
+#include <QGroupBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QSpinBox>
+#include <QStackedWidget>
+#include <QToolButton>
+#include <QVBoxLayout>
 
-CtPrefDlg::CtPrefDlg(CtMainWin* parent)
- : Gtk::Dialog{_("Preferences"), *parent, Gtk::DialogFlags::DIALOG_MODAL | Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT}
- , _pCtMainWin{parent}
- , _pCtMenu{&_pCtMainWin->get_ct_menu()}
- , _pConfig{_pCtMainWin->get_ct_config()}
- , _mapCountryLanguages{
-    {"ar",      _("Arabic")},
-    {"hy",      _("Armenian")},
-    {"bg",      _("Bulgarian")},
-    {"zh_CN",   _("Chinese Simplified")},
-    {"zh_TW",   _("Chinese Traditional")},
-    {"hr",      _("Croatian")},
-    {"cs",      _("Czech")},
-    {"nl",      _("Dutch")},
-    {"en",      _("English")},
-    {"fa",      _("Persian")},
-    {"fi",      _("Finnish")},
-    {"fr",      _("French")},
-    {"de",      _("German")},
-    {"el",      _("Greek")},
-    {"hi_IN",   _("Hindi India")},
-    {"hu",      _("Hungarian")},
-    {"it",      _("Italian")},
-    {"ja",      _("Japanese")},
-    {"kk_KZ",   _("Kazakh")},
-    {"kk_LA",   _("Kazakh (Latin)")},
-    {"ko",      _("Korean")},
-    {"lt",      _("Lithuanian")},
-    {"pl",      _("Polish")},
-    {"pt",      _("Portuguese")},
-    {"pt_BR",   _("Portuguese Brazil")},
-    {"ro",      _("Romanian")},
-    {"ru",      _("Russian")},
-    {"sk",      _("Slovak")},
-    {"sl",      _("Slovenian")},
-    {"es",      _("Spanish")},
-    {"sv",      _("Swedish")},
-    {"ta",      _("Tamil")},
-    {"tr",      _("Turkish")},
-    {"uk",      _("Ukrainian")}}
+CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
+ : QDialog{pCtMainWin}
+ , _pCtMainWin{pCtMainWin}
+ , _pCtMenu{&pCtMainWin->get_ct_menu()}
+ , _pConfig{pCtMainWin->get_ct_config()}
 {
-    auto pNotebook = Gtk::manage(new Gtk::Notebook{});
-    pNotebook->set_tab_pos(Gtk::PositionType::POS_LEFT);
-    pNotebook->append_page(*build_tab_text_n_code(),        _("Text and Code"));
-    pNotebook->append_page(*build_tab_rich_text(),          _("Rich Text"));
-    pNotebook->append_page(*build_tab_format(),             _("Format"));
-    pNotebook->append_page(*build_tab_plain_text_n_code(),  _("Plain Text and Code"));
-    pNotebook->append_page(*build_tab_special_characters(), _("Special Characters"));
-    pNotebook->append_page(*build_tab_tree(),               _("Tree Explorer"));
-    pNotebook->append_page(*build_tab_theme(),              _("Theme"));
-    pNotebook->append_page(*build_tab_interface(),          _("Interface"));
-    pNotebook->append_page(*build_tab_links(),              _("Links"));
-    pNotebook->append_page(*build_tab_toolbar(),            _("Toolbar"));
-    pNotebook->append_page(*build_tab_menubar(),            _("Menu Bar"));
-    pNotebook->append_page(*build_tab_context_menus(),      _("Context Menus"));
-    pNotebook->append_page(*build_tab_kb_shortcuts(),       _("Keyboard Shortcuts"));
-    pNotebook->append_page(*build_tab_misc(),               _("Miscellaneous"));
-    pNotebook->append_page(*build_tab_timeline(),      _("Timeline"));
+    setWindowTitle(_("Preferences"));
+    resize(860, 600);
+    _pList = new QListWidget;
+    _pList->setObjectName("pages");
+    _pList->setIconSize(QSize{20, 20});
+    _pPages = new QStackedWidget;
 
-    get_content_area()->pack_start(*pNotebook);
-    get_content_area()->show_all();
+    _add_page("ct_fmt-txt",         _("Text"),               &CtPrefDlg::_page_text);
+    _add_page("ct_fmt-txt-h1",      _("Format"),             &CtPrefDlg::_page_format);
+    _add_page("ct_insert",          _("Special Characters"), &CtPrefDlg::_page_special_chars);
+    _add_page("ct_cherries",        _("Tree Explorer"),      &CtPrefDlg::_page_tree);
+    _add_page("ct_color_bg",        _("Theme"),              &CtPrefDlg::_page_theme);
+    _add_page("ct_fonts",           _("Interface"),          &CtPrefDlg::_page_interface);
+    _add_page("ct_preferences",     _("Toolbar"),            &CtPrefDlg::_page_toolbar);
+    _add_page("ct_list_bulleted",   _("Menu Bar"),           &CtPrefDlg::_page_menubar);
+    _add_page("ct_list_bulleted",   _("Context Menus"),      &CtPrefDlg::_page_context_menus);
+    _add_page("ct_edit",            _("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
+    _add_page("ct_info",            _("Miscellaneous"),      &CtPrefDlg::_page_misc);
+    _add_page("ct_timestamp",       _("Timeline"),           &CtPrefDlg::_page_timeline);
 
-    (void)CtMiscUtil::dialog_add_button(this, _("OK"), (Gtk::ResponseType)1, "ct_close");
+    _pList->setFixedWidth(_pList->sizeHintForColumn(0) + 2 * _pList->frameWidth() + 12);
+    connect(_pList, &QListWidget::currentRowChanged, _pPages, &QStackedWidget::setCurrentIndex);
+    _pList->setCurrentRow(0);
+
+    auto pLayout = new QVBoxLayout{this};
+    auto pRow = new QHBoxLayout;
+    pRow->addWidget(_pList);
+    pRow->addWidget(_pPages, 1);
+    pLayout->addLayout(pRow);
+    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Close};
+    connect(pButtons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    pLayout->addWidget(pButtons);
 }
 
-Gtk::Frame* CtPrefDlg::new_managed_frame_with_align(const CtString& frameLabel, Gtk::Widget* pFrameChild)
+void CtPrefDlg::show_page(const int page) { _pList->setCurrentRow(page); }
+int CtPrefDlg::get_page_count() const { return _pPages->count(); }
+
+void CtPrefDlg::_add_page(const char* icon, const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*))
 {
-    auto pFrame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+frameLabel+"</b>"});
-    dynamic_cast<Gtk::Label*>(pFrame->get_label_widget())->set_use_markup(true);
-    CtMiscUtil::set_widget_margins(*pFrameChild, 3, 6, 6, 6);
-    pFrame->set_shadow_type(Gtk::SHADOW_NONE);
-    pFrame->add(*pFrameChild);
-    return pFrame;
+    new QListWidgetItem{CtIcons::icon(icon), title, _pList};
+    auto pContent = new QWidget;
+    auto pPage = new QVBoxLayout{pContent};
+    (this->*fill)(pPage);
+    auto pScroll = new QScrollArea;
+    pScroll->setObjectName("page_" + QString::number(_pPages->count()));
+    pScroll->setWidgetResizable(true);
+    pScroll->setFrameShape(QFrame::NoFrame);
+    pScroll->setWidget(pContent);
+    _pPages->addWidget(pScroll);
 }
 
-Gtk::Widget* CtPrefDlg::build_tab_interface()
+QVBoxLayout* CtPrefDlg::_group(QBoxLayout* pPage, const CtString& title)
 {
-    Gtk::Image* image_rt = _pCtMainWin->new_managed_image_from_stock("ct_fonts", Gtk::ICON_SIZE_MENU);
-    Gtk::Image* image_ms = _pCtMainWin->new_managed_image_from_stock("ct_fmt-txt-monospace", Gtk::ICON_SIZE_MENU);
-    Gtk::Image* image_pt = _pCtMainWin->new_managed_image_from_stock("ct_fonts", Gtk::ICON_SIZE_MENU);
-    Gtk::Image* image_code = _pCtMainWin->new_managed_image_from_stock("ct_code", Gtk::ICON_SIZE_MENU);
-    Gtk::Image* image_tree = _pCtMainWin->new_managed_image_from_stock("ct_cherries", Gtk::ICON_SIZE_MENU);
-    auto label_rt = Gtk::manage(new Gtk::Label{_("Rich Text")});
-        label_rt->set_halign(
-        Gtk::Align::ALIGN_END
-        );
-    auto checkbutton_ms = Gtk::manage(new Gtk::CheckButton{_("Monospace")});
-        checkbutton_ms->set_halign(
-        Gtk::Align::ALIGN_END
-        );
-    checkbutton_ms->set_active(_pConfig->msDedicatedFont);
-    auto label_pt = Gtk::manage(new Gtk::Label{_("Plain Text")});
-        label_pt->set_halign(
-        Gtk::Align::ALIGN_END
-        );
-    auto label_code = Gtk::manage(new Gtk::Label{_("Code Font")});
-        label_code->set_halign(
-        Gtk::Align::ALIGN_END
-        );
-    auto label_tree = Gtk::manage(new Gtk::Label{_("Tree Font")});
-        label_tree->set_halign(
-        Gtk::Align::ALIGN_END
-        );
-    auto fontbutton_rt = Gtk::manage(new Gtk::FontButton{_pConfig->rtFont});
-    auto fontbutton_ms = Gtk::manage(new Gtk::FontButton{_pConfig->monospaceFont});
-    fontbutton_ms->set_sensitive(_pConfig->msDedicatedFont);
-    auto fontbutton_pt = Gtk::manage(new Gtk::FontButton{_pConfig->ptFont});
-    auto fontbutton_code = Gtk::manage(new Gtk::FontButton{_pConfig->codeFont});
-    auto fontbutton_tree = Gtk::manage(new Gtk::FontButton{_pConfig->treeFont});
-    auto button_reset_rt = Gtk::manage(new Gtk::Button{});
-    button_reset_rt->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-    button_reset_rt->set_tooltip_text(_("Reset to Default"));
-    auto button_reset_pt = Gtk::manage(new Gtk::Button{});
-    button_reset_pt->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-    button_reset_pt->set_tooltip_text(_("Reset to Default"));
-    auto button_reset_tree = Gtk::manage(new Gtk::Button{});
-    button_reset_tree->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-    button_reset_tree->set_tooltip_text(_("Reset to Default"));
-    auto button_reset_code = Gtk::manage(new Gtk::Button{});
-    button_reset_code->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-    button_reset_code->set_tooltip_text(_("Reset to Default"));
-    auto button_reset_ms = Gtk::manage(new Gtk::Button{});
-    button_reset_ms->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-    button_reset_ms->set_tooltip_text(_("Reset to Default"));
-
-    auto grid_fonts = Gtk::manage(new Gtk::Grid{});
-    grid_fonts->set_row_spacing(2);
-    grid_fonts->set_column_spacing(4);
-    grid_fonts->set_row_homogeneous(true);
-    grid_fonts->attach(*image_rt,          0, 0, 1, 1);
-    grid_fonts->attach(*image_ms,          0, 1, 1, 1);
-    grid_fonts->attach(*image_pt,          0, 2, 1, 1);
-    grid_fonts->attach(*image_code,        0, 3, 1, 1);
-    grid_fonts->attach(*image_tree,        0, 4, 1, 1);
-    grid_fonts->attach(*label_rt,          1, 0, 1, 1);
-    grid_fonts->attach(*checkbutton_ms,    1, 1, 1, 1);
-    grid_fonts->attach(*label_pt,          1, 2, 1, 1);
-    grid_fonts->attach(*label_code,        1, 3, 1, 1);
-    grid_fonts->attach(*label_tree,        1, 4, 1, 1);
-    grid_fonts->attach(*fontbutton_rt,     2, 0, 1, 1);
-    grid_fonts->attach(*fontbutton_ms,     2, 1, 1, 1);
-    grid_fonts->attach(*fontbutton_pt,     2, 2, 1, 1);
-    grid_fonts->attach(*fontbutton_code,   2, 3, 1, 1);
-    grid_fonts->attach(*fontbutton_tree,   2, 4, 1, 1);
-    grid_fonts->attach(*button_reset_rt,   3, 0, 1, 1);
-    grid_fonts->attach(*button_reset_ms,   3, 1, 1, 1);
-    grid_fonts->attach(*button_reset_pt,   3, 2, 1, 1);
-    grid_fonts->attach(*button_reset_code, 3, 3, 1, 1);
-    grid_fonts->attach(*button_reset_tree, 3, 4, 1, 1);
-    Gtk::Frame* frame_fonts = new_managed_frame_with_align(_("Fonts"), grid_fonts);
-
-    auto vbox_misc = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto checkbutton_word_count = Gtk::manage(new Gtk::CheckButton{_("Enable Word Count in Statusbar")});
-    auto checkbutton_node_size = Gtk::manage(new Gtk::CheckButton{_("Enable Node Size in Statusbar")});
-    auto checkbutton_subnodes = Gtk::manage(new Gtk::CheckButton{_("Enable Subnodes Count in Statusbar")});
-    auto checkbutton_win_title_doc_dir = Gtk::manage(new Gtk::CheckButton{_("Show the Document Directory in the Window Title")});
-    auto checkbutton_show_node_name_header = Gtk::manage(new Gtk::CheckButton{_("Show Node Name Header")});
-    auto checkbutton_show_node_name_label = Gtk::manage(new Gtk::CheckButton{_("Show Node Name in Header")});
-    auto checkbutton_nn_header_full_path = Gtk::manage(new Gtk::CheckButton{_("Show the Full Path in the Node Name Header")});
-    auto checkbutton_bookmarks_top_menu = Gtk::manage(new Gtk::CheckButton{_("Dedicated Bookmarks Menu in Menubar")});
-    auto checkbutton_menubar_in_titlebar = Gtk::manage(new Gtk::CheckButton{_("Menubar in Titlebar")});
-
-    checkbutton_word_count->set_active(_pConfig->wordCountOn);
-    checkbutton_node_size->set_active(_pConfig->nodeSizeOn);
-    checkbutton_subnodes->set_active(_pConfig->subnodesOn);
-    checkbutton_win_title_doc_dir->set_active(_pConfig->winTitleShowDocDir);
-    checkbutton_show_node_name_header->set_active(_pConfig->showNodeNameHeader);
-    checkbutton_show_node_name_label->set_active(_pConfig->showNodeNameLabel);
-    checkbutton_nn_header_full_path->set_active(_pConfig->nodeNameHeaderShowFullPath);
-    checkbutton_bookmarks_top_menu->set_active(_pConfig->bookmarksInTopMenu);
-    checkbutton_menubar_in_titlebar->set_active(_pConfig->menubarInTitlebar);
-    auto hbox_toolbar_icons_size = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto label_toolbar_icons_size = Gtk::manage(new Gtk::Label{_("Toolbar Icons Size")});
-    Glib::RefPtr<Gtk::Adjustment> adjustment_toolbar_icons_size = Gtk::Adjustment::create(_pConfig->toolbarIconSize, 2, 5, 1);
-    auto spinbutton_toolbar_icons_size = Gtk::manage(new Gtk::SpinButton{adjustment_toolbar_icons_size});
-    hbox_toolbar_icons_size->pack_start(*label_toolbar_icons_size, false, false);
-    hbox_toolbar_icons_size->pack_start(*spinbutton_toolbar_icons_size, false, false);
-
-    auto hbox_nodes_on_node_name_header = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto label_nodes_on_node_name_header = Gtk::manage(new Gtk::Label{_("Last Visited Nodes on Node Name Header")});
-    Glib::RefPtr<Gtk::Adjustment> adj_nodes_on_node_name_header = Gtk::Adjustment::create(_pConfig->nodesOnNodeNameHeader, 0, 100, 1);
-    auto spinbutton_nodes_on_node_name_header = Gtk::manage(new Gtk::SpinButton{adj_nodes_on_node_name_header});
-    spinbutton_nodes_on_node_name_header->set_value(_pConfig->nodesOnNodeNameHeader);
-    hbox_nodes_on_node_name_header->pack_start(*label_nodes_on_node_name_header, false, false);
-    hbox_nodes_on_node_name_header->pack_start(*spinbutton_nodes_on_node_name_header, false, false);
-
-    auto checkbutton_nodes_on_header_auto_size = Gtk::manage(new Gtk::CheckButton{_("Auto-Size Last Visited Node Buttons to Fit Name")});
-    checkbutton_nodes_on_header_auto_size->set_active(_pConfig->nodesOnNodeNameHeaderAutoSize);
-    auto checkbutton_nodes_on_header_fifo = Gtk::manage(new Gtk::CheckButton{_("Last Visited Nodes as History (Allow Duplicates)")});
-    checkbutton_nodes_on_header_fifo->set_active(_pConfig->nodesOnNodeNameHeaderFIFO);
-    auto checkbutton_header_full_width = Gtk::manage(new Gtk::CheckButton{_("Header Bar Full Window Width")});
-    checkbutton_header_full_width->set_active(_pConfig->nodeNameHeaderFullWidth);
-
-    auto hbox_scrollbar_min_size = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto label_scrollbar_min_size = Gtk::manage(new Gtk::Label{_("Scrollbar Slider Minimum Size (0 = System Default)")});
-    Glib::RefPtr<Gtk::Adjustment> adjustment_scrollbar_min_size = Gtk::Adjustment::create(_pConfig->scrollSliderMin, 0, 1000, 1);
-    auto spinbutton_scrollbar_min_size = Gtk::manage(new Gtk::SpinButton{adjustment_scrollbar_min_size});
-    hbox_scrollbar_min_size->pack_start(*label_scrollbar_min_size, false, false);
-    hbox_scrollbar_min_size->pack_start(*spinbutton_scrollbar_min_size, false, false);
-
-    auto hbox_scrollbar_overlay = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 6/*spacing*/});
-    auto label_scrollbar_overlay = Gtk::manage(new Gtk::Label{_("Scrollbar Overlays Text Editor")});
-    auto radiobutton_scrollbar_overlay_default = Gtk::manage(new Gtk::RadioButton{_("System Default")});
-    auto radiobutton_scrollbar_overlay_on = Gtk::manage(new Gtk::RadioButton{_("Yes")});
-    radiobutton_scrollbar_overlay_on->join_group(*radiobutton_scrollbar_overlay_default);
-    auto radiobutton_scrollbar_overlay_off = Gtk::manage(new Gtk::RadioButton{_("No")});
-    radiobutton_scrollbar_overlay_off->join_group(*radiobutton_scrollbar_overlay_default);
-    hbox_scrollbar_overlay->pack_start(*label_scrollbar_overlay, false, false);
-    hbox_scrollbar_overlay->pack_start(*radiobutton_scrollbar_overlay_default, false, false);
-    hbox_scrollbar_overlay->pack_start(*radiobutton_scrollbar_overlay_on, false, false);
-    hbox_scrollbar_overlay->pack_start(*radiobutton_scrollbar_overlay_off, false, false);
-    radiobutton_scrollbar_overlay_default->set_active(2 == _pConfig->overlayScroll);
-    radiobutton_scrollbar_overlay_on->set_active(1 == _pConfig->overlayScroll);
-    radiobutton_scrollbar_overlay_off->set_active(0 ==_pConfig->overlayScroll);
-
-    auto hbox_tooltips_enable = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 3/*spacing*/});
-    auto label_tooltips_enable = Gtk::manage(new Gtk::Label{_("Enable Tooltips When Hovering")});
-    auto checkbutton_tooltips_enable_tree = Gtk::manage(new Gtk::CheckButton{_("Tree")});
-    auto checkbutton_tooltips_enable_menus = Gtk::manage(new Gtk::CheckButton{_("Menus")});
-    auto checkbutton_tooltips_enable_toolbar = Gtk::manage(new Gtk::CheckButton{_("Toolbar")});
-    hbox_tooltips_enable->pack_start(*label_tooltips_enable, false, false);
-    hbox_tooltips_enable->pack_start(*checkbutton_tooltips_enable_tree, false, false);
-    hbox_tooltips_enable->pack_start(*checkbutton_tooltips_enable_menus, false, false);
-    hbox_tooltips_enable->pack_start(*checkbutton_tooltips_enable_toolbar, false, false);
-    checkbutton_tooltips_enable_tree->set_active(_pConfig->treeTooltips);
-    checkbutton_tooltips_enable_menus->set_active(_pConfig->menusTooltips);
-    checkbutton_tooltips_enable_toolbar->set_active(_pConfig->toolbarTooltips);
-
-    auto checkbutton_store_latest_searches = Gtk::manage(new Gtk::CheckButton{_("Save Search/Replace History Between Sessions")});
-    checkbutton_store_latest_searches->set_active(_pConfig->storeLatestSearches);
-    auto hbox_find_all_max_in_page = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto label_find_all_max_in_page = Gtk::manage(new Gtk::Label{_("Max Search Results per Page")});
-    label_find_all_max_in_page->set_margin_start(2);
-    Glib::RefPtr<Gtk::Adjustment> adjustment_find_all_max_in_page = Gtk::Adjustment::create(_pConfig->maxMatchesInPage, 0, 100000, 1);
-    auto spinbutton_find_all_max_in_page = Gtk::manage(new Gtk::SpinButton{adjustment_find_all_max_in_page});
-    hbox_find_all_max_in_page->pack_start(*label_find_all_max_in_page, false, false);
-    hbox_find_all_max_in_page->pack_start(*spinbutton_find_all_max_in_page, false, false);
-
-    vbox_misc->pack_start(*checkbutton_word_count, false, false);
-    vbox_misc->pack_start(*checkbutton_node_size, false, false);
-    vbox_misc->pack_start(*checkbutton_subnodes, false, false);
-    vbox_misc->pack_start(*checkbutton_win_title_doc_dir, false, false);
-    vbox_misc->pack_start(*checkbutton_show_node_name_header, false, false);
-    vbox_misc->pack_start(*checkbutton_show_node_name_label, false, false);
-    vbox_misc->pack_start(*checkbutton_nn_header_full_path, false, false);
-    vbox_misc->pack_start(*checkbutton_bookmarks_top_menu, false, false);
-    vbox_misc->pack_start(*checkbutton_menubar_in_titlebar, false, false);
-    vbox_misc->pack_start(*hbox_toolbar_icons_size, false, false);
-    vbox_misc->pack_start(*hbox_nodes_on_node_name_header, false, false);
-    vbox_misc->pack_start(*checkbutton_nodes_on_header_auto_size, false, false);
-    vbox_misc->pack_start(*checkbutton_nodes_on_header_fifo, false, false);
-    vbox_misc->pack_start(*checkbutton_header_full_width, false, false);
-    vbox_misc->pack_start(*hbox_scrollbar_min_size, false, false);
-    vbox_misc->pack_start(*hbox_scrollbar_overlay, false, false);
-    vbox_misc->pack_start(*hbox_tooltips_enable, false, false);
-    vbox_misc->pack_start(*hbox_find_all_max_in_page, false, false);
-    vbox_misc->pack_start(*checkbutton_store_latest_searches, false, false);
-
-    Gtk::Frame* frame_misc = new_managed_frame_with_align(_("Miscellaneous"), vbox_misc);
-
-    auto pMainBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 3/*spacing*/});
-    pMainBox->set_margin_start(6);
-    pMainBox->set_margin_top(6);
-    pMainBox->pack_start(*frame_fonts, false, false);
-    pMainBox->pack_start(*frame_misc, false, false);
-
-    auto f_on_font_rt_set = [this, fontbutton_rt](){
-        _pConfig->rtFont = fontbutton_rt->get_font_name();
-        _pConfig->rtResetFontSize = 0;
-        apply_for_each_window([](CtMainWin* win) { win->update_theme(); });
-    };
-    fontbutton_rt->signal_font_set().connect(f_on_font_rt_set);
-    checkbutton_ms->signal_toggled().connect([this, checkbutton_ms, fontbutton_ms](){
-        _pConfig->msDedicatedFont = checkbutton_ms->get_active();
-        _pConfig->msResetFontSize = 0;
-        fontbutton_ms->set_sensitive(_pConfig->msDedicatedFont);
-        if (auto tag = _pCtMainWin->get_text_tag_table()->lookup(CtConst::TAG_ID_MONOSPACE)) {
-            tag->property_family() = _pConfig->msDedicatedFont ? "" : CtConst::TAG_PROP_VAL_MONOSPACE;
-            tag->property_font() = _pConfig->msDedicatedFont ? _pConfig->monospaceFont : "";
-        }
-    });
-    auto f_on_font_ms_set = [this, fontbutton_ms](){
-        _pConfig->monospaceFont = fontbutton_ms->get_font_name();
-        if (_pConfig->msDedicatedFont) {
-            if (auto tag = _pCtMainWin->get_text_tag_table()->lookup(CtConst::TAG_ID_MONOSPACE)) {
-                tag->property_font() = _pConfig->monospaceFont;
-            }
-        }
-    };
-    fontbutton_ms->signal_font_set().connect(f_on_font_ms_set);
-    auto f_on_font_pt_set = [this, fontbutton_pt](){
-        _pConfig->ptFont = fontbutton_pt->get_font_name();
-        _pConfig->ptResetFontSize = 0;
-        apply_for_each_window([](CtMainWin* win) { win->update_theme(); });
-    };
-    fontbutton_pt->signal_font_set().connect(f_on_font_pt_set);
-    auto f_on_font_code_set = [this, fontbutton_code](){
-        _pConfig->codeFont = fontbutton_code->get_font_name();
-        _pConfig->codeResetFontSize = 0;
-        apply_for_each_window([](CtMainWin* win) { win->update_theme(); });
-    };
-    fontbutton_code->signal_font_set().connect(f_on_font_code_set);
-    auto f_on_font_tree_set = [this, fontbutton_tree](){
-        _pConfig->treeFont = fontbutton_tree->get_font_name();
-        _pConfig->treeResetFontSize = 0;
-        apply_for_each_window([](CtMainWin* win) {
-            win->update_theme();
-            win->window_header_update();
-            win->get_tree_store().update_nodes_icon(CtTreeRowIter{}, false);
-        });
-    };
-    fontbutton_tree->signal_font_set().connect(f_on_font_tree_set);
-    button_reset_rt->signal_clicked().connect([fontbutton_rt, f_on_font_rt_set](){
-        fontbutton_rt->set_font_name(CtConst::FONT_RT_DEFAULT);
-        f_on_font_rt_set();
-    });
-    button_reset_pt->signal_clicked().connect([fontbutton_pt, f_on_font_pt_set](){
-        fontbutton_pt->set_font_name(CtConst::FONT_PT_DEFAULT);
-        f_on_font_pt_set();
-    });
-    button_reset_tree->signal_clicked().connect([fontbutton_tree, f_on_font_tree_set](){
-        fontbutton_tree->set_font_name(CtConst::FONT_TREE_DEFAULT);
-        f_on_font_tree_set();
-    });
-    button_reset_code->signal_clicked().connect([fontbutton_code, f_on_font_code_set](){
-        fontbutton_code->set_font_name(CtConst::FONT_CODE_DEFAULT);
-        f_on_font_code_set();
-    });
-    button_reset_ms->signal_clicked().connect([fontbutton_ms, f_on_font_ms_set](){
-        fontbutton_ms->set_font_name(CtConst::FONT_MS_DEFAULT);
-        f_on_font_ms_set();
-    });
-
-    checkbutton_win_title_doc_dir->signal_toggled().connect([this, checkbutton_win_title_doc_dir](){
-        _pConfig->winTitleShowDocDir = checkbutton_win_title_doc_dir->get_active();
-        _pCtMainWin->window_title_update();
-    });
-    checkbutton_show_node_name_header->signal_toggled().connect([this, checkbutton_show_node_name_header](){
-        _pConfig->showNodeNameHeader = checkbutton_show_node_name_header->get_active();
-        apply_for_each_window([this](CtMainWin* win) { win->show_hide_win_header(_pConfig->showNodeNameHeader); });
-    });
-    checkbutton_show_node_name_label->signal_toggled().connect([this, checkbutton_show_node_name_label](){
-        _pConfig->showNodeNameLabel = checkbutton_show_node_name_label->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->window_header_update(); });
-    });
-    checkbutton_nn_header_full_path->signal_toggled().connect([this, checkbutton_nn_header_full_path](){
-        _pConfig->nodeNameHeaderShowFullPath = checkbutton_nn_header_full_path->get_active();
-        _pCtMainWin->window_header_update();
-    });
-    checkbutton_bookmarks_top_menu->signal_toggled().connect([this, checkbutton_bookmarks_top_menu](){
-        _pConfig->bookmarksInTopMenu = checkbutton_bookmarks_top_menu->get_active();
-        _pCtMainWin->menu_top_optional_bookmarks_enforce();
-    });
-    checkbutton_menubar_in_titlebar->signal_toggled().connect([this, checkbutton_menubar_in_titlebar](){
-        _pConfig->menubarInTitlebar = checkbutton_menubar_in_titlebar->get_active();
-        need_restart(RESTART_REASON::MENUBAR_IN_TITLEBAR);
-    });
-    checkbutton_word_count->signal_toggled().connect([this, checkbutton_word_count](){
-        _pConfig->wordCountOn = checkbutton_word_count->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->update_selected_node_statusbar_info(); });
-    });
-    checkbutton_node_size->signal_toggled().connect([this, checkbutton_node_size](){
-        _pConfig->nodeSizeOn = checkbutton_node_size->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->update_selected_node_statusbar_info(); });
-    });
-    checkbutton_subnodes->signal_toggled().connect([this, checkbutton_subnodes](){
-        _pConfig->subnodesOn = checkbutton_subnodes->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->update_selected_node_statusbar_info(); });
-    });
-    spinbutton_toolbar_icons_size->signal_value_changed().connect([this, spinbutton_toolbar_icons_size](){
-        _pConfig->toolbarIconSize = spinbutton_toolbar_icons_size->get_value_as_int();
-        apply_for_each_window([this](CtMainWin* win) { win->set_toolbars_icon_size(_pConfig->toolbarIconSize); });
-    });
-    spinbutton_nodes_on_node_name_header->signal_value_changed().connect([this, spinbutton_nodes_on_node_name_header](){
-        _pConfig->nodesOnNodeNameHeader = spinbutton_nodes_on_node_name_header->get_value_as_int();
-        apply_for_each_window([](CtMainWin* win) { win->window_header_update(); });
-    });
-    checkbutton_nodes_on_header_auto_size->signal_toggled().connect([this, checkbutton_nodes_on_header_auto_size](){
-        _pConfig->nodesOnNodeNameHeaderAutoSize = checkbutton_nodes_on_header_auto_size->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->window_header_update(); });
-    });
-    checkbutton_nodes_on_header_fifo->signal_toggled().connect([this, checkbutton_nodes_on_header_fifo](){
-        _pConfig->nodesOnNodeNameHeaderFIFO = checkbutton_nodes_on_header_fifo->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->window_header_update(); });
-    });
-    checkbutton_header_full_width->signal_toggled().connect([this, checkbutton_header_full_width](){
-        _pConfig->nodeNameHeaderFullWidth = checkbutton_header_full_width->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->config_switch_header_full_width(); });
-    });
-    spinbutton_scrollbar_min_size->signal_value_changed().connect([this, spinbutton_scrollbar_min_size](){
-        _pConfig->scrollSliderMin = spinbutton_scrollbar_min_size->get_value_as_int();
-        apply_for_each_window([](CtMainWin* win) { win->update_theme(); });
-    });
-    radiobutton_scrollbar_overlay_default->signal_toggled().connect([this, pRadiobutton_scrollbar_overlay_default=radiobutton_scrollbar_overlay_default](){
-        if (not pRadiobutton_scrollbar_overlay_default->get_active()) return;
-        _pConfig->overlayScroll = 2;
-        need_restart(RESTART_REASON::OVERLAY_SCROLL);
-    });
-    radiobutton_scrollbar_overlay_on->signal_toggled().connect([this, pRadiobutton_scrollbar_overlay_on=radiobutton_scrollbar_overlay_on](){
-        if (not pRadiobutton_scrollbar_overlay_on->get_active()) return;
-        _pConfig->overlayScroll = 1;
-        _pCtMainWin->getScrolledwindowText().set_overlay_scrolling(static_cast<bool>(_pConfig->overlayScroll));
-    });
-    radiobutton_scrollbar_overlay_off->signal_toggled().connect([this, pRadiobutton_scrollbar_overlay_off=radiobutton_scrollbar_overlay_off](){
-        if (not pRadiobutton_scrollbar_overlay_off->get_active()) return;
-        _pConfig->overlayScroll = 0;
-        _pCtMainWin->getScrolledwindowText().set_overlay_scrolling(static_cast<bool>(_pConfig->overlayScroll));
-    });
-    checkbutton_tooltips_enable_tree->signal_toggled().connect([this, checkbutton_tooltips_enable_tree](){
-        _pConfig->treeTooltips = checkbutton_tooltips_enable_tree->get_active();
-        apply_for_each_window([this](CtMainWin* win) { win->get_tree_view().set_tooltips_enable(_pConfig->treeTooltips/*on*/); });
-    });
-    checkbutton_tooltips_enable_menus->signal_toggled().connect([this, checkbutton_tooltips_enable_menus](){
-        _pConfig->menusTooltips = checkbutton_tooltips_enable_menus->get_active();
-        need_restart(RESTART_REASON::MENUS_TOOLTIPS);
-    });
-    checkbutton_tooltips_enable_toolbar->signal_toggled().connect([this, checkbutton_tooltips_enable_toolbar](){
-        _pConfig->toolbarTooltips = checkbutton_tooltips_enable_toolbar->get_active();
-        _pCtMainWin->emit_app_apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true/*new_toolbar*/); });
-    });
-    spinbutton_find_all_max_in_page->signal_value_changed().connect([this, spinbutton_find_all_max_in_page](){
-        _pConfig->maxMatchesInPage = spinbutton_find_all_max_in_page->get_value_as_int();
-        _pCtMainWin->get_ct_actions()->find_matches_store_reset();
-    });
-    checkbutton_store_latest_searches->signal_toggled().connect([this, checkbutton_store_latest_searches](){
-        _pConfig->storeLatestSearches = checkbutton_store_latest_searches->get_active();
-    });
-    return pMainBox;
+    auto pGroup = new QGroupBox{title};
+    pPage->addWidget(pGroup);
+    return new QVBoxLayout{pGroup};
 }
 
-Gtk::Widget* CtPrefDlg::build_tab_timeline()
+QCheckBox* CtPrefDlg::_check(QBoxLayout* pLayout, const CtString& text, bool& value, const std::function<void()>& after/*= {}*/)
 {
-    // --- Enable checkbox ---
-    auto checkbutton_enable = Gtk::manage(new Gtk::CheckButton{_("Enable Timeline")});
-    checkbutton_enable->set_active(_pConfig->timelineEnabled);
-
-    // --- Retention frame ---
-    auto vbox_retention = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 4});
-    auto hbox_retention_days = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4});
-    auto label_retention_days = Gtk::manage(new Gtk::Label{_("Retention (days of use)")});
-    label_retention_days->set_margin_start(2);
-    Glib::RefPtr<Gtk::Adjustment> adj_retention = Gtk::Adjustment::create(_pConfig->timelineMaxUseDays, 0, 365, 1);
-    auto spinbutton_retention = Gtk::manage(new Gtk::SpinButton{adj_retention});
-    spinbutton_retention->set_tooltip_text(_("Entries are kept for this many days that CherryTree is actually used, not calendar days. 0 = unlimited."));
-    hbox_retention_days->pack_start(*label_retention_days, false, false);
-    hbox_retention_days->pack_start(*spinbutton_retention, false, false);
-    vbox_retention->pack_start(*hbox_retention_days, false, false);
-    Gtk::Frame* frame_retention = new_managed_frame_with_align(_("Retention"), vbox_retention);
-
-    // --- Replay frame ---
-    auto vbox_replay = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 4});
-    auto hbox_replay_cycles = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4});
-    auto label_replay_cycles = Gtk::manage(new Gtk::Label{_("Replay cycles")});
-    label_replay_cycles->set_margin_start(2);
-    Glib::RefPtr<Gtk::Adjustment> adj_replay = Gtk::Adjustment::create(_pConfig->timelineReplayCycles, 1, 10, 1);
-    auto spinbutton_replay = Gtk::manage(new Gtk::SpinButton{adj_replay});
-    spinbutton_replay->set_tooltip_text(_("Number of times to cycle between before/after states when replaying a timeline entry."));
-    auto hbox_highlight_color = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4});
-    auto label_highlight_color = Gtk::manage(new Gtk::Label{_("Highlight Color")});
-    label_highlight_color->set_margin_start(2);
-    auto colorbutton_highlight = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->timelineHighlightColor)});
-    colorbutton_highlight->set_tooltip_text(_("Color of the area highlighted while a timeline entry is replayed."));
-    hbox_replay_cycles->pack_start(*label_replay_cycles, false, false);
-    hbox_replay_cycles->pack_start(*spinbutton_replay, false, false);
-    vbox_replay->pack_start(*hbox_replay_cycles, false, false);
-    hbox_highlight_color->pack_start(*label_highlight_color, false, false);
-    hbox_highlight_color->pack_start(*colorbutton_highlight, false, false);
-    vbox_replay->pack_start(*hbox_highlight_color, false, false);
-    Gtk::Frame* frame_replay = new_managed_frame_with_align(_("Replay"), vbox_replay);
-
-    // --- Display frame ---
-    auto vbox_display = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 4});
-    auto checkbutton_show_icons = Gtk::manage(new Gtk::CheckButton{_("Show Node Icons")});
-    checkbutton_show_icons->set_active(_pConfig->timelineShowIcons);
-    auto checkbutton_show_visits = Gtk::manage(new Gtk::CheckButton{_("Show Visited Nodes")});
-    checkbutton_show_visits->set_active(_pConfig->timelineShowVisits);
-    checkbutton_show_visits->set_tooltip_text(_("Opening a node adds it to the timeline, so that the timeline lists the nodes visited as well as the ones changed."));
-    vbox_display->pack_start(*checkbutton_show_icons, false, false);
-    vbox_display->pack_start(*checkbutton_show_visits, false, false);
-    Gtk::Frame* frame_display = new_managed_frame_with_align(_("Display"), vbox_display);
-
-    // --- Actions frame ---
-    auto vbox_actions = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 4});
-    auto button_clear_timeline = Gtk::manage(new Gtk::Button{_("Clear Timeline")});
-    button_clear_timeline->set_halign(
-        Gtk::Align::ALIGN_START
-    );
-    vbox_actions->pack_start(*button_clear_timeline, false, false);
-    Gtk::Frame* frame_actions = new_managed_frame_with_align(_("Actions"), vbox_actions);
-
-    // --- Main box ---
-    auto pMainBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 3});
-    pMainBox->set_margin_start(6);
-    pMainBox->set_margin_top(6);
-    pMainBox->pack_start(*checkbutton_enable, false, false);
-    pMainBox->pack_start(*frame_retention, false, false);
-    pMainBox->pack_start(*frame_replay, false, false);
-    pMainBox->pack_start(*frame_display, false, false);
-    pMainBox->pack_start(*frame_actions, false, false);
-
-    // Initial sensitivity based on enabled state
-    frame_retention->set_sensitive(_pConfig->timelineEnabled);
-    frame_replay->set_sensitive(_pConfig->timelineEnabled);
-    frame_display->set_sensitive(_pConfig->timelineEnabled);
-    frame_actions->set_sensitive(_pConfig->timelineEnabled);
-
-    // --- Signal handlers ---
-    checkbutton_enable->signal_toggled().connect([this, checkbutton_enable, frame_retention, frame_replay, frame_display, frame_actions](){
-        _pConfig->timelineEnabled = checkbutton_enable->get_active();
-        frame_retention->set_sensitive(_pConfig->timelineEnabled);
-        frame_replay->set_sensitive(_pConfig->timelineEnabled);
-        frame_display->set_sensitive(_pConfig->timelineEnabled);
-        frame_actions->set_sensitive(_pConfig->timelineEnabled);
-        apply_for_each_window([this](CtMainWin* win) {
-            if (!_pConfig->timelineEnabled) {
-                win->show_hide_timeline_panel(false);
-            }
-            win->menu_rebuild_toolbars(true);
-            win->menu_rebuild_menubar();
-        });
+    auto pCheck = new QCheckBox{text};
+    pCheck->setChecked(value);
+    connect(pCheck, &QCheckBox::toggled, this, [&value, after](const bool on) {
+        value = on;
+        if (after) after();
     });
-    spinbutton_retention->signal_value_changed().connect([this, spinbutton_retention](){
-        _pConfig->timelineMaxUseDays = spinbutton_retention->get_value_as_int();
-    });
-    spinbutton_replay->signal_value_changed().connect([this, spinbutton_replay](){
-        _pConfig->timelineReplayCycles = spinbutton_replay->get_value_as_int();
-    });
-    colorbutton_highlight->signal_color_set().connect([this, colorbutton_highlight](){
-        _pConfig->timelineHighlightColor = CtRgbUtil::rgb_to_string_24(colorbutton_highlight->get_rgba());
-    });
-    checkbutton_show_icons->signal_toggled().connect([this, checkbutton_show_icons](){
-        _pConfig->timelineShowIcons = checkbutton_show_icons->get_active();
-        apply_for_each_window([](CtMainWin* win) { win->get_timeline_panel()->update_show_icons(); });
-    });
-    checkbutton_show_visits->signal_toggled().connect([this, checkbutton_show_visits](){
-        _pConfig->timelineShowVisits = checkbutton_show_visits->get_active();
-    });
-    button_clear_timeline->signal_clicked().connect([this](){
-        apply_for_each_window([](CtMainWin* win) { win->get_timeline_panel()->clear(); });
-    });
-
-    return pMainBox;
+    pLayout->addWidget(pCheck);
+    return pCheck;
 }
 
-Gtk::Widget* CtPrefDlg::build_tab_links()
+QSpinBox* CtPrefDlg::_spin(QBoxLayout* pLayout, const CtString& before, const CtString& after, int& value, const int min, const int max,
+                           const std::function<void()>& changed/*= {}*/)
 {
-    auto vbox_links_actions = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto checkbutton_custom_weblink_cmd = Gtk::manage(new Gtk::CheckButton{_("Enable Custom Web Link Clicked Action")});
-    auto entry_custom_weblink_cmd = Gtk::manage(new Gtk::Entry{});
-    auto checkbutton_custom_filelink_cmd = Gtk::manage(new Gtk::CheckButton{_("Enable Custom File Link Clicked Action")});
-    auto entry_custom_filelink_cmd = Gtk::manage(new Gtk::Entry{});
-    auto checkbutton_custom_folderlink_cmd = Gtk::manage(new Gtk::CheckButton{_("Enable Custom Folder Link Clicked Action")});
-    auto entry_custom_folderlink_cmd = Gtk::manage(new Gtk::Entry{});
-    vbox_links_actions->pack_start(*checkbutton_custom_weblink_cmd, false, false);
-    vbox_links_actions->pack_start(*entry_custom_weblink_cmd, false, false);
-    vbox_links_actions->pack_start(*checkbutton_custom_filelink_cmd, false, false);
-    vbox_links_actions->pack_start(*entry_custom_filelink_cmd, false, false);
-    vbox_links_actions->pack_start(*checkbutton_custom_folderlink_cmd, false, false);
-    vbox_links_actions->pack_start(*entry_custom_folderlink_cmd, false, false);
-
-    Gtk::Frame* frame_links_actions = new_managed_frame_with_align(_("Custom Actions"), vbox_links_actions);
-
-    checkbutton_custom_weblink_cmd->set_active(_pConfig->weblinkCustomOn);
-    entry_custom_weblink_cmd->set_sensitive(_pConfig->weblinkCustomOn);
-    entry_custom_weblink_cmd->set_text(_pConfig->weblinkCustomAct);
-    checkbutton_custom_filelink_cmd->set_active(_pConfig->filelinkCustomOn);
-    entry_custom_filelink_cmd->set_sensitive(_pConfig->filelinkCustomOn);
-    entry_custom_filelink_cmd->set_text(_pConfig->filelinkCustomAct);
-    checkbutton_custom_folderlink_cmd->set_active(_pConfig->folderlinkCustomOn);
-    entry_custom_folderlink_cmd->set_sensitive(_pConfig->folderlinkCustomOn);
-    entry_custom_folderlink_cmd->set_text(_pConfig->folderlinkCustomAct);
-
-    auto grid_links_colors = Gtk::manage(new Gtk::Grid{});
-    grid_links_colors->set_row_spacing(2);
-    grid_links_colors->set_column_spacing(15);
-    grid_links_colors->set_row_homogeneous(true);
-
-    auto label_col_link_webs = Gtk::manage(new Gtk::Label{_("To WebSite")});
-    auto colorbutton_col_link_webs = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkWebs)});
-    auto label_col_link_node = Gtk::manage(new Gtk::Label{_("To Node")});
-    auto colorbutton_col_link_node = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkNode)});
-    auto label_col_link_file = Gtk::manage(new Gtk::Label{_("To File")});
-    auto colorbutton_col_link_file = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkFile)});
-    auto label_col_link_fold = Gtk::manage(new Gtk::Label{_("To Folder")});
-    auto colorbutton_col_link_fold = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkFold)});
-
-    grid_links_colors->attach(*label_col_link_webs, 0, 0, 1, 1);
-    grid_links_colors->attach(*colorbutton_col_link_webs, 1, 0, 1, 1);
-
-    grid_links_colors->attach(*label_col_link_node, 0, 1, 1, 1);
-    grid_links_colors->attach(*colorbutton_col_link_node, 1, 1, 1, 1);
-
-    grid_links_colors->attach(*label_col_link_file, 2, 0, 1, 1);
-    grid_links_colors->attach(*colorbutton_col_link_file, 3, 0, 1, 1);
-
-    grid_links_colors->attach(*label_col_link_fold, 2, 1, 1, 1);
-    grid_links_colors->attach(*colorbutton_col_link_fold, 3, 1, 1, 1);
-
-    Gtk::Frame* frame_links_colors = new_managed_frame_with_align(_("Colors"), grid_links_colors);
-
-    auto vbox_links_misc = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
-    auto checkbutton_links_doubleclick = Gtk::manage(new Gtk::CheckButton{_("Double Click for Link Action")});
-    checkbutton_links_doubleclick->set_active(_pConfig->doubleClickLink);
-    auto checkbutton_links_underline = Gtk::manage(new Gtk::CheckButton{_("Underline Links")});
-    checkbutton_links_underline->set_active(_pConfig->linksUnderline);
-    auto checkbutton_links_relative = Gtk::manage(new Gtk::CheckButton{_("Use Relative Paths for Files And Folders")});
-    checkbutton_links_relative->set_active(_pConfig->linksRelative);
-    auto hbox_anchor_size = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto label_anchor_size = Gtk::manage(new Gtk::Label{_("Anchor Size")});
-    Glib::RefPtr<Gtk::Adjustment> adj_anchor_size = Gtk::Adjustment::create(_pConfig->anchorSize, 1, 1000, 1);
-    auto spinbutton_anchor_size = Gtk::manage(new Gtk::SpinButton{adj_anchor_size});
-    spinbutton_anchor_size->set_value(_pConfig->anchorSize);
-    hbox_anchor_size->pack_start(*label_anchor_size, false, false);
-    hbox_anchor_size->pack_start(*spinbutton_anchor_size, false, false);
-    vbox_links_misc->pack_start(*checkbutton_links_doubleclick, false, false);
-    vbox_links_misc->pack_start(*checkbutton_links_underline, false, false);
-    vbox_links_misc->pack_start(*checkbutton_links_relative, false, false);
-    vbox_links_misc->pack_start(*hbox_anchor_size, false, false);
-
-    Gtk::Frame* frame_links_misc = new_managed_frame_with_align(_("Miscellaneous"), vbox_links_misc);
-
-    auto pMainBox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 3/*spacing*/});
-    pMainBox->set_margin_start(6);
-    pMainBox->set_margin_top(6);
-    pMainBox->pack_start(*frame_links_actions, false, false);
-    pMainBox->pack_start(*frame_links_colors, false, false);
-    pMainBox->pack_start(*frame_links_misc, false, false);
-
-    checkbutton_custom_weblink_cmd->signal_toggled().connect([this, checkbutton_custom_weblink_cmd, entry_custom_weblink_cmd](){
-        _pConfig->weblinkCustomOn = checkbutton_custom_weblink_cmd->get_active();
-        entry_custom_weblink_cmd->set_sensitive(_pConfig->weblinkCustomOn);
+    auto pRow = new QHBoxLayout;
+    auto pSpin = new QSpinBox;
+    pSpin->setRange(min, max);
+    pSpin->setValue(value);
+    connect(pSpin, &QSpinBox::valueChanged, this, [&value, changed](const int newValue) {
+        value = newValue;
+        if (changed) changed();
     });
-    entry_custom_weblink_cmd->signal_changed().connect([this, entry_custom_weblink_cmd](){
-        _pConfig->weblinkCustomAct = entry_custom_weblink_cmd->get_text();
-    });
-    checkbutton_custom_filelink_cmd->signal_toggled().connect([this, checkbutton_custom_filelink_cmd, entry_custom_filelink_cmd](){
-        _pConfig->filelinkCustomOn = checkbutton_custom_filelink_cmd->get_active();
-        entry_custom_filelink_cmd->set_sensitive(_pConfig->filelinkCustomOn);
-    });
-    entry_custom_filelink_cmd->signal_changed().connect([this, entry_custom_filelink_cmd](){
-        _pConfig->filelinkCustomAct = entry_custom_filelink_cmd->get_text();
-    });
-    checkbutton_custom_folderlink_cmd->signal_toggled().connect([this, checkbutton_custom_folderlink_cmd, entry_custom_folderlink_cmd](){
-        _pConfig->folderlinkCustomOn = checkbutton_custom_folderlink_cmd->get_active();
-        entry_custom_folderlink_cmd->set_sensitive(_pConfig->folderlinkCustomOn);
-    });
-    entry_custom_folderlink_cmd->signal_changed().connect([this, entry_custom_folderlink_cmd](){
-        _pConfig->folderlinkCustomAct = entry_custom_folderlink_cmd->get_text();
-    });
-    checkbutton_links_doubleclick->signal_toggled().connect([this, checkbutton_links_doubleclick](){
-        _pConfig->doubleClickLink = checkbutton_links_doubleclick->get_active();
-    });
-    checkbutton_links_relative->signal_toggled().connect([this, checkbutton_links_relative](){
-        _pConfig->linksRelative = checkbutton_links_relative->get_active();
-    });
-    checkbutton_links_underline->signal_toggled().connect([this, checkbutton_links_underline](){
-        _pConfig->linksUnderline = checkbutton_links_underline->get_active();
-        need_restart(RESTART_REASON::LINKS);
-    });
-    spinbutton_anchor_size->signal_value_changed().connect([this, spinbutton_anchor_size](){
-        _pConfig->anchorSize = spinbutton_anchor_size->get_value_as_int();
-        need_restart(RESTART_REASON::ANCHOR_SIZE);
-    });
-    colorbutton_col_link_webs->signal_color_set().connect([this, colorbutton_col_link_webs](){
-        _pConfig->colLinkWebs = CtRgbUtil::rgb_to_string_24(colorbutton_col_link_webs->get_rgba());
-        need_restart(RESTART_REASON::COLOR);
-    });
-    colorbutton_col_link_node->signal_color_set().connect([this, colorbutton_col_link_node](){
-        _pConfig->colLinkNode = CtRgbUtil::rgb_to_string_24(colorbutton_col_link_node->get_rgba());
-        need_restart(RESTART_REASON::COLOR);
-    });
-    colorbutton_col_link_file->signal_color_set().connect([this, colorbutton_col_link_file](){
-        _pConfig->colLinkFile =  CtRgbUtil::rgb_to_string_24(colorbutton_col_link_file->get_rgba());
-        need_restart(RESTART_REASON::COLOR);
-    });
-    colorbutton_col_link_fold->signal_color_set().connect([this, colorbutton_col_link_fold](){
-        _pConfig->colLinkFold = CtRgbUtil::rgb_to_string_24(colorbutton_col_link_fold->get_rgba());
-        need_restart(RESTART_REASON::COLOR);
-    });
-
-    return pMainBox;
+    if (not before.empty()) pRow->addWidget(new QLabel{before});
+    pRow->addWidget(pSpin);
+    if (not after.empty()) pRow->addWidget(new QLabel{after});
+    pRow->addStretch();
+    pLayout->addLayout(pRow);
+    return pSpin;
 }
 
-void CtPrefDlg::need_restart(RESTART_REASON reason, const char* msg /*= nullptr*/)
+QToolButton* CtPrefDlg::_button(const char* icon, const CtString& toolTip)
 {
-    if (!(_restartReasons & (int)reason)) {
-        _restartReasons |= (int)reason;
-        CtDialogs::info_dialog(msg ? msg : _("This Change will have Effect Only After Restarting CherryTree."), *this);
+    auto pButton = new QToolButton;
+    pButton->setIcon(CtIcons::icon(icon));
+    pButton->setIconSize(QSize{20, 20});
+    pButton->setToolTip(toolTip);
+    pButton->setAutoRaise(true);
+    return pButton;
+}
+
+QPushButton* CtPrefDlg::_colour_button(std::string& value, const CtString& title, const std::function<void()>& after)
+{
+    auto pButton = new QPushButton;
+    pButton->setToolTip(title);
+    pButton->setAutoDefault(false);
+    pButton->setIconSize(QSize{36, 16});
+    const auto f_show = [pButton, &value]() {
+        QPixmap pixmap{36, 16};
+        const QColor colour = to_qcolor(value);
+        pixmap.fill(colour.isValid() ? colour : QColor{Qt::transparent});
+        pButton->setIcon(QIcon{pixmap});
+    };
+    f_show();
+    connect(pButton, &QPushButton::clicked, this, [this, &value, title, after, f_show]() {
+        CtString colour{value};
+        if (CtDialogs::CtPickDlgState::SELECTED != CtDialogs::colour_pick_dialog(_pCtMainWin, title, colour, false/*allow_remove_colour*/, this)) return;
+        value = colour;
+        f_show();
+        after();
+    });
+    _colourButtonsRefresh.push_back(f_show);
+    return pButton;
+}
+
+void CtPrefDlg::_for_each_window(const std::function<void(CtMainWin*)>& func)
+{
+    _pCtMainWin->apply_for_each_window(func);
+}
+
+void CtPrefDlg::_update_theme()
+{
+    _for_each_window([](CtMainWin* pWin) { pWin->update_theme(); });
+}
+
+void CtPrefDlg::_need_restart(const std::string& reason)
+{
+    if (_restartReasons.insert(reason).second) {
+        CtDialogs::info_dialog(_("This Change will have Effect Only After Restarting Morello."), *this);
     }
 }
 
-void CtPrefDlg::apply_for_each_window(std::function<void(CtMainWin*)> callback)
+void CtPrefDlg::_page_text(QVBoxLayout* pPage)
 {
-    _pCtMainWin->emit_app_apply_for_each_window(callback);
+    QVBoxLayout* pSpell = _group(pPage, _("Spell Check"));
+    auto pLanguage = new QComboBox;
+    pLanguage->setObjectName("spell_language");
+    for (const CtSpell::Language& language : CtSpell::languages()) {
+        pLanguage->addItem(language.name, QString::fromStdString(language.code));
+    }
+    // One that is not installed gives way to another country of the same language
+    const QString configured = QString::fromStdString(_pConfig->spellCheckLang);
+    int current = pLanguage->findData(configured);
+    if (current < 0) current = pLanguage->findData(configured.left(2), Qt::UserRole, Qt::MatchStartsWith);
+    pLanguage->setCurrentIndex(std::max(0, current));
+    pLanguage->setEnabled(_pConfig->enableSpellCheck);
+    const auto f_spell = [this, pLanguage]() {
+        if (pLanguage->currentIndex() >= 0) _pConfig->spellCheckLang = pLanguage->currentData().toString().toStdString();
+        if (_pConfig->enableSpellCheck) (void)CtSpell::get().set_language(_pConfig->spellCheckLang);
+        _for_each_window([](CtMainWin* pWin) { pWin->spell_check_changed(); });
+    };
+    _check(pSpell, _("Enable Spell Check"), _pConfig->enableSpellCheck, [this, pLanguage, f_spell]() {
+        pLanguage->setEnabled(_pConfig->enableSpellCheck);
+        f_spell();
+    });
+    auto pLanguageRow = new QHBoxLayout;
+    pLanguageRow->addWidget(new QLabel{_("Spell Check Language")});
+    pLanguageRow->addWidget(pLanguage, 1);
+    pSpell->addLayout(pLanguageRow);
+    connect(pLanguage, &QComboBox::currentIndexChanged, this, f_spell);
+    if (0 == pLanguage->count()) pSpell->addWidget(new QLabel{_("There is no dictionary installed in this computer.")});
+
+    QVBoxLayout* pTimestamp = _group(pPage, _("Timestamp Format"));
+    auto pTimestampRow = new QHBoxLayout;
+    auto pFormat = new QLineEdit{_pConfig->timestampFormat};
+    pFormat->setObjectName("timestamp_format");
+    auto pExample = new QLabel;
+    const auto f_example = [this, pExample]() { pExample->setText(str::time_format(_pConfig->timestampFormat, std::time(nullptr))); };
+    f_example();
+    connect(pFormat, &QLineEdit::textChanged, this, [this, f_example](const QString& text) {
+        _pConfig->timestampFormat = text;
+        f_example();
+    });
+    QToolButton* pHelp = _button("ct_help", _("Online Manual"));
+    connect(pHelp, &QToolButton::clicked, this, []() { CtOpen::web("https://linux.die.net/man/3/strftime"); });
+    QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
+    connect(pReset, &QToolButton::clicked, this, [this, pFormat]() {
+        if (CtDialogs::question_dialog(question_reset(), *this)) pFormat->setText(CtConst::TIMESTAMP_FORMAT_DEFAULT);
+    });
+    pTimestampRow->addWidget(pFormat, 1);
+    pTimestampRow->addWidget(pHelp);
+    pTimestampRow->addWidget(pReset);
+    pTimestamp->addLayout(pTimestampRow);
+    pTimestamp->addWidget(pExample);
+
+    QVBoxLayout* pFiles = _group(pPage, _("Files and Links"));
+    _spin(pFiles, _("Embedded File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
+    _check(pFiles, _("Use Relative Paths for Files And Folders"), _pConfig->linksRelative);
+    pPage->addStretch();
+}
+
+void CtPrefDlg::_page_special_chars(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pChars = _group(pPage, _("Special Characters"));
+    auto pRow = new QHBoxLayout;
+    auto pText = new QPlainTextEdit;
+    pText->setObjectName("special_chars");
+    pText->setPlainText(_pConfig->specialChars.item());
+    connect(pText, &QPlainTextEdit::textChanged, this, [this, pText]() {
+        _pConfig->specialChars = CtString{pText->toPlainText().remove('\n').remove(' ')};
+    });
+    QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
+    connect(pReset, &QToolButton::clicked, this, [this, pText]() {
+        if (CtDialogs::question_dialog(question_reset(), *this)) pText->setPlainText(CtConst::SPECIAL_CHARS_DEFAULT);
+    });
+    pRow->addWidget(pText, 1);
+    pRow->addWidget(pReset, 0, Qt::AlignTop);
+    pChars->addLayout(pRow);
+
+    QVBoxLayout* pReplace = _group(pPage, _("Auto Replacement"));
+    _check(pReplace, _("Enable Smart Quotes Auto Replacement"), _pConfig->autoSmartQuotes);
+    _check(pReplace, _("Enable Symbol Auto Replacement"), _pConfig->enableSymbolAutoreplace);
+    auto pHelp = new QLabel{QString{"<table cellspacing='4'><tr><td colspan='6'><b>%1</b></td></tr>"
+        "<tr><td>--&gt;</td><td>→</td><td>&lt;--</td><td>←</td><td>&lt;-&gt;</td><td>↔</td></tr>"
+        "<tr><td>==&gt;</td><td>⇒</td><td>&lt;==</td><td>⇐</td><td>&lt;=&gt;</td><td>⇔</td></tr>"
+        "<tr><td>(c)</td><td>©</td><td>(r)</td><td>®</td><td>(tm)</td><td>™</td></tr>"
+        "<tr><td colspan='6'><b>%2</b></td></tr>"
+        "<tr><td>*</td><td>•</td><td>[]</td><td>☐</td><td>&lt;&gt;</td><td>◇</td></tr>"
+        "<tr><td>-&gt;</td><td>→</td><td>=&gt;</td><td>⇒</td><td>::</td><td>▪</td></tr></table>"}
+        .arg(QString{_("Supported Symbols Auto Replacements")}, QString{_("Only at the Start of the Line")})};
+    pReplace->addWidget(pHelp);
+    pPage->addStretch();
+}
+
+void CtPrefDlg::_page_tree(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pIcons = _group(pPage, _("Default Text Nodes Icons"));
+    auto pButtons = new QButtonGroup{this};
+    auto pIcon = new QPushButton;
+    pIcon->setAutoDefault(false);
+    pIcon->setIconSize(QSize{24, 24});
+    pIcon->setIcon(CtIcons::icon(CtStockIcon::at(_pConfig->defaultIconText)));
+    pIcon->setEnabled(CtConst::NODE_ICON_TYPE_CUSTOM == _pConfig->nodesIcons);
+    const auto f_update = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->get_tree_store().update_nodes_icon(); }); };
+    const auto f_choice = [&](const char* type, const CtString& text, QWidget* pBeside) {
+        auto pRadio = new QRadioButton{text};
+        pRadio->setObjectName(QString{"nodes_icons_"} + type);
+        pRadio->setChecked(type == _pConfig->nodesIcons);
+        pButtons->addButton(pRadio);
+        auto pRow = new QHBoxLayout;
+        pRow->addWidget(pRadio);
+        if (pBeside) pRow->addWidget(pBeside);
+        pRow->addStretch();
+        pIcons->addLayout(pRow);
+        connect(pRadio, &QRadioButton::toggled, this, [this, type, pIcon, f_update](const bool on) {
+            if (not on) return;
+            _pConfig->nodesIcons = type;
+            pIcon->setEnabled(CtConst::NODE_ICON_TYPE_CUSTOM == _pConfig->nodesIcons);
+            f_update();
+        });
+    };
+    f_choice(CtConst::NODE_ICON_TYPE_CHERRY, _("Use Different Cherries per Level"), nullptr);
+    f_choice(CtConst::NODE_ICON_TYPE_CUSTOM, _("Use Selected Icon"), pIcon);
+    f_choice(CtConst::NODE_ICON_TYPE_NONE, _("No Icon"), nullptr);
+    connect(pIcon, &QPushButton::clicked, this, [this, pIcon, f_update]() {
+        std::vector<CtDialogs::CtChooseItem> items;
+        size_t selected{0u};
+        for (const int id : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+            if (id == _pConfig->defaultIconText) selected = items.size();
+            items.push_back({CtStockIcon::at(id), ""});
+        }
+        const auto chosen = CtDialogs::choose_item_dialog(*this, _("Select Node Icon"), items, selected, true/*as_grid*/);
+        if (not chosen) return;
+        _pConfig->defaultIconText = CtConst::NODE_CUSTOM_ICONS_ORDERED.at(*chosen);
+        pIcon->setIcon(CtIcons::icon(CtStockIcon::at(_pConfig->defaultIconText)));
+        f_update();
+    });
+    pPage->addStretch();
+}
+
+void CtPrefDlg::_font_row(QBoxLayout* pLayout, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse/*= nullptr*/)
+{
+    auto pRow = new QHBoxLayout;
+    auto pFamily = new QFontComboBox;
+    auto pSize = new QDoubleSpinBox;
+    pSize->setRange(4.0, 100.0);
+    pSize->setDecimals(1);
+    pSize->setSingleStep(1.0);
+    const auto f_show = [pFamily, pSize, &font]() {
+        const QSignalBlocker blockFamily{pFamily}, blockSize{pSize};
+        pFamily->setCurrentFont(QFont{CtFontUtil::get_font_family(font)});
+        pFamily->setEditText(CtFontUtil::get_font_family(font));
+        pSize->setValue(CtFontUtil::get_font_size_d(font));
+    };
+    f_show();
+    const auto f_changed = [this]() {
+        _for_each_window([](CtMainWin* pWin) {
+            pWin->update_theme();
+            pWin->get_tree_store().update_nodes_icon();
+        });
+    };
+    connect(pFamily, &QFontComboBox::currentFontChanged, this, [&font, f_changed](const QFont& chosen) {
+        font = CtFontUtil::get_font_str(chosen.family(), CtFontUtil::get_font_size_d(font));
+        f_changed();
+    });
+    connect(pSize, &QDoubleSpinBox::valueChanged, this, [&font, &resetSize, f_changed](const double size) {
+        font = CtFontUtil::get_font_str(CtFontUtil::get_font_family(font), size);
+        resetSize = static_cast<int>(std::round(size)); // 100% of the zoom
+        f_changed();
+    });
+    QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
+    connect(pReset, &QToolButton::clicked, this, [&font, &resetSize, defaultFont, f_show, f_changed]() {
+        font = defaultFont;
+        resetSize = CtFontUtil::get_font_size(font);
+        f_show();
+        f_changed();
+    });
+    if (pUse) {
+        auto pCheck = new QCheckBox{label};
+        pCheck->setChecked(*pUse);
+        pFamily->setEnabled(*pUse);
+        pSize->setEnabled(*pUse);
+        connect(pCheck, &QCheckBox::toggled, this, [pUse, pFamily, pSize, &font, &resetSize, f_changed](const bool on) {
+            *pUse = on;
+            resetSize = CtFontUtil::get_font_size(font);
+            pFamily->setEnabled(on);
+            pSize->setEnabled(on);
+            f_changed();
+        });
+        pRow->addWidget(pCheck);
+    }
+    else {
+        pRow->addWidget(new QLabel{label});
+    }
+    pRow->itemAt(0)->widget()->setMinimumWidth(120);
+    pRow->addWidget(pFamily, 1);
+    pRow->addWidget(pSize);
+    pRow->addWidget(pReset);
+    pLayout->addLayout(pRow);
+}
+
+void CtPrefDlg::_page_interface(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pFonts = _group(pPage, _("Fonts"));
+    _font_row(pFonts, _("Text"), _pConfig->rtFont, _pConfig->rtResetFontSize, CtConst::FONT_RT_DEFAULT);
+    _font_row(pFonts, _("Monospace"), _pConfig->monospaceFont, _pConfig->msResetFontSize, CtConst::FONT_MS_DEFAULT, &_pConfig->msDedicatedFont);
+    _font_row(pFonts, _("Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
+
+    QVBoxLayout* pToolbar = _group(pPage, _("Toolbar"));
+    _spin(pToolbar, _("Toolbar Icons Size"), "", _pConfig->toolbarIconSize, 2, 5, [this]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
+    });
+    pPage->addStretch();
+}
+
+void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pSaving = _group(pPage, _("Saving"));
+    auto pAutosaveRow = new QHBoxLayout;
+    const auto f_autosave = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->file_autosave_restart(); }); };
+    QCheckBox* pAutosave = _check(pAutosaveRow, _("Autosave Every"), _pConfig->autosaveOn, f_autosave);
+    QSpinBox* pAutosaveMinutes = _spin(pAutosaveRow, "", _("Minutes"), _pConfig->autosaveMinutes, 1, 1000, f_autosave);
+    pAutosaveMinutes->setEnabled(_pConfig->autosaveOn);
+    connect(pAutosave, &QCheckBox::toggled, pAutosaveMinutes, &QWidget::setEnabled);
+    pSaving->addLayout(pAutosaveRow);
+    _spin(pSaving, _("Lock Password Protected Areas After"), _("Minutes of Inactivity"), _pConfig->protectedAreaLockMinutes, 1, 1440, [this]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->get_protected_areas().timer_restart(); });
+    });
+
+    QCheckBox* pBackup = _check(pSaving, _("Create a Backup Copy Before Saving"), _pConfig->backupCopy);
+    auto pBackupBox = new QWidget;
+    auto pBackupLayout = new QVBoxLayout{pBackupBox};
+    pBackupLayout->setContentsMargins(22, 0, 0, 0);
+    pSaving->addWidget(pBackupBox);
+    pBackupBox->setEnabled(_pConfig->backupCopy);
+    connect(pBackup, &QCheckBox::toggled, pBackupBox, &QWidget::setEnabled);
+    _spin(pBackupLayout, _("Number of Backups to Keep"), "", _pConfig->backupNum, 1, 100);
+    auto pFolderRow = new QHBoxLayout;
+    auto pFolder = new QPushButton;
+    pFolder->setAutoDefault(false);
+    const auto f_show_folder = [this, pFolder]() {
+        pFolder->setText(_pConfig->customBackupDir.empty() ? QString{_("Select Folder")} : QString::fromStdString(_pConfig->customBackupDir));
+    };
+    f_show_folder();
+    pFolder->setEnabled(_pConfig->customBackupDirOn);
+    QCheckBox* pCustom = _check(pFolderRow, _("Custom Backup Directory"), _pConfig->customBackupDirOn);
+    connect(pCustom, &QCheckBox::toggled, pFolder, &QWidget::setEnabled);
+    connect(pFolder, &QPushButton::clicked, this, [this, f_show_folder]() {
+        const std::string folder = CtDialogs::folder_select_dialog(this, _pConfig->customBackupDir);
+        if (folder.empty()) return;
+        _pConfig->customBackupDir = folder;
+        f_show_folder();
+    });
+    pFolderRow->addWidget(pFolder, 1);
+    pBackupLayout->addLayout(pFolderRow);
+
+    QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
+    _check(pMisc, _("Reload Document From Last Session"), _pConfig->reloadDocLast);
+    _check(pMisc, _("Ask Before AI Agents Delete"), _pConfig->agentConfirmDeletions);
+    auto pLog = new QCheckBox{_("Enable Debug Log")};
+    pLog->setObjectName("debug_log");
+    const fs::path logCfg = fs::get_cherrytree_logcfg_filepath();
+    pLog->setChecked(fs::is_regular_file(logCfg));
+    pLog->setToolTip(CtString{str::format(_("The log is written in %s"), fs::get_cherrytree_configdir().string())});
+    connect(pLog, &QCheckBox::toggled, this, [this, logCfg](const bool on) {
+        if (on) fs::file_set_contents(logCfg.string(), "");
+        else (void)fs::remove(logCfg);
+        _need_restart("log");
+    });
+    pMisc->addWidget(pLog);
+
+    QVBoxLayout* pLanguageGroup = _group(pPage, _("Language"));
+    static const std::map<std::string, CtString> names {
+        {"ar",      _("Arabic")},
+        {"hy",      _("Armenian")},
+        {"bg",      _("Bulgarian")},
+        {"zh_CN",   _("Chinese Simplified")},
+        {"zh_TW",   _("Chinese Traditional")},
+        {"hr",      _("Croatian")},
+        {"cs",      _("Czech")},
+        {"nl",      _("Dutch")},
+        {"en",      _("English")},
+        {"fa",      _("Persian")},
+        {"fi",      _("Finnish")},
+        {"fr",      _("French")},
+        {"de",      _("German")},
+        {"el",      _("Greek")},
+        {"hi_IN",   _("Hindi India")},
+        {"hu",      _("Hungarian")},
+        {"it",      _("Italian")},
+        {"ja",      _("Japanese")},
+        {"kk_KZ",   _("Kazakh")},
+        {"kk_LA",   _("Kazakh (Latin)")},
+        {"ko",      _("Korean")},
+        {"lt",      _("Lithuanian")},
+        {"pl",      _("Polish")},
+        {"pt",      _("Portuguese")},
+        {"pt_BR",   _("Portuguese Brazil")},
+        {"ro",      _("Romanian")},
+        {"ru",      _("Russian")},
+        {"sk",      _("Slovak")},
+        {"sl",      _("Slovenian")},
+        {"es",      _("Spanish")},
+        {"sv",      _("Swedish")},
+        {"ta",      _("Tamil")},
+        {"tr",      _("Turkish")},
+        {"uk",      _("Ukrainian")},
+    };
+    auto pLanguage = new QComboBox;
+    pLanguage->setObjectName("language");
+    for (const char* code : CtConst::AVAILABLE_LANGS) {
+        const bool isDefault = std::string{CtConst::LANG_DEFAULT} == code;
+        const auto it = names.find(code);
+        pLanguage->addItem(isDefault ? QIcon{} : CtIcons::icon(std::string{"ct_"} + code),
+                           isDefault ? QString{_("System Default")} : it != names.end() ? QString{it->second} : QString{code},
+                           QString{code});
+    }
+    pLanguage->setCurrentIndex(pLanguage->findData(QString::fromStdString(CtMiscUtil::get_ct_language())));
+    connect(pLanguage, &QComboBox::currentIndexChanged, this, [this, pLanguage]() {
+        fs::file_set_contents(fs::get_cherrytree_langcfg_filepath().string(), pLanguage->currentData().toString().toStdString());
+        _need_restart("language");
+    });
+    pLanguageGroup->addWidget(pLanguage);
+    pPage->addStretch();
+}
+
+void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pTimeline = _group(pPage, _("Timeline"));
+    auto pOptions = new QWidget;
+    auto pLayout = new QVBoxLayout{pOptions};
+    pLayout->setContentsMargins(0, 0, 0, 0);
+    pOptions->setEnabled(_pConfig->timelineEnabled);
+    QCheckBox* pEnable = _check(pTimeline, _("Enable Timeline"), _pConfig->timelineEnabled, [this, pOptions]() {
+        pOptions->setEnabled(_pConfig->timelineEnabled);
+        _for_each_window([this](CtMainWin* pWin) {
+            pWin->show_hide_timeline_panel(_pConfig->timelinePanelVisible);
+            pWin->menu_rebuild_menubar();
+            pWin->menu_rebuild_toolbars();
+        });
+    });
+    pEnable->setObjectName("timeline_enabled");
+    pTimeline->addWidget(pOptions);
+    QSpinBox* pDays = _spin(pLayout, _("Retention (days of use)"), "", _pConfig->timelineMaxUseDays, 0, 365);
+    pDays->setToolTip(_("Entries are kept for this many days that Morello is actually used, not calendar days. 0 = unlimited."));
+    _spin(pLayout, _("Replay cycles"), "", _pConfig->timelineReplayCycles, 1, 10)
+        ->setToolTip(_("Number of times to cycle between before/after states when replaying a timeline entry."));
+    auto pColourRow = new QHBoxLayout;
+    pColourRow->addWidget(new QLabel{_("Highlight Color")});
+    pColourRow->addWidget(_colour_button(_pConfig->timelineHighlightColor, _("Highlight Color"), []() {}));
+    pColourRow->addStretch();
+    pLayout->addLayout(pColourRow);
+    _check(pLayout, _("Show Node Icons"), _pConfig->timelineShowIcons, [this]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->get_timeline_panel()->update_show_icons(); });
+    });
+    _check(pLayout, _("Show Visited Nodes"), _pConfig->timelineShowVisits)
+        ->setToolTip(_("Opening a node adds it to the timeline, so that the timeline lists the nodes visited as well as the ones changed."));
+    auto pClear = new QPushButton{CtIcons::icon("ct_clear"), _("Clear Timeline")};
+    pClear->setAutoDefault(false);
+    connect(pClear, &QPushButton::clicked, this, [this]() {
+        if (CtDialogs::question_dialog(_("Are you sure to clear the timeline?"), *this)) _for_each_window([](CtMainWin* pWin) { pWin->get_timeline_panel()->clear(); });
+    });
+    pLayout->addWidget(pClear, 0, Qt::AlignLeft);
+    pPage->addStretch();
 }

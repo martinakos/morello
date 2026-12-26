@@ -31,6 +31,7 @@
 #include <QMenuBar>
 #include <QToolBar>
 #include <QToolButton>
+#include <algorithm>
 #include <array>
 
 const std::string& CtMenuAction::get_shortcut(const CtConfig* pCtConfig) const
@@ -234,14 +235,16 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
     for_each_ui_item(uiList, [&](const std::string& item, const std::string* pSubItems){
         if (pSubItems) {
             const CtMenuAction* pTitle = find_action(item);
-            if (not pTitle or pTitle->run_action) return;
-            QMenu* pSubMenu = _new_submenu(pMenu, *pTitle);
+            if (pTitle and pTitle->run_action) return;
+            // without a title it is a submenu that the user made in the preferences
+            QMenu* pSubMenu = pTitle ? _new_submenu(pMenu, *pTitle) : new QMenu{escape_mnemonic(item), pMenu};
             if ("RecentDocsSubMenu" == item) {
                 _pRecentDocsMenu = pSubMenu;
             }
             else {
                 _fill_menu(pSubMenu, *pSubItems);
-                if (pSubMenu->isEmpty()) {
+                const auto actions = pSubMenu->actions();
+                if (std::all_of(actions.begin(), actions.end(), [](const QAction* pAction) { return pAction->isSeparator(); })) {
                     delete pSubMenu;
                     return;
                 }
@@ -299,6 +302,8 @@ std::vector<QToolBar*> CtMenu::build_toolbars(QWidget* pParent,
                                               const FillMenu& f_redo_menu,
                                               const FillMenu& f_recent_docs_menu)
 {
+    static constexpr std::array<int, 6> ICON_SIZES{16, 16, 16, 24, 32, 48}; // pixels for each toolbarIconSize
+    const int iconSize = ICON_SIZES.at(static_cast<size_t>(std::clamp(_pCtConfig->toolbarIconSize, 0, 5)));
     std::vector<QToolBar*> toolbars;
     auto f_new_toolbar = [&](){
         auto pToolBar = new QToolBar{_("Toolbar"), pParent};
@@ -306,6 +311,7 @@ std::vector<QToolBar*> CtMenu::build_toolbars(QWidget* pParent,
         pToolBar->setMovable(false);
         pToolBar->setFloatable(false);
         pToolBar->setContextMenuPolicy(Qt::PreventContextMenu);
+        pToolBar->setIconSize(QSize{iconSize, iconSize});
         toolbars.push_back(pToolBar);
         return pToolBar;
     };
@@ -313,6 +319,7 @@ std::vector<QToolBar*> CtMenu::build_toolbars(QWidget* pParent,
     auto f_add_with_menu = [&](QToolBar* pToolBar, QAction* pAction, const FillMenu& f_fill){
         auto pButton = new QToolButton{pToolBar};
         pButton->setDefaultAction(pAction);
+        pButton->setIconSize(pToolBar->iconSize());
         pButton->setPopupMode(QToolButton::MenuButtonPopup);
         pButton->setAutoRaise(true);
         pButton->setFocusPolicy(Qt::NoFocus);

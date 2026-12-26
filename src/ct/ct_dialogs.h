@@ -88,7 +88,8 @@ std::optional<size_t> choose_item_dialog(QWidget& parent,
 CtString emoji_dialog(QWidget& parent);
 
 enum class CtPickDlgState { SELECTED, CANCEL, REMOVE_COLOR };
-CtPickDlgState colour_pick_dialog(CtMainWin* pCtMainWin, const CtString& title, CtString& colour, const bool allow_remove_colour);
+CtPickDlgState colour_pick_dialog(CtMainWin* pCtMainWin, const CtString& title, CtString& colour, const bool allow_remove_colour,
+                                  QWidget* pParent = nullptr /*the main window*/);
 
 // Empty means cancelled
 CtString img_n_entry_dialog(QWidget& parent,
@@ -141,6 +142,19 @@ bool link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, CtLinkEntry
 std::string dialog_palette(CtMainWin* pCtMainWin);
 // The id of the chosen node, -1 when cancelled
 int64_t dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr);
+
+// ---- ct_dialogs_tags.cc
+
+void tags_window(CtMainWin* pCtMainWin);
+
+// ---- ct_dialogs_about.cc
+
+void dialog_about(QWidget& parent);
+// The Info dialog with lines of text to copy between the message and the message after
+void info_dialog_with_copy(const CtString& message,
+                           const std::vector<std::pair<CtString, CtString>>& entries,
+                           const CtString& messageAfter,
+                           QWidget& parent);
 
 // ---- ct_dialogs_find.cc
 

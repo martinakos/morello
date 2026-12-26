@@ -140,6 +140,10 @@ public:
     void menu_set_items_recent_documents() {}
     // The spelling was switched on or off, or has another language
     void spell_check_changed();
+    // The icons of the configuration are other ones
+    void icon_set_changed();
+    // All the preferences may be different
+    void preferences_changed();
     void menu_rebuild_menubar();
     void menu_rebuild_toolbars();
     void show_hide_toolbars(bool visible);
