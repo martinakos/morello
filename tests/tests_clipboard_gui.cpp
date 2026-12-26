@@ -138,6 +138,40 @@ TEST_F(ClipboardTest, WholePageToAnotherPage)
     EXPECT_EQ(whole, content());
 }
 
+TEST_F(ClipboardTest, ShortTextWithAnAccent)
+{
+    set_text("caf\xC3\xA9");
+    select(0, 4);
+    pWin->get_ct_actions()->copy_rich_text();
+    pWin->get_ct_actions()->paste_rich_text();
+    EXPECT_EQ("caf\xC3\xA9", text());
+}
+
+// What is pasted inside a formatted text takes that format, and keeps its own
+TEST_F(ClipboardTest, PasteInsideFormattedText)
+{
+    set_text("abcd xy");
+    const auto f_mark = [this](const int start, const int end, const char* property, const char* value) {
+        buffer()->apply_tag_by_name(buffer()->get_tag_table()->name_exist_or_create(property, value), buffer()->get_iter_at_offset(start), buffer()->get_iter_at_offset(end));
+    };
+    f_mark(0, 4, CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY);
+    f_mark(0, 4, CtConst::TAG_FOREGROUND, "#ff0000");
+    f_mark(5, 7, CtConst::TAG_FOREGROUND, "#0000ff");
+    select(5, 7);
+    pWin->get_ct_actions()->copy_rich_text();
+    const auto f_attributes = [this](const int offset) { return buffer()->get_iter_at_offset(offset).get_attributes(); };
+    buffer()->place_cursor(buffer()->get_iter_at_offset(2));
+    pWin->get_ct_actions()->paste_rich_text();
+    EXPECT_EQ("abxycd xy", text());
+    EXPECT_EQ(CtConst::TAG_PROP_VAL_HEAVY, f_attributes(2)[CtConst::TAG_WEIGHT]);
+    EXPECT_EQ("#0000ff", f_attributes(2)[CtConst::TAG_FOREGROUND]);
+    // At the end of the formatted text it keeps only its own
+    buffer()->place_cursor(buffer()->get_iter_at_offset(6));
+    pWin->get_ct_actions()->paste_rich_text();
+    EXPECT_EQ("abxycdxy xy", text());
+    EXPECT_EQ(0u, f_attributes(6).count(CtConst::TAG_WEIGHT));
+}
+
 TEST_F(ClipboardTest, OtherKindsOfContent)
 {
     CtClipboard clipboard{pWin};

@@ -99,7 +99,7 @@ private:
 
 // ─── DeleteNodeCommand ────────────────────────────────────────────────────────
 // Undo/redo deleting a node (and its subtree).
-// execute() removes the subtree from the model (observer syncs GTK).
+// execute() removes the subtree from the model (the observer updates the view).
 // undo() restores the snapshot with original node ids intact.
 class DeleteNodeCommand : public CtCommand {
 public:

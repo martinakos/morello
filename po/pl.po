@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.30.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:29+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: 2026-05-11 01:03+0200\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Polish\n"
@@ -1272,8 +1272,8 @@ msgstr "Nie znaleziono węzła o nazwie '%s'."
 
 #, c-format
 msgid ""
-"%s nodes of this document showed the page of another node. Morello has given "
-"each of them a copy of its own, and the file keeps them when it is saved."
+"Nodes that showed the page of another node: %s. Morello has given each of "
+"them a copy of its own, and the file keeps them when it is saved."
 msgstr ""
 
 #, c-format
@@ -2875,9 +2875,6 @@ msgstr ""
 msgid "Are you sure to clear the timeline?"
 msgstr ""
 
-msgid "Are you sure to Reset to Default?"
-msgstr "Jesteś pewien, że chcesz przywrócić ustawienia do wartości domyślnych?"
-
 msgid "Scalable Tags"
 msgstr "Skalowalne tagi"
 
@@ -3123,3 +3120,6 @@ msgstr ""
 
 msgid "Time"
 msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Jesteś pewien, że chcesz przywrócić ustawienia do wartości domyślnych?"

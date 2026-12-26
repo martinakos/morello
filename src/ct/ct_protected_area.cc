@@ -243,6 +243,8 @@ void CtProtectedAreas::clear()
     }
     _derivedKeys.clear();
     _records.clear();
+    _areaIdsToWrite.clear();
+    _sealedNodes.clear();
 }
 
 std::vector<int64_t> CtProtectedAreas::area_ids() const
@@ -441,6 +443,8 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
 
     _records[rootNodeId] = std::move(record);
     _derivedKeys[rootNodeId] = std::move(derivedKey);
+    _areaIdsToWrite.insert(rootNodeId);
+    _sealedNodes[rootNodeId] = _descendant_ids(rootIter);
     _pCtMainWin->get_tree_store().update_node_aux_icon(rootIter);
 
     // the descendants keep living in the tree while the area is unlocked, but
@@ -479,6 +483,8 @@ bool CtProtectedAreas::_reseal_from_tree(const int64_t nodeId, CtString& rError)
         return false;
     }
     itRecord->second.tsLastSave = std::time(nullptr);
+    _areaIdsToWrite.insert(nodeId);
+    _sealedNodes[nodeId] = _descendant_ids(rootIter);
     return true;
 }
 
@@ -493,7 +499,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     // Typing in progress ends here, while its node is still in the tree
     if (auto* pBridge = _pCtMainWin->get_command_bridge()) pBridge->endTextEditSession();
 
-    if (not _reseal_from_tree(nodeId, rError)) return false;
+    if (_has_changes(rootIter) and not _reseal_from_tree(nodeId, rError)) return false;
 
     // Undo must not be able to resurrect the plaintext of nodes that are about
     // to leave the tree, so every entry touching them goes off both stacks.
@@ -610,6 +616,7 @@ bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password,
         }
     }
     _derivedKeys[nodeId] = std::move(derivedKey);
+    _sealedNodes[nodeId] = _descendant_ids(rootIter);
     _pCtMainWin->get_tree_store().update_node_aux_icon(rootIter);
     // now that its nodes are in the tree, every entry an earlier version wrote on them
     // can be recognised
@@ -635,6 +642,7 @@ bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& passwo
         _derivedKeys.erase(itKey);
     }
     _records.erase(nodeId);
+    _areaIdsToWrite.erase(nodeId);
     // the blob must be deleted from the document as well, otherwise reopening
     // reads it back and the area returns from the dead
     _areaIdsToRemove.insert(nodeId);
@@ -654,20 +662,30 @@ bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& passwo
     return true;
 }
 
-std::vector<CtProtectedAreaRecord> CtProtectedAreas::records_for_save()
+std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(const bool all)
 {
-    std::vector<CtProtectedAreaRecord> records;
-    records.reserve(_records.size());
-    CtString error;
-    for (auto& recordPair : _records) {
-        // an unlocked area is re-sealed from what is currently in the tree; a
-        // locked one already holds the bytes that must be written
-        if (is_unlocked(recordPair.first) and not _reseal_from_tree(recordPair.first, error)) {
-            ctlog::error("!! {} node {}: {}", __FUNCTION__, recordPair.first, error.raw());
+    std::vector<const CtProtectedAreaRecord*> records;
+    for (const auto& [nodeId, record] : _records) {
+        // an unlocked area is sealed from what is in the tree; a locked one
+        // already holds the bytes that must be written
+        CtString error;
+        if (is_unlocked(nodeId) and _has_changes(_pCtMainWin->get_tree_store().get_node_from_node_id(nodeId)) and not _reseal_from_tree(nodeId, error)) {
+            throw std::runtime_error(error);
         }
-        records.push_back(recordPair.second);
+        if (all or 0u != _areaIdsToWrite.count(nodeId)) records.push_back(&record);
     }
     return records;
+}
+
+bool CtProtectedAreas::_has_changes(CtTreeIter rootIter) const
+{
+    if (not rootIter) return true;
+    const auto itSealed = _sealedNodes.find(rootIter.get_node_id());
+    const std::vector<int64_t> nodeIds = _descendant_ids(rootIter);
+    if (_sealedNodes.end() == itSealed or itSealed->second != nodeIds) return true;
+    const auto& pending = _pCtMainWin->get_ct_storage()->get_storage_sync_pending()->nodes_to_write_dict;
+    return 0u != pending.count(rootIter.get_node_id()) or
+           std::any_of(nodeIds.begin(), nodeIds.end(), [&pending](const int64_t nodeId) { return 0u != pending.count(nodeId); });
 }
 
 void CtProtectedAreas::timer_stop()
@@ -715,6 +733,8 @@ bool CtProtectedAreas::change_password(const int64_t nodeId, const std::string& 
     _derivedKeys[nodeId] = std::move(derivedKey);
     _records[nodeId].envelope = std::move(envelope);
     _records[nodeId].tsLastSave = std::time(nullptr);
+    _areaIdsToWrite.insert(nodeId);
+    _sealedNodes[nodeId] = _descendant_ids(rootIter);
     return true;
 }
 

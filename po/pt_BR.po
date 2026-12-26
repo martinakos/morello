@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree 0.30.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:29+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: 2026-05-11 11:25-0300\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -1275,8 +1275,8 @@ msgstr "Nenhum nó de nome '%s' encontrado."
 
 #, c-format
 msgid ""
-"%s nodes of this document showed the page of another node. Morello has given "
-"each of them a copy of its own, and the file keeps them when it is saved."
+"Nodes that showed the page of another node: %s. Morello has given each of "
+"them a copy of its own, and the file keeps them when it is saved."
 msgstr ""
 
 #, c-format
@@ -2881,9 +2881,6 @@ msgstr ""
 msgid "Are you sure to clear the timeline?"
 msgstr ""
 
-msgid "Are you sure to Reset to Default?"
-msgstr "Você realmente quer restaurar aos valores padrão?"
-
 msgid "Scalable Tags"
 msgstr "Etiquetas escaláveis"
 
@@ -3131,3 +3128,6 @@ msgstr ""
 
 msgid "Time"
 msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Você realmente quer restaurar aos valores padrão?"

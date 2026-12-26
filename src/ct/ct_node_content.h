@@ -7,7 +7,7 @@
  * as a structured model (text spans + widget descriptors) rather than raw XML.
  *
  * ARCHITECTURE:
- * - CtNodeContent: Flat offset-based content model matching GTK TextBuffer layout
+ * - CtNodeContent: Flat offset-based content model with the layout of CtTextBuffer
  * - CtTextSpan: Text runs with uniform formatting (bold, color, etc.)
  * - CtWidgetDesc: Lightweight widget descriptors (images, tables, codeboxes)
  *   - Includes complete widget data (tableData for tables, contentData for others)
@@ -72,7 +72,7 @@ class CtXmlElement;
 // Used in CtWidgetDesc::richTableData for rich tables.
 struct CtCellContent {
     std::vector<struct CtTextSpan> textSpans;
-    // Embedded widgets inside the cell (images, codeboxes) — populated in RT-5.
+    // Embedded widgets inside the cell (images, anchors, formulas, files).
     std::vector<struct CtWidgetDesc> embeddedWidgets;
 
     CtString getPlainText() const;
@@ -82,6 +82,9 @@ struct CtCellContent {
     bool operator==(const CtCellContent& other) const;
     bool operator!=(const CtCellContent& other) const { return !(*this == other); }
 
+    // The texts as they go to files, each one ending where an object is: cherrytree-docmodel
+    // leaves out an object that is in the middle of a text
+    std::vector<struct CtTextSpan> spansBetweenObjects() const;
     CtString toXml() const;
     static CtCellContent fromXml(const CtString& xml);
 };
@@ -111,7 +114,7 @@ struct CtTextSpan {
 };
 
 // Lightweight descriptor for embedded widgets (images, tables, codeboxes)
-// Stores properties but not the actual GTK widgets
+// Stores properties but not the actual widgets
 struct CtWidgetDesc {
     CtAnchWidgType type{CtAnchWidgType::None};
     std::map<std::string, std::string> properties;  // Type-specific properties

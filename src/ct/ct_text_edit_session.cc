@@ -257,7 +257,7 @@ std::vector<CtTextEditSession::TagChange> CtTextEditSession::drainAndCoalesceTag
     return result;
 }
 
-// Attributes that GTK gives to text inserted at pos: only those of a tag that is set
+// Attributes of the text inserted at pos: only those of a tag that is set
 // on both sides of pos. A tag that starts or ends exactly at pos does not include the text.
 static std::map<std::string, std::string> attributesForInsertAt(const CtTextIter& pos)
 {

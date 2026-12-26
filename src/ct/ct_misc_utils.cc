@@ -681,6 +681,14 @@ std::string CtStrUtil::get_internal_link_from_http_url(std::string link_url)
     else                                            return "webs http://" + link_url;
 }
 
+// UTF-8 text with characters outside of ASCII. Text in other encodings almost never has such
+// bytes in an order that is right for UTF-8. NUL is only in UTF-16 and UTF-32
+static bool is_utf8_beyond_ascii(const QByteArrayView data)
+{
+    if (std::none_of(data.begin(), data.end(), [](const char c) { return static_cast<unsigned char>(c) >= 0x80u; })) return false;
+    return not data.contains('\0') and QString::fromUtf8(data).toUtf8() == data;
+}
+
 std::string CtStrUtil::get_encoding(const char* const pData, const size_t dataLen)
 {
     auto g_str_has_prefix = [dataLen](const char* p, const char* prefix) { return dataLen >= strlen(prefix) and 0 == memcmp(p, prefix, strlen(prefix)); };
@@ -698,6 +706,7 @@ std::string CtStrUtil::get_encoding(const char* const pData, const size_t dataLe
     else if (g_str_has_prefix(pData,             "\x0E\xFE\xFF"))        { charset = "SCSU"; }
     else if (g_str_has_prefix(pData,             "\xFB\xEE\x28"))        { charset = "BOCU-1"; }
     else if (g_str_has_prefix(pData,             "\x84\x31\x95\x33"))    { charset = "GB-18030"; }
+    else if (is_utf8_beyond_ascii(QByteArrayView{pData, static_cast<qsizetype>(dataLen)})) { charset = "UTF-8"; } // uchardet can take it for another one
     else {
         // no BOM, try with uchardet
         uchardet_t handle = uchardet_new();

@@ -429,11 +429,11 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             for (const int64_t node_id : syncPending.nodes_to_rm_set) _remove_db_node_with_children(node_id);
             _sharedMasters.clear();
         }
-        // the encrypted areas, written whole on every save: an unlocked one is
-        // re-sealed from the tree, a locked one already holds its bytes
+        // the encrypted areas: all of them in a new file, otherwise the ones that changed
         if (whole_document) {
             for (const int64_t removedNodeId : areas.take_area_ids_to_remove()) remove_protected_area(removedNodeId);
-            for (const CtProtectedAreaRecord& record : areas.records_for_save()) write_protected_area(record);
+            for (const CtProtectedAreaRecord* const pRecord : areas.records_for_save(CtExporting::NONESAVE != export_type)) write_protected_area(*pRecord);
+            if (CtExporting::NONESAVE == export_type) areas.note_saved();
         }
         return true;
     }
@@ -920,6 +920,7 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
         const CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
         if (not pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name()));
         content = buildContentFromBuffer(pTextBuffer, start_offset, end_offset);
+        convertOldObjects(content); // the pages have none, and nothing may stop a document from being saved
     }
     // Always clear old objects: a "new" node may have stale DB rows.
     _exec_bind_int64(TABLE_CODEBOX_DELETE, node_id);

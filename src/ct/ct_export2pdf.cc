@@ -199,7 +199,9 @@ bool CtPageSetup::save(const QPageLayout& layout)
     file.set_double(PAGE_SETUP_GROUP, "margin_top", margins.top());
     file.set_double(PAGE_SETUP_GROUP, "margin_right", margins.right());
     file.set_double(PAGE_SETUP_GROUP, "margin_bottom", margins.bottom());
-    return file.save_to_file(fs::get_cherrytree_print_page_setup_cfg_filepath().string());
+    const fs::path filepath = fs::get_cherrytree_print_page_setup_cfg_filepath();
+    (void)fs::mkdir_with_parents(filepath.parent_path().string());
+    return file.save_to_file(filepath.string());
 }
 
 // ---- CtPrintText

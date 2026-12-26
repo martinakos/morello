@@ -45,6 +45,19 @@ TEST(MiscUtilsGroup, get_encoding)
     ASSERT_STREQ("UTF-16LE", _get_file_encoding(UT::testBomUtf16LEPath).c_str());
 }
 
+// uchardet takes some of these for WINDOWS-1250
+TEST(MiscUtilsGroup, Utf8TextStaysAsItIs)
+{
+    for (const char* const text : {"caf\xC3\xA9", "ital\xC3\xA9ic", "<root>ital\xC3\xA9ic</root>", "\xF0\x9F\x98\x80", "plain"}) {
+        std::string converted{text};
+        CtStrUtil::convert_if_not_utf8(converted, false/*sanitise*/);
+        EXPECT_EQ(text, converted);
+        CtString utf8_text;
+        ASSERT_TRUE(CtStrUtil::string_any_encoding_to_utf8(text, utf8_text));
+        EXPECT_EQ(text, utf8_text.raw());
+    }
+}
+
 TEST(MiscUtilsGroup, convert_if_not_utf8)
 {
     auto _get_file_converted = [](const std::string& inFilepath)->std::string{

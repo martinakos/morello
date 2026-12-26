@@ -531,6 +531,27 @@ TEST_F(ReadWrite, SqliteOpenSaveAsEditSave)
 }
 
 // The formats that cherrytree writes and this program does not open
+// Whatever way such an object finds into a page, it does not stop the document from being saved
+TEST_F(ReadWrite, CodeBoxInAPageIsSavedAsATable)
+{
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_node_from_node_name("e"));
+    CtWidgetDesc box{CtAnchWidgType::CodeBox, {{"frame_width", "300"}, {"frame_height", "50"}, {"width_in_pixels", "1"}, {"_content", "echo"}}};
+    box.contentData = "echo";
+    CtNodeContent content;
+    content.insertWidget(0, box);
+    pWin->text_change(pWin->get_text_view(), CtMainWin::TextChange::Paste, "x", [&]() { (void)insertContent(pWin->curr_buffer(), 0, content); });
+    const fs::path tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_CODEBOX") / "box.ctbx";
+    EXPECT_TRUE(pWin->file_save_as(tmpDoc));
+    CtMainWin* pWin2 = open_document(tmpDoc);
+    const std::vector<PlacedObject> objects = objects_of(pWin2->get_tree_store().get_node_from_node_name("e"));
+    ASSERT_FALSE(objects.empty());
+    EXPECT_EQ(CtAnchWidgType::TableRich, objects[0].desc.type);
+    EXPECT_EQ("echo", objects[0].desc.richTableData.at(0).at(0).textSpans.at(0).text.raw());
+    close_window(pWin2);
+    close_window(pWin);
+}
+
 TEST_F(ReadWrite, OtherFormatsAreRefusedWithAnExplanation)
 {
     for (const std::string& filepath : {UT::testCtdDocPath, UT::testCtxDocPath, UT::testCtzDocPath, UT::testRichTableDocPath, UT::testMultiFilePath}) {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:29+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: 2022-01-02 09:41+0530\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Hindi <fedora-trans-hi@redhat.com>\n"
@@ -1266,8 +1266,8 @@ msgstr "'%s' नाम का कोई नोड नहीं मिला।"
 
 #, c-format
 msgid ""
-"%s nodes of this document showed the page of another node. Morello has given "
-"each of them a copy of its own, and the file keeps them when it is saved."
+"Nodes that showed the page of another node: %s. Morello has given each of "
+"them a copy of its own, and the file keeps them when it is saved."
 msgstr ""
 
 #, c-format
@@ -2871,9 +2871,6 @@ msgstr ""
 msgid "Are you sure to clear the timeline?"
 msgstr ""
 
-msgid "Are you sure to Reset to Default?"
-msgstr "क्या आप निश्चित रूप से डिफ़ॉल्ट पर रीसेट करना चाहते हैं?"
-
 msgid "Scalable Tags"
 msgstr "स्केलेबल टैग"
 
@@ -3111,3 +3108,6 @@ msgstr ""
 
 msgid "Time"
 msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "क्या आप निश्चित रूप से डिफ़ॉल्ट पर रीसेट करना चाहते हैं?"

@@ -72,7 +72,7 @@ public:
     // True if the session captured any buffer insert/erase events.
     bool hasCapturedCommands() const { return !_capturedCommands.empty(); }
 
-    // A single apply_tag / remove_tag event captured from GTK buffer signals.
+    // A single apply_tag / remove_tag event captured from the signals of the buffer.
     struct TagChange {
         std::string tagName;
         int start{0};

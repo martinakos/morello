@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.26\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:29+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: 2023-07-16 20:44+0100\n"
 "Last-Translator: Wang Yu <krwy0330@gmail.com>\n"
 "Language-Team: Chinese (simplified)\n"
@@ -1266,8 +1266,8 @@ msgstr "未找到名为“%s”的节点"
 
 #, c-format
 msgid ""
-"%s nodes of this document showed the page of another node. Morello has given "
-"each of them a copy of its own, and the file keeps them when it is saved."
+"Nodes that showed the page of another node: %s. Morello has given each of "
+"them a copy of its own, and the file keeps them when it is saved."
 msgstr ""
 
 #, c-format
@@ -2869,9 +2869,6 @@ msgstr ""
 msgid "Are you sure to clear the timeline?"
 msgstr ""
 
-msgid "Are you sure to Reset to Default?"
-msgstr "您确定要重置为默认值吗？"
-
 msgid "Scalable Tags"
 msgstr "可伸缩标签"
 
@@ -3109,3 +3106,6 @@ msgstr ""
 
 msgid "Time"
 msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "您确定要重置为默认值吗？"

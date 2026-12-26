@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:29+0100\n"
+"POT-Creation-Date: 2026-12-26 13:32+0100\n"
 "PO-Revision-Date: 2024-09-22 09:09+0300\n"
 "Last-Translator: zygis <zygimantus@gmail.com>\n"
 "Language-Team: Lithuanian\n"
@@ -1275,8 +1275,8 @@ msgstr "Užrašas su pavadinimu '%s' nerastas."
 
 #, c-format
 msgid ""
-"%s nodes of this document showed the page of another node. Morello has given "
-"each of them a copy of its own, and the file keeps them when it is saved."
+"Nodes that showed the page of another node: %s. Morello has given each of "
+"them a copy of its own, and the file keeps them when it is saved."
 msgstr ""
 
 #, c-format
@@ -2887,9 +2887,6 @@ msgstr ""
 msgid "Are you sure to clear the timeline?"
 msgstr ""
 
-msgid "Are you sure to Reset to Default?"
-msgstr "Ar tikrai norite atkurti numatytuosius nustatymus?"
-
 msgid "Scalable Tags"
 msgstr "Keičiamo dydžio etiketės"
 
@@ -3133,3 +3130,6 @@ msgstr ""
 
 msgid "Time"
 msgstr ""
+
+msgid "Are you sure to Reset to Default?"
+msgstr "Ar tikrai norite atkurti numatytuosius nustatymus?"

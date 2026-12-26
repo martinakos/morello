@@ -23,6 +23,7 @@
 
 #include "ct_node_content.h"
 #include "ct_const.h"
+#include <set>
 #include <algorithm>
 #include <stdexcept>
 #include "ct_xml.h"
@@ -1166,10 +1167,32 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
     }
 }
 
+std::vector<CtTextSpan> CtCellContent::spansBetweenObjects() const
+{
+    std::set<int> objects;
+    for (const CtWidgetDesc& object : embeddedWidgets) objects.insert(object.getCharOffset());
+    std::vector<CtTextSpan> ret;
+    int position{0};
+    for (const CtTextSpan& span : textSpans) {
+        CtString text = span.text;
+        for (;;) {
+            while (objects.count(position)) ++position; // an object is one position
+            const auto next = objects.upper_bound(position);
+            const int left = static_cast<int>(text.length());
+            const int length = next == objects.end() ? left : std::min(left, *next - position);
+            ret.emplace_back(text.substr(0, static_cast<size_t>(length)), span.attributes);
+            position += length;
+            if (length == left) break;
+            text = text.substr(static_cast<size_t>(length));
+        }
+    }
+    return ret;
+}
+
 CtString CtCellContent::toXml() const
 {
     CtString xml;
-    for (const auto& span : textSpans) {
+    for (const auto& span : spansBetweenObjects()) {
         xml += "<rich_text";
         for (const auto& attr : span.attributes) {
             if (!attr.second.empty()) {

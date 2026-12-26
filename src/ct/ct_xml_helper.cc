@@ -110,7 +110,7 @@ void CtXmlHelper::rich_table_to_xml(CtXmlElement* pTable, const CtWidgetDesc& de
                 pCell->add_child("rich_text");
                 continue;
             }
-            for (const CtTextSpan& span : cell.textSpans) _span_to_xml(pCell, span);
+            for (const CtTextSpan& span : cell.spansBetweenObjects()) _span_to_xml(pCell, span);
             std::vector<int> offsets;
             for (const CtWidgetDesc& object : cell.embeddedWidgets) offsets.push_back(object.getCharOffset());
             std::vector<int*> pOffsets;

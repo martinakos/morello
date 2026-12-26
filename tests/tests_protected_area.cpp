@@ -1229,3 +1229,104 @@ TEST_F(ProtectedAreaLock, IconFollowsLockAndUnlock)
 
     close_window(pWin);
 }
+
+// ── an area is sealed again only when something in it changed ───────────────
+
+class ProtectedAreaSaves : public GuiTest
+{
+protected:
+    void SetUp() override
+    {
+        pWin = open_document(UT::testCtbDocPath);
+        tmpDoc = pWin->get_ct_tmp()->getHiddenDirPath("UT_PROTSAVES") / "saves.ctbx";
+        ASSERT_TRUE(pWin->file_save_as(tmpDoc));
+        const CtTreeIter root = node("b");
+        rootId = root.get_node_id();
+        ASSERT_TRUE(root.first_child());
+        childName = root.first_child().get_node_name();
+        CtString error;
+        ASSERT_TRUE(pWin->get_protected_areas().protect(root, "swordfish", error)) << error.raw();
+        ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
+    }
+    CtTreeIter node(const CtString& name) { return pWin->get_tree_store().get_node_from_node_name(name); }
+    // what is in the file
+    std::string mac() { return pWin->get_ct_storage()->get_storage_entity()->read_protected_areas().at(0).envelope.mac; }
+    void type(const CtTreeIter& treeIter, const char* text)
+    {
+        pWin->get_tree_view().set_cursor_safe(treeIter);
+        (void)pWin->curr_buffer()->insert(pWin->curr_buffer()->begin(), text);
+    }
+    // The names and texts of the area in a new window
+    std::string area_in_file(const fs::path& filepath)
+    {
+        CtMainWin* const pWin2 = open_document(filepath);
+        CtString error;
+        EXPECT_TRUE(pWin2->get_protected_areas().unlock(rootId, "swordfish", error)) << error.raw();
+        const CtTreeIter root = pWin2->get_tree_store().get_node_from_node_id(rootId);
+        std::string ret = root.get_node_text_buffer()->get_text().raw().substr(0, 6) + "|";
+        for (const int64_t nodeId : root.get_children_node_ids()) {
+            const CtTreeIter treeIter = pWin2->get_tree_store().get_node_from_node_id(nodeId);
+            ret += treeIter.get_node_name().raw() + ":" + treeIter.get_node_text_buffer()->get_text().raw().substr(0, 6) + "|";
+        }
+        close_window(pWin2);
+        return ret;
+    }
+    CtMainWin* pWin{nullptr};
+    fs::path   tmpDoc;
+    int64_t    rootId{0};
+    CtString   childName;
+};
+
+TEST_F(ProtectedAreaSaves, OnlyWhatChangedIsSealed)
+{
+    const std::string first = mac();
+    type(node("d"), "out");
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(first, mac()) << "a change outside of the area";
+
+    type(node(childName), "inside");
+    ASSERT_TRUE(pWin->file_save(false));
+    const std::string second = mac();
+    EXPECT_NE(first, second);
+    EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":inside")) << area_in_file(tmpDoc);
+
+    // undo is a change too
+    pWin->get_ct_actions()->requested_step_back();
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(std::string::npos, area_in_file(tmpDoc).find(":inside"));
+
+    // locked without changes: the bytes stay
+    const std::string third = mac();
+    CtString error;
+    ASSERT_TRUE(pWin->get_protected_areas().lock(rootId, error));
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(third, mac());
+    close_window(pWin);
+}
+
+TEST_F(ProtectedAreaSaves, LockedBeforeTheSave)
+{
+    type(node("b"), "secret");
+    CtString error;
+    ASSERT_TRUE(pWin->get_protected_areas().lock(rootId, error));
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(0u, area_in_file(tmpDoc).find("secret|"));
+    close_window(pWin);
+}
+
+TEST_F(ProtectedAreaSaves, DeletedPageAndAnExportBeforeTheSave)
+{
+    const int64_t childId = node(childName).get_node_id();
+    ASSERT_NE(std::string::npos, area_in_file(tmpDoc).find("|" + childName.raw() + ":"));
+    pWin->get_command_bridge()->pushNodeCommand(pWin->get_ct_actions()->node_delete_build_command(node(childName)));
+    pWin->update_window_save_needed(CtSaveNeededUpdType::book);
+    ASSERT_FALSE(pWin->get_tree_store().get_node_from_node_id(childId));
+    const fs::path copy = tmpDoc.parent_path() / "copy.ctbx";
+    CtString error;
+    const std::unique_ptr<CtStorageControl> pCopy{CtStorageControl::save_as(pWin, copy, error, CtExporting::ALL_TREE)};
+    ASSERT_TRUE(pCopy) << error.raw();
+    EXPECT_EQ(std::string::npos, area_in_file(copy).find("|" + childName.raw() + ":"));
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(std::string::npos, area_in_file(tmpDoc).find("|" + childName.raw() + ":")) << "the page is back";
+    close_window(pWin);
+}

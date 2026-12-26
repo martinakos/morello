@@ -20,6 +20,7 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_table_style.h"
 #include "ct_timeline_panel.h"
 #include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
@@ -578,6 +579,9 @@ bool CtTimelinePanel::_replay_text(const CtTimelineEntry& entry)
         }
     }
     replay.beforeContent = std::move(content);
+    // entries of cherrytree-docmodel can bring back a code box or a plain table
+    convertOldObjects(replay.beforeContent);
+    convertOldObjects(replay.afterContent);
     replay.kind = ReplayState::Kind::Text;
     replay.nodeId = entry.nodeId;
     replay.pBuffer = pBuffer;

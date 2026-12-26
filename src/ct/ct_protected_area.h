@@ -123,8 +123,11 @@ public:
     bool lock(const int64_t nodeId, CtString& rError);
     void lock_all();
 
-    // storage integration: re-seals the areas that are unlocked
-    std::vector<CtProtectedAreaRecord> records_for_save();
+    // storage integration: the areas to write to the document, all of them for a new file.
+    // Seals again the ones with changes. Throws when that fails
+    std::vector<const CtProtectedAreaRecord*> records_for_save(const bool all);
+    // the document has what records_for_save gave
+    void note_saved() { _areaIdsToWrite.clear(); }
     // Areas whose blob must be deleted from the document, because the protection
     // was removed or the record turned out to be stale. Cleared once consumed.
     std::vector<int64_t> take_area_ids_to_remove();
@@ -149,10 +152,14 @@ private:
     // the rows of the tree, the nav history, the bookmarks and the pending db state
     void _drop_descendants(CtTreeIter rootIter);
     bool _reseal_from_tree(const int64_t nodeId, CtString& rError);
+    // whether the nodes of an unlocked area changed since it was sealed
+    bool _has_changes(CtTreeIter rootIter) const;
 
     inline static bool _hitLockedArea{false};
 
     std::set<int64_t> _areaIdsToRemove;
+    std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved
+    std::map<int64_t, std::vector<int64_t>> _sealedNodes; // the nodes of an area when it was sealed or unlocked
 
     CtMainWin* const _pCtMainWin;
     QTimer _lockTimer;

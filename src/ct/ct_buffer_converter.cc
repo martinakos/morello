@@ -43,13 +43,18 @@ static std::map<std::string, std::string> common_attributes(const std::map<std::
     return common;
 }
 
+// The format that the characters on both sides of a place have, which what is inserted there takes too
+static std::map<std::string, std::string> attributes_around(const CtTextBufferPtr& buffer, const int offset)
+{
+    CtTextIter iter = buffer->get_iter_at_offset(offset);
+    const std::map<std::string, std::string> after = iter.get_attributes();
+    if (not iter.backward_char()) return {};
+    return common_attributes(iter.get_attributes(), after);
+}
+
 CtChildAnchorPtr insertObject(const CtTextBufferPtr& buffer, const CtTextIter& pos, const CtWidgetDesc& desc)
 {
-    std::map<std::string, std::string> before;
-    CtTextIter iter = buffer->get_iter_at_offset(pos.get_offset());
-    const std::map<std::string, std::string> after = iter.get_attributes();
-    if (iter.backward_char()) before = iter.get_attributes();
-    const std::map<std::string, std::string> attributes = object_attributes(desc, common_attributes(before, after));
+    const std::map<std::string, std::string> attributes = object_attributes(desc, attributes_around(buffer, pos.get_offset()));
     return buffer->create_child_anchor(pos, desc, &attributes);
 }
 
@@ -78,17 +83,21 @@ int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent
     QTextCursor batch{buffer->document()};
     batch.beginEditBlock();
     const auto& elements = content.getElements();
+    const std::map<std::string, std::string> around = attributes_around(buffer, offset);
     std::map<std::string, std::string> before;
     for (auto it = elements.begin(); it != elements.end(); ++it) {
         if (it->isTextSpan()) {
-            offset = buffer->insert_with_attributes(buffer->get_iter_at_offset(offset), it->textSpan.text, it->textSpan.attributes).get_offset();
+            std::map<std::string, std::string> attributes = it->textSpan.attributes;
+            attributes.insert(around.begin(), around.end()); // its own format comes first
+            offset = buffer->insert_with_attributes(buffer->get_iter_at_offset(offset), it->textSpan.text, attributes).get_offset();
             before = it->textSpan.attributes;
         }
         else if (it->isWidget()) {
             // An object is hidden, or part of a link, with the text around it
             const auto next = std::find_if(it, elements.end(), [](const CtContentElement& elem) { return elem.isTextSpan(); });
-            const std::map<std::string, std::string> attributes = object_attributes(it->widget,
-                next == elements.end() ? std::map<std::string, std::string>{} : common_attributes(before, next->textSpan.attributes));
+            std::map<std::string, std::string> attributes = next == elements.end() ? std::map<std::string, std::string>{} : common_attributes(before, next->textSpan.attributes);
+            attributes.insert(around.begin(), around.end());
+            attributes = object_attributes(it->widget, attributes);
             (void)buffer->create_child_anchor(buffer->get_iter_at_offset(offset), it->widget, &attributes);
             ++offset;
         }

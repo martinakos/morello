@@ -10,7 +10,7 @@
  * - RemoveFormatCommand: Minimal memory footprint
  * - CtTextEditSession: Batches rapid keystrokes into CompoundCommand of deltas;
  *   also captures tag-apply/remove signals for the format-change path
- * - Signal-based capture: GTK buffer changes captured in real-time during sessions
+ * - Signal-based capture: changes of the buffer are captured in real-time during sessions
  *
  * STRUCTURED SNAPSHOT COMMANDS (used by paste path):
  * - TextEditCommand: CtNodeContent before/after snapshot (paste and widget fallback)

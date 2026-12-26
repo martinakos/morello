@@ -35,7 +35,7 @@
 // Forward declarations
 class CtDocumentObserver;
 
-// Plain-data node properties — no GTK pointers, safe to copy for undo/redo
+// Plain-data node properties — no user interface, safe to copy for undo/redo
 struct CtNodeProps {
     CtString name;
     CtString tags;
@@ -70,7 +70,7 @@ struct SubtreeSnapshot {
 };
 
 // Represents a single node's properties and content
-// This is the model representation - no GTK dependencies
+// This is the model representation - no user interface
 class CtNodeModel {
 public:
     CtNodeModel(int64_t nodeId);
@@ -222,7 +222,7 @@ public:
 };
 
 // The document model - represents the entire document tree
-// This is separate from GTK views and can be tested independently
+// This is separate from the views and can be tested independently
 class CtDocumentModel {
 public:
     CtDocumentModel();

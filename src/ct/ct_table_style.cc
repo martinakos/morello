@@ -369,7 +369,8 @@ bool convertOldObjects(CtNodeContent& content)
     std::vector<std::pair<int, CtWidgetDesc>> converted;
     int position{0};
     for (const CtContentElement& elem : content.getElements()) {
-        if (elem.isWidget()) {
+        const CtAnchWidgType type = elem.isWidget() ? elem.widget.type : CtAnchWidgType::None;
+        if (CtAnchWidgType::CodeBox == type or CtAnchWidgType::TableHeavy == type or CtAnchWidgType::TableLight == type or CtAnchWidgType::TableRich == type) {
             CtWidgetDesc desc = convertedToRichTable(elem.widget);
             if (not (desc == elem.widget)) converted.emplace_back(position, std::move(desc));
         }

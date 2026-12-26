@@ -119,6 +119,30 @@ TEST(OffsetsTest, ObjectInACell)
     EXPECT_EQ(5, back.richTableData[0][0].embeddedWidgets[0].getCharOffset());
 }
 
+TEST(OffsetsTest, TextOfACellEndsAtEachObject)
+{
+    const CtWidgetDesc image = all_objects().front();
+    CtCellContent cell;
+    cell.textSpans.emplace_back("a" + EMOJI + "bc", std::map<std::string, std::string>{{"weight", "heavy"}});
+    cell.textSpans.emplace_back("d");
+    // an object at the start, two after the emoji, and one at the end
+    for (const int position : {0, 4, 5, 9}) {
+        cell.embeddedWidgets.push_back(image);
+        cell.embeddedWidgets.back().setProperty("char_offset", std::to_string(position));
+    }
+    const std::vector<CtTextSpan> spans = cell.spansBetweenObjects();
+    ASSERT_EQ(3u, spans.size());
+    EXPECT_EQ("a" + EMOJI, spans[0].text);
+    EXPECT_EQ("bc", spans[1].text);
+    EXPECT_EQ(cell.textSpans[0].attributes, spans[1].attributes);
+    EXPECT_EQ("d", spans[2].text);
+    const CtCellContent back = CtCellContent::fromXml(cell.toXml());
+    EXPECT_EQ(cell.getPlainText(), back.getPlainText());
+    ASSERT_EQ(4u, back.embeddedWidgets.size());
+    EXPECT_EQ(5, back.embeddedWidgets[2].getCharOffset());
+    EXPECT_EQ(9, back.embeddedWidgets[3].getCharOffset());
+}
+
 class OffsetsCommandTest : public ::testing::Test
 {
 protected:
