@@ -272,3 +272,56 @@ TEST(TextBufferTest, BigPage)
     RecordProperty("milliseconds", static_cast<int>(ms));
     EXPECT_LT(ms, 5000);
 }
+
+// Undo changes only what is different. The result is the one of building the whole page
+TEST(TextBufferTest, UpdateOnlyWhatIsDifferent)
+{
+    const std::map<std::string, std::string> bold{{"weight", "heavy"}}, red{{"foreground", "#ff0000"}}, both{{"foreground", "#ff0000"}, {"weight", "heavy"}}, right{{"justification", "right"}};
+    const auto f_anchor = [](const char* name) { return CtWidgetDesc{CtAnchWidgType::ImageAnchor, {{"anchor", name}, {"justification", "left"}}}; };
+    std::vector<CtNodeContent> pages(1);
+    const auto f_page = [&pages](const std::vector<std::pair<const char*, std::map<std::string, std::string>>>& texts, const CtWidgetDesc& object, const size_t place) {
+        CtNodeContent page;
+        for (size_t i = 0; i < texts.size(); ++i) {
+            if (place == i) page.append(object);
+            page.append(CtString{texts[i].first}, texts[i].second);
+        }
+        pages.push_back(page);
+    };
+    const std::map<std::string, std::string> none;
+    f_page({{"one two\nthree\n", none}}, f_anchor("a"), 9);
+    f_page({{"one two\nthree\n", none}}, f_anchor("a"), 0);
+    f_page({{"one ", none}, {"two", bold}, {"\nthree\n", none}}, f_anchor("a"), 2);
+    f_page({{"one ", bold}, {"plain", none}, {"two\nthree\n", bold}}, f_anchor("a"), 9); // no format between two bold ones
+    f_page({{"one ", bold}, {"two\n", both}, {"three\n", bold}}, f_anchor("b"), 1);
+    f_page({{"one ", bold}, {"two\n", both}, {"three\n", bold}}, f_anchor("c"), 1);
+    f_page({{"\xF0\x9F\x98\x80\xF0\x9F\x98\x81", red}}, f_anchor("a"), 9);
+    f_page({{"\xF0\x9F\x98\x81\xF0\x9F\x98\x81", red}}, f_anchor("a"), 9); // the first half of the emoji is the same
+    f_page({{"\xF0\x9F\x98\x81\xF0\x9F\x98\x80", red}, {"\n\n", right}, {"end", none}}, f_anchor("a"), 2);
+    f_page({{"aaaa", none}}, f_anchor("a"), 9);
+    f_page({{"aa", none}}, f_anchor("a"), 9);
+    for (const CtNodeContent& from : pages) {
+        for (const CtNodeContent& to : pages) {
+            const CtTextBufferPtr pBuffer = CtTextBuffer::create(), pWhole = CtTextBuffer::create();
+            buildBufferFromContent(from, pBuffer);
+            buildBufferFromContent(to, pWhole);
+            updateBufferFromContent(buildContentFromBuffer(pBuffer), to, pBuffer);
+            EXPECT_EQ(buildContentFromBuffer(pWhole), buildContentFromBuffer(pBuffer)) << from.toXml() << " -> " << to.toXml();
+        }
+    }
+
+    // the objects that are the same stay
+    const CtTextBufferPtr pBuffer = CtTextBuffer::create();
+    buildBufferFromContent(pages[3], pBuffer);
+    const std::vector<CtChildAnchorPtr> before = pBuffer->get_child_anchors();
+    ASSERT_EQ(1u, before.size());
+    CtNodeContent changed = pages[3];
+    changed.insertText(0, "new ", bold);
+    updateBufferFromContent(buildContentFromBuffer(pBuffer), changed, pBuffer);
+    EXPECT_EQ(before, pBuffer->get_child_anchors());
+    changed.insertText(static_cast<int>(changed.length()), "end", {});
+    updateBufferFromContent(buildContentFromBuffer(pBuffer), changed, pBuffer);
+    EXPECT_EQ(before, pBuffer->get_child_anchors());
+    changed.deleteRange(0, 4);
+    updateBufferFromContent(buildContentFromBuffer(pBuffer), changed, pBuffer);
+    EXPECT_EQ(before, pBuffer->get_child_anchors());
+}

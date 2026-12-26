@@ -167,16 +167,6 @@ std::optional<CtWidgetDesc> table_from_xml(const CtString& xml, std::string& ori
     return std::nullopt;
 }
 
-void append(CtNodeContent& content, const CtString& text, const std::map<std::string, std::string>& attributes = {})
-{
-    if (not text.empty()) content.insertText(static_cast<int>(content.length()), text, attributes);
-}
-
-void append(CtNodeContent& content, const CtWidgetDesc& desc)
-{
-    content.insertWidget(static_cast<int>(content.length()), desc);
-}
-
 } // namespace
 
 // ---- Copy
@@ -261,7 +251,7 @@ void CtClipboard::plain_text_to_clipboard(const CtString& text)
 void CtClipboard::node_link_to_clipboard(const CtTreeIter& node)
 {
     CtNodeContent content;
-    append(content, node.get_node_name(), {{CtConst::TAG_LINK, "node " + std::to_string(node.get_node_id())}});
+    content.append(node.get_node_name(), {{CtConst::TAG_LINK, "node " + std::to_string(node.get_node_id())}});
     auto pMime = new QMimeData;
     pMime->setData(CtConst::TARGET_CTD_RICH_TEXT, to_bytes(CtStorageXmlHelper::clip_to_xml(content)));
     pMime->setText(CtString{_pCtMainWin->get_ct_storage()->get_file_path().string()} + " - " +
@@ -272,7 +262,7 @@ void CtClipboard::node_link_to_clipboard(const CtTreeIter& node)
 void CtClipboard::anchor_link_to_clipboard(const CtTreeIter& node, const CtString& anchor_name)
 {
     CtNodeContent content;
-    append(content, anchor_name, {{CtConst::TAG_LINK, "node " + std::to_string(node.get_node_id()) + " " + anchor_name.raw()}});
+    content.append(anchor_name, {{CtConst::TAG_LINK, "node " + std::to_string(node.get_node_id()) + " " + anchor_name.raw()}});
     auto pMime = new QMimeData;
     pMime->setData(CtConst::TARGET_CTD_RICH_TEXT, to_bytes(CtStorageXmlHelper::clip_to_xml(content)));
     pMime->setText(CtString{_pCtMainWin->get_ct_storage()->get_file_path().string()} + " - " +
@@ -303,7 +293,7 @@ void CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const boo
     for (const CtContentElement& element : pasted->getElements()) {
         if (element.isTextSpan()) {
             if (not element.textSpan.attributes.empty()) plain = false;
-            append(content, element.textSpan.text, element.textSpan.attributes);
+            content.append(element.textSpan.text, element.textSpan.attributes);
             continue;
         }
         plain = false;
@@ -318,7 +308,7 @@ void CtClipboard::paste_mime(CtTextView& view, const QMimeData* pMime, const boo
         else {
             desc.setProperty(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
         }
-        append(content, desc);
+        content.append(desc);
     }
     if (0u == content.length()) {
         if (table_left_out) CtDialogs::info_dialog(_("Inserting a Table inside a Rich Table Cell is not supported."), *_pCtMainWin);
@@ -353,7 +343,7 @@ std::optional<CtNodeContent> CtClipboard::_content_from_mime(const QMimeData* pM
         std::string orientation;
         if (const std::optional<CtWidgetDesc> table = table_from_xml(from_bytes(pMime->data(CtConst::TARGET_CTD_TABLE)), orientation)) {
             CtNodeContent content;
-            append(content, *table);
+            content.append(*table);
             return content;
         }
     }
@@ -390,7 +380,7 @@ std::optional<CtNodeContent> CtClipboard::_content_from_mime(const QMimeData* pM
             desc.setProperty("display_height", std::to_string(std::max(1, qRound(pixbuf->get_height() / scale))));
         }
         CtNodeContent content;
-        append(content, desc);
+        content.append(desc);
         return content;
     }
     return pMime->hasText() ? f_text(true/*with_links*/) : std::nullopt;
@@ -399,7 +389,7 @@ std::optional<CtNodeContent> CtClipboard::_content_from_mime(const QMimeData* pM
 CtNodeContent CtClipboard::_content_from_text(const CtString& text, const bool with_links)
 {
     CtNodeContent content;
-    append(content, text);
+    content.append(text);
     if (not with_links) return content;
     const auto web_links = CtStrUtil::get_web_links_offsets(text);
     for (const auto& [start, end] : web_links) {
@@ -421,33 +411,33 @@ CtNodeContent CtClipboard::_content_from_uris(const std::vector<CtString>& uris)
     CtNodeContent content;
     bool needs_newline{false};
     const auto f_newline = [&]() {
-        if (needs_newline) append(content, CtConst::CHAR_NEWLINE);
+        if (needs_newline) content.append(CtConst::CHAR_NEWLINE);
         needs_newline = true;
     };
     for (const CtString& uri : uris) {
         if (uri.empty()) continue;
         if (str::startswith_any(uri, CtConst::WEB_LINK_STARTERS)) {
             f_newline();
-            append(content, uri, {{CtConst::TAG_LINK, "webs " + uri.raw()}});
+            content.append(uri, {{CtConst::TAG_LINK, "webs " + uri.raw()}});
             continue;
         }
         const std::string file_path = uri;
         if (fs::is_file_image(file_path)) {
             if (const CtPixbufPtr pixbuf = CtPixbuf::create_from_file(file_path)) {
-                append(content, CtImagePng::make_desc(pixbuf));
-                append(content, str::repeat(CtConst::CHAR_SPACE, 3));
+                content.append(CtImagePng::make_desc(pixbuf));
+                content.append(str::repeat(CtConst::CHAR_SPACE, 3));
                 needs_newline = true;
                 continue;
             }
         }
         if (fs::is_directory(file_path)) {
             f_newline();
-            append(content, uri, {{CtConst::TAG_LINK, "fold " + CtBase64::encode(file_path)}});
+            content.append(uri, {{CtConst::TAG_LINK, "fold " + CtBase64::encode(file_path)}});
         }
         else if (fs::is_regular_file(file_path)) {
             if (const std::optional<CtWidgetDesc> desc = _pCtMainWin->get_ct_actions()->embfile_desc_from_path(file_path)) {
                 f_newline();
-                append(content, *desc);
+                content.append(*desc);
             }
         }
         else {

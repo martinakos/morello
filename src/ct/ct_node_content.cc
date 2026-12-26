@@ -218,6 +218,25 @@ CtNodeContent::ElementAtOffset CtNodeContent::getElementAtOffset(int offset) con
     return ElementAtOffset();
 }
 
+void CtNodeContent::append(const CtString& text, const std::map<std::string, std::string>& attributes)
+{
+    if (text.empty()) return;
+    if (not _elements.empty() and _elements.back().isTextSpan() and _spansHaveSameAttributes(_elements.back().textSpan, CtTextSpan("", attributes))) {
+        _elements.back().textSpan.text += text;
+    }
+    else {
+        _elements.push_back(CtContentElement(CtTextSpan(text, attributes)));
+    }
+}
+
+void CtNodeContent::append(const CtNodeContent& other)
+{
+    for (const CtContentElement& element : other._elements) {
+        if (element.isTextSpan()) append(element.textSpan.text, element.textSpan.attributes);
+        else append(element.widget);
+    }
+}
+
 // Insert text at offset
 int CtNodeContent::insertText(int offset, const CtString& text, const std::map<std::string, std::string>& attributes)
 {
@@ -240,17 +259,7 @@ int CtNodeContent::insertText(int offset, const CtString& text, const std::map<s
     }
 
     if (location.elementIndex >= _elements.size()) {
-        // Inserting at end
-        if (!_elements.empty()) {
-            auto& lastElem = _elements.back();
-            if (lastElem.isTextSpan() && _spansHaveSameAttributes(lastElem.textSpan, CtTextSpan("", attributes))) {
-                // Append to last span
-                lastElem.textSpan.text += text;
-                return offset + static_cast<int>(text.length());
-            }
-        }
-        // Add new span at end
-        _elements.push_back(CtContentElement(CtTextSpan(text, attributes)));
+        append(text, attributes);
         return offset + static_cast<int>(text.length());
     }
 
@@ -1004,7 +1013,7 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
                 }
 
                 // Insert text span into content
-                content.insertText(content.length(), text, attributes);
+                content.append(text, attributes);
             }
             else if (nodeName == "encoded_png" || nodeName == "codebox" ||
                      nodeName == "table") {

@@ -514,8 +514,8 @@ bool CtActions::_find_replace_last(const CtFinder& finder)
         else if (after != before) {
             CtNodeContent part;
             for (const CtContentElement& element : after.extractRange(one[0].start, one[0].end - one[0].start).elements) {
-                if (element.isTextSpan()) part.insertText(static_cast<int>(part.length()), element.textSpan.text, element.textSpan.attributes);
-                else part.insertWidget(static_cast<int>(part.length()), element.widget);
+                if (element.isTextSpan()) part.append(element.textSpan.text, element.textSpan.attributes);
+                else part.append(element.widget);
             }
             _text_replace("Replace", match.start, match.end, part);
             _active_view().set_selection_at_offset_n_delta(one[0].start, one[0].end - one[0].start);

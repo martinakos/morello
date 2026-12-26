@@ -89,7 +89,7 @@ bool operator<(const CtFindMatch& a, const CtFindMatch& b)
 CtNodeContent content_from_cell(const CtCellContent& cell)
 {
     CtNodeContent content;
-    for (const CtTextSpan& span : cell.textSpans) content.insertText(static_cast<int>(content.length()), span.text, span.attributes);
+    for (const CtTextSpan& span : cell.textSpans) content.append(span.text, span.attributes);
     std::vector<CtWidgetDesc> objects = cell.embeddedWidgets;
     std::stable_sort(objects.begin(), objects.end(), [](const CtWidgetDesc& a, const CtWidgetDesc& b) { return a.getCharOffset() < b.getCharOffset(); });
     for (const CtWidgetDesc& desc : objects) content.insertWidget(std::max(0, desc.getCharOffset()), desc);

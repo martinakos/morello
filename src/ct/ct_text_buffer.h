@@ -329,6 +329,8 @@ public:
     CtTextIter insert(const CtTextIter& pos, const CtString& text);
     CtTextIter insert(const CtTextIter& pos, const char32_t c) { return insert(pos, CtString(1u, c)); }
     CtTextIter insert_with_tags_by_name(const CtTextIter& pos, const CtString& text, const std::vector<CtString>& tag_names);
+    // Only with these, whatever the text around it has
+    CtTextIter insert_with_only_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes);
     CtTextIter insert_with_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes);
     CtTextIter insert_at_cursor(const CtString& text);
     CtTextIter erase(const CtTextIter& start, const CtTextIter& end);

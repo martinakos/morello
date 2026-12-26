@@ -71,11 +71,11 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
         {
             CtTreeStore& ctTreeStore = pCtMainWin->get_tree_store();
             std::vector<std::string> bookmarkedIds;
-            std::vector<int64_t> nodeIds = rootIter.get_children_node_ids();
-            nodeIds.insert(nodeIds.begin(), rootIter.get_node_id());
-            for (const int64_t nodeId : nodeIds) {
+            const auto f_add = [&](const int64_t nodeId) {
                 if (ctTreeStore.is_node_bookmarked(nodeId)) bookmarkedIds.push_back(std::to_string(nodeId));
-            }
+            };
+            f_add(rootIter.get_node_id());
+            for (const int64_t nodeId : rootIter.get_children_node_ids()) f_add(nodeId);
             if (not bookmarkedIds.empty()) {
                 pRootElement->set_attribute("bookmarks", str::join(bookmarkedIds, ","));
             }

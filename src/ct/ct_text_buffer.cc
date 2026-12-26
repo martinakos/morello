@@ -842,6 +842,11 @@ CtTextIter CtTextBuffer::insert_with_attributes(const CtTextIter& pos, const CtS
     return names.empty() ? insert(pos, text) : insert_with_tags_by_name(pos, text, names);
 }
 
+CtTextIter CtTextBuffer::insert_with_only_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes)
+{
+    return _insert(pos, text, _pTagTable->set_of(attributes));
+}
+
 CtTextIter CtTextBuffer::insert_at_cursor(const CtString& text)
 {
     return insert(_pMarkInsert->get_iter(), text);

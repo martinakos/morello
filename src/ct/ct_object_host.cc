@@ -245,9 +245,8 @@ void change_object(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc)
     else pAnchor->desc = desc;
 }
 
-bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& content)
+bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& current, const CtNodeContent& content)
 {
-    const CtNodeContent current = buildContentFromBuffer(pBuffer);
     const auto& oldElements = current.getElements();
     const auto& newElements = content.getElements();
     if (oldElements.size() != newElements.size()) return false;
@@ -261,10 +260,8 @@ bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& co
             if (not (oldElem.textSpan == newElem.textSpan)) return false;
         }
         else {
-            CtWidgetDesc desc = newElem.widget;
-            desc.setProperty("char_offset", std::to_string(offset));
-            if (oldElem.widget.type != desc.type or oldElem.widget.getJustification() != desc.getJustification()) return false;
-            if (not (oldElem.widget == desc)) changes.emplace_back(offset, &newElem.widget);
+            if (oldElem.widget.type != newElem.widget.type or oldElem.widget.getJustification() != newElem.widget.getJustification()) return false;
+            if (not isSameObject(oldElem.widget, newElem.widget)) changes.emplace_back(offset, &newElem.widget);
         }
         offset += static_cast<int>(newElem.length());
     }

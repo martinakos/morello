@@ -267,6 +267,11 @@ public:
     // Returns the end offset after insertion
     int insertText(int offset, const CtString& text, const std::map<std::string, std::string>& attributes);
 
+    // The same at the end, without having to count the characters before it
+    void append(const CtString& text, const std::map<std::string, std::string>& attributes = {});
+    void append(const CtWidgetDesc& widget) { _elements.emplace_back(widget); }
+    void append(const CtNodeContent& other);
+
     // Delete range [start, start+length)
     // Returns deleted content for undo
     CtDeletedContent deleteRange(int start, int length);

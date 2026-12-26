@@ -32,6 +32,12 @@ CtNodeContent buildContentFromBuffer(const CtTextBufferPtr& buffer, int start = 
 // Replaces what is in the buffer
 void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr& buffer);
 
+// The same result, but only what is different in the buffer changes: the widgets of the other objects
+// stay. current is what the buffer has now
+void updateBufferFromContent(const CtNodeContent& current, const CtNodeContent& content, const CtTextBufferPtr& buffer);
+// Whether two objects are equal, wherever they are
+bool isSameObject(const CtWidgetDesc& a, const CtWidgetDesc& b);
+
 // The same for a cell of a table
 CtCellContent buildCellFromBuffer(const CtTextBufferPtr& buffer);
 void buildBufferFromCell(const CtCellContent& cell, const CtTextBufferPtr& buffer);

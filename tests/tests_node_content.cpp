@@ -564,3 +564,27 @@ TEST(CtNodeContentTest, TableCellLookupByPositionAfterInsertBefore)
     EXPECT_EQ(CtString("changed"), nc.getWidgetDescAt(6).tableData[1][0]);
     EXPECT_FALSE(nc.setWidgetTableCell(6, 5, 0, "out of range"));
 }
+
+TEST(CtNodeContentTest, AppendIsTheSameAsInsertAtTheEnd)
+{
+    const CtWidgetDesc anchor{CtAnchWidgType::ImageAnchor, {{"anchor", "a"}}};
+    const std::map<std::string, std::string> bold{{"weight", "heavy"}};
+    CtNodeContent appended, inserted;
+    const auto f_text = [&](const CtString& text, const std::map<std::string, std::string>& attributes) {
+        appended.append(text, attributes);
+        inserted.insertText(static_cast<int>(inserted.length()), text, attributes);
+    };
+    f_text("one", {});
+    f_text(" two", {});
+    f_text("", bold);
+    f_text("three", bold);
+    appended.append(anchor);
+    inserted.insertWidget(static_cast<int>(inserted.length()), anchor);
+    f_text("four", bold);
+    EXPECT_EQ(4u, appended.getElements().size());
+    EXPECT_EQ(inserted, appended);
+    CtNodeContent twice = appended;
+    twice.append(appended);
+    EXPECT_EQ(2u * appended.length(), twice.length());
+    EXPECT_EQ(appended.getText() + appended.getText(), twice.getText());
+}

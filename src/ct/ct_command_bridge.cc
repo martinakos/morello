@@ -1325,7 +1325,8 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
     auto on_scope_exit = scope_guard([&](void*) { win.user_active() = prevUserActive; });
 
     // The widgets that did not change stay, and also the cells of a table that did
-    if (update_only_objects(buf, content)) {
+    const CtNodeContent current = buildContentFromBuffer(buf);
+    if (update_only_objects(buf, current, content)) {
         buf->set_modified(true);
         return;
     }
@@ -1335,7 +1336,7 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
         win.get_text_view().setFocus();
     }
     try {
-        buildBufferFromContent(content, buf);
+        updateBufferFromContent(current, content, buf);
     } catch (const std::exception& e) {
         ctlog::error("BridgeObserver::buildBufferForNode: node {}: {}", nodeId, e.what());
         buf->set_text("(Content reconstruction failed due to corrupt data)");

@@ -86,7 +86,7 @@ CtString CtStorageXmlHelper::clip_to_xml(const CtNodeContent& content)
     };
     for (const CtContentElement& element : content.getElements()) {
         if (element.isTextSpan()) {
-            text.insertText(static_cast<int>(text.length()), element.textSpan.text, element.textSpan.attributes);
+            text.append(element.textSpan.text, element.textSpan.attributes);
             continue;
         }
         f_flush();
@@ -114,11 +114,7 @@ CtNodeContent CtStorageXmlHelper::clip_from_xml(const CtString& xml)
             auto pCopy = static_cast<CtXmlElement*>(doc.create_root_node("node")->import_node(pElement));
             if (not pCopy->get_attribute_value("char_offset").empty()) pCopy->set_attribute("char_offset", "0");
             const CtNodeContent part = content_from_xml(doc.get_root_node());
-            for (const CtContentElement& element : part.getElements()) {
-                const int offset = static_cast<int>(content.length());
-                if (element.isTextSpan()) content.insertText(offset, element.textSpan.text, element.textSpan.attributes);
-                else content.insertWidget(offset, element.widget);
-            }
+            content.append(part);
         }
     }
     return content;

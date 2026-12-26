@@ -43,6 +43,13 @@ static std::map<std::string, std::string> common_attributes(const std::map<std::
     return common;
 }
 
+// An object is hidden, or part of a link, with the text around it: before is the format of the text before it
+static std::map<std::string, std::string> attributes_between(const std::map<std::string, std::string>& before, std::vector<CtContentElement>::const_iterator it, const std::vector<CtContentElement>::const_iterator end)
+{
+    const auto next = std::find_if(it, end, [](const CtContentElement& elem) { return elem.isTextSpan(); });
+    return next == end ? std::map<std::string, std::string>{} : common_attributes(before, next->textSpan.attributes);
+}
+
 // The format that the characters on both sides of a place have, which what is inserted there takes too
 static std::map<std::string, std::string> attributes_around(const CtTextBufferPtr& buffer, const int offset)
 {
@@ -77,6 +84,100 @@ void buildBufferFromContent(const CtNodeContent& content, const CtTextBufferPtr&
     batch.endEditBlock();
 }
 
+bool isSameObject(const CtWidgetDesc& a, const CtWidgetDesc& b)
+{
+    if (a.type != b.type or a.contentData != b.contentData or a.tableData != b.tableData or a.richTableData != b.richTableData) return false;
+    const auto f_next = [](auto it, const auto end) {
+        while (it != end and it->first == "char_offset") ++it;
+        return it;
+    };
+    auto itA = f_next(a.properties.begin(), a.properties.end()), itB = f_next(b.properties.begin(), b.properties.end());
+    while (itA != a.properties.end() and itB != b.properties.end()) {
+        if (*itA != *itB) return false;
+        itA = f_next(std::next(itA), a.properties.end());
+        itB = f_next(std::next(itB), b.properties.end());
+    }
+    return itA == a.properties.end() and itB == b.properties.end();
+}
+
+// How many positions two contents have in common from the start, or from the end
+template<class IT> static int common_positions(IT itA, const IT endA, IT itB, const IT endB, const bool from_end)
+{
+    int common{0};
+    int usedA{0}, usedB{0}; // of the current texts
+    while (itA != endA and itB != endB) {
+        if (itA->isTextSpan() != itB->isTextSpan()) break;
+        if (itA->isWidget()) {
+            if (not isSameObject(itA->widget, itB->widget)) break;
+            ++itA; ++itB; ++common;
+            continue;
+        }
+        const CtTextSpan& a = itA->textSpan;
+        const CtTextSpan& b = itB->textSpan;
+        const int sizeA = static_cast<int>(a.text.size()), sizeB = static_cast<int>(b.text.size());
+        const int length = std::min(sizeA - usedA, sizeB - usedB);
+        if (length > 0 and a.attributes != b.attributes) break;
+        const QChar* const pA = a.text.constData();
+        const QChar* const pB = b.text.constData();
+        int equal{0};
+        if (from_end) while (equal < length and pA[sizeA - usedA - 1 - equal] == pB[sizeB - usedB - 1 - equal]) ++equal;
+        else while (equal < length and pA[usedA + equal] == pB[usedB + equal]) ++equal;
+        common += equal;
+        if (equal < length) break;
+        usedA += length;
+        usedB += length;
+        if (usedA == sizeA) { ++itA; usedA = 0; }
+        if (usedB == sizeB) { ++itB; usedB = 0; }
+    }
+    return common;
+}
+
+void updateBufferFromContent(const CtNodeContent& current, const CtNodeContent& content, const CtTextBufferPtr& buffer)
+{
+    if (not buffer) return;
+    const auto& oldElements = current.getElements();
+    const auto& elements = content.getElements();
+    const int oldLength = static_cast<int>(current.length()), newLength = static_cast<int>(content.length());
+    int start = common_positions(oldElements.begin(), oldElements.end(), elements.begin(), elements.end(), false/*from_end*/);
+    if (start == oldLength and start == newLength) return;
+    // an emoji is two positions, and is replaced whole
+    if (start > 0 and buffer->document()->characterAt(start - 1).isHighSurrogate()) --start;
+    int same = std::min(common_positions(oldElements.rbegin(), oldElements.rend(), elements.rbegin(), elements.rend(), true/*from_end*/),
+                        std::min(oldLength, newLength) - start);
+    if (same > 0 and buffer->document()->characterAt(oldLength - same).isLowSurrogate()) --same;
+    {
+        QTextCursor batch{buffer->document()};
+        batch.beginEditBlock();
+        (void)buffer->erase(buffer->get_iter_at_offset(start), buffer->get_iter_at_offset(oldLength - same));
+        int position{0};
+        std::map<std::string, std::string> before;
+        for (auto it = elements.begin(); it != elements.end() and position < newLength - same; ++it) {
+            const int length = static_cast<int>(it->length());
+            if (it->isTextSpan()) {
+                const int from = std::max(start, position), to = std::min(newLength - same, position + length);
+                if (from < to) {
+                    (void)buffer->insert_with_only_attributes(buffer->get_iter_at_offset(from), it->textSpan.text.substr(static_cast<size_t>(from - position), static_cast<size_t>(to - from)), it->textSpan.attributes);
+                }
+                before = it->textSpan.attributes;
+            }
+            else if (position >= start) {
+                const std::map<std::string, std::string> attributes = object_attributes(it->widget, attributes_between(before, it, elements.end()));
+                (void)buffer->create_child_anchor(buffer->get_iter_at_offset(position), it->widget, &attributes);
+            }
+            position += length;
+        }
+        batch.endEditBlock();
+    }
+    const CtNodeContent result = buildContentFromBuffer(buffer);
+    const auto& now = result.getElements();
+    if (static_cast<int>(result.length()) != newLength or
+        common_positions(now.begin(), now.end(), elements.begin(), elements.end(), false/*from_end*/) != newLength)
+    {
+        ctlog::debug("{}: the whole page is built again", __FUNCTION__);
+        buildBufferFromContent(content, buffer);
+    }
+}
+
 int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent& content)
 {
     if (not buffer) return offset;
@@ -93,9 +194,7 @@ int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent
             before = it->textSpan.attributes;
         }
         else if (it->isWidget()) {
-            // An object is hidden, or part of a link, with the text around it
-            const auto next = std::find_if(it, elements.end(), [](const CtContentElement& elem) { return elem.isTextSpan(); });
-            std::map<std::string, std::string> attributes = next == elements.end() ? std::map<std::string, std::string>{} : common_attributes(before, next->textSpan.attributes);
+            std::map<std::string, std::string> attributes = attributes_between(before, it, elements.end());
             attributes.insert(around.begin(), around.end());
             attributes = object_attributes(it->widget, attributes);
             (void)buffer->create_child_anchor(buffer->get_iter_at_offset(offset), it->widget, &attributes);
@@ -120,10 +219,11 @@ CtNodeContent buildContentFromBuffer(const CtTextBufferPtr& buffer, const int st
 {
     CtNodeContent content;
     if (not buffer) return content;
-    buffer->for_each_run(start, end, [&content](const int/*offset*/, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
-        const int offset = static_cast<int>(content.length());
-        if (pAnchor) content.insertWidget(offset, object_desc(pAnchor, offset, attributes));
-        else content.insertText(offset, text, attributes);
+    int offset{0};
+    buffer->for_each_run(start, end, [&content, &offset](const int/*offset*/, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
+        if (pAnchor) content.append(object_desc(pAnchor, offset, attributes));
+        else content.append(text, attributes);
+        offset += pAnchor ? 1 : static_cast<int>(text.size());
     });
     return content;
 }

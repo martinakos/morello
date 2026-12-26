@@ -43,20 +43,6 @@
 
 namespace {
 
-void content_append(CtNodeContent& content, const CtNodeContent& other)
-{
-    for (const CtContentElement& element : other.getElements()) {
-        const int offset = static_cast<int>(content.length());
-        if (element.isTextSpan()) content.insertText(offset, element.textSpan.text, element.textSpan.attributes);
-        else content.insertWidget(offset, element.widget);
-    }
-}
-
-void content_append(CtNodeContent& content, const CtString& text, const std::map<std::string, std::string>& attributes = {})
-{
-    if (not text.empty()) content.insertText(static_cast<int>(content.length()), text, attributes);
-}
-
 // The lines where the cursor or the selection is, with the end of the last one when there is one
 CtTextRange whole_lines(const CtConfig* pCtConfig, const CtTextBufferPtr& pBuffer)
 {
@@ -403,8 +389,8 @@ void CtActions::toc_insert()
     for (const TocEntry& entry : entries) {
         const size_t bullet = 0 == entry.h_level ? 0u : std::min(static_cast<size_t>(entry.h_level) + 1u, bullets.size() - 1u);
         const int indent = entry.depth + std::max(0, entry.h_level - 1);
-        content_append(content, CtConst::CHAR_NEWLINE + str::repeat("\t", indent) + CtString{bullets[bullet]} + CtConst::CHAR_SPACE);
-        content_append(content, entry.text, {{CtConst::TAG_LINK, entry.link}});
+        content.append(CtConst::CHAR_NEWLINE + str::repeat("\t", indent) + CtString{bullets[bullet]} + CtConst::CHAR_SPACE);
+        content.append(entry.text, {{CtConst::TAG_LINK, entry.link}});
     }
     CtTextView& view = _pCtMainWin->get_text_view();
     const int cursor = view.get_buffer()->get_insert()->get_iter().get_offset();
@@ -493,11 +479,11 @@ void CtActions::_text_selection_change_case(const char change_type)
     CtNodeContent after;
     for (const CtContentElement& element : before.getElements()) {
         if (not element.isTextSpan()) {
-            after.insertWidget(static_cast<int>(after.length()), element.widget);
+            after.append(element.widget);
             continue;
         }
         const CtString text = element.textSpan.text;
-        content_append(after, 'l' == change_type ? text.lowercase() : ('u' == change_type ? text.uppercase() : str::swapcase(text)), element.textSpan.attributes);
+        after.append('l' == change_type ? text.lowercase() : ('u' == change_type ? text.uppercase() : str::swapcase(text)), element.textSpan.attributes);
     }
     _text_replace("Change case", offset, end.get_offset(), after);
     pBuffer->select_range(pBuffer->get_iter_at_offset(offset), pBuffer->get_iter_at_offset(offset + static_cast<int>(after.length())));
@@ -592,8 +578,8 @@ void CtActions::text_row_selection_duplicate()
     const int endOffset = end.get_offset();
     const bool new_line = not has_selection or pBuffer->get_text(start, end).find(CtConst::CHAR_NEWLINE) != CtString::npos;
     CtNodeContent content;
-    if (new_line) content_append(content, CtConst::CHAR_NEWLINE);
-    content_append(content, buildContentFromBuffer(pBuffer, startOffset, endOffset));
+    if (new_line) content.append(CtConst::CHAR_NEWLINE);
+    content.append(buildContentFromBuffer(pBuffer, startOffset, endOffset));
     _text_replace("Duplicate row", endOffset, endOffset, content);
     if (has_selection) pBuffer->select_range(pBuffer->get_iter_at_offset(startOffset), pBuffer->get_iter_at_offset(endOffset));
     else pBuffer->place_cursor(pBuffer->get_iter_at_offset(cursor));
@@ -613,8 +599,8 @@ void CtActions::text_row_up()
     // Lines that are hidden are shown first, and nothing moves
     if (view.expand_collapsed_anchors(std::max(0, before - 1), start - before) > 0) return;
     CtNodeContent content = buildContentFromBuffer(pBuffer, start, end);
-    content_append(content, CtConst::CHAR_NEWLINE);
-    content_append(content, buildContentFromBuffer(pBuffer, before, start - 1));
+    content.append(CtConst::CHAR_NEWLINE);
+    content.append(buildContentFromBuffer(pBuffer, before, start - 1));
     _text_replace("Move row up", before, end, content);
     view.set_selection_at_offset_n_delta(before, end - start);
 }
@@ -633,9 +619,9 @@ void CtActions::text_row_down()
     const int after = iterAfter.get_offset();
     if (view.expand_collapsed_anchors(end, after - end) > 0) return;
     CtNodeContent content = buildContentFromBuffer(pBuffer, end + 1, after);
-    content_append(content, CtConst::CHAR_NEWLINE);
+    content.append(CtConst::CHAR_NEWLINE);
     const int newStart = start + static_cast<int>(content.length());
-    content_append(content, buildContentFromBuffer(pBuffer, start, end));
+    content.append(buildContentFromBuffer(pBuffer, start, end));
     _text_replace("Move row down", start, after, content);
     view.set_selection_at_offset_n_delta(newStart, end - start);
 }

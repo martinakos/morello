@@ -77,6 +77,6 @@ private:
 
 // Gives other data to an object of a text, that may be on the screen or not
 void change_object(const CtChildAnchorPtr& pAnchor, const CtWidgetDesc& desc);
-// True if the only difference between the text and this content were the data of some objects,
+// True if the only difference between the text, whose content is current, and this content were the data of some objects,
 // that are up to date now: nothing was built again
-bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& content);
+bool update_only_objects(const CtTextBufferPtr& pBuffer, const CtNodeContent& current, const CtNodeContent& content);
