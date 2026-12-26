@@ -902,12 +902,6 @@ Glib::ustring CtExport2Html::_html_get_from_code_buffer(const Glib::RefPtr<Gtk::
                         font_weight = curr_tag->property_weight().get_value();
                         break;
                     }
-#if 0
-                    spdlog::debug("{} TAG FG={} BG={} WEIGHT={}", curr_iter.get_offset(),
-                        curr_tag->property_foreground_rgba().get_value().to_string().c_str(),
-                        curr_tag->property_background_rgba().get_value().to_string().c_str(),
-                        curr_tag->property_weight().get_value());
-#endif
                 }
             }
             if (curr_tag_str == CtConst::COLOR_48_BLACK) {

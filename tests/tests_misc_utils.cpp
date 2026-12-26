@@ -66,7 +66,6 @@ TEST(MiscUtilsGroup, latex_error_from_log)
     ASSERT_EQ("", CtImageLatex::getErrorFromLog("This is pdfTeX\nOutput written on ./a.dvi (1 page, 668 bytes).\n"));
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 TEST(MiscUtilsGroup, getIconSizeScaled)
 {
     auto f_pixels = [](const int size, const double scale){
@@ -83,7 +82,6 @@ TEST(MiscUtilsGroup, getIconSizeScaled)
     EXPECT_EQ(56, f_pixels(4, 1.75));
     EXPECT_EQ(24, f_pixels(1, 1.5));
 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
 TEST(MiscUtilsGroup, get_encoding)
 {

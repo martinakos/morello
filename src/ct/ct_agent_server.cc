@@ -910,11 +910,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_canvas_surface(CtAgentCtx& ctx, const 
     scale = std::min(scale, maxSide / std::max(1.0, std::max(canvas.width, canvas.height)));
     const int width = std::max(1, static_cast<int>(std::ceil(canvas.width * scale)));
     const int height = std::max(1, static_cast<int>(std::ceil(canvas.height * scale)));
-#if GTKMM_MAJOR_VERSION >= 4
-    auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width, height);
-#else
     auto surface = Cairo::ImageSurface::create(Cairo::FORMAT_ARGB32, width, height);
-#endif
     auto cr = Cairo::Context::create(surface);
     // the canvas background is see-through, so the page shows behind it
     const Gdk::RGBA pageBg = ctx.pWin->get_ct_config()->get_rt_bg_color();
@@ -2566,9 +2562,7 @@ json tool_delete_canvas(CtAgentCtx& ctx, const json& args)
     CtAgentLoss loss;
     loss.summary = fmt::format("Delete drawing canvas \"{}\" (#{}) in \"{}\" ({}), with {} strokes",
                                canvases[index].name, index, iter.get_node_name().raw(), node_path(iter), canvases[index].strokes.size());
-#if GTKMM_MAJOR_VERSION < 4
     loss.preview = canvas_preview(ctx, canvases[index]);
-#endif
     confirm_or_throw(ctx, loss);
     std::vector<std::unique_ptr<CtCommand>> cmds;
     cmds.push_back(std::make_unique<DeleteCanvasCommand>(ctx.pBridge->getDocumentModel(), iter.get_node_id(), canvases[index], index));

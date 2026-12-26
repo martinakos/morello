@@ -1,0 +1,260 @@
+/*
+ * ct_xml.cc
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_xml.h"
+#include <QFile>
+#include <QSaveFile>
+#include <QXmlStreamReader>
+#include <algorithm>
+
+namespace {
+
+// The same characters as libxml2 escapes
+std::string escape(const CtString& text, const bool is_attribute)
+{
+    const std::string in = text.raw();
+    std::string out;
+    out.reserve(in.size() + in.size() / 8);
+    for (const char c : in) {
+        switch (c) {
+            case '&': out += "&amp;"; break;
+            case '<': out += "&lt;"; break;
+            case '>': out += "&gt;"; break;
+            case '\r': out += "&#13;"; break;
+            case '"': out += is_attribute ? "&quot;" : "\""; break;
+            case '\n': out += is_attribute ? "&#10;" : "\n"; break;
+            case '\t': out += is_attribute ? "&#9;" : "\t"; break;
+            default: out += c; break;
+        }
+    }
+    return out;
+}
+
+} // namespace
+
+CtXmlNode* CtXmlNode::get_next_sibling() const
+{
+    if (not _pParent) return nullptr;
+    const auto& v = _pParent->_children;
+    for (size_t i = 0; i + 1 < v.size(); ++i) if (v[i].get() == this) return v[i + 1].get();
+    return nullptr;
+}
+
+CtXmlNode* CtXmlNode::get_previous_sibling() const
+{
+    if (not _pParent) return nullptr;
+    const auto& v = _pParent->_children;
+    for (size_t i = 1; i < v.size(); ++i) if (v[i].get() == this) return v[i - 1].get();
+    return nullptr;
+}
+
+/*static*/void CtXmlNode::remove_node(CtXmlNode* pNode)
+{
+    if (not pNode or not pNode->_pParent) return;
+    auto& v = pNode->_pParent->_children;
+    v.erase(std::remove_if(v.begin(), v.end(), [pNode](const std::unique_ptr<CtXmlNode>& u) { return u.get() == pNode; }), v.end());
+}
+
+void CtXmlTextNode::_write(std::string& out, const int) const
+{
+    out += escape(_content, false/*is_attribute*/);
+}
+
+CtString CtXmlElement::get_attribute_value(const CtString& name) const
+{
+    const CtXmlAttribute* pAttribute = get_attribute(name);
+    return pAttribute ? pAttribute->get_value() : CtString{};
+}
+
+const CtXmlAttribute* CtXmlElement::get_attribute(const CtString& name) const
+{
+    for (const auto& a : _attributes) if (a.get_name() == name) return &a;
+    return nullptr;
+}
+
+std::vector<const CtXmlAttribute*> CtXmlElement::get_attributes() const
+{
+    std::vector<const CtXmlAttribute*> ret;
+    for (const auto& a : _attributes) ret.push_back(&a);
+    return ret;
+}
+
+void CtXmlElement::set_attribute(const CtString& name, const CtString& value)
+{
+    for (auto& a : _attributes) if (a.get_name() == name) { a.set_value(value); return; }
+    _attributes.emplace_back(name, value);
+}
+
+void CtXmlElement::remove_attribute(const CtString& name)
+{
+    _attributes.erase(std::remove_if(_attributes.begin(), _attributes.end(), [&name](const CtXmlAttribute& a) { return a.get_name() == name; }), _attributes.end());
+}
+
+CtXmlElement::NodeList CtXmlElement::get_children(const CtString& name) const
+{
+    NodeList ret;
+    for (const auto& u : _children) if (name.empty() or u->get_name() == name) ret.push_back(u.get());
+    return ret;
+}
+
+CtXmlNode* CtXmlElement::get_first_child(const CtString& name) const
+{
+    for (const auto& u : _children) if (name.empty() or u->get_name() == name) return u.get();
+    return nullptr;
+}
+
+CtXmlNode* CtXmlElement::_append(std::unique_ptr<CtXmlNode> uNode)
+{
+    uNode->_pParent = this;
+    _children.push_back(std::move(uNode));
+    return _children.back().get();
+}
+
+CtXmlElement* CtXmlElement::add_child(const CtString& name)
+{
+    return static_cast<CtXmlElement*>(_append(std::make_unique<CtXmlElement>(name)));
+}
+
+CtXmlTextNode* CtXmlElement::add_child_text(const CtString& text)
+{
+    if (not _children.empty()) {
+        if (auto pText = dynamic_cast<CtXmlTextNode*>(_children.back().get())) {
+            pText->set_content(pText->get_content() + text);
+            return pText;
+        }
+    }
+    return static_cast<CtXmlTextNode*>(_append(std::make_unique<CtXmlTextNode>(text)));
+}
+
+CtXmlTextNode* CtXmlElement::get_child_text() const
+{
+    for (const auto& u : _children) if (auto pText = dynamic_cast<CtXmlTextNode*>(u.get())) return pText;
+    return nullptr;
+}
+
+void CtXmlElement::set_child_text(const CtString& text)
+{
+    if (auto pText = get_child_text()) pText->set_content(text);
+    else add_child_text(text);
+}
+
+CtXmlNode* CtXmlElement::import_node(const CtXmlNode* pNode)
+{
+    return pNode ? _append(pNode->_clone()) : nullptr;
+}
+
+std::unique_ptr<CtXmlNode> CtXmlElement::_clone() const
+{
+    auto uCopy = std::make_unique<CtXmlElement>(_name);
+    uCopy->_attributes = _attributes;
+    for (const auto& u : _children) uCopy->_append(u->_clone());
+    return uCopy;
+}
+
+void CtXmlElement::_write(std::string& out, const int indent) const
+{
+    const std::string name = _name.raw();
+    out += '<' + name;
+    for (const auto& a : _attributes) out += ' ' + a.get_name().raw() + "=\"" + escape(a.get_value(), true/*is_attribute*/) + '"';
+    if (_children.empty()) { out += "/>"; return; }
+    out += '>';
+    // as in libxml2, an element with text inside is not indented
+    const bool do_indent = indent >= 0 and std::none_of(_children.begin(), _children.end(), [](const std::unique_ptr<CtXmlNode>& u) { return nullptr != dynamic_cast<CtXmlTextNode*>(u.get()); });
+    for (const auto& u : _children) {
+        if (do_indent) out += '\n' + std::string(static_cast<size_t>(indent + 1) * 2u, ' ');
+        u->_write(out, do_indent ? indent + 1 : -1);
+    }
+    if (do_indent) out += '\n' + std::string(static_cast<size_t>(indent) * 2u, ' ');
+    out += "</" + name + '>';
+}
+
+CtXmlElement* CtXmlDocument::create_root_node(const CtString& name)
+{
+    _uRoot = std::make_unique<CtXmlElement>(name);
+    return _uRoot.get();
+}
+
+CtXmlElement* CtXmlDocument::create_root_node_by_import(const CtXmlNode* pNode)
+{
+    if (not dynamic_cast<const CtXmlElement*>(pNode)) throw CtXmlError{"the root of a document has to be an element"};
+    _uRoot.reset(static_cast<CtXmlElement*>(pNode->_clone().release()));
+    return _uRoot.get();
+}
+
+std::string CtXmlDocument::_write(const int indent) const
+{
+    std::string out{"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"};
+    if (_uRoot) {
+        _uRoot->_write(out, indent);
+        out += '\n';
+    }
+    return out;
+}
+
+static bool save_file(const std::string& filepath, const std::string& content)
+{
+    QSaveFile file{QString::fromStdString(filepath)};
+    return file.open(QIODevice::WriteOnly) and
+           static_cast<qint64>(content.size()) == file.write(content.data(), static_cast<qint64>(content.size())) and
+           file.commit();
+}
+
+bool CtXmlDocument::write_to_file(const std::string& filepath) const { return save_file(filepath, write_to_string()); }
+bool CtXmlDocument::write_to_file_formatted(const std::string& filepath) const { return save_file(filepath, write_to_string_formatted()); }
+
+void CtXmlDocument::parse(const std::string& xml)
+{
+    _uRoot.reset();
+    QXmlStreamReader reader{QByteArray::fromRawData(xml.data(), static_cast<qsizetype>(xml.size()))};
+    reader.setNamespaceProcessing(false);
+    reader.setEntityExpansionLimit(4096);
+    CtXmlElement* pCurr{nullptr};
+    while (not reader.atEnd()) {
+        switch (reader.readNext()) {
+            case QXmlStreamReader::StartElement: {
+                const CtString name{reader.qualifiedName().toString()};
+                if (pCurr) pCurr = pCurr->add_child(name);
+                else pCurr = create_root_node(name);
+                for (const auto& a : reader.attributes()) pCurr->_attributes.emplace_back(a.qualifiedName().toString(), a.value().toString());
+            } break;
+            case QXmlStreamReader::EndElement:
+                pCurr = pCurr->get_parent();
+                break;
+            case QXmlStreamReader::Characters:
+                if (pCurr) pCurr->add_child_text(reader.text().toString());
+                break;
+            default: break;
+        }
+    }
+    if (reader.hasError()) {
+        _uRoot.reset();
+        throw CtXmlError{"line " + std::to_string(reader.lineNumber()) + ": " + reader.errorString().toStdString()};
+    }
+}
+
+void CtXmlParser::parse_file(const std::string& filepath)
+{
+    QFile file{QString::fromStdString(filepath)};
+    if (not file.open(QIODevice::ReadOnly)) throw CtXmlError{"cannot read " + filepath};
+    _document.parse(file.readAll().toStdString());
+    _parsed = true;
+}

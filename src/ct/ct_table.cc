@@ -338,7 +338,6 @@ void CtTableCommon::set_current_row_column(const size_t rowIdx, const size_t col
     }
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 bool CtTableCommon::on_table_button_press_event(GdkEventButton* event)
 {
     _pCtMainWin->get_ct_actions()->curr_table_anchor = this;
@@ -509,7 +508,6 @@ bool CtTableCommon::on_cell_key_press_event(GdkEventKey* event)
     }
     return false;
 }
-#endif
 
 // Flush the rich cell undo session on word boundaries (Space, Enter, Backspace, Delete)
 // so each word/action becomes a separate undo entry — matching main-page behaviour.
@@ -732,20 +730,13 @@ CtTableHeavy::CtTableHeavy(CtMainWin* pCtMainWin,
 
     _grid.set_column_spacing(1);
     _grid.set_row_spacing(1);
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     _grid.signal_button_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_table_button_press_event), false);
     _grid.signal_set_focus_child().connect(sigc::mem_fun(*this, &CtTableHeavy::_on_grid_set_focus_child));
-#endif
 
     _frame.get_style_context()->add_class("ct-table");
-#if GTKMM_MAJOR_VERSION >= 4
-    _frame.set_child(_grid);
-    show();
-#else
     _frame.add(_grid);
     _frame.signal_size_allocate().connect(sigc::mem_fun(*this, &CtTableHeavy::_on_frame_size_allocate));
     show_all();
-#endif
 }
 
 CtTableHeavy::~CtTableHeavy()
@@ -779,7 +770,6 @@ void CtTableHeavy::_new_text_cell_attach(const size_t rowIdx, const size_t colId
     if (is_header) {
         _apply_remove_header_style(true/*isApply*/, ctTextView);
     }
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     textView.signal_populate_popup().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_populate_popup));
     textView.signal_key_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_key_press_event), false);
     textView.signal_button_release_event().connect([this](GdkEventButton*) -> bool {
@@ -801,7 +791,6 @@ void CtTableHeavy::_new_text_cell_attach(const size_t rowIdx, const size_t colId
         }
         return false;
     });
-#endif
     _grid.attach(pTextCell->get_text_view().mm(), colIdx, rowIdx, 1/*# cell horiz*/, 1/*# cell vert*/);
 
     _pCtMainWin->apply_syntax_highlighting(pTextCell->get_buffer(), pTextCell->get_syntax_highlighting(), false/*forceReApply*/);
@@ -981,11 +970,7 @@ void CtTableHeavy::_apply_remove_header_style(const bool isApply, CtTextView& te
         if (not rStyleContext->has_class(headerStyle)) {
             rStyleContext->add_class(headerStyle);
             textView.mm().set_wrap_mode(
-#if GTKMM_MAJOR_VERSION >= 4
-                Gtk::WrapMode::NONE
-#else
                 Gtk::WrapMode::WRAP_NONE
-#endif
             );
         }
     }
@@ -993,11 +978,7 @@ void CtTableHeavy::_apply_remove_header_style(const bool isApply, CtTextView& te
         if (rStyleContext->has_class(headerStyle)) {
             rStyleContext->remove_class(headerStyle);
             textView.mm().set_wrap_mode(_pCtMainWin->get_ct_config()->lineWrapping ?
-#if GTKMM_MAJOR_VERSION >= 4
-                                        Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE);
-#else
                                         Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-#endif
         }
     }
 }
@@ -1206,11 +1187,9 @@ CtRichCell::CtRichCell(CtMainWin* pCtMainWin, const CtCellContent& content)
     g_signal_connect(G_OBJECT(tv.gobj()), "cut-clipboard",   G_CALLBACK(CtClipboard::on_cut_clipboard),   _uClipboardPair.get());
     g_signal_connect(G_OBJECT(tv.gobj()), "copy-clipboard",  G_CALLBACK(CtClipboard::on_copy_clipboard),  _uClipboardPair.get());
     g_signal_connect(G_OBJECT(tv.gobj()), "paste-clipboard", G_CALLBACK(CtClipboard::on_paste_clipboard), _uClipboardPair.get());
-#if GTKMM_MAJOR_VERSION < 4
     // Intercept middle-click PRIMARY paste before GtkTextView's default handler so the
     // paste goes through our undo-tracked path instead of inserting directly into the buffer.
     g_signal_connect(G_OBJECT(tv.gobj()), "button-press-event", G_CALLBACK(CtClipboard::on_button_press_event), _uClipboardPair.get());
-#endif
 }
 
 CtRichCell::~CtRichCell()
@@ -1549,7 +1528,6 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
         }
         return false;
     });
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     textView.signal_motion_notify_event().connect([this, pCell](GdkEventMotion* event) -> bool {
         if (not _pCtMainWin->user_active()) return false;
         CtTextView& cellTV = pCell->get_text_view();
@@ -1563,13 +1541,11 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
         cellTV.cursor_and_tooltips_handler(x, y);
         return false;
     }, false);
-#endif
     // Clear in-cell text selection when this cell loses focus
     textView.signal_focus_out_event().connect([this, pCell](GdkEventFocus*) {
         if (not _pCtMainWin->user_active()) return false;
         if (_popupMenuActive) return false;
         auto buffer = pCell->get_buffer();
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         // place_cursor() clears the buffer selection, which releases X11 PRIMARY
         // ownership.  Save the selected text first so middle-click paste still works
         // after the cell loses focus.
@@ -1579,13 +1555,10 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
             buffer->get_selection_bounds(sel_start, sel_end);
             savedPrimary = buffer->get_text(sel_start, sel_end);
         }
-#endif
         buffer->place_cursor(buffer->get_iter_at_mark(buffer->get_insert()));
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         if (not savedPrimary.empty()) {
             Gtk::Clipboard::get(GDK_SELECTION_PRIMARY)->set_text(savedPrimary);
         }
-#endif
         return false;
     });
 

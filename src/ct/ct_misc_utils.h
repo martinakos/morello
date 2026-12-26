@@ -40,123 +40,6 @@
  * declare a minimal enum with the same names under the Gtk namespace when
  * compiling against gtkmm4.
  */
-#if GTKMM_MAJOR_VERSION >= 4
-namespace Gtk {
-    enum BuiltinIconSize {
-        ICON_SIZE_MENU,
-        ICON_SIZE_SMALL_TOOLBAR,
-        ICON_SIZE_LARGE_TOOLBAR,
-        ICON_SIZE_DND,
-        ICON_SIZE_DIALOG
-    };
-}
-
-/*
- * Compatibility shim: gtkmm4 removed Gdk::Point. Some code uses this for
- * storing x,y coordinates. We provide a simple struct replacement.
- */
-namespace Gdk {
-    struct Point {
-        int x;
-        int y;
-        Point() : x(0), y(0) {}
-        Point(int x_, int y_) : x(x_), y(y_) {}
-        bool operator==(const Point& other) const { return x == other.x && y == other.y; }
-        bool operator!=(const Point& other) const { return !(*this == other); }
-    };
-}
-
-/*
- * Compatibility shim: gtkmm4 changed Gtk::ORIENTATION_HORIZONTAL from an enum
- * value to Gtk::Orientation::HORIZONTAL. For code compatibility, we provide
- * global constants with the old-style enum value names.
- */
-namespace Gtk {
-    // In gtkmm4, use Gtk::Orientation::HORIZONTAL directly.
-    // These inline constants help with porting code that uses Gtk::ORIENTATION_HORIZONTAL syntax.
-    inline constexpr Gtk::Orientation ORIENTATION_HORIZONTAL = Gtk::Orientation::HORIZONTAL;
-    inline constexpr Gtk::Orientation ORIENTATION_VERTICAL = Gtk::Orientation::VERTICAL;
-}
-
-/*
- * Compatibility shim: gtkmm4 removed Gtk::EventBox. EventBox was used to
- * catch events for widgets that couldn't normally do so. In gtkmm4, we use
- * a regular Gtk::Widget or Gtk::Box with an event controller instead.
- * For header file declarations, we create a type alias.
- */
-namespace Gtk {
-    using EventBox = Gtk::Box;
-}
-
-/*
- * Compatibility shim: gtkmm4 removed Gtk::ButtonBox. ButtonBox was a
- * convenience container for arranging buttons. In gtkmm4, use Gtk::Box with
- * Gtk::Box::set_spacing() and manual layout instead. For compatibility, alias it.
- */
-namespace Gtk {
-    using ButtonBox = Gtk::Box;
-}
-
-/*
- * Compatibility shim: gtkmm4 changed Glib::FILE_TEST_* enum values to
- * Glib::FileTest::* scoped enum values. Provide compatibility aliases.
- */
-namespace Glib {
-    inline constexpr Glib::FileTest FILE_TEST_EXISTS = Glib::FileTest::EXISTS;
-    inline constexpr Glib::FileTest FILE_TEST_IS_REGULAR = Glib::FileTest::IS_REGULAR;
-    inline constexpr Glib::FileTest FILE_TEST_IS_SYMLINK = Glib::FileTest::IS_SYMLINK;
-    inline constexpr Glib::FileTest FILE_TEST_IS_DIR = Glib::FileTest::IS_DIR;
-    inline constexpr Glib::FileTest FILE_TEST_IS_EXECUTABLE = Glib::FileTest::IS_EXECUTABLE;
-}
-
-/*
- * Compatibility shim: gtkmm4 changed Gtk::POLICY_* enum values to
- * Gtk::PolicyType::* scoped enum values. Provide compatibility aliases.
- */
-namespace Gtk {
-    inline constexpr Gtk::PolicyType POLICY_ALWAYS = Gtk::PolicyType::ALWAYS;
-    inline constexpr Gtk::PolicyType POLICY_AUTOMATIC = Gtk::PolicyType::AUTOMATIC;
-    inline constexpr Gtk::PolicyType POLICY_NEVER = Gtk::PolicyType::NEVER;
-    inline constexpr Gtk::PolicyType POLICY_EXTERNAL = Gtk::PolicyType::EXTERNAL;
-}
-
-/*
- * Compatibility shim: gtkmm4 replaced C-style GdkEvent* union types with
- * proper C++ event classes in the Gdk namespace. We provide typedef aliases
- * for the old C-style event types.
- * 
- * IMPORTANT: In gtkmm4, event handlers receive events by const reference,
- * not by pointer. This means function signatures using these types need to be
- * adjusted for gtkmm4. The typedefs below are for declaration purposes only.
- * Actual implementations will need conditional compilation for proper event handling.
- */
-#if GTKMM_MAJOR_VERSION >= 4
-// Forward declare as opaque types for gtkmm4 compatibility
-struct GdkEventButton;
-struct GdkEventKey;
-struct GdkEventFocus;
-struct GdkEventConfigure;
-struct GdkEventScroll;
-#endif
-
-/*
- * Compatibility shim: gtkmm4 moved EntryIconPosition from Gtk namespace.
- */
-#if GTKMM_MAJOR_VERSION >= 4
-namespace Gtk {
-    using EntryIconPosition = Gtk::Entry::IconPosition;
-}
-
-/*
- * Compatibility shim: gtkmm4 changed Glib regex flags from global enums to
- * scoped enums within the Regex class. Provide compatibility type aliases.
- */
-namespace Glib {
-    using RegexCompileFlags = Glib::Regex::CompileFlags;
-    using RegexMatchFlags = Glib::Regex::MatchFlags;
-}
-#endif
-#endif /*GTKMM_MAJOR_VERSION >= 4*/
 
 class CtConfig;
 class CtTreeIter;
@@ -195,11 +78,7 @@ bool node_siblings_sort(Glib::RefPtr<TreeOrListStore> model,
     std::vector<Gtk::TreeModel::iterator> initial_iters;
     initial_iters.reserve(children_count);
     for (auto iter = children.begin(); iter != children.end(); ++iter) {
-        #if GTKMM_MAJOR_VERSION >= 4
-        initial_iters.push_back(model->get_iter(model->get_path(iter)));
-        #else
         initial_iters.push_back(iter);
-        #endif
     }
 
     std::vector<size_t> current_order(children_count);
@@ -221,14 +100,7 @@ bool node_siblings_sort(Glib::RefPtr<TreeOrListStore> model,
         while (pos-- > 0u && iter) {
             ++iter;
         }
-        #if GTKMM_MAJOR_VERSION >= 4
-        if (!iter) {
-            return Gtk::TreeModel::iterator{};
-        }
-        return model->get_iter(model->get_path(iter));
-        #else
         return iter;
-        #endif
     };
 
     bool swap_executed{false};
@@ -265,11 +137,9 @@ std::string get_node_hierarchical_name(const CtTreeIter tree_iter, const char* s
 std::string clean_from_chars_not_for_filename(std::string filename);
 
 Gtk::BuiltinIconSize getIconSize(int size);
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 // Part of the screen scale that GTK applies to the text but not to the icons, e.g. 1.5 on Windows at 150%
 double get_icons_missing_scale();
 Gtk::IconSize getIconSizeScaled(int size, const double scale);
-#endif
 
 void set_widget_margins(Gtk::Widget& widget, int top, int bottom, int left, int right);
 Gtk::Button* dialog_add_button(Gtk::Dialog* pDialog, const char* text, Gtk::ResponseType response, const char* stock_id, const bool isDefault = false);

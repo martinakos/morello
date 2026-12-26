@@ -46,12 +46,8 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
     _rZoomBasePixbuf = _rPixbuf;
 
     _image.set(_rPixbuf);
-#if GTKMM_MAJOR_VERSION >= 4
-    _frame.set_child(_image);
-#else
     _frame.add(_image);
     show_all();
-#endif
 }
 
 CtImage::CtImage(CtMainWin* pCtMainWin,
@@ -61,25 +57,13 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
                  const std::string& justification)
  : CtAnchoredWidget{pCtMainWin, charOffset, justification}
 {
-    #if GTKMM_MAJOR_VERSION < 4
     _rPixbuf = _pCtMainWin->get_icon_theme()->load_icon(stockImage, size);
-    #else
-    try {
-        _rPixbuf = Gdk::Pixbuf::create_from_resource(std::string{"/icons/"} + stockImage + ".svg", size, size, false);
-    } catch (...) {
-        _rPixbuf.reset();
-    }
-    #endif
     _rOrigPixbuf = _rPixbuf;
     _rZoomBasePixbuf = _rPixbuf;
 
     _image.set(_rPixbuf);
-#if GTKMM_MAJOR_VERSION >= 4
-    _frame.set_child(_image);
-#else
     _frame.add(_image);
     show_all();
-#endif
 }
 
 CtImage::CtImage(CtMainWin* pCtMainWin,
@@ -93,12 +77,8 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
     _rZoomBasePixbuf = _rPixbuf;
 
     _image.set(_rPixbuf);
-#if GTKMM_MAJOR_VERSION >= 4
-    _frame.set_child(_image);
-#else
     _frame.add(_image);
     show_all();
-#endif
 }
 
 void CtImage::save(const fs::path& file_name, const Glib::ustring& type)
@@ -133,7 +113,6 @@ void CtImage::apply_zoom(double scaleFactor)
 
 void CtImagePng::_setup_overlay()
 {
-#if GTKMM_MAJOR_VERSION < 4
     _frame.remove();
     _overlay.add(_image);
     _highlightArea.set_halign(Gtk::ALIGN_FILL);
@@ -146,7 +125,6 @@ void CtImagePng::_setup_overlay()
     _frame.add(_overlay);
     _overlay.show_all();
     _highlightArea.hide();
-#endif
 }
 
 CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
@@ -158,9 +136,7 @@ CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
  , _link{link}
  , _rawBlobCache{rawBlob}
 {
-#if GTKMM_MAJOR_VERSION < 4
     signal_button_press_event().connect(sigc::mem_fun(*this, &CtImagePng::_on_button_press_event), false);
-#endif
     _setup_overlay();
     update_label_widget();
 }
@@ -173,9 +149,7 @@ CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
  : CtImage{pCtMainWin, pixBuf, charOffset, justification}
  , _link{link}
 {
-#if GTKMM_MAJOR_VERSION < 4
     signal_button_press_event().connect(sigc::mem_fun(*this, &CtImagePng::_on_button_press_event), false);
-#endif
     _setup_overlay();
     update_label_widget();
 }
@@ -316,7 +290,6 @@ void CtImagePng::update_label_widget()
     }
 }
 
-#if GTKMM_MAJOR_VERSION < 4
 bool CtImagePng::_on_button_press_event(GdkEventButton* event)
 {
     _pCtMainWin->get_ct_actions()->curr_image_anchor = this;
@@ -362,7 +335,6 @@ bool CtImagePng::_on_overlay_draw(const Cairo::RefPtr<Cairo::Context>& cr)
     }
     return false;
 }
-#endif
 
 void CtImagePng::highlight_ocr_match(int matchStart, int matchEnd)
 {
@@ -430,9 +402,7 @@ CtImageAnchor::CtImageAnchor(CtMainWin* pCtMainWin,
  , _anchorName{anchorName}
  , _expCollState{expCollState}
 {
-#if GTKMM_MAJOR_VERSION < 4
     signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageAnchor::_on_button_press_event), false);
-#endif
 }
 
 /*static*/const char* CtImageAnchor::_get_stock_id_for_exp_coll_state(const CtAnchorExpCollState expCollState)
@@ -447,16 +417,7 @@ void CtImageAnchor::_set_exp_coll_state(const CtAnchorExpCollState expCollState)
     if (expCollState != _expCollState) {
         _expCollState = expCollState;
         const char* stockImage = _get_stock_id_for_exp_coll_state(expCollState);
-        #if GTKMM_MAJOR_VERSION < 4
         _rPixbuf = _pCtMainWin->get_icon_theme()->load_icon(stockImage, _pCtMainWin->get_ct_config()->anchorSize);
-        #else
-        try {
-            _rPixbuf = Gdk::Pixbuf::create_from_resource(std::string{"/icons/"} + stockImage + ".svg",
-                _pCtMainWin->get_ct_config()->anchorSize, _pCtMainWin->get_ct_config()->anchorSize, false);
-        } catch (...) {
-            _rPixbuf.reset();
-        }
-        #endif
         _image.set(_rPixbuf);
     }
 }
@@ -591,7 +552,6 @@ void CtImageAnchor::toggle_exp_coll_state()
     }
 }
 
-#if GTKMM_MAJOR_VERSION < 4
 bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
 {
     _pCtMainWin->get_ct_actions()->curr_anchor_anchor = this;
@@ -609,7 +569,6 @@ bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
     }
     return true; // do not propagate the event
 }
-#endif
 
 /*static*/const int CtImageLatex::PrintZoom{4};
 /*static*/const std::string CtImageLatex::LatexSpecialFilename{"__ct_special.tex"};
@@ -636,9 +595,7 @@ CtImageLatex::CtImageLatex(CtMainWin* pCtMainWin,
  , _latexText{latexText}
  , _uniqueId{uniqueId}
 {
-#if GTKMM_MAJOR_VERSION < 4
     signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageLatex::_on_button_press_event), false);
-#endif
     update_tooltip();
 }
 
@@ -820,11 +777,7 @@ static const char* get_dvipng_bin_cmd()
     CtImageLatex::ensureRenderingBinariesTested();
     if (not _renderingBinariesLatexOk or not _renderingBinariesDviPngOk) {
         // fallback
-        #if GTKMM_MAJOR_VERSION < 4
         return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
-        #else
-        return Glib::RefPtr<Gdk::Pixbuf>{};
-        #endif
     }
     if (not isLatexTextSafe(latexText)) {
         // blocked: dangerous file I/O commands detected
@@ -919,11 +872,7 @@ static const char* get_dvipng_bin_cmd()
             if (not error.empty()) spdlog::error("!! LaTeX: {}", error);
         }
         // fallback
-        #if GTKMM_MAJOR_VERSION < 4
         return pCtMainWin->get_icon_theme()->load_icon("ct_bug", 48);
-        #else
-        return Glib::RefPtr<Gdk::Pixbuf>{};
-        #endif
     }
     const fs::path tmp_filepath_png = tmp_filepath_noext + "png";
     const int latexSizeDpi = zoom * pCtMainWin->get_ct_config()->latexSizeDpi;
@@ -944,11 +893,7 @@ static const char* get_dvipng_bin_cmd()
         if (success) spdlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_png.c_str());
         _renderingBinariesDviPngOk = false;
         // fallback
-        #if GTKMM_MAJOR_VERSION < 4
         return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
-        #else
-        return Glib::RefPtr<Gdk::Pixbuf>{};
-        #endif
     }
     Glib::RefPtr<Gdk::Pixbuf> rPixbuf;
     try {
@@ -959,11 +904,7 @@ static const char* get_dvipng_bin_cmd()
         spdlog::error("{} {}", __FUNCTION__, std::string(error.what()));
     }
     // fallback
-    #if GTKMM_MAJOR_VERSION < 4
     return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
-    #else
-    return Glib::RefPtr<Gdk::Pixbuf>{};
-    #endif
 }
 
 /*static*/void CtImageLatex::ensureRenderingBinariesTested()
@@ -1020,7 +961,6 @@ static const char* get_dvipng_bin_cmd()
     return "";
 }
 
-#if GTKMM_MAJOR_VERSION < 4
 bool CtImageLatex::_on_button_press_event(GdkEventButton* event)
 {
     _pCtMainWin->get_ct_actions()->curr_latex_anchor = this;
@@ -1033,7 +973,6 @@ bool CtImageLatex::_on_button_press_event(GdkEventButton* event)
     }
     return true; // do not propagate the event
 }
-#endif
 
 /*static*/size_t CtImageEmbFile::get_next_unique_id()
 {
@@ -1119,9 +1058,7 @@ CtImageEmbFile::CtImageEmbFile(CtMainWin* pCtMainWin,
  , _uniqueId{uniqueId}
  , _pathLastMultiFile{pathLastMultiFile}
 {
-#if GTKMM_MAJOR_VERSION < 4
     signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageEmbFile::_on_button_press_event), false);
-#endif
     update_tooltip();
     update_label_widget();
 }
@@ -1313,18 +1250,8 @@ void CtImageEmbFile::update_tooltip()
     g_autofree gchar* ctype = g_content_type_guess(fileName.c_str(), NULL, 0, NULL);
     if (ctype && !g_content_type_is_unknown(ctype)) {
         if (GIcon* icon = g_content_type_get_icon(ctype)) { // Glib::wrap will unref object
-#if GTKMM_MAJOR_VERSION >= 4
-            auto icon_paintable = pCtMainWin->get_icon_theme()->lookup_icon(Glib::wrap(icon), pCtMainWin->get_ct_config()->embfileIconSize);
-            if (icon_paintable) {
-                auto icon_file = icon_paintable->get_file();
-                if (icon_file) {
-                    result = Gdk::Pixbuf::create_from_file(icon_file->get_path(), pCtMainWin->get_ct_config()->embfileIconSize, pCtMainWin->get_ct_config()->embfileIconSize);
-                }
-            }
-#else
             Gtk::IconInfo info = pCtMainWin->get_icon_theme()->lookup_icon(Glib::wrap(icon), pCtMainWin->get_ct_config()->embfileIconSize, Gtk::ICON_LOOKUP_USE_BUILTIN);
             result = info.load_icon();
-#endif
         }
     }
 #else
@@ -1332,24 +1259,11 @@ void CtImageEmbFile::update_tooltip()
     (void)fileName; // silence warning
 #endif // _WIN32
     if (!result)
-        #if GTKMM_MAJOR_VERSION < 4
         result = pCtMainWin->get_icon_theme()->load_icon("ct_file_icon", pCtMainWin->get_ct_config()->embfileIconSize);
-        #else
-        try {
-            result = Gdk::Pixbuf::create_from_resource(std::string{"/icons/"} + "ct_file_icon.svg",
-                                                       pCtMainWin->get_ct_config()->embfileIconSize,
-                                                       pCtMainWin->get_ct_config()->embfileIconSize,
-                                                       false);
-        }
-        catch (...) {
-            result.reset();
-        }
-        #endif
     return result;
 }
 
 // Catches mouse buttons clicks upon files images
-#if GTKMM_MAJOR_VERSION < 4
 bool CtImageEmbFile::_on_button_press_event(GdkEventButton* event)
 {
     _pCtMainWin->get_ct_actions()->curr_file_anchor = this;
@@ -1362,7 +1276,6 @@ bool CtImageEmbFile::_on_button_press_event(GdkEventButton* event)
     }
     return true; // do not propagate the event
 }
-#endif
 
 // CtHorizLine
 

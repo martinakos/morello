@@ -189,9 +189,7 @@ void CtActions::dialog_preferences()
     _pCtMainWin->get_text_view().synch_spell_check_change_from_gspell_right_click_menu();
     CtPrefDlg prefDlg(_pCtMainWin);
     prefDlg.show();
-#if GTKMM_MAJOR_VERSION < 4
     prefDlg.run();
-#endif
 }
 
 void CtActions::preferences_import()
@@ -357,9 +355,7 @@ void CtActions::preferences_import()
         // this we have to apply immediately because it affects the way the app quits
         if (ctConfigImported.systrayOn) {
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             _pCtMainWin->get_status_icon()->set_visible(true);
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
 #if defined(_WIN32)
             _pCtConfig->systrayOn = true; // windows does support the systray
@@ -368,11 +364,7 @@ void CtActions::preferences_import()
 #endif /* !defined(_WIN32) */
 
             if (_pCtConfig->systrayOn) {
-#if GTKMM_MAJOR_VERSION >= 4
-                _pCtMainWin->emit_app_apply_for_each_window([](CtMainWin* win) { win->menu_set_visible_exit_app(true); });
-#else
                 _pCtMainWin->signal_app_apply_for_each_window([](CtMainWin* win) { win->menu_set_visible_exit_app(true); });
-#endif
             }
             else {
                 CtDialogs::warning_dialog(_("Your system does not support the System Tray"), *_pCtMainWin);
@@ -381,15 +373,9 @@ void CtActions::preferences_import()
         else {
             _pCtConfig->systrayOn = false;
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             _pCtMainWin->get_status_icon()->set_visible(false);
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
-#if GTKMM_MAJOR_VERSION >= 4
-            _pCtMainWin->emit_app_apply_for_each_window([](CtMainWin* win) { win->menu_set_visible_exit_app(false); });
-#else
             _pCtMainWin->signal_app_apply_for_each_window([](CtMainWin* win) { win->menu_set_visible_exit_app(false); });
-#endif
         }
     }
     _pCtConfig->startOnSystray = ctConfigImported.startOnSystray;

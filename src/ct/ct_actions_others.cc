@@ -23,9 +23,6 @@
 
 #include <sigc++/sigc++.h>
 #include "ct_actions.h"
-#if GTKMM_MAJOR_VERSION >= 4
-#include <sigc++/signal.h>
-#endif
 #include "ct_export2html.h"
 #include "ct_pref_dlg.h"
 #include "ct_clipboard.h"
@@ -39,9 +36,6 @@
 #ifndef _WIN32
 #include <sys/wait.h> // WEXITSTATUS __FreeBSD__ (#1550)
 #endif // !_WIN32
-#if defined(HAVE_VTE)
-#include <vte/vte.h>
-#endif // HAVE_VTE
 
 void CtActions::_link_right_click_pre_action()
 {
@@ -676,11 +670,7 @@ void CtActions::reocr_all_images()
 
 void CtActions::toggle_show_hide_main_window()
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    _pCtMainWin->emit_app_show_hide_main_win();
-#else
     _pCtMainWin->signal_app_show_hide_main_win();
-#endif
 }
 
 void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_wheel)
@@ -736,9 +726,7 @@ void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_
         _pCtMainWin->get_tree_view().set_cursor_safe(tree_iter);
         auto& textView = _pCtMainWin->get_text_view().mm();
         textView.grab_focus();
-        #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         textView.get_window(Gtk::TEXT_WINDOW_TEXT)->set_cursor(Gdk::Cursor::create(textView.get_display(), Gdk::XTERM));
-        #endif
         textView.set_tooltip_text("");
         if (not link_entry.anch.empty()) {
             current_node_scroll_to_anchor(link_entry.anch);
@@ -993,11 +981,9 @@ void CtActions::_exec_code(const bool is_all)
         return;
     }
 
-#if !defined(HAVE_VTE)
     if (_pCtConfig->codeExecVte) {
         _pCtConfig->codeExecVte = false;
     }
-#endif // !HAVE_VTE
 
     Glib::ustring terminal_cmd;
     if (not _pCtConfig->codeExecVte) {
@@ -1917,29 +1903,10 @@ bool CtActions::_on_embfiles_sentinel_timeout()
 
 void CtActions::terminal_copy()
 {
-#if defined(HAVE_VTE)
-    Gtk::Widget* pVte = _pCtMainWin->get_vte();
-    if (not pVte) {
-        return;
-    }
-    GtkWidget* pTermWidget = pVte->gobj();
-    if (not vte_terminal_get_has_selection(VTE_TERMINAL(pTermWidget))) {
-        vte_terminal_select_all(VTE_TERMINAL(pTermWidget));
-    }
-    vte_terminal_copy_clipboard_format(VTE_TERMINAL(pTermWidget), VTE_FORMAT_TEXT);
-#endif // HAVE_VTE
 }
 
 void CtActions::terminal_paste()
 {
-#if defined(HAVE_VTE)
-    Gtk::Widget* pVte = _pCtMainWin->get_vte();
-    if (not pVte) {
-        return;
-    }
-    GtkWidget* pTermWidget = pVte->gobj();
-    vte_terminal_paste_clipboard(VTE_TERMINAL(pTermWidget));
-#endif // HAVE_VTE
 }
 
 void CtActions::terminal_reset()

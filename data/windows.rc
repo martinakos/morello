@@ -1,6 +1,6 @@
-IDI_ICON1               ICON    DISCARDABLE     "cherrytree.ico"
+IDI_ICON1               ICON    DISCARDABLE     "morello.ico"
 
-#include "../config.h"
+#include "config.h"
 
 /* see https://docs.microsoft.com/en-us/windows/win32/menurc/versioninfo-resource */
 
@@ -15,12 +15,12 @@ BEGIN
             VALUE "CompanyName",      ""
             VALUE "FileDescription",  ""
             VALUE "FileVersion",      PACKAGE_VERSION_WINDOWS_STR
-            VALUE "InternalName",     "cherrytree"
+            VALUE "InternalName",     "Morello"
             VALUE "LegalCopyright",   "GPL3"
             VALUE "LegalTrademarks1", ""
             VALUE "LegalTrademarks2", ""
-            VALUE "OriginalFilename", "cherrytree.exe"
-            VALUE "ProductName",      "cherrytree"
+            VALUE "OriginalFilename", "morello.exe"
+            VALUE "ProductName",      "Morello"
             VALUE "ProductVersion",   PACKAGE_VERSION_WINDOWS_STR
         END
     END

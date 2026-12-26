@@ -30,51 +30,6 @@
 #include "ct_command_bridge.h"
 #include "ct_logging.h"
 
-#if GTKMM_MAJOR_VERSION >= 4
-namespace {
-void gtk4_refresh_anchored_widgets(Gtk::TextView& textView,
-                                   const std::list<CtAnchoredWidget*>& anchoredWidgets,
-                                   const char* reason,
-                                   const bool doWrapToggle)
-{
-    (void)reason;
-    const int width = textView.get_allocation().get_width();
-    if (width <= 0) {
-        return;
-    }
-
-    for (CtAnchoredWidget* pCtAnchoredWidget : anchoredWidgets) {
-        Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
-        if (pChildAnchor) {
-            const auto anchorWidgets = pChildAnchor->get_widgets();
-            const bool hasAnyWidget = not anchorWidgets.empty();
-            const bool hasThisWidget = std::find(anchorWidgets.begin(), anchorWidgets.end(), pCtAnchoredWidget) != anchorWidgets.end();
-            if (not hasAnyWidget or not hasThisWidget) {
-                textView.add_child_at_anchor(*pCtAnchoredWidget, pChildAnchor);
-            }
-        }
-        pCtAnchoredWidget->apply_width_height(width);
-        if (not pCtAnchoredWidget->get_hidden()) {
-            pCtAnchoredWidget->show();
-        }
-        pCtAnchoredWidget->queue_draw();
-        if (doWrapToggle) {
-            pCtAnchoredWidget->queue_allocate();
-        }
-    }
-
-    if (doWrapToggle) {
-        const auto current_wrap_mode = textView.get_wrap_mode();
-        const auto alternate_wrap_mode = current_wrap_mode == Gtk::WrapMode::NONE ? Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE;
-        textView.set_wrap_mode(alternate_wrap_mode);
-        textView.set_wrap_mode(current_wrap_mode);
-    }
-    textView.queue_draw();
-
-}
-}
-#endif
-
 /*static*/bool CtTreeIter::_hitExclusionFromSearch{false};
 
 CtTreeIter::CtTreeIter(Gtk::TreeModel::iterator iter, const CtTreeModelColumns* pColumns, CtMainWin* pCtMainWin)
@@ -1165,17 +1120,10 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     pCtTextView->set_spell_check(treeIter.get_node_is_text());
     textView.set_sensitive(true);
     textView.set_editable(not treeIter.get_node_read_only());
-    #if GTKMM_MAJOR_VERSION >= 4
-    textView.set_wrap_mode(treeIter.get_node_line_wrap() ? Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE);
-    #else
     textView.set_wrap_mode(treeIter.get_node_line_wrap() ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-    #endif
     pCtTextView->cursor_and_tooltips_reset();
 
     std::list<CtAnchoredWidget*> anchored_widgets_to_hide;
-#if GTKMM_MAJOR_VERSION >= 4
-    std::list<CtAnchoredWidget*> anchored_widgets_to_relayout;
-#endif
     for (CtAnchoredWidget* pCtAnchoredWidget : treeIter.get_anchored_widgets_fast()) {
         Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
         if (pChildAnchor) {
@@ -1186,11 +1134,6 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
                 textView.add_child_at_anchor(*pCtAnchoredWidget, pChildAnchor);
                 pCtAnchoredWidget->apply_width_height(textView.get_allocation().get_width());
                 pCtAnchoredWidget->apply_syntax_highlighting(false/*forceReApply*/);
-    #if GTKMM_MAJOR_VERSION >= 4
-                // GTK4: widgets don't auto-show after add_child_at_anchor
-                pCtAnchoredWidget->show();
-                anchored_widgets_to_relayout.push_back(pCtAnchoredWidget);
-    #endif
             }
             else {
                 // this happens if we click on a node that is already selected, not an issue
@@ -1205,16 +1148,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
         }
     }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     textView.show_all();
-#else
-    Glib::signal_idle().connect([pCtTextView, anchored_widgets_to_relayout]() {
-        gtk4_refresh_anchored_widgets(pCtTextView->mm(), anchored_widgets_to_relayout, "post-load-idle", true/*doWrapToggle*/);
-        return false;
-    });
-    // GTK4: queue_draw to ensure proper rendering of text and anchored widgets
-    textView.queue_draw();
-#endif
     // we shouldn't lose focus from TREE because TREE shortcuts/arrays movement stop working
     // pTextView->grab_focus();
 
@@ -1307,15 +1241,7 @@ Glib::RefPtr<Gdk::Pixbuf> CtTreeStore::_get_node_icon(int nodeDepth, const std::
 {
     const char* stock_id = get_node_icon(nodeDepth, syntax, customIconId);
     const int icon_size = get_tree_icon_size();
-    #if GTKMM_MAJOR_VERSION < 4
     return _pCtMainWin->get_icon_theme()->load_icon(stock_id, icon_size);
-    #else
-    try {
-        return Gdk::Pixbuf::create_from_resource(std::string{"/icons/"} + stock_id + ".svg",
-                                                icon_size, icon_size, false);
-    } catch (...) {}
-    return Glib::RefPtr<Gdk::Pixbuf>{};
-    #endif
 }
 
 const char* CtTreeStore::get_node_icon(int nodeDepth, const std::string &syntax, guint32 customIconId)
@@ -1507,16 +1433,7 @@ void CtTreeStore::update_node_aux_icon(const Gtk::TreeModel::iterator& treeIter)
     }
     else {
         const int icon_size = get_tree_icon_size();
-        #if GTKMM_MAJOR_VERSION < 4
         treeIter->set_value(_columns.rColPixbufAux, _pCtMainWin->get_icon_theme()->load_icon(stock_id, icon_size));
-        #else
-        try {
-            treeIter->set_value(_columns.rColPixbufAux, Gdk::Pixbuf::create_from_resource(
-                std::string{"/icons/"} + stock_id + ".svg", icon_size, icon_size, false));
-        } catch (...) {
-            treeIter->set_value(_columns.rColPixbufAux, Glib::RefPtr<Gdk::Pixbuf>{});
-        }
-        #endif
     }
 }
 
@@ -1616,10 +1533,6 @@ void CtTreeStore::addAnchoredWidgets(CtTreeIter ctTreeIter,
                 pTextView->add_child_at_anchor(*pCtAnchoredWidget, pChildAnchor);
                 pCtAnchoredWidget->apply_width_height(pTextView->get_allocation().get_width());
                 pCtAnchoredWidget->apply_syntax_highlighting(false/*forceReApply*/);
-    #if GTKMM_MAJOR_VERSION >= 4
-                // GTK4: widgets don't auto-show after add_child_at_anchor
-                pCtAnchoredWidget->show();
-    #endif
             }
             if (pCtAnchoredWidget->get_hidden()) {
                 spdlog::debug("{} hide", __FUNCTION__);
@@ -1630,12 +1543,6 @@ void CtTreeStore::addAnchoredWidgets(CtTreeIter ctTreeIter,
             spdlog::error("!! {} pChildAnchor", __FUNCTION__);
         }
     }
-#if GTKMM_MAJOR_VERSION >= 4
-    Glib::signal_idle().connect([pTextView, anchoredWidgetList]() {
-        gtk4_refresh_anchored_widgets(*pTextView, anchoredWidgetList, "addAnchoredWidgets-idle", true/*doWrapToggle*/);
-        return false;
-    });
-#endif
 }
 
 gint64 CtTreeStore::node_id_get(gint64 original_id/*=-1*/,

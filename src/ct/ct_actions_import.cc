@@ -43,17 +43,6 @@
 
 static std::optional<Gtk::TreeModel::iterator> select_parent_dialog(CtMainWin* pCtMainWin)
 {
-    #if GTKMM_MAJOR_VERSION >= 4
-    // GTK4: Legacy dialog APIs (flags, run, responses) are removed.
-    // Provide a simple fallback: use current node if present, else root.
-    Gtk::TreeModel::iterator curr = pCtMainWin->curr_tree_iter();
-    if (curr) return curr;
-    CtTreeStore& ctTreeStore = pCtMainWin->get_tree_store();
-    if (auto first = ctTreeStore.get_iter_first()) {
-        return first;
-    }
-    return std::nullopt;
-    #else
     if (!pCtMainWin->curr_tree_iter()) {
         return Gtk::TreeModel::iterator{};
     }
@@ -100,7 +89,6 @@ static std::optional<Gtk::TreeModel::iterator> select_parent_dialog(CtMainWin* p
         return Gtk::TreeModel::iterator{};
     }
     return std::nullopt;
-    #endif
 }
 
 // Import a node from a html file
@@ -358,9 +346,7 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
         node_data.sequence = -1;
         if (imported_node->has_content()) {
             Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = _pCtMainWin->get_new_text_buffer();
-            #if GTKMM_MAJOR_VERSION < 4
             auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(pTextBuffer->gobj());
-            #endif
             CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
             for (xmlpp::Node* xml_slot : imported_node->xml_content->get_root_node()->get_children("slot")) {
                 for (xmlpp::Node* child: xml_slot->get_children()) {

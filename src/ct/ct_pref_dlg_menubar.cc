@@ -102,16 +102,8 @@ Gtk::Widget* CtPrefDlg::build_tab_menubar()
     auto loadMenu = [this, liststore, treeview, currentMenuId]() {
         std::string& configStr = _pCtMenu->getMenubarSubmenuConfig(*currentMenuId);
         fill_menu_editor_model(liststore, configStr);
-    #if GTKMM_MAJOR_VERSION >= 4
-        {
-            auto const_iter = liststore->children().begin();
-            if (const_iter)
-                treeview->get_selection()->select(liststore->get_iter(liststore->get_path(const_iter)));
-        }
-    #else
         if (not liststore->children().empty())
             treeview->get_selection()->select(Gtk::TreePath("0"));
-    #endif
     };
 
     auto saveAndRebuild = [this, liststore, currentMenuId]() {

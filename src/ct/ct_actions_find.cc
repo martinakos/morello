@@ -130,25 +130,11 @@ void CtActions::find_in_selected_node_ok_clicked()
 
 static int _count_nodes(const Gtk::TreeNodeChildren& children);
 
-#if GTKMM_MAJOR_VERSION >= 4
-// gtkmm4: TreeNodeConstChildren exists and is returned from const node's children()
-static int _count_nodes_const(const Gtk::TreeNodeConstChildren& children)
-{
-    int count{1};
-    for (auto& child : children) { count += _count_nodes_const(child.children()); }
-    return count;
-}
-#endif
-
 static int _count_nodes(const Gtk::TreeNodeChildren& children)
 {
     int count{1};
     for (const auto& child : children) {
-        #if GTKMM_MAJOR_VERSION >= 4
-        count += _count_nodes(static_cast<const Gtk::TreeNodeChildren&>(child.children()));
-        #else
         count += _count_nodes(child.children());
-        #endif
     }
     return count;
 }
@@ -233,17 +219,7 @@ void CtActions::find_in_multiple_nodes_ok_clicked()
         ctStatusBar.progressBar.show();
         ctStatusBar.stopButton.show();
         ctStatusBar.set_progress_stop(false);
-#if GTKMM_MAJOR_VERSION < 4
-        #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         while (gtk_events_pending()) gtk_main_iteration();
-        #else
-        while (g_main_context_pending(nullptr)) g_main_context_iteration(nullptr, false);
-        #endif
-#else
-        // GTK4 event loop processing
-        auto app_context = Glib::MainContext::get_default();
-        while (app_context->pending()) app_context->iteration(false);
-#endif
     }
     std::time_t search_start_time = std::time(nullptr);
     while (node_iter) {
@@ -851,17 +827,10 @@ Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(Glib::ustring pattern)
             pattern = "\\b" + pattern;
     }
     try {
-#if GTKMM_MAJOR_VERSION < 4
         if (_s_options.match_case)
             return Glib::Regex::create(Glib::ustring{"(?m)"} + pattern);
         else
             return Glib::Regex::create(Glib::ustring{"(?mi)"} + pattern);
-#else
-        if (_s_options.match_case)
-            return Glib::Regex::create(pattern, Glib::Regex::CompileFlags::MULTILINE);
-        else
-            return Glib::Regex::create(pattern, Glib::Regex::CompileFlags::MULTILINE | Glib::Regex::CompileFlags::CASELESS);
-#endif
     }
     catch (Glib::RegexError& e) {
         CtDialogs::error_dialog(str::xml_escape(e.what()), *_pCtMainWin);
@@ -1796,15 +1765,5 @@ void CtActions::_update_all_matches_progress()
         _s_state.latest_matches = _s_state.matches_num;
         _pCtMainWin->get_status_bar().progressBar.set_text(std::to_string(_s_state.matches_num));
     }
-#if GTKMM_MAJOR_VERSION < 4
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     while (gtk_events_pending()) gtk_main_iteration();
-    #else
-    while (g_main_context_pending(nullptr)) g_main_context_iteration(nullptr, false);
-    #endif
-#else
-    // GTK4 event loop processing
-    auto app_context = Glib::MainContext::get_default();
-    while (app_context->pending()) app_context->iteration(false);
-#endif
 }

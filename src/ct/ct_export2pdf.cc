@@ -126,12 +126,6 @@ Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextB
                         font_weight = curr_tag->property_weight().get_value();
                         break;
                     }
-#if 0
-                    spdlog::debug("{} TAG FG={} BG={} WEIGHT={}", curr_iter.get_offset(),
-                        curr_tag->property_foreground_rgba().get_value().to_string().c_str(),
-                        curr_tag->property_background_rgba().get_value().to_string().c_str(),
-                        curr_tag->property_weight().get_value());
-#endif
                 }
             }
             if (curr_tag_str == CtConst::COLOR_48_BLACK) {
@@ -677,19 +671,6 @@ CtPrint::CtPrint(CtMainWin* pCtMainWin)
     const fs::path printPageSetupFilepath = fs::get_cherrytree_print_page_setup_cfg_filepath();
     bool pageSetupLoadFromFile{false};
     if (fs::is_regular_file(printPageSetupFilepath)) {
-#if GTKMM_MAJOR_VERSION >= 4
-        auto keyFile = Glib::KeyFile::create();
-        keyFile->load_from_file(printPageSetupFilepath.string());
-        try {
-            _pPageSetup->load_from_key_file(keyFile);
-            pageSetupLoadFromFile = true;
-        }
-        catch (Glib::KeyFileError& kferror) {}
-        try {
-            _pPrintSettings->load_from_key_file(keyFile);
-        }
-        catch (Glib::KeyFileError& kferror) {}
-#else
         Glib::KeyFile keyFile;
         keyFile.load_from_file(printPageSetupFilepath.string());
         try {
@@ -701,7 +682,6 @@ CtPrint::CtPrint(CtMainWin* pCtMainWin)
             _pPrintSettings->load_from_key_file(keyFile);
         }
         catch (Glib::KeyFileError& kferror) {}
-#endif
     }
     if (not pageSetupLoadFromFile) {
         _pPageSetup->set_paper_size(Gtk::PaperSize("iso_a4"));
@@ -711,17 +691,10 @@ CtPrint::CtPrint(CtMainWin* pCtMainWin)
 void CtPrint::run_page_setup_dialog(Gtk::Window* pWin)
 {
     _pPageSetup = Gtk::run_page_setup_dialog(*pWin, _pPageSetup, _pPrintSettings);
-#if GTKMM_MAJOR_VERSION >= 4
-    auto keyFile = Glib::KeyFile::create();
-    _pPageSetup->save_to_key_file(keyFile);
-    _pPrintSettings->save_to_key_file(keyFile);
-    keyFile->save_to_file(fs::get_cherrytree_print_page_setup_cfg_filepath().string());
-#else
     Glib::KeyFile keyFile;
     _pPageSetup->save_to_key_file(keyFile);
     _pPrintSettings->save_to_key_file(keyFile);
     keyFile.save_to_file(fs::get_cherrytree_print_page_setup_cfg_filepath().string());
-#endif
 }
 
 // Start the Print Operations for Text
@@ -730,43 +703,21 @@ void CtPrint::print_text(const fs::path& pdf_filepath, const std::vector<CtPango
     CtPrintData print_data;
     print_data.slots = slots;
 
-#if GTKMM_MAJOR_VERSION >= 4
-    // GTK4: use lambdas directly to avoid incomplete sigc::slot type issues
-    auto f_begin_print_text = [this, &print_data](const Glib::RefPtr<Gtk::PrintContext>& context) {
-        _on_begin_print_text(context, &print_data);
-    };
-    auto f_draw_page_text = [this, &print_data](const Glib::RefPtr<Gtk::PrintContext>& context, int page_nr) {
-        _on_draw_page_text(context, page_nr, &print_data);
-    };
-#else
     sigc::slot<void, const Glib::RefPtr<Gtk::PrintContext>&, CtPrintData*> f_begin_print_text = sigc::mem_fun(*this, &CtPrint::_on_begin_print_text);
     sigc::slot<void,const Glib::RefPtr<Gtk::PrintContext>&, int, CtPrintData*> f_draw_page_text = sigc::mem_fun(*this, &CtPrint::_on_draw_page_text);
-#endif
 
     print_data.operation = Gtk::PrintOperation::create();
     print_data.operation->set_show_progress(true);
     print_data.operation->set_default_page_setup(_pPageSetup);
     print_data.operation->set_print_settings(_pPrintSettings);
-#if GTKMM_MAJOR_VERSION >= 4
-    print_data.operation->signal_begin_print().connect(f_begin_print_text);
-    print_data.operation->signal_draw_page().connect(f_draw_page_text);
-#else
     print_data.operation->signal_begin_print().connect(sigc::bind(f_begin_print_text, &print_data));
     print_data.operation->signal_draw_page().connect(sigc::bind(f_draw_page_text, &print_data));
-#endif
     print_data.operation->set_export_filename(pdf_filepath.string());
     try {
-#if GTKMM_MAJOR_VERSION >= 4
-        auto res = print_data.operation->run(!pdf_filepath.empty() ? Gtk::PrintOperation::Action::EXPORT : Gtk::PrintOperation::Action::PRINT_DIALOG);
-        if (res == Gtk::PrintOperation::Result::ERROR)
-            CtDialogs::error_dialog("Error printing file: (bad res)", *_pCtMainWin);
-        else if (res == Gtk::PrintOperation::Result::APPLY)
-#else
         auto res = print_data.operation->run(!pdf_filepath.empty() ? Gtk::PRINT_OPERATION_ACTION_EXPORT : Gtk::PRINT_OPERATION_ACTION_PRINT_DIALOG);
         if (res == Gtk::PRINT_OPERATION_RESULT_ERROR)
             CtDialogs::error_dialog("Error printing file: (bad res)", *_pCtMainWin);
         else if (res == Gtk::PRINT_OPERATION_RESULT_APPLY)
-#endif
             _pPrintSettings = print_data.operation->get_print_settings();
     }
     catch (Glib::Error& ex) {
@@ -1025,11 +976,7 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
     layout->set_font_description(*font);
     const int max_layout_line_width = _page_width - text_slot->indent;
     layout->set_width(max_layout_line_width * Pango::SCALE);
-#if GTKMM_MAJOR_VERSION >= 4
-    layout->set_wrap(Pango::WrapMode::WORD_CHAR);
-#else
     layout->set_wrap(Pango::WRAP_WORD_CHAR);
-#endif
     // the next line fixes the link issue, allowing to start paragraphs from where a link ends
     // don't apply paragraph indent because set_indent will work only for the first line
     // also avoid `\n` because new lines also got indent
@@ -1402,11 +1349,7 @@ Glib::RefPtr<Pango::Layout> CtPrint::_codebox_get_layout(const CtCodebox* codebo
     Glib::RefPtr<Pango::Layout> layout = context->create_pango_layout();
     layout->set_font_description(codebox->get_syntax_highlighting() != CtConst::PLAIN_TEXT_ID ? _code_font : _plain_font);
     layout->set_width(int(codebox_width * Pango::SCALE));
-#if GTKMM_MAJOR_VERSION >= 4
-    layout->set_wrap(Pango::WrapMode::WORD_CHAR);
-#else
     layout->set_wrap(Pango::WRAP_WORD_CHAR);
-#endif
     layout->set_markup(content);
     _apply_doc_scale_to_layout(layout);
     return layout;
@@ -1790,11 +1733,7 @@ CtPageTable::TableLayouts CtPrint::_table_get_layouts(const CtTableCommon* table
             const bool wrap_on = resolveCellWrap(r, c);
             if (wrap_on) {
                 cell_layout->set_width(int((colWidthOf(c) * _page_dpi_scale * fit_scale) * Pango::SCALE));
-#if GTKMM_MAJOR_VERSION >= 4
-                cell_layout->set_wrap(Pango::WrapMode::WORD_CHAR);
-#else
                 cell_layout->set_wrap(Pango::WRAP_WORD_CHAR);
-#endif
             }
             else {
                 // Wrap off: don't constrain layout width so the text can extend naturally.
@@ -1804,18 +1743,10 @@ CtPageTable::TableLayouts CtPrint::_table_get_layouts(const CtTableCommon* table
             // the editor for rich tables; only override when a non-default halign is set.
             const std::string halign = resolveCellHAlign(r, c);
             if (halign == "center") {
-#if GTKMM_MAJOR_VERSION >= 4
-                cell_layout->set_alignment(Pango::Alignment::CENTER);
-#else
                 cell_layout->set_alignment(Pango::ALIGN_CENTER);
-#endif
             }
             else if (halign == "right") {
-#if GTKMM_MAJOR_VERSION >= 4
-                cell_layout->set_alignment(Pango::Alignment::RIGHT);
-#else
                 cell_layout->set_alignment(Pango::ALIGN_RIGHT);
-#endif
             }
 
             // For rich cells with embedded images, inject Pango shape attributes at

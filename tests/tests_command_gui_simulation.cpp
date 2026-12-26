@@ -1795,7 +1795,6 @@ static void _test_primary_paste_self_select(CtMainWin* pWin)
 {
     spdlog::info("Test: middle-click paste when selection is in the same buffer");
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter) << "Node 'b' must exist";
     pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
@@ -1827,7 +1826,6 @@ static void _test_primary_paste_self_select(CtMainWin* pWin)
     EXPECT_EQ(Glib::ustring{"AAABBBAAACCC"}, buffer->get_text())
         << "Middle-click should paste the selected text at the click position";
     spdlog::info("✓ Primary paste from same-buffer selection test passed");
-#endif
 }
 
 static void _test_codebox_edit_delta_undo_redo(CtMainWin* pWin)
@@ -9872,7 +9870,6 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
     Glib::ustring selectedText = cellBuf->get_text(sel_start, sel_end);
     ASSERT_EQ(Glib::ustring{"hello world"}, selectedText);
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     auto primaryClip = Gtk::Clipboard::get(GDK_SELECTION_PRIMARY);
 
     // Seed PRIMARY with the selection (GTK does this automatically on real
@@ -9901,7 +9898,6 @@ static void _test_rich_cell_focus_out_preserves_primary(CtMainWin* pWin)
     Glib::ustring primaryText = primaryClip->wait_for_text();
     EXPECT_EQ(Glib::ustring{"hello world"}, primaryText)
         << "PRIMARY clipboard should preserve cell text after focus-out";
-#endif
 
     resetState();
 }

@@ -109,10 +109,8 @@ public:
 
 private:
     void _setup_overlay();
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_button_press_event(GdkEventButton* event);
     bool _on_overlay_draw(const Cairo::RefPtr<Cairo::Context>& cr);
-#endif
 
 protected:
     Glib::ustring _link;
@@ -147,9 +145,7 @@ public:
     void toggle_exp_coll_state();
 
 private:
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_button_press_event(GdkEventButton* event);
-#endif
     void _set_exp_coll_state(const CtAnchorExpCollState expCollState);
     static const char* _get_stock_id_for_exp_coll_state(const CtAnchorExpCollState expCollState);
 
@@ -196,9 +192,7 @@ private:
     static Glib::RefPtr<Gdk::Pixbuf> _get_latex_image(CtMainWin* pCtMainWin, const Glib::ustring& latexText, const size_t uniqueId, const int zoom = 1);
 
 private:
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_button_press_event(GdkEventButton* event);
-#endif
 
 protected:
     static bool   _renderingBinariesTested;
@@ -247,9 +241,7 @@ private:
     static Glib::RefPtr<Gdk::Pixbuf> _get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName);
 
 private:
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_button_press_event(GdkEventButton* event);
-#endif
     void _checkNonEmptyRawBlob(const char* multifile_dir);
 
 protected:

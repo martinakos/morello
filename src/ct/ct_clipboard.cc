@@ -89,26 +89,17 @@ CtClipboard::CtClipboard(CtMainWin* pCtMainWin)
 {
     CtPairCodeboxMainWin& ctPairCodeboxMainWin = *static_cast<CtPairCodeboxMainWin*>(pCtPairCodeboxMainWin);
     auto clipb = CtClipboard{ctPairCodeboxMainWin.second};
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     g_signal_stop_emission_by_name(G_OBJECT(pTextView), "paste-clipboard");
     clipb._paste_clipboard(Glib::wrap(pTextView), ctPairCodeboxMainWin.first, Gtk::Clipboard::get());
-#else
-    clipb._paste_clipboard(Glib::wrap(pTextView), ctPairCodeboxMainWin.first);
-#endif
 }
 
 void CtClipboard::paste_from_primary(Gtk::TextView* pTextView, CtCodebox* pCodebox)
 {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     _paste_clipboard(pTextView, pCodebox, Gtk::Clipboard::get(GDK_SELECTION_PRIMARY));
-#else
-    (void)pTextView; (void)pCodebox;
-#endif
 }
 
 void CtClipboard::paste_primary_at_click(Gtk::TextView* pTextView, int event_x, int event_y, CtCodebox* pCodebox)
 {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     // place_cursor() clears the buffer selection, which releases X11 PRIMARY ownership.
     // If this buffer currently owns PRIMARY (has a selection), save the text first so
     // we can restore it after cursor placement.
@@ -129,9 +120,6 @@ void CtClipboard::paste_primary_at_click(Gtk::TextView* pTextView, int event_x, 
         Gtk::Clipboard::get(GDK_SELECTION_PRIMARY)->set_text(savedPrimary);
     }
     paste_from_primary(pTextView, pCodebox);
-#else
-    (void)pTextView; (void)event_x; (void)event_y; (void)pCodebox;
-#endif
 }
 
 /*static*/gboolean CtClipboard::on_button_press_event(GtkWidget* pWidget, GdkEventButton* event, gpointer pCtPairCodeboxMainWin)
@@ -239,7 +227,6 @@ void CtClipboard::_copy_clipboard(Gtk::TextView* pTextView, CtCodebox* pCodebox)
 }
 
 // Paste from Clipboard
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::_paste_clipboard(Gtk::TextView* pTextView, CtCodebox* pCodebox, Glib::RefPtr<Gtk::Clipboard> pClipboard)
 {
     auto on_scope_exit = scope_guard([&](void*) { CtClipboard::_static_force_plain_text = false; });
@@ -320,13 +307,6 @@ void CtClipboard::_paste_clipboard(Gtk::TextView* pTextView, CtCodebox* pCodebox
     auto receive_fun = sigc::bind(target_fun, _pCtMainWin, pTextView, force_plain_text);
     pClipboard->request_contents(target, receive_fun);
 }
-#else
-void CtClipboard::_paste_clipboard(Gtk::TextView* pTextView, CtCodebox* pCodebox)
-{
-    auto on_scope_exit = scope_guard([&](void*) { CtClipboard::_static_force_plain_text = false; });
-    (void)pTextView; (void)pCodebox;
-}
-#endif
 
 void CtClipboard::plain_text_to_clipboard(const char* plain_text)
 {
@@ -348,7 +328,6 @@ void CtClipboard::table_row_to_clipboard(CtTableCommon* pTable)
 
 void CtClipboard::table_row_paste(CtTableCommon* pTable)
 {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::vector<Glib::ustring> targets = Gtk::Clipboard::get()->wait_for_targets();
     if (vec::exists(targets, CtConst::TARGET_CTD_TABLE)) {
         auto win = _pCtMainWin;
@@ -358,9 +337,6 @@ void CtClipboard::table_row_paste(CtTableCommon* pTable)
         };
         Gtk::Clipboard::get()->request_contents(CtConst::TARGET_CTD_TABLE, received_table);
     }
-#else
-    (void)pTable; // TODO GTK4 table paste
-#endif
 }
 
 void CtClipboard::table_column_to_clipboard(CtTableCommon* pTable)
@@ -376,7 +352,6 @@ void CtClipboard::table_column_to_clipboard(CtTableCommon* pTable)
 
 void CtClipboard::table_column_paste(CtTableCommon* pTable)
 {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::vector<Glib::ustring> targets = Gtk::Clipboard::get()->wait_for_targets();
     if (vec::exists(targets, CtConst::TARGET_CTD_TABLE)) {
         auto win = _pCtMainWin;
@@ -386,9 +361,6 @@ void CtClipboard::table_column_paste(CtTableCommon* pTable)
         };
         Gtk::Clipboard::get()->request_contents(CtConst::TARGET_CTD_TABLE, received_table);
     }
-#else
-    (void)pTable; // TODO GTK4 column paste
-#endif
 }
 
 void CtClipboard::node_link_to_clipboard(CtTreeIter node)
@@ -724,17 +696,8 @@ void CtClipboard::_selection_to_clipboard(Glib::RefPtr<Gtk::TextBuffer> text_buf
                 // image target doesn't work on Win32 with other targets, so have to set it directly
                 // then copy/paste into MS Paint will work. Pasting into CT back also will work
                 if (image->get_type() == CtAnchWidgType::ImagePng) {
-#if GTKMM_MAJOR_VERSION >= 4
-                    if (auto display = Gdk::Display::get_default()) {
-                        if (auto clipboard = display->get_clipboard()) {
-                            clipboard->set_texture(Gdk::Texture::create_for_pixbuf(image->get_zoom_base_pixbuf()));
-                            return;
-                        }
-                    }
-#else
                     Gtk::Clipboard::get()->set_image(image->get_zoom_base_pixbuf());
                     return;
-#endif
                 }
 #endif
             }
@@ -819,7 +782,6 @@ void CtClipboard::_selection_to_clipboard(Glib::RefPtr<Gtk::TextBuffer> text_buf
 
 void CtClipboard::_set_clipboard_data(const std::vector<std::string>& targets_list, CtClipboardData* clip_data)
 {
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::vector<Gtk::TargetEntry> target_entries;
     for (const auto& target : targets_list) {
         target_entries.push_back(Gtk::TargetEntry{target});
@@ -832,27 +794,8 @@ void CtClipboard::_set_clipboard_data(const std::vector<std::string>& targets_li
         delete clip_data;
     };
     Gtk::Clipboard::get()->set(target_entries, clip_data_get, clip_data_clear);
-    #else
-    // GTK4: minimal clipboard support (text only)
-    (void)targets_list;
-    auto display = Gdk::Display::get_default();
-    if (display) {
-        auto clipboard = display->get_clipboard();
-        if (clipboard) {
-            if (!clip_data->rich_text.empty()) {
-                clipboard->set_text(clip_data->rich_text);
-            } else if (!clip_data->html_text.empty()) {
-                clipboard->set_text(clip_data->html_text);
-            } else {
-                clipboard->set_text(clip_data->plain_text);
-            }
-        }
-    }
-    delete clip_data;
-    #endif
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::_on_clip_data_get(Gtk::SelectionData& selection_data, CtClipboardData* clip_data)
 {
     CtClipboard::_static_from_column_edit = clip_data->from_column_edit;
@@ -895,10 +838,8 @@ void CtClipboard::_on_clip_data_get(Gtk::SelectionData& selection_data, CtClipbo
         selection_data.set_pixbuf(clip_data->pix_buf);
     }
 }
-#endif
 
 // From Clipboard to Plain Text
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_plain_text(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, bool force_plain_text)
 {
     std::string plain_text = selection_data.get_text(); // returns UTF-8 string if text type recognised and could be converted to UTF-8; empty otherwise
@@ -1015,52 +956,6 @@ void CtClipboard::on_received_to_plain_text(const Gtk::SelectionData& selection_
 
     pTextView->scroll_to(curr_buffer->get_insert());
 }
-#endif
-
-#if GTKMM_MAJOR_VERSION >= 4 || defined(GTKMM_DISABLE_DEPRECATED)
-void CtClipboard::on_received_to_plain_text_gtk4(const Glib::ustring& text, Gtk::TextView* pTextView, bool force_plain_text)
-{
-    if (!pTextView) return;
-    auto buffer = pTextView->get_buffer();
-    if (!buffer) return;
-    if (force_plain_text) {
-        buffer->insert_at_cursor(text);
-        return;
-    }
-    // Plain text path identical currently
-    buffer->insert_at_cursor(text);
-}
-
-void CtClipboard::on_received_to_rich_text_gtk4(const Glib::ustring& rich_text_xml, Gtk::TextView* pTextView)
-{
-    if (!pTextView) return;
-    auto buffer = pTextView->get_buffer();
-    if (!buffer) return;
-    from_xml_string_to_buffer(buffer, rich_text_xml, nullptr);
-}
-
-void CtClipboard::on_received_to_uri_list_gtk4(const Glib::ustring& uri_list, Gtk::TextView* pTextView, const bool forcePlain, const bool /*fromDragNDrop*/)
-{
-    if (!pTextView) return;
-    std::vector<std::string> uris;
-    std::istringstream iss(uri_list);
-    std::string line;
-    while (std::getline(iss, line)) {
-        str::trim(line);
-        if (!line.empty()) uris.push_back(line);
-    }
-    if (uris.empty()) return;
-    for (const auto& u : uris) {
-        // Reuse existing logic: insert as link or plain text
-        if (forcePlain) {
-            pTextView->get_buffer()->insert_at_cursor(u + "\n");
-        } else {
-            // Basic insertion; richer handling can be added later
-            pTextView->get_buffer()->insert_at_cursor(u + "\n");
-        }
-    }
-}
-#endif
 
 // Find a CtRichCell whose buffer matches cellBuf and return metadata for creating undo commands.
 // Returns nullptr if no matching cell is found.
@@ -1096,7 +991,6 @@ static CtRichCell* findRichCellByBuffer(
 }
 
 // From Clipboard to Rich Text
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_rich_text(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, bool)
 {
 #ifdef __APPLE__
@@ -1204,10 +1098,8 @@ void CtClipboard::on_received_to_rich_text(const Gtk::SelectionData& selection_d
 
     pTextView->scroll_to(pTextView->get_buffer()->get_insert());
 }
-#endif
 
 // From Clipboard to CodeBox
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_codebox(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, bool)
 {
 #ifdef __APPLE__
@@ -1236,10 +1128,8 @@ void CtClipboard::on_received_to_codebox(const Gtk::SelectionData& selection_dat
         pBridge->beginTextEditSession(_pCtMainWin->curr_tree_iter().get_node_id());
     }
 }
-#endif
 
 // From Clipboard to Table
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_table(const Gtk::SelectionData& selection_data,
                                        Gtk::TextView* pTextView,
                                        const bool is_column,
@@ -1509,10 +1399,8 @@ void CtClipboard::on_received_to_table(const Gtk::SelectionData& selection_data,
         pBridge->beginTextEditSession(_pCtMainWin->curr_tree_iter().get_node_id());
     }
 }
-#endif
 
 // From Clipboard to HTML Text
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_html(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, bool)
 {
     std::string html_content = selection_data.get_text(); // returns UTF-8 string if text type recognised and could be converted to UTF-8; empty otherwise
@@ -1652,10 +1540,8 @@ void CtClipboard::on_received_to_html(const Gtk::SelectionData& selection_data, 
             });
     }
 }
-#endif
 
 // From Clipboard to Image
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_image(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, bool)
 {
     Glib::RefPtr<const Gdk::Pixbuf> rPixbuf = selection_data.get_pixbuf();
@@ -1735,9 +1621,7 @@ void CtClipboard::on_received_to_image(const Gtk::SelectionData& selection_data,
                       str::join(targets, ", "));
     }
 }
-#endif
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_cf_hdrop(const Gtk::SelectionData& selection_data,
                                           Gtk::TextView* pTextView,
                                           const bool/*forcePlain*/,
@@ -1819,7 +1703,6 @@ void CtClipboard::on_received_to_cf_hdrop(const Gtk::SelectionData& selection_da
 
     pTextView->scroll_to(pTextBuffer->get_insert());
 }
-#endif
 
 void CtClipboard::_uri_or_filepath_list_into_rich_text(const std::vector<Glib::ustring>& uri_or_file_paths,
                                                        Gtk::TextView* pTextView)
@@ -1883,7 +1766,6 @@ void CtClipboard::_uri_or_filepath_list_into_rich_text(const std::vector<Glib::u
 }
 
 // From Clipboard to URI list
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtClipboard::on_received_to_uri_list(const Gtk::SelectionData& selection_data,
                                           Gtk::TextView* pTextView,
                                           const bool/*forcePlain*/,
@@ -1953,7 +1835,6 @@ void CtClipboard::on_received_to_uri_list(const Gtk::SelectionData& selection_da
 
     pTextView->scroll_to(pTextBuffer->get_insert());
 }
-#endif
 
 Glib::ustring CtClipboard::_codebox_to_yaml(CtCodebox *codebox)
 {
@@ -2096,11 +1977,7 @@ std::string Win32HtmlFormat::encode(std::string html_in)
 Glib::ustring Win32HtmlFormat::convert_from_ms_clipboard(const Glib::ustring& html_in, std::string* source_url)
 {
     auto f_get_arg_value = [&](Glib::ustring arg_name) {
-#if GTKMM_MAJOR_VERSION < 4
     auto re = Glib::Regex::create(Glib::ustring{"(?im)"} + arg_name + "\\s*:\\s*(.*?)$");
-#else
-        auto re = Glib::Regex::create(arg_name + "\\s*:\\s*(.*?)$", Glib::Regex::CompileFlags::CASELESS | Glib::Regex::CompileFlags::MULTILINE);
-#endif
         Glib::MatchInfo match;
         if (not re->match(html_in, match)) {
             return -1;
@@ -2109,11 +1986,7 @@ Glib::ustring Win32HtmlFormat::convert_from_ms_clipboard(const Glib::ustring& ht
     };
 
     if (source_url) {
-#if GTKMM_MAJOR_VERSION < 4
         auto source_url_regex = Glib::Regex::create("(?im)^SourceURL\\s*:\\s*(.*?)$");
-#else
-        auto source_url_regex = Glib::Regex::create("SourceURL\\s*:\\s*(.*?)$", Glib::Regex::CompileFlags::CASELESS | Glib::Regex::CompileFlags::MULTILINE);
-#endif
         Glib::MatchInfo match;
         if (source_url_regex->match(html_in, match)) {
             const auto candidate = str::trim(match.fetch(1));

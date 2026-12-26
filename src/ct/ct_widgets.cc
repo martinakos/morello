@@ -87,7 +87,6 @@ CtAnchoredWidget::CtAnchoredWidget(CtMainWin* pCtMainWin, const int charOffset, 
  , _tsCreation{std::time(nullptr)}
  , _tsLastSave{std::time(nullptr)}
 {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     _frame.set_shadow_type(Gtk::ShadowType::SHADOW_NONE);
     signal_button_press_event().connect([this](GdkEventButton* /*pEvent*/){
         // Use the buffer that owns this anchor — for widgets embedded in rich-cell
@@ -98,14 +97,6 @@ CtAnchoredWidget::CtAnchoredWidget(CtMainWin* pCtMainWin, const int charOffset, 
         return true; // we need to block this or the focus will go to the text buffer below
     });
     add(_frame);
-#else
-    auto click = Gtk::GestureClick::create();
-    click->signal_pressed().connect([this](int /*n_press*/, double /*x*/, double /*y*/){
-        _pCtMainWin->curr_buffer()->place_cursor(_pCtMainWin->curr_buffer()->get_iter_at_child_anchor(_rTextChildAnchor));
-    });
-    add_controller(click);
-    set_child(_frame);
-#endif
 }
 
 CtAnchoredWidget::~CtAnchoredWidget()
@@ -185,13 +176,8 @@ void CtAnchoredWidget::_on_frame_size_allocate(Gtk::Allocation& allocation)
     _idleWrapModeConnection = Glib::signal_idle().connect([pCtMainWin](){
         CtTextView& textView = pCtMainWin->get_text_view();
         CtConfig* pCtConfig = pCtMainWin->get_ct_config();
-#if GTKMM_MAJOR_VERSION >= 4
-        textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::NONE : Gtk::WrapMode::WORD_CHAR);
-        textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE);
-#else
         textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::WRAP_NONE : Gtk::WrapMode::WRAP_WORD_CHAR);
         textView.mm().set_wrap_mode(pCtConfig->lineWrapping ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-#endif
         return false;
     });
 }
@@ -253,25 +239,18 @@ void CtTreeView::set_tree_node_name_wrap_width(const bool wrap_enabled, const in
     if (cellRenderers0.size() > 2) {
         Gtk::CellRendererText *pCellRendererText = dynamic_cast<Gtk::CellRendererText*>(cellRenderers0[2]);
         if (pCellRendererText) {
-#if GTKMM_MAJOR_VERSION >= 4
-            pCellRendererText->property_wrap_mode().set_value(Pango::WrapMode::CHAR);
-#else
             pCellRendererText->property_wrap_mode().set_value(Pango::WRAP_CHAR);
-#endif
             pCellRendererText->property_wrap_width().set_value(wrap_enabled ? wrap_width : -1);
         }
     }
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 CtStatusIcon::CtStatusIcon(CtApp& ctApp, CtConfig* pCtConfig)
  : _ctApp{ctApp}
  , _pCtConfig{pCtConfig}
 {
 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 Gtk::StatusIcon* CtStatusIcon::get()
 {
     if (not _rStatusIcon) {
@@ -302,13 +281,10 @@ Gtk::StatusIcon* CtStatusIcon::get()
     }
     return _rStatusIcon.get();
 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtStatusIcon::ensure_menu_hidden()
 {
     if (_uStatusIconMenu) {
         _uStatusIconMenu->hide();
     }
 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */

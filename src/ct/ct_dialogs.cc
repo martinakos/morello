@@ -64,29 +64,6 @@ Glib::ustring _get_translator_credits()
  _("Ukrainian")+" (uk) Giuseppe Penone <giuspen@gmail.com>";
 }
 
-#if GTKMM_MAJOR_VERSION >= 4
-int _run_dialog_blocking(Gtk::Dialog& dialog)
-{
-    int response = Gtk::ResponseType::NONE;
-    auto loop = Glib::MainLoop::create(false);
-    dialog.signal_response().connect([&](int resp) {
-        response = resp;
-        dialog.hide();
-        if (loop->is_running()) {
-            loop->quit();
-        }
-    });
-    dialog.signal_hide().connect([&]() {
-        if (loop->is_running()) {
-            loop->quit();
-        }
-    });
-    dialog.present();
-    loop->run();
-    return response;
-}
-#endif
-
 struct CtStartDialogColumns : public Gtk::TreeModelColumnRecord
 {
     Gtk::TreeModelColumn<Glib::ustring> name;
@@ -109,11 +86,7 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
     dont_show_again = false;
 
     Gtk::Dialog dialog(_("Start in CherryTree"), *pCtMainWin);
-#if GTKMM_MAJOR_VERSION < 4
     dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
-#else
-    dialog.set_modal(true);
-#endif
     dialog.set_default_size(520, 360);
 
     constexpr int RESPONSE_NEW_DOC = 1;
@@ -124,9 +97,6 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
     Gtk::Button* btn_new_doc = dialog.add_button(_("New Document"), RESPONSE_NEW_DOC);
     Gtk::Button* btn_open_file = dialog.add_button(_("Open File"), RESPONSE_OPEN_FILE);
     Gtk::Button* btn_open_folder = dialog.add_button(_("Open Folder"), RESPONSE_OPEN_FOLDER);
-#if GTKMM_MAJOR_VERSION >= 4
-    dialog.add_button(_("Cancel"), Gtk::ResponseType::CANCEL);
-#else
     Gtk::Button* btn_cancel = dialog.add_button(Gtk::Stock::CANCEL, Gtk::RESPONSE_CANCEL);
 
     btn_new_doc->set_image(*pCtMainWin->new_managed_image_from_stock("ct_new-instance", Gtk::ICON_SIZE_BUTTON));
@@ -136,25 +106,16 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
     btn_open_folder->set_image(*pCtMainWin->new_managed_image_from_stock("ct_open", Gtk::ICON_SIZE_BUTTON));
     btn_open_folder->set_always_show_image(true);
     btn_cancel->set_always_show_image(true);
-#endif
 
     Gtk::Box* content = dialog.get_content_area();
     Gtk::Box vbox{Gtk::ORIENTATION_VERTICAL, 10};
     Gtk::Label intro_label;
     intro_label.set_text(_("Create a new document or open an existing one."));
     intro_label.set_xalign(0.0);
-#if GTKMM_MAJOR_VERSION >= 4
-    vbox.append(intro_label);
-#else
     vbox.pack_start(intro_label, false, false);
-#endif
 
     Gtk::CheckButton dont_show_check(_("Don't show again"));
-#if GTKMM_MAJOR_VERSION >= 4
-    dont_show_check.set_halign(Gtk::Align::START);
-#else
     dont_show_check.set_halign(Gtk::ALIGN_START);
-#endif
 
     Gtk::ScrolledWindow scrolled_window;
     Gtk::TreeView recent_view;
@@ -165,11 +126,7 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
     if (remember_recent_docs && not recent_docs.empty()) {
         Gtk::Label recent_label(_("Recent Documents"));
         recent_label.set_xalign(0.0);
-    #if GTKMM_MAJOR_VERSION >= 4
-        vbox.append(recent_label);
-    #else
         vbox.pack_start(recent_label, false, false);
-    #endif
 
         recent_model = Gtk::ListStore::create(columns);
         for (const fs::path& filepath : recent_docs) {
@@ -183,27 +140,16 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
         recent_view.set_headers_visible(true);
         recent_view.append_column(_("Name"), columns.name);
         recent_view.append_column(_("Path"), columns.path);
-    #if GTKMM_MAJOR_VERSION >= 4
-        recent_view.get_selection()->set_mode(Gtk::SelectionMode::SINGLE);
-    #else
         recent_view.get_selection()->set_mode(Gtk::SELECTION_SINGLE);
-    #endif
 
         scrolled_window.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
         scrolled_window.set_size_request(-1, 180);
-    #if GTKMM_MAJOR_VERSION >= 4
-        scrolled_window.set_child(recent_view);
-        vbox.append(scrolled_window);
-    #else
         scrolled_window.add(recent_view);
         vbox.pack_start(scrolled_window, true, true);
-    #endif
 
         open_recent_button = dialog.add_button(_("Open Selected"), RESPONSE_OPEN_RECENT);
-#if GTKMM_MAJOR_VERSION < 4
         open_recent_button->set_image(*pCtMainWin->new_managed_image_from_stock("ct_open", Gtk::ICON_SIZE_BUTTON));
         open_recent_button->set_always_show_image(true);
-#endif
         if (open_recent_button) {
             open_recent_button->set_sensitive(false);
         }
@@ -217,38 +163,13 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
         });
     }
 
-#if GTKMM_MAJOR_VERSION >= 4
-    vbox.append(dont_show_check);
-    content->append(vbox);
-    dialog.show();
-#else
     vbox.pack_start(dont_show_check, false, false);
     content->pack_start(vbox, true, true);
     content->show_all();
-#endif
 
     CtStartDialogAction action = CtStartDialogAction::None;
-#if GTKMM_MAJOR_VERSION >= 4
-    int response = Gtk::ResponseType::NONE;
-#else
     int response = Gtk::RESPONSE_NONE;
-#endif
-#if GTKMM_MAJOR_VERSION >= 4
-    auto loop = Glib::MainLoop::create(false);
-    dialog.signal_response().connect([&](int resp) {
-        response = resp;
-        loop->quit();
-    });
-    dialog.signal_hide().connect([&]() {
-        if (loop->is_running()) {
-            loop->quit();
-        }
-    });
-    dialog.present();
-    loop->run();
-#else
     response = dialog.run();
-#endif
     if (dont_show_check.get_active()) {
         dont_show_again = true;
     }
@@ -282,145 +203,6 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
 
 void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    CtTreeStore& ctTreestore = pCtMainWin->get_tree_store();
-    const std::list<gint64>& bookmarks = ctTreestore.bookmarks_get();
-
-    Gtk::Dialog dialog(_("Handle the Bookmarks List"), *pCtMainWin, true/*modal*/, true/*use_header_bar*/);
-    dialog.add_button(_("Cancel"), Gtk::ResponseType::REJECT);
-    dialog.add_button(_("OK"), Gtk::ResponseType::ACCEPT);
-    dialog.set_default_size(500, 400);
-
-    Glib::RefPtr<CtChooseDialogTreeStore> pModel = CtChooseDialogTreeStore::create();
-    for (const gint64 node_id : bookmarks) {
-        CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(node_id);
-        const char* node_icon = ctTreestore.get_node_icon(
-            ctTreestore.get_store()->iter_depth(ct_tree_iter),
-            ct_tree_iter.get_node_syntax_highlighting(),
-            ct_tree_iter.get_node_custom_icon_id());
-        pModel->add_row(node_icon, "", ctTreestore.get_node_name_from_node_id(node_id), node_id);
-    }
-
-    Gtk::TreeView treeview(pModel);
-    treeview.set_headers_visible(false);
-    treeview.set_reorderable(true);
-    Gtk::CellRendererPixbuf pixbuf_renderer;
-    int col_num = treeview.append_column("", pixbuf_renderer) - 1;
-    treeview.get_column(col_num)->add_attribute(pixbuf_renderer.property_icon_name(), pModel->columns.stock_id);
-    treeview.append_column("", pModel->columns.desc);
-    Gtk::ScrolledWindow scrolledwindow;
-    scrolledwindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
-    scrolledwindow.set_child(treeview);
-
-    Gtk::Button button_move_up;
-    button_move_up.set_icon_name("ct_go-up");
-    button_move_up.set_tooltip_text(_("Move the Selected Bookmark Up"));
-    Gtk::Button button_move_down;
-    button_move_down.set_icon_name("ct_go-down");
-    button_move_down.set_tooltip_text(_("Move the Selected Bookmark Down"));
-    Gtk::Button button_delete;
-    button_delete.set_icon_name("ct_remove");
-    button_delete.set_tooltip_text(_("Remove the Selected Bookmark"));
-    Gtk::Button button_sort_desc;
-    button_sort_desc.set_icon_name("ct_sort-desc");
-    button_sort_desc.set_tooltip_text(_("Sort the Bookmarks Descending"));
-    Gtk::Button button_sort_asc;
-    button_sort_asc.set_icon_name("ct_sort-asc");
-    button_sort_asc.set_tooltip_text(_("Sort the Bookmarks Ascending"));
-    Gtk::Label label1;
-    Gtk::Label label2;
-    Gtk::Box hbox{Gtk::Orientation::HORIZONTAL};
-    Gtk::Box vbox{Gtk::Orientation::VERTICAL, 1};
-    vbox.append(button_move_up);
-    vbox.append(button_move_down);
-    vbox.append(button_delete);
-    vbox.append(label1);
-    vbox.append(button_sort_desc);
-    vbox.append(button_sort_asc);
-    vbox.append(label2);
-    hbox.append(scrolledwindow);
-    hbox.append(vbox);
-    dialog.get_content_area()->append(hbox);
-
-    button_move_up.signal_clicked().connect([&treeview, &pModel]() {
-        Gtk::TreeModel::iterator curr_iter = treeview.get_selection()->get_selected();
-        Gtk::TreeModel::iterator prev_iter = curr_iter;
-        if (curr_iter && --prev_iter) {
-            pModel->iter_swap(curr_iter, prev_iter);
-        }
-    });
-    button_move_down.signal_clicked().connect([&treeview, &pModel]() {
-        Gtk::TreeModel::iterator curr_iter = treeview.get_selection()->get_selected();
-        Gtk::TreeModel::iterator next_iter = curr_iter;
-        if (curr_iter && ++next_iter) {
-            pModel->iter_swap(curr_iter, next_iter);
-        }
-    });
-    button_delete.signal_clicked().connect([&treeview, &pModel]() {
-        Gtk::TreeModel::iterator tree_iter = treeview.get_selection()->get_selected();
-        if (tree_iter) {
-            pModel->erase(tree_iter);
-        }
-    });
-    button_sort_asc.signal_clicked().connect([&pModel]() {
-        auto need_swap = [&pModel](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) {
-            int cmp = l->get_value(pModel->columns.desc).compare(r->get_value(pModel->columns.desc));
-            return (cmp > 0);
-        };
-        CtMiscUtil::node_siblings_sort(pModel, pModel->children(), need_swap);
-    });
-    button_sort_desc.signal_clicked().connect([&pModel]() {
-        auto need_swap = [&pModel](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) {
-            int cmp = l->get_value(pModel->columns.desc).compare(r->get_value(pModel->columns.desc));
-            return (cmp < 0);
-        };
-        CtMiscUtil::node_siblings_sort(pModel, pModel->children(), need_swap);
-    });
-    treeview.signal_row_activated().connect([&](const Gtk::TreeModel::Path& path, Gtk::TreeViewColumn*) {
-        Gtk::TreeModel::iterator clicked_iter = pModel->get_iter(path);
-        if (!clicked_iter) return;
-        gint64 node_id = clicked_iter->get_value(pModel->columns.node_id);
-        Gtk::TreeModel::iterator tree_iter = ctTreestore.get_node_from_node_id(node_id);
-        pCtMainWin->get_tree_view().set_cursor_safe(tree_iter);
-    });
-
-    if (_run_dialog_blocking(dialog) != Gtk::ResponseType::ACCEPT) {
-        return;
-    }
-
-    std::set<gint64> temp_bookmarks;
-    std::list<gint64> temp_bookmarks_order;
-    pModel->foreach_iter([&temp_bookmarks, &temp_bookmarks_order, &pModel](const Gtk::TreeModel::iterator& iter)
-    {
-        gint64 node_id = iter->get_value(pModel->columns.node_id);
-        temp_bookmarks.insert(node_id);
-        temp_bookmarks_order.push_back(node_id);
-        return false;
-    });
-
-    std::list<gint64> removed_bookmarks;
-    for (const gint64& node_id : bookmarks) {
-        if (0 == temp_bookmarks.count(node_id)) {
-            removed_bookmarks.push_back(node_id);
-        }
-    }
-
-    ctTreestore.bookmarks_set(temp_bookmarks_order);
-    gint64 curr_node_id = pCtMainWin->curr_tree_iter().get_node_id();
-    for (gint64& node_id: removed_bookmarks) {
-        CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(node_id);
-        if (ct_tree_iter) {
-            ctTreestore.update_node_aux_icon(ct_tree_iter);
-            if (curr_node_id == node_id) {
-                pCtMainWin->menu_update_bookmark_menu_item(false);
-            }
-        }
-    }
-
-    pCtMainWin->menu_set_bookmark_menu_items();
-    ctTreestore.pending_edit_db_bookmarks();
-    pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::book);
-#else
     CtTreeStore& ctTreestore = pCtMainWin->get_tree_store();
     const std::list<gint64>& bookmarks = ctTreestore.bookmarks_get();
 
@@ -598,7 +380,6 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     pCtMainWin->menu_set_bookmark_menu_items();
     ctTreestore.pending_edit_db_bookmarks();
     pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::book);
-#endif
 }
 
 // Choose the CherryTree data storage type and protection
@@ -978,13 +759,8 @@ MA 02110-1301, USA.
 )STR"));
     dialog->set_website(ABOUT_WEBSITE);
     dialog->set_authors(ABOUT_AUTHORS);
-#if GTKMM_MAJOR_VERSION >= 4
     if (icon)
         dialog->set_logo(icon);
-#else
-    if (icon)
-        dialog->set_logo(icon);
-#endif
     dialog->set_artists({"Ugo Yak <https://www.instagram.com/ugoyak.art/>", "SVG Repo <https://www.svgrepo.com/>", "OCAL <http://www.openclipart.org/>", "Zeltak <zeltak@gmail.com>", "Angelo Penone <angelo.penone@gmail.com>"});
     dialog->set_translator_credits(_get_translator_credits());
     dialog->set_logo(icon);

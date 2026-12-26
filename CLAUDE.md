@@ -1,41 +1,60 @@
-# CherryTree Project Guide for Claude
+# Morello Project Guide for Claude
 
 ## Project Overview
 
-CherryTree is a hierarchical note-taking application with rich text editing and syntax highlighting. GTK3-based C++17 desktop application using GTKmm 3.0 and sigc++ signals.
+Morello is a hierarchical note-taking application: C++17, Qt 6 Widgets (6.4 or later). It is based on cherrytree-docmodel, whose release 24 (GTK 3) is the reference for behaviour. Its source is in `../cherrytree` and is never changed.
 
-All source lives in `src/ct/`, named `ct_<feature>.[h|cc]`.
+All source lives in `src/ct/`, named `ct_<feature>.[h|cc]`. The files keep the names and the classes of cherrytree-docmodel, so `git log --follow` shows their history.
+
+## Targets
+
+| Target | Contents |
+|---|---|
+| `morello_core` | QtCore and QtNetwork only, no user interface: model, commands, delta engine, encryption, file system |
+| `morello_shared` | Qt Widgets: text engine, text view, widgets, main window, dialogs, storage, exports |
+| `morello` | The program |
 
 ## Architecture
 
-**MVC-like, signal-driven** (`sigc++` signals/slots):
-
-- **Model**: `ct_document_model` / `ct_node_content` (in-memory, GTK-free document tree); `ct_treestore` (GTK tree structure); `ct_storage_*` (SQLite/XML/MultiFile backends)
+- **Model**: `ct_document_model` / `ct_node_content` (document in memory, no user interface); `ct_treestore` (tree of pages and its Qt model); `ct_storage_sqlite` (documents), `ct_storage_xml` (XML of the content of a page)
+- **Text engine**: `ct_text_buffer` (`CtTextBuffer`, `CtTextIter`, `CtTextTag` over a `QTextDocument`), `ct_object_host` (widgets inside text)
 - **View**: `ct_main_win`, `ct_text_view`
-- **Controller**: `ct_actions_*.cc` — one file per concern (edit, file, tree, find, format, export, view, others)
-- **Bridge**: `ct_command_bridge` — connects GTK buffer signals to the document model and command system
+- **Controller**: `ct_actions_*.cc`, one file per concern
+- **Bridge**: `ct_command_bridge` connects the signals of the buffer to the document model and the commands
 
-For a full explanation of the document model and command system design, see `ARCHITECTURE_CHANGES.md`.
+`ARCHITECTURE_CHANGES.md` explains the document model and the commands.
 
-## Where to Start for Common Tasks
+## Helper classes
 
-| Task | Start here |
-|------|-----------|
-| Add/change a node action | `ct_actions_tree.cc` |
-| Add/change a text edit action | `ct_actions_edit.cc` |
-| Add/change a formatting action | `ct_actions_format.cc` |
-| Add an undoable operation | `ct_command.h` — new `CtCommand` subclass; register in `ct_command_bridge.cc` |
-| Change how content is stored | `ct_node_content.h` / `ct_node_content.cc` |
-| Change buffer ↔ model sync | `ct_buffer_converter.cc` |
-| Change file storage | `ct_storage_*.cc` |
+| Class | File | Use |
+|---|---|---|
+| `CtString` | `ct_string.h` | `QString` with `std::string` style methods. Converts from and to UTF-8 `std::string` |
+| `CtFileOffset`, `CtOffset` | `ct_string.h` | Offsets as they are in files |
+| `CtSignal`, `CtConnection` | `ct_signal.h` | Signals without `QObject` |
+| `CtXmlDocument`, `CtXmlElement` | `ct_xml.h` | XML |
+| `ctlog::info("{}", x)`, `ct_format` | `ct_logging.h` | Log and text formatting |
 
-## Key Design Constraints
+## Rules
 
-- **`CtNodeContent` is the source of truth**, not the GTK TextBuffer. The buffer is a view rebuilt during undo/redo.
-- **Two sync directions are mutually exclusive**: during editing, GTK buffer signals update the model; during undo/redo, commands update the model and `BridgeObserver` rebuilds the buffer. `BridgeOp` enum enforces this — always check/set it correctly when adding bridge-level code.
-- **`CtDocumentModel` and `CtNodeContent` have no GTK dependency** — keep it that way. They can be instantiated and tested without a display.
-- **New undoable operations need a `CtCommand` subclass** with `execute()`, `undo()`, `redo()`, and `getNodeId()`. Group related steps in a `CompoundCommand`.
-- **GTK is single-threaded** — never touch widgets from a non-main thread.
+- **`CtNodeContent` is the source of truth**, not the text buffer. The buffer is a view that is built again by undo and redo.
+- **The two directions of synchronisation exclude each other**: while editing, signals of the buffer update the model; in undo and redo, commands update the model and `BridgeObserver` updates the buffer. The `BridgeOp` enum enforces this.
+- **Offsets in memory are `QString` positions, where an emoji counts as two. Offsets in files are characters.** Convert with `CtOffset` where data enters or leaves the program: node XML, SQLite, timeline, AI agent server.
+- **`morello_core` has no user interface.** It links only to QtCore and QtNetwork.
+- **New undoable operations need a `CtCommand` subclass.** Group related steps in a `CompoundCommand`.
+- `QTextDocument`'s own undo is off. `CtCommandManager` does all undo.
+- A `QTextDocument` sends no change signals until it has a layout: `CtTextBuffer` creates one.
+- `QT_NO_KEYWORDS` is set: write `Q_EMIT`, `Q_SIGNALS` and `Q_SLOTS`.
+- Use nothing newer than Qt 6.4.
+
+## Building and testing
+
+```sh
+cmake -S . -B build -G Ninja
+ninja -C build
+QT_QPA_PLATFORM=offscreen ctest --test-dir build
+```
+
+Tests never open a window on the desktop: run them with `QT_QPA_PLATFORM=offscreen`.
 
 ## Naming Conventions
 

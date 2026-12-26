@@ -27,51 +27,25 @@
 Gtk::Widget* CtPrefDlg::build_tab_tree()
 {
     auto add_to_box = [](Gtk::Box* box, Gtk::Widget& child, bool expand = false, bool fill = false) {
-#if GTKMM_MAJOR_VERSION >= 4
-        box->append(child);
-        child.set_hexpand(expand);
-        child.set_vexpand(expand);
-#else
         box->pack_start(child, expand, fill);
-#endif
     };
 
     auto vbox_nodes_icons = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
     });
 
-#if GTKMM_MAJOR_VERSION >= 4
-    auto radiobutton_node_icon_cherry = Gtk::manage(new Gtk::CheckButton{_("Use Different Cherries per Level")});
-    auto radiobutton_node_icon_custom = Gtk::manage(new Gtk::CheckButton{_("Use Selected Icon")});
-    radiobutton_node_icon_custom->set_group(*radiobutton_node_icon_cherry);
-    auto radiobutton_node_icon_none = Gtk::manage(new Gtk::CheckButton{_("No Icon")});
-    radiobutton_node_icon_none->set_group(*radiobutton_node_icon_cherry);
-#else
     auto radiobutton_node_icon_cherry = Gtk::manage(new Gtk::RadioButton{_("Use Different Cherries per Level")});
     auto radiobutton_node_icon_custom = Gtk::manage(new Gtk::RadioButton{_("Use Selected Icon")});
     radiobutton_node_icon_custom->join_group(*radiobutton_node_icon_cherry);
     auto radiobutton_node_icon_none = Gtk::manage(new Gtk::RadioButton{_("No Icon")});
     radiobutton_node_icon_none->join_group(*radiobutton_node_icon_cherry);
-#endif
     auto checkbutton_aux_icon_hide = Gtk::manage(new Gtk::CheckButton{_("Hide Auxiliary Icon")});
     checkbutton_aux_icon_hide->set_active(_pConfig->auxIconHide);
 
     auto c_icon_button = Gtk::manage(new Gtk::Button{});
-#if GTKMM_MAJOR_VERSION >= 4
-    c_icon_button->set_child(*_pCtMainWin->new_managed_image_from_stock(CtStockIcon::at(_pConfig->defaultIconText), static_cast<Gtk::BuiltinIconSize>(GTK_ICON_SIZE_BUTTON)));
-#else
     c_icon_button->set_image(*_pCtMainWin->new_managed_image_from_stock(CtStockIcon::at(_pConfig->defaultIconText), Gtk::ICON_SIZE_BUTTON));
-#endif
     auto c_icon_hbox = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::HORIZONTAL
-#else
         Gtk::ORIENTATION_HORIZONTAL
-#endif
         , 2/*spacing*/});
     add_to_box(c_icon_hbox, *radiobutton_node_icon_custom);
     add_to_box(c_icon_hbox, *c_icon_button);
@@ -87,26 +61,14 @@ Gtk::Widget* CtPrefDlg::build_tab_tree()
     radiobutton_node_icon_none->set_active(_pConfig->nodesIcons == "n");
 
     auto vbox_nodes_startup = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
     });
 
-#if GTKMM_MAJOR_VERSION >= 4
-    auto radiobutton_nodes_startup_restore = Gtk::manage(new Gtk::CheckButton{_("Restore Expanded/Collapsed Status")});
-    auto radiobutton_nodes_startup_expand = Gtk::manage(new Gtk::CheckButton{_("Expand all Nodes")});
-    radiobutton_nodes_startup_expand->set_group(*radiobutton_nodes_startup_restore);
-    auto radiobutton_nodes_startup_collapse = Gtk::manage(new Gtk::CheckButton{_("Collapse all Nodes")});
-    radiobutton_nodes_startup_collapse->set_group(*radiobutton_nodes_startup_restore);
-#else
     auto radiobutton_nodes_startup_restore = Gtk::manage(new Gtk::RadioButton{_("Restore Expanded/Collapsed Status")});
     auto radiobutton_nodes_startup_expand = Gtk::manage(new Gtk::RadioButton{_("Expand all Nodes")});
     radiobutton_nodes_startup_expand->join_group(*radiobutton_nodes_startup_restore);
     auto radiobutton_nodes_startup_collapse = Gtk::manage(new Gtk::RadioButton{_("Collapse all Nodes")});
     radiobutton_nodes_startup_collapse->join_group(*radiobutton_nodes_startup_restore);
-#endif
     auto checkbutton_nodes_bookm_exp = Gtk::manage(new Gtk::CheckButton{_("Nodes in Bookmarks Always Visible")});
     checkbutton_nodes_bookm_exp->set_active(_pConfig->nodesBookmExp);
     checkbutton_nodes_bookm_exp->set_sensitive(_pConfig->restoreExpColl != CtRestoreExpColl::ALL_EXP);
@@ -122,18 +84,10 @@ Gtk::Widget* CtPrefDlg::build_tab_tree()
     radiobutton_nodes_startup_collapse->set_active(_pConfig->restoreExpColl == CtRestoreExpColl::ALL_COLL);
 
     auto vbox_misc_tree = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
     });
     auto hbox_tree_nodes_names_width = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::HORIZONTAL
-#else
         Gtk::ORIENTATION_HORIZONTAL
-#endif
         , 4/*spacing*/});
     auto checkbutton_tree_nodes_names_wrap_ena = Gtk::manage(new Gtk::CheckButton{_("Tree Nodes Names Wrapping Width")});
     checkbutton_tree_nodes_names_wrap_ena->set_active(_pConfig->cherryWrapEnabled);
@@ -157,11 +111,7 @@ Gtk::Widget* CtPrefDlg::build_tab_tree()
     Gtk::Frame* frame_misc_tree = new_managed_frame_with_align(_("Miscellaneous"), vbox_misc_tree);
 
     auto pMainBox = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
         , 3/*spacing*/});
     pMainBox->set_margin_start(6);
     pMainBox->set_margin_top(6);
@@ -225,11 +175,7 @@ Gtk::Widget* CtPrefDlg::build_tab_tree()
                                                  std::make_pair(200, _pConfig->winRect[3]));
         if (res) {
             _pConfig->defaultIconText = std::stoi(res->get_value(itemStore->columns.key));
-#if GTKMM_MAJOR_VERSION >= 4
-            c_icon_button->set_child(*_pCtMainWin->new_managed_image_from_stock(res->get_value(itemStore->columns.stock_id), static_cast<Gtk::BuiltinIconSize>(GTK_ICON_SIZE_BUTTON)));
-#else
             c_icon_button->set_image(*_pCtMainWin->new_managed_image_from_stock(res->get_value(itemStore->columns.stock_id), Gtk::ICON_SIZE_BUTTON));
-#endif
             apply_for_each_window([](CtMainWin* win) { win->get_tree_store().update_nodes_icon(Gtk::TreeModel::iterator(), false);});
         }
     });

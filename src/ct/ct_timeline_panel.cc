@@ -84,11 +84,7 @@ CtTimelinePanel::CtTimelinePanel(CtMainWin* pCtMainWin)
         sigc::mem_fun(*this, &CtTimelinePanel::_on_row_expanded));
 
     _scrolledWindow.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
-#if GTKMM_MAJOR_VERSION >= 4
-    _scrolledWindow.set_child(_treeView);
-#else
     _scrolledWindow.add(_treeView);
-#endif
     _scrolledWindow.set_size_request(150, -1);
 }
 

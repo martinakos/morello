@@ -27,13 +27,7 @@
 Gtk::Widget* CtPrefDlg::build_tab_toolbar()
 {
     auto add_to_box = [](Gtk::Box* box, Gtk::Widget& child, bool expand = false, bool fill = false) {
-#if GTKMM_MAJOR_VERSION >= 4
-        box->append(child);
-        child.set_hexpand(expand);
-        child.set_vexpand(expand);
-#else
         box->pack_start(child, expand, fill);
-#endif
     };
 
     Glib::RefPtr<Gtk::ListStore> liststore = Gtk::ListStore::create(_toolbarModelColumns);
@@ -42,68 +36,32 @@ Gtk::Widget* CtPrefDlg::build_tab_toolbar()
     treeview->set_headers_visible(false);
     treeview->set_reorderable(true);
     treeview->set_size_request(300, 300);
-    #if GTKMM_MAJOR_VERSION >= 4
-    {
-        auto const_iter = liststore->children().begin();
-        if (const_iter)
-            treeview->get_selection()->select(liststore->get_iter(liststore->get_path(const_iter)));
-    }
-    #else
     treeview->get_selection()->select(Gtk::TreePath("0"));
-    #endif
 
     Gtk::CellRendererPixbuf pixbuf_renderer;
-#if GTKMM_MAJOR_VERSION >= 4
-    pixbuf_renderer.property_icon_size() = Gtk::IconSize::LARGE;
-#else
     pixbuf_renderer.property_stock_size() = Gtk::BuiltinIconSize::ICON_SIZE_LARGE_TOOLBAR;
-#endif
     const int col_num_pixbuf = treeview->append_column("", pixbuf_renderer) - 1;
     treeview->get_column(col_num_pixbuf)->add_attribute(pixbuf_renderer, "icon-name", _toolbarModelColumns.icon);
 
     treeview->append_column("", _toolbarModelColumns.desc);
     Gtk::ScrolledWindow* scrolledwindow = Gtk::manage(new Gtk::ScrolledWindow());
-#if GTKMM_MAJOR_VERSION >= 4
-    scrolledwindow->set_child(*treeview);
-#else
     scrolledwindow->add(*treeview);
-#endif
 
     Gtk::Button* button_add = Gtk::manage(new Gtk::Button());
-#if GTKMM_MAJOR_VERSION >= 4
-    button_add->set_icon_name("ct_add");
-#else
     button_add->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_add",  Gtk::ICON_SIZE_BUTTON));
-#endif
     button_add->set_tooltip_text(_("Add"));
     Gtk::Button* button_remove = Gtk::manage(new Gtk::Button());
-#if GTKMM_MAJOR_VERSION >= 4
-    button_remove->set_icon_name("ct_remove");
-#else
     button_remove->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_remove", Gtk::ICON_SIZE_BUTTON));
-#endif
     button_remove->set_tooltip_text(_("Remove Selected"));
     Gtk::Button* button_reset = Gtk::manage(new Gtk::Button());
-#if GTKMM_MAJOR_VERSION >= 4
-    button_reset->set_icon_name("ct_undo");
-#else
     button_reset->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
-#endif
     button_reset->set_tooltip_text(_("Reset to Default"));
 
     auto hbox = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::HORIZONTAL
-#else
         Gtk::ORIENTATION_HORIZONTAL
-#endif
     });
     auto vbox = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
     });
     add_to_box(vbox, *button_add);
     add_to_box(vbox, *button_remove);
@@ -113,23 +71,13 @@ Gtk::Widget* CtPrefDlg::build_tab_toolbar()
     add_to_box(hbox, *vbox);
 
     auto pMainBox = Gtk::manage(new Gtk::Box{
-#if GTKMM_MAJOR_VERSION >= 4
-        Gtk::Orientation::VERTICAL
-#else
         Gtk::ORIENTATION_VERTICAL
-#endif
         , 3/*spacing*/});
     add_to_box(pMainBox, *hbox, true, true);
 
     auto model_update_suppressed = std::make_shared<bool>(false);
     button_add->signal_clicked().connect([this, treeview, liststore, model_update_suppressed](){
-#if GTKMM_MAJOR_VERSION >= 4
-        *model_update_suppressed = true;
-#endif
         const bool added = add_new_item_in_toolbar_model(treeview, liststore);
-#if GTKMM_MAJOR_VERSION >= 4
-        *model_update_suppressed = false;
-#endif
         if (added) {
             update_config_toolbar_from_model(liststore);
             apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true); });
@@ -138,13 +86,7 @@ Gtk::Widget* CtPrefDlg::build_tab_toolbar()
     auto remove_selected_item = [this, treeview, liststore, model_update_suppressed](){
         auto selected = treeview->get_selection()->get_selected();
         if (!selected) return;
-#if GTKMM_MAJOR_VERSION >= 4
-        *model_update_suppressed = true;
-#endif
         liststore->erase(selected);
-#if GTKMM_MAJOR_VERSION >= 4
-        *model_update_suppressed = false;
-#endif
         update_config_toolbar_from_model(liststore);
         apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true); });
     };
@@ -159,17 +101,6 @@ Gtk::Widget* CtPrefDlg::build_tab_toolbar()
             apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true); });
         }
     });
-#if GTKMM_MAJOR_VERSION >= 4
-    auto controller_key = Gtk::EventControllerKey::create();
-    controller_key->signal_key_pressed().connect([remove_selected_item](guint keyval, guint, Gdk::ModifierType) {
-        if (keyval == GDK_KEY_Delete) {
-            remove_selected_item();
-            return true;
-        }
-        return false;
-    }, false);
-    treeview->add_controller(controller_key);
-#else
     treeview->signal_key_press_event().connect([remove_selected_item](GdkEventKey* key) -> bool {
         if (key->keyval == GDK_KEY_Delete) {
             remove_selected_item();
@@ -177,28 +108,10 @@ Gtk::Widget* CtPrefDlg::build_tab_toolbar()
         }
         return false;
     });
-#endif
-#if GTKMM_MAJOR_VERSION >= 4
-    auto update_after_model_change = [this, liststore, model_update_suppressed](){
-        if (*model_update_suppressed) return;
-        update_config_toolbar_from_model(liststore);
-        apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true); });
-    };
-    liststore->signal_row_inserted().connect([update_after_model_change](const Gtk::TreeModel::Path&, const Gtk::TreeModel::iterator&){
-        update_after_model_change();
-    });
-    liststore->signal_row_deleted().connect([update_after_model_change](const Gtk::TreeModel::Path&){
-        update_after_model_change();
-    });
-    liststore->signal_rows_reordered().connect([update_after_model_change](const Gtk::TreeModel::Path&, const Gtk::TreeModel::iterator&, int*){
-        update_after_model_change();
-    });
-#else
     treeview->signal_drag_end().connect([this, liststore](const Glib::RefPtr<Gdk::DragContext>&){
         update_config_toolbar_from_model(liststore);
         apply_for_each_window([](CtMainWin* win) { win->menu_rebuild_toolbars(true); });
     });
-#endif
     auto button_remove_test_sensitive = [button_remove, treeview](){
         button_remove->set_sensitive(treeview->get_selection()->count_selected_rows() > 0);
     };

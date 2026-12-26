@@ -199,7 +199,6 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
     _drawingArea.set_hexpand(true);
     _drawingArea.set_vexpand(true);
 
-#if GTKMM_MAJOR_VERSION < 4
     _drawingArea.signal_draw().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onDraw));
     _drawingArea.add_events(Gdk::BUTTON_PRESS_MASK | Gdk::BUTTON_RELEASE_MASK |
                             Gdk::POINTER_MOTION_MASK | Gdk::BUTTON_MOTION_MASK |
@@ -259,7 +258,6 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
             gdk_window_set_pass_through(gdkWin->gobj(), !_drawingMode);
         }
     });
-#endif
 
     _buildToolbar();
 }
@@ -309,14 +307,12 @@ void CtDrawingOverlay::setDrawingMode(bool on)
         _previewActive = false;
         _hideToolbar();
     }
-#if GTKMM_MAJOR_VERSION < 4
     _overlay.set_overlay_pass_through(_drawingArea, !_drawingMode);
     if (_drawingArea.get_realized()) {
         if (auto gdkWin = _drawingArea.get_window()) {
             gdk_window_set_pass_through(gdkWin->gobj(), !_drawingMode);
         }
     }
-#endif
     _drawingArea.queue_draw();
     _pMainWin->get_status_bar().canvasEditLabel.set_visible(on);
     _pMainWin->update_drawing_mode_toggle(on);

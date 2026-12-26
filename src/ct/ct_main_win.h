@@ -133,9 +133,7 @@ public:
         Gtk::IconTheme*          pGtkIconTheme,
         Glib::RefPtr<Gtk::TextTagTable> rGtkTextTagTable,
         Glib::RefPtr<Gtk::CssProvider> rGtkCssProvider,
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         CtStatusIcon*            pCtStatusIcon,
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
         GtkSourceLanguageManager* pGtkSourceLanguageManager
     );
     virtual ~CtMainWin();
@@ -203,9 +201,7 @@ public:
     CtOcrManager*                     get_ocr_manager() { return nullptr; }
 #endif
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     Gtk::StatusIcon*                  get_status_icon() { return _pCtStatusIcon->get(); }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
     Gtk::ScrolledWindow&              getScrolledwindowText() { return _scrolledwindowText; }
     CtDrawingOverlay*                 get_drawing_overlay() { return _pDrawingOverlay.get(); }
@@ -257,14 +253,10 @@ public:
     void menu_rebuild_toolbars(bool new_toolbar);
     void menu_rebuild_menubar();
     void menu_update_undo_redo_menus();
-#if GTKMM_MAJOR_VERSION >= 4
-    void init_app_actions_gtk4();
-#endif /* GTKMM_MAJOR_VERSION >= 4 */
 
     void config_switch_tree_side();
     void config_switch_header_full_width();
 
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     void show_hide_toolbars(bool visible)   { for (auto pToolbar : _pToolbars) pToolbar->property_visible() = visible; }
     void show_hide_menubar(bool visible)    {
         if (visible) _pScrolledWindowMenuBar->set_policy(Gtk::POLICY_NEVER, Gtk::POLICY_NEVER);
@@ -275,14 +267,6 @@ public:
         // not the property, that only accepts the built-in sizes
         for (auto pToolbar: _pToolbars) pToolbar->set_icon_size(iconSize);
     }
-    #else
-    void show_hide_toolbars(bool visible)   { for (auto pToolbar : _gtk4Toolbars) pToolbar->property_visible() = visible; }
-    void show_hide_menubar(bool visible)    {
-        if (_pPopoverMenuBar4) _pPopoverMenuBar4->property_visible() = visible;
-        if (_pMenuButton4)     _pMenuButton4->property_visible() = visible;
-    }
-    void set_toolbars_icon_size(int /*size*/) { /* GTK4 uses default icon sizes */ }
-    #endif
     void show_hide_statusbar(bool visible)  { _ctStatusBar.hbox.property_visible() = visible; }
     void show_hide_tree_lines(bool visible) { _uCtTreeview->set_enable_tree_lines(visible); }
     void show_hide_tree_view(bool visible)  { _scrolledwindowTree.property_visible() = visible; }
@@ -300,50 +284,34 @@ public:
 
     void resetPrevTreeIter()                { _prevTreeIter = CtTreeIter(); }
 
-#if GTKMM_MAJOR_VERSION < 4
     void save_position()                    { get_position(_savedXpos, _savedYpos); }
     void restore_position()                 { if (_savedXpos != -1) move(_savedXpos, _savedYpos); }
-#else
-    void save_position()                    { /* Position saving not available in gtkmm4 */ }
-    void restore_position()                 { /* Position restoring not available in gtkmm4 */ }
-#endif
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     bool start_on_systray_is_active() const;
     void start_on_systray_delayed_file_open_set(const std::string& filepath, const std::string& nodename, const std::string& anchorname);
     bool start_on_systray_delayed_file_open_kick();
     void set_systray_can_hide(const bool systrayCanHide) { _systrayCanHide = systrayCanHide; }
     bool get_systray_can_hide() const { return _systrayCanHide; }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
-#if GTKMM_MAJOR_VERSION < 4
     void toggle_always_on_top() { _alwaysOnTop = not _alwaysOnTop; set_keep_above(_alwaysOnTop); }
-#endif /* GTKMM_MAJOR_VERSION < 4 */
 
     void resetAutoSaveCounter() { if (_autoSaveCounter) { _autoSaveCounter = 0; spdlog::debug("autoSaveCounter->0"); } }
 
 private:
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_window_key_press_event(GdkEventKey* event);
     bool _on_window_configure_event(GdkEventConfigure* configure_event);
-#endif
 
     void _on_treeview_cursor_changed(); // pygtk: on_node_changed
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_treeview_button_release_event(GdkEventButton* event);
     void _on_treeview_event_after(GdkEvent* event); // pygtk: on_event_after_tree
-#endif
     void _on_treeview_row_activated(const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*);
     void _on_treeview_row_expanded(const Gtk::TreeModel::iterator&, const Gtk::TreeModel::Path&);
     void _on_treeview_row_collapsed(const Gtk::TreeModel::iterator&, const Gtk::TreeModel::Path&);
     bool _on_treeview_test_collapse_row(const Gtk::TreeModel::iterator&,const Gtk::TreeModel::Path&);
     
-#if GTKMM_MAJOR_VERSION < 4
     bool _on_treeview_key_press_event(GdkEventKey* event);
     bool _on_treeview_popup_menu();
     bool _on_treeview_scroll_event(GdkEventScroll* event);
-#endif
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     bool _on_treeview_drag_motion(const Glib::RefPtr<Gdk::DragContext>& context,
                                   int x,
                                   int y,
@@ -358,29 +326,14 @@ private:
                                     Gtk::SelectionData& selection_data,
                                     guint info,
                                     guint time);
-    #else
-    void _setup_treeview_drag_and_drop_gtk4();
-    void _on_treeview_drag_source_prepare_gtk4(const Glib::RefPtr<Gdk::Drag>& drag);
-    bool _on_treeview_drop_target_drop_gtk4(const Glib::ValueBase& value, double x, double y);
-    Glib::RefPtr<Gtk::DragSource> _treeDragSource4;
-    Glib::RefPtr<Gtk::DropTarget> _treeDropTarget4;
-    #endif
 
-    #if GTKMM_MAJOR_VERSION < 4
     void _on_textview_populate_popup(Gtk::Menu* menu);
-    #endif
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     bool _on_textview_motion_notify_event(GdkEventMotion* event);
-    #endif
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     bool _on_textview_visibility_notify_event(GdkEventVisibility* event);
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
     void _on_textview_size_allocate(Gtk::Allocation& allocation);
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     bool _on_textview_event(GdkEvent* event);
     void _on_textview_event_after(GdkEvent* event);
     bool _on_textview_scroll_event(GdkEventScroll* event);
-    #endif
 
     void _reset_CtTreestore_CtTreeview();
     void _ensure_curr_doc_in_recent_docs();
@@ -399,9 +352,7 @@ private:
     Glib::RefPtr<Gtk::CssProvider>  _rGtkCssProvider;
     GtkSourceLanguageManager*    const _pGtkSourceLanguageManager;
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     CtStatusIcon*                _pCtStatusIcon;
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
     std::unique_ptr<CtActions>        _uCtActions;
     std::unique_ptr<CtMenu>           _uCtMenu;
@@ -416,14 +367,11 @@ private:
     Gtk::Paned                   _hPanedRight{Gtk::ORIENTATION_HORIZONTAL};
     Gtk::Paned                   _vPaned{Gtk::ORIENTATION_VERTICAL};
     Gtk::HeaderBar*              _pHeaderBar{nullptr};
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     Gtk::MenuBar*                _pMenuBar{nullptr};
     Gtk::ScrolledWindow*         _pScrolledWindowMenuBar{nullptr};
     std::vector<Gtk::Toolbar*>   _pToolbars;
-    #endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
     CtStatusBar                  _ctStatusBar;
     CtWinHeader                  _ctWinHeader;
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::array<Gtk::MenuItem*,3> _pBookmarksSubmenus{nullptr,nullptr,nullptr};
     Gtk::MenuItem*               _pRecentDocsSubmenu{nullptr};
     Gtk::MenuToolButton*         _pRecentDocsMenuToolButton{nullptr};
@@ -435,13 +383,6 @@ private:
     bool                         _updatingUndoRedoMenus{false};
     void _setup_undo_redo_popovers();
     void _setup_drawing_mode_toggle();
-    #endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
-    #if GTKMM_MAJOR_VERSION >= 4
-    Gtk::MenuButton*             _pMenuButton4{nullptr};          // fallback hamburger (hidden when PopoverMenuBar active)
-    Gtk::PopoverMenuBar*         _pPopoverMenuBar4{nullptr};      // GTK4 full menubar via Gio::Menu
-    Gtk::MenuButton*             _pRecentDocsMenuButton4{nullptr};
-    std::vector<Gtk::Box*>       _gtk4Toolbars; // primary + category toolbars
-    #endif /* GTKMM_MAJOR_VERSION >= 4 */
     CtMenuAction*                _pSaveMenuAction{nullptr};
     Gtk::ScrolledWindow          _scrolledwindowTree;
     Gtk::ScrolledWindow          _scrolledwindowText;
@@ -507,19 +448,16 @@ public:
 
 private:
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::string         _startOnSystray_delayedFilepath;
     std::string         _startOnSystray_delayedNodeName;
     std::string         _startOnSystray_delayedAnchorName;
     bool                _systrayCanHide{true};
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
     bool                _alwaysOnTop{false};
     bool                _startDialogShown{false};
 
 public:
     // Unified signals for GTK3/GTK4
-#if GTKMM_MAJOR_VERSION < 4
     sigc::signal<void>             signal_app_new_instance;
     sigc::signal<void>             signal_app_show_hide_main_win;
     sigc::signal<void>             signal_app_tree_node_copy;
@@ -527,15 +465,6 @@ public:
     sigc::signal<void, std::function<void(CtMainWin*)>> signal_app_apply_for_each_window;
     sigc::signal<void, CtMainWin*> signal_app_quit_or_hide_window;
     sigc::signal<void, CtMainWin*> signal_app_quit_window;
-#else
-    std::vector<std::function<void()>>             signal_app_new_instance;
-    std::vector<std::function<void()>>             signal_app_show_hide_main_win;
-    std::vector<std::function<void()>>             signal_app_tree_node_copy;
-    std::vector<std::function<void()>>             signal_app_tree_node_paste;
-    std::vector<std::function<void(std::function<void(CtMainWin*)>)>> signal_app_apply_for_each_window;
-    std::vector<std::function<void()>>             signal_app_quit_or_hide_window;
-    std::vector<std::function<void()>>             signal_app_quit_window;
-#endif
 
 public:
     // Helper wrappers to emit/connect signals from translation units that

@@ -52,21 +52,12 @@ CtTextView::CtTextView(CtMainWin* pCtMainWin)
     gtk_source_view_set_insert_spaces_instead_of_tabs(_pGtkSourceView, _pCtConfig->spacesInsteadTabs);
     gtk_source_view_set_tab_width(_pGtkSourceView, (guint)_pCtConfig->tabsWidth);
     if (_pCtConfig->lineWrapping) {
-#if GTKMM_MAJOR_VERSION >= 4
-        _pTextView->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-#else
         _pTextView->set_wrap_mode(Gtk::WrapMode::WRAP_WORD_CHAR);
-#endif
     }
     else {
-#if GTKMM_MAJOR_VERSION >= 4
-        _pTextView->set_wrap_mode(Gtk::WrapMode::NONE);
-#else
         _pTextView->set_wrap_mode(Gtk::WrapMode::WRAP_NONE);
-#endif
     }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     for (const Gtk::TextWindowType& textWinType : std::list<Gtk::TextWindowType>{Gtk::TEXT_WINDOW_LEFT,
                                                                                  Gtk::TEXT_WINDOW_RIGHT,
                                                                                  Gtk::TEXT_WINDOW_TOP,
@@ -113,9 +104,7 @@ CtTextView::CtTextView(CtMainWin* pCtMainWin)
         _columnEdit.focus_in();
         return false; /*propagate event*/
     }, false);
-#endif
 
-    #if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     std::vector<Gtk::TargetEntry> dest_targets;
     dest_targets.push_back(Gtk::TargetEntry(CtConst::TARGET_URI_LIST));
     dest_targets.push_back(Gtk::TargetEntry(CtConst::TARGET_GTK_TEXT_BUFFER_CONTENTS, Gtk::TARGET_SAME_APP, 0));
@@ -125,9 +114,6 @@ CtTextView::CtTextView(CtMainWin* pCtMainWin)
     _pTextView->signal_drag_data_received().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_data_received), false);
     _pTextView->signal_drag_begin().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_begin), false);
     _pTextView->signal_drag_end().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_end), false);
-    #else
-    _setup_drag_and_drop_gtk4();
-    #endif
     _columnEdit.register_on_off_callback([this](const bool col_edit_on){
         _set_highlight_current_line_enabled(not col_edit_on);
         spdlog::debug("colMode {}", col_edit_on);
@@ -303,10 +289,6 @@ void CtTextView::replace_text(const Glib::ustring& text, int start_offset, int e
 // Called after every Double Click with button 1 or 2
 void CtTextView::for_event_after_double_click_button12(GdkEvent* event)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    (void)event;
-    return;
-#else
     auto text_buffer = get_buffer();
     int x, y;
     _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_TEXT, (int)event->button.x, (int)event->button.y, x, y);
@@ -344,16 +326,11 @@ void CtTextView::for_event_after_double_click_button12(GdkEvent* event)
         }
     }
     _pCtMainWin->apply_tag_try_automatic_bounds(text_buffer, text_iter);
-#endif
 }
 
 // Called after every Triple Click with button 1 or 2
 void CtTextView::for_event_after_triple_click_button12(GdkEvent* event)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    (void)event;
-    return;
-#else
     if (_pCtConfig->tripleClickParagraph and
         _pCtMainWin->curr_tree_iter().get_node_is_rich_text() and
         get_todo_rotate_time() != event->button.time)
@@ -365,7 +342,6 @@ void CtTextView::for_event_after_triple_click_button12(GdkEvent* event)
         _pTextView->get_iter_at_location(iter_start, x, y);
         _pCtMainWin->apply_tag_try_automatic_bounds_paragraph(text_buffer, iter_start);
     }
-#endif
 }
 
 #ifdef MD_AUTO_REPLACEMENT
@@ -434,10 +410,6 @@ void CtTextView::_libspelling_rebuild_adapter(GtkTextBuffer* pGtkTextBuffer)
 // Called after every gtk.gdk.BUTTON_PRESS on the SourceView
 void CtTextView::for_event_after_button_press(GdkEvent* event)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    (void)event;
-    return;
-#else
     auto text_buffer = get_buffer();
     spdlog::debug("for_event_after_button_press: button={} type={} buf_chars={}",
                   event->button.button, (int)event->type, text_buffer->get_char_count());
@@ -519,17 +491,11 @@ void CtTextView::for_event_after_button_press(GdkEvent* event)
         _pTextView->get_iter_at_location(text_iter, x, y);
         text_buffer->place_cursor(text_iter);
     }
-#endif
 }
 
 // Called after every gtk.gdk.KEY_PRESS on the SourceView
 void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring& syntaxHighlighting)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    (void)event;
-    (void)syntaxHighlighting;
-    return;
-#else
     if (_pCtMainWin->curr_tree_iter().get_node_read_only()) {
         return;
     }
@@ -756,7 +722,6 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
             }
         }
     }
-#endif
 }
 
 // Looks at all tags covering the position (x, y) in the text view
@@ -777,9 +742,7 @@ void CtTextView::cursor_and_tooltips_handler(int x, int y)
          (iter_rect.get_width() < 0/*RTL*/ and (iter_rect.get_x() + iter_rect.get_width()) <= x and x <= iter_rect.get_x()) )
     {
         if (CtList{_pCtConfig, get_buffer()}.is_list_todo_beginning(text_iter)) {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             _pTextView->get_window(Gtk::TEXT_WINDOW_TEXT)->set_cursor(Gdk::Cursor::create(_pTextView->get_display(), Gdk::HAND2)); // Gdk::X_CURSOR doesn't work on Win
-#endif
             _pTextView->set_tooltip_text("");
             return;
         }
@@ -825,9 +788,7 @@ void CtTextView::cursor_and_tooltips_handler(int x, int y)
         _pCtMainWin->hovering_link_iter_offset() = hovering_link_iter_offset;
     }
     if (_pCtMainWin->hovering_link_iter_offset() >= 0) {
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         _pTextView->get_window(Gtk::TEXT_WINDOW_TEXT)->set_cursor(Gdk::Cursor::create(_pTextView->get_display(), Gdk::HAND2));
-#endif
         if (tooltip.size() > (size_t)CtConst::MAX_TOOLTIP_LINK_CHARS) {
             tooltip = tooltip.substr(0, (size_t)CtConst::MAX_TOOLTIP_LINK_CHARS) + "...";
         }
@@ -841,23 +802,16 @@ void CtTextView::cursor_and_tooltips_handler(int x, int y)
 void CtTextView::cursor_and_tooltips_reset()
 {
     _pCtMainWin->hovering_link_iter_offset() = -1;
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     auto pWindow = _pTextView->get_window(Gtk::TEXT_WINDOW_TEXT);
     if (pWindow) {
         pWindow->set_cursor(Gdk::Cursor::create(_pTextView->get_display(), Gdk::XTERM));
     }
-#endif
     _pTextView->set_tooltip_text("");
 }
 
 // Increase or Decrease Text Font
 void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::string& syntaxHighlighting)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    (void)is_increase;
-    (void)syntaxHighlighting;
-    return;
-#else
     // Step in pt per click. 0.5 pt gives finer-grained scaling than the old
     // 1 pt step (smoother proportional zoom, finer match against ceil-rounded
     // cell widths) at the cost of needing 2x clicks per integer pt change.
@@ -975,11 +929,7 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         else {
             _pCtConfig->codeFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->codeFont), size_new);
         }
-#if GTKMM_MAJOR_VERSION >= 4
-        _pCtMainWin->signal_app_apply_for_each_window->emit([](CtMainWin* win) { win->update_theme(); });
-#else
         _pCtMainWin->signal_app_apply_for_each_window([](CtMainWin* win) { win->update_theme(); });
-#endif
         if (is_rt) {
             const int resetSize = _pCtConfig->rtResetFontSize;
             const double scaleFactor = (resetSize > 0) ? size_new / resetSize : 1.0;
@@ -1015,7 +965,6 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         }
         _pCtMainWin->update_node_zoom_label();
     }
-#endif
 }
 
 void CtTextView::set_spell_check(bool allow_on)
@@ -1291,7 +1240,6 @@ void CtTextView::_special_char_replace(Glib::ustring special_char, Gtk::TextIter
 #endif
 
 // GTK3 Drag & Drop implementation
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 bool CtTextView::_on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, guint time)
 {
     context->drop_finish(true, time);
@@ -1364,79 +1312,3 @@ void CtTextView::_on_drag_end(const Glib::RefPtr<Gdk::DragContext>& /*context*/)
 {
     _is_internal_drag = false;
 }
-#else
-// GTK4 preliminary scaffolding for DragSource/DropTarget
-void CtTextView::_setup_drag_and_drop_gtk4()
-{
-    // DragSource: allow moving selected rich text within the buffer
-    _dragSource4 = Gtk::DragSource::create();
-    _dragSource4->set_actions(Gdk::DragAction::MOVE | Gdk::DragAction::COPY);
-    _dragSource4->signal_drag_begin().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_source_prepare_gtk4));
-    _pTextView->add_controller(_dragSource4);
-
-    // DropTarget: accept plain text and uri list for external drops, plus internal rich text (string)
-    _dropTarget4 = Gtk::DropTarget::create(G_TYPE_STRING, Gdk::DragAction::MOVE | Gdk::DragAction::COPY);
-    _pTextView->add_controller(_dropTarget4);
-}
-
-void CtTextView::_on_drag_source_prepare_gtk4(const Glib::RefPtr<Gdk::Drag>& /*drag*/)
-{
-    auto text_buffer = get_buffer();
-    if (!(text_buffer && text_buffer->get_has_selection())) {
-        _is_internal_drag4 = false;
-        return;
-    }
-    Gtk::TextBuffer::iterator drag_start_iter, drag_end_iter;
-    text_buffer->get_selection_bounds(drag_start_iter, drag_end_iter);
-    _drag_start_offset4 = drag_start_iter.get_offset();
-    _drag_end_offset4 = drag_end_iter.get_offset();
-    _is_internal_drag4 = true;
-    CtClipboard clipboard_logic_provider{_pCtMainWin};
-    _drag_serialized_rich_text4 = clipboard_logic_provider.rich_text_get_from_text_buffer_selection(
-        _pCtMainWin->curr_tree_iter(), text_buffer, drag_start_iter, drag_end_iter);
-}
-
-bool CtTextView::_on_drop_target_drop_gtk4(const Glib::ValueBase& value, double x, double y)
-{
-    auto text_buffer = get_buffer();
-    if (!text_buffer) return false;
-
-    Gtk::TextIter drop_iter;
-    int trailing;
-    _pTextView->get_iter_at_position(drop_iter, trailing, (int)x, (int)y);
-    if (trailing > 0) drop_iter.forward_char();
-    text_buffer->place_cursor(drop_iter);
-
-    // Internal rich text move/copy
-    if (_is_internal_drag4 && !_drag_serialized_rich_text4.empty()) {
-        const bool is_move = true; // gtk4 path: treat as move for now
-        int drop_offset = drop_iter.get_offset();
-        if (is_move && drop_offset > _drag_start_offset4) {
-            drop_offset -= (_drag_end_offset4 - _drag_start_offset4);
-        }
-        Gtk::TextIter drag_start_iter = text_buffer->get_iter_at_offset(_drag_start_offset4);
-        Gtk::TextIter drag_end_iter = text_buffer->get_iter_at_offset(_drag_end_offset4);
-        if (is_move) text_buffer->erase(drag_start_iter, drag_end_iter);
-        Gtk::TextIter insert_iter = text_buffer->get_iter_at_offset(drop_offset);
-        text_buffer->place_cursor(insert_iter);
-        CtClipboard clipboard_logic_provider{_pCtMainWin};
-        clipboard_logic_provider.from_xml_string_to_buffer(text_buffer, _drag_serialized_rich_text4, nullptr);
-        _is_internal_drag4 = false;
-        _drag_serialized_rich_text4.clear();
-        return true;
-    }
-
-    // External plain text / URI list simplified handling
-    if (G_VALUE_HOLDS(value.gobj(), G_TYPE_STRING)) {
-        const gchar* p_data = g_value_get_string(value.gobj());
-        const Glib::ustring data = p_data ? p_data : "";
-        if (data.find("\n") != Glib::ustring::npos && data.find("://") != Glib::ustring::npos) {
-            // Treat as uri-list (newline separated)
-            CtClipboard{_pCtMainWin}.on_received_to_uri_list_gtk4(data, _pTextView, false, true);
-        } else {
-            text_buffer->insert_at_cursor(data);
-        }
-    }
-    return true;
-}
-#endif

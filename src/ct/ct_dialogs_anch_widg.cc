@@ -59,7 +59,6 @@ void CtDialogs::append_widget_timestamps(Gtk::Box& vbox, gint64 tsCreation, gint
     pFrame->show_all();
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 Glib::ustring CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
                                              const Glib::ustring& latex_text,
                                              gint64 tsCreation,
@@ -1627,58 +1626,3 @@ CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
     }
     return TableHandleResp::Cancel;
 }
-#else
-// GTK4 minimal fallbacks to satisfy build; functionality to be implemented.
-Glib::ustring CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
-                                             const Glib::ustring& latex_text,
-                                             gint64 tsCreation,
-                                             gint64 tsLastSave)
-{
-    (void)pCtMainWin; (void)tsCreation; (void)tsLastSave;
-    return latex_text;
-}
-
-void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
-                                    Glib::RefPtr<Gdk::Pixbuf> rOriginalPixbuf,
-                                    std::function<void(Glib::RefPtr<Gdk::Pixbuf>)> onAccept,
-                                    Glib::RefPtr<Gdk::Pixbuf> rHighResPixbuf,
-                                    const Glib::ustring& timestampFormat,
-                                    gint64 tsCreation,
-                                    gint64 tsLastSave,
-                                    CtImagePng* pImagePng)
-{
-    (void)parent_win; (void)rHighResPixbuf;
-    (void)timestampFormat; (void)tsCreation; (void)tsLastSave;
-    (void)pImagePng;
-    if (onAccept) onAccept(rOriginalPixbuf);
-}
-
-bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
-                                     const Glib::ustring& title,
-                                     gint64 tsCreation,
-                                     gint64 tsLastSave)
-{
-    (void)pCtMainWin; (void)title; (void)tsCreation; (void)tsLastSave;
-    return false;
-}
-
-CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
-                                                          const Glib::ustring& title,
-                                                          const bool is_insert,
-                                                          bool& is_light,
-                                                          bool& is_rich,
-                                                          CtTableStyle* pTableStyle,
-                                                          size_t currentRow,
-                                                          size_t currentCol,
-                                                          size_t numRows,
-                                                          size_t numCols,
-                                                          int currentColWidth,
-                                                          gint64 tsCreation,
-                                                          gint64 tsLastSave)
-{
-    (void)pCtMainWin; (void)title; (void)is_insert; (void)is_light; (void)is_rich; (void)pTableStyle;
-    (void)currentRow; (void)currentCol; (void)numRows; (void)numCols; (void)currentColWidth;
-    (void)tsCreation; (void)tsLastSave;
-    return TableHandleResp::Cancel;
-}
-#endif

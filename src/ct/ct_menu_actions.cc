@@ -457,12 +457,6 @@ void CtMenu::init_actions(CtActions* pActions)
         const char* view_cat = _("View");
         _actions.push_back(CtMenuAction{view_cat, "toggle_show_tree", "ct_cherries", _("Show/Hide _Tree Explorer"), "F9",
             _("Toggle Show/Hide Tree"), sigc::mem_fun(*pActions, &CtActions::toggle_show_hide_tree)});
-#if defined(HAVE_VTE)
-        _actions.push_back(CtMenuAction{view_cat, "toggle_show_vte", "ct_term", _("Show/Hide Te_rminal"), KB_CONTROL+"F9",
-            _("Toggle Show/Hide Terminal"), sigc::mem_fun(*pActions, &CtActions::toggle_show_hide_vte)});
-        _actions.push_back(CtMenuAction{view_cat, "toggle_focus_vte_text", "ct_go-jump", _("Toggle Focus Terminal/Te_xt"), KB_CONTROL+KB_SHIFT+"t",
-            _("Toggle Focus Between Terminal and Text"), sigc::mem_fun(*pActions, &CtActions::toggle_focus_vte_text)});
-#endif // HAVE_VTE
         _actions.push_back(CtMenuAction{view_cat, "toggle_show_timeline_panel", "ct_timestamp", _("Show/Hide _Timeline Panel"), KB_SHIFT+"F9",
             _("Toggle Show/Hide Timeline Panel"), sigc::mem_fun(*pActions, &CtActions::toggle_show_hide_timeline_panel)});
         _actions.push_back(CtMenuAction{view_cat, "toggle_show_menubar", "ct_menubar", _("Show/Hide _Menubar"), "F12",
@@ -487,10 +481,8 @@ void CtMenu::init_actions(CtActions* pActions)
             _("Decrease the Number of Last Visited Nodes on Node Name Header"), sigc::mem_fun(*pActions, &CtActions::less_nodes_on_node_name_header)});
         _actions.push_back(CtMenuAction{view_cat, "toggle_fullscreen", "ct_fullscreen", _("Full Screen _On/Off"), "F11",
             _("Toggle Full Screen On/Off"), sigc::mem_fun(*pActions, &CtActions::toggle_fullscreen)});
-#if GTKMM_MAJOR_VERSION < 4
         _actions.push_back(CtMenuAction{view_cat, "toggle_always_on_top", "ct_pin", _("_Always On Top On/Off"), None,
             _("Always On Top On/Off"), sigc::mem_fun(*pActions, &CtActions::toggle_always_on_top)});
-#endif /* GTKMM_MAJOR_VERSION < 4 */
         if (_pCtConfig->menubarInTitlebar) {
             _actions.push_back(CtMenuAction{view_cat, "menubar_in_titlebar", "ct_mb_in_tb_no", _("Disable Menubar i_n Titlebar"), None,
                 _("Do Not Place the Menubar in the Titlebar"), sigc::mem_fun(*pActions, &CtActions::disable_menubar_in_titlebar)});

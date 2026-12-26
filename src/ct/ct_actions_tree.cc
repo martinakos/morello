@@ -265,11 +265,7 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
         Gtk::TreeModel::iterator new_top_iter = _pCtMainWin->curr_tree_iter();
         std::function<void(Gtk::TreeModel::iterator, Gtk::TreeModel::iterator)> dup_subnodes;
         dup_subnodes = [&](Gtk::TreeModel::iterator old_parent, Gtk::TreeModel::iterator new_parent) {
-            #if GTKMM_MAJOR_VERSION >= 4
-            for (Gtk::TreeModel::iterator child = old_parent->children().begin(); child; ++child) {
-            #else
             for (Gtk::TreeModel::iterator child : old_parent->children()) {
-            #endif
                 CtNodeData nd{};
                 pWinToCopyFrom->get_tree_store().get_node_data(
                     pWinToCopyFrom->get_tree_store().to_ct_tree_iter(child), nd, true);
@@ -338,11 +334,7 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
         gint64 newId = buildAddCmd(srcIter, parentId, position);
         if (!topNodeId) topNodeId = newId;
         int childPos = 0;
-        #if GTKMM_MAJOR_VERSION >= 4
-        for (Gtk::TreeModel::iterator child = static_cast<Gtk::TreeModel::iterator>(srcIter)->children().begin(); child; ++child) {
-        #else
         for (Gtk::TreeModel::iterator child : static_cast<Gtk::TreeModel::iterator>(srcIter)->children()) {
-        #endif
             buildSubtree(pWinToCopyFrom->get_tree_store().to_ct_tree_iter(child), newId, childPos++);
         }
     };
@@ -521,12 +513,7 @@ Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator
 
 Gtk::TreeModel::iterator CtActions::node_child_exist_or_create(Gtk::TreeModel::iterator parentIter, const std::string& nodeName, const bool focusIfExisting)
 {
-    #if GTKMM_MAJOR_VERSION >= 4
-    auto children = parentIter ? parentIter->children() : _pCtMainWin->get_tree_store().get_store()->children();
-    Gtk::TreeModel::iterator childIter = children.begin();
-    #else
     Gtk::TreeModel::iterator childIter = parentIter ? parentIter->children().begin() : _pCtMainWin->get_tree_store().get_iter_first();
-    #endif
     for (; childIter; ++childIter) {
         if (_pCtMainWin->get_tree_store().to_ct_tree_iter(childIter).get_node_name() == Glib::ustring(nodeName)) {
             if (focusIfExisting) {
@@ -664,17 +651,10 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
         CtNodeData node_data{};
         ctTreeStore.get_node_data(old_iter, node_data, true/*loadTextBuffer*/);
         ctTreeStore.update_node_data(new_iter, node_data);
-        #if GTKMM_MAJOR_VERSION >= 4
-        for (Gtk::TreeModel::iterator child = old_iter->children().begin(); child; ++child) {
-            Gtk::TreeModel::iterator new_child = pTreeStore->append(new_iter->children());
-            node_move_data_and_children(child, new_child);
-        }
-        #else
         for (Gtk::TreeModel::iterator child : old_iter->children()) {
             Gtk::TreeModel::iterator new_child = pTreeStore->append(new_iter->children());
             node_move_data_and_children(child, new_child);
         }
-        #endif
     };
     node_move_data_and_children(iter_to_move, new_node_iter);
 
@@ -715,23 +695,12 @@ bool CtActions::_need_node_swap(Gtk::TreeModel::iterator& leftIter, Gtk::TreeMod
 
 bool CtActions::_tree_sort_level_and_sublevels(const Gtk::TreeNodeChildren& children, bool ascending)
 {
-    #if GTKMM_MAJOR_VERSION >= 4
-    // TODO: implement sibling sorting for GTK4; for now, recurse only.
-    bool swap_excecuted = false;
-    for (auto it = children.begin(); it != children.end(); ++it) {
-        // gtkmm4: child->children() returns const-children; recurse by casting to match signature
-        if (_tree_sort_level_and_sublevels(static_cast<const Gtk::TreeNodeChildren&>(it->children()), ascending))
-            swap_excecuted = true;
-    }
-    return swap_excecuted;
-    #else
     auto need_swap = [this,&ascending](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) { return _need_node_swap(l, r, ascending); };
     bool swap_excecuted = CtMiscUtil::node_siblings_sort(_pCtMainWin->get_tree_store().get_store(), children, need_swap);
     for (auto& child: children)
         if (_tree_sort_level_and_sublevels(child.children(), ascending))
             swap_excecuted = true;
     return swap_excecuted;
-    #endif
 }
 
 void CtActions::node_edit()
@@ -802,11 +771,7 @@ void CtActions::node_edit()
         if (nodeData.syntax != newData.syntax) {
             _pCtMainWin->switch_buffer_text_source(ct_tree_iter.get_node_text_buffer(), ct_tree_iter, newData.syntax, nodeData.syntax);
         }
-        #if GTKMM_MAJOR_VERSION >= 4
-        _pCtMainWin->get_text_view().mm().set_wrap_mode(newData.lineWrap ? Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE);
-        #else
         _pCtMainWin->get_text_view().mm().set_wrap_mode(newData.lineWrap ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-        #endif
         _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::npro);
     }
 
@@ -831,11 +796,7 @@ void CtActions::node_inherit_syntax()
         auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(_pCtMainWin->curr_tree_iter().get_node_id()) + "] Inherit syntax");
         std::function<void(Gtk::TreeModel::iterator)> collect;
         collect = [&](Gtk::TreeModel::iterator parent) {
-            #if GTKMM_MAJOR_VERSION >= 4
-            for (Gtk::TreeModel::iterator child = parent->children().begin(); child; ++child) {
-            #else
             for (Gtk::TreeModel::iterator child : parent->children()) {
-            #endif
                 CtTreeIter iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(child);
                 std::string node_syntax = iter.get_node_syntax_highlighting();
                 if (not iter.get_node_read_only() and node_syntax != new_syntax) {
@@ -857,11 +818,7 @@ void CtActions::node_inherit_syntax()
         // Bridge not active — update GTK tree directly (fallback)
         std::function<void(Gtk::TreeModel::iterator)> f_iterate_childs;
         f_iterate_childs = [&](Gtk::TreeModel::iterator parent) {
-            #if GTKMM_MAJOR_VERSION >= 4
-            for (Gtk::TreeModel::iterator child = parent->children().begin(); child; ++child) {
-            #else
             for (Gtk::TreeModel::iterator child : parent->children()) {
-            #endif
                 CtTreeIter iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(child);
                 std::string node_syntax = iter.get_node_syntax_highlighting();
                 if (not iter.get_node_read_only() and node_syntax != new_syntax) {
@@ -918,11 +875,7 @@ void CtActions::node_delete()
         } else if (lstNodesWarn.size() == 16) {
             lstNodesWarn.push_back(CtConst::CHAR_NEWLINE + "...");
         }
-        #if GTKMM_MAJOR_VERSION >= 4
-        for (auto ci = iter->children().begin(); ci; ++ci) f_collect(ci, level + 1);
-        #else
         for (Gtk::TreeModel::iterator child : iter->children()) f_collect(child, level + 1);
-        #endif
     };
     f_collect(_pCtMainWin->curr_tree_iter(), 0);
 
@@ -1021,11 +974,7 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
     std::function<void(Gtk::TreeModel::iterator)> f_collect;
     f_collect = [&](Gtk::TreeModel::iterator iter) {
         nodeIdsToRemove.push_back(ctTreeStore.to_ct_tree_iter(iter).get_node_id());
-        #if GTKMM_MAJOR_VERSION >= 4
-        for (auto ci = iter->children().begin(); ci; ++ci) f_collect(ci);
-        #else
         for (Gtk::TreeModel::iterator child : iter->children()) f_collect(child);
-        #endif
     };
     f_collect(topCtIter);
 
@@ -1055,13 +1004,8 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
         e.drawingCanvases = iter.get_drawing_canvases();
         gint64 thisId = e.nodeId; // capture before move
         snap.entries.push_back(std::move(e));
-        #if GTKMM_MAJOR_VERSION >= 4
-        for (auto ci = static_cast<Gtk::TreeModel::iterator>(iter)->children().begin(); ci; ++ci)
-            walkGtk(ctTreeStore.to_ct_tree_iter(ci), thisId);
-        #else
         for (Gtk::TreeModel::iterator child : static_cast<Gtk::TreeModel::iterator>(iter)->children())
             walkGtk(ctTreeStore.to_ct_tree_iter(child), thisId);
-        #endif
     };
     walkGtk(topCtIter, snapParentId);
 

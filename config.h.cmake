@@ -1,32 +1,24 @@
-
 #pragma once
 
-/* Name of package (used for XML root, clipboard) */
-#define PACKAGE "cherrytree"
-
-/* Name of package (used for XML root, clipboard) */
+/* Name inside the files and in the clipboard. The documents are shared with cherrytree-docmodel */
 #define PACKAGE_NAME "cherrytree"
 
-/* Binary/icon/desktop name (used for installed paths, config dir and D-Bus) */
-#define PACKAGE_BIN_NAME "${PROJECT_NAME}"
+/* Name shown to the user */
+#define PACKAGE_TITLE "Morello"
 
-/* Version of package */
+/* Name of the program, its icon and its folders */
+#define PACKAGE_BIN_NAME "morello"
+
+/* Application ID, name of the .desktop file */
+#define PACKAGE_APP_ID "io.github.martinakos.morello"
+
 #define PACKAGE_VERSION "${CT_VERSION}"
 #define PACKAGE_VERSION_WINDOWS ${CT_VERSION_WINDOWS}
-#define PACKAGE_VERSION_WINDOWS_STR "${CT_VERSION_DOTTED}.${CT_VERSION_WINDOWS_BUILD}"
+#define PACKAGE_VERSION_WINDOWS_STR "${CT_VERSION}.0"
 
-/* The domain to use with gettext */
-#define GETTEXT_PACKAGE "${PROJECT_NAME}"
+/* Folder of the installed data files */
+#define MORELLO_DATADIR "${CMAKE_INSTALL_PREFIX}/${MORELLO_DATA_INSTALL}"
 
-/* Localization directory */
-#define CHERRYTREE_LOCALEDIR "${OPT_PRE_CMAKE_INSTALL_PREFIX}${CMAKE_INSTALL_PREFIX}/${PACKAGE_LOCALE_DIR}"
-
-/* data directory */
-#define CHERRYTREE_DATADIR "${OPT_PRE_CMAKE_INSTALL_PREFIX}${CMAKE_INSTALL_PREFIX}/${CHERRYTREE_SHARE_INSTALL}"
-
-/* always defined to indicate that i18n is enabled */
-#cmakedefine ENABLE_NLS 1
-
-/* folder with root CMakeLists.txt */
+/* Folder with the root CMakeLists.txt, and build folder */
 #define _CMAKE_SOURCE_DIR "${CMAKE_SOURCE_DIR}"
 #define _CMAKE_BINARY_DIR "${CMAKE_BINARY_DIR}"

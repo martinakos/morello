@@ -24,10 +24,6 @@
 #include <glib/gstdio.h>
 #include "ct_app.h"
 #include "ct_agent_server.h"
-#if GTKMM_MAJOR_VERSION >= 4 && defined(_WIN32)
-#include <windows.h>
-#include <gdk/win32/gdkwin32.h>
-#endif
 #include "ct_pref_dlg.h"
 #include "ct_storage_control.h"
 #include "config.h"
@@ -61,65 +57,16 @@ void queue_focus_node(CtMainWin* pCtMainWin, const Glib::ustring& node_to_focus,
     });
 }
 
-#if GTKMM_MAJOR_VERSION >= 4 && defined(_WIN32)
-void present_main_window(Gtk::Window* pWindow)
-{
-    if (not pWindow) {
-        return;
-    }
-
-    pWindow->set_visible(true);
-    pWindow->present();
-
-    auto retries = std::make_shared<int>(12);
-    Glib::signal_timeout().connect([pWindow, retries]() {
-        GdkSurface* pSurface = gtk_native_get_surface(GTK_NATIVE(pWindow->gobj()));
-        if (not pSurface || not gdk_surface_get_mapped(pSurface)) {
-            return --(*retries) > 0;
-        }
-        if (not gdk_win32_surface_is_win32(pSurface)) {
-            return false;
-        }
-
-        HWND hwnd = gdk_win32_surface_get_handle(pSurface);
-        if (not hwnd) {
-            return --(*retries) > 0;
-        }
-
-        ShowWindow(hwnd, IsIconic(hwnd) ? SW_RESTORE : SW_SHOWNORMAL);
-        if (not SetForegroundWindow(hwnd)) {
-            HWND fg_hwnd = GetForegroundWindow();
-            DWORD fg_tid = fg_hwnd ? GetWindowThreadProcessId(fg_hwnd, nullptr) : 0;
-            DWORD app_tid = GetCurrentThreadId();
-            if (fg_tid && fg_tid != app_tid) {
-                if (AttachThreadInput(fg_tid, app_tid, TRUE)) {
-                    BringWindowToTop(hwnd);
-                    SetForegroundWindow(hwnd);
-                    AttachThreadInput(fg_tid, app_tid, FALSE);
-                }
-            }
-        }
-        SetActiveWindow(hwnd);
-        return false;
-    }, 50);
-}
-#else
 void present_main_window(Gtk::Window* pWindow)
 {
     if (pWindow) {
         pWindow->present();
     }
 }
-#endif
 } // namespace
 
-#if GTKMM_MAJOR_VERSION >= 4
-CtApp::CtApp(const Glib::ustring application_id_postfix, Gio::Application::Flags flags)
- : Gtk::Application{Glib::ustring{"net.giuspen.cherrytree_docmodel"} + application_id_postfix, Gio::Application::Flags::HANDLES_OPEN | Gio::Application::Flags::HANDLES_COMMAND_LINE | flags}
-#else
 CtApp::CtApp(const Glib::ustring application_id_postfix, Gio::ApplicationFlags flags)
  : Gtk::Application{Glib::ustring{"net.giuspen.cherrytree_docmodel"} + application_id_postfix, Gio::APPLICATION_HANDLES_OPEN | Gio::APPLICATION_HANDLES_COMMAND_LINE | flags}
-#endif
  , _pCtConfig{CtConfig::GetCtConfig()}
 {
 #if GTK_SOURCE_MAJOR_VERSION >= 4
@@ -185,11 +132,7 @@ CtApp::~CtApp()
 
 /*static*/Glib::RefPtr<CtApp> CtApp::create(const Glib::ustring application_id_postfix)
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    return Glib::make_refptr_for_instance<CtApp>(new CtApp{application_id_postfix});
-#else
     return Glib::RefPtr<CtApp>(new CtApp{application_id_postfix});
-#endif
 }
 
 static CtApp* _pCtApp{nullptr};
@@ -222,13 +165,8 @@ void CtApp::_on_startup()
         // first start: the light theme icons are the default
         fs::set_cherrytree_config_icons("Breeze_Light_icons");
     }
-#if GTKMM_MAJOR_VERSION >= 4
-    _rIcontheme = Gtk::IconTheme::get_for_display(Gdk::Display::get_default());
-    _rIcontheme->add_search_path(user_dir_icons.string());
-#else
     _rIcontheme = Gtk::IconTheme::get_default();
     _rIcontheme->append_search_path(user_dir_icons.string());
-#endif
     _rIcontheme->add_resource_path("/icons/");
     //_print_gresource_icons();
 
@@ -261,9 +199,7 @@ void CtApp::_on_startup()
 
     _rCssProvider = Gtk::CssProvider::create();
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     _uCtStatusIcon.reset(new CtStatusIcon{*this, _pCtConfig});
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
     if (not _no_gui) {
         _pCtApp = this;
@@ -305,19 +241,15 @@ void CtApp::on_activate()
             Glib::RefPtr<Gio::File> r_file = Gio::File::create_for_path(_pCtConfig->recentDocsFilepaths.front().string());
             if (r_file->query_exists()) {
                 const std::string canonicalPath = fs::canonical(r_file->get_path()).string();
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
                 if (not pAppWindow->start_on_systray_is_active())
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
                 {
                     if (not pAppWindow->file_open(canonicalPath, ""/*node*/, ""/*anchor*/, _password)) {
                         spdlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
                     }
                 }
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
                 else {
                     pAppWindow->start_on_systray_delayed_file_open_set(canonicalPath, ""/*node*/, ""/*anchor*/);
                 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
             }
             else {
                 const fs::path last_doc_path{_pCtConfig->recentDocsFilepaths.front()};
@@ -330,9 +262,7 @@ void CtApp::on_activate()
             pAppWindow->get_ct_actions()->check_for_newer_version();
         }
         pAppWindow->maybe_show_start_dialog();
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
         if (not pAppWindow->start_on_systray_is_active())
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
         {
             present_main_window(pAppWindow);
         }
@@ -364,9 +294,7 @@ void CtApp::on_activate()
             else {
                 // all windows are hidden, show them
                 // also it fixes an issue with a missing systray
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
                 systray_show_hide_windows();
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
             }
         }
     }
@@ -651,23 +579,17 @@ void CtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::u
         if (nullptr == pAppWindow) {
             // there is not a window already running with that document
             pAppWindow = _create_window();
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             should_present_window = not pAppWindow->start_on_systray_is_active();
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
             const std::string canonicalPath = fs::canonical(r_file->get_path()).string();
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             if (not pAppWindow->start_on_systray_is_active())
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
             {
                 if (not pAppWindow->file_open(canonicalPath, _node_to_focus, _anchor_to_focus, _password)) {
                     spdlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
                 }
             }
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
             else {
                 pAppWindow->start_on_systray_delayed_file_open_set(canonicalPath, _node_to_focus, _anchor_to_focus);
             }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
             if (get_windows().size() == 1) {
                 // start of main instance
                 if (_pCtConfig->checkVersion) {
@@ -709,9 +631,7 @@ CtMainWin* CtApp::_create_window(const bool no_gui)
                                           _rIcontheme.get(),
                                           _rTextTagTable,
                                           _rCssProvider,
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
                                           _uCtStatusIcon.get(),
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
                                           _pGtkSourceLanguageManager};
     add_window(*pCtMainWin);
 
@@ -734,22 +654,13 @@ CtMainWin* CtApp::_create_window(const bool no_gui)
     win->force_exit() = true;
         _quit_or_hide_window(win, false/*fromDelete*/, false/*fromKillCallback*/);
     });
-#if GTKMM_MAJOR_VERSION >= 4
-    pCtMainWin->signal_close_request().connect([this, pCtMainWin]() {
-        bool good = _quit_or_hide_window(pCtMainWin, true/*fromDelete*/, false/*fromKillCallback*/);
-        return !good;
-    }, false);
-#else
     pCtMainWin->signal_delete_event().connect([this, pCtMainWin](GdkEventAny*) {
         bool good = _quit_or_hide_window(pCtMainWin, true/*fromDelete*/, false/*fromKillCallback*/);
         return !good;
     });
-#endif
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
     pCtMainWin->signal_app_show_hide_main_win.connect([&]() {
         systray_show_hide_windows();
     });
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
     pCtMainWin->connect_app_tree_node_copy([this, pCtMainWin]() {
         _pWinToCopyFrom = pCtMainWin;
         _nodeIdToCopyFrom = pCtMainWin->curr_tree_iter().get_node_id();
@@ -814,7 +725,6 @@ bool CtApp::_quit_or_hide_window(CtMainWin* pCtMainWin, const bool from_delete, 
     return true; // keep deleting window
 }
 
-#if GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED)
 void CtApp::systray_show_hide_windows()
 {
     _uCtStatusIcon->ensure_menu_hidden();
@@ -824,18 +734,6 @@ void CtApp::systray_show_hide_windows()
         // if any window is visible, we will hide
 #ifdef _WIN32
         if (pWin->get_visible() and not static_cast<bool>(pWin->get_window()->get_state() & Gdk::WindowState::WINDOW_STATE_ICONIFIED)) {
-#if 0
-            Glib::RefPtr<Gdk::Window> pGdkWin = pWin->get_window();
-            Gdk::WindowState gdkWinState = pGdkWin->get_state();
-            spdlog::debug("WINDOW_STATE_WITHDRAWN {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_WITHDRAWN));
-            spdlog::debug("WINDOW_STATE_ICONIFIED {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_ICONIFIED));
-            spdlog::debug("WINDOW_STATE_MAXIMIZED {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_MAXIMIZED));
-            spdlog::debug("WINDOW_STATE_STICKY {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_STICKY));
-            spdlog::debug("WINDOW_STATE_FULLSCREEN {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_FULLSCREEN));
-            spdlog::debug("WINDOW_STATE_ABOVE {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_ABOVE));
-            spdlog::debug("WINDOW_STATE_BELOW {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_BELOW));
-            spdlog::debug("WINDOW_STATE_FOCUSED {}", static_cast<bool>(gdkWinState & Gdk::WindowState::WINDOW_STATE_FOCUSED));
-#endif /*0*/
 #else
         if (pWin->has_toplevel_focus()) {
 #endif
@@ -866,7 +764,6 @@ void CtApp::systray_show_hide_windows()
         }
     }
 }
-#endif /* GTKMM_MAJOR_VERSION < 4 && !defined(GTKMM_DISABLE_DEPRECATED) */
 
 void CtApp::close_all_windows(const bool fromKillCallback)
 {
@@ -898,15 +795,9 @@ void CtApp::close_all_windows(const bool fromKillCallback)
 
 void CtApp::_add_main_option_entries()
 {
-#if GTKMM_MAJOR_VERSION >= 4
-#define CT_OPTION_TYPE_BOOL     Gio::Application::OptionType::BOOL
-#define CT_OPTION_TYPE_STRING   Gio::Application::OptionType::STRING
-#define CT_OPTION_TYPE_FILENAME Gio::Application::OptionType::FILENAME
-#else
 #define CT_OPTION_TYPE_BOOL     Gio::Application::OPTION_TYPE_BOOL
 #define CT_OPTION_TYPE_STRING   Gio::Application::OPTION_TYPE_STRING
 #define CT_OPTION_TYPE_FILENAME Gio::Application::OPTION_TYPE_FILENAME
-#endif
     add_main_option_entry(CT_OPTION_TYPE_BOOL,     "version",            'V', _("Print CherryTree version"));
     add_main_option_entry(CT_OPTION_TYPE_STRING,   "node-id",            'i', _("Numeric node ID to select"));
     add_main_option_entry(CT_OPTION_TYPE_BOOL,     "duplicate",          0,   _("Duplicate the selected node"));
@@ -928,17 +819,10 @@ void CtApp::_add_main_option_entries()
 
 void CtApp::_print_gresource_icons()
 {
-#if GTKMM_MAJOR_VERSION >= 4
-    for (const std::string& str_icon : Gio::Resource::enumerate_children_global("/icons/", Gio::Resource::LookupFlags::NONE))
-    {
-        spdlog::debug(str_icon);
-    }
-#else
     for (const std::string& str_icon : Gio::Resource::enumerate_children_global("/icons/", Gio::ResourceLookupFlags::RESOURCE_LOOKUP_FLAGS_NONE))
     {
         spdlog::debug(str_icon);
     }
-#endif
 }
 
 int CtApp::_on_handle_local_options(const Glib::RefPtr<Glib::VariantDict>& rOptions)

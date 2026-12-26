@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+ <id>io.github.martinakos.morello</id>
+ <developer id="io.github.martinakos">
+  <name>martinakos</name>
+ </developer>
+ <metadata_license>CC0-1.0</metadata_license>
+ <project_license>GPL-3.0+</project_license>
+ <name>Morello</name>
+ <summary>Hierarchical note taking</summary>
+ <description>
+  <p>
+   Morello is a hierarchical note-taking application. All the pages are in one SQLite document, in a tree.
+   It is based on CherryTree DocModel, which is a fork of CherryTree by Giuseppe Penone and Evgenii Gurianov.
+  </p>
+  <ul>
+   <li>Rich text with images, tables, links, anchors, lists and spell checking</li>
+   <li>Drawing canvases over the text</li>
+   <li>A timeline that records every change and can replay it</li>
+   <li>Password-protected areas</li>
+   <li>Export to PDF, HTML and plain text</li>
+   <li>Import of HTML, Markdown and plain text</li>
+  </ul>
+ </description>
+ <launchable type="desktop-id">io.github.martinakos.morello.desktop</launchable>
+ <content_rating type="oars-1.1" />
+ <releases>
+  <release version="1.0.0" date="2026-12-26" />
+ </releases>
+</component>

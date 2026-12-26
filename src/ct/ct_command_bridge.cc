@@ -3030,11 +3030,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
             newProps.excludeMeFromSearch || newProps.excludeChildrenFromSearch);
         win.update_selected_node_statusbar_info();
         win.get_text_view().mm().set_editable(!newProps.isReadOnly);
-        #if GTKMM_MAJOR_VERSION >= 4
-        win.get_text_view().mm().set_wrap_mode(newProps.lineWrap ? Gtk::WrapMode::WORD_CHAR : Gtk::WrapMode::NONE);
-        #else
         win.get_text_view().mm().set_wrap_mode(newProps.lineWrap ? Gtk::WrapMode::WRAP_WORD_CHAR : Gtk::WrapMode::WRAP_NONE);
-        #endif
     }
 
     // Refresh bookmark menu if this node is bookmarked
