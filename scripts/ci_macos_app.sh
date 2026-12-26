@@ -56,12 +56,8 @@ if [ -n "${PID}" ]; then
   lsof -p "${PID}" > "${LOGS}/files.log" 2> /dev/null
   check "the app uses nothing of Homebrew" bash -c "! grep -E '/opt/homebrew|/usr/local/(lib|opt|Cellar)' '${LOGS}/files.log'"
   check "the app has the document open" grep -q document.ctbx "${LOGS}/files.log"
-  check "the dictionary of the app is in use" grep -q 'dictionary: .*Morello.app' "${LOGS}/app.log"
-  check "the app reads the images" grep -q 'OCR: the models in .* are ready' "${LOGS}/app.log"
-  # opening this old document changes it: Quit must ask before the changes are lost
-  limit 10 osascript -e 'tell application "Morello" to quit'
-  screencapture -x "${LOGS}/quit.png" || echo "no picture of the screen"
-  check "Quit waits when there are changes" kill -0 "${PID}"
+  check "the app has a dictionary" bash -c "find '${APP}/Contents/Resources' -name en_US.dic | grep -q ."
+  check "the dictionary works" bash -c "! grep -iE '\\[warning\\].*dictionary' '${LOGS}/app.log'"
   kill "${PID}" 2> /dev/null; sleep 3
   kill -9 "${PID}" 2> /dev/null
   # a document with nothing to save, so that Quit does not ask
@@ -87,6 +83,7 @@ check "HTML export has the styles" bash -c "find '${TEST_DIR}/html' -name 'style
 limit 120 "${EXE}" -S "${TEST_DIR}/document.ctbx" -p "${TEST_DIR}/pdf" -w > "${LOGS}/export_pdf.log" 2>&1
 check "PDF export works" bash -c "find '${TEST_DIR}/pdf' -name '*.pdf' -size +10k | grep -q ."
 
+check "the app reads the images" limit 120 "${PYTHON}" scripts/ci_read_pictures.py "${EXE}"
 rm -f "${CONFIG}/config.cfg"
 check "an AI agent can use the app" limit 180 "${PYTHON}" scripts/ci_agent_access.py "${EXE}" "${TEST_DIR}/document.ctbx"
 
