@@ -26,7 +26,7 @@
 
 Gtk::Widget* CtPrefDlg::build_tab_menubar()
 {
-    struct MenuIdLabel { std::string id; Glib::ustring label; };
+    struct MenuIdLabel { std::string id; CtString label; };
     static const std::vector<MenuIdLabel> topLevelMenus = {
         {"FileMenu",   _("File")},
         {"EditMenu",   _("Edit")},
@@ -146,7 +146,7 @@ Gtk::Widget* CtPrefDlg::build_tab_menubar()
     });
     button_reset->signal_clicked().connect([this, liststore, currentMenuId, loadMenu](){
         if (CtDialogs::question_dialog(reset_warning, *this)) {
-            static const std::map<std::string, const gchar*> defaultMap = {
+            static const std::map<std::string, const char*> defaultMap = {
                 {"FileMenu",   CtConst::MENUBAR_FILE_DEFAULT},
                 {"EditMenu",   CtConst::MENUBAR_EDIT_DEFAULT},
                 {"InsertMenu", CtConst::MENUBAR_INSERT_DEFAULT},
@@ -206,10 +206,10 @@ void CtPrefDlg::fill_menu_editor_model(Glib::RefPtr<Gtk::ListStore> model, const
     }
 }
 
-void CtPrefDlg::populate_row_in_menu_editor(Gtk::TreeModel::iterator row, const Glib::ustring& key, int depth)
+void CtPrefDlg::populate_row_in_menu_editor(CtTreeRowIter row, const CtString& key, int depth)
 {
-    Glib::ustring icon, desc;
-    Glib::ustring storeKey = key;
+    CtString icon, desc;
+    CtString storeKey = key;
 
     if (key == CtConst::TAG_SEPARATOR) {
         desc = CtConst::TAG_SEPARATOR_ANSI_REPR;
@@ -219,7 +219,7 @@ void CtPrefDlg::populate_row_in_menu_editor(Gtk::TreeModel::iterator row, const 
         desc = submenuId + " >";
     }
     else if (key == "}") {
-        desc = "< " + Glib::ustring{_("end submenu")};
+        desc = "< " + CtString{_("end submenu")};
     }
     else if (str::startswith(key, "move_to_parent:")) {
         icon = "ct_go-jump";
@@ -234,7 +234,7 @@ void CtPrefDlg::populate_row_in_menu_editor(Gtk::TreeModel::iterator row, const 
     }
 
     if (depth > 0) {
-        Glib::ustring indent;
+        CtString indent;
         for (int i = 0; i < depth; i++) indent += "    ";
         desc = indent + desc;
     }
@@ -247,8 +247,8 @@ void CtPrefDlg::populate_row_in_menu_editor(Gtk::TreeModel::iterator row, const 
 
 bool CtPrefDlg::add_new_item_in_menu_editor(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model)
 {
-    const Glib::ustring newSubmenuKey = "__new_submenu__";
-    const Glib::ustring moveToParentKey = "__move_to_parent__";
+    const CtString newSubmenuKey = "__new_submenu__";
+    const CtString moveToParentKey = "__move_to_parent__";
     auto itemStore = CtChooseDialogListStore::create();
     itemStore->add_row("ct_add", newSubmenuKey, _("New Submenu..."));
     itemStore->add_row("ct_go-jump", moveToParentKey, _("Move to Parent..."));
@@ -265,7 +265,7 @@ bool CtPrefDlg::add_new_item_in_menu_editor(Gtk::TreeView* treeview, Glib::RefPt
                                                     "0",
                                                     std::make_pair(500, _pConfig->winRect[3]));
     if (chosen_row) {
-        Glib::ustring chosenKey = chosen_row->get_value(itemStore->columns.key);
+        CtString chosenKey = chosen_row->get_value(itemStore->columns.key);
         auto selected_row = treeview->get_selection()->get_selected();
         int depth = 0;
         if (selected_row) {
@@ -273,7 +273,7 @@ bool CtPrefDlg::add_new_item_in_menu_editor(Gtk::TreeView* treeview, Glib::RefPt
         }
 
         if (chosenKey == newSubmenuKey) {
-            Glib::ustring submenuName = CtDialogs::img_n_entry_dialog(
+            CtString submenuName = CtDialogs::img_n_entry_dialog(
                 *this, _("Submenu Name"), "", "ct_add");
             if (submenuName.empty()) return false;
             auto open_row = selected_row ? model->insert_after(*selected_row) : model->append();
@@ -306,7 +306,7 @@ bool CtPrefDlg::remove_selected_from_menu_editor(Gtk::TreeView* treeview, Glib::
     auto sel = treeview->get_selection()->get_selected();
     if (!sel) return false;
 
-    Glib::ustring key = sel->get_value(_menuEditorModelColumns.key);
+    CtString key = sel->get_value(_menuEditorModelColumns.key);
 
     if (!key.empty() && key[0] == '{') {
         int depth = 1;
@@ -315,7 +315,7 @@ bool CtPrefDlg::remove_selected_from_menu_editor(Gtk::TreeView* treeview, Glib::
         it++;
         while (it) {
             count++;
-            Glib::ustring k = it->get_value(_menuEditorModelColumns.key);
+            CtString k = it->get_value(_menuEditorModelColumns.key);
             if (!k.empty() && k[0] == '{') depth++;
             else if (k == "}") { if (--depth == 0) break; }
             it++;
@@ -331,7 +331,7 @@ bool CtPrefDlg::remove_selected_from_menu_editor(Gtk::TreeView* treeview, Glib::
         int openIdx = -1;
         for (int i = selIdx - 1; i >= 0; i--) {
             auto it = model->get_iter(Gtk::TreeModel::Path{std::to_string(i)});
-            Glib::ustring k = it->get_value(_menuEditorModelColumns.key);
+            CtString k = it->get_value(_menuEditorModelColumns.key);
             if (k == "}") depth++;
             else if (!k.empty() && k[0] == '{') { if (--depth == 0) { openIdx = i; break; } }
         }

@@ -20,5 +20,18 @@ endfunction()
 morello_tests(run_tests_core
   tests_core_main.cpp
   tests_xml.cpp
+  tests_document_model.cpp
+  tests_node_content.cpp
+  tests_delta_engine.cpp
+  tests_crypto.cpp
+  tests_filesystem.cpp
+  tests_timeline.cpp
+  tests_types.cpp
+  tests_misc_utils.cpp
+  tests_encoding.cpp
+  tests_drawing.cpp
+  tests_offsets.cpp
+  tests_config.cpp
+  tests_old_objects.cpp
 )
 target_link_libraries(run_tests_core PRIVATE morello_core)

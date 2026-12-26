@@ -206,7 +206,7 @@ Gtk::Widget* CtPrefDlg::build_tab_text_n_code()
     spinbutton_tab_width->signal_value_changed().connect([this, spinbutton_tab_width](){
         _pConfig->tabsWidth = spinbutton_tab_width->get_value_as_int();
         apply_for_each_window([](CtMainWin* win) {
-            gtk_source_view_set_tab_width(GTK_SOURCE_VIEW(win->get_text_view().gobj()), (guint)win->get_ct_config()->tabsWidth);
+            gtk_source_view_set_tab_width(GTK_SOURCE_VIEW(win->get_text_view().gobj()), (unsigned)win->get_ct_config()->tabsWidth);
         });
     });
     spinbutton_margins_left->signal_value_changed().connect([this, spinbutton_margins_left](){

@@ -27,7 +27,6 @@
 #include "ct_node_content.h"
 
 #include <gtkmm.h>
-#include <libxml++/libxml++.h>
 #include <sqlite3.h>
 
 #include <unordered_map>
@@ -45,8 +44,8 @@ public:
     fs::path getHiddenFilePath(const fs::path& visiblePath);
 
 protected:
-    std::unordered_map<std::string, gchar*> _mapHiddenDirs;
-    std::unordered_map<std::string, gchar*> _mapHiddenFiles;
+    std::unordered_map<std::string, char*> _mapHiddenDirs;
+    std::unordered_map<std::string, char*> _mapHiddenFiles;
 };
 
 class CtMainWin;
@@ -59,13 +58,13 @@ public:
     CtAnchoredWidget(CtMainWin* pCtMainWin, const int charOffset, const std::string& justification);
     ~CtAnchoredWidget() override;
 
-    void insertInTextBuffer(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer);
-    Glib::RefPtr<Gtk::TextChildAnchor> getTextChildAnchor() { return _rTextChildAnchor; }
+    void insertInTextBuffer(CtTextBufferPtr pTextBuffer);
+    CtChildAnchorPtr getTextChildAnchor() { return _rTextChildAnchor; }
 
     virtual void apply_width_height(const int parentTextWidth) = 0;
     virtual void apply_syntax_highlighting(const bool forceReApply) = 0;
-    virtual void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) = 0;
-    virtual bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) = 0;
+    virtual void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) = 0;
+    virtual bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) = 0;
     virtual void set_modified_false() = 0;
     virtual CtAnchWidgType get_type() const = 0;
     virtual std::shared_ptr<CtAnchoredWidgetState> get_state() = 0;
@@ -73,7 +72,7 @@ public:
 
     void updateOffset(int charOffset) { _charOffset = charOffset; }
     void updateJustification(const std::string& justification) { _justification = justification; }
-    void updateJustification(const Gtk::TextIter& textIter);
+    void updateJustification(const CtTextIter& textIter);
 
     int getOffset() const { return _charOffset; }
     const std::string& getJustification() const { return _justification; }
@@ -81,15 +80,15 @@ public:
     bool get_hidden() const { return _hidden; }
     void set_hidden(const bool hidden);
 
-    gint64 getTsCreation() const { return _tsCreation; }
-    gint64 getTsLastSave() const { return _tsLastSave; }
-    void setTsCreation(gint64 ts) { _tsCreation = ts; }
-    void setTsLastSave(gint64 ts) { _tsLastSave = ts; }
+    int64_t getTsCreation() const { return _tsCreation; }
+    int64_t getTsLastSave() const { return _tsLastSave; }
+    void setTsCreation(int64_t ts) { _tsCreation = ts; }
+    void setTsLastSave(int64_t ts) { _tsLastSave = ts; }
 
     bool operator<(const CtAnchoredWidget &other) { return getOffset() < other.getOffset(); }
     bool operator>(const CtAnchoredWidget &other) { return getOffset() > other.getOffset(); }
 
-    void setFlashHighlight(bool on, const Glib::ustring& color = "");
+    void setFlashHighlight(bool on, const CtString& color = "");
 
 protected:
     void _on_frame_size_allocate(Gtk::Allocation& allocation);
@@ -99,15 +98,15 @@ protected:
     CtConfig* _pCtConfig;
     int _charOffset;
     std::string _justification;
-    gint64 _tsCreation{0};
-    gint64 _tsLastSave{0};
+    int64_t _tsCreation{0};
+    int64_t _tsLastSave{0};
     Gtk::Frame _frame;
     Gtk::Label _labelWidget;
-    Glib::RefPtr<Gtk::TextChildAnchor> _rTextChildAnchor;
-    Glib::RefPtr<Gtk::TextBuffer> _rParentBuffer; // buffer that owns _rTextChildAnchor
+    CtChildAnchorPtr _rTextChildAnchor;
+    CtTextBufferPtr _rParentBuffer; // buffer that owns _rTextChildAnchor
     Gtk::Allocation _lastAllocation;
     bool _hidden{false};
-    sigc::connection _idleWrapModeConnection;
+    CtConnection _idleWrapModeConnection;
     Glib::RefPtr<Gtk::CssProvider> _flashCssProvider;
 };
 
@@ -123,32 +122,32 @@ public:
     {}
 
     void apply_width_height(const int/*parentTextWidth*/) override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
     }
     void apply_syntax_highlighting(const bool/*forceReApply*/) override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
     }
-    void to_xml(xmlpp::Element*/*p_node_parent*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/, const std::string&/*multifile_dir*/) override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+    void to_xml(CtXmlElement*/*p_node_parent*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/, const std::string&/*multifile_dir*/) override {
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
     }
-    bool to_sqlite(sqlite3*/*pDb*/, const gint64/*node_id*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/) override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+    bool to_sqlite(sqlite3*/*pDb*/, const int64_t/*node_id*/, const int/*offset_adjustment*/, CtStorageCache*/*cache*/) override {
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
         return false;
     }
     void set_modified_false() override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
     }
     CtAnchWidgType get_type() const override { return CtAnchWidgType::Link; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
         return std::shared_ptr<CtAnchoredWidgetState>{};
     }
     CtWidgetDesc to_widget_desc(int/*charOffset*/) override {
-        spdlog::warn("!! {} UNEXP", __FUNCTION__);
+        ctlog::warn("!! {} UNEXP", __FUNCTION__);
         return CtWidgetDesc{};
     }
 
-    const Glib::ustring& get_target_searchable() const {
+    const CtString& get_target_searchable() const {
         return _ctLinkEntry.get_target_searchable();
     }
 
@@ -164,7 +163,7 @@ public:
     CtTreeView(CtConfig* pCtConfig);
     virtual ~CtTreeView() {}
 
-    void set_cursor_safe(const Gtk::TreeModel::iterator& iter);
+    void set_cursor_safe(const CtTreeRowIter& iter);
     void set_tree_node_name_wrap_width(const bool wrap_enabled, const int wrap_width);
     void set_tooltips_enable(const bool on);
 
@@ -203,25 +202,25 @@ public:
     virtual void test_connection() = 0;
     virtual void try_reopen() = 0;
 
-    virtual bool populate_treestore(const fs::path& file_path, Glib::ustring& error) = 0;
+    virtual bool populate_treestore(const fs::path& file_path, CtString& error) = 0;
     virtual bool save_treestore(const fs::path& file_path,
                                 const CtStorageSyncPending& syncPending,
-                                Glib::ustring& error,
+                                CtString& error,
                                 const CtExporting exporting,
-                                const std::map<gint64, gint64>* pExpoMasterReassign = nullptr,
+                                const std::map<int64_t, int64_t>* pExpoMasterReassign = nullptr,
                                 const int start_offset = 0,
                                 const int end_offset = -1) = 0;
     virtual void vacuum() = 0;
-    virtual void import_nodes(const fs::path& path, const Gtk::TreeModel::iterator& parent_iter) = 0;
+    virtual void import_nodes(const fs::path& path, const CtTreeRowIter& parent_iter) = 0;
 
-    virtual Glib::RefPtr<Gtk::TextBuffer> get_delayed_text_buffer(const gint64 node_id,
+    virtual CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id,
                                                                   const std::string& syntax,
                                                                   std::list<CtAnchoredWidget*>& widgets) const = 0;
     virtual fs::path get_embedded_filepath(const CtTreeIter& ct_tree_iter, const std::string& filename) const = 0;
 
     // Nodes holding PNG images without OCR data, or nullopt if the storage
     // cannot tell without loading the nodes
-    virtual std::optional<std::vector<gint64>> get_nodes_with_images_missing_ocr() const { return std::nullopt; }
+    virtual std::optional<std::vector<int64_t>> get_nodes_with_images_missing_ocr() const { return std::nullopt; }
 
     void set_is_dry_run() { _isDryRun = true; }
 

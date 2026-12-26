@@ -63,7 +63,7 @@ void print_measure(const std::string& text)
 
 double now_ms()
 {
-    return g_get_monotonic_time() / 1000.0;
+    return ct_monotonic_usec() / 1000.0;
 }
 
 // Processor time used so far by all the threads of the program
@@ -73,7 +73,7 @@ double process_cpu_ms()
     FILETIME creation, exit, kernel, user;
     GetProcessTimes(GetCurrentProcess(), &creation, &exit, &kernel, &user);
     auto f_ms = [](const FILETIME& ft) {
-        return ((static_cast<guint64>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime) / 10000.0;
+        return ((static_cast<uint64_t>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime) / 10000.0;
     };
     return f_ms(kernel) + f_ms(user);
 #else
@@ -114,7 +114,7 @@ struct Times
     }
     std::string str() const
     {
-        return fmt::format("{} times, median {:.1f} ms, 95% {:.1f} ms, 99% {:.1f} ms, longest {:.1f} ms",
+        return ct_format("{} times, median {:.1f} ms, 95% {:.1f} ms, 99% {:.1f} ms, longest {:.1f} ms",
                            ms.size(), percentile(0.5), percentile(0.95), percentile(0.99), percentile(1));
     }
 };
@@ -123,25 +123,25 @@ struct Times
 fs::path write_document(const fs::path& dir)
 {
     // a page of text as large as a usual screenshot, made of the small test images
-    auto rPage = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 1200, 800);
+    auto rPage = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 1200, 800);
     rPage->fill(0xffffffff);
     int y{0};
     for (const char* name : {"ocr_test_hello.png", "ocr_test_invoice.png", "ocr_test_mixed.png", "ocr_test_dark_bg.png", "ocr_test_colored.png"}) {
-        auto rPart = Gdk::Pixbuf::create_from_file(Glib::build_filename(UT::unitTestsDataDir, name));
+        auto rPart = CtPixbuf::create_from_file(fs::build_filename(UT::unitTestsDataDir, name));
         for (const int x : {0, 600}) {
             rPart->copy_area(0, 0, rPart->get_width(), rPart->get_height(), rPage, x, y);
         }
         y += rPart->get_height();
     }
-    gchar* pBuffer{nullptr};
-    gsize bufferSize{0};
+    char* pBuffer{nullptr};
+    size_t bufferSize{0};
     rPage->save_to_buffer(pBuffer, bufferSize, "png");
-    g_autofree gchar* pBase64 = g_base64_encode(reinterpret_cast<const guchar*>(pBuffer), bufferSize);
+    g_autofree char* pBase64 = g_base64_encode(reinterpret_cast<const unsigned char*>(pBuffer), bufferSize);
     g_free(pBuffer);
 
     std::string xml{"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cherrytree>"};
     auto f_node = [&](const int id, const std::string& name, const std::string& content) {
-        xml += fmt::format("<node name=\"{}\" unique_id=\"{}\" prog_lang=\"custom-colors\" tags=\"\" readonly=\"0\" "
+        xml += ct_format("<node name=\"{}\" unique_id=\"{}\" prog_lang=\"custom-colors\" tags=\"\" readonly=\"0\" "
                            "custom_icon_id=\"0\" is_bold=\"0\" foreground=\"\" ts_creation=\"0\" ts_lastsave=\"0\">{}</node>",
                            name, id, content);
     };
@@ -149,9 +149,9 @@ fs::path write_document(const fs::path& dir)
     for (int node = 0; node < kNodesWithImages; ++node) {
         std::string content{"<rich_text>images</rich_text>"};
         for (int image = 0; image < kImagesPerNode; ++image) {
-            content += fmt::format("<encoded_png char_offset=\"{}\" justification=\"left\" link=\"\">{}</encoded_png>", 6 + image, pBase64);
+            content += ct_format("<encoded_png char_offset=\"{}\" justification=\"left\" link=\"\">{}</encoded_png>", 6 + image, pBase64);
         }
-        f_node(2 + node, fmt::format("images{}", node), content);
+        f_node(2 + node, ct_format("images{}", node), content);
     }
     xml += "</cherrytree>\n";
     const fs::path filepath = dir / "ocr_scan.ctdx";
@@ -176,7 +176,7 @@ private:
         auto quitGuard = scope_guard([this](void*) { quit(); });
         // a window with its user interface: without it no image is read
         CtMainWin* pWin = _create_window(false/*no_gui*/);
-        g_autofree gchar* pDir = g_dir_make_tmp("ct_ocr_XXXXXX", nullptr);
+        g_autofree char* pDir = g_dir_make_tmp("ct_ocr_XXXXXX", nullptr);
         const fs::path dir{pDir};
         const fs::path document = write_document(dir);
         auto windowGuard = scope_guard([&](void*) {
@@ -250,7 +250,7 @@ void switch_nodes(CtMainWin* pWin, const int rounds, Times& times)
     for (int i = 0; i < rounds * (1 + kNodesWithImages); ++i) {
         CtTreeIter iter = pWin->get_tree_store().get_node_from_node_id(1 + (i + 1) % (1 + kNodesWithImages));
         const double start = now_ms();
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(iter));
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(iter));
         draw_now(pWin);
         times.ms.push_back(now_ms() - start);
         run_events_for(50);
@@ -295,8 +295,8 @@ constexpr double kNoticeableMs{100};
 
 void expect_as_fluid(const char* what, const Times& without, const Times& during)
 {
-    print_measure(fmt::format("{} without a scan: {}", what, without.str()));
-    print_measure(fmt::format("{} during a scan: {}", what, during.str()));
+    print_measure(ct_format("{} without a scan: {}", what, without.str()));
+    print_measure(ct_format("{} during a scan: {}", what, during.str()));
     // one more frame at 60 per second, at most, on machines where drawing is slow already
     EXPECT_LE(during.percentile(0.5), without.percentile(0.5) + 8);
     EXPECT_LE(during.percentile(0.95), without.percentile(0.95) + 16);
@@ -341,7 +341,7 @@ TEST(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
         ASSERT_TRUE(run_events_until(120000, [&]{ return pWin->get_ocr_manager()->pending_count() == 0; }));
         const double elapsed = now_ms() - start;
         const double cpu = process_cpu_ms() - cpuStart;
-        print_measure(fmt::format("{} images, {:.0f} ms each, {:.2f} cores used", pendingStart, elapsed / pendingStart, cpu / elapsed));
+        print_measure(ct_format("{} images, {:.0f} ms each, {:.2f} cores used", pendingStart, elapsed / pendingStart, cpu / elapsed));
         // the rest is the user interface, which shows the progress
         EXPECT_LE(cpu / elapsed, 1.25);
 
@@ -349,14 +349,14 @@ TEST(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
         EXPECT_TRUE(run_events_until(10000, [&]{ return count_read(pWin) == kImages; })) << count_read(pWin) << " of " << kImages;
         count_read(pWin, &wrongText);
         EXPECT_EQ("", wrongText);
-        EXPECT_NE(std::string::npos, pWin->get_status_bar().ocrLabel.get_text().raw().find(fmt::format("{0}/{0}", kImages)));
+        EXPECT_NE(std::string::npos, pWin->get_status_bar().ocrLabel.get_text().raw().find(ct_format("{0}/{0}", kImages)));
     });
 }
 
 TEST(OcrScanGui, ModelsInAFolderWithLettersOfOtherLanguages)
 {
     run_app([](CtMainWin* pWin) {
-        g_autofree gchar* pDir = g_dir_make_tmp("ct_модели_é_XXXXXX", nullptr);
+        g_autofree char* pDir = g_dir_make_tmp("ct_модели_é_XXXXXX", nullptr);
         ASSERT_TRUE(pDir);
         const fs::path modelDir{pDir};
         auto dirGuard = scope_guard([&](void*) { fs::remove_all(modelDir); });
@@ -404,7 +404,7 @@ TEST(OcrScanGui, ClosingDuringAScanIsQuick)
     if (::testing::Test::IsSkipped()) return;
     // only the image being read is waited for
     const double closeMs = now_ms() - closeStart;
-    print_measure(fmt::format("closed in {:.0f} ms", closeMs));
+    print_measure(ct_format("closed in {:.0f} ms", closeMs));
     EXPECT_LT(closeMs, 3000);
 }
 

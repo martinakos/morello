@@ -30,10 +30,10 @@ CtTmp::~CtTmp()
 {
     //std::cout << "~CtTmp()" << std::endl;
     for (const auto& currPair : _mapHiddenFiles) {
-        if ( Glib::file_test(currPair.second, Glib::FILE_TEST_IS_REGULAR) and
+        if ( fs::is_regular_file(currPair.second) and
              0 != g_remove(currPair.second) )
         {
-            spdlog::error("!! g_remove");
+            ctlog::error("!! g_remove");
         }
         g_free(currPair.second);
     }
@@ -104,7 +104,7 @@ CtAnchoredWidget::~CtAnchoredWidget()
     _idleWrapModeConnection.disconnect();
 }
 
-void CtAnchoredWidget::setFlashHighlight(bool on, const Glib::ustring& color)
+void CtAnchoredWidget::setFlashHighlight(bool on, const CtString& color)
 {
     if (on) {
         if (!_flashCssProvider) {
@@ -132,7 +132,7 @@ void CtAnchoredWidget::setFlashHighlight(bool on, const Glib::ustring& color)
     }
 }
 
-void CtAnchoredWidget::updateJustification(const Gtk::TextIter& textIter)
+void CtAnchoredWidget::updateJustification(const CtTextIter& textIter)
 {
     updateJustification(CtTextIterUtil::get_text_iter_alignment(textIter, _pCtMainWin));
 }
@@ -143,19 +143,19 @@ void CtAnchoredWidget::set_hidden(const bool hidden)
     set_visible(!hidden);
 }
 
-void CtAnchoredWidget::insertInTextBuffer(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer)
+void CtAnchoredWidget::insertInTextBuffer(CtTextBufferPtr pTextBuffer)
 {
     _rParentBuffer = pTextBuffer;
     _rTextChildAnchor = pTextBuffer->create_child_anchor(pTextBuffer->get_iter_at_offset(_charOffset));
     if (not _justification.empty()) {
-        Gtk::TextIter textIterStart = pTextBuffer->get_iter_at_child_anchor(_rTextChildAnchor);
-        Gtk::TextIter textIterEnd = textIterStart;
+        CtTextIter textIterStart = pTextBuffer->get_iter_at_child_anchor(_rTextChildAnchor);
+        CtTextIter textIterEnd = textIterStart;
         textIterEnd.forward_char();
-        Glib::ustring tagName = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_JUSTIFICATION, _justification);
+        CtString tagName = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_JUSTIFICATION, _justification);
         pTextBuffer->apply_tag_by_name(tagName, textIterStart, textIterEnd);
-        std::optional<Glib::ustring> optTag = CtTextIterUtil::iter_get_tag_startingwith(textIterStart, CtConst::TAG_INVISIBLE_PREFIX);
+        std::optional<CtString> optTag = CtTextIterUtil::iter_get_tag_startingwith(textIterStart, CtConst::TAG_INVISIBLE_PREFIX);
         if (optTag.has_value()) {
-            //spdlog::debug("{}", optTag.value().c_str());
+            //ctlog::debug("{}", optTag.value().c_str());
             set_hidden(true);
         }
     }
@@ -187,7 +187,7 @@ CtTreeView::CtTreeView(CtConfig* pCtConfig)
 {
     set_headers_visible(false);
     set_enable_search(false);
-    signal_query_tooltip().connect(sigc::mem_fun(*this, &CtTreeView::_on_query_tooltip));
+    signal_query_tooltip().connect(ct_mem_fun(*this, &CtTreeView::_on_query_tooltip));
     if (_pCtConfig->treeTooltips) {
         set_tooltips_enable(true/*on*/);
     }
@@ -208,7 +208,7 @@ bool CtTreeView::_on_query_tooltip(int x, int y, bool keyboard_tooltip, const Gl
         return false;
     }
 
-    gchar* pNodeName = nullptr;
+    char* pNodeName = nullptr;
     gtk_tree_model_get(pModel, &treeIter, 1 /* colNodeName */, &pNodeName, -1);
     if (nullptr == pNodeName) {
         gtk_tree_path_free(pPath);
@@ -222,10 +222,10 @@ bool CtTreeView::_on_query_tooltip(int x, int y, bool keyboard_tooltip, const Gl
     return true;
 }
 
-void CtTreeView::set_cursor_safe(const Gtk::TreeModel::iterator& treeIter)
+void CtTreeView::set_cursor_safe(const CtTreeRowIter& treeIter)
 {
     Gtk::TreeRow row = *treeIter;
-    Gtk::TreeModel::iterator iterParent = row.parent();
+    CtTreeRowIter iterParent = row.parent();
     if (iterParent) {
         expand_to_path(get_model()->get_path(iterParent));
     }
@@ -261,7 +261,7 @@ Gtk::StatusIcon* CtStatusIcon::get()
             if (event->button == 1) { _ctApp.systray_show_hide_windows(); }
             return false;
         });
-        _rStatusIcon->signal_popup_menu().connect([&](guint button, guint32 activate_time){
+        _rStatusIcon->signal_popup_menu().connect([&](unsigned button, uint32_t activate_time){
             if (not _uStatusIconMenu) {
                 _uStatusIconMenu = std::make_unique<Gtk::Menu>();
                 auto item1 = CtMenu::create_menu_item(_uStatusIconMenu.get(),

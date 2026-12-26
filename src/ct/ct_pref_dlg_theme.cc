@@ -39,13 +39,13 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
     auto radiobutton_tt_col_custom = Gtk::manage(new Gtk::RadioButton{_("Custom Background")});
     radiobutton_tt_col_custom->join_group(*radiobutton_tt_col_light);
     auto hbox_tt_col_custom = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
-    auto colorbutton_tree_bg = Gtk::manage(new Gtk::ColorButton(Gdk::RGBA{_pConfig->ttDefBg}));
+    auto colorbutton_tree_bg = Gtk::manage(new Gtk::ColorButton(CtColor{_pConfig->ttDefBg}));
     auto label_tt_col_custom_txt = Gtk::manage(new Gtk::Label{_("Text")});
     auto label_tt_col_custom_sel_bg = Gtk::manage(new Gtk::Label{_("Selection Background")});
     auto label_tt_col_custom_sel_txt = Gtk::manage(new Gtk::Label{_("Text")});
-    auto colorbutton_tree_fg = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->ttDefFg}});
-    auto colorbutton_tree_sel_bg = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->ttSelBg}});
-    auto colorbutton_tree_sel_fg = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->ttSelFg}});
+    auto colorbutton_tree_fg = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->ttDefFg}});
+    auto colorbutton_tree_sel_bg = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->ttSelBg}});
+    auto colorbutton_tree_sel_fg = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->ttSelFg}});
     
     hbox_tt_col_custom->pack_start(*radiobutton_tt_col_custom, false, false);
     hbox_tt_col_custom->pack_start(*colorbutton_tree_bg, false, false);
@@ -117,10 +117,10 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
                                                         colorbutton_tree_sel_bg,
                                                         _update_tree_color](){
         if (not radiobutton_tt_col_light->get_active()) return;
-        colorbutton_tree_fg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_LIGHT_FG});
-        colorbutton_tree_bg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_LIGHT_BG});
-        colorbutton_tree_sel_fg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_LIGHT_BG});
-        colorbutton_tree_sel_bg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_SEL_BG});
+        colorbutton_tree_fg->set_rgba(CtColor{CtConst::TREE_TEXT_LIGHT_FG});
+        colorbutton_tree_bg->set_rgba(CtColor{CtConst::TREE_TEXT_LIGHT_BG});
+        colorbutton_tree_sel_fg->set_rgba(CtColor{CtConst::TREE_TEXT_LIGHT_BG});
+        colorbutton_tree_sel_bg->set_rgba(CtColor{CtConst::TREE_TEXT_SEL_BG});
         colorbutton_tree_fg->set_sensitive(false);
         colorbutton_tree_bg->set_sensitive(false);
         colorbutton_tree_sel_fg->set_sensitive(false);
@@ -134,10 +134,10 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
                                                        colorbutton_tree_sel_bg,
                                                        _update_tree_color](){
         if (not radiobutton_tt_col_dark->get_active()) return;
-        colorbutton_tree_fg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_DARK_FG});
-        colorbutton_tree_bg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_DARK_BG});
-        colorbutton_tree_sel_fg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_DARK_BG});
-        colorbutton_tree_sel_bg->set_rgba(Gdk::RGBA{CtConst::TREE_TEXT_SEL_BG});
+        colorbutton_tree_fg->set_rgba(CtColor{CtConst::TREE_TEXT_DARK_FG});
+        colorbutton_tree_bg->set_rgba(CtColor{CtConst::TREE_TEXT_DARK_BG});
+        colorbutton_tree_sel_fg->set_rgba(CtColor{CtConst::TREE_TEXT_DARK_BG});
+        colorbutton_tree_sel_bg->set_rgba(CtColor{CtConst::TREE_TEXT_SEL_BG});
         colorbutton_tree_fg->set_sensitive(false);
         colorbutton_tree_bg->set_sensitive(false);
         colorbutton_tree_sel_fg->set_sensitive(false);
@@ -162,7 +162,7 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
     pGridStyleSchemes->set_column_spacing(4);
 
     GtkSourceStyleSchemeManager* pGtkSourceStyleSchemeManager = gtk_source_style_scheme_manager_get_default();
-    const gchar * const * pSSMSchemeIds = gtk_source_style_scheme_manager_get_scheme_ids(pGtkSourceStyleSchemeManager);
+    const char * const * pSSMSchemeIds = gtk_source_style_scheme_manager_get_scheme_ids(pGtkSourceStyleSchemeManager);
 
     auto label_style_scheme_rt = Gtk::manage(new Gtk::Label{_("Rich Text")});
     auto combobox_style_scheme_rt = Gtk::manage(new Gtk::ComboBoxText{});
@@ -216,13 +216,13 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
         _pConfig->update_user_style(num);
         gtk_source_style_scheme_manager_force_rescan(pGtkSourceStyleSchemeManager);
         const std::string styleId = CtConfig::get_user_style_id(num);
-        if (combobox_style_scheme_rt->get_active_text() == Glib::ustring{styleId}) {
+        if (combobox_style_scheme_rt->get_active_text() == CtString{styleId}) {
             apply_for_each_window([](CtMainWin* win) { win->reapply_syntax_highlighting('r'/*RichText*/); });
         }
-        if (combobox_style_scheme_pt->get_active_text() == Glib::ustring{styleId}) {
+        if (combobox_style_scheme_pt->get_active_text() == CtString{styleId}) {
             apply_for_each_window([](CtMainWin* win) { win->reapply_syntax_highlighting('p'/*PlainTextNCode*/); });
         }
-        if (combobox_style_scheme_ta->get_active_text() == Glib::ustring{styleId}) {
+        if (combobox_style_scheme_ta->get_active_text() == CtString{styleId}) {
             apply_for_each_window([](CtMainWin* win) { win->reapply_syntax_highlighting('t'/*Table*/); });
         }
     };
@@ -257,21 +257,21 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
         pGridThemeEditor[i]->set_border_width(4);
 
         pLabelTextFg[i] = Gtk::manage(new Gtk::Label{_("Text Foreground")});
-        pColorButtonTextFg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleTextFg[i]}});
+        pColorButtonTextFg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleTextFg[i]}});
         pLabelTextBg[i] = Gtk::manage(new Gtk::Label{_("Text Background")});
-        pColorButtonTextBg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleTextBg[i]}});
+        pColorButtonTextBg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleTextBg[i]}});
         pLabelSelectionFg[i] = Gtk::manage(new Gtk::Label{_("Selection Foreground")});
-        pColorButtonSelectionFg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleSelectionFg[i]}});
+        pColorButtonSelectionFg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleSelectionFg[i]}});
         pLabelSelectionBg[i] = Gtk::manage(new Gtk::Label{_("Selection Background")});
-        pColorButtonSelectionBg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleSelectionBg[i]}});
+        pColorButtonSelectionBg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleSelectionBg[i]}});
         pLabelCursor[i] = Gtk::manage(new Gtk::Label{_("Cursor")});
-        pColorButtonCursor[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleCursor[i]}});
+        pColorButtonCursor[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleCursor[i]}});
         pLabelCurrentLineBg[i] = Gtk::manage(new Gtk::Label{_("Current Line Background")});
-        pColorButtonCurrentLineBg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleCurrentLineBg[i]}});
+        pColorButtonCurrentLineBg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleCurrentLineBg[i]}});
         pLabelLineNumbersFg[i] = Gtk::manage(new Gtk::Label{_("Line Numbers Foreground")});
-        pColorButtonLineNumbersFg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleLineNumbersFg[i]}});
+        pColorButtonLineNumbersFg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleLineNumbersFg[i]}});
         pLabelLineNumbersBg[i] = Gtk::manage(new Gtk::Label{_("Line Numbers Background")});
-        pColorButtonLineNumbersBg[i] = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{_pConfig->userStyleLineNumbersBg[i]}});
+        pColorButtonLineNumbersBg[i] = Gtk::manage(new Gtk::ColorButton{CtColor{_pConfig->userStyleLineNumbersBg[i]}});
         pButtonsResetToDefault[i] = Gtk::manage(new Gtk::Button{});
         pButtonsResetToDefault[i]->set_image(*_pCtMainWin->new_managed_image_from_stock("ct_undo", Gtk::ICON_SIZE_BUTTON));
         pButtonsResetToDefault[i]->set_tooltip_text(_("Reset to Default"));
@@ -371,49 +371,49 @@ Gtk::Widget* CtPrefDlg::build_tab_theme()
             bool anyChange{false};
             if (_pConfig->userStyleTextFg[i] != CtConst::USER_STYLE_TEXT_FG[i]) {
                 _pConfig->userStyleTextFg[i] = CtConst::USER_STYLE_TEXT_FG[i];
-                pColorButtonTextFg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleTextFg[i]});
+                pColorButtonTextFg[i]->set_rgba(CtColor{_pConfig->userStyleTextFg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleTextBg[i] != CtConst::USER_STYLE_TEXT_BG[i]) {
                 _pConfig->userStyleTextBg[i] = CtConst::USER_STYLE_TEXT_BG[i];
-                pColorButtonTextBg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleTextBg[i]});
+                pColorButtonTextBg[i]->set_rgba(CtColor{_pConfig->userStyleTextBg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleSelectionFg[i] != CtConst::USER_STYLE_SELECTION_FG[i]) {
                 _pConfig->userStyleSelectionFg[i] = CtConst::USER_STYLE_SELECTION_FG[i];
-                pColorButtonSelectionFg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleSelectionFg[i]});
+                pColorButtonSelectionFg[i]->set_rgba(CtColor{_pConfig->userStyleSelectionFg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleSelectionBg[i] != CtConst::USER_STYLE_SELECTION_BG[i]) {
                 _pConfig->userStyleSelectionBg[i] = CtConst::USER_STYLE_SELECTION_BG[i];
-                pColorButtonSelectionBg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleSelectionBg[i]});
+                pColorButtonSelectionBg[i]->set_rgba(CtColor{_pConfig->userStyleSelectionBg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleCursor[i] != CtConst::USER_STYLE_CURSOR[i]) {
                 _pConfig->userStyleCursor[i] = CtConst::USER_STYLE_CURSOR[i];
-                pColorButtonCursor[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleCursor[i]});
+                pColorButtonCursor[i]->set_rgba(CtColor{_pConfig->userStyleCursor[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleCurrentLineBg[i] != CtConst::USER_STYLE_CURRENT_LINE_BG[i]) {
                 _pConfig->userStyleCurrentLineBg[i] = CtConst::USER_STYLE_CURRENT_LINE_BG[i];
-                pColorButtonCurrentLineBg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleCurrentLineBg[i]});
+                pColorButtonCurrentLineBg[i]->set_rgba(CtColor{_pConfig->userStyleCurrentLineBg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleLineNumbersFg[i] != CtConst::USER_STYLE_LINE_NUMBERS_FG[i]) {
                 _pConfig->userStyleLineNumbersFg[i] = CtConst::USER_STYLE_LINE_NUMBERS_FG[i];
-                pColorButtonLineNumbersFg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleLineNumbersFg[i]});
+                pColorButtonLineNumbersFg[i]->set_rgba(CtColor{_pConfig->userStyleLineNumbersFg[i]});
                 anyChange = true;
             }
             if (_pConfig->userStyleLineNumbersBg[i] != CtConst::USER_STYLE_LINE_NUMBERS_BG[i]) {
                 _pConfig->userStyleLineNumbersBg[i] = CtConst::USER_STYLE_LINE_NUMBERS_BG[i];
-                pColorButtonLineNumbersBg[i]->set_rgba(Gdk::RGBA{_pConfig->userStyleLineNumbersBg[i]});
+                pColorButtonLineNumbersBg[i]->set_rgba(CtColor{_pConfig->userStyleLineNumbersBg[i]});
                 anyChange = true;
             }
             if (anyChange) {
                 f_onUserStyleChanged(i+1);
             }
             else {
-                spdlog::debug("{} nothing to reset", CtConfig::get_user_style_id(i+1));
+                ctlog::debug("{} nothing to reset", CtConfig::get_user_style_id(i+1));
             }
         });
     }

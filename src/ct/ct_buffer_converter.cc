@@ -48,7 +48,7 @@ CtWidgetDesc extractWidgetDesc(CtAnchoredWidget* widget, int charOffset)
 // Returns the list of created widget objects so caller can register them with the tree store
 std::list<CtAnchoredWidget*> buildBufferFromContent(
     const CtNodeContent& content,
-    const Glib::RefPtr<Gtk::TextBuffer>& buffer,
+    const CtTextBufferPtr& buffer,
     CtMainWin* pCtMainWin)
 {
     std::list<CtAnchoredWidget*> createdWidgets;
@@ -87,7 +87,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
                 buffer->insert(insert_iter, span.text);
             }
             else {
-                std::vector<Glib::ustring> tag_names;
+                std::vector<CtString> tag_names;
                 for (const auto& tag_prop : CtConst::TAG_PROPERTIES) {
                     auto it = span.attributes.find(std::string(tag_prop));
                     if (it != span.attributes.end() && !it->second.empty()) {
@@ -154,7 +154,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
                             tableMatrix.push_back(CtTableRow{});
                             for (const auto& cell : row) {
                                 if (is_light) {
-                                    tableMatrix.back().push_back(new Glib::ustring{cell});
+                                    tableMatrix.back().push_back(new CtString{cell});
                                 } else {
                                     tableMatrix.back().push_back(new CtTextCell{pCtMainWin, cell, CtConst::TABLE_CELL_TEXT_ID});
                                 }
@@ -261,7 +261,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
                     // Create PNG image
                     const std::string encodedBlob = widgetDesc.getContent();
                     if (encodedBlob.empty()) {
-                        spdlog::warn("buildBufferFromContent: ImagePng has no content, skipping");
+                        ctlog::warn("buildBufferFromContent: ImagePng has no content, skipping");
                     } else {
                         const std::string rawBlob = Glib::Base64::decode(encodedBlob);
                         const std::string link = widgetDesc.getLink();
@@ -284,7 +284,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
                     widget = new CtHorizLine{pCtMainWin, charOffset, justification};
                 }
                 else {
-                    spdlog::warn("buildBufferFromContent: unknown widget type {}, skipping",
+                    ctlog::warn("buildBufferFromContent: unknown widget type {}, skipping",
                                 static_cast<int>(widgetDesc.type));
                 }
 
@@ -299,7 +299,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
                 }
             }
             catch (const std::exception& e) {
-                spdlog::error("buildBufferFromContent: exception creating widget: {}", e.what());
+                ctlog::error("buildBufferFromContent: exception creating widget: {}", e.what());
                 buffer->insert(buffer->end(), "\uFFFC");
             }
         }
@@ -311,7 +311,7 @@ std::list<CtAnchoredWidget*> buildBufferFromContent(
 // Convert a GTK TextBuffer to CtNodeContent
 // Extracts all text spans with their formatting attributes and widgets
 CtNodeContent buildContentFromBuffer(
-    const Glib::RefPtr<Gtk::TextBuffer>& buffer,
+    const CtTextBufferPtr& buffer,
     const std::list<CtAnchoredWidget*>& widgets)
 {
     CtNodeContent content;
@@ -329,15 +329,15 @@ CtNodeContent buildContentFromBuffer(
         if (ca) anchorMap[ca.get()] = w;
     }
 
-    Gtk::TextIter startIter = buffer->begin();
-    Gtk::TextIter endIter = buffer->end();
+    CtTextIter startIter = buffer->begin();
+    CtTextIter endIter = buffer->end();
 
     if (startIter == endIter) {
         return content;
     }
 
     std::map<std::string, std::string> currentAttrs = extractAttributesFromIter(startIter);
-    Glib::ustring currentText;
+    CtString currentText;
 
     auto finalizeSpan = [&]() {
         if (!currentText.empty()) {
@@ -346,7 +346,7 @@ CtNodeContent buildContentFromBuffer(
         }
     };
 
-    Gtk::TextIter iter = startIter;
+    CtTextIter iter = startIter;
     while (iter != endIter) {
         int currentOffset = iter.get_offset();
 
@@ -367,7 +367,7 @@ CtNodeContent buildContentFromBuffer(
                 content.insertWidget(content.length(), widgetDesc);
             }
             else {
-                spdlog::warn("buildContentFromBuffer: anchor at offset {} not in widget map, skipping", currentOffset);
+                ctlog::warn("buildContentFromBuffer: anchor at offset {} not in widget map, skipping", currentOffset);
             }
 
             iter.forward_char();

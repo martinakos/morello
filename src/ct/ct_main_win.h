@@ -77,29 +77,29 @@ struct CtStatusBar
 
     void set_progress_stop(bool stop) { _progress_stop = stop; }
     bool is_progress_stop()           { return _progress_stop; }
-    void push(const Glib::ustring& text);
+    void push(const CtString& text);
     void pop();
-    void update_status(const Glib::ustring& text);
-    void update_node_fields(const Glib::ustring& nodeId,
-                            const Glib::ustring& type,
-                            const Glib::ustring& tags,
-                            const Glib::ustring& spell,
-                            const Glib::ustring& wordCount,
-                            const Glib::ustring& size,
-                            const Glib::ustring& dateCreated,
-                            const Glib::ustring& dateModified,
-                            const Glib::ustring& subnodes);
+    void update_status(const CtString& text);
+    void update_node_fields(const CtString& nodeId,
+                            const CtString& type,
+                            const CtString& tags,
+                            const CtString& spell,
+                            const CtString& wordCount,
+                            const CtString& size,
+                            const CtString& dateCreated,
+                            const CtString& dateModified,
+                            const CtString& subnodes);
     void clear_node_fields();
     void set_restore_callback(std::function<void()> cb) { _restoreFieldsCb = std::move(cb); }
     void new_cursor_pos(const int r, const int c);
     void update_zoom_level(int zoomPercent);
 
 private:
-    static void _set_field(Gtk::Label& label, Gtk::Separator& sep, const Glib::ustring& boldKey, const Glib::ustring& val);
+    static void _set_field(Gtk::Label& label, Gtk::Separator& sep, const CtString& boldKey, const CtString& val);
     bool _progress_stop{false};
     int _r{-1};
     int _c{-1};
-    std::vector<Glib::ustring> _msgStack;
+    std::vector<CtString> _msgStack;
     std::function<void()> _restoreFieldsCb;
 };
 
@@ -113,7 +113,7 @@ struct CtWinHeader
     Gtk::Image       bookmarkIcon;
     Gtk::Image       ghostIcon;
     Gtk::EventBox    eventBox;
-    std::unordered_map<Gtk::Button*, gint64> button_to_node_id;
+    std::unordered_map<Gtk::Button*, int64_t> button_to_node_id;
 };
 
 class CtConfig;
@@ -147,11 +147,11 @@ public:
     bool file_open(const fs::path& filepath,
                    const std::string& node_to_focus,
                    const std::string& anchor_to_focus,
-                   const Glib::ustring password = "",
+                   const CtString password = "",
                    const bool is_reload = false);
     bool file_save_ask_user();
     bool file_save(const bool need_vacuum);
-    void file_save_as(const std::string& new_filepath, const CtDocType doc_type, const Glib::ustring& password);
+    void file_save_as(const std::string& new_filepath, const CtDocType doc_type, const CtString& password);
     void file_autosave_restart();
     // the autosave interval has passed: save now, or once a timeline replay has finished
     void file_autosave_due();
@@ -163,7 +163,7 @@ public:
                                    const bool new_machine_state = false,
                                    const CtTreeIter* give_tree_iter = nullptr);
     void re_load_current_buffer(const bool new_machine_state = false);
-    void switch_buffer_text_source(Glib::RefPtr<Gtk::TextBuffer> text_buffer, CtTreeIter tree_iter, const std::string& new_syntax, const std::string& old_syntax);
+    void switch_buffer_text_source(CtTextBufferPtr text_buffer, CtTreeIter tree_iter, const std::string& new_syntax, const std::string& old_syntax);
     void update_window_save_not_needed();
     bool get_file_save_needed();
 
@@ -171,9 +171,9 @@ public:
     void update_node_zoom_label();
     double get_rt_zoom_scale_factor() const; // 1.0 when not zoomed
 
-    void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, gint64 nodeIdToCopyFrom);
+    void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, int64_t nodeIdToCopyFrom);
 
-    Glib::RefPtr<Gtk::TextBuffer>     curr_buffer() { return _ctTextview.get_buffer(); }
+    CtTextBufferPtr     curr_buffer() { return _ctTextview.get_buffer(); }
     CtTreeIter                        curr_tree_iter()  {
         return _uCtTreestore->to_ct_tree_iter(_uCtTreeview->get_selection()->get_selected());
     }
@@ -217,16 +217,16 @@ public:
 public:
     const char*               get_code_icon_name(std::string code_type);
     Gtk::Image*               new_managed_image_from_stock(const std::string& stockImage, Gtk::BuiltinIconSize size);
-    void                      apply_syntax_highlighting(Glib::RefPtr<Gtk::TextBuffer> text_buffer, const std::string& syntax, const bool forceReApply);
+    void                      apply_syntax_highlighting(CtTextBufferPtr text_buffer, const std::string& syntax, const bool forceReApply);
     void                      reapply_syntax_highlighting(const char target/*'r':RichText, 'p':PlainTextNCode, 't':Table*/);
     void                      resetup_for_syntax(const char target/*'r':RichText, 'p':PlainTextNCode*/);
     void                      codeboxes_reload_toolbar();
-    Glib::RefPtr<Gtk::TextBuffer> get_new_text_buffer(const Glib::ustring& textContent="");
+    CtTextBufferPtr get_new_text_buffer(const CtString& textContent="");
     std::string               get_text_tag_name_exist_or_create(const std::string& propertyName, const std::string& propertyValue);
-    void                      apply_scalable_properties(Glib::RefPtr<Gtk::TextTag> rTextTag, CtScalableTag* pCtScalableTag);
-    Glib::ustring             sourceview_hovering_link_get_tooltip(const Glib::ustring& link);
-    bool                      apply_tag_try_automatic_bounds(Glib::RefPtr<Gtk::TextBuffer> text_buffer, Gtk::TextIter iter_start);
-    void                      apply_tag_try_automatic_bounds_paragraph(Glib::RefPtr<Gtk::TextBuffer> text_buffer, Gtk::TextIter iter_start);
+    void                      apply_scalable_properties(CtTextTagPtr rTextTag, CtScalableTag* pCtScalableTag);
+    CtString             sourceview_hovering_link_get_tooltip(const CtString& link);
+    bool                      apply_tag_try_automatic_bounds(CtTextBufferPtr text_buffer, CtTextIter iter_start);
+    void                      apply_tag_try_automatic_bounds_paragraph(CtTextBufferPtr text_buffer, CtTextIter iter_start);
 
 private:
     Gtk::Box&      _init_status_bar();
@@ -295,7 +295,7 @@ public:
 
     void toggle_always_on_top() { _alwaysOnTop = not _alwaysOnTop; set_keep_above(_alwaysOnTop); }
 
-    void resetAutoSaveCounter() { if (_autoSaveCounter) { _autoSaveCounter = 0; spdlog::debug("autoSaveCounter->0"); } }
+    void resetAutoSaveCounter() { if (_autoSaveCounter) { _autoSaveCounter = 0; ctlog::debug("autoSaveCounter->0"); } }
 
 private:
     bool _on_window_key_press_event(GdkEventKey* event);
@@ -305,9 +305,9 @@ private:
     bool _on_treeview_button_release_event(GdkEventButton* event);
     void _on_treeview_event_after(GdkEvent* event); // pygtk: on_event_after_tree
     void _on_treeview_row_activated(const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*);
-    void _on_treeview_row_expanded(const Gtk::TreeModel::iterator&, const Gtk::TreeModel::Path&);
-    void _on_treeview_row_collapsed(const Gtk::TreeModel::iterator&, const Gtk::TreeModel::Path&);
-    bool _on_treeview_test_collapse_row(const Gtk::TreeModel::iterator&,const Gtk::TreeModel::Path&);
+    void _on_treeview_row_expanded(const CtTreeRowIter&, const Gtk::TreeModel::Path&);
+    void _on_treeview_row_collapsed(const CtTreeRowIter&, const Gtk::TreeModel::Path&);
+    bool _on_treeview_test_collapse_row(const CtTreeRowIter&,const Gtk::TreeModel::Path&);
     
     bool _on_treeview_key_press_event(GdkEventKey* event);
     bool _on_treeview_popup_menu();
@@ -315,17 +315,17 @@ private:
     bool _on_treeview_drag_motion(const Glib::RefPtr<Gdk::DragContext>& context,
                                   int x,
                                   int y,
-                                  guint time);
+                                  unsigned time);
     void _on_treeview_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& context,
                                          int x,
                                          int y,
                                          const Gtk::SelectionData& selection_data,
-                                         guint info,
-                                         guint time);
+                                         unsigned info,
+                                         unsigned time);
     void _on_treeview_drag_data_get(const Glib::RefPtr<Gdk::DragContext>& context,
                                     Gtk::SelectionData& selection_data,
-                                    guint info,
-                                    guint time);
+                                    unsigned info,
+                                    unsigned time);
 
     void _on_textview_populate_popup(Gtk::Menu* menu);
     bool _on_textview_motion_notify_event(GdkEventMotion* event);
@@ -339,7 +339,7 @@ private:
     void _ensure_curr_doc_in_recent_docs();
     void _zoom_tree(const std::optional<bool> is_increase);
     bool _try_move_focus_to_anchored_widget_if_on_it();
-    void _treeview_restore_expanded_descendants(const Gtk::TreeModel::iterator& iter);
+    void _treeview_restore_expanded_descendants(const CtTreeRowIter& iter);
 
 private:
     const bool                   _no_gui;
@@ -395,7 +395,7 @@ private:
 #ifdef HAVE_NCNN
     std::unique_ptr<CtOcrManager> _pOcrManager;
     bool _ocrAvailable{false};
-    std::vector<gint64> _ocrNodeIds;
+    std::vector<int64_t> _ocrNodeIds;
     size_t _ocrNodeIdx{0};
     int _ocrImgSkip{0};
     void _init_ocr_manager();
@@ -418,31 +418,31 @@ private:
     int                 _hovering_link_iter_offset{-1};
     int                 _prevTextviewWidth{0};
     bool                _fileSaveNeeded{false}; // pygtk: file_update
-    std::unordered_map<gint64, gint64> _latestStatusbarUpdateTime; // pygtk: latest_statusbar_update_time
+    std::unordered_map<int64_t, int64_t> _latestStatusbarUpdateTime; // pygtk: latest_statusbar_update_time
     CtTreeIter          _prevTreeIter;
     int                 _savedXpos{-1};
     int                 _savedYpos{-1};
-    sigc::connection    _autosave_timout_connection;
-    sigc::connection    _autosave_after_replay_connection;
-    sigc::connection    _mod_time_sentinel_timout_connection;
-    sigc::connection    _startDialogShowConn;
+    CtConnection    _autosave_timout_connection;
+    CtConnection    _autosave_after_replay_connection;
+    CtConnection    _mod_time_sentinel_timout_connection;
+    CtConnection    _startDialogShowConn;
     bool                _tree_just_auto_expanded{false};
     bool                _treeRestoreInProgress{false};
     bool                _drag_shift_held{false};
-    std::unordered_set<gint64> _treeExpandedNodeIds;
-    std::unordered_map<gint64, int> _nodesCursorPos;
-    std::unordered_map<gint64, int> _nodesVScrollPos;
-    std::unordered_set<gint64>      _nodesEditedSinceLastVisit;
-    std::unordered_map<gint64, std::pair<int,int>> _nodesLastCanvasEditPos;
+    std::unordered_set<int64_t> _treeExpandedNodeIds;
+    std::unordered_map<int64_t, int> _nodesCursorPos;
+    std::unordered_map<int64_t, int> _nodesVScrollPos;
+    std::unordered_set<int64_t>      _nodesEditedSinceLastVisit;
+    std::unordered_map<int64_t, std::pair<int,int>> _nodesLastCanvasEditPos;
 
 public:
-    void set_last_canvas_edit_pos(gint64 nodeId, int bufX, int bufY) { _nodesLastCanvasEditPos[nodeId] = {bufX, bufY}; }
-    std::pair<int,int> get_last_canvas_edit_pos(gint64 nodeId) const {
+    void set_last_canvas_edit_pos(int64_t nodeId, int bufX, int bufY) { _nodesLastCanvasEditPos[nodeId] = {bufX, bufY}; }
+    std::pair<int,int> get_last_canvas_edit_pos(int64_t nodeId) const {
         auto it = _nodesLastCanvasEditPos.find(nodeId);
         return it != _nodesLastCanvasEditPos.end() ? it->second : std::pair<int,int>{-1, -1};
     }
     // Navigation history (back/forward buttons) - public for friend class CtCommandBridge
-    std::deque<gint64>  _visitedNodes;
+    std::deque<int64_t>  _visitedNodes;
     size_t              _visitedNodesIdx{0};
     bool                _navigatingHistory{false};
 
@@ -458,13 +458,13 @@ private:
 
 public:
     // Unified signals for GTK3/GTK4
-    sigc::signal<void>             signal_app_new_instance;
-    sigc::signal<void>             signal_app_show_hide_main_win;
-    sigc::signal<void>             signal_app_tree_node_copy;
-    sigc::signal<void>             signal_app_tree_node_paste;
-    sigc::signal<void, std::function<void(CtMainWin*)>> signal_app_apply_for_each_window;
-    sigc::signal<void, CtMainWin*> signal_app_quit_or_hide_window;
-    sigc::signal<void, CtMainWin*> signal_app_quit_window;
+    CtSignal<void()>             signal_app_new_instance;
+    CtSignal<void()>             signal_app_show_hide_main_win;
+    CtSignal<void()>             signal_app_tree_node_copy;
+    CtSignal<void()>             signal_app_tree_node_paste;
+    CtSignal<void, std::function<void(CtMainWin*)>> signal_app_apply_for_each_window;
+    CtSignal<void(CtMainWin*)> signal_app_quit_or_hide_window;
+    CtSignal<void(CtMainWin*)> signal_app_quit_window;
 
 public:
     // Helper wrappers to emit/connect signals from translation units that

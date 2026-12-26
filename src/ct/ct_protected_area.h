@@ -42,9 +42,9 @@ class CtTreeIter;
 // descendants; they have no rows of their own in any table.
 struct CtProtectedAreaRecord
 {
-    gint64                        nodeId{0};
+    int64_t                        nodeId{0};
     CtCrypto::CtEncryptedEnvelope envelope;
-    gint64                        tsLastSave{0};
+    int64_t                        tsLastSave{0};
 };
 
 // Serialisation of a protected subtree to and from the XML that goes inside the
@@ -85,30 +85,30 @@ public:
     // document lifecycle
     // every area starts locked; staleAreaIds are blobs the storage found orphaned
     void load_records(std::vector<CtProtectedAreaRecord> records,
-                      const std::vector<gint64>& staleAreaIds = {});
+                      const std::vector<int64_t>& staleAreaIds = {});
     void clear();                                                  // wipes the derived keys
 
     // queries
     bool   has_any() const { return not _records.empty(); }
-    bool   is_protected_root(const gint64 nodeId) const { return 0u != _records.count(nodeId); }
-    bool   is_unlocked(const gint64 nodeId) const { return 0u != _derivedKeys.count(nodeId); }
-    bool   is_locked(const gint64 nodeId) const { return is_protected_root(nodeId) and not is_unlocked(nodeId); }
+    bool   is_protected_root(const int64_t nodeId) const { return 0u != _records.count(nodeId); }
+    bool   is_unlocked(const int64_t nodeId) const { return 0u != _derivedKeys.count(nodeId); }
+    bool   is_locked(const int64_t nodeId) const { return is_protected_root(nodeId) and not is_unlocked(nodeId); }
     // the protected root at or above this node, 0 when the node is not in an area
-    gint64 enclosing_area_id(CtTreeIter iter) const;
-    std::vector<gint64> area_ids() const;
+    int64_t enclosing_area_id(CtTreeIter iter) const;
+    std::vector<int64_t> area_ids() const;
 
     // The timeline is kept in a file of its own without encryption, so for what happens
     // inside an area it only says "Visited" or "Protected", on the root of the area.
     // The "Protected" entry for an area, without the time
-    CtTimelineEntry protected_timeline_entry(const gint64 areaId) const;
+    CtTimelineEntry protected_timeline_entry(const int64_t areaId) const;
     // The area of the node of a timeline entry, 0 when it is not in one. A node not in
     // the tree (locked away, or deleted) is recognised by the path in the entry.
-    gint64 timeline_entry_area_id(const CtTimelineEntry& entry) const;
+    int64_t timeline_entry_area_id(const CtTimelineEntry& entry) const;
     // Replaces the entries on nodes in areas, and on the nodes in areaByNode, with one
     // "Protected" and one "Visited" entry for each stay in an area. The entries are
     // newest first. False when there was nothing to replace.
     bool hide_timeline_content(std::vector<CtTimelineEntry>& entries,
-                               const std::unordered_map<gint64, gint64>& areaByNode = {}) const;
+                               const std::unordered_map<int64_t, int64_t>& areaByNode = {}) const;
     // Does the same in the open timeline for a node now in an area and those below it;
     // the timeline file is written with the document
     void hide_timeline_content_of(CtTreeIter iter);
@@ -116,23 +116,23 @@ public:
     // Node ids that must not get rows of their own: every descendant of every
     // protected root currently present in the tree. The roots themselves keep
     // their rows, so they stay visible while locked.
-    std::set<gint64> node_ids_owned_by_areas() const;
+    std::set<int64_t> node_ids_owned_by_areas() const;
 
     // lifecycle of one area
-    bool protect(CtTreeIter rootIter, const std::string& password, Glib::ustring& rError);
-    bool unprotect(const gint64 nodeId, const std::string& password, Glib::ustring& rError);
+    bool protect(CtTreeIter rootIter, const std::string& password, CtString& rError);
+    bool unprotect(const int64_t nodeId, const std::string& password, CtString& rError);
     // the password is checked also when the area is already unlocked
-    bool unlock(const gint64 nodeId, const std::string& password, Glib::ustring& rError);
+    bool unlock(const int64_t nodeId, const std::string& password, CtString& rError);
     // re-seals an already unlocked area under a new password, with a fresh salt
-    bool change_password(const gint64 nodeId, const std::string& newPassword, Glib::ustring& rError);
-    bool lock(const gint64 nodeId, Glib::ustring& rError);
+    bool change_password(const int64_t nodeId, const std::string& newPassword, CtString& rError);
+    bool lock(const int64_t nodeId, CtString& rError);
     void lock_all();
 
     // storage integration: re-seals the areas that are unlocked
     std::vector<CtProtectedAreaRecord> records_for_save();
     // Areas whose blob must be deleted from the document, because the protection
     // was removed or the record turned out to be stale. Cleared once consumed.
-    std::vector<gint64> take_area_ids_to_remove();
+    std::vector<int64_t> take_area_ids_to_remove();
 
     // Set when a search or an export walks past a locked area, so the user can
     // be told that something was skipped. Mirrors CtTreeIter's exclusion flag.
@@ -149,19 +149,19 @@ public:
 
 private:
     // collects the ids of every node below rootIter, deepest last
-    std::vector<gint64> _descendant_ids(CtTreeIter rootIter) const;
+    std::vector<int64_t> _descendant_ids(CtTreeIter rootIter) const;
     // drops the descendants from the model, which makes the observer tear down
     // the GTK rows, the nav history, the bookmarks and the pending db state
     void _drop_descendants(CtTreeIter rootIter);
-    bool _reseal_from_tree(const gint64 nodeId, Glib::ustring& rError);
+    bool _reseal_from_tree(const int64_t nodeId, CtString& rError);
 
     inline static bool _hitLockedArea{false};
 
-    std::set<gint64> _areaIdsToRemove;
+    std::set<int64_t> _areaIdsToRemove;
 
     CtMainWin* const _pCtMainWin;
-    sigc::connection _lockTimerConnection;
+    CtConnection _lockTimerConnection;
     int _idleMinutes{0};
-    std::map<gint64, CtProtectedAreaRecord> _records;
-    std::map<gint64, std::string>           _derivedKeys; // unlocked areas only
+    std::map<int64_t, CtProtectedAreaRecord> _records;
+    std::map<int64_t, std::string>           _derivedKeys; // unlocked areas only
 };

@@ -32,88 +32,68 @@
 #include <vector>
 #include <utility>
 
-class CtMainWin;  // for DeleteNodeCommand bookmark/nav restore
-class CtTreeIter;
-struct CtNodeData;
-
-// ─── Conversions between the GTK tree row types and the model types ─────────
-// Kept here so that every place that copies node metadata (command
-// construction, model registration, GTK row creation) uses one definition.
-
-// Capture all metadata from a GTK tree iterator into CtNodeProps.
-CtNodeProps nodePropsFromIter(const CtTreeIter& iter);
-
-// Fill CtNodeProps from a CtNodeData struct (dialog output / get_node_data).
-CtNodeProps nodePropsFromData(const CtNodeData& d);
-
-// Fill the metadata fields of a CtNodeData from a model node (ids, sequence,
-// properties, drawing canvases). Buffer and anchored widgets are left alone.
-void nodeDataFromModel(const CtNodeModel& node, CtNodeData& d);
-
-// Captures the shared-master promotion that happens when a master node is deleted
-// while other group members survive.  Stored in DeleteNodeCommand for undo.
-struct SharedGroupPromotion {
-    gint64 oldMasterId{0};                              // the deleted master
-    gint64 newMasterId{0};                              // promoted member (0 if whole group deleted)
-    CtNodeProps oldMasterProps;
-    CtNodeContent oldMasterContent;
-    CtNodeProps newMasterPriorProps;                    // new master's props before promotion
-    CtNodeContent newMasterPriorContent;                // new master's content before promotion
-    std::vector<std::pair<gint64,gint64>> rePointed;   // (memberId, originalSharedMasterId)
+// What the main window does around the deletion of nodes. The commands do not depend on it
+class CtNodeDeletionView {
+public:
+    virtual ~CtNodeDeletionView() = default;
+    // nextSelectedId is the node to select, or -1 when no node is left
+    virtual void onBeforeNodesDeleted(int64_t nextSelectedId) = 0;
+    virtual void onNodesDeleted() = 0;
+    virtual void onNodesRestored(int64_t topNodeId,
+                                 const std::vector<int64_t>& bookmarkedIds,
+                                 const std::vector<int64_t>& visitedIds,
+                                 size_t visitedIdx) = 0;
 };
 
 // ─── EditNodePropertiesCommand ────────────────────────────────────────────────
-// Undo/redo a change to a node's metadata (name, syntax, tags, read-only, etc.).
-// Used by node_edit, node_toggle_read_only, node_inherit_syntax (one per child,
-// batched in a CompoundCommand).
+// Undo/redo a change to a node's metadata (name, tags, read-only, etc.).
+// Used by node_edit and node_toggle_read_only.
 class EditNodePropertiesCommand : public CtCommand {
 public:
     EditNodePropertiesCommand(CtDocumentModel* model,
-                              gint64 nodeId,
+                              int64_t nodeId,
                               const CtNodeProps& oldProps,
                               const CtNodeProps& newProps);
 
     void execute() override;
     void undo() override;
     std::string getDescription() const override;
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     std::string getActionType() const override { return "NPr"; }
 
 private:
     CtDocumentModel* _model;
-    gint64 _nodeId;
+    int64_t _nodeId;
     CtNodeProps _oldProps;
     CtNodeProps _newProps;
 };
 
 // ─── AddNodeCommand ───────────────────────────────────────────────────────────
-// Undo/redo adding a single node (possibly shared) to the tree.
+// Undo/redo adding a single node to the tree.
 // execute() creates and attaches the node; undo() removes it.
 class AddNodeCommand : public CtCommand {
 public:
     AddNodeCommand(CtDocumentModel* model,
-                   gint64 nodeId,
-                   gint64 parentId,
+                   int64_t nodeId,
+                   int64_t parentId,
                    int position,
                    const CtNodeProps& props,
                    const CtNodeContent& initialContent,
-                   gint64 sharedMasterId = 0,
                    std::vector<CtDrawingCanvas> drawingCanvases = {});
 
     void execute() override;
     void undo() override;
     std::string getDescription() const override;
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     std::string getActionType() const override { return "NAd"; }
 
 private:
     CtDocumentModel* _model;
-    gint64 _nodeId;
-    gint64 _parentId;
+    int64_t _nodeId;
+    int64_t _parentId;
     int _position;
     CtNodeProps _props;
     CtNodeContent _initialContent;
-    gint64 _sharedMasterId;
     std::vector<CtDrawingCanvas> _drawingCanvases;
 };
 
@@ -124,31 +104,29 @@ private:
 class DeleteNodeCommand : public CtCommand {
 public:
     DeleteNodeCommand(CtDocumentModel* model,
-                      CtMainWin* pMainWin,
+                      CtNodeDeletionView* pView,
                       const SubtreeSnapshot& snap,
-                      std::vector<SharedGroupPromotion> promotions,
-                      std::vector<gint64> bookmarkedIds,
-                      std::vector<gint64> visitedSnapshot,
+                      std::vector<int64_t> bookmarkedIds,
+                      std::vector<int64_t> visitedSnapshot,
                       size_t visitedIdx,
-                      gint64 nextSelectedId);
+                      int64_t nextSelectedId);
 
     void execute() override;
     void undo() override;
     std::string getDescription() const override;
-    gint64 getNodeId() const override {
+    int64_t getNodeId() const override {
         return _snap.entries.empty() ? -1 : _snap.entries.front().nodeId;
     }
     std::string getActionType() const override { return "NDe"; }
 
 private:
     CtDocumentModel* _model;
-    CtMainWin* _pMainWin;
+    CtNodeDeletionView* _pView;
     SubtreeSnapshot _snap;
-    std::vector<SharedGroupPromotion> _promotions;
-    std::vector<gint64> _bookmarkedIds;   // which deleted nodes were bookmarked
-    std::vector<gint64> _visitedSnapshot; // nav history at time of deletion
+    std::vector<int64_t> _bookmarkedIds;   // which deleted nodes were bookmarked
+    std::vector<int64_t> _visitedSnapshot; // nav history at time of deletion
     size_t _visitedIdx;
-    gint64 _nextSelectedId; // node to select after deletion (may be -1)
+    int64_t _nextSelectedId; // node to select after deletion (may be -1)
 };
 
 // ─── MoveNodeCommand ──────────────────────────────────────────────────────────
@@ -157,23 +135,23 @@ private:
 class MoveNodeCommand : public CtCommand {
 public:
     MoveNodeCommand(CtDocumentModel* model,
-                    gint64 nodeId,
-                    gint64 oldParentId,
+                    int64_t nodeId,
+                    int64_t oldParentId,
                     int oldPosition,
-                    gint64 newParentId,
+                    int64_t newParentId,
                     int newPosition);
 
     void execute() override;
     void undo() override;
     std::string getDescription() const override;
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     std::string getActionType() const override { return "NMv"; }
 
 private:
     CtDocumentModel* _model;
-    gint64 _nodeId;
-    gint64 _oldParentId;
+    int64_t _nodeId;
+    int64_t _oldParentId;
     int _oldPosition;
-    gint64 _newParentId;
+    int64_t _newParentId;
     int _newPosition;
 };

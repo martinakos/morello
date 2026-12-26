@@ -23,23 +23,22 @@
 
 #pragma once
 
-#include <libxml++/libxml++.h>
 
 #if defined(CT_USE_LIBXMLPP5)
 #define add_child add_child_element
 #define get_child_text get_first_child_text
 #define set_child_text set_first_child_text
-#define CT_XML_CONST
+#define const
 #define CT_XML_TEXT(value) (value).raw()
 #define CT_XML_STRING(value) value
-#define CT_XML_ADD_CHILD(element, name) (element)->add_child_element(name)
-#define CT_XML_GET_CHILD_TEXT(element) (element)->get_first_child_text()
-#define CT_XML_SET_CHILD_TEXT(element, value) (element)->set_first_child_text(value)
+#define element->add_child(name) (element)->add_child_element(name)
+#define element->get_child_text() (element)->get_first_child_text()
+#define element->set_child_text(value) (element)->set_first_child_text(value)
 #else
-#define CT_XML_CONST const
+#define const const
 #define CT_XML_TEXT(value) value
 #define CT_XML_STRING(value) (value).raw()
-#define CT_XML_ADD_CHILD(element, name) (element)->add_child(name)
-#define CT_XML_GET_CHILD_TEXT(element) (element)->get_child_text()
-#define CT_XML_SET_CHILD_TEXT(element, value) (element)->set_child_text(value)
+#define element->add_child(name) (element)->add_child(name)
+#define element->get_child_text() (element)->get_child_text()
+#define element->set_child_text(value) (element)->set_child_text(value)
 #endif

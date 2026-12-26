@@ -288,7 +288,7 @@ TEST(CtNodeContentTest, InsertWidget)
     EXPECT_EQ(12, content.length());  // 11 chars + 1 for widget
 
     // Text should have special character for widget
-    Glib::ustring text = content.getText();
+    CtString text = content.getText();
     EXPECT_EQ(12, text.length());
 }
 
@@ -447,13 +447,13 @@ TEST(CtNodeContentTest, RichTable_ToXml_FromXml_RoundTrip)
     ncFull.insertText(0, "Hello", noAttrs);
     ncFull.insertWidget(5, desc);
 
-    Glib::ustring xml = ncFull.toXml();
+    CtString xml = ncFull.toXml();
     EXPECT_NE(std::string::npos, xml.raw().find("is_rich=\"1\""));
     EXPECT_NE(std::string::npos, xml.raw().find("<rich_text"));
     EXPECT_NE(std::string::npos, xml.raw().find("weight=\"heavy\""));
 
     // Round-trip: parse back
-    CtNodeContent ncParsed = CtNodeContent::fromXml(xml, nullptr);
+    CtNodeContent ncParsed = CtNodeContent::fromXml(xml);
 
     // Find the widget in the parsed content
     CtWidgetDesc parsedDesc;
@@ -493,12 +493,12 @@ TEST(CtNodeContentTest, RichTable_PlainTableUnchanged)
 
     CtNodeContent nc;
     nc.insertWidget(0, plainDesc);
-    Glib::ustring xml = nc.toXml();
+    CtString xml = nc.toXml();
 
     // Must NOT have is_rich
     EXPECT_EQ(std::string::npos, xml.raw().find("is_rich"));
 
-    CtNodeContent ncParsed = CtNodeContent::fromXml(xml, nullptr);
+    CtNodeContent ncParsed = CtNodeContent::fromXml(xml);
     CtWidgetDesc parsedDesc;
     for (const auto& elem : ncParsed.getElements()) {
         if (elem.isWidget()) { parsedDesc = elem.widget; break; }
@@ -561,6 +561,6 @@ TEST(CtNodeContentTest, TableCellLookupByPositionAfterInsertBefore)
 
     EXPECT_FALSE(nc.setWidgetTableCell(0, 1, 0, "changed"));
     EXPECT_TRUE(nc.setWidgetTableCell(6, 1, 0, "changed"));
-    EXPECT_EQ(Glib::ustring("changed"), nc.getWidgetDescAt(6).tableData[1][0]);
+    EXPECT_EQ(CtString("changed"), nc.getWidgetDescAt(6).tableData[1][0]);
     EXPECT_FALSE(nc.setWidgetTableCell(6, 5, 0, "out of range"));
 }

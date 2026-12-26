@@ -235,9 +235,9 @@ bool CtStorageSqlite::_check_database_integrity()
     // Database is corrupted
     std::string log_msg = "\n=== Database problems report ===\n";
     for (const auto& corrupted_row : *corrupted_rows) {
-        log_msg += fmt::format(": {}\n", corrupted_row);
+        log_msg += ct_format(": {}\n", corrupted_row);
     }
-    spdlog::error(log_msg);
+    ctlog::error(log_msg);
 
     const auto error_msg = _("The database file %s is corrupt, see log for more details.");
 
@@ -271,7 +271,7 @@ void CtStorageSqlite::test_connection()
             return true;
         }
         catch (std::exception& e) {
-            spdlog::debug("{} {}", __FUNCTION__, e.what());
+            ctlog::debug("{} {}", __FUNCTION__, e.what());
             return false;
         }
         return true;
@@ -287,7 +287,7 @@ void CtStorageSqlite::test_connection()
         _open_db(_file_path);
     }
     catch(std::exception& e) {
-        spdlog::debug("{} {}", __FUNCTION__, e.what());
+        ctlog::debug("{} {}", __FUNCTION__, e.what());
         throw std::runtime_error(str::format(_("%s write failed - file is missing. Reattach USB drive or shared resource."), _file_path.string()));
     }
     if (not test_readwrite())
@@ -303,13 +303,13 @@ void CtStorageSqlite::try_reopen()
         _open_db(_file_path);
     }
     catch(std::exception& e) {
-        spdlog::debug("{} {}", __FUNCTION__, e.what());
+        ctlog::debug("{} {}", __FUNCTION__, e.what());
         throw std::runtime_error(str::format(_("%s reopen failed - file is missing. Reattach USB drive or shared resource."), _file_path.string()));
     }
     (void)_check_database_integrity();
 }
 
-bool CtStorageSqlite::populate_treestore(const fs::path& file_path, Glib::ustring& error)
+bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& error)
 {
     _close_db();
     try {
@@ -332,28 +332,28 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, Glib::ustrin
         }
 
         // load node tree
-        std::function<void(const std::pair<gint64,gint64>& id_pair, const gint64 sequence, Gtk::TreeModel::iterator parent_iter)> f_nodes_from_db;
-        f_nodes_from_db = [this, &f_nodes_from_db](const std::pair<gint64,gint64>& id_pair, const gint64 sequence, Gtk::TreeModel::iterator parent_iter) {
-            Gtk::TreeModel::iterator new_iter = _node_from_db(id_pair.first,
+        std::function<void(const std::pair<int64_t,int64_t>& id_pair, const int64_t sequence, CtTreeRowIter parent_iter)> f_nodes_from_db;
+        f_nodes_from_db = [this, &f_nodes_from_db](const std::pair<int64_t,int64_t>& id_pair, const int64_t sequence, CtTreeRowIter parent_iter) {
+            CtTreeRowIter new_iter = _node_from_db(id_pair.first,
                                                    id_pair.second,
                                                    sequence,
                                                    parent_iter,
                                                    -1/*new_id*/);
-            gint64 child_sequence{0};
-            for (const std::pair<gint64,gint64>& child_id_pair : _get_children_node_ids_from_db(id_pair.first)) {
+            int64_t child_sequence{0};
+            for (const std::pair<int64_t,int64_t>& child_id_pair : _get_children_node_ids_from_db(id_pair.first)) {
                 f_nodes_from_db(child_id_pair, ++child_sequence, new_iter);
             }
         };
-        gint64 sequence{0};
-        for (const std::pair<gint64,gint64>& top_id_pair : _get_children_node_ids_from_db(0)) {
-            f_nodes_from_db(top_id_pair, ++sequence, Gtk::TreeModel::iterator{});
+        int64_t sequence{0};
+        for (const std::pair<int64_t,int64_t>& top_id_pair : _get_children_node_ids_from_db(0)) {
+            f_nodes_from_db(top_id_pair, ++sequence, CtTreeRowIter{});
         }
 
         // the encrypted areas: every one of them starts locked. Not during a dry
         // run: the integrity check re-parses the saved file and must not touch
         // the live areas, which hold the derived keys of what is unlocked.
         if (not _isDryRun) {
-            std::vector<gint64> staleAreaIds;
+            std::vector<int64_t> staleAreaIds;
             auto areaRecords = read_protected_areas(&staleAreaIds);
             _pCtMainWin->get_protected_areas().load_records(std::move(areaRecords), staleAreaIds);
         }
@@ -370,9 +370,9 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, Glib::ustrin
 
 bool CtStorageSqlite::save_treestore(const fs::path& file_path,
                                      const CtStorageSyncPending& syncPending,
-                                     Glib::ustring& error,
+                                     CtString& error,
                                      const CtExporting export_type,
-                                     const std::map<gint64, gint64>* pExpoMasterReassign/*= nullptr*/,
+                                     const std::map<int64_t, int64_t>* pExpoMasterReassign/*= nullptr*/,
                                      const int start_offset/*= 0*/,
                                      const int end_offset/*= -1*/)
 {
@@ -399,11 +399,11 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             storage_cache.generate_cache(_pCtMainWin, nullptr/*all nodes*/, false/*for_xml*/);
 
             // the descendants of a protected root live in the blob, not in rows
-            const std::set<gint64> protectedNodeIds = _pCtMainWin->get_protected_areas().node_ids_owned_by_areas();
+            const std::set<int64_t> protectedNodeIds = _pCtMainWin->get_protected_areas().node_ids_owned_by_areas();
 
             // function to iterate through the tree
-            std::function<void(CtTreeIter, const gint64, const gint64)> f_save_node;
-            f_save_node = [&](CtTreeIter ct_tree_iter, const gint64 sequence, const gint64 father_id) {
+            std::function<void(CtTreeIter, const int64_t, const int64_t)> f_save_node;
+            f_save_node = [&](CtTreeIter ct_tree_iter, const int64_t sequence, const int64_t father_id) {
                 _write_node_to_db(&ct_tree_iter,
                                   sequence,
                                   father_id,
@@ -416,7 +416,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
                 if ( CtExporting::CURRENT_NODE != export_type and
                      CtExporting::SELECTED_TEXT != export_type )
                 {
-                    gint64 child_sequence{0};
+                    int64_t child_sequence{0};
                     CtTreeIter ct_tree_iter_child = ct_tree_iter.first_child();
                     while (ct_tree_iter_child) {
                         // stop at the boundary of a password protected area
@@ -430,7 +430,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             };
 
             // saving nodes
-            gint64 sequence{0};
+            int64_t sequence{0};
             if ( CtExporting::NONESAVEAS == export_type or
                  CtExporting::ALL_TREE == export_type )
             {
@@ -464,7 +464,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             const std::list<std::pair<CtTreeIter, CtStorageNodeState>> nodes_to_write = CtStorageControl::get_sorted_by_level_nodes_to_write(
                 &_pCtMainWin->get_tree_store(), syncPending.nodes_to_write_dict);
             // the descendants of a protected root live in the blob, not in rows
-            const std::set<gint64> protectedNodeIds = _pCtMainWin->get_protected_areas().node_ids_owned_by_areas();
+            const std::set<int64_t> protectedNodeIds = _pCtMainWin->get_protected_areas().node_ids_owned_by_areas();
             for (const auto& node_pair : nodes_to_write) {
                 if (0u != protectedNodeIds.count(node_pair.first.get_node_id())) continue;
                 CtTreeIter ct_tree_iter_parent = node_pair.first.parent();
@@ -479,7 +479,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
                                   pExpoMasterReassign);
             }
             // remove nodes and their sub nodes
-            for (const gint64 node_id : syncPending.nodes_to_rm_set) {
+            for (const int64_t node_id : syncPending.nodes_to_rm_set) {
                 _remove_db_node_with_children(node_id);
             }
         }
@@ -489,7 +489,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
              CtExporting::NONESAVEAS == export_type or
              CtExporting::ALL_TREE == export_type )
         {
-            for (const gint64 removedNodeId : _pCtMainWin->get_protected_areas().take_area_ids_to_remove()) {
+            for (const int64_t removedNodeId : _pCtMainWin->get_protected_areas().take_area_ids_to_remove()) {
                 remove_protected_area(removedNodeId);
             }
             for (const CtProtectedAreaRecord& record : _pCtMainWin->get_protected_areas().records_for_save()) {
@@ -506,7 +506,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
 
 void CtStorageSqlite::vacuum()
 {
-    spdlog::debug("VACUUM");
+    ctlog::debug("VACUUM");
     _exec_no_callback("VACUUM");
     _exec_no_callback("REINDEX");
 }
@@ -523,7 +523,7 @@ void CtStorageSqlite::_open_db(const fs::path& path)
     // overwrite what is deleted, so that the text of a node that gets protected does not
     // stay in the file; some sqlite builds have this on by default and others do not
     if (sqlite3_exec(_pDb, "PRAGMA secure_delete=ON", nullptr, nullptr, nullptr) != SQLITE_OK) {
-        spdlog::warn("CtStorageSqlite: secure_delete not set: {}", sqlite3_errmsg(_pDb));
+        ctlog::warn("CtStorageSqlite: secure_delete not set: {}", sqlite3_errmsg(_pDb));
     }
 }
 
@@ -535,11 +535,11 @@ void CtStorageSqlite::_close_db()
     //_file_path = ""; we need file_path for reconnection
 }
 
-Gtk::TreeModel::iterator CtStorageSqlite::_node_from_db(const gint64 node_id,
-                                             const gint64 master_id,
-                                             const gint64 sequence,
-                                             Gtk::TreeModel::iterator parent_iter,
-                                             const gint64 new_id)
+CtTreeRowIter CtStorageSqlite::_node_from_db(const int64_t node_id,
+                                             const int64_t master_id,
+                                             const int64_t sequence,
+                                             CtTreeRowIter parent_iter,
+                                             const int64_t new_id)
 {
     auto uStmt = std::make_unique<Sqlite3StmtAuto>(_pDb, "SELECT name, syntax, tags, is_ro, is_richtxt, level, ts_creation, ts_lastsave FROM node WHERE node_id=?");
     if (uStmt->is_bad()) {
@@ -568,10 +568,10 @@ Gtk::TreeModel::iterator CtStorageSqlite::_node_from_db(const gint64 node_id,
     nodeData.name = safe_sqlite3_column_text(*uStmt, 0);
     nodeData.syntax = safe_sqlite3_column_text(*uStmt, 1);
     nodeData.tags = safe_sqlite3_column_text(*uStmt, 2);
-    const gint64 readonly_n_custom_icon_id = sqlite3_column_int64(*uStmt, 3);
+    const int64_t readonly_n_custom_icon_id = sqlite3_column_int64(*uStmt, 3);
     nodeData.isReadOnly = static_cast<bool>(readonly_n_custom_icon_id & 0x01);
     nodeData.customIconId = readonly_n_custom_icon_id >> 1;
-    const gint64 richtxt_bold_foreground = sqlite3_column_int64(*uStmt, 4);
+    const int64_t richtxt_bold_foreground = sqlite3_column_int64(*uStmt, 4);
     nodeData.isBold = static_cast<bool>((richtxt_bold_foreground >> 1) & 0x01);
     nodeData.isItalic = static_cast<bool>((richtxt_bold_foreground >> 27) & 0x01);
     nodeData.isUnderline = static_cast<bool>((richtxt_bold_foreground >> 28) & 0x01);
@@ -581,7 +581,7 @@ Gtk::TreeModel::iterator CtStorageSqlite::_node_from_db(const gint64 node_id,
         CtRgbUtil::set_rgb24str_from_rgb24int((richtxt_bold_foreground >> 3) & 0xffffff, foregroundRgb24);
         nodeData.foregroundRgb24 = foregroundRgb24;
     }
-    const gint64 exclude_from_search = sqlite3_column_int64(*uStmt, 5);
+    const int64_t exclude_from_search = sqlite3_column_int64(*uStmt, 5);
     nodeData.excludeMeFromSearch = exclude_from_search & 0x01;
     nodeData.excludeChildrenFromSearch = exclude_from_search & 0x02;
     nodeData.lineWrap = exclude_from_search & 0x04;
@@ -593,7 +593,7 @@ Gtk::TreeModel::iterator CtStorageSqlite::_node_from_db(const gint64 node_id,
     nodeData.drawingCanvases = _drawing_canvases_from_db(master_id > 0 ? master_id : node_id);
 
     if (_isDryRun) {
-        return Gtk::TreeModel::iterator{};
+        return CtTreeRowIter{};
     }
 
     // buffer for imported node should be loaded now because file will be closed
@@ -604,23 +604,23 @@ Gtk::TreeModel::iterator CtStorageSqlite::_node_from_db(const gint64 node_id,
     return _pCtMainWin->get_tree_store().append_node(&nodeData, &parent_iter);
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtStorageSqlite::get_delayed_text_buffer(const gint64 node_id,
+CtTextBufferPtr CtStorageSqlite::get_delayed_text_buffer(const int64_t node_id,
                                                                        const std::string& syntax,
                                                                        std::list<CtAnchoredWidget*>& widgets) const
 {
     Sqlite3StmtAuto stmt{_pDb, "SELECT txt, has_codebox, has_table, has_image FROM node WHERE node_id=?"};
     if (stmt.is_bad()) {
-        spdlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
-        return Glib::RefPtr<Gtk::TextBuffer>{};
+        ctlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
+        return CtTextBufferPtr{};
     }
 
     sqlite3_bind_int64(stmt, 1, node_id);
     if (sqlite3_step(stmt) != SQLITE_ROW) {
-        spdlog::error("!! missing node properties for id {}", node_id);
-        return Glib::RefPtr<Gtk::TextBuffer>{};
+        ctlog::error("!! missing node properties for id {}", node_id);
+        return CtTextBufferPtr{};
     }
 
-    Glib::RefPtr<Gtk::TextBuffer> rRetTextBuffer;
+    CtTextBufferPtr rRetTextBuffer;
     const char* textContent = safe_sqlite3_column_text(stmt, 0);
     if (CtConst::RICH_TEXT_ID != syntax) {
         rRetTextBuffer = _pCtMainWin->get_new_text_buffer(textContent);
@@ -628,7 +628,7 @@ Glib::RefPtr<Gtk::TextBuffer> CtStorageSqlite::get_delayed_text_buffer(const gin
     else {
         rRetTextBuffer = CtStorageXmlHelper{_pCtMainWin}.create_buffer_no_widgets(syntax, textContent);
         if (not rRetTextBuffer) {
-            spdlog::error("!! xml read: {}", textContent);
+            ctlog::error("!! xml read: {}", textContent);
             return rRetTextBuffer;
         }
         if (sqlite3_column_int64(stmt, 1)) _codebox_from_db(node_id, widgets);
@@ -649,29 +649,29 @@ Glib::RefPtr<Gtk::TextBuffer> CtStorageSqlite::get_delayed_text_buffer(const gin
     return rRetTextBuffer;
 }
 
-void CtStorageSqlite::_image_from_db(const gint64& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const
+void CtStorageSqlite::_image_from_db(const int64_t& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const
 {
     Sqlite3StmtAuto stmt{_pDb, "SELECT * FROM image WHERE node_id=? ORDER BY offset ASC"};
     if (stmt.is_bad()) {
-        spdlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
+        ctlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
         return;
     }
     sqlite3_bind_int64(stmt, 1, nodeId);
 
     while (SQLITE_ROW == sqlite3_step(stmt)) {
         int charOffset = sqlite3_column_int64(stmt, 1);
-        Glib::ustring justification = safe_sqlite3_column_text(stmt, 2);
+        CtString justification = safe_sqlite3_column_text(stmt, 2);
         if (justification.empty()) justification = CtConst::TAG_PROP_VAL_LEFT;
 
-        const gint64 tsCreation = sqlite3_column_int64(stmt, 10);
-        const gint64 tsLastSave = sqlite3_column_int64(stmt, 11);
+        const int64_t tsCreation = sqlite3_column_int64(stmt, 10);
+        const int64_t tsLastSave = sqlite3_column_int64(stmt, 11);
 
         // image
-        const Glib::ustring anchorName = safe_sqlite3_column_text(stmt, 3);
+        const CtString anchorName = safe_sqlite3_column_text(stmt, 3);
         if (not anchorName.empty()) {
             CtAnchorExpCollState expCollState{CtAnchorExpCollState::None};
             if (0 != CtStrUtil::is_header_anchor_name(anchorName)) {
-                const Glib::ustring link = safe_sqlite3_column_text(stmt, 6); // link field used in anchors for else
+                const CtString link = safe_sqlite3_column_text(stmt, 6); // link field used in anchors for else
                 if (strstr(link.c_str(), "state:coll")) expCollState = CtAnchorExpCollState::Collapsed;
                 else expCollState = CtAnchorExpCollState::Expanded;
             }
@@ -707,14 +707,14 @@ void CtStorageSqlite::_image_from_db(const gint64& nodeId, std::list<CtAnchoredW
                 }
             }
             else {
-                const Glib::ustring link = safe_sqlite3_column_text(stmt, 6);
+                const CtString link = safe_sqlite3_column_text(stmt, 6);
                 auto* pImage = new CtImagePng{_pCtMainWin, rawBlob, link, charOffset, justification};
                 const int displayWidth = sqlite3_column_int64(stmt, 8);
                 const int displayHeight = sqlite3_column_int64(stmt, 9);
                 if (displayWidth > 0 and displayHeight > 0) {
                     pImage->set_display_size(displayWidth, displayHeight);
                 }
-                const Glib::ustring ocrText = safe_sqlite3_column_text(stmt, 12);
+                const CtString ocrText = safe_sqlite3_column_text(stmt, 12);
                 if (not ocrText.empty()) {
                     pImage->set_ocr_text(ocrText);
                 }
@@ -730,33 +730,33 @@ void CtStorageSqlite::_image_from_db(const gint64& nodeId, std::list<CtAnchoredW
     }
 }
 
-void CtStorageSqlite::_codebox_from_db(const gint64& nodeId ,std::list<CtAnchoredWidget*>& anchoredWidgets) const
+void CtStorageSqlite::_codebox_from_db(const int64_t& nodeId ,std::list<CtAnchoredWidget*>& anchoredWidgets) const
 {
     Sqlite3StmtAuto stmt{_pDb, "SELECT * FROM codebox WHERE node_id=? ORDER BY offset ASC"};
     if (stmt.is_bad()) {
-        spdlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
+        ctlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
         return;
     }
     sqlite3_bind_int64(stmt, 1, nodeId);
 
     while (SQLITE_ROW == sqlite3_step(stmt)) {
         int charOffset = sqlite3_column_int64(stmt, 1);
-        Glib::ustring justification = safe_sqlite3_column_text(stmt, 2);
+        CtString justification = safe_sqlite3_column_text(stmt, 2);
         if (justification.empty()) justification = CtConst::TAG_PROP_VAL_LEFT;
 
-        const Glib::ustring textContent = safe_sqlite3_column_text(stmt, 3);
-        const Glib::ustring syntaxHighlighting = safe_sqlite3_column_text(stmt, 4);
+        const CtString textContent = safe_sqlite3_column_text(stmt, 3);
+        const CtString syntaxHighlighting = safe_sqlite3_column_text(stmt, 4);
         const int frameWidth = sqlite3_column_int64(stmt, 5);
         const int frameHeight = sqlite3_column_int64(stmt, 6);
         const bool widthInPixels = sqlite3_column_int64(stmt, 7);
         const bool highlightBrackets = sqlite3_column_int64(stmt, 8);
         const bool showLineNumbers = sqlite3_column_int64(stmt, 9);
-        const gint64 tsCreation = sqlite3_column_int64(stmt, 10);
-        const gint64 tsLastSave = sqlite3_column_int64(stmt, 11);
+        const int64_t tsCreation = sqlite3_column_int64(stmt, 10);
+        const int64_t tsLastSave = sqlite3_column_int64(stmt, 11);
         // a .ctb file written before these columns has 12 of them
         auto f_autoResize = [&stmt](const int iCol)->std::optional<bool>{
             if (sqlite3_column_count(stmt) <= iCol or SQLITE_NULL == sqlite3_column_type(stmt, iCol)) return std::nullopt;
-            const gint64 val = sqlite3_column_int64(stmt, iCol);
+            const int64_t val = sqlite3_column_int64(stmt, iCol);
             if (val < 0) return std::nullopt;
             return val != 0;
         };
@@ -780,34 +780,34 @@ void CtStorageSqlite::_codebox_from_db(const gint64& nodeId ,std::list<CtAnchore
     }
 }
 
-void CtStorageSqlite::_table_from_db(const gint64& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const
+void CtStorageSqlite::_table_from_db(const int64_t& nodeId, std::list<CtAnchoredWidget*>& anchoredWidgets) const
 {
     Sqlite3StmtAuto stmt{_pDb, "SELECT * FROM grid WHERE node_id=? ORDER BY offset ASC"};
     if (stmt.is_bad()) {
-        spdlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
+        ctlog::error("{}: {}", ERR_SQLITE_PREPV2, sqlite3_errmsg(_pDb));
         return;
     }
     sqlite3_bind_int64(stmt, 1, nodeId);
 
     while (SQLITE_ROW == sqlite3_step(stmt)) {
         int charOffset = sqlite3_column_int64(stmt, 1);
-        Glib::ustring justification = safe_sqlite3_column_text(stmt, 2);
+        CtString justification = safe_sqlite3_column_text(stmt, 2);
         if (justification.empty()) justification = CtConst::TAG_PROP_VAL_LEFT;
 
         const char* textContent = safe_sqlite3_column_text(stmt, 3);
         const int colWidthDefault = sqlite3_column_int64(stmt, 5);
-        const gint64 tsCreation = sqlite3_column_int64(stmt, 6);
-        const gint64 tsLastSave = sqlite3_column_int64(stmt, 7);
+        const int64_t tsCreation = sqlite3_column_int64(stmt, 6);
+        const int64_t tsLastSave = sqlite3_column_int64(stmt, 7);
 
         CtStorageXmlHelper xmlHelper{_pCtMainWin};
 
         // Try rich table first — needs full XML parsing to get formatting + embedded widgets
-        xmlpp::DomParser richParser;
+        CtXmlParser richParser;
         if (CtXmlHelper::safe_parse_memory(richParser, textContent)) {
             auto* rootElem = richParser.get_document()->get_root_node();
             if (CtStrUtil::is_str_true(rootElem->get_attribute_value("is_rich"))) {
                 CtTableColWidths tableColWidths;
-                const Glib::ustring colWidthsStr = rootElem->get_attribute_value("col_widths");
+                const CtString colWidthsStr = rootElem->get_attribute_value("col_widths");
                 if (not colWidthsStr.empty()) {
                     tableColWidths = CtStrUtil::gstring_split_to_int(colWidthsStr.c_str(), ",");
                 }
@@ -839,7 +839,7 @@ void CtStorageSqlite::_table_from_db(const gint64& nodeId, std::list<CtAnchoredW
             anchoredWidgets.push_back(pTable);
         }
         else {
-            spdlog::error("!! table xml read: {}", textContent);
+            ctlog::error("!! table xml read: {}", textContent);
         }
     }
 }
@@ -857,7 +857,7 @@ void CtStorageSqlite::_create_all_tables_in_db()
     _exec_no_callback(TABLE_PROTECTED_AREA_CREATE);
 }
 
-std::optional<std::vector<gint64>> CtStorageSqlite::get_nodes_with_images_missing_ocr() const
+std::optional<std::vector<int64_t>> CtStorageSqlite::get_nodes_with_images_missing_ocr() const
 {
     // PNG images are the rows with neither a filename (latex, embedded file,
     // horizontal line) nor an anchor; scanned ones always have ocr_boxes
@@ -866,14 +866,14 @@ std::optional<std::vector<gint64>> CtStorageSqlite::get_nodes_with_images_missin
     if (stmt.is_bad()) {
         return std::nullopt;
     }
-    std::vector<gint64> nodeIds;
+    std::vector<int64_t> nodeIds;
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         nodeIds.push_back(sqlite3_column_int64(stmt, 0));
     }
     return nodeIds;
 }
 
-std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::vector<gint64>* pStaleIdsOut/*= nullptr*/) const
+std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::vector<int64_t>* pStaleIdsOut/*= nullptr*/) const
 {
     std::vector<CtProtectedAreaRecord> records;
     Sqlite3StmtAuto checkStmt{_pDb, "SELECT name FROM sqlite_master WHERE type='table' AND name='protected_area'"};
@@ -906,7 +906,7 @@ std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::ve
         const bool nodeExists = 0 != sqlite3_column_int(stmt, 8);
         const bool nodeIsMarked = 0 != (sqlite3_column_int64(stmt, 9) & 0x08);
         if (not nodeExists or not nodeIsMarked) {
-            spdlog::warn("protected areas: dropping the stale blob of node {}", record.nodeId);
+            ctlog::warn("protected areas: dropping the stale blob of node {}", record.nodeId);
             if (pStaleIdsOut) pStaleIdsOut->push_back(record.nodeId);
             continue;
         }
@@ -924,7 +924,7 @@ void CtStorageSqlite::write_protected_area(const CtProtectedAreaRecord& record)
     sqlite3_bind_int64(stmt, 1, record.nodeId);
     sqlite3_bind_int(stmt, 2, record.envelope.version);
     sqlite3_bind_blob(stmt, 3, record.envelope.kdfSalt.data(), static_cast<int>(record.envelope.kdfSalt.size()), SQLITE_TRANSIENT);
-    sqlite3_bind_int64(stmt, 4, static_cast<gint64>(record.envelope.kdfIterations));
+    sqlite3_bind_int64(stmt, 4, static_cast<int64_t>(record.envelope.kdfIterations));
     sqlite3_bind_blob(stmt, 5, record.envelope.iv.data(), static_cast<int>(record.envelope.iv.size()), SQLITE_TRANSIENT);
     sqlite3_bind_blob(stmt, 6, record.envelope.mac.data(), static_cast<int>(record.envelope.mac.size()), SQLITE_TRANSIENT);
     sqlite3_bind_blob(stmt, 7, record.envelope.payload.data(), static_cast<int>(record.envelope.payload.size()), SQLITE_TRANSIENT);
@@ -932,13 +932,13 @@ void CtStorageSqlite::write_protected_area(const CtProtectedAreaRecord& record)
     if (sqlite3_step(stmt) != SQLITE_DONE) throw std::runtime_error(ERR_SQLITE_STEP + sqlite3_errmsg(_pDb));
 }
 
-void CtStorageSqlite::remove_protected_area(const gint64 nodeId)
+void CtStorageSqlite::remove_protected_area(const int64_t nodeId)
 {
     _exec_no_callback(TABLE_PROTECTED_AREA_CREATE);
     _exec_bind_int64(TABLE_PROTECTED_AREA_DELETE, nodeId);
 }
 
-void CtStorageSqlite::_write_bookmarks_to_db(const std::list<gint64>& bookmarks)
+void CtStorageSqlite::_write_bookmarks_to_db(const std::list<int64_t>& bookmarks)
 {
     _exec_no_callback(TABLE_BOOKMARK_DELETE);
 
@@ -946,8 +946,8 @@ void CtStorageSqlite::_write_bookmarks_to_db(const std::list<gint64>& bookmarks)
     if (stmt.is_bad())
         throw std::runtime_error(ERR_SQLITE_PREPV2 + sqlite3_errmsg(_pDb));
 
-    gint64 sequence{0};
-    for (gint64 bookmark : bookmarks) {
+    int64_t sequence{0};
+    for (int64_t bookmark : bookmarks) {
         ++sequence;
         sqlite3_bind_int64(stmt, 1, bookmark);
         sqlite3_bind_int64(stmt, 2, sequence);
@@ -958,17 +958,17 @@ void CtStorageSqlite::_write_bookmarks_to_db(const std::list<gint64>& bookmarks)
 }
 
 void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
-                                        const gint64 sequence,
-                                        const gint64 node_father_id,
+                                        const int64_t sequence,
+                                        const int64_t node_father_id,
                                         const CtStorageNodeState& node_state,
                                         const int start_offset,
                                         const int end_offset,
                                         CtStorageCache* storage_cache,
                                         const CtExporting export_type,
-                                        const std::map<gint64, gint64>* pExpoMasterReassign)
+                                        const std::map<int64_t, int64_t>* pExpoMasterReassign)
 {
-    const gint64 node_id = ct_tree_iter->get_node_id();
-    gint64 master_id = ct_tree_iter->get_node_shared_master_id();
+    const int64_t node_id = ct_tree_iter->get_node_id();
+    int64_t master_id = ct_tree_iter->get_node_shared_master_id();
     if (CtExporting::SELECTED_TEXT == export_type or
         CtExporting::CURRENT_NODE == export_type)
     {
@@ -979,7 +979,7 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
     }
     else if (CtExporting::CURRENT_NODE_AND_SUBNODES == export_type) {
         if (master_id > 0 and pExpoMasterReassign and 0u != pExpoMasterReassign->count(master_id)) {
-            const gint64 reassigned_master_id = pExpoMasterReassign->at(master_id);
+            const int64_t reassigned_master_id = pExpoMasterReassign->at(master_id);
             if (reassigned_master_id != node_id) {
                 master_id = reassigned_master_id;
             }
@@ -1014,21 +1014,21 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
     }
 
     /* is_ro is bitfield [ custom_icon_id | is_readonly ] */
-    gint64 is_ro = ct_tree_iter->get_node_read_only();
+    int64_t is_ro = ct_tree_iter->get_node_read_only();
     is_ro |= (ct_tree_iter->get_node_custom_icon_id() << 1);
     /* is_richtxt is bitfield [ strike | underline | italic | foreground_rgb24 | foreground_set | is_bold | is_rich ] */
-    gint64 is_richtxt = ct_tree_iter->get_node_is_rich_text();
+    int64_t is_richtxt = ct_tree_iter->get_node_is_rich_text();
     if (ct_tree_iter->get_node_is_bold()) {
         is_richtxt |= 0x02;
     }
     if (ct_tree_iter->get_node_is_italic()) {
-        is_richtxt |= (static_cast<gint64>(1) << 27);
+        is_richtxt |= (static_cast<int64_t>(1) << 27);
     }
     if (ct_tree_iter->get_node_is_underline()) {
-        is_richtxt |= (static_cast<gint64>(1) << 28);
+        is_richtxt |= (static_cast<int64_t>(1) << 28);
     }
     if (ct_tree_iter->get_node_is_strikethrough()) {
-        is_richtxt |= (static_cast<gint64>(1) << 29);
+        is_richtxt |= (static_cast<int64_t>(1) << 29);
     }
     if (not ct_tree_iter->get_node_foreground().empty()) {
         is_richtxt |= 0x04;
@@ -1040,7 +1040,7 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
     const bool isProtectedRoot = _pCtMainWin->get_protected_areas().is_protected_root(node_id);
 
     /* level is bitfield [ ... | hide_child_from_agent | hide_me_from_agent | is_protected_root | line_wrap | exclude_child_from_search | exclude_me_from_search ] */
-    gint64 exclude_from_search = ct_tree_iter->get_node_is_excluded_from_search();
+    int64_t exclude_from_search = ct_tree_iter->get_node_is_excluded_from_search();
     if (ct_tree_iter->get_node_children_are_excluded_from_search()) {
         exclude_from_search |= 0x02;
     }
@@ -1115,14 +1115,14 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
             // still needs a well formed empty document here: get_delayed_text_buffer
             // parses this column, and a literally empty string makes it throw.
             if (is_richtxt & 0x01) {
-                xmlpp::Document xml_doc;
+                CtXmlDocument xml_doc;
                 xml_doc.create_root_node("node");
                 node_txt = xml_doc.write_to_string();
             }
             // for plain text and code an empty string is exactly right
         }
         else if (is_richtxt & 0x01) {
-            xmlpp::Document xml_doc;
+            CtXmlDocument xml_doc;
             xml_doc.create_root_node("node");
             CtStorageXmlHelper{_pCtMainWin}.save_buffer_no_widgets_to_xml(xml_doc.get_root_node(),
                 ct_tree_iter->get_node_text_buffer(), start_offset, end_offset, 'n');
@@ -1205,7 +1205,7 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter* ct_tree_iter,
     }
 }
 
-std::list<std::pair<gint64,gint64>> CtStorageSqlite::_get_children_node_ids_from_db(const gint64 father_id)
+std::list<std::pair<int64_t,int64_t>> CtStorageSqlite::_get_children_node_ids_from_db(const int64_t father_id)
 {
     auto uStmt = std::make_unique<Sqlite3StmtAuto>(_pDb, "SELECT node_id, master_id FROM children WHERE father_id=? ORDER BY sequence ASC");
     if (uStmt->is_bad()) {
@@ -1215,7 +1215,7 @@ std::list<std::pair<gint64,gint64>> CtStorageSqlite::_get_children_node_ids_from
             throw std::runtime_error(ERR_SQLITE_PREPV2 + sqlite3_errmsg(_pDb));
         }
     }
-    std::list<std::pair<gint64,gint64>> node_children;
+    std::list<std::pair<int64_t,int64_t>> node_children;
     sqlite3_bind_int64(*uStmt, 1, father_id);
     while (sqlite3_step(*uStmt) == SQLITE_ROW) {
         node_children.push_back(std::make_pair(sqlite3_column_int64(*uStmt, 0), sqlite3_column_int64(*uStmt, 1)));
@@ -1223,7 +1223,7 @@ std::list<std::pair<gint64,gint64>> CtStorageSqlite::_get_children_node_ids_from
     return node_children;
 }
 
-void CtStorageSqlite::_remove_db_node_with_children(const gint64 node_id)
+void CtStorageSqlite::_remove_db_node_with_children(const int64_t node_id)
 {
     _exec_bind_int64(TABLE_CODEBOX_DELETE, node_id);
     _exec_bind_int64(TABLE_TABLE_DELETE, node_id);
@@ -1235,7 +1235,7 @@ void CtStorageSqlite::_remove_db_node_with_children(const gint64 node_id)
     // a protected root takes its encrypted blob with it
     remove_protected_area(node_id);
 
-    for (const std::pair<gint64,gint64>& child_id_pair : _get_children_node_ids_from_db(node_id)) {
+    for (const std::pair<int64_t,int64_t>& child_id_pair : _get_children_node_ids_from_db(node_id)) {
         _remove_db_node_with_children(child_id_pair.first);
     }
 }
@@ -1250,7 +1250,7 @@ void CtStorageSqlite::_exec_no_callback(const char* sqlCmd)
     }
 }
 
-void CtStorageSqlite::_exec_bind_int64(const char* sqlCmd, const gint64 bind_int64)
+void CtStorageSqlite::_exec_bind_int64(const char* sqlCmd, const int64_t bind_int64)
 {
     Sqlite3StmtAuto stmt{_pDb, sqlCmd};
     if (stmt.is_bad()) {
@@ -1262,18 +1262,18 @@ void CtStorageSqlite::_exec_bind_int64(const char* sqlCmd, const gint64 bind_int
     }
 }
 
-void CtStorageSqlite::import_nodes(const fs::path& path, const Gtk::TreeModel::iterator& parent_iter)
+void CtStorageSqlite::import_nodes(const fs::path& path, const CtTreeRowIter& parent_iter)
 {
     _open_db(path); // storage is temp so can just open db
     if (not _check_database_integrity()) return;
 
-    std::map<gint64,gint64> imported_ids_remap;
+    std::map<int64_t,int64_t> imported_ids_remap;
     std::list<CtTreeIter> nodes_shared_non_master;
     CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
-    std::function<void(const std::pair<gint64,gint64>& id_pair, const gint64 sequence, Gtk::TreeModel::iterator parent_iter)> f_nodes_from_db;
-    f_nodes_from_db = [&](const std::pair<gint64,gint64>& id_pair, const gint64 sequence, Gtk::TreeModel::iterator parent_iter) {
-        const gint64 new_id = ct_tree_store.node_id_get();
-        Gtk::TreeModel::iterator new_iter = _node_from_db(id_pair.first,
+    std::function<void(const std::pair<int64_t,int64_t>& id_pair, const int64_t sequence, CtTreeRowIter parent_iter)> f_nodes_from_db;
+    f_nodes_from_db = [&](const std::pair<int64_t,int64_t>& id_pair, const int64_t sequence, CtTreeRowIter parent_iter) {
+        const int64_t new_id = ct_tree_store.node_id_get();
+        CtTreeRowIter new_iter = _node_from_db(id_pair.first,
                                                id_pair.second,
                                                sequence,
                                                parent_iter,
@@ -1284,22 +1284,22 @@ void CtStorageSqlite::import_nodes(const fs::path& path, const Gtk::TreeModel::i
         if (id_pair.second > 0) {
             nodes_shared_non_master.push_back(ct_tree_store.to_ct_tree_iter(new_iter));
         }
-        gint64 child_sequence{0};
-        for (const std::pair<gint64,gint64>& child_id_pair : _get_children_node_ids_from_db(id_pair.first)) {
+        int64_t child_sequence{0};
+        for (const std::pair<int64_t,int64_t>& child_id_pair : _get_children_node_ids_from_db(id_pair.first)) {
             f_nodes_from_db(child_id_pair, ++child_sequence, node_iter);
         }
     };
-    gint64 sequence{0};
-    for (const std::pair<gint64,gint64>& node_id_pair : _get_children_node_ids_from_db(0)) {
+    int64_t sequence{0};
+    for (const std::pair<int64_t,int64_t>& node_id_pair : _get_children_node_ids_from_db(0)) {
         f_nodes_from_db(node_id_pair, ++sequence, parent_iter);
     }
     _close_db();
     for (CtTreeIter& ctTreeIter : nodes_shared_non_master) {
         // the shared node master id is remapped after the import
-        const gint64 origMasterId = ctTreeIter.get_node_shared_master_id();
+        const int64_t origMasterId = ctTreeIter.get_node_shared_master_id();
         const auto it = imported_ids_remap.find(origMasterId);
         if (imported_ids_remap.end() == it) {
-            spdlog::error("!! unexp missing master id {} from remap", origMasterId);
+            ctlog::error("!! unexp missing master id {} from remap", origMasterId);
         }
         else {
             ctTreeIter.set_node_shared_master_id(it->second);
@@ -1310,7 +1310,7 @@ void CtStorageSqlite::import_nodes(const fs::path& path, const Gtk::TreeModel::i
 std::unordered_set<std::string> CtStorageSqlite::_get_table_field_names(std::string_view table_name)
 {
     // Note, possible SQL injection - Table names passed to this should be hardcoded
-    auto fields_info_pragma = fmt::format("PRAGMA table_info({})", table_name);
+    auto fields_info_pragma = ct_format("PRAGMA table_info({})", table_name);
     Sqlite3StmtAuto stmt{_pDb, fields_info_pragma.c_str()};
 
     std::unordered_set<std::string> fields;
@@ -1337,7 +1337,7 @@ void CtStorageSqlite::_fix_db_tables()
             auto node_fields = _get_table_field_names(table_name);
             for (auto field = table.begin() + 1; field != table.end(); field += 2) {
                 if (node_fields.find(*field) == node_fields.end()) {
-                    auto sql = fmt::format("ALTER TABLE {} ADD COLUMN {} {}", table_name, *field, *(field + 1));
+                    auto sql = ct_format("ALTER TABLE {} ADD COLUMN {} {}", table_name, *field, *(field + 1));
                     _exec_no_callback(sql.c_str());
                 }
                 // Stop us going off the end
@@ -1346,7 +1346,7 @@ void CtStorageSqlite::_fix_db_tables()
         }
     }
     catch(std::runtime_error& e) {
-        throw std::runtime_error(fmt::format("Error while adding mising column to table: {}", e.what()));
+        throw std::runtime_error(ct_format("Error while adding mising column to table: {}", e.what()));
     }
 }
 
@@ -1356,7 +1356,7 @@ const char* CtStorageSqlite::safe_sqlite3_column_text(sqlite3_stmt* stmt, int iC
     return pStr ? pStr : "";
 }
 
-std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(gint64 nodeId) const
+std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(int64_t nodeId) const
 {
     std::vector<CtDrawingCanvas> canvases;
 
@@ -1463,7 +1463,7 @@ std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(gint64 n
     return canvases;
 }
 
-void CtStorageSqlite::_write_drawing_canvases_to_db(gint64 nodeId, const std::vector<CtDrawingCanvas>& canvases)
+void CtStorageSqlite::_write_drawing_canvases_to_db(int64_t nodeId, const std::vector<CtDrawingCanvas>& canvases)
 {
     _exec_no_callback(TABLE_DRAWING_CANVAS_CREATE);
     _exec_no_callback(TABLE_DRAWING_STROKE_CREATE);

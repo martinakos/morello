@@ -30,7 +30,8 @@
 #include <memory>
 #include <vector>
 #include <string>
-#include <glibmm/ustring.h>
+#include "ct_string.h"
+#include "ct_node_content.h"
 
 class CtDocumentModel;
 
@@ -52,7 +53,7 @@ public:
     virtual std::string getDescription() const = 0;
 
     // Node and cursor accessors — default to "unknown"; override in concrete commands
-    virtual gint64 getNodeId() const { return -1; }
+    virtual int64_t getNodeId() const { return -1; }
     virtual int getOldCursorPos() const { return -1; }
     virtual int getNewCursorPos() const { return -1; }
 
@@ -65,8 +66,8 @@ public:
 
     // Every node this command touches. The default covers the single node
     // commands; CompoundCommand adds the nodes of the commands it holds.
-    virtual void collectNodeIds(std::set<gint64>& rNodeIds) const {
-        const gint64 nodeId = getNodeId();
+    virtual void collectNodeIds(std::set<int64_t>& rNodeIds) const {
+        const int64_t nodeId = getNodeId();
         if (nodeId > 0) rNodeIds.insert(nodeId);
     }
     // Timeline position accessors
@@ -79,10 +80,39 @@ public:
     virtual std::string serializeDelta() const { return ""; }
 
     // Offset shift extraction for timeline offset correction
+    // In characters, like the offsets of the timeline that they move
     struct OffsetShift { int offset; int delta; };
     virtual void appendShifts(std::vector<OffsetShift>& /*log*/, bool /*isUndo*/) const {}
     // Where an offset ends up after the shifts; negative offsets (no position) are kept
     static int applyOffsetShifts(int offset, const std::vector<OffsetShift>& shifts);
+};
+
+// Where a command changed the text, in characters, for the timeline. Taken while the text
+// is the one that the command changes: later commands may move what is before it
+class CtRecordedOffset {
+public:
+    CtRecordedOffset() = default;
+    CtRecordedOffset(const CtDocumentModel& docModel, int64_t nodeId, int position);
+
+    void capture(const CtNodeContent& content, int position) { _fileOffset = content.toFileOffset(position); }
+    std::string str() const { return std::to_string(_fileOffset.value); }
+    int value() const { return _fileOffset.value; }
+
+private:
+    CtFileOffset _fileOffset{0};
+};
+
+// The same for a change of format, with the values that it replaced
+class CtRecordedFormat {
+public:
+    void capture(const CtNodeContent& content, int start, int length, const CtFormatChange& change);
+    std::string range() const { return std::to_string(_start) + "|" + std::to_string(_length); }
+    const std::string& oldValues() const { return _oldValues; }
+
+private:
+    int _start{0};
+    int _length{0};
+    std::string _oldValues;
 };
 
 // Compound command that groups multiple commands together
@@ -113,7 +143,7 @@ public:
     double getOldScrollPos() const override { return _oldScrollPos; }
     double getNewScrollPos() const override { return _newScrollPos; }
     int getDrawingCanvasIdx() const override { return _drawingCanvasIdx; }
-    void collectNodeIds(std::set<gint64>& rNodeIds) const override;
+    void collectNodeIds(std::set<int64_t>& rNodeIds) const override;
 
     // Document model for notification suppression during delta replay
     void setDocumentModel(std::shared_ptr<CtDocumentModel> model) { _docModel = model; }
@@ -186,7 +216,7 @@ public:
     // Used when a password protected area locks: undo must not be able to
     // resurrect the plaintext of nodes that are no longer in the tree.
     // Returns how many entries were dropped.
-    size_t purgeCommandsForNodes(const std::set<gint64>& nodeIds);
+    size_t purgeCommandsForNodes(const std::set<int64_t>& nodeIds);
 
     // Set maximum undo stack depth (0 = unlimited)
     void setMaxUndoDepth(size_t depth);

@@ -29,12 +29,12 @@
 
 namespace {
 
-Glib::ustring generate_tag(gint64 node_id, const Glib::ustring& anchor_name)
+CtString generate_tag(int64_t node_id, const CtString& anchor_name)
 {
     if (anchor_name.empty()) {
-        return fmt::format("n.{}", node_id);
+        return ct_format("n.{}", node_id);
     }
-    return fmt::format("n.{}.{}", node_id, std::hash<std::string>{}(anchor_name.raw()));
+    return ct_format("n.{}.{}", node_id, std::hash<std::string>{}(anchor_name.raw()));
 }
 
 } // namespace (anonymous)
@@ -48,7 +48,7 @@ CtExport2Pango::CtExport2Pango(CtMainWin* pCtMainWin)
 // Given a treestore iter returns the Pango rich text
 void CtExport2Pango::pango_get_from_treestore_node(CtTreeIter node_iter, int sel_start, int sel_end, std::vector<CtPangoObjectPtr>& out_slots)
 {
-    Glib::RefPtr<Gtk::TextBuffer> curr_buffer = node_iter.get_node_text_buffer();
+    CtTextBufferPtr curr_buffer = node_iter.get_node_text_buffer();
     // Canvases float over the text view rather than sitting in the text flow, so
     // they are appended after the node's content rather than interleaved.
     auto f_append_canvases = [&node_iter, &out_slots]() {
@@ -65,7 +65,7 @@ void CtExport2Pango::pango_get_from_treestore_node(CtTreeIter node_iter, int sel
 
         int widget_indent{0};
         CtCurrAttributesMap emtpy_attributes, iter_attributes;
-        const Gtk::TextIter widgetTextIter = curr_buffer->get_iter_at_offset(widgetOffset);
+        const CtTextIter widgetTextIter = curr_buffer->get_iter_at_offset(widgetOffset);
         if (CtTextIterUtil::rich_text_attributes_update(widgetTextIter, emtpy_attributes, iter_attributes)) {
             auto attr_iter = iter_attributes.find(CtConst::TAG_INDENT);
             if (attr_iter != iter_attributes.end()) {
@@ -94,14 +94,14 @@ void CtExport2Pango::pango_get_from_treestore_node(CtTreeIter node_iter, int sel
 }
 
 // Get rich text from syntax highlighted code node
-Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextBuffer> code_buffer,
+CtString CtExport2Pango::pango_get_from_code_buffer(CtTextBufferPtr code_buffer,
                                                          int sel_start,
                                                          int sel_end,
                                                          const std::string& syntax_highlighting)
 {
-    Gtk::TextIter curr_iter = sel_start < 0 ? code_buffer->begin() : code_buffer->get_iter_at_offset(sel_start);
-    Gtk::TextIter end_iter = sel_start < 0 ? code_buffer->end() : code_buffer->get_iter_at_offset(sel_end);
-    Glib::ustring indentation;
+    CtTextIter curr_iter = sel_start < 0 ? code_buffer->begin() : code_buffer->get_iter_at_offset(sel_start);
+    CtTextIter end_iter = sel_start < 0 ? code_buffer->end() : code_buffer->get_iter_at_offset(sel_end);
+    CtString indentation;
     bool indentation_force_spaces{false};
     if (syntax_highlighting != CtConst::PLAIN_TEXT_ID) {
         _pCtMainWin->apply_syntax_highlighting(code_buffer, syntax_highlighting, false/*forceReApply*/);
@@ -109,18 +109,18 @@ Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextB
         indentation = str::repeat(CtConst::CHAR_SPACE, _pCtConfig->tabsWidth);
         indentation_force_spaces = true;
     }
-    Glib::ustring pango_text;
-    Glib::ustring former_tag_str = CtConst::COLOR_48_BLACK;
+    CtString pango_text;
+    CtString former_tag_str = CtConst::COLOR_48_BLACK;
     bool span_opened{false};
     bool is_indentation{true};
     for (;;) {
-        std::vector<Glib::RefPtr<Gtk::TextTag>> curr_tags = curr_iter.get_tags();
+        std::vector<CtTextTagPtr> curr_tags = curr_iter.get_tags();
         if (curr_tags.size() > 0) {
-            Glib::ustring curr_tag_str{CtConst::COLOR_48_BLACK};
+            CtString curr_tag_str{CtConst::COLOR_48_BLACK};
             int font_weight = curr_tags[0]->property_weight().get_value();
-            for (Glib::RefPtr<Gtk::TextTag>& curr_tag : curr_tags) {
+            for (CtTextTagPtr& curr_tag : curr_tags) {
                 if (curr_tag->property_foreground_set()) {
-                    Glib::ustring tmpTagStr = curr_tag->property_foreground_rgba().get_value().to_string();
+                    CtString tmpTagStr = curr_tag->property_foreground_rgba().get_value().to_string();
                     if (tmpTagStr != curr_tag_str) {
                         curr_tag_str = tmpTagStr;
                         font_weight = curr_tag->property_weight().get_value();
@@ -141,7 +141,7 @@ Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextB
                     former_tag_str = curr_tag_str;
                     if (span_opened) pango_text += "</span>";
                     // start of tag
-                    Glib::ustring color = CtRgbUtil::rgb_to_no_white(curr_tag_str);
+                    CtString color = CtRgbUtil::rgb_to_no_white(curr_tag_str);
                     color = CtRgbUtil::get_rgb24str_from_str_any(color);
                     pango_text += "<span foreground=\"" + color + "\" font_weight=\"" + std::to_string(font_weight) + "\">";
                     span_opened = true;
@@ -164,14 +164,14 @@ Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextB
                 }
             }
             if (not is_indentation) {
-                pango_text += str::xml_escape(Glib::ustring{1, curr_char});
+                pango_text += str::xml_escape(CtString{1, curr_char});
                 if ('\n' == curr_char) {
                     is_indentation = true;
                 }
             }
         }
         else {
-            pango_text += str::xml_escape(Glib::ustring{1, curr_char});
+            pango_text += str::xml_escape(CtString{1, curr_char});
         }
         if (not curr_iter.forward_char() or (sel_end >= 0 && curr_iter.get_offset() > sel_end)) {
             if (span_opened) pango_text += "</span>";
@@ -184,7 +184,7 @@ Glib::ustring CtExport2Pango::pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextB
 }
 
 // Process a Single Pango Slot
-Glib::ustring CtExport2Pango::pango_get_from_rich_buffer(Glib::RefPtr<Gtk::TextBuffer> curr_buffer,
+CtString CtExport2Pango::pango_get_from_rich_buffer(CtTextBufferPtr curr_buffer,
                                                          int start_offset,
                                                          int end_offset)
 {
@@ -198,7 +198,7 @@ Glib::ustring CtExport2Pango::pango_get_from_rich_buffer(Glib::RefPtr<Gtk::TextB
 
     std::vector<int> anchorOffsets;
     {
-        Gtk::TextIter it = curr_buffer->get_iter_at_offset(begin_off);
+        CtTextIter it = curr_buffer->get_iter_at_offset(begin_off);
         while (it.get_offset() < end_off) {
             if (it.get_child_anchor()) {
                 anchorOffsets.push_back(it.get_offset());
@@ -207,7 +207,7 @@ Glib::ustring CtExport2Pango::pango_get_from_rich_buffer(Glib::RefPtr<Gtk::TextB
         }
     }
 
-    Glib::ustring result;
+    CtString result;
     int slot_start = begin_off;
     for (int anchor_off : anchorOffsets) {
         if (anchor_off > slot_start) {
@@ -236,11 +236,11 @@ Glib::ustring CtExport2Pango::pango_get_from_rich_buffer(Glib::RefPtr<Gtk::TextB
 
 void CtExport2Pango::_pango_process_slot(int start_offset,
                                          int end_offset,
-                                         Glib::RefPtr<Gtk::TextBuffer> curr_buffer,
+                                         CtTextBufferPtr curr_buffer,
                                          std::vector<CtPangoObjectPtr>& out_slots)
 {
-    CtTextIterUtil::SerializeFunc f_pango_serialize = [&](Gtk::TextIter& start_iter,
-                                                          Gtk::TextIter& end_iter,
+    CtTextIterUtil::SerializeFunc f_pango_serialize = [&](CtTextIter& start_iter,
+                                                          CtTextIter& end_iter,
                                                           CtCurrAttributesMap& curr_attributes,
                                                           CtListInfo*/*pCurrListInfo*/)
     {
@@ -254,12 +254,12 @@ void CtExport2Pango::_pango_process_slot(int start_offset,
 }
 
 // Adds a slice to the Pango Text
-void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
-                                           Gtk::TextIter end_iter,
+void CtExport2Pango::_pango_text_serialize(const CtTextIter& start_iter,
+                                           CtTextIter end_iter,
                                            const CtCurrAttributesMap& curr_attributes,
                                            std::vector<CtPangoObjectPtr>& out_slots)
 {
-    Glib::ustring pango_attrs;
+    CtString pango_attrs;
     int indent{0};
     std::string link_url;
     // Justification is a paragraph property, not an inline span, so it is not
@@ -299,7 +299,7 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
                 else if (property_value == CtConst::TAG_PROP_VAL_H5) sIdx = 4;
                 else if (property_value == CtConst::TAG_PROP_VAL_H6) sIdx = 5;
                 else {
-                    spdlog::debug("!! unexp property_value {}", property_value);
+                    ctlog::debug("!! unexp property_value {}", property_value);
                     continue;
                 }
                 tag_property = "font_size";
@@ -353,7 +353,7 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
             /* comment it, but Giuseppe may want to return code with additional background color checks
             else if (tag_property == CtConst::TAG_FOREGROUND)
             {
-                Glib::ustring color_no_white = CtRgbUtil::rgb_to_no_white(property_value);
+                CtString color_no_white = CtRgbUtil::rgb_to_no_white(property_value);
                 property_value = CtRgbUtil::get_rgb24str_from_str_any(color_no_white);
             }
             */
@@ -365,7 +365,7 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
     }
 
     // split by \n to use Layout::set_indent properly
-    std::vector<Glib::ustring> lines = str::split(start_iter.get_text(end_iter), "\n");
+    std::vector<CtString> lines = str::split(start_iter.get_text(end_iter), "\n");
     for (size_t i = 0; i < lines.size(); ++i) {
 
         PangoDirection pango_dir = CtStrUtil::gtk_pango_find_base_dir(lines[i].c_str(), -1);
@@ -379,14 +379,14 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
                     CtStrUtil::gtk_pango_find_start_of_dir(pStart, PANGO_DIRECTION_RTL == pango_dir ? PANGO_DIRECTION_LTR : PANGO_DIRECTION_RTL) : -1;
 
                 auto untagged_slot = -1 == delta_inversion ? lines[i].raw().substr(j) : lines[i].raw().substr(j, static_cast<size_t>(delta_inversion));
-                Glib::ustring tagged_text = str::xml_escape(untagged_slot);
+                CtString tagged_text = str::xml_escape(untagged_slot);
 
                 if (not pango_attrs.empty())
                     tagged_text = "<span" + pango_attrs + ">" + tagged_text + "</span>";
 
                 if (not link_url.empty()) {
                     out_slots.emplace_back(_pango_link_url(tagged_text, link_url, indent, pango_dir));
-                    //spdlog::debug("PANGO link={} indent={} pango_dir={}", tagged_text, indent, pango_dir);
+                    //ctlog::debug("PANGO link={} indent={} pango_dir={}", tagged_text, indent, pango_dir);
                 }
                 else {
                     {
@@ -394,7 +394,7 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
                         text_slot->alignment = slot_alignment;
                         out_slots.emplace_back(text_slot);
                     }
-                    //spdlog::debug("PANGO txt={} indent={} pango_dir={}", tagged_text, indent, pango_dir);
+                    //ctlog::debug("PANGO txt={} indent={} pango_dir={}", tagged_text, indent, pango_dir);
                 }
 
                 if (-1 == delta_inversion) {
@@ -416,7 +416,7 @@ void CtExport2Pango::_pango_text_serialize(const Gtk::TextIter& start_iter,
                 nl_slot->alignment = slot_alignment;
                 out_slots.emplace_back(nl_slot);
             }
-            //spdlog::debug("PANGO nl indent={} pango_dir={}", indent, pango_dir);
+            //ctlog::debug("PANGO nl indent={} pango_dir={}", indent, pango_dir);
         }
     }
 }
@@ -429,7 +429,7 @@ namespace {
 // will not open at all. Trailing non breaking spaces pasted along with a url are
 // enough to trigger it. Trim the surrounding whitespace and percent encode what
 // is left of the non ASCII bytes, which keeps the link working.
-Glib::ustring f_uri_to_ascii(const Glib::ustring& uri)
+CtString f_uri_to_ascii(const CtString& uri)
 {
     const std::string trimmed = str::trim(uri).raw();
     bool all_ascii{true};
@@ -455,10 +455,10 @@ Glib::ustring f_uri_to_ascii(const Glib::ustring& uri)
 
 } // anonymous namespace
 
-std::shared_ptr<CtPangoText> CtExport2Pango::_pango_link_url(const Glib::ustring& tagged_text, const Glib::ustring& link, const int indent, const PangoDirection pango_dir)
+std::shared_ptr<CtPangoText> CtExport2Pango::_pango_link_url(const CtString& tagged_text, const CtString& link, const int indent, const PangoDirection pango_dir)
 {
     CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(link);
-    Glib::ustring uri;
+    CtString uri;
     if (CtLinkType::Node == link_entry.type) {
         uri = "dest='" + generate_tag(link_entry.node_id, link_entry.anch) + "'";
     }
@@ -472,27 +472,27 @@ std::shared_ptr<CtPangoText> CtExport2Pango::_pango_link_url(const Glib::ustring
 #if defined(_WIN32) || defined(__APPLE__)
         const std::string encoding = CtStrUtil::get_encoding(fileOrFold.c_str(), fileOrFold.size());
         if (encoding == "ASCII") {
-            uri = (Glib::path_is_absolute(fileOrFold) ? "uri='file://":"uri='") + str::xml_escape(f_uri_to_ascii(fs::path{fileOrFold}.string_unix())) + "'";
+            uri = (fs::path_is_absolute(fileOrFold) ? "uri='file://":"uri='") + str::xml_escape(f_uri_to_ascii(fs::path{fileOrFold}.string_unix())) + "'";
         }
         else {
             uri = "uri='file://non_supported_encoding_" + encoding + "'";
         }
 #else /* !_WIN32 && !__APPLE__ */
-        uri = (Glib::path_is_absolute(fileOrFold) ? "uri='file://":"uri='") + str::xml_escape(f_uri_to_ascii(fileOrFold)) + "'";
+        uri = (fs::path_is_absolute(fileOrFold) ? "uri='file://":"uri='") + str::xml_escape(f_uri_to_ascii(fileOrFold)) + "'";
 #endif /* !_WIN32 && !__APPLE__ */
     }
     else {
-        spdlog::debug("invalid link entry {}, text {}", link.raw(), tagged_text.raw());
+        ctlog::debug("invalid link entry {}, text {}", link.raw(), tagged_text.raw());
         return std::make_shared<CtPangoText>(tagged_text, CtConst::RICH_TEXT_ID, indent, pango_dir);
     }
 
-    Glib::ustring blue_text = "<span fgcolor='blue'><u>" + tagged_text + "</u></span>";
+    CtString blue_text = "<span fgcolor='blue'><u>" + tagged_text + "</u></span>";
     return std::make_shared<CtPangoLink>(blue_text, indent, uri, pango_dir);
 }
 
 void CtExport2Pdf::node_export_print(const fs::path& pdf_filepath, CtTreeIter tree_iter, const CtExportOptions& options, int sel_start, int sel_end)
 {
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = tree_iter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
     if (not pTextBuffer) {
         throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
     }
@@ -501,7 +501,7 @@ void CtExport2Pdf::node_export_print(const fs::path& pdf_filepath, CtTreeIter tr
         CtExport2Pango{_pCtMainWin}.pango_get_from_treestore_node(tree_iter, sel_start, sel_end, pango_slots);
     }
     else {
-        Glib::ustring text = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
+        CtString text = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
             pTextBuffer, sel_start, sel_end, tree_iter.get_node_syntax_highlighting());
         pango_slots.push_back(std::make_shared<CtPangoText>(text, tree_iter.get_node_syntax_highlighting(), 0/*indent*/, PANGO_DIRECTION_LTR));
     }
@@ -545,7 +545,7 @@ void CtExport2Pdf::_nodes_all_export_print_iter(CtTreeIter tree_iter,
                                                 const CtExportOptions& options,
                                                 std::vector<CtPangoObjectPtr>& tree_pango_slots)
 {
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = tree_iter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
     if (not pTextBuffer) {
         throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
     }
@@ -554,7 +554,7 @@ void CtExport2Pdf::_nodes_all_export_print_iter(CtTreeIter tree_iter,
         CtExport2Pango{_pCtMainWin}.pango_get_from_treestore_node(tree_iter, -1, -1, node_pango_slots);
     }
     else {
-        Glib::ustring text = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
+        CtString text = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
             pTextBuffer, -1, -1, tree_iter.get_node_syntax_highlighting());
         node_pango_slots.push_back(std::make_shared<CtPangoText>(text, tree_iter.get_node_syntax_highlighting(), 0/*indent*/, PANGO_DIRECTION_LTR));
     }
@@ -584,7 +584,7 @@ void CtExport2Pdf::_nodes_all_export_print_iter(CtTreeIter tree_iter,
 CtPangoObjectPtr CtExport2Pdf::_generate_pango_node_name(CtTreeIter tree_iter)
 {
     const auto node_name = tree_iter.get_node_name();
-    Glib::ustring text = "<b><i><span size=\"xx-large\">" + str::xml_escape(node_name) + "</span></i></b>" +
+    CtString text = "<b><i><span size=\"xx-large\">" + str::xml_escape(node_name) + "</span></i></b>" +
                          CtConst::CHAR_NEWLINE + CtConst::CHAR_NEWLINE;
     const PangoDirection pango_dir = CtStrUtil::gtk_pango_find_base_dir(node_name.c_str(), -1);
     auto slot = std::make_shared<CtPangoDest>(
@@ -629,7 +629,7 @@ void CtExport2Pdf::_prepend_pango_toc(const std::vector<CtTocEntry>& entries,
 
     std::vector<CtPangoObjectPtr> toc_slots;
     toc_slots.reserve(2 * entries.size() + 2);
-    const Glib::ustring title = _("Table of Contents");
+    const CtString title = _("Table of Contents");
     toc_slots.push_back(std::make_shared<CtPangoText>(
         "<b><i><span size=\"xx-large\">" + str::xml_escape(title) + "</span></i></b>" +
             CtConst::CHAR_NEWLINE + CtConst::CHAR_NEWLINE,
@@ -703,8 +703,8 @@ void CtPrint::print_text(const fs::path& pdf_filepath, const std::vector<CtPango
     CtPrintData print_data;
     print_data.slots = slots;
 
-    sigc::slot<void, const Glib::RefPtr<Gtk::PrintContext>&, CtPrintData*> f_begin_print_text = sigc::mem_fun(*this, &CtPrint::_on_begin_print_text);
-    sigc::slot<void,const Glib::RefPtr<Gtk::PrintContext>&, int, CtPrintData*> f_draw_page_text = sigc::mem_fun(*this, &CtPrint::_on_draw_page_text);
+    sigc::slot<void, const Glib::RefPtr<Gtk::PrintContext>&, CtPrintData*> f_begin_print_text = ct_mem_fun(*this, &CtPrint::_on_begin_print_text);
+    sigc::slot<void,const Glib::RefPtr<Gtk::PrintContext>&, int, CtPrintData*> f_draw_page_text = ct_mem_fun(*this, &CtPrint::_on_draw_page_text);
 
     print_data.operation = Gtk::PrintOperation::create();
     print_data.operation->set_show_progress(true);
@@ -720,7 +720,7 @@ void CtPrint::print_text(const fs::path& pdf_filepath, const std::vector<CtPango
         else if (res == Gtk::PRINT_OPERATION_RESULT_APPLY)
             _pPrintSettings = print_data.operation->get_print_settings();
     }
-    catch (Glib::Error& ex) {
+    catch (CtError& ex) {
         CtDialogs::error_dialog("Error printing file:\n" + str::xml_escape(ex.what()) + " (exception caught)", *_pCtMainWin);
     }
     if (!print_data.warning.empty())
@@ -745,7 +745,7 @@ void CtPrint::_on_begin_print_text(const Glib::RefPtr<Gtk::PrintContext>& contex
     // (CtTextView::zoom_text), so reading them here would make the exported file
     // depend on whatever zoom happened to be set. Export at the un-zoomed size:
     // zoom is a viewing aid, not a property of the document.
-    auto f_unzoomed_ = [](const Glib::ustring& fontStr, const int resetSize)->Glib::ustring{
+    auto f_unzoomed_ = [](const CtString& fontStr, const int resetSize)->CtString{
         if (resetSize <= 0) return fontStr; // never zoomed, the config size is the real one
         return CtFontUtil::get_font_str(CtFontUtil::get_font_family(fontStr), resetSize);
     };
@@ -804,32 +804,32 @@ void CtPrint::_on_begin_print_text(const Glib::RefPtr<Gtk::PrintContext>& contex
 
     print_data->operation->set_n_pages(print_data->pages.size());
     if (any_image_resized) {
-        print_data->warning = Glib::ustring(_("Warning: One or More Images Were Reduced to Enter the Page!")) + " ("
+        print_data->warning = CtString(_("Warning: One or More Images Were Reduced to Enter the Page!")) + " ("
                                        + std::to_string(static_cast<int>(_page_width))+ "x" + std::to_string(static_cast<int>(_page_height)) + ")";
     }
 }
 
-bool CtPrint::_cairo_tag_can_apply(const Glib::ustring& tag_name, const Glib::ustring& tag_attr, const CtPrintData* print_data)
+bool CtPrint::_cairo_tag_can_apply(const CtString& tag_name, const CtString& tag_attr, const CtPrintData* print_data)
 {
     // a tag cairo refuses puts the pdf surface into a permanent error state: it
     // stops emitting and the file ends without an xref or a trailer, so nothing
     // can open it. One bad link must cost that link, not the whole document.
     for (const char c : tag_attr.raw()) {
         if (static_cast<unsigned char>(c) >= 0x80u) {
-            spdlog::warn("pdf export: link tag dropped, non ascii attribute {}", tag_attr.raw());
+            ctlog::warn("pdf export: link tag dropped, non ascii attribute {}", tag_attr.raw());
             return false;
         }
     }
     if (CAIRO_TAG_DEST == tag_name or not str::startswith(tag_attr, "dest=")) {
         return true;
     }
-    Glib::ustring tag_attr_dest = tag_attr.substr(5);
-    for (const Glib::ustring& curr_name : print_data->cairo_names) {
+    CtString tag_attr_dest = tag_attr.substr(5);
+    for (const CtString& curr_name : print_data->cairo_names) {
         if (curr_name == tag_attr_dest) {
             return true;
         }
     }
-    spdlog::debug("{} dropped", tag_attr.raw());
+    ctlog::debug("{} dropped", tag_attr.raw());
     return false;
 }
 
@@ -840,7 +840,7 @@ void CtPrint::_on_draw_page_text(const Glib::RefPtr<Gtk::PrintContext>& context,
 
     // draw page number
     cairo_context->set_source_rgb(0.5, 0.5, 0.5);
-    Glib::ustring page_num_str = std::to_string(page_nr+1) + "/" + std::to_string(operation->property_n_pages());
+    CtString page_num_str = std::to_string(page_nr+1) + "/" + std::to_string(operation->property_n_pages());
     Glib::RefPtr<Pango::Layout> layout = context->create_pango_layout();
     layout->set_font_description(_rich_font);
     layout->set_markup(page_num_str);
@@ -878,7 +878,7 @@ void CtPrint::_on_draw_page_text(const Glib::RefPtr<Gtk::PrintContext>& context,
             }
             else if (auto page_image = dynamic_cast<const CtPageImage*>(element.get())) {
                 auto scale = page_image->scale; // it also contains _page_dpi_scale
-                Glib::RefPtr<Gdk::Pixbuf> pPixbuf;
+                CtPixbufPtr pPixbuf;
                 if (auto pLatexImage = dynamic_cast<const CtImageLatex*>(page_image->image)) {
                     pPixbuf = pLatexImage->get_image_for_print();
                     scale /= CtImageLatex::PrintZoom;
@@ -940,7 +940,7 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
         return &_code_font;
     }();
 
-    Glib::ustring tag_name, tag_attr;
+    CtString tag_name, tag_attr;
     if (auto pango_link = dynamic_cast<CtPangoLink*>(text_slot)) {
         tag_name = CAIRO_TAG_LINK;
         tag_attr = pango_link->link;
@@ -965,7 +965,7 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
             pages.last_line().cur_x = -1;
         }
         else {
-            //spdlog::debug("second change of rtl in same line, slot_text={}, was {}", text_slot->text, pages.last_line().changed_rtl_in_line_prev_x);
+            //ctlog::debug("second change of rtl in same line, slot_text={}, was {}", text_slot->text, pages.last_line().changed_rtl_in_line_prev_x);
             pages.new_line();
             _process_pango_text(print_data, text_slot);
             return;
@@ -980,12 +980,12 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
     // the next line fixes the link issue, allowing to start paragraphs from where a link ends
     // don't apply paragraph indent because set_indent will work only for the first line
     // also avoid `\n` because new lines also got indent
-    if (PANGO_DIRECTION_RTL != text_slot->pango_dir and Glib::ustring(CtConst::CHAR_NEWLINE) != text_slot->text and -1 != pages.last_line().cur_x) {
+    if (PANGO_DIRECTION_RTL != text_slot->pango_dir and CtString(CtConst::CHAR_NEWLINE) != text_slot->text and -1 != pages.last_line().cur_x) {
         layout->set_indent(int(pages.last_line().cur_x * Pango::SCALE));
     }
     layout->set_markup(text_slot->text);
     _apply_doc_scale_to_layout(layout);
-    //spdlog::debug("{}", text_slot->text.c_str());
+    //ctlog::debug("{}", text_slot->text.c_str());
 
     int layout_count = layout->get_line_count();
     // A destination marks one spot, so it belongs on the first line only. The
@@ -1014,7 +1014,7 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
                 pages.last_line().cur_x = text_slot->indent;
             }
         }
-        if (text_slot->text != Glib::ustring(CtConst::CHAR_NEWLINE)) {
+        if (text_slot->text != CtString(CtConst::CHAR_NEWLINE)) {
             // situation when a bit of space is left but pango cannot wrap the first word
             // make it on a new line
             bool need_new_line{false};
@@ -1060,13 +1060,13 @@ void CtPrint::_process_pango_text(CtPrintData* print_data, CtPangoText* text_slo
                        : text_slot->indent + (avail - size.width);
             }
         }
-        const bool skip_repeat_dest = dest_emitted and Glib::ustring{CAIRO_TAG_DEST} == tag_name;
+        const bool skip_repeat_dest = dest_emitted and CtString{CAIRO_TAG_DEST} == tag_name;
         if (tag_name.empty() or skip_repeat_dest) {
             pages.last_line().elements.push_back(std::make_shared<CtPageText>(draw_x, layout_line));
         }
         else {
             pages.last_line().elements.push_back(std::make_shared<CtPageTag>(draw_x, layout_line, tag_name, tag_attr));
-            if (Glib::ustring{CAIRO_TAG_DEST} == tag_name) dest_emitted = true;
+            if (CtString{CAIRO_TAG_DEST} == tag_name) dest_emitted = true;
         }
         if (i < (layout_count - 1)) { // the paragragh was wrapped, so it's multiline
             pages.new_line();
@@ -1209,7 +1209,7 @@ void CtPrint::_process_pango_canvas(CtPrintData* print_data, const CtPangoCanvas
     auto cr = Cairo::Context::create(surface);
     CtDrawingOverlay::render_for_export(cr, canvas, 0.0, 0.0, render_scale);
     surface->flush();
-    auto pixbuf = Gdk::Pixbuf::create(surface, 0, 0, surf_w, surf_h);
+    auto pixbuf = CtPixbuf::create(surface, 0, 0, surf_w, surf_h);
     if (not pixbuf) return;
 
     // Shrink to the printable width if the canvas is wider than the page.
@@ -1238,7 +1238,7 @@ void CtPrint::_process_pango_codebox(CtPrintData* print_data, const CtCodebox* c
     auto context = print_data->context;
     CtPrintPages& pages = print_data->pages;
 
-    Glib::ustring original_content = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
+    CtString original_content = CtExport2Pango{_pCtMainWin}.pango_get_from_code_buffer(
         codebox->get_buffer(), -1, -1, codebox->get_syntax_highlighting());
 
     for (int i = 0; i < 1000/*just a big number without meaning*/; ++i) {
@@ -1315,7 +1315,7 @@ void CtPrint::_process_pango_codebox(CtPrintData* print_data, const CtCodebox* c
         }
 
         // if content is too long, split it
-        Glib::ustring first_split, second_split;
+        CtString first_split, second_split;
         _codebox_split_content(codebox, original_content, _page_height - pages.last_line().y, context, first_split, second_split, codebox_width);
         if (first_split.empty()) {
             pages.new_page(); // need a new page
@@ -1342,7 +1342,7 @@ void CtPrint::_process_pango_codebox(CtPrintData* print_data, const CtCodebox* c
 }
 
 Glib::RefPtr<Pango::Layout> CtPrint::_codebox_get_layout(const CtCodebox* codebox,
-                                                         Glib::ustring content,
+                                                         CtString content,
                                                          Glib::RefPtr<Gtk::PrintContext> context,
                                                          const int codebox_width)
 {
@@ -1357,24 +1357,24 @@ Glib::RefPtr<Pango::Layout> CtPrint::_codebox_get_layout(const CtCodebox* codebo
 
 // Split Long CodeBoxes
 void CtPrint::_codebox_split_content(const CtCodebox* codebox,
-                                     Glib::ustring original_content,
+                                     CtString original_content,
                                      const int check_height,
                                      const Glib::RefPtr<Gtk::PrintContext>& context,
-                                     Glib::ustring& first_split,
-                                     Glib::ustring& second_split,
+                                     CtString& first_split,
+                                     CtString& second_split,
                                      const int codebox_width)
 {
-    std::vector<Glib::ustring> original_splitted_pango = str::split(original_content, "\n");
+    std::vector<CtString> original_splitted_pango = str::split(original_content, "\n");
     // fix for not-closed span
     const size_t original_splitted_pango_size = original_splitted_pango.size();
     for (size_t i = 0u; i < original_splitted_pango_size; ++i) {
-        Glib::ustring& element = original_splitted_pango[i];
-        //if (0u == i) spdlog::debug("{}", element.c_str());
-        Glib::ustring::size_type last_close = element.rfind("</span");
-        Glib::ustring::size_type last_open = element.rfind("<span");
+        CtString& element = original_splitted_pango[i];
+        //if (0u == i) ctlog::debug("{}", element.c_str());
+        CtString::size_type last_close = element.rfind("</span");
+        CtString::size_type last_open = element.rfind("<span");
         if (last_close < element.size() and last_open < element.size() and last_close < last_open) {
-            Glib::ustring non_closed_span = element.substr(last_open);
-            Glib::ustring::size_type end_non_closed_span_idx = non_closed_span.find(">");
+            CtString non_closed_span = element.substr(last_open);
+            CtString::size_type end_non_closed_span_idx = non_closed_span.find(">");
             if (end_non_closed_span_idx < non_closed_span.size()) {
                 non_closed_span = non_closed_span.substr(0, end_non_closed_span_idx+1);
                 original_splitted_pango[i] += "</span>";
@@ -1383,10 +1383,10 @@ void CtPrint::_codebox_split_content(const CtCodebox* codebox,
         }
     }
 
-    std::vector<Glib::ustring> splitted_pango;
+    std::vector<CtString> splitted_pango;
     while (splitted_pango.size() < original_splitted_pango_size) {
         splitted_pango.push_back(original_splitted_pango[splitted_pango.size()]);
-        Glib::ustring new_content = str::join(splitted_pango, CtConst::CHAR_NEWLINE);
+        CtString new_content = str::join(splitted_pango, CtConst::CHAR_NEWLINE);
         Glib::RefPtr<Pango::Layout> codebox_layout = _codebox_get_layout(codebox, new_content, context, codebox_width);
         const double codebox_height = _get_height_from_layout(codebox_layout);
         if ((codebox_height + BOX_OFFSET) > check_height) {
@@ -1681,7 +1681,7 @@ CtPageTable::TableLayouts CtPrint::_table_get_layouts(const CtTableCommon* table
         return table->get_col_width(c);
     };
     auto* pRichTable = dynamic_cast<const CtTableRich*>(table);
-    std::vector<std::vector<Glib::ustring>> rows;
+    std::vector<std::vector<CtString>> rows;
     if (not pRichTable) {
         table->write_strings_matrix(rows);
     }
@@ -1711,7 +1711,7 @@ CtPageTable::TableLayouts CtPrint::_table_get_layouts(const CtTableCommon* table
 
         std::vector<Glib::RefPtr<Pango::Layout>> layouts;
         for (size_t c = 0u; c < numCols; ++c) {
-            Glib::ustring text;
+            CtString text;
             if (pRichTable) {
                 CtRichCell* pCell = pRichTable->getRichCell(r, c);
                 if (pCell) {
@@ -1758,8 +1758,8 @@ CtPageTable::TableLayouts CtPrint::_table_get_layouts(const CtTableCommon* table
                 if (pCell) {
                     auto rBuffer = pCell->get_buffer();
                     if (rBuffer) {
-                        for (Gtk::TextIter it = rBuffer->begin(); ; ) {
-                            Glib::RefPtr<Gtk::TextChildAnchor> rA = it.get_child_anchor();
+                        for (CtTextIter it = rBuffer->begin(); ; ) {
+                            CtChildAnchorPtr rA = it.get_child_anchor();
                             if (rA) {
                                 for (CtAnchoredWidget* pW : pCell->getEmbeddedWidgets()) {
                                     if (pW->getTextChildAnchor() == rA) {
@@ -2327,8 +2327,8 @@ void CtPrint::_draw_table_text(Cairo::RefPtr<Cairo::Context> cairo_context,
                         std::vector<const CtImage*> ordered_images;
                         auto rBuffer = pCell->get_buffer();
                         if (rBuffer) {
-                            for (Gtk::TextIter it = rBuffer->begin(); ; ) {
-                                Glib::RefPtr<Gtk::TextChildAnchor> rA = it.get_child_anchor();
+                            for (CtTextIter it = rBuffer->begin(); ; ) {
+                                CtChildAnchorPtr rA = it.get_child_anchor();
                                 if (rA) {
                                     for (CtAnchoredWidget* pW : pCell->getEmbeddedWidgets()) {
                                         if (pW->getTextChildAnchor() == rA) {

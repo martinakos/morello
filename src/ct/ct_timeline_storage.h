@@ -31,8 +31,8 @@
 class CtTimelineStorage
 {
 public:
-    static std::unique_ptr<CtTimelineStorage> open(const fs::path& docPath, CtDocType type);
-    static fs::path get_timeline_file_path(const fs::path& docPath, CtDocType type);
+    static std::unique_ptr<CtTimelineStorage> open(const fs::path& docPath);
+    static fs::path get_timeline_file_path(const fs::path& docPath);
 
     ~CtTimelineStorage();
 

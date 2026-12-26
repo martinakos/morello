@@ -9,11 +9,27 @@ set(CMAKE_AUTOMOC ON)
 add_library(morello_core STATIC
   ct_logging.cc
   ct_xml.cc
+  ct_base.cc
+  ct_filesystem.cc
+  ct_misc_utils.cc
+  ct_node_content.cc
+  ct_table_style.cc
+  ct_xml_helper.cc
+  ct_document_model.cc
+  ct_delta_engine.cc
+  ct_crypto.cc
+  ct_command.cc
+  ct_text_commands.cc
+  ct_widget_commands.cc
+  ct_node_commands.cc
+  ct_timeline_storage.cc
+  ct_key_file.cc
+  ct_config.cc
 )
 target_include_directories(morello_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_BINARY_DIR}/generated)
 # signals.emit() of CtSignal needs the word "emit": Qt classes use Q_EMIT, Q_SIGNALS and Q_SLOTS
 target_compile_definitions(morello_core PUBLIC QT_NO_KEYWORDS QT_DISABLE_DEPRECATED_UP_TO=0x060400)
-target_link_libraries(morello_core PUBLIC Qt6::Core Qt6::Network Threads::Threads PRIVATE morello_aes)
+target_link_libraries(morello_core PUBLIC Qt6::Core Qt6::Network Threads::Threads PkgConfig::SQLITE PRIVATE morello_aes PkgConfig::UCHARDET)
 if(WIN32)
   target_link_libraries(morello_core PRIVATE bcrypt)
 endif()

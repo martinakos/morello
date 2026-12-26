@@ -22,87 +22,12 @@
  */
 
 #include "ct_node_commands.h"
-#include "ct_main_win.h"
-#include "ct_treestore.h"
 #include "ct_logging.h"
-
-// ─── Conversions ──────────────────────────────────────────────────────────────
-
-CtNodeProps nodePropsFromIter(const CtTreeIter& iter)
-{
-    CtNodeProps p;
-    p.name                    = iter.get_node_name();
-    p.syntax                  = iter.get_node_syntax_highlighting();
-    p.tags                    = iter.get_node_tags();
-    p.isReadOnly               = iter.get_node_read_only();
-    p.isBold                  = iter.get_node_is_bold();
-    p.isItalic                = iter.get_node_is_italic();
-    p.isUnderline             = iter.get_node_is_underline();
-    p.isStrikethrough         = iter.get_node_is_strikethrough();
-    p.customIconId             = iter.get_node_custom_icon_id();
-    p.foregroundRgb24          = iter.get_node_foreground();
-    p.excludeMeFromSearch      = iter.get_node_is_excluded_from_search();
-    p.excludeChildrenFromSearch = iter.get_node_children_are_excluded_from_search();
-    p.lineWrap                 = iter.get_node_line_wrap();
-    p.hideMeFromAgent          = iter.get_node_is_hidden_from_agent();
-    p.hideChildrenFromAgent    = iter.get_node_children_are_hidden_from_agent();
-    p.tsCreation               = iter.get_node_creating_time();
-    p.tsLastSave               = iter.get_node_modification_time();
-    return p;
-}
-
-CtNodeProps nodePropsFromData(const CtNodeData& d)
-{
-    CtNodeProps p;
-    p.name                    = d.name;
-    p.syntax                  = d.syntax;
-    p.tags                    = d.tags;
-    p.isReadOnly               = d.isReadOnly;
-    p.isBold                  = d.isBold;
-    p.isItalic                = d.isItalic;
-    p.isUnderline             = d.isUnderline;
-    p.isStrikethrough         = d.isStrikethrough;
-    p.customIconId             = d.customIconId;
-    p.foregroundRgb24          = d.foregroundRgb24;
-    p.excludeMeFromSearch      = d.excludeMeFromSearch;
-    p.excludeChildrenFromSearch = d.excludeChildrenFromSearch;
-    p.lineWrap                 = d.lineWrap;
-    p.hideMeFromAgent          = d.hideMeFromAgent;
-    p.hideChildrenFromAgent    = d.hideChildrenFromAgent;
-    p.tsCreation               = d.tsCreation;
-    p.tsLastSave               = d.tsLastSave;
-    return p;
-}
-
-void nodeDataFromModel(const CtNodeModel& node, CtNodeData& d)
-{
-    d.nodeId              = node.getNodeId();
-    d.sharedNodesMasterId = node.getSharedMasterId();
-    d.sequence            = node.getSequence();
-    d.name                = node.getName();
-    d.syntax              = node.getSyntax();
-    d.tags                = node.getTags();
-    d.isReadOnly          = node.isReadOnly();
-    d.isBold              = node.isBold();
-    d.isItalic            = node.isItalic();
-    d.isUnderline         = node.isUnderline();
-    d.isStrikethrough     = node.isStrikethrough();
-    d.customIconId        = node.getCustomIconId();
-    d.foregroundRgb24     = node.getForegroundRgb24();
-    d.excludeMeFromSearch       = node.isExcludedFromSearch();
-    d.excludeChildrenFromSearch = node.areChildrenExcludedFromSearch();
-    d.lineWrap            = node.isLineWrap();
-    d.hideMeFromAgent       = node.isHiddenFromAgent();
-    d.hideChildrenFromAgent = node.areChildrenHiddenFromAgent();
-    d.tsCreation          = node.getCreationTime();
-    d.tsLastSave          = node.getLastSaveTime();
-    d.drawingCanvases     = node.getDrawingCanvases();
-}
 
 // ─── EditNodePropertiesCommand ────────────────────────────────────────────────
 
 EditNodePropertiesCommand::EditNodePropertiesCommand(CtDocumentModel* model,
-                                                     gint64 nodeId,
+                                                     int64_t nodeId,
                                                      const CtNodeProps& oldProps,
                                                      const CtNodeProps& newProps)
     : _model(model), _nodeId(nodeId), _oldProps(oldProps), _newProps(newProps)
@@ -112,7 +37,7 @@ void EditNodePropertiesCommand::execute()
 {
     auto node = _model->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("EditNodePropertiesCommand::execute — node {} not found", _nodeId);
+        ctlog::error("EditNodePropertiesCommand::execute — node {} not found", _nodeId);
         return;
     }
     node->applyProps(_newProps);
@@ -123,7 +48,7 @@ void EditNodePropertiesCommand::undo()
 {
     auto node = _model->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("EditNodePropertiesCommand::undo — node {} not found", _nodeId);
+        ctlog::error("EditNodePropertiesCommand::undo — node {} not found", _nodeId);
         return;
     }
     node->applyProps(_oldProps);
@@ -138,15 +63,14 @@ std::string EditNodePropertiesCommand::getDescription() const
 // ─── AddNodeCommand ───────────────────────────────────────────────────────────
 
 AddNodeCommand::AddNodeCommand(CtDocumentModel* model,
-                               gint64 nodeId,
-                               gint64 parentId,
+                               int64_t nodeId,
+                               int64_t parentId,
                                int position,
                                const CtNodeProps& props,
                                const CtNodeContent& initialContent,
-                               gint64 sharedMasterId,
                                std::vector<CtDrawingCanvas> drawingCanvases)
     : _model(model), _nodeId(nodeId), _parentId(parentId), _position(position),
-      _props(props), _initialContent(initialContent), _sharedMasterId(sharedMasterId),
+      _props(props), _initialContent(initialContent),
       _drawingCanvases(std::move(drawingCanvases))
 {}
 
@@ -156,12 +80,11 @@ void AddNodeCommand::execute()
     if (!_model->getNodeById(_nodeId)) {
         auto node = _model->createNode(_nodeId);
         if (!node) {
-            spdlog::error("AddNodeCommand::execute — createNode({}) failed", _nodeId);
+            ctlog::error("AddNodeCommand::execute — createNode({}) failed", _nodeId);
             return;
         }
         node->applyProps(_props);
         node->setContent(_initialContent);
-        node->setSharedMasterId(_sharedMasterId);
         node->getDrawingCanvasesMut() = _drawingCanvases;
     }
     auto node = _model->getNodeById(_nodeId);
@@ -185,15 +108,13 @@ std::string AddNodeCommand::getDescription() const
 // ─── DeleteNodeCommand ────────────────────────────────────────────────────────
 
 DeleteNodeCommand::DeleteNodeCommand(CtDocumentModel* model,
-                                     CtMainWin* pMainWin,
+                                     CtNodeDeletionView* pView,
                                      const SubtreeSnapshot& snap,
-                                     std::vector<SharedGroupPromotion> promotions,
-                                     std::vector<gint64> bookmarkedIds,
-                                     std::vector<gint64> visitedSnapshot,
+                                     std::vector<int64_t> bookmarkedIds,
+                                     std::vector<int64_t> visitedSnapshot,
                                      size_t visitedIdx,
-                                     gint64 nextSelectedId)
-    : _model(model), _pMainWin(pMainWin), _snap(snap),
-      _promotions(std::move(promotions)),
+                                     int64_t nextSelectedId)
+    : _model(model), _pView(pView), _snap(snap),
       _bookmarkedIds(std::move(bookmarkedIds)),
       _visitedSnapshot(std::move(visitedSnapshot)),
       _visitedIdx(visitedIdx),
@@ -204,99 +125,18 @@ void DeleteNodeCommand::execute()
 {
     if (_snap.entries.empty()) return;
 
-    // 1. Apply shared-master promotions before removing nodes
-    for (const auto& promo : _promotions) {
-        if (promo.newMasterId == 0) continue;
-        auto newMaster = _model->getNodeById(promo.newMasterId);
-        if (newMaster) {
-            newMaster->applyProps(promo.oldMasterProps);
-            newMaster->setContent(promo.oldMasterContent);
-            newMaster->setSharedMasterId(0);
-            _model->notifyNodePropertiesChanged(promo.newMasterId, promo.newMasterPriorProps, promo.oldMasterProps);
-            _model->notifyNodeChanged(promo.newMasterId);
-        }
-        for (const auto& [memberId, origMaster] : promo.rePointed) {
-            auto member = _model->getNodeById(memberId);
-            if (member) member->setSharedMasterId(promo.newMasterId);
-        }
-    }
-
-    // 2. Remove the subtree (removeNodeWithChildren fires onNodeDeleted bottom-up)
-    gint64 topId = _snap.entries.front().nodeId;
-
-    // Select next node before removal so GTK doesn't auto-select a deleted node
-    if (_nextSelectedId > 0 && _pMainWin) {
-        auto& ts = _pMainWin->get_tree_store();
-        CtTreeIter nextIter = ts.get_node_from_node_id(_nextSelectedId);
-        if (nextIter) {
-            _pMainWin->get_tree_view().set_cursor_safe(nextIter);
-        }
-    } else if (_pMainWin) {
-        _pMainWin->curr_buffer()->set_text("");
-        _pMainWin->window_header_update();
-        _pMainWin->update_selected_node_statusbar_info();
-        _pMainWin->get_text_view().mm().set_sensitive(false);
-    }
-
-    _model->removeNodeWithChildren(topId);
-    // Observer (onNodeDeleted) handles GTK remove + nav history trim
-    // Observer also handles bookmark removal (added in M5)
-
-    if (_pMainWin) {
-        _pMainWin->update_window_save_needed();
-    }
+    // The next node is selected first, so that the view never selects a deleted one
+    if (_pView) _pView->onBeforeNodesDeleted(_nextSelectedId);
+    _model->removeNodeWithChildren(_snap.entries.front().nodeId); // onNodeDeleted for each node, bottom up
+    if (_pView) _pView->onNodesDeleted();
 }
 
 void DeleteNodeCommand::undo()
 {
     if (_snap.entries.empty()) return;
 
-    // 1. Restore subtree (fires onNodeAdded for each entry, observer adds to GTK tree)
-    _model->restoreSubtree(_snap);
-
-    // 2. Restore bookmarks
-    if (_pMainWin) {
-        auto& ts = _pMainWin->get_tree_store();
-        bool anyBookmark = false;
-        for (gint64 bId : _bookmarkedIds) {
-            if (ts.bookmarks_add(bId)) anyBookmark = true;
-        }
-        if (anyBookmark) {
-            _pMainWin->menu_set_bookmark_menu_items();
-            _pMainWin->update_window_save_needed(CtSaveNeededUpdType::book);
-        }
-
-        // 3. Restore navigation history
-        _pMainWin->_visitedNodes  = std::deque<gint64>(_visitedSnapshot.begin(), _visitedSnapshot.end());
-        _pMainWin->_visitedNodesIdx = _visitedIdx;
-
-        // 4. Select the restored root node
-        gint64 topId = _snap.entries.front().nodeId;
-        CtTreeIter restoredIter = ts.get_node_from_node_id(topId);
-        if (restoredIter) {
-            _pMainWin->get_tree_view().set_cursor_safe(restoredIter);
-            _pMainWin->get_text_view().mm().grab_focus();
-        }
-        _pMainWin->update_window_save_needed();
-    }
-
-    // 5. Reverse promotions in reverse order
-    for (int i = static_cast<int>(_promotions.size()) - 1; i >= 0; --i) {
-        const auto& promo = _promotions[i];
-        if (promo.newMasterId == 0) continue;
-        auto newMaster = _model->getNodeById(promo.newMasterId);
-        if (newMaster) {
-            newMaster->applyProps(promo.newMasterPriorProps);
-            newMaster->setContent(promo.newMasterPriorContent);
-            newMaster->setSharedMasterId(promo.oldMasterId);
-            _model->notifyNodePropertiesChanged(promo.newMasterId, promo.oldMasterProps, promo.newMasterPriorProps);
-            _model->notifyNodeChanged(promo.newMasterId);
-        }
-        for (const auto& [memberId, origMaster] : promo.rePointed) {
-            auto member = _model->getNodeById(memberId);
-            if (member) member->setSharedMasterId(origMaster);
-        }
-    }
+    _model->restoreSubtree(_snap); // onNodeAdded for each node
+    if (_pView) _pView->onNodesRestored(_snap.entries.front().nodeId, _bookmarkedIds, _visitedSnapshot, _visitedIdx);
 }
 
 std::string DeleteNodeCommand::getDescription() const
@@ -307,10 +147,10 @@ std::string DeleteNodeCommand::getDescription() const
 // ─── MoveNodeCommand ──────────────────────────────────────────────────────────
 
 MoveNodeCommand::MoveNodeCommand(CtDocumentModel* model,
-                                 gint64 nodeId,
-                                 gint64 oldParentId,
+                                 int64_t nodeId,
+                                 int64_t oldParentId,
                                  int oldPosition,
-                                 gint64 newParentId,
+                                 int64_t newParentId,
                                  int newPosition)
     : _model(model), _nodeId(nodeId),
       _oldParentId(oldParentId), _oldPosition(oldPosition),

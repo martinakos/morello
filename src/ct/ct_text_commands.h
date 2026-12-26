@@ -45,17 +45,11 @@
 
 #include "ct_command.h"
 #include "ct_document_model.h"
-#include <glibmm/ustring.h>
-#include <glibmm/main.h>
-#include <gtkmm.h>
-#include <sigc++/sigc++.h>
+#include "ct_string.h"
 #include <memory>
-#include <list>
 
 // Forward declarations
 class CtDocumentModel;
-class CtTreeIter;
-class CtCommandBridge;
 
 // Command for text editing operations
 // Stores before/after structured CtNodeContent snapshots of node content
@@ -64,7 +58,7 @@ class TextEditCommand : public CtCommand {
 public:
     TextEditCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         CtNodeContent oldContent,
         CtNodeContent newContent,
         int oldCursorPos = -1,
@@ -77,7 +71,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "TED"; }
@@ -87,106 +81,12 @@ public:
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     CtNodeContent _oldContent;
     CtNodeContent _newContent;
     int _oldCursorPos;
     int _newCursorPos;
     std::string _description;
-};
-
-// Forward declaration for timeout callback
-class CtCommandBridge;
-
-// Edit session manager - batches rapid keystrokes into single command
-// Session ends on: space/enter key release, focus out, node switch, save, formatting action
-// Edit session with signal-based lightweight command capture
-// Replaces XML snapshot approach with real-time delta command capture
-class CtTextEditSession {
-public:
-    explicit CtTextEditSession(std::shared_ptr<CtDocumentModel> docModel);
-    ~CtTextEditSession();
-
-    // Begin tracking edits for a node with signal-based capture
-    void begin(gint64 nodeId, const Glib::RefPtr<Gtk::TextBuffer>& buffer, CtTreeIter* treeIter = nullptr);
-
-    // End session and create command (if changes were made)
-    // Returns the created command (or nullptr if no changes)
-    std::unique_ptr<CtCommand> end(const Glib::RefPtr<Gtk::TextBuffer>& buffer,
-                                   const std::list<CtAnchoredWidget*>& widgets,
-                                   int cursorPos);
-
-    // Cancel session without creating command
-    void cancel();
-
-    // Check if session is active
-    bool isActive() const { return _active; }
-    gint64 getActiveNodeId() const { return _nodeId; }
-
-    // Set the bridge for session management
-    void setBridge(CtCommandBridge* bridge) { _bridge = bridge; }
-
-    // Enable/disable signal capture (for undo/redo operations)
-    void setSuppressCapture(bool suppress) { _suppressCapture = suppress; }
-
-    // When true, onBufferInsert/onBufferErase skip node content model updates.
-    // Used for rich cell sessions where the cell buffer is independent of the node model.
-    void setSkipModelSync(bool skip) { _skipModelSync = skip; }
-
-    // True if the session captured any buffer insert/erase events.
-    bool hasCapturedCommands() const { return !_capturedCommands.empty(); }
-
-    // A single apply_tag / remove_tag event captured from GTK buffer signals.
-    struct TagChange {
-        std::string tagName;
-        int start{0};
-        int end{0};
-        bool isApply{false};
-    };
-
-    // Tag-signal capture for format operations (beginFormatChange path).
-    // Connects to signal_apply_tag / signal_remove_tag and accumulates TagChange entries.
-    void startTagCapture(const Glib::RefPtr<Gtk::TextBuffer>& buffer);
-    void stopTagCapture();
-    // Drain pending tag changes, merging consecutive same-tag ranges.
-    std::vector<TagChange> drainAndCoalesceTagChanges();
-
-private:
-    // Signal handlers for buffer changes
-    void onBufferInsert(const Gtk::TextBuffer::iterator& pos,
-                        const Glib::ustring& text, int bytes);
-    void onBufferErase(const Gtk::TextBuffer::iterator& start,
-                       const Gtk::TextBuffer::iterator& end);
-
-    // Tag signal handlers (format path)
-    void onTagApplied(const Glib::RefPtr<Gtk::TextTag>& tag,
-                      const Gtk::TextIter& start,
-                      const Gtk::TextIter& end);
-    void onTagRemoved(const Glib::RefPtr<Gtk::TextTag>& tag,
-                      const Gtk::TextIter& start,
-                      const Gtk::TextIter& end);
-
-    // Start/stop signal capture
-    void startSignalCapture(const Glib::RefPtr<Gtk::TextBuffer>& buffer);
-    void stopSignalCapture();
-
-    std::shared_ptr<CtDocumentModel> _docModel;
-    CtCommandBridge* _bridge{nullptr};
-    gint64 _nodeId{0};
-    int _initialCursorPos{-1};
-    bool _active{false};
-    bool _suppressCapture{false};
-    bool _skipModelSync{false};
-    sigc::connection _insertConnection;
-    sigc::connection _eraseConnection;
-
-    // Tag-signal capture (format path)
-    sigc::connection _applyTagConnection;
-    sigc::connection _removeTagConnection;
-    std::vector<TagChange> _pendingTagChanges;
-
-    // Captured commands during the session
-    std::vector<std::unique_ptr<CtCommand>> _capturedCommands;
 };
 
 // Delta-based commands: store only the operation delta instead of full XML snapshots.
@@ -196,9 +96,9 @@ class InsertTextCommand : public CtCommand {
 public:
     InsertTextCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int offset,
-        const Glib::ustring& text,
+        const CtString& text,
         const std::map<std::string, std::string>& attributes,
         int oldCursorPos = -1,
         int newCursorPos = -1
@@ -209,7 +109,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "INS"; }
@@ -218,21 +118,22 @@ public:
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
     int getOffset() const { return _offset; }
-    const Glib::ustring& getText() const { return _text; }
+    const CtString& getText() const { return _text; }
     const std::map<std::string, std::string>& getAttributes() const { return _attributes; }
 
     // For command coalescing during edit sessions
-    void appendText(const Glib::ustring& moreText) { _text += moreText; }
+    void appendText(const CtString& moreText) { _text += moreText; }
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _offset;
-    Glib::ustring _text;
+    CtString _text;
     std::map<std::string, std::string> _attributes;
     int _oldCursorPos;
     int _newCursorPos;
     int _insertedLength{0};  // Captured during execute for undo
+    CtRecordedOffset _recorded;
 };
 
 // Delete a range of content
@@ -241,7 +142,7 @@ class DeleteRangeCommand : public CtCommand {
 public:
     DeleteRangeCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int start,
         int length,
         int oldCursorPos = -1,
@@ -253,7 +154,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     int getStart() const { return _start; }
@@ -264,13 +165,16 @@ public:
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
 
 private:
+    int _numDeletedChars() const;
+
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _start;
     int _length;
     int _oldCursorPos;
     int _newCursorPos;
     CtDeletedContent _deletedContent;  // Captured during execute for undo
+    CtRecordedOffset _recorded;
 };
 
 // Apply formatting attribute to a range
@@ -279,7 +183,7 @@ class ApplyFormatCommand : public CtCommand {
 public:
     ApplyFormatCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int start,
         int length,
         const std::string& attribute,
@@ -293,7 +197,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "FMT"; }
@@ -307,7 +211,7 @@ public:
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _start;
     int _length;
     std::string _attribute;
@@ -315,6 +219,7 @@ private:
     int _oldCursorPos;
     int _newCursorPos;
     CtFormatChange _formatChange;
+    CtRecordedFormat _recorded;
 };
 
 // Remove formatting attribute from a range
@@ -322,7 +227,7 @@ class RemoveFormatCommand : public CtCommand {
 public:
     RemoveFormatCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int start,
         int length,
         const std::string& attribute,
@@ -335,7 +240,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "RFM"; }
@@ -347,11 +252,12 @@ public:
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _start;
     int _length;
     std::string _attribute;
     int _oldCursorPos;
     int _newCursorPos;
     CtFormatChange _formatChange;  // Captured during execute for undo
+    CtRecordedFormat _recorded;
 };

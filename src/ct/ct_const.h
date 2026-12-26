@@ -25,15 +25,22 @@
 
 #include <unordered_map>
 #include <unordered_set>
-#include <glibmm.h>
+#include "ct_string.h"
 #include <array>
 #include "config.h"
 
 struct CtConst {
 
-const inline static gchar* CT_VERSION   {PACKAGE_VERSION};
-const inline static gchar* APP_NAME     {PACKAGE_NAME};
-const inline static gchar* APP_BIN_NAME {PACKAGE_BIN_NAME};
+const inline static char* CT_VERSION   {PACKAGE_VERSION};
+const inline static char* APP_NAME     {PACKAGE_NAME};
+const inline static char* APP_BIN_NAME {PACKAGE_BIN_NAME};
+const inline static char* APP_TITLE    {PACKAGE_TITLE};
+
+const inline static char* CONFIG_FILENAME     {"config.cfg"};
+const inline static char* PRINT_CFG_FILENAME  {"print_page_setup.cfg"};
+const inline static char* LANG_CFG_FILENAME   {"lang.cfg"};
+const inline static char* LOG_CFG_FILENAME    {"log.cfg"};
+const inline static char* ICONS_DIRNAME       {"icons"};
 
 // New extensions for docmodel (used for saving)
 const inline static std::string CTDOC_XML_NOENC     {".ctdx"};
@@ -50,148 +57,135 @@ const inline static std::string LINK_TYPE_WEBS      {"webs"};
 const inline static std::string LINK_TYPE_FILE      {"file"};
 const inline static std::string LINK_TYPE_FOLD      {"fold"};
 const inline static std::string LINK_TYPE_NODE      {"node"};
-const inline static gchar* NODE_ICON_TYPE_CHERRY    {"c"};
-const inline static gchar* NODE_ICON_TYPE_CUSTOM    {"b"};
-const inline static gchar* NODE_ICON_TYPE_NONE      {"n"};
-const inline static gchar* CHERRY_RED               {"cherry_red"};
-const inline static gchar* CHERRY_BLUE              {"cherry_blue"};
-const inline static gchar* CHERRY_ORANGE            {"cherry_orange"};
-const inline static gchar* CHERRY_CYAN              {"cherry_cyan"};
-const inline static gchar* CHERRY_ORANGE_DARK       {"cherry_orange_dark"};
-const inline static gchar* CHERRY_SHERBERT          {"cherry_sherbert"};
-const inline static gchar* CHERRY_YELLOW            {"cherry_yellow"};
-const inline static gchar* CHERRY_GREEN             {"cherry_green"};
-const inline static gchar* CHERRY_PURPLE            {"cherry_purple"};
-const inline static gchar* CHERRY_BLACK             {"cherry_black"};
-const inline static gchar* CHERRY_GRAY              {"cherry_grey"};
-const inline static gchar* RICH_TEXT_ID             {"custom-colors"};
-const inline static gchar* TABLE_CELL_TEXT_ID       {"table-cell-text"};
-const inline static gchar* PLAIN_TEXT_ID            {"plain-text"};
-const inline static gchar* STYLE_APPLIED_ID         {"<style-applied>"};
-const inline static gchar* SYN_HIGHL_SHELL          {"sh"};
-#if defined(__APPLE__)
-const inline static gchar* VTE_SHELL_DEFAULT        {"/bin/zsh"};
-#else
-const inline static gchar* VTE_SHELL_DEFAULT        {"/bin/bash"};
-#endif
-const inline static gchar* STYLE_SCHEME_LIGHT       {"classic"};
-const inline static gchar* STYLE_SCHEME_DARK        {"cobalt"};
-const inline static gchar* TIMESTAMP_FORMAT_DEFAULT {"%H:%M   %d-%m-%Y"};
-const inline static gchar* HORIZONTAL_RULE_DEFAULT  {"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"};
-const inline static gchar* FONT_RT_DEFAULT          {"Sans 12"};
-const inline static gchar* FONT_PT_DEFAULT          {"Sans 11"};
-const inline static gchar* FONT_TREE_DEFAULT        {"Sans 10"};
-const inline static gchar* FONT_CODE_DEFAULT        {"Monospace 11"};
-const inline static gchar* FONT_VTE_DEFAULT         {"Monospace 10"};
-const inline static gchar* FONT_MS_DEFAULT          {"Monospace 11"};
+const inline static char* NODE_ICON_TYPE_CHERRY    {"c"};
+const inline static char* NODE_ICON_TYPE_CUSTOM    {"b"};
+const inline static char* NODE_ICON_TYPE_NONE      {"n"};
+const inline static char* CHERRY_RED               {"cherry_red"};
+const inline static char* CHERRY_BLUE              {"cherry_blue"};
+const inline static char* CHERRY_ORANGE            {"cherry_orange"};
+const inline static char* CHERRY_CYAN              {"cherry_cyan"};
+const inline static char* CHERRY_ORANGE_DARK       {"cherry_orange_dark"};
+const inline static char* CHERRY_SHERBERT          {"cherry_sherbert"};
+const inline static char* CHERRY_YELLOW            {"cherry_yellow"};
+const inline static char* CHERRY_GREEN             {"cherry_green"};
+const inline static char* CHERRY_PURPLE            {"cherry_purple"};
+const inline static char* CHERRY_BLACK             {"cherry_black"};
+const inline static char* CHERRY_GRAY              {"cherry_grey"};
+const inline static char* RICH_TEXT_ID             {"custom-colors"};
+const inline static char* TABLE_CELL_TEXT_ID       {"table-cell-text"};
+const inline static char* PLAIN_TEXT_ID            {"plain-text"};
+const inline static char* STYLE_APPLIED_ID         {"<style-applied>"};
+const inline static char* TIMESTAMP_FORMAT_DEFAULT {"%H:%M   %d-%m-%Y"};
+const inline static char* FONT_RT_DEFAULT          {"Sans 12"};
+const inline static char* FONT_TREE_DEFAULT        {"Sans 10"};
+const inline static char* FONT_MS_DEFAULT          {"Monospace 11"};
 
-const inline static Glib::ustring SPECIAL_CHARS_DEFAULT {"“”„‘’•◇▪▸☐☑☒★…‰€©®™°↓↑→←↔↵⇓⇑⇒⇐⇔»«▼▲►◄≤≥≠≈±¹²³½¼⅛×÷∞ø∑σ√∫ΔδΠπΣΦΩωαβγεηλμ☺☻☼♥♣♦✔♀♂♪♫✝"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_RIGHT   {"→"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_RIGHT2  {"⇒"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_LEFT    {"←"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_LEFT2   {"⇐"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_DOUBLE  {"↔"};
-const inline static Glib::ustring SPECIAL_CHAR_ARROW_DOUBLE2 {"⇔"};
-const inline static Glib::ustring SPECIAL_CHAR_COPYRIGHT     {"©"};
-const inline static Glib::ustring SPECIAL_CHAR_UNREGISTERED_TRADEMARK {"™"};
-const inline static Glib::ustring SPECIAL_CHAR_REGISTERED_TRADEMARK   {"®"};
-const inline static Glib::ustring SELWORD_CHARS_DEFAULT      {"_.-@"};
-const inline static Glib::ustring CHARS_LISTBUL_DEFAULT      {"•◇▪-→⇒"};
-const inline static Glib::ustring CHARS_TOC_DEFAULT          {"▸•◇▪"};
-const inline static Glib::ustring CHARS_TODO_DEFAULT         {"☐☑☒"};
-const inline static Glib::ustring CHARS_SMART_DQUOTE_DEFAULT {"“”"};
-const inline static Glib::ustring CHARS_SMART_SQUOTE_DEFAULT {"‘’"};
+const inline static CtString SPECIAL_CHARS_DEFAULT {"“”„‘’•◇▪▸☐☑☒★…‰€©®™°↓↑→←↔↵⇓⇑⇒⇐⇔»«▼▲►◄≤≥≠≈±¹²³½¼⅛×÷∞ø∑σ√∫ΔδΠπΣΦΩωαβγεηλμ☺☻☼♥♣♦✔♀♂♪♫✝"};
+const inline static CtString SPECIAL_CHAR_ARROW_RIGHT   {"→"};
+const inline static CtString SPECIAL_CHAR_ARROW_RIGHT2  {"⇒"};
+const inline static CtString SPECIAL_CHAR_ARROW_LEFT    {"←"};
+const inline static CtString SPECIAL_CHAR_ARROW_LEFT2   {"⇐"};
+const inline static CtString SPECIAL_CHAR_ARROW_DOUBLE  {"↔"};
+const inline static CtString SPECIAL_CHAR_ARROW_DOUBLE2 {"⇔"};
+const inline static CtString SPECIAL_CHAR_COPYRIGHT     {"©"};
+const inline static CtString SPECIAL_CHAR_UNREGISTERED_TRADEMARK {"™"};
+const inline static CtString SPECIAL_CHAR_REGISTERED_TRADEMARK   {"®"};
+const inline static CtString SELWORD_CHARS_DEFAULT      {"_.-@"};
+const inline static CtString CHARS_LISTBUL_DEFAULT      {"•◇▪-→⇒"};
+const inline static CtString CHARS_TOC_DEFAULT          {"▸•◇▪"};
+const inline static CtString CHARS_TODO_DEFAULT         {"☐☑☒"};
+const inline static CtString CHARS_SMART_DQUOTE_DEFAULT {"“”"};
+const inline static CtString CHARS_SMART_SQUOTE_DEFAULT {"‘’"};
 
-const inline static gchar* COLOR_48_LINK_WEBS     {"#00008989ffff"};
-const inline static gchar* COLOR_48_LINK_NODE     {"#071c838e071c"};
-const inline static gchar* COLOR_48_LINK_FILE     {"#8b8b69691414"};
-const inline static gchar* COLOR_48_LINK_FOLD     {"#7f7f7f7f7f7f"};
-const inline static gchar* COLOR_48_YELLOW        {"#bbbbbbbb0000"};
-const inline static gchar* COLOR_48_WHITE         {"#ffffffffffff"};
-const inline static gchar* COLOR_48_BLACK         {"#000000000000"};
-const inline static gchar* COLOR_24_BLACK         {"#000000"};
-const inline static gchar* COLOR_24_WHITE         {"#ffffff"};
-const inline static gchar* COLOR_24_BLUEBG        {"#001b33"};
-const inline static gchar* COLOR_24_LBLACK        {"#0b0c0c"};
-const inline static gchar* COLOR_24_LGRAY         {"#e0e0e0"};
-const inline static gchar* COLOR_24_DGRAY         {"#7f7f7f"};
-const inline static gchar* SCALABLE_H1_DEFAULT    {"1728;;;0;0;0"};
-const inline static gchar* SCALABLE_H2_DEFAULT    {"1440;;;0;0;0"};
-const inline static gchar* SCALABLE_H3_DEFAULT    {"1200;;;0;0;0"};
-const inline static gchar* SCALABLE_H4_DEFAULT    {"1150;;;0;0;0"};
-const inline static gchar* SCALABLE_H5_DEFAULT    {"1100;;;0;0;0"};
-const inline static gchar* SCALABLE_H6_DEFAULT    {"1050;;;0;0;0"};
-const inline static gchar* SCALABLE_SMALL_DEFAULT  {"833;;;0;0;0"};
-const inline static gchar* TREE_TEXT_DARK_FG      {COLOR_24_WHITE};
-const inline static gchar* TREE_TEXT_DARK_BG      {COLOR_24_BLUEBG};
-const inline static gchar* TREE_TEXT_LIGHT_FG     {COLOR_24_LBLACK};
-const inline static gchar* TREE_TEXT_LIGHT_BG     {COLOR_24_LGRAY};
-const inline static gchar* TREE_TEXT_SEL_BG       {"#5294e2"};
-const inline static gchar* DEFAULT_MONOSPACE_FG   {COLOR_24_BLACK};
-const inline static gchar* DEFAULT_MONOSPACE_BG   {COLOR_24_DGRAY};
-const inline static unsigned NUM_USER_STYLES{2};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_TEXT_FG{COLOR_24_BLACK, COLOR_24_BLACK};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_TEXT_BG{COLOR_24_WHITE, COLOR_24_WHITE};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_SELECTION_FG{COLOR_24_WHITE, COLOR_24_WHITE};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_SELECTION_BG{"#0088ff", "#43ace8"};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_CURSOR{COLOR_24_BLACK, COLOR_24_BLACK};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_CURRENT_LINE_BG{"#003b70", "#eef6ff"};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_LINE_NUMBERS_FG{"#777777", COLOR_24_BLACK};
-const inline static std::array<std::string,NUM_USER_STYLES> USER_STYLE_LINE_NUMBERS_BG{"#000d1a", "#d6d2d0"};
+const inline static char* COLOR_48_LINK_WEBS     {"#00008989ffff"};
+const inline static char* COLOR_48_LINK_NODE     {"#071c838e071c"};
+const inline static char* COLOR_48_LINK_FILE     {"#8b8b69691414"};
+const inline static char* COLOR_48_LINK_FOLD     {"#7f7f7f7f7f7f"};
+const inline static char* COLOR_48_YELLOW        {"#bbbbbbbb0000"};
+const inline static char* COLOR_48_WHITE         {"#ffffffffffff"};
+const inline static char* COLOR_48_BLACK         {"#000000000000"};
+const inline static char* COLOR_24_BLACK         {"#000000"};
+const inline static char* COLOR_24_WHITE         {"#ffffff"};
+const inline static char* COLOR_24_BLUEBG        {"#001b33"};
+const inline static char* COLOR_24_LBLACK        {"#0b0c0c"};
+const inline static char* COLOR_24_LGRAY         {"#e0e0e0"};
+const inline static char* COLOR_24_DGRAY         {"#7f7f7f"};
+const inline static char* SCALABLE_H1_DEFAULT    {"1728;;;0;0;0"};
+const inline static char* SCALABLE_H2_DEFAULT    {"1440;;;0;0;0"};
+const inline static char* SCALABLE_H3_DEFAULT    {"1200;;;0;0;0"};
+const inline static char* SCALABLE_H4_DEFAULT    {"1150;;;0;0;0"};
+const inline static char* SCALABLE_H5_DEFAULT    {"1100;;;0;0;0"};
+const inline static char* SCALABLE_H6_DEFAULT    {"1050;;;0;0;0"};
+const inline static char* SCALABLE_SMALL_DEFAULT  {"833;;;0;0;0"};
+const inline static char* PAGE_LIGHT_FG          {COLOR_24_BLACK};
+const inline static char* PAGE_LIGHT_BG          {COLOR_24_WHITE};
+const inline static char* PAGE_LIGHT_SEL_FG      {COLOR_24_WHITE};
+const inline static char* PAGE_LIGHT_SEL_BG      {"#0088ff"};
+const inline static char* PAGE_DARK_FG           {COLOR_24_WHITE};
+const inline static char* PAGE_DARK_BG           {COLOR_24_BLUEBG};
+const inline static char* PAGE_DARK_SEL_FG       {COLOR_24_WHITE};
+const inline static char* PAGE_DARK_SEL_BG       {"#0088ff"};
+const inline static char* TREE_TEXT_DARK_FG      {COLOR_24_WHITE};
+const inline static char* TREE_TEXT_DARK_BG      {COLOR_24_BLUEBG};
+const inline static char* TREE_TEXT_LIGHT_FG     {COLOR_24_LBLACK};
+const inline static char* TREE_TEXT_LIGHT_BG     {COLOR_24_LGRAY};
+const inline static char* TREE_TEXT_SEL_BG       {"#5294e2"};
+const inline static char* DEFAULT_MONOSPACE_FG   {COLOR_24_BLACK};
+const inline static char* DEFAULT_MONOSPACE_BG   {COLOR_24_DGRAY};
 
-const inline static gchar* GTKSPELLCHECK_TAG_NAME  {"gtkspellchecker-misspelled"};
-const inline static gchar* TAG_WEIGHT              {"weight"};
-const inline static Glib::ustring TAG_WEIGHT_PREFIX         {"weight_"};
-const inline static gchar* TAG_FOREGROUND          {"foreground"};
-const inline static Glib::ustring TAG_FOREGROUND_PREFIX     {"foreground_"};
-const inline static gchar* TAG_BACKGROUND          {"background"};
-const inline static Glib::ustring TAG_BACKGROUND_PREFIX     {"background_"};
-const inline static gchar* TAG_STYLE               {"style"};
-const inline static Glib::ustring TAG_STYLE_PREFIX          {"style_"};
-const inline static gchar* TAG_UNDERLINE           {"underline"};
-const inline static Glib::ustring TAG_UNDERLINE_PREFIX      {"underline_"};
-const inline static gchar* TAG_STRIKETHROUGH       {"strikethrough"};
-const inline static Glib::ustring TAG_STRIKETHROUGH_PREFIX  {"strikethrough_"};
-const inline static gchar* TAG_INDENT              {"indent"};
-const inline static Glib::ustring TAG_INDENT_PREFIX         {"indent_"};
-const inline static gchar* TAG_SCALE               {"scale"};
-const inline static Glib::ustring TAG_SCALE_PREFIX          {"scale_"};
-const inline static gchar* TAG_INVISIBLE           {"invisible"};
-const inline static Glib::ustring TAG_INVISIBLE_PREFIX      {"invisible_"};
-const inline static gchar* TAG_FAMILY              {"family"};
-const inline static Glib::ustring TAG_FAMILY_PREFIX         {"family_"};
-const inline static gchar* TAG_JUSTIFICATION       {"justification"};
-const inline static Glib::ustring TAG_JUSTIFICATION_PREFIX  {"justification_"};
-const inline static gchar* TAG_LINK                {"link"};
-const inline static Glib::ustring TAG_LINK_PREFIX           {"link_"};
-const inline static gchar* TAG_SEPARATOR           {"separator"};
-const inline static gchar* TAG_SEPARATOR_ANSI_REPR {"---------"};
+const inline static char* GTKSPELLCHECK_TAG_NAME  {"gtkspellchecker-misspelled"};
+const inline static char* TAG_WEIGHT              {"weight"};
+const inline static CtString TAG_WEIGHT_PREFIX         {"weight_"};
+const inline static char* TAG_FOREGROUND          {"foreground"};
+const inline static CtString TAG_FOREGROUND_PREFIX     {"foreground_"};
+const inline static char* TAG_BACKGROUND          {"background"};
+const inline static CtString TAG_BACKGROUND_PREFIX     {"background_"};
+const inline static char* TAG_STYLE               {"style"};
+const inline static std::string TAG_STYLE_PREFIX  {"style_"};
+const inline static char* TAG_UNDERLINE           {"underline"};
+const inline static CtString TAG_UNDERLINE_PREFIX      {"underline_"};
+const inline static char* TAG_STRIKETHROUGH       {"strikethrough"};
+const inline static CtString TAG_STRIKETHROUGH_PREFIX  {"strikethrough_"};
+const inline static char* TAG_INDENT              {"indent"};
+const inline static CtString TAG_INDENT_PREFIX         {"indent_"};
+const inline static char* TAG_SCALE               {"scale"};
+const inline static CtString TAG_SCALE_PREFIX          {"scale_"};
+const inline static char* TAG_INVISIBLE           {"invisible"};
+const inline static CtString TAG_INVISIBLE_PREFIX      {"invisible_"};
+const inline static char* TAG_FAMILY              {"family"};
+const inline static CtString TAG_FAMILY_PREFIX         {"family_"};
+const inline static char* TAG_JUSTIFICATION       {"justification"};
+const inline static CtString TAG_JUSTIFICATION_PREFIX  {"justification_"};
+const inline static char* TAG_LINK                {"link"};
+const inline static CtString TAG_LINK_PREFIX           {"link_"};
+const inline static char* TAG_SEPARATOR           {"separator"};
+const inline static char* TAG_SEPARATOR_ANSI_REPR {"---------"};
 
-const inline static gchar* TAG_PROP_VAL_HEAVY        {"heavy"};
-const inline static gchar* TAG_PROP_VAL_ITALIC       {"italic"};
-const inline static gchar* TAG_PROP_VAL_MONOSPACE    {"monospace"};
-const inline static gchar* TAG_PROP_VAL_SINGLE       {"single"};
-const inline static gchar* TAG_PROP_VAL_SMALL        {"small"};
-const inline static gchar* TAG_PROP_VAL_TRUE         {"true"};
-const inline static gchar* TAG_PROP_VAL_H1           {"h1"};
-const inline static gchar* TAG_PROP_VAL_H2           {"h2"};
-const inline static gchar* TAG_PROP_VAL_H3           {"h3"};
-const inline static gchar* TAG_PROP_VAL_H4           {"h4"};
-const inline static gchar* TAG_PROP_VAL_H5           {"h5"};
-const inline static gchar* TAG_PROP_VAL_H6           {"h6"};
-const inline static gchar* TAG_PROP_VAL_SUP          {"sup"};
-const inline static gchar* TAG_PROP_VAL_SUB          {"sub"};
-const inline static gchar* TAG_PROP_VAL_LEFT         {"left"};
-const inline static gchar* TAG_PROP_VAL_CENTER       {"center"};
-const inline static gchar* TAG_PROP_VAL_RIGHT        {"right"};
-const inline static gchar* TAG_PROP_VAL_FILL         {"fill"};
-const inline static Glib::ustring TAG_ID_MONOSPACE {TAG_FAMILY + Glib::ustring{"_"} + TAG_PROP_VAL_MONOSPACE};
+const inline static char* TAG_PROP_VAL_HEAVY        {"heavy"};
+const inline static char* TAG_PROP_VAL_ITALIC       {"italic"};
+const inline static char* TAG_PROP_VAL_MONOSPACE    {"monospace"};
+const inline static char* TAG_PROP_VAL_SINGLE       {"single"};
+const inline static char* TAG_PROP_VAL_SMALL        {"small"};
+const inline static char* TAG_PROP_VAL_TRUE         {"true"};
+const inline static char* TAG_PROP_VAL_H1           {"h1"};
+const inline static char* TAG_PROP_VAL_H2           {"h2"};
+const inline static char* TAG_PROP_VAL_H3           {"h3"};
+const inline static char* TAG_PROP_VAL_H4           {"h4"};
+const inline static char* TAG_PROP_VAL_H5           {"h5"};
+const inline static char* TAG_PROP_VAL_H6           {"h6"};
+const inline static char* TAG_PROP_VAL_SUP          {"sup"};
+const inline static char* TAG_PROP_VAL_SUB          {"sub"};
+const inline static char* TAG_PROP_VAL_LEFT         {"left"};
+const inline static char* TAG_PROP_VAL_CENTER       {"center"};
+const inline static char* TAG_PROP_VAL_RIGHT        {"right"};
+const inline static char* TAG_PROP_VAL_FILL         {"fill"};
+const inline static CtString TAG_ID_MONOSPACE {TAG_FAMILY + CtString{"_"} + TAG_PROP_VAL_MONOSPACE};
 
-const inline static gchar* STR_KEY_UP                {"Up"};
-const inline static gchar* STR_KEY_DOWN              {"Down"};
-const inline static gchar* STR_KEY_LEFT              {"Left"};
-const inline static gchar* STR_KEY_RIGHT             {"Right"};
-const inline static gchar* STR_STOCK_CT_IMP          {"ct_import_in_cherrytree"};
+const inline static char* STR_KEY_UP                {"Up"};
+const inline static char* STR_KEY_DOWN              {"Down"};
+const inline static char* STR_KEY_LEFT              {"Left"};
+const inline static char* STR_KEY_RIGHT             {"Right"};
+const inline static char* STR_STOCK_CT_IMP          {"ct_import_in_cherrytree"};
 
 const inline static int MAX_FILE_NAME_LEN              {142};
 const inline static int WHITE_SPACE_BETW_PIXB_AND_TEXT {3};
@@ -205,7 +199,7 @@ const inline static std::string CHAR_NEWLINE        {"\n"};
 const inline static std::string CHAR_NEWPAGE        {"\x0c"};
 const inline static std::string CHAR_CR             {"\r"};
 const inline static std::string CHAR_TAB            {"\t"};
-const inline static std::array<gunichar, 4> CHARS_LISTNUM {'.', ')', '-', '>'};
+const inline static std::array<char32_t, 4> CHARS_LISTNUM {'.', ')', '-', '>'};
 const inline static std::string CHAR_DOT            {"."};
 const inline static std::string CHAR_TILDE          {"~"};
 const inline static std::string CHAR_MINUS          {"-"};
@@ -257,173 +251,131 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
     TAG_INDENT
 };
 
-const inline static std::array<const gchar*, 4> TAG_ALIGNMENTS {
+const inline static std::array<const char*, 4> TAG_ALIGNMENTS {
     TAG_PROP_VAL_LEFT,
     TAG_PROP_VAL_RIGHT,
     TAG_PROP_VAL_CENTER,
     TAG_PROP_VAL_FILL
 };
 
-const inline static gchar* TOOLBAR_SPLIT {"toolbar_split"};
-const inline static gchar* TOOLBAR_VEC_DEFAULT {
+const inline static char* TOOLBAR_SPLIT {"toolbar_split"};
+const inline static char* TOOLBAR_VEC_DEFAULT {
     "tree_add_node,tree_add_subnode,separator,go_node_prev,go_node_next,separator,act_undo,act_redo,"
-    "separator,ct_open_folder,*,ct_save,export_pdf,separator,"
-    "find_in_allnodes,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,fmt_unindent,"
-    "separator,table_cell_align_left,table_cell_align_center,table_cell_align_right,"
-    "separator,insert_horiz_line,handle_image,handle_table,handle_codebox,handle_latex,handle_embfile,"
-    "handle_link,handle_anchor,separator,fmt_clone,fmt_latest,fmt_rm,fmt_color_fg,"
-    "fmt_color_bg,fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,"
-    "fmt_h1,fmt_h2,fmt_h3,fmt_small,fmt_superscript,fmt_subscript,fmt_monospace,"
-    "separator,new_drawing_canvas,toggle_drawing_mode,separator,toggle_show_timeline_panel"
+    "separator,ct_open_folder,*,ct_save,export_pdf,separator,find_in_allnodes,separator,"
+    "handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,fmt_unindent,separator,"
+    "table_cell_align_left,table_cell_align_center,table_cell_align_right,separator,"
+    "insert_horiz_line,handle_image,handle_table,handle_latex,handle_embfile,handle_link,"
+    "handle_anchor,separator,fmt_clone,fmt_latest,fmt_rm,fmt_color_fg,fmt_color_bg,fmt_bold,"
+    "fmt_italic,fmt_underline,fmt_strikethrough,fmt_h1,fmt_h2,fmt_h3,fmt_small,fmt_superscript,"
+    "fmt_subscript,fmt_monospace,separator,new_drawing_canvas,toggle_drawing_mode,separator,"
+    "toggle_show_timeline_panel"
 };
 
-const inline static gchar* MENUBAR_TOP_LEVEL_DEFAULT {
-    "FileMenu,EditMenu,InsertMenu,FormatMenu,ToolsMenu,TreeMenu,SearchMenu,ViewMenu,BookmarksMenu,HelpMenu"
+const inline static char* MENUBAR_TOP_LEVEL_DEFAULT {
+    "FileMenu,EditMenu,InsertMenu,FormatMenu,ToolsMenu,TreeMenu,SearchMenu,ViewMenu,HelpMenu"
 };
-const inline static gchar* MENUBAR_FILE_DEFAULT {
-    "ct_new_inst,ct_open_folder,ct_open_file,{RecentDocsSubMenu,},separator,"
-    "{ImportSubMenu,import_ct_folder,import_ct_file,import_indented_list,"
-    "import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
-    "import_md_file,import_md_folder,import_gnote,import_keepnote,import_leo,"
-    "import_mempad,import_notecase,import_rednotebook,import_tomboy,import_treepad,import_zim,},"
-    "{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
+const inline static char* MENUBAR_FILE_DEFAULT {
+    "ct_new_inst,ct_open_folder,ct_open_file,{RecentDocsSubMenu,},separator,{ImportSubMenu,"
+    "import_ct_file,import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
+    "import_md_file,import_md_folder,},{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
     "separator,ct_vacuum,ct_save,ct_save_as,separator,print_page_setup,do_print,separator,"
-    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},"
-    "tree_parse_info,doc_path_clip,separator,quit_app,exit_app"
+    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},tree_parse_info,"
+    "doc_path_clip,separator,quit_app,exit_app"
 };
-const inline static gchar* MENUBAR_EDIT_DEFAULT {
-    "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,"
-    "cut_plain,copy_plain,paste_plain,separator,"
-    "{RowSubMenu,cut_row,copy_row,dup_row,mv_up_row,mv_down_row,del_row,},separator,"
-    "{TableSubMenu,table_cut,table_copy,table_delete,table_column_add,"
-    "table_column_cut,table_column_copy,table_column_paste,table_column_delete,"
-    "table_column_left,table_column_right,table_column_increase_width,table_column_decrease_width,"
-    "table_row_add,table_row_cut,table_row_copy,table_row_paste,table_row_delete,"
-    "table_row_up,table_row_down,table_rows_sort_descending,table_rows_sort_ascending,"
-    "table_export,table_edit_properties,},"
-    "{CodeBoxSubMenu,codebox_cut,codebox_copy,codebox_copy_content,codebox_delete,"
-    "codebox_delete_keeping_text,codebox_increase_width,codebox_decrease_width,"
-    "codebox_increase_height,codebox_decrease_height,codebox_load_from_file,"
-    "codebox_save_to_file,codebox_change_properties,},"
+const inline static char* MENUBAR_EDIT_DEFAULT {
+    "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,"
+    "paste_plain,separator,{RowSubMenu,cut_row,copy_row,dup_row,mv_up_row,mv_down_row,del_row,},"
+    "separator,{TableSubMenu,table_cut,table_copy,table_delete,table_column_add,table_column_cut,"
+    "table_column_copy,table_column_paste,table_column_delete,table_column_left,table_column_right,"
+    "table_column_increase_width,table_column_decrease_width,table_row_add,table_row_cut,"
+    "table_row_copy,table_row_paste,table_row_delete,table_row_up,table_row_down,"
+    "table_rows_sort_descending,table_rows_sort_ascending,table_export,table_edit_properties,},"
     "toggle_drawing_mode"
 };
-const inline static gchar* MENUBAR_INSERT_DEFAULT {
-    "handle_image,handle_table,handle_codebox,handle_latex,handle_embfile,"
-    "handle_link,handle_anchor,insert_toc,insert_timestamp,insert_special_char,insert_emoji,"
-    "insert_horiz_rule,insert_horiz_line,"
-    "{ListSubMenu,handle_bull_list,handle_num_list,handle_todo_list,},"
-    "new_drawing_canvas"
+const inline static char* MENUBAR_INSERT_DEFAULT {
+    "handle_image,handle_table,handle_latex,handle_embfile,handle_link,handle_anchor,insert_toc,"
+    "insert_timestamp,insert_special_char,insert_emoji,insert_horiz_line,{ListSubMenu,"
+    "handle_bull_list,handle_num_list,handle_todo_list,},new_drawing_canvas"
 };
-const inline static gchar* MENUBAR_FORMAT_DEFAULT {
-    "fmt_clone,fmt_latest,fmt_rm,separator,fmt_color_fg,fmt_color_bg,separator,"
-    "{FontSubMenu,fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,"
-    "fmt_monospace,fmt_small,fmt_subscript,fmt_superscript,},"
-    "{ChangeCaseSubMenu,case_down,case_up,case_tggl,},"
-    "{HeadingSubMenu,fmt_h1,fmt_h2,fmt_h3,fmt_h4,fmt_h5,fmt_h6,},"
-    "separator,fmt_indent,fmt_unindent,separator,head_expand,head_collapse,separator,"
-    "{JustifySubMenu,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,}"
+const inline static char* MENUBAR_FORMAT_DEFAULT {
+    "fmt_clone,fmt_latest,fmt_rm,fmt_highlight_code,separator,fmt_color_fg,fmt_color_bg,separator,{FontSubMenu,"
+    "fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,fmt_monospace,fmt_small,fmt_subscript,"
+    "fmt_superscript,},{ChangeCaseSubMenu,case_down,case_up,case_tggl,},{HeadingSubMenu,fmt_h1,"
+    "fmt_h2,fmt_h3,fmt_h4,fmt_h5,fmt_h6,},separator,fmt_indent,fmt_unindent,separator,head_expand,"
+    "head_collapse,separator,{JustifySubMenu,fmt_justify_left,fmt_justify_center,fmt_justify_right,"
+    "fmt_justify_fill,}"
 };
-const inline static gchar* MENUBAR_TOOLS_DEFAULT {
-    "spellcheck_toggle,separator,exec_code_los,exec_code_all,"
-    "strip_trail_spaces,repl_tabs_spaces,separator,command_palette,toggle_agent_access,"
-    "separator,ocr_all_images,reocr_all_images,separator,toggle_show_timeline_panel"
+const inline static char* MENUBAR_TOOLS_DEFAULT {
+    "spellcheck_toggle,separator,command_palette,toggle_agent_access,separator,ocr_all_images,"
+    "reocr_all_images,separator,toggle_show_timeline_panel"
 };
-const inline static gchar* MENUBAR_TREE_DEFAULT {
-    "go_node_next,go_node_prev,separator,"
-    "tree_add_node,tree_add_subnode,tree_dup_node,tree_dup_node_subnodes,"
-    "tree_shared_node,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-    "tree_node_date_root,tree_node_date_sel,separator,"
-    "tree_node_prop,tree_node_toggle_ro,tree_node_link,child_nodes_inherit_syntax,separator,"
-    "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,tree_lock_protected,},separator,"
-    "{BookmarksSubMenu,},node_bookmark,node_unbookmark,separator,"
-    "nodes_all_expand,nodes_all_collapse,separator,"
-    "{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
-    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc,},"
-    "separator,tree_node_del"
+const inline static char* MENUBAR_TREE_DEFAULT {
+    "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
+    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,tree_node_date_root,"
+    "tree_node_date_sel,separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,separator,"
+    "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
+    "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
+    "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
+    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
+    "tree_all_sort_desc,},separator,tree_node_del"
 };
-const inline static gchar* MENUBAR_SEARCH_DEFAULT {
-    "select_node,find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,separator,"
-    "replace_in_node,replace_in_allnodes,replace_iter_fw,separator,"
+const inline static char* MENUBAR_SEARCH_DEFAULT {
+    "select_node,find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,"
+    "separator,replace_in_node,replace_in_allnodes,replace_iter_fw,separator,"
     "tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"
 };
-const inline static gchar* MENUBAR_VIEW_DEFAULT {
+const inline static char* MENUBAR_VIEW_DEFAULT {
     "toggle_show_tree,toggle_show_treelines,toggle_show_menubar,toggle_show_toolbar,"
-    "toggle_show_statusbar,toggle_show_node_name_head,toggle_show_vte,toggle_show_timeline_panel,separator,"
-    "menubar_in_titlebar,toggle_fullscreen,toggle_always_on_top,separator,"
-    "toggle_focus_tree_text,toggle_focus_vte_text,separator,"
-    "toolbar_icons_size_p,toolbar_icons_size_m,separator,more_visit_nnh,less_visit_nnh"
+    "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen,separator,"
+    "toggle_focus_tree_text,separator,toolbar_icons_size_p,toolbar_icons_size_m"
 };
-const inline static gchar* MENUBAR_HELP_DEFAULT {
+const inline static char* MENUBAR_HELP_DEFAULT {
     "ct_check_newer,separator,ct_homepage,ct_github,ct_issues,ct_help,separator,ct_about"
 };
-const inline static gchar* POPUP_NODE_DEFAULT {
-    "go_node_next,go_node_prev,separator,"
-    "tree_add_node,tree_add_subnode,tree_dup_node,tree_dup_node_subnodes,"
-    "tree_shared_node,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-    "tree_node_date_root,tree_node_date_sel,separator,"
-    "tree_node_prop,tree_node_toggle_ro,tree_node_link,child_nodes_inherit_syntax,separator,"
-    "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,tree_lock_protected,},separator,"
-    "{BookmarksSubMenu,},node_bookmark,node_unbookmark,separator,"
-    "nodes_all_expand,nodes_all_collapse,separator,"
-    "{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
-    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc,},"
-    "separator,tree_node_del"
+const inline static char* POPUP_NODE_DEFAULT {
+    "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
+    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,tree_node_date_root,"
+    "tree_node_date_sel,separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,separator,"
+    "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
+    "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
+    "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
+    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
+    "tree_all_sort_desc,},separator,tree_node_del"
 };
-const inline static gchar* POPUP_TEXT_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,paste_plain"
+const inline static char* POPUP_TEXT_DEFAULT {
+    "separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,paste_plain,"
+    "separator,fmt_highlight_code"
 };
-const inline static gchar* POPUP_CODE_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,"
-    "exec_code_los,exec_code_all,strip_trail_spaces,repl_tabs_spaces,"
-    "{InsertSubMenu,insert_timestamp,insert_special_char,insert_horiz_rule,insert_horiz_line,},"
-    "{ChangeCaseSubMenu,case_down,case_up,case_tggl,},"
-    "{RowSubMenu,cut_row,copy_row,del_row,dup_row,mv_up_row,mv_down_row,},separator,"
-    "{FindSubMenu,find_in_node,find_in_allnodes,find_in_node_names,find_iter_fw,find_iter_bw,},"
-    "{ReplaceSubMenu,replace_in_node,replace_in_allnodes,replace_iter_fw,}"
+const inline static char* POPUP_IMAGE_DEFAULT {
+    "img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss,"
+    "separator,img_ocr"
 };
-const inline static gchar* POPUP_IMAGE_DEFAULT {
-    "img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss,separator,img_ocr"
-};
-const inline static gchar* POPUP_LATEX_DEFAULT {
+const inline static char* POPUP_LATEX_DEFAULT {
     "tex_cut,tex_copy,tex_del,separator,tex_edit,tex_save"
 };
-const inline static gchar* POPUP_ANCHOR_DEFAULT {
+const inline static char* POPUP_ANCHOR_DEFAULT {
     "anch_cut,anch_copy,anch_del,separator,anch_link,anch_edit"
 };
-const inline static gchar* POPUP_EMBFILE_DEFAULT {
-    "emb_file_cut,emb_file_copy,emb_file_del,separator,emb_file_open,emb_file_save,separator,emb_file_rename"
+const inline static char* POPUP_EMBFILE_DEFAULT {
+    "emb_file_cut,emb_file_copy,emb_file_del,separator,emb_file_open,emb_file_save,separator,"
+    "emb_file_rename"
 };
-const inline static gchar* POPUP_TERMINAL_DEFAULT {
-    "term_copy,term_paste,term_reset"
-};
-const inline static gchar* POPUP_LINK_DEFAULT {
+const inline static char* POPUP_LINK_DEFAULT {
     "separator,apply_tag_link,separator,link_cut,link_copy,link_dismiss,link_delete"
 };
-const inline static gchar* POPUP_CODEBOX_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,"
-    "codebox_load_from_file,codebox_save_to_file,separator,"
-    "codebox_cut,codebox_copy,codebox_copy_content,codebox_delete,codebox_delete_keeping_text,separator,"
-    "codebox_increase_width,codebox_decrease_width,codebox_increase_height,codebox_decrease_height,separator,"
-    "exec_code_all,exec_code_los,strip_trail_spaces,repl_tabs_spaces,separator,"
-    "codebox_change_properties"
-};
-const inline static gchar* POPUP_TABLE_CELL_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,"
-    "table_cut,table_copy,table_delete,separator,"
-    "{ColumnSubMenu,table_column_add,table_column_cut,table_column_copy,"
-    "table_column_paste,table_column_delete,separator,"
-    "table_column_left,table_column_right,separator,"
-    "table_column_increase_width,table_column_decrease_width,},"
-    "{TableRowSubMenu,table_row_add,table_row_cut,table_row_copy,"
-    "table_row_paste,table_row_delete,separator,"
-    "table_row_up,table_row_down,separator,"
-    "table_rows_sort_ascending,table_rows_sort_descending,},"
-    "separator,table_edit_properties,table_export"
+const inline static char* POPUP_TABLE_CELL_DEFAULT {
+    "separator,cut_rich,copy_rich,paste_rich,separator,table_cut,table_copy,table_delete,separator,"
+    "{ColumnSubMenu,table_column_add,table_column_cut,table_column_copy,table_column_paste,"
+    "table_column_delete,separator,table_column_left,table_column_right,separator,"
+    "table_column_increase_width,table_column_decrease_width,},{TableRowSubMenu,table_row_add,"
+    "table_row_cut,table_row_copy,table_row_paste,table_row_delete,separator,table_row_up,"
+    "table_row_down,separator,table_rows_sort_ascending,table_rows_sort_descending,},separator,"
+    "table_edit_properties,table_export"
 };
 
-const inline static gchar* LANG_DEFAULT{"default"};
+const inline static char* LANG_DEFAULT{"default"};
 
-const inline static std::vector<const gchar*> AVAILABLE_LANGS {
+const inline static std::vector<const char*> AVAILABLE_LANGS {
     LANG_DEFAULT, "ar", "bg", "cs", "de", "el", "en", "es", "fa", "fi", "fr", "hi_IN", "hr", "hu", "hy", "it",
     "ja", "kk_KZ", "kk_LA", "ko", "lt", "nl", "pl", "pt", "pt_BR", "ro", "ru", "sk", "sl", "sv", "ta", "tr", "uk", "zh_CN", "zh_TW"
 };
@@ -436,7 +388,7 @@ const inline static int MAX_TOOLTIP_LINK_CHARS     {150};
 const inline static int ADVISED_TABLE_LIGHT_HEAVY  {25};
 
 // do not use _NODE_CUSTOM_ICONS directly, use wrapper CtStockIcon instead
-const inline static std::vector<const gchar*> _NODE_CUSTOM_ICONS {
+const inline static std::vector<const char*> _NODE_CUSTOM_ICONS {
     nullptr,                // NEVER USED
     "ct_circle-green",      //  1
     "ct_circle-yellow",     //  2
@@ -737,7 +689,7 @@ const inline static std::vector<int> NODE_CUSTOM_ICONS_ORDERED {
 };
 
 // former NODES_ICONS
-const inline static std::array<const gchar*, 11> NODE_CHERRY_ICONS {
+const inline static std::array<const char*, 11> NODE_CHERRY_ICONS {
     CHERRY_RED,         //  0
     CHERRY_BLUE,        //  1
     CHERRY_ORANGE,      //  2
@@ -751,7 +703,7 @@ const inline static std::array<const gchar*, 11> NODE_CHERRY_ICONS {
     CHERRY_GRAY         // 10
 };
 
-const inline static std::vector<std::pair<const gchar*, const gchar*>> NODE_CODE_ICONS {
+const inline static std::vector<std::pair<const char*, const char*>> NODE_CODE_ICONS {
     std::make_pair("c",             "ct_c"),
     std::make_pair("c-sharp",       "ct_csharp"),
     std::make_pair("cmake",         "ct_cmake"),
@@ -789,74 +741,31 @@ const inline static std::vector<std::pair<const gchar*, const gchar*>> NODE_CODE
     std::make_pair("yaml",          "ct_yaml"),
 };
 
-const inline static gchar* CODE_EXEC_TMP_SRC  {"<tmp_src_path>"};
-const inline static gchar* CODE_EXEC_TMP_BIN  {"<tmp_bin_path>"};
-const inline static gchar* CODE_EXEC_CODE_TXT {"<code_txt>"};
-const inline static gchar* CODE_EXEC_COMMAND  {"<command>"};
-
-const inline static std::vector<std::pair<const std::string, const std::string>> CODE_EXEC_TYPE_CMD_DEFAULT {
-    std::make_pair("c",          std::string{"gcc -o "} + CODE_EXEC_TMP_BIN + " " + CODE_EXEC_TMP_SRC + " && " + CODE_EXEC_TMP_BIN),
-    std::make_pair("cpp",        std::string{"g++ -o "} + CODE_EXEC_TMP_BIN + " " + CODE_EXEC_TMP_SRC + " && " + CODE_EXEC_TMP_BIN),
-    std::make_pair("dosbatch",   std::string{"call "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("perl",       std::string{"perl "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("powershell", std::string{"powershell -File "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("python",     std::string{"python2 "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("python3",    std::string{"python3 "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("sh",         CODE_EXEC_CODE_TXT),
-    std::make_pair("c-sharp",    std::string{"csc /out:"} + CODE_EXEC_TMP_BIN + " " + CODE_EXEC_TMP_SRC + " && " + CODE_EXEC_TMP_BIN),
-    std::make_pair("rust",       std::string{"rustc -o "} + CODE_EXEC_TMP_BIN + " " + CODE_EXEC_TMP_SRC + " && " + CODE_EXEC_TMP_BIN),
-    std::make_pair("java",       std::string{"java "} + CODE_EXEC_TMP_SRC),
-    std::make_pair("go",         std::string{"go run "} + CODE_EXEC_TMP_SRC),
-};
-
-const inline static std::vector<std::pair<const std::string, const std::string>> CODE_EXEC_TYPE_EXT_DEFAULT {
-    std::make_pair("c",          "c"),
-    std::make_pair("cpp",        "cpp"),
-    std::make_pair("dosbatch",   "bat"),
-    std::make_pair("perl",       "pl"),
-    std::make_pair("powershell", "ps1"),
-    std::make_pair("python",     "py"),
-    std::make_pair("python3",    "py"),
-    std::make_pair("sh",         "sh"),
-    std::make_pair("c-sharp",    "cs"),
-    std::make_pair("java",       "java"),
-    std::make_pair("rust",       "rs"),
-    std::make_pair("go",         "go"),
-};
-
-const inline static std::unordered_map<std::string, std::string> CODE_EXEC_TERM_RUN_DEFAULT {
-    {"linux", std::string("xterm -hold -geometry 180x45 -e \"") + CODE_EXEC_COMMAND + "\" &"},
-    {"win",   std::string("start cmd /k \"") + CODE_EXEC_COMMAND + "\""}
-};
-
 const inline static std::array<std::string_view, 4>  INVALID_HTML_TAGS = {
     "script", "title", "head", "html"
 };
 
-// List of extensions for cherrytree save files, for use with gtk FileFilter
+// Documents that can be opened
 const inline static std::vector<std::string> CT_FILE_EXTENSIONS_FILTER = {
-    "*.ctbx", "*.ctxx", "*.ctdx", "*.ctzx", "*.ctb", "*.ctx", "*.ctd", "*.ctz"
+    "*.ctbx", "*.ctb"
 };
 
-const inline static Glib::ustring TARGET_CTD_PLAIN_TEXT = "UTF8_STRING";
-const inline static Glib::ustring TARGET_CTD_RICH_TEXT = "CTD_RICH";
-const inline static Glib::ustring TARGET_CTD_TABLE = "CTD_TABLE";
-const inline static Glib::ustring TARGET_CTD_CODEBOX = "CTD_CODEBOX";
-const inline static Glib::ustring TARGET_WIN_HTML = "HTML Format";
-const inline static std::vector<Glib::ustring> TARGETS_HTML = {"text/html", TARGET_WIN_HTML};
-const inline static Glib::ustring TARGET_URI_LIST = "text/uri-list";
-const inline static Glib::ustring TARGET_GTK_TEXT_BUFFER_CONTENTS = "GTK_TEXT_BUFFER_CONTENTS";
-const inline static std::vector<Glib::ustring> TARGETS_PLAIN_TEXT = {"UTF8_STRING", "COMPOUND_TEXT", "STRING", "TEXT", "text/plain;charset=utf-8", "text/plain"};
-const inline static std::vector<Glib::ustring> TARGETS_IMAGES = {
+const inline static CtString TARGET_CTD_PLAIN_TEXT = "UTF8_STRING";
+const inline static CtString TARGET_CTD_RICH_TEXT = "CTD_RICH";
+const inline static CtString TARGET_CTD_TABLE = "CTD_TABLE";
+const inline static CtString TARGET_WIN_HTML = "HTML Format";
+const inline static std::vector<CtString> TARGETS_HTML = {"text/html", TARGET_WIN_HTML};
+const inline static CtString TARGET_URI_LIST = "text/uri-list";
+const inline static std::vector<CtString> TARGETS_PLAIN_TEXT = {"UTF8_STRING", "COMPOUND_TEXT", "STRING", "TEXT", "text/plain;charset=utf-8", "text/plain"};
+const inline static std::vector<CtString> TARGETS_IMAGES = {
     "image/png", "image/jpeg", "image/bmp", "image/tiff", "image/webp", "image/x-MS-bmp", "image/x-bmp",
     "public.png", "public.jpeg", "public.tiff"
 };
-const inline static Glib::ustring TARGET_WINDOWS_URI_LIST_CF_HDROP = "CF_HDROP";
-const inline static Glib::ustring TAG_UL_START = "<ul>";
-const inline static Glib::ustring TAG_UL_END = "</ul>";
-const inline static Glib::ustring TAG_OL_START = "<ol>";
-const inline static Glib::ustring TAG_OL_END = "</ol>";
-const inline static Glib::ustring TAG_LI_START = "<li>";
-const inline static Glib::ustring TAG_LI_END = "</li>";
+const inline static CtString TAG_UL_START = "<ul>";
+const inline static CtString TAG_UL_END = "</ul>";
+const inline static CtString TAG_OL_START = "<ol>";
+const inline static CtString TAG_OL_END = "</ol>";
+const inline static CtString TAG_LI_START = "<li>";
+const inline static CtString TAG_LI_END = "</li>";
 
 }; // struct CtConst

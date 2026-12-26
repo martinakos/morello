@@ -83,23 +83,23 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
     // Enable the timeline for all tests (disabled by default)
     pWin->get_ct_config()->timelineEnabled = true;
 
-    spdlog::info("=== Timeline Panel Tests ===");
+    ctlog::info("=== Timeline Panel Tests ===");
 
     // Select a node first
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     // --- TimelineEntry_AddAndRetrieve ---
     {
-        spdlog::info("TimelineEntry_AddAndRetrieve");
+        ctlog::info("TimelineEntry_AddAndRetrieve");
         panel->clear();
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
         ASSERT_TRUE(treeIter);
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         CtTimelineEntry e;
         e.nodeId = nodeId;
@@ -128,11 +128,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Chronological_NewestOnTopNodesRepeated ---
     {
-        spdlog::info("Chronological_NewestOnTopNodesRepeated");
+        ctlog::info("Chronological_NewestOnTopNodesRepeated");
         panel->clear();
         drainEvents();
 
-        auto f_entry = [](gint64 nodeId, gint64 ts, const char* desc) {
+        auto f_entry = [](int64_t nodeId, int64_t ts, const char* desc) {
             CtTimelineEntry e;
             e.nodeId = nodeId;
             e.timestamp = ts;
@@ -167,7 +167,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Chronological_LoadSortsGroupedFile ---
     {
-        spdlog::info("Chronological_LoadSortsGroupedFile");
+        ctlog::info("Chronological_LoadSortsGroupedFile");
         panel->clear();
         drainEvents();
 
@@ -191,11 +191,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- OffsetAdjust_E2E_InsertShiftsOlder ---
     {
-        spdlog::info("OffsetAdjust_E2E_InsertShiftsOlder");
+        ctlog::info("OffsetAdjust_E2E_InsertShiftsOlder");
         panel->clear();
         drainEvents();
 
-        gint64 testNodeId = 54321;
+        int64_t testNodeId = 54321;
 
         CtTimelineEntry e1;
         e1.nodeId = testNodeId;
@@ -222,11 +222,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- OffsetAdjust_E2E_DeleteShiftsOlder ---
     {
-        spdlog::info("OffsetAdjust_E2E_DeleteShiftsOlder");
+        ctlog::info("OffsetAdjust_E2E_DeleteShiftsOlder");
         panel->clear();
         drainEvents();
 
-        gint64 testNodeId = 54322;
+        int64_t testNodeId = 54322;
 
         CtTimelineEntry e1;
         e1.nodeId = testNodeId;
@@ -252,11 +252,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- OffsetAdjust_E2E_ManyActions ---
     {
-        spdlog::info("OffsetAdjust_E2E_ManyActions");
+        ctlog::info("OffsetAdjust_E2E_ManyActions");
         panel->clear();
         drainEvents();
 
-        gint64 testNodeId = 99999;
+        int64_t testNodeId = 99999;
 
         for (int i = 0; i < 5; ++i) {
             CtTimelineEntry e;
@@ -279,7 +279,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- LoadEntries_PruneByUseDay ---
     {
-        spdlog::info("LoadEntries_PruneByUseDay");
+        ctlog::info("LoadEntries_PruneByUseDay");
 
         auto* config = pWin->get_ct_config();
         int savedUseDay = config->timelineUseDay;
@@ -325,11 +325,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- UpdateCursorScroll ---
     {
-        spdlog::info("UpdateCursorScroll");
+        ctlog::info("UpdateCursorScroll");
         panel->clear();
         drainEvents();
 
-        gint64 testNodeId = 77777;
+        int64_t testNodeId = 77777;
 
         CtTimelineEntry e1;
         e1.nodeId = testNodeId;
@@ -355,7 +355,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- RemoveEntriesForNode ---
     {
-        spdlog::info("RemoveEntriesForNode");
+        ctlog::info("RemoveEntriesForNode");
         panel->clear();
         drainEvents();
 
@@ -390,8 +390,8 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Grouping: the actions in a row on one node are one entry ---
     {
-        spdlog::info("Grouping_ConsecutiveActionsOneEntry");
-        auto f_entry = [](gint64 nodeId, gint64 ts, const char* desc) {
+        ctlog::info("Grouping_ConsecutiveActionsOneEntry");
+        auto f_entry = [](int64_t nodeId, int64_t ts, const char* desc) {
             CtTimelineEntry e;
             e.nodeId = nodeId;
             e.timestamp = ts;
@@ -403,11 +403,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         auto& tv = panel->getTreeView();
         auto store = tv.get_model();
         // the entries newest first: their node, number of actions, and whether unfolded
-        auto f_check = [&](const std::vector<std::tuple<gint64, size_t, bool>>& expected) {
+        auto f_check = [&](const std::vector<std::tuple<int64_t, size_t, bool>>& expected) {
             ASSERT_EQ(store->children().size(), expected.size());
             size_t i{0};
             for (const auto& row : store->children()) {
-                gint64 nodeId{0};
+                int64_t nodeId{0};
                 row.get_value(4/*the node id column*/, nodeId);
                 EXPECT_EQ(nodeId, std::get<0>(expected[i])) << "entry " << i;
                 EXPECT_EQ(row.children().size(), std::get<1>(expected[i])) << "entry " << i;
@@ -462,7 +462,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- The node icons show only when the preferences say so ---
     {
-        spdlog::info("ShowIcons_Preference");
+        ctlog::info("ShowIcons_Preference");
         auto* pIconColumn = panel->getTreeView().get_column(0);
         ASSERT_TRUE(pIconColumn);
         const bool showIcons = pWin->get_ct_config()->timelineShowIcons;
@@ -479,7 +479,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Visits: opening a node adds an entry, when the preferences say so ---
     {
-        spdlog::info("Visits_OpeningNodesAddsEntries");
+        ctlog::info("Visits_OpeningNodesAddsEntries");
         panel->clear();
         drainEvents();
         CtTreeIter iterB = pWin->get_tree_store().get_node_from_node_name("b");
@@ -488,18 +488,18 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         ASSERT_TRUE(iterOther);
         ASSERT_NE(iterOther.get_node_id(), iterB.get_node_id());
         auto f_select = [&](CtTreeIter iter) {
-            pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(iter));
+            pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(iter));
             drainEvents();
         };
         auto& tv = panel->getTreeView();
         auto store = tv.get_model();
         auto f_operation = [&](size_t idx) {
-            Glib::ustring operation;
+            CtString operation;
             store->children()[idx]->get_value(2/*the operation column*/, operation);
             return operation;
         };
         auto f_node_id = [&](size_t idx) {
-            gint64 nodeId{0};
+            int64_t nodeId{0};
             store->children()[idx]->get_value(4/*the node id column*/, nodeId);
             return nodeId;
         };
@@ -561,7 +561,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Grouping: an entry of a deleted node shows the name stored with its actions ---
     {
-        spdlog::info("Grouping_DeletedNodeName");
+        ctlog::info("Grouping_DeletedNodeName");
         panel->clear();
         CtTimelineEntry e;
         e.nodeId = 99999999; // no such node
@@ -574,11 +574,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         panel->add_entry(e);
         auto store = panel->getTreeView().get_model();
         ASSERT_EQ(store->children().size(), 1u);
-        Glib::ustring name, tooltip;
+        CtString name, tooltip;
         store->children().begin()->get_value(1/*the name column*/, name);
         store->children().begin()->get_value(17/*the tooltip column*/, tooltip);
         EXPECT_EQ(name, "Medical");
-        Glib::ustring markup;
+        CtString markup;
         store->children().begin()->get_value(18/*the name markup column*/, markup);
         EXPECT_EQ(markup, "<b>Medical</b> (deleted)");
         EXPECT_EQ(tooltip, "Health &amp; Care / Medical");
@@ -599,7 +599,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Grouping: a click on an entry opens its node and unfolds it, without a replay ---
     {
-        spdlog::info("Grouping_EntryClickOpensNode");
+        ctlog::info("Grouping_EntryClickOpensNode");
         panel->clear();
         drainEvents();
         CtTreeIter iterB = pWin->get_tree_store().get_node_from_node_name("b");
@@ -620,14 +620,14 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         e.actionDescription = "B";
         e.nodeId = iterB.get_node_id();
         panel->add_entry(e);
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(iterB));
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(iterB));
         drainEvents();
 
         auto& tv = panel->getTreeView();
         auto store = tv.get_model();
         ASSERT_EQ(store->children().size(), 2u);
         const Gtk::TreePath pathOther = store->get_path(store->children()[1]);
-        Glib::ustring markup;
+        CtString markup;
         store->children()[1]->get_value(18/*the name markup column*/, markup);
         EXPECT_EQ(markup, "<b>" + str::xml_escape(iterOther.get_node_name()) + "</b>");
         store->children()[1]->children().begin()->get_value(18/*the name markup column*/, markup);
@@ -647,7 +647,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         EXPECT_FALSE(panel->isReplaying());
         EXPECT_FALSE(panel->isReplaying()) << "a click on an entry must not replay";
 
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(iterB));
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(iterB));
         panel->clear();
         drainEvents();
     }
@@ -673,13 +673,13 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- InsertText creates timeline entry with INS and flashes ---
     {
-        spdlog::info("CrossCompare: InsertText");
+        ctlog::info("CrossCompare: InsertText");
         panel->clear();
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
         ASSERT_TRUE(treeIter);
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         auto buffer = pWin->curr_buffer();
         ASSERT_TRUE(buffer);
@@ -723,14 +723,14 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeleteText creates timeline entry with DEL and flashes ---
     {
-        spdlog::info("CrossCompare: DeleteText");
+        ctlog::info("CrossCompare: DeleteText");
         panel->clear();
         drainEvents();
 
         auto buffer = pWin->curr_buffer();
         ASSERT_TRUE(buffer);
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         // Insert text first, then delete
         buffer->place_cursor(buffer->begin());
@@ -772,14 +772,14 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Format (bold) creates timeline entry with FMT and flashes ---
     {
-        spdlog::info("CrossCompare: FormatBold");
+        ctlog::info("CrossCompare: FormatBold");
         panel->clear();
         drainEvents();
 
         auto buffer = pWin->curr_buffer();
         ASSERT_TRUE(buffer);
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         // Need some text to format
         buffer->place_cursor(buffer->begin());
@@ -822,7 +822,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Undo creates a timeline entry ---
     {
-        spdlog::info("CrossCompare: UndoCreatesEntry");
+        ctlog::info("CrossCompare: UndoCreatesEntry");
         panel->clear();
         drainEvents();
 
@@ -853,7 +853,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- An undo entry records what the undo did, so replaying older entries is right ---
     {
-        spdlog::info("CrossCompare: UndoEntryReplaysCorrectly");
+        ctlog::info("CrossCompare: UndoEntryReplaysCorrectly");
         panel->clear();
         drainEvents();
 
@@ -869,7 +869,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         buffer->select_range(buffer->begin(), buffer->get_iter_at_offset(6));
         pActions->apply_tag_bold();
         drainEvents();
-        const Glib::ustring textNow = buffer->get_text();
+        const CtString textNow = buffer->get_text();
         buffer->erase(buffer->get_iter_at_offset(1), buffer->get_iter_at_offset(2));
         drainEvents();
         pBridge->onCursorMoved();
@@ -893,8 +893,8 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         tv.row_activated(timeline_action_path(panel, fmtRow), *tv.get_column(0));
         bool sawReplay{false};
         int wrongText{0};
-        const gint64 deadline = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
-        while (g_get_monotonic_time() < deadline) {
+        const int64_t deadline = ct_monotonic_usec() + 10 * G_USEC_PER_SEC;
+        while (ct_monotonic_usec() < deadline) {
             gtk_main_iteration_do(false);
             if (panel->isReplaying()) {
                 sawReplay = true;
@@ -915,7 +915,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Redo creates a timeline entry ---
     {
-        spdlog::info("CrossCompare: RedoCreatesEntry");
+        ctlog::info("CrossCompare: RedoCreatesEntry");
         panel->clear();
         drainEvents();
 
@@ -949,7 +949,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Undo stack count matches timeline entry count ---
     {
-        spdlog::info("CrossCompare: UndoStackMatchesTimeline");
+        ctlog::info("CrossCompare: UndoStackMatchesTimeline");
         panel->clear();
         drainEvents();
 
@@ -993,7 +993,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Every entry has a non-empty actionType ---
     {
-        spdlog::info("CrossCompare: AllEntriesHaveActionType");
+        ctlog::info("CrossCompare: AllEntriesHaveActionType");
         panel->clear();
         drainEvents();
 
@@ -1033,12 +1033,12 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Model replay requires valid deltaData ---
     {
-        spdlog::info("CrossCompare: ReplayRequiresDeltaData");
+        ctlog::info("CrossCompare: ReplayRequiresDeltaData");
         panel->clear();
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         // Entries without deltaData should trigger fallback highlight (not model-based replay)
         std::vector<std::string> contentTypes = {
@@ -1071,10 +1071,10 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- Node operations: NPr, NAd, NMv create entries (no crash on click) ---
     {
-        spdlog::info("CrossCompare: NodeOpsCreateEntries");
+        ctlog::info("CrossCompare: NodeOpsCreateEntries");
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         std::vector<std::string> nodeOpTypes = {"NPr", "NAd", "NMv"};
 
@@ -1104,11 +1104,11 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- A deleted node: its entry keeps the node's name and path ---
     {
-        spdlog::info("CrossCompare: DeleteNodeKeepsName");
+        ctlog::info("CrossCompare: DeleteNodeKeepsName");
         panel->clear();
         drainEvents();
         // a leaf node other than the one the tests work in
-        const gint64 workNodeId = pWin->curr_tree_iter().get_node_id();
+        const int64_t workNodeId = pWin->curr_tree_iter().get_node_id();
         CtTreeIter leafIter;
         std::function<void(CtTreeIter)> f_find_leaf = [&](CtTreeIter iter) {
             for (; iter and not leafIter; ++iter) {
@@ -1120,7 +1120,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         };
         f_find_leaf(pWin->get_tree_store().get_ct_iter_first());
         ASSERT_TRUE(leafIter);
-        const gint64 leafId = leafIter.get_node_id();
+        const int64_t leafId = leafIter.get_node_id();
         const std::string leafName = leafIter.get_node_name().raw();
         const std::string leafPath = CtMiscUtil::get_node_hierarchical_name(leafIter, " / ", false/*for_filename*/);
 
@@ -1133,17 +1133,17 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         EXPECT_EQ(entries[0].nodeId, leafId);
         EXPECT_EQ(entries[0].nodeName, leafName);
         EXPECT_EQ(entries[0].nodePath, leafPath);
-        Glib::ustring shownName;
+        CtString shownName;
         panel->getTreeView().get_model()->children().begin()->get_value(1/*the name column*/, shownName);
         EXPECT_EQ(shownName, leafName);
-        Glib::ustring shownMarkup;
+        CtString shownMarkup;
         panel->getTreeView().get_model()->children().begin()->get_value(18/*the name markup column*/, shownMarkup);
         EXPECT_EQ(shownMarkup, "<b>" + str::xml_escape(leafName) + "</b> (deleted)");
 
         pActions->requested_step_back(); // the node back
         drainEvents();
         EXPECT_TRUE(pWin->get_tree_store().get_node_from_node_id(leafId));
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(
             pWin->get_tree_store().get_node_from_node_id(workNodeId)));
         panel->clear();
         drainEvents();
@@ -1151,7 +1151,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForINS ---
     {
-        spdlog::info("DeltaData_PopulatedForINS");
+        ctlog::info("DeltaData_PopulatedForINS");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1189,7 +1189,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForDEL ---
     {
-        spdlog::info("DeltaData_PopulatedForDEL");
+        ctlog::info("DeltaData_PopulatedForDEL");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1239,7 +1239,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_LargeDeltas ---
     {
-        spdlog::info("DeltaData_LargeDeltas");
+        ctlog::info("DeltaData_LargeDeltas");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1250,7 +1250,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         ASSERT_TRUE(rBuffer);
 
         // Insert a very large string (>64KB) — delta should still be populated
-        Glib::ustring bigText(70000, 'X');
+        CtString bigText(70000, 'X');
         rBuffer->place_cursor(rBuffer->end());
         rBuffer->insert_at_cursor(bigText);
         drainEvents();
@@ -1275,7 +1275,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- EnableDisable_ControlsTimelineCreation ---
     {
-        spdlog::info("EnableDisable_ControlsTimelineCreation");
+        ctlog::info("EnableDisable_ControlsTimelineCreation");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = false;
@@ -1335,13 +1335,13 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_StoredAndRetrievedFromPanel ---
     {
-        spdlog::info("DeltaData_StoredAndRetrievedFromPanel");
+        ctlog::info("DeltaData_StoredAndRetrievedFromPanel");
         panel->clear();
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
         ASSERT_TRUE(treeIter);
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         CtTimelineEntry e;
         e.nodeId = nodeId;
@@ -1370,7 +1370,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForFMT ---
     {
-        spdlog::info("DeltaData_PopulatedForFMT");
+        ctlog::info("DeltaData_PopulatedForFMT");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1419,7 +1419,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForTED ---
     {
-        spdlog::info("DeltaData_PopulatedForTED");
+        ctlog::info("DeltaData_PopulatedForTED");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1427,7 +1427,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
         auto rBuffer = pWin->curr_buffer();
         ASSERT_TRUE(rBuffer);
 
@@ -1460,7 +1460,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForWIns ---
     {
-        spdlog::info("DeltaData_PopulatedForWIns");
+        ctlog::info("DeltaData_PopulatedForWIns");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1471,7 +1471,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
         auto rBuffer = pWin->curr_buffer();
         ASSERT_TRUE(rBuffer);
 
@@ -1515,7 +1515,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForCBed ---
     {
-        spdlog::info("DeltaData_PopulatedForCBed");
+        ctlog::info("DeltaData_PopulatedForCBed");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1526,7 +1526,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
         auto rBuffer = pWin->curr_buffer();
         ASSERT_TRUE(rBuffer);
 
@@ -1579,7 +1579,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
 
     // --- DeltaData_PopulatedForTCel ---
     {
-        spdlog::info("DeltaData_PopulatedForTCel");
+        ctlog::info("DeltaData_PopulatedForTCel");
         auto* config = pWin->get_ct_config();
         bool savedEnabled = config->timelineEnabled;
         config->timelineEnabled = true;
@@ -1590,7 +1590,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         drainEvents();
 
         auto treeIter = pWin->curr_tree_iter();
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
         auto rBuffer = pWin->curr_buffer();
         ASSERT_TRUE(rBuffer);
 
@@ -1602,7 +1602,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         for (int r = 0; r < 2; r++) {
             tbl.push_back(CtTableRow{});
             for (int c = 0; c < 2; c++) {
-                tbl.back().push_back(new Glib::ustring{"c" + std::to_string(r) + std::to_string(c)});
+                tbl.back().push_back(new CtString{"c" + std::to_string(r) + std::to_string(c)});
             }
         }
         CtTableLight* pCtTable = new CtTableLight{pWin, tbl, 60, charOffset, "", CtTableColWidths{}};
@@ -1645,7 +1645,7 @@ void TestTimelineApp::_run_tests(CtMainWin* pWin)
         drainEvents();
     }
 
-    spdlog::info("=== All Timeline Tests Passed ===");
+    ctlog::info("=== All Timeline Tests Passed ===");
 }
 
 TEST(TimelineGUI, AllTests)
@@ -1692,12 +1692,12 @@ void TestTimelineScrollApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
-    Glib::ustring lines;
+    CtString lines;
     for (int i = 0; i < 300; ++i) lines += "scroll test line " + std::to_string(i) + "\n";
     buffer->place_cursor(buffer->end());
     buffer->insert_at_cursor(lines);
@@ -1732,8 +1732,8 @@ void TestTimelineScrollApp::on_activate()
     double scrollFirst{-1}, maxScrollMove{0}, maxOffCentre{0};
     int hidden{0};
     bool sawReplay{false};
-    const gint64 deadline = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline) {
+    const int64_t deadline = ct_monotonic_usec() + 10 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline) {
         gtk_main_iteration_do(false);
         if (gtk_events_pending()) continue;
         if (panel->isReplaying()) {
@@ -1813,11 +1813,11 @@ void TestTimelineNodeSwitchApp::on_activate()
 
     // start on a node without timeline entries, as after opening the document
     auto& treeStore = pWin->get_tree_store();
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(treeStore.get_node_from_node_id(1)));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(treeStore.get_node_from_node_id(1)));
     drainEvents();
 
     struct NodeState { int chars; size_t widgets; };
-    auto f_state = [&](gint64 nodeId) {
+    auto f_state = [&](int64_t nodeId) {
         CtTreeIter it = treeStore.get_node_from_node_id(nodeId);
         return NodeState{it.get_node_text_buffer()->get_char_count(), it.get_anchored_widgets_fast().size()};
     };
@@ -1828,7 +1828,7 @@ void TestTimelineNodeSwitchApp::on_activate()
     ASSERT_FALSE(pWin->get_file_save_needed());
 
     // entries as loaded from the timeline file of a previous session
-    auto f_entry = [](gint64 nodeId, gint64 ts) {
+    auto f_entry = [](int64_t nodeId, int64_t ts) {
         CtTimelineEntry e;
         e.nodeId = nodeId;
         e.timestamp = ts;
@@ -1857,8 +1857,8 @@ void TestTimelineNodeSwitchApp::on_activate()
     ASSERT_EQ(pWin->curr_tree_iter().get_node_id(), 2);
     f_activate(1);  // while node 2 is still flashing
 
-    const gint64 deadline = g_get_monotonic_time() + 15 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline) {
+    const int64_t deadline = ct_monotonic_usec() + 15 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline) {
         drainEvents();
         if (!panel->isReplaying()) break;
         g_usleep(5000);
@@ -1916,8 +1916,8 @@ void TestTimelineStopOnNodeSwitchApp::on_activate()
     auto* pOverlay = pWin->get_drawing_overlay();
     pWin->get_ct_config()->timelineEnabled = true;
     auto& treeStore = pWin->get_tree_store();
-    auto f_select = [&](gint64 nodeId) {
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(treeStore.get_node_from_node_id(nodeId)));
+    auto f_select = [&](int64_t nodeId) {
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(treeStore.get_node_from_node_id(nodeId)));
     };
 
     // a word of node 2 made bold, then the user moves to node 1
@@ -1933,18 +1933,18 @@ void TestTimelineStopOnNodeSwitchApp::on_activate()
     drainEvents();
 
     auto f_tags_at = [&](int offset) {
-        std::vector<Glib::ustring> names;
+        std::vector<CtString> names;
         for (auto& tag : rBuffer2->get_iter_at_offset(offset).get_tags()) names.push_back(tag->property_name());
         return names;
     };
-    const Glib::ustring textBefore = rBuffer2->get_text();
+    const CtString textBefore = rBuffer2->get_text();
     const auto tagsBefore = f_tags_at(1);
     ASSERT_FALSE(rBuffer2->get_modified());
 
     auto& tv = panel->getTreeView();
     tv.row_activated(timeline_action_path(panel, 0), *tv.get_column(0));
-    const gint64 deadline = g_get_monotonic_time() + 5 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline and (not panel->isReplaying() or pOverlay->getHighlightRegion().empty())) {
+    const int64_t deadline = ct_monotonic_usec() + 5 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline and (not panel->isReplaying() or pOverlay->getHighlightRegion().empty())) {
         gtk_main_iteration_do(false);
     }
     ASSERT_TRUE(panel->isReplaying());
@@ -1980,14 +1980,14 @@ struct DrawnScrollValues
     std::vector<int> values; // a value is added when it differs from the previous frame
     bool recording{false};
     CtDrawingOverlay* pOverlay{nullptr};
-    static gboolean on_draw(GtkWidget*, cairo_t*, gpointer data)
+    static bool on_draw(GtkWidget*, cairo_t*, void* data)
     {
         auto* p = static_cast<DrawnScrollValues*>(data);
         // hidden under the picture of the previous frame
-        if (p->pOverlay and p->pOverlay->hasSnapshot()) return FALSE;
+        if (p->pOverlay and p->pOverlay->hasSnapshot()) return false;
         const int value = static_cast<int>(p->vAdj->get_value());
         if (p->recording and (p->values.empty() or p->values.back() != value)) p->values.push_back(value);
-        return FALSE;
+        return false;
     }
 };
 
@@ -2030,12 +2030,12 @@ void TestTimelineMinimalScrollApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
-    Glib::ustring lines;
+    CtString lines;
     for (int i = 0; i < 300; ++i) lines += "scroll test line " + std::to_string(i) + "\n";
     buffer->place_cursor(buffer->end());
     buffer->insert_at_cursor(lines);
@@ -2057,8 +2057,8 @@ void TestTimelineMinimalScrollApp::on_activate()
         tv.row_activated(timeline_action_path(panel, 0), *tv.get_column(0));
         drawn.recording = true;
         bool sawReplay{false};
-        const gint64 deadline = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
-        while (g_get_monotonic_time() < deadline) {
+        const int64_t deadline = ct_monotonic_usec() + 10 * G_USEC_PER_SEC;
+        while (ct_monotonic_usec() < deadline) {
             gtk_main_iteration_do(false);
             if (panel->isReplaying()) sawReplay = true;
             else if (sawReplay) break;
@@ -2076,7 +2076,7 @@ void TestTimelineMinimalScrollApp::on_activate()
         const double scrollBefore = drawn.vAdj->get_value();
         Gdk::Rectangle visible;
         textView.get_visible_rect(visible);
-        Gtk::TextIter lineIter;
+        CtTextIter lineIter;
         int lineTop{0};
         textView.get_line_at_y(lineIter, visible.get_y() + visible.get_height() / 2, lineTop);
         auto wordEnd = lineIter;
@@ -2097,7 +2097,7 @@ void TestTimelineMinimalScrollApp::on_activate()
     {
         panel->clear();
         buffer->place_cursor(buffer->end());
-        Glib::ustring added;
+        CtString added;
         for (int i = 0; i < 30; ++i) added += "added at the bottom " + std::to_string(i) + "\n";
         buffer->insert_at_cursor(added);
         drainEvents();
@@ -2131,25 +2131,25 @@ struct DrawnBelowTable
     std::vector<int> endY; // screen y of the buffer end, added when it differs from the previous frame
     std::string frames; // about the frames in endY, to understand a failure
     bool recording{false};
-    static gboolean on_draw(GtkWidget*, cairo_t*, gpointer data)
+    static bool on_draw(GtkWidget*, cairo_t*, void* data)
     {
         auto* p = static_cast<DrawnBelowTable*>(data);
         // hidden under the picture of the previous frame
-        if (not p->recording or (p->pOverlay and p->pOverlay->hasSnapshot())) return FALSE;
+        if (not p->recording or (p->pOverlay and p->pOverlay->hasSnapshot())) return false;
         Gdk::Rectangle visible, end;
         p->pTextView->get_visible_rect(visible);
         p->pTextView->get_iter_location(p->pTextView->get_buffer()->end(), end);
         const int y = end.get_y() - visible.get_y();
         if (p->endY.empty() or p->endY.back() != y) {
             p->endY.push_back(y);
-            p->frames += fmt::format("\n{} ms: y {}, view {}x{}, scroll {}, chars {}, widgets", g_get_monotonic_time() / 1000, y,
+            p->frames += ct_format("\n{} ms: y {}, view {}x{}, scroll {}, chars {}, widgets", ct_monotonic_usec() / 1000, y,
                                      visible.get_width(), visible.get_height(), visible.get_y(), p->pTextView->get_buffer()->get_char_count());
             p->pTextView->foreach([p](Gtk::Widget& widget) {
                 const Gtk::Allocation allocation = widget.get_allocation();
-                p->frames += fmt::format(" {}x{} at {}", allocation.get_width(), allocation.get_height(), allocation.get_y());
+                p->frames += ct_format(" {}x{} at {}", allocation.get_width(), allocation.get_height(), allocation.get_y());
             });
         }
-        return FALSE;
+        return false;
     }
 };
 
@@ -2191,7 +2191,7 @@ void TestTimelineRebuiltTableApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("rich_table_test");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
     bool hasRichTable{false};
     for (auto* pWidget : ctIter.get_anchored_widgets_fast()) {
@@ -2214,8 +2214,8 @@ void TestTimelineRebuiltTableApp::on_activate()
     g_signal_connect_after(GTK_WIDGET(drawn.pTextView->gobj()), "draw", G_CALLBACK(DrawnBelowTable::on_draw), &drawn);
     // the window widens to fit the table after it is shown, which moves the text when lines
     // wrap: that is not part of the replay
-    const gint64 settled = g_get_monotonic_time() + G_USEC_PER_SEC / 2;
-    while (g_get_monotonic_time() < settled) {
+    const int64_t settled = ct_monotonic_usec() + G_USEC_PER_SEC / 2;
+    while (ct_monotonic_usec() < settled) {
         gtk_main_iteration_do(false);
         g_usleep(1000);
     }
@@ -2226,8 +2226,8 @@ void TestTimelineRebuiltTableApp::on_activate()
     auto& tv = panel->getTreeView();
     tv.row_activated(timeline_action_path(panel, 0), *tv.get_column(0));
     bool sawReplay{false};
-    const gint64 deadline = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline) {
+    const int64_t deadline = ct_monotonic_usec() + 10 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline) {
         gtk_main_iteration_do(false);
         if (panel->isReplaying()) sawReplay = drawn.recording = true;
         else if (sawReplay) break;
@@ -2276,8 +2276,8 @@ static bool timeline_replay_top_entry(CtTimelinePanel* panel, const std::functio
     auto& tv = panel->getTreeView();
     tv.row_activated(timeline_action_path(panel, rowIdx), *tv.get_column(0));
     bool sawReplay{false};
-    const gint64 deadline = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline) {
+    const int64_t deadline = ct_monotonic_usec() + 10 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline) {
         gtk_main_iteration_do(false);
         if (gtk_events_pending()) continue;
         if (panel->isReplaying()) {
@@ -2331,7 +2331,7 @@ void TestTimelineHighlightTextApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
     auto buffer = pWin->curr_buffer();
     Gtk::TextView& textView = pWin->get_text_view().mm();
@@ -2448,7 +2448,7 @@ void TestTimelineHighlightCellApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("rich_table_test");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
     CtTableRich* pTable{nullptr};
     for (auto* pWidget : ctIter.get_anchored_widgets_fast()) {
@@ -2475,8 +2475,8 @@ void TestTimelineHighlightCellApp::on_activate()
     entry.actionDescription = "Format (bold)";
     entry.regionOffset = tableOffset;
     entry.regionLength = 1;
-    entry.deltaData = "RCel|" + std::to_string(tableOffset) + "|0|0|" + Glib::Base64::encode(oldCell.toXml().raw())
-                    + "|" + Glib::Base64::encode(newCell.toXml().raw());
+    entry.deltaData = "RCel|" + std::to_string(tableOffset) + "|0|0|" + CtBase64::encode(oldCell.toXml().raw())
+                    + "|" + CtBase64::encode(newCell.toXml().raw());
     panel->load_entries({entry});
     drainEvents();
 
@@ -2530,7 +2530,7 @@ TEST(TimelineGUI, ReplayHighlightsRichCellChange)
 class TestTimelineReplayAppBase : public CtApp
 {
 public:
-    explicit TestTimelineReplayAppBase(const Glib::ustring& appId) : CtApp{appId, Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
+    explicit TestTimelineReplayAppBase(const CtString& appId) : CtApp{appId, Gio::APPLICATION_NON_UNIQUE} { _no_gui = true; }
 
 protected:
     static void drainEvents() { while (gtk_events_pending()) gtk_main_iteration_do(false); }
@@ -2544,9 +2544,9 @@ protected:
         pWin->get_ct_config()->timelineEnabled = true;
         return pWin;
     }
-    static void _select_node(CtMainWin* pWin, gint64 nodeId)
+    static void _select_node(CtMainWin* pWin, int64_t nodeId)
     {
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(pWin->get_tree_store().get_node_from_node_id(nodeId)));
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(pWin->get_tree_store().get_node_from_node_id(nodeId)));
         drainEvents();
     }
 };
@@ -2579,7 +2579,7 @@ void TestTimelineDrawingReplayApp::on_activate()
     auto* panel = pWin->get_timeline_panel();
     auto* pOverlay = pWin->get_drawing_overlay();
     _select_node(pWin, 1);
-    const gint64 nodeId = 1;
+    const int64_t nodeId = 1;
     auto pNode = pBridge->getDocumentModel()->getNodeById(nodeId);
     ASSERT_TRUE(pNode);
     const size_t canvasIdx = pNode->getDrawingCanvases().size();
@@ -2693,12 +2693,12 @@ void TestTimelineImageReplayApp::on_activate()
     auto* panel = pWin->get_timeline_panel();
     _select_node(pWin, 1);
     CtTreeIter ctIter = pWin->curr_tree_iter();
-    const gint64 nodeId = ctIter.get_node_id();
+    const int64_t nodeId = ctIter.get_node_id();
     auto buffer = pWin->curr_buffer();
     Gtk::TextView& textView = pWin->get_text_view().mm();
 
-    auto f_pixbuf = [](int width, int height, guint32 rgba) {
-        auto rPixbuf = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false/*alpha*/, 8, width, height);
+    auto f_pixbuf = [](int width, int height, uint32_t rgba) {
+        auto rPixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false/*alpha*/, 8, width, height);
         rPixbuf->fill(rgba);
         return rPixbuf;
     };
@@ -2725,8 +2725,8 @@ void TestTimelineImageReplayApp::on_activate()
     const int imageOffset = pOldImage->getOffset();
     {
         pBridge->endTextEditSession();
-        Gtk::TextIter iterStart = buffer->get_iter_at_child_anchor(pOldImage->getTextChildAnchor());
-        Gtk::TextIter iterEnd = iterStart;
+        CtTextIter iterStart = buffer->get_iter_at_child_anchor(pOldImage->getTextChildAnchor());
+        CtTextIter iterEnd = iterStart;
         iterEnd.forward_char();
         const CtWidgetDesc oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(imageOffset);
         buffer->erase(iterStart, iterEnd);
@@ -2807,7 +2807,7 @@ void TestTimelineFallbackHighlightApp::on_activate()
     auto buffer = pWin->curr_buffer();
     Gtk::TextView& textView = pWin->get_text_view().mm();
     ASSERT_GT(buffer->get_char_count(), 4);
-    const Glib::ustring textBefore = buffer->get_text();
+    const CtString textBefore = buffer->get_text();
     ASSERT_FALSE(buffer->get_modified());
 
     CtTimelineEntry entry;
@@ -2824,7 +2824,7 @@ void TestTimelineFallbackHighlightApp::on_activate()
 
     size_t samples{0}, covering{0}, textChanged{0};
     std::string color;
-    const gint64 start = g_get_monotonic_time();
+    const int64_t start = ct_monotonic_usec();
     ASSERT_TRUE(timeline_replay_top_entry(panel, [&]() {
         if (buffer->get_text() != textBefore) ++textChanged;
         const auto& region = pOverlay->getHighlightRegion();
@@ -2842,7 +2842,7 @@ void TestTimelineFallbackHighlightApp::on_activate()
             ++covering;
         }
     }));
-    const double seconds = static_cast<double>(g_get_monotonic_time() - start) / G_USEC_PER_SEC;
+    const double seconds = static_cast<double>(ct_monotonic_usec() - start) / G_USEC_PER_SEC;
     EXPECT_GT(samples, 0u) << "nothing was highlighted";
     EXPECT_EQ(covering, samples) << "the highlight should cover the place of the entry";
     EXPECT_EQ(color, "#00ff00") << "the highlight should use the colour of the preferences";
@@ -2895,7 +2895,7 @@ void TestTimelineAutosaveWaitsApp::on_activate()
     });
 
     auto* panel = pWin->get_timeline_panel();
-    auto f_bold_at = [](Glib::RefPtr<Gtk::TextBuffer> rBuffer, int offset) {
+    auto f_bold_at = [](CtTextBufferPtr rBuffer, int offset) {
         for (auto& tag : rBuffer->get_iter_at_offset(offset).get_tags()) {
             if (tag->property_name() == "weight_heavy") return true;
         }
@@ -2917,8 +2917,8 @@ void TestTimelineAutosaveWaitsApp::on_activate()
     auto& tv = panel->getTreeView();
     tv.row_activated(timeline_action_path(panel, 0), *tv.get_column(0));
     bool sawNotBold{false}, autosaveDue{false}, savedDuringReplay{false};
-    const gint64 deadline = g_get_monotonic_time() + 15 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline) {
+    const int64_t deadline = ct_monotonic_usec() + 15 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline) {
         gtk_main_iteration_do(false);
         if (panel->isReplaying()) {
             if (not f_bold_at(buffer2, 1)) sawNotBold = true;
@@ -2983,9 +2983,9 @@ void TestTimelineClickDuringSetupApp::on_activate()
     auto drainEvents = [](){
         while (gtk_events_pending()) gtk_main_iteration_do(false);
     };
-    auto f_iterate = [](gint64 usec) {
-        const gint64 until = g_get_monotonic_time() + usec;
-        while (g_get_monotonic_time() < until) {
+    auto f_iterate = [](int64_t usec) {
+        const int64_t until = ct_monotonic_usec() + usec;
+        while (ct_monotonic_usec() < until) {
             gtk_main_iteration_do(false);
             g_usleep(500);
         }
@@ -2999,10 +2999,10 @@ void TestTimelineClickDuringSetupApp::on_activate()
     pWin->get_ct_config()->timelineEnabled = true;
     pWin->get_ct_config()->timelineShowVisits = true;
     auto& treeStore = pWin->get_tree_store();
-    auto f_select = [&](gint64 nodeId) {
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(treeStore.get_node_from_node_id(nodeId)));
+    auto f_select = [&](int64_t nodeId) {
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(treeStore.get_node_from_node_id(nodeId)));
     };
-    auto f_make_bold = [&](gint64 nodeId) {
+    auto f_make_bold = [&](int64_t nodeId) {
         f_select(nodeId);
         drainEvents();
         auto rBuffer = pWin->curr_buffer();
@@ -3019,8 +3019,8 @@ void TestTimelineClickDuringSetupApp::on_activate()
         for (GdkEventType type : {GDK_BUTTON_PRESS, GDK_BUTTON_RELEASE}) {
             GdkEvent* pEvent = gdk_event_new(type);
             pEvent->button.window = GDK_WINDOW(g_object_ref(treeView.get_bin_window()->gobj()));
-            pEvent->button.send_event = TRUE;
-            pEvent->button.time = static_cast<guint32>(g_get_monotonic_time() / 1000);
+            pEvent->button.send_event = true;
+            pEvent->button.time = static_cast<uint32_t>(ct_monotonic_usec() / 1000);
             pEvent->button.x = rect.get_x() + rect.get_width() / 2.0;
             pEvent->button.y = rect.get_y() + rect.get_height() / 2.0;
             pEvent->button.button = 1;
@@ -3043,7 +3043,7 @@ void TestTimelineClickDuringSetupApp::on_activate()
     EXPECT_NE(entries.at(2).actionType, CtTimelinePanel::VISIT_ACTION_TYPE);
     EXPECT_EQ(entries.at(3).actionType, CtTimelinePanel::VISIT_ACTION_TYPE);
     CtTreeIter iter2 = treeStore.get_node_from_node_id(2);
-    const Glib::ustring text2 = iter2.get_node_text_buffer()->get_text();
+    const CtString text2 = iter2.get_node_text_buffer()->get_text();
 
     auto& timelineView = panel->getTreeView();
     auto& treeView = pWin->get_tree_view();
@@ -3061,8 +3061,8 @@ void TestTimelineClickDuringSetupApp::on_activate()
             replayingAtClick = panel->isReplaying();
             f_click_row(treeView, pathNode1);
         }, delayMs);
-        const gint64 deadline = g_get_monotonic_time() + 1500000;
-        while (g_get_monotonic_time() < deadline) {
+        const int64_t deadline = ct_monotonic_usec() + 1500000;
+        while (ct_monotonic_usec() < deadline) {
             gtk_main_iteration_do(false);
             if (clicked and panel->isReplaying()) replayedAfterClick = true;
             g_usleep(500);
@@ -3092,8 +3092,8 @@ void TestTimelineClickDuringSetupApp::on_activate()
         timelineView.row_activated(timeline_action_path(panel, 0), *timelineView.get_column(0));
     }, 5);
     bool replayedNode5{false};
-    const gint64 deadline = g_get_monotonic_time() + 2 * G_USEC_PER_SEC;
-    while (g_get_monotonic_time() < deadline and not replayedNode5) {
+    const int64_t deadline = ct_monotonic_usec() + 2 * G_USEC_PER_SEC;
+    while (ct_monotonic_usec() < deadline and not replayedNode5) {
         gtk_main_iteration_do(false);
         replayedNode5 = clicked and panel->isReplaying() and pWin->curr_tree_iter().get_node_id() == 5;
         g_usleep(500);

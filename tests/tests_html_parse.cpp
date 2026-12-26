@@ -30,46 +30,46 @@
 
 namespace {
 
-const xmlpp::Element* get_slot_root(const xmlpp::Document& doc) {
-    return dynamic_cast<const xmlpp::Element*>(doc.get_root_node());
+const CtXmlElement* get_slot_root(const CtXmlDocument& doc) {
+    return dynamic_cast<const CtXmlElement*>(doc.get_root_node());
 }
 
-const xmlpp::Element* find_slot_element(const xmlpp::Document& doc) {
+const CtXmlElement* find_slot_element(const CtXmlDocument& doc) {
     auto* root = get_slot_root(doc);
     if (!root) return nullptr;
     for (auto* child : root->get_children()) {
-        auto* el = dynamic_cast<const xmlpp::Element*>(child);
+        auto* el = dynamic_cast<const CtXmlElement*>(child);
         if (el && el->get_name() == "slot") return el;
     }
     return nullptr;
 }
 
-const xmlpp::Element* find_table_element(const xmlpp::Document& doc) {
+const CtXmlElement* find_table_element(const CtXmlDocument& doc) {
     auto* slot = find_slot_element(doc);
     if (!slot) return nullptr;
     for (auto* child : slot->get_children()) {
-        auto* el = dynamic_cast<const xmlpp::Element*>(child);
+        auto* el = dynamic_cast<const CtXmlElement*>(child);
         if (el && el->get_name() == "table") return el;
     }
     return nullptr;
 }
 
-std::vector<const xmlpp::Element*> get_child_elements(const xmlpp::Element* parent, const std::string& name = "") {
-    std::vector<const xmlpp::Element*> result;
+std::vector<const CtXmlElement*> get_child_elements(const CtXmlElement* parent, const std::string& name = "") {
+    std::vector<const CtXmlElement*> result;
     for (auto* child : parent->get_children()) {
-        auto* el = dynamic_cast<const xmlpp::Element*>(child);
+        auto* el = dynamic_cast<const CtXmlElement*>(child);
         if (el && (name.empty() || el->get_name() == name))
             result.push_back(el);
     }
     return result;
 }
 
-std::string get_text_content(const xmlpp::Element* el) {
+std::string get_text_content(const CtXmlElement* el) {
     auto* text = el->get_child_text();
     return text ? text->get_content() : "";
 }
 
-std::vector<const xmlpp::Element*> find_encoded_png_elements(const xmlpp::Document& doc) {
+std::vector<const CtXmlElement*> find_encoded_png_elements(const CtXmlDocument& doc) {
     auto* slot = find_slot_element(doc);
     if (!slot) return {};
     return get_child_elements(slot, "encoded_png");
@@ -84,7 +84,7 @@ TEST(HtmlParseGroup, FallbackPixbufUsedWhenDownloadFails)
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
     fallback->fill(0xff0000ff);
     parser.set_fallback_pixbuf(fallback);
 
@@ -105,7 +105,7 @@ TEST(HtmlParseGroup, FallbackPixbufNotUsedWhenBase64Succeeds)
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
     fallback->fill(0x00ff00ff);
     parser.set_fallback_pixbuf(fallback);
 
@@ -131,7 +131,7 @@ TEST(HtmlParseGroup, FallbackPixbufConsumedAfterFirstUse)
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
     fallback->fill(0x0000ffff);
     parser.set_fallback_pixbuf(fallback);
 

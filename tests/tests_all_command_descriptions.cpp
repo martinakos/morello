@@ -46,7 +46,7 @@ void TestAllCommandDescriptionsApp::_run_tests(CtMainWin* pWin)
     ASSERT_TRUE(pBridge);
     ASSERT_TRUE(pBridge->isActive());
 
-    spdlog::info("=== All Command Descriptions Testing ===");
+    ctlog::info("=== All Command Descriptions Testing ===");
 
     _test_typing_text_description(pWin);
     _test_paste_single_command(pWin);
@@ -57,11 +57,11 @@ void TestAllCommandDescriptionsApp::_run_tests(CtMainWin* pWin)
 
 void TestAllCommandDescriptionsApp::_test_typing_text_description(CtMainWin* pWin)
 {
-    spdlog::info("Test: typing text shows correct description");
+    ctlog::info("Test: typing text shows correct description");
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
     auto pBridge = pWin->get_command_bridge();
@@ -72,7 +72,7 @@ void TestAllCommandDescriptionsApp::_test_typing_text_description(CtMainWin* pWi
     // End edit session by switching to another node
     auto otherIter = pWin->get_tree_store().get_node_from_node_name("html");
     ASSERT_TRUE(otherIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(otherIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(otherIter));
 
     // descriptions[0] is most recent
     auto descriptions = pBridge->getUndoStackDescriptions();
@@ -84,12 +84,12 @@ void TestAllCommandDescriptionsApp::_test_typing_text_description(CtMainWin* pWi
 
 void TestAllCommandDescriptionsApp::_test_paste_single_command(CtMainWin* pWin)
 {
-    spdlog::info("Test: paste shows single command");
+    ctlog::info("Test: paste shows single command");
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    gint64 nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    int64_t nodeId = ctIter.get_node_id();
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
     auto pBridge = pWin->get_command_bridge();
@@ -112,12 +112,12 @@ void TestAllCommandDescriptionsApp::_test_paste_single_command(CtMainWin* pWin)
 
 void TestAllCommandDescriptionsApp::_test_cut_single_command(CtMainWin* pWin)
 {
-    spdlog::info("Test: cut shows single command");
+    ctlog::info("Test: cut shows single command");
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    gint64 nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    int64_t nodeId = ctIter.get_node_id();
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     auto buffer = pWin->curr_buffer();
     ASSERT_TRUE(buffer);
     auto pBridge = pWin->get_command_bridge();
@@ -126,7 +126,7 @@ void TestAllCommandDescriptionsApp::_test_cut_single_command(CtMainWin* pWin)
 
     // Select all and simulate cut
     buffer->select_range(buffer->begin(), buffer->end());
-    Gtk::TextIter selStart, selEnd;
+    CtTextIter selStart, selEnd;
     buffer->get_selection_bounds(selStart, selEnd);
 
     pBridge->cancelTextEditSession();
@@ -144,7 +144,7 @@ void TestAllCommandDescriptionsApp::_test_cut_single_command(CtMainWin* pWin)
 
 void TestAllCommandDescriptionsApp::_test_no_spurious_empty_commands(CtMainWin* pWin)
 {
-    spdlog::info("Test: no spurious empty commands");
+    ctlog::info("Test: no spurious empty commands");
 
     auto pBridge = pWin->get_command_bridge();
     auto descriptions = pBridge->getUndoStackDescriptions();
@@ -157,7 +157,7 @@ void TestAllCommandDescriptionsApp::_test_no_spurious_empty_commands(CtMainWin* 
 
 void TestAllCommandDescriptionsApp::_test_all_commands_have_node_id(CtMainWin* pWin)
 {
-    spdlog::info("Test: all commands have node ID");
+    ctlog::info("Test: all commands have node ID");
 
     auto pBridge = pWin->get_command_bridge();
     auto descriptions = pBridge->getUndoStackDescriptions();
@@ -170,11 +170,11 @@ void TestAllCommandDescriptionsApp::_test_all_commands_have_node_id(CtMainWin* p
 
 TEST(AllCommandDescriptionTests, CommandDescriptions)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
 
     TestAllCommandDescriptionsApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);

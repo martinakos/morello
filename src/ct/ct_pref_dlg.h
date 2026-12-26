@@ -66,10 +66,10 @@ private:
                         OVERLAY_SCROLL    = 1 << 14, MENUS_TOOLTIPS      = 1 << 15,
                         TEXT_MARGIN       = 1 << 16};
 
-    const Glib::ustring reset_warning = Glib::ustring{"<b>"}+_("Are you sure to Reset to Default?")+"</b>";
+    const CtString reset_warning = CtString{"<b>"}+_("Are you sure to Reset to Default?")+"</b>";
 
 private:
-    void need_restart(RESTART_REASON reason, const gchar* msg = nullptr);
+    void need_restart(RESTART_REASON reason, const char* msg = nullptr);
 
     void _fill_custom_exec_commands_model(Glib::RefPtr<Gtk::ListStore> rModel);
     void _add_new_command_in_model(Gtk::TreeView* pTreeview, Glib::RefPtr<Gtk::ListStore> rModel);
@@ -77,12 +77,12 @@ private:
     std::set<std::string> _get_code_exec_type_keys();
 
     void fill_toolbar_model(Glib::RefPtr<Gtk::ListStore> model);
-    void populate_row_in_toolbar_model(Gtk::TreeModel::iterator row, const Glib::ustring& key);
+    void populate_row_in_toolbar_model(CtTreeRowIter row, const CtString& key);
     bool add_new_item_in_toolbar_model(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
     void update_config_toolbar_from_model(Glib::RefPtr<Gtk::ListStore> model);
 
     void fill_menu_editor_model(Glib::RefPtr<Gtk::ListStore> model, const std::string& configStr);
-    void populate_row_in_menu_editor(Gtk::TreeModel::iterator row, const Glib::ustring& key, int depth);
+    void populate_row_in_menu_editor(CtTreeRowIter row, const CtString& key, int depth);
     bool add_new_item_in_menu_editor(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
     bool remove_selected_from_menu_editor(Gtk::TreeView* treeview, Glib::RefPtr<Gtk::ListStore> model);
     std::string update_config_from_menu_editor(Glib::RefPtr<Gtk::ListStore> model);
@@ -97,16 +97,16 @@ public:
     static std::string get_code_exec_term_run(CtMainWin* pCtMainWin);
     static std::string get_code_exec_type_cmd(CtMainWin* pCtMainWin, const std::string code_type);
     static std::string get_code_exec_ext(CtMainWin* pCtMainWin, const std::string code_type);
-    static Gtk::Frame* new_managed_frame_with_align(const Glib::ustring& frameLabel, Gtk::Widget* pFrameChild);
+    static Gtk::Frame* new_managed_frame_with_align(const CtString& frameLabel, Gtk::Widget* pFrameChild);
 
 private:
     struct UniversalModelColumns : public Gtk::TreeModelColumnRecord
     {
-       Gtk::TreeModelColumn<Glib::ustring>  icon;
-       Gtk::TreeModelColumn<Glib::ustring>  key;
-       Gtk::TreeModelColumn<Glib::ustring>  ext;
-       Gtk::TreeModelColumn<Glib::ustring>  desc;
-       Gtk::TreeModelColumn<Glib::ustring>  shortcut;
+       Gtk::TreeModelColumn<CtString>  icon;
+       Gtk::TreeModelColumn<CtString>  key;
+       Gtk::TreeModelColumn<CtString>  ext;
+       Gtk::TreeModelColumn<CtString>  desc;
+       Gtk::TreeModelColumn<CtString>  shortcut;
        Gtk::TreeModelColumn<int>            colWeight;
        UniversalModelColumns() { add(icon); add(key); add(ext); add(desc); add(shortcut); add(colWeight); }
     };
@@ -120,5 +120,5 @@ private:
     CtMenu* const         _pCtMenu;
     CtConfig* const       _pConfig;
     int                   _restartReasons{0};
-    const std::map<std::string, Glib::ustring> _mapCountryLanguages;
+    const std::map<std::string, CtString> _mapCountryLanguages;
 };

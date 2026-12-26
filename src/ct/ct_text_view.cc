@@ -50,7 +50,7 @@ CtTextView::CtTextView(CtMainWin* pCtMainWin)
     _pTextView->set_left_margin(_pCtConfig->textMarginLeft);
     _pTextView->set_right_margin(_pCtConfig->textMarginRight);
     gtk_source_view_set_insert_spaces_instead_of_tabs(_pGtkSourceView, _pCtConfig->spacesInsteadTabs);
-    gtk_source_view_set_tab_width(_pGtkSourceView, (guint)_pCtConfig->tabsWidth);
+    gtk_source_view_set_tab_width(_pGtkSourceView, (unsigned)_pCtConfig->tabsWidth);
     if (_pCtConfig->lineWrapping) {
         _pTextView->set_wrap_mode(Gtk::WrapMode::WRAP_WORD_CHAR);
     }
@@ -110,13 +110,13 @@ CtTextView::CtTextView(CtMainWin* pCtMainWin)
     dest_targets.push_back(Gtk::TargetEntry(CtConst::TARGET_GTK_TEXT_BUFFER_CONTENTS, Gtk::TARGET_SAME_APP, 0));
     _pTextView->drag_dest_set(dest_targets);
 
-    _pTextView->signal_drag_drop().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_drop), false); // 'false' ensures we run before default handlers
-    _pTextView->signal_drag_data_received().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_data_received), false);
-    _pTextView->signal_drag_begin().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_begin), false);
-    _pTextView->signal_drag_end().connect(sigc::mem_fun(*this, &CtTextView::_on_drag_end), false);
+    _pTextView->signal_drag_drop().connect(ct_mem_fun(*this, &CtTextView::_on_drag_drop), false); // 'false' ensures we run before default handlers
+    _pTextView->signal_drag_data_received().connect(ct_mem_fun(*this, &CtTextView::_on_drag_data_received), false);
+    _pTextView->signal_drag_begin().connect(ct_mem_fun(*this, &CtTextView::_on_drag_begin), false);
+    _pTextView->signal_drag_end().connect(ct_mem_fun(*this, &CtTextView::_on_drag_end), false);
     _columnEdit.register_on_off_callback([this](const bool col_edit_on){
         _set_highlight_current_line_enabled(not col_edit_on);
-        spdlog::debug("colMode {}", col_edit_on);
+        ctlog::debug("colMode {}", col_edit_on);
     });
     _columnEdit.register_new_cursor_row_col_callback([this](const int r, const int c){
         _pCtStatusBar->new_cursor_pos(r, c);
@@ -186,7 +186,7 @@ void CtTextView::setup_for_syntax(const std::string& syntax)
                                                         GTK_SOURCE_SPACE_LOCATION_ALL,
                                                         GTK_SOURCE_SPACE_TYPE_NONE);
     }
-    gtk_source_space_drawer_set_enable_matrix(pGtkSourceSpaceDrawer, TRUE);
+    gtk_source_space_drawer_set_enable_matrix(pGtkSourceSpaceDrawer, true);
 #else
     const GtkSourceDrawSpacesFlags drawSpacesFlags{drawSpaces
         ? static_cast<GtkSourceDrawSpacesFlags>(GTK_SOURCE_DRAW_SPACES_ALL & ~GTK_SOURCE_DRAW_SPACES_NEWLINE)
@@ -203,13 +203,13 @@ void CtTextView::set_pixels_inside_wrap(int space_around_lines, int relative_wra
 
 int CtTextView::expand_collapsed_anchors(const int offset,
                                          const int delta,
-                                         Glib::RefPtr<Gtk::TextBuffer> pTextBuffer/*= Glib::RefPtr<Gtk::TextBuffer>{}*/)
+                                         CtTextBufferPtr pTextBuffer/*= CtTextBufferPtr{}*/)
 {
     if (not pTextBuffer) {
         pTextBuffer = get_buffer();
     }
     int curr_offset = offset + delta;
-    Gtk::TextIter iterCurr;
+    CtTextIter iterCurr;
     while (not (iterCurr = pTextBuffer->get_iter_at_offset(curr_offset))) {
         --curr_offset;
         if (curr_offset < offset) {
@@ -218,20 +218,20 @@ int CtTextView::expand_collapsed_anchors(const int offset,
     }
     int expandedHeaders{0};
     while (iterCurr.get_offset() >= offset) {
-        const std::optional<Glib::ustring> invisibleCurr = CtTextIterUtil::iter_get_tag_startingwith(iterCurr, CtConst::TAG_INVISIBLE_PREFIX);
+        const std::optional<CtString> invisibleCurr = CtTextIterUtil::iter_get_tag_startingwith(iterCurr, CtConst::TAG_INVISIBLE_PREFIX);
         if (invisibleCurr) {
             const char hNChar = invisibleCurr.value().at(invisibleCurr.value().size()-1);
             const int hNum = hNChar - '0';
-            spdlog::debug("found collapsed h{}", hNum);
+            ctlog::debug("found collapsed h{}", hNum);
             CtTreeIter ct_tree_iter = _pCtMainWin->curr_tree_iter();
             while (iterCurr.backward_char()) {
                 std::list<CtAnchoredWidget*> widgets = ct_tree_iter.get_anchored_widgets(iterCurr.get_offset(), iterCurr.get_offset());
                 if (not widgets.empty()) {
                     if (auto pAnchor = dynamic_cast<CtImageAnchor*>(widgets.front())) {
-                        const Glib::ustring& anchorName = pAnchor->get_anchor_name();
+                        const CtString& anchorName = pAnchor->get_anchor_name();
                         const int headerNum = CtStrUtil::is_header_anchor_name(anchorName);
                         if (hNum == headerNum and CtAnchorExpCollState::Collapsed == pAnchor->get_exp_coll_state()) {
-                            spdlog::debug("--> anchor {}", anchorName.c_str());
+                            ctlog::debug("--> anchor {}", anchorName.c_str());
                             ++expandedHeaders;
                             pAnchor->toggle_exp_coll_state();
                             break;
@@ -249,17 +249,17 @@ int CtTextView::expand_collapsed_anchors(const int offset,
 
 void CtTextView::set_selection_at_offset_n_delta(const int offset,
                                                  const int delta,
-                                                 Glib::RefPtr<Gtk::TextBuffer> pTextBuffer/*= Glib::RefPtr<Gtk::TextBuffer>{}*/)
+                                                 CtTextBufferPtr pTextBuffer/*= CtTextBufferPtr{}*/)
 {
     if (not pTextBuffer) {
         pTextBuffer = get_buffer();
     }
     (void)expand_collapsed_anchors(offset, delta, pTextBuffer);
-    const Gtk::TextIter iterStart = pTextBuffer->get_iter_at_offset(offset);
+    const CtTextIter iterStart = pTextBuffer->get_iter_at_offset(offset);
     if (not iterStart) {
         return;
     }
-    Gtk::TextIter iterEnd{iterStart};
+    CtTextIter iterEnd{iterStart};
     (void)iterEnd.forward_chars(delta);
     pTextBuffer->place_cursor(iterStart);
     pTextBuffer->move_mark(pTextBuffer->get_selection_bound(), iterEnd);
@@ -267,7 +267,7 @@ void CtTextView::set_selection_at_offset_n_delta(const int offset,
 }
 
 // Called at list indent/unindent time
-void CtTextView::list_change_level(Gtk::TextIter iter_insert, const CtListInfo& list_info, bool level_increase)
+void CtTextView::list_change_level(CtTextIter iter_insert, const CtListInfo& list_info, bool level_increase)
 {
     if (not _pCtMainWin->get_ct_actions()->_is_curr_node_not_read_only_or_error()) return;
 
@@ -280,7 +280,7 @@ void CtTextView::list_change_level(Gtk::TextIter iter_insert, const CtListInfo& 
     _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
 }
 
-void CtTextView::replace_text(const Glib::ustring& text, int start_offset, int end_offset)
+void CtTextView::replace_text(const CtString& text, int start_offset, int end_offset)
 {
     get_buffer()->erase(get_buffer()->get_iter_at_offset(start_offset), get_buffer()->get_iter_at_offset(end_offset));
     get_buffer()->insert(get_buffer()->get_iter_at_offset(start_offset), text);
@@ -292,7 +292,7 @@ void CtTextView::for_event_after_double_click_button12(GdkEvent* event)
     auto text_buffer = get_buffer();
     int x, y;
     _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_TEXT, (int)event->button.x, (int)event->button.y, x, y);
-    Gtk::TextIter text_iter;
+    CtTextIter text_iter;
     _pTextView->get_iter_at_location(text_iter, x, y);
     GtkSourceGutter* pGtkSourceGutter = gtk_source_view_get_gutter(_pGtkSourceView, GTK_TEXT_WINDOW_LEFT);
     if (pGtkSourceGutter) {
@@ -316,7 +316,7 @@ void CtTextView::for_event_after_double_click_button12(GdkEvent* event)
             auto tags = text_iter.get_tags();
             // check whether we are hovering a link
             for (auto& tag : tags) {
-                Glib::ustring tag_name = tag->property_name();
+                CtString tag_name = tag->property_name();
                 if (str::startswith(tag_name, CtConst::TAG_LINK)) {
                     _pCtMainWin->get_ct_actions()->link_clicked(tag_name.substr(5), event->button.button == 2);
                     text_buffer->place_cursor(text_iter);
@@ -338,7 +338,7 @@ void CtTextView::for_event_after_triple_click_button12(GdkEvent* event)
         auto text_buffer = get_buffer();
         int x, y;
         _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_TEXT, (int)event->button.x, (int)event->button.y, x, y);
-        Gtk::TextIter iter_start;
+        CtTextIter iter_start;
         _pTextView->get_iter_at_location(iter_start, x, y);
         _pCtMainWin->apply_tag_try_automatic_bounds_paragraph(text_buffer, iter_start);
     }
@@ -354,7 +354,7 @@ bool CtTextView::_markdown_filter_active() {
 }
 #endif // MD_AUTO_REPLACEMENT
 
-void CtTextView::set_buffer(const Glib::RefPtr<Gtk::TextBuffer>& buffer)
+void CtTextView::set_buffer(const CtTextBufferPtr& buffer)
 {
     // reset the column mode on the previous buffer
     _columnEdit.column_mode_off();
@@ -411,14 +411,14 @@ void CtTextView::_libspelling_rebuild_adapter(GtkTextBuffer* pGtkTextBuffer)
 void CtTextView::for_event_after_button_press(GdkEvent* event)
 {
     auto text_buffer = get_buffer();
-    spdlog::debug("for_event_after_button_press: button={} type={} buf_chars={}",
+    ctlog::debug("for_event_after_button_press: button={} type={} buf_chars={}",
                   event->button.button, (int)event->type, text_buffer->get_char_count());
     if (event->button.button == 1 or event->button.button == 2) {
         int x, y, trailing;
         _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_TEXT, (int)event->button.x, (int)event->button.y, x, y);
-        Gtk::TextIter text_iter;
+        CtTextIter text_iter;
         _pTextView->get_iter_at_position(text_iter, trailing, x, y); // works better than get_iter_at_location
-        spdlog::debug("  coords: event({},{}) -> buffer({},{}) iter_offset={} trailing={}",
+        ctlog::debug("  coords: event({},{}) -> buffer({},{}) iter_offset={} trailing={}",
                       (int)event->button.x, (int)event->button.y, x, y, text_iter.get_offset(), trailing);
         if (1 == event->button.button) {
             GtkSourceGutter* pGtkSourceGutter = gtk_source_view_get_gutter(_pGtkSourceView, GTK_TEXT_WINDOW_LEFT);
@@ -437,24 +437,24 @@ void CtTextView::for_event_after_button_press(GdkEvent* event)
         // the issue: get_iter_at_position always gives iter, so we have to check if iter is valid
         Gdk::Rectangle iter_rect;
         _pTextView->get_iter_location(text_iter, iter_rect);
-        spdlog::debug("  iter_rect: x={} y={} w={} h={} vs buffer_x={}",
+        ctlog::debug("  iter_rect: x={} y={} w={} h={} vs buffer_x={}",
                       iter_rect.get_x(), iter_rect.get_y(), iter_rect.get_width(), iter_rect.get_height(), x);
             if ( (iter_rect.get_width() >= 0/*LTR*/ and iter_rect.get_x() <= x and x <= (iter_rect.get_x() + iter_rect.get_width())) or
              (iter_rect.get_width() < 0/*RTL*/ and (iter_rect.get_x() + iter_rect.get_width()) <= x and x <= iter_rect.get_x()) )
         {
             auto tags = text_iter.get_tags();
-            spdlog::debug("  iter in range, num_tags={}", tags.size());
+            ctlog::debug("  iter in range, num_tags={}", tags.size());
             // check whether we are hovering a link
             for (auto& tag : tags) {
-                Glib::ustring tag_name = tag->property_name();
-                spdlog::debug("  tag: '{}'", tag_name.raw());
+                CtString tag_name = tag->property_name();
+                ctlog::debug("  tag: '{}'", tag_name.raw());
                 if (str::startswith(tag_name, CtConst::TAG_LINK)) {
                     if (not _pCtConfig->doubleClickLink) {
-                        spdlog::debug("  -> calling link_clicked with '{}'", tag_name.substr(5).raw());
+                        ctlog::debug("  -> calling link_clicked with '{}'", tag_name.substr(5).raw());
                         _pCtMainWin->get_ct_actions()->link_clicked(tag_name.substr(5), event->button.button == 2);
                     }
                     else {
-                        spdlog::debug("  -> doubleClickLink is ON, skipping single-click link");
+                        ctlog::debug("  -> doubleClickLink is ON, skipping single-click link");
                     }
                     return;
                 }
@@ -464,7 +464,7 @@ void CtTextView::for_event_after_button_press(GdkEvent* event)
                     // End current text edit session and create format command
                     auto pBridge = _pCtMainWin->get_command_bridge();
                     if (pBridge && pBridge->isActive()) {
-                        spdlog::debug("Format change (todo check/uncheck): ending text edit session and capturing format change");
+                        ctlog::debug("Format change (todo check/uncheck): ending text edit session and capturing format change");
                         pBridge->endTextEditSession();
                         pBridge->beginFormatChange(_pCtMainWin->curr_tree_iter().get_node_id(), "todo_toggle");
                     }
@@ -481,20 +481,20 @@ void CtTextView::for_event_after_button_press(GdkEvent* event)
             }
         }
         else {
-            spdlog::debug("  iter NOT in range — click outside character bounds");
+            ctlog::debug("  iter NOT in range — click outside character bounds");
         }
     }
     else if (event->button.button == 3 and not text_buffer->get_has_selection()) {
         int x, y;
         _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_TEXT, (int)event->button.x, (int)event->button.y, x, y);
-        Gtk::TextIter text_iter;
+        CtTextIter text_iter;
         _pTextView->get_iter_at_location(text_iter, x, y);
         text_buffer->place_cursor(text_iter);
     }
 }
 
 // Called after every gtk.gdk.KEY_PRESS on the SourceView
-void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring& syntaxHighlighting)
+void CtTextView::for_event_after_key_press(GdkEvent* event, const CtString& syntaxHighlighting)
 {
     if (_pCtMainWin->curr_tree_iter().get_node_read_only()) {
         return;
@@ -506,10 +506,10 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
         _pCtConfig->autoSmartQuotes and
         (event->key.keyval == GDK_KEY_quotedbl or event->key.keyval == GDK_KEY_apostrophe))
     {
-        Gtk::TextIter iter_insert = text_buffer->get_insert()->get_iter();
+        CtTextIter iter_insert = text_buffer->get_insert()->get_iter();
         int offset_1 = iter_insert.get_offset()-1;
         if (offset_1 > 0) {
-            Glib::ustring  start_char, char_0, char_1;
+            CtString  start_char, char_0, char_1;
             if (event->key.keyval == GDK_KEY_quotedbl) {
                 start_char = CtConst::CHAR_DQUOTE;
                 char_0 = _pCtConfig->chars_smart_dquote[0];
@@ -520,7 +520,7 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
                 char_0 = _pCtConfig->chars_smart_squote[0];
                 char_1 = _pCtConfig->chars_smart_squote[1];
             }
-            Gtk::TextIter iter_start = text_buffer->get_iter_at_offset(offset_1-1);
+            CtTextIter iter_start = text_buffer->get_iter_at_offset(offset_1-1);
             int offset_0 = -1;
             while (true) {
                 auto curr_char = iter_start.get_char();
@@ -544,25 +544,25 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
     }
     else if (event->key.state & Gdk::SHIFT_MASK) {
         if (GDK_KEY_Return == event->key.keyval or GDK_KEY_KP_Enter == event->key.keyval) {
-            Gtk::TextIter iter_insert = text_buffer->get_insert()->get_iter();
-            Gtk::TextIter iter_start = iter_insert;
+            CtTextIter iter_insert = text_buffer->get_insert()->get_iter();
+            CtTextIter iter_start = iter_insert;
             iter_start.backward_char();
             CtListInfo list_info = CtList{_pCtConfig, text_buffer}.get_paragraph_list_info(iter_start);
             if (list_info) {
-                text_buffer->insert(iter_insert, Glib::ustring(3*(1+(size_t)list_info.level), CtConst::CHAR_SPACE[0]));
+                text_buffer->insert(iter_insert, CtString(3*(1+(size_t)list_info.level), CtConst::CHAR_SPACE[0]));
             }
         }
     }
     else if (GDK_KEY_Return == event->key.keyval or GDK_KEY_KP_Enter == event->key.keyval or GDK_KEY_space == event->key.keyval) {
-        Gtk::TextIter iter_insert = text_buffer->get_insert()->get_iter();
+        CtTextIter iter_insert = text_buffer->get_insert()->get_iter();
         if (syntaxHighlighting == CtConst::RICH_TEXT_ID) {
-            Gtk::TextIter iter_end_link = iter_insert;
+            CtTextIter iter_end_link = iter_insert;
             iter_end_link.backward_char();
             if (_apply_tag_try_link(iter_end_link, iter_insert.get_offset())) {
                 iter_insert = text_buffer->get_insert()->get_iter();
             }
         }
-        Gtk::TextIter iter_start = iter_insert;
+        CtTextIter iter_start = iter_insert;
         if (GDK_KEY_Return == event->key.keyval or GDK_KEY_KP_Enter == event->key.keyval) {
             int cursor_key_press = iter_insert.get_offset();
             //print "cursor_key_press", cursor_key_press
@@ -578,7 +578,7 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
             if (not list_info) {
                 if (_pCtConfig->autoIndent) {
                     iter_start = iter_insert;
-                    Glib::ustring former_line_indent = _get_former_line_indentation(iter_start);
+                    CtString former_line_indent = _get_former_line_indentation(iter_start);
                     if (not former_line_indent.empty()) text_buffer->insert_at_cursor(former_line_indent);
                 }
                 return; // former was not a list
@@ -589,7 +589,7 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
             if ((insert_offset - list_info.startoffs) == chars_to_startoffs) {
                 if (iter_insert.ends_line()) {
                     // enter on empty list element
-                    Gtk::TextIter iter_list_quit;
+                    CtTextIter iter_list_quit;
                     if (list_info.level > 0) {
                         list_change_level(iter_insert, list_info, false);
                         iter_insert = text_buffer->get_insert()->get_iter();
@@ -613,7 +613,7 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
             }
             // list new element
             int curr_level = list_info.level;
-            Glib::ustring pre_spaces = curr_level ? Glib::ustring((size_t)(3*curr_level), CtConst::CHAR_SPACE[0]) : "";
+            CtString pre_spaces = curr_level ? CtString((size_t)(3*curr_level), CtConst::CHAR_SPACE[0]) : "";
             if (list_info.type == CtListType::Bullet) {
                 text_buffer->insert(iter_insert, pre_spaces+_pCtConfig->charsListbul[(size_t)list_info.aux]+CtConst::CHAR_SPACE);
             }
@@ -683,20 +683,20 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
                         _special_char_replace(CtConst::SPECIAL_CHAR_ARROW_LEFT2[0], iter_start, iter_insert);
                 }
                 else if (iter_start.get_char() == ')' and iter_start.backward_char()) {
-                    if (g_unichar_tolower(iter_start.get_char()) == 'c' and iter_start.backward_char()
+                    if (CtChar::to_lower(iter_start.get_char()) == 'c' and iter_start.backward_char()
                        and iter_start.get_char() == '(')
                     {
                         // "(c) " becoming "© "
                         _special_char_replace(CtConst::SPECIAL_CHAR_COPYRIGHT[0], iter_start, iter_insert);
                     }
-                    else if (g_unichar_tolower(iter_start.get_char()) == 'r' and iter_start.backward_char()
+                    else if (CtChar::to_lower(iter_start.get_char()) == 'r' and iter_start.backward_char()
                             and iter_start.get_char() == '(')
                     {
                         // "(r) " becoming "® "
                         _special_char_replace(CtConst::SPECIAL_CHAR_REGISTERED_TRADEMARK[0], iter_start, iter_insert);
                     }
-                    else if (g_unichar_tolower(iter_start.get_char()) == 'm' and iter_start.backward_char()
-                            and g_unichar_tolower(iter_start.get_char()) == 't' and iter_start.backward_char()
+                    else if (CtChar::to_lower(iter_start.get_char()) == 'm' and iter_start.backward_char()
+                            and CtChar::to_lower(iter_start.get_char()) == 't' and iter_start.backward_char()
                             and iter_start.get_char() == '(')
                     {
                         // "(tm) " becoming "™ "
@@ -729,8 +729,8 @@ void CtTextView::for_event_after_key_press(GdkEvent* event, const Glib::ustring&
 void CtTextView::cursor_and_tooltips_handler(int x, int y)
 {
     int hovering_link_iter_offset = -1;
-    Glib::ustring tooltip;
-    Gtk::TextIter text_iter;
+    CtString tooltip;
+    CtTextIter text_iter;
 
     int trailing;
     _pTextView->get_iter_at_position(text_iter, trailing, x, y); // works better than get_iter_at_location though has an issue
@@ -749,7 +749,7 @@ void CtTextView::cursor_and_tooltips_handler(int x, int y)
         auto tags = text_iter.get_tags();
         bool find_link = false;
         for (auto tag : tags) {
-            Glib::ustring tag_name = tag->property_name();
+            CtString tag_name = tag->property_name();
             if (str::startswith(tag_name, CtConst::TAG_LINK)) {
                 find_link = true;
                 hovering_link_iter_offset = text_iter.get_offset();
@@ -758,7 +758,7 @@ void CtTextView::cursor_and_tooltips_handler(int x, int y)
             }
         }
         if (not find_link) {
-            Gtk::TextIter iter_anchor = text_iter;
+            CtTextIter iter_anchor = text_iter;
             CtTreeIter ct_tree_iter = _pCtMainWin->curr_tree_iter();
             for (int i : {0, 1}) {
                 if (i == 1) iter_anchor.backward_char();
@@ -841,12 +841,12 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         if (is_rt) {
             if (0 == _pCtConfig->rtResetFontSize) {
                 _pCtConfig->rtResetFontSize = (int)std::round(size_pre);
-                spdlog::debug("{} rt set reset to {}", __FUNCTION__, _pCtConfig->rtResetFontSize);
+                ctlog::debug("{} rt set reset to {}", __FUNCTION__, _pCtConfig->rtResetFontSize);
             }
             if (is_rt_ms_dedic) {
                 if (0 == _pCtConfig->msResetFontSize) {
                     _pCtConfig->msResetFontSize = (int)std::round(size_ms_pre);
-                    spdlog::debug("{} ms set reset to {}", __FUNCTION__, _pCtConfig->msResetFontSize);
+                    ctlog::debug("{} ms set reset to {}", __FUNCTION__, _pCtConfig->msResetFontSize);
                 }
                 size_ms_new = size_ms_pre + step;
             }
@@ -855,14 +855,14 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         else if (is_pt) {
             if (0 == _pCtConfig->ptResetFontSize) {
                 _pCtConfig->ptResetFontSize = (int)std::round(size_pre);
-                spdlog::debug("{} pt set reset to {}", __FUNCTION__, _pCtConfig->ptResetFontSize);
+                ctlog::debug("{} pt set reset to {}", __FUNCTION__, _pCtConfig->ptResetFontSize);
             }
             resetForFloor = _pCtConfig->ptResetFontSize;
         }
         else {
             if (0 == _pCtConfig->codeResetFontSize) {
                 _pCtConfig->codeResetFontSize = (int)std::round(size_pre);
-                spdlog::debug("{} code set reset to {}", __FUNCTION__, _pCtConfig->codeResetFontSize);
+                ctlog::debug("{} code set reset to {}", __FUNCTION__, _pCtConfig->codeResetFontSize);
             }
             resetForFloor = _pCtConfig->codeResetFontSize;
         }
@@ -872,7 +872,7 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         if (not is_increase.value() and resetForFloor > 0) {
             const double minAllowed = ZOOM_OUT_MIN_RATIO * resetForFloor;
             if (size_new < minAllowed) {
-                spdlog::debug("{} zoom-out floor reached ({:.2f} < {:.2f}); ignoring",
+                ctlog::debug("{} zoom-out floor reached ({:.2f} < {:.2f}); ignoring",
                               __FUNCTION__, size_new, minAllowed);
                 return;
             }
@@ -882,14 +882,14 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         // it's a reset
         if (is_rt) {
             if (0 == _pCtConfig->rtResetFontSize || size_pre == _pCtConfig->rtResetFontSize) {
-                spdlog::debug("{} rt reset not necessary", __FUNCTION__);
+                ctlog::debug("{} rt reset not necessary", __FUNCTION__);
             }
             else {
                 size_new = _pCtConfig->rtResetFontSize;
             }
             if (is_rt_ms_dedic) {
                 if (0 == _pCtConfig->msResetFontSize || size_ms_pre == _pCtConfig->msResetFontSize) {
-                    spdlog::debug("{} ms reset not necessary", __FUNCTION__);
+                    ctlog::debug("{} ms reset not necessary", __FUNCTION__);
                 }
                 else {
                     size_ms_new = _pCtConfig->msResetFontSize;
@@ -898,7 +898,7 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         }
         else if (is_pt) {
             if (0 == _pCtConfig->ptResetFontSize || size_pre == _pCtConfig->ptResetFontSize) {
-                spdlog::debug("{} pt reset not necessary", __FUNCTION__);
+                ctlog::debug("{} pt reset not necessary", __FUNCTION__);
             }
             else {
                 size_new = _pCtConfig->ptResetFontSize;
@@ -906,7 +906,7 @@ void CtTextView::zoom_text(const std::optional<bool> is_increase, const std::str
         }
         else {
             if (0 == _pCtConfig->codeResetFontSize || size_pre == _pCtConfig->codeResetFontSize) {
-                spdlog::debug("{} code reset not necessary", __FUNCTION__);
+                ctlog::debug("{} code reset not necessary", __FUNCTION__);
             }
             else {
                 size_new = _pCtConfig->codeResetFontSize;
@@ -1033,7 +1033,7 @@ void CtTextView::synch_spell_check_change_from_gspell_right_click_menu()
 }
 
 // Try and apply link to previous word (after space or newline)
-bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
+bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
 {
     char dropped_end_char = '\0';
     if (iter_end.backward_char()) {
@@ -1063,12 +1063,12 @@ bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
         }
     }
     // Apply Link to Node Tag if the text is a node name
-    auto apply_tag_try_node_name = [this](Gtk::TextIter iter_start, Gtk::TextIter iter_end){
-        Glib::ustring node_name = get_buffer()->get_text(iter_start, iter_end);
+    auto apply_tag_try_node_name = [this](CtTextIter iter_start, CtTextIter iter_end){
+        CtString node_name = get_buffer()->get_text(iter_start, iter_end);
         CtTreeIter node_dest = _pCtMainWin->get_tree_store().get_node_from_node_name(node_name);
         if (node_dest) {
             get_buffer()->select_range(iter_start, iter_end);
-            Glib::ustring property_value = std::string{CtConst::LINK_TYPE_NODE} + CtConst::CHAR_SPACE + std::to_string(node_dest.get_node_id());
+            CtString property_value = std::string{CtConst::LINK_TYPE_NODE} + CtConst::CHAR_SPACE + std::to_string(node_dest.get_node_id());
             _pCtMainWin->get_ct_actions()->apply_tag(CtConst::TAG_LINK, property_value);
             return true;
         }
@@ -1076,7 +1076,7 @@ bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
     };
 
     bool tag_applied = false;
-    Gtk::TextIter iter_start = iter_end;
+    CtTextIter iter_start = iter_end;
     if (iter_start.backward_char() and iter_start.get_char() == ']' and
         iter_start.backward_char() and iter_start.get_char() == ']')
     {
@@ -1131,8 +1131,8 @@ bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
         int num_chars = iter_end.get_offset() - iter_start.get_offset();
         if (_pCtConfig->urlAutoLink and num_chars > 4 and CtTextIterUtil::startswith_any(iter_start, CtConst::WEB_LINK_STARTERS)) {
             if ('\0' != dropped_end_char) {
-                auto f_moreOpenThanClose = [&](const gunichar openChar, const gunichar closeChar)->bool{
-                    const Glib::ustring linkStr = get_buffer()->get_text(iter_start, iter_end);
+                auto f_moreOpenThanClose = [&](const char32_t openChar, const char32_t closeChar)->bool{
+                    const CtString linkStr = get_buffer()->get_text(iter_start, iter_end);
                     int numOpen{0};
                     for (const auto& currChar : linkStr) {
                         if (currChar == openChar) ++numOpen;
@@ -1156,11 +1156,11 @@ bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
                 if (restoreClose) iter_end.forward_char(); // last char was not to be dropped
             }
             get_buffer()->select_range(iter_start, iter_end);
-            Glib::ustring link_url = get_buffer()->get_text(iter_start, iter_end);
+            CtString link_url = get_buffer()->get_text(iter_start, iter_end);
             if (not str::startswith_url(link_url.c_str())) {
                 link_url = "http://" + link_url;
             }
-            Glib::ustring property_value = CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + link_url;
+            CtString property_value = CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + link_url;
             _pCtMainWin->get_ct_actions()->apply_tag(CtConst::TAG_LINK, property_value);
             tag_applied = true;
         }
@@ -1177,7 +1177,7 @@ bool CtTextView::_apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor)
 }
 
 // Returns the indentation of the former paragraph or empty string
-Glib::ustring CtTextView::_get_former_line_indentation(Gtk::TextIter iter_start)
+CtString CtTextView::_get_former_line_indentation(CtTextIter iter_start)
 {
     if (not iter_start.backward_chars(2) or iter_start.get_char() == '\n') return "";
     bool buffer_start = false;
@@ -1198,26 +1198,26 @@ Glib::ustring CtTextView::_get_former_line_indentation(Gtk::TextIter iter_start)
         while (iter_start.forward_char() and iter_start.get_char() == ' ') {
             num_spaces += 1;
         }
-        return Glib::ustring{num_spaces, CtConst::CHAR_SPACE[0]};
+        return CtString{num_spaces, CtConst::CHAR_SPACE[0]};
     }
     if (iter_start.get_char() == '\t') {
         size_t num_tabs = 1;
         while (iter_start.forward_char() and iter_start.get_char() == '\t') {
             num_tabs += 1;
         }
-        return Glib::ustring{num_tabs, CtConst::CHAR_TAB[0]};
+        return CtString{num_tabs, CtConst::CHAR_TAB[0]};
     }
     return "";
 }
 
 // A special char replacement is triggered
-void CtTextView::_special_char_replace(gunichar special_char, Gtk::TextIter iter_start, Gtk::TextIter iter_insert)
+void CtTextView::_special_char_replace(char32_t special_char, CtTextIter iter_start, CtTextIter iter_insert)
 {
     get_buffer()->erase(iter_start, iter_insert);
-    get_buffer()->insert_at_cursor(Glib::ustring(1, special_char) + CtConst::CHAR_SPACE);
+    get_buffer()->insert_at_cursor(CtString(1, special_char) + CtConst::CHAR_SPACE);
 }
 
-void CtTextView::_special_char_replace(Glib::ustring special_char, Gtk::TextIter iter_start, Gtk::TextIter iter_end)
+void CtTextView::_special_char_replace(CtString special_char, CtTextIter iter_start, CtTextIter iter_end)
 {
     get_buffer()->erase(iter_start, iter_end);
     get_buffer()->insert_at_cursor(special_char + CtConst::CHAR_SPACE);
@@ -1240,7 +1240,7 @@ void CtTextView::_special_char_replace(Glib::ustring special_char, Gtk::TextIter
 #endif
 
 // GTK3 Drag & Drop implementation
-bool CtTextView::_on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, guint time)
+bool CtTextView::_on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, unsigned time)
 {
     context->drop_finish(true, time);
     return true;
@@ -1250,29 +1250,29 @@ void CtTextView::_on_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& pC
                                         int x,
                                         int y,
                                         const Gtk::SelectionData& selection_data,
-                                        guint /*info*/,
-                                        guint time)
+                                        unsigned /*info*/,
+                                        unsigned time)
 {
     const Gdk::DragAction dragAction = pContext->get_selected_action();
     auto text_buffer = get_buffer();
 
     int xb, yb;
     _pTextView->window_to_buffer_coords(Gtk::TEXT_WINDOW_WIDGET, x, y, xb, yb);
-    Gtk::TextIter drop_iter;
+    CtTextIter drop_iter;
     int trailing;
     _pTextView->get_iter_at_position(drop_iter, trailing, xb, yb);
     if (trailing > 0) {
         drop_iter.forward_char();
     }
 
-    spdlog::debug("targets: {}", str::join(pContext->list_targets(), ", "));
+    ctlog::debug("targets: {}", str::join(pContext->list_targets(), ", "));
 
     if (_is_internal_drag && vec::exists(pContext->list_targets(), CtConst::TARGET_GTK_TEXT_BUFFER_CONTENTS)) {
         const bool is_move = (dragAction == Gdk::ACTION_MOVE);
         CtClipboard clipboard_logic_provider{_pCtMainWin};
-        Gtk::TextIter drag_start_iter = text_buffer->get_iter_at_offset(_drag_start_offset);
-        Gtk::TextIter drag_end_iter = text_buffer->get_iter_at_offset(_drag_end_offset);
-        Glib::ustring serialized_rich_text = clipboard_logic_provider.rich_text_get_from_text_buffer_selection(
+        CtTextIter drag_start_iter = text_buffer->get_iter_at_offset(_drag_start_offset);
+        CtTextIter drag_end_iter = text_buffer->get_iter_at_offset(_drag_end_offset);
+        CtString serialized_rich_text = clipboard_logic_provider.rich_text_get_from_text_buffer_selection(
             _pCtMainWin->curr_tree_iter(), text_buffer, drag_start_iter, drag_end_iter);
         int drop_offset = drop_iter.get_offset();
         if (is_move) {
@@ -1281,10 +1281,10 @@ void CtTextView::_on_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& pC
             }
             text_buffer->erase(drag_start_iter, drag_end_iter);
         }
-        Gtk::TextIter insert_iter = text_buffer->get_iter_at_offset(drop_offset);
+        CtTextIter insert_iter = text_buffer->get_iter_at_offset(drop_offset);
         text_buffer->place_cursor(insert_iter);
         clipboard_logic_provider.from_xml_string_to_buffer(text_buffer, serialized_rich_text, nullptr);
-        spdlog::debug("drop {} from {} to {}", is_move ? "move" : "copy", _drag_start_offset, drop_offset);
+        ctlog::debug("drop {} from {} to {}", is_move ? "move" : "copy", _drag_start_offset, drop_offset);
         pContext->drag_finish(true, false, time);
         g_signal_stop_emission_by_name(G_OBJECT(gobj()), "drag-data-received");
     }
@@ -1300,7 +1300,7 @@ void CtTextView::_on_drag_begin(const Glib::RefPtr<Gdk::DragContext>& /*context*
 {
     auto text_buffer = get_buffer();
     if (text_buffer and text_buffer->get_has_selection()) {
-        Gtk::TextBuffer::iterator drag_start_iter, drag_end_iter;
+        CtTextIter drag_start_iter, drag_end_iter;
         text_buffer->get_selection_bounds(drag_start_iter, drag_end_iter);
         _drag_start_offset = drag_start_iter.get_offset();
         _drag_end_offset = drag_end_iter.get_offset();

@@ -67,10 +67,10 @@ void ProtectedFlagRoundTripApp::on_activate()
 
     CtTreeIter treeIter = pWin1->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(treeIter);
-    const gint64 nodeId = treeIter.get_node_id();
+    const int64_t nodeId = treeIter.get_node_id();
     EXPECT_FALSE(pWin1->get_protected_areas().is_protected_root(nodeId)) << "should default to off";
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(pWin1->get_protected_areas().protect(treeIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(pWin1->file_save(false/*need_vacuum*/));
 
@@ -86,7 +86,7 @@ void ProtectedFlagRoundTripApp::on_activate()
         sqlite3_stmt* pStmt{nullptr};
         ASSERT_EQ(SQLITE_OK, sqlite3_prepare_v2(pDb, "SELECT level FROM node WHERE name='b'", -1, &pStmt, nullptr));
         ASSERT_EQ(SQLITE_ROW, sqlite3_step(pStmt));
-        const gint64 level = sqlite3_column_int64(pStmt, 0);
+        const int64_t level = sqlite3_column_int64(pStmt, 0);
         EXPECT_EQ(0x08, level & 0x08) << "protected root bit missing from node.level";
         EXPECT_EQ(0, level & 0x07) << "the other level bits were disturbed";
         sqlite3_finalize(pStmt);
@@ -140,12 +140,12 @@ void ProtectedAreaTableApp::on_activate()
 
     CtTreeIter treeIter = pWin1->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(treeIter);
-    const gint64 protectedNodeId = treeIter.get_node_id();
+    const int64_t protectedNodeId = treeIter.get_node_id();
 
     // seal the payload and hand it to the storage backend
     // the row must belong to a genuinely protected node, otherwise the storage
     // treats it as an orphan and filters it out on read
-    Glib::ustring protectError;
+    CtString protectError;
     ASSERT_TRUE(pWin1->get_protected_areas().protect(treeIter, "swordfish", protectError)) << protectError.raw();
     ASSERT_TRUE(pWin1->file_save(false/*need_vacuum*/));
 
@@ -219,10 +219,10 @@ private:
 namespace {
 
 struct NodeSnapshot {
-    gint64        nodeId{0};
-    Glib::ustring name;
+    int64_t        nodeId{0};
+    CtString name;
     std::string   syntax;
-    Glib::ustring text;
+    CtString text;
     size_t        numWidgets{0};
     int           depth{0};
 };
@@ -373,7 +373,7 @@ void WidgetPayloadApp::on_activate()
         return counts;
     };
     const std::map<CtAnchWidgType, size_t> countsBefore = f_widgetTypeCounts(rootIter);
-    const Glib::ustring textBefore = rootIter.get_node_text_buffer()->get_text();
+    const CtString textBefore = rootIter.get_node_text_buffer()->get_text();
     const std::string syntaxBefore = rootIter.get_node_syntax_highlighting();
     ASSERT_FALSE(countsBefore.empty()) << "expected widgets on node 5";
 
@@ -440,10 +440,10 @@ void EndToEndPayloadApp::on_activate()
 
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
 
     // a recognisable secret, to grep for in the raw file afterwards
-    const Glib::ustring secretText = "correct-horse-battery-staple-42";
+    const CtString secretText = "correct-horse-battery-staple-42";
     CtTreeIter childIter = ctTreeStore.get_node_from_node_name("html");
     ASSERT_TRUE(childIter);
     childIter.get_node_text_buffer()->set_text(secretText);
@@ -462,7 +462,7 @@ void EndToEndPayloadApp::on_activate()
 
     // protect and save first, so the node carries the on disk mark that stops
     // the storage treating the row as an orphan
-    Glib::ustring protectError;
+    CtString protectError;
     ASSERT_TRUE(pWin->get_protected_areas().protect(rootIter, "hunter2", protectError)) << protectError.raw();
     ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
 
@@ -534,11 +534,11 @@ void ProtectLifecycleApp::on_activate()
     _on_startup();
     auto quitGuard = scope_guard([this](void*) { quit(); });
 
-    const Glib::ustring secretText = "correct-horse-battery-staple-42";
-    const Glib::ustring rootSecretText = "root-level-secret-zebra-99";
+    const CtString secretText = "correct-horse-battery-staple-42";
+    const CtString rootSecretText = "root-level-secret-zebra-99";
     fs::path tmpDoc;
     std::vector<NodeSnapshot> before;
-    gint64 rootNodeId{0};
+    int64_t rootNodeId{0};
 
     // ── phase 1: protect a subtree and save ────────────────────────────────
     {
@@ -565,7 +565,7 @@ void ProtectLifecycleApp::on_activate()
         ASSERT_EQ(6u, before.size());
 
         CtProtectedAreas& areas = pWin->get_protected_areas();
-        Glib::ustring error;
+        CtString error;
         ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
         EXPECT_TRUE(areas.is_protected_root(rootNodeId));
         EXPECT_TRUE(areas.is_unlocked(rootNodeId)) << "the area stays open right after protecting";
@@ -633,7 +633,7 @@ void ProtectLifecycleApp::on_activate()
         EXPECT_TRUE(rootIter->children().empty()) << "the descendants must not be in the tree while locked";
         EXPECT_FALSE(ctTreeStore.get_node_from_node_id(before[1].nodeId)) << "a locked descendant is reachable";
 
-        Glib::ustring error;
+        CtString error;
         EXPECT_FALSE(areas.unlock(rootNodeId, "wrong password", error));
         EXPECT_TRUE(areas.is_locked(rootNodeId));
         EXPECT_TRUE(rootIter->children().empty()) << "a failed unlock must not leak anything";
@@ -706,15 +706,15 @@ void LockPurgesUndoApp::on_activate()
 
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
     CtTreeIter insideIter = ctTreeStore.get_node_from_node_name("html");
     ASSERT_TRUE(insideIter);
-    const gint64 insideNodeId = insideIter.get_node_id();
+    const int64_t insideNodeId = insideIter.get_node_id();
     CtTreeIter outsideIter = ctTreeStore.get_node_from_node_name("d");
     ASSERT_TRUE(outsideIter);
-    const gint64 outsideNodeId = outsideIter.get_node_id();
+    const int64_t outsideNodeId = outsideIter.get_node_id();
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
 
     // one edit inside the area, one outside it
@@ -771,9 +771,9 @@ void ChangePasswordApp::on_activate()
     CtProtectedAreas& areas = pWin->get_protected_areas();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "first-password", error)) << error.raw();
     ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
     ASSERT_TRUE(areas.unlock(rootNodeId, "first-password", error)) << error.raw();
@@ -859,14 +859,14 @@ void MenuActionIdsApp::on_activate()
     // two actions on the same keys: only one of them ever runs. The comparison is on the
     // parsed keys, where "L" and "l" are the same. The terminal's own shortcuts work
     // only when it has the focus, so they may repeat others.
-    std::map<std::pair<guint, guint>, std::string> actionByKeys;
+    std::map<std::pair<unsigned, unsigned>, std::string> actionByKeys;
     for (const CtMenuAction& action : menu.get_actions()) {
         if (action.built_in_shortcut.empty() or str::startswith(action.id, "term_")) continue;
-        guint key{0};
+        unsigned key{0};
         GdkModifierType mod{};
         gtk_accelerator_parse(action.built_in_shortcut.c_str(), &key, &mod);
         ASSERT_NE(0u, key) << action.id << " has the invalid shortcut " << action.built_in_shortcut;
-        const auto inserted = actionByKeys.insert({{key, static_cast<guint>(mod)}, action.id});
+        const auto inserted = actionByKeys.insert({{key, static_cast<unsigned>(mod)}, action.id});
         EXPECT_TRUE(inserted.second) << action.id << " and " << inserted.first->second
                                      << " share the shortcut " << action.built_in_shortcut;
     }
@@ -905,9 +905,9 @@ void NonSqliteRefusalApp::on_activate()
     CtProtectedAreas& areas = pWin->get_protected_areas();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
 
@@ -915,7 +915,7 @@ void NonSqliteRefusalApp::on_activate()
     // that silently lacks the protected content
     {
         CtStorageXml xmlStorage{pWin};
-        Glib::ustring saveError;
+        CtString saveError;
         const fs::path xmlPath = tmpDir / "should_not_exist.ctd";
         EXPECT_FALSE(xmlStorage.save_treestore(xmlPath, CtStorageSyncPending{}, saveError,
                                                CtExporting::NONESAVEAS));
@@ -927,7 +927,7 @@ void NonSqliteRefusalApp::on_activate()
     ASSERT_TRUE(areas.unlock(rootNodeId, "swordfish", error)) << error.raw();
     {
         CtStorageXml xmlStorage{pWin};
-        Glib::ustring saveError;
+        CtString saveError;
         const fs::path xmlPath = tmpDir / "unlocked_ok.ctd";
         EXPECT_TRUE(xmlStorage.save_treestore(xmlPath, CtStorageSyncPending{}, saveError,
                                               CtExporting::NONESAVEAS)) << saveError.raw();
@@ -968,15 +968,15 @@ void BookmarkSurvivalApp::on_activate()
     CtProtectedAreas& areas = pWin->get_protected_areas();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
     CtTreeIter insideIter = ctTreeStore.get_node_from_node_name("html");
     ASSERT_TRUE(insideIter);
-    const gint64 insideNodeId = insideIter.get_node_id();
+    const int64_t insideNodeId = insideIter.get_node_id();
 
     ctTreeStore.bookmarks_add(insideNodeId);
     ASSERT_TRUE(ctTreeStore.is_node_bookmarked(insideNodeId));
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
     // while locked the node is gone, so its bookmark is gone from the menu too
@@ -1020,19 +1020,19 @@ void LockStopsShowingApp::on_activate()
     CtProtectedAreas& areas = pWin->get_protected_areas();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
 
     // sit on the area's own root, the way someone reading it would
     pWin->get_tree_view().set_cursor_safe(rootIter);
     ASSERT_EQ(rootNodeId, pWin->curr_tree_iter().get_node_id());
 
-    const Glib::ustring secretText = "still-on-screen-armadillo-31";
+    const CtString secretText = "still-on-screen-armadillo-31";
     rootIter.get_node_text_buffer()->set_text(secretText);
     ctTreeStore.text_view_apply_textbuffer(rootIter, &pWin->get_text_view());
     ASSERT_NE(std::string::npos, pWin->curr_buffer()->get_text().raw().find(secretText.raw()))
         << "the fixture should start with the protected content on screen";
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(areas.lock(rootNodeId, error)) << error.raw();
 
@@ -1070,9 +1070,9 @@ void UnprotectPersistsApp::on_activate()
     auto quitGuard = scope_guard([this](void*) { quit(); });
 
     fs::path tmpDoc;
-    gint64 childNodeId{0};
-    gint64 parentNodeId{0};
-    const Glib::ustring secretText = "unprotect-me-pangolin-77";
+    int64_t childNodeId{0};
+    int64_t parentNodeId{0};
+    const CtString secretText = "unprotect-me-pangolin-77";
 
     // protect a child node, save
     {
@@ -1090,7 +1090,7 @@ void UnprotectPersistsApp::on_activate()
         parentNodeId = parentIter.get_node_id();
         childIter.get_node_text_buffer()->set_text(secretText);
 
-        Glib::ustring error;
+        CtString error;
         ASSERT_TRUE(pWin->get_protected_areas().protect(childIter, "swordfish", error)) << error.raw();
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
         pWin->force_exit() = true;
@@ -1104,7 +1104,7 @@ void UnprotectPersistsApp::on_activate()
         CtProtectedAreas& areas = pWin->get_protected_areas();
         ASSERT_TRUE(areas.is_protected_root(childNodeId));
 
-        Glib::ustring error;
+        CtString error;
         ASSERT_TRUE(areas.unprotect(childNodeId, "swordfish", error)) << error.raw();
         EXPECT_FALSE(areas.is_protected_root(childNodeId));
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
@@ -1132,7 +1132,7 @@ void UnprotectPersistsApp::on_activate()
         // and now the parent can be protected, which was the second symptom
         CtTreeIter parentIter = ctTreeStore.get_node_from_node_id(parentNodeId);
         ASSERT_TRUE(parentIter);
-        Glib::ustring error;
+        CtString error;
         EXPECT_TRUE(areas.protect(parentIter, "newpassword", error)) << error.raw();
 
         pWin->force_exit() = true;
@@ -1162,7 +1162,7 @@ void StaleBlobRepairApp::on_activate()
     auto quitGuard = scope_guard([this](void*) { quit(); });
 
     fs::path tmpDoc;
-    gint64 nodeId{0};
+    int64_t nodeId{0};
     {
         CtMainWin* pWin = _create_window(true/*start_hidden*/);
         ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, ""/*node*/, ""/*anchor*/));
@@ -1181,7 +1181,7 @@ void StaleBlobRepairApp::on_activate()
         ASSERT_TRUE(pStorage);
         pStorage->write_protected_area(record);
 
-        std::vector<gint64> staleIds;
+        std::vector<int64_t> staleIds;
         EXPECT_TRUE(pStorage->read_protected_areas(&staleIds).empty())
             << "an orphaned row must not be returned as a real area";
         ASSERT_EQ(1u, staleIds.size()) << "and it should be reported as stale";
@@ -1201,7 +1201,7 @@ void StaleBlobRepairApp::on_activate()
         ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
         auto* pStorage = dynamic_cast<CtStorageSqlite*>(pWin->get_ct_storage()->get_storage_entity());
         ASSERT_TRUE(pStorage);
-        std::vector<gint64> staleIds;
+        std::vector<int64_t> staleIds;
         EXPECT_TRUE(pStorage->read_protected_areas(&staleIds).empty());
         EXPECT_TRUE(staleIds.empty()) << "the stale row should have been deleted from the table";
 
@@ -1246,7 +1246,7 @@ void LockedRootCanvasApp::on_activate()
 
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
 
     auto pNodeModel = pBridge->getDocumentModel()->getNodeById(rootNodeId);
     ASSERT_TRUE(pNodeModel);
@@ -1264,7 +1264,7 @@ void LockedRootCanvasApp::on_activate()
     pWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false/*new_machine_state*/, &rootIter);
     ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
 
-    auto f_countCanvasRows = [&tmpDoc](const gint64 nodeId)->int{
+    auto f_countCanvasRows = [&tmpDoc](const int64_t nodeId)->int{
         sqlite3* pDb{nullptr};
         if (SQLITE_OK != sqlite3_open_v2(tmpDoc.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr)) return -1;
         sqlite3_stmt* pStmt{nullptr};
@@ -1279,7 +1279,7 @@ void LockedRootCanvasApp::on_activate()
     };
     ASSERT_EQ(1, f_countCanvasRows(rootNodeId)) << "unprotected: the canvas is stored in its own row";
 
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
     EXPECT_EQ(0, f_countCanvasRows(rootNodeId)) << "protected: the canvas must live in the blob only";
@@ -1331,7 +1331,7 @@ std::vector<std::string> timeline_summary(CtMainWin* pWin)
 }
 
 // an edit of the node, as the timeline sees it
-void timeline_edit(CtMainWin* pWin, const gint64 nodeId, const std::string& description)
+void timeline_edit(CtMainWin* pWin, const int64_t nodeId, const std::string& description)
 {
     auto pCommand = std::make_unique<CompoundCommand>(description);
     pCommand->setNodeId(nodeId);
@@ -1368,9 +1368,9 @@ void TimelineHidesAreasApp::on_activate()
     CtTreeIter insideIter = ctTreeStore.get_node_from_node_name("html");
     CtTreeIter outsideIter = ctTreeStore.get_node_from_node_name("d");
     ASSERT_TRUE(rootIter and insideIter and outsideIter);
-    const gint64 rootId = rootIter.get_node_id();
-    const gint64 insideId = insideIter.get_node_id();
-    const gint64 outsideId = outsideIter.get_node_id();
+    const int64_t rootId = rootIter.get_node_id();
+    const int64_t insideId = insideIter.get_node_id();
+    const int64_t outsideId = outsideIter.get_node_id();
     CtTimelinePanel* pPanel = pWin->get_timeline_panel();
     pPanel->clear();
     using Summary = std::vector<std::string>;
@@ -1391,7 +1391,7 @@ void TimelineHidesAreasApp::on_activate()
     ASSERT_NE(std::string::npos, read_whole_file(timelinePath).find("ocelot-inside"));
 
     // protecting it leaves one "Protected" entry for them, on the root of the area
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     EXPECT_EQ((Summary{outsideEdited, areaProtected}), timeline_summary(pWin));
 
@@ -1417,7 +1417,7 @@ void TimelineHidesAreasApp::on_activate()
     // the entries of a node moved into the area are hidden as well
     timeline_edit(pWin, outsideId, "Type \"ocelot-moved-in\"");
     CtTreeIter outsideParent = ctTreeStore.get_node_from_node_id(outsideId).parent();
-    const gint64 outsideParentId = outsideParent ? outsideParent.get_node_id() : 0;
+    const int64_t outsideParentId = outsideParent ? outsideParent.get_node_id() : 0;
     auto pDocModel = pBridge->getDocumentModel();
     pBridge->pushNodeCommand(std::make_unique<MoveNodeCommand>(
         pDocModel.get(), outsideId, outsideParentId, 0/*oldPosition*/, rootId, 0/*newPosition*/));
@@ -1485,17 +1485,17 @@ void TimelineFileCleanedApp::on_activate()
     CtTreeIter rootIter = ctTreeStore1.get_node_from_node_name("b");
     CtTreeIter insideIter = ctTreeStore1.get_node_from_node_name("html");
     ASSERT_TRUE(rootIter and insideIter);
-    const gint64 rootId = rootIter.get_node_id();
-    const gint64 insideId = insideIter.get_node_id();
-    const gint64 outsideId = ctTreeStore1.get_node_from_node_name("d").get_node_id();
+    const int64_t rootId = rootIter.get_node_id();
+    const int64_t insideId = insideIter.get_node_id();
+    const int64_t outsideId = ctTreeStore1.get_node_from_node_name("d").get_node_id();
     const std::string insidePath = CtMiscUtil::get_node_hierarchical_name(insideIter, " / ", false/*for_filename*/);
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(pWin1->get_protected_areas().protect(rootIter, "swordfish", error)) << error.raw();
     ASSERT_TRUE(pWin1->file_save(false/*need_vacuum*/));
     pWin1->force_exit() = true;
     remove_window(*pWin1);
 
-    auto f_entry = [](const gint64 nodeId, const std::string& description, const std::string& path){
+    auto f_entry = [](const int64_t nodeId, const std::string& description, const std::string& path){
         CtTimelineEntry entry;
         entry.nodeId = nodeId;
         entry.timestamp = 1000;
@@ -1578,16 +1578,16 @@ void LockIconApp::on_activate()
     CtTreeStore& ctTreeStore = pWin->get_tree_store();
     CtTreeIter rootIter = ctTreeStore.get_node_from_node_name("b");
     ASSERT_TRUE(rootIter);
-    const gint64 rootId = rootIter.get_node_id();
+    const int64_t rootId = rootIter.get_node_id();
     // the pixels of the icon next to the node name
     auto f_icon = [&]()->std::string{
-        const Gtk::TreeModel::iterator iter = ctTreeStore.get_node_from_node_id(rootId);
-        const Glib::RefPtr<Gdk::Pixbuf> rPixbuf = iter->get_value(ctTreeStore.get_columns().rColPixbufAux);
+        const CtTreeRowIter iter = ctTreeStore.get_node_from_node_id(rootId);
+        const CtPixbufPtr rPixbuf = iter->get_value(ctTreeStore.get_columns().rColPixbufAux);
         if (not rPixbuf) return "";
         return std::string{reinterpret_cast<const char*>(rPixbuf->get_pixels()), rPixbuf->get_byte_length()};
     };
     CtProtectedAreas& areas = pWin->get_protected_areas();
-    Glib::ustring error;
+    CtString error;
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     const std::string iconUnlocked = f_icon();
     EXPECT_FALSE(iconUnlocked.empty());

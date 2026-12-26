@@ -22,8 +22,8 @@
  */
 
 #include "ct_delta_engine.h"
+#include "ct_base.h"
 #include "ct_logging.h"
-#include <glibmm.h>
 #include <algorithm>
 #include <sstream>
 #include <vector>
@@ -64,7 +64,21 @@ std::map<std::string, std::string> parseAttrs(const std::string& s)
     return attrs;
 }
 
-CtFormatChange parseFormatChange(const std::vector<std::string>& parts, size_t startIdx)
+// The offsets in the recorded changes are characters, those of the content are QString positions
+int pos_of(const CtNodeContent& content, const std::string& fileOffset)
+{
+    return content.fromFileOffset(CtFileOffset{std::stoi(fileOffset)});
+}
+
+// Start position and length of a range written as start and length in characters
+std::pair<int, int> range_of(const CtNodeContent& content, const std::string& fileStart, const std::string& fileLength)
+{
+    const int start = std::stoi(fileStart);
+    const int startPos = content.fromFileOffset(CtFileOffset{start});
+    return {startPos, content.fromFileOffset(CtFileOffset{start + std::stoi(fileLength)}) - startPos};
+}
+
+CtFormatChange parseFormatChange(const CtNodeContent& content, const std::vector<std::string>& parts, size_t startIdx)
 {
     CtFormatChange change;
     for (size_t i = startIdx; i < parts.size(); ++i) {
@@ -74,8 +88,7 @@ CtFormatChange parseFormatChange(const std::vector<std::string>& parts, size_t s
         size_t c2 = sc.find(',', c1 + 1);
         if (c2 == std::string::npos) continue;
 
-        int offset = std::stoi(sc.substr(0, c1));
-        int length = std::stoi(sc.substr(c1 + 1, c2 - c1 - 1));
+        const auto [offset, length] = range_of(content, sc.substr(0, c1), sc.substr(c1 + 1, c2 - c1 - 1));
         std::string oldVal = sc.substr(c2 + 1);
         bool had = !oldVal.empty();
         change.changes.emplace_back(offset, length, oldVal, had);
@@ -86,8 +99,8 @@ CtFormatChange parseFormatChange(const std::vector<std::string>& parts, size_t s
 bool reverseINS(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    int offset = std::stoi(parts[1]);
-    Glib::ustring text = Glib::Base64::decode(parts[2]);
+    const int offset = pos_of(content, parts[1]);
+    CtString text = CtBase64::decode(parts[2]);
     content.deleteRange(offset, text.size());
     return true;
 }
@@ -95,8 +108,8 @@ bool reverseINS(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardINS(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    int offset = std::stoi(parts[1]);
-    Glib::ustring text = Glib::Base64::decode(parts[2]);
+    const int offset = pos_of(content, parts[1]);
+    CtString text = CtBase64::decode(parts[2]);
     auto attrs = (parts.size() > 3) ? parseAttrs(parts[3]) : std::map<std::string, std::string>{};
     content.insertText(offset, text, attrs);
     return true;
@@ -105,7 +118,7 @@ bool forwardINS(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseDEL(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 2) return false;
-    int start = std::stoi(parts[1]);
+    const int start = pos_of(content, parts[1]);
     CtDeletedContent deleted(start);
 
     for (size_t i = 2; i < parts.size(); ++i) {
@@ -114,12 +127,12 @@ bool reverseDEL(CtNodeContent& content, const std::vector<std::string>& parts)
         std::string payload = parts[i].substr(1);
 
         if (prefix == 'T') {
-            Glib::ustring text = Glib::Base64::decode(payload);
+            CtString text = CtBase64::decode(payload);
             auto attrs = (i + 1 < parts.size()) ? parseAttrs(parts[i + 1]) : std::map<std::string, std::string>{};
             deleted.elements.emplace_back(CtTextSpan(text, attrs));
             ++i;
         } else if (prefix == 'W') {
-            std::string widgetXml = Glib::Base64::decode(payload);
+            std::string widgetXml = CtBase64::decode(payload);
             CtWidgetDesc wd = CtWidgetDesc::fromXml(widgetXml);
             deleted.elements.emplace_back(wd);
         }
@@ -132,7 +145,7 @@ bool reverseDEL(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardDEL(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 2) return false;
-    int start = std::stoi(parts[1]);
+    const int start = pos_of(content, parts[1]);
 
     int totalLen = 0;
     for (size_t i = 2; i < parts.size(); ++i) {
@@ -141,7 +154,7 @@ bool forwardDEL(CtNodeContent& content, const std::vector<std::string>& parts)
         std::string payload = parts[i].substr(1);
 
         if (prefix == 'T') {
-            Glib::ustring text = Glib::Base64::decode(payload);
+            CtString text = CtBase64::decode(payload);
             totalLen += text.size();
             ++i;
         } else if (prefix == 'W') {
@@ -156,10 +169,9 @@ bool forwardDEL(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseFMT(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 5) return false;
-    int start = std::stoi(parts[1]);
-    int length = std::stoi(parts[2]);
+    const auto [start, length] = range_of(content, parts[1], parts[2]);
     const std::string& attr = parts[3];
-    auto change = parseFormatChange(parts, 5);
+    auto change = parseFormatChange(content, parts, 5);
     content.restoreFormat(start, length, attr, change);
     return true;
 }
@@ -167,8 +179,7 @@ bool reverseFMT(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardFMT(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 5) return false;
-    int start = std::stoi(parts[1]);
-    int length = std::stoi(parts[2]);
+    const auto [start, length] = range_of(content, parts[1], parts[2]);
     const std::string& attr = parts[3];
     const std::string& value = parts[4];
     content.applyFormat(start, length, attr, value);
@@ -178,10 +189,9 @@ bool forwardFMT(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseRFM(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 5) return false;
-    int start = std::stoi(parts[1]);
-    int length = std::stoi(parts[2]);
+    const auto [start, length] = range_of(content, parts[1], parts[2]);
     const std::string& attr = parts[3];
-    auto change = parseFormatChange(parts, 5);
+    auto change = parseFormatChange(content, parts, 5);
     content.restoreFormat(start, length, attr, change);
     return true;
 }
@@ -189,8 +199,7 @@ bool reverseRFM(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardRFM(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 5) return false;
-    int start = std::stoi(parts[1]);
-    int length = std::stoi(parts[2]);
+    const auto [start, length] = range_of(content, parts[1], parts[2]);
     const std::string& attr = parts[3];
     content.removeFormat(start, length, attr);
     return true;
@@ -199,23 +208,23 @@ bool forwardRFM(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseTED(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    std::string oldXml = Glib::Base64::decode(parts[1]);
-    content = CtNodeContent::fromXml(oldXml, nullptr);
+    std::string oldXml = CtBase64::decode(parts[1]);
+    content = CtNodeContent::fromXml(oldXml);
     return true;
 }
 
 bool forwardTED(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    std::string newXml = Glib::Base64::decode(parts[2]);
-    content = CtNodeContent::fromXml(newXml, nullptr);
+    std::string newXml = CtBase64::decode(parts[2]);
+    content = CtNodeContent::fromXml(newXml);
     return true;
 }
 
 bool reverseWIns(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    int offset = std::stoi(parts[1]);
+    const int offset = pos_of(content, parts[1]);
     content.removeWidget(offset);
     return true;
 }
@@ -223,8 +232,8 @@ bool reverseWIns(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardWIns(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 3) return false;
-    int offset = std::stoi(parts[1]);
-    std::string widgetXml = Glib::Base64::decode(parts[2]);
+    const int offset = pos_of(content, parts[1]);
+    std::string widgetXml = CtBase64::decode(parts[2]);
     CtWidgetDesc wd = CtWidgetDesc::fromXml(widgetXml);
     content.insertWidget(offset, wd);
     return true;
@@ -233,8 +242,8 @@ bool forwardWIns(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseWMod(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 4) return false;
-    int offset = std::stoi(parts[1]);
-    std::string oldXml = Glib::Base64::decode(parts[2]);
+    const int offset = pos_of(content, parts[1]);
+    std::string oldXml = CtBase64::decode(parts[2]);
     CtWidgetDesc oldDesc = CtWidgetDesc::fromXml(oldXml);
     // unparsable XML (e.g. unescaped attributes in older entries) would replace the widget with nothing
     if (oldDesc.type == CtAnchWidgType::None) return false;
@@ -245,8 +254,8 @@ bool reverseWMod(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardWMod(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 4) return false;
-    int offset = std::stoi(parts[1]);
-    std::string newXml = Glib::Base64::decode(parts[3]);
+    const int offset = pos_of(content, parts[1]);
+    std::string newXml = CtBase64::decode(parts[3]);
     CtWidgetDesc newDesc = CtWidgetDesc::fromXml(newXml);
     if (newDesc.type == CtAnchWidgType::None) return false;
     content.replaceWidget(offset, newDesc);
@@ -256,10 +265,10 @@ bool forwardWMod(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseTCel(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 6) return false;
-    int offset = std::stoi(parts[1]);
+    const int offset = pos_of(content, parts[1]);
     size_t row = std::stoul(parts[2]);
     size_t col = std::stoul(parts[3]);
-    Glib::ustring oldText = Glib::Base64::decode(parts[4]);
+    CtString oldText = CtBase64::decode(parts[4]);
     content.setWidgetTableCell(offset, row, col, oldText);
     return true;
 }
@@ -267,10 +276,10 @@ bool reverseTCel(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardTCel(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 6) return false;
-    int offset = std::stoi(parts[1]);
+    const int offset = pos_of(content, parts[1]);
     size_t row = std::stoul(parts[2]);
     size_t col = std::stoul(parts[3]);
-    Glib::ustring newText = Glib::Base64::decode(parts[5]);
+    CtString newText = CtBase64::decode(parts[5]);
     content.setWidgetTableCell(offset, row, col, newText);
     return true;
 }
@@ -278,8 +287,8 @@ bool forwardTCel(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseCBed(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 4) return false;
-    int offset = std::stoi(parts[1]);
-    std::string oldContent = Glib::Base64::decode(parts[2]);
+    const int offset = pos_of(content, parts[1]);
+    std::string oldContent = CtBase64::decode(parts[2]);
     content.setWidgetContentData(offset, oldContent);
     return true;
 }
@@ -287,8 +296,8 @@ bool reverseCBed(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardCBed(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 4) return false;
-    int offset = std::stoi(parts[1]);
-    std::string newContent = Glib::Base64::decode(parts[3]);
+    const int offset = pos_of(content, parts[1]);
+    std::string newContent = CtBase64::decode(parts[3]);
     content.setWidgetContentData(offset, newContent);
     return true;
 }
@@ -296,10 +305,10 @@ bool forwardCBed(CtNodeContent& content, const std::vector<std::string>& parts)
 bool reverseRCel(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 6) return false;
-    int offset = std::stoi(parts[1]);
+    const int offset = pos_of(content, parts[1]);
     size_t row = std::stoul(parts[2]);
     size_t col = std::stoul(parts[3]);
-    std::string oldXml = Glib::Base64::decode(parts[4]);
+    std::string oldXml = CtBase64::decode(parts[4]);
     CtCellContent oldCell = CtCellContent::fromXml(oldXml);
     content.setWidgetRichTableCell(offset, row, col, oldCell);
     return true;
@@ -308,10 +317,10 @@ bool reverseRCel(CtNodeContent& content, const std::vector<std::string>& parts)
 bool forwardRCel(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 6) return false;
-    int offset = std::stoi(parts[1]);
+    const int offset = pos_of(content, parts[1]);
     size_t row = std::stoul(parts[2]);
     size_t col = std::stoul(parts[3]);
-    std::string newXml = Glib::Base64::decode(parts[5]);
+    std::string newXml = CtBase64::decode(parts[5]);
     CtCellContent newCell = CtCellContent::fromXml(newXml);
     content.setWidgetRichTableCell(offset, row, col, newCell);
     return true;
@@ -417,7 +426,7 @@ bool forwardDSt(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     if (parts.size() < 3) return false;
     size_t ci = std::stoul(parts[1]);
     if (ci >= canvases.size()) return false;
-    std::string strokeData = Glib::Base64::decode(parts[2]);
+    std::string strokeData = CtBase64::decode(parts[2]);
     canvases[ci].strokes.push_back(CtDeltaEngine::deserializeStroke(strokeData));
     return true;
 }
@@ -428,7 +437,7 @@ bool reverseESt(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     size_t ci = std::stoul(parts[1]);
     size_t si = std::stoul(parts[2]);
     if (ci >= canvases.size()) return false;
-    std::string strokeData = Glib::Base64::decode(parts[3]);
+    std::string strokeData = CtBase64::decode(parts[3]);
     auto stroke = CtDeltaEngine::deserializeStroke(strokeData);
     auto& strokes = canvases[ci].strokes;
     if (si <= strokes.size()) {
@@ -477,7 +486,7 @@ bool reverseMSt(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     size_t ci = std::stoul(parts[1]);
     size_t si = std::stoul(parts[2]);
     if (ci >= canvases.size() || si >= canvases[ci].strokes.size()) return false;
-    std::string oldPtsData = Glib::Base64::decode(parts[3]);
+    std::string oldPtsData = CtBase64::decode(parts[3]);
     canvases[ci].strokes[si].points = deserializePoints(oldPtsData);
     return true;
 }
@@ -488,7 +497,7 @@ bool forwardMSt(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     size_t ci = std::stoul(parts[1]);
     size_t si = std::stoul(parts[2]);
     if (ci >= canvases.size() || si >= canvases[ci].strokes.size()) return false;
-    std::string newPtsData = Glib::Base64::decode(parts[4]);
+    std::string newPtsData = CtBase64::decode(parts[4]);
     canvases[ci].strokes[si].points = deserializePoints(newPtsData);
     return true;
 }
@@ -499,7 +508,7 @@ bool reverseSPr(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     size_t ci = std::stoul(parts[1]);
     size_t si = std::stoul(parts[2]);
     if (ci >= canvases.size() || si >= canvases[ci].strokes.size()) return false;
-    canvases[ci].strokes[si] = CtDeltaEngine::deserializeStroke(Glib::Base64::decode(parts[3]));
+    canvases[ci].strokes[si] = CtDeltaEngine::deserializeStroke(CtBase64::decode(parts[3]));
     return true;
 }
 
@@ -509,7 +518,7 @@ bool forwardSPr(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     size_t ci = std::stoul(parts[1]);
     size_t si = std::stoul(parts[2]);
     if (ci >= canvases.size() || si >= canvases[ci].strokes.size()) return false;
-    canvases[ci].strokes[si] = CtDeltaEngine::deserializeStroke(Glib::Base64::decode(parts[4]));
+    canvases[ci].strokes[si] = CtDeltaEngine::deserializeStroke(CtBase64::decode(parts[4]));
     return true;
 }
 
@@ -526,7 +535,7 @@ bool forwardACv(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
 {
     if (parts.size() < 3) return false;
     size_t ci = std::stoul(parts[1]);
-    std::string canvasData = Glib::Base64::decode(parts[2]);
+    std::string canvasData = CtBase64::decode(parts[2]);
     auto canvas = CtDeltaEngine::deserializeCanvas(canvasData);
     if (ci <= canvases.size()) {
         canvases.insert(canvases.begin() + ci, std::move(canvas));
@@ -540,7 +549,7 @@ bool reverseDCv(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
 {
     if (parts.size() < 3) return false;
     size_t ci = std::stoul(parts[1]);
-    std::string canvasData = Glib::Base64::decode(parts[2]);
+    std::string canvasData = CtBase64::decode(parts[2]);
     auto canvas = CtDeltaEngine::deserializeCanvas(canvasData);
     if (ci <= canvases.size()) {
         canvases.insert(canvases.begin() + ci, std::move(canvas));
@@ -608,7 +617,7 @@ bool reversePCv(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     if (parts.size() < 12) return false;
     size_t ci = std::stoul(parts[1]);
     if (ci >= canvases.size()) return false;
-    canvases[ci].name = Glib::Base64::decode(parts[2]);
+    canvases[ci].name = CtBase64::decode(parts[2]);
     canvases[ci].bgColor = parts[4];
     canvases[ci].bgOpacity = std::stod(parts[6]);
     canvases[ci].cornerRadius = std::stod(parts[8]);
@@ -621,7 +630,7 @@ bool forwardPCv(std::vector<CtDrawingCanvas>& canvases, const std::vector<std::s
     if (parts.size() < 12) return false;
     size_t ci = std::stoul(parts[1]);
     if (ci >= canvases.size()) return false;
-    canvases[ci].name = Glib::Base64::decode(parts[3]);
+    canvases[ci].name = CtBase64::decode(parts[3]);
     canvases[ci].bgColor = parts[5];
     canvases[ci].bgOpacity = std::stod(parts[7]);
     canvases[ci].cornerRadius = std::stod(parts[9]);
@@ -692,7 +701,7 @@ bool CtDeltaEngine::applyReverse(CtNodeContent& content, const std::string& delt
         return true;
     }
     catch (const std::exception& e) {
-        spdlog::error("CtDeltaEngine::applyReverse: {}", e.what());
+        ctlog::error("CtDeltaEngine::applyReverse: {}", e.what());
         return false;
     }
 }
@@ -712,7 +721,7 @@ bool CtDeltaEngine::applyForward(CtNodeContent& content, const std::string& delt
         return true;
     }
     catch (const std::exception& e) {
-        spdlog::error("CtDeltaEngine::applyForward: {}", e.what());
+        ctlog::error("CtDeltaEngine::applyForward: {}", e.what());
         return false;
     }
 }
@@ -755,7 +764,7 @@ bool CtDeltaEngine::applyReverseDrawing(std::vector<CtDrawingCanvas>& canvases, 
         return applySingleReverseDrawing(canvases, deltaData);
     }
     catch (const std::exception& e) {
-        spdlog::error("CtDeltaEngine::applyReverseDrawing: {}", e.what());
+        ctlog::error("CtDeltaEngine::applyReverseDrawing: {}", e.what());
         return false;
     }
 }
@@ -768,7 +777,7 @@ bool CtDeltaEngine::applyForwardDrawing(std::vector<CtDrawingCanvas>& canvases, 
         return applySingleForwardDrawing(canvases, deltaData);
     }
     catch (const std::exception& e) {
-        spdlog::error("CtDeltaEngine::applyForwardDrawing: {}", e.what());
+        ctlog::error("CtDeltaEngine::applyForwardDrawing: {}", e.what());
         return false;
     }
 }
@@ -786,7 +795,7 @@ std::string CtDeltaEngine::serializeStroke(const CtDrawingStroke& s)
          + (s.filled ? "1" : "0") + "\t" + std::to_string(s.rotation) + "\t"
          + std::to_string(static_cast<int>(s.arrowHead)) + "\t" + std::to_string(static_cast<int>(s.arrowStyle)) + "\t"
          + s.fontFamily + "\t" + std::to_string(s.fontSize) + "\t"
-         + Glib::Base64::encode(s.textContent) + "\t" + pts + "\t"
+         + CtBase64::encode(s.textContent) + "\t" + pts + "\t"
          + s.fillColor + "\t" + std::to_string(s.fontTransform.a) + "\t" + std::to_string(s.fontTransform.b) + "\t"
          + std::to_string(s.fontTransform.c) + "\t" + std::to_string(s.fontTransform.d);
 }
@@ -817,7 +826,7 @@ CtDrawingStroke CtDeltaEngine::deserializeStroke(const std::string& data)
     s.arrowStyle = static_cast<CtDrawingArrowStyle>(std::stoi(fields[8]));
     s.fontFamily = fields[9];
     s.fontSize = std::stod(fields[10]);
-    s.textContent = Glib::Base64::decode(fields[11]);
+    s.textContent = CtBase64::decode(fields[11]);
     s.points = deserializePoints(fields[12]);
     // fill colour and font transform, absent from entries written before they existed
     if (fields.size() >= 18) {
@@ -834,7 +843,7 @@ std::string CtDeltaEngine::serializeCanvas(const CtDrawingCanvas& c)
 {
     std::string result = std::to_string(c.x) + "\t" + std::to_string(c.y) + "\t"
         + std::to_string(c.width) + "\t" + std::to_string(c.height) + "\t"
-        + std::to_string(c.cornerRadius) + "\t" + Glib::Base64::encode(c.name) + "\t"
+        + std::to_string(c.cornerRadius) + "\t" + CtBase64::encode(c.name) + "\t"
         + c.bgColor + "\t" + std::to_string(c.bgOpacity) + "\t"
         + (c.showBorderWhenInactive ? "1" : "0") + "\t"
         + std::to_string(c.tsCreation) + "\t" + std::to_string(c.tsLastSave) + "\t"
@@ -869,7 +878,7 @@ CtDrawingCanvas CtDeltaEngine::deserializeCanvas(const std::string& data)
     c.width = std::stod(fields[2]);
     c.height = std::stod(fields[3]);
     c.cornerRadius = std::stod(fields[4]);
-    c.name = Glib::Base64::decode(fields[5]);
+    c.name = CtBase64::decode(fields[5]);
     c.bgColor = fields[6];
     c.bgOpacity = std::stod(fields[7]);
     c.showBorderWhenInactive = (fields[8] == "1");
@@ -889,7 +898,7 @@ namespace {
 
 // A character with its formatting, or a widget (which occupies one character)
 struct CtDiffUnit {
-    gunichar ch{0};
+    char32_t ch{0};
     const std::map<std::string, std::string>* pAttributes{nullptr};
     const CtWidgetDesc* pWidget{nullptr};
 };
@@ -919,7 +928,7 @@ bool same_unit(const CtDiffUnit& a, const CtDiffUnit& b)
 
 void add_span_units(std::vector<CtDiffUnit>& units, const CtTextSpan& span)
 {
-    for (gunichar ch : span.text) {
+    for (char32_t ch : span.text) {
         units.push_back(CtDiffUnit{ch, &span.attributes, nullptr});
     }
 }
@@ -937,6 +946,10 @@ CtContentChange diff_units(const std::vector<CtDiffUnit>& before, const std::vec
     {
         ++suffix;
     }
+    // never between the two halves of an emoji
+    auto is_low = [](const std::vector<CtDiffUnit>& units, const size_t i) { return i < units.size() and CtOffset::is_low_surrogate(units[i].ch); };
+    if (is_low(before, prefix) or is_low(after, prefix)) --prefix;
+    if (is_low(before, before.size() - suffix) or is_low(after, after.size() - suffix)) --suffix;
     return CtContentChange{static_cast<int>(prefix),
                            static_cast<int>(before.size() - suffix),
                            static_cast<int>(after.size() - suffix)};

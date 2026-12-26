@@ -67,8 +67,8 @@ Gtk::Widget* CtPrefDlg::build_tab_rich_text()
     if (SpellingProvider* pProvider = spelling_provider_get_default()) {
         #if SPELLING_CHECK_VERSION(0, 4, 0)
         if (GListModel* pLangs = spelling_provider_list_languages(pProvider)) {
-            const guint num_langs = g_list_model_get_n_items(pLangs);
-            for (guint i = 0; i < num_langs; ++i) {
+            const unsigned num_langs = g_list_model_get_n_items(pLangs);
+            for (unsigned i = 0; i < num_langs; ++i) {
                 auto pLang = SPELLING_LANGUAGE(g_list_model_get_item(pLangs, i));
                 if (not pLang) {
                     continue;
@@ -84,7 +84,7 @@ Gtk::Widget* CtPrefDlg::build_tab_rich_text()
         }
         #else
         if (GPtrArray* pLangs = spelling_provider_list_languages(pProvider)) {
-            for (guint i = 0; i < pLangs->len; ++i) {
+            for (unsigned i = 0; i < pLangs->len; ++i) {
                 auto pLangInfo = reinterpret_cast<SpellingLanguageInfo*>(g_ptr_array_index(pLangs, i));
                 if (not pLangInfo) {
                     continue;
@@ -300,8 +300,8 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
     auto pNotebookScalable = Gtk::manage(new Gtk::Notebook{});
     auto vbox_misc = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
 
-    const Glib::ustring tagPrefix = Glib::ustring{CtConst::TAG_SCALE} + CtConst::CHAR_USCORE;
-    static const std::array<Glib::ustring,7> scalablesTagId{
+    const CtString tagPrefix = CtString{CtConst::TAG_SCALE} + CtConst::CHAR_USCORE;
+    static const std::array<CtString,7> scalablesTagId{
         tagPrefix + CtConst::TAG_PROP_VAL_H1,
         tagPrefix + CtConst::TAG_PROP_VAL_H2,
         tagPrefix + CtConst::TAG_PROP_VAL_H3,
@@ -312,7 +312,7 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
 
     for (unsigned i = 0; i < _pConfig->scalablesTags.size(); ++i) {
         CtScalableTag* pScalableCfg = _pConfig->scalablesTags.at(i);
-        const Glib::ustring* pScalableTagId = &scalablesTagId.at(i);
+        const CtString* pScalableTagId = &scalablesTagId.at(i);
         auto vboxTab = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL});
         vboxTab->set_margin_start(6);
         vboxTab->set_margin_top(6);
@@ -347,10 +347,10 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
 
         auto pCheckButton_fgTab = Gtk::manage(new Gtk::CheckButton{_("Text Color Foreground")});
         std::string fgTab_color = pScalableCfg->foreground.empty() ? CtConst::COLOR_24_LGRAY : pScalableCfg->foreground;
-        auto pColorButton_fgTab = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{fgTab_color}});
+        auto pColorButton_fgTab = Gtk::manage(new Gtk::ColorButton{CtColor{fgTab_color}});
         auto pCheckButton_bgTab = Gtk::manage(new Gtk::CheckButton{_("Text Color Background")});
         std::string bgTab_color = pScalableCfg->background.empty() ? CtConst::COLOR_24_LGRAY : pScalableCfg->background;
-        auto pColorButton_bgTab = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{bgTab_color}});
+        auto pColorButton_bgTab = Gtk::manage(new Gtk::ColorButton{CtColor{bgTab_color}});
         auto hboxFgBgTab = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4/*spacing*/});
         
         hboxFgBgTab->pack_start(*pImageFg, false, false);
@@ -365,7 +365,7 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
         pCheckButton_bgTab->set_active(not pScalableCfg->background.empty());
         pColorButton_bgTab->set_sensitive(not pScalableCfg->background.empty());
 
-        Glib::ustring tabLabel = i != 6 ? Glib::ustring{"h"} + std::to_string(i+1) : _("Small");
+        CtString tabLabel = i != 6 ? CtString{"h"} + std::to_string(i+1) : _("Small");
         pNotebookScalable->append_page(*vboxTab, tabLabel);
 
         pSpinButton_scaleTab->signal_value_changed().connect([pSpinButton_scaleTab, pScalableCfg, pScalableTagId, this](){
@@ -450,7 +450,7 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
     Gtk::Image* pImageMsFg = _pCtMainWin->new_managed_image_from_stock("ct_color_fg", Gtk::ICON_SIZE_MENU);
     auto checkbutton_monospace_fg = Gtk::manage(new Gtk::CheckButton{_("Text Color Foreground")});
     std::string mono_color_fg = _pConfig->monospaceFg.empty() ? CtConst::DEFAULT_MONOSPACE_FG : _pConfig->monospaceFg;
-    auto colorbutton_monospace_fg = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{mono_color_fg}});
+    auto colorbutton_monospace_fg = Gtk::manage(new Gtk::ColorButton{CtColor{mono_color_fg}});
     auto hbox_monospace_fg = Gtk::manage(new Gtk::Box{
         Gtk::ORIENTATION_HORIZONTAL
         , 4/*spacing*/});
@@ -464,7 +464,7 @@ Gtk::Widget* CtPrefDlg::build_tab_format()
     Gtk::Image* pImageMsBg = _pCtMainWin->new_managed_image_from_stock("ct_color_bg", Gtk::ICON_SIZE_MENU);
     auto checkbutton_monospace_bg = Gtk::manage(new Gtk::CheckButton{_("Text Color Background")});
     std::string mono_color_bg = _pConfig->monospaceBg.empty() ? CtConst::DEFAULT_MONOSPACE_BG : _pConfig->monospaceBg;
-    auto colorbutton_monospace_bg = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA{mono_color_bg}});
+    auto colorbutton_monospace_bg = Gtk::manage(new Gtk::ColorButton{CtColor{mono_color_bg}});
     auto hbox_monospace_bg = Gtk::manage(new Gtk::Box{
         Gtk::ORIENTATION_HORIZONTAL
         , 4/*spacing*/});

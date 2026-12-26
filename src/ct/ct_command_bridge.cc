@@ -33,7 +33,6 @@
 #include "ct_node_commands.h"
 #include "ct_const.h"
 #include "ct_misc_utils.h"
-#include <libxml++/libxml++.h>
 #include <functional>
 #include <chrono>
 #include <set>
@@ -47,7 +46,7 @@ CtCommandBridge::CtCommandBridge(CtMainWin* pMainWin)
     : _pMainWin(pMainWin)
     , _active(false)
 {
-    spdlog::debug("CtCommandBridge: initializing");
+    ctlog::debug("CtCommandBridge: initializing");
 
     // Create document model
     _docModel = std::make_shared<CtDocumentModel>();
@@ -65,12 +64,12 @@ CtCommandBridge::CtCommandBridge(CtMainWin* pMainWin)
     _richCellSession->setBridge(this);
     _richCellSession->setSkipModelSync(true);
 
-    spdlog::info("CtCommandBridge: initialized (inactive by default)");
+    ctlog::info("CtCommandBridge: initialized (inactive by default)");
 }
 
 CtCommandBridge::~CtCommandBridge()
 {
-    spdlog::debug("CtCommandBridge: destroying");
+    ctlog::debug("CtCommandBridge: destroying");
 
     _scrollFixupConnection.disconnect();
     _scrollRestoreConnection.disconnect();
@@ -83,7 +82,7 @@ void CtCommandBridge::initializeFromExistingDocument()
 {
     if (!_active || !_pMainWin) return;
 
-    spdlog::info("CtCommandBridge: initializing model hierarchy from existing document");
+    ctlog::info("CtCommandBridge: initializing model hierarchy from existing document");
 
     // Suppress observer notifications — we're just populating the structural
     // skeleton; GTK is already the source of truth here.
@@ -98,18 +97,18 @@ void CtCommandBridge::initializeFromExistingDocument()
 
 
     _docModel->suppressNotifications(false);
-    spdlog::info("CtCommandBridge: model hierarchy initialized");
+    ctlog::info("CtCommandBridge: model hierarchy initialized");
 }
 
 // Registers a node and everything under it in the document model, properties
 // only: the content is captured lazily, when a snapshot is needed or a text edit
 // session begins. CtDocumentModel::addNode does not notify, so this never
 // creates GTK rows and is safe to call for a subtree that already has them.
-void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, gint64 parentId)
+void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t parentId)
 {
     if (!_active || !_pMainWin || !ctTreeIter) return;
 
-    const gint64 nid = ctTreeIter.get_node_id();
+    const int64_t nid = ctTreeIter.get_node_id();
 
     if (!_docModel->getNodeById(nid)) {
         auto nodeModel = std::make_shared<CtNodeModel>(nid);
@@ -127,11 +126,11 @@ void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, gint64 paren
     }
 }
 
-void CtCommandBridge::registerNewChildrenInModel(Gtk::TreeModel::iterator parentIter)
+void CtCommandBridge::registerNewChildrenInModel(CtTreeRowIter parentIter)
 {
     if (!_active || !_pMainWin) return;
     auto& treeStore = _pMainWin->get_tree_store();
-    gint64 parentId = 0;
+    int64_t parentId = 0;
     CtTreeIter child;
     if (parentIter) {
         CtTreeIter parentCtIter = treeStore.to_ct_tree_iter(parentIter);
@@ -154,11 +153,11 @@ void CtCommandBridge::syncModelFromTree()
     }
 
     if (!_pMainWin) {
-        spdlog::error("CtCommandBridge: no main window for tree sync");
+        ctlog::error("CtCommandBridge: no main window for tree sync");
         return;
     }
 
-    spdlog::info("CtCommandBridge: synchronizing model from tree");
+    ctlog::info("CtCommandBridge: synchronizing model from tree");
 
     // Reset model but preserve root node and shared_ptr identity
     _docModel->removeObserver(_observer.get());
@@ -170,20 +169,20 @@ void CtCommandBridge::syncModelFromTree()
     auto iter = treeStore.get_iter_first();
 
     if (!iter) {
-        spdlog::debug("CtCommandBridge: tree is empty, nothing to sync");
+        ctlog::debug("CtCommandBridge: tree is empty, nothing to sync");
         return;
     }
 
     // Recursive helper to add nodes
-    std::function<void(Gtk::TreeModel::iterator, gint64)> addNodeRecursive;
-    addNodeRecursive = [&](Gtk::TreeModel::iterator gtkIter, gint64 parentId) {
+    std::function<void(CtTreeRowIter, int64_t)> addNodeRecursive;
+    addNodeRecursive = [&](CtTreeRowIter gtkIter, int64_t parentId) {
         if (!gtkIter) return;
 
         CtTreeIter treeIter = treeStore.to_ct_tree_iter(gtkIter);
         if (!treeIter) return;
 
         // Get node data
-        gint64 nodeId = treeIter.get_node_id();
+        int64_t nodeId = treeIter.get_node_id();
 
         // Create node model and sync ALL properties from GTK
         auto nodeModel = std::make_shared<CtNodeModel>(nodeId);
@@ -200,10 +199,10 @@ void CtCommandBridge::syncModelFromTree()
         // Add to document model
         bool added = _docModel->addNode(nodeModel, parentId, -1);
         if (added) {
-            spdlog::debug("CtCommandBridge: synced node {} '{}' (parent: {})",
+            ctlog::debug("CtCommandBridge: synced node {} '{}' (parent: {})",
                          nodeId, nodeModel->getName().c_str(), parentId);
         } else {
-            spdlog::error("CtCommandBridge: failed to sync node {} '{}' (parent: {})",
+            ctlog::error("CtCommandBridge: failed to sync node {} '{}' (parent: {})",
                          nodeId, nodeModel->getName().c_str(), parentId);
             return; // Don't try to add children if parent failed
         }
@@ -227,12 +226,12 @@ void CtCommandBridge::syncModelFromTree()
         }
     }
 
-    spdlog::info("CtCommandBridge: model sync complete");
+    ctlog::info("CtCommandBridge: model sync complete");
 }
 
 void CtCommandBridge::resetForNewDocument()
 {
-    spdlog::info("CtCommandBridge: resetting for new document");
+    ctlog::info("CtCommandBridge: resetting for new document");
 
     // Cancel any in-progress session so it doesn't try to commit stale data.
     if (_editSession && _editSession->isActive()) {
@@ -261,12 +260,12 @@ void CtCommandBridge::resetForNewDocument()
 void CtCommandBridge::executeCommand(std::unique_ptr<CtCommand> cmd)
 {
     if (!_active) {
-        spdlog::debug("CtCommandBridge: not active, command not executed");
+        ctlog::debug("CtCommandBridge: not active, command not executed");
         return;
     }
 
     if (!cmd) {
-        spdlog::warn("CtCommandBridge: attempted to execute null command");
+        ctlog::warn("CtCommandBridge: attempted to execute null command");
         return;
     }
 
@@ -279,12 +278,12 @@ void CtCommandBridge::executeCommand(std::unique_ptr<CtCommand> cmd)
 void CtCommandBridge::addCommandToStack(std::unique_ptr<CtCommand> cmd)
 {
     if (!_active) {
-        spdlog::debug("CtCommandBridge: not active, command not added to stack");
+        ctlog::debug("CtCommandBridge: not active, command not added to stack");
         return;
     }
 
     if (!cmd) {
-        spdlog::warn("CtCommandBridge: attempted to add null command to stack");
+        ctlog::warn("CtCommandBridge: attempted to add null command to stack");
         return;
     }
 
@@ -299,11 +298,11 @@ void CtCommandBridge::addCommandToStack(std::unique_ptr<CtCommand> cmd)
 void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
 {
     if (!_active) {
-        spdlog::debug("CtCommandBridge::pushNodeCommand — bridge not active, skipping");
+        ctlog::debug("CtCommandBridge::pushNodeCommand — bridge not active, skipping");
         return;
     }
     if (!cmd) {
-        spdlog::warn("CtCommandBridge::pushNodeCommand — null command, skipping");
+        ctlog::warn("CtCommandBridge::pushNodeCommand — null command, skipping");
         return;
     }
 
@@ -323,7 +322,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
         pathBefore = CtMiscUtil::get_node_hierarchical_name(nodeIter, " / ", false/*for_filename*/);
     }
     // asked before the command too: it may delete the node or move it out of the area
-    const gint64 areaIdBefore = _protectedAreaId(cmd->getNodeId());
+    const int64_t areaIdBefore = _protectedAreaId(cmd->getNodeId());
     _currentOp = BridgeOp::ExecutingNodeOp;
     CtCommand* rawCmd = cmd.get();
     _commandManager.executeCommand(std::move(cmd));
@@ -369,13 +368,13 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     const char* const opName = isUndo ? "undo" : "redo";
 
     if (!_active) {
-        spdlog::debug("CtCommandBridge: not active, {} skipped", opName);
+        ctlog::debug("CtCommandBridge: not active, {} skipped", opName);
         return;
     }
 
     // Reentrancy guard - prevent nested undo/redo calls during GTK event processing
     if (isInUndoRedo()) {
-        spdlog::warn("CtCommandBridge: {} called while another undo/redo is in progress, ignoring", opName);
+        ctlog::warn("CtCommandBridge: {} called while another undo/redo is in progress, ignoring", opName);
         return;
     }
     _currentOp = isUndo ? BridgeOp::ExecutingUndo : BridgeOp::ExecutingRedo;
@@ -394,12 +393,12 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     // Get the node ID and cursor position from the command about to run
     auto cmd = isUndo ? _commandManager.peekUndoCommand() : _commandManager.peekRedoCommand();
     if (!cmd) {
-        spdlog::debug("CtCommandBridge: no command to {}", opName);
+        ctlog::debug("CtCommandBridge: no command to {}", opName);
         _currentOp = BridgeOp::None;
         return;
     }
 
-    gint64 affectedNodeId = cmd->getNodeId();
+    int64_t affectedNodeId = cmd->getNodeId();
     _pendingCursorPos = isUndo ? cmd->getOldCursorPos() : cmd->getNewCursorPos();
     // Save before the command runs: the observer consumes _pendingCursorPos, and the
     // node-switch handler resets the cursor to 0 during undo, so scrollTargetOffset
@@ -428,14 +427,14 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         auto& treeStore = _pMainWin->get_tree_store();
         auto affectedIter = treeStore.get_node_from_node_id(affectedNodeId);
         if (affectedIter) {
-            _pMainWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(affectedIter));
+            _pMainWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(affectedIter));
         }
     }
 
-    spdlog::debug("CtCommandBridge::{} - about to {} '{}' for node {}",
+    ctlog::debug("CtCommandBridge::{} - about to {} '{}' for node {}",
                   opName, opName, cmd->getDescription(), affectedNodeId);
 
-    const gint64 areaIdBefore = _protectedAreaId(affectedNodeId);
+    const int64_t areaIdBefore = _protectedAreaId(affectedNodeId);
     _inCommandExecution = true;
     _undoRedoGeneration++;
 
@@ -443,9 +442,9 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     try {
         success = isUndo ? _commandManager.undo() : _commandManager.redo();
     } catch (const std::exception& e) {
-        spdlog::error("CtCommandBridge: exception during {}: {}", opName, e.what());
+        ctlog::error("CtCommandBridge: exception during {}: {}", opName, e.what());
     } catch (...) {
-        spdlog::error("CtCommandBridge: unknown exception during {}", opName);
+        ctlog::error("CtCommandBridge: unknown exception during {}", opName);
     }
     _inCommandExecution = false;
 
@@ -577,7 +576,7 @@ void CtCommandBridge::undo(size_t count)
     // Limit count to available undo stack size
     size_t actualCount = std::min(count, _commandManager.undoStackSize());
 
-    spdlog::debug("CtCommandBridge: undoing {} command(s)", actualCount);
+    ctlog::debug("CtCommandBridge: undoing {} command(s)", actualCount);
 
     // Call single-step undo() for each operation to ensure proper UI updates.
     // Stop on first failure to avoid cascading errors and command loss.
@@ -600,7 +599,7 @@ void CtCommandBridge::redo(size_t count)
     // Limit count to available redo stack size
     size_t actualCount = std::min(count, _commandManager.redoStackSize());
 
-    spdlog::debug("CtCommandBridge: redoing {} command(s)", actualCount);
+    ctlog::debug("CtCommandBridge: redoing {} command(s)", actualCount);
 
     // Call single-step redo() for each operation to ensure proper UI updates.
     // Stop on first failure to avoid cascading errors and command loss.
@@ -630,7 +629,7 @@ std::vector<std::string> CtCommandBridge::getRedoStackDescriptions() const
     return _commandManager.getRedoStackDescriptions();
 }
 
-void CtCommandBridge::beginTextEditSession(gint64 nodeId)
+void CtCommandBridge::beginTextEditSession(int64_t nodeId)
 {
     if (!_active) {
         return;
@@ -638,32 +637,32 @@ void CtCommandBridge::beginTextEditSession(gint64 nodeId)
 
     // Don't start text edit sessions during paste, cut, or format operations
     if (isSuppressingTextEdits()) {
-        spdlog::debug("CtCommandBridge: suppressing text edit session (special operation in progress)");
+        ctlog::debug("CtCommandBridge: suppressing text edit session (special operation in progress)");
         return;
     }
 
     if (!_editSession) {
-        spdlog::error("CtCommandBridge: no edit session");
+        ctlog::error("CtCommandBridge: no edit session");
         return;
     }
 
-    spdlog::debug("CtCommandBridge: beginning text edit session for node {}", nodeId);
+    ctlog::debug("CtCommandBridge: beginning text edit session for node {}", nodeId);
 
     // Get the buffer for the specific node we're starting a session for
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: could not find tree iter for node {}", nodeId);
+        ctlog::error("CtCommandBridge: could not find tree iter for node {}", nodeId);
         return;
     }
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no buffer for node {}", nodeId);
+        ctlog::error("CtCommandBridge: no buffer for node {}", nodeId);
         return;
     }
 
-    spdlog::debug("CtCommandBridge: node {} buffer address = {}", nodeId, static_cast<void*>(buffer.get()));
+    ctlog::debug("CtCommandBridge: node {} buffer address = {}", nodeId, static_cast<void*>(buffer.get()));
 
     // Re-sync the node model from the buffer to ensure model matches buffer.
     // This handles cases where the buffer was modified without an active session
@@ -679,11 +678,11 @@ void CtCommandBridge::beginTextEditSession(gint64 nodeId)
         int bufferLen = buffer->get_char_count();
         int modelLen = node ? static_cast<int>(node->getContent().length()) : -1;
         if (node && modelLen != bufferLen) {
-            spdlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
+            ctlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
                          "(model={}, buffer={}) — forcing re-sync", nodeId, modelLen, bufferLen);
             node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
         } else {
-            spdlog::info("CtCommandBridge: SKIPPING model re-sync after undo/redo for node {}", nodeId);
+            ctlog::info("CtCommandBridge: SKIPPING model re-sync after undo/redo for node {}", nodeId);
         }
     } else {
         auto node = _docModel->getNodeById(nodeId);
@@ -697,13 +696,13 @@ void CtCommandBridge::beginTextEditSession(gint64 nodeId)
             newNode->getDrawingCanvasesMut() = treeIter.get_drawing_canvases();
             // Attach under the real parent when the model knows it, so that
             // position-based node commands stay correct; root otherwise.
-            gint64 parentId = 0;
+            int64_t parentId = 0;
             CtTreeIter parentIter = treeIter.parent();
             if (parentIter && _docModel->getNodeById(parentIter.get_node_id())) {
                 parentId = parentIter.get_node_id();
             }
             _docModel->addNode(newNode, parentId);
-            spdlog::info("CtCommandBridge: lazy-added node {} to model on first edit visit (parent {})", nodeId, parentId);
+            ctlog::info("CtCommandBridge: lazy-added node {} to model on first edit visit (parent {})", nodeId, parentId);
         } else if (nodeId == _lastSyncedNodeId) {
             // The previous session for this node ended cleanly — delta commands kept
             // the model in sync.  Verify model/buffer agree before skipping re-sync:
@@ -713,22 +712,22 @@ void CtCommandBridge::beginTextEditSession(gint64 nodeId)
             int bufLen = buffer->get_char_count();
             int modLen = static_cast<int>(node->getContent().length());
             if (modLen != bufLen) {
-                spdlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
+                ctlog::warn("CtCommandBridge: model/buffer length mismatch for node {} "
                              "(model={}, buffer={}) — forcing re-sync despite delta-sync flag",
                              nodeId, modLen, bufLen);
                 node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
             } else {
-                spdlog::debug("CtCommandBridge: skipping model re-sync for node {} (delta-synced)", nodeId);
+                ctlog::debug("CtCommandBridge: skipping model re-sync for node {} (delta-synced)", nodeId);
             }
         } else if (node->getContent().isEmpty() && buffer->get_char_count() > 0) {
             // Node was registered by initializeFromExistingDocument() (props-only, no content).
             // Sync content from the live buffer before starting the edit session.
-            spdlog::info("CtCommandBridge: syncing content for props-only node {} on first edit visit", nodeId);
+            ctlog::info("CtCommandBridge: syncing content for props-only node {} on first edit visit", nodeId);
             node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
         } else if (buffer->get_modified()) {
             // Buffer was modified outside a tracked session (e.g., switched back from
             // another node, or widget edit changed the buffer).  Re-sync from XML.
-            spdlog::info("CtCommandBridge: re-syncing model from buffer for node {} (buffer modified)", nodeId);
+            ctlog::info("CtCommandBridge: re-syncing model from buffer for node {} (buffer modified)", nodeId);
             node->setContent(buildContentFromBuffer(buffer, treeIter.get_anchored_widgets()));
         }
     }
@@ -760,32 +759,32 @@ void CtCommandBridge::endTextEditSession()
     }
 
     if (!_editSession || !_editSession->isActive()) {
-        spdlog::debug("CtCommandBridge: no active edit session to end");
+        ctlog::debug("CtCommandBridge: no active edit session to end");
         return;
     }
 
-    gint64 nodeId = _editSession->getActiveNodeId();
+    int64_t nodeId = _editSession->getActiveNodeId();
     auto node = _docModel->getNodeById(nodeId);
     if (!node) {
-        spdlog::error("CtCommandBridge: node {} not found", nodeId);
+        ctlog::error("CtCommandBridge: node {} not found", nodeId);
         _editSession->cancel();
         return;
     }
 
-    spdlog::debug("CtCommandBridge: ending text edit session for node {}", nodeId);
+    ctlog::debug("CtCommandBridge: ending text edit session for node {}", nodeId);
 
     // Get the buffer for the SESSION's node, not curr_buffer (which may be a different node)
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter sessionTreeIter = treeStore.get_node_from_node_id(nodeId);
     if (!sessionTreeIter) {
-        spdlog::error("CtCommandBridge: could not find tree iter for session node {}", nodeId);
+        ctlog::error("CtCommandBridge: could not find tree iter for session node {}", nodeId);
         _editSession->cancel();
         return;
     }
 
     auto buffer = sessionTreeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no buffer for session node {}", nodeId);
+        ctlog::error("CtCommandBridge: no buffer for session node {}", nodeId);
         _editSession->cancel();
         return;
     }
@@ -820,7 +819,7 @@ void CtCommandBridge::endTextEditSession()
         for (const auto& tc : tagChanges) {
             auto [attr, val] = decomposeTagName(tc.tagName);
             if (attr.empty()) {
-                spdlog::warn("CtCommandBridge: endTextEditSession — unknown tag '{}', skipping", tc.tagName);
+                ctlog::warn("CtCommandBridge: endTextEditSession — unknown tag '{}', skipping", tc.tagName);
                 continue;
             }
             int len = tc.end - tc.start;
@@ -839,7 +838,7 @@ void CtCommandBridge::endTextEditSession()
     }
 
     if (cmd) {
-        spdlog::info("CtCommandBridge: session created command, adding to undo stack");
+        ctlog::info("CtCommandBridge: session created command, adding to undo stack");
 
         // Stamp scroll positions so undo/redo can restore the viewport
         if (auto* cc = dynamic_cast<CompoundCommand*>(cmd.get())) {
@@ -860,7 +859,7 @@ void CtCommandBridge::endTextEditSession()
         createTimelineEntry(cmd.get(), nodeId);
         _commandManager.addCommandToStack(std::move(cmd));
     } else {
-        spdlog::debug("CtCommandBridge: session ended but no command created (no changes)");
+        ctlog::debug("CtCommandBridge: session ended but no command created (no changes)");
     }
 
     // Mark this node's model as in sync — delta commands maintained it.
@@ -885,12 +884,12 @@ void CtCommandBridge::onCursorMoved()
 {
     if (!_active || !_editSession || !_editSession->isActive()) return;
     if (!_editSession->hasCapturedCommands()) return;
-    gint64 nodeId = _editSession->getActiveNodeId();
+    int64_t nodeId = _editSession->getActiveNodeId();
     endTextEditSession();
     beginTextEditSession(nodeId);
 }
 
-void CtCommandBridge::beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget, int row, int col)
+void CtCommandBridge::beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget, int row, int col)
 {
     if (!_active || !_pMainWin) {
         _lastSyncedNodeId = -1;
@@ -931,13 +930,13 @@ void CtCommandBridge::beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget, i
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: beginWidgetEdit - node {} not found", nodeId);
+        ctlog::error("CtCommandBridge: beginWidgetEdit - node {} not found", nodeId);
         return;
     }
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: beginWidgetEdit - no buffer for node {}", nodeId);
+        ctlog::error("CtCommandBridge: beginWidgetEdit - no buffer for node {}", nodeId);
         return;
     }
 
@@ -965,7 +964,7 @@ void CtCommandBridge::beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget, i
         _widgetEditOldContent = codebox->get_text_content().raw();
         // Delta path tracks codebox text directly; no content snapshot needed.
         _widgetEditInitialContent = CtNodeContent{};
-        spdlog::debug("CtCommandBridge: beginWidgetEdit (delta path) codebox at offset {}",
+        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta path) codebox at offset {}",
                       _widgetEditCharOffset);
     } else if (widget && row >= 0 && col >= 0 &&
                widget->get_type() == CtAnchWidgType::TableRich) {
@@ -994,7 +993,7 @@ void CtCommandBridge::beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget, i
             if (_richCellSession->isActive()) _richCellSession->cancel();
             _richCellSession->begin(nodeId, cellBuf);
         }
-        spdlog::debug("CtCommandBridge: beginWidgetEdit (delta) rich cell ({},{}) at offset {}",
+        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta) rich cell ({},{}) at offset {}",
                       row, col, _widgetEditCharOffset);
     } else if (widget && row >= 0 && col >= 0 &&
                (widget->get_type() == CtAnchWidgType::TableLight ||
@@ -1011,7 +1010,7 @@ void CtCommandBridge::beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget, i
         }
         // Delta path tracks the cell text directly; no content snapshot needed.
         _widgetEditInitialContent = CtNodeContent{};
-        spdlog::debug("CtCommandBridge: beginWidgetEdit (delta path) table cell ({},{}) at offset {}",
+        ctlog::debug("CtCommandBridge: beginWidgetEdit (delta path) table cell ({},{}) at offset {}",
                       row, col, _widgetEditCharOffset);
     } else {
         _widgetEditCharOffset = -1;
@@ -1047,14 +1046,14 @@ void CtCommandBridge::endWidgetEdit()
     };
 
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: endWidgetEdit - node {} not found", _widgetEditNodeId);
+        ctlog::error("CtCommandBridge: endWidgetEdit - node {} not found", _widgetEditNodeId);
         clearState();
         return;
     }
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: endWidgetEdit - no buffer for node {}", _widgetEditNodeId);
+        ctlog::error("CtCommandBridge: endWidgetEdit - no buffer for node {}", _widgetEditNodeId);
         clearState();
         return;
     }
@@ -1065,7 +1064,7 @@ void CtCommandBridge::endWidgetEdit()
                      : buffer->get_insert()->get_iter().get_offset();
 
     // Save state before clearState() zeroes it
-    const gint64 savedNodeId = _widgetEditNodeId;
+    const int64_t savedNodeId = _widgetEditNodeId;
     const int savedCharOffset = _widgetEditCharOffset;
     const int savedRow = _widgetEditRow;
     const int savedCol = _widgetEditCol;
@@ -1077,7 +1076,7 @@ void CtCommandBridge::endWidgetEdit()
         if (savedRow >= 0) {
             // Table delta path: compare single cell content.
             CtCellContent newRichContent;
-            Glib::ustring newCellText;
+            CtString newCellText;
             bool foundRich = false;
             bool foundWidget = false;
             for (auto* w : widgetList) {
@@ -1091,7 +1090,7 @@ void CtCommandBridge::endWidgetEdit()
                         foundWidget = true;
                     } else if (w->get_type() == CtAnchWidgType::TableHeavy) {
                         auto buf = static_cast<CtTableHeavy*>(w)->get_buffer(savedRow, savedCol);
-                        newCellText = buf ? buf->get_text() : Glib::ustring{};
+                        newCellText = buf ? buf->get_text() : CtString{};
                         foundWidget = true;
                     }
                     break;
@@ -1109,12 +1108,12 @@ void CtCommandBridge::endWidgetEdit()
                 return;
             }
 
-            Glib::ustring oldCellText(_widgetEditOldContent);
+            CtString oldCellText(_widgetEditOldContent);
             if (foundWidget && newCellText != oldCellText) {
                 auto node = _docModel->getNodeById(_widgetEditNodeId);
                 if (node && node->getContent().setWidgetTableCell(
                         savedCharOffset, (size_t)savedRow, (size_t)savedCol, newCellText)) {
-                    gint64 now = std::time(nullptr);
+                    int64_t now = std::time(nullptr);
                     node->getContent().setWidgetTsLastSave(savedCharOffset, now);
                     setLiveWidgetTsLastSave(_widgetEditNodeId, savedCharOffset, now);
                     auto cmd = std::make_unique<EditTableCellCommand>(
@@ -1133,7 +1132,7 @@ void CtCommandBridge::endWidgetEdit()
                     if (adj) scrollPosNew = adj->get_value();
                     cmd->setOldScrollPos(_widgetEditOldScrollPos);
                     cmd->setNewScrollPos(scrollPosNew);
-                    spdlog::info("CtCommandBridge: endWidgetEdit created delta table cell command");
+                    ctlog::info("CtCommandBridge: endWidgetEdit created delta table cell command");
                     if (!isInUndoRedo()) createTimelineEntry(cmd.get(), savedNodeId);
                     _commandManager.addCommandToStack(std::move(cmd));
                     clearState();
@@ -1144,9 +1143,9 @@ void CtCommandBridge::endWidgetEdit()
                     return;
                 }
                 // setWidgetTableCell failed (model not in sync) — fall through to XML path
-                spdlog::warn("CtCommandBridge: endWidgetEdit table delta failed, falling back to XML path");
+                ctlog::warn("CtCommandBridge: endWidgetEdit table delta failed, falling back to XML path");
             } else if (foundWidget) {
-                spdlog::debug("CtCommandBridge: endWidgetEdit - no table cell content change");
+                ctlog::debug("CtCommandBridge: endWidgetEdit - no table cell content change");
                 clearState();
                 if (!isInUndoRedo()) {
                     _currentOp = BridgeOp::None;
@@ -1171,7 +1170,7 @@ void CtCommandBridge::endWidgetEdit()
                 // Update model to reflect new content
                 auto node = _docModel->getNodeById(_widgetEditNodeId);
                 if (node && node->getContent().setWidgetContentData(savedCharOffset, newContent)) {
-                    gint64 now = std::time(nullptr);
+                    int64_t now = std::time(nullptr);
                     node->getContent().setWidgetTsLastSave(savedCharOffset, now);
                     setLiveWidgetTsLastSave(_widgetEditNodeId, savedCharOffset, now);
                     auto cmd = std::make_unique<EditCodeboxContentCommand>(
@@ -1188,7 +1187,7 @@ void CtCommandBridge::endWidgetEdit()
                     if (adj) scrollPosNew = adj->get_value();
                     cmd->setOldScrollPos(_widgetEditOldScrollPos);
                     cmd->setNewScrollPos(scrollPosNew);
-                    spdlog::info("CtCommandBridge: endWidgetEdit created delta codebox command");
+                    ctlog::info("CtCommandBridge: endWidgetEdit created delta codebox command");
                     if (!isInUndoRedo()) createTimelineEntry(cmd.get(), savedNodeId);
                     _commandManager.addCommandToStack(std::move(cmd));
                     clearState();
@@ -1199,9 +1198,9 @@ void CtCommandBridge::endWidgetEdit()
                     return;
                 }
                 // setWidgetContentData failed (model not in sync) — fall through to XML path
-                spdlog::warn("CtCommandBridge: endWidgetEdit delta failed, falling back to XML path");
+                ctlog::warn("CtCommandBridge: endWidgetEdit delta failed, falling back to XML path");
             } else if (foundWidget) {
-                spdlog::debug("CtCommandBridge: endWidgetEdit - no codebox content change");
+                ctlog::debug("CtCommandBridge: endWidgetEdit - no codebox content change");
                 clearState();
                 if (!isInUndoRedo()) {
                     _currentOp = BridgeOp::None;
@@ -1218,9 +1217,9 @@ void CtCommandBridge::endWidgetEdit()
     CtNodeContent finalContent = buildContentFromBuffer(buffer, treeIter.get_anchored_widgets());
 
     if (_widgetEditInitialContent == finalContent) {
-        spdlog::debug("CtCommandBridge: endWidgetEdit - no changes detected");
+        ctlog::debug("CtCommandBridge: endWidgetEdit - no changes detected");
     } else {
-        spdlog::warn("CtCommandBridge: endWidgetEdit - unknown widget type modified; model synced but undo not available");
+        ctlog::warn("CtCommandBridge: endWidgetEdit - unknown widget type modified; model synced but undo not available");
         auto node = _docModel->getNodeById(_widgetEditNodeId);
         if (node) node->setContent(finalContent);
     }
@@ -1249,7 +1248,7 @@ bool CtCommandBridge::isTrackingTableCell() const
     return _currentOp == BridgeOp::TrackingWidget && _widgetEditRow >= 0;
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtCommandBridge::getActiveRichCellBuffer()
+CtTextBufferPtr CtCommandBridge::getActiveRichCellBuffer()
 {
     if (!isTrackingRichCell() || !_pMainWin) return {};
     auto& treeStore = _pMainWin->get_tree_store();
@@ -1363,7 +1362,7 @@ void CtCommandBridge::flushRichCellSession()
     }
 
     // Sync model
-    gint64 now = std::time(nullptr);
+    int64_t now = std::time(nullptr);
     if (_docModel) {
         auto node = _docModel->getNodeById(_widgetEditNodeId);
         if (node) {
@@ -1393,7 +1392,7 @@ void CtCommandBridge::flushRichCellSession()
     cmd->setOldScrollPos(_widgetEditOldScrollPos);
     cmd->setNewScrollPos(scrollPosNew);
 
-    spdlog::info("CtCommandBridge: flushRichCellSession — EditRichCellCommand added");
+    ctlog::info("CtCommandBridge: flushRichCellSession — EditRichCellCommand added");
     if (!isInUndoRedo()) createTimelineEntry(cmd.get(), _widgetEditNodeId);
     _commandManager.addCommandToStack(std::move(cmd));
 
@@ -1414,13 +1413,13 @@ void CtCommandBridge::cancelRichCellSession()
     }
 }
 
-void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
+void CtCommandBridge::applyRichCellInPlace(int64_t nodeId,
                                            int charOffset,
                                            size_t row,
                                            size_t col,
                                            const CtCellContent& content)
 {
-    spdlog::debug("applyRichCellInPlace: node={} off={} ({},{}) widgets={} spans={}",
+    ctlog::debug("applyRichCellInPlace: node={} off={} ({},{}) widgets={} spans={}",
                   nodeId, charOffset, row, col,
                   content.embeddedWidgets.size(), content.textSpans.size());
     // Update the model first.
@@ -1433,7 +1432,7 @@ void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
     // Update the live CtRichCell widget directly so we don't have to tear
     // down and rebuild the whole table widget tree (which crashes when the
     // focused cell text view is destroyed mid-rebuild).
-    Glib::RefPtr<Gtk::TextBuffer> cellBuf;
+    CtTextBufferPtr cellBuf;
     bool foundCell = false;
     if (_pMainWin) {
         auto treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
@@ -1443,7 +1442,7 @@ void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
                     auto* richTable = static_cast<CtTableRich*>(w);
                     if (auto* cell = richTable->getRichCell(row, col)) {
                         foundCell = true;
-                        spdlog::debug("applyRichCellInPlace: calling populateFromContent on cell {:p}", (void*)cell);
+                        ctlog::debug("applyRichCellInPlace: calling populateFromContent on cell {:p}", (void*)cell);
                         // Cancel any active rich cell signal capture before
                         // mutating the cell buffer — populateFromContent fires
                         // erase/insert signals that would otherwise be captured
@@ -1455,7 +1454,7 @@ void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
                         }
                         cell->populateFromContent(content);
                         cellBuf = cell->get_buffer();
-                        spdlog::debug("applyRichCellInPlace: after populateFromContent, cell buffer char count={}",
+                        ctlog::debug("applyRichCellInPlace: after populateFromContent, cell buffer char count={}",
                                       cellBuf ? cellBuf->get_char_count() : -1);
                     }
                     break;
@@ -1464,7 +1463,7 @@ void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
         }
     }
     if (!foundCell) {
-        spdlog::warn("applyRichCellInPlace: did NOT find rich cell at ({},{}) off={} for node {}",
+        ctlog::warn("applyRichCellInPlace: did NOT find rich cell at ({},{}) off={} for node {}",
                      row, col, charOffset, nodeId);
     }
 
@@ -1491,7 +1490,7 @@ void CtCommandBridge::applyRichCellInPlace(gint64 nodeId,
     _skipNextRebuildNodeId = -1;
 }
 
-void CtCommandBridge::setLiveWidgetTsLastSave(gint64 nodeId, int charOffset, gint64 ts)
+void CtCommandBridge::setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts)
 {
     if (!_pMainWin) return;
     auto treeIter = _pMainWin->get_tree_store().get_node_from_node_id(nodeId);
@@ -1581,7 +1580,7 @@ void CtCommandBridge::commitRichCellFormatChange(std::string description)
         _richCellSession->begin(_widgetEditNodeId, cellBuffer);
     }
 
-    spdlog::info("CtCommandBridge: commitRichCellFormatChange — EditRichCellCommand added");
+    ctlog::info("CtCommandBridge: commitRichCellFormatChange — EditRichCellCommand added");
 }
 
 // Decompose a GTK tag name like "weight_heavy" into (attribute, value) pair.
@@ -1602,7 +1601,7 @@ static std::pair<std::string, std::string> decomposeTagName(const std::string& t
     return {"", ""};
 }
 
-void CtCommandBridge::beginFormatChange(gint64 nodeId, const std::string& formatType)
+void CtCommandBridge::beginFormatChange(int64_t nodeId, const std::string& formatType)
 {
     _lastSyncedNodeId = -1;  // format change modifies buffer outside delta tracking
     if (!_active || !_pMainWin) {
@@ -1617,13 +1616,13 @@ void CtCommandBridge::beginFormatChange(gint64 nodeId, const std::string& format
 
     // If already capturing a format change, end it first to avoid conflating operations
     if (_currentOp == BridgeOp::CapturingFormat) {
-        spdlog::warn("CtCommandBridge: beginFormatChange called while already capturing, ending previous capture first");
+        ctlog::warn("CtCommandBridge: beginFormatChange called while already capturing, ending previous capture first");
         endFormatChange();
     }
 
     auto buffer = _pMainWin->curr_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no current buffer for format change");
+        ctlog::error("CtCommandBridge: no current buffer for format change");
         return;
     }
 
@@ -1649,14 +1648,14 @@ void CtCommandBridge::endFormatChange()
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(_formatChangeNodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: could not find tree iter for node {}", _formatChangeNodeId);
+        ctlog::error("CtCommandBridge: could not find tree iter for node {}", _formatChangeNodeId);
         _currentOp = BridgeOp::None;
         return;
     }
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no buffer for node {} after format change", _formatChangeNodeId);
+        ctlog::error("CtCommandBridge: no buffer for node {} after format change", _formatChangeNodeId);
         _currentOp = BridgeOp::None;
         return;
     }
@@ -1667,7 +1666,7 @@ void CtCommandBridge::endFormatChange()
 
     if (tagChanges.empty()) {
         // No-op (e.g. toggling off a format that wasn't applied, or applying same justify)
-        spdlog::debug("CtCommandBridge: endFormatChange — no tag changes, skipping command");
+        ctlog::debug("CtCommandBridge: endFormatChange — no tag changes, skipping command");
         return;
     }
 
@@ -1684,7 +1683,7 @@ void CtCommandBridge::endFormatChange()
     for (const auto& tc : tagChanges) {
         auto [attr, val] = decomposeTagName(tc.tagName);
         if (attr.empty()) {
-            spdlog::warn("CtCommandBridge: endFormatChange — unknown tag '{}', skipping", tc.tagName);
+            ctlog::warn("CtCommandBridge: endFormatChange — unknown tag '{}', skipping", tc.tagName);
             continue;
         }
         int len = tc.end - tc.start;
@@ -1705,14 +1704,14 @@ void CtCommandBridge::endFormatChange()
         return;
     }
 
-    spdlog::info("CtCommandBridge: endFormatChange — {} tag change(s), executing command",
+    ctlog::info("CtCommandBridge: endFormatChange — {} tag change(s), executing command",
                  tagChanges.size());
     executeCommand(std::move(compound));
 }
 
 // Apply formatting via model-first path
 void CtCommandBridge::applyFormatV2(
-    gint64 nodeId,
+    int64_t nodeId,
     int selStart,
     int selEnd,
     const std::string& attribute,
@@ -1724,7 +1723,7 @@ void CtCommandBridge::applyFormatV2(
         return;
     }
 
-    spdlog::debug("CtCommandBridge::applyFormatV2: {}={} on range [{}, {}) in node {}, cursor {} -> {}",
+    ctlog::debug("CtCommandBridge::applyFormatV2: {}={} on range [{}, {}) in node {}, cursor {} -> {}",
                   attribute, value, selStart, selEnd, nodeId, oldCursorPos, newCursorPos);
 
     // Create the format command
@@ -1758,10 +1757,10 @@ void CtCommandBridge::applyFormatV2(
     if (!isInUndoRedo()) createTimelineEntry(cmd.get(), nodeId);
     _commandManager.addCommandToStack(std::move(cmd));
 
-    spdlog::info("CtCommandBridge::applyFormatV2: format command created and executed");
+    ctlog::info("CtCommandBridge::applyFormatV2: format command created and executed");
 }
 
-void CtCommandBridge::beginPaste(gint64 nodeId, bool useSnapshotPath)
+void CtCommandBridge::beginPaste(int64_t nodeId, bool useSnapshotPath)
 {
     if (!useSnapshotPath) {
         // Delta path: same pattern as cut — open a session to capture buffer signals.
@@ -1772,9 +1771,9 @@ void CtCommandBridge::beginPaste(gint64 nodeId, bool useSnapshotPath)
 
         auto& treeStore = _pMainWin->get_tree_store();
         CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
-        if (!treeIter) { spdlog::error("CtCommandBridge: beginPaste - node {} not found", nodeId); return; }
+        if (!treeIter) { ctlog::error("CtCommandBridge: beginPaste - node {} not found", nodeId); return; }
         auto buffer = treeIter.get_node_text_buffer();
-        if (!buffer) { spdlog::error("CtCommandBridge: beginPaste - no buffer for node {}", nodeId); return; }
+        if (!buffer) { ctlog::error("CtCommandBridge: beginPaste - no buffer for node {}", nodeId); return; }
 
         if (!_skipNextModelSync) {
             auto node = _docModel->getNodeById(nodeId);
@@ -1808,7 +1807,7 @@ void CtCommandBridge::endPaste()
 {
     if (!_active || !_pMainWin || _currentOp != BridgeOp::CapturingPaste) return;
 
-    gint64 pasteNodeId = _captureNodeId;
+    int64_t pasteNodeId = _captureNodeId;
 
     // Session (delta) path — session is active when useSnapshotPath was false
     if (_editSession && _editSession->isActive()) {
@@ -1841,7 +1840,7 @@ void CtCommandBridge::endPaste()
                 cc->setOldScrollPos(_sessionScrollPosOld);
                 cc->setNewScrollPos(scrollPosNew);
             }
-            spdlog::info("CtCommandBridge: paste command created (delta), adding to undo stack");
+            ctlog::info("CtCommandBridge: paste command created (delta), adding to undo stack");
             addCommandToStack(std::move(cmd));
         }
 
@@ -1858,7 +1857,7 @@ void CtCommandBridge::endPaste()
     _refreshRichTableBorders(pasteNodeId);
 }
 
-void CtCommandBridge::_refreshRichTableBorders(gint64 nodeId)
+void CtCommandBridge::_refreshRichTableBorders(int64_t nodeId)
 {
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
@@ -1870,7 +1869,7 @@ void CtCommandBridge::_refreshRichTableBorders(gint64 nodeId)
     }
 }
 
-void CtCommandBridge::beginCut(gint64 nodeId)
+void CtCommandBridge::beginCut(int64_t nodeId)
 {
     if (!_active || !_pMainWin) {
         return;
@@ -1887,13 +1886,13 @@ void CtCommandBridge::beginCut(gint64 nodeId)
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: beginCut - node {} not found", nodeId);
+        ctlog::error("CtCommandBridge: beginCut - node {} not found", nodeId);
         return;
     }
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: beginCut - no buffer for node {}", nodeId);
+        ctlog::error("CtCommandBridge: beginCut - no buffer for node {}", nodeId);
         return;
     }
 
@@ -1939,7 +1938,7 @@ void CtCommandBridge::endCut()
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(_captureNodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: endCut - node {} not found", _captureNodeId);
+        ctlog::error("CtCommandBridge: endCut - node {} not found", _captureNodeId);
         _editSession->cancel();
         _currentOp = BridgeOp::None;
         _captureNodeId = 0;
@@ -1948,7 +1947,7 @@ void CtCommandBridge::endCut()
 
     auto buffer = treeIter.get_node_text_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: endCut - no buffer for node {}", _captureNodeId);
+        ctlog::error("CtCommandBridge: endCut - no buffer for node {}", _captureNodeId);
         _editSession->cancel();
         _currentOp = BridgeOp::None;
         _captureNodeId = 0;
@@ -1968,17 +1967,17 @@ void CtCommandBridge::endCut()
             cc->setOldScrollPos(_sessionScrollPosOld);
             cc->setNewScrollPos(scrollPosNew);
         }
-        spdlog::info("CtCommandBridge: cut command created (delta), adding to undo stack");
+        ctlog::info("CtCommandBridge: cut command created (delta), adding to undo stack");
         addCommandToStack(std::move(cmd));
     }
 
-    gint64 cutNodeId = _captureNodeId;
+    int64_t cutNodeId = _captureNodeId;
     _currentOp = BridgeOp::None;
     _captureNodeId = 0;
     _refreshRichTableBorders(cutNodeId);
 }
 
-void CtCommandBridge::beginXmlCapture(BridgeOp op, gint64 nodeId)
+void CtCommandBridge::beginXmlCapture(BridgeOp op, int64_t nodeId)
 {
     _lastSyncedNodeId = -1;  // XML capture modifies buffer outside delta tracking
     if (!_active || !_pMainWin) {
@@ -1991,7 +1990,7 @@ void CtCommandBridge::beginXmlCapture(BridgeOp op, gint64 nodeId)
 
     // If already capturing a paste, end it first (cut now has its own path)
     if (_currentOp == BridgeOp::CapturingPaste) {
-        spdlog::warn("CtCommandBridge: beginXmlCapture called while already capturing paste, ending first");
+        ctlog::warn("CtCommandBridge: beginXmlCapture called while already capturing paste, ending first");
         endXmlCapture("Paste clipboard");
     }
 
@@ -1999,7 +1998,7 @@ void CtCommandBridge::beginXmlCapture(BridgeOp op, gint64 nodeId)
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     auto buffer = _pMainWin->curr_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no current buffer for XML capture");
+        ctlog::error("CtCommandBridge: no current buffer for XML capture");
         return;
     }
 
@@ -2027,14 +2026,14 @@ void CtCommandBridge::endXmlCapture(const std::string& description)
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(_captureNodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: node {} not found in tree for XML capture end", _captureNodeId);
+        ctlog::error("CtCommandBridge: node {} not found in tree for XML capture end", _captureNodeId);
         _currentOp = BridgeOp::None;
         return;
     }
 
     auto buffer = _pMainWin->curr_buffer();
     if (!buffer) {
-        spdlog::error("CtCommandBridge: no current buffer for XML capture end");
+        ctlog::error("CtCommandBridge: no current buffer for XML capture end");
         _currentOp = BridgeOp::None;
         return;
     }
@@ -2057,7 +2056,7 @@ void CtCommandBridge::endXmlCapture(const std::string& description)
         description
     );
 
-    spdlog::info("CtCommandBridge: {} command created, adding to undo stack", description);
+    ctlog::info("CtCommandBridge: {} command created, adding to undo stack", description);
     addCommandToStack(std::move(cmd));
 
     // Update document model
@@ -2073,7 +2072,7 @@ void CtCommandBridge::endXmlCapture(const std::string& description)
 }
 
 void CtCommandBridge::commitWidgetModification(
-    gint64 nodeId,
+    int64_t nodeId,
     int charOffset,
     const CtWidgetDesc& oldDesc,
     const CtWidgetDesc& newDesc,
@@ -2101,27 +2100,27 @@ void CtCommandBridge::commitWidgetModification(
     }
 }
 
-void CtCommandBridge::registerNewNode(gint64 nodeId, gint64 parentId)
+void CtCommandBridge::registerNewNode(int64_t nodeId, int64_t parentId)
 {
     if (!_active) {
         return;
     }
 
     if (!_pMainWin) {
-        spdlog::error("CtCommandBridge: no main window for registering new node");
+        ctlog::error("CtCommandBridge: no main window for registering new node");
         return;
     }
 
     // Check if node already exists in model
     if (_docModel->getNodeById(nodeId)) {
-        spdlog::debug("CtCommandBridge: node {} already exists in model", nodeId);
+        ctlog::debug("CtCommandBridge: node {} already exists in model", nodeId);
         return;
     }
 
     auto& treeStore = _pMainWin->get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("CtCommandBridge: could not find node {} in tree", nodeId);
+        ctlog::error("CtCommandBridge: could not find node {} in tree", nodeId);
         return;
     }
 
@@ -2152,31 +2151,31 @@ void CtCommandBridge::registerNewNode(gint64 nodeId, gint64 parentId)
     }
 
     _docModel->addNode(nodeModel, parentId);
-    spdlog::debug("CtCommandBridge: registered new node {} '{}' (parent: {})",
+    ctlog::debug("CtCommandBridge: registered new node {} '{}' (parent: {})",
                   nodeId, treeIter.get_node_name().c_str(), parentId);
 }
 
-void CtCommandBridge::updateBufferFromXml(Glib::RefPtr<Gtk::TextBuffer> buffer, const Glib::ustring& xml, const std::string& syntax, const CtTreeIter* treeIter)
+void CtCommandBridge::updateBufferFromXml(CtTextBufferPtr buffer, const CtString& xml, const std::string& syntax, const CtTreeIter* treeIter)
 {
     // XML-based buffer updates are needed to properly restore widgets during undo/redo
     if (!buffer || !_pMainWin || xml.empty()) {
         return;
     }
 
-    spdlog::debug("CtCommandBridge: deserializing XML to buffer (syntax: {}, xml length: {})", syntax, xml.size());
+    ctlog::debug("CtCommandBridge: deserializing XML to buffer (syntax: {}, xml length: {})", syntax, xml.size());
 
     try {
         // Parse XML string
-        xmlpp::DomParser parser;
+        CtXmlParser parser;
         parser.parse_memory(xml);
         if (!parser) {
-            spdlog::error("CtCommandBridge: XML parsing failed");
+            ctlog::error("CtCommandBridge: XML parsing failed");
             return;
         }
 
-        xmlpp::Element* p_root = parser.get_document()->get_root_node();
+        CtXmlElement* p_root = parser.get_document()->get_root_node();
         if (!p_root) {
-            spdlog::error("CtCommandBridge: no root element in XML");
+            ctlog::error("CtCommandBridge: no root element in XML");
             return;
         }
 
@@ -2188,30 +2187,30 @@ void CtCommandBridge::updateBufferFromXml(Glib::RefPtr<Gtk::TextBuffer> buffer, 
         int cursor_offset;
         if (_pendingCursorPos >= 0) {
             cursor_offset = _pendingCursorPos;
-            spdlog::debug("CtCommandBridge: restoring cursor to pending position: {}", cursor_offset);
+            ctlog::debug("CtCommandBridge: restoring cursor to pending position: {}", cursor_offset);
             _pendingCursorPos = -1;  // Consume the pending position
         } else {
             cursor_offset = buffer->get_insert()->get_iter().get_offset();
         }
 
         // Clear current buffer FIRST - this removes widget anchors from buffer
-        spdlog::debug("CtCommandBridge: clearing buffer");
+        ctlog::debug("CtCommandBridge: clearing buffer");
         buffer->erase(buffer->begin(), buffer->end());
-        spdlog::debug("CtCommandBridge: buffer cleared");
+        ctlog::debug("CtCommandBridge: buffer cleared");
 
         // Delete old widgets from target node AFTER clearing buffer
         // (widgets must be unanchored before deletion)
         if (target_iter) {
-            Gtk::TreeRow row = *static_cast<Gtk::TreeModel::iterator>(target_iter);
+            Gtk::TreeRow row = *static_cast<CtTreeRowIter>(target_iter);
             auto widget_list = row.get_value(_pMainWin->get_tree_store().get_columns().colAnchoredWidgets);
-            spdlog::debug("CtCommandBridge: deleting {} old widgets", widget_list.size());
+            ctlog::debug("CtCommandBridge: deleting {} old widgets", widget_list.size());
             for (CtAnchoredWidget* widget : widget_list) {
                 delete widget;
             }
             widget_list.clear();
             // Update the row with empty list
             row.set_value(_pMainWin->get_tree_store().get_columns().colAnchoredWidgets, widget_list);
-            spdlog::debug("CtCommandBridge: old widgets deleted");
+            ctlog::debug("CtCommandBridge: old widgets deleted");
         }
 
         // Use existing storage helper to deserialize DIRECTLY into the buffer
@@ -2222,71 +2221,71 @@ void CtCommandBridge::updateBufferFromXml(Glib::RefPtr<Gtk::TextBuffer> buffer, 
         auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(buffer->gobj());
         CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
 
-        spdlog::debug("CtCommandBridge: deserializing XML slots");
+        ctlog::debug("CtCommandBridge: deserializing XML slots");
         int slotCount = 0;
-        for (xmlpp::Node* xml_slot : p_root->get_children()) {
+        for (CtXmlNode* xml_slot : p_root->get_children()) {
             slotCount++;
-            const xmlpp::Element* elem = dynamic_cast<const xmlpp::Element*>(xml_slot);
+            const CtXmlElement* elem = dynamic_cast<const CtXmlElement*>(xml_slot);
             if (elem) {
-                spdlog::debug("CtCommandBridge: processing slot {}: {}", slotCount, elem->get_name().c_str());
+                ctlog::debug("CtCommandBridge: processing slot {}: {}", slotCount, elem->get_name().c_str());
             }
             if (!xml_helper.get_text_buffer_one_slot_from_xml(buffer, xml_slot, widgets, nullptr, -1, "")) {
-                spdlog::error("CtCommandBridge: failed to deserialize XML slot {}", slotCount);
+                ctlog::error("CtCommandBridge: failed to deserialize XML slot {}", slotCount);
                 break;
             }
         }
-        spdlog::debug("CtCommandBridge: deserialized {} slots, {} widgets", slotCount, widgets.size());
+        ctlog::debug("CtCommandBridge: deserialized {} slots, {} widgets", slotCount, widgets.size());
 
         CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
-        spdlog::debug("CtCommandBridge: source buffer not-undoable block ended");
+        ctlog::debug("CtCommandBridge: source buffer not-undoable block ended");
 
         // Restore cursor position after deserialization
         // Clamp the offset to valid range in case buffer is now shorter
         // Use get_char_count() to include child anchors (widgets), not just visible text
         int new_length = buffer->get_char_count();
         int restored_offset = std::min(cursor_offset, new_length);
-        spdlog::debug("CtCommandBridge: restoring cursor to offset {} (requested {}, buffer length {})",
+        ctlog::debug("CtCommandBridge: restoring cursor to offset {} (requested {}, buffer length {})",
                      restored_offset, cursor_offset, new_length);
         auto restore_iter = buffer->get_iter_at_offset(restored_offset);
         buffer->place_cursor(restore_iter);
-        spdlog::debug("CtCommandBridge: cursor restored");
+        ctlog::debug("CtCommandBridge: cursor restored");
 
         // Add new widgets to target node's anchored widgets list
         if (!widgets.empty() && target_iter) {
-            spdlog::debug("CtCommandBridge: adding {} widgets to tree node", widgets.size());
+            ctlog::debug("CtCommandBridge: adding {} widgets to tree node", widgets.size());
             _pMainWin->get_tree_store().addAnchoredWidgets(target_iter, widgets, &_pMainWin->get_text_view().mm());
 
             // Verify widgets were added
             auto added_widgets = target_iter.get_anchored_widgets();
-            spdlog::debug("CtCommandBridge: after addAnchoredWidgets, tree node has {} widgets", added_widgets.size());
+            ctlog::debug("CtCommandBridge: after addAnchoredWidgets, tree node has {} widgets", added_widgets.size());
         } else if (!widgets.empty()) {
-            spdlog::warn("CtCommandBridge: no tree iter for widgets, widgets will be lost");
+            ctlog::warn("CtCommandBridge: no tree iter for widgets, widgets will be lost");
         }
 
-        spdlog::debug("CtCommandBridge: buffer deserialization complete, text length: {}, total char count (incl. widgets): {}",
+        ctlog::debug("CtCommandBridge: buffer deserialization complete, text length: {}, total char count (incl. widgets): {}",
                       buffer->get_text().size(), buffer->get_char_count());
     }
-    catch (const Glib::Error& e) {
-        spdlog::error("CtCommandBridge: XML deserialization failed (Glib::Error): {}", std::string{e.what()});
+    catch (const CtError& e) {
+        ctlog::error("CtCommandBridge: XML deserialization failed (CtError): {}", std::string{e.what()});
         throw;  // Re-throw to let caller handle
     }
-    catch (const xmlpp::exception& e) {
-        spdlog::error("CtCommandBridge: XML deserialization failed (xmlpp::exception): {}", e.what());
+    catch (const CtXmlError& e) {
+        ctlog::error("CtCommandBridge: XML deserialization failed (CtXmlError): {}", e.what());
         throw;  // Re-throw to let caller handle
     }
     catch (const std::exception& e) {
-        spdlog::error("CtCommandBridge: XML deserialization failed (std::exception): {}", e.what());
+        ctlog::error("CtCommandBridge: XML deserialization failed (std::exception): {}", e.what());
         throw;  // Re-throw to let caller handle
     }
     catch (...) {
-        spdlog::error("CtCommandBridge: XML deserialization failed (unknown exception)");
+        ctlog::error("CtCommandBridge: XML deserialization failed (unknown exception)");
         throw;  // Re-throw to let caller handle
     }
 }
 
 // BridgeObserver implementation
 
-void CtCommandBridge::BridgeObserver::onNodeChanged(gint64 nodeId)
+void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
 {
     if (!_bridge || !_bridge->_pMainWin) {
         return;
@@ -2303,13 +2302,13 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(gint64 nodeId)
         _nodesUpdatedThisUndoRedo.clear();
         _lastUndoRedoGeneration = _bridge->_undoRedoGeneration;
     } else if (_nodesUpdatedThisUndoRedo.count(nodeId) > 0) {
-        spdlog::warn("BridgeObserver::onNodeChanged: skipping duplicate update for node {} during undo/redo", nodeId);
+        ctlog::warn("BridgeObserver::onNodeChanged: skipping duplicate update for node {} during undo/redo", nodeId);
         return;
     }
 
     // Reentrancy guard - prevent recursive calls during buffer updates
     if (_inOnNodeChanged) {
-        spdlog::warn("BridgeObserver::onNodeChanged: ignoring recursive call for node {}", nodeId);
+        ctlog::warn("BridgeObserver::onNodeChanged: ignoring recursive call for node {}", nodeId);
         return;
     }
 
@@ -2325,14 +2324,14 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(gint64 nodeId)
         _nodesUpdatedThisUndoRedo.insert(nodeId);
     }
 
-    spdlog::debug("BridgeObserver::onNodeChanged: node {} changed, inCommandExecution={}, pendingCursorPos={}",
+    ctlog::debug("BridgeObserver::onNodeChanged: node {} changed, inCommandExecution={}, pendingCursorPos={}",
                  nodeId, _bridge->_inCommandExecution, _bridge->_pendingCursorPos);
 
     // applyRichCellInPlace already updated the live cell widget; skip the
     // full rebuild path so we don't tear down and recreate the focused cell
     // text view (which triggers a GTK assertion).
     if (_bridge->_skipNextRebuildNodeId == nodeId) {
-        spdlog::debug("BridgeObserver::onNodeChanged: skipping rebuild for node {} (in-place rich cell update)", nodeId);
+        ctlog::debug("BridgeObserver::onNodeChanged: skipping rebuild for node {} (in-place rich cell update)", nodeId);
         // Still consume pending cursor/scroll so they don't get lost or applied
         // to a later, unrelated notification.
         if (_bridge->_pendingCursorPos >= 0) {
@@ -2364,21 +2363,21 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(gint64 nodeId)
     // Get the updated content from the model
     auto node = _bridge->_docModel->getNodeById(nodeId);
     if (!node) {
-        spdlog::error("BridgeObserver: node {} not found in model", nodeId);
+        ctlog::error("BridgeObserver: node {} not found in model", nodeId);
         return;
     }
 
     // Find the tree node and update its buffer
     auto treeIter = _bridge->_pMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("BridgeObserver: tree node {} not found", nodeId);
+        ctlog::error("BridgeObserver: tree node {} not found", nodeId);
         return;
     }
 
     // Get the buffers
     auto treeBuffer = treeIter.get_node_text_buffer();
     if (!treeBuffer) {
-        spdlog::error("BridgeObserver: no buffer for node {}", nodeId);
+        ctlog::error("BridgeObserver: no buffer for node {}", nodeId);
         return;
     }
 
@@ -2427,14 +2426,14 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(gint64 nodeId)
         }
         // Else: skip update during normal editing — buffer is already correct
     } catch (...) {
-        spdlog::error("BridgeObserver::onNodeChanged: exception during buffer reconstruction for node {}", nodeId);
+        ctlog::error("BridgeObserver::onNodeChanged: exception during buffer reconstruction for node {}", nodeId);
     }
 }
 
 void CtCommandBridge::BridgeObserver::buildBufferForNode(
-    gint64 nodeId,
+    int64_t nodeId,
     const CtNodeContent& content,
-    const Glib::RefPtr<Gtk::TextBuffer>& buf,
+    const CtTextBufferPtr& buf,
     CtTreeIter& iter,
     bool attachToView)
 {
@@ -2460,7 +2459,7 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
     }
 
     // Delete old widgets before clearing buffer (they're unanchored by the clear)
-    Gtk::TreeRow row = *static_cast<Gtk::TreeModel::iterator>(iter);
+    Gtk::TreeRow row = *static_cast<CtTreeRowIter>(iter);
     auto old_widgets = row.get_value(_bridge->_pMainWin->get_tree_store().get_columns().colAnchoredWidgets);
     for (CtAnchoredWidget* w : old_widgets) { delete w; }
     old_widgets.clear();
@@ -2472,10 +2471,10 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
     try {
         new_widgets = buildBufferFromContent(content, buf, _bridge->_pMainWin);
     } catch (const std::exception& e) {
-        spdlog::error("BridgeObserver::buildBufferForNode: exception in buildBufferFromContent for node {}: {}", nodeId, e.what());
+        ctlog::error("BridgeObserver::buildBufferForNode: exception in buildBufferFromContent for node {}: {}", nodeId, e.what());
         buf->set_text("(Content reconstruction failed due to corrupt data)");
     } catch (...) {
-        spdlog::error("BridgeObserver::buildBufferForNode: unknown exception in buildBufferFromContent for node {}", nodeId);
+        ctlog::error("BridgeObserver::buildBufferForNode: unknown exception in buildBufferFromContent for node {}", nodeId);
         buf->set_text("(Content reconstruction failed due to corrupt data)");
     }
     CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
@@ -2525,15 +2524,15 @@ void CtCommandBridge::BridgeObserver::buildBufferForNode(
 
 }
 
-void CtCommandBridge::BridgeObserver::onNodeAdded(gint64 nodeId, gint64 parentId)
+void CtCommandBridge::BridgeObserver::onNodeAdded(int64_t nodeId, int64_t parentId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
 
-    spdlog::debug("BridgeObserver: node {} added to parent {}", nodeId, parentId);
+    ctlog::debug("BridgeObserver: node {} added to parent {}", nodeId, parentId);
 
     auto node = _bridge->_docModel->getNodeById(nodeId);
     if (!node) {
-        spdlog::error("BridgeObserver: cannot add node {}, not found in model", nodeId);
+        ctlog::error("BridgeObserver: cannot add node {}, not found in model", nodeId);
         return;
     }
 
@@ -2554,12 +2553,12 @@ void CtCommandBridge::BridgeObserver::onNodeAdded(gint64 nodeId, gint64 parentId
     auto& treeStore = _bridge->_pMainWin->get_tree_store();
 
     // Determine GTK parent iter
-    Gtk::TreeModel::iterator* parentIter = nullptr;
-    Gtk::TreeModel::iterator parentGtkIter;
+    CtTreeRowIter* parentIter = nullptr;
+    CtTreeRowIter parentGtkIter;
     if (parentId > 0) {  // 0 is the virtual root
         auto parentCtIter = treeStore.get_node_from_node_id(parentId);
         if (parentCtIter) {
-            parentGtkIter = static_cast<Gtk::TreeModel::iterator>(parentCtIter);
+            parentGtkIter = static_cast<CtTreeRowIter>(parentCtIter);
             parentIter = &parentGtkIter;
         }
     }
@@ -2575,11 +2574,11 @@ void CtCommandBridge::BridgeObserver::onNodeAdded(gint64 nodeId, gint64 parentId
         }
     }
 
-    Gtk::TreeModel::iterator newGtkIter;
+    CtTreeRowIter newGtkIter;
     if (position == 0) {
         // Prepend as first child
         auto pGtkStore = treeStore.get_store();
-        Gtk::TreeModel::iterator prependIter;
+        CtTreeRowIter prependIter;
         if (parentIter) {
             prependIter = pGtkStore->prepend((*parentIter)->children());
         } else {
@@ -2591,11 +2590,11 @@ void CtCommandBridge::BridgeObserver::onNodeAdded(gint64 nodeId, gint64 parentId
     } else if (position > 0 && modelParent) {
         // Insert after (position-1)th sibling in GTK
         const auto& siblings = modelParent->getChildren();
-        gint64 prevSibId = siblings[position - 1]->getNodeId();
+        int64_t prevSibId = siblings[position - 1]->getNodeId();
         CtTreeIter prevSibGtk = treeStore.get_node_from_node_id(prevSibId);
         if (prevSibGtk) {
             auto pGtkStore = treeStore.get_store();
-            auto insertedIter = pGtkStore->insert_after(static_cast<Gtk::TreeModel::iterator>(prevSibGtk));
+            auto insertedIter = pGtkStore->insert_after(static_cast<CtTreeRowIter>(prevSibGtk));
             treeStore.update_node_data(insertedIter, nodeData);
             treeStore.update_node_aux_icon(insertedIter);
             newGtkIter = insertedIter;
@@ -2611,14 +2610,14 @@ void CtCommandBridge::BridgeObserver::onNodeAdded(gint64 nodeId, gint64 parentId
         treeStore.to_ct_tree_iter(newGtkIter).pending_new_db_node();
     }
 
-    spdlog::debug("BridgeObserver: added node {} to GTK tree at position {}", nodeId, position);
+    ctlog::debug("BridgeObserver: added node {} to GTK tree at position {}", nodeId, position);
 }
 
-void CtCommandBridge::BridgeObserver::onNodeDeleted(gint64 nodeId)
+void CtCommandBridge::BridgeObserver::onNodeDeleted(int64_t nodeId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
 
-    spdlog::debug("BridgeObserver: node {} deleted", nodeId);
+    ctlog::debug("BridgeObserver: node {} deleted", nodeId);
 
     auto& win      = *_bridge->_pMainWin;
     auto& treeStore = win.get_tree_store();
@@ -2637,7 +2636,7 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(gint64 nodeId)
 
     auto nodeIter = treeStore.get_node_from_node_id(nodeId);
     if (!nodeIter) {
-        spdlog::warn("BridgeObserver: node {} not found in GTK tree for deletion", nodeId);
+        ctlog::warn("BridgeObserver: node {} not found in GTK tree for deletion", nodeId);
         return;
     }
 
@@ -2646,9 +2645,9 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(gint64 nodeId)
     // on the stale (dangling) iterator and segfaults.
     CtTreeIter currIter = win.curr_tree_iter();
     if (currIter && currIter.get_node_id() == nodeId) {
-        Gtk::TreeModel::iterator nextSel = --static_cast<Gtk::TreeModel::iterator>(nodeIter);
-        if (!nextSel) nextSel = ++static_cast<Gtk::TreeModel::iterator>(nodeIter);
-        if (!nextSel) nextSel = static_cast<Gtk::TreeModel::iterator>(nodeIter)->parent();
+        CtTreeRowIter nextSel = --static_cast<CtTreeRowIter>(nodeIter);
+        if (!nextSel) nextSel = ++static_cast<CtTreeRowIter>(nodeIter);
+        if (!nextSel) nextSel = static_cast<CtTreeRowIter>(nodeIter)->parent();
 
         win.resetPrevTreeIter();
         if (nextSel) {
@@ -2665,8 +2664,8 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(gint64 nodeId)
     // Remove from GTK tree (children already removed by prior bottom-up notifications)
     auto gtkStore = treeStore.get_store();
     if (gtkStore) {
-        gtkStore->erase(static_cast<Gtk::TreeModel::iterator>(nodeIter));
-        spdlog::debug("BridgeObserver: removed node {} from GTK tree", nodeId);
+        gtkStore->erase(static_cast<CtTreeRowIter>(nodeIter));
+        ctlog::debug("BridgeObserver: removed node {} from GTK tree", nodeId);
     }
 
     // Keep storage pending state consistent: remove any pending write for this
@@ -2675,19 +2674,19 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(gint64 nodeId)
     treeStore.pending_rm_db_nodes({nodeId});
 }
 
-void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParentId, int newPosition)
+void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
 
-    spdlog::debug("BridgeObserver: node {} moved to parent {} at position {}",
+    ctlog::debug("BridgeObserver: node {} moved to parent {} at position {}",
                   nodeId, newParentId, newPosition);
 
     auto& treeStore = _bridge->_pMainWin->get_tree_store();
 
     // Snapshot expanded paths by nodeId before erasing
-    std::set<gint64> expandedIds;
+    std::set<int64_t> expandedIds;
     auto& treeView = _bridge->_pMainWin->get_tree_view();
-    treeStore.get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& it) {
+    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& it) {
         if (treeView.row_expanded(treeStore.get_store()->get_path(it))) {
             CtTreeIter ci = treeStore.to_ct_tree_iter(it);
             if (ci) expandedIds.insert(ci.get_node_id());
@@ -2697,12 +2696,12 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
 
     auto nodeIter = treeStore.get_node_from_node_id(nodeId);
     if (!nodeIter) {
-        spdlog::error("BridgeObserver: cannot move node {}, not found in GTK tree", nodeId);
+        ctlog::error("BridgeObserver: cannot move node {}, not found in GTK tree", nodeId);
         return;
     }
     auto node = _bridge->_docModel->getNodeById(nodeId);
     if (!node) {
-        spdlog::error("BridgeObserver: cannot move node {}, not found in model", nodeId);
+        ctlog::error("BridgeObserver: cannot move node {}, not found in model", nodeId);
         return;
     }
 
@@ -2711,12 +2710,12 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     // so we must harvest both to avoid null-buffer rows and missing widget references
     // (e.g. CtTableRich cells showing as broken placeholders) after re-insert.
     struct SavedNodeState {
-        Glib::RefPtr<Gtk::TextBuffer>    buffer;
+        CtTextBufferPtr    buffer;
         std::list<CtAnchoredWidget*>     widgets;
     };
-    std::unordered_map<gint64, SavedNodeState> savedState;
-    std::function<void(const Gtk::TreeModel::iterator&)> collectState;
-    collectState = [&](const Gtk::TreeModel::iterator& it) {
+    std::unordered_map<int64_t, SavedNodeState> savedState;
+    std::function<void(const CtTreeRowIter&)> collectState;
+    collectState = [&](const CtTreeRowIter& it) {
         CtTreeIter ci = treeStore.to_ct_tree_iter(it);
         if (ci) {
             SavedNodeState s;
@@ -2727,7 +2726,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
         for (const auto& child : it->children())
             collectState(child);
     };
-    collectState(static_cast<Gtk::TreeModel::iterator>(nodeIter));
+    collectState(static_cast<CtTreeRowIter>(nodeIter));
 
     // Build CtNodeData helper — restores saved buffer and widget list for the row.
     auto makeNodeData = [&](const std::shared_ptr<CtNodeModel>& n) {
@@ -2756,15 +2755,15 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     if (currSel && currSel.get_node_id() == nodeId) {
         win.resetPrevTreeIter();
     }
-    gtkStore->erase(static_cast<Gtk::TreeModel::iterator>(nodeIter));
+    gtkStore->erase(static_cast<CtTreeRowIter>(nodeIter));
 
     // Determine new parent iter
-    Gtk::TreeModel::iterator* newParentGtkPtr = nullptr;
-    Gtk::TreeModel::iterator newParentGtkIter;
+    CtTreeRowIter* newParentGtkPtr = nullptr;
+    CtTreeRowIter newParentGtkIter;
     if (newParentId > 0) {
         auto parentCtIter = treeStore.get_node_from_node_id(newParentId);
         if (parentCtIter) {
-            newParentGtkIter = static_cast<Gtk::TreeModel::iterator>(parentCtIter);
+            newParentGtkIter = static_cast<CtTreeRowIter>(parentCtIter);
             newParentGtkPtr  = &newParentGtkIter;
         }
     }
@@ -2780,7 +2779,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     }
 
     CtNodeData topData = makeNodeData(node);
-    Gtk::TreeModel::iterator newGtkIter;
+    CtTreeRowIter newGtkIter;
     if (pos == 0) {
         auto it = newParentGtkPtr ? gtkStore->prepend((*newParentGtkPtr)->children())
                                   : gtkStore->prepend(gtkStore->children());
@@ -2788,10 +2787,10 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
         treeStore.update_node_aux_icon(it);
         newGtkIter = it;
     } else if (pos > 0 && modelParent) {
-        gint64 prevId = modelParent->getChildren()[pos - 1]->getNodeId();
+        int64_t prevId = modelParent->getChildren()[pos - 1]->getNodeId();
         CtTreeIter prevGtk = treeStore.get_node_from_node_id(prevId);
         if (prevGtk) {
-            auto it = gtkStore->insert_after(static_cast<Gtk::TreeModel::iterator>(prevGtk));
+            auto it = gtkStore->insert_after(static_cast<CtTreeRowIter>(prevGtk));
             treeStore.update_node_data(it, topData);
             treeStore.update_node_aux_icon(it);
             newGtkIter = it;
@@ -2803,14 +2802,14 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     }
 
     // Recursively rebuild children from model (buffers restored from savedBuffers)
-    std::function<void(gint64, Gtk::TreeModel::iterator*)> rebuildChildren;
-    rebuildChildren = [&](gint64 pid, Gtk::TreeModel::iterator* parentGtk) {
+    std::function<void(int64_t, CtTreeRowIter*)> rebuildChildren;
+    rebuildChildren = [&](int64_t pid, CtTreeRowIter* parentGtk) {
         auto pn = _bridge->_docModel->getNodeById(pid);
         if (!pn) return;
         for (const auto& child : pn->getChildren()) {
             CtNodeData cd = makeNodeData(child);
             auto childCtIter = treeStore.append_node(&cd, parentGtk);
-            auto childGtk = static_cast<Gtk::TreeModel::iterator>(childCtIter);
+            auto childGtk = static_cast<CtTreeRowIter>(childCtIter);
             rebuildChildren(child->getNodeId(), &childGtk);
         }
     };
@@ -2831,7 +2830,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
             CtTreeIter movedIter = treeStore.to_ct_tree_iter(newGtkIter);
             const bool nowInsideArea = 0 != areas.enclosing_area_id(movedIter) and
                                        not areas.is_protected_root(movedIter.get_node_id());
-            std::vector<gint64> subtreeIds;
+            std::vector<int64_t> subtreeIds;
             std::function<void(CtTreeIter)> f_collect;
             f_collect = [&](CtTreeIter iter) {
                 while (iter) {
@@ -2849,7 +2848,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
             }
             else {
                 // back out in the open: they need rows of their own again
-                for (const gint64 subtreeNodeId : subtreeIds) {
+                for (const int64_t subtreeNodeId : subtreeIds) {
                     CtTreeIter subtreeIter = treeStore.get_node_from_node_id(subtreeNodeId);
                     if (subtreeIter) subtreeIter.pending_new_db_node();
                 }
@@ -2858,7 +2857,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     }
 
     // Re-apply expansion state
-    treeStore.get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& it) {
+    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& it) {
         CtTreeIter ci = treeStore.to_ct_tree_iter(it);
         if (ci && expandedIds.count(ci.get_node_id())) {
             treeView.expand_row(treeStore.get_store()->get_path(it), false);
@@ -2867,7 +2866,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     });
 
     // Fix sequences at both old parent (newParentId is already the new one)
-    treeStore.nodes_sequences_fix(Gtk::TreeModel::iterator(), true);
+    treeStore.nodes_sequences_fix(CtTreeRowIter(), true);
 
     // Keep the moved node selected
     CtTreeIter movedIter = treeStore.get_node_from_node_id(nodeId);
@@ -2876,14 +2875,14 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(gint64 nodeId, gint64 newParen
     }
 
     _bridge->_pMainWin->update_window_save_needed();
-    spdlog::debug("BridgeObserver: moved node {} to parent {} at position {}",
+    ctlog::debug("BridgeObserver: moved node {} to parent {} at position {}",
                   nodeId, newParentId, pos);
 }
 
 void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
 {
     if (!_bridge || !_bridge->_pMainWin) return;
-    spdlog::debug("BridgeObserver: tree structure changed — full rebuild");
+    ctlog::debug("BridgeObserver: tree structure changed — full rebuild");
 
     auto& win       = *_bridge->_pMainWin;
     auto& treeStore  = win.get_tree_store();
@@ -2891,13 +2890,13 @@ void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
     auto  gtkStore   = treeStore.get_store();
 
     // Snapshot expanded node ids and currently selected node
-    std::set<gint64> expandedIds;
-    gint64 selectedId = -1;
+    std::set<int64_t> expandedIds;
+    int64_t selectedId = -1;
     {
         CtTreeIter sel = win.curr_tree_iter();
         if (sel) selectedId = sel.get_node_id();
     }
-    gtkStore->foreach_iter([&](const Gtk::TreeModel::iterator& it) {
+    gtkStore->foreach_iter([&](const CtTreeRowIter& it) {
         if (treeView.row_expanded(gtkStore->get_path(it))) {
             CtTreeIter ci = treeStore.to_ct_tree_iter(it);
             if (ci) expandedIds.insert(ci.get_node_id());
@@ -2910,8 +2909,8 @@ void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
     gtkStore->clear();
 
     // Rebuild from model depth-first
-    std::function<void(const std::shared_ptr<CtNodeModel>&, Gtk::TreeModel::iterator*)> rebuild;
-    rebuild = [&](const std::shared_ptr<CtNodeModel>& node, Gtk::TreeModel::iterator* parentGtk) {
+    std::function<void(const std::shared_ptr<CtNodeModel>&, CtTreeRowIter*)> rebuild;
+    rebuild = [&](const std::shared_ptr<CtNodeModel>& node, CtTreeRowIter* parentGtk) {
         CtNodeData d;
         d.nodeId              = node->getNodeId();
         d.sharedNodesMasterId = node->getSharedMasterId();
@@ -2934,7 +2933,7 @@ void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
         d.tsCreation          = node->getCreationTime();
         d.tsLastSave          = node->getLastSaveTime();
         auto gtkIter = treeStore.append_node(&d, parentGtk);
-        auto gtkIterForChildren = static_cast<Gtk::TreeModel::iterator>(gtkIter);
+        auto gtkIterForChildren = static_cast<CtTreeRowIter>(gtkIter);
         for (const auto& child : node->getChildren()) {
             rebuild(child, &gtkIterForChildren);
         }
@@ -2948,7 +2947,7 @@ void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
     }
 
     // Re-apply expansion
-    gtkStore->foreach_iter([&](const Gtk::TreeModel::iterator& it) {
+    gtkStore->foreach_iter([&](const CtTreeRowIter& it) {
         CtTreeIter ci = treeStore.to_ct_tree_iter(it);
         if (ci && expandedIds.count(ci.get_node_id())) {
             treeView.expand_row(gtkStore->get_path(it), false);
@@ -2966,7 +2965,7 @@ void CtCommandBridge::BridgeObserver::onTreeStructureChanged()
 }
 
 void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
-        gint64 nodeId, const CtNodeProps& oldProps, const CtNodeProps& newProps)
+        int64_t nodeId, const CtNodeProps& oldProps, const CtNodeProps& newProps)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
 
@@ -2974,7 +2973,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
     auto& treeStore  = win.get_tree_store();
     CtTreeIter treeIter = treeStore.get_node_from_node_id(nodeId);
     if (!treeIter) {
-        spdlog::error("BridgeObserver::onNodePropertiesChanged: node {} not in GTK tree", nodeId);
+        ctlog::error("BridgeObserver::onNodePropertiesChanged: node {} not in GTK tree", nodeId);
         return;
     }
 
@@ -2984,7 +2983,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
 
     // Update all GTK columns from newProps
     const auto& cols = treeStore.get_columns();
-    auto gtkIter = static_cast<Gtk::TreeModel::iterator>(treeIter);
+    auto gtkIter = static_cast<CtTreeRowIter>(treeIter);
     gtkIter->set_value(cols.colNodeName, newProps.name);
     gtkIter->set_value(cols.colSyntaxHighlighting, newProps.syntax);
     gtkIter->set_value(cols.colNodeTags, newProps.tags);
@@ -2994,7 +2993,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
     gtkIter->set_value(cols.colNodeLineWrap, newProps.lineWrap);
     gtkIter->set_value(cols.colNodeIsHiddenFromAgent, newProps.hideMeFromAgent);
     gtkIter->set_value(cols.colNodeChildrenAreHiddenFromAgent, newProps.hideChildrenFromAgent);
-    gtkIter->set_value(cols.colCustomIconId, static_cast<guint16>(newProps.customIconId));
+    gtkIter->set_value(cols.colCustomIconId, static_cast<uint16_t>(newProps.customIconId));
     gtkIter->set_value(cols.colForeground, newProps.foregroundRgb24);
     gtkIter->set_value(cols.colWeight,
         CtTreeIter::get_pango_weight_from_is_bold(newProps.isBold));
@@ -3042,7 +3041,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
     win.update_window_save_needed(CtSaveNeededUpdType::npro);
 }
 
-void CtCommandBridge::BridgeObserver::onNodeDrawingChanged(gint64 nodeId)
+void CtCommandBridge::BridgeObserver::onNodeDrawingChanged(int64_t nodeId)
 {
     if (!_bridge || !_bridge->_pMainWin) return;
     auto* overlay = _bridge->_pMainWin->get_drawing_overlay();
@@ -3064,15 +3063,15 @@ void CtCommandBridge::BridgeObserver::onNodeDrawingChanged(gint64 nodeId)
     }
 }
 
-gint64 CtCommandBridge::_protectedAreaId(const gint64 nodeId) const
+int64_t CtCommandBridge::_protectedAreaId(const int64_t nodeId) const
 {
     const CtProtectedAreas& areas = _pMainWin->get_protected_areas();
     return areas.has_any() ? areas.enclosing_area_id(_pMainWin->get_tree_store().get_node_from_node_id(nodeId)) : 0;
 }
 
-void CtCommandBridge::createTimelineEntry(CtCommand* cmd, gint64 nodeId, TimelineStep step,
+void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, TimelineStep step,
                                           const std::string& nameBefore, const std::string& pathBefore,
-                                          const gint64 areaIdBefore)
+                                          const int64_t areaIdBefore)
 {
     const bool isUndo = step == TimelineStep::Undo;
     if (!_pMainWin) return;
@@ -3080,7 +3079,7 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, gint64 nodeId, Timelin
     auto* panel = _pMainWin->get_timeline_panel();
     if (!panel) return;
     // The timeline is not encrypted: it does not get what is done inside a password protected area
-    const gint64 areaId = 0 != areaIdBefore ? areaIdBefore : _protectedAreaId(nodeId);
+    const int64_t areaId = 0 != areaIdBefore ? areaIdBefore : _protectedAreaId(nodeId);
     if (0 != areaId) {
         panel->add_protected_entry(areaId);
         return;

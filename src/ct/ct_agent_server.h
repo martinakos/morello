@@ -73,7 +73,7 @@ public:
     // 2 allow deletions for 10 minutes), and replaces the monotonic clock (microseconds)
     using ConfirmHook = std::function<int(const std::string& summary, const std::vector<std::string>& details)>;
     static void set_confirm_hook(ConfirmHook hook);
-    static void set_clock_hook(std::function<gint64()> hook);
+    static void set_clock_hook(std::function<int64_t()> hook);
     // Forgets the deletions allowance, the count of removed text and the backups made:
     // done when access is denied, and by tests
     static void reset_session();
@@ -84,18 +84,18 @@ private:
 
     struct Client {
         int         fd{-1};
-        guint       sourceId{0};
+        unsigned       sourceId{0};
         std::string inBuf;
     };
 
-    static gboolean _on_listen_ready(gint fd, GIOCondition condition, gpointer user_data);
-    static gboolean _on_client_ready(gint fd, GIOCondition condition, gpointer user_data);
+    static bool _on_listen_ready(int fd, GIOCondition condition, void* user_data);
+    static bool _on_client_ready(int fd, GIOCondition condition, void* user_data);
     // false when the client went away and must be dropped
     bool _read_client(Client& client);
     bool _handle_input(Client& client, const char* pData, size_t size);
 
     int                   _listenFd{-1};
-    guint                 _listenSourceId{0};
+    unsigned                 _listenSourceId{0};
     std::string           _socketPath;
     std::map<int, Client> _clients;
 };

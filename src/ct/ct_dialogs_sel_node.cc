@@ -30,29 +30,29 @@ namespace {
 
 }
 
-gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& entryStr)
+int64_t CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr)
 {
     // based on plotinus
     struct CtPaletteColumns : public Gtk::TreeModelColumnRecord
     {
         Gtk::TreeModelColumn<int>           order;
-        Gtk::TreeModelColumn<gint64>        id;
-        Gtk::TreeModelColumn<Glib::ustring> path;
-        Gtk::TreeModelColumn<Glib::RefPtr<Gdk::Pixbuf>> pixbuf;
-        Gtk::TreeModelColumn<Glib::ustring> label;
+        Gtk::TreeModelColumn<int64_t>        id;
+        Gtk::TreeModelColumn<CtString> path;
+        Gtk::TreeModelColumn<CtPixbufPtr> pixbuf;
+        Gtk::TreeModelColumn<CtString> label;
         CtPaletteColumns() { add(order); add(id); add(path); add(pixbuf); add(label); }
     } columns;
 
-    Glib::ustring filter;
-    std::vector<Glib::ustring> filter_words;
+    CtString filter;
+    std::vector<CtString> filter_words;
 
-    auto get_command_score = [&](const Gtk::TreeModel::iterator& iter) -> int {
+    auto get_command_score = [&](const CtTreeRowIter& iter) -> int {
         auto label = iter->get_value(columns.label).lowercase();
         auto path = iter->get_value(columns.path).lowercase();
         int score = 0;
         if (str::startswith(label, filter)) return score;
         score++;
-        if (label.find(filter) != Glib::ustring::npos) return score;
+        if (label.find(filter) != CtString::npos) return score;
         score++;
         if (CtStrUtil::contains_words(label, filter_words)) return score;
         score++;
@@ -69,7 +69,7 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
 
     int order_cnt = 0;
 
-    treeStore.get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& iter)
+    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& iter)
     {
         auto ctit = treeStore.to_ct_tree_iter(iter);
         auto full_path = CtMiscUtil::get_node_hierarchical_name(ctit, " / ", false);
@@ -83,7 +83,7 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
     });
 
     auto tree_model_filter = Gtk::TreeModelFilter::create(list_store);
-    tree_model_filter->set_visible_func([&](const Gtk::TreeModel::iterator& iter) -> bool {
+    tree_model_filter->set_visible_func([&](const CtTreeRowIter& iter) -> bool {
         if (filter.empty()) return true;
         return get_command_score(iter) >= 0;
     });
@@ -100,13 +100,13 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
     tree_view.signal_realize().connect([&](){
         auto style_context = tree_view.get_style_context();
         auto text_color = style_context->get_color(Gtk::StateFlags::STATE_FLAG_NORMAL);
-        Gdk::RGBA selection_color;
+        CtColor selection_color;
         style_context->lookup_color("background-color", selection_color);
         text_color.set_alpha(0.4);
 
-        auto append_column = [&](std::function<Glib::ustring(const Gtk::TreeModel::iterator& iter)> markup_function,
+        auto append_column = [&](std::function<CtString(const CtTreeRowIter& iter)> markup_function,
                                  bool align_right,
-                                 Gdk::RGBA* text_color,
+                                 CtColor* text_color,
                                  double font_scale = 1.0)
         {
             auto cell_renderer = Gtk::manage(new Gtk::CellRendererText());
@@ -117,21 +117,21 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
             auto column = Gtk::manage(new Gtk::TreeViewColumn());
             column->pack_start(*cell_renderer, true);
             column->set_cell_data_func(*cell_renderer,
-                                       [markup_function](Gtk::CellRenderer* cell, const Gtk::TreeModel::iterator& iter){
+                                       [markup_function](Gtk::CellRenderer* cell, const CtTreeRowIter& iter){
                 ((Gtk::CellRendererText*)cell)->property_markup() = markup_function(iter);
             });
             tree_view.append_column(*column);
         };
-        append_column([&](const Gtk::TreeModel::iterator& iter) -> Glib::ustring {
+        append_column([&](const CtTreeRowIter& iter) -> CtString {
             return "  " + CtStrUtil::highlight_words(iter->get_value(columns.path), filter_words) + "  ";
         }, true/*align_right*/, &text_color);
         tree_view.append_column("", columns.pixbuf);
-        append_column([&](const Gtk::TreeModel::iterator& iter) -> Glib::ustring {
+        append_column([&](const CtTreeRowIter& iter) -> CtString {
             return CtStrUtil::highlight_words(iter->get_value(columns.label), filter_words);
         }, false/*align_right*/, nullptr, 1.4);
     });
 
-    auto set_filter = [&](const Glib::ustring& raw_filter) {
+    auto set_filter = [&](const CtString& raw_filter) {
         // replace 2+ spaces with 1 space, then split
         filter = Glib::Regex::create("/\\s{2,}/")->replace(raw_filter.c_str(), -1/*string_len*/, 0/*start_position*/, " ");
         filter = str::trim(filter).lowercase();
@@ -140,7 +140,7 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
         tree_model_filter->refilter();
 
         // TreeModelSort has no "re-sort" method, but reassigning the comparison function forces a re-sort
-        tree_model_sort->set_default_sort_func([&](const Gtk::TreeModel::iterator& iter_a, const Gtk::TreeModel::iterator& iter_b) {
+        tree_model_sort->set_default_sort_func([&](const CtTreeRowIter& iter_a, const CtTreeRowIter& iter_b) {
             // "The sort function used by TreeModelSort is not guaranteed to be stable" (GTK+ documentation),
             // so the original order of commands is needed as a tie-breaker
             int id_difference = iter_a->get_value(columns.order) - iter_b->get_value(columns.order);
@@ -151,26 +151,26 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
         });
     };
     auto scroll_to_selected_item = [&]() {
-        if (Gtk::TreeModel::iterator selected_iter = tree_view.get_selection()->get_selected()) {
+        if (CtTreeRowIter selected_iter = tree_view.get_selection()->get_selected()) {
             auto selected_path = tree_view.get_model()->get_path(selected_iter);
             tree_view.scroll_to_row(selected_path);
         }
     };
     auto select_first_item = [&]() {
-        if (Gtk::TreeModel::iterator iter = tree_view.get_model()->get_iter("0")) {
+        if (CtTreeRowIter iter = tree_view.get_model()->get_iter("0")) {
             tree_view.get_selection()->select(iter);
             scroll_to_selected_item();
         }
     };
     auto select_previous_item = [&]() {
-        if (Gtk::TreeModel::iterator selected_iter = tree_view.get_selection()->get_selected())
+        if (CtTreeRowIter selected_iter = tree_view.get_selection()->get_selected())
             if (--selected_iter) {
                 tree_view.get_selection()->select(selected_iter);
                 scroll_to_selected_item();
             }
     };
     auto select_next_item = [&]() {
-        if (Gtk::TreeModel::iterator selected_iter = tree_view.get_selection()->get_selected())
+        if (CtTreeRowIter selected_iter = tree_view.get_selection()->get_selected())
             if (++selected_iter) {
                 tree_view.get_selection()->select(selected_iter);
                 scroll_to_selected_item();
@@ -216,9 +216,9 @@ gint64 CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& ent
         popup_dialog.move(root_x + (width_win - allocation.get_width()) / 2, root_y + (height_win - allocation.get_height())/2 - 50);
     });
 
-    Gtk::TreeModel::iterator resulted_iter;
+    CtTreeRowIter resulted_iter;
     auto run_command = [&] () {
-        if (Gtk::TreeModel::iterator iter = tree_view.get_selection()->get_selected()) {
+        if (CtTreeRowIter iter = tree_view.get_selection()->get_selected()) {
             resulted_iter = iter;
             popup_dialog.close();
         }

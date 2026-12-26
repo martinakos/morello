@@ -173,8 +173,8 @@ TEST(OcrSqliteTest, FixDbTablesAddsOcrText)
 
 // --- Search pattern matching tests ---
 
-static bool ocrTextMatchesPattern(const Glib::ustring& ocrText,
-                                   const Glib::RefPtr<Glib::Regex>& re)
+static bool ocrTextMatchesPattern(const CtString& ocrText,
+                                   const Glib::RefPtr<CtRegex>& re)
 {
     if (ocrText.empty()) return false;
     Glib::MatchInfo mi;
@@ -183,36 +183,36 @@ static bool ocrTextMatchesPattern(const Glib::ustring& ocrText,
 
 TEST(OcrSearchTest, MatchOcrText)
 {
-    auto re = Glib::Regex::create("invoice", Glib::RegexCompileFlags::REGEX_CASELESS);
-    Glib::ustring ocrText{"invoice total amount 42.50"};
+    auto re = CtRegex::create("invoice", Glib::RegexCompileFlags::REGEX_CASELESS);
+    CtString ocrText{"invoice total amount 42.50"};
     EXPECT_TRUE(ocrTextMatchesPattern(ocrText, re));
 }
 
 TEST(OcrSearchTest, NoMatchOcrText)
 {
-    auto re = Glib::Regex::create("receipt", Glib::RegexCompileFlags::REGEX_CASELESS);
-    Glib::ustring ocrText{"invoice total amount 42.50"};
+    auto re = CtRegex::create("receipt", Glib::RegexCompileFlags::REGEX_CASELESS);
+    CtString ocrText{"invoice total amount 42.50"};
     EXPECT_FALSE(ocrTextMatchesPattern(ocrText, re));
 }
 
 TEST(OcrSearchTest, EmptyOcrTextNoMatch)
 {
-    auto re = Glib::Regex::create("anything", Glib::RegexCompileFlags::REGEX_CASELESS);
-    Glib::ustring ocrText{""};
+    auto re = CtRegex::create("anything", Glib::RegexCompileFlags::REGEX_CASELESS);
+    CtString ocrText{""};
     EXPECT_FALSE(ocrTextMatchesPattern(ocrText, re));
 }
 
 TEST(OcrSearchTest, CaseInsensitiveMatch)
 {
-    auto re = Glib::Regex::create("INVOICE", Glib::RegexCompileFlags::REGEX_CASELESS);
-    Glib::ustring ocrText{"invoice total amount 42.50"};
+    auto re = CtRegex::create("INVOICE", Glib::RegexCompileFlags::REGEX_CASELESS);
+    CtString ocrText{"invoice total amount 42.50"};
     EXPECT_TRUE(ocrTextMatchesPattern(ocrText, re));
 }
 
 TEST(OcrSearchTest, RegexMatch)
 {
-    auto re = Glib::Regex::create("\\d+\\.\\d+", static_cast<Glib::RegexCompileFlags>(0));
-    Glib::ustring ocrText{"invoice total amount 42.50"};
+    auto re = CtRegex::create("\\d+\\.\\d+", static_cast<Glib::RegexCompileFlags>(0));
+    CtString ocrText{"invoice total amount 42.50"};
     EXPECT_TRUE(ocrTextMatchesPattern(ocrText, re));
 }
 
@@ -734,14 +734,14 @@ TEST(OcrSearchIntegrationTest, TextInImagesDefaultsOn)
 
 TEST(OcrSearchIntegrationTest, MultiWordSearchOnOcrText)
 {
-    Glib::ustring ocrText{"Invoice Number 12345 Date January 2025 Total 42.50"};
+    CtString ocrText{"Invoice Number 12345 Date January 2025 Total 42.50"};
 
-    auto reExact = Glib::Regex::create("Invoice.*Total",
+    auto reExact = CtRegex::create("Invoice.*Total",
                                         Glib::RegexCompileFlags::REGEX_CASELESS);
     Glib::MatchInfo mi;
     EXPECT_TRUE(reExact->match(ocrText, mi));
 
-    auto reWord = Glib::Regex::create("\\b12345\\b",
+    auto reWord = CtRegex::create("\\b12345\\b",
                                        static_cast<Glib::RegexCompileFlags>(0));
     EXPECT_TRUE(reWord->match(ocrText, mi));
 }
@@ -750,8 +750,8 @@ TEST(OcrSearchIntegrationTest, AccentInsensitiveSearchOnOcrText)
 {
     // OCR might produce accented characters; search should still find them
     // with case-insensitive matching
-    Glib::ustring ocrText{"\xc3\x89" "l\xc3\xa8" "ve R\xc3\xa9" "sum\xc3\xa9"};
-    auto re = Glib::Regex::create("r\xc3\xa9" "sum\xc3\xa9",
+    CtString ocrText{"\xc3\x89" "l\xc3\xa8" "ve R\xc3\xa9" "sum\xc3\xa9"};
+    auto re = CtRegex::create("r\xc3\xa9" "sum\xc3\xa9",
                                    Glib::RegexCompileFlags::REGEX_CASELESS);
     Glib::MatchInfo mi;
     EXPECT_TRUE(re->match(ocrText, mi));
@@ -760,8 +760,8 @@ TEST(OcrSearchIntegrationTest, AccentInsensitiveSearchOnOcrText)
 TEST(OcrSearchIntegrationTest, SearchSnippetContext)
 {
     // Replicate the snippet-building logic from _parse_node_image_ocr_text_iter
-    Glib::ustring ocrText{"This is a long OCR text with the word Invoice somewhere in the middle of it all"};
-    auto re = Glib::Regex::create("Invoice", static_cast<Glib::RegexCompileFlags>(0));
+    CtString ocrText{"This is a long OCR text with the word Invoice somewhere in the middle of it all"};
+    auto re = CtRegex::create("Invoice", static_cast<Glib::RegexCompileFlags>(0));
     Glib::MatchInfo mi;
     ASSERT_TRUE(re->match(ocrText, mi));
 
@@ -771,7 +771,7 @@ TEST(OcrSearchIntegrationTest, SearchSnippetContext)
     const int snippetPad = 20;
     int snipStart = std::max(0, matchStart - snippetPad);
     int snipEnd = std::min(static_cast<int>(ocrText.bytes()), matchEnd + snippetPad);
-    Glib::ustring snippet = ocrText.substr(snipStart, snipEnd - snipStart);
+    CtString snippet = ocrText.substr(snipStart, snipEnd - snipStart);
 
     EXPECT_TRUE(snippet.find("Invoice") != std::string::npos);
     EXPECT_LE(snippet.size(), ocrText.size());
@@ -786,8 +786,8 @@ TEST(OcrSearchIntegrationTest, SearchSnippetContext)
 // Not cv::imread(): on Windows it does not find the paths with letters of other languages
 static cv::Mat readImage(const std::string& imagePath)
 {
-    if (not Glib::file_test(imagePath, Glib::FILE_TEST_EXISTS)) return {};
-    const std::string blob = Glib::file_get_contents(imagePath);
+    if (not fs::exists(imagePath)) return {};
+    const std::string blob = fs::file_get_contents(imagePath);
     return cv::imdecode(std::vector<uchar>(blob.begin(), blob.end()), cv::IMREAD_COLOR);
 }
 
@@ -936,18 +936,18 @@ TEST_F(OcrEngineTest, SearchPatternFindsOcrText)
 {
     if (s_skip) GTEST_SKIP() << "OCR models not available";
     std::string text = runOcr("tests/data_данные/ocr_test_invoice.png");
-    auto re = Glib::Regex::create("(?mi)12345");
+    auto re = CtRegex::create("(?mi)12345");
     Glib::MatchInfo mi;
-    EXPECT_TRUE(re->match(Glib::ustring{text}, mi));
+    EXPECT_TRUE(re->match(CtString{text}, mi));
 }
 
 TEST_F(OcrEngineTest, CaseInsensitiveSearchOnOcrOutput)
 {
     if (s_skip) GTEST_SKIP() << "OCR models not available";
     std::string text = runOcr("tests/data_данные/ocr_test_hello.png");
-    auto re = Glib::Regex::create("(?mi)hello world");
+    auto re = CtRegex::create("(?mi)hello world");
     Glib::MatchInfo mi;
-    EXPECT_TRUE(re->match(Glib::ustring{text}, mi));
+    EXPECT_TRUE(re->match(CtString{text}, mi));
 }
 
 TEST_F(OcrEngineTest, NonExistentFileReturnsEmpty)
@@ -974,7 +974,7 @@ TEST_F(OcrEngineTest, OcrBoxesFormatIsValid)
     int pos = 0;
     for (const auto& res : results) {
         int startPos = pos;
-        int endPos = pos + static_cast<int>(Glib::ustring{res.line.text}.size());
+        int endPos = pos + static_cast<int>(CtString{res.line.text}.size());
         if (pos > 0) pos++; // space separator
         pos = endPos;
         if (res.box.points.size() == 4) {

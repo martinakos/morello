@@ -30,9 +30,9 @@
 #include "ct_ocr.h"
 #endif
 
-void CtDialogs::append_widget_timestamps(Gtk::Box& vbox, gint64 tsCreation, gint64 tsLastSave, const Glib::ustring& timestampFormat)
+void CtDialogs::append_widget_timestamps(Gtk::Box& vbox, int64_t tsCreation, int64_t tsLastSave, const CtString& timestampFormat)
 {
-    const Glib::ustring fmt = timestampFormat.empty() ? "%Y/%m/%d - %H:%M" : timestampFormat;
+    const CtString fmt = timestampFormat.empty() ? "%Y/%m/%d - %H:%M" : timestampFormat;
     auto* pFrame = Gtk::manage(new Gtk::Frame{});
     pFrame->set_shadow_type(Gtk::ShadowType::SHADOW_IN);
     auto* pGrid = Gtk::manage(new Gtk::Grid{});
@@ -59,13 +59,13 @@ void CtDialogs::append_widget_timestamps(Gtk::Box& vbox, gint64 tsCreation, gint
     pFrame->show_all();
 }
 
-Glib::ustring CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
-                                             const Glib::ustring& latex_text,
-                                             gint64 tsCreation,
-                                             gint64 tsLastSave)
+CtString CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
+                                             const CtString& latex_text,
+                                             int64_t tsCreation,
+                                             int64_t tsLastSave)
 {
     CtTextView textView{pCtMainWin};
-    Glib::RefPtr<Gtk::TextBuffer> rBuffer = textView.get_buffer();
+    CtTextBufferPtr rBuffer = textView.get_buffer();
     rBuffer->set_text(latex_text);
     textView.setup_for_syntax("latex");
     pCtMainWin->apply_syntax_highlighting(rBuffer, "latex", false/*forceReApply*/);
@@ -104,7 +104,7 @@ Glib::ustring CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
     button_latex_reference->set_always_show_image(true);
     vbox->pack_start(*button_latex_tutorial, false, false);
     vbox->pack_start(*button_latex_reference, false, false);
-    Glib::ustring error_msg = CtImageLatex::getRenderingErrorMessage(&latex_text);
+    CtString error_msg = CtImageLatex::getRenderingErrorMessage(&latex_text);
     if (not error_msg.empty()) {
         auto p_label_error_msg = Gtk::manage(new Gtk::Label{error_msg});
         p_label_error_msg->set_use_markup(true);
@@ -138,7 +138,7 @@ Glib::ustring CtDialogs::latex_handle_dialog(CtMainWin* pCtMainWin,
 class CropImage : public Gtk::Image {
 
 public:
-    CropImage(Glib::RefPtr<Gdk::Pixbuf> pixbuf) :
+    CropImage(CtPixbufPtr pixbuf) :
             Gtk::Image(pixbuf) {
 
         x = 0;
@@ -154,7 +154,7 @@ public:
 
     }
 
-    void set(Glib::RefPtr<Gdk::Pixbuf> pixbuf) {
+    void set(CtPixbufPtr pixbuf) {
 
         int old_width = get_pixbuf()->get_width();
         int old_height = get_pixbuf()->get_height();
@@ -276,12 +276,12 @@ private:
 };
 
 void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
-                                    Glib::RefPtr<Gdk::Pixbuf> rOriginalPixbuf,
-                                    std::function<void(Glib::RefPtr<Gdk::Pixbuf>)> onAccept,
-                                    Glib::RefPtr<Gdk::Pixbuf> rHighResPixbuf,
-                                    const Glib::ustring& timestampFormat,
-                                    gint64 tsCreation,
-                                    gint64 tsLastSave,
+                                    CtPixbufPtr rOriginalPixbuf,
+                                    std::function<void(CtPixbufPtr)> onAccept,
+                                    CtPixbufPtr rHighResPixbuf,
+                                    const CtString& timestampFormat,
+                                    int64_t tsCreation,
+                                    int64_t tsLastSave,
                                     CtImagePng* pImagePng)
 {
     if (rHighResPixbuf) {
@@ -298,13 +298,13 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
         int width, height, orig_width, orig_height;
         double image_w_h_ration;
         bool lock_aspect{true}, is_percentage{false}, stop_update{false};
-        Glib::RefPtr<Gdk::Pixbuf> rOriginalPixbuf;
-        Glib::RefPtr<Gdk::Pixbuf> rHighResPixbuf;
+        CtPixbufPtr rOriginalPixbuf;
+        CtPixbufPtr rHighResPixbuf;
         CtConfig* pConfig{nullptr};
         CropImage* pCropImage{nullptr};
         Gtk::SpinButton* pSpinW{nullptr};
         Gtk::SpinButton* pSpinH{nullptr};
-        sigc::connection ocrPollTimer;
+        CtConnection ocrPollTimer;
     };
     auto s = std::make_shared<State>();
     s->width = rOriginalPixbuf->get_width();
@@ -396,7 +396,7 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
         auto* pHboxOcr = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 6});
         auto* pLabelOcrStatus = Gtk::manage(new Gtk::Label{});
         pLabelOcrStatus->set_markup(
-            Glib::ustring::compose("<b>%1:</b> %2", _("OCR"), hasOcr ? _("Scanned") : _("Not scanned")));
+            CtString::compose("<b>%1:</b> %2", _("OCR"), hasOcr ? _("Scanned") : _("Not scanned")));
         pHboxOcr->pack_start(*pLabelOcrStatus, false, false);
 
         auto* pButtonOcrShow = Gtk::manage(new Gtk::ToggleButton{_("Show OCR Text")});
@@ -414,7 +414,7 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
 #ifdef HAVE_NCNN
         auto* pButtonOcrRescan = Gtk::manage(new Gtk::Button{_("Rescan OCR")});
         auto* pCtMainWin = dynamic_cast<CtMainWin*>(&parent_win);
-        const gint64 imageNodeId = pCtMainWin ? pCtMainWin->curr_tree_iter().get_node_id() : 0;
+        const int64_t imageNodeId = pCtMainWin ? pCtMainWin->curr_tree_iter().get_node_id() : 0;
         pButtonOcrRescan->signal_clicked().connect([s, pCtMainWin, imageNodeId, pImagePng, pLabelOcrStatus, pButtonOcrShow](){
             if (not pCtMainWin) return;
             auto* pOcr = pCtMainWin->get_ocr_manager();
@@ -425,24 +425,24 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
                                   true/*priority*/))
             {
                 pLabelOcrStatus->set_markup(
-                    Glib::ustring::compose("<b>%1:</b> %2", _("OCR"), _("Queue full, try later")));
+                    CtString::compose("<b>%1:</b> %2", _("OCR"), _("Queue full, try later")));
                 return;
             }
             pImagePng->set_ocr_text("");
             pImagePng->set_ocr_boxes("");
             const size_t total = pOcr->total_enqueued();
             pCtMainWin->get_status_bar().ocrLabel.set_markup(
-                Glib::ustring::compose(" <small>OCR: %1/%2</small> ",
+                CtString::compose(" <small>OCR: %1/%2</small> ",
                                        total - pOcr->pending_count(), total));
             pCtMainWin->get_status_bar().ocrLabel.show();
             pLabelOcrStatus->set_markup(
-                Glib::ustring::compose("<b>%1:</b> %2", _("OCR"), _("Scanning...")));
+                CtString::compose("<b>%1:</b> %2", _("OCR"), _("Scanning...")));
             pButtonOcrShow->set_sensitive(false);
             s->ocrPollTimer.disconnect();
             s->ocrPollTimer = Glib::signal_timeout().connect([pImagePng, pLabelOcrStatus, pButtonOcrShow](){
                 if (pImagePng->get_ocr_boxes().empty()) return true;
                 pLabelOcrStatus->set_markup(
-                    Glib::ustring::compose("<b>%1:</b> %2", _("OCR"), _("Scanned")));
+                    CtString::compose("<b>%1:</b> %2", _("OCR"), _("Scanned")));
                 pButtonOcrShow->set_sensitive(true);
                 return false;
             }, 200);
@@ -464,7 +464,7 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
             s->pSpinW->set_value(s->width);
             s->pSpinH->set_value(s->height);
         }
-        Glib::RefPtr<Gdk::Pixbuf> rPixbuf;
+        CtPixbufPtr rPixbuf;
         if (s->width <= 900 && s->height <= 600) {
             rPixbuf = s->rOriginalPixbuf->scale_simple(s->width, s->height, Gdk::INTERP_BILINEAR);
         }
@@ -591,7 +591,7 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
             if (s->rHighResPixbuf && noCrop) {
                 onAccept(s->rHighResPixbuf->scale_simple(s->width, s->height, Gdk::INTERP_BILINEAR));
             } else {
-                Glib::RefPtr<Gdk::Pixbuf> rPixbuf = Gdk::Pixbuf::create(
+                CtPixbufPtr rPixbuf = CtPixbuf::create(
                     s->rOriginalPixbuf->get_colorspace(),
                     s->rOriginalPixbuf->get_has_alpha(),
                     s->rOriginalPixbuf->get_bits_per_sample(),
@@ -613,9 +613,9 @@ void CtDialogs::image_handle_dialog(Gtk::Window& parent_win,
 }
 
 bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
-                                     const Glib::ustring& title,
-                                     gint64 tsCreation,
-                                     gint64 tsLastSave)
+                                     const CtString& title,
+                                     int64_t tsCreation,
+                                     int64_t tsLastSave)
 {
     Gtk::Dialog dialog{title,
                        *pCtMainWin,
@@ -630,7 +630,7 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
     CtConfig* pConfig = pCtMainWin->get_ct_config();
 
     Gtk::Button button_prog_lang;
-    const Glib::ustring syntax_hl_id = pConfig->codeboxSynHighl != CtConst::PLAIN_TEXT_ID ? pConfig->codeboxSynHighl : pConfig->autoSynHighl;
+    const CtString syntax_hl_id = pConfig->codeboxSynHighl != CtConst::PLAIN_TEXT_ID ? pConfig->codeboxSynHighl : pConfig->autoSynHighl;
     const std::string stock_id = pCtMainWin->get_code_icon_name(syntax_hl_id);
     button_prog_lang.set_label(syntax_hl_id);
     button_prog_lang.set_image(*pCtMainWin->new_managed_image_from_stock(stock_id, Gtk::ICON_SIZE_MENU));
@@ -648,7 +648,7 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
     type_vbox.pack_start(radiobutton_plain_text);
     type_vbox.pack_start(radiobutton_auto_syntax_highl);
     type_vbox.pack_start(button_prog_lang);
-    Gtk::Frame type_frame{Glib::ustring("<b>")+_("Type")+"</b>"};
+    Gtk::Frame type_frame{CtString("<b>")+_("Type")+"</b>"};
     dynamic_cast<Gtk::Label*>(type_frame.get_label_widget())->set_use_markup(true);
     type_frame.set_shadow_type(Gtk::SHADOW_NONE);
     type_frame.add(type_vbox);
@@ -701,7 +701,7 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
     vbox_size.pack_start(hbox_fit);
     CtMiscUtil::set_widget_margins(vbox_size, 0, 6, 6, 6);
 
-    Gtk::Frame size_frame{Glib::ustring("<b>")+_("Size")+"</b>"};
+    Gtk::Frame size_frame{CtString("<b>")+_("Size")+"</b>"};
     dynamic_cast<Gtk::Label*>(size_frame.get_label_widget())->set_use_markup(true);
     size_frame.set_shadow_type(Gtk::SHADOW_NONE);
     size_frame.add(vbox_size);
@@ -715,7 +715,7 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
     vbox_options.pack_start(checkbutton_codebox_matchbrackets);
     CtMiscUtil::set_widget_margins(vbox_options, 6, 6, 6, 6);
 
-    Gtk::Frame options_frame{Glib::ustring("<b>")+_("Options")+"</b>"};
+    Gtk::Frame options_frame{CtString("<b>")+_("Options")+"</b>"};
     dynamic_cast<Gtk::Label*>(options_frame.get_label_widget())->set_use_markup(true);
     options_frame.set_shadow_type(Gtk::SHADOW_NONE);
     options_frame.add(vbox_options);
@@ -732,7 +732,7 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
         unsigned pathSelectIdx{0};
         unsigned pathCurrIdx{0};
         const auto currSyntaxHighl = button_prog_lang.get_label();
-        const gchar * const * pLanguageIDs = gtk_source_language_manager_get_language_ids(pCtMainWin->get_language_manager());
+        const char * const * pLanguageIDs = gtk_source_language_manager_get_language_ids(pCtMainWin->get_language_manager());
         for (auto pLang = pLanguageIDs; *pLang; ++pLang) {
             GtkSourceLanguage* pLanguage = gtk_source_language_manager_get_language(pCtMainWin->get_language_manager(), *pLang);
             if (pLanguage and gtk_source_language_get_hidden(pLanguage)) continue;
@@ -742,14 +742,14 @@ bool CtDialogs::codeboxhandle_dialog(CtMainWin* pCtMainWin,
             }
             ++pathCurrIdx;
         }
-        Gtk::TreeModel::iterator res = CtDialogs::choose_item_dialog(dialog,
+        CtTreeRowIter res = CtDialogs::choose_item_dialog(dialog,
                                                           _("Automatic Syntax Highlighting"),
                                                           rItemStore,
                                                           nullptr/*single_column_name*/,
                                                           std::to_string(pathSelectIdx),
                                                           std::make_pair(200, pConfig->winRect[3]));
         if (res) {
-            const Glib::ustring syntax_hl_id = res->get_value(rItemStore->columns.desc);
+            const CtString syntax_hl_id = res->get_value(rItemStore->columns.desc);
             const std::string stock_id = pCtMainWin->get_code_icon_name(syntax_hl_id);
             button_prog_lang.set_label(syntax_hl_id);
             button_prog_lang.set_image(*pCtMainWin->new_managed_image_from_stock(stock_id, Gtk::ICON_SIZE_MENU));
@@ -834,13 +834,13 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin* pCtMainWin,
     Gtk::Box name_vbox{Gtk::ORIENTATION_VERTICAL};
     name_vbox.pack_start(name_entry);
     CtMiscUtil::set_widget_margins(name_vbox, 0, 6, 6, 6);
-    Gtk::Frame name_frame{Glib::ustring{"<b>"} + _("Name") + "</b>"};
+    Gtk::Frame name_frame{CtString{"<b>"} + _("Name") + "</b>"};
     dynamic_cast<Gtk::Label*>(name_frame.get_label_widget())->set_use_markup(true);
     name_frame.set_shadow_type(Gtk::SHADOW_NONE);
     name_frame.add(name_vbox);
 
     // Background frame
-    Gdk::RGBA bg_rgba;
+    CtColor bg_rgba;
     {
         auto parse_hex = [](const std::string& hex, double& r, double& g, double& b) {
             if (hex.size() >= 7) {
@@ -865,13 +865,13 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin* pCtMainWin,
     bg_colorbutton.add(*bg_color_area);
 
     bg_colorbutton.signal_clicked().connect([pCtMainWin, &bg_rgba, bg_color_area]() {
-        Glib::ustring ret_colour = bg_rgba.to_string();
+        CtString ret_colour = bg_rgba.to_string();
         CtDialogs::CtPickDlgState res{CtDialogs::CtPickDlgState::CALL_AGAIN};
         while (CtDialogs::CtPickDlgState::CALL_AGAIN == res) {
             res = CtDialogs::colour_pick_dialog(pCtMainWin, _("Pick a Color"), ret_colour, false);
         }
         if (CtPickDlgState::SELECTED == res) {
-            bg_rgba = Gdk::RGBA{ret_colour};
+            bg_rgba = CtColor{ret_colour};
             bg_color_area->queue_draw();
         }
     });
@@ -895,7 +895,7 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin* pCtMainWin,
     bg_vbox.pack_start(hbox_color);
     bg_vbox.pack_start(hbox_opacity);
     CtMiscUtil::set_widget_margins(bg_vbox, 0, 6, 6, 6);
-    Gtk::Frame bg_frame{Glib::ustring{"<b>"} + _("Background") + "</b>"};
+    Gtk::Frame bg_frame{CtString{"<b>"} + _("Background") + "</b>"};
     dynamic_cast<Gtk::Label*>(bg_frame.get_label_widget())->set_use_markup(true);
     bg_frame.set_shadow_type(Gtk::SHADOW_NONE);
     bg_frame.add(bg_vbox);
@@ -916,7 +916,7 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin* pCtMainWin,
     appear_vbox.pack_start(hbox_corner);
     appear_vbox.pack_start(checkbutton_show_border);
     CtMiscUtil::set_widget_margins(appear_vbox, 0, 6, 6, 6);
-    Gtk::Frame appear_frame{Glib::ustring{"<b>"} + _("Appearance") + "</b>"};
+    Gtk::Frame appear_frame{CtString{"<b>"} + _("Appearance") + "</b>"};
     dynamic_cast<Gtk::Label*>(appear_frame.get_label_widget())->set_use_markup(true);
     appear_frame.set_shadow_type(Gtk::SHADOW_NONE);
     appear_frame.add(appear_vbox);
@@ -963,7 +963,7 @@ bool CtDialogs::canvas_properties_dialog(CtMainWin* pCtMainWin,
 }
 
 CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
-                                                          const Glib::ustring& title,
+                                                          const CtString& title,
                                                           const bool is_insert,
                                                           bool& is_light,
                                                           bool& is_rich,
@@ -973,8 +973,8 @@ CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
                                                           size_t numRows,
                                                           size_t numCols,
                                                           int currentColWidth,
-                                                          gint64 tsCreation,
-                                                          gint64 tsLastSave)
+                                                          int64_t tsCreation,
+                                                          int64_t tsLastSave)
 {
     Gtk::Dialog dialog{title,
                        *pCtMainWin,
@@ -1115,14 +1115,14 @@ CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
         auto label_bc = Gtk::Label{_("Border Color")};
         label_bc.set_halign(Gtk::Align::ALIGN_START);
         label_bc.set_sensitive(false);
-        Gdk::RGBA borderRgba;
+        CtColor borderRgba;
         borderRgba.set(initialBorderColor);
         auto colorbutton_border = Gtk::ColorButton{borderRgba};
         colorbutton_border.set_use_alpha(false);
         colorbutton_border.set_sensitive(false);
 
         // Initialize background controls from current cell (or table defaults)
-        Gdk::RGBA bgRgba;
+        CtColor bgRgba;
         auto bgIt = pTableStyle->cellBgColors.find({currentRow, currentCol});
         std::string initialBgColor = (bgIt != pTableStyle->cellBgColors.end()) ? bgIt->second : pTableStyle->tableBgColor;
         if (!initialBgColor.empty()) bgRgba.set(initialBgColor);
@@ -1416,7 +1416,7 @@ CtDialogs::TableHandleResp CtDialogs::table_handle_dialog(CtMainWin* pCtMainWin,
 
         bool bgCleared{false};
         button_clear_bg.signal_clicked().connect([&](){
-            Gdk::RGBA white; white.set("#ffffff");
+            CtColor white; white.set("#ffffff");
             colorbutton_bg.set_rgba(white);
             bgCleared = true;
         });

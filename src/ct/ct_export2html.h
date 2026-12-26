@@ -35,7 +35,7 @@
 class CtExport2Html
 {
 private:
-    const Glib::ustring HTML_HEADER = R"HTML(<!doctype html>
+    const CtString HTML_HEADER = R"HTML(<!doctype html>
 <html>
 <head>
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
@@ -45,18 +45,18 @@ private:
 %s</head>
 <body>
 )HTML"; // after <body> should not be any whitespaces
-    const Glib::ustring HTML_HEADER_CLIPBOARD = R"HTML(<!doctype html>
+    const CtString HTML_HEADER_CLIPBOARD = R"HTML(<!doctype html>
 <html>
 <head>
   <meta http-equiv="content-type" content="text/html; charset=utf-8">
 </head>
 <body><div style="font-family:sans-serif">
 )HTML";
-    const Glib::ustring HTML_FOOTER_CLIPBOARD = R"HTML(
+    const CtString HTML_FOOTER_CLIPBOARD = R"HTML(
 </div></body>
 </html>
 )HTML";
-    const Glib::ustring HTML_FOOTER = R"HTML(
+    const CtString HTML_FOOTER = R"HTML(
 </body>
 </html>
 )HTML";
@@ -64,44 +64,44 @@ private:
 public:
     CtExport2Html(CtMainWin* pCtMainWin);
 
-    static Glib::ustring html_process_slot(const CtConfig* const pCtConfig,
+    static CtString html_process_slot(const CtConfig* const pCtConfig,
                                            CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
                                            int start_offset,
                                            int end_offset,
-                                           Glib::RefPtr<Gtk::TextBuffer> curr_buffer,
+                                           CtTextBufferPtr curr_buffer,
                                            const bool single_file);
 
-    void          node_export_to_html(CtTreeIter tree_iter, const CtExportOptions& options, const Glib::ustring& index, int sel_start, int sel_end);
+    void          node_export_to_html(CtTreeIter tree_iter, const CtExportOptions& options, const CtString& index, int sel_start, int sel_end);
     void          nodes_all_export_to_multiple_html(bool all_tree, const CtExportOptions& options);
     void          nodes_all_export_to_single_html(bool all_tree, const CtExportOptions& options);
-    Glib::ustring selection_export_to_html(Glib::RefPtr<Gtk::TextBuffer> text_buffer, Gtk::TextIter start_iter,
-                                           Gtk::TextIter end_iter, const Glib::ustring& syntax_highlighting,
+    CtString selection_export_to_html(CtTextBufferPtr text_buffer, CtTextIter start_iter,
+                                           CtTextIter end_iter, const CtString& syntax_highlighting,
                                            const std::list<CtAnchoredWidget*>* pCellWidgets = nullptr);
-    Glib::ustring table_export_to_html(CtTableCommon* table);
-    Glib::ustring codebox_export_to_html(CtCodebox* codebox);
+    CtString table_export_to_html(CtTableCommon* table);
+    CtString codebox_export_to_html(CtCodebox* codebox);
     bool          prepare_html_folder(fs::path dir_place, fs::path new_folder, bool export_overwrite, fs::path& export_path);
 
 private:
-    Glib::ustring _get_embfile_html(CtImageEmbFile* embfile, CtTreeIter tree_iter, fs::path embed_dir);
-    Glib::ustring _get_image_html(CtImage* image,
+    CtString _get_embfile_html(CtImageEmbFile* embfile, CtTreeIter tree_iter, fs::path embed_dir);
+    CtString _get_image_html(CtImage* image,
                                   const fs::path& images_dir,
                                   int& images_count,
                                   CtTreeIter* tree_iter,
                                   const bool single_file);
-    Glib::ustring _wrap_html_line(const Glib::ustring& line, const bool is_rtl);
-    Glib::ustring _get_canvases_html(CtTreeIter tree_iter, const fs::path& images_dir, int& images_count);
-    Glib::ustring _get_doc_css();
-    Glib::ustring _get_codebox_html(CtCodebox* codebox);
-    Glib::ustring _get_table_html(CtTableCommon* table,
+    CtString _wrap_html_line(const CtString& line, const bool is_rtl);
+    CtString _get_canvases_html(CtTreeIter tree_iter, const fs::path& images_dir, int& images_count);
+    CtString _get_doc_css();
+    CtString _get_codebox_html(CtCodebox* codebox);
+    CtString _get_table_html(CtTableCommon* table,
                                   CtTreeIter* pTreeIter = nullptr,
                                   int* pImagesCount = nullptr,
                                   bool single_file = false);
-    Glib::ustring _get_rich_cell_html(class CtRichCell* pCell,
+    CtString _get_rich_cell_html(class CtRichCell* pCell,
                                       CtTreeIter* pTreeIter,
                                       int* pImagesCount,
                                       bool single_file);
 
-    Glib::ustring _html_get_from_code_buffer(const Glib::RefPtr<Gtk::TextBuffer>& code_buffer,
+    CtString _html_get_from_code_buffer(const CtTextBufferPtr& code_buffer,
                                              int sel_start,
                                              int sel_end,
                                              const std::string &syntax_highlighting,
@@ -109,27 +109,27 @@ private:
     void _html_get_from_treestore_node(CtTreeIter node_iter,
                                        int sel_start,
                                        int sel_end,
-                                       std::vector<Glib::ustring>& out_slots,
+                                       std::vector<CtString>& out_slots,
                                        std::vector<CtAnchoredWidget*>& out_widgets,
                                        const bool single_file);
-    static int _html_process_list_info_change(Glib::ustring& html,
+    static int _html_process_list_info_change(CtString& html,
                                               std::list<CtListType>& nested_list_types,
                                               CtListInfo* pListInfoFrom,
                                               const CtListInfo* pListInfoTo);
-    static Glib::ustring _html_text_serialize(CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
-                                              Gtk::TextIter start_iter,
-                                              Gtk::TextIter end_iter,
+    static CtString _html_text_serialize(CtMainWin* const pCtMainWin, // the unit tests may pass nullptr here!
+                                              CtTextIter start_iter,
+                                              CtTextIter end_iter,
                                               const CtCurrAttributesMap& curr_attributes,
                                               const bool single_file);
     static std::string _get_href_from_link_prop_val(CtMainWin* const pCtMainWin,
-                                                    const Glib::ustring& link_prop_val,
+                                                    const CtString& link_prop_val,
                                                     const bool single_file);
-    Glib::ustring _get_object_alignment_string(Glib::ustring alignment);
+    CtString _get_object_alignment_string(CtString alignment);
 
-    Glib::ustring _get_node_icon_html(CtTreeIter& tree_iter);
-    void _tree_links_text_iter(CtTreeIter tree_iter, Glib::ustring& tree_links_text, int tree_count_level, bool index_in_page);
+    CtString _get_node_icon_html(CtTreeIter& tree_iter);
+    void _tree_links_text_iter(CtTreeIter tree_iter, CtString& tree_links_text, int tree_count_level, bool index_in_page);
 
-    static Glib::ustring _get_html_filename(CtTreeIter tree_iter);
+    static CtString _get_html_filename(CtTreeIter tree_iter);
 
 public:
     static std::string link_process_filepath(const std::string& filepath_raw, const std::string& relative_to, const bool forHtml);

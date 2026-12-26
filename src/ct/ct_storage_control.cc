@@ -41,11 +41,11 @@ static const std::string BAD_ARCHIVE{"_BAD_ARC_"};
 static bool _copy_dir_recursive(const fs::path& dir_from, const fs::path& dir_to)
 {
     if (not fs::is_directory(dir_from)) {
-        spdlog::warn("{} source is not a directory: {}", __FUNCTION__, dir_from.string());
+        ctlog::warn("{} source is not a directory: {}", __FUNCTION__, dir_from.string());
         return false;
     }
-    if (g_mkdir_with_parents(dir_to.c_str(), 0755) < 0) {
-        spdlog::warn("{} mkdir failed for {}", __FUNCTION__, dir_to.string());
+    if (fs::mkdir_with_parents(dir_to.c_str(), 0755) < 0) {
+        ctlog::warn("{} mkdir failed for {}", __FUNCTION__, dir_to.string());
         return false;
     }
     for (const fs::path& src_entry : fs::get_dir_entries(dir_from)) {
@@ -57,7 +57,7 @@ static bool _copy_dir_recursive(const fs::path& dir_from, const fs::path& dir_to
         }
         else {
             if (not fs::copy_file(src_entry, dst_entry)) {
-                spdlog::warn("{} copy failed {} -> {}", __FUNCTION__, src_entry.string(), dst_entry.string());
+                ctlog::warn("{} copy failed {} -> {}", __FUNCTION__, src_entry.string(), dst_entry.string());
                 return false;
             }
         }
@@ -70,21 +70,21 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
     if (fs::move_file(dir_from, dir_to)) {
         return true;
     }
-    spdlog::warn("{} move failed, trying copy+remove fallback, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
+    ctlog::warn("{} move failed, trying copy+remove fallback, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
     if (fs::is_directory(dir_to)) {
         (void)fs::remove_all(dir_to);
     }
     if (not _copy_dir_recursive(dir_from, dir_to)) {
-        spdlog::warn("{} fallback copy failed, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
+        ctlog::warn("{} fallback copy failed, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
         return false;
     }
     (void)fs::remove_all(dir_from);
     const bool removed_src = not fs::exists(dir_from);
     if (not removed_src) {
-        spdlog::warn("{} fallback remove source failed, from: {}", __FUNCTION__, dir_from.string());
+        ctlog::warn("{} fallback remove source failed, from: {}", __FUNCTION__, dir_from.string());
         return false;
     }
-    spdlog::debug("{} fallback succeeded, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
+    ctlog::debug("{} fallback succeeded, from: {}, to: {}", __FUNCTION__, dir_from.string(), dir_to.string());
     return true;
 }
 
@@ -111,8 +111,8 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
 /*static*/CtStorageControl* CtStorageControl::load_from(CtMainWin* pCtMainWin,
                                                         const fs::path& file_path,
                                                         const CtDocType doc_type,
-                                                        Glib::ustring& error,
-                                                        Glib::ustring password)
+                                                        CtString& error,
+                                                        CtString password)
 {
     fs::path extracted_file_path{file_path};
 
@@ -170,13 +170,13 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
         if (extracted_file_path != file_path and fs::is_regular_file(extracted_file_path)) {
             g_remove(extracted_file_path.c_str());
         }
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         error = e.what();
         return nullptr;
     }
 }
 
-/*static*/bool CtStorageControl::document_integrity_check_pass(CtMainWin* pCtMainWin, const fs::path& file_path, Glib::ustring& error)
+/*static*/bool CtStorageControl::document_integrity_check_pass(CtMainWin* pCtMainWin, const fs::path& file_path, CtString& error)
 {
     std::unique_ptr<CtStorageEntity> storage = CtStorageControl::_get_entity_by_type(pCtMainWin, fs::get_doc_type_from_file_ext(file_path));
     if (not storage) throw std::runtime_error("no storage");
@@ -197,17 +197,17 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
         for (auto str : {"\\", "/", ":", "?"}) {
             hash_dir = str::replace(hash_dir, str, "_");
         }
-        std::string first_backup_dir = Glib::build_filename(pCtConfig->customBackupDir, hash_dir);
+        std::string first_backup_dir = fs::build_filename(pCtConfig->customBackupDir, hash_dir);
         Glib::RefPtr<Gio::File> dir_file = Gio::File::create_for_path(first_backup_dir);
         try {
             if (not dir_file->query_exists() and not dir_file->make_directory_with_parents()) {
-                spdlog::error("failed to create backup directory: {}", first_backup_dir);
+                ctlog::error("failed to create backup directory: {}", first_backup_dir);
                 return "";
             }
             return first_backup_dir;
         }
-        catch (Glib::Error& ex) {
-            spdlog::error("failed to create backup directory: {}, \n{}", first_backup_dir, std::string(ex.what()));
+        catch (CtError& ex) {
+            ctlog::error("failed to create backup directory: {}, \n{}", first_backup_dir, std::string(ex.what()));
             return "";
         }
     };
@@ -216,26 +216,26 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
         backup_dirname = get_custom_backup_dir();
     }
     if (backup_dirname.empty()) {
-        backup_dirname = Glib::path_get_dirname(file_or_dir_path);
+        backup_dirname = fs::path_get_dirname(file_or_dir_path);
     }
 #if defined(_SNAP_BUILD)
-    if (fs_canonicalize_filename(backup_dirname) == fs_canonicalize_filename(Glib::getenv("SNAP_REAL_HOME"))) {
+    if (fs_canonicalize_filename(backup_dirname) == fs_canonicalize_filename(fs::getenv("SNAP_REAL_HOME"))) {
         out_first_backup_file_or_dir =
-            Glib::build_filename(backup_dirname, CtConst::CHAR_USCORE + Glib::path_get_basename(file_or_dir_path) + CtConst::CHAR_TILDE);
+            fs::build_filename(backup_dirname, CtConst::CHAR_USCORE + fs::path_get_basename(file_or_dir_path) + CtConst::CHAR_TILDE);
     }
     else
 #endif /*_SNAP_BUILD*/
     {
         out_first_backup_file_or_dir =
-            Glib::build_filename(backup_dirname, CtConst::CHAR_DOT + Glib::path_get_basename(file_or_dir_path) + CtConst::CHAR_TILDE);
+            fs::build_filename(backup_dirname, CtConst::CHAR_DOT + fs::path_get_basename(file_or_dir_path) + CtConst::CHAR_TILDE);
     }
 }
 
 /*static*/CtStorageControl* CtStorageControl::save_as(CtMainWin* pCtMainWin,
                                                       const fs::path& file_path,
                                                       const CtDocType doc_type,
-                                                      const Glib::ustring& password,
-                                                      Glib::ustring& error,
+                                                      const CtString& password,
+                                                      CtString& error,
                                                       const CtExporting export_type,
                                                       const int start_offset/*= 0*/,
                                                       const int end_offset/*= -1*/)
@@ -257,15 +257,15 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
     };
 
     CtTreeStore& ctTreeStore = pCtMainWin->get_tree_store();
-    std::map<gint64, gint64> expo_master_reassign;
+    std::map<int64_t, int64_t> expo_master_reassign;
     if (CtExporting::CURRENT_NODE_AND_SUBNODES == export_type) {
         // shared nodes groups may need to change in the exported data if we are
         // not exporting a master while exporting non masters of the same group
         CtSharedNodesMap shared_nodes_map;
         if (ctTreeStore.populate_shared_nodes_map(shared_nodes_map) > 0u) {
-            std::function<void(Gtk::TreeModel::iterator)> f_collect_ids_to_export;
-            std::list<gint64> nodeIdsToExport;
-            f_collect_ids_to_export = [&ctTreeStore, &nodeIdsToExport, &f_collect_ids_to_export](Gtk::TreeModel::iterator iter) {
+            std::function<void(CtTreeRowIter)> f_collect_ids_to_export;
+            std::list<int64_t> nodeIdsToExport;
+            f_collect_ids_to_export = [&ctTreeStore, &nodeIdsToExport, &f_collect_ids_to_export](CtTreeRowIter iter) {
                 CtTreeIter ctTreeIter = ctTreeStore.to_ct_tree_iter(iter);
                 nodeIdsToExport.push_back(ctTreeIter.get_node_id());
                 for (CtTreeIter child = ctTreeIter.first_child(); child; ++child) {
@@ -273,7 +273,7 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
                 }
             };
             f_collect_ids_to_export(pCtMainWin->curr_tree_iter());
-            for (const gint64 expo_node_id : nodeIdsToExport) {
+            for (const int64_t expo_node_id : nodeIdsToExport) {
                 for (const auto& currPair : shared_nodes_map) {
                     if (vec::exists(currPair.second, expo_node_id)) {
                         // we are going to export a non master node
@@ -346,7 +346,7 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
     catch (std::exception& e) {
         f_cleanup();
 
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         error = e.what();
         return nullptr;
     }
@@ -354,7 +354,7 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
 
 /*static*/std::list<std::pair<CtTreeIter, CtStorageNodeState>> CtStorageControl::get_sorted_by_level_nodes_to_write(
     CtTreeStore* pCtTreeStore,
-    const std::unordered_map<gint64, CtStorageNodeState>& nodes_to_write_dict)
+    const std::unordered_map<int64_t, CtStorageNodeState>& nodes_to_write_dict)
 {
     std::list<std::pair<CtTreeIter, CtStorageNodeState>> ret_list;
     for (const auto& curr_pair : nodes_to_write_dict) {
@@ -372,20 +372,20 @@ static bool _move_dir_with_fallback(const fs::path& dir_from, const fs::path& di
     return ret_list;
 }
 
-bool CtStorageControl::try_reopen(Glib::ustring& error)
+bool CtStorageControl::try_reopen(CtString& error)
 {
     try {
         _storage->try_reopen();
         return true;
     }
     catch (std::exception& e) {
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         error = e.what();
         return false;
     }
 }
 
-bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
+bool CtStorageControl::save(bool need_vacuum, CtString& error)
 {
     _mod_time = 0;
     _pCtMainWin->get_status_bar().push(_("Writing to Disk..."));
@@ -396,7 +396,7 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
     // then write changes (and encrypt) into the original. If it's OK, then put the main backup to backup rotate
     // if it's not, copy file.ext! back;
 
-    const std::string str_timestamp = std::to_string(g_get_monotonic_time());
+    const std::string str_timestamp = std::to_string(ct_monotonic_usec());
     fs::path main_backup = _file_path;
     main_backup += (str_timestamp + _file_path.extension());
     const CtDocType doc_type = fs::is_directory(_file_path) ? CtDocType::MultiFile : fs::get_doc_type_from_file_ext(_file_path);
@@ -426,7 +426,7 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
                     throw std::runtime_error(str::format(_("You Have No Write Access to %s"), _file_path.parent_path().string()));
                 }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                spdlog::debug("{} ++ {}", _file_path.string(), main_backup.string());
+                ctlog::debug("{} ++ {}", _file_path.string(), main_backup.string());
 #endif // DEBUG_BACKUP_ENCRYPT
                 _storage->reopen_connect();
             }
@@ -435,7 +435,7 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
                     throw std::runtime_error(str::format(_("You Have No Write Access to %s"), _file_path.parent_path().string()));
                 }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                spdlog::debug("{} -> {}", _file_path.string(), main_backup.string());
+                ctlog::debug("{} -> {}", _file_path.string(), main_backup.string());
 #endif // DEBUG_BACKUP_ENCRYPT
             }
         }
@@ -457,7 +457,7 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
             throw std::runtime_error(error);
         }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-        spdlog::debug("saved {}", _extracted_file_path.string());
+        ctlog::debug("saved {}", _extracted_file_path.string());
 #endif // DEBUG_BACKUP_ENCRYPT
         if (need_vacuum) {
             _storage->vacuum();
@@ -475,7 +475,7 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
                     throw std::runtime_error(str::format(_("You Have No Write Access to %s"), _extracted_file_path.parent_path().string()));
                 }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                spdlog::debug("{} ++ {}", _extracted_file_path.string(), pBackupEncryptData->extracted_copy);
+                ctlog::debug("{} ++ {}", _extracted_file_path.string(), pBackupEncryptData->extracted_copy);
 #endif // DEBUG_BACKUP_ENCRYPT
                 _storage->reopen_connect();
                 pBackupEncryptData->password = _password;
@@ -499,21 +499,21 @@ bool CtStorageControl::save(bool need_vacuum, Glib::ustring& error)
             if (need_main_backup and fs::is_regular_file(main_backup)) fs::move_file(main_backup, _file_path);
             _storage->reopen_connect();
         }
-        catch (std::exception& e2) { spdlog::error(e2.what()); }
+        catch (std::exception& e2) { ctlog::error(e2.what()); }
 
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         error = e.what();
         return false;
     }
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtStorageControl::get_delayed_text_buffer(const gint64 node_id,
+CtTextBufferPtr CtStorageControl::get_delayed_text_buffer(const int64_t node_id,
                                                                         const std::string& syntax,
                                                                         std::list<CtAnchoredWidget*>& widgets) const
 {
     if (not _storage) {
-        spdlog::error("!! {} storage is not initialized", __FUNCTION__);
-        return Glib::RefPtr<Gtk::TextBuffer>{};
+        ctlog::error("!! {} storage is not initialized", __FUNCTION__);
+        return CtTextBufferPtr{};
     }
     return _storage->get_delayed_text_buffer(node_id, syntax, widgets);
 }
@@ -521,17 +521,17 @@ Glib::RefPtr<Gtk::TextBuffer> CtStorageControl::get_delayed_text_buffer(const gi
 fs::path CtStorageControl::get_embedded_filepath(const CtTreeIter& ct_tree_iter, const std::string& filename) const
 {
     if (not _storage) {
-        spdlog::error("!! {} storage is not initialized", __FUNCTION__);
+        ctlog::error("!! {} storage is not initialized", __FUNCTION__);
         return "";
     }
     return _storage->get_embedded_filepath(ct_tree_iter, filename);
 }
 
-/*static*/fs::path CtStorageControl::_extract_file(CtMainWin* pCtMainWin, const fs::path& file_path, Glib::ustring& password)
+/*static*/fs::path CtStorageControl::_extract_file(CtMainWin* pCtMainWin, const fs::path& file_path, CtString& password)
 {
     fs::path temp_dir = pCtMainWin->get_ct_tmp()->getHiddenDirPath(file_path);
     fs::path temp_file_path = pCtMainWin->get_ct_tmp()->getHiddenFilePath(file_path);
-    Glib::ustring title = str::format(_("Enter Password for %s"), file_path.filename().string());
+    CtString title = str::format(_("Enter Password for %s"), file_path.filename().string());
     while (true) {
         if (password.empty()) {
             CtDialogTextEntry dialogTextEntry(title, true/*forPassword*/, pCtMainWin);
@@ -555,12 +555,12 @@ fs::path CtStorageControl::get_embedded_filepath(const CtTreeIter& ct_tree_iter,
                 fs::get_doc_type_from_file_ext(filesInTmpDir.front()) == fs::get_doc_type_from_file_ext(temp_file_path) and
                 fs::move_file(filesInTmpDir.front(), temp_file_path))
             {
-                spdlog::debug("encrypt doc renamed {} -> {}", filesInTmpDir.front().filename().string(), temp_file_path.filename().string());
+                ctlog::debug("encrypt doc renamed {} -> {}", filesInTmpDir.front().filename().string(), temp_file_path.filename().string());
                 return temp_file_path;
             }
         }
         else {
-            spdlog::debug("!! CtP7zaIface::p7za_extract retVal={}", retVal);
+            ctlog::debug("!! CtP7zaIface::p7za_extract retVal={}", retVal);
             if (3 == retVal) {
                 return fs::path{BAD_ARCHIVE};
             }
@@ -569,18 +569,18 @@ fs::path CtStorageControl::get_embedded_filepath(const CtTreeIter& ct_tree_iter,
     }
 }
 
-/*static*/bool CtStorageControl::_package_file(const fs::path& file_from, const fs::path& file_to, const Glib::ustring& password)
+/*static*/bool CtStorageControl::_package_file(const fs::path& file_from, const fs::path& file_to, const CtString& password)
 {
     fs::path tmp_prev_archive;
     if (fs::is_regular_file(file_to)) {
         tmp_prev_archive = file_to;
-        tmp_prev_archive += (std::to_string(g_get_monotonic_time()) + file_to.extension());
+        tmp_prev_archive += (std::to_string(ct_monotonic_usec()) + file_to.extension());
         if (not fs::move_file(file_to, tmp_prev_archive)) {
-            spdlog::debug("!! {} {} -> {}", __FUNCTION__, file_to.c_str(), tmp_prev_archive.c_str());
+            ctlog::debug("!! {} {} -> {}", __FUNCTION__, file_to.c_str(), tmp_prev_archive.c_str());
         }
     }
     if (0 != CtP7zaIface::p7za_archive(file_from.c_str(), file_to.c_str(), password.c_str())) {
-        spdlog::debug("!! p7za_archive {} -> {}", file_from.c_str(), file_to.c_str());
+        ctlog::debug("!! p7za_archive {} -> {}", file_from.c_str(), file_to.c_str());
         if (not tmp_prev_archive.empty()) {
             (void)fs::copy_file(tmp_prev_archive, file_to);
             (void)fs::remove(tmp_prev_archive);
@@ -588,7 +588,7 @@ fs::path CtStorageControl::get_embedded_filepath(const CtTreeIter& ct_tree_iter,
         return false;
     }
     if (not fs::is_regular_file(file_to)) {
-        spdlog::debug("!! is_regular_file {}", file_to.string());
+        ctlog::debug("!! is_regular_file {}", file_to.string());
         if (not tmp_prev_archive.empty()) {
             (void)fs::move_file(tmp_prev_archive, file_to);
         }
@@ -627,19 +627,19 @@ void CtStorageControl::_backupEncryptThread()
 
         // encrypt the file
         if (pBackupEncryptData->needEncrypt) {
-            Glib::ustring error;
+            CtString error;
             if (not CtStorageControl::document_integrity_check_pass(_pCtMainWin, pBackupEncryptData->extracted_copy, error)) {
-                spdlog::error("{} {}", __FUNCTION__, error.raw());
+                ctlog::error("{} {}", __FUNCTION__, error.raw());
                 _pCtMainWin->errorsDEQueue.push_back(_("Failed integrity check of the saved document. Try File-->Save As"));
                 _pCtMainWin->dispatcherErrorMsg.emit();
                 continue;
             }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-            spdlog::debug("{} integrity check ok", pBackupEncryptData->extracted_copy);
+            ctlog::debug("{} integrity check ok", pBackupEncryptData->extracted_copy);
 #endif // DEBUG_BACKUP_ENCRYPT
             const bool retValEncrypt = _package_file(pBackupEncryptData->extracted_copy, pBackupEncryptData->file_path, pBackupEncryptData->password);
             if (not fs::remove(pBackupEncryptData->extracted_copy)) {
-                spdlog::debug("!! rm {}", pBackupEncryptData->extracted_copy);
+                ctlog::debug("!! rm {}", pBackupEncryptData->extracted_copy);
             }
             if (not retValEncrypt) {
                 // move back the latest file version
@@ -648,7 +648,7 @@ void CtStorageControl::_backupEncryptThread()
                         *pBackupEncryptData->p_mod_time = fs::getmtime(pBackupEncryptData->file_path);
                     }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                    spdlog::debug("{} -> {}", pBackupEncryptData->main_backup, pBackupEncryptData->file_path.string());
+                    ctlog::debug("{} -> {}", pBackupEncryptData->main_backup, pBackupEncryptData->file_path.string());
 #endif // DEBUG_BACKUP_ENCRYPT
                 }
                 _pCtMainWin->errorsDEQueue.push_back(_("Failed to encrypt the file"));
@@ -659,7 +659,7 @@ void CtStorageControl::_backupEncryptThread()
                 *pBackupEncryptData->p_mod_time = fs::getmtime(pBackupEncryptData->file_path);
             }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-            spdlog::debug("{} => {}", pBackupEncryptData->extracted_copy, pBackupEncryptData->file_path.string());
+            ctlog::debug("{} => {}", pBackupEncryptData->extracted_copy, pBackupEncryptData->file_path.string());
 #endif // DEBUG_BACKUP_ENCRYPT
         }
 
@@ -668,22 +668,22 @@ void CtStorageControl::_backupEncryptThread()
         }
 
         if (CtBackupType::SingleFile == pBackupEncryptData->backupType and not pBackupEncryptData->needEncrypt) {
-            Glib::ustring error;
+            CtString error;
             if (not CtStorageControl::document_integrity_check_pass(_pCtMainWin, pBackupEncryptData->main_backup, error)) {
-                spdlog::error("{} {}", __FUNCTION__, error.raw());
+                ctlog::error("{} {}", __FUNCTION__, error.raw());
                 _pCtMainWin->errorsDEQueue.push_back(_("Failed integrity check of the saved document. Try File-->Save As"));
                 _pCtMainWin->dispatcherErrorMsg.emit();
                 continue;
             }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-            spdlog::debug("{} integrity check ok", pBackupEncryptData->main_backup);
+            ctlog::debug("{} integrity check ok", pBackupEncryptData->main_backup);
 #endif // DEBUG_BACKUP_ENCRYPT
         }
 
         std::string first_backup_file_or_dir;
         CtStorageControl::get_first_backup_file_or_dir(first_backup_file_or_dir, pBackupEncryptData->file_path, _pCtConfig);
 #if defined(DEBUG_BACKUP_ENCRYPT)
-        spdlog::debug("first_backup_file_or_dir = {}", first_backup_file_or_dir);
+        ctlog::debug("first_backup_file_or_dir = {}", first_backup_file_or_dir);
 #endif // DEBUG_BACKUP_ENCRYPT
 
         if (CtBackupType::SingleFile == pBackupEncryptData->backupType) {
@@ -698,7 +698,7 @@ void CtStorageControl::_backupEncryptThread()
                             break;
                         }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                        spdlog::debug("{} -> {}", tilda_filepath, tilda_filepath.string() + CtConst::CHAR_TILDE);
+                        ctlog::debug("{} -> {}", tilda_filepath, tilda_filepath.string() + CtConst::CHAR_TILDE);
 #endif // DEBUG_BACKUP_ENCRYPT
                     }
                     tilda_filepath = tilda_filepath.string().substr(0, tilda_filepath.string().size()-1);
@@ -711,7 +711,7 @@ void CtStorageControl::_backupEncryptThread()
             }
 #if defined(DEBUG_BACKUP_ENCRYPT)
             else {
-                spdlog::debug("{} -> {}", pBackupEncryptData->main_backup, first_backup_file_or_dir);
+                ctlog::debug("{} -> {}", pBackupEncryptData->main_backup, first_backup_file_or_dir);
             }
 #endif // DEBUG_BACKUP_ENCRYPT
         }
@@ -720,13 +720,13 @@ void CtStorageControl::_backupEncryptThread()
             if (not need_multi_backup) {
                 (void)fs::remove_all(pBackupEncryptData->main_backup);
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                spdlog::debug("rm {}", pBackupEncryptData->main_backup);
+                ctlog::debug("rm {}", pBackupEncryptData->main_backup);
 #endif // DEBUG_BACKUP_ENCRYPT
             }
             else {
                 const fs::path first_backup_dir{first_backup_file_or_dir};
                 const std::string node_dirname = str::endswith(pBackupEncryptData->main_backup, CtStorageMultiFile::BEFORE_SAVE) ?
-                    Glib::path_get_basename(Glib::path_get_dirname(pBackupEncryptData->main_backup)) : Glib::path_get_basename(pBackupEncryptData->main_backup);
+                    fs::path_get_basename(fs::path_get_dirname(pBackupEncryptData->main_backup)) : fs::path_get_basename(pBackupEncryptData->main_backup);
                 // shift backups with tilda
                 if (_pCtConfig->backupNum >= 2) {
                     fs::path tilda_dirpath = first_backup_file_or_dir + str::repeat(CtConst::CHAR_TILDE, _pCtConfig->backupNum - 2).raw();
@@ -739,10 +739,10 @@ void CtStorageControl::_backupEncryptThread()
                                 (void)fs::remove_all(tilda_node_dir_to);
                             }
                             if ( (not fs::is_directory(tilda_dirpath_to) and
-                                  g_mkdir_with_parents(tilda_dirpath_to.c_str(), 0755) < 0) or
+                                  fs::mkdir_with_parents(tilda_dirpath_to.c_str(), 0755) < 0) or
                                   not _move_dir_with_fallback(tilda_node_dir_from, tilda_node_dir_to) )
                             {
-                                spdlog::warn("multifile backup rotation failed, src: {}, dst: {}, src_exists: {}, dst_parent_exists: {}",
+                                ctlog::warn("multifile backup rotation failed, src: {}, dst: {}, src_exists: {}, dst_parent_exists: {}",
                                     tilda_node_dir_from.string(),
                                     tilda_node_dir_to.string(),
                                     fs::exists(tilda_node_dir_from),
@@ -752,7 +752,7 @@ void CtStorageControl::_backupEncryptThread()
                                 break;
                             }
 #if defined(DEBUG_BACKUP_ENCRYPT)
-                            spdlog::debug("{} -> {}", tilda_node_dir_from.string(), tilda_node_dir_to.string());
+                            ctlog::debug("{} -> {}", tilda_node_dir_from.string(), tilda_node_dir_to.string());
 #endif // DEBUG_BACKUP_ENCRYPT
                         }
                         tilda_dirpath = tilda_dirpath.string().substr(0, tilda_dirpath.string().size()-1);
@@ -763,10 +763,10 @@ void CtStorageControl::_backupEncryptThread()
                     (void)fs::remove_all(tilda_node_dir_to);
                 }
                 if ( (not fs::is_directory(first_backup_dir) and
-                      g_mkdir_with_parents(first_backup_dir.c_str(), 0755) < 0) or
+                      fs::mkdir_with_parents(first_backup_dir.c_str(), 0755) < 0) or
                       not _move_dir_with_fallback(pBackupEncryptData->main_backup, tilda_node_dir_to) )
                 {
-                    spdlog::warn("multifile backup move failed, src: {}, dst: {}, src_exists: {}, dst_parent_exists: {}",
+                    ctlog::warn("multifile backup move failed, src: {}, dst: {}, src_exists: {}, dst_parent_exists: {}",
                         pBackupEncryptData->main_backup,
                         tilda_node_dir_to.string(),
                         fs::exists(pBackupEncryptData->main_backup),
@@ -776,18 +776,18 @@ void CtStorageControl::_backupEncryptThread()
                 }
 #if defined(DEBUG_BACKUP_ENCRYPT)
                 else {
-                    spdlog::debug("{} -> {}", pBackupEncryptData->main_backup, tilda_node_dir_to.string());
+                    ctlog::debug("{} -> {}", pBackupEncryptData->main_backup, tilda_node_dir_to.string());
                 }
 #endif // DEBUG_BACKUP_ENCRYPT
             }
         }
     } // while (_backupEncryptKeepGoing)
 #if defined(DEBUG_BACKUP_ENCRYPT)
-    spdlog::debug("out _backupEncryptThread");
+    ctlog::debug("out _backupEncryptThread");
 #endif // DEBUG_BACKUP_ENCRYPT
 }
 
-void CtStorageControl::pending_edit_db_node_prop(const gint64 node_id)
+void CtStorageControl::pending_edit_db_node_prop(const int64_t node_id)
 {
     if (0 != _syncPending.nodes_to_write_dict.count(node_id)) {
         _syncPending.nodes_to_write_dict[node_id].prop = true;
@@ -800,7 +800,7 @@ void CtStorageControl::pending_edit_db_node_prop(const gint64 node_id)
     }
 }
 
-void CtStorageControl::pending_edit_db_node_buff(const gint64 node_id)
+void CtStorageControl::pending_edit_db_node_buff(const int64_t node_id)
 {
     if (0 != _syncPending.nodes_to_write_dict.count(node_id)) {
         _syncPending.nodes_to_write_dict[node_id].buff = true;
@@ -813,7 +813,7 @@ void CtStorageControl::pending_edit_db_node_buff(const gint64 node_id)
     }
 }
 
-void CtStorageControl::pending_edit_db_node_hier(const gint64 node_id)
+void CtStorageControl::pending_edit_db_node_hier(const int64_t node_id)
 {
     if (0 != _syncPending.nodes_to_write_dict.count(node_id)) {
         _syncPending.nodes_to_write_dict[node_id].hier = true;
@@ -826,7 +826,7 @@ void CtStorageControl::pending_edit_db_node_hier(const gint64 node_id)
     }
 }
 
-void CtStorageControl::pending_new_db_node(const gint64 node_id)
+void CtStorageControl::pending_new_db_node(const int64_t node_id)
 {
     // If this node was previously scheduled for removal (e.g. undo of a delete,
     // or redo of an add), cancel that removal — the node is alive again.
@@ -839,9 +839,9 @@ void CtStorageControl::pending_new_db_node(const gint64 node_id)
     _syncPending.nodes_to_write_dict[node_id] = node_state;
 }
 
-void CtStorageControl::pending_rm_db_nodes(const std::vector<gint64>& node_ids)
+void CtStorageControl::pending_rm_db_nodes(const std::vector<int64_t>& node_ids)
 {
-    for (const gint64 node_id : node_ids) {
+    for (const int64_t node_id : node_ids) {
         if (0 != _syncPending.nodes_to_write_dict.count(node_id)) {
             // no need to write changes to a node that got to be removed
             _syncPending.nodes_to_write_dict.erase(node_id);
@@ -860,12 +860,12 @@ void CtStorageControl::pending_edit_db_timeline()
     _syncPending.timeline_to_write = true;
 }
 
-void CtStorageControl::pending_hide_timeline_nodes(const std::vector<gint64>& node_ids, const gint64 area_id)
+void CtStorageControl::pending_hide_timeline_nodes(const std::vector<int64_t>& node_ids, const int64_t area_id)
 {
-    for (const gint64 node_id : node_ids) _syncPending.timeline_nodes_to_hide[node_id] = area_id;
+    for (const int64_t node_id : node_ids) _syncPending.timeline_nodes_to_hide[node_id] = area_id;
 }
 
-void CtStorageControl::hide_protected_content_in_timeline_file(const std::unordered_map<gint64, gint64>& area_by_node)
+void CtStorageControl::hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node)
 {
     const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
     if (not _password.empty() or (not areas.has_any() and area_by_node.empty())) return;
@@ -885,21 +885,21 @@ void CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
 }
 
 void CtStorageControl::add_nodes_from_storage(const fs::path& file_path,
-                                              Gtk::TreeModel::iterator parent_iter,
+                                              CtTreeRowIter parent_iter,
                                               const bool is_folder)
 {
     if (is_folder) {
         if (not fs::is_directory(file_path)) {
-            throw std::runtime_error(fmt::format("{} not a dir", file_path.string()));
+            throw std::runtime_error(ct_format("{} not a dir", file_path.string()));
         }
     }
     else {
         if (not fs::is_regular_file(file_path)) {
-            throw std::runtime_error(fmt::format("{} not a file", file_path.string()));
+            throw std::runtime_error(ct_format("{} not a file", file_path.string()));
         }
     }
 
-    Glib::ustring password;
+    CtString password;
     fs::path extracted_file_path = file_path;
     if (not is_folder and CtDocEncrypt::True == fs::get_doc_encrypt_from_file_ext(file_path)) {
         extracted_file_path = _extract_file(_pCtMainWin, file_path, password);
@@ -939,9 +939,9 @@ void CtStorageCache::generate_cache(CtMainWin* pCtMainWin, const CtStorageSyncPe
     if (not pending) {
         // all nodes
         std::string error;
-        store.get_store()->foreach([&](const Gtk::TreePath&, const Gtk::TreeModel::iterator& iter)->bool{
+        store.get_store()->foreach([&](const Gtk::TreePath&, const CtTreeRowIter& iter)->bool{
             CtTreeIter ct_tree_iter = store.to_ct_tree_iter(iter);
-            Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ct_tree_iter.get_node_text_buffer();
+            CtTextBufferPtr pTextBuffer = ct_tree_iter.get_node_text_buffer();
             if (not pTextBuffer) {
                 error = str::format(_("Failed to retrieve the content of the node '%s'"), ct_tree_iter.get_node_name().raw());
                 return true; /* true for stop */
@@ -959,7 +959,7 @@ void CtStorageCache::generate_cache(CtMainWin* pCtMainWin, const CtStorageSyncPe
             CtTreeIter ct_tree_iter = store.get_node_from_node_id(node_pair.first);
             if (!ct_tree_iter) continue;
             if (node_pair.second.buff && ct_tree_iter.get_node_is_rich_text()) {
-                Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ct_tree_iter.get_node_text_buffer();
+                CtTextBufferPtr pTextBuffer = ct_tree_iter.get_node_text_buffer();
                 if (not pTextBuffer) {
                     throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), ct_tree_iter.get_node_name().raw()));
                 }
@@ -996,7 +996,7 @@ void CtStorageCache::_parallel_fetch_pixbufers(const std::vector<CtImagePng*>& i
 
     //auto end = std::chrono::steady_clock::now();
     //std::chrono::duration<double> elapsed_seconds = end-start;
-    //spdlog::debug("{} amount: , {} sec.", __FUNCTION__, elapsed_seconds.count());
+    //ctlog::debug("{} amount: , {} sec.", __FUNCTION__, elapsed_seconds.count());
 }
 
 bool CtStorageCache::get_cached_image(CtImagePng* image, std::string& cached_image)

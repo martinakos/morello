@@ -258,3 +258,57 @@ void CtXmlParser::parse_file(const std::string& filepath)
     _document.parse(file.readAll().toStdString());
     _parsed = true;
 }
+
+static void convert_offsets(const CtString& text, std::vector<int*>& offsets, const bool to_file)
+{
+    // with no character above U+FFFF both are the same
+    if (std::none_of(text.constBegin(), text.constEnd(), [](const QChar c) { return c.isSurrogate(); })) return;
+    std::stable_sort(offsets.begin(), offsets.end(), [](const int* a, const int* b) { return *a < *b; });
+    int pos{0};   // in the text without the objects
+    int chars{0};
+    int num_objects{0};
+    const int text_len = static_cast<int>(text.size());
+    for (int* pOffset : offsets) {
+        const int target = *pOffset - num_objects;
+        while (pos < text_len and (to_file ? pos : chars) < target) {
+            pos += text.QString::at(pos).isHighSurrogate() and pos + 1 < text_len ? 2 : 1;
+            ++chars;
+        }
+        // an offset after the end keeps its distance
+        const int beyond = std::max(0, target - (to_file ? pos : chars));
+        *pOffset = (to_file ? chars : pos) + beyond + num_objects;
+        ++num_objects;
+    }
+}
+
+void CtXmlOffsets::from_file(const CtString& text, std::vector<int*> offsets) { convert_offsets(text, offsets, false/*to_file*/); }
+void CtXmlOffsets::to_file(const CtString& text, std::vector<int*> offsets) { convert_offsets(text, offsets, true/*to_file*/); }
+
+static void convert_tree(CtXmlElement* pRoot, const bool to_file)
+{
+    CtString text;
+    std::vector<std::pair<CtXmlElement*, int>> objects;
+    for (CtXmlNode* pNode : pRoot->get_children()) {
+        auto pElement = dynamic_cast<CtXmlElement*>(pNode);
+        if (not pElement) continue;
+        if ("rich_text" == pElement->get_name()) {
+            if (const CtXmlTextNode* pText = pElement->get_child_text()) text += pText->get_content();
+            continue;
+        }
+        if (const CtXmlAttribute* pOffset = pElement->get_attribute("char_offset")) {
+            bool ok{false};
+            const int offset = pOffset->get_value().toInt(&ok);
+            if (ok) objects.emplace_back(pElement, offset);
+        }
+        for (CtXmlNode* pRow : pElement->get_children("row")) {
+            for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) convert_tree(static_cast<CtXmlElement*>(pCell), to_file);
+        }
+    }
+    std::vector<int*> offsets;
+    for (auto& object : objects) offsets.push_back(&object.second);
+    convert_offsets(text, offsets, to_file);
+    for (const auto& object : objects) object.first->set_attribute("char_offset", std::to_string(object.second));
+}
+
+void CtXmlOffsets::from_file(CtXmlElement* pRoot) { if (pRoot) convert_tree(pRoot, false/*to_file*/); }
+void CtXmlOffsets::to_file(CtXmlElement* pRoot) { if (pRoot) convert_tree(pRoot, true/*to_file*/); }

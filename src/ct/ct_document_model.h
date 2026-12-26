@@ -27,44 +27,42 @@
 #include <vector>
 #include <set>
 #include <unordered_map>
-#include <glibmm/ustring.h>
+#include "ct_string.h"
 #include "ct_node_content.h"
-#include "ct_drawing.h"
+#include "ct_drawing_types.h"
 
 // Forward declarations
 class CtDocumentObserver;
 
 // Plain-data node properties — no GTK pointers, safe to copy for undo/redo
 struct CtNodeProps {
-    Glib::ustring name;
-    std::string syntax{"custom-colors"};
-    Glib::ustring tags;
+    CtString name;
+    CtString tags;
     bool isReadOnly{false};
     bool isBold{false};
     bool isItalic{false};
     bool isUnderline{false};
     bool isStrikethrough{false};
-    guint32 customIconId{0};
+    uint32_t customIconId{0};
     std::string foregroundRgb24;
     bool excludeMeFromSearch{false};
     bool excludeChildrenFromSearch{false};
     bool lineWrap{false};
     bool hideMeFromAgent{false};
     bool hideChildrenFromAgent{false};
-    gint64 tsCreation{0};
-    gint64 tsLastSave{0};
+    int64_t tsCreation{0};
+    int64_t tsLastSave{0};
 };
 
 // Depth-first snapshot of a subtree; used by DeleteNodeCommand for undo
 struct SubtreeSnapshot {
     struct Entry {
-        gint64 nodeId{0};
-        gint64 parentId{0};   // 0 = root
+        int64_t nodeId{0};
+        int64_t parentId{0};   // 0 = root
         int    position{-1};
-        gint64 sharedMasterId{0};
-        gint64 sequence{-1};
+        int64_t sequence{-1};
         CtNodeProps props;
-        CtNodeContent content; // empty for shared non-masters
+        CtNodeContent content;
         std::vector<CtDrawingCanvas> drawingCanvases;
     };
     std::vector<Entry> entries; // depth-first order; restore in this order
@@ -74,23 +72,19 @@ struct SubtreeSnapshot {
 // This is the model representation - no GTK dependencies
 class CtNodeModel {
 public:
-    CtNodeModel(gint64 nodeId);
+    CtNodeModel(int64_t nodeId);
     ~CtNodeModel() = default;
 
     // Node identification
-    gint64 getNodeId() const { return _nodeId; }
-    gint64 getSharedMasterId() const { return _sharedNodesMasterId; }
-    void setSharedMasterId(gint64 masterId) { _sharedNodesMasterId = masterId; }
+    int64_t getNodeId() const { return _nodeId; }
 
     // Node properties
-    Glib::ustring getName() const { return _name; }
-    void setName(const Glib::ustring& name) { _name = name; }
+    CtString getName() const { return _name; }
+    void setName(const CtString& name) { _name = name; }
 
-    Glib::ustring getTags() const { return _tags; }
-    void setTags(const Glib::ustring& tags) { _tags = tags; }
+    CtString getTags() const { return _tags; }
+    void setTags(const CtString& tags) { _tags = tags; }
 
-    std::string getSyntax() const { return _syntax; }
-    void setSyntax(const std::string& syntax) { _syntax = syntax; }
 
     bool isReadOnly() const { return _isReadOnly; }
     void setReadOnly(bool readOnly) { _isReadOnly = readOnly; }
@@ -107,8 +101,8 @@ public:
     bool isStrikethrough() const { return _isStrikethrough; }
     void setStrikethrough(bool strikethrough) { _isStrikethrough = strikethrough; }
 
-    guint32 getCustomIconId() const { return _customIconId; }
-    void setCustomIconId(guint32 iconId) { _customIconId = iconId; }
+    uint32_t getCustomIconId() const { return _customIconId; }
+    void setCustomIconId(uint32_t iconId) { _customIconId = iconId; }
 
     std::string getForegroundRgb24() const { return _foregroundRgb24; }
     void setForegroundRgb24(const std::string& color) { _foregroundRgb24 = color; }
@@ -126,14 +120,14 @@ public:
     bool areChildrenHiddenFromAgent() const { return _hideChildrenFromAgent; }
     void setChildrenHiddenFromAgent(bool hidden) { _hideChildrenFromAgent = hidden; }
 
-    gint64 getCreationTime() const { return _tsCreation; }
-    void setCreationTime(gint64 timestamp) { _tsCreation = timestamp; }
+    int64_t getCreationTime() const { return _tsCreation; }
+    void setCreationTime(int64_t timestamp) { _tsCreation = timestamp; }
 
-    gint64 getLastSaveTime() const { return _tsLastSave; }
-    void setLastSaveTime(gint64 timestamp) { _tsLastSave = timestamp; }
+    int64_t getLastSaveTime() const { return _tsLastSave; }
+    void setLastSaveTime(int64_t timestamp) { _tsLastSave = timestamp; }
 
-    gint64 getSequence() const { return _sequence; }
-    void setSequence(gint64 seq) { _sequence = seq; }
+    int64_t getSequence() const { return _sequence; }
+    void setSequence(int64_t seq) { _sequence = seq; }
 
     // Node content (stored as structured model)
     const CtNodeContent& getContent() const { return _content; }
@@ -161,22 +155,17 @@ public:
     void applyProps(const CtNodeProps& p);
 
     // Helper methods
-    bool isRichText() const { return _syntax == "custom-colors"; }
-    bool isPlainText() const { return _syntax == "plain-text"; }
-    bool isCode() const { return !isRichText() && !isPlainText(); }
 
 private:
     // Node identification
-    gint64 _nodeId;
-    gint64 _sharedNodesMasterId{0};
-    gint64 _sequence{-1};
+    int64_t _nodeId;
+    int64_t _sequence{-1};
 
     // Node properties
-    Glib::ustring _name;
-    std::string _syntax{"custom-colors"};  // Default to rich text
-    Glib::ustring _tags;
+    CtString _name;
+    CtString _tags;
     bool _isReadOnly{false};
-    guint32 _customIconId{0};
+    uint32_t _customIconId{0};
     bool _isBold{false};
     bool _isItalic{false};
     bool _isUnderline{false};
@@ -187,8 +176,8 @@ private:
     bool _hideMeFromAgent{false};
     bool _hideChildrenFromAgent{false};
     std::string _foregroundRgb24;
-    gint64 _tsCreation{0};
-    gint64 _tsLastSave{0};
+    int64_t _tsCreation{0};
+    int64_t _tsLastSave{0};
 
     // Structured content model
     CtNodeContent _content;
@@ -207,28 +196,28 @@ public:
     virtual ~CtDocumentObserver() = default;
 
     // Node content changed (text, widgets, etc.)
-    virtual void onNodeChanged(gint64 nodeId) = 0;
+    virtual void onNodeChanged(int64_t nodeId) = 0;
 
     // Node added to tree
-    virtual void onNodeAdded(gint64 nodeId, gint64 parentId) = 0;
+    virtual void onNodeAdded(int64_t nodeId, int64_t parentId) = 0;
 
     // Node deleted from tree
-    virtual void onNodeDeleted(gint64 nodeId) = 0;
+    virtual void onNodeDeleted(int64_t nodeId) = 0;
 
     // Node moved in tree
-    virtual void onNodeMoved(gint64 nodeId, gint64 newParentId, int newPosition) = 0;
+    virtual void onNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition) = 0;
 
     // Tree structure changed significantly (e.g., mass operations)
     virtual void onTreeStructureChanged() = 0;
 
-    // Node properties changed (name, syntax, tags, read-only, bold, icon, color, exclude flags)
+    // Node properties changed (name, tags, read-only, bold, icon, color, exclude flags)
     // Separate from onNodeChanged so property-only changes don't trigger a buffer rebuild.
-    virtual void onNodePropertiesChanged(gint64 /*nodeId*/,
+    virtual void onNodePropertiesChanged(int64_t /*nodeId*/,
                                          const CtNodeProps& /*oldProps*/,
                                          const CtNodeProps& /*newProps*/) {}
 
     // Drawing canvases changed (strokes added/removed, canvas moved/resized)
-    virtual void onNodeDrawingChanged(gint64 /*nodeId*/) {}
+    virtual void onNodeDrawingChanged(int64_t /*nodeId*/) {}
 };
 
 // The document model - represents the entire document tree
@@ -243,32 +232,32 @@ public:
     void removeObserver(CtDocumentObserver* observer);
 
     // Node access
-    std::shared_ptr<CtNodeModel> getNodeById(gint64 nodeId) const;
+    std::shared_ptr<CtNodeModel> getNodeById(int64_t nodeId) const;
     std::shared_ptr<CtNodeModel> getRootNode() const { return _rootNode; }
 
     // Node operations
-    std::shared_ptr<CtNodeModel> createNode(gint64 nodeId);
-    bool addNode(std::shared_ptr<CtNodeModel> node, gint64 parentId, int position = -1);
-    bool removeNode(gint64 nodeId);
-    bool removeNodeWithChildren(gint64 nodeId);   // recursive, notifies bottom-up
-    bool moveNode(gint64 nodeId, gint64 newParentId, int newPosition);
+    std::shared_ptr<CtNodeModel> createNode(int64_t nodeId);
+    bool addNode(std::shared_ptr<CtNodeModel> node, int64_t parentId, int position = -1);
+    bool removeNode(int64_t nodeId);
+    bool removeNodeWithChildren(int64_t nodeId);   // recursive, notifies bottom-up
+    bool moveNode(int64_t nodeId, int64_t newParentId, int newPosition);
 
     // Property and content mutations (called by node commands)
-    bool updateNodeProperties(gint64 nodeId, const CtNodeProps& p);
-    bool setNodeContent(gint64 nodeId, const CtNodeContent& c, bool notify = true);
+    bool updateNodeProperties(int64_t nodeId, const CtNodeProps& p);
+    bool setNodeContent(int64_t nodeId, const CtNodeContent& c, bool notify = true);
 
     // Subtree snapshot/restore for delete-undo (identity-preserving)
-    SubtreeSnapshot snapshotSubtree(gint64 nodeId) const;
+    SubtreeSnapshot snapshotSubtree(int64_t nodeId) const;
     bool restoreSubtree(const SubtreeSnapshot& snap);
 
     // Notification methods (called by commands)
-    void notifyNodeChanged(gint64 nodeId);
-    void notifyNodeAdded(gint64 nodeId, gint64 parentId);
-    void notifyNodeDeleted(gint64 nodeId);
-    void notifyNodeMoved(gint64 nodeId, gint64 newParentId, int newPosition);
+    void notifyNodeChanged(int64_t nodeId);
+    void notifyNodeAdded(int64_t nodeId, int64_t parentId);
+    void notifyNodeDeleted(int64_t nodeId);
+    void notifyNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition);
     void notifyTreeStructureChanged();
-    void notifyNodePropertiesChanged(gint64 nodeId, const CtNodeProps& oldP, const CtNodeProps& newP);
-    void notifyNodeDrawingChanged(gint64 nodeId);
+    void notifyNodePropertiesChanged(int64_t nodeId, const CtNodeProps& oldP, const CtNodeProps& newP);
+    void notifyNodeDrawingChanged(int64_t nodeId);
 
     // Notification suppression for batching updates
     // Used by CompoundCommand to avoid intermediate buffer rebuilds during undo/redo
@@ -277,22 +266,22 @@ public:
     // Utility
     void clear();
     void reset(); // Like clear() but preserves root node
-    gint64 generateUniqueNodeId();
+    int64_t generateUniqueNodeId();
 
 private:
     // Root node (virtual, not displayed)
     std::shared_ptr<CtNodeModel> _rootNode;
 
     // Fast lookup by node ID
-    std::unordered_map<gint64, std::shared_ptr<CtNodeModel>> _nodeMap;
+    std::unordered_map<int64_t, std::shared_ptr<CtNodeModel>> _nodeMap;
 
     // Observers
     std::vector<CtDocumentObserver*> _observers;
 
     // For generating unique node IDs
-    gint64 _nextNodeId{1};
+    int64_t _nextNodeId{1};
 
     // Notification suppression
     int _suppressionDepth{0};  // Depth counter for nesting
-    std::set<gint64> _pendingChangedNodes;
+    std::set<int64_t> _pendingChangedNodes;
 };

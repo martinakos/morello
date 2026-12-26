@@ -14,6 +14,7 @@
 #include "ct_document_model.h"
 #include "ct_types.h"
 #include "ct_timeline_storage.h"
+#include <QDir>
 #include <gtest/gtest.h>
 #include <vector>
 #include <algorithm>
@@ -125,13 +126,13 @@ TEST(OffsetAdjust, RegionLengthUnchanged)
 {
     // Shifts affect regionOffset but not regionLength — verify no mutation
     CtTimelineEntry e;
-    e.regionOffset = 10;
+    e.regionOffset = CtFileOffset{10};
     e.regionLength = 5;
 
     std::vector<CtCommand::OffsetShift> shifts = {{0, 10}};
-    e.regionOffset = applyShifts(e.regionOffset, shifts);
+    e.regionOffset = CtFileOffset{applyShifts(e.regionOffset.value, shifts)};
 
-    EXPECT_EQ(e.regionOffset, 20);
+    EXPECT_EQ(e.regionOffset.value, 20);
     EXPECT_EQ(e.regionLength, 5);
 }
 
@@ -330,11 +331,11 @@ TEST(TimelineEntry, DefaultValues)
     EXPECT_EQ(e.nodeId, 0);
     EXPECT_EQ(e.timestamp, 0);
     EXPECT_EQ(e.useDay, 0);
-    EXPECT_EQ(e.cursorPos, 0);
+    EXPECT_EQ(e.cursorPos.value, 0);
     EXPECT_EQ(e.scrollPos, 0);
     EXPECT_TRUE(e.actionDescription.empty());
     EXPECT_TRUE(e.actionType.empty());
-    EXPECT_EQ(e.regionOffset, -1);
+    EXPECT_EQ(e.regionOffset.value, -1);
     EXPECT_EQ(e.regionLength, 0);
     EXPECT_EQ(e.canvasIdx, -1);
 }
@@ -345,22 +346,22 @@ TEST(TimelineEntry, FieldAssignment)
     e.nodeId = 42;
     e.timestamp = 1722500000;
     e.useDay = 15;
-    e.cursorPos = 100;
+    e.cursorPos = CtFileOffset{100};
     e.scrollPos = 250;
     e.actionDescription = "Type 'hello'";
     e.actionType = "INS";
-    e.regionOffset = 50;
+    e.regionOffset = CtFileOffset{50};
     e.regionLength = 5;
     e.canvasIdx = -1;
 
     EXPECT_EQ(e.nodeId, 42);
     EXPECT_EQ(e.timestamp, 1722500000);
     EXPECT_EQ(e.useDay, 15);
-    EXPECT_EQ(e.cursorPos, 100);
+    EXPECT_EQ(e.cursorPos.value, 100);
     EXPECT_EQ(e.scrollPos, 250);
     EXPECT_EQ(e.actionDescription, "Type 'hello'");
     EXPECT_EQ(e.actionType, "INS");
-    EXPECT_EQ(e.regionOffset, 50);
+    EXPECT_EQ(e.regionOffset.value, 50);
     EXPECT_EQ(e.regionLength, 5);
     EXPECT_EQ(e.canvasIdx, -1);
 }
@@ -371,12 +372,12 @@ TEST(TimelineEntry, FieldAssignment)
 // A document path in the temporary folder; its timeline file is removed before and after
 struct TimelineTmpDoc {
     explicit TimelineTmpDoc(const char* name)
-     : docPath{fs::path{g_get_tmp_dir()} / (std::string{name} + "_" + std::to_string(getpid()) + ".ctb")}
+     : docPath{fs::path{QDir::tempPath().toStdString()} / (std::string{name} + "_" + std::to_string(getpid()) + ".ctb")}
     {
         fs::remove(timelinePath());
     }
     ~TimelineTmpDoc() { fs::remove(timelinePath()); }
-    fs::path timelinePath() const { return CtTimelineStorage::get_timeline_file_path(docPath, CtDocType::SQLite); }
+    fs::path timelinePath() const { return CtTimelineStorage::get_timeline_file_path(docPath); }
     fs::path docPath;
 };
 
@@ -391,11 +392,11 @@ TEST(TimelineStorage, NodeNameAndPathRoundTrip)
     e.nodeName = "Medical";
     e.nodePath = "Health / Medical";
     {
-        auto storage = CtTimelineStorage::open(doc.docPath, CtDocType::SQLite);
+        auto storage = CtTimelineStorage::open(doc.docPath);
         ASSERT_TRUE(storage);
         storage->writeEntries({e});
     }
-    auto storage = CtTimelineStorage::open(doc.docPath, CtDocType::SQLite);
+    auto storage = CtTimelineStorage::open(doc.docPath);
     ASSERT_TRUE(storage);
     const auto entries = storage->readEntries();
     ASSERT_EQ(1u, entries.size());
@@ -421,7 +422,7 @@ TEST(TimelineStorage, FileWithoutNodeNamesGetsTheColumns)
             " VALUES(3, 500, 'Insert 4 chars', 'INS');", nullptr, nullptr, nullptr));
         sqlite3_close(pDb);
     }
-    auto storage = CtTimelineStorage::open(doc.docPath, CtDocType::SQLite);
+    auto storage = CtTimelineStorage::open(doc.docPath);
     ASSERT_TRUE(storage);
     auto entries = storage->readEntries();
     ASSERT_EQ(1u, entries.size());

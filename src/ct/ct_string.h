@@ -158,6 +158,8 @@ public:
 #undef CT_STRING_CMP
 
     friend std::ostream& operator<<(std::ostream& os, const CtString& s) { return os << s.raw(); }
+    // how the tests show it
+    friend void PrintTo(const CtString& s, std::ostream* pOs) { *pOs << '"' << s.raw() << '"'; }
 
 private:
     static size_t _res(const qsizetype i) { return i < 0 ? npos : static_cast<size_t>(i); }
@@ -176,6 +178,18 @@ struct CtFileOffset
     int value;
     friend bool operator==(const CtFileOffset a, const CtFileOffset b) { return a.value == b.value; }
 };
+
+// Properties of one character
+namespace CtChar {
+inline bool is_space(const char32_t c) { return QChar::isSpace(c); }
+inline bool is_alnum(const char32_t c) { return QChar::isLetterOrNumber(c); }
+inline bool is_alpha(const char32_t c) { return QChar::isLetter(c); }
+inline bool is_lower(const char32_t c) { return QChar::isLower(c); }
+inline bool is_upper(const char32_t c) { return QChar::isUpper(c); }
+inline char32_t to_lower(const char32_t c) { return QChar::toLower(c); }
+inline char32_t to_upper(const char32_t c) { return QChar::toUpper(c); }
+inline int digit_value(const char32_t c) { return QChar::digitValue(c); }
+} // namespace CtChar
 
 namespace CtOffset {
 

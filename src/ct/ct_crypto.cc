@@ -23,6 +23,9 @@
 
 #include "ct_crypto.h"
 
+#include <QCryptographicHash>
+#include <QMessageAuthenticationCode>
+#include <QPasswordDigestor>
 #include <cstring>
 #include <cstdint>
 #include <mutex>
@@ -30,7 +33,6 @@
 
 extern "C" {
 #include "Aes.h"
-#include "Sha256.h"
 }
 
 #ifdef _WIN32
@@ -44,7 +46,6 @@ namespace CtCrypto {
 
 namespace {
 
-constexpr size_t HMAC_BLOCK_BYTES = 64u; // SHA-256 compression block
 
 const Byte* as_bytes(const std::string& str)
 {
@@ -106,61 +107,6 @@ private:
     Byte* _pAligned{nullptr};
 };
 
-// HMAC with the key schedule computed once. PBKDF2 calls the mac millions of
-// times with the same key, so folding the ipad/opad blocks into a reusable
-// SHA-256 state removes two block compressions and three allocations per call.
-class HmacSha256Key
-{
-public:
-    explicit HmacSha256Key(const std::string& key)
-    {
-        std::string paddedKey = key.size() > HMAC_BLOCK_BYTES ? sha256(key) : key;
-        paddedKey.resize(HMAC_BLOCK_BYTES, '\0');
-
-        Byte innerPad[HMAC_BLOCK_BYTES];
-        Byte outerPad[HMAC_BLOCK_BYTES];
-        for (size_t i = 0; i < HMAC_BLOCK_BYTES; ++i) {
-            const Byte keyByte = static_cast<Byte>(paddedKey[i]);
-            innerPad[i] = static_cast<Byte>(keyByte ^ 0x36u);
-            outerPad[i] = static_cast<Byte>(keyByte ^ 0x5Cu);
-        }
-        wipe(paddedKey);
-
-        Sha256_Init(&_innerState);
-        Sha256_Update(&_innerState, innerPad, HMAC_BLOCK_BYTES);
-        Sha256_Init(&_outerState);
-        Sha256_Update(&_outerState, outerPad, HMAC_BLOCK_BYTES);
-
-        memset(innerPad, 0, sizeof(innerPad));
-        memset(outerPad, 0, sizeof(outerPad));
-    }
-    ~HmacSha256Key()
-    {
-        memset(&_innerState, 0, sizeof(_innerState));
-        memset(&_outerState, 0, sizeof(_outerState));
-    }
-
-    HmacSha256Key(const HmacSha256Key&) = delete;
-    HmacSha256Key& operator=(const HmacSha256Key&) = delete;
-
-    void mac_into(const Byte* pData, const size_t numBytes, Byte* pDigestOut) const
-    {
-        CSha256 sha = _innerState;
-        Sha256_Update(&sha, pData, numBytes);
-        Byte innerDigest[SHA256_BYTES];
-        Sha256_Final(&sha, innerDigest);
-
-        sha = _outerState;
-        Sha256_Update(&sha, innerDigest, SHA256_BYTES);
-        Sha256_Final(&sha, pDigestOut);
-        memset(innerDigest, 0, sizeof(innerDigest));
-    }
-
-private:
-    CSha256 _innerState;
-    CSha256 _outerState;
-};
-
 void append_uint32_be(std::string& rStr, const uint32_t value)
 {
     rStr.push_back(static_cast<char>((value >> 24) & 0xFF));
@@ -198,20 +144,14 @@ std::string mac_input(const CtEncryptedEnvelope& envelope)
 
 std::string sha256(const std::string& data)
 {
-    CSha256 sha;
-    Sha256_Init(&sha);
-    Sha256_Update(&sha, as_bytes(data), data.size());
-    std::string digest(SHA256_BYTES, '\0');
-    Sha256_Final(&sha, reinterpret_cast<Byte*>(&digest[0]));
-    return digest;
+    return QCryptographicHash::hash(QByteArray::fromRawData(data.data(), static_cast<qsizetype>(data.size())), QCryptographicHash::Sha256).toStdString();
 }
 
 std::string hmac_sha256(const std::string& key, const std::string& data)
 {
-    const HmacSha256Key hmacKey{key};
-    std::string digest(SHA256_BYTES, '\0');
-    hmacKey.mac_into(as_bytes(data), data.size(), reinterpret_cast<Byte*>(&digest[0]));
-    return digest;
+    return QMessageAuthenticationCode::hash(QByteArray::fromRawData(data.data(), static_cast<qsizetype>(data.size())),
+                                            QByteArray::fromRawData(key.data(), static_cast<qsizetype>(key.size())),
+                                            QCryptographicHash::Sha256).toStdString();
 }
 
 std::string pbkdf2_hmac_sha256(const std::string& password,
@@ -220,33 +160,13 @@ std::string pbkdf2_hmac_sha256(const std::string& password,
                                const size_t outLen)
 {
     if (0u == iterations or 0u == outLen) return std::string{};
-
-    const HmacSha256Key hmacKey{password};
-    std::string derived;
-    derived.reserve(outLen);
-
-    Byte blockU[SHA256_BYTES];
-    Byte blockT[SHA256_BYTES];
-    uint32_t blockIndex = 1u;
-    while (derived.size() < outLen) {
-        std::string saltAndIndex = salt;
-        append_uint32_be(saltAndIndex, blockIndex);
-        hmacKey.mac_into(as_bytes(saltAndIndex), saltAndIndex.size(), blockU);
-        memcpy(blockT, blockU, SHA256_BYTES);
-
-        for (unsigned iteration = 1u; iteration < iterations; ++iteration) {
-            // in place is safe: mac_into consumes its input before writing the digest
-            hmacKey.mac_into(blockU, SHA256_BYTES, blockU);
-            for (size_t i = 0; i < SHA256_BYTES; ++i) blockT[i] = static_cast<Byte>(blockT[i] ^ blockU[i]);
-        }
-        derived.append(reinterpret_cast<const char*>(blockT), SHA256_BYTES);
-        ++blockIndex;
-    }
-    memset(blockU, 0, sizeof(blockU));
-    memset(blockT, 0, sizeof(blockT));
-
-    derived.resize(outLen);
-    return derived;
+    QByteArray derived = QPasswordDigestor::deriveKeyPbkdf2(QCryptographicHash::Sha256,
+                                                            QByteArray::fromRawData(password.data(), static_cast<qsizetype>(password.size())),
+                                                            QByteArray::fromRawData(salt.data(), static_cast<qsizetype>(salt.size())),
+                                                            static_cast<int>(iterations), outLen);
+    const std::string ret = derived.toStdString();
+    derived.fill('\0');
+    return ret;
 }
 
 bool random_bytes(const size_t num, std::string& rOut)

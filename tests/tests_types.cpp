@@ -68,7 +68,7 @@ TEST(TestTypesGroup, ThreadSafeDEQueue_TwoThreadsHandshake)
         ASSERT_EQ(1, threadSafeDEQueue.pop_front());
         threadSafeDEQueue.push_back(2);
         while (true) {
-            g_usleep(1);
+            std::this_thread::sleep_for(std::chrono::microseconds(1));
             std::optional<int> peeked = threadSafeDEQueue.peek();
             if (not peeked.has_value() or 3 == peeked.value()) {
                 break;
@@ -80,7 +80,7 @@ TEST(TestTypesGroup, ThreadSafeDEQueue_TwoThreadsHandshake)
         ASSERT_TRUE(threadSafeDEQueue.empty());
         threadSafeDEQueue.push_back(1);
         while (true) {
-            g_usleep(1);
+            std::this_thread::sleep_for(std::chrono::microseconds(1));
             std::optional<int> peeked = threadSafeDEQueue.peek();
             if (not peeked.has_value() or 2 == peeked.value()) {
                 break;
@@ -100,7 +100,7 @@ TEST(TestTypesGroup, ThreadSafeDEQueue_TwoThreadsPushOneThreadPop)
     ThreadSafeDEQueue<int,500> threadSafeDEQueue;
     auto f_push = [&threadSafeDEQueue](){
         for (int i = 0; i < 100; ++i) {
-            g_usleep(1);
+            std::this_thread::sleep_for(std::chrono::microseconds(1));
             threadSafeDEQueue.push_back(i);
         }
     };
@@ -240,11 +240,11 @@ TEST(TestTypesGroup, CtStockIcon)
 namespace {
 
 struct NavHistory {
-    std::deque<gint64> visited;
+    std::deque<int64_t> visited;
     size_t idx{0};
     bool navigating{false};
 
-    void visit(gint64 nodeId) {
+    void visit(int64_t nodeId) {
         if (navigating) return;
         if (!visited.empty() && idx < visited.size()) {
             size_t last_index = visited.size() - 1;
@@ -278,7 +278,7 @@ struct NavHistory {
         return true;
     }
 
-    gint64 current() const { return visited[idx]; }
+    int64_t current() const { return visited[idx]; }
 };
 
 } // anonymous namespace

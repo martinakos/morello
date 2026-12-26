@@ -27,6 +27,6 @@
 TEST(EncodingGroup, ustring_format)
 {
     // on win32 this could throw an exception due to locale
-    Glib::ustring str = "привет こんにちは";
-    ASSERT_STREQ(str.c_str(), fmt::format("{}", str.raw()).c_str());
+    CtString str = "привет こんにちは";
+    ASSERT_STREQ(str.c_str(), ct_format("{}", str.raw()).c_str());
 }

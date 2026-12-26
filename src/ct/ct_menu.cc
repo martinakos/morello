@@ -28,16 +28,16 @@
 #include "ct_storage_xml.h"
 #include "ct_logging.h"
 
-static xmlpp::Attribute* get_attribute(xmlpp::Node* pNode, char const* name)
+static CtXmlAttribute* get_attribute(CtXmlNode* pNode, char const* name)
 {
-    xmlpp::Element* pElement = static_cast<xmlpp::Element*>(pNode);
+    CtXmlElement* pElement = static_cast<CtXmlElement*>(pNode);
     return pElement->get_attribute(name);
 }
 
 CtMenuAction::CtMenuAction()
  : run_action(nullptr)
- , signal_set_sensitive(std::make_shared<sigc::signal<void, bool>>())
- , signal_set_visible(std::make_shared<sigc::signal<void, bool>>())
+ , signal_set_sensitive(std::make_shared<CtSignal<void(bool)>>())
+ , signal_set_visible(std::make_shared<CtSignal<void(bool)>>())
 {}
 
 static void on_menu_activate(void* /*pObject*/, CtMenuAction* pAction)
@@ -159,14 +159,14 @@ Gtk::MenuBar* CtMenu::build_menubar()
     return pMenuBar;
 }
 
-Gtk::Menu* CtMenu::build_bookmarks_menu(std::list<std::tuple<gint64, Glib::ustring, const char*>>& bookmarks,
-                                        sigc::slot<void, gint64>& bookmark_action,
+Gtk::Menu* CtMenu::build_bookmarks_menu(std::list<std::tuple<int64_t, CtString, const char*>>& bookmarks,
+                                        sigc::slot<void, int64_t>& bookmark_action,
                                         const bool isTopMenu)
 {
     Gtk::Menu* pMenu = Gtk::manage(new Gtk::Menu{});
     if (isTopMenu) {
         // disconnect signals connected to prev submenu
-        for (sigc::connection& sigc_conn : _curr_bookm_submenu_sigc_conn) {
+        for (CtConnection& sigc_conn : _curr_bookm_submenu_sigc_conn) {
             sigc_conn.disconnect();
         }
         _curr_bookm_submenu_sigc_conn.clear();
@@ -177,8 +177,8 @@ Gtk::Menu* CtMenu::build_bookmarks_menu(std::list<std::tuple<gint64, Glib::ustri
     _add_menu_item(pMenu, find_action("handle_bookmarks"));
     _add_menu_separator(pMenu);
     for (const auto& bookmark : bookmarks) {
-        const gint64& node_id = std::get<0>(bookmark);
-        const Glib::ustring& node_name = std::get<1>(bookmark);
+        const int64_t& node_id = std::get<0>(bookmark);
+        const CtString& node_name = std::get<1>(bookmark);
         const char* node_icon = std::get<2>(bookmark);
         Gtk::MenuItem* pMenuItem = _add_menu_item_full(pMenu,
                                                        node_name.c_str(),
@@ -256,7 +256,7 @@ Gtk::Menu* CtMenu::get_popup_menu(POPUP_MENU_TYPE popupMenuType)
                 popupMenuType == POPUP_MENU_TYPE::Anchor ? "Anchor" :
                 popupMenuType == POPUP_MENU_TYPE::Latex  ? "Latex"  : "EmbFile";
             pMenu->signal_deactivate().connect([typeName]{
-                spdlog::debug("popup_deactivate {}", typeName);
+                ctlog::debug("popup_deactivate {}", typeName);
             });
         }
         _popupMenus[popupMenuType] = pMenu;
@@ -304,7 +304,7 @@ void CtMenu::build_popup_menu_table_cell(Gtk::Menu* pMenu,
 
 void CtMenu::_walk_menu_xml(Gtk::MenuShell* pMenuShell, const char* document, const char* xpath)
 {
-    xmlpp::DomParser parser;
+    CtXmlParser parser;
     if (not CtXmlHelper::safe_parse_memory(parser, document)) {
         return;
     }
@@ -316,16 +316,16 @@ void CtMenu::_walk_menu_xml(Gtk::MenuShell* pMenuShell, const char* document, co
     }
 }
 
-void CtMenu::_walk_menu_xml(Gtk::MenuShell* pMenuShell, xmlpp::Node* pNode)
+void CtMenu::_walk_menu_xml(Gtk::MenuShell* pMenuShell, CtXmlNode* pNode)
 {
-    for (xmlpp::Node* pNodeIter = pNode; pNodeIter; pNodeIter = pNodeIter->get_next_sibling()) {
+    for (CtXmlNode* pNodeIter = pNode; pNodeIter; pNodeIter = pNodeIter->get_next_sibling()) {
         if (pNodeIter->get_name() == "menubar" || pNodeIter->get_name() == "popup") {
             _walk_menu_xml(pMenuShell, pNodeIter->get_first_child());
         }
         else if (pNodeIter->get_name() == "menu") {
-            if (xmlpp::Attribute* pAttrName = get_attribute(pNodeIter, "_name")) // menu name which need to be translated
+            if (CtXmlAttribute* pAttrName = get_attribute(pNodeIter, "_name")) // menu name which need to be translated
             {
-                xmlpp::Attribute* pAttrImage = get_attribute(pNodeIter, "image");
+                CtXmlAttribute* pAttrImage = get_attribute(pNodeIter, "image");
                 Gtk::Menu* pSubmenu = _add_menu_submenu(pMenuShell, pAttrName->get_value().c_str(), _(pAttrName->get_value().c_str()), pAttrImage->get_value().c_str());
                 _walk_menu_xml(pSubmenu, pNodeIter->get_first_child());
             }
@@ -371,7 +371,7 @@ Gtk::Menu* CtMenu::_add_menu_submenu(Gtk::MenuShell* pMenuShell, const char* id,
 
 Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
                                       CtMenuAction* pAction,
-                                      std::list<sigc::connection>* pListConnections/*= nullptr*/)
+                                      std::list<CtConnection>* pListConnections/*= nullptr*/)
 {
     std::string shortcut = pAction->get_shortcut(_pCtConfig);
     Gtk::MenuItem* pMenuItem = _add_menu_item_full(pMenuShell,
@@ -380,7 +380,7 @@ Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
                                                    shortcut.c_str(),
                                                    _pAccelGroup,
                                                    _pCtConfig->menusTooltips ? pAction->desc.c_str() : nullptr,
-                                                   (gpointer)pAction,
+                                                   (void*)pAction,
                                                    pAction->signal_set_sensitive.get(),
                                                    pAction->signal_set_visible.get(),
                                                    pListConnections);
@@ -395,10 +395,10 @@ Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
                                                      const char* shortcut,
                                                      Glib::RefPtr<Gtk::AccelGroup> accelGroup,
                                                      const char* desc,
-                                                     gpointer action_data,
-                                                     sigc::signal<void, bool>* signal_set_sensitive,
-                                                     sigc::signal<void, bool>* signal_set_visible,
-                                                     std::list<sigc::connection>* pListConnections/*= nullptr*/,
+                                                     void* action_data,
+                                                     CtSignal<void(bool)>* signal_set_sensitive,
+                                                     CtSignal<void(bool)>* signal_set_visible,
+                                                     std::list<CtConnection>* pListConnections/*= nullptr*/,
                                                      const bool use_underline/*= true*/)
 {
     Gtk::MenuItem* pMenuItem = Gtk::manage(new Gtk::MenuItem{});
@@ -418,7 +418,7 @@ Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
     _add_menu_item_image_or_label(pMenuItem, image, pLabel);
 
     if (signal_set_sensitive) {
-        sigc::connection conn = signal_set_sensitive->connect(
+        CtConnection conn = signal_set_sensitive->connect(
             sigc::bind<0>(
                 sigc::ptr_fun(&gtk_widget_set_sensitive),
                 GTK_WIDGET(pMenuItem->gobj())));
@@ -427,7 +427,7 @@ Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
         }
     }
     if (signal_set_visible) {
-        sigc::connection conn = signal_set_visible->connect(
+        CtConnection conn = signal_set_visible->connect(
             sigc::bind<0>(
                 sigc::ptr_fun(&gtk_widget_set_visible),
                 GTK_WIDGET(pMenuItem->gobj())));
@@ -448,7 +448,7 @@ Gtk::MenuItem* CtMenu::_add_menu_item(Gtk::MenuShell* pMenuShell,
 
 void CtMenu::_add_move_to_parent_menu_item(Gtk::MenuShell* pMenuShell, const std::string& nodeName)
 {
-    Glib::ustring label = _("Move to ") + Glib::ustring{nodeName};
+    CtString label = _("Move to ") + CtString{nodeName};
     bool sensitive = false;
     if (_pCtMainWin->has_tree_store()) {
         CtTreeIter target_iter = _pCtMainWin->get_tree_store().get_node_from_node_name(nodeName);
@@ -468,7 +468,7 @@ void CtMenu::_add_move_to_parent_menu_item(Gtk::MenuShell* pMenuShell, const std
                                                     nullptr);
     pMenuItem->set_sensitive(sensitive);
     if (sensitive) {
-        Glib::ustring targetName = nodeName;
+        CtString targetName = nodeName;
         pMenuItem->signal_activate().connect([this, targetName](){
             _pCtMainWin->get_ct_actions()->move_to_parent(targetName);
         });
@@ -513,10 +513,10 @@ void CtMenu::_add_move_to_parent_menu_item(Gtk::MenuShell* pMenuShell, const std
             }
             return 0;
         };
-        static std::list<sigc::connection>* static_map_connectons = new std::list<sigc::connection>();
+        static std::list<CtConnection>* static_map_connectons = new std::list<CtConnection>();
         if (static_map_connectons != nullptr) { // if null then the fix was applied
             static_map_connectons->push_back(pMenuItem->signal_map().connect([f_calculate_image_shift, pMenuItem]{
-                spdlog::debug("shift images in MenuBar/context menu");
+                ctlog::debug("shift images in MenuBar/context menu");
                 const int shift = f_calculate_image_shift(pMenuItem);
                 if (shift != 0) {
                     auto provider = Gtk::CssProvider::create();

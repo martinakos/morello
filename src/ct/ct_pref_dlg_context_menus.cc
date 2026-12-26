@@ -28,9 +28,9 @@ Gtk::Widget* CtPrefDlg::build_tab_context_menus()
 {
     struct PopupIdLabel {
         std::string id;
-        Glib::ustring label;
+        CtString label;
         std::string CtConfig::* configMember;
-        const gchar* defaultValue;
+        const char* defaultValue;
     };
     static const std::vector<PopupIdLabel> popupMenus = {
         {"Node",     _("Node"),          &CtConfig::popupNodeUiList,     CtConst::POPUP_NODE_DEFAULT},

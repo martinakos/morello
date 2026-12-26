@@ -166,7 +166,7 @@ TEST(MenuConfigGroup, AllDefaultConfigsProduceValidXml)
 {
     auto testConfig = [](const char* configStr) {
         std::string xml = "<popup>" + CtMenu::generate_menu_xml(configStr) + "</popup>";
-        xmlpp::DomParser parser;
+        CtXmlParser parser;
         EXPECT_TRUE(CtXmlHelper::safe_parse_memory(parser, xml.c_str()))
             << "Failed to parse XML from config: " << configStr;
     };
@@ -273,7 +273,7 @@ TEST(MenuConfigGroup, NestedSubmenuRemovalFromInner)
 TEST(MenuConfigGroup, MoveToParentGeneratesValidXml)
 {
     std::string xml = "<popup>" + CtMenu::generate_menu_xml("act_undo,move_to_parent:Archive,act_redo") + "</popup>";
-    xmlpp::DomParser parser;
+    CtXmlParser parser;
     EXPECT_TRUE(CtXmlHelper::safe_parse_memory(parser, xml.c_str()));
     EXPECT_NE(std::string::npos, xml.find("<menuitem action='move_to_parent:Archive'/>"));
 }

@@ -48,24 +48,24 @@ public:
     GtkSourceView* gobj() { return _pGtkSourceView; }
     Gtk::TextView& mm() { return *_pTextView; }
     const Gtk::TextView& mm() const { return *_pTextView; }
-    Glib::RefPtr<Gtk::TextBuffer> get_buffer() { return _pTextView->get_buffer(); }
-    Glib::RefPtr<const Gtk::TextBuffer> get_buffer() const { return _pTextView->get_buffer(); }
+    CtTextBufferPtr get_buffer() { return _pTextView->get_buffer(); }
+    CtTextBufferPtr get_buffer() const { return _pTextView->get_buffer(); }
 
     void setup_for_syntax(const std::string& syntaxHighlighting); // pygtk: sourceview_set_properties
     void set_pixels_inside_wrap(int space_around_lines, int relative_wrapped_space);
     void set_selection_at_offset_n_delta(const int offset,
                                          const int delta,
-                                         Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Glib::RefPtr<Gtk::TextBuffer>{});
+                                         CtTextBufferPtr pTextBuffer = CtTextBufferPtr{});
     int expand_collapsed_anchors(const int offset,
                                  const int delta,
-                                 Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Glib::RefPtr<Gtk::TextBuffer>{});
-    void list_change_level(Gtk::TextIter iter_insert, const CtListInfo& list_info, bool level_increase);
-    void replace_text(const Glib::ustring& text, int start_offset, int end_offset);
+                                 CtTextBufferPtr pTextBuffer = CtTextBufferPtr{});
+    void list_change_level(CtTextIter iter_insert, const CtListInfo& list_info, bool level_increase);
+    void replace_text(const CtString& text, int start_offset, int end_offset);
 
     void for_event_after_double_click_button12(GdkEvent* event);
     void for_event_after_triple_click_button12(GdkEvent* event);
     void for_event_after_button_press(GdkEvent* event);
-    void for_event_after_key_press(GdkEvent* event, const Glib::ustring& syntaxHighlighting);
+    void for_event_after_key_press(GdkEvent* event, const CtString& syntaxHighlighting);
 
     void cursor_and_tooltips_handler(int x, int y);
     void cursor_and_tooltips_reset();
@@ -73,14 +73,14 @@ public:
     void set_spell_check(bool allow_on);
     void synch_spell_check_change_from_gspell_right_click_menu();
 
-    void set_buffer(const Glib::RefPtr<Gtk::TextBuffer>& buffer);
+    void set_buffer(const CtTextBufferPtr& buffer);
     CtColEditState column_edit_get_state() const {
         return _columnEdit.get_state();
     }
-    Glib::ustring column_edit_copy() const {
+    CtString column_edit_copy() const {
         return _columnEdit.copy();
     }
-    Glib::ustring column_edit_cut() {
+    CtString column_edit_cut() {
         return _columnEdit.cut();
     }
     void column_edit_paste(const std::string& column_txt) {
@@ -89,10 +89,10 @@ public:
     void column_edit_selection_update() {
         _columnEdit.selection_update();
     }
-    void column_edit_text_inserted(const Gtk::TextIter& pos, const Glib::ustring& text) {
+    void column_edit_text_inserted(const CtTextIter& pos, const CtString& text) {
         _columnEdit.text_inserted(pos, text);
     }
-    void column_edit_text_removed(const Gtk::TextIter& range_start, const Gtk::TextIter& range_end) {
+    void column_edit_text_removed(const CtTextIter& range_start, const CtTextIter& range_end) {
         _columnEdit.text_removed(range_start, range_end);
     }
     bool column_edit_get_ctrl_down() {
@@ -104,27 +104,27 @@ public:
     bool column_edit_get_own_insert_delete_active() {
         return _columnEdit.get_own_insert_delete_active();
     }
-    guint64 get_todo_rotate_time() { return _todoRotateTime; }
+    uint64_t get_todo_rotate_time() { return _todoRotateTime; }
     std::string get_syntax_highlighting() { return _syntaxHighlighting; }
 
 private:
-    bool          _apply_tag_try_link(Gtk::TextIter iter_end, int offset_cursor);
-    Glib::ustring _get_former_line_indentation(Gtk::TextIter iter_start);
-    void          _special_char_replace(gunichar special_char, Gtk::TextIter iter_start, Gtk::TextIter iter_insert);
+    bool          _apply_tag_try_link(CtTextIter iter_end, int offset_cursor);
+    CtString _get_former_line_indentation(CtTextIter iter_start);
+    void          _special_char_replace(char32_t special_char, CtTextIter iter_start, CtTextIter iter_insert);
     /// Replace the char between iter_start and iter_end with another one
-    void          _special_char_replace(Glib::ustring special_char, Gtk::TextIter iter_start, Gtk::TextIter iter_end);
+    void          _special_char_replace(CtString special_char, CtTextIter iter_start, CtTextIter iter_end);
     void          _set_highlight_current_line_enabled(const bool enabled);
 #ifdef HAVE_LIBSPELLING
     void          _libspelling_rebuild_adapter(GtkTextBuffer* pGtkTextBuffer);
 #endif
 
-    bool _on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, guint time);
+    bool _on_drag_drop(const Glib::RefPtr<Gdk::DragContext>& context, int, int, unsigned time);
     void _on_drag_data_received(const Glib::RefPtr<Gdk::DragContext>& context,
                                 int x,
                                 int y,
                                 const Gtk::SelectionData& selection_data,
-                                guint info,
-                                guint time);
+                                unsigned info,
+                                unsigned time);
     void _on_drag_begin(const Glib::RefPtr<Gdk::DragContext>& context);
     void _on_drag_end(const Glib::RefPtr<Gdk::DragContext>& context);
 
@@ -159,6 +159,6 @@ private:
     GtkSourceView* const _pGtkSourceView;
     Gtk::TextView* _pTextView;
     CtColumnEdit _columnEdit;
-    guint32      _todoRotateTime{0};
+    uint32_t      _todoRotateTime{0};
     std::string  _syntaxHighlighting;
 };

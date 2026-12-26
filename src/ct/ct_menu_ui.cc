@@ -97,7 +97,7 @@ std::vector<std::string> CtMenu::_get_ui_str_toolbars()
             const auto retPair = toolbarSet.insert(element);
             // only the separator can be inserted multiple times
             if (retPair.second or CtConst::TAG_SEPARATOR == element) toolbar_accumulator.push_back(retPair.first);
-            else spdlog::debug("?? {} skipped dupl {}", __FUNCTION__, element);
+            else ctlog::debug("?? {} skipped dupl {}", __FUNCTION__, element);
         }
         else if (not toolbar_accumulator.empty()) {
             toolbarUIstr.push_back(f_generate_ui(toolbarUIstr.size(), toolbar_accumulator));

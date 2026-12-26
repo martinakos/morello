@@ -22,15 +22,14 @@
  */
 
 #include "ct_widget_commands.h"
-#include "ct_command_bridge.h"
 #include "ct_logging.h"
-#include <glibmm/base64.h>
+#include "ct_base.h"
 
 // InsertWidgetDeltaCommand implementation
 
 InsertWidgetDeltaCommand::InsertWidgetDeltaCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int charOffset,
     const CtWidgetDesc& widgetDesc,
     const std::string& description,
@@ -39,6 +38,7 @@ InsertWidgetDeltaCommand::InsertWidgetDeltaCommand(
     : _docModel(std::move(docModel))
     , _nodeId(nodeId)
     , _charOffset(charOffset)
+    , _recorded(*_docModel, _nodeId, _charOffset)
     , _widgetDesc(widgetDesc)
     , _description(description)
     , _oldCursorPos(oldCursorPos)
@@ -49,7 +49,8 @@ InsertWidgetDeltaCommand::InsertWidgetDeltaCommand(
 void InsertWidgetDeltaCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
-    if (!node) { spdlog::error("InsertWidgetDeltaCommand: node {} not found", _nodeId); return; }
+    if (!node) { ctlog::error("InsertWidgetDeltaCommand: node {} not found", _nodeId); return; }
+    _recorded.capture(node->getContent(), _charOffset);
     node->getContent().insertWidget(_charOffset, _widgetDesc);
     _docModel->notifyNodeChanged(_nodeId);
 }
@@ -57,7 +58,7 @@ void InsertWidgetDeltaCommand::execute()
 void InsertWidgetDeltaCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
-    if (!node) { spdlog::error("InsertWidgetDeltaCommand::undo: node {} not found", _nodeId); return; }
+    if (!node) { ctlog::error("InsertWidgetDeltaCommand::undo: node {} not found", _nodeId); return; }
     node->getContent().removeWidget(_charOffset);
     _docModel->notifyNodeChanged(_nodeId);
 }
@@ -76,7 +77,7 @@ std::string InsertWidgetDeltaCommand::getDescription() const
 
 ModifyWidgetDeltaCommand::ModifyWidgetDeltaCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int charOffset,
     const CtWidgetDesc& oldWidgetDesc,
     const CtWidgetDesc& newWidgetDesc,
@@ -86,6 +87,7 @@ ModifyWidgetDeltaCommand::ModifyWidgetDeltaCommand(
     : _docModel(std::move(docModel))
     , _nodeId(nodeId)
     , _charOffset(charOffset)
+    , _recorded(*_docModel, _nodeId, _charOffset)
     , _oldWidgetDesc(oldWidgetDesc)
     , _newWidgetDesc(newWidgetDesc)
     , _description(description)
@@ -97,7 +99,8 @@ ModifyWidgetDeltaCommand::ModifyWidgetDeltaCommand(
 void ModifyWidgetDeltaCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
-    if (!node) { spdlog::error("ModifyWidgetDeltaCommand: node {} not found", _nodeId); return; }
+    if (!node) { ctlog::error("ModifyWidgetDeltaCommand: node {} not found", _nodeId); return; }
+    _recorded.capture(node->getContent(), _charOffset);
     node->getContent().replaceWidget(_charOffset, _newWidgetDesc);
     _docModel->notifyNodeChanged(_nodeId);
 }
@@ -105,7 +108,7 @@ void ModifyWidgetDeltaCommand::execute()
 void ModifyWidgetDeltaCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
-    if (!node) { spdlog::error("ModifyWidgetDeltaCommand::undo: node {} not found", _nodeId); return; }
+    if (!node) { ctlog::error("ModifyWidgetDeltaCommand::undo: node {} not found", _nodeId); return; }
     node->getContent().replaceWidget(_charOffset, _oldWidgetDesc);
     _docModel->notifyNodeChanged(_nodeId);
 }
@@ -120,67 +123,12 @@ std::string ModifyWidgetDeltaCommand::getDescription() const
     return "[" + std::to_string(_nodeId) + "] " + _description;
 }
 
-// EditTableCellCommand implementation
-
-EditTableCellCommand::EditTableCellCommand(
-    std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
-    int widgetCharOffset,
-    size_t row,
-    size_t col,
-    const Glib::ustring& oldText,
-    const Glib::ustring& newText,
-    int oldCursorPos,
-    int newCursorPos)
-    : _docModel(std::move(docModel))
-    , _nodeId(nodeId)
-    , _widgetCharOffset(widgetCharOffset)
-    , _row(row)
-    , _col(col)
-    , _oldText(oldText)
-    , _newText(newText)
-    , _oldCursorPos(oldCursorPos)
-    , _newCursorPos(newCursorPos)
-{
-}
-
-void EditTableCellCommand::_applyText(const Glib::ustring& text, gint64 ts)
-{
-    auto node = _docModel->getNodeById(_nodeId);
-    if (!node) return;
-    node->getContent().setWidgetTableCell(_widgetCharOffset, _row, _col, text);
-    node->getContent().setWidgetTsLastSave(_widgetCharOffset, ts);
-    _docModel->notifyNodeChanged(_nodeId);
-}
-
-void EditTableCellCommand::execute()
-{
-    auto node = _docModel->getNodeById(_nodeId);
-    if (node) _oldTsLastSave = node->getContent().getWidgetDescAt(_widgetCharOffset).getTsLastSave();
-    _applyText(_newText, _newTsLastSave);
-}
-
-void EditTableCellCommand::undo()
-{
-    _applyText(_oldText, _oldTsLastSave);
-}
-
-void EditTableCellCommand::redo()
-{
-    _applyText(_newText, _newTsLastSave);
-}
-
-std::string EditTableCellCommand::getDescription() const
-{
-    return "[" + std::to_string(_nodeId) + "] Edit table cell";
-}
-
 // EditRichCellCommand implementation
 
 EditRichCellCommand::EditRichCellCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    CtCommandBridge* bridge,
-    gint64 nodeId,
+    CtRichCellView* pView,
+    int64_t nodeId,
     int widgetCharOffset,
     size_t row,
     size_t col,
@@ -190,9 +138,10 @@ EditRichCellCommand::EditRichCellCommand(
     int newCursorPos,
     std::string description)
     : _docModel(std::move(docModel))
-    , _bridge(bridge)
+    , _pView(pView)
     , _nodeId(nodeId)
     , _widgetCharOffset(widgetCharOffset)
+    , _recorded(*_docModel, _nodeId, _widgetCharOffset)
     , _row(row)
     , _col(col)
     , _oldContent(oldContent)
@@ -203,11 +152,11 @@ EditRichCellCommand::EditRichCellCommand(
 {
 }
 
-void EditRichCellCommand::_applyContent(const CtCellContent& content, gint64 ts)
+void EditRichCellCommand::_applyContent(const CtCellContent& content, int64_t ts)
 {
-    if (_bridge) {
-        _bridge->applyRichCellInPlace(_nodeId, _widgetCharOffset, _row, _col, content);
-        _bridge->setLiveWidgetTsLastSave(_nodeId, _widgetCharOffset, ts);
+    if (_pView) {
+        _pView->applyRichCellInPlace(_nodeId, _widgetCharOffset, _row, _col, content);
+        _pView->setLiveWidgetTsLastSave(_nodeId, _widgetCharOffset, ts);
     }
     else {
         auto node = _docModel->getNodeById(_nodeId);
@@ -222,7 +171,10 @@ void EditRichCellCommand::_applyContent(const CtCellContent& content, gint64 ts)
 void EditRichCellCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
-    if (node) _oldTsLastSave = node->getContent().getWidgetDescAt(_widgetCharOffset).getTsLastSave();
+    if (node) {
+        _oldTsLastSave = node->getContent().getWidgetDescAt(_widgetCharOffset).getTsLastSave();
+        _recorded.capture(node->getContent(), _widgetCharOffset);
+    }
     _applyContent(_newContent, _newTsLastSave);
 }
 
@@ -237,8 +189,8 @@ std::string EditRichCellCommand::getDescription() const
 
     // Match the descriptions produced by TextEditCommand
     std::string description = "[" + std::to_string(_nodeId) + "] ";
-    Glib::ustring oldText = _oldContent.getPlainText();
-    Glib::ustring newText = _newContent.getPlainText();
+    CtString oldText = _oldContent.getPlainText();
+    CtString newText = _newContent.getPlainText();
 
     if (newText.length() > oldText.length()) {
         size_t addedLen = newText.length() - oldText.length();
@@ -247,13 +199,13 @@ std::string EditRichCellCommand::getDescription() const
                oldText[diffPos] == newText[diffPos]) {
             diffPos++;
         }
-        Glib::ustring addedText = newText.substr(diffPos, addedLen);
+        CtString addedText = newText.substr(diffPos, addedLen);
         if (addedText == "\n") {
             description += "Type newline";
-        } else if (addedText.find('\n') != Glib::ustring::npos) {
+        } else if (addedText.find('\n') != CtString::npos) {
             description += "Type text with newlines";
         } else {
-            Glib::ustring displayText = addedText;
+            CtString displayText = addedText;
             if (displayText.length() > 1 && displayText[displayText.length() - 1] == ' ') {
                 if (displayText.length() < 2 || displayText[displayText.length() - 2] != ' ') {
                     displayText = displayText.substr(0, displayText.length() - 1);
@@ -275,90 +227,24 @@ std::string EditRichCellCommand::getDescription() const
     return description;
 }
 
-// EditCodeboxContentCommand implementation
-
-EditCodeboxContentCommand::EditCodeboxContentCommand(
-    std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
-    int widgetCharOffset,
-    const std::string& oldContent,
-    const std::string& newContent,
-    int oldCursorPos,
-    int newCursorPos)
-    : _docModel(std::move(docModel))
-    , _nodeId(nodeId)
-    , _widgetCharOffset(widgetCharOffset)
-    , _oldContent(oldContent)
-    , _newContent(newContent)
-    , _oldCursorPos(oldCursorPos)
-    , _newCursorPos(newCursorPos)
-{
-}
-
-void EditCodeboxContentCommand::_applyContent(const std::string& content, gint64 ts)
-{
-    auto node = _docModel->getNodeById(_nodeId);
-    if (!node) return;
-    node->getContent().setWidgetContentData(_widgetCharOffset, content);
-    node->getContent().setWidgetTsLastSave(_widgetCharOffset, ts);
-    _docModel->notifyNodeChanged(_nodeId);
-}
-
-void EditCodeboxContentCommand::execute()
-{
-    auto node = _docModel->getNodeById(_nodeId);
-    if (node) _oldTsLastSave = node->getContent().getWidgetDescAt(_widgetCharOffset).getTsLastSave();
-    _applyContent(_newContent, _newTsLastSave);
-}
-
-void EditCodeboxContentCommand::undo()
-{
-    _applyContent(_oldContent, _oldTsLastSave);
-}
-
-void EditCodeboxContentCommand::redo()
-{
-    _applyContent(_newContent, _newTsLastSave);
-}
-
-std::string EditCodeboxContentCommand::getDescription() const
-{
-    return "[" + std::to_string(_nodeId) + "] Edit codebox";
-}
-
-std::string EditTableCellCommand::serializeDelta() const
-{
-    std::string oldB64 = Glib::Base64::encode(_oldText);
-    std::string newB64 = Glib::Base64::encode(_newText);
-    return "TCel|" + std::to_string(_widgetCharOffset) + "|" + std::to_string(_row)
-         + "|" + std::to_string(_col) + "|" + oldB64 + "|" + newB64;
-}
-
-std::string EditCodeboxContentCommand::serializeDelta() const
-{
-    std::string oldB64 = Glib::Base64::encode(_oldContent);
-    std::string newB64 = Glib::Base64::encode(_newContent);
-    return "CBed|" + std::to_string(_widgetCharOffset) + "|" + oldB64 + "|" + newB64;
-}
-
 std::string InsertWidgetDeltaCommand::serializeDelta() const
 {
     std::string widgetXml = _widgetDesc.toXml(_charOffset).raw();
-    return "WIns|" + std::to_string(_charOffset) + "|" + Glib::Base64::encode(widgetXml);
+    return "WIns|" + _recorded.str() + "|" + CtBase64::encode(widgetXml);
 }
 
 std::string ModifyWidgetDeltaCommand::serializeDelta() const
 {
     std::string oldXml = _oldWidgetDesc.toXml(_charOffset).raw();
     std::string newXml = _newWidgetDesc.toXml(_charOffset).raw();
-    return "WMod|" + std::to_string(_charOffset) + "|" + Glib::Base64::encode(oldXml) + "|" + Glib::Base64::encode(newXml);
+    return "WMod|" + _recorded.str() + "|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
 }
 
 std::string EditRichCellCommand::serializeDelta() const
 {
     std::string oldXml = _oldContent.toXml().raw();
     std::string newXml = _newContent.toXml().raw();
-    return "RCel|" + std::to_string(_widgetCharOffset) + "|" + std::to_string(_row)
-         + "|" + std::to_string(_col) + "|" + Glib::Base64::encode(oldXml) + "|" + Glib::Base64::encode(newXml);
+    return "RCel|" + _recorded.str() + "|" + std::to_string(_row)
+         + "|" + std::to_string(_col) + "|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
 }
 

@@ -91,9 +91,9 @@ CtPrefDlg::CtPrefDlg(CtMainWin* parent)
     (void)CtMiscUtil::dialog_add_button(this, _("OK"), (Gtk::ResponseType)1, "ct_close");
 }
 
-Gtk::Frame* CtPrefDlg::new_managed_frame_with_align(const Glib::ustring& frameLabel, Gtk::Widget* pFrameChild)
+Gtk::Frame* CtPrefDlg::new_managed_frame_with_align(const CtString& frameLabel, Gtk::Widget* pFrameChild)
 {
-    auto pFrame = Gtk::manage(new Gtk::Frame{Glib::ustring{"<b>"}+frameLabel+"</b>"});
+    auto pFrame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+frameLabel+"</b>"});
     dynamic_cast<Gtk::Label*>(pFrame->get_label_widget())->set_use_markup(true);
     CtMiscUtil::set_widget_margins(*pFrameChild, 3, 6, 6, 6);
     pFrame->set_shadow_type(Gtk::SHADOW_NONE);
@@ -334,7 +334,7 @@ Gtk::Widget* CtPrefDlg::build_tab_interface()
         apply_for_each_window([](CtMainWin* win) {
             win->update_theme();
             win->window_header_update();
-            win->get_tree_store().update_nodes_icon(Gtk::TreeModel::iterator{}, false);
+            win->get_tree_store().update_nodes_icon(CtTreeRowIter{}, false);
         });
     };
     fontbutton_tree->signal_font_set().connect(f_on_font_tree_set);
@@ -486,7 +486,7 @@ Gtk::Widget* CtPrefDlg::build_tab_timeline()
     auto hbox_highlight_color = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL, 4});
     auto label_highlight_color = Gtk::manage(new Gtk::Label{_("Highlight Color")});
     label_highlight_color->set_margin_start(2);
-    auto colorbutton_highlight = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA(_pConfig->timelineHighlightColor)});
+    auto colorbutton_highlight = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->timelineHighlightColor)});
     colorbutton_highlight->set_tooltip_text(_("Color of the area highlighted while a timeline entry is replayed."));
     hbox_replay_cycles->pack_start(*label_replay_cycles, false, false);
     hbox_replay_cycles->pack_start(*spinbutton_replay, false, false);
@@ -604,13 +604,13 @@ Gtk::Widget* CtPrefDlg::build_tab_links()
     grid_links_colors->set_row_homogeneous(true);
 
     auto label_col_link_webs = Gtk::manage(new Gtk::Label{_("To WebSite")});
-    auto colorbutton_col_link_webs = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA(_pConfig->colLinkWebs)});
+    auto colorbutton_col_link_webs = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkWebs)});
     auto label_col_link_node = Gtk::manage(new Gtk::Label{_("To Node")});
-    auto colorbutton_col_link_node = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA(_pConfig->colLinkNode)});
+    auto colorbutton_col_link_node = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkNode)});
     auto label_col_link_file = Gtk::manage(new Gtk::Label{_("To File")});
-    auto colorbutton_col_link_file = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA(_pConfig->colLinkFile)});
+    auto colorbutton_col_link_file = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkFile)});
     auto label_col_link_fold = Gtk::manage(new Gtk::Label{_("To Folder")});
-    auto colorbutton_col_link_fold = Gtk::manage(new Gtk::ColorButton{Gdk::RGBA(_pConfig->colLinkFold)});
+    auto colorbutton_col_link_fold = Gtk::manage(new Gtk::ColorButton{CtColor(_pConfig->colLinkFold)});
 
     grid_links_colors->attach(*label_col_link_webs, 0, 0, 1, 1);
     grid_links_colors->attach(*colorbutton_col_link_webs, 1, 0, 1, 1);
@@ -709,7 +709,7 @@ Gtk::Widget* CtPrefDlg::build_tab_links()
     return pMainBox;
 }
 
-void CtPrefDlg::need_restart(RESTART_REASON reason, const gchar* msg /*= nullptr*/)
+void CtPrefDlg::need_restart(RESTART_REASON reason, const char* msg /*= nullptr*/)
 {
     if (!(_restartReasons & (int)reason)) {
         _restartReasons |= (int)reason;

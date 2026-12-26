@@ -57,156 +57,6 @@ bool CtTableCommon::get_is_light() const
     return dynamic_cast<const CtTableLight*>(this);
 }
 
-// ─── CtTableStyle ────────────────────────────────────────────────────────────
-
-// Helper: remap a single-key (row-only) map after row delete/insert
-static void _remapRowDeleteSimple(std::map<size_t, int>& m, size_t row) {
-    std::map<size_t, int> updated;
-    for (auto& [key, val] : m) {
-        if (key == row) continue;
-        updated[key > row ? key - 1 : key] = val;
-    }
-    m = std::move(updated);
-}
-static void _remapRowInsertSimple(std::map<size_t, int>& m, size_t afterRow) {
-    std::map<size_t, int> updated;
-    for (auto& [key, val] : m) {
-        updated[key > afterRow ? key + 1 : key] = val;
-    }
-    m = std::move(updated);
-}
-
-// Helper: remap row keys in a sparse cell map after row delete/insert
-template<typename V>
-static void _remapRowDelete(std::map<std::pair<size_t,size_t>, V>& m, size_t row) {
-    std::map<std::pair<size_t,size_t>, V> updated;
-    for (auto& [key, val] : m) {
-        if (key.first == row) continue;
-        updated[{key.first > row ? key.first - 1 : key.first, key.second}] = std::move(val);
-    }
-    m = std::move(updated);
-}
-template<typename V>
-static void _remapRowInsert(std::map<std::pair<size_t,size_t>, V>& m, size_t afterRow) {
-    std::map<std::pair<size_t,size_t>, V> updated;
-    for (auto& [key, val] : m) {
-        updated[{key.first > afterRow ? key.first + 1 : key.first, key.second}] = std::move(val);
-    }
-    m = std::move(updated);
-}
-template<typename V>
-static void _remapColDelete(std::map<std::pair<size_t,size_t>, V>& m, size_t col) {
-    std::map<std::pair<size_t,size_t>, V> updated;
-    for (auto& [key, val] : m) {
-        if (key.second == col) continue;
-        updated[{key.first, key.second > col ? key.second - 1 : key.second}] = std::move(val);
-    }
-    m = std::move(updated);
-}
-template<typename V>
-static void _remapColInsert(std::map<std::pair<size_t,size_t>, V>& m, size_t afterCol) {
-    std::map<std::pair<size_t,size_t>, V> updated;
-    for (auto& [key, val] : m) {
-        updated[{key.first, key.second > afterCol ? key.second + 1 : key.second}] = std::move(val);
-    }
-    m = std::move(updated);
-}
-
-void CtTableStyle::remapAfterRowDelete(size_t row)
-{
-    _remapRowDelete(cellBgColors, row);
-    _remapRowDelete(cellBorderWidths, row);
-    _remapRowDelete(cellBorderColors, row);
-    _remapRowDelete(cellBorderSeq, row);
-    _remapRowDelete(cellHAlign, row);
-    _remapRowDelete(cellVAlign, row);
-    _remapRowDelete(cellWrap, row);
-    _remapRowDeleteSimple(rowMinHeights, row);
-}
-
-void CtTableStyle::remapAfterRowInsert(size_t afterRow)
-{
-    _remapRowInsert(cellBgColors, afterRow);
-    _remapRowInsert(cellBorderWidths, afterRow);
-    _remapRowInsert(cellBorderColors, afterRow);
-    _remapRowInsert(cellBorderSeq, afterRow);
-    _remapRowInsert(cellHAlign, afterRow);
-    _remapRowInsert(cellVAlign, afterRow);
-    _remapRowInsert(cellWrap, afterRow);
-    _remapRowInsertSimple(rowMinHeights, afterRow);
-}
-
-void CtTableStyle::remapAfterColDelete(size_t col)
-{
-    _remapColDelete(cellBgColors, col);
-    _remapColDelete(cellBorderWidths, col);
-    _remapColDelete(cellBorderColors, col);
-    _remapColDelete(cellBorderSeq, col);
-    _remapColDelete(cellHAlign, col);
-    _remapColDelete(cellVAlign, col);
-    _remapColDelete(cellWrap, col);
-}
-
-void CtTableStyle::remapAfterColInsert(size_t afterCol)
-{
-    _remapColInsert(cellBgColors, afterCol);
-    _remapColInsert(cellBorderWidths, afterCol);
-    _remapColInsert(cellBorderColors, afterCol);
-    _remapColInsert(cellBorderSeq, afterCol);
-    _remapColInsert(cellHAlign, afterCol);
-    _remapColInsert(cellVAlign, afterCol);
-    _remapColInsert(cellWrap, afterCol);
-}
-
-namespace {
-template<typename V>
-static void _cloneRowEntries(std::map<std::pair<size_t,size_t>, V>& m,
-                             size_t srcRow, size_t dstRow, size_t numCols) {
-    std::vector<std::pair<size_t, V>> toAdd;
-    for (size_t c = 0; c < numCols; ++c) {
-        auto it = m.find({srcRow, c});
-        if (it != m.end()) toAdd.emplace_back(c, it->second);
-    }
-    for (auto& [c, v] : toAdd) m[{dstRow, c}] = v;
-}
-template<typename V>
-static void _cloneColEntries(std::map<std::pair<size_t,size_t>, V>& m,
-                             size_t srcCol, size_t dstCol, size_t numRows) {
-    std::vector<std::pair<size_t, V>> toAdd;
-    for (size_t r = 0; r < numRows; ++r) {
-        auto it = m.find({r, srcCol});
-        if (it != m.end()) toAdd.emplace_back(r, it->second);
-    }
-    for (auto& [r, v] : toAdd) m[{r, dstCol}] = v;
-}
-} // namespace
-
-void CtTableStyle::cloneRowStyle(size_t srcRow, size_t dstRow, size_t numCols)
-{
-    if (srcRow == dstRow) return;
-    _cloneRowEntries(cellBgColors, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellBorderWidths, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellBorderColors, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellBorderSeq, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellHAlign, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellVAlign, srcRow, dstRow, numCols);
-    _cloneRowEntries(cellWrap, srcRow, dstRow, numCols);
-    auto it = rowMinHeights.find(srcRow);
-    if (it != rowMinHeights.end()) rowMinHeights[dstRow] = it->second;
-}
-
-void CtTableStyle::cloneColStyle(size_t srcCol, size_t dstCol, size_t numRows)
-{
-    if (srcCol == dstCol) return;
-    _cloneColEntries(cellBgColors, srcCol, dstCol, numRows);
-    _cloneColEntries(cellBorderWidths, srcCol, dstCol, numRows);
-    _cloneColEntries(cellBorderColors, srcCol, dstCol, numRows);
-    _cloneColEntries(cellBorderSeq, srcCol, dstCol, numRows);
-    _cloneColEntries(cellHAlign, srcCol, dstCol, numRows);
-    _cloneColEntries(cellVAlign, srcCol, dstCol, numRows);
-    _cloneColEntries(cellWrap, srcCol, dstCol, numRows);
-}
-
 // ─── CtTableCommon style helpers ─────────────────────────────────────────────
 
 void CtTableCommon::setTableStyle(const CtTableStyle& style)
@@ -215,94 +65,11 @@ void CtTableCommon::setTableStyle(const CtTableStyle& style)
     _applyTableStyle();
 }
 
-void CtTableCommon::_serializeStyleAttrs(xmlpp::Element* p_table_node) const
+void CtTableCommon::_serializeStyleAttrs(CtXmlElement* p_table_node) const
 {
-    if (_tableStyle.borderWidth != 1) {
-        p_table_node->set_attribute("border_width", std::to_string(_tableStyle.borderWidth));
-    }
-    if (_tableStyle.borderColor != "#000000") {
-        p_table_node->set_attribute("border_color", _tableStyle.borderColor);
-    }
-    if (!_tableStyle.tableBgColor.empty()) {
-        p_table_node->set_attribute("table_bg_color", _tableStyle.tableBgColor);
-    }
-    if (!_tableStyle.cellBgColors.empty()) {
-        std::string cellBgStr;
-        for (const auto& [key, color] : _tableStyle.cellBgColors) {
-            if (!cellBgStr.empty()) cellBgStr += ";";
-            cellBgStr += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        p_table_node->set_attribute("cell_bg_colors", cellBgStr);
-    }
-    if (!_tableStyle.cellBorderWidths.empty()) {
-        std::string s;
-        for (const auto& [key, w] : _tableStyle.cellBorderWidths) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(w);
-        }
-        p_table_node->set_attribute("cell_border_widths", s);
-    }
-    if (!_tableStyle.cellBorderColors.empty()) {
-        std::string s;
-        for (const auto& [key, color] : _tableStyle.cellBorderColors) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        p_table_node->set_attribute("cell_border_colors", s);
-    }
-    if (!_tableStyle.cellBorderSeq.empty()) {
-        std::string s;
-        for (const auto& [key, seq] : _tableStyle.cellBorderSeq) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(seq);
-        }
-        p_table_node->set_attribute("cell_border_seq", s);
-        p_table_node->set_attribute("border_seq_counter", std::to_string(_tableStyle.borderSeqCounter));
-    }
-    if (_tableStyle.rowMinHeightDefault != 0) {
-        p_table_node->set_attribute("row_height_default", std::to_string(_tableStyle.rowMinHeightDefault));
-    }
-    if (!_tableStyle.rowMinHeights.empty()) {
-        std::string s;
-        for (const auto& [row, h] : _tableStyle.rowMinHeights) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(row) + ":" + std::to_string(h);
-        }
-        p_table_node->set_attribute("row_heights", s);
-    }
-    if (!_tableStyle.tableHAlignDefault.empty()) {
-        p_table_node->set_attribute("halign_default", _tableStyle.tableHAlignDefault);
-    }
-    if (!_tableStyle.tableVAlignDefault.empty()) {
-        p_table_node->set_attribute("valign_default", _tableStyle.tableVAlignDefault);
-    }
-    if (!_tableStyle.cellHAlign.empty()) {
-        std::string s;
-        for (const auto& [key, v] : _tableStyle.cellHAlign) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + v;
-        }
-        p_table_node->set_attribute("cell_halign", s);
-    }
-    if (!_tableStyle.cellVAlign.empty()) {
-        std::string s;
-        for (const auto& [key, v] : _tableStyle.cellVAlign) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + v;
-        }
-        p_table_node->set_attribute("cell_valign", s);
-    }
-    if (_tableStyle.tableWrapDefaultSet) {
-        p_table_node->set_attribute("wrap_default", _tableStyle.tableWrapDefault ? "1" : "0");
-    }
-    if (!_tableStyle.cellWrap.empty()) {
-        std::string s;
-        for (const auto& [key, w] : _tableStyle.cellWrap) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + (w ? "1" : "0");
-        }
-        p_table_node->set_attribute("cell_wrap", s);
-    }
+    CtWidgetDesc desc;
+    _tableStyle.toWidgetDesc(desc);
+    for (const auto& [name, value] : desc.properties) p_table_node->set_attribute(name, value);
 }
 
 std::shared_ptr<CtAnchoredWidgetState_TableCommon> CtTableCommon::get_state_common() const
@@ -328,13 +95,13 @@ void CtTableCommon::set_current_row_column(const size_t rowIdx, const size_t col
         _currentRow = rowIdx;
     }
     else {
-        spdlog::warn("?? {} row {} >= {}", __FUNCTION__, rowIdx, get_num_rows());
+        ctlog::warn("?? {} row {} >= {}", __FUNCTION__, rowIdx, get_num_rows());
     }
     if (colIdx < get_num_columns()) {
         _currentColumn = colIdx;
     }
     else {
-        spdlog::warn("?? {} col {} >= {}", __FUNCTION__, colIdx, get_num_columns());
+        ctlog::warn("?? {} col {} >= {}", __FUNCTION__, colIdx, get_num_columns());
     }
 }
 
@@ -415,7 +182,7 @@ bool CtTableCommon::on_cell_key_press_event(GdkEventKey* event)
         if (not (event->state & Gdk::MOD1_MASK)) {
             if (event->keyval == GDK_KEY_space) {
                 CtTextView& textView = _pCtMainWin->get_text_view();
-                Gtk::TextIter text_iter = textView.get_buffer()->get_iter_at_child_anchor(getTextChildAnchor());
+                CtTextIter text_iter = textView.get_buffer()->get_iter_at_child_anchor(getTextChildAnchor());
                 text_iter.forward_char();
                 textView.get_buffer()->place_cursor(text_iter);
                 textView.mm().grab_focus();
@@ -543,11 +310,11 @@ bool CtTableCommon::on_rich_cell_key_release_event(GdkEventKey* event)
             for (const auto& cell : row) {
                 ++currCol;
                 if (currCol > numColumns) {
-                    spdlog::warn("{} row {} col {} > {}", __FUNCTION__, currRow, currCol, numColumns);
+                    ctlog::warn("{} row {} col {} > {}", __FUNCTION__, currRow, currCol, numColumns);
                     break;
                 }
                 if (is_light) {
-                    pCell = new Glib::ustring{cell};
+                    pCell = new CtString{cell};
                 }
                 else {
                     pCell = new CtTextCell{main_win, cell, CtConst::TABLE_CELL_TEXT_ID};
@@ -557,7 +324,7 @@ bool CtTableCommon::on_rich_cell_key_release_event(GdkEventKey* event)
             while (currCol < numColumns) {
                 ++currCol;
                 if (is_light) {
-                    pCell = new Glib::ustring{};
+                    pCell = new CtString{};
                 }
                 else {
                     pCell = new CtTextCell{main_win, "", CtConst::TABLE_CELL_TEXT_ID};
@@ -569,9 +336,9 @@ bool CtTableCommon::on_rich_cell_key_release_event(GdkEventKey* event)
     }
 }
 
-void CtTableCommon::to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
+void CtTableCommon::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
 {
-    std::vector<std::vector<Glib::ustring>> rows;
+    std::vector<std::vector<CtString>> rows;
     write_strings_matrix(rows);
     CtXmlHelper::table_to_xml(p_node_parent,
                               rows,
@@ -583,7 +350,7 @@ void CtTableCommon::to_xml(xmlpp::Element* p_node_parent, const int offset_adjus
     // Add style attributes and timestamps to the last added <table> child
     auto children = p_node_parent->get_children("table");
     if (!children.empty()) {
-        auto* pTableElem = static_cast<xmlpp::Element*>(children.back());
+        auto* pTableElem = static_cast<CtXmlElement*>(children.back());
         _serializeStyleAttrs(pTableElem);
         if (_tsCreation != 0) pTableElem->set_attribute("ts_creation", std::to_string(_tsCreation));
         if (_tsLastSave != 0) pTableElem->set_attribute("ts_lastsave", std::to_string(_tsLastSave));
@@ -601,49 +368,7 @@ CtWidgetDesc CtTableCommon::to_widget_desc(int charOffset)
     if (CtAnchWidgType::TableLight == get_type()) {
         desc.setProperty("is_light", "1");
     }
-    // Style attributes (only non-default values, mirroring _serializeStyleAttrs)
-    if (_tableStyle.borderWidth != 1) {
-        desc.setProperty("border_width", std::to_string(_tableStyle.borderWidth));
-    }
-    if (_tableStyle.borderColor != "#000000") {
-        desc.setProperty("border_color", _tableStyle.borderColor);
-    }
-    if (!_tableStyle.tableBgColor.empty()) {
-        desc.setProperty("table_bg_color", _tableStyle.tableBgColor);
-    }
-    if (!_tableStyle.cellBgColors.empty()) {
-        std::string s;
-        for (const auto& [key, color] : _tableStyle.cellBgColors) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        desc.setProperty("cell_bg_colors", s);
-    }
-    if (!_tableStyle.cellBorderWidths.empty()) {
-        std::string s;
-        for (const auto& [key, w] : _tableStyle.cellBorderWidths) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(w);
-        }
-        desc.setProperty("cell_border_widths", s);
-    }
-    if (!_tableStyle.cellBorderColors.empty()) {
-        std::string s;
-        for (const auto& [key, color] : _tableStyle.cellBorderColors) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        desc.setProperty("cell_border_colors", s);
-    }
-    if (!_tableStyle.cellBorderSeq.empty()) {
-        std::string s;
-        for (const auto& [key, seq] : _tableStyle.cellBorderSeq) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(seq);
-        }
-        desc.setProperty("cell_border_seq", s);
-        desc.setProperty("border_seq_counter", std::to_string(_tableStyle.borderSeqCounter));
-    }
+    _tableStyle.toWidgetDesc(desc);
     desc.setProperty("ts_creation", std::to_string(_tsCreation));
     desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
     // Table cell data: write_strings_matrix returns rows in natural order (header first)
@@ -651,16 +376,16 @@ CtWidgetDesc CtTableCommon::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtTableCommon::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache*)
+bool CtTableCommon::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
 {
     bool retVal{true};
     sqlite3_stmt *p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_TABLE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
-        xmlpp::Document xml_doc;
+        CtXmlDocument xml_doc;
         xml_doc.create_root_node("table");
         xml_doc.get_root_node()->set_attribute("col_widths", str::join_numbers(_colWidths, ","));
         if (CtAnchWidgType::TableLight == get_type()) {
@@ -680,7 +405,7 @@ bool CtTableCommon::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offs
         sqlite3_bind_int64(p_stmt, 7, _tsCreation);
         sqlite3_bind_int64(p_stmt, 8, _tsLastSave);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);
@@ -730,12 +455,12 @@ CtTableHeavy::CtTableHeavy(CtMainWin* pCtMainWin,
 
     _grid.set_column_spacing(1);
     _grid.set_row_spacing(1);
-    _grid.signal_button_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_table_button_press_event), false);
-    _grid.signal_set_focus_child().connect(sigc::mem_fun(*this, &CtTableHeavy::_on_grid_set_focus_child));
+    _grid.signal_button_press_event().connect(ct_mem_fun(*this, &CtTableCommon::on_table_button_press_event), false);
+    _grid.signal_set_focus_child().connect(ct_mem_fun(*this, &CtTableHeavy::_on_grid_set_focus_child));
 
     _frame.get_style_context()->add_class("ct-table");
     _frame.add(_grid);
-    _frame.signal_size_allocate().connect(sigc::mem_fun(*this, &CtTableHeavy::_on_frame_size_allocate));
+    _frame.signal_size_allocate().connect(ct_mem_fun(*this, &CtTableHeavy::_on_frame_size_allocate));
     show_all();
 }
 
@@ -748,11 +473,11 @@ CtTableHeavy::~CtTableHeavy()
     }
 }
 
-void CtTableHeavy::write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const
+void CtTableHeavy::write_strings_matrix(std::vector<std::vector<CtString>>& rows) const
 {
     rows.reserve(get_num_rows());
     for (const auto& row : _tableMatrix) {
-        rows.push_back(std::vector<Glib::ustring>{});
+        rows.push_back(std::vector<CtString>{});
         rows.back().reserve(get_num_columns());
         for (void* cell : row) {
             rows.back().push_back(static_cast<CtTextCell*>(cell)->get_text_content());
@@ -770,8 +495,8 @@ void CtTableHeavy::_new_text_cell_attach(const size_t rowIdx, const size_t colId
     if (is_header) {
         _apply_remove_header_style(true/*isApply*/, ctTextView);
     }
-    textView.signal_populate_popup().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_populate_popup));
-    textView.signal_key_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_key_press_event), false);
+    textView.signal_populate_popup().connect(ct_mem_fun(*this, &CtTableCommon::on_cell_populate_popup));
+    textView.signal_key_press_event().connect(ct_mem_fun(*this, &CtTableCommon::on_cell_key_press_event), false);
     textView.signal_button_release_event().connect([this](GdkEventButton*) -> bool {
         if (_pCtMainWin->get_ct_config()->wordCountOn) {
             _pCtMainWin->update_selected_node_statusbar_info();
@@ -781,7 +506,7 @@ void CtTableHeavy::_new_text_cell_attach(const size_t rowIdx, const size_t colId
     textView.signal_key_release_event().connect([this, pTextCell](GdkEventKey* event) -> bool {
         if (_pCtMainWin->get_ct_config()->wordCountOn) {
             const auto& buf = pTextCell->get_buffer();
-            Gtk::TextIter s, e;
+            CtTextIter s, e;
             if (buf->get_selection_bounds(s, e) ||
                 GDK_KEY_Return == event->keyval || GDK_KEY_KP_Enter == event->keyval ||
                 event->keyval == GDK_KEY_space)
@@ -812,12 +537,12 @@ void CtTableHeavy::apply_syntax_highlighting(const bool forceReApply)
     _apply_styles_to_cells(forceReApply);
 }
 
-void CtTableHeavy::_populate_xml_rows_cells(xmlpp::Element* p_table_node) const
+void CtTableHeavy::_populate_xml_rows_cells(CtXmlElement* p_table_node) const
 {
     auto row_to_xml = [&](const CtTableRow& tableRow) {
-        xmlpp::Element* p_row_node = p_table_node->add_child("row");
+        CtXmlElement* p_row_node = p_table_node->add_child("row");
         for (void* pTextCell : tableRow) {
-            xmlpp::Element* p_cell_node = p_row_node->add_child("cell");
+            CtXmlElement* p_cell_node = p_row_node->add_child("cell");
             p_cell_node->add_child_text(static_cast<CtTextCell*>(pTextCell)->get_text_content());
         }
     };
@@ -862,15 +587,15 @@ void CtTableHeavy::set_modified_false()
     }
 }
 
-void CtTableHeavy::column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn/*= nullptr*/)
+void CtTableHeavy::column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn/*= nullptr*/)
 {
     const size_t newColIdx = afterColIdx + 1;
     _grid.insert_column(newColIdx);
     _colWidths.insert(_colWidths.begin()+newColIdx, 0);
-    const Glib::ustring emptyCell;
+    const CtString emptyCell;
     const size_t num_rows = get_num_rows();
     for (size_t rowIdx = 0u; rowIdx < num_rows; ++rowIdx) {
-        const Glib::ustring* pStr = not pNewColumn or pNewColumn->size() <= rowIdx ? &emptyCell : &pNewColumn->at(rowIdx);
+        const CtString* pStr = not pNewColumn or pNewColumn->size() <= rowIdx ? &emptyCell : &pNewColumn->at(rowIdx);
         auto pTextCell = new CtTextCell{_pCtMainWin, *pStr, CtConst::TABLE_CELL_TEXT_ID};
         _tableMatrix.at(rowIdx).insert(_tableMatrix.at(rowIdx).begin()+newColIdx, pTextCell);
         _new_text_cell_attach(rowIdx, newColIdx, pTextCell);
@@ -927,15 +652,15 @@ void CtTableHeavy::column_move_right(const size_t colIdx)
     grab_focus();
 }
 
-void CtTableHeavy::row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow/*= nullptr*/)
+void CtTableHeavy::row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow/*= nullptr*/)
 {
     const size_t newRowIdx = afterRowIdx + 1;
     _tableMatrix.insert(_tableMatrix.begin()+newRowIdx, CtTableRow{});
     _grid.insert_row(newRowIdx);
-    const Glib::ustring emptyCell;
+    const CtString emptyCell;
     const size_t num_columns = get_num_columns();
     for (size_t colIdx = 0u; colIdx < num_columns; ++colIdx) {
-        const Glib::ustring* pStr = not pNewRow or pNewRow->size() <= colIdx ? &emptyCell : &pNewRow->at(colIdx);
+        const CtString* pStr = not pNewRow or pNewRow->size() <= colIdx ? &emptyCell : &pNewRow->at(colIdx);
         auto pTextCell = new CtTextCell{_pCtMainWin, *pStr, CtConst::TABLE_CELL_TEXT_ID};
         _tableMatrix.at(newRowIdx).push_back(pTextCell);
         _new_text_cell_attach(newRowIdx, colIdx, pTextCell);
@@ -1094,29 +819,29 @@ void CtTableHeavy::set_selection_at_offset_n_delta(const int offset, const int d
 
 int CtTableHeavy::get_curr_cell_curr_line_num() const
 {
-    Glib::RefPtr<Gtk::TextBuffer> pCurrCellBuffer = get_buffer(current_row(), current_column());
-    Gtk::TextIter iter_insert = pCurrCellBuffer->get_insert()->get_iter();
+    CtTextBufferPtr pCurrCellBuffer = get_buffer(current_row(), current_column());
+    CtTextIter iter_insert = pCurrCellBuffer->get_insert()->get_iter();
     return iter_insert.get_line();
 }
 
 int CtTableHeavy::get_curr_cell_max_line_num() const
 {
-    Glib::RefPtr<Gtk::TextBuffer> pCurrCellBuffer = get_buffer(current_row(), current_column());
-    Gtk::TextIter iter_end = pCurrCellBuffer->end();
+    CtTextBufferPtr pCurrCellBuffer = get_buffer(current_row(), current_column());
+    CtTextIter iter_end = pCurrCellBuffer->end();
     return iter_end.get_line();
 }
 
 int CtTableHeavy::get_curr_cell_curr_offset() const
 {
-    Glib::RefPtr<Gtk::TextBuffer> pCurrCellBuffer = get_buffer(current_row(), current_column());
-    Gtk::TextIter iter_insert = pCurrCellBuffer->get_insert()->get_iter();
+    CtTextBufferPtr pCurrCellBuffer = get_buffer(current_row(), current_column());
+    CtTextIter iter_insert = pCurrCellBuffer->get_insert()->get_iter();
     return iter_insert.get_offset();
 }
 
 int CtTableHeavy::get_curr_cell_max_offset() const
 {
-    Glib::RefPtr<Gtk::TextBuffer> pCurrCellBuffer = get_buffer(current_row(), current_column());
-    Gtk::TextIter iter_end = pCurrCellBuffer->end();
+    CtTextBufferPtr pCurrCellBuffer = get_buffer(current_row(), current_column());
+    CtTextIter iter_end = pCurrCellBuffer->end();
     return iter_end.get_offset();
 }
 
@@ -1125,17 +850,17 @@ CtTextView& CtTableHeavy::curr_cell_text_view() const
     return static_cast<CtTextCell*>(_tableMatrix.at(current_row()).at(current_column()))->get_text_view();
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtTableHeavy::get_buffer(const size_t rowIdx, const size_t colIdx) const
+CtTextBufferPtr CtTableHeavy::get_buffer(const size_t rowIdx, const size_t colIdx) const
 {
     if (rowIdx < get_num_rows() and colIdx < get_num_columns()) {
         return static_cast<CtTextCell*>(_tableMatrix.at(rowIdx).at(colIdx))->get_buffer();
     }
-    return Glib::RefPtr<Gtk::TextBuffer>{};
+    return CtTextBufferPtr{};
 }
 
-Glib::ustring CtTableHeavy::get_line_content(size_t rowIdx, size_t colIdx, int match_end_offset) const
+CtString CtTableHeavy::get_line_content(size_t rowIdx, size_t colIdx, int match_end_offset) const
 {
-    Glib::RefPtr<Gtk::TextBuffer> pBuffer = get_buffer(rowIdx, colIdx);
+    CtTextBufferPtr pBuffer = get_buffer(rowIdx, colIdx);
     if (pBuffer) {
         return CtTextIterUtil::get_line_content(pBuffer, match_end_offset);
     }
@@ -1279,7 +1004,7 @@ CtAnchoredWidget* CtRichCell::_createWidgetFromDesc(const CtWidgetDesc& desc, in
         }
     }
     catch (const std::exception& e) {
-        spdlog::error("CtRichCell::_createWidgetFromDesc: {}", e.what());
+        ctlog::error("CtRichCell::_createWidgetFromDesc: {}", e.what());
     }
     return nullptr;
 }
@@ -1304,7 +1029,7 @@ void CtRichCell::populateFromContent(const CtCellContent& content)
             _rTextBuffer->insert(insert_iter, span.text);
         }
         else {
-            std::vector<Glib::ustring> tag_names;
+            std::vector<CtString> tag_names;
             for (const auto& tag_prop : CtConst::TAG_PROPERTIES) {
                 auto it = span.attributes.find(std::string(tag_prop));
                 if (it != span.attributes.end() && !it->second.empty()) {
@@ -1377,8 +1102,8 @@ CtCellContent CtRichCell::extractContent() const
 {
     CtCellContent result;
 
-    Gtk::TextIter startIter = _rTextBuffer->begin();
-    Gtk::TextIter endIter = _rTextBuffer->end();
+    CtTextIter startIter = _rTextBuffer->begin();
+    CtTextIter endIter = _rTextBuffer->end();
 
     if (startIter == endIter) {
         return result;
@@ -1391,7 +1116,7 @@ CtCellContent CtRichCell::extractContent() const
     }
 
     std::map<std::string, std::string> currentAttrs = extractAttributesFromIter(startIter);
-    Glib::ustring currentText;
+    CtString currentText;
 
     auto finalizeSpan = [&]() {
         if (!currentText.empty()) {
@@ -1403,7 +1128,7 @@ CtCellContent CtRichCell::extractContent() const
         }
     };
 
-    Gtk::TextIter iter = startIter;
+    CtTextIter iter = startIter;
     while (iter != endIter) {
         // Detect embedded widget anchors.
         auto pAnchor = iter.get_child_anchor();
@@ -1472,12 +1197,12 @@ CtTableRich::CtTableRich(CtMainWin* pCtMainWin,
         }
     }
 
-    _grid.signal_button_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_table_button_press_event), false);
-    _grid.signal_set_focus_child().connect(sigc::mem_fun(*this, &CtTableRich::_on_grid_set_focus_child));
+    _grid.signal_button_press_event().connect(ct_mem_fun(*this, &CtTableCommon::on_table_button_press_event), false);
+    _grid.signal_set_focus_child().connect(ct_mem_fun(*this, &CtTableRich::_on_grid_set_focus_child));
 
     _frame.get_style_context()->add_class("ct-table-rich");
     _frame.add(_grid);
-    _frame.signal_size_allocate().connect(sigc::mem_fun(*this, &CtTableRich::_on_frame_size_allocate));
+    _frame.signal_size_allocate().connect(ct_mem_fun(*this, &CtTableRich::_on_frame_size_allocate));
     _applyTableStyle();
     show_all();
 }
@@ -1506,9 +1231,9 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
     textView.set_border_window_size(Gtk::TEXT_WINDOW_TOP, 0);
     textView.set_border_window_size(Gtk::TEXT_WINDOW_BOTTOM, 0);
     gtk_source_view_set_highlight_current_line(GTK_SOURCE_VIEW(ctTextView.gobj()), false);
-    textView.signal_populate_popup().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_populate_popup));
-    textView.signal_key_press_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_cell_key_press_event), false);
-    textView.signal_key_release_event().connect(sigc::mem_fun(*this, &CtTableCommon::on_rich_cell_key_release_event), false);
+    textView.signal_populate_popup().connect(ct_mem_fun(*this, &CtTableCommon::on_cell_populate_popup));
+    textView.signal_key_press_event().connect(ct_mem_fun(*this, &CtTableCommon::on_cell_key_press_event), false);
+    textView.signal_key_release_event().connect(ct_mem_fun(*this, &CtTableCommon::on_rich_cell_key_release_event), false);
     textView.signal_button_release_event().connect([this](GdkEventButton*) -> bool {
         if (_pCtMainWin->get_ct_config()->wordCountOn) {
             _pCtMainWin->update_selected_node_statusbar_info();
@@ -1518,7 +1243,7 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
     textView.signal_key_release_event().connect([this, pCell](GdkEventKey* event) -> bool {
         if (_pCtMainWin->get_ct_config()->wordCountOn) {
             const auto& buf = pCell->get_buffer();
-            Gtk::TextIter s, e;
+            CtTextIter s, e;
             if (buf->get_selection_bounds(s, e) ||
                 GDK_KEY_Return == event->keyval || GDK_KEY_KP_Enter == event->keyval ||
                 event->keyval == GDK_KEY_space)
@@ -1549,9 +1274,9 @@ void CtTableRich::_new_rich_cell_attach(const size_t rowIdx, const size_t colIdx
         // place_cursor() clears the buffer selection, which releases X11 PRIMARY
         // ownership.  Save the selected text first so middle-click paste still works
         // after the cell loses focus.
-        Glib::ustring savedPrimary;
+        CtString savedPrimary;
         if (buffer->get_has_selection()) {
-            Gtk::TextIter sel_start, sel_end;
+            CtTextIter sel_start, sel_end;
             buffer->get_selection_bounds(sel_start, sel_end);
             savedPrimary = buffer->get_text(sel_start, sel_end);
         }
@@ -1636,8 +1361,8 @@ void CtTableRich::_applyTableStyle()
                 for (auto* emb : pCell->getEmbeddedWidgets()) {
                     auto anchor = emb->getTextChildAnchor();
                     if (!anchor) continue;
-                    Gtk::TextIter iterStart = cellBuffer->get_iter_at_child_anchor(anchor);
-                    Gtk::TextIter iterEnd = iterStart;
+                    CtTextIter iterStart = cellBuffer->get_iter_at_child_anchor(anchor);
+                    CtTextIter iterEnd = iterStart;
                     iterEnd.forward_char();
                     for (const auto& alignType : CtConst::TAG_ALIGNMENTS) {
                         const std::string tagName = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_JUSTIFICATION, alignType);
@@ -1650,7 +1375,7 @@ void CtTableRich::_applyTableStyle()
             }
 
             // ALIGN_FILL makes every cell fill the row's allocated height (= tallest
-            // cell), giving uniform row appearance.  vexpand must stay FALSE so the
+            // cell), giving uniform row appearance.  vexpand must stay false so the
             // grid does not propagate an expand request up to its parent container,
             // which would cause a feedback loop when top_margin is used for valign.
             tv.set_valign(Gtk::ALIGN_FILL);
@@ -1687,7 +1412,7 @@ void CtTableRich::_applyTableStyle()
                         // demand, so the result reflects the latest buffer state
                         // including any embedded widgets that have already been
                         // attached to the textview.
-                        Gtk::TextIter endIter = pRichCell->get_buffer()->end();
+                        CtTextIter endIter = pRichCell->get_buffer()->end();
                         Gdk::Rectangle endRect;
                         tv2.get_iter_location(endIter, endRect);
                         const int textH = std::max(1, endRect.get_y() + endRect.get_height());
@@ -1736,7 +1461,7 @@ void CtTableRich::_applyTableStyle()
                     // GTK measures, avoiding a transient row-grow that would
                     // happen if margins were left wider than (alloc - textH).
                     pRichCell->setOnContentChanged([updateMargin]() { updateMargin(); });
-                    // Apply immediately. Use connect() so the returned sigc::connection
+                    // Apply immediately. Use connect() so the returned CtConnection
                     // is stored in _vAlignConnections and can be cancelled if the table
                     // is rebuilt (notifyNodeChanged) before the idle fires.
                     _vAlignConnections.push_back(
@@ -1854,10 +1579,10 @@ void CtTableRich::apply_syntax_highlighting(const bool forceReApply)
     }
 }
 
-void CtTableRich::to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment,
+void CtTableRich::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment,
                          CtStorageCache*, const std::string&)
 {
-    xmlpp::Element* p_table_node = p_node_parent->add_child("table");
+    CtXmlElement* p_table_node = p_node_parent->add_child("table");
     p_table_node->set_attribute("char_offset", std::to_string(_charOffset + offset_adjustment));
     p_table_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_table_node->set_attribute("col_min", std::to_string(_colWidthDefault));
@@ -1879,93 +1604,7 @@ CtWidgetDesc CtTableRich::to_widget_desc(int charOffset)
     desc.setProperty("col_max", std::to_string(_colWidthDefault));
     desc.setProperty("col_widths", str::join_numbers(_colWidths, ","));
     desc.setProperty("is_rich", "1");
-    // Style attributes (only non-default values, mirroring _serializeStyleAttrs)
-    if (_tableStyle.borderWidth != 1) {
-        desc.setProperty("border_width", std::to_string(_tableStyle.borderWidth));
-    }
-    if (_tableStyle.borderColor != "#000000") {
-        desc.setProperty("border_color", _tableStyle.borderColor);
-    }
-    if (!_tableStyle.tableBgColor.empty()) {
-        desc.setProperty("table_bg_color", _tableStyle.tableBgColor);
-    }
-    if (!_tableStyle.cellBgColors.empty()) {
-        std::string s;
-        for (const auto& [key, color] : _tableStyle.cellBgColors) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        desc.setProperty("cell_bg_colors", s);
-    }
-    if (!_tableStyle.cellBorderWidths.empty()) {
-        std::string s;
-        for (const auto& [key, w] : _tableStyle.cellBorderWidths) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(w);
-        }
-        desc.setProperty("cell_border_widths", s);
-    }
-    if (!_tableStyle.cellBorderColors.empty()) {
-        std::string s;
-        for (const auto& [key, color] : _tableStyle.cellBorderColors) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + color;
-        }
-        desc.setProperty("cell_border_colors", s);
-    }
-    if (!_tableStyle.cellBorderSeq.empty()) {
-        std::string s;
-        for (const auto& [key, seq] : _tableStyle.cellBorderSeq) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + std::to_string(seq);
-        }
-        desc.setProperty("cell_border_seq", s);
-        desc.setProperty("border_seq_counter", std::to_string(_tableStyle.borderSeqCounter));
-    }
-    if (_tableStyle.rowMinHeightDefault != 0) {
-        desc.setProperty("row_height_default", std::to_string(_tableStyle.rowMinHeightDefault));
-    }
-    if (!_tableStyle.rowMinHeights.empty()) {
-        std::string s;
-        for (const auto& [row, h] : _tableStyle.rowMinHeights) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(row) + ":" + std::to_string(h);
-        }
-        desc.setProperty("row_heights", s);
-    }
-    if (!_tableStyle.tableHAlignDefault.empty()) {
-        desc.setProperty("halign_default", _tableStyle.tableHAlignDefault);
-    }
-    if (!_tableStyle.tableVAlignDefault.empty()) {
-        desc.setProperty("valign_default", _tableStyle.tableVAlignDefault);
-    }
-    if (!_tableStyle.cellHAlign.empty()) {
-        std::string s;
-        for (const auto& [key, v] : _tableStyle.cellHAlign) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + v;
-        }
-        desc.setProperty("cell_halign", s);
-    }
-    if (!_tableStyle.cellVAlign.empty()) {
-        std::string s;
-        for (const auto& [key, v] : _tableStyle.cellVAlign) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + v;
-        }
-        desc.setProperty("cell_valign", s);
-    }
-    if (_tableStyle.tableWrapDefaultSet) {
-        desc.setProperty("wrap_default", _tableStyle.tableWrapDefault ? "1" : "0");
-    }
-    if (!_tableStyle.cellWrap.empty()) {
-        std::string s;
-        for (const auto& [key, w] : _tableStyle.cellWrap) {
-            if (!s.empty()) s += ";";
-            s += std::to_string(key.first) + "," + std::to_string(key.second) + ":" + (w ? "1" : "0");
-        }
-        desc.setProperty("cell_wrap", s);
-    }
+    _tableStyle.toWidgetDesc(desc);
     desc.setProperty("ts_creation", std::to_string(_tsCreation));
     desc.setProperty("ts_lastsave", std::to_string(_tsLastSave));
     // Rich cell data: iterate matrix in natural order (header = _tableMatrix[0])
@@ -1979,12 +1618,12 @@ CtWidgetDesc CtTableRich::to_widget_desc(int charOffset)
     return desc;
 }
 
-void CtTableRich::_populate_xml_rows_cells(xmlpp::Element* p_table_node) const
+void CtTableRich::_populate_xml_rows_cells(CtXmlElement* p_table_node) const
 {
     auto row_to_xml = [&](const CtTableRow& tableRow) {
-        xmlpp::Element* p_row_node = p_table_node->add_child("row");
+        CtXmlElement* p_row_node = p_table_node->add_child("row");
         for (void* pCell : tableRow) {
-            xmlpp::Element* p_cell_node = p_row_node->add_child("cell");
+            CtXmlElement* p_cell_node = p_row_node->add_child("cell");
             auto* richCell = static_cast<CtRichCell*>(pCell);
             CtCellContent content = richCell->extractContent();
             if (content.textSpans.empty() && content.embeddedWidgets.empty()) {
@@ -1992,7 +1631,7 @@ void CtTableRich::_populate_xml_rows_cells(xmlpp::Element* p_table_node) const
             }
             else {
                 for (const auto& span : content.textSpans) {
-                    xmlpp::Element* p_rt = p_cell_node->add_child("rich_text");
+                    CtXmlElement* p_rt = p_cell_node->add_child("rich_text");
                     for (const auto& attr : span.attributes) {
                         if (!attr.second.empty()) {
                             p_rt->set_attribute(attr.first, attr.second);
@@ -2031,7 +1670,7 @@ std::string CtTableRich::to_csv() const
     return CtCSV::table_to_csv(tbl);
 }
 
-Glib::ustring CtTableRich::get_line_content(size_t rowIdx, size_t colIdx, int match_end_offset) const
+CtString CtTableRich::get_line_content(size_t rowIdx, size_t colIdx, int match_end_offset) const
 {
     auto buf = get_buffer(rowIdx, colIdx);
     if (buf) {
@@ -2054,12 +1693,12 @@ CtTextView& CtTableRich::curr_cell_text_view() const
     return static_cast<CtRichCell*>(_tableMatrix.at(current_row()).at(current_column()))->get_text_view();
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtTableRich::get_buffer(const size_t rowIdx, const size_t colIdx) const
+CtTextBufferPtr CtTableRich::get_buffer(const size_t rowIdx, const size_t colIdx) const
 {
     if (rowIdx < get_num_rows() && colIdx < get_num_columns()) {
         return static_cast<CtRichCell*>(_tableMatrix.at(rowIdx).at(colIdx))->get_buffer();
     }
-    return Glib::RefPtr<Gtk::TextBuffer>{};
+    return CtTextBufferPtr{};
 }
 
 CtRichCell* CtTableRich::getRichCell(size_t row, size_t col) const
@@ -2067,7 +1706,7 @@ CtRichCell* CtTableRich::getRichCell(size_t row, size_t col) const
     return static_cast<CtRichCell*>(_tableMatrix.at(row).at(col));
 }
 
-void CtTableRich::write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const
+void CtTableRich::write_strings_matrix(std::vector<std::vector<CtString>>& rows) const
 {
     rows.reserve(get_num_rows());
     for (const auto& row : _tableMatrix) {
@@ -2079,7 +1718,7 @@ void CtTableRich::write_strings_matrix(std::vector<std::vector<Glib::ustring>>& 
     }
 }
 
-void CtTableRich::column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn)
+void CtTableRich::column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn)
 {
     const size_t newColIdx = afterColIdx + 1;
     _grid.insert_column(newColIdx);
@@ -2141,7 +1780,7 @@ void CtTableRich::column_move_right(const size_t colIdx)
     grab_focus();
 }
 
-void CtTableRich::row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow)
+void CtTableRich::row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow)
 {
     const size_t newRowIdx = afterRowIdx + 1;
     _tableMatrix.insert(_tableMatrix.begin() + newRowIdx, CtTableRow{});

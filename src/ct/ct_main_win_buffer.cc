@@ -35,7 +35,7 @@
 #define CT_SOURCE_BUFFER_END_NOT_UNDOABLE(buf)   gtk_source_buffer_end_not_undoable_action(buf)
 #endif
 
-void CtMainWin::apply_syntax_highlighting(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+void CtMainWin::apply_syntax_highlighting(CtTextBufferPtr pTextBuffer,
                                           const std::string& syntax,
                                           const bool forceReApply)
 {
@@ -50,7 +50,7 @@ void CtMainWin::apply_syntax_highlighting(Glib::RefPtr<Gtk::TextBuffer> pTextBuf
             gtk_source_buffer_set_style_scheme(pGtkSourceBuffer, pGtkSourceStyleScheme);
         }
         else {
-            spdlog::error("!! {} pGtkSourceStyleScheme '{}'", __FUNCTION__, scheme);
+            ctlog::error("!! {} pGtkSourceStyleScheme '{}'", __FUNCTION__, scheme);
         }
     };
     if (CtConst::TABLE_CELL_TEXT_ID == syntax) {
@@ -76,7 +76,7 @@ void CtMainWin::apply_syntax_highlighting(Glib::RefPtr<Gtk::TextBuffer> pTextBuf
                 gtk_source_buffer_set_highlight_syntax(pGtkSourceBuffer, true);
             }
             else {
-                spdlog::error("!! {} pGtkSourceLanguage '{}'", __FUNCTION__, syntax);
+                ctlog::error("!! {} pGtkSourceLanguage '{}'", __FUNCTION__, syntax);
             }
         }
         gtk_source_buffer_set_highlight_matching_brackets(pGtkSourceBuffer, _pCtConfig->ptHighlMatchBra);
@@ -99,7 +99,7 @@ void CtMainWin::resetup_for_syntax(const char target/*'r':RichText, 'p':PlainTex
             _ctTextview.setup_for_syntax(treeIter.get_node_syntax_highlighting());
         }
         // we need also to reapply to all codeboxes that were already loaded
-        get_tree_store().get_store()->foreach([&](const Gtk::TreePath&/*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool
+        get_tree_store().get_store()->foreach([&](const Gtk::TreePath&/*treePath*/, const CtTreeRowIter& treeIter)->bool
         {
             CtTreeIter node = get_tree_store().to_ct_tree_iter(treeIter);
             if (node.get_node_is_rich_text() and node.get_node_buffer_already_loaded()) {
@@ -118,13 +118,13 @@ void CtMainWin::resetup_for_syntax(const char target/*'r':RichText, 'p':PlainTex
         });
     }
     else {
-        spdlog::debug("bad reapply target {}", target);
+        ctlog::debug("bad reapply target {}", target);
     }
 }
 
 void CtMainWin::codeboxes_reload_toolbar()
 {
-    get_tree_store().get_store()->foreach([&](const Gtk::TreePath&/*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool
+    get_tree_store().get_store()->foreach([&](const Gtk::TreePath&/*treePath*/, const CtTreeRowIter& treeIter)->bool
     {
         CtTreeIter node = get_tree_store().to_ct_tree_iter(treeIter);
         if (node.get_node_is_rich_text() and node.get_node_buffer_already_loaded()) {
@@ -146,13 +146,13 @@ void CtMainWin::codeboxes_reload_toolbar()
 void CtMainWin::reapply_syntax_highlighting(const char target/*'r':RichText, 'p':PlainTextNCode, 't':Table*/)
 {
     std::string error;
-    get_tree_store().get_store()->foreach([&](const Gtk::TreePath& /*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool
+    get_tree_store().get_store()->foreach([&](const Gtk::TreePath& /*treePath*/, const CtTreeRowIter& treeIter)->bool
     {
         CtTreeIter node = get_tree_store().to_ct_tree_iter(treeIter);
         switch (target) {
             case 'r': {
                 if (node.get_node_is_rich_text()) {
-                    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = node.get_node_text_buffer();
+                    CtTextBufferPtr pTextBuffer = node.get_node_text_buffer();
                     if (not pTextBuffer) {
                         error = str::format(_("Failed to retrieve the content of the node '%s'"), node.get_node_name().raw());
                         return true; /* true for stop */
@@ -171,7 +171,7 @@ void CtMainWin::reapply_syntax_highlighting(const char target/*'r':RichText, 'p'
                     }
                 }
                 else {
-                    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = node.get_node_text_buffer();
+                    CtTextBufferPtr pTextBuffer = node.get_node_text_buffer();
                     if (not pTextBuffer) {
                         error = str::format(_("Failed to retrieve the content of the node '%s'"), node.get_node_name().raw());
                         return true; /* true for stop */
@@ -190,17 +190,17 @@ void CtMainWin::reapply_syntax_highlighting(const char target/*'r':RichText, 'p'
                     }
                 }
             } break;
-            default: spdlog::debug("bad reapply target {}", target);
+            default: ctlog::debug("bad reapply target {}", target);
         }
         return false; /* false for continue */
     });
     if (not error.empty()) CtDialogs::error_dialog(error, *this);
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtMainWin::get_new_text_buffer(const Glib::ustring& textContent)
+CtTextBufferPtr CtMainWin::get_new_text_buffer(const CtString& textContent)
 {
     GtkSourceBuffer* pGtkSourceBuffer = gtk_source_buffer_new(_rGtkTextTagTable->gobj());
-    Glib::RefPtr<Gtk::TextBuffer> rRetTextBuffer = Glib::wrap(GTK_TEXT_BUFFER(pGtkSourceBuffer));
+    CtTextBufferPtr rRetTextBuffer = Glib::wrap(GTK_TEXT_BUFFER(pGtkSourceBuffer));
     gtk_source_buffer_set_max_undo_levels(pGtkSourceBuffer, _pCtConfig->limitUndoableSteps);
 
     if (not textContent.empty()) {
@@ -212,7 +212,7 @@ Glib::RefPtr<Gtk::TextBuffer> CtMainWin::get_new_text_buffer(const Glib::ustring
     return rRetTextBuffer;
 }
 
-void CtMainWin::apply_scalable_properties(Glib::RefPtr<Gtk::TextTag> rTextTag, CtScalableTag* pCtScalableTag)
+void CtMainWin::apply_scalable_properties(CtTextTagPtr rTextTag, CtScalableTag* pCtScalableTag)
 {
     rTextTag->property_scale() = pCtScalableTag->scale;
     // Note: We intentionally don't apply foreground/background from scalable tags
@@ -239,10 +239,10 @@ std::string CtMainWin::get_text_tag_name_exist_or_create(const std::string& prop
                                                          const std::string& propertyValue)
 {
     const std::string tagName{propertyName + "_" + propertyValue};
-    Glib::RefPtr<Gtk::TextTag> rTextTag = _rGtkTextTagTable->lookup(tagName);
+    CtTextTagPtr rTextTag = _rGtkTextTagTable->lookup(tagName);
     if (not rTextTag) {
         bool identified{true};
-        rTextTag = Gtk::TextTag::create(tagName);
+        rTextTag = CtTextTag::create(tagName);
         if (CtConst::TAG_INDENT == propertyName) {
             const int indentVal = std::max(0, CtStrUtil::stoi_or_default(propertyValue, 0));
             rTextTag->property_left_margin() = CtConst::INDENT_MARGIN * indentVal + _pCtConfig->textMarginLeft;
@@ -363,7 +363,7 @@ std::string CtMainWin::get_text_tag_name_exist_or_create(const std::string& prop
             identified = false;
         }
         if (not identified) {
-           // spdlog::error("!! unsupported propertyName={} propertyValue={}", propertyName, propertyValue);
+           // ctlog::error("!! unsupported propertyName={} propertyValue={}", propertyName, propertyValue);
         }
         _rGtkTextTagTable->add(rTextTag);
         if (CtConst::TAG_FAMILY == propertyName and CtConst::TAG_PROP_VAL_MONOSPACE == propertyValue) {
@@ -376,10 +376,10 @@ std::string CtMainWin::get_text_tag_name_exist_or_create(const std::string& prop
 }
 
 // Get the tooltip for the underlying link
-Glib::ustring CtMainWin::sourceview_hovering_link_get_tooltip(const Glib::ustring& link)
+CtString CtMainWin::sourceview_hovering_link_get_tooltip(const CtString& link)
 {
     CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(link);
-    Glib::ustring tooltip;
+    CtString tooltip;
     if (CtLinkType::None == link_entry.type) { // case when link has wrong format
         tooltip = str::replace(link, "amp;", "");
     }
@@ -401,46 +401,46 @@ Glib::ustring CtMainWin::sourceview_hovering_link_get_tooltip(const Glib::ustrin
 }
 
 // Try to Select a Word Forward/Backward the Cursor
-bool CtMainWin::apply_tag_try_automatic_bounds(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
-                                               Gtk::TextIter iter_start)
+bool CtMainWin::apply_tag_try_automatic_bounds(CtTextBufferPtr text_buffer,
+                                               CtTextIter iter_start)
 {
-    Gtk::TextIter iter_end = iter_start;
-    gunichar curr_char = iter_end.get_char();
+    CtTextIter iter_end = iter_start;
+    char32_t curr_char = iter_end.get_char();
     // 1) select alphanumeric + special
-    bool is_alphanum = g_unichar_isalnum(curr_char);
-    if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == Glib::ustring::npos) {
+    bool is_alphanum = CtChar::is_alnum(curr_char);
+    if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == CtString::npos) {
         iter_start.backward_char();
         iter_end.backward_char();
         curr_char = iter_end.get_char();
-        is_alphanum = g_unichar_isalnum(curr_char);
-        if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == Glib::ustring::npos)
+        is_alphanum = CtChar::is_alnum(curr_char);
+        if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == CtString::npos)
             return false;
     }
-    while (is_alphanum or _pCtConfig->selwordChars.item().find(curr_char) != Glib::ustring::npos) {
+    while (is_alphanum or _pCtConfig->selwordChars.item().find(curr_char) != CtString::npos) {
         if (not iter_end.forward_char()) break; // end of buffer
         curr_char = iter_end.get_char();
-        is_alphanum = g_unichar_isalnum(curr_char);
+        is_alphanum = CtChar::is_alnum(curr_char);
     }
     iter_start.backward_char();
     curr_char = iter_start.get_char();
-    is_alphanum = g_unichar_isalnum(curr_char);
-    while (is_alphanum or _pCtConfig->selwordChars.item().find(curr_char) != Glib::ustring::npos) {
+    is_alphanum = CtChar::is_alnum(curr_char);
+    while (is_alphanum or _pCtConfig->selwordChars.item().find(curr_char) != CtString::npos) {
         if (not iter_start.backward_char()) break; // start of buffer
         curr_char = iter_start.get_char();
-        is_alphanum = g_unichar_isalnum(curr_char);
+        is_alphanum = CtChar::is_alnum(curr_char);
     }
-    if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == Glib::ustring::npos)
+    if (not is_alphanum and _pCtConfig->selwordChars.item().find(curr_char) == CtString::npos)
         iter_start.forward_char();
     // 2) remove non alphanumeric from borders
     iter_end.backward_char();
     curr_char = iter_end.get_char();
-    while (_pCtConfig->selwordChars.item().find(curr_char) != Glib::ustring::npos) {
+    while (_pCtConfig->selwordChars.item().find(curr_char) != CtString::npos) {
         if (not iter_end.backward_char()) break; // start of buffer
         curr_char = iter_end.get_char();
     }
     iter_end.forward_char();
     curr_char = iter_start.get_char();
-    while (_pCtConfig->selwordChars.item().find(curr_char) != Glib::ustring::npos) {
+    while (_pCtConfig->selwordChars.item().find(curr_char) != CtString::npos) {
         if (not iter_start.forward_char()) break; // end of buffer
         curr_char = iter_start.get_char();
     }
@@ -453,10 +453,10 @@ bool CtMainWin::apply_tag_try_automatic_bounds(Glib::RefPtr<Gtk::TextBuffer> tex
 }
 
 // Try to select the full paragraph
-void CtMainWin::apply_tag_try_automatic_bounds_paragraph(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
-                                                         Gtk::TextIter iter_start)
+void CtMainWin::apply_tag_try_automatic_bounds_paragraph(CtTextBufferPtr text_buffer,
+                                                         CtTextIter iter_start)
 {
-    Gtk::TextIter iter_end = iter_start;
+    CtTextIter iter_end = iter_start;
     iter_end.forward_to_line_end();
 
     iter_end.forward_char();
@@ -496,7 +496,7 @@ void CtMainWin::re_load_current_buffer(const bool /*new_machine_state*/)
 }
 
 // Switch TextBuffer -> SourceBuffer or SourceBuffer -> TextBuffer
-void CtMainWin::switch_buffer_text_source(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+void CtMainWin::switch_buffer_text_source(CtTextBufferPtr pTextBuffer,
                                           CtTreeIter tree_iter,
                                           const std::string& new_syntax,
                                           const std::string& old_syntax)
@@ -507,7 +507,7 @@ void CtMainWin::switch_buffer_text_source(Glib::RefPtr<Gtk::TextBuffer> pTextBuf
     bool user_active_restore = user_active();
     user_active() = false;
 
-    Glib::ustring node_text;
+    CtString node_text;
     if (old_syntax == CtConst::RICH_TEXT_ID) {
         node_text = CtExport2Txt{this}.node_export_to_txt(tree_iter, "", {0}, -1, -1);
     }
@@ -527,13 +527,13 @@ void CtMainWin::text_view_apply_cursor_position(CtTreeIter& treeIter, const int 
     if (not treeIter) {
         return;
     }
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = treeIter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
     if (not pTextBuffer) {
         return;
     }
     const int end_offset = pTextBuffer->end().get_offset();
     const int safe_cursor_pos = cursor_pos < 0 ? 0 : (cursor_pos > end_offset ? end_offset : cursor_pos);
-    Gtk::TextIter textIter = pTextBuffer->get_iter_at_offset(safe_cursor_pos);
+    CtTextIter textIter = pTextBuffer->get_iter_at_offset(safe_cursor_pos);
     // if (static_cast<bool>(textIter)) <- don't check because iter at the end returns false
 
     pTextBuffer->place_cursor(textIter);

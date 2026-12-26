@@ -87,28 +87,28 @@ TEST_P(ExportsMultipleParametersTests, ChecksExports)
     ExportType exportType{ExportType::None};
     if (exportSwitch.find("txt") != std::string::npos) {
         exportType = ExportType::Txt;
-        tmpFilepath = tmpDirpath / (Glib::path_get_basename(inDocPath)+".txt");
+        tmpFilepath = tmpDirpath / (fs::path_get_basename(inDocPath)+".txt");
     }
     else if (exportSwitch.find("pdf") != std::string::npos) {
         exportType = ExportType::Pdf;
-        tmpFilepath = tmpDirpath / (Glib::path_get_basename(inDocPath)+".pdf");
+        tmpFilepath = tmpDirpath / (fs::path_get_basename(inDocPath)+".pdf");
     }
     else if (exportSwitch.find("html") != std::string::npos) {
         exportType = ExportType::Html;
-        tmpFilepath = tmpDirpath / (Glib::path_get_basename(inDocPath)+"_HTML") / "index.html";
+        tmpFilepath = tmpDirpath / (fs::path_get_basename(inDocPath)+"_HTML") / "index.html";
     }
     ASSERT_FALSE(ExportType::None == exportType);
     const std::vector<std::string> vec_args{"cherrytree", inDocPath, exportSwitch, tmpDirpath.string(), "--export_single_file"};
     testCtApp.register_args(&vec_args);
-    gchar** pp_args = CtStrUtil::vector_to_array(vec_args);
+    char** pp_args = CtStrUtil::vector_to_array(vec_args);
     testCtApp.run(vec_args.size(), pp_args);
     ASSERT_TRUE(fs::is_regular_file(tmpFilepath));
     if (ExportType::Txt == exportType) {
-        std::string expectTxt_path{Glib::build_filename(UT::unitTestsDataDir, "test.export.txt")};
-        std::string expectTxt = inDocPath == UT::testMultiFileSourCherry ? "# ChatGPT\nPARSING ERROR\n\n" : Glib::file_get_contents(expectTxt_path);
-        std::string resultTxt = Glib::file_get_contents(tmpFilepath.string());
+        std::string expectTxt_path{fs::build_filename(UT::unitTestsDataDir, "test.export.txt")};
+        std::string expectTxt = inDocPath == UT::testMultiFileSourCherry ? "# ChatGPT\nPARSING ERROR\n\n" : fs::file_get_contents(expectTxt_path);
+        std::string resultTxt = fs::file_get_contents(tmpFilepath.string());
         ASSERT_FALSE(resultTxt.empty());
-        //g_file_set_contents(Glib::build_filename(UT::unitTestsDataDir, "test.export.txtt").c_str(), resultTxt.c_str(), -1, NULL);
+        //g_file_set_contents(fs::build_filename(UT::unitTestsDataDir, "test.export.txtt").c_str(), resultTxt.c_str(), -1, NULL);
 #if defined(_WIN32)
         ASSERT_STREQ(str::replace(expectTxt, "\n", "\r\n").c_str(), resultTxt.c_str());
 #else
@@ -119,11 +119,11 @@ TEST_P(ExportsMultipleParametersTests, ChecksExports)
         ASSERT_NE(0, fs::file_size(tmpFilepath));
     }
     else if (ExportType::Html == exportType) {
-        std::string expectHtml_path{Glib::build_filename(UT::unitTestsDataDir, "test.export.html")};
-        std::string expectHtml = str::replace(Glib::file_get_contents(expectHtml_path),
+        std::string expectHtml_path{fs::build_filename(UT::unitTestsDataDir, "test.export.html")};
+        std::string expectHtml = str::replace(fs::file_get_contents(expectHtml_path),
                                               "_REPLACE_TITLE_",
-                                              Glib::path_get_basename(inDocPath));
-        std::string resultHtml = Glib::file_get_contents(tmpFilepath.string());
+                                              fs::path_get_basename(inDocPath));
+        std::string resultHtml = fs::file_get_contents(tmpFilepath.string());
         ASSERT_FALSE(resultHtml.empty());
         // The exported <style> block carries the user's configured fonts, so it
         // differs between machines. The body markup is what this test is about.
@@ -136,7 +136,7 @@ TEST_P(ExportsMultipleParametersTests, ChecksExports)
         };
         expectHtml = f_strip_style(expectHtml);
         resultHtml = f_strip_style(resultHtml);
-        //g_file_set_contents(Glib::build_filename(UT::unitTestsDataDir, "test.export.htmll").c_str(), resultHtml.c_str(), -1, NULL);
+        //g_file_set_contents(fs::build_filename(UT::unitTestsDataDir, "test.export.htmll").c_str(), resultHtml.c_str(), -1, NULL);
         ASSERT_STREQ(expectHtml.c_str(), resultHtml.c_str());
     }
     if (ExportType::Html != exportType) {
@@ -168,7 +168,7 @@ protected:
         const std::vector<std::string> vec_args{
             "cherrytree", UT::testCtbDocPath, std::get<0>(GetParam()), outDirpath.string(), "--export_single_file"};
         testCtApp.register_args(&vec_args);
-        gchar** pp_args = CtStrUtil::vector_to_array(vec_args);
+        char** pp_args = CtStrUtil::vector_to_array(vec_args);
         testCtApp.run(vec_args.size(), pp_args);
         g_strfreev(pp_args);
     }
@@ -180,7 +180,7 @@ TEST_P(ExportsMissingFolderTests, CreatesTheFolder)
     const fs::path outDirpath = testCtApp.getCtTmp()->getHiddenDirPath("UT") / "missing" / "folder";
     ASSERT_FALSE(fs::exists(outDirpath));
     runExport(testCtApp, outDirpath);
-    EXPECT_TRUE(fs::exists(outDirpath / (Glib::path_get_basename(UT::testCtbDocPath) + std::get<1>(GetParam()))));
+    EXPECT_TRUE(fs::exists(outDirpath / (fs::path_get_basename(UT::testCtbDocPath) + std::get<1>(GetParam()))));
 }
 
 // The error must not open a dialog, that would stop the program for ever
@@ -188,9 +188,9 @@ TEST_P(ExportsMissingFolderTests, EndsWhenTheFolderCannotBeCreated)
 {
     TestCtApp testCtApp{};
     const fs::path notDirpath = testCtApp.getCtTmp()->getHiddenDirPath("UT") / "file";
-    Glib::file_set_contents(notDirpath.string(), "not a folder");
+    fs::file_set_contents(notDirpath.string(), "not a folder");
     runExport(testCtApp, notDirpath / "folder");
-    EXPECT_EQ("not a folder", Glib::file_get_contents(notDirpath.string()));
+    EXPECT_EQ("not a folder", fs::file_get_contents(notDirpath.string()));
 }
 
 INSTANTIATE_TEST_CASE_P(
@@ -228,22 +228,22 @@ std::string runRichTableExport(TestCtApp& testCtApp, const std::string& exportSw
     fs::path tmpDirpath = testCtApp.getCtTmp()->getHiddenDirPath("UT");
     if (exportSwitch.find("html") != std::string::npos) {
         outFilepath = tmpDirpath /
-            (Glib::path_get_basename(UT::testRichTableDocPath)+"_HTML") /
+            (fs::path_get_basename(UT::testRichTableDocPath)+"_HTML") /
             "rich_table_test_1.html"; // node "rich_table_test" with unique_id 1
     }
     else { // pdf
         outFilepath = tmpDirpath /
-            (Glib::path_get_basename(UT::testRichTableDocPath)+".pdf");
+            (fs::path_get_basename(UT::testRichTableDocPath)+".pdf");
     }
     const std::vector<std::string> vec_args{
         "cherrytree", UT::testRichTableDocPath, exportSwitch,
         tmpDirpath.string()};
     testCtApp.register_args(&vec_args);
-    gchar** pp_args = CtStrUtil::vector_to_array(vec_args);
+    char** pp_args = CtStrUtil::vector_to_array(vec_args);
     testCtApp.run(vec_args.size(), pp_args);
     g_strfreev(pp_args);
     if (!fs::is_regular_file(outFilepath)) return {};
-    return Glib::file_get_contents(outFilepath.string());
+    return fs::file_get_contents(outFilepath.string());
 }
 
 } // namespace
@@ -343,7 +343,7 @@ TEST(RichTableHtmlExportTests, ImageFilesAreExtracted)
     ASSERT_TRUE(fs::is_directory(imagesDir)) << "images/ subdir missing";
     bool foundPng = false;
     for (const fs::path& f : fs::get_dir_entries(imagesDir)) {
-        const std::string fname = Glib::path_get_basename(f.string());
+        const std::string fname = fs::path_get_basename(f.string());
         if (Glib::str_has_suffix(fname, ".png") and Glib::str_has_prefix(fname, "1-")) {
             foundPng = true; // node id 1 prefix, embedded cell images
             break;

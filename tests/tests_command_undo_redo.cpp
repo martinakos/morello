@@ -56,19 +56,19 @@ void TestUndoRedoApp::_run_tests(CtMainWin* pWin)
     ASSERT_TRUE(pBridge);
     ASSERT_TRUE(pBridge->isActive());
 
-    spdlog::info("=== Command Pattern Undo/Redo Testing ===");
+    ctlog::info("=== Command Pattern Undo/Redo Testing ===");
 
     // TEST 1: Text editing undo/redo (model level)
     {
-        spdlog::info("Test 1: Text editing → undo → redo (command pattern verification)");
+        ctlog::info("Test 1: Text editing → undo → redo (command pattern verification)");
 
         // Find a rich text node without complex widgets
         auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
         ASSERT_TRUE(ctIter);
-        gint64 nodeId = ctIter.get_node_id();
+        int64_t nodeId = ctIter.get_node_id();
 
         // Select node "b" and let GTK settle
-        pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+        pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
         drainEvents();
 
         auto buffer = pWin->curr_buffer();
@@ -78,7 +78,7 @@ void TestUndoRedoApp::_run_tests(CtMainWin* pWin)
         auto docModel = pBridge->getDocumentModel();
         auto node = docModel->getNodeById(nodeId);
         ASSERT_TRUE(node);
-        Glib::ustring originalXml = node->getContent().toXml();
+        CtString originalXml = node->getContent().toXml();
 
         // End any session that was auto-started by the cursor change, then
         // start a fresh session explicitly so we control exactly what's captured.
@@ -93,7 +93,7 @@ void TestUndoRedoApp::_run_tests(CtMainWin* pWin)
         drainEvents();
 
         // Verify model was modified
-        Glib::ustring modifiedXml = node->getContent().toXml();
+        CtString modifiedXml = node->getContent().toXml();
         ASSERT_NE(originalXml, modifiedXml);
 
         // Undo — still on node "b", so no node-switch happens during undo
@@ -101,27 +101,27 @@ void TestUndoRedoApp::_run_tests(CtMainWin* pWin)
         pBridge->undo();
         drainEvents();
 
-        Glib::ustring afterUndoXml = node->getContent().toXml();
+        CtString afterUndoXml = node->getContent().toXml();
 
         // Verify undo fully restored the original content
         ASSERT_EQ(originalXml, afterUndoXml);
-        ASSERT_TRUE(afterUndoXml.find("Test undo/redo") == Glib::ustring::npos);
+        ASSERT_TRUE(afterUndoXml.find("Test undo/redo") == CtString::npos);
 
         // Redo — verify model re-applies change
         ASSERT_TRUE(pBridge->canRedo());
         pBridge->redo();
         drainEvents();
 
-        Glib::ustring afterRedoXml = node->getContent().toXml();
-        ASSERT_TRUE(afterRedoXml.find("Test undo/redo") != Glib::ustring::npos);
+        CtString afterRedoXml = node->getContent().toXml();
+        ASSERT_TRUE(afterRedoXml.find("Test undo/redo") != CtString::npos);
         ASSERT_NE(originalXml, afterRedoXml);
 
-        spdlog::info("✓ Test 1 passed: Text undo/redo works at model level");
+        ctlog::info("✓ Test 1 passed: Text undo/redo works at model level");
     }
 
     // TEST 2: canUndo/canRedo state management
     {
-        spdlog::info("Test 2: canUndo/canRedo tracking");
+        ctlog::info("Test 2: canUndo/canRedo tracking");
 
         // After Test 1, we should have undo/redo available
         int undoCount = 0;
@@ -147,19 +147,19 @@ void TestUndoRedoApp::_run_tests(CtMainWin* pWin)
         // Now no more redos
         ASSERT_FALSE(pBridge->canRedo());
 
-        spdlog::info("✓ Test 2 passed: Undo/redo stack management works");
+        ctlog::info("✓ Test 2 passed: Undo/redo stack management works");
     }
 
-    spdlog::info("=== All command undo/redo tests passed! ===");
+    ctlog::info("=== All command undo/redo tests passed! ===");
 }
 
 TEST(CommandUndoRedoTests, Phase6_2_UndoRedoFunctionality)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
 
     TestUndoRedoApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);
@@ -202,7 +202,7 @@ void TestPastePrimaryApp::on_activate()
 
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     auto buffer = pWin->curr_buffer();
@@ -215,11 +215,11 @@ void TestPastePrimaryApp::on_activate()
     pBridge->endTextEditSession();
     drainEvents();
 
-    const Glib::ustring originalText = buffer->get_text();
+    const CtString originalText = buffer->get_text();
     const size_t baselineUndoSize = pBridge->getUndoStackDescriptions().size();
 
     // Stage the PRIMARY selection (the same buffer GTK pastes from on middle-click).
-    const Glib::ustring pasteText = "PRIMARY-paste-test";
+    const CtString pasteText = "PRIMARY-paste-test";
     Gtk::Clipboard::get(GDK_SELECTION_PRIMARY)->set_text(pasteText);
     drainEvents();
 
@@ -228,9 +228,9 @@ void TestPastePrimaryApp::on_activate()
     drainEvents();
 
     // The text must have been inserted ...
-    const Glib::ustring afterPasteText = buffer->get_text();
+    const CtString afterPasteText = buffer->get_text();
     ASSERT_NE(originalText, afterPasteText);
-    ASSERT_TRUE(afterPasteText.find(pasteText) != Glib::ustring::npos);
+    ASSERT_TRUE(afterPasteText.find(pasteText) != CtString::npos);
 
     // ... and a new undo command must have been pushed (the regression check).
     const auto undoStack = pBridge->getUndoStackDescriptions();
@@ -240,8 +240,8 @@ void TestPastePrimaryApp::on_activate()
     // Undo must reverse the paste.
     pBridge->undo();
     drainEvents();
-    const Glib::ustring afterUndoText = buffer->get_text();
-    ASSERT_TRUE(afterUndoText.find(pasteText) == Glib::ustring::npos);
+    const CtString afterUndoText = buffer->get_text();
+    ASSERT_TRUE(afterUndoText.find(pasteText) == CtString::npos);
 
     pWin->force_exit() = true;
     remove_window(*pWin);
@@ -249,11 +249,11 @@ void TestPastePrimaryApp::on_activate()
 
 TEST(CommandUndoRedoTests, MiddleClickPrimaryPasteCreatesUndoCommand)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
 
     TestPastePrimaryApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);
@@ -294,7 +294,7 @@ TEST(CommandUndoRedoTests, SpaceOnlySession_ProducesCommand)
 
     // Simulate what beginTextEditSession + buffer insert does:
     // create a minimal buffer, begin session, then manually call onBufferInsert
-    auto buffer = Gtk::TextBuffer::create();
+    auto buffer = CtTextBuffer::create();
     session.begin(1, buffer, nullptr);
 
     // Insert a space into both the model and the session
@@ -321,7 +321,7 @@ TEST(CommandUndoRedoTests, OvertypeSelectionSameLength_ProducesCommand)
     model->addNode(node, 0);
     node->getContent().insertText(0, "abc", {});
 
-    auto buffer = Gtk::TextBuffer::create();
+    auto buffer = CtTextBuffer::create();
     buffer->set_text("abc");
 
     CtTextEditSession session(model);
@@ -330,15 +330,15 @@ TEST(CommandUndoRedoTests, OvertypeSelectionSameLength_ProducesCommand)
     // GTK does this on overtype: erase the selection, then insert the char
     buffer->erase(buffer->get_iter_at_offset(1), buffer->get_iter_at_offset(2));
     buffer->insert(buffer->get_iter_at_offset(1), "X");
-    ASSERT_EQ(Glib::ustring("aXc"), node->getContent().getText()) << "session keeps the model in sync";
+    ASSERT_EQ(CtString("aXc"), node->getContent().getText()) << "session keeps the model in sync";
 
     auto cmd = session.end(buffer, {}, 2);
     ASSERT_NE(cmd, nullptr) << "same-length replacement must produce an undo entry";
 
     cmd->undo();
-    EXPECT_EQ(Glib::ustring("abc"), node->getContent().getText());
+    EXPECT_EQ(CtString("abc"), node->getContent().getText());
     cmd->redo();
-    EXPECT_EQ(Glib::ustring("aXc"), node->getContent().getText());
+    EXPECT_EQ(CtString("aXc"), node->getContent().getText());
 }
 
 TEST(CommandUndoRedoTests, TypeThenBackspaceSameText_IsNetZero)
@@ -351,7 +351,7 @@ TEST(CommandUndoRedoTests, TypeThenBackspaceSameText_IsNetZero)
     model->addNode(node, 0);
     node->getContent().insertText(0, "abc", {});
 
-    auto buffer = Gtk::TextBuffer::create();
+    auto buffer = CtTextBuffer::create();
     buffer->set_text("abc");
 
     CtTextEditSession session(model);
@@ -359,7 +359,7 @@ TEST(CommandUndoRedoTests, TypeThenBackspaceSameText_IsNetZero)
 
     buffer->insert(buffer->end(), "xyz");
     buffer->erase(buffer->get_iter_at_offset(3), buffer->end());
-    ASSERT_EQ(Glib::ustring("abc"), node->getContent().getText());
+    ASSERT_EQ(CtString("abc"), node->getContent().getText());
 
     auto cmd = session.end(buffer, {}, 3);
     EXPECT_EQ(cmd, nullptr) << "typing then deleting the same text needs no undo entry";
@@ -398,8 +398,8 @@ void TestNodeCommandSessionApp::on_activate()
     // Select a rich-text node
     auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(ctIter);
-    gint64 nodeId = ctIter.get_node_id();
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    int64_t nodeId = ctIter.get_node_id();
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     auto docModel = pBridge->getDocumentModel();
@@ -416,7 +416,7 @@ void TestNodeCommandSessionApp::on_activate()
     CtNodeProps props;
     props.name = "temp_child";
     props.syntax = "custom-colors";
-    gint64 childId = 9999;
+    int64_t childId = 9999;
     auto addCmd = std::make_unique<AddNodeCommand>(
         docModel.get(), childId, nodeId, -1, props, CtNodeContent{});
     pBridge->pushNodeCommand(std::move(addCmd));
@@ -448,8 +448,8 @@ void TestNodeCommandSessionApp::on_activate()
     // After full redo, the buffer should contain "tracked"
     buffer = pWin->curr_buffer();
     if (buffer) {
-        Glib::ustring text = buffer->get_text();
-        EXPECT_TRUE(text.find("tracked") != Glib::ustring::npos)
+        CtString text = buffer->get_text();
+        EXPECT_TRUE(text.find("tracked") != CtString::npos)
             << "Expected 'tracked' in buffer after full undo+redo, got: " << text.raw();
     }
 
@@ -459,11 +459,11 @@ void TestNodeCommandSessionApp::on_activate()
 
 TEST(CommandUndoRedoTests, PushNodeCommand_RestartsEditSession)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
 
     TestNodeCommandSessionApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);
@@ -506,7 +506,7 @@ void TestPasteRichFormatApp::on_activate()
     ASSERT_TRUE(ctIter);
     ASSERT_TRUE(ctIter.get_node_is_rich_text());
     ctIter.set_node_read_only(false);
-    pWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(ctIter));
+    pWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(ctIter));
     drainEvents();
 
     auto buffer = pWin->curr_buffer();
@@ -523,19 +523,19 @@ void TestPasteRichFormatApp::on_activate()
     auto isBoldAtOffset = [&](int offset) {
         return buffer->get_iter_at_offset(offset).has_tag(boldTag);
     };
-    const Glib::ustring boldWord = "PASTETEST";
+    const CtString boldWord = "PASTETEST";
     auto countBoldWord = [&]() {
-        const Glib::ustring text = buffer->get_text();
+        const CtString text = buffer->get_text();
         size_t count = 0, pos = 0;
-        while ((pos = text.find(boldWord, pos)) != Glib::ustring::npos) { ++count; pos += boldWord.size(); }
+        while ((pos = text.find(boldWord, pos)) != CtString::npos) { ++count; pos += boldWord.size(); }
         return count;
     };
 
     // Create a bold run at the end of the buffer to act as the copy source.
     {
-        Gtk::TextIter endIter = buffer->end();
+        CtTextIter endIter = buffer->end();
         const int boldStart = endIter.get_offset();
-        buffer->insert_with_tags_by_name(endIter, boldWord, std::vector<Glib::ustring>{boldTagName});
+        buffer->insert_with_tags_by_name(endIter, boldWord, std::vector<CtString>{boldTagName});
         drainEvents();
         ASSERT_TRUE(isBoldAtOffset(boldStart));
         buffer->select_range(buffer->get_iter_at_offset(boldStart),
@@ -581,11 +581,11 @@ void TestPasteRichFormatApp::on_activate()
 
 TEST(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
 
     TestPasteRichFormatApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);

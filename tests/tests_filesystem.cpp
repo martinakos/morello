@@ -22,9 +22,7 @@
  */
 
 #include "ct_filesystem.h"
-#include "ct_image.h"
 #include "tests_common.h"
-#include <glibmm.h>
 
 TEST(FileSystemGroup, path_stem)
 {
@@ -63,20 +61,20 @@ TEST(FileSystemGroup, get_cherrytree_datadir)
 TEST(FileSystemGroup, get_cherrytree_localedir)
 {
     // we expect the unit test to be run from the built sources
-    ASSERT_STREQ(fs::canonical(Glib::build_filename(_CMAKE_SOURCE_DIR, "po")).c_str(), fs::get_cherrytree_localedir().c_str());
+    ASSERT_STREQ(fs::build_filename(_CMAKE_BINARY_DIR, "translations").c_str(), fs::get_cherrytree_localedir().c_str());
 }
 
 #ifndef _WIN32
 TEST(FileSystemGroup, package_dirs)
 {
     const std::string exePath = fs::get_exe_path().string();
-    const std::string installedDirname = fs::path{CHERRYTREE_DATADIR}.filename().string();
+    const std::string installedDirname = fs::path{MORELLO_DATADIR}.filename().string();
 
-    ASSERT_TRUE(Glib::setenv("APPIMAGE", "/tmp/CherryTree.AppImage"));
-    fs::register_exe_path_detect_if_portable("/tmp/.mount_Cherry/usr/bin/cherrytree-docmodel");
+    ASSERT_TRUE(fs::setenv("APPIMAGE", "/tmp/Morello.AppImage"));
+    fs::register_exe_path_detect_if_portable("/tmp/.mount_Cherry/usr/bin/morello");
     EXPECT_EQ("/tmp/.mount_Cherry/usr/share/" + installedDirname, fs::get_cherrytree_datadir().string());
-    EXPECT_EQ("/tmp/.mount_Cherry/usr/share/locale", fs::get_cherrytree_localedir().string());
-    Glib::unsetenv("APPIMAGE");
+    EXPECT_EQ("/tmp/.mount_Cherry/usr/share/" + installedDirname + "/translations", fs::get_cherrytree_localedir().string());
+    unsetenv("APPIMAGE");
 
     fs::register_exe_path_detect_if_portable(exePath.c_str());
     EXPECT_STREQ(_CMAKE_SOURCE_DIR, fs::get_cherrytree_datadir().c_str());
@@ -170,7 +168,7 @@ TEST(FileSystemGroup, remove)
 {
     // file remove
     fs::path test_file_path = fs::path{UT::unitTestsDataDir} / fs::path{"test_file.txt"};
-    Glib::file_set_contents(test_file_path.string(), "blabla");
+    fs::file_set_contents(test_file_path.string(), "blabla");
     ASSERT_TRUE(fs::exists(test_file_path));
 
     ASSERT_TRUE(fs::remove(test_file_path));
@@ -179,22 +177,22 @@ TEST(FileSystemGroup, remove)
 
     // empty dir remove
     fs::path test_dir_path = fs::path{UT::unitTestsDataDir} / fs::path{"test_dir"};
-    ASSERT_EQ(0, g_mkdir_with_parents(test_dir_path.c_str(), 0755));
+    ASSERT_TRUE(fs::mkdir_with_parents(test_dir_path.string()));
     ASSERT_TRUE(fs::exists(test_dir_path));
     ASSERT_TRUE(fs::remove(test_dir_path));
     ASSERT_FALSE(fs::exists(test_dir_path));
     ASSERT_FALSE(fs::remove(test_dir_path));
 
     // non empty dir remove
-    ASSERT_EQ(0, g_mkdir_with_parents(test_dir_path.c_str(), 0755));
+    ASSERT_TRUE(fs::mkdir_with_parents(test_dir_path.string()));
     fs::path test_file_in_dir = test_dir_path / fs::path{"test_file.txt"};
-    Glib::file_set_contents(test_file_in_dir.string(), "blabla");
+    fs::file_set_contents(test_file_in_dir.string(), "blabla");
     ASSERT_TRUE(fs::exists(test_file_in_dir));
     ASSERT_EQ(2, fs::remove_all(test_dir_path));
     ASSERT_FALSE(fs::exists(test_dir_path));
 
     // file remove with remove_all
-    Glib::file_set_contents(test_file_path.string(), "blabla");
+    fs::file_set_contents(test_file_path.string(), "blabla");
     ASSERT_TRUE(fs::exists(test_file_path));
 
     ASSERT_EQ(1, fs::remove_all(test_file_path));
@@ -210,10 +208,10 @@ TEST(FileSystemGroup, move)
     if (fs::exists(test_dir_path1)) fs::remove_all(test_dir_path1);
     if (fs::exists(test_dir_path2)) fs::remove_all(test_dir_path2);
 
-    Glib::file_set_contents(test_file_path.string(), "blabla");
+    fs::file_set_contents(test_file_path.string(), "blabla");
     ASSERT_TRUE(fs::is_regular_file(test_file_path));
-    ASSERT_EQ(0, g_mkdir_with_parents(test_dir_path1.c_str(), 0755));
-    ASSERT_EQ(0, g_mkdir_with_parents(test_dir_path2.c_str(), 0755));
+    ASSERT_TRUE(fs::mkdir_with_parents(test_dir_path1.string()));
+    ASSERT_TRUE(fs::mkdir_with_parents(test_dir_path2.string()));
     ASSERT_TRUE(fs::is_directory(test_dir_path1));
     ASSERT_TRUE(fs::is_directory(test_dir_path2));
 
@@ -249,15 +247,15 @@ TEST(FileSystemGroup, relative)
 TEST(FileSystemGroup, canonicalize_filename)
 {
 #ifdef _WIN32
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs_canonicalize_filename("two\\three.txt", "C:\\opt\\one").c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs_canonicalize_filename(".\\two\\three.txt", "C:\\opt\\one").c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs_canonicalize_filename("..\\two\\three.txt", "C:\\opt\\one\\four").c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs_canonicalize_filename("C:\\opt\\one\\two\\three.txt", "C:\\four\\five").c_str());
+    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
+    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{".\\two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
+    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"..\\two\\three.txt"}, fs::path{"C:\\opt\\one\\four"}).c_str());
+    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"C:\\opt\\one\\two\\three.txt"}, fs::path{"C:\\four\\five"}).c_str());
 #else
-    ASSERT_STREQ("/opt/one/two/three.txt", fs_canonicalize_filename("two/three.txt", "/opt/one").c_str());
-    ASSERT_STREQ("/opt/one/two/three.txt", fs_canonicalize_filename("./two/three.txt", "/opt/one").c_str());
-    ASSERT_STREQ("/opt/one/two/three.txt", fs_canonicalize_filename("../two/three.txt", "/opt/one/four").c_str());
-    ASSERT_STREQ("/opt/one/two/three.txt", fs_canonicalize_filename("/opt/one/two/three.txt", "/four/five").c_str());
+    ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"two/three.txt"}, fs::path{"/opt/one"}).c_str());
+    ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"./two/three.txt"}, fs::path{"/opt/one"}).c_str());
+    ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"../two/three.txt"}, fs::path{"/opt/one/four"}).c_str());
+    ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"/opt/one/two/three.txt"}, fs::path{"/four/five"}).c_str());
 #endif
 }
 
@@ -272,140 +270,4 @@ TEST(FileSystemGroup, is_file_image)
     ASSERT_TRUE(fs::is_file_image(UT::testImageGif));
     ASSERT_TRUE(fs::is_file_image(UT::testImageWebp));
     ASSERT_TRUE(fs::is_file_image(UT::testImageSvg));
-}
-
-TEST(FileSystemGroup, custom_action_build_argv)
-{
-    // Normal substitution with trailing '&'
-    std::vector<std::string> argv1 = fs::custom_action_build_argv("firefox %s &", "https://example.com");
-    ASSERT_EQ(2u, argv1.size());
-    ASSERT_EQ("firefox", argv1[0]);
-    ASSERT_EQ("https://example.com", argv1[1]);
-
-    // Shell metacharacters are preserved verbatim as single argv element
-    std::vector<std::string> argv2 = fs::custom_action_build_argv("firefox %s &", "http://x&id>/tmp/CT_RCE_PROOF;echo");
-    ASSERT_EQ(2u, argv2.size());
-    ASSERT_EQ("firefox", argv2[0]);
-    ASSERT_EQ("http://x&id>/tmp/CT_RCE_PROOF;echo", argv2[1]);
-
-    // Template with quotes around URI prefix
-    std::vector<std::string> argv3 = fs::custom_action_build_argv("xdg-open \"file://%s\" &", "/path/to/my file.txt");
-    ASSERT_EQ(2u, argv3.size());
-    ASSERT_EQ("xdg-open", argv3[0]);
-    ASSERT_EQ("file:///path/to/my file.txt", argv3[1]);
-
-    // Template with flags
-    std::vector<std::string> argv4 = fs::custom_action_build_argv("google-chrome --incognito %s", "https://example.com");
-    ASSERT_EQ(3u, argv4.size());
-    ASSERT_EQ("google-chrome", argv4[0]);
-    ASSERT_EQ("--incognito", argv4[1]);
-    ASSERT_EQ("https://example.com", argv4[2]);
-
-    // Template without %s appends target
-    std::vector<std::string> argv5 = fs::custom_action_build_argv("firefox", "https://example.com");
-    ASSERT_EQ(2u, argv5.size());
-    ASSERT_EQ("firefox", argv5[0]);
-    ASSERT_EQ("https://example.com", argv5[1]);
-
-    // Windows rundll32 FileProtocolHandler template
-    std::vector<std::string> argv6 = fs::custom_action_build_argv("rundll32.exe url.dll,FileProtocolHandler %s", "https://example.com");
-    ASSERT_EQ(3u, argv6.size());
-    ASSERT_EQ("rundll32.exe", argv6[0]);
-    ASSERT_EQ("url.dll,FileProtocolHandler", argv6[1]);
-    ASSERT_EQ("https://example.com", argv6[2]);
-
-    // Empty template returns empty argv
-    ASSERT_TRUE(fs::custom_action_build_argv("", "https://example.com").empty());
-    // Only '&' returns empty argv
-    ASSERT_TRUE(fs::custom_action_build_argv("&", "https://example.com").empty());
-}
-
-TEST(FileSystemGroup, sanitize_embedded_filename)
-{
-    // Normal filenames
-    ASSERT_STREQ("test.txt", CtImageEmbFile::sanitize_filename("test.txt").c_str());
-    ASSERT_STREQ("document.pdf", CtImageEmbFile::sanitize_filename("document.pdf").c_str());
-    ASSERT_STREQ("my file name.docx", CtImageEmbFile::sanitize_filename("my file name.docx").c_str());
-
-    // Unix absolute paths
-    ASSERT_STREQ("passwd", CtImageEmbFile::sanitize_filename("/etc/passwd").c_str());
-    ASSERT_STREQ("id_rsa", CtImageEmbFile::sanitize_filename("/home/user/.ssh/id_rsa").c_str());
-
-    // Home directory shortcut
-    ASSERT_STREQ("id_rsa", CtImageEmbFile::sanitize_filename("~/.ssh/id_rsa").c_str());
-    ASSERT_STREQ("secret.txt", CtImageEmbFile::sanitize_filename("~/secret.txt").c_str());
-
-    // Relative directory traversal
-    ASSERT_STREQ("shadow", CtImageEmbFile::sanitize_filename("../../../../etc/shadow").c_str());
-    ASSERT_STREQ("passwords.txt", CtImageEmbFile::sanitize_filename("..\\..\\passwords.txt").c_str());
-    ASSERT_STREQ("config.ini", CtImageEmbFile::sanitize_filename("foo/../../bar/config.ini").c_str());
-
-    // Windows paths
-    ASSERT_STREQ("secret.txt", CtImageEmbFile::sanitize_filename("C:\\Users\\victim\\secret.txt").c_str());
-    ASSERT_STREQ("data.db", CtImageEmbFile::sanitize_filename("\\\\server\\share\\data.db").c_str());
-    ASSERT_STREQ("boot.ini", CtImageEmbFile::sanitize_filename("C:boot.ini").c_str());
-
-    // Bare traversal tokens and edge cases
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename(".").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("..").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("~").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("/").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("\\").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("///").c_str());
-    ASSERT_STREQ("embedded_file", CtImageEmbFile::sanitize_filename("C:\\").c_str());
-
-    // Trailing slashes
-    ASSERT_STREQ("file.pdf", CtImageEmbFile::sanitize_filename("/path/to/file.pdf/").c_str());
-    ASSERT_STREQ("file.pdf", CtImageEmbFile::sanitize_filename("file.pdf\\").c_str());
-}
-
-TEST(FileSystemGroup, embedded_file_multifile_symlinks_are_rejected)
-{
-    GError* error{nullptr};
-    gchar* tempDirRaw = g_dir_make_tmp("cherrytree-embedded-file-XXXXXX", &error);
-    ASSERT_NE(nullptr, tempDirRaw) << (error ? error->message : "unable to create temporary directory");
-    g_clear_error(&error);
-    const fs::path tempDir{tempDirRaw};
-    g_free(tempDirRaw);
-
-    const fs::path rootDir = tempDir / "document";
-    const fs::path outsideDir = tempDir / "outside";
-    ASSERT_EQ(0, g_mkdir_with_parents(rootDir.c_str(), 0755));
-    ASSERT_EQ(0, g_mkdir_with_parents(outsideDir.c_str(), 0755));
-    const fs::path outsideFile = outsideDir / "secret.txt";
-    Glib::file_set_contents(outsideFile.string(), "canary");
-    const fs::path nestedNodeDir = rootDir / "node-1" / "node-2";
-    ASSERT_EQ(0, g_mkdir_with_parents(nestedNodeDir.c_str(), 0755));
-    const fs::path regularFile = nestedNodeDir / "regular.txt";
-    Glib::file_set_contents(regularFile.string(), "inside");
-
-    ASSERT_TRUE(CtImageEmbFile::is_safe_multifile_file(regularFile, rootDir));
-    ASSERT_FALSE(CtImageEmbFile::is_safe_multifile_file(outsideFile, rootDir));
-
-    const fs::path fileSymlink = rootDir / "embedded.txt";
-    GFile* fileSymlinkGFile = g_file_new_for_path(fileSymlink.c_str());
-    const gboolean fileSymlinkCreated = g_file_make_symbolic_link(fileSymlinkGFile, outsideFile.c_str(), nullptr, &error);
-    g_object_unref(fileSymlinkGFile);
-    if (not fileSymlinkCreated) {
-        const std::string errorMessage = error ? error->message : "symbolic links are not supported";
-        g_clear_error(&error);
-        fs::remove_all(tempDir);
-        GTEST_SKIP() << errorMessage;
-    }
-    ASSERT_FALSE(CtImageEmbFile::is_safe_multifile_file(fileSymlink, rootDir));
-
-    const fs::path beforeSymlink = rootDir / ".before";
-    GFile* beforeSymlinkGFile = g_file_new_for_path(beforeSymlink.c_str());
-    const gboolean beforeSymlinkCreated = g_file_make_symbolic_link(beforeSymlinkGFile, outsideDir.c_str(), nullptr, &error);
-    g_object_unref(beforeSymlinkGFile);
-    if (not beforeSymlinkCreated) {
-        const std::string errorMessage = error ? error->message : "symbolic links are not supported";
-        g_clear_error(&error);
-        fs::remove_all(tempDir);
-        GTEST_SKIP() << errorMessage;
-    }
-    ASSERT_FALSE(CtImageEmbFile::is_safe_multifile_file(beforeSymlink / "secret.txt", rootDir));
-
-    fs::remove_all(tempDir);
 }

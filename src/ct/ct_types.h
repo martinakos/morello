@@ -34,10 +34,14 @@
 #include <type_traits>
 #include <array>
 #include <vector>
-#include <glibmm/ustring.h>
-#include <gtkmm/liststore.h>
-#include <gtkmm/textbuffer.h>
-#include "ct_xml_compat.h"
+#include <cmath>
+#include <cstring>
+#include <ctime>
+#include <map>
+#include <memory>
+#include <unordered_set>
+#include "ct_base.h"
+#include "ct_xml.h"
 #include "ct_const.h"
 
 namespace fs {
@@ -73,30 +77,27 @@ enum class CtRestoreExpColl : int { FROM_STR=0, ALL_EXP=1, ALL_COLL=2 };
 
 enum class CtMatchType { None, Content, NameNTags, DrawingCanvases, TextInImages };
 
-class CtCodebox;
-class CtMainWin;
-using CtPairCodeboxMainWin = std::pair<CtCodebox*, CtMainWin*>;
-using CtDelayedTextBufferMap = std::unordered_map<gint64, std::shared_ptr<xmlpp::Document>>;
+using CtDelayedTextBufferMap = std::unordered_map<int64_t, std::shared_ptr<CtXmlDocument>>;
 using CtCurrAttributesMap = std::unordered_map<std::string_view, std::string>;
-using CtSharedNodesMap = std::map<gint64, std::set<gint64>>;
+using CtSharedNodesMap = std::map<int64_t, std::set<int64_t>>;
 
 enum class CtLinkType { None, Webs, File, Fold, Node };
 
 struct CtLinkEntry
 {
     CtLinkType    type{CtLinkType::None};
-    gint64        node_id{-1};
-    Glib::ustring webs;
-    Glib::ustring file;
-    Glib::ustring fold;
-    Glib::ustring anch;
-    const Glib::ustring& get_target_searchable() const {
+    int64_t        node_id{-1};
+    CtString webs;
+    CtString file;
+    CtString fold;
+    CtString anch;
+    const CtString& get_target_searchable() const {
         if (CtLinkType::Webs == type) return webs;
         if (CtLinkType::File == type) return file;
         if (CtLinkType::Fold == type) return fold;
         return anch;
     }
-    void set_target_searchable(const Glib::ustring& target_searchable) {
+    void set_target_searchable(const CtString& target_searchable) {
         if (CtLinkType::Webs == type) webs = target_searchable;
         else if (CtLinkType::File == type) file = target_searchable;
         else if (CtLinkType::Fold == type) fold = target_searchable;
@@ -130,24 +131,17 @@ struct CtListInfo
     operator bool() const { return type != CtListType::None; }
 };
 
-struct CtTextRange
-{
-    Gtk::TextIter iter_start;
-    Gtk::TextIter iter_end;
-    int leading_chars_num{0};
-};
-
 struct CtTimelineEntry
 {
-    gint64      nodeId{0};
-    gint64      timestamp{0};
+    int64_t      nodeId{0};
+    int64_t      timestamp{0};
     int         useDay{0};
-    int         cursorPos{0};
+    CtFileOffset cursorPos{0};
     int         scrollPos{0};
     std::string actionDescription;
     std::string actionType;
-    int         regionOffset{-1};
-    int         regionLength{0};
+    CtFileOffset regionOffset{-1};
+    int         regionLength{0}; // in characters
     int         canvasIdx{-1};
     std::string deltaData;
     // the node's name and path ("Parent / Node") when the entry was made, shown once
@@ -160,14 +154,11 @@ struct CtRecentDocRestore
 {
     std::string   exp_coll_str;   // list of expanded nodes
     std::string   node_path;      // the current node
-    int           cursor_pos{0};  // cursor position in the current node
+    CtFileOffset  cursor_pos{0};  // cursor position in the current node
     int           v_adj_val{0};   // text vertical scrollbar position in the current node
 };
 using CtRecentDocsRestore = std::unordered_map<std::string, CtRecentDocRestore>;
 
-class CtTextCell;
-using CtTableRow = std::vector<void*>; // CtTextCell* (for CtTableHeavy) or Glib::ustring* (for CtTableLight)
-using CtTableMatrix = std::vector<CtTableRow>;
 using CtTableColWidths = std::vector<int>;
 
 template<class TYPE>
@@ -208,32 +199,17 @@ struct CtScalableTag
         if (strchr(serialised, '.') or strchr(serialised, ',')) {
             serialised = fallback; // legacy scale stored as double was not locale proof
         }
-        gchar** arrayOfStrings = g_strsplit(serialised, sep.c_str(), -1);
-        gchar** ptr = arrayOfStrings;
-        if (*ptr) {
-            scale = static_cast<double>(std::stoi(*ptr))/1000;
-            ++ptr;
-            if (*ptr) {
-                foreground = *ptr;
-                ++ptr;
-                if (*ptr) {
-                    background = *ptr;
-                    ++ptr;
-                    if (*ptr) {
-                        bold = std::stoi(*ptr);
-                        ++ptr;
-                        if (*ptr) {
-                            italic = std::stoi(*ptr);
-                            ++ptr;
-                            if (*ptr) {
-                                underline = std::stoi(*ptr);
-                            }
-                        }
-                    }
-                }
-            }
+        std::vector<std::string> fields{""};
+        for (const char* p = serialised; *p; ++p) {
+            if (sep[0] == *p) fields.emplace_back(); else fields.back() += *p;
         }
-        g_strfreev(arrayOfStrings);
+        if (fields.front().empty()) return;
+        scale = static_cast<double>(std::stoi(fields[0]))/1000;
+        if (fields.size() > 1) foreground = fields[1];
+        if (fields.size() > 2) background = fields[2];
+        if (fields.size() > 3) bold = std::stoi(fields[3]);
+        if (fields.size() > 4) italic = std::stoi(fields[4]);
+        if (fields.size() > 5) underline = std::stoi(fields[5]);
     }
     std::string serialise() const {
         return std::to_string(static_cast<unsigned>(round(scale*1000))) + sep +
@@ -251,22 +227,17 @@ struct CtScalableTag
     bool underline{false};
 };
 
-struct CtRecentDocsFilepaths : public CtMaxSizedList<fs::path>
+struct CtLatestSearches : public CtMaxSizedList<CtString>
 {
-    CtRecentDocsFilepaths() : CtMaxSizedList<fs::path>{10} {}
+    CtLatestSearches() : CtMaxSizedList<CtString>{10} {}
 };
 
-struct CtLatestSearches : public CtMaxSizedList<Glib::ustring>
+struct CtColoursUserPalette : public CtMaxSizedList<CtColor>
 {
-    CtLatestSearches() : CtMaxSizedList<Glib::ustring>{10} {}
-};
-
-struct CtColoursUserPalette : public CtMaxSizedList<Gdk::RGBA>
-{
-    CtColoursUserPalette() : CtMaxSizedList<Gdk::RGBA>{18} {}
-    Gdk::RGBA* at(const int i) {
+    CtColoursUserPalette() : CtMaxSizedList<CtColor>{18} {}
+    CtColor* at(const int i) {
         int idx{0};
-        for (Gdk::RGBA& element : *this) {
+        for (CtColor& element : *this) {
             if (i == idx) return &element;
             ++idx;
         }
@@ -277,16 +248,16 @@ struct CtColoursUserPalette : public CtMaxSizedList<Gdk::RGBA>
 class CtStringSplittable
 {
 private:
-    using vect_t = std::vector<Glib::ustring>;
+    using vect_t = std::vector<CtString>;
 
 public:
-    CtStringSplittable(const Glib::ustring& str) : _string_cache(str) {
+    CtStringSplittable(const CtString& str) : _string_cache(str) {
         for (const auto ch : _string_cache) {
             _internal_vec.emplace_back(1, ch);
         }
     }
 
-    const Glib::ustring& operator[](size_t index) const { return _internal_vec[index]; }
+    const CtString& operator[](size_t index) const { return _internal_vec[index]; }
 
     size_t size() const { return _internal_vec.size(); }
 
@@ -299,10 +270,10 @@ public:
     typename vect_t::const_iterator end() const { return _internal_vec.end(); }
     typename vect_t::const_iterator begin() const { return _internal_vec.begin(); }
 
-    const Glib::ustring& item() const { return _string_cache; }
+    const CtString& item() const { return _string_cache; }
 
 private:
-    Glib::ustring _string_cache;
+    CtString _string_cache;
     vect_t        _internal_vec;
 };
 
@@ -319,28 +290,16 @@ struct CtStorageSyncPending
     bool                                           fix_db_tables{true};
     bool                                           bookmarks_to_write{false};
     bool                                           timeline_to_write{false};
-    std::unordered_map<gint64, gint64>             timeline_nodes_to_hide; // nodes now password protected, and their area
-    std::unordered_map<gint64, CtStorageNodeState> nodes_to_write_dict;
-    std::unordered_set<gint64>                     nodes_to_rm_set;
-};
-
-enum class CtBackupType { None, SingleFile, MultiFile };
-struct CtBackupEncryptData
-{
-    CtBackupType backupType;
-    bool needEncrypt;
-    std::string main_backup;
-    std::string file_path;
-    std::string password;
-    std::string extracted_copy;
-    time_t* p_mod_time;
+    std::unordered_map<int64_t, int64_t>             timeline_nodes_to_hide; // nodes now password protected, and their area
+    std::unordered_map<int64_t, CtStorageNodeState> nodes_to_write_dict;
+    std::unordered_set<int64_t>                     nodes_to_rm_set;
 };
 
 struct CtStockIcon
 {
-    static const gchar* at(const size_t i) {
+    static const char* at(const size_t i) {
         if (i < CtConst::_NODE_CUSTOM_ICONS.size()) {
-            const gchar* retVal = CtConst::_NODE_CUSTOM_ICONS.at(i);
+            const char* retVal = CtConst::_NODE_CUSTOM_ICONS.at(i);
             if (retVal) {
                 return retVal;
             }
@@ -472,139 +431,16 @@ struct CtSearchOptions {
     bool        replace_in_link_targets{false};
 };
 
-namespace Gtk { class Dialog; }
-
 struct CtMatchRowData {
-    gint64          node_id;
-    Glib::ustring   node_name;
-    Glib::ustring   node_hier_name;
+    int64_t          node_id;
+    CtString   node_name;
+    CtString   node_hier_name;
     int             start_offset;
     int             end_offset;
     int             line_num;
-    Glib::ustring   line_content;
+    CtString   line_content;
     CtAnchWidgType  anch_type;
     int             anch_cell_idx;
     int             anch_offs_start;
     int             anch_offs_end;
 };
-class CtMatchDialogStore : public Gtk::ListStore
-{
-public:
-    const size_t cMaxMatchesInPage;
-    struct CtMatchModelColumns : public Gtk::TreeModelColumnRecord {
-        Gtk::TreeModelColumn<gint64>         node_id;
-        Gtk::TreeModelColumn<Glib::ustring>  node_name;
-        Gtk::TreeModelColumn<Glib::ustring>  node_hier_name;
-        Gtk::TreeModelColumn<int>            start_offset;
-        Gtk::TreeModelColumn<int>            end_offset;
-        Gtk::TreeModelColumn<int>            line_num;
-        Gtk::TreeModelColumn<Glib::ustring>  line_content;
-        Gtk::TreeModelColumn<CtAnchWidgType> anch_type;
-        Gtk::TreeModelColumn<int>            anch_cell_idx;
-        Gtk::TreeModelColumn<int>            anch_offs_start;
-        Gtk::TreeModelColumn<int>            anch_offs_end;
-        CtMatchModelColumns() {
-            add(node_id);
-            add(node_name);
-            add(node_hier_name);
-            add(start_offset);
-            add(end_offset);
-            add(line_num);
-            add(line_content);
-            add(anch_type);
-            add(anch_cell_idx);
-            add(anch_offs_start);
-            add(anch_offs_end);
-        }
-    } columns;
-    std::array<int, 2>  dlg_size{0,0};
-    std::array<int, 2>  dlg_pos{0,0};
-    std::string         saved_path;
-
-    static Glib::RefPtr<CtMatchDialogStore> create(const size_t maxMatchesInPage);
-
-    void deep_clear();
-    CtMatchRowData* add_row(const gint64 node_id,
-                            const Glib::ustring& node_name,
-                            const Glib::ustring& node_hier_name,
-                            const int start_offset,
-                            const int end_offset,
-                            const int line_num,
-                            const Glib::ustring& line_content,
-                            const CtAnchWidgType anch_type,
-                            const int anch_cell_idx,
-                            const int anch_offs_start,
-                            const int anch_offs_end);
-    void load_current_page();
-    void load_next_page();
-    void load_prev_page();
-    size_t get_tot_matches();
-    bool is_multipage();
-    bool has_next_page();
-    bool has_prev_page();
-    std::string get_this_page_range();
-    std::string get_next_page_range();
-    std::string get_prev_page_range();
-
-private:
-    CtMatchDialogStore(const size_t maxMatchesInPage)
-     : cMaxMatchesInPage{maxMatchesInPage}
-    {}
-    Gtk::TreeModel::iterator _add_row(const CtMatchRowData& row_data);
-
-    int                         _page_idx{0};
-    std::vector<CtMatchRowData> _all_matches;
-};
-
-enum class CtCurrFindType { None, SingleNode, MultipleNodes };
-
-struct CtSearchState {
-    bool           replace_active{false};
-    bool           replace_subsequent{false};
-    CtCurrFindType curr_find_type{CtCurrFindType::None};
-    std::string    curr_find_pattern;
-    bool           from_find_iterated{false};
-    gint64         find_iterated_last_name_n_tags_id{0};
-    gint64         find_iterated_last_drawing_canvases_id{0};
-    gint64         find_iterated_last_text_in_images_id{0};
-    bool           from_find_back{false};
-    bool           find_back_exclude_obj_offs_zero{false};
-    size_t         find_iter_anchlist_idx{0u};
-    size_t         find_iter_anchlist_size{0u};
-
-    bool           first_useful_node{false};
-    int            counted_nodes{0};
-    int            processed_nodes{0};
-    int            latest_matches{0};
-
-    int            matches_num;
-    bool           all_matches_first_in_node{false};
-
-    int            latest_node_offset_match_start{-1};
-    int            latest_node_offset_match_end{-1};
-    gint64         latest_node_offset_node_id{-1};
-
-    std::unique_ptr<Gtk::Dialog> iteratedfinddialog;
-    int            iterDialogPos[2]{-1,-1};
-
-    std::unique_ptr<Gtk::Dialog> searchfinddialog;
-    int            searchDialogPos[2]{-1,-1};
-
-    std::pair<int,int>               latest_match_offsets{-1,-1};
-    Glib::RefPtr<CtMatchDialogStore> match_store;
-    Gtk::Dialog*                     pMatchStoreDialog{nullptr};
-    bool                             in_loading{false};
-};
-
-class CtAnchoredWidget;
-struct CtAnchMatch {
-    int               start_offset;
-    Glib::ustring     line_content;
-    CtAnchWidgType    anch_type;
-    size_t            anch_cell_idx;
-    int               anch_offs_start;
-    int               anch_offs_end;
-    CtAnchoredWidget* pAnchWidg;
-};
-
-using CtAnchMatchList = std::vector<std::shared_ptr<CtAnchMatch>>;

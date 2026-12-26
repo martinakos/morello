@@ -29,95 +29,9 @@
 #include <set>
 #include <map>
 #include <functional>
-#include <gtkmm.h>
+#include "ct_drawing_types.h"
 
 class CtMainWin;
-
-enum class CtDrawingElementType {
-    Freehand,
-    Line,
-    Rectangle,
-    Ellipse,
-    Text,
-    Polyline,
-    Triangle,
-    Diamond,
-    RoundedRectangle,
-    BezierCurve,
-    Arrow,
-    DoubleArrow
-};
-
-enum class CtDrawingLineStyle {
-    Solid,
-    Dashed,
-    Dotted,
-    DashDot
-};
-
-enum class CtDrawingArrowHead { None, Start, End, Both };
-enum class CtDrawingArrowStyle { Solid, Open };
-
-enum class CtDrawingTool {
-    Pencil,
-    Line,
-    Shape,
-    Text,
-    Rubber,
-    Move,
-    Rotate,
-    Select,
-    Scale
-};
-
-struct CtDrawingPoint {
-    double x;
-    double y;
-    bool operator==(const CtDrawingPoint& o) const { return x == o.x && y == o.y; }
-    bool operator!=(const CtDrawingPoint& o) const { return !(*this == o); }
-};
-
-struct CtFontTransform {
-    double a{1.0}, b{0.0}, c{0.0}, d{1.0};
-    bool isIdentity() const {
-        return std::abs(a-1.0)<1e-6 && std::abs(b)<1e-6 && std::abs(c)<1e-6 && std::abs(d-1.0)<1e-6;
-    }
-    bool operator==(const CtFontTransform& o) const { return a==o.a && b==o.b && c==o.c && d==o.d; }
-    bool operator!=(const CtFontTransform& o) const { return !(*this == o); }
-};
-
-struct CtDrawingStroke {
-    std::vector<CtDrawingPoint> points;
-    std::string color{"#000000"};
-    std::string fillColor{"#ffffff"};
-    double lineWidth{2.0};
-    double opacity{1.0};
-    CtDrawingElementType type{CtDrawingElementType::Freehand};
-    CtDrawingLineStyle lineStyle{CtDrawingLineStyle::Solid};
-    bool filled{false};
-    std::string textContent;
-    std::string fontFamily{"Sans"};
-    double fontSize{14.0};
-    CtFontTransform fontTransform;
-    double rotation{0.0};
-    CtDrawingArrowHead arrowHead{CtDrawingArrowHead::None};
-    CtDrawingArrowStyle arrowStyle{CtDrawingArrowStyle::Solid};
-};
-
-struct CtDrawingCanvas {
-    double x{0.0};
-    double y{0.0};
-    double width{300.0};
-    double height{250.0};
-    double cornerRadius{8.0};
-    std::string name;
-    std::string bgColor{"#ffffff"};
-    double bgOpacity{0.15};
-    bool showBorderWhenInactive{false};
-    gint64 tsCreation{0};
-    gint64 tsLastSave{0};
-    std::vector<CtDrawingStroke> strokes;
-};
 
 enum class CtDrawingHitZone {
     None,
@@ -271,8 +185,8 @@ private:
     void _hideToolbar();
     void _updateToolbarPosition();
     void _updateToolButtonStates();
-    static gboolean _onGetChildPosition(GtkOverlay* overlay, GtkWidget* widget,
-                                         GdkRectangle* alloc, gpointer data);
+    static bool _onGetChildPosition(GtkOverlay* overlay, GtkWidget* widget,
+                                         GdkRectangle* alloc, void* data);
     void _showTextDialog(double canvasX, double canvasY, size_t canvasIdx,
                          const CtDrawingStroke* existingStroke = nullptr, int existingIdx = -1);
 
@@ -395,7 +309,7 @@ private:
     int _targetSignFlashCount{0};
     int _targetSignBufX{0};
     int _targetSignBufY{0};
-    sigc::connection _targetSignTimeout;
+    CtConnection _targetSignTimeout;
 
     static constexpr double EDGE_HIT_THRESHOLD = 8.0;
     static constexpr double HEADER_HEIGHT = 28.0;

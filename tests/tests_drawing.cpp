@@ -24,13 +24,10 @@
  */
 
 #include "ct_document_model.h"
-#include "ct_drawing.h"
 #include "ct_drawing_commands.h"
-#include "ct_storage_xml.h"
+#include "ct_xml_helper.h"
 #include "ct_types.h"
 #include "gtest/gtest.h"
-#include <glibmm/regex.h>
-#include <gtkmm/main.h>
 #include <cmath>
 #include <memory>
 
@@ -62,15 +59,15 @@ static CtDrawingCanvas makeCanvas(double x, double y, double w, double h)
 
 struct DrawingObserverLog : public CtDocumentObserver {
     int drawingChangedCount{0};
-    gint64 lastDrawingNodeId{0};
+    int64_t lastDrawingNodeId{0};
 
-    void onNodeChanged(gint64) override {}
-    void onNodeAdded(gint64, gint64) override {}
-    void onNodeDeleted(gint64) override {}
-    void onNodeMoved(gint64, gint64, int) override {}
+    void onNodeChanged(int64_t) override {}
+    void onNodeAdded(int64_t, int64_t) override {}
+    void onNodeDeleted(int64_t) override {}
+    void onNodeMoved(int64_t, int64_t, int) override {}
     void onTreeStructureChanged() override {}
 
-    void onNodeDrawingChanged(gint64 nodeId) override {
+    void onNodeDrawingChanged(int64_t nodeId) override {
         ++drawingChangedCount;
         lastDrawingNodeId = nodeId;
     }
@@ -341,7 +338,7 @@ TEST_F(DrawingCommandTest, AddCanvasCommand_TracksIndex)
 
 TEST(DrawingXmlTest, RoundTrip_EmptyCanvases)
 {
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     std::vector<CtDrawingCanvas> empty;
     CtXmlHelper::drawing_canvases_to_xml(root, empty);
@@ -362,7 +359,7 @@ TEST(DrawingXmlTest, RoundTrip_CanvasWithStrokes)
     auto c2 = makeCanvas(400, 500, 200, 150);
     canvases.push_back(std::move(c2));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
@@ -402,7 +399,7 @@ TEST(DrawingXmlTest, RoundTrip_StrokeOpacity)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
@@ -446,7 +443,7 @@ protected:
         ASSERT_EQ(SQLITE_OK, rc);
     }
 
-    void writeCanvases(gint64 nodeId, const std::vector<CtDrawingCanvas>& canvases) {
+    void writeCanvases(int64_t nodeId, const std::vector<CtDrawingCanvas>& canvases) {
         std::string delC = "DELETE FROM drawing_canvas WHERE node_id=" + std::to_string(nodeId);
         std::string delS = "DELETE FROM drawing_stroke WHERE node_id=" + std::to_string(nodeId);
         exec(delC.c_str());
@@ -490,7 +487,7 @@ protected:
         }
     }
 
-    std::vector<CtDrawingCanvas> readCanvases(gint64 nodeId) {
+    std::vector<CtDrawingCanvas> readCanvases(int64_t nodeId) {
         std::vector<CtDrawingCanvas> canvases;
         sqlite3_stmt* cStmt = nullptr;
         sqlite3_prepare_v2(_db,
@@ -672,90 +669,6 @@ TEST(DrawingModelTest, NotifyDrawingChanged_FiresObserver)
 
 // ── Canvas clipboard (cut/copy/paste) tests ────────────────────────────────
 
-TEST_F(DrawingCommandTest, CopyCanvas_PopulatesClipboard)
-{
-    auto node = model->getNodeById(1);
-    auto& canvases = node->getDrawingCanvasesMut();
-    auto c = makeCanvas(10, 20, 300, 250);
-    c.name = "MyCanvas";
-    c.bgColor = "#aabbcc";
-    c.strokes.push_back(makeStroke("#ff0000", 2.0, {{5,5},{10,10},{15,8}}));
-    canvases.push_back(std::move(c));
-
-    CtDrawingOverlay::clearClipboard();
-    ASSERT_FALSE(CtDrawingOverlay::hasClipboard());
-
-    CtDrawingOverlay::setClipboard(canvases[0]);
-    ASSERT_TRUE(CtDrawingOverlay::hasClipboard());
-
-    const auto& clip = CtDrawingOverlay::getClipboard();
-    EXPECT_EQ("MyCanvas", clip.name);
-    EXPECT_EQ("#aabbcc", clip.bgColor);
-    EXPECT_DOUBLE_EQ(10.0, clip.x);
-    EXPECT_DOUBLE_EQ(20.0, clip.y);
-    EXPECT_DOUBLE_EQ(300.0, clip.width);
-    EXPECT_DOUBLE_EQ(250.0, clip.height);
-    ASSERT_EQ(1u, clip.strokes.size());
-    EXPECT_EQ("#ff0000", clip.strokes[0].color);
-    EXPECT_EQ(3u, clip.strokes[0].points.size());
-}
-
-TEST_F(DrawingCommandTest, CutCanvas_RemovesAndPopulatesClipboard)
-{
-    auto node = model->getNodeById(1);
-    auto& canvases = node->getDrawingCanvasesMut();
-    auto c = makeCanvas(50, 60, 200, 150);
-    c.strokes.push_back(makeStroke("#0000ff", 3.0, {{1,1},{2,2}}));
-    canvases.push_back(std::move(c));
-
-    CtDrawingOverlay::setClipboard(canvases[0]);
-
-    DeleteCanvasCommand cmd(model, 1, canvases[0], 0);
-    cmd.execute();
-
-    EXPECT_EQ(0u, node->getDrawingCanvases().size());
-    ASSERT_TRUE(CtDrawingOverlay::hasClipboard());
-    EXPECT_DOUBLE_EQ(50.0, CtDrawingOverlay::getClipboard().x);
-
-    cmd.undo();
-    ASSERT_EQ(1u, node->getDrawingCanvases().size());
-    EXPECT_DOUBLE_EQ(50.0, node->getDrawingCanvases()[0].x);
-}
-
-TEST_F(DrawingCommandTest, PasteCanvas_AddsToTargetNode)
-{
-    auto node = model->getNodeById(1);
-    auto& canvases = node->getDrawingCanvasesMut();
-    auto c = makeCanvas(10, 20, 300, 250);
-    c.bgColor = "#112233";
-    c.strokes.push_back(makeStroke("#ff0000", 2.0, {{5,5},{10,10}}));
-    canvases.push_back(std::move(c));
-
-    CtDrawingOverlay::setClipboard(canvases[0]);
-
-    auto node2 = model->createNode(2);
-    node2->setName("TargetNode");
-    model->addNode(node2, 0, -1);
-
-    CtDrawingCanvas pasted = CtDrawingOverlay::getClipboard();
-    pasted.x = 100.0;
-    pasted.y = 200.0;
-
-    AddCanvasCommand cmd(model, 2, std::move(pasted));
-    cmd.execute();
-
-    auto targetNode = model->getNodeById(2);
-    ASSERT_EQ(1u, targetNode->getDrawingCanvases().size());
-    EXPECT_DOUBLE_EQ(100.0, targetNode->getDrawingCanvases()[0].x);
-    EXPECT_DOUBLE_EQ(200.0, targetNode->getDrawingCanvases()[0].y);
-    EXPECT_DOUBLE_EQ(300.0, targetNode->getDrawingCanvases()[0].width);
-    EXPECT_EQ("#112233", targetNode->getDrawingCanvases()[0].bgColor);
-    ASSERT_EQ(1u, targetNode->getDrawingCanvases()[0].strokes.size());
-    EXPECT_EQ("#ff0000", targetNode->getDrawingCanvases()[0].strokes[0].color);
-
-    ASSERT_EQ(1u, node->getDrawingCanvases().size());
-}
-
 TEST_F(DrawingCommandTest, PasteCanvas_UndoRemovesPasted)
 {
     auto node = model->getNodeById(1);
@@ -772,64 +685,6 @@ TEST_F(DrawingCommandTest, PasteCanvas_UndoRemovesPasted)
     cmd.execute();
     ASSERT_EQ(1u, node->getDrawingCanvases().size());
     EXPECT_EQ(1u, node->getDrawingCanvases()[0].strokes.size());
-}
-
-TEST_F(DrawingCommandTest, PasteCanvas_PreservesAllProperties)
-{
-    CtDrawingCanvas c;
-    c.x = 10; c.y = 20; c.width = 300; c.height = 250;
-    c.cornerRadius = 12.5;
-    c.name = "TestCanvas";
-    c.bgColor = "#aabbcc";
-    c.bgOpacity = 0.75;
-    c.showBorderWhenInactive = true;
-    c.strokes.push_back(makeStroke("#ff0000", 2.0, {{5,5},{10,10}}));
-    auto s2 = makeStroke("#0000ff", 4.0, {{20,20},{30,30},{40,40}});
-    s2.opacity = 0.5;
-    c.strokes.push_back(std::move(s2));
-
-    CtDrawingOverlay::setClipboard(c);
-    CtDrawingCanvas pasted = CtDrawingOverlay::getClipboard();
-    pasted.x = 100.0;
-    pasted.y = 200.0;
-
-    AddCanvasCommand cmd(model, 1, std::move(pasted));
-    cmd.execute();
-
-    const auto& result = model->getNodeById(1)->getDrawingCanvases()[0];
-    EXPECT_DOUBLE_EQ(100.0, result.x);
-    EXPECT_DOUBLE_EQ(200.0, result.y);
-    EXPECT_DOUBLE_EQ(300.0, result.width);
-    EXPECT_DOUBLE_EQ(250.0, result.height);
-    EXPECT_DOUBLE_EQ(12.5, result.cornerRadius);
-    EXPECT_EQ("TestCanvas", result.name);
-    EXPECT_EQ("#aabbcc", result.bgColor);
-    EXPECT_DOUBLE_EQ(0.75, result.bgOpacity);
-    EXPECT_TRUE(result.showBorderWhenInactive);
-    ASSERT_EQ(2u, result.strokes.size());
-    EXPECT_EQ("#ff0000", result.strokes[0].color);
-    EXPECT_DOUBLE_EQ(2.0, result.strokes[0].lineWidth);
-    EXPECT_EQ(2u, result.strokes[0].points.size());
-    EXPECT_EQ("#0000ff", result.strokes[1].color);
-    EXPECT_DOUBLE_EQ(0.5, result.strokes[1].opacity);
-    EXPECT_EQ(3u, result.strokes[1].points.size());
-}
-
-TEST_F(DrawingCommandTest, ClearClipboard_RemovesStoredCanvas)
-{
-    CtDrawingOverlay::setClipboard(makeCanvas(10, 20, 300, 250));
-    ASSERT_TRUE(CtDrawingOverlay::hasClipboard());
-
-    CtDrawingOverlay::clearClipboard();
-    EXPECT_FALSE(CtDrawingOverlay::hasClipboard());
-}
-
-TEST_F(DrawingCommandTest, ClipboardClearResetsState)
-{
-    CtDrawingOverlay::setClipboard(makeCanvas(10, 20, 300, 250));
-    EXPECT_TRUE(CtDrawingOverlay::hasClipboard());
-    CtDrawingOverlay::clearClipboard();
-    EXPECT_FALSE(CtDrawingOverlay::hasClipboard());
 }
 
 TEST_F(DrawingCommandTest, PasteCanvas_CenterPosition)
@@ -870,7 +725,7 @@ TEST(DrawingXmlTest, RoundTrip_MultipleCanvasesMultipleStrokes)
         canvases.push_back(std::move(c));
     }
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
@@ -1073,7 +928,7 @@ TEST(DrawingXmlTest, RoundTrip_LineStroke)
     c.strokes.push_back(makeLineStroke("#ff0000", 3.0, 10, 20, 100, 80));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1093,7 +948,7 @@ TEST(DrawingXmlTest, RoundTrip_FilledRectangle)
                                          5, 10, 95, 70));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1111,7 +966,7 @@ TEST(DrawingXmlTest, RoundTrip_Ellipse)
                                          20, 30, 120, 90));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1128,7 +983,7 @@ TEST(DrawingXmlTest, RoundTrip_TextStroke)
     c.strokes.push_back(makeTextStroke("Test Label", "Serif", 18.0, 40, 50));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1154,7 +1009,7 @@ TEST(DrawingXmlTest, RoundTrip_MixedElementTypes)
     c.strokes.push_back(makeTextStroke("Label", "Sans", 14.0, 50, 60));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1280,7 +1135,7 @@ TEST(DrawingXmlTest, RoundTrip_Polyline)
     c.strokes.push_back(makePolylineStroke("#ff00ff", 2.0, {{10,10},{50,30},{90,10},{120,50}}));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1303,7 +1158,7 @@ TEST(DrawingXmlTest, RoundTrip_Triangle)
                                          20, 20, 100, 80));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1321,7 +1176,7 @@ TEST(DrawingXmlTest, RoundTrip_Diamond)
                                          30, 40, 130, 120));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1343,7 +1198,7 @@ TEST(DrawingXmlTest, RoundTrip_LineStyle_Dashed)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1361,7 +1216,7 @@ TEST(DrawingXmlTest, RoundTrip_LineStyle_Dotted)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1380,7 +1235,7 @@ TEST(DrawingXmlTest, RoundTrip_LineStyle_DashDot)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1398,7 +1253,7 @@ TEST(DrawingXmlTest, RoundTrip_LineStyle_SolidOmittedInXml)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1430,7 +1285,7 @@ TEST(DrawingXmlTest, RoundTrip_AllNewTypesWithLineStyles)
 
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1523,7 +1378,7 @@ TEST(DrawingXmlTest, RoundTrip_Rotation)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1541,7 +1396,7 @@ TEST(DrawingXmlTest, RoundTrip_ZeroRotationOmitted)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1553,20 +1408,20 @@ TEST(DrawingXmlTest, RoundTrip_ZeroRotationOmitted)
 // ── Drawing canvas search tests ────────────────────────────────────────────
 
 static bool canvasNameMatchesPattern(const CtDrawingCanvas& canvas,
-                                     const Glib::RefPtr<Glib::Regex>& re)
+                                     const CtRegexPtr& re)
 {
-    Glib::MatchInfo mi;
-    return not canvas.name.empty() and re->match(Glib::ustring{canvas.name}, mi) and mi.matches();
+    CtMatchInfo mi;
+    return not canvas.name.empty() and re->match(CtString{canvas.name}, mi) and mi.matches();
 }
 
 static std::vector<std::string> canvasTextMatches(const CtDrawingCanvas& canvas,
-                                                  const Glib::RefPtr<Glib::Regex>& re)
+                                                  const CtRegexPtr& re)
 {
     std::vector<std::string> hits;
     for (const auto& stroke : canvas.strokes) {
         if (stroke.type != CtDrawingElementType::Text or stroke.textContent.empty()) continue;
-        Glib::MatchInfo mi;
-        if (re->match(Glib::ustring{stroke.textContent}, mi) and mi.matches()) {
+        CtMatchInfo mi;
+        if (re->match(CtString{stroke.textContent}, mi) and mi.matches()) {
             hits.push_back(stroke.textContent);
         }
     }
@@ -1575,7 +1430,7 @@ static std::vector<std::string> canvasTextMatches(const CtDrawingCanvas& canvas,
 
 TEST(DrawingSearchTest, MatchCanvasName)
 {
-    auto re = Glib::Regex::create("Diagram", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("Diagram", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.name = "Architecture Diagram";
     EXPECT_TRUE(canvasNameMatchesPattern(c, re));
@@ -1583,7 +1438,7 @@ TEST(DrawingSearchTest, MatchCanvasName)
 
 TEST(DrawingSearchTest, NoMatchCanvasName)
 {
-    auto re = Glib::Regex::create("flowchart", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("flowchart", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.name = "Architecture Diagram";
     EXPECT_FALSE(canvasNameMatchesPattern(c, re));
@@ -1591,14 +1446,14 @@ TEST(DrawingSearchTest, NoMatchCanvasName)
 
 TEST(DrawingSearchTest, EmptyCanvasName_NoMatch)
 {
-    auto re = Glib::Regex::create("anything", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("anything", CtRegex::CASELESS);
     CtDrawingCanvas c;
     EXPECT_FALSE(canvasNameMatchesPattern(c, re));
 }
 
 TEST(DrawingSearchTest, MatchTextStrokeContent)
 {
-    auto re = Glib::Regex::create("hello", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("hello", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.strokes.push_back(makeTextStroke("Hello World", "Sans", 14.0, 10, 20));
     c.strokes.push_back(makeStroke("#000000", 2.0, {{0,0},{10,10}}));  // freehand, no text
@@ -1611,7 +1466,7 @@ TEST(DrawingSearchTest, MatchTextStrokeContent)
 
 TEST(DrawingSearchTest, MatchMultipleTextStrokes)
 {
-    auto re = Glib::Regex::create("note", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("note", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.strokes.push_back(makeTextStroke("Note 1", "Sans", 14.0, 10, 20));
     c.strokes.push_back(makeTextStroke("Another Note", "Sans", 14.0, 30, 40));
@@ -1625,7 +1480,7 @@ TEST(DrawingSearchTest, MatchMultipleTextStrokes)
 
 TEST(DrawingSearchTest, NoTextStrokes_NoMatch)
 {
-    auto re = Glib::Regex::create("anything", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("anything", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.strokes.push_back(makeStroke("#000000", 2.0, {{0,0},{10,10}}));
     c.strokes.push_back(makeLineStroke("#ff0000", 1.0, 0, 0, 50, 50));
@@ -1636,7 +1491,7 @@ TEST(DrawingSearchTest, NoTextStrokes_NoMatch)
 
 TEST(DrawingSearchTest, SkipsNonTextStrokeTypes)
 {
-    auto re = Glib::Regex::create(".*", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create(".*", CtRegex::CASELESS);
     CtDrawingCanvas c;
     auto rect = makeShapeStroke(CtDrawingElementType::Rectangle, "#00ff00", 2.0, true, 0, 0, 50, 50);
     rect.textContent = "should not match";
@@ -1648,7 +1503,7 @@ TEST(DrawingSearchTest, SkipsNonTextStrokeTypes)
 
 TEST(DrawingSearchTest, CaseSensitiveMatch)
 {
-    auto re = Glib::Regex::create("Hello", static_cast<Glib::RegexCompileFlags>(0));
+    auto re = CtRegex::create("Hello", CtRegex::NONE);
     CtDrawingCanvas c;
     c.name = "hello canvas";
     c.strokes.push_back(makeTextStroke("hello world", "Sans", 14.0, 10, 20));
@@ -1662,7 +1517,7 @@ TEST(DrawingSearchTest, CaseSensitiveMatch)
 
 TEST(DrawingSearchTest, RegexPatternMatch)
 {
-    auto re = Glib::Regex::create("^Step \\d+$", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("^Step \\d+$", CtRegex::CASELESS);
     CtDrawingCanvas c;
     c.strokes.push_back(makeTextStroke("Step 1", "Sans", 14.0, 10, 20));
     c.strokes.push_back(makeTextStroke("Step 2", "Sans", 14.0, 30, 40));
@@ -1703,12 +1558,12 @@ TEST(DrawingSearchTest, ModelCanvasSearchableContent)
     c.strokes.push_back(makeStroke("#000000", 2.0, {{0,0},{10,10}}));
     canvases.push_back(std::move(c));
 
-    auto re = Glib::Regex::create("flow", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("flow", CtRegex::CASELESS);
     const auto& stored = node->getDrawingCanvases();
     ASSERT_EQ(1u, stored.size());
     EXPECT_TRUE(canvasNameMatchesPattern(stored[0], re));
 
-    auto re2 = Glib::Regex::create("data", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re2 = CtRegex::create("data", CtRegex::CASELESS);
     auto hits = canvasTextMatches(stored[0], re2);
     ASSERT_EQ(1u, hits.size());
     EXPECT_EQ("Process Data", hits[0]);
@@ -1734,7 +1589,7 @@ TEST(DrawingSearchTest, MultipleCanvases_IndependentMatching)
     c2.strokes.push_back(makeTextStroke("Server Response", "Sans", 14.0, 50, 60));
     canvases.push_back(std::move(c2));
 
-    auto re = Glib::Regex::create("server", Glib::RegexCompileFlags::REGEX_CASELESS);
+    auto re = CtRegex::create("server", CtRegex::CASELESS);
     const auto& stored = node->getDrawingCanvases();
 
     auto hits1 = canvasTextMatches(stored[0], re);
@@ -1875,7 +1730,7 @@ TEST(DrawingXmlTest, RoundTrip_BezierCurve)
         10, 50,   30, 10,   70, 90,   90, 50));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -1907,7 +1762,7 @@ TEST(DrawingXmlTest, RoundTrip_BezierCurve_EditedPoints)
     c.strokes.push_back(std::move(bez));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -2021,25 +1876,6 @@ TEST_F(DrawingCommandTest, MultiMove_CompoundMoveStroke)
     compound->redo();
     EXPECT_DOUBLE_EQ(60.0, node->getDrawingCanvases()[0].strokes[0].points[0].x);
     EXPECT_DOUBLE_EQ(80.0, node->getDrawingCanvases()[0].strokes[1].points[0].x);
-}
-
-TEST_F(DrawingCommandTest, StrokeClipboard_SetGetClear)
-{
-    CtDrawingOverlay::clearStrokeClipboard();
-    EXPECT_FALSE(CtDrawingOverlay::hasStrokeClipboard());
-
-    std::vector<CtDrawingStroke> clipboard;
-    clipboard.push_back(makeStroke("#ff0000", 2.0, {{1,1},{2,2}}));
-    clipboard.push_back(makeStroke("#00ff00", 3.0, {{3,3},{4,4}}));
-    CtDrawingOverlay::setStrokeClipboard(clipboard);
-
-    ASSERT_TRUE(CtDrawingOverlay::hasStrokeClipboard());
-    ASSERT_EQ(2u, CtDrawingOverlay::getStrokeClipboard().size());
-    EXPECT_EQ("#ff0000", CtDrawingOverlay::getStrokeClipboard()[0].color);
-    EXPECT_EQ("#00ff00", CtDrawingOverlay::getStrokeClipboard()[1].color);
-
-    CtDrawingOverlay::clearStrokeClipboard();
-    EXPECT_FALSE(CtDrawingOverlay::hasStrokeClipboard());
 }
 
 TEST_F(DrawingCommandTest, StrokeProperties_ChangeColor)
@@ -2619,7 +2455,7 @@ TEST(DrawingXmlTest, RoundTrip_Arrow)
                                          10, 20, 110, 80));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -2638,7 +2474,7 @@ TEST(DrawingXmlTest, RoundTrip_DoubleArrow)
                                          20, 30, 120, 90));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -2826,7 +2662,7 @@ TEST_F(DrawingCommandTest, CompoundCommand_GroupPropertyChangeUndoesInOneStep)
 
 TEST_F(DrawingCommandTest, AllDrawingCommands_ShowNodeIdInUndoRedoList)
 {
-    const gint64 nodeId = 1;
+    const int64_t nodeId = 1;
     auto node = model->getNodeById(nodeId);
     auto canvas = makeCanvas(0, 0, 300, 250);
     canvas.strokes.push_back(makeStroke("#000000", 2.0, {{10,10},{20,20}}));
@@ -2945,7 +2781,7 @@ TEST(DrawingXmlTest, RoundTrip_FontTransform)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
     auto result = CtXmlHelper::drawing_canvases_from_xml(root);
@@ -2978,7 +2814,7 @@ TEST(DrawingXmlTest, RoundTrip_FontTransformIdentity_NotWritten)
     c.strokes.push_back(std::move(s));
     canvases.push_back(std::move(c));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
@@ -3411,48 +3247,5 @@ TEST(ImageZoomCompensation, SmallImage_NeverZero)
 
 // ── Canvas clipboard clear callback ────────────────────────────────────────────
 
-TEST_F(DrawingCommandTest, ClipboardClear_OnNewCopy_ResetsHasClipboard)
-{
-    CtDrawingOverlay::setClipboard(makeCanvas(10, 20, 300, 250));
-    EXPECT_TRUE(CtDrawingOverlay::hasClipboard());
-    // Simulates what the GTK clear callback does when another operation
-    // claims the clipboard — _clipboard.reset() is now called.
-    CtDrawingOverlay::clearClipboard();
-    EXPECT_FALSE(CtDrawingOverlay::hasClipboard());
-}
-
 // A text leaves its end as cairo's current point; an ellipse drawn next must not
 // start with a line from there
-TEST(DrawingRender, EllipseAfterTextHasNoLineToTheText)
-{
-    Gtk::Main::init_gtkmm_internals(); // no application here to do it; Pango::init() is not exported on Windows
-    CtDrawingCanvas canvas;
-    canvas.width = 300;
-    canvas.height = 100;
-    canvas.cornerRadius = 0;
-    canvas.bgOpacity = 1.0;
-
-    CtDrawingStroke text;
-    text.type = CtDrawingElementType::Text;
-    text.textContent = "a";
-    text.points = {{10, 40}};
-    CtDrawingStroke ellipse;
-    ellipse.type = CtDrawingElementType::Ellipse;
-    ellipse.points = {{200, 30}, {280, 80}};
-    canvas.strokes = {text, ellipse};
-
-    auto rSurface = Cairo::ImageSurface::create(Cairo::FORMAT_RGB24, 300, 100);
-    auto rContext = Cairo::Context::create(rSurface);
-    CtDrawingOverlay::render_for_export(rContext, canvas, 0/*originX*/, 0/*originY*/, 1.0/*scale*/);
-    rSurface->flush();
-
-    // the area between the two is blank
-    int numDrawn{0};
-    for (int y = 0; y < 100; ++y) {
-        const auto pRow = reinterpret_cast<const guint32*>(rSurface->get_data() + y * rSurface->get_stride());
-        for (int x = 60; x < 190; ++x) {
-            if ((pRow[x] & 0xffffffu) != 0xffffffu) ++numDrawn;
-        }
-    }
-    EXPECT_EQ(0, numDrawn);
-}

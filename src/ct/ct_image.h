@@ -42,7 +42,7 @@ public:
             const int charOffset,
             const std::string& justification);
     CtImage(CtMainWin* pCtMainWin,
-            Glib::RefPtr<Gdk::Pixbuf> pixBuf,
+            CtPixbufPtr pixBuf,
             const int charOffset,
             const std::string& justification);
     ~CtImage() override {}
@@ -51,15 +51,15 @@ public:
     void apply_syntax_highlighting(const bool /*forceReApply*/) override {}
     void set_modified_false() override {}
 
-    void save(const fs::path& file_name, const Glib::ustring& type);
-    Glib::RefPtr<Gdk::Pixbuf> get_pixbuf() const { return _rPixbuf; }
-    Glib::RefPtr<Gdk::Pixbuf> get_orig_pixbuf() const { return _rOrigPixbuf; }
-    virtual void set_orig_pixbuf(Glib::RefPtr<Gdk::Pixbuf> pixbuf) { _rOrigPixbuf = pixbuf; }
-    Glib::RefPtr<Gdk::Pixbuf> get_zoom_base_pixbuf() const { return _rZoomBasePixbuf; }
+    void save(const fs::path& file_name, const CtString& type);
+    CtPixbufPtr get_pixbuf() const { return _rPixbuf; }
+    CtPixbufPtr get_orig_pixbuf() const { return _rOrigPixbuf; }
+    virtual void set_orig_pixbuf(CtPixbufPtr pixbuf) { _rOrigPixbuf = pixbuf; }
+    CtPixbufPtr get_zoom_base_pixbuf() const { return _rZoomBasePixbuf; }
     // The pixbuf an export should use: the display size before text zoom, so a
     // PDF or HTML never depends on the zoom level in force when it was made.
     // Falls back to the live pixbuf if no zoom base was ever recorded.
-    Glib::RefPtr<Gdk::Pixbuf> get_export_pixbuf() const {
+    CtPixbufPtr get_export_pixbuf() const {
         return _rZoomBasePixbuf ? _rZoomBasePixbuf : _rPixbuf;
     }
     void set_display_size(int w, int h);
@@ -67,9 +67,9 @@ public:
 
 protected:
     Gtk::Image _image;
-    Glib::RefPtr<Gdk::Pixbuf> _rPixbuf;
-    Glib::RefPtr<Gdk::Pixbuf> _rOrigPixbuf;
-    Glib::RefPtr<Gdk::Pixbuf> _rZoomBasePixbuf; // display size before text zoom (may differ from orig after manual resize)
+    CtPixbufPtr _rPixbuf;
+    CtPixbufPtr _rOrigPixbuf;
+    CtPixbufPtr _rZoomBasePixbuf; // display size before text zoom (may differ from orig after manual resize)
 };
 
 class CtImagePng : public CtImage
@@ -77,30 +77,30 @@ class CtImagePng : public CtImage
 public:
     CtImagePng(CtMainWin* pCtMainWin,
                const std::string& rawBlob,
-               const Glib::ustring& link,
+               const CtString& link,
                const int charOffset,
                const std::string& justification);
     CtImagePng(CtMainWin* pCtMainWin,
-               Glib::RefPtr<Gdk::Pixbuf> pixBuf,
-               const Glib::ustring& link,
+               CtPixbufPtr pixBuf,
+               const CtString& link,
                const int charOffset,
                const std::string& justification);
     ~CtImagePng() override {}
 
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::ImagePng; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
 
-    void set_orig_pixbuf(Glib::RefPtr<Gdk::Pixbuf> pixbuf) override { _rawBlobCache.clear(); CtImage::set_orig_pixbuf(pixbuf); }
+    void set_orig_pixbuf(CtPixbufPtr pixbuf) override { _rawBlobCache.clear(); CtImage::set_orig_pixbuf(pixbuf); }
 
     const std::string& get_raw_blob();
     void update_label_widget();
-    const Glib::ustring& get_link() const { return _link; }
-    void set_link(const Glib::ustring& link) { _link = link; }
-    const Glib::ustring& get_ocr_text() const { return _ocrText; }
-    void set_ocr_text(const Glib::ustring& ocrText) { _ocrText = ocrText; }
+    const CtString& get_link() const { return _link; }
+    void set_link(const CtString& link) { _link = link; }
+    const CtString& get_ocr_text() const { return _ocrText; }
+    void set_ocr_text(const CtString& ocrText) { _ocrText = ocrText; }
     const std::string& get_ocr_boxes() const { return _ocrBoxes; }
     void set_ocr_boxes(const std::string& ocrBoxes) { _ocrBoxes = ocrBoxes; }
     void highlight_ocr_match(int matchStart, int matchEnd);
@@ -113,9 +113,9 @@ private:
     bool _on_overlay_draw(const Cairo::RefPtr<Cairo::Context>& cr);
 
 protected:
-    Glib::ustring _link;
+    CtString _link;
     std::string _rawBlobCache;
-    Glib::ustring _ocrText;
+    CtString _ocrText;
     std::string _ocrBoxes;
     Gtk::Overlay _overlay;
     Gtk::DrawingArea _highlightArea;
@@ -128,19 +128,19 @@ class CtImageAnchor : public CtImage
 {
 public:
     CtImageAnchor(CtMainWin* pCtMainWin,
-                  const Glib::ustring& anchorName,
+                  const CtString& anchorName,
                   const CtAnchorExpCollState expCollState,
                   const int charOffset,
                   const std::string& justification);
     ~CtImageAnchor() override {}
 
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::ImageAnchor; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
 
-    const Glib::ustring& get_anchor_name() const { return _anchorName; }
+    const CtString& get_anchor_name() const { return _anchorName; }
     CtAnchorExpCollState get_exp_coll_state() const { return _expCollState; }
     void toggle_exp_coll_state();
 
@@ -150,7 +150,7 @@ private:
     static const char* _get_stock_id_for_exp_coll_state(const CtAnchorExpCollState expCollState);
 
 protected:
-    Glib::ustring _anchorName;
+    CtString _anchorName;
     CtAnchorExpCollState _expCollState;
 };
 
@@ -158,38 +158,38 @@ class CtImageLatex : public CtImage
 {
 public:
     CtImageLatex(CtMainWin* pCtMainWin,
-                 const Glib::ustring& latexText,
+                 const CtString& latexText,
                  const int charOffset,
                  const std::string& justification,
                  const size_t uniqueId);
     ~CtImageLatex() override {}
 
     static const std::string LatexSpecialFilename;
-    static const Glib::ustring LatexTextDefault;
+    static const CtString LatexTextDefault;
     static const int PrintZoom;
 
     static void ensureRenderingBinariesTested();
-    static Glib::ustring getRenderingErrorMessage(const Glib::ustring* pLatexText = nullptr);
-    static bool isLatexTextSafe(const Glib::ustring& latexText);
+    static CtString getRenderingErrorMessage(const CtString* pLatexText = nullptr);
+    static bool isLatexTextSafe(const CtString& latexText);
     // The first error in the log file of latex, empty when there is none
     static std::string getErrorFromLog(const std::string& latexLog);
 
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::ImageLatex; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
 
-    const Glib::ustring& get_latex_text() { return _latexText; }
+    const CtString& get_latex_text() { return _latexText; }
     size_t               get_unique_id() { return _uniqueId; }
-    Glib::RefPtr<Gdk::Pixbuf> get_image_for_print() const {
+    CtPixbufPtr get_image_for_print() const {
         return _get_latex_image(_pCtMainWin, _latexText, _uniqueId, PrintZoom);
     }
 
     void update_tooltip();
 
 private:
-    static Glib::RefPtr<Gdk::Pixbuf> _get_latex_image(CtMainWin* pCtMainWin, const Glib::ustring& latexText, const size_t uniqueId, const int zoom = 1);
+    static CtPixbufPtr _get_latex_image(CtMainWin* pCtMainWin, const CtString& latexText, const size_t uniqueId, const int zoom = 1);
 
 private:
     bool _on_button_press_event(GdkEventButton* event);
@@ -198,7 +198,7 @@ protected:
     static bool   _renderingBinariesTested;
     static bool   _renderingBinariesLatexOk;
     static bool   _renderingBinariesDviPngOk;
-    Glib::ustring _latexText;
+    CtString _latexText;
     const size_t  _uniqueId;
 };
 
@@ -215,8 +215,8 @@ public:
                    const fs::path& pathLastMultiFile);
     ~CtImageEmbFile() override {}
 
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::ImageEmbFile; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
@@ -238,7 +238,7 @@ public:
     void                 update_label_widget();
 
 private:
-    static Glib::RefPtr<Gdk::Pixbuf> _get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName);
+    static CtPixbufPtr _get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName);
 
 private:
     bool _on_button_press_event(GdkEventButton* event);
@@ -264,8 +264,8 @@ public:
 
     void apply_width_height(const int parentTextWidth) override;
     void apply_syntax_highlighting(const bool /*forceReApply*/) override {}
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     void set_modified_false() override {}
     CtAnchWidgType get_type() const override { return CtAnchWidgType::HorizLine; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;

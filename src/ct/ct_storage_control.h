@@ -38,34 +38,34 @@ public:
     static CtStorageControl* load_from(CtMainWin* pCtMainWin,
                                        const fs::path& file_path,
                                        const CtDocType doc_type,
-                                       Glib::ustring& error,
-                                       Glib::ustring password = "");
+                                       CtString& error,
+                                       CtString password = "");
     static CtStorageControl* save_as(CtMainWin* pCtMainWin,
                                      const fs::path& file_path,
                                      const CtDocType doc_type,
-                                     const Glib::ustring& password,
-                                     Glib::ustring& error,
+                                     const CtString& password,
+                                     CtString& error,
                                      const CtExporting export_type,
                                      const int start_offset = 0,
                                      const int end_offset = -1);
     static bool document_integrity_check_pass(CtMainWin* pCtMainWin,
                                               const fs::path& file_path,
-                                              Glib::ustring& error);
+                                              CtString& error);
     static void get_first_backup_file_or_dir(std::string& out_first_backup_file_or_dir,
                                              const std::string& file_or_dir_path,
                                              const CtConfig* pCtConfig);
 
     static std::list<std::pair<CtTreeIter, CtStorageNodeState>> get_sorted_by_level_nodes_to_write(
         CtTreeStore* pCtTreeStore,
-        const std::unordered_map<gint64, CtStorageNodeState>& nodes_to_write_dict);
+        const std::unordered_map<int64_t, CtStorageNodeState>& nodes_to_write_dict);
 
     virtual ~CtStorageControl();
 
     ThreadSafeDEQueue<std::shared_ptr<CtBackupEncryptData>,1000> backupEncryptDEQueue;
 
-    bool save(bool need_vacuum, Glib::ustring& error);
-    bool try_reopen(Glib::ustring& error);
-    Glib::RefPtr<Gtk::TextBuffer> get_delayed_text_buffer(const gint64 node_id,
+    bool save(bool need_vacuum, CtString& error);
+    bool try_reopen(CtString& error);
+    CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id,
                                                           const std::string& syntax,
                                                           std::list<CtAnchoredWidget*>& widgets) const;
     fs::path get_embedded_filepath(const CtTreeIter& ct_tree_iter, const std::string& filename) const;
@@ -77,18 +77,18 @@ public:
     const CtStorageSyncPending* get_storage_sync_pending() { return &_syncPending; }
     CtStorageEntity*            get_storage_entity() { return _storage.get(); }
 
-    void pending_edit_db_node_prop(const gint64 node_id);
-    void pending_edit_db_node_buff(const gint64 node_id);
-    void pending_edit_db_node_hier(const gint64 node_id);
-    void pending_new_db_node(const gint64 node_id);
-    void pending_rm_db_nodes(const std::vector<gint64>& node_ids);
+    void pending_edit_db_node_prop(const int64_t node_id);
+    void pending_edit_db_node_buff(const int64_t node_id);
+    void pending_edit_db_node_hier(const int64_t node_id);
+    void pending_new_db_node(const int64_t node_id);
+    void pending_rm_db_nodes(const std::vector<int64_t>& node_ids);
     void pending_edit_db_bookmarks();
     void pending_edit_db_timeline();
-    void pending_hide_timeline_nodes(const std::vector<gint64>& node_ids, const gint64 area_id);
+    void pending_hide_timeline_nodes(const std::vector<int64_t>& node_ids, const int64_t area_id);
     // Replaces in the timeline file the entries on nodes inside password protected areas
     // and on the given nodes. Also with the timeline off, when the document has a file
     // from when it was on.
-    void hide_protected_content_in_timeline_file(const std::unordered_map<gint64, gint64>& area_by_node = {});
+    void hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node = {});
 
     /**
      * @brief Add the nodes from an external CT file to the current tree
@@ -96,12 +96,12 @@ public:
      * encrypted files
      * @param path: The path to the external CT file
      */
-    void add_nodes_from_storage(const fs::path& fpath, Gtk::TreeModel::iterator parent_iter, const bool is_folder);
+    void add_nodes_from_storage(const fs::path& fpath, CtTreeRowIter parent_iter, const bool is_folder);
 
 private:
     static std::unique_ptr<CtStorageEntity> _get_entity_by_type(CtMainWin* pCtMainWin, CtDocType file_type);
-    static fs::path _extract_file(CtMainWin* pCtMainWin, const fs::path& file_path, Glib::ustring& password);
-    static bool     _package_file(const fs::path& file_from, const fs::path& file_to, const Glib::ustring& password);
+    static fs::path _extract_file(CtMainWin* pCtMainWin, const fs::path& file_path, CtString& password);
+    static bool     _package_file(const fs::path& file_from, const fs::path& file_to, const CtString& password);
 
     CtStorageControl(CtMainWin* pCtMainWin);
 
@@ -109,7 +109,7 @@ private:
     CtConfig*                  const _pCtConfig;
     fs::path                         _file_path;
     time_t                           _mod_time{0};
-    Glib::ustring                    _password;
+    CtString                    _password;
     fs::path                         _extracted_file_path;
     std::unique_ptr<CtStorageEntity>  _storage;
     std::unique_ptr<CtTimelineStorage> _timelineStorage;

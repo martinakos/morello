@@ -29,35 +29,36 @@
 
 #include <string>
 #include <list>
-#include <glib/gstdio.h>
-#include <glibmm/miscutils.h>
+#include "ct_filesystem.h"
+#include "ct_string.h"
+#include <ostream>
 
 #define _NL "\n"
 
 namespace UT {
 
-const std::string unitTestsDataDir{Glib::build_filename(_CMAKE_SOURCE_DIR, "tests", "data_данные")};
-const std::string ctzInputPath{Glib::build_filename(unitTestsDataDir, "7zr.ctz")};
-const std::string ctxInputPath{Glib::build_filename(unitTestsDataDir, "7zr.ctx")};
-const std::string testCtbDocPath{Glib::build_filename(unitTestsDataDir, "test_документ.ctb")};
-const std::string testCtdDocPath{Glib::build_filename(unitTestsDataDir, "test_документ.ctd")};
-const std::string testRichTableDocPath{Glib::build_filename(unitTestsDataDir, "test_rich_table.ctdx")};
-const std::string testCtxDocPath{Glib::build_filename(unitTestsDataDir, "test_документ.ctx")};
-const std::string testCtzDocPath{Glib::build_filename(unitTestsDataDir, "test_документ.ctz")};
-const std::string testMultiFilePath{Glib::build_filename(unitTestsDataDir, "test_папка")};
-const std::string testMultiFileSourCherry{Glib::build_filename(unitTestsDataDir, "SourCherry")};
-const std::string testBomUtf8Path{Glib::build_filename(unitTestsDataDir, "bom_utf8.txt")};
-const std::string testBomUtf32BEPath{Glib::build_filename(unitTestsDataDir, "bom_utf32be.txt")};
-const std::string testBomUtf32LEPath{Glib::build_filename(unitTestsDataDir, "bom_utf32le.txt")};
-const std::string testBomUtf16BEPath{Glib::build_filename(unitTestsDataDir, "bom_utf16be.txt")};
-const std::string testBomUtf16LEPath{Glib::build_filename(unitTestsDataDir, "bom_utf16le.txt")};
-const gchar testPassword[]{"7zr"};
-const gchar testPasswordBis[]{"7zr2"};
-const std::string testImagePng{Glib::build_filename(unitTestsDataDir, "testimage.png")};
-const std::string testImageJpg{Glib::build_filename(unitTestsDataDir, "testimage.jpg")};
-const std::string testImageBmp{Glib::build_filename(unitTestsDataDir, "testimage.bmp")};
-const std::string testImageGif{Glib::build_filename(unitTestsDataDir, "testimage.gif")};
-const std::string testImageWebp{Glib::build_filename(unitTestsDataDir, "testimage.webp")};
-const std::string testImageSvg{Glib::build_filename(_CMAKE_SOURCE_DIR, "icons", "cherrytree-docmodel.svg")};
+const std::string unitTestsDataDir{fs::build_filename(_CMAKE_SOURCE_DIR, "tests", "data_данные")};
+const std::string ctzInputPath{fs::build_filename(unitTestsDataDir, "7zr.ctz")};
+const std::string ctxInputPath{fs::build_filename(unitTestsDataDir, "7zr.ctx")};
+const std::string testCtbDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctb")};
+const std::string testCtdDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctd")};
+const std::string testRichTableDocPath{fs::build_filename(unitTestsDataDir, "test_rich_table.ctdx")};
+const std::string testCtxDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctx")};
+const std::string testCtzDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctz")};
+const std::string testMultiFilePath{fs::build_filename(unitTestsDataDir, "test_папка")};
+const std::string testMultiFileSourCherry{fs::build_filename(unitTestsDataDir, "SourCherry")};
+const std::string testBomUtf8Path{fs::build_filename(unitTestsDataDir, "bom_utf8.txt")};
+const std::string testBomUtf32BEPath{fs::build_filename(unitTestsDataDir, "bom_utf32be.txt")};
+const std::string testBomUtf32LEPath{fs::build_filename(unitTestsDataDir, "bom_utf32le.txt")};
+const std::string testBomUtf16BEPath{fs::build_filename(unitTestsDataDir, "bom_utf16be.txt")};
+const std::string testBomUtf16LEPath{fs::build_filename(unitTestsDataDir, "bom_utf16le.txt")};
+const char testPassword[]{"7zr"};
+const char testPasswordBis[]{"7zr2"};
+const std::string testImagePng{fs::build_filename(unitTestsDataDir, "testimage.png")};
+const std::string testImageJpg{fs::build_filename(unitTestsDataDir, "testimage.jpg")};
+const std::string testImageBmp{fs::build_filename(unitTestsDataDir, "testimage.bmp")};
+const std::string testImageGif{fs::build_filename(unitTestsDataDir, "testimage.gif")};
+const std::string testImageWebp{fs::build_filename(unitTestsDataDir, "testimage.webp")};
+const std::string testImageSvg{fs::build_filename(_CMAKE_SOURCE_DIR, "icons", "morello.svg")};
 
 } // namespace UT

@@ -41,16 +41,16 @@ namespace OCR { class OCREngine; }
 
 struct CtOcrWorkItem {
     std::string pngBlob;
-    gint64      nodeId;
+    int64_t      nodeId;
     CtImagePng* pImagePng;
     int         charOffset{0};
     bool        priority{false};
 };
 
 struct CtOcrResult {
-    gint64         nodeId;
+    int64_t         nodeId;
     CtImagePng*    pImagePng;
-    Glib::ustring  ocrText;
+    CtString  ocrText;
     std::string    ocrBoxes;
 };
 
@@ -60,7 +60,7 @@ public:
     CtOcrManager(const std::string& modelDir);
     ~CtOcrManager();
 
-    bool enqueue(const std::string& pngBlob, gint64 nodeId, CtImagePng* pImagePng, bool priority = false);
+    bool enqueue(const std::string& pngBlob, int64_t nodeId, CtImagePng* pImagePng, bool priority = false);
     void enqueue_all_missing(CtTreeStore& treeStore);
     void enqueue_all(CtTreeStore& treeStore);
 
@@ -75,7 +75,7 @@ public:
     ThreadSafeDEQueue<CtOcrResult, 256> resultQueue;
 
     struct OcrData {
-        Glib::ustring text;
+        CtString text;
         std::string boxes;
     };
 

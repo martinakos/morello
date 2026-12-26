@@ -28,7 +28,7 @@
 
 // CtNodeModel implementation
 
-CtNodeModel::CtNodeModel(gint64 nodeId)
+CtNodeModel::CtNodeModel(int64_t nodeId)
     : _nodeId(nodeId)
 {
 }
@@ -41,7 +41,7 @@ void CtNodeModel::setContent(const CtNodeContent& content)
 void CtNodeModel::addChild(std::shared_ptr<CtNodeModel> child)
 {
     if (!child) {
-        spdlog::warn("Attempted to add null child to node {}", _nodeId);
+        ctlog::warn("Attempted to add null child to node {}", _nodeId);
         return;
     }
 
@@ -52,7 +52,7 @@ void CtNodeModel::addChild(std::shared_ptr<CtNodeModel> child)
 void CtNodeModel::insertChild(size_t index, std::shared_ptr<CtNodeModel> child)
 {
     if (!child) {
-        spdlog::warn("Attempted to insert null child to node {}", _nodeId);
+        ctlog::warn("Attempted to insert null child to node {}", _nodeId);
         return;
     }
 
@@ -80,7 +80,7 @@ void CtNodeModel::removeChild(std::shared_ptr<CtNodeModel> child)
 void CtNodeModel::removeChildAt(size_t index)
 {
     if (index >= _children.size()) {
-        spdlog::warn("Attempted to remove child at invalid index {} from node {}", index, _nodeId);
+        ctlog::warn("Attempted to remove child at invalid index {} from node {}", index, _nodeId);
         return;
     }
 
@@ -101,7 +101,6 @@ CtNodeProps CtNodeModel::captureProps() const
 {
     CtNodeProps p;
     p.name                    = _name;
-    p.syntax                  = _syntax;
     p.tags                    = _tags;
     p.isReadOnly               = _isReadOnly;
     p.isBold                  = _isBold;
@@ -123,7 +122,6 @@ CtNodeProps CtNodeModel::captureProps() const
 void CtNodeModel::applyProps(const CtNodeProps& p)
 {
     _name                    = p.name;
-    _syntax                  = p.syntax;
     _tags                    = p.tags;
     _isReadOnly               = p.isReadOnly;
     _isBold                  = p.isBold;
@@ -167,7 +165,7 @@ void CtDocumentModel::addObserver(CtDocumentObserver* observer)
     auto it = std::find(_observers.begin(), _observers.end(), observer);
     if (it == _observers.end()) {
         _observers.push_back(observer);
-        spdlog::debug("Observer added to document model");
+        ctlog::debug("Observer added to document model");
     }
 }
 
@@ -180,11 +178,11 @@ void CtDocumentModel::removeObserver(CtDocumentObserver* observer)
     auto it = std::find(_observers.begin(), _observers.end(), observer);
     if (it != _observers.end()) {
         _observers.erase(it);
-        spdlog::debug("Observer removed from document model");
+        ctlog::debug("Observer removed from document model");
     }
 }
 
-std::shared_ptr<CtNodeModel> CtDocumentModel::getNodeById(gint64 nodeId) const
+std::shared_ptr<CtNodeModel> CtDocumentModel::getNodeById(int64_t nodeId) const
 {
     auto it = _nodeMap.find(nodeId);
     if (it != _nodeMap.end()) {
@@ -193,7 +191,7 @@ std::shared_ptr<CtNodeModel> CtDocumentModel::getNodeById(gint64 nodeId) const
     return nullptr;
 }
 
-std::shared_ptr<CtNodeModel> CtDocumentModel::createNode(gint64 nodeId)
+std::shared_ptr<CtNodeModel> CtDocumentModel::createNode(int64_t nodeId)
 {
     // If nodeId is 0, generate a unique one
     if (nodeId == 0) {
@@ -202,27 +200,27 @@ std::shared_ptr<CtNodeModel> CtDocumentModel::createNode(gint64 nodeId)
 
     // Check if node already exists
     if (_nodeMap.find(nodeId) != _nodeMap.end()) {
-        spdlog::error("Attempted to create node with duplicate ID {}", nodeId);
+        ctlog::error("Attempted to create node with duplicate ID {}", nodeId);
         return nullptr;
     }
 
     auto node = std::make_shared<CtNodeModel>(nodeId);
     _nodeMap[nodeId] = node;
 
-    spdlog::debug("Created node with ID {}", nodeId);
+    ctlog::debug("Created node with ID {}", nodeId);
     return node;
 }
 
-bool CtDocumentModel::addNode(std::shared_ptr<CtNodeModel> node, gint64 parentId, int position)
+bool CtDocumentModel::addNode(std::shared_ptr<CtNodeModel> node, int64_t parentId, int position)
 {
     if (!node) {
-        spdlog::error("Attempted to add null node");
+        ctlog::error("Attempted to add null node");
         return false;
     }
 
     auto parent = getNodeById(parentId);
     if (!parent) {
-        spdlog::error("Attempted to add node to non-existent parent {}", parentId);
+        ctlog::error("Attempted to add node to non-existent parent {}", parentId);
         return false;
     }
 
@@ -238,21 +236,21 @@ bool CtDocumentModel::addNode(std::shared_ptr<CtNodeModel> node, gint64 parentId
         parent->insertChild(position, node);
     }
 
-    spdlog::debug("Added node {} to parent {}", node->getNodeId(), parentId);
+    ctlog::debug("Added node {} to parent {}", node->getNodeId(), parentId);
     return true;
 }
 
-bool CtDocumentModel::removeNode(gint64 nodeId)
+bool CtDocumentModel::removeNode(int64_t nodeId)
 {
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("Attempted to remove non-existent node {}", nodeId);
+        ctlog::error("Attempted to remove non-existent node {}", nodeId);
         return false;
     }
 
     // Can't remove root node
     if (nodeId == 0) {
-        spdlog::error("Attempted to remove root node");
+        ctlog::error("Attempted to remove root node");
         return false;
     }
 
@@ -274,27 +272,27 @@ bool CtDocumentModel::removeNode(gint64 nodeId)
     f_eraseDescendants(node.get());
     _nodeMap.erase(nodeId);
 
-    spdlog::debug("Removed node {}", nodeId);
+    ctlog::debug("Removed node {}", nodeId);
     return true;
 }
 
-bool CtDocumentModel::moveNode(gint64 nodeId, gint64 newParentId, int newPosition)
+bool CtDocumentModel::moveNode(int64_t nodeId, int64_t newParentId, int newPosition)
 {
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("Attempted to move non-existent node {}", nodeId);
+        ctlog::error("Attempted to move non-existent node {}", nodeId);
         return false;
     }
 
     auto newParent = getNodeById(newParentId);
     if (!newParent) {
-        spdlog::error("Attempted to move node to non-existent parent {}", newParentId);
+        ctlog::error("Attempted to move node to non-existent parent {}", newParentId);
         return false;
     }
 
     // Can't move root node
     if (nodeId == 0) {
-        spdlog::error("Attempted to move root node");
+        ctlog::error("Attempted to move root node");
         return false;
     }
 
@@ -311,44 +309,44 @@ bool CtDocumentModel::moveNode(gint64 nodeId, gint64 newParentId, int newPositio
         newParent->insertChild(newPosition, node);
     }
 
-    spdlog::debug("Moved node {} to parent {} at position {}", nodeId, newParentId, newPosition);
+    ctlog::debug("Moved node {} to parent {} at position {}", nodeId, newParentId, newPosition);
     return true;
 }
 
-void CtDocumentModel::notifyNodeChanged(gint64 nodeId)
+void CtDocumentModel::notifyNodeChanged(int64_t nodeId)
 {
     if (_suppressionDepth > 0) {
         // Notifications are suppressed, add to pending set
         _pendingChangedNodes.insert(nodeId);
-        spdlog::debug("Notification suppressed (depth {}): node {} changed (pending)", _suppressionDepth, nodeId);
+        ctlog::debug("Notification suppressed (depth {}): node {} changed (pending)", _suppressionDepth, nodeId);
         return;
     }
 
-    spdlog::debug("Notifying observers: node {} changed", nodeId);
+    ctlog::debug("Notifying observers: node {} changed", nodeId);
     for (auto observer : _observers) {
         observer->onNodeChanged(nodeId);
     }
 }
 
-void CtDocumentModel::notifyNodeAdded(gint64 nodeId, gint64 parentId)
+void CtDocumentModel::notifyNodeAdded(int64_t nodeId, int64_t parentId)
 {
-    spdlog::debug("Notifying observers: node {} added to parent {}", nodeId, parentId);
+    ctlog::debug("Notifying observers: node {} added to parent {}", nodeId, parentId);
     for (auto observer : _observers) {
         observer->onNodeAdded(nodeId, parentId);
     }
 }
 
-void CtDocumentModel::notifyNodeDeleted(gint64 nodeId)
+void CtDocumentModel::notifyNodeDeleted(int64_t nodeId)
 {
-    spdlog::debug("Notifying observers: node {} deleted", nodeId);
+    ctlog::debug("Notifying observers: node {} deleted", nodeId);
     for (auto observer : _observers) {
         observer->onNodeDeleted(nodeId);
     }
 }
 
-void CtDocumentModel::notifyNodeMoved(gint64 nodeId, gint64 newParentId, int newPosition)
+void CtDocumentModel::notifyNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition)
 {
-    spdlog::debug("Notifying observers: node {} moved to parent {} at position {}", nodeId, newParentId, newPosition);
+    ctlog::debug("Notifying observers: node {} moved to parent {} at position {}", nodeId, newParentId, newPosition);
     for (auto observer : _observers) {
         observer->onNodeMoved(nodeId, newParentId, newPosition);
     }
@@ -356,7 +354,7 @@ void CtDocumentModel::notifyNodeMoved(gint64 nodeId, gint64 newParentId, int new
 
 void CtDocumentModel::notifyTreeStructureChanged()
 {
-    spdlog::debug("Notifying observers: tree structure changed");
+    ctlog::debug("Notifying observers: tree structure changed");
     for (auto observer : _observers) {
         observer->onTreeStructureChanged();
     }
@@ -366,16 +364,16 @@ void CtDocumentModel::suppressNotifications(bool suppress)
 {
     if (suppress) {
         ++_suppressionDepth;
-        spdlog::debug("Notification suppression enabled (depth: {})", _suppressionDepth);
+        ctlog::debug("Notification suppression enabled (depth: {})", _suppressionDepth);
     } else {
         if (_suppressionDepth > 0) {
             --_suppressionDepth;
-            spdlog::debug("Notification suppression disabled (depth: {})", _suppressionDepth);
+            ctlog::debug("Notification suppression disabled (depth: {})", _suppressionDepth);
 
             // If we've returned to depth 0, fire all pending notifications
             if (_suppressionDepth == 0 && !_pendingChangedNodes.empty()) {
-                spdlog::debug("Firing {} pending node change notifications", _pendingChangedNodes.size());
-                for (gint64 nodeId : _pendingChangedNodes) {
+                ctlog::debug("Firing {} pending node change notifications", _pendingChangedNodes.size());
+                for (int64_t nodeId : _pendingChangedNodes) {
                     for (auto observer : _observers) {
                         observer->onNodeChanged(nodeId);
                     }
@@ -383,14 +381,14 @@ void CtDocumentModel::suppressNotifications(bool suppress)
                 _pendingChangedNodes.clear();
             }
         } else {
-            spdlog::warn("Attempt to disable notification suppression when not suppressed");
+            ctlog::warn("Attempt to disable notification suppression when not suppressed");
         }
     }
 }
 
 void CtDocumentModel::clear()
 {
-    spdlog::debug("Clearing document model");
+    ctlog::debug("Clearing document model");
     _nodeMap.clear();
     _rootNode.reset();
     _nextNodeId = 1;
@@ -398,7 +396,7 @@ void CtDocumentModel::clear()
 
 void CtDocumentModel::reset()
 {
-    spdlog::debug("Resetting document model (preserving root)");
+    ctlog::debug("Resetting document model (preserving root)");
 
     // Remove all children from root
     if (_rootNode) {
@@ -418,7 +416,7 @@ void CtDocumentModel::reset()
     _nextNodeId = 1;
 }
 
-gint64 CtDocumentModel::generateUniqueNodeId()
+int64_t CtDocumentModel::generateUniqueNodeId()
 {
     // Keep incrementing until we find an unused ID
     while (_nodeMap.find(_nextNodeId) != _nodeMap.end()) {
@@ -427,25 +425,25 @@ gint64 CtDocumentModel::generateUniqueNodeId()
     return _nextNodeId++;
 }
 
-bool CtDocumentModel::removeNodeWithChildren(gint64 nodeId)
+bool CtDocumentModel::removeNodeWithChildren(int64_t nodeId)
 {
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("removeNodeWithChildren: node {} not found", nodeId);
+        ctlog::error("removeNodeWithChildren: node {} not found", nodeId);
         return false;
     }
     if (nodeId == 0) {
-        spdlog::error("removeNodeWithChildren: cannot remove root node");
+        ctlog::error("removeNodeWithChildren: cannot remove root node");
         return false;
     }
 
     // Post-order traversal: remove children first, then the node itself
     // Collect children ids before iterating (the vector may change)
-    std::vector<gint64> childIds;
+    std::vector<int64_t> childIds;
     for (const auto& c : node->getChildren()) {
         childIds.push_back(c->getNodeId());
     }
-    for (gint64 cid : childIds) {
+    for (int64_t cid : childIds) {
         if (!removeNodeWithChildren(cid)) {
             return false;
         }
@@ -458,15 +456,15 @@ bool CtDocumentModel::removeNodeWithChildren(gint64 nodeId)
     }
     _nodeMap.erase(nodeId);
     notifyNodeDeleted(nodeId);
-    spdlog::debug("removeNodeWithChildren: removed node {}", nodeId);
+    ctlog::debug("removeNodeWithChildren: removed node {}", nodeId);
     return true;
 }
 
-bool CtDocumentModel::updateNodeProperties(gint64 nodeId, const CtNodeProps& p)
+bool CtDocumentModel::updateNodeProperties(int64_t nodeId, const CtNodeProps& p)
 {
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("updateNodeProperties: node {} not found", nodeId);
+        ctlog::error("updateNodeProperties: node {} not found", nodeId);
         return false;
     }
     CtNodeProps oldP = node->captureProps();
@@ -475,11 +473,11 @@ bool CtDocumentModel::updateNodeProperties(gint64 nodeId, const CtNodeProps& p)
     return true;
 }
 
-bool CtDocumentModel::setNodeContent(gint64 nodeId, const CtNodeContent& c, bool notify)
+bool CtDocumentModel::setNodeContent(int64_t nodeId, const CtNodeContent& c, bool notify)
 {
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("setNodeContent: node {} not found", nodeId);
+        ctlog::error("setNodeContent: node {} not found", nodeId);
         return false;
     }
     node->setContent(c);
@@ -490,12 +488,11 @@ bool CtDocumentModel::setNodeContent(gint64 nodeId, const CtNodeContent& c, bool
 }
 
 // Helper: depth-first snapshot walk
-static void snapshotWalk(const CtNodeModel* node, gint64 parentId, SubtreeSnapshot& snap)
+static void snapshotWalk(const CtNodeModel* node, int64_t parentId, SubtreeSnapshot& snap)
 {
     SubtreeSnapshot::Entry e;
     e.nodeId        = node->getNodeId();
     e.parentId      = parentId;
-    e.sharedMasterId = node->getSharedMasterId();
     e.sequence      = node->getSequence();
     e.props         = node->captureProps();
     e.content       = node->getContent();
@@ -521,15 +518,15 @@ static void snapshotWalk(const CtNodeModel* node, gint64 parentId, SubtreeSnapsh
     }
 }
 
-SubtreeSnapshot CtDocumentModel::snapshotSubtree(gint64 nodeId) const
+SubtreeSnapshot CtDocumentModel::snapshotSubtree(int64_t nodeId) const
 {
     SubtreeSnapshot snap;
     auto node = getNodeById(nodeId);
     if (!node) {
-        spdlog::error("snapshotSubtree: node {} not found", nodeId);
+        ctlog::error("snapshotSubtree: node {} not found", nodeId);
         return snap;
     }
-    gint64 parentId = node->getParent() ? node->getParent()->getNodeId() : 0;
+    int64_t parentId = node->getParent() ? node->getParent()->getNodeId() : 0;
     snapshotWalk(node.get(), parentId, snap);
     return snap;
 }
@@ -542,7 +539,7 @@ bool CtDocumentModel::restoreSubtree(const SubtreeSnapshot& snap)
         if (!existing) {
             auto node = createNode(e.nodeId);
             if (!node) {
-                spdlog::error("restoreSubtree: failed to create node {}", e.nodeId);
+                ctlog::error("restoreSubtree: failed to create node {}", e.nodeId);
                 return false;
             }
             existing = node;
@@ -550,7 +547,6 @@ bool CtDocumentModel::restoreSubtree(const SubtreeSnapshot& snap)
         existing->applyProps(e.props);
         existing->setContent(e.content);
         existing->getDrawingCanvasesMut() = e.drawingCanvases;
-        existing->setSharedMasterId(e.sharedMasterId);
         existing->setSequence(e.sequence);
 
         // A node that is still attached (partial restore) must not be appended
@@ -559,7 +555,7 @@ bool CtDocumentModel::restoreSubtree(const SubtreeSnapshot& snap)
             continue;
         }
         if (!addNode(existing, e.parentId, e.position)) {
-            spdlog::error("restoreSubtree: failed to add node {} to parent {}", e.nodeId, e.parentId);
+            ctlog::error("restoreSubtree: failed to add node {} to parent {}", e.nodeId, e.parentId);
             return false;
         }
         notifyNodeAdded(e.nodeId, e.parentId);
@@ -567,15 +563,15 @@ bool CtDocumentModel::restoreSubtree(const SubtreeSnapshot& snap)
     return true;
 }
 
-void CtDocumentModel::notifyNodePropertiesChanged(gint64 nodeId, const CtNodeProps& oldP, const CtNodeProps& newP)
+void CtDocumentModel::notifyNodePropertiesChanged(int64_t nodeId, const CtNodeProps& oldP, const CtNodeProps& newP)
 {
-    spdlog::debug("Notifying observers: node {} properties changed", nodeId);
+    ctlog::debug("Notifying observers: node {} properties changed", nodeId);
     for (auto observer : _observers) {
         observer->onNodePropertiesChanged(nodeId, oldP, newP);
     }
 }
 
-void CtDocumentModel::notifyNodeDrawingChanged(gint64 nodeId)
+void CtDocumentModel::notifyNodeDrawingChanged(int64_t nodeId)
 {
     for (auto observer : _observers) {
         observer->onNodeDrawingChanged(nodeId);

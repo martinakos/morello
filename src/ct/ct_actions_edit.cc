@@ -53,11 +53,11 @@ void CtActions::requested_step_back()
 {
     CtTreeIter currTreeIter = _pCtMainWin->curr_tree_iter();
     if (not currTreeIter) {
-        spdlog::debug("Undo: No current tree iter, returning");
+        ctlog::debug("Undo: No current tree iter, returning");
         return;
     }
     if (not _is_curr_node_not_read_only_or_error()) {
-        spdlog::debug("Undo: Current node is read-only or error");
+        ctlog::debug("Undo: Current node is read-only or error");
         return;
     }
 
@@ -67,7 +67,7 @@ void CtActions::requested_step_back()
         _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
         // Note: Menu updates happen on-demand via signal_show_menu()
     } else {
-        spdlog::debug("Undo: No undo available (canUndo=false)");
+        ctlog::debug("Undo: No undo available (canUndo=false)");
     }
 }
 
@@ -105,14 +105,14 @@ void CtActions::image_insert()
 
     std::string filename = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filename.empty()) return;
-    _pCtConfig->pickDirImg = Glib::path_get_dirname(filename);
+    _pCtConfig->pickDirImg = fs::path_get_dirname(filename);
 
-    Glib::RefPtr<Gdk::Pixbuf> rPixbuf;
+    CtPixbufPtr rPixbuf;
     try {
-        rPixbuf = Gdk::Pixbuf::create_from_file(filename);
+        rPixbuf = CtPixbuf::create_from_file(filename);
     }
-    catch (Glib::Error& error) {
-        spdlog::error("{} {}", __FUNCTION__, std::string(error.what()));
+    catch (CtError& error) {
+        ctlog::error("{} {}", __FUNCTION__, std::string(error.what()));
     }
     if (rPixbuf)
         _image_edit_dialog(rPixbuf, _curr_buffer()->get_insert()->get_iter(), nullptr/*pIterBound*/);
@@ -133,7 +133,7 @@ void CtActions::table_insert()
         }
     }
     // Capture selection before the dialog (for prefilling cell 0,0 in rich tables).
-    Gtk::TextIter iter_sel_start, iter_sel_end;
+    CtTextIter iter_sel_start, iter_sel_end;
     const bool has_selection = _curr_buffer()->get_selection_bounds(iter_sel_start, iter_sel_end);
 
     bool is_light{_pCtConfig->tableColumns*_pCtConfig->tableRows > _pCtConfig->tableCellsGoLight};
@@ -167,14 +167,14 @@ void CtActions::table_insert()
             }
             const int baseOffset = iter_sel_start.get_offset();
             std::map<std::string, std::string> currentAttrs = extractAttributesFromIter(iter_sel_start);
-            Glib::ustring currentText;
+            CtString currentText;
             auto finalizeSpan = [&]() {
                 if (!currentText.empty()) {
                     selContent.textSpans.push_back(CtTextSpan{currentText, currentAttrs});
                     currentText.clear();
                 }
             };
-            Gtk::TextIter iter = iter_sel_start;
+            CtTextIter iter = iter_sel_start;
             while (iter != iter_sel_end) {
                 auto pAnchor = iter.get_child_anchor();
                 if (pAnchor) {
@@ -222,7 +222,7 @@ void CtActions::table_insert()
             pCtTable->apply_zoom(sf);
         }
         if (pBridge && pBridge->isActive()) {
-            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
             auto desc = extractWidgetDesc(pCtTable, charOffset);
             if (has_selection) {
                 auto compound = std::make_unique<CompoundCommand>("Insert table from selection");
@@ -273,7 +273,7 @@ void CtActions::table_insert()
 
         std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
         if (filepath.empty()) return;
-        _pCtConfig->pickDirCsv = Glib::path_get_dirname(filepath);
+        _pCtConfig->pickDirCsv = fs::path_get_dirname(filepath);
         CtTableCommon::populate_table_matrix_from_csv(filepath, _pCtMainWin, is_light, tbl_matrix);
         col_width = 60;
     }
@@ -282,7 +282,7 @@ void CtActions::table_insert()
             tbl_matrix.push_back(CtTableRow{});
             for (auto& cell : row) {
                 if (is_light) {
-                    tbl_matrix.back().push_back(new Glib::ustring{});
+                    tbl_matrix.back().push_back(new CtString{});
                 } else {
                     tbl_matrix.back().push_back(new CtTextCell{_pCtMainWin, cell, CtConst::TABLE_CELL_TEXT_ID});
                 }
@@ -306,7 +306,7 @@ void CtActions::table_insert()
             pCtTable->apply_zoom(sf);
         }
 
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pCtTable, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert table");
@@ -342,8 +342,8 @@ void CtActions::codebox_insert()
         return;
     }
 
-    Glib::ustring textContent, justification;
-    Gtk::TextIter iter_sel_start, iter_sel_end;
+    CtString textContent, justification;
+    CtTextIter iter_sel_start, iter_sel_end;
     if (_curr_buffer()->get_has_selection()) {
         _curr_buffer()->get_selection_bounds(iter_sel_start, iter_sel_end);
         textContent = iter_sel_start.get_text(iter_sel_end);
@@ -356,7 +356,7 @@ void CtActions::codebox_insert()
     if (not textContent.empty()) {
         _curr_buffer()->erase(iter_sel_start, iter_sel_end);
     }
-    Gtk::TextIter iter_insert = _curr_buffer()->get_insert()->get_iter();
+    CtTextIter iter_insert = _curr_buffer()->get_insert()->get_iter();
 
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
@@ -383,7 +383,7 @@ void CtActions::codebox_insert()
             pCtCodebox->apply_zoom(sf);
         }
 
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pCtCodebox, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert codebox");
@@ -424,16 +424,16 @@ void CtActions::embfile_insert_path(const std::string& filepath)
     std::string blob;
     const bool embfileMFNameOnDisk = _pCtConfig->embfileMFNameOnDisk and fs::is_directory(_pCtMainWin->get_ct_storage()->get_file_path());
 
-    const std::string name = Glib::path_get_basename(filepath);
+    const std::string name = fs::path_get_basename(filepath);
     fs::path embfilePath;
     if (embfileMFNameOnDisk) {
         embfilePath = _pCtMainWin->get_ct_storage()->get_embedded_filepath(_pCtMainWin->curr_tree_iter(), name);
         const fs::path embfileDir = embfilePath.parent_path();
         if (not fs::is_directory(embfileDir)) {
-            g_mkdir_with_parents(embfileDir.c_str(), 0777);
+            fs::mkdir_with_parents(embfileDir.c_str(), 0777);
         }
         const bool copyRes = fs::copy_file(filepath, embfilePath);
-        spdlog::debug("{} {} {} -> {}", __FUNCTION__, copyRes ? "OK":"!!", filepath.c_str(), embfilePath.c_str());
+        ctlog::debug("{} {} {} -> {}", __FUNCTION__, copyRes ? "OK":"!!", filepath.c_str(), embfilePath.c_str());
     }
     else {
         if (fs::file_size(filepath) > static_cast<uintmax_t>(_pCtConfig->embfileMaxSize * 1024 * 1024)) {
@@ -448,7 +448,7 @@ void CtActions::embfile_insert_path(const std::string& filepath)
                 return;
             }
         }
-        blob = Glib::file_get_contents(filepath);
+        blob = fs::file_get_contents(filepath);
     }
 
     // RT-5: Route to cell buffer when a rich table cell is focused.
@@ -486,7 +486,7 @@ void CtActions::embfile_insert_path(const std::string& filepath)
                                                      &_pCtMainWin->get_text_view().mm());
 
     if (pBridge && pBridge->isActive() && !pBridge->isSuppressingTextEdits()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pAnchoredWidget, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert embedded file");
@@ -504,7 +504,7 @@ void CtActions::embfile_insert()
     std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
 
-    _pCtConfig->pickDirFile = Glib::path_get_dirname(filepath);
+    _pCtConfig->pickDirFile = fs::path_get_dirname(filepath);
 
     embfile_insert_path(filepath);
 }
@@ -530,7 +530,7 @@ void CtActions::apply_tag_link()
     }
 
     if (_curr_buffer()->get_has_selection()) {
-        Gtk::TextIter iter_sel_start, iter_sel_end;
+        CtTextIter iter_sel_start, iter_sel_end;
         _curr_buffer()->get_selection_bounds(iter_sel_start, iter_sel_end);
         if (1 == (iter_sel_end.get_offset() - iter_sel_start.get_offset())) {
             auto widgets = _pCtMainWin->curr_tree_iter().get_anchored_widgets(iter_sel_start.get_offset(), iter_sel_start.get_offset());
@@ -579,7 +579,7 @@ void CtActions::anchor_handle()
             auto cellBuffer = pBridge->getActiveRichCellBuffer();
             if (cellBuffer) {
                 // Show dialog to get anchor name
-                Glib::ustring ret_anchor_name = CtDialogs::img_n_entry_dialog(
+                CtString ret_anchor_name = CtDialogs::img_n_entry_dialog(
                     *_pCtMainWin, _("Insert Anchor"), "", "ct_anchor");
                 if (ret_anchor_name.empty()) return;
 
@@ -621,24 +621,24 @@ struct TocEntry
 TocEntry find_toc_entries(CtActions& actions, CtTreeIter& node, unsigned depth)
 {
     const int node_id = node.get_node_id();
-    TocEntry entry{fmt::format("node {}", node_id), true/*is_node*/, node.get_node_name(), depth};
+    TocEntry entry{ct_format("node {}", node_id), true/*is_node*/, node.get_node_name(), depth};
     std::unordered_map<int, int> encountered_headers;
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = node.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = node.get_node_text_buffer();
     if (not pTextBuffer) {
         throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), node.get_node_name().raw()));
     }
-    Gtk::TextIter text_iter = pTextBuffer->begin();
+    CtTextIter text_iter = pTextBuffer->begin();
 
     do {
-        std::optional<Glib::ustring> tag_name = CtTextIterUtil::iter_get_tag_startingwith(text_iter, CtConst::TAG_SCALE_PREFIX);
+        std::optional<CtString> tag_name = CtTextIterUtil::iter_get_tag_startingwith(text_iter, CtConst::TAG_SCALE_PREFIX);
         if (tag_name and not Glib::str_has_suffix(tag_name.value(), CtConst::TAG_PROP_VAL_SMALL)) {
-            const Glib::ustring h_level_str = tag_name.value().substr(CtConst::TAG_SCALE_PREFIX.length() + 1);
+            const CtString h_level_str = tag_name.value().substr(CtConst::TAG_SCALE_PREFIX.length() + 1);
             try {
                 const int h_lvl = std::stoi(h_level_str);
                 ++encountered_headers[h_lvl];
 
-                Gtk::TextIter start_iter{text_iter};
-                Gtk::TextIter end_iter{text_iter};
+                CtTextIter start_iter{text_iter};
+                CtTextIter end_iter{text_iter};
                 while (not start_iter.starts_line()) {
                     if (not start_iter.backward_word_start()) break;
                 }
@@ -647,13 +647,13 @@ TocEntry find_toc_entries(CtActions& actions, CtTreeIter& node, unsigned depth)
                     if (not end_iter.forward_char()) break;
                 }
 
-                Glib::ustring txt{start_iter, end_iter};
-                spdlog::debug("{} - {}", txt.raw(), txt.size());
+                CtString txt{start_iter, end_iter};
+                ctlog::debug("{} - {}", txt.raw(), txt.size());
 
                 auto mark = pTextBuffer->create_mark(end_iter, false);
 
                 CtAnchorExpCollState expCollState{CtAnchorExpCollState::Expanded};
-                Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = end_iter.get_child_anchor();
+                CtChildAnchorPtr pChildAnchor = end_iter.get_child_anchor();
                 if (pChildAnchor) {
                     CtAnchoredWidget* pCtAnchoredWidget = node.get_anchored_widget(pChildAnchor);
                     if (pCtAnchoredWidget) {
@@ -670,16 +670,16 @@ TocEntry find_toc_entries(CtActions& actions, CtTreeIter& node, unsigned depth)
                         }
                     }
                 }
-                const std::string anchor_txt = fmt::format("h{}-{}", h_lvl, encountered_headers[h_lvl]);
+                const std::string anchor_txt = ct_format("h{}-{}", h_lvl, encountered_headers[h_lvl]);
                 actions.image_insert_anchor(end_iter, anchor_txt, expCollState, CtConst::TAG_PROP_VAL_RIGHT);
 
                 text_iter = mark->get_iter();
                 pTextBuffer->delete_mark(mark);
-                //spdlog::debug("INSERT DONE");
-                entry.children.emplace_back(fmt::format("node {} {}", node_id, anchor_txt), false/*is_node*/, txt, depth + 1, h_lvl);
+                //ctlog::debug("INSERT DONE");
+                entry.children.emplace_back(ct_format("node {} {}", node_id, anchor_txt), false/*is_node*/, txt, depth + 1, h_lvl);
             }
             catch(std::invalid_argument&) {
-                spdlog::error("Could not convert [{}] to an integer", h_level_str.raw());
+                ctlog::error("Could not convert [{}] to an integer", h_level_str.raw());
             }
         }
 
@@ -688,10 +688,10 @@ TocEntry find_toc_entries(CtActions& actions, CtTreeIter& node, unsigned depth)
     return entry;
 }
 
-void CtActions::_insert_toc_at_pos(Glib::RefPtr<Gtk::TextBuffer> text_buffer, const std::list<TocEntry>& entries)
+void CtActions::_insert_toc_at_pos(CtTextBufferPtr text_buffer, const std::list<TocEntry>& entries)
 {
     for (const auto& entry : entries) {
-        Glib::ustring bullet_char;
+        CtString bullet_char;
         CtStringSplittable& bullets_list = _pCtConfig->charsToc;
         auto nb_indents = entry.depth;
         if (entry.is_node) {
@@ -784,7 +784,7 @@ void CtActions::toc_insert()
         curr_node.pending_edit_db_node_buff();
     }
     catch (std::exception& e) {
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);
     }
     _pCtMainWin->get_tree_view().set_cursor_safe(curr_node);
@@ -799,7 +799,7 @@ void CtActions::timestamp_insert()
     if (not proof.text_view->get_buffer()) return;
 
     time_t time = std::time(nullptr);
-    Glib::ustring timestamp = str::time_format(_pCtConfig->timestampFormat, time);
+    CtString timestamp = str::time_format(_pCtConfig->timestampFormat, time);
     proof.text_view->get_buffer()->insert_at_cursor(timestamp);
 }
 
@@ -835,22 +835,22 @@ void CtActions::special_char_insert()
     auto itemStore = CtChooseDialogListStore::create();
     unsigned pathSelectIdx{0};
     unsigned pathCurrIdx{0};
-    const Glib::ustring lastSpecialChar = _pCtConfig->lastSpecialChar;
-    for (gunichar ch : _pCtConfig->specialChars.item()) {
-        const Glib::ustring specialChar{1, ch};
+    const CtString lastSpecialChar = _pCtConfig->lastSpecialChar;
+    for (char32_t ch : _pCtConfig->specialChars.item()) {
+        const CtString specialChar{1, ch};
         itemStore->add_row("", "", specialChar);
         if (lastSpecialChar == specialChar) {
             pathSelectIdx = pathCurrIdx;
         }
         ++pathCurrIdx;
     }
-    const Gtk::TreeModel::iterator treeIter = CtDialogs::choose_item_dialog(*_pCtMainWin,
+    const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(*_pCtMainWin,
                                                                  _("Special Characters"),
                                                                  itemStore,
                                                                  nullptr/*single_column_name*/,
                                                                  std::to_string(pathSelectIdx));
     if (treeIter) {
-        const Glib::ustring specialChar = treeIter->get_value(itemStore->columns.desc);
+        const CtString specialChar = treeIter->get_value(itemStore->columns.desc);
         proof.text_view->get_buffer()->insert_at_cursor(specialChar);
         _pCtConfig->lastSpecialChar = specialChar;
     }
@@ -879,7 +879,7 @@ void CtActions::horiz_line_insert()
 
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive() && !pBridge->isSuppressingTextEdits()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pAnchoredWidget, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert horizontal line");
@@ -923,7 +923,7 @@ void CtActions::_validate_enable_spell_check()
 #ifdef HAVE_GSPELL
     if (_pCtConfig->enableSpellCheck and not gspell_language_get_available()) {
         _pCtConfig->enableSpellCheck = false;
-        spdlog::debug("disabled spell check as no languages available");
+        ctlog::debug("disabled spell check as no languages available");
     }
 #elif defined(HAVE_LIBSPELLING)
     if (_pCtConfig->enableSpellCheck) {
@@ -943,7 +943,7 @@ void CtActions::_validate_enable_spell_check()
         }
         if (not has_langs) {
             _pCtConfig->enableSpellCheck = false;
-            spdlog::debug("disabled spell check as no languages available");
+            ctlog::debug("disabled spell check as no languages available");
         }
     }
 #else
@@ -1069,23 +1069,23 @@ void CtActions::text_row_selection_duplicate()
     if (not _is_curr_node_not_read_only_or_error()) return;
     auto text_buffer = proof.text_view->get_buffer();
     if (proof.text_view->get_buffer()->get_has_selection()) {
-        Gtk::TextIter iter_start, iter_end;
+        CtTextIter iter_start, iter_end;
         text_buffer->get_selection_bounds(iter_start, iter_end);
         int sel_start_offset = iter_start.get_offset();
         int sel_end_offset = iter_end.get_offset();
         if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
-            Glib::ustring text_to_duplicate = text_buffer->get_text(iter_start, iter_end);
-            if (text_to_duplicate.find(CtConst::CHAR_NEWLINE) != Glib::ustring::npos)
+            CtString text_to_duplicate = text_buffer->get_text(iter_start, iter_end);
+            if (text_to_duplicate.find(CtConst::CHAR_NEWLINE) != CtString::npos)
                 text_to_duplicate = CtConst::CHAR_NEWLINE + text_to_duplicate;
             text_buffer->insert(iter_end, text_to_duplicate);
         }
         else{
-            Glib::ustring rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
+            CtString rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
                 _pCtMainWin->curr_tree_iter(),
                 text_buffer,
                 iter_start,
                 iter_end);
-            if (rich_text.find(CtConst::CHAR_NEWLINE) != Glib::ustring::npos) {
+            if (rich_text.find(CtConst::CHAR_NEWLINE) != CtString::npos) {
                 text_buffer->insert(iter_end, CtConst::CHAR_NEWLINE);
                 iter_end = proof.text_view->get_buffer()->get_iter_at_offset(sel_end_offset+1);
                 text_buffer->move_mark(proof.text_view->get_buffer()->get_insert(), iter_end);
@@ -1099,16 +1099,16 @@ void CtActions::text_row_selection_duplicate()
         int cursor_offset = text_buffer->get_iter_at_mark(text_buffer->get_insert()).get_offset();
         CtTextRange range = CtList{_pCtConfig, proof.text_view->get_buffer()}.get_paragraph_iters();
         if (range.iter_start.get_offset() == range.iter_end.get_offset()) {
-            Gtk::TextIter iter_start = text_buffer->get_iter_at_mark(text_buffer->get_insert());
+            CtTextIter iter_start = text_buffer->get_iter_at_mark(text_buffer->get_insert());
             text_buffer->insert(iter_start, CtConst::CHAR_NEWLINE);
         }
         else {
             if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
-                Glib::ustring text_to_duplicate = text_buffer->get_text(range.iter_start, range.iter_end);
+                CtString text_to_duplicate = text_buffer->get_text(range.iter_start, range.iter_end);
                 text_buffer->insert(range.iter_end, CtConst::CHAR_NEWLINE + text_to_duplicate);
             }
             else {
-                Glib::ustring rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
+                CtString rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
                     _pCtMainWin->curr_tree_iter(),
                     text_buffer,
                     range.iter_start,
@@ -1132,15 +1132,15 @@ void CtActions::headers_toc_expand()
     CtTextRange range = CtList{_pCtConfig, pTextBuffer}.get_paragraph_iters();
     const int start_offset = range.iter_start.get_offset();
     const int end_offset = range.iter_end.get_offset();
-    //spdlog::debug("{}->{}", start_offset, end_offset);
+    //ctlog::debug("{}->{}", start_offset, end_offset);
     CtTreeIter ct_tree_iter = _pCtMainWin->curr_tree_iter();
     std::list<CtAnchoredWidget*> widgets = ct_tree_iter.get_anchored_widgets(start_offset, end_offset);
     for (CtAnchoredWidget* pWidget : widgets) {
         if (auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget)) {
-            const Glib::ustring& anchorName = pAnchor->get_anchor_name();
+            const CtString& anchorName = pAnchor->get_anchor_name();
             const int headerNum = CtStrUtil::is_header_anchor_name(anchorName);
             if (0 != headerNum and CtAnchorExpCollState::Collapsed == pAnchor->get_exp_coll_state()) {
-                spdlog::debug("--> anchor {}", anchorName.c_str());
+                ctlog::debug("--> anchor {}", anchorName.c_str());
                 pAnchor->toggle_exp_coll_state();
             }
         }
@@ -1154,15 +1154,15 @@ void CtActions::headers_toc_collapse()
     CtTextRange range = CtList{_pCtConfig, pTextBuffer}.get_paragraph_iters();
     const int start_offset = range.iter_start.get_offset();
     const int end_offset = range.iter_end.get_offset();
-    //spdlog::debug("{}->{}", start_offset, end_offset);
+    //ctlog::debug("{}->{}", start_offset, end_offset);
     CtTreeIter ct_tree_iter = _pCtMainWin->curr_tree_iter();
     std::list<CtAnchoredWidget*> widgets = ct_tree_iter.get_anchored_widgets(start_offset, end_offset);
     for (CtAnchoredWidget* pWidget : widgets) {
         if (auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget)) {
-            const Glib::ustring& anchorName = pAnchor->get_anchor_name();
+            const CtString& anchorName = pAnchor->get_anchor_name();
             const int headerNum = CtStrUtil::is_header_anchor_name(anchorName);
             if (0 != headerNum and CtAnchorExpCollState::Expanded == pAnchor->get_exp_coll_state()) {
-                spdlog::debug("--> anchor {}", anchorName.c_str());
+                ctlog::debug("--> anchor {}", anchorName.c_str());
                 pAnchor->toggle_exp_coll_state();
             }
         }
@@ -1180,7 +1180,7 @@ void CtActions::text_row_up()
     CtTextRange range = CtList{_pCtConfig, pTextBuffer}.get_paragraph_iters();
     range.iter_end.forward_char();
     bool missing_leading_newline = false;
-    Gtk::TextIter destination_iter = range.iter_start;
+    CtTextIter destination_iter = range.iter_start;
 
     if (not destination_iter.backward_char()) return;
     if (not destination_iter.backward_char()) {
@@ -1198,7 +1198,7 @@ void CtActions::text_row_up()
     int destination_offset = destination_iter.get_offset();
     int start_offset = range.iter_start.get_offset();
     int end_offset = range.iter_end.get_offset();
-    Glib::ustring text_to_move = pTextBuffer->get_text(range.iter_start, range.iter_end);
+    CtString text_to_move = pTextBuffer->get_text(range.iter_start, range.iter_end);
     int diff_offsets = end_offset - start_offset;
     if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
         pTextBuffer->erase(range.iter_start, range.iter_end);
@@ -1213,12 +1213,12 @@ void CtActions::text_row_up()
     }
     else {
         // if any text is collapsed between destination_offset and start_offset we must expand that
-        //spdlog::debug("{},{},'{}'", destination_offset, start_offset - destination_offset,
+        //ctlog::debug("{},{},'{}'", destination_offset, start_offset - destination_offset,
         //    pTextBuffer->get_text(pTextBuffer->get_iter_at_offset(destination_offset), pTextBuffer->get_iter_at_offset(start_offset)).c_str());
         if (proof.text_view->expand_collapsed_anchors(destination_offset - 1, start_offset - destination_offset, pTextBuffer) > 0) {
             return;
         }
-        Glib::ustring rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
+        CtString rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
             _pCtMainWin->curr_tree_iter(),
             pTextBuffer,
             range.iter_start,
@@ -1229,7 +1229,7 @@ void CtActions::text_row_up()
         destination_iter = pTextBuffer->get_iter_at_offset(destination_offset);
         if (destination_offset > 0) {
             // clear the newline from any tag
-            Gtk::TextIter clr_start_iter = pTextBuffer->get_iter_at_offset(destination_offset-1);
+            CtTextIter clr_start_iter = pTextBuffer->get_iter_at_offset(destination_offset-1);
             pTextBuffer->remove_all_tags(clr_start_iter, destination_iter);
         }
         bool append_newline = false;
@@ -1247,7 +1247,7 @@ void CtActions::text_row_up()
         if (append_newline)
             pTextBuffer->insert_at_cursor(CtConst::CHAR_NEWLINE);
         // clear space trick
-        Gtk::TextIter cursor_iter = pTextBuffer->get_iter_at_mark(pTextBuffer->get_insert());
+        CtTextIter cursor_iter = pTextBuffer->get_iter_at_mark(pTextBuffer->get_insert());
         pTextBuffer->erase(cursor_iter, pTextBuffer->get_iter_at_offset(cursor_iter.get_offset()+1));
         // selection
         proof.text_view->set_selection_at_offset_n_delta(destination_offset, diff_offsets-1);
@@ -1266,7 +1266,7 @@ void CtActions::text_row_down()
     CtTextRange range = CtList{_pCtConfig, pTextBuffer}.get_paragraph_iters();
     if (not range.iter_end.forward_char()) return;
     int missing_leading_newline = false;
-    Gtk::TextIter destination_iter = range.iter_end;
+    CtTextIter destination_iter = range.iter_end;
     while (destination_iter.get_char() != '\n') {
         if (not destination_iter.forward_char()) {
             missing_leading_newline = true;
@@ -1277,7 +1277,7 @@ void CtActions::text_row_down()
     int destination_offset = destination_iter.get_offset();
     int start_offset = range.iter_start.get_offset();
     int end_offset = range.iter_end.get_offset();
-    Glib::ustring text_to_move = pTextBuffer->get_text(range.iter_start, range.iter_end);
+    CtString text_to_move = pTextBuffer->get_text(range.iter_start, range.iter_end);
     int diff_offsets = end_offset - start_offset;
     if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
         pTextBuffer->erase(range.iter_start, range.iter_end);
@@ -1302,7 +1302,7 @@ void CtActions::text_row_down()
         if (proof.text_view->expand_collapsed_anchors(end_offset, destination_offset - end_offset, pTextBuffer) > 0) {
             return;
         }
-        Glib::ustring rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
+        CtString rich_text = CtClipboard{_pCtMainWin}.rich_text_get_from_text_buffer_selection(
             _pCtMainWin->curr_tree_iter(),
             pTextBuffer,
             range.iter_start,
@@ -1314,7 +1314,7 @@ void CtActions::text_row_down()
         destination_iter = pTextBuffer->get_iter_at_offset(destination_offset);
         if (destination_offset > 0) {
             // clear the newline from any tag
-            Gtk::TextIter clr_start_iter = pTextBuffer->get_iter_at_offset(destination_offset-1);
+            CtTextIter clr_start_iter = pTextBuffer->get_iter_at_offset(destination_offset-1);
             pTextBuffer->remove_all_tags(clr_start_iter, destination_iter);
         }
         bool append_newline = false;
@@ -1336,7 +1336,7 @@ void CtActions::text_row_down()
         if (append_newline)
             pTextBuffer->insert_at_cursor(CtConst::CHAR_NEWLINE);
         // clear space trick
-        Gtk::TextIter cursor_iter = pTextBuffer->get_iter_at_mark(pTextBuffer->get_insert());
+        CtTextIter cursor_iter = pTextBuffer->get_iter_at_mark(pTextBuffer->get_insert());
         pTextBuffer->erase(cursor_iter, pTextBuffer->get_iter_at_offset(cursor_iter.get_offset()+1));
         // selection
         if (not missing_leading_newline)
@@ -1356,13 +1356,13 @@ void CtActions::replace_tabs_with_spaces()
     auto text_buffer = proof.text_view->get_buffer();
 
     int replaced_tabs{0};
-    Gtk::TextIter curr_iter = text_buffer->begin();
+    CtTextIter curr_iter = text_buffer->begin();
     const int tab_width = gtk_source_view_get_tab_width(GTK_SOURCE_VIEW(proof.text_view->gobj()));
-    const Glib::ustring replaceStr = str::repeat(CtConst::CHAR_SPACE, tab_width);
+    const CtString replaceStr = str::repeat(CtConst::CHAR_SPACE, tab_width);
 
     text_buffer->begin_user_action();
     while (curr_iter) {
-        const gunichar curr_char = curr_iter.get_char();
+        const char32_t curr_char = curr_iter.get_char();
         if ('\t' == curr_char) {
             int curr_offset = curr_iter.get_offset();
             text_buffer->erase(curr_iter, text_buffer->get_iter_at_offset(curr_offset+1));
@@ -1390,11 +1390,11 @@ void CtActions::strip_trailing_spaces()
     bool removed_something{true};
     while (removed_something) {
         removed_something = false;
-        Gtk::TextIter curr_iter = text_buffer->begin();
+        CtTextIter curr_iter = text_buffer->begin();
         int curr_state = 0;
         int start_offset = 0;
         while (curr_iter) {
-            gunichar curr_char = curr_iter.get_char();
+            char32_t curr_char = curr_iter.get_char();
             if (curr_state == 0) {
                 if (curr_char == ' ' or curr_char == '\t') {
                     start_offset = curr_iter.get_offset();
@@ -1425,16 +1425,16 @@ void CtActions::strip_trailing_spaces()
 }
 
 // Insert/Edit LatexBox Dialog
-void CtActions:: _latex_edit_dialog(const Glib::ustring& latex_text,
-                                    Gtk::TextIter insert_iter,
-                                    Gtk::TextIter* pIterBound,
+void CtActions:: _latex_edit_dialog(const CtString& latex_text,
+                                    CtTextIter insert_iter,
+                                    CtTextIter* pIterBound,
                                     CtRichCell* pRichCell)
 {
-    const gint64 origTsCr = pIterBound && curr_latex_anchor ? curr_latex_anchor->getTsCreation() : 0;
-    const gint64 origTsLs = pIterBound && curr_latex_anchor ? curr_latex_anchor->getTsLastSave() : 0;
-    const Glib::ustring ret_latex_text = CtDialogs::latex_handle_dialog(_pCtMainWin, latex_text, origTsCr, origTsLs);
+    const int64_t origTsCr = pIterBound && curr_latex_anchor ? curr_latex_anchor->getTsCreation() : 0;
+    const int64_t origTsLs = pIterBound && curr_latex_anchor ? curr_latex_anchor->getTsLastSave() : 0;
+    const CtString ret_latex_text = CtDialogs::latex_handle_dialog(_pCtMainWin, latex_text, origTsCr, origTsLs);
     if (ret_latex_text.empty()) return;
-    Glib::ustring image_justification;
+    CtString image_justification;
     if (pIterBound) { // only in case of modify
         if (pRichCell) {
             auto pBridge = _pCtMainWin->get_command_bridge();
@@ -1474,10 +1474,10 @@ void CtActions:: _latex_edit_dialog(const Glib::ustring& latex_text,
     image_insert_latex(insert_iter, ret_latex_text, image_justification, origTsCr);
 }
 
-void CtActions::image_insert_latex(Gtk::TextIter iter_insert,
-                                   const Glib::ustring& latex_text,
-                                   const Glib::ustring& justification,
-                                   gint64 origTsCreation)
+void CtActions::image_insert_latex(CtTextIter iter_insert,
+                                   const CtString& latex_text,
+                                   const CtString& justification,
+                                   int64_t origTsCreation)
 {
     if (latex_text.empty()) return;
 
@@ -1492,7 +1492,7 @@ void CtActions::image_insert_latex(Gtk::TextIter iter_insert,
             const int cellCharOffset = cellBuffer->get_insert()->get_iter().get_offset();
             pBridge->cancelRichCellSession();
             // Use cell's horizontal alignment so the LaTeX respects the cell's alignment setting
-            Glib::ustring effectiveJust = justification;
+            CtString effectiveJust = justification;
             if (effectiveJust.empty()) {
                 const Gtk::Justification tvJust = pCell->get_text_view().mm().get_justification();
                 if      (tvJust == Gtk::JUSTIFY_CENTER) effectiveJust = CtConst::TAG_PROP_VAL_CENTER;
@@ -1528,7 +1528,7 @@ void CtActions::image_insert_latex(Gtk::TextIter iter_insert,
     }
 
     if (pBridge && pBridge->isActive() && !pBridge->isSuppressingTextEdits()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pAnchoredWidget, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert LaTeX");
@@ -1539,14 +1539,14 @@ void CtActions::image_insert_latex(Gtk::TextIter iter_insert,
 }
 
 // Insert/Edit Image Dialog
-void CtActions::_image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
-                                   Gtk::TextIter insert_iter,
-                                   Gtk::TextIter* pIterBound,
+void CtActions::_image_edit_dialog(CtPixbufPtr rPixbuf,
+                                   CtTextIter insert_iter,
+                                   CtTextIter* pIterBound,
                                    CtRichCell* pRichCell,
-                                   Glib::RefPtr<Gdk::Pixbuf> rOrigPixbuf)
+                                   CtPixbufPtr rOrigPixbuf)
 {
-    const gint64 origTsCr = pIterBound && curr_image_anchor ? curr_image_anchor->getTsCreation() : 0;
-    const gint64 origTsLs = pIterBound && curr_image_anchor ? curr_image_anchor->getTsLastSave() : 0;
+    const int64_t origTsCr = pIterBound && curr_image_anchor ? curr_image_anchor->getTsCreation() : 0;
+    const int64_t origTsLs = pIterBound && curr_image_anchor ? curr_image_anchor->getTsLastSave() : 0;
     const bool isModify = (pIterBound != nullptr);
     const int imageOffset = insert_iter.get_offset();
     CtImagePng* pEditImage = isModify ? curr_image_anchor : nullptr;
@@ -1554,7 +1554,7 @@ void CtActions::_image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
     CtDialogs::image_handle_dialog(
         *_pCtMainWin, rPixbuf,
         [this, rOrigPixbuf, isModify, imageOffset, pRichCell, origTsCr, origTsLs, pEditImage]
-        (Glib::RefPtr<Gdk::Pixbuf> ret_pixbuf)
+        (CtPixbufPtr ret_pixbuf)
     {
         if (not ret_pixbuf) return;
 
@@ -1578,8 +1578,8 @@ void CtActions::_image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
                     pBridge->cancelRichCellSession();
                 }
 
-                Gtk::TextIter iter_start = cellBuffer->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
-                Gtk::TextIter iter_end = iter_start;
+                CtTextIter iter_start = cellBuffer->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
+                CtTextIter iter_end = iter_start;
                 iter_end.forward_char();
                 CtAnchoredWidget* pOldWidget = pEditImage;
                 cellBuffer->erase(iter_start, iter_end);
@@ -1606,12 +1606,12 @@ void CtActions::_image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
             if (pBridge && pBridge->isActive()) {
                 pBridge->endTextEditSession();
 
-                Gtk::TextIter iter_start = _curr_buffer()->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
-                Glib::ustring image_justification = CtTextIterUtil::get_text_iter_alignment(iter_start, _pCtMainWin);
-                Gtk::TextIter iter_end = iter_start;
+                CtTextIter iter_start = _curr_buffer()->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
+                CtString image_justification = CtTextIterUtil::get_text_iter_alignment(iter_start, _pCtMainWin);
+                CtTextIter iter_end = iter_start;
                 iter_end.forward_char();
 
-                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                 auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)
                     ->getContent().getWidgetDescAt(iter_start.get_offset());
 
@@ -1629,26 +1629,26 @@ void CtActions::_image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
                 auto newDesc = extractWidgetDesc(pAnchoredWidget, imageOffset);
                 pBridge->commitWidgetModification(nodeId, imageOffset, oldDesc, newDesc, "Edit image");
             } else {
-                Gtk::TextIter iter_start = _curr_buffer()->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
-                Glib::ustring image_justification = CtTextIterUtil::get_text_iter_alignment(iter_start, _pCtMainWin);
-                Gtk::TextIter iter_end = iter_start;
+                CtTextIter iter_start = _curr_buffer()->get_iter_at_child_anchor(pEditImage->getTextChildAnchor());
+                CtString image_justification = CtTextIterUtil::get_text_iter_alignment(iter_start, _pCtMainWin);
+                CtTextIter iter_end = iter_start;
                 iter_end.forward_char();
                 _curr_buffer()->erase(iter_start, iter_end);
-                Gtk::TextIter insert_iter = _curr_buffer()->get_iter_at_offset(imageOffset);
+                CtTextIter insert_iter = _curr_buffer()->get_iter_at_offset(imageOffset);
                 image_insert_png(insert_iter, ret_pixbuf, ""/*link*/, image_justification);
             }
         } else {
-            Gtk::TextIter insert_iter = _curr_buffer()->get_iter_at_offset(imageOffset);
+            CtTextIter insert_iter = _curr_buffer()->get_iter_at_offset(imageOffset);
             image_insert_png(insert_iter, ret_pixbuf, ""/*link*/, "");
         }
     },
     rOrigPixbuf, _pCtConfig->timestampFormat, origTsCr, origTsLs, pEditImage);
 }
 
-void CtActions::image_insert_png(Gtk::TextIter iter_insert,
-                                 Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
-                                 const Glib::ustring& link,
-                                 const Glib::ustring& image_justification)
+void CtActions::image_insert_png(CtTextIter iter_insert,
+                                 CtPixbufPtr rPixbuf,
+                                 const CtString& link,
+                                 const CtString& image_justification)
 {
     if (not rPixbuf) return;
 
@@ -1689,7 +1689,7 @@ void CtActions::image_insert_png(Gtk::TextIter iter_insert,
 
         // Only create a command if NOT inside a paste/cut operation
         if (!pBridge->isSuppressingTextEdits()) {
-            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
             auto desc = extractWidgetDesc(pAnchoredWidget, charOffset);
             auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
                 pBridge->getDocumentModel(), nodeId, charOffset, desc,
@@ -1698,7 +1698,7 @@ void CtActions::image_insert_png(Gtk::TextIter iter_insert,
             auto node = pBridge->getDocumentModel()->getNodeById(nodeId);
             if (node) node->getContent().insertWidget(charOffset, desc);
         } else {
-            spdlog::debug("Image insertion during paste/cut - not creating separate command");
+            ctlog::debug("Image insertion during paste/cut - not creating separate command");
         }
     } else {
         // Fallback: command bridge not active
@@ -1726,11 +1726,11 @@ void CtActions::image_insert_png(Gtk::TextIter iter_insert,
 #endif
 }
 
-void CtActions::image_insert_anchor(Gtk::TextIter iter_insert,
-                                    const Glib::ustring& name,
+void CtActions::image_insert_anchor(CtTextIter iter_insert,
+                                    const CtString& name,
                                     const CtAnchorExpCollState expCollState,
-                                    const Glib::ustring& image_justification,
-                                    gint64 origTsCreation)
+                                    const CtString& image_justification,
+                                    int64_t origTsCreation)
 {
     // RT-5: Route to cell buffer when a rich table cell is focused.
     auto pBridge = _pCtMainWin->get_command_bridge();
@@ -1767,7 +1767,7 @@ void CtActions::image_insert_anchor(Gtk::TextIter iter_insert,
                                                      &_pCtMainWin->get_text_view().mm());
 
     if (pBridge && pBridge->isActive() && !pBridge->isSuppressingTextEdits()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto desc = extractWidgetDesc(pAnchoredWidget, charOffset);
         auto cmd = std::make_unique<InsertWidgetDeltaCommand>(
             pBridge->getDocumentModel(), nodeId, charOffset, desc, "Insert anchor");
@@ -1778,10 +1778,10 @@ void CtActions::image_insert_anchor(Gtk::TextIter iter_insert,
 }
 
 // Change the Case of the Selected Text/the Underlying Word"""
-void CtActions::_text_selection_change_case(gchar change_type)
+void CtActions::_text_selection_change_case(char change_type)
 {
     text_view_n_buffer_codebox_proof proof = _get_text_view_n_buffer_codebox_proof();
-    Glib::RefPtr<Gtk::TextBuffer> text_buffer = proof.text_view->get_buffer();
+    CtTextBufferPtr text_buffer = proof.text_view->get_buffer();
     if (not text_buffer) return;
     if (not _is_curr_node_not_read_only_or_error()) {
         return;
@@ -1793,9 +1793,9 @@ void CtActions::_text_selection_change_case(gchar change_type)
         return;
     }
 
-    Gtk::TextIter iter_start, iter_end;
+    CtTextIter iter_start, iter_end;
     text_buffer->get_selection_bounds(iter_start, iter_end);
-    Glib::ustring text_to_change_case, rich_text;
+    CtString text_to_change_case, rich_text;
     if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
         text_to_change_case = text_buffer->get_text(iter_start, iter_end);
         if (change_type == 'l')      text_to_change_case = text_to_change_case.lowercase();
@@ -1814,7 +1814,7 @@ void CtActions::_text_selection_change_case(gchar change_type)
     int start_offset = iter_start.get_offset();
     int end_offset = iter_end.get_offset();
     text_buffer->erase(iter_start, iter_end);
-    Gtk::TextIter iter_insert = text_buffer->get_iter_at_offset(start_offset);
+    CtTextIter iter_insert = text_buffer->get_iter_at_offset(start_offset);
     if (proof.codebox or proof.table or proof.syntax_highl != CtConst::RICH_TEXT_ID) {
         text_buffer->insert(iter_insert, text_to_change_case);
     }

@@ -36,11 +36,11 @@ class CtMainWin;
 class CtApp : public Gtk::Application
 {
 protected:
-    CtApp(const Glib::ustring application_id_postfix = Glib::ustring{}, Gio::ApplicationFlags flags = Gio::APPLICATION_FLAGS_NONE);
+    CtApp(const CtString application_id_postfix = CtString{}, Gio::ApplicationFlags flags = Gio::APPLICATION_FLAGS_NONE);
     ~CtApp() override;
 
 public:
-    static Glib::RefPtr<CtApp> create(const Glib::ustring application_id_postfix = Glib::ustring{});
+    static Glib::RefPtr<CtApp> create(const CtString application_id_postfix = CtString{});
     void                       close_all_windows(const bool fromKillCallback);
     void                       systray_show_hide_windows();
 
@@ -54,12 +54,12 @@ protected:
     std::unique_ptr<CtStatusIcon> _uCtStatusIcon;
 
 protected:
-    Glib::ustring _node_to_focus;
-    Glib::ustring _anchor_to_focus;
+    CtString _node_to_focus;
+    CtString _anchor_to_focus;
     std::string   _export_to_html_dir;
     std::string   _export_to_txt_dir;
     std::string   _export_to_pdf_dir;
-    Glib::ustring _password;
+    CtString _password;
     bool          _export_overwrite{false};
     bool          _export_single_file{false};
     bool          _new_window{false};
@@ -70,7 +70,7 @@ protected:
 protected:
     void        on_activate() override;
     int         on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& command_line) override;
-    void        on_open(const Gio::Application::type_vec_files& files, const Glib::ustring& hint) override;
+    void        on_open(const Gio::Application::type_vec_files& files, const CtString& hint) override;
     void        on_window_removed(Gtk::Window* window) override;
 
     void        _on_startup();
@@ -85,5 +85,5 @@ protected:
 
 private:
     Gtk::Window* _pWinToCopyFrom{nullptr};
-    gint64       _nodeIdToCopyFrom;
+    int64_t       _nodeIdToCopyFrom;
 };

@@ -124,7 +124,7 @@ std::vector<std::string> CtTextParser::tokenize(const std::string& text) const
         if (pos_token != _possible_tokens.end()){
             auto found_token = branch_token(ch, text.end(), pos_token->second);
             if (found_token) {
-                spdlog::debug("TOKEN: {}", *found_token);
+                ctlog::debug("TOKEN: {}", *found_token);
                 tokens.emplace_back(last_pos, ch);
                 tokens.emplace_back(*found_token);
                 ch += found_token->length() - 1;
@@ -195,7 +195,7 @@ std::vector<std::pair<const CtTextParser::token_schema *, std::string>> CtTextPa
         auto token_iter  = token_map_close.find(*token);
         if (token_iter != token_map_close.end()) {
             if (curr_open_tags.first.empty()) {
-                spdlog::debug("Found close tag without open: {}, assuming escaped", *token);
+                ctlog::debug("Found close tag without open: {}, assuming escaped", *token);
                 token_stream.emplace_back(nullptr, *token);
                 continue;
             }
@@ -316,7 +316,7 @@ void CtTokenMatcher::feed(char ch) {
 #ifndef NDEBUG // Mimic behaviour of assert(), doesnt abort in rel builds
 constexpr void require(bool expr, std::string_view msg) {
     if (!expr) {
-        spdlog::error("Requirement failed: <{}>", msg);
+        ctlog::error("Requirement failed: <{}>", msg);
         std::abort();
     }
 }
@@ -333,14 +333,14 @@ void CtTokenMatcher::erase(int offset) {
         if (offset == 0) pop_back();
         else if (offset >= static_cast<int>(contents_end_offset()) && offset <= static_cast<int>(contents_start_offset())) {
             // Contents
-            spdlog::debug("Erase contents");
+            ctlog::debug("Erase contents");
             int erase_offset = lr_offset - static_cast<int>(_open_token.size());
-            spdlog::debug("Erased <{}>", std::string(_token_contents.begin() + erase_offset, _token_contents.begin() + erase_offset + 1));
+            ctlog::debug("Erased <{}>", std::string(_token_contents.begin() + erase_offset, _token_contents.begin() + erase_offset + 1));
             _token_contents.erase(_token_contents.begin() + erase_offset, _token_contents.begin() + erase_offset + 1);
         }
         else if (offset >= static_cast<int>(raw_end_offset() + _token_contents.size()) && lr_offset < static_cast<int>(_open_token.size())) {
             // Open
-            spdlog::debug("Erase open");
+            ctlog::debug("Erase open");
             _open_token.erase(_open_token.begin() + lr_offset, _open_token.begin() + lr_offset + 1);
 
             // Update tokens
@@ -350,14 +350,14 @@ void CtTokenMatcher::erase(int offset) {
         }
         else if (offset >= static_cast<int>((_open_token.size() + _token_contents.size()))) {
             // Close
-            spdlog::debug("Erase close");
+            ctlog::debug("Erase close");
             int erase_offset = static_cast<int>(_close_token.size()) - offset;
             if (erase_offset >= 0) {
                 _close_token.erase(_close_token.begin() + erase_offset, _close_token.begin() + erase_offset + 1);
                 _token_buff = _close_token;
                 _update_tokens();
             } else {
-                spdlog::warn("Got an invalid erase_offset: <{}>", erase_offset);
+                ctlog::warn("Got an invalid erase_offset: <{}>", erase_offset);
             }
         }
     }
@@ -392,24 +392,24 @@ void CtTokenMatcher::insert(char ch, int offset) {
         if (offset == 0) feed(ch);
         else if (offset >= static_cast<int>(contents_start_offset())) {
             // Open token
-            spdlog::trace("Insert open_token");
+            ctlog::trace("Insert open_token");
             _open_token.insert(_open_token.begin() + lr_offset, ch);
 
             _reset_and_refeed();
         }
         else if (offset <= static_cast<int>(contents_end_offset())) {
             // Close token
-            spdlog::trace("Insert close token");
+            ctlog::trace("Insert close token");
             _close_token.insert(_close_token.begin() + (_close_token.size() - offset), ch);
 
             _reset_and_refeed();
         } else if (offset > static_cast<int>(contents_end_offset()) && offset < static_cast<int>(contents_start_offset())) {
             // Edit to contents, no need to reset
-            spdlog::trace("Insert contents");
+            ctlog::trace("Insert contents");
             _token_contents.insert(_token_contents.begin() + lr_offset - _open_token.size(), ch);
         }
         else {
-            spdlog::warn("Invalid offset: <{}>; appending (feed()) instead", offset);
+            ctlog::warn("Invalid offset: <{}>; appending (feed()) instead", offset);
             feed(ch);
         }
     }
@@ -434,7 +434,7 @@ void CtTokenMatcher::_update_tokens() {
                         break;
                     }
                 }
-                spdlog::debug("TOKEN MATCHER: FOUND OPEN");
+                ctlog::debug("TOKEN MATCHER: FOUND OPEN");
                 _pos_chars.clear();
             } else if (!_found_open) {
                 // Open tag
@@ -452,7 +452,7 @@ void CtTokenMatcher::_update_tokens() {
                 if (*pos_token == open_token->close_tag || (open_token->is_symmetrical && *pos_token == open_token->open_tag)) {
                     _finished = true;
                     _close_token = _token_buff;
-                    spdlog::debug("Finished, open: <{}> contents: <{}> close: <{}> ", _open_token, _token_contents, _close_token);
+                    ctlog::debug("Finished, open: <{}> contents: <{}> close: <{}> ", _open_token, _token_contents, _close_token);
                 }
             }
         }
@@ -467,10 +467,10 @@ CtTokenMatcher::size_type CtTokenMatcher::contents_end_offset() const
     else                                     return _close_token.size();
 }
 
-std::pair<Gtk::TextIter, Gtk::TextIter> CtTextParser::find_formatting_boundaries(Gtk::TextIter start_bounds, Gtk::TextIter word_end) const
+std::pair<CtTextIter, CtTextIter> CtTextParser::find_formatting_boundaries(CtTextIter start_bounds, CtTextIter word_end) const
 {
 
-    Glib::ustring token_str(start_bounds, word_end);
+    CtString token_str(start_bounds, word_end);
 
     auto tokens = tokenize(token_str);
     auto& close_tags = close_tokens_map();
@@ -503,7 +503,7 @@ std::pair<Gtk::TextIter, Gtk::TextIter> CtTextParser::find_formatting_boundaries
     }
     if (rtoken_iter == close_tags.cend() && ftoken_iter == open_tags.cend()) {
         // Didn't find anything
-        throw CtParseError(fmt::format("Could not find any valid tags in: {}", token_str.c_str()));
+        throw CtParseError(ct_format("Could not find any valid tags in: {}", token_str.c_str()));
     }
 
     return {start_bounds, word_end};

@@ -31,14 +31,13 @@
 #include "ct_drawing_commands.h"
 #include "ct_storage_xml.h"
 #include "gtest/gtest.h"
-#include <libxml++/libxml++.h>
 #include <ctime>
 #include <thread>
 #include <chrono>
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-static CtWidgetDesc makeWidget(CtAnchWidgType type, gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeWidget(CtAnchWidgType type, int64_t tsCr = 0, int64_t tsLs = 0)
 {
     CtWidgetDesc w(type);
     w.setProperty("char_offset", "0");
@@ -47,7 +46,7 @@ static CtWidgetDesc makeWidget(CtAnchWidgType type, gint64 tsCr = 0, gint64 tsLs
     return w;
 }
 
-static CtWidgetDesc makeCodebox(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeCodebox(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::CodeBox, tsCr, tsLs);
     w.setProperty("syntax_highlighting", "python3");
@@ -60,7 +59,7 @@ static CtWidgetDesc makeCodebox(gint64 tsCr = 0, gint64 tsLs = 0)
     return w;
 }
 
-static CtWidgetDesc makeImage(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeImage(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::ImagePng, tsCr, tsLs);
     w.setProperty("link", "");
@@ -68,14 +67,14 @@ static CtWidgetDesc makeImage(gint64 tsCr = 0, gint64 tsLs = 0)
     return w;
 }
 
-static CtWidgetDesc makeAnchor(const std::string& name, gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeAnchor(const std::string& name, int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::ImageAnchor, tsCr, tsLs);
     w.setProperty("anchor", name);
     return w;
 }
 
-static CtWidgetDesc makeEmbFile(const std::string& filename, gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeEmbFile(const std::string& filename, int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::ImageEmbFile, tsCr, tsLs);
     w.setProperty("filename", filename);
@@ -84,14 +83,14 @@ static CtWidgetDesc makeEmbFile(const std::string& filename, gint64 tsCr = 0, gi
     return w;
 }
 
-static CtWidgetDesc makeLatex(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeLatex(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::ImageLatex, tsCr, tsLs);
     w.contentData = "\\frac{1}{2}";
     return w;
 }
 
-static CtWidgetDesc makeLightTable(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeLightTable(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::TableLight, tsCr, tsLs);
     w.setProperty("col_max", "60");
@@ -99,7 +98,7 @@ static CtWidgetDesc makeLightTable(gint64 tsCr = 0, gint64 tsLs = 0)
     return w;
 }
 
-static CtWidgetDesc makeRichTable(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtWidgetDesc makeRichTable(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     auto w = makeWidget(CtAnchWidgType::TableRich, tsCr, tsLs);
     w.setProperty("col_max", "60");
@@ -109,7 +108,7 @@ static CtWidgetDesc makeRichTable(gint64 tsCr = 0, gint64 tsLs = 0)
     return w;
 }
 
-static CtDrawingCanvas makeCanvas(gint64 tsCr = 0, gint64 tsLs = 0)
+static CtDrawingCanvas makeCanvas(int64_t tsCr = 0, int64_t tsLs = 0)
 {
     CtDrawingCanvas c;
     c.x = 10; c.y = 20; c.width = 300; c.height = 250;
@@ -312,7 +311,7 @@ TEST_F(WidgetTimestampTest, SetWidgetTsLastSave_UpdatesModel)
 {
     insertTextAndWidget(makeImage(1000, 2000));
     auto& content = model->getNodeById(1)->getContent();
-    gint64 old = content.setWidgetTsLastSave(5, 3000);
+    int64_t old = content.setWidgetTsLastSave(5, 3000);
     EXPECT_EQ(2000, old);
     EXPECT_EQ(3000, content.getWidgetDescAt(5).getTsLastSave());
     EXPECT_EQ(1000, content.getWidgetDescAt(5).getTsCreation());
@@ -322,7 +321,7 @@ TEST_F(WidgetTimestampTest, SetWidgetTsLastSave_NonexistentOffset_ReturnsZero)
 {
     insertTextAndWidget(makeImage(1000, 2000));
     auto& content = model->getNodeById(1)->getContent();
-    gint64 old = content.setWidgetTsLastSave(99, 3000);
+    int64_t old = content.setWidgetTsLastSave(99, 3000);
     EXPECT_EQ(0, old);
 }
 
@@ -856,7 +855,7 @@ TEST_F(WidgetTimestampTest, DrawingXml_TimestampsPreservedInRoundTrip)
     std::vector<CtDrawingCanvas> canvases;
     canvases.push_back(makeCanvas(1000, 2000));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 
@@ -871,7 +870,7 @@ TEST_F(WidgetTimestampTest, DrawingXml_NoTimestamps_ParsedAsZero)
     std::vector<CtDrawingCanvas> canvases;
     canvases.push_back(makeCanvas(0, 0));
 
-    xmlpp::Document doc;
+    CtXmlDocument doc;
     auto* root = doc.create_root_node("node");
     CtXmlHelper::drawing_canvases_to_xml(root, canvases);
 

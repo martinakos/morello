@@ -48,24 +48,24 @@ const char PAYLOAD_VERSION[]{"1"};
 std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
 {
     if (not rootIter) {
-        spdlog::error("!! {} invalid root iter", __FUNCTION__);
+        ctlog::error("!! {} invalid root iter", __FUNCTION__);
         return std::string{};
     }
     try {
-        xmlpp::Document xmlDoc;
-        xmlpp::Element* pRootElement = xmlDoc.create_root_node(PAYLOAD_ROOT_ELEMENT);
+        CtXmlDocument xmlDoc;
+        CtXmlElement* pRootElement = xmlDoc.create_root_node(PAYLOAD_ROOT_ELEMENT);
         pRootElement->set_attribute("version", PAYLOAD_VERSION);
 
         CtStorageXmlHelper xmlHelper{pCtMainWin};
-        std::function<void(CtTreeIter&, xmlpp::Element*)> f_nodeToXmlRecursive;
-        f_nodeToXmlRecursive = [&](CtTreeIter& ctTreeIter, xmlpp::Element* pParentElement) {
+        std::function<void(CtTreeIter&, CtXmlElement*)> f_nodeToXmlRecursive;
+        f_nodeToXmlRecursive = [&](CtTreeIter& ctTreeIter, CtXmlElement* pParentElement) {
             // node_to_xml reads the buffer, which forces the lazy load; an area is
             // only ever serialised while unlocked, so it must be there
             if (not ctTreeIter.get_node_text_buffer()) {
                 throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"),
                                                      ctTreeIter.get_node_name().raw()));
             }
-            xmlpp::Element* pNodeElement = xmlHelper.node_to_xml(&ctTreeIter,
+            CtXmlElement* pNodeElement = xmlHelper.node_to_xml(&ctTreeIter,
                                                                  pParentElement,
                                                                  std::string{}/*multifile_dir*/,
                                                                  nullptr/*storage_cache*/,
@@ -105,7 +105,7 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
         return xmlDoc.write_to_string();
     }
     catch (std::exception& e) {
-        spdlog::error("!! {} {}", __FUNCTION__, e.what());
+        ctlog::error("!! {} {}", __FUNCTION__, e.what());
         return std::string{};
     }
 }
@@ -113,31 +113,31 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
 bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeIter& rootIter)
 {
     if (not rootIter) {
-        spdlog::error("!! {} invalid root iter", __FUNCTION__);
+        ctlog::error("!! {} invalid root iter", __FUNCTION__);
         return false;
     }
     try {
-        xmlpp::DomParser xmlParser;
+        CtXmlParser xmlParser;
         xmlParser.parse_memory(xmlText);
         if (not xmlParser) return false;
-        xmlpp::Element* pRootElement = xmlParser.get_document()->get_root_node();
+        CtXmlElement* pRootElement = xmlParser.get_document()->get_root_node();
         if (not pRootElement or pRootElement->get_name() != PAYLOAD_ROOT_ELEMENT) {
-            spdlog::error("!! {} unexpected payload root element", __FUNCTION__);
+            ctlog::error("!! {} unexpected payload root element", __FUNCTION__);
             return false;
         }
         // exactly one <node>, the protected root itself
-        xmlpp::Element* pProtectedRootNodeElement{nullptr};
-        for (xmlpp::Node* pNode : pRootElement->get_children()) {
+        CtXmlElement* pProtectedRootNodeElement{nullptr};
+        for (CtXmlNode* pNode : pRootElement->get_children()) {
             if (pNode->get_name() == "node") {
                 if (pProtectedRootNodeElement) {
-                    spdlog::error("!! {} more than one root node in the payload", __FUNCTION__);
+                    ctlog::error("!! {} more than one root node in the payload", __FUNCTION__);
                     return false;
                 }
-                pProtectedRootNodeElement = static_cast<xmlpp::Element*>(pNode);
+                pProtectedRootNodeElement = static_cast<CtXmlElement*>(pNode);
             }
         }
         if (not pProtectedRootNodeElement) {
-            spdlog::error("!! {} no node element in the payload", __FUNCTION__);
+            ctlog::error("!! {} no node element in the payload", __FUNCTION__);
             return false;
         }
 
@@ -147,11 +147,11 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
         // the root node already exists in the tree, only its content comes back
         const std::string rootSyntax = pProtectedRootNodeElement->get_attribute_value("prog_lang");
         std::list<CtAnchoredWidget*> rootWidgets;
-        Glib::RefPtr<Gtk::TextBuffer> pRootBuffer = xmlHelper.create_buffer_and_widgets_from_xml(
+        CtTextBufferPtr pRootBuffer = xmlHelper.create_buffer_and_widgets_from_xml(
             pProtectedRootNodeElement, rootSyntax, rootWidgets, nullptr/*text_insert_pos*/,
             -1/*force_offset*/, std::string{}/*multifile_dir*/);
         if (not pRootBuffer) {
-            spdlog::error("!! {} could not rebuild the root buffer", __FUNCTION__);
+            ctlog::error("!! {} could not rebuild the root buffer", __FUNCTION__);
             return false;
         }
         rootIter.set_node_text_buffer(pRootBuffer, rootSyntax);
@@ -170,16 +170,16 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
         // a new_id other than -1 also makes the buffers build eagerly, which is
         // what we want because the decrypted payload is thrown away right after
         CtDelayedTextBufferMap unusedDelayedBuffers;
-        std::function<void(xmlpp::Element*, Gtk::TreeModel::iterator)> f_childrenFromXmlRecursive;
-        f_childrenFromXmlRecursive = [&](xmlpp::Element* pParentElement, Gtk::TreeModel::iterator parentIter) {
-            gint64 sequence{0};
-            for (xmlpp::Node* pNode : pParentElement->get_children()) {
+        std::function<void(CtXmlElement*, CtTreeRowIter)> f_childrenFromXmlRecursive;
+        f_childrenFromXmlRecursive = [&](CtXmlElement* pParentElement, CtTreeRowIter parentIter) {
+            int64_t sequence{0};
+            for (CtXmlNode* pNode : pParentElement->get_children()) {
                 if (pNode->get_name() != "node") continue;
-                xmlpp::Element* pNodeElement = static_cast<xmlpp::Element*>(pNode);
+                CtXmlElement* pNodeElement = static_cast<CtXmlElement*>(pNode);
                 ++sequence;
-                const gint64 nodeId = CtStrUtil::gint64_from_gstring(
+                const int64_t nodeId = CtStrUtil::gint64_from_gstring(
                     pNodeElement->get_attribute_value("unique_id").c_str());
-                Gtk::TreeModel::iterator newIter = xmlHelper.node_from_xml(pNodeElement,
+                CtTreeRowIter newIter = xmlHelper.node_from_xml(pNodeElement,
                                                                           sequence,
                                                                           parentIter,
                                                                           nodeId/*new_id, keeps the id*/,
@@ -190,7 +190,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
                                                                           false/*isDryRun*/,
                                                                           std::string{}/*multifile_dir*/);
                 if (not newIter) {
-                    spdlog::error("!! {} could not restore node {}", __FUNCTION__, nodeId);
+                    ctlog::error("!! {} could not restore node {}", __FUNCTION__, nodeId);
                     continue;
                 }
                 f_childrenFromXmlRecursive(pNodeElement, newIter);
@@ -199,12 +199,12 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
         f_childrenFromXmlRecursive(pProtectedRootNodeElement, rootIter);
 
         // restore the bookmarks that were saved with the area
-        const Glib::ustring bookmarksAttr = pRootElement->get_attribute_value("bookmarks");
+        const CtString bookmarksAttr = pRootElement->get_attribute_value("bookmarks");
         if (not bookmarksAttr.empty()) {
             bool anyAdded{false};
             for (const std::string& idStr : str::split(bookmarksAttr.raw(), ",")) {
                 if (idStr.empty()) continue;
-                const gint64 bookmarkNodeId = CtStrUtil::gint64_from_gstring(idStr.c_str());
+                const int64_t bookmarkNodeId = CtStrUtil::gint64_from_gstring(idStr.c_str());
                 if (ctTreeStore.bookmarks_add(bookmarkNodeId)) anyAdded = true;
             }
             if (anyAdded) {
@@ -215,7 +215,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
         return true;
     }
     catch (std::exception& e) {
-        spdlog::error("!! {} {}", __FUNCTION__, e.what());
+        ctlog::error("!! {} {}", __FUNCTION__, e.what());
         return false;
     }
 }
@@ -225,14 +225,14 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
 // ── CtProtectedAreas ───────────────────────────────────────────────────────
 
 void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
-                                    const std::vector<gint64>& staleAreaIds)
+                                    const std::vector<int64_t>& staleAreaIds)
 {
     clear();
     for (CtProtectedAreaRecord& record : records) {
         _records[record.nodeId] = std::move(record);
     }
     // orphaned blobs the storage spotted: clear them out on the next save
-    for (const gint64 staleId : staleAreaIds) {
+    for (const int64_t staleId : staleAreaIds) {
         _areaIdsToRemove.insert(staleId);
     }
     if (not staleAreaIds.empty()) {
@@ -247,9 +247,9 @@ void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
     }
 }
 
-std::vector<gint64> CtProtectedAreas::take_area_ids_to_remove()
+std::vector<int64_t> CtProtectedAreas::take_area_ids_to_remove()
 {
-    std::vector<gint64> ids{_areaIdsToRemove.begin(), _areaIdsToRemove.end()};
+    std::vector<int64_t> ids{_areaIdsToRemove.begin(), _areaIdsToRemove.end()};
     _areaIdsToRemove.clear();
     return ids;
 }
@@ -264,25 +264,25 @@ void CtProtectedAreas::clear()
     _records.clear();
 }
 
-std::vector<gint64> CtProtectedAreas::area_ids() const
+std::vector<int64_t> CtProtectedAreas::area_ids() const
 {
-    std::vector<gint64> ids;
+    std::vector<int64_t> ids;
     ids.reserve(_records.size());
     for (const auto& recordPair : _records) ids.push_back(recordPair.first);
     return ids;
 }
 
-gint64 CtProtectedAreas::enclosing_area_id(CtTreeIter iter) const
+int64_t CtProtectedAreas::enclosing_area_id(CtTreeIter iter) const
 {
     while (iter) {
-        const gint64 nodeId = iter.get_node_id();
+        const int64_t nodeId = iter.get_node_id();
         if (is_protected_root(nodeId)) return nodeId;
         iter = iter.parent();
     }
     return 0;
 }
 
-CtTimelineEntry CtProtectedAreas::protected_timeline_entry(const gint64 areaId) const
+CtTimelineEntry CtProtectedAreas::protected_timeline_entry(const int64_t areaId) const
 {
     CtTimelineEntry entry;
     entry.nodeId = areaId;
@@ -295,7 +295,7 @@ CtTimelineEntry CtProtectedAreas::protected_timeline_entry(const gint64 areaId) 
     return entry;
 }
 
-gint64 CtProtectedAreas::timeline_entry_area_id(const CtTimelineEntry& entry) const
+int64_t CtProtectedAreas::timeline_entry_area_id(const CtTimelineEntry& entry) const
 {
     if (_records.empty()) return 0;
     if (is_protected_root(entry.nodeId)) return entry.nodeId;
@@ -313,15 +313,15 @@ gint64 CtProtectedAreas::timeline_entry_area_id(const CtTimelineEntry& entry) co
 }
 
 bool CtProtectedAreas::hide_timeline_content(std::vector<CtTimelineEntry>& entries,
-                                             const std::unordered_map<gint64, gint64>& areaByNode) const
+                                             const std::unordered_map<int64_t, int64_t>& areaByNode) const
 {
     std::vector<CtTimelineEntry> shown;
     bool changed{false};
     // the stay in an area being replaced: the positions of its entries in shown
-    gint64 currAreaId{0};
+    int64_t currAreaId{0};
     std::optional<size_t> protectedIdx, visitIdx;
     for (CtTimelineEntry& entry : entries) {
-        gint64 areaId = timeline_entry_area_id(entry);
+        int64_t areaId = timeline_entry_area_id(entry);
         if (0 == areaId) {
             const auto itArea = areaByNode.find(entry.nodeId);
             if (areaByNode.end() != itArea) areaId = itArea->second;
@@ -376,15 +376,15 @@ void CtProtectedAreas::hide_timeline_content_of(CtTreeIter iter)
 {
     if (auto* pPanel = _pCtMainWin->get_timeline_panel()) pPanel->hide_protected_content();
     if (auto* pStorage = _pCtMainWin->get_ct_storage()) {
-        std::vector<gint64> nodeIds = _descendant_ids(iter);
+        std::vector<int64_t> nodeIds = _descendant_ids(iter);
         nodeIds.push_back(iter.get_node_id());
         pStorage->pending_hide_timeline_nodes(nodeIds, enclosing_area_id(iter));
     }
 }
 
-std::vector<gint64> CtProtectedAreas::_descendant_ids(CtTreeIter rootIter) const
+std::vector<int64_t> CtProtectedAreas::_descendant_ids(CtTreeIter rootIter) const
 {
-    std::vector<gint64> ids;
+    std::vector<int64_t> ids;
     if (not rootIter) return ids;
     std::function<void(CtTreeIter)> f_collect;
     f_collect = [&](CtTreeIter iter) {
@@ -398,15 +398,15 @@ std::vector<gint64> CtProtectedAreas::_descendant_ids(CtTreeIter rootIter) const
     return ids;
 }
 
-std::set<gint64> CtProtectedAreas::node_ids_owned_by_areas() const
+std::set<int64_t> CtProtectedAreas::node_ids_owned_by_areas() const
 {
-    std::set<gint64> ids;
+    std::set<int64_t> ids;
     if (_records.empty()) return ids;
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
     for (const auto& recordPair : _records) {
         CtTreeIter rootIter = ctTreeStore.get_node_from_node_id(recordPair.first);
         if (not rootIter) continue; // locked: the descendants are not in the tree
-        for (const gint64 nodeId : _descendant_ids(rootIter)) ids.insert(nodeId);
+        for (const int64_t nodeId : _descendant_ids(rootIter)) ids.insert(nodeId);
     }
     return ids;
 }
@@ -415,7 +415,7 @@ void CtProtectedAreas::_drop_descendants(CtTreeIter rootIter)
 {
     auto* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge or not pBridge->isActive()) {
-        spdlog::error("!! {} the command bridge is required", __FUNCTION__);
+        ctlog::error("!! {} the command bridge is required", __FUNCTION__);
         return;
     }
     // Remove through the model and let BridgeObserver::onNodeDeleted do the rest:
@@ -423,24 +423,24 @@ void CtProtectedAreas::_drop_descendants(CtTreeIter rootIter)
     // moves the cursor off a node about to die, and marks the rows for removal
     // from the database. Reimplementing that here would miss the stale iterator
     // guard it carries.
-    std::vector<gint64> childIds;
+    std::vector<int64_t> childIds;
     for (CtTreeIter child = rootIter.first_child(); child; ++child) {
         childIds.push_back(child.get_node_id());
     }
     auto pDocModel = pBridge->getDocumentModel();
-    for (const gint64 childId : childIds) {
+    for (const int64_t childId : childIds) {
         if (pDocModel->getNodeById(childId)) {
             pDocModel->removeNodeWithChildren(childId);
         }
     }
 }
 
-bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password, Glib::ustring& rError)
+bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password, CtString& rError)
 {
     if (not rootIter) { rError = _("Invalid node."); return false; }
     if (password.empty()) { rError = _("The Password Fields Must be Filled."); return false; }
 
-    const gint64 rootNodeId = rootIter.get_node_id();
+    const int64_t rootNodeId = rootIter.get_node_id();
     if (is_protected_root(rootNodeId)) {
         rError = _("This node is already password protected.");
         return false;
@@ -449,7 +449,7 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
         rError = _("This node is already inside a password protected area.");
         return false;
     }
-    for (const gint64 descendantId : _descendant_ids(rootIter)) {
+    for (const int64_t descendantId : _descendant_ids(rootIter)) {
         if (is_protected_root(descendantId)) {
             rError = _("A password protected area cannot contain another one.");
             return false;
@@ -459,15 +459,15 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
     // Locking removes the nodes inside from the tree, and an instance left
     // outside would then point at a master that is no longer there.
     {
-        std::set<gint64> insideIds{rootNodeId};
-        for (const gint64 descendantId : _descendant_ids(rootIter)) insideIds.insert(descendantId);
+        std::set<int64_t> insideIds{rootNodeId};
+        for (const int64_t descendantId : _descendant_ids(rootIter)) insideIds.insert(descendantId);
         CtSharedNodesMap sharedNodesMap;
         _pCtMainWin->get_tree_store().populate_shared_nodes_map(sharedNodesMap);
         for (const auto& groupPair : sharedNodesMap) {
-            std::set<gint64> wholeGroup = groupPair.second;
+            std::set<int64_t> wholeGroup = groupPair.second;
             wholeGroup.insert(groupPair.first); // the master itself
             unsigned numInside{0u};
-            for (const gint64 groupNodeId : wholeGroup) {
+            for (const int64_t groupNodeId : wholeGroup) {
                 if (0u != insideIds.count(groupNodeId)) ++numInside;
             }
             if (0u != numInside and wholeGroup.size() != numInside) {
@@ -497,7 +497,7 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
 
     // the descendants keep living in the tree while the area is unlocked, but
     // their rows must go: from now on they exist only inside the blob
-    std::vector<gint64> descendantIds = _descendant_ids(rootIter);
+    std::vector<int64_t> descendantIds = _descendant_ids(rootIter);
     if (not descendantIds.empty()) {
         _pCtMainWin->get_tree_store().pending_rm_db_nodes(descendantIds);
     }
@@ -511,7 +511,7 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
     return true;
 }
 
-bool CtProtectedAreas::_reseal_from_tree(const gint64 nodeId, Glib::ustring& rError)
+bool CtProtectedAreas::_reseal_from_tree(const int64_t nodeId, CtString& rError)
 {
     auto itRecord = _records.find(nodeId);
     auto itKey = _derivedKeys.find(nodeId);
@@ -534,7 +534,7 @@ bool CtProtectedAreas::_reseal_from_tree(const gint64 nodeId, Glib::ustring& rEr
     return true;
 }
 
-bool CtProtectedAreas::lock(const gint64 nodeId, Glib::ustring& rError)
+bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
 {
     if (not is_protected_root(nodeId)) { rError = _("This node is not password protected."); return false; }
     if (not is_unlocked(nodeId)) return true; // already locked, nothing to do
@@ -550,9 +550,9 @@ bool CtProtectedAreas::lock(const gint64 nodeId, Glib::ustring& rError)
     // Undo must not be able to resurrect the plaintext of nodes that are about
     // to leave the tree, so every entry touching them goes off both stacks.
     {
-        std::set<gint64> purgeIds;
+        std::set<int64_t> purgeIds;
         purgeIds.insert(nodeId); // the root's own content is cleared too
-        for (const gint64 descendantId : _descendant_ids(rootIter)) purgeIds.insert(descendantId);
+        for (const int64_t descendantId : _descendant_ids(rootIter)) purgeIds.insert(descendantId);
         auto* pBridge = _pCtMainWin->get_command_bridge();
         if (pBridge and pBridge->isActive()) {
             pBridge->getCommandManager().purgeCommandsForNodes(purgeIds);
@@ -611,15 +611,15 @@ bool CtProtectedAreas::lock(const gint64 nodeId, Glib::ustring& rError)
 
 void CtProtectedAreas::lock_all()
 {
-    Glib::ustring error;
-    for (const gint64 nodeId : area_ids()) {
+    CtString error;
+    for (const int64_t nodeId : area_ids()) {
         if (is_unlocked(nodeId) and not lock(nodeId, error)) {
-            spdlog::error("!! {} node {}: {}", __FUNCTION__, nodeId, error.raw());
+            ctlog::error("!! {} node {}: {}", __FUNCTION__, nodeId, error.raw());
         }
     }
 }
 
-bool CtProtectedAreas::unlock(const gint64 nodeId, const std::string& password, Glib::ustring& rError)
+bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password, CtString& rError)
 {
     auto itRecord = _records.find(nodeId);
     if (_records.end() == itRecord) { rError = _("This node is not password protected."); return false; }
@@ -672,7 +672,7 @@ bool CtProtectedAreas::unlock(const gint64 nodeId, const std::string& password, 
     return true;
 }
 
-bool CtProtectedAreas::unprotect(const gint64 nodeId, const std::string& password, Glib::ustring& rError)
+bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& password, CtString& rError)
 {
     if (not is_protected_root(nodeId)) { rError = _("This node is not password protected."); return false; }
     // the password is required even when already unlocked, so that walking away
@@ -699,7 +699,7 @@ bool CtProtectedAreas::unprotect(const gint64 nodeId, const std::string& passwor
 
     // the descendants get rows of their own again
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
-    for (const gint64 descendantId : _descendant_ids(rootIter)) {
+    for (const int64_t descendantId : _descendant_ids(rootIter)) {
         CtTreeIter descendantIter = ctTreeStore.get_node_from_node_id(descendantId);
         if (descendantIter) descendantIter.pending_new_db_node();
     }
@@ -711,12 +711,12 @@ std::vector<CtProtectedAreaRecord> CtProtectedAreas::records_for_save()
 {
     std::vector<CtProtectedAreaRecord> records;
     records.reserve(_records.size());
-    Glib::ustring error;
+    CtString error;
     for (auto& recordPair : _records) {
         // an unlocked area is re-sealed from what is currently in the tree; a
         // locked one already holds the bytes that must be written
         if (is_unlocked(recordPair.first) and not _reseal_from_tree(recordPair.first, error)) {
-            spdlog::error("!! {} node {}: {}", __FUNCTION__, recordPair.first, error.raw());
+            ctlog::error("!! {} node {}: {}", __FUNCTION__, recordPair.first, error.raw());
         }
         records.push_back(recordPair.second);
     }
@@ -735,27 +735,27 @@ void CtProtectedAreas::timer_restart()
     if (_records.empty()) return; // nothing to relock in this document
     const int lockMinutes = _pCtMainWin->get_ct_config()->protectedAreaLockMinutes;
     if (lockMinutes < 1) {
-        spdlog::debug("protected areas: inactivity relock disabled");
+        ctlog::debug("protected areas: inactivity relock disabled");
         return;
     }
-    spdlog::debug("protected areas: relock after {} idle min", lockMinutes);
+    ctlog::debug("protected areas: relock after {} idle min", lockMinutes);
     // same shape as CtMainWin::file_autosave_restart: tick a minute at a time
     _lockTimerConnection = Glib::signal_timeout().connect_seconds([this, lockMinutes]() {
         if (++_idleMinutes < lockMinutes) return true;
         _idleMinutes = 0;
         bool anyUnlocked{false};
-        for (const gint64 nodeId : area_ids()) {
+        for (const int64_t nodeId : area_ids()) {
             if (is_unlocked(nodeId)) { anyUnlocked = true; break; }
         }
         if (anyUnlocked) {
-            spdlog::debug("protected areas: relocking after {} idle min", lockMinutes);
+            ctlog::debug("protected areas: relocking after {} idle min", lockMinutes);
             lock_all();
         }
         return true;
     }, 60/*1 min iter*/);
 }
 
-bool CtProtectedAreas::change_password(const gint64 nodeId, const std::string& newPassword, Glib::ustring& rError)
+bool CtProtectedAreas::change_password(const int64_t nodeId, const std::string& newPassword, CtString& rError)
 {
     if (not is_protected_root(nodeId)) { rError = _("This node is not password protected."); return false; }
     if (not is_unlocked(nodeId)) { rError = _("The area is not unlocked."); return false; }

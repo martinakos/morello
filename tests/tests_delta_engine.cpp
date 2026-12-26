@@ -10,7 +10,7 @@
 #include "ct_text_commands.h"
 #include "ct_widget_commands.h"
 #include <gtest/gtest.h>
-#include <glibmm.h>
+#include "ct_base.h"
 
 namespace {
 
@@ -26,23 +26,23 @@ std::string serializeAttrs(const std::map<std::string, std::string>& attrs)
     return result;
 }
 
-std::string makeINS(int offset, const Glib::ustring& text,
+std::string makeINS(int offset, const CtString& text,
                      const std::map<std::string, std::string>& attrs = {})
 {
-    return "INS|" + std::to_string(offset) + "|" + Glib::Base64::encode(text)
+    return "INS|" + std::to_string(offset) + "|" + CtBase64::encode(text)
          + "|" + serializeAttrs(attrs);
 }
 
-std::string makeDEL(int start, const std::vector<std::pair<Glib::ustring, std::map<std::string, std::string>>>& textSpans,
+std::string makeDEL(int start, const std::vector<std::pair<CtString, std::map<std::string, std::string>>>& textSpans,
                      const std::vector<CtWidgetDesc>& widgets = {})
 {
     std::string result = "DEL|" + std::to_string(start);
     for (const auto& [text, attrs] : textSpans) {
-        result += "|T" + Glib::Base64::encode(text) + "|" + serializeAttrs(attrs);
+        result += "|T" + CtBase64::encode(text) + "|" + serializeAttrs(attrs);
     }
     for (const auto& wd : widgets) {
         std::string xml = wd.toXml().raw();
-        result += "|W" + Glib::Base64::encode(xml);
+        result += "|W" + CtBase64::encode(xml);
     }
     return result;
 }
@@ -71,34 +71,34 @@ std::string makeRFM(int start, int length, const std::string& attr,
 
 std::string makeTED(const CtNodeContent& oldContent, const CtNodeContent& newContent)
 {
-    return "TED|" + Glib::Base64::encode(oldContent.toXml().raw())
-         + "|" + Glib::Base64::encode(newContent.toXml().raw());
+    return "TED|" + CtBase64::encode(oldContent.toXml().raw())
+         + "|" + CtBase64::encode(newContent.toXml().raw());
 }
 
 std::string makeWIns(int offset, const CtWidgetDesc& wd)
 {
-    return "WIns|" + std::to_string(offset) + "|" + Glib::Base64::encode(wd.toXml(offset).raw());
+    return "WIns|" + std::to_string(offset) + "|" + CtBase64::encode(wd.toXml(offset).raw());
 }
 
 std::string makeWMod(int offset, const CtWidgetDesc& oldDesc, const CtWidgetDesc& newDesc)
 {
     return "WMod|" + std::to_string(offset) + "|"
-         + Glib::Base64::encode(oldDesc.toXml(offset).raw()) + "|"
-         + Glib::Base64::encode(newDesc.toXml(offset).raw());
+         + CtBase64::encode(oldDesc.toXml(offset).raw()) + "|"
+         + CtBase64::encode(newDesc.toXml(offset).raw());
 }
 
 std::string makeTCel(int offset, int row, int col,
-                      const Glib::ustring& oldText, const Glib::ustring& newText)
+                      const CtString& oldText, const CtString& newText)
 {
     return "TCel|" + std::to_string(offset) + "|" + std::to_string(row)
-         + "|" + std::to_string(col) + "|" + Glib::Base64::encode(oldText)
-         + "|" + Glib::Base64::encode(newText);
+         + "|" + std::to_string(col) + "|" + CtBase64::encode(oldText)
+         + "|" + CtBase64::encode(newText);
 }
 
 std::string makeCBed(int offset, const std::string& oldContent, const std::string& newContent)
 {
     return "CBed|" + std::to_string(offset) + "|"
-         + Glib::Base64::encode(oldContent) + "|" + Glib::Base64::encode(newContent);
+         + CtBase64::encode(oldContent) + "|" + CtBase64::encode(newContent);
 }
 
 std::string makeRCel(int offset, int row, int col,
@@ -106,8 +106,8 @@ std::string makeRCel(int offset, int row, int col,
 {
     return "RCel|" + std::to_string(offset) + "|" + std::to_string(row)
          + "|" + std::to_string(col) + "|"
-         + Glib::Base64::encode(oldCell.toXml().raw()) + "|"
-         + Glib::Base64::encode(newCell.toXml().raw());
+         + CtBase64::encode(oldCell.toXml().raw()) + "|"
+         + CtBase64::encode(newCell.toXml().raw());
 }
 
 CtWidgetDesc makeCodeboxDesc(const std::string& code = "print(1)",
@@ -126,7 +126,7 @@ CtWidgetDesc makeCodeboxDesc(const std::string& code = "print(1)",
     return wd;
 }
 
-CtWidgetDesc makeTableDesc(const std::vector<std::vector<Glib::ustring>>& data,
+CtWidgetDesc makeTableDesc(const std::vector<std::vector<CtString>>& data,
                             int colMax = 60)
 {
     CtWidgetDesc wd(CtAnchWidgType::TableLight);
@@ -202,11 +202,11 @@ TEST(DeltaEngineRoundTrip, DEL_WithWidget)
     std::string result = "DEL|1";
     for (const auto& elem : deleted.elements) {
         if (elem.isTextSpan()) {
-            result += "|T" + Glib::Base64::encode(elem.textSpan.text)
+            result += "|T" + CtBase64::encode(elem.textSpan.text)
                     + "|" + serializeAttrs(elem.textSpan.attributes);
         } else if (elem.isWidget()) {
             std::string xml = elem.widget.toXml().raw();
-            result += "|W" + Glib::Base64::encode(xml);
+            result += "|W" + CtBase64::encode(xml);
         }
     }
 
@@ -368,8 +368,8 @@ TEST(DeltaEngineRoundTrip, WMod_LegacyUnescapedAttributes)
     content.insertWidget(0, img);
 
     const std::string delta = "WMod|0|"
-        + Glib::Base64::encode("<encoded_png char_offset=\"0\" ocr_text=\"Ankle & Core <pelvis> &amp; &#38;\">iVBORw0KGgo=</encoded_png>") + "|"
-        + Glib::Base64::encode(img.toXml(0).raw());
+        + CtBase64::encode("<encoded_png char_offset=\"0\" ocr_text=\"Ankle & Core <pelvis> &amp; &#38;\">iVBORw0KGgo=</encoded_png>") + "|"
+        + CtBase64::encode(img.toXml(0).raw());
     ASSERT_TRUE(CtDeltaEngine::applyReverse(content, delta));
     auto wdBefore = content.getWidgetDescAt(0);
     EXPECT_EQ(wdBefore.type, CtAnchWidgType::ImagePng);
@@ -387,8 +387,8 @@ TEST(DeltaEngineRoundTrip, WMod_UnparsableXmlKeepsWidget)
     content.insertWidget(0, img);
 
     const std::string delta = "WMod|0|"
-        + Glib::Base64::encode("<encoded_png ocr_text=\"a \"quoted\" b\">iVBORw0KGgo=</encoded_png>") + "|"
-        + Glib::Base64::encode(img.toXml(0).raw());
+        + CtBase64::encode("<encoded_png ocr_text=\"a \"quoted\" b\">iVBORw0KGgo=</encoded_png>") + "|"
+        + CtBase64::encode(img.toXml(0).raw());
     EXPECT_FALSE(CtDeltaEngine::applyReverse(content, delta));
     EXPECT_EQ(content.getWidgetDescAt(0).type, CtAnchWidgType::ImagePng);
     EXPECT_EQ(content.getWidgetDescAt(0).contentData, "iVBORw0KGgo=");
@@ -402,8 +402,8 @@ TEST(DeltaEngineRoundTrip, TED_LinkWithAmpersand)
     newContent.insertText(0, "text", {});
 
     CtNodeContent content = newContent;
-    const std::string delta = "TED|" + Glib::Base64::encode(oldContent.toXml().raw()) + "|"
-                            + Glib::Base64::encode(newContent.toXml().raw());
+    const std::string delta = "TED|" + CtBase64::encode(oldContent.toXml().raw()) + "|"
+                            + CtBase64::encode(newContent.toXml().raw());
     ASSERT_TRUE(CtDeltaEngine::applyReverse(content, delta));
     EXPECT_EQ(content.getText(), "link");
     EXPECT_EQ(content, oldContent);
@@ -574,9 +574,9 @@ TEST(DeltaEngineChain, MultiStepRewind)
 
     // Build a chain of 5 insertions
     std::vector<std::string> deltas;
-    Glib::ustring text = "start";
+    CtString text = "start";
     for (int i = 0; i < 5; ++i) {
-        Glib::ustring ch(1, static_cast<gunichar>('A' + i));
+        CtString ch(1, static_cast<char32_t>('A' + i));
         std::string d = makeINS(static_cast<int>(text.size()), ch);
         ASSERT_TRUE(CtDeltaEngine::applyForward(content, d));
         text += ch;
@@ -680,8 +680,8 @@ TEST(DeltaEngineDrawing, SPr)
     canvases[0].strokes = {newStroke};
 
     const std::string delta = "SPr|0|0|"
-        + Glib::Base64::encode(CtDeltaEngine::serializeStroke(oldStroke)) + "|"
-        + Glib::Base64::encode(CtDeltaEngine::serializeStroke(newStroke));
+        + CtBase64::encode(CtDeltaEngine::serializeStroke(oldStroke)) + "|"
+        + CtBase64::encode(CtDeltaEngine::serializeStroke(newStroke));
     EXPECT_TRUE(CtDeltaEngine::isDrawingDelta(delta));
 
     ASSERT_TRUE(CtDeltaEngine::applyReverseDrawing(canvases, delta));
@@ -741,11 +741,11 @@ TEST(DeltaEngineChangedRange, DeleteAndEqual)
 TEST(DeltaEngineChangedRange, RichCell)
 {
     CtCellContent before;
-    before.textSpans.emplace_back(Glib::ustring{"the first Sunday of the month"});
+    before.textSpans.emplace_back(CtString{"the first Sunday of the month"});
     CtCellContent after;
-    after.textSpans.emplace_back(Glib::ustring{"the first "});
-    after.textSpans.emplace_back(Glib::ustring{"Sunday"}, std::map<std::string, std::string>{{"weight", "heavy"}});
-    after.textSpans.emplace_back(Glib::ustring{" of the month"});
+    after.textSpans.emplace_back(CtString{"the first "});
+    after.textSpans.emplace_back(CtString{"Sunday"}, std::map<std::string, std::string>{{"weight", "heavy"}});
+    after.textSpans.emplace_back(CtString{" of the month"});
     const CtContentChange change = CtDeltaEngine::changedCellRange(before, after);
     EXPECT_EQ(change.start, 10);
     EXPECT_EQ(change.endBefore, 16);
@@ -781,7 +781,7 @@ TEST(DeltaEngineUndo, UndoneDrawingDelta)
     stroke.points = {{0.0, 0.0}, {10.0, 10.0}};
     std::vector<CtDrawingCanvas> canvases(1);
     canvases[0].strokes = {stroke};
-    const std::string draw = "DSt|0|" + Glib::Base64::encode(CtDeltaEngine::serializeStroke(stroke));
+    const std::string draw = "DSt|0|" + CtBase64::encode(CtDeltaEngine::serializeStroke(stroke));
     const std::string undoDraw = CtDeltaEngine::markUndone(draw);
     EXPECT_TRUE(CtDeltaEngine::isDrawingDelta(undoDraw));
 

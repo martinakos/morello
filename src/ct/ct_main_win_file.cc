@@ -29,7 +29,7 @@
 
 void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
 {
-    Glib::ustring title;
+    CtString title;
     title.reserve(100);
     if (not saveNeeded.has_value()) {
         // Keep UI in sync with the real dirty state, do not infer it from title text.
@@ -54,7 +54,7 @@ void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
     title += CtConst::CT_VERSION;
     if (not _pCtConfig->menubarVisible) {
         CtMenuAction* pAction = _uCtMenu->find_action("toggle_show_menubar");
-        title += Glib::ustring{" - "} + _("Show Menubar:") + " " + (pAction ? pAction->get_shortcut(_pCtConfig) : std::string{"?"});
+        title += CtString{" - "} + _("Show Menubar:") + " " + (pAction ? pAction->get_shortcut(_pCtConfig) : std::string{"?"});
     }
     if (_pHeaderBar) {
         _pHeaderBar->set_title(title); // so it is shown on the taskbar button
@@ -65,7 +65,7 @@ void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
             pCustomTitle->property_ellipsize() = Pango::ELLIPSIZE_END;
             pCustomTitle->show();
         }
-        pCustomTitle->set_markup(Glib::ustring{"<b><small>"}+title+"</small></b>");
+        pCustomTitle->set_markup(CtString{"<b><small>"}+title+"</small></b>");
         pCustomTitle->set_tooltip_text(title);
     }
     else {
@@ -79,7 +79,7 @@ void CtMainWin::update_window_save_not_needed()
     _fileSaveNeeded = false;
     CtTreeIter treeIter = curr_tree_iter();
     if (treeIter) {
-        Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = treeIter.get_node_text_buffer();
+        CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
         pTextBuffer->set_modified(false);
         std::list<CtAnchoredWidget*> anchoredWidgets = treeIter.get_anchored_widgets_fast();
         for (CtAnchoredWidget* pAnchoredWidget : anchoredWidgets) {
@@ -109,9 +109,9 @@ void CtMainWin::update_window_save_needed(const CtSaveNeededUpdType update_type,
         case CtSaveNeededUpdType::nbuf: {
             treeIter.pending_edit_db_node_buff();
             g_autoptr(GDateTime) pGDateTime = g_date_time_new_now_local();
-            const gint64 curr_time = g_date_time_to_unix(pGDateTime);
+            const int64_t curr_time = g_date_time_to_unix(pGDateTime);
             treeIter.set_node_modification_time(curr_time);
-            const gint64 node_id_data_holder = treeIter.get_node_id_data_holder();
+            const int64_t node_id_data_holder = treeIter.get_node_id_data_holder();
             if ( (0 == _latestStatusbarUpdateTime.count(node_id_data_holder)) or
                  (curr_time - _latestStatusbarUpdateTime.at(node_id_data_holder) > 60) )
             {
@@ -123,8 +123,8 @@ void CtMainWin::update_window_save_needed(const CtSaveNeededUpdType update_type,
             treeIter.pending_edit_db_node_prop();
         } break;
         case CtSaveNeededUpdType::ndel: {
-            const gint64 top_node_id = treeIter.get_node_id();
-            std::vector<gint64> rm_node_ids = treeIter.get_children_node_ids();
+            const int64_t top_node_id = treeIter.get_node_id();
+            std::vector<int64_t> rm_node_ids = treeIter.get_children_node_ids();
             rm_node_ids.push_back(top_node_id);
             _uCtTreestore->pending_rm_db_nodes(rm_node_ids);
         } break;
@@ -145,12 +145,12 @@ bool CtMainWin::get_file_save_needed()
 bool CtMainWin::file_open(const fs::path& filepath,
                           const std::string& node_to_focus,
                           const std::string& anchor_to_focus,
-                          const Glib::ustring password/*= ""*/,
+                          const CtString password/*= ""*/,
                           const bool is_reload/*= false*/)
 {
     if (not fs::exists(filepath)) {
-        g_autofree gchar* title = g_strdup_printf(_("The Path %s does Not Exist"), str::xml_escape(filepath.string()).c_str());
-        CtDialogs::error_dialog(Glib::ustring{title}, *this);
+        g_autofree char* title = g_strdup_printf(_("The Path %s does Not Exist"), str::xml_escape(filepath.string()).c_str());
+        CtDialogs::error_dialog(CtString{title}, *this);
         return false;
     }
     const CtDocType doc_type = fs::is_directory(filepath) ? CtDocType::MultiFile : fs::get_doc_type_from_file_ext(filepath);
@@ -170,7 +170,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
     _ensure_curr_doc_in_recent_docs();
     reset(); // cannot reset after load_from because load_from fill tree store
 
-    Glib::ustring error_or_warning;
+    CtString error_or_warning;
     CtStorageControl* new_storage = CtStorageControl::load_from(this, filepath, doc_type, error_or_warning, password);
     if (not new_storage) {
         if (not error_or_warning.empty()) {
@@ -181,9 +181,9 @@ bool CtMainWin::file_open(const fs::path& filepath,
             // NOTE: MultiFile storage has a different recover mechanism from the backups
             if (CtDialogs::question_dialog(_("Do you want to Open the Last Backup?"), *this)) {
                 fs::path filepath_parked{filepath};
-                filepath_parked += (std::to_string(g_get_monotonic_time()) + filepath.extension());
+                filepath_parked += (std::to_string(ct_monotonic_usec()) + filepath.extension());
                 fs::move_file(filepath, filepath_parked);
-                spdlog::debug("parked {} -> {}", filepath.string(), filepath_parked.string());
+                ctlog::debug("parked {} -> {}", filepath.string(), filepath_parked.string());
                 std::string first_backup_file;
                 CtStorageControl::get_first_backup_file_or_dir(first_backup_file, filepath.string(), _pCtConfig);
                 int missing_backup{0};
@@ -193,24 +193,24 @@ bool CtMainWin::file_open(const fs::path& filepath,
                         missing_backup = 0;
                         error_or_warning.clear();
                         fs::move_file(curr_backup_file, filepath);
-                        spdlog::debug("trying {} -> {}", curr_backup_file.string(), filepath.string());
+                        ctlog::debug("trying {} -> {}", curr_backup_file.string(), filepath.string());
                         new_storage = CtStorageControl::load_from(this, filepath, doc_type, error_or_warning, password);
                         if (new_storage) {
-                            spdlog::debug("OK recover from {}", curr_backup_file.string());
+                            ctlog::debug("OK recover from {}", curr_backup_file.string());
                             break;
                         }
                         fs::move_file(filepath, curr_backup_file);
-                        spdlog::debug("moved back {} -> {}", filepath.string(), curr_backup_file.string());
+                        ctlog::debug("moved back {} -> {}", filepath.string(), curr_backup_file.string());
                     }
                     else {
-                        spdlog::debug("?? backed up data, {} missing", curr_backup_file.string());
+                        ctlog::debug("?? backed up data, {} missing", curr_backup_file.string());
                         if (++missing_backup > 3) break;
                     }
                 }
                 if (not new_storage) {
                     CtDialogs::error_dialog(_("Failed to Load from Backup Data"), *this);
                     fs::move_file(filepath_parked, filepath);
-                    spdlog::debug("unparked {} -> {}", filepath_parked.string(), filepath.string());
+                    ctlog::debug("unparked {} -> {}", filepath_parked.string(), filepath.string());
                 }
             }
         }
@@ -331,7 +331,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
 #ifdef HAVE_NCNN
     if (_ocrAvailable) {
         // not a lambda: this one is not called when the window was closed meanwhile
-        Glib::signal_timeout().connect_once(sigc::mem_fun(*this, &CtMainWin::_ocr_start_scan), 3000);
+        Glib::signal_timeout().connect_once(ct_mem_fun(*this, &CtMainWin::_ocr_start_scan), 3000);
     }
 #endif
 
@@ -341,7 +341,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
 bool CtMainWin::file_save_ask_user()
 {
     if (_uCtActions->get_were_embfiles_opened()) {
-        const Glib::ustring message = Glib::ustring{"<b>"} +
+        const CtString message = CtString{"<b>"} +
             _("Temporary Files were Created and Opened with External Applications.") +
             "</b>\n\n<b>" + _("Quit the External Applications Before Quit CherryTree.") +
             "</b>\n\n<b>" + _("Did you Quit the External Applications?") + "</b>";
@@ -389,7 +389,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
         CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), str::xml_escape(filePath.string())), *this);
         return false;
     }
-    Glib::ustring error;
+    CtString error;
     if (_uCtStorage->save(need_vacuum, error)) {
         update_window_save_not_needed();
         // Command pattern handles state tracking automatically
@@ -401,10 +401,10 @@ bool CtMainWin::file_save(const bool need_vacuum)
 
 void CtMainWin::file_save_as(const std::string& new_filepath,
                              const CtDocType doc_type,
-                             const Glib::ustring& password)
+                             const CtString& password)
 {
     resetAutoSaveCounter();
-    Glib::ustring error;
+    CtString error;
     std::unique_ptr<CtStorageControl> new_storage{
         CtStorageControl::save_as(this,
                                   new_filepath,
@@ -446,7 +446,7 @@ void CtMainWin::file_autosave_restart()
     _autosave_timout_connection.disconnect();
     _autosave_after_replay_connection.disconnect();
     if (not _pCtConfig->autosaveOn) {
-        if (was_connected) spdlog::debug("autosave off");
+        if (was_connected) ctlog::debug("autosave off");
         return;
     }
     if (_pCtConfig->autosaveMinutes < 1) {
@@ -454,13 +454,13 @@ void CtMainWin::file_autosave_restart()
         return;
     }
 
-    spdlog::debug("autosave on {} min", _pCtConfig->autosaveMinutes);
+    ctlog::debug("autosave on {} min", _pCtConfig->autosaveMinutes);
     _autosave_timout_connection = Glib::signal_timeout().connect_seconds([this]() {
         if (++_autoSaveCounter >= _pCtConfig->autosaveMinutes) {
             resetAutoSaveCounter();
             file_autosave_due();
         }
-        else spdlog::debug("autosave {}/{}", _autoSaveCounter, _pCtConfig->autosaveMinutes);
+        else ctlog::debug("autosave {}/{}", _autoSaveCounter, _pCtConfig->autosaveMinutes);
         return true;
     }, 60/*1 min iter*/);
 }
@@ -469,16 +469,16 @@ void CtMainWin::file_autosave_due()
 {
     auto f_autosave = [this]() {
         if (get_file_save_needed()) {
-            spdlog::debug("autosave needed");
+            ctlog::debug("autosave needed");
             _uCtActions->file_save();
         }
         else {
-            spdlog::debug("autosave no need");
+            ctlog::debug("autosave no need");
         }
     };
     if (_uCtTimelinePanel->isReplaying()) {
         // a timeline replay shows past content in the node; saving now would store it
-        spdlog::debug("autosave waiting for timeline replay to finish");
+        ctlog::debug("autosave waiting for timeline replay to finish");
         _autosave_after_replay_connection.disconnect();
         _autosave_after_replay_connection = Glib::signal_timeout().connect([this, f_autosave]() {
             if (_uCtTimelinePanel->isReplaying()) return true;
@@ -496,16 +496,16 @@ void CtMainWin::mod_time_sentinel_restart()
     const bool was_connected = not _mod_time_sentinel_timout_connection.empty();
     _mod_time_sentinel_timout_connection.disconnect();
     if (not _pCtConfig->modTimeSentinel) {
-        if (was_connected) spdlog::debug("mod time sentinel was stopped");
+        if (was_connected) ctlog::debug("mod time sentinel was stopped");
         return;
     }
 
-    spdlog::debug("mod time sentinel is started");
+    ctlog::debug("mod time sentinel is started");
     _mod_time_sentinel_timout_connection = Glib::signal_timeout().connect_seconds([this]() {
         if (user_active() and _uCtStorage->get_mod_time() > 0) {
             const time_t currModTime = fs::getmtime(_uCtStorage->get_file_path());
             if (currModTime > _uCtStorage->get_mod_time()) {
-                spdlog::debug("mod time was {} now {}", _uCtStorage->get_mod_time(), currModTime);
+                ctlog::debug("mod time was {} now {}", _uCtStorage->get_mod_time(), currModTime);
                 fs::path file_path = _uCtStorage->get_file_path();
                 if (file_open(file_path, ""/*node*/, ""/*anchor*/, ""/*password*/, true/*is_reload*/)) {
                     _ctStatusBar.update_status(_("The Document was Reloaded After External Update to CT* File."));
@@ -518,18 +518,18 @@ void CtMainWin::mod_time_sentinel_restart()
 
 bool CtMainWin::file_insert_plain_text(const fs::path& filepath)
 {
-    spdlog::debug("trying to insert text file as node: {}", filepath.string());
+    ctlog::debug("trying to insert text file as node: {}", filepath.string());
     try {
-        Glib::ustring utf8_text;
+        CtString utf8_text;
         if (CtStrUtil::file_any_encoding_to_utf8(filepath.string(), utf8_text)) {
             const std::string name = filepath.filename().string();
-            _uCtActions->node_child_exist_or_create(Gtk::TreeModel::iterator{}, name);
+            _uCtActions->node_child_exist_or_create(CtTreeRowIter{}, name);
             _ctTextview.get_buffer()->insert(_ctTextview.get_buffer()->end(), utf8_text);
             return true;
         }
     }
     catch (std::exception& ex) {
-        spdlog::error("{}, what: {}, file: {}", __FUNCTION__, ex.what(), filepath.string());
+        ctlog::error("{}, what: {}, file: {}", __FUNCTION__, ex.what(), filepath.string());
     }
     return false;
 }
@@ -544,7 +544,7 @@ void CtMainWin::_ensure_curr_doc_in_recent_docs()
         const CtTreeIter prevTreeIter = curr_tree_iter();
         if (prevTreeIter) {
             prevDocRestore.node_path = _uCtTreestore->get_path(prevTreeIter).to_string();
-            const Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = prevTreeIter.get_node_text_buffer();
+            const CtTextBufferPtr pTextBuffer = prevTreeIter.get_node_text_buffer();
             prevDocRestore.cursor_pos = pTextBuffer->property_cursor_position();
             prevDocRestore.v_adj_val = round(_scrolledwindowText.get_vadjustment()->get_value());
         }

@@ -25,10 +25,18 @@
 
 #include "ct_command.h"
 #include "ct_document_model.h"
-#include <glibmm/ustring.h>
+#include "ct_string.h"
+#include <ctime>
 #include <memory>
 
-class CtCommandBridge;
+// Shows a rich table cell in the open editor and updates the model with it.
+// Implemented by the command bridge; the commands do not depend on the user interface
+class CtRichCellView {
+public:
+    virtual ~CtRichCellView() = default;
+    virtual void applyRichCellInPlace(int64_t nodeId, int charOffset, size_t row, size_t col, const CtCellContent& content) = 0;
+    virtual void setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts) = 0;
+};
 
 // Lightweight delta command for inserting a widget.
 // Stores only the CtWidgetDesc (~1-50KB) instead of two full node XML snapshots (~200KB).
@@ -36,7 +44,7 @@ class InsertWidgetDeltaCommand : public CtCommand {
 public:
     InsertWidgetDeltaCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int charOffset,
         const CtWidgetDesc& widgetDesc,
         const std::string& description,
@@ -49,7 +57,7 @@ public:
     void redo() override;    // same as execute
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     double getOldScrollPos() const override { return _oldScrollPos; }
@@ -64,8 +72,9 @@ public:
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _charOffset;
+    CtRecordedOffset _recorded;
     CtWidgetDesc _widgetDesc;
     std::string _description;
     int _oldCursorPos;
@@ -80,7 +89,7 @@ class ModifyWidgetDeltaCommand : public CtCommand {
 public:
     ModifyWidgetDeltaCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
+        int64_t nodeId,
         int charOffset,
         const CtWidgetDesc& oldWidgetDesc,
         const CtWidgetDesc& newWidgetDesc,
@@ -94,7 +103,7 @@ public:
     void redo() override;    // same as execute
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     double getOldScrollPos() const override { return _oldScrollPos; }
@@ -109,8 +118,9 @@ public:
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
+    int64_t _nodeId;
     int _charOffset;
+    CtRecordedOffset _recorded;
     CtWidgetDesc _oldWidgetDesc;
     CtWidgetDesc _newWidgetDesc;
     std::string _description;
@@ -120,66 +130,14 @@ private:
     double _newScrollPos{-1.0};
 };
 
-// Lightweight delta command for editing a single table cell's text content.
-// Stores only old/new cell text instead of full node XML snapshots (~1000x memory reduction).
-class EditTableCellCommand : public CtCommand {
-public:
-    EditTableCellCommand(
-        std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
-        int widgetCharOffset,
-        size_t row,
-        size_t col,
-        const Glib::ustring& oldText,
-        const Glib::ustring& newText,
-        int oldCursorPos = -1,
-        int newCursorPos = -1
-    );
-
-    void execute() override;
-    void undo() override;
-    void redo() override;
-    std::string getDescription() const override;
-
-    gint64 getNodeId() const override { return _nodeId; }
-    int getOldCursorPos() const override { return _oldCursorPos; }
-    int getNewCursorPos() const override { return _newCursorPos; }
-    double getOldScrollPos() const override { return _oldScrollPos; }
-    double getNewScrollPos() const override { return _newScrollPos; }
-
-    void setOldScrollPos(double pos) { _oldScrollPos = pos; }
-    void setNewScrollPos(double pos) { _newScrollPos = pos; }
-    std::string getActionType() const override { return "TCel"; }
-    int getRegionOffset() const override { return _widgetCharOffset; }
-    int getRegionLength() const override { return 1; }
-    std::string serializeDelta() const override;
-
-private:
-    void _applyText(const Glib::ustring& text, gint64 ts);
-
-    std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
-    int _widgetCharOffset;
-    size_t _row;
-    size_t _col;
-    Glib::ustring _oldText;
-    Glib::ustring _newText;
-    int _oldCursorPos;
-    int _newCursorPos;
-    double _oldScrollPos{-1.0};
-    double _newScrollPos{-1.0};
-    gint64 _oldTsLastSave{0};
-    gint64 _newTsLastSave{std::time(nullptr)};
-};
-
 // Lightweight delta command for editing a single rich table cell's content.
 // Stores only old/new CtCellContent instead of full node XML snapshots.
 class EditRichCellCommand : public CtCommand {
 public:
     EditRichCellCommand(
         std::shared_ptr<CtDocumentModel> docModel,
-        CtCommandBridge* bridge,
-        gint64 nodeId,
+        CtRichCellView* pView,
+        int64_t nodeId,
         int widgetCharOffset,
         size_t row,
         size_t col,
@@ -195,7 +153,7 @@ public:
     void redo() override;
     std::string getDescription() const override;
 
-    gint64 getNodeId() const override { return _nodeId; }
+    int64_t getNodeId() const override { return _nodeId; }
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     double getOldScrollPos() const override { return _oldScrollPos; }
@@ -209,12 +167,13 @@ public:
     std::string serializeDelta() const override;
 
 private:
-    void _applyContent(const CtCellContent& content, gint64 ts);
+    void _applyContent(const CtCellContent& content, int64_t ts);
 
     std::shared_ptr<CtDocumentModel> _docModel;
-    CtCommandBridge* _bridge;
-    gint64 _nodeId;
+    CtRichCellView* _pView;
+    int64_t _nodeId;
     int _widgetCharOffset;
+    CtRecordedOffset _recorded;
     size_t _row;
     size_t _col;
     CtCellContent _oldContent;
@@ -223,55 +182,8 @@ private:
     int _newCursorPos;
     double _oldScrollPos{-1.0};
     double _newScrollPos{-1.0};
-    gint64 _oldTsLastSave{0};
-    gint64 _newTsLastSave{std::time(nullptr)};
+    int64_t _oldTsLastSave{0};
+    int64_t _newTsLastSave{std::time(nullptr)};
     std::string _description;
 };
 
-// Lightweight delta command for editing codebox text content.
-// Stores only old/new text instead of full node XML snapshots (~1000x memory reduction).
-class EditCodeboxContentCommand : public CtCommand {
-public:
-    EditCodeboxContentCommand(
-        std::shared_ptr<CtDocumentModel> docModel,
-        gint64 nodeId,
-        int widgetCharOffset,
-        const std::string& oldContent,
-        const std::string& newContent,
-        int oldCursorPos = -1,
-        int newCursorPos = -1
-    );
-
-    void execute() override;
-    void undo() override;
-    void redo() override;
-    std::string getDescription() const override;
-
-    gint64 getNodeId() const override { return _nodeId; }
-    int getOldCursorPos() const override { return _oldCursorPos; }
-    int getNewCursorPos() const override { return _newCursorPos; }
-    double getOldScrollPos() const override { return _oldScrollPos; }
-    double getNewScrollPos() const override { return _newScrollPos; }
-
-    void setOldScrollPos(double pos) { _oldScrollPos = pos; }
-    void setNewScrollPos(double pos) { _newScrollPos = pos; }
-    std::string getActionType() const override { return "CBed"; }
-    int getRegionOffset() const override { return _widgetCharOffset; }
-    int getRegionLength() const override { return 1; }
-    std::string serializeDelta() const override;
-
-private:
-    void _applyContent(const std::string& content, gint64 ts);
-
-    std::shared_ptr<CtDocumentModel> _docModel;
-    gint64 _nodeId;
-    int _widgetCharOffset;
-    std::string _oldContent;
-    std::string _newContent;
-    int _oldCursorPos;
-    int _newCursorPos;
-    double _oldScrollPos{-1.0};
-    double _newScrollPos{-1.0};
-    gint64 _oldTsLastSave{0};
-    gint64 _newTsLastSave{std::time(nullptr)};
-};

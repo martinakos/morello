@@ -77,7 +77,7 @@ void CtActions::export_to_ct()
         if (not _is_there_text_selection_or_error()) {
             return;
         }
-        Gtk::TextIter iter_sel_start, iter_sel_end;
+        CtTextIter iter_sel_start, iter_sel_end;
         _curr_buffer()->get_selection_bounds(iter_sel_start, iter_sel_end);
         start_offset = iter_sel_start.get_offset();
         end_offset = iter_sel_end.get_offset();
@@ -129,21 +129,21 @@ void CtActions::export_to_ct()
     }
     while (currDocFilepath == new_filepath);
     
-    if (Glib::file_test(new_filepath, Glib::FILE_TEST_EXISTS)) {
+    if (fs::exists(new_filepath)) {
         // overwrite confirmation here
         std::string message;
-        if (Glib::file_test(new_filepath, Glib::FILE_TEST_IS_DIR)) {
+        if (fs::is_directory(new_filepath)) {
             // if the output is multifile and the folder is empty, then we are good, otherwise we need to ask
             if (CtDocType::MultiFile != storageSelArgs.ctDocType or
                 fs::get_dir_entries(new_filepath).size())
             {
                 message = str::format(_("A folder '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
-                    str::xml_escape(Glib::path_get_basename(new_filepath)), str::xml_escape(Glib::path_get_dirname(new_filepath)));
+                    str::xml_escape(fs::path_get_basename(new_filepath)), str::xml_escape(fs::path_get_dirname(new_filepath)));
             }
         }
         else {
             message = str::format(_("A file '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
-                str::xml_escape(Glib::path_get_basename(new_filepath)), str::xml_escape(Glib::path_get_dirname(new_filepath)));
+                str::xml_escape(fs::path_get_basename(new_filepath)), str::xml_escape(fs::path_get_dirname(new_filepath)));
         }
         if (message.size()) {
             if (not CtDialogs::question_dialog(message, *_pCtMainWin)) {
@@ -152,7 +152,7 @@ void CtActions::export_to_ct()
             (void)fs::remove_all(new_filepath);
         }
     }
-    Glib::ustring error;
+    CtString error;
     std::unique_ptr<CtStorageControl> new_storage{
         CtStorageControl::save_as(_pCtMainWin,
                                   new_filepath,
@@ -169,26 +169,26 @@ void CtActions::export_to_ct()
 
 void CtActions::export_to_pdf_auto(const std::string& dir, bool overwrite)
 {
-    spdlog::debug("pdf export to: {}", dir);
-    spdlog::debug("overwrite: {}", overwrite);
-    g_mkdir_with_parents(dir.c_str(), 0777);
+    ctlog::debug("pdf export to: {}", dir);
+    ctlog::debug("overwrite: {}", overwrite);
+    fs::mkdir_with_parents(dir.c_str(), 0777);
     _export_print(true, dir, overwrite);
 }
 
 void CtActions::export_to_html_auto(const std::string& dir, bool overwrite, bool single_file)
 {
-    spdlog::debug("html export to: {}", dir);
-    spdlog::debug("overwrite: {} single_file: {}", overwrite, single_file);
+    ctlog::debug("html export to: {}", dir);
+    ctlog::debug("overwrite: {} single_file: {}", overwrite, single_file);
     _export_options.single_file = single_file;
     _export_to_html(dir, overwrite);
 }
 
 void CtActions::export_to_txt_auto(const std::string& dir, bool overwrite, bool single_file)
 {
-    spdlog::debug("txt export to: {}", dir);
-    spdlog::debug("overwrite: {} single_file: {}", overwrite, single_file);
+    ctlog::debug("txt export to: {}", dir);
+    ctlog::debug("overwrite: {} single_file: {}", overwrite, single_file);
     _export_options.single_file = single_file;
-    g_mkdir_with_parents(dir.c_str(), 0777);
+    fs::mkdir_with_parents(dir.c_str(), 0777);
     _export_to_txt(dir, overwrite);
 }
 
@@ -226,7 +226,7 @@ void CtActions::_export_print(bool save_to_pdf, const fs::path& auto_path, bool 
             if (not auto_path.empty()) {
                 pdf_filepath = auto_path / (_pCtMainWin->get_ct_storage()->get_file_name().string() + ".pdf");
                 if (not auto_overwrite && fs::is_regular_file(pdf_filepath)) {
-                    spdlog::info("pdf exists and overwrite is off, export is stopped"); 
+                    ctlog::info("pdf exists and overwrite is off, export is stopped"); 
                     return;
                 }
             }
@@ -238,7 +238,7 @@ void CtActions::_export_print(bool save_to_pdf, const fs::path& auto_path, bool 
         }
         else if (export_type == CtExporting::SELECTED_TEXT) {
             if (not _is_there_text_selection_or_error()) return;
-            Gtk::TextIter iter_start, iter_end;
+            CtTextIter iter_start, iter_end;
             _curr_buffer()->get_selection_bounds(iter_start, iter_end);
 
             if (save_to_pdf) {
@@ -250,7 +250,7 @@ void CtActions::_export_print(bool save_to_pdf, const fs::path& auto_path, bool 
         }
     }
     catch (std::exception& e) {
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);
     }
 }
@@ -261,25 +261,25 @@ void CtActions::_export_print(bool save_to_pdf, const fs::path& auto_path, bool 
 bool CtActions::_protected_areas_warn_before_export()
 {
     CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-    std::vector<Glib::ustring> lockedNames;
-    for (const gint64 nodeId : areas.area_ids()) {
+    std::vector<CtString> lockedNames;
+    for (const int64_t nodeId : areas.area_ids()) {
         if (not areas.is_unlocked(nodeId)) {
             CtTreeIter iter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
-            lockedNames.push_back(iter ? iter.get_node_name() : Glib::ustring{std::to_string(nodeId)});
+            lockedNames.push_back(iter ? iter.get_node_name() : CtString{std::to_string(nodeId)});
         }
     }
     if (lockedNames.empty()) return true;
     if (_pCtMainWin->no_gui()) {
         // Automated export: nobody can answer a dialog, and blocking on one hangs
         // the run for ever. Carry on without the locked areas and say so.
-        spdlog::warn("export: {} locked password protected area(s) left out", lockedNames.size());
+        ctlog::warn("export: {} locked password protected area(s) left out", lockedNames.size());
         return true;
     }
-    Glib::ustring message = Glib::ustring{"<b>"} +
+    CtString message = CtString{"<b>"} +
         _("Some Password Protected Areas are Locked.") + "</b>\n\n" +
         _("Their content will be left out of the export:") + "\n";
-    for (const Glib::ustring& name : lockedNames) message += "\n\t\u2022 " + name;
-    message += Glib::ustring{"\n\n"} + _("Continue anyway?");
+    for (const CtString& name : lockedNames) message += "\n\t\u2022 " + name;
+    message += CtString{"\n\n"} + _("Continue anyway?");
     return CtDialogs::question_dialog(message, *_pCtMainWin);
 }
 
@@ -331,7 +331,7 @@ void CtActions::_export_to_html(const fs::path& auto_path, bool auto_overwrite)
         }
         else if (export_type == CtExporting::SELECTED_TEXT) {
             if (not _is_there_text_selection_or_error()) return;
-            Gtk::TextIter iter_start, iter_end;
+            CtTextIter iter_start, iter_end;
             _curr_buffer()->get_selection_bounds(iter_start, iter_end);
 
             std::string folder_name = CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter());
@@ -343,13 +343,13 @@ void CtActions::_export_to_html(const fs::path& auto_path, bool auto_overwrite)
            fs::open_folderpath(ret_html_path, _pCtConfig);
         }
     }
-    catch (Glib::Error& e) { // e.g. the folder cannot be written; not a std::exception in GTK3
-        const Glib::ustring message = e.what();
-        spdlog::error("{}", message.raw());
+    catch (CtError& e) { // e.g. the folder cannot be written; not a std::exception in GTK3
+        const CtString message = e.what();
+        ctlog::error("{}", message.raw());
         CtDialogs::error_dialog(str::xml_escape(message), *_pCtMainWin);
     }
     catch (std::exception& e) {
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);
     }
 }
@@ -402,7 +402,7 @@ void CtActions::_export_to_txt(const fs::path& auto_path, bool auto_overwrite)
         }
         else if (export_type == CtExporting::SELECTED_TEXT) {
             if (not _is_there_text_selection_or_error()) return;
-            Gtk::TextIter iter_start, iter_end;
+            CtTextIter iter_start, iter_end;
             _curr_buffer()->get_selection_bounds(iter_start, iter_end);
 
             fs::path txt_filepath = CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter());
@@ -411,13 +411,13 @@ void CtActions::_export_to_txt(const fs::path& auto_path, bool auto_overwrite)
             CtExport2Txt{_pCtMainWin}.node_export_to_txt(_pCtMainWin->curr_tree_iter(), txt_filepath, _export_options, iter_start.get_offset(), iter_end.get_offset());
         }
     }
-    catch (Glib::Error& e) { // e.g. the folder cannot be written; not a std::exception in GTK3
-        const Glib::ustring message = e.what();
-        spdlog::error("{}", message.raw());
+    catch (CtError& e) { // e.g. the folder cannot be written; not a std::exception in GTK3
+        const CtString message = e.what();
+        ctlog::error("{}", message.raw());
         CtDialogs::error_dialog(str::xml_escape(message), *_pCtMainWin);
     }
     catch (std::exception& e) {
-        spdlog::error(e.what());
+        ctlog::error(e.what());
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);
     }
 }
@@ -479,7 +479,7 @@ fs::path CtActions::_get_txt_folder(fs::path dir_place, fs::path new_folder, boo
     new_folder = CtMiscUtil::clean_from_chars_not_for_filename(new_folder.string()) + "_TXT";
     new_folder = fs::prepare_export_folder(dir_place, new_folder, export_overwrite);
     fs::path export_dir = dir_place / new_folder;
-    g_mkdir_with_parents(export_dir.c_str(), 0777);
+    fs::mkdir_with_parents(export_dir.c_str(), 0777);
 
     return export_dir;
 }

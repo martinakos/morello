@@ -186,7 +186,7 @@ void CtDrawingOverlay::setClipboard(const CtDrawingCanvas& c)
     std::vector<Gtk::TargetEntry> targets;
     targets.push_back(Gtk::TargetEntry(CLIPBOARD_TARGET, Gtk::TARGET_SAME_APP));
     clipboard->set(targets,
-        [](Gtk::SelectionData& data, guint) {
+        [](Gtk::SelectionData& data, unsigned) {
             data.set(CLIPBOARD_TARGET, "1");
         },
         []() { _clipboard.reset(); });
@@ -199,15 +199,15 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
     _drawingArea.set_hexpand(true);
     _drawingArea.set_vexpand(true);
 
-    _drawingArea.signal_draw().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onDraw));
+    _drawingArea.signal_draw().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onDraw));
     _drawingArea.add_events(Gdk::BUTTON_PRESS_MASK | Gdk::BUTTON_RELEASE_MASK |
                             Gdk::POINTER_MOTION_MASK | Gdk::BUTTON_MOTION_MASK |
                             Gdk::SCROLL_MASK | Gdk::SMOOTH_SCROLL_MASK |
                             Gdk::KEY_PRESS_MASK);
-    _drawingArea.signal_button_press_event().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onButtonPress), false);
-    _drawingArea.signal_button_release_event().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onButtonRelease), false);
-    _drawingArea.signal_motion_notify_event().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onMotionNotify), false);
-    _drawingArea.signal_scroll_event().connect(sigc::mem_fun(*this, &CtDrawingOverlay::_onScroll), false);
+    _drawingArea.signal_button_press_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onButtonPress), false);
+    _drawingArea.signal_button_release_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onButtonRelease), false);
+    _drawingArea.signal_motion_notify_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onMotionNotify), false);
+    _drawingArea.signal_scroll_event().connect(ct_mem_fun(*this, &CtDrawingOverlay::_onScroll), false);
     _drawingArea.signal_key_press_event().connect([this](GdkEventKey* ev) -> bool {
         if (ev->keyval == GDK_KEY_Escape && _polylineActive) {
             _polylineActive = false;
@@ -283,18 +283,18 @@ void CtDrawingOverlay::addToolbarToOverlay()
                      G_CALLBACK(&CtDrawingOverlay::_onGetChildPosition), this);
 }
 
-gboolean CtDrawingOverlay::_onGetChildPosition(GtkOverlay*, GtkWidget* widget,
-                                                GdkRectangle* alloc, gpointer data)
+bool CtDrawingOverlay::_onGetChildPosition(GtkOverlay*, GtkWidget* widget,
+                                                GdkRectangle* alloc, void* data)
 {
     auto* self = static_cast<CtDrawingOverlay*>(data);
-    if (widget != GTK_WIDGET(self->_pToolbarEventBox->gobj())) return FALSE;
+    if (widget != GTK_WIDGET(self->_pToolbarEventBox->gobj())) return false;
     GtkRequisition req;
     gtk_widget_get_preferred_size(widget, nullptr, &req);
     alloc->x = self->_toolbarPosX;
     alloc->y = self->_toolbarPosY;
     alloc->width = req.width;
     alloc->height = req.height;
-    return TRUE;
+    return true;
 }
 
 void CtDrawingOverlay::setDrawingMode(bool on)
@@ -851,12 +851,12 @@ void CtDrawingOverlay::_buildToolbar()
     _pToolbarBox->pack_start(*styleBtn, false, false);
 
     // stroke color / fill color — two half-width swatches touching
-    auto strokeColor = std::make_shared<Gdk::RGBA>();
+    auto strokeColor = std::make_shared<CtColor>();
     strokeColor->set_red(0); strokeColor->set_green(0); strokeColor->set_blue(0); strokeColor->set_alpha(1.0);
-    auto fillColor = std::make_shared<Gdk::RGBA>();
+    auto fillColor = std::make_shared<CtColor>();
     fillColor->set_red(1.0); fillColor->set_green(1.0); fillColor->set_blue(1.0); fillColor->set_alpha(1.0);
 
-    auto makeColorSwatch = [&](std::shared_ptr<Gdk::RGBA> color, const char* tooltip,
+    auto makeColorSwatch = [&](std::shared_ptr<CtColor> color, const char* tooltip,
                                std::function<void(const std::string&)> onChanged) {
         auto* da = Gtk::manage(new Gtk::DrawingArea());
         da->set_size_request(16, 18);

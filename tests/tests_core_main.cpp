@@ -21,11 +21,13 @@
  */
 
 #include <QCoreApplication>
+#include "ct_filesystem.h"
 #include "gtest/gtest.h"
 
 int main(int argc, char** argv)
 {
     QCoreApplication app{argc, argv};
+    fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toUtf8().constData());
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

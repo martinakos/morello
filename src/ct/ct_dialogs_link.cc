@@ -30,9 +30,9 @@ namespace {
 }
 
 // Collect all anchor names from a node, including those inside rich table cells.
-static std::list<Glib::ustring> collect_all_anchor_names(CtTreeIter& ctTreeIter)
+static std::list<CtString> collect_all_anchor_names(CtTreeIter& ctTreeIter)
 {
-    std::list<Glib::ustring> anchors_list;
+    std::list<CtString> anchors_list;
     for (CtAnchoredWidget* pWidget : ctTreeIter.get_anchored_widgets_fast()) {
         if (CtAnchWidgType::ImageAnchor == pWidget->get_type()) {
             anchors_list.push_back(dynamic_cast<CtImageAnchor*>(pWidget)->get_anchor_name());
@@ -55,7 +55,7 @@ static std::list<Glib::ustring> collect_all_anchor_names(CtTreeIter& ctTreeIter)
 
 // Search for an anchor by name in a node, including inside rich table cells.
 // Returns true if found.
-static bool find_anchor_in_node(CtTreeIter& ctTreeIter, const Glib::ustring& anchorName)
+static bool find_anchor_in_node(CtTreeIter& ctTreeIter, const CtString& anchorName)
 {
     for (CtAnchoredWidget* pWidget : ctTreeIter.get_anchored_widgets_fast()) {
         if (CtAnchWidgType::ImageAnchor == pWidget->get_type()) {
@@ -82,8 +82,8 @@ static bool find_anchor_in_node(CtTreeIter& ctTreeIter, const Glib::ustring& anc
 }
 
 bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
-                                   const Glib::ustring& title,
-                                   Gtk::TreeModel::iterator sel_tree_iter,
+                                   const CtString& title,
+                                   CtTreeRowIter sel_tree_iter,
                                    CtLinkEntry& link_entry)
 {
     if (CtLinkType::None == link_entry.type) {
@@ -176,7 +176,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
     hbox_anchor.pack_start(button_browse_anchor, false, false);
     hbox_anchor.pack_start(button_search_anchor, false, false);
 
-    Gtk::Frame frame_anchor{Glib::ustring("<b>")+_("Anchor Name (optional)")+"</b>"};
+    Gtk::Frame frame_anchor{CtString("<b>")+_("Anchor Name (optional)")+"</b>"};
     dynamic_cast<Gtk::Label*>(frame_anchor.get_label_widget())->set_use_markup(true);
     frame_anchor.set_shadow_type(Gtk::SHADOW_NONE);
     frame_anchor.add(hbox_anchor);
@@ -277,7 +277,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
         if (filepath.empty()) {
             return;
         }
-        ctMainWin.get_ct_config()->pickDirFile = Glib::path_get_dirname(filepath);
+        ctMainWin.get_ct_config()->pickDirFile = fs::path_get_dirname(filepath);
         if (ctMainWin.get_ct_config()->linksRelative) {
             filepath = fs::relative(filepath, ctMainWin.get_ct_storage()->get_file_dir()).string();
         }
@@ -300,18 +300,18 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
             return;
         }
         CtTreeIter ctTreeIter = ctTreestore.to_ct_tree_iter(sel_tree_iter);
-        std::list<Glib::ustring> anchors_list = collect_all_anchor_names(ctTreeIter);
+        std::list<CtString> anchors_list = collect_all_anchor_names(ctTreeIter);
         if (anchors_list.empty()) {
             info_dialog(_("There are No Anchors in the Selected Node."), dialog);
         }
         else {
             Glib::RefPtr<CtChooseDialogListStore> rItemStore = CtChooseDialogListStore::create();
-            for (const Glib::ustring& anchName : anchors_list) {
+            for (const CtString& anchName : anchors_list) {
                 rItemStore->add_row("", "", anchName);
             }
-            Gtk::TreeModel::iterator res = CtDialogs::choose_item_dialog(dialog, _("Choose Existing Anchor"), rItemStore, _("Anchor Name"));
+            CtTreeRowIter res = CtDialogs::choose_item_dialog(dialog, _("Choose Existing Anchor"), rItemStore, _("Anchor Name"));
             if (res) {
-                Glib::ustring anchName = res->get_value(rItemStore->columns.desc);
+                CtString anchName = res->get_value(rItemStore->columns.desc);
                 entry_anchor.set_text(anchName);
             }
         }
@@ -326,13 +326,13 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
         }
         return false;
     }, false);
-    Gtk::TreeModel::iterator lastAnchorSearch;
+    CtTreeRowIter lastAnchorSearch;
     button_search_anchor.signal_clicked().connect([&](){
         bool pastPrevSearch{not static_cast<bool>(lastAnchorSearch)};
         const auto anchorName = entry_anchor.get_text();
         bool foundIt{false};
         for (unsigned i = 0; i < 2; ++i) {
-            ctTreestore.get_store()->foreach([&](const Gtk::TreePath& /*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool{
+            ctTreestore.get_store()->foreach([&](const Gtk::TreePath& /*treePath*/, const CtTreeRowIter& treeIter)->bool{
                 if (not pastPrevSearch) {
                     if (treeIter == lastAnchorSearch) {
                         pastPrevSearch = true;
@@ -355,7 +355,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin,
             if (foundIt or not static_cast<bool>(lastAnchorSearch)) {
                 break;
             }
-            lastAnchorSearch = Gtk::TreeModel::iterator{};
+            lastAnchorSearch = CtTreeRowIter{};
         }
         if (not foundIt) {
             CtDialogs::info_dialog(str::format(_("The pattern '%s' was not found"), str::xml_escape(anchorName)), dialog);

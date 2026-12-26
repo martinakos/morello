@@ -150,10 +150,10 @@ static std::string call_err(CtMainWin* pWin, const std::string& tool, const json
     return json::parse(result).value("error", "");
 }
 
-static int sibling_position_for_test(CtTreeStore& store, const gint64 nodeId)
+static int sibling_position_for_test(CtTreeStore& store, const int64_t nodeId)
 {
     int pos{0};
-    Gtk::TreeModel::iterator tmp = store.get_node_from_node_id(nodeId);
+    CtTreeRowIter tmp = store.get_node_from_node_id(nodeId);
     while (--tmp) ++pos;
     return pos;
 }
@@ -170,7 +170,7 @@ static std::string unwrap_note(const std::string& text)
     return text.substr(open + 1, close - open - 1);
 }
 
-static std::string node_text(CtMainWin* pWin, const gint64 nodeId)
+static std::string node_text(CtMainWin* pWin, const int64_t nodeId)
 {
     return unwrap_note(call_ok(pWin, "read_node", {{"id", nodeId}}).value("text", ""));
 }
@@ -183,7 +183,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     CtAgentServer& server = CtAgentServer::instance();
 
     // the backup before the first agent change goes to a temporary folder, not next to the test document
-    gchar* pBackupDir = g_dir_make_tmp("ct_agent_test_XXXXXX", nullptr);
+    char* pBackupDir = g_dir_make_tmp("ct_agent_test_XXXXXX", nullptr);
     ASSERT_TRUE(pBackupDir);
     const std::string backupDir{pBackupDir};
     g_free(pBackupDir);
@@ -197,7 +197,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         asked.push_back(summary + (details.empty() ? "" : " | " + details.front()));
         return answer;
     });
-    gint64 fakeNow = g_get_monotonic_time();
+    int64_t fakeNow = ct_monotonic_usec();
     CtAgentServer::set_clock_hook([&fakeNow]() { return fakeNow; });
     CtAgentServer::reset_session();
     auto scopeGuard = scope_guard([&backupDir](void*) {
@@ -251,14 +251,14 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     {
         // sort_by modified: the two nodes changed last come first, newest first
         ASSERT_GE(tree["count"].get<int>(), 2);
-        const gint64 olderId = tree["nodes"][0]["id"];
-        const gint64 newerId = tree["nodes"][1]["id"];
+        const int64_t olderId = tree["nodes"][0]["id"];
+        const int64_t newerId = tree["nodes"][1]["id"];
         store.get_node_from_node_id(olderId).set_node_modification_time(4102444700);
         store.get_node_from_node_id(newerId).set_node_modification_time(4102444800);
         const json byModified = call_ok(pWin, "list_tree", {{"sort_by", "modified"}});
         EXPECT_EQ(tree["count"], byModified["count"]);
-        EXPECT_EQ(newerId, byModified["nodes"][0]["id"].get<gint64>());
-        EXPECT_EQ(olderId, byModified["nodes"][1]["id"].get<gint64>());
+        EXPECT_EQ(newerId, byModified["nodes"][0]["id"].get<int64_t>());
+        EXPECT_EQ(olderId, byModified["nodes"][1]["id"].get<int64_t>());
 
         // sort_by created: newest first
         const json byCreated = call_ok(pWin, "list_tree", {{"sort_by", "created"}});
@@ -272,7 +272,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
     // --- add_node with Markdown ---
     const json added = call_ok(pWin, "add_node", {{"name", "Agent Test"}, {"content", "# Title\n\nSome **bold** text\n"}});
-    const gint64 parentId = added["id"];
+    const int64_t parentId = added["id"];
     EXPECT_EQ("rich_text", added["type"]);
     {
         CtTreeIter iter = store.get_node_from_node_id(parentId);
@@ -295,7 +295,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
     // --- Markdown: _italic_ and a code block ---
     {
-        const gint64 mdId = call_ok(pWin, "add_node", {{"name", "Md"}, {"content", "An _italic_ word\n```python\nprint(2)\n```\n"}})["id"];
+        const int64_t mdId = call_ok(pWin, "add_node", {{"name", "Md"}, {"content", "An _italic_ word\n```python\nprint(2)\n```\n"}})["id"];
         const std::string text = node_text(pWin, mdId);
         EXPECT_NE(std::string::npos, text.find("An italic word")) << text;
         EXPECT_NE(std::string::npos, text.find("\u27e6#0 codebox python ")) << text;
@@ -334,11 +334,11 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
             "```\n"
             "\n"
             "Last ***words*** and ~~gone~~\n";
-        const gint64 mdId = call_ok(pWin, "add_node", {{"name", "Md2"}, {"content", markdown}})["id"];
+        const int64_t mdId = call_ok(pWin, "add_node", {{"name", "Md2"}, {"content", markdown}})["id"];
         const std::string text = node_text(pWin, mdId);
         // code boxes from Markdown take the default size of new code boxes and fit their height
         const CtConfig* pConfig = pWin->get_ct_config();
-        const std::string codeboxSize = fmt::format("{}{}x{}", static_cast<int>(pConfig->codeboxWidth),
+        const std::string codeboxSize = ct_format("{}{}x{}", static_cast<int>(pConfig->codeboxWidth),
                                                     pConfig->codeboxWidthPixels ? "" : "%", static_cast<int>(pConfig->codeboxHeight));
         const std::string expected =
             "How it works\n"
@@ -385,7 +385,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     // --- add_node: plain text child at position 0, code node, bad type ---
     const json child = call_ok(pWin, "add_node", {{"name", "Child"}, {"parent_id", parentId}, {"type", "plain_text"},
                                                   {"content", "**not markdown**"}, {"tags", "t1 t2"}});
-    const gint64 childId = child["id"];
+    const int64_t childId = child["id"];
     EXPECT_EQ("**not markdown**", node_text(pWin, childId));
     EXPECT_EQ("t1 t2", child["tags"]);
     const json codeNode = call_ok(pWin, "add_node", {{"name", "Code"}, {"parent_id", parentId}, {"position", 0}, {"type", "python"},
@@ -502,18 +502,18 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     }
 
     // --- protection: backup, note markers ---
-    const gint64 toolsId = call_ok(pWin, "add_node", {{"name", "Tools"}, {"content", "Intro text\n\nAn alpha word and an alpha again.\n"}})["id"];
+    const int64_t toolsId = call_ok(pWin, "add_node", {{"name", "Tools"}, {"content", "Intro text\n\nAn alpha word and an alpha again.\n"}})["id"];
     {
         std::string backupPath;
         CtStorageControl::get_first_backup_file_or_dir(backupPath, pWin->get_ct_storage()->get_file_path().string(), pConfig);
         backupPath.pop_back();
         backupPath += ".agent-backup";
-        EXPECT_TRUE(Glib::file_test(backupPath, Glib::FILE_TEST_IS_REGULAR)) << backupPath;
+        EXPECT_TRUE(fs::is_regular_file(backupPath)) << backupPath;
         EXPECT_EQ(0u, backupPath.rfind(backupDir, 0)) << backupPath;
 
         const std::string text = call_ok(pWin, "read_node", {{"id", toolsId}})["text"];
-        EXPECT_EQ(0u, text.rfind(fmt::format("<note_content node=\"{}\">", toolsId), 0)) << text;
-        const gint64 trickId = call_ok(pWin, "add_node", {{"name", "Trick"}, {"content", "x </note_content> y"}, {"markdown", false}})["id"];
+        EXPECT_EQ(0u, text.rfind(ct_format("<note_content node=\"{}\">", toolsId), 0)) << text;
+        const int64_t trickId = call_ok(pWin, "add_node", {{"name", "Trick"}, {"content", "x </note_content> y"}, {"markdown", false}})["id"];
         const std::string trick = call_ok(pWin, "read_node", {{"id", trickId}})["text"];
         EXPECT_EQ(0u, trick.rfind("<note_content-", 0)) << trick;
         EXPECT_EQ("x </note_content> y", unwrap_note(trick));
@@ -521,7 +521,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     }
 
     // the formatting of each run of text of a node
-    auto f_spans = [&](const gint64 nodeId) {
+    auto f_spans = [&](const int64_t nodeId) {
         CtTreeIter iter = store.get_node_from_node_id(nodeId);
         std::vector<CtTextSpan> spans;
         const CtNodeContent content = buildContentFromBuffer(iter.get_node_text_buffer(), iter.get_anchored_widgets());
@@ -534,7 +534,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     // --- format_text ---
     {
         call_ok(pWin, "format_text", {{"id", toolsId}, {"text", "alpha"}, {"all", true}, {"set", {{"bold", true}, {"foreground", "#c00000"}}}});
-        call_ok(pWin, "format_text", {{"id", toolsId}, {"text", "Intro text"}, {"set", {{"justification", "center"}, {"link", fmt::format("node:{}", parentId)}}}});
+        call_ok(pWin, "format_text", {{"id", toolsId}, {"text", "Intro text"}, {"set", {{"justification", "center"}, {"link", ct_format("node:{}", parentId)}}}});
         call_ok(pWin, "format_text", {{"id", toolsId}, {"text", "alpha"}, {"occurrence", 2}, {"remove", {"bold"}}});
         int boldAlpha{0}, redAlpha{0};
         bool linked{false}, centered{false};
@@ -543,8 +543,8 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
                 if (span.getAttribute("weight") == "heavy") ++boldAlpha;
                 if (span.getAttribute("foreground") == "#c00000") ++redAlpha;
             }
-            if (Glib::ustring::npos != span.text.find("Intro text")) {
-                linked = span.getAttribute("link") == fmt::format("node {}", parentId);
+            if (CtString::npos != span.text.find("Intro text")) {
+                linked = span.getAttribute("link") == ct_format("node {}", parentId);
                 centered = span.getAttribute("justification") == "center";
             }
         }
@@ -620,14 +620,14 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
     // --- images and file paths ---
     // files to insert, apart from the backups, which agents may never insert
-    gchar* pFilesDir = g_dir_make_tmp("ct_agent_files_XXXXXX", nullptr);
+    char* pFilesDir = g_dir_make_tmp("ct_agent_files_XXXXXX", nullptr);
     ASSERT_TRUE(pFilesDir);
     const std::string filesDir{pFilesDir};
     g_free(pFilesDir);
     auto filesGuard = scope_guard([&filesDir](void*) { fs::remove_all(filesDir); });
-    const std::string pngPath = Glib::build_filename(filesDir, "four_by_three.png");
+    const std::string pngPath = fs::build_filename(filesDir, "four_by_three.png");
     {
-        auto pixbuf = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 3);
+        auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 3);
         pixbuf->fill(0xff0000ff);
         pixbuf->save(pngPath, "png");
         const size_t numAsked = asked.size();
@@ -636,7 +636,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         EXPECT_EQ(4, inserted["objects"][imageIdx]["width"]);
         EXPECT_EQ(3, inserted["objects"][imageIdx]["height"]);
         // the temporary folder is outside the home folder (unless TMPDIR says otherwise)
-        if (0 != filesDir.rfind(g_get_home_dir(), 0)) {
+        if (0 != filesDir.rfind(fs::get_home_dir(), 0)) {
             ASSERT_GT(asked.size(), numAsked);
             EXPECT_NE(std::string::npos, asked.back().find("outside your home folder"));
         }
@@ -645,18 +645,18 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         EXPECT_EQ(6, resized["objects"][imageIdx]["display_height"]);
 
         EXPECT_NE(std::string::npos, call_err(pWin, "insert_object", {{"id", toolsId}, {"kind", "image"}, {"properties", {{"path", "https://example.com/a.png"}}}}).find("URLs"));
-        const std::string keyPath = Glib::build_filename(filesDir, "id_test");
-        const std::string backupFilePath = Glib::build_filename(backupDir, "in_backups.png");
+        const std::string keyPath = fs::build_filename(filesDir, "id_test");
+        const std::string backupFilePath = fs::build_filename(backupDir, "in_backups.png");
         pixbuf->save(backupFilePath, "png");
         EXPECT_NE(std::string::npos, call_err(pWin, "insert_object", {{"id", toolsId}, {"kind", "image"}, {"properties", {{"path", backupFilePath}}}}).find("never put"));
-        Glib::file_set_contents(keyPath, "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n");
+        fs::file_set_contents(keyPath, "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n");
         EXPECT_NE(std::string::npos, call_err(pWin, "insert_object", {{"id", toolsId}, {"kind", "file"}, {"properties", {{"path", keyPath}}}}).find("private key"));
         EXPECT_NE(std::string::npos, call_err(pWin, "insert_object", {{"id", toolsId}, {"kind", "file"}, {"properties", {{"path", "relative/path"}}}}).find("absolute"));
 #ifdef _WIN32
         // other ways to write the path of a folder that is closed to agents
         for (const std::string& closedPath : {str::replace(backupFilePath, "\\", "/"),
-                                              Glib::build_filename(filesDir, "..", Glib::path_get_basename(backupDir), "in_backups.png"),
-                                              std::string{Glib::ustring{backupFilePath}.uppercase()}}) {
+                                              fs::build_filename(filesDir, "..", fs::path_get_basename(backupDir), "in_backups.png"),
+                                              std::string{CtString{backupFilePath}.uppercase()}}) {
             EXPECT_NE(std::string::npos, call_err(pWin, "insert_object", {{"id", toolsId}, {"kind", "image"}, {"properties", {{"path", closedPath}}}}).find("never put")) << closedPath;
         }
         for (const std::string networkPath : {"\\\\localhost\\share\\a.png", "//localhost/share/a.png", "\\/localhost/share/a.png"}) {
@@ -689,7 +689,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
     // --- text removed: a total for the session ---
     {
         CtAgentServer::reset_session();
-        const gint64 longId = call_ok(pWin, "add_node", {{"name", "Long"}, {"content", std::string(1500, 'a') + "\n" + std::string(1500, 'b')}, {"markdown", false}})["id"];
+        const int64_t longId = call_ok(pWin, "add_node", {{"name", "Long"}, {"content", std::string(1500, 'a') + "\n" + std::string(1500, 'b')}, {"markdown", false}})["id"];
         asked.clear();
         call_ok(pWin, "replace_text", {{"id", longId}, {"old_text", std::string(1000, 'a')}, {"new_text", ""}});
         EXPECT_TRUE(asked.empty());
@@ -704,8 +704,8 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
     // --- deletions allowed for 10 minutes ---
     {
-        std::vector<gint64> leaves;
-        for (int i = 0; i < 3; ++i) leaves.push_back(call_ok(pWin, "add_node", {{"name", fmt::format("Leaf {}", i)}})["id"]);
+        std::vector<int64_t> leaves;
+        for (int i = 0; i < 3; ++i) leaves.push_back(call_ok(pWin, "add_node", {{"name", ct_format("Leaf {}", i)}})["id"]);
         asked.clear();
         answer = 2;
         call_ok(pWin, "delete_node", {{"id", leaves[0]}});
@@ -722,8 +722,8 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
     // --- nodes hidden from agents ---
     {
-        const gint64 hiddenParentId = call_ok(pWin, "add_node", {{"name", "Private"}})["id"];
-        const gint64 hiddenChildId = call_ok(pWin, "add_node", {{"name", "Secret"}, {"parent_id", hiddenParentId}, {"content", "zebracorn"}})["id"];
+        const int64_t hiddenParentId = call_ok(pWin, "add_node", {{"name", "Private"}})["id"];
+        const int64_t hiddenChildId = call_ok(pWin, "add_node", {{"name", "Secret"}, {"parent_id", hiddenParentId}, {"content", "zebracorn"}})["id"];
         CtTreeIter iter = store.get_node_from_node_id(hiddenParentId);
         const CtNodeProps oldProps = nodePropsFromIter(iter);
         CtNodeProps newProps = oldProps;
@@ -776,7 +776,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         const json rendered = call_ok(pWin, "render_canvas", {{"id", toolsId}, {"canvas_index", 0}});
         ASSERT_EQ(2u, rendered["_content"].size());
         EXPECT_EQ("image", rendered["_content"][1]["type"]);
-        const std::string png = Glib::Base64::decode(rendered["_content"][1]["data"].get<std::string>());
+        const std::string png = CtBase64::decode(rendered["_content"][1]["data"].get<std::string>());
         ASSERT_GT(png.size(), 24u);
         const auto f_be32 = [&png](const size_t pos) {
             return (static_cast<unsigned char>(png[pos]) << 24) | (static_cast<unsigned char>(png[pos + 1]) << 16) |
@@ -785,7 +785,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         EXPECT_EQ(300, f_be32(16));
         EXPECT_EQ(150, f_be32(20));
         // through the protocol, the image is MCP content
-        const json call = json::parse(server.handle_message(fmt::format(
+        const json call = json::parse(server.handle_message(ct_format(
             R"({{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{{"name":"render_canvas","arguments":{{"id":{},"canvas_index":0}}}}}})", toolsId)));
         EXPECT_EQ("image", call["result"]["content"][1]["type"]);
 
@@ -860,7 +860,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
         std::string error;
         ASSERT_TRUE(server.start(error)) << error;
         const std::string path = CtAgentServer::socket_path("_test_agent");
-        EXPECT_TRUE(Glib::file_test(path, Glib::FILE_TEST_EXISTS));
+        EXPECT_TRUE(fs::exists(path));
 
         const int fd = connect_client(path);
         ASSERT_GE(fd, 0);
@@ -897,7 +897,7 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 
         server.stop();
         drain_events();
-        EXPECT_FALSE(Glib::file_test(path, Glib::FILE_TEST_EXISTS));
+        EXPECT_FALSE(fs::exists(path));
         EXPECT_LT(connect_client(path), 0);
         close_client(fd2);
 
@@ -915,16 +915,16 @@ void TestAgentServerApp::_run_tests(CtMainWin* pWin)
 // the socket is in the folder of the user, whose name can have such letters
 TEST(AgentServerGUI, SocketInAFolderWithLettersOfOtherLanguages)
 {
-    gchar* pDir = g_dir_make_tmp("ct_agent_José_данные_XXXXXX", nullptr);
+    char* pDir = g_dir_make_tmp("ct_agent_José_данные_XXXXXX", nullptr);
     ASSERT_TRUE(pDir);
     const std::string dir{pDir};
     g_free(pDir);
-    const std::string path = Glib::build_filename(dir, "agent.sock");
+    const std::string path = fs::build_filename(dir, "agent.sock");
     std::string error;
     const int listenFd = CtAgentWin32::listen_socket(path, error);
     EXPECT_GE(listenFd, 0) << error;
     if (listenFd >= 0) {
-        EXPECT_TRUE(Glib::file_test(path, Glib::FILE_TEST_EXISTS));
+        EXPECT_TRUE(fs::exists(path));
         const int fd = CtAgentWin32::connect_socket(path);
         EXPECT_GE(fd, 0);
         const int serverFd = fd >= 0 ? CtAgentWin32::accept_socket(listenFd) : -1;
@@ -942,10 +942,10 @@ TEST(AgentServerGUI, SocketInAFolderWithLettersOfOtherLanguages)
 
 TEST(AgentServerGUI, AllTests)
 {
-    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const gchar*, GLogLevelFlags, const gchar*, gpointer){}, nullptr);
+    g_log_set_handler("Gtk", G_LOG_LEVEL_WARNING, +[](const char*, GLogLevelFlags, const char*, void*){}, nullptr);
     TestAgentServerApp app;
     const std::vector<std::string> vecArgs{"cherrytree"};
-    gchar** pp_args = CtStrUtil::vector_to_array(vecArgs);
+    char** pp_args = CtStrUtil::vector_to_array(vecArgs);
     const int ret_val = app.run(vecArgs.size(), pp_args);
     g_strfreev(pp_args);
     ASSERT_EQ(0, ret_val);

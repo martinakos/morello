@@ -25,7 +25,7 @@
 #include "ct_filesystem.h"
 
 #ifdef _WIN32
-static void _glib_log_handler(const gchar*, GLogLevelFlags, const gchar*, gpointer)
+static void _glib_log_handler(const char*, GLogLevelFlags, const char*, void*)
 {
 }
 #endif // _WIN32

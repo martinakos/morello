@@ -41,10 +41,10 @@
 #define CT_SOURCE_BUFFER_END_NOT_UNDOABLE(buf)   gtk_source_buffer_end_not_undoable_action(buf)
 #endif
 
-static std::optional<Gtk::TreeModel::iterator> select_parent_dialog(CtMainWin* pCtMainWin)
+static std::optional<CtTreeRowIter> select_parent_dialog(CtMainWin* pCtMainWin)
 {
     if (!pCtMainWin->curr_tree_iter()) {
-        return Gtk::TreeModel::iterator{};
+        return CtTreeRowIter{};
     }
     Gtk::Dialog dialog{"Who is the Parent?",
                        *pCtMainWin,
@@ -86,7 +86,7 @@ static std::optional<Gtk::TreeModel::iterator> select_parent_dialog(CtMainWin* p
         if (radiobutton_curr_node.get_active()) {
             return pCtMainWin->curr_tree_iter();
         }
-        return Gtk::TreeModel::iterator{};
+        return CtTreeRowIter{};
     }
     return std::nullopt;
 }
@@ -110,9 +110,9 @@ void CtActions::import_nodes_from_ct_folder()
     try {
         const std::string folder_path = CtDialogs::folder_select_dialog(_pCtMainWin, _pCtConfig->pickDirImport);
         if (folder_path.empty()) return; // No folder selected
-        _pCtConfig->pickDirImport = Glib::path_get_dirname(folder_path);
+        _pCtConfig->pickDirImport = fs::path_get_dirname(folder_path);
 
-        std::optional<Gtk::TreeModel::iterator> parent_iter = select_parent_dialog(_pCtMainWin);
+        std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
         if (not parent_iter.has_value()) {
             return;
         }
@@ -121,7 +121,7 @@ void CtActions::import_nodes_from_ct_folder()
         _pCtMainWin->get_ct_storage()->add_nodes_from_storage(folder_path, parent_iter.value(), true/*is_folder*/);
     }
     catch(std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -142,9 +142,9 @@ void CtActions::import_nodes_from_ct_file()
 
         const std::string file_path = CtDialogs::file_select_dialog(_pCtMainWin, args);
         if (file_path.empty()) return; // No file selected
-        _pCtConfig->pickDirImport = Glib::path_get_dirname(file_path);
+        _pCtConfig->pickDirImport = fs::path_get_dirname(file_path);
 
-        std::optional<Gtk::TreeModel::iterator> parent_iter = select_parent_dialog(_pCtMainWin);
+        std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
         if (not parent_iter.has_value()) {
             return;
         }
@@ -153,7 +153,7 @@ void CtActions::import_nodes_from_ct_file()
         _pCtMainWin->get_ct_storage()->add_nodes_from_storage(file_path, parent_iter.value(), false/*is_folder*/);
     }
     catch(std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -184,19 +184,19 @@ void CtActions::import_nodes_from_md_directory()
 void CtActions::import_nodes_from_zim_directory()
 {
     CtZimImport importer{_pCtConfig};
-    _import_from_dir(&importer, Glib::build_filename(Glib::get_home_dir(), "Notebooks", "Notes"));
+    _import_from_dir(&importer, fs::build_filename(fs::get_home_dir(), "Notebooks", "Notes"));
 }
 
 void CtActions::import_nodes_from_gnote_directory()
 {
     CtTomboyImport importer(_pCtConfig);
-    _import_from_dir(&importer, Glib::build_filename(g_get_user_data_dir(), "gnote"));
+    _import_from_dir(&importer, fs::build_filename(g_get_user_data_dir(), "gnote"));
 }
 
 void CtActions::import_nodes_from_tomboy_directory()
 {
     CtTomboyImport importer(_pCtConfig);
-    _import_from_dir(&importer, Glib::build_filename(g_get_user_data_dir(), "tomboy"));
+    _import_from_dir(&importer, fs::build_filename(g_get_user_data_dir(), "tomboy"));
 }
 
 void CtActions::import_nodes_from_keepnote_directory() {
@@ -204,7 +204,7 @@ void CtActions::import_nodes_from_keepnote_directory() {
         CtKeepnoteImport importer(_pCtConfig);
         _import_from_dir(&importer, "");
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -214,7 +214,7 @@ void CtActions::import_nodes_from_treepad_file()
         CtTreepadImporter importer;
         _import_from_file(&importer, true/*dummy_root*/);
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -224,7 +224,7 @@ void CtActions::import_nodes_from_mempad_file()
         CtMempadImporter importer;
         _import_from_file(&importer, true/*dummy_root*/);
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -234,7 +234,7 @@ void CtActions::import_nodes_from_indented_list_file()
         CtIndentedListImporter importer;
         _import_from_file(&importer, true/*dummy_root*/);
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -244,7 +244,7 @@ void CtActions::import_nodes_from_leo_file()
         CtLeoImporter importer;
         _import_from_file(&importer);
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -254,7 +254,7 @@ void CtActions::import_nodes_from_rednotebook_html()
         CtRedNotebookImporter importer{_pCtConfig};
         _import_from_file(&importer);
     } catch(const std::exception& e) {
-        spdlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }
 
@@ -273,8 +273,8 @@ void CtActions::_import_from_file(CtImporterInterface* importer, const bool dumm
     args.filter_mime = importer->file_mime_types();
     const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
-    spdlog::debug("{} {}", __FUNCTION__, filepath);
-    _pCtConfig->pickDirImport = Glib::path_get_dirname(filepath);
+    ctlog::debug("{} {}", __FUNCTION__, filepath);
+    _pCtConfig->pickDirImport = fs::path_get_dirname(filepath);
 
     try {
         std::unique_ptr<CtImportedNode> pNode = importer->import_file(filepath);
@@ -283,7 +283,7 @@ void CtActions::_import_from_file(CtImporterInterface* importer, const bool dumm
         }
     }
     catch (std::exception& ex) {
-        spdlog::error("import exception: {}", ex.what());
+        ctlog::error("import exception: {}", ex.what());
     }
 }
 
@@ -300,7 +300,7 @@ void CtActions::_import_from_dir(CtImporterInterface* importer, const std::strin
         _create_imported_nodes(dir_node.get());
     }
     catch (std::exception& ex) {
-        spdlog::error("import exception: {}", ex.what());
+        ctlog::error("import exception: {}", ex.what());
     }
 }
 
@@ -320,9 +320,9 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
     };
 
     // setup node id
-    std::map<Glib::ustring, gint64> node_ids;
+    std::map<CtString, int64_t> node_ids;
     CtTreeStore& ct_treestore = _pCtMainWin->get_tree_store();
-    gint64 max_node_id = ct_treestore.node_id_get();
+    int64_t max_node_id = ct_treestore.node_id_get();
     f_foreach_node(imported_nodes, [&](CtImportedNode* node) {
         node->node_id = max_node_id++;
         node_ids[node->node_name] = node->node_id;
@@ -332,11 +332,11 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
     f_foreach_node(imported_nodes, [&](CtImportedNode* node) {
         for (auto& broken_link : node->content_broken_links)
             if (node_ids.count(broken_link.first))
-                for (xmlpp::Element* link_el : broken_link.second)
+                for (CtXmlElement* link_el : broken_link.second)
                     link_el->set_attribute(CtConst::TAG_LINK, "node " + std::to_string(node_ids[broken_link.first]));
     });
 
-    auto f_create_node = [&](CtImportedNode* imported_node, Gtk::TreeModel::iterator curr_iter, bool is_child) {
+    auto f_create_node = [&](CtImportedNode* imported_node, CtTreeRowIter curr_iter, bool is_child) {
         CtNodeData node_data{};
         node_data.name = imported_node->node_name;
         node_data.nodeId = imported_node->node_id;
@@ -345,12 +345,12 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
         node_data.tsLastSave = node_data.tsCreation;
         node_data.sequence = -1;
         if (imported_node->has_content()) {
-            Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = _pCtMainWin->get_new_text_buffer();
+            CtTextBufferPtr pTextBuffer = _pCtMainWin->get_new_text_buffer();
             auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(pTextBuffer->gobj());
             CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
-            for (xmlpp::Node* xml_slot : imported_node->xml_content->get_root_node()->get_children("slot")) {
-                for (xmlpp::Node* child: xml_slot->get_children()) {
-                    Gtk::TextIter insert_iter = pTextBuffer->get_insert()->get_iter();
+            for (CtXmlNode* xml_slot : imported_node->xml_content->get_root_node()->get_children("slot")) {
+                for (CtXmlNode* child: xml_slot->get_children()) {
+                    CtTextIter insert_iter = pTextBuffer->get_insert()->get_iter();
                     CtStorageXmlHelper{_pCtMainWin}.get_text_buffer_one_slot_from_xml(pTextBuffer, child, node_data.anchoredWidgets, &insert_iter, -1, "");
                 }
             }
@@ -362,7 +362,7 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
             node_data.pTextBuffer = _pCtMainWin->get_new_text_buffer();
         }
 
-        Gtk::TreeModel::iterator node_iter;
+        CtTreeRowIter node_iter;
         if (is_child and curr_iter)
             node_iter = ct_treestore.append_node(&node_data, &curr_iter /* as parent */);
         else if (curr_iter)
@@ -377,14 +377,14 @@ void CtActions::_create_imported_nodes(CtImportedNode* imported_nodes, const boo
     };
 
     // just create nodes
-    std::function<void(Gtk::TreeModel::iterator, CtImportedNode*)> f_create_nodes;
-    f_create_nodes = [&](Gtk::TreeModel::iterator curr_iter, CtImportedNode* imported_node) {
+    std::function<void(CtTreeRowIter, CtImportedNode*)> f_create_nodes;
+    f_create_nodes = [&](CtTreeRowIter curr_iter, CtImportedNode* imported_node) {
         auto iter = f_create_node(imported_node, curr_iter, true);
         for (auto& child : imported_node->children)
             f_create_nodes(iter, child.get());
     };
 
-    std::optional<Gtk::TreeModel::iterator> parent_iter = select_parent_dialog(_pCtMainWin);
+    std::optional<CtTreeRowIter> parent_iter = select_parent_dialog(_pCtMainWin);
     if (not parent_iter.has_value()) {
         return;
     }

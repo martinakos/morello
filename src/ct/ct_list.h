@@ -33,7 +33,7 @@ class CtList
 {
 public:
     CtList(const CtConfig* const pCtConfig,
-           Glib::RefPtr<Gtk::TextBuffer> curr_buffer)
+           CtTextBufferPtr curr_buffer)
      : _pCtConfig{pCtConfig}
      , _curr_buffer{curr_buffer}
     {}
@@ -41,22 +41,22 @@ public:
     static int  get_leading_chars_num(CtListType type, int list_info_num);
 
     void        list_handler(CtListType target_list_num_id);
-    CtTextRange list_check_n_remove_old_list_type_leading(Gtk::TextIter iter_start, Gtk::TextIter iter_end);
-    CtListInfo  list_get_number_n_level(const Gtk::TextIter iter_first_paragraph);
-    int         get_multiline_list_element_end_offset(Gtk::TextIter curr_iter, CtListInfo list_info);
-    CtListInfo  get_prev_list_info_on_level(Gtk::TextIter iter_start, int level);
-    CtListInfo  get_next_list_info_on_level(Gtk::TextIter iter_start, int level);
-    CtListInfo  get_paragraph_list_info(const Gtk::TextIter iter_start_orig, const int count_nl = 0);
-    CtTextRange get_paragraph_iters(Gtk::TextIter* force_iter = nullptr);
-    bool        is_list_todo_beginning(Gtk::TextIter square_bracket_open_iter);
-    void        todo_list_rotate_status(Gtk::TextIter todo_char_iter);
-    bool        char_iter_forward_to_newline(Gtk::TextIter& char_iter);
-    bool        char_iter_backward_to_newline(Gtk::TextIter& char_iter);
-    void        renumber_following_numbered_items(Gtk::TextIter iter_from, int start_num, int level);
-    void        list_change_level(Gtk::TextIter iter_insert, const CtListInfo& list_info, bool level_increase);
-    bool        selection_indent(Gtk::TextIter iter_sel_start, Gtk::TextIter iter_sel_end, bool level_increase);
+    CtTextRange list_check_n_remove_old_list_type_leading(CtTextIter iter_start, CtTextIter iter_end);
+    CtListInfo  list_get_number_n_level(const CtTextIter iter_first_paragraph);
+    int         get_multiline_list_element_end_offset(CtTextIter curr_iter, CtListInfo list_info);
+    CtListInfo  get_prev_list_info_on_level(CtTextIter iter_start, int level);
+    CtListInfo  get_next_list_info_on_level(CtTextIter iter_start, int level);
+    CtListInfo  get_paragraph_list_info(const CtTextIter iter_start_orig, const int count_nl = 0);
+    CtTextRange get_paragraph_iters(CtTextIter* force_iter = nullptr);
+    bool        is_list_todo_beginning(CtTextIter square_bracket_open_iter);
+    void        todo_list_rotate_status(CtTextIter todo_char_iter);
+    bool        char_iter_forward_to_newline(CtTextIter& char_iter);
+    bool        char_iter_backward_to_newline(CtTextIter& char_iter);
+    void        renumber_following_numbered_items(CtTextIter iter_from, int start_num, int level);
+    void        list_change_level(CtTextIter iter_insert, const CtListInfo& list_info, bool level_increase);
+    bool        selection_indent(CtTextIter iter_sel_start, CtTextIter iter_sel_end, bool level_increase);
 
 private:
     const CtConfig* const _pCtConfig;
-    Glib::RefPtr<Gtk::TextBuffer> _curr_buffer;
+    CtTextBufferPtr _curr_buffer;
 };

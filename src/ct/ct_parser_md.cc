@@ -46,7 +46,7 @@ std::vector<CtTextParser::token_schema> CtMDParser::_token_schemas()
         if (data_iter != data.begin()) {
             lang.append(data.begin(), data_iter);
         }
-        spdlog::debug("CODEBOX: {}, lang: {}", text, lang);
+        ctlog::debug("CODEBOX: {}, lang: {}", text, lang);
         doc_builder().add_codebox(lang, text);
 
     };
@@ -89,7 +89,7 @@ std::vector<CtTextParser::token_schema> CtMDParser::_token_schemas()
             // Parse for end of display
             auto last_pos = data.find_last_of(']');
             if (last_pos == std::string::npos) {
-                spdlog::warn("Unknown data captured: {}; printing as plaintext", data);
+                ctlog::warn("Unknown data captured: {}; printing as plaintext", data);
                 doc_builder().add_text(data);
                 return;
             }
@@ -160,7 +160,7 @@ std::vector<CtTextParser::token_schema> CtMDParser::_token_schemas()
 
         // Table row
         {"|", true, false, [this](const std::string& data){
-            //spdlog::debug("Got end: {}", data);
+            //ctlog::debug("Got end: {}", data);
             _add_table_cell(data);
         }, "\n"},
         // Table header divider
@@ -171,7 +171,7 @@ std::vector<CtTextParser::token_schema> CtMDParser::_token_schemas()
         {"![", true, false, [this](const std::string& data){
             auto last_pos = data.find_last_of(']');
             if (last_pos == std::string::npos) {
-                spdlog::warn("Image captured unknown data: <{}>; printing as plaintext", data);
+                ctlog::warn("Image captured unknown data: <{}>; printing as plaintext", data);
                 doc_builder().add_text(data);
                 return;
             }
@@ -690,7 +690,7 @@ void CtMDParser::_add_spans(const std::string& text, const int scaleLevel)
     }
 }
 
-void CtMDParser::feed(const Glib::ustring& buffer)
+void CtMDParser::feed(const CtString& buffer)
 {
     _lastError.clear();
     try {
@@ -746,12 +746,12 @@ void CtMDParser::feed(const Glib::ustring& buffer)
                 builder.add_text(_pCtConfig->hRule);
             }
             else if (hasNext and std::string::npos != line.find('|') and md_is_table_separator(lines[i + 1])) {
-                std::vector<std::vector<Glib::ustring>> table;
+                std::vector<std::vector<CtString>> table;
                 const size_t numCols = md_table_cells(line).size();
                 size_t j = i;
                 for (; j < lines.size() and not md_trim(lines[j]).empty() and std::string::npos != lines[j].find('|'); ++j) {
                     if (j == i + 1) continue;
-                    std::vector<Glib::ustring> row;
+                    std::vector<CtString> row;
                     for (const std::string& cell : md_table_cells(lines[j])) {
                         row.push_back(md_plain_text(cell));
                     }
@@ -787,7 +787,7 @@ void CtMDParser::feed(const Glib::ustring& buffer)
     }
     catch (std::exception& e) {
         _lastError = e.what();
-        spdlog::error("Exception while parsing '{}': {}", buffer.c_str(), e.what());
+        ctlog::error("Exception while parsing '{}': {}", buffer.c_str(), e.what());
     }
 }
 
@@ -806,7 +806,7 @@ void CtMDParser::_add_table_cell(const std::string& text)
         }
     } else {
         if (not _current_table_row.empty()) { _pop_table_row(); }
-        //spdlog::warn("_add_table_cell called without text, the document may contain invalid or unknown formatting");
+        //ctlog::warn("_add_table_cell called without text, the document may contain invalid or unknown formatting");
     }
 }
 

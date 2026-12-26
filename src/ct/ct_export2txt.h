@@ -36,18 +36,18 @@ public:
     CtExport2Txt(CtMainWin* pCtMainWin);
 
 public:
-    Glib::ustring node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end);
+    CtString node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end);
     void          nodes_all_export_to_txt(bool all_tree, fs::path export_dir, fs::path single_txt_filepath, CtExportOptions export_options);
-    Glib::ustring selection_export_to_txt(CtTreeIter tree_iter, Glib::RefPtr<Gtk::TextBuffer> text_buffer, int sel_start, int sel_end, bool check_link_target,
+    CtString selection_export_to_txt(CtTreeIter tree_iter, CtTextBufferPtr text_buffer, int sel_start, int sel_end, bool check_link_target,
                                           const std::list<CtAnchoredWidget*>* pCellWidgets = nullptr);
 
-    Glib::ustring get_table_plain(CtTableCommon* table_orig);
-    Glib::ustring get_codebox_plain(CtCodebox* codebox);
-    Glib::ustring get_latex_plain(CtImageLatex* latex);
+    CtString get_table_plain(CtTableCommon* table_orig);
+    CtString get_codebox_plain(CtCodebox* codebox);
+    CtString get_latex_plain(CtImageLatex* latex);
 
 private:
-    Glib::ustring _plain_process_slot(int start_offset, int end_offset, Glib::RefPtr<Gtk::TextBuffer> curr_buffer, bool check_link_target);
-    Glib::ustring _tag_link_in_given_iter(Gtk::TextIter iter);
+    CtString _plain_process_slot(int start_offset, int end_offset, CtTextBufferPtr curr_buffer, bool check_link_target);
+    CtString _tag_link_in_given_iter(CtTextIter iter);
 
 private:
     CtMainWin* _pCtMainWin;

@@ -33,25 +33,25 @@
 // ─── Test observer that records which callbacks were fired ────────────────────
 
 struct ObserverLog : public CtDocumentObserver {
-    struct Event { std::string type; gint64 id{0}; gint64 extra{0}; int pos{-1}; };
+    struct Event { std::string type; int64_t id{0}; int64_t extra{0}; int pos{-1}; };
     std::vector<Event> events;
 
-    void onNodeChanged(gint64 nodeId) override {
+    void onNodeChanged(int64_t nodeId) override {
         events.push_back({"changed", nodeId, 0, -1});
     }
-    void onNodeAdded(gint64 nodeId, gint64 parentId) override {
+    void onNodeAdded(int64_t nodeId, int64_t parentId) override {
         events.push_back({"added", nodeId, parentId, -1});
     }
-    void onNodeDeleted(gint64 nodeId) override {
+    void onNodeDeleted(int64_t nodeId) override {
         events.push_back({"deleted", nodeId, 0, -1});
     }
-    void onNodeMoved(gint64 nodeId, gint64 newParentId, int newPos) override {
+    void onNodeMoved(int64_t nodeId, int64_t newParentId, int newPos) override {
         events.push_back({"moved", nodeId, newParentId, newPos});
     }
     void onTreeStructureChanged() override {
         events.push_back({"structure", 0, 0, -1});
     }
-    void onNodePropertiesChanged(gint64 nodeId, const CtNodeProps&, const CtNodeProps&) override {
+    void onNodePropertiesChanged(int64_t nodeId, const CtNodeProps&, const CtNodeProps&) override {
         events.push_back({"props", nodeId, 0, -1});
     }
 
@@ -138,9 +138,9 @@ TEST(CtDocumentModelTest, SnapshotAndRestoreSubtree_PreservesIds)
     EXPECT_NE(nullptr, model.getNodeById(3));
 
     // Names preserved
-    EXPECT_EQ(Glib::ustring("A"), model.getNodeById(1)->getName());
-    EXPECT_EQ(Glib::ustring("B"), model.getNodeById(2)->getName());
-    EXPECT_EQ(Glib::ustring("C"), model.getNodeById(3)->getName());
+    EXPECT_EQ(CtString("A"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("B"), model.getNodeById(2)->getName());
+    EXPECT_EQ(CtString("C"), model.getNodeById(3)->getName());
 
     // Added notifications fired (one per node)
     EXPECT_EQ(3, log.countType("added"));
@@ -196,10 +196,9 @@ TEST(CtDocumentModelTest, UpdateNodeProperties_NotifiesObserver)
 
     CtNodeProps p;
     p.name = "renamed";
-    p.syntax = "custom-colors";
     bool ok = model.updateNodeProperties(10, p);
     EXPECT_TRUE(ok);
-    EXPECT_EQ(Glib::ustring("renamed"), model.getNodeById(10)->getName());
+    EXPECT_EQ(CtString("renamed"), model.getNodeById(10)->getName());
 
     // Exactly one props-changed notification, no spurious content-changed
     EXPECT_EQ(1, log.countType("props"));
@@ -213,7 +212,7 @@ TEST(CtDocumentModelTest, MoveNode_Sequencing)
     CtDocumentModel model;
 
     // root → [10, 11, 12]
-    for (gint64 id : {10, 11, 12}) {
+    for (int64_t id : {10, 11, 12}) {
         auto n = model.createNode(id);
         model.addNode(n, 0, -1);
     }
@@ -237,11 +236,10 @@ TEST(CtDocumentModelTest, MoveNode_Sequencing)
 
 // ─── Helpers shared by command tests ─────────────────────────────────────────
 
-static CtNodeProps makeProps(const std::string& name, const std::string& syntax = "custom-colors")
+static CtNodeProps makeProps(const std::string& name)
 {
     CtNodeProps p;
     p.name = name;
-    p.syntax = syntax;
     return p;
 }
 
@@ -267,7 +265,7 @@ TEST(NodeCommandsTest, EditNodePropsCmd_ExecuteAppliesNewProps)
     EditNodePropertiesCommand cmd(&model, 1, oldProps, newProps);
     cmd.execute();
 
-    EXPECT_EQ(Glib::ustring("new"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("new"), model.getNodeById(1)->getName());
     EXPECT_TRUE(model.getNodeById(1)->isBold());
     EXPECT_EQ(1, log.countType("props"));
     EXPECT_EQ(0, log.countType("changed"));
@@ -293,7 +291,7 @@ TEST(NodeCommandsTest, EditNodePropsCmd_UndoRestoresOldProps)
     log.clear();
     cmd.undo();
 
-    EXPECT_EQ(Glib::ustring("old"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("old"), model.getNodeById(1)->getName());
     EXPECT_EQ(1, log.countType("props"));
 }
 
@@ -311,9 +309,9 @@ TEST(NodeCommandsTest, EditNodePropsCmd_RedoReappliesNewProps)
     EditNodePropertiesCommand cmd(&model, 1, old, updated);
     cmd.execute();
     cmd.undo();
-    EXPECT_EQ(Glib::ustring("orig"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("orig"), model.getNodeById(1)->getName());
     cmd.redo();
-    EXPECT_EQ(Glib::ustring("changed"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("changed"), model.getNodeById(1)->getName());
 }
 
 // ─── AddNodeCommand ───────────────────────────────────────────────────────────
@@ -338,7 +336,7 @@ TEST(NodeCommandsTest, AddNodeCmd_ExecuteCreatesNodeAtCorrectPosition)
     EXPECT_EQ(1, root->getChildren()[0]->getNodeId());
     EXPECT_EQ(2, root->getChildren()[1]->getNodeId());
     EXPECT_EQ(3, root->getChildren()[2]->getNodeId());
-    EXPECT_EQ(Glib::ustring("middle"), model.getNodeById(2)->getName());
+    EXPECT_EQ(CtString("middle"), model.getNodeById(2)->getName());
     EXPECT_EQ(1, log.countType("added"));
     EXPECT_EQ(2, log.events.back().id);
 }
@@ -375,7 +373,7 @@ TEST(NodeCommandsTest, AddNodeCmd_RedoReAddsNode)
     cmd.redo();
 
     ASSERT_NE(nullptr, model.getNodeById(10));
-    EXPECT_EQ(Glib::ustring("redoable"), model.getNodeById(10)->getName());
+    EXPECT_EQ(CtString("redoable"), model.getNodeById(10)->getName());
     EXPECT_EQ(1, log.countType("added"));
 }
 
@@ -383,7 +381,7 @@ TEST(NodeCommandsTest, AddNodeCmd_PreservesNodeProps)
 {
     CtDocumentModel model;
 
-    CtNodeProps props = makeProps("rich", "custom-colors");
+    CtNodeProps props = makeProps("rich");
     props.isBold = true;
     props.tags = "tag1 tag2";
 
@@ -393,8 +391,7 @@ TEST(NodeCommandsTest, AddNodeCmd_PreservesNodeProps)
     auto n = model.getNodeById(5);
     ASSERT_NE(nullptr, n);
     EXPECT_TRUE(n->isBold());
-    EXPECT_EQ(Glib::ustring("tag1 tag2"), n->getTags());
-    EXPECT_EQ("custom-colors", n->getSyntax());
+    EXPECT_EQ(CtString("tag1 tag2"), n->getTags());
 }
 
 // ─── Per-node line wrap property ──────────────────────────────────────────────
@@ -471,7 +468,7 @@ TEST(NodeCommandsTest, DeleteNodeCmd_ExecuteRemovesSubtree)
     log.clear();
 
     SubtreeSnapshot snap = model.snapshotSubtree(1);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
 
     EXPECT_EQ(nullptr, model.getNodeById(1));
@@ -490,16 +487,16 @@ TEST(NodeCommandsTest, DeleteNodeCmd_UndoRestoresSubtreeWithOriginalIds)
     build3LevelTree(model);
 
     SubtreeSnapshot snap = model.snapshotSubtree(1);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
     cmd.undo();
 
     ASSERT_NE(nullptr, model.getNodeById(1));
     ASSERT_NE(nullptr, model.getNodeById(2));
     ASSERT_NE(nullptr, model.getNodeById(3));
-    EXPECT_EQ(Glib::ustring("A"), model.getNodeById(1)->getName());
-    EXPECT_EQ(Glib::ustring("B"), model.getNodeById(2)->getName());
-    EXPECT_EQ(Glib::ustring("C"), model.getNodeById(3)->getName());
+    EXPECT_EQ(CtString("A"), model.getNodeById(1)->getName());
+    EXPECT_EQ(CtString("B"), model.getNodeById(2)->getName());
+    EXPECT_EQ(CtString("C"), model.getNodeById(3)->getName());
 
     // Tree structure: root → 1 → 2 → 3
     EXPECT_EQ(1, model.getNodeById(0)->getChildren().size());
@@ -516,7 +513,7 @@ TEST(NodeCommandsTest, DeleteNodeCmd_UndoRestoresPosition)
     model.addNode(model.createNode(5), 0, -1);
 
     SubtreeSnapshot snap = model.snapshotSubtree(1);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
     cmd.undo();
 
@@ -533,7 +530,7 @@ TEST(NodeCommandsTest, DeleteNodeCmd_RedoRemovesSubtreeAgain)
     build3LevelTree(model);
 
     SubtreeSnapshot snap = model.snapshotSubtree(1);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
     cmd.undo();
     ASSERT_NE(nullptr, model.getNodeById(1));
@@ -552,7 +549,7 @@ TEST(NodeCommandsTest, MoveNodeCmd_ExecuteReordersWithinParent)
     CtDocumentModel model;
     ObserverLog log;
     model.addObserver(&log);
-    for (gint64 id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
+    for (int64_t id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
     log.clear();
 
     // Move node 3 from position 2 to position 0
@@ -569,7 +566,7 @@ TEST(NodeCommandsTest, MoveNodeCmd_ExecuteReordersWithinParent)
 TEST(NodeCommandsTest, MoveNodeCmd_UndoRestoresOriginalOrder)
 {
     CtDocumentModel model;
-    for (gint64 id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
+    for (int64_t id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
 
     MoveNodeCommand cmd(&model, 3, 0, 2, 0, 0);
     cmd.execute();
@@ -615,7 +612,7 @@ TEST(NodeCommandsTest, MoveNodeCmd_UndoReversesReparent)
 TEST(NodeCommandsTest, MoveNodeCmd_RedoReappliesMove)
 {
     CtDocumentModel model;
-    for (gint64 id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
+    for (int64_t id : {1, 2, 3}) model.addNode(model.createNode(id), 0, -1);
 
     MoveNodeCommand cmd(&model, 1, 0, 0, 0, 2);
     cmd.execute();
@@ -742,7 +739,7 @@ TEST(NodeCommandsTest, CommandManager_MultipleUndoRedo)
     CtDocumentModel model;
     CtCommandManager mgr;
 
-    for (gint64 id : {1, 2, 3}) {
+    for (int64_t id : {1, 2, 3}) {
         mgr.executeCommand(std::make_unique<AddNodeCommand>(&model, id, 0, -1, makeProps("N"), CtNodeContent{}));
     }
 
@@ -792,7 +789,7 @@ TEST(NodeCommandsTest, DeleteNodeCmd_SiblingsSurviveDeletion)
     model.addObserver(&log);
 
     // root → [A(1), B(2), C(3)]
-    for (gint64 id : {1, 2, 3}) {
+    for (int64_t id : {1, 2, 3}) {
         auto n = model.createNode(id);
         n->setName(id == 1 ? "A" : id == 2 ? "B" : "C");
         model.addNode(n, 0, -1);
@@ -800,7 +797,7 @@ TEST(NodeCommandsTest, DeleteNodeCmd_SiblingsSurviveDeletion)
     log.clear();
 
     SubtreeSnapshot snap = model.snapshotSubtree(2);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
 
     // Only node 2 should be deleted
@@ -824,14 +821,14 @@ TEST(NodeCommandsTest, DeleteNodeCmd_UndoRedoPreservesSiblings)
     CtDocumentModel model;
 
     // root → [A(1), B(2), C(3)]
-    for (gint64 id : {1, 2, 3}) {
+    for (int64_t id : {1, 2, 3}) {
         auto n = model.createNode(id);
         n->setName(id == 1 ? "A" : id == 2 ? "B" : "C");
         model.addNode(n, 0, -1);
     }
 
     SubtreeSnapshot snap = model.snapshotSubtree(2);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
     cmd.undo();
 
@@ -862,14 +859,14 @@ TEST(NodeCommandsTest, DeleteNodeCmd_OnlyTargetSubtreeDeleteNotifications)
     model.addObserver(&log);
 
     // root → [A(1), B(2 → D(4)), C(3)]
-    for (gint64 id : {1, 2, 3}) {
+    for (int64_t id : {1, 2, 3}) {
         model.addNode(model.createNode(id), 0, -1);
     }
     model.addNode(model.createNode(4), 2, -1);  // D is child of B
     log.clear();
 
     SubtreeSnapshot snap = model.snapshotSubtree(2);
-    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, {}, 0, -1);
+    DeleteNodeCommand cmd(&model, nullptr, snap, {}, {}, 0, -1);
     cmd.execute();
 
     // Exactly 2 deletes: D(4) then B(2), bottom-up
@@ -923,7 +920,7 @@ TEST(CtDocumentModelTest, SnapshotAndRestoreSubtree_PreservesDrawingCanvases)
 TEST(NodeCommandsTest, AddNodeCmd_CarriesDrawingCanvasesThroughUndoRedo)
 {
     CtDocumentModel model;
-    AddNodeCommand cmd(&model, 10, 0, -1, makeProps("with-drawing"), CtNodeContent{}, 0,
+    AddNodeCommand cmd(&model, 10, 0, -1, makeProps("with-drawing"), CtNodeContent{},
                        std::vector<CtDrawingCanvas>{makeCanvas("dup")});
     cmd.execute();
     ASSERT_NE(nullptr, model.getNodeById(10));

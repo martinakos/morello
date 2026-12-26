@@ -21,35 +21,50 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_main_win.h"
-#include "ct_misc_utils.h"
-#include <pangomm.h>
-#include <iostream>
-#include <cstring>
-#include <cmath>
-#include "ct_const.h"
-#include "ct_logging.h"
-#include "ct_list.h"
-#include <ctime>
-#include <regex>
-#include <glib/gstdio.h> // to get stats
-#include <curl/curl.h>
-#include <fribidi.h>
+/*
+ * ct_misc_utils.cc
+ *
+ * Copyright 2009-2026
+ * Giuseppe Penone <giuspen@gmail.com>
+ * Evgenii Gurianov <https://github.com/txe>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
 
+#include "ct_misc_utils.h"
+#include "ct_const.h"
+#include "ct_filesystem.h"
+#include <QMimeDatabase>
+#include <QStringDecoder>
+#include <QTextBoundaryFinder>
+#include <cmath>
+#include <cstring>
+#include <ctime>
+#include <future>
+#include <list>
+#include <thread>
 #ifndef __APPLE__
 #include <uchardet/uchardet.h>
 #else
 #include <uchardet.h>
 #endif // __APPLE__
-#include <thread> // for parallel_for
-#include <future> // parallel_for
-
 #ifdef _WIN32
 #include <windows.h>
-#include <shellapi.h>
-#define WEXITSTATUS(x) x
 #else // !_WIN32
-#include <sys/wait.h> // WEXITSTATUS __FreeBSD__ (#1550)
+#include <sys/wait.h> // WEXITSTATUS
 #endif // !_WIN32
 
 CtCSV::CtStringTable CtCSV::table_from_csv(const std::string& filepath)
@@ -63,7 +78,7 @@ CtCSV::CtStringTable CtCSV::table_from_csv(const std::string& filepath)
     bool in_string = false;
     bool escape_next = false;
 
-    std::string input = Glib::file_get_contents(filepath);
+    std::string input = fs::file_get_contents(filepath);
     std::string cell_buff;
 
     for (auto ch : input) {
@@ -108,7 +123,7 @@ std::string CtCSV::table_to_csv(const CtStringTable& table)
     for (const auto& row : table) {
         const size_t numCols = row.size();
         for (size_t i = 0u; i < numCols; ++i) {
-            ret_str += fmt::format("\"{}\"", str::replace(row.at(i), std::string{"\""}, std::string{"\\\""}));
+            ret_str += ct_format("\"{}\"", str::replace(row.at(i), std::string{"\""}, std::string{"\\\""}));
 
             if (i < (numCols - 1u)) ret_str += ",";
         }
@@ -122,12 +137,12 @@ std::string CtMiscUtil::get_ct_language()
     std::string retLang{CtConst::LANG_DEFAULT};
     const fs::path langcfgFilepath = fs::get_cherrytree_langcfg_filepath();
     if (fs::is_regular_file(langcfgFilepath)) {
-        const std::string langTxt = str::trim(Glib::file_get_contents(langcfgFilepath.string()));
+        const std::string langTxt = str::trim(fs::file_get_contents(langcfgFilepath.string()));
         if (vec::exists(CtConst::AVAILABLE_LANGS, langTxt)) {
             retLang = langTxt;
         }
         else {
-            g_critical("Unexpected %s file content %s", langcfgFilepath.c_str(), langTxt.c_str());
+            ctlog::critical("Unexpected {} file content {}", langcfgFilepath.string(), langTxt);
         }
     }
     return retLang;
@@ -158,13 +173,13 @@ std::string CtMiscUtil::get_doc_extension(const CtDocType ctDocType, const CtDoc
 void CtMiscUtil::filepath_extension_fix(const CtDocType ctDocType, const CtDocEncrypt ctDocEncrypt, std::string& filepath)
 {
     const std::string docExt{get_doc_extension(ctDocType, ctDocEncrypt)};
-    if (docExt.empty() or not Glib::str_has_suffix(filepath, docExt)) {
+    if (docExt.empty() or not str::endswith(filepath, docExt)) {
         // Strip any existing cherrytree extension (new 5-char first, then legacy 4-char)
         for (const auto& ext : {CtConst::CTDOC_XML_NOENC, CtConst::CTDOC_XML_ENC,
                                  CtConst::CTDOC_SQLITE_NOENC, CtConst::CTDOC_SQLITE_ENC,
                                  CtConst::CTDOC_XML_NOENC_LEGACY, CtConst::CTDOC_XML_ENC_LEGACY,
                                  CtConst::CTDOC_SQLITE_NOENC_LEGACY, CtConst::CTDOC_SQLITE_ENC_LEGACY}) {
-            if (Glib::str_has_suffix(filepath, ext)) {
+            if (str::endswith(filepath, ext)) {
                 filepath = filepath.substr(0, filepath.length() - ext.length());
                 break;
             }
@@ -173,34 +188,6 @@ void CtMiscUtil::filepath_extension_fix(const CtDocType ctDocType, const CtDocEn
             filepath += docExt;
         }
     }
-}
-
-std::string CtMiscUtil::get_node_hierarchical_name(const CtTreeIter tree_iter, const char* separator/*="--"*/,
-                                                   const bool for_filename/*=true*/, const bool root_to_leaf/*=true*/,
-                                                   const bool trail_node_id/*=false*/, const char* trailer/*=""*/)
-{
-    std::string hierarchical_name = str::trim(tree_iter.get_node_name());
-    CtTreeIter father_iter = tree_iter.parent();
-    while (father_iter) {
-        std::string father_name = str::trim(father_iter.get_node_name());
-        if (root_to_leaf)
-            hierarchical_name = father_name + separator + hierarchical_name;
-        else
-            hierarchical_name = hierarchical_name + separator + father_name;
-        father_iter = father_iter.parent();
-    }
-    if (trail_node_id) {
-        hierarchical_name += fmt::format("_{:d}", tree_iter.get_node_id());
-    }
-    if (trailer) {
-        hierarchical_name += trailer;
-    }
-    if (for_filename) {
-        hierarchical_name = clean_from_chars_not_for_filename(hierarchical_name);
-        if (hierarchical_name.size() > (size_t)CtConst::MAX_FILE_NAME_LEN)
-            hierarchical_name = hierarchical_name.substr(hierarchical_name.size() - (size_t)CtConst::MAX_FILE_NAME_LEN);
-    }
-    return hierarchical_name;
 }
 
 std::string CtMiscUtil::clean_from_chars_not_for_filename(std::string filename)
@@ -216,94 +203,34 @@ std::string CtMiscUtil::clean_from_chars_not_for_filename(std::string filename)
     return filename;
 }
 
-Gtk::BuiltinIconSize CtMiscUtil::getIconSize(int size)
-{
-    switch (size) {
-        case 1:  return Gtk::BuiltinIconSize::ICON_SIZE_MENU;
-        case 2:  return Gtk::BuiltinIconSize::ICON_SIZE_SMALL_TOOLBAR;
-        case 3:  return Gtk::BuiltinIconSize::ICON_SIZE_LARGE_TOOLBAR;
-        case 4:  return Gtk::BuiltinIconSize::ICON_SIZE_DND;
-        case 5:  return Gtk::BuiltinIconSize::ICON_SIZE_DIALOG;
-        default: return Gtk::BuiltinIconSize::ICON_SIZE_MENU;
-    }
-}
-
-double CtMiscUtil::get_icons_missing_scale()
-{
-#if defined(_WIN32)
-    // GTK enlarges the icons only in whole steps (100%, 200%), below 200% the scale is only in the resolution of the text
-    if (auto pScreen = Gdk::Screen::get_default()) {
-        const double scale = pScreen->get_resolution() / 96.0;
-        if (scale > 1.0) {
-            return scale;
-        }
-    }
-#endif /* _WIN32 */
-    return 1.0;
-}
-
-Gtk::IconSize CtMiscUtil::getIconSizeScaled(int size, const double scale)
-{
-    const Gtk::IconSize iconSize{getIconSize(size)};
-    int width{0};
-    int height{0};
-    if (scale <= 1.0 or not Gtk::IconSize::lookup(iconSize, width, height)) {
-        return iconSize;
-    }
-    width = static_cast<int>(std::lround(width * scale));
-    height = static_cast<int>(std::lround(height * scale));
-    const Glib::ustring name = fmt::format("ct-icon-{}x{}", width, height);
-    const Gtk::IconSize registered = Gtk::IconSize::from_name(name);
-    return registered != Gtk::IconSize{Gtk::ICON_SIZE_INVALID} ? registered : Gtk::IconSize::register_new(name, width, height);
-}
-
-void CtMiscUtil::set_widget_margins(Gtk::Widget& widget, int top, int bottom, int left, int right)
-{
-    if (top >= 0) widget.set_margin_top(top);
-    if (bottom >= 0) widget.set_margin_bottom(bottom);
-    if (left >= 0) widget.set_margin_start(left);
-    if (right >= 0) widget.set_margin_end(right);
-}
-
-Gtk::Button* CtMiscUtil::dialog_add_button(Gtk::Dialog* pDialog, const char* text, Gtk::ResponseType responseType, const char* stockId, const bool isDefault/*= false*/)
-{
-    Gtk::Button* retButton = pDialog->add_button(text, responseType);
-    retButton->set_image_from_icon_name(stockId);
-    retButton->set_always_show_image(true);
-    if (isDefault) {
-        retButton->grab_default();
-    }
-    return retButton;
-}
-
-CtLinkEntry CtMiscUtil::get_link_entry_from_property(const Glib::ustring& link)
+CtLinkEntry CtMiscUtil::get_link_entry_from_property(const CtString& link)
 {
     CtLinkEntry link_entry{};
-    std::vector<Glib::ustring> link_vec = str::split(link, " ");
+    std::vector<CtString> link_vec = str::split(link, " ");
     if (link_vec.empty()) return link_entry;
     if (CtConst::LINK_TYPE_WEBS == link_vec[0]) {
         link_entry.type = CtLinkType::Webs;
-        Glib::ustring webs_url = link_vec[1];
+        CtString webs_url = link_vec[1];
         // Strip control characters (e.g. newlines from &#10; in XML) that cause
         // Cairo PDF generation failures on stricter library versions (e.g. since Debian 13, was tolerated in Debian 12)
-        Glib::ustring webs_url_clean;
+        CtString webs_url_clean;
         for (auto ch : webs_url) {
             if (ch >= 0x20) { // keep only printable chars; strip control chars (\n, \r, \t, etc.)
                 webs_url_clean += ch;
             }
         }
         if (webs_url_clean != webs_url) {
-            spdlog::warn("stripped control characters from webs URL: '{}'", webs_url.raw());
+            ctlog::warn("stripped control characters from webs URL: '{}'", webs_url.raw());
         }
         link_entry.webs = webs_url_clean;
     }
     else if (CtConst::LINK_TYPE_FILE == link_vec[0]) {
         link_entry.type = CtLinkType::File;
-        link_entry.file = Glib::Base64::decode(link_vec[1]);
+        link_entry.file = CtBase64::decode(link_vec[1]);
     }
     else if (CtConst::LINK_TYPE_FOLD == link_vec[0]) {
         link_entry.type = CtLinkType::Fold;
-        link_entry.fold = Glib::Base64::decode(link_vec[1]);
+        link_entry.fold = CtBase64::decode(link_vec[1]);
     }
     else if (CtConst::LINK_TYPE_NODE == link_vec[0]) {
         link_entry.type = CtLinkType::Node;
@@ -316,9 +243,9 @@ CtLinkEntry CtMiscUtil::get_link_entry_from_property(const Glib::ustring& link)
     return link_entry;
 }
 
-Glib::ustring CtMiscUtil::get_link_property_from_entry(const CtLinkEntry& link_entry)
+CtString CtMiscUtil::get_link_property_from_entry(const CtLinkEntry& link_entry)
 {
-    Glib::ustring property_value;
+    CtString property_value;
     if (CtLinkType::Webs == link_entry.type) {
         std::string link_url = link_entry.webs;
         if (not link_url.empty()) {
@@ -329,14 +256,14 @@ Glib::ustring CtMiscUtil::get_link_property_from_entry(const CtLinkEntry& link_e
         }
     }
     else if (CtLinkType::File == link_entry.type or CtLinkType::Fold == link_entry.type) {
-        Glib::ustring link_uri = CtLinkType::File == link_entry.type ? link_entry.file : link_entry.fold;
+        CtString link_uri = CtLinkType::File == link_entry.type ? link_entry.file : link_entry.fold;
         if (not link_uri.empty()) {
-            link_uri = Glib::Base64::encode(link_uri);
+            link_uri = CtBase64::encode(link_uri);
             property_value = link_entry.get_type_str() + CtConst::CHAR_SPACE + link_uri;
         }
     }
     else if (CtLinkType::Node == link_entry.type) {
-        gint64 node_id = link_entry.node_id;
+        int64_t node_id = link_entry.node_id;
         if (node_id != -1) {
             auto link_anchor = link_entry.anch;
             property_value = CtConst::LINK_TYPE_NODE + CtConst::CHAR_SPACE + std::to_string(node_id);
@@ -346,75 +273,19 @@ Glib::ustring CtMiscUtil::get_link_property_from_entry(const CtLinkEntry& link_e
     return property_value;
 }
 
-// Check if the cursor is on a link, in this case select the link and return the tag_property_value
-Glib::ustring CtMiscUtil::link_check_around_cursor(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer, std::optional<Gtk::TextIter> optTextIter/*= std::nullopt*/)
-{
-    auto link_check_around_cursor_iter = [](Gtk::TextIter text_iter)->Glib::ustring{
-        auto tags = text_iter.get_tags();
-        for (auto& tag : tags) {
-            Glib::ustring tag_name = tag->property_name();
-            if (str::startswith(tag_name, CtConst::TAG_LINK)) {
-                return tag_name;
-            }
-        }
-        return "";
-    };
-    Gtk::TextIter text_iter = optTextIter.has_value() ? optTextIter.value() : pTextBuffer->get_insert()->get_iter();
-    Glib::ustring tag_name = link_check_around_cursor_iter(text_iter);
-    if (tag_name.empty()) {
-        if (text_iter.get_char() == ' ' and text_iter.backward_char()) {
-            tag_name = link_check_around_cursor_iter(text_iter);
-            if (tag_name.empty()) return "";
-        }
-        else {
-            return "";
-        }
-    }
-    auto iter_end = text_iter;
-    while (iter_end.forward_char()) {
-        Glib::ustring ret_tag_name = link_check_around_cursor_iter(iter_end);
-        if (ret_tag_name != tag_name) {
-            break;
-        }
-    }
-    while (text_iter.backward_char()) {
-        Glib::ustring ret_tag_name = link_check_around_cursor_iter(text_iter);
-        if (ret_tag_name != tag_name) {
-            text_iter.forward_char();
-            break;
-        }
-    }
-    if (text_iter == iter_end) return "";
-    pTextBuffer->move_mark(pTextBuffer->get_insert(), iter_end);
-    pTextBuffer->move_mark(pTextBuffer->get_selection_bound(), text_iter);
-    return tag_name.substr(5);
-}
-
 bool CtMiscUtil::mime_type_contains(const std::string &filepath, const char* type)
 {
-    GFile* pGFile = g_file_new_for_path(filepath.c_str());
-    g_autoptr(GError) pGError{nullptr};
-    GFileInfo* pGFileInfo = g_file_query_info(pGFile,
-                                              "standard::*",
-                                              G_FILE_QUERY_INFO_NONE,
-                                              NULL,
-                                              &pGError);
-    const char* content_type = g_file_info_get_content_type(pGFileInfo);
-    g_autofree gchar* mime_type = g_content_type_get_mime_type(content_type);
-    g_object_unref(pGFileInfo);
-    g_object_unref(pGFile);
-
-    return strstr(mime_type, type);
+    const QMimeType mime_type = QMimeDatabase{}.mimeTypeForFile(CtString{filepath});
+    return mime_type.name().contains(type) or (0 == strcmp("text/", type) and mime_type.inherits("text/plain"));
 }
 
 bool CtMiscUtil::text_file_set_contents_add_cr_on_win(const std::string& filepath, const std::string& text_content)
 {
-    const char* pTextContent = text_content.c_str();
 #if defined(_WIN32)
-    const std::string mod_text_content = str::replace(text_content, "\n", "\r\n");
-    pTextContent = mod_text_content.c_str();
+    return fs::file_set_contents(filepath, str::replace(text_content, "\n", "\r\n"));
+#else
+    return fs::file_set_contents(filepath, text_content);
 #endif // _WIN32
-    return g_file_set_contents(filepath.c_str(), pTextContent, -1, NULL);
 }
 
 CtMiscUtil::URI_TYPE CtMiscUtil::get_uri_type(const std::string &uri)
@@ -422,7 +293,7 @@ CtMiscUtil::URI_TYPE CtMiscUtil::get_uri_type(const std::string &uri)
     constexpr std::array<std::string_view, 2> http_ids = {"https://", "http://"};
     constexpr std::array<std::string_view, 2> fs_ids = {"/", "C:\\\\"};
     if (str::startswith_any(uri, http_ids)) return URI_TYPE::WEB_URL;
-    else if (str::startswith_any(uri, fs_ids) || Glib::file_test(uri, Glib::FILE_TEST_EXISTS)) return URI_TYPE::LOCAL_FILEPATH;
+    else if (str::startswith_any(uri, fs_ids) || fs::exists(uri)) return URI_TYPE::LOCAL_FILEPATH;
     else return URI_TYPE::UNKNOWN;
 }
 
@@ -430,22 +301,21 @@ bool CtMiscUtil::system_cmd(const char* shell_cmd, const char* cwd)
 {
     bool success{false};
 #ifdef _WIN32
-    glong utf16text_len;
-    g_autofree gunichar2* utf16_lpCommandLine = g_utf8_to_utf16(shell_cmd, (glong)Glib::ustring{shell_cmd}.bytes(), nullptr, &utf16text_len, nullptr);
-    g_autofree gunichar2* utf16_lpCurrentDirectory = cwd[0] ? g_utf8_to_utf16(cwd, (glong)Glib::ustring{cwd}.bytes(), nullptr, &utf16text_len, nullptr) : NULL;
+    std::wstring utf16_command = QString::fromUtf8(shell_cmd).toStdWString();
+    const std::wstring utf16_cwd = QString::fromUtf8(cwd).toStdWString();
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
     ZeroMemory(&pi, sizeof(pi));
     success = CreateProcessW(NULL/*lpApplicationName*/,
-                             (LPWSTR)utf16_lpCommandLine,
+                             utf16_command.data(),
                              NULL/*lpProcessAttributes*/,
                              NULL/*lpThreadAttributes*/,
-                             FALSE/*bInheritHandles*/,
+                             false/*bInheritHandles*/,
                              CREATE_NO_WINDOW/*dwCreationFlags*/,
                              NULL/*lpEnvironment*/,
-                             (LPCWSTR)utf16_lpCurrentDirectory,
+                             utf16_cwd.empty() ? NULL : utf16_cwd.c_str(),
                              &si, &pi);
     if (success) {
         WaitForSingleObject(pi.hProcess, INFINITE);
@@ -454,18 +324,18 @@ bool CtMiscUtil::system_cmd(const char* shell_cmd, const char* cwd)
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         if (0 != exit_code) {
-            spdlog::error("!! GetExitCodeProcess(cmd='{}' cwd='{}') returned {}", shell_cmd, cwd, exit_code);
+            ctlog::error("!! GetExitCodeProcess(cmd='{}' cwd='{}') returned {}", shell_cmd, cwd, exit_code);
             success = false;
         }
     }
     else {
-        spdlog::error("!! CreateProcessW(cmd='{}' cwd='{}')", shell_cmd, cwd);
+        ctlog::error("!! CreateProcessW(cmd='{}' cwd='{}')", shell_cmd, cwd);
     }
 #else /* !_WIN32 */
     (void)cwd;
     const int retVal = std::system(shell_cmd);
     if (WEXITSTATUS(retVal) != 0) {
-        spdlog::error("!! system({}) returned {}", shell_cmd, retVal);
+        ctlog::error("!! system({}) returned {}", shell_cmd, retVal);
     }
     else {
         success = true;
@@ -512,389 +382,33 @@ void CtMiscUtil::parallel_for(size_t first, size_t last, std::function<void(size
         task.join();
 }
 
-std::optional<Glib::ustring> CtTextIterUtil::iter_get_tag_startingwith(const Gtk::TextIter& iter, const Glib::ustring& tag_startwith)
-{
-    for (const auto& iter_tag : iter.get_tags()) {
-        Glib::ustring tag_name;
-        iter_tag->get_property("name", tag_name);
-        //spdlog::debug("TAG: {}", tag_name);
-        if (str::startswith(tag_name, tag_startwith)) {
-            return tag_name;
-        }
-    }
-    return std::nullopt;
-}
-
-Glib::ustring CtTextIterUtil::get_selected_text(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer)
-{
-    Gtk::TextIter iter_sel_start, iter_sel_end;
-    if (pTextBuffer->get_selection_bounds(iter_sel_start, iter_sel_end)) {
-        return pTextBuffer->get_text(iter_sel_start, iter_sel_end);
-    }
-    return Glib::ustring{};
-}
-
-bool CtTextIterUtil::get_is_camel_case(Gtk::TextIter text_iter, int num_chars)
-{
-    int curr_state{0};
-    for (int i = 0; i < num_chars; ++i) {
-        const gunichar curr_char = text_iter.get_char();
-        if (not g_unichar_isalnum(curr_char)) {
-            curr_state = -1;
-            break;
-        }
-        if (curr_state == 0) {
-            if (g_unichar_islower(curr_char))
-                curr_state = 1;
-        }
-        else if (curr_state == 1) {
-            if (g_unichar_isupper(curr_char))
-                curr_state = 2;
-        }
-        else if (curr_state == 2) {
-            if (g_unichar_islower(curr_char))
-                curr_state = 3;
-        }
-        text_iter.forward_char();
-    }
-    return curr_state == 3;
-}
-
-bool CtTextIterUtil::startswith(Gtk::TextIter text_iter, const gchar* pChar)
-{
-    gunichar ch = g_utf8_get_char(pChar);
-    while (true) {
-        if (text_iter.get_char() != ch) {
-            return false;
-        }
-        pChar = g_utf8_next_char(pChar);
-        ch = g_utf8_get_char(pChar);
-        if (0 == ch) {
-            return true;
-        }
-        if (not text_iter.forward_char()) {
-            return false;
-        }
-    }
-}
-
-bool str::startswith_url(const gchar* pChar)
+bool str::startswith_url(const char* pChar)
 {
     // look for mailto:anything or alpha://anything
-    if (g_str_has_prefix(pChar, "mailto:")) {
-        return true;
-    }
-    int curr_state{0};
-    while (true) {
-        gunichar curr_char = g_utf8_get_char(pChar);
-        if (0 == curr_state) {
-            if (not g_unichar_isalpha(curr_char)) {
-                if (':' == curr_char) {
-                    ++curr_state;
-                }
-                else return false;
-            }
-        }
-        else if (1 == curr_state or 2 == curr_state) {
-            if ('/' == curr_char) {
-                ++curr_state;
-            }
-            else return false;
-        }
-        else if (3 == curr_state) {
-            return true;
-        }
-        pChar = g_utf8_next_char(pChar);
-        if (not pChar) {
-            return false;
-        }
-    }
-    return false;
+    static const CtRegexPtr re = CtRegex::create("^(mailto:|[[:alpha:]]*://)", CtRegex::DOTALL);
+    return re->match(pChar);
 }
 
-bool CtTextIterUtil::startswith_url(Gtk::TextIter text_iter)
-{
-    // look for mailto:anything or alpha://anything
-    if (CtTextIterUtil::startswith(text_iter, "mailto:")) {
-        return true;
-    }
-    int curr_state{0};
-    while (true) {
-        const gunichar curr_char = text_iter.get_char();
-        if (0 == curr_state) {
-            if (not g_unichar_isalpha(curr_char)) {
-                if (':' == curr_char) {
-                    ++curr_state;
-                }
-                else return false;
-            }
-        }
-        else if (1 == curr_state or 2 == curr_state) {
-            if ('/' == curr_char) {
-                ++curr_state;
-            }
-            else return false;
-        }
-        else if (3 == curr_state) {
-            return true;
-        }
-        if (not text_iter.forward_char()) {
-            return false;
-        }
-    }
-    return false;
-}
-
-bool CtTextIterUtil::rich_text_attributes_update(const Gtk::TextIter& text_iter,
-                                                 const CtCurrAttributesMap& curr_attributes,
-                                                 CtCurrAttributesMap& delta_attributes)
-{
-    delta_attributes.clear();
-    std::vector<Glib::RefPtr<const Gtk::TextTag>> toggled_off = text_iter.get_toggled_tags(false/*toggled_on*/);
-    for (const auto& r_curr_tag : toggled_off) {
-        const Glib::ustring tag_name = r_curr_tag->property_name();
-        if (tag_name.empty() or CtConst::GTKSPELLCHECK_TAG_NAME == tag_name) {
-            continue;
-        }
-        if (str::startswith(tag_name, CtConst::TAG_WEIGHT_PREFIX)) delta_attributes[CtConst::TAG_WEIGHT].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_FOREGROUND_PREFIX)) delta_attributes[CtConst::TAG_FOREGROUND].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_BACKGROUND_PREFIX)) delta_attributes[CtConst::TAG_BACKGROUND].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_STYLE_PREFIX)) delta_attributes[CtConst::TAG_STYLE].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_UNDERLINE_PREFIX)) delta_attributes[CtConst::TAG_UNDERLINE].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_STRIKETHROUGH_PREFIX)) delta_attributes[CtConst::TAG_STRIKETHROUGH].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_INDENT_PREFIX)) delta_attributes[CtConst::TAG_INDENT].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_SCALE_PREFIX)) delta_attributes[CtConst::TAG_SCALE].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_INVISIBLE_PREFIX)) delta_attributes[CtConst::TAG_INVISIBLE].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_JUSTIFICATION_PREFIX)) delta_attributes[CtConst::TAG_JUSTIFICATION].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_LINK_PREFIX)) delta_attributes[CtConst::TAG_LINK].clear();
-        else if (str::startswith(tag_name, CtConst::TAG_FAMILY_PREFIX)) delta_attributes[CtConst::TAG_FAMILY].clear();
-    }
-    std::vector<Glib::RefPtr<const Gtk::TextTag>> toggled_on = text_iter.get_toggled_tags(true/*toggled_on*/);
-    for (const auto& r_curr_tag : toggled_on) {
-        const Glib::ustring tag_name = r_curr_tag->property_name();
-        if (tag_name.empty() or CtConst::GTKSPELLCHECK_TAG_NAME == tag_name) {
-            continue;
-        }
-        if (str::startswith(tag_name, CtConst::TAG_WEIGHT_PREFIX)) delta_attributes[CtConst::TAG_WEIGHT] = tag_name.substr(7);
-        else if (str::startswith(tag_name, CtConst::TAG_FOREGROUND_PREFIX)) delta_attributes[CtConst::TAG_FOREGROUND] = tag_name.substr(11);
-        else if (str::startswith(tag_name, CtConst::TAG_BACKGROUND_PREFIX)) delta_attributes[CtConst::TAG_BACKGROUND] = tag_name.substr(11);
-        else if (str::startswith(tag_name, CtConst::TAG_SCALE_PREFIX)) delta_attributes[CtConst::TAG_SCALE] = tag_name.substr(6);
-        else if (str::startswith(tag_name, CtConst::TAG_INVISIBLE_PREFIX)) delta_attributes[CtConst::TAG_INVISIBLE] = tag_name.substr(10);
-        else if (str::startswith(tag_name, CtConst::TAG_JUSTIFICATION_PREFIX)) delta_attributes[CtConst::TAG_JUSTIFICATION] = tag_name.substr(14);
-        else if (str::startswith(tag_name, CtConst::TAG_STYLE_PREFIX)) delta_attributes[CtConst::TAG_STYLE] = tag_name.substr(6);
-        else if (str::startswith(tag_name, CtConst::TAG_UNDERLINE_PREFIX)) delta_attributes[CtConst::TAG_UNDERLINE] = tag_name.substr(10);
-        else if (str::startswith(tag_name, CtConst::TAG_STRIKETHROUGH_PREFIX)) delta_attributes[CtConst::TAG_STRIKETHROUGH] = tag_name.substr(14);
-        else if (str::startswith(tag_name, CtConst::TAG_INDENT_PREFIX)) delta_attributes[CtConst::TAG_INDENT] = tag_name.substr(7);
-        else if (str::startswith(tag_name, CtConst::TAG_LINK_PREFIX)) delta_attributes[CtConst::TAG_LINK] = tag_name.substr(5);
-        else if (str::startswith(tag_name, CtConst::TAG_FAMILY_PREFIX)) delta_attributes[CtConst::TAG_FAMILY] = tag_name.substr(7);
-    }
-    bool anyDelta{false};
-    for (const auto& currDelta : delta_attributes) {
-        auto keyFound = curr_attributes.find(currDelta.first);
-        if (keyFound == curr_attributes.end() or keyFound->second != currDelta.second) {
-            anyDelta = true;
-            break;
-        }
-    }
-    return anyDelta;
-}
-
-void CtTextIterUtil::generic_process_slot(const CtConfig* const pCtConfig,
-                                          const int start_offset,
-                                          const int end_offset,
-                                          const Glib::RefPtr<Gtk::TextBuffer>& pTextBuffer,
-                                          SerializeFunc f_serialize_func,
-                                          const bool list_info/*= false*/)
-{
-    CtCurrAttributesMap curr_attributes;
-    CtCurrAttributesMap delta_attributes;
-    for (const auto& tag_property : CtConst::TAG_PROPERTIES) {
-        curr_attributes[tag_property].clear();
-    }
-    Gtk::TextIter curr_start_iter = pTextBuffer->get_iter_at_offset(start_offset);
-    Gtk::TextIter curr_end_iter = curr_start_iter;
-    Gtk::TextIter real_end_iter = end_offset == -1 ? pTextBuffer->end() : pTextBuffer->get_iter_at_offset(end_offset);
-
-    if (CtTextIterUtil::rich_text_attributes_update(curr_end_iter, curr_attributes, delta_attributes)) {
-        for (auto& currDelta : delta_attributes) {
-            curr_attributes[currDelta.first] = currDelta.second;
-        }
-    }
-
-    CtListInfo curr_list_info;
-    bool last_was_newline{false};
-    if (not curr_end_iter.backward_char()) {
-        last_was_newline = true;
-    }
-    else {
-        last_was_newline = '\n' == curr_end_iter.get_char();
-        curr_end_iter.forward_char();
-    }
-
-    while (curr_end_iter.forward_char()) {
-        if (curr_end_iter.compare(real_end_iter) >= 0) {
-            break;
-        }
-
-        if (list_info and last_was_newline) {
-            curr_list_info = CtList{pCtConfig, pTextBuffer}.get_paragraph_list_info(curr_end_iter);
-        }
-
-        last_was_newline = '\n' == curr_end_iter.get_char();
-
-        if (CtTextIterUtil::rich_text_attributes_update(curr_end_iter, curr_attributes, delta_attributes) or
-            (list_info and last_was_newline))
-        {
-            f_serialize_func(curr_start_iter, curr_end_iter, curr_attributes, &curr_list_info);
-            for (auto& currDelta : delta_attributes) curr_attributes[currDelta.first] = currDelta.second;
-            curr_start_iter = curr_end_iter;
-        }
-    }
-
-    if (curr_start_iter.compare(real_end_iter) < 0) {
-        f_serialize_func(curr_start_iter, real_end_iter, curr_attributes, &curr_list_info);
-    }
-}
-
-bool CtTextIterUtil::extend_selection_if_collapsed_text(Gtk::TextIter& iter_sel_end, const CtTreeIter& ctTreeIter, CtMainWin* pCtMainWin)
-{
-    if ('\n' == iter_sel_end.get_char()) {
-        Gtk::TextIter iter_tmp = iter_sel_end;
-        if (iter_tmp.backward_char()) {
-            Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = iter_tmp.get_child_anchor();
-            if (pChildAnchor) {
-                CtAnchoredWidget* pCtAnchoredWidget = ctTreeIter.get_anchored_widget(pChildAnchor);
-                if (pCtAnchoredWidget) {
-                    auto pCtImageAnchor = dynamic_cast<CtImageAnchor*>(pCtAnchoredWidget);
-                    if (pCtImageAnchor and
-                        0 != CtStrUtil::is_header_anchor_name(pCtImageAnchor->get_anchor_name()) and
-                        CtAnchorExpCollState::Collapsed == pCtImageAnchor->get_exp_coll_state())
-                    {
-                        // we must include the hidden collapsed text in the copy
-                        const std::string tagPropVal{"h" + std::to_string(CtStrUtil::is_header_anchor_name(pCtImageAnchor->get_anchor_name()))};
-                        const std::string tagNameInvis = pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_INVISIBLE, tagPropVal);
-                        Glib::RefPtr<Gtk::TextTag> pTextTagInvis = pCtMainWin->get_text_tag_table()->lookup(tagNameInvis);
-                        if (iter_tmp.forward_to_tag_toggle(pTextTagInvis)) {
-                            const auto toggled_on = iter_tmp.get_toggled_tags(true/*toggled_on*/);
-                            for (const auto& pCurrTag : toggled_on) {
-                                if (pCurrTag->property_name() == tagNameInvis) {
-                                    // found the start as expected, now we need to move to the end
-                                    (void)iter_tmp.forward_to_tag_toggle(pTextTagInvis);
-                                    iter_sel_end = iter_tmp;
-                                    spdlog::debug("forwarded selection end to include collapsed section");
-                                    return true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
-
-const gchar* CtTextIterUtil::get_text_iter_alignment(const Gtk::TextIter& textIter, CtMainWin* pCtMainWin)
-{
-    const char* retVal{CtConst::TAG_PROP_VAL_LEFT};
-    for (const gchar* currAlignType : CtConst::TAG_ALIGNMENTS)
-    {
-        const std::string tagName = pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_JUSTIFICATION, currAlignType);
-        if (textIter.has_tag(pCtMainWin->get_text_tag_table()->lookup(tagName)))
-        {
-            retVal = currAlignType;
-            break;
-        }
-    }
-    return retVal;
-}
-
-PangoDirection CtTextIterUtil::get_pango_direction(const Gtk::TextIter& textIter)
-{
-    {
-        Gtk::TextIter backwards{textIter};
-        while (backwards.backward_char()) {
-            const gunichar wc = backwards.get_char();
-            if ('\n' == wc) {
-                break;
-            }
-            PangoDirection retDir = CtStrUtil::gtk_pango_unichar_direction(wc);
-            if (PANGO_DIRECTION_NEUTRAL != retDir) {
-                return retDir;
-            }
-        }
-    }
-    {
-        Gtk::TextIter forwards{textIter};
-        while (forwards.forward_char()) {
-            const gunichar wc = forwards.get_char();
-            if ('\n' == wc) {
-                break;
-            }
-            PangoDirection retDir = CtStrUtil::gtk_pango_unichar_direction(wc);
-            if (PANGO_DIRECTION_NEUTRAL != retDir) {
-                return retDir;
-            }
-        }
-    }
-    return PANGO_DIRECTION_NEUTRAL;
-}
-
-int CtTextIterUtil::get_words_count(const Glib::RefPtr<Gtk::TextBuffer>& text_buffer)
-{
-    if (not text_buffer) {
-        return 0;
-    }
-    return get_words_count(text_buffer->get_text(true));
-}
-
-int CtTextIterUtil::get_words_count(const Glib::ustring& text)
+int CtTextIterUtil::get_words_count(const CtString& text)
 {
     if (text.empty()) {
         return 0;
     }
 
-    int words = 0;
-    const int text_size = static_cast<int>(text.size());
-    std::vector<PangoLogAttr> attrs(text_size + 1);
-    pango_get_log_attrs(text.c_str(),
-                        -1,
-                        0,
-                        pango_language_get_default(),
-                        attrs.data(),
-                        text_size + 1);
-    for (int i = 0; i < text_size; ++i) {
-        if (attrs[i].is_word_start) {
-            ++words;
-        }
+    int words{0};
+    QTextBoundaryFinder finder{QTextBoundaryFinder::Word, text};
+    while (true) {
+        if (finder.boundaryReasons() & QTextBoundaryFinder::StartOfItem) ++words;
+        if (finder.toNextBoundary() < 0) break;
     }
     return words;
 }
 
-// Returns the Line Content Given the Text Iter
-Glib::ustring CtTextIterUtil::get_line_content(Glib::RefPtr<Gtk::TextBuffer> text_buffer, const int match_end_offset)
+CtString CtTextIterUtil::get_line_content(const CtString& text_multiline, const int match_end_offset)
 {
-    Gtk::TextIter line_start = text_buffer->get_iter_at_offset(match_end_offset);
-    Gtk::TextIter line_end = line_start;
-    if (not line_start.backward_char()) return "";
-    while (line_start.get_char() != '\n')
-        if (not line_start.backward_char())
-            break;
-    if (line_start.get_char() == '\n')
-        line_start.forward_char();
-    while (line_end.get_char() != '\n')
-        if (not line_end.forward_char())
-            break;
-    Glib::ustring line_content = text_buffer->get_text(line_start, line_end);
-    return line_content.size() <= LINE_CONTENT_LIMIT ?
-        line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
-}
-
-Glib::ustring CtTextIterUtil::get_line_content(const Glib::ustring& text_multiline, const int match_end_offset)
-{
-    std::vector<Glib::ustring> splitted = str::split(text_multiline, "\n");
+    std::vector<CtString> splitted = str::split(text_multiline, "\n");
     int sum_rows_chars{0};
-    for (const Glib::ustring& line_content : splitted) {
+    for (const CtString& line_content : splitted) {
         sum_rows_chars += line_content.size();
         ++sum_rows_chars; // newline
         if (sum_rows_chars >= match_end_offset) {
@@ -902,90 +416,48 @@ Glib::ustring CtTextIterUtil::get_line_content(const Glib::ustring& text_multili
                 line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
         }
     }
-    spdlog::warn("!! {} offs {}", __FUNCTION__, match_end_offset);
+    ctlog::warn("!! {} offs {}", __FUNCTION__, match_end_offset);
     return "!?";
 }
 
-// Returns the First Not Empty Line Content Given the Text Buffer
-Glib::ustring CtTextIterUtil::get_first_line_content(Glib::RefPtr<Gtk::TextBuffer> text_buffer)
+CtTextDirection CtStrUtil::char_direction(const char32_t ch)
 {
-    Gtk::TextIter start_iter = text_buffer->get_iter_at_offset(0);
-    while (start_iter.get_char() == '\n')
-        if (not start_iter.forward_char())
-            return "";
-    Gtk::TextIter end_iter = start_iter;
-    while (end_iter.get_char() != '\n')
-        if (not end_iter.forward_char())
-            break;
-    Glib::ustring line_content = text_buffer->get_text(start_iter, end_iter);
-    return line_content.size() <= LINE_CONTENT_LIMIT ?
-        line_content : line_content.substr(0u, LINE_CONTENT_LIMIT) + "...";
-}
-
-// copied from https://gitlab.gnome.org/GNOME/gtk.git  origin/gtk-3-24  gtkpango.c  _gtk_pango_unichar_direction
-PangoDirection CtStrUtil::gtk_pango_unichar_direction(gunichar ch)
-{
-  FriBidiCharType fribidi_ch_type;
-
-  G_STATIC_ASSERT (sizeof (FriBidiChar) == sizeof (gunichar));
-
-  fribidi_ch_type = fribidi_get_bidi_type (ch);
-
-  if (!FRIBIDI_IS_STRONG (fribidi_ch_type))
-    return PANGO_DIRECTION_NEUTRAL;
-  else if (FRIBIDI_IS_RTL (fribidi_ch_type))
-    return PANGO_DIRECTION_RTL;
-  else
-    return PANGO_DIRECTION_LTR;
-}
-// copied from https://gitlab.gnome.org/GNOME/gtk.git  origin/gtk-3-24  gtkpango.c  _gtk_pango_find_base_dir
-PangoDirection CtStrUtil::gtk_pango_find_base_dir(const gchar *text, gint length)
-{
-  PangoDirection dir = PANGO_DIRECTION_NEUTRAL;
-  const gchar *p;
-
-  g_return_val_if_fail (text != NULL || length == 0, PANGO_DIRECTION_NEUTRAL);
-
-  p = text;
-  while ((length < 0 || p < text + length) && *p)
-    {
-      gunichar wc = g_utf8_get_char (p);
-
-      dir = CtStrUtil::gtk_pango_unichar_direction (wc);
-
-      if (dir != PANGO_DIRECTION_NEUTRAL)
-        break;
-
-      p = g_utf8_next_char (p);
+    switch (QChar::direction(ch)) {
+        case QChar::DirL: case QChar::DirLRE: case QChar::DirLRO: return CtTextDirection::LTR;
+        case QChar::DirR: case QChar::DirAL: case QChar::DirRLE: case QChar::DirRLO: return CtTextDirection::RTL;
+        default: return CtTextDirection::Neutral;
     }
-
-  return dir;
 }
 
-int CtStrUtil::gtk_pango_find_start_of_dir(const gchar* text, const PangoDirection dir)
+CtTextDirection CtStrUtil::find_base_dir(const CtString& text)
 {
-    const gchar* p{text};
-    while (*p) {
-        gunichar wc = g_utf8_get_char(p);
-        if (CtStrUtil::gtk_pango_unichar_direction(wc) == dir) {
-            return p - text;
-        }
-        p = g_utf8_next_char(p);
+    for (const char32_t ch : text.toUcs4()) {
+        const CtTextDirection dir = char_direction(ch);
+        if (CtTextDirection::Neutral != dir) return dir;
+    }
+    return CtTextDirection::Neutral;
+}
+
+int CtStrUtil::find_start_of_dir(const CtString& text, const CtTextDirection dir)
+{
+    int pos{0};
+    for (const char32_t ch : text.toUcs4()) {
+        if (char_direction(ch) == dir) return pos;
+        pos += ch > 0xFFFF ? 2 : 1;
     }
     return -1;
 }
 
-std::vector<bool> CtStrUtil::get_rtl_for_lines(const Glib::ustring& text)
+std::vector<bool> CtStrUtil::get_rtl_for_lines(const CtString& text)
 {
     std::vector<bool> ret_vec;
-    std::vector<Glib::ustring> lines = str::split(text, "\n");
-    for (const auto& curr_line : lines) {
-        ret_vec.push_back(PANGO_DIRECTION_RTL == CtStrUtil::gtk_pango_find_base_dir(curr_line.c_str(), -1));
+    for (const CtString& curr_line : str::split(text, "\n")) {
+        ret_vec.push_back(CtTextDirection::RTL == find_base_dir(curr_line));
     }
     return ret_vec;
 }
 
-bool CtStrUtil::is_str_true(const Glib::ustring& inStr)
+bool CtStrUtil::is_str_true(const CtString& inStr)
 {
     bool retVal{false};
     if (CtConst::TAG_PROP_VAL_TRUE == inStr.lowercase() or
@@ -996,10 +468,10 @@ bool CtStrUtil::is_str_true(const Glib::ustring& inStr)
     return retVal;
 }
 
-int CtStrUtil::is_header_anchor_name(const Glib::ustring& anchorName)
+int CtStrUtil::is_header_anchor_name(const CtString& anchorName)
 {
-    static Glib::RefPtr<Glib::Regex> pRegExpAnchorNamePattern = Glib::Regex::create("h(\\d+)-\\d+");
-    Glib::MatchInfo matchInfo;
+    static CtRegexPtr pRegExpAnchorNamePattern = CtRegex::create("h(\\d+)-\\d+");
+    CtMatchInfo matchInfo;
     if (pRegExpAnchorNamePattern->match(anchorName, matchInfo)) {
         const int h_num = atoi(matchInfo.fetch(1).c_str());
         if (h_num >= 1 and h_num <= 6) {
@@ -1009,53 +481,44 @@ int CtStrUtil::is_header_anchor_name(const Glib::ustring& anchorName)
     return 0;
 }
 
-bool CtStrUtil::is_256sum(const Glib::ustring& in_string)
+bool CtStrUtil::is_256sum(const CtString& in_string)
 {
     if (64 == in_string.size()) {
-        static Glib::RefPtr<Glib::Regex> pRegExp256sum = Glib::Regex::create("^[0-9a-f]+$");
+        static CtRegexPtr pRegExp256sum = CtRegex::create("^[0-9a-f]+$");
         return pRegExp256sum->match(in_string);
     }
     return false;
 }
 
-gint64 CtStrUtil::gint64_from_gstring(const gchar* inGstring, bool hexPrefix)
+int64_t CtStrUtil::gint64_from_gstring(const char* inGstring, bool hexPrefix)
 {
-    gint64 retVal;
-    if (hexPrefix or g_strrstr(inGstring, "0x"))
-    {
-        retVal = g_ascii_strtoll(inGstring, nullptr, 16);
-    }
-    else
-    {
-        retVal = g_ascii_strtoll(inGstring, nullptr, 10);
-    }
-    return retVal;
+    return strtoll(inGstring, nullptr, hexPrefix or strstr(inGstring, "0x") ? 16 : 10);
 }
 
 int CtStrUtil::stoi_or_default(const std::string& inStr, int defaultVal)
 {
-    const gint64 val = stoll_or_default(inStr, static_cast<gint64>(defaultVal));
+    const int64_t val = stoll_or_default(inStr, static_cast<int64_t>(defaultVal));
     if (val < std::numeric_limits<int>::min() or val > std::numeric_limits<int>::max()) {
         return defaultVal;
     }
     return static_cast<int>(val);
 }
 
-gint64 CtStrUtil::stoll_or_default(const std::string& inStr, gint64 defaultVal)
+int64_t CtStrUtil::stoll_or_default(const std::string& inStr, int64_t defaultVal)
 {
     if (inStr.empty()) {
         return defaultVal;
     }
     errno = 0;
     char* endptr = nullptr;
-    const gint64 val = g_ascii_strtoll(inStr.c_str(), &endptr, 10);
+    const int64_t val = strtoll(inStr.c_str(), &endptr, 10);
     if (errno == ERANGE or endptr == inStr.c_str()) {
         return defaultVal;
     }
     return val;
 }
 
-guint32 CtStrUtil::guint32_from_hex_chars(const char* hexChars, guint8 numChars)
+uint32_t CtStrUtil::guint32_from_hex_chars(const char* hexChars, uint8_t numChars)
 {
     char hexstring[9];
     if (numChars > 8)
@@ -1064,55 +527,40 @@ guint32 CtStrUtil::guint32_from_hex_chars(const char* hexChars, guint8 numChars)
     }
     strncpy(hexstring, hexChars, numChars);
     hexstring[numChars] = 0;
-    return (guint32)strtoul(hexstring, nullptr, 16);
+    return (uint32_t)strtoul(hexstring, nullptr, 16);
 }
 
-std::vector<int> CtStrUtil::gstring_split_to_int(const gchar* inStr, const gchar* delimiter, gint max_tokens)
+std::vector<int> CtStrUtil::gstring_split_to_int(const char* inStr, const char* delimiter, int max_tokens)
 {
     std::vector<int> retVec;
-    gchar** arrayOfStrings = g_strsplit(inStr, delimiter, max_tokens);
-    for (gchar** ptr = arrayOfStrings; *ptr; ptr++) {
-        int curr_int = gint64_from_gstring(*ptr);
-        retVec.push_back(curr_int);
+    for (const std::string& token : str::split(std::string{inStr}, delimiter)) {
+        if (max_tokens > 0 and static_cast<int>(retVec.size()) >= max_tokens) break;
+        retVec.push_back(static_cast<int>(gint64_from_gstring(token.c_str())));
     }
-    g_strfreev(arrayOfStrings);
     return retVec;
 }
-std::vector<gint64> CtStrUtil::gstring_split_to_int64(const gchar* inStr, const gchar* delimiter, gint max_tokens)
+std::vector<int64_t> CtStrUtil::gstring_split_to_int64(const char* inStr, const char* delimiter, int max_tokens)
 {
-    std::vector<gint64> retVec;
-    gchar** arrayOfStrings = g_strsplit(inStr, delimiter, max_tokens);
-    for (gchar** ptr = arrayOfStrings; *ptr; ptr++) {
-        gint64 curr_int = gint64_from_gstring(*ptr);
-        retVec.push_back(curr_int);
+    std::vector<int64_t> retVec;
+    for (const std::string& token : str::split(std::string{inStr}, delimiter)) {
+        if (max_tokens > 0 and static_cast<int>(retVec.size()) >= max_tokens) break;
+        retVec.push_back(static_cast<int64_t>(gint64_from_gstring(token.c_str())));
     }
-    g_strfreev(arrayOfStrings);
     return retVec;
 }
 
-std::vector<gint64> CtStrUtil::docmodel_version_split(const std::string& text)
+std::vector<int64_t> CtStrUtil::docmodel_version_split(const std::string& text)
 {
-    static const auto re = Glib::Regex::create("(\\d+)\\.(\\d+)\\.(\\d+)[+-]docmodel\\.?(\\d+)");
-    const Glib::ustring searched{text}; // match refers to it
-    Glib::MatchInfo match;
+    static const auto re = CtRegex::create("(\\d+)\\.(\\d+)\\.(\\d+)[+-]docmodel\\.?(\\d+)");
+    const CtString searched{text}; // match refers to it
+    CtMatchInfo match;
     if (not re->match(searched, match)) return {};
-    std::vector<gint64> version;
-    for (int i = 1; i <= 4; ++i) version.push_back(CtStrUtil::gint64_from_gstring(match.fetch(i).c_str()));
+    std::vector<int64_t> version;
+    for (int i = 1; i <= 4; ++i) version.push_back(std::stoll(match.fetch(i)));
     return version;
 }
 
-// returned pointer must be freed with g_strfreev()
-gchar** CtStrUtil::vector_to_array(const std::vector<std::string>& inVec)
-{
-    gchar** array = g_new(gchar*, inVec.size()+1);
-    for (size_t i = 0; i < inVec.size(); ++i) {
-        array[i] = g_strdup(inVec[i].c_str());
-    }
-    array[inVec.size()] = nullptr;
-    return array;
-}
-
-int CtStrUtil::natural_compare(const Glib::ustring& left, const Glib::ustring& right)
+int CtStrUtil::natural_compare(const CtString& left, const CtString& right)
 {
     enum mode_t { STRING, NUMBER } mode = STRING;
     auto l = left.begin();
@@ -1124,7 +572,7 @@ int CtStrUtil::natural_compare(const Glib::ustring& left, const Glib::ustring& r
             while (l != left.end() && r != right.end())
             {
                 auto l_char = *l, r_char = *r;
-                const gint l_digit = g_unichar_digit_value(l_char), r_digit = g_unichar_digit_value(r_char);
+                const int l_digit = CtChar::digit_value(l_char), r_digit = CtChar::digit_value(r_char);
                 if (l_digit != -1 && r_digit != -1)
                 {
                     mode = NUMBER;
@@ -1132,7 +580,7 @@ int CtStrUtil::natural_compare(const Glib::ustring& left, const Glib::ustring& r
                 }
                 if (l_digit != -1) return -1;       // if only the left character is a digit, we have a result
                 if(r_digit != -1) return +1;        // if only the right character is a digit, we have a result
-                const int diff = Glib::ustring(1, l_char).compare(Glib::ustring(1, r_char)); // compute the difference of both characters
+                const int diff = CtString(1, l_char).compare(CtString(1, r_char)); // compute the difference of both characters
                 if (diff != 0) return diff;         // if they differ we have a result
                 // otherwise process the next characters
                 ++l;
@@ -1141,11 +589,11 @@ int CtStrUtil::natural_compare(const Glib::ustring& left, const Glib::ustring& r
         }
         else // mode = NUMBER
         {
-            Glib::ustring l_number;
-            for (; l != left.end() && g_unichar_digit_value(*l) != -1; ++l)
+            CtString l_number;
+            for (; l != left.end() && CtChar::digit_value(*l) != -1; ++l)
                 l_number += *l;
-            Glib::ustring r_number;
-            for (; r != right.end() && g_unichar_digit_value(*r) != -1; ++r)
+            CtString r_number;
+            for (; r != right.end() && CtChar::digit_value(*r) != -1; ++r)
                 r_number += *r;
             // converting number to integer can give INT overflow, so comparing them as strings
             int max_str_len = std::max(l_number.size(), r_number.size());
@@ -1163,9 +611,9 @@ int CtStrUtil::natural_compare(const Glib::ustring& left, const Glib::ustring& r
     return 0;
 }
 
-Glib::ustring CtStrUtil::highlight_words(const Glib::ustring& text,
-                                         std::vector<Glib::ustring> words,
-                                         const Glib::ustring& markup_tag/*= "b"*/)
+CtString CtStrUtil::highlight_words(const CtString& text,
+                                         std::vector<CtString> words,
+                                         const CtString& markup_tag/*= "b"*/)
 {
     if (words.empty()) {
         return str::xml_escape(text);
@@ -1177,10 +625,10 @@ Glib::ustring CtStrUtil::highlight_words(const Glib::ustring& text,
 
     // Build a regular expression of the form "(word1|word2|...)", matching any of the words.
     // The outer parentheses also define a capturing group, which is important (see below).
-    Glib::ustring pattern = "(" + str::join(words, "|") + ")";
-    auto regex = Glib::Regex::create(pattern.c_str(), Glib::RegexCompileFlags::REGEX_CASELESS);
+    CtString pattern = "(" + str::join(words, "|") + ")";
+    auto regex = CtRegex::create(pattern, CtRegex::CASELESS);
 
-    Glib::ustring builder;
+    CtString builder;
     // Regex.split also returns capturing group matches from the "delimiter",
     // and since the entire pattern is a capturing group, the result is all of the text,
     // split into matches and non-matches of words
@@ -1191,35 +639,27 @@ Glib::ustring CtStrUtil::highlight_words(const Glib::ustring& text,
         // partial matches cannot occur here because the parts are already split
         // along pattern boundaries
         if (regex->match(part)) {
-            builder.append("<").append(markup_tag).append(">");
-            builder.append(part_markup);
-            builder.append("</").append(markup_tag).append(">");
+            builder += "<" + markup_tag + ">";
+            builder += part_markup;
+            builder += "</" + markup_tag + ">";
         } else {
-            builder.append(part_markup);
+            builder += part_markup;
         }
     }
 
     return builder;
 }
 
-Glib::ustring CtStrUtil::get_accelerator_label(const std::string& accelerator)
-{
-    guint key;
-    GdkModifierType mod;
-    gtk_accelerator_parse(accelerator.c_str(), &key, &mod);
-    g_autofree gchar* label = gtk_accelerator_get_label(key, mod);
-    return Glib::ustring(label);
-}
-
 std::string CtStrUtil::get_internal_link_from_http_url(std::string link_url)
 {
     if (str::startswith_url(link_url.c_str()))      return "webs " + link_url;
-    else if (str::startswith(link_url, "file://"))  return "file " + Glib::Base64::encode(link_url.substr(7));
+    else if (str::startswith(link_url, "file://"))  return "file " + CtBase64::encode(link_url.substr(7));
     else                                            return "webs http://" + link_url;
 }
 
 std::string CtStrUtil::get_encoding(const char* const pData, const size_t dataLen)
 {
+    auto g_str_has_prefix = [dataLen](const char* p, const char* prefix) { return dataLen >= strlen(prefix) and 0 == memcmp(p, prefix, strlen(prefix)); };
     std::string charset;
     // look at the BOM first if present
     // https://en.wikipedia.org/wiki/Byte_order_mark
@@ -1243,7 +683,7 @@ std::string CtStrUtil::get_encoding(const char* const pData, const size_t dataLe
         }
         uchardet_delete(handle);
     }
-    spdlog::debug("{} -> charset: {}", dataLen, charset);
+    ctlog::debug("{} -> charset: {}", dataLen, charset);
     return charset;
 }
 
@@ -1252,30 +692,27 @@ bool CtStrUtil::is_codeset_not_utf8(const std::string& codeset)
     return not codeset.empty() and codeset != "ASCII" and codeset != "UTF-8";
 }
 
+// Text in one of the encodings that Qt knows. False when it does not know it
+static bool _decode(const std::string& text, const std::string& codeset, CtString& decoded)
+{
+    QStringDecoder decoder{codeset.c_str(), QStringDecoder::Flag::Default};
+    if (not decoder.isValid()) return false;
+    decoded = QString{decoder.decode(QByteArrayView{text.data(), static_cast<qsizetype>(text.size())})};
+    return true;
+}
+
 void CtStrUtil::convert_if_not_utf8(std::string& inOutText, const bool sanitise)
 {
     const std::string codeset = CtStrUtil::get_encoding(inOutText.c_str(), inOutText.size());
     if (CtStrUtil::is_codeset_not_utf8(codeset)) {
-        gsize bytes_read, bytes_written;
-        g_autofree gchar* pConverted = g_convert_with_fallback(
-            inOutText.c_str(), inOutText.size(), "UTF-8", codeset.c_str(), "?"/*fallback*/,
-            &bytes_read, &bytes_written, NULL);
-        if (pConverted) {
-            // ok converted
-            if (g_str_has_prefix(pConverted, "\xEF\xBB\xBF")) {
-                // remove UTF-8 BOM
-                inOutText = std::string{pConverted+3, bytes_written-3};
-            }
-            else {
-                inOutText = std::string{pConverted, bytes_written};
-            }
-        }
-        else {
-            spdlog::debug("!! {} pConverted", __FUNCTION__);
+        CtString decoded;
+        if (not _decode(inOutText, codeset, decoded)) {
+            ctlog::debug("!! {} unknown encoding {}", __FUNCTION__, codeset);
             return;
         }
+        inOutText = decoded.raw();
     }
-    else if (Glib::str_has_prefix(inOutText, "\xEF\xBB\xBF")) {
+    if (str::startswith(inOutText, "\xEF\xBB\xBF")) {
         // remove UTF-8 BOM
         inOutText = inOutText.substr(3);
     }
@@ -1284,197 +721,119 @@ void CtStrUtil::convert_if_not_utf8(std::string& inOutText, const bool sanitise)
     }
 }
 
-static bool _g_file_load_into_source_buffer(GFile* pGFile, GtkSourceBuffer* pGtkSourceBuffer)
+bool CtStrUtil::string_any_encoding_to_utf8(const std::string& text, CtString& utf8_text)
 {
-    GtkSourceFile* pGtkSourceFile = gtk_source_file_new();
-    gtk_source_file_set_location(pGtkSourceFile, pGFile);
-    GtkSourceFileLoader* pGtkSourceFileLoader = gtk_source_file_loader_new(pGtkSourceBuffer, pGtkSourceFile);
-    int operationStatus{0};
-    auto f_GAsyncReadyCallback = [](GObject* pSourceObject, GAsyncResult* pRes, gpointer user_data){
-        g_autoptr(GError) pError{nullptr};
-        const bool retVal = gtk_source_file_loader_load_finish((GtkSourceFileLoader*)pSourceObject,
-                                                               pRes,
-                                                               &pError);
-        if (not retVal and pError) {
-            spdlog::warn("!! {} {}", __FUNCTION__, pError->message);
-        }
-        int* pOperationStatus = (int*)user_data;
-        *pOperationStatus = retVal ? 1 : -1;
-    };
-    gtk_source_file_loader_load_async(pGtkSourceFileLoader,
-                                      G_PRIORITY_HIGH,
-                                      NULL/*cancellable*/,
-                                      NULL/*progress_callback*/,
-                                      NULL/*progress_callback_data*/,
-                                      NULL/*progress_callback_notify*/,
-                                      f_GAsyncReadyCallback,
-                                      &operationStatus/*user_data*/);
-    while (0 == operationStatus) {
-        g_usleep(10000); // wait 10 msec
-        while (gtk_events_pending()) gtk_main_iteration();
+    const std::string codeset = CtStrUtil::get_encoding(text.data(), text.size());
+    if (not CtStrUtil::is_codeset_not_utf8(codeset) or not _decode(text, codeset, utf8_text)) {
+        if (not _decode(text, "UTF-8", utf8_text)) return false;
     }
-    g_object_unref(pGtkSourceFileLoader);
-    g_object_unref(pGtkSourceFile);
-    return operationStatus > 0;
+    if (0xFEFF == utf8_text[0]) utf8_text = utf8_text.substr(1); // BOM
+    utf8_text.QString::replace("\r\n", "\n").replace('\r', '\n');
+    if (utf8_text.endsWith('\n')) utf8_text.chop(1); // the end of the last line does not begin another one
+    return true;
 }
 
-bool CtStrUtil::file_any_encoding_load_into_source_buffer(const std::string& filepath, GtkSourceBuffer* pGtkSourceBuffer)
+bool CtStrUtil::file_any_encoding_to_utf8(const std::string& filepath, CtString& utf8_text)
 {
-    GFile* pGFile = g_file_new_for_path(filepath.c_str());
-    const bool retVal = _g_file_load_into_source_buffer(pGFile, pGtkSourceBuffer);
-    g_object_unref(pGFile);
-    return retVal;
-}
-
-bool CtStrUtil::string_any_encoding_load_into_source_buffer(const char* pChar, GtkSourceBuffer* pGtkSourceBuffer)
-{
-    GFileIOStream* pGFileIOStream{NULL};
-    GFile* pGFile = g_file_new_tmp(NULL/*tmpl*/, &pGFileIOStream, NULL/*GError***/);
-    if (not pGFile or not pGFileIOStream or not g_output_stream_write_all(
-            g_io_stream_get_output_stream(G_IO_STREAM(pGFileIOStream)),
-            pChar,
-            strlen(pChar),
-            NULL/*bytes_written*/,
-            NULL/*cancellable*/,
-            NULL/*GError***/))
-    {
+    try {
+        return CtStrUtil::string_any_encoding_to_utf8(fs::file_get_contents(filepath), utf8_text);
+    }
+    catch (const CtError& error) {
+        ctlog::warn("!! {} {}", __FUNCTION__, error.what());
         return false;
     }
-    const bool retVal = _g_file_load_into_source_buffer(pGFile, pGtkSourceBuffer);
-    g_object_unref(pGFileIOStream);
-    g_object_unref(pGFile);
-    return retVal;
 }
 
-bool CtStrUtil::string_any_encoding_to_utf8(const char* pChar, Glib::ustring& utf8_text)
+// "DejaVu Sans Bold 11.5": the size is the last word, when it is a number
+static bool _split_font(const CtString& fontStr, CtString& family, double& size)
 {
-    GtkSourceBuffer* pGtkSourceBuffer = gtk_source_buffer_new(NULL);
-    if (CtStrUtil::string_any_encoding_load_into_source_buffer(pChar, pGtkSourceBuffer)) {
-        auto pGtkTextBuffer = GTK_TEXT_BUFFER(pGtkSourceBuffer);
-        GtkTextIter start, end;
-        gtk_text_buffer_get_start_iter(pGtkTextBuffer, &start);
-        gtk_text_buffer_get_end_iter(pGtkTextBuffer, &end);
-        g_autofree gchar* pText = gtk_text_buffer_get_text(pGtkTextBuffer, &start, &end, false/*include_hidden_chars*/);
-        if (pText) {
-            utf8_text = pText;
-            return true;
-        }
-    }
-    return false;
+    const QString trimmed = fontStr.trimmed();
+    const qsizetype space = trimmed.lastIndexOf(' ');
+    bool ok{false};
+    const double value = trimmed.mid(space + 1).remove("px").toDouble(&ok);
+    family = ok ? trimmed.left(std::max<qsizetype>(space, 0)).trimmed() : trimmed;
+    size = ok ? value : 0;
+    return ok;
 }
 
-bool CtStrUtil::file_any_encoding_to_utf8(const std::string& filepath, Glib::ustring& utf8_text)
+CtString CtFontUtil::get_font_family(const CtString& fontStr)
 {
-    GtkSourceBuffer* pGtkSourceBuffer = gtk_source_buffer_new(NULL);
-    if (CtStrUtil::file_any_encoding_load_into_source_buffer(filepath, pGtkSourceBuffer)) {
-        auto pGtkTextBuffer = GTK_TEXT_BUFFER(pGtkSourceBuffer);
-        GtkTextIter start, end;
-        gtk_text_buffer_get_start_iter(pGtkTextBuffer, &start);
-        gtk_text_buffer_get_end_iter(pGtkTextBuffer, &end);
-        g_autofree gchar* pText = gtk_text_buffer_get_text(pGtkTextBuffer, &start, &end, false/*include_hidden_chars*/);
-        if (pText) {
-            if (g_str_has_prefix(pText, "\xEF\xBB\xBF")) {
-                // remove UTF-8 BOM
-                utf8_text = pText+3;
-            }
-            else {
-                utf8_text = pText;
-            }
-            return true;
-        }
-    }
-    return false;
+    CtString family;
+    double size;
+    (void)_split_font(fontStr, family, size);
+    return family;
 }
 
-Glib::ustring CtFontUtil::get_font_family(const Glib::ustring& fontStr)
+int CtFontUtil::get_font_size(const CtString& fontStr)
 {
-    try {
-        std::vector<Glib::ustring> fontStr_splitted = str::split(fontStr, " ");
-        fontStr_splitted.pop_back();
-        Glib::ustring retVal = str::join(fontStr_splitted, CtConst::CHAR_SPACE);
-        return retVal;
-    }
-    catch (...) {
-        spdlog::warn("{} {}", __FUNCTION__, fontStr.raw());
-    }
-    return Pango::FontDescription(fontStr).get_family();
+    return static_cast<int>(get_font_size_d(fontStr));
 }
 
-int CtFontUtil::get_font_size(const Glib::ustring& fontStr)
-{
-    try {
-        const std::vector<Glib::ustring> fontStr_splitted = str::split(fontStr, " ");
-        const int retVal = std::stoi(fontStr_splitted.back());
-        return retVal;
-    }
-    catch (...) {
-        spdlog::warn("{} {}", __FUNCTION__, fontStr.raw());
-    }
-    return Pango::FontDescription(fontStr).get_size()/Pango::SCALE;
-}
-
-Glib::ustring CtFontUtil::get_font_str(const Glib::ustring& fontFamily, const int fontSize)
+CtString CtFontUtil::get_font_str(const CtString& fontFamily, const int fontSize)
 {
     return fontFamily + CtConst::CHAR_SPACE + std::to_string(fontSize);
 }
 
-double CtFontUtil::get_font_size_d(const Glib::ustring& fontStr)
+double CtFontUtil::get_font_size_d(const CtString& fontStr)
 {
-    // Pango stores size in 1/PANGO_SCALE pt. Read directly to preserve
-    // fractional precision (avoids the integer truncation in get_font_size).
-    return (double)Pango::FontDescription(fontStr).get_size() / (double)Pango::SCALE;
+    CtString family;
+    double size;
+    if (not _split_font(fontStr, family, size)) {
+        ctlog::warn("{} {}", __FUNCTION__, fontStr.raw());
+    }
+    return size;
 }
 
-Glib::ustring CtFontUtil::get_font_str(const Glib::ustring& fontFamily, const double fontSize)
+CtString CtFontUtil::get_font_str(const CtString& fontFamily, const double fontSize)
 {
     // If size is whole, emit as integer for backward-compatible config files.
     // Otherwise emit one decimal — Pango parses "Family 11.5" natively.
     if (std::abs(fontSize - std::round(fontSize)) < 0.001) {
         return fontFamily + CtConst::CHAR_SPACE + std::to_string((int)std::round(fontSize));
     }
-    // fmt::format uses '.' as decimal separator regardless of LC_NUMERIC,
+    // ct_format uses '.' as decimal separator regardless of LC_NUMERIC,
     // unlike snprintf("%.1f"). Pango font-description parsing requires '.'
     // (e.g. "Sans 11,5" gets parsed as size 5 in a comma-decimal locale),
     // so use fmt to stay locale-independent.
-    return fontFamily + CtConst::CHAR_SPACE + fmt::format("{:.1f}", fontSize);
+    return fontFamily + CtConst::CHAR_SPACE + ct_format("{:.1f}", fontSize);
 }
 
-void CtRgbUtil::set_rgb24str_from_rgb24int(guint32 rgb24Int, char* rgb24StrOut)
+void CtRgbUtil::set_rgb24str_from_rgb24int(uint32_t rgb24Int, char* rgb24StrOut)
 {
-    guint8 r = (rgb24Int >> 16) & 0xff;
-    guint8 g = (rgb24Int >> 8) & 0xff;
-    guint8 b = rgb24Int & 0xff;
+    uint8_t r = (rgb24Int >> 16) & 0xff;
+    uint8_t g = (rgb24Int >> 8) & 0xff;
+    uint8_t b = rgb24Int & 0xff;
     sprintf(rgb24StrOut, "#%.2x%.2x%.2x", r, g, b);
 }
 
-guint32 CtRgbUtil::get_rgb24int_from_rgb24str(const char* rgb24Str)
+uint32_t CtRgbUtil::get_rgb24int_from_rgb24str(const char* rgb24Str)
 {
-    const char* scanStart = g_str_has_prefix(rgb24Str, "#") ? rgb24Str + 1 : rgb24Str;
-    guint32 r = CtStrUtil::guint32_from_hex_chars(scanStart, 2);
-    guint32 g = CtStrUtil::guint32_from_hex_chars(scanStart+2, 2);
-    guint32 b = CtStrUtil::guint32_from_hex_chars(scanStart+4, 2);
+    const char* scanStart = '#' == rgb24Str[0] ? rgb24Str + 1 : rgb24Str;
+    uint32_t r = CtStrUtil::guint32_from_hex_chars(scanStart, 2);
+    uint32_t g = CtStrUtil::guint32_from_hex_chars(scanStart+2, 2);
+    uint32_t b = CtStrUtil::guint32_from_hex_chars(scanStart+4, 2);
     return (r << 16 | g << 8 | b);
 }
 
 char* CtRgbUtil::set_rgb24str_from_str_any(const char* rgbStrAny, char* rgb24StrOut)
 {
-    if (g_str_has_prefix(rgbStrAny, "rgb")) {
-        Gdk::RGBA rgba{rgbStrAny};
-        guint16 r = rgba.get_red_u();
-        guint16 g = rgba.get_green_u();
-        guint16 b = rgba.get_blue_u();
+    if (0 == strncmp(rgbStrAny, "rgb", 3)) {
+        const CtColor rgba{CtString{rgbStrAny}};
+        uint16_t r = rgba.get_red_u();
+        uint16_t g = rgba.get_green_u();
+        uint16_t b = rgba.get_blue_u();
         r >>= 8;
         g >>= 8;
         b >>= 8;
         sprintf(rgb24StrOut, "#%.2x%.2x%.2x", r, g, b);
         return rgb24StrOut;
     }
-    const char* scanStart = g_str_has_prefix(rgbStrAny, "#") ? rgbStrAny + 1 : rgbStrAny;
+    const char* scanStart = '#' == rgbStrAny[0] ? rgbStrAny + 1 : rgbStrAny;
     switch (strlen(scanStart)) {
         case 12: {
-            guint16 r = (guint16)CtStrUtil::guint32_from_hex_chars(scanStart, 4);
-            guint16 g = (guint16)CtStrUtil::guint32_from_hex_chars(scanStart+4, 4);
-            guint16 b = (guint16)CtStrUtil::guint32_from_hex_chars(scanStart+8, 4);
+            uint16_t r = (uint16_t)CtStrUtil::guint32_from_hex_chars(scanStart, 4);
+            uint16_t g = (uint16_t)CtStrUtil::guint32_from_hex_chars(scanStart+4, 4);
+            uint16_t b = (uint16_t)CtStrUtil::guint32_from_hex_chars(scanStart+8, 4);
             r >>= 8;
             g >>= 8;
             b >>= 8;
@@ -1487,25 +846,26 @@ char* CtRgbUtil::set_rgb24str_from_str_any(const char* rgbStrAny, char* rgb24Str
             sprintf(rgb24StrOut, "#%c%c%c%c%c%c", scanStart[0], scanStart[0], scanStart[1], scanStart[1], scanStart[2], scanStart[2]);
         } break;
         default:
-            spdlog::error("!! set_rgb24str_from_str_any {}", rgbStrAny);
+            ctlog::error("!! set_rgb24str_from_str_any {}", rgbStrAny);
             sprintf(rgb24StrOut, "#");
     }
     return rgb24StrOut;
 }
 
 
-Glib::ustring CtRgbUtil::rgb_to_no_white(Glib::ustring in_rgb)
+CtString CtRgbUtil::rgb_to_no_white(CtString in_rgb)
 {
     char out_rgb[16] = {};
-    const char* scanStart = in_rgb[0] == '#' ? in_rgb.c_str() + 1 : in_rgb.c_str();
+    const std::string in_str = in_rgb;
+    const char* scanStart = '#' == in_str[0] ? in_str.c_str() + 1 : in_str.c_str();
     if (strlen(scanStart) == 12)
     {
-        guint32 r = CtStrUtil::guint32_from_hex_chars(scanStart, 4);
-        guint32 g = CtStrUtil::guint32_from_hex_chars(scanStart+4, 4);
-        guint32 b = CtStrUtil::guint32_from_hex_chars(scanStart+8, 4);
+        uint32_t r = CtStrUtil::guint32_from_hex_chars(scanStart, 4);
+        uint32_t g = CtStrUtil::guint32_from_hex_chars(scanStart+4, 4);
+        uint32_t b = CtStrUtil::guint32_from_hex_chars(scanStart+8, 4);
         // r+g+b black is 0
         // r+g+b white is 3*65535
-        guint32 max_48 = 65535;
+        uint32_t max_48 = 65535;
         if (r+g+b > 2.2 * max_48)
         {
             r = max_48 - r;
@@ -1517,13 +877,13 @@ Glib::ustring CtRgbUtil::rgb_to_no_white(Glib::ustring in_rgb)
     }
     else
     {
-        guint32 rgb24Int = get_rgb24int_from_str_any(scanStart);
-        guint32 r = (rgb24Int >> 16) & 0xff;
-        guint32 g = (rgb24Int >> 8) & 0xff;
-        guint32 b = rgb24Int & 0xff;
+        uint32_t rgb24Int = get_rgb24int_from_str_any(scanStart);
+        uint32_t r = (rgb24Int >> 16) & 0xff;
+        uint32_t g = (rgb24Int >> 8) & 0xff;
+        uint32_t b = rgb24Int & 0xff;
         // r+g+b black is 0
         // r+g+b white is 3*255
-        guint32 max_24 = 255;
+        uint32_t max_24 = 255;
         if (r+g+b > 2.2*max_24)
         {
             r = max_24 - r;
@@ -1544,28 +904,28 @@ std::string CtRgbUtil::get_rgb24str_from_str_any(const std::string& rgbStrAny)
 }
 
 
-guint32 CtRgbUtil::get_rgb24int_from_str_any(const char* rgbStrAny)
+uint32_t CtRgbUtil::get_rgb24int_from_str_any(const char* rgbStrAny)
 {
     char rgb24Str[8];
     set_rgb24str_from_str_any(rgbStrAny, rgb24Str);
     return get_rgb24int_from_rgb24str(rgb24Str);
 }
 
-std::string CtRgbUtil::rgb_to_string_48(const Gdk::RGBA& color)
+std::string CtRgbUtil::rgb_to_string_48(const CtColor& color)
 {
     char rgbStrOut[14];
     snprintf(rgbStrOut, sizeof(rgbStrOut), "#%.4x%.4x%.4x", color.get_red_u(), color.get_green_u(), color.get_blue_u());
     return rgbStrOut;
 }
 
-std::string CtRgbUtil::rgb_to_string_24(const Gdk::RGBA& color)
+std::string CtRgbUtil::rgb_to_string_24(const CtColor& color)
 {
     char rgb24StrOut[16];
     set_rgb24str_from_str_any(CtRgbUtil::rgb_to_string_48(color).c_str(), rgb24StrOut);
     return rgb24StrOut;
 }
 
-double CtRgbUtil::get_relative_luminance(const Gdk::RGBA& rgba)
+double CtRgbUtil::get_relative_luminance(const CtColor& rgba)
 {
     auto sRGBtoLin = [](double colorChannel) {
         if (colorChannel <= 0.04045) return colorChannel / 12.92;
@@ -1576,7 +936,7 @@ double CtRgbUtil::get_relative_luminance(const Gdk::RGBA& rgba)
            0.0722 * sRGBtoLin(rgba.get_blue());
 }
 
-double CtRgbUtil::get_contrast_ratio(const Gdk::RGBA& c1, const Gdk::RGBA& c2)
+double CtRgbUtil::get_contrast_ratio(const CtColor& c1, const CtColor& c2)
 {
     double l1 = get_relative_luminance(c1);
     double l2 = get_relative_luminance(c2);
@@ -1584,7 +944,7 @@ double CtRgbUtil::get_contrast_ratio(const Gdk::RGBA& c1, const Gdk::RGBA& c2)
     return (l1 + 0.05) / (l2 + 0.05);
 }
 
-Gdk::RGBA CtRgbUtil::ensure_contrast(const Gdk::RGBA& fg, const Gdk::RGBA& bg, double min_contrast)
+CtColor CtRgbUtil::ensure_contrast(const CtColor& fg, const CtColor& bg, double min_contrast)
 {
     if (get_contrast_ratio(fg, bg) >= min_contrast) {
         return fg;
@@ -1613,7 +973,7 @@ Gdk::RGBA CtRgbUtil::ensure_contrast(const Gdk::RGBA& fg, const Gdk::RGBA& bg, d
     double bg_lum = get_relative_luminance(bg);
     bool bg_is_light = (bg_lum > 0.5);
 
-    auto hsl2rgb = [](double h, double s, double l, double a) -> Gdk::RGBA {
+    auto hsl2rgb = [](double h, double s, double l, double a) -> CtColor {
         auto hue2rgb = [](double p, double q, double t) {
             if (t < 0.0) t += 1.0;
             if (t > 1.0) t -= 1.0;
@@ -1623,7 +983,7 @@ Gdk::RGBA CtRgbUtil::ensure_contrast(const Gdk::RGBA& fg, const Gdk::RGBA& bg, d
             return p;
         };
 
-        Gdk::RGBA out;
+        CtColor out;
         if (s == 0.0) {
             out.set_rgba(l, l, l, a);
         } else {
@@ -1637,7 +997,7 @@ Gdk::RGBA CtRgbUtil::ensure_contrast(const Gdk::RGBA& fg, const Gdk::RGBA& bg, d
         return out;
     };
 
-    Gdk::RGBA adjusted = fg;
+    CtColor adjusted = fg;
     if (bg_is_light) {
         for (double target_l = std::min(l, 0.45); target_l >= 0.05; target_l -= 0.05) {
             adjusted = hsl2rgb(h, s, target_l, fg.get_alpha());
@@ -1671,41 +1031,54 @@ bool str::endswith(const std::string& str, const std::string& ending)
     return false;
 }
 
-int str::indexOf(const Glib::ustring& str, const Glib::ustring& lookup_str)
+int str::indexOf(const CtString& str, const CtString& lookup_str)
 {
     size_t index = str.find(lookup_str);
-    return index != std::string::npos ? static_cast<int>(index) : -1;
+    return index != CtString::npos ? static_cast<int>(index) : -1;
 }
 
-int str::indexOf(const Glib::ustring& str, const gunichar& uc)
+int str::indexOf(const CtString& str, const char32_t uc)
 {
-    size_t index = str.find(Glib::ustring(1, uc));
-    return index != std::string::npos ? static_cast<int>(index) : -1;
+    size_t index = str.find(uc);
+    return index != CtString::npos ? static_cast<int>(index) : -1;
 }
 
-std::string str::xml_escape(const Glib::ustring& text)
+std::string str::xml_escape(const CtString& text)
 {
-    Glib::ustring buffer;
-    buffer.reserve(text.size());
-    for (auto ch = text.begin(); ch != text.end(); ++ch)
-    {
-        switch(*ch) {
-            case '&':  buffer.append("&amp;");       break;
-            case '\"': buffer.append("&quot;");      break;
-            case '\'': buffer.append("&#39;");       break;
-            case '<':  buffer.append("&lt;");        break;
-            case '>':  buffer.append("&gt;");        break;
-            default:   buffer.append(1, *ch);        break;
+    std::string buffer;
+    for (const char ch : text.raw()) {
+        switch (ch) {
+            case '&':  buffer += "&amp;";  break;
+            case '\"': buffer += "&quot;"; break;
+            case '\'': buffer += "&#39;";  break;
+            case '<':  buffer += "&lt;";   break;
+            case '>':  buffer += "&gt;";   break;
+            default:   buffer += ch;       break;
         }
     }
-    return buffer.raw();
+    return buffer;
 }
 
-Glib::ustring str::sanitize_bad_symbols(const Glib::ustring& xml_content)
+CtString str::sanitize_bad_symbols(const CtString& xml_content)
 {
     // remove everything forbidden by XML 1.0 specifications
-    static Glib::RefPtr<Glib::Regex> re_pattern = Glib::Regex::create("[^\x09\x0A\x0D\x20-\xFF\x85\xA0-\uD7FF\uE000-\uFDCF\uFDE0-\uFFFD]");
-    return re_pattern->replace(xml_content, 0/*start_position*/, "", static_cast<Glib::RegexMatchFlags>(0u));
+    QString ret;
+    ret.reserve(static_cast<qsizetype>(xml_content.size()));
+    const QChar* const p = xml_content.constData();
+    for (size_t i = 0; i < xml_content.size(); ++i) {
+        const char16_t c = p[i].unicode();
+        if (p[i].isHighSurrogate()) {
+            if (i + 1 < xml_content.size() and p[i + 1].isLowSurrogate()) {
+                ret.append(p[i]).append(p[i + 1]);
+                ++i;
+            }
+        }
+        else if (0x09 == c or 0x0A == c or 0x0D == c or
+                 (c >= 0x20 and not p[i].isLowSurrogate() and not (c >= 0xFDD0 and c <= 0xFDDF) and c < 0xFFFE)) {
+            ret.append(p[i]);
+        }
+    }
+    return ret;
 }
 
 struct DiacrToAscii {
@@ -1713,9 +1086,9 @@ struct DiacrToAscii {
      : replacement{replacement_}
      , pattern{pattern_}
     {}
-    Glib::ustring replacement;
-    Glib::ustring pattern;
-    Glib::RefPtr<Glib::Regex> pRegExp;
+    CtString replacement;
+    CtString pattern;
+    CtRegexPtr pRegExp;
 };
 static std::list<DiacrToAscii> list_DiacrToAscii{
     {"a", "[àáâãäåāăąạ]"},
@@ -1764,95 +1137,54 @@ static std::list<DiacrToAscii> list_DiacrToAscii{
 static bool list_DiacrToAscii_initialised{false};
 
 // https://docs.oracle.com/cd/E29584_01/webhelp/mdex_basicDev/src/rbdv_chars_mapping.html
-Glib::ustring str::diacritical_to_ascii(const Glib::ustring& in_text)
+CtString str::diacritical_to_ascii(const CtString& in_text)
 {
-    const Glib::RegexMatchFlags re_flags{static_cast<Glib::RegexMatchFlags>(0u)};
-    Glib::ustring tmp_str{in_text};
+    CtString tmp_str{in_text};
     if (not list_DiacrToAscii_initialised) {
         list_DiacrToAscii_initialised = true;
         for (DiacrToAscii& curr_DiacrToAscii : list_DiacrToAscii) {
-            curr_DiacrToAscii.pRegExp = Glib::Regex::create(curr_DiacrToAscii.pattern);
+            curr_DiacrToAscii.pRegExp = CtRegex::create(curr_DiacrToAscii.pattern);
         }
     }
     for (DiacrToAscii& curr_DiacrToAscii : list_DiacrToAscii) {
-        if (curr_DiacrToAscii.pRegExp->match(tmp_str, re_flags)) {
-            tmp_str = curr_DiacrToAscii.pRegExp->replace(tmp_str, 0/*start_position*/, curr_DiacrToAscii.replacement, re_flags);
+        if (curr_DiacrToAscii.pRegExp->match(tmp_str)) {
+            tmp_str = curr_DiacrToAscii.pRegExp->replace(tmp_str, curr_DiacrToAscii.replacement);
         }
     }
     return tmp_str;
 }
 
-Glib::ustring str::re_escape(const Glib::ustring& text)
+CtString str::re_escape(const CtString& text)
 {
-    return Glib::Regex::escape_string(text);
+    return CtRegex::escape_string(text);
 }
 
-Glib::ustring str::time_format(const std::string& format, const time_t& time)
+CtString str::time_format(const std::string& format, const time_t& time)
 {
     std::tm* localtime = std::localtime(&time);
     if (not localtime) return "";
-    char buffer[100];
+    char buffer[256];
     size_t len = strftime(buffer, sizeof(buffer), format.c_str(), localtime);
     if (len == 0)
         len = strftime(buffer, sizeof(buffer), CtConst::TIMESTAMP_FORMAT_DEFAULT, localtime);
-
     if (len == 0) return "";
-    if (g_utf8_validate(buffer, len, NULL)) return buffer;
-
-    g_autofree gchar* date = g_locale_to_utf8(buffer, len, NULL, NULL, NULL);
-    if (date) return date;
-
-    const std::string codeset = CtStrUtil::get_encoding(buffer, len);
-    std::string converted{buffer, len};
-    CtStrUtil::convert_if_not_utf8(converted, true/*sanitise*/);
-    return converted;
+    QStringDecoder from_utf8{QStringDecoder::Utf8};
+    const QString text = from_utf8.decode(QByteArrayView{buffer, static_cast<qsizetype>(len)});
+    return from_utf8.hasError() ? QString::fromLocal8Bit(buffer, static_cast<qsizetype>(len)) : text;
 }
 
-int str::symb_pos_to_byte_pos(const Glib::ustring& text, int symb_pos)
+CtString str::swapcase(const CtString& text)
 {
-    gchar* pointer = g_utf8_offset_to_pointer(text.data(), symb_pos);
-    return (int)(pointer - text.data());
-}
-
-int str::byte_pos_to_symb_pos(const Glib::ustring& text, int byte_pos)
-{
-    return (int)g_utf8_pointer_to_offset(text.data(), text.data() + byte_pos);
-}
-
-Glib::ustring str::swapcase(const Glib::ustring& text)
-{
-    Glib::ustring ret_text;
-    for (size_t index = 0; index < text.size(); ++index)
-    {
-        // takes every symbol and tries to figure out if it's uppercase or not
-        // to change the case
-        Glib::ustring test_text(text, index, 1);
-        if (test_text == test_text.uppercase())
-            test_text = test_text.lowercase();
-        else
-            test_text = test_text.uppercase();
-        ret_text += test_text;
+    QString ret_text;
+    for (const char32_t c : text.toUcs4()) {
+        const QString symbol = QString::fromUcs4(&c, 1);
+        const QString upper = symbol.toUpper();
+        ret_text += symbol == upper ? symbol.toLower() : upper;
     }
     return ret_text;
 }
 
-Glib::ustring str::replace_xml_body(const Glib::ustring& xml_content, const std::string& replacement_text)
+CtString str::repeat(const CtString& input, int num)
 {
-    const auto xmlregex = "(.*?<cherrytree>.*?<node.*?>).*(</node>.*?</cherrytree>.*?)";
-    static Glib::RefPtr<Glib::Regex> re_pattern = Glib::Regex::create(xmlregex, Glib::REGEX_DOTALL);
-    return re_pattern->replace(xml_content, 0/*start_position*/, "\\1" + replacement_text + "\\2", static_cast<Glib::RegexMatchFlags>(0u));
+    return num <= 0 ? CtString{} : CtString{input.repeated(num)};
 }
-
-Glib::ustring str::repeat(const Glib::ustring& input, int num)
-{
-    Glib::ustring ret;
-    if (num <= 0) return ret;
-    ret.reserve(input.size() * num);
-    while (num--)
-        ret += input;
-    return ret;
-}
-
-
-
-

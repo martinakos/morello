@@ -25,7 +25,6 @@
 #include "ct_const.h"
 #include "ct_misc_utils.h"
 #include <type_traits>
-#include <libxml++/libxml++.h>
 #include <libxml2/libxml/parser.h>
 #include "ct_image.h"
 #include "ct_codebox.h"
@@ -46,17 +45,17 @@
 #define CT_SOURCE_BUFFER_END_NOT_UNDOABLE(buf)   gtk_source_buffer_end_not_undoable_action(buf)
 #endif
 
-bool CtStorageXml::populate_treestore(const fs::path& file_path, Glib::ustring& error)
+bool CtStorageXml::populate_treestore(const fs::path& file_path, CtString& error)
 {
     try {
         // open file
-        std::unique_ptr<xmlpp::DomParser> parser = CtStorageXml::get_parser(file_path);
+        std::unique_ptr<CtXmlParser> parser = CtStorageXml::get_parser(file_path);
 
         CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
 
         // load bookmarks
-        for (xmlpp::Node* xml_node : parser->get_document()->get_root_node()->get_children("bookmarks")) {
-            Glib::ustring bookmarks_csv = static_cast<xmlpp::Element*>(xml_node)->get_attribute_value("list");
+        for (CtXmlNode* xml_node : parser->get_document()->get_root_node()->get_children("bookmarks")) {
+            CtString bookmarks_csv = static_cast<CtXmlElement*>(xml_node)->get_attribute_value("list");
             for (const auto nodeId : CtStrUtil::gstring_split_to_int64(bookmarks_csv.c_str(), ",")) {
                 if (not _isDryRun) {
                     ct_tree_store.bookmarks_add(nodeId);
@@ -67,11 +66,11 @@ bool CtStorageXml::populate_treestore(const fs::path& file_path, Glib::ustring& 
         // load node tree
         std::list<CtTreeIter> nodes_with_duplicated_id;
         std::list<CtTreeIter> nodes_shared_non_master;
-        std::function<void(xmlpp::Element*, const gint64, Gtk::TreeModel::iterator)> f_nodes_from_xml;
-        f_nodes_from_xml = [&](xmlpp::Element* xml_element, const gint64 sequence, Gtk::TreeModel::iterator parent_iter) {
+        std::function<void(CtXmlElement*, const int64_t, CtTreeRowIter)> f_nodes_from_xml;
+        f_nodes_from_xml = [&](CtXmlElement* xml_element, const int64_t sequence, CtTreeRowIter parent_iter) {
             bool has_duplicated_id{false};
             bool is_shared_non_master{false};
-            Gtk::TreeModel::iterator new_iter = CtStorageXmlHelper{_pCtMainWin}.node_from_xml(
+            CtTreeRowIter new_iter = CtStorageXmlHelper{_pCtMainWin}.node_from_xml(
                 xml_element,
                 sequence,
                 parent_iter,
@@ -88,14 +87,14 @@ bool CtStorageXml::populate_treestore(const fs::path& file_path, Glib::ustring& 
             if (is_shared_non_master and not _isDryRun) {
                 nodes_shared_non_master.push_back(ct_tree_store.to_ct_tree_iter(new_iter));
             }
-            gint64 child_sequence{0};
-            for (xmlpp::Node* xml_node : xml_element->get_children("node")) {
-                f_nodes_from_xml(static_cast<xmlpp::Element*>(xml_node), ++child_sequence, new_iter);
+            int64_t child_sequence{0};
+            for (CtXmlNode* xml_node : xml_element->get_children("node")) {
+                f_nodes_from_xml(static_cast<CtXmlElement*>(xml_node), ++child_sequence, new_iter);
             }
         };
-        gint64 sequence{0};
-        for (xmlpp::Node* xml_node : parser->get_document()->get_root_node()->get_children("node")) {
-            f_nodes_from_xml(static_cast<xmlpp::Element*>(xml_node), ++sequence, Gtk::TreeModel::iterator{});
+        int64_t sequence{0};
+        for (CtXmlNode* xml_node : parser->get_document()->get_root_node()->get_children("node")) {
+            f_nodes_from_xml(static_cast<CtXmlElement*>(xml_node), ++sequence, CtTreeRowIter{});
         }
         // fix duplicated ids by allocating new ids
         // new ids can be allocated only after the whole tree is parsed
@@ -119,9 +118,9 @@ bool CtStorageXml::populate_treestore(const fs::path& file_path, Glib::ustring& 
 
 bool CtStorageXml::save_treestore(const fs::path& file_path,
                                   const CtStorageSyncPending&,
-                                  Glib::ustring& error,
+                                  CtString& error,
                                   const CtExporting export_type,
-                                  const std::map<gint64, gint64>* pExpoMasterReassign/*= nullptr*/,
+                                  const std::map<int64_t, int64_t>* pExpoMasterReassign/*= nullptr*/,
                                   const int start_offset/*= 0*/,
                                   const int end_offset/*=-1*/)
 {
@@ -130,7 +129,7 @@ bool CtStorageXml::save_treestore(const fs::path& file_path,
     // refuse instead. The UI unlocks and confirms before ever getting here.
     {
         CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-        for (const gint64 nodeId : areas.area_ids()) {
+        for (const int64_t nodeId : areas.area_ids()) {
             if (not areas.is_unlocked(nodeId)) {
                 error = _("This format cannot store password protected areas. Unlock them first.");
                 return false;
@@ -138,7 +137,7 @@ bool CtStorageXml::save_treestore(const fs::path& file_path,
         }
     }
     try {
-        xmlpp::Document xml_doc;
+        CtXmlDocument xml_doc;
         xml_doc.create_root_node(CtConst::APP_NAME);
 
         if ( CtExporting::NONESAVE == export_type or
@@ -146,7 +145,7 @@ bool CtStorageXml::save_treestore(const fs::path& file_path,
              CtExporting::ALL_TREE == export_type )
         {
             // save bookmarks
-            xmlpp::Element* p_bookmarks_node = xml_doc.get_root_node()->add_child("bookmarks");
+            CtXmlElement* p_bookmarks_node = xml_doc.get_root_node()->add_child("bookmarks");
             p_bookmarks_node->set_attribute("list", str::join_numbers(_pCtMainWin->get_tree_store().bookmarks_get(), ","));
 
             // the timeline is written by CtTimelineStorage (separate file)
@@ -194,18 +193,18 @@ bool CtStorageXml::save_treestore(const fs::path& file_path,
     }
 }
 
-void CtStorageXml::import_nodes(const fs::path& filepath, const Gtk::TreeModel::iterator& parent_iter)
+void CtStorageXml::import_nodes(const fs::path& filepath, const CtTreeRowIter& parent_iter)
 {
-    std::unique_ptr<xmlpp::DomParser> parser = CtStorageXml::get_parser(filepath);
+    std::unique_ptr<CtXmlParser> parser = CtStorageXml::get_parser(filepath);
 
     CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
 
     std::list<CtTreeIter> nodes_shared_non_master;
-    std::map<gint64,gint64> imported_ids_remap;
-    std::function<void(xmlpp::Element*, const gint64 sequence, Gtk::TreeModel::iterator)> f_nodes_from_xml;
-    f_nodes_from_xml = [&](xmlpp::Element* xml_element, const gint64 sequence, Gtk::TreeModel::iterator parent_iter) {
+    std::map<int64_t,int64_t> imported_ids_remap;
+    std::function<void(CtXmlElement*, const int64_t sequence, CtTreeRowIter)> f_nodes_from_xml;
+    f_nodes_from_xml = [&](CtXmlElement* xml_element, const int64_t sequence, CtTreeRowIter parent_iter) {
         bool is_shared_non_master{false};
-        Gtk::TreeModel::iterator new_iter = CtStorageXmlHelper{_pCtMainWin}.node_from_xml(
+        CtTreeRowIter new_iter = CtStorageXmlHelper{_pCtMainWin}.node_from_xml(
             xml_element,
             sequence,
             parent_iter,
@@ -221,23 +220,23 @@ void CtStorageXml::import_nodes(const fs::path& filepath, const Gtk::TreeModel::
         if (is_shared_non_master) {
             nodes_shared_non_master.push_back(ct_tree_store.to_ct_tree_iter(new_iter));
         }
-        gint64 child_sequence{0};
-        for (xmlpp::Node* xml_node : xml_element->get_children("node")) {
-            f_nodes_from_xml(static_cast<xmlpp::Element*>(xml_node), ++child_sequence, new_iter);
+        int64_t child_sequence{0};
+        for (CtXmlNode* xml_node : xml_element->get_children("node")) {
+            f_nodes_from_xml(static_cast<CtXmlElement*>(xml_node), ++child_sequence, new_iter);
         }
     };
-    gint64 sequence{0};
-    for (xmlpp::Node* xml_node : parser->get_document()->get_root_node()->get_children("node")) {
-        f_nodes_from_xml(static_cast<xmlpp::Element*>(xml_node), ++sequence, ct_tree_store.to_ct_tree_iter(parent_iter));
+    int64_t sequence{0};
+    for (CtXmlNode* xml_node : parser->get_document()->get_root_node()->get_children("node")) {
+        f_nodes_from_xml(static_cast<CtXmlElement*>(xml_node), ++sequence, ct_tree_store.to_ct_tree_iter(parent_iter));
     }
     // populate shared non master nodes now that the master nodes
     // are in the tree
     for (CtTreeIter& ctTreeIter : nodes_shared_non_master) {
         // the shared node master id is remapped after the import
-        const gint64 origMasterId = ctTreeIter.get_node_shared_master_id();
+        const int64_t origMasterId = ctTreeIter.get_node_shared_master_id();
         const auto it = imported_ids_remap.find(origMasterId);
         if (imported_ids_remap.end() == it) {
-            spdlog::error("!! unexp missing master id {} from remap", origMasterId);
+            ctlog::error("!! unexp missing master id {} from remap", origMasterId);
         }
         else {
             ctTreeIter.set_node_shared_master_id(it->second);
@@ -248,17 +247,17 @@ void CtStorageXml::import_nodes(const fs::path& filepath, const Gtk::TreeModel::
     }
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtStorageXml::get_delayed_text_buffer(const gint64 node_id,
+CtTextBufferPtr CtStorageXml::get_delayed_text_buffer(const int64_t node_id,
                                                                     const std::string& syntax,
                                                                     std::list<CtAnchoredWidget*>& widgets) const
 {
     if (_delayed_text_buffers.count(node_id) == 0) {
-        spdlog::error("!! {} node_id {}", __FUNCTION__, node_id);
-        return Glib::RefPtr<Gtk::TextBuffer>{};
+        ctlog::error("!! {} node_id {}", __FUNCTION__, node_id);
+        return CtTextBufferPtr{};
     }
     try {
-        std::shared_ptr<xmlpp::Document> node_buffer = _delayed_text_buffers[node_id];
-        auto xml_element = dynamic_cast<xmlpp::Element*>(node_buffer->get_root_node()->get_first_child());
+        std::shared_ptr<CtXmlDocument> node_buffer = _delayed_text_buffers[node_id];
+        auto xml_element = dynamic_cast<CtXmlElement*>(node_buffer->get_root_node()->get_first_child());
         auto ret_buffer = CtStorageXmlHelper{_pCtMainWin}.create_buffer_and_widgets_from_xml(xml_element, syntax, widgets, nullptr, -1, "");
         if (ret_buffer) {
             _delayed_text_buffers.erase(node_id);
@@ -266,24 +265,24 @@ Glib::RefPtr<Gtk::TextBuffer> CtStorageXml::get_delayed_text_buffer(const gint64
         return ret_buffer;
     }
     catch (const std::exception& e) {
-        spdlog::error("!! {} node_id {}: {}", __FUNCTION__, node_id, e.what());
-        return Glib::RefPtr<Gtk::TextBuffer>{};
+        ctlog::error("!! {} node_id {}: {}", __FUNCTION__, node_id, e.what());
+        return CtTextBufferPtr{};
     }
 }
 
 void CtStorageXml::_nodes_to_xml(CtTreeIter* ct_tree_iter,
-                                 xmlpp::Element* p_node_parent,
+                                 CtXmlElement* p_node_parent,
                                  CtStorageCache* storage_cache,
                                  const CtExporting export_type,
-                                 const std::map<gint64, gint64>* pExpoMasterReassign/*= nullptr*/,
+                                 const std::map<int64_t, int64_t>* pExpoMasterReassign/*= nullptr*/,
                                  const int start_offset/*= 0*/,
                                  const int end_offset/*= -1*/)
 {
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ct_tree_iter->get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = ct_tree_iter->get_node_text_buffer();
     if (not pTextBuffer) {
         throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), ct_tree_iter->get_node_name().raw()));
     }
-    xmlpp::Element* p_node_node =  CtStorageXmlHelper{_pCtMainWin}.node_to_xml(
+    CtXmlElement* p_node_node =  CtStorageXmlHelper{_pCtMainWin}.node_to_xml(
         ct_tree_iter,
         p_node_parent,
         std::string{}/*multifile_dir*/,
@@ -310,22 +309,22 @@ void CtStorageXml::_nodes_to_xml(CtTreeIter* ct_tree_iter,
     }
 }
 
-/*static*/std::unique_ptr<xmlpp::DomParser> CtStorageXml::get_parser(const fs::path& file_path)
+/*static*/std::unique_ptr<CtXmlParser> CtStorageXml::get_parser(const fs::path& file_path)
 {
     if (not fs::exists(file_path)) {
-        throw std::runtime_error(fmt::format("{} missing", file_path.string()));
+        throw std::runtime_error(ct_format("{} missing", file_path.string()));
     }
     // open file
-    auto parser = std::make_unique<xmlpp::DomParser>();
+    auto parser = std::make_unique<CtXmlParser>();
     bool parseOk{true};
     try {
         parser->set_parser_options(xmlParserOption::XML_PARSE_HUGE);
         parser->parse_file(file_path.string());
     }
-    catch (xmlpp::exception& e) {
-        spdlog::error("{} {} {}", __FUNCTION__, file_path.string(), e.what());
+    catch (CtXmlError& e) {
+        ctlog::error("{} {} {}", __FUNCTION__, file_path.string(), e.what());
 
-        std::string buffer = Glib::file_get_contents(file_path.string());
+        std::string buffer = fs::file_get_contents(file_path.string());
         CtStrUtil::convert_if_not_utf8(buffer, true/*sanitise*/);
         parseOk = CtXmlHelper::safe_parse_memory(*parser, buffer);
     }
@@ -345,12 +344,12 @@ void CtStorageXml::_nodes_to_xml(CtTreeIter* ct_tree_iter,
 
 // Remove the body from the XML file before parsing.
 // Last chance for a node file we definitely can't parse. 
-/*static*/std::unique_ptr<xmlpp::DomParser> CtStorageXml::get_parser_header_only(const fs::path &file_path)
+/*static*/std::unique_ptr<CtXmlParser> CtStorageXml::get_parser_header_only(const fs::path &file_path)
 {
-    auto parser = std::make_unique<xmlpp::DomParser>();
+    auto parser = std::make_unique<CtXmlParser>();
     parser->set_parser_options(xmlParserOption::XML_PARSE_HUGE);
 
-    std::string buffer = Glib::file_get_contents(file_path.string());
+    std::string buffer = fs::file_get_contents(file_path.string());
     CtStrUtil::convert_if_not_utf8(buffer, true /*sanitise*/);
 
     // Remove the file content, only keeps headers
@@ -359,25 +358,25 @@ void CtStorageXml::_nodes_to_xml(CtTreeIter* ct_tree_iter,
     (void)CtXmlHelper::safe_parse_memory(*parser, buffer);
 
     // Set the node read-only
-    auto this_node = (xmlpp::Element*) parser->get_document()->get_root_node()->get_first_child("node");
+    auto this_node = (CtXmlElement*) parser->get_document()->get_root_node()->get_first_child("node");
     this_node->set_attribute("readonly", "1");
 
     return parser;
 }
 
-xmlpp::Element* CtStorageXmlHelper::node_to_xml(const CtTreeIter* ct_tree_iter,
-                                                xmlpp::Element* p_node_parent,
+CtXmlElement* CtStorageXmlHelper::node_to_xml(const CtTreeIter* ct_tree_iter,
+                                                CtXmlElement* p_node_parent,
                                                 const std::string& multifile_dir,
                                                 CtStorageCache* storage_cache,
                                                 const CtExporting export_type,
-                                                const std::map<gint64, gint64>* pExpoMasterReassign/*= nullptr*/,
+                                                const std::map<int64_t, int64_t>* pExpoMasterReassign/*= nullptr*/,
                                                 const int start_offset/*= 0*/,
                                                 const int end_offset/*= -1*/)
 {
-    xmlpp::Element* p_node_node = p_node_parent->add_child("node");
-    const gint64 my_node_id = ct_tree_iter->get_node_id();
+    CtXmlElement* p_node_node = p_node_parent->add_child("node");
+    const int64_t my_node_id = ct_tree_iter->get_node_id();
     p_node_node->set_attribute("unique_id", std::to_string(my_node_id));
-    gint64 master_id = ct_tree_iter->get_node_shared_master_id();
+    int64_t master_id = ct_tree_iter->get_node_shared_master_id();
     if (CtExporting::SELECTED_TEXT == export_type or
         CtExporting::CURRENT_NODE == export_type)
     {
@@ -386,7 +385,7 @@ xmlpp::Element* CtStorageXmlHelper::node_to_xml(const CtTreeIter* ct_tree_iter,
     }
     else if (CtExporting::CURRENT_NODE_AND_SUBNODES == export_type) {
         if (master_id > 0 and pExpoMasterReassign and 0u != pExpoMasterReassign->count(master_id)) {
-            const gint64 reassigned_master_id = pExpoMasterReassign->at(master_id);
+            const int64_t reassigned_master_id = pExpoMasterReassign->at(master_id);
             if (reassigned_master_id != my_node_id) {
                 master_id = reassigned_master_id;
             }
@@ -416,7 +415,7 @@ xmlpp::Element* CtStorageXmlHelper::node_to_xml(const CtTreeIter* ct_tree_iter,
         p_node_node->set_attribute("ts_creation", std::to_string(ct_tree_iter->get_node_creating_time()));
         p_node_node->set_attribute("ts_lastsave", std::to_string(ct_tree_iter->get_node_modification_time()));
 
-        Glib::RefPtr<Gtk::TextBuffer> buffer = ct_tree_iter->get_node_text_buffer();
+        CtTextBufferPtr buffer = ct_tree_iter->get_node_text_buffer();
         save_buffer_no_widgets_to_xml(p_node_node, buffer, start_offset, end_offset, 'n');
 
         for (CtAnchoredWidget* pAnchoredWidget : ct_tree_iter->get_anchored_widgets(start_offset, end_offset)) {
@@ -435,19 +434,19 @@ xmlpp::Element* CtStorageXmlHelper::node_to_xml(const CtTreeIter* ct_tree_iter,
     return p_node_node;
 }
 
-Gtk::TreeModel::iterator CtStorageXmlHelper::node_from_xml(CT_XML_CONST xmlpp::Element* xml_element,
-                                                const gint64 sequence,
-                                                const Gtk::TreeModel::iterator parent_iter,
-                                                const gint64 new_id,
+CtTreeRowIter CtStorageXmlHelper::node_from_xml(const CtXmlElement* xml_element,
+                                                const int64_t sequence,
+                                                const CtTreeRowIter parent_iter,
+                                                const int64_t new_id,
                                                 bool* pHasDuplicatedId,
                                                 bool* pIsSharedNonMaster,
-                                                std::map<gint64,gint64>* pImportedIdsRemap,
+                                                std::map<int64_t,int64_t>* pImportedIdsRemap,
                                                 CtDelayedTextBufferMap& delayed_text_buffers,
                                                 const bool isDryRun,
                                                 const std::string& multifile_dir)
 {
     CtNodeData node_data{};
-    const gint64 readNodeId = CtStrUtil::gint64_from_gstring(xml_element->get_attribute_value("unique_id").c_str());
+    const int64_t readNodeId = CtStrUtil::gint64_from_gstring(xml_element->get_attribute_value("unique_id").c_str());
     if (-1 == new_id) {
         // use the id found in the xml
         node_data.nodeId = readNodeId;
@@ -470,7 +469,7 @@ Gtk::TreeModel::iterator CtStorageXmlHelper::node_from_xml(CT_XML_CONST xmlpp::E
         node_data.lineWrap = CtStrUtil::is_str_true(xml_element->get_attribute_value("line_wrap"));
         node_data.hideMeFromAgent = CtStrUtil::is_str_true(xml_element->get_attribute_value("hide_agent_me"));
         node_data.hideChildrenFromAgent = CtStrUtil::is_str_true(xml_element->get_attribute_value("hide_agent_ch"));
-        node_data.customIconId = (guint32)CtStrUtil::gint64_from_gstring(xml_element->get_attribute_value("custom_icon_id").c_str());
+        node_data.customIconId = (uint32_t)CtStrUtil::gint64_from_gstring(xml_element->get_attribute_value("custom_icon_id").c_str());
         node_data.isBold = CtStrUtil::is_str_true(xml_element->get_attribute_value("is_bold"));
         node_data.isItalic = CtStrUtil::is_str_true(xml_element->get_attribute_value("is_italic"));
         node_data.isUnderline = CtStrUtil::is_str_true(xml_element->get_attribute_value("is_underline"));
@@ -487,13 +486,13 @@ Gtk::TreeModel::iterator CtStorageXmlHelper::node_from_xml(CT_XML_CONST xmlpp::E
     node_data.drawingCanvases = CtXmlHelper::drawing_canvases_from_xml(xml_element);
 
     if (isDryRun) {
-        return Gtk::TreeModel::iterator{};
+        return CtTreeRowIter{};
     }
 
     if (-1 == new_id) {
         // use the id found in the xml
         if (delayed_text_buffers.count(node_data.nodeId) != 0) {
-            spdlog::debug("node has duplicated id {}, will be fixed", node_data.nodeId);
+            ctlog::debug("node has duplicated id {}, will be fixed", node_data.nodeId);
             if (pHasDuplicatedId) *pHasDuplicatedId = true;
             // create buffer now because we cannot put a duplicate id in _delayed_text_buffers
             // the id will be fixed on top level code
@@ -502,7 +501,7 @@ Gtk::TreeModel::iterator CtStorageXmlHelper::node_from_xml(CT_XML_CONST xmlpp::E
         else {
             // because of widgets which are slow to insert for now, delay creating buffers
             // save node data in a separate document
-            auto node_buffer = std::make_shared<xmlpp::Document>();
+            auto node_buffer = std::make_shared<CtXmlDocument>();
             node_buffer->create_root_node("root")->import_node(xml_element);
             delayed_text_buffers[node_data.nodeId] = node_buffer;
         }
@@ -515,20 +514,20 @@ Gtk::TreeModel::iterator CtStorageXmlHelper::node_from_xml(CT_XML_CONST xmlpp::E
     return _pCtMainWin->get_tree_store().append_node(&node_data, &parent_iter);
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtStorageXmlHelper::create_buffer_and_widgets_from_xml(CT_XML_CONST xmlpp::Element* parent_xml_element,
-                                                                                     const Glib::ustring&/*syntax*/,
+CtTextBufferPtr CtStorageXmlHelper::create_buffer_and_widgets_from_xml(const CtXmlElement* parent_xml_element,
+                                                                                     const CtString&/*syntax*/,
                                                                                      std::list<CtAnchoredWidget*>& widgets,
-                                                                                     Gtk::TextIter* text_insert_pos,
+                                                                                     CtTextIter* text_insert_pos,
                                                                                      const int force_offset,
                                                                                      const std::string& multifile_dir)
 {
-    Glib::RefPtr<Gtk::TextBuffer> pBuffer = _pCtMainWin->get_new_text_buffer();
+    CtTextBufferPtr pBuffer = _pCtMainWin->get_new_text_buffer();
     bool error{false};
     #if GTK_SOURCE_MAJOR_VERSION < 5
     auto pGtkSourceBuffer = GTK_SOURCE_BUFFER(pBuffer->gobj());
     #endif
     CT_SOURCE_BUFFER_BEGIN_NOT_UNDOABLE(pGtkSourceBuffer);
-    for (xmlpp::Node* xml_slot : parent_xml_element->get_children()) {
+    for (CtXmlNode* xml_slot : parent_xml_element->get_children()) {
         try {
             if (not get_text_buffer_one_slot_from_xml(pBuffer, xml_slot, widgets, text_insert_pos, force_offset, multifile_dir)) {
                 error = true;
@@ -536,24 +535,24 @@ Glib::RefPtr<Gtk::TextBuffer> CtStorageXmlHelper::create_buffer_and_widgets_from
             }
         }
         catch (const std::exception& e) {
-            spdlog::error("!! {} slot error: {}", __FUNCTION__, e.what());
+            ctlog::error("!! {} slot error: {}", __FUNCTION__, e.what());
         }
     }
     CT_SOURCE_BUFFER_END_NOT_UNDOABLE(pGtkSourceBuffer);
     pBuffer->set_modified(false);
-    return error ? Glib::RefPtr<Gtk::TextBuffer>{} : pBuffer;
+    return error ? CtTextBufferPtr{} : pBuffer;
 }
 
-bool CtStorageXmlHelper::get_text_buffer_one_slot_from_xml(Glib::RefPtr<Gtk::TextBuffer> buffer,
-                                                           xmlpp::Node* slot_node,
+bool CtStorageXmlHelper::get_text_buffer_one_slot_from_xml(CtTextBufferPtr buffer,
+                                                           CtXmlNode* slot_node,
                                                            std::list<CtAnchoredWidget*>& widgets,
-                                                           Gtk::TextIter* text_insert_pos,
+                                                           CtTextIter* text_insert_pos,
                                                            const int force_offset,
                                                            const std::string& multifile_dir,
-                                                           const Glib::ustring& overrideJustification)
+                                                           const CtString& overrideJustification)
 {
-    xmlpp::Element* slot_element = static_cast<xmlpp::Element*>(slot_node);
-    Glib::ustring slot_element_name = slot_element->get_name();
+    CtXmlElement* slot_element = static_cast<CtXmlElement*>(slot_node);
+    CtString slot_element_name = slot_element->get_name();
 
     enum class SlotType {None, RichText, Image, Table, Codebox};
     SlotType slot_type{SlotType::None};
@@ -568,8 +567,8 @@ bool CtStorageXmlHelper::get_text_buffer_one_slot_from_xml(Glib::RefPtr<Gtk::Tex
     else if (SlotType::None != slot_type) {
         const int default_offset = text_insert_pos ? text_insert_pos->get_offset() : buffer->get_char_count();
         const int char_offset = -1 != force_offset ? force_offset : std::max(0, CtStrUtil::stoi_or_default(slot_element->get_attribute_value("char_offset"), default_offset));
-        Glib::ustring justification = overrideJustification.empty()
-            ? Glib::ustring(slot_element->get_attribute_value(CtConst::TAG_JUSTIFICATION))
+        CtString justification = overrideJustification.empty()
+            ? CtString(slot_element->get_attribute_value(CtConst::TAG_JUSTIFICATION))
             : overrideJustification;
         if (justification.empty()) justification = CtConst::TAG_PROP_VAL_LEFT;
 
@@ -598,14 +597,14 @@ bool CtStorageXmlHelper::get_text_buffer_one_slot_from_xml(Glib::RefPtr<Gtk::Tex
     return true;
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtStorageXmlHelper::create_buffer_no_widgets(const Glib::ustring& syntax, const char* xml_content)
+CtTextBufferPtr CtStorageXmlHelper::create_buffer_no_widgets(const CtString& syntax, const char* xml_content)
 {
-    xmlpp::DomParser parser;
+    CtXmlParser parser;
     std::list<CtAnchoredWidget*> widgets;
     if (CtXmlHelper::safe_parse_memory(parser, xml_content)) {
         return create_buffer_and_widgets_from_xml(parser.get_document()->get_root_node(), syntax, widgets, nullptr, -1, "");
     }
-    return Glib::RefPtr<Gtk::TextBuffer>{};
+    return CtTextBufferPtr{};
 }
 
 bool CtStorageXmlHelper::populate_table_matrix(CtTableMatrix& tableMatrix,
@@ -613,7 +612,7 @@ bool CtStorageXmlHelper::populate_table_matrix(CtTableMatrix& tableMatrix,
                                                CtTableColWidths& tableColWidths,
                                                bool& is_light)
 {
-    xmlpp::DomParser parser;
+    CtXmlParser parser;
     if (CtXmlHelper::safe_parse_memory(parser, xml_content)) {
         return populate_table_matrix(tableMatrix,
                                      parser.get_document()->get_root_node(),
@@ -624,34 +623,34 @@ bool CtStorageXmlHelper::populate_table_matrix(CtTableMatrix& tableMatrix,
 }
 
 bool CtStorageXmlHelper::populate_table_matrix(CtTableMatrix& tableMatrix,
-                                               xmlpp::Element* xml_element,
+                                               CtXmlElement* xml_element,
                                                CtTableColWidths& tableColWidths,
                                                bool& is_light)
 {
-    const Glib::ustring isLightStr = xml_element->get_attribute_value("is_light");
+    const CtString isLightStr = xml_element->get_attribute_value("is_light");
     if (not isLightStr.empty()) {
         is_light = CtStrUtil::is_str_true(isLightStr);
     }
     // Rich tables (is_rich="1"): extract plain text from <rich_text> children as fallback.
     // RT-2 will replace this with CtTableRich creation once that class exists.
     const bool is_rich = CtStrUtil::is_str_true(xml_element->get_attribute_value("is_rich"));
-    for (xmlpp::Node* pNodeRow : xml_element->get_children("row")) {
+    for (CtXmlNode* pNodeRow : xml_element->get_children("row")) {
         tableMatrix.push_back(CtTableRow{});
-        for (xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
-            xmlpp::Element* cellElem = static_cast<xmlpp::Element*>(pNodeCell);
-            Glib::ustring textContent;
+        for (CtXmlNode* pNodeCell : pNodeRow->get_children("cell")) {
+            CtXmlElement* cellElem = static_cast<CtXmlElement*>(pNodeCell);
+            CtString textContent;
             if (is_rich) {
                 // Join plain text from all <rich_text> spans
-                for (xmlpp::Node* pRtNode : cellElem->get_children("rich_text")) {
-                    xmlpp::TextNode* pTextNode = static_cast<xmlpp::Element*>(pRtNode)->get_child_text();
+                for (CtXmlNode* pRtNode : cellElem->get_children("rich_text")) {
+                    CtXmlTextNode* pTextNode = static_cast<CtXmlElement*>(pRtNode)->get_child_text();
                     if (pTextNode) textContent += pTextNode->get_content();
                 }
             } else {
-                xmlpp::TextNode* pTextNode = cellElem->get_child_text();
+                CtXmlTextNode* pTextNode = cellElem->get_child_text();
                 textContent = pTextNode ? pTextNode->get_content() : "";
             }
             if (is_light) {
-                tableMatrix.back().push_back(new Glib::ustring{textContent});
+                tableMatrix.back().push_back(new CtString{textContent});
             }
             else {
                 tableMatrix.back().push_back(new CtTextCell{_pCtMainWin, textContent, CtConst::TABLE_CELL_TEXT_ID});
@@ -673,31 +672,31 @@ bool CtStorageXmlHelper::populate_table_matrix(CtTableMatrix& tableMatrix,
     }
     tableMatrix.insert(tableMatrix.begin(), tableMatrix.back());
     tableMatrix.pop_back();
-    const Glib::ustring colWidthsStr = xml_element->get_attribute_value("col_widths");
+    const CtString colWidthsStr = xml_element->get_attribute_value("col_widths");
     if (not colWidthsStr.empty()) {
         tableColWidths = CtStrUtil::gstring_split_to_int(colWidthsStr.c_str(), ",");
     }
     return true;
 }
 
-void CtStorageXmlHelper::save_buffer_no_widgets_to_xml(xmlpp::Element* p_node_parent,
-                                                       Glib::RefPtr<Gtk::TextBuffer> rBuffer,
+void CtStorageXmlHelper::save_buffer_no_widgets_to_xml(CtXmlElement* p_node_parent,
+                                                       CtTextBufferPtr rBuffer,
                                                        int start_offset,
                                                        int end_offset,
-                                                       const gchar change_case)
+                                                       const char change_case)
 {
-    CtTextIterUtil::SerializeFunc rich_txt_serialize = [&](Gtk::TextIter& start_iter,
-                                                           Gtk::TextIter& end_iter,
+    CtTextIterUtil::SerializeFunc rich_txt_serialize = [&](CtTextIter& start_iter,
+                                                           CtTextIter& end_iter,
                                                            CtCurrAttributesMap& curr_attributes,
                                                            CtListInfo*/*pCurrListInfo*/)
     {
-        xmlpp::Element* p_rich_text_node = p_node_parent->add_child("rich_text");
+        CtXmlElement* p_rich_text_node = p_node_parent->add_child("rich_text");
         for (const auto& map_iter : curr_attributes) {
             if (not map_iter.second.empty()) {
                 p_rich_text_node->set_attribute(map_iter.first.data(), map_iter.second);
             }
         }
-        Glib::ustring slot_text = start_iter.get_text(end_iter);
+        CtString slot_text = start_iter.get_text(end_iter);
         if ('n' != change_case) {
             if ('l' == change_case) slot_text = slot_text.lowercase();
             else if ('u' == change_case) slot_text = slot_text.uppercase();
@@ -709,42 +708,42 @@ void CtStorageXmlHelper::save_buffer_no_widgets_to_xml(xmlpp::Element* p_node_pa
     CtTextIterUtil::generic_process_slot(_pCtMainWin->get_ct_config(), start_offset, end_offset, rBuffer, rich_txt_serialize);
 }
 
-void CtStorageXmlHelper::_add_rich_text_from_xml(Glib::RefPtr<Gtk::TextBuffer> buffer, xmlpp::Element* xml_element, Gtk::TextIter* text_insert_pos)
+void CtStorageXmlHelper::_add_rich_text_from_xml(CtTextBufferPtr buffer, CtXmlElement* xml_element, CtTextIter* text_insert_pos)
 {
-    xmlpp::TextNode* text_node = xml_element->get_child_text();
+    CtXmlTextNode* text_node = xml_element->get_child_text();
     if (not text_node) return;
-    const Glib::ustring text_content = text_node->get_content();
+    const CtString text_content = text_node->get_content();
     if (text_content.empty()) return;
-    std::vector<Glib::ustring> tags;
-    for (const xmlpp::Attribute* pAttribute : xml_element->get_attributes()) {
+    std::vector<CtString> tags;
+    for (const CtXmlAttribute* pAttribute : xml_element->get_attributes()) {
         if (CtStrUtil::contains(CtConst::TAG_PROPERTIES, pAttribute->get_name().c_str())) {
             tags.push_back(_pCtMainWin->get_text_tag_name_exist_or_create(pAttribute->get_name(), pAttribute->get_value()));
         }
     }
-    Gtk::TextIter iter = text_insert_pos ? *text_insert_pos : buffer->end();
+    CtTextIter iter = text_insert_pos ? *text_insert_pos : buffer->end();
     if (tags.size() > 0)
         buffer->insert_with_tags_by_name(iter, text_content, tags);
     else
         buffer->insert(iter, text_content);
 }
 
-CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml_element,
+CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(CtXmlElement* xml_element,
                                                              int charOffset,
-                                                             const Glib::ustring& justification,
+                                                             const CtString& justification,
                                                              const std::string& multifile_dir)
 {
-    const Glib::ustring anchorName = xml_element->get_attribute_value("anchor");
+    const CtString anchorName = xml_element->get_attribute_value("anchor");
     if (not anchorName.empty()) {
         CtAnchorExpCollState expCollState{CtAnchorExpCollState::None};
         if (0 != CtStrUtil::is_header_anchor_name(anchorName)) {
-            const Glib::ustring state = xml_element->get_attribute_value("state");
+            const CtString state = xml_element->get_attribute_value("state");
             if (0 == strcmp(state.c_str(), "coll")) expCollState = CtAnchorExpCollState::Collapsed;
             else expCollState = CtAnchorExpCollState::Expanded;
         }
         return new CtImageAnchor{_pCtMainWin, anchorName, expCollState, charOffset, justification};
     }
     fs::path file_name = static_cast<std::string>(xml_element->get_attribute_value("filename"));
-    xmlpp::TextNode* pTextNode = xml_element->get_child_text();
+    CtXmlTextNode* pTextNode = xml_element->get_child_text();
     const std::string encodedBlob = pTextNode ? pTextNode->get_content() : "";
     if (file_name == CtHorizLine::SpecialFilename) {
         return new CtHorizLine{_pCtMainWin, charOffset, justification};
@@ -759,7 +758,7 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml
     if (multifile_dir.empty()) {
         // type is single file
         if (encodedBlob.empty()) {
-            spdlog::warn("!! {} unexp image with empty encodedBlob (filename {})", __FUNCTION__, file_name.string());
+            ctlog::warn("!! {} unexp image with empty encodedBlob (filename {})", __FUNCTION__, file_name.string());
         }
         else {
             rawBlob = Glib::Base64::decode(encodedBlob);
@@ -770,13 +769,13 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml
         const std::string sha256sum = xml_element->get_attribute_value("sha256sum");
         if (sha256sum.empty()) {
             if (file_name.empty()) {
-                spdlog::warn("!! {} unexp in {} image with empty sha256sum", __FUNCTION__, multifile_dir);
+                ctlog::warn("!! {} unexp in {} image with empty sha256sum", __FUNCTION__, multifile_dir);
                 return nullptr;
             }
             // if file name is non empty, it is ok since this is a multifile type and it means file name is constant on disk
         }
         else if (not CtStorageMultiFile::read_blob(multifile_dir, sha256sum, rawBlob)) {
-            spdlog::warn("!! {} unexp not found {} in {}", __FUNCTION__, sha256sum, multifile_dir);
+            ctlog::warn("!! {} unexp not found {} in {}", __FUNCTION__, sha256sum, multifile_dir);
             return nullptr;
         }
     }
@@ -793,7 +792,7 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml
                                   CtImageEmbFile::get_next_unique_id(),
                                   pathLast};
     }
-    const Glib::ustring link = xml_element->get_attribute_value("link");
+    const CtString link = xml_element->get_attribute_value("link");
     auto* pImage = new CtImagePng{_pCtMainWin, rawBlob, link, charOffset, justification};
     const std::string displayWidthStr = xml_element->get_attribute_value("display_width");
     const std::string displayHeightStr = xml_element->get_attribute_value("display_height");
@@ -804,7 +803,7 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml
             pImage->set_display_size(displayWidth, displayHeight);
         }
     }
-    const Glib::ustring ocrText = xml_element->get_attribute_value("ocr_text");
+    const CtString ocrText = xml_element->get_attribute_value("ocr_text");
     if (not ocrText.empty()) {
         pImage->set_ocr_text(ocrText);
     }
@@ -815,13 +814,13 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_image_from_xml(xmlpp::Element* xml
     return pImage;
 }
 
-CtAnchoredWidget* CtStorageXmlHelper::_create_codebox_from_xml(xmlpp::Element* xml_element,
+CtAnchoredWidget* CtStorageXmlHelper::_create_codebox_from_xml(CtXmlElement* xml_element,
                                                                int charOffset,
-                                                               const Glib::ustring& justification)
+                                                               const CtString& justification)
 {
-    xmlpp::TextNode* pTextNode = xml_element->get_child_text();
-    const Glib::ustring textContent = pTextNode ? pTextNode->get_content() : "";
-    Glib::ustring syntaxHighlighting = xml_element->get_attribute_value("syntax_highlighting");
+    CtXmlTextNode* pTextNode = xml_element->get_child_text();
+    const CtString textContent = pTextNode ? pTextNode->get_content() : "";
+    CtString syntaxHighlighting = xml_element->get_attribute_value("syntax_highlighting");
     if (syntaxHighlighting.empty()) syntaxHighlighting = CtConst::PLAIN_TEXT_ID;
     const int defaultWidth = static_cast<int>(_pCtMainWin->get_ct_config()->codeboxWidth);
     const int defaultHeight = static_cast<int>(_pCtMainWin->get_ct_config()->codeboxHeight);
@@ -849,18 +848,18 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_codebox_from_xml(xmlpp::Element* x
     return pCodebox;
 }
 
-static CtTableStyle _parseTableStyle(xmlpp::Element* xml_element)
+static CtTableStyle _parseTableStyle(CtXmlElement* xml_element)
 {
     CtTableStyle style;
-    const Glib::ustring borderWidthStr = xml_element->get_attribute_value("border_width");
+    const CtString borderWidthStr = xml_element->get_attribute_value("border_width");
     if (!borderWidthStr.empty()) style.borderWidth = std::stoi(borderWidthStr.raw());
-    const Glib::ustring borderColorStr = xml_element->get_attribute_value("border_color");
+    const CtString borderColorStr = xml_element->get_attribute_value("border_color");
     if (!borderColorStr.empty()) style.borderColor = borderColorStr.raw();
-    const Glib::ustring tableBgStr = xml_element->get_attribute_value("table_bg_color");
+    const CtString tableBgStr = xml_element->get_attribute_value("table_bg_color");
     if (!tableBgStr.empty()) style.tableBgColor = tableBgStr.raw();
     // Helper to parse "row,col:value;row,col:value" format
     auto parseCellMap = [&](const char* attrName, auto& targetMap) {
-        const Glib::ustring attrStr = xml_element->get_attribute_value(attrName);
+        const CtString attrStr = xml_element->get_attribute_value(attrName);
         if (attrStr.empty()) return;
         for (const auto& entry : str::split(attrStr.raw(), ";")) {
             const auto colon = entry.find(':');
@@ -884,7 +883,7 @@ static CtTableStyle _parseTableStyle(xmlpp::Element* xml_element)
     };
     // Helper to parse "row:value;row:value" format (row-only keys)
     auto parseRowMap = [&](const char* attrName, std::map<size_t, int>& targetMap) {
-        const Glib::ustring attrStr = xml_element->get_attribute_value(attrName);
+        const CtString attrStr = xml_element->get_attribute_value(attrName);
         if (attrStr.empty()) return;
         for (const auto& entry : str::split(attrStr.raw(), ";")) {
             const auto colon = entry.find(':');
@@ -897,19 +896,19 @@ static CtTableStyle _parseTableStyle(xmlpp::Element* xml_element)
     parseCellMap("cell_border_widths", style.cellBorderWidths);
     parseCellMap("cell_border_colors", style.cellBorderColors);
     parseCellMap("cell_border_seq", style.cellBorderSeq);
-    const Glib::ustring seqCounterStr = xml_element->get_attribute_value("border_seq_counter");
+    const CtString seqCounterStr = xml_element->get_attribute_value("border_seq_counter");
     if (!seqCounterStr.empty()) style.borderSeqCounter = static_cast<size_t>(std::stoul(seqCounterStr.raw()));
     // New attrs: row height, alignment, wrap
-    const Glib::ustring rowHDefaultStr = xml_element->get_attribute_value("row_height_default");
+    const CtString rowHDefaultStr = xml_element->get_attribute_value("row_height_default");
     if (!rowHDefaultStr.empty()) style.rowMinHeightDefault = std::stoi(rowHDefaultStr.raw());
     parseRowMap("row_heights", style.rowMinHeights);
-    const Glib::ustring halignDefaultStr = xml_element->get_attribute_value("halign_default");
+    const CtString halignDefaultStr = xml_element->get_attribute_value("halign_default");
     if (!halignDefaultStr.empty()) style.tableHAlignDefault = halignDefaultStr.raw();
-    const Glib::ustring valignDefaultStr = xml_element->get_attribute_value("valign_default");
+    const CtString valignDefaultStr = xml_element->get_attribute_value("valign_default");
     if (!valignDefaultStr.empty()) style.tableVAlignDefault = valignDefaultStr.raw();
     parseCellMap("cell_halign", style.cellHAlign);
     parseCellMap("cell_valign", style.cellVAlign);
-    const Glib::ustring wrapDefaultStr = xml_element->get_attribute_value("wrap_default");
+    const CtString wrapDefaultStr = xml_element->get_attribute_value("wrap_default");
     if (!wrapDefaultStr.empty()) {
         style.tableWrapDefaultSet = true;
         style.tableWrapDefault = (wrapDefaultStr != "0");
@@ -918,15 +917,15 @@ static CtTableStyle _parseTableStyle(xmlpp::Element* xml_element)
     return style;
 }
 
-CtAnchoredWidget* CtStorageXmlHelper::_create_table_from_xml(xmlpp::Element* xml_element,
+CtAnchoredWidget* CtStorageXmlHelper::_create_table_from_xml(CtXmlElement* xml_element,
                                                              int charOffset,
-                                                             const Glib::ustring& justification)
+                                                             const CtString& justification)
 {
     const int defaultColWidth = _pCtMainWin->get_ct_config()->tableColWidthDefault;
     int colWidthDefault = CtStrUtil::stoi_or_default(xml_element->get_attribute_value("col_max"), defaultColWidth);
     if (colWidthDefault <= 0) colWidthDefault = defaultColWidth;
 
-    const Glib::ustring colWidthsStr = xml_element->get_attribute_value("col_widths");
+    const CtString colWidthsStr = xml_element->get_attribute_value("col_widths");
     CtTableColWidths tableColWidths;
     if (not colWidthsStr.empty()) {
         tableColWidths = CtStrUtil::gstring_split_to_int(colWidthsStr.c_str(), ",");
@@ -940,7 +939,7 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_table_from_xml(xmlpp::Element* xml
     CtTableMatrix tableMatrix;
     bool is_light{false};
     if (not populate_table_matrix(tableMatrix, xml_element, tableColWidths, is_light)) {
-        spdlog::error("!! empty table xml");
+        ctlog::error("!! empty table xml");
         return nullptr;
     }
     const CtTableStyle style = _parseTableStyle(xml_element);
@@ -954,7 +953,7 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_table_from_xml(xmlpp::Element* xml
     return pTable;
 }
 
-CtWidgetDesc CtStorageXmlHelper::_parse_embedded_widget_xml(xmlpp::Element* elem)
+CtWidgetDesc CtStorageXmlHelper::_parse_embedded_widget_xml(CtXmlElement* elem)
 {
     CtAnchWidgType wtype = CtAnchWidgType::None;
     if (!elem->get_attribute_value("anchor").empty()) {
@@ -970,35 +969,35 @@ CtWidgetDesc CtStorageXmlHelper::_parse_embedded_widget_xml(xmlpp::Element* elem
     for (const auto* attr : elem->get_attributes()) {
         desc.setProperty(attr->get_name(), attr->get_value());
     }
-    const xmlpp::TextNode* tn = elem->get_child_text();
+    const CtXmlTextNode* tn = elem->get_child_text();
     if (tn && !tn->get_content().empty()) {
         desc.contentData = CT_XML_STRING(tn->get_content());
     }
     return desc;
 }
 
-CtAnchoredWidget* CtStorageXmlHelper::_create_rich_table_from_xml(xmlpp::Element* xml_element,
+CtAnchoredWidget* CtStorageXmlHelper::_create_rich_table_from_xml(CtXmlElement* xml_element,
                                                                    int charOffset,
-                                                                   const Glib::ustring& justification,
+                                                                   const CtString& justification,
                                                                    int colWidthDefault,
                                                                    const CtTableColWidths& colWidths)
 {
     std::vector<std::vector<CtCellContent>> richData;
-    for (xmlpp::Node* pNodeRow : xml_element->get_children("row")) {
+    for (CtXmlNode* pNodeRow : xml_element->get_children("row")) {
         std::vector<CtCellContent> richRow;
-        for (xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
+        for (CtXmlNode* pNodeCell : pNodeRow->get_children("cell")) {
             CtCellContent cellContent;
-            auto* cellElem = dynamic_cast<xmlpp::Element*>(pNodeCell);
+            auto* cellElem = dynamic_cast<CtXmlElement*>(pNodeCell);
             if (cellElem) {
-                for (xmlpp::Node* pChild : cellElem->get_children()) {
-                    auto* childElem = dynamic_cast<xmlpp::Element*>(pChild);
+                for (CtXmlNode* pChild : cellElem->get_children()) {
+                    auto* childElem = dynamic_cast<CtXmlElement*>(pChild);
                     if (!childElem) continue;
                     if (childElem->get_name() == "rich_text") {
                         CtTextSpan span;
                         for (const auto* attr : childElem->get_attributes()) {
                             span.attributes[attr->get_name()] = attr->get_value();
                         }
-                        const xmlpp::TextNode* tn = childElem->get_child_text();
+                        const CtXmlTextNode* tn = childElem->get_child_text();
                         span.text = tn ? tn->get_content() : "";
                         cellContent.textSpans.push_back(std::move(span));
                     }
@@ -1023,234 +1022,4 @@ CtAnchoredWidget* CtStorageXmlHelper::_create_rich_table_from_xml(xmlpp::Element
     auto* pTable = new CtTableRich{_pCtMainWin, richData, colWidthDefault, charOffset, justification, colWidths};
     pTable->setTableStyle(style);
     return pTable;
-}
-
-void CtXmlHelper::table_to_xml(xmlpp::Element* p_parent,
-                               const std::vector<std::vector<Glib::ustring>>& rows,
-                               const int char_offset,
-                               const Glib::ustring justification,
-                               const int defaultWidth,
-                               const Glib::ustring colWidths,
-                               const bool is_light)
-{
-    xmlpp::Element* p_table_node = p_parent->add_child("table");
-    p_table_node->set_attribute("char_offset", std::to_string(char_offset));
-    p_table_node->set_attribute(CtConst::TAG_JUSTIFICATION, justification);
-    p_table_node->set_attribute("col_min", std::to_string(defaultWidth)); // todo get rid of column min
-    p_table_node->set_attribute("col_max", std::to_string(defaultWidth));
-    p_table_node->set_attribute("col_widths", colWidths);
-    if (is_light) {
-        p_table_node->set_attribute("is_light", "1");
-    }
-
-    auto row_to_xml = [&](const std::vector<Glib::ustring>& tableRow) {
-        xmlpp::Element* row_element = p_table_node->add_child("row");
-        for (const auto& cell : tableRow) {
-            xmlpp::Element* cell_element = row_element->add_child("cell");
-            cell_element->set_child_text(cell);
-        }
-    };
-
-    // put header at the end
-    bool is_header = true;
-    for (auto& row : rows) {
-        if (is_header) { is_header = false; }
-        else row_to_xml(row);
-    }
-    row_to_xml(rows[0]);
-}
-
-bool CtXmlHelper::safe_parse_memory(xmlpp::DomParser& parser, const Glib::ustring& xml_content)
-{
-    bool parseOk{false};
-    try {
-        parser.parse_memory(xml_content);
-        parseOk = true;
-    }
-    catch (xmlpp::parse_error& e) {
-        spdlog::error("{} [1] {}", __FUNCTION__, e.what());
-    }
-    if (not parseOk) {
-        g_autofree gchar* pMadeValid = g_utf8_make_valid(xml_content.c_str(), xml_content.bytes());
-        try {
-            parser.parse_memory(pMadeValid);
-            parseOk = true;
-        }
-        catch (xmlpp::parse_error& e) {
-            spdlog::error("{} [2] {}", __FUNCTION__, e.what());
-        }
-        if (not parseOk) {
-            auto sanitised = str::sanitize_bad_symbols(pMadeValid);
-            try {
-                parser.parse_memory(sanitised);
-                parseOk = true;
-            }
-            catch (xmlpp::parse_error& e) {
-                spdlog::error("{} [3] {}", __FUNCTION__, e.what());
-            }
-            if (not parseOk) {
-                return false;
-            }
-        }
-    }
-    return parser.get_document() and parser.get_document()->get_root_node();
-}
-
-void CtXmlHelper::drawing_canvases_to_xml(xmlpp::Element* p_node_node,
-                                           const std::vector<CtDrawingCanvas>& canvases)
-{
-    if (canvases.empty()) return;
-    auto* p_dc = p_node_node->add_child("drawing_canvases");
-    for (const auto& canvas : canvases) {
-        auto* p_canvas = p_dc->add_child("canvas");
-        p_canvas->set_attribute("x", std::to_string(canvas.x));
-        p_canvas->set_attribute("y", std::to_string(canvas.y));
-        p_canvas->set_attribute("width", std::to_string(canvas.width));
-        p_canvas->set_attribute("height", std::to_string(canvas.height));
-        p_canvas->set_attribute("corner_radius", std::to_string(canvas.cornerRadius));
-        if (!canvas.name.empty()) {
-            p_canvas->set_attribute("name", canvas.name);
-        }
-        p_canvas->set_attribute("bg_color", canvas.bgColor);
-        p_canvas->set_attribute("bg_opacity", std::to_string(canvas.bgOpacity));
-        if (canvas.showBorderWhenInactive) {
-            p_canvas->set_attribute("show_border_inactive", "1");
-        }
-        if (canvas.tsCreation != 0) p_canvas->set_attribute("ts_creation", std::to_string(canvas.tsCreation));
-        if (canvas.tsLastSave != 0) p_canvas->set_attribute("ts_lastsave", std::to_string(canvas.tsLastSave));
-        for (const auto& stroke : canvas.strokes) {
-            auto* p_stroke = p_canvas->add_child("stroke");
-            p_stroke->set_attribute("color", stroke.color);
-            if (stroke.fillColor != "#ffffff") {
-                p_stroke->set_attribute("fill_color", stroke.fillColor);
-            }
-            p_stroke->set_attribute("width", std::to_string(stroke.lineWidth));
-            p_stroke->set_attribute("opacity", std::to_string(stroke.opacity));
-            if (stroke.type != CtDrawingElementType::Freehand) {
-                p_stroke->set_attribute("type", std::to_string(static_cast<int>(stroke.type)));
-            }
-            if (stroke.lineStyle != CtDrawingLineStyle::Solid) {
-                p_stroke->set_attribute("line_style", std::to_string(static_cast<int>(stroke.lineStyle)));
-            }
-            if (stroke.filled) {
-                p_stroke->set_attribute("filled", "1");
-            }
-            if (std::abs(stroke.rotation) > 1e-6) {
-                p_stroke->set_attribute("rotation", std::to_string(stroke.rotation));
-            }
-            if (stroke.arrowHead != CtDrawingArrowHead::None) {
-                p_stroke->set_attribute("arrow_head", std::to_string(static_cast<int>(stroke.arrowHead)));
-                p_stroke->set_attribute("arrow_style", std::to_string(static_cast<int>(stroke.arrowStyle)));
-            }
-            if (!stroke.textContent.empty()) {
-                p_stroke->set_attribute("text", stroke.textContent);
-            }
-            if (stroke.type == CtDrawingElementType::Text) {
-                p_stroke->set_attribute("font_family", stroke.fontFamily);
-                p_stroke->set_attribute("font_size", std::to_string(stroke.fontSize));
-                if (!stroke.fontTransform.isIdentity()) {
-                    p_stroke->set_attribute("font_tf_a", std::to_string(stroke.fontTransform.a));
-                    p_stroke->set_attribute("font_tf_b", std::to_string(stroke.fontTransform.b));
-                    p_stroke->set_attribute("font_tf_c", std::to_string(stroke.fontTransform.c));
-                    p_stroke->set_attribute("font_tf_d", std::to_string(stroke.fontTransform.d));
-                }
-            }
-            std::string pointsStr;
-            for (size_t i = 0; i < stroke.points.size(); ++i) {
-                if (i > 0) pointsStr += ";";
-                pointsStr += std::to_string(stroke.points[i].x) + "," +
-                             std::to_string(stroke.points[i].y);
-            }
-            p_stroke->add_child_text(pointsStr);
-        }
-    }
-}
-
-std::vector<CtDrawingCanvas> CtXmlHelper::drawing_canvases_from_xml(const xmlpp::Element* p_node_node)
-{
-    std::vector<CtDrawingCanvas> canvases;
-    for (auto* child : p_node_node->get_children("drawing_canvases")) {
-        auto* dcElem = dynamic_cast<const xmlpp::Element*>(child);
-        if (!dcElem) continue;
-        for (auto* canvasChild : dcElem->get_children("canvas")) {
-            auto* canvasElem = dynamic_cast<const xmlpp::Element*>(canvasChild);
-            if (!canvasElem) continue;
-            CtDrawingCanvas canvas;
-            canvas.x = std::stod(canvasElem->get_attribute_value("x"));
-            canvas.y = std::stod(canvasElem->get_attribute_value("y"));
-            canvas.width = std::stod(canvasElem->get_attribute_value("width"));
-            canvas.height = std::stod(canvasElem->get_attribute_value("height"));
-            auto crStr = canvasElem->get_attribute_value("corner_radius");
-            if (!crStr.empty()) canvas.cornerRadius = std::stod(crStr);
-            auto nameStr = canvasElem->get_attribute_value("name");
-            if (!nameStr.empty()) canvas.name = nameStr;
-            auto bgColorStr = canvasElem->get_attribute_value("bg_color");
-            if (!bgColorStr.empty()) canvas.bgColor = bgColorStr;
-            auto bgOpStr = canvasElem->get_attribute_value("bg_opacity");
-            if (!bgOpStr.empty()) canvas.bgOpacity = std::stod(bgOpStr);
-            auto showBorderStr = canvasElem->get_attribute_value("show_border_inactive");
-            if (!showBorderStr.empty()) canvas.showBorderWhenInactive = (showBorderStr == "1");
-            auto tsCrStr = canvasElem->get_attribute_value("ts_creation");
-            if (!tsCrStr.empty()) canvas.tsCreation = std::stoll(tsCrStr);
-            auto tsLsStr = canvasElem->get_attribute_value("ts_lastsave");
-            if (!tsLsStr.empty()) canvas.tsLastSave = std::stoll(tsLsStr);
-            for (auto* strokeChild : canvasElem->get_children("stroke")) {
-                auto* strokeElem = dynamic_cast<const xmlpp::Element*>(strokeChild);
-                if (!strokeElem) continue;
-                CtDrawingStroke stroke;
-                stroke.color = strokeElem->get_attribute_value("color");
-                auto fillColorStr = strokeElem->get_attribute_value("fill_color");
-                if (!fillColorStr.empty()) stroke.fillColor = fillColorStr;
-                auto wStr = strokeElem->get_attribute_value("width");
-                if (!wStr.empty()) stroke.lineWidth = std::stod(wStr);
-                auto oStr = strokeElem->get_attribute_value("opacity");
-                if (!oStr.empty()) stroke.opacity = std::stod(oStr);
-                auto typeStr = strokeElem->get_attribute_value("type");
-                if (!typeStr.empty()) stroke.type = static_cast<CtDrawingElementType>(std::stoi(typeStr));
-                auto lineStyleStr = strokeElem->get_attribute_value("line_style");
-                if (!lineStyleStr.empty()) stroke.lineStyle = static_cast<CtDrawingLineStyle>(std::stoi(lineStyleStr));
-                auto filledStr = strokeElem->get_attribute_value("filled");
-                if (!filledStr.empty()) stroke.filled = (filledStr == "1");
-                auto rotationStr = strokeElem->get_attribute_value("rotation");
-                if (!rotationStr.empty()) stroke.rotation = std::stod(rotationStr);
-                auto arrowHeadStr = strokeElem->get_attribute_value("arrow_head");
-                if (!arrowHeadStr.empty()) stroke.arrowHead = static_cast<CtDrawingArrowHead>(std::stoi(arrowHeadStr));
-                auto arrowStyleStr = strokeElem->get_attribute_value("arrow_style");
-                if (!arrowStyleStr.empty()) stroke.arrowStyle = static_cast<CtDrawingArrowStyle>(std::stoi(arrowStyleStr));
-                auto textStr = strokeElem->get_attribute_value("text");
-                if (!textStr.empty()) stroke.textContent = textStr;
-                auto fontFamStr = strokeElem->get_attribute_value("font_family");
-                if (!fontFamStr.empty()) stroke.fontFamily = fontFamStr;
-                auto fontSzStr = strokeElem->get_attribute_value("font_size");
-                if (!fontSzStr.empty()) stroke.fontSize = std::stod(fontSzStr);
-                auto ftA = strokeElem->get_attribute_value("font_tf_a");
-                if (!ftA.empty()) stroke.fontTransform.a = std::stod(ftA);
-                auto ftB = strokeElem->get_attribute_value("font_tf_b");
-                if (!ftB.empty()) stroke.fontTransform.b = std::stod(ftB);
-                auto ftC = strokeElem->get_attribute_value("font_tf_c");
-                if (!ftC.empty()) stroke.fontTransform.c = std::stod(ftC);
-                auto ftD = strokeElem->get_attribute_value("font_tf_d");
-                if (!ftD.empty()) stroke.fontTransform.d = std::stod(ftD);
-                // parse points from text content
-                auto* textNode = strokeElem->get_child_text();
-                if (textNode) {
-                    std::string content = textNode->get_content();
-                    size_t pos = 0;
-                    while (pos < content.size()) {
-                        size_t commaPos = content.find(',', pos);
-                        if (commaPos == std::string::npos) break;
-                        size_t semiPos = content.find(';', commaPos);
-                        if (semiPos == std::string::npos) semiPos = content.size();
-                        double px = std::stod(content.substr(pos, commaPos - pos));
-                        double py = std::stod(content.substr(commaPos + 1, semiPos - commaPos - 1));
-                        stroke.points.push_back({px, py});
-                        pos = semiPos + 1;
-                    }
-                }
-                canvas.strokes.push_back(std::move(stroke));
-            }
-            canvases.push_back(std::move(canvas));
-        }
-    }
-    return canvases;
 }

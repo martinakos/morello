@@ -39,16 +39,16 @@ struct CtPangoNewPage : public CtPangoObject
 
 struct CtPangoText : public CtPangoObject
 {
-    CtPangoText(const Glib::ustring& text_,
-                const Glib::ustring& synt_highl_,
+    CtPangoText(const CtString& text_,
+                const CtString& synt_highl_,
                 const int indent_,
                 const PangoDirection pango_dir_)
      : text{text_}
      , synt_highl{synt_highl_}
      , indent{indent_}
      , pango_dir{pango_dir_} {}
-    const Glib::ustring     text;
-    const Glib::ustring     synt_highl;
+    const CtString     text;
+    const CtString     synt_highl;
     const int               indent{0};
     const PangoDirection    pango_dir{PANGO_DIRECTION_NEUTRAL};
     // Paragraph justification. Not markup — it is applied to the layout in
@@ -59,25 +59,25 @@ struct CtPangoText : public CtPangoObject
 
 struct CtPangoLink : public CtPangoText
 {
-    CtPangoLink(const Glib::ustring& text,
+    CtPangoLink(const CtString& text,
                 const int indent,
-                const Glib::ustring& link_,
+                const CtString& link_,
                 const PangoDirection pango_dir)
      : CtPangoText{text, CtConst::RICH_TEXT_ID, indent, pango_dir}
      , link{link_} {}
-    const Glib::ustring link;
+    const CtString link;
 };
 
 struct CtPangoDest : public CtPangoText
 {
-    CtPangoDest(const Glib::ustring& text,
-                const Glib::ustring& synt_highl,
+    CtPangoDest(const CtString& text,
+                const CtString& synt_highl,
                 const int indent,
-                const Glib::ustring& dest_,
+                const CtString& dest_,
                 const PangoDirection pango_dir)
      : CtPangoText{text, synt_highl, indent, pango_dir}
      , dest{dest_} {}
-    const Glib::ustring dest;
+    const CtString dest;
 };
 
 // A drawing canvas to be exported. Canvases are document-model objects, not
@@ -113,7 +113,7 @@ class CtExport2Pango
 public:
     CtExport2Pango(CtMainWin* pCtMainWin);
 
-    Glib::ustring pango_get_from_code_buffer(Glib::RefPtr<Gtk::TextBuffer> code_buffer,
+    CtString pango_get_from_code_buffer(CtTextBufferPtr code_buffer,
                                              int sel_start,
                                              int sel_end,
                                              const std::string& syntax_highlighting);
@@ -122,20 +122,20 @@ public:
                                        int sel_end,
                                        std::vector<CtPangoObjectPtr>& out_slots);
     // Concatenated pango markup for a rich-text TextBuffer (used for rich-table cells).
-    Glib::ustring pango_get_from_rich_buffer(Glib::RefPtr<Gtk::TextBuffer> curr_buffer,
+    CtString pango_get_from_rich_buffer(CtTextBufferPtr curr_buffer,
                                              int start_offset = 0,
                                              int end_offset = -1);
 
 private:
     void                         _pango_process_slot(int start_offset,
                                                      int end_offset,
-                                                     Glib::RefPtr<Gtk::TextBuffer> curr_buffer,
+                                                     CtTextBufferPtr curr_buffer,
                                                      std::vector<CtPangoObjectPtr>& out_slots);
-    void                         _pango_text_serialize(const Gtk::TextIter& start_iter,
-                                                       Gtk::TextIter end_iter,
+    void                         _pango_text_serialize(const CtTextIter& start_iter,
+                                                       CtTextIter end_iter,
                                                        const CtCurrAttributesMap& curr_attributes,
                                                        std::vector<CtPangoObjectPtr>& out_slots);
-    std::shared_ptr<CtPangoText> _pango_link_url(const Glib::ustring& tagged_text, const Glib::ustring& link, const int indent, const PangoDirection pango_dir);
+    std::shared_ptr<CtPangoText> _pango_link_url(const CtString& tagged_text, const CtString& link, const int indent, const PangoDirection pango_dir);
 
 private:
     CtMainWin* const _pCtMainWin;
@@ -163,8 +163,8 @@ public:
 private:
     // one line of the table of contents: what to show, where to jump, how deep
     struct CtTocEntry {
-        Glib::ustring name;
-        gint64        node_id;
+        CtString name;
+        int64_t        node_id;
         int           depth;
     };
     void             _nodes_all_export_print_iter(CtTreeIter tree_iter,
@@ -226,9 +226,9 @@ struct CtPageImage : public CtPageElement
 
 struct CtPageCanvas : public CtPageElement
 {
-    CtPageCanvas(const int x_, Glib::RefPtr<Gdk::Pixbuf> pixbuf_, const double scale_)
+    CtPageCanvas(const int x_, CtPixbufPtr pixbuf_, const double scale_)
      : CtPageElement{x_}, pixbuf{pixbuf_}, scale{scale_} {}
-    Glib::RefPtr<Gdk::Pixbuf> pixbuf;
+    CtPixbufPtr pixbuf;
     const double              scale{1.0};
 };
 
@@ -349,9 +349,9 @@ struct CtPrintData
     Glib::RefPtr<Gtk::PrintContext>    context;
 
     CtPrintPages                       pages;
-    Glib::ustring                      warning;
+    CtString                      warning;
 
-    std::list<Glib::ustring>           cairo_names;
+    std::list<CtString>           cairo_names;
 };
 
 class CtPrint
@@ -370,7 +370,7 @@ public:
 private:
     void _on_begin_print_text(const Glib::RefPtr<Gtk::PrintContext>& context, CtPrintData* print_data);
     void _on_draw_page_text(const Glib::RefPtr<Gtk::PrintContext>& context, int page_nr, CtPrintData* print_data);
-    bool _cairo_tag_can_apply(const Glib::ustring& tag_name, const Glib::ustring& tag_attr, const CtPrintData* print_data);
+    bool _cairo_tag_can_apply(const CtString& tag_name, const CtString& tag_attr, const CtPrintData* print_data);
 
 private:
     void _process_pango_text(CtPrintData* print_data, CtPangoText* text_slot);
@@ -379,15 +379,15 @@ private:
     void _process_pango_table(CtPrintData* print_data, const CtTableCommon* table, const CtPangoWidget* pango_widget);
 
     Glib::RefPtr<Pango::Layout> _codebox_get_layout(const CtCodebox* codebox,
-                                                    Glib::ustring content,
+                                                    CtString content,
                                                     Glib::RefPtr<Gtk::PrintContext> context,
                                                     const int codebox_width);
     void                        _codebox_split_content(const CtCodebox* codebox,
-                                                       Glib::ustring original_content,
+                                                       CtString original_content,
                                                        const int check_height,
                                                        const Glib::RefPtr<Gtk::PrintContext>& context,
-                                                       Glib::ustring& first_split,
-                                                       Glib::ustring& second_split,
+                                                       CtString& first_split,
+                                                       CtString& second_split,
                                                        const int codebox_width);
 
     CtPageTable::TableLayouts   _table_get_layouts(const CtTableCommon* table,

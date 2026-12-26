@@ -31,7 +31,7 @@
 #include "ct_dialogs.h"
 #include "ct_command_bridge.h"
 
-void CtStatusBar::_set_field(Gtk::Label& label, Gtk::Separator& sep, const Glib::ustring& boldKey, const Glib::ustring& val)
+void CtStatusBar::_set_field(Gtk::Label& label, Gtk::Separator& sep, const CtString& boldKey, const CtString& val)
 {
     if (val.empty()) {
         label.hide();
@@ -46,26 +46,26 @@ void CtStatusBar::_set_field(Gtk::Label& label, Gtk::Separator& sep, const Glib:
     }
 }
 
-void CtStatusBar::update_node_fields(const Glib::ustring& nodeId,
-                                     const Glib::ustring& type,
-                                     const Glib::ustring& tags,
-                                     const Glib::ustring& spell,
-                                     const Glib::ustring& wordCount,
-                                     const Glib::ustring& size,
-                                     const Glib::ustring& dateCreated,
-                                     const Glib::ustring& dateModified,
-                                     const Glib::ustring& subnodes)
+void CtStatusBar::update_node_fields(const CtString& nodeId,
+                                     const CtString& type,
+                                     const CtString& tags,
+                                     const CtString& spell,
+                                     const CtString& wordCount,
+                                     const CtString& size,
+                                     const CtString& dateCreated,
+                                     const CtString& dateModified,
+                                     const CtString& subnodes)
 {
     messageLabel.hide();
-    _set_field(nodeField,         fieldSeparators[0], Glib::ustring{_("Node")} + _(": "), nodeId);
-    _set_field(typeField,         fieldSeparators[1], Glib::ustring{_("Type")} + _(": "), type);
-    _set_field(tagsField,         fieldSeparators[2], Glib::ustring{_("Tags")} + _(": "), tags);
-    _set_field(spellField,        fieldSeparators[3], Glib::ustring{_("Spell Check")} + _(": "), spell);
-    _set_field(wordCountField,    fieldSeparators[4], Glib::ustring{_("Word Count")} + _(": "), wordCount);
-    _set_field(sizeField,         fieldSeparators[5], Glib::ustring{_("Size")} + _(": "), size);
-    _set_field(dateCreatedField,  fieldSeparators[6], Glib::ustring{_("Date Created")} + _(": "), dateCreated);
-    _set_field(dateModifiedField, fieldSeparators[7], Glib::ustring{_("Date Modified")} + _(": "), dateModified);
-    _set_field(subnodesField,     fieldSeparators[8], Glib::ustring{_("Subnodes")} + _(": "), subnodes);
+    _set_field(nodeField,         fieldSeparators[0], CtString{_("Node")} + _(": "), nodeId);
+    _set_field(typeField,         fieldSeparators[1], CtString{_("Type")} + _(": "), type);
+    _set_field(tagsField,         fieldSeparators[2], CtString{_("Tags")} + _(": "), tags);
+    _set_field(spellField,        fieldSeparators[3], CtString{_("Spell Check")} + _(": "), spell);
+    _set_field(wordCountField,    fieldSeparators[4], CtString{_("Word Count")} + _(": "), wordCount);
+    _set_field(sizeField,         fieldSeparators[5], CtString{_("Size")} + _(": "), size);
+    _set_field(dateCreatedField,  fieldSeparators[6], CtString{_("Date Created")} + _(": "), dateCreated);
+    _set_field(dateModifiedField, fieldSeparators[7], CtString{_("Date Modified")} + _(": "), dateModified);
+    _set_field(subnodesField,     fieldSeparators[8], CtString{_("Subnodes")} + _(": "), subnodes);
 }
 
 void CtStatusBar::clear_node_fields()
@@ -82,7 +82,7 @@ void CtStatusBar::clear_node_fields()
     for (auto& sep : fieldSeparators) sep.hide();
 }
 
-void CtStatusBar::push(const Glib::ustring& text)
+void CtStatusBar::push(const CtString& text)
 {
     _msgStack.push_back(text);
     clear_node_fields();
@@ -106,7 +106,7 @@ void CtStatusBar::pop()
     }
 }
 
-void CtStatusBar::update_status(const Glib::ustring& text)
+void CtStatusBar::update_status(const CtString& text)
 {
     clear_node_fields();
     messageLabel.set_text(text);
@@ -115,16 +115,16 @@ void CtStatusBar::update_status(const Glib::ustring& text)
 
 void CtStatusBar::update_zoom_level(int zoomPercent)
 {
-    zoomLabel.set_markup(fmt::format(" <b>Zoom: {}%</b> ", zoomPercent > 0 ? zoomPercent : 100));
+    zoomLabel.set_markup(ct_format(" <b>Zoom: {}%</b> ", zoomPercent > 0 ? zoomPercent : 100));
 }
 
 void CtStatusBar::new_cursor_pos(const int r, const int c)
 {
     if (_r != r or _c != c) {
 #if GLIBMM_MAJOR_VERSION > 2 || (GLIBMM_MAJOR_VERSION == 2 && GLIBMM_MINOR_VERSION >= 62)
-        cursorPos.set_markup(Glib::ustring::sprintf(" <b>(%d,%d)</b>", r, c));
+        cursorPos.set_markup(CtString::sprintf(" <b>(%d,%d)</b>", r, c));
 #else /* glibmm < 2.62 */
-        cursorPos.set_markup(fmt::format(" <b>({},{})</b>", r, c));
+        cursorPos.set_markup(ct_format(" <b>({},{})</b>", r, c));
 #endif /* glibmm < 2.62 */
         _r = r;
         _c = c;
@@ -245,22 +245,22 @@ CtMainWin::CtMainWin(bool                            no_gui,
     textView.set_sensitive(false);
 
     // GTK3 signal connections (popup/event/motion) not available in GTK4
-    textView.signal_populate_popup().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_populate_popup));
-    textView.signal_motion_notify_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_motion_notify_event));
-    textView.signal_visibility_notify_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_visibility_notify_event));
-    textView.signal_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_event));
-    textView.signal_event_after().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_event_after));
-    textView.signal_scroll_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_scroll_event));
+    textView.signal_populate_popup().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_populate_popup));
+    textView.signal_motion_notify_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_motion_notify_event));
+    textView.signal_visibility_notify_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_visibility_notify_event));
+    textView.signal_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_event));
+    textView.signal_event_after().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_event_after));
+    textView.signal_scroll_event().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_scroll_event));
 
     _uCtPairCodeboxMainWin.reset(new CtPairCodeboxMainWin{nullptr, this});
     g_signal_connect(G_OBJECT(_ctTextview.gobj()), "cut-clipboard", G_CALLBACK(CtClipboard::on_cut_clipboard), _uCtPairCodeboxMainWin.get());
     g_signal_connect(G_OBJECT(_ctTextview.gobj()), "copy-clipboard", G_CALLBACK(CtClipboard::on_copy_clipboard), _uCtPairCodeboxMainWin.get());
     g_signal_connect(G_OBJECT(_ctTextview.gobj()), "paste-clipboard", G_CALLBACK(CtClipboard::on_paste_clipboard), _uCtPairCodeboxMainWin.get());
-    // g_signal_connect runs BEFORE the default handler, so returning TRUE for middle-click
+    // g_signal_connect runs BEFORE the default handler, so returning true for middle-click
     // suppresses GtkTextView's built-in PRIMARY paste (which would bypass our undo tracking).
     g_signal_connect(G_OBJECT(_ctTextview.gobj()), "button-press-event", G_CALLBACK(CtClipboard::on_button_press_event), _uCtPairCodeboxMainWin.get());
 
-    signal_key_press_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_window_key_press_event), false);
+    signal_key_press_event().connect(ct_mem_fun(*this, &CtMainWin::_on_window_key_press_event), false);
     signal_show().connect([this](){
         auto rGdkWin = this->get_window();
         if (rGdkWin) {
@@ -321,8 +321,8 @@ CtMainWin::CtMainWin(bool                            no_gui,
                 _hPanedRight.property_position() = hPanedRightW - _pCtConfig->hpanedRightPos;
             }
             _uCtTimelinePanel->get_widget().property_visible() = _pCtConfig->timelineEnabled && _pCtConfig->timelinePanelVisible;
-            _ctTextview.mm().signal_size_allocate().connect(sigc::mem_fun(*this, &CtMainWin::_on_textview_size_allocate));
-            signal_configure_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_window_configure_event), false);
+            _ctTextview.mm().signal_size_allocate().connect(ct_mem_fun(*this, &CtMainWin::_on_textview_size_allocate));
+            signal_configure_event().connect(ct_mem_fun(*this, &CtMainWin::_on_window_configure_event), false);
 
             // show status icon if needed
             if (_pCtConfig->systrayOn) {
@@ -331,7 +331,7 @@ CtMainWin::CtMainWin(bool                            no_gui,
         });
     }
 
-    dispatcherErrorMsg.connect(sigc::mem_fun(*this, &CtMainWin::_on_dispatcher_error_msg));
+    dispatcherErrorMsg.connect(ct_mem_fun(*this, &CtMainWin::_on_dispatcher_error_msg));
 }
 
 // --- Signal emit/connect wrappers ------------------------------
@@ -439,7 +439,7 @@ bool CtMainWin::start_on_systray_delayed_file_open_kick()
         if (file_open(startOnSystray_delayedFilepath, startOnSystray_delayedNodeName, startOnSystray_delayedAnchorName)) {
             return true;
         }
-        spdlog::warn("%s Couldn't open file: %s", __FUNCTION__, _startOnSystray_delayedFilepath);
+        ctlog::warn("%s Couldn't open file: %s", __FUNCTION__, _startOnSystray_delayedFilepath);
     }
     return false;
 }
@@ -481,16 +481,16 @@ void CtMainWin::_reset_CtTreestore_CtTreeview()
     show_hide_tree_lines(_pCtConfig->treeLinesVisible);
 
     _tree_just_auto_expanded = false;
-    _uCtTreeview->signal_cursor_changed().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_cursor_changed));
-    _uCtTreeview->signal_button_release_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_button_release_event));
-    _uCtTreeview->signal_event_after().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_event_after));
-    _uCtTreeview->signal_row_activated().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_row_activated));
-    _uCtTreeview->signal_row_expanded().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_row_expanded));
-    _uCtTreeview->signal_row_collapsed().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_row_collapsed));
-    _uCtTreeview->signal_test_collapse_row().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_test_collapse_row));
-    _uCtTreeview->signal_key_press_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_key_press_event), false);
-    _uCtTreeview->signal_scroll_event().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_scroll_event));
-    _uCtTreeview->signal_popup_menu().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_popup_menu));
+    _uCtTreeview->signal_cursor_changed().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_cursor_changed));
+    _uCtTreeview->signal_button_release_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_button_release_event));
+    _uCtTreeview->signal_event_after().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_event_after));
+    _uCtTreeview->signal_row_activated().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_activated));
+    _uCtTreeview->signal_row_expanded().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_expanded));
+    _uCtTreeview->signal_row_collapsed().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_row_collapsed));
+    _uCtTreeview->signal_test_collapse_row().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_test_collapse_row));
+    _uCtTreeview->signal_key_press_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_key_press_event), false);
+    _uCtTreeview->signal_scroll_event().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_scroll_event));
+    _uCtTreeview->signal_popup_menu().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_popup_menu));
 
     _uCtTreeview->drag_source_set(std::vector<Gtk::TargetEntry>{Gtk::TargetEntry{"CT_DND", Gtk::TARGET_SAME_WIDGET, 0}},
                                   Gdk::BUTTON1_MASK,
@@ -498,9 +498,9 @@ void CtMainWin::_reset_CtTreestore_CtTreeview()
     _uCtTreeview->drag_dest_set(std::vector<Gtk::TargetEntry>{Gtk::TargetEntry{"CT_DND", Gtk::TARGET_SAME_WIDGET, 0}},
                                 Gtk::DEST_DEFAULT_ALL,
                                 Gdk::ACTION_MOVE);
-    _uCtTreeview->signal_drag_motion().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_drag_motion));
-    _uCtTreeview->signal_drag_data_received().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_drag_data_received));
-    _uCtTreeview->signal_drag_data_get().connect(sigc::mem_fun(*this, &CtMainWin::_on_treeview_drag_data_get));
+    _uCtTreeview->signal_drag_motion().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_motion));
+    _uCtTreeview->signal_drag_data_received().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_data_received));
+    _uCtTreeview->signal_drag_data_get().connect(ct_mem_fun(*this, &CtMainWin::_on_treeview_drag_data_get));
 
     _uCtTreeview->get_style_context()->add_class("ct-tree-panel");
     _uCtTreeview->set_margin_bottom(20);  // so horiz scroll doens't prevent to select the bottom element
@@ -562,17 +562,17 @@ void CtMainWin::config_update_data_from_curr_status()
 
 void CtMainWin::update_theme()
 {
-    auto font_to_string = [](const Pango::FontDescription& font, const Glib::ustring&
+    auto font_to_string = [](const Pango::FontDescription& font, const CtString&
 #if defined(_WIN32)
                                                                                       fallbackFont
 #endif /* _WIN32 */
                             )->std::string{
         // adds fallback font on Win32; on Linux, fonts work ok without explicit fallback
         // https://docs.gtk.org/gtk3/css-properties.html#font-properties
-        // NOTE: {{ and }} are fmt::format escapes for { and }
-        std::string retStr = fmt::format(" {{ font-family: \"{}\"", Glib::locale_from_utf8(font.get_family()));
+        // NOTE: {{ and }} are ct_format escapes for { and }
+        std::string retStr = ct_format(" {{ font-family: \"{}\"", Glib::locale_from_utf8(font.get_family()));
 #if defined(_WIN32)
-        retStr += fmt::format(",\"{}\"", fallbackFont.raw());
+        retStr += ct_format(",\"{}\"", fallbackFont.raw());
 #endif /* _WIN32 */
         const Pango::Style style_enum = font.get_style();
         const char* style_str = "normal";
@@ -601,7 +601,7 @@ void CtMainWin::update_theme()
         // an 11.5pt font to "11pt", clamping the rendered size and breaking
         // zoom-in after any fractional zoom-out step.
         const double sizePt = (double)font.get_size() / (double)Pango::SCALE;
-        retStr += fmt::format("; font-size: {:.3f}pt; font-weight: {}; font-style: {}; font-stretch: {}; font-variant: {}; }} ",
+        retStr += ct_format("; font-size: {:.3f}pt; font-weight: {}; font-style: {}; font-stretch: {}; font-variant: {}; }} ",
             sizePt, std::to_string(font.get_weight()), style_str, stretch_str, variant_str);
         return retStr;
     };
@@ -639,7 +639,7 @@ void CtMainWin::update_theme()
 #endif // _WIN32
     if (_pCtConfig->scrollSliderMin) {
         // scrollbar too thin (#2427)
-        css_str += "scrollbar slider { " + fmt::format("min-width: {0}px; min-height: {0}px;", _pCtConfig->scrollSliderMin) + " } ";
+        css_str += "scrollbar slider { " + ct_format("min-width: {0}px; min-height: {0}px;", _pCtConfig->scrollSliderMin) + " } ";
     }
     css_str += ".ct-table-header-cell { font-weight: bold; } ";
     // the border colour is also the colour of the lines between the cells, almost white in the default theme
@@ -649,8 +649,8 @@ void CtMainWin::update_theme()
     css_str += "toolbar button { padding: 0px; } ";
     css_str += "textview border { background-color: transparent; } "; // Loss of transparency with PNGs (#1402, #2132)
     {
-        Gdk::RGBA bgRgba = _pCtConfig->get_rt_bg_color();
-        std::string bgHex = fmt::format("#{:02x}{:02x}{:02x}",
+        CtColor bgRgba = _pCtConfig->get_rt_bg_color();
+        std::string bgHex = ct_format("#{:02x}{:02x}{:02x}",
             static_cast<int>(bgRgba.get_red()   * 255),
             static_cast<int>(bgRgba.get_green() * 255),
             static_cast<int>(bgRgba.get_blue()  * 255));
@@ -841,7 +841,7 @@ void CtMainWin::window_header_update()
         }
 
         // update button labels and node_ids
-        const gint64 curr_node_id = currTreeIter.get_node_id();
+        const int64_t curr_node_id = currTreeIter.get_node_id();
         int button_idx{0};
         std::vector<Gtk::Widget*> buttons = _ctWinHeader.buttonBox.get_children();
         // Populate recent nodes from navigation history
@@ -849,8 +849,8 @@ void CtMainWin::window_header_update()
         for (auto iter = _visitedNodes.rbegin(); iter != _visitedNodes.rend(); ++iter) {
             if (!_pCtConfig->nodesOnNodeNameHeaderFIFO && *iter == curr_node_id) continue;
             if (CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(*iter)) {
-                Glib::ustring name = "<span font_desc=\"" + _pCtConfig->treeFont + "\">" + str::xml_escape(ct_tree_iter.get_node_name()) + "</span>";
-                Glib::ustring tooltip = CtMiscUtil::get_node_hierarchical_name(ct_tree_iter, "/", false);
+                CtString name = "<span font_desc=\"" + _pCtConfig->treeFont + "\">" + str::xml_escape(ct_tree_iter.get_node_name()) + "</span>";
+                CtString tooltip = CtMiscUtil::get_node_hierarchical_name(ct_tree_iter, "/", false);
                 if (auto pButton = dynamic_cast<Gtk::Button*>(buttons[buttons.size() - 1 - button_idx])) {
                     if (auto pHBox = dynamic_cast<Gtk::Box*>(pButton->get_child())) {
                         std::vector<Gtk::Widget*> hbox_children = pHBox->get_children();
@@ -868,12 +868,12 @@ void CtMainWin::window_header_update()
                                 pImage->set(get_icon_theme()->load_icon(node_icon, icon_size));
                             }
                             else {
-                                spdlog::debug("? pLabel pImage");
+                                ctlog::debug("? pLabel pImage");
                             }
                         }
                     }
                     else {
-                        spdlog::debug("? pHBox");
+                        ctlog::debug("? pHBox");
                     }
                     pButton->set_tooltip_text(tooltip);
                     if (_pCtConfig->nodesOnNodeNameHeaderAutoSize) {
@@ -883,7 +883,7 @@ void CtMainWin::window_header_update()
                     _ctWinHeader.button_to_node_id[pButton] = *iter;
                 }
                 else {
-                    spdlog::debug("? pButton");
+                    ctlog::debug("? pButton");
                 }
                 ++button_idx;
                 if (button_idx == _pCtConfig->nodesOnNodeNameHeader) {
@@ -1017,8 +1017,8 @@ void CtMainWin::menu_set_bookmark_menu_items()
 {
     _resolve_bookmarks_submenus();
 
-    std::list<std::tuple<gint64, Glib::ustring, const char*>> bookmarks;
-    for (const gint64& node_id : _uCtTreestore->bookmarks_get()) {
+    std::list<std::tuple<int64_t, CtString, const char*>> bookmarks;
+    for (const int64_t& node_id : _uCtTreestore->bookmarks_get()) {
         CtTreeIter ct_tree_iter = _uCtTreestore->get_node_from_node_id(node_id);
         bookmarks.push_back(std::make_tuple(node_id,
             ct_tree_iter.get_node_name(),
@@ -1027,7 +1027,7 @@ void CtMainWin::menu_set_bookmark_menu_items()
                 ct_tree_iter.get_node_custom_icon_id())));
     }
 
-    sigc::slot<void, gint64> bookmark_action = [&](gint64 node_id) {
+    sigc::slot<void, int64_t> bookmark_action = [&](int64_t node_id) {
         CtTreeIter tree_iter = _uCtTreestore->get_node_from_node_id(node_id);
         if (tree_iter) {
             _uCtTreeview->set_cursor_safe(tree_iter);
@@ -1044,15 +1044,15 @@ void CtMainWin::menu_set_items_recent_documents()
 {
     if (not _pCtConfig->rememberRecentDocs) return;
     sigc::slot<void, const std::string&> recent_doc_open_action = [&](const std::string& filepath){
-        if (Glib::file_test(filepath, Glib::FILE_TEST_EXISTS)) {
+        if (fs::exists(filepath)) {
             if (file_open(filepath, ""/*node*/, ""/*anchor*/)) {
                 _pCtConfig->recentDocsFilepaths.move_or_push_front(fs_canonicalize_filename(filepath));
                 menu_set_items_recent_documents();
             }
         }
         else {
-            g_autofree gchar* title = g_strdup_printf(_("The Path %s does Not Exist"), str::xml_escape(filepath).c_str());
-            CtDialogs::error_dialog(Glib::ustring{title}, *this);
+            g_autofree char* title = g_strdup_printf(_("The Path %s does Not Exist"), str::xml_escape(filepath).c_str());
+            CtDialogs::error_dialog(CtString{title}, *this);
             _pCtConfig->recentDocsFilepaths.move_or_push_back(fs_canonicalize_filename(filepath));
             menu_set_items_recent_documents();
         }
@@ -1085,7 +1085,7 @@ void CtMainWin::menu_update_undo_redo_menus()
 
 namespace {
 struct UndoRedoCols : public Gtk::TreeModel::ColumnRecord {
-    Gtk::TreeModelColumn<Glib::ustring> desc;
+    Gtk::TreeModelColumn<CtString> desc;
     Gtk::TreeModelColumn<size_t>        idx;
     UndoRedoCols() { add(desc); add(idx); }
 };
@@ -1128,8 +1128,8 @@ void CtMainWin::_setup_undo_redo_popovers()
         pPopup->set_type_hint(Gdk::WINDOW_TYPE_HINT_COMBO);
         pPopup->set_transient_for(*this);
         g_signal_connect(G_OBJECT(pButton->gobj()), "destroy",
-            G_CALLBACK(+[](GtkWidget*, gpointer data) { delete static_cast<Gtk::Window*>(data); }),
-            static_cast<gpointer>(pPopup));
+            G_CALLBACK(+[](GtkWidget*, void* data) { delete static_cast<Gtk::Window*>(data); }),
+            static_cast<void*>(pPopup));
 
         auto* pScrolled = Gtk::manage(new Gtk::ScrolledWindow());
         pScrolled->set_policy(Gtk::POLICY_NEVER, Gtk::POLICY_AUTOMATIC);
@@ -1369,14 +1369,14 @@ void CtMainWin::_zoom_tree(const std::optional<bool> is_increase)
     if (is_increase.has_value()) {
         if (0 == _pCtConfig->treeResetFontSize) {
             _pCtConfig->treeResetFontSize = size_pre;
-            spdlog::debug("{} set reset to {}", __FUNCTION__, size_pre);
+            ctlog::debug("{} set reset to {}", __FUNCTION__, size_pre);
         }
         size_new = size_pre + (is_increase.value() ? 1 : -1);
     }
     else {
         // it's a reset
         if (0 == _pCtConfig->treeResetFontSize || size_pre == _pCtConfig->treeResetFontSize) {
-            spdlog::debug("{} reset not necessary", __FUNCTION__);
+            ctlog::debug("{} reset not necessary", __FUNCTION__);
         }
         else {
             size_new = _pCtConfig->treeResetFontSize;
@@ -1388,7 +1388,7 @@ void CtMainWin::_zoom_tree(const std::optional<bool> is_increase)
     signal_app_apply_for_each_window([](CtMainWin* win) {
         win->update_theme();
         win->window_header_update();
-        win->get_tree_store().update_nodes_icon(Gtk::TreeModel::iterator{}, false);
+        win->get_tree_store().update_nodes_icon(CtTreeRowIter{}, false);
     });
     }
 }
@@ -1423,7 +1423,7 @@ void CtMainWin::reset()
     menu_top_optional_bookmarks_enforce();
 
     update_window_save_not_needed();
-    _ctTextview.set_buffer(Glib::RefPtr<Gtk::TextBuffer>{});
+    _ctTextview.set_buffer(CtTextBufferPtr{});
     _ctTextview.set_spell_check(false);
     if (not _no_gui) {
         _ctTextview.mm().set_sensitive(false);
@@ -1445,23 +1445,23 @@ void CtMainWin::update_selected_node_statusbar_info()
         return;
     }
 
-    Glib::ustring typeStr;
+    CtString typeStr;
     const std::string syntaxHighl = treeIter.get_node_syntax_highlighting();
     if (CtConst::RICH_TEXT_ID == syntaxHighl)       typeStr = _("Rich Text");
     else if (CtConst::PLAIN_TEXT_ID == syntaxHighl) typeStr = _("Plain Text");
     else                                            typeStr = syntaxHighl;
 
-    Glib::ustring spellStr;
+    CtString spellStr;
     if (_pCtConfig->enableSpellCheck && treeIter.get_node_is_text()) {
         spellStr = _pCtConfig->spellCheckLang;
     }
 
-    Glib::ustring wordCountStr;
+    CtString wordCountStr;
     if (_pCtConfig->wordCountOn and _uCtActions) {
         wordCountStr = std::to_string(_uCtActions->get_word_count_for_statusbar());
     }
 
-    Glib::ustring sizeStr;
+    CtString sizeStr;
     if (_pCtConfig->nodeSizeOn) {
         size_t totalBytes = 0;
         auto pTextBuffer = treeIter.get_node_text_buffer();
@@ -1510,16 +1510,16 @@ void CtMainWin::update_selected_node_statusbar_info()
         sizeStr = buf;
     }
 
-    Glib::ustring dateCreatedStr;
+    CtString dateCreatedStr;
     if (treeIter.get_node_creating_time() > 0) {
         dateCreatedStr = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_creating_time());
     }
-    Glib::ustring dateModifiedStr;
+    CtString dateModifiedStr;
     if (treeIter.get_node_modification_time() > 0) {
         dateModifiedStr = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_modification_time());
     }
 
-    Glib::ustring subnodesStr;
+    CtString subnodesStr;
     if (_pCtConfig->subnodesOn) {
         size_t direct_children_count{0};
         for (auto child_iter = treeIter->children().begin(); child_iter != treeIter->children().end(); ++child_iter) {
@@ -1588,7 +1588,7 @@ double CtMainWin::get_rt_zoom_scale_factor() const
     return (currSize != (double)resetSize) ? currSize / resetSize : 1.0;
 }
 
-void CtMainWin::tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, gint64 nodeIdToCopyFrom)
+void CtMainWin::tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, int64_t nodeIdToCopyFrom)
 {
     if (not pWinToCopyFrom) {
         CtDialogs::warning_dialog(_("No Previous Node Copy Was Performed During This Session or the Source Tree is No Longer Available."), *this);
@@ -1609,7 +1609,7 @@ void CtMainWin::_init_ocr_manager()
     if (_pOcrManager or not _ocrAvailable) return;
     const std::string modelDir = fs::get_cherrytree_datadir().string() + "/data/ocr_models";
     _pOcrManager.reset(new CtOcrManager{modelDir});
-    _pOcrManager->dispatcherOcrResult.connect(sigc::mem_fun(*this, &CtMainWin::_on_ocr_result_ready));
+    _pOcrManager->dispatcherOcrResult.connect(ct_mem_fun(*this, &CtMainWin::_on_ocr_result_ready));
 }
 
 void CtMainWin::_ocr_start_scan()
@@ -1628,7 +1628,7 @@ void CtMainWin::_ocr_enqueue_incremental()
     _ocrImgSkip = 0;
     // Checking a node loads it: visit only the nodes the storage lists as having
     // unscanned images when it can tell, every node otherwise
-    std::optional<std::vector<gint64>> nodesMissingOcr;
+    std::optional<std::vector<int64_t>> nodesMissingOcr;
     if (CtStorageEntity* pStorageEntity = _uCtStorage ? _uCtStorage->get_storage_entity() : nullptr) {
         nodesMissingOcr = pStorageEntity->get_nodes_with_images_missing_ocr();
     }
@@ -1636,22 +1636,22 @@ void CtMainWin::_ocr_enqueue_incremental()
         _ocrNodeIds = std::move(*nodesMissingOcr);
     }
     else {
-        get_tree_store().get_store()->foreach_iter([this](const Gtk::TreeModel::iterator& iter) -> bool {
+        get_tree_store().get_store()->foreach_iter([this](const CtTreeRowIter& iter) -> bool {
             CtTreeIter ctIter = get_tree_store().to_ct_tree_iter(iter);
             _ocrNodeIds.push_back(ctIter.get_node_id());
             return false;
         });
     }
-    spdlog::info("CtOcrManager: checking {} nodes for images without OCR", _ocrNodeIds.size());
+    ctlog::info("CtOcrManager: checking {} nodes for images without OCR", _ocrNodeIds.size());
     if (not _ocrNodeIds.empty()) {
-        Glib::signal_timeout().connect_once(sigc::mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
+        Glib::signal_timeout().connect_once(ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
     }
 }
 
 void CtMainWin::_ocr_enqueue_next_node()
 {
     if (_ocrNodeIdx >= _ocrNodeIds.size() or not _pOcrManager) return;
-    const gint64 nodeId = _ocrNodeIds[_ocrNodeIdx];
+    const int64_t nodeId = _ocrNodeIds[_ocrNodeIdx];
     CtTreeIter ctIter = get_tree_store().get_node_from_node_id(nodeId);
     bool queueFull = false;
     if (ctIter) {
@@ -1670,17 +1670,17 @@ void CtMainWin::_ocr_enqueue_next_node()
     }
     if (queueFull) {
         Glib::signal_timeout().connect_once(
-            sigc::mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 500);
+            ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 500);
         return;
     }
     _ocrNodeIdx++;
     _ocrImgSkip = 0;
     if (_ocrNodeIdx < _ocrNodeIds.size()) {
-        Glib::signal_timeout().connect_once(sigc::mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
+        Glib::signal_timeout().connect_once(ct_mem_fun(*this, &CtMainWin::_ocr_enqueue_next_node), 1);
     }
     else {
         _ocrNodeIds.clear();
-        spdlog::info("CtOcrManager: incremental enqueue complete, {} images queued", _pOcrManager->total_enqueued());
+        ctlog::info("CtOcrManager: incremental enqueue complete, {} images queued", _pOcrManager->total_enqueued());
     }
 }
 
@@ -1710,24 +1710,24 @@ void CtMainWin::_process_one_ocr_result()
         }
     }
     if (not matched) {
-        spdlog::warn("CtOcrManager: result for node {} dropped — image widget not found", result.nodeId);
+        ctlog::warn("CtOcrManager: result for node {} dropped — image widget not found", result.nodeId);
     }
 
     const size_t remaining = _pOcrManager->pending_count();
     const size_t total = _pOcrManager->total_enqueued();
     if (remaining > 0) {
         _ctStatusBar.ocrLabel.set_markup(
-            Glib::ustring::compose(" <small>OCR: %1/%2</small> ", total - remaining, total));
+            CtString::compose(" <small>OCR: %1/%2</small> ", total - remaining, total));
         _ctStatusBar.ocrLabel.show();
     }
     else {
         _ctStatusBar.ocrLabel.set_markup(
-            Glib::ustring::compose(" <small>OCR: %1/%2</small> ", total, total));
-        Glib::signal_timeout().connect_once(sigc::mem_fun(_ctStatusBar.ocrLabel, &Gtk::Widget::hide), 3000);
+            CtString::compose(" <small>OCR: %1/%2</small> ", total, total));
+        Glib::signal_timeout().connect_once(ct_mem_fun(_ctStatusBar.ocrLabel, &Gtk::Widget::hide), 3000);
     }
 
     if (not _pOcrManager->resultQueue.empty()) {
-        Glib::signal_idle().connect_once(sigc::mem_fun(*this, &CtMainWin::_process_one_ocr_result));
+        Glib::signal_idle().connect_once(ct_mem_fun(*this, &CtMainWin::_process_one_ocr_result));
     }
 }
 #endif

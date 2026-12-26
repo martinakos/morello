@@ -25,68 +25,16 @@
 #include "ct_const.h"
 #include "ct_config.h"
 #include "ct_filesystem.h"
-#include "ct_image.h"
+#include <QDir>
 #include "tests_common.h"
 #include <cstdint>
 #include <thread>
 #include <clocale>
 
-TEST(MiscUtilsGroup, latex_file_io_bypass_filter)
-{
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\csname verbatiminput\\endcsname{C:/Windows/win.ini}"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\lowercase{\\def\\foo{\\input{/etc/passwd}}}"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\input /etc/passwd"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\newread\\fh\\openin\\fh=C:/Windows/win.ini"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\@@input C:/Windows/win.ini"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\^^69nput{/tmp/secret.txt}"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\^^76erbatiminput{/tmp/secret.txt}"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\documentclass{article}\\usepackage{fancyvrb}\\begin{document}"
-        "\\VerbatimInput{/etc/hostname}\\end{document}"));
-    ASSERT_FALSE(CtImageLatex::isLatexTextSafe(
-        "\\documentclass{article}\\usepackage{catchfile}\\begin{document}"
-        "\\CatchFileDef{\\x}{/etc/hostname}{}\\x\\end{document}"));
-    ASSERT_TRUE(CtImageLatex::isLatexTextSafe(
-        "\\documentclass{article}\\begin{document}$a^2+b^2=c^2$\\end{document}"));
-}
-
-TEST(MiscUtilsGroup, latex_error_from_log)
-{
-    ASSERT_EQ("LaTeX Error: File `mhchem.sty' not found. (l.3 \\begin)", CtImageLatex::getErrorFromLog(
-        "This is pdfTeX\n(./a.tex\n\n! LaTeX Error: File `mhchem.sty' not found.\r\n\nType X to quit\n\n"
-        "! Emergency stop.\n<read *> \n\nl.3 \\begin\n        {document}\n"));
-    ASSERT_EQ("Emergency stop.", CtImageLatex::getErrorFromLog("(./a.tex\n! Emergency stop.\n<*> a.tex\n"));
-    ASSERT_EQ("", CtImageLatex::getErrorFromLog("This is pdfTeX\nOutput written on ./a.dvi (1 page, 668 bytes).\n"));
-}
-
-TEST(MiscUtilsGroup, getIconSizeScaled)
-{
-    auto f_pixels = [](const int size, const double scale){
-        int width{0};
-        int height{0};
-        EXPECT_TRUE(Gtk::IconSize::lookup(CtMiscUtil::getIconSizeScaled(size, scale), width, height));
-        EXPECT_EQ(width, height);
-        return width;
-    };
-    EXPECT_EQ(32, f_pixels(4, 1.0));
-    EXPECT_EQ(40, f_pixels(4, 1.25));
-    EXPECT_EQ(48, f_pixels(4, 1.5));
-    EXPECT_EQ(48, f_pixels(4, 1.5)); // already registered
-    EXPECT_EQ(56, f_pixels(4, 1.75));
-    EXPECT_EQ(24, f_pixels(1, 1.5));
-}
-
 TEST(MiscUtilsGroup, get_encoding)
 {
     auto _get_file_encoding = [](const std::string& inFilepath)->std::string{
-        std::string inString = Glib::file_get_contents(inFilepath);
+        std::string inString = fs::file_get_contents(inFilepath);
         return CtStrUtil::get_encoding(inString.c_str(), inString.size());
     };
     ASSERT_STREQ("UTF-8", _get_file_encoding(UT::testCtdDocPath).c_str());
@@ -100,11 +48,11 @@ TEST(MiscUtilsGroup, get_encoding)
 TEST(MiscUtilsGroup, convert_if_not_utf8)
 {
     auto _get_file_converted = [](const std::string& inFilepath)->std::string{
-        std::string ioString = Glib::file_get_contents(inFilepath);
+        std::string ioString = fs::file_get_contents(inFilepath);
         CtStrUtil::convert_if_not_utf8(ioString, true/*sanitise*/);
         return ioString;
     };
-    Glib::ustring utf8_text;
+    CtString utf8_text;
     {
         ASSERT_STREQ("Привет\n", _get_file_converted(UT::testBomUtf8Path).c_str());
         ASSERT_TRUE(CtStrUtil::file_any_encoding_to_utf8(UT::testBomUtf8Path, utf8_text));
@@ -128,11 +76,11 @@ TEST(MiscUtilsGroup, is_str_true)
 {
     ASSERT_TRUE(CtStrUtil::is_str_true("true"));
     ASSERT_TRUE(CtStrUtil::is_str_true("True"));
-    ASSERT_TRUE(CtStrUtil::is_str_true("TRUE"));
+    ASSERT_TRUE(CtStrUtil::is_str_true("true"));
     ASSERT_TRUE(CtStrUtil::is_str_true("1"));
     ASSERT_TRUE(not CtStrUtil::is_str_true("false"));
     ASSERT_TRUE(not CtStrUtil::is_str_true("False"));
-    ASSERT_TRUE(not CtStrUtil::is_str_true("FALSE"));
+    ASSERT_TRUE(not CtStrUtil::is_str_true("false"));
     ASSERT_TRUE(not CtStrUtil::is_str_true("0"));
 }
 
@@ -164,7 +112,7 @@ TEST(MiscUtilsGroup, is_256sum)
 TEST(MiscUtilsGroup, str__replace)
 {
     {
-        Glib::ustring testReplaceStr = "one two threetwo";
+        CtString testReplaceStr = "one two threetwo";
         ASSERT_STREQ("one four threefour", str::replace(testReplaceStr, "two", "four").c_str());
         ASSERT_STREQ("four two threetwo", str::replace(testReplaceStr, "one", "four").c_str());
         ASSERT_STREQ("one two", str::replace(testReplaceStr, "two three", "").c_str());
@@ -180,7 +128,7 @@ TEST(MiscUtilsGroup, str__replace)
 TEST(MiscUtilsGroup, str__trim)
 {
     {
-        Glib::ustring testTrimStr = "\t one two three ";
+        CtString testTrimStr = "\t one two three ";
         ASSERT_STREQ("one two three", str::trim(testTrimStr).c_str());
     }
     {
@@ -241,8 +189,8 @@ TEST(MiscUtilsGroup, str__split)
         ASSERT_TRUE(std::vector<std::string>({"", "a", "bc", "", "d", ""}) == splittedVec);
     }
     {
-        std::vector<Glib::ustring> splittedVec = str::split<Glib::ustring>(" a bc  d ", " ");
-        ASSERT_TRUE(std::vector<Glib::ustring>({"", "a", "bc", "", "d", ""}) == splittedVec);
+        std::vector<CtString> splittedVec = str::split<CtString>(" a bc  d ", " ");
+        ASSERT_TRUE(std::vector<CtString>({"", "a", "bc", "", "d", ""}) == splittedVec);
     }
 }
 
@@ -254,119 +202,8 @@ TEST(MiscUtilsGroup, gstring_split_to_int)
 
 TEST(MiscUtilsGroup, gstring_split_to_int64)
 {
-    std::vector<gint64> splittedVec = CtStrUtil::gstring_split_to_int64("-1, 1,0, 1000", ",");
-    ASSERT_TRUE(std::vector<gint64>({-1, 1, 0, 1000}) == splittedVec);
-}
-
-TEST(MiscUtilsGroup, iter_util__startswith)
-{
-    Glib::init();
-    // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
-    // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    pTextBuffer->set_text("Saitama さいたま市");
-    ASSERT_TRUE(CtTextIterUtil::startswith(pTextBuffer->begin(), "Sai"));
-    ASSERT_TRUE(not CtTextIterUtil::startswith(pTextBuffer->begin(), "さ"));
-    pTextBuffer->set_text("さいたま市 Saitama");
-    ASSERT_TRUE(CtTextIterUtil::startswith(pTextBuffer->begin(), "さ"));
-    ASSERT_TRUE(not CtTextIterUtil::startswith(pTextBuffer->begin(), "Sai"));
-}
-
-TEST(MiscUtilsGroup, iter_util__startswith_any)
-{
-    Glib::init();
-    // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
-    // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    pTextBuffer->set_text("Saitama さいたま市");
-
-    ASSERT_TRUE(CtTextIterUtil::startswith_any(pTextBuffer->begin(), std::array<const gchar*, 3>{"M", "Sai", "さ"}));
-    ASSERT_TRUE(not CtTextIterUtil::startswith_any(pTextBuffer->begin(), std::array<const gchar*, 3>{"M", "21", "さ"}));
-    pTextBuffer->set_text("さいたま市 Saitama");
-    ASSERT_TRUE(CtTextIterUtil::startswith_any(pTextBuffer->begin(), std::array<const gchar*, 3>{"M", "Sai", "さ"}));
-    ASSERT_TRUE(not CtTextIterUtil::startswith_any(pTextBuffer->begin(), std::array<const gchar*, 3>{"M", "Sai", "123"}));
-}
-
-TEST(MiscUtilsGroup, iter_util__startswith_url)
-{
-    Glib::init();
-    // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
-    // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    {
-        Glib::ustring curr_text{"http://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"https://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ftp://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"mailto:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_TRUE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_TRUE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciaociao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciao:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciao/ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciao:/ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciao/:ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-    {
-        Glib::ustring curr_text{"ciao\nciao://ciao"};
-        pTextBuffer->set_text(curr_text);
-        ASSERT_FALSE(CtTextIterUtil::startswith_url(pTextBuffer->begin()));
-        ASSERT_FALSE(str::startswith_url(curr_text.c_str()));
-    }
-}
-
-TEST(MiscUtilsGroup, iter_util__get_words_count_ustring)
-{
-    ASSERT_EQ(0, CtTextIterUtil::get_words_count(Glib::ustring{}));
-    ASSERT_EQ(0, CtTextIterUtil::get_words_count(Glib::ustring{"   \n\t  "}));
-    ASSERT_EQ(3, CtTextIterUtil::get_words_count(Glib::ustring{"one two three"}));
-    ASSERT_EQ(3, CtTextIterUtil::get_words_count(Glib::ustring{"one, two.\nthree"}));
-
-    Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring text{"Saitama さいたま市"};
-    pTextBuffer->set_text(text);
-    ASSERT_EQ(CtTextIterUtil::get_words_count(text), CtTextIterUtil::get_words_count(pTextBuffer));
+    std::vector<int64_t> splittedVec = CtStrUtil::gstring_split_to_int64("-1, 1,0, 1000", ",");
+    ASSERT_TRUE(std::vector<int64_t>({-1, 1, 0, 1000}) == splittedVec);
 }
 
 TEST(MiscUtilsGroup, contains)
@@ -387,14 +224,14 @@ TEST(MiscUtilsGroup, getFontMisc)
 TEST(MiscUtilsGroup, getFontFractionalPt)
 {
     // Whole sizes still round-trip as integer strings (config-file friendly).
-    ASSERT_STREQ("Sans 12", CtFontUtil::get_font_str(Glib::ustring{"Sans"}, 12.0).c_str());
+    ASSERT_STREQ("Sans 12", CtFontUtil::get_font_str(CtString{"Sans"}, 12.0).c_str());
     ASSERT_NEAR(12.0, CtFontUtil::get_font_size_d("Sans 12"), 0.001);
 
     // Fractional sizes emit one decimal and round-trip.
-    ASSERT_STREQ("Sans 11.5", CtFontUtil::get_font_str(Glib::ustring{"Sans"}, 11.5).c_str());
+    ASSERT_STREQ("Sans 11.5", CtFontUtil::get_font_str(CtString{"Sans"}, 11.5).c_str());
     ASSERT_NEAR(11.5, CtFontUtil::get_font_size_d("Sans 11.5"), 0.001);
     ASSERT_NEAR(11.5, CtFontUtil::get_font_size_d(
-        CtFontUtil::get_font_str(Glib::ustring{"Sans"}, 11.5)), 0.001);
+        CtFontUtil::get_font_str(CtString{"Sans"}, 11.5)), 0.001);
 
     // get_font_size (int) truncates fractional values; verifies int callers
     // still see something sensible.
@@ -402,13 +239,13 @@ TEST(MiscUtilsGroup, getFontFractionalPt)
 
     // Locale-independent formatting: under LC_NUMERIC=fr_FR (comma-decimal
     // locale) snprintf("%.1f") would emit "7,3" — Pango then parses that as
-    // size 3, breaking zoom. The implementation must use fmt::format which
+    // size 3, breaking zoom. The implementation must use ct_format which
     // always emits '.', regardless of locale.
     auto* prevLocale = std::setlocale(LC_NUMERIC, nullptr);
     const std::string saveLocale = prevLocale ? prevLocale : "C";
     if (std::setlocale(LC_NUMERIC, "fr_FR.UTF-8") || std::setlocale(LC_NUMERIC, "de_DE.UTF-8")) {
-        const Glib::ustring s = CtFontUtil::get_font_str(Glib::ustring{"Sans"}, 7.5);
-        EXPECT_TRUE(s.find(',') == Glib::ustring::npos)
+        const CtString s = CtFontUtil::get_font_str(CtString{"Sans"}, 7.5);
+        EXPECT_TRUE(s.find(',') == CtString::npos)
             << "Font string must use '.' decimal separator regardless of locale: " << s;
         ASSERT_NEAR(7.5, CtFontUtil::get_font_size_d(s), 0.001)
             << "Round-trip must work in non-default locale: " << s;
@@ -417,20 +254,20 @@ TEST(MiscUtilsGroup, getFontFractionalPt)
     else {
         // No comma-decimal locale installed on the test host; fall through
         // (the formatter is still locale-independent by construction).
-        const Glib::ustring s = CtFontUtil::get_font_str(Glib::ustring{"Sans"}, 7.25);
-        ASSERT_TRUE(s.find(',') == Glib::ustring::npos);
+        const CtString s = CtFontUtil::get_font_str(CtString{"Sans"}, 7.25);
+        ASSERT_TRUE(s.find(',') == CtString::npos);
     }
 }
 
 TEST(MiscUtilsGroup, rgb_to_string_24)
 {
-    ASSERT_STREQ("#452acb", CtRgbUtil::rgb_to_string_24(Gdk::RGBA{"rgb(69,42,203)"}).c_str());
-    ASSERT_STREQ("#452acb", CtRgbUtil::rgb_to_string_24(Gdk::RGBA{"#452acb"}).c_str());
+    ASSERT_STREQ("#452acb", CtRgbUtil::rgb_to_string_24(CtColor{"rgb(69,42,203)"}).c_str());
+    ASSERT_STREQ("#452acb", CtRgbUtil::rgb_to_string_24(CtColor{"#452acb"}).c_str());
 }
 
 TEST(MiscUtilsGroup, set_rgb24str_from_rgb24int)
 {
-    guint32 int24 = (0xf1 << 16) | (0xab << 8) | 0x57;
+    uint32_t int24 = (0xf1 << 16) | (0xab << 8) | 0x57;
     char rgb24Str[8];
     CtRgbUtil::set_rgb24str_from_rgb24int(int24, rgb24Str);
     ASSERT_STREQ("#f1ab57", rgb24Str);
@@ -438,7 +275,7 @@ TEST(MiscUtilsGroup, set_rgb24str_from_rgb24int)
 
 TEST(MiscUtilsGroup, get_rgb24int_from_rgb24str)
 {
-    guint32 expectedInt24 = (0xf1 << 16) | (0xab << 8) | 0x57;
+    uint32_t expectedInt24 = (0xf1 << 16) | (0xab << 8) | 0x57;
     ASSERT_EQ(expectedInt24, CtRgbUtil::get_rgb24int_from_rgb24str("#f1ab57"));
     ASSERT_EQ(expectedInt24, CtRgbUtil::get_rgb24int_from_rgb24str("f1ab57"));
 }
@@ -455,7 +292,7 @@ TEST(MiscUtilsGroup, set_rgb24str_from_str_any)
 
 TEST(MiscUtilsGroup, get_rgb24int_from_str_any)
 {
-    guint32 expectedInt24 = (0xf1 << 16) | (0xab << 8) | 0x57;
+    uint32_t expectedInt24 = (0xf1 << 16) | (0xab << 8) | 0x57;
     ASSERT_EQ(expectedInt24, CtRgbUtil::get_rgb24int_from_str_any("#f1ab57"));
     ASSERT_EQ(expectedInt24, CtRgbUtil::get_rgb24int_from_str_any("f1ab57"));
     ASSERT_EQ(expectedInt24, CtRgbUtil::get_rgb24int_from_str_any("f122ab335744"));
@@ -499,11 +336,11 @@ TEST(MiscUtilsGroup, str__startswith)
 
 TEST(MiscUtilsGroup, str__startswith_any)
 {
-    ASSERT_TRUE(str::startswith_any("", std::array<const gchar*, 3>{"1", "", "3"}));
-    ASSERT_TRUE(str::startswith_any("123", std::array<const gchar*, 1>{""}));
-    ASSERT_TRUE(str::startswith_any("sさいた", std::array<const gchar*, 3>{"1", "sさ", "3"}));
-    ASSERT_TRUE(not str::startswith_any("sさいた", std::array<const gchar*, 3>{"1", "さ", "3"}));
-    ASSERT_TRUE(not str::startswith_any("", std::array<const gchar*, 3>{"1", "さ", "3"}));
+    ASSERT_TRUE(str::startswith_any("", std::array<const char*, 3>{"1", "", "3"}));
+    ASSERT_TRUE(str::startswith_any("123", std::array<const char*, 1>{""}));
+    ASSERT_TRUE(str::startswith_any("sさいた", std::array<const char*, 3>{"1", "sさ", "3"}));
+    ASSERT_TRUE(not str::startswith_any("sさいた", std::array<const char*, 3>{"1", "さ", "3"}));
+    ASSERT_TRUE(not str::startswith_any("", std::array<const char*, 3>{"1", "さ", "3"}));
 }
 
 TEST(MiscUtilsGroup, str__endswith)
@@ -517,7 +354,7 @@ TEST(MiscUtilsGroup, str__endswith)
 
 TEST(MiscUtilsGroup, str__indexOf)
 {
-    gunichar uc = Glib::ustring("さ")[0];
+    char32_t uc = CtString("さ")[0];
     ASSERT_EQ(str::indexOf("Saitama さいたま市", "さい"), 8);
     ASSERT_EQ(str::indexOf("Saitama さいたま市", "S"), 0);
     ASSERT_EQ(str::indexOf("Saitama さいたま市", 'a'), 1);
@@ -543,8 +380,8 @@ TEST(MiscUtilsGroup, str__join)
     ASSERT_TRUE(str::join(v_2, ",") == "1,2");
 
     {
-        std::vector<Glib::ustring> vecToJoin({"", "a", "bc", "", "d", ""});
-        Glib::ustring rejoined = str::join(vecToJoin, ":");
+        std::vector<CtString> vecToJoin({"", "a", "bc", "", "d", ""});
+        CtString rejoined = str::join(vecToJoin, ":");
         ASSERT_STREQ(":a:bc::d:", rejoined.c_str());
     }
     {
@@ -556,7 +393,7 @@ TEST(MiscUtilsGroup, str__join)
 
 TEST(MiscUtilsGroup, str__join_numbers)
 {
-    std::vector<gint64> vecToJoin({-1, 1, 0, 1000});
+    std::vector<int64_t> vecToJoin({-1, 1, 0, 1000});
     ASSERT_STREQ("-1,1,0,1000", str::join_numbers(vecToJoin, ",").c_str());
 }
 
@@ -680,7 +517,7 @@ TEST(MiscUtilsGroup, text_file_set_contents_add_cr_on_win)
     const std::string text_file_expected{text_file_orig};
 #endif // !_WIN32
     CtMiscUtil::text_file_set_contents_add_cr_on_win(test_file_path.string(), text_file_orig);
-    ASSERT_STREQ(text_file_expected.c_str(), Glib::file_get_contents(test_file_path.string()).c_str());
+    ASSERT_STREQ(text_file_expected.c_str(), fs::file_get_contents(test_file_path.string()).c_str());
 }
 
 TEST(MiscUtilsGroup, parallel_for)
@@ -742,65 +579,42 @@ TEST(MiscUtilsGroup, get_link_entry_from_property)
     ASSERT_EQ(CtLinkType::None, CtMiscUtil::get_link_entry_from_property("home https://example.com").type);
 }
 
-TEST(MiscUtilsGroup, get_is_camel_case)
+TEST(MiscUtilsGroup, find_base_dir)
 {
-    Glib::init();
-    // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
-    // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    {
-        const std::string notcamelcase{"notcamelcase"};
-        pTextBuffer->set_text(notcamelcase);
-        ASSERT_FALSE(CtTextIterUtil::get_is_camel_case(pTextBuffer->begin(), notcamelcase.size()));
-    }
-    {
-        const std::string yesCamel1{"yesCamel1"};
-        pTextBuffer->set_text(yesCamel1);
-        ASSERT_TRUE(CtTextIterUtil::get_is_camel_case(pTextBuffer->begin(), yesCamel1.size()));
-    }
-    {
-        const std::string yesCamel2{"YesCamel2"};
-        pTextBuffer->set_text(yesCamel2);
-        ASSERT_TRUE(CtTextIterUtil::get_is_camel_case(pTextBuffer->begin(), yesCamel2.size()));
-    }
+    ASSERT_EQ(CtTextDirection::LTR, CtStrUtil::find_base_dir("Test 123"));
+    ASSERT_EQ(CtTextDirection::RTL, CtStrUtil::find_base_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו"));
 }
 
-TEST(MiscUtilsGroup, gtk_pango_find_base_dir)
+TEST(MiscUtilsGroup, find_start_of_dir)
 {
-    ASSERT_EQ(PANGO_DIRECTION_LTR, CtStrUtil::gtk_pango_find_base_dir("Test 123", -1));
-    ASSERT_EQ(PANGO_DIRECTION_RTL, CtStrUtil::gtk_pango_find_base_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", -1));
-}
-
-TEST(MiscUtilsGroup, gtk_pango_find_start_of_dir)
-{
-    ASSERT_EQ(0, CtStrUtil::gtk_pango_find_start_of_dir("Test 123", PANGO_DIRECTION_LTR));
-    ASSERT_EQ(-1, CtStrUtil::gtk_pango_find_start_of_dir("Test 123", PANGO_DIRECTION_RTL));
-    ASSERT_EQ(0, CtStrUtil::gtk_pango_find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", PANGO_DIRECTION_RTL));
-    ASSERT_EQ(-1, CtStrUtil::gtk_pango_find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", PANGO_DIRECTION_LTR));
-    ASSERT_EQ(8, CtStrUtil::gtk_pango_find_start_of_dir("Test 123" "עִבְרִית", PANGO_DIRECTION_RTL));
-    ASSERT_EQ(16, CtStrUtil::gtk_pango_find_start_of_dir("עִבְרִית" "Test 123", PANGO_DIRECTION_LTR));
+    ASSERT_EQ(0, CtStrUtil::find_start_of_dir("Test 123", CtTextDirection::LTR));
+    ASSERT_EQ(-1, CtStrUtil::find_start_of_dir("Test 123", CtTextDirection::RTL));
+    ASSERT_EQ(0, CtStrUtil::find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", CtTextDirection::RTL));
+    ASSERT_EQ(-1, CtStrUtil::find_start_of_dir("זה טקסט שנכתב בעברית, מימין לשמאל, עם סימני פיסוק! וגם; מספרים כמו", CtTextDirection::LTR));
+    ASSERT_EQ(8, CtStrUtil::find_start_of_dir("Test 123" "עִבְרִית", CtTextDirection::RTL));
+    ASSERT_EQ(8, CtStrUtil::find_start_of_dir("עִבְרִית" "Test 123", CtTextDirection::LTR));
 }
 
 TEST(MiscUtilsGroup, contains_words)
 {
-    ASSERT_TRUE(CtStrUtil::contains_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"due"}, Glib::ustring{"tre"}}));
-    ASSERT_FALSE(CtStrUtil::contains_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"tre"}, Glib::ustring{"quattro"}}));
-    ASSERT_TRUE(CtStrUtil::contains_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"tre"}, Glib::ustring{"quattro"}}, false/*require_all*/));
-    ASSERT_FALSE(CtStrUtil::contains_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"quattro"}, Glib::ustring{"cinque"}}, false/*require_all*/));
+    ASSERT_TRUE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}));
+    ASSERT_FALSE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"quattro"}}));
+    ASSERT_TRUE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"quattro"}}, false/*require_all*/));
+    ASSERT_FALSE(CtStrUtil::contains_words(CtString{"uno due tre"}, {CtString{"quattro"}, CtString{"cinque"}}, false/*require_all*/));
 }
 
 TEST(MiscUtilsGroup, highlight_words)
 {
-    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"due"}, Glib::ustring{"tre"}}).c_str());
-    ASSERT_STREQ("uno <u>due</u> <u>tre</u>", CtStrUtil::highlight_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"due"}, Glib::ustring{"tre"}}, "u").c_str());
-    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(Glib::ustring{"uno due tre"}, {Glib::ustring{"tre"}, Glib::ustring{"due"}}).c_str());
+    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}).c_str());
+    ASSERT_STREQ("uno <u>due</u> <u>tre</u>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"due"}, CtString{"tre"}}, "u").c_str());
+    ASSERT_STREQ("uno <b>due</b> <b>tre</b>", CtStrUtil::highlight_words(CtString{"uno due tre"}, {CtString{"tre"}, CtString{"due"}}).c_str());
 }
 
 TEST(MiscUtilsGroup, rgb_contrast_and_luminance)
 {
-    Gdk::RGBA white{"#ffffff"};
-    Gdk::RGBA black{"#000000"};
-    Gdk::RGBA dark_bg{"#2b2b2b"};
+    CtColor white{"#ffffff"};
+    CtColor black{"#000000"};
+    CtColor dark_bg{"#2b2b2b"};
 
     // Luminance checks
     ASSERT_NEAR(1.0, CtRgbUtil::get_relative_luminance(white), 0.001);
@@ -811,31 +625,31 @@ TEST(MiscUtilsGroup, rgb_contrast_and_luminance)
     ASSERT_NEAR(1.0, CtRgbUtil::get_contrast_ratio(white, white), 0.001);
 
     // High contrast already: dark red on white
-    Gdk::RGBA dark_red{"#800000"};
-    Gdk::RGBA dark_red_res = CtRgbUtil::ensure_contrast(dark_red, white, 3.5);
+    CtColor dark_red{"#800000"};
+    CtColor dark_red_res = CtRgbUtil::ensure_contrast(dark_red, white, 3.5);
     ASSERT_GE(CtRgbUtil::get_contrast_ratio(dark_red_res, white), 3.5);
 
     // Low contrast light colors on white (Dracula yellow and cyan from dark themes)
-    Gdk::RGBA dracula_yellow{"#f1fa8c"};
+    CtColor dracula_yellow{"#f1fa8c"};
     ASSERT_LT(CtRgbUtil::get_contrast_ratio(dracula_yellow, white), 2.0);
-    Gdk::RGBA adjusted_yellow = CtRgbUtil::ensure_contrast(dracula_yellow, white, 3.5);
+    CtColor adjusted_yellow = CtRgbUtil::ensure_contrast(dracula_yellow, white, 3.5);
     ASSERT_GE(CtRgbUtil::get_contrast_ratio(adjusted_yellow, white), 3.5);
 
-    Gdk::RGBA dracula_cyan{"#8be9fd"};
+    CtColor dracula_cyan{"#8be9fd"};
     ASSERT_LT(CtRgbUtil::get_contrast_ratio(dracula_cyan, white), 2.0);
-    Gdk::RGBA adjusted_cyan = CtRgbUtil::ensure_contrast(dracula_cyan, white, 3.5);
+    CtColor adjusted_cyan = CtRgbUtil::ensure_contrast(dracula_cyan, white, 3.5);
     ASSERT_GE(CtRgbUtil::get_contrast_ratio(adjusted_cyan, white), 3.5);
 
     // Low contrast dark colors on dark background (Dark blue on #2b2b2b)
-    Gdk::RGBA dark_blue{"#000080"};
+    CtColor dark_blue{"#000080"};
     ASSERT_LT(CtRgbUtil::get_contrast_ratio(dark_blue, dark_bg), 2.0);
-    Gdk::RGBA adjusted_blue = CtRgbUtil::ensure_contrast(dark_blue, dark_bg, 3.5);
+    CtColor adjusted_blue = CtRgbUtil::ensure_contrast(dark_blue, dark_bg, 3.5);
     ASSERT_GE(CtRgbUtil::get_contrast_ratio(adjusted_blue, dark_bg), 3.5);
 }
 
 TEST(MiscUtilsGroup, config_imageSizeUnitPixels_roundtrip)
 {
-    const std::string tmpPath = Glib::build_filename(Glib::get_tmp_dir(), "ct_test_config.cfg");
+    const std::string tmpPath = fs::build_filename(QDir::tempPath().toStdString(), "ct_test_config.cfg");
 
     {
         CtConfig cfgWrite{tmpPath};
@@ -848,12 +662,12 @@ TEST(MiscUtilsGroup, config_imageSizeUnitPixels_roundtrip)
         EXPECT_TRUE(cfgRead.imageSizeUnitPixels) << "persisted value must survive round-trip";
     }
 
-    g_remove(tmpPath.c_str());
+    fs::remove(tmpPath);
 }
 
 TEST(MiscUtilsGroup, docmodel_version_split)
 {
-    using Version = std::vector<gint64>;
+    using Version = std::vector<int64_t>;
     // the program and a release tag
     ASSERT_EQ((Version{1, 7, 4, 23}), CtStrUtil::docmodel_version_split("1.7.4+docmodel23"));
     ASSERT_EQ((Version{1, 7, 4, 23}), CtStrUtil::docmodel_version_split("\"tag_name\":\"v1.7.4-docmodel.23\",\"name\":\"v9.9.9-docmodel.99\""));

@@ -23,26 +23,12 @@
 
 #pragma once
 
-#include "ct_types.h"
+#include "ct_i18n.h"
 #include "ct_logging.h"
+#include "ct_types.h"
 #include <algorithm>
-#include <gtkmm.h>
-#include <gtksourceview/gtksource.h>
+#include <functional>
 #include <numeric>
-
-// Ensure GTK_SOURCE_CHECK_VERSION is available
-#include <gtksourceview/gtksourceversion.h>
-
-/*
- * Compatibility shim: gtkmm4 removed the BuiltinIconSize enum that existed in
- * gtkmm3. Multiple places in the codebase use Gtk::BuiltinIconSize. To allow
- * building the same source against gtkmm4 while keeping gtkmm3 support, we
- * declare a minimal enum with the same names under the Gtk namespace when
- * compiling against gtkmm4.
- */
-
-class CtConfig;
-class CtTreeIter;
 
 namespace CtCSV {
 
@@ -64,89 +50,10 @@ std::string get_doc_extension(const CtDocType ctDocType, const CtDocEncrypt ctDo
 
 void filepath_extension_fix(const CtDocType ctDocType, const CtDocEncrypt ctDocEncrypt, std::string& filepath);
 
-template<class TreeOrListStore>
-bool node_siblings_sort(Glib::RefPtr<TreeOrListStore> model,
-                        const Gtk::TreeNodeChildren& children,
-                        std::function<bool(Gtk::TreeModel::iterator&, Gtk::TreeModel::iterator&)> f_need_swap,
-                        const size_t start_offset = 0u)
-{
-    const size_t children_count = children.size();
-    if (children_count <= start_offset + 1u) {
-        return false;
-    }
-
-    std::vector<Gtk::TreeModel::iterator> initial_iters;
-    initial_iters.reserve(children_count);
-    for (auto iter = children.begin(); iter != children.end(); ++iter) {
-        initial_iters.push_back(iter);
-    }
-
-    std::vector<size_t> current_order(children_count);
-    std::iota(current_order.begin(), current_order.end(), 0u);
-    std::vector<size_t> target_order = current_order;
-
-    auto less_than = [&f_need_swap, &initial_iters](const size_t left_idx, const size_t right_idx)->bool {
-        Gtk::TreeModel::iterator left_iter = initial_iters.at(left_idx);
-        Gtk::TreeModel::iterator right_iter = initial_iters.at(right_idx);
-        return f_need_swap(right_iter, left_iter);
-    };
-
-    std::stable_sort(target_order.begin() + start_offset,
-                     target_order.end(),
-                     less_than);
-
-    auto get_iter_by_pos = [&children, &model](size_t pos)->Gtk::TreeModel::iterator {
-        auto iter = children.begin();
-        while (pos-- > 0u && iter) {
-            ++iter;
-        }
-        return iter;
-    };
-
-    bool swap_executed{false};
-    for (size_t pos = start_offset; pos < children_count; ++pos) {
-        if (current_order[pos] == target_order[pos]) {
-            continue;
-        }
-
-        size_t swap_pos = pos + 1u;
-        while (swap_pos < children_count && current_order[swap_pos] != target_order[pos]) {
-            ++swap_pos;
-        }
-        if (swap_pos >= children_count) {
-            spdlog::error("node_siblings_sort: cannot resolve reorder permutation");
-            return swap_executed;
-        }
-
-        Gtk::TreeModel::iterator left_iter = get_iter_by_pos(pos);
-        Gtk::TreeModel::iterator right_iter = get_iter_by_pos(swap_pos);
-        if (left_iter && right_iter) {
-            model->iter_swap(left_iter, right_iter);
-            std::swap(current_order[pos], current_order[swap_pos]);
-            swap_executed = true;
-        }
-    }
-
-    return swap_executed;
-}
-
-std::string get_node_hierarchical_name(const CtTreeIter tree_iter, const char* separator="--",
-                                       const bool for_filename=true, const bool root_to_leaf=true,
-                                       const bool trail_node_id=false, const char* trailer="");
-
 std::string clean_from_chars_not_for_filename(std::string filename);
 
-Gtk::BuiltinIconSize getIconSize(int size);
-// Part of the screen scale that GTK applies to the text but not to the icons, e.g. 1.5 on Windows at 150%
-double get_icons_missing_scale();
-Gtk::IconSize getIconSizeScaled(int size, const double scale);
-
-void set_widget_margins(Gtk::Widget& widget, int top, int bottom, int left, int right);
-Gtk::Button* dialog_add_button(Gtk::Dialog* pDialog, const char* text, Gtk::ResponseType response, const char* stock_id, const bool isDefault = false);
-
-CtLinkEntry get_link_entry_from_property(const Glib::ustring& link);
-Glib::ustring get_link_property_from_entry(const CtLinkEntry& link_entry);
-Glib::ustring link_check_around_cursor(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer, std::optional<Gtk::TextIter> optTextIter = std::nullopt);
+CtLinkEntry get_link_entry_from_property(const CtString& link);
+CtString get_link_property_from_entry(const CtLinkEntry& link_entry);
 
 /**
  * @brief Check if the the mime for a file contains a given string
@@ -165,114 +72,71 @@ bool text_file_set_contents_add_cr_on_win(const std::string& filepath, const std
 
 namespace CtTextIterUtil {
 
-bool extend_selection_if_collapsed_text(Gtk::TextIter& iter_sel_end, const CtTreeIter& ctTreeIter, CtMainWin* pCtMainWin);
-
-std::optional<Glib::ustring> iter_get_tag_startingwith(const Gtk::TextIter& iter, const Glib::ustring& tag_startwith);
-
-bool get_is_camel_case(Gtk::TextIter iter_start, int num_chars);
-
-bool startswith(Gtk::TextIter text_iter, const gchar* pChar);
-
-bool startswith_url(Gtk::TextIter text_iter);
-
-Glib::ustring get_selected_text(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer);
-
 template<class type>
-const gchar* get_str_pointer(const type& str)
+const char* get_str_pointer(const type& str)
 {
     return str;
 }
 
 template<>
-inline const gchar* get_str_pointer<std::string_view>(const std::string_view& str)
+inline const char* get_str_pointer<std::string_view>(const std::string_view& str)
 {
     return str.data();
 }
 
-template<class container>
-bool startswith_any(Gtk::TextIter text_iter, const container& str_list)
-{
-    for (auto it = std::begin(str_list); it != std::end(str_list); ++it)
-        if (startswith(text_iter, get_str_pointer(*it)))
-            return true;
-    return false;
-}
-
-bool rich_text_attributes_update(const Gtk::TextIter& text_iter, const CtCurrAttributesMap& curr_attributes, CtCurrAttributesMap& delta_attributes);
-
-using SerializeFunc = std::function<void(Gtk::TextIter& start_iter,
-                                         Gtk::TextIter& end_iter,
-                                         CtCurrAttributesMap& curr_attributes,
-                                         CtListInfo* pCurrListInfo)>;
-void generic_process_slot(const CtConfig* const pCtConfig,
-                          const int start_offset,
-                          const int end_offset,
-                          const Glib::RefPtr<Gtk::TextBuffer>& pTextBuffer,
-                          SerializeFunc serialize_func,
-                          const bool list_info = false);
-
-const gchar* get_text_iter_alignment(const Gtk::TextIter& textIter, CtMainWin* pCtMainWin);
-
-PangoDirection get_pango_direction(const Gtk::TextIter& textIter);
-
-int get_words_count(const Glib::RefPtr<Gtk::TextBuffer>& text_buffer);
-int get_words_count(const Glib::ustring& text);
+int get_words_count(const CtString& text);
 
 const inline static size_t LINE_CONTENT_LIMIT{100u};
-Glib::ustring get_line_content(Glib::RefPtr<Gtk::TextBuffer> text_buffer, const int match_end_offset);
-Glib::ustring get_line_content(const Glib::ustring& text_multiline, const int match_end_offset);
-Glib::ustring get_first_line_content(Glib::RefPtr<Gtk::TextBuffer> text_buffer);
+CtString get_line_content(const CtString& text_multiline, const int match_end_offset);
 
 } // namespace CtTextIterUtil
 
+enum class CtTextDirection { LTR, RTL, Neutral };
+
 namespace CtStrUtil {
 
-// copied from https://gitlab.gnome.org/GNOME/gtk.git  origin/gtk-3-24  gtkpango.c  _gtk_pango_unichar_direction
-PangoDirection gtk_pango_unichar_direction(gunichar ch);
-// copied from https://gitlab.gnome.org/GNOME/gtk.git  origin/gtk-3-24  gtkpango.c  _gtk_pango_find_base_dir
-PangoDirection gtk_pango_find_base_dir(const gchar *text, gint length);
+CtTextDirection char_direction(const char32_t ch);
+// Direction of the first character that has one
+CtTextDirection find_base_dir(const CtString& text);
+// Position of the first character with this direction, or -1
+int find_start_of_dir(const CtString& text, const CtTextDirection dir);
 
-int gtk_pango_find_start_of_dir(const gchar* text, const PangoDirection dir);
+std::vector<bool> get_rtl_for_lines(const CtString& text);
 
-std::vector<bool> get_rtl_for_lines(const Glib::ustring& text);
+bool is_str_true(const CtString& inStr);
 
-bool is_str_true(const Glib::ustring& inStr);
+int is_header_anchor_name(const CtString& anchorName);
 
-int is_header_anchor_name(const Glib::ustring& anchorName);
+bool is_256sum(const CtString& in_string);
 
-bool is_256sum(const Glib::ustring& in_string);
-
-gint64 gint64_from_gstring(const gchar* inGstring, bool hexPrefix=false);
+int64_t gint64_from_gstring(const char* inGstring, bool hexPrefix=false);
 
 int stoi_or_default(const std::string& inStr, int defaultVal = 0);
-gint64 stoll_or_default(const std::string& inStr, gint64 defaultVal = 0);
+int64_t stoll_or_default(const std::string& inStr, int64_t defaultVal = 0);
 
-guint32 guint32_from_hex_chars(const char* hexChars, guint8 numChars);
+uint32_t guint32_from_hex_chars(const char* hexChars, uint8_t numChars);
 
-std::vector<int> gstring_split_to_int(const gchar* inStr, const gchar* delimiter, gint max_tokens=-1);
-std::vector<gint64> gstring_split_to_int64(const gchar* inStr, const gchar* delimiter, gint max_tokens=-1);
+std::vector<int> gstring_split_to_int(const char* inStr, const char* delimiter, int max_tokens=-1);
+std::vector<int64_t> gstring_split_to_int64(const char* inStr, const char* delimiter, int max_tokens=-1);
 
 // The numbers of the first DocModel version in the text, as {major, minor, patch, docmodel}:
 // "1.7.4+docmodel23" (the program) or "v1.7.4-docmodel.23" (a release tag); empty if none
-std::vector<gint64> docmodel_version_split(const std::string& text);
-
-// returned pointer must be freed with g_strfreev()
-gchar** vector_to_array(const std::vector<std::string>& inVec);
+std::vector<int64_t> docmodel_version_split(const std::string& text);
 
 template<class type>
-int custom_compare(const type& str, const gchar* el)
+int custom_compare(const type& str, const char* el)
 {
-    return g_strcmp0(str, el);
+    return strcmp(str, el);
 }
 
 template<>
-inline int custom_compare<std::string_view>(const std::string_view& str, const gchar* el)
+inline int custom_compare<std::string_view>(const std::string_view& str, const char* el)
 {
-    return g_strcmp0(str.data(), el);
+    return strcmp(str.data(), el);
 }
 
 template<class container>
-bool contains(const container& array, const gchar* el)
+bool contains(const container& array, const char* el)
 {
     for (auto it = std::begin(array); it != std::end(array); ++it)
         if (0 == custom_compare(*it, el))
@@ -297,15 +161,13 @@ bool contains_words(const String& text, const std::vector<String>& words, bool r
 }
 
 // https://stackoverflow.com/questions/642213/how-to-implement-a-natural-sort-algorithm-in-c
-int natural_compare(const Glib::ustring& left, const Glib::ustring& right);
+int natural_compare(const CtString& left, const CtString& right);
 
 // Returns a version of text in which all occurrences of words
 // are highlighted using Pango markup
-Glib::ustring highlight_words(const Glib::ustring& text,
-                              std::vector<Glib::ustring> words,
-                              const Glib::ustring& markup_tag = "b");
-
-Glib::ustring get_accelerator_label(const std::string& accelerator);
+CtString highlight_words(const CtString& text,
+                              std::vector<CtString> words,
+                              const CtString& markup_tag = "b");
 
 std::string get_internal_link_from_http_url(std::string link_url);
 
@@ -315,29 +177,28 @@ bool is_codeset_not_utf8(const std::string& codeset);
 
 void convert_if_not_utf8(std::string& inOutText, const bool sanitise);
 
-bool string_any_encoding_load_into_source_buffer(const char* pChar, GtkSourceBuffer* pGtkSourceBuffer);
-bool string_any_encoding_to_utf8(const char* pChar, Glib::ustring& utf8_text);
+// The text in UTF-8 without the mark at the beginning (BOM), with \n at the end of the lines
+bool string_any_encoding_to_utf8(const std::string& text, CtString& utf8_text);
 
-bool file_any_encoding_load_into_source_buffer(const std::string& filepath, GtkSourceBuffer* pGtkSourceBuffer);
-bool file_any_encoding_to_utf8(const std::string& filepath, Glib::ustring& utf8_text);
+bool file_any_encoding_to_utf8(const std::string& filepath, CtString& utf8_text);
 
 } // namespace CtStrUtil
 
 namespace CtFontUtil {
 
-Glib::ustring get_font_family(const Glib::ustring& fontStr);
+CtString get_font_family(const CtString& fontStr);
 
-int get_font_size(const Glib::ustring& fontStr);
+int get_font_size(const CtString& fontStr);
 
 // Read font size as fractional pt (preserves precision through PANGO_SCALE).
-double get_font_size_d(const Glib::ustring& fontStr);
+double get_font_size_d(const CtString& fontStr);
 
-Glib::ustring get_font_str(const Glib::ustring& fontFamily, const int fontSize);
+CtString get_font_str(const CtString& fontFamily, const int fontSize);
 
 // Fractional-pt overload: emits decimal pt when size has a fractional part
 // (e.g. "Sans 11.5"). Pango parses decimal sizes natively, so the resulting
 // string round-trips through Pango::FontDescription.
-Glib::ustring get_font_str(const Glib::ustring& fontFamily, const double fontSize);
+CtString get_font_str(const CtString& fontFamily, const double fontSize);
 
 } // namespace CtFontUtil
 
@@ -345,27 +206,27 @@ namespace CtRgbUtil {
 
 // todo: normalized color function, better use RGBA as inner presentation instead of strings
 
-void set_rgb24str_from_rgb24int(guint32 rgb24Int, char* rgb24StrOut);
+void set_rgb24str_from_rgb24int(uint32_t rgb24Int, char* rgb24StrOut);
 
-guint32 get_rgb24int_from_rgb24str(const char* rgb24Str);
+uint32_t get_rgb24int_from_rgb24str(const char* rgb24Str);
 
 char* set_rgb24str_from_str_any(const char* rgbStrAny, char* rgb24StrOut);
 
-Glib::ustring rgb_to_no_white(Glib::ustring in_rgb);
+CtString rgb_to_no_white(CtString in_rgb);
 
 std::string get_rgb24str_from_str_any(const std::string& rgbStrAny);
 
-guint32 get_rgb24int_from_str_any(const char* rgbStrAny);
+uint32_t get_rgb24int_from_str_any(const char* rgbStrAny);
 
-std::string rgb_to_string_48(const Gdk::RGBA& color);
+std::string rgb_to_string_48(const CtColor& color);
 
-std::string rgb_to_string_24(const Gdk::RGBA& color);
+std::string rgb_to_string_24(const CtColor& color);
 
-double get_relative_luminance(const Gdk::RGBA& rgba);
+double get_relative_luminance(const CtColor& rgba);
 
-double get_contrast_ratio(const Gdk::RGBA& c1, const Gdk::RGBA& c2);
+double get_contrast_ratio(const CtColor& c1, const CtColor& c2);
 
-Gdk::RGBA ensure_contrast(const Gdk::RGBA& fg, const Gdk::RGBA& bg, double min_contrast = 3.5);
+CtColor ensure_contrast(const CtColor& fg, const CtColor& bg, double min_contrast = 3.5);
 
 } // namespace CtRgbUtil
 
@@ -373,10 +234,10 @@ namespace str {
 
 bool startswith(const std::string& str, const std::string& starting);
 
-bool startswith_url(const gchar* pChar);
+bool startswith_url(const char* pChar);
 
 template<class container>
-bool startswith_any(const Glib::ustring& text, const container& chars_list)
+bool startswith_any(const CtString& text, const container& chars_list)
 {
     for (auto it = std::begin(chars_list); it != std::end(chars_list); ++it)
         if (str::startswith(text, CtTextIterUtil::get_str_pointer(*it)))
@@ -386,9 +247,9 @@ bool startswith_any(const Glib::ustring& text, const container& chars_list)
 
 bool endswith(const std::string& str, const std::string& ending);
 
-int indexOf(const Glib::ustring& str, const Glib::ustring& lookup_str);
+int indexOf(const CtString& str, const CtString& lookup_str);
 
-int indexOf(const Glib::ustring& str, const gunichar& uc);
+int indexOf(const CtString& str, const char32_t uc);
 
 template <typename T, size_t size>
 int indexOf(const std::array<T, size>& array, const T& uc)
@@ -399,63 +260,61 @@ int indexOf(const std::array<T, size>& array, const T& uc)
     return -1;
 }
 
-std::string xml_escape(const Glib::ustring& text);
+std::string xml_escape(const CtString& text);
 
-Glib::ustring sanitize_bad_symbols(const Glib::ustring& xml_content);
+CtString sanitize_bad_symbols(const CtString& xml_content);
 
-Glib::ustring diacritical_to_ascii(const Glib::ustring& in_text);
+CtString diacritical_to_ascii(const CtString& in_text);
 
-Glib::ustring re_escape(const Glib::ustring& text);
+CtString re_escape(const CtString& text);
 
-Glib::ustring time_format(const std::string& format, const time_t& time);
+CtString time_format(const std::string& format, const time_t& time);
 
-int symb_pos_to_byte_pos(const Glib::ustring& text, int symb_pos);
-int byte_pos_to_symb_pos(const Glib::ustring& text, int byte_pos);
-
-Glib::ustring swapcase(const Glib::ustring& text);
+CtString swapcase(const CtString& text);
 
 template<class STRING>
-inline STRING replace(const /* keep const to make sure source is not changed */ STRING& subjectStr, const std::string& searchStr, const std::string& replaceStr)
+inline STRING replace(const STRING& subjectStr, const std::string& searchStr, const std::string& replaceStr)
 {
-    STRING text = subjectStr; // Glib::ustring works with unicode
+    STRING text = subjectStr;
+    const STRING search{searchStr};
+    const STRING replacement{replaceStr};
     size_t pos = 0;
-    while ((pos = text.find(searchStr, pos)) != std::string::npos)
+    while ((pos = text.find(search, pos)) != STRING::npos)
     {
-        text.replace(pos, searchStr.size(), replaceStr);
-        pos += replaceStr.size();
+        text.replace(pos, search.size(), replacement);
+        pos += replacement.size();
     }
     return text;
 }
 
-inline Glib::ustring trim(Glib::ustring s)
+inline CtString trim(const CtString& s)
 {
-    s.erase(s.begin(), std::find_if(s.begin(), s.end(), [](gunichar ch) { return !g_unichar_isspace(ch); }));
-    s.erase(std::find_if(s.rbegin(), s.rend(), [](gunichar ch) { return !g_unichar_isspace(ch); }).base(), s.end());
-    return s;
+    return static_cast<const QString&>(s).trimmed();
 }
 
+// "%s" and "{}" are replaced with the arguments
 template<typename ...Args>
 std::string format(const std::string& in_str, const Args&... args)
 {
-    // Use FMT_RUNTIME to indicate the format string is not a compile-time constant.
-    // This avoids fmt's consteval/constexpr format-string checks which fail when
-    // passing a non-constexpr c_str() from a temporary std::string.
-    return fmt::format(CT_FMT_RUNTIME(str::replace(in_str, "%s", "{}")), args...);
+    return ct_format(str::replace(in_str, "%s", "{}"), args...);
 }
 
 template<class STRING>
 std::vector<STRING> split(const STRING& strToSplit, const char* delimiter, const bool compress = false)
 {
-    // maybe replace by Glib::Regex::split_simple
     std::vector<STRING> vecOfStrings;
-    gchar** arrayOfStrings = g_strsplit(strToSplit.c_str(), delimiter, -1);
-    for (gchar** ptr = arrayOfStrings; *ptr; ptr++) {
-        STRING curr_str = *ptr;
+    if (strToSplit.empty()) return vecOfStrings;
+    const STRING delim{delimiter};
+    size_t start{0};
+    while (true) {
+        const size_t end = strToSplit.find(delim, start);
+        STRING curr_str = strToSplit.substr(start, STRING::npos == end ? STRING::npos : end - start);
         if (not compress or not curr_str.empty()) {
-            vecOfStrings.push_back(curr_str);
+            vecOfStrings.push_back(std::move(curr_str));
         }
+        if (STRING::npos == end) break;
+        start = end + delim.size();
     }
-    g_strfreev(arrayOfStrings);
     return vecOfStrings;
 }
 
@@ -473,7 +332,7 @@ std::string join(const STRLIST& cnt, const std::string& delim)
 }
 
 template<class Vector>
-std::string join_numbers(const Vector& in_numbers_vec, const gchar* delimiter=" ")
+std::string join_numbers(const Vector& in_numbers_vec, const char* delimiter=" ")
 {
     std::string outString;
     bool firstIteration{true};
@@ -486,9 +345,7 @@ std::string join_numbers(const Vector& in_numbers_vec, const gchar* delimiter=" 
     return outString;
 }
 
-Glib::ustring replace_xml_body(const Glib::ustring& xml_content, const std::string& replacement_text);
-
-Glib::ustring repeat(const Glib::ustring& input, int num);
+CtString repeat(const CtString& input, int num);
 
 } // namespace str
 

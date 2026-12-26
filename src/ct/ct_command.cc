@@ -27,8 +27,25 @@
 #include "ct_logging.h"
 #include <typeinfo>
 #include <fstream>
-#include <glibmm.h>
-#include <libxml++/libxml++.h>
+
+CtRecordedOffset::CtRecordedOffset(const CtDocumentModel& docModel, const int64_t nodeId, const int position)
+{
+    if (auto node = docModel.getNodeById(nodeId)) capture(node->getContent(), position);
+    else _fileOffset = CtFileOffset{position};
+}
+
+void CtRecordedFormat::capture(const CtNodeContent& content, const int start, const int length, const CtFormatChange& change)
+{
+    _start = content.toFileOffset(start).value;
+    _length = content.toFileOffset(start + length).value - _start;
+    _oldValues.clear();
+    for (const auto& sc : change.changes) {
+        const int spanStart = content.toFileOffset(sc.spanOffset).value;
+        _oldValues += "|" + std::to_string(spanStart)
+                    + "," + std::to_string(content.toFileOffset(sc.spanOffset + sc.spanLength).value - spanStart)
+                    + "," + (sc.hadAttribute ? sc.oldValue : "");
+    }
+}
 
 // CompoundCommand implementation
 
@@ -44,7 +61,7 @@ void CompoundCommand::addCommand(std::unique_ptr<CtCommand> cmd)
 
 void CompoundCommand::execute()
 {
-    spdlog::debug("Executing CompoundCommand: {}", _description);
+    ctlog::debug("Executing CompoundCommand: {}", _description);
     size_t numExecuted = 0;
     try {
         for (auto& cmd : _commands) {
@@ -55,14 +72,14 @@ void CompoundCommand::execute()
     catch (...) {
         // Undo the steps that did run, in reverse, so a failure in the middle
         // does not leave the model with a partially applied group.
-        spdlog::error("CompoundCommand '{}': step {} of {} failed, rolling back",
+        ctlog::error("CompoundCommand '{}': step {} of {} failed, rolling back",
                       _description, numExecuted + 1, _commands.size());
         for (size_t i = numExecuted; i > 0; --i) {
             try {
                 _commands[i - 1]->undo();
             }
             catch (const std::exception& e) {
-                spdlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i, e.what());
+                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i, e.what());
             }
         }
         throw;
@@ -71,7 +88,7 @@ void CompoundCommand::execute()
 
 void CompoundCommand::undo()
 {
-    spdlog::info("CompoundCommand::undo - desc='{}', {} sub-commands", _description, _commands.size());
+    ctlog::info("CompoundCommand::undo - desc='{}', {} sub-commands", _description, _commands.size());
 
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
@@ -93,7 +110,7 @@ void CompoundCommand::undo()
 
 void CompoundCommand::redo()
 {
-    spdlog::info("CompoundCommand::redo - desc='{}', {} sub-commands", _description, _commands.size());
+    ctlog::info("CompoundCommand::redo - desc='{}', {} sub-commands", _description, _commands.size());
 
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
@@ -203,7 +220,7 @@ CtCommandManager::~CtCommandManager()
 void CtCommandManager::executeCommand(std::unique_ptr<CtCommand> cmd)
 {
     if (!cmd) {
-        spdlog::warn("Attempted to execute null command");
+        ctlog::warn("Attempted to execute null command");
         return;
     }
 
@@ -222,18 +239,18 @@ void CtCommandManager::executeCommand(std::unique_ptr<CtCommand> cmd)
     catch (const std::exception& e) {
         // CompoundCommand::execute rolls back the steps it had applied before
         // rethrowing, so the model is not left half way; the command is dropped.
-        spdlog::error("Command execution failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command execution failed: {} - {}", cmd->getDescription(), e.what());
     }
 }
 
 void CtCommandManager::addCommandToStack(std::unique_ptr<CtCommand> cmd)
 {
     if (!cmd) {
-        spdlog::warn("Attempted to add null command to stack");
+        ctlog::warn("Attempted to add null command to stack");
         return;
     }
 
-    spdlog::debug("Adding command to stack without executing: {}", cmd->getDescription());
+    ctlog::debug("Adding command to stack without executing: {}", cmd->getDescription());
 
     // Clear redo stack (new action invalidates redo history)
     _redoStack.clear();
@@ -248,23 +265,23 @@ void CtCommandManager::addCommandToStack(std::unique_ptr<CtCommand> cmd)
 bool CtCommandManager::undo()
 {
     if (!canUndo()) {
-        spdlog::info("Cannot undo: undo stack is empty");
+        ctlog::info("Cannot undo: undo stack is empty");
         return false;
     }
 
     auto cmd = std::move(_undoStack.back());
     _undoStack.pop_back();
 
-    spdlog::info("CtCommandManager: Undoing command: {} (type={})", cmd->getDescription(), typeid(*cmd).name());
+    ctlog::info("CtCommandManager: Undoing command: {} (type={})", cmd->getDescription(), typeid(*cmd).name());
 
     try {
         cmd->undo();
         _redoStack.push_back(std::move(cmd));
-        spdlog::info("CtCommandManager: Undo successful");
+        ctlog::info("CtCommandManager: Undo successful");
         return true;
     }
     catch (const std::exception& e) {
-        spdlog::error("Command undo failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command undo failed: {} - {}", cmd->getDescription(), e.what());
         // Push back onto undo stack so the command isn't lost.
         _undoStack.push_back(std::move(cmd));
         return false;
@@ -274,14 +291,14 @@ bool CtCommandManager::undo()
 bool CtCommandManager::redo()
 {
     if (!canRedo()) {
-        spdlog::debug("Cannot redo: redo stack is empty");
+        ctlog::debug("Cannot redo: redo stack is empty");
         return false;
     }
 
     auto cmd = std::move(_redoStack.back());
     _redoStack.pop_back();
 
-    spdlog::debug("Redoing command: {}", cmd->getDescription());
+    ctlog::debug("Redoing command: {}", cmd->getDescription());
 
     try {
         cmd->redo();
@@ -290,7 +307,7 @@ bool CtCommandManager::redo()
         return true;
     }
     catch (const std::exception& e) {
-        spdlog::error("Command redo failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command redo failed: {} - {}", cmd->getDescription(), e.what());
         // Push back onto redo stack so the command isn't lost.  Batch redo
         // stops on the first failure, so this won't cause an infinite loop.
         _redoStack.push_back(std::move(cmd));
@@ -346,7 +363,7 @@ std::vector<std::string> CtCommandManager::getUndoStackDescriptions() const
     descriptions.reserve(_undoStack.size());
     for (auto it = _undoStack.rbegin(); it != _undoStack.rend(); ++it) {
         std::string desc = (*it)->getDescription();
-        gint64 nodeId = (*it)->getNodeId();
+        int64_t nodeId = (*it)->getNodeId();
         if (nodeId > 0 && (desc.empty() || desc[0] != '[')) {
             desc = "[" + std::to_string(nodeId) + "] " + desc;
         }
@@ -361,7 +378,7 @@ std::vector<std::string> CtCommandManager::getRedoStackDescriptions() const
     descriptions.reserve(_redoStack.size());
     for (auto it = _redoStack.rbegin(); it != _redoStack.rend(); ++it) {
         std::string desc = (*it)->getDescription();
-        gint64 nodeId = (*it)->getNodeId();
+        int64_t nodeId = (*it)->getNodeId();
         if (nodeId > 0 && (desc.empty() || desc[0] != '[')) {
             desc = "[" + std::to_string(nodeId) + "] " + desc;
         }
@@ -379,7 +396,7 @@ void CtCommandManager::undo(size_t count)
     // Limit count to available undo stack size
     size_t actualCount = std::min(count, _undoStack.size());
 
-    spdlog::info("CtCommandManager: Undoing {} command(s)", actualCount);
+    ctlog::info("CtCommandManager: Undoing {} command(s)", actualCount);
 
     for (size_t i = 0; i < actualCount; ++i) {
         if (!undo()) break;  // Stop on first failure
@@ -395,31 +412,31 @@ void CtCommandManager::redo(size_t count)
     // Limit count to available redo stack size
     size_t actualCount = std::min(count, _redoStack.size());
 
-    spdlog::debug("CtCommandManager: Redoing {} command(s)", actualCount);
+    ctlog::debug("CtCommandManager: Redoing {} command(s)", actualCount);
 
     for (size_t i = 0; i < actualCount; ++i) {
         if (!redo()) break;  // Stop on first failure
     }
 }
 
-void CompoundCommand::collectNodeIds(std::set<gint64>& rNodeIds) const
+void CompoundCommand::collectNodeIds(std::set<int64_t>& rNodeIds) const
 {
-    const gint64 nodeId = getNodeId();
+    const int64_t nodeId = getNodeId();
     if (nodeId > 0) rNodeIds.insert(nodeId);
     for (const auto& pCommand : _commands) {
         if (pCommand) pCommand->collectNodeIds(rNodeIds);
     }
 }
 
-size_t CtCommandManager::purgeCommandsForNodes(const std::set<gint64>& nodeIds)
+size_t CtCommandManager::purgeCommandsForNodes(const std::set<int64_t>& nodeIds)
 {
     if (nodeIds.empty()) return 0u;
     size_t numPurged{0u};
     auto f_touchesAny = [&nodeIds](const std::unique_ptr<CtCommand>& pCommand)->bool{
         if (not pCommand) return false;
-        std::set<gint64> commandNodeIds;
+        std::set<int64_t> commandNodeIds;
         pCommand->collectNodeIds(commandNodeIds);
-        for (const gint64 nodeId : commandNodeIds) {
+        for (const int64_t nodeId : commandNodeIds) {
             if (0u != nodeIds.count(nodeId)) return true;
         }
         return false;
@@ -430,7 +447,7 @@ size_t CtCommandManager::purgeCommandsForNodes(const std::set<gint64>& nodeIds)
         numPurged += sizeBefore - pStack->size();
     }
     if (numPurged > 0u) {
-        spdlog::debug("CtCommandManager: purged {} commands touching {} protected nodes",
+        ctlog::debug("CtCommandManager: purged {} commands touching {} protected nodes",
                       numPurged, nodeIds.size());
     }
     return numPurged;
@@ -438,7 +455,7 @@ size_t CtCommandManager::purgeCommandsForNodes(const std::set<gint64>& nodeIds)
 
 void CtCommandManager::clear()
 {
-    spdlog::debug("Clearing command history");
+    ctlog::debug("Clearing command history");
     _undoStack.clear();
     _redoStack.clear();
 }
@@ -456,7 +473,7 @@ void CtCommandManager::trimUndoStack()
     }
 
     while (_undoStack.size() > _maxUndoDepth) {
-        spdlog::debug("Trimming undo stack (max depth: {})", _maxUndoDepth);
+        ctlog::debug("Trimming undo stack (max depth: {})", _maxUndoDepth);
         _undoStack.pop_front();
     }
 }

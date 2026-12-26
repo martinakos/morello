@@ -44,7 +44,7 @@ namespace {
 }
 
 void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
-                              const Glib::ustring& title,
+                              const CtString& title,
                               CtSearchOptions& s_options,
                               CtSearchState& s_state,
                               bool multiple_nodes)
@@ -74,7 +74,7 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
     // Populate search history dropdown
     auto& latest_searches = pCtMainWin->get_ct_config()->latestSearches;
     if (!latest_searches.empty()) {
-        search_combo->append("__ct_reset_search__", "× " + Glib::ustring{_("Reset")});
+        search_combo->append("__ct_reset_search__", "× " + CtString{_("Reset")});
         for (auto it = latest_searches.rbegin(); it != latest_searches.rend(); ++it) {
             search_combo->prepend(*it); // prepend in reverse to show most recent first
         }
@@ -115,7 +115,7 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
         // Populate replace history dropdown
         auto& latest_replaces = pCtMainWin->get_ct_config()->latestReplaces;
         if (!latest_replaces.empty()) {
-            replace_combo->append("__ct_reset_replace__", "× " + Glib::ustring{_("Reset")});
+            replace_combo->append("__ct_reset_replace__", "× " + CtString{_("Reset")});
             for (auto it = latest_replaces.rbegin(); it != latest_replaces.rend(); ++it) {
                 replace_combo->prepend(*it); // prepend in reverse to show most recent first
             }
@@ -141,7 +141,7 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
         replace_in_link_targets_checkbutton->set_active(s_options.replace_in_link_targets);
         auto replace_opt_vbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_VERTICAL, 1/*spacing*/});
         replace_opt_vbox->pack_start(*replace_in_link_targets_checkbutton);
-        replace_opt_frame = Gtk::manage(new Gtk::Frame{Glib::ustring("<b>")+_("Replace options")+"</b>"});
+        replace_opt_frame = Gtk::manage(new Gtk::Frame{CtString("<b>")+_("Replace options")+"</b>"});
         dynamic_cast<Gtk::Label*>(replace_opt_frame->get_label_widget())->set_use_markup(true);
         replace_opt_frame->set_shadow_type(Gtk::SHADOW_NONE);
         replace_opt_frame->add(*replace_opt_vbox);
@@ -209,7 +209,7 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
     if (multiple_nodes) {
         std::string ts_format{"%A, %d %B %Y, %H:%M"};
         ts_node_created_after_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Node Created After")});
-        Glib::ustring ts_label = str::time_format(ts_format, s_options.ts_cre_after.time);
+        CtString ts_label = str::time_format(ts_format, s_options.ts_cre_after.time);
         auto ts_node_created_after_button = Gtk::manage(new Gtk::Button{ts_label});
         auto ts_node_created_after_hbox = Gtk::manage(new Gtk::Box{Gtk::ORIENTATION_HORIZONTAL});
         ts_node_created_after_hbox->set_homogeneous(true);
@@ -332,7 +332,7 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
         opt_vbox->pack_start(*only_sel_n_subnodes_checkbutton);
     }
     opt_vbox->pack_start(*iter_dialog_checkbutton);
-    auto opt_frame = Gtk::manage(new Gtk::Frame{Glib::ustring("<b>")+_("Search options")+"</b>"});
+    auto opt_frame = Gtk::manage(new Gtk::Frame{CtString("<b>")+_("Search options")+"</b>"});
     dynamic_cast<Gtk::Label*>(opt_frame->get_label_widget())->set_use_markup(true);
     opt_frame->set_shadow_type(Gtk::SHADOW_NONE);
     opt_frame->add(*opt_vbox);
@@ -478,8 +478,8 @@ void CtDialogs::dialog_search(CtMainWin* pCtMainWin,
 }
 
 void CtDialogs::no_matches_dialog(CtMainWin* pCtMainWin,
-                                  const Glib::ustring& title,
-                                  const Glib::ustring& message)
+                                  const CtString& title,
+                                  const CtString& message)
 {
     Gtk::Dialog dialog{title,
                        *pCtMainWin,
@@ -540,13 +540,13 @@ void CtMatchDialogStore::deep_clear()
     _all_matches.clear();
 }
 
-CtMatchRowData* CtMatchDialogStore::add_row(const gint64 node_id,
-                                            const Glib::ustring& node_name,
-                                            const Glib::ustring& node_hier_name,
+CtMatchRowData* CtMatchDialogStore::add_row(const int64_t node_id,
+                                            const CtString& node_name,
+                                            const CtString& node_hier_name,
                                             const int start_offset,
                                             const int end_offset,
                                             const int line_num,
-                                            const Glib::ustring& line_content,
+                                            const CtString& line_content,
                                             const CtAnchWidgType anch_type,
                                             const int anch_cell_idx,
                                             const int anch_offs_start,
@@ -621,7 +621,7 @@ std::string CtMatchDialogStore::get_this_page_range()
     const size_t match_idx_start = _page_idx * cMaxMatchesInPage;
     size_t match_idx_end = (_page_idx + 1) * cMaxMatchesInPage - 1;
     if (match_idx_end >= _all_matches.size()) match_idx_end = _all_matches.size() - 1;
-    return fmt::format("{}..{}", match_idx_start + 1, match_idx_end + 1);
+    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
 }
 
 std::string CtMatchDialogStore::get_next_page_range()
@@ -630,7 +630,7 @@ std::string CtMatchDialogStore::get_next_page_range()
     const size_t match_idx_start = (_page_idx + 1) * cMaxMatchesInPage;
     size_t match_idx_end = (_page_idx + 2) * cMaxMatchesInPage - 1;
     if (match_idx_end >= _all_matches.size()) match_idx_end = _all_matches.size() - 1;
-    return fmt::format("{}..{}", match_idx_start + 1, match_idx_end + 1);
+    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
 }
 
 std::string CtMatchDialogStore::get_prev_page_range()
@@ -638,11 +638,11 @@ std::string CtMatchDialogStore::get_prev_page_range()
     if (not has_prev_page()) return "";
     const size_t match_idx_start = (_page_idx - 1) * cMaxMatchesInPage;
     const size_t match_idx_end = _page_idx * cMaxMatchesInPage - 1;
-    return fmt::format("{}..{}", match_idx_start + 1, match_idx_end + 1);
+    return ct_format("{}..{}", match_idx_start + 1, match_idx_end + 1);
 }
 
-Gtk::TreeModel::iterator CtMatchDialogStore::_add_row(const CtMatchRowData& row_data) {
-    Gtk::TreeModel::iterator retIter = append();
+CtTreeRowIter CtMatchDialogStore::_add_row(const CtMatchRowData& row_data) {
+    CtTreeRowIter retIter = append();
     Gtk::TreeRow row = *retIter;
     row[columns.node_id] = row_data.node_id;
     row[columns.node_name] = row_data.node_name;
@@ -684,7 +684,7 @@ void CtDialogs::match_dialog(const std::string& str_find,
     pButtonNext->set_always_show_image(true);
     pButtonNext->set_image_position(Gtk::PositionType::POS_RIGHT);
     CtMenuAction* pAction = pCtMainWin->get_ct_menu().find_action("toggle_show_allmatches_dlg");
-    Glib::ustring label = CtStrUtil::get_accelerator_label(pAction->get_shortcut(pCtMainWin->get_ct_config()));
+    CtString label = CtStrUtil::get_accelerator_label(pAction->get_shortcut(pCtMainWin->get_ct_config()));
     Gtk::Button* pButtonHide = pMatchesDialog->add_button(str::format(_("Hide (Restore with '%s')"), label.raw()), Gtk::RESPONSE_CLOSE);
     pButtonHide->set_image_from_icon_name("ct_close", Gtk::ICON_SIZE_BUTTON);
     pButtonHide->set_always_show_image(true);
@@ -729,15 +729,15 @@ void CtDialogs::match_dialog(const std::string& str_find,
 
     auto select_found_line = [pTreeview, &s_state, pCtMainWin](){
         if (s_state.in_loading) {
-            //spdlog::debug("in_loading");
+            //ctlog::debug("in_loading");
             return;
         }
-        Gtk::TreeModel::iterator list_iter = pTreeview->get_selection()->get_selected();
+        CtTreeRowIter list_iter = pTreeview->get_selection()->get_selected();
         if (not list_iter) {
-            //spdlog::debug("!get_selected");
+            //ctlog::debug("!get_selected");
             return;
         }
-        gint64 node_id = list_iter->get_value(s_state.match_store->columns.node_id);
+        int64_t node_id = list_iter->get_value(s_state.match_store->columns.node_id);
         CtTreeIter tree_iter = pCtMainWin->get_tree_store().get_node_from_node_id(node_id);
         if (not tree_iter) {
             CtDialogs::error_dialog(str::format(_("The Link Refers to a Node that Does Not Exist Anymore (Id = %s)"), node_id),
@@ -761,7 +761,7 @@ void CtDialogs::match_dialog(const std::string& str_find,
         if (anch_type != CtAnchWidgType::ImagePng) {
             ct_text_view.mm().scroll_to(rCurrBuffer->get_insert(), CtTextView::TEXT_SCROLL_MARGIN);
         }
-        //spdlog::debug("anch_type={}", static_cast<int>(anch_type));
+        //ctlog::debug("anch_type={}", static_cast<int>(anch_type));
         if (CtAnchWidgType::None != anch_type) {
             const size_t anch_cell_idx = list_iter->get_value(s_state.match_store->columns.anch_cell_idx);
             const int anch_offs_start = list_iter->get_value(s_state.match_store->columns.anch_offs_start);
@@ -794,7 +794,7 @@ void CtDialogs::match_dialog(const std::string& str_find,
     auto on_allmatchesdialog_delete_event = [pMatchesDialog, rModel, pTreeview, &s_state, pCtMainWin](GdkEventAny* /*any_event*/)->bool{
         pMatchesDialog->get_position(rModel->dlg_pos[0], rModel->dlg_pos[1]);
         pMatchesDialog->get_size(rModel->dlg_size[0], rModel->dlg_size[1]);
-        Gtk::TreeModel::iterator list_iter = pTreeview->get_selection()->get_selected();
+        CtTreeRowIter list_iter = pTreeview->get_selection()->get_selected();
         rModel->saved_path = list_iter ? pTreeview->get_model()->get_path(list_iter).to_string() : "";
 
         s_clear_ocr_highlights(pCtMainWin);
@@ -807,7 +807,7 @@ void CtDialogs::match_dialog(const std::string& str_find,
         pMatchesDialog->close();
     });
     auto f_reEval_multipage = [&str_find, rModel, pMatchesDialog, pButtonPrev, pButtonNext](){
-        Glib::ustring title = "'" + str_find + "'  -  " + std::to_string(rModel->get_tot_matches()) + CtConst::CHAR_SPACE + _("Matches");
+        CtString title = "'" + str_find + "'  -  " + std::to_string(rModel->get_tot_matches()) + CtConst::CHAR_SPACE + _("Matches");
         if (rModel->is_multipage()) {
             title += "  -  " + rModel->get_this_page_range();
         }
@@ -849,7 +849,7 @@ void CtDialogs::match_dialog(const std::string& str_find,
 void CtDialogs::iterated_find_dialog(CtMainWin* pCtMainWin, CtSearchState& s_state)
 {
     if (not s_state.iteratedfinddialog) {
-        spdlog::debug("+iteratedfinddialog");
+        ctlog::debug("+iteratedfinddialog");
         auto pDialog = new Gtk::Dialog{_("Iterate Latest Find/Replace"),
                                        *pCtMainWin,
                                        Gtk::DialogFlags::DIALOG_DESTROY_WITH_PARENT};

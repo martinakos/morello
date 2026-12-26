@@ -156,3 +156,15 @@ private:
     CtXmlDocument _document;
     bool          _parsed{false};
 };
+
+// The char_offset of the objects in the XML of a page is a number of characters in files,
+// and a QString position in memory. The root has <rich_text> and object children, and each
+// object counts as one. The cells of the tables inside are converted too.
+namespace CtXmlOffsets {
+void from_file(CtXmlElement* pRoot);
+void to_file(CtXmlElement* pRoot);
+
+// The same for a text and the offsets of the objects in it, in growing order
+void from_file(const CtString& text, std::vector<int*> offsets);
+void to_file(const CtString& text, std::vector<int*> offsets);
+} // namespace CtXmlOffsets

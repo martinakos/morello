@@ -25,8 +25,7 @@
 #include "ct_const.h"
 #include <algorithm>
 #include <stdexcept>
-#include <gtkmm.h>
-#include "ct_xml_compat.h"
+#include "ct_xml.h"
 #include "ct_logging.h"
 
 // Forward declarations to avoid including heavy headers
@@ -36,7 +35,7 @@ class CtAnchoredWidget;
 namespace str {
     // Forward declare str::xml_escape to avoid including ct_misc_utils.h which pulls in ct_types.h
     // This avoids fs::path template instantiation issues
-    std::string xml_escape(const Glib::ustring& text);
+    std::string xml_escape(const CtString& text);
     bool startswith(const std::string& str, const std::string& prefix);
 }
 
@@ -87,14 +86,14 @@ std::string repair_unescaped_xml(const std::string& xml)
 }
 
 // Parse, retrying once on a repaired copy if the XML is not well formed
-void parse_memory_lenient(xmlpp::DomParser& parser, const Glib::ustring& xml)
+void parse_memory_lenient(CtXmlParser& parser, const CtString& xml)
 {
     try {
         parser.parse_memory(xml);
     }
-    catch (const xmlpp::exception&) {
-        spdlog::debug("parse_memory_lenient: retrying on repaired XML");
-        parser.parse_memory(Glib::ustring{repair_unescaped_xml(xml.raw())});
+    catch (const CtXmlError&) {
+        ctlog::debug("parse_memory_lenient: retrying on repaired XML");
+        parser.parse_memory(CtString{repair_unescaped_xml(xml.raw())});
     }
 }
 
@@ -104,9 +103,9 @@ void parse_memory_lenient(xmlpp::DomParser& parser, const Glib::ustring& xml)
 // CtCellContent
 // ============================================================================
 
-Glib::ustring CtCellContent::getPlainText() const
+CtString CtCellContent::getPlainText() const
 {
-    Glib::ustring result;
+    CtString result;
     for (const auto& span : textSpans) {
         result += span.text;
     }
@@ -137,16 +136,54 @@ size_t CtNodeContent::length() const
     return total;
 }
 
-// Get plain text without formatting
-Glib::ustring CtNodeContent::getText() const
+CtFileOffset CtNodeContent::toFileOffset(const int position) const
 {
-    Glib::ustring result;
+    int pos{0};
+    int chars{0};
+    for (const auto& elem : _elements) {
+        const int len = static_cast<int>(elem.length());
+        if (elem.isTextSpan()) {
+            if (pos + len >= position) return CtFileOffset{chars + CtOffset::to_file(elem.textSpan.text, position - pos).value};
+            chars += CtOffset::num_chars(elem.textSpan.text);
+        }
+        else {
+            if (pos >= position) break;
+            ++chars;
+        }
+        pos += len;
+    }
+    return CtFileOffset{chars + (position - pos)};
+}
+
+int CtNodeContent::fromFileOffset(const CtFileOffset offset) const
+{
+    int pos{0};
+    int chars{0};
+    for (const auto& elem : _elements) {
+        if (elem.isTextSpan()) {
+            const int numChars = CtOffset::num_chars(elem.textSpan.text);
+            if (chars + numChars >= offset.value) return pos + CtOffset::from_file(elem.textSpan.text, CtFileOffset{offset.value - chars});
+            chars += numChars;
+        }
+        else {
+            if (chars >= offset.value) break;
+            ++chars;
+        }
+        pos += static_cast<int>(elem.length());
+    }
+    return pos + (offset.value - chars);
+}
+
+// Get plain text without formatting
+CtString CtNodeContent::getText() const
+{
+    CtString result;
     for (const auto& elem : _elements) {
         if (elem.isTextSpan()) {
             result += elem.textSpan.text;
         } else {
             // Widgets are represented as special character (object replacement character)
-            result += Glib::ustring(1, static_cast<gunichar>(0xFFFC));
+            result += CtString(1, static_cast<char32_t>(0xFFFC));
         }
     }
     return result;
@@ -180,7 +217,7 @@ CtNodeContent::ElementAtOffset CtNodeContent::getElementAtOffset(int offset) con
 }
 
 // Insert text at offset
-int CtNodeContent::insertText(int offset, const Glib::ustring& text, const std::map<std::string, std::string>& attributes)
+int CtNodeContent::insertText(int offset, const CtString& text, const std::map<std::string, std::string>& attributes)
 {
     if (text.empty()) {
         return offset;
@@ -195,7 +232,7 @@ int CtNodeContent::insertText(int offset, const Glib::ustring& text, const std::
             _elements.push_back(CtContentElement(CtTextSpan(text, attributes)));
             return static_cast<int>(text.length());
         }
-        spdlog::error("insertText: offset {} out of bounds (elements={}, length={})",
+        ctlog::error("insertText: offset {} out of bounds (elements={}, length={})",
                       offset, _elements.size(), length());
         throw std::out_of_range("Insert offset out of bounds");
     }
@@ -251,7 +288,7 @@ int CtNodeContent::insertText(int offset, const Glib::ustring& text, const std::
     } else {
         // Split in middle.  Copy attributes by value before any insert() — the
         // first insert can reallocate _elements and invalidate `span`/`elem`.
-        Glib::ustring afterText = span.text.substr(location.offsetInElement);
+        CtString afterText = span.text.substr(location.offsetInElement);
         auto afterAttributes = span.attributes;
         span.text = span.text.substr(0, location.offsetInElement);
 
@@ -292,7 +329,7 @@ CtDeletedContent CtNodeContent::deleteRange(int start, int length)
             int availableInElem = elemLen - static_cast<int>(startLoc.offsetInElement);
             int toDelete = std::min(remaining, availableInElem);
 
-            Glib::ustring deletedText = span.text.substr(startLoc.offsetInElement, toDelete);
+            CtString deletedText = span.text.substr(startLoc.offsetInElement, toDelete);
             deleted.elements.push_back(CtContentElement(CtTextSpan(deletedText, span.attributes)));
 
             span.text.erase(startLoc.offsetInElement, toDelete);
@@ -324,7 +361,7 @@ CtDeletedContent CtNodeContent::deleteRange(int start, int length)
             // Partial deletion at end (only possible for text spans)
             if (elem.isTextSpan()) {
                 auto& span = elem.textSpan;
-                Glib::ustring deletedText = span.text.substr(0, remaining);
+                CtString deletedText = span.text.substr(0, remaining);
                 deleted.elements.push_back(CtContentElement(CtTextSpan(deletedText, span.attributes)));
                 span.text.erase(0, remaining);
                 remaining = 0;
@@ -375,7 +412,7 @@ CtDeletedContent CtNodeContent::extractRange(int start, int length) const
             int availableInElem = elemLen - static_cast<int>(startLoc.offsetInElement);
             int toExtract = std::min(remaining, availableInElem);
 
-            Glib::ustring extractedText = span.text.substr(startLoc.offsetInElement, toExtract);
+            CtString extractedText = span.text.substr(startLoc.offsetInElement, toExtract);
             extracted.elements.push_back(CtContentElement(CtTextSpan(extractedText, span.attributes)));
 
             remaining -= toExtract;
@@ -397,7 +434,7 @@ CtDeletedContent CtNodeContent::extractRange(int start, int length) const
             // Partial extraction at end (only possible for text spans)
             if (elem.isTextSpan()) {
                 const auto& span = elem.textSpan;
-                Glib::ustring extractedText = span.text.substr(0, remaining);
+                CtString extractedText = span.text.substr(0, remaining);
                 extracted.elements.push_back(CtContentElement(CtTextSpan(extractedText, span.attributes)));
                 remaining = 0;
             } else {
@@ -631,7 +668,7 @@ bool CtNodeContent::setWidgetContentData(int charOffset, const std::string& newC
     return true;
 }
 
-bool CtNodeContent::setWidgetTableCell(int charOffset, size_t row, size_t col, const Glib::ustring& newText)
+bool CtNodeContent::setWidgetTableCell(int charOffset, size_t row, size_t col, const CtString& newText)
 {
     CtWidgetDesc* w = _widgetAt(charOffset);
     if (!w || !w->hasTableData() ||
@@ -662,11 +699,11 @@ CtWidgetDesc CtNodeContent::replaceWidget(int charOffset, const CtWidgetDesc& ne
     return old;
 }
 
-gint64 CtNodeContent::setWidgetTsLastSave(int charOffset, gint64 ts)
+int64_t CtNodeContent::setWidgetTsLastSave(int charOffset, int64_t ts)
 {
     CtWidgetDesc* w = _widgetAt(charOffset);
     if (!w) return 0;
-    gint64 old = w->getTsLastSave();
+    int64_t old = w->getTsLastSave();
     w->setProperty("ts_lastsave", std::to_string(ts));
     return old;
 }
@@ -862,7 +899,7 @@ void CtNodeContent::_splitSpanAtOffset(size_t elementIndex, size_t offsetInEleme
         return;
     }
 
-    Glib::ustring afterText = span.text.substr(offsetInElement);
+    CtString afterText = span.text.substr(offsetInElement);
     span.text = span.text.substr(0, offsetInElement);
 
     _elements.insert(_elements.begin() + elementIndex + 1,
@@ -876,7 +913,7 @@ bool CtNodeContent::_spansHaveSameAttributes(const CtTextSpan& a, const CtTextSp
 }
 
 // Parse XML to create content model
-CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtMainWin*/)
+CtNodeContent CtNodeContent::fromXml(const CtString& xml)
 {
     CtNodeContent content;
 
@@ -886,24 +923,23 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
 
     try {
         // Remove XML declaration if present (causes issues when wrapping)
-        Glib::ustring cleanXml = xml;
+        CtString cleanXml = xml;
         size_t declPos = cleanXml.find("<?xml");
-        if (declPos != Glib::ustring::npos) {
+        if (declPos != CtString::npos) {
             size_t declEnd = cleanXml.find("?>", declPos);
-            if (declEnd != Glib::ustring::npos) {
+            if (declEnd != CtString::npos) {
                 cleanXml.erase(declPos, declEnd - declPos + 2);
             }
         }
 
         // Trim whitespace
-        size_t startPos = cleanXml.find_first_not_of(" \t\n\r");
-        if (startPos != Glib::ustring::npos) {
-            cleanXml = cleanXml.substr(startPos);
-        }
+        size_t startPos{0};
+        while (startPos < cleanXml.size() && CtChar::is_space(cleanXml[startPos])) ++startPos;
+        cleanXml = cleanXml.substr(startPos);
 
         // Check if XML already has <node> root - if so, use it directly
         // Otherwise wrap in <node> for parsing
-        Glib::ustring wrappedXml;
+        CtString wrappedXml;
         if (cleanXml.find("<node>") == 0 || cleanXml.find("<node ") == 0) {
             // Already has <node> root, use as-is
             wrappedXml = cleanXml;
@@ -913,28 +949,29 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
         }
 
         // Parse XML
-        xmlpp::DomParser parser;
+        CtXmlParser parser;
         parse_memory_lenient(parser, wrappedXml);
 
         if (!parser) {
-            spdlog::error("CtNodeContent::fromXml: XML parsing failed");
+            ctlog::error("CtNodeContent::fromXml: XML parsing failed");
             return content;
         }
 
-        const xmlpp::Element* root = parser.get_document()->get_root_node();
+        CtXmlElement* root = parser.get_document()->get_root_node();
         if (!root) {
-            spdlog::error("CtNodeContent::fromXml: no root element");
+            ctlog::error("CtNodeContent::fromXml: no root element");
             return content;
         }
+        CtXmlOffsets::from_file(root);
 
         // Iterate through child nodes
-        for (const xmlpp::Node* node : root->get_children()) {
-            const xmlpp::Element* element = dynamic_cast<const xmlpp::Element*>(node);
+        for (const CtXmlNode* node : root->get_children()) {
+            const CtXmlElement* element = dynamic_cast<const CtXmlElement*>(node);
             if (!element) {
                 continue;
             }
 
-            Glib::ustring nodeName = element->get_name();
+            CtString nodeName = element->get_name();
 
             if (nodeName == "rich_text") {
                 // Parse text span
@@ -946,8 +983,8 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                 }
 
                 // Extract text content (unescaping is handled by libxml++)
-                Glib::ustring text;
-                const xmlpp::TextNode* textNode = element->get_child_text();
+                CtString text;
+                const CtXmlTextNode* textNode = element->get_child_text();
                 if (textNode) {
                     text = textNode->get_content();
                 }
@@ -966,8 +1003,8 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                 } else if (nodeName == "codebox") {
                     widget.type = CtAnchWidgType::CodeBox;
                 } else if (nodeName == "table") {
-                    const Glib::ustring isRichStr  = element->get_attribute_value("is_rich");
-                    const Glib::ustring isLightStr = element->get_attribute_value("is_light");
+                    const CtString isRichStr  = element->get_attribute_value("is_rich");
+                    const CtString isLightStr = element->get_attribute_value("is_light");
                     if (!isRichStr.empty() && isRichStr == "1") {
                         widget.type = CtAnchWidgType::TableRich;
                     } else if (!isLightStr.empty() && isLightStr == "1") {
@@ -998,14 +1035,14 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                 if (nodeName == "table") {
                     if (widget.type == CtAnchWidgType::TableRich) {
                         // Rich table: each <cell> contains <rich_text> and widget children
-                        for (const xmlpp::Node* pNodeRow : element->get_children("row")) {
+                        for (const CtXmlNode* pNodeRow : element->get_children("row")) {
                             std::vector<CtCellContent> row;
-                            for (const xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
-                                const xmlpp::Element* cellElem = dynamic_cast<const xmlpp::Element*>(pNodeCell);
+                            for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
+                                const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
                                 if (cellElem) {
                                     CtCellContent cellContent;
-                                    for (const xmlpp::Node* pChildNode : cellElem->get_children()) {
-                                        const xmlpp::Element* childElem = dynamic_cast<const xmlpp::Element*>(pChildNode);
+                                    for (const CtXmlNode* pChildNode : cellElem->get_children()) {
+                                        const CtXmlElement* childElem = dynamic_cast<const CtXmlElement*>(pChildNode);
                                         if (!childElem) continue;
                                         const std::string childName = childElem->get_name();
                                         if (childName == "rich_text") {
@@ -1013,8 +1050,8 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                                             for (const auto& attr : childElem->get_attributes()) {
                                                 attrs[attr->get_name()] = attr->get_value();
                                             }
-                                            Glib::ustring text;
-                                            const xmlpp::TextNode* textNode = childElem->get_child_text();
+                                            CtString text;
+                                            const CtXmlTextNode* textNode = childElem->get_child_text();
                                             if (textNode) text = textNode->get_content();
                                             cellContent.textSpans.emplace_back(text, attrs);
                                         }
@@ -1036,9 +1073,9 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                                             for (const auto& attr : childElem->get_attributes()) {
                                                 wd.setProperty(attr->get_name(), attr->get_value());
                                             }
-                                            const xmlpp::TextNode* textNode = childElem->get_child_text();
+                                            const CtXmlTextNode* textNode = childElem->get_child_text();
                                             if (textNode) {
-                                                wd.contentData = CT_XML_STRING(textNode->get_content());
+                                                wd.contentData = textNode->get_content().raw();
                                                 wd.setProperty("_content", wd.contentData);
                                             }
                                             cellContent.embeddedWidgets.push_back(std::move(wd));
@@ -1046,8 +1083,8 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                                     }
                                     // Fallback: if no children at all, treat as empty
                                     if (cellContent.textSpans.empty() && cellContent.embeddedWidgets.empty()) {
-                                        const xmlpp::TextNode* pTextNode = cellElem->get_child_text();
-                                        const Glib::ustring cellText = pTextNode ? pTextNode->get_content() : "";
+                                        const CtXmlTextNode* pTextNode = cellElem->get_child_text();
+                                        const CtString cellText = pTextNode ? pTextNode->get_content() : "";
                                         cellContent.textSpans.emplace_back(cellText);
                                     }
                                     row.push_back(std::move(cellContent));
@@ -1064,13 +1101,13 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                         }
                     } else {
                         // Plain table: each <cell> has a text node
-                        for (const xmlpp::Node* pNodeRow : element->get_children("row")) {
-                            std::vector<Glib::ustring> row;
-                            for (const xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
-                                const xmlpp::Element* cellElem = dynamic_cast<const xmlpp::Element*>(pNodeCell);
+                        for (const CtXmlNode* pNodeRow : element->get_children("row")) {
+                            std::vector<CtString> row;
+                            for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
+                                const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
                                 if (cellElem) {
-                                    const xmlpp::TextNode* pTextNode = cellElem->get_child_text();
-                                    const Glib::ustring cellContent = pTextNode ? pTextNode->get_content() : "";
+                                    const CtXmlTextNode* pTextNode = cellElem->get_child_text();
+                                    const CtString cellContent = pTextNode ? pTextNode->get_content() : "";
                                     row.push_back(cellContent);
                                 }
                             }
@@ -1086,9 +1123,9 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
                     }
                 } else {
                     // Extract text content for other widgets (images, codeboxes)
-                    const xmlpp::TextNode* textNode = element->get_child_text();
+                    const CtXmlTextNode* textNode = element->get_child_text();
                     if (textNode) {
-                        Glib::ustring textContent = textNode->get_content();
+                        CtString textContent = textNode->get_content();
                         if (!textContent.empty()) {
                             widget.contentData = textContent.raw();
                             // Keep in properties for backward compatibility during transition
@@ -1107,18 +1144,18 @@ CtNodeContent CtNodeContent::fromXml(const Glib::ustring& xml, CtMainWin* /*pCtM
             }
         }
 
-        spdlog::debug("CtNodeContent::fromXml: parsed {} elements", content.getElements().size());
+        ctlog::debug("CtNodeContent::fromXml: parsed {} elements", content.getElements().size());
         return content;
     }
     catch (const std::exception& e) {
-        spdlog::error("CtNodeContent::fromXml: exception: {}", e.what());
+        ctlog::error("CtNodeContent::fromXml: exception: {}", e.what());
         return content;
     }
 }
 
-Glib::ustring CtCellContent::toXml() const
+CtString CtCellContent::toXml() const
 {
-    Glib::ustring xml;
+    CtString xml;
     for (const auto& span : textSpans) {
         xml += "<rich_text";
         for (const auto& attr : span.attributes) {
@@ -1130,28 +1167,34 @@ Glib::ustring CtCellContent::toXml() const
         xml += str::xml_escape(span.text);
         xml += "</rich_text>";
     }
-    for (const auto& wd : embeddedWidgets) {
-        xml += wd.toXml();
+    std::vector<int> offsets;
+    for (const auto& wd : embeddedWidgets) offsets.push_back(wd.getCharOffset());
+    std::vector<int*> pOffsets;
+    for (int& offset : offsets) pOffsets.push_back(&offset);
+    CtXmlOffsets::to_file(getPlainText(), pOffsets);
+    for (size_t i = 0; i < embeddedWidgets.size(); ++i) {
+        xml += embeddedWidgets[i].toXml(offsets[i]);
     }
     return xml;
 }
 
-CtCellContent CtCellContent::fromXml(const Glib::ustring& xml)
+CtCellContent CtCellContent::fromXml(const CtString& xml)
 {
     CtCellContent cell;
     if (xml.empty()) return cell;
 
     try {
-        Glib::ustring wrapped = "<cell>" + xml + "</cell>";
-        xmlpp::DomParser parser;
+        CtString wrapped = "<cell>" + xml + "</cell>";
+        CtXmlParser parser;
         parse_memory_lenient(parser, wrapped);
         if (!parser) return cell;
 
-        const xmlpp::Element* root = parser.get_document()->get_root_node();
+        CtXmlElement* root = parser.get_document()->get_root_node();
         if (!root) return cell;
+        CtXmlOffsets::from_file(root);
 
-        for (const xmlpp::Node* node : root->get_children()) {
-            const xmlpp::Element* elem = dynamic_cast<const xmlpp::Element*>(node);
+        for (const CtXmlNode* node : root->get_children()) {
+            const CtXmlElement* elem = dynamic_cast<const CtXmlElement*>(node);
             if (!elem) continue;
 
             const std::string name = elem->get_name();
@@ -1160,18 +1203,18 @@ CtCellContent CtCellContent::fromXml(const Glib::ustring& xml)
                 for (const auto& attr : elem->get_attributes()) {
                     attrs[attr->get_name()] = attr->get_value();
                 }
-                Glib::ustring text;
-                const xmlpp::TextNode* tn = elem->get_child_text();
+                CtString text;
+                const CtXmlTextNode* tn = elem->get_child_text();
                 if (tn) text = tn->get_content();
                 cell.textSpans.emplace_back(text, attrs);
             }
             else if (name == "encoded_png" || name == "codebox") {
-                Glib::ustring childXml;
+                CtString childXml;
                 childXml += "<" + name;
                 for (const auto& attr : elem->get_attributes()) {
                     childXml += " " + attr->get_name() + "=\"" + str::xml_escape(attr->get_value()) + "\"";
                 }
-                const xmlpp::TextNode* tn = elem->get_child_text();
+                const CtXmlTextNode* tn = elem->get_child_text();
                 if (tn && !tn->get_content().empty()) {
                     childXml += ">" + tn->get_content() + "</" + name + ">";
                 } else {
@@ -1182,19 +1225,19 @@ CtCellContent CtCellContent::fromXml(const Glib::ustring& xml)
         }
 
         if (cell.textSpans.empty() && cell.embeddedWidgets.empty()) {
-            const xmlpp::TextNode* tn = root->get_child_text();
-            cell.textSpans.emplace_back(tn ? Glib::ustring(tn->get_content()) : Glib::ustring(""));
+            const CtXmlTextNode* tn = root->get_child_text();
+            cell.textSpans.emplace_back(tn ? CtString(tn->get_content()) : CtString(""));
         }
     }
     catch (const std::exception& e) {
-        spdlog::error("CtCellContent::fromXml: {}", e.what());
+        ctlog::error("CtCellContent::fromXml: {}", e.what());
     }
     return cell;
 }
 
-Glib::ustring CtWidgetDesc::toXml(int charOffset) const
+CtString CtWidgetDesc::toXml(int charOffset) const
 {
-    Glib::ustring xml;
+    CtString xml;
     const std::string offsetStr = (charOffset >= 0) ? std::to_string(charOffset) : "";
 
     auto emitProp = [&](const std::pair<std::string, std::string>& prop) {
@@ -1295,23 +1338,23 @@ Glib::ustring CtWidgetDesc::toXml(int charOffset) const
     return xml;
 }
 
-CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
+CtWidgetDesc CtWidgetDesc::fromXml(const CtString& xml)
 {
     CtWidgetDesc widget;
     if (xml.empty()) return widget;
 
     try {
-        Glib::ustring wrapped = "<root>" + xml + "</root>";
-        xmlpp::DomParser parser;
+        CtString wrapped = "<root>" + xml + "</root>";
+        CtXmlParser parser;
         parse_memory_lenient(parser, wrapped);
         if (!parser) return widget;
 
-        const xmlpp::Element* root = parser.get_document()->get_root_node();
+        const CtXmlElement* root = parser.get_document()->get_root_node();
         if (!root) return widget;
 
-        const xmlpp::Element* element = nullptr;
-        for (const xmlpp::Node* node : root->get_children()) {
-            element = dynamic_cast<const xmlpp::Element*>(node);
+        const CtXmlElement* element = nullptr;
+        for (const CtXmlNode* node : root->get_children()) {
+            element = dynamic_cast<const CtXmlElement*>(node);
             if (element) break;
         }
         if (!element) return widget;
@@ -1323,6 +1366,8 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
                 widget.type = CtAnchWidgType::ImageAnchor;
             } else if (element->get_attribute_value("filename") == "__ct_special.tex") {
                 widget.type = CtAnchWidgType::ImageLatex;
+            } else if (element->get_attribute_value("filename") == "__ct_horiz_line") {
+                widget.type = CtAnchWidgType::HorizLine;
             } else if (!element->get_attribute_value("filename").empty()) {
                 widget.type = CtAnchWidgType::ImageEmbFile;
             } else {
@@ -1331,8 +1376,8 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
         } else if (nodeName == "codebox") {
             widget.type = CtAnchWidgType::CodeBox;
         } else if (nodeName == "table") {
-            const Glib::ustring isRichStr = element->get_attribute_value("is_rich");
-            const Glib::ustring isLightStr = element->get_attribute_value("is_light");
+            const CtString isRichStr = element->get_attribute_value("is_rich");
+            const CtString isLightStr = element->get_attribute_value("is_light");
             if (!isRichStr.empty() && isRichStr == "1") {
                 widget.type = CtAnchWidgType::TableRich;
             } else if (!isLightStr.empty() && isLightStr == "1") {
@@ -1348,14 +1393,14 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
 
         if (nodeName == "table") {
             if (widget.type == CtAnchWidgType::TableRich) {
-                for (const xmlpp::Node* pNodeRow : element->get_children("row")) {
+                for (const CtXmlNode* pNodeRow : element->get_children("row")) {
                     std::vector<CtCellContent> row;
-                    for (const xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
-                        const xmlpp::Element* cellElem = dynamic_cast<const xmlpp::Element*>(pNodeCell);
+                    for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
+                        const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
                         if (!cellElem) continue;
-                        Glib::ustring cellXml;
-                        for (const xmlpp::Node* child : cellElem->get_children()) {
-                            const xmlpp::Element* childElem = dynamic_cast<const xmlpp::Element*>(child);
+                        CtString cellXml;
+                        for (const CtXmlNode* child : cellElem->get_children()) {
+                            const CtXmlElement* childElem = dynamic_cast<const CtXmlElement*>(child);
                             if (!childElem) continue;
                             // Re-serialize child elements for CtCellContent::fromXml
                             const std::string cn = childElem->get_name();
@@ -1363,17 +1408,17 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
                             for (const auto& a : childElem->get_attributes()) {
                                 cellXml += " " + a->get_name() + "=\"" + str::xml_escape(a->get_value()) + "\"";
                             }
-                            const xmlpp::TextNode* tn = childElem->get_child_text();
+                            const CtXmlTextNode* tn = childElem->get_child_text();
                             if (tn && !tn->get_content().empty()) {
-                                cellXml += ">" + Glib::ustring(cn == "codebox" ? str::xml_escape(tn->get_content()) : std::string(CT_XML_STRING(tn->get_content()))) + "</" + cn + ">";
+                                cellXml += ">" + CtString(cn == "codebox" ? str::xml_escape(tn->get_content()) : tn->get_content().raw()) + "</" + cn + ">";
                             } else {
                                 cellXml += "/>";
                             }
                         }
                         if (cellXml.empty()) {
-                            const xmlpp::TextNode* tn = cellElem->get_child_text();
+                            const CtXmlTextNode* tn = cellElem->get_child_text();
                             CtCellContent c;
-                            c.textSpans.emplace_back(tn ? Glib::ustring(tn->get_content()) : Glib::ustring(""));
+                            c.textSpans.emplace_back(tn ? CtString(tn->get_content()) : CtString(""));
                             row.push_back(std::move(c));
                         } else {
                             row.push_back(CtCellContent::fromXml(cellXml));
@@ -1386,13 +1431,13 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
                     widget.richTableData.pop_back();
                 }
             } else {
-                for (const xmlpp::Node* pNodeRow : element->get_children("row")) {
-                    std::vector<Glib::ustring> row;
-                    for (const xmlpp::Node* pNodeCell : pNodeRow->get_children("cell")) {
-                        const xmlpp::Element* cellElem = dynamic_cast<const xmlpp::Element*>(pNodeCell);
+                for (const CtXmlNode* pNodeRow : element->get_children("row")) {
+                    std::vector<CtString> row;
+                    for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
+                        const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
                         if (cellElem) {
-                            const xmlpp::TextNode* tn = cellElem->get_child_text();
-                            row.push_back(tn ? Glib::ustring(tn->get_content()) : Glib::ustring(""));
+                            const CtXmlTextNode* tn = cellElem->get_child_text();
+                            row.push_back(tn ? CtString(tn->get_content()) : CtString(""));
                         }
                     }
                     if (!row.empty()) widget.tableData.push_back(row);
@@ -1403,28 +1448,28 @@ CtWidgetDesc CtWidgetDesc::fromXml(const Glib::ustring& xml)
                 }
             }
         } else {
-            const xmlpp::TextNode* tn = element->get_child_text();
+            const CtXmlTextNode* tn = element->get_child_text();
             if (tn && !tn->get_content().empty()) {
-                widget.contentData = CT_XML_STRING(tn->get_content());
+                widget.contentData = tn->get_content().raw();
                 widget.setProperty("_content", widget.contentData);
             }
         }
     }
     catch (const std::exception& e) {
-        spdlog::error("CtWidgetDesc::fromXml: {}", e.what());
+        ctlog::error("CtWidgetDesc::fromXml: {}", e.what());
     }
     return widget;
 }
 
 // Serialize content model to XML
-Glib::ustring CtNodeContent::toXml() const
+CtString CtNodeContent::toXml() const
 {
     if (_elements.empty()) {
         return "";
     }
 
-    Glib::ustring xml;
-    int runningOffset = 0;
+    CtString xml;
+    int runningOffset = 0; // in characters, as in files
 
     for (const auto& elem : _elements) {
         if (elem.isTextSpan()) {
@@ -1446,7 +1491,7 @@ Glib::ustring CtNodeContent::toXml() const
             // Add text content (XML-escaped)
             xml += str::xml_escape(span.text);
             xml += "</rich_text>";
-            runningOffset += span.text.size();
+            runningOffset += CtOffset::num_chars(span.text);
         }
         else {
             xml += elem.widget.toXml(runningOffset);
@@ -1456,67 +1501,3 @@ Glib::ustring CtNodeContent::toXml() const
 
     return xml;
 }
-
-// Extract formatting attributes from a GTK TextIter
-// Uses the same logic as CtTextIterUtil::rich_text_attributes_update
-// Made non-static so it can be used from ct_text_commands.cc for signal capture
-std::map<std::string, std::string> extractAttributesFromIter(const Gtk::TextIter& iter)
-{
-    std::map<std::string, std::string> attributes;
-
-    // Get all tags at this position
-    auto tags = iter.get_tags();
-
-    for (const auto& tag : tags) {
-        Glib::ustring tag_name = tag->property_name();
-
-        if (tag_name.empty() || tag_name == CtConst::GTKSPELLCHECK_TAG_NAME) {
-            continue;
-        }
-
-        // Extract attribute name and value based on tag name prefix
-        // Pattern: "prefix_value", extract the value after the prefix
-        if (str::startswith(tag_name, CtConst::TAG_WEIGHT_PREFIX)) {
-            attributes[CtConst::TAG_WEIGHT] = tag_name.substr(7); // "weight_" = 7 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_FOREGROUND_PREFIX)) {
-            attributes[CtConst::TAG_FOREGROUND] = tag_name.substr(11); // "foreground_" = 11 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_BACKGROUND_PREFIX)) {
-            attributes[CtConst::TAG_BACKGROUND] = tag_name.substr(11); // "background_" = 11 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_SCALE_PREFIX)) {
-            attributes[CtConst::TAG_SCALE] = tag_name.substr(6); // "scale_" = 6 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_INVISIBLE_PREFIX)) {
-            attributes[CtConst::TAG_INVISIBLE] = tag_name.substr(10); // "invisible_" = 10 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_JUSTIFICATION_PREFIX)) {
-            attributes[CtConst::TAG_JUSTIFICATION] = tag_name.substr(14); // "justification_" = 14 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_STYLE_PREFIX)) {
-            attributes[CtConst::TAG_STYLE] = tag_name.substr(6); // "style_" = 6 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_UNDERLINE_PREFIX)) {
-            attributes[CtConst::TAG_UNDERLINE] = tag_name.substr(10); // "underline_" = 10 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_STRIKETHROUGH_PREFIX)) {
-            attributes[CtConst::TAG_STRIKETHROUGH] = tag_name.substr(14); // "strikethrough_" = 14 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_INDENT_PREFIX)) {
-            attributes[CtConst::TAG_INDENT] = tag_name.substr(7); // "indent_" = 7 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_LINK_PREFIX)) {
-            attributes[CtConst::TAG_LINK] = tag_name.substr(5); // "link_" = 5 chars
-        }
-        else if (str::startswith(tag_name, CtConst::TAG_FAMILY_PREFIX)) {
-            attributes[CtConst::TAG_FAMILY] = tag_name.substr(7); // "family_" = 7 chars
-        }
-    }
-
-    return attributes;
-}
-
-// buildContentFromBuffer() is implemented in ct_buffer_converter.cc
-// (needs access to CtAnchoredWidget methods, solved via ct_main_win.h inclusion there)
-

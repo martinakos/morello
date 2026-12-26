@@ -39,10 +39,10 @@
 // ─── Helpers used by node-operation command construction ─────────────────────
 
 // Return the 0-based position of iter among its siblings.
-static int gtkIterPos(const Gtk::TreeModel::iterator& iter)
+static int gtkIterPos(const CtTreeRowIter& iter)
 {
     int pos = 0;
-    Gtk::TreeModel::iterator tmp = iter;
+    CtTreeRowIter tmp = iter;
     while (--tmp) ++pos;
     return pos;
 }
@@ -112,9 +112,9 @@ bool CtActions::_is_there_anch_widg_selection_or_error(const char anch_widg_id)
     }
 
     bool already_failed{false};
-    Gtk::TextIter iter_insert;
+    CtTextIter iter_insert;
     if (_curr_buffer()->get_has_selection()) {
-        Gtk::TextIter iter_sel_end;
+        CtTextIter iter_sel_end;
         _pCtMainWin->get_text_view().get_buffer()->get_selection_bounds(iter_insert, iter_sel_end);
         const int num_chars = iter_sel_end.get_offset() - iter_insert.get_offset();
         if (num_chars != 1) {
@@ -172,8 +172,8 @@ void CtActions::object_set_selection(CtAnchoredWidget* widget)
                 for (auto* emb : cell->getEmbeddedWidgets()) {
                     if (emb != widget) continue;
                     auto cellBuffer = cell->get_buffer();
-                    Gtk::TextIter iter_cell_obj = cellBuffer->get_iter_at_child_anchor(widget->getTextChildAnchor());
-                    Gtk::TextIter iter_cell_bound = iter_cell_obj;
+                    CtTextIter iter_cell_obj = cellBuffer->get_iter_at_child_anchor(widget->getTextChildAnchor());
+                    CtTextIter iter_cell_bound = iter_cell_obj;
                     iter_cell_bound.forward_char();
                     cellBuffer->select_range(iter_cell_obj, iter_cell_bound);
                     cell->get_text_view().mm().grab_focus();
@@ -188,7 +188,7 @@ void CtActions::object_set_selection(CtAnchoredWidget* widget)
     }
 
     const bool isImage = dynamic_cast<CtImage*>(widget) != nullptr;
-    Glib::RefPtr<Gtk::TextChildAnchor> anchor = widget->getTextChildAnchor();
+    CtChildAnchorPtr anchor = widget->getTextChildAnchor();
     if (_pCtConfig->objectNoSelOnClick or not isImage) {
         // place_cursor avoids claiming X11 PRIMARY selection via XSetSelectionOwner.
         // On KDE 6 with Klipper, claiming PRIMARY immediately triggers a synchronous
@@ -200,7 +200,7 @@ void CtActions::object_set_selection(CtAnchoredWidget* widget)
             // deferred idle runs; touching it would trip gtk's deleted-anchor
             // assertion and crash.
             if (anchor->get_deleted()) return;
-            Gtk::TextIter iter_object = _curr_buffer()->get_iter_at_child_anchor(anchor);
+            CtTextIter iter_object = _curr_buffer()->get_iter_at_child_anchor(anchor);
             _curr_buffer()->place_cursor(iter_object);
             _pCtMainWin->update_selected_node_statusbar_info();
             if (isImage) {
@@ -214,8 +214,8 @@ void CtActions::object_set_selection(CtAnchoredWidget* widget)
     else {
         Glib::signal_idle().connect_once([this, anchor, isImage](){
             if (anchor->get_deleted()) return;
-            Gtk::TextIter iter_object = _curr_buffer()->get_iter_at_child_anchor(anchor);
-            Gtk::TextIter iter_bound = iter_object;
+            CtTextIter iter_object = _curr_buffer()->get_iter_at_child_anchor(anchor);
+            CtTextIter iter_bound = iter_object;
             iter_bound.forward_char();
             _curr_buffer()->select_range(iter_object, iter_bound);
             _pCtMainWin->update_selected_node_statusbar_info();
@@ -245,7 +245,7 @@ void CtActions::node_subnodes_copy()
 
 void CtActions::node_subnodes_paste()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -262,10 +262,10 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
     if (!pModel) {
         // Bridge inactive — use the old direct-append path
         _node_add(CtDuplicateShared::Duplicate, false/*add_as_child*/, &other_ct_tree_iter, pWinToCopyFrom);
-        Gtk::TreeModel::iterator new_top_iter = _pCtMainWin->curr_tree_iter();
-        std::function<void(Gtk::TreeModel::iterator, Gtk::TreeModel::iterator)> dup_subnodes;
-        dup_subnodes = [&](Gtk::TreeModel::iterator old_parent, Gtk::TreeModel::iterator new_parent) {
-            for (Gtk::TreeModel::iterator child : old_parent->children()) {
+        CtTreeRowIter new_top_iter = _pCtMainWin->curr_tree_iter();
+        std::function<void(CtTreeRowIter, CtTreeRowIter)> dup_subnodes;
+        dup_subnodes = [&](CtTreeRowIter old_parent, CtTreeRowIter new_parent) {
+            for (CtTreeRowIter child : old_parent->children()) {
                 CtNodeData nd{};
                 pWinToCopyFrom->get_tree_store().get_node_data(
                     pWinToCopyFrom->get_tree_store().to_ct_tree_iter(child), nd, true);
@@ -287,11 +287,11 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
 
     // Bridge active — build one CompoundCommand for the entire subtree so the
     // whole duplicate is a single undo step.
-    Gtk::TreeModel::iterator curr_iter = _pCtMainWin->curr_tree_iter();
-    gint64 topParentId = 0;
+    CtTreeRowIter curr_iter = _pCtMainWin->curr_tree_iter();
+    int64_t topParentId = 0;
     int topPosition = 0;
     if (curr_iter) {
-        Gtk::TreeModel::iterator parentGtk = curr_iter->parent();
+        CtTreeRowIter parentGtk = curr_iter->parent();
         if (parentGtk) {
             CtTreeIter parentCtIter = ct_treestore.to_ct_tree_iter(parentGtk);
             if (parentCtIter) topParentId = parentCtIter.get_node_id();
@@ -303,17 +303,17 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
     }
 
     auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(other_ct_tree_iter.get_node_id()) + "] Duplicate node");
-    gint64 topNodeId = 0;
+    int64_t topNodeId = 0;
 
     // node_id_get() scans the GTK tree for the current max ID each call, so
     // calling it N times before the compound executes returns the same ID every
     // time (the newly allocated IDs aren't in the GTK tree yet).  Allocate the
     // first ID once and increment manually for the rest.
-    gint64 nextNodeId = ct_treestore.node_id_get();
+    int64_t nextNodeId = ct_treestore.node_id_get();
 
     // Build AddNodeCommand for one source node and add it to the compound.
     // Returns the new nodeId so callers can use it as parentId for children.
-    auto buildAddCmd = [&](CtTreeIter srcIter, gint64 parentId, int position) -> gint64 {
+    auto buildAddCmd = [&](CtTreeIter srcIter, int64_t parentId, int position) -> int64_t {
         CtNodeData nd{};
         pWinToCopyFrom->get_tree_store().get_node_data(srcIter, nd, true/*loadTextBuffer*/);
         nd.sharedNodesMasterId = 0;
@@ -329,12 +329,12 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
         return nd.nodeId;
     };
 
-    std::function<void(CtTreeIter, gint64, int)> buildSubtree;
-    buildSubtree = [&](CtTreeIter srcIter, gint64 parentId, int position) {
-        gint64 newId = buildAddCmd(srcIter, parentId, position);
+    std::function<void(CtTreeIter, int64_t, int)> buildSubtree;
+    buildSubtree = [&](CtTreeIter srcIter, int64_t parentId, int position) {
+        int64_t newId = buildAddCmd(srcIter, parentId, position);
         if (!topNodeId) topNodeId = newId;
         int childPos = 0;
-        for (Gtk::TreeModel::iterator child : static_cast<Gtk::TreeModel::iterator>(srcIter)->children()) {
+        for (CtTreeRowIter child : static_cast<CtTreeRowIter>(srcIter)->children()) {
             buildSubtree(pWinToCopyFrom->get_tree_store().to_ct_tree_iter(child), newId, childPos++);
         }
     };
@@ -344,16 +344,16 @@ void CtActions::node_subnodes_paste2(CtTreeIter& other_ct_tree_iter,
 
     CtTreeIter topCtIter = ct_treestore.get_node_from_node_id(topNodeId);
     if (topCtIter) {
-        ct_treestore.nodes_sequences_fix(static_cast<Gtk::TreeModel::iterator>(topCtIter)->parent(), true);
+        ct_treestore.nodes_sequences_fix(static_cast<CtTreeRowIter>(topCtIter)->parent(), true);
         pWinToCopyFrom->get_tree_view().set_cursor_safe(other_ct_tree_iter);
-        _pCtMainWin->get_tree_view().set_cursor_safe(static_cast<Gtk::TreeModel::iterator>(topCtIter));
+        _pCtMainWin->get_tree_view().set_cursor_safe(static_cast<CtTreeRowIter>(topCtIter));
     }
     _pCtMainWin->get_text_view().mm().grab_focus();
 }
 
 void CtActions::node_subnodes_duplicate()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -362,11 +362,11 @@ void CtActions::node_subnodes_duplicate()
     node_subnodes_paste2(top_iter, _pCtMainWin);
 }
 
-Gtk::TreeModel::iterator CtActions::_node_add(const CtDuplicateShared duplicate_shared,
+CtTreeRowIter CtActions::_node_add(const CtDuplicateShared duplicate_shared,
                           const bool add_as_child,
                           const CtTreeIter* pCtTreeIterFrom/*=nullptr*/,
                           CtMainWin* pWinToCopyFrom/*=nullptr*/,
-                          const Glib::ustring* pNewName/*=nullptr*/,
+                          const CtString* pNewName/*=nullptr*/,
                           bool select_new/*=true*/)
 {
     CtNodeData nodeData{};
@@ -375,7 +375,7 @@ Gtk::TreeModel::iterator CtActions::_node_add(const CtDuplicateShared duplicate_
         CtTreeIter currTreeIter = _pCtMainWin->curr_tree_iter();
         nodeData.syntax = currTreeIter ? currTreeIter.get_node_syntax_highlighting() : CtConst::RICH_TEXT_ID;
         if (not CtDialogs::node_prop_dialog(title, _pCtMainWin, nodeData, _pCtMainWin->get_tree_store().get_used_tags())) {
-            return Gtk::TreeModel::iterator{};
+            return CtTreeRowIter{};
         }
     }
     else {
@@ -396,27 +396,27 @@ Gtk::TreeModel::iterator CtActions::_node_add(const CtDuplicateShared duplicate_
         }
     }
     if (pNewName) nodeData.name = *pNewName;
-    Gtk::TreeModel::iterator destination = _pCtMainWin->curr_tree_iter();
+    CtTreeRowIter destination = _pCtMainWin->curr_tree_iter();
     if (not select_new and pCtTreeIterFrom and pWinToCopyFrom == _pCtMainWin) {
         destination = *pCtTreeIterFrom;
     }
     return _node_add_with_data(destination, nodeData, add_as_child, select_new);
 }
 
-gint64 CtActions::node_duplicate_cli(const gint64 source_node_id, const Glib::ustring* pNewName)
+int64_t CtActions::node_duplicate_cli(const int64_t source_node_id, const CtString* pNewName)
 {
     CtTreeStore& tree_store = _pCtMainWin->get_tree_store();
     CtTreeIter source = tree_store.get_node_from_node_id(source_node_id);
     if (not source) return 0;
 
-    Gtk::TreeModel::iterator duplicate = _node_add(CtDuplicateShared::Duplicate,
+    CtTreeRowIter duplicate = _node_add(CtDuplicateShared::Duplicate,
                                                     false/*add_as_child*/,
                                                     &source, _pCtMainWin,
                                                     pNewName, false/*select_new*/);
     return duplicate ? tree_store.to_ct_tree_iter(duplicate).get_node_id() : 0;
 }
 
-Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator curr_iter,
+CtTreeRowIter CtActions::_node_add_with_data(CtTreeRowIter curr_iter,
                                              CtNodeData& nodeData,
                                              const bool add_as_child,
                                              bool select_new)
@@ -436,11 +436,11 @@ Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator
     auto pBridge = _pCtMainWin->get_command_bridge();
     auto* pModel = (pBridge && pBridge->isActive()) ? pBridge->getDocumentModel().get() : nullptr;
 
-    Gtk::TreeModel::iterator nodeIter;
+    CtTreeRowIter nodeIter;
 
     if (pModel) {
         // Determine parent ID and insertion position
-        gint64 parentId = 0;
+        int64_t parentId = 0;
         int position = -1; // -1 = append
 
         if (add_as_child && curr_iter) {
@@ -453,7 +453,7 @@ Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator
             }
         } else if (curr_iter) {
             // Insert after curr_iter among its siblings
-            Gtk::TreeModel::iterator parentGtk = curr_iter->parent();
+            CtTreeRowIter parentGtk = curr_iter->parent();
             if (parentGtk) {
                 CtTreeIter parentCtIter = ct_treestore.to_ct_tree_iter(parentGtk);
                 if (parentCtIter) parentId = parentCtIter.get_node_id();
@@ -481,8 +481,8 @@ Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator
         // Look up the GTK iter that onNodeAdded created
         CtTreeIter nodeCtIter = ct_treestore.get_node_from_node_id(nodeData.nodeId);
         if (nodeCtIter) {
-            ct_treestore.nodes_sequences_fix(static_cast<Gtk::TreeModel::iterator>(nodeCtIter)->parent(), false);
-            nodeIter = static_cast<Gtk::TreeModel::iterator>(nodeCtIter);
+            ct_treestore.nodes_sequences_fix(static_cast<CtTreeRowIter>(nodeCtIter)->parent(), false);
+            nodeIter = static_cast<CtTreeRowIter>(nodeCtIter);
         }
     } else {
         // Bridge not active — add directly to GTK tree
@@ -511,11 +511,11 @@ Gtk::TreeModel::iterator CtActions::_node_add_with_data(Gtk::TreeModel::iterator
     return nodeIter;
 }
 
-Gtk::TreeModel::iterator CtActions::node_child_exist_or_create(Gtk::TreeModel::iterator parentIter, const std::string& nodeName, const bool focusIfExisting)
+CtTreeRowIter CtActions::node_child_exist_or_create(CtTreeRowIter parentIter, const std::string& nodeName, const bool focusIfExisting)
 {
-    Gtk::TreeModel::iterator childIter = parentIter ? parentIter->children().begin() : _pCtMainWin->get_tree_store().get_iter_first();
+    CtTreeRowIter childIter = parentIter ? parentIter->children().begin() : _pCtMainWin->get_tree_store().get_iter_first();
     for (; childIter; ++childIter) {
-        if (_pCtMainWin->get_tree_store().to_ct_tree_iter(childIter).get_node_name() == Glib::ustring(nodeName)) {
+        if (_pCtMainWin->get_tree_store().to_ct_tree_iter(childIter).get_node_name() == CtString(nodeName)) {
             if (focusIfExisting) {
                 _pCtMainWin->get_tree_view().set_cursor_safe(childIter);
             }
@@ -530,8 +530,8 @@ Gtk::TreeModel::iterator CtActions::node_child_exist_or_create(Gtk::TreeModel::i
 
 // Guards a move against the boundary of a password protected area. Returns
 // false when the move must not happen.
-bool CtActions::_node_move_protected_check(Gtk::TreeModel::iterator iter_to_move,
-                                           Gtk::TreeModel::iterator father_iter)
+bool CtActions::_node_move_protected_check(CtTreeRowIter iter_to_move,
+                                           CtTreeRowIter father_iter)
 {
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
     CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
@@ -539,8 +539,8 @@ bool CtActions::_node_move_protected_check(Gtk::TreeModel::iterator iter_to_move
 
     CtTreeIter moveCtIter = ctTreeStore.to_ct_tree_iter(iter_to_move);
     CtTreeIter fatherCtIter = father_iter ? ctTreeStore.to_ct_tree_iter(father_iter) : CtTreeIter{};
-    const gint64 sourceAreaId = areas.enclosing_area_id(moveCtIter);
-    const gint64 targetAreaId = fatherCtIter ? areas.enclosing_area_id(fatherCtIter) : 0;
+    const int64_t sourceAreaId = areas.enclosing_area_id(moveCtIter);
+    const int64_t targetAreaId = fatherCtIter ? areas.enclosing_area_id(fatherCtIter) : 0;
     if (sourceAreaId == targetAreaId) return true; // stays on the same side
 
     // a protected root may not end up inside another area
@@ -567,7 +567,7 @@ bool CtActions::_node_move_protected_check(Gtk::TreeModel::iterator iter_to_move
     }
     if (0 != sourceAreaId and 0 == targetAreaId) {
         if (not CtDialogs::question_dialog(
-                Glib::ustring{"<b>"} + _("Move out of the Password Protected Area?") + "</b>\n\n" +
+                CtString{"<b>"} + _("Move out of the Password Protected Area?") + "</b>\n\n" +
                 _("This node and its subnodes will no longer be encrypted."), *_pCtMainWin)) {
             return false;
         }
@@ -576,9 +576,9 @@ bool CtActions::_node_move_protected_check(Gtk::TreeModel::iterator iter_to_move
 }
 
 // Move a node to a parent and after a sibling
-void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
-                                Gtk::TreeModel::iterator father_iter,
-                                Gtk::TreeModel::iterator brother_iter/*= Gtk::TreeModel::iterator{}*/,
+void CtActions::node_move_after(CtTreeRowIter iter_to_move,
+                                CtTreeRowIter father_iter,
+                                CtTreeRowIter brother_iter/*= CtTreeRowIter{}*/,
                                 bool set_first/*= false*/,
                                 bool keep_focus/*= false*/)
 {
@@ -596,9 +596,9 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
     if (pModel) {
         // Compute old parent ID and position
         CtTreeIter moveCtIter = ctTreeStore.to_ct_tree_iter(iter_to_move);
-        const gint64 nodeId = moveCtIter.get_node_id();
+        const int64_t nodeId = moveCtIter.get_node_id();
         const int oldPos = gtkIterPos(iter_to_move);
-        gint64 oldParentId = 0;
+        int64_t oldParentId = 0;
         {
             auto gtkOldParent = iter_to_move->parent();
             if (gtkOldParent) {
@@ -608,7 +608,7 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
         }
 
         // Compute new parent ID
-        gint64 newParentId = 0;
+        int64_t newParentId = 0;
         if (father_iter) {
             CtTreeIter ft = ctTreeStore.to_ct_tree_iter(father_iter);
             if (ft) newParentId = ft.get_node_id();
@@ -641,18 +641,18 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
 
     // Bridge not active — move directly in GTK tree
     Glib::RefPtr<Gtk::TreeStore> pTreeStore = ctTreeStore.get_store();
-    Gtk::TreeModel::iterator new_node_iter;
+    CtTreeRowIter new_node_iter;
     if (brother_iter)   new_node_iter = pTreeStore->insert_after(brother_iter);
     else if (set_first) new_node_iter = pTreeStore->prepend(father_iter->children());
     else                new_node_iter = pTreeStore->append(father_iter->children());
 
-    std::function<void(Gtk::TreeModel::iterator&,Gtk::TreeModel::iterator&)> node_move_data_and_children;
-    node_move_data_and_children = [&](Gtk::TreeModel::iterator& old_iter,Gtk::TreeModel::iterator& new_iter) {
+    std::function<void(CtTreeRowIter&,CtTreeRowIter&)> node_move_data_and_children;
+    node_move_data_and_children = [&](CtTreeRowIter& old_iter,CtTreeRowIter& new_iter) {
         CtNodeData node_data{};
         ctTreeStore.get_node_data(old_iter, node_data, true/*loadTextBuffer*/);
         ctTreeStore.update_node_data(new_iter, node_data);
-        for (Gtk::TreeModel::iterator child : old_iter->children()) {
-            Gtk::TreeModel::iterator new_child = pTreeStore->append(new_iter->children());
+        for (CtTreeRowIter child : old_iter->children()) {
+            CtTreeRowIter new_child = pTreeStore->append(new_iter->children());
             node_move_data_and_children(child, new_child);
         }
     };
@@ -662,7 +662,7 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
     pTreeStore->erase(iter_to_move);
     ctTreeStore.to_ct_tree_iter(new_node_iter).pending_edit_db_node_hier();
 
-    ctTreeStore.nodes_sequences_fix(Gtk::TreeModel::iterator(), true);
+    ctTreeStore.nodes_sequences_fix(CtTreeRowIter(), true);
     CtTreeView& ctTreeView = _pCtMainWin->get_tree_view();
     Gtk::TreePath new_node_path = _pCtMainWin->get_tree_store().get_path(new_node_iter);
     if (keep_focus) {
@@ -683,10 +683,10 @@ void CtActions::node_move_after(Gtk::TreeModel::iterator iter_to_move,
     _pCtMainWin->update_window_save_needed();
 }
 
-bool CtActions::_need_node_swap(Gtk::TreeModel::iterator& leftIter, Gtk::TreeModel::iterator& rightIter, bool ascending)
+bool CtActions::_need_node_swap(CtTreeRowIter& leftIter, CtTreeRowIter& rightIter, bool ascending)
 {
-    Glib::ustring left_node_name = _pCtMainWin->get_tree_store().to_ct_tree_iter(leftIter).get_node_name().lowercase();
-    Glib::ustring right_node_name = _pCtMainWin->get_tree_store().to_ct_tree_iter(rightIter).get_node_name().lowercase();
+    CtString left_node_name = _pCtMainWin->get_tree_store().to_ct_tree_iter(leftIter).get_node_name().lowercase();
+    CtString right_node_name = _pCtMainWin->get_tree_store().to_ct_tree_iter(rightIter).get_node_name().lowercase();
     //int cmp = left_node_name.compare(right_node_name);
     int cmp = CtStrUtil::natural_compare(left_node_name, right_node_name);
 
@@ -695,7 +695,7 @@ bool CtActions::_need_node_swap(Gtk::TreeModel::iterator& leftIter, Gtk::TreeMod
 
 bool CtActions::_tree_sort_level_and_sublevels(const Gtk::TreeNodeChildren& children, bool ascending)
 {
-    auto need_swap = [this,&ascending](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) { return _need_node_swap(l, r, ascending); };
+    auto need_swap = [this,&ascending](CtTreeRowIter& l, CtTreeRowIter& r) { return _need_node_swap(l, r, ascending); };
     bool swap_excecuted = CtMiscUtil::node_siblings_sort(_pCtMainWin->get_tree_store().get_store(), children, need_swap);
     for (auto& child: children)
         if (_tree_sort_level_and_sublevels(child.children(), ascending))
@@ -705,7 +705,7 @@ bool CtActions::_tree_sort_level_and_sublevels(const Gtk::TreeNodeChildren& chil
 
 void CtActions::node_edit()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -737,7 +737,7 @@ void CtActions::node_edit()
 
     if (pModel) {
         // Collect all group members (master + non-masters share the same editable props)
-        const gint64 thisNodeId = ct_tree_iter.get_node_id();
+        const int64_t thisNodeId = ct_tree_iter.get_node_id();
         CtSharedNodesMap shared_nodes_map;
         bool isInSharedGroup = false;
         if (ct_treestore.populate_shared_nodes_map(shared_nodes_map) > 0u) {
@@ -748,7 +748,7 @@ void CtActions::node_edit()
                     auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(thisNodeId) + "] Edit node properties");
                     compound->addCommand(std::make_unique<EditNodePropertiesCommand>(pModel, thisNodeId, oldProps, newProps));
                     currPair.second.insert(currPair.first); // include master
-                    for (const gint64 gid : currPair.second) {
+                    for (const int64_t gid : currPair.second) {
                         if (gid != thisNodeId) {
                             CtTreeIter other = ct_treestore.get_node_from_node_id(gid);
                             if (other) {
@@ -781,7 +781,7 @@ void CtActions::node_edit()
 // Change the Selected Node's Children Syntax Highlighting to the Parent's Syntax Highlighting
 void CtActions::node_inherit_syntax()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -794,9 +794,9 @@ void CtActions::node_inherit_syntax()
 
     if (pModel) {
         auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(_pCtMainWin->curr_tree_iter().get_node_id()) + "] Inherit syntax");
-        std::function<void(Gtk::TreeModel::iterator)> collect;
-        collect = [&](Gtk::TreeModel::iterator parent) {
-            for (Gtk::TreeModel::iterator child : parent->children()) {
+        std::function<void(CtTreeRowIter)> collect;
+        collect = [&](CtTreeRowIter parent) {
+            for (CtTreeRowIter child : parent->children()) {
                 CtTreeIter iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(child);
                 std::string node_syntax = iter.get_node_syntax_highlighting();
                 if (not iter.get_node_read_only() and node_syntax != new_syntax) {
@@ -816,9 +816,9 @@ void CtActions::node_inherit_syntax()
         }
     } else {
         // Bridge not active — update GTK tree directly (fallback)
-        std::function<void(Gtk::TreeModel::iterator)> f_iterate_childs;
-        f_iterate_childs = [&](Gtk::TreeModel::iterator parent) {
-            for (Gtk::TreeModel::iterator child : parent->children()) {
+        std::function<void(CtTreeRowIter)> f_iterate_childs;
+        f_iterate_childs = [&](CtTreeRowIter parent) {
+            for (CtTreeRowIter child : parent->children()) {
                 CtTreeIter iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(child);
                 std::string node_syntax = iter.get_node_syntax_highlighting();
                 if (not iter.get_node_read_only() and node_syntax != new_syntax) {
@@ -840,7 +840,7 @@ void CtActions::node_inherit_syntax()
 
 void CtActions::node_delete()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -853,7 +853,7 @@ void CtActions::node_delete()
         CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
         CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
         if (currIter and areas.is_locked(currIter.get_node_id())) {
-            CtDialogs::error_dialog(Glib::ustring{"<b>"} +
+            CtDialogs::error_dialog(CtString{"<b>"} +
                 _("This Password Protected Area is Locked.") + "</b>\n\n" +
                 _("Unlock it first, so that you can see what would be deleted."), *_pCtMainWin);
             return;
@@ -863,10 +863,10 @@ void CtActions::node_delete()
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
 
     // Collect IDs and build warning label
-    std::list<gint64> nodeIdsToRemove;
+    std::list<int64_t> nodeIdsToRemove;
     std::list<std::string> lstNodesWarn;
-    std::function<void(Gtk::TreeModel::iterator, int)> f_collect;
-    f_collect = [&](Gtk::TreeModel::iterator iter, const int level) {
+    std::function<void(CtTreeRowIter, int)> f_collect;
+    f_collect = [&](CtTreeRowIter iter, const int level) {
         CtTreeIter ctIter = ctTreeStore.to_ct_tree_iter(iter);
         nodeIdsToRemove.push_back(ctIter.get_node_id());
         if (lstNodesWarn.size() <= 15) {
@@ -875,11 +875,11 @@ void CtActions::node_delete()
         } else if (lstNodesWarn.size() == 16) {
             lstNodesWarn.push_back(CtConst::CHAR_NEWLINE + "...");
         }
-        for (Gtk::TreeModel::iterator child : iter->children()) f_collect(child, level + 1);
+        for (CtTreeRowIter child : iter->children()) f_collect(child, level + 1);
     };
     f_collect(_pCtMainWin->curr_tree_iter(), 0);
 
-    Glib::ustring warning_label = str::format(_("Are you sure to <b>Delete the node '%s'?</b>"),
+    CtString warning_label = str::format(_("Are you sure to <b>Delete the node '%s'?</b>"),
                                                str::xml_escape(_pCtMainWin->curr_tree_iter().get_node_name()));
     if (nodeIdsToRemove.size() > 1u) {
         warning_label += str::repeat(CtConst::CHAR_NEWLINE, 2) + _("The node <b>has Children, they will be Deleted too!</b>");
@@ -904,7 +904,7 @@ void CtActions::node_delete()
                 if (vec::exists(nodeIdsToRemove, currPair.first)) {
                     CtTreeIter oldMasterIter = ctTreeStore.get_node_from_node_id(currPair.first);
                     if (oldMasterIter) {
-                        for (const gint64 newMasterId : currPair.second) {
+                        for (const int64_t newMasterId : currPair.second) {
                             if (not vec::exists(nodeIdsToRemove, newMasterId)) {
                                 CtTreeIter newMasterIter = ctTreeStore.get_node_from_node_id(newMasterId);
                                 if (newMasterIter) {
@@ -916,7 +916,7 @@ void CtActions::node_delete()
                                     newMasterIter.pending_edit_db_node_prop();
                                     newMasterIter.pending_edit_db_node_buff();
                                     newMasterIter.pending_edit_db_node_hier();
-                                    for (const gint64 nonMasterId : currPair.second) {
+                                    for (const int64_t nonMasterId : currPair.second) {
                                         if (nonMasterId != newMasterId and not vec::exists(nodeIdsToRemove, nonMasterId)) {
                                             CtTreeIter nonMasterIter = ctTreeStore.get_node_from_node_id(nonMasterId);
                                             if (nonMasterIter) {
@@ -934,12 +934,12 @@ void CtActions::node_delete()
             }
         }
 
-        Gtk::TreeModel::iterator new_iter = --_pCtMainWin->curr_tree_iter();
+        CtTreeRowIter new_iter = --_pCtMainWin->curr_tree_iter();
         if (not new_iter) new_iter = ++_pCtMainWin->curr_tree_iter();
         if (not new_iter) new_iter = _pCtMainWin->curr_tree_iter().parent();
         _pCtMainWin->resetPrevTreeIter();
         _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::ndel);
-        Gtk::TreeModel::iterator erase_iter = _pCtMainWin->curr_tree_iter();
+        CtTreeRowIter erase_iter = _pCtMainWin->curr_tree_iter();
         if (new_iter) {
             _pCtMainWin->get_tree_view().set_cursor_safe(new_iter);
             _pCtMainWin->get_text_view().mm().grab_focus();
@@ -951,7 +951,7 @@ void CtActions::node_delete()
         }
         ctTreeStore.get_store()->erase(erase_iter);
         bool anyBookmark{false};
-        for (gint64 nid : nodeIdsToRemove) {
+        for (int64_t nid : nodeIdsToRemove) {
             if (ctTreeStore.bookmarks_remove(nid)) anyBookmark = true;
         }
         _pCtMainWin->get_timeline_panel()->refresh_names();
@@ -970,41 +970,41 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
     CtDocumentModel* pModel = _pCtMainWin->get_command_bridge()->getDocumentModel().get();
 
-    std::list<gint64> nodeIdsToRemove;
-    std::function<void(Gtk::TreeModel::iterator)> f_collect;
-    f_collect = [&](Gtk::TreeModel::iterator iter) {
+    std::list<int64_t> nodeIdsToRemove;
+    std::function<void(CtTreeRowIter)> f_collect;
+    f_collect = [&](CtTreeRowIter iter) {
         nodeIdsToRemove.push_back(ctTreeStore.to_ct_tree_iter(iter).get_node_id());
-        for (Gtk::TreeModel::iterator child : iter->children()) f_collect(child);
+        for (CtTreeRowIter child : iter->children()) f_collect(child);
     };
     f_collect(topCtIter);
 
     // Build snapshot directly from GTK tree so we capture any unsaved buffer edits
     SubtreeSnapshot snap;
-    gint64 snapParentId = 0;
+    int64_t snapParentId = 0;
     {
-        auto gtkParent = static_cast<Gtk::TreeModel::iterator>(topCtIter)->parent();
+        auto gtkParent = static_cast<CtTreeRowIter>(topCtIter)->parent();
         if (gtkParent) {
             CtTreeIter pt = ctTreeStore.to_ct_tree_iter(gtkParent);
             if (pt) snapParentId = pt.get_node_id();
         }
     }
-    std::function<void(CtTreeIter, gint64)> walkGtk;
-    walkGtk = [&](CtTreeIter iter, gint64 parentId) {
+    std::function<void(CtTreeIter, int64_t)> walkGtk;
+    walkGtk = [&](CtTreeIter iter, int64_t parentId) {
         SubtreeSnapshot::Entry e;
         e.nodeId         = iter.get_node_id();
         e.parentId       = parentId;
         e.sharedMasterId = iter.get_node_shared_master_id();
         e.sequence       = iter.get_node_sequence();
-        e.position       = gtkIterPos(static_cast<Gtk::TreeModel::iterator>(iter));
+        e.position       = gtkIterPos(static_cast<CtTreeRowIter>(iter));
         e.props          = nodePropsFromIter(iter);
         if (e.sharedMasterId == 0) {
             auto buf = iter.get_node_text_buffer();
             if (buf) e.content = buildContentFromBuffer(buf, iter.get_anchored_widgets());
         }
         e.drawingCanvases = iter.get_drawing_canvases();
-        gint64 thisId = e.nodeId; // capture before move
+        int64_t thisId = e.nodeId; // capture before move
         snap.entries.push_back(std::move(e));
-        for (Gtk::TreeModel::iterator child : static_cast<Gtk::TreeModel::iterator>(iter)->children())
+        for (CtTreeRowIter child : static_cast<CtTreeRowIter>(iter)->children())
             walkGtk(ctTreeStore.to_ct_tree_iter(child), thisId);
     };
     walkGtk(topCtIter, snapParentId);
@@ -1026,7 +1026,7 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
                 // Old master is being deleted — find a surviving non-master to promote
                 CtTreeIter oldMasterIter = ctTreeStore.get_node_from_node_id(currPair.first);
                 if (!oldMasterIter) continue;
-                for (const gint64 newMasterId : currPair.second) {
+                for (const int64_t newMasterId : currPair.second) {
                     if (vec::exists(nodeIdsToRemove, newMasterId)) continue;
                     CtTreeIter newMasterIter = ctTreeStore.get_node_from_node_id(newMasterId);
                     if (!newMasterIter) continue;
@@ -1044,7 +1044,7 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
                         if (buf) promo.newMasterPriorContent = buildContentFromBuffer(buf, newMasterIter.get_anchored_widgets());
                     }
                     // Record members that will be re-pointed to new master
-                    for (const gint64 memberId : currPair.second) {
+                    for (const int64_t memberId : currPair.second) {
                         if (memberId != newMasterId && !vec::exists(nodeIdsToRemove, memberId)) {
                             promo.rePointed.push_back({memberId, currPair.first});
                         }
@@ -1057,25 +1057,25 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
     }
 
     // Bookmarks snapshot (for undo)
-    std::vector<gint64> bookmarkedIds;
-    for (gint64 nid : nodeIdsToRemove) {
+    std::vector<int64_t> bookmarkedIds;
+    for (int64_t nid : nodeIdsToRemove) {
         if (ctTreeStore.is_node_bookmarked(nid)) bookmarkedIds.push_back(nid);
     }
 
     // Nav history snapshot (for undo)
-    std::vector<gint64> visitedSnapshot(_pCtMainWin->_visitedNodes.begin(),
+    std::vector<int64_t> visitedSnapshot(_pCtMainWin->_visitedNodes.begin(),
                                          _pCtMainWin->_visitedNodes.end());
     size_t visitedIdx = _pCtMainWin->_visitedNodesIdx;
 
     // Determine next-selected node (for re-selection after deletion): a neighbour of the
     // deleted node when the selection is inside the deleted subtree, otherwise keep it
-    gint64 nextSelectedId = -1;
+    int64_t nextSelectedId = -1;
     CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     if (currIter and not vec::exists(nodeIdsToRemove, currIter.get_node_id())) {
         nextSelectedId = currIter.get_node_id();
     }
     else {
-        Gtk::TreeModel::iterator ni = --CtTreeIter{topCtIter};
+        CtTreeRowIter ni = --CtTreeIter{topCtIter};
         if (not ni) ni = ++CtTreeIter{topCtIter};
         if (not ni) ni = topCtIter.parent();
         if (ni) {
@@ -1092,7 +1092,7 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(CtTreeIter topCt
 
 void CtActions::node_toggle_read_only()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1104,7 +1104,7 @@ void CtActions::node_toggle_read_only()
     auto* pModel = (pBridge && pBridge->isActive()) ? pBridge->getDocumentModel().get() : nullptr;
 
     if (pModel) {
-        const gint64 thisNodeId = currTreeIter.get_node_id();
+        const int64_t thisNodeId = currTreeIter.get_node_id();
         CtNodeProps oldProps = nodePropsFromIter(currTreeIter);
         CtNodeProps newProps = oldProps;
         newProps.isReadOnly = not oldProps.isReadOnly;
@@ -1112,13 +1112,13 @@ void CtActions::node_toggle_read_only()
         CtSharedNodesMap shared_nodes_map;
         bool isInSharedGroup = false;
         if (ct_treestore.populate_shared_nodes_map(shared_nodes_map) > 0u) {
-            const gint64 masterId = currTreeIter.get_node_shared_master_id();
+            const int64_t masterId = currTreeIter.get_node_shared_master_id();
             for (auto& currPair : shared_nodes_map) {
                 if (thisNodeId == currPair.first or masterId == currPair.first) {
                     isInSharedGroup = true;
                     auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(thisNodeId) + "] Toggle read-only");
                     currPair.second.insert(currPair.first);
-                    for (const gint64 gid : currPair.second) {
+                    for (const int64_t gid : currPair.second) {
                         CtTreeIter other = ct_treestore.get_node_from_node_id(gid);
                         if (other) {
                             CtNodeProps otherOld = nodePropsFromIter(other);
@@ -1151,28 +1151,28 @@ void CtActions::node_toggle_read_only()
 
 void CtActions::_node_date(const bool from_sel_not_root, const int days_offset)
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     const time_t time = std::time(nullptr) + days_offset * 86400;
-    const Glib::ustring year = str::time_format("%Y", time);
-    const Glib::ustring month = str::time_format("%B", time);
-    const Glib::ustring day = str::time_format("%d %a", time);
+    const CtString year = str::time_format("%Y", time);
+    const CtString month = str::time_format("%B", time);
+    const CtString day = str::time_format("%d %a", time);
 
-    Gtk::TreeModel::iterator nodeParent;
+    CtTreeRowIter nodeParent;
     if (from_sel_not_root) {
         if (not _is_there_selected_node_or_error()) return;
         nodeParent = _pCtMainWin->curr_tree_iter();
     }
-    Gtk::TreeModel::iterator treeIterYear = node_child_exist_or_create(nodeParent, year, false/*focusIfExisting*/);
-    Gtk::TreeModel::iterator treeIterMonth = node_child_exist_or_create(treeIterYear, month, false/*focusIfExisting*/);
+    CtTreeRowIter treeIterYear = node_child_exist_or_create(nodeParent, year, false/*focusIfExisting*/);
+    CtTreeRowIter treeIterMonth = node_child_exist_or_create(treeIterYear, month, false/*focusIfExisting*/);
     (void)node_child_exist_or_create(treeIterMonth, day, true/*focusIfExisting*/);
 }
 
 void CtActions::node_up()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1186,10 +1186,10 @@ void CtActions::node_up()
 
     if (pModel) {
         CtTreeIter ci = _pCtMainWin->curr_tree_iter();
-        const gint64 nodeId = ci.get_node_id();
+        const int64_t nodeId = ci.get_node_id();
         const int oldPos = gtkIterPos(ci);
-        gint64 parentId = 0;
-        auto gtkParent = static_cast<Gtk::TreeModel::iterator>(ci)->parent();
+        int64_t parentId = 0;
+        auto gtkParent = static_cast<CtTreeRowIter>(ci)->parent();
         if (gtkParent) {
             CtTreeIter pt = _pCtMainWin->get_tree_store().to_ct_tree_iter(gtkParent);
             if (pt) parentId = pt.get_node_id();
@@ -1212,7 +1212,7 @@ void CtActions::node_up()
 
 void CtActions::node_down()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1226,10 +1226,10 @@ void CtActions::node_down()
 
     if (pModel) {
         CtTreeIter ci = _pCtMainWin->curr_tree_iter();
-        const gint64 nodeId = ci.get_node_id();
+        const int64_t nodeId = ci.get_node_id();
         const int oldPos = gtkIterPos(ci);
-        gint64 parentId = 0;
-        auto gtkParent = static_cast<Gtk::TreeModel::iterator>(ci)->parent();
+        int64_t parentId = 0;
+        auto gtkParent = static_cast<CtTreeRowIter>(ci)->parent();
         if (gtkParent) {
             CtTreeIter pt = _pCtMainWin->get_tree_store().to_ct_tree_iter(gtkParent);
             if (pt) parentId = pt.get_node_id();
@@ -1252,7 +1252,7 @@ void CtActions::node_down()
 
 void CtActions::node_right()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1265,12 +1265,12 @@ void CtActions::node_right()
 
 void CtActions::node_left()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (not _is_there_selected_node_or_error()) return;
-    Gtk::TreeModel::iterator father_iter = _pCtMainWin->curr_tree_iter()->parent();
+    CtTreeRowIter father_iter = _pCtMainWin->curr_tree_iter()->parent();
     if (not father_iter) return;
     node_move_after(_pCtMainWin->curr_tree_iter(), father_iter->parent(), father_iter);
     _pCtMainWin->get_tree_store().update_nodes_icon(_pCtMainWin->curr_tree_iter(), true);
@@ -1278,7 +1278,7 @@ void CtActions::node_left()
 
 void CtActions::node_change_father()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1287,9 +1287,9 @@ void CtActions::node_change_father()
     CtTreeIter father_iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(CtDialogs::choose_node_dialog(_pCtMainWin,
                                    _pCtMainWin->get_tree_view(), _("Select the New Parent"), &_pCtMainWin->get_tree_store(), _pCtMainWin->curr_tree_iter()));
     if (not father_iter) return;
-    gint64 curr_node_id = _pCtMainWin->curr_tree_iter().get_node_id();
-    gint64 old_father_node_id = old_father_iter.get_node_id();
-    gint64 new_father_node_id = father_iter.get_node_id();
+    int64_t curr_node_id = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t old_father_node_id = old_father_iter.get_node_id();
+    int64_t new_father_node_id = father_iter.get_node_id();
     if (curr_node_id == new_father_node_id) {
         CtDialogs::error_dialog(_("The new parent can't be the very node to move!"), *_pCtMainWin);
         return;
@@ -1308,9 +1308,9 @@ void CtActions::node_change_father()
     _pCtMainWin->get_tree_store().update_nodes_icon(_pCtMainWin->curr_tree_iter(), true);
 }
 
-void CtActions::move_to_parent(const Glib::ustring& targetNodeName)
+void CtActions::move_to_parent(const CtString& targetNodeName)
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1322,14 +1322,14 @@ void CtActions::move_to_parent(const Glib::ustring& targetNodeName)
         return;
     }
 
-    gint64 curr_node_id = _pCtMainWin->curr_tree_iter().get_node_id();
-    gint64 target_node_id = target_iter.get_node_id();
+    int64_t curr_node_id = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t target_node_id = target_iter.get_node_id();
     if (curr_node_id == target_node_id) {
         CtDialogs::error_dialog(_("The new parent can't be the very node to move!"), *_pCtMainWin);
         return;
     }
     CtTreeIter old_father_iter = _pCtMainWin->curr_tree_iter().parent();
-    gint64 old_father_node_id = old_father_iter.get_node_id();
+    int64_t old_father_node_id = old_father_iter.get_node_id();
     if (old_father_node_id != -1 && target_node_id == old_father_node_id) {
         CtDialogs::info_dialog(_("The new chosen parent is still the old parent!"), *_pCtMainWin);
         return;
@@ -1391,38 +1391,38 @@ bool CtActions::node_move(Gtk::TreeModel::Path src_path, Gtk::TreeModel::Path de
 
 void CtActions::tree_sort_ascending()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (_tree_sort_level_and_sublevels(_pCtMainWin->get_tree_store().get_store()->children(), true)) {
-        _pCtMainWin->get_tree_store().nodes_sequences_fix(Gtk::TreeModel::iterator(), true);
+        _pCtMainWin->get_tree_store().nodes_sequences_fix(CtTreeRowIter(), true);
         _pCtMainWin->update_window_save_needed();
     }
 }
 
 void CtActions::tree_sort_descending()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (_tree_sort_level_and_sublevels(_pCtMainWin->get_tree_store().get_store()->children(), false)) {
-        _pCtMainWin->get_tree_store().nodes_sequences_fix(Gtk::TreeModel::iterator(), true);
+        _pCtMainWin->get_tree_store().nodes_sequences_fix(CtTreeRowIter(), true);
         _pCtMainWin->update_window_save_needed();
     }
 }
 
 void CtActions::node_siblings_sort_ascending()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (not _is_there_selected_node_or_error()) return;
-    Gtk::TreeModel::iterator father_iter = _pCtMainWin->curr_tree_iter()->parent();
+    CtTreeRowIter father_iter = _pCtMainWin->curr_tree_iter()->parent();
     const Gtk::TreeNodeChildren& children = father_iter ? father_iter->children() : _pCtMainWin->get_tree_store().get_store()->children();
-    auto need_swap = [this](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) { return _need_node_swap(l, r, true); };
+    auto need_swap = [this](CtTreeRowIter& l, CtTreeRowIter& r) { return _need_node_swap(l, r, true); };
     if (CtMiscUtil::node_siblings_sort(_pCtMainWin->get_tree_store().get_store(), children, need_swap)) {
         _pCtMainWin->get_tree_store().nodes_sequences_fix(father_iter, true);
         _pCtMainWin->update_window_save_needed();
@@ -1431,14 +1431,14 @@ void CtActions::node_siblings_sort_ascending()
 
 void CtActions::node_siblings_sort_descending()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (not _is_there_selected_node_or_error()) return;
-    Gtk::TreeModel::iterator father_iter = _pCtMainWin->curr_tree_iter()->parent();
+    CtTreeRowIter father_iter = _pCtMainWin->curr_tree_iter()->parent();
     const Gtk::TreeNodeChildren& children = father_iter ? father_iter->children() : _pCtMainWin->get_tree_store().get_store()->children();
-    auto need_swap = [this](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r) { return _need_node_swap(l, r, false); };
+    auto need_swap = [this](CtTreeRowIter& l, CtTreeRowIter& r) { return _need_node_swap(l, r, false); };
     if (CtMiscUtil::node_siblings_sort(_pCtMainWin->get_tree_store().get_store(), children, need_swap)) {
         _pCtMainWin->get_tree_store().nodes_sequences_fix(father_iter, true);
         _pCtMainWin->update_window_save_needed();
@@ -1449,15 +1449,15 @@ void CtActions::node_siblings_sort_descending()
 void CtActions::node_go_back()
 {
     if (_pCtMainWin->_visitedNodes.empty() || _pCtMainWin->_visitedNodesIdx == 0) {
-        spdlog::debug("node_go_back: no history to go back to");
+        ctlog::debug("node_go_back: no history to go back to");
         return;
     }
 
     // Move back in history
     _pCtMainWin->_visitedNodesIdx--;
-    gint64 target_node_id = _pCtMainWin->_visitedNodes[_pCtMainWin->_visitedNodesIdx];
+    int64_t target_node_id = _pCtMainWin->_visitedNodes[_pCtMainWin->_visitedNodesIdx];
 
-    spdlog::debug("node_go_back: navigating to node {}", target_node_id);
+    ctlog::debug("node_go_back: navigating to node {}", target_node_id);
 
     // Suppress history tracking while navigating
     _pCtMainWin->_navigatingHistory = true;
@@ -1465,7 +1465,7 @@ void CtActions::node_go_back()
 
     // Find and select the node
     auto tree_store = _pCtMainWin->get_tree_store().get_store();
-    _pCtMainWin->get_tree_store().get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& iter) {
+    _pCtMainWin->get_tree_store().get_store()->foreach_iter([&](const CtTreeRowIter& iter) {
         CtTreeIter ct_iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(iter);
         if (ct_iter && ct_iter.get_node_id() == target_node_id) {
             _pCtMainWin->get_tree_view().set_cursor_safe(iter);
@@ -1483,15 +1483,15 @@ void CtActions::node_go_forward()
 {
     if (_pCtMainWin->_visitedNodes.empty() ||
         _pCtMainWin->_visitedNodesIdx >= _pCtMainWin->_visitedNodes.size() - 1) {
-        spdlog::debug("node_go_forward: no history to go forward to");
+        ctlog::debug("node_go_forward: no history to go forward to");
         return;
     }
 
     // Move forward in history
     _pCtMainWin->_visitedNodesIdx++;
-    gint64 target_node_id = _pCtMainWin->_visitedNodes[_pCtMainWin->_visitedNodesIdx];
+    int64_t target_node_id = _pCtMainWin->_visitedNodes[_pCtMainWin->_visitedNodesIdx];
 
-    spdlog::debug("node_go_forward: navigating to node {}", target_node_id);
+    ctlog::debug("node_go_forward: navigating to node {}", target_node_id);
 
     // Suppress history tracking while navigating
     _pCtMainWin->_navigatingHistory = true;
@@ -1499,7 +1499,7 @@ void CtActions::node_go_forward()
 
     // Find and select the node
     auto tree_store = _pCtMainWin->get_tree_store().get_store();
-    _pCtMainWin->get_tree_store().get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& iter) {
+    _pCtMainWin->get_tree_store().get_store()->foreach_iter([&](const CtTreeRowIter& iter) {
         CtTreeIter ct_iter = _pCtMainWin->get_tree_store().to_ct_tree_iter(iter);
         if (ct_iter && ct_iter.get_node_id() == target_node_id) {
             _pCtMainWin->get_tree_view().set_cursor_safe(iter);
@@ -1514,12 +1514,12 @@ void CtActions::node_go_forward()
 
 void CtActions::bookmark_curr_node()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (not _is_there_selected_node_or_error()) return;
-    gint64 node_id = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t node_id = _pCtMainWin->curr_tree_iter().get_node_id();
 
     if (_pCtMainWin->get_tree_store().bookmarks_add(node_id)) {
         _pCtMainWin->menu_set_bookmark_menu_items();
@@ -1532,12 +1532,12 @@ void CtActions::bookmark_curr_node()
 
 void CtActions::bookmark_curr_node_remove()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
     if (not _is_there_selected_node_or_error()) return;
-    gint64 node_id = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t node_id = _pCtMainWin->curr_tree_iter().get_node_id();
 
     if (_pCtMainWin->get_tree_store().bookmarks_remove(node_id)) {
         _pCtMainWin->menu_set_bookmark_menu_items();
@@ -1550,7 +1550,7 @@ void CtActions::bookmark_curr_node_remove()
 
 void CtActions::bookmarks_handle()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1568,7 +1568,7 @@ void CtActions::tree_info()
 
 void CtActions::tree_clear_property_exclude_from_search()
 {
-    if (_in_action) { spdlog::debug("?? 2*{}", __FUNCTION__); return; }
+    if (_in_action) { ctlog::debug("?? 2*{}", __FUNCTION__); return; }
     _in_action = true;
     auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
 
@@ -1600,26 +1600,26 @@ bool CtActions::_protected_areas_allow_doc_type(const CtDocType targetDocType)
     if (_pCtMainWin->no_gui()) {
         // Automated export: there is nobody to answer a dialog, and blocking on
         // one hangs the run for ever. Refuse instead, with the reason logged.
-        spdlog::warn("export refused: this format cannot store the document's password protected areas");
+        ctlog::warn("export refused: this format cannot store the document's password protected areas");
         return false;
     }
 
-    std::vector<Glib::ustring> lockedNames;
-    for (const gint64 nodeId : areas.area_ids()) {
+    std::vector<CtString> lockedNames;
+    for (const int64_t nodeId : areas.area_ids()) {
         if (not areas.is_unlocked(nodeId)) {
             CtTreeIter iter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
-            lockedNames.push_back(iter ? iter.get_node_name() : Glib::ustring{std::to_string(nodeId)});
+            lockedNames.push_back(iter ? iter.get_node_name() : CtString{std::to_string(nodeId)});
         }
     }
     if (not lockedNames.empty()) {
-        Glib::ustring message = Glib::ustring{"<b>"} +
+        CtString message = CtString{"<b>"} +
             _("This format cannot store password protected areas.") + "</b>\n\n" +
             _("Unlock these areas first, or save as a SQLite document:") + "\n";
-        for (const Glib::ustring& name : lockedNames) message += "\n\t\u2022 " + name;
+        for (const CtString& name : lockedNames) message += "\n\t\u2022 " + name;
         CtDialogs::error_dialog(message, *_pCtMainWin);
         return false;
     }
-    return CtDialogs::question_dialog(Glib::ustring{"<b>"} +
+    return CtDialogs::question_dialog(CtString{"<b>"} +
         _("Save the Protected Content Unencrypted?") + "</b>\n\n" +
         _("This format cannot store password protected areas. The content of every "
           "protected area will be written to the new document unencrypted, and the "
@@ -1644,10 +1644,10 @@ void CtActions::node_protect()
         CtDialogs::error_dialog(_("Password protected areas require the SQLite document format."), *_pCtMainWin);
         return;
     }
-    const Glib::ustring password = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
+    const CtString password = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
     if (password.empty()) return;
 
-    Glib::ustring error;
+    CtString error;
     if (not areas.protect(treeIter, password.raw(), error)) {
         CtDialogs::error_dialog(error, *_pCtMainWin);
         return;
@@ -1661,21 +1661,21 @@ void CtActions::node_unprotect()
     if (not _is_there_selected_node_or_error()) return;
     CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
     CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-    const gint64 nodeId = treeIter.get_node_id();
+    const int64_t nodeId = treeIter.get_node_id();
 
     if (not areas.is_protected_root(nodeId)) {
         CtDialogs::error_dialog(_("This node is not password protected."), *_pCtMainWin);
         return;
     }
-    if (not CtDialogs::question_dialog(Glib::ustring{"<b>"} +
+    if (not CtDialogs::question_dialog(CtString{"<b>"} +
             _("Remove the Password Protection?") + "</b>\n\n" +
             _("This node and its subnodes will no longer be encrypted."), *_pCtMainWin)) {
         return;
     }
-    const Glib::ustring password = CtDialogs::ask_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
+    const CtString password = CtDialogs::ask_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
     if (password.empty()) return;
 
-    Glib::ustring error;
+    CtString error;
     if (not areas.unprotect(nodeId, password.raw(), error)) {
         CtDialogs::error_dialog(error, *_pCtMainWin);
         return;
@@ -1689,21 +1689,21 @@ void CtActions::node_change_password()
     if (not _is_there_selected_node_or_error()) return;
     CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
     CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-    const gint64 nodeId = treeIter.get_node_id();
+    const int64_t nodeId = treeIter.get_node_id();
 
     if (not areas.is_protected_root(nodeId)) {
         CtDialogs::error_dialog(_("This node is not password protected."), *_pCtMainWin);
         return;
     }
-    const Glib::ustring oldPassword = CtDialogs::ask_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
+    const CtString oldPassword = CtDialogs::ask_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
     if (oldPassword.empty()) return;
 
-    Glib::ustring error;
+    CtString error;
     if (not areas.unlock(nodeId, oldPassword.raw(), error)) {
         CtDialogs::error_dialog(error, *_pCtMainWin);
         return;
     }
-    const Glib::ustring newPassword = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
+    const CtString newPassword = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
     if (newPassword.empty()) return;
 
     if (not areas.change_password(nodeId, newPassword.raw(), error)) {

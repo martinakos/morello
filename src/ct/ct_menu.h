@@ -24,7 +24,6 @@
 #pragma once
 
 #include <string>
-#include <libxml++/libxml++.h>
 #include <sigc++/sigc++.h>
 #include <sigc++/signal.h>
 #include <gtkmm.h>
@@ -49,8 +48,8 @@ struct CtMenuAction
 
     // Sensitivity/visibility update hooks
     // GTK3 keeps real signals for menu items/toolbuttons
-    std::shared_ptr<sigc::signal<void, bool>> signal_set_sensitive;
-    std::shared_ptr<sigc::signal<void, bool>> signal_set_visible;
+    std::shared_ptr<CtSignal<void(bool)>> signal_set_sensitive;
+    std::shared_ptr<CtSignal<void(bool)>> signal_set_visible;
 
     CtMenuAction();
 
@@ -66,8 +65,8 @@ struct CtMenuAction
      , desc(desc_)
      , run_action([run]() mutable { run(); })
     {
-        signal_set_sensitive = std::make_shared<sigc::signal<void, bool>>();
-        signal_set_visible = std::make_shared<sigc::signal<void, bool>>();
+        signal_set_sensitive = std::make_shared<CtSignal<void(bool)>>();
+        signal_set_visible = std::make_shared<CtSignal<void(bool)>>();
     }
 
     const std::string& get_shortcut(CtConfig* pCtConfig) const;
@@ -105,8 +104,8 @@ public:
                                                Gtk::MenuToolButton*& pUndoMenuToolButton, Gtk::MenuToolButton*& pRedoMenuToolButton,
                                                Gtk::ToggleToolButton*& pToggleDrawingModeButton);
     Gtk::MenuBar*              build_menubar();
-    Gtk::Menu*                 build_bookmarks_menu(std::list<std::tuple<gint64, Glib::ustring, const char*>>& bookmarks,
-                                                    sigc::slot<void, gint64>& bookmark_action,
+    Gtk::Menu*                 build_bookmarks_menu(std::list<std::tuple<int64_t, CtString, const char*>>& bookmarks,
+                                                    sigc::slot<void, int64_t>& bookmark_action,
                                                     const bool isTopMenu);
     Gtk::Menu*                 build_recent_docs_menu(const CtRecentDocsFilepaths& recentDocsFilepaths,
                                                       sigc::slot<void, const std::string&>& recent_doc_open_action,
@@ -120,21 +119,21 @@ public:
 
 private:
     void                    _walk_menu_xml(Gtk::MenuShell* pMenuShell, const char* document, const char* xpath);
-    void                    _walk_menu_xml(Gtk::MenuShell* pMenuShell, xmlpp::Node* pNode);
+    void                    _walk_menu_xml(Gtk::MenuShell* pMenuShell, CtXmlNode* pNode);
     Gtk::Menu*              _add_menu_submenu(Gtk::MenuShell* pMenuShell, const char* id, const char* name, const char* image);
     Gtk::MenuItem*          _add_menu_item(Gtk::MenuShell* pMenuShell,
                                            CtMenuAction* pAction,
-                                           std::list<sigc::connection>* pListConnections = nullptr);
+                                           std::list<CtConnection>* pListConnections = nullptr);
     static Gtk::MenuItem*   _add_menu_item_full(Gtk::MenuShell* pMenuShell,
                                                 const char* name,
                                                 const char* image,
                                                 const char* shortcut,
                                                 Glib::RefPtr<Gtk::AccelGroup> accelGroup,
                                                 const char* desc,
-                                                gpointer action_data,
-                                                sigc::signal<void, bool>* signal_set_sensitive,
-                                                sigc::signal<void, bool>* signal_set_visible,
-                                                std::list<sigc::connection>* pListConnections = nullptr,
+                                                void* action_data,
+                                                CtSignal<void(bool)>* signal_set_sensitive,
+                                                CtSignal<void(bool)>* signal_set_visible,
+                                                std::list<CtConnection>* pListConnections = nullptr,
                                                 const bool use_underline = true);
     static void             _add_menu_item_image_or_label(Gtk::MenuItem* pMenuItem, const char* image, Gtk::AccelLabel* label);
     Gtk::SeparatorMenuItem* _add_menu_separator(Gtk::MenuShell* pMenuShell);
@@ -164,5 +163,5 @@ private:
     Glib::RefPtr<Gtk::Builder>    _rGtkBuilder;
     Glib::RefPtr<Gtk::AccelGroup> _pAccelGroup;
     Gtk::Menu*                    _popupMenus[POPUP_MENU_TYPE::PopupMenuNum] = {};
-    std::list<sigc::connection>   _curr_bookm_submenu_sigc_conn;
+    std::list<CtConnection>   _curr_bookm_submenu_sigc_conn;
 };

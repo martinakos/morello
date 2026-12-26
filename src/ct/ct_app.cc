@@ -32,7 +32,7 @@
 #include <stdexcept>
 
 namespace {
-void queue_focus_node(CtMainWin* pCtMainWin, const Glib::ustring& node_to_focus, const Glib::ustring& anchor_to_focus, gint64 node_id = 0)
+void queue_focus_node(CtMainWin* pCtMainWin, const CtString& node_to_focus, const CtString& anchor_to_focus, int64_t node_id = 0)
 {
     if (not pCtMainWin || (node_to_focus.empty() && node_id <= 0)) {
         return;
@@ -49,10 +49,10 @@ void queue_focus_node(CtMainWin* pCtMainWin, const Glib::ustring& node_to_focus,
             }
         }
         else if (node_id > 0) {
-            spdlog::warn("{} No node with ID {} found.", __FUNCTION__, node_id);
+            ctlog::warn("{} No node with ID {} found.", __FUNCTION__, node_id);
         }
         else {
-            spdlog::warn("{} No node named '{}' found.", __FUNCTION__, node_to_focus.c_str());
+            ctlog::warn("{} No node named '{}' found.", __FUNCTION__, node_to_focus.c_str());
         }
     });
 }
@@ -65,8 +65,8 @@ void present_main_window(Gtk::Window* pWindow)
 }
 } // namespace
 
-CtApp::CtApp(const Glib::ustring application_id_postfix, Gio::ApplicationFlags flags)
- : Gtk::Application{Glib::ustring{"net.giuspen.cherrytree_docmodel"} + application_id_postfix, Gio::APPLICATION_HANDLES_OPEN | Gio::APPLICATION_HANDLES_COMMAND_LINE | flags}
+CtApp::CtApp(const CtString application_id_postfix, Gio::ApplicationFlags flags)
+ : Gtk::Application{CtString{"net.giuspen.cherrytree_docmodel"} + application_id_postfix, Gio::APPLICATION_HANDLES_OPEN | Gio::APPLICATION_HANDLES_COMMAND_LINE | flags}
  , _pCtConfig{CtConfig::GetCtConfig()}
 {
 #if GTK_SOURCE_MAJOR_VERSION >= 4
@@ -82,12 +82,12 @@ CtApp::CtApp(const Glib::ustring application_id_postfix, Gio::ApplicationFlags f
     // action to call from second instance or command line to focus a node (#2813)
     auto focus_node_action = Gio::SimpleAction::create("focus_node", Glib::VariantType("as"));
     focus_node_action->signal_activate().connect([this](const Glib::VariantBase& parameter) {
-        auto args = Glib::VariantBase::cast_dynamic<Glib::Variant<std::vector<Glib::ustring>>>(parameter).get();
+        auto args = Glib::VariantBase::cast_dynamic<Glib::Variant<std::vector<CtString>>>(parameter).get();
         if (args.empty()) {
             return;
         }
-        Glib::ustring node_to_focus = args.at(0);
-        Glib::ustring anchor_to_focus = args.size() > 1 ? args.at(1) : Glib::ustring{};
+        CtString node_to_focus = args.at(0);
+        CtString anchor_to_focus = args.size() > 1 ? args.at(1) : CtString{};
         // Delay to let on_open/on_activate present the target window first
         Glib::signal_idle().connect_once([this, node_to_focus, anchor_to_focus]() {
             // Find the most recently presented window (last in list or active)
@@ -117,7 +117,7 @@ CtApp::CtApp(const Glib::ustring application_id_postfix, Gio::ApplicationFlags f
 #endif /* __APPLE__ && GTKMM_MAJOR_VERSION < 4 */
 
     _add_main_option_entries();
-    signal_handle_local_options().connect(sigc::mem_fun(*this, &CtApp::_on_handle_local_options), false);
+    signal_handle_local_options().connect(ct_mem_fun(*this, &CtApp::_on_handle_local_options), false);
 
     // This is normally called for us... but after the "handle_local_options" signal is emitted. If
     // we want to rely on actions for handling options, we need to call it here. This appears to
@@ -130,7 +130,7 @@ CtApp::~CtApp()
     CtAgentServer::instance().stop();
 }
 
-/*static*/Glib::RefPtr<CtApp> CtApp::create(const Glib::ustring application_id_postfix)
+/*static*/Glib::RefPtr<CtApp> CtApp::create(const CtString application_id_postfix)
 {
     return Glib::RefPtr<CtApp>(new CtApp{application_id_postfix});
 }
@@ -138,7 +138,7 @@ CtApp::~CtApp()
 static CtApp* _pCtApp{nullptr};
 static void kill_callback_handler(int signum)
 {
-    spdlog::debug("{} {}", __FUNCTION__, signum);
+    ctlog::debug("{} {}", __FUNCTION__, signum);
     _pCtApp->close_all_windows(true/*fromKillCallback*/);
 }
 
@@ -155,8 +155,8 @@ void CtApp::_on_startup()
 
     const fs::path config_dir = fs::get_cherrytree_configdir();
     if (not fs::exists(config_dir)) {
-        if (g_mkdir_with_parents(config_dir.c_str(), 0755) < 0) {
-            spdlog::warn("Could not create config dir {}", config_dir.c_str());
+        if (fs::mkdir_with_parents(config_dir.c_str(), 0755) < 0) {
+            ctlog::warn("Could not create config dir {}", config_dir.c_str());
         }
     }
 
@@ -176,8 +176,8 @@ void CtApp::_on_startup()
     _rTextTagTable = Gtk::TextTagTable::create();
 
     GtkSourceLanguageManager* pGtkSourceLanguageManager = gtk_source_language_manager_get_default();
-    const gchar * const * pLMSearchPath = gtk_source_language_manager_get_search_path(pGtkSourceLanguageManager);
-    std::vector<gchar const *> langSearchPath;
+    const char * const * pLMSearchPath = gtk_source_language_manager_get_search_path(pGtkSourceLanguageManager);
+    std::vector<char const *> langSearchPath;
     for (auto pPath = pLMSearchPath; *pPath; ++pPath) {
         langSearchPath.push_back(*pPath);
     }
@@ -189,7 +189,7 @@ void CtApp::_on_startup()
     /* At the moment this function can be called only before the language files are loaded for the first time.
        In practice to set a custom search path for a GtkSourceLanguageManager, you have to call this function right after creating it. */
     _pGtkSourceLanguageManager = gtk_source_language_manager_new();
-    gtk_source_language_manager_set_search_path(_pGtkSourceLanguageManager, (gchar **)langSearchPath.data());
+    gtk_source_language_manager_set_search_path(_pGtkSourceLanguageManager, (char **)langSearchPath.data());
 
     GtkSourceStyleSchemeManager* pGtkSourceStyleSchemeManager = gtk_source_style_scheme_manager_get_default();
     fs::path ctStylesData = fs::get_cherrytree_datadir() / CtConfig::ConfigStylesDirname;
@@ -214,7 +214,7 @@ void CtApp::_on_startup()
         if (_pCtConfig->agentAccessEnabled) {
             std::string error;
             if (not CtAgentServer::instance().start(error)) {
-                spdlog::warn("AI agent access not available: {}", error);
+                ctlog::warn("AI agent access not available: {}", error);
             }
         }
     }
@@ -228,7 +228,7 @@ void CtApp::on_activate()
     // The document that the user double-clicked arrives as an event just after the start.
     // Wait shortly for it, so that on_open() shows it in the first window.
     for (int i = 0; i < 20 and get_windows().empty(); ++i) {
-        if (not g_main_context_iteration(nullptr, FALSE/*may_block*/)) {
+        if (not g_main_context_iteration(nullptr, false/*may_block*/)) {
             g_usleep(10000);
         }
     }
@@ -244,7 +244,7 @@ void CtApp::on_activate()
                 if (not pAppWindow->start_on_systray_is_active())
                 {
                     if (not pAppWindow->file_open(canonicalPath, ""/*node*/, ""/*anchor*/, _password)) {
-                        spdlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
+                        ctlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
                     }
                 }
                 else {
@@ -253,7 +253,7 @@ void CtApp::on_activate()
             }
             else {
                 const fs::path last_doc_path{_pCtConfig->recentDocsFilepaths.front()};
-                spdlog::info("{} Last doc not found: {}", __FUNCTION__, last_doc_path.string());
+                ctlog::info("{} Last doc not found: {}", __FUNCTION__, last_doc_path.string());
                 _pCtConfig->recentDocsFilepaths.move_or_push_back(last_doc_path);
                 pAppWindow->menu_set_items_recent_documents();
             }
@@ -327,9 +327,9 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
         return 2;
     }
 
-    gint64 source_id{0};
+    int64_t source_id{0};
     if (has_node_id) {
-        Glib::ustring id_text;
+        CtString id_text;
         options->lookup_value("node-id", id_text);
         try {
             const std::string input{id_text.c_str()};
@@ -345,13 +345,13 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
     }
 
     if (duplicate) {
-        Glib::ustring new_name;
+        CtString new_name;
         const bool rename = options->lookup_value("name", new_name);
         if (rename and new_name.empty()) {
             command_line->printerr("The new node name must not be empty\n");
             return 2;
         }
-        if (rename and (new_name.find('\n') != Glib::ustring::npos or new_name.find('\r') != Glib::ustring::npos)) {
+        if (rename and (new_name.find('\n') != CtString::npos or new_name.find('\r') != CtString::npos)) {
             command_line->printerr("The new node name must not contain newlines\n");
             return 2;
         }
@@ -401,8 +401,8 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
         }
 
         int status = 1;
-        gint64 new_id = 0;
-        Glib::ustring error;
+        int64_t new_id = 0;
+        CtString error;
         if (win->get_file_save_needed()) {
             error = "Document contains unsaved changes; save it before using this command";
         }
@@ -436,10 +436,10 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
             remove_window(*win);
         }
         if (status == 0) {
-            command_line->print(Glib::ustring{std::to_string(new_id) + "\n"});
+            command_line->print(CtString{std::to_string(new_id) + "\n"});
         }
         else {
-            command_line->printerr(Glib::ustring{"CherryTree: "} + error + "\n");
+            command_line->printerr(CtString{"CherryTree: "} + error + "\n");
         }
         return status;
     }
@@ -481,15 +481,15 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
         command_line->printerr("--node-id accepts at most one CherryTree document\n");
         return 2;
     }
-    const Glib::ustring anchor_to_focus = _anchor_to_focus;
+    const CtString anchor_to_focus = _anchor_to_focus;
 
     if (files.empty()) {
         // Do not remove: Required for #2813 when no document path is supplied (e.g. cherrytree -n "Node").
         // On cold start with reloadDocLast, on_activate() creates the window but does not focus the node;
         // focus_node queues an idle callback that runs after the window is presented.
         if (not _node_to_focus.empty() or not _anchor_to_focus.empty()) {
-            std::vector<Glib::ustring> args{_node_to_focus, _anchor_to_focus};
-            activate_action("focus_node", Glib::Variant<std::vector<Glib::ustring>>::create(args));
+            std::vector<CtString> args{_node_to_focus, _anchor_to_focus};
+            activate_action("focus_node", Glib::Variant<std::vector<CtString>>::create(args));
         }
         on_activate();
     }
@@ -531,7 +531,7 @@ int CtApp::on_command_line(const Glib::RefPtr<Gio::ApplicationCommandLine>& comm
     return 0;
 }
 
-void CtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::ustring& /*hint*/)
+void CtApp::on_open(const Gio::Application::type_vec_files& files, const CtString& /*hint*/)
 {
     _on_startup();
 
@@ -542,9 +542,9 @@ void CtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::u
     {
         const bool old_no_gui = _no_gui;
         _no_gui = true;
-        spdlog::debug("export arguments are detected");
+        ctlog::debug("export arguments are detected");
         for (const Glib::RefPtr<Gio::File>& r_file : files) {
-            spdlog::debug("file to export: {}", r_file->get_path());
+            ctlog::debug("file to export: {}", r_file->get_path());
             CtMainWin* pWin = _create_window(true/*no_gui*/);
             const std::string canonicalPath = fs::canonical(r_file->get_path()).string();
             if (pWin->file_open(canonicalPath, ""/*node*/, ""/*anchor*/, _password)) {
@@ -560,13 +560,13 @@ void CtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::u
                     }
                 }
                 catch (std::exception& e) {
-                    spdlog::error("caught exception: {}", e.what());
+                    ctlog::error("caught exception: {}", e.what());
                 }
             }
             pWin->force_exit() = true;
             remove_window(*pWin);
         }
-        spdlog::debug("export is done, closing app");
+        ctlog::debug("export is done, closing app");
         _no_gui = old_no_gui;
         // exit app
         return;
@@ -584,7 +584,7 @@ void CtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::u
             if (not pAppWindow->start_on_systray_is_active())
             {
                 if (not pAppWindow->file_open(canonicalPath, _node_to_focus, _anchor_to_focus, _password)) {
-                    spdlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
+                    ctlog::warn("{} Couldn't open file: {}", __FUNCTION__, canonicalPath);
                 }
             }
             else {
@@ -769,7 +769,7 @@ void CtApp::close_all_windows(const bool fromKillCallback)
 {
     static CtMainWin* pProcessingWin{nullptr};
     if (pProcessingWin) {
-        spdlog::debug("{} pProcessingWin", __FUNCTION__);
+        ctlog::debug("{} pProcessingWin", __FUNCTION__);
         pProcessingWin->present();
         return;
     }
@@ -821,14 +821,14 @@ void CtApp::_print_gresource_icons()
 {
     for (const std::string& str_icon : Gio::Resource::enumerate_children_global("/icons/", Gio::ResourceLookupFlags::RESOURCE_LOOKUP_FLAGS_NONE))
     {
-        spdlog::debug(str_icon);
+        ctlog::debug(str_icon);
     }
 }
 
 int CtApp::_on_handle_local_options(const Glib::RefPtr<Glib::VariantDict>& rOptions)
 {
     if (!rOptions) {
-        spdlog::error("CtApp::on_handle_local_options: options is null!");
+        ctlog::error("CtApp::on_handle_local_options: options is null!");
         return -1; // Keep going
     }
 

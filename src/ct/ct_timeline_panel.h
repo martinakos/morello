@@ -49,10 +49,10 @@ public:
     void add_visit(const CtTreeIter& visitedIter);
     // Action type of the saved entry that records a visit
     static constexpr const char* VISIT_ACTION_TYPE{"VIS"};
-    void remove_entries_for_node(gint64 nodeId);
+    void remove_entries_for_node(int64_t nodeId);
     // Something was done inside a password protected area: only that is recorded, on the
     // root of the area, once for each stay in it
-    void add_protected_entry(gint64 areaId);
+    void add_protected_entry(int64_t areaId);
     static constexpr const char* PROTECTED_ACTION_TYPE{"PRT"};
     // Replaces the entries on nodes that are now inside a password protected area
     void hide_protected_content();
@@ -65,7 +65,7 @@ public:
     // Shows or hides the node icons, as the preferences say
     void update_show_icons();
     // The name and path stored with the newest action on the node; false when none
-    bool find_node_name(gint64 nodeId, std::string& name, std::string& path) const;
+    bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const;
 
     bool isReplaying() const { return _replayState.timeout.connected(); }
     bool isReplayingCanvas() const { return _replayState.replayingCanvas; }
@@ -74,10 +74,10 @@ public:
     Gtk::TreeView& getTreeView() { return _treeView; }
 
     // Offset correction: apply shifts from a new command to all older entries for the same node
-    void adjustOffsetsForNode(gint64 nodeId, const std::vector<CtCommand::OffsetShift>& shifts);
+    void adjustOffsetsForNode(int64_t nodeId, const std::vector<CtCommand::OffsetShift>& shifts);
 
     // Update cursor/scroll on the top-level row for a node (navigate-away path)
-    void updateCursorScroll(gint64 nodeId, int cursorPos, int scrollPos);
+    void updateCursorScroll(int64_t nodeId, int cursorPos, int scrollPos);
 
     // The tree is leaving a node: the replay's changes to its buffer are not edits
     void on_node_leaving();
@@ -92,7 +92,7 @@ private:
     void _finish_cancelled_replay();
     bool _replay_model_tick();
     void _restoreBufferModified();
-    void _restartEditSession(gint64 nodeId);
+    void _restartEditSession(int64_t nodeId);
     // Show one state of a model replay, drawn only once its layout is settled, with
     // what differs from pOtherState highlighted (no highlight when nullptr)
     void _show_replay_content(const CtNodeContent& content, const CtNodeContent* pOtherState);
@@ -125,25 +125,25 @@ private:
     CtTimelineEntry _get_row(const Gtk::TreeModel::Row& row) const;
     // Entry rows group the consecutive actions on one node: the node name and icon on the
     // entry, the actions as its children, newest first
-    void _set_group_row(const Gtk::TreeModel::Row& row, gint64 nodeId);
+    void _set_group_row(const Gtk::TreeModel::Row& row, int64_t nodeId);
     void _set_group_name(const Gtk::TreeModel::Row& row);
     void _update_group_summary(const Gtk::TreeModel::Row& row);
     // Fills the list from actions newest first, the newest entry unfolded
     void _fill_groups(const std::vector<CtTimelineEntry>& entries);
     // Every action row, newest first; stops when func returns false
     void _for_each_action(const std::function<bool(const Gtk::TreeModel::Row&)>& func) const;
-    void _on_group_activated(const Gtk::TreeModel::Path& path, gint64 nodeId);
-    void _on_row_expanded(const Gtk::TreeModel::iterator& iter, const Gtk::TreeModel::Path& path);
-    void _fold_other_entries(const Gtk::TreeModel::iterator& iter);
+    void _on_group_activated(const Gtk::TreeModel::Path& path, int64_t nodeId);
+    void _on_row_expanded(const CtTreeRowIter& iter, const Gtk::TreeModel::Path& path);
+    void _fold_other_entries(const CtTreeRowIter& iter);
     // An entry row starting with a visit: the visit as a saved entry
     void _set_group_visit(const Gtk::TreeModel::Row& row, const CtTimelineEntry& visit);
     CtTimelineEntry _get_group_visit(const Gtk::TreeModel::Row& row) const;
     // Opens the node, stopping a running replay
-    void _open_node(gint64 nodeId);
+    void _open_node(int64_t nodeId);
     // Selects the node in the tree, without a replay
-    void _select_node(gint64 nodeId);
+    void _select_node(int64_t nodeId);
     // Entries of a node with one of the given action types, newest first
-    std::vector<CtTimelineEntry> _collect_node_entries(gint64 nodeId, const std::unordered_set<std::string>& actionTypes) const;
+    std::vector<CtTimelineEntry> _collect_node_entries(int64_t nodeId, const std::unordered_set<std::string>& actionTypes) const;
     static int _find_entry(const std::vector<CtTimelineEntry>& entries, const CtTimelineEntry& entry);
 
     CtMainWin* _pCtMainWin;
@@ -172,15 +172,15 @@ private:
             add(colNameMarkup);
             add(colVisitTime);
         }
-        Gtk::TreeModelColumn<Glib::RefPtr<Gdk::Pixbuf>> colIcon;
-        Gtk::TreeModelColumn<Glib::ustring>              colName;
-        Gtk::TreeModelColumn<Glib::ustring>              colOperation;
-        Gtk::TreeModelColumn<Glib::ustring>              colTimestamp;
-        Gtk::TreeModelColumn<gint64>                     colNodeId;
+        Gtk::TreeModelColumn<CtPixbufPtr> colIcon;
+        Gtk::TreeModelColumn<CtString>              colName;
+        Gtk::TreeModelColumn<CtString>              colOperation;
+        Gtk::TreeModelColumn<CtString>              colTimestamp;
+        Gtk::TreeModelColumn<int64_t>                     colNodeId;
         Gtk::TreeModelColumn<int>                        colCursorPos;
         Gtk::TreeModelColumn<int>                        colScrollPos;
-        Gtk::TreeModelColumn<gint64>                     colTimestampRaw;
-        Gtk::TreeModelColumn<Glib::ustring>              colActionType;
+        Gtk::TreeModelColumn<int64_t>                     colTimestampRaw;
+        Gtk::TreeModelColumn<CtString>              colActionType;
         Gtk::TreeModelColumn<int>                        colRegionOffset;
         Gtk::TreeModelColumn<int>                        colRegionLength;
         Gtk::TreeModelColumn<int>                        colCanvasIdx;
@@ -189,9 +189,9 @@ private:
         Gtk::TreeModelColumn<bool>                       colIsGroup;
         Gtk::TreeModelColumn<std::string>                colNodeName; // as stored with the action
         Gtk::TreeModelColumn<std::string>                colNodePath; // as stored with the action
-        Gtk::TreeModelColumn<Glib::ustring>              colTooltip;  // markup: the node path
-        Gtk::TreeModelColumn<Glib::ustring>              colNameMarkup; // the name as shown: bold, "(deleted)" after it
-        Gtk::TreeModelColumn<gint64>                     colVisitTime;  // entry rows started by a visit: its time, else 0
+        Gtk::TreeModelColumn<CtString>              colTooltip;  // markup: the node path
+        Gtk::TreeModelColumn<CtString>              colNameMarkup; // the name as shown: bold, "(deleted)" after it
+        Gtk::TreeModelColumn<int64_t>                     colVisitTime;  // entry rows started by a visit: its time, else 0
     };
 
     ColumnsTimeline               _columns;
@@ -209,16 +209,16 @@ private:
     bool                         _replayCancelled{false};
     std::optional<CtTimelineEntry> _pendingEntry;
     // the node of an entry clicked meanwhile, opened without a replay
-    std::optional<gint64>          _pendingNodeId;
+    std::optional<int64_t>          _pendingNodeId;
 
     void _replayViaModel(const CtTimelineEntry& entry);
     void _replayViaDrawingModel(const CtTimelineEntry& entry);
     void _replayFallbackHighlight(const CtTimelineEntry& entry);
     void _replayCanvas(int canvasIdx);
-    void _replayTreeRow(gint64 nodeId);
+    void _replayTreeRow(int64_t nodeId);
 
     struct ReplayState {
-        sigc::connection timeout;
+        CtConnection timeout;
         int canvasIdx{-1};
         bool replayingCanvas{false};
         bool replayingTreeRow{false};
@@ -226,7 +226,7 @@ private:
         CtNodeContent restoreContent;
         CtNodeContent beforeContent;
         CtNodeContent afterContent;
-        gint64 replayNodeId{-1};
+        int64_t replayNodeId{-1};
         int cycleCount{0};
         int maxCycles{3};
         bool showingBefore{true};
@@ -238,9 +238,9 @@ private:
         std::vector<CtDrawingCanvas> afterCanvases;
         bool replayingDrawing{false};
         // Fallback highlight
-        Glib::RefPtr<Gtk::TextTag> highlightTag;
+        CtTextTagPtr highlightTag;
         // Buffer changed only for display; its modified flag is put back at the end
-        Glib::RefPtr<Gtk::TextBuffer> displayBuffer;
+        CtTextBufferPtr displayBuffer;
         bool displayBufferWasModified{false};
     };
     ReplayState _replayState;

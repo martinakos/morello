@@ -33,12 +33,12 @@
 
 void CtDocumentBuilder::wipe()
 {
-    _document = std::make_shared<xmlpp::Document>();
+    _document = std::make_shared<CtXmlDocument>();
     _current_element = _build_root_el();
     _currOffset = 0;
 }
 
-xmlpp::Element* CtDocumentBuilder::_build_root_el()
+CtXmlElement* CtDocumentBuilder::_build_root_el()
 {
     return CT_XML_ADD_CHILD(CT_XML_ADD_CHILD(_document->create_root_node("root"), "slot"), "rich_text");
 }
@@ -55,7 +55,7 @@ void CtDocumentBuilder::add_image(const std::string& path)
         close_current_tag();
         ++_currOffset;
     } catch(std::exception& e) {
-        spdlog::error("Exception occured while adding image: {}", e.what());
+        ctlog::error("Exception occured while adding image: {}", e.what());
     }
 }
 
@@ -81,7 +81,7 @@ void CtDocumentBuilder::add_subscript_tag(std::optional<std::string> text)
 void CtDocumentBuilder::add_codebox(const std::string& language, const std::string& text)
 {
     close_current_tag();
-    xmlpp::Element* p_codebox_node = CtXML::codebox_to_xml(_current_element->get_parent(), CtConst::TAG_PROP_VAL_LEFT, _currOffset, _pCtConfig->codeboxWidth, _pCtConfig->codeboxHeight, true, language, false, false);
+    CtXmlElement* p_codebox_node = CtXML::codebox_to_xml(_current_element->get_parent(), CtConst::TAG_PROP_VAL_LEFT, _currOffset, _pCtConfig->codeboxWidth, _pCtConfig->codeboxHeight, true, language, false, false);
     // the height fits the code, whatever the default height of new code boxes
     p_codebox_node->set_attribute("auto_resize_h", "1");
     p_codebox_node->add_child_text(text);
@@ -91,7 +91,7 @@ void CtDocumentBuilder::add_codebox(const std::string& language, const std::stri
 
 void CtDocumentBuilder::add_ordered_list(unsigned int level, const std::string &data)
 {
-    add_text(fmt::format("{}. {}", level, data));
+    add_text(ct_format("{}. {}", level, data));
 }
 
 void CtDocumentBuilder::add_todo_list(checkbox_state state, const std::string& text)
@@ -117,7 +117,7 @@ void CtDocumentBuilder::add_list(uint8_t level, const std::string& data)
     add_text(indent + _pCtConfig->charsListbul[level] + CtConst::CHAR_SPACE + data);
 }
 
-void CtDocumentBuilder::add_weight_tag(const Glib::ustring& level, std::optional<std::string> data)
+void CtDocumentBuilder::add_weight_tag(const CtString& level, std::optional<std::string> data)
 {
     _current_element->set_attribute("weight", level);
     if (data) {
@@ -146,12 +146,12 @@ void CtDocumentBuilder::add_strikethrough_tag(std::optional<std::string> data)
 void CtDocumentBuilder::add_text(std::string text, bool close_tag /* = true */)
 {
     if (!text.empty()) {
-        _currOffset += static_cast<int>(g_utf8_strlen(text.c_str(), static_cast<gssize>(text.size())));
-        //spdlog::debug("_currOffset {} '{}'", _currOffset, text);
+        _currOffset += static_cast<int>(g_utf8_strlen(text.c_str(), static_cast<ssize_t>(text.size())));
+        //ctlog::debug("_currOffset {} '{}'", _currOffset, text);
         if (close_tag) close_current_tag();
 
-        auto curr_text = CT_XML_GET_CHILD_TEXT(_current_element);
-        if (!curr_text) CT_XML_SET_CHILD_TEXT(_current_element, std::move(text));
+        auto curr_text = _current_element->get_child_text();
+        if (!curr_text) _current_element->set_child_text(std::move(text));
         else curr_text->set_content(curr_text->get_content() + std::move(text));
         if (close_tag) {
             _last_element = _current_element;
@@ -162,7 +162,7 @@ void CtDocumentBuilder::add_text(std::string text, bool close_tag /* = true */)
 
 void CtDocumentBuilder::with_last_element(const std::function<void()>& func)
 {
-    xmlpp::Element* curr_tmp = _current_element;
+    CtXmlElement* curr_tmp = _current_element;
     if (_last_element) _current_element = _last_element;
 
     try {
@@ -183,7 +183,7 @@ void CtDocumentBuilder::add_hrule()
 void CtDocumentBuilder::close_current_tag()
 {
     if (!tag_empty()) {
-        _current_element = CT_XML_ADD_CHILD(_current_element->get_parent(), "rich_text");
+        _current_element = _current_element->get_parent()->add_child("rich_text");
         // Reset the tags
         _open_tags.clear();
     }
@@ -204,7 +204,7 @@ void CtDocumentBuilder::add_italic_tag(std::optional<std::string> data)
 
 void CtDocumentBuilder::add_scale_tag(int level, std::optional<std::string> data)
 {
-    _current_element->set_attribute(CtConst::TAG_SCALE, fmt::format("h{}", level));
+    _current_element->set_attribute(CtConst::TAG_SCALE, ct_format("h{}", level));
 
     if (data) add_tag_data(CtConst::TAG_SCALE, *data);
 }
@@ -218,7 +218,7 @@ void CtDocumentBuilder::add_tag_data(std::string_view tag, std::string data)
     _open_tags[tag] = true;
 }
 
-void CtDocumentBuilder::add_table(const std::vector<std::vector<Glib::ustring>>& table_matrix)
+void CtDocumentBuilder::add_table(const std::vector<std::vector<CtString>>& table_matrix)
 {
     const bool is_light = table_matrix.size() > 0 and table_matrix.size() * table_matrix.front().size() > static_cast<unsigned>(_pCtConfig->tableCellsGoLight);
     CtXmlHelper::table_to_xml(_current_element->get_parent(), table_matrix, _currOffset, CtConst::TAG_PROP_VAL_LEFT, _pCtConfig->tableColWidthDefault, "", is_light);
@@ -227,18 +227,18 @@ void CtDocumentBuilder::add_table(const std::vector<std::vector<Glib::ustring>>&
 }
 
 #ifdef MD_AUTO_REPLACEMENT
-CtMarkdownFilter::CtMarkdownFilter(std::unique_ptr<CtClipboard> clipboard, Glib::RefPtr<Gtk::TextBuffer> buff, CtConfig* config)
+CtMarkdownFilter::CtMarkdownFilter(std::unique_ptr<CtClipboard> clipboard, CtTextBufferPtr buff, CtConfig* config)
  : _config(config)
  , _clipboard(std::move(clipboard))
 {
     try {
         buffer(std::move(buff));
     } catch(const std::exception& e) {
-        spdlog::error("Exception caught in CtMarkdownFilter ctor: <{}>; it may be left in an invalid state", e.what());
+        ctlog::error("Exception caught in CtMarkdownFilter ctor: <{}>; it may be left in an invalid state", e.what());
     }
 }
 
-void CtMarkdownFilter::buffer(Glib::RefPtr<Gtk::TextBuffer> text_buffer)
+void CtMarkdownFilter::buffer(CtTextBufferPtr text_buffer)
 {
     // Disconnect previous
     for (auto& sig : _buff_connections) {
@@ -246,7 +246,7 @@ void CtMarkdownFilter::buffer(Glib::RefPtr<Gtk::TextBuffer> text_buffer)
     }
     if (active()) {
         // Connect new
-        _buff_connections[0] = text_buffer->signal_insert().connect(sigc::mem_fun(this, &CtMarkdownFilter::_on_buffer_insert));
+        _buff_connections[0] = text_buffer->signal_insert().connect(ct_mem_fun(this, &CtMarkdownFilter::_on_buffer_insert));
         _buff_connections[1] = text_buffer->signal_end_user_action().connect([this]() mutable {
             _buff_connections[0].block();
             _buff_connections[3].block();
@@ -259,7 +259,7 @@ void CtMarkdownFilter::buffer(Glib::RefPtr<Gtk::TextBuffer> text_buffer)
             _buff_connections[3].unblock();
         });
 
-        _buff_connections[3] = text_buffer->signal_erase().connect(sigc::mem_fun(this, &CtMarkdownFilter::_on_buffer_erase));
+        _buff_connections[3] = text_buffer->signal_erase().connect(ct_mem_fun(this, &CtMarkdownFilter::_on_buffer_erase));
     }
 
     _buffer = std::move(text_buffer);
@@ -274,21 +274,21 @@ void CtMarkdownFilter::reset()
     }
 }
 
-void CtMarkdownFilter::_on_buffer_erase(const Gtk::TextIter& begin, const Gtk::TextIter& end)
+void CtMarkdownFilter::_on_buffer_erase(const CtTextIter& begin, const CtTextIter& end)
 {
     try {
         bool is_all = (begin == _buffer->begin()) && (end == _buffer->end());
         if (is_all && active()) {
             reset();
-            spdlog::debug("Reset markdown matchers due to buffer clear");
+            ctlog::debug("Reset markdown matchers due to buffer clear");
             return;
         }
         if (active()) {
-            Gtk::TextIter iter = begin;
+            CtTextIter iter = begin;
             iter.backward_char();
 
             auto erase_tag_seg = [this](const std::string& tag, CtTokenMatcher& matcher,
-                                        Gtk::TextIter start) {
+                                        CtTextIter start) {
                 std::size_t offset = 0;
                 auto tag_ptr = _buffer->get_tag_table()->lookup(tag);
                 while (true) {
@@ -296,7 +296,7 @@ void CtMarkdownFilter::_on_buffer_erase(const Gtk::TextIter& begin, const Gtk::T
                     if (!start.forward_char()) break;
                     ++offset;
                 }
-                spdlog::debug("Found erase offset: <{}>", offset);
+                ctlog::debug("Found erase offset: <{}>", offset);
                 if (offset < matcher.raw_str().size()) matcher.erase(offset);
             };
 
@@ -313,7 +313,7 @@ void CtMarkdownFilter::_on_buffer_erase(const Gtk::TextIter& begin, const Gtk::T
             }
         }
     } catch(const std::exception& e) {
-        spdlog::error("Exception caught while erasing buffer: <{}>", e.what());
+        ctlog::error("Exception caught while erasing buffer: <{}>", e.what());
     }
 }
 
@@ -348,14 +348,14 @@ void CtMarkdownFilter::_markdown_insert()
     }
 }
 
-void CtMarkdownFilter::_on_buffer_insert(const Gtk::TextBuffer::iterator& pos, const Glib::ustring& text, int)
+void CtMarkdownFilter::_on_buffer_insert(const CtTextIter& pos, const CtString& text, int)
 {
     try {
         if (active() &&
             text.size() == 1 /* For now, only handle single chars */ ) {
             std::shared_ptr<CtMDParser> md_parser;
             std::shared_ptr<CtTokenMatcher> md_matcher;
-            Gtk::TextIter back_iter = pos;
+            CtTextIter back_iter = pos;
             back_iter.backward_chars(text.length() + 1);
             for (char insert_ch : text) {
 
@@ -377,7 +377,7 @@ void CtMarkdownFilter::_on_buffer_insert(const Gtk::TextBuffer::iterator& pos, c
                 _apply_tag(tag_name, back_iter, pos);
 
                 if (!has_mark) {
-                    spdlog::debug("Creating new tag: {}", tag_name);
+                    ctlog::debug("Creating new tag: {}", tag_name);
                     md_parser = std::make_shared<CtMDParser>(_config);
                     md_matcher = std::make_unique<CtTokenMatcher>(md_parser->text_parser());
 
@@ -398,7 +398,7 @@ void CtMarkdownFilter::_on_buffer_insert(const Gtk::TextBuffer::iterator& pos, c
                         if (for_iter.get_char() == '\n') break;
                         ++offset;
                     }
-                    spdlog::trace("Inserting: <{}> at offset: <{}>", std::string(1, insert_ch), offset);
+                    ctlog::trace("Inserting: <{}> at offset: <{}>", std::string(1, insert_ch), offset);
                     md_matcher->insert(insert_ch, offset);
 
 
@@ -416,13 +416,13 @@ void CtMarkdownFilter::_on_buffer_insert(const Gtk::TextBuffer::iterator& pos, c
             }
         }
     } catch(const std::exception& e) {
-        spdlog::error("Exception caught in the buffer insert handler: <{}>", e.what());
+        ctlog::error("Exception caught in the buffer insert handler: <{}>", e.what());
     }
 }
 
-void CtMarkdownFilter::_apply_tag(const Glib::ustring& tag, const Gtk::TextIter& start, const Gtk::TextIter& end)
+void CtMarkdownFilter::_apply_tag(const CtString& tag, const CtTextIter& start, const CtTextIter& end)
 {
-    spdlog::debug("Applying tag: {}", tag);
+    ctlog::debug("Applying tag: {}", tag);
     bool has_tag = static_cast<bool>(_buffer->get_tag_table()->lookup(tag));
     if (!has_tag) {
         // create if not exists
@@ -433,7 +433,7 @@ void CtMarkdownFilter::_apply_tag(const Glib::ustring& tag, const Gtk::TextIter&
 
 std::string CtMarkdownFilter::_get_new_md_tag_name() const
 {
-    return fmt::format("md-formatting-{}", _md_matchers.size());
+    return ct_format("md-formatting-{}", _md_matchers.size());
 }
 
 bool CtMarkdownFilter::active() const
@@ -476,7 +476,7 @@ std::vector<CtMempadParser::page> parse_mempad_strings(const std::vector<std::st
 
 } // namespace (anonymous)
 
-void CtMempadParser::feed(const Glib::ustring& data)
+void CtMempadParser::feed(const CtString& data)
 {
     /**
      * The mempad data format is pretty simple:
@@ -504,7 +504,7 @@ void CtMempadParser::feed(const Glib::ustring& data)
     _parsed_pages.insert(_parsed_pages.cend(), new_pages.begin(), new_pages.end());
 }
 
-void CtIndentedListParser::feed(const Glib::ustring& data)
+void CtIndentedListParser::feed(const CtString& data)
 {
     std::vector<std::string> list_rows = str::split(str::replace(data.raw(), CtConst::CHAR_CR, ""), "\n");
     int max_lvl{0};
@@ -516,7 +516,7 @@ void CtIndentedListParser::feed(const Glib::ustring& data)
             title = title.substr(1);
         }
         if (title.size()) {
-            //spdlog::debug("level={} name={}", page_lvl, title);
+            //ctlog::debug("level={} name={}", page_lvl, title);
             while ((page_lvl - max_lvl) > 1) {
                 _parsed_pages.emplace_back(CtMempadParser::page{
                     .level = ++max_lvl,
@@ -536,7 +536,7 @@ void CtIndentedListParser::feed(const Glib::ustring& data)
     }
 }
 
-void CtTreepadParser::feed(const Glib::ustring& data)
+void CtTreepadParser::feed(const CtString& data)
 {
     Glib::RefPtr<Glib::Regex> rRegExpInteger = Glib::Regex::create("\\d+");
     for (auto& lineStr : str::split(data, "\n")) {
@@ -584,7 +584,7 @@ CtZimParser::CtZimParser(CtConfig* config)
  , _text_parser{std::make_shared<CtTextParser>(_token_schemas())}
 {}
 
-void CtZimParser::feed(const Glib::ustring& data)
+void CtZimParser::feed(const CtString& data)
 {
     bool found_header{false};
     try {
@@ -733,11 +733,11 @@ void CtZimParser::_parse_body_line(const std::string& line)
 namespace {
 
 // These hash tables use the tx or t attributes of the node as keys
-using name_lookup_table_t = std::unordered_map<std::string, Glib::ustring>;
+using name_lookup_table_t = std::unordered_map<std::string, CtString>;
 using children_lookup_t = std::unordered_map<std::string, std::vector<std::string>>;
 using node_loopup_table_t = std::unordered_map<std::string, CtLeoParser::leo_node>;
 
-CtLeoParser::leo_node parse_leo_t_el(CT_XML_CONST xmlpp::Element& node)
+CtLeoParser::leo_node parse_leo_t_el(const CtXmlElement& node)
 {
     assert(node.get_name() == "t");
 
@@ -750,26 +750,26 @@ CtLeoParser::leo_node parse_leo_t_el(CT_XML_CONST xmlpp::Element& node)
     return lnode;
 }
 
-std::pair<std::string, Glib::ustring> read_leo_vnode(CT_XML_CONST xmlpp::Element& v_el)
+std::pair<std::string, CtString> read_leo_vnode(const CtXmlElement& v_el)
 {
     assert(v_el.get_name() == "v");
 
     std::string tx_id = v_el.get_attribute("t")->get_value();
-    if (auto* vh_el = dynamic_cast<CT_XML_CONST xmlpp::Element*>(v_el.get_first_child())) {
-        Glib::ustring contents = CT_XML_GET_CHILD_TEXT(vh_el)->get_content();
+    if (auto* vh_el = dynamic_cast<const CtXmlElement*>(v_el.get_first_child())) {
+        CtString contents = vh_el->get_child_text()->get_content();
         return {tx_id, contents};
     } else {
         return {tx_id, ""};
     }
 }
 
-void find_node_children(CT_XML_CONST xmlpp::Element& v_el, children_lookup_t& children)
+void find_node_children(const CtXmlElement& v_el, children_lookup_t& children)
 {
     assert(v_el.get_name() == "v");
 
     std::string tx_id = read_leo_vnode(v_el).first;
     for (auto* node : v_el.get_children("v")) {
-        if (auto* el = dynamic_cast<xmlpp::Element*>(node)) {
+        if (auto* el = dynamic_cast<CtXmlElement*>(node)) {
             auto data = read_leo_vnode(*el);
 
             children[tx_id].emplace_back(data.first);
@@ -781,17 +781,17 @@ void find_node_children(CT_XML_CONST xmlpp::Element& v_el, children_lookup_t& ch
     }
 }
 
-void build_tx_lookup_table(CT_XML_CONST xmlpp::Node& vnode, name_lookup_table_t& table)
+void build_tx_lookup_table(const CtXmlNode& vnode, name_lookup_table_t& table)
 {
     for (auto* node : vnode.get_children("v")) {
-        if (auto* el = dynamic_cast<xmlpp::Element*>(node)) {
+        if (auto* el = dynamic_cast<CtXmlElement*>(node)) {
             table.emplace(read_leo_vnode(*el));
             build_tx_lookup_table(*el, table);
         }
     }
 }
 
-name_lookup_table_t generate_tx_lookup_table(CT_XML_CONST xmlpp::Node& vnode_root)
+name_lookup_table_t generate_tx_lookup_table(const CtXmlNode& vnode_root)
 {
     assert(vnode_root.get_name() == "vnodes");
 
@@ -801,13 +801,13 @@ name_lookup_table_t generate_tx_lookup_table(CT_XML_CONST xmlpp::Node& vnode_roo
     return tx_id_to_names;
 }
 
-children_lookup_t generate_children_lookup_table(CT_XML_CONST xmlpp::Node& vnode_root)
+children_lookup_t generate_children_lookup_table(const CtXmlNode& vnode_root)
 {
     assert(vnode_root.get_name() == "vnodes");
     children_lookup_t lookup_tbl;
     for (auto* node : vnode_root.get_children()) {
         if (node->get_name() == "v") {
-            if (auto* el = dynamic_cast<xmlpp::Element*>(node)) {
+            if (auto* el = dynamic_cast<CtXmlElement*>(node)) {
                 find_node_children(*el, lookup_tbl);
             } else {
                 throw std::runtime_error("Leo document is malformed");
@@ -817,7 +817,7 @@ children_lookup_t generate_children_lookup_table(CT_XML_CONST xmlpp::Node& vnode
     return lookup_tbl;
 }
 
-void populate_leo_nodes(CT_XML_CONST xmlpp::Node& vnode_root, node_loopup_table_t& lnodes)
+void populate_leo_nodes(const CtXmlNode& vnode_root, node_loopup_table_t& lnodes)
 {
     auto tx_lookup = generate_tx_lookup_table(vnode_root);
     auto child_lookup = generate_children_lookup_table(vnode_root);
@@ -835,14 +835,14 @@ void populate_leo_nodes(CT_XML_CONST xmlpp::Node& vnode_root, node_loopup_table_
     }
 }
 
-node_loopup_table_t parse_leo_tnodes(CT_XML_CONST xmlpp::Node& tnodes_root)
+node_loopup_table_t parse_leo_tnodes(const CtXmlNode& tnodes_root)
 {
     assert(tnodes_root.get_name() == "tnodes");
 
     node_loopup_table_t leo_nodes;
     for (auto* node : tnodes_root.get_children()) {
         if (node->get_name() == "t") {
-            if (auto* el = dynamic_cast<xmlpp::Element*>(node)) {
+            if (auto* el = dynamic_cast<CtXmlElement*>(node)) {
                 std::string tx_id = el->get_attribute("tx")->get_value();
                 leo_nodes.emplace(tx_id, parse_leo_t_el(*el));
             }
@@ -852,17 +852,17 @@ node_loopup_table_t parse_leo_tnodes(CT_XML_CONST xmlpp::Node& tnodes_root)
     return leo_nodes;
 }
 
-xmlpp::Node* find_leo_vnodes_el(CT_XML_CONST xmlpp::Node& root)
+CtXmlNode* find_leo_vnodes_el(const CtXmlNode& root)
 {
     return root.get_children("vnodes").front();
 }
 
-xmlpp::Node* find_leo_tnodes_el(CT_XML_CONST xmlpp::Node& root)
+CtXmlNode* find_leo_tnodes_el(const CtXmlNode& root)
 {
     return root.get_children("tnodes").front();
 }
 
-std::vector<CtLeoParser::leo_node> parse_leo_tree(CT_XML_CONST xmlpp::Node& vnode_root, xmlpp::Node& tnode_root)
+std::vector<CtLeoParser::leo_node> parse_leo_tree(const CtXmlNode& vnode_root, CtXmlNode& tnode_root)
 {
     auto l_nodes = parse_leo_tnodes(tnode_root);
     populate_leo_nodes(vnode_root, l_nodes);
@@ -875,7 +875,7 @@ std::vector<CtLeoParser::leo_node> parse_leo_tree(CT_XML_CONST xmlpp::Node& vnod
     return populated_nodes;
 }
 
-std::vector<CtLeoParser::leo_node> walk_leo_xml(CT_XML_CONST xmlpp::Node& root)
+std::vector<CtLeoParser::leo_node> walk_leo_xml(const CtXmlNode& root)
 {
     auto* vnode = find_leo_vnodes_el(root);
     auto* tnode = find_leo_tnodes_el(root);
@@ -887,12 +887,12 @@ std::vector<CtLeoParser::leo_node> walk_leo_xml(CT_XML_CONST xmlpp::Node& root)
 
 } // namespace (anonymous)
 
-void CtLeoParser::feed(const Glib::ustring& in)
+void CtLeoParser::feed(const CtString& in)
 {
-    xmlpp::DomParser p;
+    CtXmlParser p;
     p.parse_memory(in);
 
-    xmlpp::Element* root = p.get_document()->get_root_node();
+    CtXmlElement* root = p.get_document()->get_root_node();
 
     auto new_nodes = walk_leo_xml(*root);
     _leo_nodes.insert(_leo_nodes.cend(), new_nodes.begin(), new_nodes.end());

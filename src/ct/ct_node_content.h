@@ -56,10 +56,7 @@
 #include <memory>
 #include <list>
 #include <cstdint>
-#include <glibmm/ustring.h>
-
-// Forward declarations
-class CtMainWin;
+#include "ct_string.h"
 
 // Note: We use a local copy of CtAnchWidgType to avoid including ct_types.h
 // ct_types.h pulls in ct_filesystem.h which has fs::path template issues
@@ -76,25 +73,25 @@ struct CtCellContent {
     // Embedded widgets inside the cell (images, codeboxes) — populated in RT-5.
     std::vector<struct CtWidgetDesc> embeddedWidgets;
 
-    Glib::ustring getPlainText() const;
+    CtString getPlainText() const;
     // True when there is no formatting and no embedded widgets.
     bool isPlainText() const;
 
     bool operator==(const CtCellContent& other) const;
     bool operator!=(const CtCellContent& other) const { return !(*this == other); }
 
-    Glib::ustring toXml() const;
-    static CtCellContent fromXml(const Glib::ustring& xml);
+    CtString toXml() const;
+    static CtCellContent fromXml(const CtString& xml);
 };
 
 // Represents a run of text with uniform formatting attributes
 struct CtTextSpan {
-    Glib::ustring text;
+    CtString text;
     std::map<std::string, std::string> attributes;  // bold, italic, foreground, background, etc.
 
     CtTextSpan() = default;
-    CtTextSpan(const Glib::ustring& t) : text(t) {}
-    CtTextSpan(const Glib::ustring& t, const std::map<std::string, std::string>& attrs)
+    CtTextSpan(const CtString& t) : text(t) {}
+    CtTextSpan(const CtString& t, const std::map<std::string, std::string>& attrs)
         : text(t), attributes(attrs) {}
 
     size_t length() const { return text.length(); }
@@ -121,7 +118,7 @@ struct CtWidgetDesc {
     std::string contentData;  // codebox text, image base64, latex source, embfile blob
 
     // Table cell data (rows × cols) — only populated for plain table types (TableHeavy / TableLight)
-    std::vector<std::vector<Glib::ustring>> tableData;
+    std::vector<std::vector<CtString>> tableData;
 
     // Rich table cell data (rows × cols) — only populated for TableRich
     std::vector<std::vector<CtCellContent>> richTableData;
@@ -163,8 +160,8 @@ struct CtWidgetDesc {
     // Png
     std::string getLink()               const { return getProperty("link"); }
     // Widget timestamps
-    gint64      getTsCreation()         const { return static_cast<gint64>(std::stoll(getProperty("ts_creation", "0"))); }
-    gint64      getTsLastSave()         const { return static_cast<gint64>(std::stoll(getProperty("ts_lastsave", "0"))); }
+    int64_t      getTsCreation()         const { return static_cast<int64_t>(std::stoll(getProperty("ts_creation", "0"))); }
+    int64_t      getTsLastSave()         const { return static_cast<int64_t>(std::stoll(getProperty("ts_lastsave", "0"))); }
 
     bool operator==(const CtWidgetDesc& other) const {
         return type == other.type &&
@@ -174,8 +171,8 @@ struct CtWidgetDesc {
                richTableData == other.richTableData;
     }
 
-    Glib::ustring toXml(int charOffset = -1) const;
-    static CtWidgetDesc fromXml(const Glib::ustring& xml);
+    CtString toXml(int charOffset = -1) const;
+    static CtWidgetDesc fromXml(const CtString& xml);
 };
 
 // Content element - either a text span or a widget
@@ -239,8 +236,12 @@ public:
 
     // Content access
     const std::vector<CtContentElement>& getElements() const { return _elements; }
-    size_t length() const;  // Total character count (text chars + 1 per widget)
-    Glib::ustring getText() const;  // Plain text without formatting
+    size_t length() const;  // Total length (text + 1 per widget)
+
+    // Positions in memory (QString) and in files (characters)
+    CtFileOffset toFileOffset(int position) const;
+    int fromFileOffset(CtFileOffset offset) const;
+    CtString getText() const;  // Plain text without formatting
     bool isEmpty() const { return _elements.empty(); }
 
     // Element access by offset
@@ -259,7 +260,7 @@ public:
 
     // Insert text at offset with given attributes
     // Returns the end offset after insertion
-    int insertText(int offset, const Glib::ustring& text, const std::map<std::string, std::string>& attributes);
+    int insertText(int offset, const CtString& text, const std::map<std::string, std::string>& attributes);
 
     // Delete range [start, start+length)
     // Returns deleted content for undo
@@ -304,7 +305,7 @@ public:
 
     // Update a single table cell by widget char offset + row/col.
     // Returns false if no table widget at that offset or indices out of range.
-    bool setWidgetTableCell(int charOffset, size_t row, size_t col, const Glib::ustring& newText);
+    bool setWidgetTableCell(int charOffset, size_t row, size_t col, const CtString& newText);
 
     // Update a single rich table cell by widget char offset + row/col.
     // Returns false if no rich table widget at that offset or indices out of range.
@@ -314,14 +315,14 @@ public:
     CtWidgetDesc replaceWidget(int charOffset, const CtWidgetDesc& newWidget);
 
     // Update tsLastSave on a widget desc, returns the previous value.
-    gint64 setWidgetTsLastSave(int charOffset, gint64 ts);
+    int64_t setWidgetTsLastSave(int charOffset, int64_t ts);
 
     // Get widget descriptor at given char_offset. Returns empty desc (type==None) if not found.
     CtWidgetDesc getWidgetDescAt(int charOffset) const;
 
     // Serialization
-    static CtNodeContent fromXml(const Glib::ustring& xml, CtMainWin* pCtMainWin);
-    Glib::ustring toXml() const;
+    static CtNodeContent fromXml(const CtString& xml);
+    CtString toXml() const;
 
     // Equality comparison (element-wise)
     bool operator==(const CtNodeContent& other) const { return _elements == other._elements; }
@@ -343,39 +344,3 @@ private:
     void _splitSpanAtOffset(size_t elementIndex, size_t offsetInElement);
     bool _spansHaveSameAttributes(const CtTextSpan& a, const CtTextSpan& b) const;
 };
-
-// Forward declarations for buffer conversion
-namespace Gtk {
-    class TextBuffer;
-    class TextIter;
-}
-namespace Glib {
-    template <class T_CppObject> class RefPtr;
-}
-class CtAnchoredWidget;
-
-// Buffer conversion functions for structured model
-
-// Extract formatting attributes from a GTK TextIter
-// Used during signal capture to determine formatting at insertion point
-std::map<std::string, std::string> extractAttributesFromIter(const Gtk::TextIter& iter);
-
-// Extract a CtWidgetDesc from a live anchored widget via to_widget_desc().
-// charOffset is the widget's position in the text buffer.
-CtWidgetDesc extractWidgetDesc(CtAnchoredWidget* widget, int charOffset);
-
-// Convert a GTK TextBuffer to CtNodeContent
-// Extracts all text spans with their formatting attributes and widgets
-CtNodeContent buildContentFromBuffer(
-    const Glib::RefPtr<Gtk::TextBuffer>& buffer,
-    const std::list<CtAnchoredWidget*>& widgets
-);
-
-// Convert CtNodeContent to a GTK TextBuffer
-// Creates/updates a buffer with text, formatting tags, and anchored widgets
-// Returns the list of created widget objects so the caller can register them with the tree store
-std::list<CtAnchoredWidget*> buildBufferFromContent(
-    const CtNodeContent& content,
-    const Glib::RefPtr<Gtk::TextBuffer>& buffer,
-    CtMainWin* pCtMainWin
-);

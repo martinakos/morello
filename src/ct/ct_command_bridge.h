@@ -64,10 +64,10 @@ public:
 
     // Register a subtree (properties only) in the document model. Used when a
     // password protected area is unlocked and its nodes reappear in the tree.
-    void registerSubtreeInModel(CtTreeIter ctTreeIter, gint64 parentId);
+    void registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t parentId);
     // Registers every child of parentIter (root level when invalid) that the
     // model does not know yet. Used after imports, which create GTK rows only.
-    void registerNewChildrenInModel(Gtk::TreeModel::iterator parentIter);
+    void registerNewChildrenInModel(CtTreeRowIter parentIter);
 
     // Synchronize model with current GTK tree state
     void syncModelFromTree();
@@ -96,18 +96,18 @@ public:
     std::vector<std::string> getRedoStackDescriptions() const;
 
     // Text editing helpers
-    void beginTextEditSession(gint64 nodeId);
+    void beginTextEditSession(int64_t nodeId);
     void endTextEditSession();
     void cancelTextEditSession();
     void onCursorMoved();
 
     // Format change helpers (captures before/after for undo)
-    void beginFormatChange(gint64 nodeId, const std::string& formatType);
+    void beginFormatChange(int64_t nodeId, const std::string& formatType);
     void endFormatChange();
 
     // Apply formatting via model-first path
     void applyFormatV2(
-        gint64 nodeId,
+        int64_t nodeId,
         int selStart,
         int selEnd,
         const std::string& attribute,
@@ -120,11 +120,11 @@ public:
     //   safe for plain, widget-free text — the delta path captures run
     //   attributes before tags are applied, so formatted runs lose formatting.
     // useSnapshotPath=true (default): use structured snapshot path.
-    void beginPaste(gint64 nodeId, bool useSnapshotPath = true);
+    void beginPaste(int64_t nodeId, bool useSnapshotPath = true);
     void endPaste();
 
     // Cut helpers (captures before/after for undo)
-    void beginCut(gint64 nodeId);
+    void beginCut(int64_t nodeId);
     void endCut();
 
     // Check if we're in a special operation that should suppress normal text tracking
@@ -152,12 +152,12 @@ public:
     // Create a timeline entry from a command and apply offset shifts to older entries;
     // nameBefore/pathBefore name the node when the command removed it, areaIdBefore is
     // the password protected area it was in before the command
-    void createTimelineEntry(CtCommand* cmd, gint64 nodeId, TimelineStep step = TimelineStep::Run,
+    void createTimelineEntry(CtCommand* cmd, int64_t nodeId, TimelineStep step = TimelineStep::Run,
                              const std::string& nameBefore = "", const std::string& pathBefore = "",
-                             gint64 areaIdBefore = 0);
+                             int64_t areaIdBefore = 0);
 
     // The password protected area the node is in, or is the root of; 0 when none
-    gint64 _protectedAreaId(gint64 nodeId) const;
+    int64_t _protectedAreaId(int64_t nodeId) const;
 
     // Execute a node-structure command (add/delete/move/properties).
     // Flushes any active text/widget session first, then executes the command
@@ -169,7 +169,7 @@ public:
     //         For CtCodebox: lightweight delta path (text only).
     //         For CtTableHeavy/CtTableLight with row/col: lightweight delta path (cell text).
     //         For unknown widgets or tables without row/col: XML snapshot fallback.
-    void beginWidgetEdit(gint64 nodeId, CtAnchoredWidget* widget = nullptr, int row = -1, int col = -1);
+    void beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget = nullptr, int row = -1, int col = -1);
     void endWidgetEdit();
 
     // RT-4: Rich cell format support.
@@ -181,7 +181,7 @@ public:
     // Returns true when the tracked widget is a cell of any type of table.
     bool isTrackingTableCell() const;
     // Returns the GTK buffer of the active rich cell (empty RefPtr if none).
-    Glib::RefPtr<Gtk::TextBuffer> getActiveRichCellBuffer();
+    CtTextBufferPtr getActiveRichCellBuffer();
     // Returns the active CtRichCell pointer, or nullptr if not in a rich cell.
     CtRichCell* getActiveRichCellPtr() const;
     // Call after applying a format tag to the active rich cell's GTK buffer.
@@ -201,14 +201,14 @@ public:
     // Commit a widget structural modification: create ModifyWidgetDeltaCommand and sync model.
     // Call AFTER modifying the live GTK widget. oldDesc must have been captured BEFORE modification.
     void commitWidgetModification(
-        gint64 nodeId,
+        int64_t nodeId,
         int charOffset,
         const CtWidgetDesc& oldDesc,
         const CtWidgetDesc& newDesc,
         const std::string& description);
 
     // Register a newly created node with the document model
-    void registerNewNode(gint64 nodeId, gint64 parentId);
+    void registerNewNode(int64_t nodeId, int64_t parentId);
 
     // Reset all state for a new document (clears undo stacks, model, active session).
     // Must be called whenever a new file is opened so stale undo entries are discarded.
@@ -230,27 +230,27 @@ public:
     // in-place, bypassing the full buffer/widget rebuild path. Used by
     // EditRichCellCommand undo/redo to avoid the GTK assertion that triggers
     // when destroying the focused cell text view as part of a rebuild.
-    void applyRichCellInPlace(gint64 nodeId,
+    void applyRichCellInPlace(int64_t nodeId,
                               int charOffset,
                               size_t row,
                               size_t col,
                               const CtCellContent& content);
 
-    void setLiveWidgetTsLastSave(gint64 nodeId, int charOffset, gint64 ts);
+    void setLiveWidgetTsLastSave(int64_t nodeId, int charOffset, int64_t ts);
 
 private:
     // Shared implementation of undo() and redo()
     void _undoRedo(bool isUndo);
 
     // Helper to update buffer from XML
-    void updateBufferFromXml(Glib::RefPtr<Gtk::TextBuffer> buffer, const Glib::ustring& xml, const std::string& syntax = "custom-colors", const CtTreeIter* treeIter = nullptr);
+    void updateBufferFromXml(CtTextBufferPtr buffer, const CtString& xml, const std::string& syntax = "custom-colors", const CtTreeIter* treeIter = nullptr);
 
     // Re-apply cell borders on all rich tables in the given node.
-    void _refreshRichTableBorders(gint64 nodeId);
+    void _refreshRichTableBorders(int64_t nodeId);
 
     // Shared implementation for paste/cut begin: flush widget edit, guard against re-entry,
     // snapshot initial structured content.
-    void beginXmlCapture(BridgeOp op, gint64 nodeId);
+    void beginXmlCapture(BridgeOp op, int64_t nodeId);
 
     // Shared implementation for paste/cut end: diff initial vs final, create command.
     void endXmlCapture(const std::string& description);
@@ -260,21 +260,21 @@ private:
     public:
         BridgeObserver(CtCommandBridge* bridge) : _bridge(bridge) {}
 
-        void onNodeChanged(gint64 nodeId) override;
-        void onNodeAdded(gint64 nodeId, gint64 parentId) override;
-        void onNodeDeleted(gint64 nodeId) override;
-        void onNodeMoved(gint64 nodeId, gint64 newParentId, int newPosition) override;
+        void onNodeChanged(int64_t nodeId) override;
+        void onNodeAdded(int64_t nodeId, int64_t parentId) override;
+        void onNodeDeleted(int64_t nodeId) override;
+        void onNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition) override;
         void onTreeStructureChanged() override;
-        void onNodePropertiesChanged(gint64 nodeId,
+        void onNodePropertiesChanged(int64_t nodeId,
                                      const CtNodeProps& oldProps,
                                      const CtNodeProps& newProps) override;
-        void onNodeDrawingChanged(gint64 nodeId) override;
+        void onNodeDrawingChanged(int64_t nodeId) override;
 
     private:
         // Named helper replacing the inline lambda in onNodeChanged
-        void buildBufferForNode(gint64 nodeId,
+        void buildBufferForNode(int64_t nodeId,
                                 const CtNodeContent& content,
-                                const Glib::RefPtr<Gtk::TextBuffer>& buf,
+                                const CtTextBufferPtr& buf,
                                 CtTreeIter& iter,
                                 bool attachToView = true);
 
@@ -283,7 +283,7 @@ private:
         // onNodeChanged state: nodes already rebuilt during the current
         // undo/redo (keyed by _bridge->_undoRedoGeneration) and a reentrancy
         // guard. Per observer, so several windows do not share them.
-        std::set<gint64> _nodesUpdatedThisUndoRedo;
+        std::set<int64_t> _nodesUpdatedThisUndoRedo;
         int _lastUndoRedoGeneration{-1};
         bool _inOnNodeChanged{false};
     };
@@ -304,14 +304,14 @@ private:
     bool _inCommandExecution{false};
 
     // Format change tracking
-    gint64 _formatChangeNodeId{0};
+    int64_t _formatChangeNodeId{0};
     std::string _captureFormatType;
     int _formatChangeOldCursorPos{-1};
     int _formatChangeNewCursorPos{-1};
 
     // Widget edit tracking (focus-in / focus-out snapshot approach)
     // _widgetEditNodeId != 0 serves as the "tracking" guard (replaces _trackingWidgetEdit)
-    gint64 _widgetEditNodeId{0};
+    int64_t _widgetEditNodeId{0};
     CtNodeContent _widgetEditInitialContent;
     int _widgetEditOldCursorPos{-1};
     double _widgetEditOldScrollPos{-1.0};
@@ -325,7 +325,7 @@ private:
     bool _widgetEditIsRichCell{false};       // true when the tracked widget is a CtTableRich cell
 
     // Unified paste/cut capture fields (shared between CapturingPaste and CapturingCut)
-    gint64 _captureNodeId{0};
+    int64_t _captureNodeId{0};
     CtNodeContent _captureInitialContent;
     int _captureOldCursorPos{-1};
     int _captureNewCursorPos{-1};
@@ -338,11 +338,11 @@ private:
 
     // Connection that keeps restoring scroll as widget layout changes vadjustment bounds.
     // Connected during buffer rebuild in onNodeChanged, disconnected by the idle callback.
-    sigc::connection _scrollFixupConnection;
+    CtConnection _scrollFixupConnection;
 
     // Deferred cursor/scroll restore scheduled by _undoRedo; disconnected in
     // the destructor because the callback dereferences this bridge.
-    sigc::connection _scrollRestoreConnection;
+    CtConnection _scrollRestoreConnection;
 
     // Scroll position captured at beginTextEditSession (before-edit state)
     double _sessionScrollPosOld{-1.0};
@@ -356,12 +356,12 @@ private:
     // When set to a node id, the next BridgeObserver::onNodeChanged for that
     // node skips the full buffer rebuild — used by applyRichCellInPlace which
     // updates the live cell widget directly.
-    gint64 _skipNextRebuildNodeId{-1};
+    int64_t _skipNextRebuildNodeId{-1};
 
     // Node ID whose model was last kept in sync by a clean session end.
     // When beginTextEditSession is called for the same node, the expensive
     // re-sync is skipped because delta commands already maintained the model.
     // Reset to -1 whenever sync can't be guaranteed
     // (widget edits, paste/cut, format changes, node switches).
-    gint64 _lastSyncedNodeId{-1};
+    int64_t _lastSyncedNodeId{-1};
 };

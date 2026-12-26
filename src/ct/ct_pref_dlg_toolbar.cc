@@ -130,16 +130,16 @@ void CtPrefDlg::fill_toolbar_model(Glib::RefPtr<Gtk::ListStore> model)
     }
 }
 
-void CtPrefDlg::populate_row_in_toolbar_model(Gtk::TreeModel::iterator row, const Glib::ustring& key)
+void CtPrefDlg::populate_row_in_toolbar_model(CtTreeRowIter row, const CtString& key)
 {
-    Glib::ustring icon, desc;
-    if (key == Glib::ustring{CtConst::TAG_SEPARATOR}) {
+    CtString icon, desc;
+    if (key == CtString{CtConst::TAG_SEPARATOR}) {
         desc = CtConst::TAG_SEPARATOR_ANSI_REPR;
     }
-    else if (key == Glib::ustring{CtConst::TOOLBAR_SPLIT}) {
+    else if (key == CtString{CtConst::TOOLBAR_SPLIT}) {
         desc = _("Split Toolbar");
     }
-    else if (key == Glib::ustring{CtConst::CHAR_STAR}) {
+    else if (key == CtString{CtConst::CHAR_STAR}) {
         icon = "ct_open";
         desc = _("Open a CherryTree File");
     }
@@ -170,7 +170,7 @@ bool CtPrefDlg::add_new_item_in_toolbar_model(Gtk::TreeView* treeview, Glib::Ref
             // do not allow to add a button that already exist
             continue;
         }
-        Glib::ustring id = action.id == "ct_open_file" ? CtConst::CHAR_STAR : action.id;
+        CtString id = action.id == "ct_open_file" ? CtConst::CHAR_STAR : action.id;
         itemStore->add_row(action.image, id, action.desc);
     }
 

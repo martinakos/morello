@@ -31,8 +31,8 @@
 
 namespace {
 
-xmlpp::Element* create_root_plaintext_text_el(xmlpp::Document& doc, const Glib::ustring& text) {
-    xmlpp::Element* el = doc.create_root_node("root")->add_child("slot")->add_child("rich_text");
+CtXmlElement* create_root_plaintext_text_el(CtXmlDocument& doc, const CtString& text) {
+    CtXmlElement* el = doc.create_root_node("root")->add_child("slot")->add_child("rich_text");
     el->set_child_text(text);
     return el;
 }
@@ -41,9 +41,9 @@ xmlpp::Element* create_root_plaintext_text_el(xmlpp::Document& doc, const Glib::
 
 namespace CtXML {
 
-xmlpp::Element* codebox_to_xml(xmlpp::Element* parent, const Glib::ustring& justification, int char_offset, int frame_width, int frame_height, int width_in_pixels, const Glib::ustring& syntax_highlighting, bool highlight_brackets, bool show_line_numbers)
+CtXmlElement* codebox_to_xml(CtXmlElement* parent, const CtString& justification, int char_offset, int frame_width, int frame_height, int width_in_pixels, const CtString& syntax_highlighting, bool highlight_brackets, bool show_line_numbers)
 {
-    xmlpp::Element* p_codebox_node = parent->add_child("codebox");
+    CtXmlElement* p_codebox_node = parent->add_child("codebox");
     p_codebox_node->set_attribute("char_offset", std::to_string(char_offset));
     p_codebox_node->set_attribute(CtConst::TAG_JUSTIFICATION, justification);
     p_codebox_node->set_attribute("frame_width", std::to_string(frame_width));
@@ -55,23 +55,23 @@ xmlpp::Element* codebox_to_xml(xmlpp::Element* parent, const Glib::ustring& just
     return p_codebox_node;
 }
 
-void table_row_to_xml(const std::vector<std::string>& row, xmlpp::Element* parent)
+void table_row_to_xml(const std::vector<std::string>& row, CtXmlElement* parent)
 {
-    xmlpp::Element* row_element = parent->add_child("row");
+    CtXmlElement* row_element = parent->add_child("row");
     for (const auto& cell : row) {
-        xmlpp::Element* cell_element = row_element->add_child("cell");
+        CtXmlElement* cell_element = row_element->add_child("cell");
         cell_element->set_child_text(cell);
     }
 }
 
-xmlpp::Element *image_to_xml(xmlpp::Element *parent, const std::string &path, int char_offset, const Glib::ustring &justification, CtStatusBar* status_bar /* = nullptr */)
+CtXmlElement *image_to_xml(CtXmlElement *parent, const std::string &path, int char_offset, const CtString &justification, CtStatusBar* status_bar /* = nullptr */)
 {
-    Glib::RefPtr<Gdk::Pixbuf> pixbuf;
+    CtPixbufPtr pixbuf;
 
     // Get uri type
     CtMiscUtil::URI_TYPE path_type = CtMiscUtil::get_uri_type(path);
     if (path_type == CtMiscUtil::URI_TYPE::UNKNOWN) {
-        throw std::runtime_error(fmt::format("Could not determine type for path: {}", path));
+        throw std::runtime_error(ct_format("Could not determine type for path: {}", path));
     }
     if (path_type == CtMiscUtil::URI_TYPE::WEB_URL) {
 
@@ -85,28 +85,28 @@ xmlpp::Element *image_to_xml(xmlpp::Element *parent, const std::string &path, in
             std::string file_buffer = fs::download_file(path);
             if (!file_buffer.empty()) {
                 Glib::RefPtr<Gdk::PixbufLoader> pixbuf_loader = Gdk::PixbufLoader::create();
-                pixbuf_loader->write(reinterpret_cast<const guint8 *>(file_buffer.c_str()), file_buffer.size());
+                pixbuf_loader->write(reinterpret_cast<const uint8_t *>(file_buffer.c_str()), file_buffer.size());
                 pixbuf_loader->close();
                 pixbuf = pixbuf_loader->get_pixbuf();
 
             }
         }
         catch (std::exception &e) {
-            spdlog::error("Exception occurred while downloading image at url: '{}'; Message: {}", path, e.what());
+            ctlog::error("Exception occurred while downloading image at url: '{}'; Message: {}", path, e.what());
             throw;
         }
     } else if (path_type == CtMiscUtil::URI_TYPE::LOCAL_FILEPATH) {
 
         // Load from local
         try {
-            if (Glib::file_test(path, Glib::FILE_TEST_IS_REGULAR)) {
-                pixbuf = Gdk::Pixbuf::create_from_file(path);
+            if (fs::is_regular_file(path)) {
+                pixbuf = CtPixbuf::create_from_file(path);
                 if (!pixbuf) throw std::runtime_error("Failed to create pixbuf from file");
             }
 
         }
         catch (std::exception& e) {
-            spdlog::error("Exception occured while loading image from disk: {}", e.what());
+            ctlog::error("Exception occured while loading image from disk: {}", e.what());
             throw;
         }
     } else {
@@ -114,13 +114,13 @@ xmlpp::Element *image_to_xml(xmlpp::Element *parent, const std::string &path, in
     }
     if (!pixbuf) throw std::runtime_error("pixbuf is invalid, this should not have happened");
 
-    g_autofree gchar* pBuffer{NULL};
-    gsize buffer_size;
+    g_autofree char* pBuffer{NULL};
+    size_t buffer_size;
     pixbuf->save_to_buffer(pBuffer, buffer_size, "png");
     const std::string rawBlob = std::string(pBuffer, buffer_size);
     const std::string encodedBlob = Glib::Base64::encode(rawBlob);
 
-    xmlpp::Element* image_element = parent->add_child("encoded_png");
+    CtXmlElement* image_element = parent->add_child("encoded_png");
     image_element->set_attribute("char_offset", std::to_string(char_offset));
     image_element->set_attribute(CtConst::TAG_JUSTIFICATION, justification);
     image_element->set_attribute("link", CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + path);
@@ -133,7 +133,7 @@ xmlpp::Element *image_to_xml(xmlpp::Element *parent, const std::string &path, in
 } // namespace CtXML
 
 // Parse plain text for possible web links
-std::vector<std::pair<size_t, size_t>> CtImports::get_web_links_offsets_from_plain_text(const Glib::ustring& plain_text)
+std::vector<std::pair<size_t, size_t>> CtImports::get_web_links_offsets_from_plain_text(const CtString& plain_text)
 {
     std::vector<std::pair<size_t, size_t>> web_links;
     size_t max_end_offset = plain_text.size();
@@ -247,7 +247,7 @@ std::unique_ptr<CtImportedNode> CtHtmlImport::import_file(const fs::path& file)
     if (file.extension() != ".html" && file.extension() != ".htm") {
         return nullptr;
     }
-    std::string htmlStr = Glib::file_get_contents(file.string());
+    std::string htmlStr = fs::file_get_contents(file.string());
     auto node = std::make_unique<CtImportedNode>(file, file.stem());
     CtHtml2Xml html2xml{_config};
     html2xml.set_local_dir(file.parent_path().string());
@@ -262,17 +262,17 @@ CtTomboyImport::CtTomboyImport(CtConfig* config) : _config{config}
 
 std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file)
 {
-    xmlpp::DomParser tomboy_doc;
+    CtXmlParser tomboy_doc;
     try {
         tomboy_doc.parse_file(file.string());
     }
     catch (std::exception& ex) {
-        spdlog::error("{}: cannot parse xml file ({}): {}", __FUNCTION__, ex.what(), file.string());
+        ctlog::error("{}: cannot parse xml file ({}): {}", __FUNCTION__, ex.what(), file.string());
         return nullptr;
     }
 
     // find note
-    xmlpp::Node* note_el = tomboy_doc.get_document()->get_root_node();
+    CtXmlNode* note_el = tomboy_doc.get_document()->get_root_node();
     if (note_el->get_name() != "note") {
         note_el->get_first_child("note");
         if (not note_el) {
@@ -281,9 +281,9 @@ std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file
     }
 
     // find note name
-    Glib::ustring node_name = "???";
-    if (xmlpp::Node* el = note_el->get_first_child("title")) {
-        if (auto title_el = dynamic_cast<xmlpp::Element*>(el)->get_child_text()) {
+    CtString node_name = "???";
+    if (CtXmlNode* el = note_el->get_first_child("title")) {
+        if (auto title_el = dynamic_cast<CtXmlElement*>(el)->get_child_text()) {
             node_name = title_el->get_content();
             if (node_name.size() > 18 && str::endswith(node_name, " Notebook Template"))
                 return nullptr;
@@ -291,12 +291,12 @@ std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file
     }
 
     // find note's parent
-    Glib::ustring parent_name;
-    if (xmlpp::Node* tags_el = note_el->get_first_child("tags")) {
-        if (xmlpp::Node* tag_el = tags_el->get_first_child("tag")) {
-            if (auto* tag_element = dynamic_cast<xmlpp::Element*>(tag_el)) {
+    CtString parent_name;
+    if (CtXmlNode* tags_el = note_el->get_first_child("tags")) {
+        if (CtXmlNode* tag_el = tags_el->get_first_child("tag")) {
+            if (auto* tag_element = dynamic_cast<CtXmlElement*>(tag_el)) {
                 if (auto* tag_text = tag_element->get_child_text()) {
-                    Glib::ustring tag_name = tag_text->get_content();
+                    CtString tag_name = tag_text->get_content();
                     if (tag_name.size() > 16 && str::startswith(tag_name, "system:notebook:"))
                         parent_name = tag_name.substr(16);
                 }
@@ -305,8 +305,8 @@ std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file
     }
 
     // parse note's content
-    if (xmlpp::Node* text_el = note_el->get_first_child("text")) {
-        if (xmlpp::Node* content_el = text_el->get_first_child("note-content")) {
+    if (CtXmlNode* text_el = note_el->get_first_child("text")) {
+        if (CtXmlNode* content_el = text_el->get_first_child("note-content")) {
             
             auto thisNode = std::make_unique<CtImportedNode>(file, node_name);
 
@@ -315,7 +315,7 @@ std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file
             _chars_counter = 0;
             _is_list_item = false;
             _is_link_to_node = false;
-            _iterate_tomboy_note(dynamic_cast<xmlpp::Element*>(content_el), thisNode);
+            _iterate_tomboy_note(dynamic_cast<CtXmlElement*>(content_el), thisNode);
 
             if (not parent_name.empty()) {
                 auto parent_node = std::make_unique<CtImportedNode>(file, parent_name);
@@ -328,10 +328,10 @@ std::unique_ptr<CtImportedNode> CtTomboyImport::import_file(const fs::path& file
     return nullptr;
 }
 
-void CtTomboyImport::_iterate_tomboy_note(xmlpp::Element* iter, std::unique_ptr<CtImportedNode>& node)
+void CtTomboyImport::_iterate_tomboy_note(CtXmlElement* iter, std::unique_ptr<CtImportedNode>& node)
 {
     for (auto dom_iter : iter->get_children()) {
-        if (auto dom_iter_el = dynamic_cast<xmlpp::Element*>(dom_iter)) {
+        if (auto dom_iter_el = dynamic_cast<CtXmlElement*>(dom_iter)) {
             if (dom_iter->get_name() == "bold") {
                 _curr_attributes[CtConst::TAG_WEIGHT] = CtConst::TAG_PROP_VAL_HEAVY;
                 _iterate_tomboy_note(dom_iter_el, node);
@@ -388,19 +388,19 @@ void CtTomboyImport::_iterate_tomboy_note(xmlpp::Element* iter, std::unique_ptr<
                 _is_link_to_node = false;
             }
             else {
-                spdlog::debug(CT_XML_STRING(dom_iter->get_name()));
+                ctlog::debug(CT_XML_STRING(dom_iter->get_name()));
                 _iterate_tomboy_note(dom_iter_el, node);
             }
         }
         else {
-            Glib::ustring text_data = dynamic_cast<xmlpp::TextNode*>(dom_iter)->get_content();
+            CtString text_data = dynamic_cast<CtXmlTextNode*>(dom_iter)->get_content();
             if (_curr_attributes[CtConst::TAG_LINK] == "webs ") {
                 _curr_attributes[CtConst::TAG_LINK] += text_data;
             }
             else if (_is_list_item) {
                 text_data = _config->charsListbul[0] + CtConst::CHAR_SPACE + text_data;
             }
-            xmlpp::Element* el = _rich_text_serialize(text_data);
+            CtXmlElement* el = _rich_text_serialize(text_data);
             if (_is_link_to_node) {
                 node->add_broken_link(text_data, el);
             }
@@ -409,7 +409,7 @@ void CtTomboyImport::_iterate_tomboy_note(xmlpp::Element* iter, std::unique_ptr<
     }
 }
 
-xmlpp::Element* CtTomboyImport::_rich_text_serialize(const Glib::ustring& text_data)
+CtXmlElement* CtTomboyImport::_rich_text_serialize(const CtString& text_data)
 {
     auto dom_iter = _current_node->add_child("rich_text");
     for (auto atr: _curr_attributes)
@@ -427,7 +427,7 @@ std::unique_ptr<CtImportedNode> CtZimImport::import_file(const fs::path& file)
 
     std::unique_ptr<CtImportedNode> node = std::make_unique<CtImportedNode>(file, file.stem());
 
-    const std::string file_contents = Glib::file_get_contents(file.string());
+    const std::string file_contents = fs::file_get_contents(file.string());
 
     _zim_parser->wipe_doc();
     _zim_parser->feed(file_contents);
@@ -448,7 +448,7 @@ std::unique_ptr<CtImportedNode> CtPlainTextImport::import_file(const fs::path& f
         return nullptr;
     }
     try {
-        Glib::ustring utf8_text;
+        CtString utf8_text;
         if (CtStrUtil::file_any_encoding_to_utf8(file.string(), utf8_text)) {
             auto pNode = std::make_unique<CtImportedNode>(file, file.stem());
             pNode->xml_content->create_root_node("root")->add_child("slot")->add_child("rich_text")->add_child_text(CT_XML_TEXT(utf8_text));
@@ -457,7 +457,7 @@ std::unique_ptr<CtImportedNode> CtPlainTextImport::import_file(const fs::path& f
         }
     }
     catch (std::exception& ex) {
-        spdlog::error("{}, what: {}, file: {}", __FUNCTION__, ex.what(), file.string());
+        ctlog::error("{}, what: {}, file: {}", __FUNCTION__, ex.what(), file.string());
     }
     return nullptr;
 }
@@ -471,7 +471,7 @@ std::unique_ptr<CtImportedNode> CtMDImport::import_file(const fs::path& file)
     if (file.extension() != ".md")
         return nullptr;
 
-    const std::string file_contents = Glib::file_get_contents(file.string());
+    const std::string file_contents = fs::file_get_contents(file.string());
     _parser->wipe_doc();
     _parser->feed(file_contents);
 
@@ -489,14 +489,14 @@ std::unique_ptr<CtImportedNode> CtKeepnoteImport::import_file(const fs::path& fi
     if (file.filename().string() != "page.html")
         return nullptr;
 
-    std::string keepnoteStr = Glib::file_get_contents(file.string());
+    std::string keepnoteStr = fs::file_get_contents(file.string());
     CtHtml2Xml parser{_config};
     parser.set_local_dir(file.parent_path().string());
     parser.feed(keepnoteStr);
     auto node = std::make_unique<CtImportedNode>(file, file.parent_path().stem());
     node->xml_content->create_root_node_by_import(parser.doc().get_root_node());
-    //spdlog::debug(keepnoteStr);
-    //spdlog::debug(node->xml_content->write_to_string());
+    //ctlog::debug(keepnoteStr);
+    //ctlog::debug(node->xml_content->write_to_string());
     return node;
 }
 
@@ -558,7 +558,7 @@ std::unique_ptr<CtImportedNode> mempad_tree_to_node(const std::vector<CtMempadPa
 
 std::unique_ptr<CtImportedNode> CtMempadImporter::import_file(const fs::path& file)
 {
-    const std::string file_contents = Glib::file_get_contents(file.string());
+    const std::string file_contents = fs::file_get_contents(file.string());
     CtMempadParser parser;
     parser.feed(file_contents);
     std::vector<CtMempadParser::page> pages = parser.parsed_pages();
@@ -568,7 +568,7 @@ std::unique_ptr<CtImportedNode> CtMempadImporter::import_file(const fs::path& fi
 
 std::unique_ptr<CtImportedNode> CtIndentedListImporter::import_file(const fs::path& file)
 {
-    const std::string file_contents = Glib::file_get_contents(file.string());
+    const std::string file_contents = fs::file_get_contents(file.string());
     CtIndentedListParser parser;
     parser.feed(file_contents);
     std::vector<CtMempadParser::page> pages = parser.parsed_pages();
@@ -578,7 +578,7 @@ std::unique_ptr<CtImportedNode> CtIndentedListImporter::import_file(const fs::pa
 
 std::unique_ptr<CtImportedNode> CtTreepadImporter::import_file(const fs::path& file)
 {
-    const std::string file_contents = Glib::file_get_contents(file.string());
+    const std::string file_contents = fs::file_get_contents(file.string());
     CtTreepadParser parser;
     parser.feed(file_contents);
     std::vector<CtMempadParser::page> pages = parser.parsed_pages();
@@ -591,7 +591,7 @@ namespace {
 std::unique_ptr<CtImportedNode> to_ct_node(const CtLeoParser::leo_node& leo_node, const fs::path& path)
 {
     auto node = std::make_unique<CtImportedNode>(path, leo_node.name);
-    node->xml_content = std::make_shared<xmlpp::Document>();
+    node->xml_content = std::make_shared<CtXmlDocument>();
     create_root_plaintext_text_el(*node->xml_content, leo_node.content);
 
     for (const auto& l_node : leo_node.children) {
@@ -614,7 +614,7 @@ std::unique_ptr<CtImportedNode> node_to_ct_node(const CtRedNotebookParser::node&
     auto ct_node = std::make_unique<CtImportedNode>(path, node.name);
 
     if (!node.doc) {
-        ct_node->xml_content = std::make_shared<xmlpp::Document>();
+        ct_node->xml_content = std::make_shared<CtXmlDocument>();
         create_root_plaintext_text_el(*ct_node->xml_content, "");
     } else {
         ct_node->xml_content = node.doc;
@@ -638,7 +638,7 @@ std::unique_ptr<CtImportedNode> generate_ct_node_hierarchy(std::string&& root_na
 
 std::unique_ptr<CtImportedNode> CtLeoImporter::import_file(const fs::path& path)
 {
-    const std::string file_contents = Glib::file_get_contents(path.string());
+    const std::string file_contents = fs::file_get_contents(path.string());
     CtLeoParser parser;
     parser.feed(file_contents);
     return generate_leo_root_node(parser.nodes(), path);
@@ -651,7 +651,7 @@ std::unique_ptr<CtImportedNode> CtRedNotebookImporter::import_file(const fs::pat
 
 std::unique_ptr<CtImportedNode> CtRedNotebookImporter::_parse_input(const fs::path& path)
 {
-    const std::string file_contents = Glib::file_get_contents(path.string());
+    const std::string file_contents = fs::file_get_contents(path.string());
     CtRedNotebookParser parser{_ct_config};
     parser.feed(file_contents);
     return generate_ct_node_hierarchy("RedNotebook Root", parser.nodes(), path);
@@ -659,7 +659,7 @@ std::unique_ptr<CtImportedNode> CtRedNotebookImporter::_parse_input(const fs::pa
 
 std::unique_ptr<CtImportedNode> CtNoteCaseHTMLImporter::import_file(const fs::path& path)
 {
-    const std::string file_contents = Glib::file_get_contents(path.string());
+    const std::string file_contents = fs::file_get_contents(path.string());
     CtNoteCaseHTMLParser parser{_ct_config};
     parser.feed(file_contents);
     return generate_ct_node_hierarchy("NoteCase Root", parser.nodes(), path);

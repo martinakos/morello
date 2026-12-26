@@ -27,7 +27,7 @@
 #include "tests_common.h"
 #include "ct_export2html.h"
 
-const Glib::ustring bufferContent_1{
+const CtString bufferContent_1{
     "- primo elemento" _NL              // 0
     "- secondo elemento" _NL            // 17
     "   su più righe" _NL               // 36
@@ -51,7 +51,7 @@ const Glib::ustring bufferContent_1{
     "      1- ancora un livello" _NL    // 350
     "         1> ancora uno avanti"};   // 377
 
-const Glib::ustring bufferContent_2{
+const CtString bufferContent_2{
     "ciao" _NL                          // 0
     _NL                                 // 5
     "- primo elemento con tag" _NL      // 6
@@ -63,10 +63,10 @@ TEST(ListsGroup, CtListInfo_2)
     auto pTextTagTable = Gtk::TextTagTable::create();
     // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
     // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create(pTextTagTable);
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create(pTextTagTable);
     pTextBuffer->set_text(bufferContent_2);
     const std::string tagName{CtConst::TAG_WEIGHT + CtConst::CHAR_USCORE + CtConst::TAG_PROP_VAL_HEAVY};
-    auto pTextTag = Gtk::TextTag::create(tagName);
+    auto pTextTag = CtTextTag::create(tagName);
     pTextTag->property_weight() = Pango::Weight::WEIGHT_HEAVY;
     pTextTagTable->add(pTextTag);
     pTextBuffer->apply_tag_by_name(tagName,
@@ -91,7 +91,7 @@ TEST(ListsGroup, CtListInfo_2)
     ASSERT_EQ(31, curr_list_info.startoffs);
     ASSERT_EQ(0, curr_list_info.count_nl);
 
-    Glib::ustring out_html = CtExport2Html::html_process_slot(pCtConfig,
+    CtString out_html = CtExport2Html::html_process_slot(pCtConfig,
                                                               nullptr/*pCtMainWin*/,
                                                               0, bufferContent_2.size()-1,
                                                               pTextBuffer,
@@ -104,7 +104,7 @@ TEST(ListsGroup, CtListInfo_1)
     Glib::init();
     // I'm struggling to Glib::wrap the GtkSourceBuffer from here, this is otherwise incorrect and should
     // never be used in application code as all text buffers must be source buffers
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
     pTextBuffer->set_text(bufferContent_1);
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtList ct_list{pCtConfig, pTextBuffer};
@@ -247,7 +247,7 @@ TEST(ListsGroup, CtListInfo_1)
     ASSERT_EQ(377, curr_list_info.startoffs);
     ASSERT_EQ(0, curr_list_info.count_nl);
 
-    Glib::ustring out_html = CtExport2Html::html_process_slot(pCtConfig,
+    CtString out_html = CtExport2Html::html_process_slot(pCtConfig,
                                                               nullptr/*pCtMainWin*/,
                                                               0, bufferContent_1.size()-1,
                                                               pTextBuffer,
@@ -258,8 +258,8 @@ TEST(ListsGroup, CtListInfo_1)
 TEST(ListsGroup, RenumberFollowingNumberedItems)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "1) first" _NL
         "2) second" _NL
         _NL
@@ -271,10 +271,10 @@ TEST(ListsGroup, RenumberFollowingNumberedItems)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // iter_from is on line 2 (the empty line)
-    Gtk::TextIter iter_from = pTextBuffer->get_iter_at_line(2);
+    CtTextIter iter_from = pTextBuffer->get_iter_at_line(2);
     ct_list.renumber_following_numbered_items(iter_from, 3/*start_num*/, 0/*level*/);
 
-    const Glib::ustring expected_text{
+    const CtString expected_text{
         "1) first" _NL
         "2) second" _NL
         _NL
@@ -286,8 +286,8 @@ TEST(ListsGroup, RenumberFollowingNumberedItems)
 TEST(ListsGroup, InsertMiddleNumberedItem)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "1) first" _NL
         "2) second" _NL
         "3) third" _NL
@@ -300,16 +300,16 @@ TEST(ListsGroup, InsertMiddleNumberedItem)
 
     // Simulate pressing Enter at end of "2) second":
     // 1) GTK inserts newline
-    Gtk::TextIter iter_insert = pTextBuffer->get_iter_at_line(2);
+    CtTextIter iter_insert = pTextBuffer->get_iter_at_line(2);
     pTextBuffer->insert(iter_insert, "\n");
     // 2) Our handler inserts "3) " and renumbers following
     iter_insert = pTextBuffer->get_iter_at_line(2);
     pTextBuffer->insert(iter_insert, "3) ");
-    Gtk::TextIter iter_start = pTextBuffer->get_iter_at_line(2);
+    CtTextIter iter_start = pTextBuffer->get_iter_at_line(2);
     ct_list.char_iter_forward_to_newline(iter_start);
     ct_list.renumber_following_numbered_items(iter_start, 4/*start_num*/, 0/*level*/);
 
-    const Glib::ustring expected_text{
+    const CtString expected_text{
         "1) first" _NL
         "2) second" _NL
         "3) " _NL
@@ -322,8 +322,8 @@ TEST(ListsGroup, InsertMiddleNumberedItem)
 TEST(ListsGroup, SelectionIndentOnlyLists)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "- one" _NL
         "- two" _NL
         "- three" _NL
@@ -336,14 +336,14 @@ TEST(ListsGroup, SelectionIndentOnlyLists)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Select all lines
-    Gtk::TextIter sel_start = pTextBuffer->begin();
-    Gtk::TextIter sel_end = pTextBuffer->end();
+    CtTextIter sel_start = pTextBuffer->begin();
+    CtTextIter sel_end = pTextBuffer->end();
 
     // Tab: increase level of all list items
     bool res = ct_list.selection_indent(sel_start, sel_end, true/*level_increase*/);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_tab_text{
+    const CtString expected_tab_text{
         "   \xE2\x86\x92 one" _NL
         "   \xE2\x86\x92 two" _NL
         "   \xE2\x86\x92 three" _NL
@@ -363,8 +363,8 @@ TEST(ListsGroup, SelectionIndentOnlyLists)
 TEST(ListsGroup, SelectionIndentMixedListAndText)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "some text which is not part of a list" _NL
         "- one" _NL
         "- two first line" _NL
@@ -381,14 +381,14 @@ TEST(ListsGroup, SelectionIndentMixedListAndText)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Select all lines
-    Gtk::TextIter sel_start = pTextBuffer->begin();
-    Gtk::TextIter sel_end = pTextBuffer->end();
+    CtTextIter sel_start = pTextBuffer->begin();
+    CtTextIter sel_end = pTextBuffer->end();
 
     // Tab: increase list levels and insert \t on non-list lines
     bool res = ct_list.selection_indent(sel_start, sel_end, true/*level_increase*/);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_tab_text{
+    const CtString expected_tab_text{
         "\tsome text which is not part of a list" _NL
         "   \xE2\x86\x92 one" _NL
         "   \xE2\x86\x92 two first line" _NL
@@ -411,8 +411,8 @@ TEST(ListsGroup, SelectionIndentMixedListAndText)
 TEST(ListsGroup, SelectionIndentMixedSpaces)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "intro text" _NL
         "- item one" _NL
         "outro text"};
@@ -423,14 +423,14 @@ TEST(ListsGroup, SelectionIndentMixedSpaces)
     pCtConfig->tabsWidth = 4;
     CtList ct_list{pCtConfig, pTextBuffer};
 
-    Gtk::TextIter sel_start = pTextBuffer->begin();
-    Gtk::TextIter sel_end = pTextBuffer->end();
+    CtTextIter sel_start = pTextBuffer->begin();
+    CtTextIter sel_end = pTextBuffer->end();
 
     // Tab: list item gets 3 spaces + new bullet, non-list lines get 4 spaces
     bool res = ct_list.selection_indent(sel_start, sel_end, true/*level_increase*/);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_tab_text{
+    const CtString expected_tab_text{
         "    intro text" _NL
         "   \xE2\x86\x92 item one" _NL
         "    outro text"};
@@ -448,8 +448,8 @@ TEST(ListsGroup, SelectionIndentMixedSpaces)
 TEST(ListsGroup, SelectionIndentPartialFirstLine)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
-    const Glib::ustring initial_text{
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
+    const CtString initial_text{
         "   \xE2\x86\x92 item one" _NL
         "   \xE2\x86\x92 item two"};
     pTextBuffer->set_text(initial_text);
@@ -458,13 +458,13 @@ TEST(ListsGroup, SelectionIndentPartialFirstLine)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Selection starts AFTER the leading spaces + bullet on line 0 (offset 7)
-    Gtk::TextIter sel_start = pTextBuffer->get_iter_at_offset(7);
-    Gtk::TextIter sel_end = pTextBuffer->end();
+    CtTextIter sel_start = pTextBuffer->get_iter_at_offset(7);
+    CtTextIter sel_end = pTextBuffer->end();
 
     bool res = ct_list.selection_indent(sel_start, sel_end, true/*level_increase*/);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_tab_text{
+    const CtString expected_tab_text{
         "      \xE2\x87\x92 item one" _NL
         "      \xE2\x87\x92 item two"};
     ASSERT_STREQ(expected_tab_text.c_str(), pTextBuffer->get_text().c_str());
@@ -472,9 +472,9 @@ TEST(ListsGroup, SelectionIndentPartialFirstLine)
 TEST(ListsGroup, NumberedListIndentRenumber)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
 
-    const Glib::ustring initial_text{
+    const CtString initial_text{
         "1) Apple" _NL
         "2) Banana" _NL
         "3) Cherry" _NL
@@ -486,13 +486,13 @@ TEST(ListsGroup, NumberedListIndentRenumber)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Indent Cherry.
-    Gtk::TextIter sel_start = pTextBuffer->get_iter_at_line(2);
-    Gtk::TextIter sel_end = sel_start;
+    CtTextIter sel_start = pTextBuffer->get_iter_at_line(2);
+    CtTextIter sel_end = sel_start;
 
     bool res = ct_list.selection_indent(sel_start, sel_end, true);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_indent{
+    const CtString expected_indent{
         "1) Apple" _NL
         "2) Banana" _NL
         "   1- Cherry" _NL
@@ -512,9 +512,9 @@ TEST(ListsGroup, NumberedListIndentRenumber)
 TEST(ListsGroup, NumberedListMultiIndentRenumber)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
 
-    const Glib::ustring initial_text{
+    const CtString initial_text{
         "1) Apple" _NL
         "2) Banana" _NL
         "3) Cherry" _NL
@@ -528,14 +528,14 @@ TEST(ListsGroup, NumberedListMultiIndentRenumber)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Indent Cherry and Date together.
-    Gtk::TextIter sel_start = pTextBuffer->get_iter_at_line(2);
-    Gtk::TextIter sel_end = pTextBuffer->get_iter_at_line(3);
+    CtTextIter sel_start = pTextBuffer->get_iter_at_line(2);
+    CtTextIter sel_end = pTextBuffer->get_iter_at_line(3);
     sel_end.forward_to_line_end();
 
     bool res = ct_list.selection_indent(sel_start, sel_end, true);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_indent{
+    const CtString expected_indent{
         "1) Apple" _NL
         "2) Banana" _NL
         "   1- Cherry" _NL
@@ -559,9 +559,9 @@ TEST(ListsGroup, NumberedListMultiIndentRenumber)
 TEST(ListsGroup, NumberedListNestedSeparateSections)
 {
     Glib::init();
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = Gtk::TextBuffer::create();
+    CtTextBufferPtr pTextBuffer = CtTextBuffer::create();
 
-    const Glib::ustring initial_text{
+    const CtString initial_text{
         "1) Section One" _NL
         "   1- Apple" _NL
         "   2- Banana" _NL
@@ -575,13 +575,13 @@ TEST(ListsGroup, NumberedListNestedSeparateSections)
     CtList ct_list{pCtConfig, pTextBuffer};
 
     // Indent Apple to level 2.
-    Gtk::TextIter sel_start = pTextBuffer->get_iter_at_line(1);
-    Gtk::TextIter sel_end = sel_start;
+    CtTextIter sel_start = pTextBuffer->get_iter_at_line(1);
+    CtTextIter sel_end = sel_start;
 
     bool res = ct_list.selection_indent(sel_start, sel_end, true);
     ASSERT_TRUE(res);
 
-    const Glib::ustring expected_indent{
+    const CtString expected_indent{
         "1) Section One" _NL
         "      1> Apple" _NL
         "   1- Banana" _NL

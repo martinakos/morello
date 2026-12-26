@@ -70,27 +70,27 @@ void CtActions::check_for_newer_version()
     // the latest release, as JSON; its tag is like "v1.7.4-docmodel.23"
     const std::string latest_release = fs::download_file("https://api.github.com/repos/martinakos/cherrytree-docmodel/releases/latest");
     const std::size_t tag_pos = latest_release.find("\"tag_name\"");
-    const std::vector<gint64> latest_v = std::string::npos == tag_pos ?
-        std::vector<gint64>{} : CtStrUtil::docmodel_version_split(latest_release.substr(tag_pos));
+    const std::vector<int64_t> latest_v = std::string::npos == tag_pos ?
+        std::vector<int64_t>{} : CtStrUtil::docmodel_version_split(latest_release.substr(tag_pos));
     if (latest_v.empty()) {
         statusbar.update_status(_("Failed to Retrieve Latest Version Information - Try Again Later."));
         return;
     }
-    const std::vector<gint64> local_v = CtStrUtil::docmodel_version_split(PACKAGE_VERSION);
+    const std::vector<int64_t> local_v = CtStrUtil::docmodel_version_split(PACKAGE_VERSION);
     if (local_v.empty()) {
-        spdlog::error("unexpected version {}", PACKAGE_VERSION);
+        ctlog::error("unexpected version {}", PACKAGE_VERSION);
         return;
     }
-    const std::string trail_latest_from_srv = fmt::format(" ({}.{}.{}+docmodel{})", latest_v[0], latest_v[1], latest_v[2], latest_v[3]);
+    const std::string trail_latest_from_srv = ct_format(" ({}.{}.{}+docmodel{})", latest_v[0], latest_v[1], latest_v[2], latest_v[3]);
     if (latest_v > local_v) {
-        CtDialogs::info_dialog(Glib::ustring{_("A Newer Version Is Available!")} + trail_latest_from_srv, *_pCtMainWin);
+        CtDialogs::info_dialog(CtString{_("A Newer Version Is Available!")} + trail_latest_from_srv, *_pCtMainWin);
         _pCtMainWin->update_selected_node_statusbar_info();
     }
     else if (latest_v == local_v) {
-        statusbar.update_status(Glib::ustring{_("You Are Using the Latest Version Available.")} + trail_latest_from_srv);
+        statusbar.update_status(CtString{_("You Are Using the Latest Version Available.")} + trail_latest_from_srv);
     }
     else {
         statusbar.update_status(_("You Are Using a Development Version."));
-        spdlog::debug("latest from server{}", trail_latest_from_srv);
+        ctlog::debug("latest from server{}", trail_latest_from_srv);
     }
 }

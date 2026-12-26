@@ -40,10 +40,10 @@ struct CtNodeData;
 class CtDialogTextEntry : public Gtk::Dialog
 {
 public:
-    CtDialogTextEntry(const Glib::ustring& title,
+    CtDialogTextEntry(const CtString& title,
                       const bool forPassword,
                       Gtk::Window* pParentWin);
-    Glib::ustring get_entry_text() { return _entry.get_text(); }
+    CtString get_entry_text() { return _entry.get_text(); }
 
 protected:
     bool _on_entry_key_press_event(GdkEventKey* pEventKey);
@@ -59,9 +59,9 @@ public:
     struct CtChooseDialogModelColumns : public Gtk::TreeModelColumnRecord 
     {
         Gtk::TreeModelColumn<std::string>   stock_id;
-        Gtk::TreeModelColumn<Glib::ustring> key;
-        Gtk::TreeModelColumn<Glib::ustring> desc;
-        Gtk::TreeModelColumn<gint64>        node_id;
+        Gtk::TreeModelColumn<CtString> key;
+        Gtk::TreeModelColumn<CtString> desc;
+        Gtk::TreeModelColumn<int64_t>        node_id;
         CtChooseDialogModelColumns() {
             add(stock_id);
             add(key);
@@ -80,7 +80,7 @@ public:
     void add_row(const std::string& stock_id,
                  const std::string& key,
                  const std::string& desc,
-                 gint64 node_id = 0)
+                 int64_t node_id = 0)
     {
         Gtk::TreeRow row = *GtkStoreBase::append();
         row[columns.stock_id] = stock_id;
@@ -105,10 +105,10 @@ CtStartDialogAction start_dialog(CtMainWin* pCtMainWin,
                                  std::string& recent_filepath,
                                  bool& dont_show_again);
 
-Gtk::TreeModel::iterator choose_item_dialog(Gtk::Window& parent,
-                                 const Glib::ustring& title,
+CtTreeRowIter choose_item_dialog(Gtk::Window& parent,
+                                 const CtString& title,
                                  Glib::RefPtr<CtChooseDialogListStore> model,
-                                 const gchar* single_column_name = nullptr,
+                                 const char* single_column_name = nullptr,
                                  const std::string& pathToSelect = "0",
                                  std::optional<std::pair<int,int>> use_size = std::nullopt,
                                  const bool column_is_colour = false);
@@ -123,29 +123,29 @@ CtExporting selnode_selnodeandsub_alltree_dialog(Gtk::Window& parent,
 
 // Dialog to select a color, featuring a palette
 enum class CtPickDlgState {SELECTED, CANCEL, REMOVE_COLOR, CALL_AGAIN };
-CtPickDlgState colour_pick_dialog(CtMainWin* pCtMainWin, const Glib::ustring& title,
-                                  Glib::ustring& colour, bool allow_remove_colour);
+CtPickDlgState colour_pick_dialog(CtMainWin* pCtMainWin, const CtString& title,
+                                  CtString& colour, bool allow_remove_colour);
 
 // The Question dialog, returns True if the user presses OK
 // Ask for the password of an existing protected area. Empty means cancelled.
-Glib::ustring ask_area_password_dialog(const Glib::ustring& nodeName, Gtk::Window& parent);
+CtString ask_area_password_dialog(const CtString& nodeName, Gtk::Window& parent);
 
 // Ask twice for a new protected area password, with the warning that losing it
 // loses the content. Empty means cancelled.
-Glib::ustring new_area_password_dialog(const Glib::ustring& nodeName, Gtk::Window& parent);
+CtString new_area_password_dialog(const CtString& nodeName, Gtk::Window& parent);
 
-bool question_dialog(const Glib::ustring& message,
+bool question_dialog(const CtString& message,
                      Gtk::Window& parent);
 
 // The Info dialog
-void info_dialog(const Glib::ustring& message,
+void info_dialog(const CtString& message,
                  Gtk::Window& parent);
 
 // The Info dialog with lines of text to copy between the message and the message after:
 // each item is a label and its text, shown selectable with a Copy button
-void info_dialog_with_copy(const Glib::ustring& message,
-                           const std::vector<std::pair<Glib::ustring, Glib::ustring>>& itemsToCopy,
-                           const Glib::ustring& messageAfter,
+void info_dialog_with_copy(const CtString& message,
+                           const std::vector<std::pair<CtString, CtString>>& itemsToCopy,
+                           const CtString& messageAfter,
                            Gtk::Window& parent);
 
 // Asks the user whether an AI agent may make a change; details are shown one per line
@@ -153,37 +153,37 @@ void info_dialog_with_copy(const Glib::ustring& message,
 // such changes for the next minutes, without asking.
 enum class CtAgentConfirm { Deny, Allow, AllowTimed };
 CtAgentConfirm agent_confirm_dialog(Gtk::Window& parent,
-                                    const Glib::ustring& summary,
-                                    const std::vector<Glib::ustring>& details,
-                                    Glib::RefPtr<Gdk::Pixbuf> preview,
+                                    const CtString& summary,
+                                    const std::vector<CtString>& details,
+                                    CtPixbufPtr preview,
                                     const bool offerTimed);
 
 // The Warning dialog
-void warning_dialog(const Glib::ustring& message,
+void warning_dialog(const CtString& message,
                     Gtk::Window& parent);
 
 // The Error dialog
-void error_dialog(const Glib::ustring& message,
+void error_dialog(const CtString& message,
                   Gtk::Window& parent);
 
 // Dialog to Select a Node
-Gtk::TreeModel::iterator choose_node_dialog(CtMainWin* pCtMainWin,
+CtTreeRowIter choose_node_dialog(CtMainWin* pCtMainWin,
                                  Gtk::TreeView& parentTreeView,
-                                 const Glib::ustring& title,
+                                 const CtString& title,
                                  CtTreeStore* treestore,
-                                 Gtk::TreeModel::iterator sel_tree_iter);
+                                 CtTreeRowIter sel_tree_iter);
 
 // Handle the Bookmarks List
 void bookmarks_handle_dialog(CtMainWin* pCtMainWin);
 
 // Dialog to select a Date
 std::time_t date_select_dialog(Gtk::Window& parent,
-                               const Glib::ustring& title,
+                               const CtString& title,
                                const std::time_t& curr_time);
 
 void no_matches_dialog(CtMainWin* pCtMainWin,
-                       const Glib::ustring& title,
-                       const Glib::ustring& message);
+                       const CtString& title,
+                       const CtString& message);
 
 // the All Matches Dialog
 void match_dialog(const std::string& str_find,
@@ -194,33 +194,33 @@ void iterated_find_dialog(CtMainWin* pCtMainWin,
                           CtSearchState& s_state);
 
 void dialog_search(CtMainWin* pCtMainWin,
-                   const Glib::ustring& title,
+                   const CtString& title,
                    CtSearchOptions& s_options,
                    CtSearchState& s_state,
                    bool multiple_nodes);
 
 // Insert/Edit Anchor Name
-Glib::ustring img_n_entry_dialog(Gtk::Window& parent,
-                                 const Glib::ustring& title,
-                                 const Glib::ustring& entry_content,
+CtString img_n_entry_dialog(Gtk::Window& parent,
+                                 const CtString& title,
+                                 const CtString& entry_content,
                                  const char* img_stock,
-                                 const Glib::ustring& timestampFormat = "",
-                                 gint64 tsCreation = 0,
-                                 gint64 tsLastSave = 0);
+                                 const CtString& timestampFormat = "",
+                                 int64_t tsCreation = 0,
+                                 int64_t tsLastSave = 0);
 
 // Dialog to Insert/Edit Links
 bool link_handle_dialog(CtMainWin& ctMainWin,
-                        const Glib::ustring& title,
-                        Gtk::TreeModel::iterator sel_tree_iter,
+                        const CtString& title,
+                        CtTreeRowIter sel_tree_iter,
                         CtLinkEntry& link_entry);
 
 struct CtFileSelectArgs
 {
     fs::path                    curr_folder;
     fs::path                    curr_file_name;
-    Glib::ustring               filter_name;
-    std::vector<Glib::ustring>  filter_pattern;
-    std::vector<Glib::ustring>  filter_mime;
+    CtString               filter_name;
+    std::vector<CtString>  filter_pattern;
+    std::vector<CtString>  filter_mime;
     bool                        overwrite_confirmation{true};
 };
 
@@ -234,27 +234,27 @@ std::string folder_save_as_dialog(Gtk::Window* pParentWin, const CtFileSelectArg
 
 // Insert/Edit Image (non-modal; calls onAccept with the resulting pixbuf on OK)
 void image_handle_dialog(Gtk::Window& parent_win,
-                         Glib::RefPtr<Gdk::Pixbuf> rOriginalPixbuf,
-                         std::function<void(Glib::RefPtr<Gdk::Pixbuf>)> onAccept,
-                         Glib::RefPtr<Gdk::Pixbuf> rHighResPixbuf = {},
-                         const Glib::ustring& timestampFormat = "",
-                         gint64 tsCreation = 0,
-                         gint64 tsLastSave = 0,
+                         CtPixbufPtr rOriginalPixbuf,
+                         std::function<void(CtPixbufPtr)> onAccept,
+                         CtPixbufPtr rHighResPixbuf = {},
+                         const CtString& timestampFormat = "",
+                         int64_t tsCreation = 0,
+                         int64_t tsLastSave = 0,
                          CtImagePng* pImagePng = nullptr);
 // Insert/Edit Latex
-Glib::ustring latex_handle_dialog(CtMainWin* pCtMainWin,
-                                  const Glib::ustring& latex_text,
-                                  gint64 tsCreation = 0,
-                                  gint64 tsLastSave = 0);
+CtString latex_handle_dialog(CtMainWin* pCtMainWin,
+                                  const CtString& latex_text,
+                                  int64_t tsCreation = 0,
+                                  int64_t tsLastSave = 0);
 
 // Append "Created" / "Modified" read-only labels to a dialog content area.
-void append_widget_timestamps(Gtk::Box& vbox, gint64 tsCreation, gint64 tsLastSave, const Glib::ustring& timestampFormat);
+void append_widget_timestamps(Gtk::Box& vbox, int64_t tsCreation, int64_t tsLastSave, const CtString& timestampFormat);
 
 // Opens the CodeBox Handle Dialog
 bool codeboxhandle_dialog(CtMainWin* pCtMainWin,
-                          const Glib::ustring& title,
-                          gint64 tsCreation = 0,
-                          gint64 tsLastSave = 0);
+                          const CtString& title,
+                          int64_t tsCreation = 0,
+                          int64_t tsLastSave = 0);
 
 struct CtCanvasPropsDialogData {
     std::string name;
@@ -262,8 +262,8 @@ struct CtCanvasPropsDialogData {
     double bgOpacity;
     double cornerRadius;
     bool showBorderWhenInactive;
-    gint64 tsCreation{0};
-    gint64 tsLastSave{0};
+    int64_t tsCreation{0};
+    int64_t tsLastSave{0};
 };
 
 bool canvas_properties_dialog(CtMainWin* pCtMainWin,
@@ -273,35 +273,35 @@ struct CtStorageSelectArgs
 {
     CtDocType     ctDocType{CtDocType::None};
     CtDocEncrypt  ctDocEncrypt{CtDocEncrypt::None};
-    Glib::ustring password;
+    CtString password;
     bool          showAutosaveOptions{false};
 };
 
 // Choose the CherryTree data storage type and protection
 bool choose_data_storage_dialog(CtMainWin* pCtMainWin, CtStorageSelectArgs& args);
 
-bool node_prop_dialog(const Glib::ustring &title,
+bool node_prop_dialog(const CtString &title,
                       CtMainWin* pCtMainWin,
                       CtNodeData& nodeData,
-                      const std::set<Glib::ustring>& tags_set);
+                      const std::set<CtString>& tags_set);
 
 CtYesNoCancel exit_save_dialog(CtMainWin& ct_main_win);
 
 bool exec_code_confirm_dialog(CtMainWin& ct_main_win,
                               const std::string& syntax_highl,
-                              const Glib::ustring& code_txt);
+                              const CtString& code_txt);
 
 // Application About Dialog
-void dialog_about(Gtk::Window& parent, Glib::RefPtr<Gdk::Pixbuf> icon);
+void dialog_about(Gtk::Window& parent, CtPixbufPtr icon);
 
 std::string dialog_palette(CtMainWin* pCtMainWin);
-gint64 dialog_selnode(CtMainWin* pCtMainWin, const Glib::ustring& entryStr);
+int64_t dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr);
 
 void summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& summaryInfo);
 
 enum class TableHandleResp { Cancel, Ok, OkFromFile };
 TableHandleResp table_handle_dialog(CtMainWin* pCtMainWin,
-                                    const Glib::ustring& title,
+                                    const CtString& title,
                                     const bool is_insert,
                                     bool& is_light,
                                     bool& is_rich,
@@ -311,7 +311,7 @@ TableHandleResp table_handle_dialog(CtMainWin* pCtMainWin,
                                     size_t numRows = 0,
                                     size_t numCols = 0,
                                     int currentColWidth = 0,
-                                    gint64 tsCreation = 0,
-                                    gint64 tsLastSave = 0);
+                                    int64_t tsCreation = 0,
+                                    int64_t tsLastSave = 0);
 
 } // namespace CtDialogs

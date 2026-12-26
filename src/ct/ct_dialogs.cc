@@ -26,9 +26,9 @@
 #include "ct_main_win.h"
 
 namespace {
-Glib::ustring _get_translator_credits()
+CtString _get_translator_credits()
 {
-    return Glib::ustring{} +
+    return CtString{} +
  _("Arabic")+" (ar) Abdulrahman Karajeh <abdulrahmankarajeh08@gmail.com>"+CtConst::CHAR_NEWLINE+
  _("Armenian")+" (hy) Seda Stamboltsyan <sedastam@yandex.com>"+CtConst::CHAR_NEWLINE+
  _("Bulgarian")+" (bg) Iliya Nikolaev <iliya.nikolaev@gmail.com>"+CtConst::CHAR_NEWLINE+
@@ -66,8 +66,8 @@ Glib::ustring _get_translator_credits()
 
 struct CtStartDialogColumns : public Gtk::TreeModelColumnRecord
 {
-    Gtk::TreeModelColumn<Glib::ustring> name;
-    Gtk::TreeModelColumn<Glib::ustring> path;
+    Gtk::TreeModelColumn<CtString> name;
+    Gtk::TreeModelColumn<CtString> path;
     CtStartDialogColumns()
     {
         add(name);
@@ -132,7 +132,7 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
         for (const fs::path& filepath : recent_docs) {
             Gtk::TreeRow row = *recent_model->append();
             const std::string filepath_str = filepath.string();
-            row[columns.name] = Glib::path_get_basename(filepath_str);
+            row[columns.name] = fs::path_get_basename(filepath_str);
             row[columns.path] = filepath_str;
         }
 
@@ -186,9 +186,9 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
             break;
         case RESPONSE_OPEN_RECENT: {
             if (recent_view.get_selection()) {
-                Gtk::TreeModel::iterator iter = recent_view.get_selection()->get_selected();
+                CtTreeRowIter iter = recent_view.get_selection()->get_selected();
                 if (iter) {
-                    const Glib::ustring path = (*iter)[columns.path];
+                    const CtString path = (*iter)[columns.path];
                     recent_filepath = path.raw();
                     action = CtStartDialogAction::OpenRecent;
                 }
@@ -204,7 +204,7 @@ CtDialogs::CtStartDialogAction CtDialogs::start_dialog(CtMainWin* pCtMainWin,
 void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
 {
     CtTreeStore& ctTreestore = pCtMainWin->get_tree_store();
-    const std::list<gint64>& bookmarks = ctTreestore.bookmarks_get();
+    const std::list<int64_t>& bookmarks = ctTreestore.bookmarks_get();
 
     Gtk::Dialog dialog(_("Handle the Bookmarks List"),
                        *pCtMainWin,
@@ -217,7 +217,7 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     dialog.set_default_size(500, 400);
 
     Glib::RefPtr<CtChooseDialogTreeStore> pModel = CtChooseDialogTreeStore::create();
-    for (const gint64 node_id : bookmarks) {
+    for (const int64_t node_id : bookmarks) {
         CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(node_id);
         const char* node_icon = ctTreestore.get_node_icon(
             ctTreestore.get_store()->iter_depth(ct_tree_iter),
@@ -273,7 +273,7 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     {
         if (key->keyval == GDK_KEY_Delete)
         {
-            Gtk::TreeModel::iterator tree_iter = treeview.get_selection()->get_selected();
+            CtTreeRowIter tree_iter = treeview.get_selection()->get_selected();
             if (tree_iter)
             {
                 pModel->erase(tree_iter);
@@ -293,16 +293,16 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
         {
             return false; // propagate event
         }
-        Gtk::TreeModel::iterator clicked_iter = pModel->get_iter(clicked_path);
-        gint64 node_id = clicked_iter->get_value(pModel->columns.node_id);
-        Gtk::TreeModel::iterator tree_iter = ctTreestore.get_node_from_node_id(node_id);
+        CtTreeRowIter clicked_iter = pModel->get_iter(clicked_path);
+        int64_t node_id = clicked_iter->get_value(pModel->columns.node_id);
+        CtTreeRowIter tree_iter = ctTreestore.get_node_from_node_id(node_id);
         pCtMainWin->get_tree_view().set_cursor_safe(tree_iter);
         return true; // stop event
     });
     button_move_up.signal_clicked().connect([&treeview, &pModel]()
     {
-        Gtk::TreeModel::iterator curr_iter = treeview.get_selection()->get_selected();
-        Gtk::TreeModel::iterator prev_iter = --treeview.get_selection()->get_selected();
+        CtTreeRowIter curr_iter = treeview.get_selection()->get_selected();
+        CtTreeRowIter prev_iter = --treeview.get_selection()->get_selected();
         if (curr_iter && prev_iter)
         {
             pModel->iter_swap(curr_iter, prev_iter);
@@ -310,8 +310,8 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     });
     button_move_down.signal_clicked().connect([&treeview, &pModel]()
     {
-        Gtk::TreeModel::iterator curr_iter = treeview.get_selection()->get_selected();
-        Gtk::TreeModel::iterator next_iter = ++treeview.get_selection()->get_selected();
+        CtTreeRowIter curr_iter = treeview.get_selection()->get_selected();
+        CtTreeRowIter next_iter = ++treeview.get_selection()->get_selected();
         if (curr_iter && next_iter)
         {
             pModel->iter_swap(curr_iter, next_iter);
@@ -319,7 +319,7 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     });
     button_delete.signal_clicked().connect([&treeview, &pModel]()
     {
-        Gtk::TreeModel::iterator tree_iter = treeview.get_selection()->get_selected();
+        CtTreeRowIter tree_iter = treeview.get_selection()->get_selected();
         if (tree_iter)
         {
             pModel->erase(tree_iter);
@@ -327,7 +327,7 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     });
     button_sort_asc.signal_clicked().connect([&pModel]()
     {
-        auto need_swap = [&pModel](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r)
+        auto need_swap = [&pModel](CtTreeRowIter& l, CtTreeRowIter& r)
         {
             int cmp = l->get_value(pModel->columns.desc).compare(r->get_value(pModel->columns.desc));
             return (cmp > 0);
@@ -336,7 +336,7 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
     });
     button_sort_desc.signal_clicked().connect([&pModel]()
     {
-        auto need_swap = [&pModel](Gtk::TreeModel::iterator& l, Gtk::TreeModel::iterator& r)
+        auto need_swap = [&pModel](CtTreeRowIter& l, CtTreeRowIter& r)
         {
             int cmp = l->get_value(pModel->columns.desc).compare(r->get_value(pModel->columns.desc));
             return (cmp < 0);
@@ -348,26 +348,26 @@ void CtDialogs::bookmarks_handle_dialog(CtMainWin* pCtMainWin)
         return;
     }
 
-    std::set<gint64> temp_bookmarks;
-    std::list<gint64> temp_bookmarks_order;
-    pModel->foreach_iter([&temp_bookmarks, &temp_bookmarks_order, &pModel](const Gtk::TreeModel::iterator& iter)
+    std::set<int64_t> temp_bookmarks;
+    std::list<int64_t> temp_bookmarks_order;
+    pModel->foreach_iter([&temp_bookmarks, &temp_bookmarks_order, &pModel](const CtTreeRowIter& iter)
     {
-        gint64 node_id = iter->get_value(pModel->columns.node_id);
+        int64_t node_id = iter->get_value(pModel->columns.node_id);
         temp_bookmarks.insert(node_id);
         temp_bookmarks_order.push_back(node_id);
         return false; /* to continue */
     });
 
-    std::list<gint64> removed_bookmarks;
-    for (const gint64& node_id : bookmarks) {
+    std::list<int64_t> removed_bookmarks;
+    for (const int64_t& node_id : bookmarks) {
         if (0 == temp_bookmarks.count(node_id)) {
             removed_bookmarks.push_back(node_id);
         }
     }
 
     ctTreestore.bookmarks_set(temp_bookmarks_order);
-    gint64 curr_node_id = pCtMainWin->curr_tree_iter().get_node_id();
-    for (gint64& node_id: removed_bookmarks) {
+    int64_t curr_node_id = pCtMainWin->curr_tree_iter().get_node_id();
+    for (int64_t& node_id: removed_bookmarks) {
         CtTreeIter ct_tree_iter = ctTreestore.get_node_from_node_id(node_id);
         if (ct_tree_iter) {
             ctTreestore.update_node_aux_icon(ct_tree_iter);
@@ -399,12 +399,12 @@ bool CtDialogs::choose_data_storage_dialog(CtMainWin* pCtMainWin, CtStorageSelec
     dialog.set_default_size(350, -1);
     dialog.set_position(Gtk::WIN_POS_CENTER_ON_PARENT);
 
-    Gtk::RadioButton radiobutton_sqlite_not_protected(Glib::ustring{_("Single SQLite File")} + " (.ctbx)");
+    Gtk::RadioButton radiobutton_sqlite_not_protected(CtString{_("Single SQLite File")} + " (.ctbx)");
     Gtk::RadioButton::Group rbGroup = radiobutton_sqlite_not_protected.get_group();
-    Gtk::RadioButton radiobutton_sqlite_pass_protected(rbGroup, Glib::ustring{_("Single SQLite File, 7-zip Encrypted and Password Protected")} + " (.ctxx)");
-    Gtk::RadioButton radiobutton_xml_not_protected(rbGroup, Glib::ustring{_("Single XML File")}  + " (.ctdx)");
-    Gtk::RadioButton radiobutton_xml_pass_protected(rbGroup, Glib::ustring{_("Single XML File, 7-zip Encrypted and Password Protected")} + " (.ctzx)");
-    Gtk::RadioButton radiobutton_multifile(rbGroup, Glib::ustring{_("Multiple Files in Hierarchical Folder Structure")});
+    Gtk::RadioButton radiobutton_sqlite_pass_protected(rbGroup, CtString{_("Single SQLite File, 7-zip Encrypted and Password Protected")} + " (.ctxx)");
+    Gtk::RadioButton radiobutton_xml_not_protected(rbGroup, CtString{_("Single XML File")}  + " (.ctdx)");
+    Gtk::RadioButton radiobutton_xml_pass_protected(rbGroup, CtString{_("Single XML File, 7-zip Encrypted and Password Protected")} + " (.ctzx)");
+    Gtk::RadioButton radiobutton_multifile(rbGroup, CtString{_("Multiple Files in Hierarchical Folder Structure")});
 
     Gtk::Image* image_sqlite_not_protected = pCtMainWin->new_managed_image_from_stock("ct_db", Gtk::ICON_SIZE_MENU);
     Gtk::Image* image_sqlite_pass_protected = pCtMainWin->new_managed_image_from_stock("ct_7zip", Gtk::ICON_SIZE_MENU);
@@ -429,7 +429,7 @@ bool CtDialogs::choose_data_storage_dialog(CtMainWin* pCtMainWin, CtStorageSelec
     grid_type->attach(radiobutton_xml_pass_protected,       1, 3, 1, 1);
     grid_type->attach(radiobutton_multifile,                1, 4, 1, 1);
 
-    Gtk::Frame type_frame(Glib::ustring("<b>")+_("Storage Type")+"</b>");
+    Gtk::Frame type_frame(CtString("<b>")+_("Storage Type")+"</b>");
     dynamic_cast<Gtk::Label*>(type_frame.get_label_widget())->set_use_markup(true);
     type_frame.set_shadow_type(Gtk::SHADOW_NONE);
     type_frame.add(*grid_type);
@@ -446,7 +446,7 @@ bool CtDialogs::choose_data_storage_dialog(CtMainWin* pCtMainWin, CtStorageSelec
     vbox_passw.pack_start(entry_passw_2);
     vbox_passw.pack_start(label_passwd);
 
-    Gtk::Frame passw_frame(Glib::ustring("<b>")+_("Enter the New Password Twice")+"</b>");
+    Gtk::Frame passw_frame(CtString("<b>")+_("Enter the New Password Twice")+"</b>");
     dynamic_cast<Gtk::Label*>(passw_frame.get_label_widget())->set_use_markup(true);
     passw_frame.set_shadow_type(Gtk::SHADOW_NONE);
     passw_frame.add(vbox_passw);
@@ -592,7 +592,7 @@ CtYesNoCancel CtDialogs::exit_save_dialog(CtMainWin& ct_main_win)
     dialog.set_position(Gtk::WindowPosition::WIN_POS_CENTER_ON_PARENT);
     Gtk::Image image;
     image.set_from_icon_name("ct_warning", Gtk::ICON_SIZE_DIALOG);
-    Gtk::Label label(Glib::ustring("<b>")+_("The Current Document was Updated.")+"</b>\n\n<b>"+_("Do you want to Save the Changes?")+"</b>");
+    Gtk::Label label(CtString("<b>")+_("The Current Document was Updated.")+"</b>\n\n<b>"+_("Do you want to Save the Changes?")+"</b>");
     label.set_use_markup(true);
     Gtk::Box hbox{Gtk::ORIENTATION_HORIZONTAL, 5/*spacing*/};
     hbox.pack_start(image);
@@ -628,7 +628,7 @@ CtYesNoCancel CtDialogs::exit_save_dialog(CtMainWin& ct_main_win)
 
 bool CtDialogs::exec_code_confirm_dialog(CtMainWin& ct_main_win,
                                          const std::string& syntax_highl,
-                                         const Glib::ustring& code_txt)
+                                         const CtString& code_txt)
 {
 #if GTK_MAJOR_VERSION >= 4
     (void)ct_main_win; (void)syntax_highl; (void)code_txt;
@@ -646,7 +646,7 @@ Gtk::Button* pButtonCancel = CtMiscUtil::dialog_add_button(&dialog, _("Cancel"),
     Gtk::Image image;
     image.set_from_icon_name(ct_main_win.get_code_icon_name(syntax_highl), Gtk::ICON_SIZE_DIALOG);
     image.set_tooltip_text(syntax_highl);
-    Gtk::Label label{Glib::ustring{"<b>"}+_("Do you want to Execute the Code?")+"</b>"};
+    Gtk::Label label{CtString{"<b>"}+_("Do you want to Execute the Code?")+"</b>"};
     label.set_use_markup(true);
     Gtk::Label label_separator{" "};
     Gtk::Box hbox{Gtk::ORIENTATION_HORIZONTAL, 5/*spacing*/};
@@ -654,10 +654,10 @@ Gtk::Button* pButtonCancel = CtMiscUtil::dialog_add_button(&dialog, _("Cancel"),
     hbox.pack_start(label);
     Gtk::Label code_preview;
     if (code_txt.size() < 200) {
-        code_preview.set_markup(Glib::ustring{"<tt>"} + code_txt + "</tt>");
+        code_preview.set_markup(CtString{"<tt>"} + code_txt + "</tt>");
     }
     else {
-        code_preview.set_markup(Glib::ustring{"<tt>"} + code_txt.substr(0, 200) + " ...</tt>");
+        code_preview.set_markup(CtString{"<tt>"} + code_txt.substr(0, 200) + " ...</tt>");
     }
     Gtk::CheckButton checkbutton_code_exec_confirm{_("Ask Confirmation Before Executing the Code")};
     checkbutton_code_exec_confirm.set_active(ct_main_win.get_ct_config()->codeExecConfirm);
@@ -717,14 +717,14 @@ static const char* const ABOUT_COPYRIGHT{
     "DocModel: Copyright © 2026\n"
     "Martin Tosas <https://github.com/martinakos>"
 };
-static const std::vector<Glib::ustring> ABOUT_AUTHORS{
+static const std::vector<CtString> ABOUT_AUTHORS{
     "Giuseppe Penone <giuspen@gmail.com> (CherryTree)",
     "Evgenii Gurianov <https://github.com/txe> (CherryTree)",
     "Martin Tosas <https://github.com/martinakos> (DocModel)"
 };
-static Glib::ustring _get_about_comments()
+static CtString _get_about_comments()
 {
-    return Glib::ustring{_("A Hierarchical Note Taking Application, featuring Rich Text and Syntax Highlighting")} +
+    return CtString{_("A Hierarchical Note Taking Application, featuring Rich Text and Syntax Highlighting")} +
            "\n\n" + _("A Fork of CherryTree") + ": https://www.giuspen.net/cherrytree/";
 }
 
@@ -732,7 +732,7 @@ static Glib::ustring _get_about_comments()
 #if GTK_MAJOR_VERSION >= 4
 void CtDialogs::dialog_about(Gtk::Window& parent, Glib::RefPtr<Gtk::IconPaintable> icon)
 #else
-void CtDialogs::dialog_about(Gtk::Window& parent, Glib::RefPtr<Gdk::Pixbuf> icon)
+void CtDialogs::dialog_about(Gtk::Window& parent, CtPixbufPtr icon)
 #endif
 {
     #if GTK_MAJOR_VERSION >= 4
@@ -764,9 +764,9 @@ MA 02110-1301, USA.
     dialog->set_artists({"Ugo Yak <https://www.instagram.com/ugoyak.art/>", "SVG Repo <https://www.svgrepo.com/>", "OCAL <http://www.openclipart.org/>", "Zeltak <zeltak@gmail.com>", "Angelo Penone <angelo.penone@gmail.com>"});
     dialog->set_translator_credits(_get_translator_credits());
     dialog->set_logo(icon);
-    dialog->set_title(Glib::ustring{_("About CherryTree")} + " DocModel");
+    dialog->set_title(CtString{_("About CherryTree")} + " DocModel");
 
-    dialog->signal_activate_link().connect([](const Glib::ustring& link){
+    dialog->signal_activate_link().connect([](const CtString& link){
        fs::open_weblink(link);
        return true;
     }, false);
@@ -815,9 +815,9 @@ MA 02110-1301, USA.
     dialog.set_artists({"Ugo Yak <https://www.instagram.com/ugoyak.art/>", "SVG Repo <https://www.svgrepo.com/>", "OCAL <http://www.openclipart.org/>", "Zeltak <zeltak@gmail.com>", "Angelo Penone <angelo.penone@gmail.com>"});
     dialog.set_translator_credits(_get_translator_credits());
     dialog.set_logo(icon);
-    dialog.set_title(Glib::ustring{_("About CherryTree")} + " DocModel");
+    dialog.set_title(CtString{_("About CherryTree")} + " DocModel");
 
-    dialog.signal_activate_link().connect([](const Glib::ustring& link){
+    dialog.signal_activate_link().connect([](const CtString& link){
        fs::open_weblink(link);
        return true;
     }, false);
@@ -850,54 +850,54 @@ void CtDialogs::summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& 
     grid.set_column_spacing(8);
     grid.set_row_homogeneous(true);
     Gtk::Label label_rt_key;
-    label_rt_key.set_markup(Glib::ustring{"<b>"} + _("Number of Rich Text Nodes") + "</b>");
+    label_rt_key.set_markup(CtString{"<b>"} + _("Number of Rich Text Nodes") + "</b>");
     grid.attach(label_rt_key, 0, 0, 1, 1);
     Gtk::Label label_rt_val{std::to_string(summaryInfo.nodes_rich_text_num)};
     grid.attach(label_rt_val, 1, 0, 1, 1);
     Gtk::Label label_pt_key;
-    label_pt_key.set_markup(Glib::ustring{"<b>"} + _("Number of Plain Text Nodes") + "</b>");
+    label_pt_key.set_markup(CtString{"<b>"} + _("Number of Plain Text Nodes") + "</b>");
     grid.attach(label_pt_key, 0, 1, 1, 1);
     Gtk::Label label_pt_val{std::to_string(summaryInfo.nodes_plain_text_num)};
     grid.attach(label_pt_val, 1, 1, 1, 1);
     Gtk::Label label_co_key;
-    label_co_key.set_markup(Glib::ustring{"<b>"} + _("Number of Code Nodes") + "</b>");
+    label_co_key.set_markup(CtString{"<b>"} + _("Number of Code Nodes") + "</b>");
     grid.attach(label_co_key, 0, 2, 1, 1);
     Gtk::Label label_co_val{std::to_string(summaryInfo.nodes_code_num)};
     grid.attach(label_co_val, 1, 2, 1, 1);
     Gtk::Label label_im_key;
-    label_im_key.set_markup(Glib::ustring{"<b>"} + _("Number of Images") + "</b>");
+    label_im_key.set_markup(CtString{"<b>"} + _("Number of Images") + "</b>");
     grid.attach(label_im_key, 0, 3, 1, 1);
     Gtk::Label label_im_val{std::to_string(summaryInfo.images_num)};
     grid.attach(label_im_val, 1, 3, 1, 1);
     Gtk::Label label_lx_key;
-    label_lx_key.set_markup(Glib::ustring{"<b>"} + _("Number of LatexBoxes") + "</b>");
+    label_lx_key.set_markup(CtString{"<b>"} + _("Number of LatexBoxes") + "</b>");
     grid.attach(label_lx_key, 0, 4, 1, 1);
     Gtk::Label label_lx_val{std::to_string(summaryInfo.latexes_num)};
     grid.attach(label_lx_val, 1, 4, 1, 1);
     Gtk::Label label_ef_key;
-    label_ef_key.set_markup(Glib::ustring{"<b>"} + _("Number of Embedded Files") + "</b>");
+    label_ef_key.set_markup(CtString{"<b>"} + _("Number of Embedded Files") + "</b>");
     grid.attach(label_ef_key, 0, 5, 1, 1);
     Gtk::Label label_ef_val{std::to_string(summaryInfo.embfile_num)};
     grid.attach(label_ef_val, 1, 5, 1, 1);
     Gtk::Label label_ta_key;
-    label_ta_key.set_markup(Glib::ustring{"<b>"} + _("Number of Tables") + "</b>");
+    label_ta_key.set_markup(CtString{"<b>"} + _("Number of Tables") + "</b>");
     grid.attach(label_ta_key, 0, 6, 1, 1);
-    Gtk::Label label_ta_val{fmt::format("{} + {}", summaryInfo.heavytables_num, summaryInfo.lighttables_num)};
+    Gtk::Label label_ta_val{ct_format("{} + {}", summaryInfo.heavytables_num, summaryInfo.lighttables_num)};
     grid.attach(label_ta_val, 1, 6, 1, 1);
     Gtk::Label label_cb_key;
-    label_cb_key.set_markup(Glib::ustring{"<b>"} + _("Number of CodeBoxes") + "</b>");
+    label_cb_key.set_markup(CtString{"<b>"} + _("Number of CodeBoxes") + "</b>");
     grid.attach(label_cb_key, 0, 7, 1, 1);
     Gtk::Label label_cb_val{std::to_string(summaryInfo.codeboxes_num)};
     grid.attach(label_cb_val, 1, 7, 1, 1);
     Gtk::Label label_an_key;
-    label_an_key.set_markup(Glib::ustring{"<b>"} + _("Number of Anchors") + "</b>");
+    label_an_key.set_markup(CtString{"<b>"} + _("Number of Anchors") + "</b>");
     grid.attach(label_an_key, 0, 8, 1, 1);
     Gtk::Label label_an_val{std::to_string(summaryInfo.anchors_num)};
     grid.attach(label_an_val, 1, 8, 1, 1);
     Gtk::Label label_shared_key;
-    label_shared_key.set_markup(Glib::ustring{"<b>"} + _("Number of Shared Nodes / Groups") + "</b>");
+    label_shared_key.set_markup(CtString{"<b>"} + _("Number of Shared Nodes / Groups") + "</b>");
     grid.attach(label_shared_key, 0, 9, 1, 1);
-    Gtk::Label label_shared_val{fmt::format("{} / {}", summaryInfo.nodes_shared_tot, summaryInfo.nodes_shared_groups)};
+    Gtk::Label label_shared_val{ct_format("{} / {}", summaryInfo.nodes_shared_tot, summaryInfo.nodes_shared_groups)};
     grid.attach(label_shared_val, 1, 9, 1, 1);
     Gtk::Box* pContentArea = dialog.get_content_area();
     pContentArea->pack_start(grid);

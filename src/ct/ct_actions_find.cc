@@ -66,11 +66,11 @@ void CtActions::find_replace_in_selected_node()
         _s_state.latest_node_offset_node_id = -1;
         _s_state.find_iter_anchlist_size = 0u;
         text_view_n_buffer_codebox_proof proof = _get_text_view_n_buffer_codebox_proof();
-        Glib::ustring entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
+        CtString entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
         if (entry_predefined_text.length()) {
             _s_options.str_find = entry_predefined_text;
         }
-        Glib::ustring title = _s_state.replace_active ? _("Replace in Current Node") : _("Search in Current Node");
+        CtString title = _s_state.replace_active ? _("Replace in Current Node") : _("Search in Current Node");
         CtDialogs::dialog_search(_pCtMainWin, title, _s_options, _s_state, false/*multiple_nodes*/);
     }
     else {
@@ -102,7 +102,7 @@ void CtActions::find_in_selected_node_ok_clicked()
     }
     CtTreeIter::clear_hit_exclusion_from_search();
 
-    Glib::RefPtr<Gtk::TextBuffer> curr_buffer = _pCtMainWin->get_text_view().get_buffer();
+    CtTextBufferPtr curr_buffer = _pCtMainWin->get_text_view().get_buffer();
 
     while (_parse_node_content_iter(_pCtMainWin->curr_tree_iter(),
                                     curr_buffer,
@@ -156,7 +156,7 @@ void CtActions::find_replace_in_multiple_nodes()
         _s_state.find_iter_anchlist_size = 0u;
         if (_s_state.find_iterated_last_name_n_tags_id > 0) {
             _s_state.find_iterated_last_name_n_tags_id = 0;
-            spdlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
+            ctlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
         }
         if (_s_state.find_iterated_last_drawing_canvases_id > 0) {
             _s_state.find_iterated_last_drawing_canvases_id = 0;
@@ -165,11 +165,11 @@ void CtActions::find_replace_in_multiple_nodes()
             _s_state.find_iterated_last_text_in_images_id = 0;
         }
         text_view_n_buffer_codebox_proof proof = _get_text_view_n_buffer_codebox_proof();
-        Glib::ustring entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
+        CtString entry_predefined_text = CtTextIterUtil::get_selected_text(proof.text_view->get_buffer());
         if (not entry_predefined_text.empty()) {
             _s_options.str_find = entry_predefined_text;
         }
-        Glib::ustring title = _s_state.replace_active ? _("Replace in Multiple Nodes") : _("Search in Multiple Nodes");
+        CtString title = _s_state.replace_active ? _("Replace in Multiple Nodes") : _("Search in Multiple Nodes");
         CtDialogs::dialog_search(_pCtMainWin, title, _s_options, _s_state, true/*multiple_nodes*/);
     }
     else {
@@ -185,7 +185,7 @@ void CtActions::find_in_multiple_nodes_ok_clicked()
     CtStatusBar& ctStatusBar = _pCtMainWin->get_status_bar();
     CtTreeStore& ctTreeStore = _pCtMainWin->get_tree_store();
 
-    Gtk::TreeModel::iterator node_iter;
+    CtTreeRowIter node_iter;
     bool forward = _s_options.direction_fw;
     if (_s_state.from_find_back) {
         forward = not forward;
@@ -226,7 +226,7 @@ void CtActions::find_in_multiple_nodes_ok_clicked()
         _s_state.all_matches_first_in_node = true;
         CtTreeIter ct_node_iter = ctTreeStore.to_ct_tree_iter(node_iter);
         if (_s_options.node_content) {
-            Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ct_node_iter.get_node_text_buffer();
+            CtTextBufferPtr pTextBuffer = ct_node_iter.get_node_text_buffer();
             if (not pTextBuffer) {
                 CtDialogs::error_dialog(str::format(_("Failed to retrieve the content of the node '%s'"), ct_node_iter.get_node_name().raw()), *_pCtMainWin);
                 break;
@@ -244,7 +244,7 @@ void CtActions::find_in_multiple_nodes_ok_clicked()
         ++_s_state.processed_nodes;
         if (_s_state.matches_num > 0 and not all_matches) break;
         if (_s_options.only_sel_n_subnodes and not _s_state.from_find_iterated) break;
-        Gtk::TreeModel::iterator last_top_node_iter = node_iter; // we need this if we start from a node that is not in top level
+        CtTreeRowIter last_top_node_iter = node_iter; // we need this if we start from a node that is not in top level
         if (forward) { ++node_iter; }
         else         { --node_iter; }
         if (not node_iter and _s_options.only_sel_n_subnodes) break;
@@ -265,7 +265,7 @@ void CtActions::find_in_multiple_nodes_ok_clicked()
         }
     }
     std::time_t search_end_time = std::time(nullptr);
-    spdlog::debug("Search took {} sec", search_end_time - search_start_time);
+    ctlog::debug("Search took {} sec", search_end_time - search_start_time);
 
     _pCtMainWin->user_active() = user_active_restore;
     if (0 == _s_state.matches_num) {
@@ -300,15 +300,15 @@ void CtActions::find_again_iter(const bool fromIterativeDialog)
         if (_s_state.from_find_back == _s_options.direction_fw) {
             if (_s_state.find_iter_anchlist_idx >= 1u) {
                 --_s_state.find_iter_anchlist_idx;
-                spdlog::debug("{}-- {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
+                ctlog::debug("{}-- {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
             }
             else {
-                spdlog::debug("{} LOLIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
+                ctlog::debug("{} LOLIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
                 _s_state.find_iter_anchlist_size = 0u;
-                Glib::RefPtr<Gtk::TextBuffer> text_buffer = _pCtMainWin->get_text_view().get_buffer();
-                Gtk::TextIter min_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first);
+                CtTextBufferPtr text_buffer = _pCtMainWin->get_text_view().get_buffer();
+                CtTextIter min_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first);
                 if (not min_iter.backward_char()) {
-                    spdlog::debug("?? {} obj at offs 0", __FUNCTION__);
+                    ctlog::debug("?? {} obj at offs 0", __FUNCTION__);
                     _s_state.find_back_exclude_obj_offs_zero = true;
                 }
                 else {
@@ -319,13 +319,13 @@ void CtActions::find_again_iter(const bool fromIterativeDialog)
         else {
             if (_s_state.find_iter_anchlist_idx < (_s_state.find_iter_anchlist_size - 1u)) {
                 ++_s_state.find_iter_anchlist_idx;
-                spdlog::debug("{}++ {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
+                ctlog::debug("{}++ {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
             }
             else {
-                spdlog::debug("{} HILIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
+                ctlog::debug("{} HILIM {}/{}", __FUNCTION__, _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
                 _s_state.find_iter_anchlist_size = 0u;
-                Glib::RefPtr<Gtk::TextBuffer> text_buffer = _pCtMainWin->get_text_view().get_buffer();
-                Gtk::TextIter max_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.second);
+                CtTextBufferPtr text_buffer = _pCtMainWin->get_text_view().get_buffer();
+                CtTextIter max_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.second);
                 text_buffer->place_cursor(max_iter);
             }
         }
@@ -392,7 +392,7 @@ CtMatchType CtActions::_parse_given_node_content(CtTreeIter node_iter,
                                                  bool all_matches,
                                                  CtMatchType thisNodeLastMatchType)
 {
-    const gint64 argNodeId = node_iter.get_node_id();
+    const int64_t argNodeId = node_iter.get_node_id();
     std::optional<bool> optFirstNode;
     if (not _s_state.first_useful_node) {
         // first_fromsel plus first_node not already parsed
@@ -433,15 +433,15 @@ CtMatchType CtActions::_parse_given_node_content(CtTreeIter node_iter,
                     _s_state.find_iterated_last_name_n_tags_id != argNodeId)
                 {
                     _s_state.find_iterated_last_name_n_tags_id = argNodeId;
-                    //spdlog::debug("{} find_iterated_last_name_n_tags_id {}", __FUNCTION__, _s_state.find_iterated_last_name_n_tags_id);
+                    //ctlog::debug("{} find_iterated_last_name_n_tags_id {}", __FUNCTION__, _s_state.find_iterated_last_name_n_tags_id);
                     return CtMatchType::NameNTags;
                 }
-                spdlog::debug("skipped name_n_tags {}", argNodeId);
+                ctlog::debug("skipped name_n_tags {}", argNodeId);
             }
         }
         if (_s_state.find_iterated_last_name_n_tags_id > 0) {
             _s_state.find_iterated_last_name_n_tags_id = 0;
-            //spdlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
+            //ctlog::debug("{} find_iterated_last_name_n_tags_id 0", __FUNCTION__);
         }
         if (_s_options.drawing_canvases and
             (not all_matches or CtMatchType::DrawingCanvases != thisNodeLastMatchType))
@@ -479,12 +479,12 @@ CtMatchType CtActions::_parse_given_node_content(CtTreeIter node_iter,
     if (not node_iter.get_node_children_are_excluded_from_search() or _s_options.override_exclusions) {
         // check for children
         if (not node_iter->children().empty()) {
-            Gtk::TreeModel::iterator child_iter = forward ? node_iter->children().begin() : --node_iter->children().end();
+            CtTreeRowIter child_iter = forward ? node_iter->children().begin() : --node_iter->children().end();
             while (child_iter and not _pCtMainWin->get_status_bar().is_progress_stop()) {
                 _s_state.all_matches_first_in_node = true;
                 CtTreeIter ct_node_iter = ctTreeStore.to_ct_tree_iter(child_iter);
                 if (_s_options.node_content) {
-                    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ct_node_iter.get_node_text_buffer();
+                    CtTextBufferPtr pTextBuffer = ct_node_iter.get_node_text_buffer();
                     if (not pTextBuffer) {
                         CtDialogs::error_dialog(str::format(_("Failed to retrieve the content of the node '%s'"), ct_node_iter.get_node_name().raw()), *_pCtMainWin);
                         break;
@@ -521,11 +521,11 @@ bool CtActions::_parse_node_name_n_tags_iter(CtTreeIter& node_iter,
         return false;
     }
 
-    Glib::ustring node_name = node_iter.get_node_name();
+    CtString node_name = node_iter.get_node_name();
     if (_s_options.accent_insensitive) {
         node_name = str::diacritical_to_ascii(node_name);
     }
-    Glib::ustring text_tags = node_iter.get_node_tags();
+    CtString text_tags = node_iter.get_node_tags();
     Glib::MatchInfo match_info;
     if (text_tags.empty()) {
         (void)re_pattern->match(node_name, match_info);
@@ -539,16 +539,16 @@ bool CtActions::_parse_node_name_n_tags_iter(CtTreeIter& node_iter,
 
     if (match_info.matches()) {
         if (all_matches) {
-            gint64 node_id = node_iter.get_node_id();
-            Glib::ustring node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/);
-            const Glib::ustring line_content = CtTextIterUtil::get_first_line_content(node_iter.get_node_text_buffer());
+            int64_t node_id = node_iter.get_node_id();
+            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/);
+            const CtString line_content = CtTextIterUtil::get_first_line_content(node_iter.get_node_text_buffer());
             _s_state.match_store->add_row(node_id,
                                           text_tags.empty() ? node_name : node_name + "\n [" +  _("Tags") + _(": ") + text_tags + "]",
                                           str::xml_escape(node_hier_name),
                                           0, 0, 0/*line_num*/, line_content, CtAnchWidgType::None, 0, 0, 0);
         }
         if (_s_state.replace_active and not node_iter.get_node_read_only()) {
-            Glib::ustring replacer_text = _s_options.str_replace;
+            CtString replacer_text = _s_options.str_replace;
             node_name = re_pattern->replace(node_name.c_str(), -1, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
             node_iter.set_node_name(node_name);
             node_iter.pending_edit_db_node_prop();
@@ -577,19 +577,19 @@ bool CtActions::_parse_node_drawing_canvases_iter(CtTreeIter& node_iter,
 
     bool found = false;
     for (const auto& canvas : canvases) {
-        Glib::ustring canvas_name{canvas.name};
+        CtString canvas_name{canvas.name};
         if (_s_options.accent_insensitive) {
             canvas_name = str::diacritical_to_ascii(canvas_name);
         }
         Glib::MatchInfo match_info;
         bool name_matches = not canvas_name.empty() and re_pattern->match(canvas_name, match_info);
 
-        std::vector<Glib::ustring> matching_texts;
+        std::vector<CtString> matching_texts;
         for (const auto& stroke : canvas.strokes) {
             if (stroke.type != CtDrawingElementType::Text or stroke.textContent.empty()) {
                 continue;
             }
-            Glib::ustring text{stroke.textContent};
+            CtString text{stroke.textContent};
             if (_s_options.accent_insensitive) {
                 text = str::diacritical_to_ascii(text);
             }
@@ -605,9 +605,9 @@ bool CtActions::_parse_node_drawing_canvases_iter(CtTreeIter& node_iter,
         found = true;
 
         if (all_matches) {
-            gint64 node_id = node_iter.get_node_id();
-            Glib::ustring node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
-            Glib::ustring display_name = Glib::ustring("[") + _("Canvas") + ": " + canvas.name.c_str() + "]";
+            int64_t node_id = node_iter.get_node_id();
+            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
+            CtString display_name = CtString("[") + _("Canvas") + ": " + canvas.name.c_str() + "]";
             if (not matching_texts.empty()) {
                 for (const auto& txt : matching_texts) {
                     _s_state.match_store->add_row(node_id,
@@ -648,7 +648,7 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
         if (pWidget->get_type() != CtAnchWidgType::ImagePng) continue;
         auto* pImagePng = dynamic_cast<CtImagePng*>(pWidget);
         if (not pImagePng) continue;
-        Glib::ustring ocrText = pImagePng->get_ocr_text();
+        CtString ocrText = pImagePng->get_ocr_text();
         if (ocrText.empty()) continue;
         if (_s_options.accent_insensitive) {
             ocrText = str::diacritical_to_ascii(ocrText);
@@ -657,10 +657,10 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
         if (not re_pattern->match(ocrText, match_info)) continue;
         found = true;
         if (all_matches) {
-            gint64 node_id = node_iter.get_node_id();
-            Glib::ustring node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
-            Glib::ustring node_name = node_iter.get_node_name();
-            const Glib::ustring& fullOcrText = pImagePng->get_ocr_text();
+            int64_t node_id = node_iter.get_node_id();
+            CtString node_hier_name = CtMiscUtil::get_node_hierarchical_name(node_iter, "  /  ", false, true);
+            CtString node_name = node_iter.get_node_name();
+            const CtString& fullOcrText = pImagePng->get_ocr_text();
             do {
                 int match_start_byte{0}, match_end_byte{0};
                 match_info.fetch_pos(0, match_start_byte, match_end_byte);
@@ -669,7 +669,7 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
                 const int ctx = 20;
                 int snipStart = std::max(0, match_start - ctx);
                 int snipEnd = std::min(static_cast<int>(fullOcrText.size()), match_end + ctx);
-                Glib::ustring snippet;
+                CtString snippet;
                 if (snipStart > 0) snippet += "...";
                 snippet += fullOcrText.substr(snipStart, snipEnd - snipStart);
                 if (snipEnd < static_cast<int>(fullOcrText.size())) snippet += "...";
@@ -677,7 +677,7 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
                                               node_name,
                                               str::xml_escape(node_hier_name),
                                               pWidget->getOffset(), pWidget->getOffset() + 1, 0,
-                                              Glib::ustring{"[Image OCR] "} + snippet,
+                                              CtString{"[Image OCR] "} + snippet,
                                               CtAnchWidgType::ImagePng, 0, match_start, match_end);
             } while (match_info.next());
         }
@@ -696,7 +696,7 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
         _pCtMainWin->get_text_view().mm().grab_focus();
         if (pMatchedImage) {
             auto pTextBuffer = _pCtMainWin->get_text_view().get_buffer();
-            Gtk::TextIter anchorIt = pTextBuffer->get_iter_at_offset(matchedOffset);
+            CtTextIter anchorIt = pTextBuffer->get_iter_at_offset(matchedOffset);
             const int highlightY = pMatchedImage->get_highlight_display_y();
             Gdk::Rectangle iterRect;
             _pCtMainWin->get_text_view().mm().get_iter_location(anchorIt, iterRect);
@@ -713,7 +713,7 @@ bool CtActions::_parse_node_image_ocr_text_iter(CtTreeIter& node_iter,
 
 // Returns True if pattern was found, False otherwise
 bool CtActions::_parse_node_content_iter(const CtTreeIter& tree_iter,
-                                         Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+                                         CtTextBufferPtr text_buffer,
                                          Glib::RefPtr<Glib::Regex> re_pattern,
                                          bool forward,
                                          bool first_fromsel,
@@ -724,7 +724,7 @@ bool CtActions::_parse_node_content_iter(const CtTreeIter& tree_iter,
         return false;
     }
 
-    Gtk::TextIter start_iter;
+    CtTextIter start_iter;
     if ((first_fromsel and first_node) or (all_matches and not _s_state.all_matches_first_in_node)) {
         start_iter = _get_inner_start_iter(text_buffer, forward, all_matches);
     }
@@ -740,11 +740,11 @@ bool CtActions::_parse_node_content_iter(const CtTreeIter& tree_iter,
 }
 
 // Get start_iter when not at beginning or end
-Gtk::TextIter CtActions::_get_inner_start_iter(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+CtTextIter CtActions::_get_inner_start_iter(CtTextBufferPtr text_buffer,
                                                const bool forward,
                                                const bool all_matches)
 {
-    Gtk::TextIter min_iter, max_iter;
+    CtTextIter min_iter, max_iter;
     if (all_matches and _s_state.latest_match_offsets.first >= 0 and _s_state.latest_match_offsets.second >= 0) {
         min_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first);
         max_iter = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.second);
@@ -756,7 +756,7 @@ Gtk::TextIter CtActions::_get_inner_start_iter(Glib::RefPtr<Gtk::TextBuffer> tex
         min_iter = text_buffer->get_iter_at_mark(text_buffer->get_insert());
         max_iter = min_iter;
     }
-    Gtk::TextIter start_iter;
+    CtTextIter start_iter;
     if (not _s_state.replace_active or _s_state.replace_subsequent) {
         // it's a find or subsequent replace, so we want, given a selected word, to find for the subsequent one
         if (forward)    start_iter = max_iter;
@@ -767,19 +767,19 @@ Gtk::TextIter CtActions::_get_inner_start_iter(Glib::RefPtr<Gtk::TextBuffer> tex
         if (forward)    start_iter = min_iter;
         else            start_iter = max_iter;
     }
-    //spdlog::debug("fw={} m={} M={} -> s={}", forward, min_iter.get_offset(), max_iter.get_offset(), start_iter.get_offset());
+    //ctlog::debug("fw={} m={} M={} -> s={}", forward, min_iter.get_offset(), max_iter.get_offset(), start_iter.get_offset());
     return start_iter;
 }
 
 //"""Returns True if the given node_iter is within the Time Filter"""
 bool CtActions::_is_node_within_time_filter(const CtTreeIter& node_iter)
 {
-    gint64 ts_cre = node_iter.get_node_creating_time();
+    int64_t ts_cre = node_iter.get_node_creating_time();
     if (_s_options.ts_cre_after.on and ts_cre < _s_options.ts_cre_after.time)
         return false;
     if (_s_options.ts_cre_before.on and ts_cre > _s_options.ts_cre_before.time)
         return false;
-    gint64 ts_mod = node_iter.get_node_modification_time();
+    int64_t ts_mod = node_iter.get_node_modification_time();
     if (_s_options.ts_mod_after.on and ts_mod < _s_options.ts_mod_after.time)
         return false;
     if (_s_options.ts_mod_before.on and ts_mod > _s_options.ts_mod_before.time)
@@ -787,20 +787,20 @@ bool CtActions::_is_node_within_time_filter(const CtTreeIter& node_iter)
     return true;
 }
 
-Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(Glib::ustring pattern)
+Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(CtString pattern)
 {
     if (_s_options.accent_insensitive) {
         pattern = str::diacritical_to_ascii(pattern);
     }
     bool temp_reg_exp{false};
     if (not _s_options.reg_exp and 0 != *_s_options.pMultipleWordsSearchType) {
-        const std::vector<Glib::ustring> splitted = str::split(pattern, " ", true/*compress*/);
+        const std::vector<CtString> splitted = str::split(pattern, " ", true/*compress*/);
         if (splitted.size() > 1u) {
             temp_reg_exp = true;
             pattern.clear();
             if (1 == *_s_options.pMultipleWordsSearchType) {
                 // 1 = disregard order = AND -> (?=.*Word1)(?=.*Word2).*
-                for (const Glib::ustring& element : splitted) {
+                for (const CtString& element : splitted) {
                     pattern += "(?=.*" + Glib::Regex::escape_string(element) + ")";
                 }
                 pattern += ".*";
@@ -809,14 +809,14 @@ Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(Glib::ustring pattern)
                 // 2 = match any = OR -> .*(Word1|Word2).*
                 pattern += ".*(";
                 bool first_loop{true};
-                for (const Glib::ustring& element : splitted) {
+                for (const CtString& element : splitted) {
                     if (first_loop) { first_loop = false; }
                     else { pattern += "|"; }
                     pattern += Glib::Regex::escape_string(element);
                 }
                 pattern += ").*";
             }
-            spdlog::debug("auto reg_exp {}", pattern.c_str());
+            ctlog::debug("auto reg_exp {}", pattern.c_str());
         }
     }
     if (not _s_options.reg_exp and not temp_reg_exp) { // NOT REGULAR EXPRESSION
@@ -828,9 +828,9 @@ Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(Glib::ustring pattern)
     }
     try {
         if (_s_options.match_case)
-            return Glib::Regex::create(Glib::ustring{"(?m)"} + pattern);
+            return Glib::Regex::create(CtString{"(?m)"} + pattern);
         else
-            return Glib::Regex::create(Glib::ustring{"(?mi)"} + pattern);
+            return Glib::Regex::create(CtString{"(?mi)"} + pattern);
     }
     catch (Glib::RegexError& e) {
         CtDialogs::error_dialog(str::xml_escape(e.what()), *_pCtMainWin);
@@ -839,20 +839,20 @@ Glib::RefPtr<Glib::Regex> CtActions::_create_re_pattern(Glib::ustring pattern)
 }
 
 bool CtActions::_find_pattern(CtTreeIter tree_iter,
-                              Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+                              CtTextBufferPtr text_buffer,
                               Glib::RefPtr<Glib::Regex> re_pattern,
-                              Gtk::TextIter start_iter,
+                              CtTextIter start_iter,
                               bool forward,
                               bool all_matches)
 {
-    // Gtk::TextBuffer uses symbols positions
+    // CtTextBuffer uses symbols positions
     // Glib::Regex uses byte positions
-    Glib::ustring text = text_buffer->get_text();
+    CtString text = text_buffer->get_text();
     if (_s_options.accent_insensitive) {
         text = str::diacritical_to_ascii(text);
     }
 
-    const gint64 node_id = tree_iter.get_node_id();
+    const int64_t node_id = tree_iter.get_node_id();
     const int start_offset = start_iter.get_offset();
     const int num_objs_before_start = _get_num_objs_before_offset(text_buffer, start_offset);
     const int position_fw_start_or_bw_end = str::symb_pos_to_byte_pos(text, std::max(0, start_offset - num_objs_before_start));
@@ -922,22 +922,22 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                 _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
             }
             else if (anchMatchList.size() != _s_state.find_iter_anchlist_size) {
-                spdlog::debug("?? find_iter_anchlist_size {}->{}", _s_state.find_iter_anchlist_size, anchMatchList.size());
+                ctlog::debug("?? find_iter_anchlist_size {}->{}", _s_state.find_iter_anchlist_size, anchMatchList.size());
                 _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
             }
             else if (_s_state.find_iter_anchlist_idx >= anchMatchList.size()) {
-                spdlog::debug("?? after anchMatchList of {}", anchMatchList.size());
+                ctlog::debug("?? after anchMatchList of {}", anchMatchList.size());
                 _s_state.find_iter_anchlist_idx = forward ? 0u : anchMatchList.size() - 1u;
             }
             if (not forward and _s_state.find_back_exclude_obj_offs_zero) {
                 anchMatchList.clear();
                 _s_state.find_iter_anchlist_size = 0u;
                 _s_state.find_back_exclude_obj_offs_zero = false;
-                spdlog::debug("find_back_exclude_obj_offs_zero");
+                ctlog::debug("find_back_exclude_obj_offs_zero");
                 return false;
             }
             _s_state.find_iter_anchlist_size = anchMatchList.size();
-            spdlog::debug("anchMatchList {}->{} {}/{}",
+            ctlog::debug("anchMatchList {}->{} {}/{}",
                 obj_search_start_offs, obj_search_end_offs,
                 _s_state.find_iter_anchlist_idx, _s_state.find_iter_anchlist_size);
         }
@@ -966,38 +966,38 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
         _s_state.latest_node_offset_match_start = match_offsets.first - num_objs;
         _s_state.latest_node_offset_match_end = match_offsets.second - num_objs;
     }
-    auto f_match_replace_link = [this, &tree_iter, &re_pattern](Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+    auto f_match_replace_link = [this, &tree_iter, &re_pattern](CtTextBufferPtr pTextBuffer,
                                                                 const int textIterOffset,
                                                                 const int startOffset,
                                                                 int& endOffset)->bool{
         if (tree_iter.get_node_read_only()) return false;
-        Gtk::TextIter textIter = pTextBuffer->get_iter_at_offset(textIterOffset);
+        CtTextIter textIter = pTextBuffer->get_iter_at_offset(textIterOffset);
         if (not textIter) {
-            spdlog::warn("!! f_match_replace_link unexp no TextIter offset {}", textIterOffset);
+            ctlog::warn("!! f_match_replace_link unexp no TextIter offset {}", textIterOffset);
             return false;
         }
-        Glib::ustring tag_property = CtMiscUtil::link_check_around_cursor(pTextBuffer, textIter);
+        CtString tag_property = CtMiscUtil::link_check_around_cursor(pTextBuffer, textIter);
         if (tag_property.empty()) {
-            spdlog::warn("!! f_match_replace_link unexp no link_check_around_cursor offset {}", textIterOffset);
+            ctlog::warn("!! f_match_replace_link unexp no link_check_around_cursor offset {}", textIterOffset);
             return false;
         }
         CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(tag_property);
         if (CtLinkType::None == link_entry.type) {
-            spdlog::warn("!! f_match_replace_link unexp CtLinkType::None tag_property '{}'", tag_property.c_str());
+            ctlog::warn("!! f_match_replace_link unexp CtLinkType::None tag_property '{}'", tag_property.c_str());
             return false;
         }
-        Glib::ustring text_searchable = link_entry.get_target_searchable();
-        const Glib::ustring pre_text = text_searchable.substr(0, startOffset);
-        const Glib::ustring origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
-        const Glib::ustring post_text = text_searchable.substr(endOffset);
-        Glib::ustring replacer_text = _s_options.str_replace; /* use Glib::ustring to count symbols */
+        CtString text_searchable = link_entry.get_target_searchable();
+        const CtString pre_text = text_searchable.substr(0, startOffset);
+        const CtString origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
+        const CtString post_text = text_searchable.substr(endOffset);
+        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
         // use re_pattern->replace for the cases with \n, maybe it even helps with groups
         if (_s_options.reg_exp) {
             replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
         }
-        const Glib::ustring out_text_searchable = pre_text + replacer_text + post_text;
+        const CtString out_text_searchable = pre_text + replacer_text + post_text;
         link_entry.set_target_searchable(out_text_searchable);
-        const Glib::ustring property_value = CtMiscUtil::get_link_property_from_entry(link_entry);
+        const CtString property_value = CtMiscUtil::get_link_property_from_entry(link_entry);
         _pCtMainWin->get_ct_actions()->apply_tag(CtConst::TAG_LINK, property_value);
         endOffset = startOffset + replacer_text.size();
         _s_state.replace_subsequent = true;
@@ -1009,16 +1009,16 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                                                                      int& endOffset)->bool{
         if (tree_iter.get_node_read_only()) return false;
         CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(pImagePng->get_link());
-        Glib::ustring text_searchable = link_entry.get_target_searchable();
-        const Glib::ustring pre_text = text_searchable.substr(0, startOffset);
-        const Glib::ustring origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
-        const Glib::ustring post_text = text_searchable.substr(endOffset);
-        Glib::ustring replacer_text = _s_options.str_replace; /* use Glib::ustring to count symbols */
+        CtString text_searchable = link_entry.get_target_searchable();
+        const CtString pre_text = text_searchable.substr(0, startOffset);
+        const CtString origin_text = text_searchable.substr(startOffset, endOffset - startOffset);
+        const CtString post_text = text_searchable.substr(endOffset);
+        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
         // use re_pattern->replace for the cases with \n, maybe it even helps with groups
         if (_s_options.reg_exp) {
             replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
         }
-        const Glib::ustring out_text_searchable = pre_text + replacer_text + post_text;
+        const CtString out_text_searchable = pre_text + replacer_text + post_text;
         link_entry.set_target_searchable(out_text_searchable);
         pImagePng->set_link(CtMiscUtil::get_link_property_from_entry(link_entry));
         endOffset = startOffset + replacer_text.size();
@@ -1032,36 +1032,36 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                                                                        int& endOffset)->bool{
         if (tree_iter.get_node_read_only()) return false;
         const std::pair<size_t, size_t> rowIdxColIdx = pTableLight->get_row_idx_col_idx(cellIdx);
-        const Glib::ustring in_cell_text = pTableLight->get_cell_text(rowIdxColIdx.first, rowIdxColIdx.second);
-        const Glib::ustring pre_text = in_cell_text.substr(0, startOffset);
-        const Glib::ustring origin_text = in_cell_text.substr(startOffset, endOffset - startOffset);
-        const Glib::ustring post_text = in_cell_text.substr(endOffset);
-        Glib::ustring replacer_text = _s_options.str_replace; /* use Glib::ustring to count symbols */
+        const CtString in_cell_text = pTableLight->get_cell_text(rowIdxColIdx.first, rowIdxColIdx.second);
+        const CtString pre_text = in_cell_text.substr(0, startOffset);
+        const CtString origin_text = in_cell_text.substr(startOffset, endOffset - startOffset);
+        const CtString post_text = in_cell_text.substr(endOffset);
+        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
         // use re_pattern->replace for the cases with \n, maybe it even helps with groups
         if (_s_options.reg_exp) {
             replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
         }
-        const Glib::ustring out_cell_text = pre_text + replacer_text + post_text;
+        const CtString out_cell_text = pre_text + replacer_text + post_text;
         pTableLight->set_cell_text(rowIdxColIdx.first, rowIdxColIdx.second, out_cell_text);
         endOffset = startOffset + replacer_text.size();
         _s_state.replace_subsequent = true;
         tree_iter.pending_edit_db_node_buff();
         return true;
     };
-    auto f_match_replace_text_buffer = [this, &tree_iter, &re_pattern](Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+    auto f_match_replace_text_buffer = [this, &tree_iter, &re_pattern](CtTextBufferPtr pTextBuffer,
                                                                        const int startOffset,
                                                                        int& endOffset)->bool{
         if (tree_iter.get_node_read_only()) return false;
-        Gtk::TextIter sel_start = pTextBuffer->get_iter_at_offset(startOffset);
-        Gtk::TextIter sel_end = pTextBuffer->get_iter_at_offset(endOffset);
-        Glib::ustring origin_text = sel_start.get_text(sel_end);
-        Glib::ustring replacer_text = _s_options.str_replace; /* use Glib::ustring to count symbols */
+        CtTextIter sel_start = pTextBuffer->get_iter_at_offset(startOffset);
+        CtTextIter sel_end = pTextBuffer->get_iter_at_offset(endOffset);
+        CtString origin_text = sel_start.get_text(sel_end);
+        CtString replacer_text = _s_options.str_replace; /* use CtString to count symbols */
         // use re_pattern->replace for the cases with \n, maybe it even helps with groups
         if (_s_options.reg_exp) {
             replacer_text = re_pattern->replace(origin_text, 0, replacer_text, static_cast<Glib::RegexMatchFlags>(0));
         }
         // Collect unique CherryTree formatting tags from the matched range before erasing
-        auto f_is_ct_tag = [](const Glib::ustring& name)->bool{
+        auto f_is_ct_tag = [](const CtString& name)->bool{
             return str::startswith(name, CtConst::TAG_WEIGHT_PREFIX)
                 or str::startswith(name, CtConst::TAG_FOREGROUND_PREFIX)
                 or str::startswith(name, CtConst::TAG_BACKGROUND_PREFIX)
@@ -1075,10 +1075,10 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                 or str::startswith(name, CtConst::TAG_LINK_PREFIX)
                 or str::startswith(name, CtConst::TAG_FAMILY_PREFIX);
         };
-        std::vector<Glib::RefPtr<Gtk::TextTag>> range_tags;
+        std::vector<CtTextTagPtr> range_tags;
         {
-            Gtk::TextIter it = pTextBuffer->get_iter_at_offset(startOffset);
-            const Gtk::TextIter end_it = pTextBuffer->get_iter_at_offset(endOffset);
+            CtTextIter it = pTextBuffer->get_iter_at_offset(startOffset);
+            const CtTextIter end_it = pTextBuffer->get_iter_at_offset(endOffset);
             while (it.compare(end_it) < 0) {
                 for (const auto& tag : it.get_tags()) {
                     if (not f_is_ct_tag(tag->property_name())) continue;
@@ -1095,8 +1095,8 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
         pTextBuffer->insert(pTextBuffer->get_iter_at_offset(startOffset), replacer_text);
         // Re-apply preserved tags to the replacement text
         if (not range_tags.empty() and replacer_text.size() > 0u) {
-            Gtk::TextIter new_start = pTextBuffer->get_iter_at_offset(startOffset);
-            Gtk::TextIter new_end = pTextBuffer->get_iter_at_offset(startOffset + (int)replacer_text.size());
+            CtTextIter new_start = pTextBuffer->get_iter_at_offset(startOffset);
+            CtTextIter new_end = pTextBuffer->get_iter_at_offset(startOffset + (int)replacer_text.size());
             for (const auto& tag : range_tags) {
                 pTextBuffer->apply_tag(tag, new_start, new_end);
             }
@@ -1107,15 +1107,15 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
         return true;
     };
     if (all_matches) {
-        const gint64 node_id = tree_iter.get_node_id();
-        const Glib::ustring node_name = tree_iter.get_node_name();
+        const int64_t node_id = tree_iter.get_node_id();
+        const CtString node_name = tree_iter.get_node_name();
         const std::string node_hier_name = CtMiscUtil::get_node_hierarchical_name(tree_iter, "  /  ", false/*for_filename*/, true/*root_to_leaf*/);
-        const Glib::ustring esc_node_hier_name = str::xml_escape(node_hier_name);
-        const Glib::ustring text_tags = tree_iter.get_node_tags();
-        const Glib::ustring node_name_w_tags = text_tags.empty() ? node_name : node_name + "\n [" +  _("Tags") + _(": ") + text_tags + "]";
+        const CtString esc_node_hier_name = str::xml_escape(node_hier_name);
+        const CtString text_tags = tree_iter.get_node_tags();
+        const CtString node_name_w_tags = text_tags.empty() ? node_name : node_name + "\n [" +  _("Tags") + _(": ") + text_tags + "]";
         if (0u == anchMatchList.size()) {
             const int line_num = text_buffer->get_iter_at_offset(_s_state.latest_match_offsets.first).get_line()/*0-based indexing*/ + 1;
-            const Glib::ustring line_content = CtTextIterUtil::get_line_content(text_buffer, _s_state.latest_match_offsets.second);
+            const CtString line_content = CtTextIterUtil::get_line_content(text_buffer, _s_state.latest_match_offsets.second);
             if (_s_state.replace_active) {
                 if (not f_match_replace_text_buffer(text_buffer,
                                                     _s_state.latest_match_offsets.first,
@@ -1173,7 +1173,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                         }
                         else {
-                            spdlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
+                            ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
                         }
                     }
                     else if (CtAnchWidgType::TableHeavy == pAnchMatch->anch_type) {
@@ -1189,7 +1189,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                         }
                         else {
-                            spdlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
+                            ctlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
                         }
                     }
                     else if (CtAnchWidgType::TableLight == pAnchMatch->anch_type) {
@@ -1205,7 +1205,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                         }
                         else {
-                            spdlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
+                            ctlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
                         }
                     }
                     else if (CtAnchWidgType::TableRich == pAnchMatch->anch_type) {
@@ -1221,7 +1221,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                         }
                         else {
-                            spdlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
+                            ctlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
                         }
                     }
                     else if (CtAnchWidgType::ImagePng == pAnchMatch->anch_type) {
@@ -1236,7 +1236,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                         }
                         else {
-                            spdlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
+                            ctlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
                         }
                     }
                     else if (CtAnchWidgType::Link == pAnchMatch->anch_type) {
@@ -1252,7 +1252,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         accumulated_delta_offs += (pAnchMatch->anch_offs_end - prev_anch_offs_end);
                     }
                 }
-                const Glib::ustring line_content = pAnchMatch->line_content.size() <= CtTextIterUtil::LINE_CONTENT_LIMIT ?
+                const CtString line_content = pAnchMatch->line_content.size() <= CtTextIterUtil::LINE_CONTENT_LIMIT ?
                     pAnchMatch->line_content : pAnchMatch->line_content.substr(0u, CtTextIterUtil::LINE_CONTENT_LIMIT) + "...";
                 (void)_s_state.match_store->add_row(node_id,
                                                     node_name_w_tags,
@@ -1297,7 +1297,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         }
                     }
                     else {
-                        spdlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
+                        ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
                     }
                 }
                 else if (CtAnchWidgType::TableHeavy == pAnchMatch->anch_type) {
@@ -1311,7 +1311,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         }
                     }
                     else {
-                        spdlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
+                        ctlog::warn("!! {} unexp no CtTableHeavy", __FUNCTION__);
                     }
                 }
                 else if (CtAnchWidgType::TableLight == pAnchMatch->anch_type) {
@@ -1325,7 +1325,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         }
                     }
                     else {
-                        spdlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
+                        ctlog::warn("!! {} unexp no CtTableLight", __FUNCTION__);
                     }
                 }
                 else if (CtAnchWidgType::TableRich == pAnchMatch->anch_type) {
@@ -1339,7 +1339,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         }
                     }
                     else {
-                        spdlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
+                        ctlog::warn("!! {} unexp no CtTableRich", __FUNCTION__);
                     }
                 }
                 else if (CtAnchWidgType::ImagePng == pAnchMatch->anch_type) {
@@ -1352,7 +1352,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                         }
                     }
                     else {
-                        spdlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
+                        ctlog::warn("!! {} unexp no CtImagePng", __FUNCTION__);
                     }
                 }
                 else if (CtAnchWidgType::Link == pAnchMatch->anch_type) {
@@ -1390,7 +1390,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
 }
 
 /*static*/void CtActions::find_match_in_obj_focus(const int obj_offset,
-                                                  Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+                                                  CtTextBufferPtr pTextBuffer,
                                                   CtMainWin* pCtMainWin,
                                                   const CtTreeIter& tree_iter,
                                                   const CtAnchWidgType anch_type,
@@ -1398,7 +1398,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                                                   const int anch_offs_start,
                                                   const int anch_offs_end)
 {
-    //spdlog::debug("{} obj={} cell={} {}->{}", __FUNCTION__, obj_offset, anch_cell_idx, anch_offs_start, anch_offs_end);
+    //ctlog::debug("{} obj={} cell={} {}->{}", __FUNCTION__, obj_offset, anch_cell_idx, anch_offs_start, anch_offs_end);
     for (auto* pWidget : tree_iter.get_anchored_widgets_fast()) {
         if (pWidget->get_type() == CtAnchWidgType::ImagePng) {
             if (auto* pImg = dynamic_cast<CtImagePng*>(pWidget)) {
@@ -1406,25 +1406,25 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
             }
         }
     }
-    Gtk::TextIter anchor_iter = pTextBuffer->get_iter_at_offset(obj_offset);
+    CtTextIter anchor_iter = pTextBuffer->get_iter_at_offset(obj_offset);
     if (CtAnchWidgType::Link == anch_type) {
-        std::optional<Glib::ustring> tag_name = CtTextIterUtil::iter_get_tag_startingwith(anchor_iter, CtConst::TAG_LINK_PREFIX);
+        std::optional<CtString> tag_name = CtTextIterUtil::iter_get_tag_startingwith(anchor_iter, CtConst::TAG_LINK_PREFIX);
         if (tag_name.has_value()) {
-            Glib::RefPtr<Gtk::TextTag> pTextTag = pCtMainWin->get_text_tag_table()->lookup(tag_name.value());
-            Gtk::TextIter textIterEndTmp{anchor_iter};
+            CtTextTagPtr pTextTag = pCtMainWin->get_text_tag_table()->lookup(tag_name.value());
+            CtTextIter textIterEndTmp{anchor_iter};
             (void)textIterEndTmp.forward_to_tag_toggle(pTextTag);
-            Gtk::TextIter textIterStartTmp{anchor_iter};
+            CtTextIter textIterStartTmp{anchor_iter};
             (void)textIterStartTmp.backward_to_tag_toggle(pTextTag);
             const int start_offset = textIterStartTmp.get_offset();
             const int end_offset = textIterEndTmp.get_offset();
             pCtMainWin->get_text_view().set_selection_at_offset_n_delta(start_offset, end_offset - start_offset, pTextBuffer);
         }
         else {
-            spdlog::debug("? {} !tag_name", __FUNCTION__);
+            ctlog::debug("? {} !tag_name", __FUNCTION__);
         }
         return;
     }
-    Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = anchor_iter.get_child_anchor();
+    CtChildAnchorPtr pChildAnchor = anchor_iter.get_child_anchor();
     if (pChildAnchor) {
         CtAnchoredWidget* pCtAnchoredWidget = tree_iter.get_anchored_widget(pChildAnchor);
         if (pCtAnchoredWidget) {
@@ -1435,7 +1435,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             anch_offs_end - anch_offs_start);
                     }
                     else {
-                        spdlog::debug("? {} !pCodebox", __FUNCTION__);
+                        ctlog::debug("? {} !pCodebox", __FUNCTION__);
                     }
                 } break;
                 case CtAnchWidgType::TableHeavy: [[fallthrough]];
@@ -1451,7 +1451,7 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
                             anch_offs_end - anch_offs_start);
                     }
                     else {
-                        spdlog::debug("? {} !pTable", __FUNCTION__);
+                        ctlog::debug("? {} !pTable", __FUNCTION__);
                     }
                 } break;
                 case CtAnchWidgType::ImagePng: {
@@ -1472,11 +1472,11 @@ bool CtActions::_find_pattern(CtTreeIter tree_iter,
             }
         }
         else {
-            spdlog::debug("? {} !pCtAnchoredWidget", __FUNCTION__);
+            ctlog::debug("? {} !pCtAnchoredWidget", __FUNCTION__);
         }
     }
     else {
-        spdlog::debug("? {} !pChildAnchor", __FUNCTION__);
+        ctlog::debug("? {} !pChildAnchor", __FUNCTION__);
     }
 }
 
@@ -1489,7 +1489,7 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
     switch (anchWidgType) {
         case CtAnchWidgType::ImageEmbFile: {
             if (CtImageEmbFile* pImageEmbFile = dynamic_cast<CtImageEmbFile*>(pAnchWidg)) {
-                Glib::ustring text = pImageEmbFile->get_file_name().string();
+                CtString text = pImageEmbFile->get_file_name().string();
                 if (_s_options.accent_insensitive) {
                     text = str::diacritical_to_ascii(text);
                 }
@@ -1504,12 +1504,12 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! unexp no CtImageEmbFile");
+                ctlog::warn("!! unexp no CtImageEmbFile");
             }
         } break;
         case CtAnchWidgType::ImageAnchor: {
             if (CtImageAnchor* pImageAnchor = dynamic_cast<CtImageAnchor*>(pAnchWidg)) {
-                Glib::ustring text = pImageAnchor->get_anchor_name();
+                CtString text = pImageAnchor->get_anchor_name();
                 if (_s_options.accent_insensitive) {
                     text = str::diacritical_to_ascii(text);
                 }
@@ -1524,7 +1524,7 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! unexp no CtImageAnchor");
+                ctlog::warn("!! unexp no CtImageAnchor");
             }
         } break;
         case CtAnchWidgType::ImagePng: {
@@ -1532,7 +1532,7 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
             if (CtImagePng* pCtImagePng = dynamic_cast<CtImagePng*>(pAnchWidg)) {
                 CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(pCtImagePng->get_link());
                 if (CtLinkType::None != link_entry.type) {
-                    Glib::ustring text = link_entry.get_target_searchable();
+                    CtString text = link_entry.get_target_searchable();
                     if (_s_options.accent_insensitive) {
                         text = str::diacritical_to_ascii(text);
                     }
@@ -1562,13 +1562,13 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! unexp no CtImagePng");
+                ctlog::warn("!! unexp no CtImagePng");
             }
         } break;
         case CtAnchWidgType::Link: {
             if (_s_state.replace_active and not _s_options.replace_in_link_targets) break;
             if (CtAnchWidgLink* pAnchWidgLink = dynamic_cast<CtAnchWidgLink*>(pAnchWidg)) {
-                Glib::ustring text = pAnchWidgLink->get_target_searchable();
+                CtString text = pAnchWidgLink->get_target_searchable();
                 if (_s_options.accent_insensitive) {
                     text = str::diacritical_to_ascii(text);
                 }
@@ -1597,12 +1597,12 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! unexp no CtAnchWidgLink");
+                ctlog::warn("!! unexp no CtAnchWidgLink");
             }
         } break;
         case CtAnchWidgType::CodeBox: {
             if (CtCodebox* pCodebox = dynamic_cast<CtCodebox*>(pAnchWidg)) {
-                Glib::ustring text = pCodebox->get_text_content();
+                CtString text = pCodebox->get_text_content();
                 if (_s_options.accent_insensitive) {
                     text = str::diacritical_to_ascii(text);
                 }
@@ -1631,20 +1631,20 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
+                ctlog::warn("!! {} unexp no CtCodebox", __FUNCTION__);
             }
         } break;
         case CtAnchWidgType::TableHeavy:
         case CtAnchWidgType::TableLight:
         case CtAnchWidgType::TableRich: {
             if (auto pTable = dynamic_cast<CtTableCommon*>(pAnchWidg)) {
-                std::vector<std::vector<Glib::ustring>> rows;
+                std::vector<std::vector<CtString>> rows;
                 pTable->write_strings_matrix(rows);
                 CtAnchMatchList localAnchMatchList;
                 size_t rowIdx{0u};
                 for (auto& row : rows) {
                     size_t colIdx{0u};
-                    for (Glib::ustring& text : row) {
+                    for (CtString& text : row) {
                         if (_s_options.accent_insensitive) {
                             text = str::diacritical_to_ascii(text);
                         }
@@ -1679,7 +1679,7 @@ bool CtActions::_check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
                 }
             }
             else {
-                spdlog::warn("!! {} unexp no CtTableCommon", __FUNCTION__);
+                ctlog::warn("!! {} unexp no CtTableCommon", __FUNCTION__);
             }
         } break;
         default: break;
@@ -1735,11 +1735,11 @@ bool CtActions::_check_pattern_in_object_between(CtTreeIter tree_iter,
     return retVal;
 }
 
-int CtActions::_get_num_objs_before_offset(Glib::RefPtr<Gtk::TextBuffer> text_buffer, int max_offset)
+int CtActions::_get_num_objs_before_offset(CtTextBufferPtr text_buffer, int max_offset)
 {
     int num_objs = 0;
     int local_limit_offset = max_offset;
-    Gtk::TextIter curr_iter = text_buffer->get_iter_at_offset(0);
+    CtTextIter curr_iter = text_buffer->get_iter_at_offset(0);
     int curr_offset = curr_iter.get_offset();
     while (curr_offset <= local_limit_offset) {
         auto anchor = curr_iter.get_child_anchor();

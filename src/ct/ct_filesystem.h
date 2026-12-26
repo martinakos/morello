@@ -28,21 +28,27 @@
 #include <vector>
 #include "ct_types.h"
 #include "ct_logging.h"
-#include <glibmm/miscutils.h>
-
-#if GLIBMM_MAJOR_VERSION > 2 || (GLIBMM_MAJOR_VERSION == 2 && GLIBMM_MINOR_VERSION >= 64)
-#define fs_canonicalize_filename Glib::canonicalize_filename
-#else
-#define fs_canonicalize_filename fs::legacy_canonicalize_filename
-#endif
-
-class CtConfig;
-
+#include <optional>
 namespace fs {
 
 class path;
 
-std::string legacy_canonicalize_filename(const std::string& filename, const std::string& relative_to = "");
+// ---- the functions of std::filesystem and GLib that the code uses, with UTF-8 paths
+std::string build_filename(const std::string& first, const std::string& second);
+template<class ...Args>
+std::string build_filename(const std::string& first, const std::string& second, const Args&... others) { return build_filename(build_filename(first, second), others...); }
+std::string path_get_basename(const std::string& filepath);
+std::string path_get_dirname(const std::string& filepath);
+bool path_is_absolute(const std::string& filepath);
+// Throws CtError
+std::string file_get_contents(const std::string& filepath);
+// The file is replaced only when all of it is written
+bool file_set_contents(const std::string& filepath, const std::string& contents);
+bool mkdir_with_parents(const std::string& dirpath);
+std::string getenv(const std::string& name);
+bool setenv(const std::string& name, const std::string& value);
+std::string get_home_dir();
+std::string get_user_config_dir();
 
 void register_exe_path_detect_if_portable(const char* exe_path);
 path get_exe_path();
@@ -54,7 +60,7 @@ bool alter_TEXMFROOT_env_var();
 bool alter_PATH_env_var();
 #endif /* _WIN32 */
 
-const char* get_latex_dvipng_console_bin_prefix();
+std::string get_latex_dvipng_console_bin_prefix();
 
 bool copy_file(const path& from, const path& to);
 
@@ -82,11 +88,6 @@ std::uintmax_t file_size(const path& p);
 
 std::list<path> get_dir_entries(const path& dir);
 
-void open_weblink(const std::string& link);
-void open_filepath(const path& filepath, bool open_folder_if_file_not_exists, CtConfig* config);
-void open_folderpath(const path& folderpath, CtConfig* config);
-std::vector<std::string> custom_action_build_argv(const std::string& template_cmd, const std::string& target_arg);
-bool open_custom_action(const std::string& template_cmd, const std::string& target_arg);
 
 path prepare_export_folder(const path& dir_place, path new_folder, bool overwrite_existing);
 
@@ -117,13 +118,10 @@ path get_cherrytree_langcfg_filepath();
 path get_cherrytree_logcfg_filepath();
 std::optional<path> get_cherrytree_logdir();
 path get_cherrytree_config_filepath();
-path get_cherrytree_config_language_specs_dirpath();
-path get_cherrytree_config_styles_dirpath();
 path get_cherrytree_config_icons_dirpath();
 // Replace the icons of the user with the installed ones in folderName, or just remove them if nullptr
 void set_cherrytree_config_icons(const char* folderName);
-path get_cherrytree_config_user_style_filepath(const unsigned num);
-// Filepath is a url so not an fs::path
+// filepath is a url. Empty when it fails
 std::string download_file(const std::string& filepath,
                           const std::string& referer = "",
                           bool use_image_origin_as_referer = false);
@@ -174,15 +172,15 @@ public:
     path& operator=(const char* other) { return operator=(std::string(other)); }
 
     friend path operator/(const path& lhs, const path& rhs) {
-        return path(Glib::build_filename(lhs._path, rhs._path));
+        return path(fs::build_filename(lhs._path, rhs._path));
     }
 
     friend path operator/(const path& lhs, const char* rhs) {
-        return path(Glib::build_filename(lhs._path, rhs));
+        return path(fs::build_filename(lhs._path, rhs));
     }
 
     friend path operator/(const path& lhs, const std::string& rhs) {
-        return path(Glib::build_filename(lhs._path, rhs));
+        return path(fs::build_filename(lhs._path, rhs));
     }
 
     friend bool operator==(const path& lhs, const path& rhs) { return lhs._path == rhs._path; }
@@ -192,18 +190,20 @@ public:
     friend bool operator>=(const path& lhs, const path& rhs) { return lhs._path >= rhs._path; }
     friend bool operator<=(const path& lhs, const path& rhs) { return lhs._path <= rhs._path; }
 
+    operator CtFormatArg() const { return CtFormatArg{_path}; }
+
     friend void operator+=(path& lhs, const path& rhs) { lhs._path += rhs._path; }
     friend void operator+=(path& lhs, const std::string& rhs) { lhs._path += rhs; }
     friend void operator+=(path& lhs, const char* rhs) { lhs._path += rhs; }
 
     const char* c_str() const { return _path.c_str(); }
     std::string string() const { return _path; }
-    bool is_absolute() const { return Glib::path_is_absolute(_path); }
+    bool is_absolute() const { return fs::path_is_absolute(_path); }
     bool is_relative() const { return !is_absolute(); }
     void clear() { _path.clear(); }
     bool empty() const { return _path.empty(); }
-    path filename() const { return Glib::path_get_basename(_path); }
-    path parent_path() const { return Glib::path_get_dirname(_path); }
+    path filename() const { return fs::path_get_basename(_path); }
+    path parent_path() const { return fs::path_get_dirname(_path); }
     std::string extension() const;
     std::string stem() const;
     std::string string_native() const;
@@ -218,11 +218,7 @@ private:
 
 } // namespace fs
 
-template<>
-struct fmt::formatter<fs::path> {
-    constexpr auto parse(format_parse_context& ctx) { return ctx.begin(); }
-    template<typename FormatContext>
-    auto format(const fs::path& p, FormatContext& ctx) const {
-        return fmt::format_to(ctx.out(), "{}", p.string());
-    }
+struct CtRecentDocsFilepaths : public CtMaxSizedList<fs::path>
+{
+    CtRecentDocsFilepaths() : CtMaxSizedList<fs::path>{10} {}
 };

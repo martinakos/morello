@@ -65,7 +65,7 @@ TEST(ImportsGroup, TomboyEmptyTagDoesNotCrash)
     fs::path notePath = fs::path{UT::unitTestsDataDir} / "crash_empty_tag.note";
     ScopedFileCleanup scopedCleanup{notePath};
 
-    Glib::file_set_contents(notePath.string(), tomboyEmptyTagNote);
+    fs::file_set_contents(notePath.string(), tomboyEmptyTagNote);
 
     CtTomboyImport importer{CtConfig::GetCtConfig()};
     std::unique_ptr<CtImportedNode> importedNode;

@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include "ct_table_style.h"
 #include "ct_codebox.h"
 #include "ct_widgets.h"
 #include "ct_node_content.h"
@@ -31,52 +32,6 @@
 #include <memory>
 #include <set>
 #include <functional>
-
-struct CtTableStyle {
-    int borderWidth{1};
-    std::string borderColor{"#000000"};
-    std::string tableBgColor;
-    // sparse map: (row,col) -> hex color string. Missing key = use tableBgColor/default.
-    std::map<std::pair<size_t,size_t>, std::string> cellBgColors;
-    // sparse maps: per-cell border overrides. Missing key = use table-level borderWidth/borderColor.
-    std::map<std::pair<size_t,size_t>, int> cellBorderWidths;
-    std::map<std::pair<size_t,size_t>, std::string> cellBorderColors;
-    // Per-cell sequence numbers for border override ordering.
-    // Higher sequence = more recent operation; used to resolve shared-edge priority.
-    std::map<std::pair<size_t,size_t>, size_t> cellBorderSeq;
-    size_t borderSeqCounter{0};
-
-    // Row minimum height (unzoomed). 0 means no minimum.
-    int rowMinHeightDefault{0};
-    std::map<size_t, int> rowMinHeights;
-
-    // Horizontal / vertical text alignment (empty = "left" / "top").
-    std::string tableHAlignDefault;
-    std::string tableVAlignDefault;
-    std::map<std::pair<size_t,size_t>, std::string> cellHAlign;
-    std::map<std::pair<size_t,size_t>, std::string> cellVAlign;
-
-    // Word-wrap per cell. tableWrapDefaultSet == false means "use global lineWrapping".
-    bool tableWrapDefault{false};
-    bool tableWrapDefaultSet{false};
-    std::map<std::pair<size_t,size_t>, bool> cellWrap;
-
-    // Transient pending column-width change from the properties dialog (not serialized).
-    int  pendingColWidthVal{-1};
-    bool pendingColWidthTable{false};
-    size_t pendingColWidthIdx{0};
-
-    void remapAfterRowDelete(size_t row);
-    void remapAfterRowInsert(size_t afterRow);
-    void remapAfterColDelete(size_t col);
-    void remapAfterColInsert(size_t afterCol);
-
-    // Copy per-cell style from srcRow into dstRow (for all columns < numCols).
-    // Used after row insert so a new row inherits the format of the source row.
-    void cloneRowStyle(size_t srcRow, size_t dstRow, size_t numCols);
-    // Copy per-cell style from srcCol into dstCol (for all rows < numRows).
-    void cloneColStyle(size_t srcCol, size_t dstCol, size_t numRows);
-};
 
 class CtAnchoredWidgetState_TableCommon;
 class CtTableCommon : public CtAnchoredWidget
@@ -112,8 +67,8 @@ public:
         }
         return colWidths;
     }
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
-    bool to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* cache) override;
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache* cache, const std::string& multifile_dir) override;
+    bool to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* cache) override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
 
     // Build a table from csv; The input csv should be compatable with the excel csv format
@@ -125,9 +80,9 @@ public:
     // Serialise to csv format; The output CSV excel csv with double quotes around cells and newlines for each record
     virtual std::string to_csv() const = 0;
 
-    virtual Glib::ustring get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const = 0;
+    virtual CtString get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const = 0;
 
-    virtual void write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const = 0;
+    virtual void write_strings_matrix(std::vector<std::vector<CtString>>& rows) const = 0;
     virtual size_t get_num_rows() const = 0;
     virtual size_t get_num_columns() const = 0;
 
@@ -139,11 +94,11 @@ public:
     void set_current_row_column(const size_t rowIdx, const size_t colIdx);
     std::pair<size_t, size_t> get_row_idx_col_idx(const size_t cell_idx) const;
 
-    virtual void column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn = nullptr) = 0;
+    virtual void column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn = nullptr) = 0;
     virtual void column_delete(const size_t colIdx) = 0;
     virtual void column_move_left(const size_t colIdx, const bool from_move_right) = 0;
     virtual void column_move_right(const size_t colIdx) = 0;
-    virtual void row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow = nullptr) = 0;
+    virtual void row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow = nullptr) = 0;
     virtual void row_delete(const size_t rowIdx) = 0;
     virtual void row_move_up(const size_t rowIdx, const bool from_move_down) = 0;
 
@@ -173,12 +128,12 @@ public:
     bool on_rich_cell_key_release_event(GdkEventKey* event);
 
 protected:
-    virtual void _populate_xml_rows_cells(xmlpp::Element* p_table_node) const = 0;
+    virtual void _populate_xml_rows_cells(CtXmlElement* p_table_node) const = 0;
     virtual bool _row_sort(const bool sortAsc) = 0;
     virtual bool _on_cell_key_press_alt_or_ctrl_enter() { return false; /* propagate signal */ }
     virtual void _applyTableStyle() {}
 
-    void _serializeStyleAttrs(xmlpp::Element* p_table_node) const;
+    void _serializeStyleAttrs(CtXmlElement* p_table_node) const;
 
     int              _colWidthDefault;
     CtTableColWidths _colWidths;
@@ -198,7 +153,7 @@ struct CtTableLightColumns : public Gtk::TreeModelColumnRecord
         }
         add(columnWeight);
     }
-    std::vector<Gtk::TreeModelColumn<Glib::ustring>> columnsText;
+    std::vector<Gtk::TreeModelColumn<CtString>> columnsText;
     Gtk::TreeModelColumn<int>                        columnWeight;
 };
 
@@ -216,27 +171,27 @@ public:
 
     const CtTableLightColumns& get_columns() const { return *_pColumns; }
 
-    Glib::ustring get_cell_text(const size_t rowIdx, const size_t colIdx) const;
-    Glib::ustring get_curr_cell_text() const;
+    CtString get_cell_text(const size_t rowIdx, const size_t colIdx) const;
+    CtString get_curr_cell_text() const;
     bool has_focus_or_active_edit() const;
-    void set_cell_text(const size_t rowIdx, const size_t colIdx, const Glib::ustring& cell_text);
+    void set_cell_text(const size_t rowIdx, const size_t colIdx, const CtString& cell_text);
 
     void apply_syntax_highlighting(const bool /*forceReApply*/) override {}
     std::string to_csv() const override;
-    Glib::ustring get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const override;
+    CtString get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const override;
     void set_modified_false() override {}
     CtAnchWidgType get_type() const override { return CtAnchWidgType::TableLight; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
 
-    void write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const override;
+    void write_strings_matrix(std::vector<std::vector<CtString>>& rows) const override;
     size_t get_num_rows() const override { return _pListStore->children().size(); }
     size_t get_num_columns() const override { return _pColumns->columnsText.size(); }
 
-    void column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn = nullptr) override;
+    void column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn = nullptr) override;
     void column_delete(const size_t colIdx) override;
     void column_move_left(const size_t colIdx, const bool from_move_right) override;
     void column_move_right(const size_t colIdx) override;
-    void row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow = nullptr) override;
+    void row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow = nullptr) override;
     void row_delete(const size_t rowIdx) override;
     void row_move_up(const size_t rowIdx, const bool from_move_down) override;
 
@@ -258,14 +213,14 @@ protected:
     void _reset(CtTableMatrix& tableMatrix);
     static void _free_matrix(CtTableMatrix& tableMatrix);
 
-    void _populate_xml_rows_cells(xmlpp::Element* p_table_node) const override;
+    void _populate_xml_rows_cells(CtXmlElement* p_table_node) const override;
     bool _row_sort(const bool sortAsc) override;
     bool _on_cell_key_press_alt_or_ctrl_enter() override;
 
     void _on_treeview_event_after(GdkEvent* event);
-    bool _on_entry_focus_out_event(GdkEventFocus* gdk_event, Gtk::Entry* pEntry, const Glib::ustring& path, const size_t column);
-    void _on_cell_renderer_text_edited(const Glib::ustring& path, const Glib::ustring& new_text, const size_t column);
-    void _on_cell_renderer_editing_started(Gtk::CellEditable* editable, const Glib::ustring& path, const size_t column);
+    bool _on_entry_focus_out_event(GdkEventFocus* gdk_event, Gtk::Entry* pEntry, const CtString& path, const size_t column);
+    void _on_cell_renderer_text_edited(const CtString& path, const CtString& new_text, const size_t column);
+    void _on_cell_renderer_editing_started(Gtk::CellEditable* editable, const CtString& path, const size_t column);
 
     std::unique_ptr<CtTableLightColumns> _pColumns;
     Gtk::TreeView* _pManagedTreeView{nullptr};
@@ -288,26 +243,26 @@ public:
 
     void apply_syntax_highlighting(const bool forceReApply) override;
     std::string to_csv() const override;
-    Glib::ustring get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const override;
+    CtString get_line_content(const size_t rowIdx, const size_t colIdx, const int match_end_offset) const override;
     void set_modified_false() override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::TableHeavy; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override;
 
     CtTextView& curr_cell_text_view() const;
-    Glib::RefPtr<Gtk::TextBuffer> get_buffer(const size_t rowIdx, const size_t colIdx) const;
+    CtTextBufferPtr get_buffer(const size_t rowIdx, const size_t colIdx) const;
     CtTextCell* getCellAt(size_t row, size_t col) override {
         return static_cast<CtTextCell*>(_tableMatrix.at(row).at(col));
     }
 
-    void write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const override;
+    void write_strings_matrix(std::vector<std::vector<CtString>>& rows) const override;
     size_t get_num_rows() const override { return _tableMatrix.size(); }
     size_t get_num_columns() const override { return _tableMatrix.front().size(); }
 
-    void column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn = nullptr) override;
+    void column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn = nullptr) override;
     void column_delete(const size_t colIdx) override;
     void column_move_left(const size_t colIdx, const bool from_move_right) override;
     void column_move_right(const size_t colIdx) override;
-    void row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow = nullptr) override;
+    void row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow = nullptr) override;
     void row_delete(const size_t rowIdx) override;
     void row_move_up(const size_t rowIdx, const bool from_move_down) override;
 
@@ -331,7 +286,7 @@ protected:
     void _apply_remove_header_style(const bool isApply, CtTextView& textView);
 
     bool _row_sort(const bool sortAsc) override;
-    void _populate_xml_rows_cells(xmlpp::Element* p_table_node) const override;
+    void _populate_xml_rows_cells(CtXmlElement* p_table_node) const override;
 
     void _on_grid_set_focus_child(Gtk::Widget* pWidget);
 
@@ -392,32 +347,32 @@ public:
     ~CtTableRich() override;
 
     void apply_syntax_highlighting(const bool forceReApply) override;
-    void to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment,
+    void to_xml(CtXmlElement* p_node_parent, const int offset_adjustment,
                 CtStorageCache* cache, const std::string& multifile_dir) override;
     CtWidgetDesc to_widget_desc(int charOffset) override;
     std::string to_csv() const override;
-    Glib::ustring get_line_content(const size_t rowIdx, const size_t colIdx,
+    CtString get_line_content(const size_t rowIdx, const size_t colIdx,
                                    const int match_end_offset) const override;
     void set_modified_false() override;
     CtAnchWidgType get_type() const override { return CtAnchWidgType::TableRich; }
     std::shared_ptr<CtAnchoredWidgetState> get_state() override { return nullptr; }
 
     CtTextView& curr_cell_text_view() const;
-    Glib::RefPtr<Gtk::TextBuffer> get_buffer(const size_t rowIdx, const size_t colIdx) const;
+    CtTextBufferPtr get_buffer(const size_t rowIdx, const size_t colIdx) const;
     CtRichCell* getRichCell(size_t row, size_t col) const;
     CtTextCell* getCellAt(size_t row, size_t col) override {
         return static_cast<CtTextCell*>(_tableMatrix.at(row).at(col));
     }
 
-    void write_strings_matrix(std::vector<std::vector<Glib::ustring>>& rows) const override;
+    void write_strings_matrix(std::vector<std::vector<CtString>>& rows) const override;
     size_t get_num_rows() const override { return _tableMatrix.size(); }
     size_t get_num_columns() const override { return _tableMatrix.front().size(); }
 
-    void column_add(const size_t afterColIdx, const std::vector<Glib::ustring>* pNewColumn = nullptr) override;
+    void column_add(const size_t afterColIdx, const std::vector<CtString>* pNewColumn = nullptr) override;
     void column_delete(const size_t colIdx) override;
     void column_move_left(const size_t colIdx, const bool from_move_right) override;
     void column_move_right(const size_t colIdx) override;
-    void row_add(const size_t afterRowIdx, const std::vector<Glib::ustring>* pNewRow = nullptr) override;
+    void row_add(const size_t afterRowIdx, const std::vector<CtString>* pNewRow = nullptr) override;
     void row_delete(const size_t rowIdx) override;
     void row_move_up(const size_t rowIdx, const bool from_move_down) override;
 
@@ -459,14 +414,14 @@ protected:
     void _applyCellBordersScaled();
 
     bool _row_sort(const bool sortAsc) override;
-    void _populate_xml_rows_cells(xmlpp::Element* p_table_node) const override;
+    void _populate_xml_rows_cells(CtXmlElement* p_table_node) const override;
 
     void _on_grid_set_focus_child(Gtk::Widget* pWidget);
 
     CtTableMatrix _tableMatrix;
     Gtk::Grid     _grid;
     Glib::RefPtr<Gtk::CssProvider> _rCssProviderTableStyle;
-    std::vector<sigc::connection> _vAlignConnections;
+    std::vector<CtConnection> _vAlignConnections;
     // Alive sentinels: one shared_ptr per middle/bottom cell created each _applyTableStyle.
     // Cleared first in destruction order; weak_ptrs in closures check expiry before
     // using pRichCell, preventing use-after-free when idle/signal callbacks outlive the table.

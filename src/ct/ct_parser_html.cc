@@ -36,7 +36,7 @@ namespace {
 std::vector<std::string> split_rednotebook_html_nodes(const std::string& input)
 {
     static const auto reg = Glib::Regex::create("<p>[\\S\\s]<span id=\"(?:[12]\\d{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))\"></span>[\\S\\s]</p>");
-    std::vector<Glib::ustring> split_u = reg->split(Glib::ustring{input});
+    std::vector<CtString> split_u = reg->split(CtString{input});
     std::vector<std::string> out;
     out.reserve(split_u.size());
     for (const auto& part : split_u) {
@@ -45,7 +45,7 @@ std::vector<std::string> split_rednotebook_html_nodes(const std::string& input)
     return out;
 }
 
-std::optional<std::string> match_rednotebook_title_h1(const Glib::ustring& input)
+std::optional<std::string> match_rednotebook_title_h1(const CtString& input)
 {
     static const auto reg = Glib::Regex::create("<h1>([\\S\\s]*?)<\\/h1>");
 
@@ -57,11 +57,11 @@ std::optional<std::string> match_rednotebook_title_h1(const Glib::ustring& input
     return std::nullopt;
 }
 
-std::shared_ptr<xmlpp::Document> html_to_xml_doc(const std::string& contents, CtConfig* config)
+std::shared_ptr<CtXmlDocument> html_to_xml_doc(const std::string& contents, CtConfig* config)
 {
     CtHtml2Xml parser{config};
     parser.feed(contents);
-    auto doc = std::make_shared<xmlpp::Document>();
+    auto doc = std::make_shared<CtXmlDocument>();
     doc->create_root_node_by_import(parser.doc().get_root_node());
 
     return doc;
@@ -69,25 +69,25 @@ std::shared_ptr<xmlpp::Document> html_to_xml_doc(const std::string& contents, Ct
 
 } // namespace (anonymous)
 
-void CtHtmlParser::feed(const Glib::ustring& html)
+void CtHtmlParser::feed(const CtString& html)
 {
     struct HelperFunction {
         static void start_element(void* ctx, const xmlChar* name, const xmlChar** atts) {
 #if defined(DEBUG_HTML_PARSING)
-            spdlog::debug("handle_starttag '{}'", (const char*)name);
+            ctlog::debug("handle_starttag '{}'", (const char*)name);
 #endif /*DEBUG_HTML_PARSING*/
             reinterpret_cast<CtHtmlParser*>(ctx)->handle_starttag((const char*)name, (const char**)atts);
         }
         static void end_element(void* ctx, const xmlChar* name) {
 #if defined(DEBUG_HTML_PARSING)
-            spdlog::debug("handle_endtag '{}'", (const char*)name);
+            ctlog::debug("handle_endtag '{}'", (const char*)name);
 #endif /*DEBUG_HTML_PARSING*/
             reinterpret_cast<CtHtmlParser*>(ctx)->handle_endtag((const char*)name);
         }
         static void characters(void* ctx, const xmlChar* ch, int len) {
             std::string chars{(const char*)ch, (long unsigned)len};
 #if defined(DEBUG_HTML_PARSING)
-            spdlog::debug("handle_data '{}'", chars.c_str());
+            ctlog::debug("handle_data '{}'", chars.c_str());
 #endif /*DEBUG_HTML_PARSING*/
             reinterpret_cast<CtHtmlParser*>(ctx)->handle_data(chars);
         }
@@ -157,7 +157,7 @@ CtHtml2Xml::CtHtml2Xml(CtConfig* config,
 {
 }
 
-void CtHtml2Xml::feed(const Glib::ustring& html)
+void CtHtml2Xml::feed(const CtString& html)
 {
     _xml_doc = _outter_doc ? _outter_doc : &_temp_doc;
 
@@ -179,12 +179,12 @@ void CtHtml2Xml::feed(const Glib::ustring& html)
     _slot_style_id = -1;
     _slot_styles_cache.clear();
 
-    spdlog::debug("{}", html.c_str());
+    ctlog::debug("{}", html.c_str());
 
-    const Glib::ustring doctype = "<!DOCTYPE HTML";
-    const Glib::ustring html_lower = Glib::ustring{html}.lowercase();
-    const bool has_html_or_body = html_lower.find("<html") != Glib::ustring::npos ||
-                                  html_lower.find("<body") != Glib::ustring::npos;
+    const CtString doctype = "<!DOCTYPE HTML";
+    const CtString html_lower = CtString{html}.lowercase();
+    const bool has_html_or_body = html_lower.find("<html") != CtString::npos ||
+                                  html_lower.find("<body") != CtString::npos;
     if (str::startswith(html, doctype) or str::startswith(html, doctype.lowercase()) or has_html_or_body) {
         CtHtmlParser::feed(html);
     }
@@ -198,13 +198,13 @@ void CtHtml2Xml::feed(const Glib::ustring& html)
     _rich_text_save_pending();
 }
 
-void CtHtml2Xml::_parse_style_attribute(const Glib::ustring& style_data)
+void CtHtml2Xml::_parse_style_attribute(const CtString& style_data)
 {
-    for (Glib::ustring& style_attribute : str::split(style_data, ";")) {
+    for (CtString& style_attribute : str::split(style_data, ";")) {
         int colon_pos = str::indexOf(style_attribute, CtConst::CHAR_COLON);
         if (colon_pos < 0) continue;
         auto attr_name = str::trim(style_attribute.substr(0, colon_pos).lowercase());
-        Glib::ustring attr_value = str::trim(style_attribute.substr(colon_pos + 1, style_attribute.size() - colon_pos).lowercase());
+        CtString attr_value = str::trim(style_attribute.substr(colon_pos + 1, style_attribute.size() - colon_pos).lowercase());
         if (attr_name == "text-align") {
             if (attr_value == CtConst::TAG_PROP_VAL_LEFT || attr_value == CtConst::TAG_PROP_VAL_CENTER || attr_value == CtConst::TAG_PROP_VAL_RIGHT)
                 _add_tag_style(CtConst::TAG_JUSTIFICATION, attr_value);
@@ -276,26 +276,26 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
         else if (tag == "span") {
             for (const auto& tag_attr : char2list_attrs(atts)) {
                 if (tag_attr.name == CtConst::TAG_STYLE)
-                    _parse_style_attribute(Glib::ustring(tag_attr.value.begin()));
+                    _parse_style_attribute(CtString(tag_attr.value.begin()));
             }
         }
         else if (tag == "font") {
             for (const auto& tag_attr : char2list_attrs(atts)) {
                 if (tag_attr.name == "color") {
-                    const std::string color = _convert_html_color(str::trim(Glib::ustring(tag_attr.value.begin())), _get_current_bg_color());
+                    const std::string color = _convert_html_color(str::trim(CtString(tag_attr.value.begin())), _get_current_bg_color());
                     if (not color.empty())
                         _add_tag_style(CtConst::TAG_FOREGROUND, color);
                 }
                 else if (tag_attr.name == CtConst::TAG_STYLE)
-                    _parse_style_attribute(Glib::ustring(tag_attr.value.begin()));
+                    _parse_style_attribute(CtString(tag_attr.value.begin()));
             }
         }
         else if (tag == "p") {
             for (auto& tag_attr: char2list_attrs(atts)) {
                 if (tag_attr.name == "align")
-                    _add_tag_style(CtConst::TAG_JUSTIFICATION, str::trim(Glib::ustring{tag_attr.value.begin()}.lowercase()));
+                    _add_tag_style(CtConst::TAG_JUSTIFICATION, str::trim(CtString{tag_attr.value.begin()}.lowercase()));
                 else if (tag_attr.name == CtConst::TAG_STYLE)
-                    _parse_style_attribute(Glib::ustring{tag_attr.value.begin()});
+                    _parse_style_attribute(CtString{tag_attr.value.begin()});
             }
         }
         else if (tag == CtConst::TAG_PROP_VAL_SUP || tag == CtConst::TAG_PROP_VAL_SUB) {
@@ -308,7 +308,7 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
             _add_tag_style(CtConst::TAG_SCALE, tag.begin());
             for (auto& tag_attr : char2list_attrs(atts)) {
                 if (tag_attr.name == "align")
-                    _add_tag_style(CtConst::TAG_JUSTIFICATION, str::trim(Glib::ustring{tag_attr.value.begin()}.lowercase()));
+                    _add_tag_style(CtConst::TAG_JUSTIFICATION, str::trim(CtString{tag_attr.value.begin()}.lowercase()));
             }
         }
         else if (tag == "a") {
@@ -348,7 +348,7 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
         else if (tag == "pre") _html_pre_tag_open = true;
         else if (tag == "code") _add_tag_style(CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE);
         else if (tag == "dt") _rich_text_serialize(CtConst::CHAR_NEWLINE);
-        else if (tag == "dd") _rich_text_serialize(CtConst::CHAR_NEWLINE + Glib::ustring(CtConst::CHAR_TAB));
+        else if (tag == "dd") _rich_text_serialize(CtConst::CHAR_NEWLINE + CtString(CtConst::CHAR_TAB));
     }
     else if (_state == ParserState::PARSING_TABLE) {
         if (tag == "caption") {
@@ -370,7 +370,7 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
             _html_td_tag_open = false;
             for (auto& tag_attr: char2list_attrs(atts))
                 if (tag_attr.name == CtConst::TAG_STYLE)
-                    _parse_style_attribute(Glib::ustring(tag_attr.value.begin()));
+                    _parse_style_attribute(CtString(tag_attr.value.begin()));
         }
         else if (tag == "td" || tag == "th") {
             _html_td_tag_open = true;
@@ -386,7 +386,7 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
                 else if (tag_attr.name == "colspan")
                     colspan = std::atoi(tag_attr.value.begin());
                 else if (tag_attr.name == CtConst::TAG_STYLE)
-                    _parse_style_attribute(Glib::ustring(tag_attr.value.begin()));
+                    _parse_style_attribute(CtString(tag_attr.value.begin()));
             }
             _table.back().push_back(table_cell{rowspan, colspan, {}});
         }
@@ -419,12 +419,12 @@ void CtHtml2Xml::handle_starttag(std::string_view tag, const char** atts)
             else if (tag == "span") {
                 for (const auto& tag_attr : char2list_attrs(atts))
                     if (tag_attr.name == CtConst::TAG_STYLE)
-                        _parse_style_attribute(Glib::ustring(tag_attr.value.begin()));
+                        _parse_style_attribute(CtString(tag_attr.value.begin()));
             }
             else if (tag == "font") {
                 for (const auto& tag_attr : char2list_attrs(atts))
                     if (tag_attr.name == "color") {
-                        const std::string color = _convert_html_color(str::trim(Glib::ustring(tag_attr.value.begin())));
+                        const std::string color = _convert_html_color(str::trim(CtString(tag_attr.value.begin())));
                         if (!color.empty()) _add_tag_style(CtConst::TAG_FOREGROUND, color);
                     }
             }
@@ -499,10 +499,10 @@ void CtHtml2Xml::handle_data(const std::string& text)
         _rich_text_serialize(text);
         return;
     }
-    Glib::ustring clean_data;
+    CtString clean_data;
     if (_html_a_tag_counter > 0) clean_data = str::replace(text, CtConst::CHAR_NEWLINE, CtConst::CHAR_SPACE);
     else                         clean_data = str::replace(text, CtConst::CHAR_NEWLINE, "");
-    if (clean_data.empty() || clean_data == Glib::ustring{CtConst::CHAR_TAB})
+    if (clean_data.empty() || clean_data == CtString{CtConst::CHAR_TAB})
         return;
     if (_state == ParserState::PARSING_BODY) {
         clean_data = str::replace(clean_data, CtConst::CHAR_TAB, CtConst::CHAR_SPACE);
@@ -597,11 +597,11 @@ void CtHtml2Xml::_put_tag_styles_on_top_cache()
         _slot_styles_cache.pop_back();
 }
 
-Gdk::RGBA CtHtml2Xml::_get_current_bg_color() const
+CtColor CtHtml2Xml::_get_current_bg_color() const
 {
     for (auto it = _tag_styles.rbegin(); it != _tag_styles.rend(); ++it) {
         if (it->style == CtConst::TAG_BACKGROUND) {
-            Gdk::RGBA bg_rgba;
+            CtColor bg_rgba;
             if (bg_rgba.set(it->value)) {
                 return bg_rgba;
             }
@@ -610,7 +610,7 @@ Gdk::RGBA CtHtml2Xml::_get_current_bg_color() const
     if (_pCtConfig) {
         return _pCtConfig->get_rt_bg_color();
     }
-    Gdk::RGBA default_bg;
+    CtColor default_bg;
     default_bg.set("#ffffff");
     return default_bg;
 }
@@ -624,9 +624,9 @@ std::map<std::string, std::string> CtHtml2Xml::_current_cell_attrs() const
     return attrs;
 }
 
-std::string CtHtml2Xml::_convert_html_color(const std::string& html_color, const std::optional<Gdk::RGBA>& bg_color)
+std::string CtHtml2Xml::_convert_html_color(const std::string& html_color, const std::optional<CtColor>& bg_color)
 {
-    Gdk::RGBA rgba;
+    CtColor rgba;
     if (!rgba.set(html_color))
         return "";
 
@@ -647,14 +647,14 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
     _rich_text_save_pending();
 
     // todo: remove this copy-paste (image.cc)
-    auto insert_image = [&](Glib::RefPtr<Gdk::Pixbuf> pixbuf) {
-        g_autofree gchar* pBuffer{NULL};
-        gsize buffer_size;
+    auto insert_image = [&](CtPixbufPtr pixbuf) {
+        g_autofree char* pBuffer{NULL};
+        size_t buffer_size;
         pixbuf->save_to_buffer(pBuffer, buffer_size, "png");
         const std::string rawBlob = std::string(pBuffer, buffer_size);
         const std::string encodedBlob = Glib::Base64::encode(rawBlob);
 
-        xmlpp::Element* p_image_node = _slot_root->add_child("encoded_png");
+        CtXmlElement* p_image_node = _slot_root->add_child("encoded_png");
         p_image_node->set_attribute("char_offset", std::to_string(_char_offset));
         p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
         p_image_node->set_attribute("link", CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + img_path);
@@ -677,18 +677,18 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
             const std::string image_base64 = img_path.substr(img_path.find(',') + 1);
             const std::string image_raw = Glib::Base64::decode(image_base64);
             Glib::RefPtr<Gdk::PixbufLoader> pixbuf_loader = Gdk::PixbufLoader::create();
-            pixbuf_loader->write((const guint8*)image_raw.c_str(), image_raw.size());
+            pixbuf_loader->write((const uint8_t*)image_raw.c_str(), image_raw.size());
             pixbuf_loader->close();
             auto pixbuf = pixbuf_loader->get_pixbuf();
             insert_image(pixbuf);
             image_good = true;
         }
     }
-    catch (const Glib::Error& ex) {
-        spdlog::warn("failed to decode base64 image: {}", ex.what().raw());
+    catch (const CtError& ex) {
+        ctlog::warn("failed to decode base64 image: {}", ex.what().raw());
     }
     catch (const std::exception& ex) {
-        spdlog::warn("failed to decode base64 image: {}", ex.what());
+        ctlog::warn("failed to decode base64 image: {}", ex.what());
     }
 
     // 2. trying to download (only for http/https URLs and if not already decoded)
@@ -697,21 +697,21 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
             std::string file_buffer = fs::download_file(img_path, _image_referrer, _use_image_origin_as_referrer);
             if (!file_buffer.empty()) {
                 Glib::RefPtr<Gdk::PixbufLoader> pixbuf_loader = Gdk::PixbufLoader::create();
-                pixbuf_loader->write((const guint8*)file_buffer.c_str(), file_buffer.size());
+                pixbuf_loader->write((const uint8_t*)file_buffer.c_str(), file_buffer.size());
                 pixbuf_loader->close();
                 auto pixbuf = pixbuf_loader->get_pixbuf();
                 insert_image(pixbuf);
                 image_good = true;
             }
             else {
-                spdlog::warn("downloaded image payload is empty for '{}'", img_path);
+                ctlog::warn("downloaded image payload is empty for '{}'", img_path);
             }
         }
-        catch (const Glib::Error& ex) {
-            spdlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what().raw());
+        catch (const CtError& ex) {
+            ctlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what().raw());
         }
         catch (const std::exception& ex) {
-            spdlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what());
+            ctlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what());
         }
     }
 
@@ -730,9 +730,9 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
                 img_path.front() != '\\' &&
                 img_path.front() != '~')
             {
-                const std::string local_image = Glib::build_filename(_local_dir, img_path);
-                if (Glib::file_test(local_image, Glib::FILE_TEST_IS_REGULAR)) {
-                    Glib::RefPtr<Gdk::Pixbuf> pixbuf = Gdk::Pixbuf::create_from_file(local_image);
+                const std::string local_image = fs::build_filename(_local_dir, img_path);
+                if (fs::is_regular_file(local_image)) {
+                    CtPixbufPtr pixbuf = CtPixbuf::create_from_file(local_image);
                     if (pixbuf) {
                         insert_image(pixbuf);
                         image_good = true;
@@ -740,11 +740,11 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
                 }
             }
         }
-        catch (const Glib::Error& ex) {
-            spdlog::warn("failed to load image from disk '{}': {}", img_path, ex.what().raw());
+        catch (const CtError& ex) {
+            ctlog::warn("failed to load image from disk '{}': {}", img_path, ex.what().raw());
         }
         catch (const std::exception& ex) {
-            spdlog::warn("failed to load image from disk '{}': {}", img_path, ex.what());
+            ctlog::warn("failed to load image from disk '{}': {}", img_path, ex.what());
         }
     }
 
@@ -762,7 +762,7 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
         if (!trailing_chars.empty())
             _rich_text_serialize(trailing_chars);
     } else {
-        spdlog::error("Failed to load image {}", img_path);
+        ctlog::error("Failed to load image {}", img_path);
     }
 
     if (_status_bar)
@@ -799,10 +799,10 @@ void CtHtml2Xml::_insert_table()
         if (row.size() < row_len)
             row.insert(row.end(), row_len - row.size(), table_cell{1, 1, {}});
 
-    std::vector<std::vector<Glib::ustring>> table_matrix;
+    std::vector<std::vector<CtString>> table_matrix;
     table_matrix.reserve(_table.size());
     for (const auto& row : _table) {
-        table_matrix.push_back(std::vector<Glib::ustring>{});
+        table_matrix.push_back(std::vector<CtString>{});
         table_matrix.back().reserve(row.size());
         for (const auto& cell : row)
             table_matrix.back().push_back(str::trim(cell.plain_text()));
@@ -849,7 +849,7 @@ void CtHtml2Xml::_insert_table()
     if (!cell_bg.empty()) has_rich = true;
 
     if (has_rich) {
-        xmlpp::Element* p_table = _slot_root->add_child("table");
+        CtXmlElement* p_table = _slot_root->add_child("table");
         p_table->set_attribute("char_offset", std::to_string(_char_offset));
         p_table->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
         p_table->set_attribute("col_min",    std::to_string(_pCtConfig->tableColWidthDefault));
@@ -867,14 +867,14 @@ void CtHtml2Xml::_insert_table()
         }
 
         auto write_row = [&](const std::list<table_cell>& row) {
-            xmlpp::Element* p_row = p_table->add_child("row");
+            CtXmlElement* p_row = p_table->add_child("row");
             for (const auto& cell : row) {
-                xmlpp::Element* p_cell = p_row->add_child("cell");
+                CtXmlElement* p_cell = p_row->add_child("cell");
                 if (cell.spans.empty()) {
                     p_cell->add_child("rich_text");
                 } else {
                     for (const auto& span : cell.spans) {
-                        xmlpp::Element* p_rt = p_cell->add_child("rich_text");
+                        CtXmlElement* p_rt = p_cell->add_child("rich_text");
                         for (const auto& attr : span.attrs)
                             p_rt->set_attribute(attr.first, attr.second);
                         p_rt->set_child_text(str::replace(span.text, "\xC2\xA0", " "));
@@ -903,7 +903,7 @@ void CtHtml2Xml::_insert_codebox()
     _rich_text_save_pending();
 
     // todo: fix this copy-paste from codebox.cc
-    xmlpp::Element* p_codebox_node = _slot_root->add_child("codebox");
+    CtXmlElement* p_codebox_node = _slot_root->add_child("codebox");
     p_codebox_node->set_attribute("char_offset", std::to_string(_char_offset));
     p_codebox_node->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
     p_codebox_node->set_attribute("frame_width", std::to_string(300));
@@ -922,7 +922,7 @@ void CtHtml2Xml::_rich_text_serialize(const std::string& text)
 {
     if (text.empty()) return;
 #if defined(DEBUG_HTML_PARSING)
-    spdlog::debug("{}('{}')", __FUNCTION__, text);
+    ctlog::debug("{}('{}')", __FUNCTION__, text);
 #endif /*DEBUG_HTML_PARSING*/
     int current_tag_style_id = _get_tag_style_id();
 
@@ -951,13 +951,13 @@ void CtHtml2Xml::_rich_text_save_pending()
     if (not _slot_text.empty()) {
         auto& s_style = _slot_styles_cache.front();
 
-        xmlpp::Element* s = _slot_root->add_child("rich_text");
+        CtXmlElement* s = _slot_root->add_child("rich_text");
         for (auto& attr : s_style.styles) {
             s->set_attribute(attr.first, attr.second);
         }
         s->set_child_text(str::replace(_slot_text, "\xC2\xA0"/*utf8 nbsp*/, " "));
 #if defined(DEBUG_HTML_PARSING)
-        spdlog::debug("set_child_text('{}')", _slot_text.c_str());
+        ctlog::debug("set_child_text('{}')", _slot_text.c_str());
 #endif /*DEBUG_HTML_PARSING*/
         _char_offset += _slot_text.size();
     }
@@ -967,7 +967,7 @@ void CtHtml2Xml::_rich_text_save_pending()
 }
 
 
-void CtRedNotebookParser::feed(const Glib::ustring& in)
+void CtRedNotebookParser::feed(const CtString& in)
 {
     _feed_str(in);
 }
@@ -993,7 +993,7 @@ void CtRedNotebookParser::_add_node(std::string&& name, const std::string& conte
     _nodes.emplace_back(std::move(new_node));
 }
 
-void CtNoteCaseHTMLParser::feed(const Glib::ustring& input)
+void CtNoteCaseHTMLParser::feed(const CtString& input)
 {
     _feed_str(input);
 }
@@ -1013,7 +1013,7 @@ std::vector<CtNoteCaseHTMLParser::notecase_split_output> CtNoteCaseHTMLParser::_
      * as anchor points for links). Links are not handled because they require a pro version.
      */
     static const auto reg = Glib::Regex::create("<DT style=\"font-weight: bold;\"><A name=\"[a-z|A-Z|0-9]{22}\"></A>([\\S\\s]*?)</DT>");
-    std::vector<Glib::ustring> split_u = reg->split(Glib::ustring{input});
+    std::vector<CtString> split_u = reg->split(CtString{input});
     std::vector<std::string> split_strs;
     split_strs.reserve(split_u.size());
     for (const auto& part : split_u) {

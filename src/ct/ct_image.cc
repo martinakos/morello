@@ -39,7 +39,7 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
  : CtAnchoredWidget{pCtMainWin, charOffset, justification}
 {
     Glib::RefPtr<Gdk::PixbufLoader> rPixbufLoader = Gdk::PixbufLoader::create(mimeType, true);
-    rPixbufLoader->write(reinterpret_cast<const guint8*>(rawBlob.c_str()), rawBlob.size());
+    rPixbufLoader->write(reinterpret_cast<const uint8_t*>(rawBlob.c_str()), rawBlob.size());
     rPixbufLoader->close();
     _rPixbuf = rPixbufLoader->get_pixbuf();
     _rOrigPixbuf = _rPixbuf;
@@ -67,7 +67,7 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
 }
 
 CtImage::CtImage(CtMainWin* pCtMainWin,
-                 Glib::RefPtr<Gdk::Pixbuf> pixBuf,
+                 CtPixbufPtr pixBuf,
                  const int charOffset,
                  const std::string& justification)
  : CtAnchoredWidget{pCtMainWin, charOffset, justification}
@@ -81,7 +81,7 @@ CtImage::CtImage(CtMainWin* pCtMainWin,
     show_all();
 }
 
-void CtImage::save(const fs::path& file_name, const Glib::ustring& type)
+void CtImage::save(const fs::path& file_name, const CtString& type)
 {
     _rPixbuf->save(file_name.string(), type);
 }
@@ -119,7 +119,7 @@ void CtImagePng::_setup_overlay()
     _highlightArea.set_valign(Gtk::ALIGN_FILL);
     _overlay.add_overlay(_highlightArea);
     _overlay.set_overlay_pass_through(_highlightArea, true);
-    _highlightArea.signal_draw().connect(sigc::mem_fun(*this, &CtImagePng::_on_overlay_draw));
+    _highlightArea.signal_draw().connect(ct_mem_fun(*this, &CtImagePng::_on_overlay_draw));
     _highlightArea.set_no_show_all(true);
     _highlightArea.hide();
     _frame.add(_overlay);
@@ -129,27 +129,27 @@ void CtImagePng::_setup_overlay()
 
 CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
                        const std::string& rawBlob,
-                       const Glib::ustring& link,
+                       const CtString& link,
                        const int charOffset,
                        const std::string& justification)
  : CtImage{pCtMainWin, rawBlob, "image/png", charOffset, justification}
  , _link{link}
  , _rawBlobCache{rawBlob}
 {
-    signal_button_press_event().connect(sigc::mem_fun(*this, &CtImagePng::_on_button_press_event), false);
+    signal_button_press_event().connect(ct_mem_fun(*this, &CtImagePng::_on_button_press_event), false);
     _setup_overlay();
     update_label_widget();
 }
 
 CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
-                       Glib::RefPtr<Gdk::Pixbuf> pixBuf,
-                       const Glib::ustring& link,
+                       CtPixbufPtr pixBuf,
+                       const CtString& link,
                        const int charOffset,
                        const std::string& justification)
  : CtImage{pCtMainWin, pixBuf, charOffset, justification}
  , _link{link}
 {
-    signal_button_press_event().connect(sigc::mem_fun(*this, &CtImagePng::_on_button_press_event), false);
+    signal_button_press_event().connect(ct_mem_fun(*this, &CtImagePng::_on_button_press_event), false);
     _setup_overlay();
     update_label_widget();
 }
@@ -157,8 +157,8 @@ CtImagePng::CtImagePng(CtMainWin* pCtMainWin,
 const std::string& CtImagePng::get_raw_blob()
 {
     if (_rawBlobCache.empty()) {
-        g_autofree gchar* pBuffer{NULL};
-        gsize buffer_size;
+        g_autofree char* pBuffer{NULL};
+        size_t buffer_size;
         const auto& source = _rOrigPixbuf ? _rOrigPixbuf : _rPixbuf;
         source->save_to_buffer(pBuffer, buffer_size, "png");
         _rawBlobCache.assign(pBuffer, buffer_size);
@@ -166,12 +166,12 @@ const std::string& CtImagePng::get_raw_blob()
     return _rawBlobCache;
 }
 
-void CtImagePng::to_xml(xmlpp::Element* p_node_parent,
+void CtImagePng::to_xml(CtXmlElement* p_node_parent,
                         const int offset_adjustment,
                         CtStorageCache* storage_cache,
                         const std::string& multifile_dir)
 {
-    xmlpp::Element* p_image_node = p_node_parent->add_child("encoded_png");
+    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
     p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
     p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_image_node->set_attribute("link", _link);
@@ -225,12 +225,12 @@ CtWidgetDesc CtImagePng::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtImagePng::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache* storage_cache)
+bool CtImagePng::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache* storage_cache)
 {
     bool retVal{true};
     sqlite3_stmt *p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
@@ -264,7 +264,7 @@ bool CtImagePng::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_
         sqlite3_bind_text(p_stmt, 13, _ocrText.c_str(), _ocrText.bytes(), SQLITE_STATIC);
         sqlite3_bind_text(p_stmt, 14, _ocrBoxes.c_str(), _ocrBoxes.size(), SQLITE_STATIC);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);
@@ -390,7 +390,7 @@ void CtImagePng::clear_ocr_highlight()
 }
 
 CtImageAnchor::CtImageAnchor(CtMainWin* pCtMainWin,
-                             const Glib::ustring& anchorName,
+                             const CtString& anchorName,
                              const CtAnchorExpCollState expCollState,
                              const int charOffset,
                              const std::string& justification)
@@ -402,7 +402,7 @@ CtImageAnchor::CtImageAnchor(CtMainWin* pCtMainWin,
  , _anchorName{anchorName}
  , _expCollState{expCollState}
 {
-    signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageAnchor::_on_button_press_event), false);
+    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageAnchor::_on_button_press_event), false);
 }
 
 /*static*/const char* CtImageAnchor::_get_stock_id_for_exp_coll_state(const CtAnchorExpCollState expCollState)
@@ -422,9 +422,9 @@ void CtImageAnchor::_set_exp_coll_state(const CtAnchorExpCollState expCollState)
     }
 }
 
-void CtImageAnchor::to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
+void CtImageAnchor::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
 {
-    xmlpp::Element* p_image_node = p_node_parent->add_child("encoded_png");
+    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
     p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
     p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_image_node->set_attribute("anchor", _anchorName);
@@ -449,12 +449,12 @@ CtWidgetDesc CtImageAnchor::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtImageAnchor::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache*)
+bool CtImageAnchor::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
 {
     bool retVal{true};
     sqlite3_stmt *p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
@@ -479,7 +479,7 @@ bool CtImageAnchor::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offs
         sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
         sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);
@@ -495,37 +495,37 @@ std::shared_ptr<CtAnchoredWidgetState> CtImageAnchor::get_state()
 
 void CtImageAnchor::toggle_exp_coll_state()
 {
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = _pCtMainWin->curr_buffer();
-    Gtk::TextIter textIterAnchor = pTextBuffer->get_iter_at_child_anchor(getTextChildAnchor());
-    const Glib::ustring& anchorName = get_anchor_name();
+    CtTextBufferPtr pTextBuffer = _pCtMainWin->curr_buffer();
+    CtTextIter textIterAnchor = pTextBuffer->get_iter_at_child_anchor(getTextChildAnchor());
+    const CtString& anchorName = get_anchor_name();
     const int headerNum = CtStrUtil::is_header_anchor_name(anchorName);
     if (0 == headerNum) {
-        spdlog::warn("!! unexp {} expCollState {}", anchorName.c_str(), CtAnchorExpCollState::Collapsed == _expCollState ? "coll" : "exp");
+        ctlog::warn("!! unexp {} expCollState {}", anchorName.c_str(), CtAnchorExpCollState::Collapsed == _expCollState ? "coll" : "exp");
     }
     else {
         const std::string tagPropVal{"h" + std::to_string(headerNum)};
         const std::string tagNameH = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_SCALE, tagPropVal);
         const std::string tagNameInvis = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_INVISIBLE, tagPropVal);
-        Glib::RefPtr<Gtk::TextTag> pTextTagH = _pCtMainWin->get_text_tag_table()->lookup(tagNameH);
+        CtTextTagPtr pTextTagH = _pCtMainWin->get_text_tag_table()->lookup(tagNameH);
         if (CtAnchorExpCollState::Expanded == _expCollState) {
-            spdlog::debug("exp2coll {}", headerNum);
+            ctlog::debug("exp2coll {}", headerNum);
             (void)textIterAnchor.forward_to_line_end();
             (void)textIterAnchor.forward_char();
-            Gtk::TextIter textIterEnd{textIterAnchor};
+            CtTextIter textIterEnd{textIterAnchor};
             (void)textIterEnd.forward_to_tag_toggle(pTextTagH);
             // we need to check if a lower header type is in the way / we don't want to include that in the collapsing section
             for (int hTmp = headerNum - 1; hTmp > 0; --hTmp) {
                 const std::string tagPropValTmp{"h" + std::to_string(hTmp)};
                 const std::string tagNameHTmp = _pCtMainWin->get_text_tag_name_exist_or_create(CtConst::TAG_SCALE, tagPropValTmp);
-                Glib::RefPtr<Gtk::TextTag> pTextTagHTmp = _pCtMainWin->get_text_tag_table()->lookup(tagNameHTmp);
-                Gtk::TextIter textIterEndTmp{textIterAnchor};
+                CtTextTagPtr pTextTagHTmp = _pCtMainWin->get_text_tag_table()->lookup(tagNameHTmp);
+                CtTextIter textIterEndTmp{textIterAnchor};
                 (void)textIterEndTmp.forward_to_tag_toggle(pTextTagHTmp);
                 if (textIterEndTmp.get_offset() < textIterEnd.get_offset()) {
                     textIterEnd = textIterEndTmp;
                 }
             }
             //(void)textIterEnd.backward_char();
-            //spdlog::debug("'{}'", pTextBuffer->get_text(textIterAnchor, textIterEnd).c_str());
+            //ctlog::debug("'{}'", pTextBuffer->get_text(textIterAnchor, textIterEnd).c_str());
             pTextBuffer->apply_tag_by_name(tagNameInvis, textIterAnchor, textIterEnd);
             _set_exp_coll_state(CtAnchorExpCollState::Collapsed);
             std::list<CtAnchoredWidget*> anchoredWidgets = _pCtMainWin->curr_tree_iter().get_anchored_widgets(
@@ -535,10 +535,10 @@ void CtImageAnchor::toggle_exp_coll_state()
             }
         }
         else {
-            spdlog::debug("coll2exp {}", headerNum);
-            Glib::RefPtr<Gtk::TextTag> pTextTagInvis = _pCtMainWin->get_text_tag_table()->lookup(tagNameInvis);
+            ctlog::debug("coll2exp {}", headerNum);
+            CtTextTagPtr pTextTagInvis = _pCtMainWin->get_text_tag_table()->lookup(tagNameInvis);
             (void)textIterAnchor.forward_to_tag_toggle(pTextTagInvis);
-            Gtk::TextIter textIterEnd{textIterAnchor};
+            CtTextIter textIterEnd{textIterAnchor};
             (void)textIterEnd.forward_to_tag_toggle(pTextTagInvis);
             pTextBuffer->remove_tag_by_name(tagNameInvis, textIterAnchor, textIterEnd);
             _set_exp_coll_state(CtAnchorExpCollState::Expanded);
@@ -572,7 +572,7 @@ bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
 
 /*static*/const int CtImageLatex::PrintZoom{4};
 /*static*/const std::string CtImageLatex::LatexSpecialFilename{"__ct_special.tex"};
-/*static*/const Glib::ustring CtImageLatex::LatexTextDefault{"\\documentclass{article}\n"
+/*static*/const CtString CtImageLatex::LatexTextDefault{"\\documentclass{article}\n"
                                                              "\\pagestyle{empty}\n"
                                                              "\\usepackage{amsmath}\n"
                                                              "\\begin{document}\n"
@@ -587,7 +587,7 @@ bool CtImageAnchor::_on_button_press_event(GdkEventButton* event)
 /*static*/bool CtImageLatex::_renderingBinariesDviPngOk{true};
 
 CtImageLatex::CtImageLatex(CtMainWin* pCtMainWin,
-                           const Glib::ustring& latexText,
+                           const CtString& latexText,
                            const int charOffset,
                            const std::string& justification,
                            const size_t uniqueId)
@@ -595,13 +595,13 @@ CtImageLatex::CtImageLatex(CtMainWin* pCtMainWin,
  , _latexText{latexText}
  , _uniqueId{uniqueId}
 {
-    signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageLatex::_on_button_press_event), false);
+    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageLatex::_on_button_press_event), false);
     update_tooltip();
 }
 
-void CtImageLatex::to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
+void CtImageLatex::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&/*multifile_dir*/)
 {
-    xmlpp::Element* p_image_node = p_node_parent->add_child("encoded_png");
+    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
     p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
     p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_image_node->set_attribute("filename", CtImageLatex::LatexSpecialFilename);
@@ -623,12 +623,12 @@ CtWidgetDesc CtImageLatex::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtImageLatex::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache*)
+bool CtImageLatex::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
 {
     bool retVal{true};
     sqlite3_stmt *p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
@@ -647,7 +647,7 @@ bool CtImageLatex::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offse
         sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
         sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);
@@ -715,7 +715,7 @@ static const char* get_dvipng_bin_cmd()
     return dvipng_bin_cmd;
 }
 
-/*static*/bool CtImageLatex::isLatexTextSafe(const Glib::ustring& latexText)
+/*static*/bool CtImageLatex::isLatexTextSafe(const CtString& latexText)
 {
     // https://github.com/giuspen/cherrytree/issues/2846
     // Block LaTeX commands that allow arbitrary file-system reads/writes.
@@ -742,15 +742,15 @@ static const char* get_dvipng_bin_cmd()
 
     const std::string text{latexText};
     if (text.find("^^") != std::string::npos) {
-        spdlog::warn("LaTeX content blocked: contains TeX character notation");
+        ctlog::warn("LaTeX content blocked: contains TeX character notation");
         return false;
     }
     if (std::regex_search(text, re_blocked)) {
-        spdlog::warn("LaTeX content blocked: contains dangerous file I/O command");
+        ctlog::warn("LaTeX content blocked: contains dangerous file I/O command");
         return false;
     }
     if (std::regex_search(text, re_input_blocked)) {
-        spdlog::warn("LaTeX content blocked: file input/include command");
+        ctlog::warn("LaTeX content blocked: file input/include command");
         return false;
     }
     return true;
@@ -772,7 +772,7 @@ static const char* get_dvipng_bin_cmd()
     return error;
 }
 
-/*static*/Glib::RefPtr<Gdk::Pixbuf> CtImageLatex::_get_latex_image(CtMainWin* pCtMainWin, const Glib::ustring& latexText, const size_t uniqueId, const int zoom)
+/*static*/CtPixbufPtr CtImageLatex::_get_latex_image(CtMainWin* pCtMainWin, const CtString& latexText, const size_t uniqueId, const int zoom)
 {
     CtImageLatex::ensureRenderingBinariesTested();
     if (not _renderingBinariesLatexOk or not _renderingBinariesDviPngOk) {
@@ -788,7 +788,7 @@ static const char* get_dvipng_bin_cmd()
                               CtConst::CHAR_MINUS + std::to_string(zoom) +
                               CtConst::CHAR_MINUS + CtImageLatex::LatexSpecialFilename;
     const fs::path tmp_filepath_tex = pCtMainWin->get_ct_tmp()->getHiddenFilePath(filename);
-    Glib::file_set_contents(tmp_filepath_tex.string(), latexText);
+    fs::file_set_contents(tmp_filepath_tex.string(), latexText);
     const fs::path tmp_dirpath = tmp_filepath_tex.parent_path();
     const fs::path tex_basename = tmp_filepath_tex.filename();
     // https://github.com/giuspen/cherrytree/issues/2846
@@ -807,8 +807,8 @@ static const char* get_dvipng_bin_cmd()
 #else /* !_WIN32 */
     const std::string latex_bin_cmd = get_latex_bin_cmd();
     if (latex_bin_cmd.find("&&") == std::string::npos) {
-        g_autofree gchar* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree gchar* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
+        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
+        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
         cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
                            CONSOLE_SILENCE_OUTPUT
                            , quoted_tmp_dir, latex_bin_cmd.c_str(), quoted_tex_basename);
@@ -819,18 +819,18 @@ static const char* get_dvipng_bin_cmd()
         // otherwise openin/openout paranoid mode denies access to the source file in /tmp.
     #if defined(_FLATPAK_BUILD)
         const fs::path latex_exe{ "/app/bin/.TinyTeX/bin/x86_64-linux/latex" };
-        g_autofree gchar* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree gchar* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-        g_autofree gchar* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
+        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
+        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
+        g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
         cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
                    CONSOLE_SILENCE_OUTPUT
                    , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
         success = CtMiscUtil::system_cmd(cmd.c_str(), "");
     #elif defined(_SNAP_BUILD)
         const fs::path latex_exe{ "/snap/cherrytree/current/TinyTeX/bin/x86_64-linux/latex" };
-        g_autofree gchar* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-        g_autofree gchar* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-        g_autofree gchar* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
+        g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
+        g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
+        g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
         cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
                    CONSOLE_SILENCE_OUTPUT
                    , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
@@ -843,9 +843,9 @@ static const char* get_dvipng_bin_cmd()
         if (str::startswith(latex_bin_cmd, chain_prefix) and str::endswith(latex_bin_cmd, chain_suffix)) {
             const std::string bin_dir = latex_bin_cmd.substr(chain_prefix.size(), latex_bin_cmd.size() - chain_prefix.size() - chain_suffix.size());
             const fs::path latex_exe = fs::path{bin_dir} / "latex";
-            g_autofree gchar* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
-            g_autofree gchar* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
-            g_autofree gchar* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
+            g_autofree char* quoted_tmp_dir = g_shell_quote(tmp_dirpath.c_str());
+            g_autofree char* quoted_tex_basename = g_shell_quote(tex_basename.c_str());
+            g_autofree char* quoted_latex_exe = g_shell_quote(latex_exe.c_str());
             cmd = fmt::sprintf("cd %s && %s --interaction=batchmode -no-shell-escape --cnf-line=openin_any=p --cnf-line=openout_any=p -output-directory=. %s"
                                CONSOLE_SILENCE_OUTPUT
                                , quoted_tmp_dir, quoted_latex_exe, quoted_tex_basename);
@@ -865,11 +865,11 @@ static const char* get_dvipng_bin_cmd()
     tmp_filepath_noext = tmp_filepath_noext.substr(0, tmp_filepath_noext.size() - 3);
     const fs::path tmp_filepath_dvi = tmp_filepath_noext + "dvi";
     if (not success or not fs::is_regular_file(tmp_filepath_dvi)) {
-        if (success) spdlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_dvi.c_str());
-        g_autofree gchar* pLatexLog{nullptr};
+        if (success) ctlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_dvi.c_str());
+        g_autofree char* pLatexLog{nullptr};
         if (g_file_get_contents((tmp_filepath_noext + "log").c_str(), &pLatexLog, nullptr, nullptr)) {
             const std::string error = getErrorFromLog(pLatexLog);
-            if (not error.empty()) spdlog::error("!! LaTeX: {}", error);
+            if (not error.empty()) ctlog::error("!! LaTeX: {}", error);
         }
         // fallback
         return pCtMainWin->get_icon_theme()->load_icon("ct_bug", 48);
@@ -890,18 +890,18 @@ static const char* get_dvipng_bin_cmd()
                        , get_dvipng_bin_cmd(), latexSizeDpi, quoted_dvi, quoted_png);
     success = CtMiscUtil::system_cmd(cmd.c_str(), CONSOLE_BIN_PREFIX);
     if (not success or not fs::is_regular_file(tmp_filepath_png)) {
-        if (success) spdlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_png.c_str());
+        if (success) ctlog::debug("!! cmd '{}' ok but missing {}", cmd, tmp_filepath_png.c_str());
         _renderingBinariesDviPngOk = false;
         // fallback
         return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
     }
-    Glib::RefPtr<Gdk::Pixbuf> rPixbuf;
+    CtPixbufPtr rPixbuf;
     try {
-        rPixbuf = Gdk::Pixbuf::create_from_file(tmp_filepath_png.c_str());
+        rPixbuf = CtPixbuf::create_from_file(tmp_filepath_png.c_str());
         return rPixbuf;
     }
-    catch (Glib::Error& error) {
-        spdlog::error("{} {}", __FUNCTION__, std::string(error.what()));
+    catch (CtError& error) {
+        ctlog::error("{} {}", __FUNCTION__, std::string(error.what()));
     }
     // fallback
     return pCtMainWin->get_icon_theme()->load_icon("ct_warning", 48);
@@ -925,38 +925,38 @@ static const char* get_dvipng_bin_cmd()
                                                                     , get_dvipng_bin_cmd()).c_str(), CONSOLE_BIN_PREFIX);
 }
 
-/*static*/Glib::ustring CtImageLatex::getRenderingErrorMessage(const Glib::ustring* pLatexText)
+/*static*/CtString CtImageLatex::getRenderingErrorMessage(const CtString* pLatexText)
 {
     if (pLatexText and not isLatexTextSafe(*pLatexText)) {
-        return Glib::ustring{"<b><span foreground=\"red\">"} +
+        return CtString{"<b><span foreground=\"red\">"} +
                _("LaTeX rendering was blocked for security reasons") +
-               Glib::ustring{"</span></b>\n"} +
-               Glib::ustring{"* "} +
+               CtString{"</span></b>\n"} +
+               CtString{"* "} +
                _("The source contains file I/O commands that can access local files") +
-               Glib::ustring{"\n* "} +
+               CtString{"\n* "} +
                _("Remove commands such as \\verbatiminput, \\openin, \\openout and unsafe \\input/\\include paths") +
-               Glib::ustring{"\n"};
+               CtString{"\n"};
     }
     if (not _renderingBinariesLatexOk and not _renderingBinariesDviPngOk) {
-        return Glib::ustring{"<b><span foreground=\"red\">"} + _("Could not access the executables 'latex' and 'dvipng'") + Glib::ustring{"</span></b>\n"} +
-               Glib::ustring{"* "} + _("For example, on Ubuntu the packages to install are:") +
-               Glib::ustring{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n  <tt>$sudo apt install dvipng</tt>\n"} +
-               Glib::ustring{"* "} + _("For example, on macOS the packages to install are:") +
-               Glib::ustring{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
+        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executables 'latex' and 'dvipng'") + CtString{"</span></b>\n"} +
+               CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
+               CtString{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n  <tt>$sudo apt install dvipng</tt>\n"} +
+               CtString{"* "} + _("For example, on macOS the packages to install are:") +
+               CtString{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
     }
     if (not _renderingBinariesLatexOk) {
-        return Glib::ustring{"<b><span foreground=\"red\">"} + _("Could not access the executable 'latex'") + Glib::ustring{"</span></b>\n"} +
-               Glib::ustring{"* "} + _("For example, on Ubuntu the packages to install are:") +
-               Glib::ustring{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n"} +
-               Glib::ustring{"* "} + _("For example, on macOS the packages to install are:") +
-               Glib::ustring{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
+        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executable 'latex'") + CtString{"</span></b>\n"} +
+               CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
+               CtString{"\n  <tt>$sudo apt install texlive-latex-base</tt>\n"} +
+               CtString{"* "} + _("For example, on macOS the packages to install are:") +
+               CtString{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
     }
     if (not _renderingBinariesDviPngOk) {
-        return Glib::ustring{"<b><span foreground=\"red\">"} + _("Could not access the executable 'dvipng'") + Glib::ustring{"</span></b>\n"} +
-               Glib::ustring{"* "} + _("For example, on Ubuntu the packages to install are:") +
-               Glib::ustring{"\n  <tt>$sudo apt install dvipng</tt>\n"} +
-               Glib::ustring{"* "} + _("For example, on macOS the packages to install are:") +
-               Glib::ustring{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
+        return CtString{"<b><span foreground=\"red\">"} + _("Could not access the executable 'dvipng'") + CtString{"</span></b>\n"} +
+               CtString{"* "} + _("For example, on Ubuntu the packages to install are:") +
+               CtString{"\n  <tt>$sudo apt install dvipng</tt>\n"} +
+               CtString{"* "} + _("For example, on macOS the packages to install are:") +
+               CtString{"\n  <tt>$brew install --cask basictex</tt>\n  <tt>$sudo tlmgr update --self</tt>\n  <tt>$sudo tlmgr install dvipng</tt>\n"};
     }
     return "";
 }
@@ -1002,7 +1002,7 @@ bool CtImageLatex::_on_button_press_event(GdkEventButton* event)
         raw.pop_back();
     }
     // Extract basename
-    std::string base = Glib::path_get_basename(raw);
+    std::string base = fs::path_get_basename(raw);
     // If separator or colon remained in basename, strip up to last separator or colon
     auto sep_pos = base.find_last_of("/\\:");
     if (sep_pos != std::string::npos) {
@@ -1058,7 +1058,7 @@ CtImageEmbFile::CtImageEmbFile(CtMainWin* pCtMainWin,
  , _uniqueId{uniqueId}
  , _pathLastMultiFile{pathLastMultiFile}
 {
-    signal_button_press_event().connect(sigc::mem_fun(*this, &CtImageEmbFile::_on_button_press_event), false);
+    signal_button_press_event().connect(ct_mem_fun(*this, &CtImageEmbFile::_on_button_press_event), false);
     update_tooltip();
     update_label_widget();
 }
@@ -1074,19 +1074,19 @@ void CtImageEmbFile::_checkNonEmptyRawBlob(const char* multifile_dir)
         const fs::path multifileRoot{multifile_dir};
         const fs::path embfilePath = multifileRoot / _fileName;
         if (is_safe_multifile_file(embfilePath, multifileRoot)) {
-            _rawBlob = Glib::file_get_contents(embfilePath.string());
-            spdlog::debug("{} FROM multifile constant {}", __FUNCTION__, embfilePath.c_str());
+            _rawBlob = fs::file_get_contents(embfilePath.string());
+            ctlog::debug("{} FROM multifile constant {}", __FUNCTION__, embfilePath.c_str());
         }
         else {
-            spdlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfilePath.c_str());
+            ctlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfilePath.c_str());
             // let's check in the cleanup folder .before
             const fs::path embfileBeforePath = multifileRoot / ".before" / _fileName;
             if (is_safe_multifile_file(embfileBeforePath, multifileRoot)) {
-                _rawBlob = Glib::file_get_contents(embfileBeforePath.string());
-                spdlog::debug("{} FROM multifile before constant {}", __FUNCTION__, embfileBeforePath.c_str());
+                _rawBlob = fs::file_get_contents(embfileBeforePath.string());
+                ctlog::debug("{} FROM multifile before constant {}", __FUNCTION__, embfileBeforePath.c_str());
             }
             else {
-                spdlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfileBeforePath.c_str());
+                ctlog::warn("!! {} refusing to read missing or unsafe {}", __FUNCTION__, embfileBeforePath.c_str());
             }
         }
     }
@@ -1098,20 +1098,20 @@ void CtImageEmbFile::_checkNonEmptyRawBlob(const char* multifile_dir)
     if (not _pathLastMultiFile.empty()
         and fs::is_directory(multifileDocumentRoot)
         and is_safe_multifile_file(_pathLastMultiFile, multifileDocumentRoot)) {
-        _rawBlob = Glib::file_get_contents(_pathLastMultiFile.string());
-        spdlog::debug("{} FROM multifile constant last {}", __FUNCTION__, _pathLastMultiFile.string());
+        _rawBlob = fs::file_get_contents(_pathLastMultiFile.string());
+        ctlog::debug("{} FROM multifile constant last {}", __FUNCTION__, _pathLastMultiFile.string());
     }
     else if (not _pathLastMultiFile.empty()) {
-        spdlog::warn("?? {} missing multifile constant last {}", __FUNCTION__, _pathLastMultiFile.c_str());
+        ctlog::warn("?? {} missing multifile constant last {}", __FUNCTION__, _pathLastMultiFile.c_str());
     }
 }
 
-void CtImageEmbFile::to_xml(xmlpp::Element* p_node_parent,
+void CtImageEmbFile::to_xml(CtXmlElement* p_node_parent,
                             const int offset_adjustment,
                             CtStorageCache*,
                             const std::string& multifile_dir)
 {
-    xmlpp::Element* p_image_node = p_node_parent->add_child("encoded_png");
+    CtXmlElement* p_image_node = p_node_parent->add_child("encoded_png");
     p_image_node->set_attribute("char_offset", std::to_string(_charOffset+offset_adjustment));
     p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_image_node->set_attribute("filename", _fileName.string());
@@ -1132,14 +1132,14 @@ void CtImageEmbFile::to_xml(xmlpp::Element* p_node_parent,
             const fs::path embfilePath = fs::path{multifile_dir} / _fileName;
             if (not fs::exists(embfilePath) or not _rawBlob.empty()) {
                 _checkNonEmptyRawBlob(multifile_dir.c_str());
-                Glib::file_set_contents(embfilePath.string(), _rawBlob);
+                fs::file_set_contents(embfilePath.string(), _rawBlob);
                 if (fs::exists(embfilePath)) {
-                    spdlog::debug("{} written multifile constant name {}, cleared _rawBlob", __FUNCTION__, embfilePath.c_str());
+                    ctlog::debug("{} written multifile constant name {}, cleared _rawBlob", __FUNCTION__, embfilePath.c_str());
                     _pathLastMultiFile = embfilePath;
                     _rawBlob.clear();
                 }
                 else {
-                    spdlog::warn("!! {} multifile constant name {} could not write", __FUNCTION__, embfilePath.c_str());
+                    ctlog::warn("!! {} multifile constant name {} could not write", __FUNCTION__, embfilePath.c_str());
                 }
             }
         }
@@ -1167,12 +1167,12 @@ CtWidgetDesc CtImageEmbFile::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtImageEmbFile::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache*)
+bool CtImageEmbFile::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
 {
     bool retVal{true};
     sqlite3_stmt *p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
@@ -1193,7 +1193,7 @@ bool CtImageEmbFile::to_sqlite(sqlite3* pDb, const gint64 node_id, const int off
         sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
         sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);
@@ -1232,8 +1232,8 @@ void CtImageEmbFile::update_tooltip()
         else {
             snprintf(humanReadableSize, 16, "%.1f KB", embfileKbytes);
         }
-        const Glib::DateTime dateTime{Glib::DateTime::create_now_local(static_cast<gint64>(_timeSeconds))};
-        const Glib::ustring strDateTime = dateTime.format(_pCtMainWin->get_ct_config()->timestampFormat);
+        const Glib::DateTime dateTime{Glib::DateTime::create_now_local(static_cast<int64_t>(_timeSeconds))};
+        const CtString strDateTime = dateTime.format(_pCtMainWin->get_ct_config()->timestampFormat);
         char buffTooltip[128];
         snprintf(buffTooltip, 128, "%s\n%s (%zu Bytes)\n%s", _fileName.c_str(), humanReadableSize, embfileBytes, strDateTime.c_str());
         set_tooltip_text(buffTooltip);
@@ -1243,11 +1243,11 @@ void CtImageEmbFile::update_tooltip()
     }
 }
 
-/*static*/Glib::RefPtr<Gdk::Pixbuf> CtImageEmbFile::_get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName)
+/*static*/CtPixbufPtr CtImageEmbFile::_get_file_icon(CtMainWin* pCtMainWin, const fs::path& fileName)
 {
-    Glib::RefPtr<Gdk::Pixbuf> result;
+    CtPixbufPtr result;
 #ifndef _WIN32
-    g_autofree gchar* ctype = g_content_type_guess(fileName.c_str(), NULL, 0, NULL);
+    g_autofree char* ctype = g_content_type_guess(fileName.c_str(), NULL, 0, NULL);
     if (ctype && !g_content_type_is_unknown(ctype)) {
         if (GIcon* icon = g_content_type_get_icon(ctype)) { // Glib::wrap will unref object
             Gtk::IconInfo info = pCtMainWin->get_icon_theme()->lookup_icon(Glib::wrap(icon), pCtMainWin->get_ct_config()->embfileIconSize, Gtk::ICON_LOOKUP_USE_BUILTIN);
@@ -1287,7 +1287,7 @@ CtHorizLine::CtHorizLine(CtMainWin* pCtMainWin,
  : CtAnchoredWidget{pCtMainWin, charOffset, justification}
 {
     _drawArea.set_size_request(100, 14);
-    _drawArea.signal_draw().connect(sigc::mem_fun(*this, &CtHorizLine::_on_draw));
+    _drawArea.signal_draw().connect(ct_mem_fun(*this, &CtHorizLine::_on_draw));
     _frame.add(_drawArea);
     show_all();
 }
@@ -1297,7 +1297,7 @@ bool CtHorizLine::_on_draw(const Cairo::RefPtr<Cairo::Context>& cr)
     const int width = _drawArea.get_allocated_width();
     const int height = _drawArea.get_allocated_height();
     auto styleCtx = _drawArea.get_style_context();
-    Gdk::RGBA fgColor = styleCtx->get_color(Gtk::STATE_FLAG_NORMAL);
+    CtColor fgColor = styleCtx->get_color(Gtk::STATE_FLAG_NORMAL);
     cr->set_source_rgba(fgColor.get_red(), fgColor.get_green(), fgColor.get_blue(), 1.0);
     cr->set_line_width(2.0);
     const double y = height / 2.0;
@@ -1314,9 +1314,9 @@ void CtHorizLine::apply_width_height(const int parentTextWidth)
     }
 }
 
-void CtHorizLine::to_xml(xmlpp::Element* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&)
+void CtHorizLine::to_xml(CtXmlElement* p_node_parent, const int offset_adjustment, CtStorageCache*, const std::string&)
 {
-    xmlpp::Element* p_node = p_node_parent->add_child("encoded_png");
+    CtXmlElement* p_node = p_node_parent->add_child("encoded_png");
     p_node->set_attribute("char_offset", std::to_string(_charOffset + offset_adjustment));
     p_node->set_attribute(CtConst::TAG_JUSTIFICATION, _justification);
     p_node->set_attribute("filename", SpecialFilename);
@@ -1335,12 +1335,12 @@ CtWidgetDesc CtHorizLine::to_widget_desc(int charOffset)
     return desc;
 }
 
-bool CtHorizLine::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset_adjustment, CtStorageCache*)
+bool CtHorizLine::to_sqlite(sqlite3* pDb, const int64_t node_id, const int offset_adjustment, CtStorageCache*)
 {
     bool retVal{true};
     sqlite3_stmt* p_stmt;
     if (sqlite3_prepare_v2(pDb, CtStorageSqlite::TABLE_IMAGE_INSERT, -1, &p_stmt, nullptr) != SQLITE_OK) {
-        spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
+        ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_PREPV2, sqlite3_errmsg(pDb));
         retVal = false;
     }
     else {
@@ -1359,7 +1359,7 @@ bool CtHorizLine::to_sqlite(sqlite3* pDb, const gint64 node_id, const int offset
         sqlite3_bind_text(p_stmt, 13, "", -1, SQLITE_STATIC);
         sqlite3_bind_text(p_stmt, 14, "", -1, SQLITE_STATIC);
         if (sqlite3_step(p_stmt) != SQLITE_DONE) {
-            spdlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
+            ctlog::error("{}: {}", CtStorageSqlite::ERR_SQLITE_STEP, sqlite3_errmsg(pDb));
             retVal = false;
         }
         sqlite3_finalize(p_stmt);

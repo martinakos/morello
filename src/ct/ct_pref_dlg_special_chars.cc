@@ -134,7 +134,7 @@ Gtk::Widget* CtPrefDlg::build_tab_special_characters()
     pMainBox->pack_start(*frame_editor, false, false);
 
     textview_special_chars->get_buffer()->signal_changed().connect([this, textview_special_chars](){
-        Glib::ustring new_special_chars = textview_special_chars->get_buffer()->get_text();
+        CtString new_special_chars = textview_special_chars->get_buffer()->get_text();
         new_special_chars = str::replace(new_special_chars, CtConst::CHAR_NEWLINE, "");
         if (_pConfig->specialChars.item() != new_special_chars) {
             _pConfig->specialChars = new_special_chars;
@@ -234,7 +234,7 @@ Gtk::Widget* CtPrefDlg::build_tab_special_characters()
         _pConfig->enableSymbolAutoreplace = checkbutton_enable_symbol_autoreplace->get_active();
     });
     button_symbol_autoreplace_help->signal_clicked().connect([this](){
-        Glib::ustring helpMsg = Glib::ustring{"<b>"} + _("Supported Symbols Auto Replacements") + "</b>:\n" +
+        CtString helpMsg = CtString{"<b>"} + _("Supported Symbols Auto Replacements") + "</b>:\n" +
             str::xml_escape("-->    →\n"
                             "<--    ←\n"
                             "==>    ⇒\n"
@@ -244,7 +244,7 @@ Gtk::Widget* CtPrefDlg::build_tab_special_characters()
                             "(c)    ©\n"
                             "(r)    ®\n"
                             "(tm)    ™\n") +
-            Glib::ustring{"\n<b>"} + _("Only at the Start of the Line") + "</b>:\n" +
+            CtString{"\n<b>"} + _("Only at the Start of the Line") + "</b>:\n" +
             str::xml_escape("*    •\n"
                             "[]    ☐\n"
                             "->    →\n"

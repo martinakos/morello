@@ -27,16 +27,15 @@
 #include "ct_treestore.h"
 #include "ct_codebox.h"
 #include "ct_table.h"
-#include <libxml++/libxml++.h>
 
 struct CtClipboardData
 {
     CtClipboardData() {}
-    xmlpp::Document xml_doc;
-    Glib::ustring html_text;
-    Glib::ustring plain_text;
-    Glib::ustring rich_text;
-    Glib::RefPtr<Gdk::Pixbuf> pix_buf;
+    CtXmlDocument xml_doc;
+    CtString html_text;
+    CtString plain_text;
+    CtString rich_text;
+    CtPixbufPtr pix_buf;
     bool from_column_edit{false};
 };
 
@@ -46,13 +45,13 @@ public:
     CtClipboard(CtMainWin* pCtMainWin);
 
 public:
-    static void on_cut_clipboard(GtkTextView* pTextView, gpointer codebox);
-    static void on_copy_clipboard(GtkTextView* pTextView, gpointer codebox);
-    static void on_paste_clipboard(GtkTextView* pTextView, gpointer codebox);
+    static void on_cut_clipboard(GtkTextView* pTextView, void* codebox);
+    static void on_copy_clipboard(GtkTextView* pTextView, void* codebox);
+    static void on_paste_clipboard(GtkTextView* pTextView, void* codebox);
     // GTK button-press-event callback used to intercept middle-click PRIMARY paste
     // before GtkTextView's default handler runs (which would bypass our undo tracking).
-    // Connect via g_signal_connect; returns TRUE for handled middle-clicks to stop emission.
-    static gboolean on_button_press_event(GtkWidget* pWidget, GdkEventButton* event, gpointer codebox);
+    // Connect via g_signal_connect; returns true for handled middle-clicks to stop emission.
+    static bool on_button_press_event(GtkWidget* pWidget, GdkEventButton* event, void* codebox);
     static void force_plain_text() { _static_force_plain_text = true; }
 
 private:
@@ -73,36 +72,36 @@ public:
     void          table_column_to_clipboard(CtTableCommon* pTable);
     void          table_column_paste(CtTableCommon* pTable);
     void          node_link_to_clipboard(CtTreeIter node);
-    void          anchor_link_to_clipboard(CtTreeIter node, const Glib::ustring& anchor_name);
-    Glib::ustring rich_text_get_from_text_buffer_selection(CtTreeIter node_iter,
-                                                           Glib::RefPtr<Gtk::TextBuffer> text_buffer,
-                                                           Gtk::TextIter iter_sel_start,
-                                                           Gtk::TextIter iter_sel_end,
-                                                           gchar change_case = 'n',
+    void          anchor_link_to_clipboard(CtTreeIter node, const CtString& anchor_name);
+    CtString rich_text_get_from_text_buffer_selection(CtTreeIter node_iter,
+                                                           CtTextBufferPtr text_buffer,
+                                                           CtTextIter iter_sel_start,
+                                                           CtTextIter iter_sel_end,
+                                                           char change_case = 'n',
                                                            bool exclude_iter_sel_end = false,
                                                            const std::list<CtAnchoredWidget*>* pCellWidgets = nullptr);
     // When pOutWidgets is non-null, collected widgets are returned to the caller
     // and NOT added to the main tree store (used when pasting into a rich cell).
-    void from_xml_string_to_buffer(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
-                                   const Glib::ustring& xml_string,
+    void from_xml_string_to_buffer(CtTextBufferPtr text_buffer,
+                                   const CtString& xml_string,
                                    bool* const pPasteHadWidgets = nullptr,
                                    std::list<CtAnchoredWidget*>* pOutWidgets = nullptr);
 
 private:
-    void _rich_text_process_slot(xmlpp::Element* root,
+    void _rich_text_process_slot(CtXmlElement* root,
                                  int start_offset,
                                  int end_offset,
-                                 Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+                                 CtTextBufferPtr text_buffer,
                                  CtAnchoredWidget* obj_element,
-                                 gchar change_case = 'n');
-    void _dom_node_to_rich_text(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
-                                xmlpp::Node* dom_node);
+                                 char change_case = 'n');
+    void _dom_node_to_rich_text(CtTextBufferPtr text_buffer,
+                                CtXmlNode* dom_node);
 
 private:
-    void _selection_to_clipboard(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+    void _selection_to_clipboard(CtTextBufferPtr text_buffer,
                                  Gtk::TextView* sourceview,
-                                 Gtk::TextIter iter_sel_start,
-                                 Gtk::TextIter iter_sel_end,
+                                 CtTextIter iter_sel_start,
+                                 CtTextIter iter_sel_end,
                                  int num_chars,
                                  CtCodebox* pCodebox);
     void _set_clipboard_data(const std::vector<std::string>& targets_list,
@@ -122,13 +121,13 @@ public:
     void on_received_to_cf_hdrop(const Gtk::SelectionData& selection_data, Gtk::TextView* pTextView, const bool forcePlain, const bool fromDragNDrop = false);
 
 private:
-    Glib::ustring _codebox_to_yaml(CtCodebox* codebox);
-    void          _yaml_to_codebox(const Glib::ustring& yaml_text, Gtk::TextView* pTextView);
-    void          _xml_to_codebox(const Glib::ustring& xml_text, Gtk::TextView* pTextView);
-    static Glib::ustring _clipboard_html_add_inline_styles(Glib::ustring html);
+    CtString _codebox_to_yaml(CtCodebox* codebox);
+    void          _yaml_to_codebox(const CtString& yaml_text, Gtk::TextView* pTextView);
+    void          _xml_to_codebox(const CtString& xml_text, Gtk::TextView* pTextView);
+    static CtString _clipboard_html_add_inline_styles(CtString html);
     static std::string   _clipboard_html_flatten_lists(const std::string& html);
 
-    void _uri_or_filepath_list_into_rich_text(const std::vector<Glib::ustring>& uri_or_file_paths,
+    void _uri_or_filepath_list_into_rich_text(const std::vector<CtString>& uri_or_file_paths,
                                               Gtk::TextView* pTextView);
 
 private:
@@ -144,5 +143,5 @@ class Win32HtmlFormat
 {
 public:
     std::string encode(std::string html_in);
-    Glib::ustring convert_from_ms_clipboard(const Glib::ustring& html_in, std::string* source_url = nullptr);
+    CtString convert_from_ms_clipboard(const CtString& html_in, std::string* source_url = nullptr);
 };

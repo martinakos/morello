@@ -79,9 +79,9 @@ CtTimelinePanel::CtTimelinePanel(CtMainWin* pCtMainWin)
 
     _treeView.set_activate_on_single_click(true);
     _treeView.signal_row_activated().connect(
-        sigc::mem_fun(*this, &CtTimelinePanel::_on_row_activated));
+        ct_mem_fun(*this, &CtTimelinePanel::_on_row_activated));
     _treeView.signal_row_expanded().connect(
-        sigc::mem_fun(*this, &CtTimelinePanel::_on_row_expanded));
+        ct_mem_fun(*this, &CtTimelinePanel::_on_row_expanded));
 
     _scrolledWindow.set_policy(Gtk::POLICY_AUTOMATIC, Gtk::POLICY_AUTOMATIC);
     _scrolledWindow.add(_treeView);
@@ -92,13 +92,13 @@ void CtTimelinePanel::_set_row(const Gtk::TreeModel::Row& row, const CtTimelineE
 {
     row[_columns.colIsGroup]      = false;
     row[_columns.colNodeId]       = entry.nodeId;
-    row[_columns.colOperation]    = Glib::ustring(entry.actionDescription);
+    row[_columns.colOperation]    = CtString(entry.actionDescription);
     row[_columns.colTimestamp]    = str::time_format(_pCtMainWin->get_ct_config()->timestampFormat,
                                                      static_cast<time_t>(entry.timestamp));
     row[_columns.colTimestampRaw] = entry.timestamp;
     row[_columns.colCursorPos]    = entry.cursorPos;
     row[_columns.colScrollPos]    = entry.scrollPos;
-    row[_columns.colActionType]   = Glib::ustring(entry.actionType);
+    row[_columns.colActionType]   = CtString(entry.actionType);
     row[_columns.colRegionOffset] = entry.regionOffset;
     row[_columns.colRegionLength] = entry.regionLength;
     row[_columns.colCanvasIdx]    = entry.canvasIdx;
@@ -115,8 +115,8 @@ CtTimelineEntry CtTimelinePanel::_get_row(const Gtk::TreeModel::Row& row) const
     e.timestamp = row[_columns.colTimestampRaw];
     e.cursorPos = row[_columns.colCursorPos];
     e.scrollPos = row[_columns.colScrollPos];
-    e.actionDescription = static_cast<Glib::ustring>(row[_columns.colOperation]);
-    e.actionType = static_cast<Glib::ustring>(row[_columns.colActionType]);
+    e.actionDescription = static_cast<CtString>(row[_columns.colOperation]);
+    e.actionType = static_cast<CtString>(row[_columns.colActionType]);
     e.regionOffset = row[_columns.colRegionOffset];
     e.regionLength = row[_columns.colRegionLength];
     e.canvasIdx = row[_columns.colCanvasIdx];
@@ -127,7 +127,7 @@ CtTimelineEntry CtTimelinePanel::_get_row(const Gtk::TreeModel::Row& row) const
     return e;
 }
 
-void CtTimelinePanel::_set_group_row(const Gtk::TreeModel::Row& row, const gint64 nodeId)
+void CtTimelinePanel::_set_group_row(const Gtk::TreeModel::Row& row, const int64_t nodeId)
 {
     row[_columns.colIsGroup] = true;
     row[_columns.colNodeId] = nodeId;
@@ -147,36 +147,36 @@ void CtTimelinePanel::_set_group_name(const Gtk::TreeModel::Row& row)
     // a deleted node: the name and path stored with its newest action that has them
     std::string name, path;
     find_node_name(row[_columns.colNodeId], name, path);
-    row[_columns.colName] = Glib::ustring{name};
-    const Glib::ustring deleted = Glib::ustring("(") + _("deleted") + ")";
+    row[_columns.colName] = CtString{name};
+    const CtString deleted = CtString("(") + _("deleted") + ")";
     row[_columns.colNameMarkup] = name.empty() ? str::xml_escape(deleted)
                                                : "<b>" + str::xml_escape(name) + "</b> " + str::xml_escape(deleted);
-    row[_columns.colIcon] = Glib::RefPtr<Gdk::Pixbuf>{};
-    row[_columns.colTooltip] = path.empty() ? Glib::ustring{} : Glib::ustring{str::xml_escape(path)};
+    row[_columns.colIcon] = CtPixbufPtr{};
+    row[_columns.colTooltip] = path.empty() ? CtString{} : CtString{str::xml_escape(path)};
 }
 
 void CtTimelinePanel::_update_group_summary(const Gtk::TreeModel::Row& row)
 {
     _set_group_name(row);
     const size_t numActions = row.children().size();
-    const gint64 visitTime = row[_columns.colVisitTime];
+    const int64_t visitTime = row[_columns.colVisitTime];
     if (0u == numActions and visitTime > 0) {
-        row[_columns.colOperation] = Glib::ustring{_("Visited")};
+        row[_columns.colOperation] = CtString{_("Visited")};
         row[_columns.colTimestamp] = str::time_format(_pCtMainWin->get_ct_config()->timestampFormat,
                                                       static_cast<time_t>(visitTime));
         row[_columns.colTimestampRaw] = visitTime;
         return;
     }
-    row[_columns.colOperation] = 1u == numActions ? Glib::ustring{_("1 action")}
-                                                  : Glib::ustring{str::format(_("%s actions"), std::to_string(numActions))};
+    row[_columns.colOperation] = 1u == numActions ? CtString{_("1 action")}
+                                                  : CtString{str::format(_("%s actions"), std::to_string(numActions))};
     if (numActions > 0) {
         // the time of the newest action
         const Gtk::TreeModel::Row newest = *row.children().begin();
         if (1u == numActions and newest[_columns.colActionType] == PROTECTED_ACTION_TYPE) {
-            row[_columns.colOperation] = static_cast<Glib::ustring>(newest[_columns.colOperation]);
+            row[_columns.colOperation] = static_cast<CtString>(newest[_columns.colOperation]);
         }
-        row[_columns.colTimestamp] = static_cast<Glib::ustring>(newest[_columns.colTimestamp]);
-        row[_columns.colTimestampRaw] = static_cast<gint64>(newest[_columns.colTimestampRaw]);
+        row[_columns.colTimestamp] = static_cast<CtString>(newest[_columns.colTimestamp]);
+        row[_columns.colTimestampRaw] = static_cast<int64_t>(newest[_columns.colTimestampRaw]);
     }
 }
 
@@ -197,7 +197,7 @@ void CtTimelinePanel::add_entry(const CtTimelineEntry& entry)
     // newest on top; the action joins the newest entry when that is on the same node,
     // otherwise it starts a new entry, unfolded (the others fold)
     auto topRows = _rTreeStore->children();
-    Gtk::TreeModel::iterator groupIter;
+    CtTreeRowIter groupIter;
     if (not topRows.empty() and (*topRows.begin())[_columns.colNodeId] == entry.nodeId) {
         groupIter = topRows.begin();
     }
@@ -224,7 +224,7 @@ void CtTimelinePanel::add_visit(const CtTreeIter& visitedIter)
     const CtConfig* pConfig = _pCtMainWin->get_ct_config();
     if (not pConfig->timelineEnabled or not pConfig->timelineShowVisits or _selectingNode or not visitedIter) return;
     // inside a password protected area the visit is to its root: the names below it are protected
-    const gint64 areaId = _pCtMainWin->get_protected_areas().enclosing_area_id(visitedIter);
+    const int64_t areaId = _pCtMainWin->get_protected_areas().enclosing_area_id(visitedIter);
     const CtTreeIter treeIter = 0 == areaId ? visitedIter : _pCtMainWin->get_tree_store().get_node_from_node_id(areaId);
     auto topRows = _rTreeStore->children();
     if (not topRows.empty() and (*topRows.begin())[_columns.colNodeId] == treeIter.get_node_id()) return;
@@ -270,7 +270,7 @@ CtTimelineEntry CtTimelinePanel::_get_group_visit(const Gtk::TreeModel::Row& row
     return visit;
 }
 
-void CtTimelinePanel::updateCursorScroll(gint64 nodeId, int cursorPos, int scrollPos)
+void CtTimelinePanel::updateCursorScroll(int64_t nodeId, int cursorPos, int scrollPos)
 {
     // the newest entry of the node is the one navigation returns to
     _for_each_action([&](const Gtk::TreeModel::Row& row) {
@@ -281,7 +281,7 @@ void CtTimelinePanel::updateCursorScroll(gint64 nodeId, int cursorPos, int scrol
     });
 }
 
-void CtTimelinePanel::remove_entries_for_node(gint64 nodeId)
+void CtTimelinePanel::remove_entries_for_node(int64_t nodeId)
 {
     std::vector<CtTimelineEntry> kept;
     bool removed = false;
@@ -299,7 +299,7 @@ void CtTimelinePanel::remove_entries_for_node(gint64 nodeId)
     }
 }
 
-void CtTimelinePanel::add_protected_entry(const gint64 areaId)
+void CtTimelinePanel::add_protected_entry(const int64_t areaId)
 {
     CtTimelineEntry entry = _pCtMainWin->get_protected_areas().protected_timeline_entry(areaId);
     entry.timestamp = std::time(nullptr);
@@ -388,7 +388,7 @@ void CtTimelinePanel::_fill_groups(const std::vector<CtTimelineEntry>& entries)
     _rTreeStore->clear();
 
     // newest first, so the visit that started an entry comes after its actions
-    Gtk::TreeModel::iterator groupIter;
+    CtTreeRowIter groupIter;
     bool groupStarted{false}; // by a visit: older entries go in another entry
     for (const auto& entry : entries) {
         if (not groupIter or groupStarted or (*groupIter)[_columns.colNodeId] != entry.nodeId) {
@@ -439,7 +439,7 @@ void CtTimelinePanel::update_show_icons()
     _pIconColumn->set_visible(_pCtMainWin->get_ct_config()->timelineShowIcons);
 }
 
-bool CtTimelinePanel::find_node_name(const gint64 nodeId, std::string& name, std::string& path) const
+bool CtTimelinePanel::find_node_name(const int64_t nodeId, std::string& name, std::string& path) const
 {
     // the actions, and the visits on entry rows, newest first
     auto f_found = [&](const Gtk::TreeModel::Row& row) {
@@ -459,7 +459,7 @@ bool CtTimelinePanel::find_node_name(const gint64 nodeId, std::string& name, std
     return false;
 }
 
-void CtTimelinePanel::adjustOffsetsForNode(gint64 nodeId, const std::vector<CtCommand::OffsetShift>& shifts)
+void CtTimelinePanel::adjustOffsetsForNode(int64_t nodeId, const std::vector<CtCommand::OffsetShift>& shifts)
 {
     if (shifts.empty()) return;
 
@@ -502,14 +502,14 @@ void CtTimelinePanel::_on_row_activated(const Gtk::TreeModel::Path& path, Gtk::T
     _navigate_to_entry(entry);
 }
 
-void CtTimelinePanel::_on_row_expanded(const Gtk::TreeModel::iterator& iter, const Gtk::TreeModel::Path& path)
+void CtTimelinePanel::_on_row_expanded(const CtTreeRowIter& iter, const Gtk::TreeModel::Path& path)
 {
     // one entry at a time shows its actions
     if (path.size() != 1) return;
     _fold_other_entries(iter);
 }
 
-void CtTimelinePanel::_fold_other_entries(const Gtk::TreeModel::iterator& iter)
+void CtTimelinePanel::_fold_other_entries(const CtTreeRowIter& iter)
 {
     for (const auto& row : _rTreeStore->children()) {
         if (row == *iter) continue;
@@ -520,7 +520,7 @@ void CtTimelinePanel::_fold_other_entries(const Gtk::TreeModel::iterator& iter)
     }
 }
 
-void CtTimelinePanel::_on_group_activated(const Gtk::TreeModel::Path& path, const gint64 nodeId)
+void CtTimelinePanel::_on_group_activated(const Gtk::TreeModel::Path& path, const int64_t nodeId)
 {
     // a click on an entry unfolds or folds its actions and opens its node; only a click
     // on an action replays
@@ -529,7 +529,7 @@ void CtTimelinePanel::_on_group_activated(const Gtk::TreeModel::Path& path, cons
     _open_node(nodeId);
 }
 
-void CtTimelinePanel::_open_node(const gint64 nodeId)
+void CtTimelinePanel::_open_node(const int64_t nodeId)
 {
     if (_replayBusy) {
         _pendingEntry.reset();
@@ -550,11 +550,11 @@ void CtTimelinePanel::_open_node(const gint64 nodeId)
     _select_node(nodeId);
 }
 
-void CtTimelinePanel::_select_node(const gint64 nodeId)
+void CtTimelinePanel::_select_node(const int64_t nodeId)
 {
     CtTreeIter ctIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (!ctIter) {
-        spdlog::warn("Timeline: node {} not found", nodeId);
+        ctlog::warn("Timeline: node {} not found", nodeId);
         return;
     }
     _pCtMainWin->_navigatingHistory = true;
@@ -568,7 +568,7 @@ void CtTimelinePanel::_navigate_to_entry(const CtTimelineEntry& entry)
 {
     CtTreeIter ctIter = _pCtMainWin->get_tree_store().get_node_from_node_id(entry.nodeId);
     if (!ctIter) {
-        spdlog::warn("Timeline: node {} not found", entry.nodeId);
+        ctlog::warn("Timeline: node {} not found", entry.nodeId);
         return;
     }
 
@@ -585,7 +585,7 @@ void CtTimelinePanel::_navigate_to_entry(const CtTimelineEntry& entry)
     _pCtMainWin->get_tree_view().scroll_to_row(store->get_path(ctIter), 0.5);
 
     // another node selected before the replay starts: no replay, and the view unfrozen
-    auto f_switched_away = [this](const gint64 nodeId) {
+    auto f_switched_away = [this](const int64_t nodeId) {
         CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
         if (currIter and currIter.get_node_id() == nodeId) return false;
         _thaw_text_view();
@@ -651,13 +651,13 @@ void CtTimelinePanel::_replayEntry(const CtTimelineEntry& entry)
     }
 }
 
-std::vector<CtTimelineEntry> CtTimelinePanel::_collect_node_entries(gint64 nodeId,
+std::vector<CtTimelineEntry> CtTimelinePanel::_collect_node_entries(int64_t nodeId,
                                                                   const std::unordered_set<std::string>& actionTypes) const
 {
     std::vector<CtTimelineEntry> entries;
     _for_each_action([&](const Gtk::TreeModel::Row& row) {
         if (row[_columns.colNodeId] == nodeId) {
-            const std::string actionType = static_cast<Glib::ustring>(row[_columns.colActionType]);
+            const std::string actionType = static_cast<CtString>(row[_columns.colActionType]);
             if (actionTypes.count(actionType)) {
                 entries.push_back(_get_row(row));
             }
@@ -704,7 +704,7 @@ void CtTimelinePanel::_replayViaModel(const CtTimelineEntry& entry)
 
     // The target entry itself must have a valid delta
     if (!CtDeltaEngine::isReplayable(nodeEntries[targetIdx].deltaData)) {
-        spdlog::info("Timeline: target entry has no delta, fallback highlight");
+        ctlog::info("Timeline: target entry has no delta, fallback highlight");
         _replayFallbackHighlight(entry);
         return;
     }
@@ -712,7 +712,7 @@ void CtTimelinePanel::_replayViaModel(const CtTimelineEntry& entry)
     // Start from what the buffer shows, not from the model: the model of a node not
     // yet synced in this session can be empty, and restoring that would blank the node
     CtTreeIter ctIter = _pCtMainWin->get_tree_store().get_node_from_node_id(entry.nodeId);
-    auto nodeBuffer = ctIter ? ctIter.get_node_text_buffer() : Glib::RefPtr<Gtk::TextBuffer>{};
+    auto nodeBuffer = ctIter ? ctIter.get_node_text_buffer() : CtTextBufferPtr{};
     if (!nodeBuffer) return;
     const CtNodeContent currentContent = buildContentFromBuffer(nodeBuffer, ctIter.get_anchored_widgets());
 
@@ -724,11 +724,11 @@ void CtTimelinePanel::_replayViaModel(const CtTimelineEntry& entry)
     // Rewind from newest (index 0) to target+1
     for (int i = 0; i < targetIdx; ++i) {
         if (!CtDeltaEngine::isReplayable(nodeEntries[i].deltaData)) {
-            spdlog::debug("Timeline: skipping non-replayable entry at index {}", i);
+            ctlog::debug("Timeline: skipping non-replayable entry at index {}", i);
             continue;
         }
         if (!CtDeltaEngine::applyReverse(workingCopy, nodeEntries[i].deltaData)) {
-            spdlog::warn("Timeline: applyReverse failed at index {}", i);
+            ctlog::warn("Timeline: applyReverse failed at index {}", i);
             _replayFallbackHighlight(entry);
             return;
         }
@@ -737,7 +737,7 @@ void CtTimelinePanel::_replayViaModel(const CtTimelineEntry& entry)
 
     // Apply reverse of the target entry to get beforeState
     if (!CtDeltaEngine::applyReverse(workingCopy, nodeEntries[targetIdx].deltaData)) {
-        spdlog::warn("Timeline: applyReverse failed for target entry");
+        ctlog::warn("Timeline: applyReverse failed for target entry");
         _replayFallbackHighlight(entry);
         return;
     }
@@ -865,7 +865,7 @@ void CtTimelinePanel::_replayViaDrawingModel(const CtTimelineEntry& entry)
     }
 
     if (!CtDeltaEngine::isDrawingDelta(drawingEntries[targetIdx].deltaData)) {
-        spdlog::info("Timeline: target drawing entry has no delta, fallback canvas highlight");
+        ctlog::info("Timeline: target drawing entry has no delta, fallback canvas highlight");
         if (entry.canvasIdx >= 0) _replayCanvas(entry.canvasIdx);
         return;
     }
@@ -875,7 +875,7 @@ void CtTimelinePanel::_replayViaDrawingModel(const CtTimelineEntry& entry)
     for (int i = 0; i < targetIdx; ++i) {
         if (!CtDeltaEngine::isDrawingDelta(drawingEntries[i].deltaData)) continue;
         if (!CtDeltaEngine::applyReverseDrawing(canvasesCopy, drawingEntries[i].deltaData)) {
-            spdlog::warn("Timeline: applyReverseDrawing failed at index {}", i);
+            ctlog::warn("Timeline: applyReverseDrawing failed at index {}", i);
             if (entry.canvasIdx >= 0) _replayCanvas(entry.canvasIdx);
             return;
         }
@@ -883,7 +883,7 @@ void CtTimelinePanel::_replayViaDrawingModel(const CtTimelineEntry& entry)
     auto afterCanvases = canvasesCopy;
 
     if (!CtDeltaEngine::applyReverseDrawing(canvasesCopy, drawingEntries[targetIdx].deltaData)) {
-        spdlog::warn("Timeline: applyReverseDrawing failed for target drawing entry");
+        ctlog::warn("Timeline: applyReverseDrawing failed for target drawing entry");
         if (entry.canvasIdx >= 0) _replayCanvas(entry.canvasIdx);
         return;
     }
@@ -1045,10 +1045,10 @@ void CtTimelinePanel::_settle_layout_until_stable()
     if (not vAdj) return;
     // widgets such as rich tables size themselves over several layout passes: wait
     // until the height of the buffer stops changing
-    const gint64 deadline = g_get_monotonic_time() + 400000;
+    const int64_t deadline = ct_monotonic_usec() + 400000;
     double lastUpper{-1};
     int stableChecks{0};
-    while (g_get_monotonic_time() < deadline and stableChecks < 3 and not _replayCancelled) {
+    while (ct_monotonic_usec() < deadline and stableChecks < 3 and not _replayCancelled) {
         _settle_layout();
         const double upper = vAdj->get_upper();
         if (upper == lastUpper) {
@@ -1359,7 +1359,7 @@ void CtTimelinePanel::_replayCanvas(int canvasIdx)
         }, kHoldMs);
 }
 
-void CtTimelinePanel::_replayTreeRow(gint64 /*nodeId*/)
+void CtTimelinePanel::_replayTreeRow(int64_t /*nodeId*/)
 {
     constexpr int kHoldMs = 2000;
     auto& treeView = _pCtMainWin->get_tree_view();
@@ -1368,7 +1368,7 @@ void CtTimelinePanel::_replayTreeRow(gint64 /*nodeId*/)
     if (auto settings = Gtk::Settings::get_default()) {
         isDark = settings->property_gtk_application_prefer_dark_theme();
     }
-    Glib::ustring highlightColor = isDark ? "#554400" : "#FFFFAA";
+    CtString highlightColor = isDark ? "#554400" : "#FFFFAA";
 
     auto css = Gtk::CssProvider::create();
     css->load_from_data("treeview.timeline-flash row:selected { background-color: " +
@@ -1390,7 +1390,7 @@ void CtTimelinePanel::_replayTreeRow(gint64 /*nodeId*/)
 void CtTimelinePanel::_stopReplay()
 {
     // a text replay ended the edit session of its node
-    const gint64 restartNodeId = _replayState.replayingDrawing ? -1 : _replayState.replayNodeId;
+    const int64_t restartNodeId = _replayState.replayingDrawing ? -1 : _replayState.replayNodeId;
     if (_replayState.timeout.connected()) {
         _replayState.timeout.disconnect();
     }
@@ -1456,7 +1456,7 @@ void CtTimelinePanel::_finish_cancelled_replay()
         _navigate_to_entry(entry);
     }
     else if (_pendingNodeId) {
-        const gint64 nodeId = *_pendingNodeId;
+        const int64_t nodeId = *_pendingNodeId;
         _pendingNodeId.reset();
         _select_node(nodeId);
     }
@@ -1475,7 +1475,7 @@ void CtTimelinePanel::on_node_switched()
     }
 }
 
-void CtTimelinePanel::_restartEditSession(gint64 nodeId)
+void CtTimelinePanel::_restartEditSession(int64_t nodeId)
 {
     // as after undo/redo, so that typing in the node is tracked again
     CtTreeIter currIter = _pCtMainWin->curr_tree_iter();

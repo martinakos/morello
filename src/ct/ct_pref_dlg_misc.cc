@@ -132,7 +132,7 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
     checkbutton_start_on_systray->set_sensitive(_pConfig->systrayOn);
 
 #ifdef HAVE_NLS
-    auto f_getButtonLabel = [this](const std::string langCode)->Glib::ustring{
+    auto f_getButtonLabel = [this](const std::string langCode)->CtString{
         auto it = _mapCountryLanguages.find(langCode);
         return it != _mapCountryLanguages.end() ? it->second : _("System Default");
     };
@@ -188,8 +188,8 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
     }
 
     auto f_on_proxy_url_port_changed = [this, pEntry_proxy_url=entry_proxy_url, pEntry_proxy_port=entry_proxy_port](){
-        const Glib::ustring url = str::trim(pEntry_proxy_url->get_text());
-        const Glib::ustring port = str::trim(pEntry_proxy_port->get_text());;
+        const CtString url = str::trim(pEntry_proxy_url->get_text());
+        const CtString port = str::trim(pEntry_proxy_port->get_text());;
         if (port.empty()) {
             _pConfig->proxyUrlColonPort = url;
         }
@@ -259,7 +259,7 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
     });
     checkbutton_debug_log->signal_toggled().connect([this, pCheckbutton_debug_log=checkbutton_debug_log, pFile_chooser_button_debug_log_dir=file_chooser_button_debug_log_dir](){
         if (pCheckbutton_debug_log->get_active()) {
-            Glib::file_set_contents(fs::get_cherrytree_logcfg_filepath().string(), "");
+            fs::file_set_contents(fs::get_cherrytree_logcfg_filepath().string(), "");
         }
         else {
             fs::remove(fs::get_cherrytree_logcfg_filepath());
@@ -268,7 +268,7 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
         need_restart(RESTART_REASON::DEBUG_LOG);
     });
     file_chooser_button_debug_log_dir->signal_file_set().connect([this, pFile_chooser_button_debug_log_dir=file_chooser_button_debug_log_dir](){
-        Glib::file_set_contents(fs::get_cherrytree_logcfg_filepath().string(),
+        fs::file_set_contents(fs::get_cherrytree_logcfg_filepath().string(),
                                 pFile_chooser_button_debug_log_dir->get_filename());
         need_restart(RESTART_REASON::DEBUG_LOG);
     });
@@ -326,11 +326,11 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
     button_country_language->signal_clicked().connect([this, pButton_country_language=button_country_language, f_getStockId, f_getButtonLabel](){
 
         struct customCompare {
-            bool operator()(const std::pair<std::string, Glib::ustring>& l, const std::pair<std::string, Glib::ustring>& r) const {
+            bool operator()(const std::pair<std::string, CtString>& l, const std::pair<std::string, CtString>& r) const {
                 return l.second < r.second;
             }
         };
-        std::set<std::pair<std::string, Glib::ustring>, customCompare> orderedSet{_mapCountryLanguages.begin(), _mapCountryLanguages.end()};
+        std::set<std::pair<std::string, CtString>, customCompare> orderedSet{_mapCountryLanguages.begin(), _mapCountryLanguages.end()};
 
         Glib::RefPtr<CtChooseDialogListStore> rItemStore = CtChooseDialogListStore::create();
         const std::string currLang = CtMiscUtil::get_ct_language();
@@ -344,19 +344,19 @@ Gtk::Widget* CtPrefDlg::build_tab_misc()
             }
             ++pathCurrIdx;
         }
-        Gtk::TreeModel::iterator res = CtDialogs::choose_item_dialog(*this,
+        CtTreeRowIter res = CtDialogs::choose_item_dialog(*this,
                                                           _("Language"),
                                                           rItemStore,
                                                           nullptr/*single_column_name*/,
                                                           std::to_string(pathSelectIdx),
                                                           std::make_pair(200, _pConfig->winRect[3]));
         if (res) {
-            const Glib::ustring selLangId = res->get_value(rItemStore->columns.key);
+            const CtString selLangId = res->get_value(rItemStore->columns.key);
             pButton_country_language->set_label(f_getButtonLabel(selLangId));
             pButton_country_language->set_image(*_pCtMainWin->new_managed_image_from_stock(f_getStockId(selLangId), Gtk::ICON_SIZE_MENU));
             need_restart(RESTART_REASON::LANG);
             g_file_set_contents(fs::get_cherrytree_langcfg_filepath().c_str(),
-                                selLangId.c_str(), (gssize)selLangId.bytes(), nullptr);
+                                selLangId.c_str(), (ssize_t)selLangId.bytes(), nullptr);
         }
     });
 #endif /* HAVE_NLS */

@@ -51,7 +51,7 @@ Gtk::Widget* CtPrefDlg::build_tab_kb_shortcuts()
     auto shortcut_column = Gtk::manage(new Gtk::TreeViewColumn{});
     shortcut_column->pack_start(*shortcut_cell_renderer, true);
     shortcut_column->set_cell_data_func(*shortcut_cell_renderer, [&](Gtk::CellRenderer* cell,
-        const Gtk::TreeModel::iterator& iter
+        const CtTreeRowIter& iter
     ){
         ((Gtk::CellRendererText*)cell)->property_markup() = "  " + str::xml_escape(CtStrUtil::get_accelerator_label(iter->get_value(_shortcutModelColumns.shortcut))) + "  ";
     });
@@ -136,7 +136,7 @@ bool CtPrefDlg::edit_shortcut(Gtk::TreeView* treeview)
         if (not shortcut.empty()) {
             for (const CtMenuAction& action : _pCtMenu->get_actions()) {
                 if (action.id != id and
-                    Glib::ustring{action.get_shortcut(_pCtMainWin->get_ct_config())}.lowercase() == Glib::ustring{shortcut}.lowercase())
+                    CtString{action.get_shortcut(_pCtMainWin->get_ct_config())}.lowercase() == CtString{shortcut}.lowercase())
                 {
                     std::string message = "<b>" + str::format(_("The Keyboard Shortcut '%s' is already in use."), str::xml_escape(CtStrUtil::get_accelerator_label(shortcut))) + "</b>\n\n";
                     message += str::format(_("The current associated action is '%s'"), str::xml_escape(str::replace(action.name, "_", ""))) + "\n\n";
@@ -228,7 +228,7 @@ bool CtPrefDlg::edit_shortcut_dialog(std::string& shortcut, const std::string& d
     radiobutton_kb_none->signal_toggled().connect(f_kb_shortcut_on_off);
 
     key_entry->signal_key_press_event().connect([key_entry](GdkEventKey* key)->bool{
-        Glib::ustring keyname = gdk_keyval_name(key->keyval);
+        CtString keyname = gdk_keyval_name(key->keyval);
         if (keyname.size() == 1) keyname = keyname.uppercase();
         key_entry->set_text(keyname);
         key_entry->select_region(0, (int)keyname.size());

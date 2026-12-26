@@ -36,7 +36,7 @@ void CtActions::doc_path_to_clipboard()
     }
     const fs::path currDocFilePath = _pCtMainWin->get_ct_storage()->get_file_path();
     if (currDocFilePath.empty()) {
-        spdlog::debug("{} EMPTY", __FUNCTION__);
+        ctlog::debug("{} EMPTY", __FUNCTION__);
         return;
     }
     CtClipboard{_pCtMainWin}.plain_text_to_clipboard(currDocFilePath.c_str());
@@ -118,21 +118,21 @@ void CtActions::file_save_as()
         }
     }
     while (currDocFilepath == filepath);
-    if (Glib::file_test(filepath, Glib::FILE_TEST_EXISTS)) {
+    if (fs::exists(filepath)) {
         // overwrite confirmation here
         std::string message;
-        if (Glib::file_test(filepath, Glib::FILE_TEST_IS_DIR)) {
+        if (fs::is_directory(filepath)) {
             // if the output is multifile and the folder is empty, then we are good, otherwise we need to ask
             if (CtDocType::MultiFile != storageSelArgs.ctDocType or
                 fs::get_dir_entries(filepath).size())
             {
                 message = str::format(_("A folder '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
-                    str::xml_escape(Glib::path_get_basename(filepath)), str::xml_escape(Glib::path_get_dirname(filepath)));
+                    str::xml_escape(fs::path_get_basename(filepath)), str::xml_escape(fs::path_get_dirname(filepath)));
             }
         }
         else {
             message = str::format(_("A file '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
-                str::xml_escape(Glib::path_get_basename(filepath)), str::xml_escape(Glib::path_get_dirname(filepath)));
+                str::xml_escape(fs::path_get_basename(filepath)), str::xml_escape(fs::path_get_dirname(filepath)));
         }
         if (message.size()) {
             if (not CtDialogs::question_dialog(message, *_pCtMainWin)) {
@@ -221,7 +221,7 @@ void CtActions::preferences_import()
     _pCtConfig->currColour_fg = ctConfigImported.currColour_fg;
     _pCtConfig->currColour_bg = ctConfigImported.currColour_bg;
     _pCtConfig->currColour_nn = ctConfigImported.currColour_nn;
-    for (const Gdk::RGBA& colour : ctConfigImported.coloursUserPalette) {
+    for (const CtColor& colour : ctConfigImported.coloursUserPalette) {
         _pCtConfig->coloursUserPalette.move_or_push_front(colour);
     }
     _pCtConfig->restoreExpColl = ctConfigImported.restoreExpColl;
@@ -427,7 +427,7 @@ void CtActions::preferences_export()
     _pCtConfig->write_to_file(filepath);
 }
 
-void CtActions::command_selnode_str(const Glib::ustring& entryStr)
+void CtActions::command_selnode_str(const CtString& entryStr)
 {
     auto id = CtDialogs::dialog_selnode(_pCtMainWin, entryStr);
     if (id != -1) {
@@ -465,7 +465,7 @@ void CtActions::toggle_agent_access()
     exePathJson = str::replace(exePathJson, "\\", "\\\\");
     exePathJson = str::replace(exePathJson, "\"", "\\\"");
     const std::string jsonEntry = "\"cherrytree\": {\"command\": \"" + exePathJson + "\", \"args\": [\"--mcp-stdio\"]}";
-    CtDialogs::info_dialog_with_copy(Glib::ustring{"<b>"} + _("AI agents can now read and change the open document.") + "</b>\n\n" +
+    CtDialogs::info_dialog_with_copy(CtString{"<b>"} + _("AI agents can now read and change the open document.") + "</b>\n\n" +
                                          _("To connect an agent, do this once:"),
                                      {{_("<b>Claude Code</b>, in a terminal:"), CtAgentServer::add_command("claude")},
                                       {_("<b>Codex CLI</b>, in a terminal:"), CtAgentServer::add_command("codex")},

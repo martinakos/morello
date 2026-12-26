@@ -29,7 +29,7 @@
 #include <set>
 #include <glibmm/ustring.h>
 #include <libxml2/libxml/HTMLparser.h>
-#include "ct_xml_compat.h"
+#include "ct_xml.h"
 #include <gtkmm.h>
 #include <unordered_set>
 #include <unordered_map>
@@ -54,7 +54,7 @@ public:
 class CtParserInterface
 {
 public:
-    virtual void feed(const Glib::ustring&) = 0;
+    virtual void feed(const CtString&) = 0;
     virtual ~CtParserInterface() = default;
 };
 
@@ -64,7 +64,7 @@ public:
 class CtConfig;
 class CtDocumentBuilder
 {
-    using broken_links_t = std::map<Glib::ustring, std::vector<xmlpp::Element*>>;
+    using broken_links_t = std::map<CtString, std::vector<CtXmlElement*>>;
 
 public:
     enum class checkbox_state
@@ -77,7 +77,7 @@ public:
     explicit CtDocumentBuilder(const CtConfig* pCtConfig);
 
     void add_scale_tag(int level, std::optional<std::string> data);
-    void add_weight_tag(const Glib::ustring& level, std::optional<std::string> data);
+    void add_weight_tag(const CtString& level, std::optional<std::string> data);
     void add_italic_tag(std::optional<std::string> data);
     void add_strikethrough_tag(std::optional<std::string> data);
     void add_list(uint8_t level, const std::string& data);
@@ -93,7 +93,7 @@ public:
     void add_monospace_tag(std::optional<std::string> text);
     void add_tag_data(std::string_view, std::string data);
     void add_codebox(const std::string& language, const std::string& text);
-    void add_table(const std::vector<std::vector<Glib::ustring>>& table_matrix);
+    void add_table(const std::vector<std::vector<CtString>>& table_matrix);
     void add_image(const std::string& path);
     void add_hrule();
     void add_broken_link(const std::string& link);
@@ -104,13 +104,13 @@ public:
     [[nodiscard]] constexpr bool tag_empty() const
     {
         if (!_current_element) return true;
-        else                   return !CT_XML_GET_CHILD_TEXT(_current_element);
+        else                   return !_current_element->get_child_text();
     }
 
     std::string to_string() { return _document->write_to_string(); }
-    xmlpp::Node* root_node() const { return _document->get_root_node(); }
+    CtXmlNode* root_node() const { return _document->get_root_node(); }
     const broken_links_t& broken_links() const { return _broken_links; }
-    std::shared_ptr<xmlpp::Document> document() const { return _document; }
+    std::shared_ptr<CtXmlDocument> document() const { return _document; }
 
     void wipe();
 
@@ -118,13 +118,13 @@ private:
     const CtConfig* const _pCtConfig;
     std::unordered_map<std::string_view, bool> _open_tags;
 
-    xmlpp::Element* _build_root_el();
+    CtXmlElement* _build_root_el();
 
     // XML generation
-    std::shared_ptr<xmlpp::Document> _document{std::make_unique<xmlpp::Document>()};
+    std::shared_ptr<CtXmlDocument> _document{std::make_unique<CtXmlDocument>()};
 
-    xmlpp::Element* _current_element = nullptr;
-    xmlpp::Element* _last_element = nullptr;
+    CtXmlElement* _current_element = nullptr;
+    CtXmlElement* _last_element = nullptr;
     broken_links_t _broken_links;
     int _currOffset{0};
 };
@@ -169,7 +169,7 @@ public:
      * @param word_end
      * @return
      */
-    std::pair<Gtk::TextIter, Gtk::TextIter> find_formatting_boundaries(Gtk::TextIter start_bounds, Gtk::TextIter word_end) const;
+    std::pair<CtTextIter, CtTextIter> find_formatting_boundaries(CtTextIter start_bounds, CtTextIter word_end) const;
 
     const tags_map_t& open_tokens_map() const { return _open_tokens_map; }
     const tags_map_t& close_tokens_map() const { return _close_tokens_map; }
@@ -221,7 +221,7 @@ public:
     explicit CtMDParser(CtConfig* config);
     CtMDParser(CtConfig* config, std::shared_ptr<CtTextParser> parser) : CtDocBuildingParser{config}, _pCtConfig{config}, _text_parser{std::move(parser)}{}
 
-    void feed(const Glib::ustring& stream) override;
+    void feed(const CtString& stream) override;
 
     virtual ~CtMDParser() = default;
 
@@ -240,7 +240,7 @@ private:
     void _pop_table();
     std::vector<CtTextParser::token_schema> _token_schemas();
 
-    using TableRow = std::vector<Glib::ustring>;
+    using TableRow = std::vector<CtString>;
     using TableMatrix = std::vector<TableRow>;
     TableRow _current_table_row;
     TableMatrix _current_table;
@@ -314,7 +314,7 @@ public:
     CtHtmlParser() = default;
     virtual ~CtHtmlParser() = default;
 
-    virtual void feed(const Glib::ustring& html);
+    virtual void feed(const CtString& html);
 
     virtual void handle_starttag(std::string_view tag, const char** atts) = 0;
     virtual void handle_endtag(std::string_view tag) = 0;
@@ -365,22 +365,22 @@ public:
 
 public:
     // virtuals of CtHtmlParser
-    void feed(const Glib::ustring& html) override;
+    void feed(const CtString& html) override;
     void handle_starttag(std::string_view tag, const char** atts) override;
     void handle_endtag(std::string_view tag) override;
     void handle_data(const std::string& text) override;
 
 public:
     void set_local_dir(const std::string& dir)    { _local_dir = dir; }
-    void set_outter_xml_doc(xmlpp::Document* doc) { _outter_doc = doc; }
+    void set_outter_xml_doc(CtXmlDocument* doc) { _outter_doc = doc; }
     void set_status_bar(CtStatusBar* status_bar);
-    void set_fallback_pixbuf(Glib::RefPtr<Gdk::Pixbuf> pixbuf) { _fallbackPixbuf = std::move(pixbuf); }
+    void set_fallback_pixbuf(CtPixbufPtr pixbuf) { _fallbackPixbuf = std::move(pixbuf); }
 
-    Glib::ustring to_string() { return _xml_doc->write_to_string(); }
-    const xmlpp::Document& doc() const { return *_xml_doc; }
+    CtString to_string() { return _xml_doc->write_to_string(); }
+    const CtXmlDocument& doc() const { return *_xml_doc; }
 
 private:
-    void _parse_style_attribute(const Glib::ustring& style_data);
+    void _parse_style_attribute(const CtString& style_data);
     void _start_adding_tag_styles();
     void _add_tag_style(const std::string& style, const std::string& value);
     void _end_adding_tag_styles();
@@ -388,9 +388,9 @@ private:
     int  _get_tag_style_id();
     void _put_tag_styles_on_top_cache();
 
-    Gdk::RGBA   _get_current_bg_color() const;
+    CtColor   _get_current_bg_color() const;
     std::map<std::string, std::string> _current_cell_attrs() const;
-    std::string _convert_html_color(const std::string& html_color, const std::optional<Gdk::RGBA>& bg_color = std::nullopt);
+    std::string _convert_html_color(const std::string& html_color, const std::optional<CtColor>& bg_color = std::nullopt);
     void        _insert_image(std::string img_path, std::string trailing_chars);
     void        _insert_table();
     void        _insert_codebox();
@@ -403,7 +403,7 @@ private:
     std::string           _local_dir;
     std::string           _image_referrer;
     bool                  _use_image_origin_as_referrer{false};
-    Glib::RefPtr<Gdk::Pixbuf> _fallbackPixbuf;
+    CtPixbufPtr _fallbackPixbuf;
 
     // releated to parsing html
     ParserState           _state;
@@ -419,10 +419,10 @@ private:
     std::list<std::list<table_cell>> _table;
 
     // related to generating xml
-    xmlpp::Document        _temp_doc;
-    xmlpp::Document*       _outter_doc{nullptr};
-    xmlpp::Document*       _xml_doc{nullptr};
-    xmlpp::Element*        _slot_root;
+    CtXmlDocument        _temp_doc;
+    CtXmlDocument*       _outter_doc{nullptr};
+    CtXmlDocument*       _xml_doc{nullptr};
+    CtXmlElement*        _slot_root;
     int                    _char_offset;
     std::string            _slot_text;
     int                    _slot_style_id;
@@ -437,31 +437,31 @@ private:
 class CtMarkdownFilter
 {
 public:
-    CtMarkdownFilter(std::unique_ptr<CtClipboard> clipboard, Glib::RefPtr<Gtk::TextBuffer> buffer, CtConfig* config);
+    CtMarkdownFilter(std::unique_ptr<CtClipboard> clipboard, CtTextBufferPtr buffer, CtConfig* config);
     /// Reset parser state
     void reset();
 
     /// Connect to a new buffer
-    void buffer(Glib::RefPtr<Gtk::TextBuffer> text_buffer);
+    void buffer(CtTextBufferPtr text_buffer);
 
     constexpr void active(bool active) { _active = active; }
     [[nodiscard]] bool active() const;
 
 private:
-    void _on_buffer_insert(const Gtk::TextBuffer::iterator& position, const Glib::ustring& text, int bytes);
-    void _on_buffer_erase(const Gtk::TextIter& begin, const Gtk::TextIter& end);
+    void _on_buffer_insert(const CtTextIter& position, const CtString& text, int bytes);
+    void _on_buffer_erase(const CtTextIter& begin, const CtTextIter& end);
 
     void _markdown_insert();
-    void _apply_tag(const Glib::ustring& tag, const Gtk::TextIter& start, const Gtk::TextIter& end);
+    void _apply_tag(const CtString& tag, const CtTextIter& start, const CtTextIter& end);
 
     std::string _get_new_md_tag_name() const;
 
 private:
-    std::array<sigc::connection, 4> _buff_connections;
+    std::array<CtConnection, 4> _buff_connections;
     bool _active = false;
 
     CtConfig* _config;
-    Glib::RefPtr<Gtk::TextBuffer> _buffer;
+    CtTextBufferPtr _buffer;
 
     std::shared_ptr<CtTokenMatcher> _md_matcher;
     std::shared_ptr<CtMDParser> _md_parser;
@@ -481,7 +481,7 @@ public:
         std::string contents;
     };
 
-    void feed(const Glib::ustring& data) override;
+    void feed(const CtString& data) override;
 
     const std::vector<page>& parsed_pages() const { return _parsed_pages; }
 
@@ -492,7 +492,7 @@ private:
 class CtIndentedListParser : public CtParserInterface
 {
 public:
-    void feed(const Glib::ustring& data) override;
+    void feed(const CtString& data) override;
     const std::vector<CtMempadParser::page>& parsed_pages() const { return _parsed_pages; }
 
 private:
@@ -502,7 +502,7 @@ private:
 class CtTreepadParser : public CtParserInterface
 {
 public:
-    void feed(const Glib::ustring& data) override;
+    void feed(const CtString& data) override;
     const std::vector<CtMempadParser::page>& parsed_pages() const { return _parsed_pages; }
 
 private:
@@ -521,7 +521,7 @@ class CtZimParser : public CtDocBuildingParser
 public:
     explicit CtZimParser(CtConfig* config);
 
-    void feed(const Glib::ustring& in) override;
+    void feed(const CtString& in) override;
 
 private:
     std::vector<CtTextParser::token_schema> _token_schemas();
@@ -536,12 +536,12 @@ class CtLeoParser : public CtParserInterface
 {
 public:
     struct leo_node {
-        Glib::ustring content;
-        Glib::ustring name = "";
+        CtString content;
+        CtString name = "";
         std::vector<leo_node> children;
     };
 
-    void feed(const Glib::ustring& in) override;
+    void feed(const CtString& in) override;
 
     const std::vector<leo_node>& nodes() const { return _leo_nodes; }
 
@@ -551,7 +551,7 @@ private:
 
 struct ct_basic_node {
     std::string name;
-    std::shared_ptr<xmlpp::Document> doc = nullptr;
+    std::shared_ptr<CtXmlDocument> doc = nullptr;
 };
 
 class CtRedNotebookParser : public CtParserInterface
@@ -560,7 +560,7 @@ public:
     using node = ct_basic_node;
     explicit CtRedNotebookParser(CtConfig* config) : _ct_config{config} {}
 
-    void feed(const Glib::ustring& in) override;
+    void feed(const CtString& in) override;
 
     const std::vector<node>& nodes() const { return _nodes; }
 
@@ -583,7 +583,7 @@ public:
     using node = ct_basic_node;
     explicit CtNoteCaseHTMLParser(CtConfig* config) : _ct_config{config} {}
 
-    void feed(const Glib::ustring& input) override;
+    void feed(const CtString& input) override;
 
     const std::vector<node>& nodes() const { return _nodes; }
 

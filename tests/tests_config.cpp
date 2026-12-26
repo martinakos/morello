@@ -1,0 +1,152 @@
+/*
+ * tests_config.cpp
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_config.h"
+#include "ct_key_file.h"
+#include "tests_common.h"
+#include <QTemporaryDir>
+
+TEST(KeyFileTest, ReadsTheFormatOfGKeyFile)
+{
+    CtKeyFile f;
+    f.load_from_data("# comment\n\n[a]\ntext=one\\stwo\\nthree\\\\\nspaced = x\nyes=true\nno=false\nnumber=-12\nreal=1.5\nempty=\n"
+                     "[b]\ntext=\xF0\x9F\x98\x80;\n");
+    EXPECT_EQ("one two\nthree\\", f.get_string("a", "text").value_or("?"));
+    EXPECT_EQ("x", f.get_string("a", "spaced").value_or("?"));
+    EXPECT_EQ(true, f.get_boolean("a", "yes"));
+    EXPECT_EQ(false, f.get_boolean("a", "no"));
+    EXPECT_EQ(-12, f.get_integer("a", "number"));
+    EXPECT_EQ(1.5, f.get_double("a", "real"));
+    EXPECT_EQ("", f.get_string("a", "empty").value_or("?"));
+    EXPECT_EQ("\xF0\x9F\x98\x80;", f.get_string("b", "text").value_or("?"));
+    EXPECT_FALSE(f.get_integer("a", "text"));
+    EXPECT_FALSE(f.get_boolean("a", "number"));
+    EXPECT_FALSE(f.has_key("a", "missing"));
+    EXPECT_FALSE(f.has_key("missing", "text"));
+}
+
+TEST(KeyFileTest, WritesWhatItReads)
+{
+    CtKeyFile f;
+    const std::string text = "  two spaces, a tab\t, a \\ and\nlines\r\n \xF0\x9F\x98\x80 = # [x]";
+    f.set_string("g", "text", text);
+    f.set_double("g", "real", 0.25);
+    f.set_integer("h", "number", 7);
+    f.set_string("g", "text2", "");
+    CtKeyFile again;
+    again.load_from_data(f.to_data());
+    EXPECT_EQ(text, again.get_string("g", "text").value_or("?"));
+    EXPECT_EQ(0.25, again.get_double("g", "real"));
+    EXPECT_EQ(7, again.get_integer("h", "number"));
+    EXPECT_EQ((std::vector<std::string>{"text", "real", "text2"}), again.get_keys("g"));
+    EXPECT_EQ(f.to_data(), again.to_data());
+}
+
+class ConfigTest : public ::testing::Test
+{
+protected:
+    std::string path(const char* name) const { return dir.filePath(name).toStdString(); }
+    std::string write(const char* name, const std::string& data) const
+    {
+        fs::file_set_contents(path(name), data);
+        return path(name);
+    }
+    QTemporaryDir dir;
+};
+
+TEST_F(ConfigTest, FileOfDocmodel)
+{
+    CtConfig config{write("config.cfg",
+        "[state]\ndoc_0=/tmp/a b.ctbx\nexpcol_0=1,True_2,False\nnodep_0=2:1\ncurs_0=17\nvscr_0=300\nsearch_0=caf\xC3\xA9\nwin_size_w=1200\n"
+        "colours_user=#ff0000:#00ff00\n"
+        "[editor]\nrt_style_scheme=user-1\nauto_smart_quotes=false\n"
+        "[fonts]\nrt_font=Sans 14\nrt_reset_font_size=11\ncode_font=Monospace 9\n"
+        "[colors]\nstyle_1_text_fg=#010203\nstyle_1_text_bg=#fafbfc\n"
+        "[misc]\nmenubar_tree_ui_list=tree_add_node,tree_node_link,separator,quit_app\n"
+        "[keyboard]\nsave=<Control>s\n")};
+    ASSERT_TRUE(config.getInitLoadFromFileOk());
+    ASSERT_EQ(1u, config.recentDocsFilepaths.size());
+    const CtRecentDocRestore& restore = config.recentDocsRestore.at("/tmp/a b.ctbx");
+    EXPECT_EQ("2:1", restore.node_path);
+    EXPECT_EQ(17, restore.cursor_pos.value);
+    EXPECT_EQ(300, restore.v_adj_val);
+    EXPECT_EQ("caf\xC3\xA9", config.latestSearches.front().raw());
+    EXPECT_EQ(1200, config.winRect[2]);
+    EXPECT_FALSE(config.autoSmartQuotes);
+    EXPECT_EQ(2u, config.coloursUserPalette.size());
+    // the zoom is not kept
+    EXPECT_EQ("Sans 11", config.rtFont.raw());
+    // colours of the style scheme
+    EXPECT_EQ("#010203", config.rtDefFg);
+    EXPECT_EQ("#fafbfc", config.rtDefBg);
+    // the new menu entries
+    EXPECT_EQ("tree_add_node,tree_node_link,tree_browse_tags,separator,quit_app", config.menubarTreeUiList);
+    EXPECT_EQ("<Control>s", config.customKbShortcuts.at("save"));
+}
+
+TEST_F(ConfigTest, DarkSchemeOfDocmodel)
+{
+    CtConfig config{write("config.cfg", "[editor]\nrt_style_scheme=cobalt-darkened\n")};
+    EXPECT_EQ(CtConst::PAGE_DARK_BG, config.rtDefBg);
+    EXPECT_EQ(CtConst::PAGE_DARK_FG, config.rtDefFg);
+}
+
+TEST_F(ConfigTest, RoundTrip)
+{
+    CtConfig config{path("missing.cfg")};
+    EXPECT_FALSE(config.getInitLoadFromFileOk());
+    config.recentDocsFilepaths.push_back(fs::path{"/tmp/one.ctbx"});
+    config.recentDocsRestore["/tmp/one.ctbx"].node_path = "3";
+    config.recentDocsRestore["/tmp/one.ctbx"].cursor_pos = CtFileOffset{5};
+    config.latestReplaces.push_back(CtString{" spaces "});
+    config.rtDefBg = "#123456";
+    config.tableRows = 9;
+    config.codeLanguagesUsed = "C++;Python";
+    config.customKbShortcuts["save"] = "";
+    config.scalableH1.scale = 2.25;
+    config.coloursUserPalette.move_or_push_back(CtColor{"#0000ff"});
+    ASSERT_TRUE(config.write_to_file(path("one.cfg")));
+    CtConfig again{path("one.cfg")};
+    EXPECT_EQ(5, again.recentDocsRestore.at("/tmp/one.ctbx").cursor_pos.value);
+    EXPECT_EQ(" spaces ", again.latestReplaces.front().raw());
+    EXPECT_EQ("#123456", again.rtDefBg);
+    EXPECT_EQ(9, again.tableRows);
+    EXPECT_EQ("C++;Python", again.codeLanguagesUsed);
+    EXPECT_EQ(1u, again.customKbShortcuts.count("save"));
+    EXPECT_EQ(config.scalableH1.serialise(), again.scalableH1.serialise());
+    // a second round changes nothing
+    ASSERT_TRUE(again.write_to_file(path("two.cfg")));
+    CtConfig third{path("two.cfg")};
+    ASSERT_TRUE(third.write_to_file(path("three.cfg")));
+    EXPECT_EQ(fs::file_get_contents(path("two.cfg")), fs::file_get_contents(path("three.cfg")));
+}
+
+TEST_F(ConfigTest, ImportPreferencesLeavesTheDocuments)
+{
+    CtConfig mine{write("mine.cfg", "[state]\ndoc_0=/tmp/mine.ctbx\nwin_size_w=1000\n[table]\ntable_rows=4\n")};
+    CtConfig other{write("other.cfg", "[state]\ndoc_0=/tmp/other.ctbx\nwin_size_w=500\n[table]\ntable_rows=8\n[keyboard]\nsave=<Control>s\n")};
+    mine.import_preferences(other);
+    EXPECT_EQ(8, mine.tableRows);
+    EXPECT_EQ(1000, mine.winRect[2]);
+    EXPECT_EQ("/tmp/mine.ctbx", mine.recentDocsFilepaths.front().string());
+    EXPECT_EQ("<Control>s", mine.customKbShortcuts.at("save"));
+}

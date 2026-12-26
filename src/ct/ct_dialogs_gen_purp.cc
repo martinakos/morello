@@ -48,7 +48,7 @@ int _run_native_dialog_blocking(Gtk::NativeDialog& dialog)
 
 }
 
-CtDialogTextEntry::CtDialogTextEntry(const Glib::ustring& title,
+CtDialogTextEntry::CtDialogTextEntry(const CtString& title,
                                      const bool forPassword,
                                      Gtk::Window* pParentWin)
 {
@@ -72,8 +72,8 @@ CtDialogTextEntry::CtDialogTextEntry(const Glib::ustring& title,
         });
         get_content_area()->pack_start(_checkbuttonShow, false, false, 0);
     }
-    _entry.signal_key_press_event().connect(sigc::mem_fun(*this, &CtDialogTextEntry::_on_entry_key_press_event), false/*call me before other*/);
-    _entry.signal_icon_press().connect(sigc::mem_fun(*this, &CtDialogTextEntry::_on_entry_icon_press));
+    _entry.signal_key_press_event().connect(ct_mem_fun(*this, &CtDialogTextEntry::_on_entry_key_press_event), false/*call me before other*/);
+    _entry.signal_icon_press().connect(ct_mem_fun(*this, &CtDialogTextEntry::_on_entry_icon_press));
     get_content_area()->show_all();
 }
 
@@ -94,10 +94,10 @@ bool CtDialogTextEntry::_on_entry_key_press_event(GdkEventKey* pEventKey)
     return false;
 }
 
-Gtk::TreeModel::iterator CtDialogs::choose_item_dialog(Gtk::Window& parent,
-                                            const Glib::ustring& title,
+CtTreeRowIter CtDialogs::choose_item_dialog(Gtk::Window& parent,
+                                            const CtString& title,
                                             Glib::RefPtr<CtChooseDialogListStore> pModel,
-                                            const gchar* single_column_name/*= nullptr*/,
+                                            const char* single_column_name/*= nullptr*/,
                                             const std::string& pathToSelect/*= "0"*/,
                                             std::optional<std::pair<int,int>> use_size/*= std::nullopt*/,
                                             const bool column_is_colour/*= false*/)
@@ -120,7 +120,7 @@ Gtk::TreeModel::iterator CtDialogs::choose_item_dialog(Gtk::Window& parent,
     const auto treePathToSelect = Gtk::TreePath{pathToSelect};
     pElementsTreeview->get_selection()->select(treePathToSelect);
     pElementsTreeview->signal_row_activated().connect([&](const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*) {
-        if (Gtk::TreeModel::iterator iter = pElementsTreeview->get_selection()->get_selected()) {
+        if (CtTreeRowIter iter = pElementsTreeview->get_selection()->get_selected()) {
             static_cast<Gtk::Button*>(dialog.get_widget_for_response(Gtk::RESPONSE_ACCEPT))->clicked();
         }
     });
@@ -150,16 +150,16 @@ Gtk::TreeModel::iterator CtDialogs::choose_item_dialog(Gtk::Window& parent,
     pContentArea->show_all();
     pElementsTreeview->grab_focus();
     pElementsTreeview->scroll_to_row(treePathToSelect, 0.5);
-    return Gtk::RESPONSE_ACCEPT == dialog.run() ? pElementsTreeview->get_selection()->get_selected() : Gtk::TreeModel::iterator{};
+    return Gtk::RESPONSE_ACCEPT == dialog.run() ? pElementsTreeview->get_selection()->get_selected() : CtTreeRowIter{};
 }
 
-Glib::ustring CtDialogs::img_n_entry_dialog(Gtk::Window& parent,
-                                            const Glib::ustring& title,
-                                            const Glib::ustring& entry_content,
+CtString CtDialogs::img_n_entry_dialog(Gtk::Window& parent,
+                                            const CtString& title,
+                                            const CtString& entry_content,
                                             const char* img_stock,
-                                            const Glib::ustring& timestampFormat,
-                                            gint64 tsCreation,
-                                            gint64 tsLastSave)
+                                            const CtString& timestampFormat,
+                                            int64_t tsCreation,
+                                            int64_t tsLastSave)
 {
     Gtk::Dialog dialog{title,
                        parent,
@@ -185,7 +185,7 @@ Glib::ustring CtDialogs::img_n_entry_dialog(Gtk::Window& parent,
 }
 
 std::time_t CtDialogs::date_select_dialog(Gtk::Window& parent,
-                                          const Glib::ustring& title,
+                                          const CtString& title,
                                           const std::time_t& curr_time)
 {
     Gtk::Dialog dialog{title,
@@ -198,8 +198,8 @@ std::time_t CtDialogs::date_select_dialog(Gtk::Window& parent,
     std::tm struct_time = *std::localtime(&curr_time);
     Gtk::Box* pContentArea = dialog.get_content_area();
     Gtk::Calendar calendar;
-    calendar.select_month((guint)(struct_time.tm_mon), (guint)(struct_time.tm_year + 1900));
-    calendar.select_day((guint)struct_time.tm_mday);
+    calendar.select_month((unsigned)(struct_time.tm_mon), (unsigned)(struct_time.tm_year + 1900));
+    calendar.select_day((unsigned)struct_time.tm_mday);
     Glib::RefPtr<Gtk::Adjustment> rAdj_h = Gtk::Adjustment::create(struct_time.tm_hour, 0, 23, 1);
     Gtk::SpinButton spinbutton_h{rAdj_h};
     spinbutton_h.set_value(struct_time.tm_hour);
@@ -213,7 +213,7 @@ std::time_t CtDialogs::date_select_dialog(Gtk::Window& parent,
     pContentArea->pack_start(hbox);
     pContentArea->show_all();
     if (dialog.run() != Gtk::RESPONSE_ACCEPT) return 0;
-    guint new_year, new_month, new_day;
+    unsigned new_year, new_month, new_day;
     calendar.get_date(new_year, new_month, new_day);
     std::tm tmtime = {};
     tmtime.tm_year = (int)new_year - 1900;
@@ -226,8 +226,8 @@ std::time_t CtDialogs::date_select_dialog(Gtk::Window& parent,
 }
 
 CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
-                                                        const Glib::ustring& title,
-                                                        Glib::ustring& ret_colour,
+                                                        const CtString& title,
+                                                        CtString& ret_colour,
                                                         bool allow_remove_colour)
 {
     Gtk::ColorChooserDialog dialog{title};
@@ -251,7 +251,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
         pBtnRemove->set_always_show_image(true);
     }
     // from gtk3 branch gtk-3-24 file gtk/gtk/gtkcolorchooserwidget.c function add_default_palette
-    const gchar* default_colors[45]{
+    const char* default_colors[45]{
         "#99c1f1", "#62a0ea", "#3584e4", "#1c71d8", "#1a5fb4", /* Blue */
         "#8ff0a4", "#57e389", "#33d17a", "#2ec27e", "#26a269", /* Green */
         "#f9f06b", "#f8e45c", "#f6d32d", "#f5c211", "#e5a50a", /* Yellow */
@@ -261,23 +261,23 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
         "#cdab8f", "#b5835a", "#986a44", "#865e3c", "#63452c", /* Brown */
         "#ffffff", "#f6f5f4", "#deddda", "#c0bfbc", "#9a9996", /* Light */
         "#77767b", "#5e5c64", "#3d3846", "#241f31", "#000000"};/* Dark */
-    std::vector<Gdk::RGBA> default_colours;
+    std::vector<CtColor> default_colours;
     auto& coloursUserPalette = pCtMainWin->get_ct_config()->coloursUserPalette;
     auto f_add_palette = [&](){
         default_colours.clear();
-        std::vector<Gdk::RGBA> palette_colours;
+        std::vector<CtColor> palette_colours;
         size_t column_idx{0u};
         for (int i = 0; i < 45; ++i) {
-            const Gdk::RGBA curr_colour{default_colors[i]};
+            const CtColor curr_colour{default_colors[i]};
             default_colours.push_back(curr_colour);
             palette_colours.push_back(curr_colour);
             if (coloursUserPalette.size() > 0u) {
                 if (4 == i % 5) {
                     if (coloursUserPalette.size() > column_idx) palette_colours.push_back(*coloursUserPalette.at(column_idx));
-                    else palette_colours.push_back(Gdk::RGBA{});
+                    else palette_colours.push_back(CtColor{});
                     if (coloursUserPalette.size() > 9u) {
                         if (coloursUserPalette.size() > (9+column_idx)) palette_colours.push_back(*coloursUserPalette.at(9+column_idx));
-                        else palette_colours.push_back(Gdk::RGBA{});
+                        else palette_colours.push_back(CtColor{});
                     }
                     ++column_idx;
                 }
@@ -286,7 +286,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
         dialog.add_palette(Gtk::Orientation::ORIENTATION_VERTICAL, 5 + (coloursUserPalette.size() + 8)/9, palette_colours);
     };
     f_add_palette();
-    dialog.set_rgba(Gdk::RGBA{ret_colour});
+    dialog.set_rgba(CtColor{ret_colour});
 
     auto on_key_press_dialog = [&](GdkEventKey* pEventKey)->bool{
         if (GDK_KEY_Return == pEventKey->keyval or GDK_KEY_KP_Enter == pEventKey->keyval) {
@@ -301,17 +301,17 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
 
     Gtk::Box* pContentArea = dialog.get_content_area();
     std::vector<Gtk::Widget*> content_children = pContentArea->get_children();
-    //spdlog::debug("{} content_children", content_children.size());
+    //ctlog::debug("{} content_children", content_children.size());
     if (content_children.size() > 0u) {
         auto pInnerBox = dynamic_cast<Gtk::Box*>(content_children.front());
         if (pInnerBox) {
             std::vector<Gtk::Widget*> inner_children = pInnerBox->get_children();
-            //spdlog::debug("{} inner_children", inner_children.size());
+            //ctlog::debug("{} inner_children", inner_children.size());
             if (inner_children.size() > 0u) {
                 auto pInner2Box = dynamic_cast<Gtk::Box*>(inner_children.front());
                 if (pInner2Box) {
                     std::vector<Gtk::Widget*> inner2_children = pInner2Box->get_children();
-                    spdlog::debug("{} inner2_children", inner2_children.size());
+                    ctlog::debug("{} inner2_children", inner2_children.size());
                     if (3u == inner2_children.size()) {
                         inner2_children.at(1)->hide();
                         inner2_children.at(2)->hide();
@@ -330,10 +330,10 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
                         });
                         button_less->signal_clicked().connect([&](){
                             auto itemStore = CtChooseDialogListStore::create();
-                            for (const Gdk::RGBA& curr_rgba : coloursUserPalette) {
+                            for (const CtColor& curr_rgba : coloursUserPalette) {
                                 itemStore->add_row("", "", curr_rgba.to_string());
                             }
-                            const Gtk::TreeModel::iterator treeIter = CtDialogs::choose_item_dialog(dialog,
+                            const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
                                                                                          _("Remove User Colour from Palette"),
                                                                                          itemStore,
                                                                                          _("Colour"),
@@ -341,8 +341,8 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
                                                                                          std::nullopt/*use_size*/,
                                                                                          true/*column_is_colour*/);
                             if (treeIter) {
-                                const Glib::ustring colour_to_rm = treeIter->get_value(itemStore->columns.desc);
-                                for (const Gdk::RGBA& curr_rgba : coloursUserPalette) {
+                                const CtString colour_to_rm = treeIter->get_value(itemStore->columns.desc);
+                                for (const CtColor& curr_rgba : coloursUserPalette) {
                                     if (colour_to_rm == curr_rgba.to_string()) {
                                         coloursUserPalette.remove(curr_rgba);
                                         break;
@@ -368,7 +368,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
     if (Gtk::RESPONSE_OK != response) {
         return CtPickDlgState::CANCEL;
     }
-    const Gdk::RGBA sel_colour = dialog.get_rgba();
+    const CtColor sel_colour = dialog.get_rgba();
     ret_colour = CtRgbUtil::rgb_to_string_24(sel_colour);
     if (not vec::exists(default_colours, sel_colour)) {
         coloursUserPalette.move_or_push_front(sel_colour);
@@ -377,7 +377,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
 }
 
 // Returns True if the user presses OK
-bool CtDialogs::question_dialog(const Glib::ustring& message,
+bool CtDialogs::question_dialog(const CtString& message,
                                 Gtk::Window& parent)
 {
     Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_QUESTION, Gtk::BUTTONS_YES_NO, true/*modal*/};
@@ -394,7 +394,7 @@ bool CtDialogs::question_dialog(const Glib::ustring& message,
     return (Gtk::RESPONSE_YES == dialog.run());
 }
 
-void CtDialogs::info_dialog(const Glib::ustring& message,
+void CtDialogs::info_dialog(const CtString& message,
                             Gtk::Window& parent)
 {
     Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_INFO, Gtk::BUTTONS_OK, true/*modal*/};
@@ -407,9 +407,9 @@ void CtDialogs::info_dialog(const Glib::ustring& message,
     dialog.run();
 }
 
-void CtDialogs::info_dialog_with_copy(const Glib::ustring& message,
-                                      const std::vector<std::pair<Glib::ustring, Glib::ustring>>& itemsToCopy,
-                                      const Glib::ustring& messageAfter,
+void CtDialogs::info_dialog_with_copy(const CtString& message,
+                                      const std::vector<std::pair<CtString, CtString>>& itemsToCopy,
+                                      const CtString& messageAfter,
                                       Gtk::Window& parent)
 {
     auto pGrid = Gtk::manage(new Gtk::Grid{});
@@ -417,7 +417,7 @@ void CtDialogs::info_dialog_with_copy(const Glib::ustring& message,
     pGrid->set_column_spacing(6);
     int row{0};
     for (const auto& item : itemsToCopy) {
-        const Glib::ustring textToCopy = item.second;
+        const CtString textToCopy = item.second;
         auto pLabel = Gtk::manage(new Gtk::Label{});
         pLabel->set_markup(item.first);
         pLabel->set_xalign(0.0);
@@ -451,14 +451,14 @@ void CtDialogs::info_dialog_with_copy(const Glib::ustring& message,
 }
 
 CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(Gtk::Window& parent,
-                                                          const Glib::ustring& summary,
-                                                          const std::vector<Glib::ustring>& details,
-                                                          Glib::RefPtr<Gdk::Pixbuf> preview,
+                                                          const CtString& summary,
+                                                          const std::vector<CtString>& details,
+                                                          CtPixbufPtr preview,
                                                           const bool offerTimed)
 {
     enum { RESPONSE_ALLOW = 1, RESPONSE_ALLOW_TIMED = 2 };
-    Glib::ustring detailsText;
-    for (const Glib::ustring& line : details) {
+    CtString detailsText;
+    for (const CtString& line : details) {
         if (not detailsText.empty()) detailsText += "\n";
         detailsText += line;
     }
@@ -493,7 +493,7 @@ CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(Gtk::Window& parent,
     return CtAgentConfirm::Deny;
 }
 
-void CtDialogs::warning_dialog(const Glib::ustring& message,
+void CtDialogs::warning_dialog(const CtString& message,
                                Gtk::Window& parent)
 {
     Gtk::MessageDialog dialog{parent, message, true/*use_markup*/, Gtk::MESSAGE_WARNING, Gtk::BUTTONS_OK, true/*modal*/};
@@ -506,13 +506,13 @@ void CtDialogs::warning_dialog(const Glib::ustring& message,
     dialog.run();
 }
 
-void CtDialogs::error_dialog(const Glib::ustring& message,
+void CtDialogs::error_dialog(const CtString& message,
                              Gtk::Window& parent)
 {
     if (auto* pCtMainWin = dynamic_cast<CtMainWin*>(&parent)) {
         if (pCtMainWin->no_gui()) {
             // Export from the command line: nobody can close a dialog, and the program would wait for ever
-            spdlog::error("{}", message.raw());
+            ctlog::error("{}", message.raw());
             return;
         }
     }
@@ -532,7 +532,7 @@ std::string CtDialogs::file_select_dialog(Gtk::Window* pParentWin, const CtFileS
                                                          Gtk::FILE_CHOOSER_ACTION_OPEN, _("Open"), _("Cancel"));
     Gtk::FileChooser& chooser = *native_chooser.operator->();
     if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser.set_current_folder(Glib::get_home_dir());
+        chooser.set_current_folder(fs::get_home_dir());
     }
     else {
         chooser.set_current_folder(args.curr_folder.string());
@@ -556,8 +556,8 @@ std::string CtDialogs::folder_select_dialog(Gtk::Window* pParentWin, const std::
     auto native_chooser = Gtk::FileChooserNative::create(_("Select Folder"), *pParentWin,
                                                          Gtk::FILE_CHOOSER_ACTION_SELECT_FOLDER, _("Open"), _("Cancel"));
     Gtk::FileChooser& chooser = *native_chooser.operator->();
-    if (curr_folder.empty() or not Glib::file_test(curr_folder, Glib::FILE_TEST_IS_DIR)) {
-        chooser.set_current_folder(g_get_home_dir());
+    if (curr_folder.empty() or not fs::is_directory(curr_folder)) {
+        chooser.set_current_folder(fs::get_home_dir());
     }
     else {
         chooser.set_current_folder(curr_folder);
@@ -572,7 +572,7 @@ std::string CtDialogs::file_save_as_dialog(Gtk::Window* pParentWin, const CtFile
     Gtk::FileChooser& chooser = *native_chooser.operator->();
     chooser.set_do_overwrite_confirmation(args.overwrite_confirmation);
     if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser.set_current_folder(g_get_home_dir());
+        chooser.set_current_folder(fs::get_home_dir());
     }
     else {
         chooser.set_current_folder(args.curr_folder.string());
@@ -583,7 +583,7 @@ std::string CtDialogs::file_save_as_dialog(Gtk::Window* pParentWin, const CtFile
     if (not args.filter_pattern.empty()) {
         Glib::RefPtr<Gtk::FileFilter> rFileFilter = Gtk::FileFilter::create();
         rFileFilter->set_name(args.filter_name);
-        for (const Glib::ustring& element : args.filter_pattern) {
+        for (const CtString& element : args.filter_pattern) {
             rFileFilter->add_pattern(element);
         }
         chooser.add_filter(rFileFilter);
@@ -600,7 +600,7 @@ std::string CtDialogs::folder_save_as_dialog(Gtk::Window* pParentWin, const CtFi
     chooser->property_destroy_with_parent() = true;
     //chooser->set_do_overwrite_confirmation(true); unfortunately works only with Gtk::FILE_CHOOSER_ACTION_SAVE
     if (args.curr_folder.empty() or not fs::is_directory(args.curr_folder)) {
-        chooser->set_current_folder(g_get_home_dir());
+        chooser->set_current_folder(fs::get_home_dir());
     }
     else {
         chooser->set_current_folder(args.curr_folder.string());
@@ -611,18 +611,18 @@ std::string CtDialogs::folder_save_as_dialog(Gtk::Window* pParentWin, const CtFi
     return chooser->run() == Gtk::RESPONSE_ACCEPT ? chooser->get_filename() : "";
 }
 
-Glib::ustring CtDialogs::ask_area_password_dialog(const Glib::ustring& nodeName, Gtk::Window& parent)
+CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, Gtk::Window& parent)
 {
     CtDialogTextEntry dialogTextEntry{str::format(_("Enter Password for '%s'"), nodeName.raw()),
                                       true/*forPassword*/,
                                       &parent};
     if (Gtk::RESPONSE_OK != dialogTextEntry.run()) {
-        return Glib::ustring{};
+        return CtString{};
     }
     return dialogTextEntry.get_entry_text();
 }
 
-Glib::ustring CtDialogs::new_area_password_dialog(const Glib::ustring& nodeName, Gtk::Window& parent)
+CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, Gtk::Window& parent)
 {
     Gtk::Dialog dialog{str::format(_("Password Protect '%s'"), nodeName.raw()),
                        parent,
@@ -640,7 +640,7 @@ Glib::ustring CtDialogs::new_area_password_dialog(const Glib::ustring& nodeName,
     entry_passw_2.set_placeholder_text(_("Repeat Password"));
 
     Gtk::Label label_warning;
-    label_warning.set_markup(Glib::ustring{"<b>"} +
+    label_warning.set_markup(CtString{"<b>"} +
         _("This node and all its subnodes will be encrypted in the document.") + "</b>\n" +
         _("If you lose this password the content cannot be recovered."));
     label_warning.set_width_chars(60);
@@ -668,9 +668,9 @@ Glib::ustring CtDialogs::new_area_password_dialog(const Glib::ustring& nodeName,
 
     while (true) {
         if (Gtk::RESPONSE_ACCEPT != dialog.run()) {
-            return Glib::ustring{};
+            return CtString{};
         }
-        const Glib::ustring password = entry_passw_1.get_text();
+        const CtString password = entry_passw_1.get_text();
         if (password.empty()) {
             error_dialog(_("The Password Fields Must be Filled."), dialog);
             continue;

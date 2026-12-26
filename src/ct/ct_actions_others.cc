@@ -40,7 +40,7 @@
 void CtActions::_link_right_click_pre_action()
 {
     if (_curr_buffer()->get_has_selection() and _pCtMainWin->hovering_link_iter_offset() >= 0) {
-        Gtk::TextIter target_iter = _curr_buffer()->get_iter_at_offset(_pCtMainWin->hovering_link_iter_offset());
+        CtTextIter target_iter = _curr_buffer()->get_iter_at_offset(_pCtMainWin->hovering_link_iter_offset());
         if (target_iter) _curr_buffer()->place_cursor(target_iter);
     }
 }
@@ -83,8 +83,8 @@ void CtActions::link_delete()
 
 void CtActions::anchor_cut()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "cut-clipboard");
@@ -92,8 +92,8 @@ void CtActions::anchor_cut()
 
 void CtActions::anchor_copy()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "copy-clipboard");
@@ -101,8 +101,8 @@ void CtActions::anchor_copy()
 
 void CtActions::anchor_delete()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     _curr_buffer()->erase_selection(true, _pCtMainWin->get_text_view().mm().get_editable());
@@ -113,8 +113,8 @@ void CtActions::anchor_delete()
 void CtActions::anchor_edit()
 {
     if (not _is_curr_node_not_read_only_or_error()) return;
-    Gtk::TextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_bound = iter_insert;
+    CtTextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_anchor_anchor->getTextChildAnchor());
+    CtTextIter iter_bound = iter_insert;
     iter_bound.forward_char();
     _anchor_edit_dialog(curr_anchor_anchor, iter_insert, &iter_bound);
 }
@@ -126,8 +126,8 @@ void CtActions::anchor_link_to_clipboard()
 
 void CtActions::embfile_cut()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "cut-clipboard");
@@ -135,8 +135,8 @@ void CtActions::embfile_cut()
 
 void CtActions::embfile_copy()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "copy-clipboard");
@@ -144,8 +144,8 @@ void CtActions::embfile_copy()
 
 void CtActions::embfile_delete()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_file_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     _curr_buffer()->erase_selection(true, _pCtMainWin->get_text_view().mm().get_editable());
@@ -162,7 +162,7 @@ void CtActions::embfile_save()
     std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
 
-    _pCtConfig->pickDirFile = Glib::path_get_dirname(filepath);
+    _pCtConfig->pickDirFile = fs::path_get_dirname(filepath);
 
     if (curr_file_anchor->get_raw_blob().empty()) {
         const fs::path& embfilePathLast = curr_file_anchor->get_pathLastMultiFile();
@@ -176,12 +176,12 @@ void CtActions::embfile_save()
                 }
             }
             else {
-                spdlog::warn("{} refusing to copy missing or unsafe {}", __FUNCTION__, embfilePathLast.c_str());
+                ctlog::warn("{} refusing to copy missing or unsafe {}", __FUNCTION__, embfilePathLast.c_str());
             }
         }
     }
 
-    g_file_set_contents(filepath.c_str(), curr_file_anchor->get_raw_blob().c_str(), (gssize)curr_file_anchor->get_raw_blob().size(), nullptr);
+    g_file_set_contents(filepath.c_str(), curr_file_anchor->get_raw_blob().c_str(), (ssize_t)curr_file_anchor->get_raw_blob().size(), nullptr);
 }
 
 void CtActions::embfile_open()
@@ -196,7 +196,7 @@ void CtActions::embfile_open()
                 fs::open_filepath(embfilePathLast, false/*open_folder_if_file_not_exists*/, _pCtConfig);
                 return;
             }
-            spdlog::warn("{} refusing to open missing or unsafe {}", __FUNCTION__, embfilePathLast.c_str());
+            ctlog::warn("{} refusing to open missing or unsafe {}", __FUNCTION__, embfilePathLast.c_str());
         }
     }
 
@@ -219,12 +219,12 @@ void CtActions::embfile_open()
         tmp_filepath = mapIter->second.tmp_filepath;
     }
 
-    g_file_set_contents(tmp_filepath.c_str(), curr_file_anchor->get_raw_blob().c_str(), (gssize)curr_file_anchor->get_raw_blob().size(), nullptr);
+    g_file_set_contents(tmp_filepath.c_str(), curr_file_anchor->get_raw_blob().c_str(), (ssize_t)curr_file_anchor->get_raw_blob().size(), nullptr);
     fs::open_filepath(tmp_filepath.c_str(), false, _pCtConfig);
     mapIter->second.mod_time = fs::getmtime(tmp_filepath);
 
     if (not _embfiles_timeout_connection) {
-        _embfiles_timeout_connection = Glib::signal_timeout().connect(sigc::mem_fun(*this, &CtActions::_on_embfiles_sentinel_timeout), 500);
+        _embfiles_timeout_connection = Glib::signal_timeout().connect(ct_mem_fun(*this, &CtActions::_on_embfiles_sentinel_timeout), 500);
     }
 }
 
@@ -232,8 +232,8 @@ void CtActions::embfile_rename()
 {
     if (not _is_curr_node_not_read_only_or_error()) return;
 
-    Glib::ustring name = curr_file_anchor->get_file_name().string();
-    Glib::ustring ret_name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, _("Rename"), name, "",
+    CtString name = curr_file_anchor->get_file_name().string();
+    CtString ret_name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, _("Rename"), name, "",
         _pCtConfig->timestampFormat, curr_file_anchor->getTsCreation(), curr_file_anchor->getTsLastSave());
     if (ret_name.empty()) return;
 
@@ -242,7 +242,7 @@ void CtActions::embfile_rename()
     CtWidgetDesc oldDesc;
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
     }
 
@@ -251,7 +251,7 @@ void CtActions::embfile_rename()
     curr_file_anchor->setTsLastSave(std::time(nullptr));
 
     if (pBridge && pBridge->isActive()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto newDesc = extractWidgetDesc(curr_file_anchor, widgetOffset);
         if (!(oldDesc == newDesc)) {
             pBridge->commitWidgetModification(nodeId, widgetOffset, oldDesc, newDesc, "Rename embedded file");
@@ -271,7 +271,7 @@ void CtActions::latex_save()
     std::string filename = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filename.empty()) return;
 
-    _pCtConfig->pickDirImg = Glib::path_get_dirname(filename);
+    _pCtConfig->pickDirImg = fs::path_get_dirname(filename);
     if (not str::endswith(filename, ".png")) filename += ".png";
     try {
        curr_latex_anchor->save(filename, "png");
@@ -293,12 +293,12 @@ void CtActions::latex_edit()
                         if (emb == curr_latex_anchor) {
                             auto pBridge = _pCtMainWin->get_command_bridge();
                             if (pBridge && pBridge->isActive()) {
-                                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                                 pBridge->beginWidgetEdit(nodeId, pTable, r, c);
                             }
                             auto cellBuffer = cell->get_buffer();
-                            Gtk::TextIter iter_insert = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
-                            Gtk::TextIter iter_bound = iter_insert;
+                            CtTextIter iter_insert = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
+                            CtTextIter iter_bound = iter_insert;
                             iter_bound.forward_char();
                             _latex_edit_dialog(curr_latex_anchor->get_latex_text(), iter_insert, &iter_bound, cell);
                             return;
@@ -308,8 +308,8 @@ void CtActions::latex_edit()
             }
         }
     }
-    Gtk::TextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_bound = iter_insert;
+    CtTextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
+    CtTextIter iter_bound = iter_insert;
     iter_bound.forward_char();
     _latex_edit_dialog(curr_latex_anchor->get_latex_text(), iter_insert, &iter_bound);
 }
@@ -326,12 +326,12 @@ void CtActions::latex_cut()
                         if (emb == curr_latex_anchor) {
                             auto pBridge = _pCtMainWin->get_command_bridge();
                             if (pBridge && pBridge->isActive()) {
-                                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                                 pBridge->beginWidgetEdit(nodeId, pTable, (int)r, (int)c);
                             }
                             auto cellBuffer = cell->get_buffer();
-                            Gtk::TextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
-                            Gtk::TextIter iter_bound = iter_obj;
+                            CtTextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
+                            CtTextIter iter_bound = iter_obj;
                             iter_bound.forward_char();
                             cellBuffer->select_range(iter_obj, iter_bound);
                             g_signal_emit_by_name(G_OBJECT(cell->get_text_view().mm().gobj()), "cut-clipboard");
@@ -358,12 +358,12 @@ void CtActions::latex_copy()
                         if (emb == curr_latex_anchor) {
                             auto pBridge = _pCtMainWin->get_command_bridge();
                             if (pBridge && pBridge->isActive()) {
-                                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                                 pBridge->beginWidgetEdit(nodeId, pTable, (int)r, (int)c);
                             }
                             auto cellBuffer = cell->get_buffer();
-                            Gtk::TextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
-                            Gtk::TextIter iter_bound = iter_obj;
+                            CtTextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
+                            CtTextIter iter_bound = iter_obj;
                             iter_bound.forward_char();
                             cellBuffer->select_range(iter_obj, iter_bound);
                             g_signal_emit_by_name(G_OBJECT(cell->get_text_view().mm().gobj()), "copy-clipboard");
@@ -383,8 +383,8 @@ void CtActions::latex_copy()
 
 void CtActions::latex_delete()
 {
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_latex_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     _curr_buffer()->erase_selection(true, _pCtMainWin->get_text_view().mm().get_editable());
@@ -403,7 +403,7 @@ void CtActions::image_save()
     std::string filename = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filename.empty()) return;
 
-    _pCtConfig->pickDirImg = Glib::path_get_dirname(filename);
+    _pCtConfig->pickDirImg = fs::path_get_dirname(filename);
     if (not str::endswith(filename, ".png")) filename += ".png";
     try {
        curr_image_anchor->save(filename, "png");
@@ -435,12 +435,12 @@ void CtActions::image_edit()
                         // Set up bridge tracking so the image edit gets its own undo entry.
                         auto pBridge = _pCtMainWin->get_command_bridge();
                         if (pBridge && pBridge->isActive()) {
-                            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                             pBridge->beginWidgetEdit(nodeId, pTable, r, c);
                         }
                         auto cellBuffer = cell->get_buffer();
-                        Gtk::TextIter iter_insert = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
-                        Gtk::TextIter iter_bound = iter_insert;
+                        CtTextIter iter_insert = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
+                        CtTextIter iter_bound = iter_insert;
                         iter_bound.forward_char();
                         _image_edit_dialog(curr_image_anchor->get_zoom_base_pixbuf(), iter_insert, &iter_bound, cell, curr_image_anchor->get_orig_pixbuf());
                         return;
@@ -450,8 +450,8 @@ void CtActions::image_edit()
         }
     }
 
-    Gtk::TextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_bound = iter_insert;
+    CtTextIter iter_insert = _curr_buffer()->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
+    CtTextIter iter_bound = iter_insert;
     iter_bound.forward_char();
     _image_edit_dialog(curr_image_anchor->get_zoom_base_pixbuf(), iter_insert, &iter_bound, nullptr, curr_image_anchor->get_orig_pixbuf());
 }
@@ -473,12 +473,12 @@ void CtActions::image_cut()
                             // edit session, leaving isTrackingRichCell()=false.
                             auto pBridge = _pCtMainWin->get_command_bridge();
                             if (pBridge && pBridge->isActive()) {
-                                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                                 pBridge->beginWidgetEdit(nodeId, pTable, (int)r, (int)c);
                             }
                             auto cellBuffer = cell->get_buffer();
-                            Gtk::TextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
-                            Gtk::TextIter iter_bound = iter_obj;
+                            CtTextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
+                            CtTextIter iter_bound = iter_obj;
                             iter_bound.forward_char();
                             cellBuffer->select_range(iter_obj, iter_bound);
                             g_signal_emit_by_name(G_OBJECT(cell->get_text_view().mm().gobj()), "cut-clipboard");
@@ -511,12 +511,12 @@ void CtActions::image_copy()
                             // would land in the cell instead of wherever the cursor is.
                             auto pBridge = _pCtMainWin->get_command_bridge();
                             if (pBridge && pBridge->isActive()) {
-                                gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                                int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                                 pBridge->beginWidgetEdit(nodeId, pTable, (int)r, (int)c);
                             }
                             auto cellBuffer = cell->get_buffer();
-                            Gtk::TextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
-                            Gtk::TextIter iter_bound = iter_obj;
+                            CtTextIter iter_obj = cellBuffer->get_iter_at_child_anchor(curr_image_anchor->getTextChildAnchor());
+                            CtTextIter iter_bound = iter_obj;
                             iter_bound.forward_char();
                             cellBuffer->select_range(iter_obj, iter_bound);
                             g_signal_emit_by_name(G_OBJECT(cell->get_text_view().mm().gobj()), "copy-clipboard");
@@ -552,7 +552,7 @@ void CtActions::image_delete()
                     if (emb != curr_image_anchor) continue;
                     auto pBridge = _pCtMainWin->get_command_bridge();
                     if (pBridge && pBridge->isActive()) {
-                        const gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+                        const int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
                         pBridge->beginWidgetEdit(nodeId, pTable, (int)r, (int)c);
                         // Cancel signal capture so the anchor-erase isn't
                         // recorded as a separate buffer-edit command —
@@ -561,9 +561,9 @@ void CtActions::image_delete()
                         pBridge->cancelRichCellSession();
                     }
                     auto cellBuffer = pCell->get_buffer();
-                    Gtk::TextIter iter_obj = cellBuffer->get_iter_at_child_anchor(
+                    CtTextIter iter_obj = cellBuffer->get_iter_at_child_anchor(
                         curr_image_anchor->getTextChildAnchor());
-                    Gtk::TextIter iter_bound = iter_obj;
+                    CtTextIter iter_bound = iter_obj;
                     iter_bound.forward_char();
                     cellBuffer->erase(iter_obj, iter_bound);
                     pCell->removeEmbeddedWidget(curr_image_anchor);
@@ -583,9 +583,9 @@ void CtActions::image_delete()
     // callback which captures the anchor and calls get_iter_at_child_anchor()
     // on it — by the time the idle fires the anchor is already erased, which
     // trips gtk's '!gtk_text_child_anchor_get_deleted' assertion and crashes.
-    Gtk::TextIter iter_obj = _curr_buffer()->get_iter_at_child_anchor(
+    CtTextIter iter_obj = _curr_buffer()->get_iter_at_child_anchor(
         curr_image_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_bound = iter_obj;
+    CtTextIter iter_bound = iter_obj;
     iter_bound.forward_char();
     _curr_buffer()->erase(iter_obj, iter_bound);
     curr_image_anchor = nullptr;
@@ -606,7 +606,7 @@ void CtActions::image_link_edit()
     if (not CtDialogs::link_handle_dialog(*_pCtMainWin, _("Insert/Edit Link"), sel_tree_iter, _link_entry)) {
         return;
     }
-    Glib::ustring property_value = CtMiscUtil::get_link_property_from_entry(_link_entry);
+    CtString property_value = CtMiscUtil::get_link_property_from_entry(_link_entry);
     if (not property_value.empty()) {
         curr_image_anchor->set_link(property_value);
         curr_image_anchor->update_label_widget();
@@ -634,7 +634,7 @@ void CtActions::image_ocr()
                   true/*priority*/);
     const size_t total = pOcr->total_enqueued();
     _pCtMainWin->get_status_bar().ocrLabel.set_markup(
-        Glib::ustring::compose(" <small>OCR: %1/%2</small> ",
+        CtString::compose(" <small>OCR: %1/%2</small> ",
                                total - pOcr->pending_count(), total));
     _pCtMainWin->get_status_bar().ocrLabel.show();
 }
@@ -647,7 +647,7 @@ void CtActions::ocr_all_images()
     const size_t total = pOcr->total_enqueued();
     if (pOcr->pending_count() > 0) {
         _pCtMainWin->get_status_bar().ocrLabel.set_markup(
-            Glib::ustring::compose(" <small>OCR: %1/%2</small> ",
+            CtString::compose(" <small>OCR: %1/%2</small> ",
                                    total - pOcr->pending_count(), total));
         _pCtMainWin->get_status_bar().ocrLabel.show();
     }
@@ -661,7 +661,7 @@ void CtActions::reocr_all_images()
     const size_t total = pOcr->total_enqueued();
     if (pOcr->pending_count() > 0) {
         _pCtMainWin->get_status_bar().ocrLabel.set_markup(
-            Glib::ustring::compose(" <small>OCR: %1/%2</small> ",
+            CtString::compose(" <small>OCR: %1/%2</small> ",
                                    total - pOcr->pending_count(), total));
         _pCtMainWin->get_status_bar().ocrLabel.show();
     }
@@ -673,12 +673,12 @@ void CtActions::toggle_show_hide_main_window()
     _pCtMainWin->signal_app_show_hide_main_win();
 }
 
-void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_wheel)
+void CtActions::link_clicked(const CtString& tag_property_value, bool from_wheel)
 {
-    spdlog::debug("link_clicked: tag='{}' from_wheel={}", tag_property_value.raw(), from_wheel);
+    ctlog::debug("link_clicked: tag='{}' from_wheel={}", tag_property_value.raw(), from_wheel);
     CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(tag_property_value);
     if (CtLinkType::Webs == link_entry.type) { // link to webpage
-        Glib::ustring clean_weblink = str::replace(link_entry.webs, "amp;", "");
+        CtString clean_weblink = str::replace(link_entry.webs, "amp;", "");
         if (_pCtConfig->weblinkCustomOn) {
             fs::open_custom_action(_pCtConfig->weblinkCustomAct, clean_weblink.raw());
         }
@@ -698,7 +698,7 @@ void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_
             fs::open_folderpath(filepath, _pCtConfig);
         }
         else {
-            if (not Glib::file_test(filepath.string(), Glib::FILE_TEST_IS_REGULAR)) {
+            if (not fs::is_regular_file(filepath.string())) {
                 CtDialogs::error_dialog(str::format(_("The File Link '%s' is Not Valid."), str::xml_escape(filepath.string())), *_pCtMainWin);
                 return;
             }
@@ -709,7 +709,7 @@ void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_
         fs::path folderpath = fs::path{link_entry.fold}.string_native();
         if (folderpath.is_relative()) folderpath = fs::canonical(folderpath, _pCtMainWin->get_ct_storage()->get_file_path().parent_path());
         if (from_wheel) {
-            folderpath = Glib::path_get_dirname(folderpath.string());
+            folderpath = fs::path_get_dirname(folderpath.string());
         }
         if (not fs::is_directory(folderpath)) {
             CtDialogs::error_dialog(str::format(_("The Folder Link '%s' is Not Valid"), str::xml_escape(folderpath.string())), *_pCtMainWin);
@@ -737,9 +737,9 @@ void CtActions::link_clicked(const Glib::ustring& tag_property_value, bool from_
     }
 }
 
-void CtActions::current_node_scroll_to_anchor(Glib::ustring anchor_name)
+void CtActions::current_node_scroll_to_anchor(CtString anchor_name)
 {
-    spdlog::debug("current_node_scroll_to_anchor: name='{}'", anchor_name.raw());
+    ctlog::debug("current_node_scroll_to_anchor: name='{}'", anchor_name.raw());
     if (not _is_there_selected_node_or_error()) return;
 
     CtImageAnchor* imageAnchor = nullptr;
@@ -774,7 +774,7 @@ void CtActions::current_node_scroll_to_anchor(Glib::ustring anchor_name)
         }
     }
     if (not imageAnchor) {
-        spdlog::debug("  anchor '{}' NOT found", anchor_name.raw());
+        ctlog::debug("  anchor '{}' NOT found", anchor_name.raw());
         if (anchor_name.size() > (size_t)CtConst::MAX_TOOLTIP_LINK_CHARS) {
             anchor_name = anchor_name.substr(0, (size_t)CtConst::MAX_TOOLTIP_LINK_CHARS) + "...";
         }
@@ -782,8 +782,8 @@ void CtActions::current_node_scroll_to_anchor(Glib::ustring anchor_name)
     }
     else if (ownerTable) {
         // Anchor is inside a rich table cell — scroll main view to table, then focus the cell
-        Gtk::TextIter iter_table = _curr_buffer()->get_iter_at_child_anchor(ownerTable->getTextChildAnchor());
-        spdlog::debug("  anchor found in table row={} col={} cellOffset={}, table at main offset={}",
+        CtTextIter iter_table = _curr_buffer()->get_iter_at_child_anchor(ownerTable->getTextChildAnchor());
+        ctlog::debug("  anchor found in table row={} col={} cellOffset={}, table at main offset={}",
                       anchorRow, anchorCol, anchorCellOffset, iter_table.get_offset());
         _pCtMainWin->get_text_view().set_selection_at_offset_n_delta(iter_table.get_offset(), 1);
         // Focus the cell containing the anchor and place cursor at anchor position
@@ -791,15 +791,15 @@ void CtActions::current_node_scroll_to_anchor(Glib::ustring anchor_name)
         auto cellBuf = pCell->get_buffer();
         auto anchorChildRef = imageAnchor->getTextChildAnchor();
         if (anchorChildRef and not anchorChildRef->get_deleted()) {
-            Gtk::TextIter iterAnchorInCell = cellBuf->get_iter_at_child_anchor(anchorChildRef);
+            CtTextIter iterAnchorInCell = cellBuf->get_iter_at_child_anchor(anchorChildRef);
             cellBuf->place_cursor(iterAnchorInCell);
         }
         pCell->get_text_view().mm().grab_focus();
     }
     else {
         // Anchor is in the main node buffer — scroll to it directly
-        Gtk::TextIter iter_anchor = _curr_buffer()->get_iter_at_child_anchor(imageAnchor->getTextChildAnchor());
-        spdlog::debug("  anchor found at node level, offset={}", iter_anchor.get_offset());
+        CtTextIter iter_anchor = _curr_buffer()->get_iter_at_child_anchor(imageAnchor->getTextChildAnchor());
+        ctlog::debug("  anchor found at node level, offset={}", iter_anchor.get_offset());
         _pCtMainWin->get_text_view().set_selection_at_offset_n_delta(iter_anchor.get_offset(), 1);
     }
 }
@@ -807,8 +807,8 @@ void CtActions::current_node_scroll_to_anchor(Glib::ustring anchor_name)
 void CtActions::codebox_cut()
 {
     if (not _is_there_anch_widg_selection_or_error('c')) return;
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_codebox_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_codebox_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "cut-clipboard");
@@ -817,8 +817,8 @@ void CtActions::codebox_cut()
 void CtActions::codebox_copy()
 {
     if (not _is_there_anch_widg_selection_or_error('c')) return;
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_codebox_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_codebox_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "copy-clipboard");
@@ -827,7 +827,7 @@ void CtActions::codebox_copy()
 void CtActions::codebox_copy_content()
 {
     if (not _is_there_anch_widg_selection_or_error('c')) return;
-    Glib::RefPtr<Gtk::TextBuffer> pBuffer = curr_codebox_anchor->get_buffer();
+    CtTextBufferPtr pBuffer = curr_codebox_anchor->get_buffer();
     pBuffer->select_range(pBuffer->begin(), pBuffer->end());
     g_signal_emit_by_name(G_OBJECT(curr_codebox_anchor->get_text_view().gobj()), "copy-clipboard");
 }
@@ -839,7 +839,7 @@ void CtActions::codebox_delete()
     // Same beginCut/endCut guard as codebox_delete_keeping_text — prevents
     // the focus-out re-entrancy during erase_selection.
     auto pBridge = _pCtMainWin->get_command_bridge();
-    gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
     if (pBridge && pBridge->isActive()) {
         pBridge->beginCut(nodeId);
     }
@@ -858,14 +858,14 @@ void CtActions::codebox_delete_keeping_text()
 {
     if (not _is_there_anch_widg_selection_or_error('c')) return;
     if (not _is_curr_node_not_read_only_or_error()) return;
-    Glib::ustring content = curr_codebox_anchor->get_text_content();
+    CtString content = curr_codebox_anchor->get_text_content();
 
     // Wrap in beginCut/endCut so the widget edit session is properly ended
     // before the codebox is destroyed.  Without this, erase_selection triggers
     // the codebox's focus-out signal which re-enters endWidgetEdit →
     // beginTextEditSession mid-buffer-modification, freezing indefinitely.
     auto pBridge = _pCtMainWin->get_command_bridge();
-    gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+    int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
     if (pBridge && pBridge->isActive()) {
         pBridge->beginCut(nodeId);
     }
@@ -902,7 +902,7 @@ void CtActions::codebox_change_properties()
     CtWidgetDesc oldDesc;
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
     }
 
@@ -918,7 +918,7 @@ void CtActions::codebox_change_properties()
     curr_codebox_anchor->setTsLastSave(std::time(nullptr));
 
     if (pBridge && pBridge->isActive()) {
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         auto newDesc = extractWidgetDesc(curr_codebox_anchor, widgetOffset);
         if (!(oldDesc == newDesc)) {
             pBridge->commitWidgetModification(nodeId, widgetOffset, oldDesc, newDesc, "Edit codebox properties");
@@ -932,7 +932,7 @@ void CtActions::_exec_code(const bool is_all)
     if (not _is_there_selected_node_or_error()) return;
 
     std::string code_type;
-    Glib::ustring code_val;
+    CtString code_val;
     auto proof = _get_text_view_n_buffer_codebox_proof();
     auto text_buffer = proof.text_view->get_buffer();
     if (CtConst::PLAIN_TEXT_ID == proof.syntax_highl ||
@@ -949,7 +949,7 @@ void CtActions::_exec_code(const bool is_all)
     }
     else {
         if (text_buffer->get_has_selection()) {
-            Gtk::TextIter iter_start, iter_end;
+            CtTextIter iter_start, iter_end;
             text_buffer->get_selection_bounds(iter_start, iter_end);
             code_val = text_buffer->get_text(iter_start, iter_end);
         }
@@ -964,7 +964,7 @@ void CtActions::_exec_code(const bool is_all)
         return;
     }
     std::string code_type_ext = CtPrefDlg::get_code_exec_ext(_pCtMainWin, code_type);
-    Glib::ustring code_exec_term = CtPrefDlg::get_code_exec_term_run(_pCtMainWin);
+    CtString code_exec_term = CtPrefDlg::get_code_exec_term_run(_pCtMainWin);
 
     fs::path filepath_src_tmp = _pCtMainWin->get_ct_tmp()->getHiddenFilePath("exec_code." + code_type_ext);
     fs::path filepath_bin_tmp = _pCtMainWin->get_ct_tmp()->getHiddenFilePath("exec_code.exe");
@@ -985,7 +985,7 @@ void CtActions::_exec_code(const bool is_all)
         _pCtConfig->codeExecVte = false;
     }
 
-    Glib::ustring terminal_cmd;
+    CtString terminal_cmd;
     if (not _pCtConfig->codeExecVte) {
         terminal_cmd = str::replace(code_exec_term, CtConst::CODE_EXEC_COMMAND, binary_cmd);
     }
@@ -1005,7 +1005,7 @@ void CtActions::_exec_code(const bool is_all)
 #endif // !_WIN32
 
     if (using_tmp_src) {
-        g_file_set_contents(filepath_src_tmp.c_str(), code_val.c_str(), (gssize)code_val.bytes(), nullptr);
+        g_file_set_contents(filepath_src_tmp.c_str(), code_val.c_str(), (ssize_t)code_val.bytes(), nullptr);
     }
 
     if (_pCtConfig->codeExecVte) {
@@ -1014,7 +1014,7 @@ void CtActions::_exec_code(const bool is_all)
     }
     else {
         const int retVal = std::system(terminal_cmd.c_str());
-        if (retVal != 0) spdlog::error("system({}) returned {}", terminal_cmd.raw(), retVal);
+        if (retVal != 0) ctlog::error("system({}) returned {}", terminal_cmd.raw(), retVal);
     }
 }
 
@@ -1027,9 +1027,9 @@ void CtActions::codebox_load_from_file()
 
     std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
-    _pCtConfig->pickDirCbox = Glib::path_get_dirname(filepath);
+    _pCtConfig->pickDirCbox = fs::path_get_dirname(filepath);
 
-    std::string buffer = Glib::file_get_contents(filepath);
+    std::string buffer = fs::file_get_contents(filepath);
     curr_codebox_anchor->get_buffer()->set_text(buffer);
 }
 
@@ -1041,9 +1041,9 @@ void CtActions::codebox_save_to_file()
 
     std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
-    _pCtConfig->pickDirCbox = Glib::path_get_dirname(filepath);
+    _pCtConfig->pickDirCbox = fs::path_get_dirname(filepath);
 
-    Glib::ustring text = curr_codebox_anchor->get_text_content();
+    CtString text = curr_codebox_anchor->get_text_content();
     CtMiscUtil::text_file_set_contents_add_cr_on_win(filepath, text);
 }
 
@@ -1110,8 +1110,8 @@ void CtActions::codebox_decrease_height()
 void CtActions::table_cut()
 {
     if (not _is_there_anch_widg_selection_or_error('t')) return;
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "cut-clipboard");
@@ -1120,8 +1120,8 @@ void CtActions::table_cut()
 void CtActions::table_copy()
 {
     if (not _is_there_anch_widg_selection_or_error('t')) return;
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     g_signal_emit_by_name(G_OBJECT(_pCtMainWin->get_text_view().gobj()), "copy-clipboard");
@@ -1130,8 +1130,8 @@ void CtActions::table_copy()
 void CtActions::table_delete()
 {
     if (not _is_there_anch_widg_selection_or_error('t')) return;
-    Gtk::TextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
-    Gtk::TextIter iter_b = iter;
+    CtTextIter iter = _curr_buffer()->get_iter_at_child_anchor(curr_table_anchor->getTextChildAnchor());
+    CtTextIter iter_b = iter;
     iter_b.forward_char();
     _curr_buffer()->select_range(iter, iter_b);
     _curr_buffer()->erase_selection(true/*interactive*/, _pCtMainWin->get_text_view().mm().get_editable());
@@ -1147,7 +1147,7 @@ void CtActions::table_column_add()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1218,15 +1218,15 @@ void CtActions::table_column_copy()
     }
 
     // Heavy / Light: extract plain strings and build a heavy/light temp table.
-    std::vector<std::vector<Glib::ustring>> string_rows;
+    std::vector<std::vector<CtString>> string_rows;
     curr_table_anchor->write_strings_matrix(string_rows);
 
     const size_t num_rows = string_rows.size();
 
     // Build single-column matrix with current column
-    std::vector<std::vector<Glib::ustring>> new_rows;
+    std::vector<std::vector<CtString>> new_rows;
     for (size_t r = 0; r < num_rows; ++r) {
-        new_rows.push_back(std::vector<Glib::ustring>{string_rows[r][curr_col]});
+        new_rows.push_back(std::vector<CtString>{string_rows[r][curr_col]});
     }
 
     // Create CtTableMatrix from string matrix
@@ -1237,7 +1237,7 @@ void CtActions::table_column_copy()
         CtTableRow tbl_row;
         for (const auto& cell : row) {
             if (is_light) {
-                pCell = new Glib::ustring{cell};
+                pCell = new CtString{cell};
             }
             else {
                 pCell = new CtTextCell{_pCtMainWin, cell, CtConst::TABLE_CELL_TEXT_ID};
@@ -1278,7 +1278,7 @@ void CtActions::table_column_delete()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1302,7 +1302,7 @@ void CtActions::table_column_left()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1326,7 +1326,7 @@ void CtActions::table_column_right()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1350,7 +1350,7 @@ void CtActions::table_column_increase_width()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1374,7 +1374,7 @@ void CtActions::table_column_decrease_width()
         auto pBridge = _pCtMainWin->get_command_bridge();
         if (pBridge && pBridge->isActive()) {
             pBridge->endTextEditSession();
-            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
             int widgetOffset = curr_table_anchor->getOffset();
             auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1399,7 +1399,7 @@ void CtActions::table_row_add()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1478,11 +1478,11 @@ void CtActions::table_row_copy()
     }
 
     // Heavy / Light: extract plain strings and build a heavy/light temp table.
-    std::vector<std::vector<Glib::ustring>> string_rows;
+    std::vector<std::vector<CtString>> string_rows;
     curr_table_anchor->write_strings_matrix(string_rows);
 
     // Build matrix with header row (row 0) and current row
-    std::vector<std::vector<Glib::ustring>> new_rows;
+    std::vector<std::vector<CtString>> new_rows;
     new_rows.push_back(string_rows[0]); // Header row
     new_rows.push_back(string_rows[curr_row]); // Current row
 
@@ -1494,7 +1494,7 @@ void CtActions::table_row_copy()
         CtTableRow tbl_row;
         for (const auto& cell : row) {
             if (is_light) {
-                pCell = new Glib::ustring{cell};
+                pCell = new CtString{cell};
             }
             else {
                 pCell = new CtTextCell{_pCtMainWin, cell, CtConst::TABLE_CELL_TEXT_ID};
@@ -1535,7 +1535,7 @@ void CtActions::table_row_delete()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1559,7 +1559,7 @@ void CtActions::table_row_up()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1583,7 +1583,7 @@ void CtActions::table_row_down()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1607,7 +1607,7 @@ void CtActions::table_rows_sort_descending()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1633,7 +1633,7 @@ void CtActions::table_rows_sort_ascending()
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1663,7 +1663,7 @@ void CtActions::_table_cell_set_halign(const std::string& halign)
     auto pBridge = _pCtMainWin->get_command_bridge();
     if (pBridge && pBridge->isActive()) {
         pBridge->endTextEditSession();
-        gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+        int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
         int widgetOffset = curr_table_anchor->getOffset();
         auto oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
 
@@ -1720,7 +1720,7 @@ void CtActions::table_edit_properties()
         pBridge->endWidgetEdit();
         pBridge->endTextEditSession();
         if (!type_changed) {
-            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
             oldDesc = pBridge->getDocumentModel()->getNodeById(nodeId)->getContent().getWidgetDescAt(widgetOffset);
         }
     }
@@ -1741,14 +1741,14 @@ void CtActions::table_edit_properties()
     }
     if (type_changed) {
         // Extract table data as plain strings for reconstruction
-        std::vector<std::vector<Glib::ustring>> string_rows;
+        std::vector<std::vector<CtString>> string_rows;
         curr_table_anchor->write_strings_matrix(string_rows);
 
         const CtTableColWidths col_widths = curr_table_anchor->get_col_widths();
         const int col_width_default = curr_table_anchor->get_col_width_default();
         const int char_offset = curr_table_anchor->getOffset();
         const std::string justification = curr_table_anchor->getJustification();
-        const gint64 oldTsCr = curr_table_anchor->getTsCreation();
+        const int64_t oldTsCr = curr_table_anchor->getTsCreation();
 
         table_delete();
 
@@ -1772,7 +1772,7 @@ void CtActions::table_edit_properties()
                 CtTableRow tbl_row;
                 for (const auto& cell : row) {
                     tbl_row.emplace_back(is_light ?
-                        static_cast<void*>(new Glib::ustring{cell}) :
+                        static_cast<void*>(new CtString{cell}) :
                         static_cast<void*>(new CtTextCell{_pCtMainWin, cell, CtConst::TABLE_CELL_TEXT_ID}));
                 }
                 tbl_matrix.emplace_back(tbl_row);
@@ -1799,7 +1799,7 @@ void CtActions::table_edit_properties()
     else {
         curr_table_anchor->setTsLastSave(std::time(nullptr));
         if (pBridge && pBridge->isActive()) {
-            gint64 nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
+            int64_t nodeId = _pCtMainWin->curr_tree_iter().get_node_id();
             auto newDesc = extractWidgetDesc(curr_table_anchor, widgetOffset);
             if (!(oldDesc == newDesc)) {
                 pBridge->commitWidgetModification(nodeId, widgetOffset, oldDesc, newDesc, "Edit table properties");
@@ -1818,37 +1818,37 @@ void CtActions::table_export()
     args.filter_name = _("CSV File");
     args.filter_pattern = {"*.csv"};
 
-    Glib::ustring filename = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    CtString filename = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filename.empty()) return;
     if (!str::endswith(filename, ".csv")) filename += ".csv";
-    _pCtConfig->pickDirCsv = Glib::path_get_dirname(filename.raw());
+    _pCtConfig->pickDirCsv = fs::path_get_dirname(filename.raw());
 
     try {
         std::string result = curr_table_anchor->to_csv();
-        Glib::file_set_contents(filename, result);
+        fs::file_set_contents(filename, result);
     }
     catch (std::exception& e) {
-        spdlog::error("Exception caught while exporting table: {}", e.what());
+        ctlog::error("Exception caught while exporting table: {}", e.what());
         CtDialogs::error_dialog("Exception occured while exporting table, see log for details", *_pCtMainWin);
     }
 }
 
-void CtActions::_anchor_edit_dialog(CtImageAnchor* anchor, Gtk::TextIter insert_iter, Gtk::TextIter* iter_bound)
+void CtActions::_anchor_edit_dialog(CtImageAnchor* anchor, CtTextIter insert_iter, CtTextIter* iter_bound)
 {
-    const Glib::ustring dialog_title = anchor == nullptr ? _("Insert Anchor") : _("Edit Anchor");
+    const CtString dialog_title = anchor == nullptr ? _("Insert Anchor") : _("Edit Anchor");
     CtAnchorExpCollState expCollState{CtAnchorExpCollState::None};
-    Glib::ustring name;
+    CtString name;
     if (anchor) {
         name = anchor->get_anchor_name();
         expCollState = anchor->get_exp_coll_state();
     }
-    const gint64 origTsCr = anchor ? anchor->getTsCreation() : 0;
-    const gint64 origTsLs = anchor ? anchor->getTsLastSave() : 0;
-    Glib::ustring ret_anchor_name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, dialog_title, name, "ct_anchor",
+    const int64_t origTsCr = anchor ? anchor->getTsCreation() : 0;
+    const int64_t origTsLs = anchor ? anchor->getTsLastSave() : 0;
+    CtString ret_anchor_name = CtDialogs::img_n_entry_dialog(*_pCtMainWin, dialog_title, name, "ct_anchor",
         _pCtConfig->timestampFormat, origTsCr, origTsLs);
     if (ret_anchor_name.empty()) return;
 
-    Glib::ustring image_justification;
+    CtString image_justification;
     if (iter_bound) { // only in case of modify
         image_justification = CtTextIterUtil::get_text_iter_alignment(insert_iter, _pCtMainWin);
         int image_offset = insert_iter.get_offset();
@@ -1863,14 +1863,14 @@ bool CtActions::_on_embfiles_sentinel_timeout()
     for (auto& item : _embfiles_opened) {
         const fs::path& tmp_filepath = item.second.tmp_filepath;
         if (not fs::is_regular_file(tmp_filepath)) {
-            spdlog::debug("embdrop {}", tmp_filepath.string());
+            ctlog::debug("embdrop {}", tmp_filepath.string());
             _embfiles_opened.erase(item.first);
             break;
         }
         if (item.second.mod_time != fs::getmtime(tmp_filepath)) {
             item.second.mod_time = fs::getmtime(tmp_filepath);
             const auto data_vec = str::split(tmp_filepath.filename().string(), "-");
-            const gint64 node_id = std::stoll(data_vec[0]);
+            const int64_t node_id = std::stoll(data_vec[0]);
             const size_t embfile_id = std::stol(data_vec[1]);
 
             CtTreeIter tree_iter = _pCtMainWin->get_tree_store().get_node_from_node_id(node_id);
@@ -1885,7 +1885,7 @@ bool CtActions::_on_embfiles_sentinel_timeout()
             for (auto& widget : tree_iter.get_anchored_widgets_fast()) {
                 if (auto embFile = dynamic_cast<CtImageEmbFile*>(widget)) {
                     if (embFile->get_unique_id() == embfile_id) {
-                        std::string buffer = Glib::file_get_contents(tmp_filepath.string());
+                        std::string buffer = fs::file_get_contents(tmp_filepath.string());
                         embFile->set_raw_blob(buffer);
                         embFile->set_time(std::time(nullptr));
                         embFile->update_tooltip();

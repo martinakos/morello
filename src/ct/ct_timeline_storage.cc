@@ -69,18 +69,15 @@ static const char TABLE_SELECT[]{
     " FROM timeline ORDER BY id ASC"
 };
 
-/*static*/fs::path CtTimelineStorage::get_timeline_file_path(const fs::path& docPath, CtDocType type)
+/*static*/fs::path CtTimelineStorage::get_timeline_file_path(const fs::path& docPath)
 {
-    if (CtDocType::MultiFile == type) {
-        return docPath / "timeline.db";
-    }
     return fs::path{docPath.string() + ".timeline"};
 }
 
-/*static*/std::unique_ptr<CtTimelineStorage> CtTimelineStorage::open(const fs::path& docPath, CtDocType type)
+/*static*/std::unique_ptr<CtTimelineStorage> CtTimelineStorage::open(const fs::path& docPath)
 {
     auto storage = std::unique_ptr<CtTimelineStorage>(new CtTimelineStorage());
-    fs::path dbPath = get_timeline_file_path(docPath, type);
+    fs::path dbPath = get_timeline_file_path(docPath);
     if (!storage->_open_db(dbPath)) {
         return nullptr;
     }
@@ -99,7 +96,7 @@ bool CtTimelineStorage::_open_db(const fs::path& dbPath)
     _dbPath = dbPath;
     int rc = sqlite3_open(dbPath.string().c_str(), &_pDb);
     if (rc != SQLITE_OK) {
-        spdlog::error("CtTimelineStorage: cannot open {}: {}", dbPath.string(),
+        ctlog::error("CtTimelineStorage: cannot open {}: {}", dbPath.string(),
                       _pDb ? sqlite3_errmsg(_pDb) : "allocation failed");
         if (_pDb) { sqlite3_close(_pDb); _pDb = nullptr; }
         return false;
@@ -123,7 +120,7 @@ void CtTimelineStorage::_drop_old_deleted_data()
     if (version >= SECURE_DELETE_VERSION) return;
     const std::string sql = "VACUUM; PRAGMA user_version=" + std::to_string(SECURE_DELETE_VERSION);
     if (sqlite3_exec(_pDb, sql.c_str(), nullptr, nullptr, nullptr) != SQLITE_OK) {
-        spdlog::warn("CtTimelineStorage: vacuum failed: {}", sqlite3_errmsg(_pDb));
+        ctlog::warn("CtTimelineStorage: vacuum failed: {}", sqlite3_errmsg(_pDb));
     }
 }
 
@@ -133,7 +130,7 @@ void CtTimelineStorage::_create_table()
     char* errMsg = nullptr;
     int rc = sqlite3_exec(_pDb, TABLE_CREATE, nullptr, nullptr, &errMsg);
     if (rc != SQLITE_OK) {
-        spdlog::error("CtTimelineStorage: create table failed: {}", errMsg ? errMsg : "unknown");
+        ctlog::error("CtTimelineStorage: create table failed: {}", errMsg ? errMsg : "unknown");
         if (errMsg) sqlite3_free(errMsg);
         return;
     }
@@ -148,7 +145,7 @@ void CtTimelineStorage::_create_table()
     for (const auto& column : ADDED_COLUMNS) {
         if (columns.count(column.first)) continue;
         if (sqlite3_exec(_pDb, column.second, nullptr, nullptr, &errMsg) != SQLITE_OK) {
-            spdlog::error("CtTimelineStorage: add column {} failed: {}", column.first, errMsg ? errMsg : "unknown");
+            ctlog::error("CtTimelineStorage: add column {} failed: {}", column.first, errMsg ? errMsg : "unknown");
             if (errMsg) { sqlite3_free(errMsg); errMsg = nullptr; }
         }
     }
@@ -168,7 +165,7 @@ void CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries
     sqlite3_stmt* stmt = nullptr;
     int rc = sqlite3_prepare_v2(_pDb, TABLE_INSERT, -1, &stmt, nullptr);
     if (rc != SQLITE_OK) {
-        spdlog::error("CtTimelineStorage: prepare insert failed: {}", sqlite3_errmsg(_pDb));
+        ctlog::error("CtTimelineStorage: prepare insert failed: {}", sqlite3_errmsg(_pDb));
         sqlite3_exec(_pDb, "ROLLBACK", nullptr, nullptr, nullptr);
         return;
     }
@@ -177,11 +174,11 @@ void CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries
         sqlite3_bind_int64(stmt, 1, e.nodeId);
         sqlite3_bind_int64(stmt, 2, e.timestamp);
         sqlite3_bind_int(stmt, 3, e.useDay);
-        sqlite3_bind_int(stmt, 4, e.cursorPos);
+        sqlite3_bind_int(stmt, 4, e.cursorPos.value);
         sqlite3_bind_int(stmt, 5, e.scrollPos);
         sqlite3_bind_text(stmt, 6, e.actionDescription.c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_bind_text(stmt, 7, e.actionType.c_str(), -1, SQLITE_TRANSIENT);
-        sqlite3_bind_int(stmt, 8, e.regionOffset);
+        sqlite3_bind_int(stmt, 8, e.regionOffset.value);
         sqlite3_bind_int(stmt, 9, e.regionLength);
         sqlite3_bind_int(stmt, 10, e.canvasIdx);
         if (!e.deltaData.empty()) {
@@ -193,7 +190,7 @@ void CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries
         sqlite3_bind_text(stmt, 12, e.nodeName.c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_bind_text(stmt, 13, e.nodePath.c_str(), -1, SQLITE_TRANSIENT);
         if (sqlite3_step(stmt) != SQLITE_DONE) {
-            spdlog::error("CtTimelineStorage: insert step failed: {}", sqlite3_errmsg(_pDb));
+            ctlog::error("CtTimelineStorage: insert step failed: {}", sqlite3_errmsg(_pDb));
         }
         sqlite3_reset(stmt);
     }
@@ -211,7 +208,7 @@ std::vector<CtTimelineEntry> CtTimelineStorage::readEntries()
     sqlite3_stmt* stmt = nullptr;
     int rc = sqlite3_prepare_v2(_pDb, TABLE_SELECT, -1, &stmt, nullptr);
     if (rc != SQLITE_OK) {
-        spdlog::error("CtTimelineStorage: prepare select failed: {}", sqlite3_errmsg(_pDb));
+        ctlog::error("CtTimelineStorage: prepare select failed: {}", sqlite3_errmsg(_pDb));
         return entries;
     }
 
@@ -220,13 +217,13 @@ std::vector<CtTimelineEntry> CtTimelineStorage::readEntries()
         e.nodeId = sqlite3_column_int64(stmt, 0);
         e.timestamp = sqlite3_column_int64(stmt, 1);
         e.useDay = sqlite3_column_int(stmt, 2);
-        e.cursorPos = sqlite3_column_int(stmt, 3);
+        e.cursorPos.value = sqlite3_column_int(stmt, 3);
         e.scrollPos = sqlite3_column_int(stmt, 4);
         auto col5 = sqlite3_column_text(stmt, 5);
         if (col5) e.actionDescription = reinterpret_cast<const char*>(col5);
         auto col6 = sqlite3_column_text(stmt, 6);
         if (col6) e.actionType = reinterpret_cast<const char*>(col6);
-        e.regionOffset = sqlite3_column_int(stmt, 7);
+        e.regionOffset.value = sqlite3_column_int(stmt, 7);
         e.regionLength = sqlite3_column_int(stmt, 8);
         e.canvasIdx = sqlite3_column_int(stmt, 9);
         const void* blob = sqlite3_column_blob(stmt, 10);

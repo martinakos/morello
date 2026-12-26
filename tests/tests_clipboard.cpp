@@ -28,10 +28,10 @@ TEST(ClipboardGroup, ms_clip_convert)
 {
 // this test is for WIN32 and doesn't work on TRAVIS
 #if (defined(_WIN32) && !defined(_TRAVIS))
-    std::string inputClip_path{Glib::build_filename(UT::unitTestsDataDir, "clipboard_ms_input.txt")};
-    std::string resultClip_path{Glib::build_filename(UT::unitTestsDataDir, "clipboard_ms_result.txt")};
-    std::string inputClip = Glib::file_get_contents(inputClip_path);
-    std::string resultClip = Glib::file_get_contents(resultClip_path);
+    std::string inputClip_path{fs::build_filename(UT::unitTestsDataDir, "clipboard_ms_input.txt")};
+    std::string resultClip_path{fs::build_filename(UT::unitTestsDataDir, "clipboard_ms_result.txt")};
+    std::string inputClip = fs::file_get_contents(inputClip_path);
+    std::string resultClip = fs::file_get_contents(resultClip_path);
     std::string converted = Win32HtmlFormat().convert_from_ms_clipboard(inputClip);
 
     ASSERT_FALSE(inputClip.empty());

@@ -31,13 +31,13 @@ CtExport2Txt::CtExport2Txt(CtMainWin* pCtMainWin)
 }
 
 // Export the Selected Node To Txt
-Glib::ustring CtExport2Txt::node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end)
+CtString CtExport2Txt::node_export_to_txt(CtTreeIter tree_iter, fs::path filepath, CtExportOptions export_options, int sel_start, int sel_end)
 {
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = tree_iter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
     if (not pTextBuffer) {
         throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name().raw()));
     }
-    Glib::ustring plain_text;
+    CtString plain_text;
     if (export_options.include_node_name) {
         for (int i = 0; i < 1+_pCtMainWin->get_tree_store().get_store()->iter_depth(tree_iter); ++i) {
             plain_text += "#";
@@ -56,7 +56,7 @@ Glib::ustring CtExport2Txt::node_export_to_txt(CtTreeIter tree_iter, fs::path fi
 void CtExport2Txt::nodes_all_export_to_txt(bool all_tree, fs::path export_dir, fs::path single_txt_filepath, CtExportOptions export_options)
 {
     // function to iterate nodes
-    Glib::ustring tree_plain_text;
+    CtString tree_plain_text;
     std::function<void(CtTreeIter)> f_traverseFunc;
     f_traverseFunc = [this, &f_traverseFunc, &export_options, &tree_plain_text, &export_dir](CtTreeIter tree_iter) {
         if (export_dir.empty()) {
@@ -84,10 +84,10 @@ void CtExport2Txt::nodes_all_export_to_txt(bool all_tree, fs::path export_dir, f
 }
 
 // Export the Buffer To Txt
-Glib::ustring CtExport2Txt::selection_export_to_txt(CtTreeIter tree_iter, Glib::RefPtr<Gtk::TextBuffer> text_buffer, int sel_start, int sel_end, bool check_link_target,
+CtString CtExport2Txt::selection_export_to_txt(CtTreeIter tree_iter, CtTextBufferPtr text_buffer, int sel_start, int sel_end, bool check_link_target,
                                                     const std::list<CtAnchoredWidget*>* pCellWidgets/*=nullptr*/)
 {
-    Glib::ustring plain_text;
+    CtString plain_text;
     std::list<CtAnchoredWidget*> widgets;
     if (pCellWidgets) {
         for (auto* w : *pCellWidgets) {
@@ -107,7 +107,7 @@ Glib::ustring CtExport2Txt::selection_export_to_txt(CtTreeIter tree_iter, Glib::
     int start_offset = sel_start >= 0 ? sel_start : 0;
     for (CtAnchoredWidget* widget : widgets) {
         int end_offset = widget->getOffset();
-        Glib::ustring text_slot = _plain_process_slot(start_offset, end_offset, text_buffer, false);
+        CtString text_slot = _plain_process_slot(start_offset, end_offset, text_buffer, false);
         plain_text += text_slot;
         if (dynamic_cast<CtHorizLine*>(widget)) plain_text += "---";
         else if (auto ctTable = dynamic_cast<CtTableCommon*>(widget)) plain_text += get_table_plain(ctTable);
@@ -119,14 +119,14 @@ Glib::ustring CtExport2Txt::selection_export_to_txt(CtTreeIter tree_iter, Glib::
     return plain_text;
 }
 
-Glib::ustring CtExport2Txt::get_table_plain(CtTableCommon* table_orig)
+CtString CtExport2Txt::get_table_plain(CtTableCommon* table_orig)
 {
-    std::vector<std::vector<Glib::ustring>> rows;
+    std::vector<std::vector<CtString>> rows;
     table_orig->write_strings_matrix(rows);
-    Glib::ustring table_plain = CtConst::CHAR_NEWLINE;
+    CtString table_plain = CtConst::CHAR_NEWLINE;
     for (const auto& row : rows) {
         table_plain += CtConst::CHAR_PIPE;
-        for (const Glib::ustring& cell : row) {
+        for (const CtString& cell : row) {
             table_plain += CtConst::CHAR_SPACE + cell + CtConst::CHAR_SPACE + CtConst::CHAR_PIPE;
         }
         table_plain += CtConst::CHAR_NEWLINE;
@@ -134,21 +134,21 @@ Glib::ustring CtExport2Txt::get_table_plain(CtTableCommon* table_orig)
     return table_plain;
 }
 
-Glib::ustring CtExport2Txt::get_codebox_plain(CtCodebox* codebox)
+CtString CtExport2Txt::get_codebox_plain(CtCodebox* codebox)
 {
-    Glib::ustring codebox_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
+    CtString codebox_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
     codebox_plain += codebox->get_text_content();
     codebox_plain += CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
     return codebox_plain;
 }
 
-Glib::ustring CtExport2Txt::get_latex_plain(CtImageLatex* latex)
+CtString CtExport2Txt::get_latex_plain(CtImageLatex* latex)
 {
-    Glib::ustring latex_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
-    Glib::ustring latex_text = latex->get_latex_text();
-    const Glib::ustring::size_type begin_doc = latex_text.find("\\begin{document}");
+    CtString latex_plain = CtConst::CHAR_NEWLINE + _pCtMainWin->get_ct_config()->hRule + CtConst::CHAR_NEWLINE;
+    CtString latex_text = latex->get_latex_text();
+    const CtString::size_type begin_doc = latex_text.find("\\begin{document}");
     if (std::string::npos != begin_doc) {
-        const Glib::ustring::size_type end_doc = latex_text.rfind("\\end{document}");
+        const CtString::size_type end_doc = latex_text.rfind("\\end{document}");
         if (std::string::npos != end_doc and end_doc > begin_doc) {
             const auto begin_doc2 = begin_doc + 17;
             latex_text = latex_text.substr(begin_doc2, end_doc - begin_doc2 - 1);
@@ -160,20 +160,20 @@ Glib::ustring CtExport2Txt::get_latex_plain(CtImageLatex* latex)
 }
 
 // Process a Single plain Slot
-Glib::ustring CtExport2Txt::_plain_process_slot(int start_offset, int end_offset, Glib::RefPtr<Gtk::TextBuffer> curr_buffer, bool check_link_target)
+CtString CtExport2Txt::_plain_process_slot(int start_offset, int end_offset, CtTextBufferPtr curr_buffer, bool check_link_target)
 {
     if (end_offset == -1)
         end_offset = curr_buffer->end().get_offset();
     // begin operations
-    Gtk::TextIter start_iter = curr_buffer->get_iter_at_offset(start_offset);
-    Gtk::TextIter end_iter = curr_buffer->get_iter_at_offset(end_offset);
+    CtTextIter start_iter = curr_buffer->get_iter_at_offset(start_offset);
+    CtTextIter end_iter = curr_buffer->get_iter_at_offset(end_offset);
     // todo: check how check_link_target works
     if (!check_link_target)
         return curr_buffer->get_text(start_iter, end_iter);
 
-    Glib::ustring start_link = _tag_link_in_given_iter(start_iter);
-    Glib::ustring middle_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset((start_offset+end_offset)/2-1));
-    Glib::ustring end_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset(end_offset-1));
+    CtString start_link = _tag_link_in_given_iter(start_iter);
+    CtString middle_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset((start_offset+end_offset)/2-1));
+    CtString end_link = _tag_link_in_given_iter(curr_buffer->get_iter_at_offset(end_offset-1));
     if (start_link !="" && start_link == middle_link && middle_link == end_link && !str::startswith(start_link, "node"))
     {
         return _pCtMainWin->sourceview_hovering_link_get_tooltip(start_link);
@@ -185,7 +185,7 @@ Glib::ustring CtExport2Txt::_plain_process_slot(int start_offset, int end_offset
 }
 
 // Check for tag link in given_iter
-Glib::ustring CtExport2Txt::_tag_link_in_given_iter(Gtk::TextIter iter)
+CtString CtExport2Txt::_tag_link_in_given_iter(CtTextIter iter)
 {
     for (auto tag: iter.get_tags())
         if (str::startswith(tag->property_name().get_value(), CtConst::TAG_LINK_PREFIX))

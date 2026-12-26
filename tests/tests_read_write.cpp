@@ -39,7 +39,7 @@ bool pngs_have_same_pixels(const std::string& left_raw_png, const std::string& r
 {
     auto decode_png = [](const std::string& raw_png) {
         Glib::RefPtr<Gdk::PixbufLoader> pLoader = Gdk::PixbufLoader::create("image/png", true);
-        pLoader->write(reinterpret_cast<const guint8*>(raw_png.data()), raw_png.size());
+        pLoader->write(reinterpret_cast<const uint8_t*>(raw_png.data()), raw_png.size());
         pLoader->close();
         return pLoader->get_pixbuf();
     };
@@ -58,7 +58,7 @@ bool pngs_have_same_pixels(const std::string& left_raw_png, const std::string& r
 
     const int row_stride = left_pixbuf->get_rowstride();
     const int channel_count = left_pixbuf->get_n_channels();
-    const gsize bytes_per_row = static_cast<gsize>(left_pixbuf->get_width()) * static_cast<gsize>(channel_count);
+    const size_t bytes_per_row = static_cast<size_t>(left_pixbuf->get_width()) * static_cast<size_t>(channel_count);
     for (int y = 0; y < left_pixbuf->get_height(); ++y) {
         const auto* left_row = left_pixbuf->get_pixels() + y * row_stride;
         const auto* right_row = right_pixbuf->get_pixels() + y * right_pixbuf->get_rowstride();
@@ -84,19 +84,19 @@ public:
     }
 
     struct ExpectedTag {
-        Glib::ustring text_slot;
+        CtString text_slot;
         CtCurrAttributesMap attr_map;
         bool found{false};
     };
 
 private:
-    void on_open(const Gio::Application::type_vec_files& files, const Glib::ustring& hint) final;
+    void on_open(const Gio::Application::type_vec_files& files, const CtString& hint) final;
     void on_activate() final;
 
     void _run_test(const fs::path doc_filepath_from, const fs::path doc_filepath_to);
     void _assert_tree_data(CtMainWin* pWin, const bool after_mods);
-    void _assert_node_text(CtTreeIter& ctTreeIter, const Glib::ustring& expectedText);
-    void _process_rich_text_buffer(CtMainWin* pWin, std::list<ExpectedTag>& expectedTags, Glib::RefPtr<Gtk::TextBuffer> pTextBuffer);
+    void _assert_node_text(CtTreeIter& ctTreeIter, const CtString& expectedText);
+    void _process_rich_text_buffer(CtMainWin* pWin, std::list<ExpectedTag>& expectedTags, CtTextBufferPtr pTextBuffer);
 
     const std::vector<std::string>& _vec_args;
     const bool _test_save;
@@ -111,7 +111,7 @@ void TestCtApp::on_activate()
     _run_test(_vec_args.at(1), _vec_args.at(3));
 }
 
-void TestCtApp::on_open(const Gio::Application::type_vec_files& files, const Glib::ustring& /*hint*/)
+void TestCtApp::on_open(const Gio::Application::type_vec_files& files, const CtString& /*hint*/)
 {
     _on_startup();
     auto _quitGuard = scope_guard([this](void*) { quit(); });
@@ -185,7 +185,7 @@ void TestCtApp::_run_test(const fs::path doc_filepath_from, const fs::path doc_f
         // move node "py" under "e"
         CtTreeIter ctTreeIter = pWin2->get_tree_store().get_node_from_node_name("py");
         CtTreeIter ctTreeIterNewParent = pWin2->get_tree_store().get_node_from_node_name("e");
-        Gtk::TreeModel::iterator new_node_iter = pWin2->get_tree_store().get_store()->append(ctTreeIterNewParent->children());
+        CtTreeRowIter new_node_iter = pWin2->get_tree_store().get_store()->append(ctTreeIterNewParent->children());
         CtNodeData node_data;
         pWin2->get_tree_store().get_node_data(ctTreeIter, node_data, true/*loadTextBuffer*/);
         pWin2->get_tree_store().update_node_data(new_node_iter, node_data);
@@ -229,14 +229,14 @@ void TestCtApp::_run_test(const fs::path doc_filepath_from, const fs::path doc_f
     remove_window(*pWin3);
 }
 
-void TestCtApp::_process_rich_text_buffer(CtMainWin* pWin, std::list<ExpectedTag>& expectedTags, Glib::RefPtr<Gtk::TextBuffer> pTextBuffer)
+void TestCtApp::_process_rich_text_buffer(CtMainWin* pWin, std::list<ExpectedTag>& expectedTags, CtTextBufferPtr pTextBuffer)
 {
-    CtTextIterUtil::SerializeFunc test_slot = [&expectedTags](Gtk::TextIter& start_iter,
-                                                              Gtk::TextIter& end_iter,
+    CtTextIterUtil::SerializeFunc test_slot = [&expectedTags](CtTextIter& start_iter,
+                                                              CtTextIter& end_iter,
                                                               CtCurrAttributesMap& curr_attributes,
                                                               CtListInfo*/*pCurrListInfo*/)
     {
-        const Glib::ustring slot_text = start_iter.get_text(end_iter);
+        const CtString slot_text = start_iter.get_text(end_iter);
         for (auto& expTag : expectedTags) {
             if (slot_text.find(expTag.text_slot) != std::string::npos) {
                 expTag.found = true;
@@ -257,9 +257,9 @@ void TestCtApp::_process_rich_text_buffer(CtMainWin* pWin, std::list<ExpectedTag
     CtTextIterUtil::generic_process_slot(pWin->get_ct_config(), 0, -1, pTextBuffer, test_slot);
 }
 
-void TestCtApp::_assert_node_text(CtTreeIter& ctTreeIter, const Glib::ustring& expectedText)
+void TestCtApp::_assert_node_text(CtTreeIter& ctTreeIter, const CtString& expectedText)
 {
-    const Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ctTreeIter.get_node_text_buffer();
+    const CtTextBufferPtr pTextBuffer = ctTreeIter.get_node_text_buffer();
     ASSERT_TRUE(static_cast<bool>(pTextBuffer));
     ASSERT_STREQ(expectedText.c_str(), pTextBuffer->get_text().c_str());
 }
@@ -294,7 +294,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("plain-text", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_TRUE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "ciao plain" _NL
             "йцукенгшщз"
         };
@@ -315,7 +315,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("custom-colors", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_TRUE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
         // assert text
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "BOLDWORDBOLDWORDBOLDWORD"
             "ciao rich" _NL
             "fore" _NL
@@ -416,7 +416,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("c", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "int main(int argc, char *argv[])" _NL
             "{" _NL
             "    return 0;" _NL
@@ -437,7 +437,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("sh", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "echo \"ciao!\""
         };
         _assert_node_text(ctTreeIter, expectedText);
@@ -459,7 +459,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
             ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
             ASSERT_STREQ("html", ctTreeIter.get_node_syntax_highlighting().c_str());
             ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-            const Glib::ustring expectedText{
+            const CtString expectedText{
                 "<head>" _NL
                 "<title>NO</title>" _NL
                 "</head>"
@@ -481,7 +481,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("xml", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
         };
         _assert_node_text(ctTreeIter, expectedText);
@@ -500,12 +500,12 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("python3", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "print(\"ciao!\")"
         };
         _assert_node_text(ctTreeIter, expectedText);
     }
-    gint64 node_d_id{0};
+    int64_t node_d_id{0};
     {
         CtTreeIter ctTreeIter = pWin->get_tree_store().get_node_from_node_name("d");
         ASSERT_TRUE(ctTreeIter);
@@ -532,7 +532,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("#ff0000", ctTreeIter.get_node_foreground().c_str());
         ASSERT_STREQ("custom-colors", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
-        const Glib::ustring expectedText{
+        const CtString expectedText{
             "second rich" _NL
         };
         _assert_node_text(ctTreeIter, expectedText);
@@ -541,9 +541,9 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         CtTreeIter ctTreeIter = pWin->get_tree_store().get_node_from_node_name("e");
         ASSERT_TRUE(ctTreeIter);
         // assert node properties
-        const gint64 node_e_id = ctTreeIter.get_node_id();
+        const int64_t node_e_id = ctTreeIter.get_node_id();
         ASSERT_TRUE(node_e_id > 0);
-        const gint64 node_e_master_id = ctTreeIter.get_node_shared_master_id();
+        const int64_t node_e_master_id = ctTreeIter.get_node_shared_master_id();
         ASSERT_TRUE(node_e_master_id > 0); // the first in the tree is the non master
         ASSERT_STREQ("3", pWin->get_tree_store().get_path(ctTreeIter).to_string().c_str());
         ASSERT_FALSE(ctTreeIter.get_node_is_bold());
@@ -556,7 +556,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
         ASSERT_STREQ("custom-colors", ctTreeIter.get_node_syntax_highlighting().c_str());
         ASSERT_FALSE(pWin->get_tree_store().is_node_bookmarked(ctTreeIter.get_node_id()));
         // assert text
-        Glib::ustring expectedText{
+        CtString expectedText{
             "anchored widgets:" _NL
             _NL
             "codebox:" _NL
@@ -648,7 +648,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
                     for (size_t i = 0; i < expected_column_widths.size(); ++i) {
                         ASSERT_EQ(expected_column_widths.at(i), actual_column_widths.at(i));
                     }
-                    std::vector<std::vector<Glib::ustring>> rows;
+                    std::vector<std::vector<CtString>> rows;
                     pTable->write_strings_matrix(rows);
                     // three rows
                     ASSERT_EQ(3, rows.size());
@@ -673,7 +673,7 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
                     for (size_t i = 0; i < expected_column_widths.size(); ++i) {
                         ASSERT_EQ(expected_column_widths.at(i), actual_column_widths.at(i));
                     }
-                    std::vector<std::vector<Glib::ustring>> rows;
+                    std::vector<std::vector<CtString>> rows;
                     pTable->write_strings_matrix(rows);
                     // three rows
                     ASSERT_EQ(3, rows.size());
@@ -692,11 +692,11 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
                     auto pImagePng = dynamic_cast<CtImagePng*>(pAnchWidget);
                     ASSERT_TRUE(pImagePng);
                     ASSERT_STREQ("webs http://www.ansa.it", pImagePng->get_link().c_str());
-                    static const std::string embedded_png = Glib::Base64::decode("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");
+                    static const std::string embedded_png = CtBase64::decode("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");
                     const auto actual_png = pImagePng->get_raw_blob();
                     const bool matches_expected_png = pngs_have_same_pixels(embedded_png, actual_png);
                     if (!matches_expected_png) {
-                        static const std::string embedded_png_new_enc = Glib::Base64::decode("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");
+                        static const std::string embedded_png_new_enc = CtBase64::decode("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");
                         ASSERT_TRUE(pngs_have_same_pixels(embedded_png_new_enc, actual_png));
                     }
                 } break;
@@ -713,12 +713,12 @@ void TestCtApp::_assert_tree_data(CtMainWin* pWin, const bool after_mods)
                     auto pImageEmbFile = dynamic_cast<CtImageEmbFile*>(pAnchWidget);
                     ASSERT_TRUE(pImageEmbFile);
                     ASSERT_STREQ("йцукенгшщз.txt", pImageEmbFile->get_file_name().c_str());
-                    static const std::string embedded_file = Glib::Base64::decode("0LnRhtGD0LrQtdC90LPRiNGJ0LcK");
+                    static const std::string embedded_file = CtBase64::decode("0LnRhtGD0LrQtdC90LPRiNGJ0LcK");
                     const auto rawBlobSize = pImageEmbFile->get_raw_blob().size();
                     if (0 == rawBlobSize) {
                         const fs::path& embFilePath = pImageEmbFile->get_pathLastMultiFile();
                         ASSERT_TRUE(fs::is_regular_file(embFilePath));
-                        std::string embFileContent = Glib::file_get_contents(embFilePath.string());
+                        std::string embFileContent = fs::file_get_contents(embFilePath.string());
                         ASSERT_EQ(embedded_file.size(), embFileContent.size());
                         ASSERT_EQ(embedded_file, embFileContent);
                     }
@@ -755,7 +755,7 @@ TEST_P(ReadWriteMultipleParametersTests, ChecksReadWrite)
     const std::string out_doc_path = std::get<1>(GetParam());
     const bool test_save = std::get<2>(GetParam());
     const std::vector<std::string> vec_args{"cherrytree", in_doc_path, "-t", out_doc_path};
-    gchar** pp_args = CtStrUtil::vector_to_array(vec_args);
+    char** pp_args = CtStrUtil::vector_to_array(vec_args);
     TestCtApp testCtApp{vec_args, test_save};
     testCtApp.run(vec_args.size(), pp_args);
     g_strfreev(pp_args);
@@ -814,7 +814,7 @@ void DrawingRoundTripApp::on_activate()
     // get_node_from_node_name finds first, whose canvases aren't persisted.
     CtTreeIter treeIter = pWin1->get_tree_store().get_node_from_node_name("b");
     ASSERT_TRUE(treeIter);
-    const gint64 nodeId = treeIter.get_node_id();
+    const int64_t nodeId = treeIter.get_node_id();
 
     auto* bridge = pWin1->get_command_bridge();
     ASSERT_TRUE(bridge);
@@ -1120,7 +1120,7 @@ void OcrMissingNodesApp::on_activate()
     auto f_missing = [](CtMainWin* pWin) {
         return pWin->get_ct_storage()->get_storage_entity()->get_nodes_with_images_missing_ocr();
     };
-    auto f_sorted = [](std::vector<gint64> ids) { std::sort(ids.begin(), ids.end()); return ids; };
+    auto f_sorted = [](std::vector<int64_t> ids) { std::sort(ids.begin(), ids.end()); return ids; };
 
     // test document written before the OCR columns existed
     CtMainWin* pWin1 = _create_window(true/*start_hidden*/);
@@ -1137,7 +1137,7 @@ void OcrMissingNodesApp::on_activate()
     ASSERT_TRUE(pWin2->file_open(tmpCtb, ""/*node*/, ""/*anchor*/));
     auto missing = f_missing(pWin2);
     ASSERT_TRUE(missing.has_value());
-    EXPECT_EQ(f_sorted(*missing), (std::vector<gint64>{2, 5}));
+    EXPECT_EQ(f_sorted(*missing), (std::vector<int64_t>{2, 5}));
 
     // scan the images of node 5 and save
     CtTreeIter nodeIter = pWin2->get_tree_store().get_node_from_node_id(5);
@@ -1160,7 +1160,7 @@ void OcrMissingNodesApp::on_activate()
     ASSERT_TRUE(pWin3->file_open(tmpCtb, ""/*node*/, ""/*anchor*/));
     missing = f_missing(pWin3);
     ASSERT_TRUE(missing.has_value());
-    EXPECT_EQ(f_sorted(*missing), (std::vector<gint64>{2}));
+    EXPECT_EQ(f_sorted(*missing), (std::vector<int64_t>{2}));
     pWin3->force_exit() = true;
     remove_window(*pWin3);
 

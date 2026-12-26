@@ -32,8 +32,8 @@
 
 /*static*/bool CtTreeIter::_hitExclusionFromSearch{false};
 
-CtTreeIter::CtTreeIter(Gtk::TreeModel::iterator iter, const CtTreeModelColumns* pColumns, CtMainWin* pCtMainWin)
- : Gtk::TreeModel::iterator{iter}
+CtTreeIter::CtTreeIter(CtTreeRowIter iter, const CtTreeModelColumns* pColumns, CtMainWin* pCtMainWin)
+ : CtTreeRowIter{iter}
  , _pColumns{pColumns}
  , _pCtMainWin{pCtMainWin}
 {
@@ -44,7 +44,7 @@ CtTreeIter CtTreeIter::parent() const
     if (*this) {
         return CtTreeIter{(*this)->parent(), _pColumns, _pCtMainWin};
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return CtTreeIter{};
 }
 
@@ -53,106 +53,106 @@ CtTreeIter CtTreeIter::first_child() const
     if (*this) {
         return CtTreeIter{(*this)->children().begin(), _pColumns, _pCtMainWin};
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return CtTreeIter{};
 }
 
 bool CtTreeIter::get_node_read_only() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_read_only();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeIsReadOnly);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 void CtTreeIter::set_node_read_only(const bool val)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_read_only(val);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colNodeIsReadOnly, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-gint64 CtTreeIter::get_node_id() const
+int64_t CtTreeIter::get_node_id() const
 {
     if (*this) {
         return (*this)->get_value(_pColumns->colNodeUniqueId);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return -1;
 }
 
-void CtTreeIter::set_node_id(const gint64 new_id)
+void CtTreeIter::set_node_id(const int64_t new_id)
 {
     if (*this) {
         (*this)->set_value(_pColumns->colNodeUniqueId, new_id);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-gint64 CtTreeIter::get_node_shared_master_id() const
+int64_t CtTreeIter::get_node_shared_master_id() const
 {
     if (*this) {
         return (*this)->get_value(_pColumns->colSharedNodesMasterId);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return -1;
 }
 
-void CtTreeIter::set_node_shared_master_id(const gint64 new_master_id)
+void CtTreeIter::set_node_shared_master_id(const int64_t new_master_id)
 {
     if (*this) {
         (*this)->set_value(_pColumns->colSharedNodesMasterId, new_master_id);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-gint64 CtTreeIter::get_node_id_data_holder() const
+int64_t CtTreeIter::get_node_id_data_holder() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             return masterId;
         }
         return (*this)->get_value(_pColumns->colNodeUniqueId);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return -1;
 }
 
-std::vector<gint64> CtTreeIter::get_children_node_ids() const
+std::vector<int64_t> CtTreeIter::get_children_node_ids() const
 {
-    std::vector<gint64> retVec;
+    std::vector<int64_t> retVec;
     CtTreeIter iterChild = first_child();
     while (iterChild) {
         retVec.push_back(iterChild.get_node_id());
-        std::vector<gint64> children_node_ids = iterChild.get_children_node_ids();
+        std::vector<int64_t> children_node_ids = iterChild.get_children_node_ids();
         if (not children_node_ids.empty()) {
             vec::vector_extend(retVec, children_node_ids);
         }
@@ -161,113 +161,113 @@ std::vector<gint64> CtTreeIter::get_children_node_ids() const
     return retVec;
 }
 
-gint64 CtTreeIter::get_node_sequence() const
+int64_t CtTreeIter::get_node_sequence() const
 {
     if (*this) {
         return (*this)->get_value(_pColumns->colNodeSequence);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return -1;
 }
 
 bool CtTreeIter::get_node_is_bold() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_is_bold();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return get_is_bold_from_pango_weight((*this)->get_value(_pColumns->colWeight));
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 bool CtTreeIter::get_node_is_italic() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) return masterIter.get_node_is_italic();
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
         }
         return (*this)->get_value(_pColumns->colStyle) == Pango::Style::STYLE_ITALIC;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 bool CtTreeIter::get_node_is_underline() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) return masterIter.get_node_is_underline();
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
         }
         return (*this)->get_value(_pColumns->colUnderline) != Pango::Underline::UNDERLINE_NONE;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 bool CtTreeIter::get_node_is_strikethrough() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) return masterIter.get_node_is_strikethrough();
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
         }
         return (*this)->get_value(_pColumns->colStrikethrough);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 void CtTreeIter::set_node_is_bold(const bool val)
 {
     if (*this) (*this)->set_value(_pColumns->colWeight, get_pango_weight_from_is_bold(val));
-    else spdlog::error("!! {}", __FUNCTION__);
+    else ctlog::error("!! {}", __FUNCTION__);
 }
 
 void CtTreeIter::set_node_is_italic(const bool val)
 {
     if (*this) (*this)->set_value(_pColumns->colStyle, val ? Pango::Style::STYLE_ITALIC : Pango::Style::STYLE_NORMAL);
-    else spdlog::error("!! {}", __FUNCTION__);
+    else ctlog::error("!! {}", __FUNCTION__);
 }
 
 void CtTreeIter::set_node_is_underline(const bool val)
 {
     if (*this) (*this)->set_value(_pColumns->colUnderline, val ? Pango::Underline::UNDERLINE_SINGLE : Pango::Underline::UNDERLINE_NONE);
-    else spdlog::error("!! {}", __FUNCTION__);
+    else ctlog::error("!! {}", __FUNCTION__);
 }
 
 void CtTreeIter::set_node_is_strikethrough(const bool val)
 {
     if (*this) (*this)->set_value(_pColumns->colStrikethrough, val);
-    else spdlog::error("!! {}", __FUNCTION__);
+    else ctlog::error("!! {}", __FUNCTION__);
 }
 
 bool CtTreeIter::get_node_is_excluded_from_search() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_is_excluded_from_search();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         const bool exclude = (*this)->get_value(_pColumns->colNodeIsExcludedFromSearch);
         if (exclude and not _hitExclusionFromSearch) {
@@ -275,7 +275,7 @@ bool CtTreeIter::get_node_is_excluded_from_search() const
         }
         return exclude;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
@@ -285,21 +285,21 @@ void CtTreeIter::set_node_is_excluded_from_search(const bool val)
         (*this)->set_value(_pColumns->colNodeIsExcludedFromSearch, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
 bool CtTreeIter::get_node_children_are_excluded_from_search() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_children_are_excluded_from_search();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         const bool exclude = (*this)->get_value(_pColumns->colNodeChildrenAreExcludedFromSearch);
         if (exclude and not _hitExclusionFromSearch) {
@@ -307,7 +307,7 @@ bool CtTreeIter::get_node_children_are_excluded_from_search() const
         }
         return exclude;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
@@ -317,240 +317,240 @@ void CtTreeIter::set_node_children_are_excluded_from_search(const bool val)
         (*this)->set_value(_pColumns->colNodeChildrenAreExcludedFromSearch, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
 bool CtTreeIter::get_node_line_wrap() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_line_wrap();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeLineWrap);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 void CtTreeIter::set_node_line_wrap(const bool val)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_line_wrap(val);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colNodeLineWrap, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
 bool CtTreeIter::get_node_is_hidden_from_agent() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_is_hidden_from_agent();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeIsHiddenFromAgent);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 void CtTreeIter::set_node_is_hidden_from_agent(const bool val)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_is_hidden_from_agent(val);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colNodeIsHiddenFromAgent, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
 bool CtTreeIter::get_node_children_are_hidden_from_agent() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_children_are_hidden_from_agent();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeChildrenAreHiddenFromAgent);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
 void CtTreeIter::set_node_children_are_hidden_from_agent(const bool val)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_children_are_hidden_from_agent(val);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colNodeChildrenAreHiddenFromAgent, val);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-Glib::RefPtr<Gdk::Pixbuf> CtTreeIter::get_node_icon() const
+CtPixbufPtr CtTreeIter::get_node_icon() const
 {
     if (*this) {
         return (*this)->get_value(_pColumns->rColPixbuf);
     }
-    spdlog::error("!! {}", __FUNCTION__);
-    return Glib::RefPtr<Gdk::Pixbuf>{};
+    ctlog::error("!! {}", __FUNCTION__);
+    return CtPixbufPtr{};
 }
 
-guint16 CtTreeIter::get_node_custom_icon_id() const
+uint16_t CtTreeIter::get_node_custom_icon_id() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_custom_icon_id();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colCustomIconId);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return 0u;
 }
 
-Glib::ustring CtTreeIter::get_node_name() const
+CtString CtTreeIter::get_node_name() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_name();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeName);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return "";
 }
 
-void CtTreeIter::set_node_name(const Glib::ustring& node_name)
+void CtTreeIter::set_node_name(const CtString& node_name)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_name(node_name);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colNodeName, node_name);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-Glib::ustring CtTreeIter::get_node_tags() const
+CtString CtTreeIter::get_node_tags() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_tags();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colNodeTags);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return "";
 }
 
 std::string CtTreeIter::get_node_foreground() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_foreground();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colForeground);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return "";
 }
 
 std::string CtTreeIter::get_node_syntax_highlighting() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_syntax_highlighting();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colSyntaxHighlighting);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return "";
 }
 
@@ -570,69 +570,69 @@ bool CtTreeIter::get_node_is_text() const
     return CtConst::PLAIN_TEXT_ID == syntaxHighl or CtConst::RICH_TEXT_ID == syntaxHighl;
 }
 
-gint64 CtTreeIter::get_node_creating_time() const
+int64_t CtTreeIter::get_node_creating_time() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_creating_time();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colTsCreation);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return 0;
 }
 
-gint64 CtTreeIter::get_node_modification_time() const
+int64_t CtTreeIter::get_node_modification_time() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_modification_time();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return (*this)->get_value(_pColumns->colTsLastSave);
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return 0;
 }
 
-void CtTreeIter::set_node_modification_time(const gint64 modification_time)
+void CtTreeIter::set_node_modification_time(const int64_t modification_time)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_modification_time(modification_time);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (*this)->set_value(_pColumns->colTsLastSave, modification_time);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-void CtTreeIter::set_node_sequence(gint64 num)
+void CtTreeIter::set_node_sequence(int64_t num)
 {
     if (*this) {
         (*this)->set_value(_pColumns->colNodeSequence, num);
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
@@ -648,18 +648,18 @@ void CtTreeIter::set_drawing_canvases(const std::vector<CtDrawingCanvas>& canvas
     }
 }
 
-void CtTreeIter::set_node_text_buffer(Glib::RefPtr<Gtk::TextBuffer> new_buffer, const std::string& new_syntax_highlighting)
+void CtTreeIter::set_node_text_buffer(CtTextBufferPtr new_buffer, const std::string& new_syntax_highlighting)
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.set_node_text_buffer(new_buffer, new_syntax_highlighting);
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         remove_all_embedded_widgets();
         (*this)->set_value(_pColumns->rColTextBuffer, new_buffer);
@@ -668,38 +668,38 @@ void CtTreeIter::set_node_text_buffer(Glib::RefPtr<Gtk::TextBuffer> new_buffer, 
         pending_edit_db_node_prop();
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
-Glib::RefPtr<Gtk::TextBuffer> CtTreeIter::get_node_text_buffer() const
+CtTextBufferPtr CtTreeIter::get_node_text_buffer() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_text_buffer();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
-        Glib::RefPtr<Gtk::TextBuffer> rRetTextBuffer;
-        const Gtk::TreeModel::iterator& self = *this;
+        CtTextBufferPtr rRetTextBuffer;
+        const CtTreeRowIter& self = *this;
         if (static_cast<bool>(self)) {
             Gtk::TreeRow row = *self;
             rRetTextBuffer = row.get_value(_pColumns->rColTextBuffer);
             if (not rRetTextBuffer) {
                 // text buffer not yet populated
                 std::list<CtAnchoredWidget*> anchoredWidgetList{};
-                const gint64 nodeId = get_node_id();
+                const int64_t nodeId = get_node_id();
                 const std::string nodeSyntaxHighl = get_node_syntax_highlighting();
                 CtStorageControl* pCtStorageControl = _pCtMainWin->get_ct_storage();
                 rRetTextBuffer = pCtStorageControl->get_delayed_text_buffer(nodeId,
                                                                             nodeSyntaxHighl,
                                                                             anchoredWidgetList);
                 if (not rRetTextBuffer) {
-                    Glib::ustring error;
+                    CtString error;
                     if (not pCtStorageControl->try_reopen(error)) {
                         CtDialogs::error_dialog(str::xml_escape(error), *_pCtMainWin);
                         (void)pCtStorageControl->try_reopen(error);
@@ -714,25 +714,25 @@ Glib::RefPtr<Gtk::TextBuffer> CtTreeIter::get_node_text_buffer() const
         }
         return rRetTextBuffer;
     }
-    spdlog::error("!! {}", __FUNCTION__);
-    return Glib::RefPtr<Gtk::TextBuffer>{};
+    ctlog::error("!! {}", __FUNCTION__);
+    return CtTextBufferPtr{};
 }
 
 bool CtTreeIter::get_node_buffer_already_loaded() const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_node_buffer_already_loaded();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         return static_cast<bool>((*this)->get_value(_pColumns->rColTextBuffer));
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return false;
 }
 
@@ -749,15 +749,15 @@ bool CtTreeIter::get_node_buffer_already_loaded() const
 void CtTreeIter::remove_all_embedded_widgets()
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 masterIter.remove_all_embedded_widgets();
                 return;
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (void)get_node_text_buffer(); // ensure buffer/widgets loaded
         for (CtAnchoredWidget* pWidget : (*this)->get_value(_pColumns->colAnchoredWidgets)) {
@@ -766,28 +766,28 @@ void CtTreeIter::remove_all_embedded_widgets()
         (*this)->set_value(_pColumns->colAnchoredWidgets, std::list<CtAnchoredWidget*>{});
     }
     else {
-        spdlog::error("!! {}", __FUNCTION__);
+        ctlog::error("!! {}", __FUNCTION__);
     }
 }
 
 std::list<CtAnchoredWidget*> CtTreeIter::get_anchored_widgets_fast(const char doSort) const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_anchored_widgets_fast();
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         (void)get_node_text_buffer(); // ensure buffer/widgets loaded
         // remove invalid widgets (deleted from buffer)
         std::list<CtAnchoredWidget*> retAnchoredWidgetsList;
         bool resave_widgets{false};
         for (CtAnchoredWidget* pCtAnchoredWidget : (*this)->get_value(_pColumns->colAnchoredWidgets)) {
-            Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
+            CtChildAnchorPtr pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
             if (pChildAnchor and not pChildAnchor->get_deleted()) {
                 retAnchoredWidgetsList.push_back(pCtAnchoredWidget);
             }
@@ -821,7 +821,7 @@ std::list<CtAnchoredWidget*> CtTreeIter::get_anchored_widgets_fast(const char do
         }
         return retAnchoredWidgetsList;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return std::list<CtAnchoredWidget*>{};
 }
 
@@ -830,25 +830,25 @@ std::list<CtAnchoredWidget*> CtTreeIter::get_anchored_widgets(const int start_of
                                                               const bool also_links/*= false*/) const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_anchored_widgets(start_offset, end_offset);
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
-        Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = get_node_text_buffer(); // ensure buffer/widgets loaded
+        CtTextBufferPtr pTextBuffer = get_node_text_buffer(); // ensure buffer/widgets loaded
         std::list<CtAnchoredWidget*> retAnchoredWidgetsList;
         if ((*this)->get_value(_pColumns->colAnchoredWidgets).size() > 0 or also_links) {
-            Gtk::TextIter curr_iter = start_offset >= 0 ? pTextBuffer->get_iter_at_offset(start_offset) : pTextBuffer->begin();
-            Glib::ustring lastLinkTagName;
+            CtTextIter curr_iter = start_offset >= 0 ? pTextBuffer->get_iter_at_offset(start_offset) : pTextBuffer->begin();
+            CtString lastLinkTagName;
             do {
                 if (end_offset >= 0 and curr_iter.get_offset() > end_offset) {
                     break;
                 }
-                Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = curr_iter.get_child_anchor();
+                CtChildAnchorPtr pChildAnchor = curr_iter.get_child_anchor();
                 if (pChildAnchor) {
                     CtAnchoredWidget* pCtAnchoredWidget = get_anchored_widget(pChildAnchor);
                     if (pCtAnchoredWidget) {
@@ -859,12 +859,12 @@ std::list<CtAnchoredWidget*> CtTreeIter::get_anchored_widgets(const int start_of
                 }
                 else if (also_links) {
                     // CAREFUL, also_links OPTION NEEDS MANUAL CLEANUP!
-                    std::optional<Glib::ustring> tag_name = CtTextIterUtil::iter_get_tag_startingwith(curr_iter, CtConst::TAG_LINK_PREFIX);
+                    std::optional<CtString> tag_name = CtTextIterUtil::iter_get_tag_startingwith(curr_iter, CtConst::TAG_LINK_PREFIX);
                     if (tag_name.has_value() and tag_name.value() != lastLinkTagName) {
                         lastLinkTagName = tag_name.value();
                         CtLinkEntry link_entry = CtMiscUtil::get_link_entry_from_property(lastLinkTagName.substr(5));
                         if (CtLinkType::None != link_entry.type) {
-                            Glib::RefPtr<Gtk::TextTag> pTextTag = _pCtMainWin->get_text_tag_table()->lookup(lastLinkTagName);
+                            CtTextTagPtr pTextTag = _pCtMainWin->get_text_tag_table()->lookup(lastLinkTagName);
                             (void)curr_iter.forward_to_tag_toggle(pTextTag);
                             (void)curr_iter.backward_char();
                             auto pCtAnchoredWidget = new CtAnchWidgLink{_pCtMainWin, curr_iter.get_offset(), link_entry,
@@ -878,21 +878,21 @@ std::list<CtAnchoredWidget*> CtTreeIter::get_anchored_widgets(const int start_of
         }
         return retAnchoredWidgetsList;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return std::list<CtAnchoredWidget*>{};
 }
 
-CtAnchoredWidget* CtTreeIter::get_anchored_widget(Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor) const
+CtAnchoredWidget* CtTreeIter::get_anchored_widget(CtChildAnchorPtr pChildAnchor) const
 {
     if (*this) {
-        const gint64 masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
+        const int64_t masterId = (*this)->get_value(_pColumns->colSharedNodesMasterId);
         if (masterId > 0) {
             CtTreeIter masterIter = _pCtMainWin->get_tree_store().get_node_from_node_id(masterId);
             if (masterIter) {
                 return masterIter.get_anchored_widget(pChildAnchor);
             }
-            spdlog::error("!! {} master {}", __FUNCTION__, masterId);
-            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<gint64>(0));
+            ctlog::error("!! {} master {}", __FUNCTION__, masterId);
+            (*this)->set_value(_pColumns->colSharedNodesMasterId, static_cast<int64_t>(0));
         }
         for (CtAnchoredWidget* pCtAnchoredWidget : (*this)->get_value(_pColumns->colAnchoredWidgets)) {
             if (pChildAnchor == pCtAnchoredWidget->getTextChildAnchor()) {
@@ -901,7 +901,7 @@ CtAnchoredWidget* CtTreeIter::get_anchored_widget(Glib::RefPtr<Gtk::TextChildAnc
         }
         return nullptr;
     }
-    spdlog::error("!! {}", __FUNCTION__);
+    ctlog::error("!! {}", __FUNCTION__);
     return nullptr;
 }
 
@@ -940,12 +940,12 @@ CtTreeStore::CtTreeStore(CtMainWin* pCtMainWin)
 CtTreeStore::~CtTreeStore()
 {
     _iter_delete_anchored_widgets(_rTreeStore->children());
-    for (sigc::connection& sigc_conn : _curr_node_sigc_conn) {
+    for (CtConnection& sigc_conn : _curr_node_sigc_conn) {
         sigc_conn.disconnect();
     }
 }
 
-void CtTreeStore::pending_rm_db_nodes(const std::vector<gint64>& node_ids)
+void CtTreeStore::pending_rm_db_nodes(const std::vector<int64_t>& node_ids)
 {
     _pCtMainWin->get_ct_storage()->pending_rm_db_nodes(node_ids);
 }
@@ -958,7 +958,7 @@ void CtTreeStore::pending_edit_db_bookmarks()
 void CtTreeStore::_iter_delete_anchored_widgets(const Gtk::TreeModel::Children& children)
 {
     for (auto const_iter = children.begin(); const_iter != children.end(); ++const_iter) {
-        Gtk::TreeModel::iterator treeIter = _rTreeStore->get_iter(_rTreeStore->get_path(const_iter));
+        CtTreeRowIter treeIter = _rTreeStore->get_iter(_rTreeStore->get_path(const_iter));
         if (not treeIter) {
             continue;
         }
@@ -983,7 +983,7 @@ void CtTreeStore::treeview_set_tree_path_n_text_cursor(CtTreeView* pTreeView,
 {
     bool treeSelFromConfig{false};
     if (not node_path.empty()) {
-        Gtk::TreeModel::iterator treeIter = _rTreeStore->get_iter(node_path);
+        CtTreeRowIter treeIter = _rTreeStore->get_iter(node_path);
         if (static_cast<bool>(treeIter)) {
             pTreeView->set_cursor_safe(treeIter);
             treeSelFromConfig = true;
@@ -995,7 +995,7 @@ void CtTreeStore::treeview_set_tree_path_n_text_cursor(CtTreeView* pTreeView,
         }
     }
     if (not treeSelFromConfig) {
-        const Gtk::TreeModel::iterator treeIter = get_iter_first();
+        const CtTreeRowIter treeIter = get_iter_first();
         if (static_cast<bool>(treeIter)) {
             pTreeView->set_cursor(_rTreeStore->get_path(treeIter));
         }
@@ -1006,7 +1006,7 @@ std::string CtTreeStore::treeview_get_tree_expanded_collapsed_string(Gtk::TreeVi
 {
     std::vector<std::string> expanded_collapsed_vec;
     _rTreeStore->foreach(
-        [this, &treeView, &expanded_collapsed_vec](const Gtk::TreePath& path, const Gtk::TreeModel::iterator& iter)->bool{
+        [this, &treeView, &expanded_collapsed_vec](const Gtk::TreePath& path, const CtTreeRowIter& iter)->bool{
             expanded_collapsed_vec.push_back(std::to_string(iter->get_value(_columns.colNodeUniqueId))
                                              + ","
                                              + (treeView.row_expanded(path) ? "True" : "False"));
@@ -1018,7 +1018,7 @@ std::string CtTreeStore::treeview_get_tree_expanded_collapsed_string(Gtk::TreeVi
 
 void CtTreeStore::treeview_set_tree_expanded_collapsed_string(const std::string& expanded_collapsed_string, Gtk::TreeView& treeView, bool nodes_bookm_exp)
 {
-    std::map<gint64, bool> expanded_collapsed_dict;
+    std::map<int64_t, bool> expanded_collapsed_dict;
     auto expand_collapsed_vec = str::split(expanded_collapsed_string, "_");
     for (const std::string& element: expand_collapsed_vec) {
         auto couple = str::split(element, ",");
@@ -1028,8 +1028,8 @@ void CtTreeStore::treeview_set_tree_expanded_collapsed_string(const std::string&
     }
     treeView.collapse_all();
     _rTreeStore->foreach(
-        [this, &treeView, &expanded_collapsed_dict, &nodes_bookm_exp](const Gtk::TreePath& path, const Gtk::TreeModel::iterator& iter)->bool{
-            gint64 node_id = iter->get_value(_columns.colNodeUniqueId);
+        [this, &treeView, &expanded_collapsed_dict, &nodes_bookm_exp](const Gtk::TreePath& path, const CtTreeRowIter& iter)->bool{
+            int64_t node_id = iter->get_value(_columns.colNodeUniqueId);
             if (map::exists(expanded_collapsed_dict, node_id) and expanded_collapsed_dict.at(node_id)) {
                 treeView.expand_row(path, false);
             }
@@ -1061,7 +1061,7 @@ void CtTreeStore::tree_view_connect(Gtk::TreeView* pTreeView)
         if (nullptr != pCellRendererAux) {
             pTVCol0->set_cell_data_func(
                 *pCellRendererAux,
-                [this](Gtk::CellRenderer* pCell, const Gtk::TreeModel::iterator& treeIter){
+                [this](Gtk::CellRenderer* pCell, const CtTreeRowIter& treeIter){
                     pCell->property_visible() = not _pCtMainWin->get_ct_config()->auxIconHide
                                                 and bool(treeIter->get_value(_columns.rColPixbufAux));
                 }
@@ -1076,7 +1076,7 @@ void CtTreeStore::tree_view_connect(Gtk::TreeView* pTreeView)
                 pTVCol0->add_attribute(pCellRendererText->property_strikethrough(), _columns.colStrikethrough);
                 pTVCol0->set_cell_data_func(
                     *pCellRendererText,
-                    [this](Gtk::CellRenderer* pCell, const Gtk::TreeModel::iterator& treeIter){
+                    [this](Gtk::CellRenderer* pCell, const CtTreeRowIter& treeIter){
                         Gtk::TreeRow row = *treeIter;
                         if (row.get_value(_columns.colForeground).empty()) {
                             dynamic_cast<Gtk::CellRendererText*>(pCell)->property_foreground() = _pCtMainWin->get_ct_config()->ttDefFg;
@@ -1095,25 +1095,25 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
 {
     auto& textView = pCtTextView->mm();
     if (not static_cast<bool>(treeIter)) {
-        pCtTextView->set_buffer(Glib::RefPtr<Gtk::TextBuffer>{});
+        pCtTextView->set_buffer(CtTextBufferPtr{});
         pCtTextView->set_spell_check(false);
         textView.set_sensitive(false);
         return;
     }
 
     // disconnect signals connected to prev node
-    for (sigc::connection& sigc_conn : _curr_node_sigc_conn) {
+    for (CtConnection& sigc_conn : _curr_node_sigc_conn) {
         sigc_conn.disconnect();
     }
     _curr_node_sigc_conn.clear();
 
-    const gint64 nodeMasterId = treeIter.get_node_shared_master_id();
-    const gint64 nodeId = treeIter.get_node_id();
-    const Glib::ustring nodeName = treeIter.get_node_name();
-    if (nodeMasterId <= 0) spdlog::debug("Node {} > {}", nodeId, nodeName.raw());
-    else spdlog::debug("Node {}[{}] > {}", nodeId, nodeMasterId, nodeName.raw());
+    const int64_t nodeMasterId = treeIter.get_node_shared_master_id();
+    const int64_t nodeId = treeIter.get_node_id();
+    const CtString nodeName = treeIter.get_node_name();
+    if (nodeMasterId <= 0) ctlog::debug("Node {} > {}", nodeId, nodeName.raw());
+    else ctlog::debug("Node {}[{}] > {}", nodeId, nodeMasterId, nodeName.raw());
 
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = treeIter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
     _pCtMainWin->apply_syntax_highlighting(pTextBuffer, treeIter.get_node_syntax_highlighting(), false/*forceReApply*/);
     pCtTextView->setup_for_syntax(treeIter.get_node_syntax_highlighting());
     pCtTextView->set_buffer(pTextBuffer);
@@ -1125,12 +1125,12 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
 
     std::list<CtAnchoredWidget*> anchored_widgets_to_hide;
     for (CtAnchoredWidget* pCtAnchoredWidget : treeIter.get_anchored_widgets_fast()) {
-        Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
+        CtChildAnchorPtr pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
         if (pChildAnchor) {
             const auto anchorWidgets = pChildAnchor->get_widgets();
             const bool hasThisWidget = std::find(anchorWidgets.begin(), anchorWidgets.end(), pCtAnchoredWidget) != anchorWidgets.end();
             if (not hasThisWidget) {
-                // Gtk::TextIter textIter = pTextBuffer->get_iter_at_child_anchor(pChildAnchor);
+                // CtTextIter textIter = pTextBuffer->get_iter_at_child_anchor(pChildAnchor);
                 textView.add_child_at_anchor(*pCtAnchoredWidget, pChildAnchor);
                 pCtAnchoredWidget->apply_width_height(textView.get_allocation().get_width());
                 pCtAnchoredWidget->apply_syntax_highlighting(false/*forceReApply*/);
@@ -1144,7 +1144,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
             }
         }
         else {
-            spdlog::error("!! {} pChildAnchor", __FUNCTION__);
+            ctlog::error("!! {} pChildAnchor", __FUNCTION__);
         }
     }
 
@@ -1200,17 +1200,17 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     // connect signals
     _curr_node_sigc_conn.push_back(
         pTextBuffer->signal_modified_changed().connect(sigc::bind(
-            sigc::mem_fun(*this, &CtTreeStore::_on_textbuffer_modified_changed), pTextBuffer
+            ct_mem_fun(*this, &CtTreeStore::_on_textbuffer_modified_changed), pTextBuffer
         ))
     );
     _curr_node_sigc_conn.push_back(
-        pTextBuffer->signal_insert().connect(sigc::mem_fun(*this, &CtTreeStore::_on_textbuffer_insert), false)
+        pTextBuffer->signal_insert().connect(ct_mem_fun(*this, &CtTreeStore::_on_textbuffer_insert), false)
     );
     _curr_node_sigc_conn.push_back(
-        pTextBuffer->signal_erase().connect(sigc::mem_fun(*this, &CtTreeStore::_on_textbuffer_erase), false)
+        pTextBuffer->signal_erase().connect(ct_mem_fun(*this, &CtTreeStore::_on_textbuffer_erase), false)
     );
     _curr_node_sigc_conn.push_back(
-        pTextBuffer->signal_mark_set().connect(sigc::mem_fun(*this, &CtTreeStore::_on_textbuffer_mark_set), false)
+        pTextBuffer->signal_mark_set().connect(ct_mem_fun(*this, &CtTreeStore::_on_textbuffer_mark_set), false)
     );
     if (treeIter.get_node_is_rich_text()) {
         const auto nodeIdDataHolder = treeIter.get_node_id_data_holder();
@@ -1225,7 +1225,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
 
 int CtTreeStore::get_tree_icon_size() const
 {
-    const Glib::ustring& currentFont = _pCtMainWin->get_ct_config()->treeFont;
+    const CtString& currentFont = _pCtMainWin->get_ct_config()->treeFont;
     if (_cached_icon_size > 0 && currentFont == _cached_tree_font) {
         return _cached_icon_size;
     }
@@ -1237,14 +1237,14 @@ int CtTreeStore::get_tree_icon_size() const
     return _cached_icon_size;
 }
 
-Glib::RefPtr<Gdk::Pixbuf> CtTreeStore::_get_node_icon(int nodeDepth, const std::string &syntax, guint32 customIconId)
+CtPixbufPtr CtTreeStore::_get_node_icon(int nodeDepth, const std::string &syntax, uint32_t customIconId)
 {
     const char* stock_id = get_node_icon(nodeDepth, syntax, customIconId);
     const int icon_size = get_tree_icon_size();
     return _pCtMainWin->get_icon_theme()->load_icon(stock_id, icon_size);
 }
 
-const char* CtTreeStore::get_node_icon(int nodeDepth, const std::string &syntax, guint32 customIconId)
+const char* CtTreeStore::get_node_icon(int nodeDepth, const std::string &syntax, uint32_t customIconId)
 {
     if (0 != customIconId) {
         // customIconId
@@ -1254,7 +1254,7 @@ const char* CtTreeStore::get_node_icon(int nodeDepth, const std::string &syntax,
         // NODE_ICON_TYPE_NONE
         return CtStockIcon::at(CtConst::NODE_ICON_NO_ICON_ID);
     }
-    if (CtStrUtil::contains(std::array<const gchar*, 2>{CtConst::RICH_TEXT_ID, CtConst::PLAIN_TEXT_ID}, syntax.c_str())) {
+    if (CtStrUtil::contains(std::array<const char*, 2>{CtConst::RICH_TEXT_ID, CtConst::PLAIN_TEXT_ID}, syntax.c_str())) {
         // text node
         if (CtConst::NODE_ICON_TYPE_CHERRY == _pCtMainWin->get_ct_config()->nodesIcons) {
             if (nodeDepth >= static_cast<int>(CtConst::NODE_CHERRY_ICONS.size())) {
@@ -1269,7 +1269,7 @@ const char* CtTreeStore::get_node_icon(int nodeDepth, const std::string &syntax,
     return _pCtMainWin->get_code_icon_name(syntax);
 }
 
-void CtTreeStore::get_node_data(const Gtk::TreeModel::iterator& treeIter, CtNodeData& nodeData, const bool loadTextBuffer)
+void CtTreeStore::get_node_data(const CtTreeRowIter& treeIter, CtNodeData& nodeData, const bool loadTextBuffer)
 {
     Gtk::TreeRow row = *treeIter;
 
@@ -1284,7 +1284,7 @@ void CtTreeStore::get_node_data(const Gtk::TreeModel::iterator& treeIter, CtNode
             row = *ctTreeIter;
         }
         else {
-            spdlog::error("!! {}", __FUNCTION__);
+            ctlog::error("!! {}", __FUNCTION__);
             ctTreeIter = to_ct_tree_iter(treeIter);
         }
     }
@@ -1316,7 +1316,7 @@ void CtTreeStore::get_node_data(const Gtk::TreeModel::iterator& treeIter, CtNode
     nodeData.drawingCanvases = row[_columns.colDrawingCanvases];
 }
 
-void CtTreeStore::update_node_data(const Gtk::TreeModel::iterator& treeIter, const CtNodeData& nodeData)
+void CtTreeStore::update_node_data(const CtTreeRowIter& treeIter, const CtNodeData& nodeData)
 {
     Gtk::TreeRow row = *treeIter;
 
@@ -1335,7 +1335,7 @@ void CtTreeStore::update_node_data(const Gtk::TreeModel::iterator& treeIter, con
     row[_columns.colNodeLineWrap] = nodeData.lineWrap;
     row[_columns.colNodeIsHiddenFromAgent] = nodeData.hideMeFromAgent;
     row[_columns.colNodeChildrenAreHiddenFromAgent] = nodeData.hideChildrenFromAgent;
-    row[_columns.colCustomIconId] = (guint16)nodeData.customIconId;
+    row[_columns.colCustomIconId] = (uint16_t)nodeData.customIconId;
     row[_columns.colWeight] = CtTreeIter::get_pango_weight_from_is_bold(nodeData.isBold);
     row[_columns.colStyle] = nodeData.isItalic ? Pango::Style::STYLE_ITALIC : Pango::Style::STYLE_NORMAL;
     row[_columns.colUnderline] = nodeData.isUnderline ? Pango::Underline::UNDERLINE_SINGLE : Pango::Underline::UNDERLINE_NONE;
@@ -1351,7 +1351,7 @@ void CtTreeStore::update_node_data(const Gtk::TreeModel::iterator& treeIter, con
     _nodes_names_dict[nodeData.nodeId] = nodeData.name;
 }
 
-void CtTreeStore::update_node_icon(const Gtk::TreeModel::iterator& treeIter)
+void CtTreeStore::update_node_icon(const CtTreeRowIter& treeIter)
 {
     CtTreeIter ctTreeIter = to_ct_tree_iter(treeIter);
     auto icon = _get_node_icon(_rTreeStore->iter_depth(treeIter),
@@ -1360,7 +1360,7 @@ void CtTreeStore::update_node_icon(const Gtk::TreeModel::iterator& treeIter)
     treeIter->set_value(_columns.rColPixbuf, icon);
 }
 
-void CtTreeStore::update_nodes_icon(Gtk::TreeModel::iterator father_iter, bool cherry_only)
+void CtTreeStore::update_nodes_icon(CtTreeRowIter father_iter, bool cherry_only)
 {
     if (cherry_only and
         CtConst::NODE_ICON_TYPE_CHERRY != _pCtMainWin->get_ct_config()->nodesIcons)
@@ -1374,14 +1374,14 @@ void CtTreeStore::update_nodes_icon(Gtk::TreeModel::iterator father_iter, bool c
     auto children = father_iter ? father_iter->children() : _rTreeStore->children();
     for (auto child_const_iter = children.begin(); child_const_iter != children.end(); ++child_const_iter)
     {
-        Gtk::TreeModel::iterator child_iter = _rTreeStore->get_iter(_rTreeStore->get_path(child_const_iter));
+        CtTreeRowIter child_iter = _rTreeStore->get_iter(_rTreeStore->get_path(child_const_iter));
         if (child_iter) {
             update_nodes_icon(child_iter, cherry_only);
         }
     }
 }
 
-void CtTreeStore::update_node_aux_icon(const Gtk::TreeModel::iterator& treeIter)
+void CtTreeStore::update_node_aux_icon(const CtTreeRowIter& treeIter)
 {
     // use low level treeIter here, only data local to the id
     // no magic to try and fetch the master as this data is anyway
@@ -1394,7 +1394,7 @@ void CtTreeStore::update_node_aux_icon(const Gtk::TreeModel::iterator& treeIter)
     // CtProtectedAreas is the only source of truth for this; the areas are
     // registered after the tree is built, which is why load_records() refreshes
     // the icons of the roots it takes on
-    const gint64 aux_node_id = treeIter->get_value(_columns.colNodeUniqueId);
+    const int64_t aux_node_id = treeIter->get_value(_columns.colNodeUniqueId);
     const bool is_protected_root = _pCtMainWin->get_protected_areas().is_protected_root(aux_node_id);
     const bool is_area_unlocked = is_protected_root and
         _pCtMainWin->get_protected_areas().is_unlocked(aux_node_id);
@@ -1429,7 +1429,7 @@ void CtTreeStore::update_node_aux_icon(const Gtk::TreeModel::iterator& treeIter)
 
     auto stock_id = f_getAuxStock();
     if (stock_id.empty()) {
-        treeIter->set_value(_columns.rColPixbufAux, Glib::RefPtr<Gdk::Pixbuf>{});
+        treeIter->set_value(_columns.rColPixbufAux, CtPixbufPtr{});
     }
     else {
         const int icon_size = get_tree_icon_size();
@@ -1437,9 +1437,9 @@ void CtTreeStore::update_node_aux_icon(const Gtk::TreeModel::iterator& treeIter)
     }
 }
 
-Gtk::TreeModel::iterator CtTreeStore::append_node(CtNodeData* pNodeData, const Gtk::TreeModel::iterator* pParentIter)
+CtTreeRowIter CtTreeStore::append_node(CtNodeData* pNodeData, const CtTreeRowIter* pParentIter)
 {
-    Gtk::TreeModel::iterator newIter;
+    CtTreeRowIter newIter;
     //std::cout << pNodeData->name << std::endl;
 
     if (nullptr == pParentIter) {
@@ -1452,21 +1452,21 @@ Gtk::TreeModel::iterator CtTreeStore::append_node(CtNodeData* pNodeData, const G
     return newIter;
 }
 
-Gtk::TreeModel::iterator CtTreeStore::insert_node(CtNodeData* pNodeData, const Gtk::TreeModel::iterator& afterIter)
+CtTreeRowIter CtTreeStore::insert_node(CtNodeData* pNodeData, const CtTreeRowIter& afterIter)
 {
-    Gtk::TreeModel::iterator newIter = _rTreeStore->insert_after(afterIter);
+    CtTreeRowIter newIter = _rTreeStore->insert_after(afterIter);
     update_node_data(newIter, *pNodeData);
     return newIter;
 }
 
-void CtTreeStore::_on_textbuffer_modified_changed(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer)
+void CtTreeStore::_on_textbuffer_modified_changed(CtTextBufferPtr pTextBuffer)
 {
     if (_pCtMainWin->user_active() and pTextBuffer->get_modified()) {
         _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
     }
 }
 
-void CtTreeStore::_on_textbuffer_insert(const Gtk::TextBuffer::iterator& pos, const Glib::ustring& text, int /*bytes*/)
+void CtTreeStore::_on_textbuffer_insert(const CtTextIter& pos, const CtString& text, int /*bytes*/)
 {
     if (_pCtMainWin->user_active() and not _pCtMainWin->get_text_view().column_edit_get_own_insert_delete_active()) {
         _pCtMainWin->get_text_view().column_edit_text_inserted(pos, text);
@@ -1477,7 +1477,7 @@ void CtTreeStore::_on_textbuffer_insert(const Gtk::TextBuffer::iterator& pos, co
     }
 }
 
-void CtTreeStore::_on_textbuffer_erase(const Gtk::TextBuffer::iterator& range_start, const Gtk::TextBuffer::iterator& range_end)
+void CtTreeStore::_on_textbuffer_erase(const CtTextIter& range_start, const CtTextIter& range_end)
 {
     if (_pCtMainWin->user_active() and not _pCtMainWin->get_text_view().column_edit_get_own_insert_delete_active()) {
        _pCtMainWin->get_text_view().column_edit_text_removed(range_start, range_end);
@@ -1488,7 +1488,7 @@ void CtTreeStore::_on_textbuffer_erase(const Gtk::TextBuffer::iterator& range_st
     }
 }
 
-void CtTreeStore::_on_textbuffer_mark_set(const Gtk::TextIter& /*iter*/, const Glib::RefPtr<Gtk::TextMark>& rMark)
+void CtTreeStore::_on_textbuffer_mark_set(const CtTextIter& /*iter*/, const CtTextMarkPtr& rMark)
 {
     if (_pCtMainWin->user_active()) {
         if (rMark->get_name() == "insert") {
@@ -1505,7 +1505,7 @@ void CtTreeStore::addAnchoredWidgets(CtTreeIter ctTreeIter,
                                      std::list<CtAnchoredWidget*> anchoredWidgetList,
                                      Gtk::TextView* pTextView)
 {
-    const gint64 masterId = ctTreeIter.get_node_shared_master_id();
+    const int64_t masterId = ctTreeIter.get_node_shared_master_id();
     CtTreeIter ctMasterIter;
     if (masterId > 0) {
         ctMasterIter = get_node_from_node_id(masterId);
@@ -1525,7 +1525,7 @@ void CtTreeStore::addAnchoredWidgets(CtTreeIter ctTreeIter,
     // The node data can be duplicated without attaching widgets to a visible text view.
     if (not pTextView) return;
     for (CtAnchoredWidget* pCtAnchoredWidget : anchoredWidgetList) {
-        Glib::RefPtr<Gtk::TextChildAnchor> pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
+        CtChildAnchorPtr pChildAnchor = pCtAnchoredWidget->getTextChildAnchor();
         if (pChildAnchor) {
             const auto anchorWidgets = pChildAnchor->get_widgets();
             const bool hasThisWidget = std::find(anchorWidgets.begin(), anchorWidgets.end(), pCtAnchoredWidget) != anchorWidgets.end();
@@ -1535,18 +1535,18 @@ void CtTreeStore::addAnchoredWidgets(CtTreeIter ctTreeIter,
                 pCtAnchoredWidget->apply_syntax_highlighting(false/*forceReApply*/);
             }
             if (pCtAnchoredWidget->get_hidden()) {
-                spdlog::debug("{} hide", __FUNCTION__);
+                ctlog::debug("{} hide", __FUNCTION__);
                 pCtAnchoredWidget->hide();
             }
         }
         else {
-            spdlog::error("!! {} pChildAnchor", __FUNCTION__);
+            ctlog::error("!! {} pChildAnchor", __FUNCTION__);
         }
     }
 }
 
-gint64 CtTreeStore::node_id_get(gint64 original_id/*=-1*/,
-                                std::unordered_map<gint64,gint64> remapping_ids/*={}*/)
+int64_t CtTreeStore::node_id_get(int64_t original_id/*=-1*/,
+                                std::unordered_map<int64_t,int64_t> remapping_ids/*={}*/)
 {
     // check if remapping was set
     if (original_id > 0 and 1 == remapping_ids.count(original_id)) {
@@ -1554,7 +1554,7 @@ gint64 CtTreeStore::node_id_get(gint64 original_id/*=-1*/,
     }
 
     // prepare sets of ids not to be used
-    std::set<gint64> allocated_for_remapping_ids;
+    std::set<int64_t> allocated_for_remapping_ids;
     for (const auto& curr_pair : remapping_ids) {
         allocated_for_remapping_ids.insert(curr_pair.second);
     }
@@ -1562,25 +1562,25 @@ gint64 CtTreeStore::node_id_get(gint64 original_id/*=-1*/,
 
     // (@txe) this function works differently from python code
     // it's easer to find max than check every id is not used through all tree
-    gint64 max_node_id{0};
-    _rTreeStore->foreach_iter([&max_node_id, this](const Gtk::TreeModel::iterator& iter){
+    int64_t max_node_id{0};
+    _rTreeStore->foreach_iter([&max_node_id, this](const CtTreeRowIter& iter){
         if (iter->get_value(_columns.colNodeUniqueId) > max_node_id) {
             max_node_id = iter->get_value(_columns.colNodeUniqueId);
         }
         return false; /* continue */
     });
-    for (const gint64 curr_id : allocated_for_remapping_ids) {
+    for (const int64_t curr_id : allocated_for_remapping_ids) {
         if (curr_id > max_node_id) {
             max_node_id = curr_id;
         }
     }
-    for (const gint64 curr_id : pCtStorageSyncPending->nodes_to_rm_set) {
+    for (const int64_t curr_id : pCtStorageSyncPending->nodes_to_rm_set) {
         if (curr_id > max_node_id) {
             max_node_id = curr_id;
         }
     }
     // the minimum possible node id is 1. 0 is never a valid node id
-    const gint64 new_node_id = max_node_id+1;
+    const int64_t new_node_id = max_node_id+1;
 
     // remapping set up
     if (original_id > 0) {
@@ -1590,9 +1590,9 @@ gint64 CtTreeStore::node_id_get(gint64 original_id/*=-1*/,
     return new_node_id;
 }
 
-void CtTreeStore::add_used_tags(const Glib::ustring& tags)
+void CtTreeStore::add_used_tags(const CtString& tags)
 {
-    std::vector<Glib::ustring> tagVec = str::split(tags, " ");
+    std::vector<CtString> tagVec = str::split(tags, " ");
     for (auto& tag : tagVec) {
         tag = str::trim(tag);
         if (not tag.empty()) {
@@ -1601,22 +1601,22 @@ void CtTreeStore::add_used_tags(const Glib::ustring& tags)
     }
 }
 
-bool CtTreeStore::is_node_bookmarked(const gint64 node_id)
+bool CtTreeStore::is_node_bookmarked(const int64_t node_id)
 {
     return vec::exists(_bookmarks, node_id);
 }
 
-std::string CtTreeStore::get_node_name_from_node_id(const gint64 node_id)
+std::string CtTreeStore::get_node_name_from_node_id(const int64_t node_id)
 {
     auto iter = _nodes_names_dict.find(node_id); // node_id from link can be invalid
     if (iter != _nodes_names_dict.end()) return iter->second;
     return "";
 }
 
-CtTreeIter CtTreeStore::get_node_from_node_id(const gint64 node_id)
+CtTreeIter CtTreeStore::get_node_from_node_id(const int64_t node_id)
 {
-    Gtk::TreeModel::iterator find_iter;
-    _rTreeStore->foreach_iter([&node_id, &find_iter, this](const Gtk::TreeModel::iterator& iter) {
+    CtTreeRowIter find_iter;
+    _rTreeStore->foreach_iter([&node_id, &find_iter, this](const CtTreeRowIter& iter) {
         if (iter->get_value(_columns.colNodeUniqueId) != node_id) return false; /* continue */
         find_iter = iter;
         return true;
@@ -1624,10 +1624,10 @@ CtTreeIter CtTreeStore::get_node_from_node_id(const gint64 node_id)
     return to_ct_tree_iter(find_iter);
 }
 
-CtTreeIter CtTreeStore::get_node_from_node_name(const Glib::ustring& node_name)
+CtTreeIter CtTreeStore::get_node_from_node_name(const CtString& node_name)
 {
-    Gtk::TreeModel::iterator find_iter;
-    _rTreeStore->foreach_iter([&node_name, &find_iter, this](const Gtk::TreeModel::iterator& iter) {
+    CtTreeRowIter find_iter;
+    _rTreeStore->foreach_iter([&node_name, &find_iter, this](const CtTreeRowIter& iter) {
         if (iter->get_value(_columns.colNodeName) != node_name) return false; /* continue */
         find_iter = iter;
         return true;
@@ -1635,7 +1635,7 @@ CtTreeIter CtTreeStore::get_node_from_node_name(const Glib::ustring& node_name)
     return to_ct_tree_iter(find_iter);
 }
 
-bool CtTreeStore::bookmarks_add(gint64 nodeId)
+bool CtTreeStore::bookmarks_add(int64_t nodeId)
 {
     if (vec::exists(_bookmarks, nodeId)) {
         return false;
@@ -1644,7 +1644,7 @@ bool CtTreeStore::bookmarks_add(gint64 nodeId)
     return true;
 }
 
-bool CtTreeStore::bookmarks_remove(gint64 nodeId)
+bool CtTreeStore::bookmarks_remove(int64_t nodeId)
 {
     if (not vec::exists(_bookmarks, nodeId)) {
         return false;
@@ -1653,17 +1653,17 @@ bool CtTreeStore::bookmarks_remove(gint64 nodeId)
     return true;
 }
 
-const std::list<gint64>& CtTreeStore::bookmarks_get()
+const std::list<int64_t>& CtTreeStore::bookmarks_get()
 {
     return _bookmarks;
 }
 
-void CtTreeStore::bookmarks_set(const std::list<gint64>& bookmarks)
+void CtTreeStore::bookmarks_set(const std::list<int64_t>& bookmarks)
 {
     _bookmarks = bookmarks;
 }
 
-Gtk::TreeModel::iterator CtTreeStore::get_iter_first()
+CtTreeRowIter CtTreeStore::get_iter_first()
 {
     return _rTreeStore->get_iter("0");
 }
@@ -1673,17 +1673,17 @@ CtTreeIter CtTreeStore::get_ct_iter_first()
     return to_ct_tree_iter(get_iter_first());
 }
 
-Gtk::TreeModel::iterator CtTreeStore::get_tree_iter_last_sibling(const Gtk::TreeNodeChildren& children)
+CtTreeRowIter CtTreeStore::get_tree_iter_last_sibling(const Gtk::TreeNodeChildren& children)
 {
     if (children.empty()) {
-        return Gtk::TreeModel::iterator{};
+        return CtTreeRowIter{};
     }
     auto const_iter = children.end();
     --const_iter;
     return _rTreeStore->get_iter(_rTreeStore->get_path(const_iter));
 }
 
-Gtk::TreePath CtTreeStore::get_path(Gtk::TreeModel::iterator tree_iter)
+Gtk::TreePath CtTreeStore::get_path(CtTreeRowIter tree_iter)
 {
     return _rTreeStore->get_path(tree_iter);
 }
@@ -1693,17 +1693,17 @@ CtTreeIter CtTreeStore::get_iter(Gtk::TreePath& path)
     return to_ct_tree_iter(_rTreeStore->get_iter(path));
 }
 
-CtTreeIter CtTreeStore::to_ct_tree_iter(Gtk::TreeModel::iterator tree_iter) const
+CtTreeIter CtTreeStore::to_ct_tree_iter(CtTreeRowIter tree_iter) const
 {
     return CtTreeIter{tree_iter, &get_columns(), _pCtMainWin};
 }
 
-void CtTreeStore::nodes_sequences_fix(Gtk::TreeModel::iterator father_iter,  bool process_children)
+void CtTreeStore::nodes_sequences_fix(CtTreeRowIter father_iter,  bool process_children)
 {
     auto children = father_iter ? father_iter->children() : _rTreeStore->children();
-    gint64 node_sequence = 0;
+    int64_t node_sequence = 0;
     for (auto const_iter = children.begin(); const_iter != children.end(); ++const_iter) {
-        Gtk::TreeModel::iterator child = _rTreeStore->get_iter(_rTreeStore->get_path(const_iter));
+        CtTreeRowIter child = _rTreeStore->get_iter(_rTreeStore->get_path(const_iter));
         if (not child) {
             continue;
         }
@@ -1723,7 +1723,7 @@ unsigned CtTreeStore::tree_clear_property_exclude_from_search()
 {
     unsigned nodes_properties_changed{0u};
     _rTreeStore->foreach(
-        [&](const Gtk::TreePath&/*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool{
+        [&](const Gtk::TreePath&/*treePath*/, const CtTreeRowIter& treeIter)->bool{
             CtTreeIter ctTreeIter = to_ct_tree_iter(treeIter);
             if (ctTreeIter.get_node_is_excluded_from_search() or
                 ctTreeIter.get_node_children_are_excluded_from_search())
@@ -1744,9 +1744,9 @@ unsigned CtTreeStore::populate_shared_nodes_map(CtSharedNodesMap& sharedNodesMap
 {
     unsigned count_shared_nodes{0u};
     _rTreeStore->foreach(
-        [&](const Gtk::TreePath&/*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool{
+        [&](const Gtk::TreePath&/*treePath*/, const CtTreeRowIter& treeIter)->bool{
             CtTreeIter ctTreeIter = to_ct_tree_iter(treeIter);
-            const gint64 shared_master_id = ctTreeIter.get_node_shared_master_id();
+            const int64_t shared_master_id = ctTreeIter.get_node_shared_master_id();
             if (shared_master_id > 0) {
                 ++count_shared_nodes;
                 sharedNodesMap[shared_master_id].insert(ctTreeIter.get_node_id());
@@ -1762,7 +1762,7 @@ bool CtTreeStore::populate_summary_info(CtSummaryInfo& summaryInfo)
     std::string error;
     CtSharedNodesMap sharedNodesMap;
     _rTreeStore->foreach(
-        [&](const Gtk::TreePath&/*treePath*/, const Gtk::TreeModel::iterator& treeIter)->bool{
+        [&](const Gtk::TreePath&/*treePath*/, const CtTreeRowIter& treeIter)->bool{
             auto ctTreeIter = to_ct_tree_iter(treeIter);
             const auto nodeSyntax = ctTreeIter.get_node_syntax_highlighting();
             if (nodeSyntax == CtConst::RICH_TEXT_ID) {
@@ -1775,12 +1775,12 @@ bool CtTreeStore::populate_summary_info(CtSummaryInfo& summaryInfo)
                 ++summaryInfo.nodes_code_num;
             }
             // ensure the node content is populated
-            Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = ctTreeIter.get_node_text_buffer();
+            CtTextBufferPtr pTextBuffer = ctTreeIter.get_node_text_buffer();
             if (not pTextBuffer) {
                 error = str::format(_("Failed to retrieve the content of the node '%s'"), ctTreeIter.get_node_name().raw());
                 return true; /* true for stop */
             }
-            const gint64 shared_master_id = ctTreeIter.get_node_shared_master_id();
+            const int64_t shared_master_id = ctTreeIter.get_node_shared_master_id();
             if (shared_master_id > 0) {
                 // shared non master
                 ++summaryInfo.nodes_shared_tot;

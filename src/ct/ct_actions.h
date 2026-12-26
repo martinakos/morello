@@ -67,7 +67,7 @@ private:
         time_t mod_time;
     };
     std::unordered_map<size_t, CtEmbFileOpened> _embfiles_opened;
-    sigc::connection _embfiles_timeout_connection;
+    CtConnection _embfiles_timeout_connection;
 
 private:
     CtMainWin* const _pCtMainWin;
@@ -86,7 +86,7 @@ public:
     bool         get_were_embfiles_opened() { return _embfiles_opened.size(); }
 
 private:
-    Glib::RefPtr<Gtk::TextBuffer> _curr_buffer() { return _pCtMainWin->get_text_view().get_buffer(); }
+    CtTextBufferPtr _curr_buffer() { return _pCtMainWin->get_text_view().get_buffer(); }
     bool          _node_sel_and_rich_text();
 
 public: // todo: fix naming
@@ -117,37 +117,37 @@ public:
     void dialog_preferences();
     void preferences_import();
     void preferences_export();
-    void command_selnode() { command_selnode_str(Glib::ustring{}); }
-    void command_selnode_str(const Glib::ustring& entryStr);
+    void command_selnode() { command_selnode_str(CtString{}); }
+    void command_selnode_str(const CtString& entryStr);
     void command_palette();
 
 private:
     // helpers for tree actions
-    Gtk::TreeModel::iterator _node_add(const CtDuplicateShared duplicate_shared,
+    CtTreeRowIter _node_add(const CtDuplicateShared duplicate_shared,
                    const bool add_as_child,
                    const CtTreeIter* pCtTreeIterFrom = nullptr,
                    CtMainWin* pWinToCopyFrom = nullptr,
-                   const Glib::ustring* pNewName = nullptr,
+                   const CtString* pNewName = nullptr,
                    bool select_new = true);
-    Gtk::TreeModel::iterator _node_add_with_data(Gtk::TreeModel::iterator curr_iter,
+    CtTreeRowIter _node_add_with_data(CtTreeRowIter curr_iter,
                                       CtNodeData& nodeData,
                                       const bool add_as_child,
                                       bool select_new = true);
 
 public:
-    Gtk::TreeModel::iterator node_child_exist_or_create(Gtk::TreeModel::iterator parentIter,
+    CtTreeRowIter node_child_exist_or_create(CtTreeRowIter parentIter,
                                              const std::string& nodeName,
                                              const bool focusIfExisting = true);
-    bool _node_move_protected_check(Gtk::TreeModel::iterator iter_to_move, Gtk::TreeModel::iterator father_iter);
-    void node_move_after(Gtk::TreeModel::iterator iter_to_move,
-                         Gtk::TreeModel::iterator father_iter,
-                         Gtk::TreeModel::iterator brother_iter = Gtk::TreeModel::iterator{},
+    bool _node_move_protected_check(CtTreeRowIter iter_to_move, CtTreeRowIter father_iter);
+    void node_move_after(CtTreeRowIter iter_to_move,
+                         CtTreeRowIter father_iter,
+                         CtTreeRowIter brother_iter = CtTreeRowIter{},
                          bool set_first = false,
                          bool keep_focus = false);
 
 private:
-    bool _need_node_swap(Gtk::TreeModel::iterator& leftIter,
-                         Gtk::TreeModel::iterator& rightIter,
+    bool _need_node_swap(CtTreeRowIter& leftIter,
+                         CtTreeRowIter& rightIter,
                          bool ascendings);
     bool _tree_sort_level_and_sublevels(const Gtk::TreeNodeChildren& children,
                                         bool ascending);
@@ -158,7 +158,7 @@ public:
     void node_add() {
         _node_add(CtDuplicateShared::None, false/*add_as_child*/);
     }
-    gint64 node_duplicate_cli(gint64 source_node_id, const Glib::ustring* pNewName);
+    int64_t node_duplicate_cli(int64_t source_node_id, const CtString* pNewName);
     void node_duplicate() {
         if (not _is_there_selected_node_or_error()) return;
         CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
@@ -198,7 +198,7 @@ public:
     void node_right();
     void node_left();
     void node_change_father();
-    void move_to_parent(const Glib::ustring& targetNodeName);
+    void move_to_parent(const CtString& targetNodeName);
     bool node_move(Gtk::TreeModel::Path src_path,
                    Gtk::TreeModel::Path dest_path,
                    bool only_test_dest);
@@ -227,7 +227,7 @@ private:
                                           bool all_matches,
                                           CtMatchType thisNodeLastMatchType);
     bool _parse_node_content_iter(const CtTreeIter& tree_iter,
-                                  Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+                                  CtTextBufferPtr text_buffer,
                                   Glib::RefPtr<Glib::Regex> re_pattern,
                                   bool forward,
                                   bool first_fromsel,
@@ -242,15 +242,15 @@ private:
     bool _parse_node_image_ocr_text_iter(CtTreeIter& tree_iter,
                                           Glib::RefPtr<Glib::Regex> re_pattern,
                                           const bool all_matches);
-    Gtk::TextIter _get_inner_start_iter(Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+    CtTextIter _get_inner_start_iter(CtTextBufferPtr text_buffer,
                                         const bool forward,
                                         const bool all_matches);
     bool _is_node_within_time_filter(const CtTreeIter& node_iter);
-    Glib::RefPtr<Glib::Regex> _create_re_pattern(Glib::ustring pattern);
+    Glib::RefPtr<Glib::Regex> _create_re_pattern(CtString pattern);
     bool _find_pattern(CtTreeIter tree_iter,
-                       Glib::RefPtr<Gtk::TextBuffer> text_buffer,
+                       CtTextBufferPtr text_buffer,
                        Glib::RefPtr<Glib::Regex> re_pattern,
-                       Gtk::TextIter start_iter,
+                       CtTextIter start_iter,
                        bool forward,
                        bool all_matches);
     bool _check_pattern_in_object(Glib::RefPtr<Glib::Regex> re_pattern,
@@ -263,12 +263,12 @@ private:
                                           const bool forward,
                                           const bool all_matches,
                                           CtAnchMatchList& anchMatchList);
-    int  _get_num_objs_before_offset(Glib::RefPtr<Gtk::TextBuffer> text_buffer, int max_offset);
+    int  _get_num_objs_before_offset(CtTextBufferPtr text_buffer, int max_offset);
     void _update_all_matches_progress();
 public:
     void find_matches_store_reset();
     static void find_match_in_obj_focus(const int obj_offset,
-                                        Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+                                        CtTextBufferPtr pTextBuffer,
                                         CtMainWin* pCtMainWin,
                                         const CtTreeIter& tree_iter,
                                         const CtAnchWidgType anch_type,
@@ -331,11 +331,11 @@ public:
 public:
     // helper for format actions
     int get_word_count_for_statusbar();
-    void apply_tag(const Glib::ustring& tag_property,
-                   Glib::ustring property_value = "",
-                   std::optional<Gtk::TextIter> iter_sel_start = std::nullopt,
-                   std::optional<Gtk::TextIter> iter_sel_end = std::nullopt,
-                   Glib::RefPtr<Gtk::TextBuffer> text_buffer = Glib::RefPtr<Gtk::TextBuffer>{});
+    void apply_tag(const CtString& tag_property,
+                   CtString property_value = "",
+                   std::optional<CtTextIter> iter_sel_start = std::nullopt,
+                   std::optional<CtTextIter> iter_sel_end = std::nullopt,
+                   CtTextBufferPtr text_buffer = CtTextBufferPtr{});
 
 private:
     struct text_view_n_buffer_codebox_proof {
@@ -347,9 +347,9 @@ private:
     text_view_n_buffer_codebox_proof _get_text_view_n_buffer_codebox_proof();
     CtCodebox* _codebox_in_use();
     CtTableCommon* _table_in_use();
-    void _save_tags_at_cursor_as_latest(Glib::RefPtr<Gtk::TextBuffer> pTextBuffer,
+    void _save_tags_at_cursor_as_latest(CtTextBufferPtr pTextBuffer,
                                         int cursorOffset);
-    bool _links_entries_pre_dialog(const Glib::ustring& curr_link,
+    bool _links_entries_pre_dialog(const CtString& curr_link,
                                    CtLinkEntry& link_entry);
 
 public:
@@ -387,17 +387,17 @@ public:
 
 private:
     // helper for edit actions
-    void _image_edit_dialog(Glib::RefPtr<Gdk::Pixbuf> rPixbuf,
-                            Gtk::TextIter insertIter,
-                            Gtk::TextIter* pIterBound,
+    void _image_edit_dialog(CtPixbufPtr rPixbuf,
+                            CtTextIter insertIter,
+                            CtTextIter* pIterBound,
                             CtRichCell* pRichCell = nullptr,
-                            Glib::RefPtr<Gdk::Pixbuf> rOrigPixbuf = Glib::RefPtr<Gdk::Pixbuf>{});
-    void _latex_edit_dialog(const Glib::ustring& latex_text,
-                            Gtk::TextIter insertIter,
-                            Gtk::TextIter* pIterBound,
+                            CtPixbufPtr rOrigPixbuf = CtPixbufPtr{});
+    void _latex_edit_dialog(const CtString& latex_text,
+                            CtTextIter insertIter,
+                            CtTextIter* pIterBound,
                             CtRichCell* pRichCell = nullptr);
-    void _text_selection_change_case(gchar change_type);
-    int  _find_previous_indent_margin(Glib::RefPtr<Gtk::TextBuffer> text_buffer = Glib::RefPtr<Gtk::TextBuffer>{});
+    void _text_selection_change_case(char change_type);
+    int  _find_previous_indent_margin(CtTextBufferPtr text_buffer = CtTextBufferPtr{});
     void _apply_tag_hN(const char* tagPropScaleVal);
     void _remove_text_formatting(const bool dismiss_link);
     // A CodeBox or a cell of a table that is not rich has the focus: shows that its text
@@ -406,26 +406,26 @@ private:
     // RT-4: routes a format operation into the active rich table cell.
     // Returns true (and handles everything) when a CtRichCell has focus, and also when the
     // focused widget has no text formatting (see _is_plain_widget_in_use_error).
-    bool _apply_format_to_active_rich_cell(const Glib::ustring& tagProperty, const Glib::ustring& value = "", const std::string& description = "Format text");
-    bool _apply_paragraph_format_to_rich_cell(const Glib::ustring& tagProperty, const Glib::ustring& value, const std::string& description = "Format text");
+    bool _apply_format_to_active_rich_cell(const CtString& tagProperty, const CtString& value = "", const std::string& description = "Format text");
+    bool _apply_paragraph_format_to_rich_cell(const CtString& tagProperty, const CtString& value, const std::string& description = "Format text");
 
 public:
-    void image_insert_png(Gtk::TextIter iter_insert,
-                          Glib::RefPtr<Gdk::Pixbuf> pixbuf,
-                          const Glib::ustring& link,
-                          const Glib::ustring& image_justification);
-    void image_insert_anchor(Gtk::TextIter iter_insert,
-                             const Glib::ustring& name,
+    void image_insert_png(CtTextIter iter_insert,
+                          CtPixbufPtr pixbuf,
+                          const CtString& link,
+                          const CtString& image_justification);
+    void image_insert_anchor(CtTextIter iter_insert,
+                             const CtString& name,
                              const CtAnchorExpCollState expCollState,
-                             const Glib::ustring& image_justification,
-                             gint64 origTsCreation = -1);
-    void image_insert_latex(Gtk::TextIter iter_insert,
-                            const Glib::ustring& latex_text,
-                            const Glib::ustring& image_justification,
-                            gint64 origTsCreation = -1);
+                             const CtString& image_justification,
+                             int64_t origTsCreation = -1);
+    void image_insert_latex(CtTextIter iter_insert,
+                            const CtString& latex_text,
+                            const CtString& image_justification,
+                            int64_t origTsCreation = -1);
 
 private:
-    void _insert_toc_at_pos(Glib::RefPtr<Gtk::TextBuffer> text_buffer, const std::list<TocEntry>& entries);
+    void _insert_toc_at_pos(CtTextBufferPtr text_buffer, const std::list<TocEntry>& entries);
 
 public:
     // edit actions
@@ -468,8 +468,8 @@ public:
 private:
     // helper for others actions
     void _anchor_edit_dialog(CtImageAnchor* anchor,
-                             Gtk::TextIter insert_iter,
-                             Gtk::TextIter* iter_bound);
+                             CtTextIter insert_iter,
+                             CtTextIter* iter_bound);
     bool _on_embfiles_sentinel_timeout();
     void _exec_code(const bool is_all);
     void _link_right_click_pre_action();
@@ -510,8 +510,8 @@ public:
 #endif
     void toggle_show_hide_main_window();
 
-    void link_clicked(const Glib::ustring& tag_property_value, bool from_wheel);
-    void current_node_scroll_to_anchor(Glib::ustring anchor_name);
+    void link_clicked(const CtString& tag_property_value, bool from_wheel);
+    void current_node_scroll_to_anchor(CtString anchor_name);
 
     void codebox_cut();
     void codebox_copy();

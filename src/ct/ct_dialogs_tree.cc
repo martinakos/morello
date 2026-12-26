@@ -28,12 +28,12 @@
 
 namespace {
 
-Glib::RefPtr<Gdk::Pixbuf> _create_colour_swatch(const Gdk::RGBA& colour)
+CtPixbufPtr _create_colour_swatch(const CtColor& colour)
 {
-    auto pixbuf = Gdk::Pixbuf::create(Gdk::COLORSPACE_RGB, true, 8, 32, 20);
-    const guint32 red = static_cast<guint32>(colour.get_red() * 255.0);
-    const guint32 green = static_cast<guint32>(colour.get_green() * 255.0);
-    const guint32 blue = static_cast<guint32>(colour.get_blue() * 255.0);
+    auto pixbuf = CtPixbuf::create(Gdk::COLORSPACE_RGB, true, 8, 32, 20);
+    const uint32_t red = static_cast<uint32_t>(colour.get_red() * 255.0);
+    const uint32_t green = static_cast<uint32_t>(colour.get_green() * 255.0);
+    const uint32_t blue = static_cast<uint32_t>(colour.get_blue() * 255.0);
     pixbuf->fill((red << 24) | (green << 16) | (blue << 8) | 0xff);
     return pixbuf;
 }
@@ -42,7 +42,7 @@ Glib::RefPtr<Gdk::Pixbuf> _create_colour_swatch(const Gdk::RGBA& colour)
 size_t _calc_node_size(CtTreeIter treeIter)
 {
     size_t totalBytes = 0;
-    Glib::RefPtr<Gtk::TextBuffer> pTextBuffer = treeIter.get_node_text_buffer();
+    CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
     if (pTextBuffer) {
         totalBytes += pTextBuffer->get_text().bytes();
     }
@@ -92,7 +92,7 @@ size_t _calc_subtree_size(CtTreeIter treeIter)
     return totalBytes;
 }
 
-Glib::ustring _format_size(size_t bytes)
+CtString _format_size(size_t bytes)
 {
     if (bytes < 1024) {
         return std::to_string(bytes) + " B";
@@ -138,10 +138,10 @@ void _calc_subtree_image_stats(CtTreeIter treeIter, ImageStats& stats)
 
 } // anonymous namespace
 
-bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
+bool CtDialogs::node_prop_dialog(const CtString &title,
                                  CtMainWin* pCtMainWin,
                                  CtNodeData& nodeData,
-                                 const std::set<Glib::ustring>& tags_set)
+                                 const std::set<CtString>& tags_set)
 {
     CtConfig* pCtConfig = pCtMainWin->get_ct_config();
     Gtk::Dialog dialog = Gtk::Dialog{title,
@@ -173,8 +173,8 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
 
     auto fg_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Use Selected Color")});
     fg_checkbutton->set_active(not nodeData.foregroundRgb24.empty());
-    Glib::ustring real_fg = not nodeData.foregroundRgb24.empty() ? nodeData.foregroundRgb24 : (not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn.c_str() : "red");
-    Gdk::RGBA selected_colour{real_fg};
+    CtString real_fg = not nodeData.foregroundRgb24.empty() ? nodeData.foregroundRgb24 : (not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn.c_str() : "red");
+    CtColor selected_colour{real_fg};
     auto fg_colorbutton = Gtk::manage(new Gtk::Button);
     auto fg_colour_swatch = Gtk::manage(new Gtk::Image{_create_colour_swatch(selected_colour)});
     fg_colorbutton->set_image(*fg_colour_swatch);
@@ -204,7 +204,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     name_vbox->pack_start(*name_entry);
     name_vbox->pack_start(*format_hbox);
     name_vbox->pack_start(*grid_icons);
-    auto name_frame = Gtk::manage(new Gtk::Frame{Glib::ustring{"<b>"}+_("Node Name")+"</b>"});
+    auto name_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Node Name")+"</b>"});
     dynamic_cast<Gtk::Label*>(name_frame->get_label_widget())->set_use_markup(true);
     name_frame->set_shadow_type(Gtk::SHADOW_NONE);
     name_frame->add(*name_vbox);
@@ -236,7 +236,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     type_vbox->pack_start(*radiobutton_plain_text);
     type_vbox->pack_start(*radiobutton_auto_syntax_highl);
     type_vbox->pack_start(*button_prog_lang);
-    auto type_frame = Gtk::manage(new Gtk::Frame{Glib::ustring{"<b>"}+_("Node Type")+"</b>"});
+    auto type_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Node Type")+"</b>"});
     dynamic_cast<Gtk::Label*>(type_frame->get_label_widget())->set_use_markup(true);
     type_frame->set_shadow_type(Gtk::SHADOW_NONE);
     type_frame->add(*type_vbox);
@@ -250,7 +250,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     button_browse_tags->set_sensitive(not tags_set.empty());
     tags_hbox->pack_start(*tags_entry);
     tags_hbox->pack_start(*button_browse_tags, false, false);
-    auto tags_frame = Gtk::manage(new Gtk::Frame{Glib::ustring{"<b>"}+_("Tags for Searching")+"</b>"});
+    auto tags_frame = Gtk::manage(new Gtk::Frame{CtString{"<b>"}+_("Tags for Searching")+"</b>"});
     dynamic_cast<Gtk::Label*>(tags_frame->get_label_widget())->set_use_markup(true);
     tags_frame->set_shadow_type(Gtk::SHADOW_NONE);
     tags_frame->add(*tags_hbox);
@@ -291,7 +291,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     if (protectedAreas.is_protected_root(nodeData.nodeId)) {
         const bool isUnlocked = protectedAreas.is_unlocked(nodeData.nodeId);
         auto protected_label = Gtk::manage(new Gtk::Label{});
-        protected_label->set_markup(Glib::ustring{"<b>"} +
+        protected_label->set_markup(CtString{"<b>"} +
             (isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")) + "</b>");
         protected_label->set_margin_start(10);
         auto protected_image = pCtMainWin->new_managed_image_from_stock(isUnlocked ? "ct_keys" : "ct_shield",
@@ -300,10 +300,10 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         ro_wrap_hbox->pack_start(*protected_label, false, false);
     }
     else {
-        const gint64 enclosingAreaId = protectedAreas.enclosing_area_id(
+        const int64_t enclosingAreaId = protectedAreas.enclosing_area_id(
             pCtMainWin->get_tree_store().get_node_from_node_id(nodeData.nodeId));
         if (0 != enclosingAreaId) {
-            const Glib::ustring areaName = pCtMainWin->get_tree_store().get_node_name_from_node_id(enclosingAreaId);
+            const CtString areaName = pCtMainWin->get_tree_store().get_node_name_from_node_id(enclosingAreaId);
             auto inside_label = Gtk::manage(new Gtk::Label{});
             inside_label->set_markup(str::format(_("Inside the protected area '%s'"), areaName.raw()));
             inside_label->set_margin_start(10);
@@ -311,11 +311,11 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         }
     }
 
-    Glib::ustring id_str = Glib::ustring{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
+    CtString id_str = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
     CtTreeIter currIter = pCtMainWin->get_tree_store().get_node_from_node_id(nodeData.nodeId);
     bool hasCurrIter = static_cast<bool>(currIter);
     if (hasCurrIter) {
-        id_str += Glib::ustring{"  —  "} + _("Total Size") + _(": ") + _("…");
+        id_str += CtString{"  —  "} + _("Total Size") + _(": ") + _("…");
         id_str += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + _("…");
     }
     CtSharedNodesMap shared_nodes_map;
@@ -325,7 +325,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
                 nodeData.sharedNodesMasterId == currPair.first)
             {
                 id_str += CtConst::CHAR_NEWLINE + _("Shared Nodes Group") + ": " + std::to_string(currPair.first);
-                for (const gint64 nodeId : currPair.second) {
+                for (const int64_t nodeId : currPair.second) {
                     id_str += ", " + std::to_string(nodeId);
                 }
                 break;
@@ -355,24 +355,24 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
             ImageStats imgStats;
             _calc_subtree_image_stats(currIter, imgStats);
 
-            Glib::ustring updated = Glib::ustring{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
-            updated += Glib::ustring{"  —  "} + _("Total Size") + _(": ") + _format_size(subtreeSize);
+            CtString updated = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
+            updated += CtString{"  —  "} + _("Total Size") + _(": ") + _format_size(subtreeSize);
 
             if (imgStats.total > 0) {
                 updated += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + std::to_string(imgStats.total);
-                updated += Glib::ustring{"  —  "} + _("OCR Scanned") + _(": ")
+                updated += CtString{"  —  "} + _("OCR Scanned") + _(": ")
                     + std::to_string(imgStats.scanned) + "/" + std::to_string(imgStats.total);
             }
             else {
                 updated += CtConst::CHAR_NEWLINE + _("Images") + _(": ") + _("None");
             }
 
-            Glib::ustring current = id_label->get_text();
+            CtString current = id_label->get_text();
             auto firstNewline = current.find('\n');
-            if (firstNewline != Glib::ustring::npos) {
+            if (firstNewline != CtString::npos) {
                 auto secondNewline = current.find('\n', firstNewline + 1);
-                Glib::ustring tail;
-                if (secondNewline != Glib::ustring::npos) {
+                CtString tail;
+                if (secondNewline != CtString::npos) {
                     tail = current.substr(secondNewline);
                 }
                 updated += tail;
@@ -386,7 +386,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         unsigned pathSelectIdx{0};
         unsigned pathCurrIdx{0};
         const auto currSyntaxHighl = button_prog_lang->get_label();
-        const gchar * const * pLanguageIDs = gtk_source_language_manager_get_language_ids(pCtMainWin->get_language_manager());
+        const char * const * pLanguageIDs = gtk_source_language_manager_get_language_ids(pCtMainWin->get_language_manager());
         for (auto pLang = pLanguageIDs; *pLang; ++pLang) {
             GtkSourceLanguage* pLanguage = gtk_source_language_manager_get_language(pCtMainWin->get_language_manager(), *pLang);
             if (pLanguage and gtk_source_language_get_hidden(pLanguage)) continue;
@@ -396,14 +396,14 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
             }
             ++pathCurrIdx;
         }
-        const Gtk::TreeModel::iterator treeIter = CtDialogs::choose_item_dialog(dialog,
+        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
                                                                      _("Automatic Syntax Highlighting"),
                                                                      rItemStore,
                                                                      nullptr/*single_column_name*/,
                                                                      std::to_string(pathSelectIdx),
                                                                      std::make_pair(200, pCtMainWin->get_ct_config()->winRect[3]));
         if (treeIter) {
-            const Glib::ustring syntax_hl_id = treeIter->get_value(rItemStore->columns.desc);
+            const CtString syntax_hl_id = treeIter->get_value(rItemStore->columns.desc);
             const std::string stock_id = pCtMainWin->get_code_icon_name(syntax_hl_id);
             button_prog_lang->set_label(syntax_hl_id);
             button_prog_lang->set_image(*pCtMainWin->new_managed_image_from_stock(stock_id, Gtk::ICON_SIZE_MENU));
@@ -417,7 +417,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         for (const auto& tag : tags_set) {
             itemStore->add_row("", "", tag);
         }
-        const Gtk::TreeModel::iterator treeIter = CtDialogs::choose_item_dialog(dialog, _("Choose Existing Tag"), itemStore, _("Tag Name"));
+        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog, _("Choose Existing Tag"), itemStore, _("Tag Name"));
         if (treeIter) {
             std::string cur_tag = tags_entry->get_text();
             if  (str::endswith(cur_tag, CtConst::CHAR_SPACE)) {
@@ -435,13 +435,13 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         fg_colorbutton->set_sensitive(fg_checkbutton->get_active());
     });
     fg_colorbutton->signal_clicked().connect([pCtMainWin, fg_colour_swatch, &selected_colour](){
-        Glib::ustring ret_colour = selected_colour.to_string();
+        CtString ret_colour = selected_colour.to_string();
         CtDialogs::CtPickDlgState res{CtDialogs::CtPickDlgState::CALL_AGAIN};
         while (CtDialogs::CtPickDlgState::CALL_AGAIN == res) {
             res = CtDialogs::colour_pick_dialog(pCtMainWin, _("Pick a Color"), ret_colour, false/*allow_remove_colour*/);
         }
         if (CtPickDlgState::SELECTED == res) {
-            selected_colour = Gdk::RGBA{ret_colour};
+            selected_colour = CtColor{ret_colour};
             fg_colour_swatch->set(_create_colour_swatch(selected_colour));
         }
     });
@@ -466,14 +466,14 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
             }
             ++pathCurrIdx;
         }
-        const Gtk::TreeModel::iterator treeIter = CtDialogs::choose_item_dialog(dialog,
+        const CtTreeRowIter treeIter = CtDialogs::choose_item_dialog(dialog,
                                                                      _("Select Node Icon"),
                                                                      itemStore,
                                                                      nullptr/*single_column_name*/,
                                                                      std::to_string(pathSelectIdx),
                                                                      std::make_pair(200, pCtMainWin->get_ct_config()->winRect[3]));
         if (treeIter) {
-            nodeData.customIconId = static_cast<guint32>(std::stoi(treeIter->get_value(itemStore->columns.key)));
+            nodeData.customIconId = static_cast<uint32_t>(std::stoi(treeIter->get_value(itemStore->columns.key)));
             currCustomIconId = nodeData.customIconId;
             c_icon_button->set_label("");
             c_icon_button->property_always_show_image() = true; // to fix not showing image on Win32
@@ -543,11 +543,11 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     return true;
 }
 
-Gtk::TreeModel::iterator CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin,
+CtTreeRowIter CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin,
                                             Gtk::TreeView& parentTreeView,
-                                            const Glib::ustring& title,
+                                            const CtString& title,
                                             CtTreeStore* pCtTreeStore,
-                                            Gtk::TreeModel::iterator sel_tree_iter)
+                                            CtTreeRowIter sel_tree_iter)
 {
     Gtk::Dialog dialog{title,
                        *pCtMainWin,
@@ -629,7 +629,7 @@ Gtk::TreeModel::iterator CtDialogs::choose_node_dialog(CtMainWin* pCtMainWin,
         treeview_2.scroll_to_row(sel_path);
     }
 
-    return dialog.run() == Gtk::RESPONSE_ACCEPT ? treeview_2.get_selection()->get_selected() : Gtk::TreeModel::iterator{};
+    return dialog.run() == Gtk::RESPONSE_ACCEPT ? treeview_2.get_selection()->get_selected() : CtTreeRowIter{};
 }
 
 // Dialog to select between the Selected Node/Selected Node + Subnodes/All Tree

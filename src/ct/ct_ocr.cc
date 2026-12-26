@@ -84,7 +84,7 @@ private:
 CtOcrManager::CtOcrManager(const std::string& modelDir)
  : _modelDir{modelDir}
 {
-    spdlog::info("CtOcrManager: loading models from {}", _modelDir);
+    ctlog::info("CtOcrManager: loading models from {}", _modelDir);
     _workerThread = std::thread(&CtOcrManager::_worker_func, this);
 }
 
@@ -107,7 +107,7 @@ CtOcrManager::~CtOcrManager()
     }
 }
 
-bool CtOcrManager::enqueue(const std::string& pngBlob, gint64 nodeId, CtImagePng* pImagePng, bool priority)
+bool CtOcrManager::enqueue(const std::string& pngBlob, int64_t nodeId, CtImagePng* pImagePng, bool priority)
 {
     auto* pItem = new CtOcrWorkItem{pngBlob, nodeId, pImagePng, pImagePng->getOffset(), priority};
     const bool pushed = priority ? _workQueue.push_front(pItem, true/*force*/) : _workQueue.push_back(pItem);
@@ -128,7 +128,7 @@ bool CtOcrManager::enqueue(const std::string& pngBlob, gint64 nodeId, CtImagePng
 void CtOcrManager::enqueue_all_missing(CtTreeStore& treeStore)
 {
     size_t count = 0;
-    treeStore.get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& iter) -> bool {
+    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& iter) -> bool {
         CtTreeIter ctIter = treeStore.to_ct_tree_iter(iter);
         std::list<CtAnchoredWidget*> widgets = ctIter.get_anchored_widgets_fast();
         for (auto* pWidget : widgets) {
@@ -140,13 +140,13 @@ void CtOcrManager::enqueue_all_missing(CtTreeStore& treeStore)
         }
         return false; // continue iteration
     });
-    spdlog::info("CtOcrManager: enqueued {} images for OCR", count);
+    ctlog::info("CtOcrManager: enqueued {} images for OCR", count);
 }
 
 void CtOcrManager::enqueue_all(CtTreeStore& treeStore)
 {
     size_t count = 0;
-    treeStore.get_store()->foreach_iter([&](const Gtk::TreeModel::iterator& iter) -> bool {
+    treeStore.get_store()->foreach_iter([&](const CtTreeRowIter& iter) -> bool {
         CtTreeIter ctIter = treeStore.to_ct_tree_iter(iter);
         std::list<CtAnchoredWidget*> widgets = ctIter.get_anchored_widgets_fast();
         for (auto* pWidget : widgets) {
@@ -158,7 +158,7 @@ void CtOcrManager::enqueue_all(CtTreeStore& treeStore)
         }
         return false;
     });
-    spdlog::info("CtOcrManager: re-enqueued {} images for OCR", count);
+    ctlog::info("CtOcrManager: re-enqueued {} images for OCR", count);
 }
 
 /*static*/bool CtOcrManager::is_available()
@@ -172,7 +172,7 @@ void CtOcrManager::enqueue_all(CtTreeStore& treeStore)
     bool hasKeys = fs::exists(modelDir + "/ppocr_keys_v6_tiny.txt");
     bool result = isDir and hasDet and hasRec and hasKeys;
     if (not result) {
-        spdlog::info("CtOcrManager::is_available: dir={} det={} rec={} keys={} path={}",
+        ctlog::info("CtOcrManager::is_available: dir={} det={} rec={} keys={} path={}",
                      isDir, hasDet, hasRec, hasKeys, modelDir);
     }
     return result;
@@ -268,10 +268,10 @@ void CtOcrManager::_worker_func()
             ok = _pOcrEngine->Initialize(_runtimeConfigPath);
         }
         if (not ok) {
-            spdlog::error("CtOcrManager: failed to initialize OCR engine from {}", _modelDir);
+            ctlog::error("CtOcrManager: failed to initialize OCR engine from {}", _modelDir);
             _pOcrEngine.reset();
         } else {
-            spdlog::info("CtOcrManager: OCR engine initialized");
+            ctlog::info("CtOcrManager: OCR engine initialized");
         }
     }
 
@@ -285,7 +285,7 @@ void CtOcrManager::_worker_func()
         }
         CtOcrWorkItem* pItem = *optItem;
         if (pItem->priority) {
-            spdlog::info("CtOcrManager: processing PRIORITY rescan for image at offset {} in node {}", pItem->charOffset, pItem->nodeId);
+            ctlog::info("CtOcrManager: processing PRIORITY rescan for image at offset {} in node {}", pItem->charOffset, pItem->nodeId);
         }
         OcrData ocrData = _run_ocr(pItem->pngBlob);
 
@@ -300,7 +300,7 @@ void CtOcrManager::_worker_func()
 
         dispatcherOcrResult.emit();
     }
-    spdlog::info("CtOcrManager: worker thread stopped");
+    ctlog::info("CtOcrManager: worker thread stopped");
 }
 
 CtOcrManager::OcrData CtOcrManager::_run_ocr(const std::string& pngBlob)
@@ -312,7 +312,7 @@ CtOcrManager::OcrData CtOcrManager::_run_ocr(const std::string& pngBlob)
     std::vector<uchar> buf(pngBlob.begin(), pngBlob.end());
     cv::Mat image = cv::imdecode(buf, cv::IMREAD_COLOR);
     if (image.empty()) {
-        spdlog::warn("CtOcrManager: failed to decode image blob ({} bytes)", pngBlob.size());
+        ctlog::warn("CtOcrManager: failed to decode image blob ({} bytes)", pngBlob.size());
         return {};
     }
 
@@ -332,7 +332,7 @@ CtOcrManager::OcrData CtOcrManager::_run_ocr(const std::string& pngBlob)
         }
         int startPos = pos;
         data.text += res.line.text;
-        int endPos = pos + static_cast<int>(Glib::ustring{res.line.text}.size());
+        int endPos = pos + static_cast<int>(CtString{res.line.text}.size());
         pos = endPos;
         if (res.box.points.size() == 4) {
             boxes += ";";

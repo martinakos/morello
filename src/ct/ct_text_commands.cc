@@ -22,17 +22,16 @@
  */
 
 #include "ct_text_commands.h"
-#include "ct_command_bridge.h"
 #include "ct_node_content.h"
 #include "ct_logging.h"
 #include "ct_const.h"
-#include <glibmm/base64.h>
+#include "ct_base.h"
 
 // TextEditCommand implementation
 
 TextEditCommand::TextEditCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     CtNodeContent oldContent,
     CtNodeContent newContent,
     int oldCursorPos,
@@ -51,17 +50,17 @@ TextEditCommand::TextEditCommand(
 void TextEditCommand::execute()
 {
     if (!_docModel) {
-        spdlog::error("TextEditCommand: null document model");
+        ctlog::error("TextEditCommand: null document model");
         return;
     }
 
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("TextEditCommand: node {} not found", _nodeId);
+        ctlog::error("TextEditCommand: node {} not found", _nodeId);
         return;
     }
 
-    spdlog::debug("TextEditCommand: executing for node {} (current model: elements={}, length={}, "
+    ctlog::debug("TextEditCommand: executing for node {} (current model: elements={}, length={}, "
                   "newContent: elements={}, length={})",
                   _nodeId,
                   node->getContent().getElements().size(), node->getContent().length(),
@@ -73,17 +72,17 @@ void TextEditCommand::execute()
 void TextEditCommand::undo()
 {
     if (!_docModel) {
-        spdlog::error("TextEditCommand: null document model");
+        ctlog::error("TextEditCommand: null document model");
         return;
     }
 
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("TextEditCommand: node {} not found", _nodeId);
+        ctlog::error("TextEditCommand: node {} not found", _nodeId);
         return;
     }
 
-    spdlog::debug("TextEditCommand: undoing for node {} (current model: elements={}, length={}, "
+    ctlog::debug("TextEditCommand: undoing for node {} (current model: elements={}, length={}, "
                   "oldContent: elements={}, length={})",
                   _nodeId,
                   node->getContent().getElements().size(), node->getContent().length(),
@@ -105,8 +104,8 @@ std::string TextEditCommand::getDescription() const
 
     std::string description = "[" + std::to_string(_nodeId) + "] ";
 
-    Glib::ustring oldText = _oldContent.getText();
-    Glib::ustring newText = _newContent.getText();
+    CtString oldText = _oldContent.getText();
+    CtString newText = _newContent.getText();
 
     if (newText.length() > oldText.length()) {
         // Text was added
@@ -119,14 +118,14 @@ std::string TextEditCommand::getDescription() const
             diffPos++;
         }
 
-        Glib::ustring addedText = newText.substr(diffPos, addedLen);
+        CtString addedText = newText.substr(diffPos, addedLen);
 
         if (addedText == "\n") {
             description += "Type newline";
-        } else if (addedText.find('\n') != Glib::ustring::npos) {
+        } else if (addedText.find('\n') != CtString::npos) {
             description += "Type text with newlines";
         } else {
-            Glib::ustring displayText = addedText;
+            CtString displayText = addedText;
             if (displayText.length() > 1 && displayText[displayText.length() - 1] == ' ') {
                 if (displayText.length() < 2 || displayText[displayText.length() - 2] != ' ') {
                     displayText = displayText.substr(0, displayText.length() - 1);
@@ -150,341 +149,13 @@ std::string TextEditCommand::getDescription() const
     return description;
 }
 
-// CtTextEditSession implementation
-
-CtTextEditSession::CtTextEditSession(std::shared_ptr<CtDocumentModel> docModel)
-    : _docModel(docModel)
-{
-}
-
-CtTextEditSession::~CtTextEditSession()
-{
-    cancel();
-}
-
-void CtTextEditSession::begin(gint64 nodeId, const Glib::RefPtr<Gtk::TextBuffer>& buffer, CtTreeIter* /*treeIter*/)
-{
-    // End any existing session first
-    if (_active) {
-        spdlog::warn("CtTextEditSession: beginning new session while one is active");
-        cancel();
-    }
-
-    _nodeId = nodeId;
-    _initialCursorPos = buffer->get_insert()->get_iter().get_offset();
-    _active = true;
-    _suppressCapture = false;
-    _capturedCommands.clear();
-
-    startSignalCapture(buffer);
-}
-
-std::unique_ptr<CtCommand> CtTextEditSession::end(const Glib::RefPtr<Gtk::TextBuffer>& /*buffer*/,
-                                                   const std::list<CtAnchoredWidget*>& /*widgets*/,
-                                                   int cursorPos)
-{
-    if (!_active) {
-        spdlog::debug("CtTextEditSession: end called but no active session");
-        return nullptr;
-    }
-
-    stopSignalCapture();
-
-    if (_capturedCommands.empty()) {
-        _active = false;
-        return nullptr;
-    }
-
-    // Deduplication: a session that typed some text and then deleted exactly
-    // that text again (type then backspace) netted to zero and needs no undo
-    // entry.  Only this exact insert+delete shape qualifies: a delete followed
-    // by an insert of the same length (overtyping a selection) changes the
-    // content and must stay undoable.
-    if (_capturedCommands.size() == 2) {
-        auto* ins = dynamic_cast<InsertTextCommand*>(_capturedCommands[0].get());
-        auto* del = dynamic_cast<DeleteRangeCommand*>(_capturedCommands[1].get());
-        if (ins && del &&
-            del->getStart() == ins->getOffset() &&
-            del->getLength() == static_cast<int>(ins->getText().length()))
-        {
-            _active = false;
-            _capturedCommands.clear();
-            return nullptr;
-        }
-    }
-
-    // Model was kept in sync via onBufferInsert/onBufferErase for all node types
-
-    // Build description from sub-commands
-    std::string description;
-    if (_capturedCommands.size() == 1) {
-        description = _capturedCommands[0]->getDescription();
-        if (description.empty()) {
-            description = "[" + std::to_string(_nodeId) + "] Edit text";
-        }
-    } else {
-        // Multiple commands - build combined description
-        std::vector<std::string> parts;
-        for (const auto& cmd : _capturedCommands) {
-            std::string desc = cmd->getDescription();
-            if (desc.empty()) continue;
-            // Strip "N " prefix
-            std::string prefix = "[" + std::to_string(_nodeId) + "] ";
-            if (desc.find(prefix) == 0) {
-                desc = desc.substr(prefix.length());
-            }
-            // Skip if part is now empty
-            if (!desc.empty()) {
-                parts.push_back(desc);
-            }
-        }
-
-        // Combine all parts with " + "
-        description = "[" + std::to_string(_nodeId) + "] ";
-        if (parts.empty()) {
-            description += "Edit text";
-        } else {
-            for (size_t i = 0; i < parts.size(); ++i) {
-                description += parts[i];
-                if (i < parts.size() - 1) {
-                    description += " + ";
-                }
-            }
-        }
-    }
-
-    _active = false;
-
-    // Build compound command from captured delta commands
-    auto compound = std::make_unique<CompoundCommand>(description);
-    compound->setNodeId(_nodeId);
-    compound->setDocumentModel(_docModel);
-    compound->setOldCursorPos(_initialCursorPos);
-    compound->setNewCursorPos(cursorPos);
-    for (auto& cmd : _capturedCommands) {
-        compound->addCommand(std::move(cmd));
-    }
-    _capturedCommands.clear();
-    return compound;
-}
-
-void CtTextEditSession::cancel()
-{
-    if (!_active) {
-        return;
-    }
-
-    stopSignalCapture();
-
-    _active = false;
-    _nodeId = 0;
-    _initialCursorPos = -1;
-    _capturedCommands.clear();
-}
-
-void CtTextEditSession::startSignalCapture(const Glib::RefPtr<Gtk::TextBuffer>& buffer)
-{
-    if (!buffer) return;
-
-    _insertConnection = buffer->signal_insert().connect(
-        sigc::mem_fun(*this, &CtTextEditSession::onBufferInsert), false);
-
-    _eraseConnection = buffer->signal_erase().connect(
-        sigc::mem_fun(*this, &CtTextEditSession::onBufferErase), false);
-}
-
-void CtTextEditSession::stopSignalCapture()
-{
-    if (_insertConnection.connected()) {
-        _insertConnection.disconnect();
-    }
-    if (_eraseConnection.connected()) {
-        _eraseConnection.disconnect();
-    }
-}
-
-// Returns true if tagName starts with prefix (replacement for str::startswith without ct_misc_utils.h).
-static bool startsWith(const std::string& s, const Glib::ustring& prefix)
-{
-    return s.rfind(std::string(prefix), 0) == 0;
-}
-
-// Returns true if tagName is a user-applied CherryTree format tag (not syntax/internal).
-static bool isUserFormattingTag(const std::string& tagName)
-{
-    return startsWith(tagName, CtConst::TAG_WEIGHT_PREFIX)
-        || startsWith(tagName, CtConst::TAG_FOREGROUND_PREFIX)
-        || startsWith(tagName, CtConst::TAG_BACKGROUND_PREFIX)
-        || startsWith(tagName, CtConst::TAG_SCALE_PREFIX)
-        || startsWith(tagName, CtConst::TAG_JUSTIFICATION_PREFIX)
-        || startsWith(tagName, CtConst::TAG_STYLE_PREFIX)
-        || startsWith(tagName, CtConst::TAG_UNDERLINE_PREFIX)
-        || startsWith(tagName, CtConst::TAG_STRIKETHROUGH_PREFIX)
-        || startsWith(tagName, CtConst::TAG_INDENT_PREFIX)
-        || startsWith(tagName, CtConst::TAG_FAMILY_PREFIX)
-        || startsWith(tagName, CtConst::TAG_LINK_PREFIX);
-}
-
-void CtTextEditSession::startTagCapture(const Glib::RefPtr<Gtk::TextBuffer>& buffer)
-{
-    if (!buffer) return;
-    stopTagCapture();
-    _pendingTagChanges.clear();
-    _applyTagConnection = buffer->signal_apply_tag().connect(
-        sigc::mem_fun(*this, &CtTextEditSession::onTagApplied));
-    _removeTagConnection = buffer->signal_remove_tag().connect(
-        sigc::mem_fun(*this, &CtTextEditSession::onTagRemoved));
-}
-
-void CtTextEditSession::stopTagCapture()
-{
-    if (_applyTagConnection.connected()) _applyTagConnection.disconnect();
-    if (_removeTagConnection.connected()) _removeTagConnection.disconnect();
-}
-
-void CtTextEditSession::onTagApplied(const Glib::RefPtr<Gtk::TextTag>& tag,
-                                      const Gtk::TextIter& start,
-                                      const Gtk::TextIter& end)
-{
-    const Glib::ustring tagNameU = tag->property_name();
-    const std::string tagName = std::string(tagNameU);
-    if (tagName.empty() || !isUserFormattingTag(tagName)) return;
-    _pendingTagChanges.push_back({tagName, start.get_offset(), end.get_offset(), true});
-}
-
-void CtTextEditSession::onTagRemoved(const Glib::RefPtr<Gtk::TextTag>& tag,
-                                      const Gtk::TextIter& start,
-                                      const Gtk::TextIter& end)
-{
-    const Glib::ustring tagNameU = tag->property_name();
-    const std::string tagName = std::string(tagNameU);
-    if (tagName.empty() || !isUserFormattingTag(tagName)) return;
-    _pendingTagChanges.push_back({tagName, start.get_offset(), end.get_offset(), false});
-}
-
-std::vector<CtTextEditSession::TagChange> CtTextEditSession::drainAndCoalesceTagChanges()
-{
-    std::vector<TagChange> result;
-    for (const auto& ch : _pendingTagChanges) {
-        if (!result.empty()
-                && result.back().tagName == ch.tagName
-                && result.back().isApply == ch.isApply
-                && result.back().end == ch.start) {
-            // Adjacent range for same tag+direction — extend.
-            result.back().end = ch.end;
-        } else {
-            result.push_back(ch);
-        }
-    }
-    _pendingTagChanges.clear();
-    return result;
-}
-
-// Attributes that GTK gives to text inserted at pos: only those of a tag that is set
-// on both sides of pos. A tag that starts or ends exactly at pos does not include the text.
-static std::map<std::string, std::string> attributesForInsertAt(const Gtk::TextIter& pos)
-{
-    Gtk::TextIter prev = pos;
-    if (!prev.backward_char()) {
-        return {};
-    }
-    const auto before = extractAttributesFromIter(prev);
-    auto attrs = extractAttributesFromIter(pos);
-    for (auto it = attrs.begin(); it != attrs.end(); ) {
-        const auto itBefore = before.find(it->first);
-        if (itBefore != before.end() && itBefore->second == it->second) ++it;
-        else it = attrs.erase(it);
-    }
-    return attrs;
-}
-
-void CtTextEditSession::onBufferInsert(const Gtk::TextBuffer::iterator& pos,
-                                        const Glib::ustring& text, int /*bytes*/)
-{
-    if (_suppressCapture) {
-        return;
-    }
-
-    // Note: The insert signal passes 'pos' pointing to the START of the newly inserted text
-    // This is the offset we need for undo
-    int offset = pos.get_offset();
-    auto attrs = attributesForInsertAt(pos);
-
-    // Helper to check if text is a special character that should be a separate command
-    auto isSpecialChar = [](const Glib::ustring& txt) {
-        return txt == " " || txt == "\n" || txt == "\t";
-    };
-
-    // Keep model in sync with buffer during session (needed for delta-based undo/redo).
-    // Skip when this session tracks a rich cell buffer (independent of node model).
-    if (!_skipModelSync) {
-        auto node = _docModel->getNodeById(_nodeId);
-        if (node) {
-            try {
-                node->getContent().insertText(offset, text, attrs);
-            } catch (const std::out_of_range& e) {
-                spdlog::error("onBufferInsert: model out of sync at offset {} (model length={}): {} — "
-                              "skipping command capture to avoid phantom undo entry",
-                              offset, node->getContent().length(), e.what());
-                return;
-            }
-        }
-    }
-
-    // Coalesce: if last command is an adjacent insert with same attrs, extend it
-    // BUT: don't coalesce special characters (space, newline, tab) - keep them separate
-    if (!_capturedCommands.empty()) {
-        auto* last = dynamic_cast<InsertTextCommand*>(_capturedCommands.back().get());
-        // Check if this insert is immediately after the previous insert
-        // The new text starts at 'offset', so check if previous insert ends at 'offset'
-        if (last &&
-            last->getOffset() + static_cast<int>(last->getText().length()) == offset &&
-            last->getAttributes() == attrs &&
-            !isSpecialChar(text) &&
-            !isSpecialChar(last->getText()))
-        {
-            last->appendText(text);
-            return;
-        }
-    }
-
-    // Create new InsertTextCommand
-    _capturedCommands.push_back(
-        std::make_unique<InsertTextCommand>(_docModel, _nodeId, offset, text, attrs));
-}
-
-void CtTextEditSession::onBufferErase(const Gtk::TextBuffer::iterator& start,
-                                       const Gtk::TextBuffer::iterator& end)
-{
-    if (_suppressCapture) {
-        return;
-    }
-
-    int startOffset = start.get_offset();
-    int length = end.get_offset() - startOffset;
-
-    // Create DeleteRangeCommand (constructor captures deleted content from model via extractRange)
-    auto deleteCmd = std::make_unique<DeleteRangeCommand>(_docModel, _nodeId, startOffset, length);
-
-    // Keep model in sync with buffer during session (needed for delta-based undo/redo).
-    // Skip when this session tracks a rich cell buffer (independent of node model).
-    if (!_skipModelSync) {
-        auto node = _docModel->getNodeById(_nodeId);
-        if (node) {
-            node->getContent().deleteRange(startOffset, length);
-        }
-    }
-
-    _capturedCommands.push_back(std::move(deleteCmd));
-}
-
 // InsertTextCommand implementation
 
 InsertTextCommand::InsertTextCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int offset,
-    const Glib::ustring& text,
+    const CtString& text,
     const std::map<std::string, std::string>& attributes,
     int oldCursorPos,
     int newCursorPos)
@@ -496,6 +167,7 @@ InsertTextCommand::InsertTextCommand(
     , _oldCursorPos(oldCursorPos)
     , _newCursorPos(newCursorPos)
     , _insertedLength(static_cast<int>(text.length()))
+    , _recorded(*_docModel, _nodeId, _offset)
 {
 }
 
@@ -503,22 +175,23 @@ void InsertTextCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("InsertTextCommand: node {} not found", _nodeId);
+        ctlog::error("InsertTextCommand: node {} not found", _nodeId);
         return;
     }
 
-    spdlog::debug("InsertTextCommand::execute() - inserting {} chars at offset {} (model: elements={}, length={})",
+    ctlog::debug("InsertTextCommand::execute() - inserting {} chars at offset {} (model: elements={}, length={})",
                   static_cast<int>(_text.length()), _offset,
                   node->getContent().getElements().size(), node->getContent().length());
 
     // Insert text into the content model
+    _recorded.capture(node->getContent(), _offset);
     int endOffset = node->getContent().insertText(_offset, _text, _attributes);
     _insertedLength = endOffset - _offset;
 
     // Notify observers that node changed
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("InsertTextCommand: inserted {} chars at offset {} in node {}",
+    ctlog::debug("InsertTextCommand: inserted {} chars at offset {} in node {}",
                   _insertedLength, _offset, _nodeId);
 }
 
@@ -526,11 +199,11 @@ void InsertTextCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("InsertTextCommand: node {} not found for undo", _nodeId);
+        ctlog::error("InsertTextCommand: node {} not found for undo", _nodeId);
         return;
     }
 
-    spdlog::debug("InsertTextCommand::undo() - deleting {} chars at offset {} (model: elements={}, length={})",
+    ctlog::debug("InsertTextCommand::undo() - deleting {} chars at offset {} (model: elements={}, length={})",
                   static_cast<int>(_text.length()), _offset,
                   node->getContent().getElements().size(), node->getContent().length());
 
@@ -541,7 +214,7 @@ void InsertTextCommand::undo()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("InsertTextCommand: undone - deleted {} chars at offset {} in node {}",
+    ctlog::debug("InsertTextCommand: undone - deleted {} chars at offset {} in node {}",
                   static_cast<int>(_text.length()), _offset, _nodeId);
 }
 
@@ -581,9 +254,9 @@ std::string InsertTextCommand::getDescription() const
         }
         else {
             // Replace newlines with visible representation for display
-            Glib::ustring displayText = _text;
+            CtString displayText = _text;
             size_t pos = 0;
-            while ((pos = displayText.find('\n', pos)) != Glib::ustring::npos) {
+            while ((pos = displayText.find('\n', pos)) != CtString::npos) {
                 displayText.replace(pos, 1, "\\n");
                 pos += 2;
             }
@@ -597,7 +270,8 @@ std::string InsertTextCommand::getDescription() const
             }
 
             if (displayText.length() > 20) {
-                description += "Type \"" + displayText.substr(0, 20).raw() + "...\"";
+                const size_t numShown = CtOffset::is_low_surrogate(displayText[20]) ? 19 : 20;
+                description += "Type \"" + displayText.substr(0, numShown).raw() + "...\"";
             } else {
                 description += "Type \"" + displayText.raw() + "\"";
             }
@@ -611,7 +285,7 @@ std::string InsertTextCommand::getDescription() const
 
 DeleteRangeCommand::DeleteRangeCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int start,
     int length,
     int oldCursorPos,
@@ -623,13 +297,14 @@ DeleteRangeCommand::DeleteRangeCommand(
     , _oldCursorPos(oldCursorPos)
     , _newCursorPos(newCursorPos)
     , _deletedContent(start)
+    , _recorded(*_docModel, _nodeId, _start)
 {
     // Capture deleted content from model at construction time
     // The model still has pre-edit state when signals fire (buffer-first architecture)
     auto node = _docModel->getNodeById(_nodeId);
     if (node) {
         _deletedContent = node->getContent().extractRange(_start, _length);
-        spdlog::debug("DeleteRangeCommand: captured {} elements from range [{}, {})",
+        ctlog::debug("DeleteRangeCommand: captured {} elements from range [{}, {})",
                       _deletedContent.elements.size(), _start, _start + _length);
     }
 }
@@ -638,9 +313,11 @@ void DeleteRangeCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("DeleteRangeCommand: node {} not found", _nodeId);
+        ctlog::error("DeleteRangeCommand: node {} not found", _nodeId);
         return;
     }
+
+    _recorded.capture(node->getContent(), _start);
 
     // Delete range (content already captured in constructor for buffer-first flow)
     // If executed normally (model-first flow), capture content now
@@ -654,7 +331,7 @@ void DeleteRangeCommand::execute()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("DeleteRangeCommand: deleted {} chars at offset {} in node {}",
+    ctlog::debug("DeleteRangeCommand: deleted {} chars at offset {} in node {}",
                   _length, _start, _nodeId);
 }
 
@@ -662,11 +339,11 @@ void DeleteRangeCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("DeleteRangeCommand: node {} not found for undo", _nodeId);
+        ctlog::error("DeleteRangeCommand: node {} not found for undo", _nodeId);
         return;
     }
 
-    spdlog::debug("DeleteRangeCommand::undo() - reinserting {} elements at offset {} (model: elements={}, length={})",
+    ctlog::debug("DeleteRangeCommand::undo() - reinserting {} elements at offset {} (model: elements={}, length={})",
                   _deletedContent.elements.size(), _start,
                   node->getContent().getElements().size(), node->getContent().length());
 
@@ -676,7 +353,7 @@ void DeleteRangeCommand::undo()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("DeleteRangeCommand: undone - reinserted {} chars at offset {} in node {}",
+    ctlog::debug("DeleteRangeCommand: undone - reinserted {} chars at offset {} in node {}",
                   _length, _start, _nodeId);
 }
 
@@ -684,11 +361,11 @@ void DeleteRangeCommand::redo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("DeleteRangeCommand: node {} not found for redo", _nodeId);
+        ctlog::error("DeleteRangeCommand: node {} not found for redo", _nodeId);
         return;
     }
 
-    spdlog::debug("DeleteRangeCommand::redo() - deleting {} chars at offset {} (model: elements={}, length={})",
+    ctlog::debug("DeleteRangeCommand::redo() - deleting {} chars at offset {} (model: elements={}, length={})",
                   _length, _start,
                   node->getContent().getElements().size(), node->getContent().length());
 
@@ -701,14 +378,14 @@ void DeleteRangeCommand::redo()
 
 std::string DeleteRangeCommand::getDescription() const
 {
-    return "[" + std::to_string(_nodeId) + "] Delete " + std::to_string(_length) + " chars";
+    return "[" + std::to_string(_nodeId) + "] Delete " + std::to_string(_numDeletedChars()) + " chars";
 }
 
 // ApplyFormatCommand implementation
 
 ApplyFormatCommand::ApplyFormatCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int start,
     int length,
     const std::string& attribute,
@@ -730,17 +407,18 @@ void ApplyFormatCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("ApplyFormatCommand: node {} not found", _nodeId);
+        ctlog::error("ApplyFormatCommand: node {} not found", _nodeId);
         return;
     }
 
     // Apply format and capture old values for undo
     _formatChange = node->getContent().applyFormat(_start, _length, _attribute, _value);
+    _recorded.capture(node->getContent(), _start, _length, _formatChange);
 
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("ApplyFormatCommand: applied {}={} to {} chars at offset {} in node {}",
+    ctlog::debug("ApplyFormatCommand: applied {}={} to {} chars at offset {} in node {}",
                   _attribute, _value, _length, _start, _nodeId);
 }
 
@@ -748,7 +426,7 @@ void ApplyFormatCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("ApplyFormatCommand: node {} not found for undo", _nodeId);
+        ctlog::error("ApplyFormatCommand: node {} not found for undo", _nodeId);
         return;
     }
 
@@ -758,14 +436,14 @@ void ApplyFormatCommand::undo()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("ApplyFormatCommand: undone format {}={} in node {}", _attribute, _value, _nodeId);
+    ctlog::debug("ApplyFormatCommand: undone format {}={} in node {}", _attribute, _value, _nodeId);
 }
 
 void ApplyFormatCommand::redo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("ApplyFormatCommand: node {} not found for redo", _nodeId);
+        ctlog::error("ApplyFormatCommand: node {} not found for redo", _nodeId);
         return;
     }
 
@@ -785,7 +463,7 @@ std::string ApplyFormatCommand::getDescription() const
 
 RemoveFormatCommand::RemoveFormatCommand(
     std::shared_ptr<CtDocumentModel> docModel,
-    gint64 nodeId,
+    int64_t nodeId,
     int start,
     int length,
     const std::string& attribute,
@@ -805,17 +483,18 @@ void RemoveFormatCommand::execute()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("RemoveFormatCommand: node {} not found", _nodeId);
+        ctlog::error("RemoveFormatCommand: node {} not found", _nodeId);
         return;
     }
 
     // Remove format and capture old values for undo
     _formatChange = node->getContent().removeFormat(_start, _length, _attribute);
+    _recorded.capture(node->getContent(), _start, _length, _formatChange);
 
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("RemoveFormatCommand: removed {} from {} chars at offset {} in node {}",
+    ctlog::debug("RemoveFormatCommand: removed {} from {} chars at offset {} in node {}",
                   _attribute, _length, _start, _nodeId);
 }
 
@@ -823,7 +502,7 @@ void RemoveFormatCommand::undo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("RemoveFormatCommand: node {} not found for undo", _nodeId);
+        ctlog::error("RemoveFormatCommand: node {} not found for undo", _nodeId);
         return;
     }
 
@@ -833,14 +512,14 @@ void RemoveFormatCommand::undo()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    spdlog::debug("RemoveFormatCommand: undone removal of {} in node {}", _attribute, _nodeId);
+    ctlog::debug("RemoveFormatCommand: undone removal of {} in node {}", _attribute, _nodeId);
 }
 
 void RemoveFormatCommand::redo()
 {
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) {
-        spdlog::error("RemoveFormatCommand: node {} not found for redo", _nodeId);
+        ctlog::error("RemoveFormatCommand: node {} not found for redo", _nodeId);
         return;
     }
 
@@ -860,11 +539,11 @@ std::string RemoveFormatCommand::getDescription() const
 
 void TextEditCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
 {
-    int oldLen = static_cast<int>(_oldContent.length());
-    int newLen = static_cast<int>(_newContent.length());
+    const int oldLen = _oldContent.toFileOffset(static_cast<int>(_oldContent.length())).value;
+    const int newLen = _newContent.toFileOffset(static_cast<int>(_newContent.length())).value;
     int delta = newLen - oldLen;
     if (delta == 0) return;
-    int pos = _newCursorPos >= 0 ? _newCursorPos : 0;
+    const int pos = _newContent.toFileOffset(_newCursorPos >= 0 ? _newCursorPos : 0).value;
     if (isUndo) {
         log.push_back({pos, -delta});
     } else {
@@ -874,21 +553,24 @@ void TextEditCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) c
 
 void InsertTextCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
 {
-    int len = static_cast<int>(_text.length());
-    if (isUndo) {
-        log.push_back({_offset, -len});
-    } else {
-        log.push_back({_offset, len});
+    const int len = CtOffset::num_chars(_text);
+    log.push_back({_recorded.value(), isUndo ? -len : len});
+}
+
+int DeleteRangeCommand::_numDeletedChars() const
+{
+    if (_deletedContent.isEmpty()) return _length; // not known: the node was not there
+    int numChars{0};
+    for (const auto& elem : _deletedContent.elements) {
+        numChars += elem.isTextSpan() ? CtOffset::num_chars(elem.textSpan.text) : 1;
     }
+    return numChars;
 }
 
 void DeleteRangeCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
 {
-    if (isUndo) {
-        log.push_back({_start, _length});
-    } else {
-        log.push_back({_start, -_length});
-    }
+    const int len = _numDeletedChars();
+    log.push_back({_recorded.value(), isUndo ? len : -len});
 }
 
 static std::string _serialize_attrs(const std::map<std::string, std::string>& attrs)
@@ -903,19 +585,19 @@ static std::string _serialize_attrs(const std::map<std::string, std::string>& at
 
 std::string InsertTextCommand::serializeDelta() const
 {
-    std::string textB64 = Glib::Base64::encode(_text);
-    return "INS|" + std::to_string(_offset) + "|" + textB64 + "|" + _serialize_attrs(_attributes);
+    std::string textB64 = CtBase64::encode(_text);
+    return "INS|" + _recorded.str() + "|" + textB64 + "|" + _serialize_attrs(_attributes);
 }
 
 std::string DeleteRangeCommand::serializeDelta() const
 {
-    std::string result = "DEL|" + std::to_string(_start);
+    std::string result = "DEL|" + _recorded.str();
     for (const auto& elem : _deletedContent.elements) {
         if (elem.isTextSpan()) {
-            result += "|T" + Glib::Base64::encode(elem.textSpan.text) + "|" + _serialize_attrs(elem.textSpan.attributes);
+            result += "|T" + CtBase64::encode(elem.textSpan.text) + "|" + _serialize_attrs(elem.textSpan.attributes);
         } else if (elem.isWidget()) {
             std::string widgetXml = elem.widget.toXml().raw();
-            result += "|W" + Glib::Base64::encode(widgetXml);
+            result += "|W" + CtBase64::encode(widgetXml);
         }
     }
     return result;
@@ -927,17 +609,12 @@ void ApplyFormatCommand::captureOldValues()
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) return;
     _formatChange = node->getContent().captureFormatState(_start, _length, _attribute);
+    _recorded.capture(node->getContent(), _start, _length, _formatChange);
 }
 
 std::string ApplyFormatCommand::serializeDelta() const
 {
-    std::string result = "FMT|" + std::to_string(_start) + "|" + std::to_string(_length)
-                       + "|" + _attribute + "|" + _value;
-    for (const auto& sc : _formatChange.changes) {
-        result += "|" + std::to_string(sc.spanOffset) + "," + std::to_string(sc.spanLength)
-                + "," + (sc.hadAttribute ? sc.oldValue : "");
-    }
-    return result;
+    return "FMT|" + _recorded.range() + "|" + _attribute + "|" + _value + _recorded.oldValues();
 }
 
 void RemoveFormatCommand::captureOldValues()
@@ -946,23 +623,18 @@ void RemoveFormatCommand::captureOldValues()
     auto node = _docModel->getNodeById(_nodeId);
     if (!node) return;
     _formatChange = node->getContent().captureFormatState(_start, _length, _attribute);
+    _recorded.capture(node->getContent(), _start, _length, _formatChange);
 }
 
 std::string RemoveFormatCommand::serializeDelta() const
 {
-    std::string result = "RFM|" + std::to_string(_start) + "|" + std::to_string(_length)
-                       + "|" + _attribute + "|";
-    for (const auto& sc : _formatChange.changes) {
-        result += "|" + std::to_string(sc.spanOffset) + "," + std::to_string(sc.spanLength)
-                + "," + (sc.hadAttribute ? sc.oldValue : "");
-    }
-    return result;
+    return "RFM|" + _recorded.range() + "|" + _attribute + "|" + _recorded.oldValues();
 }
 
 std::string TextEditCommand::serializeDelta() const
 {
     std::string oldXml = _oldContent.toXml().raw();
     std::string newXml = _newContent.toXml().raw();
-    return "TED|" + Glib::Base64::encode(oldXml) + "|" + Glib::Base64::encode(newXml);
+    return "TED|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);
 }
 
