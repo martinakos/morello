@@ -132,6 +132,16 @@ int write_reply(const CtCliReply& reply)
     return reply.status;
 }
 
+#if !defined(_WIN32) && !defined(__APPLE__)
+// GNOME on Wayland leaves the frame of a window to the program. The one of Qt has no border and no shadow, so
+// a dialog over a white page has no visible end. Through X11 GNOME draws the frame, as for other programs
+bool is_frame_missing()
+{
+    return not qEnvironmentVariableIsSet("QT_QPA_PLATFORM") and not qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") and
+           not qEnvironmentVariableIsEmpty("DISPLAY") and qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains("GNOME");
+}
+#endif
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -153,9 +163,15 @@ int main(int argc, char *argv[])
         for (int i = 1; i < argc; ++i) args.append(QString::fromLocal8Bit(argv[i]));
         if (CtApp::is_without_window(args)) qputenv("QT_QPA_PLATFORM", "offscreen");
     }
+    const bool frameFromDesktop = is_frame_missing();
+    if (frameFromDesktop) qputenv("QT_QPA_PLATFORM", "xcb;wayland");
 #endif
 
     QApplication app{argc, argv};
+#if !defined(_WIN32) && !defined(__APPLE__)
+    // not for the programs that Morello starts
+    if (frameFromDesktop) qunsetenv("QT_QPA_PLATFORM");
+#endif
     QGuiApplication::setDesktopFileName(CtConst::APP_ID);
     fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toStdString().c_str());
     start_log();
