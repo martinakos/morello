@@ -11,7 +11,7 @@ Undo reverses your last steps in this session. The timeline is a history of edit
 
 `Ctrl+Z` undoes the last step and `Ctrl+Y` redoes it.
 
-Undo covers text, formatting, images, code boxes, tables, drawings and changes to the tree, such as adding, moving or deleting a node. There is one list for the whole document, so undo can take you back to another node.
+Undo covers text, formatting, images, tables, drawings and changes to the tree, such as adding, moving or deleting a node. There is one list for the whole document, so undo can take you back to another node.
 
 When you type, each word is one step.
 
@@ -43,7 +43,7 @@ The newest entry is at the top. Edits made one after another on the same node ar
 
 Click an entry. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
 
-![A replay of a box being added to a drawing](images/timeline-replay.gif)
+![A replay of the last box being added to a drawing](images/timeline-replay.gif)
 
 To stop a replay, select another node.
 
@@ -62,7 +62,7 @@ To stop a replay, select another node.
 
 ### Where it is stored
 
-The timeline is a separate file next to the document, with `.timeline` added to its name. For a multiple-file document, it is `timeline.db` inside the folder. If you copy only the document, the copy has no history.
+The timeline is a separate file next to the document, with `.timeline` added to its name. If you copy only the document, the copy has no history.
 
 {: .warning }
-The timeline file is not encrypted, and it contains text you typed. It does not contain text from [password-protected areas](password-protection.md#protected-areas-in-the-timeline): changes there are listed only as **Protected**. Documents in the encrypted formats (`.ctxx` and `.ctzx`) have no timeline.
+The timeline file is not encrypted, and it contains text you typed. It does not contain text from [password-protected areas](password-protection.md#protected-areas-in-the-timeline): changes there are listed only as **Protected**.

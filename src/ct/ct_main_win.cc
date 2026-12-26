@@ -381,16 +381,10 @@ void CtMainWin::preferences_changed()
     update_selected_node_statusbar_info();
 }
 
-void CtMainWin::menu_update_undo_redo_menus()
-{
-    if (not _uCtMenu) return;
-    _uCtMenu->set_sensitive("act_undo", _uCommandBridge->canUndo());
-    _uCtMenu->set_sensitive("act_redo", _uCommandBridge->canRedo());
-}
-
 void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
 {
     pMenu->clear();
+    text_undo_point(active_text_view()); // the word that is being typed is the first step
     const std::vector<std::string> descriptions = isUndo ? _uCommandBridge->getUndoStackDescriptions() : _uCommandBridge->getRedoStackDescriptions();
     if (descriptions.empty()) {
         pMenu->addAction(isUndo ? _("No actions to undo") : _("No actions to redo"))->setEnabled(false);
@@ -412,7 +406,7 @@ void CtMainWin::_build_recent_docs_menu(QMenu* pMenu)
     QMenu* pMenuRemove{nullptr};
     if (_pCtConfig->rememberRecentDocs) {
         for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
-            pMenu->addAction(CtIcons::icon(fs::exists(filepath) ? "ct_open" : "ct_urgent"), CtMenu::escape_mnemonic(filepath.string()), this,
+            pMenu->addAction(CtIcons::icon(fs::exists(filepath) ? "ct_open" : "ct_urgent"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
                              [this, path = filepath.string()]() { open_recent_document(path); });
         }
         if (not _pCtConfig->recentDocsFilepaths.empty()) pMenuRemove = pMenu->addMenu(CtIcons::icon("ct_edit_delete"), _("Remove from list"));
@@ -422,7 +416,7 @@ void CtMainWin::_build_recent_docs_menu(QMenu* pMenu)
         return;
     }
     for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
-        pMenuRemove->addAction(CtIcons::icon("ct_edit_delete"), CtMenu::escape_mnemonic(filepath.string()), this,
+        pMenuRemove->addAction(CtIcons::icon("ct_edit_delete"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
                                [this, path = filepath]() { _pCtConfig->recentDocsFilepaths.remove(path); });
     }
 }

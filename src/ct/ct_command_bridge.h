@@ -303,7 +303,6 @@ private:
     int64_t _captureNodeId{0};
     CtNodeContent _captureInitialContent;
     int _captureOldCursorPos{-1};
-    int _captureNewCursorPos{-1};
 
     // Cursor and scroll position restoration after undo/redo (consumed by observer in onNodeChanged).
     int _pendingCursorPos{-1};

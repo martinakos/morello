@@ -35,13 +35,13 @@
 #ifdef HAVE_NCNN
 
 #include "ocr_engine.h"
+#include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryFile>
 #include <fcntl.h>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/utility.hpp>
-#include <opencv2/imgcodecs.hpp>
 #include <unistd.h>
 #if defined(_WIN32)
 #include <clocale>
@@ -109,10 +109,10 @@ std::unique_ptr<OCR::OCREngine> make_engine(const std::string& model_dir)
 
 CtOcrData read_picture(OCR::OCREngine& engine, const std::string& data)
 {
-    const std::vector<uchar> bytes(data.begin(), data.end());
-    const cv::Mat image = bytes.empty() ? cv::Mat{} : cv::imdecode(bytes, cv::IMREAD_COLOR);
+    const QImage picture = QImage::fromData(QByteArray::fromStdString(data)).convertToFormat(QImage::Format_BGR888);
     // A picture that cannot be read counts as one without text: it is not tried again each time
-    if (image.empty()) return {"", "0,0"};
+    if (picture.isNull()) return {"", "0,0"};
+    const cv::Mat image{picture.height(), picture.width(), CV_8UC3, const_cast<uchar*>(picture.constBits()), static_cast<size_t>(picture.bytesPerLine())};
     std::vector<OCR::OCRResult> results;
     {
         StderrSilencer stderrSilencer;
@@ -188,7 +188,8 @@ void CtOcrReader::_thread_func()
     setlocale(LC_CTYPE, ".UTF-8");
 #endif
     const std::unique_ptr<OCR::OCREngine> uEngine = make_engine(_modelDir);
-    if (not uEngine) ctlog::error("OCR: the models in {} do not work", _modelDir);
+    if (uEngine) ctlog::info("OCR: the models in {} are ready", _modelDir);
+    else ctlog::error("OCR: the models in {} do not work", _modelDir);
     while (true) {
         Work work;
         {

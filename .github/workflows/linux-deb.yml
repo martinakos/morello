@@ -1,0 +1,110 @@
+name: Linux/Deb
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu:24.04
+            label: ubuntu24.04
+          - distro: ubuntu:26.04
+            label: ubuntu26.04
+          - distro: debian:12
+            label: debian12
+          - distro: debian:13
+            label: debian13
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.distro }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install git and the packaging tools
+        timeout-minutes: 30
+        run: |
+          echo 'force-unsafe-io' > /etc/dpkg/dpkg.cfg.d/force-unsafe-io
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git ca-certificates build-essential devscripts equivs
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Install the dependencies of the build
+        run: mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
+      - name: Build deb
+        run: dpkg-buildpackage -b -uc -us
+      - name: Rename with distro label
+        run: |
+          mkdir -p artifacts
+          ARCH="$(dpkg --print-architecture)"
+          for f in ../morello_*_"${ARCH}".deb; do
+            cp "$f" "artifacts/$(basename "$f" "_${ARCH}.deb")_${{ matrix.label }}_${ARCH}.deb"
+          done
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: deb-${{ matrix.label }}
+          path: artifacts/*.deb
+          retention-days: 30
+          if-no-files-found: error
+
+  # on a system without the tools of the build
+  check-deb:
+    needs: build-deb
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu:24.04
+            label: ubuntu24.04
+          - distro: ubuntu:26.04
+            label: ubuntu26.04
+          - distro: debian:12
+            label: debian12
+          - distro: debian:13
+            label: debian13
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.distro }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Download the package
+        uses: actions/download-artifact@v7
+        with:
+          name: deb-${{ matrix.label }}
+          path: artifacts
+      - name: Install the package
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ./artifacts/*.deb xvfb xauth python3
+          test "$(readlink -f /usr/bin/morello)" = /usr/bin/morello
+          morello --version
+      - name: Export a document
+        run: |
+          cp tests/data_*/test_*.ctb document.ctb
+          morello document.ctb -x html -w
+          morello document.ctb -t txt -w
+          morello document.ctb -p pdf -w
+          find html -name '*.html' | grep -q .
+          find txt -name '*.txt' | grep -q .
+          find pdf -name '*.pdf' -size +10k | grep -q .
+      - name: Check that an AI agent can use the program
+        run: xvfb-run -a python3 scripts/ci_agent_access.py /usr/bin/morello document.ctb
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          apt-get install -y --no-install-recommends gh git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release upload "${{ github.ref_name }}" artifacts/*.deb --clobber

@@ -97,7 +97,11 @@ bool share_one_core()
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
     CPU_SET(std::thread::hardware_concurrency() - 1, &cpuset);
-    return 0 == sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
+    // all the threads, as on a computer with one core: also the ones that Qt keeps to draw pictures
+    for (const QString& thread : QDir{"/proc/self/task"}.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (0 != sched_setaffinity(thread.toInt(), sizeof(cpu_set_t), &cpuset)) return false;
+    }
+    return true;
 #endif
 }
 #endif

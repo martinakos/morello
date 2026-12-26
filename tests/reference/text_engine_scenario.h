@@ -101,7 +101,11 @@ template<class E> void dump_edits(std::ostream& os, const uint32_t seed, const i
             case 5: case 6: e.apply(tags[rnd(7)], a, b); break;
             case 7: e.remove(tags[rnd(7)], a, b); break;
             case 8: e.insert_object(a); break;
-            case 9: e.insert_tagged(a, pieces[rnd(12)], tags[rnd(7)]); break;
+            case 9: {
+                // in steps: the order in which the arguments of a call are worked out depends on the compiler
+                const char* const tag = tags[rnd(7)];
+                e.insert_tagged(a, pieces[rnd(12)], tag);
+            } break;
         }
         // the whole text now and then, and a checksum of it at every step
         const std::string content = e.content();

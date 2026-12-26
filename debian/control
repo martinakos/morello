@@ -26,8 +26,12 @@ Package: morello
 Architecture: any
 Depends:
  ${misc:Depends},
- ${shlibs:Depends}
+ ${shlibs:Depends},
+ qt6-svg-plugins | libqt6svg6
 Recommends:
+ qt6-wayland,
+ qt6-image-formats-plugins,
+ qt6-translations-l10n,
  texlive-latex-base,
  dvipng,
  hunspell-en-us

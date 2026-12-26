@@ -5,8 +5,6 @@ nav_order: 2
 
 # Basics
 
-This page is a short introduction. For the features that come from the original application, see the [original CherryTree manual](https://www.giuspen.net/cherrytreemanual/). It describes an older version (0.38.9), so some menus and windows look different.
-
 ## Nodes
 
 Each page is a **node** in the tree on the left. A node can have subnodes.
@@ -15,19 +13,17 @@ Each page is a **node** in the tree on the left. A node can have subnodes.
 |:--|:--|
 | Add a node at the same level | **Tree > Add Node** (`Ctrl+N`) |
 | Add a node inside the selected one | **Tree > Add Subnode** (`Ctrl+Shift+N`) |
-| Change the name, icon, colour or type | **Tree > Change Node Properties** (`F2`) |
+| Change the name, icon, colour or tags | **Tree > Change Node Properties** (`F2`) |
 | Move the selected node | `Shift+Alt+arrow keys`, or drag it |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
-
-A node has one of three types, which you choose when you add it:
-
-- **Rich Text**: formatted text and objects such as images and tables. The features in this help need this type.
-- **Plain Text**: text only.
-- **Automatic Syntax Highlighting**: source code, coloured for the language you choose.
 
 Long lines in a node wrap when **Wrap Lines** is ticked in its properties.
 
 ![A page with formatted text, a to-do list and a nested list](images/basics-page.png)
+
+## Tags
+
+Tags are words that you give to a node in its properties, such as `house` or `travel`. **Tree > Browse Tags** shows all the tags of the document. Choose one to see its nodes, and click a node to go to it.
 
 ## Text formatting
 
@@ -44,6 +40,14 @@ Select the text, then use the toolbar, the **Format** menu or a shortcut.
 
 In a list, press `Tab` to indent an item and `Shift+Tab` to move it back.
 
+## Code
+
+Text that you copy from a code editor or a web page keeps its colours when you paste it.
+
+To colour code that you typed, select it, choose **Format > Highlight as Code** and choose the language. The colours are ordinary formatting. If you change the code, highlight it again.
+
+To set code apart from the text, put it in a [table](tables.md) with one cell.
+
 ## Objects
 
 The **Insert** menu adds these objects at the cursor:
@@ -51,11 +55,11 @@ The **Insert** menu adds these objects at the cursor:
 | Object | Shortcut |
 |:--|:--|
 | Image | `Shift+Alt+I`, or paste it |
-| Table | `Shift+Alt+H` (see [Rich tables](rich-tables.md)) |
-| CodeBox, a box of code or plain text | `Shift+Alt+D` |
-| Latex formula | `Shift+Alt+G` |
+| Table | `Shift+Alt+H` (see [Tables](tables.md)) |
+| LaTeX formula | `Shift+Alt+G` |
 | Attached file | `Shift+Alt+E` |
 | Link to a website, file, folder or node | `Ctrl+L` |
+| Anchor, a place that a link can go to | `Shift+Alt+A` |
 | Drawing canvas | `Shift+Alt+Y` (see [Drawing canvases](drawing-canvases.md)) |
 
 The menu also has a horizontal line, emoji, special characters, a timestamp and a table of contents.
@@ -71,11 +75,17 @@ Right-click an object to see its properties and actions. In **Image Properties**
 | Node names and tags | `Ctrl+T` |
 | The current node, and replace | `Ctrl+H` |
 
-`F3` goes to the next match and `F4` to the previous one. `Ctrl+Shift+P` opens the command palette, where you can find any action by name.
+`F3` goes to the next match and `F4` to the previous one. `Ctrl+Shift+G` goes to a node by its name, and `Ctrl+Shift+P` opens the command palette, where you can find any action by name.
 
 ## Zoom
 
-Hold `Ctrl` and turn the mouse wheel, or press `Ctrl++` and `Ctrl+-`. Text, images, tables and code boxes change size together. `Ctrl+0` goes back to 100%. The current zoom is at the right end of the status bar.
+Hold `Ctrl` and turn the mouse wheel, or press `Ctrl++` and `Ctrl+-`. Text, images and tables change size together. `Ctrl+0` goes back to 100%. The current zoom is at the right end of the status bar.
+
+## Spelling
+
+**Tools > Enable/Disable Spell Check** (`Shift+Alt+S`) underlines the words that are not in the dictionary. Right-click one to see suggestions, add it to your dictionary or ignore it. Choose the language in **Preferences > Text**.
+
+On Linux the dictionaries are the Hunspell ones of the system, such as the package `hunspell-en-us`. The Windows and macOS versions bring some with them.
 
 ## Preferences
 
@@ -83,6 +93,8 @@ Open the preferences with `Shift+Alt+P`, or with **File > Preferences > Preferen
 
 ## Saving
 
-`Ctrl+S` saves the document. It is also saved automatically every 10 minutes when something has changed. You can change this, and the number of backup copies to keep, in **Preferences > Miscellaneous**.
+`Ctrl+S` saves the document. It is also saved automatically every 10 minutes when something has changed.
 
-To choose the file format, see [Opening existing notes](existing-notes.md#file-formats).
+Before a document is saved, a copy of the file goes to its backups. They are hidden files next to the document, with names like `.notes.ctbx~`.
+
+You can change how often the document is saved, how many backups to keep and their folder in **Preferences > Miscellaneous**.

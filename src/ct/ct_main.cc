@@ -156,7 +156,6 @@ int main(int argc, char *argv[])
 #endif
 
     QApplication app{argc, argv};
-    QApplication::setApplicationDisplayName("Morello");
     QGuiApplication::setDesktopFileName(CtConst::APP_ID);
     fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toStdString().c_str());
     start_log();

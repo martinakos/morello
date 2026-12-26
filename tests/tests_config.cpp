@@ -76,7 +76,7 @@ protected:
 TEST_F(ConfigTest, FileOfDocmodel)
 {
     CtConfig config{write("config.cfg",
-        "[state]\ndoc_0=/tmp/a b.ctbx\nexpcol_0=1,True_2,False\nnodep_0=2:1\ncurs_0=17\nvscr_0=300\nsearch_0=caf\xC3\xA9\nwin_size_w=1200\n"
+        "[state]\ndoc_0=" + path("a b.ctbx") + "\nexpcol_0=1,True_2,False\nnodep_0=2:1\ncurs_0=17\nvscr_0=300\nsearch_0=caf\xC3\xA9\nwin_size_w=1200\n"
         "colours_user=#ff0000:#00ff00\n"
         "[editor]\nrt_style_scheme=user-1\nauto_smart_quotes=false\n"
         "[fonts]\nrt_font=Sans 14\nrt_reset_font_size=11\ncode_font=Monospace 9\n"
@@ -85,7 +85,7 @@ TEST_F(ConfigTest, FileOfDocmodel)
         "[keyboard]\nsave=<Control>s\n")};
     ASSERT_TRUE(config.getInitLoadFromFileOk());
     ASSERT_EQ(1u, config.recentDocsFilepaths.size());
-    const CtRecentDocRestore& restore = config.recentDocsRestore.at("/tmp/a b.ctbx");
+    const CtRecentDocRestore& restore = config.recentDocsRestore.at(path("a b.ctbx"));
     EXPECT_EQ("2:1", restore.node_path);
     EXPECT_EQ(17, restore.cursor_pos.value);
     EXPECT_EQ(300, restore.v_adj_val);
@@ -114,9 +114,10 @@ TEST_F(ConfigTest, RoundTrip)
 {
     CtConfig config{path("missing.cfg")};
     EXPECT_FALSE(config.getInitLoadFromFileOk());
-    config.recentDocsFilepaths.push_back(fs::path{"/tmp/one.ctbx"});
-    config.recentDocsRestore["/tmp/one.ctbx"].node_path = "3";
-    config.recentDocsRestore["/tmp/one.ctbx"].cursor_pos = CtFileOffset{5};
+    const std::string document = path("one.ctbx");
+    config.recentDocsFilepaths.push_back(fs::path{document});
+    config.recentDocsRestore[document].node_path = "3";
+    config.recentDocsRestore[document].cursor_pos = CtFileOffset{5};
     config.latestReplaces.push_back(CtString{" spaces "});
     config.rtDefBg = "#123456";
     config.tableRows = 9;
@@ -126,7 +127,7 @@ TEST_F(ConfigTest, RoundTrip)
     config.coloursUserPalette.move_or_push_back(CtColor{"#0000ff"});
     ASSERT_TRUE(config.write_to_file(path("one.cfg")));
     CtConfig again{path("one.cfg")};
-    EXPECT_EQ(5, again.recentDocsRestore.at("/tmp/one.ctbx").cursor_pos.value);
+    EXPECT_EQ(5, again.recentDocsRestore.at(document).cursor_pos.value);
     EXPECT_EQ(" spaces ", again.latestReplaces.front().raw());
     EXPECT_EQ("#123456", again.rtDefBg);
     EXPECT_EQ(9, again.tableRows);
@@ -142,11 +143,11 @@ TEST_F(ConfigTest, RoundTrip)
 
 TEST_F(ConfigTest, ImportPreferencesLeavesTheDocuments)
 {
-    CtConfig mine{write("mine.cfg", "[state]\ndoc_0=/tmp/mine.ctbx\nwin_size_w=1000\n[table]\ntable_rows=4\n")};
+    CtConfig mine{write("mine.cfg", "[state]\ndoc_0=" + path("mine.ctbx") + "\nwin_size_w=1000\n[table]\ntable_rows=4\n")};
     CtConfig other{write("other.cfg", "[state]\ndoc_0=/tmp/other.ctbx\nwin_size_w=500\n[table]\ntable_rows=8\n[keyboard]\nsave=<Control>s\n")};
     mine.import_preferences(other);
     EXPECT_EQ(8, mine.tableRows);
     EXPECT_EQ(1000, mine.winRect[2]);
-    EXPECT_EQ("/tmp/mine.ctbx", mine.recentDocsFilepaths.front().string());
+    EXPECT_EQ(path("mine.ctbx"), mine.recentDocsFilepaths.front().string());
     EXPECT_EQ("<Control>s", mine.customKbShortcuts.at("save"));
 }

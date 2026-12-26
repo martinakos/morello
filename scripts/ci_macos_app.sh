@@ -8,10 +8,10 @@ set -uo pipefail
 
 DMG="$1"
 LOGS="$(mkdir -p "$2" && cd "$2" && pwd)"
-APP="/Applications/CherryTree DocModel.app"
-EXE="${APP}/Contents/MacOS/cherrytree-docmodel"
+APP="/Applications/Morello.app"
+EXE="${APP}/Contents/MacOS/morello"
 BREW="$(brew --prefix)"
-CONFIG="${HOME}/.config/cherrytree-docmodel"
+CONFIG="${HOME}/.config/morello"
 TEST_DIR="$(mktemp -d)"
 PYTHON=/usr/bin/python3
 FAILED=0
@@ -28,12 +28,12 @@ trap bring_homebrew_back EXIT
 
 VOLUME="$(hdiutil attach -nobrowse "${DMG}" | grep -o '/Volumes/.*' | tail -1)"
 check "the dmg has a link to the Applications folder" test -L "${VOLUME}/Applications"
-cp -R "${VOLUME}/CherryTree DocModel.app" /Applications/
+cp -R "${VOLUME}/Morello.app" /Applications/
 hdiutil detach "${VOLUME}" > /dev/null
 check "the signature of the installed app is valid" codesign --verify --deep --strict "${APP}"
 
-OTHER_PATHS="$(find "${APP}/Contents" -type f \( -name '*.dylib' -o -name '*.so' -o -name cherrytree-docmodel \) -exec otool -L {} \; \
-  | awk '/^\t/ {print $1}' | grep -vE '^(/usr/lib/|/System/|@executable_path/)' | sort -u)"
+OTHER_PATHS="$(find "${APP}/Contents" -type f \( -name '*.dylib' -o -path '*.framework/Versions/*/Qt*' -o -name morello \) -exec otool -L {} \; \
+  | awk '/^\t/ {print $1}' | grep -vE '^(/usr/lib/|/System/|@executable_path/|@rpath/Qt|@loader_path/)' | sort -u)"
 check "all the libraries are in the app or part of macOS ${OTHER_PATHS}" test -z "${OTHER_PATHS}"
 
 sudo mv "${BREW}" "${BREW}.away"
@@ -56,24 +56,25 @@ if [ -n "${PID}" ]; then
   lsof -p "${PID}" > "${LOGS}/files.log" 2> /dev/null
   check "the app uses nothing of Homebrew" bash -c "! grep -E '/opt/homebrew|/usr/local/(lib|opt|Cellar)' '${LOGS}/files.log'"
   check "the app has the document open" grep -q document.ctbx "${LOGS}/files.log"
-  check "the spelling module is loaded" grep -q enchant_applespell "${LOGS}/files.log"
-  check "the SVG module is loaded" grep -qE 'pixbufloader.svg' "${LOGS}/files.log"
-  check "the app reads the images" bash -c "ls /tmp/ct_ocr_config_${PID}.json \"\${TMPDIR}\"/ct_ocr_config_${PID}.json 2> /dev/null | grep -q ."
+  check "the dictionary of the app is in use" grep -q 'dictionary: .*Morello.app' "${LOGS}/app.log"
+  check "the app reads the images" grep -q 'OCR: the models in .* are ready' "${LOGS}/app.log"
   # opening this old document changes it: Quit must ask before the changes are lost
-  limit 10 osascript -e 'tell application "CherryTree DocModel" to quit'
+  limit 10 osascript -e 'tell application "Morello" to quit'
   screencapture -x "${LOGS}/quit.png" || echo "no picture of the screen"
   check "Quit waits when there are changes" kill -0 "${PID}"
   kill "${PID}" 2> /dev/null; sleep 3
   kill -9 "${PID}" 2> /dev/null
-  printf '[misc]\nautosave_on_quit=true\n' > "${CONFIG}/config.cfg"
-  open -n --stdout "${LOGS}/app2.log" --stderr "${LOGS}/app2.log" "${TEST_DIR}/document.ctbx"
+  # a document with nothing to save, so that Quit does not ask
+  rm -f "${CONFIG}/config.cfg"
+  cp tests/data_*/test_rich_table.ctbx "${TEST_DIR}/table.ctbx"
+  open -n --stdout "${LOGS}/app2.log" --stderr "${LOGS}/app2.log" "${TEST_DIR}/table.ctbx"
   sleep 15
   PID="$(pgrep -f "${EXE}" | head -1)"
   check "the app starts again" test -n "${PID}"
-  limit 20 osascript -e 'tell application "CherryTree DocModel" to quit'
+  limit 20 osascript -e 'tell application "Morello" to quit'
   sleep 5
   check "Quit ends the app" bash -c "! kill -0 ${PID:-0} 2> /dev/null"
-  check "Quit saves the settings" grep -q document.ctbx "${CONFIG}/config.cfg"
+  check "Quit saves the settings" grep -q table.ctbx "${CONFIG}/config.cfg"
   pkill -f "${EXE}"; sleep 2
 else
   fail "the document does not open in the app"
@@ -89,7 +90,7 @@ check "PDF export works" bash -c "find '${TEST_DIR}/pdf' -name '*.pdf' -size +10
 rm -f "${CONFIG}/config.cfg"
 check "an AI agent can use the app" limit 180 "${PYTHON}" scripts/ci_agent_access.py "${EXE}" "${TEST_DIR}/document.ctbx"
 
-PROBLEMS="$(cat "${LOGS}"/*.log | grep -v '^COMMAND' | grep -iE '\[(warning|error|critical)\]|dyld|not found|Gtk-WARNING' | sed 's/^.*\] \[/[/' | sort -u | head -20)"
+PROBLEMS="$(cat "${LOGS}"/*.log | grep -v '^COMMAND' | grep -iE '\[(warning|error|critical)\]|dyld|not found' | sed 's/^.*\] \[/[/' | sort -u | head -20)"
 [ -z "${PROBLEMS}" ] || echo "::warning title=macOS app messages::$(echo "${PROBLEMS}" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
 [ ${FAILED} = 0 ] && echo "::notice title=macOS app::works without Homebrew"
 exit ${FAILED}

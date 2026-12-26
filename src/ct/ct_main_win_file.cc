@@ -44,7 +44,7 @@ void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
     if (saveNeeded.value()) title += "*";
     if (_uCtMenu) _uCtMenu->set_sensitive("ct_save", saveNeeded.value());
     if (not _uCtStorage->get_file_path().empty()) {
-        title += _uCtStorage->get_file_name().string() + " - " + _uCtStorage->get_file_dir().string() + " - ";
+        title += _uCtStorage->get_file_name().string() + " - " + fs::to_show(_uCtStorage->get_file_dir()) + " - ";
     }
     title += CtString{"Morello "} + CtConst::CT_VERSION;
     if (not _pCtConfig->menubarVisible and _uCtMenu) {
@@ -113,7 +113,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
                           const bool is_reload/*= false*/)
 {
     if (not fs::exists(filepath)) {
-        CtDialogs::error_dialog(str::format(_("The Path %s does Not Exist"), filepath.string()), *this);
+        CtDialogs::error_dialog(str::format(_("The Path %s does Not Exist"), fs::to_show(filepath)), *this);
         return false;
     }
     if (const CtString reason = CtStorageControl::why_not_supported(filepath); not reason.empty()) {
@@ -206,18 +206,17 @@ bool CtMainWin::file_open(const fs::path& filepath,
 
     _pCtConfig->recentDocsFilepaths.move_or_push_front(fs::canonical(filepath));
 
-    if (not error_or_warning.empty()) CtDialogs::warning_dialog(error_or_warning, *this);
-    if (not is_reload) _show_document_warnings(filepath);
-    menu_update_undo_redo_menus();
     drawings_changed();
     if (_uOcrScan) _uOcrScan->document_opened();
+    if (not error_or_warning.empty()) CtDialogs::warning_dialog(error_or_warning, *this);
+    if (not is_reload) _show_document_warnings(filepath);
     return true;
 }
 
 void CtMainWin::_show_document_warnings(const fs::path& filepath)
 {
     if (const size_t numSeparated = _uCtStorage->get_num_separated_shared_nodes()) {
-        CtDialogs::info_dialog(str::format(_("%s nodes of this document showed the page of another node. Morello has given each of them a copy of its own, and the file keeps them when it is saved."), numSeparated), *this);
+        CtDialogs::info_dialog(str::format(_("Nodes that showed the page of another node: %s. Morello has given each of them a copy of its own, and the file keeps them when it is saved."), numSeparated), *this);
     }
     const std::string file_ext = filepath.extension();
     if (file_ext == CtConst::CTDOC_SQLITE_NOENC_LEGACY) {
@@ -255,7 +254,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
     if (not get_file_save_needed() and not need_vacuum) return false;
     if (_uCtTreestore->empty()) return false;
     if (fs::exists(filePath) and not QFileInfo{QString::fromStdString(filePath.string())}.isWritable()) {
-        CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), filePath.string()), *this);
+        CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), fs::to_show(filePath)), *this);
         return false;
     }
     _uCommandBridge->endTextEditSession();
@@ -314,7 +313,6 @@ void CtMainWin::reset()
 
     update_window_save_not_needed();
     update_selected_node_statusbar_info();
-    menu_update_undo_redo_menus();
 }
 
 void CtMainWin::file_autosave_restart()

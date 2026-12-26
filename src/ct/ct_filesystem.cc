@@ -39,6 +39,9 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <utility>
+#if defined(_WIN32)
+#include <windows.h>
+#endif // _WIN32
 
 namespace fs {
 
@@ -121,7 +124,16 @@ bool mkdir_with_parents(const std::string& dirpath) { return QDir{}.mkpath(qpath
 std::string getenv(const std::string& name) { return qEnvironmentVariable(name.c_str()).toStdString(); }
 bool setenv(const std::string& name, const std::string& value) { return qputenv(name.c_str(), qpath(value).toLocal8Bit()); }
 std::string get_home_dir() { return QDir::homePath().toStdString(); }
-std::string get_user_config_dir() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation).toStdString(); }
+std::string get_user_config_dir()
+{
+#if defined(__APPLE__)
+    // where cherrytree-docmodel has its settings too
+    const std::string dir = fs::getenv("XDG_CONFIG_HOME");
+    return dir.empty() ? QDir::homePath().toStdString() + "/.config" : dir;
+#else
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation).toStdString();
+#endif
+}
 
 bool alter_locale_env_var(const std::string& key, const std::string& val) { return fs::setenv(key, val); }
 
@@ -261,12 +273,17 @@ bool move_file(const path& from, const path& to)
         ctlog::warn("{}, no file, from: {}, to: {}", __FUNCTION__, from.string(), to.string());
         return false;
     }
-#if !defined(_WIN32)
     // replaces the destination in one step, when both are in the same file system
+#if defined(_WIN32)
+    if (MoveFileExW(qUtf16Printable(QDir::toNativeSeparators(qpath(from))), qUtf16Printable(QDir::toNativeSeparators(qpath(to))),
+                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+#else // !_WIN32
     if (0 == std::rename(from.c_str(), to.c_str())) return true;
 #endif // !_WIN32
     return copy_file(from, to) and remove(from);
 }
+
+std::string to_show(const path& p) { return QDir::toNativeSeparators(qpath(p)).toStdString(); }
 
 path absolute(const path& p) { return QDir::cleanPath(QFileInfo{qpath(p)}.absoluteFilePath()).toStdString(); }
 

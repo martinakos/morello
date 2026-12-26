@@ -8017,8 +8017,8 @@ TEST_F(CommandGuiSimulationTests, rich_table_valign_buffer_change_keeps_size_req
     style.cellVAlign[{1, 1}] = "bottom";
     style.tableWrapDefault = true;
     style.tableWrapDefaultSet = true;
-    style.rowMinHeights[0] = 120;
-    style.rowMinHeights[1] = 120;
+    style.rowMinHeights[0] = 240;
+    style.rowMinHeights[1] = 240;
     set_table_style(pTable, style);
     GuiEventSimulator::process_pending_events();
 
@@ -8026,8 +8026,8 @@ TEST_F(CommandGuiSimulationTests, rich_table_valign_buffer_change_keeps_size_req
         return pTable->cell_rect(row, 0).height();
     };
     int h0 = f_height(0), h1 = f_height(1);
-    ASSERT_EQ(120, h0);
-    ASSERT_EQ(120, h1);
+    ASSERT_EQ(240, h0);
+    ASSERT_EQ(240, h1);
 
     // Insert text into both v-aligned cells. With the old behavior (margin
     // update scheduled on idle) GTK measured the textview with stale margins
@@ -8044,9 +8044,9 @@ TEST_F(CommandGuiSimulationTests, rich_table_valign_buffer_change_keeps_size_req
     // size_request should have been bumped up by the buffer change.
     h0 = f_height(0);
     h1 = f_height(1);
-    EXPECT_EQ(120, h0)
+    EXPECT_EQ(240, h0)
         << "Cell (0,0) v-align middle: row min height must not change on buffer insert";
-    EXPECT_EQ(120, h1)
+    EXPECT_EQ(240, h1)
         << "Cell (1,1) v-align bottom: row min height must not change on buffer insert";
 
     resetState();

@@ -15,10 +15,10 @@ if(MINGW)
   target_compile_options(ncnn PRIVATE -Wa,-muse-unaligned-vector-move)
 endif()
 
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc)
 if(NOT OpenCV_VERSION VERSION_LESS 5)
   # part of imgproc before
-  find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs geometry)
+  find_package(OpenCV REQUIRED COMPONENTS core imgproc geometry)
 endif()
 find_package(OpenMP REQUIRED)
 
@@ -34,6 +34,18 @@ add_library(morello_paddleocr STATIC
   ${PADDLEOCR_DIR}/3rdparty/clipper2/clipper.rectclip.cpp
 )
 target_include_directories(morello_paddleocr SYSTEM PUBLIC ${PADDLEOCR_DIR} ${PADDLEOCR_DIR}/3rdparty ${OpenCV_INCLUDE_DIRS})
+# PaddleOCR can write its steps as image files, which Morello does not use. This header takes the place
+# of the one of OpenCV, whose module for image files needs many other libraries
+set(OPENCV_COMPAT_DIR ${CMAKE_BINARY_DIR}/opencv_compat)
+file(WRITE ${OPENCV_COMPAT_DIR}/opencv2/imgcodecs.hpp "#pragma once
+#include <opencv2/core.hpp>
+namespace cv { inline bool imwrite(const String&, InputArray) { return false; } }
+")
+if(OpenCV_VERSION VERSION_LESS 4.7)
+  # PaddleOCR includes this header, which was part of matx.hpp in these versions
+  file(WRITE ${OPENCV_COMPAT_DIR}/opencv2/core/matx.inl.hpp "#pragma once\n")
+endif()
+target_include_directories(morello_paddleocr SYSTEM BEFORE PRIVATE ${OPENCV_COMPAT_DIR})
 if(NOT OpenCV_VERSION VERSION_LESS 5)
   target_compile_options(morello_paddleocr PRIVATE -include opencv2/geometry.hpp)
 endif()

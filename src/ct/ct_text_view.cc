@@ -725,12 +725,12 @@ void CtTextView::_after_space()
         {"(tm)", CtConst::SPECIAL_CHAR_UNREGISTERED_TRADEMARK[0], false},
         {"(c)", CtConst::SPECIAL_CHAR_COPYRIGHT[0], false},
         {"(r)", CtConst::SPECIAL_CHAR_REGISTERED_TRADEMARK[0], false},
-        {"<>", CtConst::CHARS_LISTBUL_DEFAULT[1], true},
-        {"->", CtConst::CHARS_LISTBUL_DEFAULT[4], true},
-        {"=>", CtConst::CHARS_LISTBUL_DEFAULT[5], true},
+        {"<>", pConfig->charsListbul[1].at(0), true},
+        {"->", pConfig->charsListbul[4].at(0), true},
+        {"=>", pConfig->charsListbul[5].at(0), true},
         {"[]", pConfig->charsTodo[0].at(0), true},
-        {"::", CtConst::CHARS_LISTBUL_DEFAULT[2], true},
-        {"*", CtConst::CHARS_LISTBUL_DEFAULT[0], true},
+        {"::", pConfig->charsListbul[2].at(0), true},
+        {"*", pConfig->charsListbul[0].at(0), true},
     };
     for (const Replacement& replacement : replacements) {
         const int length = static_cast<int>(strlen(replacement.typed));

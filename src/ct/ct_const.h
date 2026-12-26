@@ -92,11 +92,11 @@ const inline static CtString SPECIAL_CHAR_COPYRIGHT     {"©"};
 const inline static CtString SPECIAL_CHAR_UNREGISTERED_TRADEMARK {"™"};
 const inline static CtString SPECIAL_CHAR_REGISTERED_TRADEMARK   {"®"};
 const inline static CtString SELWORD_CHARS_DEFAULT      {"_.-@"};
-const inline static CtString CHARS_LISTBUL_DEFAULT      {"•◇▪-→⇒"};
-const inline static CtString CHARS_TOC_DEFAULT          {"▸•◇▪"};
-const inline static CtString CHARS_TODO_DEFAULT         {"☐☑☒"};
-const inline static CtString CHARS_SMART_DQUOTE_DEFAULT {"“”"};
-const inline static CtString CHARS_SMART_SQUOTE_DEFAULT {"‘’"};
+static constexpr const char* CHARS_LISTBUL_DEFAULT      {"•◇▪-→⇒"};
+static constexpr const char* CHARS_TOC_DEFAULT          {"▸•◇▪"};
+static constexpr const char* CHARS_TODO_DEFAULT         {"☐☑☒"};
+static constexpr const char* CHARS_SMART_DQUOTE_DEFAULT {"“”"};
+static constexpr const char* CHARS_SMART_SQUOTE_DEFAULT {"‘’"};
 
 const inline static char* COLOR_48_LINK_WEBS     {"#00008989ffff"};
 const inline static char* COLOR_48_LINK_NODE     {"#071c838e071c"};

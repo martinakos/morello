@@ -25,7 +25,6 @@
 #include <algorithm>
 #include "ct_document_model.h"
 #include "ct_logging.h"
-#include <typeinfo>
 #include <fstream>
 
 CtRecordedOffset::CtRecordedOffset(const CtDocumentModel& docModel, const int64_t nodeId, const int position)
@@ -272,7 +271,7 @@ bool CtCommandManager::undo()
     auto cmd = std::move(_undoStack.back());
     _undoStack.pop_back();
 
-    ctlog::info("CtCommandManager: Undoing command: {} (type={})", cmd->getDescription(), typeid(*cmd).name());
+    ctlog::info("CtCommandManager: Undoing command: {}", cmd->getDescription());
 
     try {
         cmd->undo();

@@ -298,7 +298,6 @@ void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
     if (_commandManager.peekUndoCommand() == rawCmd) createTimelineEntry(rawCmd, rawCmd->getNodeId());
 
     if (const CtTreeIter currIter = _pMainWin->curr_tree_iter()) beginTextEditSession(currIter.get_node_id());
-    _pMainWin->menu_update_undo_redo_menus();
 }
 
 void CtCommandBridge::endReplay()
@@ -499,6 +498,9 @@ bool CtCommandBridge::canUndo() const
     if (!_active) {
         return false;
     }
+    // what is being typed becomes a step when it is undone
+    if (_editSession and _editSession->isActive() and _editSession->hasCapturedCommands()) return true;
+    if (_richCellSession and _richCellSession->isActive() and _richCellSession->hasCapturedCommands()) return true;
     return _commandManager.canUndo();
 }
 
@@ -528,9 +530,6 @@ void CtCommandBridge::undo(size_t count)
         undo();
         if (_commandManager.undoStackSize() >= stackBefore) break;
     }
-
-    // Update undo/redo menus after all operations complete
-    _pMainWin->menu_update_undo_redo_menus();
 }
 
 void CtCommandBridge::redo(size_t count)
@@ -551,9 +550,6 @@ void CtCommandBridge::redo(size_t count)
         redo();
         if (_commandManager.redoStackSize() >= stackBefore) break;
     }
-
-    // Update undo/redo menus after all operations complete
-    _pMainWin->menu_update_undo_redo_menus();
 }
 
 std::vector<std::string> CtCommandBridge::getUndoStackDescriptions() const

@@ -1,0 +1,159 @@
+name: Windows/MSYS2
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  msys2-ucrt64:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Checkout the submodules
+        shell: bash
+        run: git submodule update --init --depth 1 src/ncnn src/paddleocr_ncnn src/syntax-highlighting
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: |
+            perl
+            p7zip
+            sed
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-libxml2
+            mingw-w64-ucrt-x86_64-uchardet
+            mingw-w64-ucrt-x86_64-cairo
+            mingw-w64-ucrt-x86_64-pango
+            mingw-w64-ucrt-x86_64-hunspell
+            mingw-w64-ucrt-x86_64-opencv
+            mingw-w64-ucrt-x86_64-texlive-core
+      - name: Initialize TeX Live
+        run: |
+          mkdir -p /ucrt64/var/lib/texmf/web2c/pdftex
+          cd /ucrt64/var/lib/texmf/web2c/pdftex
+          pdftex -ini -jobname=latex -progname=latex *latex.ini
+      - name: Build
+        run: scripts/msys2_prepare_standalone.sh
+      - name: Check that the packaged program has all its libraries
+        run: |
+          cd build/*_win64_portable/ucrt64/bin
+          PATH="/c/Windows/System32:/usr/bin" ./morello.exe --version
+      - name: Check that the packaged program reads images
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
+          $document = Join-Path $env:TEMP 'images.ctbx'
+          Copy-Item (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName $document
+          $env:PATH = 'C:\Windows\System32;C:\Windows'
+          $log = Join-Path $env:TEMP 'images.log'
+          $process = Start-Process $exe -ArgumentList $document -PassThru -RedirectStandardOutput $log
+          Start-Sleep 30
+          if ($process.HasExited) {
+            throw "The program ended with exit code $($process.ExitCode)"
+          }
+          Stop-Process $process
+          $process.WaitForExit()
+          Get-Content $log | Select-Object -Last 20
+          if (!(Select-String -Path $log -Pattern 'OCR: the models in .* are ready')) {
+            throw 'The program did not start to read the images'
+          }
+      - name: Check that the packaged program draws formulas
+        shell: powershell
+        run: |
+          # started from another folder, as with a double-click on a document
+          $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
+          $document = Join-Path $env:TEMP 'formulas.ctbx'
+          Copy-Item (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName $document
+          $env:PATH = 'C:\Windows\System32;C:\Windows'
+          $log = Join-Path $env:TEMP 'formulas.log'
+          $export = Join-Path $env:TEMP 'formulas'
+          $process = Start-Process $exe -ArgumentList $document, '-x', $export, '-w' -PassThru -RedirectStandardOutput $log
+          if (!$process.WaitForExit(120000)) {
+            $process.Kill()
+            throw 'The program did not end'
+          }
+          if (!(Get-ChildItem $export -Recurse -Filter '*.html')) {
+            throw 'The document was not exported'
+          }
+          $errors = Select-String -Path $log -Pattern 'latex', 'dvipng'
+          if ($errors) {
+            throw "The formula was not drawn: $errors"
+          }
+      - name: Check that an AI agent can use the packaged program
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
+          $document = (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName
+          # settings left by the checks before
+          Remove-Item "$env:LOCALAPPDATA\morello\config.cfg" -ErrorAction SilentlyContinue
+          $env:PATH = 'C:\Windows\System32;C:\Windows;' + (Split-Path (Get-Command python).Source)
+          python scripts\ci_agent_access.py $exe $document
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Ensure Inno Setup
+        shell: powershell
+        run: |
+          $isccExe = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (Test-Path $isccExe) {
+            Write-Host "Found ISCC at $isccExe"
+            exit 0
+          }
+
+          $choco = Get-Command choco -ErrorAction SilentlyContinue
+          if ($null -ne $choco) {
+            choco install innosetup --no-progress -y
+          }
+          else {
+            winget install --id JRSoftware.InnoSetup --exact --silent --accept-package-agreements --accept-source-agreements
+          }
+
+          if (!(Test-Path $isccExe)) {
+            throw "ISCC not found after installation attempt"
+          }
+      - name: Compile the installer
+        shell: powershell
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" '/Q' 'scripts\morello.iss'
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Check that the installer leaves the other programs alone
+        shell: powershell
+        run: scripts\ci_installer.ps1 (Resolve-Path 'build\morello_*_win64_setup.exe').Path
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: morello-windows
+          path: |
+            build/morello_*_win64_setup.exe
+            build/morello_*_win64_portable.7z
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $setup = (Resolve-Path 'build\morello_*_win64_setup.exe').Path
+          gh release upload '${{ github.ref_name }}' $setup --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }

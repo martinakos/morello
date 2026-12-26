@@ -119,7 +119,10 @@ bool CtSpell::set_language(const std::string& code)
                 _encoder.emplace(encoding.c_str());
                 _decoder.emplace(encoding.c_str());
             }
-            if (_encoder->isValid() and _decoder->isValid()) _uHunspell = std::move(uHunspell);
+            if (_encoder->isValid() and _decoder->isValid()) {
+                _uHunspell = std::move(uHunspell);
+                ctlog::info("dictionary: {}", it->path.string());
+            }
             else ctlog::warn("the dictionary {} has an unknown encoding: {}", code, encoding);
         }
     }

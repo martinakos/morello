@@ -67,6 +67,9 @@ bool copy_file(const path& from, const path& to);
 
 bool move_file(const path& from, const path& to);
 
+// the path as people write it on this system, for menus, titles and messages
+std::string to_show(const path& p);
+
 bool exists(const path& filepath);
 
 bool is_regular_file(const path& file);

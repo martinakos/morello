@@ -4,4 +4,4 @@ SCRIPT_DIR_PATH=$(dirname "${SCRIPT_FILE_PATH}")
 ROOT_DIR_PATH=$(dirname "${SCRIPT_DIR_PATH}")
 
 cd ${ROOT_DIR_PATH}
-dpkg-buildpackage -b -d -tc -j$(nproc --all)
+dpkg-buildpackage -b -d -tc -j$(( ($(nproc) + 1) / 2 ))

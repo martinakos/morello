@@ -232,10 +232,10 @@ TEST(FileSystemGroup, relative)
 {
 #ifdef _WIN32
     ASSERT_STREQ("test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\tmp").c_str());
-    ASSERT_STREQ("tmp\\test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\").c_str());
-    ASSERT_STREQ("..\\test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\tmp\\one").c_str());
-    ASSERT_STREQ("..\\..\\test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\tmp\\one\\two").c_str());
-    ASSERT_STREQ("C:\\tmp\\test.txt", fs::relative("C:\\tmp\\test.txt", "D:\\tmp").c_str());
+    ASSERT_STREQ("tmp/test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\").c_str());
+    ASSERT_STREQ("../test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\tmp\\one").c_str());
+    ASSERT_STREQ("../../test.txt", fs::relative("C:\\tmp\\test.txt", "C:\\tmp\\one\\two").c_str());
+    ASSERT_STREQ("C:/tmp/test.txt", fs::relative("C:\\tmp\\test.txt", "D:\\tmp").c_str());
 #else
     ASSERT_STREQ("test.txt", fs::relative("/tmp/test.txt", "/tmp").c_str());
     ASSERT_STREQ("tmp/test.txt", fs::relative("/tmp/test.txt", "/").c_str());
@@ -247,10 +247,10 @@ TEST(FileSystemGroup, relative)
 TEST(FileSystemGroup, canonicalize_filename)
 {
 #ifdef _WIN32
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{".\\two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"..\\two\\three.txt"}, fs::path{"C:\\opt\\one\\four"}).c_str());
-    ASSERT_STREQ("C:\\opt\\one\\two\\three.txt", fs::canonical(fs::path{"C:\\opt\\one\\two\\three.txt"}, fs::path{"C:\\four\\five"}).c_str());
+    ASSERT_STREQ("C:/opt/one/two/three.txt", fs::canonical(fs::path{"two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
+    ASSERT_STREQ("C:/opt/one/two/three.txt", fs::canonical(fs::path{".\\two\\three.txt"}, fs::path{"C:\\opt\\one"}).c_str());
+    ASSERT_STREQ("C:/opt/one/two/three.txt", fs::canonical(fs::path{"..\\two\\three.txt"}, fs::path{"C:\\opt\\one\\four"}).c_str());
+    ASSERT_STREQ("C:/opt/one/two/three.txt", fs::canonical(fs::path{"C:\\opt\\one\\two\\three.txt"}, fs::path{"C:\\four\\five"}).c_str());
 #else
     ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"two/three.txt"}, fs::path{"/opt/one"}).c_str());
     ASSERT_STREQ("/opt/one/two/three.txt", fs::canonical(fs::path{"./two/three.txt"}, fs::path{"/opt/one"}).c_str());

@@ -32,6 +32,7 @@
 #include "ct_misc_utils.h"
 
 #include <functional>
+#include <limits>
 #include <optional>
 #include <ctime>
 #include "ct_buffer_converter.h"
@@ -299,7 +300,8 @@ bool CtProtectedAreas::hide_timeline_content(std::vector<CtTimelineEntry>& entri
     bool changed{false};
     // the stay in an area being replaced: the positions of its entries in shown
     int64_t currAreaId{0};
-    std::optional<size_t> protectedIdx, visitIdx;
+    constexpr size_t none = std::numeric_limits<size_t>::max();
+    size_t protectedIdx{none}, visitIdx{none};
     for (CtTimelineEntry& entry : entries) {
         int64_t areaId = timeline_entry_area_id(entry);
         if (0 == areaId) {
@@ -308,8 +310,8 @@ bool CtProtectedAreas::hide_timeline_content(std::vector<CtTimelineEntry>& entri
         }
         if (areaId != currAreaId) {
             currAreaId = areaId;
-            protectedIdx.reset();
-            visitIdx.reset();
+            protectedIdx = none;
+            visitIdx = none;
         }
         if (0 == areaId) {
             shown.push_back(std::move(entry));
@@ -326,21 +328,21 @@ bool CtProtectedAreas::hide_timeline_content(std::vector<CtTimelineEntry>& entri
             hidden.actionType = entry.actionType;
             hidden.actionDescription = entry.actionDescription;
             // the visit that started the stay is the oldest, and comes after the actions
-            if (visitIdx) {
-                shown[*visitIdx] = std::move(hidden);
+            if (none != visitIdx) {
+                shown[visitIdx] = std::move(hidden);
                 changed = true;
                 continue;
             }
             visitIdx = shown.size();
         }
         else {
-            if (protectedIdx) { // the newest is the one kept
+            if (none != protectedIdx) { // the newest is the one kept
                 changed = true;
                 continue;
             }
             protectedIdx = shown.size();
-            if (visitIdx) {
-                shown.insert(shown.begin() + *visitIdx, std::move(hidden));
+            if (none != visitIdx) {
+                shown.insert(shown.begin() + visitIdx, std::move(hidden));
                 std::swap(protectedIdx, visitIdx);
                 changed = true;
                 continue;

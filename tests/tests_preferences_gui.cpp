@@ -39,6 +39,7 @@
 #include <QTabWidget>
 #include <QToolBar>
 #include <QToolButton>
+#include <QTest>
 #include <QTreeWidget>
 #include <QDoubleSpinBox>
 #include <QScrollArea>
@@ -515,4 +516,96 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
             EXPECT_FALSE(bridge.canUndo());
         }
     }
+}
+
+// The keys and the toolbar, as the user has them: the word being typed counts too
+TEST_F(PreferencesGuiTest, UndoWithTheKeyboard)
+{
+    _pWin->activateWindow();
+    _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_iter_first());
+    CtCommandBridge& bridge = *_pWin->get_command_bridge();
+    CtTextView& view = _pWin->get_text_view();
+    ASSERT_TRUE(_pWin->curr_buffer());
+    ASSERT_FALSE(view.isReadOnly());
+    view.setFocus();
+    const auto f_text = [this]() { return _pWin->curr_buffer()->get_text(); };
+    while (bridge.canUndo()) bridge.undo();
+    const CtString before = f_text();
+
+    QAction* const pUndo = _pWin->get_ct_menu().find_action("act_undo")->pAction;
+    QAction* const pRedo = _pWin->get_ct_menu().find_action("act_redo")->pAction;
+    ASSERT_TRUE(pUndo and pRedo);
+    view.textCursor().clearSelection();
+    QTest::keyClicks(&view, "Hello");
+    const CtString typed = f_text();
+    EXPECT_NE(before, typed);
+    EXPECT_TRUE(bridge.canUndo());
+    EXPECT_TRUE(pUndo->isEnabled());
+    pUndo->trigger();
+    EXPECT_EQ(before, f_text());
+    EXPECT_TRUE(pRedo->isEnabled());
+    pRedo->trigger();
+    EXPECT_EQ(typed, f_text());
+
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    QTest::keyClick(&view, Qt::Key_Z, Qt::ControlModifier);
+    EXPECT_EQ(before, f_text());
+    QTest::keyClick(&view, Qt::Key_Y, Qt::ControlModifier);
+    EXPECT_EQ(typed, f_text());
+
+    // the list of the toolbar button has the word being typed as its first step
+    QTest::keyClicks(&view, " one two");
+    QMenu* pMenu{nullptr};
+    for (QToolBar* pToolBar : _pWin->get_toolbars()) {
+        for (QToolButton* pButton : pToolBar->findChildren<QToolButton*>()) {
+            if (pButton->defaultAction() == pUndo and pButton->menu()) pMenu = pButton->menu();
+        }
+    }
+    ASSERT_TRUE(pMenu);
+    Q_EMIT pMenu->aboutToShow();
+    ASSERT_GE(pMenu->actions().size(), 2);
+    EXPECT_TRUE(pMenu->actions().first()->text().contains("two"));
+    EXPECT_TRUE(pMenu->isEnabled());
+    const CtString all = f_text();
+    pMenu->actions().first()->trigger();
+    EXPECT_NE(all, f_text());
+    EXPECT_EQ(-1, f_text().indexOf("two"));
+    EXPECT_NE(-1, f_text().indexOf("one"));
+}
+
+// Nothing that has the focus keeps the keys of a command
+TEST_F(PreferencesGuiTest, EveryShortcutReachesItsCommand)
+{
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    CtMenu& menu = _pWin->get_ct_menu();
+    CtTableRich* pTable = insert_rich_table(_pWin, {{{}, {}}, {{}, {}}}, 100, 0);
+    ASSERT_TRUE(pTable);
+    std::vector<std::string> ids;
+    for (const CtMenuAction& action : menu.get_actions()) {
+        if (action.pAction and not action.pAction->shortcut().isEmpty()) ids.push_back(action.id);
+    }
+    EXPECT_GT(ids.size(), 80u);
+    std::string ran;
+    std::map<std::string, std::function<void()>> commands;
+    for (const std::string& id : ids) {
+        CtMenuAction* pAction = menu.find_action(id);
+        commands[id] = pAction->run_action;
+        pAction->run_action = [&ran, id]() { ran += id + " "; };
+    }
+    for (QWidget* pWidget : std::vector<QWidget*>{&_pWin->get_text_view(), pTable->get_cell_view(1, 0), &_pWin->get_tree_view()}) {
+        SCOPED_TRACE(pWidget->metaObject()->className());
+        pWidget->setFocus();
+        QApplication::processEvents();
+        ASSERT_EQ(pWidget, QApplication::focusWidget());
+        const CtString before = _pWin->curr_buffer()->get_text();
+        for (const std::string& id : ids) {
+            const QKeySequence keys = menu.find_action(id)->pAction->shortcut();
+            ran.clear();
+            QTest::keyClick(QApplication::focusWidget(), keys[0].key(), keys[0].keyboardModifiers());
+            EXPECT_EQ(id + " ", ran) << keys.toString().toStdString();
+        }
+        EXPECT_EQ(before, _pWin->curr_buffer()->get_text());
+    }
+    for (const auto& [id, command] : commands) menu.find_action(id)->run_action = command;
 }

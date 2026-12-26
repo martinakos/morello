@@ -1,33 +1,47 @@
 ---
-title: Export, menus and toolbars
+title: Import, export, menus and toolbars
 nav_order: 10
 ---
 
-# Export, menus and toolbars
+# Import, export, menus and toolbars
+
+## Import
+
+**File > Import** adds nodes to the open document from:
+
+- another Morello or CherryTree SQLite document;
+- a plain text, HTML or Markdown file;
+- a folder with such files. The folders become nodes.
+
+You can undo an import like any other change.
 
 ## Export to PDF and HTML
 
 Choose **File > Export**, then the format. You can export the selected text, the selected node, the node and its subnodes, or the whole tree.
 
-PDF and HTML look like the page in the editor. They keep rich tables, drawing canvases, paragraph alignment and links between nodes.
+PDF and HTML look like the page in the editor. They keep tables, drawing canvases, paragraph alignment and links between nodes.
 
 - **PDF** is always made at 100% size, whatever the zoom. A table that is too wide for the page is made smaller, and the text around it keeps its size.
-- **HTML** uses the page and code colours from your preferences. The page with the tree shows the node icons.
+- **HTML** uses the page colours from your preferences. The page with the tree shows the node icons.
 
-You can also export to plain text, or to another CherryTree document.
+You can also export to plain text, or to another Morello document.
 
 {: .note }
 The content of locked [password-protected areas](password-protection.md) is left out. Unlock them first if you need it.
 
+### Print
+
+**File > Print** (`Ctrl+P`) prints the same pages as the PDF export. Choose the paper and the margins in **File > Page Setup**.
+
 ### Export from the command line
 
 ```sh
-cherrytree-docmodel notes.ctbx --export_to_pdf_dir ~/export
-cherrytree-docmodel notes.ctbx --export_to_html_dir ~/export
-cherrytree-docmodel notes.ctbx --export_to_txt_dir ~/export
+morello notes.ctbx --export_to_pdf_dir ~/export
+morello notes.ctbx --export_to_html_dir ~/export
+morello notes.ctbx --export_to_txt_dir ~/export
 ```
 
-Add `--export_overwrite` to replace files that already exist. For all the options, run `cherrytree-docmodel --help`.
+Add `--export_overwrite` to replace files that already exist. The exit code is 1 when something could not be exported. For all the options, run `morello --help`.
 
 ## Change the menus
 
@@ -57,21 +71,12 @@ You can add an item that moves the selected node to a place you use often, such 
 
 **Toolbar** and **Keyboard Shortcuts**, in Preferences, let you choose the buttons and the keys.
 
-## Status bar and header bar
+## Colours, icons and fonts
 
-The status bar shows the cursor position, node ID, node type, dates and zoom. The header bar, above the page, shows the node name and buttons for the last nodes you visited. It is hidden until you turn it on.
+**Preferences > Theme** has a light and a dark theme for the tree and for the page, and lets you choose your own colours. It also has icons for light and for dark windows.
 
-You can change both in **Preferences > Interface**:
+The fonts of the text, of monospace text and of the tree, and the size of the toolbar icons, are in **Preferences > Interface**.
 
-| Setting | What it does |
-|:--|:--|
-| Enable Word Count, Node Size, Subnodes Count in Statusbar | Adds each of these to the status bar |
-| Show Node Name Header | Shows or hides the header bar |
-| Last Visited Nodes on Node Name Header | How many buttons to show |
-| Auto-Size Last Visited Node Buttons to Fit Name | Makes each button as wide as the name |
-| Last Visited Nodes as History | Shows the nodes in the order you visited them, with repeats |
-| Header Bar Full Window Width | Makes the bar cover the tree as well as the page |
+## Status bar
 
-## Code boxes
-
-The width and the height of a code box can fit its content, stay fixed, or follow the preferences. Right-click the code box and choose **Change CodeBox Properties** (`Shift+Alt+U`).
+The status bar shows the cursor position, the node ID, tags, word count, size, dates and number of subnodes of the page, and the zoom. While images are read, it also shows [how many are done](text-in-images.md#when-images-are-read).

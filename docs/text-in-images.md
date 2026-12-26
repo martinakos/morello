@@ -5,7 +5,7 @@ nav_order: 7
 
 # Text in images
 
-CherryTree DocModel reads the text in your images, such as screenshots, scans and photos, so that search can find it. This is called OCR (optical character recognition). It runs on your computer, and your images are not sent anywhere.
+Morello reads the text in your images, such as screenshots, scans and photos, so that search can find it. This is called OCR (optical character recognition). It runs on your computer, and your images are not sent anywhere.
 
 This example shows all the text found in one image, with a box around each piece:
 
@@ -22,13 +22,13 @@ The boxes are here to show what is found. When you search, only the text that ma
 
 ![The search window, with Text in Images at the bottom](images/search-dialog.png)
 
-Matches in images are marked **[Image OCR]** in the results. Click one to go to the image, where the matching text is highlighted.
+Matches in images are marked **[Text in Images]** in the results. Click one to go to the image, where the matching text is highlighted.
 
 ![A search result found in the picture of an invoice](images/image-match.png)
 
 ## When images are read
 
-Images are read in the background when you insert them and when you open a document. Reading a document with many images for the first time can take a while. You can keep working, and the result is saved with the document.
+Images are read in the background when you insert them and when you open a document. Reading a document with many images for the first time can take a while. The status bar shows the progress. You can keep working, and the result is saved with the document.
 
 You can also start it yourself:
 
@@ -48,4 +48,4 @@ Small, blurred or handwritten text may be missed or read wrongly.
 
 ## If the menu items are missing
 
-The packages on the releases page include this feature. If you build the program from source, turn it on with `./build.sh ncnn`, or with the CMake option `-DUSE_NCNN=ON`.
+The packages on the releases page include this feature. If you build the program from source, turn it on with the CMake option `-DUSE_NCNN=ON`.

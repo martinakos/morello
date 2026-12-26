@@ -86,8 +86,8 @@ void CtMainWin::_on_tree_cursor_changed()
             if (pTextBuffer->get_modified()) {
                 _fileSaveNeeded = true;
                 pTextBuffer->set_modified(false);
-                _uCommandBridge->endTextEditSession();
             }
+            _uCommandBridge->endTextEditSession();
             // While going back over what was deselected, the view already shows another page
             if (_pTextView->get_buffer() == pTextBuffer) {
                 const PagePlace place{pTextBuffer->property_cursor_position(), static_cast<int>(std::round(text_scroll_pos()))};

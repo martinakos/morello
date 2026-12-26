@@ -1,30 +1,27 @@
 ---
-title: Rich tables
+title: Tables
 nav_order: 4
 ---
 
-# Rich tables
+# Tables
 
-A cell of a rich table works like a small page. It can hold formatted text, lists, images, links, anchors, Latex formulas and attached files. A cell cannot hold another table, a code box or a table of contents.
+A cell of a table works like a small page. It can hold formatted text, lists, images, links, anchors, LaTeX formulas and attached files. A cell cannot hold another table or a table of contents.
 
-![A rich table with a coloured header, bold and italic text, and a link](images/rich-table.png)
+![A table with a coloured header, bold and italic text, and a link](images/rich-table.png)
 
-## Insert a rich table
+## Insert a table
 
 1. Choose **Insert > Insert Table** (`Shift+Alt+H`).
 2. Set the number of rows and columns.
-3. Tick **Rich Table**.
-4. Press **OK**.
+3. Press **OK**.
 
-![The Insert Table window with Rich Table ticked](images/insert-rich-table.png)
+![The Insert Table window](images/insert-table.png)
+
+To fill the table from a CSV file, tick **Import from CSV File**.
 
 If you select something before you insert the table, it goes into the first cell.
 
 **Min Width** and **Min Height** are the smallest size of the cells. A cell grows when its content needs more space.
-
-### Turn a normal table into a rich table
-
-Right-click the table, choose **Edit Table Properties**, tick **Rich Table** and press **OK**.
 
 ## Edit the cells
 
@@ -36,7 +33,7 @@ Lists work inside cells. In a list, `Tab` indents an item and `Shift+Tab` moves 
 
 ## Rows and columns
 
-Right-click a cell and use the **Row** and **Column** submenus to add, cut, copy, paste, delete or move them. The same actions are in the **Edit** menu.
+Right-click a cell and use the **Row** and **Column** submenus to add, cut, copy, paste, delete or move them. The same actions are in **Edit > Table**.
 
 ![The menu that opens when you right-click a cell](images/table-menu.png)
 
@@ -73,4 +70,4 @@ For the horizontal alignment of one cell, the toolbar has three buttons:
 
 ## Export
 
-[PDF and HTML export](export-and-interface.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of rich tables. **Table Export**, in the menu of the table, saves it as a CSV file.
+[PDF and HTML export](export-and-interface.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of tables. **Table Export**, in the menu of the table, saves it as a CSV file.

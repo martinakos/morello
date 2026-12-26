@@ -46,7 +46,6 @@ class UiListEditor : public QTreeWidget
 public:
     UiListEditor(CtMenu* pCtMenu, const bool forToolbar)
      : _pCtMenu{pCtMenu}
-     , _forToolbar{forToolbar}
     {
         setHeaderHidden(true);
         setIconSize(QSize{20, 20});
@@ -169,7 +168,6 @@ private:
     }
 
     CtMenu* const _pCtMenu;
-    const bool    _forToolbar;
     std::string*  _pUiList{nullptr};
 };
 

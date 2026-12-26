@@ -142,7 +142,6 @@ public:
     void status_pop();
     // May be called from any thread
     void error_msg_from_thread(const std::string& message);
-    void menu_update_undo_redo_menus();
     void menu_set_items_recent_documents() {}
     // The spelling was switched on or off, or has another language
     void spell_check_changed();

@@ -7,7 +7,7 @@ nav_order: 8
 
 You can protect one node and all its subnodes with a password. The rest of the document stays open as usual. A document can have several protected areas, each with its own password.
 
-Protected areas need a SQLite document (`.ctbx`). To change the format, use [Save As](existing-notes.md#file-formats).
+CherryTree DocModel can open the document and unlock the areas too. The original CherryTree cannot.
 
 {: .warning }
 If you lose the password, the content cannot be recovered.
@@ -50,7 +50,6 @@ Use **Change Subtree Password** or **Remove Password Protection** in the same su
 - **Export** leaves its content out. You are warned first and can cancel.
 - **Delete** is refused until you unlock it.
 - **AI agents** cannot read or change it.
-- **Save As** to XML or multiple files is refused. When every area is unlocked it is allowed, after a warning, because the new document will hold the content without encryption.
 
 An area cannot contain another protected area. If you move a node out of an area, you are asked to confirm, because the node is no longer encrypted.
 
@@ -70,5 +69,3 @@ When you protect a node, the entries it already has in the timeline are replaced
 ## How the content is encrypted
 
 The content is encrypted with AES-256. The key is made from your password with PBKDF2 (600,000 rounds), and a check value (HMAC-SHA256) detects a wrong password or a changed file.
-
-To encrypt a whole document with one password, use the [encrypted formats](existing-notes.md#file-formats).

@@ -1,0 +1,63 @@
+name: Linux/AppImage
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  linux-appimage:
+    # the oldest system that the AppImage runs on
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkgconf perl python3-venv wget file desktop-file-utils \
+            libsqlite3-dev libxml2-dev libuchardet-dev libcairo2-dev libpango1.0-dev libhunspell-dev \
+            libopencv-dev libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libegl1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-shape0 \
+            libxcb-util1 libxcb-xinerama0 libxcb-xkb1 libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+            libcups2 libgtk-3-0 libdbus-1-3 xvfb xauth
+      - name: Cache the downloads
+        uses: actions/cache@v4
+        with:
+          path: build/downloads
+          key: appimage-downloads-${{ hashFiles('scripts/create_appimage.sh') }}
+      - name: Build
+        run: scripts/create_appimage.sh build
+      - name: Check the AppImage
+        run: |
+          mkdir -p check && cd check
+          ../build/Morello-*.AppImage --appimage-extract > /dev/null
+          cp ../tests/data_*/test_*.ctb document.ctb
+          squashfs-root/AppRun --version
+          squashfs-root/AppRun document.ctb -x html -w
+          squashfs-root/AppRun document.ctb -p pdf -w
+          find html -name '*.html' | grep -q .
+          find pdf -name '*.pdf' -size +10k | grep -q .
+          cd ..
+          xvfb-run -a python3 scripts/ci_agent_access.py check/squashfs-root/AppRun check/document.ctb
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: morello-appimage
+          path: build/Morello-*.AppImage
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" build/Morello-*.AppImage --clobber

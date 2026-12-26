@@ -125,4 +125,9 @@ qt_add_resources(morello_shared morello_icons PREFIX /icons BASE ${CMAKE_SOURCE_
 qt_add_resources(morello_shared morello_data PREFIX /data BASE ${CMAKE_SOURCE_DIR}/data FILES ${CMAKE_SOURCE_DIR}/data/emoji.txt)
 
 add_executable(morello WIN32 ct_main.cc)
+if(WIN32)
+  # the icon and the version of the program file
+  target_sources(morello PRIVATE ${CMAKE_SOURCE_DIR}/data/windows.rc)
+  target_include_directories(morello PRIVATE ${CMAKE_SOURCE_DIR}/icons)
+endif()
 target_link_libraries(morello PRIVATE morello_shared)
