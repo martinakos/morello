@@ -36,6 +36,7 @@ namespace str {
     // Forward declare str::xml_escape to avoid including ct_misc_utils.h which pulls in ct_types.h
     // This avoids fs::path template instantiation issues
     std::string xml_escape(const CtString& text);
+    CtString sanitize_for_editor(const CtString& text);
     bool startswith(const std::string& str, const std::string& prefix);
 }
 
@@ -986,7 +987,7 @@ CtNodeContent CtNodeContent::fromXml(const CtString& xml)
                 CtString text;
                 const CtXmlTextNode* textNode = element->get_child_text();
                 if (textNode) {
-                    text = textNode->get_content();
+                    text = str::sanitize_for_editor(textNode->get_content());
                 }
 
                 // Insert text span into content
@@ -1052,7 +1053,7 @@ CtNodeContent CtNodeContent::fromXml(const CtString& xml)
                                             }
                                             CtString text;
                                             const CtXmlTextNode* textNode = childElem->get_child_text();
-                                            if (textNode) text = textNode->get_content();
+                                            if (textNode) text = str::sanitize_for_editor(textNode->get_content());
                                             cellContent.textSpans.emplace_back(text, attrs);
                                         }
                                         else if (childName == "encoded_png" || childName == "codebox") {
@@ -1205,7 +1206,7 @@ CtCellContent CtCellContent::fromXml(const CtString& xml)
                 }
                 CtString text;
                 const CtXmlTextNode* tn = elem->get_child_text();
-                if (tn) text = tn->get_content();
+                if (tn) text = str::sanitize_for_editor(tn->get_content());
                 cell.textSpans.emplace_back(text, attrs);
             }
             else if (name == "encoded_png" || name == "codebox") {

@@ -21,10 +21,10 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_main_win.h"
 #include "ct_list.h"
+#include "ct_config.h"
 #include "ct_const.h"
-#include <gtkmm/textbuffer.h>
+#include "ct_text_iter_util.h"
 #include <set>
 
 void CtList::list_handler(CtListType target_list_num_id)
@@ -529,9 +529,7 @@ bool CtList::selection_indent(CtTextIter iter_sel_start, CtTextIter iter_sel_end
             list_change_level(iter_insert, refreshed_info, level_increase);
         }
     }
-    const CtString indent_str = _pCtConfig->spacesInsteadTabs
-        ? CtString(_pCtConfig->tabsWidth, ' ')
-        : CtString("\t");
+    const CtString indent_str{"\t"};
     for (int line_num : non_list_lines) {
         auto iter_line_start = _curr_buffer->get_iter_at_line(line_num);
         if (not iter_line_start) continue;

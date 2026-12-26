@@ -28,168 +28,6 @@
 #include "ct_config.h"
 #include <cctype>
 
-CtMDParser::CtMDParser(CtConfig* config) : CtDocBuildingParser{config}, _pCtConfig{config}, _text_parser{std::make_unique<CtTextParser>(_token_schemas())} {}
-
-void CtMDParser::_add_scale_to_last(int level) {
-    doc_builder().with_last_element([this, level]{ doc_builder().add_scale_tag(level, std::nullopt); });
-}
-
-std::vector<CtTextParser::token_schema> CtMDParser::_token_schemas()
-{
-    auto add_codebox = [this](const std::string& data) {
-        auto data_iter = data.begin();
-        while (data_iter != data.end() && *data_iter != '\n') {
-            ++data_iter;
-        }
-        std::string text(data_iter, data.end());
-        std::string lang;
-        if (data_iter != data.begin()) {
-            lang.append(data.begin(), data_iter);
-        }
-        ctlog::debug("CODEBOX: {}, lang: {}", text, lang);
-        doc_builder().add_codebox(lang, text);
-
-    };
-    auto add_h3 = [this](const std::string& text) {
-        doc_builder().close_current_tag();
-        doc_builder().add_scale_tag(3, text + "\n");
-        doc_builder().close_current_tag();
-    };
-    auto add_list = [this](const std::string& text) {
-        doc_builder().add_list(_list_level, "");
-        feed(text);
-        doc_builder().add_newline();
-        _list_level = 0;
-    };
-
-    return {
-        // Bold
-        {"__", true,  true,  [this](const std::string &data) {
-            doc_builder().add_weight_tag(CtConst::TAG_PROP_VAL_HEAVY, data);
-        }},
-        // Italic
-        {"_", true, true, [this](const std::string& data){
-            doc_builder().add_italic_tag(data);
-        }},
-        // Italic
-        {"*", true, true, [this](const std::string& data){
-            doc_builder().add_italic_tag(data);
-        }},
-        // Bold and italic
-        {"***", true, true, [this](const std::string& data){
-            doc_builder().add_italic_tag(data);
-            doc_builder().add_weight_tag(CtConst::TAG_PROP_VAL_HEAVY, std::nullopt);
-        }},
-        // Bold
-        {"**", true,  true,  [this](const std::string &data) {
-            doc_builder().add_weight_tag(CtConst::TAG_PROP_VAL_HEAVY, data);
-        }},
-        // First part of a link
-        {"[",  true,  false, [this](const std::string &data) {
-            // Parse for end of display
-            auto last_pos = data.find_last_of(']');
-            if (last_pos == std::string::npos) {
-                ctlog::warn("Unknown data captured: {}; printing as plaintext", data);
-                doc_builder().add_text(data);
-                return;
-            }
-
-            std::string title(data.begin(), data.begin() + last_pos);
-            std::string url(data.begin() + last_pos + 2, data.end());
-
-            doc_builder().add_text(title, false);
-            doc_builder().add_link(url);
-        }, ")", true},
-        // Monospace
-        {"`", true, true, [this](const std::string& data){
-            doc_builder().add_monospace_tag(data);
-        }, "`", true},
-        // Footnote
-        {"[^", true, false, [this](const std::string& data){
-            // Todo: Implement footnotes
-            doc_builder().add_text("[^" + data + "]");
-        }, "]"},
-        // Codebox(s)
-        {"~~~", true, true, add_codebox, "~~~", true},
-        {"```", true, true, add_codebox, "```", true},
-        // List
-        {"* ", true, false, add_list, "\n", true},
-        // Also list
-        {"- ", true, false, add_list, "\n", true},
-
-        // Passthroughs for lists
-        {" -", true, false, [](const std::string&){}, " "},
-        {"-", true, true, [](const std::string&){}},
-        // Strikethrough
-        {"~~", true,  true,  [this](const std::string &data) {
-            doc_builder().add_strikethrough_tag(data);
-        }},
-        // Passthrough for ``` and `
-        {"``", true, true, [this](const std::string& data){ doc_builder().add_text("``" + data + "``"); }},
-        // Headers (h1, h2, etc)
-        {"# ",  true, false, [this](const std::string &data) {
-            doc_builder().close_current_tag();
-            doc_builder().add_scale_tag(1, data + "\n");
-            doc_builder().close_current_tag();
-        }, "\n"},
-        {"## ",  true, false, [this](const std::string &data) {
-            doc_builder().close_current_tag();
-            doc_builder().add_scale_tag(2, data + "\n");
-            doc_builder().close_current_tag();
-        }, "\n"},
-        {"### ",  true, false,  add_h3, "\n"},
-        {"#### ",  true, false,  add_h3, "\n"},
-        {"##### ",  true, false,  add_h3, "\n"},
-        {"###### ",  true, false,  add_h3, "\n"},
-
-        // H1
-        {"\n==", true, false, [this](const std::string&){
-            _add_scale_to_last(1);
-            doc_builder().add_newline();
-        }, "\n"},
-        // H2
-        {"\n----", true, false, [this](const std::string&){
-            _add_scale_to_last(2);
-            doc_builder().add_newline();
-        }, "\n"},
-        // Horizontal divider
-        {"***\n", true, false, [this](const std::string&){
-            doc_builder().add_hrule();
-        }, " "},
-        // Tables
-
-        // Table row
-        {"|", true, false, [this](const std::string& data){
-            //ctlog::debug("Got end: {}", data);
-            _add_table_cell(data);
-        }, "\n"},
-        // Table header divider
-        {"| -", true, false, [](const std::string&){
-            // Since cherrytree tables don't use headers, this is not needed
-        }, "- |\n"},
-        // Image link
-        {"![", true, false, [this](const std::string& data){
-            auto last_pos = data.find_last_of(']');
-            if (last_pos == std::string::npos) {
-                ctlog::warn("Image captured unknown data: <{}>; printing as plaintext", data);
-                doc_builder().add_text(data);
-                return;
-            }
-
-            std::string title(data.begin(), data.begin() + last_pos);
-            std::string uri(data.begin() + last_pos + 2, data.end());
-
-            doc_builder().add_text(title, false);
-            doc_builder().add_image(uri);
-        }, ")", true},
-        // Link
-        {"<", true, false, [this](const std::string& data){
-            doc_builder().add_text(data, false);
-            doc_builder().add_link(data);
-        }, ">", true}
-    };
-}
-
 namespace {
 
 // A run of text with one formatting
@@ -598,7 +436,6 @@ struct CtMdFence {
     size_t      indent{0};
     char        ch{0};
     size_t      len{0};
-    std::string lang;
 };
 
 bool md_fence_open(const std::string& line, CtMdFence& rFence)
@@ -614,7 +451,6 @@ bool md_fence_open(const std::string& line, CtMdFence& rFence)
     rFence.indent = start;
     rFence.ch = line[start];
     rFence.len = i - start;
-    rFence.lang = info.substr(0, info.find_first_of(" \t{"));
     return true;
 }
 
@@ -695,7 +531,7 @@ void CtMDParser::feed(const CtString& buffer)
     _lastError.clear();
     try {
         std::vector<std::string> lines;
-        const std::string& raw = buffer.raw();
+        const std::string raw = buffer.raw();
         for (size_t start = 0; start <= raw.size();) {
             size_t end = raw.find('\n', start);
             if (std::string::npos == end) end = raw.size();
@@ -730,7 +566,7 @@ void CtMDParser::feed(const CtString& buffer)
                     if (j > i + 1) code += '\n';
                     code += codeLine;
                 }
-                builder.add_codebox(fence.lang.empty() ? CtConst::PLAIN_TEXT_ID : fence.lang, code);
+                builder.add_code(code);
                 i = std::min(j, lines.size() - 1);
             }
             else if (const int level = md_atx_level(line, headingText)) {
@@ -743,7 +579,7 @@ void CtMDParser::feed(const CtString& buffer)
                 ++i;
             }
             else if (md_is_hrule(line)) {
-                builder.add_text(_pCtConfig->hRule);
+                builder.add_horizontal_line();
             }
             else if (hasNext and std::string::npos != line.find('|') and md_is_table_separator(lines[i + 1])) {
                 std::vector<std::vector<CtString>> table;
@@ -789,35 +625,4 @@ void CtMDParser::feed(const CtString& buffer)
         _lastError = e.what();
         ctlog::error("Exception while parsing '{}': {}", buffer.c_str(), e.what());
     }
-}
-
-void CtMDParser::_add_table_cell(const std::string& text)
-{
-    if (!text.empty()) {
-        // Parse it to see if a cell or end of row
-        char last_ch = text.back();
-        if (last_ch == '|') {
-            // End of row
-            _current_table_row.emplace_back(text.begin(), text.end() - 1);
-            _pop_table_row();
-        } else {
-            // Just a cell
-            _current_table_row.emplace_back(text);
-        }
-    } else {
-        if (not _current_table_row.empty()) { _pop_table_row(); }
-        //ctlog::warn("_add_table_cell called without text, the document may contain invalid or unknown formatting");
-    }
-}
-
-void CtMDParser::_pop_table()
-{
-    doc_builder().add_table(_current_table);
-    _current_table.clear();
-}
-
-void CtMDParser::_pop_table_row()
-{
-    _current_table.emplace_back(_current_table_row);
-    _current_table_row.clear();
 }

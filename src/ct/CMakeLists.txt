@@ -37,9 +37,19 @@ endif()
 file(GLOB CT_ICONS RELATIVE ${CMAKE_SOURCE_DIR}/icons CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/icons/*.svg)
 list(TRANSFORM CT_ICONS PREPEND ${CMAKE_SOURCE_DIR}/icons/ OUTPUT_VARIABLE CT_ICON_PATHS)
 
-add_library(morello_shared INTERFACE
+add_library(morello_shared STATIC
+  ct_text_buffer.cc
+  ct_text_iter_util.cc
+  ct_buffer_converter.cc
+  ct_list.cc
+  ct_text_edit_session.cc
+  ct_pixbuf.cc
+  ct_image_xml.cc
+  ct_parser.cc
+  ct_parser_html.cc
+  ct_parser_md.cc
 )
-target_link_libraries(morello_shared INTERFACE
+target_link_libraries(morello_shared PUBLIC
   morello_core morello_ksh
   Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::PrintSupport
   PkgConfig::SQLITE PkgConfig::LIBXML2 PkgConfig::UCHARDET PkgConfig::PANGOCAIRO PkgConfig::HUNSPELL

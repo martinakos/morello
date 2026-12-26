@@ -1081,6 +1081,21 @@ CtString str::sanitize_bad_symbols(const CtString& xml_content)
     return ret;
 }
 
+CtString str::sanitize_for_editor(const CtString& text)
+{
+    auto f_is_bad = [](const char16_t c) { return '\r' == c or 0x2029 == c or 0xFDD0 == c or 0xFDD1 == c or 0 == c; };
+    const auto itFirst = std::find_if(text.cbegin(), text.cend(), [&](const QChar c) { return f_is_bad(c.unicode()); });
+    if (itFirst == text.cend()) return text;
+    QString ret{text};
+    for (qsizetype i = itFirst - text.cbegin(); i < ret.size(); ++i) {
+        const char16_t c = ret.at(i).unicode();
+        if (not f_is_bad(c)) continue;
+        const bool isLineEnd = 0x2029 == c or ('\r' == c and not (i + 1 < ret.size() and '\n' == ret.at(i + 1).unicode()));
+        ret[i] = isLineEnd ? QChar{'\n'} : QChar{' '};
+    }
+    return ret;
+}
+
 struct DiacrToAscii {
     DiacrToAscii(const char* replacement_, const char* pattern_)
      : replacement{replacement_}

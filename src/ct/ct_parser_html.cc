@@ -21,53 +21,21 @@
  * MA 02110-1301, USA.
  */
 
-#include "ct_main_win.h"
 #include "ct_parser.h"
+#include "ct_config.h"
+#include "ct_i18n.h"
+#include "ct_image_xml.h"
+#include "ct_logging.h"
+#include "ct_xml_helper.h"
 #include "ct_misc_utils.h"
 #include "ct_const.h"
-#include "ct_storage_xml.h"
 #include "ct_filesystem.h"
-#include <cassert>
+#include <libxml/HTMLparser.h>
+#include <libxml/parserInternals.h>
+#include <cstdarg>
+#include <cstring>
 
 //#define DEBUG_HTML_PARSING
-
-namespace {
-
-std::vector<std::string> split_rednotebook_html_nodes(const std::string& input)
-{
-    static const auto reg = Glib::Regex::create("<p>[\\S\\s]<span id=\"(?:[12]\\d{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))\"></span>[\\S\\s]</p>");
-    std::vector<CtString> split_u = reg->split(CtString{input});
-    std::vector<std::string> out;
-    out.reserve(split_u.size());
-    for (const auto& part : split_u) {
-        out.emplace_back(part.raw());
-    }
-    return out;
-}
-
-std::optional<std::string> match_rednotebook_title_h1(const CtString& input)
-{
-    static const auto reg = Glib::Regex::create("<h1>([\\S\\s]*?)<\\/h1>");
-
-    Glib::MatchInfo mi;
-    reg->match(input, mi);
-    if (mi.matches()) {
-        return mi.fetch(1);
-    }
-    return std::nullopt;
-}
-
-std::shared_ptr<CtXmlDocument> html_to_xml_doc(const std::string& contents, CtConfig* config)
-{
-    CtHtml2Xml parser{config};
-    parser.feed(contents);
-    auto doc = std::make_shared<CtXmlDocument>();
-    doc->create_root_node_by_import(parser.doc().get_root_node());
-
-    return doc;
-}
-
-} // namespace (anonymous)
 
 void CtHtmlParser::feed(const CtString& html)
 {
@@ -118,12 +86,18 @@ void CtHtmlParser::feed(const CtString& html)
     sax2Handler.characters = HelperFunction::characters;
     sax2Handler.warning = HelperFunction::warning_cb;
     sax2Handler.error  = HelperFunction::error_cb;
-    htmlDocPtr doc = htmlSAXParseDoc((xmlChar*)html.c_str(), "UTF-8", &sax2Handler, this);
-    if (doc != NULL) {
-        printf("SAX: Warning: htmlSAXParseDoc returned a DOM tree, possibly due to an error or specific config.\n");
-        xmlFreeDoc(doc); // Free the returned document if it's not NULL
+    const std::string utf8 = html.raw();
+    htmlParserCtxtPtr pCtxt = htmlCreateMemoryParserCtxt(utf8.data(), static_cast<int>(utf8.size()));
+    if (not pCtxt) return;
+    xmlSwitchEncoding(pCtxt, XML_CHAR_ENCODING_UTF8);
+    *pCtxt->sax = sax2Handler;
+    pCtxt->userData = this;
+    htmlParseDocument(pCtxt);
+    if (pCtxt->myDoc) {
+        xmlFreeDoc(pCtxt->myDoc);
+        pCtxt->myDoc = nullptr;
     }
-    xmlCleanupParser();  
+    htmlFreeParserCtxt(pCtxt);
 }
 
 /*static*/std::list<CtHtmlParser::html_attr> CtHtmlParser::char2list_attrs(const char** atts)
@@ -482,10 +456,7 @@ void CtHtml2Xml::handle_endtag(std::string_view tag)
             _state = ParserState::PARSING_BODY;
             if (_table.size() && _table.back().size() == 0) // case of latest <tr> without any <tr> afterwards
                 _table.pop_back();
-            if (_table.size() == 1 && _table.back().size() == 1) // it's a codebox
-                _insert_codebox();
-            else // it's a table
-                _insert_table();
+            _insert_table();
             _rich_text_serialize(CtConst::CHAR_NEWLINE);
         }
     }
@@ -519,11 +490,6 @@ void CtHtml2Xml::handle_data(const std::string& text)
                 spans.push_back({std::move(attrs), std::string(clean_data)});
         }
     }
-}
-
-void CtHtml2Xml::set_status_bar(CtStatusBar* status_bar)
-{
-    _status_bar = status_bar;
 }
 
 void CtHtml2Xml::_start_adding_tag_styles()
@@ -610,9 +576,7 @@ CtColor CtHtml2Xml::_get_current_bg_color() const
     if (_pCtConfig) {
         return _pCtConfig->get_rt_bg_color();
     }
-    CtColor default_bg;
-    default_bg.set("#ffffff");
-    return default_bg;
+    return CtColor{"#ffffff"};
 }
 
 std::map<std::string, std::string> CtHtml2Xml::_current_cell_attrs() const
@@ -646,115 +610,52 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
 {
     _rich_text_save_pending();
 
-    // todo: remove this copy-paste (image.cc)
-    auto insert_image = [&](CtPixbufPtr pixbuf) {
-        g_autofree char* pBuffer{NULL};
-        size_t buffer_size;
-        pixbuf->save_to_buffer(pBuffer, buffer_size, "png");
-        const std::string rawBlob = std::string(pBuffer, buffer_size);
-        const std::string encodedBlob = Glib::Base64::encode(rawBlob);
-
-        CtXmlElement* p_image_node = _slot_root->add_child("encoded_png");
-        p_image_node->set_attribute("char_offset", std::to_string(_char_offset));
-        p_image_node->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
-        p_image_node->set_attribute("link", CtConst::LINK_TYPE_WEBS + CtConst::CHAR_SPACE + img_path);
-        p_image_node->add_child_text(encodedBlob);
+    auto insert_image = [&](const CtPixbufPtr& pixbuf) {
+        if (not pixbuf) return false;
+        CtImageXml::pixbuf_to_xml(_slot_root, pixbuf, img_path, _char_offset, CtConst::TAG_PROP_VAL_LEFT);
+        return true;
     };
 
-    if (_status_bar) {
-        _status_bar->update_status(std::string(_("Downloading")) + " " + img_path + " ...");
-    while (gtk_events_pending()) gtk_main_iteration();
-    }
+    if (_f_status) _f_status(std::string{_("Downloading")} + " " + img_path + " ...");
 
     bool image_good = false;
 
 
     // 1. trying base64 encoding
-    try
-    {
-        if (str::startswith(img_path, "data:image") && img_path.find(',') != std::string::npos)
-        {
-            const std::string image_base64 = img_path.substr(img_path.find(',') + 1);
-            const std::string image_raw = Glib::Base64::decode(image_base64);
-            Glib::RefPtr<Gdk::PixbufLoader> pixbuf_loader = Gdk::PixbufLoader::create();
-            pixbuf_loader->write((const uint8_t*)image_raw.c_str(), image_raw.size());
-            pixbuf_loader->close();
-            auto pixbuf = pixbuf_loader->get_pixbuf();
-            insert_image(pixbuf);
-            image_good = true;
-        }
-    }
-    catch (const CtError& ex) {
-        ctlog::warn("failed to decode base64 image: {}", ex.what().raw());
-    }
-    catch (const std::exception& ex) {
-        ctlog::warn("failed to decode base64 image: {}", ex.what());
+    if (str::startswith(img_path, "data:image") and std::string::npos != img_path.find(',')) {
+        image_good = insert_image(CtPixbuf::create_from_data(CtBase64::decode(img_path.substr(img_path.find(',') + 1))));
+        if (not image_good) ctlog::warn("failed to decode base64 image");
     }
 
     // 2. trying to download (only for http/https URLs and if not already decoded)
-    if (!image_good && (str::startswith(img_path, "http://") || str::startswith(img_path, "https://"))) {
-        try {
-            std::string file_buffer = fs::download_file(img_path, _image_referrer, _use_image_origin_as_referrer);
-            if (!file_buffer.empty()) {
-                Glib::RefPtr<Gdk::PixbufLoader> pixbuf_loader = Gdk::PixbufLoader::create();
-                pixbuf_loader->write((const uint8_t*)file_buffer.c_str(), file_buffer.size());
-                pixbuf_loader->close();
-                auto pixbuf = pixbuf_loader->get_pixbuf();
-                insert_image(pixbuf);
-                image_good = true;
-            }
-            else {
-                ctlog::warn("downloaded image payload is empty for '{}'", img_path);
-            }
-        }
-        catch (const CtError& ex) {
-            ctlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what().raw());
-        }
-        catch (const std::exception& ex) {
-            ctlog::warn("failed to decode downloaded image '{}': {}", img_path, ex.what());
-        }
+    if (not image_good and (str::startswith(img_path, "http://") or str::startswith(img_path, "https://"))) {
+        image_good = insert_image(CtPixbuf::create_from_data(fs::download_file(img_path, _image_referrer, _use_image_origin_as_referrer)));
+        if (not image_good) ctlog::warn("no image in what '{}' gave", img_path);
     }
 
     // 3. trying to load from disk (only during file import where _local_dir is set)
-    if (!image_good && !_local_dir.empty()) {
-        try {
-            // Only allow strictly descending relative paths within _local_dir:
-            // - No URI schemes or drive letters (no ':')
-            // - No absolute paths or UNC paths (cannot start with '/' or '\')
-            // - No directory traversal (cannot contain '..')
-            // - No home dir shorthand (cannot start with '~')
-            if (img_path.find(':') == std::string::npos &&
-                img_path.find("..") == std::string::npos &&
-                !img_path.empty() &&
-                img_path.front() != '/' &&
-                img_path.front() != '\\' &&
-                img_path.front() != '~')
-            {
-                const std::string local_image = fs::build_filename(_local_dir, img_path);
-                if (fs::is_regular_file(local_image)) {
-                    CtPixbufPtr pixbuf = CtPixbuf::create_from_file(local_image);
-                    if (pixbuf) {
-                        insert_image(pixbuf);
-                        image_good = true;
-                    }
-                }
-            }
-        }
-        catch (const CtError& ex) {
-            ctlog::warn("failed to load image from disk '{}': {}", img_path, ex.what().raw());
-        }
-        catch (const std::exception& ex) {
-            ctlog::warn("failed to load image from disk '{}': {}", img_path, ex.what());
+    if (not image_good and not _local_dir.empty()) {
+        // Only allow strictly descending relative paths within _local_dir:
+        // - No URI schemes or drive letters (no ':')
+        // - No absolute paths or UNC paths (cannot start with '/' or '\\')
+        // - No directory traversal (cannot contain '..')
+        // - No home dir shorthand (cannot start with '~')
+        if (img_path.find(':') == std::string::npos and
+            img_path.find("..") == std::string::npos and
+            not img_path.empty() and
+            img_path.front() != '/' and
+            img_path.front() != '\\' and
+            img_path.front() != '~')
+        {
+            const std::string local_image = fs::build_filename(_local_dir, img_path);
+            if (fs::is_regular_file(local_image)) image_good = insert_image(CtPixbuf::create_from_file(local_image));
         }
     }
 
     // 4. fallback to clipboard pixbuf (e.g. image from auth-protected URL)
-    if (!image_good && _fallbackPixbuf) {
-        try {
-            insert_image(_fallbackPixbuf);
-            image_good = true;
-            _fallbackPixbuf.reset();
-        } catch (...) { }
+    if (not image_good and _fallbackPixbuf) {
+        image_good = insert_image(_fallbackPixbuf);
+        _fallbackPixbuf.reset();
     }
 
     if (image_good) {
@@ -765,8 +666,7 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
         ctlog::error("Failed to load image {}", img_path);
     }
 
-    if (_status_bar)
-        _status_bar->update_status("");
+    if (_f_status) _f_status("");
 }
 
 void CtHtml2Xml::_insert_table()
@@ -891,28 +791,8 @@ void CtHtml2Xml::_insert_table()
         }
         if (p_header) write_row(*p_header);
     } else {
-        const bool is_light = table_matrix.size() > 0 and table_matrix.size() * table_matrix.front().size() > static_cast<unsigned>(_pCtConfig->tableCellsGoLight);
-        CtXmlHelper::table_to_xml(_slot_root, table_matrix, _char_offset, CtConst::TAG_PROP_VAL_LEFT, _pCtConfig->tableColWidthDefault, "", is_light);
+        CtXmlHelper::table_to_xml(_slot_root, table_matrix, _char_offset, CtConst::TAG_PROP_VAL_LEFT, _pCtConfig->tableColWidthDefault, "");
     }
-
-    _char_offset += 1;
-}
-
-void CtHtml2Xml::_insert_codebox()
-{
-    _rich_text_save_pending();
-
-    // todo: fix this copy-paste from codebox.cc
-    CtXmlElement* p_codebox_node = _slot_root->add_child("codebox");
-    p_codebox_node->set_attribute("char_offset", std::to_string(_char_offset));
-    p_codebox_node->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
-    p_codebox_node->set_attribute("frame_width", std::to_string(300));
-    p_codebox_node->set_attribute("frame_height", std::to_string(150));
-    p_codebox_node->set_attribute("width_in_pixels", std::to_string(true));
-    p_codebox_node->set_attribute("syntax_highlighting", CtConst::PLAIN_TEXT_ID);
-    p_codebox_node->set_attribute("highlight_brackets", std::to_string(false));
-    p_codebox_node->set_attribute("show_line_numbers", std::to_string(false));
-    p_codebox_node->add_child_text(str::trim(_table.back().back().plain_text()));
 
     _char_offset += 1;
 }
@@ -959,71 +839,9 @@ void CtHtml2Xml::_rich_text_save_pending()
 #if defined(DEBUG_HTML_PARSING)
         ctlog::debug("set_child_text('{}')", _slot_text.c_str());
 #endif /*DEBUG_HTML_PARSING*/
-        _char_offset += _slot_text.size();
+        _char_offset += static_cast<int>(CtString{_slot_text}.toUcs4().size()); // characters, as in the files
     }
 
     _slot_text.clear();
     _slot_style_id = -1;
 }
-
-
-void CtRedNotebookParser::feed(const CtString& in)
-{
-    _feed_str(in);
-}
-
-void CtRedNotebookParser::_feed_str(const std::string& in)
-{
-    auto pages = split_rednotebook_html_nodes(in);
-    pages.erase(pages.cbegin(), pages.cbegin() + 1);
-
-    for (const auto& page : pages) {
-        auto name = match_rednotebook_title_h1(page);
-        _add_node(name ? std::move(*name) : "?", page);
-    }
-}
-
-
-void CtRedNotebookParser::_add_node(std::string&& name, const std::string& contents)
-{
-    node new_node{
-        std::move(name), html_to_xml_doc(contents, _ct_config)
-    };
-
-    _nodes.emplace_back(std::move(new_node));
-}
-
-void CtNoteCaseHTMLParser::feed(const CtString& input)
-{
-    _feed_str(input);
-}
-
-void CtNoteCaseHTMLParser::_feed_str(const std::string& str) {
-    auto split_nodes = _split_notecase_html_nodes(str);
-    std::vector<node> new_nodes = _generate_notecase_nodes(std::make_move_iterator(split_nodes.begin()),
-                                                        std::make_move_iterator(split_nodes.end()), _ct_config);
-    _nodes.insert(_nodes.cend(), std::make_move_iterator(new_nodes.cbegin()), std::make_move_iterator(new_nodes.cend()));
-}
-
-std::vector<CtNoteCaseHTMLParser::notecase_split_output> CtNoteCaseHTMLParser::_split_notecase_html_nodes(const std::string& input)
-{
-    /*
-     * Each "note" is seperated by a DT with font weight as bold and then a link tag with a 22 length string
-     * (I assume the string is some sort of hash since it is just a jumble of characters, I guess it is used
-     * as anchor points for links). Links are not handled because they require a pro version.
-     */
-    static const auto reg = Glib::Regex::create("<DT style=\"font-weight: bold;\"><A name=\"[a-z|A-Z|0-9]{22}\"></A>([\\S\\s]*?)</DT>");
-    std::vector<CtString> split_u = reg->split(CtString{input});
-    std::vector<std::string> split_strs;
-    split_strs.reserve(split_u.size());
-    for (const auto& part : split_u) {
-        split_strs.emplace_back(part.raw());
-    }
-    return _handle_notecase_split_strings(split_strs.cbegin() + 1, split_strs.cend());
-}
-
-CtNoteCaseHTMLParser::node CtNoteCaseHTMLParser::_generate_notecase_node(const notecase_split_output& split_node, CtConfig* config) {
-    CtNoteCaseHTMLParser::node nout{split_node.note_name, html_to_xml_doc(split_node.note_contents, config)};
-    return nout;
-}
-

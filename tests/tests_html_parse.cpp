@@ -25,8 +25,6 @@
 #include "ct_config.h"
 #include "ct_const.h"
 #include "tests_common.h"
-#include <gdkmm/wrap_init.h>
-#include <gdkmm/pixbuf.h>
 
 namespace {
 
@@ -79,12 +77,10 @@ std::vector<const CtXmlElement*> find_encoded_png_elements(const CtXmlDocument& 
 
 TEST(HtmlParseGroup, FallbackPixbufUsedWhenDownloadFails)
 {
-    Glib::init();
-    Gdk::wrap_init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(4, 4);
     fallback->fill(0xff0000ff);
     parser.set_fallback_pixbuf(fallback);
 
@@ -100,20 +96,17 @@ TEST(HtmlParseGroup, FallbackPixbufUsedWhenDownloadFails)
 
 TEST(HtmlParseGroup, FallbackPixbufNotUsedWhenBase64Succeeds)
 {
-    Glib::init();
-    Gdk::wrap_init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(4, 4);
     fallback->fill(0x00ff00ff);
     parser.set_fallback_pixbuf(fallback);
 
     // 1x1 red PNG as base64
     const char* b64_png =
         "data:image/png;base64,"
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4"
-        "2mP8z8BQDwADhQGAWjR9awAAAABJRU5ErkJggg==";
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
     std::string html = std::string("<html><body><img src=\"") + b64_png + "\"/></body></html>";
     parser.feed(html);
 
@@ -126,12 +119,10 @@ TEST(HtmlParseGroup, FallbackPixbufNotUsedWhenBase64Succeeds)
 
 TEST(HtmlParseGroup, FallbackPixbufConsumedAfterFirstUse)
 {
-    Glib::init();
-    Gdk::wrap_init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
-    auto fallback = CtPixbuf::create(Gdk::COLORSPACE_RGB, false, 8, 4, 4);
+    auto fallback = CtPixbuf::create(4, 4);
     fallback->fill(0x0000ffff);
     parser.set_fallback_pixbuf(fallback);
 
@@ -147,7 +138,6 @@ TEST(HtmlParseGroup, FallbackPixbufConsumedAfterFirstUse)
 
 TEST(HtmlParseGroup, PlainTableNoRichFormatting)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -164,7 +154,6 @@ TEST(HtmlParseGroup, PlainTableNoRichFormatting)
 
 TEST(HtmlParseGroup, ThAppliesBoldFormatting)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -191,7 +180,6 @@ TEST(HtmlParseGroup, ThAppliesBoldFormatting)
 
 TEST(HtmlParseGroup, ColspanExpandsCells)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -216,7 +204,6 @@ TEST(HtmlParseGroup, ColspanExpandsCells)
 
 TEST(HtmlParseGroup, CellBackgroundColors)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -235,7 +222,6 @@ TEST(HtmlParseGroup, CellBackgroundColors)
 
 TEST(HtmlParseGroup, InlineBoldInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -270,7 +256,6 @@ TEST(HtmlParseGroup, InlineBoldInCell)
 
 TEST(HtmlParseGroup, InlineItalicInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -294,7 +279,6 @@ TEST(HtmlParseGroup, InlineItalicInCell)
 
 TEST(HtmlParseGroup, InlineCodeInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -318,7 +302,6 @@ TEST(HtmlParseGroup, InlineCodeInCell)
 
 TEST(HtmlParseGroup, InlineStrikethroughInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -342,7 +325,6 @@ TEST(HtmlParseGroup, InlineStrikethroughInCell)
 
 TEST(HtmlParseGroup, SpanColorInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -370,7 +352,6 @@ TEST(HtmlParseGroup, SpanColorInCell)
 
 TEST(HtmlParseGroup, LightForegroundColorFiltered)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -401,7 +382,6 @@ TEST(HtmlParseGroup, LightForegroundColorFiltered)
 
 TEST(HtmlParseGroup, CaptionSerializedBeforeTable)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -422,7 +402,6 @@ TEST(HtmlParseGroup, CaptionSerializedBeforeTable)
 
 TEST(HtmlParseGroup, FontColorInCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -448,7 +427,6 @@ TEST(HtmlParseGroup, FontColorInCell)
 
 TEST(HtmlParseGroup, TrStyleInheritedByCells)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -465,7 +443,6 @@ TEST(HtmlParseGroup, TrStyleInheritedByCells)
 
 TEST(HtmlParseGroup, MultipleFormattingInOneCell)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -498,7 +475,6 @@ TEST(HtmlParseGroup, MultipleFormattingInOneCell)
 
 TEST(HtmlParseGroup, HeaderRowMovedToEnd)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -531,7 +507,6 @@ TEST(HtmlParseGroup, HeaderRowMovedToEnd)
 
 TEST(HtmlParseGroup, PlainTableWithoutFormatting)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -545,12 +520,11 @@ TEST(HtmlParseGroup, PlainTableWithoutFormatting)
     ASSERT_NE(nullptr, table);
     // Plain table uses different XML structure (no is_rich attribute)
     std::string is_rich = table->get_attribute_value("is_rich");
-    ASSERT_TRUE(is_rich.empty() || is_rich == "0");
+    ASSERT_EQ("1", is_rich); // every table is a rich table
 }
 
 TEST(HtmlParseGroup, NbspReplacedWithSpace)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 
@@ -577,7 +551,6 @@ TEST(HtmlParseGroup, NbspReplacedWithSpace)
 
 TEST(HtmlParseGroup, BrInCellPreservesNewline)
 {
-    Glib::init();
     CtConfig* pCtConfig = CtConfig::GetCtConfig();
     CtHtml2Xml parser{pCtConfig};
 

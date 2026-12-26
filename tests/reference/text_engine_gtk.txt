@@ -1,0 +1,1312 @@
+text 0 chars 0 lines 1
+0 c0 l0,0 start end END fc-0 bc-0 fl-0 bl-0 fe-0 l0+0 ft-0 bt-0 fw-0 bw-0 tags on off
+text 1 chars 1 lines 1
+0 c97 l0,0 start ok fc-1 bc-0 fl-1 bl-0 fe-1 l0+0 ft+1 bt-0 fw+1 bw-0 tags[weight_heavy] on[weight_heavy] off
+1 c0 l0,1 end END fc-1 bc+0 fl-1 bl+0 fe-1 l0+0 ft-1 bt+0 fw-1 bw+0 tags on off[weight_heavy]
+text 2 chars 1 lines 2
+0 c10 l0,0 start end ok fc-1 bc-0 fl-1 bl-0 fe-1 l0+0 ft+1 bt-0 fw+1 bw-0 tags[weight_heavy] on[weight_heavy] off
+1 c0 l1,0 start end END fc-1 bc+0 fl-1 bl+0 fe-1 l0+1 ft-1 bt+0 fw-1 bw+0 tags on off[weight_heavy]
+text 3 chars 2 lines 3
+0 c10 l0,0 start end ok fc+1 bc-0 fl+1 bl-0 fe+1 l0+0 ft+1 bt-0 fw-2 bw-0 tags on off
+1 c10 l1,0 start end ok fc-2 bc+0 fl-2 bl+0 fe-2 l0+1 ft+2 bt-0 fw-2 bw-0 tags[style_italic] on[style_italic] off
+2 c0 l2,0 start end END fc-2 bc+1 fl-2 bl+1 fe-2 l0+2 ft-2 bt+1 fw-2 bw-0 tags on off[style_italic]
+text 4 chars 16 lines 1
+0 c110 l0,0 start ok fc+1 bc-0 fl-16 bl-0 fe-16 l0+0 ft+3 bt-0 fw+3 bw-0 tags on off
+1 c111 l0,1 ok fc+2 bc+0 fl-16 bl+0 fe-16 l0+0 ft+3 bt-0 fw+3 bw-0 tags on off
+2 c32 l0,2 ok fc+3 bc+1 fl-16 bl+0 fe-16 l0+0 ft+3 bt-0 fw+3 bw-0 tags on off
+3 c102 l0,3 ok fc+4 bc+2 fl-16 bl+0 fe-16 l0+0 ft+5 bt-0 fw+8 bw-0 tags[weight_heavy] on[weight_heavy] off
+4 c105 l0,4 ok fc+5 bc+3 fl-16 bl+0 fe-16 l0+0 ft+5 bt+3 fw+8 bw+3 tags[weight_heavy] on off
+5 c110 l0,5 ok fc+6 bc+4 fl-16 bl+0 fe-16 l0+0 ft+8 bt+3 fw+8 bw+3 tags[style_italic][weight_heavy] on[style_italic] off
+6 c97 l0,6 ok fc+7 bc+5 fl-16 bl+0 fe-16 l0+0 ft+8 bt+5 fw+8 bw+3 tags[style_italic][weight_heavy] on off
+7 c108 l0,7 ok fc+8 bc+6 fl-16 bl+0 fe-16 l0+0 ft+8 bt+5 fw+8 bw+3 tags[style_italic][weight_heavy] on off
+8 c32 l0,8 ok fc+9 bc+7 fl-16 bl+0 fe-16 l0+0 ft+12 bt+5 fw-16 bw+3 tags[style_italic] on off[weight_heavy]
+9 c110 l0,9 ok fc+10 bc+8 fl-16 bl+0 fe-16 l0+0 ft+12 bt+8 fw-16 bw+8 tags[style_italic] on off
+10 c101 l0,10 ok fc+11 bc+9 fl-16 bl+0 fe-16 l0+0 ft+12 bt+8 fw-16 bw+8 tags[style_italic] on off
+11 c119 l0,11 ok fc+12 bc+10 fl-16 bl+0 fe-16 l0+0 ft+12 bt+8 fw-16 bw+8 tags[style_italic] on off
+12 c108 l0,12 ok fc+13 bc+11 fl-16 bl+0 fe-16 l0+0 ft-16 bt+8 fw-16 bw+8 tags on off[style_italic]
+13 c105 l0,13 ok fc+14 bc+12 fl-16 bl+0 fe-16 l0+0 ft-16 bt+12 fw-16 bw+8 tags on off
+14 c110 l0,14 ok fc+15 bc+13 fl-16 bl+0 fe-16 l0+0 ft-16 bt+12 fw-16 bw+8 tags on off
+15 c101 l0,15 ok fc-16 bc+14 fl-16 bl+0 fe-16 l0+0 ft-16 bt+12 fw-16 bw+8 tags on off
+16 c0 l0,16 end END fc-16 bc+15 fl-16 bl+0 fe-16 l0+0 ft-16 bt+12 fw-16 bw+8 tags on off
+text 5 chars 20 lines 5
+0 c111 l0,0 start ok fc+1 bc-0 fl+4 bl-0 fe+3 l0+0 ft+2 bt-0 fw+7 bw-0 tags[weight_heavy] on[weight_heavy] off
+1 c110 l0,1 ok fc+2 bc+0 fl+4 bl+0 fe+3 l0+0 ft+2 bt+0 fw+7 bw+0 tags[weight_heavy] on off
+2 c101 l0,2 ok fc+3 bc+1 fl+4 bl+0 fe+3 l0+0 ft+7 bt+0 fw+7 bw+0 tags[style_italic][weight_heavy] on[style_italic] off
+3 c10 l0,3 end ok fc+4 bc+2 fl+4 bl+0 fe+13 l0+0 ft+7 bt+2 fw+7 bw+0 tags[style_italic][weight_heavy] on off
+4 c116 l1,0 start ok fc+5 bc+3 fl+14 bl+0 fe+13 l0+4 ft+7 bt+2 fw+7 bw+0 tags[style_italic][weight_heavy] on off
+5 c119 l1,1 ok fc+6 bc+4 fl+14 bl+0 fe+13 l0+4 ft+7 bt+2 fw+7 bw+0 tags[style_italic][weight_heavy] on off
+6 c111 l1,2 ok fc+7 bc+5 fl+14 bl+0 fe+13 l0+4 ft+7 bt+2 fw+7 bw+0 tags[style_italic][weight_heavy] on off
+7 c32 l1,3 ok fc+8 bc+6 fl+14 bl+0 fe+13 l0+4 ft+13 bt+2 fw-20 bw+0 tags[style_italic] on off[weight_heavy]
+8 c116 l1,4 ok fc+9 bc+7 fl+14 bl+0 fe+13 l0+4 ft+13 bt+7 fw-20 bw+7 tags[style_italic] on off
+9 c104 l1,5 ok fc+10 bc+8 fl+14 bl+0 fe+13 l0+4 ft+13 bt+7 fw-20 bw+7 tags[style_italic] on off
+10 c114 l1,6 ok fc+11 bc+9 fl+14 bl+0 fe+13 l0+4 ft+13 bt+7 fw-20 bw+7 tags[style_italic] on off
+11 c101 l1,7 ok fc+12 bc+10 fl+14 bl+0 fe+13 l0+4 ft+13 bt+7 fw-20 bw+7 tags[style_italic] on off
+12 c101 l1,8 ok fc+13 bc+11 fl+14 bl+0 fe+13 l0+4 ft+13 bt+7 fw-20 bw+7 tags[style_italic] on off
+13 c10 l1,9 end ok fc+14 bc+12 fl+14 bl+0 fe+14 l0+4 ft+15 bt+7 fw-20 bw+7 tags[foreground_#ff0000][style_italic] on[foreground_#ff0000] off
+14 c10 l2,0 start end ok fc+15 bc+13 fl+15 bl+4 fe+19 l0+14 ft+15 bt+13 fw-20 bw+7 tags[foreground_#ff0000][style_italic] on off
+15 c102 l3,0 start ok fc+16 bc+14 fl-20 bl+14 fe+19 l0+15 ft+16 bt+13 fw-20 bw+7 tags[style_italic] on off[foreground_#ff0000]
+16 c111 l3,1 ok fc+17 bc+15 fl-20 bl+14 fe+19 l0+15 ft-20 bt+15 fw-20 bw+7 tags on off[style_italic]
+17 c117 l3,2 ok fc+18 bc+16 fl-20 bl+14 fe+19 l0+15 ft-20 bt+16 fw-20 bw+7 tags on off
+18 c114 l3,3 ok fc+19 bc+17 fl-20 bl+14 fe+19 l0+15 ft-20 bt+16 fw-20 bw+7 tags on off
+19 c10 l3,4 end ok fc-20 bc+18 fl-20 bl+14 fe-20 l0+15 ft-20 bt+16 fw-20 bw+7 tags on off
+20 c0 l4,0 start end END fc-20 bc+19 fl-20 bl+15 fe-20 l0+20 ft-20 bt+16 fw-20 bw+7 tags on off
+text 6 chars 7 lines 3
+0 c97 l0,0 start ok fc+1 bc-0 fl+4 bl-0 fe+3 l0+0 ft+1 bt-0 fw+1 bw-0 tags on off
+1 c128512 l0,1 ok fc+2 bc+0 fl+4 bl+0 fe+3 l0+0 ft+2 bt-0 fw+2 bw-0 tags[weight_heavy] on[weight_heavy] off
+2 c98 l0,2 ok fc+3 bc+1 fl+4 bl+0 fe+3 l0+0 ft+4 bt+1 fw-7 bw+1 tags on off[weight_heavy]
+3 c10 l0,3 end ok fc+4 bc+2 fl+4 bl+0 fe+6 l0+0 ft+4 bt+2 fw-7 bw+2 tags on off
+4 c128512 l1,0 start ok fc+5 bc+3 fl-7 bl+0 fe+6 l0+4 ft+6 bt+2 fw-7 bw+2 tags[style_italic] on[style_italic] off
+5 c128512 l1,1 ok fc+6 bc+4 fl-7 bl+0 fe+6 l0+4 ft+6 bt+4 fw-7 bw+2 tags[style_italic] on off
+6 c10 l1,2 end ok fc-7 bc+5 fl-7 bl+0 fe-7 l0+4 ft-7 bt+4 fw-7 bw+2 tags on off[style_italic]
+7 c0 l2,0 start end END fc-7 bc+6 fl-7 bl+4 fe-7 l0+7 ft-7 bt+6 fw-7 bw+2 tags on off
+text 7 chars 14 lines 2
+0 c120 l0,0 start ok fc+1 bc-0 fl+13 bl-0 fe+12 l0+0 ft+1 bt-0 fw+1 bw-0 tags on off
+1 c128105 l0,1 ok fc+2 bc+0 fl+13 bl+0 fe+12 l0+0 ft+4 bt-0 fw+4 bw-0 tags[weight_heavy] on[weight_heavy] off
+2 c8205 l0,2 ok fc+3 bc+1 fl+13 bl+0 fe+12 l0+0 ft+4 bt+1 fw+4 bw+1 tags[weight_heavy] on off
+3 c128103 l0,3 ok fc+4 bc+2 fl+13 bl+0 fe+12 l0+0 ft+4 bt+1 fw+4 bw+1 tags[weight_heavy] on off
+4 c32 l0,4 ok fc+5 bc+3 fl+13 bl+0 fe+12 l0+0 ft-14 bt+1 fw-14 bw+1 tags on off[weight_heavy]
+5 c101 l0,5 ok fc+6 bc+4 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+6 c769 l0,6 ok fc+7 bc+5 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+7 c32 l0,7 ok fc+8 bc+6 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+8 c99 l0,8 ok fc+9 bc+7 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+9 c97 l0,9 ok fc+10 bc+8 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+10 c102 l0,10 ok fc+11 bc+9 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+11 c233 l0,11 ok fc+12 bc+10 fl+13 bl+0 fe+12 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+12 c10 l0,12 end ok fc+13 bc+11 fl+13 bl+0 fe-14 l0+0 ft-14 bt+4 fw-14 bw+4 tags on off
+13 c121 l1,0 start ok fc-14 bc+12 fl-14 bl+0 fe-14 l0+13 ft-14 bt+4 fw-14 bw+4 tags on off
+14 c0 l1,1 end END fc-14 bc+13 fl-14 bl+0 fe-14 l0+13 ft-14 bt+4 fw-14 bw+4 tags on off
+text 8 chars 15 lines 3
+0 c1513 l0,0 start ok fc+1 bc-0 fl+9 bl-0 fe+8 l0+0 ft+2 bt-0 fw+2 bw-0 tags on off
+1 c1500 l0,1 ok fc+2 bc+0 fl+9 bl+0 fe+8 l0+0 ft+2 bt-0 fw+2 bw-0 tags on off
+2 c1493 l0,2 ok fc+3 bc+1 fl+9 bl+0 fe+8 l0+0 ft+6 bt-0 fw+6 bw-0 tags[weight_heavy] on[weight_heavy] off
+3 c1501 l0,3 ok fc+4 bc+2 fl+9 bl+0 fe+8 l0+0 ft+6 bt+2 fw+6 bw+2 tags[weight_heavy] on off
+4 c32 l0,4 ok fc+5 bc+3 fl+9 bl+0 fe+8 l0+0 ft+6 bt+2 fw+6 bw+2 tags[weight_heavy] on off
+5 c97 l0,5 ok fc+6 bc+4 fl+9 bl+0 fe+8 l0+0 ft+6 bt+2 fw+6 bw+2 tags[weight_heavy] on off
+6 c98 l0,6 ok fc+7 bc+5 fl+9 bl+0 fe+8 l0+0 ft-15 bt+2 fw-15 bw+2 tags on off[weight_heavy]
+7 c99 l0,7 ok fc+8 bc+6 fl+9 bl+0 fe+8 l0+0 ft-15 bt+6 fw-15 bw+6 tags on off
+8 c10 l0,8 end ok fc+9 bc+7 fl+9 bl+0 fe+14 l0+0 ft-15 bt+6 fw-15 bw+6 tags on off
+9 c1605 l1,0 start ok fc+10 bc+8 fl-15 bl+0 fe+14 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+10 c1585 l1,1 ok fc+11 bc+9 fl-15 bl+0 fe+14 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+11 c1581 l1,2 ok fc+12 bc+10 fl-15 bl+0 fe+14 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+12 c1576 l1,3 ok fc+13 bc+11 fl-15 bl+0 fe+14 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+13 c1575 l1,4 ok fc+14 bc+12 fl-15 bl+0 fe+14 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+14 c10 l1,5 end ok fc-15 bc+13 fl-15 bl+0 fe-15 l0+9 ft-15 bt+6 fw-15 bw+6 tags on off
+15 c0 l2,0 start end END fc-15 bc+14 fl-15 bl+9 fe-15 l0+15 ft-15 bt+6 fw-15 bw+6 tags on off
+text 9 chars 10 lines 3
+0 c65532 l0,0 start ok fc+1 bc-0 fl+6 bl-0 fe+5 l0+0 ft+1 bt-0 fw+1 bw-0 tags on off object
+1 c97 l0,1 ok fc+2 bc+0 fl+6 bl+0 fe+5 l0+0 ft+4 bt-0 fw+5 bw-0 tags[weight_heavy] on[weight_heavy] off
+2 c98 l0,2 ok fc+3 bc+1 fl+6 bl+0 fe+5 l0+0 ft+4 bt+1 fw+5 bw+1 tags[weight_heavy] on off
+3 c65532 l0,3 ok fc+4 bc+2 fl+6 bl+0 fe+5 l0+0 ft+4 bt+1 fw+5 bw+1 tags[weight_heavy] on off object
+4 c65532 l0,4 ok fc+5 bc+3 fl+6 bl+0 fe+5 l0+0 ft+5 bt+1 fw+5 bw+1 tags[style_italic][weight_heavy] on[style_italic] off object
+5 c10 l0,5 end ok fc+6 bc+4 fl+6 bl+0 fe+8 l0+0 ft+9 bt+4 fw-10 bw+1 tags[style_italic] on off[weight_heavy]
+6 c99 l1,0 start ok fc+7 bc+5 fl+9 bl+0 fe+8 l0+6 ft+9 bt+5 fw-10 bw+5 tags[style_italic] on off
+7 c100 l1,1 ok fc+8 bc+6 fl+9 bl+0 fe+8 l0+6 ft+9 bt+5 fw-10 bw+5 tags[style_italic] on off
+8 c10 l1,2 end ok fc+9 bc+7 fl+9 bl+0 fe-10 l0+6 ft+9 bt+5 fw-10 bw+5 tags[style_italic] on off
+9 c65532 l2,0 start ok fc-10 bc+8 fl-10 bl+6 fe-10 l0+9 ft-10 bt+5 fw-10 bw+5 tags on off[style_italic] object
+10 c0 l2,1 end END fc-10 bc+9 fl-10 bl+6 fe-10 l0+9 ft-10 bt+9 fw-10 bw+5 tags on off
+text 10 chars 4 lines 1
+0 c101 l0,0 start ok fc+1 bc-0 fl-4 bl-0 fe-4 l0+0 ft+2 bt-0 fw+2 bw-0 tags on off
+1 c110 l0,1 ok fc+2 bc+0 fl-4 bl+0 fe-4 l0+0 ft+2 bt-0 fw+2 bw-0 tags on off
+2 c100 l0,2 ok fc+3 bc+1 fl-4 bl+0 fe-4 l0+0 ft+4 bt-0 fw+4 bw-0 tags[weight_heavy] on[weight_heavy] off
+3 c65532 l0,3 ok fc-4 bc+2 fl-4 bl+0 fe-4 l0+0 ft+4 bt+2 fw+4 bw+2 tags[weight_heavy] on off object
+4 c0 l0,4 end END fc-4 bc+3 fl-4 bl+0 fe-4 l0+0 ft-4 bt+2 fw-4 bw+2 tags on off[weight_heavy]
+0 2166136261 
+1 2166136261 
+2 2973864108 
+3 2728546936 
+4 2728546936 
+5 3465832032 
+6 3166420987 
+7 3981887043 
+8 1989228057 
+9 2935131112 
+10 2565635428 
+11 1992019212 
+12 1329311046 
+13 1898437558 
+14 1563423953 
+15 397628444 
+16 34036321 
+17 873886482 
+18 2825515245 
+19 2825515245 
+20 713022090 
+21 125863365 
+22 684288685 
+23 2056313225 
+24 2517363086 
+25 3749053934 
+26 2671031584 
+27 2671031584 
+28 2671031584 
+29 2781124653 
+30 3081588734 
+31 620578958 
+32 4051494967 
+33 2010506768 
+34 1666774376 
+35 646313196 
+36 1667964825 
+37 1840491621 
+38 2302402284 
+39 87784100 
+40 1591504325 
+41 28522253 
+42 2818598642 
+43 3157906943 
+44 2354056058 
+45 1955674846 
+46 1955674846 
+47 1955674846 
+48 642490534 
+49 2113774141 
+50 2060088772 word wo{[style_italic]}😀{}rd	ש😀{[weight_heavy]}a{[justification_center][weight_heavy]}3{[weight_heavy]}bcbc{[link_webs http://a.b][weight_heavy]}x	a{[family_monospace][link_webs http://a.b][weight_heavy]}\nword w<O>ord\nbc{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}😀{[family_monospace][link_webs http://a.b][weight_heavy]}\n\n{[family_monospace][foreground_#ff0000][link_webs http://a.b][weight_heavy]}x{[family_monospace][foreground_#ff0000][link_webs http://a.b]}\n\n\nyy{[foreground_#ff0000]}😀😀.{[family_monospace][foreground_#ff0000]}é{[family_monospace]} 3. <O>{[family_monospace][link_webs http://a.b]}\n{[family_monospace][link_webs http://a.b][scale_h1]}<O>{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1]}\n{[family_monospace][link_webs http://a.b]}\n😀\n{}\n\nש
+51 3354381303 
+52 3586603629 
+53 1054051279 
+54 1054051279 
+55 3166363069 
+56 4116707888 
+57 1510057032 
+58 3741131291 
+59 2651648657 
+60 3489249829 
+61 3408761027 
+62 2576131118 
+63 2364053839 
+64 3197009171 
+65 3197009171 
+66 2551888427 
+67 2551888427 
+68 1351604824 
+69 425037413 
+70 22490055 
+71 3374803493 
+72 971270377 
+73 1010990074 
+74 1010990074 
+75 3847120322 
+76 2038461833 
+77 3979394176 
+78 3254755337 
+79 3071424626 
+80 3071424626 
+81 459375678 
+82 3486957969 
+83 4171773726 
+84 2650969915 
+85 296414585 
+86 2511907318 
+87 2377525033 
+88 2377525033 
+89 3371558832 
+90 3323183133 
+91 1492888846 
+92 1492888846 
+93 2957067873 
+94 1161952630 
+95 965155022 
+96 965155022 
+97 71713250 
+98 1096759165 
+99 3408898692 
+100 3408898692 woo<O>{[style_italic]}😀{}ש😀r{[weight_heavy]}x\ny{}d	 ש😀{[weight_heavy]}a{[justification_center][weight_heavy]}3{[weight_heavy]}bcbcbcbc{[link_webs http://a.b][weight_heavy]}x{[link_webs http://a.b][scale_h1][weight_heavy]}x\n{[link_webs http://a.b][weight_heavy]}y	a{[family_monospace][link_webs http://a.b][weight_heavy]}\na{[family_monospace][foreground_#ff0000][link_webs http://a.b][weight_heavy]}worw{[family_monospace][foreground_#ff0000][weight_heavy]}d3bc. 	 w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][weight_heavy]}<O>o{[family_monospace][justification_center][link_webs http://a.b][weight_heavy]}r{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}d\nb	c😀3{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}. \n\n{[link_webs http://a.b][weight_heavy]} {[foreground_#ff0000][link_webs http://a.b][weight_heavy]}x{[foreground_#ff0000][link_webs http://a.b]}é\n{[foreground_#ff0000][scale_h1][style_italic]}b<O>{[family_monospace][foreground_#ff0000][scale_h1]}y{[foreground_#ff0000][scale_h1]}.{[foreground_#ff0000]}é{[family_monospace][foreground_#ff0000]}é{[family_monospace]}3. é
+101 3318840553 
+102 1761786649 
+103 3977946028 
+104 291197650 
+105 3521758539 
+106 1007057324 
+107 2955088432 
+108 3827191930 
+109 1447495219 
+110 2715273360 
+111 2247036611 
+112 100617946 
+113 421662495 
+114 3739974504 
+115 1487497328 
+116 1752299896 
+117 243653255 
+118 3989281624 
+119 3989281624 
+120 1950713141 
+121 1950713141 
+122 2384566997 
+123 4228187424 
+124 4228187424 
+125 2664046475 
+126 3274798460 
+127 1558473529 
+128 2890899924 
+129 681707396 
+130 681707396 
+131 994810917 
+132 3951421237 
+133 3858769869 
+134 1396521863 
+135 719401403 
+136 3239808835 
+137 3629571721 
+138 3629571721 
+139 3586184188 
+140 1897005960 
+141 3992697312 
+142 3631265937 
+143 214847885 
+144 1148744896 
+145 817332715 
+146 2137459920 
+147 1357821715 
+148 3401721795 
+149 522846096 
+150 2465588667 woo<O>{[scale_h1][style_italic]}😀{[scale_h1]}ש<O>😀r<O>{[scale_h1][weight_heavy]}x{[family_monospace][scale_h1][weight_heavy]}word w{[family_monospace][justification_center][scale_h1][weight_heavy]}ord\n{[family_monospace][justification_center][weight_heavy]}y{[justification_center]}d	{[justification_center][style_italic]}	{[justification_center]} ש\n{}\nש<O>ש😀{[weight_heavy]}a{[justification_center][weight_heavy]}3{[weight_heavy]}bx\n{[family_monospace][weight_heavy]}3. {[weight_heavy]}ycword {[link_webs http://a.b][weight_heavy]}wordcbéc<O>{[family_monospace][foreground_#ff0000][link_webs http://a.b][weight_heavy]}orw{[family_monospace][foreground_#ff0000][weight_heavy]}d3éb<O>c. é	 w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][weight_heavy]}<O>oé\nr{[family_monospace][justification_center][link_webs http://a.b][weight_heavy]}ש{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}d\nb	ca😀word word3{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}bc. \n\n{[link_webs http://a.b][weight_heavy]}bc {[foreground_#ff0000][link_webs http://a.b][weight_heavy]}xé\n{[foreground_#ff0000][scale_h1][style_italic]}b<O>ébc<O>{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}😀.{[foreground_#ff0000][link_webs http://a.b][style_italic]}<O><O>{[foreground_#ff0000][style_italic]}é{[family_monospace][foreground_#ff0000][style_italic]}é{[family_monospace][justification_center]}3	.שword wbcord{[family_monospace]}	 é
+151 1094009309 
+152 3168999203 
+153 2051949274 
+154 1034930866 
+155 1301945301 
+156 2290454604 
+157 2820384380 
+158 2820384380 
+159 2195205242 
+160 1627142746 
+161 3334226038 
+162 410866277 
+163 1026991312 
+164 1651427760 
+165 3993435288 
+166 1203346651 
+167 3007513799 
+168 3007513799 
+169 3282156869 
+170 969285314 
+171 1979868670 
+172 261066697 
+173 3805964803 
+174 1381592992 
+175 3741415483 
+176 2417286781 
+177 348860236 
+178 348860236 
+179 238715029 
+180 3024986640 
+181 1476420000 
+182 1171512344 
+183 1171512344 
+184 1697342544 
+185 681296767 
+186 957754878 
+187 1031187860 
+188 294282467 
+189 1051269275 
+190 1051269275 
+191 1422105163 
+192 59865564 
+193 929284789 
+194 253778874 
+195 2395746292 
+196 1250926878 
+197 2264175767 
+198 2025795645 
+199 1314403239 
+200 3995318374 woo<O>{[style_italic]}😀{}ש<O>{[scale_h1]}😀{[foreground_#ff0000][scale_h1]}\n\n{[scale_h1]}r<O>bc{[scale_h1][weight_heavy]}x{[family_monospace][scale_h1][weight_heavy]}word w{[family_monospace][justification_center][scale_h1][style_italic][weight_heavy]}obcr{[family_monospace][justification_center][scale_h1][weight_heavy]}d\n{[family_monospace][justification_center][weight_heavy]}\n\ny{[justification_center][weight_heavy]}😀d	{[justification_center][style_italic][weight_heavy]}	{[justification_center][weight_heavy]} {[justification_center]}ש\n\nword word{[justification_center][weight_heavy]}x\ny{[justification_center]}ש<O>\n{}ש{[foreground_#ff0000]}😀{[foreground_#ff0000][weight_heavy]}a{[foreground_#ff0000][justification_center][weight_heavy]}3{[weight_heavy]}b😀{[family_monospace][weight_heavy]}bc{[weight_heavy]}x\n<O>{[family_monospace][weight_heavy]}3. {[weight_heavy]}yc{[link_webs http://a.b][weight_heavy]}wo{[style_italic][weight_heavy]}\n{[weight_heavy]}r<O>{[foreground_#ff0000][justification_center][weight_heavy]}😀{[foreground_#ff0000][weight_heavy]}d w{[weight_heavy]}ordcbéc<O>{[family_monospace][foreground_#ff0000][weight_heavy]}o{[family_monospace][foreground_#ff0000][link_webs http://a.b][weight_heavy]}r\nw{[family_monospace][foreground_#ff0000][weight_heavy]}d3éb<O>שcword word3.x\ny .y	 w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][style_italic][weight_heavy]}<O>oé\nr{[family_monospace][justification_center][link_webs http://a.b][style_italic][weight_heavy]}ש{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}b\n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}x\ny\n	ca{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}d word3b{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}c. \n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}\n{[link_webs http://a.b][weight_heavy]}b{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}é\n{[foreground_#ff0000][scale_h1][style_italic]}b\n\n\n\n<O>ébc<O>{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}😀.<O><O>{[foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][justification_center][scale_h1]}3{[family_monospace][justification_center]}	.<O>שword {[family_monospace][justification_center][weight_heavy]}wbco\nrd{[family_monospace][weight_heavy]}	 é
+201 3169009317 
+202 2736656424 
+203 1806895442 
+204 3936428226 
+205 1894394271 
+206 2091088499 
+207 721800050 
+208 1636709596 
+209 981936853 
+210 181251698 
+211 181251698 
+212 2624478460 
+213 2933582723 
+214 2173610058 
+215 715928660 
+216 715928660 
+217 141561705 
+218 2038039713 
+219 1730798382 
+220 1113662117 
+221 497010146 
+222 657689477 
+223 1176734890 
+224 327214034 
+225 4229030789 
+226 3432478396 
+227 287188541 
+228 865127333 
+229 3669294276 
+230 1707202527 
+231 2386883010 
+232 3537890015 
+233 3641794314 
+234 4291416191 
+235 3533403703 
+236 639827517 
+237 1443695181 
+238 1443695181 
+239 704182307 
+240 704182307 
+241 2171325495 
+242 1275216111 
+243 689442635 
+244 4263216087 
+245 2909580298 
+246 582160913 
+247 1333914237 
+248 471667205 
+249 2324482602 
+250 2331096713 woo<O>{[justification_center][style_italic]}😀{[justification_center]}שword word<O>{[justification_center][scale_h1]}😀{[foreground_#ff0000][justification_center][scale_h1]}\n\n{[justification_center][scale_h1]}r<O>b{[scale_h1]}3. c{[scale_h1][weight_heavy]}x{[family_monospace][scale_h1][weight_heavy]}word w{[family_monospace][justification_center][scale_h1][style_italic][weight_heavy]}o3. bcr{[family_monospace][justification_center][scale_h1][weight_heavy]}d\n{[family_monospace][justification_center][weight_heavy]}\n\ny{[justification_center]}d word{[justification_center][weight_heavy]}xword	{[family_monospace][justification_center][weight_heavy]}  w{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}or\n\nd\n{[foreground_#ff0000][justification_center][weight_heavy]}y{[foreground_#ff0000][justification_center]}ש<O>\n{[justification_center]}ש{[foreground_#ff0000][justification_center]}😀{[foreground_#ff0000][justification_center][weight_heavy]}a3{[justification_center][weight_heavy]}b😀{[family_monospace][justification_center][weight_heavy]}bc{[weight_heavy]}x\n<O>{[link_webs http://a.b][weight_heavy]}wo{[foreground_#ff0000][style_italic][weight_heavy]}\n{[foreground_#ff0000][weight_heavy]}r<O>a{[foreground_#ff0000][justification_center][weight_heavy]}😀{[foreground_#ff0000][weight_heavy]}da w{[weight_heavy]}ordéc{[style_italic][weight_heavy]}béc<O>{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}o{[family_monospace][foreground_#ff0000][link_webs http://a.b][style_italic][weight_heavy]}r\nw{[family_monospace][foreground_#ff0000][weight_heavy]}d3éb<O>שcword 	wxé\nyord3.<O>x\ny{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]} .word {[family_monospace][foreground_#ff0000][scale_h1][style_italic][weight_heavy]} {[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}word<O>y{[family_monospace][foreground_#ff0000][weight_heavy]}	 w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][style_italic][weight_heavy]}<O>x\nyoébc\nr{[family_monospace][justification_center][link_webs http://a.b][style_italic][weight_heavy]}שé{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}bש\n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}x\ny\n	ca{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}d word3b{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}c.😀 \n{[family_monospace][justification_center][scale_h1][weight_heavy]}\n{[weight_heavy]}b{[foreground_#ff0000][weight_heavy]}é\n{[foreground_#ff0000][scale_h1][style_italic]}b\na\n\n\n<O>é<O>bשc3. x\ny<O>{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}😀.<O><O>{[foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][justification_center][scale_h1]}3{[family_monospace][justification_center]}	.<O>ש{[family_monospace][justification_center][weight_heavy]}o\nword word<O>rd<O>	 é
+251 3518451807 
+252 1986482592 
+253 2115038573 
+254 2115038573 
+255 4256253035 
+256 3839341943 
+257 3839341943 
+258 3839341943 
+259 3140066926 
+260 1422079582 
+261 2610309367 
+262 2610309367 
+263 3664254710 
+264 4207377153 
+265 4115750394 
+266 2584285884 
+267 2568559093 
+268 1667415518 
+269 3014918486 
+270 3014918486 
+271 874155866 
+272 2094648608 
+273 3639905759 
+274 1856251947 
+275 3324290145 
+276 3232680519 
+277 4273603308 
+278 4273603308 
+279 3734463852 
+280 3734463852 
+281 401628625 
+282 1928086870 
+283 1647071730 
+284 690071203 
+285 182808290 
+286 2701599722 
+287 3737641674 
+288 2318263831 
+289 2318263831 
+290 2318263831 
+291 3418664907 
+292 1009410419 
+293 4023120107 
+294 209993925 
+295 209993925 
+296 3189955222 
+297 3911398679 
+298 2529743203 
+299 738305359 
+300 3828621673 woo<O>{[justification_center][style_italic]}😀{[justification_center]}שword wx😀\nyשord<O>{[justification_center][scale_h1]}😀{[foreground_#ff0000][justification_center][scale_h1]}\n{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}😀{[foreground_#ff0000][justification_center][scale_h1]}\n{[justification_center][scale_h1]}r<O>b{[scale_h1]}3. c{[scale_h1][weight_heavy]}x{[family_monospace][scale_h1][weight_heavy]}w\n\no{[family_monospace][justification_center][scale_h1][weight_heavy]}r{[family_monospace][scale_h1][weight_heavy]}d w{[family_monospace][justification_center][scale_h1][style_italic][weight_heavy]}o3{[family_monospace][scale_h1][style_italic][weight_heavy]}. b{[family_monospace][scale_h1][weight_heavy]}word word{[family_monospace][justification_center][scale_h1][weight_heavy]}cbcrd\n{[family_monospace][justification_center][weight_heavy]}\n\ny{[justification_center]}d word{[justification_center][weight_heavy]}xwor{[foreground_#ff0000][justification_center][weight_heavy]}dש	{[justification_center][weight_heavy]}ש{[family_monospace][justification_center][weight_heavy]}  w{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}or\n\nd\n{[foreground_#ff0000][justification_center][weight_heavy]}y{[foreground_#ff0000][justification_center]}ש<O>\n{[justification_center]}ש{[foreground_#ff0000][justification_center]}😀{[foreground_#ff0000][justification_center][weight_heavy]}a3{[justification_center][weight_heavy]}b😀{[family_monospace][justification_center][weight_heavy]}bc{[weight_heavy]}x\n<O>{[link_webs http://a.b][weight_heavy]}wo{[foreground_#ff0000][style_italic][weight_heavy]}\n{[foreground_#ff0000][weight_heavy]}ér<O>a<O>{[foreground_#ff0000][justification_center][weight_heavy]}😀{[foreground_#ff0000][weight_heavy]}da w{[weight_heavy]}ord{[style_italic][weight_heavy]}éc<O>{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}o{[family_monospace][foreground_#ff0000][link_webs http://a.b][style_italic][weight_heavy]}r\nw{[family_monospace][foreground_#ff0000][weight_heavy]}d3<O>éb<O>שcword{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}\n{[family_monospace][foreground_#ff0000][weight_heavy]} 	wx\né\nyord3.<O>x\ny{[foreground_#ff0000][style_italic][weight_heavy]} .éword {[foreground_#ff0000][scale_h1][style_italic][weight_heavy]} {[foreground_#ff0000][style_italic][weight_heavy]}wo{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}rd<O><O>y{[family_monospace][foreground_#ff0000][weight_heavy]}	 w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][style_italic][weight_heavy]}<O>x\ny😀oébc\nr{[family_monospace][justification_center][link_webs http://a.b][style_italic][weight_heavy]}שé{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}bש\n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}x\ny\nbc	ca{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}😀d word3{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}b\na{[foreground_#ff0000][scale_h1][style_italic]}<O>\n{[foreground_#ff0000][scale_h1]}\n\n<O>é{[foreground_#ff0000][scale_h1][style_italic]}<O>bשc\n\n3. x\n{[foreground_#ff0000][scale_h1]}y<O>{[family_monospace][foreground_#ff0000][scale_h1]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1]}😀{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}.wwo\n\nrd wordord word<O><O>{[foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}é{[family_monospace][justification_center][scale_h1]}3{[family_monospace][justification_center]}	.<O>ש{[family_monospace][justification_center][weight_heavy]}oשd<O>x\nyrd<O>	
+301 3270042952 
+302 2341864267 
+303 2557070562 
+304 932906576 
+305 1591242730 
+306 313143704 
+307 4254939051 
+308 3915565658 
+309 2397662359 
+310 571980343 
+311 3011612644 
+312 3011612644 
+313 1655485666 
+314 2867434363 
+315 3118598434 
+316 38433473 
+317 188662827 
+318 188662827 
+319 3092110992 
+320 3930156129 
+321 1437234423 
+322 1447685968 
+323 1447685968 
+324 3720354097 
+325 2596746261 
+326 3867811154 
+327 3867811154 
+328 1969050600 
+329 581072605 
+330 735698088 
+331 2246379662 
+332 453365245 
+333 4169570174 
+334 2646815751 
+335 2739076487 
+336 2341431866 
+337 2341431866 
+338 160711489 
+339 160711489 
+340 750219645 
+341 1017673281 
+342 3238769000 
+343 4163486985 
+344 1592691003 
+345 1107299032 
+346 1055850058 
+347 2985627786 
+348 796557538 
+349 305376900 
+350 305376900 woo<O>{[justification_center][style_italic]}😀{[justification_center]}שw{[justification_center][weight_heavy]}\n{[justification_center]}ord wx😀\ny שord<O>{[justification_center][scale_h1]}😀{[foreground_#ff0000][justification_center][scale_h1]}\n{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}😀{[foreground_#ff0000][justification_center][scale_h1]}\n{[justification_center][scale_h1]}<O>{[justification_center][link_webs http://a.b][scale_h1]}	{[justification_center][scale_h1]}3. r<O>b{[scale_h1]}3. 3. c<O>{[scale_h1][weight_heavy]}x{[family_monospace][scale_h1][weight_heavy]}w\n\no{[family_monospace][justification_center][scale_h1][weight_heavy]}r{[family_monospace][scale_h1][weight_heavy]}d w{[family_monospace][justification_center][scale_h1][style_italic][weight_heavy]}o3{[family_monospace][scale_h1][style_italic][weight_heavy]}. b{[family_monospace][scale_h1][weight_heavy]}worad wo{[family_monospace][justification_center][scale_h1][weight_heavy]}crd\n{[family_monospace][justification_center][weight_heavy]}\n\ny{[justification_center]}d word\n{[justification_center][weight_heavy]}x<O>wor\nx\n{[justification_center][link_webs http://a.b][weight_heavy]}y{[foreground_#ff0000][justification_center][link_webs http://a.b][weight_heavy]}dש	{[justification_center][link_webs http://a.b][weight_heavy]}ש{[family_monospace][justification_center][link_webs http://a.b][weight_heavy]}  w😀{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][weight_heavy]}o{[foreground_#ff0000][justification_center][weight_heavy]}a3{[justification_center][weight_heavy]}b😀{[family_monospace][justification_center][weight_heavy]}bc{[foreground_#ff0000][weight_heavy]}<O>ax\ny<O>{[foreground_#ff0000][justification_center][weight_heavy]}😀{[foreground_#ff0000][weight_heavy]}d{[foreground_#ff0000][scale_h1][weight_heavy]}a w{[scale_h1][weight_heavy]}ord{[scale_h1][style_italic][weight_heavy]}éc<O><O>{[family_monospace][foreground_#ff0000][scale_h1][style_italic][weight_heavy]}o{[family_monospace][foreground_#ff0000][link_webs http://a.b][style_italic][weight_heavy]}r\nw{[family_monospace][foreground_#ff0000][weight_heavy]}dé3<O>éb<O>שcword{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}\n{[family_monospace][foreground_#ff0000][weight_heavy]}<O> 	w3. x\né\nyx\nyo{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}rd3.{[family_monospace][foreground_#ff0000][weight_heavy]}<O>x{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}\ny{[foreground_#ff0000][style_italic][weight_heavy]} .{[foreground_#ff0000][link_webs http://a.b][style_italic][weight_heavy]}😀{[foreground_#ff0000][style_italic][weight_heavy]}éwשord {[foreground_#ff0000][scale_h1][style_italic][weight_heavy]} {[foreground_#ff0000][style_italic][weight_heavy]}w<O>o{[family_monospace][foreground_#ff0000][style_italic][weight_heavy]}rd<O><O>y{[family_monospace][foreground_#ff0000][weight_heavy]}	  w{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][style_italic][weight_heavy]}<O>x\ny😀o\nébc\nr{[family_monospace][justification_center][link_webs http://a.b][style_italic][weight_heavy]}שé{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}bש\n{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}x\ny\nbc	ca{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}😀d wo{[family_monospace][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}rd3{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}bx\n{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}y\na{[foreground_#ff0000][scale_h1][style_italic]}<O>\n{[foreground_#ff0000][scale_h1]}\n\n<O>é{[foreground_#ff0000][scale_h1][style_italic]}<O>bשc\n\n	3. x\n{[foreground_#ff0000][scale_h1]}y<O>{[family_monospace][foreground_#ff0000][scale_h1]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1]}😀{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}.wwd w<O>or{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}do{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d<O><O>{[foreground_#ff0000][justification_center][scale_h1][style_italic][weight_heavy]}é{[family_monospace][foreground_#ff0000][justification_center][scale_h1][style_italic][weight_heavy]}é{[family_monospace][justification_center][scale_h1][weight_heavy]}3{[family_monospace][justification_center][weight_heavy]}ש{[family_monospace][justification_center]}bc{[family_monospace][justification_center][weight_heavy]}oשd<O>x\nyrd<O>	
+351 691717887 
+352 3305314983 
+353 3305314983 
+354 23981497 
+355 3894061241 
+356 1828303990 
+357 685647537 
+358 1978022881 
+359 2882809153 
+360 1976347196 
+361 4289977651 
+362 4289977651 
+363 3533506095 
+364 4024096487 
+365 143021739 
+366 895271760 
+367 3778399060 
+368 1675484993 
+369 543556909 
+370 4053319317 
+371 3871144834 
+372 3468237318 
+373 221131579 
+374 972416960 
+375 3248077885 
+376 3368974908 
+377 1989341812 
+378 3718507897 
+379 2176767297 
+380 77172956 
+381 353926265 
+382 2145744508 
+383 1979835433 
+384 2788013965 
+385 1989728415 
+386 3156478780 
+387 3577375680 
+388 1563768088 
+389 3581115852 
+390 3755659511 
+391 3755659511 
+392 109735098 
+393 723356664 
+394 921677109 
+395 742449981 
+396 2626142706 
+397 1129597240 
+398 2015253481 
+399 2616935959 
+0 202139684 	
+1 433024754 
+2 1711083694 
+3 1711083694 
+4 1711083694 
+5 1685660314 
+6 1660976510 
+7 1167835082 
+8 26916317 
+9 440029608 
+10 4071460877 
+11 4071460877 
+12 4071460877 
+13 2064157000 
+14 2064157000 
+15 3362973699 
+16 3991796964 
+17 3991796964 
+18 3991796964 
+19 3991796964 
+20 3031651980 
+21 1394783994 
+22 1394783994 
+23 4073666458 
+24 4073666458 
+25 3749839974 
+26 187258119 
+27 3988981313 
+28 3401166205 
+29 1609591488 
+30 2746879368 
+31 3455617528 
+32 2130377484 
+33 883245498 
+34 883245498 
+35 662988822 
+36 662988822 
+37 1006032569 
+38 1006032569 
+39 1006032569 
+40 1006032569 
+41 3157591473 
+42 1816115422 
+43 1037760400 
+44 2460972488 
+45 4235319056 
+46 2234732705 
+47 3036522270 
+48 405412880 
+49 3671674443 
+50 3671674443 3<O>. bc\n{[weight_heavy]}wo r<O>d	 word\n{[family_monospace][weight_heavy]}ש{[weight_heavy]}3{}. {[family_monospace][justification_center]}	{[family_monospace][foreground_#ff0000][justification_center]}bx\nbc {[family_monospace][foreground_#ff0000][justification_center][scale_h1]}\n{[family_monospace][foreground_#ff0000][justification_center]}y{[family_monospace][justification_center]}é céa{[justification_center]}\n😀<O>{}\n{[scale_h1]}\n{[scale_h1][weight_heavy]}é
+51 2090084556 
+52 3037276301 
+53 3037276301 
+54 33845867 
+55 1471780195 
+56 3631268438 
+57 1504413110 
+58 609868324 
+59 1205725644 
+60 709127914 
+61 4154061403 
+62 2141592668 
+63 570978897 
+64 570978897 
+65 2255618173 
+66 2255618173 
+67 4259314898 
+68 2276700200 
+69 501784908 
+70 3025157904 
+71 936784683 
+72 1287954546 
+73 2327281830 
+74 3162296392 
+75 468832856 
+76 468832856 
+77 590468804 
+78 4135539406 
+79 4135539406 
+80 3216149132 
+81 2185321522 
+82 3016360903 
+83 3618230402 
+84 3618230402 
+85 2592727158 
+86 3402832712 
+87 3402832712 
+88 2379203073 
+89 2379203073 
+90 758671095 
+91 3553706873 
+92 4180658572 
+93 284329715 
+94 253609870 
+95 574768571 
+96 3324535812 
+97 2632603258 
+98 3632974862 
+99 4206642225 
+100 2322129637 é3x\n\ny<O>.{[foreground_#ff0000]} {[foreground_#ff0000][justification_center]}bc\n{[foreground_#ff0000][justification_center][weight_heavy]}wx\nyo{[foreground_#ff0000][weight_heavy]}ש ér{[link_webs http://a.b][weight_heavy]}	 éwo	r😀d\n{[family_monospace][link_webs http://a.b][weight_heavy]}ש{[link_webs http://a.b][style_italic][weight_heavy]}3{[link_webs http://a.b]}word word{[link_webs http://a.b][scale_h1]}😀{[link_webs http://a.b]}é.{}	 wo{[foreground_#ff0000][justification_center]}c\nx\n{[foreground_#ff0000][justification_center][weight_heavy]}yb{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}c {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}bc\n{[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]}ש y{[family_monospace][justification_center][style_italic]}é{[family_monospace][justification_center]}	 céa{[justification_center]}\n	😀<O><O>{[foreground_#ff0000][justification_center]}😀\n{[foreground_#ff0000][justification_center][scale_h1]}\n{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}é
+101 3727364756 
+102 2546331494 
+103 2399203693 
+104 69023682 
+105 4250829033 
+106 4250829033 
+107 633200276 
+108 1243122246 
+109 2238575697 
+110 110789759 
+111 4028686346 
+112 2159079217 
+113 3920896482 
+114 3920896482 
+115 3920896482 
+116 3086006603 
+117 1116297900 
+118 2976784321 
+119 206968978 
+120 464993498 
+121 464993498 
+122 1703231191 
+123 3423248992 
+124 1194151059 
+125 822789208 
+126 2240410926 
+127 1509603361 
+128 3614471019 
+129 3520906084 
+130 2129266931 
+131 1649814832 
+132 1649814832 
+133 1262154610 
+134 1262154610 
+135 3903353066 
+136 801742368 
+137 3683070647 
+138 2745860069 
+139 3031482460 
+140 1059350889 
+141 2422680865 
+142 4287224061 
+143 2245601944 
+144 2905223472 
+145 3893255960 
+146 513014405 
+147 764361557 
+148 3968374180 
+149 1945230142 
+150 237609212 é3x\n\ny<O>{[justification_center]}😀{}.{[link_webs http://a.b]}\n\n{} {[foreground_#ff0000]} {[foreground_#ff0000][justification_center]}bc{[foreground_#ff0000][justification_center][scale_h1]}\n{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}wx\nyo{[foreground_#ff0000][scale_h1][weight_heavy]}ש éש{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}bcr{[link_webs http://a.b][weight_heavy]}	 é3. w{[link_webs http://a.b]}ao{[family_monospace][link_webs http://a.b]}ש{[foreground_#ff0000][link_webs http://a.b]}😀{[link_webs http://a.b]}é{[link_webs http://a.b][style_italic][weight_heavy]}3{[link_webs http://a.b]}w.{}	 {[style_italic]}w{}o3. {[foreground_#ff0000][justification_center]}c\nx\n\n\n{[foreground_#ff0000][justification_center][weight_heavy]}\nyb{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}c\n\n{[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]}ש y{[family_monospace][justification_center][style_italic]}<O>3. é{[family_monospace][justification_center]}	word \n{[justification_center]}wo{[family_monospace][justification_center]}\n{[justification_center]}rd {[justification_center][link_webs http://a.b]}3. {[justification_center]}cé😀ab😀c<O>\n \n	😀<O><O>{[foreground_#ff0000][justification_center]}😀3
+151 2050567656 
+152 2050567656 
+153 2050567656 
+154 1733587765 
+155 1733587765 
+156 348553413 
+157 4012044274 
+158 1408141123 
+159 4140086695 
+160 3715364722 
+161 2544711740 
+162 3835771454 
+163 905286012 
+164 2206901399 
+165 2628517837 
+166 2628517837 
+167 1770036769 
+168 3179240182 
+169 485533367 
+170 3914007855 
+171 2315817024 
+172 3625380491 
+173 1423659495 
+174 3583316021 
+175 706557917 
+176 1840369971 
+177 664740082 
+178 1477126804 
+179 3096412292 
+180 3286861424 
+181 2349978552 
+182 1752757671 
+183 1977373352 
+184 378447862 
+185 4264844677 
+186 2689296603 
+187 2689296603 
+188 1663935806 
+189 768478434 
+190 3625056300 
+191 2400183764 
+192 1470551198 
+193 2342805580 
+194 1300312477 
+195 2813396976 
+196 2813396976 
+197 2444220985 
+198 266491478 
+199 418727359 
+200 1185578411 é3x\n\n \n\ny<O>{[justification_center]}😀{}.{[link_webs http://a.b]}\n\n{} {[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\ny😀bco{[foreground_#ff0000][scale_h1][weight_heavy]}<O>word wordש éש{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}bcr{[link_webs http://a.b][weight_heavy]}a	 bcé3. w{[link_webs http://a.b]}ao{[family_monospace][link_webs http://a.b]}ש{[foreground_#ff0000][link_webs http://a.b]}😀{[link_webs http://a.b]}é{[link_webs http://a.b][style_italic][weight_heavy]}3{[foreground_#ff0000][link_webs http://a.b]}w.{[foreground_#ff0000][weight_heavy]}	 {[foreground_#ff0000][style_italic][weight_heavy]}w{[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]} y{[family_monospace][justification_center][style_italic]} <O>3. é{[family_monospace][justification_center]}	{[family_monospace][foreground_#ff0000][justification_center]}3.😀 {[family_monospace][justification_center]}wor\nd \n{[justification_center][link_webs http://a.b]}a{[justification_center]}w{[family_monospace][justification_center]}ש{[justification_center]}ord<O> wword wordordobc{[family_monospace][justification_center]}\n{[justification_center]}rdword worbcd {[justification_center][link_webs http://a.b]}3. {[justification_center]}c<O>é😀a\nb😀word wordc<O>\n \n	😀{[family_monospace][justification_center]}wwoard word{[family_monospace][justification_center][weight_heavy]}ord {[family_monospace][justification_center]} word{[justification_center]}<O>{[justification_center][weight_heavy]}😀{[justification_center][style_italic]}word word<O>{[foreground_#ff0000][justification_center]}😀3
+201 2287462078 
+202 2644872845 
+203 1526535381 
+204 2823151557 
+205 2746641814 
+206 715002932 
+207 1576702589 
+208 1527729510 
+209 255302194 
+210 3730324557 
+211 2723137574 
+212 2462079184 
+213 2858780532 
+214 2858780532 
+215 336720554 
+216 4206211910 
+217 2479877912 
+218 2569292523 
+219 1997902654 
+220 4211587365 
+221 1708843290 
+222 3111267448 
+223 3111267448 
+224 1629529822 
+225 1386383233 
+226 553875050 
+227 2217926991 
+228 283371971 
+229 3413114572 
+230 3413114572 
+231 2426675505 
+232 2426675505 
+233 3371022916 
+234 3371022916 
+235 3573755144 
+236 936894144 
+237 4191595591 
+238 2964333192 
+239 871286320 
+240 871286320 
+241 3459814598 
+242 2629040524 
+243 2629040524 
+244 4194258411 
+245 3748263850 
+246 1518649257 
+247 649184341 
+248 4083346010 
+249 2217788380 
+250 3304457703 é3xbc\n \n \n\ny<O>{[justification_center]}😀{}😀.{[link_webs http://a.b]}\n\n{} {[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\ny<O>3.3. word word {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}word word{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀\nbco{[foreground_#ff0000][scale_h1][weight_heavy]}<O>word wordéש éש\n{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}b{[link_webs http://a.b][weight_heavy]}bc{[link_webs http://a.b][scale_h1][weight_heavy]}é3.{[link_webs http://a.b][weight_heavy]}  w{[link_webs http://a.b]}ao{[foreground_#ff0000][link_webs http://a.b]}a{[family_monospace][link_webs http://a.b]}ש{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}😀{[link_webs http://a.b][weight_heavy]}é{[link_webs http://a.b][style_italic][weight_heavy]}3{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}w.{[foreground_#ff0000][weight_heavy]}é	\n\n  {[foreground_#ff0000][style_italic][weight_heavy]}w{[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]} y{[family_monospace][justification_center][style_italic]} <O>3. é{[family_monospace][foreground_#ff0000][justification_center]}	<O>3.😀 w{[family_monospace][justification_center]}or\nd {[family_monospace][foreground_#ff0000][justification_center]}\n{[foreground_#ff0000][justification_center]}3.a {[foreground_#ff0000][justification_center][link_webs http://a.b]}a{[foreground_#ff0000][justification_center]}<O><O>w{[family_monospace][foreground_#ff0000][justification_center]}ש{[foreground_#ff0000][justification_center]}<O>ord{[justification_center]}<O> wword wo\nr{[family_monospace][justification_center]}\n{[justification_center]}rdw{[justification_center][style_italic]}a{[justification_center]}ord{[justification_center][style_italic]} worword wordbc{[justification_center]}d bc{[justification_center][link_webs http://a.b]}3a. {[justification_center]}c<O>é😀a\nb😀wor<O>d{[foreground_#ff0000][justification_center]} {[justification_center]} wordc<O>\n \n	😀😀{[family_monospace][justification_center]}wwoard\n\n wo	rd{[family_monospace][justification_center][weight_heavy]}ord {[family_monospace][justification_center]} word{[justification_center]}<O>{[justification_center][weight_heavy]}😀{[justification_center][style_italic]}word{[justification_center][scale_h1][style_italic]} wor<O>d<O>{[foreground_#ff0000][justification_center][scale_h1]}😀3
+251 1768464240 
+252 1768464240 
+253 2655970285 
+254 271277976 
+255 388988751 
+256 2762724554 
+257 2072285427 
+258 17915155 
+259 3848178692 
+260 3554654377 
+261 2446006332 
+262 28152352 
+263 851601232 
+264 543261024 
+265 255124467 
+266 255124467 
+267 255124467 
+268 1793767599 
+269 3260679901 
+270 1043609993 
+271 803126447 
+272 3801710664 
+273 834425965 
+274 834425965 
+275 834425965 
+276 834425965 
+277 1334687598 
+278 1185606542 
+279 2818307353 
+280 1620532145 
+281 3993564537 
+282 2346031717 
+283 3134566911 
+284 591400397 
+285 357571333 
+286 1362655157 
+287 2241660314 
+288 1276673843 
+289 1276673843 
+290 1823735288 
+291 1834395882 
+292 3144994953 
+293 3539036331 
+294 2872825284 
+295 114082009 
+296 1270357371 
+297 3112160834 
+298 1045530192 
+299 2200747976 
+300 3288381707 é3xabc\n\n\n{[foreground_#ff0000]} \n wor{}d word\n\ny<O>{[justification_center]}😀{}😀.{[link_webs http://a.b]}\n\n{} {[justification_center][scale_h1][weight_heavy]}\ny<O>3.{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}3{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}word word{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}. word wbcobcrd {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}word <O>d{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀\n<O>bco{[foreground_#ff0000][scale_h1][weight_heavy]}<O>wo\n\nrd{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}😀{[foreground_#ff0000][scale_h1][weight_heavy]} {[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀{[foreground_#ff0000][scale_h1][weight_heavy]}wordéש3.  éש\n{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}b{[link_webs http://a.b][weight_heavy]}bc{[link_webs http://a.b][scale_h1][weight_heavy]}é3.{[link_webs http://a.b][weight_heavy]}  w{[link_webs http://a.b]}ao{[foreground_#ff0000][link_webs http://a.b]}a{[family_monospace][link_webs http://a.b]}ש{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}😀{[link_webs http://a.b][weight_heavy]}é{[link_webs http://a.b][style_italic][weight_heavy]}3{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}w.{[foreground_#ff0000][weight_heavy]}é	é\n<O>\n{[foreground_#ff0000][style_italic][weight_heavy]}  w{[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]} word wordy{[family_monospace][justification_center][style_italic]} <O>x\ny3. é{[family_monospace][foreground_#ff0000][justification_center]}	<O><O>3.<O>😀 w{[family_monospace][justification_center]}or\nd {[family_monospace][foreground_#ff0000][justification_center]}\n{[foreground_#ff0000][justification_center]}3.a {[foreground_#ff0000][justification_center][link_webs http://a.b]}a{[foreground_#ff0000][justification_center]}<O><O>w{[family_monospace][foreground_#ff0000][justification_center]}ש{[foreground_#ff0000][justification_center]}<O>ord{[justification_center]}é{[justification_center][weight_heavy]} {[justification_center]}<O> wword 😀wo\n\n\nr{[family_monospace][justification_center]}\n{[justification_center]}rdw{[justification_center][style_italic]}a{[justification_center]}ord{[justification_center][style_italic]} worword wordb<O>c{[justification_center]}d bc{[justification_center][link_webs http://a.b]}3a. {[justification_center]}c<O>é dc<O>\n \n	😀😀{[family_monospace][justification_center]}wwoaréd\n\n wo	{[family_monospace][justification_center][link_webs http://a.b]}r<O>d{[family_monospace][justification_center][link_webs http://a.b][weight_heavy]}ord {[family_monospace][justification_center][link_webs http://a.b][scale_h1]}wo{[family_monospace][justification_center][scale_h1]}rd wword wordo{[family_monospace][foreground_#ff0000][justification_center][scale_h1]}\n{[family_monospace][justification_center][scale_h1]}rd{[family_monospace][justification_center]} w\nord{[justification_center]}\n3. <O>{[justification_center][weight_heavy]}😀{[justification_center][style_italic]}word{[justification_center][scale_h1][style_italic]} wo	r<O>d<O>{[justification_center][scale_h1]}a{[foreground_#ff0000][justification_center][scale_h1]}😀3
+301 3288381707 
+302 2409779711 
+303 2348087161 
+304 2348087161 
+305 2569363037 
+306 4255425474 
+307 1295888470 
+308 201409098 
+309 1529473007 
+310 1529473007 
+311 2872321228 
+312 2792454144 
+313 2249222944 
+314 990836947 
+315 990836947 
+316 1561430556 
+317 2994182144 
+318 2004709757 
+319 941790981 
+320 3069913957 
+321 3121104413 
+322 4212341141 
+323 2416142983 
+324 382621218 
+325 4054772769 
+326 2509082052 
+327 926672641 
+328 1269190872 
+329 1364663071 
+330 1106491772 
+331 434959932 
+332 1120706832 
+333 1120706832 
+334 4241418633 
+335 4241418633 
+336 1201304474 
+337 900239103 
+338 1115255172 
+339 3162499634 
+340 1064468094 
+341 906035706 
+342 3231058931 
+343 1715369340 
+344 111030587 
+345 1698130178 
+346 252602483 
+347 1839333003 
+348 311956679 
+349 2781862646 
+350 1867927797 é3é	xabc\n\n\n{[foreground_#ff0000]} \n3.  wor{}d word\n\ny<O>{[justification_center]}😀{}😀.{[link_webs http://a.b]}\né\n{[weight_heavy]}bc{} {[justification_center][scale_h1][weight_heavy]}\ny<O>3.{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}3{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}wow3. ord wordשrd wשord{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}. worשd wbbccobcrd {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}word <O>d{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀\n<O>bco{[foreground_#ff0000][scale_h1][weight_heavy]}<O>wo\n\nrd{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}😀{[foreground_#ff0000][scale_h1][weight_heavy]} {[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}😀{[foreground_#ff0000][scale_h1][weight_heavy]}wordéש3.  éש\n{[foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}b{[link_webs http://a.b][weight_heavy]}bc{[link_webs http://a.b][scale_h1][weight_heavy]}é3.{[link_webs http://a.b][weight_heavy]}  w{[link_webs http://a.b]}ao{[foreground_#ff0000][link_webs http://a.b]}a{[family_monospace][link_webs http://a.b]}ש{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}😀{[link_webs http://a.b][weight_heavy]}é{[link_webs http://a.b][style_italic][weight_heavy]}3{[foreground_#ff0000][link_webs http://a.b][weight_heavy]}w.{[foreground_#ff0000]}é<O>	éé\n<O>\n{[foreground_#ff0000][style_italic]}  w{[family_monospace][foreground_#ff0000][justification_center][style_italic]} {[family_monospace][foreground_#ff0000][justification_center][style_italic][weight_heavy]}dy{[family_monospace][justification_center][style_italic]} <O>x\néy3. é{[family_monospace][foreground_#ff0000][justification_center]}	<O><O>{[family_monospace][foreground_#ff0000][justification_center][weight_heavy]}3.{[family_monospace][foreground_#ff0000][justification_center]}<O>😀<O> w{[family_monospace][justification_center]}or\nd {[family_monospace][foreground_#ff0000][justification_center]}\n{[foreground_#ff0000][justification_center]}3.a {[foreground_#ff0000][justification_center][link_webs http://a.b]}a{[foreground_#ff0000][justification_center]}	<O><O>w{[foreground_#ff0000][justification_center][link_webs http://a.b]}word word{[family_monospace][foreground_#ff0000][justification_center]}ש{[foreground_#ff0000][justification_center]}<O> {[foreground_#ff0000][justification_center][link_webs http://a.b]}o{[justification_center][link_webs http://a.b]}<O><O> wwo{[justification_center]}rd 😀wo\n\n\n<O>r{[family_monospace][justification_center][link_webs http://a.b]}\n{[justification_center][link_webs http://a.b]}r3. d{[justification_center]}w{[justification_center][style_italic]}a{[justification_center]}o3. rd{[justification_center][style_italic]} wor{[family_monospace][justification_center][style_italic]}word word{[justification_center][style_italic]}word {[justification_center][scale_h1][style_italic]}wor{[justification_center][style_italic]}db<O>c{[justification_center]}d bc{[justification_center][link_webs http://a.b]}3a. {[justification_center]}c<O>é d<O>c<O>\n \n	😀😀{[family_monospace][justification_center]}wwoaréd\n\n wo<O>	{[family_monospace][justification_center][link_webs http://a.b]}r<O>d{[family_monospace][justification_center][link_webs http://a.b][weight_heavy]}ord {[family_monospace][justification_center][link_webs http://a.b]}3. 3word word. {[family_monospace][justification_center][link_webs http://a.b][scale_h1]}wo{[family_monospace][justification_center][scale_h1]}rbcd ww{[family_monospace][foreground_#ff0000][justification_center][scale_h1]}ord w{[family_monospace][justification_center][scale_h1]}ordo{[family_monospace][foreground_#ff0000][justification_center][scale_h1]}\n{[family_monospace][justification_center][scale_h1]}rd w{[family_monospace][justification_center]}\nord{[justification_center]}\n3<O>. <O>{[justification_center][weight_heavy]}😀{[justification_center][style_italic]}word{[justification_center][scale_h1][style_italic]} w{[foreground_#ff0000][justification_center][scale_h1][style_italic]}é{[justification_center][scale_h1][style_italic]}o	r<O>d<O>{[justification_center][scale_h1]}a😀\n\n3
+351 3629082497 
+352 3436766185 
+353 9003737 
+354 2977530081 
+355 2977530081 
+356 2778365387 
+357 3679614575 
+358 1751807664 
+359 741119565 
+360 1232791113 
+361 4043024594 
+362 1231771302 
+363 3299071757 
+364 1387488982 
+365 4181188355 
+366 1134887892 
+367 3959338631 
+368 2013141984 
+369 2124438272 
+370 2124438272 
+371 840835871 
+372 567017513 
+373 3086041561 
+374 3086041561 
+375 3204549077 
+376 1704175148 
+377 1512544285 
+378 2702387886 
+379 2680436753 
+380 2941617108 
+381 186188521 
+382 1292172081 
+383 1757331826 
+384 1159363587 
+385 500142315 
+386 364107664 
+387 3954742148 
+388 1768902268 
+389 1768902268 
+390 930725845 
+391 3388097224 
+392 4043355649 
+393 3444588456 
+394 3375130689 
+395 1337532206 
+396 820000726 
+397 2671780676 
+398 3842731315 
+399 3105882734 
+0 2363324742 <O>
+1 2363324742 
+2 3882024614 
+3 3882024614 
+4 2512579411 
+5 399474291 
+6 2595758319 
+7 1111952167 
+8 263742292 
+9 377134755 
+10 4080642021 
+11 890599793 
+12 151082450 
+13 1941004165 
+14 3121181849 
+15 1778186999 
+16 2521394126 
+17 2521394126 
+18 3547365243 
+19 3547365243 
+20 918932056 
+21 3922440831 
+22 2678068646 
+23 2678068646 
+24 1682686907 
+25 1682686907 
+26 3939159520 
+27 3939159520 
+28 2739246045 
+29 947559211 
+30 2725948130 
+31 2725948130 
+32 2381867396 
+33 102564533 
+34 975648258 
+35 2700493147 
+36 3512924603 
+37 1000638546 
+38 298109100 
+39 298109100 
+40 926155387 
+41 926155387 
+42 2921132532 
+43 707276076 
+44 1159520087 
+45 1159520087 
+46 3175649360 
+47 1127945575 
+48 3234791980 
+49 3390112431 
+50 2634903997 {[weight_heavy]}x<O>\ny<O>bc{[style_italic][weight_heavy]}\n<O>\n{[link_webs http://a.b][weight_heavy]}\n{[link_webs http://a.b]}\n{}bc{[scale_h1]}\n\n\n\n\n\n3.<O>{[scale_h1][style_italic]}3. {[scale_h1]} ax\nbc\nbcy😀é3.{[link_webs http://a.b][scale_h1]} <O>a		word{[scale_h1]} worש{[link_webs http://a.b][scale_h1]}d<O>
+51 2634903997 
+52 3108947402 
+53 3108947402 
+54 3787019317 
+55 3787019317 
+56 1876748819 
+57 3935471572 
+58 3935471572 
+59 456162427 
+60 3318300780 
+61 1507138387 
+62 2103631005 
+63 3894238840 
+64 2321500696 
+65 1230747442 
+66 1982589997 
+67 1982589997 
+68 328597621 
+69 2637321502 
+70 2232662625 
+71 2232662625 
+72 2232662625 
+73 2095074454 
+74 3015243669 
+75 1115708338 
+76 920033595 
+77 118235232 
+78 22229320 
+79 823700813 
+80 3934305334 
+81 1220269491 
+82 1961051470 
+83 4073834396 
+84 4073834396 
+85 4073834396 
+86 3077143137 
+87 2635074312 
+88 3505897121 
+89 535049950 
+90 535049950 
+91 2991065345 
+92 1971234046 
+93 2655034979 
+94 396730543 
+95 1377822875 
+96 2153197739 
+97 2734566428 
+98 68079403 
+99 858398934 
+100 3199996814 {[weight_heavy]}x<O>\n😀\n{[scale_h1][weight_heavy]}😀y3. b\nc{[scale_h1]}<O>{[scale_h1][weight_heavy]}3. {[justification_center][scale_h1]}\n\n\n\n3b{[family_monospace][scale_h1]}bc{[scale_h1]}c{[link_webs http://a.b][scale_h1]}.\nbcb{[scale_h1]}cwordé שword\nabc{}y😀é3.é{[justification_center]}a{[justification_center][link_webs http://a.b][scale_h1]} {[justification_center][link_webs http://a.b][scale_h1][style_italic]}<O>a	3.{[link_webs http://a.b][scale_h1][style_italic]} r<O>d{[scale_h1][style_italic]} {[scale_h1][style_italic][weight_heavy]}w	<O>o{[scale_h1][weight_heavy]}r{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[link_webs http://a.b][scale_h1][weight_heavy]}x\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}y{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}שd	<O>{[style_italic][weight_heavy]}<O>
+101 294209227 
+102 2516572837 
+103 1574897243 
+104 1327707055 
+105 4215144696 
+106 323561430 
+107 323561430 
+108 532274681 
+109 3606869087 
+110 820306276 
+111 3135329261 
+112 2900352756 
+113 4068579371 
+114 4068579371 
+115 1261537011 
+116 3029987056 
+117 2890086561 
+118 2112604233 
+119 3609370552 
+120 288309490 
+121 288309490 
+122 1951661374 
+123 1139655157 
+124 250102656 
+125 3837086992 
+126 3837086992 
+127 3837086992 
+128 3210152423 
+129 3210152423 
+130 1355965742 
+131 1355965742 
+132 65971211 
+133 4211349291 
+134 4211349291 
+135 2973401239 
+136 2973401239 
+137 234052013 
+138 234052013 
+139 2707823044 
+140 2707823044 
+141 2893187847 
+142 2821553420 
+143 2266888911 
+144 4017992462 
+145 4017992462 
+146 4138270853 
+147 1749123346 
+148 292544160 
+149 3683764996 
+150 3346906589 {[weight_heavy]}x<O>\n😀\n{[scale_h1][weight_heavy]}😀<O><O>\nc{[scale_h1]}<O>{[scale_h1][weight_heavy]}33. bc. {[scale_h1]}	{[justification_center][scale_h1]}\n\n\n\n3b{[family_monospace][scale_h1]}béx\nyc{[scale_h1]}c{[link_webs http://a.b][scale_h1]}.\nbcb{[scale_h1]} <O>cwo{[justification_center][scale_h1]}b{[foreground_#ff0000][justification_center][scale_h1]}é{[justification_center][scale_h1]}c{[scale_h1]}rd	é שw\n\no3. rd\n{[link_webs http://a.b][scale_h1]} {[foreground_#ff0000][link_webs http://a.b][scale_h1]}a<O>b{[link_webs http://a.b][scale_h1]}<O>{[justification_center][link_webs http://a.b][scale_h1][style_italic]}3.{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[link_webs http://a.b][scale_h1][weight_heavy]}x{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}\n{[family_monospace][scale_h1][style_italic][weight_heavy]}y3.d {[family_monospace][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}w{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}ord{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}שd{}bc
+151 1794475919 
+152 243148734 
+153 243148734 
+154 682717989 
+155 2894479660 
+156 1174953051 
+157 2479723066 
+158 3149800389 
+159 1160044038 
+160 2938414606 
+161 2938414606 
+162 3672756192 
+163 606147457 
+164 272533744 
+165 3141250006 
+166 1073769793 
+167 3587454894 
+168 3291686206 
+169 2485237673 
+170 1742411089 
+171 220653788 
+172 220653788 
+173 2624104927 
+174 1472951473 
+175 1472951473 
+176 1472951473 
+177 2771958736 
+178 3435648961 
+179 1087892298 
+180 3710635555 
+181 1306579751 
+182 1306579751 
+183 720914185 
+184 3532622478 
+185 3550266843 
+186 2971597973 
+187 2971597973 
+188 248633115 
+189 248633115 
+190 413970202 
+191 207748158 
+192 3355952301 
+193 2890380122 
+194 1905483881 
+195 2683906412 
+196 713316991 
+197 4248956103 
+198 4248956103 
+199 1538475459 
+200 3071928335 {[weight_heavy]}x{[scale_h1][weight_heavy]}😀<O><O>\nc{[scale_h1]}<O>{[scale_h1][weight_heavy]}3{[foreground_#ff0000][scale_h1][weight_heavy]}ord {[family_monospace][foreground_#ff0000][scale_h1][weight_heavy]}bc{[family_monospace][foreground_#ff0000][scale_h1]}\n{[family_monospace][foreground_#ff0000][justification_center][scale_h1]}\n3b{[family_monospace][foreground_#ff0000][scale_h1]}b<O>{[family_monospace][foreground_#ff0000][justification_center][scale_h1]}aéx{[family_monospace][justification_center][scale_h1]}\néy{[family_monospace][scale_h1]}c{[scale_h1]}<O>c{[link_webs http://a.b][scale_h1]}.\nbc{[scale_h1]}x\nybb😀3. {[family_monospace][scale_h1]}ש{[foreground_#ff0000][scale_h1]}c{[foreground_#ff0000][scale_h1][style_italic]}\n\n{[foreground_#ff0000][scale_h1]} <O>3. cwo\n{[foreground_#ff0000][justification_center][scale_h1]}bé{[justification_center][scale_h1]}c{[scale_h1]}ar d	é שw\n\n<O>{[justification_center][scale_h1]}oé3<O>. rd{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}a{[foreground_#ff0000][link_webs http://a.b][scale_h1]}<O>3. b{[link_webs http://a.b][scale_h1][weight_heavy]} {[link_webs http://a.b][scale_h1]}<O>b{[justification_center][link_webs http://a.b][scale_h1][style_italic]}.{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}x\na{[family_monospace][foreground_#ff0000][scale_h1][style_italic][weight_heavy]}y3{[family_monospace][foreground_#ff0000][scale_h1][weight_heavy]}.{[family_monospace][foreground_#ff0000][scale_h1][style_italic][weight_heavy]}d {[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}wo{[family_monospace][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}ra{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\nd{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}שd{}😀bc
+201 4104520616 
+202 4104520616 
+203 4091112400 
+204 3730153369 
+205 2233552298 
+206 229924659 
+207 229924659 
+208 4243250956 
+209 3177474029 
+210 2598340524 
+211 1952242702 
+212 899241959 
+213 311776733 
+214 1214767548 
+215 1440823281 
+216 3145778204 
+217 4149786816 
+218 1503720352 
+219 3171668019 
+220 491865179 
+221 4085543018 
+222 2300404802 
+223 1978467451 
+224 1978467451 
+225 1746699622 
+226 4034080339 
+227 4131385639 
+228 600443791 
+229 1939094779 
+230 17282042 
+231 3644893049 
+232 2161136644 
+233 3000684675 
+234 3985533586 
+235 3985533586 
+236 1771880089 
+237 1750237652 
+238 4276635991 
+239 1478027558 
+240 3252502266 
+241 3252502266 
+242 902320784 
+243 415109328 
+244 2466135825 
+245 2938696442 
+246 1776898962 
+247 282496089 
+248 2207838152 
+249 3548719080 
+250 1122611072 {[weight_heavy]}x{[scale_h1][weight_heavy]}😀<O>{[foreground_#ff0000][scale_h1][weight_heavy]}a{[scale_h1][weight_heavy]}<O><O><O>\nc{[scale_h1]}<O>{[scale_h1][weight_heavy]}3{[foreground_#ff0000][scale_h1][weight_heavy]}or{[foreground_#ff0000][scale_h1]}d \n\n{[family_monospace][foreground_#ff0000][scale_h1][weight_heavy]}bc{[family_monospace][foreground_#ff0000][scale_h1]}\n3. {[family_monospace][foreground_#ff0000][justification_center][scale_h1]}\n{[foreground_#ff0000][justification_center][scale_h1]}3{[justification_center][scale_h1]}éb{[scale_h1]}b<O>😀{[justification_center][scale_h1]}aé{[family_monospace][justification_center][scale_h1]}x\néy{[family_monospace][scale_h1]}\n\nc<O>c{[family_monospace][link_webs http://a.b][scale_h1]}.\n{[link_webs http://a.b][scale_h1]}bc{[scale_h1]}x\ny{[scale_h1][weight_heavy]}x\ny{[scale_h1]}<O>😀bb😀bc3.😀{[family_monospace][scale_h1]}é{[scale_h1]} {[scale_h1][style_italic]}😀{[family_monospace][scale_h1]}ש{[foreground_#ff0000][scale_h1]}c{[foreground_#ff0000][scale_h1][style_italic]}\nbc{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}bbcc{[foreground_#ff0000][scale_h1]}cwo\n{[foreground_#ff0000][justification_center][scale_h1]}bé{[justification_center][scale_h1]}<O>c{[scale_h1]}ar  d	é שa<O>{[justification_center][scale_h1]}d{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}a{[foreground_#ff0000][link_webs http://a.b][scale_h1]}<O>33.{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1]}a{[foreground_#ff0000][link_webs http://a.b][scale_h1]} .{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}\n{[foreground_#ff0000][link_webs http://a.b][scale_h1]} x\ny b{[link_webs http://a.b][scale_h1][weight_heavy]} {[link_webs http://a.b][scale_h1]}<O>word wordb	<O>{[justification_center][link_webs http://a.b][scale_h1][style_italic]}.{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[family_monospace][link_webs http://a.b][scale_h1][weight_heavy]}x\na{[family_monospace][scale_h1][weight_heavy]}\n\n{[family_monospace][foreground_#ff0000][scale_h1][style_italic][weight_heavy]}y3{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}.{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n\n<O>	wo{[family_monospace][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}ra{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}bc\nd{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}שd{}😀bc
+251 774330171 
+252 1846510097 
+253 1998671927 
+254 1238899199 
+255 1996050630 
+256 678703731 
+257 2947783539 
+258 3917506324 
+259 3917506324 
+260 625930975 
+261 258961706 
+262 3415930635 
+263 1227992692 
+264 529195634 
+265 1367614515 
+266 1367614515 
+267 3201041019 
+268 3217727212 
+269 2851957722 
+270 2490909785 
+271 36234450 
+272 4285186930 
+273 2794157750 
+274 79279629 
+275 3970449130 
+276 2189404857 
+277 603884989 
+278 3639208484 
+279 1443172748 
+280 3772420389 
+281 3772420389 
+282 1708933670 
+283 2964546988 
+284 1961008295 
+285 2473589251 
+286 1384300721 
+287 482841760 
+288 816462828 
+289 4126116822 
+290 1708568133 
+291 506140369 
+292 1083590888 
+293 4147646249 
+294 2262181997 
+295 201719352 
+296 682803273 
+297 2002528852 
+298 473366710 
+299 473366710 
+300 3741736013 \n{[weight_heavy]}x{[scale_h1][weight_heavy]}😀<O>{[scale_h1]}word word<O>{[scale_h1][weight_heavy]}3{[foreground_#ff0000][scale_h1][weight_heavy]}or{[family_monospace][foreground_#ff0000][scale_h1]}rd wordx\ny\n3. {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\n{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}3{[justification_center][scale_h1][weight_heavy]}éb{[scale_h1][weight_heavy]}b{[scale_h1]}<O>😀{[justification_center][scale_h1]}aé{[justification_center][scale_h1][style_italic]}3. {[family_monospace][justification_center][scale_h1]}x\néy{[family_monospace][scale_h1]}\n\nc<O><O>😀{[family_monospace][link_webs http://a.b][scale_h1]}	{[family_monospace][scale_h1]}c{[family_monospace][link_webs http://a.b][scale_h1]}.\nbbc{[link_webs http://a.b][scale_h1]}c{[scale_h1]}x\ny{[scale_h1][weight_heavy]}x\ny{[scale_h1]}<O>😀bb😀bc3.😀{[family_monospace][scale_h1]}é{[scale_h1]} {[justification_center][scale_h1][style_italic]}😀{[family_monospace][justification_center][scale_h1]}ש{[foreground_#ff0000][justification_center][scale_h1]}c{[foreground_#ff0000][scale_h1][style_italic]}\n{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}bbccc{[foreground_#ff0000][scale_h1]}bcx\nycw{[foreground_#ff0000][justification_center][scale_h1]}o\na<O>bé<O>car{[scale_h1]}  d\n{[foreground_#ff0000][link_webs http://a.b][scale_h1]}<O>33.{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1]}a{[foreground_#ff0000][link_webs http://a.b][scale_h1]}ש .{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}\n{[foreground_#ff0000][link_webs http://a.b][scale_h1]} x \n<O>y b{[link_webs http://a.b][scale_h1][weight_heavy]} {[link_webs http://a.b][scale_h1]}<O>wo{[link_webs http://a.b][scale_h1][style_italic]}r{[link_webs http://a.b][scale_h1]}d word{[scale_h1]}b	<O>{[justification_center][scale_h1][style_italic]}.{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}x\nx\ny	<O>😀a{[family_monospace][justification_center][scale_h1][weight_heavy]}é\n\n{[family_monospace][foreground_#ff0000][justification_center][scale_h1][style_italic][weight_heavy]}y3{[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\n{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}.{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d \n\n<O>3. 	wo{[family_monospace][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}<O>ra{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}bc\nd{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}ש😀d{}😀
+301 1248221213 
+302 231484119 
+303 278261450 
+304 301769520 
+305 2754073936 
+306 2997286998 
+307 2752796856 
+308 1690818560 
+309 4234977687 
+310 3387376402 
+311 3387376402 
+312 3750536114 
+313 3750536114 
+314 1290723113 
+315 1290723113 
+316 3151616640 
+317 3151616640 
+318 696871743 
+319 503468003 
+320 1420386397 
+321 3994004006 
+322 1875383909 
+323 3697751631 
+324 1707328274 
+325 1143392060 
+326 1089522834 
+327 810704272 
+328 938601281 
+329 853370466 
+330 3988376532 
+331 2438511413 
+332 2267989088 
+333 2564496113 
+334 2136263608 
+335 2136263608 
+336 4218277343 
+337 3689345737 
+338 1551982426 
+339 1121390386 
+340 1305681908 
+341 916333195 
+342 916333195 
+343 1653917695 
+344 2023473045 
+345 3319103440 
+346 3321190569 
+347 3321190569 
+348 2274261775 
+349 26439031 
+350 26439031 \n{[weight_heavy]}x{[scale_h1][weight_heavy]}😀{[foreground_#ff0000][scale_h1][weight_heavy]} {[scale_h1][weight_heavy]}<O>{[scale_h1]}word wo\n\nrd\n{[foreground_#ff0000][scale_h1][weight_heavy]}\n\nr{[family_monospace][foreground_#ff0000][scale_h1]}rd wbco{[family_monospace][foreground_#ff0000][scale_h1][weight_heavy]}é{[family_monospace][foreground_#ff0000][scale_h1]}<O>rdx\ny\n3{[family_monospace][foreground_#ff0000][scale_h1][weight_heavy]}\n{[family_monospace][foreground_#ff0000][scale_h1]}. {[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\n{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}3{[justification_center][scale_h1][weight_heavy]}é{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}b{[foreground_#ff0000][scale_h1][weight_heavy]}b{[foreground_#ff0000][scale_h1]}<O>😀{[foreground_#ff0000][justification_center][scale_h1]}aé{[foreground_#ff0000][justification_center][scale_h1][style_italic]}3.{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][style_italic]} {[family_monospace][justification_center][link_webs http://a.b][scale_h1]}x\néy{[family_monospace][link_webs http://a.b][scale_h1]}\n\n\n3a. c{[family_monospace][link_webs http://a.b][scale_h1][style_italic]}a<O>ש<O>{[family_monospace][scale_h1][style_italic]}😀<O>{[family_monospace][link_webs http://a.b][scale_h1][style_italic]}	{[family_monospace][scale_h1][style_italic]}c{[family_monospace][scale_h1]}a{[family_monospace][link_webs http://a.b][scale_h1]}.bbc{[link_webs http://a.b][scale_h1]}c{[scale_h1]}<O>{[foreground_#ff0000][scale_h1]}x\ny{[scale_h1]}x\ny{[scale_h1][weight_heavy]}x{[scale_h1][style_italic][weight_heavy]}😀{[scale_h1][weight_heavy]}\ny{[scale_h1]}<O>😀שbb😀{[family_monospace][justification_center][scale_h1]}ש{[foreground_#ff0000][justification_center][scale_h1]}c{[foreground_#ff0000][scale_h1][style_italic]}\n{[family_monospace][foreground_#ff0000][scale_h1][style_italic]}bbccc{[foreground_#ff0000][scale_h1]}<O>bcx \nycw{[foreground_#ff0000][justification_center][scale_h1]}o\n{[foreground_#ff0000][justification_center][scale_h1][weight_heavy]}a<O>bé<O>car{[scale_h1][weight_heavy]} {[scale_h1][style_italic][weight_heavy]} {[scale_h1][style_italic]}d\n{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}<O>33{[foreground_#ff0000][link_webs http://a.b][scale_h1]}bc.{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic]}a{[foreground_#ff0000][link_webs http://a.b][scale_h1]}ש .{[foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1]}\n{[foreground_#ff0000][link_webs http://a.b][scale_h1]} x \n<O>y{[link_webs http://a.b][scale_h1]} b{[link_webs http://a.b][scale_h1][weight_heavy]} {[link_webs http://a.b][scale_h1]}<O>wo{[link_webs http://a.b][scale_h1][style_italic]}r{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}a{[link_webs http://a.b][scale_h1][weight_heavy]}<O>{[family_monospace][justification_center][link_webs http://a.b][scale_h1][weight_heavy]}x\nx\ny	<O>😀3. a{[family_monospace][justification_center][scale_h1][weight_heavy]}é\n\n{[family_monospace][foreground_#ff0000][justification_center][scale_h1][style_italic][weight_heavy]}y3{[family_monospace][foreground_#ff0000][justification_center][scale_h1][weight_heavy]}\n{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][weight_heavy]}.{[family_monospace][foreground_#ff0000][justification_center][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}d😀 \n\n\n<O>\n3. 	wo{[family_monospace][foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}<O>ra{[foreground_#ff0000][link_webs http://a.b][scale_h1][style_italic][weight_heavy]}bc\nd\n{[link_webs http://a.b][scale_h1][style_italic][weight_heavy]}ש😀d{[scale_h1]}😀
+351 3790414421 
+352 3390298816 
+353 776721859 
+354 2887112551 
+355 422047727 
+356 82038277 
+357 82038277 
+358 1553574071 
+359 3376607414 
+360 891209098 
+361 3703505277 
+362 2761186694 
+363 2724980437 
+364 1149429460 
+365 1149429460 
+366 3046310324 
+367 869992225 
+368 1970823654 
+369 1343703918 
+370 1907613914 
+371 3519801606 
+372 28817584 
+373 1997498511 
+374 3732797483 
+375 550549964 
+376 3194287208 
+377 3194287208 
+378 2068860751 
+379 3212425208 
+380 3203892179 
+381 2935222930 
+382 31842677 
+383 3703548002 
+384 1642405964 
+385 1256896310 
+386 1767461838 
+387 1767461838 
+388 1352609034 
+389 405849557 
+390 567974913 
+391 1430758148 
+392 1430758148 
+393 534137567 
+394 4015911059 
+395 2889233527 
+396 2889233527 
+397 3450009569 
+398 1287257534 
+399 1948545949 

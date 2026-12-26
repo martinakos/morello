@@ -23,8 +23,7 @@
 
 #pragma once
 
-#include <gtkmm/textbuffer.h>
-#include <glibmm/refptr.h>
+#include "ct_text_buffer.h"
 #include "ct_types.h"
 
 class CtConfig;

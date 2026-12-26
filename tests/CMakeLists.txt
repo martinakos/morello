@@ -35,3 +35,12 @@ morello_tests(run_tests_core
   tests_old_objects.cpp
 )
 target_link_libraries(run_tests_core PRIVATE morello_core)
+
+# With Qt Widgets, without the main window
+morello_tests(run_tests_shared
+  tests_shared_main.cpp
+  tests_text_buffer.cpp
+  tests_lists.cpp
+  tests_html_parse.cpp
+)
+target_link_libraries(run_tests_shared PRIVATE morello_shared)

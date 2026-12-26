@@ -190,6 +190,10 @@ const inline static char* STR_STOCK_CT_IMP          {"ct_import_in_cherrytree"};
 const inline static int MAX_FILE_NAME_LEN              {142};
 const inline static int WHITE_SPACE_BETW_PIXB_AND_TEXT {3};
 const inline static int GRID_SLIP_OFFSET               {3};
+// Objects that the file keeps as an image with one of these file names
+const inline static char* HORIZ_LINE_FILENAME     {"__ct_horiz_line"};
+const inline static char* LATEX_FILENAME          {"__ct_special.tex"};
+const inline static int CODE_TABLE_WIDTH               {500};
 const inline static int INDENT_MARGIN                  {50};
 const inline static int TREE_DRAG_EDGE_PROX            {10};
 const inline static int TREE_DRAG_EDGE_SCROLL          {15};

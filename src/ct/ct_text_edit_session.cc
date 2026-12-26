@@ -22,10 +22,10 @@
 
 #include "ct_text_edit_session.h"
 #include "ct_text_commands.h"
-#include "ct_command_bridge.h"
 #include "ct_node_content.h"
 #include "ct_logging.h"
 #include "ct_const.h"
+#include "ct_text_iter_util.h"
 
 // CtTextEditSession implementation
 

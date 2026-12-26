@@ -264,6 +264,10 @@ std::string xml_escape(const CtString& text);
 
 CtString sanitize_bad_symbols(const CtString& xml_content);
 
+// Replaces the characters that QTextDocument does not keep as they are (carriage returns,
+// paragraph separators, its own marks) with one character each, so no position changes
+CtString sanitize_for_editor(const CtString& text);
+
 CtString diacritical_to_ascii(const CtString& in_text);
 
 CtString re_escape(const CtString& text);

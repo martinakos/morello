@@ -26,6 +26,7 @@
 #include "ct_document_model.h"
 #include "ct_string.h"
 #include "ct_signal.h"
+#include "ct_text_buffer.h"
 #include <list>
 #include <memory>
 

@@ -74,6 +74,14 @@ void CtXmlHelper::code_to_xml(CtXmlElement* parent,
     pText->add_child_text(code);
 }
 
+void CtXmlHelper::horizontal_line_to_xml(CtXmlElement* parent, const int char_offset)
+{
+    CtXmlElement* pLine = parent->add_child("encoded_png");
+    pLine->set_attribute("char_offset", std::to_string(char_offset));
+    pLine->set_attribute(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
+    pLine->set_attribute("filename", CtConst::HORIZ_LINE_FILENAME);
+}
+
 bool CtXmlHelper::safe_parse_memory(CtXmlParser& parser, const CtString& xml_content)
 {
     try {

@@ -45,6 +45,8 @@ void code_to_xml(CtXmlElement* parent,
                  const CtString& justification,
                  const int width);
 
+void horizontal_line_to_xml(CtXmlElement* parent, const int char_offset);
+
 // Tries again without the characters that XML does not allow. False when there is no root element
 bool safe_parse_memory(CtXmlParser& parser, const CtString& xml_content);
 
