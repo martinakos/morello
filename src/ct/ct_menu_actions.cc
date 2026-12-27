@@ -400,6 +400,13 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Increase the Size of the Toolbar Icons"), [pActions](){ pActions->toolbar_icons_size_increase(); }});
         _add(CtMenuAction{view_cat, "toolbar_icons_size_m", "ct_remove", _("_Decrease Toolbar Icons Size"), "",
             _("Decrease the Size of the Toolbar Icons"), [pActions](){ pActions->toolbar_icons_size_decrease(); }});
+        // The page and the tree have the keys, each for its own zoom
+        _add(CtMenuAction{view_cat, "zoom_in", "ct_zoom-in", _("Zoom _In"), "",
+            _("Make the Page Larger (Ctrl + Mouse Wheel Up)"), [pActions](){ pActions->zoom_in(); }});
+        _add(CtMenuAction{view_cat, "zoom_out", "ct_zoom-out", _("Zoom O_ut"), "",
+            _("Make the Page Smaller (Ctrl + Mouse Wheel Down)"), [pActions](){ pActions->zoom_out(); }});
+        _add(CtMenuAction{view_cat, "zoom_reset", "ct_zoom-in", _("Zoom to _100%"), "",
+            _("Show the Page at its Normal Size (Ctrl+0)"), [pActions](){ pActions->zoom_reset(); }});
         _add(CtMenuAction{view_cat, "toggle_fullscreen", "ct_fullscreen", _("Full Screen _On/Off"), "F11",
             _("Toggle Full Screen On/Off"), [pActions](){ pActions->toggle_fullscreen(); }});
     }

@@ -467,6 +467,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"tree_node_up", _("Up")}, {"tree_node_down", _("Down")}, {"tree_sibl_sort_asc", _("Sort")},
         {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")}, {"toggle_show_menubar", _("Menu Bar")},
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
+        {"zoom_in", _("Zoom In")}, {"zoom_out", _("Zoom Out")}, {"zoom_reset", CtString{"100%"}},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
         {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Read Text")},
         {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_edit", _("Properties")}, {"img_del", _("Delete")},
@@ -552,6 +553,7 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
     f_update();
     connect(pAction, &QAction::changed, pButton, f_update);
     connect(pButton, &QToolButton::clicked, this, [this, pButton, commandId]() { _run(commandId, pButton); });
+    pButton->setAutoRepeat("zoom_in" == commandId or "zoom_out" == commandId); // while it is held down
     if ("act_undo" == commandId) _new_menu_button(pButton, _fUndoMenu, true/*split*/);
     else if ("act_redo" == commandId) _new_menu_button(pButton, _fRedoMenu, true/*split*/);
     else if ("ct_open_file" == commandId) _new_menu_button(pButton, _fRecentDocsMenu, true/*split*/);

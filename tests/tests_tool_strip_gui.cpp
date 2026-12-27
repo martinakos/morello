@@ -375,6 +375,28 @@ TEST_F(StripFormatTest, AButtonIsPressedWhenItWouldRemoveTheFormat)
     }
 }
 
+TEST_F(StripFormatTest, ZoomButtons)
+{
+    strip().set_current_tab("view");
+    QApplication::processEvents();
+    const double before = _pWin->get_rt_zoom_scale_factor();
+    click("zoom_in");
+    click("zoom_in");
+    const double larger = _pWin->get_rt_zoom_scale_factor();
+    EXPECT_GT(larger, before);
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    click("zoom_out");
+    click("zoom_out");
+    EXPECT_DOUBLE_EQ(before, _pWin->get_rt_zoom_scale_factor());
+    // held down it goes on
+    CtStripButton* const pButton = strip().get_button("zoom_in");
+    QTest::mousePress(pButton, Qt::LeftButton);
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return _pWin->get_rt_zoom_scale_factor() > larger; }, 3000));
+    QTest::mouseRelease(pButton, Qt::LeftButton);
+    click("zoom_reset");
+    EXPECT_DOUBLE_EQ(1.0, _pWin->get_rt_zoom_scale_factor());
+}
+
 TEST_F(StripFormatTest, AlignmentNeedsLinesThatWrap)
 {
     const auto f_wrap = [this](const bool wrap) {

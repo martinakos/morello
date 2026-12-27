@@ -177,6 +177,19 @@ TEST_F(ConfigTest, GoBackAndForwardMoveToHome)
     EXPECT_EQ(nodes, own.toolStripNodesUiList);
 }
 
+TEST_F(ConfigTest, ZoomButtonsAreAddedToView)
+{
+    const auto f_view = [this](const std::string& list) {
+        return CtConfig{write("config.cfg", "[state]\ntool_strip_visible=true\n[misc]\ntool_strip_view_ui_list=" + list + "\n")}.toolStripViewUiList;
+    };
+    EXPECT_EQ(CtConst::TOOL_STRIP_VIEW_DEFAULT, f_view("toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,"
+                                                       "separator,nodes_all_expand,nodes_all_collapse,separator,toggle_fullscreen"));
+    EXPECT_EQ(CtConst::TOOL_STRIP_VIEW_DEFAULT, f_view("toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,"
+                                                       "separator,nodes_all_expand,nodes_all_collapse,separator,zoom_in,zoom_out,separator,toggle_fullscreen"));
+    EXPECT_EQ("", f_view("")); // which means the default
+    EXPECT_EQ("toggle_fullscreen", f_view("toggle_fullscreen"));
+}
+
 TEST_F(ConfigTest, RoundTrip)
 {
     CtConfig config{path("missing.cfg")};

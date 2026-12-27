@@ -113,7 +113,7 @@ In **Image Properties**, in the menu of the image, you can also set the size as 
 
 ## Zoom
 
-Hold `Ctrl` and turn the mouse wheel, or press `Ctrl++` and `Ctrl+-`. Text, images and tables change size together. `Ctrl+0` goes back to 100%. The current zoom is at the right end of the status bar.
+Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **Zoom In** and **Zoom Out** in the **View** tab. Text, images and tables change size together. `Ctrl+0`, or **100%** in the same tab, goes back to the normal size. The current zoom is at the right end of the status bar.
 
 ## Spelling
 

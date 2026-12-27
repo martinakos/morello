@@ -137,6 +137,9 @@ public:
     void nodes_collapse_all();
     void toolbar_icons_size_increase() { _toolbar_icons_size(1); }
     void toolbar_icons_size_decrease() { _toolbar_icons_size(-1); }
+    void zoom_in() { _pCtMainWin->zoom_text(true); }
+    void zoom_out() { _pCtMainWin->zoom_text(false); }
+    void zoom_reset() { _pCtMainWin->zoom_text(std::nullopt); }
     void toggle_fullscreen();
 
     // ---- ct_actions_format.cc
