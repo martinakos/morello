@@ -16,6 +16,7 @@
 #include "ct_storage_control.h"
 #include "ct_table_ops.h"
 #include "ct_timeline_panel.h"
+#include "ct_timeline_storage.h"
 #include <sqlite3.h>
 #include <QScrollBar>
 #include <QTemporaryDir>
@@ -1486,6 +1487,7 @@ protected:
         const std::vector<QRect>& rects = pWin->get_drawing_overlay()->getHighlightRegion();
         return std::any_of(rects.begin(), rects.end(), [centre](const QRect& rect) { return rect.contains(centre); });
     }
+    QTemporaryDir _tmpDir;
     void close(CtMainWin* pWin)
     {
         pWin->get_timeline_panel()->clear();
@@ -2113,5 +2115,121 @@ TEST_F(TimelineReplayTest, MouseClicks)
     f_click(treeView, pWin->get_tree_store().to_index(pWin->get_tree_store().get_node_from_node_id(1)));
     EXPECT_FALSE(panel->isReplaying());
     EXPECT_EQ(pWin->curr_tree_iter().get_node_id(), 1);
+    close(pWin);
+}
+
+// Real steps in a page: what is grouped, that a group is replayed, and the size of the file
+TEST_F(TimelineReplayTest, StepsOfTheSameKindAreOneEntry)
+{
+    CtMainWin* pWin = open_window();
+    const fs::path copy = fs::path{_tmpDir.path().toStdString()} / "copy.ctbx";
+    ASSERT_TRUE(pWin->file_save_as(copy));
+    auto* pBridge = pWin->get_command_bridge();
+    auto* panel = pWin->get_timeline_panel();
+    CtActions* const pActions = pWin->get_ct_actions();
+    select(pWin, 1);
+    CtTextView& view = pWin->get_text_view();
+    view.setFocus();
+    const CtTextBufferPtr pBuffer = pWin->curr_buffer();
+    pBuffer->place_cursor(pBuffer->end());
+    panel->clear();
+    const auto f_shown = [&]() {
+        pBridge->endTextEditSession();
+        pBridge->beginTextEditSession(1);
+        CtString ret;
+        const auto entries = panel->get_all_entries();
+        for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
+            if (CtTimelinePanel::VISIT_ACTION_TYPE != it->actionType) ret += (ret.empty() ? "" : ", ") + it->actionDescription;
+        }
+        panel->clear();
+        return ret;
+    };
+    for (int i = 0; i < 20; ++i) QTest::keyClick(&view, Qt::Key_Return);
+    EXPECT_EQ("Newline × 20", f_shown().raw());
+    for (int i = 0; i < 12; ++i) QTest::keyClick(&view, Qt::Key_Backspace);
+    EXPECT_EQ("Delete 12 chars", f_shown().raw());
+    const auto f_num = [&]() { pBridge->endTextEditSession(); pBridge->beginTextEditSession(1); size_t num{0}; for (const auto& e : panel->get_all_entries()) num += CtTimelinePanel::VISIT_ACTION_TYPE != e.actionType; panel->clear(); return num; };
+    QTest::keyClicks(&view, "one two three four five six seven ");
+    EXPECT_EQ(7u, f_num());
+
+    // a picture of about 200 kB: 100 copies of it would be 20 MB
+    QImage image{300, 240, QImage::Format_RGB32};
+    uint32_t noise{1};
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) { noise = noise * 1103515245u + 12345u; image.setPixel(x, y, noise >> 8); }
+    }
+    const uintmax_t sizeBefore = fs::file_size(CtTimelineStorage::get_timeline_file_path(copy));
+    pActions->object_insert(CtImagePng::make_desc(CtPixbuf::create(image)), "Insert image");
+    drainEvents();
+    CtImagePng* pImage{nullptr};
+    for (CtAnchoredWidget* pWidget : get_anchored_widgets(pBuffer)) {
+        if (auto pPicture = dynamic_cast<CtImagePng*>(pWidget); pPicture and pPicture->get_orig_pixbuf()->get_width() == 300) pImage = pPicture;
+    }
+    ASSERT_TRUE(pImage);
+    panel->clear();
+    pActions->curr_image_anchor = pImage;
+    for (int i = 0; i < 100; ++i) pActions->image_set_size(QSize{150 + i, 150});
+    ASSERT_EQ("Image size × 100", panel->get_all_entries().front().actionDescription);
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_LE(fs::file_size(CtTimelineStorage::get_timeline_file_path(copy)), sizeBefore + 10000u);
+    pImage = pActions->curr_image_anchor;
+    ASSERT_TRUE(pImage);
+    EXPECT_EQ(249, pImage->get_display_size().width());
+
+    // the group shows its first size and its last one
+    const int offset = pImage->getOffset();
+    std::set<int> widths;
+    ASSERT_TRUE(replay_action(panel, 0, [&]() {
+        if (auto pShown = dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset)))) widths.insert(pShown->get_display_size().width());
+    }));
+    EXPECT_EQ(widths, (std::set<int>{249, 300}));
+
+    // the steps are still there for the undo, one by one
+    pActions->requested_step_back();
+    drainEvents();
+    auto pUndone = dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset)));
+    ASSERT_TRUE(pUndone);
+    EXPECT_EQ(248, pUndone->get_display_size().width());
+    close(pWin);
+}
+
+// Four turns give the picture back, and each one is a step
+TEST_F(TimelineReplayTest, TurnsOfAPicture)
+{
+    CtMainWin* pWin = open_window();
+    CtActions* const pActions = pWin->get_ct_actions();
+    select(pWin, 1);
+    QImage image{40, 20, QImage::Format_RGB32};
+    image.fill(Qt::red);
+    image.setPixel(0, 0, qRgb(0, 0, 255));
+    const CtTextBufferPtr pBuffer = pWin->curr_buffer();
+    pBuffer->place_cursor(pBuffer->end());
+    const int offset = pBuffer->end().get_offset();
+    pActions->object_insert(CtImagePng::make_desc(CtPixbuf::create(image)), "Insert image");
+    drainEvents();
+    const auto f_picture = [&]() { return dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset))); };
+    ASSERT_TRUE(f_picture());
+    pActions->curr_image_anchor = f_picture();
+    pActions->image_set_size(QSize{80, 40});
+    pActions->image_turn(true/*clockwise*/);
+    EXPECT_EQ((QSize{40, 80}), f_picture()->get_display_size());
+    EXPECT_EQ(qRgb(0, 0, 255), f_picture()->get_orig_pixbuf()->image().pixel(19, 0));
+    for (int i = 0; i < 3; ++i) pActions->image_turn(true/*clockwise*/);
+    EXPECT_EQ((QSize{80, 40}), f_picture()->get_display_size());
+    EXPECT_EQ(image, f_picture()->get_orig_pixbuf()->image().convertToFormat(QImage::Format_RGB32));
+    pActions->image_flip(true/*horizontal*/);
+    EXPECT_EQ(qRgb(0, 0, 255), f_picture()->get_orig_pixbuf()->image().pixel(39, 0));
+    pActions->requested_step_back();
+    drainEvents();
+    EXPECT_EQ(qRgb(0, 0, 255), f_picture()->get_orig_pixbuf()->image().pixel(0, 0));
+
+    // not on a page that is read only
+    pActions->curr_image_anchor = f_picture();
+    CtTreeIter treeIter = pWin->curr_tree_iter();
+    treeIter.set_node_read_only(true);
+    pActions->image_set_size(QSize{10, 10});
+    pActions->image_turn(true);
+    EXPECT_EQ((QSize{80, 40}), f_picture()->get_display_size());
+    treeIter.set_node_read_only(false);
     close(pWin);
 }

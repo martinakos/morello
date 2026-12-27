@@ -38,7 +38,7 @@
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
-#include <QCoreApplication>
+#include <QApplication>
 #include <QTimer>
 #include <ctime>
 
@@ -417,6 +417,54 @@ void CtActions::image_copy()   { _object_to_clipboard(curr_image_anchor, false/*
 void CtActions::image_delete() { _object_delete(curr_image_anchor, "Delete image"); }
 void CtActions::image_save()   { _picture_save(curr_image_anchor); }
 
+void CtActions::_image_change(const CtPixbufPtr& picture, const QSize& size, const std::string& description)
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    if (not picture and size == curr_image_anchor->get_display_size()) return;
+    CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
+    if (picture) {
+        desc.contentData = CtImagePng::make_desc(picture).contentData;
+        desc.properties.erase("ocr_text");
+        desc.properties.erase("ocr_boxes");
+    }
+    const CtPixbufPtr shown = picture ? picture : curr_image_anchor->get_orig_pixbuf();
+    if (size == QSize{shown->get_width(), shown->get_height()}) {
+        desc.properties.erase("display_width");
+        desc.properties.erase("display_height");
+    }
+    else {
+        desc.setProperty("display_width", std::to_string(size.width()));
+        desc.setProperty("display_height", std::to_string(size.height()));
+    }
+    const CtChildAnchorPtr pAnchor = curr_image_anchor->getTextChildAnchor();
+    object_change(curr_image_anchor, desc, description);
+    // the page has a new object for the changed picture
+    if (pAnchor) curr_image_anchor = dynamic_cast<CtImagePng*>(pAnchor->pObject.get());
+}
+
+void CtActions::image_set_size(const QSize& size)
+{
+    _image_change({}, size.expandedTo(QSize{1, 1}), "Image size");
+}
+
+void CtActions::image_turn(const bool clockwise)
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    QApplication::setOverrideCursor(Qt::WaitCursor); // a second for a picture of 12 megapixels
+    const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
+    _image_change(curr_image_anchor->get_orig_pixbuf()->rotate_simple(clockwise), curr_image_anchor->get_display_size().transposed(),
+                  clockwise ? "Rotate image right" : "Rotate image left");
+}
+
+void CtActions::image_flip(const bool horizontal)
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
+    _image_change(curr_image_anchor->get_orig_pixbuf()->flip(horizontal), curr_image_anchor->get_display_size(),
+                  horizontal ? "Flip image horizontally" : "Flip image vertically");
+}
+
 void CtActions::image_edit()
 {
     if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
@@ -424,21 +472,8 @@ void CtActions::image_edit()
     CtDialogs::image_handle_dialog(*_pCtMainWin, pImage->get_orig_pixbuf(), pImage->get_display_size(), pImage,
         [this, pImage](const CtDialogs::CtImageDialogResult& result) {
             if (not pImage) return; // the page was changed while the dialog was open
-            CtWidgetDesc desc = pImage->to_widget_desc(0);
-            if (result.pixelsChanged) {
-                desc.contentData = CtImagePng::make_desc(result.picture).contentData;
-                desc.properties.erase("ocr_text");
-                desc.properties.erase("ocr_boxes");
-            }
-            if (result.displaySize == QSize{result.picture->get_width(), result.picture->get_height()}) {
-                desc.properties.erase("display_width");
-                desc.properties.erase("display_height");
-            }
-            else {
-                desc.setProperty("display_width", std::to_string(result.displaySize.width()));
-                desc.setProperty("display_height", std::to_string(result.displaySize.height()));
-            }
-            if (result.pixelsChanged or result.displaySize != pImage->get_display_size()) object_change(pImage, desc, "Edit image");
+            curr_image_anchor = pImage;
+            _image_change(result.pixelsChanged ? result.picture : CtPixbufPtr{}, result.displaySize, "Edit image");
         });
 }
 

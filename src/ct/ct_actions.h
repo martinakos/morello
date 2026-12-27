@@ -244,6 +244,10 @@ public:
     void latex_cut();
     void latex_copy();
     void latex_delete();
+    // Changes of the size and of the pixels of the current picture, each one a step for the undo
+    void image_set_size(const QSize& size);
+    void image_turn(bool clockwise);
+    void image_flip(bool horizontal);
     void image_save();
     void image_edit();
     void image_cut();
@@ -281,6 +285,8 @@ public:
     void table_cell_align_center();
     void table_cell_align_right();
     void table_edit_properties();
+    // The focus can be in a field that goes on after the change: then it stays there
+    void table_set_props(const CtTableOps::PropsChange& change, const std::string& description, bool keep_focus);
     void table_export();
 
     // ---- ct_actions_find.cc
@@ -360,7 +366,9 @@ private:
     // The table where the user is, or false after saying that there is none
     bool _is_there_table_or_error(const bool to_change = true);
     // Changes the current table as one step for the undo, and goes to a cell of it
-    void _table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change);
+    void _table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change, bool keep_focus = false);
+    // The pixels are the same without a picture
+    void _image_change(const CtPixbufPtr& picture, const QSize& size, const std::string& description);
     void _table_column_width(const int change);
     void _table_cell_align(const std::string& halign);
     void _object_to_clipboard(CtAnchoredWidget* pWidget, const bool cut);

@@ -58,22 +58,27 @@ bool row_move_up(CtWidgetDesc& table, size_t row);
 bool col_move_left(CtWidgetDesc& table, size_t col);
 bool rows_sort(CtWidgetDesc& table, bool ascending);
 
+// Of one cell
+int         cell_border_width(const CtTableStyle& style, size_t row, size_t col);
+std::string cell_border_color(const CtTableStyle& style, size_t row, size_t col);
 bool set_cell_halign(CtWidgetDesc& table, size_t row, size_t col, const std::string& halign);
 
-// What the dialog of the properties of a table changes, and for which cells. A scope None changes nothing
+// What the properties of a table become, and for which cells. A scope None changes nothing
 struct PropsChange {
     enum class Scope { None, Cell, Row, Column, Table };
     Scope       colWidthScope{Scope::None};   // Column or Table
     int         colWidth{0};
     Scope       rowHeightScope{Scope::None};  // Row or Table
     int         rowHeight{0};
-    Scope       alignScope{Scope::None};
+    Scope       hAlignScope{Scope::None};
     std::string hAlign{"left"};
+    Scope       vAlignScope{Scope::None};
     std::string vAlign{"top"};
     Scope       wrapScope{Scope::None};
     bool        wrap{false};
-    Scope       borderScope{Scope::None};
+    Scope       borderWidthScope{Scope::None};
     int         borderWidth{1};
+    Scope       borderColorScope{Scope::None};
     std::string borderColor{"#000000"};
     Scope       bgScope{Scope::None};
     std::string bgColor;                      // empty takes the colour away

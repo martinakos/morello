@@ -33,6 +33,7 @@
 #include "ct_storage_control.h"
 #include "ct_table.h"
 #include "ct_text_view.h"
+#include "ct_timeline_grouping.h"
 #include "ct_tree_view.h"
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -188,6 +189,17 @@ void CtTimelineModel::replace_newest_action(const CtTimelineEntry& entry)
     dataChanged(index(0, 0, groupIndex), index(0, NUM_COLUMNS - 1, groupIndex));
 }
 
+void CtTimelineModel::join_newest_actions(const CtTimelineEntry& entry, const size_t numReplaced)
+{
+    if (numReplaced > 1u) {
+        std::vector<CtTimelineEntry>& actions = _groups.front().actions;
+        beginRemoveRows(index(0, 0), 1, static_cast<int>(numReplaced) - 1);
+        actions.erase(actions.begin() + 1, actions.begin() + static_cast<std::ptrdiff_t>(numReplaced));
+        endRemoveRows();
+    }
+    replace_newest_action(entry);
+}
+
 void CtTimelineModel::set_groups(std::deque<Group>&& groups)
 {
     beginResetModel();
@@ -292,6 +304,11 @@ void CtTimelinePanel::add_entry(const CtTimelineEntry& entry)
     // otherwise it starts a new entry
     const auto& groups = _pModel->groups();
     if (groups.empty() or groups.front().nodeId != entry.nodeId) _pModel->add_group(entry.nodeId, {});
+    if (const auto joined = CtTimelineGrouping::join(groups.front().actions, entry)) {
+        _pModel->join_newest_actions(joined->entry, joined->numReplaced);
+        _changed();
+        return;
+    }
     _pModel->add_action(entry);
     // also an entry started by a visit, which had nothing to unfold
     if (1u == groups.front().actions.size()) _unfold_only(0);
@@ -543,7 +560,7 @@ std::vector<const CtTimelineEntry*> CtTimelinePanel::_actions_until(const CtTime
 bool CtTimelinePanel::_replay_text(const CtTimelineEntry& entry)
 {
     // Drawing and node-level entries don't produce content deltas and would break the chain
-    static const std::set<std::string> contentTypes{"INS", "DEL", "FMT", "RFM", "TED", "WIns", "WMod", "TCel", "RCel", "CBed"};
+    static const std::set<std::string> contentTypes{"INS", "DEL", "FMT", "RFM", "TED", "WIns", "WMod", "WPrp", "TCel", "RCel", "CBed"};
     CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->getDocumentModel()->getNodeById(entry.nodeId)) return false;
     const std::vector<const CtTimelineEntry*> actions = _actions_until(entry, contentTypes);

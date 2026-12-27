@@ -46,6 +46,11 @@ public:
     // marked so that replaying the entry applies that delta the other way round
     static std::string markUndone(const std::string& deltaData);
 
+    // The change of an object of which only properties changed. Empty when more than that changed
+    static std::string serializePropsChange(const std::string& fileOffset, const CtWidgetDesc& before, const CtWidgetDesc& after);
+    // The data of two entries that follow each other, as one entry. Both are undone steps, or none is
+    static std::string join(const std::string& older, const std::string& newer);
+
     static bool applyReverse(CtNodeContent& content, const std::string& deltaData);
     static bool applyForward(CtNodeContent& content, const std::string& deltaData);
     static bool isReplayable(const std::string& deltaData);

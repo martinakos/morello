@@ -612,10 +612,8 @@ bool CtDialogs::table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& tabl
     pWrap->setChecked(get_cell_wrap(style, row, col, CtConfig::tableLineWrapping));
     auto pWrapScope = f_group(_("Text Reflow"), allScopes, {pWrap});
 
-    const auto itWidth = style.cellBorderWidths.find({row, col});
-    const auto itColor = style.cellBorderColors.find({row, col});
-    auto pBorderWidth = spin_box(0, 10, style.cellBorderWidths.end() != itWidth ? itWidth->second : style.borderWidth);
-    auto pBorderColor = new ColorButton{ctMainWin, style.cellBorderColors.end() != itColor ? itColor->second : style.borderColor};
+    auto pBorderWidth = spin_box(0, 10, CtTableOps::cell_border_width(style, row, col));
+    auto pBorderColor = new ColorButton{ctMainWin, CtTableOps::cell_border_color(style, row, col)};
     auto pBorderScope = f_group(_("Border"), allScopes, {new QLabel{_("Border Width")}, pBorderWidth, new QLabel{_("Border Color")}, pBorderColor});
 
     auto pBgColor = new ColorButton{ctMainWin, get_cell_bg_color(style, row, col)};
@@ -633,12 +631,12 @@ bool CtDialogs::table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& tabl
     change.colWidth = pWidth->value();
     change.rowHeightScope = f_scope(pHeightScope);
     change.rowHeight = pHeight->value();
-    change.alignScope = f_scope(pAlignScope);
+    change.hAlignScope = change.vAlignScope = f_scope(pAlignScope);
     change.hAlign = pHAlign->currentData().toString().toStdString();
     change.vAlign = pVAlign->currentData().toString().toStdString();
     change.wrapScope = f_scope(pWrapScope);
     change.wrap = pWrap->isChecked();
-    change.borderScope = f_scope(pBorderScope);
+    change.borderWidthScope = change.borderColorScope = f_scope(pBorderScope);
     change.borderWidth = pBorderWidth->value();
     change.borderColor = pBorderColor->get_color();
     change.bgScope = f_scope(pBgScope);

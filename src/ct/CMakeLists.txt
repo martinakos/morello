@@ -19,6 +19,7 @@ add_library(morello_core STATIC
   ct_xml_helper.cc
   ct_document_model.cc
   ct_delta_engine.cc
+  ct_timeline_grouping.cc
   ct_crypto.cc
   ct_command.cc
   ct_text_commands.cc

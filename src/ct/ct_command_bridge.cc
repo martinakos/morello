@@ -34,6 +34,7 @@
 #include "ct_node_commands.h"
 #include "ct_storage_control.h"
 #include "ct_text_commands.h"
+#include "ct_timeline_grouping.h"
 #include "ct_timeline_panel.h"
 #include "ct_widgets.h"
 #include <QApplication>
@@ -1592,6 +1593,8 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, Timeli
     // Serialize delta data for replay
     entry.deltaData = cmd->serializeDelta();
     if (isUndo) entry.deltaData = CtDeltaEngine::markUndone(entry.deltaData);
+
+    entry.kind = CtTimelineGrouping::kind_of(entry);
 
     // Capture cursor/scroll
     if (const CtTextBufferPtr buffer = _pMainWin->curr_buffer()) {

@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <functional>
 #include <numeric>
+#include <set>
 
 namespace {
 
@@ -313,6 +314,18 @@ bool set_cell_halign(CtWidgetDesc& table, const size_t row, const size_t col, co
     return true;
 }
 
+int cell_border_width(const CtTableStyle& style, const size_t row, const size_t col)
+{
+    const auto it = style.cellBorderWidths.find({row, col});
+    return it != style.cellBorderWidths.end() ? it->second : style.borderWidth;
+}
+
+std::string cell_border_color(const CtTableStyle& style, const size_t row, const size_t col)
+{
+    const auto it = style.cellBorderColors.find({row, col});
+    return it != style.cellBorderColors.end() ? it->second : style.borderColor;
+}
+
 bool change_props(CtWidgetDesc& table, const size_t row, const size_t col, const PropsChange& change)
 {
     using Scope = PropsChange::Scope;
@@ -330,16 +343,16 @@ bool change_props(CtWidgetDesc& table, const size_t row, const size_t col, const
     }
     else if (Scope::Row == change.rowHeightScope) style.rowMinHeights[row] = change.rowHeight;
 
-    if (Scope::Table == change.alignScope) {
+    if (Scope::Table == change.hAlignScope) {
         style.tableHAlignDefault = "left" == change.hAlign ? "" : change.hAlign;
-        style.tableVAlignDefault = "top" == change.vAlign ? "" : change.vAlign;
         style.cellHAlign.clear();
+    }
+    f_for_cells(change.hAlignScope, [&](const CellKey& cell) { style.cellHAlign[cell] = change.hAlign; });
+    if (Scope::Table == change.vAlignScope) {
+        style.tableVAlignDefault = "top" == change.vAlign ? "" : change.vAlign;
         style.cellVAlign.clear();
     }
-    f_for_cells(change.alignScope, [&](const CellKey& cell) {
-        style.cellHAlign[cell] = change.hAlign;
-        style.cellVAlign[cell] = change.vAlign;
-    });
+    f_for_cells(change.vAlignScope, [&](const CellKey& cell) { style.cellVAlign[cell] = change.vAlign; });
 
     if (Scope::Table == change.wrapScope) {
         style.tableWrapDefault = change.wrap;
@@ -348,19 +361,29 @@ bool change_props(CtWidgetDesc& table, const size_t row, const size_t col, const
     }
     f_for_cells(change.wrapScope, [&](const CellKey& cell) { style.cellWrap[cell] = change.wrap; });
 
-    if (Scope::Table == change.borderScope) {
+    if (Scope::Table == change.borderWidthScope) {
         style.borderWidth = change.borderWidth;
-        style.borderColor = change.borderColor;
         style.cellBorderWidths.clear();
-        style.cellBorderColors.clear();
-        style.cellBorderSeq.clear();
     }
-    else if (Scope::None != change.borderScope) ++style.borderSeqCounter;
-    f_for_cells(change.borderScope, [&](const CellKey& cell) {
-        style.cellBorderWidths[cell] = change.borderWidth;
-        style.cellBorderColors[cell] = change.borderColor;
-        style.cellBorderSeq[cell] = style.borderSeqCounter;
+    if (Scope::Table == change.borderColorScope) {
+        style.borderColor = change.borderColor;
+        style.cellBorderColors.clear();
+    }
+    if (style.cellBorderWidths.empty() and style.cellBorderColors.empty()) style.cellBorderSeq.clear();
+    // The cells that get a border of their own now are over the ones that got it before
+    std::set<CellKey> newBorders;
+    f_for_cells(change.borderWidthScope, [&](const CellKey& cell) {
+        if (cell_border_width(style, cell.first, cell.second) != change.borderWidth) newBorders.insert(cell);
     });
+    f_for_cells(change.borderColorScope, [&](const CellKey& cell) {
+        if (cell_border_color(style, cell.first, cell.second) != change.borderColor) newBorders.insert(cell);
+    });
+    if (not newBorders.empty()) {
+        ++style.borderSeqCounter;
+        const auto f_border = [&](const CellKey& cell) { style.cellBorderSeq[cell] = style.borderSeqCounter; };
+        f_for_cells(change.borderWidthScope, [&](const CellKey& cell) { style.cellBorderWidths[cell] = change.borderWidth; f_border(cell); });
+        f_for_cells(change.borderColorScope, [&](const CellKey& cell) { style.cellBorderColors[cell] = change.borderColor; f_border(cell); });
+    }
 
     if (Scope::Table == change.bgScope) {
         style.tableBgColor = change.bgColor;

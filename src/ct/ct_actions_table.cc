@@ -48,7 +48,7 @@ bool CtActions::_is_there_table_or_error(const bool to_change/*= true*/)
     return not to_change or _is_curr_node_not_read_only_or_error();
 }
 
-void CtActions::_table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change)
+void CtActions::_table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change, const bool keep_focus)
 {
     if (not _is_there_table_or_error()) return;
     const QPointer<CtTableRich> pTable = curr_table_anchor;
@@ -61,6 +61,7 @@ void CtActions::_table_change(const std::string& description, const std::functio
     if (changed) object_change(pTable, desc, description);
     if (not pTable) return;
     pTable->set_current_row_column(std::min(row, pTable->get_num_rows() - 1u), std::min(col, pTable->get_num_columns() - 1u));
+    if (keep_focus) return;
     pTable->grab_focus();
     // it may have the focus already
     _pCtMainWin->view_got_focus(pTable->curr_cell_text_view());
@@ -217,6 +218,11 @@ void CtActions::table_edit_properties()
     _table_change("Edit table properties", [this](CtWidgetDesc& table, size_t& row, size_t& col) {
         return CtDialogs::table_properties_dialog(*_pCtMainWin, table, row, col);
     });
+}
+
+void CtActions::table_set_props(const CtTableOps::PropsChange& change, const std::string& description, const bool keep_focus)
+{
+    _table_change(description, [&change](CtWidgetDesc& table, size_t& row, size_t& col) { return CtTableOps::change_props(table, row, col, change); }, keep_focus);
 }
 
 void CtActions::table_export()

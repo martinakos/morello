@@ -22,6 +22,7 @@
  */
 
 #include "ct_widget_commands.h"
+#include "ct_delta_engine.h"
 #include "ct_logging.h"
 #include "ct_base.h"
 
@@ -235,6 +236,8 @@ std::string InsertWidgetDeltaCommand::serializeDelta() const
 
 std::string ModifyWidgetDeltaCommand::serializeDelta() const
 {
+    // without the picture, or the cells, when they are the same
+    if (const std::string props = CtDeltaEngine::serializePropsChange(_recorded.str(), _oldWidgetDesc, _newWidgetDesc); not props.empty()) return props;
     std::string oldXml = _oldWidgetDesc.toXml(_charOffset).raw();
     std::string newXml = _newWidgetDesc.toXml(_charOffset).raw();
     return "WMod|" + _recorded.str() + "|" + CtBase64::encode(oldXml) + "|" + CtBase64::encode(newXml);

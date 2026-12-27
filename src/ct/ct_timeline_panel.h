@@ -61,6 +61,8 @@ public:
     void add_group(int64_t nodeId, const std::optional<CtTimelineEntry>& visit);
     void add_action(const CtTimelineEntry& entry); // to the newest group
     void replace_newest_action(const CtTimelineEntry& entry);
+    // The entry takes the place of the newest ones
+    void join_newest_actions(const CtTimelineEntry& entry, size_t numReplaced);
     void set_groups(std::deque<Group>&& groups);
     // For changes in what the rows show, or in data that they do not show
     std::deque<Group>& groups_mut() { return _groups; }

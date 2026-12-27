@@ -25,6 +25,9 @@
 #include "ct_base.h"
 #include "ct_logging.h"
 #include <algorithm>
+#include <map>
+#include <optional>
+#include <set>
 #include <sstream>
 #include <vector>
 
@@ -262,6 +265,30 @@ bool forwardWMod(CtNodeContent& content, const std::vector<std::string>& parts)
     return true;
 }
 
+// WPrp|offset|property|old|new|property|old|new... A value is "-" when the property is not there,
+// otherwise "+" and its base64
+std::string prop_value(const CtWidgetDesc& desc, const std::string& key)
+{
+    const auto it = desc.properties.find(key);
+    return it == desc.properties.end() ? "-" : "+" + CtBase64::encode(it->second);
+}
+
+bool applyWPrp(CtNodeContent& content, const std::vector<std::string>& parts, const bool forward)
+{
+    if (parts.size() < 2 or 0 != (parts.size() - 2) % 3) return false;
+    const int offset = pos_of(content, parts[1]);
+    CtWidgetDesc desc = content.getWidgetDescAt(offset);
+    if (desc.type == CtAnchWidgType::None) return false;
+    for (size_t i = 2; i < parts.size(); i += 3) {
+        const std::string& value = parts[i + (forward ? 2 : 1)];
+        if (value.empty()) return false;
+        if ('-' == value.front()) desc.properties.erase(parts[i]);
+        else desc.properties[parts[i]] = CtBase64::decode(value.substr(1));
+    }
+    content.replaceWidget(offset, desc);
+    return true;
+}
+
 bool reverseTCel(CtNodeContent& content, const std::vector<std::string>& parts)
 {
     if (parts.size() < 6) return false;
@@ -339,6 +366,7 @@ bool applySingleReverse(CtNodeContent& content, const std::string& line)
     if (type == "TED") return reverseTED(content, parts);
     if (type == "WIns") return reverseWIns(content, parts);
     if (type == "WMod") return reverseWMod(content, parts);
+    if (type == "WPrp") return applyWPrp(content, parts, false/*forward*/);
     if (type == "TCel") return reverseTCel(content, parts);
     if (type == "CBed") return reverseCBed(content, parts);
     if (type == "RCel") return reverseRCel(content, parts);
@@ -358,6 +386,7 @@ bool applySingleForward(CtNodeContent& content, const std::string& line)
     if (type == "TED") return forwardTED(content, parts);
     if (type == "WIns") return forwardWIns(content, parts);
     if (type == "WMod") return forwardWMod(content, parts);
+    if (type == "WPrp") return applyWPrp(content, parts, true/*forward*/);
     if (type == "TCel") return forwardTCel(content, parts);
     if (type == "CBed") return forwardCBed(content, parts);
     if (type == "RCel") return forwardRCel(content, parts);
@@ -674,7 +703,87 @@ bool applySingleForwardDrawing(std::vector<CtDrawingCanvas>& canvases, const std
     return false;
 }
 
+int num_chars(const std::string& text) { return static_cast<int>(CtString{text}.toStdU32String().size()); }
+
+// Two changes that follow each other as one, or nothing when they have to stay two
+std::optional<std::string> join_lines(const std::string& older, const std::string& newer)
+{
+    const auto a = splitPipe(older), b = splitPipe(newer);
+    if (a.size() < 2 or b.size() < 2 or a[0] != b[0]) return std::nullopt;
+    const std::string& type = a[0];
+    if ("INS" == type and 4 == a.size() and 4 == b.size() and a[3] == b[3]) {
+        const std::string text = CtBase64::decode(a[2]);
+        if (std::stoi(b[1]) != std::stoi(a[1]) + num_chars(text)) return std::nullopt;
+        return "INS|" + a[1] + "|" + CtBase64::encode(text + CtBase64::decode(b[2])) + "|" + a[3];
+    }
+    if ("DEL" == type and 4 == a.size() and 4 == b.size() and a[3] == b[3] and
+        not a[2].empty() and 'T' == a[2].front() and not b[2].empty() and 'T' == b[2].front())
+    {
+        const std::string first = CtBase64::decode(a[2].substr(1)), second = CtBase64::decode(b[2].substr(1));
+        const int firstStart = std::stoi(a[1]), secondStart = std::stoi(b[1]);
+        // the Delete key, and Backspace
+        if (secondStart == firstStart) return "DEL|" + a[1] + "|T" + CtBase64::encode(first + second) + "|" + a[3];
+        if (secondStart + num_chars(second) == firstStart) return "DEL|" + b[1] + "|T" + CtBase64::encode(second + first) + "|" + a[3];
+        return std::nullopt;
+    }
+    if ("WMod" == type and 4 == a.size() and 4 == b.size() and a[1] == b[1]) return "WMod|" + a[1] + "|" + a[2] + "|" + b[3];
+    // the whole cell before and after
+    if ("RCel" == type and 6 == a.size() and 6 == b.size() and a[1] == b[1] and a[2] == b[2] and a[3] == b[3]) {
+        return "RCel|" + a[1] + "|" + a[2] + "|" + a[3] + "|" + a[4] + "|" + b[5];
+    }
+    if ("WPrp" == type and a[1] == b[1] and 0 == (a.size() - 2) % 3 and 0 == (b.size() - 2) % 3) {
+        std::map<std::string, std::pair<std::string, std::string>> props;
+        for (size_t i = 2; i < a.size(); i += 3) props[a[i]] = {a[i + 1], a[i + 2]};
+        for (size_t i = 2; i < b.size(); i += 3) {
+            const auto [it, isNew] = props.try_emplace(b[i], b[i + 1], b[i + 2]);
+            if (not isNew) it->second.second = b[i + 2];
+        }
+        std::string result = "WPrp|" + a[1];
+        for (const auto& [key, values] : props) {
+            if (values.first != values.second) result += "|" + key + "|" + values.first + "|" + values.second;
+        }
+        return result;
+    }
+    return std::nullopt;
+}
+
 } // anonymous namespace
+
+/*static*/std::string CtDeltaEngine::serializePropsChange(const std::string& fileOffset, const CtWidgetDesc& before, const CtWidgetDesc& after)
+{
+    if (before.type != after.type or before.contentData != after.contentData or
+        before.tableData != after.tableData or before.richTableData != after.richTableData) return "";
+    std::set<std::string> keys;
+    for (const auto& [key, value] : before.properties) keys.insert(key);
+    for (const auto& [key, value] : after.properties) keys.insert(key);
+    std::string result = "WPrp|" + fileOffset;
+    for (const std::string& key : keys) {
+        if (key.find_first_of("|\n") != std::string::npos) return "";
+        const std::string oldValue = prop_value(before, key), newValue = prop_value(after, key);
+        if (oldValue != newValue) result += "|" + key + "|" + oldValue + "|" + newValue;
+    }
+    return result;
+}
+
+/*static*/std::string CtDeltaEngine::join(const std::string& older, const std::string& newer)
+{
+    if (older.empty()) return newer;
+    if (newer.empty()) return older;
+    std::string olderSteps, newerSteps;
+    // the steps undone, from the last one to the first one, are the steps done in the opposite order
+    if (stripUndoneMark(older, olderSteps) and stripUndoneMark(newer, newerSteps)) return markUndone(join(newerSteps, olderSteps));
+    std::vector<std::string> lines = splitLines(older);
+    for (const std::string& line : splitLines(newer)) {
+        if (const auto joined = lines.empty() ? std::nullopt : join_lines(lines.back(), line)) lines.back() = *joined;
+        else lines.push_back(line);
+    }
+    std::string result;
+    for (const std::string& line : lines) {
+        if (not result.empty()) result += '\n';
+        result += line;
+    }
+    return result;
+}
 
 /*static*/std::string CtDeltaEngine::markUndone(const std::string& deltaData)
 {
@@ -737,7 +846,7 @@ bool CtDeltaEngine::isReplayable(const std::string& deltaData)
         if (parts.empty()) return false;
         const std::string& type = parts[0];
         if (type != "INS" && type != "DEL" && type != "FMT" && type != "RFM" &&
-            type != "TED" && type != "WIns" && type != "WMod" &&
+            type != "TED" && type != "WIns" && type != "WMod" && type != "WPrp" &&
             type != "TCel" && type != "CBed" && type != "RCel") {
             return false;
         }
@@ -761,7 +870,11 @@ bool CtDeltaEngine::applyReverseDrawing(std::vector<CtDrawingCanvas>& canvases, 
     if (deltaData.empty()) return false;
     if (std::string rest; stripUndoneMark(deltaData, rest)) return applyForwardDrawing(canvases, rest);
     try {
-        return applySingleReverseDrawing(canvases, deltaData);
+        const auto lines = splitLines(deltaData);
+        for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
+            if (!applySingleReverseDrawing(canvases, *it)) return false;
+        }
+        return true;
     }
     catch (const std::exception& e) {
         ctlog::error("CtDeltaEngine::applyReverseDrawing: {}", e.what());
@@ -774,7 +887,10 @@ bool CtDeltaEngine::applyForwardDrawing(std::vector<CtDrawingCanvas>& canvases, 
     if (deltaData.empty()) return false;
     if (std::string rest; stripUndoneMark(deltaData, rest)) return applyReverseDrawing(canvases, rest);
     try {
-        return applySingleForwardDrawing(canvases, deltaData);
+        for (const std::string& line : splitLines(deltaData)) {
+            if (!applySingleForwardDrawing(canvases, line)) return false;
+        }
+        return true;
     }
     catch (const std::exception& e) {
         ctlog::error("CtDeltaEngine::applyForwardDrawing: {}", e.what());

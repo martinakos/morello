@@ -1,15 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <title>Morello</title>
-  <g fill="none" stroke="#3f5e22" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M24,10 V58 Q24,66 32,66 H62 Q71,66 71,72" stroke-width="6"/>
-    <path d="M24,18 H38 M24,34 H38 M24,50 H38" stroke-width="5"/>
-  </g>
-  <g fill="#5f8f3a">
-    <rect x="42" y="13" width="58" height="10" rx="5"/>
-    <rect x="42" y="29" width="44" height="10" rx="5"/>
-    <rect x="42" y="45" width="52" height="10" rx="5"/>
-  </g>
-  <path fill="#5a0f1f" transform="translate(78 97) rotate(-15)" d="M0,-25 C9,-33 30,-27 30,0 C30,19 16,30 0,30 C-16,30 -30,19 -30,0 C-30,-27 -9,-33 0,-25 Z"/>
-  <ellipse fill="#b2384f" cx="67" cy="88" rx="5" ry="9" transform="rotate(25 67 88)"/>
+  <path d="M0,20 H48 Q60,20 60,32 V41" stroke="#3f5e22" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(70 78) rotate(-15) scale(1.55)" fill="#5a0f1f" d="M0,-25 C9,-33 30,-27 30,0 C30,19 16,30 0,30 C-16,30 -30,19 -30,0 C-30,-27 -9,-33 0,-25 Z"/>
+  <ellipse cx="53" cy="67" rx="7.5" ry="13" fill="#b2384f" transform="rotate(25 53 67)"/>
 </svg>

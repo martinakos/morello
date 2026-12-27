@@ -136,6 +136,10 @@ struct CtTimelineEntry
     // the node is deleted
     std::string nodeName;
     std::string nodePath;
+    // Not saved. For CtTimelineGrouping: empty when the entry is not put together with others,
+    // as those of a file, and the number of steps that it has
+    std::string kind;
+    int         count{1};
 };
 
 struct CtRecentDocRestore

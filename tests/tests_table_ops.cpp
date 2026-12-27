@@ -237,7 +237,7 @@ TEST(TableOps, PropertiesForTheirScope)
     change.colWidth = 120;
     change.rowHeightScope = Scope::Row;
     change.rowHeight = 44;
-    change.alignScope = Scope::Row;
+    change.hAlignScope = change.vAlignScope = Scope::Row;
     change.hAlign = "center";
     change.vAlign = "bottom";
     change.wrapScope = Scope::Column;
@@ -266,4 +266,38 @@ TEST(TableOps, PropertiesForTheirScope)
     style = CtTableStyle::fromWidgetDesc(desc);
     EXPECT_EQ("#00ff00", get_cell_bg_color(style, 1, 1));
     EXPECT_EQ("#00ff00", get_cell_bg_color(style, 2, 0));
+}
+
+// Each property alone, for each scope: the others stay as they are
+TEST(TableOps, OnePropertyDoesNotChangeAnother)
+{
+    using Scope = CtTableOps::PropsChange::Scope;
+    for (const Scope scope : {Scope::Cell, Scope::Row, Scope::Column, Scope::Table}) {
+        CtWidgetDesc desc = CtTableOps::make_table(3, 3, 100);
+        CtTableOps::PropsChange change;
+        change.vAlignScope = change.borderColorScope = Scope::Cell;
+        change.vAlign = "bottom";
+        change.borderColor = "#ff0000";
+        ASSERT_TRUE(CtTableOps::change_props(desc, 1, 1, change));
+
+        change = {};
+        change.hAlignScope = scope;
+        change.hAlign = "center";
+        ASSERT_TRUE(CtTableOps::change_props(desc, 1, 1, change));
+        change = {};
+        change.borderWidthScope = scope;
+        change.borderWidth = 3;
+        ASSERT_TRUE(CtTableOps::change_props(desc, 1, 1, change));
+        const CtTableStyle style = CtTableStyle::fromWidgetDesc(desc);
+        EXPECT_EQ("center", get_cell_halign(style, 1, 1));
+        EXPECT_EQ("bottom", get_cell_valign(style, 1, 1));
+        EXPECT_EQ(3, CtTableOps::cell_border_width(style, 1, 1));
+        EXPECT_EQ("#ff0000", CtTableOps::cell_border_color(style, 1, 1));
+        EXPECT_EQ(Scope::Table == scope ? 3 : style.borderWidth, CtTableOps::cell_border_width(style, 0, 0));
+        const CtCellBorders borders = get_cell_borders(style, 1, 1, 3, 3);
+        EXPECT_EQ(3, borders.right.width);
+        EXPECT_EQ("#ff0000", borders.right.color);
+        // the same again is not a change
+        EXPECT_FALSE(CtTableOps::change_props(desc, 1, 1, change));
+    }
 }
