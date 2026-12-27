@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.30.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-11 01:03+0200\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Polish\n"
@@ -441,22 +441,22 @@ msgid "Height"
 msgstr "Wysokość"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Pokaż tekst OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skanowanie..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Zeskanowano"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nie znaleziono tekstu"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nie zeskanowano"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -967,7 +967,7 @@ msgid "Read Only"
 msgstr "Tylko do odczytu"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Zawijaj wiersze"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2346,6 +2346,24 @@ msgstr "Zmniejsz rozmiar ikon na pasku narzędzi"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Zmniejsz rozmiar ikon na pasku narzędzi"
 
+msgid "Zoom _In"
+msgstr "_Powiększ"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Powiększ stronę (Ctrl + kółko myszy w górę)"
+
+msgid "Zoom O_ut"
+msgstr "P_omniejsz"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Pomniejsz stronę (Ctrl + kółko myszy w dół)"
+
+msgid "Zoom to _100%"
+msgstr "Powiększenie _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Pokaż stronę w normalnym rozmiarze (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Pełny ekran Włącz/Wyłącz"
 
@@ -2678,6 +2696,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Użyj ścieżek względnych dla plików i katalogów"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Zawijaj wiersze w nowych gałęziach"
 
 msgid "Text Editor"
 msgstr ""
@@ -3076,7 +3097,7 @@ msgid "Subnodes"
 msgstr "Podgałęzie"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Powiększenie"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3286,6 +3307,12 @@ msgstr "Zwiń wszystko"
 msgid "Full Screen"
 msgstr "Pełny ekran"
 
+msgid "Zoom In"
+msgstr "Powiększ"
+
+msgid "Zoom Out"
+msgstr "Pomniejsz"
+
 msgid "Add Row"
 msgstr "Dodaj wiersz"
 
@@ -3318,6 +3345,9 @@ msgstr "Szukaj we wszystkich węzłach"
 
 msgid "Normal"
 msgstr "Normalny"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Wyłączone, ponieważ „Zawijaj wiersze” jest wyłączone w oknie „Właściwości gałęzi”"
 
 msgid "The cells that change"
 msgstr "Komórki, które się zmienią"

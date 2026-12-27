@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-11 00:15+0400\n"
 "Last-Translator: Seda Stamboltsyan <sedastam@yandex.com>\n"
 "Language-Team: Armenian\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "Բարձրություն"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Ցուցադրել OCR տեքստը"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Սկանավորում..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Սկանավորված է"
 
 msgid "No text found"
-msgstr ""
+msgstr "Տեքստ չի գտնվել"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Սկանավորված չէ"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -968,7 +968,7 @@ msgid "Read Only"
 msgstr "Միայն ընթերցման համար"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Տողադարձել տողերը"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2347,6 +2347,24 @@ msgstr "_Փոքրացնել գործիքագոտու պատկերակները"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Փոքրացնել գործիքագոտու պատկերակները"
 
+msgid "Zoom _In"
+msgstr "Մ_եծացնել"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Մեծացնել էջը (Ctrl + մկնիկի անիվը վերև)"
+
+msgid "Zoom O_ut"
+msgstr "Փո_քրացնել"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Փոքրացնել էջը (Ctrl + մկնիկի անիվը ներքև)"
+
+msgid "Zoom to _100%"
+msgstr "Մասշտաբը՝ _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Ցուցադրել էջը սովորական չափով (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Ամբ_ողջ էկրանով"
 
@@ -2679,6 +2697,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Նիշքերի և պանակների համար գործածել հարաբերական ուղիներ"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Տողադարձել տողերը նոր ճյուղերում"
 
 msgid "Text Editor"
 msgstr ""
@@ -3077,7 +3098,7 @@ msgid "Subnodes"
 msgstr "Ենթաճյուղեր"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Մասշտաբ"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3285,6 +3306,12 @@ msgstr "Ծալել բոլորը"
 msgid "Full Screen"
 msgstr "Ամբողջ էկրան"
 
+msgid "Zoom In"
+msgstr "Մեծացնել"
+
+msgid "Zoom Out"
+msgstr "Փոքրացնել"
+
 msgid "Add Row"
 msgstr "Ավելացնել տող"
 
@@ -3317,6 +3344,9 @@ msgstr "Փնտրել բոլոր հանգույցներում"
 
 msgid "Normal"
 msgstr "Սովորական"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Անջատված է, քանի որ «Տողադարձել տողերը»-ը անջատված է «Ճյուղի հատկություններ» պատուհանում"
 
 msgid "The cells that change"
 msgstr "Փոփոխվող վանդակները"

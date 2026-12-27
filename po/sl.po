@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-11 18:00+0200\n"
 "Last-Translator: Erik Lovrič <erik.lovric@gmail.com>\n"
 "Language-Team: Slovenian\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "Višina"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Pokaži besedilo OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skeniranje..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Skenirano"
 
 msgid "No text found"
-msgstr ""
+msgstr "Besedila ni bilo mogoče najti"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Ni skenirano"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -968,7 +968,7 @@ msgid "Read Only"
 msgstr "Le za branje"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Prelomi vrstice"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2349,6 +2349,24 @@ msgstr "Po_manjšaj velikost ikon v orodni vrstici"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Pomanjšaj velikost ikon v orodni vrstici"
 
+msgid "Zoom _In"
+msgstr "_Povečaj"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Povečaj stran (Ctrl + kolesce miške navzgor)"
+
+msgid "Zoom O_ut"
+msgstr "Pom_anjšaj"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Pomanjšaj stran (Ctrl + kolesce miške navzdol)"
+
+msgid "Zoom to _100%"
+msgstr "Povečava na _100 %"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Pokaži stran v običajni velikosti (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "_Celozaslonski način omogočeno/onemogočeno"
 
@@ -2682,6 +2700,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Uporabi relativne poti za datoteke in mape"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Prelomi vrstice v novih vozliščih"
 
 msgid "Text Editor"
 msgstr ""
@@ -3080,7 +3101,7 @@ msgid "Subnodes"
 msgstr "Podrejena vozlišča"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Povečava"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3293,6 +3314,12 @@ msgstr "Skrči vse"
 msgid "Full Screen"
 msgstr "Celoten zaslon"
 
+msgid "Zoom In"
+msgstr "Povečaj"
+
+msgid "Zoom Out"
+msgstr "Pomanjšaj"
+
 msgid "Add Row"
 msgstr "Dodaj vrstico"
 
@@ -3325,6 +3352,9 @@ msgstr "Išči v vseh vozliščih"
 
 msgid "Normal"
 msgstr "Navadno"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Onemogočeno, ker je »Prelomi vrstice« izklopljeno v oknu »Lastnosti vozlišča«"
 
 msgid "The cells that change"
 msgstr "Celice, ki se spremenijo"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-05-14 11:02+0330\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Persian <translation-team-fa@lists.sourceforge.net>\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "ارتفاع"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "نمایش متن OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "در حال پویش..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "پویش شد"
 
 msgid "No text found"
-msgstr ""
+msgstr "متنی پیدا نشد"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "پویش نشده"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -967,7 +967,7 @@ msgid "Read Only"
 msgstr "فقط خواندنی"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "شکستن خطوط"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2343,6 +2343,24 @@ msgstr "کاهش سایز نمادهای نوار ابزار"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "کاهش سایز نمادهای نوار ابزار"
 
+msgid "Zoom _In"
+msgstr "بزرگ‌تر"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "بزرگ‌تر کردن صفحه (Ctrl + چرخ ماوس به بالا)"
+
+msgid "Zoom O_ut"
+msgstr "کوچک‌تر"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "کوچک‌تر کردن صفحه (Ctrl + چرخ ماوس به پایین)"
+
+msgid "Zoom to _100%"
+msgstr "بزرگ‌نمایی ۱۰۰٪"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "نمایش صفحه در اندازه عادی (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "تمام صفحه خاموش/روشن"
 
@@ -2675,6 +2693,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استفاده از مسیر های مشابه برای فایل ها و پوشه ها"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "شکستن خطوط در گره‌های جدید"
 
 msgid "Text Editor"
 msgstr ""
@@ -3073,7 +3094,7 @@ msgid "Subnodes"
 msgstr "زیرگره ها"
 
 msgid "Zoom"
-msgstr ""
+msgstr "بزرگ‌نمایی"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3282,6 +3303,12 @@ msgstr "بستن همه"
 msgid "Full Screen"
 msgstr "تمام‌صفحه"
 
+msgid "Zoom In"
+msgstr "بزرگ‌تر"
+
+msgid "Zoom Out"
+msgstr "کوچک‌تر"
+
 msgid "Add Row"
 msgstr "اضافه کردن ردیف"
 
@@ -3314,6 +3341,9 @@ msgstr "جستجو در همهٔ گره‌ها"
 
 msgid "Normal"
 msgstr "عادی"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "غیرفعال است، چون «شکستن خطوط» در «مشخصات گره» خاموش است"
 
 msgid "The cells that change"
 msgstr "سلول‌هایی که تغییر می‌کنند"

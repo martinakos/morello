@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.9.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-12 09:33+1000\n"
 "Last-Translator: User Fav <userfav.post@gmail.com>\n"
 "Language-Team: Spanish <>\n"
@@ -443,22 +443,22 @@ msgid "Height"
 msgstr "Altura"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Mostrar el texto OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Escaneando..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Escaneado"
 
 msgid "No text found"
-msgstr ""
+msgstr "No se encontró texto"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Sin escanear"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -969,7 +969,7 @@ msgid "Read Only"
 msgstr "Sólo lectura"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Ajustar líneas"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2364,6 +2364,24 @@ msgstr "Achica_r iconos de la barra de herramientas"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Reducir el tamaño de los iconos de la barra de herramientas"
 
+msgid "Zoom _In"
+msgstr "_Acercar"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Ampliar la página (Ctrl + rueda del ratón hacia arriba)"
+
+msgid "Zoom O_ut"
+msgstr "A_lejar"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Reducir la página (Ctrl + rueda del ratón hacia abajo)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom al _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Mostrar la página en su tamaño normal (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Activar/Desactivar Pantalla completa"
 
@@ -2698,6 +2716,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Usar rutas relativas para archivos y carpetas"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Ajustar líneas en los nodos nuevos"
 
 msgid "Text Editor"
 msgstr ""
@@ -3096,7 +3117,7 @@ msgid "Subnodes"
 msgstr "Los Subnodos"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3304,6 +3325,12 @@ msgstr "Contraer todo"
 msgid "Full Screen"
 msgstr "Pantalla completa"
 
+msgid "Zoom In"
+msgstr "Acercar"
+
+msgid "Zoom Out"
+msgstr "Alejar"
+
 msgid "Add Row"
 msgstr "Añadir fila"
 
@@ -3336,6 +3363,9 @@ msgstr "Buscar en todos los nodos"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Desactivado porque «Ajustar líneas» está desactivado en «Propiedades del nodo»"
 
 msgid "The cells that change"
 msgstr "Las celdas que cambian"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2329,6 +2329,24 @@ msgstr ""
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr ""
 
+msgid "Zoom _In"
+msgstr ""
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr ""
+
+msgid "Zoom O_ut"
+msgstr ""
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr ""
+
+msgid "Zoom to _100%"
+msgstr ""
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr ""
+
 msgid "Full Screen _On/Off"
 msgstr ""
 
@@ -2660,6 +2678,9 @@ msgid "MB"
 msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
+msgstr ""
+
+msgid "Wrap Lines in New Nodes"
 msgstr ""
 
 msgid "Text Editor"
@@ -3261,6 +3282,12 @@ msgstr ""
 msgid "Full Screen"
 msgstr ""
 
+msgid "Zoom In"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
 msgid "Add Row"
 msgstr ""
 
@@ -3292,6 +3319,9 @@ msgid "Find in all nodes"
 msgstr ""
 
 msgid "Normal"
+msgstr ""
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
 msgstr ""
 
 msgid "The cells that change"

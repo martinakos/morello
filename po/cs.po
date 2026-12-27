@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: svn_cherrytree 0.12\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-08-22 08:45+0200\n"
 "Last-Translator: Pavel Fric <pavelfric@seznam.cz>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
@@ -444,22 +444,22 @@ msgid "Height"
 msgstr "Výška"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Zobrazit text OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skenování..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Naskenováno"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nebyl nalezen žádný text"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nenaskenováno"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -970,7 +970,7 @@ msgid "Read Only"
 msgstr "Pouze pro čtení"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Zalamovat řádky"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2355,6 +2355,24 @@ msgstr "Z_menšit velikost ikon v nástrojovém pruhu"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Zmenšit velikost ikon v nástrojovém pruhu"
 
+msgid "Zoom _In"
+msgstr "_Přiblížit"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Zvětšit stránku (Ctrl + kolečko myši nahoru)"
+
+msgid "Zoom O_ut"
+msgstr "_Oddálit"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Zmenšit stránku (Ctrl + kolečko myši dolů)"
+
+msgid "Zoom to _100%"
+msgstr "Přiblížení na _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Zobrazit stránku v normální velikosti (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Zobrazení na _celou obrazovku zapnuto/vypnuto"
 
@@ -2687,6 +2705,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Použít relativní cesty pro soubory a složky"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Zalamovat řádky v nových uzlech"
 
 msgid "Text Editor"
 msgstr ""
@@ -3085,7 +3106,7 @@ msgid "Subnodes"
 msgstr "Podřízené uzly"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Přiblížení"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3294,6 +3315,12 @@ msgstr "Sbalit vše"
 msgid "Full Screen"
 msgstr "Celá obrazovka"
 
+msgid "Zoom In"
+msgstr "Přiblížit"
+
+msgid "Zoom Out"
+msgstr "Oddálit"
+
 msgid "Add Row"
 msgstr "Přidat řádek"
 
@@ -3326,6 +3353,9 @@ msgstr "Hledat ve všech uzlech"
 
 msgid "Normal"
 msgstr "Normální"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Zakázáno, protože „Zalamovat řádky“ je vypnuto v nabídce „Vlastnosti uzlu“"
 
 msgid "The cells that change"
 msgstr "Buňky, které se změní"

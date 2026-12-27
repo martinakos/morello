@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2022-01-02 09:41+0530\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Hindi <fedora-trans-hi@redhat.com>\n"
@@ -440,22 +440,22 @@ msgid "Height"
 msgstr "कद"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR पाठ दिखाएँ"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "स्कैन हो रहा है..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "स्कैन किया गया"
 
 msgid "No text found"
-msgstr ""
+msgstr "कोई पाठ नहीं मिला"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "स्कैन नहीं किया गया"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -965,7 +965,7 @@ msgid "Read Only"
 msgstr "केवल पढ़ने के लिए"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "पंक्तियाँ लपेटें"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2342,6 +2342,24 @@ msgstr "_टूलबार चिह्नों का आकार घटा�
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "टूलबार आइकन का आकार घटाएं"
 
+msgid "Zoom _In"
+msgstr "ज़ूम इन"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "पृष्ठ को बड़ा करें (Ctrl + माउस व्हील ऊपर)"
+
+msgid "Zoom O_ut"
+msgstr "ज़ूम आउट"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "पृष्ठ को छोटा करें (Ctrl + माउस व्हील नीचे)"
+
+msgid "Zoom to _100%"
+msgstr "_100% ज़ूम"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "पृष्ठ को सामान्य आकार में दिखाएँ (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "पूर्ण स्क्रीन _चालू/बंद"
 
@@ -2674,6 +2692,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "फ़ाइलों और फ़ोल्डरों के लिए सापेक्ष पथ का प्रयोग करें"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "नए नोड में पंक्तियाँ लपेटें"
 
 msgid "Text Editor"
 msgstr ""
@@ -3072,7 +3093,7 @@ msgid "Subnodes"
 msgstr "सबनोड्स"
 
 msgid "Zoom"
-msgstr ""
+msgstr "ज़ूम"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3274,6 +3295,12 @@ msgstr "सभी समेटें"
 msgid "Full Screen"
 msgstr "पूर्ण स्क्रीन"
 
+msgid "Zoom In"
+msgstr "ज़ूम इन"
+
+msgid "Zoom Out"
+msgstr "ज़ूम आउट"
+
 msgid "Add Row"
 msgstr "लाइन जोड़ो"
 
@@ -3306,6 +3333,9 @@ msgstr "सभी नोड में खोजें"
 
 msgid "Normal"
 msgstr "सामान्य"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "अक्षम है, क्योंकि \"नोड गुण\" में \"पंक्तियाँ लपेटें\" बंद है"
 
 msgid "The cells that change"
 msgstr "बदलने वाले सेल"

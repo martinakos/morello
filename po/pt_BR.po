@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree 0.30.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-11 11:25-0300\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -444,22 +444,22 @@ msgid "Height"
 msgstr "Altura"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Mostrar o texto OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Digitalizando..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Digitalizado"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nenhum texto encontrado"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Não digitalizado"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -971,7 +971,7 @@ msgid "Read Only"
 msgstr "Somente Leitura"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Quebrar linhas"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2352,6 +2352,24 @@ msgstr "_Diminuir o tamanho dos ícones da barra de ferramentas"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Diminui o tamanho dos ícones da barra de ferramentas"
 
+msgid "Zoom _In"
+msgstr "_Ampliar"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Ampliar a página (Ctrl + roda do mouse para cima)"
+
+msgid "Zoom O_ut"
+msgstr "_Reduzir"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Reduzir a página (Ctrl + roda do mouse para baixo)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom em _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Mostrar a página no tamanho normal (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Tela Cheia"
 
@@ -2684,6 +2702,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Usar caminhos relativos para arquivos e pastas"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Quebrar linhas nos novos nós"
 
 msgid "Text Editor"
 msgstr ""
@@ -3082,7 +3103,7 @@ msgid "Subnodes"
 msgstr "Subnós"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3294,6 +3315,12 @@ msgstr "Recolher tudo"
 msgid "Full Screen"
 msgstr "Tela cheia"
 
+msgid "Zoom In"
+msgstr "Ampliar"
+
+msgid "Zoom Out"
+msgstr "Reduzir"
+
 msgid "Add Row"
 msgstr "Adicionar linha"
 
@@ -3326,6 +3353,9 @@ msgstr "Localizar em todos os nós"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Desativado porque “Quebrar linhas” está desativado em “Propriedades do nó”"
 
 msgid "The cells that change"
 msgstr "As células que mudam"

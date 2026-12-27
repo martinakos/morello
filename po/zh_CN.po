@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.26\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2023-07-16 20:44+0100\n"
 "Last-Translator: Wang Yu <krwy0330@gmail.com>\n"
 "Language-Team: Chinese (simplified)\n"
@@ -440,22 +440,22 @@ msgid "Height"
 msgstr "高"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "显示 OCR 文本"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "正在扫描..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "已扫描"
 
 msgid "No text found"
-msgstr ""
+msgstr "未找到文字"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "未扫描"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -965,7 +965,7 @@ msgid "Read Only"
 msgstr "只读"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "自动换行"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2340,6 +2340,24 @@ msgstr "减少工具栏图标大小(_D)"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "减少工具栏图标大小"
 
+msgid "Zoom _In"
+msgstr "放大(_I)"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "放大页面 (Ctrl + 鼠标滚轮向上)"
+
+msgid "Zoom O_ut"
+msgstr "缩小(_U)"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "缩小页面 (Ctrl + 鼠标滚轮向下)"
+
+msgid "Zoom to _100%"
+msgstr "缩放到 _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "以正常大小显示页面 (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "全屏开/关(_O)"
 
@@ -2672,6 +2690,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "对文件和文件夹使用相对路径"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "新节点自动换行"
 
 msgid "Text Editor"
 msgstr ""
@@ -3070,7 +3091,7 @@ msgid "Subnodes"
 msgstr "子节点"
 
 msgid "Zoom"
-msgstr ""
+msgstr "缩放"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3272,6 +3293,12 @@ msgstr "全部折叠"
 msgid "Full Screen"
 msgstr "全屏"
 
+msgid "Zoom In"
+msgstr "放大"
+
+msgid "Zoom Out"
+msgstr "缩小"
+
 msgid "Add Row"
 msgstr "添加行"
 
@@ -3304,6 +3331,9 @@ msgstr "在所有节点中查找"
 
 msgid "Normal"
 msgstr "正文"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "不可用，因为“节点属性”中的“自动换行”已关闭"
 
 msgid "The cells that change"
 msgstr "要更改的单元格"

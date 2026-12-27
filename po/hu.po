@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-02-05 20:45+0100\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Hungarian <translation-team-hu@lists.sourceforge.net>\n"
@@ -443,22 +443,22 @@ msgid "Height"
 msgstr "Magasság"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR-szöveg megjelenítése"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Beolvasás..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Beolvasva"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nem található szöveg"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nincs beolvasva"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -969,7 +969,7 @@ msgid "Read Only"
 msgstr "Írásvédett"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Sorok tördelése"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2353,6 +2353,24 @@ msgstr "Eszköztár ikonok _kicsinyítése"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Eszköztár ikonok méretének csökkentése"
 
+msgid "Zoom _In"
+msgstr "N_agyítás"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Az oldal nagyítása (Ctrl + egérgörgő felfelé)"
+
+msgid "Zoom O_ut"
+msgstr "K_icsinyítés"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Az oldal kicsinyítése (Ctrl + egérgörgő lefelé)"
+
+msgid "Zoom to _100%"
+msgstr "Nagyítás _100%-ra"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Az oldal megjelenítése normál méretben (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Teljes képernyő ki/be"
 
@@ -2685,6 +2703,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Relatív fájl- és mappaútvonalak használata"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Sorok tördelése az új csomópontokban"
 
 msgid "Text Editor"
 msgstr ""
@@ -3083,7 +3104,7 @@ msgid "Subnodes"
 msgstr "Alcsomópontok"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Nagyítás"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3293,6 +3314,12 @@ msgstr "Összes bezárása"
 msgid "Full Screen"
 msgstr "Teljes képernyő"
 
+msgid "Zoom In"
+msgstr "Nagyítás"
+
+msgid "Zoom Out"
+msgstr "Kicsinyítés"
+
 msgid "Add Row"
 msgstr "Sor hozzáadása"
 
@@ -3325,6 +3352,9 @@ msgstr "Keresés minden csomópontban"
 
 msgid "Normal"
 msgstr "Normál"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Letiltva, mert a „Sorok tördelése” ki van kapcsolva itt: „Csomópont tulajdonságai”"
 
 msgid "The cells that change"
 msgstr "A változó cellák"

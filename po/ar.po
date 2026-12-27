@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2024-03-02 22:35+0300\n"
 "Last-Translator: mil0d1med <milodi500@gmail.com>\n"
 "Language-Team: Arabic\n"
@@ -441,22 +441,22 @@ msgid "Height"
 msgstr "طول"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "إظهار نص OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "جارٍ المسح..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "تم المسح"
 
 msgid "No text found"
-msgstr ""
+msgstr "لم يُعثر على نص"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "لم يُمسح"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -966,7 +966,7 @@ msgid "Read Only"
 msgstr "محمي ضد الكتابة"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "التفاف الأسطر"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2341,6 +2341,24 @@ msgstr "_تصغير حجم رموز شريط الأدوات"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "تصغير حجم رموز شريط الأدوات"
 
+msgid "Zoom _In"
+msgstr "تكبير"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "تكبير الصفحة (Ctrl + عجلة الفأرة لأعلى)"
+
+msgid "Zoom O_ut"
+msgstr "تصغير"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "تصغير الصفحة (Ctrl + عجلة الفأرة لأسفل)"
+
+msgid "Zoom to _100%"
+msgstr "التكبير إلى _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "عرض الصفحة بحجمها العادي (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "ملئ الشاشة تشغيل/إيقاف"
 
@@ -2673,6 +2691,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استخدم المسارات النسبية للملفات والمجلدات"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "التفاف الأسطر في الفروع الجديدة"
 
 msgid "Text Editor"
 msgstr ""
@@ -3071,7 +3092,7 @@ msgid "Subnodes"
 msgstr "الأغصان الفرعية"
 
 msgid "Zoom"
-msgstr ""
+msgstr "التكبير"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3274,6 +3295,12 @@ msgstr "طي الكل"
 msgid "Full Screen"
 msgstr "ملء الشاشة"
 
+msgid "Zoom In"
+msgstr "تكبير"
+
+msgid "Zoom Out"
+msgstr "تصغير"
+
 msgid "Add Row"
 msgstr "أضف صف"
 
@@ -3306,6 +3333,9 @@ msgstr "البحث في كل العقد"
 
 msgid "Normal"
 msgstr "عادي"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "معطّل لأن «التفاف الأسطر» غير مفعّل في «خصائص الفرع»"
 
 msgid "The cells that change"
 msgstr "الخلايا التي تتغير"

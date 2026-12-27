@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-10 03:39+0300\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Romanian\n"
@@ -451,22 +451,22 @@ msgid "Height"
 msgstr "Înălțime"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Arată textul OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Se scanează..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Scanat"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nu s-a găsit text"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nescanat"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -977,7 +977,7 @@ msgid "Read Only"
 msgstr "Doar pentru citit"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Încadrează liniile"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2367,6 +2367,24 @@ msgstr "_Micșorează mărimea pictogramelor din bara de unelte"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Micșorează mărimea pictogramelor din bara de unelte"
 
+msgid "Zoom _In"
+msgstr "M_ărește"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Mărește pagina (Ctrl + rotița mausului în sus)"
+
+msgid "Zoom O_ut"
+msgstr "M_icșorează"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Micșorează pagina (Ctrl + rotița mausului în jos)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom la _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Arată pagina la dimensiunea normală (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Tot ecranul _Pornit/Oprit"
 
@@ -2699,6 +2717,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Utilizează căi relative pentru fișiere și directoare"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Încadrează liniile în nodurile noi"
 
 msgid "Text Editor"
 msgstr ""
@@ -3097,7 +3118,7 @@ msgid "Subnodes"
 msgstr "Subnoduri"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3308,6 +3329,12 @@ msgstr "Restrânge tot"
 msgid "Full Screen"
 msgstr "Ecran complet"
 
+msgid "Zoom In"
+msgstr "Mărește"
+
+msgid "Zoom Out"
+msgstr "Micșorează"
+
 msgid "Add Row"
 msgstr "Adaugă rând"
 
@@ -3340,6 +3367,9 @@ msgstr "Caută în toate nodurile"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Dezactivat deoarece „Încadrează liniile” este dezactivat în „Proprietăți nod”"
 
 msgid "The cells that change"
 msgstr "Celulele care se schimbă"

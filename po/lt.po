@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2024-09-22 09:09+0300\n"
 "Last-Translator: zygis <zygimantus@gmail.com>\n"
 "Language-Team: Lithuanian\n"
@@ -444,22 +444,22 @@ msgid "Height"
 msgstr "Aukštis"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Rodyti OCR tekstą"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skenuojama..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Nuskaityta"
 
 msgid "No text found"
-msgstr ""
+msgstr "Teksto nerasta"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nenuskaityta"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -970,7 +970,7 @@ msgid "Read Only"
 msgstr "Tik skaitymui"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Laužyti eilutes"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2358,6 +2358,24 @@ msgstr "Sumažinti įrankių juostos ikonų dydį"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Sumažinti įrankių juostos ikonų dydį"
 
+msgid "Zoom _In"
+msgstr "_Didinti"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Padidinti lapą (Ctrl + pelės ratukas aukštyn)"
+
+msgid "Zoom O_ut"
+msgstr "_Mažinti"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Sumažinti lapą (Ctrl + pelės ratukas žemyn)"
+
+msgid "Zoom to _100%"
+msgstr "Mastelis _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Rodyti lapą įprasto dydžio (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Įjungti/išjungti visą ekraną"
 
@@ -2690,6 +2708,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Naudoti reliatyvius kelius failams ir aplankams"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Laužyti eilutes naujuose užrašuose"
 
 msgid "Text Editor"
 msgstr ""
@@ -3088,7 +3109,7 @@ msgid "Subnodes"
 msgstr "Antriniai užrašai"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Mastelis"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3296,6 +3317,12 @@ msgstr "Suskleisti viską"
 msgid "Full Screen"
 msgstr "Visas ekranas"
 
+msgid "Zoom In"
+msgstr "Didinti"
+
+msgid "Zoom Out"
+msgstr "Mažinti"
+
 msgid "Add Row"
 msgstr "Pridėti eilutę"
 
@@ -3328,6 +3355,9 @@ msgstr "Ieškoti visuose mazguose"
 
 msgid "Normal"
 msgstr "Įprastas"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Išjungta, nes „Laužyti eilutes“ yra išjungta lange „Užrašo savybės“"
 
 msgid "The cells that change"
 msgstr "Langeliai, kurie keičiasi"

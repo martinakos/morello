@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2022-04-06 16:25+0300\n"
 "Last-Translator: henri k <henrikau@posteo.net>\n"
 "Language-Team: Finnish\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "Korkeus"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Näytä OCR-teksti"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skannataan..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Skannattu"
 
 msgid "No text found"
-msgstr ""
+msgstr "Tekstiä ei löytynyt"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Ei skannattu"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -968,7 +968,7 @@ msgid "Read Only"
 msgstr "Vain-luku"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Rivitä rivit"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2352,6 +2352,24 @@ msgstr "P_ienennä työkalurivin ikonien kokoa"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Pienennä työkalurivin ikonien kokoa"
 
+msgid "Zoom _In"
+msgstr "_Lähennä"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Suurenna sivua (Ctrl + hiiren rulla ylös)"
+
+msgid "Zoom O_ut"
+msgstr "Loito_nna"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Pienennä sivua (Ctrl + hiiren rulla alas)"
+
+msgid "Zoom to _100%"
+msgstr "Zoomaa _100 %:iin"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Näytä sivu normaalikokoisena (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Koko n_äyttö päälle/pois"
 
@@ -2685,6 +2703,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Käytä suhteellisia polkua tiedostoille ja kansioille"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Rivitä rivit uusissa solmuissa"
 
 msgid "Text Editor"
 msgstr ""
@@ -3083,7 +3104,7 @@ msgid "Subnodes"
 msgstr "Alasolmut"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoomaus"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3291,6 +3312,12 @@ msgstr "Supista kaikki"
 msgid "Full Screen"
 msgstr "Koko näyttö"
 
+msgid "Zoom In"
+msgstr "Lähennä"
+
+msgid "Zoom Out"
+msgstr "Loitonna"
+
 msgid "Add Row"
 msgstr "Lisää rivi"
 
@@ -3323,6 +3350,9 @@ msgstr "Etsi kaikista solmuista"
 
 msgid "Normal"
 msgstr "Normaali"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Poissa käytöstä, koska ”Rivitä rivit” ei ole valittuna kohdassa ”Solmun ominaisuudet”"
 
 msgid "The cells that change"
 msgstr "Muuttuvat solut"

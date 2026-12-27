@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-10-08 09:19\n"
 "Last-Translator: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
 "Language-Team: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
@@ -441,22 +441,22 @@ msgid "Height"
 msgstr "உயரம்"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR உரையைக் காட்டு"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "வருடப்படுகிறது..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "வருடப்பட்டது"
 
 msgid "No text found"
-msgstr ""
+msgstr "உரை எதுவும் இல்லை"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "வருடப்படவில்லை"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -966,7 +966,7 @@ msgid "Read Only"
 msgstr "படிக்க மட்டும்"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "வரிகளை மடக்கு"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2348,6 +2348,24 @@ msgstr "_ கருவிப்பட்டி ஐகான்களின் �
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "கருவிப்பட்டி ஐகான்களின் அளவைக் குறைக்கவும்"
 
+msgid "Zoom _In"
+msgstr "பெரிதாக்கு"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "பக்கத்தைப் பெரிதாக்கு (Ctrl + சுட்டி சக்கரம் மேலே)"
+
+msgid "Zoom O_ut"
+msgstr "சிறிதாக்கு"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "பக்கத்தைச் சிறிதாக்கு (Ctrl + சுட்டி சக்கரம் கீழே)"
+
+msgid "Zoom to _100%"
+msgstr "_100% அளவு"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "பக்கத்தை இயல்பான அளவில் காட்டு (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "முழுத்திரை ஆன்/ஆஃப்"
 
@@ -2680,6 +2698,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "கோப்புகள் மற்றும் கோப்பகங்களுக்குச் சார்புப் பாதைகளைப் பயன்படுத்தவும்"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "புதிய முனைகளில் வரிகளை மடக்கு"
 
 msgid "Text Editor"
 msgstr ""
@@ -3078,7 +3099,7 @@ msgid "Subnodes"
 msgstr "துணை முனைகள்"
 
 msgid "Zoom"
-msgstr ""
+msgstr "பெரிதாக்கம்"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3288,6 +3309,12 @@ msgstr "எல்லாம் சுருக்கு"
 msgid "Full Screen"
 msgstr "முழுத்திரை"
 
+msgid "Zoom In"
+msgstr "பெரிதாக்கு"
+
+msgid "Zoom Out"
+msgstr "சிறிதாக்கு"
+
 msgid "Add Row"
 msgstr "புதிய வரிசை"
 
@@ -3320,6 +3347,9 @@ msgstr "எல்லா கணுக்களிலும் தேடு"
 
 msgid "Normal"
 msgstr "இயல்பு"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "\"முனை பண்புகள்\" இல் \"வரிகளை மடக்கு\" அணைக்கப்பட்டுள்ளதால் முடக்கப்பட்டுள்ளது"
 
 msgid "The cells that change"
 msgstr "மாறும் கலங்கள்"

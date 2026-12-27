@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: svn_cherrytree 0.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-09-24 12:56+0200\n"
 "Last-Translator: Francis Gernet <fgernet@concretx.com>\n"
 "Language-Team: French\n"
@@ -451,22 +451,22 @@ msgid "Height"
 msgstr "Hauteur"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Afficher le texte OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Numérisation..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Numérisé"
 
 msgid "No text found"
-msgstr ""
+msgstr "Aucun texte trouvé"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Non numérisé"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -978,7 +978,7 @@ msgid "Read Only"
 msgstr "Lecture seule"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Retour à la ligne automatique"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2412,6 +2412,24 @@ msgstr "_Diminuer la taille des icônes de la Barre d'Icônes"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Diminuer la taille des icônes de la Barre d'Outils"
 
+msgid "Zoom _In"
+msgstr "_Zoom avant"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Agrandir la page (Ctrl + molette de la souris vers le haut)"
+
+msgid "Zoom O_ut"
+msgstr "Zoom _arrière"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Réduire la page (Ctrl + molette de la souris vers le bas)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom à _100 %"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Afficher la page à sa taille normale (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Plein écran (_Oui/Non)"
 
@@ -2757,6 +2775,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Utiliser un chemin relatif pour les fichiers et dossiers"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Retour à la ligne automatique dans les nouveaux nœuds"
 
 msgid "Text Editor"
 msgstr ""
@@ -3157,7 +3178,7 @@ msgid "Subnodes"
 msgstr "Sous-nœuds"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3369,6 +3390,12 @@ msgstr "Tout replier"
 msgid "Full Screen"
 msgstr "Plein écran"
 
+msgid "Zoom In"
+msgstr "Zoom avant"
+
+msgid "Zoom Out"
+msgstr "Zoom arrière"
+
 msgid "Add Row"
 msgstr "Ajouter une ligne"
 
@@ -3401,6 +3428,9 @@ msgstr "Chercher dans tous les nœuds"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Désactivé car « Retour à la ligne automatique » est désactivé dans « Propriétés du nœud »"
 
 msgid "The cells that change"
 msgstr "Les cellules qui changent"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-17 19:20+0200\n"
 "Last-Translator: Michal Fusaty <fusaty@proton.me>\n"
 "Language-Team: Slovak\n"
@@ -446,22 +446,22 @@ msgid "Height"
 msgstr "Výška"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Zobraziť text OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skenuje sa..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Naskenované"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nenašiel sa žiadny text"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nenaskenované"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -972,7 +972,7 @@ msgid "Read Only"
 msgstr "Len na čítanie"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Zalamovať riadky"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2353,6 +2353,24 @@ msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
 
+msgid "Zoom _In"
+msgstr "_Priblížiť"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Zväčšiť stránku (Ctrl + koliesko myši nahor)"
+
+msgid "Zoom O_ut"
+msgstr "_Oddialiť"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Zmenšiť stránku (Ctrl + koliesko myši nadol)"
+
+msgid "Zoom to _100%"
+msgstr "Priblíženie na _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Zobraziť stránku v normálnej veľkosti (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Zapnúť/Vypnúť zobrazenie na celú obrazovku"
 
@@ -2685,6 +2703,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Použíť relatívne cesty pre súbory a priečinky"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Zalamovať riadky v nových uzloch"
 
 msgid "Text Editor"
 msgstr ""
@@ -3083,7 +3104,7 @@ msgid "Subnodes"
 msgstr "Poduzly"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Priblíženie"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3291,6 +3312,12 @@ msgstr "Zbaliť všetko"
 msgid "Full Screen"
 msgstr "Celá obrazovka"
 
+msgid "Zoom In"
+msgstr "Priblížiť"
+
+msgid "Zoom Out"
+msgstr "Oddialiť"
+
 msgid "Add Row"
 msgstr "Pridať riadok"
 
@@ -3323,6 +3350,9 @@ msgstr "Hľadať vo všetkých uzloch"
 
 msgid "Normal"
 msgstr "Normálny"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Zakázané, pretože „Zalamovať riadky“ je vypnuté v okne „Vlastnosti uzla“"
 
 msgid "The cells that change"
 msgstr "Bunky, ktoré sa zmenia"

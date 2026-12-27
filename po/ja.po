@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-11 04:20+0900\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Japanese\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "高さ"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR の文字を表示"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "読み取り中..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "読み取り済み"
 
 msgid "No text found"
-msgstr ""
+msgstr "文字が見つかりません"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "未読み取り"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -968,7 +968,7 @@ msgid "Read Only"
 msgstr "編集禁止"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "行を折り返す"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2349,6 +2349,24 @@ msgstr "ツールバーのアイコンを縮小(_D)"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "ツールバーのアイコンを縮小"
 
+msgid "Zoom _In"
+msgstr "拡大(_I)"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "ページを大きくする (Ctrl + マウスホイール上)"
+
+msgid "Zoom O_ut"
+msgstr "縮小(_U)"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "ページを小さくする (Ctrl + マウスホイール下)"
+
+msgid "Zoom to _100%"
+msgstr "_100% で表示"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "ページを標準の大きさで表示 (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "フルスクリーンの切り替え(_O)"
 
@@ -2681,6 +2699,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "ファイルとフォルダーへのリンクに相対パスを使用する"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "新しいノードで行を折り返す"
 
 msgid "Text Editor"
 msgstr ""
@@ -3079,7 +3100,7 @@ msgid "Subnodes"
 msgstr "サブノード"
 
 msgid "Zoom"
-msgstr ""
+msgstr "ズーム"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3288,6 +3309,12 @@ msgstr "すべて折りたたむ"
 msgid "Full Screen"
 msgstr "全画面"
 
+msgid "Zoom In"
+msgstr "拡大"
+
+msgid "Zoom Out"
+msgstr "縮小"
+
 msgid "Add Row"
 msgstr "行を追加"
 
@@ -3320,6 +3347,9 @@ msgstr "すべてのノードを検索"
 
 msgid "Normal"
 msgstr "標準"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "「ノードのプロパティ」で「行を折り返す」がオフのため使えません"
 
 msgid "The cells that change"
 msgstr "変更するセル"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Qazaq (latyn)<camilot55@yandex.ru>\n"
@@ -467,22 +467,22 @@ msgid "Height"
 msgstr "Bıiktik"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR mätının körsetu"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skanerlenude..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Skanerlendı"
 
 msgid "No text found"
-msgstr ""
+msgstr "Mätın tabylmady"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Skanerlenbegen"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -1013,7 +1013,7 @@ msgid "Read Only"
 msgstr "Oqý ǵana"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Joldardy tasymaldau"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2862,6 +2862,24 @@ msgstr ""
 "\n"
 "Qural - ólshemdi azaıý belgishelerin paneliniń saımandar"
 
+msgid "Zoom _In"
+msgstr "_Ülkeitu"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Bettı ülkeitu (Ctrl + tıntuır döńgelegı joǵary)"
+
+msgid "Zoom O_ut"
+msgstr "_Kışıreitu"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Bettı kışıreitu (Ctrl + tıntuır döńgelegı tömen)"
+
+msgid "Zoom to _100%"
+msgstr "Masştab _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Bettı qalypty ölşemde körsetu (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Ekran tart"
 
@@ -3330,6 +3348,9 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Faıldarǵa salystyrmaly joldardy paıdalansyn jáne muqabalarǵa"
 
+msgid "Wrap Lines in New Nodes"
+msgstr "Jańa taraularda joldardy tasymaldau"
+
 msgid "Text Editor"
 msgstr ""
 
@@ -3729,7 +3750,7 @@ msgid "Subnodes"
 msgstr "Ishki tarmaqtar"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Masştab"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3946,6 +3967,12 @@ msgstr "Barlyğyn jiu"
 msgid "Full Screen"
 msgstr "Tolyq ekran"
 
+msgid "Zoom In"
+msgstr "Ülkeitu"
+
+msgid "Zoom Out"
+msgstr "Kışıreitu"
+
 msgid "Add Row"
 msgstr "Jol qosylý"
 
@@ -3978,6 +4005,9 @@ msgstr "Barlyq tüiınderden tabu"
 
 msgid "Normal"
 msgstr "Qalypty"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Öşırulı, sebebı «Qasıet taral» ışınde «Joldardy tasymaldau» öşırılgen"
 
 msgid "The cells that change"
 msgstr "Özgeretın ūiaşyqtar"

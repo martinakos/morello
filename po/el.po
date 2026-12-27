@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cherrytree-0.37.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-01-11 21:18+0200\n"
 "Last-Translator: delphina <delphina.2009@yahoo.gr>\n"
 "Language-Team: Greek <delphina.2009@yahoo.gr>\n"
@@ -451,22 +451,22 @@ msgid "Height"
 msgstr "Ύψος"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Εμφάνιση κειμένου OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Σάρωση..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Σαρώθηκε"
 
 msgid "No text found"
-msgstr ""
+msgstr "Δεν βρέθηκε κείμενο"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Δεν έχει σαρωθεί"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -977,7 +977,7 @@ msgid "Read Only"
 msgstr "Μόνο προς ανάγνωση"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Αναδίπλωση γραμμών"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2371,6 +2371,24 @@ msgstr "Μείωση μεγέθους εικονιδίων"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Ελάττωση μεγέθους όλων των εικονιδίων της εργαλειοθήκης"
 
+msgid "Zoom _In"
+msgstr "_Μεγέθυνση"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Μεγέθυνση της σελίδας (Ctrl + τροχός ποντικιού προς τα πάνω)"
+
+msgid "Zoom O_ut"
+msgstr "_Σμίκρυνση"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Σμίκρυνση της σελίδας (Ctrl + τροχός ποντικιού προς τα κάτω)"
+
+msgid "Zoom to _100%"
+msgstr "Ζουμ στο _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Εμφάνιση της σελίδας στο κανονικό της μέγεθος (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Ενεργοποίηση/Απενεργοποίηση Πλήρους Οθόνης"
 
@@ -2703,6 +2721,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Χρησιμοποίησε σχετικές διαδρομές για αρχεία και φακέλους"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Αναδίπλωση γραμμών στους νέους κόμβους"
 
 msgid "Text Editor"
 msgstr ""
@@ -3101,7 +3122,7 @@ msgid "Subnodes"
 msgstr "Υποκόμβοι"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Ζουμ"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3313,6 +3334,12 @@ msgstr "Σύμπτυξη όλων"
 msgid "Full Screen"
 msgstr "Πλήρης οθόνη"
 
+msgid "Zoom In"
+msgstr "Μεγέθυνση"
+
+msgid "Zoom Out"
+msgstr "Σμίκρυνση"
+
 msgid "Add Row"
 msgstr "Προσθήκη γραμμής"
 
@@ -3345,6 +3372,9 @@ msgstr "Εύρεση σε όλους τους κόμβους"
 
 msgid "Normal"
 msgstr "Κανονικό"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Ανενεργό, επειδή η επιλογή «Αναδίπλωση γραμμών» είναι κλειστή στις «Ιδιότητες κόμβου»"
 
 msgid "The cells that change"
 msgstr "Τα κελιά που αλλάζουν"

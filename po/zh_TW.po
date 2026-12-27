@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.26\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-05-12 10:32+0800\n"
 "Last-Translator: Emer Chen <ldsemerchen@gmail.com>\n"
 "Language-Team: Chinese (traditional)\n"
@@ -435,22 +435,22 @@ msgid "Height"
 msgstr "高"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "顯示 OCR 文字"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "正在掃描..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "已掃描"
 
 msgid "No text found"
-msgstr ""
+msgstr "找不到文字"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "未掃描"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -960,7 +960,7 @@ msgid "Read Only"
 msgstr "唯讀"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "自動換行"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2335,6 +2335,24 @@ msgstr "減少工具欄圖示大小(_D)"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "減少工具欄圖示大小"
 
+msgid "Zoom _In"
+msgstr "放大(_I)"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "放大頁面 (Ctrl + 滑鼠滾輪向上)"
+
+msgid "Zoom O_ut"
+msgstr "縮小(_U)"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "縮小頁面 (Ctrl + 滑鼠滾輪向下)"
+
+msgid "Zoom to _100%"
+msgstr "縮放至 _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "以正常大小顯示頁面 (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "切換全螢幕(_O)"
 
@@ -2667,6 +2685,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "對檔案和目錄使用相對路徑"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "新節點自動換行"
 
 msgid "Text Editor"
 msgstr ""
@@ -3065,7 +3086,7 @@ msgid "Subnodes"
 msgstr "子節點"
 
 msgid "Zoom"
-msgstr ""
+msgstr "縮放"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3267,6 +3288,12 @@ msgstr "全部收合"
 msgid "Full Screen"
 msgstr "全螢幕"
 
+msgid "Zoom In"
+msgstr "放大"
+
+msgid "Zoom Out"
+msgstr "縮小"
+
 msgid "Add Row"
 msgstr "新增列"
 
@@ -3299,6 +3326,9 @@ msgstr "在所有節點中尋找"
 
 msgid "Normal"
 msgstr "內文"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "無法使用，因為「節點屬性」中的「自動換行」已關閉"
 
 msgid "The cells that change"
 msgstr "要變更的儲存格"

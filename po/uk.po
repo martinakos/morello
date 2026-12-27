@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-12-20 19:43+0000\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Ukrainian <kovtunos@yandex.ru>\n"
@@ -446,22 +446,22 @@ msgid "Height"
 msgstr "Висота"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Показати текст OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Сканування..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Відскановано"
 
 msgid "No text found"
-msgstr ""
+msgstr "Текст не знайдено"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Не відскановано"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -972,7 +972,7 @@ msgid "Read Only"
 msgstr "Тільки читання"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Переносити рядки"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2352,6 +2352,24 @@ msgstr "Зменшити іконки панелі інструментів"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Зменшити іконки панелі інструментів"
 
+msgid "Zoom _In"
+msgstr "_Збільшити"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Збільшити сторінку (Ctrl + коліщатко миші вгору)"
+
+msgid "Zoom O_ut"
+msgstr "З_меншити"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Зменшити сторінку (Ctrl + коліщатко миші вниз)"
+
+msgid "Zoom to _100%"
+msgstr "Масштаб _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Показати сторінку у звичайному розмірі (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Повноекранний режим"
 
@@ -2684,6 +2702,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Використовувати відносні шляхи до файлів та каталогів"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Переносити рядки в нових гілках"
 
 msgid "Text Editor"
 msgstr ""
@@ -3082,7 +3103,7 @@ msgid "Subnodes"
 msgstr "Дочірні гілки"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Масштаб"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3289,6 +3310,12 @@ msgstr "Згорнути все"
 msgid "Full Screen"
 msgstr "Повний екран"
 
+msgid "Zoom In"
+msgstr "Збільшити"
+
+msgid "Zoom Out"
+msgstr "Зменшити"
+
 msgid "Add Row"
 msgstr "Додати рядок"
 
@@ -3321,6 +3348,9 @@ msgstr "Шукати в усіх вузлах"
 
 msgid "Normal"
 msgstr "Звичайний"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Недоступно, бо «Переносити рядки» вимкнено у вікні «Параметри гілки»"
 
 msgid "The cells that change"
 msgstr "Комірки, які зміняться"

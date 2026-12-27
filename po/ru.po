@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Russian <camilot55@yandex.ru>\n"
@@ -466,22 +466,22 @@ msgid "Height"
 msgstr "Высота  "
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Показать текст OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Сканирование..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Отсканировано"
 
 msgid "No text found"
-msgstr ""
+msgstr "Текст не найден"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Не отсканировано"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -1012,7 +1012,7 @@ msgid "Read Only"
 msgstr "Только чтение"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Переносить строки"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2870,6 +2870,24 @@ msgstr ""
 "\n"
 "Уменьшить размер значков панели инструментов"
 
+msgid "Zoom _In"
+msgstr "_Увеличить"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Увеличить страницу (Ctrl + колесо мыши вверх)"
+
+msgid "Zoom O_ut"
+msgstr "У_меньшить"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Уменьшить страницу (Ctrl + колесо мыши вниз)"
+
+msgid "Zoom to _100%"
+msgstr "Масштаб _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Показать страницу в обычном размере (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "На весь экран"
 
@@ -3347,6 +3365,9 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Использовать относительные пути к файлам и папкам"
 
+msgid "Wrap Lines in New Nodes"
+msgstr "Переносить строки в новых ветвях"
+
 msgid "Text Editor"
 msgstr ""
 
@@ -3746,7 +3767,7 @@ msgid "Subnodes"
 msgstr "Дочерние ветви"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Масштаб"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3963,6 +3984,12 @@ msgstr "Свернуть всё"
 msgid "Full Screen"
 msgstr "Полный экран"
 
+msgid "Zoom In"
+msgstr "Увеличить"
+
+msgid "Zoom Out"
+msgstr "Уменьшить"
+
 msgid "Add Row"
 msgstr "Добавить строку"
 
@@ -3995,6 +4022,9 @@ msgstr "Найти во всех узлах"
 
 msgid "Normal"
 msgstr "Обычный"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Недоступно, потому что «Переносить строки» отключено в окне «Свойства ветви»"
 
 msgid "The cells that change"
 msgstr "Ячейки, которые изменятся"

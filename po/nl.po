@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.38-rc2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-01-26 15:13+0100\n"
 "Last-Translator: Luuk Geurts\n"
 "Language-Team: Nederlands <>\n"
@@ -444,22 +444,22 @@ msgid "Height"
 msgstr "Hoogte"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR-tekst tonen"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Bezig met scannen..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Gescand"
 
 msgid "No text found"
-msgstr ""
+msgstr "Geen tekst gevonden"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Niet gescand"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -970,7 +970,7 @@ msgid "Read Only"
 msgstr "Alleen lezen"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Regels laten teruglopen"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2352,6 +2352,24 @@ msgstr "Verklein afmetingen knoppenbalk pictogrammen"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "De afmetingen van de knoppenbalk pictogrammen verkleinen"
 
+msgid "Zoom _In"
+msgstr "_Inzoomen"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Pagina groter maken (Ctrl + muiswiel omhoog)"
+
+msgid "Zoom O_ut"
+msgstr "_Uitzoomen"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Pagina kleiner maken (Ctrl + muiswiel omlaag)"
+
+msgid "Zoom to _100%"
+msgstr "Zoomen naar _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Pagina op normale grootte tonen (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "_Volledig scherm aan/uit"
 
@@ -2686,6 +2704,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Gebruik relatieve paden voor bestanden en mappen"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Regels laten teruglopen in nieuwe knopen"
 
 msgid "Text Editor"
 msgstr ""
@@ -3086,7 +3107,7 @@ msgid "Subnodes"
 msgstr "Subknopen"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3296,6 +3317,12 @@ msgstr "Alles inklappen"
 msgid "Full Screen"
 msgstr "Volledig scherm"
 
+msgid "Zoom In"
+msgstr "Inzoomen"
+
+msgid "Zoom Out"
+msgstr "Uitzoomen"
+
 msgid "Add Row"
 msgstr "Rij toevoegen"
 
@@ -3328,6 +3355,9 @@ msgstr "Zoeken in alle knooppunten"
 
 msgid "Normal"
 msgstr "Normaal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Uitgeschakeld omdat ‘Regels laten teruglopen’ uit staat in ‘Knoop eigenschappen’"
 
 msgid "The cells that change"
 msgstr "De cellen die veranderen"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.38.11\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2024-09-22 08:35+0200\n"
 "Last-Translator: Åke Engelbrektson <eson@svenskasprakfiler.se>\n"
 "Language-Team: Swedish\n"
@@ -441,22 +441,22 @@ msgid "Height"
 msgstr "Höjd"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Visa OCR-text"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skannar..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Skannad"
 
 msgid "No text found"
-msgstr ""
+msgstr "Ingen text hittades"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Inte skannad"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -967,7 +967,7 @@ msgid "Read Only"
 msgstr "Skrivskyddad"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Radbryt rader"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2344,6 +2344,24 @@ msgstr "_Minska storleken på verktygsfältets ikoner"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Minska storleken på verktygsfältets ikoner"
 
+msgid "Zoom _In"
+msgstr "_Zooma in"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Gör sidan större (Ctrl + mushjulet uppåt)"
+
+msgid "Zoom O_ut"
+msgstr "Zooma _ut"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Gör sidan mindre (Ctrl + mushjulet nedåt)"
+
+msgid "Zoom to _100%"
+msgstr "Zooma till _100 %"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Visa sidan i normal storlek (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Helskärmsläge på/av"
 
@@ -2677,6 +2695,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Använd relativa sökvägar för filer och mappar"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Radbryt rader i nya poster"
 
 msgid "Text Editor"
 msgstr ""
@@ -3075,7 +3096,7 @@ msgid "Subnodes"
 msgstr "Underposter"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3284,6 +3305,12 @@ msgstr "Fäll ihop alla"
 msgid "Full Screen"
 msgstr "Helskärm"
 
+msgid "Zoom In"
+msgstr "Zooma in"
+
+msgid "Zoom Out"
+msgstr "Zooma ut"
+
 msgid "Add Row"
 msgstr "Lägg till rad"
 
@@ -3316,6 +3343,9 @@ msgstr "Sök i alla noder"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Inaktiverad eftersom ”Radbryt rader” är avstängt i ”Postegenskaper”"
 
 msgid "The cells that change"
 msgstr "Cellerna som ändras"

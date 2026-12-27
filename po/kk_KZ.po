@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Kazakh<camilot55@yandex.ru>\n"
@@ -466,22 +466,22 @@ msgid "Height"
 msgstr "Биiктiк"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR мәтінін көрсету"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Сканерленуде..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Сканерленді"
 
 msgid "No text found"
-msgstr ""
+msgstr "Мәтін табылмады"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Сканерленбеген"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -1012,7 +1012,7 @@ msgid "Read Only"
 msgstr "Оқу ғана"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Жолдарды тасымалдау"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2860,6 +2860,24 @@ msgstr ""
 "\n"
 "Құрал - өлшемдi азаю белгiшелерiн панелiнiң саймандар"
 
+msgid "Zoom _In"
+msgstr "_Үлкейту"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Бетті үлкейту (Ctrl + тінтуір дөңгелегі жоғары)"
+
+msgid "Zoom O_ut"
+msgstr "_Кішірейту"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Бетті кішірейту (Ctrl + тінтуір дөңгелегі төмен)"
+
+msgid "Zoom to _100%"
+msgstr "Масштаб _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Бетті қалыпты өлшемде көрсету (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Экран тарт"
 
@@ -3325,6 +3343,9 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Файлдарға салыстырмалы жолдарды пайдалансын және мұқабаларға"
 
+msgid "Wrap Lines in New Nodes"
+msgstr "Жаңа тарауларда жолдарды тасымалдау"
+
 msgid "Text Editor"
 msgstr ""
 
@@ -3724,7 +3745,7 @@ msgid "Subnodes"
 msgstr "Ішкі тармақтар"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Масштаб"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3941,6 +3962,12 @@ msgstr "Барлығын жию"
 msgid "Full Screen"
 msgstr "Толық экран"
 
+msgid "Zoom In"
+msgstr "Үлкейту"
+
+msgid "Zoom Out"
+msgstr "Кішірейту"
+
 msgid "Add Row"
 msgstr "Жол қосылу"
 
@@ -3973,6 +4000,9 @@ msgstr "Барлық түйіндерден табу"
 
 msgid "Normal"
 msgstr "Қалыпты"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Өшірулі, себебі «Қасиет тарал» ішінде «Жолдарды тасымалдау» өшірілген"
 
 msgid "The cells that change"
 msgstr "Өзгеретін ұяшықтар"

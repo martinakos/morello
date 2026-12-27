@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2024-03-05 12:52+0100\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Croatian\n"
@@ -444,22 +444,22 @@ msgid "Height"
 msgstr "Visina"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Prikaži OCR tekst"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Skeniranje..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Skenirano"
 
 msgid "No text found"
-msgstr ""
+msgstr "Tekst nije pronađen"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nije skenirano"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -970,7 +970,7 @@ msgid "Read Only"
 msgstr "Samo za čitanje"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Prelomi retke"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2350,6 +2350,24 @@ msgstr "_Smanji veličinu ikona na alatnoj traci"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Smanji veličinu ikona na alatnoj traci"
 
+msgid "Zoom _In"
+msgstr "P_ovećaj"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Povećaj stranicu (Ctrl + kotačić miša prema gore)"
+
+msgid "Zoom O_ut"
+msgstr "S_manji"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Smanji stranicu (Ctrl + kotačić miša prema dolje)"
+
+msgid "Zoom to _100%"
+msgstr "Zumiraj na _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Prikaži stranicu u normalnoj veličini (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "_Uključi/isključi prikaz preko cijelog zaslona"
 
@@ -2685,6 +2703,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Koristite relativne putanje za datoteke i direktorije"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Prelomi retke u novim čvorovima"
 
 msgid "Text Editor"
 msgstr ""
@@ -3083,7 +3104,7 @@ msgid "Subnodes"
 msgstr "Podčvorovi"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zumiranje"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3292,6 +3313,12 @@ msgstr "Sažmi sve"
 msgid "Full Screen"
 msgstr "Cijeli zaslon"
 
+msgid "Zoom In"
+msgstr "Povećaj"
+
+msgid "Zoom Out"
+msgstr "Smanji"
+
 msgid "Add Row"
 msgstr "Dodaj redak"
 
@@ -3324,6 +3351,9 @@ msgstr "Traži u svim čvorovima"
 
 msgid "Normal"
 msgstr "Normalno"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Onemogućeno jer je „Prelomi retke” isključeno u „Svojstva čvora”"
 
 msgid "The cells that change"
 msgstr "Ćelije koje se mijenjaju"

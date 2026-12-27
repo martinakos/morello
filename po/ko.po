@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-12-25 19:08+0900\n"
 "Last-Translator: sean.lee <icarusean@gmail.com>\n"
 "Language-Team: Korean\n"
@@ -441,22 +441,22 @@ msgid "Height"
 msgstr "높이"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR 텍스트 표시"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "스캔 중..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "스캔됨"
 
 msgid "No text found"
-msgstr ""
+msgstr "텍스트를 찾을 수 없음"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "스캔되지 않음"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -966,7 +966,7 @@ msgid "Read Only"
 msgstr "읽기 전용"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "줄 바꿈"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2345,6 +2345,24 @@ msgstr "툴바의 아이콘을 축소(_D)"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "툴바의 아이콘을 축소"
 
+msgid "Zoom _In"
+msgstr "확대(_I)"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "페이지를 크게 보기 (Ctrl + 마우스 휠 위로)"
+
+msgid "Zoom O_ut"
+msgstr "축소(_U)"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "페이지를 작게 보기 (Ctrl + 마우스 휠 아래로)"
+
+msgid "Zoom to _100%"
+msgstr "_100%로 보기"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "페이지를 보통 크기로 보기 (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "전체 화면 전환(_O)"
 
@@ -2677,6 +2695,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "파일 및 폴더에 상대 경로 사용"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "새 노트에서 줄 바꿈"
 
 msgid "Text Editor"
 msgstr ""
@@ -3075,7 +3096,7 @@ msgid "Subnodes"
 msgstr "하위 노트"
 
 msgid "Zoom"
-msgstr ""
+msgstr "확대/축소"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3283,6 +3304,12 @@ msgstr "모두 접기"
 msgid "Full Screen"
 msgstr "전체 화면"
 
+msgid "Zoom In"
+msgstr "확대"
+
+msgid "Zoom Out"
+msgstr "축소"
+
 msgid "Add Row"
 msgstr "행 추가"
 
@@ -3315,6 +3342,9 @@ msgstr "모든 노드에서 찾기"
 
 msgid "Normal"
 msgstr "보통"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "\"노트의 속성\"에서 \"줄 바꿈\"이 꺼져 있어 사용할 수 없습니다"
 
 msgid "The cells that change"
 msgstr "바꿀 셀"

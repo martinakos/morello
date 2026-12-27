@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: svn_cherrytree 0.12\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-12-09 00:14+0100\n"
 "Last-Translator: Mr. Update\n"
 "Language-Team: German\n"
@@ -449,22 +449,22 @@ msgid "Height"
 msgstr "Höhe"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR-Text anzeigen"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Wird gescannt..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Gescannt"
 
 msgid "No text found"
-msgstr ""
+msgstr "Kein Text gefunden"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Nicht gescannt"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -976,7 +976,7 @@ msgid "Read Only"
 msgstr "Schreibgeschützt"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Zeilen umbrechen"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2365,6 +2365,24 @@ msgstr "Symbole ver_kleinern"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Icons in der Symbolleiste verkleinern"
 
+msgid "Zoom _In"
+msgstr "V_ergrößern"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Seite vergrößern (Strg + Mausrad nach oben)"
+
+msgid "Zoom O_ut"
+msgstr "Ve_rkleinern"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Seite verkleinern (Strg + Mausrad nach unten)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom auf _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Seite in normaler Größe anzeigen (Strg+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "_Vollbild ein/aus"
 
@@ -2698,6 +2716,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Relative Pfade für Dateien und Ordner verwenden"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Zeilen in neuen Knoten umbrechen"
 
 msgid "Text Editor"
 msgstr ""
@@ -3096,7 +3117,7 @@ msgid "Subnodes"
 msgstr "Unterknoten"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3304,6 +3325,12 @@ msgstr "Alle einklappen"
 msgid "Full Screen"
 msgstr "Vollbild"
 
+msgid "Zoom In"
+msgstr "Vergrößern"
+
+msgid "Zoom Out"
+msgstr "Verkleinern"
+
 msgid "Add Row"
 msgstr "Zeile hinzufügen"
 
@@ -3336,6 +3363,9 @@ msgstr "In allen Knoten suchen"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Deaktiviert, weil „Zeilen umbrechen“ in den Knoteneigenschaften ausgeschaltet ist"
 
 msgid "The cells that change"
 msgstr "Die Zellen, die sich ändern"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2026-06-11 16:09+0100\n"
 "Last-Translator: Vincenzo Reale <smart2128vr@gmail.com>\n"
 "Language-Team: Italian <kde-i18n-it@kde.org>\n"
@@ -442,22 +442,22 @@ msgid "Height"
 msgstr "Altezza"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "Mostra testo OCR"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Scansione in corso..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Scansionato"
 
 msgid "No text found"
-msgstr ""
+msgstr "Nessun testo trovato"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Non scansionato"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -969,7 +969,7 @@ msgid "Read Only"
 msgstr "Sola lettura"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "A capo automatico"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2355,6 +2355,24 @@ msgstr "Ri_duci dimensione icone barra degli strumenti"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Riduci la dimensione delle icone della barra degli strumenti"
 
+msgid "Zoom _In"
+msgstr "_Ingrandisci"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Ingrandisci la pagina (Ctrl + rotellina del mouse in su)"
+
+msgid "Zoom O_ut"
+msgstr "_Riduci"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Riduci la pagina (Ctrl + rotellina del mouse in giù)"
+
+msgid "Zoom to _100%"
+msgstr "Zoom al _100%"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Mostra la pagina a grandezza normale (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Attiva/Disattiva scherm_o intero"
 
@@ -2688,6 +2706,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Usa percorsi relativi per file e cartelle"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "A capo automatico nei nuovi nodi"
 
 msgid "Text Editor"
 msgstr ""
@@ -3086,7 +3107,7 @@ msgid "Subnodes"
 msgstr "Sottonodi"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Zoom"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3297,6 +3318,12 @@ msgstr "Comprimi tutto"
 msgid "Full Screen"
 msgstr "Schermo intero"
 
+msgid "Zoom In"
+msgstr "Ingrandisci"
+
+msgid "Zoom Out"
+msgstr "Riduci"
+
 msgid "Add Row"
 msgstr "Aggiungi riga"
 
@@ -3329,6 +3356,9 @@ msgstr "Cerca in tutti i nodi"
 
 msgid "Normal"
 msgstr "Normale"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Disattivato perché «A capo automatico» è disattivato in «Proprietà del nodo»"
 
 msgid "The cells that change"
 msgstr "Le celle che cambiano"

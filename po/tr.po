@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:12+0100\n"
+"POT-Creation-Date: 2026-12-27 18:49+0100\n"
 "PO-Revision-Date: 2025-12-09 21:36+0300\n"
 "Last-Translator: Ferhat AYDIN <ferhataydin44@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -445,22 +445,22 @@ msgid "Height"
 msgstr "Yükseklik"
 
 msgid "Show OCR Text"
-msgstr ""
+msgstr "OCR Metnini Göster"
 
 msgid "OCR"
 msgstr "OCR"
 
 msgid "Scanning..."
-msgstr ""
+msgstr "Taranıyor..."
 
 msgid "Scanned"
-msgstr ""
+msgstr "Tarandı"
 
 msgid "No text found"
-msgstr ""
+msgstr "Metin bulunamadı"
 
 msgid "Not scanned"
-msgstr ""
+msgstr "Taranmadı"
 
 msgid "Rescan OCR"
 msgstr ""
@@ -970,7 +970,7 @@ msgid "Read Only"
 msgstr "Yalnızca Oku"
 
 msgid "Wrap Lines"
-msgstr ""
+msgstr "Satırları Kaydır"
 
 msgid "Password Protected (unlocked)"
 msgstr ""
@@ -2347,6 +2347,24 @@ msgstr "Araç Çubuğu Simge Boyutunu Küçült"
 msgid "Decrease the Size of the Toolbar Icons"
 msgstr "Araç Çubuğundaki Simgelerin Boyutunu Küçült"
 
+msgid "Zoom _In"
+msgstr "_Yakınlaştır"
+
+msgid "Make the Page Larger (Ctrl + Mouse Wheel Up)"
+msgstr "Sayfayı büyüt (Ctrl + fare tekerleği yukarı)"
+
+msgid "Zoom O_ut"
+msgstr "_Uzaklaştır"
+
+msgid "Make the Page Smaller (Ctrl + Mouse Wheel Down)"
+msgstr "Sayfayı küçült (Ctrl + fare tekerleği aşağı)"
+
+msgid "Zoom to _100%"
+msgstr "%_100 Yakınlaştır"
+
+msgid "Show the Page at its Normal Size (Ctrl+0)"
+msgstr "Sayfayı normal boyutunda göster (Ctrl+0)"
+
 msgid "Full Screen _On/Off"
 msgstr "Tam Ekran Aç/Kapat"
 
@@ -2679,6 +2697,9 @@ msgstr ""
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Klasör ve Dosyalar İçin Göreceli Bağlantılar"
+
+msgid "Wrap Lines in New Nodes"
+msgstr "Yeni Notlarda Satırları Kaydır"
 
 msgid "Text Editor"
 msgstr ""
@@ -3077,7 +3098,7 @@ msgid "Subnodes"
 msgstr "Alt Notlar"
 
 msgid "Zoom"
-msgstr ""
+msgstr "Yakınlaştırma"
 
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
@@ -3286,6 +3307,12 @@ msgstr "Tümünü daralt"
 msgid "Full Screen"
 msgstr "Tam ekran"
 
+msgid "Zoom In"
+msgstr "Yakınlaştır"
+
+msgid "Zoom Out"
+msgstr "Uzaklaştır"
+
 msgid "Add Row"
 msgstr "Satır Ekle"
 
@@ -3318,6 +3345,9 @@ msgstr "Tüm düğümlerde bul"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Disabled because Wrap Lines is off in the Node Properties"
+msgstr "Devre dışı, çünkü “Not Özellikleri” içinde “Satırları Kaydır” kapalı"
 
 msgid "The cells that change"
 msgstr "Değişecek hücreler"
