@@ -30,6 +30,7 @@
 #include "ct_icons.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_spell.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
@@ -467,6 +468,7 @@ void CtMainWin::view_got_focus(CtTextView& view)
     if (not pTable or not pTable->find_cell(&view, row, col)) return;
     pTable->set_current_row_column(row, col);
     _uCtActions->curr_table_anchor = pTable;
+    if (_uOcrScan) _uOcrScan->cell_entered(view.get_buffer());
     if (const CtTreeIter treeIter = curr_tree_iter()) {
         _uCommandBridge->beginWidgetEdit(treeIter.get_node_id(), pTable, static_cast<int>(row), static_cast<int>(col));
     }

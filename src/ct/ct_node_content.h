@@ -80,6 +80,9 @@ struct CtCellContent {
     bool operator==(const CtCellContent& other) const;
     bool operator!=(const CtCellContent& other) const { return !(*this == other); }
 
+    // The pictures without the text that was read in them take it from the same pictures of the other
+    void keepOcrOf(const CtCellContent& other);
+
     // The texts as they go to files, each one ending where an object is: cherrytree-docmodel
     // leaves out an object that is in the middle of a text
     std::vector<struct CtTextSpan> spansBetweenObjects() const;

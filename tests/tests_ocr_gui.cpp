@@ -24,6 +24,7 @@
  */
 
 #include "ct_dialogs.h"
+#include "ct_find.h"
 #include "ct_image.h"
 #include "ct_ocr.h"
 #include "ct_tool_strip.h"
@@ -35,6 +36,7 @@
 #include <QImage>
 #include <QLabel>
 #include <QPainter>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <algorithm>
 #include <functional>
@@ -485,6 +487,139 @@ TEST_F(OcrScanGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_NE(std::string::npos, f_text().find("12345")) << f_text();
     _pWin->get_ct_actions()->requested_step_back();
     EXPECT_EQ("no picture", f_text());
+}
+
+// A document whose first page has a table with a picture in its last cell
+class OcrInTableGui : public OcrScanGui
+{
+protected:
+    static constexpr int TABLE{3};
+    void open_table_document(const bool withPicture)
+    {
+        _filepath = fs::path{_dir.path().toStdString()} / "ocr_table.ctbx";
+        CtMainWin* const pMaker = new_window();
+        make_document(pMaker, _filepath, 0);
+        ASSERT_TRUE(pMaker->file_open(_filepath, "typing", ""));
+        CtCellContent cell, last;
+        cell.textSpans.push_back(CtTextSpan{CtString{"word"}});
+        last = cell;
+        if (withPicture) {
+            CtWidgetDesc picture{CtAnchWidgType::ImagePng};
+            picture.contentData = test_picture("ocr_test_invoice.png");
+            picture.setProperty("char_offset", "4");
+            last.embeddedWidgets.push_back(picture);
+        }
+        ASSERT_TRUE(insert_rich_table(pMaker, {{cell, cell}, {cell, last}}, 400, TABLE));
+        pMaker->update_window_save_needed(CtSaveNeededUpdType::nbuf, false/*new_machine_state*/);
+        pMaker->get_ct_actions()->file_save();
+        ASSERT_FALSE(pMaker->get_file_save_needed());
+        close_window(pMaker);
+        open_it();
+    }
+    void open_it()
+    {
+        ASSERT_TRUE(_pWin->file_open(_filepath, "typing", ""));
+        ASSERT_TRUE(table());
+    }
+    CtTableRich* table() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(TABLE))); }
+    CtImagePng* picture()
+    {
+        for (const CtChildAnchorPtr& pAnchor : table()->get_cell_buffer(1, 1)->get_child_anchors()) {
+            if (auto pPicture = dynamic_cast<CtImagePng*>(pAnchor->pObject.get())) return pPicture;
+        }
+        return nullptr;
+    }
+    std::string text() { return picture() ? std::string{picture()->get_ocr_text()} : std::string{"no picture"}; }
+    bool is_read() { return std::string::npos != text().find("12345"); }
+    std::vector<int64_t> missing_in_file() { return _pWin->get_ct_storage()->get_storage_entity()->get_nodes_with_images_in_tables_missing_ocr(); }
+
+    fs::path _filepath;
+};
+
+TEST_F(OcrInTableGui, IsReadWhenOpenedAndSaved)
+{
+    open_table_document(true/*withPicture*/);
+    EXPECT_EQ("", text());
+    EXPECT_EQ(1u, missing_in_file().size());
+    ASSERT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
+    // It is not a change of the user, and it is saved without asking
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    EXPECT_TRUE(_pWin->file_save_ask_user()); // as when the window is closed
+    close_now();
+    _pWin = _app.create_window(false/*no_gui*/);
+    open_it();
+    EXPECT_TRUE(is_read()) << text();
+    EXPECT_TRUE(missing_in_file().empty());
+    // Search finds it
+    CtFinder::Where where;
+    where.image_texts = true;
+    std::vector<CtFindMatch> matches = CtFinder{CtSearchOptions{}, "12345"}.in_content(buildContentFromBuffer(_pWin->curr_buffer()), where);
+    ASSERT_EQ(1u, matches.size());
+    EXPECT_TRUE(matches.front().in_cell());
+    matches.front().node_id = _pWin->curr_tree_iter().get_node_id();
+    _pWin->get_ct_actions()->find_show_match(matches.front());
+    EXPECT_GE(picture()->get_highlight_display_y(), 0);
+}
+
+TEST_F(OcrInTableGui, RescanInTheDialog)
+{
+    open_table_document(true/*withPicture*/);
+    ASSERT_TRUE(run_events_until(30000, [&]{ return is_read(); }));
+    // as it was before it was read
+    picture()->set_ocr_text("");
+    picture()->set_ocr_boxes("");
+    _pWin->get_ct_actions()->curr_image_anchor = picture();
+    CtDialogs::set_no_gui(false);
+    auto guard = scope_guard([](void*) { CtDialogs::set_no_gui(true); });
+    _pWin->get_ct_actions()->image_edit();
+    run_events_for(200);
+    QPushButton *pShow{nullptr}, *pRescan{nullptr};
+    for (QWidget* pWidget : QApplication::topLevelWidgets()) {
+        for (QPushButton* pButton : pWidget->findChildren<QPushButton*>()) {
+            if (pButton->text() == "Show OCR Text") pShow = pButton;
+            if (pButton->text() == "Rescan OCR") pRescan = pButton;
+        }
+    }
+    ASSERT_TRUE(pShow and pRescan);
+    EXPECT_FALSE(pShow->isEnabled());
+    pRescan->click();
+    EXPECT_TRUE(run_events_until(30000, [&]{ return pShow->isEnabled(); }));
+    EXPECT_TRUE(is_read()) << text();
+    pShow->click();
+    EXPECT_GE(picture()->get_highlight_display_y(), 0);
+    pShow->window()->close();
+}
+
+TEST_F(OcrInTableGui, NewPictureIsReadAndUndoKeepsTheText)
+{
+    open_table_document(false/*withPicture*/);
+    run_events_for(3200); // the first scan, that finds nothing
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    table()->set_current_row_column(1, 1);
+    table()->grab_focus();
+    QApplication::processEvents();
+    CtTextView* const pCell = table()->get_cell_view(1, 1);
+    CtWidgetDesc desc{CtAnchWidgType::ImagePng};
+    desc.contentData = test_picture("ocr_test_invoice.png");
+    _pWin->text_change(*pCell, CtMainWin::TextChange::Other, "Insert image", [&]() { (void)insertObject(pCell->get_buffer(), pCell->get_buffer()->get_iter_at_offset(4), desc); });
+    EXPECT_EQ("", text());
+    const size_t numSteps = _pWin->get_command_bridge()->getUndoStackDescriptions().size();
+    ASSERT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
+    // Typing and its undo
+    pCell->get_buffer()->place_cursor(pCell->get_buffer()->end());
+    GuiEventSimulator::simulate_text_typed(pCell, "abc");
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_TRUE(is_read()) << text();
+    // The text that was read is no step of its own
+    EXPECT_EQ(numSteps, _pWin->get_command_bridge()->getUndoStackDescriptions().size());
+    _pWin->get_ct_actions()->requested_step_ahead();
+    EXPECT_TRUE(is_read()) << text();
+    _pWin->get_ct_actions()->requested_step_back();
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ("no picture", text());
+    _pWin->get_ct_actions()->requested_step_ahead();
+    EXPECT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
 }
 
 // Read Text and Show Text of the tool strip

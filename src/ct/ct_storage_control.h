@@ -74,7 +74,7 @@ public:
     // Another program wrote the file after this one read or wrote it
     bool is_changed_outside() const;
     // What Morello does by itself goes into the file at once, without the changes of the user, or else with the next save
-    void write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes);
+    void write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table);
     void write_timeline();
     // False when all the changes were undone: a save would write what the file already has. True if in doubt
     bool has_real_changes() const;

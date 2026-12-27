@@ -759,6 +759,26 @@ std::optional<std::vector<int64_t>> CtStorageSqlite::get_nodes_with_images_missi
     return nodeIds;
 }
 
+std::vector<int64_t> CtStorageSqlite::get_nodes_with_images_in_tables_missing_ocr() const
+{
+    std::vector<int64_t> nodeIds;
+    if (not _pDb) return nodeIds;
+    Sqlite3StmtAuto stmt{_pDb, "SELECT node_id, txt FROM grid WHERE INSTR(txt, '<encoded_png')>0"};
+    if (stmt.is_bad()) return nodeIds;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        const std::string xml = stmt.text(1);
+        for (size_t pos = xml.find("<encoded_png"); std::string::npos != pos; pos = xml.find("<encoded_png", pos + 1u)) {
+            const std::string tag = xml.substr(pos, xml.find('>', pos) - pos);
+            const auto f_has = [&tag](const char* attribute) { return std::string::npos != tag.find(attribute); };
+            // as in get_nodes_with_images_missing_ocr()
+            if (f_has(" filename=") or f_has(" anchor=") or f_has(" ocr_boxes=")) continue;
+            nodeIds.push_back(stmt.integer(0));
+            break;
+        }
+    }
+    return nodeIds;
+}
+
 bool CtStorageSqlite::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes)
 {
     CHECKED_STMT(stmt, "UPDATE image SET ocr_text=?, ocr_boxes=? WHERE node_id=? AND png=? AND IFNULL(filename,'')='' AND IFNULL(anchor,'')=''");

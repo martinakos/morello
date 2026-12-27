@@ -157,6 +157,8 @@ public:
 
     void beginWidgetEdit(int64_t nodeId, CtAnchoredWidget* widget, int row, int col);
     void endWidgetEdit();
+    // The cell that is being edited in this node, as it was before the edit. Null when there is none
+    CtCellContent* editedCellBefore(int64_t nodeId) { return 0 != nodeId && nodeId == _widgetEditNodeId ? &_widgetEditOldCellContent : nullptr; }
 
     // A cell of a table is being edited
     bool isTrackingRichCell() const { return _currentOp == BridgeOp::TrackingWidget; }

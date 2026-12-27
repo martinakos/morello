@@ -71,6 +71,7 @@ public:
     bool is_page_as_in_file(const CtTreeIter& tree_iter) const;
     // PNG images without OCR data, or nullopt when the file cannot tell
     std::optional<std::vector<int64_t>> get_nodes_with_images_missing_ocr() const;
+    std::vector<int64_t> get_nodes_with_images_in_tables_missing_ocr() const;
 
     // Only the OCR data of the picture, in the page as it is in the file. False if it is not there
     bool write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes);

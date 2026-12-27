@@ -92,7 +92,7 @@ class CtOcrScan : public QObject
 {
 public:
     explicit CtOcrScan(CtMainWin* pCtMainWin);
-    ~CtOcrScan() override { _connInsert.disconnect(); }
+    ~CtOcrScan() override { _connInsert.disconnect(); _connInsertInCell.disconnect(); }
 
     // A document was opened: its pictures without text are read some seconds later
     void document_opened();
@@ -100,6 +100,8 @@ public:
     void document_closed();
     // Pictures may be new in the page that is shown
     void page_shown(const CtTextBufferPtr& pBuffer);
+    // or in the cell of a table that has the cursor
+    void cell_entered(const CtTextBufferPtr& pBuffer);
 
     // All pictures of the document. With again, also the ones that were read before
     void read_all(bool again);
@@ -116,11 +118,12 @@ private:
     void _enqueue(int64_t nodeId, const std::string& content, bool priority);
     void _on_result(int64_t nodeId, const std::string& content, const CtOcrData& data);
     void _show_progress();
+    void _object_inserted(const CtChildAnchorPtr& pAnchor);
 
     CtMainWin* const _pCtMainWin;
     std::unique_ptr<CtOcrReader> _uReader;
     std::deque<std::pair<int64_t, bool>> _nodes;     // to look into, with again
     QTimer _timerStart, _timerNextNode, _timerPage, _timerHide;
-    CtConnection _connInsert;
+    CtConnection _connInsert, _connInsertInCell;
     size_t _total{0};
 };

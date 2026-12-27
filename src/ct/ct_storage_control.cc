@@ -388,7 +388,7 @@ bool CtStorageControl::is_changed_outside() const
     return _mod_time > 0 and fs::getmtime(_file_path) > _mod_time;
 }
 
-void CtStorageControl::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes)
+void CtStorageControl::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table)
 {
     if (not _storage) return; // not in a file yet: everything is written the first time
     // a file of an older version has no place for it, and gets one only when the user saves
@@ -397,7 +397,7 @@ void CtStorageControl::write_ocr(const int64_t node_id, const std::string& conte
         try {
             const bool written = _storage->write_ocr(node_id, content, ocr_text, ocr_boxes);
             _mod_time = fs::getmtime(_file_path);
-            if (written) return;
+            if (written and not in_table) return; // a table is written with its page
         }
         catch (const std::exception& e) {
             ctlog::warn("{} node {}: {}", __FUNCTION__, node_id, e.what());

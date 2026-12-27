@@ -31,6 +31,7 @@
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_storage_sqlite.h"
+#include "ct_table.h"
 
 #ifdef HAVE_NCNN
 
@@ -270,6 +271,66 @@ void CtOcrReader::_done(const Work& work, const CtOcrData& data)
 
 // ---- CtOcrScan
 
+namespace {
+
+// The picture, or the ones in the cells of the table
+void for_each_picture(const CtWidgetDesc& desc, const std::function<void(const CtWidgetDesc&)>& f_picture)
+{
+    if (CtAnchWidgType::ImagePng == desc.type) f_picture(desc);
+    for (const auto& row : desc.richTableData) {
+        for (const CtCellContent& cell : row) {
+            for (const CtWidgetDesc& object : cell.embeddedWidgets) for_each_picture(object, f_picture);
+        }
+    }
+}
+
+// The text that was read, for each place that has this picture
+struct ReadPicture
+{
+    const std::string& content;
+    const CtOcrData&   data;
+
+    // False when the picture is not there
+    bool set_in(CtWidgetDesc& desc) const
+    {
+        bool found{false};
+        if (CtAnchWidgType::ImagePng == desc.type and desc.getContent() == content) {
+            if (data.text.empty()) desc.properties.erase("ocr_text");
+            else desc.setProperty("ocr_text", data.text);
+            desc.setProperty("ocr_boxes", data.boxes);
+            found = true;
+        }
+        for (auto& row : desc.richTableData) for (CtCellContent& cell : row) found = set_in(cell) or found;
+        return found;
+    }
+    bool set_in(CtCellContent& cell) const
+    {
+        bool found{false};
+        for (CtWidgetDesc& object : cell.embeddedWidgets) found = set_in(object) or found;
+        return found;
+    }
+    bool set_in(const CtChildAnchorPtr& pAnchor) const
+    {
+        if (auto pTable = dynamic_cast<CtTableRich*>(pAnchor->pObject.get())) {
+            bool found{false};
+            for (size_t row = 0; row < pTable->get_num_rows(); ++row) {
+                for (size_t col = 0; col < pTable->get_num_columns(); ++col) {
+                    for (const CtChildAnchorPtr& pInCell : pTable->get_cell_buffer(row, col)->get_child_anchors()) found = set_in(pInCell) or found;
+                }
+            }
+            return found;
+        }
+        auto pImage = dynamic_cast<CtImagePng*>(pAnchor->pObject.get());
+        if (not pImage) return set_in(pAnchor->desc);
+        if (pImage->to_widget_desc(0).getContent() != content) return false;
+        pImage->set_ocr_text(data.text);
+        pImage->set_ocr_boxes(data.boxes);
+        return true;
+    }
+};
+
+} // namespace
+
 CtOcrScan::CtOcrScan(CtMainWin* pCtMainWin)
  : _pCtMainWin{pCtMainWin}
 {
@@ -304,6 +365,7 @@ void CtOcrScan::document_closed()
 {
     for (QTimer* pTimer : {&_timerStart, &_timerNextNode, &_timerPage, &_timerHide}) pTimer->stop();
     _connInsert.disconnect();
+    _connInsertInCell.disconnect();
     _nodes.clear();
     _uReader.reset();
     _total = 0;
@@ -314,10 +376,20 @@ void CtOcrScan::page_shown(const CtTextBufferPtr& pBuffer)
 {
     _connInsert.disconnect();
     if (not pBuffer) return;
-    _connInsert = pBuffer->signal_insert_child_anchor().connect([this](const CtTextIter&, const CtChildAnchorPtr& pAnchor) {
-        // The scan of the whole document comes first
-        if (CtAnchWidgType::ImagePng == pAnchor->widget_desc(0).type and not _timerStart.isActive()) _timerPage.start();
-    });
+    _connInsert = pBuffer->signal_insert_child_anchor().connect([this](const CtTextIter&, const CtChildAnchorPtr& pAnchor) { _object_inserted(pAnchor); });
+}
+
+void CtOcrScan::cell_entered(const CtTextBufferPtr& pBuffer)
+{
+    _connInsertInCell.disconnect();
+    if (not pBuffer) return;
+    _connInsertInCell = pBuffer->signal_insert_child_anchor().connect([this](const CtTextIter&, const CtChildAnchorPtr& pAnchor) { _object_inserted(pAnchor); });
+}
+
+void CtOcrScan::_object_inserted(const CtChildAnchorPtr& pAnchor)
+{
+    if (_timerStart.isActive()) return; // the scan of the whole document comes first
+    for_each_picture(pAnchor->widget_desc(0), [this](const CtWidgetDesc&) { _timerPage.start(); });
 }
 
 void CtOcrScan::read_all(const bool again)
@@ -329,6 +401,9 @@ void CtOcrScan::read_all(const bool again)
     const CtStorageSqlite* const pStorage = again ? nullptr : _pCtMainWin->get_ct_storage()->get_storage_entity();
     if (pStorage) nodeIds = pStorage->get_nodes_with_images_missing_ocr();
     if (nodeIds) {
+        vec::vector_extend(*nodeIds, pStorage->get_nodes_with_images_in_tables_missing_ocr());
+        std::sort(nodeIds->begin(), nodeIds->end());
+        nodeIds->erase(std::unique(nodeIds->begin(), nodeIds->end()), nodeIds->end());
         for (const int64_t nodeId : *nodeIds) _nodes.push_back({nodeId, false});
     }
     (void)_pCtMainWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
@@ -357,9 +432,9 @@ void CtOcrScan::_read_node(const int64_t nodeId, const bool again, const bool pr
     const CtTextBufferPtr pBuffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
     if (not pBuffer) return;
     for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
-        const CtWidgetDesc desc = pAnchor->widget_desc(0);
-        if (CtAnchWidgType::ImagePng != desc.type or (not again and not desc.getProperty("ocr_boxes").empty())) continue;
-        _enqueue(nodeId, desc.getContent(), priority);
+        for_each_picture(pAnchor->widget_desc(0), [&](const CtWidgetDesc& desc) {
+            if (again or desc.getProperty("ocr_boxes").empty()) _enqueue(nodeId, desc.getContent(), priority);
+        });
     }
 }
 
@@ -393,33 +468,21 @@ void CtOcrScan::_on_result(const int64_t nodeId, const std::string& content, con
     if (data.boxes.empty() or not treeIter or not treeIter.get_node_buffer_already_loaded()) return;
     const auto pModel = _pCtMainWin->get_command_bridge()->getDocumentModel()->getNodeById(nodeId);
     const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
-    bool changed{false};
+    const ReadPicture picture{content, data};
+    bool changed{false}, inTable{false};
     for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+        if (not picture.set_in(pAnchor)) continue;
+        changed = true;
         const int offset = pBuffer->get_iter_at_child_anchor(pAnchor).get_offset();
-        const CtWidgetDesc desc = pAnchor->widget_desc(offset);
-        if (CtAnchWidgType::ImagePng != desc.type or desc.getContent() != content) continue;
-        const auto f_set = [&data](CtWidgetDesc& to) {
-            if (data.text.empty()) to.properties.erase("ocr_text");
-            else to.setProperty("ocr_text", data.text);
-            to.setProperty("ocr_boxes", data.boxes);
-        };
-        if (auto pImage = dynamic_cast<CtImagePng*>(pAnchor->pObject.get())) {
-            pImage->set_ocr_text(data.text);
-            pImage->set_ocr_boxes(data.boxes);
-        }
-        else {
-            f_set(pAnchor->desc);
-        }
+        if (CtAnchWidgType::TableRich == pAnchor->widget_desc(offset).type) inTable = true;
         // An undo of another change keeps the text
         if (pModel) {
             CtWidgetDesc modelDesc = pModel->getContent().getWidgetDescAt(offset);
-            if (CtAnchWidgType::ImagePng == modelDesc.type and modelDesc.getContent() == content) {
-                f_set(modelDesc);
-                (void)pModel->getContent().replaceWidget(offset, modelDesc);
-            }
+            if (picture.set_in(modelDesc)) (void)pModel->getContent().replaceWidget(offset, modelDesc);
         }
-        changed = true;
     }
     if (not changed) return;
-    _pCtMainWin->get_ct_storage()->write_ocr(nodeId, content, data.text, data.boxes);
+    // The text is not something that the user has changed in the cell
+    if (CtCellContent* const pEdited = _pCtMainWin->get_command_bridge()->editedCellBefore(nodeId)) (void)picture.set_in(*pEdited);
+    _pCtMainWin->get_ct_storage()->write_ocr(nodeId, content, data.text, data.boxes, inTable);
 }

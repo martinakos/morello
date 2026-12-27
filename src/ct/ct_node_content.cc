@@ -119,6 +119,19 @@ bool CtCellContent::operator==(const CtCellContent& other) const
     return textSpans == other.textSpans && embeddedWidgets == other.embeddedWidgets;
 }
 
+void CtCellContent::keepOcrOf(const CtCellContent& other)
+{
+    for (CtWidgetDesc& object : embeddedWidgets) {
+        if (CtAnchWidgType::ImagePng != object.type || !object.getProperty("ocr_boxes").empty()) continue;
+        for (const CtWidgetDesc& read : other.embeddedWidgets) {
+            if (read.type != object.type || read.getProperty("ocr_boxes").empty() || read.getContent() != object.getContent()) continue;
+            object.setProperty("ocr_boxes", read.getProperty("ocr_boxes"));
+            if (const std::string text = read.getProperty("ocr_text"); !text.empty()) object.setProperty("ocr_text", text);
+            break;
+        }
+    }
+}
+
 // Get total character count
 size_t CtNodeContent::length() const
 {

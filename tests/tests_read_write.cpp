@@ -877,7 +877,7 @@ protected:
             if (CtAnchWidgType::ImagePng != desc.type) continue;
             pAnchor->desc.setProperty("ocr_text", text);
             pAnchor->desc.setProperty("ocr_boxes", BOXES);
-            pWin->get_ct_storage()->write_ocr(nodeId, desc.getContent(), text, BOXES);
+            pWin->get_ct_storage()->write_ocr(nodeId, desc.getContent(), text, BOXES, false/*in_table*/);
         }
     }
     static std::string get_ocr(CtMainWin* pWin, const int64_t nodeId)

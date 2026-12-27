@@ -909,9 +909,13 @@ void CtCommandBridge::applyRichCellInPlace(const int64_t nodeId,
                                            const int charOffset,
                                            const size_t row,
                                            const size_t col,
-                                           const CtCellContent& content)
+                                           const CtCellContent& contentOfCommand)
 {
+    CtCellContent content{contentOfCommand};
     if (auto node = _docModel->getNodeById(nodeId)) {
+        // The pictures may have been read after the command was made
+        const CtWidgetDesc table = node->getContent().getWidgetDescAt(charOffset);
+        if (row < table.richTableData.size() && col < table.richTableData[row].size()) content.keepOcrOf(table.richTableData[row][col]);
         node->getContent().setWidgetRichTableCell(charOffset, row, col, content);
     }
 
