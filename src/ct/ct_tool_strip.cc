@@ -776,6 +776,9 @@ void CtToolStrip::rebuild()
     update_context();
     set_current_tab(currentTab);
     set_page_visible(_pCtConfig->toolStripPageVisible);
+    // In a window that is open the layout would show it later, and the strip would be empty until then
+    _pRoot->show();
+    layout()->activate();
     _place_find_field();
     update_states();
 }

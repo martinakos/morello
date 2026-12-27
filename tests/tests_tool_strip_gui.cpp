@@ -88,6 +88,20 @@ protected:
     CtMainWin* _pWin{nullptr};
 };
 
+// Such as when the size of the icons changes, or just after the window opens
+TEST_F(ToolStripTest, IsNotEmptyWhileItIsBuiltAgain)
+{
+    const CtStripButton* pSave = strip().get_button("ct_save");
+    ASSERT_TRUE(pSave and pSave->isVisible());
+    const QRect before{pSave->mapTo(&strip(), QPoint{0, 0}), pSave->size()};
+    strip().rebuild();
+    // with no event handled in between
+    pSave = strip().get_button("ct_save");
+    ASSERT_TRUE(pSave);
+    EXPECT_TRUE(pSave->isVisible());
+    EXPECT_EQ(before, (QRect{pSave->mapTo(&strip(), QPoint{0, 0}), pSave->size()}));
+}
+
 TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
 {
     CtMenu& ctMenu = _pWin->get_ct_menu();
