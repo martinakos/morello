@@ -40,6 +40,7 @@
 #include <QTimer>
 #include <QToolTip>
 #include <cmath>
+#include <limits>
 #include <set>
 
 class ToolStripTest : public GuiTest
@@ -312,6 +313,45 @@ TEST_F(ToolStripTest, FindInAllNodes)
     _pWin->resize(420, 630);
     EXPECT_TRUE(QTest::qWaitFor([&]() { return not pFind->isVisible(); }, 1000));
     EXPECT_TRUE(strip().findChild<CtStripButton*>("strip_find_button")->isVisible());
+}
+
+// The button at the end of the field opens the window, with the text of the field
+TEST_F(ToolStripTest, OptionsOfTheFindField)
+{
+    CtActions* const pActions = _pWin->get_ct_actions();
+    CtTreeStore& store = _pWin->get_tree_store();
+    store.get_iter_first().get_node_text_buffer()->set_text("a word zzqq and ZZQQ");
+    _pWin->curr_buffer()->select_range(_pWin->curr_buffer()->get_iter_at_offset(2), _pWin->curr_buffer()->get_iter_at_offset(6));
+    QLineEdit* const pFind = strip().get_find_field();
+    QAction* const pOptions = pFind->findChild<QAction*>("strip_find_options");
+    ASSERT_TRUE(pOptions);
+    EXPECT_TRUE(pOptions->toolTip().contains("Ctrl+Shift+F")) << pOptions->toolTip().toStdString();
+    QToolButton* pButton{nullptr};
+    for (QToolButton* pChild : pFind->findChildren<QToolButton*>()) if (pChild->defaultAction() == pOptions) pButton = pChild;
+    ASSERT_TRUE(pButton);
+    const auto f_searched_for = [&]() {
+        QTest::mouseClick(pButton, Qt::LeftButton);
+        QDialog* const pDialog = pActions->find_state().pSearchDialog;
+        const std::string ret = pDialog and pDialog->isVisible() ? pDialog->findChild<QComboBox*>("search_for")->currentText().toStdString() : "no window";
+        if (pDialog) pDialog->close();
+        QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        return ret;
+    };
+    EXPECT_EQ("word", f_searched_for()); // what is selected in the page
+    pFind->setText("zzqq");
+    EXPECT_EQ("zzqq", f_searched_for());
+    // The limits of a search with the window are not for the field
+    CtSearchOptions& options = pActions->find_options();
+    options.match_case = options.only_sel_n_subnodes = options.reg_exp = options.ts_cre_after.on = true;
+    options.ts_cre_after.time = std::numeric_limits<int32_t>::max();
+    options.accent_insensitive = true;
+    ASSERT_NE(5, store.get_iter_first().get_node_id());
+    _pWin->get_tree_view().set_cursor_safe(store.get_node_from_node_id(5));
+    pFind->setFocus();
+    QTest::keyClick(pFind, Qt::Key_Return);
+    EXPECT_EQ(2u, pActions->find_state().matches.size());
+    EXPECT_TRUE(options.accent_insensitive);
+    EXPECT_FALSE(options.only_sel_n_subnodes);
 }
 
 // Beside the File button in every tab, while the names of the tabs have their room

@@ -19,7 +19,7 @@ The commands are in the tabs at the top of the window:
 | **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
 | **Picture** | Appears when an [image](#images) is selected |
 
-Back and forward between visited nodes, save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`.
+Back and forward between visited nodes, save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`. The button at the end of the field opens the search window, where you can choose what to search for and where.
 
 In a narrow window the names of the buttons are hidden, and some groups become one button. Click it to see the buttons of the group.
 

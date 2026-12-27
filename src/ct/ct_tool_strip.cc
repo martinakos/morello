@@ -622,6 +622,18 @@ void CtToolStrip::_build_top_row(QHBoxLayout* pRow)
     connect(_pFind, &QLineEdit::returnPressed, this, [this]() {
         if (not _pFind->text().isEmpty()) _pCtMainWin->get_ct_actions()->find_text_in_all_nodes(CtString{_pFind->text()});
     });
+    // The window with all the options, and with what is typed here
+    QAction* const pOptions = _pFind->addAction(_icon("tree_node_prop", "ct_cherry_edit"), QLineEdit::TrailingPosition);
+    pOptions->setObjectName("strip_find_options");
+    connect(pOptions, &QAction::triggered, this, [this]() { _pCtMainWin->get_ct_actions()->find_in_multiple_nodes_act(CtString{_pFind->text()}); });
+    if (const CtMenuAction* const pCommand = _pCtMainWin->get_ct_menu().find_action("find_in_allnodes")) {
+        const auto f_update = [this, pOptions]() {
+            const QString shortcut = _pCtMainWin->get_ct_menu().get_shortcut_text("find_in_allnodes");
+            pOptions->setToolTip(QString{_("Search options")} + (shortcut.isEmpty() ? QString{} : " (" + shortcut + ")"));
+        };
+        f_update();
+        connect(pCommand->pAction, &QAction::changed, pOptions, f_update);
+    }
     pRow->addWidget(_pFind);
     _pFindButton = _new_button("find_in_allnodes", false/*withLabel*/);
     if (_pFindButton) {

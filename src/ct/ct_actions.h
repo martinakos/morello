@@ -305,7 +305,8 @@ public:
 
     // ---- ct_actions_find.cc
     void find_in_selected_node();
-    void find_in_multiple_nodes_act();
+    // The window for the search, with this text to look for when there is one
+    void find_in_multiple_nodes_act(const CtString& text = {});
     void find_a_node();
     void find_again();
     void find_back();
@@ -316,7 +317,7 @@ public:
     // What the search dialog starts, with the options and the state below
     void find_start();
     // As the search in several nodes with the options of the last one, for the field of the tool strip
-    void find_text_in_all_nodes(const CtString& text);
+    void find_text_in_all_nodes(const CtString& text); // without the limits of the last search
     // The next match, or the one before it
     void find_step(bool backwards);
     // Replaces the match that is shown or, when it is already replaced, the next one
@@ -438,7 +439,7 @@ private:
     void _remove_format_tags(const CtTextBufferPtr& text_buffer, const int start, const int end, const bool dismiss_link);
     void _save_tags_as_latest(const CtTextBufferPtr& pTextBuffer, const int offset);
 
-    void _find_dialog(CtFindState::Type type, bool replace);
+    void _find_dialog(CtFindState::Type type, bool replace, const CtString& text = {});
     std::vector<CtTreeIter> _find_nodes();
     std::vector<CtFindMatch> _find_in_node(const CtTreeIter& treeIter, const CtFinder& finder);
     // Nothing when the regular expression is not valid: the user has been told

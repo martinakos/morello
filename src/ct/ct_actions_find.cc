@@ -110,18 +110,24 @@ void CtActions::find_in_selected_node()      { _find_dialog(CtFindState::Type::S
 void CtActions::replace_in_selected_node()   { _find_dialog(CtFindState::Type::SingleNode, true/*replace*/); }
 void CtActions::replace_in_multiple_nodes()  { _find_dialog(CtFindState::Type::MultipleNodes, true/*replace*/); }
 
-void CtActions::find_in_multiple_nodes_act()
+void CtActions::find_in_multiple_nodes_act(const CtString& text/*= {}*/)
 {
     _findOptions.node_content = true;
-    _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/);
+    _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/, text);
 }
 
 void CtActions::find_text_in_all_nodes(const CtString& text)
 {
     if (not _is_there_selected_node_or_error()) return;
+    // What the last search was limited to, such as a part of the tree, cannot be seen where the text was typed
+    const CtSearchOptions last = std::exchange(_findOptions, CtSearchOptions{});
+    _findOptions.str_replace = last.str_replace;
+    _findOptions.accent_insensitive = last.accent_insensitive;
+    _findOptions.all_firstsel_firstall = last.all_firstsel_firstall;
+    _findOptions.iterative_dialog = last.iterative_dialog;
+    _findOptions.replace_in_link_targets = last.replace_in_link_targets;
     _findOptions.str_find = text;
     _findOptions.multiple_words = _pCtConfig->multipleWordsSearchType;
-    _findOptions.node_content = true;
     _pCtConfig->latestSearches.move_or_push_front(text);
     _findState.type = CtFindState::Type::MultipleNodes;
     _findState.replace = false;
@@ -138,7 +144,7 @@ void CtActions::find_a_node()
     _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/);
 }
 
-void CtActions::_find_dialog(const CtFindState::Type type, const bool replace)
+void CtActions::_find_dialog(const CtFindState::Type type, const bool replace, const CtString& text/*= {}*/)
 {
     if (not _is_there_selected_node_or_error()) return;
     if (0 == _findOptions.ts_cre_after.time) {
@@ -148,7 +154,7 @@ void CtActions::_find_dialog(const CtFindState::Type type, const bool replace)
     }
     _findOptions.multiple_words = _pCtConfig->multipleWordsSearchType;
     // Of a selection of several lines, only the first one
-    const CtString selected = CtTextIterUtil::get_selected_text(_active_view().get_buffer());
+    const CtString selected = text.empty() ? CtTextIterUtil::get_selected_text(_active_view().get_buffer()) : text;
     if (const CtString line = selected.substr(0, selected.find('\n')); not line.empty()) _findOptions.str_find = line;
     CtDialogs::search_dialog(_pCtMainWin, _findOptions, _findState, CtFindState::Type::MultipleNodes == type, replace);
 }
