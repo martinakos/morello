@@ -31,6 +31,7 @@
 #include "ct_misc_utils.h"
 #include "ct_table_ops.h"
 #include "ct_text_view.h"
+#include "ct_tree_view.h"
 
 namespace {
 
@@ -38,6 +39,21 @@ constexpr int COL_WIDTH_STEP{15};
 constexpr int COL_WIDTH_MIN{40};
 
 } // namespace
+
+void CtActions::forget_left_table()
+{
+    if (not curr_table_anchor) return;
+    // the one of the window: the application has none while a menu closes
+    const QWidget* const pFocus = _pCtMainWin->focusWidget();
+    if (pFocus == &_pCtMainWin->get_text_view()) {
+        CtTextIter start, end;
+        const CtTextBufferPtr pBuffer = _pCtMainWin->curr_buffer();
+        if (pBuffer and pBuffer->get_selection_bounds(start, end) and
+            end.get_offset() - start.get_offset() == 1 and get_anchored_widget(start) == curr_table_anchor) return;
+    }
+    else if (pFocus != &_pCtMainWin->get_tree_view()) return;
+    curr_table_anchor.clear();
+}
 
 bool CtActions::_is_there_table_or_error(const bool to_change/*= true*/)
 {

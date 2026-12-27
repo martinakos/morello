@@ -392,6 +392,8 @@ void CtMainWin::cursor_moved(CtTextView& view)
 
 void CtMainWin::text_context_menu(CtTextView& view, const QPoint& globalPos)
 {
+    // The menu is for this cell. In a window that is not active the focus does not tell it
+    if (view.is_table_cell()) view_got_focus(view);
     if (const std::optional<std::pair<int, int>> word = view.get_spell() ? view.get_spell()->misspelled_at(view.get_buffer()->cursor().position()) : std::nullopt) {
         auto pMenu = new QMenu{this};
         pMenu->setAttribute(Qt::WA_DeleteOnClose);

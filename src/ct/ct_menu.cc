@@ -185,6 +185,7 @@ void CtMenu::_add(CtMenuAction action)
     added.pAction->setStatusTip(QString::fromStdString(added.desc));
     QObject::connect(added.pAction, &QAction::triggered, _pCtMainWin, [this, &added](){
         _pCtMainWin->get_tool_strip().before_command(added.id);
+        _pCtMainWin->get_ct_actions()->forget_left_table();
         added.run_action();
     });
     // with this the shortcut works also when the command is in no menu, and with the menu bar hidden

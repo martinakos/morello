@@ -1,0 +1,236 @@
+/*
+ * tests_table_gui.cpp
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_menu.h"
+#include "tests_gui_common.h"
+#include <QAction>
+#include <QContextMenuEvent>
+#include <QMenu>
+#include <QTemporaryDir>
+#include <functional>
+#include <memory>
+#include <tuple>
+
+// The commands of a table while its cells or the page are in use
+class TableInUseTest : public GuiTest
+{
+protected:
+    void SetUp() override {
+        CtConfig::GetCtConfig()->import_preferences(CtConfig::defaults());
+        const fs::path filepath = fs::path{_dir.path().toStdString()} / "document.ctb";
+        ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, filepath));
+        _pWin = open_shown(filepath);
+        _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_iter_first());
+        _pWin->activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+        go_to_page();
+    }
+    void TearDown() override {
+        _uOther.reset();
+        close_window(_pWin);
+        CtConfig::GetCtConfig()->import_preferences(CtConfig::defaults());
+    }
+    CtTextBufferPtr buffer() { return _pWin->curr_buffer(); }
+    CtCommandBridge& bridge() { return *_pWin->get_command_bridge(); }
+    // A page with this text, and a table of 2 x 2 at each offset
+    void set_page(const CtString& text, const std::vector<int>& offsets) {
+        buffer()->set_text(text);
+        CtCellContent cell;
+        cell.textSpans.push_back(CtTextSpan{CtString{"word"}});
+        for (const int offset : offsets) ASSERT_TRUE(insert_rich_table(_pWin, {{cell, cell}, {cell, cell}}, 120, offset));
+        _pWin->text_undo_point(_pWin->get_text_view());
+        _numStepsBefore = bridge().getUndoStackDescriptions().size();
+    }
+    size_t steps() { return bridge().getUndoStackDescriptions().size() - _numStepsBefore; }
+    CtTableRich* table(const int offset) {
+        return offset < buffer()->get_char_count() ? dynamic_cast<CtTableRich*>(get_anchored_widget(buffer()->get_iter_at_offset(offset))) : nullptr;
+    }
+    std::string size_of(const int offset) {
+        const CtTableRich* const pTable = table(offset);
+        return pTable ? std::to_string(pTable->get_num_rows()) + "x" + std::to_string(pTable->get_num_columns()) : "no table";
+    }
+    std::string last_cell(const int offset) {
+        const CtTableRich* const pTable = table(offset);
+        return pTable ? pTable->get_cell_buffer(1, 1)->get_text().raw() : "no table";
+    }
+    void enter(const int offset) {
+        table(offset)->set_current_row_column(1, 1);
+        table(offset)->grab_focus();
+        QApplication::processEvents();
+    }
+    void go_to_page() {
+        _pWin->get_text_view().setFocus();
+        QApplication::processEvents();
+    }
+    // Another window has the keyboard
+    void leave_window() {
+        _uOther = std::make_unique<QWidget>();
+        _uOther->resize(200, 200);
+        _uOther->show();
+        _uOther->activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(_uOther.get()));
+        ASSERT_FALSE(_pWin->isActiveWindow());
+    }
+    // As with its shortcut, or from the menu bar
+    void run(const char* command) {
+        _pWin->get_ct_menu().find_action(command)->pAction->trigger();
+        QApplication::processEvents();
+    }
+    // The right button on the last cell, and then this entry of the menu
+    void run_from_menu(const int offset, const char* command) {
+        CtTableRich* const pTable = table(offset);
+        const QPoint pos = pTable->get_cell_view(1, 1)->viewport()->mapTo(pTable, QPoint{5, 5});
+        const QPoint globalPos = pTable->mapToGlobal(pos);
+        QMouseEvent press{QEvent::MouseButtonPress, QPointF{pos}, QPointF{globalPos}, Qt::RightButton, Qt::RightButton, Qt::NoModifier};
+        QApplication::sendEvent(pTable, &press);
+        QContextMenuEvent event{QContextMenuEvent::Mouse, pos, globalPos};
+        QApplication::sendEvent(pTable, &event);
+        auto pMenu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+        ASSERT_TRUE(pMenu);
+        QAction* pChosen{nullptr};
+        const std::function<void(QMenu*)> f_find = [&](QMenu* pIn) {
+            for (QAction* pAction : pIn->actions()) {
+                if (pAction->menu()) f_find(pAction->menu());
+                else if (pAction->objectName() == command) pChosen = pAction;
+            }
+        };
+        f_find(pMenu);
+        pMenu->close();
+        ASSERT_TRUE(pChosen) << command;
+        pChosen->trigger();
+        QApplication::processEvents();
+    }
+    void step_back()  { _pWin->get_ct_actions()->requested_step_back(); QApplication::processEvents(); }
+    void step_ahead() { _pWin->get_ct_actions()->requested_step_ahead(); QApplication::processEvents(); }
+    void expect_page_is_the_model() {
+        const auto pNode = bridge().getDocumentModel()->getNodeById(_pWin->curr_tree_iter().get_node_id());
+        EXPECT_EQ(pNode->getContent().toXml(), buildContentFromBuffer(buffer()).toXml());
+    }
+    static constexpr int FIRST{7}, SECOND{13};
+    QTemporaryDir _dir;
+    CtMainWin* _pWin{nullptr};
+    std::unique_ptr<QWidget> _uOther;
+    size_t _numStepsBefore{0};
+};
+
+class RemoveTableInUseTest : public TableInUseTest, public ::testing::WithParamInterface<std::tuple<const char*, bool, bool, bool>> {};
+
+INSTANTIATE_TEST_SUITE_P(Table, RemoveTableInUseTest,
+                         ::testing::Combine(::testing::Values("table_delete", "table_cut"), ::testing::Bool(), ::testing::Bool(), ::testing::Bool()));
+
+// The cursor is in a cell. What was typed there comes back with the first undo
+TEST_P(RemoveTableInUseTest, UndoAndRedo)
+{
+    const auto [command, typed, last, active] = GetParam();
+    set_page(last ? "one two" : "one two three", {FIRST});
+    enter(FIRST);
+    if (typed) QTest::keyClicks(QApplication::focusWidget(), "xyz");
+    const std::string text = last_cell(FIRST);
+    EXPECT_EQ(typed, "word" != text);
+    if (not active) leave_window();
+    run(command);
+    EXPECT_FALSE(table(FIRST));
+    EXPECT_FALSE(bridge().isTrackingRichCell());
+    EXPECT_EQ(typed ? 2u : 1u, steps());
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ(text, last_cell(FIRST));
+    expect_page_is_the_model();
+    if (typed) {
+        step_back();
+        EXPECT_EQ("word", last_cell(FIRST));
+        expect_page_is_the_model();
+        step_ahead();
+        EXPECT_EQ(text, last_cell(FIRST));
+        expect_page_is_the_model();
+    }
+    step_ahead();
+    EXPECT_FALSE(table(FIRST));
+    expect_page_is_the_model();
+}
+
+// The cursor was in the first table, and text of the page is selected
+TEST_F(TableInUseTest, TheMenuIsForTheTableThatWasClicked)
+{
+    for (const bool active : {true, false}) {
+        for (const auto& [command, expected] : std::vector<std::pair<const char*, const char*>>{
+                 {"table_row_add", "3x2"}, {"table_column_add", "2x3"}, {"table_row_delete", "1x2"}, {"table_delete", "no table"}, {"table_cut", "no table"}}) {
+            SCOPED_TRACE(std::string{command} + (active ? "" : ", in a window that is not active"));
+            _uOther.reset();
+            _pWin->activateWindow();
+            ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+            go_to_page();
+            set_page("one two three four", {FIRST, SECOND});
+            enter(FIRST);
+            go_to_page();
+            buffer()->select_range(buffer()->get_iter_at_offset(0), buffer()->get_iter_at_offset(3));
+            if (not active) leave_window();
+            run_from_menu(SECOND, command);
+            EXPECT_EQ("2x2", size_of(FIRST));
+            EXPECT_EQ(expected, size_of(SECOND));
+            expect_page_is_the_model();
+            step_back();
+            EXPECT_EQ("2x2", size_of(SECOND));
+            expect_page_is_the_model();
+        }
+    }
+}
+
+TEST_F(TableInUseTest, ATableThatWasLeftDoesNotChange)
+{
+    set_page("one two three four", {FIRST, SECOND});
+    enter(FIRST);
+    run("table_row_add");
+    EXPECT_EQ("3x2", size_of(FIRST));
+    // the cursor is in the page
+    go_to_page();
+    buffer()->place_cursor(buffer()->get_iter_at_offset(1));
+    for (const char* command : {"table_row_add", "table_row_delete", "table_delete", "table_cut"}) run(command);
+    ASSERT_EQ("3x2", size_of(FIRST));
+    // the tree has the keyboard
+    enter(FIRST);
+    _pWin->get_tree_view().setFocus();
+    QApplication::processEvents();
+    run("table_row_add");
+    EXPECT_EQ("3x2", size_of(FIRST));
+    // back in a cell
+    enter(FIRST);
+    run("table_row_delete");
+    EXPECT_EQ("2x2", size_of(FIRST));
+    EXPECT_EQ("2x2", size_of(SECOND));
+}
+
+// With the keyboard: the table is selected in the page, and its menu is open
+TEST_F(TableInUseTest, ATableSelectedInThePage)
+{
+    set_page("one two three four", {FIRST, SECOND});
+    go_to_page();
+    table(SECOND)->select_in_text();
+    QContextMenuEvent event{QContextMenuEvent::Keyboard, QPoint{}, QPoint{}};
+    QApplication::sendEvent(&_pWin->get_text_view(), &event);
+    QWidget* const pMenu = QApplication::activePopupWidget();
+    ASSERT_TRUE(pMenu);
+    pMenu->close();
+    run("table_row_add");
+    EXPECT_EQ("2x2", size_of(FIRST));
+    EXPECT_EQ("3x2", size_of(SECOND));
+}

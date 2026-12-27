@@ -24,6 +24,7 @@
 #include "ct_actions.h"
 #include "ct_buffer_converter.h"
 #include "ct_clipboard.h"
+#include "ct_command_bridge.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_filesystem.h"
@@ -107,6 +108,9 @@ void CtActions::_object_delete(CtAnchoredWidget* pWidget, const std::string& des
     curr_file_anchor.clear();
     curr_anchor_anchor.clear();
     view.setFocus();
+    // What was typed in a cell is a step of its own. In a window that is not active the focus does not end it
+    CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
+    if (not view.is_table_cell() and pBridge->isTrackingRichCell()) pBridge->endWidgetEdit();
     const auto f_erase = [&]() { (void)pBuffer->erase(pBuffer->get_iter_at_offset(offset), pBuffer->get_iter_at_offset(offset + 1)); };
     if (view.is_table_cell()) {
         _pCtMainWin->text_change(view, CtMainWin::TextChange::Other, description, f_erase);

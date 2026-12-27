@@ -57,6 +57,8 @@ public:
     QPointer<CtImageLatex>   curr_latex_anchor;
     QPointer<CtImageEmbFile> curr_file_anchor;
     QPointer<CtImageAnchor>  curr_anchor_anchor;
+    // The commands do not work on a table that the cursor has left, unless the table is selected in the page
+    void forget_left_table();
 
     bool _is_there_selected_node_or_error();
     bool _is_tree_not_empty_or_error();

@@ -69,6 +69,7 @@ morello_tests(run_tests_gui
   tests_exports_gui.cpp
   tests_code_and_spelling.cpp
   tests_clipboard_gui.cpp
+  tests_table_gui.cpp
   tests_drawing_gui.cpp
   tests_timeline_gui.cpp
   tests_agent_server.cpp
