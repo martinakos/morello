@@ -24,6 +24,7 @@
 #include "ct_const.h"
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
+#include <QDir>
 #include <QLocale>
 #include <QTextBoundaryFinder>
 #include <QTextDocument>
@@ -69,6 +70,24 @@ std::vector<CtSpell::Language> find_languages()
     return languages;
 }
 
+// The path is without .aff or .dic
+std::unique_ptr<Hunspell> open_dictionary(const fs::path& path)
+{
+    std::string name = path.string();
+#if defined(_WIN32)
+    // Hunspell opens the files with the code page of the system, which may not have the letters of the
+    // folder. It reads all of them here, so it gets only their name, from within the folder
+    const QString currentFolder = QDir::currentPath();
+    const bool inFolder = QDir::setCurrent(QString::fromStdString(path.parent_path().string()));
+    if (inFolder) name = path.filename().string();
+#endif // _WIN32
+    auto uHunspell = std::make_unique<Hunspell>((name + ".aff").c_str(), (name + ".dic").c_str());
+#if defined(_WIN32)
+    if (inFolder) QDir::setCurrent(currentFolder);
+#endif // _WIN32
+    return uHunspell;
+}
+
 } // namespace
 
 CtSpell& CtSpell::get()
@@ -109,7 +128,7 @@ bool CtSpell::set_language(const std::string& code)
         const auto it = std::find_if(languages().begin(), languages().end(), [&](const Language& language) { return language.code == code; });
         if (it == languages().end()) ctlog::warn("no dictionary for {}", code);
         else {
-            auto uHunspell = std::make_unique<Hunspell>((it->path.string() + ".aff").c_str(), (it->path.string() + ".dic").c_str());
+            std::unique_ptr<Hunspell> uHunspell = open_dictionary(it->path);
             const std::string encoding = uHunspell->get_dict_encoding();
             if ("UTF-8" == encoding) {
                 _encoder.emplace(QStringEncoder::Utf8);
