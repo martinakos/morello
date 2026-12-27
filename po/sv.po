@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.38.11\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2024-09-22 08:35+0200\n"
 "Last-Translator: Åke Engelbrektson <eson@svenskasprakfiler.se>\n"
 "Language-Team: Swedish\n"
@@ -373,6 +373,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -382,8 +385,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Info"
+
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
 msgid "AI Agent"
 msgstr ""
@@ -426,7 +432,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Lås proportionerna"
 
 msgid "Width"
 msgstr "Bredd"
@@ -438,7 +444,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -494,10 +500,16 @@ msgstr ""
 msgid "Name"
 msgstr "Namn"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Färg"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -509,11 +521,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Infoga tabell"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Rader"
 
 msgid "Columns"
 msgstr "Kolumner"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Minimibredd"
@@ -531,45 +549,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Använd på:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Cell"
 
 msgid "Row"
-msgstr ""
+msgstr "Rad"
 
 msgid "Column"
-msgstr ""
+msgstr "Kolumn"
 
 msgid "Table"
 msgstr "Tabell"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Kolumnbredd"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Radhöjd"
 
 msgid "Left"
-msgstr ""
+msgstr "Vänster"
 
 msgid "Center"
-msgstr ""
+msgstr "Centrera"
 
 msgid "Right"
 msgstr "Höger"
 
 msgid "Top"
-msgstr ""
+msgstr "Överst"
 
 msgid "Middle"
-msgstr ""
+msgstr "Mitten"
 
 msgid "Bottom"
+msgstr "Nederst"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -578,26 +596,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Radbryt text"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Kant"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Kantbredd"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Kantfärg"
 
 msgid "Clear"
 msgstr "Rensa"
+
+msgid "Background Color"
+msgstr "Bakgrundsfärg"
 
 msgid "Reset"
 msgstr "Återställ"
@@ -714,9 +732,6 @@ msgstr "Post ändrad efter"
 msgid "Node Modified Before"
 msgstr "Post ändrad före"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Postinnehåll"
 
@@ -734,6 +749,9 @@ msgstr "Visa upprepad dialog för Sök/Ersätt"
 
 msgid "Replace in Link Targets"
 msgstr "Ersätt i länkmål"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -774,9 +792,6 @@ msgstr "Ångra"
 msgid "Question"
 msgstr "Fråga"
 
-msgid "Info"
-msgstr "Info"
-
 msgid "Warning"
 msgstr "Varning"
 
@@ -788,6 +803,9 @@ msgstr "Aktuellt dokument uppdaterades."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Vill du spara ändringarna?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -824,8 +842,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Ta bort"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -861,7 +888,7 @@ msgid "Anchor Name (optional)"
 msgstr "Fästpunktsnamn (valfritt)"
 
 msgid "Find"
-msgstr ""
+msgstr "Sök"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Det finns inga fästpunkter i markerad post."
@@ -889,7 +916,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Noder"
 
 msgid "Node"
 msgstr ""
@@ -1015,9 +1042,6 @@ msgstr "Antal tabeller"
 msgid "Number of Anchors"
 msgstr "Antal fästpunkter"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1127,7 +1151,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Fyllning"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1300,9 +1324,6 @@ msgstr "Dokumentet lästes in igen, efter extern uppdatering till CT*-fil."
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Verktygsfält"
 
 msgid "_File"
 msgstr "_Arkiv"
@@ -1581,7 +1602,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Klipp ut"
 
 msgid "_Copy"
 msgstr ""
@@ -2609,8 +2630,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Gränssnitt"
 
+msgid "Toolbar"
+msgstr "Verktygsfält"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Menyrad"
 
 msgid "Context Menus"
 msgstr ""
@@ -2622,7 +2646,7 @@ msgid "Miscellaneous"
 msgstr "Diverse"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Tidslinje"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Denna ändring blir tillgängligt först efter omstart av Morello."
@@ -2639,14 +2663,11 @@ msgstr "Stavningsspråk"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Tidsstämpelformat"
-
 msgid "Reset to Default"
 msgstr "Återställ till standard"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Tidsstämpelformat"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2657,7 +2678,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Använd relativa sökvägar för filer och mappar"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2680,6 +2701,9 @@ msgstr "Använd olika körsbär per nivå"
 
 msgid "No Icon"
 msgstr "Ingen ikon"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Teckensnitt"
@@ -2838,12 +2862,18 @@ msgstr "Systemstandard"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2855,6 +2885,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2872,6 +2905,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2907,11 +2943,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Ikontema"
 
-msgid "Set Light Theme Icons"
-msgstr "Ange ljusa temaikoner"
-
 msgid "Set Dark Theme Icons"
 msgstr "Ange mörka temaikoner"
+
+msgid "Set Light Theme Icons"
+msgstr "Ange ljusa temaikoner"
 
 msgid "Set Default Icons"
 msgstr "Ange standardikoner"
@@ -2923,12 +2959,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Ingen tangentbordsgenväg"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2945,11 +2975,8 @@ msgstr "Nuvarande associerad åtgärd är \"%s\""
 msgid "Do you want to steal the shortcut?"
 msgstr "Vill du stjäla genvägen?"
 
-msgid "Split Toolbar"
-msgstr "Dela verktygsfält"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Textens stil"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2969,8 +2996,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Lägg till"
+msgid "Tab:"
+msgstr "Flik:"
 
 msgid "Remove Selected"
 msgstr "Ta bort markerat"
@@ -2985,7 +3012,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Länk"
 
 msgid "Table Cell"
 msgstr ""
@@ -2994,12 +3021,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Ankare"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3119,5 +3149,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Hem"
+
+msgid "Insert"
+msgstr "Infoga"
+
+msgid "Paste Text"
+msgstr "Klistra in text"
+
+msgid "Strike"
+msgstr "Genomstruken"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Upphöjd"
+
+msgid "Sub"
+msgstr "Nedsänkt"
+
+msgid "Heading 1"
+msgstr "Rubrik 1"
+
+msgid "Heading 2"
+msgstr "Rubrik 2"
+
+msgid "Heading 3"
+msgstr "Rubrik 3"
+
+msgid "Heading 4"
+msgstr "Rubrik 4"
+
+msgid "Heading 5"
+msgstr "Rubrik 5"
+
+msgid "Heading 6"
+msgstr "Rubrik 6"
+
+msgid "Highlight"
+msgstr "Markera"
+
+msgid "Clone"
+msgstr "Klona"
+
+msgid "Again"
+msgstr "Igen"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Bullets"
+msgstr "Punkter"
+
+msgid "Numbers"
+msgstr "Nummer"
+
+msgid "To-Do"
+msgstr "Uppgifter"
+
+msgid "Indent"
+msgstr "Öka indrag"
+
+msgid "Outdent"
+msgstr "Minska indrag"
+
+msgid "Justify"
+msgstr "Justera"
+
+msgid "Picture"
+msgstr "Bild"
+
+msgid "Drawing"
+msgstr "Ritning"
+
+msgid "Draw"
+msgstr "Rita"
+
+msgid "Contents"
+msgstr "Innehåll"
+
+msgid "Symbol"
+msgstr "Symbol"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Tidsstämpel"
+
+msgid "Back"
+msgstr "Bakåt"
+
+msgid "Add Node"
+msgstr "Lägg till post"
+
+msgid "Add Subnode"
+msgstr "Lägg till underpost"
+
+msgid "Duplicate"
+msgstr "Duplicera"
+
+msgid "Properties"
+msgstr "Egenskaper"
+
+msgid "Protect"
+msgstr "Skydda"
+
+msgid "Delete"
+msgstr "Ta bort"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Down"
+msgstr "Ner"
+
+msgid "Sort"
+msgstr "Sortera"
+
+msgid "Node Tree"
+msgstr "Nodträd"
+
+msgid "Status Bar"
+msgstr "Statusrad"
+
+msgid "Expand All"
+msgstr "Fäll ut alla"
+
+msgid "Collapse All"
+msgstr "Fäll ihop alla"
+
+msgid "Full Screen"
+msgstr "Helskärm"
+
+msgid "Add Row"
+msgstr "Lägg till rad"
+
+msgid "Add Column"
+msgstr "Lägg till kolumn"
+
+msgid "Remove Link"
+msgstr "Ta bort länk"
+
+msgid "Read Text"
+msgstr "Läs text"
+
+msgid "Save As"
+msgstr "Spara som"
+
+msgid "Open"
+msgstr "Öppna"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Redo"
+msgstr "Upprepa"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Sök i alla noder"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "The cells that change"
+msgstr "Cellerna som ändras"
+
+msgid "Align"
+msgstr "Justera"
+
+msgid "Wrap"
+msgstr "Radbryt"
+
+msgid "No Fill"
+msgstr "Ingen fyllning"
+
+msgid "Keep Shape"
+msgstr "Behåll formen"
+
+msgid "Turn"
+msgstr "Rotera"
+
+msgid "Flip Across"
+msgstr "Vänd vågrätt"
+
+msgid "Flip Down"
+msgstr "Vänd lodrätt"
+
+msgid "Crop"
+msgstr "Beskär"
+
+msgid "Show Text"
+msgstr "Visa text"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Vill du verkligen återställa till standardvärden?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Dela verktygsfält"

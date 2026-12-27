@@ -27,6 +27,7 @@
 #include "ct_tool_strip.h"
 #include "tests_gui_common.h"
 #include <QComboBox>
+#include <QDialog>
 #include <QElapsedTimer>
 #include <QLineEdit>
 #include <QMenu>
@@ -279,13 +280,20 @@ TEST_F(ToolStripTest, FindInAllNodes)
     EXPECT_EQ(2, _pWin->get_ct_actions()->find_options().all_firstsel_firstall);
     EXPECT_EQ("zzqq", _pConfig->latestSearches.front().raw());
     // Escape goes back to the page
+    QWidget* pMatches{nullptr}; // their list is a window of its own
+    ASSERT_TRUE(QTest::qWaitFor([&]() {
+        for (QWidget* pWidget : QApplication::topLevelWidgets()) if (pWidget != _pWin and qobject_cast<QDialog*>(pWidget) and pWidget->isVisible()) pMatches = pWidget;
+        return nullptr != pMatches;
+    }));
+    pMatches->close();
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
     pFind->setFocus();
     QTest::keyClick(pFind, Qt::Key_Escape);
     EXPECT_TRUE(_pWin->get_text_view().hasFocus());
     // a narrow window has the button of the search
-    _pWin->resize(640, 630);
-    QApplication::processEvents();
-    EXPECT_FALSE(pFind->isVisible());
+    _pWin->resize(420, 630);
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return not pFind->isVisible(); }, 1000));
     EXPECT_TRUE(strip().findChild<CtStripButton*>("strip_find_button")->isVisible());
 }
 
@@ -990,6 +998,8 @@ TEST_F(StripTableTest, TwoWindows)
     pOther->curr_buffer()->set_text("other");
     CtTableRich* const pOtherTable = insert_rich_table(pOther, {{{}, {}}, {{}, {}}}, 80, 2);
     ASSERT_TRUE(pOtherTable);
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
     enter(1, 1);
     pOther->activateWindow();
     ASSERT_TRUE(QTest::qWaitForWindowActive(pOther));

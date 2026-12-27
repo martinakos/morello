@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-05-11 18:00+0200\n"
 "Last-Translator: Erik Lovrič <erik.lovric@gmail.com>\n"
 "Language-Team: Slovenian\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Informacije"
+
 msgid "Copy"
-msgstr ""
+msgstr "Kopiraj"
 
 msgid "AI Agent"
 msgstr ""
@@ -427,7 +433,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Ohrani razmerje"
 
 msgid "Width"
 msgstr "Širina"
@@ -439,7 +445,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -495,10 +501,16 @@ msgstr ""
 msgid "Name"
 msgstr "Ime"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Barva"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -510,11 +522,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Vstavi tabelo"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Vrstice"
 
 msgid "Columns"
 msgstr "Stolpci"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Minimalna širina"
@@ -532,45 +550,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Uporabi za:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Celica"
 
 msgid "Row"
-msgstr ""
+msgstr "Vrstica"
 
 msgid "Column"
-msgstr ""
+msgstr "Stolpec"
 
 msgid "Table"
 msgstr "Tabela"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Širina stolpca"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Višina vrstice"
 
 msgid "Left"
-msgstr ""
+msgstr "Levo"
 
 msgid "Center"
-msgstr ""
+msgstr "Sredina"
 
 msgid "Right"
 msgstr "Desno"
 
 msgid "Top"
-msgstr ""
+msgstr "Zgoraj"
 
 msgid "Middle"
-msgstr ""
+msgstr "Na sredini"
 
 msgid "Bottom"
+msgstr "Spodaj"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -579,26 +597,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Prelomi besedilo"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Obroba"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Širina obrobe"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Barva obrobe"
 
 msgid "Clear"
 msgstr "Pobriši"
+
+msgid "Background Color"
+msgstr "Barva ozadja"
 
 msgid "Reset"
 msgstr "Ponastavi"
@@ -715,9 +733,6 @@ msgstr "Vozlišče spremenjeno po"
 msgid "Node Modified Before"
 msgstr "Vozlišče spremenjeno pred"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Vsebina vozlišča"
 
@@ -735,6 +750,9 @@ msgstr "Prikaži ponovljena najdi/zamenjaj okna"
 
 msgid "Replace in Link Targets"
 msgstr "Zamenjaj v ciljih povezav"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -775,9 +793,6 @@ msgstr "Razveljavi"
 msgid "Question"
 msgstr "Vprašanje"
 
-msgid "Info"
-msgstr "Informacije"
-
 msgid "Warning"
 msgstr "Pozor"
 
@@ -789,6 +804,9 @@ msgstr "Trenutni dokument je bil posodobljen."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Ali želite shraniti spremembe?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -825,8 +843,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Odstrani"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -862,7 +889,7 @@ msgid "Anchor Name (optional)"
 msgstr "Ime sidra (neobvezno)"
 
 msgid "Find"
-msgstr ""
+msgstr "Najdi"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Ni sider v izbranem vozlišču."
@@ -890,7 +917,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Vozlišča"
 
 msgid "Node"
 msgstr ""
@@ -1016,9 +1043,6 @@ msgstr "Število tabel"
 msgid "Number of Anchors"
 msgstr "Število sider"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1128,7 +1152,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Polnilo"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1303,9 +1327,6 @@ msgstr "Dokument je bil osvežen po zunanji posodobitvi CT* datoteke."
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Orodna vrstica"
 
 msgid "_File"
 msgstr "_Datoteka"
@@ -1584,7 +1605,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Izreži"
 
 msgid "_Copy"
 msgstr ""
@@ -2614,8 +2635,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Vmesnik"
 
+msgid "Toolbar"
+msgstr "Orodna vrstica"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Menijska vrstica"
 
 msgid "Context Menus"
 msgstr ""
@@ -2627,7 +2651,7 @@ msgid "Miscellaneous"
 msgstr "Razno"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Časovnica"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Sprememba se bo uveljavila šele po ponovnem zagonu Morello."
@@ -2644,14 +2668,11 @@ msgstr "Jezik črkovanja"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Oblika časovne oznake"
-
 msgid "Reset to Default"
 msgstr "Ponastavi na privzeto"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Oblika časovne oznake"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2662,7 +2683,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Uporabi relativne poti za datoteke in mape"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2685,6 +2706,9 @@ msgstr "Uporabi različne češnjice na različnih nivojih"
 
 msgid "No Icon"
 msgstr "Brez ikone"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Pisave"
@@ -2843,12 +2867,18 @@ msgstr "Sistemsko privzeto"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2860,6 +2890,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2877,6 +2910,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2912,11 +2948,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Tema ikone"
 
-msgid "Set Light Theme Icons"
-msgstr "Nastavi ikone za svetlo temo"
-
 msgid "Set Dark Theme Icons"
 msgstr "Nastavi ikone za temno temo"
+
+msgid "Set Light Theme Icons"
+msgstr "Nastavi ikone za svetlo temo"
 
 msgid "Set Default Icons"
 msgstr "Nastavi privzete ikone"
@@ -2928,12 +2964,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Brez tipke za bližnjico"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2950,11 +2980,8 @@ msgstr "Trenutno povezano dejanje je '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Ali želite prevzeti bližnjico?"
 
-msgid "Split Toolbar"
-msgstr "Razdeli orodno vrstico"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Slog besedila"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2974,8 +3001,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Dodaj"
+msgid "Tab:"
+msgstr "Zavihek:"
 
 msgid "Remove Selected"
 msgstr "Odstrani izbrano"
@@ -2990,7 +3017,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Povezava"
 
 msgid "Table Cell"
 msgstr ""
@@ -2999,12 +3026,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Sidro"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3128,5 +3158,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Osnovno"
+
+msgid "Insert"
+msgstr "Dodaj"
+
+msgid "Paste Text"
+msgstr "Prilepi besedilo"
+
+msgid "Strike"
+msgstr "Prečrtano"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Nadpisano"
+
+msgid "Sub"
+msgstr "Podpisano"
+
+msgid "Heading 1"
+msgstr "Naslov 1"
+
+msgid "Heading 2"
+msgstr "Naslov 2"
+
+msgid "Heading 3"
+msgstr "Naslov 3"
+
+msgid "Heading 4"
+msgstr "Naslov 4"
+
+msgid "Heading 5"
+msgstr "Naslov 5"
+
+msgid "Heading 6"
+msgstr "Naslov 6"
+
+msgid "Highlight"
+msgstr "Označi"
+
+msgid "Clone"
+msgstr "Kloniraj"
+
+msgid "Again"
+msgstr "Znova"
+
+msgid "Code"
+msgstr "Koda"
+
+msgid "Bullets"
+msgstr "Oznake"
+
+msgid "Numbers"
+msgstr "Številke"
+
+msgid "To-Do"
+msgstr "Opravila"
+
+msgid "Indent"
+msgstr "Povečaj zamik"
+
+msgid "Outdent"
+msgstr "Zmanjšaj zamik"
+
+msgid "Justify"
+msgstr "Poravnaj"
+
+msgid "Picture"
+msgstr "Slika"
+
+msgid "Drawing"
+msgstr "Risba"
+
+msgid "Draw"
+msgstr "Riši"
+
+msgid "Contents"
+msgstr "Kazalo"
+
+msgid "Symbol"
+msgstr "Simbol"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Časovni žig"
+
+msgid "Back"
+msgstr "Nazaj"
+
+msgid "Add Node"
+msgstr "Dodaj vozlišče"
+
+msgid "Add Subnode"
+msgstr "Dodaj podvozlišče"
+
+msgid "Duplicate"
+msgstr "Podvoji"
+
+msgid "Properties"
+msgstr "Lastnosti"
+
+msgid "Protect"
+msgstr "Zaščiti"
+
+msgid "Delete"
+msgstr "Izbriši"
+
+msgid "Up"
+msgstr "Gor"
+
+msgid "Down"
+msgstr "Dol"
+
+msgid "Sort"
+msgstr "Razvrsti"
+
+msgid "Node Tree"
+msgstr "Drevo vozlišč"
+
+msgid "Status Bar"
+msgstr "Vrstica stanja"
+
+msgid "Expand All"
+msgstr "Razširi vse"
+
+msgid "Collapse All"
+msgstr "Skrči vse"
+
+msgid "Full Screen"
+msgstr "Celoten zaslon"
+
+msgid "Add Row"
+msgstr "Dodaj vrstico"
+
+msgid "Add Column"
+msgstr "Dodaj stolpec"
+
+msgid "Remove Link"
+msgstr "Odstrani povezavo"
+
+msgid "Read Text"
+msgstr "Preberi besedilo"
+
+msgid "Save As"
+msgstr "Shrani kot"
+
+msgid "Open"
+msgstr "Odpri"
+
+msgid "Save"
+msgstr "Shrani"
+
+msgid "Redo"
+msgstr "Ponovi"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Išči v vseh vozliščih"
+
+msgid "Normal"
+msgstr "Navadno"
+
+msgid "The cells that change"
+msgstr "Celice, ki se spremenijo"
+
+msgid "Align"
+msgstr "Poravnaj"
+
+msgid "Wrap"
+msgstr "Prelomi"
+
+msgid "No Fill"
+msgstr "Brez polnila"
+
+msgid "Keep Shape"
+msgstr "Ohrani obliko"
+
+msgid "Turn"
+msgstr "Zavrti"
+
+msgid "Flip Across"
+msgstr "Zrcali vodoravno"
+
+msgid "Flip Down"
+msgstr "Zrcali navpično"
+
+msgid "Crop"
+msgstr "Obreži"
+
+msgid "Show Text"
+msgstr "Pokaži besedilo"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Ali ste prepričani, da želite ponastaviti na privzeto?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Razdeli orodno vrstico"

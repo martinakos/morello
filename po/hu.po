@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-02-05 20:45+0100\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Hungarian <translation-team-hu@lists.sourceforge.net>\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Információ"
+
 msgid "Copy"
-msgstr ""
+msgstr "Másolás"
 
 msgid "AI Agent"
 msgstr ""
@@ -428,7 +434,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Méretarány megtartása"
 
 msgid "Width"
 msgstr "Szélesség"
@@ -440,7 +446,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -496,10 +502,16 @@ msgstr ""
 msgid "Name"
 msgstr "Név"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Szín"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -511,11 +523,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Táblázat beszúrása"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Sorok"
 
 msgid "Columns"
 msgstr "Oszlopok"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -533,45 +551,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Alkalmazás erre:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Cella"
 
 msgid "Row"
-msgstr ""
+msgstr "Sor"
 
 msgid "Column"
-msgstr ""
+msgstr "Oszlop"
 
 msgid "Table"
 msgstr "Táblázat"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Oszlopszélesség"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Sormagasság"
 
 msgid "Left"
-msgstr ""
+msgstr "Balra"
 
 msgid "Center"
-msgstr ""
+msgstr "Középre"
 
 msgid "Right"
 msgstr "Jobb"
 
 msgid "Top"
-msgstr ""
+msgstr "Fent"
 
 msgid "Middle"
-msgstr ""
+msgstr "Középen"
 
 msgid "Bottom"
+msgstr "Lent"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -580,26 +598,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Szöveg tördelése"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Szegély"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Szegély vastagsága"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Szegély színe"
 
 msgid "Clear"
 msgstr "Törlés"
+
+msgid "Background Color"
+msgstr "Háttérszín"
 
 msgid "Reset"
 msgstr "Alaphelyzet"
@@ -716,9 +734,6 @@ msgstr "Módosítva ezután"
 msgid "Node Modified Before"
 msgstr "Módosítva ezelőtt"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Csomópont tartalma"
 
@@ -736,6 +751,9 @@ msgstr "Iterált párbeszédpanel megjelenítése"
 
 msgid "Replace in Link Targets"
 msgstr "Csere hivatkozások céljaiban"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -776,9 +794,6 @@ msgstr "Visszavonás"
 msgid "Question"
 msgstr "Kérdés"
 
-msgid "Info"
-msgstr "Információ"
-
 msgid "Warning"
 msgstr "Figyelmeztetés"
 
@@ -790,6 +805,9 @@ msgstr "A dokumentumban módosítás történt."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Szeretnéd menteni a változtatásokat?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -826,8 +844,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Hozzáadás"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Eltávolítás"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -863,7 +890,7 @@ msgid "Anchor Name (optional)"
 msgstr "Horgony neve (nem kötelező)"
 
 msgid "Find"
-msgstr ""
+msgstr "Keresés"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "A kijelölt csomópont nem tartalmaz horgonyokat."
@@ -891,7 +918,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Csomópontok"
 
 msgid "Node"
 msgstr ""
@@ -1017,9 +1044,6 @@ msgstr "Táblák száma"
 msgid "Number of Anchors"
 msgstr "Horgonyok száma"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1129,7 +1153,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Kitöltés"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1304,9 +1328,6 @@ msgstr "A dokumentum újra lett töltve külső módosítás végett."
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Eszköztár"
 
 msgid "_File"
 msgstr "_Fájl"
@@ -1585,7 +1606,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Kivágás"
 
 msgid "_Copy"
 msgstr ""
@@ -2617,8 +2638,11 @@ msgstr "Megjelenés"
 msgid "Interface"
 msgstr "Felület"
 
+msgid "Toolbar"
+msgstr "Eszköztár"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Menüsor"
 
 msgid "Context Menus"
 msgstr ""
@@ -2630,7 +2654,7 @@ msgid "Miscellaneous"
 msgstr "Egyéb"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Idővonal"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Ez a változtatás a Morello újraindításakor lép érvénybe."
@@ -2647,14 +2671,11 @@ msgstr "Helyesírás-ellenőrzés nyelve"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Időbélyeg formátuma"
-
 msgid "Reset to Default"
 msgstr "Alapértelmezés visszaállítása"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Időbélyeg formátuma"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2665,7 +2686,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Relatív fájl- és mappaútvonalak használata"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2688,6 +2709,9 @@ msgstr "Eltérő színű cseresznyék szintenként"
 
 msgid "No Icon"
 msgstr "Nincs ikon"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Betűstílusok"
@@ -2846,12 +2870,18 @@ msgstr "Rendszer alapértelmezett"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2863,6 +2893,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2880,6 +2913,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2915,11 +2951,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Ikonok témája"
 
-msgid "Set Light Theme Icons"
-msgstr "Világos témájú (fekete) ikonok"
-
 msgid "Set Dark Theme Icons"
 msgstr "Sötét témájú (fehér) ikonok"
+
+msgid "Set Light Theme Icons"
+msgstr "Világos témájú (fekete) ikonok"
 
 msgid "Set Default Icons"
 msgstr "Alapértelmezett ikonok"
@@ -2931,12 +2967,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Nincs billentyűparancs"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2953,11 +2983,8 @@ msgstr "A következő paranccsal ütközik: \"%s\"."
 msgid "Do you want to steal the shortcut?"
 msgstr "Szeretnéd felülírni?"
 
-msgid "Split Toolbar"
-msgstr "Eszköztársáv-elválasztó"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Szövegstílus"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2977,8 +3004,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Hozzáadás"
+msgid "Tab:"
+msgstr "Lap:"
 
 msgid "Remove Selected"
 msgstr "Kijelölt törlése"
@@ -2993,7 +3020,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Hivatkozás"
 
 msgid "Table Cell"
 msgstr ""
@@ -3002,12 +3029,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Horgony"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3128,5 +3158,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Kezdőlap"
+
+msgid "Insert"
+msgstr "Beszúrás"
+
+msgid "Paste Text"
+msgstr "Szöveg beillesztése"
+
+msgid "Strike"
+msgstr "Áthúzott"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Felső index"
+
+msgid "Sub"
+msgstr "Alsó index"
+
+msgid "Heading 1"
+msgstr "Címsor 1"
+
+msgid "Heading 2"
+msgstr "Címsor 2"
+
+msgid "Heading 3"
+msgstr "Címsor 3"
+
+msgid "Heading 4"
+msgstr "Címsor 4"
+
+msgid "Heading 5"
+msgstr "Címsor 5"
+
+msgid "Heading 6"
+msgstr "Címsor 6"
+
+msgid "Highlight"
+msgstr "Kiemelés"
+
+msgid "Clone"
+msgstr "Klónozás"
+
+msgid "Again"
+msgstr "Ismét"
+
+msgid "Code"
+msgstr "Kód"
+
+msgid "Bullets"
+msgstr "Felsorolás"
+
+msgid "Numbers"
+msgstr "Számozás"
+
+msgid "To-Do"
+msgstr "Teendők"
+
+msgid "Indent"
+msgstr "Nagyobb behúzás"
+
+msgid "Outdent"
+msgstr "Kisebb behúzás"
+
+msgid "Justify"
+msgstr "Igazítás"
+
+msgid "Picture"
+msgstr "Kép"
+
+msgid "Drawing"
+msgstr "Rajz"
+
+msgid "Draw"
+msgstr "Rajzolás"
+
+msgid "Contents"
+msgstr "Tartalom"
+
+msgid "Symbol"
+msgstr "Szimbólum"
+
+msgid "Emoji"
+msgstr "Emodzsi"
+
+msgid "Timestamp"
+msgstr "Időbélyeg"
+
+msgid "Back"
+msgstr "Vissza"
+
+msgid "Add Node"
+msgstr "Új csomópont"
+
+msgid "Add Subnode"
+msgstr "Új alcsomópont"
+
+msgid "Duplicate"
+msgstr "Kettőzés"
+
+msgid "Properties"
+msgstr "Tulajdonságok"
+
+msgid "Protect"
+msgstr "Védelem"
+
+msgid "Delete"
+msgstr "Törlés"
+
+msgid "Up"
+msgstr "Fel"
+
+msgid "Down"
+msgstr "Le"
+
+msgid "Sort"
+msgstr "Rendezés"
+
+msgid "Node Tree"
+msgstr "Csomópontfa"
+
+msgid "Status Bar"
+msgstr "Állapotsor"
+
+msgid "Expand All"
+msgstr "Összes kibontása"
+
+msgid "Collapse All"
+msgstr "Összes bezárása"
+
+msgid "Full Screen"
+msgstr "Teljes képernyő"
+
+msgid "Add Row"
+msgstr "Sor hozzáadása"
+
+msgid "Add Column"
+msgstr "Oszlop hozzáadása"
+
+msgid "Remove Link"
+msgstr "Hivatkozás törlése"
+
+msgid "Read Text"
+msgstr "Szöveg olvasása"
+
+msgid "Save As"
+msgstr "Mentés másként"
+
+msgid "Open"
+msgstr "Megnyitás"
+
+msgid "Save"
+msgstr "Mentés"
+
+msgid "Redo"
+msgstr "Mégis"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Keresés minden csomópontban"
+
+msgid "Normal"
+msgstr "Normál"
+
+msgid "The cells that change"
+msgstr "A változó cellák"
+
+msgid "Align"
+msgstr "Igazítás"
+
+msgid "Wrap"
+msgstr "Tördelés"
+
+msgid "No Fill"
+msgstr "Nincs kitöltés"
+
+msgid "Keep Shape"
+msgstr "Alak megtartása"
+
+msgid "Turn"
+msgstr "Forgatás"
+
+msgid "Flip Across"
+msgstr "Vízsz. tükrözés"
+
+msgid "Flip Down"
+msgstr "Függ. tükrözés"
+
+msgid "Crop"
+msgstr "Vágás"
+
+msgid "Show Text"
+msgstr "Szöveg mutatása"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Biztosan visszaállítod az alapértelmezett beállításokat?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Eszköztársáv-elválasztó"

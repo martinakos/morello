@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: svn_cherrytree 0.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-09-24 12:56+0200\n"
 "Last-Translator: Francis Gernet <fgernet@concretx.com>\n"
 "Language-Team: French\n"
@@ -379,6 +379,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -388,8 +391,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Info"
+
 msgid "Copy"
-msgstr ""
+msgstr "Copier"
 
 msgid "AI Agent"
 msgstr ""
@@ -436,7 +442,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Conserver les proportions"
 
 msgid "Width"
 msgstr "Largeur"
@@ -448,7 +454,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -504,10 +510,16 @@ msgstr ""
 msgid "Name"
 msgstr "Nom"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Couleur"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -519,11 +531,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Insérer un tableau"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Lignes"
 
 msgid "Columns"
 msgstr "Colonnes"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Largeur Min"
@@ -541,45 +559,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Appliquer à :"
 
 msgid "Cell"
-msgstr ""
+msgstr "Cellule"
 
 msgid "Row"
-msgstr ""
+msgstr "Ligne"
 
 msgid "Column"
-msgstr ""
+msgstr "Colonne"
 
 msgid "Table"
 msgstr "Tableau"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Largeur de colonne"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Hauteur de ligne"
 
 msgid "Left"
-msgstr ""
+msgstr "Gauche"
 
 msgid "Center"
-msgstr ""
+msgstr "Centre"
 
 msgid "Right"
 msgstr "Droite"
 
 msgid "Top"
-msgstr ""
+msgstr "Haut"
 
 msgid "Middle"
-msgstr ""
+msgstr "Milieu"
 
 msgid "Bottom"
+msgstr "Bas"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -588,26 +606,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Retour à la ligne"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Bordure"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Largeur de bordure"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Couleur de bordure"
 
 msgid "Clear"
 msgstr "Effacer"
+
+msgid "Background Color"
+msgstr "Couleur de fond"
 
 msgid "Reset"
 msgstr "Restaurer les valeurs par défaut"
@@ -724,9 +742,6 @@ msgstr "Noeud modifié après"
 msgid "Node Modified Before"
 msgstr "Noeud modifié avant"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Contenu du nœud"
 
@@ -744,6 +759,9 @@ msgstr "Afficher la boîte de dialogue de recherche/remplacement itérative"
 
 msgid "Replace in Link Targets"
 msgstr "Remplacer dans les cibles des liens"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -785,9 +803,6 @@ msgstr "Annuler"
 msgid "Question"
 msgstr "Question"
 
-msgid "Info"
-msgstr "Info"
-
 msgid "Warning"
 msgstr "Attention"
 
@@ -799,6 +814,9 @@ msgstr "Le document actuel a été mis à jour."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Voulez-vous sauvegarder les modifications ?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -835,8 +853,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Retirer"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -872,7 +899,7 @@ msgid "Anchor Name (optional)"
 msgstr "Nom de l'ancre (optionnel)"
 
 msgid "Find"
-msgstr ""
+msgstr "Chercher"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Il n'y a pas d'ancre dans le nœud sélectionné."
@@ -900,7 +927,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Nœuds"
 
 msgid "Node"
 msgstr ""
@@ -1026,9 +1053,6 @@ msgstr "Nombre de tableaux"
 msgid "Number of Anchors"
 msgstr "Nombre d'ancres"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1138,7 +1162,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Fond"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1318,9 +1342,6 @@ msgstr ""
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Barre d'Outils"
 
 msgid "_File"
 msgstr "_Fichier"
@@ -1611,7 +1632,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Couper"
 
 msgid "_Copy"
 msgstr ""
@@ -2689,8 +2710,11 @@ msgstr "Thème"
 msgid "Interface"
 msgstr "Interface"
 
+msgid "Toolbar"
+msgstr "Barre d'Outils"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Barre de menus"
 
 msgid "Context Menus"
 msgstr ""
@@ -2702,7 +2726,7 @@ msgid "Miscellaneous"
 msgstr "Autres"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Chronologie"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Ce changement ne prendra effet qu'après avoir relancé Morello."
@@ -2719,14 +2743,11 @@ msgstr "Langue de vérification orthographique"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Format de l'horodatage"
-
 msgid "Reset to Default"
 msgstr "Restaurer les valeurs par défaut"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Format de l'horodatage"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2737,7 +2758,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Utiliser un chemin relatif pour les fichiers et dossiers"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2760,6 +2781,9 @@ msgstr "Utiliser des cerises différentes par niveau"
 
 msgid "No Icon"
 msgstr "Pas d'icône"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Polices"
@@ -2920,12 +2944,18 @@ msgstr "Valeur par défaut du système"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2937,6 +2967,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2954,6 +2987,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2989,11 +3025,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Thème des icônes"
 
-msgid "Set Light Theme Icons"
-msgstr "Définir les icônes par defaut"
-
 msgid "Set Dark Theme Icons"
 msgstr "Définir les icônes pour le thème sombre"
+
+msgid "Set Light Theme Icons"
+msgstr "Définir les icônes par defaut"
 
 msgid "Set Default Icons"
 msgstr "Valeur par défaut des icônes"
@@ -3005,12 +3041,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Pas de raccourci clavier"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -3027,11 +3057,8 @@ msgstr "L'action actuellement associée est '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Voulez-vous redéfinir ce raccourci clavier ?"
 
-msgid "Split Toolbar"
-msgstr "Diviser la Barre d'Outils en deux"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Style du texte"
 
 msgid "New Submenu..."
 msgstr ""
@@ -3051,8 +3078,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Ajouter"
+msgid "Tab:"
+msgstr "Onglet :"
 
 msgid "Remove Selected"
 msgstr "Supprimer la sélection"
@@ -3067,7 +3094,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Lien"
 
 msgid "Table Cell"
 msgstr ""
@@ -3076,12 +3103,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Ancre"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3204,5 +3234,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Insert"
+msgstr "Insertion"
+
+msgid "Paste Text"
+msgstr "Coller le texte"
+
+msgid "Strike"
+msgstr "Barré"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Exposant"
+
+msgid "Sub"
+msgstr "Indice"
+
+msgid "Heading 1"
+msgstr "Titre 1"
+
+msgid "Heading 2"
+msgstr "Titre 2"
+
+msgid "Heading 3"
+msgstr "Titre 3"
+
+msgid "Heading 4"
+msgstr "Titre 4"
+
+msgid "Heading 5"
+msgstr "Titre 5"
+
+msgid "Heading 6"
+msgstr "Titre 6"
+
+msgid "Highlight"
+msgstr "Surligner"
+
+msgid "Clone"
+msgstr "Cloner"
+
+msgid "Again"
+msgstr "Répéter"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Bullets"
+msgstr "Puces"
+
+msgid "Numbers"
+msgstr "Numéros"
+
+msgid "To-Do"
+msgstr "Tâches"
+
+msgid "Indent"
+msgstr "Augmenter retrait"
+
+msgid "Outdent"
+msgstr "Réduire retrait"
+
+msgid "Justify"
+msgstr "Alignement"
+
+msgid "Picture"
+msgstr "Image"
+
+msgid "Drawing"
+msgstr "Dessin"
+
+msgid "Draw"
+msgstr "Dessiner"
+
+msgid "Contents"
+msgstr "Sommaire"
+
+msgid "Symbol"
+msgstr "Symbole"
+
+msgid "Emoji"
+msgstr "Émoji"
+
+msgid "Timestamp"
+msgstr "Horodatage"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Add Node"
+msgstr "Ajouter un nœud"
+
+msgid "Add Subnode"
+msgstr "Ajout sous-nœud"
+
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+msgid "Properties"
+msgstr "Propriétés"
+
+msgid "Protect"
+msgstr "Protéger"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Up"
+msgstr "Monter"
+
+msgid "Down"
+msgstr "Descendre"
+
+msgid "Sort"
+msgstr "Trier"
+
+msgid "Node Tree"
+msgstr "Arbre des nœuds"
+
+msgid "Status Bar"
+msgstr "Barre d'état"
+
+msgid "Expand All"
+msgstr "Tout déplier"
+
+msgid "Collapse All"
+msgstr "Tout replier"
+
+msgid "Full Screen"
+msgstr "Plein écran"
+
+msgid "Add Row"
+msgstr "Ajouter une ligne"
+
+msgid "Add Column"
+msgstr "Ajouter une colonne"
+
+msgid "Remove Link"
+msgstr "Retirer le lien"
+
+msgid "Read Text"
+msgstr "Lire le texte"
+
+msgid "Save As"
+msgstr "Enregistrer sous"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Chercher dans tous les nœuds"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "The cells that change"
+msgstr "Les cellules qui changent"
+
+msgid "Align"
+msgstr "Aligner"
+
+msgid "Wrap"
+msgstr "Retour à la ligne"
+
+msgid "No Fill"
+msgstr "Sans fond"
+
+msgid "Keep Shape"
+msgstr "Garder la forme"
+
+msgid "Turn"
+msgstr "Pivoter"
+
+msgid "Flip Across"
+msgstr "Miroir horizontal"
+
+msgid "Flip Down"
+msgstr "Miroir vertical"
+
+msgid "Crop"
+msgstr "Rogner"
+
+msgid "Show Text"
+msgstr "Afficher le texte"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Êtes-vous sûr de vouloir restaurer les valeurs par défaut ?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Diviser la Barre d'Outils en deux"

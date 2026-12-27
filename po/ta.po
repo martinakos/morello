@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-10-08 09:19\n"
 "Last-Translator: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
 "Language-Team: தமிழ்நேரம் <TamilNeram247@gmail.com>\n"
@@ -371,6 +371,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -380,8 +383,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "தகவல்"
+
 msgid "Copy"
-msgstr ""
+msgstr "நகலெடு"
 
 msgid "AI Agent"
 msgstr ""
@@ -426,7 +432,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "விகிதத்தை வைத்திரு"
 
 msgid "Width"
 msgstr "அகலம்"
@@ -438,7 +444,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -494,10 +500,16 @@ msgstr ""
 msgid "Name"
 msgstr "பெயர்"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "நிறம்"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -509,11 +521,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "அட்டவணையைச் செருகவும்"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "வரிசைகள்"
 
 msgid "Columns"
 msgstr "நெடுவரிசைகள்"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -531,45 +549,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "இதற்குப் பயன்படுத்து:"
 
 msgid "Cell"
-msgstr ""
+msgstr "கலம்"
 
 msgid "Row"
-msgstr ""
+msgstr "வரிசை"
 
 msgid "Column"
-msgstr ""
+msgstr "நெடுவரிசை"
 
 msgid "Table"
 msgstr "அட்டவணை"
 
 msgid "Column Width"
-msgstr ""
+msgstr "நெடுவரிசை அகலம்"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "வரிசை உயரம்"
 
 msgid "Left"
-msgstr ""
+msgstr "இடது"
 
 msgid "Center"
-msgstr ""
+msgstr "நடு"
 
 msgid "Right"
 msgstr "வலது"
 
 msgid "Top"
-msgstr ""
+msgstr "மேல்"
 
 msgid "Middle"
-msgstr ""
+msgstr "நடு"
 
 msgid "Bottom"
+msgstr "கீழ்"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -578,26 +596,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "உரையை மடக்கு"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "கரை"
 
 msgid "Border Width"
-msgstr ""
+msgstr "கரையின் அகலம்"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "கரையின் நிறம்"
 
 msgid "Clear"
 msgstr "அழி"
+
+msgid "Background Color"
+msgstr "பின்னணி நிறம்"
 
 msgid "Reset"
 msgstr "மீட்டமை"
@@ -713,9 +731,6 @@ msgstr "பிறகு மாற்றப்பட்ட முனை"
 msgid "Node Modified Before"
 msgstr "முன்பாக மாற்றப்பட்ட முனை"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "முனை உள்ளடக்கம்"
 
@@ -733,6 +748,9 @@ msgstr "மறுநிகழ்வு தேடல்/மாற்று உர
 
 msgid "Replace in Link Targets"
 msgstr "இணைப்பு இலக்குகளில் மாற்று"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -773,9 +791,6 @@ msgstr "செயல்தவிர்"
 msgid "Question"
 msgstr "கேள்வி"
 
-msgid "Info"
-msgstr "தகவல்"
-
 msgid "Warning"
 msgstr "எச்சரிக்கை"
 
@@ -787,6 +802,9 @@ msgstr "தற்போதைய ஆவணம் புதுப்பிக்�
 
 msgid "Do you want to Save the Changes?"
 msgstr "மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -823,8 +841,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "சேர்"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "அகற்று"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -860,7 +887,7 @@ msgid "Anchor Name (optional)"
 msgstr "ஆங்கர் பெயர் (விரும்பினால்)"
 
 msgid "Find"
-msgstr ""
+msgstr "தேடு"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனையில் ஆங்கர்கள் இல்லை."
@@ -888,7 +915,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "கணுக்கள்"
 
 msgid "Node"
 msgstr ""
@@ -1014,9 +1041,6 @@ msgstr "அட்டவணைகளின் எண்ணிக்கை"
 msgid "Number of Anchors"
 msgstr "அறிவிப்பாளர்களின் எண்ணிக்கை"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1126,7 +1150,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "நிரப்பு"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1300,9 +1324,6 @@ msgstr "CT* கோப்பிற்கு வெளிப்புறப் ப
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "கருவிப்பட்டை"
 
 msgid "_File"
 msgstr "கோப்பு (_F)"
@@ -1581,7 +1602,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "வெட்டு"
 
 msgid "_Copy"
 msgstr ""
@@ -2612,8 +2633,11 @@ msgstr "தோற்றம்"
 msgid "Interface"
 msgstr "இடைமுகம்"
 
+msgid "Toolbar"
+msgstr "கருவிப்பட்டை"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "பட்டியல் பட்டை"
 
 msgid "Context Menus"
 msgstr ""
@@ -2625,7 +2649,7 @@ msgid "Miscellaneous"
 msgstr "பிற"
 
 msgid "Timeline"
-msgstr ""
+msgstr "காலவரிசை"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "இந்த மாற்றம் செர்ரிமரை மீண்டும் தொடங்கிய பின்னரே செயல்படும்."
@@ -2642,14 +2666,11 @@ msgstr "எழுத்துப்பிழை சரிபார்ப்ப�
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "நேர முத்திரை வடிவம்"
-
 msgid "Reset to Default"
 msgstr "இயல்புநிலைக்கு மீட்டமை"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "நேர முத்திரை வடிவம்"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2660,7 +2681,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "கோப்புகள் மற்றும் கோப்பகங்களுக்குச் சார்புப் பாதைகளைப் பயன்படுத்தவும்"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2683,6 +2704,9 @@ msgstr "ஒவ்வொரு நிலைக்கும் வெவ்வே�
 
 msgid "No Icon"
 msgstr "சின்னம் இல்லை"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "எழுத்துருக்கள்"
@@ -2841,12 +2865,18 @@ msgstr "கணினி இயல்புநிலை"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2858,6 +2888,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2875,6 +2908,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2910,11 +2946,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "சின்னத் தீம்"
 
-msgid "Set Light Theme Icons"
-msgstr "வெளிர் தீம் சின்னங்களை அமை"
-
 msgid "Set Dark Theme Icons"
 msgstr "அடர் தீம் சின்னங்களை அமை"
+
+msgid "Set Light Theme Icons"
+msgstr "வெளிர் தீம் சின்னங்களை அமை"
 
 msgid "Set Default Icons"
 msgstr "இயல்புநிலை சின்னங்களை அமை"
@@ -2926,12 +2962,6 @@ msgid "No Keyboard Shortcut"
 msgstr "விசைப்பலகை குறுக்குவழி இல்லை"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2948,11 +2978,8 @@ msgstr "தற்போது அதனுடன் தொடர்புடை�
 msgid "Do you want to steal the shortcut?"
 msgstr "இந்தக் குறுக்குவழியை நீங்கள் எடுத்துக்கொள்ள விரும்புகிறீர்களா?"
 
-msgid "Split Toolbar"
-msgstr "கருவிப்பட்டையைப் பிரி"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "உரையின் பாணி"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2972,8 +2999,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "சேர்"
+msgid "Tab:"
+msgstr "தாவல்:"
 
 msgid "Remove Selected"
 msgstr "தேர்ந்தெடுக்கப்பட்டதை நீக்கு"
@@ -2988,7 +3015,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "இணைப்பு"
 
 msgid "Table Cell"
 msgstr ""
@@ -2997,12 +3024,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "நங்கூரம்"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3123,5 +3153,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "முகப்பு"
+
+msgid "Insert"
+msgstr "செருகவும்"
+
+msgid "Paste Text"
+msgstr "உரையை ஒட்டு"
+
+msgid "Strike"
+msgstr "அடித்தது"
+
+msgid "Mono"
+msgstr "மோனோ"
+
+msgid "Super"
+msgstr "மேல்குறி"
+
+msgid "Sub"
+msgstr "கீழ்குறி"
+
+msgid "Heading 1"
+msgstr "தலைப்பு 1"
+
+msgid "Heading 2"
+msgstr "தலைப்பு 2"
+
+msgid "Heading 3"
+msgstr "தலைப்பு 3"
+
+msgid "Heading 4"
+msgstr "தலைப்பு 4"
+
+msgid "Heading 5"
+msgstr "தலைப்பு 5"
+
+msgid "Heading 6"
+msgstr "தலைப்பு 6"
+
+msgid "Highlight"
+msgstr "தனிப்படுத்து"
+
+msgid "Clone"
+msgstr "நகலி"
+
+msgid "Again"
+msgstr "மீண்டும்"
+
+msgid "Code"
+msgstr "குறிமுறை"
+
+msgid "Bullets"
+msgstr "புள்ளிகள்"
+
+msgid "Numbers"
+msgstr "எண்கள்"
+
+msgid "To-Do"
+msgstr "பணிகள்"
+
+msgid "Indent"
+msgstr "உள்தள்ளு"
+
+msgid "Outdent"
+msgstr "வெளித்தள்ளு"
+
+msgid "Justify"
+msgstr "நிலைப்பட்டுத்து"
+
+msgid "Picture"
+msgstr "படம்"
+
+msgid "Drawing"
+msgstr "வரைபடம்"
+
+msgid "Draw"
+msgstr "வரை"
+
+msgid "Contents"
+msgstr "உள்ளடக்கம்"
+
+msgid "Symbol"
+msgstr "குறியீடு"
+
+msgid "Emoji"
+msgstr "எமோசி"
+
+msgid "Timestamp"
+msgstr "நேர முத்திரை"
+
+msgid "Back"
+msgstr "பின்"
+
+msgid "Add Node"
+msgstr "முனையைச் சேர்"
+
+msgid "Add Subnode"
+msgstr "சப்நோடைச் சேர்"
+
+msgid "Duplicate"
+msgstr "போலி"
+
+msgid "Properties"
+msgstr "பண்புகள்"
+
+msgid "Protect"
+msgstr "பாதுகா"
+
+msgid "Delete"
+msgstr "நீக்கு"
+
+msgid "Up"
+msgstr "மேலே"
+
+msgid "Down"
+msgstr "கீழே"
+
+msgid "Sort"
+msgstr "வரிசைப்படுத்து"
+
+msgid "Node Tree"
+msgstr "கணு மரம்"
+
+msgid "Status Bar"
+msgstr "நிலைப்பட்டி"
+
+msgid "Expand All"
+msgstr "எல்லாம் விரி"
+
+msgid "Collapse All"
+msgstr "எல்லாம் சுருக்கு"
+
+msgid "Full Screen"
+msgstr "முழுத்திரை"
+
+msgid "Add Row"
+msgstr "புதிய வரிசை"
+
+msgid "Add Column"
+msgstr "புதிய நெடுவரிசை"
+
+msgid "Remove Link"
+msgstr "இணைப்பை நீக்கு"
+
+msgid "Read Text"
+msgstr "உரையைப் படி"
+
+msgid "Save As"
+msgstr "வேறாகச் சேமி"
+
+msgid "Open"
+msgstr "திற"
+
+msgid "Save"
+msgstr "சேமி"
+
+msgid "Redo"
+msgstr "மீண்டும் செய்"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "எல்லா கணுக்களிலும் தேடு"
+
+msgid "Normal"
+msgstr "இயல்பு"
+
+msgid "The cells that change"
+msgstr "மாறும் கலங்கள்"
+
+msgid "Align"
+msgstr "சீரமை"
+
+msgid "Wrap"
+msgstr "மடக்கு"
+
+msgid "No Fill"
+msgstr "நிரப்பு இல்லை"
+
+msgid "Keep Shape"
+msgstr "அதே வடிவம்"
+
+msgid "Turn"
+msgstr "சுழற்று"
+
+msgid "Flip Across"
+msgstr "கிடையாகப் புரட்டு"
+
+msgid "Flip Down"
+msgstr "செங்குத்துப் புரட்டு"
+
+msgid "Crop"
+msgstr "செதுக்கு"
+
+msgid "Show Text"
+msgstr "உரையைக் காட்டு"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "இயல்புநிலைக்கு மீட்டமைக்க உறுதியாக உள்ளீர்களா?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "கருவிப்பட்டையைப் பிரி"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cherrytree 0.26\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2023-07-16 20:44+0100\n"
 "Last-Translator: Wang Yu <krwy0330@gmail.com>\n"
 "Language-Team: Chinese (simplified)\n"
@@ -372,6 +372,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -381,8 +384,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "消息"
+
 msgid "Copy"
-msgstr ""
+msgstr "复制"
 
 msgid "AI Agent"
 msgstr ""
@@ -425,7 +431,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "锁定宽高比"
 
 msgid "Width"
 msgstr "宽"
@@ -437,7 +443,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -493,10 +499,16 @@ msgstr ""
 msgid "Name"
 msgstr "名称"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "颜色"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -508,11 +520,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "插入表格"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "行"
 
 msgid "Columns"
 msgstr "列"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -530,45 +548,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "应用于:"
 
 msgid "Cell"
-msgstr ""
+msgstr "单元格"
 
 msgid "Row"
-msgstr ""
+msgstr "行"
 
 msgid "Column"
-msgstr ""
+msgstr "列"
 
 msgid "Table"
 msgstr "列表"
 
 msgid "Column Width"
-msgstr ""
+msgstr "列宽"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "行高"
 
 msgid "Left"
-msgstr ""
+msgstr "左"
 
 msgid "Center"
-msgstr ""
+msgstr "居中"
 
 msgid "Right"
 msgstr "右"
 
 msgid "Top"
-msgstr ""
+msgstr "顶端"
 
 msgid "Middle"
-msgstr ""
+msgstr "中间"
 
 msgid "Bottom"
+msgstr "底端"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -577,26 +595,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "文本换行"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "边框"
 
 msgid "Border Width"
-msgstr ""
+msgstr "边框宽度"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "边框颜色"
 
 msgid "Clear"
 msgstr "清除"
+
+msgid "Background Color"
+msgstr "背景颜色"
 
 msgid "Reset"
 msgstr "重置"
@@ -712,9 +730,6 @@ msgstr "在此之后修改的节点"
 msgid "Node Modified Before"
 msgstr "在此之前修改过的节点"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "节点内容"
 
@@ -732,6 +747,9 @@ msgstr "显示循环搜索/替换对话框"
 
 msgid "Replace in Link Targets"
 msgstr "在链接目标中替换"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -772,9 +790,6 @@ msgstr "撤销"
 msgid "Question"
 msgstr "询问"
 
-msgid "Info"
-msgstr "消息"
-
 msgid "Warning"
 msgstr "警告"
 
@@ -786,6 +801,9 @@ msgstr "当前文档已自动更新。"
 
 msgid "Do you want to Save the Changes?"
 msgstr "要保存文件的修改吗？"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -822,8 +840,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "添加"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "移除"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -859,7 +886,7 @@ msgid "Anchor Name (optional)"
 msgstr "锚点名称(可选)"
 
 msgid "Find"
-msgstr ""
+msgstr "查找"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "在已选中的节点中没有锚点"
@@ -887,7 +914,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "节点"
 
 msgid "Node"
 msgstr ""
@@ -1013,9 +1040,6 @@ msgstr "表格个数"
 msgid "Number of Anchors"
 msgstr "锚点个数"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1125,7 +1149,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "填充"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1296,9 +1320,6 @@ msgstr "因CT*文件在外部被修改，文档已重载"
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "工具栏"
 
 msgid "_File"
 msgstr "文件(_F)"
@@ -1577,7 +1598,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "剪切"
 
 msgid "_Copy"
 msgstr ""
@@ -2604,8 +2625,11 @@ msgstr "主题"
 msgid "Interface"
 msgstr "界面"
 
+msgid "Toolbar"
+msgstr "工具栏"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "菜单栏"
 
 msgid "Context Menus"
 msgstr ""
@@ -2617,7 +2641,7 @@ msgid "Miscellaneous"
 msgstr "杂项"
 
 msgid "Timeline"
-msgstr ""
+msgstr "时间线"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "改变仅在Morello下次启动时生效"
@@ -2634,14 +2658,11 @@ msgstr "语言拼写检查"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "时间戳格式"
-
 msgid "Reset to Default"
 msgstr "还原至默认"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "时间戳格式"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2652,7 +2673,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "对文件和文件夹使用相对路径"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2675,6 +2696,9 @@ msgstr "每层及使用不同的樱桃图标"
 
 msgid "No Icon"
 msgstr "无图标"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "字体"
@@ -2833,12 +2857,18 @@ msgstr "系统默认值"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2850,6 +2880,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2867,6 +2900,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2902,11 +2938,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "图标主题"
 
-msgid "Set Light Theme Icons"
-msgstr "浅色主题图标"
-
 msgid "Set Dark Theme Icons"
 msgstr "深色主题图标"
+
+msgid "Set Light Theme Icons"
+msgstr "浅色主题图标"
 
 msgid "Set Default Icons"
 msgstr "系统默认图标"
@@ -2918,12 +2954,6 @@ msgid "No Keyboard Shortcut"
 msgstr "没有快捷键"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2940,11 +2970,8 @@ msgstr "当前关联动作是’%s’"
 msgid "Do you want to steal the shortcut?"
 msgstr "要覆盖这个快捷键吗？"
 
-msgid "Split Toolbar"
-msgstr "分割工具栏"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "文本样式"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2964,8 +2991,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "添加"
+msgid "Tab:"
+msgstr "选项卡:"
 
 msgid "Remove Selected"
 msgstr "移除所选"
@@ -2980,7 +3007,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "链接"
 
 msgid "Table Cell"
 msgstr ""
@@ -2989,12 +3016,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "锚点"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3107,5 +3137,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "开始"
+
+msgid "Insert"
+msgstr "插入"
+
+msgid "Paste Text"
+msgstr "粘贴文本"
+
+msgid "Strike"
+msgstr "删除线"
+
+msgid "Mono"
+msgstr "等宽"
+
+msgid "Super"
+msgstr "上标"
+
+msgid "Sub"
+msgstr "下标"
+
+msgid "Heading 1"
+msgstr "标题 1"
+
+msgid "Heading 2"
+msgstr "标题 2"
+
+msgid "Heading 3"
+msgstr "标题 3"
+
+msgid "Heading 4"
+msgstr "标题 4"
+
+msgid "Heading 5"
+msgstr "标题 5"
+
+msgid "Heading 6"
+msgstr "标题 6"
+
+msgid "Highlight"
+msgstr "突出显示"
+
+msgid "Clone"
+msgstr "格式刷"
+
+msgid "Again"
+msgstr "重复"
+
+msgid "Code"
+msgstr "代码"
+
+msgid "Bullets"
+msgstr "项目符号"
+
+msgid "Numbers"
+msgstr "编号"
+
+msgid "To-Do"
+msgstr "待办"
+
+msgid "Indent"
+msgstr "增加缩进"
+
+msgid "Outdent"
+msgstr "减少缩进"
+
+msgid "Justify"
+msgstr "对齐"
+
+msgid "Picture"
+msgstr "图片"
+
+msgid "Drawing"
+msgstr "绘图"
+
+msgid "Draw"
+msgstr "绘制"
+
+msgid "Contents"
+msgstr "目录"
+
+msgid "Symbol"
+msgstr "符号"
+
+msgid "Emoji"
+msgstr "表情"
+
+msgid "Timestamp"
+msgstr "时间戳"
+
+msgid "Back"
+msgstr "后退"
+
+msgid "Add Node"
+msgstr "添加节点"
+
+msgid "Add Subnode"
+msgstr "添加子节点"
+
+msgid "Duplicate"
+msgstr "复制节点"
+
+msgid "Properties"
+msgstr "属性"
+
+msgid "Protect"
+msgstr "保护"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Up"
+msgstr "上移"
+
+msgid "Down"
+msgstr "下移"
+
+msgid "Sort"
+msgstr "排序"
+
+msgid "Node Tree"
+msgstr "节点树"
+
+msgid "Status Bar"
+msgstr "状态栏"
+
+msgid "Expand All"
+msgstr "全部展开"
+
+msgid "Collapse All"
+msgstr "全部折叠"
+
+msgid "Full Screen"
+msgstr "全屏"
+
+msgid "Add Row"
+msgstr "添加行"
+
+msgid "Add Column"
+msgstr "添加列"
+
+msgid "Remove Link"
+msgstr "移除链接"
+
+msgid "Read Text"
+msgstr "识别文字"
+
+msgid "Save As"
+msgstr "另存为"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "在所有节点中查找"
+
+msgid "Normal"
+msgstr "正文"
+
+msgid "The cells that change"
+msgstr "要更改的单元格"
+
+msgid "Align"
+msgstr "对齐"
+
+msgid "Wrap"
+msgstr "换行"
+
+msgid "No Fill"
+msgstr "无填充"
+
+msgid "Keep Shape"
+msgstr "保持比例"
+
+msgid "Turn"
+msgstr "旋转"
+
+msgid "Flip Across"
+msgstr "水平翻转"
+
+msgid "Flip Down"
+msgstr "垂直翻转"
+
+msgid "Crop"
+msgstr "裁剪"
+
+msgid "Show Text"
+msgstr "显示文字"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "您确定要重置为默认值吗？"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "分割工具栏"

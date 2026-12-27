@@ -33,6 +33,7 @@
 #include <QScrollBar>
 #include <QTimer>
 #include <QToolButton>
+#include <QTreeWidget>
 #include <cmath>
 
 namespace {
@@ -196,6 +197,35 @@ TEST_F(StyleGuiTest, StatusBarShowsTheFieldsThatFit)
     QApplication::processEvents();
     EXPECT_TRUE(f_shown("Node:"));
     EXPECT_FALSE(f_shown("Subnodes:"));
+}
+
+// The dark icons of the rows can be seen on it
+TEST_F(StyleGuiTest, SelectedRowOfAList)
+{
+    CtStyle style;
+    QPalette palette = QApplication::palette();
+    style.polish(palette);
+    const CtStyleColours& colours = CtStyleColours::get(palette);
+    const auto f_colour_of_row = [](QTreeWidget& list) {
+        const QRect row = list.visualItemRect(list.topLevelItem(0));
+        return list.viewport()->grab().toImage().pixelColor(row.right() - 4, row.center().y());
+    };
+    QTreeWidget list;
+    list.setStyle(&style);
+    list.setPalette(palette);
+    list.setHeaderHidden(true);
+    new QTreeWidgetItem{&list, QStringList{"row"}};
+    list.resize(300, 100);
+    list.show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(&list));
+    list.clearSelection();
+    EXPECT_NE(colours.selection, f_colour_of_row(list));
+    list.topLevelItem(0)->setSelected(true);
+    EXPECT_EQ(colours.selection, f_colour_of_row(list));
+    // a list with a colour of its own keeps it
+    palette.setColor(QPalette::Highlight, Qt::green);
+    list.setPalette(palette);
+    EXPECT_EQ(QColor{Qt::green}, f_colour_of_row(list));
 }
 
 TEST_F(StyleGuiTest, ColourOfThePalette)

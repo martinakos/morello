@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-05-10 03:39+0300\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Romanian\n"
@@ -381,6 +381,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -390,8 +393,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Informații"
+
 msgid "Copy"
-msgstr ""
+msgstr "Copiază"
 
 msgid "AI Agent"
 msgstr ""
@@ -436,7 +442,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Păstrează proporțiile"
 
 msgid "Width"
 msgstr "Lățime"
@@ -448,7 +454,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -504,10 +510,16 @@ msgstr ""
 msgid "Name"
 msgstr "Nume"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Culoare"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -519,11 +531,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Inserează tabel"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Rânduri"
 
 msgid "Columns"
 msgstr "Coloane"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -541,45 +559,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Aplică la:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Celulă"
 
 msgid "Row"
-msgstr ""
+msgstr "Rând"
 
 msgid "Column"
-msgstr ""
+msgstr "Coloană"
 
 msgid "Table"
 msgstr "Tabel"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Lățimea coloanei"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Înălțimea rândului"
 
 msgid "Left"
-msgstr ""
+msgstr "Stânga"
 
 msgid "Center"
-msgstr ""
+msgstr "Centru"
 
 msgid "Right"
 msgstr "Dreapta"
 
 msgid "Top"
-msgstr ""
+msgstr "Sus"
 
 msgid "Middle"
-msgstr ""
+msgstr "Mijloc"
 
 msgid "Bottom"
+msgstr "Jos"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -588,26 +606,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Încadrează textul"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Bordură"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Lățimea bordurii"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Culoarea bordurii"
 
 msgid "Clear"
 msgstr "Șterge"
+
+msgid "Background Color"
+msgstr "Culoarea fundalului"
 
 msgid "Reset"
 msgstr "Resetează"
@@ -724,9 +742,6 @@ msgstr "Nod modificat după"
 msgid "Node Modified Before"
 msgstr "Nod modificat înainte"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Conținut nod"
 
@@ -744,6 +759,9 @@ msgstr "Afișează descoperire iterată/Înlocuiește meniu"
 
 msgid "Replace in Link Targets"
 msgstr "Înlocuiește în destinațiile linkurilor"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -784,9 +802,6 @@ msgstr "Revino"
 msgid "Question"
 msgstr "Întrebare"
 
-msgid "Info"
-msgstr "Informații"
-
 msgid "Warning"
 msgstr "Atenție"
 
@@ -798,6 +813,9 @@ msgstr "Documentul curent a fost actualizat."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Dorești să salvezi schimbările?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -834,8 +852,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Adaugă"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Șterge"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -871,7 +898,7 @@ msgid "Anchor Name (optional)"
 msgstr "Nume ancoră (opțional)"
 
 msgid "Find"
-msgstr ""
+msgstr "Caută"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Nu se află nicio ancoră în nodul selectat."
@@ -899,7 +926,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Noduri"
 
 msgid "Node"
 msgstr ""
@@ -1025,9 +1052,6 @@ msgstr "Număr de tabele"
 msgid "Number of Anchors"
 msgstr "Număr de ancore"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1137,7 +1161,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Umplere"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1315,9 +1339,6 @@ msgstr ""
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Bar unelte"
 
 msgid "_File"
 msgstr "_Fișier"
@@ -1596,7 +1617,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Taie"
 
 msgid "_Copy"
 msgstr ""
@@ -2631,8 +2652,11 @@ msgstr "Temă"
 msgid "Interface"
 msgstr "Interfață"
 
+msgid "Toolbar"
+msgstr "Bar unelte"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Bara de meniu"
 
 msgid "Context Menus"
 msgstr ""
@@ -2644,7 +2668,7 @@ msgid "Miscellaneous"
 msgstr "Diverse"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Cronologie"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Această modificare va avea efect doar după reinițializarea Morello."
@@ -2661,14 +2685,11 @@ msgstr "Limbă verificare ortografică"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Format indice timp"
-
 msgid "Reset to Default"
 msgstr "Setări inițiale"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Format indice timp"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2679,7 +2700,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Utilizează căi relative pentru fișiere și directoare"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2702,6 +2723,9 @@ msgstr "Utilizează cireșe diferite pe nivel"
 
 msgid "No Icon"
 msgstr "Nicio pictogramă"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Fonturi"
@@ -2860,12 +2884,18 @@ msgstr "Setări implicite sistem"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2877,6 +2907,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2894,6 +2927,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2929,11 +2965,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Temă pictograme"
 
-msgid "Set Light Theme Icons"
-msgstr "Aplică pictograme temă luminată"
-
 msgid "Set Dark Theme Icons"
 msgstr "Aplică pictograme pentru tema întunecată"
+
+msgid "Set Light Theme Icons"
+msgstr "Aplică pictograme temă luminată"
 
 msgid "Set Default Icons"
 msgstr "Aplică pictograme implicite"
@@ -2945,12 +2981,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Nicio scurtătură de tastatură"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2967,11 +2997,8 @@ msgstr "Acțiunea curentă asociată este '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Dorești să furi scurtătura?"
 
-msgid "Split Toolbar"
-msgstr "Împarte bara de unelte"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Stilul textului"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2991,8 +3018,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Adaugă"
+msgid "Tab:"
+msgstr "Filă:"
 
 msgid "Remove Selected"
 msgstr "Elimină selecția"
@@ -3007,7 +3034,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Legătură"
 
 msgid "Table Cell"
 msgstr ""
@@ -3016,12 +3043,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Ancoră"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3143,5 +3173,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Acasă"
+
+msgid "Insert"
+msgstr "Inserează"
+
+msgid "Paste Text"
+msgstr "Lipește text"
+
+msgid "Strike"
+msgstr "Tăiat"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Exponent"
+
+msgid "Sub"
+msgstr "Indice"
+
+msgid "Heading 1"
+msgstr "Titlu 1"
+
+msgid "Heading 2"
+msgstr "Titlu 2"
+
+msgid "Heading 3"
+msgstr "Titlu 3"
+
+msgid "Heading 4"
+msgstr "Titlu 4"
+
+msgid "Heading 5"
+msgstr "Titlu 5"
+
+msgid "Heading 6"
+msgstr "Titlu 6"
+
+msgid "Highlight"
+msgstr "Evidențiază"
+
+msgid "Clone"
+msgstr "Clonează"
+
+msgid "Again"
+msgstr "Repetă"
+
+msgid "Code"
+msgstr "Cod"
+
+msgid "Bullets"
+msgstr "Marcaje"
+
+msgid "Numbers"
+msgstr "Numere"
+
+msgid "To-Do"
+msgstr "Sarcini"
+
+msgid "Indent"
+msgstr "Indentare mare"
+
+msgid "Outdent"
+msgstr "Indentare mică"
+
+msgid "Justify"
+msgstr "Justifică"
+
+msgid "Picture"
+msgstr "Imagine"
+
+msgid "Drawing"
+msgstr "Desen"
+
+msgid "Draw"
+msgstr "Desenează"
+
+msgid "Contents"
+msgstr "Cuprins"
+
+msgid "Symbol"
+msgstr "Simbol"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Dată și oră"
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Add Node"
+msgstr "Adaugă nod"
+
+msgid "Add Subnode"
+msgstr "Adaugă subnod"
+
+msgid "Duplicate"
+msgstr "Duplică"
+
+msgid "Properties"
+msgstr "Proprietăți"
+
+msgid "Protect"
+msgstr "Protejează"
+
+msgid "Delete"
+msgstr "Șterge"
+
+msgid "Up"
+msgstr "Sus"
+
+msgid "Down"
+msgstr "Jos"
+
+msgid "Sort"
+msgstr "Sortează"
+
+msgid "Node Tree"
+msgstr "Arborele nodurilor"
+
+msgid "Status Bar"
+msgstr "Bara de stare"
+
+msgid "Expand All"
+msgstr "Extinde tot"
+
+msgid "Collapse All"
+msgstr "Restrânge tot"
+
+msgid "Full Screen"
+msgstr "Ecran complet"
+
+msgid "Add Row"
+msgstr "Adaugă rând"
+
+msgid "Add Column"
+msgstr "Adaugă coloana"
+
+msgid "Remove Link"
+msgstr "Elimină legătura"
+
+msgid "Read Text"
+msgstr "Citește textul"
+
+msgid "Save As"
+msgstr "Salvează ca"
+
+msgid "Open"
+msgstr "Deschide"
+
+msgid "Save"
+msgstr "Salvează"
+
+msgid "Redo"
+msgstr "Refă"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Caută în toate nodurile"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "The cells that change"
+msgstr "Celulele care se schimbă"
+
+msgid "Align"
+msgstr "Aliniază"
+
+msgid "Wrap"
+msgstr "Încadrează"
+
+msgid "No Fill"
+msgstr "Fără umplere"
+
+msgid "Keep Shape"
+msgstr "Păstrează forma"
+
+msgid "Turn"
+msgstr "Rotește"
+
+msgid "Flip Across"
+msgstr "Oglindește orizontal"
+
+msgid "Flip Down"
+msgstr "Oglindește vertical"
+
+msgid "Crop"
+msgstr "Decupează"
+
+msgid "Show Text"
+msgstr "Arată textul"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Ești sigur de revenirea la setările originale?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Împarte bara de unelte"

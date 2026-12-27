@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-05-11 04:20+0900\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Japanese\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "情報"
+
 msgid "Copy"
-msgstr ""
+msgstr "コピー"
 
 msgid "AI Agent"
 msgstr ""
@@ -427,7 +433,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "縦横比を固定"
 
 msgid "Width"
 msgstr "幅"
@@ -439,7 +445,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -495,10 +501,16 @@ msgstr ""
 msgid "Name"
 msgstr "名前"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "色"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -510,11 +522,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "表を挿入"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "行"
 
 msgid "Columns"
 msgstr "列"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "最小幅"
@@ -532,45 +550,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "適用先:"
 
 msgid "Cell"
-msgstr ""
+msgstr "セル"
 
 msgid "Row"
-msgstr ""
+msgstr "行"
 
 msgid "Column"
-msgstr ""
+msgstr "列"
 
 msgid "Table"
 msgstr "表"
 
 msgid "Column Width"
-msgstr ""
+msgstr "列の幅"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "行の高さ"
 
 msgid "Left"
-msgstr ""
+msgstr "左"
 
 msgid "Center"
-msgstr ""
+msgstr "中央"
 
 msgid "Right"
 msgstr "右"
 
 msgid "Top"
-msgstr ""
+msgstr "上"
 
 msgid "Middle"
-msgstr ""
+msgstr "中央"
 
 msgid "Bottom"
+msgstr "下"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -579,26 +597,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "文字を折り返す"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "罫線"
 
 msgid "Border Width"
-msgstr ""
+msgstr "罫線の幅"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "罫線の色"
 
 msgid "Clear"
 msgstr "クリア"
+
+msgid "Background Color"
+msgstr "背景色"
 
 msgid "Reset"
 msgstr "リセット"
@@ -715,9 +733,6 @@ msgstr "更新日時がこれより新しいノード"
 msgid "Node Modified Before"
 msgstr "更新日時がこれより古いノード"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "ノードの内容"
 
@@ -735,6 +750,9 @@ msgstr "検索/置換の繰り返し操作ダイアログを表示する"
 
 msgid "Replace in Link Targets"
 msgstr "リンクのターゲット内も置換する"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -775,9 +793,6 @@ msgstr "元に戻す"
 msgid "Question"
 msgstr "質問"
 
-msgid "Info"
-msgstr "情報"
-
 msgid "Warning"
 msgstr "警告"
 
@@ -789,6 +804,9 @@ msgstr "現在のドキュメントは変更されています。"
 
 msgid "Do you want to Save the Changes?"
 msgstr "変更を保存しますか？"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -825,8 +843,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "追加"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "削除"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -862,7 +889,7 @@ msgid "Anchor Name (optional)"
 msgstr "アンカー名（オプション）"
 
 msgid "Find"
-msgstr ""
+msgstr "検索"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "選択ノードにはアンカーがありません。"
@@ -890,7 +917,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "ノード"
 
 msgid "Node"
 msgstr ""
@@ -1016,9 +1043,6 @@ msgstr "表の数"
 msgid "Number of Anchors"
 msgstr "アンカーの数"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1128,7 +1152,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "塗りつぶし"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1303,9 +1327,6 @@ msgstr "外部でCT* ファイルが更新されたため、ドキュメント�
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "ツールバー"
 
 msgid "_File"
 msgstr "ファイル(_F)"
@@ -1584,7 +1605,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "切り取り"
 
 msgid "_Copy"
 msgstr ""
@@ -2613,8 +2634,11 @@ msgstr "テーマ"
 msgid "Interface"
 msgstr "インターフェース"
 
+msgid "Toolbar"
+msgstr "ツールバー"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "メニューバー"
 
 msgid "Context Menus"
 msgstr ""
@@ -2626,7 +2650,7 @@ msgid "Miscellaneous"
 msgstr "その他"
 
 msgid "Timeline"
-msgstr ""
+msgstr "タイムライン"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "この変更はMorelloの再起動後に有効になります。"
@@ -2643,14 +2667,11 @@ msgstr "スペルチェックの言語"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "日時の書式"
-
 msgid "Reset to Default"
 msgstr "既定に初期化"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "日時の書式"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2661,7 +2682,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "ファイルとフォルダーへのリンクに相対パスを使用する"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2684,6 +2705,9 @@ msgstr "レベルごとに異なるチェリー画像を使用する"
 
 msgid "No Icon"
 msgstr "アイコンなし"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "フォント"
@@ -2842,12 +2866,18 @@ msgstr "システムの既定値"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2859,6 +2889,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2876,6 +2909,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2911,11 +2947,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "アイコンのテーマ"
 
-msgid "Set Light Theme Icons"
-msgstr "ライトテーマアイコンの設定"
-
 msgid "Set Dark Theme Icons"
 msgstr "ダークテーマアイコンの設定"
+
+msgid "Set Light Theme Icons"
+msgstr "ライトテーマアイコンの設定"
 
 msgid "Set Default Icons"
 msgstr "既定のアイコンの設定"
@@ -2927,12 +2963,6 @@ msgid "No Keyboard Shortcut"
 msgstr "キーボード ショートカットなし"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2949,11 +2979,8 @@ msgstr "現在関連付けられている操作は '%s' です"
 msgid "Do you want to steal the shortcut?"
 msgstr "ショートカットの割り当てを変更しますか？"
 
-msgid "Split Toolbar"
-msgstr "ツールバーを分割"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "文字のスタイル"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2973,8 +3000,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "追加"
+msgid "Tab:"
+msgstr "タブ:"
 
 msgid "Remove Selected"
 msgstr "選択項目の削除"
@@ -2989,7 +3016,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "リンク"
 
 msgid "Table Cell"
 msgstr ""
@@ -2998,12 +3025,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "アンカー"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3123,5 +3153,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "ホーム"
+
+msgid "Insert"
+msgstr "挿入"
+
+msgid "Paste Text"
+msgstr "テキスト貼り付け"
+
+msgid "Strike"
+msgstr "取り消し線"
+
+msgid "Mono"
+msgstr "等幅"
+
+msgid "Super"
+msgstr "上付き"
+
+msgid "Sub"
+msgstr "下付き"
+
+msgid "Heading 1"
+msgstr "見出し 1"
+
+msgid "Heading 2"
+msgstr "見出し 2"
+
+msgid "Heading 3"
+msgstr "見出し 3"
+
+msgid "Heading 4"
+msgstr "見出し 4"
+
+msgid "Heading 5"
+msgstr "見出し 5"
+
+msgid "Heading 6"
+msgstr "見出し 6"
+
+msgid "Highlight"
+msgstr "ハイライト"
+
+msgid "Clone"
+msgstr "書式コピー"
+
+msgid "Again"
+msgstr "もう一度"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Bullets"
+msgstr "箇条書き"
+
+msgid "Numbers"
+msgstr "番号"
+
+msgid "To-Do"
+msgstr "To-Do"
+
+msgid "Indent"
+msgstr "インデント"
+
+msgid "Outdent"
+msgstr "インデント解除"
+
+msgid "Justify"
+msgstr "行揃え"
+
+msgid "Picture"
+msgstr "画像"
+
+msgid "Drawing"
+msgstr "図"
+
+msgid "Draw"
+msgstr "描く"
+
+msgid "Contents"
+msgstr "目次"
+
+msgid "Symbol"
+msgstr "記号"
+
+msgid "Emoji"
+msgstr "絵文字"
+
+msgid "Timestamp"
+msgstr "日時"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Add Node"
+msgstr "ノードを追加"
+
+msgid "Add Subnode"
+msgstr "子ノードを追加"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Properties"
+msgstr "プロパティ"
+
+msgid "Protect"
+msgstr "保護"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Up"
+msgstr "上へ"
+
+msgid "Down"
+msgstr "下へ"
+
+msgid "Sort"
+msgstr "並べ替え"
+
+msgid "Node Tree"
+msgstr "ノードツリー"
+
+msgid "Status Bar"
+msgstr "ステータスバー"
+
+msgid "Expand All"
+msgstr "すべて展開"
+
+msgid "Collapse All"
+msgstr "すべて折りたたむ"
+
+msgid "Full Screen"
+msgstr "全画面"
+
+msgid "Add Row"
+msgstr "行を追加"
+
+msgid "Add Column"
+msgstr "列を追加"
+
+msgid "Remove Link"
+msgstr "リンクを解除"
+
+msgid "Read Text"
+msgstr "文字を読み取る"
+
+msgid "Save As"
+msgstr "名前を付けて保存"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Redo"
+msgstr "やり直す"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "すべてのノードを検索"
+
+msgid "Normal"
+msgstr "標準"
+
+msgid "The cells that change"
+msgstr "変更するセル"
+
+msgid "Align"
+msgstr "配置"
+
+msgid "Wrap"
+msgstr "折り返し"
+
+msgid "No Fill"
+msgstr "塗りつぶしなし"
+
+msgid "Keep Shape"
+msgstr "縦横比を保つ"
+
+msgid "Turn"
+msgstr "回転"
+
+msgid "Flip Across"
+msgstr "左右反転"
+
+msgid "Flip Down"
+msgstr "上下反転"
+
+msgid "Crop"
+msgstr "切り抜き"
+
+msgid "Show Text"
+msgstr "文字を表示"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "既定値に初期化しますか？"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "ツールバーを分割"

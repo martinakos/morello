@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Russian <camilot55@yandex.ru>\n"
@@ -397,6 +397,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -406,8 +409,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Информация"
+
 msgid "Copy"
-msgstr ""
+msgstr "Копировать"
 
 msgid "AI Agent"
 msgstr ""
@@ -451,7 +457,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Сохранять пропорции"
 
 msgid "Width"
 msgstr "Ширина"
@@ -463,7 +469,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -519,10 +525,16 @@ msgstr ""
 msgid "Name"
 msgstr "Название"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Цвет"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -534,11 +546,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Вставить таблицу"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Число строк:"
 
 msgid "Columns"
 msgstr "Число столбцов:"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -556,45 +574,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Применить к:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Ячейка"
 
 msgid "Row"
-msgstr ""
+msgstr "Строка"
 
 msgid "Column"
-msgstr ""
+msgstr "Столбец"
 
 msgid "Table"
 msgstr "Таблица"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Ширина столбца"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Высота строки"
 
 msgid "Left"
-msgstr ""
+msgstr "Слева"
 
 msgid "Center"
-msgstr ""
+msgstr "По центру"
 
 msgid "Right"
 msgstr "Справа"
 
 msgid "Top"
-msgstr ""
+msgstr "Сверху"
 
 msgid "Middle"
-msgstr ""
+msgstr "Посередине"
 
 msgid "Bottom"
+msgstr "Снизу"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -603,26 +621,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Переносить текст"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Граница"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Толщина границы"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Цвет границы"
 
 msgid "Clear"
 msgstr "Очистить"
+
+msgid "Background Color"
+msgstr "Цвет фона"
 
 msgid "Reset"
 msgstr "Сбросить"
@@ -746,9 +764,6 @@ msgstr "Изменена после"
 msgid "Node Modified Before"
 msgstr "Изменена до"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "В ветви"
 
@@ -766,6 +781,9 @@ msgstr "Показать диалоговое окно \"Совпадения...
 
 msgid "Replace in Link Targets"
 msgstr "Заменить в адресах ссылок"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -809,9 +827,6 @@ msgstr "Отменить"
 msgid "Question"
 msgstr "Вопрос"
 
-msgid "Info"
-msgstr "Информация"
-
 msgid "Warning"
 msgstr "Предупреждение"
 
@@ -823,6 +838,9 @@ msgstr "Документ CherryTree был изменён."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Сохранить изменения в документе?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -859,8 +877,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Добавить часто используемые команды"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Очистить"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -896,7 +923,7 @@ msgid "Anchor Name (optional)"
 msgstr " Добавить якорь к ссылке (не обязательно)"
 
 msgid "Find"
-msgstr ""
+msgstr "Найти"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "В данной ветви нет якорей"
@@ -934,7 +961,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Узлы"
 
 msgid "Node"
 msgstr ""
@@ -1060,9 +1087,6 @@ msgstr "Таблиц"
 msgid "Number of Anchors"
 msgstr "Якорей"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1172,7 +1196,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Заливка"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1350,9 +1374,6 @@ msgstr "Документ был перезагружен после внешне
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Панель инструментов"
 
 msgid "_File"
 msgstr "Файл"
@@ -1736,7 +1757,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Вырезать"
 
 msgid "_Copy"
 msgstr ""
@@ -3276,8 +3297,11 @@ msgstr "Тема"
 msgid "Interface"
 msgstr "Интерфейс"
 
+msgid "Toolbar"
+msgstr "Панель инструментов"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Строка меню"
 
 msgid "Context Menus"
 msgstr ""
@@ -3289,7 +3313,7 @@ msgid "Miscellaneous"
 msgstr "Разное"
 
 msgid "Timeline"
-msgstr ""
+msgstr "История"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr ""
@@ -3308,14 +3332,11 @@ msgstr "Словарь:"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Формат даты"
-
 msgid "Reset to Default"
 msgstr "Значение по умолчанию"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Формат даты"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -3326,7 +3347,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Использовать относительные пути к файлам и папкам"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -3349,6 +3370,9 @@ msgstr "Разные вишенки для каждого уровня"
 
 msgid "No Icon"
 msgstr "Без значка"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Шрифты темы"
@@ -3507,12 +3531,18 @@ msgstr "По умолчанию"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -3524,6 +3554,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -3541,6 +3574,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -3576,11 +3612,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Тема"
 
-msgid "Set Light Theme Icons"
-msgstr "Светлые значки"
-
 msgid "Set Dark Theme Icons"
 msgstr "Тёмные значки"
+
+msgid "Set Light Theme Icons"
+msgstr "Светлые значки"
 
 msgid "Set Default Icons"
 msgstr "Значки по умолчанию"
@@ -3592,12 +3628,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Не задана"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -3616,11 +3646,8 @@ msgstr "Данная комбинация выполняет действие <b
 msgid "Do you want to steal the shortcut?"
 msgstr "Переопределить комбинацию клавиш?"
 
-msgid "Split Toolbar"
-msgstr "Разделитель"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Стиль текста"
 
 msgid "New Submenu..."
 msgstr ""
@@ -3640,8 +3667,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Добавить часто используемые команды"
+msgid "Tab:"
+msgstr "Вкладка:"
 
 msgid "Remove Selected"
 msgstr "Удалить часто используемые команды"
@@ -3656,7 +3683,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Ссылка"
 
 msgid "Table Cell"
 msgstr ""
@@ -3665,12 +3692,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Якорь"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3798,5 +3828,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Главная"
+
+msgid "Insert"
+msgstr "Вставка"
+
+msgid "Paste Text"
+msgstr "Вставить текст"
+
+msgid "Strike"
+msgstr "Зачёркнутый"
+
+msgid "Mono"
+msgstr "Моно"
+
+msgid "Super"
+msgstr "Надстрочный"
+
+msgid "Sub"
+msgstr "Подстрочный"
+
+msgid "Heading 1"
+msgstr "Заголовок 1"
+
+msgid "Heading 2"
+msgstr "Заголовок 2"
+
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+msgid "Heading 4"
+msgstr "Заголовок 4"
+
+msgid "Heading 5"
+msgstr "Заголовок 5"
+
+msgid "Heading 6"
+msgstr "Заголовок 6"
+
+msgid "Highlight"
+msgstr "Выделить"
+
+msgid "Clone"
+msgstr "Клонировать"
+
+msgid "Again"
+msgstr "Повторить"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Bullets"
+msgstr "Маркеры"
+
+msgid "Numbers"
+msgstr "Номера"
+
+msgid "To-Do"
+msgstr "Задачи"
+
+msgid "Indent"
+msgstr "Увеличить отступ"
+
+msgid "Outdent"
+msgstr "Уменьшить отступ"
+
+msgid "Justify"
+msgstr "Выровнять"
+
+msgid "Picture"
+msgstr "Картинка"
+
+msgid "Drawing"
+msgstr "Рисунок"
+
+msgid "Draw"
+msgstr "Рисовать"
+
+msgid "Contents"
+msgstr "Оглавление"
+
+msgid "Symbol"
+msgstr "Символ"
+
+msgid "Emoji"
+msgstr "Эмодзи"
+
+msgid "Timestamp"
+msgstr "Дата и время"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Add Node"
+msgstr "Новая ветвь"
+
+msgid "Add Subnode"
+msgstr "Новая подветвь"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Properties"
+msgstr "Свойства"
+
+msgid "Protect"
+msgstr "Защитить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Up"
+msgstr "Вверх"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Sort"
+msgstr "Сортировать"
+
+msgid "Node Tree"
+msgstr "Дерево узлов"
+
+msgid "Status Bar"
+msgstr "Строка состояния"
+
+msgid "Expand All"
+msgstr "Развернуть всё"
+
+msgid "Collapse All"
+msgstr "Свернуть всё"
+
+msgid "Full Screen"
+msgstr "Полный экран"
+
+msgid "Add Row"
+msgstr "Добавить строку"
+
+msgid "Add Column"
+msgstr "Добавить столбец"
+
+msgid "Remove Link"
+msgstr "Убрать ссылку"
+
+msgid "Read Text"
+msgstr "Прочитать текст"
+
+msgid "Save As"
+msgstr "Сохранить как"
+
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Redo"
+msgstr "Вернуть"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Найти во всех узлах"
+
+msgid "Normal"
+msgstr "Обычный"
+
+msgid "The cells that change"
+msgstr "Ячейки, которые изменятся"
+
+msgid "Align"
+msgstr "Выровнять"
+
+msgid "Wrap"
+msgstr "Перенос"
+
+msgid "No Fill"
+msgstr "Без заливки"
+
+msgid "Keep Shape"
+msgstr "Сохранять форму"
+
+msgid "Turn"
+msgstr "Повернуть"
+
+msgid "Flip Across"
+msgstr "Отразить гориз."
+
+msgid "Flip Down"
+msgstr "Отразить верт."
+
+msgid "Crop"
+msgstr "Обрезать"
+
+msgid "Show Text"
+msgstr "Показать текст"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Восстановить значения по умолчанию?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Разделитель"

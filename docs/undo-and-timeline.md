@@ -39,9 +39,11 @@ To stop recording, open the preferences (`Shift+Alt+P`), go to the **Timeline** 
 
 The newest entry is at the top. Edits made one after another on the same node are grouped, and you can click a group to open it. Undo and redo steps are listed too.
 
+When you do the same thing five times or more in a row, it is listed as one entry. For example, 20 new lines are listed as `Newline × 20`. Each word you type has its own entry.
+
 ### Replay a change
 
-Click an entry. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
+Click an entry. An entry with several steps is replayed as one change. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
 
 ![A replay of the last box being added to a drawing](images/timeline-replay.gif)
 

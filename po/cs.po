@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: svn_cherrytree 0.12\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-08-22 08:45+0200\n"
 "Last-Translator: Pavel Fric <pavelfric@seznam.cz>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
@@ -376,6 +376,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -385,8 +388,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Informace"
+
 msgid "Copy"
-msgstr ""
+msgstr "Kopírovat"
 
 msgid "AI Agent"
 msgstr ""
@@ -429,7 +435,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Zachovat poměr stran"
 
 msgid "Width"
 msgstr "Šířka"
@@ -441,7 +447,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -497,10 +503,16 @@ msgstr ""
 msgid "Name"
 msgstr "Název"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Barva"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -512,11 +524,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Vložit tabulku"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Řádky "
 
 msgid "Columns"
 msgstr "Sloupce"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Nejmenší šířka"
@@ -534,45 +552,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Použít na:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Buňka"
 
 msgid "Row"
-msgstr ""
+msgstr "Řádek"
 
 msgid "Column"
-msgstr ""
+msgstr "Sloupec"
 
 msgid "Table"
 msgstr "Tabulka"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Šířka sloupce"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Výška řádku"
 
 msgid "Left"
-msgstr ""
+msgstr "Vlevo"
 
 msgid "Center"
-msgstr ""
+msgstr "Na střed"
 
 msgid "Right"
 msgstr "Vpravo"
 
 msgid "Top"
-msgstr ""
+msgstr "Nahoře"
 
 msgid "Middle"
-msgstr ""
+msgstr "Uprostřed"
 
 msgid "Bottom"
+msgstr "Dole"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -581,26 +599,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Zalamovat text"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Ohraničení"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Šířka ohraničení"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Barva ohraničení"
 
 msgid "Clear"
 msgstr "Vyprázdnit"
+
+msgid "Background Color"
+msgstr "Barva pozadí"
 
 msgid "Reset"
 msgstr "Obnovit výchozí"
@@ -717,9 +735,6 @@ msgstr "Uzel změněn po"
 msgid "Node Modified Before"
 msgstr "Uzel změněn před"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Obsah uzlu"
 
@@ -737,6 +752,9 @@ msgstr "Ukázat dialog pro zopakování hledání/nahrazení"
 
 msgid "Replace in Link Targets"
 msgstr "Nahradit v cílech odkazů"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -777,9 +795,6 @@ msgstr "Zpět"
 msgid "Question"
 msgstr "Otázka"
 
-msgid "Info"
-msgstr "Informace"
-
 msgid "Warning"
 msgstr "Varování"
 
@@ -791,6 +806,9 @@ msgstr "Nynější dokument byl aktualizován."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Chcete uložit změny?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -827,8 +845,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Přidat"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Odstranit"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -864,7 +891,7 @@ msgid "Anchor Name (optional)"
 msgstr "Název kotvy (volitelný)"
 
 msgid "Find"
-msgstr ""
+msgstr "Najít"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Ve vybraném uzlu nejsou žádné kotvy."
@@ -892,7 +919,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Uzly"
 
 msgid "Node"
 msgstr ""
@@ -1018,9 +1045,6 @@ msgstr "Počet tabulek"
 msgid "Number of Anchors"
 msgstr "Počet kotev"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1130,7 +1154,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Výplň"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1306,9 +1330,6 @@ msgstr "Dokument byl nahrán znovu po vnější aktualizaci na soubor CT*."
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Nástrojový pruh"
 
 msgid "_File"
 msgstr "_Soubor"
@@ -1587,7 +1608,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Vyjmout"
 
 msgid "_Copy"
 msgstr ""
@@ -2619,8 +2640,11 @@ msgstr "Vzhled"
 msgid "Interface"
 msgstr "Rozhraní"
 
+msgid "Toolbar"
+msgstr "Nástrojový pruh"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Panel nabídek"
 
 msgid "Context Menus"
 msgstr ""
@@ -2632,7 +2656,7 @@ msgid "Miscellaneous"
 msgstr "Různé"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Časová osa"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Tato změna se projeví až po novém spuštění Morello."
@@ -2649,14 +2673,11 @@ msgstr "Jazyk ověřování pravopisu"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Formát časového razítka"
-
 msgid "Reset to Default"
 msgstr "Obnovit výchozí"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Formát časového razítka"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2667,7 +2688,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Použít relativní cesty pro soubory a složky"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2690,6 +2711,9 @@ msgstr "Použít pro úroveň různé třešně"
 
 msgid "No Icon"
 msgstr "Žádná ikona"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Písma"
@@ -2848,12 +2872,18 @@ msgstr "Výchozí systému"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2865,6 +2895,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2882,6 +2915,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2917,11 +2953,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Vzhled ikon"
 
-msgid "Set Light Theme Icons"
-msgstr "Nastavit ikony světlého vzhledu"
-
 msgid "Set Dark Theme Icons"
 msgstr "Nastavit ikony tmavého vzhledu"
+
+msgid "Set Light Theme Icons"
+msgstr "Nastavit ikony světlého vzhledu"
 
 msgid "Set Default Icons"
 msgstr "Nastavit výchozí ikony"
@@ -2933,12 +2969,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Žádná klávesová zkratka"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2955,11 +2985,8 @@ msgstr "Nyní přiřazená činnost je '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Chcete klávesovou zkratku sebrat?"
 
-msgid "Split Toolbar"
-msgstr "Rozdělit nástrojový pruh"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Styl textu"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2979,8 +3006,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Přidat"
+msgid "Tab:"
+msgstr "Karta:"
 
 msgid "Remove Selected"
 msgstr "Odstranit vybrané"
@@ -2995,7 +3022,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Odkaz"
 
 msgid "Table Cell"
 msgstr ""
@@ -3004,12 +3031,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Kotva"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3129,5 +3159,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Domů"
+
+msgid "Insert"
+msgstr "Vložení"
+
+msgid "Paste Text"
+msgstr "Vložit text"
+
+msgid "Strike"
+msgstr "Přeškrtnuté"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Horní index"
+
+msgid "Sub"
+msgstr "Dolní index"
+
+msgid "Heading 1"
+msgstr "Nadpis 1"
+
+msgid "Heading 2"
+msgstr "Nadpis 2"
+
+msgid "Heading 3"
+msgstr "Nadpis 3"
+
+msgid "Heading 4"
+msgstr "Nadpis 4"
+
+msgid "Heading 5"
+msgstr "Nadpis 5"
+
+msgid "Heading 6"
+msgstr "Nadpis 6"
+
+msgid "Highlight"
+msgstr "Zvýraznit"
+
+msgid "Clone"
+msgstr "Klonovat"
+
+msgid "Again"
+msgstr "Znovu"
+
+msgid "Code"
+msgstr "Kód"
+
+msgid "Bullets"
+msgstr "Odrážky"
+
+msgid "Numbers"
+msgstr "Čísla"
+
+msgid "To-Do"
+msgstr "Úkoly"
+
+msgid "Indent"
+msgstr "Zvětšit odsazení"
+
+msgid "Outdent"
+msgstr "Zmenšit odsazení"
+
+msgid "Justify"
+msgstr "Zarovnat"
+
+msgid "Picture"
+msgstr "Obrázek"
+
+msgid "Drawing"
+msgstr "Kresba"
+
+msgid "Draw"
+msgstr "Kreslit"
+
+msgid "Contents"
+msgstr "Obsah"
+
+msgid "Symbol"
+msgstr "Symbol"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Časové razítko"
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Add Node"
+msgstr "Přidat uzel"
+
+msgid "Add Subnode"
+msgstr "Přidat poduzel"
+
+msgid "Duplicate"
+msgstr "Duplikovat"
+
+msgid "Properties"
+msgstr "Vlastnosti"
+
+msgid "Protect"
+msgstr "Chránit"
+
+msgid "Delete"
+msgstr "Smazat"
+
+msgid "Up"
+msgstr "Nahoru"
+
+msgid "Down"
+msgstr "Dolů"
+
+msgid "Sort"
+msgstr "Seřadit"
+
+msgid "Node Tree"
+msgstr "Strom uzlů"
+
+msgid "Status Bar"
+msgstr "Stavový řádek"
+
+msgid "Expand All"
+msgstr "Rozbalit vše"
+
+msgid "Collapse All"
+msgstr "Sbalit vše"
+
+msgid "Full Screen"
+msgstr "Celá obrazovka"
+
+msgid "Add Row"
+msgstr "Přidat řádek"
+
+msgid "Add Column"
+msgstr "Přidat sloupec"
+
+msgid "Remove Link"
+msgstr "Odebrat odkaz"
+
+msgid "Read Text"
+msgstr "Přečíst text"
+
+msgid "Save As"
+msgstr "Uložit jako"
+
+msgid "Open"
+msgstr "Otevřít"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Redo"
+msgstr "Znovu"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Hledat ve všech uzlech"
+
+msgid "Normal"
+msgstr "Normální"
+
+msgid "The cells that change"
+msgstr "Buňky, které se změní"
+
+msgid "Align"
+msgstr "Zarovnat"
+
+msgid "Wrap"
+msgstr "Zalomit"
+
+msgid "No Fill"
+msgstr "Bez výplně"
+
+msgid "Keep Shape"
+msgstr "Zachovat tvar"
+
+msgid "Turn"
+msgstr "Otočit"
+
+msgid "Flip Across"
+msgstr "Převrátit vodorovně"
+
+msgid "Flip Down"
+msgstr "Převrátit svisle"
+
+msgid "Crop"
+msgstr "Oříznout"
+
+msgid "Show Text"
+msgstr "Zobrazit text"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Opravdu chcete vrátit na výchozí?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Rozdělit nástrojový pruh"

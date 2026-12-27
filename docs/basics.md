@@ -5,6 +5,28 @@ nav_order: 2
 
 # Basics
 
+## The toolbar
+
+The commands are in the tabs at the top of the window:
+
+| Tab | What it has |
+|:--|:--|
+| **File** | A button that opens all the menus of the program |
+| **Home** | Clipboard, text formats, lists and alignment |
+| **Insert** | Images, tables, drawings, links and other objects |
+| **Nodes** | Adding, moving and changing nodes |
+| **View** | The parts of the window, zoom and the timeline |
+| **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
+| **Picture** | Appears when an [image](#images) is selected |
+
+Save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`.
+
+In a narrow window the names of the buttons are hidden, and some groups become one button. Click it to see the buttons of the group.
+
+Double-click a tab to hide the buttons. Click a tab to show them again.
+
+The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it.
+
 ## Nodes
 
 Each page is a **node** in the tree on the left. A node can have subnodes.
@@ -27,7 +49,7 @@ Tags are words that you give to a node in its properties, such as `house` or `tr
 
 ## Text formatting
 
-Select the text, then use the toolbar, the **Format** menu or a shortcut.
+Select the text, then use the **Home** tab, the **Format** menu or a shortcut. The buttons of the **Home** tab show the format of the text at the cursor.
 
 | Format | Shortcut |
 |:--|:--|
@@ -64,7 +86,19 @@ The **Insert** menu adds these objects at the cursor:
 
 The menu also has a horizontal line, emoji, special characters, a timestamp and a table of contents.
 
-Right-click an object to see its properties and actions. In **Image Properties** you can set the size in pixels or as a percentage, and keep the proportions with **Lock aspect ratio**.
+Right-click an object to see its properties and actions.
+
+### Images
+
+Click an image to select it, and open the **Picture** tab. If the image has a link, a click opens the link: right-click the image to select it.
+
+![The Picture tab](images/picture-tab.png)
+
+- **Width** and **Height** are in pixels. **Keep Shape** keeps the proportions.
+- You can rotate, flip and crop the image, and add or remove its link.
+- **Read Text** and **Show Text** are for the [text in images](text-in-images.md).
+
+In **Image Properties**, in the menu of the image, you can also set the size as a percentage.
 
 ## Search
 

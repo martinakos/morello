@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2024-09-22 09:09+0300\n"
 "Last-Translator: zygis <zygimantus@gmail.com>\n"
 "Language-Team: Lithuanian\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Informacija"
+
 msgid "Copy"
-msgstr ""
+msgstr "Kopijuoti"
 
 msgid "AI Agent"
 msgstr ""
@@ -429,7 +435,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Išlaikyti proporcijas"
 
 msgid "Width"
 msgstr "Plotis"
@@ -441,7 +447,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -497,10 +503,16 @@ msgstr ""
 msgid "Name"
 msgstr "Pavadinimas"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Spalva"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -512,11 +524,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Įterpti lentelę"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Eilutės"
 
 msgid "Columns"
 msgstr "Stulpeliai"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Min plotis"
@@ -534,45 +552,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Taikyti:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Langelis"
 
 msgid "Row"
-msgstr ""
+msgstr "Eilutė"
 
 msgid "Column"
-msgstr ""
+msgstr "Stulpelis"
 
 msgid "Table"
 msgstr "Lentelė"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Stulpelio plotis"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Eilutės aukštis"
 
 msgid "Left"
-msgstr ""
+msgstr "Kairėje"
 
 msgid "Center"
-msgstr ""
+msgstr "Centre"
 
 msgid "Right"
 msgstr "Dešinė"
 
 msgid "Top"
-msgstr ""
+msgstr "Viršuje"
 
 msgid "Middle"
-msgstr ""
+msgstr "Viduryje"
 
 msgid "Bottom"
+msgstr "Apačioje"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -581,26 +599,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Laužyti tekstą"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Rėmelis"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Rėmelio plotis"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Rėmelio spalva"
 
 msgid "Clear"
 msgstr "Išvalyti"
+
+msgid "Background Color"
+msgstr "Fono spalva"
 
 msgid "Reset"
 msgstr "Atstatyti"
@@ -717,9 +735,6 @@ msgstr "Užrašas modifikuotas po"
 msgid "Node Modified Before"
 msgstr "Užrašas modifikuotas prieš"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Užrašo turinys"
 
@@ -737,6 +752,9 @@ msgstr "Rodyti iteruotą radimo/pakeitimo langą"
 
 msgid "Replace in Link Targets"
 msgstr "Pakeisti nuorodų paskirtyse"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -777,9 +795,6 @@ msgstr "Atkuri"
 msgid "Question"
 msgstr "Klausimas"
 
-msgid "Info"
-msgstr "Informacija"
-
 msgid "Warning"
 msgstr "Įspėjimas"
 
@@ -791,6 +806,9 @@ msgstr "Dabartinis dokumentas buvo atnaujintas."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Ar nori išsaugoti pakeitimus?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -827,8 +845,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Pridėti"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Pašalinti"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -864,7 +891,7 @@ msgid "Anchor Name (optional)"
 msgstr "Inkaro pavadinimas (nebūtina)"
 
 msgid "Find"
-msgstr ""
+msgstr "Ieškoti"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Nėra jokių inkarų pasirinktame užraše."
@@ -892,7 +919,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Mazgai"
 
 msgid "Node"
 msgstr ""
@@ -1018,9 +1045,6 @@ msgstr "Lentelių skaičius"
 msgid "Number of Anchors"
 msgstr "Inkarų skaičius"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1130,7 +1154,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Užpildas"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1305,9 +1329,6 @@ msgstr "Dokumentas buvo perkrautas po išorinio atnaujinimo į CT* failą."
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Įrankių juosta"
 
 msgid "_File"
 msgstr "Failas"
@@ -1586,7 +1607,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Iškirpti"
 
 msgid "_Copy"
 msgstr ""
@@ -2622,8 +2643,11 @@ msgstr "Tema"
 msgid "Interface"
 msgstr "Sąsaja"
 
+msgid "Toolbar"
+msgstr "Įrankių juosta"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Meniu juosta"
 
 msgid "Context Menus"
 msgstr ""
@@ -2635,7 +2659,7 @@ msgid "Miscellaneous"
 msgstr "Kita"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Laiko juosta"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Šis pakeitimas veiks tik perleidus Morello."
@@ -2652,14 +2676,11 @@ msgstr "Rašybos tikrinimo kalba"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Datos ir laiko formatas"
-
 msgid "Reset to Default"
 msgstr "Atkurti į numatytą"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Datos ir laiko formatas"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2670,7 +2691,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Naudoti reliatyvius kelius failams ir aplankams"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2693,6 +2714,9 @@ msgstr "Naudoti skirtingas vyšnias kiekvienam lygiui"
 
 msgid "No Icon"
 msgstr "Nėra ikonos"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Šriftai"
@@ -2851,12 +2875,18 @@ msgstr "Numatytosios pasirinktys"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2868,6 +2898,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2885,6 +2918,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2920,11 +2956,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Ikonų tema"
 
-msgid "Set Light Theme Icons"
-msgstr "Nustatyti šviesios temos ikoną"
-
 msgid "Set Dark Theme Icons"
 msgstr "Nustatyti tamsios temos ikoną"
+
+msgid "Set Light Theme Icons"
+msgstr "Nustatyti šviesios temos ikoną"
 
 msgid "Set Default Icons"
 msgstr "Nustatyti numatytąsias ikonas"
@@ -2936,12 +2972,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Nėra sparčiojo klavišo"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2958,11 +2988,8 @@ msgstr "Dabartinis susietas veiksmas yra '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Ar norite pakeisti sparčiojo klavišo funkciją?"
 
-msgid "Split Toolbar"
-msgstr "Perskelti įrankių juostą"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Teksto stilius"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2982,8 +3009,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Pridėti"
+msgid "Tab:"
+msgstr "Kortelė:"
 
 msgid "Remove Selected"
 msgstr "Pašalinti pažymėtą"
@@ -2998,7 +3025,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Nuoroda"
 
 msgid "Table Cell"
 msgstr ""
@@ -3007,12 +3034,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Inkaras"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3131,5 +3161,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Pradžia"
+
+msgid "Insert"
+msgstr "Įterpti"
+
+msgid "Paste Text"
+msgstr "Įdėti tekstą"
+
+msgid "Strike"
+msgstr "Perbrauktas"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Viršutinis indeksas"
+
+msgid "Sub"
+msgstr "Apatinis indeksas"
+
+msgid "Heading 1"
+msgstr "Antraštė 1"
+
+msgid "Heading 2"
+msgstr "Antraštė 2"
+
+msgid "Heading 3"
+msgstr "Antraštė 3"
+
+msgid "Heading 4"
+msgstr "Antraštė 4"
+
+msgid "Heading 5"
+msgstr "Antraštė 5"
+
+msgid "Heading 6"
+msgstr "Antraštė 6"
+
+msgid "Highlight"
+msgstr "Paryškinti"
+
+msgid "Clone"
+msgstr "Klonuoti"
+
+msgid "Again"
+msgstr "Dar kartą"
+
+msgid "Code"
+msgstr "Kodas"
+
+msgid "Bullets"
+msgstr "Ženkleliai"
+
+msgid "Numbers"
+msgstr "Numeriai"
+
+msgid "To-Do"
+msgstr "Užduotys"
+
+msgid "Indent"
+msgstr "Didinti įtrauką"
+
+msgid "Outdent"
+msgstr "Mažinti įtrauką"
+
+msgid "Justify"
+msgstr "Lygiuoti"
+
+msgid "Picture"
+msgstr "Paveikslėlis"
+
+msgid "Drawing"
+msgstr "Piešinys"
+
+msgid "Draw"
+msgstr "Piešti"
+
+msgid "Contents"
+msgstr "Turinys"
+
+msgid "Symbol"
+msgstr "Simbolis"
+
+msgid "Emoji"
+msgstr "Jaustukas"
+
+msgid "Timestamp"
+msgstr "Laiko žyma"
+
+msgid "Back"
+msgstr "Atgal"
+
+msgid "Add Node"
+msgstr "Pridėti užrašą"
+
+msgid "Add Subnode"
+msgstr "Pridėti užrašą"
+
+msgid "Duplicate"
+msgstr "Dubliuoti"
+
+msgid "Properties"
+msgstr "Savybės"
+
+msgid "Protect"
+msgstr "Apsaugoti"
+
+msgid "Delete"
+msgstr "Ištrinti"
+
+msgid "Up"
+msgstr "Aukštyn"
+
+msgid "Down"
+msgstr "Žemyn"
+
+msgid "Sort"
+msgstr "Rikiuoti"
+
+msgid "Node Tree"
+msgstr "Mazgų medis"
+
+msgid "Status Bar"
+msgstr "Būsenos juosta"
+
+msgid "Expand All"
+msgstr "Išskleisti viską"
+
+msgid "Collapse All"
+msgstr "Suskleisti viską"
+
+msgid "Full Screen"
+msgstr "Visas ekranas"
+
+msgid "Add Row"
+msgstr "Pridėti eilutę"
+
+msgid "Add Column"
+msgstr "Pridėti stulpelį"
+
+msgid "Remove Link"
+msgstr "Pašalinti nuorodą"
+
+msgid "Read Text"
+msgstr "Skaityti tekstą"
+
+msgid "Save As"
+msgstr "Išsaugoti kaip"
+
+msgid "Open"
+msgstr "Atverti"
+
+msgid "Save"
+msgstr "Išsaugoti"
+
+msgid "Redo"
+msgstr "Grąžinti"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Ieškoti visuose mazguose"
+
+msgid "Normal"
+msgstr "Įprastas"
+
+msgid "The cells that change"
+msgstr "Langeliai, kurie keičiasi"
+
+msgid "Align"
+msgstr "Lygiuoti"
+
+msgid "Wrap"
+msgstr "Laužyti eilutes"
+
+msgid "No Fill"
+msgstr "Be užpildo"
+
+msgid "Keep Shape"
+msgstr "Išlaikyti formą"
+
+msgid "Turn"
+msgstr "Pasukti"
+
+msgid "Flip Across"
+msgstr "Apversti horiz."
+
+msgid "Flip Down"
+msgstr "Apversti vert."
+
+msgid "Crop"
+msgstr "Apkirpti"
+
+msgid "Show Text"
+msgstr "Rodyti tekstą"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Ar tikrai norite atkurti numatytuosius nustatymus?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Perskelti įrankių juostą"

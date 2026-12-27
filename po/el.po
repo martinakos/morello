@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cherrytree-0.37.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-01-11 21:18+0200\n"
 "Last-Translator: delphina <delphina.2009@yahoo.gr>\n"
 "Language-Team: Greek <delphina.2009@yahoo.gr>\n"
@@ -381,6 +381,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -390,8 +393,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Πληροφορία"
+
 msgid "Copy"
-msgstr ""
+msgstr "Αντιγραφή"
 
 msgid "AI Agent"
 msgstr ""
@@ -436,7 +442,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Διατήρηση αναλογιών"
 
 msgid "Width"
 msgstr "Πλάτος"
@@ -448,7 +454,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -504,10 +510,16 @@ msgstr ""
 msgid "Name"
 msgstr "Όνομα"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Χρώμα"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -519,11 +531,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Εισαγωγή πίνακα"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Γραμμές"
 
 msgid "Columns"
 msgstr "Στήλες"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Ελάχιστο πλάτος"
@@ -541,45 +559,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Εφαρμογή σε:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Κελί"
 
 msgid "Row"
-msgstr ""
+msgstr "Γραμμή"
 
 msgid "Column"
-msgstr ""
+msgstr "Στήλη"
 
 msgid "Table"
 msgstr "Πίνακας"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Πλάτος στήλης"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Ύψος γραμμής"
 
 msgid "Left"
-msgstr ""
+msgstr "Αριστερά"
 
 msgid "Center"
-msgstr ""
+msgstr "Κέντρο"
 
 msgid "Right"
 msgstr "Δεξιά"
 
 msgid "Top"
-msgstr ""
+msgstr "Επάνω"
 
 msgid "Middle"
-msgstr ""
+msgstr "Μέση"
 
 msgid "Bottom"
+msgstr "Κάτω"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -588,26 +606,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Αναδίπλωση κειμένου"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Περίγραμμα"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Πάχος περιγράμματος"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Χρώμα περιγράμματος"
 
 msgid "Clear"
 msgstr "Εκκαθάριση"
+
+msgid "Background Color"
+msgstr "Χρώμα φόντου"
 
 msgid "Reset"
 msgstr "Επαναφορά"
@@ -724,9 +742,6 @@ msgstr "Ύστερος τροποποιημένος κόμβος"
 msgid "Node Modified Before"
 msgstr "Πρότερος τροποποιημένος κόμβος"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Περιεχόμενο κόμβου"
 
@@ -744,6 +759,9 @@ msgstr "Παραθύρου επαναλαμβανόμενης αναζήτηση
 
 msgid "Replace in Link Targets"
 msgstr "Αντικατάσταση στους στόχους συνδέσμων"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -784,9 +802,6 @@ msgstr "Αναίρεση"
 msgid "Question"
 msgstr "Ερώτημα"
 
-msgid "Info"
-msgstr "Πληροφορία"
-
 msgid "Warning"
 msgstr "Προειδοποίηση"
 
@@ -798,6 +813,9 @@ msgstr "Το παρόν έγγραφο ενημερώθηκε."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Θέλεις να αποθηκευτούν οι αλλαγές;"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -834,8 +852,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Προσθήκη"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Αφαίρεση"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -871,7 +898,7 @@ msgid "Anchor Name (optional)"
 msgstr "Ονομασία άγκυρας (προαιρετικό)"
 
 msgid "Find"
-msgstr ""
+msgstr "Εύρεση"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Δεν υπάρχουν άγκυρες στον επιλεγμένο κόμβο."
@@ -899,7 +926,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Κόμβοι"
 
 msgid "Node"
 msgstr ""
@@ -1025,9 +1052,6 @@ msgstr "Αριθμός πινάκων"
 msgid "Number of Anchors"
 msgstr "Αριθμός αγκυρών"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1137,7 +1161,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Γέμισμα"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1315,9 +1339,6 @@ msgstr "Το έγγραφο ανανεώθηκε έπειτα από εξωτε�
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Εργαλειοθήκη"
 
 msgid "_File"
 msgstr "Αρχείο"
@@ -1597,7 +1618,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Αποκοπή"
 
 msgid "_Copy"
 msgstr ""
@@ -2635,8 +2656,11 @@ msgstr "Θέμα"
 msgid "Interface"
 msgstr "Διεπαφή"
 
+msgid "Toolbar"
+msgstr "Εργαλειοθήκη"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Γραμμή μενού"
 
 msgid "Context Menus"
 msgstr ""
@@ -2648,7 +2672,7 @@ msgid "Miscellaneous"
 msgstr "Διάφορα"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Χρονολόγιο"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Η αλλαγή αυτή θα έχει ισχύ μόνο μετά την επανεκκίνηση του Morello."
@@ -2665,14 +2689,11 @@ msgstr "Γλώσσα ορθογραφικού ελέγχου"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Μορφοποίηση χρονικής σήμανσης"
-
 msgid "Reset to Default"
 msgstr "Επαναφορά προεπιλογών"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Μορφοποίηση χρονικής σήμανσης"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2683,7 +2704,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Χρησιμοποίησε σχετικές διαδρομές για αρχεία και φακέλους"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2706,6 +2727,9 @@ msgstr "Χρήση διαφορετικών κερασιών ανά επίπεδ
 
 msgid "No Icon"
 msgstr "Καμία εικόνα"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Γραμματοσειρές"
@@ -2864,12 +2888,18 @@ msgstr "Προεπιλογή συστήματος"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2881,6 +2911,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2898,6 +2931,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2933,11 +2969,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Θέμα Εικονοδίου"
 
-msgid "Set Light Theme Icons"
-msgstr "Ορισμός Εικονιδίων Ανοιχτού Θέματος"
-
 msgid "Set Dark Theme Icons"
 msgstr "Ορισμός Εικονιδίων Σκούρου Θέματος"
+
+msgid "Set Light Theme Icons"
+msgstr "Ορισμός Εικονιδίων Ανοιχτού Θέματος"
 
 msgid "Set Default Icons"
 msgstr "Ορισμός Προεπιλεγμένων Εικονιδίων"
@@ -2949,12 +2985,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Καμία συντόμευση πληκτρολογίου"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2971,11 +3001,8 @@ msgstr "Η τρέχουσα συνδεμένη ενέργεια είναι '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Θέλεις να «κλέψεις» την συντόμευση;"
 
-msgid "Split Toolbar"
-msgstr "Χωρισμός Εργαλειοθήκης"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Στυλ κειμένου"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2995,8 +3022,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Προσθήκη"
+msgid "Tab:"
+msgstr "Καρτέλα:"
 
 msgid "Remove Selected"
 msgstr "Αφαίρεση επιλεγμένου"
@@ -3011,7 +3038,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Σύνδεσμος"
 
 msgid "Table Cell"
 msgstr ""
@@ -3020,12 +3047,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Άγκυρα"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3148,5 +3178,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Αρχική"
+
+msgid "Insert"
+msgstr "Εισαγωγή"
+
+msgid "Paste Text"
+msgstr "Επικόλ. κειμένου"
+
+msgid "Strike"
+msgstr "Διαγραφή"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Εκθέτης"
+
+msgid "Sub"
+msgstr "Δείκτης"
+
+msgid "Heading 1"
+msgstr "Επικεφαλίδα 1"
+
+msgid "Heading 2"
+msgstr "Επικεφαλίδα 2"
+
+msgid "Heading 3"
+msgstr "Επικεφαλίδα 3"
+
+msgid "Heading 4"
+msgstr "Επικεφαλίδα 4"
+
+msgid "Heading 5"
+msgstr "Επικεφαλίδα 5"
+
+msgid "Heading 6"
+msgstr "Επικεφαλίδα 6"
+
+msgid "Highlight"
+msgstr "Επισήμανση"
+
+msgid "Clone"
+msgstr "Κλωνοποίηση"
+
+msgid "Again"
+msgstr "Ξανά"
+
+msgid "Code"
+msgstr "Κώδικας"
+
+msgid "Bullets"
+msgstr "Κουκκίδες"
+
+msgid "Numbers"
+msgstr "Αριθμοί"
+
+msgid "To-Do"
+msgstr "Εργασίες"
+
+msgid "Indent"
+msgstr "Αύξηση εσοχής"
+
+msgid "Outdent"
+msgstr "Μείωση εσοχής"
+
+msgid "Justify"
+msgstr "Στοίχιση"
+
+msgid "Picture"
+msgstr "Εικόνα"
+
+msgid "Drawing"
+msgstr "Σχέδιο"
+
+msgid "Draw"
+msgstr "Σχεδίαση"
+
+msgid "Contents"
+msgstr "Περιεχόμενα"
+
+msgid "Symbol"
+msgstr "Σύμβολο"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Χρονοσήμανση"
+
+msgid "Back"
+msgstr "Πίσω"
+
+msgid "Add Node"
+msgstr "Προσθήκη κόμβου"
+
+msgid "Add Subnode"
+msgstr "Νέος υποκόμβος"
+
+msgid "Duplicate"
+msgstr "Αντίγραφο"
+
+msgid "Properties"
+msgstr "Ιδιότητες"
+
+msgid "Protect"
+msgstr "Προστασία"
+
+msgid "Delete"
+msgstr "Διαγραφή"
+
+msgid "Up"
+msgstr "Πάνω"
+
+msgid "Down"
+msgstr "Κάτω"
+
+msgid "Sort"
+msgstr "Ταξινόμηση"
+
+msgid "Node Tree"
+msgstr "Δέντρο κόμβων"
+
+msgid "Status Bar"
+msgstr "Γραμμή κατάστασης"
+
+msgid "Expand All"
+msgstr "Ανάπτυξη όλων"
+
+msgid "Collapse All"
+msgstr "Σύμπτυξη όλων"
+
+msgid "Full Screen"
+msgstr "Πλήρης οθόνη"
+
+msgid "Add Row"
+msgstr "Προσθήκη γραμμής"
+
+msgid "Add Column"
+msgstr "Προσθήκη στήλης"
+
+msgid "Remove Link"
+msgstr "Χωρίς σύνδεσμο"
+
+msgid "Read Text"
+msgstr "Ανάγνωση κειμένου"
+
+msgid "Save As"
+msgstr "Αποθήκευση ως"
+
+msgid "Open"
+msgstr "Άνοιγμα"
+
+msgid "Save"
+msgstr "Αποθήκευση"
+
+msgid "Redo"
+msgstr "Επαναφορά"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Εύρεση σε όλους τους κόμβους"
+
+msgid "Normal"
+msgstr "Κανονικό"
+
+msgid "The cells that change"
+msgstr "Τα κελιά που αλλάζουν"
+
+msgid "Align"
+msgstr "Στοίχιση"
+
+msgid "Wrap"
+msgstr "Αναδίπλωση"
+
+msgid "No Fill"
+msgstr "Χωρίς γέμισμα"
+
+msgid "Keep Shape"
+msgstr "Ίδιο σχήμα"
+
+msgid "Turn"
+msgstr "Περιστροφή"
+
+msgid "Flip Across"
+msgstr "Οριζόντια στροφή"
+
+msgid "Flip Down"
+msgstr "Κάθετη στροφή"
+
+msgid "Crop"
+msgstr "Περικοπή"
+
+msgid "Show Text"
+msgstr "Εμφάνιση κειμένου"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Είσαι σίγουρος/η για την επαναφορά των προεπιλογών;"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Χωρισμός Εργαλειοθήκης"

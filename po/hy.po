@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2026-05-11 00:15+0400\n"
 "Last-Translator: Seda Stamboltsyan <sedastam@yandex.com>\n"
 "Language-Team: Armenian\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Տեղեկանք"
+
 msgid "Copy"
-msgstr ""
+msgstr "Պատճենել"
 
 msgid "AI Agent"
 msgstr ""
@@ -427,7 +433,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Պահպանել համամասնությունը"
 
 msgid "Width"
 msgstr "Լայնք"
@@ -439,7 +445,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -495,10 +501,16 @@ msgstr ""
 msgid "Name"
 msgstr "Անուն"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Գույն"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -510,11 +522,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Դնել աղյուսակ"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Տողեր"
 
 msgid "Columns"
 msgstr "Սյունակներ"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Նվազագույն լայնք"
@@ -532,45 +550,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Կիրառել՝"
 
 msgid "Cell"
-msgstr ""
+msgstr "Վանդակ"
 
 msgid "Row"
-msgstr ""
+msgstr "Տող"
 
 msgid "Column"
-msgstr ""
+msgstr "Սյունակ"
 
 msgid "Table"
 msgstr "Աղյուսակ"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Սյունակի լայնությունը"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Տողի բարձրությունը"
 
 msgid "Left"
-msgstr ""
+msgstr "Ձախ"
 
 msgid "Center"
-msgstr ""
+msgstr "Կենտրոն"
 
 msgid "Right"
 msgstr "Աջ"
 
 msgid "Top"
-msgstr ""
+msgstr "Վերև"
 
 msgid "Middle"
-msgstr ""
+msgstr "Մեջտեղ"
 
 msgid "Bottom"
+msgstr "Ներքև"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -579,26 +597,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Տողադարձել տեքստը"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Եզրագիծ"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Եզրագծի հաստությունը"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Եզրագծի գույնը"
 
 msgid "Clear"
 msgstr "Ջնջել"
+
+msgid "Background Color"
+msgstr "Ֆոնի գույնը"
 
 msgid "Reset"
 msgstr "Վերականգնել"
@@ -715,9 +733,6 @@ msgstr "Ճյուղը փոփոխվել է նշյալ ժամանակից հետո�
 msgid "Node Modified Before"
 msgstr "Ճյուղը փոփոխվել է նախքան"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Ճյուղի պարունակություն"
 
@@ -735,6 +750,9 @@ msgstr "Կրկնել որոնման/փոխարինման երկխոսությո�
 
 msgid "Replace in Link Targets"
 msgstr "Փոխարինել հղումների թիրախներում"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -775,9 +793,6 @@ msgstr "Հետարկել"
 msgid "Question"
 msgstr "Հարց"
 
-msgid "Info"
-msgstr "Տեղեկանք"
-
 msgid "Warning"
 msgstr "Զգուշացում"
 
@@ -789,6 +804,9 @@ msgstr "Փաստաթուղթը թարմացվել է։"
 
 msgid "Do you want to Save the Changes?"
 msgstr "Կամենո՞ւմ եք պահպանել փոփոխությունները"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -825,8 +843,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Ավելացնել"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Հեռացնել"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr "՝ "
@@ -862,7 +889,7 @@ msgid "Anchor Name (optional)"
 msgstr "Խարսխի անուն (ըստ ցանկության)"
 
 msgid "Find"
-msgstr ""
+msgstr "Գտնել"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Ընտրված ճյուղում խարիսխներ չկան։"
@@ -890,7 +917,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Հանգույցներ"
 
 msgid "Node"
 msgstr ""
@@ -1016,9 +1043,6 @@ msgstr "Աղյուսակների քանակը"
 msgid "Number of Anchors"
 msgstr "Խարիսխների քանակը"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1128,7 +1152,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Լցում"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1302,9 +1326,6 @@ msgstr "Փաստաթուղթը բեռնվել է արտաքին թարմացու
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Գործիքագոտի"
 
 msgid "_File"
 msgstr "_Նիշք"
@@ -1583,7 +1604,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Կտրել"
 
 msgid "_Copy"
 msgstr ""
@@ -2611,8 +2632,11 @@ msgstr "Թեմա"
 msgid "Interface"
 msgstr "Միջերես"
 
+msgid "Toolbar"
+msgstr "Գործիքագոտի"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Ընտրացանկի տող"
 
 msgid "Context Menus"
 msgstr ""
@@ -2624,7 +2648,7 @@ msgid "Miscellaneous"
 msgstr "Զանազան"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Պատմություն"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Փոփոխությունը կկատարվի Morello-ի վերագործարկումից հետո։"
@@ -2641,14 +2665,11 @@ msgstr "Ուղղագրության ստուգման լեզուն"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Ամսաթվի կնիքի ձևաչափ"
-
 msgid "Reset to Default"
 msgstr "Վերականգնել սկզբնադիր տարբերակը"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Ամսաթվի կնիքի ձևաչափ"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2659,7 +2680,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Նիշքերի և պանակների համար գործածել հարաբերական ուղիներ"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2682,6 +2703,9 @@ msgstr "Տարբեր բալեր՝ ըստ մակարդակի"
 
 msgid "No Icon"
 msgstr "Պատկերակ պետք չէ"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Տառատեսակներ"
@@ -2840,12 +2864,18 @@ msgstr "Սկզբնադիր տարբերակ"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2857,6 +2887,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2874,6 +2907,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2909,11 +2945,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Պատկերակների թեմա"
 
-msgid "Set Light Theme Icons"
-msgstr "Բաց գույնի պատկերակներ"
-
 msgid "Set Dark Theme Icons"
 msgstr "Մուգ պատկերակներ"
+
+msgid "Set Light Theme Icons"
+msgstr "Բաց գույնի պատկերակներ"
 
 msgid "Set Default Icons"
 msgstr "Սկզբնադիր պատկերակներ"
@@ -2925,12 +2961,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Ստեղնային կարճատ պետք չէ"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2947,11 +2977,8 @@ msgstr "Ներկա գործողությունը  '%s' -ն է։"
 msgid "Do you want to steal the shortcut?"
 msgstr "Կամենո՞ւմ եք «գողանալ» կարճատը։"
 
-msgid "Split Toolbar"
-msgstr "Տրոհել գործիքագոտին"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Տեքստի ոճը"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2971,8 +2998,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Ավելացնել"
+msgid "Tab:"
+msgstr "Ներդիր՝"
 
 msgid "Remove Selected"
 msgstr "Վերացնել ընտրվածը։"
@@ -2987,7 +3014,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Հղում"
 
 msgid "Table Cell"
 msgstr ""
@@ -2996,12 +3023,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Խարիսխ"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3120,5 +3150,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Գլխավոր"
+
+msgid "Insert"
+msgstr "Ներմուծել"
+
+msgid "Paste Text"
+msgstr "Փակցնել տեքստը"
+
+msgid "Strike"
+msgstr "Ջնջագծված"
+
+msgid "Mono"
+msgstr "Մոնո"
+
+msgid "Super"
+msgstr "Վերին ինդեքս"
+
+msgid "Sub"
+msgstr "Ստորին ինդեքս"
+
+msgid "Heading 1"
+msgstr "Վերնագիր 1"
+
+msgid "Heading 2"
+msgstr "Վերնագիր 2"
+
+msgid "Heading 3"
+msgstr "Վերնագիր 3"
+
+msgid "Heading 4"
+msgstr "Վերնագիր 4"
+
+msgid "Heading 5"
+msgstr "Վերնագիր 5"
+
+msgid "Heading 6"
+msgstr "Վերնագիր 6"
+
+msgid "Highlight"
+msgstr "Ընդգծել"
+
+msgid "Clone"
+msgstr "Կլոնավորել"
+
+msgid "Again"
+msgstr "Կրկնել"
+
+msgid "Code"
+msgstr "Կոդ"
+
+msgid "Bullets"
+msgstr "Կետանշաններ"
+
+msgid "Numbers"
+msgstr "Թվեր"
+
+msgid "To-Do"
+msgstr "Առաջադրանքներ"
+
+msgid "Indent"
+msgstr "Մեծ նահանջ"
+
+msgid "Outdent"
+msgstr "Փոքր նահանջ"
+
+msgid "Justify"
+msgstr "Ուղղել տողերը"
+
+msgid "Picture"
+msgstr "Նկար"
+
+msgid "Drawing"
+msgstr "Գծանկար"
+
+msgid "Draw"
+msgstr "Նկարել"
+
+msgid "Contents"
+msgstr "Բովանդակություն"
+
+msgid "Symbol"
+msgstr "Նշան"
+
+msgid "Emoji"
+msgstr "Էմոջի"
+
+msgid "Timestamp"
+msgstr "Ամսաթիվ և ժամ"
+
+msgid "Back"
+msgstr "Հետ"
+
+msgid "Add Node"
+msgstr "Ավելացնել ճյուղ"
+
+msgid "Add Subnode"
+msgstr "Նոր ենթաճյուղ"
+
+msgid "Duplicate"
+msgstr "Կրկնօրինակել"
+
+msgid "Properties"
+msgstr "Հատկություններ"
+
+msgid "Protect"
+msgstr "Պաշտպանել"
+
+msgid "Delete"
+msgstr "Ջնջել"
+
+msgid "Up"
+msgstr "Վերև"
+
+msgid "Down"
+msgstr "Ներքև"
+
+msgid "Sort"
+msgstr "Տեսակավորել"
+
+msgid "Node Tree"
+msgstr "Հանգույցների ծառ"
+
+msgid "Status Bar"
+msgstr "Վիճակի տող"
+
+msgid "Expand All"
+msgstr "Բացել բոլորը"
+
+msgid "Collapse All"
+msgstr "Ծալել բոլորը"
+
+msgid "Full Screen"
+msgstr "Ամբողջ էկրան"
+
+msgid "Add Row"
+msgstr "Ավելացնել տող"
+
+msgid "Add Column"
+msgstr "Ավելացնել սյունակ"
+
+msgid "Remove Link"
+msgstr "Հեռացնել հղումը"
+
+msgid "Read Text"
+msgstr "Կարդալ տեքստը"
+
+msgid "Save As"
+msgstr "Պահպանել որպես"
+
+msgid "Open"
+msgstr "Բացել"
+
+msgid "Save"
+msgstr "Պահպանել"
+
+msgid "Redo"
+msgstr "Վերականգնել"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Փնտրել բոլոր հանգույցներում"
+
+msgid "Normal"
+msgstr "Սովորական"
+
+msgid "The cells that change"
+msgstr "Փոփոխվող վանդակները"
+
+msgid "Align"
+msgstr "Հավասարեցնել"
+
+msgid "Wrap"
+msgstr "Տողադարձ"
+
+msgid "No Fill"
+msgstr "Առանց լցման"
+
+msgid "Keep Shape"
+msgstr "Պահպանել ձևը"
+
+msgid "Turn"
+msgstr "Պտտել"
+
+msgid "Flip Across"
+msgstr "Շրջել հորիզ."
+
+msgid "Flip Down"
+msgstr "Շրջել ուղղահ."
+
+msgid "Crop"
+msgstr "Կտրել"
+
+msgid "Show Text"
+msgstr "Ցույց տալ տեքստը"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Վերականգնե՞լ սկզբնադիր տարբերակը։"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Տրոհել գործիքագոտին"

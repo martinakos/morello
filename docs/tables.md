@@ -25,7 +25,7 @@ If you select something before you insert the table, it goes into the first cell
 
 ## Edit the cells
 
-Click a cell and type. The toolbar, the **Format** and **Insert** menus and the shortcuts work as they do on the page. Undo and redo work too.
+Click a cell and type. The **Home** and **Insert** tabs, the **Format** and **Insert** menus and the shortcuts work as they do on the page. Undo and redo work too.
 
 Lists work inside cells. In a list, `Tab` indents an item and `Shift+Tab` moves it back.
 
@@ -33,7 +33,7 @@ Lists work inside cells. In a list, `Tab` indents an item and `Shift+Tab` moves 
 
 ## Rows and columns
 
-Right-click a cell and use the **Row** and **Column** submenus to add, cut, copy, paste, delete or move them. The same actions are in **Edit > Table**.
+Click a cell and use **Add Row**, **Add Column**, **Row** and **Column** in the **Table** tab to add, cut, copy, paste, delete or move them. The same actions are in the menu that opens when you right-click a cell, and in **Edit > Table**.
 
 ![The menu that opens when you right-click a cell](images/table-menu.png)
 
@@ -47,6 +47,19 @@ Right-click a cell and use the **Row** and **Column** submenus to add, cut, copy
 ## Size, alignment, borders and colours
 
 1. Click the cell you want to change. To change a row or a column, click any cell in it.
+2. Open the **Table** tab.
+3. Set **Apply to** to **Cell**, **Row**, **Column** or **Table**.
+4. Change the values. The table changes at once.
+
+![The Table tab](images/table-tab.png)
+
+The tab shows the values of the cell with the cursor. A width always changes a whole column, and a height a whole row. `Enter` or `Esc` in a number field goes back to the cell.
+
+**Fill** sets the background colour of the cells. **Sort** sorts the rows. **Table** has the commands for the whole table.
+
+### Change several values at once
+
+1. Click a cell.
 2. Right-click and choose **Edit Table Properties**.
 3. In the section you need, set **Apply to** to **Cell**, **Row**, **Column** or **Table**.
 4. Choose the values and press **OK**.
@@ -63,10 +76,6 @@ A section stays as it is while its **Apply to** is **None**, so you can change s
 | Text Reflow | Whether long lines wrap | Cell, row, column, table |
 | Border | Width and colour | Cell, row, column, table |
 | Background | Cell colour | Cell, row, column, table |
-
-For the horizontal alignment of one cell, the toolbar has three buttons:
-
-![The three cell alignment buttons in the toolbar](images/cell-align-buttons.png)
 
 ## Export
 

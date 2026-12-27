@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2022-04-06 16:25+0300\n"
 "Last-Translator: henri k <henrikau@posteo.net>\n"
 "Language-Team: Finnish\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Info"
+
 msgid "Copy"
-msgstr ""
+msgstr "Kopioi"
 
 msgid "AI Agent"
 msgstr ""
@@ -427,7 +433,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Säilytä kuvasuhde"
 
 msgid "Width"
 msgstr "Leveys"
@@ -439,7 +445,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -495,10 +501,16 @@ msgstr ""
 msgid "Name"
 msgstr "Nimi"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Väri"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -510,11 +522,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Lisää taulukko"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Rivit"
 
 msgid "Columns"
 msgstr "Sarakkeet"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Vähimmäisleveys"
@@ -532,45 +550,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Käytä kohteeseen:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Solu"
 
 msgid "Row"
-msgstr ""
+msgstr "Rivi"
 
 msgid "Column"
-msgstr ""
+msgstr "Sarake"
 
 msgid "Table"
 msgstr "Taulukko"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Sarakkeen leveys"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Rivin korkeus"
 
 msgid "Left"
-msgstr ""
+msgstr "Vasen"
 
 msgid "Center"
-msgstr ""
+msgstr "Keskitä"
 
 msgid "Right"
 msgstr "Oikea"
 
 msgid "Top"
-msgstr ""
+msgstr "Ylä"
 
 msgid "Middle"
-msgstr ""
+msgstr "Keski"
 
 msgid "Bottom"
+msgstr "Ala"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -579,26 +597,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Rivitä teksti"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Reuna"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Reunan leveys"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Reunan väri"
 
 msgid "Clear"
 msgstr "Tyhjennä"
+
+msgid "Background Color"
+msgstr "Taustaväri"
 
 msgid "Reset"
 msgstr "Palauta"
@@ -715,9 +733,6 @@ msgstr "Solmu muutettu jälkeen"
 msgid "Node Modified Before"
 msgstr "Solmu muutettu ennen"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Solmun sisältö"
 
@@ -735,6 +750,9 @@ msgstr "Näytä toistuva Etsi/Korvaa -dialogi"
 
 msgid "Replace in Link Targets"
 msgstr "Korvaa linkkikohteissa"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -775,9 +793,6 @@ msgstr "Kumoa"
 msgid "Question"
 msgstr "Kysymys"
 
-msgid "Info"
-msgstr "Info"
-
 msgid "Warning"
 msgstr "Varoitus"
 
@@ -789,6 +804,9 @@ msgstr "Nykyinen asiakirja on päivitetty."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Haluatko tallentaa muutokset?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -825,8 +843,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Lisää"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Poista"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -862,7 +889,7 @@ msgid "Anchor Name (optional)"
 msgstr "Ankkurin nimi (valinnainen)"
 
 msgid "Find"
-msgstr ""
+msgstr "Etsi"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Valitussa solmussa ei ole ankkureita."
@@ -890,7 +917,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Solmut"
 
 msgid "Node"
 msgstr ""
@@ -1016,9 +1043,6 @@ msgstr "Taulukkojen lukumäärä"
 msgid "Number of Anchors"
 msgstr "Ankkurien lukumäärä"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1128,7 +1152,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Täyttö"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1305,9 +1329,6 @@ msgstr ""
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Työkalupalkki"
 
 msgid "_File"
 msgstr "_Tiedosto"
@@ -1586,7 +1607,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Leikkaa"
 
 msgid "_Copy"
 msgstr ""
@@ -2616,8 +2637,11 @@ msgstr "Teema"
 msgid "Interface"
 msgstr "Käyttöliittymä"
 
+msgid "Toolbar"
+msgstr "Työkalupalkki"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Valikkorivi"
 
 msgid "Context Menus"
 msgstr ""
@@ -2629,7 +2653,7 @@ msgid "Miscellaneous"
 msgstr "Sekalaiset"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Aikajana"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr ""
@@ -2647,14 +2671,11 @@ msgstr "Kielentarkastuksen kieli"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Aikaleiman muoto"
-
 msgid "Reset to Default"
 msgstr "Palauta oletus"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Aikaleiman muoto"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2665,7 +2686,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Käytä suhteellisia polkua tiedostoille ja kansioille"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2688,6 +2709,9 @@ msgstr "Käytä erilaisia kirsikoita joka tasolla"
 
 msgid "No Icon"
 msgstr "Ei ikonia"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Kirjasimet"
@@ -2846,12 +2870,18 @@ msgstr "Järjestelmän oletus"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2863,6 +2893,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2880,6 +2913,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2915,11 +2951,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Ikoniteema"
 
-msgid "Set Light Theme Icons"
-msgstr "Aseta vaalean teeman ikonit"
-
 msgid "Set Dark Theme Icons"
 msgstr "Aseta tumman teeman ikonit"
+
+msgid "Set Light Theme Icons"
+msgstr "Aseta vaalean teeman ikonit"
 
 msgid "Set Default Icons"
 msgstr "Aseta oletusikonit"
@@ -2931,12 +2967,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Ei pikanäppäimiä"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2953,11 +2983,8 @@ msgstr "Nykyinen liitetty toiminto on '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Haluatko vaihtaa pikanäppäintä?"
 
-msgid "Split Toolbar"
-msgstr "Jaettu työkalupalkki"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Tekstin tyyli"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2977,8 +3004,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Lisää"
+msgid "Tab:"
+msgstr "Välilehti:"
 
 msgid "Remove Selected"
 msgstr "Poista valitut"
@@ -2993,7 +3020,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Linkki"
 
 msgid "Table Cell"
 msgstr ""
@@ -3002,12 +3029,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Ankkuri"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3126,5 +3156,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Koti"
+
+msgid "Insert"
+msgstr "Lisää"
+
+msgid "Paste Text"
+msgstr "Liitä teksti"
+
+msgid "Strike"
+msgstr "Yliviivaus"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Super"
+msgstr "Yläindeksi"
+
+msgid "Sub"
+msgstr "Alaindeksi"
+
+msgid "Heading 1"
+msgstr "Otsikko 1"
+
+msgid "Heading 2"
+msgstr "Otsikko 2"
+
+msgid "Heading 3"
+msgstr "Otsikko 3"
+
+msgid "Heading 4"
+msgstr "Otsikko 4"
+
+msgid "Heading 5"
+msgstr "Otsikko 5"
+
+msgid "Heading 6"
+msgstr "Otsikko 6"
+
+msgid "Highlight"
+msgstr "Korosta"
+
+msgid "Clone"
+msgstr "Kloonaa"
+
+msgid "Again"
+msgstr "Uudelleen"
+
+msgid "Code"
+msgstr "Koodi"
+
+msgid "Bullets"
+msgstr "Luettelo"
+
+msgid "Numbers"
+msgstr "Numerot"
+
+msgid "To-Do"
+msgstr "Tehtävät"
+
+msgid "Indent"
+msgstr "Sisennä"
+
+msgid "Outdent"
+msgstr "Vähennä sisennystä"
+
+msgid "Justify"
+msgstr "Tasaa"
+
+msgid "Picture"
+msgstr "Kuva"
+
+msgid "Drawing"
+msgstr "Piirros"
+
+msgid "Draw"
+msgstr "Piirrä"
+
+msgid "Contents"
+msgstr "Sisällys"
+
+msgid "Symbol"
+msgstr "Symboli"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Timestamp"
+msgstr "Aikaleima"
+
+msgid "Back"
+msgstr "Takaisin"
+
+msgid "Add Node"
+msgstr "Lisää solmu"
+
+msgid "Add Subnode"
+msgstr "Lisää alasolmu"
+
+msgid "Duplicate"
+msgstr "Monista"
+
+msgid "Properties"
+msgstr "Ominaisuudet"
+
+msgid "Protect"
+msgstr "Suojaa"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "Up"
+msgstr "Ylös"
+
+msgid "Down"
+msgstr "Alas"
+
+msgid "Sort"
+msgstr "Lajittele"
+
+msgid "Node Tree"
+msgstr "Solmupuu"
+
+msgid "Status Bar"
+msgstr "Tilarivi"
+
+msgid "Expand All"
+msgstr "Laajenna kaikki"
+
+msgid "Collapse All"
+msgstr "Supista kaikki"
+
+msgid "Full Screen"
+msgstr "Koko näyttö"
+
+msgid "Add Row"
+msgstr "Lisää rivi"
+
+msgid "Add Column"
+msgstr "Lisää sarake"
+
+msgid "Remove Link"
+msgstr "Poista linkki"
+
+msgid "Read Text"
+msgstr "Lue teksti"
+
+msgid "Save As"
+msgstr "Tallenna nimellä"
+
+msgid "Open"
+msgstr "Avaa"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Redo"
+msgstr "Toista"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Etsi kaikista solmuista"
+
+msgid "Normal"
+msgstr "Normaali"
+
+msgid "The cells that change"
+msgstr "Muuttuvat solut"
+
+msgid "Align"
+msgstr "Tasaa"
+
+msgid "Wrap"
+msgstr "Rivitä"
+
+msgid "No Fill"
+msgstr "Ei täyttöä"
+
+msgid "Keep Shape"
+msgstr "Säilytä muoto"
+
+msgid "Turn"
+msgstr "Käännä"
+
+msgid "Flip Across"
+msgstr "Peilaa vaakaan"
+
+msgid "Flip Down"
+msgstr "Peilaa pystyyn"
+
+msgid "Crop"
+msgstr "Rajaa"
+
+msgid "Show Text"
+msgstr "Näytä teksti"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Haluatko varmasti palauttaa oletuksen?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Jaettu työkalupalkki"

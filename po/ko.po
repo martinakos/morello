@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-12-25 19:08+0900\n"
 "Last-Translator: sean.lee <icarusean@gmail.com>\n"
 "Language-Team: Korean\n"
@@ -373,6 +373,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -382,8 +385,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "정보"
+
 msgid "Copy"
-msgstr ""
+msgstr "복사"
 
 msgid "AI Agent"
 msgstr ""
@@ -426,7 +432,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "가로세로 비율 고정"
 
 msgid "Width"
 msgstr "폭"
@@ -438,7 +444,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -494,10 +500,16 @@ msgstr ""
 msgid "Name"
 msgstr "이름"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "색"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -509,11 +521,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "표 삽입"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "행"
 
 msgid "Columns"
 msgstr "열"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "최소폭"
@@ -531,45 +549,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "적용 대상:"
 
 msgid "Cell"
-msgstr ""
+msgstr "셀"
 
 msgid "Row"
-msgstr ""
+msgstr "행"
 
 msgid "Column"
-msgstr ""
+msgstr "열"
 
 msgid "Table"
 msgstr "표"
 
 msgid "Column Width"
-msgstr ""
+msgstr "열 너비"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "행 높이"
 
 msgid "Left"
-msgstr ""
+msgstr "왼쪽"
 
 msgid "Center"
-msgstr ""
+msgstr "가운데"
 
 msgid "Right"
 msgstr "오른쪽"
 
 msgid "Top"
-msgstr ""
+msgstr "위"
 
 msgid "Middle"
-msgstr ""
+msgstr "가운데"
 
 msgid "Bottom"
+msgstr "아래"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -578,26 +596,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "텍스트 줄 바꿈"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "테두리"
 
 msgid "Border Width"
-msgstr ""
+msgstr "테두리 두께"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "테두리 색"
 
 msgid "Clear"
 msgstr "지우기"
+
+msgid "Background Color"
+msgstr "배경색"
 
 msgid "Reset"
 msgstr "초기화"
@@ -713,9 +731,6 @@ msgstr "수정한 날짜가 더 새로운 노트"
 msgid "Node Modified Before"
 msgstr "수정한 날짜가 그 이전 노트"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "줄 내용"
 
@@ -733,6 +748,9 @@ msgstr "찾기/바꾸기 반복 작업 대화 상자를 표시하기"
 
 msgid "Replace in Link Targets"
 msgstr "링크 대상에서 바꾸기"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -773,9 +791,6 @@ msgstr "취소"
 msgid "Question"
 msgstr "질문"
 
-msgid "Info"
-msgstr "정보"
-
 msgid "Warning"
 msgstr "경고"
 
@@ -787,6 +802,9 @@ msgstr "현재 문서는 변경되어 있습니다."
 
 msgid "Do you want to Save the Changes?"
 msgstr "변경 사항을 저장 하시겠습니까?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -823,8 +841,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "추가"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "제거"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -860,7 +887,7 @@ msgid "Anchor Name (optional)"
 msgstr "앵커 이름 (옵션)"
 
 msgid "Find"
-msgstr ""
+msgstr "찾기"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "선택 노트에 앵커가 없습니다."
@@ -888,7 +915,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "노드"
 
 msgid "Node"
 msgstr ""
@@ -1014,9 +1041,6 @@ msgstr "테이블 수"
 msgid "Number of Anchors"
 msgstr "앵커의 수"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1126,7 +1150,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "채우기"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1299,9 +1323,6 @@ msgstr "CT* 파일이 외부 업데이트된 후 문서를 다시 읽어 왔습�
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "툴바"
 
 msgid "_File"
 msgstr "파일(_F)"
@@ -1580,7 +1601,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "잘라내기"
 
 msgid "_Copy"
 msgstr ""
@@ -2609,8 +2630,11 @@ msgstr "테마"
 msgid "Interface"
 msgstr "인터페이스"
 
+msgid "Toolbar"
+msgstr "툴바"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "메뉴 표시줄"
 
 msgid "Context Menus"
 msgstr ""
@@ -2622,7 +2646,7 @@ msgid "Miscellaneous"
 msgstr "기타 설정"
 
 msgid "Timeline"
-msgstr ""
+msgstr "타임라인"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "변경 사항은 Morello를 재 실행한 후에 적용됩니다."
@@ -2639,14 +2663,11 @@ msgstr "맞춤법 검사 언어"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "날짜 형식"
-
 msgid "Reset to Default"
 msgstr "기본설정으로 초기화"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "날짜 형식"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2657,7 +2678,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "파일 및 폴더에 상대 경로 사용"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2680,6 +2701,9 @@ msgstr "레벨마다 다른 체리 이미지를 사용하기"
 
 msgid "No Icon"
 msgstr "아이콘 없음"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "글꼴"
@@ -2838,12 +2862,18 @@ msgstr "시스템 기본값"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2855,6 +2885,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2872,6 +2905,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2907,11 +2943,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "아이콘 테마"
 
-msgid "Set Light Theme Icons"
-msgstr "밝은 테마 아이콘 설정"
-
 msgid "Set Dark Theme Icons"
 msgstr "어두운 테마 아이콘 설정"
+
+msgid "Set Light Theme Icons"
+msgstr "밝은 테마 아이콘 설정"
 
 msgid "Set Default Icons"
 msgstr "기본 아이콘 설정"
@@ -2923,12 +2959,6 @@ msgid "No Keyboard Shortcut"
 msgstr "바로 가기 없음"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2945,11 +2975,8 @@ msgstr "현재 연관된 작업 '%s'입니다"
 msgid "Do you want to steal the shortcut?"
 msgstr "단축키 할당을 변경 하시겠습니까?"
 
-msgid "Split Toolbar"
-msgstr "툴바를 분할"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "글자 스타일"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2969,8 +2996,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "추가"
+msgid "Tab:"
+msgstr "탭:"
 
 msgid "Remove Selected"
 msgstr "선택 항목 삭제"
@@ -2985,7 +3012,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "링크"
 
 msgid "Table Cell"
 msgstr ""
@@ -2994,12 +3021,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "앵커"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3118,5 +3148,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "홈"
+
+msgid "Insert"
+msgstr "삽입"
+
+msgid "Paste Text"
+msgstr "텍스트 붙여넣기"
+
+msgid "Strike"
+msgstr "취소선"
+
+msgid "Mono"
+msgstr "고정폭"
+
+msgid "Super"
+msgstr "위 첨자"
+
+msgid "Sub"
+msgstr "아래 첨자"
+
+msgid "Heading 1"
+msgstr "제목 1"
+
+msgid "Heading 2"
+msgstr "제목 2"
+
+msgid "Heading 3"
+msgstr "제목 3"
+
+msgid "Heading 4"
+msgstr "제목 4"
+
+msgid "Heading 5"
+msgstr "제목 5"
+
+msgid "Heading 6"
+msgstr "제목 6"
+
+msgid "Highlight"
+msgstr "강조"
+
+msgid "Clone"
+msgstr "서식 복사"
+
+msgid "Again"
+msgstr "다시"
+
+msgid "Code"
+msgstr "코드"
+
+msgid "Bullets"
+msgstr "글머리 기호"
+
+msgid "Numbers"
+msgstr "번호"
+
+msgid "To-Do"
+msgstr "할 일"
+
+msgid "Indent"
+msgstr "들여쓰기"
+
+msgid "Outdent"
+msgstr "내어쓰기"
+
+msgid "Justify"
+msgstr "정렬"
+
+msgid "Picture"
+msgstr "그림"
+
+msgid "Drawing"
+msgstr "드로잉"
+
+msgid "Draw"
+msgstr "그리기"
+
+msgid "Contents"
+msgstr "목차"
+
+msgid "Symbol"
+msgstr "기호"
+
+msgid "Emoji"
+msgstr "이모지"
+
+msgid "Timestamp"
+msgstr "날짜와 시간"
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Add Node"
+msgstr "노트 추가"
+
+msgid "Add Subnode"
+msgstr "하위 노트 추가"
+
+msgid "Duplicate"
+msgstr "복제"
+
+msgid "Properties"
+msgstr "속성"
+
+msgid "Protect"
+msgstr "보호"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Up"
+msgstr "위로"
+
+msgid "Down"
+msgstr "아래로"
+
+msgid "Sort"
+msgstr "정렬"
+
+msgid "Node Tree"
+msgstr "노드 트리"
+
+msgid "Status Bar"
+msgstr "상태 표시줄"
+
+msgid "Expand All"
+msgstr "모두 펼치기"
+
+msgid "Collapse All"
+msgstr "모두 접기"
+
+msgid "Full Screen"
+msgstr "전체 화면"
+
+msgid "Add Row"
+msgstr "행 추가"
+
+msgid "Add Column"
+msgstr "열 추가"
+
+msgid "Remove Link"
+msgstr "링크 제거"
+
+msgid "Read Text"
+msgstr "글자 읽기"
+
+msgid "Save As"
+msgstr "다른 이름으로 저장"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Redo"
+msgstr "다시"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "모든 노드에서 찾기"
+
+msgid "Normal"
+msgstr "보통"
+
+msgid "The cells that change"
+msgstr "바꿀 셀"
+
+msgid "Align"
+msgstr "맞춤"
+
+msgid "Wrap"
+msgstr "줄 바꿈"
+
+msgid "No Fill"
+msgstr "채우기 없음"
+
+msgid "Keep Shape"
+msgstr "비율 유지"
+
+msgid "Turn"
+msgstr "회전"
+
+msgid "Flip Across"
+msgstr "좌우 뒤집기"
+
+msgid "Flip Down"
+msgstr "상하 뒤집기"
+
+msgid "Crop"
+msgstr "자르기"
+
+msgid "Show Text"
+msgstr "글자 보기"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "기본값으로 초기화 하겠습니까?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "툴바를 분할"

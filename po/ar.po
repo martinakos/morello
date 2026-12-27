@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2024-03-02 22:35+0300\n"
 "Last-Translator: mil0d1med <milodi500@gmail.com>\n"
 "Language-Team: Arabic\n"
@@ -373,6 +373,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -382,8 +385,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "معلومات"
+
 msgid "Copy"
-msgstr ""
+msgstr "نسخ"
 
 msgid "AI Agent"
 msgstr ""
@@ -426,7 +432,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "الحفاظ على التناسب"
 
 msgid "Width"
 msgstr "عرض"
@@ -438,7 +444,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -494,10 +500,16 @@ msgstr ""
 msgid "Name"
 msgstr "الاسم"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "اللون"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -509,11 +521,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "إدراج  جذول"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "صفوف"
 
 msgid "Columns"
 msgstr "الأعمدة"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -531,45 +549,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "تطبيق على:"
 
 msgid "Cell"
-msgstr ""
+msgstr "خلية"
 
 msgid "Row"
-msgstr ""
+msgstr "صف"
 
 msgid "Column"
-msgstr ""
+msgstr "عمود"
 
 msgid "Table"
 msgstr "الجدول"
 
 msgid "Column Width"
-msgstr ""
+msgstr "عرض العمود"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "ارتفاع الصف"
 
 msgid "Left"
-msgstr ""
+msgstr "يسار"
 
 msgid "Center"
-msgstr ""
+msgstr "وسط"
 
 msgid "Right"
 msgstr "يمين"
 
 msgid "Top"
-msgstr ""
+msgstr "أعلى"
 
 msgid "Middle"
-msgstr ""
+msgstr "وسط"
 
 msgid "Bottom"
+msgstr "أسفل"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -578,26 +596,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "التفاف النص"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "الحدود"
 
 msgid "Border Width"
-msgstr ""
+msgstr "عرض الحدود"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "لون الحدود"
 
 msgid "Clear"
 msgstr "مسح"
+
+msgid "Background Color"
+msgstr "لون الخلفية"
 
 msgid "Reset"
 msgstr "إعادة تعيين"
@@ -713,9 +731,6 @@ msgstr "تم تعديل الفرع بعد"
 msgid "Node Modified Before"
 msgstr "تم تعديل الفرع قبل"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "محتوى الفرع"
 
@@ -733,6 +748,9 @@ msgstr "إظهار مربع البحث/استبدال الحوار"
 
 msgid "Replace in Link Targets"
 msgstr "الاستبدال في وجهات الروابط"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -773,9 +791,6 @@ msgstr "عودة"
 msgid "Question"
 msgstr "سؤال"
 
-msgid "Info"
-msgstr "معلومات"
-
 msgid "Warning"
 msgstr "تحذير"
 
@@ -787,6 +802,9 @@ msgstr "تم تحديث الملف."
 
 msgid "Do you want to Save the Changes?"
 msgstr "هل تريد حفظ التغييرات؟"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -823,8 +841,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "إزالة"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -860,7 +887,7 @@ msgid "Anchor Name (optional)"
 msgstr "اسم المرساة (اختياري)"
 
 msgid "Find"
-msgstr ""
+msgstr "بحث"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "لا توجد نقاط ارتساء في الفرع المحدد."
@@ -888,7 +915,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "العقد"
 
 msgid "Node"
 msgstr ""
@@ -1014,9 +1041,6 @@ msgstr "عدد الجداول"
 msgid "Number of Anchors"
 msgstr "عدد المراسي"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1126,7 +1150,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "تعبئة"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1297,9 +1321,6 @@ msgstr "تم إعادة تحميل المستند بعد التحديث الخا
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "شريط الأدوات"
 
 msgid "_File"
 msgstr "_ملف"
@@ -1578,7 +1599,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "قص"
 
 msgid "_Copy"
 msgstr ""
@@ -2605,8 +2626,11 @@ msgstr "المظهر"
 msgid "Interface"
 msgstr "واجهة"
 
+msgid "Toolbar"
+msgstr "شريط الأدوات"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "شريط القوائم"
 
 msgid "Context Menus"
 msgstr ""
@@ -2618,7 +2642,7 @@ msgid "Miscellaneous"
 msgstr "متنوع"
 
 msgid "Timeline"
-msgstr ""
+msgstr "الجدول الزمني"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "سيكون لهذا التغيير تأثير فقط بعد إعادة تشغيل البنامج."
@@ -2635,14 +2659,11 @@ msgstr "لغة التدقيق الإملائي"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "تنسيق الطابع الزمني"
-
 msgid "Reset to Default"
 msgstr "إعادة تعيين إلى الوضع الافتراضي"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "تنسيق الطابع الزمني"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2653,7 +2674,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استخدم المسارات النسبية للملفات والمجلدات"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2676,6 +2697,9 @@ msgstr "استخدم أنواع مختلفة من الكرز لكل مستوى"
 
 msgid "No Icon"
 msgstr "بدون أيقونة"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "الخط"
@@ -2834,12 +2858,18 @@ msgstr "النظام الافتراضي"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2851,6 +2881,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2868,6 +2901,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2903,11 +2939,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "مظهر الأيقونات"
 
-msgid "Set Light Theme Icons"
-msgstr "استخدام أيقونات فاتحة اللون"
-
 msgid "Set Dark Theme Icons"
 msgstr "استخدام أيقونات غامقة اللون"
+
+msgid "Set Light Theme Icons"
+msgstr "استخدام أيقونات فاتحة اللون"
 
 msgid "Set Default Icons"
 msgstr "استخدام كأيقونات إفتراضية"
@@ -2919,12 +2955,6 @@ msgid "No Keyboard Shortcut"
 msgstr "بدون إختصارات"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2941,11 +2971,8 @@ msgstr "الإجراء الحالي المقترن هو '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "هل تريد أخد الاختصار؟"
 
-msgid "Split Toolbar"
-msgstr "شريط أدوات الانقسام"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "نمط النص"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2965,8 +2992,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "إضافة"
+msgid "Tab:"
+msgstr "التبويب:"
 
 msgid "Remove Selected"
 msgstr "حدف المحدد"
@@ -2981,7 +3008,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "رابط"
 
 msgid "Table Cell"
 msgstr ""
@@ -2990,12 +3017,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "مرساة"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3109,5 +3139,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Insert"
+msgstr "إدراج"
+
+msgid "Paste Text"
+msgstr "لصق النص"
+
+msgid "Strike"
+msgstr "يتوسطه خط"
+
+msgid "Mono"
+msgstr "أحادي"
+
+msgid "Super"
+msgstr "مرتفع"
+
+msgid "Sub"
+msgstr "منخفض"
+
+msgid "Heading 1"
+msgstr "عنوان 1"
+
+msgid "Heading 2"
+msgstr "عنوان 2"
+
+msgid "Heading 3"
+msgstr "عنوان 3"
+
+msgid "Heading 4"
+msgstr "عنوان 4"
+
+msgid "Heading 5"
+msgstr "عنوان 5"
+
+msgid "Heading 6"
+msgstr "عنوان 6"
+
+msgid "Highlight"
+msgstr "تمييز"
+
+msgid "Clone"
+msgstr "نسخ التنسيق"
+
+msgid "Again"
+msgstr "مرة أخرى"
+
+msgid "Code"
+msgstr "كود"
+
+msgid "Bullets"
+msgstr "تعداد نقطي"
+
+msgid "Numbers"
+msgstr "أرقام"
+
+msgid "To-Do"
+msgstr "المهام"
+
+msgid "Indent"
+msgstr "زيادة المسافة"
+
+msgid "Outdent"
+msgstr "تقليل المسافة"
+
+msgid "Justify"
+msgstr "علل"
+
+msgid "Picture"
+msgstr "صورة"
+
+msgid "Drawing"
+msgstr "رسم"
+
+msgid "Draw"
+msgstr "ارسم"
+
+msgid "Contents"
+msgstr "المحتويات"
+
+msgid "Symbol"
+msgstr "رمز"
+
+msgid "Emoji"
+msgstr "إيموجي"
+
+msgid "Timestamp"
+msgstr "الوقت والتاريخ"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Add Node"
+msgstr "إضافة فرع"
+
+msgid "Add Subnode"
+msgstr "إضافة فرع فرعي"
+
+msgid "Duplicate"
+msgstr "تكرار"
+
+msgid "Properties"
+msgstr "الخصائص"
+
+msgid "Protect"
+msgstr "حماية"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Up"
+msgstr "أعلى"
+
+msgid "Down"
+msgstr "أسفل"
+
+msgid "Sort"
+msgstr "ترتيب"
+
+msgid "Node Tree"
+msgstr "شجرة العقد"
+
+msgid "Status Bar"
+msgstr "شريط الحالة"
+
+msgid "Expand All"
+msgstr "توسيع الكل"
+
+msgid "Collapse All"
+msgstr "طي الكل"
+
+msgid "Full Screen"
+msgstr "ملء الشاشة"
+
+msgid "Add Row"
+msgstr "أضف صف"
+
+msgid "Add Column"
+msgstr "إضافة عمود"
+
+msgid "Remove Link"
+msgstr "إزالة الرابط"
+
+msgid "Read Text"
+msgstr "قراءة النص"
+
+msgid "Save As"
+msgstr "حفظ بصيغة"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Save"
+msgstr "حفط"
+
+msgid "Redo"
+msgstr "عودة للأمام"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "البحث في كل العقد"
+
+msgid "Normal"
+msgstr "عادي"
+
+msgid "The cells that change"
+msgstr "الخلايا التي تتغير"
+
+msgid "Align"
+msgstr "محاذاة"
+
+msgid "Wrap"
+msgstr "التفاف"
+
+msgid "No Fill"
+msgstr "بدون تعبئة"
+
+msgid "Keep Shape"
+msgstr "الحفاظ على الشكل"
+
+msgid "Turn"
+msgstr "تدوير"
+
+msgid "Flip Across"
+msgstr "قلب أفقي"
+
+msgid "Flip Down"
+msgstr "قلب عمودي"
+
+msgid "Crop"
+msgstr "اقتصاص"
+
+msgid "Show Text"
+msgstr "إظهار النص"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "هل أنت متأكد من رغبتك في العودة إلى الوضع الإفتراضي؟"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "شريط أدوات الانقسام"

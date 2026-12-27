@@ -641,8 +641,8 @@ void CtToolStrip::_build_picture_page()
         connect(pButton, &QToolButton::clicked, this, [this, pButton, fTurn]() { _act_on_object(pButton, [this, &fTurn]() { if (_pPicture) fTurn(); }); });
         pGroup->add_button(pButton);
     };
-    f_turn("strip_picture_left", "strip_turn_left", _("Left"), _("Rotate Left"), [pActions]() { pActions->image_turn(false/*clockwise*/); });
-    f_turn("strip_picture_right", "strip_turn_right", _("Right"), _("Rotate Right"), [pActions]() { pActions->image_turn(true/*clockwise*/); });
+    f_turn("strip_picture_left", "strip_turn_left", _("Rotate Left"), _("Rotate Left"), [pActions]() { pActions->image_turn(false/*clockwise*/); });
+    f_turn("strip_picture_right", "strip_turn_right", _("Rotate Right"), _("Rotate Right"), [pActions]() { pActions->image_turn(true/*clockwise*/); });
     f_turn("strip_picture_across", "strip_flip_across", _("Flip Across"), _("Flip Horizontally"), [pActions]() { pActions->image_flip(true/*horizontal*/); });
     f_turn("strip_picture_down", "strip_flip_down", _("Flip Down"), _("Flip Vertically"), [pActions]() { pActions->image_flip(false/*horizontal*/); });
     f_turn("strip_picture_crop", "strip_crop", _("Crop"), _("In order to crop the image, select the area with the mouse before clicking OK"), [pActions]() { pActions->image_edit(); });

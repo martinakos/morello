@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-12-20 19:43+0000\n"
 "Last-Translator: Giuseppe Penone <giuspen@gmail.com>\n"
 "Language-Team: Ukrainian <kovtunos@yandex.ru>\n"
@@ -377,6 +377,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -386,8 +389,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Інформація"
+
 msgid "Copy"
-msgstr ""
+msgstr "Копіювати"
 
 msgid "AI Agent"
 msgstr ""
@@ -431,7 +437,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Зберігати пропорції"
 
 msgid "Width"
 msgstr "Ширина"
@@ -443,7 +449,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -499,10 +505,16 @@ msgstr ""
 msgid "Name"
 msgstr "Назва"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Колір"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -514,11 +526,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Вставити таблицю"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Рядки"
 
 msgid "Columns"
 msgstr "Стовпці"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Мінімальна ширина"
@@ -536,45 +554,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Застосувати до:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Комірка"
 
 msgid "Row"
-msgstr ""
+msgstr "Рядок"
 
 msgid "Column"
-msgstr ""
+msgstr "Стовпець"
 
 msgid "Table"
 msgstr "Таблиця"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Ширина стовпця"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Висота рядка"
 
 msgid "Left"
-msgstr ""
+msgstr "Ліворуч"
 
 msgid "Center"
-msgstr ""
+msgstr "По центру"
 
 msgid "Right"
 msgstr "Вправо"
 
 msgid "Top"
-msgstr ""
+msgstr "Угорі"
 
 msgid "Middle"
-msgstr ""
+msgstr "Посередині"
 
 msgid "Bottom"
+msgstr "Унизу"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -583,26 +601,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Переносити текст"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Межа"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Товщина межі"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Колір межі"
 
 msgid "Clear"
 msgstr "Очистити"
+
+msgid "Background Color"
+msgstr "Колір тла"
 
 msgid "Reset"
 msgstr "Обнулити"
@@ -719,9 +737,6 @@ msgstr "Гілка змінена після"
 msgid "Node Modified Before"
 msgstr "Гілка змінена перед"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Зміст гілки"
 
@@ -739,6 +754,9 @@ msgstr "Показати діалог останніх замін"
 
 msgid "Replace in Link Targets"
 msgstr "Замінити в цілях посилань"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -779,9 +797,6 @@ msgstr "Відмінити"
 msgid "Question"
 msgstr "Питання"
 
-msgid "Info"
-msgstr "Інформація"
-
 msgid "Warning"
 msgstr "Попередження"
 
@@ -793,6 +808,9 @@ msgstr "Поточний документ було оновлено."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Ви хочете зберегти зміни?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -829,8 +847,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Додати"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Видалити"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -866,7 +893,7 @@ msgid "Anchor Name (optional)"
 msgstr "Назва якоря (по бажанню)"
 
 msgid "Find"
-msgstr ""
+msgstr "Знайти"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "В виділеній гілці немає якорів."
@@ -894,7 +921,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Вузли"
 
 msgid "Node"
 msgstr ""
@@ -1020,9 +1047,6 @@ msgstr "Кількість таблиць"
 msgid "Number of Anchors"
 msgstr "Кількість якорів"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1132,7 +1156,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Заливка"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1305,9 +1329,6 @@ msgstr "Документ було перезавантажено після он
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Панель інструментів"
 
 msgid "_File"
 msgstr "Файл"
@@ -1586,7 +1607,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Вирізати"
 
 msgid "_Copy"
 msgstr ""
@@ -2616,8 +2637,11 @@ msgstr "Тема"
 msgid "Interface"
 msgstr "Інтерфейс"
 
+msgid "Toolbar"
+msgstr "Панель інструментів"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Рядок меню"
 
 msgid "Context Menus"
 msgstr ""
@@ -2629,7 +2653,7 @@ msgid "Miscellaneous"
 msgstr "Різне"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Історія"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Зміни набудуть чинності після перезапускання Morello."
@@ -2646,14 +2670,11 @@ msgstr "Мова перевірки орфографії"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Формат дати"
-
 msgid "Reset to Default"
 msgstr "Скинути налаштування"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Формат дати"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2664,7 +2685,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Використовувати відносні шляхи до файлів та каталогів"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2687,6 +2708,9 @@ msgstr "Різні вишні на кожному рівні"
 
 msgid "No Icon"
 msgstr "Без іконки"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Шрифти"
@@ -2845,12 +2869,18 @@ msgstr "Скинути налаштування"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2862,6 +2892,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2879,6 +2912,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2914,11 +2950,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Тема Іконок"
 
-msgid "Set Light Theme Icons"
-msgstr "Світла тема іконок"
-
 msgid "Set Dark Theme Icons"
 msgstr "Темна тема іконок"
+
+msgid "Set Light Theme Icons"
+msgstr "Світла тема іконок"
 
 msgid "Set Default Icons"
 msgstr "Іконки по-замовчуванню"
@@ -2930,12 +2966,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Немає клавіші"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2952,11 +2982,8 @@ msgstr "Поточна дія '%s'"
 msgid "Do you want to steal the shortcut?"
 msgstr "Ви хочете перепризначити клавішу?"
 
-msgid "Split Toolbar"
-msgstr "Розділити панель інструментів"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Стиль тексту"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2976,8 +3003,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Додати"
+msgid "Tab:"
+msgstr "Вкладка:"
 
 msgid "Remove Selected"
 msgstr "Видалити виділене"
@@ -2992,7 +3019,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Посилання"
 
 msgid "Table Cell"
 msgstr ""
@@ -3001,12 +3028,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Якір"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3124,5 +3154,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Головна"
+
+msgid "Insert"
+msgstr "Вставити"
+
+msgid "Paste Text"
+msgstr "Вставити текст"
+
+msgid "Strike"
+msgstr "Закреслений"
+
+msgid "Mono"
+msgstr "Моно"
+
+msgid "Super"
+msgstr "Верхній індекс"
+
+msgid "Sub"
+msgstr "Нижній індекс"
+
+msgid "Heading 1"
+msgstr "Заголовок 1"
+
+msgid "Heading 2"
+msgstr "Заголовок 2"
+
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+msgid "Heading 4"
+msgstr "Заголовок 4"
+
+msgid "Heading 5"
+msgstr "Заголовок 5"
+
+msgid "Heading 6"
+msgstr "Заголовок 6"
+
+msgid "Highlight"
+msgstr "Виділити"
+
+msgid "Clone"
+msgstr "Клонувати"
+
+msgid "Again"
+msgstr "Повторити"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Bullets"
+msgstr "Маркери"
+
+msgid "Numbers"
+msgstr "Номери"
+
+msgid "To-Do"
+msgstr "Завдання"
+
+msgid "Indent"
+msgstr "Збільшити відступ"
+
+msgid "Outdent"
+msgstr "Зменшити відступ"
+
+msgid "Justify"
+msgstr "Вирівнювання"
+
+msgid "Picture"
+msgstr "Зображення"
+
+msgid "Drawing"
+msgstr "Малюнок"
+
+msgid "Draw"
+msgstr "Малювати"
+
+msgid "Contents"
+msgstr "Зміст"
+
+msgid "Symbol"
+msgstr "Символ"
+
+msgid "Emoji"
+msgstr "Емодзі"
+
+msgid "Timestamp"
+msgstr "Дата й час"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Add Node"
+msgstr "Додати гілку"
+
+msgid "Add Subnode"
+msgstr "Нова підгілка"
+
+msgid "Duplicate"
+msgstr "Дублювати"
+
+msgid "Properties"
+msgstr "Властивості"
+
+msgid "Protect"
+msgstr "Захистити"
+
+msgid "Delete"
+msgstr "Вилучити"
+
+msgid "Up"
+msgstr "Вгору"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Sort"
+msgstr "Сортувати"
+
+msgid "Node Tree"
+msgstr "Дерево вузлів"
+
+msgid "Status Bar"
+msgstr "Рядок стану"
+
+msgid "Expand All"
+msgstr "Розгорнути все"
+
+msgid "Collapse All"
+msgstr "Згорнути все"
+
+msgid "Full Screen"
+msgstr "Повний екран"
+
+msgid "Add Row"
+msgstr "Додати рядок"
+
+msgid "Add Column"
+msgstr "Додати стовпець"
+
+msgid "Remove Link"
+msgstr "Без посилання"
+
+msgid "Read Text"
+msgstr "Прочитати текст"
+
+msgid "Save As"
+msgstr "Зберегти як"
+
+msgid "Open"
+msgstr "Відкрити"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Redo"
+msgstr "Повернути"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Шукати в усіх вузлах"
+
+msgid "Normal"
+msgstr "Звичайний"
+
+msgid "The cells that change"
+msgstr "Комірки, які зміняться"
+
+msgid "Align"
+msgstr "Вирівняти"
+
+msgid "Wrap"
+msgstr "Перенесення"
+
+msgid "No Fill"
+msgstr "Без заливки"
+
+msgid "Keep Shape"
+msgstr "Зберігати форму"
+
+msgid "Turn"
+msgstr "Повернути"
+
+msgid "Flip Across"
+msgstr "Віддзерк. гориз."
+
+msgid "Flip Down"
+msgstr "Віддзерк. верт."
+
+msgid "Crop"
+msgstr "Обрізати"
+
+msgid "Show Text"
+msgstr "Показати текст"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Ви впевнені, що хочете скинути налаштування?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Розділити панель інструментів"

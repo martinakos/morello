@@ -36,7 +36,7 @@ You can also start it yourself:
 |:--|:--|
 | Images that have not been read yet | **Tools > OCR All Images** |
 | All images again | **Tools > Re-OCR All Images** |
-| One image | Right-click it and choose **OCR This Image** |
+| One image | Right-click it and choose **OCR This Image**, or press **Read Text** in the **Picture** tab |
 
 ## Check the result
 

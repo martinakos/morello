@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-05-14 18:58+0300\n"
 "Last-Translator: Iliya Nikolaev <iliya.nikolaev@gmail.com>\n"
 "Language-Team: Bulgarian <iliya.nikolaev@gmail.com>\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Информация"
+
 msgid "Copy"
-msgstr ""
+msgstr "Копиране"
 
 msgid "AI Agent"
 msgstr ""
@@ -428,7 +434,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Запазване на пропорциите"
 
 msgid "Width"
 msgstr "Ширина"
@@ -440,7 +446,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -496,10 +502,16 @@ msgstr ""
 msgid "Name"
 msgstr "Име"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Цвят"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -511,11 +523,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Вмъкване на таблица"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Редове"
 
 msgid "Columns"
 msgstr "Колони"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr "Минимална ширина"
@@ -533,45 +551,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Прилагане към:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Клетка"
 
 msgid "Row"
-msgstr ""
+msgstr "Ред"
 
 msgid "Column"
-msgstr ""
+msgstr "Колона"
 
 msgid "Table"
 msgstr "Изрежи таблица"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Ширина на колоната"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Височина на реда"
 
 msgid "Left"
-msgstr ""
+msgstr "Ляво"
 
 msgid "Center"
-msgstr ""
+msgstr "Център"
 
 msgid "Right"
 msgstr "Дясно"
 
 msgid "Top"
-msgstr ""
+msgstr "Горе"
 
 msgid "Middle"
-msgstr ""
+msgstr "По средата"
 
 msgid "Bottom"
+msgstr "Долу"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -580,26 +598,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Пренасяне на текста"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Рамка"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Дебелина на рамката"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Цвят на рамката"
 
 msgid "Clear"
 msgstr "Изчисти"
+
+msgid "Background Color"
+msgstr "Цвят на фона"
 
 msgid "Reset"
 msgstr "Начално състояние"
@@ -716,9 +734,6 @@ msgstr "Клонът е променен след"
 msgid "Node Modified Before"
 msgstr "Клонът е променен преди"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Съдържание на клона"
 
@@ -736,6 +751,9 @@ msgstr "Покажи диалога на последна замяна"
 
 msgid "Replace in Link Targets"
 msgstr "Замяна в целите на връзките"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -776,9 +794,6 @@ msgstr "Отмяна"
 msgid "Question"
 msgstr "Въпрос"
 
-msgid "Info"
-msgstr "Информация"
-
 msgid "Warning"
 msgstr "Предупреждение"
 
@@ -790,6 +805,9 @@ msgstr "Текущият документ е бил обновен."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Искате ли да запазите промените си?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -826,8 +844,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Добави"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Премахни"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -863,7 +890,7 @@ msgid "Anchor Name (optional)"
 msgstr "Име на котвата (по желание)"
 
 msgid "Find"
-msgstr ""
+msgstr "Търсене"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Избраният клон няма котви."
@@ -891,7 +918,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Възли"
 
 msgid "Node"
 msgstr ""
@@ -1017,9 +1044,6 @@ msgstr "Брой таблици"
 msgid "Number of Anchors"
 msgstr "Брой котви"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1129,7 +1153,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Запълване"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1306,9 +1330,6 @@ msgstr "Документът е презареден след обновяван
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Панел с инструменти"
 
 msgid "_File"
 msgstr "Файл"
@@ -1587,7 +1608,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Изрязване"
 
 msgid "_Copy"
 msgstr ""
@@ -2615,8 +2636,11 @@ msgstr "Тема"
 msgid "Interface"
 msgstr "Интерфейс"
 
+msgid "Toolbar"
+msgstr "Панел с инструменти"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Лента с менюта"
 
 msgid "Context Menus"
 msgstr ""
@@ -2628,7 +2652,7 @@ msgid "Miscellaneous"
 msgstr "Разни"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Хронология"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Промените ще влязат в сила след рестартиране на Morello."
@@ -2645,14 +2669,11 @@ msgstr "Език за проверка на правописа"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Формат на датата"
-
 msgid "Reset to Default"
 msgstr "Нулиране по подразбиране"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Формат на датата"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2663,7 +2684,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Използвай относителен път за файлове и папки"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2686,6 +2707,9 @@ msgstr "Използвайте различни череши за всяко н�
 
 msgid "No Icon"
 msgstr "Без икона"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Шрифтове"
@@ -2844,12 +2868,18 @@ msgstr "Връщане на настройките на системата по 
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2861,6 +2891,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2878,6 +2911,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2913,11 +2949,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Тема на иконите"
 
-msgid "Set Light Theme Icons"
-msgstr "Икони в светла тема"
-
 msgid "Set Dark Theme Icons"
 msgstr "Икони в тъмна тема"
+
+msgid "Set Light Theme Icons"
+msgstr "Икони в светла тема"
 
 msgid "Set Default Icons"
 msgstr "Настрой икони по подразбиране"
@@ -2929,12 +2965,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Без клавишна комбинация"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2951,11 +2981,8 @@ msgstr "Текущо асоциирано действие е '%s '"
 msgid "Do you want to steal the shortcut?"
 msgstr "Искате ли да откраднете тази клавишна комбинация?"
 
-msgid "Split Toolbar"
-msgstr "Панел с инструменти"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Стил на текста"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2975,8 +3002,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Добави"
+msgid "Tab:"
+msgstr "Раздел:"
 
 msgid "Remove Selected"
 msgstr "Изтриване на селекцията"
@@ -2991,7 +3018,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Връзка"
 
 msgid "Table Cell"
 msgstr ""
@@ -3000,12 +3027,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Котва"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3127,6 +3157,207 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Начало"
+
+msgid "Insert"
+msgstr "Вмъкване"
+
+msgid "Paste Text"
+msgstr "Поставяне на текст"
+
+msgid "Strike"
+msgstr "Зачертан"
+
+msgid "Mono"
+msgstr "Моно"
+
+msgid "Super"
+msgstr "Горен индекс"
+
+msgid "Sub"
+msgstr "Долен индекс"
+
+msgid "Heading 1"
+msgstr "Заглавие 1"
+
+msgid "Heading 2"
+msgstr "Заглавие 2"
+
+msgid "Heading 3"
+msgstr "Заглавие 3"
+
+msgid "Heading 4"
+msgstr "Заглавие 4"
+
+msgid "Heading 5"
+msgstr "Заглавие 5"
+
+msgid "Heading 6"
+msgstr "Заглавие 6"
+
+msgid "Highlight"
+msgstr "Открояване"
+
+msgid "Clone"
+msgstr "Клониране"
+
+msgid "Again"
+msgstr "Отново"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Bullets"
+msgstr "Водачи"
+
+msgid "Numbers"
+msgstr "Номера"
+
+msgid "To-Do"
+msgstr "Задачи"
+
+msgid "Indent"
+msgstr "По-голям отстъп"
+
+msgid "Outdent"
+msgstr "По-малък отстъп"
+
+msgid "Justify"
+msgstr "Подравняване"
+
+msgid "Picture"
+msgstr "Картина"
+
+msgid "Drawing"
+msgstr "Рисунка"
+
+msgid "Draw"
+msgstr "Рисуване"
+
+msgid "Contents"
+msgstr "Съдържание"
+
+msgid "Symbol"
+msgstr "Символ"
+
+msgid "Emoji"
+msgstr "Емоджи"
+
+msgid "Timestamp"
+msgstr "Дата и час"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Add Node"
+msgstr "Добави клон"
+
+msgid "Add Subnode"
+msgstr "Добави подвъзел"
+
+msgid "Duplicate"
+msgstr "Дублиране"
+
+msgid "Properties"
+msgstr "Свойства"
+
+msgid "Protect"
+msgstr "Защита"
+
+msgid "Delete"
+msgstr "Изтриване"
+
+msgid "Up"
+msgstr "Нагоре"
+
+msgid "Down"
+msgstr "Надолу"
+
+msgid "Sort"
+msgstr "Сортиране"
+
+msgid "Node Tree"
+msgstr "Дърво с възли"
+
+msgid "Status Bar"
+msgstr "Лента за състояние"
+
+msgid "Expand All"
+msgstr "Разгъни всички"
+
+msgid "Collapse All"
+msgstr "Свий всички"
+
+msgid "Full Screen"
+msgstr "Цял екран"
+
+msgid "Add Row"
+msgstr "Добави ред"
+
+msgid "Add Column"
+msgstr "Добави колона"
+
+msgid "Remove Link"
+msgstr "Махни връзката"
+
+msgid "Read Text"
+msgstr "Прочети текста"
+
+msgid "Save As"
+msgstr "Запис като"
+
+msgid "Open"
+msgstr "Отваряне"
+
+msgid "Save"
+msgstr "Запис"
+
+msgid "Redo"
+msgstr "Върни"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Търсене във всички възли"
+
+msgid "Normal"
+msgstr "Нормален"
+
+msgid "The cells that change"
+msgstr "Клетките, които се променят"
+
+msgid "Align"
+msgstr "Подравняване"
+
+msgid "Wrap"
+msgstr "Пренасяне"
+
+msgid "No Fill"
+msgstr "Без запълване"
+
+msgid "Keep Shape"
+msgstr "Запази формата"
+
+msgid "Turn"
+msgstr "Завъртане"
+
+msgid "Flip Across"
+msgstr "Обърни хориз."
+
+msgid "Flip Down"
+msgstr "Обърни верт."
+
+msgid "Crop"
+msgstr "Изрязване"
+
+msgid "Show Text"
+msgstr "Покажи текста"
+
 msgid "Are you sure to Reset to Default?"
 msgstr ""
 "Сигурен ли сте че искате да върнете в начално състояние по подразбиране?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Панел с инструменти"

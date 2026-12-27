@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CherryTree\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-02-09 21:45+0500\n"
 "Last-Translator: Viktor Polyanskiy <camilot55@ya.ru>\n"
 "Language-Team: Kazakh<camilot55@yandex.ru>\n"
@@ -397,6 +397,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -406,8 +409,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "Ақпарат"
+
 msgid "Copy"
-msgstr ""
+msgstr "Көшіру"
 
 msgid "AI Agent"
 msgstr ""
@@ -451,7 +457,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "Пропорцияны сақтау"
 
 msgid "Width"
 msgstr "Ен"
@@ -463,7 +469,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -519,10 +525,16 @@ msgstr ""
 msgid "Name"
 msgstr "Атауы"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "Түс"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -534,11 +546,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "Кесте үстемелену"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "Жолдар саны:"
 
 msgid "Columns"
 msgstr "Сан бағана:"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -556,45 +574,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "Қолдану:"
 
 msgid "Cell"
-msgstr ""
+msgstr "Ұяшық"
 
 msgid "Row"
-msgstr ""
+msgstr "Жол"
 
 msgid "Column"
-msgstr ""
+msgstr "Баған"
 
 msgid "Table"
 msgstr "Кесте"
 
 msgid "Column Width"
-msgstr ""
+msgstr "Баған ені"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "Жол биіктігі"
 
 msgid "Left"
-msgstr ""
+msgstr "Сол жақ"
 
 msgid "Center"
-msgstr ""
+msgstr "Ортасы"
 
 msgid "Right"
 msgstr "Оң жақта"
 
 msgid "Top"
-msgstr ""
+msgstr "Үсті"
 
 msgid "Middle"
-msgstr ""
+msgstr "Ортасы"
 
 msgid "Bottom"
+msgstr "Асты"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -603,26 +621,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "Мәтінді тасымалдау"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "Жиек"
 
 msgid "Border Width"
-msgstr ""
+msgstr "Жиек қалыңдығы"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "Жиек түсі"
 
 msgid "Clear"
 msgstr "Тазалау"
+
+msgid "Background Color"
+msgstr "Фон түсі"
 
 msgid "Reset"
 msgstr "Қалпына келтіру"
@@ -746,9 +764,6 @@ msgstr "Кейiн өзгертiлген"
 msgid "Node Modified Before"
 msgstr "Дейiн өзгертiлген"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "Түйін мазмұны"
 
@@ -766,6 +781,9 @@ msgstr "\"Тура келу ....\" диалогктiк терезенiң көр�
 
 msgid "Replace in Link Targets"
 msgstr "Сілтеме нысандарында ауыстыру"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -809,9 +827,6 @@ msgstr "Болдырмау"
 msgid "Question"
 msgstr "Сұрақ"
 
-msgid "Info"
-msgstr "Ақпарат"
-
 msgid "Warning"
 msgstr "Ескерту"
 
@@ -823,6 +838,9 @@ msgstr "CherryTree құжатты өзгертiлген болды."
 
 msgid "Do you want to Save the Changes?"
 msgstr "Құжатта өзгерiстi сақталады ма?"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -859,8 +877,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "Жиi пайдаланылатын пәрмендер қосылу"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "Тазалану"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -896,7 +923,7 @@ msgid "Anchor Name (optional)"
 msgstr " Сiлтемеге зәкiр қосылу (опциялы)"
 
 msgid "Find"
-msgstr ""
+msgstr "Табу"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "Бұл тарал зәкiр жоқ"
@@ -934,7 +961,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "Түйіндер"
 
 msgid "Node"
 msgstr ""
@@ -1060,9 +1087,6 @@ msgstr "Кестелер"
 msgid "Number of Anchors"
 msgstr "Зәкiрлер"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1172,7 +1196,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "Толтыру"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1347,9 +1371,6 @@ msgstr "Құжат басқа бағдарлама жаңартқаннан ке
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "Құрал-саймандар панелi"
 
 msgid "_File"
 msgstr "Файл"
@@ -1730,7 +1751,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "Қиып алу"
 
 msgid "_Copy"
 msgstr ""
@@ -3256,8 +3277,11 @@ msgstr "Тақырып"
 msgid "Interface"
 msgstr "Интерфейс"
 
+msgid "Toolbar"
+msgstr "Құрал-саймандар панелi"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "Мәзір жолағы"
 
 msgid "Context Menus"
 msgstr ""
@@ -3269,7 +3293,7 @@ msgid "Miscellaneous"
 msgstr "Әр түрлi"
 
 msgid "Timeline"
-msgstr ""
+msgstr "Уақыт шкаласы"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "Morello қайта іске қосылғаннан кейін өзгерістер күшіне енеді."
@@ -3286,14 +3310,11 @@ msgstr "Сөздiк:"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "Күнiнiң пiшiмi"
-
 msgid "Reset to Default"
 msgstr "Үндемеу бойыншаға мағына"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "Күнiнiң пiшiмi"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -3304,7 +3325,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Файлдарға салыстырмалы жолдарды пайдалансын және мұқабаларға"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -3327,6 +3348,9 @@ msgstr "Әр деңгей үшiн әр түрлiсi шиелер"
 
 msgid "No Icon"
 msgstr "Белгiшесiз"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "Қарiптер"
@@ -3485,12 +3509,18 @@ msgstr "Үндемеу бойыншаға"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -3502,6 +3532,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -3519,6 +3552,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -3554,11 +3590,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "Тақырыбы"
 
-msgid "Set Light Theme Icons"
-msgstr "Жарық белгішелері"
-
 msgid "Set Dark Theme Icons"
 msgstr "Қара белгішелер"
+
+msgid "Set Light Theme Icons"
+msgstr "Жарық белгішелері"
 
 msgid "Set Default Icons"
 msgstr "Әдетті белгішелер"
@@ -3570,12 +3606,6 @@ msgid "No Keyboard Shortcut"
 msgstr "Берiлген емес"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -3594,11 +3624,8 @@ msgstr "Осы тiркесiм <b>' %s '</b> iс-әрекеттi орындайд
 msgid "Do you want to steal the shortcut?"
 msgstr "Пернелер комбинациясын қайта анықтайды ма?"
 
-msgid "Split Toolbar"
-msgstr "Бөлгiш"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "Мәтін стилі"
 
 msgid "New Submenu..."
 msgstr ""
@@ -3618,8 +3645,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "Жиi пайдаланылатын пәрмендер қосылу"
+msgid "Tab:"
+msgstr "Қойынды:"
 
 msgid "Remove Selected"
 msgstr "Жиi пайдаланылатын пәрмендер алыстап кету"
@@ -3634,7 +3661,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "Сілтеме"
 
 msgid "Table Cell"
 msgstr ""
@@ -3643,12 +3670,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "Зәкір"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3776,5 +3806,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "Басты"
+
+msgid "Insert"
+msgstr "Қыстырма"
+
+msgid "Paste Text"
+msgstr "Мәтінді кірістіру"
+
+msgid "Strike"
+msgstr "Сызылған"
+
+msgid "Mono"
+msgstr "Моно"
+
+msgid "Super"
+msgstr "Үстіңгі индекс"
+
+msgid "Sub"
+msgstr "Астыңғы индекс"
+
+msgid "Heading 1"
+msgstr "Тақырып 1"
+
+msgid "Heading 2"
+msgstr "Тақырып 2"
+
+msgid "Heading 3"
+msgstr "Тақырып 3"
+
+msgid "Heading 4"
+msgstr "Тақырып 4"
+
+msgid "Heading 5"
+msgstr "Тақырып 5"
+
+msgid "Heading 6"
+msgstr "Тақырып 6"
+
+msgid "Highlight"
+msgstr "Бөлектеу"
+
+msgid "Clone"
+msgstr "Клондау"
+
+msgid "Again"
+msgstr "Қайталау"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Bullets"
+msgstr "Маркерлер"
+
+msgid "Numbers"
+msgstr "Нөмірлер"
+
+msgid "To-Do"
+msgstr "Тапсырмалар"
+
+msgid "Indent"
+msgstr "Шегіністі арттыру"
+
+msgid "Outdent"
+msgstr "Шегіністі азайту"
+
+msgid "Justify"
+msgstr "Тегiстелу"
+
+msgid "Picture"
+msgstr "Сурет"
+
+msgid "Drawing"
+msgstr "Сызба"
+
+msgid "Draw"
+msgstr "Сызу"
+
+msgid "Contents"
+msgstr "Мазмұны"
+
+msgid "Symbol"
+msgstr "Таңба"
+
+msgid "Emoji"
+msgstr "Эмодзи"
+
+msgid "Timestamp"
+msgstr "Күні мен уақыты"
+
+msgid "Back"
+msgstr "Артқа"
+
+msgid "Add Node"
+msgstr "Жаңа бұтақ"
+
+msgid "Add Subnode"
+msgstr "Жаңа еншiлес бұтақ"
+
+msgid "Duplicate"
+msgstr "Қосарлау"
+
+msgid "Properties"
+msgstr "Қасиеттері"
+
+msgid "Protect"
+msgstr "Қорғау"
+
+msgid "Delete"
+msgstr "Өшіру"
+
+msgid "Up"
+msgstr "Жоғары"
+
+msgid "Down"
+msgstr "Төмен"
+
+msgid "Sort"
+msgstr "Сұрыптау"
+
+msgid "Node Tree"
+msgstr "Түйіндер ағашы"
+
+msgid "Status Bar"
+msgstr "Күй жолағы"
+
+msgid "Expand All"
+msgstr "Барлығын жаю"
+
+msgid "Collapse All"
+msgstr "Барлығын жию"
+
+msgid "Full Screen"
+msgstr "Толық экран"
+
+msgid "Add Row"
+msgstr "Жол қосылу"
+
+msgid "Add Column"
+msgstr "Бағана қосылу"
+
+msgid "Remove Link"
+msgstr "Сілтемесіз"
+
+msgid "Read Text"
+msgstr "Мәтінді оқу"
+
+msgid "Save As"
+msgstr "Басқаша сақтау"
+
+msgid "Open"
+msgstr "Ашу"
+
+msgid "Save"
+msgstr "Сақталу"
+
+msgid "Redo"
+msgstr "Қайтару"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "Барлық түйіндерден табу"
+
+msgid "Normal"
+msgstr "Қалыпты"
+
+msgid "The cells that change"
+msgstr "Өзгеретін ұяшықтар"
+
+msgid "Align"
+msgstr "Туралау"
+
+msgid "Wrap"
+msgstr "Тасымалдау"
+
+msgid "No Fill"
+msgstr "Толтырусыз"
+
+msgid "Keep Shape"
+msgstr "Пішінін сақтау"
+
+msgid "Turn"
+msgstr "Бұру"
+
+msgid "Flip Across"
+msgstr "Көлденең аудару"
+
+msgid "Flip Down"
+msgstr "Тігінен аудару"
+
+msgid "Crop"
+msgstr "Қию"
+
+msgid "Show Text"
+msgstr "Мәтінді көрсету"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "Үндемеу бойыншаға мағына қалпына келедi ме?"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "Бөлгiш"

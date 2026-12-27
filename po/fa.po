@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:32+0100\n"
+"POT-Creation-Date: 2026-12-27 02:12+0100\n"
 "PO-Revision-Date: 2025-05-14 11:02+0330\n"
 "Last-Translator: giuspen <giuspen@gmail.com>\n"
 "Language-Team: Persian <translation-team-fa@lists.sourceforge.net>\n"
@@ -374,6 +374,9 @@ msgstr ""
 msgid "Based on %1, a fork of %2"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
 msgid "Authors"
 msgstr ""
 
@@ -383,8 +386,11 @@ msgstr ""
 msgid "License"
 msgstr ""
 
+msgid "Info"
+msgstr "اطلاعات"
+
 msgid "Copy"
-msgstr ""
+msgstr "رونوشت"
 
 msgid "AI Agent"
 msgstr ""
@@ -427,7 +433,7 @@ msgid "Percentage"
 msgstr ""
 
 msgid "Lock aspect ratio"
-msgstr ""
+msgstr "حفظ تناسب"
 
 msgid "Width"
 msgstr "عرض"
@@ -439,7 +445,7 @@ msgid "Show OCR Text"
 msgstr ""
 
 msgid "OCR"
-msgstr ""
+msgstr "OCR"
 
 msgid "Scanning..."
 msgstr ""
@@ -495,10 +501,16 @@ msgstr ""
 msgid "Name"
 msgstr "نام"
 
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
+msgid "Color"
+msgstr "رنگ"
+
 msgid "Opacity"
+msgstr ""
+
+msgid "Appearance"
 msgstr ""
 
 msgid "Corner Radius"
@@ -510,11 +522,17 @@ msgstr ""
 msgid "Insert Table"
 msgstr "درج جدول"
 
+msgid "Table Size"
+msgstr ""
+
 msgid "Rows"
 msgstr "ردیف ها"
 
 msgid "Columns"
 msgstr "ستون ها"
+
+msgid "Column Properties"
+msgstr ""
 
 msgid "Min Width"
 msgstr ""
@@ -532,45 +550,45 @@ msgid "None"
 msgstr ""
 
 msgid "Apply to:"
-msgstr ""
+msgstr "اعمال به:"
 
 msgid "Cell"
-msgstr ""
+msgstr "سلول"
 
 msgid "Row"
-msgstr ""
+msgstr "سطر"
 
 msgid "Column"
-msgstr ""
+msgstr "ستون"
 
 msgid "Table"
 msgstr "جدول"
 
 msgid "Column Width"
-msgstr ""
+msgstr "پهنای ستون"
 
 msgid "Row Height"
-msgstr ""
-
-msgid "Text Alignment"
-msgstr ""
+msgstr "ارتفاع سطر"
 
 msgid "Left"
-msgstr ""
+msgstr "چپ"
 
 msgid "Center"
-msgstr ""
+msgstr "وسط"
 
 msgid "Right"
 msgstr "راست"
 
 msgid "Top"
-msgstr ""
+msgstr "بالا"
 
 msgid "Middle"
-msgstr ""
+msgstr "میانه"
 
 msgid "Bottom"
+msgstr "پایین"
+
+msgid "Text Alignment"
 msgstr ""
 
 msgid "Horizontal:"
@@ -579,26 +597,26 @@ msgstr ""
 msgid "Vertical:"
 msgstr ""
 
+msgid "Wrap text"
+msgstr "شکستن متن"
+
 msgid "Text Reflow"
 msgstr ""
 
-msgid "Wrap text"
-msgstr ""
-
 msgid "Border"
-msgstr ""
+msgstr "حاشیه"
 
 msgid "Border Width"
-msgstr ""
+msgstr "ضخامت حاشیه"
 
 msgid "Border Color"
-msgstr ""
-
-msgid "Background"
-msgstr ""
+msgstr "رنگ حاشیه"
 
 msgid "Clear"
 msgstr "پاک کردن"
+
+msgid "Background Color"
+msgstr "رنگ پس‌زمینه"
 
 msgid "Reset"
 msgstr "بازنشانی"
@@ -714,9 +732,6 @@ msgstr "گره تغییر یافته بعد از"
 msgid "Node Modified Before"
 msgstr "گره تغییر یافته قبل از"
 
-msgid "Search in"
-msgstr ""
-
 msgid "Node Content"
 msgstr "محتوا گره"
 
@@ -734,6 +749,9 @@ msgstr "نمایش جستجو/یافتن های تکرارشده"
 
 msgid "Replace in Link Targets"
 msgstr "جایگزینی در هدف های پیوند"
+
+msgid "Replace options"
+msgstr ""
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -774,9 +792,6 @@ msgstr "لغو عملی"
 msgid "Question"
 msgstr "سوال"
 
-msgid "Info"
-msgstr "اطلاعات"
-
 msgid "Warning"
 msgstr "هشدار"
 
@@ -788,6 +803,9 @@ msgstr "سندی فعلی به روز رسانی شد."
 
 msgid "Do you want to Save the Changes?"
 msgstr "آیا مایل به ذخیره تغییرات هستید؟"
+
+msgid "Discard"
+msgstr ""
 
 #, c-format
 msgid "Enter Password for '%s'"
@@ -824,8 +842,17 @@ msgstr ""
 msgid "Insert an Emoji"
 msgstr ""
 
+msgid "Add"
+msgstr "اضافه"
+
+msgid "Remove User Colour from Palette"
+msgstr ""
+
 msgid "Remove"
 msgstr "حذف"
+
+msgid "Select"
+msgstr ""
 
 msgid ": "
 msgstr ": "
@@ -861,7 +888,7 @@ msgid "Anchor Name (optional)"
 msgstr "نام لنگر (اختیاری)"
 
 msgid "Find"
-msgstr ""
+msgstr "یافتن"
 
 msgid "There are No Anchors in the Selected Node."
 msgstr "هیچ لنگر در گره انتخاب شده وجود ندارد."
@@ -889,7 +916,7 @@ msgid "Tag"
 msgstr ""
 
 msgid "Nodes"
-msgstr ""
+msgstr "گره‌ها"
 
 msgid "Node"
 msgstr ""
@@ -1015,9 +1042,6 @@ msgstr "تعداد جداول"
 msgid "Number of Anchors"
 msgstr "تعداد لنگر ها"
 
-msgid "Select"
-msgstr ""
-
 msgid "Pencil"
 msgstr ""
 
@@ -1127,7 +1151,7 @@ msgid "Fill shapes"
 msgstr ""
 
 msgid "Fill"
-msgstr ""
+msgstr "پرکردن"
 
 msgid "Delete Drawing Canvas"
 msgstr ""
@@ -1299,9 +1323,6 @@ msgstr "بارگذاری مجدد سند بعد از به روز رسانی فا
 #, c-format
 msgid "Move to '%s'"
 msgstr ""
-
-msgid "Toolbar"
-msgstr "نوار ابزار"
 
 msgid "_File"
 msgstr "فایل"
@@ -1580,7 +1601,7 @@ msgid "Cu_t"
 msgstr ""
 
 msgid "Cut"
-msgstr ""
+msgstr "بریدن"
 
 msgid "_Copy"
 msgstr ""
@@ -2607,8 +2628,11 @@ msgstr "تم"
 msgid "Interface"
 msgstr "رابط"
 
+msgid "Toolbar"
+msgstr "نوار ابزار"
+
 msgid "Menu Bar"
-msgstr ""
+msgstr "نوار منو"
 
 msgid "Context Menus"
 msgstr ""
@@ -2620,7 +2644,7 @@ msgid "Miscellaneous"
 msgstr "متفرقه"
 
 msgid "Timeline"
-msgstr ""
+msgstr "خط زمان"
 
 msgid "This Change will have Effect Only After Restarting Morello."
 msgstr "این تغییر فقط بعد از اجرا مجدد 'درخت گیلاس' اعمال می گردد."
@@ -2637,14 +2661,11 @@ msgstr "زبان بررسی املا"
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
-msgid "Timestamp Format"
-msgstr "قالب مهر زمانی"
-
 msgid "Reset to Default"
 msgstr "بازنشانی به حالت پیشفرض"
 
-msgid "Files and Links"
-msgstr ""
+msgid "Timestamp Format"
+msgstr "قالب مهر زمانی"
 
 msgid "Embedded File Size Limit"
 msgstr ""
@@ -2655,7 +2676,7 @@ msgstr ""
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استفاده از مسیر های مشابه برای فایل ها و پوشه ها"
 
-msgid "Auto Replacement"
+msgid "Text Editor"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2678,6 +2699,9 @@ msgstr "استفاده از گیلاس های مختلف به ازای هر سط
 
 msgid "No Icon"
 msgstr "بدون نماد"
+
+msgid "Pick a Font"
+msgstr ""
 
 msgid "Fonts"
 msgstr "قلم ها"
@@ -2836,12 +2860,18 @@ msgstr "پیشفرض سیستم"
 msgid "Enable Timeline"
 msgstr ""
 
+msgid "Retention"
+msgstr ""
+
 msgid "Retention (days of use)"
 msgstr ""
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
+msgstr ""
+
+msgid "Replay"
 msgstr ""
 
 msgid "Replay cycles"
@@ -2853,6 +2883,9 @@ msgid ""
 msgstr ""
 
 msgid "Highlight Color"
+msgstr ""
+
+msgid "Display"
 msgstr ""
 
 msgid "Show Node Icons"
@@ -2870,6 +2903,9 @@ msgid "Clear Timeline"
 msgstr ""
 
 msgid "Are you sure to clear the timeline?"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Scalable Tags"
@@ -2905,11 +2941,11 @@ msgstr ""
 msgid "Icon Theme"
 msgstr "تم نماد"
 
-msgid "Set Light Theme Icons"
-msgstr "تنظیم تم روشن برای نمادها"
-
 msgid "Set Dark Theme Icons"
 msgstr "تنظیم تم تیره برای نمادها"
+
+msgid "Set Light Theme Icons"
+msgstr "تنظیم تم روشن برای نمادها"
 
 msgid "Set Default Icons"
 msgstr "تنظیم نمادهای پیشفرض"
@@ -2921,12 +2957,6 @@ msgid "No Keyboard Shortcut"
 msgstr "بدون کلید میانبر"
 
 msgid "Press the Keys"
-msgstr ""
-
-msgid "Command"
-msgstr ""
-
-msgid "Shortcut"
 msgstr ""
 
 msgid "Change Selected"
@@ -2943,11 +2973,8 @@ msgstr "اقدام مرتیط فعلی '%s' است"
 msgid "Do you want to steal the shortcut?"
 msgstr "آیا میخواهید این میانبر را تصاحب کنید؟"
 
-msgid "Split Toolbar"
-msgstr "تقسیم نوار ابزار"
-
-msgid "Open a Document"
-msgstr ""
+msgid "Style of the Text"
+msgstr "سبک متن"
 
 msgid "New Submenu..."
 msgstr ""
@@ -2967,8 +2994,8 @@ msgstr ""
 msgid "The name of the node cannot have a comma or braces."
 msgstr ""
 
-msgid "Add"
-msgstr "اضافه"
+msgid "Tab:"
+msgstr "زبانه:"
 
 msgid "Remove Selected"
 msgstr "حذف انتخاب شده"
@@ -2983,7 +3010,7 @@ msgid "Menu:"
 msgstr ""
 
 msgid "Link"
-msgstr ""
+msgstr "پیوند"
 
 msgid "Table Cell"
 msgstr ""
@@ -2992,12 +3019,15 @@ msgid "Image"
 msgstr ""
 
 msgid "LaTeX"
-msgstr ""
+msgstr "LaTeX"
 
 msgid "Anchor"
-msgstr ""
+msgstr "لنگر"
 
 msgid "Embedded File"
+msgstr ""
+
+msgid "Context Menu:"
 msgstr ""
 
 msgid "Protected"
@@ -3117,5 +3147,206 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
+msgid "Home"
+msgstr "خانه"
+
+msgid "Insert"
+msgstr "درج"
+
+msgid "Paste Text"
+msgstr "چسباندن متن"
+
+msgid "Strike"
+msgstr "خط‌خورده"
+
+msgid "Mono"
+msgstr "تک‌فاصله"
+
+msgid "Super"
+msgstr "بالانویس"
+
+msgid "Sub"
+msgstr "زیرنویس"
+
+msgid "Heading 1"
+msgstr "سرنویس 1"
+
+msgid "Heading 2"
+msgstr "سرنویس 2"
+
+msgid "Heading 3"
+msgstr "سرنویس 3"
+
+msgid "Heading 4"
+msgstr "سرنویس 4"
+
+msgid "Heading 5"
+msgstr "سرنویس 5"
+
+msgid "Heading 6"
+msgstr "سرنویس 6"
+
+msgid "Highlight"
+msgstr "برجسته‌سازی"
+
+msgid "Clone"
+msgstr "کپی قالب"
+
+msgid "Again"
+msgstr "دوباره"
+
+msgid "Code"
+msgstr "کد"
+
+msgid "Bullets"
+msgstr "نشانه‌ها"
+
+msgid "Numbers"
+msgstr "شماره‌ها"
+
+msgid "To-Do"
+msgstr "کارها"
+
+msgid "Indent"
+msgstr "افزایش تورفتگی"
+
+msgid "Outdent"
+msgstr "کاهش تورفتگی"
+
+msgid "Justify"
+msgstr "تراز کردن"
+
+msgid "Picture"
+msgstr "تصویر"
+
+msgid "Drawing"
+msgstr "نقاشی"
+
+msgid "Draw"
+msgstr "بکشید"
+
+msgid "Contents"
+msgstr "فهرست"
+
+msgid "Symbol"
+msgstr "نماد"
+
+msgid "Emoji"
+msgstr "ایموجی"
+
+msgid "Timestamp"
+msgstr "تاریخ و زمان"
+
+msgid "Back"
+msgstr "بازگشت"
+
+msgid "Add Node"
+msgstr "اضافه کردن گره"
+
+msgid "Add Subnode"
+msgstr "اضافه کردن زیر گره"
+
+msgid "Duplicate"
+msgstr "تکثیر"
+
+msgid "Properties"
+msgstr "ویژگی‌ها"
+
+msgid "Protect"
+msgstr "محافظت"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Up"
+msgstr "بالا"
+
+msgid "Down"
+msgstr "پایین"
+
+msgid "Sort"
+msgstr "مرتب‌سازی"
+
+msgid "Node Tree"
+msgstr "درخت گره‌ها"
+
+msgid "Status Bar"
+msgstr "نوار وضعیت"
+
+msgid "Expand All"
+msgstr "باز کردن همه"
+
+msgid "Collapse All"
+msgstr "بستن همه"
+
+msgid "Full Screen"
+msgstr "تمام‌صفحه"
+
+msgid "Add Row"
+msgstr "اضافه کردن ردیف"
+
+msgid "Add Column"
+msgstr "اضافه کردن ستون"
+
+msgid "Remove Link"
+msgstr "حذف پیوند"
+
+msgid "Read Text"
+msgstr "خواندن متن"
+
+msgid "Save As"
+msgstr "ذخیره به عنوان"
+
+msgid "Open"
+msgstr "باز کردن"
+
+msgid "Save"
+msgstr "دخیره"
+
+msgid "Redo"
+msgstr "انجام مجدد عملیات"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "Find in all nodes"
+msgstr "جستجو در همهٔ گره‌ها"
+
+msgid "Normal"
+msgstr "عادی"
+
+msgid "The cells that change"
+msgstr "سلول‌هایی که تغییر می‌کنند"
+
+msgid "Align"
+msgstr "تراز"
+
+msgid "Wrap"
+msgstr "شکستن خط"
+
+msgid "No Fill"
+msgstr "بدون پرشدگی"
+
+msgid "Keep Shape"
+msgstr "حفظ شکل"
+
+msgid "Turn"
+msgstr "چرخش"
+
+msgid "Flip Across"
+msgstr "وارونهٔ افقی"
+
+msgid "Flip Down"
+msgstr "وارونهٔ عمودی"
+
+msgid "Crop"
+msgstr "برش"
+
+msgid "Show Text"
+msgstr "نمایش متن"
+
 msgid "Are you sure to Reset to Default?"
 msgstr "آیا از بازگرداندن به حالت پیش فرض اطمینان دارید؟"
+
+#~ msgid "Split Toolbar"
+#~ msgstr "تقسیم نوار ابزار"

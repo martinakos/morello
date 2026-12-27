@@ -40,7 +40,6 @@
 #include <QScrollBar>
 #include <QStyleOption>
 #include <QTimerEvent>
-#include <QToolBar>
 #include <QToolButton>
 #include <QVariantAnimation>
 #include <algorithm>
@@ -432,11 +431,6 @@ int CtStyle::pixelMetric(const PixelMetric metric, const QStyleOption* pOption, 
         case PM_MenuBarItemSpacing:           return 0;
         case PM_MenuBarHMargin:               return 4;
         case PM_MenuBarVMargin:               return 0;
-        case PM_ToolBarItemSpacing:
-        case PM_ToolBarFrameWidth:            return 0;
-        case PM_ToolBarItemMargin:            return 2;
-        case PM_ToolBarSeparatorExtent:       return 9;
-        case PM_ToolBarExtensionExtent:       return 20;
         case PM_TabBarTabShiftVertical:
         case PM_TabBarTabShiftHorizontal:
         case PM_TabBarBaseOverlap:            return 0;
@@ -673,8 +667,30 @@ QRect CtStyle::subControlRect(const ComplexControl control, const QStyleOptionCo
 
 // ---- drawing
 
+namespace {
+
+// The row of a list: dark icons can be seen on the light colour of a selection, and not on the accent.
+// Lists with colours of their own, such as the tree of the nodes, keep them
+bool with_light_selection(const QStyleOption* pOption, const QWidget* pWidget, QStyleOptionViewItem& row)
+{
+    const auto pItem = qstyleoption_cast<const QStyleOptionViewItem*>(pOption);
+    if (not pItem or not (pItem->state & QStyle::State_Selected) or not qobject_cast<const QAbstractItemView*>(pWidget)) return false;
+    const CtStyleColours& colours = CtStyleColours::get(pItem->palette);
+    if (pItem->palette.color(QPalette::Highlight) != colours.accent) return false;
+    row = *pItem;
+    row.palette.setColor(QPalette::Highlight, colours.selection);
+    row.palette.setColor(QPalette::HighlightedText, colours.text);
+    return true;
+}
+
+} // namespace
+
 void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* pOption, QPainter* pPainter, const QWidget* pWidget) const
 {
+    if (QStyleOptionViewItem row; (PE_PanelItemViewItem == element or PE_PanelItemViewRow == element or PE_IndicatorBranch == element) and with_light_selection(pOption, pWidget, row)) {
+        drawPrimitive(element, &row, pPainter, pWidget);
+        return;
+    }
     const QRect& rect = pOption->rect;
     const QPalette& palette = pOption->palette;
     switch (element) {
@@ -782,12 +798,6 @@ void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* 
                            palette.color(isSelected ? QPalette::HighlightedText : QPalette::Text), 4.5);
             }
             return;
-        case PE_IndicatorToolBarSeparator: {
-            const bool isHorizontal = pOption->state & State_Horizontal;
-            if (isHorizontal) pPainter->fillRect(QRect{rect.center().x(), rect.y(), 1, rect.height()}, line_colour(pOption));
-            else pPainter->fillRect(QRect{rect.x(), rect.center().y(), rect.width(), 1}, line_colour(pOption));
-            return;
-        }
         default: break;
     }
     QProxyStyle::drawPrimitive(element, pOption, pPainter, pWidget);
@@ -837,6 +847,10 @@ void CtStyle::_draw_menu_item(const QStyleOption* pOption, QPainter* pPainter, c
 
 void CtStyle::drawControl(const ControlElement element, const QStyleOption* pOption, QPainter* pPainter, const QWidget* pWidget) const
 {
+    if (QStyleOptionViewItem row; CE_ItemViewItem == element and with_light_selection(pOption, pWidget, row)) {
+        QProxyStyle::drawControl(element, &row, pPainter, pWidget);
+        return;
+    }
     const QRect& rect = pOption->rect;
     const QPalette& palette = pOption->palette;
     switch (element) {
@@ -909,10 +923,6 @@ void CtStyle::drawControl(const ControlElement element, const QStyleOption* pOpt
         }
         case CE_Splitter:
             pPainter->fillRect(rect, palette.color(QPalette::Window));
-            return;
-        case CE_ToolBar:
-            pPainter->fillRect(rect, palette.color(QPalette::Window));
-            pPainter->fillRect(QRect{rect.x(), rect.bottom(), rect.width(), 1}, palette.color(QPalette::Mid));
             return;
         case CE_ProgressBarGroove:
             draw_box(pPainter, rect, mix(palette.color(QPalette::Window), palette.color(QPalette::WindowText), 0.08), border_colour(pOption), 3.);
@@ -1071,15 +1081,6 @@ QIcon CtStyle::standardIcon(const StandardPixmap standardIcon, const QStyleOptio
         case SP_MessageBoxWarning:
         case SP_MessageBoxCritical:
         case SP_MessageBoxQuestion:  return QIcon{message_picture(standardIcon, QApplication::palette().color(QPalette::WindowText))};
-        case SP_ToolBarHorizontalExtensionButton: {
-            QPixmap pixmap{32, 32};
-            pixmap.setDevicePixelRatio(2);
-            pixmap.fill(Qt::transparent);
-            QPainter painter{&pixmap};
-            draw_arrow(&painter, QRect{0, 0, 16, 16}, Qt::DownArrow, QApplication::palette().color(QPalette::ButtonText));
-            painter.end();
-            return QIcon{pixmap};
-        }
         default: return QProxyStyle::standardIcon(standardIcon, pOption, pWidget);
     }
 }
