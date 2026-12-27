@@ -2072,8 +2072,8 @@ msgstr ""
 "\n"
 "Изменить свойства таблицы"
 
-msgid "Export _Text as CSV..."
-msgstr "Экспортировать _текст в CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Экспортировать данные в файл CSV..."
 
 msgid "Export Table as CSV File"
 msgstr ""

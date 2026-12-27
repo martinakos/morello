@@ -1820,8 +1820,8 @@ msgstr "표 속성을 편집...(_E)"
 msgid "Edit the Table Properties"
 msgstr "표 속성 수정"
 
-msgid "Export _Text as CSV..."
-msgstr "텍스트를 CSV로 내보내기(_T)..."
+msgid "Export _to CSV File..."
+msgstr "CSV 파일로 내보내기(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "표를 CSV 파일로 내보내기"

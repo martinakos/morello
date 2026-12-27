@@ -1830,8 +1830,8 @@ msgstr "Upraviť vlastnosti tabuľky..."
 msgid "Edit the Table Properties"
 msgstr "Upraviť vlastnosti tabuľky"
 
-msgid "Export _Text as CSV..."
-msgstr "Exportovať _text ako CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exportovať do CSV súboru..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportovať tabuľku ako CSV súbor"

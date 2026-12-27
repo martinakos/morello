@@ -2068,8 +2068,8 @@ msgstr ""
 "\n"
 "Kesteniń qasıetin ózgertý"
 
-msgid "Export _Text as CSV..."
-msgstr "_Mátindi CSV retinde eksporttaý..."
+msgid "Export _to CSV File..."
+msgstr "CSV faılyna _eksporttaý..."
 
 msgid "Export Table as CSV File"
 msgstr ""

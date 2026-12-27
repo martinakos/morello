@@ -1821,8 +1821,8 @@ msgstr "_அட்டவணை பண்புகளைத் திருத்
 msgid "Edit the Table Properties"
 msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
 
-msgid "Export _Text as CSV..."
-msgstr "உரையை CSV ஆக ஏற்றுமதி செய்..."
+msgid "Export _to CSV File..."
+msgstr "CSV கோப்பிற்கு ஏற்றுமதி செய்..."
 
 msgid "Export Table as CSV File"
 msgstr "அட்டவணையை CSV கோப்பாக ஏற்றுமதி செய்"

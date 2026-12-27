@@ -2066,8 +2066,8 @@ msgstr ""
 "\n"
 "Кестенiң қасиетiн өзгерту"
 
-msgid "Export _Text as CSV..."
-msgstr "_Мәтінді CSV ретінде экспорттау..."
+msgid "Export _to CSV File..."
+msgstr "CSV файлына _экспорттау..."
 
 msgid "Export Table as CSV File"
 msgstr ""

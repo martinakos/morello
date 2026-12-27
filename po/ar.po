@@ -1818,8 +1818,8 @@ msgstr "_تعديل خصائص الجدول..."
 msgid "Edit the Table Properties"
 msgstr "تعديل خصائص الجدول"
 
-msgid "Export _Text as CSV..."
-msgstr "تصدير النص بصيغة CSV..."
+msgid "Export _to CSV File..."
+msgstr "التصدير إلى ملف CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "تصدير الجدول بصيغة CSV"

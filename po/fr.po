@@ -1859,8 +1859,8 @@ msgstr "Édit_er les Propriétés du tableau..."
 msgid "Edit the Table Properties"
 msgstr "Éditer les Propriétés du tableau"
 
-msgid "Export _Text as CSV..."
-msgstr "Exporter le _texte en CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exporter vers un Fichier CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Exporter le tableau en fichier CVS"

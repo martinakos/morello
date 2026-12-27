@@ -1820,8 +1820,8 @@ msgstr "ویرایش مشخصات جدول..."
 msgid "Edit the Table Properties"
 msgstr "ویرایش مشخصات جدول"
 
-msgid "Export _Text as CSV..."
-msgstr "خروجی متن به صورت CSV..."
+msgid "Export _to CSV File..."
+msgstr "خروجی به فایل CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "خروجی به عنوان فایل CSV"

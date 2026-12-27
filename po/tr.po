@@ -1824,8 +1824,8 @@ msgstr "Tablo Özelliklerini Düzenle..."
 msgid "Edit the Table Properties"
 msgstr "Tablo Özelliklerini Düzenle"
 
-msgid "Export _Text as CSV..."
-msgstr "_Metni CSV Olarak Dışa Aktar..."
+msgid "Export _to CSV File..."
+msgstr "CSV Dosyasına _Dışa Aktar..."
 
 msgid "Export Table as CSV File"
 msgstr "Tabloyu CSV Dosyası Olarak Dışa Aktar"

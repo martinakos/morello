@@ -1837,8 +1837,8 @@ msgstr "Επεξεργασία Ιδιοτήτων Πίνακα..."
 msgid "Edit the Table Properties"
 msgstr "Επεξεργασία των ιδιοτήτων του πίνακα"
 
-msgid "Export _Text as CSV..."
-msgstr "Εξαγωγή _κειμένου ως CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Εξαγωγή σε αρχείο CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Εξαγωγή πίνακα ως αρχείο CSV"

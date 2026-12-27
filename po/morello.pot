@@ -1818,7 +1818,7 @@ msgstr ""
 msgid "Edit the Table Properties"
 msgstr ""
 
-msgid "Export _Text as CSV..."
+msgid "Export _to CSV File..."
 msgstr ""
 
 msgid "Export Table as CSV File"

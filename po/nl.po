@@ -1827,8 +1827,8 @@ msgstr "Tabel _eigenschappen wijzigen..."
 msgid "Edit the Table Properties"
 msgstr "Wijzigt de tabel eigenschappen"
 
-msgid "Export _Text as CSV..."
-msgstr "_Tekst exporteren als CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exporteren naar CSV bestand..."
 
 msgid "Export Table as CSV File"
 msgstr "Tabel als CSV bestand exporteren"

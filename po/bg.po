@@ -1827,8 +1827,8 @@ msgstr "Редактиране на свойствата на таблицата
 msgid "Edit the Table Properties"
 msgstr "Редактиране на свойствата на таблицата"
 
-msgid "Export _Text as CSV..."
-msgstr "Експортиране на _текста като CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Експорт в CSV файл..."
 
 msgid "Export Table as CSV File"
 msgstr "Експортиране на таблица в CSV файл"

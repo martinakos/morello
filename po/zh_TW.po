@@ -1812,8 +1812,8 @@ msgstr "編輯表格屬性(_E)..."
 msgid "Edit the Table Properties"
 msgstr "編輯表格屬性"
 
-msgid "Export _Text as CSV..."
-msgstr "將文字匯出為CSV(_T)..."
+msgid "Export _to CSV File..."
+msgstr "匯出至 CSV 檔案(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "匯出表格為 CSV 檔案"

@@ -1824,8 +1824,8 @@ msgstr "_Uredi lastnosti tabele..."
 msgid "Edit the Table Properties"
 msgstr "Uredi lastnosti tabele"
 
-msgid "Export _Text as CSV..."
-msgstr "Izvozi _besedilo kot CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Izvozi v CSV datoteko..."
 
 msgid "Export Table as CSV File"
 msgstr "Izvozi zabelo kot CSV datoteko"

@@ -1817,8 +1817,8 @@ msgstr "_टेबल गुण संपादित करें..."
 msgid "Edit the Table Properties"
 msgstr "तालिका गुण संपादित करें"
 
-msgid "Export _Text as CSV..."
-msgstr "टेक्स्ट को CSV के रूप में निर्यात करें..."
+msgid "Export _to CSV File..."
+msgstr "CSV फ़ाइल में निर्यात करें..."
 
 msgid "Export Table as CSV File"
 msgstr "CSV फ़ाइल के रूप में निर्यात तालिका"

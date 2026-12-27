@@ -1826,8 +1826,8 @@ msgstr "_Muokkaa taulukon ominaisuuksia"
 msgid "Edit the Table Properties"
 msgstr "Muokkaa taulukon ominaisuuksia"
 
-msgid "Export _Text as CSV..."
-msgstr "Vie _teksti CSV-tiedostoon..."
+msgid "Export _to CSV File..."
+msgstr "_Vie CSV-tiedostoon..."
 
 msgid "Export Table as CSV File"
 msgstr "Vie taulukko CSV -tiedostona"

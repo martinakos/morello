@@ -1838,8 +1838,8 @@ msgstr "Tabelleneigenschaften bearbeiten..."
 msgid "Edit the Table Properties"
 msgstr "Tabelleneigenschaften bearbeiten"
 
-msgid "Export _Text as CSV..."
-msgstr "_Text als CSV exportieren..."
+msgid "Export _to CSV File..."
+msgstr "Als CSV-Datei _exportieren..."
 
 msgid "Export Table as CSV File"
 msgstr "Tabelle als CSV-Datei exportieren"

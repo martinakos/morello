@@ -1823,8 +1823,8 @@ msgstr "Ա_ղյուսակի հատկությունների խմբագրում...
 msgid "Edit the Table Properties"
 msgstr "Խմբագրել աղյուսակի հատկությունները"
 
-msgid "Export _Text as CSV..."
-msgstr "Արտահանել _տեքստը որպես CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Արտահանել CSV նիշք..."
 
 msgid "Export Table as CSV File"
 msgstr "Աղյուսակն արտահանել որպես CSV նիշք"

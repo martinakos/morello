@@ -206,7 +206,7 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Align Current Cell Content Horizontally Right"), [pActions](){ pActions->table_cell_align_right(); }});
         _add(CtMenuAction{editor_cat, "table_edit_properties", "ct_table_edit", _("_Edit Table Properties..."), "",
             _("Edit the Table Properties"), [pActions](){ pActions->table_edit_properties(); }});
-        _add(CtMenuAction{editor_cat, "table_export", "ct_table_save", _("Export _Text as CSV..."), "",
+        _add(CtMenuAction{editor_cat, "table_export", "ct_table_save", _("Export _to CSV File..."), "",
             _("Export Table as CSV File"), [pActions](){ pActions->table_export(); }});
 
     }

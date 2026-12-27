@@ -1829,8 +1829,8 @@ msgstr "_Editar propiedades de la tabla."
 msgid "Edit the Table Properties"
 msgstr "Editar las propiedades de la tabla"
 
-msgid "Export _Text as CSV..."
-msgstr "Exportar el _texto como CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exportar a archivo CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportar tabla como archivo CSV"

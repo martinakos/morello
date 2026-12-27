@@ -1824,8 +1824,8 @@ msgstr "表のプロパティを編集(_E)..."
 msgid "Edit the Table Properties"
 msgstr "表のプロパティを編集"
 
-msgid "Export _Text as CSV..."
-msgstr "テキストをCSVとしてエクスポート(_T)..."
+msgid "Export _to CSV File..."
+msgstr "CSVファイルにエクスポート(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "表をCSVファイルにエクスポート"

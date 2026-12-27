@@ -1821,8 +1821,8 @@ msgstr "_Redigera tabellegenskaper..."
 msgid "Edit the Table Properties"
 msgstr "Redigera tabellegenskaperna"
 
-msgid "Export _Text as CSV..."
-msgstr "Exportera _text som CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exportera till CSV-fil..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportera tabell som CSV-fil"

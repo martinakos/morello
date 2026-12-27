@@ -1829,8 +1829,8 @@ msgstr "_Upravit vlastnosti tabulky..."
 msgid "Edit the Table Properties"
 msgstr "Upravit vlastnosti tabulky"
 
-msgid "Export _Text as CSV..."
-msgstr "Exportovat _text jako CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Vyvést do souboru CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Vyvést tabulku jako soubor CSV"

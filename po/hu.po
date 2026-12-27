@@ -1825,8 +1825,8 @@ msgstr "Táblázat _tulajdonságok módosítása..."
 msgid "Edit the Table Properties"
 msgstr "Táblázat tulajdonságainak módosítása"
 
-msgid "Export _Text as CSV..."
-msgstr "_Szöveg exportálása CSV-be..."
+msgid "Export _to CSV File..."
+msgstr "_Exportálás CSV fájlba..."
 
 msgid "Export Table as CSV File"
 msgstr "Táblázat exportálása CSV fájlba"

@@ -1836,8 +1836,8 @@ msgstr "_Editează proprietăți tabel..."
 msgid "Edit the Table Properties"
 msgstr "Editează proprietățile tabelului"
 
-msgid "Export _Text as CSV..."
-msgstr "Exportă _textul ca CSV..."
+msgid "Export _to CSV File..."
+msgstr "_Exportă în fișier CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportă tabel ca fișier CSV"
