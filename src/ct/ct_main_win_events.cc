@@ -209,11 +209,15 @@ bool CtMainWin::_on_tree_key_press(QKeyEvent* pEvent)
         case Qt::Key_Delete:
             _uCtActions->node_delete();
             return true;
+        case Qt::Key_Escape:
+            if (not _pTreeView->is_filtered()) return false;
+            _pTreePanel->end_find();
+            return true;
         default: break;
     }
     const QString text = pEvent->text();
     if (not text.isEmpty() and text.at(0).isLetterOrNumber()) {
-        _uCtActions->command_selnode_str(text);
+        _uCtActions->find_node_in_tree(text);
         return true;
     }
     return false;

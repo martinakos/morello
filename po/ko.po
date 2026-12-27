@@ -909,9 +909,6 @@ msgstr "'%s'를 찾을 수 없습니다"
 msgid "Command Palette"
 msgstr "명령어 팔레트"
 
-msgid "Quick Node Selection"
-msgstr "빠른 노트 선택"
-
 msgid "Browse Tags"
 msgstr "태그 둘러보기"
 
@@ -2233,8 +2230,11 @@ msgstr "선택된 노트와 하위 노트 모두 삭제"
 msgid "Find/Replace"
 msgstr "찾기/바꾸기"
 
-msgid "_Quick Node Selection..."
-msgstr "빠른 노트 선택(_Q)"
+msgid "Find a _Node in the Tree"
+msgstr "Tree에서 노트 찾기(_N)"
+
+msgid "Find a Node by Its Name"
+msgstr "이름으로 노트 찾기"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "노트 이름 및 태그를 검색...(_N)"
@@ -3382,6 +3382,9 @@ msgstr "자르기"
 
 msgid "Show Text"
 msgstr "글자 보기"
+
+msgid "Find a node"
+msgstr "노트 찾기"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "기본값으로 초기화 하겠습니까?"

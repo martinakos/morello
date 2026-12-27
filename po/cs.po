@@ -913,9 +913,6 @@ msgstr "Hledaný pojem '%s' nenalezen"
 msgid "Command Palette"
 msgstr "Paleta příkazů"
 
-msgid "Quick Node Selection"
-msgstr "Rychlý výběr uzlu"
-
 msgid "Browse Tags"
 msgstr "Procházet značky"
 
@@ -2245,8 +2242,11 @@ msgstr "Smazat vybraný uzel"
 msgid "Find/Replace"
 msgstr "Najít/Nahradit"
 
-msgid "_Quick Node Selection..."
-msgstr "_Rychlý výběr uzlu..."
+msgid "Find a _Node in the Tree"
+msgstr "Najít _uzel ve stromu"
+
+msgid "Find a Node by Its Name"
+msgstr "Najít uzel podle názvu"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "_Hledat v názvech uzlů a ve značkách..."
@@ -3393,6 +3393,9 @@ msgstr "Oříznout"
 
 msgid "Show Text"
 msgstr "Zobrazit text"
+
+msgid "Find a node"
+msgstr "Najít uzel"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Opravdu chcete vrátit na výchozí?"

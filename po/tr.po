@@ -913,9 +913,6 @@ msgstr "Şablon '%s' bulunamadı"
 msgid "Command Palette"
 msgstr "Komut Listesi"
 
-msgid "Quick Node Selection"
-msgstr "Hızlı Not Seçimi"
-
 msgid "Browse Tags"
 msgstr "Etiketlere Göz At"
 
@@ -2237,8 +2234,11 @@ msgstr "Seçili Notu Sil"
 msgid "Find/Replace"
 msgstr "Bul/Değiştir"
 
-msgid "_Quick Node Selection..."
-msgstr "_Hızlı Not Seçimi..."
+msgid "Find a _Node in the Tree"
+msgstr "Ağaçta _not bul"
+
+msgid "Find a Node by Its Name"
+msgstr "Adına göre not bul"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Not İsimlerini ve Etiketleri Bul..."
@@ -3385,6 +3385,9 @@ msgstr "Kırp"
 
 msgid "Show Text"
 msgstr "Metni göster"
+
+msgid "Find a node"
+msgstr "Not bul"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Varsayılana sıfırlamak istediğinizden emin misiniz?"

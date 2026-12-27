@@ -109,6 +109,8 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
         const CtMenuAction* const pCommand = _uCtMenu->find_action(commandId);
         _pTreePanel->add_button(pCommand->pAction, pCommand->image);
     }
+    _pTreePanel->set_find_action(_uCtMenu->find_action("select_node")->pAction);
+    _pTreePanel->signal_find_left().connect([this]() { _pTextView->setFocus(); });
     _uCtMenu->set_recent_docs_filler([this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
     menu_rebuild_menubar();
     _pToolStrip = new CtToolStrip{this,

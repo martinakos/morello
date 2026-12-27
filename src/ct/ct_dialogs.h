@@ -145,8 +145,6 @@ bool link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, CtLinkEntry
 
 // The id of the chosen command, empty when cancelled
 std::string dialog_palette(CtMainWin* pCtMainWin);
-// The id of the chosen node, -1 when cancelled
-int64_t dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr);
 
 // ---- ct_dialogs_tags.cc
 

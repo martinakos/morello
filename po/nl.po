@@ -913,9 +913,6 @@ msgstr "Het patroon '%s' is niet gevonden"
 msgid "Command Palette"
 msgstr "Commando overzicht"
 
-msgid "Quick Node Selection"
-msgstr "Snelle knoop selectie"
-
 msgid "Browse Tags"
 msgstr "Door labels bladeren"
 
@@ -2242,8 +2239,11 @@ msgstr "Verwijder de geselecteerde knoop"
 msgid "Find/Replace"
 msgstr "Zoeken/Vervangen"
 
-msgid "_Quick Node Selection..."
-msgstr "_Snelle knoop selectie..."
+msgid "Find a _Node in the Tree"
+msgstr "_Knoop zoeken in de boom"
+
+msgid "Find a Node by Its Name"
+msgstr "Een knoop zoeken op naam"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Zoek in knoop_namen en labels."
@@ -3395,6 +3395,9 @@ msgstr "Bijsnijden"
 
 msgid "Show Text"
 msgstr "Tekst tonen"
+
+msgid "Find a node"
+msgstr "Knoop zoeken"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Zeker dat u wilt teruggaan naar de standaardwaarde?"

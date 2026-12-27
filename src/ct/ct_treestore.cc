@@ -805,7 +805,7 @@ std::string CtTreeStore::treeview_get_tree_expanded_collapsed_string(const CtTre
 {
     std::vector<std::string> expanded_collapsed_vec;
     foreach([&](CtTreeIter& treeIter) {
-        expanded_collapsed_vec.push_back(std::to_string(treeIter.get_node_id()) + "," + (treeView.isExpanded(to_index(treeIter)) ? "True" : "False"));
+        expanded_collapsed_vec.push_back(std::to_string(treeIter.get_node_id()) + "," + (treeView.row_expanded_without_filter(treeIter) ? "True" : "False"));
         return false; /* continue */
     });
     return str::join(expanded_collapsed_vec, "_");

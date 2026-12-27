@@ -67,6 +67,7 @@ public:
     CtTreeIter        curr_tree_iter() const;
     CtTreeStore&      get_tree_store() const { return *_uCtTreestore; }
     CtTreeView&       get_tree_view() const { return *_pTreeView; }
+    CtTreePanel&      get_tree_panel() const { return *_pTreePanel; }
     CtTextView&       get_text_view() const { return *_pTextView; }
     // The page, or the cell of a table where the user is writing
     CtTextView&       active_text_view() const;

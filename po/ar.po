@@ -909,9 +909,6 @@ msgstr "لم يتم إيجاد '%s' النمط"
 msgid "Command Palette"
 msgstr "لوحة القيادة"
 
-msgid "Quick Node Selection"
-msgstr "اختيار الفرع بسرعة"
-
 msgid "Browse Tags"
 msgstr "تصفح الكلمات الدلالية"
 
@@ -2231,8 +2228,11 @@ msgstr "حذف الفرع المحدد"
 msgid "Find/Replace"
 msgstr "بحث/إستبدال"
 
-msgid "_Quick Node Selection..."
-msgstr "_اختيار الفرع بسرعة..."
+msgid "Find a _Node in the Tree"
+msgstr "البحث عن فرع في الشجرة"
+
+msgid "Find a Node by Its Name"
+msgstr "البحث عن فرع باسمه"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "ابحث في أسماء _الفروع و الكلمات المفتاحية..."
@@ -3373,6 +3373,9 @@ msgstr "اقتصاص"
 
 msgid "Show Text"
 msgstr "إظهار النص"
+
+msgid "Find a node"
+msgstr "البحث عن فرع"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "هل أنت متأكد من رغبتك في العودة إلى الوضع الإفتراضي؟"

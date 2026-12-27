@@ -952,12 +952,6 @@ msgstr ""
 "Орындау сүйсiнемiн \n"
 "\"Файл\\Теңшелiм...\\Ыстық пернелер\""
 
-msgid "Quick Node Selection"
-msgstr ""
-"Жылдам іздеу...\n"
-"\n"
-"Тармақтардағы мәтінді немесе басқа мазмұнды жылдам іздеу"
-
 msgid "Browse Tags"
 msgstr "Тегтерді шолу"
 
@@ -2678,8 +2672,11 @@ msgstr ""
 msgid "Find/Replace"
 msgstr "Табылу/Алмастырылу"
 
-msgid "_Quick Node Selection..."
-msgstr "Жылдам іздеу..."
+msgid "Find a _Node in the Tree"
+msgstr "Ағаштан _түйінді табу"
+
+msgid "Find a Node by Its Name"
+msgstr "Түйінді атауы бойынша табу"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Бұтақ атымен және тегтер"
@@ -4040,6 +4037,9 @@ msgstr "Қию"
 
 msgid "Show Text"
 msgstr "Мәтінді көрсету"
+
+msgid "Find a node"
+msgstr "Түйінді табу"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Үндемеу бойыншаға мағына қалпына келедi ме?"

@@ -29,7 +29,7 @@ The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it.
 
 ## Nodes
 
-Each page is a **node** in the tree on the left. A node can have subnodes. The two small buttons above the tree show all the subnodes, or hide them. `Ctrl+[` hides the tree, and shows it again.
+Each page is a **node** in the tree on the left. A node can have subnodes. The two small buttons above the tree show all the subnodes, or hide them. The field next to them [finds a node by its name](#search). `Ctrl+[` hides the tree, and shows it again.
 
 | To do this | Use |
 |:--|:--|
@@ -109,7 +109,9 @@ In **Image Properties**, in the menu of the image, you can also set the size as 
 | Node names and tags | `Ctrl+T` |
 | The current node, and replace | `Ctrl+H` |
 
-`F3` goes to the next match and `F4` to the previous one. `Ctrl+Shift+G` goes to a node by its name, and `Ctrl+Shift+P` opens the command palette, where you can find any action by name.
+`F3` goes to the next match and `F4` to the previous one. `Ctrl+Shift+P` opens the command palette, where you can find any action by name.
+
+To go to a node by its name, type a part of the name in the **Find a node** field, above the tree. `Ctrl+Shift+G` puts the cursor in the field, and so does a letter typed in the tree. The tree then shows only the nodes with all the words that you type, and the nodes above them. `Up` and `Down` choose one of the nodes, `Enter` opens it, and `Esc` shows the whole tree again.
 
 ## Zoom
 

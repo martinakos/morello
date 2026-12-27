@@ -910,9 +910,6 @@ msgstr "الگو '%s' پیدا نشد"
 msgid "Command Palette"
 msgstr "پالت دستور"
 
-msgid "Quick Node Selection"
-msgstr "انتخاب سریع گره"
-
 msgid "Browse Tags"
 msgstr "مرور تگ‌ها"
 
@@ -2233,8 +2230,11 @@ msgstr "حذذف گره انتخاب شده"
 msgid "Find/Replace"
 msgstr "یافتن/جاگزینی"
 
-msgid "_Quick Node Selection..."
-msgstr "انتخاب سریع گره..."
+msgid "Find a _Node in the Tree"
+msgstr "یافتن گره در درخت"
+
+msgid "Find a Node by Its Name"
+msgstr "یافتن گره با نام آن"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "یافتن در نام و برچسب گره ها..."
@@ -3381,6 +3381,9 @@ msgstr "برش"
 
 msgid "Show Text"
 msgstr "نمایش متن"
+
+msgid "Find a node"
+msgstr "یافتن گره"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "آیا از بازگرداندن به حالت پیش فرض اطمینان دارید؟"

@@ -157,15 +157,11 @@ void CtActions::quit_or_hide_window()
     (void)_pCtMainWin->close();
 }
 
-void CtActions::command_selnode_str(const CtString& entryStr)
+void CtActions::find_node_in_tree(const CtString& text)
 {
-    CT_ONE_ACTION_AT_A_TIME();
     if (not _is_tree_not_empty_or_error()) return;
-    const int64_t nodeId = CtDialogs::dialog_selnode(_pCtMainWin, entryStr);
-    if (const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId)) {
-        _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
-        _pCtMainWin->get_text_view().setFocus();
-    }
+    if (not _pCtConfig->treeVisible) toggle_show_hide_tree();
+    _pCtMainWin->get_tree_panel().start_find(text);
 }
 
 void CtActions::command_palette()

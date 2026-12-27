@@ -920,9 +920,6 @@ msgstr "Modelul '%s' nu a fost găsit"
 msgid "Command Palette"
 msgstr "Paletă de comenzi"
 
-msgid "Quick Node Selection"
-msgstr "Selectare nod rapidă"
-
 msgid "Browse Tags"
 msgstr "Răsfoiește etichetele"
 
@@ -2255,8 +2252,11 @@ msgstr "Șterge nodul selectat"
 msgid "Find/Replace"
 msgstr "Găsește/Înlocuiește"
 
-msgid "_Quick Node Selection..."
-msgstr "_Selectare nod rapidă..."
+msgid "Find a _Node in the Tree"
+msgstr "Caută un _nod în copac"
+
+msgid "Find a Node by Its Name"
+msgstr "Caută un nod după nume"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Găsește în _nume și etichete noduri..."
@@ -3407,6 +3407,9 @@ msgstr "Decupează"
 
 msgid "Show Text"
 msgstr "Arată textul"
+
+msgid "Find a node"
+msgstr "Caută un nod"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ești sigur de revenirea la setările originale?"

@@ -25,8 +25,10 @@
 #include "ct_image.h"
 #include "ct_menu.h"
 #include "ct_status_bar.h"
+#include "ct_storage_control.h"
 #include "ct_timeline_panel.h"
 #include "ct_tool_strip.h"
+#include "ct_tree_view.h"
 #include "tests_gui_common.h"
 #include <QComboBox>
 #include <QDialog>
@@ -168,6 +170,8 @@ TEST_F(ToolStripTest, EveryCommandCanBeReached)
         commands_of(&menu, reached);
     }
     for (const CtMenuAction& action : _pWin->get_ct_menu().get_actions()) {
+        // this is the field above the tree
+        if ("select_node" == action.id) continue;
         // these are the Align buttons of the Table tab
         if (str::startswith(action.id, "table_cell_align_")) continue;
         if (action.pAction and not strip().get_button(action.id)) { EXPECT_TRUE(reached.count(action.id)) << action.id; }
@@ -531,6 +535,175 @@ TEST_F(StripFormatTest, ButtonsAboveTheTree)
     EXPECT_TRUE(tree.row_expanded(parent));
     QTest::mouseClick(pCollapse, Qt::LeftButton);
     EXPECT_FALSE(tree.row_expanded(parent));
+}
+
+class TreeFindTest : public ToolStripTest
+{
+protected:
+    void SetUp() override {
+        ToolStripTest::SetUp();
+        CtTreeStore& store = _pWin->get_tree_store();
+        const auto f_add = [&](const char* name, const CtTreeIter& parent) {
+            CtNodeData data;
+            data.name = name;
+            data.nodeId = store.node_id_get();
+            data.pTextBuffer = _pWin->get_new_text_buffer();
+            const int64_t nodeId = store.append_node(data, parent).get_node_id();
+            _pWin->get_ct_storage()->pending_new_db_node(nodeId);
+            return nodeId;
+        };
+        _fruits = f_add("Quinces and more", CtTreeIter{});
+        _apple = f_add("Zürich apple", node(_fruits));
+        _pear = f_add("zurich PEAR", node(_fruits));
+        _deep = f_add("Zurich", node(_pear));
+        _other = f_add("Quokka", CtTreeIter{});
+        _pTree = &_pWin->get_tree_view();
+        _pTree->collapseAll();
+        _pField = _pWin->get_tree_panel().get_find_field();
+        _first = _pWin->curr_tree_iter().get_node_id();
+    }
+    CtTreeIter node(const int64_t nodeId) const { return _pWin->get_tree_store().get_node_from_node_id(nodeId); }
+    bool shown(const int64_t nodeId) const {
+        return _pTree->visualRect(_pWin->get_tree_store().to_index(node(nodeId))).isValid();
+    }
+    int64_t marked() const { return _pTree->get_marked_match() ? _pTree->get_marked_match().get_node_id() : 0; }
+    int64_t current() const { return _pWin->curr_tree_iter().get_node_id(); }
+    void press(const Qt::Key key, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        QTest::keyClick(_pWin->focusWidget(), key, modifiers);
+        QApplication::processEvents();
+    }
+    void type(const char* text) {
+        QTest::keyClicks(_pWin->focusWidget(), text);
+        QApplication::processEvents();
+    }
+    int64_t _fruits{0}, _apple{0}, _pear{0}, _deep{0}, _other{0}, _first{0};
+    CtTreeView* _pTree{nullptr};
+    QLineEdit*  _pField{nullptr};
+};
+
+TEST_F(TreeFindTest, ShowsAllTheMatchesAndTheNodesAboveThem)
+{
+    press(Qt::Key_G, Qt::ControlModifier | Qt::ShiftModifier);
+    ASSERT_TRUE(_pField->hasFocus());
+    type("zurich");
+    EXPECT_TRUE(shown(_fruits) and shown(_apple) and shown(_pear) and shown(_deep));
+    EXPECT_FALSE(shown(_other));
+    EXPECT_FALSE(shown(_first));
+    EXPECT_EQ(3u, _pTree->num_matches());
+    EXPECT_EQ(_deep, marked()); // the one with just this name
+    EXPECT_EQ(_first, current()); // no page is opened while typing
+    press(Qt::Key_Up);
+    EXPECT_EQ(_pear, marked());
+    press(Qt::Key_Up);
+    press(Qt::Key_Up);
+    EXPECT_EQ(_apple, marked());
+    EXPECT_EQ(_first, current());
+    type(" ea");
+    EXPECT_EQ(1u, _pTree->num_matches());
+    EXPECT_FALSE(shown(_apple) or shown(_deep));
+    // the page of the match, and the tree still has only the matches
+    press(Qt::Key_Return);
+    EXPECT_EQ(_pear, current());
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    EXPECT_FALSE(shown(_other));
+    press(Qt::Key_G, Qt::ControlModifier | Qt::ShiftModifier);
+    EXPECT_EQ("zurich ea", _pField->selectedText());
+    press(Qt::Key_Escape);
+    EXPECT_TRUE(_pField->text().isEmpty());
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    EXPECT_TRUE(shown(_other) and shown(_first) and shown(_pear)); // the open node can be seen
+    EXPECT_FALSE(shown(_deep));
+}
+
+TEST_F(TreeFindTest, TheTreeIsAsItWasAfterwards)
+{
+    _pTree->set_row_expanded(node(_fruits), true);
+    CtTreeStore& store = _pWin->get_tree_store();
+    const std::string before = store.treeview_get_tree_expanded_collapsed_string(*_pTree);
+    for (const bool withEscape : {true, false}) {
+        press(Qt::Key_G, Qt::ControlModifier | Qt::ShiftModifier);
+        type("zurich");
+        EXPECT_TRUE(shown(_deep));
+        EXPECT_EQ(before, store.treeview_get_tree_expanded_collapsed_string(*_pTree)); // it is what is saved
+        type(" nothing");
+        EXPECT_EQ(0u, _pTree->num_matches());
+        EXPECT_FALSE(shown(_fruits) or shown(_first));
+        press(Qt::Key_Down);
+        press(Qt::Key_Return);
+        EXPECT_EQ(_first, current());
+        if (withEscape) press(Qt::Key_Escape);
+        else _pWin->findChild<QAction*>("tree_find_clear")->trigger();
+        EXPECT_FALSE(_pTree->is_filtered());
+        EXPECT_FALSE(_pTree->row_expanded(node(_pear)));
+        EXPECT_EQ(before, store.treeview_get_tree_expanded_collapsed_string(*_pTree));
+        EXPECT_TRUE(shown(_first) and shown(_other) and shown(_apple));
+    }
+}
+
+TEST_F(TreeFindTest, StartsFromTheTreeAndShowsItWhenItIsHidden)
+{
+    _pTree->setFocus();
+    press(Qt::Key_Q);
+    EXPECT_TRUE(_pField->hasFocus());
+    type("uok");
+    EXPECT_EQ("quok", _pField->text());
+    EXPECT_EQ(_other, marked());
+    _pTree->setFocus();
+    press(Qt::Key_Escape);
+    EXPECT_FALSE(_pTree->is_filtered());
+    _pWin->get_text_view().setFocus();
+    press(Qt::Key_BracketLeft, Qt::ControlModifier);
+    ASSERT_FALSE(_pTree->isVisible());
+    press(Qt::Key_G, Qt::ControlModifier | Qt::ShiftModifier);
+    EXPECT_TRUE(_pTree->isVisible() and _pField->isVisible() and _pField->hasFocus());
+}
+
+TEST_F(TreeFindTest, ANodeThatIsNotShownBringsTheWholeTreeBack)
+{
+    _pField->setText("quokka");
+    ASSERT_FALSE(shown(_apple));
+    _pTree->set_cursor_safe(node(_apple)); // such as from a link
+    EXPECT_EQ(_apple, current());
+    EXPECT_TRUE(_pField->text().isEmpty());
+    EXPECT_TRUE(shown(_apple) and shown(_other) and shown(_first));
+    // a deleted match is left out
+    _pField->setText("zurich");
+    _pField->setFocus();
+    ASSERT_EQ(_deep, marked());
+    _pWin->get_tree_store().remove_node(node(_deep));
+    press(Qt::Key_Down);
+    EXPECT_EQ(2u, _pTree->num_matches());
+    press(Qt::Key_Escape);
+    EXPECT_TRUE(shown(_other));
+}
+
+TEST_F(TreeFindTest, IsFastInALargeTree)
+{
+    CtTreeStore& store = _pWin->get_tree_store();
+    CtTreeIter parent;
+    int64_t nodeId = store.node_id_get();
+    for (int i = 0; i < 5000; ++i) {
+        CtNodeData data;
+        data.name = "Large number " + std::to_string(i);
+        data.nodeId = nodeId++;
+        const CtTreeIter added = store.append_node(data, 0 == i % 50 ? CtTreeIter{} : parent);
+        if (0 == i % 50) parent = added;
+    }
+    QApplication::processEvents();
+    _pField->setFocus();
+    QElapsedTimer timer;
+    int64_t slowest{0};
+    const auto f_time = [&](const auto& f_do) {
+        timer.start();
+        f_do();
+        QApplication::processEvents();
+        slowest = std::max<int64_t>(slowest, timer.elapsed());
+    };
+    for (const char* key : {"n", "u", "m", " ", "4", "9"}) f_time([&]() { QTest::keyClicks(_pField, key); });
+    f_time([&]() { press(Qt::Key_Escape); });
+    RecordProperty("slowest_ms", static_cast<int>(slowest));
+    std::cout << "slowest: " << slowest << " ms" << std::endl;
+    EXPECT_LT(slowest, 1000);
 }
 
 TEST_F(StripFormatTest, KeysOfTheTreeAndTheTimeline)

@@ -952,12 +952,6 @@ msgstr ""
 "Выполнить любую из команд представленную\n"
 "в \"Файл\\Настройки...\\Горячие клавиши\" "
 
-msgid "Quick Node Selection"
-msgstr ""
-"Быстрый поиск...\n"
-"\n"
-"Быстрый поиск текста или другого содержимого в ветвях"
-
 msgid "Browse Tags"
 msgstr "Просмотр тегов"
 
@@ -2691,8 +2685,11 @@ msgstr ""
 msgid "Find/Replace"
 msgstr "Найти/Заменить"
 
-msgid "_Quick Node Selection..."
-msgstr "Быстрый поиск..."
+msgid "Find a _Node in the Tree"
+msgstr "Найти _узел в дереве"
+
+msgid "Find a Node by Its Name"
+msgstr "Найти узел по имени"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Найти в именах ветвей и тегах"
@@ -4062,6 +4059,9 @@ msgstr "Обрезать"
 
 msgid "Show Text"
 msgstr "Показать текст"
+
+msgid "Find a node"
+msgstr "Найти узел"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Восстановить значения по умолчанию?"

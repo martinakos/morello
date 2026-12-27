@@ -911,9 +911,6 @@ msgstr "'%s' が見つかりません"
 msgid "Command Palette"
 msgstr "コマンド パレット"
 
-msgid "Quick Node Selection"
-msgstr "クイックノード選択"
-
 msgid "Browse Tags"
 msgstr "タグを参照"
 
@@ -2237,8 +2234,11 @@ msgstr "選択ノードを削除"
 msgid "Find/Replace"
 msgstr "検索/置換"
 
-msgid "_Quick Node Selection..."
-msgstr "クイックノード選択(_Q)..."
+msgid "Find a _Node in the Tree"
+msgstr "ツリーでノードを検索(_N)"
+
+msgid "Find a Node by Its Name"
+msgstr "名前でノードを検索"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "ノード名とタグを検索(_N)..."
@@ -3387,6 +3387,9 @@ msgstr "切り抜き"
 
 msgid "Show Text"
 msgstr "文字を表示"
+
+msgid "Find a node"
+msgstr "ノードを検索"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "既定値に初期化しますか？"

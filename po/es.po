@@ -912,9 +912,6 @@ msgstr "El patrón de búsqueda '%s' no ha sido hallado"
 msgid "Command Palette"
 msgstr "Paleta de comandos"
 
-msgid "Quick Node Selection"
-msgstr "Rápida selección de Nodo"
-
 msgid "Browse Tags"
 msgstr "Explorar etiquetas"
 
@@ -2252,8 +2249,11 @@ msgstr "Eliminar nodo seleccionado"
 msgid "Find/Replace"
 msgstr "Buscar/Reemplazar"
 
-msgid "_Quick Node Selection..."
-msgstr "Seleccion Rápida de Nodos..."
+msgid "Find a _Node in the Tree"
+msgstr "Buscar un _nodo en el árbol"
+
+msgid "Find a Node by Its Name"
+msgstr "Buscar un nodo por su nombre"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Buscar en los nombres y etiquetas de los nodo_s."
@@ -3403,6 +3403,9 @@ msgstr "Recortar"
 
 msgid "Show Text"
 msgstr "Mostrar texto"
+
+msgid "Find a node"
+msgstr "Buscar un nodo"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "¿Seguro que quieres restaurar los valores predeterminados?"

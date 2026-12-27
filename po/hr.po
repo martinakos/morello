@@ -913,9 +913,6 @@ msgstr "Uzorak '%s' nije pronađen"
 msgid "Command Palette"
 msgstr "Komandna paleta"
 
-msgid "Quick Node Selection"
-msgstr "Brzi odabir čvora"
-
 msgid "Browse Tags"
 msgstr "Pregledaj oznake"
 
@@ -2240,8 +2237,11 @@ msgstr "Izbrišite odabrani čvor"
 msgid "Find/Replace"
 msgstr "Pronađi/zamijeni"
 
-msgid "_Quick Node Selection..."
-msgstr "_Brzi odabir čvora..."
+msgid "Find a _Node in the Tree"
+msgstr "Pronađi č_vor u stablu"
+
+msgid "Find a Node by Its Name"
+msgstr "Pronađi čvor po imenu"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Pronađi u nazivima i oznakama _čvorova..."
@@ -3391,6 +3391,9 @@ msgstr "Obreži"
 
 msgid "Show Text"
 msgstr "Prikaži tekst"
+
+msgid "Find a node"
+msgstr "Pronađi čvor"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Jeste li sigurni da želite resetirati na defaultne vrijednosti?"

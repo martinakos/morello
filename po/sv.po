@@ -910,9 +910,6 @@ msgstr "Mönstret \"%s\" hittades inte"
 msgid "Command Palette"
 msgstr "Kommandopalett"
 
-msgid "Quick Node Selection"
-msgstr "Snabbpostval"
-
 msgid "Browse Tags"
 msgstr "Bläddra bland taggar"
 
@@ -2234,8 +2231,11 @@ msgstr "Ta bort markerad post"
 msgid "Find/Replace"
 msgstr "Sök/Ersätt"
 
-msgid "_Quick Node Selection..."
-msgstr "_Snabbpostval..."
+msgid "Find a _Node in the Tree"
+msgstr "Hitta en _nod i trädet"
+
+msgid "Find a Node by Its Name"
+msgstr "Hitta en nod efter namn"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Sök i _postnamn och taggar..."
@@ -3383,6 +3383,9 @@ msgstr "Beskär"
 
 msgid "Show Text"
 msgstr "Visa text"
+
+msgid "Find a node"
+msgstr "Hitta en nod"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Vill du verkligen återställa till standardvärden?"

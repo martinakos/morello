@@ -64,14 +64,14 @@ int row_score(const PaletteRow& row, const QString& filter, const QStringList& w
 class PaletteDialog : public QDialog
 {
 public:
-    PaletteDialog(QWidget* pParent, const CtString& title, const std::vector<PaletteRow>& rows, const QString& entryStr)
+    PaletteDialog(QWidget* pParent, const CtString& title, const std::vector<PaletteRow>& rows)
      : QDialog{pParent}
      , _rows{rows}
     {
         setWindowTitle(title);
         resize(700, 420);
         auto pLayout = new QVBoxLayout{this};
-        _pEntry = new QLineEdit{entryStr};
+        _pEntry = new QLineEdit;
         _pEntry->setClearButtonEnabled(true);
         _pEntry->addAction(CtIcons::icon("ct_find"), QLineEdit::LeadingPosition);
         _pList = new QTreeWidget;
@@ -152,10 +152,10 @@ private:
     QTreeWidget* _pList{nullptr};
 };
 
-std::optional<size_t> choose_row(QWidget& parent, const CtString& title, const std::vector<PaletteRow>& rows, const CtString& entryStr)
+std::optional<size_t> choose_row(QWidget& parent, const CtString& title, const std::vector<PaletteRow>& rows)
 {
     if (CtDialogs::get_no_gui()) return std::nullopt;
-    PaletteDialog dialog{&parent, title, rows, entryStr};
+    PaletteDialog dialog{&parent, title, rows};
     return QDialog::Accepted == dialog.exec() ? dialog.get_selected() : std::nullopt;
 }
 
@@ -172,20 +172,6 @@ std::string CtDialogs::dialog_palette(CtMainWin* pCtMainWin)
                                   CtMenu::mnemonic_remove(action.name), menu.get_shortcut_text(action.id)});
         ids.push_back(action.id);
     }
-    const auto selected = choose_row(*pCtMainWin, _("Command Palette"), rows, "");
+    const auto selected = choose_row(*pCtMainWin, _("Command Palette"), rows);
     return selected ? ids.at(*selected) : "";
-}
-
-int64_t CtDialogs::dialog_selnode(CtMainWin* pCtMainWin, const CtString& entryStr)
-{
-    std::vector<PaletteRow> rows;
-    std::vector<int64_t> ids;
-    (void)pCtMainWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
-        rows.push_back(PaletteRow{QString::fromStdString(CtMiscUtil::get_node_hierarchical_name(treeIter, " / ", false/*for_filename*/)),
-                                  QString::fromStdString(treeIter.get_node_icon()), treeIter.get_node_name(), QString{}});
-        ids.push_back(treeIter.get_node_id());
-        return false; // continue
-    });
-    const auto selected = choose_row(*pCtMainWin, _("Quick Node Selection"), rows, entryStr);
-    return selected ? ids.at(*selected) : -1;
 }

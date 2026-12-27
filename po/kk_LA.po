@@ -953,12 +953,6 @@ msgstr ""
 "Oryndaý súısinemin \n"
 "\"Faıl\\Teńshelim...\\Ystyq perneler\""
 
-msgid "Quick Node Selection"
-msgstr ""
-"Jyldam izdeý...Найти в именах ветвей и тегах\n"
-"\n"
-"Tarmaqtardaǵy mátindi nemese basqa mazmundy jyldam izdeý"
-
 msgid "Browse Tags"
 msgstr "Tegterdi sholý"
 
@@ -2680,8 +2674,11 @@ msgstr ""
 msgid "Find/Replace"
 msgstr "Tabylý/Almastyrylý"
 
-msgid "_Quick Node Selection..."
-msgstr "Jyldam izdeý..."
+msgid "Find a _Node in the Tree"
+msgstr "Aǵashtan _túıindi tabý"
+
+msgid "Find a Node by Its Name"
+msgstr "Túıindi ataýy boıynsha tabý"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Butaq atymen jáne tegter"
@@ -4045,6 +4042,9 @@ msgstr "Qiu"
 
 msgid "Show Text"
 msgstr "Mätındı körsetu"
+
+msgid "Find a node"
+msgstr "Túıindi tabý"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Úndemeý boıynshaǵa maǵyna qalpyna keledi me?"

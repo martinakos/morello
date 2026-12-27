@@ -912,9 +912,6 @@ msgstr "A(z) \"%s\" kifejezés nem található."
 msgid "Command Palette"
 msgstr "Összes utasítás böngészhető nézetben"
 
-msgid "Quick Node Selection"
-msgstr "Keresés és ugrás a csomópontra"
-
 msgid "Browse Tags"
 msgstr "Kulcsszavak böngészése"
 
@@ -2242,8 +2239,11 @@ msgstr "Kijelölt csomópont törlése"
 msgid "Find/Replace"
 msgstr "Keresés/Csere"
 
-msgid "_Quick Node Selection..."
-msgstr "_Ugrás csomópontra..."
+msgid "Find a _Node in the Tree"
+msgstr "_Csomópont keresése a fában"
+
+msgid "Find a Node by Its Name"
+msgstr "Csomópont keresése a neve alapján"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Keresés csomópontokban és _kulcsszavakban..."
@@ -3392,6 +3392,9 @@ msgstr "Vágás"
 
 msgid "Show Text"
 msgstr "Szöveg mutatása"
+
+msgid "Find a node"
+msgstr "Csomópont keresése"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Biztosan visszaállítod az alapértelmezett beállításokat?"

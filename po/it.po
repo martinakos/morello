@@ -912,9 +912,6 @@ msgstr "Il modello '%s' non è stato trovato"
 msgid "Command Palette"
 msgstr "Tavolozza dei comandi"
 
-msgid "Quick Node Selection"
-msgstr "Selezione rapida del nodo"
-
 msgid "Browse Tags"
 msgstr "Sfoglia etichette"
 
@@ -2245,8 +2242,11 @@ msgstr "Elimina il nodo selezionato"
 msgid "Find/Replace"
 msgstr "Trova/Sostituisci"
 
-msgid "_Quick Node Selection..."
-msgstr "_Selezione rapida del nodo..."
+msgid "Find a _Node in the Tree"
+msgstr "Trova un _nodo nell'albero"
+
+msgid "Find a Node by Its Name"
+msgstr "Trova un nodo dal suo nome"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Trova _nei nomi dei nodi e nelle etichette..."
@@ -3396,6 +3396,9 @@ msgstr "Ritaglia"
 
 msgid "Show Text"
 msgstr "Mostra testo"
+
+msgid "Find a node"
+msgstr "Trova un nodo"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Sei sicuro di voler ripristinare i valori predefiniti?"

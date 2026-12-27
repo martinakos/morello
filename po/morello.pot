@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:05+0100\n"
+"POT-Creation-Date: 2026-12-28 00:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -909,9 +909,6 @@ msgid "The pattern '%s' was not found"
 msgstr ""
 
 msgid "Command Palette"
-msgstr ""
-
-msgid "Quick Node Selection"
 msgstr ""
 
 msgid "Browse Tags"
@@ -2231,7 +2228,10 @@ msgstr ""
 msgid "Find/Replace"
 msgstr ""
 
-msgid "_Quick Node Selection..."
+msgid "Find a _Node in the Tree"
+msgstr ""
+
+msgid "Find a Node by Its Name"
 msgstr ""
 
 msgid "Find in _Nodes Names and Tags..."
@@ -3359,6 +3359,9 @@ msgid "Crop"
 msgstr ""
 
 msgid "Show Text"
+msgstr ""
+
+msgid "Find a node"
 msgstr ""
 
 msgid "Are you sure to Reset to Default?"

@@ -908,9 +908,6 @@ msgstr "पैटर्न '%s' नहीं मिला"
 msgid "Command Palette"
 msgstr "कमांड पैलेट"
 
-msgid "Quick Node Selection"
-msgstr "त्वरित नोड चयन"
-
 msgid "Browse Tags"
 msgstr "टैग देखें"
 
@@ -2230,8 +2227,11 @@ msgstr "चयनित नोड हटाएं"
 msgid "Find/Replace"
 msgstr "खोजें/बदलें"
 
-msgid "_Quick Node Selection..."
-msgstr "_त्वरित नोड चयन..."
+msgid "Find a _Node in the Tree"
+msgstr "ट्री में नोड खोजें"
+
+msgid "Find a Node by Its Name"
+msgstr "नाम से नोड खोजें"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "_नोड्स नाम और टैग में खोजें..."
@@ -3373,6 +3373,9 @@ msgstr "काट-छाँट"
 
 msgid "Show Text"
 msgstr "पाठ दिखाएँ"
+
+msgid "Find a node"
+msgstr "नोड खोजें"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "क्या आप निश्चित रूप से डिफ़ॉल्ट पर रीसेट करना चाहते हैं?"

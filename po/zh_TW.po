@@ -903,9 +903,6 @@ msgstr "符合模式 '%s' 未找到"
 msgid "Command Palette"
 msgstr "命令選項板"
 
-msgid "Quick Node Selection"
-msgstr "快速節點選擇"
-
 msgid "Browse Tags"
 msgstr "瀏覽標籤"
 
@@ -2225,8 +2222,11 @@ msgstr "刪除已選擇節點"
 msgid "Find/Replace"
 msgstr "查找/替換"
 
-msgid "_Quick Node Selection..."
-msgstr "快速節點選擇(_Q)..."
+msgid "Find a _Node in the Tree"
+msgstr "在樹中尋找節點(_N)"
+
+msgid "Find a Node by Its Name"
+msgstr "依名稱尋找節點"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "在節點名和標籤中搜尋(_N)..."
@@ -3366,6 +3366,9 @@ msgstr "裁剪"
 
 msgid "Show Text"
 msgstr "顯示文字"
+
+msgid "Find a node"
+msgstr "尋找節點"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "您確定要重設為預設值嗎？"

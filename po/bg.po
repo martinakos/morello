@@ -912,9 +912,6 @@ msgstr "Шаблонът  '%s ' не е намерен"
 msgid "Command Palette"
 msgstr "Палитра от команди"
 
-msgid "Quick Node Selection"
-msgstr "Селекция бърз възел"
-
 msgid "Browse Tags"
 msgstr "Преглед на таговете"
 
@@ -2241,8 +2238,11 @@ msgstr "Изтриване на избрания клон"
 msgid "Find/Replace"
 msgstr "Търсене/Заместване"
 
-msgid "_Quick Node Selection..."
-msgstr "Селекция бърз възел..."
+msgid "Find a _Node in the Tree"
+msgstr "Намиране на _възел в дървото"
+
+msgid "Find a Node by Its Name"
+msgstr "Намиране на възел по името му"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Търсене в Имена на клони и Етикети..."
@@ -3391,6 +3391,9 @@ msgstr "Изрязване"
 
 msgid "Show Text"
 msgstr "Покажи текста"
+
+msgid "Find a node"
+msgstr "Намиране на възел"
 
 msgid "Are you sure to Reset to Default?"
 msgstr ""

@@ -201,6 +201,18 @@ TEST_F(ConfigTest, ExpandAndCollapseMoveToNodes)
     EXPECT_EQ(f_pair("nodes_all_expand,toggle_fullscreen", "tree_add_node"), f_lists("nodes_all_expand,toggle_fullscreen", "tree_add_node"));
 }
 
+// The field above the tree does what this entry did
+TEST_F(ConfigTest, QuickNodeSelectionLeavesTheSearchMenu)
+{
+    const auto f_menu = [this](const std::string& list) {
+        return CtConfig{write("config.cfg", "[misc]\nmenubar_search_ui_list=" + list + "\n")}.menubarSearchUiList;
+    };
+    EXPECT_EQ(std::string::npos, std::string{CtConst::MENUBAR_SEARCH_DEFAULT}.find("select_node"));
+    EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, f_menu(std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT));
+    // a menu that the user has changed stays
+    EXPECT_EQ("select_node,find_in_node", f_menu("select_node,find_in_node"));
+}
+
 TEST_F(ConfigTest, ZoomButtonsAreAddedToView)
 {
     const auto f_view = [this](const std::string& list) {

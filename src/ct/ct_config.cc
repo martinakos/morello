@@ -380,6 +380,8 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
             toolStripNodesUiList += ",separator," + expandCollapse;
         }
     }
+    // It is the field above the tree. The menu that the user has changed stays as it is
+    if (std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT == menubarSearchUiList) menubarSearchUiList = CtConst::MENUBAR_SEARCH_DEFAULT;
     // the entries that a file of cherrytree-docmodel does not have
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");
     ensure_ui_list_has_group(menubarFormatUiList, "fmt_highlight_code", "fmt_highlight_code,", "fmt_rm,");

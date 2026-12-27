@@ -914,9 +914,6 @@ msgstr "A sequência '%s' não foi encontrado"
 msgid "Command Palette"
 msgstr "Paleta de Comandos"
 
-msgid "Quick Node Selection"
-msgstr "Seleção rápida de nó"
-
 msgid "Browse Tags"
 msgstr "Explorar etiquetas"
 
@@ -2241,8 +2238,11 @@ msgstr "Exclui o nó selecionado"
 msgid "Find/Replace"
 msgstr "Localizar/Substituir"
 
-msgid "_Quick Node Selection..."
-msgstr "_Seleção rápida de nó..."
+msgid "Find a _Node in the Tree"
+msgstr "Procurar um _nó na árvore"
+
+msgid "Find a Node by Its Name"
+msgstr "Procurar um nó pelo nome"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Localizar nos nomes ou etiquetas dos nós..."
@@ -3393,6 +3393,9 @@ msgstr "Recortar"
 
 msgid "Show Text"
 msgstr "Mostrar texto"
+
+msgid "Find a node"
+msgstr "Procurar um nó"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Tem a certeza que quer restaurar os valores padrão?"

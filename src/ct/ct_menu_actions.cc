@@ -355,8 +355,8 @@ void CtMenu::_init_actions(CtActions* pActions)
     }
     {
         const CtString find_cat = _("Find/Replace");
-        _add(CtMenuAction{find_cat, "select_node", "ct_find", _("_Quick Node Selection..."), "<control><shift>g",
-            _("Quick Node Selection"), [pActions](){ pActions->command_selnode(); }});
+        _add(CtMenuAction{find_cat, "select_node", "ct_find", _("Find a _Node in the Tree"), "<control><shift>g",
+            _("Find a Node by Its Name"), [pActions](){ pActions->find_node_in_tree(CtString{}); }});
         _add(CtMenuAction{find_cat, "find_in_node_names", "ct_find", _("Find in _Nodes Names and Tags..."), "<control>t",
             _("Find in Nodes Names and Tags"), [pActions](){ pActions->find_a_node(); }});
         _add(CtMenuAction{find_cat, "find_in_node", "ct_find_sel", _("_Find in Node Content..."), "<control>f",

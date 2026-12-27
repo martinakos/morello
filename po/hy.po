@@ -911,9 +911,6 @@ msgstr "«%s» ձևը չի գտնվել"
 msgid "Command Palette"
 msgstr "Հրամանապնակ"
 
-msgid "Quick Node Selection"
-msgstr "Ճյուղի արագ ընտրում"
-
 msgid "Browse Tags"
 msgstr "Դիտել պիտակները"
 
@@ -2237,8 +2234,11 @@ msgstr "Ջնջել ընտրված ճյուղը"
 msgid "Find/Replace"
 msgstr "Որոնում"
 
-msgid "_Quick Node Selection..."
-msgstr "Ճյուղի արագ ընտրում..."
+msgid "Find a _Node in the Tree"
+msgstr "Գտնել _ճյուղ ծառում"
+
+msgid "Find a Node by Its Name"
+msgstr "Գտնել ճյուղն իր անունով"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Գտնել _ճյուղերի անուններում ու պիտակներում..."
@@ -3384,6 +3384,9 @@ msgstr "Կտրել"
 
 msgid "Show Text"
 msgstr "Ցույց տալ տեքստը"
+
+msgid "Find a node"
+msgstr "Գտնել ճյուղ"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Վերականգնե՞լ սկզբնադիր տարբերակը։"

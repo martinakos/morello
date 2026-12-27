@@ -921,9 +921,6 @@ msgstr "Le terme '%s' est introuvable"
 msgid "Command Palette"
 msgstr "Palette de commandes"
 
-msgid "Quick Node Selection"
-msgstr "Sélection rapide de nœud"
-
 msgid "Browse Tags"
 msgstr "Parcourir les étiquettes"
 
@@ -2294,9 +2291,11 @@ msgstr "Supprimer le nœud sélectionné"
 msgid "Find/Replace"
 msgstr "Chercher/Remplacer"
 
-# where to place the underscore?
-msgid "_Quick Node Selection..."
-msgstr "Sélection rapide de nœuds..."
+msgid "Find a _Node in the Tree"
+msgstr "Rechercher un _nœud dans l'arborescence"
+
+msgid "Find a Node by Its Name"
+msgstr "Rechercher un nœud par son nom"
 
 # where to place the underscore?
 msgid "Find in _Nodes Names and Tags..."
@@ -3468,6 +3467,9 @@ msgstr "Rogner"
 
 msgid "Show Text"
 msgstr "Afficher le texte"
+
+msgid "Find a node"
+msgstr "Rechercher un nœud"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Êtes-vous sûr de vouloir restaurer les valeurs par défaut ?"

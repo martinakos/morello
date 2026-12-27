@@ -911,9 +911,6 @@ msgstr "Iskani vzorec %s ni bil najden"
 msgid "Command Palette"
 msgstr "Ukazna paleta"
 
-msgid "Quick Node Selection"
-msgstr "Hitri izbor vozlišča"
-
 msgid "Browse Tags"
 msgstr "Prebrskaj oznake"
 
@@ -2239,8 +2236,11 @@ msgstr "Izbriši izbrano vozlišče"
 msgid "Find/Replace"
 msgstr "Najdi/Zamenjaj"
 
-msgid "_Quick Node Selection..."
-msgstr "_Hitri izbor vozlišča..."
+msgid "Find a _Node in the Tree"
+msgstr "Najdi _vozlišče v drevesu"
+
+msgid "Find a Node by Its Name"
+msgstr "Najdi vozlišče po imenu"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Najdi v _imenih vozlišč in oznakah..."
@@ -3392,6 +3392,9 @@ msgstr "Obreži"
 
 msgid "Show Text"
 msgstr "Pokaži besedilo"
+
+msgid "Find a node"
+msgstr "Najdi vozlišče"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ali ste prepričani, da želite ponastaviti na privzeto?"

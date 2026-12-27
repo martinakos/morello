@@ -920,9 +920,6 @@ msgstr "Το πρότυπο '%s' δεν βρέθηκε"
 msgid "Command Palette"
 msgstr "Παλέτα εντολών"
 
-msgid "Quick Node Selection"
-msgstr "Επέλεξε Γρήγορο Κόμβο"
-
 msgid "Browse Tags"
 msgstr "Περιήγηση στις ετικέτες"
 
@@ -2260,8 +2257,11 @@ msgstr "Διαγραφή του επιλεγμένου κόμβου"
 msgid "Find/Replace"
 msgstr "Αναζήτηση/Αντικατάσταση"
 
-msgid "_Quick Node Selection..."
-msgstr "_Επιλογή Γρήγορου Κόμβου..."
+msgid "Find a _Node in the Tree"
+msgstr "Εύρεση _κόμβου στο δένδρο"
+
+msgid "Find a Node by Its Name"
+msgstr "Εύρεση κόμβου με το όνομά του"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Αναζήτηση στους κόμβους και στις ετικέτες..."
@@ -3412,6 +3412,9 @@ msgstr "Περικοπή"
 
 msgid "Show Text"
 msgstr "Εμφάνιση κειμένου"
+
+msgid "Find a node"
+msgstr "Εύρεση κόμβου"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Είσαι σίγουρος/η για την επαναφορά των προεπιλογών;"

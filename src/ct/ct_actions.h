@@ -76,8 +76,8 @@ public:
     void dialog_preferences();
     void preferences_import();
     void preferences_export();
-    void command_selnode() { command_selnode_str(CtString{}); }
-    void command_selnode_str(const CtString& entryStr);
+    // Goes to the field above the tree, with this text or with the one that it has
+    void find_node_in_tree(const CtString& text);
     void command_palette();
 
     // ---- ct_actions_tree.cc

@@ -915,9 +915,6 @@ msgstr "Шаблон '%s' не знайдено"
 msgid "Command Palette"
 msgstr "Палітра команд"
 
-msgid "Quick Node Selection"
-msgstr "Швидкий вибір гілку"
-
 msgid "Browse Tags"
 msgstr "Перегляд тегів"
 
@@ -2242,8 +2239,11 @@ msgstr "Видалити гілку"
 msgid "Find/Replace"
 msgstr "Пошук/Заміна"
 
-msgid "_Quick Node Selection..."
-msgstr "Швидкий вибір гілку..."
+msgid "Find a _Node in the Tree"
+msgstr "Знайти _гілку в дереві"
+
+msgid "Find a Node by Its Name"
+msgstr "Знайти гілку за назвою"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Пошук по всіх гілках та тегах..."
@@ -3388,6 +3388,9 @@ msgstr "Обрізати"
 
 msgid "Show Text"
 msgstr "Показати текст"
+
+msgid "Find a node"
+msgstr "Знайти гілку"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ви впевнені, що хочете скинути налаштування?"

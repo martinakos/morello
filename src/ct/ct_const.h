@@ -298,7 +298,7 @@ const inline static char* MENUBAR_TREE_DEFAULT {
     "tree_all_sort_desc,},separator,tree_node_del"
 };
 const inline static char* MENUBAR_SEARCH_DEFAULT {
-    "select_node,find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,"
+    "find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,"
     "separator,replace_in_node,replace_in_allnodes,replace_iter_fw,separator,"
     "tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"
 };

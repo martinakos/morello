@@ -913,9 +913,6 @@ msgstr "Šablonas '%s' nerastas"
 msgid "Command Palette"
 msgstr "Komandų paletė"
 
-msgid "Quick Node Selection"
-msgstr "Greitas užrašo pasirinkimas"
-
 msgid "Browse Tags"
 msgstr "Naršyti etiketes"
 
@@ -2248,8 +2245,11 @@ msgstr "Ištrinti pasirinktą užrašą"
 msgid "Find/Replace"
 msgstr "Rasti/Pakeisti"
 
-msgid "_Quick Node Selection..."
-msgstr "Greitas užrašo pasirinkimas..."
+msgid "Find a _Node in the Tree"
+msgstr "Rasti _užrašą medyje"
+
+msgid "Find a Node by Its Name"
+msgstr "Rasti užrašą pagal pavadinimą"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Rasti užrašų pavadinimuose ir etiketėse..."
@@ -3395,6 +3395,9 @@ msgstr "Apkirpti"
 
 msgid "Show Text"
 msgstr "Rodyti tekstą"
+
+msgid "Find a node"
+msgstr "Rasti užrašą"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ar tikrai norite atkurti numatytuosius nustatymus?"

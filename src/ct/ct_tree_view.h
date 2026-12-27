@@ -24,10 +24,14 @@
 
 #include "ct_signal.h"
 #include "ct_treestore.h"
+#include <QPersistentModelIndex>
 #include <QTreeView>
+#include <map>
+#include <set>
 
 class CtConfig;
 class QHBoxLayout;
+class QLineEdit;
 class QToolButton;
 
 // The tree of the nodes
@@ -50,6 +54,22 @@ public:
     void set_theme_colours();
     // The selected row in another colour, to show where something was done
     void set_selection_marked(bool on);
+
+    // Only the nodes with all these words in their name, and the ones above them. With no text the tree is again as
+    // it was, with the same branches open
+    void set_filter(const CtString& text);
+    bool is_filtered() const { return _isFiltered; }
+    bool is_match(const QModelIndex& index) const;
+    size_t num_matches() const { return _matchesInOrder.size(); }
+    // One of the matches is marked: the one that would be opened
+    CtTreeIter get_marked_match() const;
+    void move_marked_match(int step);
+    void show_marked_match(bool on);
+    bool is_marked_match(const QModelIndex& index) const { return _isMarkedShown and index.isValid() and index == _marked; }
+    // Without what the filter has opened
+    bool row_expanded_without_filter(const CtTreeIter& treeIter) const;
+    // The tree is whole again, because a node that was not shown has been selected or there is another document
+    CtSignal<void()>& signal_filter_ended() { return _signalFilterEnded; }
 
     enum class DropPlace { Before, After, Into };
     // Shift is held: the node that moves is not selected
@@ -75,8 +95,21 @@ protected:
     QItemSelectionModel::SelectionFlags selectionCommand(const QModelIndex& index, const QEvent* pEvent) const override;
 
 private:
+    void _end_filter();
+    void _forget_filter();
+    bool _is_hidden(const CtTreeIter& treeIter) const;
+    void _mark(const QModelIndex& index);
+
     CtConfig* const _pCtConfig;
     CtTreeStore* _pTreeStore{nullptr};
+    bool _isFiltered{false};
+    bool _isMarkedShown{false};
+    std::set<int64_t> _matches;
+    std::vector<int64_t> _matchesInOrder;
+    QPersistentModelIndex _marked;
+    std::map<int64_t, bool> _expandedBefore; // for each node, when the filter started
+    int64_t _selectedBefore{0};
+    CtSignal<void()> _signalFilterEnded;
     CtSignal<void(const CtTreeIter&, const CtTreeIter&, DropPlace, bool)> _signalNodeDropped;
     CtSignal<void()> _signalCursorChanged;
     CtSignal<void()> _signalCursorWillChange;
@@ -85,7 +118,7 @@ private:
     CtSignal<void(const QPoint&)> _signalContextMenu;
 };
 
-// The tree in the window, with a thin row of small buttons above it
+// The tree in the window. Above it there is a thin row, with a field to find a node by its name and small buttons
 class CtTreePanel : public QFrame
 {
     Q_OBJECT
@@ -93,12 +126,27 @@ public:
     explicit CtTreePanel(CtTreeView* pTreeView, QWidget* pParent = nullptr);
 
     void add_button(QAction* pAction, const std::string& image);
+    // The command that goes to the field, for its tool tip
+    void set_find_action(QAction* pAction);
+    // Goes to the field, with this text or with the one that it has
+    void start_find(const CtString& text);
+    void end_find();
+    QLineEdit* get_find_field() const { return _pFind; }
+    // The field was left with Enter or with Escape
+    CtSignal<void()>& signal_find_left() { return _signalFindLeft; }
     // The colours are the ones of the tree
     void apply_config();
+
+protected:
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override;
 
 private:
     CtTreeView*  _pTreeView;
     QWidget*     _pRow;
     QHBoxLayout* _pRowLayout;
+    QLineEdit*   _pFind;
+    QAction*     _pFindIcon;
+    QAction*     _pFindClear;
+    CtSignal<void()> _signalFindLeft;
     std::vector<std::pair<QToolButton*, std::string /*image*/>> _buttons;
 };

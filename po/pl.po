@@ -910,9 +910,6 @@ msgstr "Wyrażenie '%s' nie zostało znalezione"
 msgid "Command Palette"
 msgstr "Paleta poleceń"
 
-msgid "Quick Node Selection"
-msgstr "Szybkie wybieranie gałęzi"
-
 msgid "Browse Tags"
 msgstr "Przeglądaj tagi"
 
@@ -2236,8 +2233,11 @@ msgstr "Usuń zaznaczoną gałąź"
 msgid "Find/Replace"
 msgstr "Znajdź/Zamień"
 
-msgid "_Quick Node Selection..."
-msgstr "_Szybkie wybieranie gałęzi..."
+msgid "Find a _Node in the Tree"
+msgstr "Znajdź _gałąź w drzewie"
+
+msgid "Find a Node by Its Name"
+msgstr "Znajdź gałąź według nazwy"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "Znajdź w _nazwach gałęzi i tagach..."
@@ -3385,6 +3385,9 @@ msgstr "Przytnij"
 
 msgid "Show Text"
 msgstr "Pokaż tekst"
+
+msgid "Find a node"
+msgstr "Znajdź gałąź"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Jesteś pewien, że chcesz przywrócić ustawienia do wartości domyślnych?"

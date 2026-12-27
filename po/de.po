@@ -919,9 +919,6 @@ msgstr "Suchmuster '%s' nicht gefunden"
 msgid "Command Palette"
 msgstr "Befehlspalette"
 
-msgid "Quick Node Selection"
-msgstr "Schnelle Knotenauswahl"
-
 msgid "Browse Tags"
 msgstr "Tags durchsuchen"
 
@@ -2255,8 +2252,11 @@ msgstr "Markierten Knoten löschen"
 msgid "Find/Replace"
 msgstr "Suchen/Ersetzen"
 
-msgid "_Quick Node Selection..."
-msgstr "_Schnelle Knotenauswahl..."
+msgid "Find a _Node in the Tree"
+msgstr "_Knoten im Baum suchen"
+
+msgid "Find a Node by Its Name"
+msgstr "Einen Knoten nach seinem Namen suchen"
 
 msgid "Find in _Nodes Names and Tags..."
 msgstr "In Knotennamen und _Tags suchen..."
@@ -3403,6 +3403,9 @@ msgstr "Zuschneiden"
 
 msgid "Show Text"
 msgstr "Text zeigen"
+
+msgid "Find a node"
+msgstr "Knoten suchen"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Standardeinstellungen wirklich wiederherstellen?"
