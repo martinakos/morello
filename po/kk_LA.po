@@ -262,6 +262,13 @@ msgstr "Sýretterdegi mátindi oqıtyn faıldar %s ishinde joq"
 msgid "No Table is Selected."
 msgstr "Mátin erekshelengen emes"
 
+msgid "Link Address"
+msgstr "Sılteme mekenjaıy"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV faılyna tek kesteniń mátini saqtalady. Mynalar qaldyrylady:"
+
 msgid "New Child Node Properties"
 msgstr "Qasıet jańa enshiles taral"
 
@@ -2061,8 +2068,8 @@ msgstr ""
 "\n"
 "Kesteniń qasıetin ózgertý"
 
-msgid "_Table Export..."
-msgstr "Kesteniń eksporty"
+msgid "Export _Text as CSV..."
+msgstr "_Mátindi CSV retinde eksporttaý..."
 
 msgid "Export Table as CSV File"
 msgstr ""

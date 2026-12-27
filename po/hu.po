@@ -241,6 +241,13 @@ msgstr "A képek szövegének olvasásához szükséges fájlok nincsenek itt: %
 msgid "No Table is Selected."
 msgstr "Nincs kijelölt szöveg."
 
+msgid "Link Address"
+msgstr "Hivatkozás címe"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "A CSV-fájlba csak a táblázat szövege kerül. Ezek kimaradnak:"
+
 msgid "New Child Node Properties"
 msgstr "Új alcsomópont tulajdonságai"
 
@@ -1818,8 +1825,8 @@ msgstr "Táblázat _tulajdonságok módosítása..."
 msgid "Edit the Table Properties"
 msgstr "Táblázat tulajdonságainak módosítása"
 
-msgid "_Table Export..."
-msgstr "Táblázat _exportálása..."
+msgid "Export _Text as CSV..."
+msgstr "_Szöveg exportálása CSV-be..."
 
 msgid "Export Table as CSV File"
 msgstr "Táblázat exportálása CSV fájlba"

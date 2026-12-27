@@ -79,4 +79,4 @@ A section stays as it is while its **Apply to** is **None**, so you can change s
 
 ## Export
 
-[PDF and HTML export](export-and-interface.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of tables. **Table Export**, in the menu of the table, saves it as a CSV file.
+[PDF and HTML export](export-and-interface.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of tables. **Export Text as CSV**, in the menu of the table, saves only the text of the cells, for a spreadsheet. If the table has images, other objects or links, you are told what will be left out.

@@ -20,12 +20,19 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_dialogs.h"
+#include "ct_image.h"
 #include "ct_menu.h"
 #include "tests_gui_common.h"
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QFileDialog>
+#include <QLineEdit>
 #include <QMenu>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <functional>
 #include <memory>
 #include <tuple>
@@ -193,6 +200,58 @@ TEST_F(TableInUseTest, TheMenuIsForTheTableThatWasClicked)
             expect_page_is_the_model();
         }
     }
+}
+
+// The question comes only when the table has something that a CSV file cannot have
+TEST_F(TableInUseTest, ExportAsCsv)
+{
+    set_page("before after", {FIRST});
+    enter(FIRST);
+    const fs::path path = fs::path{_dir.path().toStdString()} / "table.csv";
+    CtDialogs::set_no_gui(false);
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs); // the window for files of Qt
+    auto guard = scope_guard([](void*) {
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, false);
+        CtDialogs::set_no_gui(true);
+    });
+    // The text of the question, and whether a file was asked for
+    const auto f_export = [&](const QMessageBox::StandardButton answer) {
+        std::pair<QString, bool> seen{"", false};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                seen.first = pBox->text();
+                pBox->button(answer)->click();
+            }
+            else if (auto pFiles = qobject_cast<QFileDialog*>(pModal); pFiles and not seen.second) {
+                seen.second = true;
+                auto pName = pFiles->findChild<QLineEdit*>("fileNameEdit");
+                if (pName) pName->setText(QString::fromStdString(path.string()));
+                QTest::keyClick(pName ? static_cast<QWidget*>(pName) : pFiles, pName ? Qt::Key_Return : Qt::Key_Escape);
+            }
+        });
+        timer.start(30);
+        _pWin->get_ct_actions()->table_export();
+        return seen;
+    };
+    EXPECT_EQ((std::pair<QString, bool>{"", true}), f_export(QMessageBox::No));
+    const std::string csv = fs::file_get_contents(path.string());
+    EXPECT_EQ(4, QString::fromStdString(csv).count("word"));
+    fs::remove(path);
+
+    CtWidgetDesc anchor{CtAnchWidgType::ImageAnchor};
+    anchor.setProperty("anchor", "name");
+    const CtTextBufferPtr pCell = table(FIRST)->get_cell_buffer(1, 1);
+    (void)insertObject(pCell, pCell->end(), anchor);
+    enter(FIRST);
+    const auto [question, askedForFile] = f_export(QMessageBox::No);
+    EXPECT_TRUE(question.contains("1 × Anchor")) << question.toStdString();
+    EXPECT_FALSE(question.contains("Image")) << question.toStdString();
+    EXPECT_FALSE(askedForFile);
+    EXPECT_FALSE(fs::exists(path));
+    EXPECT_TRUE(f_export(QMessageBox::Yes).second);
+    EXPECT_EQ(csv, fs::file_get_contents(path.string()));
 }
 
 TEST_F(TableInUseTest, ATableThatWasLeftDoesNotChange)

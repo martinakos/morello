@@ -244,6 +244,13 @@ msgstr "Файлів для читання тексту із зображень 
 msgid "No Table is Selected."
 msgstr "Таблиця не виділена."
 
+msgid "Link Address"
+msgstr "Адреса посилання"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "У файл CSV потрапляє лише текст таблиці. Це буде пропущено:"
+
 msgid "New Child Node Properties"
 msgstr "Нові параметри дочірньої гілки"
 
@@ -1819,8 +1826,8 @@ msgstr "Редагувати властивості таблиці..."
 msgid "Edit the Table Properties"
 msgstr "Редагувати властивості таблиці"
 
-msgid "_Table Export..."
-msgstr "Експорт таблиці..."
+msgid "Export _Text as CSV..."
+msgstr "Експортувати _текст у CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Експорт таблиці в файл CSV"

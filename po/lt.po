@@ -241,6 +241,13 @@ msgstr "Failų paveikslėlių tekstui skaityti nėra čia: %s"
 msgid "No Table is Selected."
 msgstr "Nepasirinkta lentelė."
 
+msgid "Link Address"
+msgstr "Nuorodos adresas"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "Į CSV failą įrašomas tik lentelės tekstas. Tai bus praleista:"
+
 msgid "New Child Node Properties"
 msgstr "Naujo vaiko savybės"
 
@@ -1819,8 +1826,8 @@ msgstr "Keisti lentelės savybes..."
 msgid "Edit the Table Properties"
 msgstr "Keisti lentelės savybes"
 
-msgid "_Table Export..."
-msgstr "Eksportuoti lentelę..."
+msgid "Export _Text as CSV..."
+msgstr "Eksportuoti _tekstą kaip CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Eksportuoti lentelę kaip CSV failą"

@@ -262,6 +262,13 @@ msgstr "Суреттердегі мәтінді оқитын файлдар %s �
 msgid "No Table is Selected."
 msgstr "Мәтiн ерекшеленген емес"
 
+msgid "Link Address"
+msgstr "Сілтеме мекенжайы"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV файлына тек кестенің мәтіні сақталады. Мыналар қалдырылады:"
+
 msgid "New Child Node Properties"
 msgstr "Қасиет жаңа еншiлес тарал"
 
@@ -2059,8 +2066,8 @@ msgstr ""
 "\n"
 "Кестенiң қасиетiн өзгерту"
 
-msgid "_Table Export..."
-msgstr "Кестенiң экспорты"
+msgid "Export _Text as CSV..."
+msgstr "_Мәтінді CSV ретінде экспорттау..."
 
 msgid "Export Table as CSV File"
 msgstr ""

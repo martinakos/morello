@@ -204,6 +204,25 @@ TEST(TableOps, Csv)
     fs::remove(path);
 }
 
+TEST(TableOps, WhatACsvFileLeavesOut)
+{
+    CtWidgetDesc desc = table({{"a", "b"}, {"c", "d"}});
+    EXPECT_TRUE(CtTableOps::not_in_csv(desc).empty());
+    const auto f_object = [&desc](const size_t row, const size_t col, const CtAnchWidgType type) {
+        desc.richTableData[row][col].embeddedWidgets.push_back(CtWidgetDesc{type});
+    };
+    f_object(0, 0, CtAnchWidgType::ImagePng);
+    f_object(1, 1, CtAnchWidgType::ImagePng);
+    f_object(1, 1, CtAnchWidgType::ImageLatex);
+    // one link with a bold part, and another one after it
+    auto& spans = desc.richTableData[1][0].textSpans;
+    spans = {CtTextSpan{CtString{"one "}, {{CtConst::TAG_LINK, "webs http://a"}}},
+             CtTextSpan{CtString{"link"}, {{CtConst::TAG_LINK, "webs http://a"}, {CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}}},
+             CtTextSpan{CtString{"other"}, {{CtConst::TAG_LINK, "webs http://b"}}}, CtTextSpan{CtString{" text"}}};
+    EXPECT_EQ((std::map<CtAnchWidgType, int>{{CtAnchWidgType::ImagePng, 2}, {CtAnchWidgType::ImageLatex, 1}, {CtAnchWidgType::Link, 2}}),
+              CtTableOps::not_in_csv(desc));
+}
+
 TEST(TableOps, PasteOfARowOrAColumn)
 {
     CtWidgetDesc desc = table({{"a", "b"}, {"c", "d"}});

@@ -25,6 +25,7 @@
 
 #include "ct_node_content.h"
 #include "ct_table_style.h"
+#include <map>
 #include <string>
 #include <vector>
 
@@ -94,6 +95,8 @@ CtWidgetDesc make_table(const std::vector<std::vector<CtCellContent>>& cells, in
 CtWidgetDesc make_table(size_t rows, size_t cols, int col_width_default);
 
 std::string to_csv(const CtWidgetDesc& table);
+// How many objects of each type are in the cells, and links, that have an address. A CSV file has no place for them
+std::map<CtAnchWidgType, int> not_in_csv(const CtWidgetDesc& table);
 // Throws std::runtime_error if the file cannot be read
 std::vector<std::vector<CtCellContent>> cells_from_csv(const std::string& filepath);
 

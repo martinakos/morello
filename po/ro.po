@@ -244,6 +244,13 @@ msgstr "Fișierele pentru citirea textului din imagini nu sunt în %s"
 msgid "No Table is Selected."
 msgstr "Niciun text nu a fost selectat."
 
+msgid "Link Address"
+msgstr "Adresa legăturii"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "Într-un fișier CSV se salvează doar textul tabelului. Acestea vor fi omise:"
+
 msgid "New Child Node Properties"
 msgstr "Proprietăți nod copil nou"
 
@@ -1829,8 +1836,8 @@ msgstr "_Editează proprietăți tabel..."
 msgid "Edit the Table Properties"
 msgstr "Editează proprietățile tabelului"
 
-msgid "_Table Export..."
-msgstr "_Exportă tabel..."
+msgid "Export _Text as CSV..."
+msgstr "Exportă _textul ca CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportă tabel ca fișier CSV"

@@ -241,6 +241,13 @@ msgstr "Los archivos para leer el texto de las imágenes no están en %s"
 msgid "No Table is Selected."
 msgstr "No hay texto seleccionado."
 
+msgid "Link Address"
+msgstr "Dirección de enlace"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "En un archivo CSV solo se guarda el texto de la tabla. Esto se omitirá:"
+
 msgid "New Child Node Properties"
 msgstr "Propiedades del nuevo nodo hijo"
 
@@ -1822,8 +1829,8 @@ msgstr "_Editar propiedades de la tabla."
 msgid "Edit the Table Properties"
 msgstr "Editar las propiedades de la tabla"
 
-msgid "_Table Export..."
-msgstr "Exportar tabla."
+msgid "Export _Text as CSV..."
+msgstr "Exportar el _texto como CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Exportar tabla como archivo CSV"

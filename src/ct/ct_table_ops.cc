@@ -462,6 +462,24 @@ std::string to_csv(const CtWidgetDesc& table)
     return CtCSV::table_to_csv(texts);
 }
 
+std::map<CtAnchWidgType, int> not_in_csv(const CtWidgetDesc& table)
+{
+    std::map<CtAnchWidgType, int> numbers;
+    for (const auto& row : table.richTableData) {
+        for (const CtCellContent& cell : row) {
+            for (const CtWidgetDesc& object : cell.embeddedWidgets) ++numbers[object.type];
+            // a link with more than one format has more than one piece
+            std::string before;
+            for (const CtTextSpan& span : cell.textSpans) {
+                const std::string link = span.getAttribute(CtConst::TAG_LINK);
+                if (not link.empty() and link != before) ++numbers[CtAnchWidgType::Link];
+                before = link;
+            }
+        }
+    }
+    return numbers;
+}
+
 std::vector<std::vector<CtCellContent>> cells_from_csv(const std::string& filepath)
 {
     std::vector<std::vector<CtCellContent>> cells;

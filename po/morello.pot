@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:49+0100\n"
+"POT-Creation-Date: 2026-12-28 00:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -233,6 +233,25 @@ msgid "The files to read the text of images are not in %s"
 msgstr ""
 
 msgid "No Table is Selected."
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "LaTeX"
+msgstr ""
+
+msgid "Embedded File"
+msgstr ""
+
+msgid "Anchor"
+msgstr ""
+
+msgid "Link Address"
+msgstr ""
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
 msgstr ""
 
 msgid "New Child Node Properties"
@@ -1799,7 +1818,7 @@ msgstr ""
 msgid "Edit the Table Properties"
 msgstr ""
 
-msgid "_Table Export..."
+msgid "Export _Text as CSV..."
 msgstr ""
 
 msgid "Export Table as CSV File"
@@ -3022,18 +3041,6 @@ msgstr ""
 msgid "Table Cell"
 msgstr ""
 
-msgid "Image"
-msgstr ""
-
-msgid "LaTeX"
-msgstr ""
-
-msgid "Anchor"
-msgstr ""
-
-msgid "Embedded File"
-msgstr ""
-
 msgid "Context Menu:"
 msgstr ""
 
@@ -3064,6 +3071,15 @@ msgstr ""
 msgid "Canvas Editing Mode"
 msgstr ""
 
+msgid "Zoom"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
+msgid "Zoom In"
+msgstr ""
+
 msgid "Stop"
 msgstr ""
 
@@ -3077,9 +3093,6 @@ msgid "Date Modified"
 msgstr ""
 
 msgid "Subnodes"
-msgstr ""
-
-msgid "Zoom"
 msgstr ""
 
 msgid ""
@@ -3280,12 +3293,6 @@ msgid "Collapse All"
 msgstr ""
 
 msgid "Full Screen"
-msgstr ""
-
-msgid "Zoom In"
-msgstr ""
-
-msgid "Zoom Out"
 msgstr ""
 
 msgid "Add Row"

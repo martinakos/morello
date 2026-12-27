@@ -240,6 +240,13 @@ msgstr "그림의 글자를 읽는 파일이 %s에 없습니다"
 msgid "No Table is Selected."
 msgstr "텍스트가 선택되어 있지 않습니다."
 
+msgid "Link Address"
+msgstr "링크 주소"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV 파일에는 표의 텍스트만 저장됩니다. 다음 항목은 제외됩니다:"
+
 msgid "New Child Node Properties"
 msgstr "새 하위 노트의 속성"
 
@@ -1813,8 +1820,8 @@ msgstr "표 속성을 편집...(_E)"
 msgid "Edit the Table Properties"
 msgstr "표 속성 수정"
 
-msgid "_Table Export..."
-msgstr "테이블 내보내기...(_T)"
+msgid "Export _Text as CSV..."
+msgstr "텍스트를 CSV로 내보내기(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "표를 CSV 파일로 내보내기"

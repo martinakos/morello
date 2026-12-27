@@ -248,6 +248,13 @@ msgstr "Τα αρχεία για την ανάγνωση κειμένου από
 msgid "No Table is Selected."
 msgstr "Δεν έχει επιλεγεί πίνακας."
 
+msgid "Link Address"
+msgstr "Διεύθυνση συνδέσμου"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "Σε ένα αρχείο CSV αποθηκεύεται μόνο το κείμενο του πίνακα. Αυτά θα παραλειφθούν:"
+
 msgid "New Child Node Properties"
 msgstr "Ιδιότητες νέου υποκόμβου"
 
@@ -1830,8 +1837,8 @@ msgstr "Επεξεργασία Ιδιοτήτων Πίνακα..."
 msgid "Edit the Table Properties"
 msgstr "Επεξεργασία των ιδιοτήτων του πίνακα"
 
-msgid "_Table Export..."
-msgstr "Εξαγωγή πίνακα..."
+msgid "Export _Text as CSV..."
+msgstr "Εξαγωγή _κειμένου ως CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Εξαγωγή πίνακα ως αρχείο CSV"

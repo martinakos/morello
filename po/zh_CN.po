@@ -239,6 +239,13 @@ msgstr "用于识别图片文字的文件不在 %s 中"
 msgid "No Table is Selected."
 msgstr "没有表格被选择"
 
+msgid "Link Address"
+msgstr "链接地址"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV文件只保存表格中的文本。以下内容将被省略："
+
 msgid "New Child Node Properties"
 msgstr "新的子节点属性"
 
@@ -1810,8 +1817,8 @@ msgstr "编辑表格属性(_E)"
 msgid "Edit the Table Properties"
 msgstr "编辑表格属性"
 
-msgid "_Table Export..."
-msgstr "导出表格(_T)"
+msgid "Export _Text as CSV..."
+msgstr "将文本导出为CSV(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "导出表格为CSV文件"

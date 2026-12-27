@@ -241,6 +241,13 @@ msgstr "Պատկերների տեքստը կարդալու նիշքերը %s-ո�
 msgid "No Table is Selected."
 msgstr "Որևէ աղյուսակ չի ընտրված"
 
+msgid "Link Address"
+msgstr "Հղման հասցե"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV նիշքում պահվում է միայն աղյուսակի տեքստը։ Սրանք դուրս կմնան՝"
+
 msgid "New Child Node Properties"
 msgstr "Նոր ենթաճյուղի հատկություններ"
 
@@ -1816,8 +1823,8 @@ msgstr "Ա_ղյուսակի հատկությունների խմբագրում...
 msgid "Edit the Table Properties"
 msgstr "Խմբագրել աղյուսակի հատկությունները"
 
-msgid "_Table Export..."
-msgstr "_Աղյուսակի արտա_հանում..."
+msgid "Export _Text as CSV..."
+msgstr "Արտահանել _տեքստը որպես CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Աղյուսակն արտահանել որպես CSV նիշք"

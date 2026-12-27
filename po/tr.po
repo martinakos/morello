@@ -241,6 +241,13 @@ msgstr "Resimlerdeki metni okuma dosyaları burada değil: %s"
 msgid "No Table is Selected."
 msgstr "Seçili Tablo Yok."
 
+msgid "Link Address"
+msgstr "Bağlantı Adresi"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV dosyasına yalnızca tablonun metni kaydedilir. Bunlar dışarıda bırakılacak:"
+
 msgid "New Child Node Properties"
 msgstr "Yeni Alt Not Özellikleri"
 
@@ -1817,8 +1824,8 @@ msgstr "Tablo Özelliklerini Düzenle..."
 msgid "Edit the Table Properties"
 msgstr "Tablo Özelliklerini Düzenle"
 
-msgid "_Table Export..."
-msgstr "Tabloyu Dışa Aktar..."
+msgid "Export _Text as CSV..."
+msgstr "_Metni CSV Olarak Dışa Aktar..."
 
 msgid "Export Table as CSV File"
 msgstr "Tabloyu CSV Dosyası Olarak Dışa Aktar"

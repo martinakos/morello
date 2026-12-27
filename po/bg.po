@@ -241,6 +241,13 @@ msgstr "Файловете за четене на текст от изображ
 msgid "No Table is Selected."
 msgstr "Няма избрана таблица."
 
+msgid "Link Address"
+msgstr "Адрес на връзка"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "Във файла CSV влиза само текстът на таблицата. Това ще бъде пропуснато:"
+
 msgid "New Child Node Properties"
 msgstr "Нови свойства на дъщерния клон"
 
@@ -1820,8 +1827,8 @@ msgstr "Редактиране на свойствата на таблицата
 msgid "Edit the Table Properties"
 msgstr "Редактиране на свойствата на таблицата"
 
-msgid "_Table Export..."
-msgstr "Експортирай таблица..."
+msgid "Export _Text as CSV..."
+msgstr "Експортиране на _текста като CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "Експортиране на таблица в CSV файл"

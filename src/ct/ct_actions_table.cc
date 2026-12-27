@@ -244,7 +244,17 @@ void CtActions::table_set_props(const CtTableOps::PropsChange& change, const std
 void CtActions::table_export()
 {
     if (not _is_there_table_or_error(false/*to_change*/)) return;
-    const std::string csv = CtTableOps::to_csv(curr_table_anchor->to_widget_desc(0));
+    const CtWidgetDesc table = curr_table_anchor->to_widget_desc(0);
+    const std::map<CtAnchWidgType, int> leftOut = CtTableOps::not_in_csv(table);
+    CtString lines;
+    for (const auto& [type, name] : std::vector<std::pair<CtAnchWidgType, CtString>>{
+             {CtAnchWidgType::ImagePng, _("Image")}, {CtAnchWidgType::ImageLatex, _("LaTeX")}, {CtAnchWidgType::ImageEmbFile, _("Embedded File")},
+             {CtAnchWidgType::ImageAnchor, _("Anchor")}, {CtAnchWidgType::Link, _("Link Address")}}) {
+        if (const auto it = leftOut.find(type); it != leftOut.end()) lines += CtString{QString{"\n%1 × "}.arg(it->second)} + name;
+    }
+    if (not lines.empty() and not CtDialogs::question_dialog(CtString{_("Only the text of the table goes into a CSV file. These will be left out:")} + "\n" +
+                                                             lines + "\n\n" + _("Do you want to Continue?"), *_pCtMainWin)) return;
+    const std::string csv = CtTableOps::to_csv(table);
     CtDialogs::CtFileSelectArgs args{};
     args.curr_folder = _pCtConfig->pickDirCsv;
     args.filter_name = _("CSV File");

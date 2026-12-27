@@ -240,6 +240,13 @@ msgstr "ملفات قراءة نص الصور غير موجودة في %s"
 msgid "No Table is Selected."
 msgstr "لم يتم تحديد أي نص."
 
+msgid "Link Address"
+msgstr "عنوان الرابط"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "يُحفظ نص الجدول فقط في ملف CSV. سيُترك ما يلي:"
+
 msgid "New Child Node Properties"
 msgstr "خصائص الغصن الجديد"
 
@@ -1811,8 +1818,8 @@ msgstr "_تعديل خصائص الجدول..."
 msgid "Edit the Table Properties"
 msgstr "تعديل خصائص الجدول"
 
-msgid "_Table Export..."
-msgstr "_تصدير الجدول..."
+msgid "Export _Text as CSV..."
+msgstr "تصدير النص بصيغة CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "تصدير الجدول بصيغة CSV"

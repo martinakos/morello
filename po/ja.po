@@ -241,6 +241,13 @@ msgstr "画像の文字を読み取るためのファイルが %s にありま�
 msgid "No Table is Selected."
 msgstr "表が選択されていません。"
 
+msgid "Link Address"
+msgstr "リンクのアドレス"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSVファイルに保存されるのは表のテキストだけです。次のものは含まれません:"
+
 msgid "New Child Node Properties"
 msgstr "新しい子ノードのプロパティ"
 
@@ -1817,8 +1824,8 @@ msgstr "表のプロパティを編集(_E)..."
 msgid "Edit the Table Properties"
 msgstr "表のプロパティを編集"
 
-msgid "_Table Export..."
-msgstr "表のエクスポート(_T)..."
+msgid "Export _Text as CSV..."
+msgstr "テキストをCSVとしてエクスポート(_T)..."
 
 msgid "Export Table as CSV File"
 msgstr "表をCSVファイルにエクスポート"

@@ -241,6 +241,13 @@ msgstr "فایل‌های خواندن متن تصویرها در %s نیستن�
 msgid "No Table is Selected."
 msgstr "جدولی انتخاب نشده است."
 
+msgid "Link Address"
+msgstr "نشانی پیوند"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "فقط متن جدول در فایل CSV ذخیره می‌شود. این موارد کنار گذاشته می‌شوند:"
+
 msgid "New Child Node Properties"
 msgstr "مشخصات گره فرزند جدید"
 
@@ -1813,8 +1820,8 @@ msgstr "ویرایش مشخصات جدول..."
 msgid "Edit the Table Properties"
 msgstr "ویرایش مشخصات جدول"
 
-msgid "_Table Export..."
-msgstr "خروجی از جدول..."
+msgid "Export _Text as CSV..."
+msgstr "خروجی متن به صورت CSV..."
 
 msgid "Export Table as CSV File"
 msgstr "خروجی به عنوان فایل CSV"

@@ -262,6 +262,13 @@ msgstr "Файлов для чтения текста с изображений 
 msgid "No Table is Selected."
 msgstr "Текст не выделен"
 
+msgid "Link Address"
+msgstr "Адрес ссылки"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "В файл CSV попадает только текст таблицы. Это будет пропущено:"
+
 msgid "New Child Node Properties"
 msgstr "Свойства новой дочерней ветви"
 
@@ -2065,8 +2072,8 @@ msgstr ""
 "\n"
 "Изменить свойства таблицы"
 
-msgid "_Table Export..."
-msgstr "Экспорт таблицы"
+msgid "Export _Text as CSV..."
+msgstr "Экспортировать _текст в CSV..."
 
 msgid "Export Table as CSV File"
 msgstr ""

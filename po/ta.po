@@ -238,6 +238,13 @@ msgstr "படங்களின் உரையைப் படிக்கு�
 msgid "No Table is Selected."
 msgstr "எந்த அட்டவணையும் தேர்ந்தெடுக்கப்படவில்லை."
 
+msgid "Link Address"
+msgstr "இணைப்பு முகவரி"
+
+msgid ""
+"Only the text of the table goes into a CSV file. These will be left out:"
+msgstr "CSV கோப்பில் அட்டவணையின் உரை மட்டுமே சேமிக்கப்படும். இவை விடப்படும்:"
+
 msgid "New Child Node Properties"
 msgstr "புதிய குழந்தை முனை பண்புகள்"
 
@@ -1814,8 +1821,8 @@ msgstr "_அட்டவணை பண்புகளைத் திருத்
 msgid "Edit the Table Properties"
 msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
 
-msgid "_Table Export..."
-msgstr "_டேபிள் ஏற்றுமதி..."
+msgid "Export _Text as CSV..."
+msgstr "உரையை CSV ஆக ஏற்றுமதி செய்..."
 
 msgid "Export Table as CSV File"
 msgstr "அட்டவணையை CSV கோப்பாக ஏற்றுமதி செய்"
