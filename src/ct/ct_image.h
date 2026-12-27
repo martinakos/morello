@@ -76,6 +76,7 @@ public:
     CtPixbufPtr get_orig_pixbuf() const override;
     QSize get_display_size() const override { return _displaySize; }
     void set_display_size(int w, int h);
+    QSize get_orig_size() const { return _origSize; }
 
     CtString get_link() const { return _desc.getLink(); }
     CtString get_ocr_text() const { return _desc.getProperty("ocr_text"); }

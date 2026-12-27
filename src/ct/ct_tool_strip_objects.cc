@@ -26,10 +26,12 @@
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
+#include "ct_image.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_ocr.h"
 #include "ct_style.h"
 #include "ct_table.h"
 #include "ct_text_view.h"
@@ -53,11 +55,12 @@ constexpr int ROW_SPACING{2};         // between the two rows of small controls
 constexpr int SMALL_ICON_SIZE{16};
 
 const char* const TAB_TABLE{"table"};
+const char* const TAB_PICTURE{"picture"};
 
 // These only read the page
 bool is_for_reading(const std::string& commandId)
 {
-    return vec::exists(std::vector<std::string>{"table_copy", "table_row_copy", "table_column_copy", "table_export"}, commandId);
+    return vec::exists(std::vector<std::string>{"table_copy", "table_row_copy", "table_column_copy", "table_export", "img_copy", "img_save"}, commandId);
 }
 
 // A number that is saved while it is typed. The keys of the commands go to the commands
@@ -183,6 +186,14 @@ QLabel* field_label(const CtString& text)
     return pLabel;
 }
 
+// The picture that is selected on its own
+CtImagePng* selected_picture(const CtTextView* pView)
+{
+    CtTextIter start, end;
+    if (not pView or not pView->get_buffer() or not pView->get_buffer()->get_selection_bounds(start, end) or 1 != end.get_offset() - start.get_offset()) return nullptr;
+    return dynamic_cast<CtImagePng*>(get_anchored_widget(start));
+}
+
 } // namespace
 
 // ---- Which tabs there are
@@ -212,7 +223,9 @@ void CtToolStrip::_show_object_tab(const std::string& tabId, const CtString& nam
     const int index = _tab_index(tabId);
     if (visible == (index >= 0)) return;
     if (visible) {
-        _pTabBar->setTabData(_pTabBar->addTab(name), QString::fromStdString(tabId));
+        // the table is always before the picture
+        const int place = TAB_TABLE == tabId and _tab_index(TAB_PICTURE) >= 0 ? _tab_index(TAB_PICTURE) : _pTabBar->count();
+        _pTabBar->setTabData(_pTabBar->insertTab(place, name), QString::fromStdString(tabId));
     }
     else {
         if (index == _pTabBar->currentIndex()) set_current_tab(get_tabs().front().id);
@@ -235,9 +248,13 @@ void CtToolStrip::update_context()
         _pObjectsPage = pPage;
         _pTable = pTable;
         _tableOffset = pTable ? pTable->getOffset() : -1;
+        const bool isInPage = pTable or pView == &_pCtMainWin->get_text_view();
+        _set_picture(isInPage ? selected_picture(pView) : nullptr);
+        _pictureCell = pTable ? std::make_pair(static_cast<int>(pTable->current_row()), static_cast<int>(pTable->current_column())) : std::make_pair(-1, -1);
     }
     else _find_objects_again();
     _show_object_tab(TAB_TABLE, _("Table"), _pTable);
+    _show_object_tab(TAB_PICTURE, _("Picture"), _pPicture);
     _show_object_values();
 }
 
@@ -250,6 +267,22 @@ void CtToolStrip::_find_objects_again()
         _pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pPage->get_iter_at_offset(_tableOffset)));
         if (not _pTable) _tableOffset = -1;
     }
+    if (_pictureOffset >= 0 and not _pPicture) {
+        const auto [row, col] = _pictureCell;
+        const CtTextBufferPtr pBuffer = row < 0 ? pPage : _pTable ? _pTable->get_cell_buffer(static_cast<size_t>(row), static_cast<size_t>(col)) : CtTextBufferPtr{};
+        _set_picture(pBuffer ? dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(_pictureOffset))) : nullptr);
+    }
+}
+
+void CtToolStrip::_set_picture(CtImagePng* pPicture)
+{
+    _pictureOffset = pPicture ? pPicture->getOffset() : -1;
+    if (pPicture == _pPicture) return;
+    if (_pPicture and _picture.pShowText and _picture.pShowText->is_on()) _pPicture->clear_ocr_highlight();
+    if (_picture.pShowText) _picture.pShowText->set_on(false);
+    _pPicture = pPicture;
+    _fIsReadingText = nullptr;
+    _timerReadText.stop();
 }
 
 // To the cell or the page where it was before the strip took it
@@ -259,6 +292,8 @@ void CtToolStrip::_give_focus_back()
     _find_objects_again();
     if (_pTable) _pTable->grab_focus();
     else _pCtMainWin->get_text_view().setFocus();
+    // a cell selects nothing while it does not have the focus
+    if (_pPicture) _pPicture->select_in_text();
 }
 
 // ---- Numbers that wait to be saved
@@ -310,6 +345,7 @@ void CtToolStrip::before_command(const std::string& commandId)
     if (not isWithField and _has_focus()) {
         _give_focus_back();
         if (_pTable) _pCtMainWin->get_ct_actions()->curr_table_anchor = _pTable;
+        if (_pPicture) _pCtMainWin->get_ct_actions()->curr_image_anchor = _pPicture;
     }
     update_states_later();
 }
@@ -400,6 +436,7 @@ void CtToolStrip::_act_on_object(QWidget* pButton, const std::function<void()>& 
     _give_focus_back();
     update_context(); // the cursor may have moved a moment ago
     if (_pTable) _pCtMainWin->get_ct_actions()->curr_table_anchor = _pTable;
+    if (_pPicture) _pCtMainWin->get_ct_actions()->curr_image_anchor = _pPicture;
     const QPointer<CtToolStrip> pThis{this}; // the command may close the window
     fAct();
     if (pThis) update_states();
@@ -409,6 +446,7 @@ void CtToolStrip::_act_on_object(QWidget* pButton, const std::function<void()>& 
 
 void CtToolStrip::_table_number_changed(const QWidget* pField, const PropsChange& change, const char* description)
 {
+    _find_objects_again(); // an undo a moment ago
     if (not _pTable) return;
     _save_later(pField, [this, pTable = _pTable, row = _pTable->current_row(), col = _pTable->current_column(), change, description]() {
         if (not pTable) return;
@@ -552,6 +590,129 @@ void CtToolStrip::_build_table_page()
     pPage->add_group(pGroup);
 }
 
+// ---- Picture
+
+void CtToolStrip::_picture_size_changed(const QSpinBox* pField, const int value)
+{
+    if (not _pPicture) {
+        _find_objects_again(); // an undo a moment ago
+        if (not _pPicture) return;
+        _show_picture_values();
+    }
+    const bool isWidth = pField == _picture.pWidth;
+    if (_keepShape) {
+        QSpinBox* const pOther = isWidth ? _picture.pHeight : _picture.pWidth;
+        const QSignalBlocker blocker{pOther};
+        pOther->setValue(qRound(isWidth ? value / _pictureShape : value * _pictureShape));
+    }
+    // both fields are one value
+    _save_later(_picture.pWidth, [this, pPicture = _pPicture, size = QSize{_picture.pWidth->value(), _picture.pHeight->value()}]() {
+        if (not pPicture) return;
+        CtActions* const pActions = _pCtMainWin->get_ct_actions();
+        pActions->curr_image_anchor = pPicture;
+        pActions->image_set_size(size);
+        // the page has a new object for it
+        if (pActions->curr_image_anchor) _set_picture(pActions->curr_image_anchor);
+        CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
+        if (_has_focus() and pBridge->isTrackingRichCell()) pBridge->endWidgetEdit();
+    });
+}
+
+void CtToolStrip::_build_picture_page()
+{
+    CtStripPage* const pPage = _new_page(TAB_PICTURE);
+    CtActions* const pActions = _pCtMainWin->get_ct_actions();
+
+    CtStripGroup* pGroup = _new_object_group("strip_width", _("Size"), 1);
+    _picture.pWidth = _new_number("strip_picture_width", 1, 10000, _("Width"), [this](const int value) { _picture_size_changed(_picture.pWidth, value); });
+    _picture.pHeight = _new_number("strip_picture_height", 1, 10000, _("Height"), [this](const int value) { _picture_size_changed(_picture.pHeight, value); });
+    pGroup->add_widget(two_rows({{field_label(_("Width")), _picture.pWidth}, {field_label(_("Height")), _picture.pHeight}}, small_height(_pCtConfig->toolStripIconSize), 6));
+    _picture.pKeepShape = _new_object_button("strip_picture_keep_shape", "ct_locked", _("Keep Shape"), _("Lock aspect ratio"), [this]() {
+        _keepShape = not _keepShape;
+        _picture.pKeepShape->set_on(_keepShape);
+    });
+    _picture.pKeepShape->set_on(_keepShape);
+    pGroup->add_button(_picture.pKeepShape);
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_turn_right", _("Turn"), 2);
+    const auto f_turn = [&](const char* id, const char* icon, const CtString& label, const CtString& toolTip, const std::function<void()>& fTurn) {
+        CtStripButton* const pButton = _new_object_button(id, icon, label, toolTip, nullptr);
+        connect(pButton, &QToolButton::clicked, this, [this, pButton, fTurn]() { _act_on_object(pButton, [this, &fTurn]() { if (_pPicture) fTurn(); }); });
+        pGroup->add_button(pButton);
+    };
+    f_turn("strip_picture_left", "strip_turn_left", _("Left"), _("Rotate Left"), [pActions]() { pActions->image_turn(false/*clockwise*/); });
+    f_turn("strip_picture_right", "strip_turn_right", _("Right"), _("Rotate Right"), [pActions]() { pActions->image_turn(true/*clockwise*/); });
+    f_turn("strip_picture_across", "strip_flip_across", _("Flip Across"), _("Flip Horizontally"), [pActions]() { pActions->image_flip(true/*horizontal*/); });
+    f_turn("strip_picture_down", "strip_flip_down", _("Flip Down"), _("Flip Vertically"), [pActions]() { pActions->image_flip(false/*horizontal*/); });
+    f_turn("strip_picture_crop", "strip_crop", _("Crop"), _("In order to crop the image, select the area with the mouse before clicking OK"), [pActions]() { pActions->image_edit(); });
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_link", _("Link"), 3);
+    (void)_add_command(pGroup, "img_link_edit");
+    _picture.pRemoveLink = _add_command(pGroup, "img_link_dismiss");
+    pPage->add_group(pGroup);
+
+    // Only when the program was built to read the text of pictures
+    if (_pCtMainWin->get_ct_menu().find_action("img_ocr")) {
+        pGroup = _new_object_group("strip_text", _("Text"), 4);
+        _picture.pReadText = _add_command(pGroup, "img_ocr");
+        connect(_picture.pReadText, &QToolButton::clicked, this, [this]() {
+            // another thread reads it
+            const CtOcrScan* const pScan = _pCtMainWin->get_ocr_scan();
+            const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+            if (not pScan or not _pPicture or not treeIter) return;
+            _fIsReadingText = [pScan, nodeId = treeIter.get_node_id(), content = _pPicture->to_widget_desc(0).getContent()]() { return pScan->is_pending(nodeId, content); };
+            _timerReadText.start();
+            _show_text_state();
+        });
+        _picture.pShowText = _new_object_button("strip_picture_show_text", "ct_find_sel", _("Show Text"), _("Show OCR Text"), [this]() {
+            if (not _pPicture) return;
+            const bool show = not _picture.pShowText->is_on();
+            if (show) _pPicture->highlight_ocr_match(0, static_cast<int>(_pPicture->get_ocr_text().size()));
+            else _pPicture->clear_ocr_highlight();
+            _picture.pShowText->set_on(show);
+        });
+        pGroup->add_button(_picture.pShowText);
+        pPage->add_group(pGroup);
+    }
+
+    pGroup = _new_object_group("strip_image", _("Picture"), 5);
+    for (const char* commandId : {"img_save", "img_cut", "img_copy", "img_edit", "img_del"}) (void)_add_command(pGroup, commandId);
+    pPage->add_group(pGroup);
+}
+
+void CtToolStrip::_show_text_state()
+{
+    if (not _picture.pReadText) return;
+    const bool isReading = _fIsReadingText and _fIsReadingText();
+    if (not isReading) {
+        _fIsReadingText = nullptr;
+        _timerReadText.stop();
+    }
+    const bool canChange = not _pCtMainWin->page_is_read_only();
+    const bool hasText = _pPicture and not _pPicture->get_ocr_text().empty();
+    const bool wasRead = _pPicture and not _pPicture->get_ocr_boxes().empty();
+    _picture.pReadText->set_allowed(canChange and not isReading);
+    _picture.pShowText->set_allowed(canChange and hasText and not isReading);
+    const CtString state = isReading ? _("Scanning...") : hasText ? _("Scanned") : wasRead ? _("No text found") : _("Not scanned");
+    const CtMenuAction* const pCommand = _pCtMainWin->get_ct_menu().find_action("img_ocr");
+    _picture.pReadText->setToolTip(QString{"%1\n%2: %3"}.arg(pCommand->pAction->toolTip(), _("OCR"), state));
+}
+
+void CtToolStrip::_show_picture_values()
+{
+    if (not _fWaiting) {
+        const QSize size = _pPicture->get_display_size(), orig = _pPicture->get_orig_size();
+        // The shape of the picture itself, when it was not changed: the sizes on the screen are rounded
+        const auto f_shape = [](const QSize& of) { return static_cast<double>(of.width()) / std::max(1, of.height()); };
+        const bool isAsOrig = std::abs(size.width() - size.height() * f_shape(orig)) <= std::max(1., f_shape(orig));
+        _pictureShape = isAsOrig ? f_shape(orig) : f_shape(size);
+    }
+    _picture.pRemoveLink->set_allowed(not _pCtMainWin->page_is_read_only() and not _pPicture->get_link().empty());
+    _show_text_state();
+}
+
 // ---- What the controls show
 
 void CtToolStrip::_show_object_values()
@@ -568,6 +729,11 @@ void CtToolStrip::_show_object_values()
         pField->setValue(value);
         if (pField->hasFocus()) pField->selectAll();
     };
+    if (_pPicture) {
+        f_number(_picture.pWidth, _pPicture->get_display_size().width());
+        f_number(_picture.pHeight, _pPicture->get_display_size().height());
+        _show_picture_values();
+    }
     if (_pTable) {
         const CtTableStyle& style = _pTable->getTableStyle();
         const size_t row = _pTable->current_row(), col = _pTable->current_column();

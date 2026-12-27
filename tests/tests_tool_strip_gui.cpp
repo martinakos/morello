@@ -22,6 +22,7 @@
 
 #include "ct_dialogs.h"
 #include "ct_icons.h"
+#include "ct_image.h"
 #include "ct_menu.h"
 #include "ct_tool_strip.h"
 #include "tests_gui_common.h"
@@ -43,7 +44,10 @@ protected:
     void SetUp() override {
         _pConfig = CtConfig::GetCtConfig();
         _pConfig->import_preferences(CtConfig::defaults());
-        _pWin = open_shown(UT::testCtbDocPath);
+        // a copy, because some tests save it
+        const fs::path filepath = fs::path{_dir.path().toStdString()} / "document.ctb";
+        ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, filepath));
+        _pWin = open_shown(filepath);
         _pWin->resize(1400, 630);
         _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_iter_first());
         _pWin->activateWindow();
@@ -76,6 +80,7 @@ protected:
         }
         return ret;
     }
+    QTemporaryDir _dir;
     CtConfig*  _pConfig{nullptr};
     CtMainWin* _pWin{nullptr};
 };
@@ -480,39 +485,14 @@ TEST_F(StripFormatTest, IsFast)
 
 // ---- The tab of a table
 
-class StripTableTest : public ToolStripTest
+class StripObjectTest : public ToolStripTest
 {
 protected:
-    using Scope = CtTableOps::PropsChange::Scope;
-    static constexpr int OFFSET{13};
-
-    void SetUp() override {
-        ToolStripTest::SetUp();
-        _pWin->curr_buffer()->set_text("one two three\nfour five");
-        CtCellContent cell;
-        cell.textSpans.push_back(CtTextSpan{CtString{"word"}});
-        ASSERT_TRUE(insert_rich_table(_pWin, {{cell, cell, cell}, {cell, cell, cell}, {cell, cell, cell}}, 120, OFFSET));
-        _pWin->get_command_bridge()->endTextEditSession();
-        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
-        _numStepsBefore = undos();
-    }
-    CtTableRich* table() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(OFFSET))); }
-    CtWidgetDesc desc() { return table()->to_widget_desc(OFFSET); }
-    CtTableStyle style() { return CtTableStyle::fromWidgetDesc(desc()); }
-    // With the Table tab open
-    void enter(const size_t row, const size_t col) {
-        table()->set_current_row_column(row, col);
-        table()->grab_focus();
-        strip().update_states();
-        strip().set_current_tab("table");
-        QApplication::processEvents();
-        ASSERT_EQ("table", strip().get_current_tab());
-    }
-    bool has_tab() {
-        for (int i = 0; i < strip().get_tab_bar()->count(); ++i) if ("table" == strip().get_tab_bar()->tabData(i).toString()) return true;
+    bool has_tab(const char* tabId) {
+        for (int i = 0; i < strip().get_tab_bar()->count(); ++i) if (tabId == strip().get_tab_bar()->tabData(i).toString()) return true;
         return false;
     }
-    bool tab_becomes(const bool visible) { return QTest::qWaitFor([this, visible]() { return visible == has_tab(); }, 1000); }
+    bool tab_becomes(const char* tabId, const bool visible) { return QTest::qWaitFor([=]() { return visible == has_tab(tabId); }, 1000); }
     template<class T> T* control(const char* id) { return strip().findChild<T*>(id); }
     QSpinBox* number(const char* id) { return control<QSpinBox>(id); }
     // As a person does: a click in the field, and then the digits
@@ -534,6 +514,42 @@ protected:
         QApplication::processEvents();
     }
     bool is_on(const char* id) { return control<CtStripButton>(id)->is_on(); }
+    size_t undos() { return _pWin->get_command_bridge()->getUndoStackDescriptions().size() - _numStepsBefore; }
+    size_t _numStepsBefore{0};
+    void press(const Qt::Key key, const Qt::KeyboardModifiers modifiers = Qt::ControlModifier) {
+        QTest::keyClick(QApplication::focusWidget(), key, modifiers);
+        QApplication::processEvents();
+    }
+};
+
+class StripTableTest : public StripObjectTest
+{
+protected:
+    using Scope = CtTableOps::PropsChange::Scope;
+    static constexpr int OFFSET{13};
+
+    void SetUp() override {
+        StripObjectTest::SetUp();
+        _pWin->curr_buffer()->set_text("one two three\nfour five");
+        CtCellContent cell;
+        cell.textSpans.push_back(CtTextSpan{CtString{"word"}});
+        ASSERT_TRUE(insert_rich_table(_pWin, {{cell, cell, cell}, {cell, cell, cell}, {cell, cell, cell}}, 120, OFFSET));
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
+        _numStepsBefore = undos();
+    }
+    CtTableRich* table() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(OFFSET))); }
+    CtWidgetDesc desc() { return table()->to_widget_desc(OFFSET); }
+    CtTableStyle style() { return CtTableStyle::fromWidgetDesc(desc()); }
+    // With the Table tab open
+    void enter(const size_t row, const size_t col) {
+        table()->set_current_row_column(row, col);
+        table()->grab_focus();
+        strip().update_states();
+        strip().set_current_tab("table");
+        QApplication::processEvents();
+        ASSERT_EQ("table", strip().get_current_tab());
+    }
     void set_scope(const Scope scope) {
         auto pScope = control<QComboBox>("strip_table_scope");
         pScope->setCurrentIndex(pScope->findData(static_cast<int>(scope)));
@@ -548,12 +564,6 @@ protected:
         pEntry->trigger();
         QApplication::processEvents();
     }
-    size_t undos() { return _pWin->get_command_bridge()->getUndoStackDescriptions().size() - _numStepsBefore; }
-    size_t _numStepsBefore{0};
-    void press(const Qt::Key key, const Qt::KeyboardModifiers modifiers = Qt::ControlModifier) {
-        QTest::keyClick(QApplication::focusWidget(), key, modifiers);
-        QApplication::processEvents();
-    }
 };
 
 TEST_F(StripTableTest, TheTabComesAndGoesWithoutOpening)
@@ -561,40 +571,40 @@ TEST_F(StripTableTest, TheTabComesAndGoesWithoutOpening)
     CtTextView& page = _pWin->get_text_view();
     page.setFocus();
     QTest::qWait(150);
-    EXPECT_FALSE(has_tab());
+    EXPECT_FALSE(has_tab("table"));
     const int y = page.mapTo(_pWin, QPoint{0, 0}).y();
     int changes{0};
     QObject::connect(strip().get_tab_bar(), &QTabBar::currentChanged, [&changes]() { ++changes; });
     table()->set_current_row_column(0, 0);
     table()->grab_focus();
-    EXPECT_TRUE(tab_becomes(true));
+    EXPECT_TRUE(tab_becomes("table", true));
     EXPECT_EQ("home", strip().get_current_tab());
     EXPECT_EQ(y, page.mapTo(_pWin, QPoint{0, 0}).y());
     for (size_t i = 0; i < 8; ++i) {
         table()->set_current_row_column(i % 3, i % 2);
         table()->grab_focus();
         QTest::qWait(120);
-        EXPECT_TRUE(has_tab());
+        EXPECT_TRUE(has_tab("table"));
     }
     EXPECT_EQ(0, changes);
     // in the tab: it stays from one cell to another, and Home opens after the table
     strip().set_current_tab("table");
     enter(2, 1);
     page.setFocus();
-    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_TRUE(tab_becomes("table", false));
     EXPECT_EQ("home", strip().get_current_tab());
     // another tab stays open
     enter(0, 0);
     strip().set_current_tab("view");
     page.setFocus();
-    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_TRUE(tab_becomes("table", false));
     EXPECT_EQ("view", strip().get_current_tab());
     // another page
     enter(0, 0);
     CtTreeIter second = _pWin->get_tree_store().get_ct_iter_first();
     ++second;
     _pWin->get_tree_view().set_cursor_safe(second);
-    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_TRUE(tab_becomes("table", false));
 }
 
 TEST_F(StripTableTest, ShowsTheValuesOfTheCell)
@@ -628,7 +638,7 @@ TEST_F(StripTableTest, ANumberIsOneStepAndKeepsTheFocus)
 {
     enter(1, 1);
     type("strip_table_width", "250");
-    EXPECT_TRUE(has_tab());
+    EXPECT_TRUE(has_tab("table"));
     EXPECT_FALSE(_pWin->active_text_view().is_table_cell());
     wait_for_save();
     EXPECT_EQ(250, CtTableOps::col_width(desc(), 1));
@@ -743,10 +753,10 @@ TEST_F(StripTableTest, RowsColumnsAndMenus)
     choose("strip_table_column", "table_column_delete");
     EXPECT_EQ(3u, table()->get_num_columns());
     choose("strip_table_sort", "table_rows_sort_descending");
-    EXPECT_TRUE(has_tab());
+    EXPECT_TRUE(has_tab("table"));
     choose("strip_table_more", "table_delete");
     EXPECT_FALSE(table());
-    EXPECT_FALSE(has_tab());
+    EXPECT_FALSE(has_tab("table"));
     EXPECT_EQ("home", strip().get_current_tab());
     EXPECT_TRUE(_pWin->get_text_view().hasFocus());
     _pWin->get_ct_actions()->requested_step_back();
@@ -861,21 +871,21 @@ TEST_F(StripTableTest, TheTableGoesAwayUnderTheField)
     const auto f_new = [this]() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(3))); };
     ASSERT_TRUE(f_new());
     f_new()->grab_focus();
-    EXPECT_TRUE(tab_becomes(true));
+    EXPECT_TRUE(tab_becomes("table", true));
     strip().set_current_tab("table");
     type("strip_table_width", "250");
     press(Qt::Key_Z);
     EXPECT_EQ(90, f_new()->get_col_width(0));
     press(Qt::Key_Z);
     EXPECT_FALSE(f_new());
-    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_TRUE(tab_becomes("table", false));
     EXPECT_EQ("home", strip().get_current_tab());
     wait_for_save();
     EXPECT_FALSE(f_new());
     _pWin->get_ct_actions()->requested_step_ahead();
     ASSERT_TRUE(f_new());
     f_new()->grab_focus();
-    EXPECT_TRUE(tab_becomes(true));
+    EXPECT_TRUE(tab_becomes("table", true));
 }
 
 TEST_F(StripTableTest, ReadOnlyPage)
@@ -922,7 +932,7 @@ TEST_F(StripTableTest, ClosedGroup)
     wait_for_save();
     EXPECT_EQ(5, CtTableOps::cell_border_width(style(), 1, 1));
     ASSERT_TRUE(pGroup->get_popup());
-    EXPECT_TRUE(has_tab());
+    EXPECT_TRUE(has_tab("table"));
     EXPECT_EQ("table", strip().get_current_tab());
     QTest::keyClicks(f_field(), "\b4");
     QTest::keyClick(f_field(), Qt::Key_Return);
@@ -967,7 +977,7 @@ TEST_F(StripTableTest, StaysAfterAChangeOfTheStrip)
     _pWin->menu_rebuild_tool_strip();
     EXPECT_EQ(250, table()->get_col_width(1));
     QApplication::processEvents();
-    EXPECT_TRUE(has_tab());
+    EXPECT_TRUE(has_tab("table"));
     EXPECT_EQ("table", strip().get_current_tab());
     EXPECT_EQ(static_cast<int>(Scope::Row), control<QComboBox>("strip_table_scope")->currentData().toInt());
 }
@@ -983,7 +993,7 @@ TEST_F(StripTableTest, TwoWindows)
     enter(1, 1);
     pOther->activateWindow();
     ASSERT_TRUE(QTest::qWaitForWindowActive(pOther));
-    EXPECT_TRUE(has_tab()); // this one stays as it was
+    EXPECT_TRUE(has_tab("table")); // this one stays as it was
     pOtherTable->grab_focus();
     QTest::qWait(150);
     CtToolStrip& otherStrip = pOther->get_tool_strip();
@@ -1002,4 +1012,262 @@ TEST_F(StripTableTest, TwoWindows)
     EXPECT_EQ(222, table()->get_col_width(1));
     EXPECT_EQ(333, pOtherTable->get_col_width(0));
     close_window(pOther);
+}
+
+// ---- The tab of a picture
+
+class StripPictureTest : public StripObjectTest
+{
+protected:
+    static constexpr int OFFSET{4};
+
+    void SetUp() override {
+        StripObjectTest::SetUp();
+        _pWin->curr_buffer()->set_text("one two three");
+    }
+    // Wider than high, and with other colours in each corner
+    static CtPixbufPtr pixbuf(const int width = 300, const int height = 100) {
+        QImage image{width, height, QImage::Format_RGB32};
+        for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) image.setPixel(x, y, qRgb(x * 255 / width, y * 255 / height, 90));
+        return CtPixbuf::create(image);
+    }
+    void insert(const CtTextBufferPtr& pBuffer, const int offset, const CtString& link = "") {
+        (void)insertObject(pBuffer, pBuffer->get_iter_at_offset(offset), CtImagePng::make_desc(pixbuf(), link));
+        QApplication::processEvents();
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
+        _numStepsBefore += undos();
+    }
+    CtImagePng* picture() { return picture_of(_pWin->curr_buffer(), OFFSET); }
+    static CtImagePng* picture_of(const CtTextBufferPtr& pBuffer, const int offset) {
+        return dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(offset)));
+    }
+    void click_picture(CtImagePng* pPicture) {
+        QTest::mouseClick(pPicture, Qt::LeftButton);
+        ASSERT_TRUE(tab_becomes("picture", true));
+        strip().set_current_tab("picture");
+        QApplication::processEvents();
+    }
+    static QImage image_of(const CtImagePng* pPicture) { return pPicture->get_orig_pixbuf()->image().convertToFormat(QImage::Format_RGB32); }
+};
+
+TEST_F(StripPictureTest, Size)
+{
+    EXPECT_FALSE(has_tab("picture"));
+    insert(_pWin->curr_buffer(), OFFSET);
+    click_picture(picture());
+    EXPECT_FALSE(has_tab("table"));
+    EXPECT_EQ(300, number("strip_picture_width")->value());
+    EXPECT_EQ(100, number("strip_picture_height")->value());
+    EXPECT_TRUE(is_on("strip_picture_keep_shape"));
+    type("strip_picture_width", "151");
+    EXPECT_EQ(50, number("strip_picture_height")->value()); // at once
+    wait_for_save();
+    EXPECT_EQ((QSize{151, 50}), picture()->get_display_size());
+    EXPECT_TRUE(number("strip_picture_width")->hasFocus());
+    EXPECT_TRUE(has_tab("picture"));
+    EXPECT_EQ(1u, undos());
+    // the shape is the one of the picture, not of the rounded size
+    type("strip_picture_width", "1500");
+    EXPECT_EQ(500, number("strip_picture_height")->value());
+    type("strip_picture_height", "200");
+    EXPECT_EQ(600, number("strip_picture_width")->value());
+    press(Qt::Key_Return, Qt::NoModifier);
+    EXPECT_EQ((QSize{600, 200}), picture()->get_display_size());
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    QTest::qWait(150);
+    EXPECT_TRUE(has_tab("picture")); // it is still selected
+    EXPECT_EQ("picture", strip().get_current_tab());
+    // without the shape
+    click("strip_picture_keep_shape");
+    EXPECT_FALSE(is_on("strip_picture_keep_shape"));
+    type("strip_picture_width", "400");
+    EXPECT_EQ(200, number("strip_picture_height")->value());
+    press(Qt::Key_S); // before it is saved
+    EXPECT_EQ((QSize{400, 200}), picture()->get_display_size());
+    press(Qt::Key_Z);
+    EXPECT_EQ((QSize{600, 200}), picture()->get_display_size());
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 600 == number("strip_picture_width")->value(); }, 1000));
+    EXPECT_TRUE(number("strip_picture_width")->hasFocus());
+    // and with it again: now of the size that it has
+    press(Qt::Key_Y);
+    click("strip_picture_keep_shape");
+    type("strip_picture_width", "200");
+    EXPECT_EQ(100, number("strip_picture_height")->value());
+    // the number is saved when the picture itself is clicked
+    QTest::mouseClick(picture(), Qt::LeftButton);
+    QApplication::processEvents();
+    EXPECT_EQ((QSize{200, 100}), picture()->get_display_size());
+    EXPECT_TRUE(has_tab("picture"));
+    // the text
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(1));
+    EXPECT_TRUE(tab_becomes("picture", false));
+    EXPECT_EQ("home", strip().get_current_tab());
+}
+
+TEST_F(StripPictureTest, Turn)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    picture()->set_ocr_text("some words");
+    picture()->set_ocr_boxes("300,100;0,10,1,1,50,1,50,20,1,20");
+    const QImage first = image_of(picture());
+    click_picture(picture());
+    EXPECT_TRUE(control<CtStripButton>("strip_picture_show_text") == nullptr or control<CtStripButton>("strip_picture_show_text")->isEnabled());
+    click("strip_picture_right");
+    ASSERT_TRUE(picture());
+    EXPECT_EQ((QSize{100, 300}), picture()->get_display_size());
+    EXPECT_EQ(first.pixel(0, 99), image_of(picture()).pixel(0, 0));
+    EXPECT_TRUE(picture()->get_ocr_text().empty());
+    EXPECT_TRUE(has_tab("picture"));
+    EXPECT_EQ("picture", strip().get_current_tab());
+    EXPECT_EQ(100, number("strip_picture_width")->value());
+    EXPECT_EQ(300, number("strip_picture_height")->value());
+    if (auto pShow = control<CtStripButton>("strip_picture_show_text")) {
+        EXPECT_FALSE(pShow->isEnabled());
+    }
+    // three more
+    for (int i = 0; i < 3; ++i) click("strip_picture_right");
+    EXPECT_EQ(first, image_of(picture()));
+    click("strip_picture_left");
+    EXPECT_EQ(first.pixel(299, 0), image_of(picture()).pixel(0, 0));
+    click("strip_picture_right");
+    click("strip_picture_across");
+    EXPECT_EQ(first.pixel(299, 0), image_of(picture()).pixel(0, 0));
+    click("strip_picture_down");
+    EXPECT_EQ(first.pixel(299, 99), image_of(picture()).pixel(0, 0));
+    EXPECT_EQ(8u, undos());
+    // one at a time, and with the text that was read
+    for (int i = 0; i < 7; ++i) _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ((QSize{100, 300}), picture()->get_display_size());
+    EXPECT_TRUE(picture()->get_ocr_text().empty());
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(first, image_of(picture()));
+    EXPECT_EQ((QSize{300, 100}), picture()->get_display_size());
+    EXPECT_EQ(CtString{"some words"}, picture()->get_ocr_text());
+}
+
+TEST_F(StripPictureTest, InATableCell)
+{
+    CtTableRich* const pTable = insert_rich_table(_pWin, {{{}, {}}, {{}, {}}}, 400, 9);
+    ASSERT_TRUE(pTable);
+    const CtTextBufferPtr pCell = pTable->get_cell_buffer(1, 1);
+    pCell->insert_at_cursor("ab");
+    insert(pCell, 1);
+    ASSERT_TRUE(picture_of(pCell, 1));
+    click_picture(picture_of(pCell, 1));
+    EXPECT_TRUE(has_tab("table"));
+    // the table is first
+    QTabBar* const pTabs = strip().get_tab_bar();
+    EXPECT_EQ(QString{"table"}, pTabs->tabData(4).toString());
+    EXPECT_EQ(QString{"picture"}, pTabs->tabData(5).toString());
+    // from the tab of the table, the one of the picture can still be opened
+    strip().set_current_tab("table");
+    QTest::qWait(150);
+    EXPECT_TRUE(has_tab("picture"));
+    strip().set_current_tab("picture");
+    click("strip_picture_right");
+    ASSERT_TRUE(picture_of(pCell, 1));
+    EXPECT_EQ((QSize{100, 300}), picture_of(pCell, 1)->get_display_size());
+    EXPECT_TRUE(has_tab("picture"));
+    type("strip_picture_width", "50");
+    wait_for_save();
+    EXPECT_EQ((QSize{50, 150}), picture_of(pCell, 1)->get_display_size());
+    EXPECT_TRUE(number("strip_picture_width")->hasFocus());
+    EXPECT_FALSE(_pWin->get_command_bridge()->isTrackingRichCell());
+    type("strip_picture_width", "60");
+    press(Qt::Key_Return, Qt::NoModifier);
+    EXPECT_EQ((QSize{60, 180}), picture_of(pCell, 1)->get_display_size());
+    EXPECT_TRUE(pTable->get_cell_view(1, 1)->hasFocus());
+    QTest::qWait(150);
+    EXPECT_TRUE(has_tab("picture"));
+    EXPECT_TRUE(has_tab("table"));
+    EXPECT_EQ(3u, undos());
+    for (int i = 0; i < 3; ++i) _pWin->get_ct_actions()->requested_step_back();
+    const auto pTableNow = dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(9)));
+    ASSERT_TRUE(pTableNow);
+    ASSERT_TRUE(picture_of(pTableNow->get_cell_buffer(1, 1), 1));
+    EXPECT_EQ((QSize{300, 100}), picture_of(pTableNow->get_cell_buffer(1, 1), 1)->get_display_size());
+}
+
+// A click follows the link. The right button and the keyboard select the picture
+TEST_F(StripPictureTest, WithALink)
+{
+    CtTreeIter second = _pWin->curr_tree_iter();
+    ++second;
+    const CtString link{"node " + std::to_string(second.get_node_id())};
+    insert(_pWin->curr_buffer(), OFFSET, link);
+    // the menu closes before the tab is used
+    QTimer::singleShot(100, [this]() { while (QWidget* pPopup = QApplication::activePopupWidget()) pPopup->close(); });
+    QTest::mouseClick(picture(), Qt::RightButton);
+    EXPECT_TRUE(tab_becomes("picture", true));
+    QTest::qWait(150);
+    strip().set_current_tab("picture");
+    EXPECT_TRUE(control<CtStripButton>("img_link_dismiss")->isEnabled());
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(OFFSET));
+    EXPECT_TRUE(tab_becomes("picture", false));
+    _pWin->get_ct_actions()->curr_image_anchor.clear();
+    QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Right, Qt::ShiftModifier);
+    EXPECT_TRUE(tab_becomes("picture", true));
+    strip().set_current_tab("picture");
+    click("img_link_dismiss");
+    EXPECT_TRUE(picture()->get_link().empty());
+    EXPECT_FALSE(control<CtStripButton>("img_link_dismiss")->isEnabled());
+    EXPECT_TRUE(control<CtStripButton>("img_link_edit")->isEnabled());
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(link, picture()->get_link());
+}
+
+TEST_F(StripPictureTest, CommandsAndReadOnlyPage)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    picture()->set_ocr_text("some words");
+    picture()->set_ocr_boxes("300,100;0,10,1,1,50,1,50,20,1,20");
+    // selected with the keyboard, and another picture was the last one that was clicked
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(OFFSET));
+    QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Right, Qt::ShiftModifier);
+    EXPECT_TRUE(tab_becomes("picture", true));
+    strip().set_current_tab("picture");
+    if (control<CtStripButton>("strip_picture_show_text")) {
+        click("strip_picture_show_text");
+        EXPECT_TRUE(is_on("strip_picture_show_text"));
+        EXPECT_GE(picture()->get_highlight_display_y(), 0);
+        click("strip_picture_show_text");
+        EXPECT_EQ(-1, picture()->get_highlight_display_y());
+        // it goes away with the tab
+        click("strip_picture_show_text");
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(0));
+        EXPECT_TRUE(tab_becomes("picture", false));
+        EXPECT_EQ(-1, picture()->get_highlight_display_y());
+        click_picture(picture());
+        EXPECT_FALSE(is_on("strip_picture_show_text"));
+    }
+    _pWin->curr_tree_iter().set_node_read_only(true);
+    strip().update_states();
+    std::set<std::string> canBeUsed;
+    for (const QWidget* pControl : strip().get_page("picture")->findChildren<QWidget*>()) {
+        if (pControl->isEnabled() and not pControl->objectName().isEmpty() and (qobject_cast<const CtStripButton*>(pControl) or qobject_cast<const QSpinBox*>(pControl))) {
+            canBeUsed.insert(pControl->objectName().toStdString());
+        }
+    }
+    EXPECT_EQ((std::set<std::string>{"img_copy", "img_save"}), canBeUsed);
+    _pWin->curr_tree_iter().set_node_read_only(false);
+    strip().update_states();
+    click("img_del");
+    EXPECT_FALSE(picture());
+    EXPECT_TRUE(tab_becomes("picture", false));
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_TRUE(picture());
+}
+
+TEST_F(StripPictureTest, NoButtonIsCut)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    click_picture(picture());
+    int numSeen{0};
+    for (const int width : {1400, 1280, 1100, 963, 850, 760, 640, 520, 420}) {
+        _pWin->resize(width, 500);
+        QTest::qWait(20);
+        EXPECT_EQ("", cut_buttons(strip(), *strip().get_page("picture"), numSeen)) << width;
+    }
+    EXPECT_GT(numSeen, 60);
 }

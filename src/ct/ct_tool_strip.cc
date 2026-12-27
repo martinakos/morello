@@ -454,6 +454,8 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")}, {"toggle_show_menubar", _("Menu Bar")},
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
+        {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Read Text")},
+        {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_edit", _("Properties")}, {"img_del", _("Delete")},
         {"ct_open_file", _("Open")}, {"ct_save", _("Save")}, {"act_undo", _("Undo")}, {"act_redo", _("Redo")}, {"export_pdf", _("PDF")}, {"find_in_allnodes", _("Find")},
     };
     const auto it = labels.find(commandId);
@@ -477,6 +479,8 @@ CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const
     _timerValue.setSingleShot(true);
     _timerValue.setInterval(400);
     connect(&_timerValue, &QTimer::timeout, this, [this]() { save_waiting_value(); });
+    _timerReadText.setInterval(200);
+    connect(&_timerReadText, &QTimer::timeout, this, [this]() { _show_text_state(); });
     connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* pNew) {
         if (pNew and pNew->window() == _pCtMainWin) update_states_later();
     });
@@ -708,6 +712,7 @@ void CtToolStrip::rebuild()
     _pStyle = nullptr;
     _objectControls.clear();
     _table = TableControls{};
+    _picture = PictureControls{};
     _pRoot = new QWidget;
     auto pColumn = new QVBoxLayout{_pRoot};
     pColumn->setContentsMargins(0, 0, 0, 0);
@@ -726,6 +731,7 @@ void CtToolStrip::rebuild()
         _pTabBar->setTabData(_pTabBar->addTab(tab.name), QString::fromStdString(tab.id));
     }
     _build_table_page();
+    _build_picture_page();
     connect(_pTabBar, &QTabBar::currentChanged, this, [this]() {
         update_states_later();
         if (CtStripPage* pPage = get_page(get_current_tab())) _pPages->setCurrentWidget(pPage);

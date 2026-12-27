@@ -37,6 +37,7 @@
 #include <vector>
 
 class CtConfig;
+class CtImagePng;
 class CtMainWin;
 class CtTableRich;
 class CtTextBuffer;
@@ -164,7 +165,7 @@ public:
     void update_states();
     // The same, when the cursor stops for a moment
     void update_states_later();
-    // The tab of the table where the cursor is, and its values. Nothing changes while the strip has the focus
+    // The tabs of the table where the cursor is and of the selected picture, and their values. Nothing changes while the strip has the focus
     void update_context();
     // A number that was typed is saved a moment later. Now, when something else is going to happen
     void save_waiting_value();
@@ -229,7 +230,12 @@ private:
     void           _act_on_object(QWidget* pButton, const std::function<void()>& fAct);
     void           _save_later(const QWidget* pField, const std::function<void()>& fSave);
     std::function<void()> _take_waiting_value();
+    void           _set_picture(CtImagePng* pPicture);
     void           _build_table_page();
+    void           _build_picture_page();
+    void           _picture_size_changed(const QSpinBox* pField, int value);
+    void           _show_picture_values();
+    void           _show_text_state();
     void           _table_number_changed(const QWidget* pField, const CtTableOps::PropsChange& change, const char* description);
     void           _table_set(QWidget* pButton, const std::function<void(CtTableOps::PropsChange& change, CtTableOps::PropsChange::Scope scope)>& fChange, const char* description);
 
@@ -254,6 +260,9 @@ private:
     std::weak_ptr<CtTextBuffer> _pObjectsPage;
     QPointer<CtTableRich>       _pTable;
     int                         _tableOffset{-1};
+    QPointer<CtImagePng>        _pPicture;
+    int                         _pictureOffset{-1};      // in the page, or in the cell of the table
+    std::pair<int, int>         _pictureCell{-1, -1};
     std::vector<std::pair<QWidget*, bool>> _objectControls; // the second is true when it only reads
     struct TableControls {
         QComboBox*     pScope{nullptr};
@@ -265,6 +274,18 @@ private:
         std::map<std::string, CtStripButton*> hAlign, vAlign;
     } _table;
     int                   _tableScope{0};
+    struct PictureControls {
+        QSpinBox*      pWidth{nullptr};
+        QSpinBox*      pHeight{nullptr};
+        CtStripButton* pKeepShape{nullptr};
+        CtStripButton* pRemoveLink{nullptr};
+        CtStripButton* pReadText{nullptr};
+        CtStripButton* pShowText{nullptr};
+    } _picture;
+    bool                  _keepShape{true};
+    double                _pictureShape{1.};             // its width divided by its height
+    QTimer                _timerReadText;
+    std::function<bool()> _fIsReadingText;
     std::function<void()> _fWaiting;
     const QWidget*        _pWaitingField{nullptr};
     int64_t               _waitingNodeId{0};

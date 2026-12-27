@@ -24,7 +24,9 @@
  */
 
 #include "ct_dialogs.h"
+#include "ct_image.h"
 #include "ct_ocr.h"
+#include "ct_tool_strip.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "tests_gui_common.h"
@@ -483,6 +485,42 @@ TEST_F(OcrScanGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_NE(std::string::npos, f_text().find("12345")) << f_text();
     _pWin->get_ct_actions()->requested_step_back();
     EXPECT_EQ("no picture", f_text());
+}
+
+// Read Text and Show Text of the tool strip
+TEST_F(OcrScanGui, PictureTab)
+{
+    open_scan_document(0);
+    run_events_for(3200); // the first scan, that finds nothing
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    CtWidgetDesc desc{CtAnchWidgType::ImagePng};
+    desc.contentData = test_picture("ocr_test_invoice.png");
+    // as if it had been read, with nothing found
+    desc.setProperty("ocr_boxes", "10,10;");
+    (void)insertObject(pBuffer, pBuffer->get_iter_at_offset(4), desc);
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    _pWin->get_text_view().setFocus();
+    pBuffer->select_range(pBuffer->get_iter_at_offset(4), pBuffer->get_iter_at_offset(5));
+    CtToolStrip& strip = _pWin->get_tool_strip();
+    strip.update_states();
+    strip.set_current_tab("picture");
+    ASSERT_EQ("picture", strip.get_current_tab());
+    CtStripButton* const pRead = strip.get_button("img_ocr");
+    auto pShow = strip.findChild<CtStripButton*>("strip_picture_show_text");
+    ASSERT_TRUE(pRead and pShow);
+    EXPECT_TRUE(pRead->isEnabled());
+    EXPECT_FALSE(pShow->isEnabled());
+    pRead->click();
+    EXPECT_FALSE(pRead->isEnabled());
+    EXPECT_TRUE(run_events_until(30000, [&]{ return pShow->isEnabled(); }));
+    EXPECT_TRUE(pRead->isEnabled());
+    pShow->click();
+    EXPECT_TRUE(pShow->is_on());
+    auto pPicture = dynamic_cast<CtImagePng*>(get_anchored_widget(pBuffer->get_iter_at_offset(4)));
+    ASSERT_TRUE(pPicture);
+    EXPECT_NE(std::string::npos, std::string{pPicture->get_ocr_text()}.find("12345"));
+    EXPECT_GE(pPicture->get_highlight_display_y(), 0);
 }
 
 TEST_F(OcrScanGui, ClosingBeforeTheScanStarts)
