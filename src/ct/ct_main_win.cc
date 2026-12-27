@@ -259,11 +259,13 @@ int CtMainWin::get_word_count() const
 void CtMainWin::update_statusbar_info_later()
 {
     if (not _no_gui) _timerStatusbar.start();
+    if (_pToolStrip) _pToolStrip->update_states_later();
 }
 
 void CtMainWin::update_selected_node_statusbar_info()
 {
     if (_isUpdatingStatusbarInfo or _forceExit) return;
+    if (_pToolStrip) _pToolStrip->update_states_later(); // another page
     _isUpdatingStatusbarInfo = true;
     auto on_scope_exit = scope_guard([this](void*) { _isUpdatingStatusbarInfo = false; });
 
@@ -333,6 +335,7 @@ void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->
 void CtMainWin::show_hide_tool_strip(const bool visible)
 {
     _pToolStrip->setVisible(visible);
+    _pToolStrip->update_states_later();
 }
 
 void CtMainWin::show_hide_menubar(const bool visible)

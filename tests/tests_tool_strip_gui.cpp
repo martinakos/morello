@@ -26,6 +26,7 @@
 #include "ct_tool_strip.h"
 #include "tests_gui_common.h"
 #include <QComboBox>
+#include <QElapsedTimer>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
@@ -291,4 +292,186 @@ TEST_F(ToolStripTest, FileButtonWithTheKeyboard)
     });
     QTest::keyClick(&_pWin->get_text_view(), Qt::Key_F, Qt::AltModifier);
     EXPECT_TRUE(wasOpen);
+}
+
+// ---- The format at the cursor
+
+class StripFormatTest : public ToolStripTest
+{
+protected:
+    void SetUp() override {
+        ToolStripTest::SetUp();
+        _pBuffer = _pWin->curr_buffer();
+        _pBuffer->set_text("one two three\nfour five\n\nsix");
+    }
+    // With the clicks of the user
+    void click(const char* id) {
+        QTest::mouseClick(strip().get_button(id), Qt::LeftButton);
+        QApplication::processEvents();
+    }
+    void cursor(const int offset, const int end = -1) {
+        if (end < 0) _pBuffer->place_cursor(_pBuffer->get_iter_at_offset(offset));
+        else _pBuffer->select_range(_pBuffer->get_iter_at_offset(offset), _pBuffer->get_iter_at_offset(end));
+    }
+    // After the time that the strip waits
+    bool becomes_on(const char* id, const bool on) {
+        return QTest::qWaitFor([&]() { return on == strip().get_button(id)->is_on(); }, 1000);
+    }
+    QString style() { return strip().findChild<QComboBox*>("strip_style")->currentText(); }
+    CtTextBufferPtr _pBuffer;
+};
+
+TEST_F(StripFormatTest, AButtonIsPressedWhenItWouldRemoveTheFormat)
+{
+    CtTableRich* pTable = insert_rich_table(_pWin, {{{}, {}}, {{}, {}}}, 100, 14);
+    ASSERT_TRUE(pTable);
+    CtTextView* const pCell = pTable->get_cell_view(1, 0);
+    pCell->setFocus();
+    pCell->get_buffer()->insert_at_cursor("one two three\nfour five");
+    QApplication::processEvents();
+    for (CtTextView* pView : {&_pWin->get_text_view(), pCell}) {
+        pView->setFocus();
+        QApplication::processEvents();
+        _pBuffer = pView->get_buffer();
+        ASSERT_EQ(pView, &_pWin->active_text_view());
+        for (const char* id : {"fmt_bold", "fmt_italic", "fmt_underline", "fmt_strikethrough", "fmt_monospace", "fmt_superscript", "fmt_subscript"}) {
+            SCOPED_TRACE(id);
+            cursor(4, 7);
+            for (const bool on : {true, false, true}) {
+                click(id);
+                EXPECT_EQ(on, strip().get_button(id)->is_on());
+                EXPECT_TRUE(pView->hasFocus());
+            }
+            // in the word without a selection, in another one, and with text that does not have it
+            cursor(5);
+            EXPECT_TRUE(becomes_on(id, true));
+            cursor(1);
+            EXPECT_TRUE(becomes_on(id, false));
+            cursor(4, 7);
+            EXPECT_TRUE(becomes_on(id, true));
+            cursor(4, 9);
+            EXPECT_TRUE(becomes_on(id, false));
+            click(id);
+            EXPECT_TRUE(strip().get_button(id)->is_on());
+            click(id);
+            EXPECT_FALSE(strip().get_button(id)->is_on());
+        }
+    }
+}
+
+TEST_F(StripFormatTest, StyleAndLines)
+{
+    auto pStyle = strip().findChild<QComboBox*>("strip_style");
+    ASSERT_TRUE(pStyle);
+    const auto f_choose = [&](const char* name) {
+        pStyle->setCurrentText(name);
+        Q_EMIT pStyle->activated(pStyle->currentIndex());
+        QApplication::processEvents();
+    };
+    const auto f_scale = [this](const int offset) {
+        for (const CtTextTagPtr& pTag : _pBuffer->get_iter_at_offset(offset).get_tags()) {
+            const CtString name{pTag->property_name()};
+            if (name.startsWith("scale_")) return name.mid(6).toStdString();
+        }
+        return std::string{};
+    };
+    cursor(1);
+    strip().update_states();
+    EXPECT_EQ("Normal", style());
+    EXPECT_TRUE(strip().get_button("fmt_justify_left")->is_on());
+    f_choose("Heading 2");
+    EXPECT_EQ("h2", f_scale(9)); // all the line
+    EXPECT_EQ("", f_scale(15));
+    EXPECT_EQ("Heading 2", style());
+    f_choose("Heading 2"); // again changes nothing
+    EXPECT_EQ("h2", f_scale(9));
+    // two lines of which one is a heading
+    cursor(1, 18);
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return style().isEmpty(); }, 1000));
+    cursor(16);
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return "Normal" == style(); }, 1000));
+    cursor(2);
+    f_choose("Normal");
+    EXPECT_EQ("", f_scale(2));
+    EXPECT_EQ("", f_scale(9));
+    cursor(4, 7);
+    f_choose("Small");
+    EXPECT_EQ("small", f_scale(5));
+    EXPECT_EQ("", f_scale(9));
+    EXPECT_EQ("Small", style());
+    f_choose("Small");
+    EXPECT_EQ("small", f_scale(5));
+    f_choose("Normal");
+    EXPECT_EQ("", f_scale(5));
+
+    cursor(16);
+    click("fmt_justify_center");
+    EXPECT_TRUE(strip().get_button("fmt_justify_center")->is_on());
+    EXPECT_FALSE(strip().get_button("fmt_justify_left")->is_on());
+    cursor(1);
+    EXPECT_TRUE(becomes_on("fmt_justify_left", true));
+    for (const char* id : {"handle_bull_list", "handle_num_list", "handle_todo_list"}) {
+        click(id);
+        EXPECT_TRUE(strip().get_button(id)->is_on()) << id;
+        cursor(_pBuffer->end().get_offset());
+        EXPECT_TRUE(becomes_on(id, false)) << id;
+        cursor(4);
+        EXPECT_TRUE(becomes_on(id, true)) << id;
+        click(id);
+        EXPECT_FALSE(strip().get_button(id)->is_on()) << id;
+    }
+    // each choice is one step
+    _pWin->get_ct_actions()->requested_step_back();
+}
+
+// Undo, another page and a hidden page of buttons
+TEST_F(StripFormatTest, FollowsWhatIsShown)
+{
+    cursor(0, 3);
+    click("fmt_bold");
+    EXPECT_TRUE(strip().get_button("fmt_bold")->is_on());
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_TRUE(becomes_on("fmt_bold", false));
+    click("fmt_bold");
+    CtTreeStore& store = _pWin->get_tree_store();
+    const CtTreeIter first = store.get_ct_iter_first();
+    CtTreeIter second = first;
+    ++second;
+    ASSERT_TRUE(second);
+    second.get_node_text_buffer()->set_text("plain");
+    _pWin->get_tree_view().set_cursor_safe(second);
+    EXPECT_TRUE(becomes_on("fmt_bold", false));
+    _pWin->get_tree_view().set_cursor_safe(first);
+    _pBuffer = _pWin->curr_buffer();
+    cursor(0, 3);
+    EXPECT_TRUE(becomes_on("fmt_bold", true));
+    strip().set_page_visible(false);
+    cursor(5);
+    QTest::qWait(150);
+    strip().set_page_visible(true);
+    EXPECT_TRUE(becomes_on("fmt_bold", false));
+}
+
+// A big page with many changes of format, as lines and as a single line
+TEST_F(StripFormatTest, IsFast)
+{
+    for (const bool lines : {true, false}) {
+        SCOPED_TRACE(lines);
+        CtString text;
+        for (int i = 0; i < 20000; ++i) text += lines and 4 == i % 5 ? "a word of a long page\n" : "a word of a long page ";
+        _pBuffer->set_text(text);
+        for (int i = 0; i < 3000; ++i) _pBuffer->apply_tag_by_name("weight_heavy", _pBuffer->get_iter_at_offset(i * 100), _pBuffer->get_iter_at_offset(i * 100 + 50));
+        cursor(200000);
+        QElapsedTimer timer;
+        timer.start();
+        for (int i = 0; i < 20; ++i) strip().update_states();
+        const auto atCursor = timer.elapsed() / 20;
+        _pBuffer->select_range(_pBuffer->begin(), _pBuffer->end());
+        timer.restart();
+        strip().update_states();
+        const auto allSelected = timer.elapsed();
+        ctlog::info("format state, lines {}: at the cursor {} ms, all selected {} ms", lines, atCursor, allSelected);
+        EXPECT_LT(atCursor, lines ? 10 : 200);
+        EXPECT_LT(allSelected, 500);
+    }
 }

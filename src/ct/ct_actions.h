@@ -33,6 +33,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -146,7 +147,7 @@ public:
                    std::optional<CtTextIter> iter_sel_end = std::nullopt,
                    CtTextBufferPtr text_buffer = CtTextBufferPtr{});
     // Selects the word where the cursor is
-    bool apply_tag_try_automatic_bounds(const CtTextBufferPtr& text_buffer, CtTextIter iter_start);
+    bool apply_tag_try_automatic_bounds(const CtTextBufferPtr& text_buffer, const CtTextIter& iter_cursor);
     void save_tags_at_cursor_as_latest();
     void apply_tags_latest();
     void remove_text_formatting() { _remove_text_formatting(false/*dismiss_link*/); }
@@ -156,6 +157,12 @@ public:
     void apply_tag_italic() { _format_selection("italic", CtConst::TAG_STYLE, CtConst::TAG_PROP_VAL_ITALIC); }
     void apply_tag_underline() { _format_selection("underline", CtConst::TAG_UNDERLINE, CtConst::TAG_PROP_VAL_SINGLE); }
     void apply_tag_strikethrough() { _format_selection("strikethrough", CtConst::TAG_STRIKETHROUGH, CtConst::TAG_PROP_VAL_TRUE); }
+    // The formats that a command would remove, because all the selected text has them, or the word at the cursor
+    struct FormatState {
+        std::set<std::string>      commands; // such as fmt_bold
+        std::optional<std::string> scale;    // of the style: h1 to h6, small, empty for normal text. None when there are several
+    };
+    FormatState get_format_state() const;
     // The size of a heading, of small text, or empty for normal text
     void set_text_scale(const CtString& scale);
     void apply_tag_small() { _format_selection("small", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SMALL); }

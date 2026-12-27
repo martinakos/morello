@@ -25,6 +25,7 @@
 #include "ct_string.h"
 #include <QFrame>
 #include <QPointer>
+#include <QTimer>
 #include <QToolButton>
 #include <QWidget>
 #include <array>
@@ -149,8 +150,10 @@ public:
     // Again from the configuration: other buttons, icon size, font or colours
     void rebuild();
     void rebuild_file_menu();
-    // What the menus of the window show may have changed
+    // Shows which formats the text at the cursor has, and which parts of the window are visible
     void update_states();
+    // The same, when the cursor stops for a moment
+    void update_states_later();
 
     // The tabs with the buttons that the user chooses: home, insert, nodes, view
     struct Tab { std::string id; CtString name; };
@@ -207,4 +210,5 @@ private:
     std::map<std::string, std::vector<CtStripButton*>> _buttons;
     bool _wasPageVisible{true};
     bool _isRebuildWaiting{false};
+    QTimer _timerStates;
 };

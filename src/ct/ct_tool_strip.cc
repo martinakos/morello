@@ -458,6 +458,9 @@ CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const
  , _fRecentDocsMenu{fRecentDocsMenu}
 {
     setObjectName("tool_strip");
+    _timerStates.setSingleShot(true);
+    _timerStates.setInterval(100);
+    connect(&_timerStates, &QTimer::timeout, this, [this]() { update_states(); });
     setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     auto pLayout = new QVBoxLayout{this};
     pLayout->setContentsMargins(0, 0, 0, 1); // the line below
@@ -710,6 +713,7 @@ void CtToolStrip::rebuild()
         _pTabBar->setTabData(_pTabBar->addTab(tab.name), QString::fromStdString(tab.id));
     }
     connect(_pTabBar, &QTabBar::currentChanged, this, [this]() {
+        update_states_later();
         if (CtStripPage* pPage = get_page(get_current_tab())) _pPages->setCurrentWidget(pPage);
         const CtStyleColours& colours = CtStyleColours::get(palette());
         for (int i = 0; i < _pTabBar->count(); ++i) _pTabBar->setTabTextColor(i, i == _pTabBar->currentIndex() ? colours.accent : colours.text);
@@ -742,6 +746,20 @@ void CtToolStrip::update_states()
     f_set("toggle_show_toolbar", _pCtConfig->toolStripVisible);
     f_set("toggle_show_treelines", _pCtConfig->treeLinesVisible);
     f_set("toggle_fullscreen", _pCtMainWin->isFullScreen());
+    // In the page or in the cell where the cursor is
+    if (not is_page_visible() or not isVisible()) return;
+    const CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
+    for (const char* commandId : {"fmt_bold", "fmt_italic", "fmt_underline", "fmt_strikethrough", "fmt_monospace", "fmt_superscript", "fmt_subscript",
+                                  "fmt_small", "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_h5", "fmt_h6", "fmt_justify_left", "fmt_justify_center",
+                                  "fmt_justify_right", "fmt_justify_fill", "handle_bull_list", "handle_num_list", "handle_todo_list"}) {
+        f_set(commandId, 0u != format.commands.count(commandId));
+    }
+    if (_pStyle) _pStyle->setCurrentIndex(format.scale ? _pStyle->findData(QString::fromStdString(*format.scale)) : -1);
+}
+
+void CtToolStrip::update_states_later()
+{
+    _timerStates.start();
 }
 
 std::string CtToolStrip::get_current_tab() const
@@ -777,6 +795,7 @@ void CtToolStrip::set_page_visible(const bool visible)
 {
     _pCtConfig->toolStripPageVisible = visible;
     _pPages->setVisible(visible);
+    if (visible) update_states_later();
     int pageHeight{0};
     if (visible) for (const auto& [id, pPage] : _pages) pageHeight = pPage->height();
     setFixedHeight(TOP_ROW_HEIGHT + pageHeight + 1/*the line below*/);

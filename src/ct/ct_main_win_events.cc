@@ -37,6 +37,7 @@
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include <QAbstractTextDocumentLayout>
 #include <QApplication>
@@ -453,6 +454,7 @@ CtTextView& CtMainWin::active_text_view() const
 void CtMainWin::view_got_focus(CtTextView& view)
 {
     _pActiveCell = view.is_table_cell() ? &view : nullptr;
+    if (_pToolStrip) _pToolStrip->update_states_later();
     if (not _uCommandBridge->isActive()) return;
     if (not view.is_table_cell()) {
         if (_uCommandBridge->isTrackingRichCell()) _uCommandBridge->endWidgetEdit();

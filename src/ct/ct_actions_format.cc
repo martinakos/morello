@@ -82,6 +82,36 @@ bool all_text_has(const CtTextBufferPtr& pBuffer, const int start, const int end
     return anyText and allHaveIt;
 }
 
+// The word where the cursor is, or the one that ends there
+std::optional<std::pair<CtTextIter, CtTextIter>> word_at(CtTextIter iter_start)
+{
+    const auto f_in_word = [](const char32_t c) { return CtChar::is_alnum(c) or (0 != c and CtString::npos != CtConst::SELWORD_CHARS_DEFAULT.find(c)); };
+    const auto f_only_joins = [](const char32_t c) { return not CtChar::is_alnum(c); };
+    CtTextIter iter_end = iter_start;
+    if (not f_in_word(iter_end.get_char())) {
+        // the cursor may be just after the word
+        if (not iter_start.backward_char() or not f_in_word(iter_start.get_char())) return std::nullopt;
+        iter_end = iter_start;
+    }
+    while (f_in_word(iter_end.get_char()) and iter_end.forward_char()) {}
+    while (iter_start.backward_char()) {
+        if (not f_in_word(iter_start.get_char())) {
+            iter_start.forward_char();
+            break;
+        }
+    }
+    // Characters such as - only join letters
+    while (iter_start < iter_end and f_only_joins(iter_start.get_char())) iter_start.forward_char();
+    while (iter_start < iter_end) {
+        CtTextIter last = iter_end;
+        last.backward_char();
+        if (not f_only_joins(last.get_char())) break;
+        iter_end = last;
+    }
+    if (iter_end <= iter_start) return std::nullopt;
+    return std::make_pair(iter_start, iter_end);
+}
+
 } // namespace
 
 CtTextView& CtActions::_active_view() const
@@ -112,6 +142,88 @@ void CtActions::_format_paragraph(const char* name, const CtString& tag_property
     _pCtMainWin->format_change(view, name, [&]() {
         apply_tag(tag_property, value, range.iter_start, range.iter_end, view.get_buffer());
     });
+}
+
+CtActions::FormatState CtActions::get_format_state() const
+{
+    FormatState ret;
+    const CtTextBufferPtr pBuffer = _active_view().get_buffer();
+    if (not pBuffer) return ret;
+    // The names of the tags that all the text has, and the sizes that some of it has
+    std::vector<std::string> common;
+    std::set<std::string> scales;
+    const auto f_look_at = [&](const int start, const int end) {
+        common.clear();
+        scales.clear();
+        bool isFirst{true};
+        for_each_tags_run(pBuffer, start, end, [&](const CtTextIter& from, const CtTextIter& to, const std::vector<CtTextTagPtr>& tags) {
+            // the ends of the lines do not count, as for the commands
+            bool hasText{false};
+            for (CtTextIter iter = from; not hasText and iter < to; ) {
+                hasText = '\n' != iter.get_char() and '\r' != iter.get_char();
+                if (not iter.forward_char()) break;
+            }
+            if (not hasText) return;
+            std::vector<std::string> names;
+            std::string scale;
+            for (const CtTextTagPtr& pTag : tags) {
+                names.push_back(pTag->property_name());
+                if (str::startswith(names.back(), CtConst::TAG_SCALE_PREFIX)) scale = names.back().substr(CtConst::TAG_SCALE_PREFIX.size());
+            }
+            scales.insert(scale);
+            if (isFirst) common = names;
+            else common.erase(std::remove_if(common.begin(), common.end(), [&names](const std::string& name) { return not vec::exists(names, name); }), common.end());
+            isFirst = false;
+        });
+    };
+
+    CtTextIter start, end;
+    const CtTextIter cursor = pBuffer->get_insert()->get_iter();
+    if (not pBuffer->get_selection_bounds(start, end)) {
+        const auto word = word_at(cursor);
+        end = word ? word->second : cursor;
+        start = word ? word->first : cursor;
+        // between words, the format of what is before
+        if (not word) start.backward_char();
+    }
+    f_look_at(start.get_offset(), end.get_offset());
+    static const std::vector<std::tuple<const char*, const char*, const char*>> formats{
+        {"fmt_bold", CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}, {"fmt_italic", CtConst::TAG_STYLE, CtConst::TAG_PROP_VAL_ITALIC},
+        {"fmt_underline", CtConst::TAG_UNDERLINE, CtConst::TAG_PROP_VAL_SINGLE}, {"fmt_strikethrough", CtConst::TAG_STRIKETHROUGH, CtConst::TAG_PROP_VAL_TRUE},
+        {"fmt_monospace", CtConst::TAG_FAMILY, CtConst::TAG_PROP_VAL_MONOSPACE}, {"fmt_superscript", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUP},
+        {"fmt_subscript", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUB}, {"fmt_small", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SMALL}};
+    for (const auto& [command, property, value] : formats) {
+        if (vec::exists(common, tag_prefix(property) + value)) ret.commands.insert(command);
+    }
+    ret.scale = ret.commands.count("fmt_small") ? CtConst::TAG_PROP_VAL_SMALL : "";
+
+    // These belong to the lines
+    CtList list{_pCtConfig, pBuffer};
+    const CtTextRange range = list.get_paragraph_iters();
+    if (range.iter_start) {
+        f_look_at(range.iter_start.get_offset(), range.iter_end.get_offset());
+        const auto f_is_heading = [](const std::string& scale) { return 2u == scale.size() and 'h' == scale.front(); };
+        const auto itHeading = std::find_if(scales.begin(), scales.end(), f_is_heading);
+        if (itHeading != scales.end()) {
+            if (1u == scales.size()) {
+                ret.scale = *itHeading;
+                ret.commands.insert("fmt_" + *itHeading);
+            }
+            else ret.scale.reset();
+        }
+        std::string justification{CtConst::TAG_PROP_VAL_LEFT};
+        for (const std::string& name : common) {
+            if (str::startswith(name, CtConst::TAG_JUSTIFICATION_PREFIX)) justification = name.substr(CtConst::TAG_JUSTIFICATION_PREFIX.size());
+        }
+        ret.commands.insert("fmt_justify_" + justification);
+    }
+    switch (list.get_paragraph_list_info(pBuffer->get_selection_bounds(start, end) ? start : cursor).type) {
+        case CtListType::Bullet: ret.commands.insert("handle_bull_list"); break;
+        case CtListType::Number: ret.commands.insert("handle_num_list"); break;
+        case CtListType::Todo:   ret.commands.insert("handle_todo_list"); break;
+        case CtListType::None:   break;
+    }
+    return ret;
 }
 
 void CtActions::set_text_scale(const CtString& scale)
@@ -264,34 +376,11 @@ void CtActions::_remove_text_formatting(const bool dismiss_link)
 
 // ---- One attribute
 
-bool CtActions::apply_tag_try_automatic_bounds(const CtTextBufferPtr& text_buffer, CtTextIter iter_start)
+bool CtActions::apply_tag_try_automatic_bounds(const CtTextBufferPtr& text_buffer, const CtTextIter& iter_cursor)
 {
-    const auto f_in_word = [](const char32_t c) { return CtChar::is_alnum(c) or (0 != c and CtString::npos != CtConst::SELWORD_CHARS_DEFAULT.find(c)); };
-    const auto f_only_joins = [](const char32_t c) { return not CtChar::is_alnum(c); };
-    CtTextIter iter_end = iter_start;
-    if (not f_in_word(iter_end.get_char())) {
-        // the cursor may be just after the word
-        if (not iter_start.backward_char() or not f_in_word(iter_start.get_char())) return false;
-        iter_end = iter_start;
-    }
-    while (f_in_word(iter_end.get_char()) and iter_end.forward_char()) {}
-    while (iter_start.backward_char()) {
-        if (not f_in_word(iter_start.get_char())) {
-            iter_start.forward_char();
-            break;
-        }
-    }
-    // Characters such as - only join letters
-    while (iter_start < iter_end and f_only_joins(iter_start.get_char())) iter_start.forward_char();
-    while (iter_start < iter_end) {
-        CtTextIter last = iter_end;
-        last.backward_char();
-        if (not f_only_joins(last.get_char())) break;
-        iter_end = last;
-    }
-    if (iter_end <= iter_start) return false;
-    text_buffer->select_range(iter_start, iter_end);
-    return true;
+    const auto word = word_at(iter_cursor);
+    if (word) text_buffer->select_range(word->first, word->second);
+    return word.has_value();
 }
 
 void CtActions::apply_tag(const CtString& tag_property,
