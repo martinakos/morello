@@ -297,10 +297,10 @@ TEST_F(PreferencesGuiTest, RemovedEntriesLeaveTheMenuAndTheToolbar)
     EXPECT_EQ("EditMenu", _pWin->menuBar()->actions().front()->menu()->objectName());
 
     auto pToolbar = find<QTreeWidget>(dialog, "toolbar_editor");
-    EXPECT_TRUE(_pWin->get_tool_strip().get_button("go_node_prev"));
+    EXPECT_TRUE(_pWin->get_tool_strip().get_button("paste_rich"));
     pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
     QTest::keyClick(pToolbar, Qt::Key_Delete);
-    EXPECT_FALSE(_pWin->get_tool_strip().get_button("go_node_prev"));
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("paste_rich"));
     // another tab, where it can be added
     find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(3);
     EXPECT_EQ("toggle_show_tree", pToolbar->topLevelItem(0)->data(0, Qt::UserRole).toString());

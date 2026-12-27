@@ -81,6 +81,15 @@ void draw_small_arrow(QPainter& painter, const QPointF& centre, const QColor& co
     painter.drawPolyline(QPolygonF{{centre + QPointF{-3.5, -1.75}, centre + QPointF{0., 1.75}, centre + QPointF{3.5, -1.75}}});
 }
 
+QWidget* new_group_line(const int height)
+{
+    auto pLine = new QWidget;
+    pLine->setAutoFillBackground(true);
+    pLine->setBackgroundRole(QPalette::Dark); // the other lines of the window are too light to separate the groups
+    pLine->setFixedSize(1, height);
+    return pLine;
+}
+
 // The button that opens the File menu, in the colour of the accent
 class FileButton : public QToolButton
 {
@@ -370,13 +379,7 @@ CtStripPage::CtStripPage(const int height)
 
 void CtStripPage::add_group(CtStripGroup* pGroup)
 {
-    if (not _groups.empty()) {
-        auto pLine = new QWidget;
-        pLine->setAutoFillBackground(true);
-        pLine->setBackgroundRole(QPalette::Dark); // the other lines of the window are too light to separate the groups
-        pLine->setFixedSize(1, height() - 2 * PAGE_MARGIN_TOP - 4);
-        _pLayout->insertWidget(_pLayout->count() - 1, pLine);
-    }
+    if (not _groups.empty()) _pLayout->insertWidget(_pLayout->count() - 1, new_group_line(height() - 2 * PAGE_MARGIN_TOP - 4));
     _groups.push_back(pGroup);
     _pLayout->insertWidget(_pLayout->count() - 1, pGroup);
 }
@@ -588,6 +591,12 @@ void CtToolStrip::_build_top_row(QHBoxLayout* pRow)
     _pFile = new FileButton;
     pRow->addWidget(_pFile);
     pRow->addSpacing(4);
+    _goButtons.clear();
+    for (const char* commandId : {"go_node_prev", "go_node_next"}) {
+        if (CtStripButton* pButton = _new_button(commandId, false/*withLabel*/)) _goButtons.push_back(pButton);
+    }
+    _goButtons.push_back(new_group_line(TOP_BUTTON_HEIGHT - 10));
+    for (QWidget* pWidget : _goButtons) pRow->addWidget(pWidget);
     for (const char* commandId : {"ct_save", "act_undo", "act_redo"}) {
         if (CtStripButton* pButton = _new_button(commandId, false/*withLabel*/)) pRow->addWidget(pButton);
     }
@@ -621,17 +630,24 @@ void CtToolStrip::_build_top_row(QHBoxLayout* pRow)
     }
 }
 
-// The field for the search, or only its icon when the tabs need the room
+// The field for the search, or only its icon when the tabs need the room. In a very narrow window
+// also without Back and Forward
 void CtToolStrip::_place_find_field()
 {
     if (not _pFindButton) return;
-    int needed = 16 + 26 + 12 + FIND_MIN_WIDTH + _pFile->sizeHint().width() + 24;
+    int needed = 16 + 26 + 12 + _pFile->sizeHint().width() + 24;
     for (const char* commandId : {"ct_save", "act_undo", "act_redo"}) {
         if (const CtStripButton* pButton = get_button(commandId)) needed += pButton->sizeHint().width() + 2;
     }
     int tabs{0};
     for (int i = 0; i < _pTabBar->count(); ++i) tabs += _pTabBar->tabRect(i).width();
     needed += tabs;
+    int goButtons{0};
+    for (const QWidget* pWidget : _goButtons) goButtons += std::max(pWidget->minimumWidth(), pWidget->sizeHint().width()) + 2;
+    const bool hasGoButtons = width() >= needed + goButtons + _pFindButton->sizeHint().width();
+    for (QWidget* pWidget : _goButtons) pWidget->setVisible(hasGoButtons);
+    if (hasGoButtons) needed += goButtons;
+    needed += FIND_MIN_WIDTH;
     const bool hasRoom = width() >= needed;
     _pFind->setVisible(hasRoom);
     _pFindButton->setVisible(not hasRoom);
@@ -670,7 +686,7 @@ void CtToolStrip::_build_page(const std::string& tabId, const std::string& uiLis
 {
     CtStripPage* const pPage = _new_page(tabId);
     // The groups that are more used keep their buttons longer. In Home it is the one of the text
-    static const std::map<std::string, std::vector<int>> priorities{{"home", {5, 6, 1, 2, 3, 4}}, {"insert", {1, 4, 2, 3}}, {"nodes", {1, 2, 3}}};
+    static const std::map<std::string, std::vector<int>> priorities{{"home", {5, 1, 2, 3, 4}}, {"insert", {1, 4, 2, 3}}, {"nodes", {1, 2, 3}}};
     const auto itPriorities = priorities.find(tabId);
     std::vector<std::string> commands;
     int index{0};

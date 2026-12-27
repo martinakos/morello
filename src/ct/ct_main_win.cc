@@ -86,6 +86,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     pLayout->addWidget(_pSplitterTree, 1);
     _pStatusBar = new CtStatusBar;
     _pStatusBar->set_restore_callback([this]() { update_selected_node_statusbar_info(); });
+    _pStatusBar->set_zoom_callback([this](const std::string& commandId) { _uCtMenu->find_action(commandId)->pAction->trigger(); });
     pLayout->addWidget(_pStatusBar);
     setCentralWidget(pCentral);
 

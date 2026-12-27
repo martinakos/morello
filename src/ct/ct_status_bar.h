@@ -54,6 +54,8 @@ public:
 
     void new_cursor_pos(int r, int c);
     void update_zoom_level(int zoomPercent);
+    // With zoom_out, zoom_reset or zoom_in, the commands of the buttons around the zoom and of the zoom itself
+    void set_zoom_callback(std::function<void(const std::string& commandId)> cb) { _zoomCb = std::move(cb); }
     void set_canvas_editing(bool on);
     void set_ocr_text(const CtString& text);
 
@@ -69,18 +71,21 @@ protected:
 private:
     void _fit_fields();
     QLabel* _add_label(int marginLeft, int marginRight);
+    QToolButton* _add_zoom_button(const char* commandId, const CtString& name, const CtString& toolTip);
     QLabel* _pCursorPos;
     std::array<QLabel*, NumFields> _fields;
     std::array<QFrame*, NumFields> _lines; // before each field
     Values _values;
     QLabel* _pMessage;
     QLabel* _pCanvasEdit;
-    QLabel* _pZoom;
+    QWidget* _pZoom;
+    QToolButton* _pZoomLevel;
     QLabel* _pOcr;
     QProgressBar* _pProgressBar;
     QToolButton* _pStopButton;
     std::vector<CtString> _msgStack;
     std::function<void()> _restoreFieldsCb;
+    std::function<void(const std::string& commandId)> _zoomCb;
     int _r{-1};
     int _c{-1};
     bool _progressStop{false};

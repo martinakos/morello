@@ -153,8 +153,8 @@ TEST_F(ConfigTest, OldDefaultColours)
     EXPECT_EQ("#e0e0e0", again.ttDefBg);
 }
 
-// Go Back and Go Forward were in Nodes. The lists that the user has changed stay
-TEST_F(ConfigTest, GoBackAndForwardMoveToHome)
+// Go Back and Go Forward were in Nodes, and then in Home. The lists that the user has changed stay
+TEST_F(ConfigTest, GoBackAndForwardLeaveTheTabs)
 {
     const std::string home{
         "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
@@ -170,11 +170,13 @@ TEST_F(ConfigTest, GoBackAndForwardMoveToHome)
     CtConfig config{write("config.cfg", f_text(home, nodes))};
     EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, config.toolStripHomeUiList);
     EXPECT_EQ(CtConst::TOOL_STRIP_NODES_DEFAULT, config.toolStripNodesUiList);
-    EXPECT_EQ(0u, config.toolStripHomeUiList.find("go_node_prev,go_node_next,"));
-    EXPECT_EQ(std::string::npos, config.toolStripNodesUiList.find("go_node"));
-    CtConfig own{write("own.cfg", f_text("fmt_bold", nodes))};
-    EXPECT_EQ("fmt_bold", own.toolStripHomeUiList);
-    EXPECT_EQ(nodes, own.toolStripNodesUiList);
+    for (const std::string& list : {config.toolStripHomeUiList, config.toolStripNodesUiList}) EXPECT_EQ(std::string::npos, list.find("go_node"));
+    CtConfig later{write("later.cfg", f_text("go_node_prev,go_node_next,separator," + home, "tree_add_node"))};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, later.toolStripHomeUiList);
+    EXPECT_EQ("tree_add_node", later.toolStripNodesUiList);
+    CtConfig own{write("own.cfg", f_text("go_node_prev,fmt_bold", "go_node_prev,tree_add_node"))};
+    EXPECT_EQ("go_node_prev,fmt_bold", own.toolStripHomeUiList);
+    EXPECT_EQ("go_node_prev,tree_add_node", own.toolStripNodesUiList);
 }
 
 TEST_F(ConfigTest, ZoomButtonsAreAddedToView)

@@ -66,9 +66,22 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     _pOcr = _add_label(4, 4);
     _pOcr->hide();
     pLayout->addWidget(_pOcr);
-    _pZoom = _add_label(4, 4);
-    _pZoom->setMinimumWidth(100);
-    _pZoom->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    _pZoom = new QWidget;
+    _pZoom->setAccessibleName(_("Zoom"));
+    auto pZoomLayout = new QHBoxLayout{_pZoom};
+    pZoomLayout->setContentsMargins(4, 0, 4, 0);
+    pZoomLayout->setSpacing(0);
+    QToolButton* const pZoomOut = _add_zoom_button("zoom_out", _("Zoom Out"), _("Make the Page Smaller (Ctrl + Mouse Wheel Down)"));
+    pZoomOut->setText(QChar{0x2212}); // as wide as the plus
+    _pZoomLevel = _add_zoom_button("zoom_reset", {}, _("Show the Page at its Normal Size (Ctrl+0)"));
+    // the buttons stay in their places while the number changes
+    _pZoomLevel->setMinimumWidth(fontMetrics().horizontalAdvance("1000%") + 12);
+    QToolButton* const pZoomIn = _add_zoom_button("zoom_in", _("Zoom In"), _("Make the Page Larger (Ctrl + Mouse Wheel Up)"));
+    pZoomIn->setText("+");
+    for (QToolButton* pButton : {pZoomOut, pZoomIn}) {
+        pButton->setAutoRepeat(true); // while it is held down
+        pButton->setMinimumWidth(26);
+    }
     pLayout->addWidget(_pZoom);
     _pProgressBar = new QProgressBar;
     _pProgressBar->setRange(0, 1000);
@@ -93,6 +106,21 @@ QLabel* CtStatusBar::_add_label(const int marginLeft, const int marginRight)
     pLabel->setTextFormat(Qt::RichText);
     pLabel->setContentsMargins(marginLeft, 4, marginRight, 4);
     return pLabel;
+}
+
+QToolButton* CtStatusBar::_add_zoom_button(const char* commandId, const CtString& name, const CtString& toolTip)
+{
+    auto pButton = new QToolButton;
+    pButton->setObjectName(QString{"status_"} + commandId);
+    pButton->setAutoRaise(true);
+    pButton->setFocusPolicy(Qt::NoFocus); // the text keeps it
+    pButton->setAccessibleName(name);
+    pButton->setToolTip(toolTip);
+    // the bar is as high as its texts
+    pButton->setFixedHeight(fontMetrics().height() + 6);
+    connect(pButton, &QToolButton::clicked, this, [this, commandId]() { if (_zoomCb) _zoomCb(commandId); });
+    _pZoom->layout()->addWidget(pButton);
+    return pButton;
 }
 
 void CtStatusBar::paintEvent(QPaintEvent*)
@@ -183,7 +211,7 @@ void CtStatusBar::new_cursor_pos(const int r, const int c)
 
 void CtStatusBar::update_zoom_level(const int zoomPercent)
 {
-    _pZoom->setText(CtString{"<b>"} + _("Zoom") + CtString{QString{": %1%</b>"}.arg(zoomPercent > 0 ? zoomPercent : 100)});
+    _pZoomLevel->setText(QString{"%1%"}.arg(zoomPercent > 0 ? zoomPercent : 100));
 }
 
 void CtStatusBar::set_canvas_editing(const bool on)

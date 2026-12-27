@@ -362,12 +362,11 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     for (const std::string& action : keyFile.get_keys("keyboard")) {
         customKbShortcuts[action] = keyFile.get_value("keyboard", action).value_or("");
     }
-    // Go Back and Go Forward were in Nodes before. The lists that the user has changed stay as they are
+    // Go Back and Go Forward are beside the File button, and were in Nodes or in Home before. The lists that
+    // the user has changed stay as they are
     const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
-    if (goBackForward + CtConst::TOOL_STRIP_NODES_DEFAULT == toolStripNodesUiList and goBackForward + toolStripHomeUiList == CtConst::TOOL_STRIP_HOME_DEFAULT) {
-        toolStripHomeUiList = CtConst::TOOL_STRIP_HOME_DEFAULT;
-        toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
-    }
+    if (goBackForward + CtConst::TOOL_STRIP_HOME_DEFAULT == toolStripHomeUiList) toolStripHomeUiList = CtConst::TOOL_STRIP_HOME_DEFAULT;
+    if (goBackForward + CtConst::TOOL_STRIP_NODES_DEFAULT == toolStripNodesUiList) toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
     // The same for the zoom buttons, that View did not have
     for (const std::string added : {"zoom_in,zoom_out,zoom_reset,separator,", "zoom_reset,"}) {
         std::string before{CtConst::TOOL_STRIP_VIEW_DEFAULT};

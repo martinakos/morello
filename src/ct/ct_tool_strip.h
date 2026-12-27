@@ -254,6 +254,7 @@ private:
     QStackedWidget* _pPages{nullptr};
     QLineEdit*      _pFind{nullptr};
     CtStripButton*  _pFindButton{nullptr};
+    std::vector<QWidget*> _goButtons; // Back, Forward and the line after them
     QComboBox*      _pStyle{nullptr};
     std::map<std::string, CtStripPage*>                _pages;
     std::map<std::string, std::vector<CtStripButton*>> _buttons;

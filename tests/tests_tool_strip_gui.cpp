@@ -24,6 +24,7 @@
 #include "ct_icons.h"
 #include "ct_image.h"
 #include "ct_menu.h"
+#include "ct_status_bar.h"
 #include "ct_tool_strip.h"
 #include "tests_gui_common.h"
 #include <QComboBox>
@@ -195,7 +196,7 @@ TEST_F(ToolStripTest, AClosedGroupOpensInAWindow)
 {
     _pWin->resize(420, 630);
     QApplication::processEvents();
-    CtStripGroup* pGroup = strip().get_page("home")->get_groups().at(4); // the lists
+    CtStripGroup* pGroup = strip().get_page("home")->get_groups().at(3); // the lists
     ASSERT_EQ(CtStripGroup::State::Closed, pGroup->get_state());
     CtStripButton* const pBullets = strip().get_button("handle_bull_list");
     EXPECT_FALSE(pBullets->isVisible());
@@ -298,6 +299,38 @@ TEST_F(ToolStripTest, FindInAllNodes)
     EXPECT_TRUE(strip().findChild<CtStripButton*>("strip_find_button")->isVisible());
 }
 
+// Beside the File button in every tab, while the names of the tabs have their room
+TEST_F(ToolStripTest, BackAndForward)
+{
+    CtStripButton* const pBack = strip().get_button("go_node_prev");
+    CtStripButton* const pForward = strip().get_button("go_node_next");
+    ASSERT_TRUE(pBack and pForward);
+    for (const CtToolStrip::Tab& tab : CtToolStrip::get_tabs()) {
+        strip().set_current_tab(tab.id);
+        QApplication::processEvents();
+        EXPECT_TRUE(pBack->isVisible() and pForward->isVisible()) << tab.id;
+        EXPECT_FALSE(strip().get_page(tab.id)->isAncestorOf(pBack)) << tab.id;
+    }
+    EXPECT_LT(strip().get_file_button()->x(), pBack->x());
+    EXPECT_LT(pBack->x(), pForward->x());
+    EXPECT_LT(pForward->x(), strip().get_button("ct_save")->x());
+    const int64_t first = _pWin->curr_tree_iter().get_node_id();
+    CtTreeIter next = _pWin->curr_tree_iter();
+    ++next;
+    _pWin->get_tree_view().set_cursor_safe(next);
+    QApplication::processEvents();
+    const int64_t second = _pWin->curr_tree_iter().get_node_id();
+    ASSERT_NE(first, second);
+    QTest::mouseClick(pBack, Qt::LeftButton);
+    EXPECT_EQ(first, _pWin->curr_tree_iter().get_node_id());
+    QTest::mouseClick(pForward, Qt::LeftButton);
+    EXPECT_EQ(second, _pWin->curr_tree_iter().get_node_id());
+    _pWin->resize(420, 630);
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return not pBack->isVisible() and not pForward->isVisible(); }, 1000));
+    _pWin->resize(1400, 630);
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return pBack->isVisible() and pForward->isVisible(); }, 1000));
+}
+
 TEST_F(ToolStripTest, FileButtonWithTheKeyboard)
 {
     bool wasOpen{false};
@@ -395,6 +428,31 @@ TEST_F(StripFormatTest, ZoomButtons)
     QTest::mouseRelease(pButton, Qt::LeftButton);
     click("zoom_reset");
     EXPECT_DOUBLE_EQ(1.0, _pWin->get_rt_zoom_scale_factor());
+}
+
+// The buttons around the zoom in the status bar, and the number between them
+TEST_F(StripFormatTest, ZoomInTheStatusBar)
+{
+    const auto f_button = [this](const char* name) { return _pWin->get_status_bar().findChild<QToolButton*>(name); };
+    QToolButton* const pLevel = f_button("status_zoom_reset");
+    const auto f_shown = [this]() { return QString{"%1%"}.arg(qRound(100. * _pWin->get_rt_zoom_scale_factor())); };
+    EXPECT_EQ("100%", pLevel->text());
+    const QRect place = f_button("status_zoom_in")->geometry();
+    const double before = _pWin->get_rt_zoom_scale_factor();
+    QTest::mouseClick(f_button("status_zoom_in"), Qt::LeftButton);
+    QTest::mouseClick(f_button("status_zoom_in"), Qt::LeftButton);
+    EXPECT_GT(_pWin->get_rt_zoom_scale_factor(), before);
+    EXPECT_EQ(f_shown(), pLevel->text());
+    QApplication::processEvents();
+    EXPECT_EQ(place, f_button("status_zoom_in")->geometry());
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    QTest::mouseClick(pLevel, Qt::LeftButton);
+    EXPECT_DOUBLE_EQ(1.0, _pWin->get_rt_zoom_scale_factor());
+    QTest::mouseClick(f_button("status_zoom_out"), Qt::LeftButton);
+    EXPECT_LT(_pWin->get_rt_zoom_scale_factor(), 1.0);
+    EXPECT_EQ(f_shown(), pLevel->text());
+    QTest::mouseClick(pLevel, Qt::LeftButton);
+    EXPECT_EQ("100%", pLevel->text());
 }
 
 TEST_F(StripFormatTest, AlignmentNeedsLinesThatWrap)

@@ -12,14 +12,14 @@ The commands are in the tabs at the top of the window:
 | Tab | What it has |
 |:--|:--|
 | **File** | A button that opens all the menus of the program |
-| **Home** | Back and forward between visited nodes, clipboard, text formats, lists and alignment |
+| **Home** | Clipboard, text formats, lists and alignment |
 | **Insert** | Images, tables, drawings, links and other objects |
 | **Nodes** | Adding, moving and changing nodes |
 | **View** | The parts of the window, zoom and the timeline |
 | **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
 | **Picture** | Appears when an [image](#images) is selected |
 
-Save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`.
+Back and forward between visited nodes, save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`.
 
 In a narrow window the names of the buttons are hidden, and some groups become one button. Click it to see the buttons of the group.
 
@@ -113,7 +113,7 @@ In **Image Properties**, in the menu of the image, you can also set the size as 
 
 ## Zoom
 
-Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **Zoom In** and **Zoom Out** in the **View** tab. Text, images and tables change size together. `Ctrl+0`, or **100%** in the same tab, goes back to the normal size. The current zoom is at the right end of the status bar.
+Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **-** and **+** at the right end of the status bar. Text, images and tables change size together. `Ctrl+0`, or a click on the number between **-** and **+**, goes back to the normal size. The **View** tab has the same buttons.
 
 ## Spelling
 
