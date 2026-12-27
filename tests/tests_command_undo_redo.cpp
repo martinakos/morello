@@ -22,7 +22,7 @@ TEST_F(CommandUndoRedoTests, Phase6_2_UndoRedoFunctionality)
 {
     // Create window and load test document
     CtMainWin* pWin = new_window();
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
+    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_document.ctb";
     ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/));
 
     // Realize the window (required for cursor/buffer operations) then hide it
@@ -152,7 +152,7 @@ static void _run_tests(CtMainWin* pWin)
 TEST_F(CommandUndoRedoTests, MiddleClickPrimaryPasteCreatesUndoCommand)
 {
     CtMainWin* pWin = new_window();
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
+    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_document.ctb";
     ASSERT_TRUE(pWin->file_open(test_file, ""/*node*/, ""/*anchor*/));
 
     pWin->show();
@@ -314,7 +314,7 @@ TEST_F(CommandUndoRedoTests, TypeThenBackspaceSameText_IsNetZero)
 TEST_F(CommandUndoRedoTests, PushNodeCommand_RestartsEditSession)
 {
     CtMainWin* pWin = new_window();
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
+    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_document.ctb";
     ASSERT_TRUE(pWin->file_open(test_file, "", ""));
 
     pWin->show();
@@ -395,7 +395,7 @@ TEST_F(CommandUndoRedoTests, PushNodeCommand_RestartsEditSession)
 TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
 {
     CtMainWin* pWin = new_window();
-    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_документ.ctb";
+    const fs::path test_file = fs::path(UT::unitTestsDataDir) / "test_document.ctb";
     ASSERT_TRUE(pWin->file_open(test_file, "", ""));
 
     pWin->show();

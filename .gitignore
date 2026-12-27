@@ -5,8 +5,8 @@ build-*
 .claude/settings.local.json
 .toolchain
 Testing/Temporary/
-tests/data_данные/.test_*
-tests/data_данные/*.timeline
+tests/data/.test_*
+tests/data/*.timeline
 data/ocr_models/ct_ocr_config.json
 debian/.debhelper/
 debian/debhelper-build-stamp

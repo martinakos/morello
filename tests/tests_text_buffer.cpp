@@ -90,7 +90,7 @@ TEST(TextBufferTest, SameAsGtk)
 static std::vector<CtNodeContent> contents_of_test_documents()
 {
     std::vector<CtNodeContent> contents;
-    for (const char* name : {"test_документ.ctd", "test_rich_table.ctdx"}) {
+    for (const char* name : {"test_document.ctd", "test_rich_table.ctdx"}) {
         CtXmlParser parser;
         parser.parse_memory(CtString{fs::file_get_contents(UT::unitTestsDataDir + std::string{"/"} + name)});
         std::function<void(CtXmlElement*)> f_node = [&](CtXmlElement* pElement) {

@@ -19,7 +19,7 @@ TESTS_DIR = Path(__file__).resolve().parent.parent / "tests"
 
 
 def main(program):
-    picture = next(TESTS_DIR.glob("data_*/ocr_test_hello.png")).read_bytes()
+    picture = (TESTS_DIR / "data" / "ocr_test_hello.png").read_bytes()
     folder = Path(tempfile.mkdtemp())
     try:
         document = folder / "pictures.ctbx"

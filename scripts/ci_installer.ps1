@@ -81,7 +81,7 @@ Assert-Others 'after an update of the others'
 Assert-Morello 'after an update of the others'
 
 $document = Join-Path $env:RUNNER_TEMP 'installed.ctbx'
-Copy-Item (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName $document
+Copy-Item 'tests\data\test_document.ctb' $document
 # what the Open With list runs
 $command = (Get-Item 'Registry::HKEY_CLASSES_ROOT\MorelloB\shell\open\command').GetValue('')
 Assert ($command -eq "`"$morelloExe`" `"%1`"") "the Open With command is the installed program: $command"

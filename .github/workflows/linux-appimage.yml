@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p check && cd check
           ../build/Morello-*.AppImage --appimage-extract > /dev/null
-          cp ../tests/data_*/test_*.ctb document.ctb
+          cp ../tests/data/test_document.ctb document.ctb
           squashfs-root/AppRun --version
           squashfs-root/AppRun document.ctb -x html -w
           squashfs-root/AppRun document.ctb -p pdf -w

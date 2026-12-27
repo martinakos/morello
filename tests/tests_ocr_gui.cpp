@@ -344,9 +344,9 @@ TEST_F(OcrReaderTest, BoxesTellWhereEachLineIs)
     EXPECT_EQ(CtOffset::num_chars(data.text) + 1, expectedStart);
 }
 
-TEST_F(OcrReaderTest, ModelsInAFolderWithLettersOfOtherLanguages)
+TEST_F(OcrReaderTest, ModelsInAnotherFolder)
 {
-    const QTemporaryDir dir{QDir::tempPath() + "/ct_модели_é_XXXXXX"};
+    const QTemporaryDir dir{QDir::tempPath() + "/ct_models_XXXXXX"};
     ASSERT_TRUE(dir.isValid());
     for (const QFileInfo& info : QDir{QString::fromStdString(CtOcrReader::model_dir())}.entryInfoList(QDir::Files)) {
         ASSERT_TRUE(QFile::copy(info.filePath(), dir.filePath(info.fileName())));

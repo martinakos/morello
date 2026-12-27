@@ -155,7 +155,7 @@ TEST_F(AgentServerGUI, Protocol)
             R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_current_node","arguments":{}}})"));
         EXPECT_FALSE(call["result"]["isError"].get<bool>());
         const json callResult = json::parse(call["result"]["content"][0]["text"].get<std::string>());
-        EXPECT_NE(std::string::npos, callResult.value("document", "").find("test_документ.ctb"));
+        EXPECT_NE(std::string::npos, callResult.value("document", "").find("test_document.ctb"));
 
         const json unknownTool = json::parse(_server.handle_message(
             R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"no_such_tool","arguments":{}}})"));

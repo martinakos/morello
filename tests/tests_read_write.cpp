@@ -470,7 +470,7 @@ TEST_F(ReadWrite, SqliteOpenSaveAsEditSave)
     ASSERT_FALSE(pWin->get_tree_store().get_iter_first());
     ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, "", ""));
     // the pages are not visited before saving: all of them must be in the new file
-    const fs::path tmp_filepath = pWin->get_ct_tmp()->getHiddenDirPath("UT") / "test_документ.ctbx";
+    const fs::path tmp_filepath = pWin->get_ct_tmp()->getHiddenDirPath("UT") / "test_document.ctbx";
     ASSERT_TRUE(pWin->file_save_as(tmp_filepath));
     close_window(pWin);
 

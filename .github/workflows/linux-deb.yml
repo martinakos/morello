@@ -93,7 +93,7 @@ jobs:
           morello --version
       - name: Export a document
         run: |
-          cp tests/data_*/test_*.ctb document.ctb
+          cp tests/data/test_document.ctb document.ctb
           morello document.ctb -x html -w
           morello document.ctb -t txt -w
           morello document.ctb -p pdf -w

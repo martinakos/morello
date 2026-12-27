@@ -51,7 +51,7 @@ OTHER_PATHS="$(libraries_not_found)"
 check "all the libraries are in the app or part of macOS ${OTHER_PATHS}" test -z "${OTHER_PATHS}"
 
 sudo mv "${BREW}" "${BREW}.away"
-cp tests/data_*/test_*.ctb "${TEST_DIR}/document.ctbx"
+cp tests/data/test_document.ctb "${TEST_DIR}/document.ctbx"
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
 check "the program starts" limit 60 "${EXE}" --version
@@ -76,7 +76,7 @@ if [ -n "${PID}" ]; then
   kill -9 "${PID}" 2> /dev/null
   # a document with nothing to save, so that Quit does not ask
   rm -f "${CONFIG}/config.cfg"
-  cp tests/data_*/test_rich_table.ctbx "${TEST_DIR}/table.ctbx"
+  cp tests/data/test_rich_table.ctbx "${TEST_DIR}/table.ctbx"
   open -n --stdout "${LOGS}/app2.log" --stderr "${LOGS}/app2.log" "${TEST_DIR}/table.ctbx"
   sleep 15
   PID="$(pgrep -f "${EXE}" | head -1)"

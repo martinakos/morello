@@ -93,7 +93,7 @@ class CommandGuiSimulationTests : public GuiTest
 protected:
     void SetUp() override
     {
-        pWin = open_shown(fs::path{UT::unitTestsDataDir} / "test_документ.ctb");
+        pWin = open_shown(fs::path{UT::unitTestsDataDir} / "test_document.ctb");
         pWin->activateWindow();
         (void)QTest::qWaitForWindowActive(pWin);
         pWin->get_tree_view().set_cursor_safe(pWin->get_tree_store().get_ct_iter_first());

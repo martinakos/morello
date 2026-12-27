@@ -37,12 +37,12 @@
 
 namespace UT {
 
-const std::string unitTestsDataDir{fs::build_filename(_CMAKE_SOURCE_DIR, "tests", "data_данные")};
-const std::string testCtbDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctb")};
-const std::string testCtdDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctd")};
+const std::string unitTestsDataDir{fs::build_filename(_CMAKE_SOURCE_DIR, "tests", "data")};
+const std::string testCtbDocPath{fs::build_filename(unitTestsDataDir, "test_document.ctb")};
+const std::string testCtdDocPath{fs::build_filename(unitTestsDataDir, "test_document.ctd")};
 const std::string testRichTableDocPath{fs::build_filename(unitTestsDataDir, "test_rich_table.ctdx")};
-const std::string testCtxDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctx")};
-const std::string testCtzDocPath{fs::build_filename(unitTestsDataDir, "test_документ.ctz")};
+const std::string testCtxDocPath{fs::build_filename(unitTestsDataDir, "test_document.ctx")};
+const std::string testCtzDocPath{fs::build_filename(unitTestsDataDir, "test_document.ctz")};
 const std::string testBomUtf8Path{fs::build_filename(unitTestsDataDir, "bom_utf8.txt")};
 const std::string testBomUtf32BEPath{fs::build_filename(unitTestsDataDir, "bom_utf32be.txt")};
 const std::string testBomUtf32LEPath{fs::build_filename(unitTestsDataDir, "bom_utf32le.txt")};

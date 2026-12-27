@@ -60,7 +60,7 @@ struct TimelineRows
 
 TEST_F(TimelineGuiTest, AllTests)
 {
-    CtMainWin* pWin = open_shown(fs::path(UT::unitTestsDataDir) / "test_документ.ctb");
+    CtMainWin* pWin = open_shown(fs::path(UT::unitTestsDataDir) / "test_document.ctb");
     auto* panel = pWin->get_timeline_panel();
     const TimelineRows rows{panel};
     auto* pBridge = pWin->get_command_bridge();
@@ -1436,7 +1436,7 @@ static bool replay_action(CtTimelinePanel* panel, const size_t actionIdx, const 
 class TimelineReplayTest : public GuiTest
 {
 protected:
-    CtMainWin* open_window(const char* filename = "test_документ.ctb", const QSize size = QSize{800, 600})
+    CtMainWin* open_window(const char* filename = "test_document.ctb", const QSize size = QSize{800, 600})
     {
         CtMainWin* pWin = open_document(fs::path{filename}.is_absolute() ? fs::path{filename} : fs::path{UT::unitTestsDataDir} / filename);
         pWin->resize(size);
@@ -1538,7 +1538,7 @@ TEST_F(TimelineReplayTest, CentresOnChange)
 // read yet: that would blank the node
 TEST_F(TimelineReplayTest, AnotherActionDuringReplayKeepsContent)
 {
-    CtMainWin* pWin = open_window("test_документ.ctb", QSize{1200, 800});
+    CtMainWin* pWin = open_window("test_document.ctb", QSize{1200, 800});
     auto* panel = pWin->get_timeline_panel();
     select(pWin, 1); // a node without timeline entries, as after opening the document
     const auto f_state = [&](const int64_t nodeId) {
@@ -2079,7 +2079,7 @@ TEST_F(TimelineReplayTest, AutosaveWaits)
 // With the mouse: a click on an action replays it, another click on the tree takes over
 TEST_F(TimelineReplayTest, MouseClicks)
 {
-    CtMainWin* pWin = open_window("test_документ.ctb", QSize{1200, 800});
+    CtMainWin* pWin = open_window("test_document.ctb", QSize{1200, 800});
     auto* panel = pWin->get_timeline_panel();
     pWin->get_ct_config()->timelineShowVisits = true;
     pWin->show_hide_timeline_panel(true);

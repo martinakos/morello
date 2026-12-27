@@ -72,7 +72,7 @@ jobs:
           # started from another folder, as with a double-click on a document
           $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
           $document = Join-Path $env:TEMP 'formulas.ctbx'
-          Copy-Item (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName $document
+          Copy-Item 'tests\data\test_document.ctb' $document
           $env:PATH = 'C:\Windows\System32;C:\Windows'
           $log = Join-Path $env:TEMP 'formulas.log'
           $export = Join-Path $env:TEMP 'formulas'
@@ -92,7 +92,7 @@ jobs:
         shell: powershell
         run: |
           $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
-          $document = (Get-ChildItem 'tests\data_*\test_*.ctb' | Select-Object -First 1).FullName
+          $document = 'tests\data\test_document.ctb'
           # settings left by the checks before
           Remove-Item "$env:LOCALAPPDATA\morello\config.cfg" -ErrorAction SilentlyContinue
           $env:PATH = 'C:\Windows\System32;C:\Windows;' + (Split-Path (Get-Command python).Source)

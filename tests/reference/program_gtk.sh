@@ -24,7 +24,7 @@ g++ -o "${WORK}/program_gtk" "${WORK}/program_gtk.o" ${TEST}/__/src/ct/icons.gre
 for seed in 1 2 3 4 5 6; do
   mkdir -p "${WORK}/${seed}/config"
   mkdir -m 700 "${WORK}/${seed}/run"
-  cp "${HERE}"/../data_*/test_*.ctb "${WORK}/${seed}/document.ctb"
+  cp "${HERE}"/../data/test_document.ctb "${WORK}/${seed}/document.ctb"
   env WAYLAND_DISPLAY=none GDK_BACKEND=x11 XDG_CONFIG_HOME="${WORK}/${seed}/config" XDG_RUNTIME_DIR="${WORK}/${seed}/run" \
     LC_ALL=C.UTF-8 xvfb-run -a "${WORK}/program_gtk" "${WORK}/${seed}/document.ctb" "${seed}" > "${WORK}/${seed}/output" &
 done
