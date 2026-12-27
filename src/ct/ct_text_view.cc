@@ -160,6 +160,8 @@ void CtTextView::_apply_margins()
     format.setBottomMargin(bottom);
     const int scroll = verticalScrollBar()->value();
     pFrame->setFrameFormat(format);
+    // Qt leaves an empty text without a line, and then the cursor is not drawn
+    if (document()->isEmpty()) document()->markContentsDirty(0, document()->characterCount());
     verticalScrollBar()->setValue(scroll);
 }
 

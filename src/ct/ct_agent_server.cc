@@ -1215,6 +1215,7 @@ json tool_add_node(CtAgentCtx& ctx, const json& args)
     nodeData.nodeId = ctx.store.node_id_get();
     nodeData.name = name;
     nodeData.tags = tags;
+    nodeData.lineWrap = ctx.pWin->get_ct_config()->newNodeLineWrap;
     nodeData.tsCreation = std::time(nullptr);
     nodeData.tsLastSave = nodeData.tsCreation;
     const CtNodeContent content = content_from_text(ctx.pWin, text, markdown);

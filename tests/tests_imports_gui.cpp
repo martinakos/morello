@@ -96,6 +96,19 @@ TEST_F(ImportsGuiTest, MarkdownFolder)
     close_window(pOther);
 }
 
+TEST_F(ImportsGuiTest, LinesWrapAsInNewNodes)
+{
+    write("wrap/one.md", "text\n");
+    CtMDImport importer{CtConfig::GetCtConfig()};
+    const auto pNode = CtImports::traverse_dir(_folder / "wrap", &importer);
+    ASSERT_TRUE(pNode);
+    for (const bool wrap : {true, false}) {
+        CtConfig::GetCtConfig()->newNodeLineWrap = wrap;
+        _pWin->get_ct_actions()->import_nodes(*pNode, CtTreeIter{});
+        EXPECT_EQ(wrap, last_root().get_node_line_wrap());
+    }
+}
+
 TEST_F(ImportsGuiTest, HtmlFile)
 {
     fs::copy_file(UT::testImagePng, _folder / "pic.png");

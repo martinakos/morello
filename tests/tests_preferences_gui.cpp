@@ -68,6 +68,7 @@ protected:
     void TearDown() override {
         close_window(_pWin);
         _pConfig->import_preferences(CtConfig::defaults());
+        _pConfig->customKbShortcuts.clear(); // the defaults have none that would replace them
         CtIcons::set_icon_set(_pConfig->iconSet);
     }
     // As text, to compare it
@@ -169,6 +170,20 @@ TEST_F(PreferencesGuiTest, IconSets)
     EXPECT_EQ("cherrytree", _pConfig->iconSet);
 }
 
+TEST_F(PreferencesGuiTest, LinesOfNewNodes)
+{
+    CtPrefDlg dialog{_pWin};
+    const bool wrapOfOld = _pWin->get_tree_store().get_iter_first().get_node_line_wrap();
+    const auto f_new_node = [this](const char* name) { return _pWin->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, name); };
+    EXPECT_FALSE(f_new_node("not wrapped").get_node_line_wrap());
+    find<QCheckBox>(dialog, "new_node_line_wrap")->setChecked(true);
+    EXPECT_TRUE(_pConfig->newNodeLineWrap);
+    EXPECT_TRUE(f_new_node("wrapped").get_node_line_wrap());
+    // the ones that are there keep theirs
+    EXPECT_FALSE(f_new_node("not wrapped").get_node_line_wrap());
+    EXPECT_EQ(wrapOfOld, _pWin->get_tree_store().get_iter_first().get_node_line_wrap());
+}
+
 TEST_F(PreferencesGuiTest, NodesIcons)
 {
     CtPrefDlg dialog{_pWin};
@@ -247,10 +262,10 @@ TEST_F(PreferencesGuiTest, RemovedEntriesLeaveTheMenuAndTheToolbar)
     EXPECT_EQ("EditMenu", _pWin->menuBar()->actions().front()->menu()->objectName());
 
     auto pToolbar = find<QTreeWidget>(dialog, "toolbar_editor");
-    EXPECT_TRUE(_pWin->get_tool_strip().get_button("paste_rich"));
+    EXPECT_TRUE(_pWin->get_tool_strip().get_button("go_node_prev"));
     pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
     QTest::keyClick(pToolbar, Qt::Key_Delete);
-    EXPECT_FALSE(_pWin->get_tool_strip().get_button("paste_rich"));
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("go_node_prev"));
     // another tab, where it can be added
     find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(3);
     EXPECT_EQ("toggle_show_tree", pToolbar->topLevelItem(0)->data(0, Qt::UserRole).toString());

@@ -114,6 +114,7 @@ public:
     std::string                                 latestTagVal;
     CtString                                    timestampFormat{CtConst::TIMESTAMP_FORMAT_DEFAULT};
     bool                                        linksRelative{false};
+    bool                                        newNodeLineWrap{false};
 
     // [table]
     int                                         tableRows{3};

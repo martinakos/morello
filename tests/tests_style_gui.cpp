@@ -25,6 +25,8 @@
 #include "ct_status_bar.h"
 #include "ct_style.h"
 #include "tests_gui_common.h"
+#include <QAbstractItemView>
+#include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QHoverEvent>
@@ -226,6 +228,42 @@ TEST_F(StyleGuiTest, SelectedRowOfAList)
     palette.setColor(QPalette::Highlight, Qt::green);
     list.setPalette(palette);
     EXPECT_EQ(QColor{Qt::green}, f_colour_of_row(list));
+}
+
+TEST_F(StyleGuiTest, RowsOfADropDown)
+{
+    CtStyle style;
+    QWidget window;
+    window.resize(400, 300);
+    QComboBox combo{&window};
+    combo.setStyle(&style);
+    combo.addItems({"Normal", "Heading 1", "Heading 2", "Small"});
+    combo.setCurrentIndex(2);
+    combo.resize(combo.sizeHint());
+    window.show();
+    ASSERT_TRUE(QTest::qWaitForWindowExposed(&window));
+    combo.showPopup();
+    QApplication::processEvents();
+    QAbstractItemView* const pView = combo.view();
+    ASSERT_TRUE(pView->isVisible());
+    const int rowHeight = QFontMetrics{combo.font()}.height();
+    const auto f_row = [&](const int row) { return pView->visualRect(combo.model()->index(row, 0)); };
+    for (int row = 0; row < combo.count(); ++row) {
+        EXPECT_GE(f_row(row).height(), rowHeight) << row;
+        EXPECT_LE(f_row(row).height(), rowHeight + 20) << row;
+        EXPECT_TRUE(pView->viewport()->rect().contains(f_row(row).center())) << row;
+    }
+    EXPECT_LE(pView->window()->height(), combo.count() * (rowHeight + 20) + 10);
+    // only the current one has something before its text
+    const QImage image = pView->viewport()->grab().toImage();
+    for (int row = 0; row < combo.count(); ++row) {
+        const QRect place{0, f_row(row).y() + 2, 26, f_row(row).height() - 4};
+        const QColor background = image.pixelColor(place.topLeft());
+        bool isEmpty{true};
+        for (int y = place.top(); y <= place.bottom(); ++y) for (int x = place.left(); x <= place.right(); ++x) isEmpty = isEmpty and image.pixelColor(x, y) == background;
+        EXPECT_EQ(row != combo.currentIndex(), isEmpty) << row;
+    }
+    combo.hidePopup();
 }
 
 TEST_F(StyleGuiTest, ColourOfThePalette)

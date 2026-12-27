@@ -12,7 +12,7 @@ The commands are in the tabs at the top of the window:
 | Tab | What it has |
 |:--|:--|
 | **File** | A button that opens all the menus of the program |
-| **Home** | Clipboard, text formats, lists and alignment |
+| **Home** | Back and forward between visited nodes, clipboard, text formats, lists and alignment |
 | **Insert** | Images, tables, drawings, links and other objects |
 | **Nodes** | Adding, moving and changing nodes |
 | **View** | The parts of the window, zoom and the timeline |
@@ -39,7 +39,7 @@ Each page is a **node** in the tree on the left. A node can have subnodes.
 | Move the selected node | `Shift+Alt+arrow keys`, or drag it |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
 
-Long lines in a node wrap when **Wrap Lines** is ticked in its properties.
+Long lines in a node wrap when **Wrap Lines** is ticked in its properties. Text on the page can be aligned to the center or the right only when it is ticked. To have it ticked in every new node, tick **Wrap Lines in New Nodes** in **Preferences > Text**.
 
 ![A page with formatted text, a to-do list and a nested list](images/basics-page.png)
 

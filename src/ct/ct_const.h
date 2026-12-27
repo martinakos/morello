@@ -229,6 +229,7 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
 // The buttons of the tabs of the tool strip. A separator starts another group
 const inline static char* TOOL_STRIP_STYLE {"strip_style"}; // the list with the headings
 const inline static char* TOOL_STRIP_HOME_DEFAULT {
+    "go_node_prev,go_node_next,separator,"
     "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
     "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
     "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
@@ -240,7 +241,7 @@ const inline static char* TOOL_STRIP_INSERT_DEFAULT {
     "insert_timestamp,insert_horiz_line"
 };
 const inline static char* TOOL_STRIP_NODES_DEFAULT {
-    "go_node_prev,go_node_next,separator,tree_add_node,tree_add_subnode,tree_dup_node,separator,"
+    "tree_add_node,tree_add_subnode,tree_dup_node,separator,"
     "tree_node_prop,tree_node_protect,tree_browse_tags,tree_node_del,separator,tree_node_up,tree_node_down,"
     "tree_sibl_sort_asc"
 };

@@ -172,6 +172,28 @@ TEST_F(TextViewTest, CursorIsTheSameInBoth)
     EXPECT_EQ(16, view.textCursor().position());
 }
 
+// It must be there before anything is typed, in a new page and in a new cell of a table
+TEST_F(TextViewTest, CursorIsDrawnInAnEmptyText)
+{
+    CtTextView cell{&context, nullptr, CtTextView::Kind::TableCell};
+    cell.resize(200, 60);
+    view.resize(500, 600); // without a scroll bar, which would make Qt lay out the text again
+    for (CtTextView* const pView : {&view, &cell}) {
+        pView->show();
+        pView->activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(pView));
+        pView->set_buffer(context.get_new_text_buffer()); // in a view that is already shown
+        QTest::mouseClick(pView->viewport(), Qt::LeftButton, Qt::NoModifier, {100, 40});
+        EXPECT_TRUE(pView->hasFocus());
+        // it blinks, so it may have to be waited for
+        EXPECT_TRUE(QTest::qWaitFor([pView]() {
+            const QImage image = pView->viewport()->grab().toImage();
+            const QRect line = pView->cursorRect();
+            return line.height() > 12 and image.pixelColor(line.left(), line.center().y()).lightness() < 128;
+        }, 3000)) << (pView == &cell ? "cell" : "page");
+    }
+}
+
 TEST_F(TextViewTest, FormatOfTypedText)
 {
     add("aa");

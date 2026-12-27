@@ -153,6 +153,30 @@ TEST_F(ConfigTest, OldDefaultColours)
     EXPECT_EQ("#e0e0e0", again.ttDefBg);
 }
 
+// Go Back and Go Forward were in Nodes. The lists that the user has changed stay
+TEST_F(ConfigTest, GoBackAndForwardMoveToHome)
+{
+    const std::string home{
+        "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+        "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,fmt_clone,"
+        "fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,fmt_unindent,"
+        "separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"};
+    const std::string nodes{
+        "go_node_prev,go_node_next,separator,tree_add_node,tree_add_subnode,tree_dup_node,separator,tree_node_prop,"
+        "tree_node_protect,tree_browse_tags,tree_node_del,separator,tree_node_up,tree_node_down,tree_sibl_sort_asc"};
+    const auto f_text = [](const std::string& homeList, const std::string& nodesList) {
+        return "[state]\ntool_strip_visible=true\n[misc]\ntool_strip_home_ui_list=" + homeList + "\ntool_strip_nodes_ui_list=" + nodesList + "\n";
+    };
+    CtConfig config{write("config.cfg", f_text(home, nodes))};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, config.toolStripHomeUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_NODES_DEFAULT, config.toolStripNodesUiList);
+    EXPECT_EQ(0u, config.toolStripHomeUiList.find("go_node_prev,go_node_next,"));
+    EXPECT_EQ(std::string::npos, config.toolStripNodesUiList.find("go_node"));
+    CtConfig own{write("own.cfg", f_text("fmt_bold", nodes))};
+    EXPECT_EQ("fmt_bold", own.toolStripHomeUiList);
+    EXPECT_EQ(nodes, own.toolStripNodesUiList);
+}
+
 TEST_F(ConfigTest, RoundTrip)
 {
     CtConfig config{path("missing.cfg")};
@@ -164,6 +188,8 @@ TEST_F(ConfigTest, RoundTrip)
     config.latestReplaces.push_back(CtString{" spaces "});
     config.rtDefBg = "#123456";
     config.tableRows = 9;
+    EXPECT_FALSE(config.newNodeLineWrap);
+    config.newNodeLineWrap = true;
     config.codeLanguagesUsed = "C++;Python";
     config.customKbShortcuts["save"] = "";
     config.scalableH1.scale = 2.25;
@@ -173,6 +199,7 @@ TEST_F(ConfigTest, RoundTrip)
     EXPECT_EQ(5, again.recentDocsRestore.at(document).cursor_pos.value);
     EXPECT_EQ(" spaces ", again.latestReplaces.front().raw());
     EXPECT_EQ("#123456", again.rtDefBg);
+    EXPECT_TRUE(again.newNodeLineWrap);
     EXPECT_EQ(9, again.tableRows);
     EXPECT_EQ("C++;Python", again.codeLanguagesUsed);
     EXPECT_EQ(1u, again.customKbShortcuts.count("save"));

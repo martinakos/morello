@@ -286,6 +286,15 @@ TEST_F(AgentServerGUI, Markdown)
     }
 }
 
+TEST_F(AgentServerGUI, LinesWrapAsInNewNodes)
+{
+    for (const bool wrap : {true, false}) {
+        _config().newNodeLineWrap = wrap;
+        const int64_t nodeId = call_ok("add_node", {{"name", "Lines"}, {"content", "text"}})["id"].get<int64_t>();
+        EXPECT_EQ(wrap, store().get_node_from_node_id(nodeId).get_node_line_wrap());
+    }
+}
+
 TEST_F(AgentServerGUI, EditNodes)
 {
     // --- add_node with Markdown

@@ -119,6 +119,12 @@ void draw_lines(QPainter* pPainter, const QList<QPointF>& points, const QColor& 
     pPainter->restore();
 }
 
+// In a square of INDICATOR_SIZE
+void draw_tick(QPainter* pPainter, const QPointF& origin, const QColor& color)
+{
+    draw_lines(pPainter, {origin + QPointF{4, 8.2}, origin + QPointF{7, 11}, origin + QPointF{12.2, 5}}, color, 1.6);
+}
+
 // An arrow without a tail, in the middle of the rectangle
 void draw_arrow(QPainter* pPainter, const QRect& rect, const Qt::ArrowType type, const QColor& color, const qreal half = 4.5)
 {
@@ -505,6 +511,11 @@ QSize CtStyle::sizeFromContents(const ContentsType type, const QStyleOption* pOp
             const auto pItem = qstyleoption_cast<const QStyleOptionMenuItem*>(pOption);
             if (not pItem) break;
             if (QStyleOptionMenuItem::Separator == pItem->menuItemType and pItem->text.isEmpty()) return QSize{10, 9};
+            // For a row of a drop-down the size is the one of its list, and the height of the text is not in it
+            if (qobject_cast<const QComboBox*>(pWidget)) {
+                const int content = std::max(pItem->fontMetrics.height(), pItem->icon.isNull() ? 0 : INDICATOR_SIZE);
+                return QSize{contentsSize.width(), std::max(MENU_ITEM_HEIGHT, content + 6)};
+            }
             // the width of the text comes with a tab for the shortcut
             const int shortcut = pItem->text.contains('\t') ? 24 : 0;
             return QSize{contentsSize.width() + MENU_ICON_COLUMN + shortcut + (QStyleOptionMenuItem::SubMenu == pItem->menuItemType ? 28 : 12),
@@ -742,7 +753,7 @@ void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* 
                 pPainter->drawEllipse(origin + QPointF{8, 8}, 2.5, 2.5);
                 pPainter->restore();
             }
-            else if (isOn) draw_lines(pPainter, {origin + QPointF{4, 8.2}, origin + QPointF{7, 11}, origin + QPointF{12.2, 5}}, pOption->palette.color(QPalette::Active, QPalette::HighlightedText), 1.6);
+            else if (isOn) draw_tick(pPainter, origin, pOption->palette.color(QPalette::Active, QPalette::HighlightedText));
             return;
         }
         case PE_PanelLineEdit: {
@@ -818,7 +829,12 @@ void CtStyle::_draw_menu_item(const QStyleOption* pOption, QPainter* pPainter, c
     const QColor text = palette.color(isEnabled ? QPalette::Active : QPalette::Disabled, QPalette::WindowText);
     const auto f_place = [&](const int x, const int width) { return visualRect(pItem->direction, rect, QRect{x, rect.y(), width, rect.height()}); };
     const QRect iconPlace = f_place(rect.x() + 8, INDICATOR_SIZE);
-    if (QStyleOptionMenuItem::NotCheckable != pItem->checkType and (pItem->icon.isNull() or pItem->checked)) {
+    const bool isDropDown = qobject_cast<const QComboBox*>(pWidget);
+    if (isDropDown and pItem->icon.isNull()) {
+        // a tick at the current one, and no boxes, because only one can be chosen
+        if (pItem->checked) draw_tick(pPainter, QStyle::alignedRect(Qt::LeftToRight, Qt::AlignCenter, QSize{INDICATOR_SIZE, INDICATOR_SIZE}, iconPlace).topLeft(), text);
+    }
+    else if (not isDropDown and QStyleOptionMenuItem::NotCheckable != pItem->checkType and (pItem->icon.isNull() or pItem->checked)) {
         QStyleOption check = *pOption;
         check.rect = iconPlace;
         check.state = (isEnabled ? State_Enabled : State_None) | (pItem->checked ? State_On : State_Off);

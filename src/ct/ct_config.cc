@@ -119,6 +119,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "latest_tag_val", latestTagVal);
     visit(g, "timestamp_format", timestampFormat);
     visit(g, "links_relative", linksRelative);
+    visit(g, "new_node_line_wrap", newNodeLineWrap);
 
     g = "table";
     visit(g, "table_rows", tableRows);
@@ -360,6 +361,12 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     }
     for (const std::string& action : keyFile.get_keys("keyboard")) {
         customKbShortcuts[action] = keyFile.get_value("keyboard", action).value_or("");
+    }
+    // Go Back and Go Forward were in Nodes. The lists that the user has changed stay as they are
+    const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
+    if (goBackForward + CtConst::TOOL_STRIP_NODES_DEFAULT == toolStripNodesUiList and goBackForward + toolStripHomeUiList == CtConst::TOOL_STRIP_HOME_DEFAULT) {
+        toolStripHomeUiList = CtConst::TOOL_STRIP_HOME_DEFAULT;
+        toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
     }
     // the entries that a file of cherrytree-docmodel does not have
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");

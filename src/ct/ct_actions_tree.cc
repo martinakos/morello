@@ -88,6 +88,7 @@ CtTreeIter CtActions::_node_add(const bool add_as_child)
     _in_action = true;
     const auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
     CtNodeData nodeData{};
+    nodeData.lineWrap = _pCtConfig->newNodeLineWrap;
     if (not CtDialogs::node_prop_dialog(add_as_child ? _("New Child Node Properties") : _("New Node Properties"),
                                         _pCtMainWin, nodeData, _pCtMainWin->get_tree_store().get_used_tags()))
     {
@@ -141,6 +142,7 @@ CtTreeIter CtActions::node_child_exist_or_create(const CtTreeIter& parentIter, c
     }
     CtNodeData nodeData{};
     nodeData.name = nodeName;
+    nodeData.lineWrap = _pCtConfig->newNodeLineWrap;
     return _node_add_with_data(parentIter, nodeData, true/*add_as_child*/);
 }
 

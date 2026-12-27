@@ -149,6 +149,19 @@ void CtStripButton::set_allowed(const bool allowed)
     setEnabled(_isCommandEnabled and _isAllowed);
 }
 
+void CtStripButton::set_command_tool_tip(const QString& toolTip)
+{
+    _commandToolTip = toolTip;
+    setToolTip(_whyNotAllowed.isEmpty() ? _commandToolTip : _commandToolTip + "\n" + _whyNotAllowed);
+}
+
+void CtStripButton::set_why_not_allowed(const QString& reason)
+{
+    if (reason == _whyNotAllowed) return;
+    _whyNotAllowed = reason;
+    set_command_tool_tip(_commandToolTip);
+}
+
 void CtStripButton::set_label_visible(const bool visible)
 {
     if (visible == _isLabelVisible) return;
@@ -358,9 +371,10 @@ CtStripPage::CtStripPage(const int height)
 void CtStripPage::add_group(CtStripGroup* pGroup)
 {
     if (not _groups.empty()) {
-        auto pLine = new QFrame;
-        pLine->setFrameShape(QFrame::VLine);
-        pLine->setFixedSize(1, height() - 2 * PAGE_MARGIN_TOP - 12);
+        auto pLine = new QWidget;
+        pLine->setAutoFillBackground(true);
+        pLine->setBackgroundRole(QPalette::Dark); // the other lines of the window are too light to separate the groups
+        pLine->setFixedSize(1, height() - 2 * PAGE_MARGIN_TOP - 4);
         _pLayout->insertWidget(_pLayout->count() - 1, pLine);
     }
     _groups.push_back(pGroup);
@@ -532,7 +546,7 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
     }
     const auto f_update = [pButton, pAction]() {
         pButton->set_command_enabled(pAction->isEnabled());
-        pButton->setToolTip(pAction->toolTip());
+        pButton->set_command_tool_tip(pAction->toolTip());
         if (pAction->isCheckable()) pButton->set_on(pAction->isChecked());
     };
     f_update();
@@ -654,7 +668,7 @@ void CtToolStrip::_build_page(const std::string& tabId, const std::string& uiLis
 {
     CtStripPage* const pPage = _new_page(tabId);
     // The groups that are more used keep their buttons longer. In Home it is the one of the text
-    static const std::map<std::string, std::vector<int>> priorities{{"home", {5, 1, 2, 3, 4}}, {"insert", {1, 4, 2, 3}}, {"nodes", {2, 1, 3, 4}}};
+    static const std::map<std::string, std::vector<int>> priorities{{"home", {5, 6, 1, 2, 3, 4}}, {"insert", {1, 4, 2, 3}}, {"nodes", {1, 2, 3}}};
     const auto itPriorities = priorities.find(tabId);
     std::vector<std::string> commands;
     int index{0};
@@ -779,7 +793,17 @@ void CtToolStrip::update_states()
     f_set("toggle_fullscreen", _pCtMainWin->isFullScreen());
     // In the page or in the cell where the cursor is
     if (not is_page_visible() or not isVisible()) return;
-    const CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
+    CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
+    // Lines that do not wrap have no width to be aligned in. The cells of a table always have one
+    const bool canAlign = QTextEdit::NoWrap != _pCtMainWin->active_text_view().lineWrapMode();
+    for (const char* commandId : {"fmt_justify_left", "fmt_justify_center", "fmt_justify_right", "fmt_justify_fill"}) {
+        const auto it = _buttons.find(commandId);
+        if (it != _buttons.end()) for (CtStripButton* pButton : it->second) {
+            pButton->set_allowed(canAlign);
+            pButton->set_why_not_allowed(canAlign ? CtString{} : _("Disabled because Wrap Lines is off in the Node Properties"));
+        }
+        if (not canAlign) format.commands.erase(commandId);
+    }
     for (const char* commandId : {"fmt_bold", "fmt_italic", "fmt_underline", "fmt_strikethrough", "fmt_monospace", "fmt_superscript", "fmt_subscript",
                                   "fmt_small", "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_h5", "fmt_h6", "fmt_justify_left", "fmt_justify_center",
                                   "fmt_justify_right", "fmt_justify_fill", "handle_bull_list", "handle_num_list", "handle_todo_list"}) {

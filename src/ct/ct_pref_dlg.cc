@@ -305,6 +305,7 @@ void CtPrefDlg::_page_text(QVBoxLayout* pPage)
     pMisc->addLayout(pTimestampRow);
     _spin(pMisc, _("Embedded File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
     _check(pMisc, _("Use Relative Paths for Files And Folders"), _pConfig->linksRelative);
+    _check(pMisc, _("Wrap Lines in New Nodes"), _pConfig->newNodeLineWrap)->setObjectName("new_node_line_wrap");
     pPage->addStretch();
 }
 

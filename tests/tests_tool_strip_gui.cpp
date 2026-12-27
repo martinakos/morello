@@ -36,6 +36,7 @@
 #include <QTemporaryDir>
 #include <QTabBar>
 #include <QTimer>
+#include <QToolTip>
 #include <cmath>
 #include <set>
 
@@ -159,7 +160,7 @@ TEST_F(ToolStripTest, EveryCommandCanBeReached)
 TEST_F(ToolStripTest, NoButtonIsCut)
 {
     int numSeen{0};
-    std::map<int, std::set<CtStripGroup::State>> seen;
+    std::map<int, std::multiset<CtStripGroup::State>> seen;
     for (const bool longNames : {false, true}) {
         if (longNames) {
             // some languages need 1.6 times the room
@@ -187,14 +188,14 @@ TEST_F(ToolStripTest, NoButtonIsCut)
     EXPECT_GT(numSeen, 300);
     EXPECT_TRUE(seen[640].count(CtStripGroup::State::Labels));
     EXPECT_TRUE(seen[420].count(CtStripGroup::State::Closed));
-    EXPECT_FALSE(seen[963].count(CtStripGroup::State::Closed));
+    EXPECT_LE(seen[963].count(CtStripGroup::State::Closed), 1u); // the clipboard, in Home
 }
 
 TEST_F(ToolStripTest, AClosedGroupOpensInAWindow)
 {
     _pWin->resize(420, 630);
     QApplication::processEvents();
-    CtStripGroup* pGroup = strip().get_page("home")->get_groups().at(3); // the lists
+    CtStripGroup* pGroup = strip().get_page("home")->get_groups().at(4); // the lists
     ASSERT_EQ(CtStripGroup::State::Closed, pGroup->get_state());
     CtStripButton* const pBullets = strip().get_button("handle_bull_list");
     EXPECT_FALSE(pBullets->isVisible());
@@ -374,6 +375,46 @@ TEST_F(StripFormatTest, AButtonIsPressedWhenItWouldRemoveTheFormat)
     }
 }
 
+TEST_F(StripFormatTest, AlignmentNeedsLinesThatWrap)
+{
+    const auto f_wrap = [this](const bool wrap) {
+        CtCommandBridge& bridge = *_pWin->get_command_bridge();
+        const CtTreeIter treeIter = _pWin->curr_tree_iter();
+        const CtNodeProps oldProps = nodePropsFromIter(treeIter);
+        CtNodeProps newProps = oldProps;
+        newProps.lineWrap = wrap;
+        bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), treeIter.get_node_id(), oldProps, newProps));
+    };
+    const std::vector<const char*> ids{"fmt_justify_left", "fmt_justify_center", "fmt_justify_right", "fmt_justify_fill"};
+    const auto f_expect = [&](const bool canAlign) {
+        EXPECT_TRUE(QTest::qWaitFor([&]() { return canAlign == strip().get_button(ids[0])->isEnabled(); }, 1000));
+        for (const char* id : ids) {
+            CtStripButton* const pButton = strip().get_button(id);
+            EXPECT_EQ(canAlign, pButton->isEnabled()) << id;
+            if (not canAlign) { EXPECT_FALSE(pButton->is_on()) << id; }
+            // the hover, that Qt also shows for a button that is disabled
+            QHelpEvent event{QEvent::ToolTip, QPoint{5, 5}, pButton->mapToGlobal(QPoint{5, 5})};
+            QApplication::sendEvent(pButton, &event);
+            EXPECT_EQ(canAlign, not QToolTip::text().contains("Wrap Lines")) << id;
+            EXPECT_TRUE(QToolTip::text().startsWith(_pWin->get_ct_menu().find_action(id)->pAction->toolTip())) << id;
+        }
+        QToolTip::hideText();
+    };
+    f_wrap(true);
+    f_expect(true);
+    f_wrap(false);
+    f_expect(false);
+    // a cell has a width of its own
+    CtTableRich* pTable = insert_rich_table(_pWin, {{{}, {}}}, 100, 14);
+    ASSERT_TRUE(pTable);
+    pTable->get_cell_view(0, 0)->setFocus();
+    f_expect(true);
+    _pWin->get_text_view().setFocus();
+    f_expect(false);
+    f_wrap(true);
+    f_expect(true);
+}
+
 TEST_F(StripFormatTest, StyleAndLines)
 {
     auto pStyle = strip().findChild<QComboBox*>("strip_style");
@@ -390,6 +431,7 @@ TEST_F(StripFormatTest, StyleAndLines)
         }
         return std::string{};
     };
+    _pWin->get_text_view().set_line_wrap(true); // without it there is no alignment
     cursor(1);
     strip().update_states();
     EXPECT_EQ("Normal", style());

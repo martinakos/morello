@@ -181,6 +181,7 @@ void CtActions::import_nodes(CtImportedNode& imported, const CtTreeIter& parentI
     const std::function<void(const CtImportedNode&, int64_t, int)> f_add = [&](const CtImportedNode& node, const int64_t parentId, const int position) {
         CtNodeProps props;
         props.name = node.node_name;
+        props.lineWrap = _pCtConfig->newNodeLineWrap;
         props.tsCreation = std::time(nullptr);
         props.tsLastSave = props.tsCreation;
         const CtNodeContent content = node.has_content() ? CtStorageXmlHelper::clip_from_xml(node.xml_content->write_to_string()) : CtNodeContent{};

@@ -62,6 +62,9 @@ public:
     // It can be used when its command can, and the page allows it too
     void set_command_enabled(bool enabled);
     void set_allowed(bool allowed);
+    // What it does, and below it why it cannot be used now, when there is something to say
+    void set_command_tool_tip(const QString& toolTip);
+    void set_why_not_allowed(const QString& reason);
     void set_label_visible(bool visible);
     bool is_label_visible() const { return _isLabelVisible; }
     QSize sizeHint() const override;
@@ -78,6 +81,8 @@ private:
     bool _isLabelVisible{true};
     bool _isCommandEnabled{true};
     bool _isAllowed{true};
+    QString _commandToolTip;
+    QString _whyNotAllowed;
 };
 
 // Some controls that belong together. They have three widths: with the names, only the icons, and one
