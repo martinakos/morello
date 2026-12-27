@@ -30,6 +30,8 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QSpinBox>
+#include <QTemporaryDir>
 #include <QTabBar>
 #include <QTimer>
 #include <cmath>
@@ -474,4 +476,530 @@ TEST_F(StripFormatTest, IsFast)
         EXPECT_LT(atCursor, lines ? 10 : 200);
         EXPECT_LT(allSelected, 500);
     }
+}
+
+// ---- The tab of a table
+
+class StripTableTest : public ToolStripTest
+{
+protected:
+    using Scope = CtTableOps::PropsChange::Scope;
+    static constexpr int OFFSET{13};
+
+    void SetUp() override {
+        ToolStripTest::SetUp();
+        _pWin->curr_buffer()->set_text("one two three\nfour five");
+        CtCellContent cell;
+        cell.textSpans.push_back(CtTextSpan{CtString{"word"}});
+        ASSERT_TRUE(insert_rich_table(_pWin, {{cell, cell, cell}, {cell, cell, cell}, {cell, cell, cell}}, 120, OFFSET));
+        _pWin->get_command_bridge()->endTextEditSession();
+        _pWin->get_command_bridge()->beginTextEditSession(_pWin->curr_tree_iter().get_node_id());
+        _numStepsBefore = undos();
+    }
+    CtTableRich* table() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(OFFSET))); }
+    CtWidgetDesc desc() { return table()->to_widget_desc(OFFSET); }
+    CtTableStyle style() { return CtTableStyle::fromWidgetDesc(desc()); }
+    // With the Table tab open
+    void enter(const size_t row, const size_t col) {
+        table()->set_current_row_column(row, col);
+        table()->grab_focus();
+        strip().update_states();
+        strip().set_current_tab("table");
+        QApplication::processEvents();
+        ASSERT_EQ("table", strip().get_current_tab());
+    }
+    bool has_tab() {
+        for (int i = 0; i < strip().get_tab_bar()->count(); ++i) if ("table" == strip().get_tab_bar()->tabData(i).toString()) return true;
+        return false;
+    }
+    bool tab_becomes(const bool visible) { return QTest::qWaitFor([this, visible]() { return visible == has_tab(); }, 1000); }
+    template<class T> T* control(const char* id) { return strip().findChild<T*>(id); }
+    QSpinBox* number(const char* id) { return control<QSpinBox>(id); }
+    // As a person does: a click in the field, and then the digits
+    void type(const char* id, const QString& text) {
+        QSpinBox* const pField = number(id);
+        ASSERT_TRUE(pField->isVisible());
+        QTest::mouseClick(pField->findChild<QLineEdit*>(), Qt::LeftButton);
+        QApplication::processEvents();
+        ASSERT_TRUE(pField->hasFocus());
+        pField->selectAll(); // it had the focus already
+        QTest::keyClicks(pField, text);
+        ASSERT_EQ(text, pField->cleanText());
+    }
+    void wait_for_save() { QTest::qWait(500); }
+    void click(const char* id) {
+        CtStripButton* const pButton = control<CtStripButton>(id);
+        ASSERT_TRUE(pButton) << id;
+        QTest::mouseClick(pButton, Qt::LeftButton);
+        QApplication::processEvents();
+    }
+    bool is_on(const char* id) { return control<CtStripButton>(id)->is_on(); }
+    void set_scope(const Scope scope) {
+        auto pScope = control<QComboBox>("strip_table_scope");
+        pScope->setCurrentIndex(pScope->findData(static_cast<int>(scope)));
+        Q_EMIT pScope->activated(pScope->currentIndex());
+    }
+    void choose(const char* buttonId, const char* entryId) {
+        QMenu* const pMenu = control<CtStripButton>(buttonId)->menu();
+        Q_EMIT pMenu->aboutToShow();
+        auto pEntry = pMenu->findChild<QAction*>(entryId);
+        ASSERT_TRUE(pEntry) << entryId;
+        ASSERT_TRUE(pEntry->isEnabled()) << entryId;
+        pEntry->trigger();
+        QApplication::processEvents();
+    }
+    size_t undos() { return _pWin->get_command_bridge()->getUndoStackDescriptions().size() - _numStepsBefore; }
+    size_t _numStepsBefore{0};
+    void press(const Qt::Key key, const Qt::KeyboardModifiers modifiers = Qt::ControlModifier) {
+        QTest::keyClick(QApplication::focusWidget(), key, modifiers);
+        QApplication::processEvents();
+    }
+};
+
+TEST_F(StripTableTest, TheTabComesAndGoesWithoutOpening)
+{
+    CtTextView& page = _pWin->get_text_view();
+    page.setFocus();
+    QTest::qWait(150);
+    EXPECT_FALSE(has_tab());
+    const int y = page.mapTo(_pWin, QPoint{0, 0}).y();
+    int changes{0};
+    QObject::connect(strip().get_tab_bar(), &QTabBar::currentChanged, [&changes]() { ++changes; });
+    table()->set_current_row_column(0, 0);
+    table()->grab_focus();
+    EXPECT_TRUE(tab_becomes(true));
+    EXPECT_EQ("home", strip().get_current_tab());
+    EXPECT_EQ(y, page.mapTo(_pWin, QPoint{0, 0}).y());
+    for (size_t i = 0; i < 8; ++i) {
+        table()->set_current_row_column(i % 3, i % 2);
+        table()->grab_focus();
+        QTest::qWait(120);
+        EXPECT_TRUE(has_tab());
+    }
+    EXPECT_EQ(0, changes);
+    // in the tab: it stays from one cell to another, and Home opens after the table
+    strip().set_current_tab("table");
+    enter(2, 1);
+    page.setFocus();
+    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_EQ("home", strip().get_current_tab());
+    // another tab stays open
+    enter(0, 0);
+    strip().set_current_tab("view");
+    page.setFocus();
+    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_EQ("view", strip().get_current_tab());
+    // another page
+    enter(0, 0);
+    CtTreeIter second = _pWin->get_tree_store().get_ct_iter_first();
+    ++second;
+    _pWin->get_tree_view().set_cursor_safe(second);
+    EXPECT_TRUE(tab_becomes(false));
+}
+
+TEST_F(StripTableTest, ShowsTheValuesOfTheCell)
+{
+    CtTableStyle look;
+    look.rowMinHeights[1] = 44;
+    look.cellHAlign[{1, 2}] = "right";
+    look.cellVAlign[{1, 2}] = "bottom";
+    look.cellWrap[{1, 2}] = not CtConfig::tableLineWrapping;
+    look.cellBorderWidths[{1, 2}] = 4;
+    look.cellBorderColors[{1, 2}] = "#00ff00";
+    set_table_style(table(), look);
+    enter(1, 2);
+    EXPECT_EQ(120, number("strip_table_width")->value());
+    EXPECT_EQ(44, number("strip_table_height")->value());
+    EXPECT_EQ(4, number("strip_table_border")->value());
+    EXPECT_TRUE(is_on("strip_table_right"));
+    EXPECT_FALSE(is_on("strip_table_left"));
+    EXPECT_TRUE(is_on("strip_table_bottom"));
+    EXPECT_EQ(not CtConfig::tableLineWrapping, is_on("strip_table_wrap"));
+    enter(0, 0);
+    EXPECT_EQ(0, number("strip_table_height")->value());
+    EXPECT_EQ(1, number("strip_table_border")->value());
+    EXPECT_TRUE(is_on("strip_table_left"));
+    EXPECT_TRUE(is_on("strip_table_top"));
+    EXPECT_EQ(CtConfig::tableLineWrapping, is_on("strip_table_wrap"));
+    EXPECT_EQ(0u, undos()); // to show them changes nothing
+}
+
+TEST_F(StripTableTest, ANumberIsOneStepAndKeepsTheFocus)
+{
+    enter(1, 1);
+    type("strip_table_width", "250");
+    EXPECT_TRUE(has_tab());
+    EXPECT_FALSE(_pWin->active_text_view().is_table_cell());
+    wait_for_save();
+    EXPECT_EQ(250, CtTableOps::col_width(desc(), 1));
+    EXPECT_EQ(1u, undos());
+    QSpinBox* const pWidth = number("strip_table_width");
+    EXPECT_TRUE(pWidth->hasFocus());
+    for (int i = 0; i < 20; ++i) QTest::keyClick(pWidth, Qt::Key_Up, Qt::NoModifier, 10);
+    wait_for_save();
+    EXPECT_EQ(270, CtTableOps::col_width(desc(), 1));
+    EXPECT_EQ(2u, undos());
+    // Tab goes to the next number
+    press(Qt::Key_Tab, Qt::NoModifier);
+    EXPECT_TRUE(number("strip_table_height")->hasFocus());
+    QTest::keyClicks(number("strip_table_height"), "60");
+    // Enter saves at once and goes back to the cell
+    press(Qt::Key_Return, Qt::NoModifier);
+    EXPECT_EQ(60, get_row_min_height(style(), 1));
+    EXPECT_EQ(3u, undos());
+    EXPECT_EQ(table()->get_cell_view(1, 1), &_pWin->active_text_view());
+    EXPECT_TRUE(table()->get_cell_view(1, 1)->hasFocus());
+    // Escape leaves the number as it was, and so does Save
+    _pWin->update_window_save_not_needed();
+    const QAction* const pSave = _pWin->get_ct_menu().find_action("ct_save")->pAction;
+    EXPECT_FALSE(pSave->isEnabled());
+    type("strip_table_border", "7");
+    EXPECT_TRUE(pSave->isEnabled());
+    press(Qt::Key_Escape, Qt::NoModifier);
+    EXPECT_FALSE(pSave->isEnabled());
+    wait_for_save();
+    EXPECT_EQ(3u, undos());
+    EXPECT_EQ(1, number("strip_table_border")->value());
+    EXPECT_TRUE(table()->get_cell_view(1, 1)->hasFocus());
+    // what follows goes into the cell
+    QTest::keyClicks(QApplication::focusWidget(), "x");
+    EXPECT_TRUE(table()->get_cell_buffer(1, 1)->get_text().contains("x"));
+    for (int i = 0; i < 4; ++i) _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(120, table()->get_col_width(1));
+    EXPECT_EQ(0, get_row_min_height(style(), 1));
+}
+
+// Each control, for each choice of cells
+TEST_F(StripTableTest, ApplyTo)
+{
+    const auto f_cells = [this](const std::function<bool(size_t row, size_t col)>& f_has) {
+        std::string ret;
+        for (size_t r = 0; r < 3; ++r) for (size_t c = 0; c < 3; ++c) ret += f_has(r, c) ? '1' : '0';
+        return ret;
+    };
+    const std::vector<std::pair<Scope, std::string>> scopes{
+        {Scope::Cell, "000010000"}, {Scope::Row, "000111000"}, {Scope::Column, "010010010"}, {Scope::Table, "111111111"}};
+    const CtWidgetDesc before = desc();
+    for (const auto& [scope, expected] : scopes) {
+        SCOPED_TRACE(expected);
+        enter(1, 1);
+        set_scope(scope);
+        click("strip_table_center");
+        EXPECT_EQ(expected, f_cells([this](size_t r, size_t c) { return "center" == get_cell_halign(style(), r, c); }));
+        EXPECT_TRUE(is_on("strip_table_center"));
+        EXPECT_TRUE(table()->get_cell_view(1, 1)->hasFocus());
+        click("strip_table_middle");
+        EXPECT_EQ(expected, f_cells([this](size_t r, size_t c) { return "middle" == get_cell_valign(style(), r, c); }));
+        const bool wrap = not CtConfig::tableLineWrapping;
+        click("strip_table_wrap");
+        EXPECT_EQ(expected, f_cells([this, wrap](size_t r, size_t c) { return wrap == get_cell_wrap(style(), r, c, CtConfig::tableLineWrapping); }));
+        EXPECT_EQ(wrap, is_on("strip_table_wrap"));
+        type("strip_table_border", "3");
+        wait_for_save();
+        EXPECT_EQ(expected, f_cells([this](size_t r, size_t c) { return 3 == CtTableOps::cell_border_width(style(), r, c); }));
+        type("strip_table_width", "200");
+        wait_for_save();
+        EXPECT_EQ(Scope::Table == scope ? "111" : "010", f_cells([this](size_t r, size_t c) { return 0 == r and 200 == table()->get_col_width(c); }).substr(0, 3));
+        type("strip_table_height", "50");
+        wait_for_save();
+        EXPECT_EQ(Scope::Table == scope ? "111111111" : "000111000", f_cells([this](size_t r, size_t) { return 50 == get_row_min_height(style(), r); }));
+        // the others are as they were
+        EXPECT_EQ(expected, f_cells([this](size_t r, size_t c) { return "center" == get_cell_halign(style(), r, c); }));
+        EXPECT_EQ(6u, undos());
+        for (int i = 0; i < 6; ++i) _pWin->get_ct_actions()->requested_step_back();
+        EXPECT_EQ(0u, undos());
+        for (const char* name : {"col_widths", "table_style"}) EXPECT_EQ(before.getProperty(name), desc().getProperty(name));
+        EXPECT_EQ(120, table()->get_col_width(1));
+    }
+}
+
+TEST_F(StripTableTest, Colours)
+{
+    CtTableStyle look;
+    look.cellBgColors[{1, 1}] = "#ff0000";
+    look.cellBgColors[{0, 1}] = "#ff0000";
+    set_table_style(table(), look);
+    enter(1, 1);
+    choose("strip_table_fill", "strip_table_fill_none");
+    EXPECT_EQ("", get_cell_bg_color(style(), 1, 1));
+    EXPECT_EQ("#ff0000", get_cell_bg_color(style(), 0, 1));
+    // the window for the colour is cancelled in the tests
+    const size_t steps = undos();
+    choose("strip_table_fill", "strip_table_fill_choose");
+    QTest::mouseClick(control<QToolButton>("strip_table_border_color"), Qt::LeftButton);
+    EXPECT_EQ(steps, undos());
+}
+
+TEST_F(StripTableTest, RowsColumnsAndMenus)
+{
+    enter(1, 1);
+    click("table_row_add");
+    EXPECT_EQ(4u, table()->get_num_rows());
+    EXPECT_EQ(2u, table()->current_row());
+    click("table_column_add");
+    EXPECT_EQ(4u, table()->get_num_columns());
+    choose("strip_table_row", "table_row_up");
+    EXPECT_EQ(1u, table()->current_row());
+    choose("strip_table_column", "table_column_delete");
+    EXPECT_EQ(3u, table()->get_num_columns());
+    choose("strip_table_sort", "table_rows_sort_descending");
+    EXPECT_TRUE(has_tab());
+    choose("strip_table_more", "table_delete");
+    EXPECT_FALSE(table());
+    EXPECT_FALSE(has_tab());
+    EXPECT_EQ("home", strip().get_current_tab());
+    EXPECT_TRUE(_pWin->get_text_view().hasFocus());
+    _pWin->get_ct_actions()->requested_step_back();
+    ASSERT_TRUE(table());
+    enter(0, 0);
+}
+
+// Something else happens before the number is saved
+TEST_F(StripTableTest, AWaitingNumberIsNotLost)
+{
+    enter(1, 1);
+    // undo: it takes away what was just typed, and the field shows it
+    type("strip_table_width", "250");
+    press(Qt::Key_Z);
+    EXPECT_EQ(120, table()->get_col_width(1));
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 120 == number("strip_table_width")->value(); }, 1000));
+    EXPECT_TRUE(number("strip_table_width")->hasFocus());
+    press(Qt::Key_Y);
+    EXPECT_EQ(250, table()->get_col_width(1));
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 250 == number("strip_table_width")->value(); }, 1000));
+    // a command for the text goes to the cell
+    type("strip_table_width", "260");
+    press(Qt::Key_B);
+    EXPECT_EQ(260, table()->get_col_width(1));
+    EXPECT_TRUE(table()->get_cell_view(1, 1)->hasFocus());
+    EXPECT_FALSE(table()->get_cell_buffer(1, 1)->get_iter_at_offset(1).get_tags().empty());
+    EXPECT_TRUE(_pWin->curr_buffer()->get_iter_at_offset(1).get_tags().empty());
+    // a button
+    type("strip_table_width", "270");
+    click("strip_table_right");
+    EXPECT_EQ(270, table()->get_col_width(1));
+    EXPECT_EQ("right", get_cell_halign(style(), 1, 1));
+    // another number
+    type("strip_table_width", "280");
+    type("strip_table_height", "33");
+    EXPECT_EQ(280, table()->get_col_width(1));
+    // other cells
+    set_scope(Scope::Table);
+    EXPECT_EQ(33, get_row_min_height(style(), 1));
+    EXPECT_EQ(0, get_row_min_height(style(), 0));
+    // another cell: the number is of the first one
+    set_scope(Scope::Cell);
+    type("strip_table_width", "290");
+    QTest::mouseClick(table()->get_cell_view(0, 0)->viewport(), Qt::LeftButton);
+    QApplication::processEvents();
+    EXPECT_EQ(290, table()->get_col_width(1));
+    EXPECT_EQ(120, table()->get_col_width(0));
+    EXPECT_TRUE(table()->get_cell_view(0, 0)->hasFocus());
+    EXPECT_EQ(0u, table()->current_column());
+    const size_t steps = undos();
+    QTest::keyClicks(QApplication::focusWidget(), "y");
+    _pWin->get_command_bridge()->endWidgetEdit();
+    EXPECT_EQ(steps + 1, undos()); // what is typed there is a step
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(290, table()->get_col_width(1));
+    enter(0, 0);
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 120 == number("strip_table_width")->value(); }, 1000));
+    // another page
+    const CtTreeIter first = _pWin->curr_tree_iter();
+    CtTreeIter second = first;
+    ++second;
+    type("strip_table_width", "300");
+    _pWin->get_tree_view().set_cursor_safe(second);
+    wait_for_save();
+    _pWin->get_tree_view().set_cursor_safe(first);
+    EXPECT_EQ(300, table()->get_col_width(0));
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(120, table()->get_col_width(0));
+}
+
+// Ctrl+S, the automatic save and closing write the number into the file
+TEST_F(StripTableTest, AWaitingNumberIsInTheFile)
+{
+    QTemporaryDir dir;
+    const fs::path filepath = fs::path{dir.path().toStdString()} / "table.ctb";
+    ASSERT_TRUE(_pWin->file_save_as(filepath));
+    const auto f_saved = [&]() {
+        CtMainWin* const pOther = open_document(filepath);
+        pOther->get_tree_view().set_cursor_safe(pOther->get_tree_store().get_iter_first());
+        const std::vector<PlacedObject> objects = objects_of(pOther->get_tree_store().get_iter_first());
+        const int width = objects.empty() ? -1 : CtTableOps::col_width(objects.front().desc, 1);
+        close_window(pOther);
+        _pWin->activateWindow();
+        EXPECT_TRUE(QTest::qWaitForWindowActive(_pWin));
+        return width;
+    };
+    _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_iter_first());
+    enter(1, 1);
+    type("strip_table_width", "251");
+    press(Qt::Key_S);
+    EXPECT_TRUE(number("strip_table_width")->hasFocus()); // more numbers may follow
+    EXPECT_EQ(251, f_saved());
+    enter(1, 1);
+    type("strip_table_width", "252");
+    EXPECT_TRUE(_pWin->file_save(false/*need_vacuum*/));
+    EXPECT_EQ(252, f_saved());
+    // closing asks about it
+    enter(1, 1);
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    type("strip_table_width", "253");
+    EXPECT_FALSE(_pWin->file_save_ask_user()); // cancelled in the tests
+    EXPECT_TRUE(_pWin->get_file_save_needed());
+    EXPECT_EQ(253, table()->get_col_width(1));
+}
+
+// Undo takes the table away, and brings it back, while the cursor is in a field
+TEST_F(StripTableTest, TheTableGoesAwayUnderTheField)
+{
+    _pWin->get_text_view().setFocus();
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(3));
+    _pWin->get_ct_actions()->object_insert(CtTableOps::make_table(2, 2, 90), "Insert table");
+    const auto f_new = [this]() { return dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(3))); };
+    ASSERT_TRUE(f_new());
+    f_new()->grab_focus();
+    EXPECT_TRUE(tab_becomes(true));
+    strip().set_current_tab("table");
+    type("strip_table_width", "250");
+    press(Qt::Key_Z);
+    EXPECT_EQ(90, f_new()->get_col_width(0));
+    press(Qt::Key_Z);
+    EXPECT_FALSE(f_new());
+    EXPECT_TRUE(tab_becomes(false));
+    EXPECT_EQ("home", strip().get_current_tab());
+    wait_for_save();
+    EXPECT_FALSE(f_new());
+    _pWin->get_ct_actions()->requested_step_ahead();
+    ASSERT_TRUE(f_new());
+    f_new()->grab_focus();
+    EXPECT_TRUE(tab_becomes(true));
+}
+
+TEST_F(StripTableTest, ReadOnlyPage)
+{
+    enter(1, 1);
+    _pWin->curr_tree_iter().set_node_read_only(true);
+    strip().update_states();
+    for (const char* id : {"strip_table_scope", "strip_table_width", "strip_table_height", "strip_table_border", "strip_table_border_color", "strip_table_left",
+                           "strip_table_bottom", "strip_table_wrap", "strip_table_fill", "table_row_add", "table_column_add"}) {
+        EXPECT_FALSE(control<QWidget>(id)->isEnabled()) << id;
+    }
+    std::set<std::string> canBeUsed;
+    for (const char* id : {"strip_table_row", "strip_table_column", "strip_table_sort", "strip_table_more"}) {
+        QMenu* const pMenu = control<CtStripButton>(id)->menu();
+        Q_EMIT pMenu->aboutToShow();
+        for (const QAction* pEntry : pMenu->actions()) if (not pEntry->isSeparator() and pEntry->isEnabled()) canBeUsed.insert(pEntry->objectName().toStdString());
+    }
+    EXPECT_EQ((std::set<std::string>{"table_row_copy", "table_column_copy", "table_copy", "table_export"}), canBeUsed);
+    // the menus of the window and the other tabs do not change with it
+    EXPECT_TRUE(_pWin->get_ct_menu().find_action("table_row_add")->pAction->isEnabled());
+    _pWin->curr_tree_iter().set_node_read_only(false);
+    strip().update_states();
+    EXPECT_TRUE(control<QWidget>("strip_table_width")->isEnabled());
+    EXPECT_TRUE(control<QWidget>("table_row_add")->isEnabled());
+}
+
+// A number in the small window of a closed group
+TEST_F(StripTableTest, ClosedGroup)
+{
+    _pWin->resize(420, 500);
+    enter(1, 1);
+    QTest::qWait(50);
+    CtStripGroup* pGroup{nullptr};
+    for (CtStripGroup* pOther : strip().get_page("table")->get_groups()) if (pOther->findChild<QSpinBox*>("strip_table_border")) pGroup = pOther;
+    ASSERT_TRUE(pGroup);
+    ASSERT_EQ(CtStripGroup::State::Closed, pGroup->get_state());
+    QTest::mouseClick(pGroup->get_closed_button(), Qt::LeftButton);
+    ASSERT_TRUE(pGroup->get_popup());
+    const auto f_field = [pGroup]() { return pGroup->get_popup()->findChild<QSpinBox*>("strip_table_border"); };
+    ASSERT_TRUE(f_field()->isVisible());
+    QTest::mouseClick(f_field()->findChild<QLineEdit*>(), Qt::LeftButton);
+    QApplication::processEvents();
+    QTest::keyClicks(f_field(), "5");
+    wait_for_save();
+    EXPECT_EQ(5, CtTableOps::cell_border_width(style(), 1, 1));
+    ASSERT_TRUE(pGroup->get_popup());
+    EXPECT_TRUE(has_tab());
+    EXPECT_EQ("table", strip().get_current_tab());
+    QTest::keyClicks(f_field(), "\b4");
+    QTest::keyClick(f_field(), Qt::Key_Return);
+    QApplication::processEvents();
+    EXPECT_EQ(4, CtTableOps::cell_border_width(style(), 1, 1));
+    EXPECT_FALSE(pGroup->get_popup());
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return table()->get_cell_view(1, 1)->hasFocus(); }, 1000));
+    // a button closes it too
+    for (CtStripGroup* pOther : strip().get_page("table")->get_groups()) if (pOther->findChild<CtStripButton*>("strip_table_center")) pGroup = pOther;
+    ASSERT_EQ(CtStripGroup::State::Closed, pGroup->get_state());
+    QTest::mouseClick(pGroup->get_closed_button(), Qt::LeftButton);
+    ASSERT_TRUE(pGroup->get_popup());
+    QTest::mouseClick(pGroup->get_popup()->findChild<CtStripButton*>("strip_table_center"), Qt::LeftButton);
+    EXPECT_FALSE(pGroup->get_popup());
+    EXPECT_EQ("center", get_cell_halign(style(), 1, 1));
+}
+
+TEST_F(StripTableTest, NoButtonIsCut)
+{
+    enter(1, 1);
+    int numSeen{0};
+    for (const int width : {1400, 1280, 1100, 963, 850, 760, 640, 520, 420}) {
+        _pWin->resize(width, 500);
+        QTest::qWait(20);
+        EXPECT_EQ("", cut_buttons(strip(), *strip().get_page("table"), numSeen)) << width;
+        for (const char* id : {"strip_table_width", "strip_table_height", "strip_table_border"}) {
+            const QSpinBox* const pField = number(id);
+            if (not pField->isVisible()) continue;
+            EXPECT_GE(pField->width(), pField->sizeHint().width()) << id << " " << width;
+        }
+    }
+    EXPECT_GT(numSeen, 60);
+}
+
+// The strip is made again, for example with another icon size
+TEST_F(StripTableTest, StaysAfterAChangeOfTheStrip)
+{
+    enter(1, 1);
+    set_scope(Scope::Row);
+    type("strip_table_width", "250");
+    _pConfig->toolStripIconSize = 32;
+    _pWin->menu_rebuild_tool_strip();
+    EXPECT_EQ(250, table()->get_col_width(1));
+    QApplication::processEvents();
+    EXPECT_TRUE(has_tab());
+    EXPECT_EQ("table", strip().get_current_tab());
+    EXPECT_EQ(static_cast<int>(Scope::Row), control<QComboBox>("strip_table_scope")->currentData().toInt());
+}
+
+TEST_F(StripTableTest, TwoWindows)
+{
+    CtMainWin* const pOther = open_shown(UT::testCtbDocPath);
+    pOther->get_tree_view().set_cursor_safe(pOther->get_tree_store().get_iter_first());
+    pOther->resize(1400, 630);
+    pOther->curr_buffer()->set_text("other");
+    CtTableRich* const pOtherTable = insert_rich_table(pOther, {{{}, {}}, {{}, {}}}, 80, 2);
+    ASSERT_TRUE(pOtherTable);
+    enter(1, 1);
+    pOther->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pOther));
+    EXPECT_TRUE(has_tab()); // this one stays as it was
+    pOtherTable->grab_focus();
+    QTest::qWait(150);
+    CtToolStrip& otherStrip = pOther->get_tool_strip();
+    otherStrip.set_current_tab("table");
+    QTest::mouseClick(otherStrip.findChild<QSpinBox*>("strip_table_width")->findChild<QLineEdit*>(), Qt::LeftButton);
+    QApplication::processEvents();
+    QTest::keyClicks(otherStrip.findChild<QSpinBox*>("strip_table_width"), "333");
+    wait_for_save();
+    EXPECT_EQ(333, pOtherTable->get_col_width(0));
+    EXPECT_EQ(120, table()->get_col_width(0));
+    EXPECT_EQ(120, table()->get_col_width(1));
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    type("strip_table_width", "222");
+    wait_for_save();
+    EXPECT_EQ(222, table()->get_col_width(1));
+    EXPECT_EQ(333, pOtherTable->get_col_width(0));
+    close_window(pOther);
 }

@@ -26,6 +26,7 @@
 #include "ct_icons.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_tool_strip.h"
 #include <QAction>
 #include <QMenu>
 #include <QMenuBar>
@@ -182,7 +183,10 @@ void CtMenu::_add(CtMenuAction action)
     added.pAction->setIcon(CtIcons::icon(added.image));
     added.pAction->setObjectName(QString::fromStdString(added.id));
     added.pAction->setStatusTip(QString::fromStdString(added.desc));
-    QObject::connect(added.pAction, &QAction::triggered, _pCtMainWin, [&added](){ added.run_action(); });
+    QObject::connect(added.pAction, &QAction::triggered, _pCtMainWin, [this, &added](){
+        _pCtMainWin->get_tool_strip().before_command(added.id);
+        added.run_action();
+    });
     // with this the shortcut works also when the command is in no menu, and with the menu bar hidden
     _pCtMainWin->addAction(added.pAction);
 }

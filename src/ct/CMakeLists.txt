@@ -93,6 +93,7 @@ add_library(morello_shared STATIC
   ct_imports.cc
   ct_menu.cc
   ct_tool_strip.cc
+  ct_tool_strip_objects.cc
   ct_menu_actions.cc
   ct_actions.cc
   ct_actions_edit.cc

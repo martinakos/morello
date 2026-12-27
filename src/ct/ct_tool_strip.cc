@@ -137,6 +137,18 @@ void CtStripButton::set_on(const bool on)
     update();
 }
 
+void CtStripButton::set_command_enabled(const bool enabled)
+{
+    _isCommandEnabled = enabled;
+    setEnabled(_isCommandEnabled and _isAllowed);
+}
+
+void CtStripButton::set_allowed(const bool allowed)
+{
+    _isAllowed = allowed;
+    setEnabled(_isCommandEnabled and _isAllowed);
+}
+
 void CtStripButton::set_label_visible(const bool visible)
 {
     if (visible == _isLabelVisible) return;
@@ -441,6 +453,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"tree_node_up", _("Up")}, {"tree_node_down", _("Down")}, {"tree_sibl_sort_asc", _("Sort")},
         {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")}, {"toggle_show_menubar", _("Menu Bar")},
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
+        {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
         {"ct_open_file", _("Open")}, {"ct_save", _("Save")}, {"act_undo", _("Undo")}, {"act_redo", _("Redo")}, {"export_pdf", _("PDF")}, {"find_in_allnodes", _("Find")},
     };
     const auto it = labels.find(commandId);
@@ -461,6 +474,12 @@ CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const
     _timerStates.setSingleShot(true);
     _timerStates.setInterval(100);
     connect(&_timerStates, &QTimer::timeout, this, [this]() { update_states(); });
+    _timerValue.setSingleShot(true);
+    _timerValue.setInterval(400);
+    connect(&_timerValue, &QTimer::timeout, this, [this]() { save_waiting_value(); });
+    connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* pNew) {
+        if (pNew and pNew->window() == _pCtMainWin) update_states_later();
+    });
     setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     auto pLayout = new QVBoxLayout{this};
     pLayout->setContentsMargins(0, 0, 0, 1); // the line below
@@ -481,23 +500,19 @@ QIcon CtToolStrip::_icon(const std::string& commandId, const std::string& image)
     return icon.isNull() and not image.empty() ? CtIcons::icon(image) : icon;
 }
 
-void CtToolStrip::_give_focus_back()
+// Of a group that was opened to use this control
+void CtToolStrip::_close_group_of(QWidget* pWidget)
 {
-    const QWidget* const pFocus = QApplication::focusWidget();
-    if (pFocus and isAncestorOf(pFocus)) _pCtMainWin->active_text_view().setFocus();
+    for (; pWidget and pWidget != this; pWidget = pWidget->parentWidget()) {
+        if (auto pGroup = qobject_cast<CtStripGroup*>(pWidget)) pGroup->close_popup();
+    }
 }
 
 void CtToolStrip::_run(const std::string& commandId, QWidget* pButton)
 {
     CtMenuAction* const pAction = _pCtMainWin->get_ct_menu().find_action(commandId);
     if (not pAction or not pAction->pAction) return;
-    // a group that was opened for this command
-    for (QWidget* pWidget = pButton; pWidget and pWidget != this; pWidget = pWidget->parentWidget()) {
-        if (auto pGroup = qobject_cast<CtStripGroup*>(pWidget)) pGroup->close_popup();
-    }
-    _give_focus_back();
-    pAction->pAction->trigger();
-    update_states();
+    _act_on_object(pButton, [pAction]() { pAction->pAction->trigger(); });
 }
 
 CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool withLabel/*= true*/)
@@ -512,7 +527,7 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
         pButton->setFixedHeight(TOP_BUTTON_HEIGHT);
     }
     const auto f_update = [pButton, pAction]() {
-        pButton->setEnabled(pAction->isEnabled());
+        pButton->set_command_enabled(pAction->isEnabled());
         pButton->setToolTip(pAction->toolTip());
         if (pAction->isCheckable()) pButton->set_on(pAction->isChecked());
     };
@@ -530,7 +545,7 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
 CtStripButton* CtToolStrip::_new_menu_button(CtStripButton* pButton, const FillMenu& fFill, const bool split)
 {
     auto pMenu = new QMenu{pButton};
-    connect(pMenu, &QMenu::aboutToShow, pMenu, [pMenu, fFill]() {
+    if (fFill) connect(pMenu, &QMenu::aboutToShow, pMenu, [pMenu, fFill]() {
         pMenu->clear();
         fFill(pMenu);
     });
@@ -617,12 +632,7 @@ QComboBox* CtToolStrip::_new_style_combo()
     pStyle->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     connect(pStyle, &QComboBox::activated, this, [this, pStyle](const int index) {
         const CtString scale{pStyle->itemData(index).toString()};
-        for (QWidget* pWidget = pStyle; pWidget and pWidget != this; pWidget = pWidget->parentWidget()) {
-            if (auto pGroup = qobject_cast<CtStripGroup*>(pWidget)) pGroup->close_popup();
-        }
-        _give_focus_back();
-        _pCtMainWin->get_ct_actions()->set_text_scale(scale);
-        update_states();
+        _act_on_object(pStyle, [this, &scale]() { _pCtMainWin->get_ct_actions()->set_text_scale(scale); });
     });
     return pStyle;
 }
@@ -679,6 +689,7 @@ void CtToolStrip::_build_page(const std::string& tabId, const std::string& uiLis
 
 void CtToolStrip::rebuild()
 {
+    save_waiting_value();
     const std::string currentTab = get_current_tab();
     const QString searched = _pFind ? _pFind->text() : QString{};
     _pCtConfig->toolStripIconSize = *std::min_element(ICON_SIZES.begin(), ICON_SIZES.end(), [this](const int a, const int b) {
@@ -695,6 +706,8 @@ void CtToolStrip::rebuild()
     _pages.clear();
     _buttons.clear();
     _pStyle = nullptr;
+    _objectControls.clear();
+    _table = TableControls{};
     _pRoot = new QWidget;
     auto pColumn = new QVBoxLayout{_pRoot};
     pColumn->setContentsMargins(0, 0, 0, 0);
@@ -712,20 +725,31 @@ void CtToolStrip::rebuild()
         _build_page(tab.id, uiList.empty() ? get_default_ui_list(tab.id) : uiList);
         _pTabBar->setTabData(_pTabBar->addTab(tab.name), QString::fromStdString(tab.id));
     }
+    _build_table_page();
     connect(_pTabBar, &QTabBar::currentChanged, this, [this]() {
         update_states_later();
         if (CtStripPage* pPage = get_page(get_current_tab())) _pPages->setCurrentWidget(pPage);
-        const CtStyleColours& colours = CtStyleColours::get(palette());
-        for (int i = 0; i < _pTabBar->count(); ++i) _pTabBar->setTabTextColor(i, i == _pTabBar->currentIndex() ? colours.accent : colours.text);
+        _colour_tabs();
     });
     layout()->addWidget(_pRoot);
     rebuild_file_menu();
     _pFind->setText(searched);
     Q_EMIT _pTabBar->currentChanged(_pTabBar->currentIndex());
+    update_context();
     set_current_tab(currentTab);
     set_page_visible(_pCtConfig->toolStripPageVisible);
     _place_find_field();
     update_states();
+}
+
+void CtToolStrip::_colour_tabs()
+{
+    const CtStyleColours& colours = CtStyleColours::get(palette());
+    for (int i = 0; i < _pTabBar->count(); ++i) {
+        // the ones of what the cursor is on stand out, because they come and go
+        const bool isOfObject = not get_ui_list(_pCtConfig, _pTabBar->tabData(i).toString().toStdString());
+        _pTabBar->setTabTextColor(i, isOfObject or i == _pTabBar->currentIndex() ? colours.accent : colours.text);
+    }
 }
 
 void CtToolStrip::rebuild_file_menu()
@@ -735,6 +759,7 @@ void CtToolStrip::rebuild_file_menu()
 
 void CtToolStrip::update_states()
 {
+    update_context();
     const auto f_set = [this](const char* commandId, const bool on) {
         const auto it = _buttons.find(commandId);
         if (it != _buttons.end()) for (CtStripButton* pButton : it->second) pButton->set_on(on);

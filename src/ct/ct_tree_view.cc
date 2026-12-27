@@ -147,6 +147,7 @@ void CtTreeView::set_selection_marked(const bool on)
 void CtTreeView::set_cursor_safe(const CtTreeIter& treeIter)
 {
     if (not _pTreeStore or not treeIter) return;
+    _signalCursorWillChange.emit();
     for (CtTreeIter parent = treeIter.parent(); parent; parent = parent.parent()) {
         setExpanded(_pTreeStore->to_index(parent), true);
     }

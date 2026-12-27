@@ -1,0 +1,583 @@
+/*
+ * ct_tool_strip_objects.cc
+ *
+ * Copyright 2026
+ * martinakos
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+ * MA 02110-1301, USA.
+ */
+
+#include "ct_tool_strip.h"
+#include "ct_actions.h"
+#include "ct_command_bridge.h"
+#include "ct_config.h"
+#include "ct_dialogs.h"
+#include "ct_icons.h"
+#include "ct_logging.h"
+#include "ct_main_win.h"
+#include "ct_menu.h"
+#include "ct_misc_utils.h"
+#include "ct_style.h"
+#include "ct_table.h"
+#include "ct_text_view.h"
+#include <QApplication>
+#include <QComboBox>
+#include <QGridLayout>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QMenu>
+#include <QMenuBar>
+#include <QPainter>
+#include <QSpinBox>
+#include <QTabBar>
+
+namespace {
+
+using PropsChange = CtTableOps::PropsChange;
+using Scope = CtTableOps::PropsChange::Scope;
+
+constexpr int ROW_SPACING{2};         // between the two rows of small controls
+constexpr int SMALL_ICON_SIZE{16};
+
+const char* const TAB_TABLE{"table"};
+
+// These only read the page
+bool is_for_reading(const std::string& commandId)
+{
+    return vec::exists(std::vector<std::string>{"table_copy", "table_row_copy", "table_column_copy", "table_export"}, commandId);
+}
+
+// A number that is saved while it is typed. The keys of the commands go to the commands
+class NumberField : public QSpinBox
+{
+public:
+    std::function<void(bool isConfirmed)> onEnd; // Enter or Escape
+    std::function<void()> onFocusOut;
+
+protected:
+    bool event(QEvent* pEvent) override {
+        if (QEvent::ShortcutOverride == pEvent->type()) {
+            const auto pKey = static_cast<QKeyEvent*>(pEvent);
+            const bool isWithModifier = pKey->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
+            const bool isOfField = pKey->matches(QKeySequence::Copy) or pKey->matches(QKeySequence::Cut) or
+                                   pKey->matches(QKeySequence::Paste) or pKey->matches(QKeySequence::SelectAll);
+            if (isWithModifier and not isOfField) {
+                pEvent->ignore();
+                return false;
+            }
+        }
+        return QSpinBox::event(pEvent);
+    }
+    void keyPressEvent(QKeyEvent* pEvent) override {
+        const bool isEnter = Qt::Key_Return == pEvent->key() or Qt::Key_Enter == pEvent->key();
+        if (not isEnter and Qt::Key_Escape != pEvent->key()) {
+            QSpinBox::keyPressEvent(pEvent);
+            return;
+        }
+        pEvent->accept();
+        if (isEnter) interpretText();
+        onEnd(isEnter);
+    }
+    void focusInEvent(QFocusEvent* pEvent) override {
+        QSpinBox::focusInEvent(pEvent);
+        // after the click has placed the cursor: what is typed takes the place of the number
+        if (Qt::MouseFocusReason == pEvent->reason()) QMetaObject::invokeMethod(this, [this]() { selectAll(); }, Qt::QueuedConnection);
+    }
+    void focusOutEvent(QFocusEvent* pEvent) override {
+        QSpinBox::focusOutEvent(pEvent);
+        onFocusOut();
+    }
+    void wheelEvent(QWheelEvent* pEvent) override {
+        // the mouse may only be passing by
+        if (hasFocus()) QSpinBox::wheelEvent(pEvent);
+        else pEvent->ignore();
+    }
+    // Tab goes round the numbers of the tab
+    bool focusNextPrevChild(const bool next) override {
+        const QWidget* pPage = this;
+        while (pPage and not qobject_cast<const CtStripPage*>(pPage)) pPage = pPage->parentWidget();
+        if (not pPage) return false;
+        QList<QSpinBox*> fields = pPage->findChildren<QSpinBox*>();
+        fields.removeIf([](const QSpinBox* pField) { return not pField->isVisible() or not pField->isEnabled(); });
+        const qsizetype index = fields.indexOf(this);
+        if (index < 0 or fields.size() < 2) return false;
+        QSpinBox* const pNext = fields.at((index + (next ? 1 : fields.size() - 1)) % fields.size());
+        pNext->setFocus(Qt::TabFocusReason);
+        pNext->selectAll();
+        return true;
+    }
+};
+
+// Shows a colour, and opens the window to choose another one
+class ColourField : public QToolButton
+{
+public:
+    explicit ColourField(const char* id) {
+        setObjectName(id);
+        setFocusPolicy(Qt::NoFocus);
+    }
+    void set_colour(const QColor& colour) {
+        if (colour == _colour) return;
+        _colour = colour;
+        update();
+    }
+    QColor get_colour() const { return _colour; }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        const CtStyleColours& colours = CtStyleColours::get(palette());
+        QPainter painter{this};
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(isEnabled() and underMouse() ? colours.accent : colours.fieldLine);
+        painter.setBrush(colours.field);
+        painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 4., 4.);
+        if (not isEnabled()) painter.setOpacity(0.4);
+        painter.setPen(colours.line);
+        painter.setBrush(_colour);
+        painter.drawRoundedRect(QRectF{rect()}.adjusted(4.5, 4.5, -4.5, -4.5), 2., 2.);
+    }
+
+private:
+    QColor _colour{Qt::black};
+};
+
+// The space of a button with its name, for two rows of small controls
+int small_height(const int iconSize)
+{
+    return (CtStripButton::height_with_label(iconSize) - ROW_SPACING) / 2;
+}
+
+QWidget* two_rows(const std::vector<std::vector<QWidget*>>& rows, const int height, const int spacing)
+{
+    auto pWidget = new QWidget;
+    auto pGrid = new QGridLayout{pWidget};
+    pGrid->setContentsMargins(3, 0, 3, 0);
+    pGrid->setHorizontalSpacing(spacing);
+    pGrid->setVerticalSpacing(ROW_SPACING);
+    for (size_t row = 0; row < rows.size(); ++row) {
+        for (size_t col = 0; col < rows[row].size(); ++col) {
+            rows[row][col]->setFixedHeight(height);
+            pGrid->addWidget(rows[row][col], static_cast<int>(row), static_cast<int>(col));
+        }
+    }
+    return pWidget;
+}
+
+QLabel* field_label(const CtString& text)
+{
+    auto pLabel = new QLabel{text};
+    pLabel->setAlignment(Qt::AlignLeading | Qt::AlignVCenter);
+    return pLabel;
+}
+
+} // namespace
+
+// ---- Which tabs there are
+
+/*static*/ bool CtToolStrip::_is_in(const QWidget* pWidget, const QWidget* pParent)
+{
+    // also in the small window of a group, or in the list of a combo box
+    while (pWidget and pWidget != pParent) pWidget = pWidget->parentWidget();
+    return pWidget;
+}
+
+bool CtToolStrip::_has_focus() const
+{
+    return _is_in(QApplication::focusWidget(), this);
+}
+
+int CtToolStrip::_tab_index(const std::string& tabId) const
+{
+    for (int i = 0; i < _pTabBar->count(); ++i) {
+        if (_pTabBar->tabData(i).toString().toStdString() == tabId) return i;
+    }
+    return -1;
+}
+
+void CtToolStrip::_show_object_tab(const std::string& tabId, const CtString& name, const bool visible)
+{
+    const int index = _tab_index(tabId);
+    if (visible == (index >= 0)) return;
+    if (visible) {
+        _pTabBar->setTabData(_pTabBar->addTab(name), QString::fromStdString(tabId));
+    }
+    else {
+        if (index == _pTabBar->currentIndex()) set_current_tab(get_tabs().front().id);
+        _pTabBar->removeTab(index);
+    }
+    _colour_tabs();
+    _place_find_field();
+}
+
+void CtToolStrip::update_context()
+{
+    const CtTextBufferPtr pPage = _pCtMainWin->curr_buffer();
+    QWidget* const pFocus = QApplication::focusWidget();
+    // A menu, another window and the strip itself do not change what the cursor is on
+    const bool isInWindow = pFocus and pFocus->window() == _pCtMainWin and not _has_focus() and not qobject_cast<QMenuBar*>(pFocus);
+    if (isInWindow or pPage != _pObjectsPage.lock()) {
+        auto pView = isInWindow ? dynamic_cast<CtTextView*>(pFocus) : nullptr;
+        auto pTable = pView and pView->is_table_cell() ? dynamic_cast<CtTableRich*>(pView->parentWidget()) : nullptr;
+        if (pTable and pTable->get_parent_buffer() != pPage) pTable = nullptr;
+        _pObjectsPage = pPage;
+        _pTable = pTable;
+        _tableOffset = pTable ? pTable->getOffset() : -1;
+    }
+    else _find_objects_again();
+    _show_object_tab(TAB_TABLE, _("Table"), _pTable);
+    _show_object_values();
+}
+
+// After an undo that has made them again
+void CtToolStrip::_find_objects_again()
+{
+    const CtTextBufferPtr pPage = _pObjectsPage.lock();
+    if (not pPage) return;
+    if (_tableOffset >= 0 and not _pTable) {
+        _pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pPage->get_iter_at_offset(_tableOffset)));
+        if (not _pTable) _tableOffset = -1;
+    }
+}
+
+// To the cell or the page where it was before the strip took it
+void CtToolStrip::_give_focus_back()
+{
+    if (not _has_focus()) return;
+    _find_objects_again();
+    if (_pTable) _pTable->grab_focus();
+    else _pCtMainWin->get_text_view().setFocus();
+}
+
+// ---- Numbers that wait to be saved
+
+void CtToolStrip::_save_later(const QWidget* pField, const std::function<void()>& fSave)
+{
+    if (pField != _pWaitingField) save_waiting_value();
+    const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+    if (not treeIter) return;
+    _pWaitingField = pField;
+    _waitingNodeId = treeIter.get_node_id();
+    _fWaiting = fSave;
+    _timerValue.start();
+    // Save is disabled while nothing has changed, and it must work at once
+    _pCtMainWin->get_ct_menu().set_sensitive("ct_save", true);
+}
+
+std::function<void()> CtToolStrip::_take_waiting_value()
+{
+    _timerValue.stop();
+    _pWaitingField = nullptr;
+    std::function<void()> fSave;
+    std::swap(fSave, _fWaiting);
+    return fSave;
+}
+
+void CtToolStrip::save_waiting_value()
+{
+    const std::function<void()> fSave = _take_waiting_value();
+    if (not fSave) return;
+    const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+    if (not treeIter or treeIter.get_node_id() != _waitingNodeId) {
+        ctlog::warn("{}: another page", __FUNCTION__);
+        return;
+    }
+    fSave();
+    _pCtMainWin->get_ct_menu().set_sensitive("ct_save", _pCtMainWin->get_file_save_needed());
+    // Another cell may have the focus already: what is typed there has to be a step
+    auto pView = dynamic_cast<CtTextView*>(QApplication::focusWidget());
+    if (pView and pView->is_table_cell() and pView->window() == _pCtMainWin) _pCtMainWin->view_got_focus(*pView);
+    update_states_later();
+}
+
+void CtToolStrip::before_command(const std::string& commandId)
+{
+    save_waiting_value();
+    // these do not need the cursor, and more numbers may follow
+    const bool isWithField = "act_undo" == commandId or "act_redo" == commandId or "ct_save" == commandId;
+    if (not isWithField and _has_focus()) {
+        _give_focus_back();
+        if (_pTable) _pCtMainWin->get_ct_actions()->curr_table_anchor = _pTable;
+    }
+    update_states_later();
+}
+
+// ---- Controls
+
+CtStripGroup* CtToolStrip::_new_object_group(const char* icon, const CtString& title, const int priority)
+{
+    return new CtStripGroup{_icon(icon, ""), title, _pCtConfig->toolStripIconSize, priority};
+}
+
+CtStripButton* CtToolStrip::_new_object_button(const char* id, const char* icon, const CtString& label, const CtString& toolTip, const std::function<void()>& fClick)
+{
+    auto pButton = new CtStripButton{_icon(icon, ""), label, _pCtConfig->toolStripIconSize};
+    pButton->setObjectName(id);
+    pButton->setToolTip(toolTip);
+    if (fClick) connect(pButton, &QToolButton::clicked, this, fClick);
+    _objectControls.emplace_back(pButton, false);
+    return pButton;
+}
+
+CtStripButton* CtToolStrip::_new_object_menu_button(const char* id, const char* icon, const CtString& label, const FillMenu& fFill)
+{
+    CtStripButton* const pButton = _new_object_button(id, icon, label, label, nullptr);
+    return _new_menu_button(pButton, fFill, false/*split*/);
+}
+
+CtStripButton* CtToolStrip::_add_command(CtStripGroup* pGroup, const char* commandId)
+{
+    CtStripButton* const pButton = _new_button(commandId);
+    if (not pButton) return nullptr;
+    pGroup->add_button(pButton);
+    _objectControls.emplace_back(pButton, is_for_reading(commandId));
+    return pButton;
+}
+
+// Entries for commands of the program. In a page that cannot change, only the ones that read can be used
+void CtToolStrip::_fill_command_menu(QMenu* pMenu, const char* commands)
+{
+    const bool canChange = not _pCtMainWin->page_is_read_only();
+    CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
+    for (const std::string& commandId : str::split(std::string{commands}, ",")) {
+        if ("separator" == commandId) {
+            pMenu->addSeparator();
+            continue;
+        }
+        const CtMenuAction* const pCommand = ctMenu.find_action(commandId);
+        if (not pCommand or not pCommand->pAction) continue;
+        QString text = CtMenu::mnemonic_to_qt(pCommand->name);
+        const CtString shortcut = ctMenu.get_shortcut_text(commandId);
+        if (not shortcut.empty()) text += "\t" + shortcut;
+        QAction* const pEntry = pMenu->addAction(CtIcons::icon(pCommand->image), text);
+        pEntry->setObjectName(QString::fromStdString(commandId));
+        pEntry->setEnabled(pCommand->pAction->isEnabled() and (canChange or is_for_reading(commandId)));
+        connect(pEntry, &QAction::triggered, this, [this, commandId, pButton = pMenu->parentWidget()]() { _run(commandId, pButton); });
+    }
+}
+
+QSpinBox* CtToolStrip::_new_number(const char* id, const int min, const int max, const CtString& toolTip, const std::function<void(int)>& fChanged)
+{
+    auto pField = new NumberField;
+    pField->setObjectName(id);
+    pField->setRange(min, max);
+    pField->setFocusPolicy(Qt::ClickFocus);
+    pField->setToolTip(toolTip);
+    pField->setAccessibleName(toolTip);
+    connect(pField, qOverload<int>(&QSpinBox::valueChanged), this, fChanged);
+    pField->onEnd = [this, pField](const bool isConfirmed) {
+        if (isConfirmed) save_waiting_value();
+        else if (_take_waiting_value()) _pCtMainWin->get_ct_menu().set_sensitive("ct_save", _pCtMainWin->get_file_save_needed());
+        _close_group_of(pField);
+        _give_focus_back();
+        update_states();
+    };
+    pField->onFocusOut = [this]() {
+        // A click may be on the object that is going to change, and it has to arrive first
+        if (dynamic_cast<CtTextView*>(QApplication::focusWidget())) QMetaObject::invokeMethod(this, [this]() { save_waiting_value(); }, Qt::QueuedConnection);
+        else save_waiting_value();
+    };
+    _objectControls.emplace_back(pField, false);
+    return pField;
+}
+
+void CtToolStrip::_act_on_object(QWidget* pButton, const std::function<void()>& fAct)
+{
+    save_waiting_value();
+    _close_group_of(pButton);
+    _give_focus_back();
+    update_context(); // the cursor may have moved a moment ago
+    if (_pTable) _pCtMainWin->get_ct_actions()->curr_table_anchor = _pTable;
+    const QPointer<CtToolStrip> pThis{this}; // the command may close the window
+    fAct();
+    if (pThis) update_states();
+}
+
+// ---- Table
+
+void CtToolStrip::_table_number_changed(const QWidget* pField, const PropsChange& change, const char* description)
+{
+    if (not _pTable) return;
+    _save_later(pField, [this, pTable = _pTable, row = _pTable->current_row(), col = _pTable->current_column(), change, description]() {
+        if (not pTable) return;
+        pTable->set_current_row_column(row, col);
+        _pCtMainWin->get_ct_actions()->curr_table_anchor = pTable;
+        _pCtMainWin->get_ct_actions()->table_set_props(change, description, true/*keep_focus*/);
+    });
+}
+
+void CtToolStrip::_table_set(QWidget* pButton, const std::function<void(PropsChange&, Scope)>& fChange, const char* description)
+{
+    _act_on_object(pButton, [this, &fChange, description]() {
+        if (not _pTable) return;
+        PropsChange change;
+        fChange(change, static_cast<Scope>(_tableScope));
+        _pCtMainWin->get_ct_actions()->table_set_props(change, description, false/*keep_focus*/);
+    });
+}
+
+void CtToolStrip::_build_table_page()
+{
+    CtStripPage* const pPage = _new_page(TAB_TABLE);
+    const int rowHeight = small_height(_pCtConfig->toolStripIconSize);
+
+    CtStripGroup* pGroup = _new_object_group("table_row_add", _("Rows"), 2);
+    (void)_add_command(pGroup, "table_row_add");
+    (void)_add_command(pGroup, "table_column_add");
+    const auto f_menu = [this, &pGroup](const char* id, const char* icon, const CtString& label, const char* commands) {
+        CtStripButton* const pButton = _new_object_menu_button(id, icon, label, [this, commands](QMenu* pMenu) { _fill_command_menu(pMenu, commands); });
+        _objectControls.back().second = true; // it has a command to copy, or its entries are disabled
+        pGroup->add_button(pButton);
+    };
+    f_menu("strip_table_row", "strip_row", _("Row"), "table_row_cut,table_row_copy,table_row_paste,separator,table_row_up,table_row_down,separator,table_row_delete");
+    f_menu("strip_table_column", "strip_column", _("Column"),
+           "table_column_cut,table_column_copy,table_column_paste,separator,table_column_left,table_column_right,separator,table_column_delete");
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_width", _("Size"), 1);
+    _table.pScope = new QComboBox;
+    _table.pScope->setObjectName("strip_table_scope");
+    _table.pScope->setFocusPolicy(Qt::NoFocus);
+    _table.pScope->setToolTip(_("The cells that change"));
+    for (const auto& [name, scope] : std::vector<std::pair<CtString, Scope>>{{_("Cell"), Scope::Cell}, {_("Row"), Scope::Row}, {_("Column"), Scope::Column}, {_("Table"), Scope::Table}}) {
+        _table.pScope->addItem(name, static_cast<int>(scope));
+    }
+    _table.pScope->setCurrentIndex(std::max(0, _table.pScope->findData(_tableScope)));
+    _tableScope = _table.pScope->currentData().toInt();
+    connect(_table.pScope, &QComboBox::activated, this, [this]() {
+        save_waiting_value();
+        _tableScope = _table.pScope->currentData().toInt();
+    });
+    _objectControls.emplace_back(_table.pScope, false);
+    pGroup->add_widget(two_rows({{field_label(_("Apply to:"))}, {_table.pScope}}, rowHeight, 6));
+    // A width is of a column or of the table, and a height is of a row or of the table
+    _table.pWidth = _new_number("strip_table_width", 1, 10000, _("Column Width"), [this](const int value) {
+        PropsChange change;
+        change.colWidthScope = Scope::Table == static_cast<Scope>(_tableScope) ? Scope::Table : Scope::Column;
+        change.colWidth = value;
+        _table_number_changed(_table.pWidth, change, "Column width");
+    });
+    _table.pHeight = _new_number("strip_table_height", 0, 2000, _("Row Height"), [this](const int value) {
+        PropsChange change;
+        change.rowHeightScope = Scope::Table == static_cast<Scope>(_tableScope) ? Scope::Table : Scope::Row;
+        change.rowHeight = value;
+        _table_number_changed(_table.pHeight, change, "Row height");
+    });
+    pGroup->add_widget(two_rows({{field_label(_("Width")), _table.pWidth}, {field_label(_("Height")), _table.pHeight}}, rowHeight, 6));
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_middle", _("Align"), 3);
+    const auto f_align = [&](const char* icon, const CtString& name, const char* value, const bool isHorizontal) {
+        CtStripButton* const pButton = _new_object_button((std::string{"strip_table_"} + value).c_str(), icon, name, name, nullptr);
+        pButton->set_label_visible(false);
+        pButton->setIconSize(QSize{SMALL_ICON_SIZE, SMALL_ICON_SIZE});
+        connect(pButton, &QToolButton::clicked, this, [this, pButton, value, isHorizontal]() {
+            _table_set(pButton, [value, isHorizontal](PropsChange& change, const Scope scope) {
+                (isHorizontal ? change.hAlignScope : change.vAlignScope) = scope;
+                (isHorizontal ? change.hAlign : change.vAlign) = value;
+            }, "Align cells");
+        });
+        (isHorizontal ? _table.hAlign : _table.vAlign)[value] = pButton;
+        return pButton;
+    };
+    pGroup->add_widget(two_rows({{f_align("ct_justify-left", _("Left"), "left", true), f_align("ct_justify-center", _("Center"), "center", true), f_align("ct_justify-right", _("Right"), "right", true)},
+                                 {f_align("strip_top", _("Top"), "top", false), f_align("strip_middle", _("Middle"), "middle", false), f_align("strip_bottom", _("Bottom"), "bottom", false)}},
+                                rowHeight, 1));
+    _table.pWrap = _new_object_button("strip_table_wrap", "strip_wrap", _("Wrap"), _("Wrap text"), nullptr);
+    connect(_table.pWrap, &QToolButton::clicked, this, [this]() {
+        const bool wrap = not _table.pWrap->is_on();
+        _table_set(_table.pWrap, [wrap](PropsChange& change, const Scope scope) {
+            change.wrapScope = scope;
+            change.wrap = wrap;
+        }, "Wrap text of cells");
+    });
+    pGroup->add_button(_table.pWrap);
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_border", _("Border"), 4);
+    _table.pBorder = _new_number("strip_table_border", 0, 10, _("Border Width"), [this](const int value) {
+        PropsChange change;
+        change.borderWidthScope = static_cast<Scope>(_tableScope);
+        change.borderWidth = value;
+        _table_number_changed(_table.pBorder, change, "Border width");
+    });
+    auto pBorderColor = new ColourField{"strip_table_border_color"};
+    pBorderColor->setToolTip(_("Border Color"));
+    pBorderColor->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(pBorderColor, &QToolButton::clicked, this, [this, pBorderColor]() {
+        CtString colour{pBorderColor->get_colour().name()};
+        _close_group_of(pBorderColor);
+        if (CtDialogs::CtPickDlgState::SELECTED != CtDialogs::colour_pick_dialog(_pCtMainWin, _("Border Color"), colour, false/*allow_remove_colour*/)) return;
+        _table_set(pBorderColor, [&colour](PropsChange& change, const Scope scope) {
+            change.borderColorScope = scope;
+            change.borderColor = colour;
+        }, "Border color");
+    });
+    _table.pBorderColor = pBorderColor;
+    _objectControls.emplace_back(pBorderColor, false);
+    pGroup->add_widget(two_rows({{field_label(_("Border")), _table.pBorder}, {field_label(_("Color")), pBorderColor}}, rowHeight, 6));
+    CtStripButton* const pFill = _new_object_menu_button("strip_table_fill", "strip_fill", _("Fill"), nullptr);
+    pFill->setToolTip(_("Background Color"));
+    const auto f_fill = [this, pFill](const CtString& colour) {
+        _table_set(pFill, [&colour](PropsChange& change, const Scope scope) {
+            change.bgScope = scope;
+            change.bgColor = colour;
+        }, colour.empty() ? "Remove color of cells" : "Color of cells");
+    };
+    QMenu* const pFillMenu = pFill->menu();
+    pFillMenu->addAction(CtIcons::icon("ct_color_bg"), CtMenu::escape_mnemonic(_("Background Color") + CtString{"..."}), this, [this, f_fill]() {
+        if (not _pTable) return;
+        CtString colour = get_cell_bg_color(_pTable->getTableStyle(), _pTable->current_row(), _pTable->current_column());
+        if (CtDialogs::CtPickDlgState::SELECTED == CtDialogs::colour_pick_dialog(_pCtMainWin, _("Background Color"), colour, false/*allow_remove_colour*/)) f_fill(colour);
+    })->setObjectName("strip_table_fill_choose");
+    pFillMenu->addAction(CtIcons::icon("ct_clear"), _("No Fill"), this, [f_fill]() { f_fill(""); })->setObjectName("strip_table_fill_none");
+    pGroup->add_button(pFill);
+    pPage->add_group(pGroup);
+
+    pGroup = _new_object_group("strip_table", _("Table"), 5);
+    f_menu("strip_table_sort", "strip_sort", _("Sort"), "table_rows_sort_ascending,table_rows_sort_descending");
+    f_menu("strip_table_more", "strip_table", _("Table"), "table_cut,table_copy,table_export,separator,table_edit_properties,separator,table_delete");
+    pPage->add_group(pGroup);
+}
+
+// ---- What the controls show
+
+void CtToolStrip::_show_object_values()
+{
+    const bool canChange = not _pCtMainWin->page_is_read_only();
+    for (const auto& [pControl, isForReading] : _objectControls) {
+        if (auto pButton = qobject_cast<CtStripButton*>(pControl)) pButton->set_allowed(canChange or isForReading);
+        else pControl->setEnabled(canChange);
+    }
+    const auto f_number = [this](QSpinBox* pField, const int value) {
+        // not under the fingers of who is typing
+        if (_fWaiting or value == pField->value()) return;
+        const QSignalBlocker blocker{pField};
+        pField->setValue(value);
+        if (pField->hasFocus()) pField->selectAll();
+    };
+    if (_pTable) {
+        const CtTableStyle& style = _pTable->getTableStyle();
+        const size_t row = _pTable->current_row(), col = _pTable->current_column();
+        f_number(_table.pWidth, _pTable->get_col_width(col));
+        f_number(_table.pHeight, get_row_min_height(style, row));
+        f_number(_table.pBorder, CtTableOps::cell_border_width(style, row, col));
+        static_cast<ColourField*>(_table.pBorderColor)->set_colour(QColor{QString::fromStdString(CtTableOps::cell_border_color(style, row, col))});
+        const std::string hAlign = get_cell_halign(style, row, col), vAlign = get_cell_valign(style, row, col);
+        for (const auto& [value, pButton] : _table.hAlign) pButton->set_on(value == hAlign);
+        for (const auto& [value, pButton] : _table.vAlign) pButton->set_on(value == vAlign);
+        _table.pWrap->set_on(get_cell_wrap(style, row, col, CtConfig::tableLineWrapping));
+    }
+}

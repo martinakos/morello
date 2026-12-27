@@ -110,6 +110,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
         [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
         [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); }};
     pLayout->insertWidget(0, _pToolStrip);
+    _pTreeView->signal_cursor_will_change().connect([this]() { _pToolStrip->save_waiting_value(); });
 
     _timerStatusbar.setSingleShot(true);
     _timerStatusbar.setInterval(300);

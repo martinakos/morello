@@ -53,6 +53,8 @@ public:
     // Shift is held: the node that moves is not selected
     CtSignal<void(const CtTreeIter& /*moved*/, const CtTreeIter& /*target*/, DropPlace, bool /*shift*/)>& signal_node_dropped() { return _signalNodeDropped; }
     CtSignal<void()>& signal_cursor_changed() { return _signalCursorChanged; }
+    // The program is going to select another node, and the page is still the old one
+    CtSignal<void()>& signal_cursor_will_change() { return _signalCursorWillChange; }
     // A function that returns true has done what the key asked for
     CtSignal<bool(QKeyEvent*)>& signal_key_press() { return _signalKeyPress; }
     CtSignal<void(bool /*bigger*/)>& signal_zoom() { return _signalZoom; }
@@ -75,6 +77,7 @@ private:
     CtTreeStore* _pTreeStore{nullptr};
     CtSignal<void(const CtTreeIter&, const CtTreeIter&, DropPlace, bool)> _signalNodeDropped;
     CtSignal<void()> _signalCursorChanged;
+    CtSignal<void()> _signalCursorWillChange;
     CtSignal<bool(QKeyEvent*)> _signalKeyPress;
     CtSignal<void(bool)> _signalZoom;
     CtSignal<void(const QPoint&)> _signalContextMenu;

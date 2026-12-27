@@ -23,6 +23,7 @@
 #pragma once
 
 #include "ct_string.h"
+#include "ct_table_ops.h"
 #include <QFrame>
 #include <QPointer>
 #include <QTimer>
@@ -31,15 +32,19 @@
 #include <array>
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
 class CtConfig;
 class CtMainWin;
+class CtTableRich;
+class CtTextBuffer;
 class QComboBox;
 class QHBoxLayout;
 class QLineEdit;
 class QMenu;
+class QSpinBox;
 class QStackedWidget;
 class QTabBar;
 
@@ -53,6 +58,9 @@ public:
     // Shown as pressed: the text at the cursor has this format, the panel is visible...
     void set_on(bool on);
     bool is_on() const { return _isOn; }
+    // It can be used when its command can, and the page allows it too
+    void set_command_enabled(bool enabled);
+    void set_allowed(bool allowed);
     void set_label_visible(bool visible);
     bool is_label_visible() const { return _isLabelVisible; }
     QSize sizeHint() const override;
@@ -67,6 +75,8 @@ protected:
 private:
     bool _isOn{false};
     bool _isLabelVisible{true};
+    bool _isCommandEnabled{true};
+    bool _isAllowed{true};
 };
 
 // Some controls that belong together. They have three widths: with the names, only the icons, and one
@@ -154,6 +164,12 @@ public:
     void update_states();
     // The same, when the cursor stops for a moment
     void update_states_later();
+    // The tab of the table where the cursor is, and its values. Nothing changes while the strip has the focus
+    void update_context();
+    // A number that was typed is saved a moment later. Now, when something else is going to happen
+    void save_waiting_value();
+    // Called for each command of the program, also from a menu or a shortcut
+    void before_command(const std::string& commandId);
 
     // The tabs with the buttons that the user chooses: home, insert, nodes, view
     struct Tab { std::string id; CtString name; };
@@ -194,6 +210,28 @@ private:
     void           _rebuild_later();
     void           _run(const std::string& commandId, QWidget* pButton);
     void           _give_focus_back();
+    void           _close_group_of(QWidget* pWidget);
+    void           _colour_tabs();
+
+    // ---- The tabs of what the cursor is on (ct_tool_strip_objects.cc)
+    static bool    _is_in(const QWidget* pWidget, const QWidget* pParent);
+    bool           _has_focus() const;
+    int            _tab_index(const std::string& tabId) const;
+    void           _show_object_tab(const std::string& tabId, const CtString& name, bool visible);
+    void           _find_objects_again();
+    void           _show_object_values();
+    CtStripGroup*  _new_object_group(const char* icon, const CtString& title, int priority);
+    CtStripButton* _new_object_button(const char* id, const char* icon, const CtString& label, const CtString& toolTip, const std::function<void()>& fClick);
+    CtStripButton* _new_object_menu_button(const char* id, const char* icon, const CtString& label, const FillMenu& fFill);
+    CtStripButton* _add_command(CtStripGroup* pGroup, const char* commandId);
+    void           _fill_command_menu(QMenu* pMenu, const char* commands);
+    QSpinBox*      _new_number(const char* id, int min, int max, const CtString& toolTip, const std::function<void(int)>& fChanged);
+    void           _act_on_object(QWidget* pButton, const std::function<void()>& fAct);
+    void           _save_later(const QWidget* pField, const std::function<void()>& fSave);
+    std::function<void()> _take_waiting_value();
+    void           _build_table_page();
+    void           _table_number_changed(const QWidget* pField, const CtTableOps::PropsChange& change, const char* description);
+    void           _table_set(QWidget* pButton, const std::function<void(CtTableOps::PropsChange& change, CtTableOps::PropsChange::Scope scope)>& fChange, const char* description);
 
     CtMainWin* const _pCtMainWin;
     CtConfig* const  _pCtConfig;
@@ -211,4 +249,24 @@ private:
     bool _wasPageVisible{true};
     bool _isRebuildWaiting{false};
     QTimer _timerStates;
+
+    // What the cursor is on. An undo may put a new object in the same place
+    std::weak_ptr<CtTextBuffer> _pObjectsPage;
+    QPointer<CtTableRich>       _pTable;
+    int                         _tableOffset{-1};
+    std::vector<std::pair<QWidget*, bool>> _objectControls; // the second is true when it only reads
+    struct TableControls {
+        QComboBox*     pScope{nullptr};
+        QSpinBox*      pWidth{nullptr};
+        QSpinBox*      pHeight{nullptr};
+        QSpinBox*      pBorder{nullptr};
+        QToolButton*   pBorderColor{nullptr};
+        CtStripButton* pWrap{nullptr};
+        std::map<std::string, CtStripButton*> hAlign, vAlign;
+    } _table;
+    int                   _tableScope{0};
+    std::function<void()> _fWaiting;
+    const QWidget*        _pWaitingField{nullptr};
+    int64_t               _waitingNodeId{0};
+    QTimer                _timerValue;
 };

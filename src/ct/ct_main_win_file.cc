@@ -32,6 +32,7 @@
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include <QFileInfo>
 #include <cmath>
@@ -228,6 +229,7 @@ void CtMainWin::_show_document_warnings(const fs::path& filepath)
 
 bool CtMainWin::file_save_ask_user()
 {
+    _pToolStrip->save_waiting_value();
     _pTimelinePanel->stop_replay();
     if (_uCtActions->get_were_embfiles_opened()) {
         if (not CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
@@ -275,6 +277,7 @@ void CtMainWin::_save_background_changes()
 
 bool CtMainWin::file_save(const bool need_vacuum)
 {
+    _pToolStrip->save_waiting_value();
     // it shows past content in the page, that must not go into the file
     _pTimelinePanel->stop_replay();
     _autoSaveCounter = 0;
