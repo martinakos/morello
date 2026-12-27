@@ -51,6 +51,8 @@
 #include <QTreeWidget>
 #include <QDoubleSpinBox>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QTranslator>
 
 // The commands of the text recognition are not in the programs built without it
 static bool is_left_out(CtMenu& ctMenu, const std::string& id)
@@ -113,6 +115,39 @@ TEST_F(PreferencesGuiTest, OpensWithoutChangingAnything)
         }
     }
     EXPECT_EQ(before, config_text());
+}
+
+// A language with a long text on one page
+class LongTextTranslator : public QTranslator
+{
+public:
+    bool isEmpty() const override { return false; }
+    QString translate(const char*, const char* text, const char*, int) const override
+    {
+        return 0 == qstrcmp(text, "Ask Before AI Agents Delete") ? QString(90, 'm') : QString{};
+    }
+};
+
+TEST_F(PreferencesGuiTest, AsWideAsThePagesNeed)
+{
+    const auto f_width = [this]() {
+        CtPrefDlg dialog{_pWin};
+        dialog.show();
+        for (int i = 0; i < dialog.get_page_count(); ++i) {
+            dialog.show_page(i);
+            QApplication::processEvents();
+            const int hidden = find<QScrollArea>(dialog, ("page_" + std::to_string(i)).c_str())->horizontalScrollBar()->maximum();
+            // no wider than the screen
+            EXPECT_TRUE(0 == hidden or dialog.width() >= dialog.screen()->availableGeometry().width()) << "page " << i << " hides " << hidden;
+        }
+        return dialog.width();
+    };
+    const int usual = f_width();
+    LongTextTranslator translator;
+    ASSERT_TRUE(QCoreApplication::installTranslator(&translator));
+    const int wide = f_width();
+    QCoreApplication::removeTranslator(&translator);
+    EXPECT_GT(wide, usual);
 }
 
 TEST_F(PreferencesGuiTest, FormatOfTheHeadings)

@@ -58,6 +58,7 @@ public:
 
 private:
     void _add_page(const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*));
+    void _widen_for_pages();
 
     // ct_pref_dlg.cc
     void _page_text(QVBoxLayout* pPage);

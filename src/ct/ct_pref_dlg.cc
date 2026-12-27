@@ -45,6 +45,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSpinBox>
@@ -127,6 +128,21 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
     pButtons->button(QDialogButtonBox::Ok)->setIcon(CtIcons::icon("ct_close"));
     connect(pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     pLayout->addWidget(pButtons);
+    _widen_for_pages();
+}
+
+// The texts of some languages are longer: as wide as the widest page needs, for the pages not to scroll sideways
+void CtPrefDlg::_widen_for_pages()
+{
+    const QSize around = minimumSizeHint() - _pPages->minimumSizeHint();
+    int widest{0};
+    for (int i = 0; i < _pPages->count(); ++i) {
+        const QSize content = static_cast<QScrollArea*>(_pPages->widget(i))->widget()->minimumSizeHint();
+        const bool scrollsDown = content.height() > height() - around.height();
+        widest = std::max(widest, content.width() + (scrollsDown ? style()->pixelMetric(QStyle::PM_ScrollBarExtent) : 0));
+    }
+    const int needed = std::min(widest + around.width(), screen()->availableGeometry().width());
+    if (needed > width()) resize(needed, height());
 }
 
 void CtPrefDlg::show_page(const int page) { _pList->setCurrentRow(page); }
