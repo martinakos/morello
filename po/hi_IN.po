@@ -33,7 +33,7 @@ msgid "Image Format Not Recognized"
 msgstr "छवि प्रारूप पहचाना नहीं गया"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "स्वरूपित तालिका के कक्ष में तालिका नहीं डाली जा सकती।"
 
 msgid "CSV File"
 msgstr "CSV फ़ाइल"
@@ -49,7 +49,7 @@ msgid "Insert Anchor"
 msgstr "एंकर_डालें"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "तालिका के कक्ष में क्षैतिज रेखा नहीं डाली जा सकती।"
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -57,7 +57,7 @@ msgstr "नोड '%s' की सामग्री प्राप्त कर
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "स्वरूपित तालिका के कक्ष में विषय-सूची नहीं डाली जा सकती।"
 
 msgid "Special Characters"
 msgstr "विशेष वर्ण"
@@ -67,13 +67,13 @@ msgid "Write to %s Failed"
 msgstr "%s को लिखें विफल"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित कुछ क्षेत्र बंद हैं।"
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "उनकी सामग्री निर्यात में शामिल नहीं होगी:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "फिर भी जारी रखें?"
 
 msgid "PDF File"
 msgstr "PDF फाइल"
@@ -89,11 +89,11 @@ msgstr "फ़ाइल पसंद"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "फ़ाइल '%s' पढ़ने में त्रुटि"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "फ़ाइल '%s' लिखी नहीं जा सकती"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -104,7 +104,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' एक फ़ोल्डर है"
 
 #, c-format
 msgid ""
@@ -115,33 +115,33 @@ msgstr ""
 "<b>क्या आप इसे बदलना चाहते हैं?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "AI एजेंटों की पहुँच अस्वीकृत"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "AI एजेंटों की पहुँच स्वीकृत"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "AI एजेंट अब खुले दस्तावेज़ को पढ़ और बदल सकते हैं।"
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "एजेंट को जोड़ने के लिए यह एक बार करें:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, टर्मिनल में:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, टर्मिनल में:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, ~/.gemini/settings.json में \"mcpServers\" के नीचे:"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, ~/.copilot/mcp-config.json में \"mcpServers\" के नीचे:"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "एजेंट हटाने से पहले आपसे पूछता है, और एजेंट का किया हर बदलाव 'पूर्ववत करें' से वापस लिया जा सकता है।"
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "इस सत्र के दौरान कोई पिछली खोज नहीं की गई थी।"
@@ -172,7 +172,7 @@ msgid "Pick a Background Color"
 msgstr "बैकग्राउंड रंग चुनें"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "कोड के रूप में उभारें"
 
 msgid "Checking for Newer Version..."
 msgstr "नए संस्करण के लिए जाँच की जा रही है."
@@ -200,10 +200,10 @@ msgstr "चयनित नोड"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "फ़ाइल '%s' आयात नहीं हो सकी।"
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "इसमें इस प्रकार का कुछ नहीं है।"
 
 msgid "PNG Image"
 msgstr "PNG छवि"
@@ -234,7 +234,7 @@ msgstr "नाम बदलें"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "छवियों का पाठ पढ़ने वाली फ़ाइलें %s में नहीं हैं"
 
 msgid "No Table is Selected."
 msgstr "कोई तालिका चयनित नहीं है।"
@@ -249,10 +249,10 @@ msgid "Node Properties"
 msgstr "नोड गुण"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित यह क्षेत्र बंद है।"
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "पहले इसे खोलें, ताकि आप देख सकें कि क्या हटाया जाएगा।"
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -262,20 +262,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "नोड में <b>बच्चे हैं, उन्हें भी हटा दिया जाएगा!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित क्षेत्र में दूसरा ऐसा क्षेत्र नहीं हो सकता।"
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित क्षेत्र से बाहर ले जाएँ?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "यह नोड और इसके सबनोड अब एन्क्रिप्ट नहीं रहेंगे।"
 
 msgid "Select the New Parent"
 msgstr "नए पॆरॆंट का चयन करें"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "नोड '%s' नहीं मिला"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "नया पॆरॆंट स्थानांतरित करने के लिए बहुत ही नोड नहीं हो सकता है!"
@@ -291,19 +291,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s नोड्स गुण परिवर्तित"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "यह नोड पहले से पासवर्ड से सुरक्षित है।"
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "यह नोड पहले से पासवर्ड से सुरक्षित क्षेत्र के अंदर है।"
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "यह नोड पासवर्ड से सुरक्षित नहीं है।"
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "पासवर्ड सुरक्षा हटाएँ?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "इस दस्तावेज़ में पासवर्ड से सुरक्षित कोई क्षेत्र नहीं है।"
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "टूलबार आइकन का आकार पहले से ही अधिकतम मान पर है।"
@@ -313,10 +313,10 @@ msgstr "टूलबार चिह्नों का आकार पहल�
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "AI एजेंटों को %s तक हटाने की अनुमति है"
 
 msgid "Show this help"
-msgstr ""
+msgstr "यह सहायता दिखाएँ"
 
 msgid "Print Morello version"
 msgstr "चेरी ट्री की संस्करण संख्या दिखाएं"
@@ -358,31 +358,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "मुख्य सत्र से स्वतंत्र, द्वितीयक सत्र में चलाएं"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "चल रहे Morello से AI एजेंट जोड़ें"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "खोले जाने वाले दस्तावेज़"
 
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "पदानुक्रम में नोट्स लिखने का अनुप्रयोग"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "%1 पर आधारित, जो %2 की एक शाखा है"
 
 msgid "About"
-msgstr ""
+msgstr "परिचय"
 
 msgid "Authors"
-msgstr ""
+msgstr "लेखक"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "चित्रांकन"
 
 msgid "License"
-msgstr ""
+msgstr "लाइसेंस"
 
 msgid "Info"
 msgstr "जानकारी"
@@ -391,16 +391,16 @@ msgid "Copy"
 msgstr "कॉपी करें"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "AI एजेंट"
 
 msgid "Deny"
-msgstr ""
+msgstr "अस्वीकार करें"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "10 मिनट तक हटाने की अनुमति दें"
 
 msgid "Allow"
-msgstr ""
+msgstr "अनुमति दें"
 
 msgid "Pick a Color"
 msgstr "एक रंग चुनें"
@@ -425,10 +425,10 @@ msgid "Flip Vertically"
 msgstr "लंबवत रूप से पलटें"
 
 msgid "Pixels"
-msgstr ""
+msgstr "पिक्सेल"
 
 msgid "Percentage"
-msgstr ""
+msgstr "प्रतिशत"
 
 msgid "Lock aspect ratio"
 msgstr "अनुपात बनाए रखें"
@@ -458,7 +458,7 @@ msgid "Not scanned"
 msgstr "स्कैन नहीं किया गया"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "OCR दोबारा करें"
 
 msgid "Latex Text"
 msgstr "लेटेक्स टेक्स्ट"
@@ -479,49 +479,49 @@ msgid "Image Size dpi"
 msgstr "छवि का आकार DPI"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "पाठ डालें"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "पाठ संपादित करें"
 
 msgid "Text"
 msgstr "टेक्स्ट"
 
 msgid "Font"
-msgstr ""
+msgstr "फ़ॉन्ट"
 
 msgid "Size"
 msgstr "आकार"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "कैनवास के गुण"
 
 msgid "Name"
 msgstr "नाम"
 
 msgid "Background"
-msgstr ""
+msgstr "पृष्ठभूमि"
 
 msgid "Color"
 msgstr "रंग"
 
 msgid "Opacity"
-msgstr ""
+msgstr "अपारदर्शिता"
 
 msgid "Appearance"
-msgstr ""
+msgstr "दिखावट"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "कोनों की त्रिज्या"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "निष्क्रिय होने पर भी कैनवास की सीमा दिखाएँ"
 
 msgid "Insert Table"
 msgstr "टेबल डालें"
 
 msgid "Table Size"
-msgstr ""
+msgstr "तालिका का आकार"
 
 msgid "Rows"
 msgstr "पंक्तियों"
@@ -530,13 +530,13 @@ msgid "Columns"
 msgstr "कॉलम "
 
 msgid "Column Properties"
-msgstr ""
+msgstr "स्तंभ के गुण"
 
 msgid "Min Width"
-msgstr ""
+msgstr "न्यूनतम चौड़ाई"
 
 msgid "Min Height"
-msgstr ""
+msgstr "न्यूनतम ऊँचाई"
 
 msgid "Import from CSV File"
 msgstr "CSV फ़ाइल से आयात करें"
@@ -545,7 +545,7 @@ msgid "Edit Table Properties"
 msgstr "टेबल में गुण संपादित करें"
 
 msgid "None"
-msgstr ""
+msgstr "कोई नहीं"
 
 msgid "Apply to:"
 msgstr "लागू करें:"
@@ -587,19 +587,19 @@ msgid "Bottom"
 msgstr "नीचे"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "पाठ संरेखण"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "क्षैतिज:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "लंबवत:"
 
 msgid "Wrap text"
 msgstr "पाठ लपेटें"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "पाठ लपेटना"
 
 msgid "Border"
 msgstr "किनारा"
@@ -622,7 +622,7 @@ msgstr "रीसेट"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित कम से कम एक क्षेत्र बंद होने के कारण छोड़ दिया गया।\nउसकी सामग्री शामिल करने के लिए उसे खोलें और फिर से खोजें।"
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -635,7 +635,7 @@ msgstr ""
 "खोजें -> खोज से सभी बहिष्करण साफ़ करें"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "कम से कम एक नोड केवल पढ़ने योग्य होने के कारण नहीं बदला गया।"
 
 msgid "Node Name"
 msgstr "नोड का नाम"
@@ -647,10 +647,10 @@ msgid "Line Content"
 msgstr "लाइन कंटैट"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "छवियों में पाठ"
 
 msgid "Canvas"
-msgstr ""
+msgstr "कैनवास"
 
 msgid "Replace in Multiple Nodes"
 msgstr "एकाधिक नोड्स में बदलें"
@@ -737,7 +737,7 @@ msgid "Node Name and Tags"
 msgstr "नोड नाम और टैग"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "चित्रकारी के कैनवास"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "केवल चयनित नोड और सबनोड्स"
@@ -749,7 +749,7 @@ msgid "Replace in Link Targets"
 msgstr "लिंक लक्ष्यों में बदलें"
 
 msgid "Replace options"
-msgstr ""
+msgstr "बदलने के विकल्प"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -803,30 +803,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "क्या आप किये गए बदलाव को सुरक्षित करना चाहते है?"
 
 msgid "Discard"
-msgstr ""
+msgstr "त्यागें"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "'%s' का पासवर्ड दर्ज करें"
 
 msgid "Show Password"
-msgstr ""
+msgstr "पासवर्ड दिखाएँ"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "'%s' को पासवर्ड से सुरक्षित करें"
 
 msgid "Password"
 msgstr "पासवर्ड"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "पासवर्ड दोहराएँ"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "यह नोड और इसके सभी सबनोड दस्तावेज़ में एन्क्रिप्ट किए जाएँगे।"
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "यह पासवर्ड खो जाने पर सामग्री वापस नहीं मिल सकती।"
 
 msgid "The Password Fields Must be Filled."
 msgstr "पासवर्ड फ़ील्ड भरना होगा।"
@@ -835,31 +835,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "दो सम्मिलित पासवर्ड मेल नहीं खाते।"
 
 msgid "Search"
-msgstr ""
+msgstr "खोजें"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "इमोजी डालें"
 
 msgid "Add"
 msgstr "जोड़ें"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "पैलेट से उपयोगकर्ता का रंग हटाएँ"
 
 msgid "Remove"
 msgstr "हटाएं"
 
 msgid "Select"
-msgstr ""
+msgstr "चुनें"
 
 msgid ": "
 msgstr ":"
 
 msgid "Created"
-msgstr ""
+msgstr "बनाया गया"
 
 msgid "Modified"
-msgstr ""
+msgstr "बदला गया"
 
 msgid "Select File"
 msgstr "फ़ाइल का चयन करें"
@@ -905,19 +905,19 @@ msgid "Quick Node Selection"
 msgstr "त्वरित नोड चयन"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "टैग देखें"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "टैग खोजें"
 
 msgid "Tag"
-msgstr ""
+msgstr "टैग"
 
 msgid "Nodes"
 msgstr "नोड"
 
 msgid "Node"
-msgstr ""
+msgstr "नोड"
 
 msgid "Path"
 msgstr "पथ"
@@ -932,7 +932,7 @@ msgid "Underline"
 msgstr "रेखांकित"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "काटा हुआ"
 
 msgid "Use Selected Color"
 msgstr "चयनित रंग का प्रयोग करें"
@@ -959,7 +959,7 @@ msgid "Exclude from Searches"
 msgstr "खोजों से बाहर करें"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "AI एजेंटों से छिपाएँ"
 
 msgid "Read Only"
 msgstr "केवल पढ़ने के लिए"
@@ -968,29 +968,29 @@ msgid "Wrap Lines"
 msgstr "पंक्तियाँ लपेटें"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित (खुला)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित (बंद)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "सुरक्षित क्षेत्र '%s' के अंदर"
 
 msgid "Unique Id"
 msgstr "अद्वितीय आईडी"
 
 msgid "Total Size"
-msgstr ""
+msgstr "कुल आकार"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "छवियाँ"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "OCR से पढ़ी गई"
 
 msgid "Involved Nodes"
 msgstr "शामिल नोड्स"
@@ -1023,7 +1023,7 @@ msgid "Tree Summary Information"
 msgstr "ट्री के बारे मैं सारांश जानकारी"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "नोड की संख्या"
 
 msgid "Number of Images"
 msgstr "छवियों की संख्या"
@@ -1041,154 +1041,154 @@ msgid "Number of Anchors"
 msgstr "एंकरों की संख्या"
 
 msgid "Pencil"
-msgstr ""
+msgstr "पेंसिल"
 
 msgid "Polyline"
-msgstr ""
+msgstr "टूटी रेखा"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "बेज़ियर वक्र"
 
 msgid "Shape"
-msgstr ""
+msgstr "आकृति"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "आयत"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "आकृति (आयत)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "गोल कोनों वाला आयत"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "आकृति (गोल कोनों वाला आयत)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "दीर्घवृत्त"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "आकृति (दीर्घवृत्त)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "त्रिभुज"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "आकृति (त्रिभुज)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "समचतुर्भुज"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "आकृति (समचतुर्भुज)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "तीर"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "आकृति (तीर)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "दोहरा तीर"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "आकृति (दोहरा तीर)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "घुमाएँ"
 
 msgid "Scale"
 msgstr "स्केल"
 
 msgid "Line Width"
-msgstr ""
+msgstr "रेखा की मोटाई"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "तीर के सिरे"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "अंत (भरा हुआ)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "अंत (खुला)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "शुरुआत (भरा हुआ)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "शुरुआत (खुला)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "दोनों (भरा हुआ)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "दोनों (खुला)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "रेखा की शैली"
 
 msgid "Solid"
-msgstr ""
+msgstr "ठोस"
 
 msgid "Dashed"
-msgstr ""
+msgstr "डैश वाली"
 
 msgid "Dotted"
-msgstr ""
+msgstr "बिंदुओं वाली"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "डैश और बिंदु"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "रेखा का रंग"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "भराव का रंग"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "आकृतियाँ भरें"
 
 msgid "Fill"
 msgstr "भराव"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "चित्रकारी का कैनवास हटाएँ"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "क्या आप वाकई यह कैनवास हटाना चाहते हैं?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "रेखाएँ काटें"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "रेखाएँ कॉपी करें"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "रेखाएँ पेस्ट करें"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "रेखाएँ हटाएँ"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "कैनवास के गुण..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "कैनवास काटें"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "कैनवास कॉपी करें"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "कैनवास पेस्ट करें"
 
 msgid "Index"
 msgstr "अनुक्रमणिका/सूची"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "विषय-सूची"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "प्रिंटर काम नहीं कर रहा"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "चेतावनी: पेज में प्रवेश करने के लिए एक या अधिक छवियों को छोटा किया गया!"
@@ -1231,16 +1231,16 @@ msgid "Markdown Document"
 msgstr "Markdown डाक्यूमेंट"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "पूर्ववत करने को कुछ नहीं है"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "फिर से करने को कुछ नहीं है"
 
 msgid "Remove from list"
 msgstr "सूची से निकालें"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "हाल का कोई दस्तावेज़ नहीं"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1258,16 +1258,16 @@ msgstr "स्रोत ट्री नोड अब उपलब्ध नह�
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "'%s' के लिए वर्तनी शब्दकोश नहीं है। पसंद में कोई दूसरा चुनें।"
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "कोई सुझाव नहीं"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "शब्दकोश में जोड़ें"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "अनदेखा करें"
 
 msgid "Show Menubar:"
 msgstr "मेनूबार दिखाएं:"
@@ -1276,7 +1276,7 @@ msgstr "मेनूबार दिखाएं:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "दस्तावेज़ पढ़ने में त्रुटि:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "क्या आप अंतिम बैकअप खोलना चाहते हैं?"
@@ -1292,14 +1292,14 @@ msgstr "'%s' नाम का कोई नोड नहीं मिला।"
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "दूसरे नोड का पृष्ठ दिखाने वाले नोड: %s। Morello ने इनमें से हर एक को अपनी प्रति दी है, और सहेजने पर फ़ाइल में ये प्रतियाँ बनी रहती हैं।"
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "आप पुराने प्रारूप (%s) का दस्तावेज़ खोल रहे हैं।\nइस संस्करण की सभी सुविधाओं के लिए \"इस रूप सहेजें\" से इसे %s फ़ाइल के रूप में सहेजें।"
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "अस्थायी फ़ाइलें बाहरी अनुप्रयोगों के साथ बनाई और खोली गईं।"
@@ -1319,7 +1319,7 @@ msgstr "दस्तावेज़ को CT* फ़ाइल में बा�
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "'%s' में ले जाएँ"
 
 msgid "_File"
 msgstr "फ़ाइल"
@@ -1355,7 +1355,7 @@ msgid "Node _Move"
 msgstr "नोड _मूव"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "पासवर्ड सुरक्षा"
 
 msgid "Nod_es Sort"
 msgstr "नोड्स _क्रमबद्ध"
@@ -1403,7 +1403,7 @@ msgid "Ro_w"
 msgstr "पं_क्ति"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "स्तंभ"
 
 msgid "_Row"
 msgstr "_पंक्ति"
@@ -1538,16 +1538,16 @@ msgid "Insert an Anchor"
 msgstr "एक एंकर डालें"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "चित्रकारी का नया कैनवास"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "चित्रकारी का नया कैनवास बनाएँ"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "कैनवास संपादन मोड"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "कैनवास संपादन मोड चालू/बंद करें"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "T_OC और शीर्षक संकुचन बटन डालें..."
@@ -1568,13 +1568,13 @@ msgid "Insert a Special Character"
 msgstr "विशेष कैरेक्टर को ऐड करे"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "इमोजी डालें..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "क्षैतिज रेखा डालें"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "क्षैतिज रेखा डालें"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "चयन/शब्द का निचला मामला"
@@ -1595,16 +1595,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "चयन/अंतर्निहित शब्द के मामले को टॉगल करें"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "काटें"
 
 msgid "Cut"
 msgstr "काटें"
 
 msgid "_Copy"
-msgstr ""
+msgstr "कॉपी करें"
 
 msgid "_Paste"
-msgstr ""
+msgstr "पेस्ट करें"
 
 msgid "Paste"
 msgstr "पेस्ट करें"
@@ -1787,22 +1787,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "आरोही सभी पंक्तियों को क्रमबद्ध करें"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "कक्ष बाएँ संरेखित करें"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "वर्तमान कक्ष की सामग्री बाएँ संरेखित करें"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "कक्ष क्षैतिज रूप से बीच में करें"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "वर्तमान कक्ष की सामग्री क्षैतिज रूप से बीच में करें"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "कक्ष दाएँ संरेखित करें"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "वर्तमान कक्ष की सामग्री दाएँ संरेखित करें"
 
 msgid "_Edit Table Properties..."
 msgstr "_टेबल गुण संपादित करें..."
@@ -1838,10 +1838,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "चयनित टेक्स्ट से फ़ॉर्मेटिंग हटाएं"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "कोड के रूप में उभारें..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "चुने हुए पाठ को कोड के रूप में रंगें"
 
 msgid "Text _Color Foreground"
 msgstr "टेक्स्ट _रंग अग्रभूमि"
@@ -2018,22 +2018,22 @@ msgid "_Command Palette..."
 msgstr "_कमांड पैलेट..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "AI एजेंटों की पहुँच स्वीकार/अस्वीकार करें"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "खुले दस्तावेज़ तक AI एजेंटों (MCP) की पहुँच स्वीकार या अस्वीकार करें"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "सभी छवियों का OCR"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "OCR पाठ के बिना सभी छवियाँ OCR से पढ़ें"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "सभी छवियों का OCR दोबारा करें"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "सभी छवियाँ OCR से फिर पढ़ें"
 
 msgid "Tree"
 msgstr "ट्री"
@@ -2113,28 +2113,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "चयनित नोड की रीड ओनली प्रॉपर्टी को टॉगल करें"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "उपवृक्ष को पासवर्ड से सुरक्षित करें..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "चुने हुए नोड और उसके सबनोड को पासवर्ड से एन्क्रिप्ट करें"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "उपवृक्ष का पासवर्ड बदलें..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "चुने हुए सुरक्षित क्षेत्र का पासवर्ड बदलें"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "पासवर्ड सुरक्षा हटाएँ..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "चुने हुए क्षेत्र से पासवर्ड सुरक्षा हटाएँ"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "सुरक्षित क्षेत्र बंद करें"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "खुले हुए सभी सुरक्षित क्षेत्र अभी बंद करें"
 
 msgid "Cop_y Link to Node"
 msgstr "नोड का लिंक _कॉपी करें"
@@ -2143,10 +2143,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "क्लिपबोर्ड पर चयनित नोड का लिंक कॉपी करें"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "टैग देखें..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "टैग और उन टैग वाले नोड देखें"
 
 msgid "E_xpand All Nodes"
 msgstr "सभी नोड्स का विस्तार करें"
@@ -2293,10 +2293,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "ट्री दिखाएँ/छुपाएँ टॉगल करें"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "समयरेखा दिखाएँ/छिपाएँ"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "समयरेखा का पैनल दिखाएँ या छिपाएँ"
 
 msgid "Show/Hide _Menubar"
 msgstr "दिखाएँ/छुपाएँ _मेनूबार"
@@ -2436,7 +2436,7 @@ msgid "_Export To Morello"
 msgstr "_चेरीट्री में निर्यात करें"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Morello फ़ाइल में निर्यात करें"
 
 msgid "Help"
 msgstr "मदद"
@@ -2574,7 +2574,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "चयनित Image को PNG फ़ाइल के रूप में सहेजें"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "छवि के गुण..."
 
 msgid "C_ut Image"
 msgstr "कट  image"
@@ -2607,10 +2607,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "छवि से संबद्ध लिंक को खारिज करें"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "इस छवि का OCR"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "इस छवि का पाठ OCR से पढ़ें"
 
 msgid "Edit the Underlying Link"
 msgstr "अंतर्निहित लिंक संपादित करें"
@@ -2652,7 +2652,7 @@ msgid "Menu Bar"
 msgstr "मेनू पट्टी"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "संदर्भ मेनू"
 
 msgid "Keyboard Shortcuts"
 msgstr "कीबोर्ड शॉर्टकट "
@@ -2676,7 +2676,7 @@ msgid "Spell Check Language"
 msgstr "वर्तनी जाँच भाषा"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "इस कंप्यूटर पर कोई शब्दकोश स्थापित नहीं है।"
 
 msgid "Reset to Default"
 msgstr "वितथ पर ले जाएं"
@@ -2685,10 +2685,10 @@ msgid "Timestamp Format"
 msgstr "टाइमस्टैम्प प्रारूप"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "एम्बेड की गई फ़ाइलों के आकार की सीमा"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "फ़ाइलों और फ़ोल्डरों के लिए सापेक्ष पथ का प्रयोग करें"
@@ -2697,7 +2697,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "नए नोड में पंक्तियाँ लपेटें"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "पाठ संपादक"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "स्मार्ट कोट्स ऑटो रिप्लेसमेंट सक्षम करें"
@@ -2721,7 +2721,7 @@ msgid "No Icon"
 msgstr "कोई चिह्न नहीं"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "फ़ॉन्ट चुनें"
 
 msgid "Fonts"
 msgstr "फोंट्स"
@@ -2742,10 +2742,10 @@ msgid "Minutes"
 msgstr "मिनट"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "पासवर्ड से सुरक्षित क्षेत्र इसके बाद बंद करें"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "मिनट निष्क्रियता"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "सेव करने से पहले एक बैकअप कॉपी बनाएं"
@@ -2760,14 +2760,14 @@ msgid "Reload Document From Last Session"
 msgstr "पिछले सत्र से दस्तावेज़ पुनः लोड करें"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "AI एजेंटों के हटाने से पहले पूछें"
 
 msgid "Enable Debug Log"
 msgstr "डीबग लॉग सक्षम करें"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "लॉग %s में लिखा जाता है"
 
 msgid "Language"
 msgstr "भाषा"
@@ -2878,55 +2878,55 @@ msgid "System Default"
 msgstr "सिस्टम डिफ़ॉल्ट"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "समयरेखा चालू करें"
 
 msgid "Retention"
-msgstr ""
+msgstr "संभाल"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "संभाल (उपयोग के दिन)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "प्रविष्टियाँ उतने दिन रखी जाती हैं जितने दिन Morello वास्तव में उपयोग होता है, कैलेंडर के दिन नहीं। 0 = असीमित।"
 
 msgid "Replay"
-msgstr ""
+msgstr "पुनः चलाना"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "पुनः चलाने के चक्र"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "समयरेखा की प्रविष्टि फिर चलाते समय पहले और बाद की स्थिति कितनी बार बदले।"
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "उभारने का रंग"
 
 msgid "Display"
-msgstr ""
+msgstr "प्रदर्शन"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "नोड के आइकन दिखाएँ"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "देखे गए नोड दिखाएँ"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "नोड खोलने पर वह समयरेखा में जुड़ जाता है, ताकि समयरेखा बदले गए नोड के साथ देखे गए नोड भी दिखाए।"
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "समयरेखा साफ़ करें"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "क्या आप वाकई समयरेखा साफ़ करना चाहते हैं?"
 
 msgid "Actions"
-msgstr ""
+msgstr "क्रियाएँ"
 
 msgid "Scalable Tags"
 msgstr "स्केलेबल टैग"
@@ -2956,7 +2956,7 @@ msgid "Selection Foreground"
 msgstr "चयन अग्रभूमि"
 
 msgid "Page"
-msgstr ""
+msgstr "पृष्ठ"
 
 msgid "Icon Theme"
 msgstr "आइकन थीम"
@@ -2977,7 +2977,7 @@ msgid "No Keyboard Shortcut"
 msgstr "कोई की बोर्ड शॉर्टकट नहीं"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "कुंजियाँ दबाएँ"
 
 msgid "Change Selected"
 msgstr "चयनित बदलें"
@@ -2997,22 +2997,22 @@ msgid "Style of the Text"
 msgstr "पाठ की शैली"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "नया उपमेनू..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "ऊपर के मेनू में ले जाएँ..."
 
 msgid "Select Element to Add"
 msgstr "जोड़ने के लिए तत्व का चयन करें"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "उपमेनू का नाम"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "लक्ष्य मूल नोड चुनें"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "नोड के नाम में अल्पविराम या धनु कोष्ठक नहीं हो सकते।"
 
 msgid "Tab:"
 msgstr "टैब:"
@@ -3021,22 +3021,22 @@ msgid "Remove Selected"
 msgstr "चुना हुआ हटाओ"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "मेनू ऊपर ले जाएँ"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "मेनू नीचे ले जाएँ"
 
 msgid "Menu:"
-msgstr ""
+msgstr "मेनू:"
 
 msgid "Link"
 msgstr "लिंक"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "तालिका कक्ष"
 
 msgid "Image"
-msgstr ""
+msgstr "छवि"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3045,40 +3045,40 @@ msgid "Anchor"
 msgstr "एंकर"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "एम्बेड की गई फ़ाइल"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "संदर्भ मेनू:"
 
 msgid "Protected"
-msgstr ""
+msgstr "सुरक्षित"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "अमान्य नोड।"
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "क्षेत्र की सामग्री पढ़ी नहीं जा सकी।"
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "क्षेत्र की सामग्री एन्क्रिप्ट नहीं हो सकी।"
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "एन्क्रिप्शन कुंजी नहीं बन सकी।"
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "क्षेत्र खुला नहीं है।"
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "गलत पासवर्ड"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "क्षेत्र की सामग्री बहाल नहीं हो सकी।"
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "कैनवास संपादन मोड"
 
 msgid "Stop"
-msgstr ""
+msgstr "रोकें"
 
 msgid "Word Count"
 msgstr "शब्द गणना"
@@ -3098,20 +3098,20 @@ msgstr "ज़ूम"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "इसे cherrytree-docmodel में खोलें, फ़ाइल > इस रूप सहेजें चुनें और SQLite, असुरक्षित (.ctbx) के रूप में सहेजें।"
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello ऐसे दस्तावेज़ नहीं खोलता जो फ़ाइलों वाला फ़ोल्डर हों।"
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello एन्क्रिप्ट किए गए दस्तावेज़ नहीं खोलता। इसमें पासवर्ड से सुरक्षित क्षेत्र हैं।"
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello XML दस्तावेज़ नहीं खोलता।"
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "यह Morello का दस्तावेज़ नहीं है।"
 
 msgid "Writing to Disk..."
 msgstr "डिस्क पर लिखा जा रहा है..."
@@ -3142,23 +3142,23 @@ msgid ""
 msgstr "%s पुनः खोलने में विफल - फ़ाइल गुम है। USB ड्राइव या साझा संसाधन को फिर से जोड़ें।"
 
 msgid "Visited"
-msgstr ""
+msgstr "देखा गया"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 क्रिया"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s क्रियाएँ"
 
 msgid "deleted"
-msgstr ""
+msgstr "हटाया गया"
 
 msgid "Operation"
-msgstr ""
+msgstr "कार्य"
 
 msgid "Time"
-msgstr ""
+msgstr "समय"
 
 msgid "Home"
 msgstr "होम"

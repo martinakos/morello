@@ -33,7 +33,7 @@ msgid "Image Format Not Recognized"
 msgstr "Չհաջողվեց ճանաչել նկարի ձևաչափը։"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Ձևավորված աղյուսակի բջիջում աղյուսակ տեղադրել հնարավոր չէ։"
 
 msgid "CSV File"
 msgstr "CSV նիշք"
@@ -49,7 +49,7 @@ msgid "Insert Anchor"
 msgstr "Դնել խարիսխ"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Աղյուսակի բջիջում հորիզոնական գիծ տեղադրել հնարավոր չէ։"
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -57,7 +57,7 @@ msgstr "Չհաջողվեց առբերել «%s» ճյուղի պարունակո
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Ձևավորված աղյուսակի բջիջում բովանդակություն տեղադրել հնարավոր չէ։"
 
 msgid "Special Characters"
 msgstr "Հատուկ գրանշաններ"
@@ -67,13 +67,13 @@ msgid "Write to %s Failed"
 msgstr "%s նիշքին գրանցումը չհաջողվեց"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Գաղտնաբառով պաշտպանված որոշ տիրույթներ կողպված են։"
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Դրանց պարունակությունը չի արտահանվի՝"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Այնուամենայնիվ շարունակե՞լ։"
 
 msgid "PDF File"
 msgstr "PDF նիշք"
@@ -89,11 +89,11 @@ msgstr "Ընտրանքների նիշք"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Սխալ '%s' նիշքը կարդալիս"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Հնարավոր չէ գրել '%s' նիշքը"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -104,7 +104,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s'-ը պանակ է"
 
 #, c-format
 msgid ""
@@ -115,33 +115,33 @@ msgstr ""
 "<b>Փոխարինե՞լ այն։</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "ԱԲ գործակալների մուտքն արգելված է"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "ԱԲ գործակալների մուտքը թույլատրված է"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "ԱԲ գործակալներն այժմ կարող են կարդալ և փոփոխել բաց փաստաթուղթը։"
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Գործակալ միացնելու համար մեկ անգամ արեք սա՝"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, տերմինալում՝"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, տերմինալում՝"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, ~/.gemini/settings.json նիշքում, \"mcpServers\" բաժնում՝"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, ~/.copilot/mcp-config.json նիշքում, \"mcpServers\" բաժնում՝"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Գործակալը ջնջելուց առաջ հարցնում է ձեզ, և գործակալի կատարած ամեն փոփոխություն կարելի է հետարկել։"
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Որոնում չի կատարվել այս գործաժամի ընթացքում։"
@@ -172,7 +172,7 @@ msgid "Pick a Background Color"
 msgstr "Ընտրել խորքի գույն"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Գունավորել որպես կոդ"
 
 msgid "Checking for Newer Version..."
 msgstr "Ստուգվում են թարմացումները..."
@@ -202,10 +202,10 @@ msgstr "Ընտրված ճյուղը"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Հնարավոր չեղավ ներմուծել '%s' նիշքը։"
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Դրանում այս տեսակի ոչինչ չկա։"
 
 msgid "PNG Image"
 msgstr "PNG նկար"
@@ -236,7 +236,7 @@ msgstr "Վերանվանել"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Պատկերների տեքստը կարդալու նիշքերը %s-ում չեն"
 
 msgid "No Table is Selected."
 msgstr "Որևէ աղյուսակ չի ընտրված"
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Ճյուղի հատկություններ"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Գաղտնաբառով պաշտպանված այս տիրույթը կողպված է։"
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Նախ ապակողպեք այն, որպեսզի տեսնեք, թե ինչ է ջնջվելու։"
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Ճյուղն ունի <b>ենթաճյուղեր, որոնք նույնպես կջնջվեն</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Գաղտնաբառով պաշտպանված տիրույթը չի կարող պարունակել մեկ ուրիշը։"
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Տեղափոխե՞լ գաղտնաբառով պաշտպանված տիրույթից դուրս։"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Այս ճյուղը և իր ենթաճյուղերն այլևս գաղտնագրված չեն լինի։"
 
 msgid "Select the New Parent"
 msgstr "Ընտրել նոր ծնողին"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "'%s' ճյուղը չի գտնվել"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Նոր ծնողը չի կարող լինել հենց տեղափոխման ենթակա ճյուղը"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s ճյուղերի հատկություններ փոխվել են"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Այս ճյուղն արդեն պաշտպանված է գաղտնաբառով։"
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Այս ճյուղն արդեն գաղտնաբառով պաշտպանված տիրույթում է։"
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Այս ճյուղը պաշտպանված չէ գաղտնաբառով։"
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Հեռացնե՞լ գաղտնաբառով պաշտպանությունը։"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Այս փաստաթղթում գաղտնաբառով պաշտպանված տիրույթներ չկան։"
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Գործիքագոտու պատկերակներն արդեն իսկ առավելագույն չափն ունեն։"
@@ -315,10 +315,10 @@ msgstr "Գործիքագոտու պատկերակներն արդեն իսկ նվ
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "ԱԲ գործակալներին թույլատրված է ջնջել մինչև %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Ցուցադրել այս օգնությունը"
 
 msgid "Print Morello version"
 msgstr "Տպել Morello-ի տարբերակը"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Աշխատեցնել երկրորդական գործաժամում՝ հիմնականից անկախ"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Միացնել ԱԲ գործակալ աշխատող Morello-ին"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Բացվող փաստաթղթերը"
 
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Աստիճանակարգված նշումների ծրագիր"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Հիմնված է %1-ի վրա, որը %2-ի ճյուղավորումն է"
 
 msgid "About"
-msgstr ""
+msgstr "Ծրագրի մասին"
 
 msgid "Authors"
-msgstr ""
+msgstr "Հեղինակներ"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Գրաֆիկա"
 
 msgid "License"
-msgstr ""
+msgstr "Արտոնագիր"
 
 msgid "Info"
 msgstr "Տեղեկանք"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Պատճենել"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "ԱԲ գործակալ"
 
 msgid "Deny"
-msgstr ""
+msgstr "Մերժել"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Թույլատրել ջնջումները 10 րոպե"
 
 msgid "Allow"
-msgstr ""
+msgstr "Թույլատրել"
 
 msgid "Pick a Color"
 msgstr "Ընտրել գույն"
@@ -427,10 +427,10 @@ msgid "Flip Vertically"
 msgstr "Ուղղահայաց շրջում"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Պիքսելներ"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Տոկոս"
 
 msgid "Lock aspect ratio"
 msgstr "Պահպանել համամասնությունը"
@@ -460,7 +460,7 @@ msgid "Not scanned"
 msgstr "Սկանավորված չէ"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Կրկնել OCR-ը"
 
 msgid "Latex Text"
 msgstr "Latex տեքստ"
@@ -481,49 +481,49 @@ msgid "Image Size dpi"
 msgstr "Նկարի չափը dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Տեղադրել տեքստ"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Խմբագրել տեքստը"
 
 msgid "Text"
 msgstr "Տեքստ"
 
 msgid "Font"
-msgstr ""
+msgstr "Տառատեսակ"
 
 msgid "Size"
 msgstr "Չափ"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Կտավի հատկություններ"
 
 msgid "Name"
 msgstr "Անուն"
 
 msgid "Background"
-msgstr ""
+msgstr "Ֆոն"
 
 msgid "Color"
 msgstr "Գույն"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Անթափանցություն"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Տեսք"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Անկյունների շառավիղ"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Ցուցադրել կտավի եզրագիծը, երբ այն ակտիվ չէ"
 
 msgid "Insert Table"
 msgstr "Դնել աղյուսակ"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Աղյուսակի չափը"
 
 msgid "Rows"
 msgstr "Տողեր"
@@ -532,13 +532,13 @@ msgid "Columns"
 msgstr "Սյունակներ"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Սյունակի հատկություններ"
 
 msgid "Min Width"
 msgstr "Նվազագույն լայնք"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Նվազագույն բարձրություն"
 
 msgid "Import from CSV File"
 msgstr "Ներմուծել CSV նիշքից"
@@ -547,7 +547,7 @@ msgid "Edit Table Properties"
 msgstr "Խմբագրել աղյուսակի հատկությունները"
 
 msgid "None"
-msgstr ""
+msgstr "Չկա"
 
 msgid "Apply to:"
 msgstr "Կիրառել՝"
@@ -589,19 +589,19 @@ msgid "Bottom"
 msgstr "Ներքև"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Տեքստի հավասարեցում"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Հորիզոնական՝"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Ուղղահայաց՝"
 
 msgid "Wrap text"
 msgstr "Տողադարձել տեքստը"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Տեքստի տողադարձ"
 
 msgid "Border"
 msgstr "Եզրագիծ"
@@ -624,7 +624,7 @@ msgstr "Վերականգնել"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Գաղտնաբառով պաշտպանված առնվազն մեկ տիրույթ բաց է թողնվել, քանի որ կողպված է։\nԱպակողպեք այն և նորից որոնեք՝ դրա պարունակությունը ներառելու համար։"
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -638,7 +638,7 @@ msgstr ""
 "Որոնում -> Վերացնել բոլոր բացառությունները որոնումից"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Առնվազն մեկ ճյուղ չի փոփոխվել, քանի որ այն միայն ընթերցման համար է։"
 
 msgid "Node Name"
 msgstr "Ճյուղի անուն"
@@ -650,10 +650,10 @@ msgid "Line Content"
 msgstr "Տողի պարունակություն"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Տեքստը պատկերներում"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Կտավ"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Փոխարինել շատ ճյուղերում"
@@ -740,7 +740,7 @@ msgid "Node Name and Tags"
 msgstr "Ճյուղի անուն ու պիտակներ"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Նկարչական կտավներ"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Միայն ընտրված ճյուղն ու ենթաճյուղերը"
@@ -752,7 +752,7 @@ msgid "Replace in Link Targets"
 msgstr "Փոխարինել հղումների թիրախներում"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Փոխարինման ընտրանքներ"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -806,30 +806,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Կամենո՞ւմ եք պահպանել փոփոխությունները"
 
 msgid "Discard"
-msgstr ""
+msgstr "Հրաժարվել"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Մուտքագրեք '%s'-ի գաղտնաբառը"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Ցուցադրել գաղտնաբառը"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Պաշտպանել '%s'-ը գաղտնաբառով"
 
 msgid "Password"
 msgstr "Գաղտնաբառ"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Կրկնեք գաղտնաբառը"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Այս ճյուղը և իր բոլոր ենթաճյուղերը փաստաթղթում կգաղտնագրվեն։"
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Եթե կորցնեք այս գաղտնաբառը, պարունակությունը վերականգնել հնարավոր չի լինի։"
 
 msgid "The Password Fields Must be Filled."
 msgstr "Գաղտնաբառի դաշտերը պիտի լրացվեն։"
@@ -838,31 +838,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "Մուտքագրված երկու գաղտնաբառերը չեն համընկնում։"
 
 msgid "Search"
-msgstr ""
+msgstr "Որոնել"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Տեղադրել էմոջի"
 
 msgid "Add"
 msgstr "Ավելացնել"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Հեռացնել օգտատիրոջ գույնը ներկապնակից"
 
 msgid "Remove"
 msgstr "Հեռացնել"
 
 msgid "Select"
-msgstr ""
+msgstr "Ընտրել"
 
 msgid ": "
 msgstr "՝ "
 
 msgid "Created"
-msgstr ""
+msgstr "Ստեղծված է"
 
 msgid "Modified"
-msgstr ""
+msgstr "Փոփոխված է"
 
 msgid "Select File"
 msgstr "Ընտրել նիշք"
@@ -908,19 +908,19 @@ msgid "Quick Node Selection"
 msgstr "Ճյուղի արագ ընտրում"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Դիտել պիտակները"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Որոնել պիտակ"
 
 msgid "Tag"
-msgstr ""
+msgstr "Պիտակ"
 
 msgid "Nodes"
 msgstr "Հանգույցներ"
 
 msgid "Node"
-msgstr ""
+msgstr "Ճյուղ"
 
 msgid "Path"
 msgstr "Ուղի"
@@ -935,7 +935,7 @@ msgid "Underline"
 msgstr "Ընդգծված"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Վրագծված"
 
 msgid "Use Selected Color"
 msgstr "Ընտրել գույն"
@@ -962,7 +962,7 @@ msgid "Exclude from Searches"
 msgstr "Որոնումից հանել՝"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Թաքցնել ԱԲ գործակալներից"
 
 msgid "Read Only"
 msgstr "Միայն ընթերցման համար"
@@ -971,29 +971,29 @@ msgid "Wrap Lines"
 msgstr "Տողադարձել տողերը"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Պաշտպանված է գաղտնաբառով (ապակողպված)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Պաշտպանված է գաղտնաբառով (կողպված)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "'%s' պաշտպանված տիրույթում"
 
 msgid "Unique Id"
 msgstr "Հատուկ Id"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Ընդհանուր չափը"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Պատկերներ"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Կարդացված է OCR-ով"
 
 msgid "Involved Nodes"
 msgstr "Առնչվող ճյուղեր"
@@ -1026,7 +1026,7 @@ msgid "Tree Summary Information"
 msgstr "Ծառի մասին ընդհանուր տեղեկանք"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Ճյուղերի քանակը"
 
 msgid "Number of Images"
 msgstr "Նկարների քանակը"
@@ -1044,154 +1044,154 @@ msgid "Number of Anchors"
 msgstr "Խարիսխների քանակը"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Մատիտ"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Բեկյալ"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Բեզիեի կոր"
 
 msgid "Shape"
-msgstr ""
+msgstr "Պատկեր"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Ուղղանկյուն"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Պատկեր (Ուղղանկյուն)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Կլորացված ուղղանկյուն"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Պատկեր (Կլորացված ուղղանկյուն)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Էլիպս"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Պատկեր (Էլիպս)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Եռանկյուն"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Պատկեր (Եռանկյուն)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Շեղանկյուն"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Պատկեր (Շեղանկյուն)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Սլաք"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Պատկեր (Սլաք)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Կրկնակի սլաք"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Պատկեր (Կրկնակի սլաք)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Պտտել"
 
 msgid "Scale"
 msgstr "Սանդղում"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Գծի հաստությունը"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Սլաքների ծայրեր"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Վերջ (լցված)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Վերջ (բաց)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Սկիզբ (լցված)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Սկիզբ (բաց)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Երկուսն էլ (լցված)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Երկուսն էլ (բաց)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Գծի ոճը"
 
 msgid "Solid"
-msgstr ""
+msgstr "Հոծ"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Գծիկներով"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Կետերով"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Գծիկ և կետ"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Գծի գույնը"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Լցման գույնը"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Լցնել պատկերները"
 
 msgid "Fill"
 msgstr "Լցում"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Ջնջել նկարչական կտավը"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Իսկապե՞ս ուզում եք ջնջել այս նկարչական կտավը։"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Կտրել գծերը"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Պատճենել գծերը"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Փակցնել գծերը"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Ջնջել գծերը"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Կտավի հատկություններ..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Կտրել նկարչական կտավը"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Պատճենել նկարչական կտավը"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Փակցնել նկարչական կտավը"
 
 msgid "Index"
 msgstr "Ցանկ"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Բովանդակություն"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Տպիչը չի աշխատում"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Զգուշացում։ Մեկ կամ մի քանի նկար փոքրացվել է էջում տեղավորվելու համար։"
@@ -1236,16 +1236,16 @@ msgid "Markdown Document"
 msgstr "Markdown փաստաթուղթ"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Հետարկելու գործողություններ չկան"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Կրկնելու գործողություններ չկան"
 
 msgid "Remove from list"
 msgstr "Հեռացնել ցանկից"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Վերջին փաստաթղթեր չկան"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1264,16 +1264,16 @@ msgstr "Աղբյուր ճյուղն այլևս հասանելի չէ։"
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "'%s'-ի համար ուղղագրական բառարան չկա։ Ընտրանքներում ընտրեք մեկ ուրիշը։"
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Առաջարկներ չկան"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Ավելացնել բառարանում"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "Ա_նտեսել"
 
 msgid "Show Menubar:"
 msgstr "Ցուցադրել ընտրացանկի գոտին"
@@ -1282,7 +1282,7 @@ msgstr "Ցուցադրել ընտրացանկի գոտին"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Սխալ փաստաթուղթը կարդալիս՝\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Բացե՞լ վերջին պահուստը։"
@@ -1298,14 +1298,14 @@ msgstr "«%s» անունով ճյուղ չգտնվեց։"
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Ճյուղեր, որոնք ցուցադրում էին մեկ այլ ճյուղի էջը՝ %s։ Morello-ն դրանցից յուրաքանչյուրին տվել է սեփական պատճենը, և պահպանելիս նիշքը դրանք պահում է։"
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Դուք բացում եք հին ձևաչափի փաստաթուղթ (%s)։\n«Պահպանել որպես» հրամանով պահպանեք այն որպես %s նիշք, որպեսզի աշխատեն այս տարբերակի բոլոր հնարավորությունները։"
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Արտաքին ծրագրերով ստեղծվել ու բացվել են ժամանակավոր նիշքեր։"
@@ -1325,7 +1325,7 @@ msgstr "Փաստաթուղթը բեռնվել է արտաքին թարմացու
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Տեղափոխել '%s'"
 
 msgid "_File"
 msgstr "_Նիշք"
@@ -1361,7 +1361,7 @@ msgid "Node _Move"
 msgstr "Ճյուղի տեղափոխում"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Գաղտնաբառով պաշտպանություն"
 
 msgid "Nod_es Sort"
 msgstr "Ճյուղերի _դասավորում"
@@ -1409,7 +1409,7 @@ msgid "Ro_w"
 msgstr "_Շարք"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Սյունակ"
 
 msgid "_Row"
 msgstr "_Տող"
@@ -1544,16 +1544,16 @@ msgid "Insert an Anchor"
 msgstr "Դնել խարիսխ"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "Ն_որ նկարչական կտավ"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Ստեղծել նոր նկարչական կտավ"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "Կտավների խմբագրման _ռեժիմ"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Միացնել/անջատել կտավների խմբագրման ռեժիմը"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Դնել ԲՑ և էջագլուխների ամփոփիչներ..."
@@ -1574,13 +1574,13 @@ msgid "Insert a Special Character"
 msgstr "Դնել հատուկ գրանշան"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Տեղադրել _էմոջի..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Տեղադրել հորիզոնական _գիծ"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Տեղադրել հորիզոնական գիծ"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Ընտրված մասը/բառը՝ _փոքրատառ"
@@ -1601,16 +1601,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Փոխել ընտրված մասի/բառի տառաշարը"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Կտրել"
 
 msgid "Cut"
 msgstr "Կտրել"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Պատճենել"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Փակցնել"
 
 msgid "Paste"
 msgstr "Փակցնել"
@@ -1793,22 +1793,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Բոլոր տողերը դասավորել ըստ աճման կարգի"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Բջիջը հավասարեցնել ձախ"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Ընթացիկ բջիջի պարունակությունը հավասարեցնել ձախ"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "Բջիջը _կենտրոնացնել հորիզոնական"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Ընթացիկ բջիջի պարունակությունը կենտրոնացնել հորիզոնական"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Բջիջը _հավասարեցնել աջ"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Ընթացիկ բջիջի պարունակությունը հավասարեցնել աջ"
 
 msgid "_Edit Table Properties..."
 msgstr "Ա_ղյուսակի հատկությունների խմբագրում..."
@@ -1844,10 +1844,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Վերացնել ընտրված մասի ձևաչափումը"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "_Գունավորել որպես կոդ..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Ընտրված տեքստը գունավորել որպես կոդ"
 
 msgid "Text _Color Foreground"
 msgstr "_Տեքստի գույն"
@@ -2024,22 +2024,22 @@ msgid "_Command Palette..."
 msgstr "_Հրամանապնակ..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Թույլատրել/արգելել ԱԲ գործակալների մուտքը"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Թույլատրել կամ արգելել ԱԲ գործակալների (MCP) մուտքը բաց փաստաթուղթ"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_Բոլոր պատկերների OCR"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "OCR-ով կարդալ OCR տեքստ չունեցող բոլոր պատկերները"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Կրկնել բոլոր պատկերների OCR-ը"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Նորից կարդալ բոլոր պատկերները OCR-ով"
 
 msgid "Tree"
 msgstr "Ծառ"
@@ -2120,28 +2120,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Ընտրված ճյուղը դարձնել միայն ընթերցվող"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Պաշտպանել ենթածառը գաղտնաբառով..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Գաղտնագրել ընտրված ճյուղը և իր ենթաճյուղերը գաղտնաբառով"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Փոխել ենթածառի գաղտնաբառը..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Փոխել ընտրված պաշտպանված տիրույթի գաղտնաբառը"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "_Հեռացնել գաղտնաբառով պաշտպանությունը..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Հեռացնել ընտրված տիրույթի գաղտնաբառով պաշտպանությունը"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Կողպել պաշտպանված տիրույթները"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Հիմա կողպել բոլոր ապակողպված պաշտպանված տիրույթները"
 
 msgid "Cop_y Link to Node"
 msgstr "Պատ_ճենել հղումը ճյուղում"
@@ -2150,10 +2150,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Պատճենել ընտրված ճյուղի հղումը սեղմատախտակում"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "_Դիտել պիտակները..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Դիտել պիտակները և դրանք ունեցող ճյուղերը"
 
 msgid "E_xpand All Nodes"
 msgstr "_Ընդարձակել բոլոր ճյուղերը"
@@ -2300,10 +2300,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Ցուցադրել/թաքցնել ծառը"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "_Ցուցադրել/թաքցնել պատմությունը"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Ցուցադրել կամ թաքցնել պատմության վահանակը"
 
 msgid "Show/Hide _Menubar"
 msgstr "Ցուցադրել/թաքցնել _ընտրացանկի գոտին"
@@ -2441,7 +2441,7 @@ msgid "_Export To Morello"
 msgstr "Արտա_հանել որպես Morello"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Արտահանել Morello նիշք"
 
 msgid "Help"
 msgstr "Օգնություն"
@@ -2579,7 +2579,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Ընտրված նկարը պահպանել ո՟պ PNG նիշք"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Պատկերի հատկություններ..."
 
 msgid "C_ut Image"
 msgstr "Կ_տրել նկարը"
@@ -2612,10 +2612,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Վերացնել նկարին առնչվող հղումը"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_Այս պատկերի OCR"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Կարդալ այս պատկերի տեքստը OCR-ով"
 
 msgid "Edit the Underlying Link"
 msgstr "Խմբագրել հղումը"
@@ -2657,7 +2657,7 @@ msgid "Menu Bar"
 msgstr "Ընտրացանկի տող"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Համատեքստային ցանկեր"
 
 msgid "Keyboard Shortcuts"
 msgstr "Ստեղնային կարճատներ"
@@ -2681,7 +2681,7 @@ msgid "Spell Check Language"
 msgstr "Ուղղագրության ստուգման լեզուն"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Այս համակարգչում ոչ մի բառարան տեղադրված չէ։"
 
 msgid "Reset to Default"
 msgstr "Վերականգնել սկզբնադիր տարբերակը"
@@ -2690,10 +2690,10 @@ msgid "Timestamp Format"
 msgstr "Ամսաթվի կնիքի ձևաչափ"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Ներդրված նիշքերի չափի սահմանը"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Նիշքերի և պանակների համար գործածել հարաբերական ուղիներ"
@@ -2702,7 +2702,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Տողադարձել տողերը նոր ճյուղերում"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Տեքստային խմբագրիչ"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Չակերտների ինքնաշխատ փոփոխում"
@@ -2726,7 +2726,7 @@ msgid "No Icon"
 msgstr "Պատկերակ պետք չէ"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Ընտրել տառատեսակ"
 
 msgid "Fonts"
 msgstr "Տառատեսակներ"
@@ -2747,10 +2747,10 @@ msgid "Minutes"
 msgstr "րոպեն մեկ"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Տիրույթները կողպել"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "րոպե անգործությունից հետո"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Նախքան պահպանումը պահուստային օրինակ ստեղծել"
@@ -2765,14 +2765,14 @@ msgid "Reload Document From Last Session"
 msgstr "Բեռնել փաստաթուղթը վերջին գործաժամից"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Հարցնել, նախքան ԱԲ գործակալները կջնջեն"
 
 msgid "Enable Debug Log"
 msgstr "Վրիպազերծման գրանցում"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Մատյանը գրվում է %s-ում"
 
 msgid "Language"
 msgstr "Ծրագրի լեզուն"
@@ -2883,55 +2883,55 @@ msgid "System Default"
 msgstr "Սկզբնադիր տարբերակ"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Միացնել պատմությունը"
 
 msgid "Retention"
-msgstr ""
+msgstr "Պահպանում"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Պահպանում (օգտագործման օրեր)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Գրառումները պահվում են այնքան օր, որքան Morello-ն իրականում օգտագործվում է, ոչ թե օրացուցային օրեր։ 0 = առանց սահմանափակման։"
 
 msgid "Replay"
-msgstr ""
+msgstr "Վերարտադրում"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Վերարտադրման շրջաններ"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Քանի անգամ փոխարինել առաջ և հետո վիճակները պատմության գրառումը վերարտադրելիս։"
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Ընդգծման գույնը"
 
 msgid "Display"
-msgstr ""
+msgstr "Ցուցադրում"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Ցուցադրել ճյուղերի պատկերակները"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Ցուցադրել այցելած ճյուղերը"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Ճյուղը բացելիս այն ավելանում է պատմությանը, այնպես որ այնտեղ երևում են ոչ միայն փոփոխված, այլև այցելած ճյուղերը։"
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Մաքրել պատմությունը"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Իսկապե՞ս ուզում եք մաքրել պատմությունը։"
 
 msgid "Actions"
-msgstr ""
+msgstr "Գործողություններ"
 
 msgid "Scalable Tags"
 msgstr "Չափափոխվող պիտակներ"
@@ -2961,7 +2961,7 @@ msgid "Selection Foreground"
 msgstr "Ընտրվածքի առջևք"
 
 msgid "Page"
-msgstr ""
+msgstr "Էջ"
 
 msgid "Icon Theme"
 msgstr "Պատկերակների թեմա"
@@ -2982,7 +2982,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Ստեղնային կարճատ պետք չէ"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Սեղմեք ստեղները"
 
 msgid "Change Selected"
 msgstr "Փոխել ընտրվածը"
@@ -3002,22 +3002,22 @@ msgid "Style of the Text"
 msgstr "Տեքստի ոճը"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Նոր ենթացանկ..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Տեղափոխել վերին ցանկ..."
 
 msgid "Select Element to Add"
 msgstr "Ընտրեք ցանկից՝ ավելացնելու համար'"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Ենթացանկի անունը"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Ընտրեք նպատակային ծնող ճյուղը"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Ճյուղի անունը չի կարող ունենալ ստորակետ կամ ձևավոր փակագծեր։"
 
 msgid "Tab:"
 msgstr "Ներդիր՝"
@@ -3026,22 +3026,22 @@ msgid "Remove Selected"
 msgstr "Վերացնել ընտրվածը։"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Ցանկը տեղափոխել վերև"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Ցանկը տեղափոխել ներքև"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Ցանկ՝"
 
 msgid "Link"
 msgstr "Հղում"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Աղյուսակի բջիջ"
 
 msgid "Image"
-msgstr ""
+msgstr "Պատկեր"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3050,40 +3050,40 @@ msgid "Anchor"
 msgstr "Խարիսխ"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Ներդրված նիշք"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Համատեքստային ցանկ՝"
 
 msgid "Protected"
-msgstr ""
+msgstr "Պաշտպանված է"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Անվավեր ճյուղ։"
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Հնարավոր չեղավ կարդալ տիրույթի պարունակությունը։"
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Հնարավոր չեղավ գաղտնագրել տիրույթի պարունակությունը։"
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Հնարավոր չեղավ ստեղծել գաղտնագրման բանալին։"
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Տիրույթն ապակողպված չէ։"
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Սխալ գաղտնաբառ"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Հնարավոր չեղավ վերականգնել տիրույթի պարունակությունը։"
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Կտավների խմբագրման ռեժիմ"
 
 msgid "Stop"
-msgstr ""
+msgstr "Կանգնեցնել"
 
 msgid "Word Count"
 msgstr "Բառերի քանակ"
@@ -3103,20 +3103,20 @@ msgstr "Մասշտաբ"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Բացեք այն cherrytree-docmodel-ում, ընտրեք Նիշք > Պահպանել որպես և պահպանեք որպես SQLite, առանց պաշտպանության (.ctbx)։"
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello-ն չի բացում փաստաթղթեր, որոնք նիշքերով պանակ են։"
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello-ն չի բացում գաղտնագրված փաստաթղթեր։ Այն ունի գաղտնաբառով պաշտպանված տիրույթներ։"
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello-ն չի բացում XML փաստաթղթեր։"
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Սա Morello-ի փաստաթուղթ չէ։"
 
 msgid "Writing to Disk..."
 msgstr "Գրանցվում է սկավառակի վրա..."
@@ -3153,23 +3153,23 @@ msgstr ""
 "համօգտագործվող աղբյուրը։"
 
 msgid "Visited"
-msgstr ""
+msgstr "Այցելված է"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 գործողություն"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s գործողություն"
 
 msgid "deleted"
-msgstr ""
+msgstr "ջնջված է"
 
 msgid "Operation"
-msgstr ""
+msgstr "Գործողություն"
 
 msgid "Time"
-msgstr ""
+msgstr "Ժամանակ"
 
 msgid "Home"
 msgstr "Գլխավոր"

@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "Formato de imagem desconhecido"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Não é possível inserir uma tabela numa célula de tabela enriquecida."
 
 msgid "CSV File"
 msgstr "Ficheiro CSV"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "Inserir âncora"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Não é possível inserir uma linha horizontal numa célula de tabela."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "Falha ao obter o conteúdo do nó '%s'"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Não é possível inserir um índice numa célula de tabela enriquecida."
 
 msgid "Special Characters"
 msgstr "Caracteres especiais"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "Escrever para %s falhou"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Algumas áreas protegidas por palavra-passe estão bloqueadas."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "O seu conteúdo não será incluído na exportação:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Continuar mesmo assim?"
 
 msgid "PDF File"
 msgstr "Ficheiro PDF"
@@ -90,11 +90,11 @@ msgstr "Preferências do ficheiro"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Erro ao analisar o ficheiro '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Não é possível escrever o ficheiro '%s'"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' é uma pasta"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>Pretende substitui-lo?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "Acesso dos agentes de IA negado"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "Acesso dos agentes de IA permitido"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Os agentes de IA já podem ler e alterar o documento aberto."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Para ligar um agente, faça isto uma única vez:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, num terminal:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, num terminal:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, em ~/.gemini/settings.json em \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, em ~/.copilot/mcp-config.json em \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Um agente pergunta-lhe antes de eliminar, e todas as alterações feitas por um agente podem ser anuladas com Desfazer."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Nenhuma procura foi realizada previamente durante esta sessão."
@@ -173,7 +173,7 @@ msgid "Pick a Background Color"
 msgstr "Escolha uma cor do plano de fundo"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Realçar como código"
 
 msgid "Checking for Newer Version..."
 msgstr "A procurar por atualizações..."
@@ -203,10 +203,10 @@ msgstr "O nó selecionado"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Não foi possível importar o ficheiro '%s'."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Não contém nada deste tipo."
 
 msgid "PNG Image"
 msgstr "Imagem PNG"
@@ -237,7 +237,7 @@ msgstr "Renomear"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Os ficheiros para ler o texto das imagens não estão em %s"
 
 msgid "No Table is Selected."
 msgstr "Nenhum texto foi selecionado."
@@ -252,10 +252,10 @@ msgid "Node Properties"
 msgstr "Propriedades do nó"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Esta área protegida por palavra-passe está bloqueada."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Desbloqueie-a primeiro, para poder ver o que seria eliminado."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -265,20 +265,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "O nó <b>possui filhos, eles também serão excluídos!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Uma área protegida por palavra-passe não pode conter outra."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Mover para fora da área protegida por palavra-passe?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Este nó e os seus subnós deixarão de estar cifrados."
 
 msgid "Select the New Parent"
 msgstr "Selecione o novo pai"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Nó '%s' não encontrado"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "O novo pai não pode ser o mesmo nó a ser movido!"
@@ -294,19 +294,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s Propriedades do nó alteradas"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Este nó já está protegido por palavra-passe."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Este nó já está dentro de uma área protegida por palavra-passe."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Este nó não está protegido por palavra-passe."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Remover a proteção por palavra-passe?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Este documento não tem áreas protegidas por palavra-passe."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "O tamanho dos ícones da barra de ferramentas já está no valor máximo."
@@ -316,10 +316,10 @@ msgstr "O tamanho dos ícones da barra de ferramentos já está no valor mínimo
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "Eliminações por agentes de IA permitidas até às %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Mostrar esta ajuda"
 
 msgid "Print Morello version"
 msgstr "Mostrar versão Morello"
@@ -361,31 +361,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Correr numa sessão secundária, independente desta sessão principal"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Ligar um agente de IA ao Morello em execução"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Os documentos a abrir"
 
 msgid "About Morello"
 msgstr "Sobre o Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Uma aplicação hierárquica para tomar notas"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Baseado em %1, uma bifurcação de %2"
 
 msgid "About"
-msgstr ""
+msgstr "Acerca"
 
 msgid "Authors"
-msgstr ""
+msgstr "Autores"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Ilustrações de"
 
 msgid "License"
-msgstr ""
+msgstr "Licença"
 
 msgid "Info"
 msgstr "Informação"
@@ -394,16 +394,16 @@ msgid "Copy"
 msgstr "Copiar"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "Agente de IA"
 
 msgid "Deny"
-msgstr ""
+msgstr "Negar"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Permitir eliminações durante 10 minutos"
 
 msgid "Allow"
-msgstr ""
+msgstr "Permitir"
 
 msgid "Pick a Color"
 msgstr "Escolha uma cor"
@@ -429,10 +429,10 @@ msgid "Flip Vertically"
 msgstr "Virar vertical"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Píxeis"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Percentagem"
 
 msgid "Lock aspect ratio"
 msgstr "Manter proporções"
@@ -462,7 +462,7 @@ msgid "Not scanned"
 msgstr "Não digitalizado"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Repetir OCR"
 
 msgid "Latex Text"
 msgstr "Código Latex"
@@ -483,49 +483,49 @@ msgid "Image Size dpi"
 msgstr "Tamanho Imagem DPI"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Inserir texto"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Editar texto"
 
 msgid "Text"
 msgstr "Texto"
 
 msgid "Font"
-msgstr ""
+msgstr "Tipo de letra"
 
 msgid "Size"
 msgstr "Tamanho"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Propriedades da tela"
 
 msgid "Name"
 msgstr "Nome"
 
 msgid "Background"
-msgstr ""
+msgstr "Fundo"
 
 msgid "Color"
 msgstr "Cor"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Opacidade"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Aspeto"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Raio dos cantos"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Mostrar o contorno da tela quando está inativa"
 
 msgid "Insert Table"
 msgstr "Inserir tabela"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Tamanho da tabela"
 
 msgid "Rows"
 msgstr "Linhas"
@@ -534,13 +534,13 @@ msgid "Columns"
 msgstr "Colunas"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Propriedades da coluna"
 
 msgid "Min Width"
 msgstr "Largura mínima"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Altura mínima"
 
 msgid "Import from CSV File"
 msgstr "Importar de um ficheiro CSV"
@@ -549,7 +549,7 @@ msgid "Edit Table Properties"
 msgstr "Editar propriedades da tabela"
 
 msgid "None"
-msgstr ""
+msgstr "Nenhum"
 
 msgid "Apply to:"
 msgstr "Aplicar a:"
@@ -591,19 +591,19 @@ msgid "Bottom"
 msgstr "Fundo"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Alinhamento do texto"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Horizontal:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Vertical:"
 
 msgid "Wrap text"
 msgstr "Moldar texto"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Moldagem do texto"
 
 msgid "Border"
 msgstr "Contorno"
@@ -626,7 +626,7 @@ msgstr "Reiniciar"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Pelo menos uma área protegida por palavra-passe foi ignorada porque está bloqueada.\nDesbloqueie-a e procure de novo para incluir o seu conteúdo."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -640,7 +640,7 @@ msgstr ""
 "Presquisa -> Limpar todas as exclusões da pesquisa"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Pelo menos um nó não foi alterado porque é só de leitura."
 
 msgid "Node Name"
 msgstr "Nome do nó"
@@ -652,10 +652,10 @@ msgid "Line Content"
 msgstr "Conteúdo da linha"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Texto em imagens"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Tela"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Substituir em Múltiplos nós"
@@ -742,7 +742,7 @@ msgid "Node Name and Tags"
 msgstr "Nome do nó e etiquetas"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Telas de desenho"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Apenas Nó selecionado e subnós"
@@ -754,7 +754,7 @@ msgid "Replace in Link Targets"
 msgstr "Substituir nos Destinos das Ligações"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Opções de substituição"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -809,30 +809,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Deseja guardar as alterações?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Descartar"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Introduza a palavra-passe de '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Mostrar a palavra-passe"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Proteger '%s' por palavra-passe"
 
 msgid "Password"
 msgstr "Palavra passe"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Repita a palavra-passe"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Este nó e todos os seus subnós serão cifrados no documento."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Se perder esta palavra-passe, o conteúdo não pode ser recuperado."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Os campos de palavra passe precisam ser preenchidos."
@@ -841,31 +841,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "As duas palavras passe introduzidas são diferentes."
 
 msgid "Search"
-msgstr ""
+msgstr "Procurar"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Inserir um emoji"
 
 msgid "Add"
 msgstr "Adicionar"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Remover da paleta a cor do utilizador"
 
 msgid "Remove"
 msgstr "Remover"
 
 msgid "Select"
-msgstr ""
+msgstr "Selecionar"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Criado"
 
 msgid "Modified"
-msgstr ""
+msgstr "Modificado"
 
 msgid "Select File"
 msgstr "Selecione o Ficheiro"
@@ -911,19 +911,19 @@ msgid "Quick Node Selection"
 msgstr "Seleção rápida de nó"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Explorar etiquetas"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Procurar etiqueta"
 
 msgid "Tag"
-msgstr ""
+msgstr "Etiqueta"
 
 msgid "Nodes"
 msgstr "Nós"
 
 msgid "Node"
-msgstr ""
+msgstr "Nó"
 
 msgid "Path"
 msgstr "Caminho"
@@ -938,7 +938,7 @@ msgid "Underline"
 msgstr "Sublinhado"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Rasurado"
 
 msgid "Use Selected Color"
 msgstr "Escolher Cor"
@@ -965,7 +965,7 @@ msgid "Exclude from Searches"
 msgstr "Excluir das pesquisas"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Ocultar dos agentes de IA"
 
 msgid "Read Only"
 msgstr "Apenas Leitura"
@@ -974,29 +974,29 @@ msgid "Wrap Lines"
 msgstr "Moldar linhas"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Protegido por palavra-passe (desbloqueado)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Protegido por palavra-passe (bloqueado)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "Dentro da área protegida '%s'"
 
 msgid "Unique Id"
 msgstr "ID Unico"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Tamanho total"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Imagens"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Lidas por OCR"
 
 msgid "Involved Nodes"
 msgstr "Nós envolvidos"
@@ -1029,7 +1029,7 @@ msgid "Tree Summary Information"
 msgstr "Informações resumidas da árvore"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Número de nós"
 
 msgid "Number of Images"
 msgstr "Número de imagens"
@@ -1047,154 +1047,154 @@ msgid "Number of Anchors"
 msgstr "Número de âncoras"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Lápis"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Linha quebrada"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Curva de Bézier"
 
 msgid "Shape"
-msgstr ""
+msgstr "Forma"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Retângulo"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Forma (Retângulo)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Retângulo arredondado"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Forma (Retângulo arredondado)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Elipse"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Forma (Elipse)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Triângulo"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Forma (Triângulo)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Losango"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Forma (Losango)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Seta"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Forma (Seta)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Seta dupla"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Forma (Seta dupla)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Rodar"
 
 msgid "Scale"
 msgstr "Escala"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Espessura da linha"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Pontas de seta"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Fim (cheia)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Fim (aberta)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Início (cheia)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Início (aberta)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Ambas (cheia)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Ambas (aberta)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Estilo da linha"
 
 msgid "Solid"
-msgstr ""
+msgstr "Contínua"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Tracejada"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Pontilhada"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Traço e ponto"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Cor do traço"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Cor de preenchimento"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Preencher as formas"
 
 msgid "Fill"
 msgstr "Preenchimento"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Eliminar a tela de desenho"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Tem a certeza de que quer eliminar esta tela de desenho?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Cortar traços"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Copiar traços"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Colar traços"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Eliminar traços"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Propriedades da tela..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Cortar a tela de desenho"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Copiar a tela de desenho"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Colar a tela de desenho"
 
 msgid "Index"
 msgstr "Índice"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Índice"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "A impressora não funciona"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Aviso: Uma ou mais imagens foram reduzidas para caber na página!"
@@ -1239,16 +1239,16 @@ msgid "Markdown Document"
 msgstr "Documento Markdown(HTML)"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Não há ações para desfazer"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Não há ações para refazer"
 
 msgid "Remove from list"
 msgstr "Remover da lista"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Não há documentos recentes"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1268,16 +1268,16 @@ msgstr "O Nodo principal da arvore já não está disponível."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Não há dicionário ortográfico para '%s'. Escolha outro nas preferências."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Sem sugestões"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Adicionar ao dicionário"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Ignorar"
 
 msgid "Show Menubar:"
 msgstr "Mostrar Barra de Menu:"
@@ -1286,7 +1286,7 @@ msgstr "Mostrar Barra de Menu:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Erro ao analisar o documento:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Você quer abrir a última cópia de segurança?"
@@ -1302,14 +1302,14 @@ msgstr "Nenhum nome de nó '%s' encontrado."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Nós que mostravam a página de outro nó: %s. O Morello deu a cada um a sua própria cópia, que ficará no ficheiro quando for guardado."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Está a abrir um documento num formato antigo (%s).\nUse \"Guardar como\" para o guardar como ficheiro %s e ter todas as funções desta versão."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Ficheiros temporários foram criados e abertos por aplicações externas."
@@ -1330,7 +1330,7 @@ msgstr ""
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Mover para '%s'"
 
 msgid "_File"
 msgstr "_Ficheiro"
@@ -1366,7 +1366,7 @@ msgid "Node _Move"
 msgstr "_Mover nó"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Proteção por palavra-passe"
 
 msgid "Nod_es Sort"
 msgstr "_Ordenar nós"
@@ -1414,7 +1414,7 @@ msgid "Ro_w"
 msgstr "_Linha"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Coluna"
 
 msgid "_Row"
 msgstr "_Linha"
@@ -1549,16 +1549,16 @@ msgid "Insert an Anchor"
 msgstr "Inserir uma âncora"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "_Nova tela de desenho"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Criar uma nova tela de desenho"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "Modo de ed_ição de telas"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Ativar/desativar o modo de edição de telas"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Insere TDC e compactador de cabeçalhos..."
@@ -1579,13 +1579,13 @@ msgid "Insert a Special Character"
 msgstr "Insere um caractere especial"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Inserir emo_ji..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Inserir linha _horizontal"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Inserir linha horizontal"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Tornar em Minúsculas Seleção/Palavra"
@@ -1606,16 +1606,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Alterna o estado de capitalização da Seleção"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Cortar"
 
 msgid "Cut"
 msgstr "Cortar"
 
 msgid "_Copy"
-msgstr ""
+msgstr "C_opiar"
 
 msgid "_Paste"
-msgstr ""
+msgstr "Co_lar"
 
 msgid "Paste"
 msgstr "_Colar"
@@ -1798,22 +1798,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Ordena todas as linhas de forma crescente"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Alinhar célula à esquerda"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Alinhar à esquerda o conteúdo da célula atual"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "_Centrar célula na horizontal"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Centrar na horizontal o conteúdo da célula atual"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Alinhar célula _à direita"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Alinhar à direita o conteúdo da célula atual"
 
 msgid "_Edit Table Properties..."
 msgstr "_Editar propriedades da tabela..."
@@ -1849,10 +1849,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Remove a formatação do texto selecionado"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "Real_çar como código..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Colorir como código o texto selecionado"
 
 msgid "Text _Color Foreground"
 msgstr "_Cor do texto"
@@ -2029,22 +2029,22 @@ msgid "_Command Palette..."
 msgstr "Paleta de Comandos..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Permitir/negar o acesso de agentes de IA"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Permitir ou negar aos agentes de IA (MCP) o acesso ao documento aberto"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR de todas as imagens"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Ler por OCR todas as imagens sem texto OCR"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Repetir OCR de todas as imagens"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Ler de novo por OCR todas as imagens"
 
 msgid "Tree"
 msgstr "Árvore"
@@ -2124,28 +2124,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Alterna o estado de somente leitura do nó selecionado"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Proteger ramo por palavra-passe..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Cifrar com uma palavra-passe o nó selecionado e os seus subnós"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Alterar a palavra-passe do ramo..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Alterar a palavra-passe da área protegida selecionada"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "_Remover a proteção por palavra-passe..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Remover a proteção por palavra-passe da área selecionada"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Bloquear as áreas protegidas"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Bloquear agora todas as áreas protegidas que estão desbloqueadas"
 
 msgid "Cop_y Link to Node"
 msgstr "_Copiar link para o nó"
@@ -2154,10 +2154,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Copia o link do nó selecionado para a área de transferência"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Expl_orar etiquetas..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Explorar as etiquetas e os nós que as têm"
 
 msgid "E_xpand All Nodes"
 msgstr "E_xpandir Todos os Nós"
@@ -2305,10 +2305,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Alterna Mostrar/Esconder árvore"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "Mostrar/_ocultar a cronologia"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Mostrar ou ocultar o painel da cronologia"
 
 msgid "Show/Hide _Menubar"
 msgstr "Mostrar/Esconder Barra de Ferra_mentas"
@@ -2446,7 +2446,7 @@ msgid "_Export To Morello"
 msgstr "_Exportar para Documento Morello"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Exportar para um ficheiro do Morello"
 
 msgid "Help"
 msgstr "_Ajuda"
@@ -2584,7 +2584,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Salva a imagem selecionada como um ficheiro PNG"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Propriedades da imagem..."
 
 msgid "C_ut Image"
 msgstr "Re_cortar imagem"
@@ -2617,10 +2617,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Remover o link associado à imagem"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR desta imagem"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Ler por OCR o texto desta imagem"
 
 msgid "Edit the Underlying Link"
 msgstr "Edita o link selecionado"
@@ -2662,7 +2662,7 @@ msgid "Menu Bar"
 msgstr "Barra de menus"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Menus de contexto"
 
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de Teclado"
@@ -2686,7 +2686,7 @@ msgid "Spell Check Language"
 msgstr "Idioma da verificação ortográfica"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Não há nenhum dicionário instalado neste computador."
 
 msgid "Reset to Default"
 msgstr "Restaurar valores padrão"
@@ -2695,10 +2695,10 @@ msgid "Timestamp Format"
 msgstr "Formato da marcação de tempo"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Limite de tamanho dos ficheiros incorporados"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Usar caminhos relativos para ficheiros e pastas"
@@ -2707,7 +2707,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Moldar linhas nos novos nós"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Editor de texto"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Habilitar substituição automática de ativação de aspas"
@@ -2731,7 +2731,7 @@ msgid "No Icon"
 msgstr "Sem ícones"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Escolher um tipo de letra"
 
 msgid "Fonts"
 msgstr "Fontes"
@@ -2752,10 +2752,10 @@ msgid "Minutes"
 msgstr "Minutos"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Bloquear as áreas protegidas após"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Minutos de inatividade"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Criar uma cópia de segurança antes de salvar"
@@ -2770,14 +2770,14 @@ msgid "Reload Document From Last Session"
 msgstr "Recarregar documento da última sessão"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Perguntar antes de os agentes de IA eliminarem"
 
 msgid "Enable Debug Log"
 msgstr "Ativar o Registo de Depuração"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "O registo é escrito em %s"
 
 msgid "Language"
 msgstr "Idioma"
@@ -2888,55 +2888,55 @@ msgid "System Default"
 msgstr "Restaurar o sistema padrão"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Ativar a cronologia"
 
 msgid "Retention"
-msgstr ""
+msgstr "Conservação"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Conservação (dias de utilização)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "As entradas são conservadas durante este número de dias em que o Morello é realmente usado, e não dias do calendário. 0 = sem limite."
 
 msgid "Replay"
-msgstr ""
+msgstr "Repetição"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Ciclos de repetição"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Número de vezes que se alterna entre o estado anterior e o posterior ao repetir uma entrada da cronologia."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Cor de realce"
 
 msgid "Display"
-msgstr ""
+msgstr "Visualização"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Mostrar os ícones dos nós"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Mostrar os nós visitados"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Abrir um nó adiciona-o à cronologia, para que ela mostre os nós visitados além dos alterados."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Limpar a cronologia"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Tem a certeza de que quer limpar a cronologia?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Ações"
 
 msgid "Scalable Tags"
 msgstr "Etiquetas escaláveis"
@@ -2966,7 +2966,7 @@ msgid "Selection Foreground"
 msgstr "Selecionar primeiro plano"
 
 msgid "Page"
-msgstr ""
+msgstr "Página"
 
 msgid "Icon Theme"
 msgstr "Ícone do Tema"
@@ -2987,7 +2987,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Não definir atalho"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Prima as teclas"
 
 msgid "Change Selected"
 msgstr "Alterar selecionado"
@@ -3007,22 +3007,22 @@ msgid "Style of the Text"
 msgstr "Estilo do texto"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Novo submenu..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Mover para o menu superior..."
 
 msgid "Select Element to Add"
 msgstr "Selecione o elemento a ser adicionado"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Nome do submenu"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Selecione o nó pai de destino"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "O nome do nó não pode ter vírgulas nem chavetas."
 
 msgid "Tab:"
 msgstr "Separador:"
@@ -3031,22 +3031,22 @@ msgid "Remove Selected"
 msgstr "Remover selecionado"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Mover o menu para cima"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Mover o menu para baixo"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Menu:"
 
 msgid "Link"
 msgstr "Ligação"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Célula de tabela"
 
 msgid "Image"
-msgstr ""
+msgstr "Imagem"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3055,40 +3055,40 @@ msgid "Anchor"
 msgstr "Âncora"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Ficheiro incorporado"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Menu de contexto:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Protegido"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Nó inválido."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Não foi possível ler o conteúdo da área."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Não foi possível cifrar o conteúdo da área."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Não foi possível gerar a chave de cifragem."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "A área não está desbloqueada."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Palavra-passe errada"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Não foi possível restaurar o conteúdo da área."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Modo de edição de telas"
 
 msgid "Stop"
-msgstr ""
+msgstr "Parar"
 
 msgid "Word Count"
 msgstr "Contar palavras"
@@ -3108,20 +3108,20 @@ msgstr "Zoom"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Abra-o no cherrytree-docmodel, escolha Ficheiro > Guardar como, e guarde-o como SQLite, não protegido (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "O Morello não abre documentos que são uma pasta com ficheiros."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "O Morello não abre documentos cifrados. Tem áreas protegidas por palavra-passe."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "O Morello não abre documentos XML."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Isto não é um documento do Morello."
 
 msgid "Writing to Disk..."
 msgstr "A escrever no disco..."
@@ -3162,23 +3162,23 @@ msgstr ""
 "partilhado."
 
 msgid "Visited"
-msgstr ""
+msgstr "Visitado"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 ação"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s ações"
 
 msgid "deleted"
-msgstr ""
+msgstr "eliminado"
 
 msgid "Operation"
-msgstr ""
+msgstr "Operação"
 
 msgid "Time"
-msgstr ""
+msgstr "Hora"
 
 msgid "Home"
 msgstr "Início"

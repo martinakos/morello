@@ -33,7 +33,7 @@ msgid "Image Format Not Recognized"
 msgstr "Непознат формат на изображение"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Вмъкване на таблица в клетка на форматирана таблица не се поддържа."
 
 msgid "CSV File"
 msgstr "CSV файл"
@@ -49,7 +49,7 @@ msgid "Insert Anchor"
 msgstr "Вмъкване на котва"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Вмъкване на хоризонтална линия в клетка на таблица не се поддържа."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -57,7 +57,7 @@ msgstr "Неуспешно извличане на съдържанието на
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Вмъкване на съдържание в клетка на форматирана таблица не се поддържа."
 
 msgid "Special Characters"
 msgstr "Специални символи"
@@ -67,13 +67,13 @@ msgid "Write to %s Failed"
 msgstr "Запис в %s се провали"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Някои области, защитени с парола, са заключени."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Тяхното съдържание няма да бъде изнесено:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Да се продължи ли въпреки това?"
 
 msgid "PDF File"
 msgstr "PDF файл"
@@ -89,11 +89,11 @@ msgstr "Файлови настроики"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Грешка при четене на файла '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Файлът '%s' не може да бъде записан"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -104,7 +104,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' е папка"
 
 #, c-format
 msgid ""
@@ -115,33 +115,33 @@ msgstr ""
 "<b>Желаете ли да бъде презаписан?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "Достъпът на ИИ агенти е отказан"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "Достъпът на ИИ агенти е разрешен"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Сега ИИ агентите могат да четат и променят отворения документ."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "За да свържете агент, направете това веднъж:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, в терминал:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, в терминал:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, в ~/.gemini/settings.json под \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, в ~/.copilot/mcp-config.json под \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Агентът ви пита, преди да изтрие нещо, а всяка промяна, направена от агент, може да бъде отменена с „Отмяна“."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Нямаше търсения в тази сесия."
@@ -172,7 +172,7 @@ msgid "Pick a Background Color"
 msgstr "Избор на цвят"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Оцветяване като код"
 
 msgid "Checking for Newer Version..."
 msgstr "Проверка за нова версия..."
@@ -202,10 +202,10 @@ msgstr "Избраният клон"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Файлът '%s' не можа да бъде внесен."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "В него няма нищо от този вид."
 
 msgid "PNG Image"
 msgstr "PNG изображение"
@@ -236,7 +236,7 @@ msgstr "Преименуване"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Файловете за четене на текст от изображения не са в %s"
 
 msgid "No Table is Selected."
 msgstr "Няма избрана таблица."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Свойства на клона"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Тази област, защитена с парола, е заключена."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Първо я отключете, за да видите какво би било изтрито."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Клонът <b> има дъщерни клони и също ще бъде изтрит! </b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Област, защитена с парола, не може да съдържа друга."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Преместване извън областта, защитена с парола?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Този клон и подклоните му вече няма да бъдат шифровани."
 
 msgid "Select the New Parent"
 msgstr "Изберете родителски клон"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Клонът '%s' не е намерен"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Новият клон родител не може да бъде самият клон за преместване!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "Променени са свойствата на %s клони"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Този клон вече е защитен с парола."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Този клон вече е в област, защитена с парола."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Този клон не е защитен с парола."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Премахване на защитата с парола?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Този документ няма области, защитени с парола."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Размерът на иконите на лентите с инструменти е вече максимален."
@@ -315,10 +315,10 @@ msgstr "Размерът на иконите на лентите с инстру
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "Изтриването от ИИ агенти е разрешено до %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Показване на тази помощ"
 
 msgid "Print Morello version"
 msgstr "Изход от Morello"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Пусни във втора сесия, независима от главната"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Свързване на ИИ агент с работещия Morello"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Документите за отваряне"
 
 msgid "About Morello"
 msgstr "За програмата Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Програма за йерархични бележки"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Основано на %1, разклонение на %2"
 
 msgid "About"
-msgstr ""
+msgstr "Относно"
 
 msgid "Authors"
-msgstr ""
+msgstr "Автори"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Графика"
 
 msgid "License"
-msgstr ""
+msgstr "Лиценз"
 
 msgid "Info"
 msgstr "Информация"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Копиране"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "ИИ агент"
 
 msgid "Deny"
-msgstr ""
+msgstr "Отказ на достъп"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Разрешаване на изтривания за 10 минути"
 
 msgid "Allow"
-msgstr ""
+msgstr "Разрешаване"
 
 msgid "Pick a Color"
 msgstr "Избор на цвят"
@@ -428,10 +428,10 @@ msgid "Flip Vertically"
 msgstr "Вертикално обръщане"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Пиксели"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Проценти"
 
 msgid "Lock aspect ratio"
 msgstr "Запазване на пропорциите"
@@ -461,7 +461,7 @@ msgid "Not scanned"
 msgstr "Не е сканирано"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Повторно OCR"
 
 msgid "Latex Text"
 msgstr "Latex текст"
@@ -482,49 +482,49 @@ msgid "Image Size dpi"
 msgstr "Размер на изображение в dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Вмъкване на текст"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Редактиране на текст"
 
 msgid "Text"
 msgstr "Текст"
 
 msgid "Font"
-msgstr ""
+msgstr "Шрифт"
 
 msgid "Size"
 msgstr "Размер"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Свойства на платното"
 
 msgid "Name"
 msgstr "Име"
 
 msgid "Background"
-msgstr ""
+msgstr "Фон"
 
 msgid "Color"
 msgstr "Цвят"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Непрозрачност"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Изглед"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Радиус на ъглите"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Показване на рамката на платното, когато е неактивно"
 
 msgid "Insert Table"
 msgstr "Вмъкване на таблица"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Размер на таблицата"
 
 msgid "Rows"
 msgstr "Редове"
@@ -533,13 +533,13 @@ msgid "Columns"
 msgstr "Колони"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Свойства на колоната"
 
 msgid "Min Width"
 msgstr "Минимална ширина"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Минимална височина"
 
 msgid "Import from CSV File"
 msgstr "Импорт от CSV файл"
@@ -548,7 +548,7 @@ msgid "Edit Table Properties"
 msgstr "Редактиране на свойствата на таблицата"
 
 msgid "None"
-msgstr ""
+msgstr "Няма"
 
 msgid "Apply to:"
 msgstr "Прилагане към:"
@@ -590,19 +590,19 @@ msgid "Bottom"
 msgstr "Долу"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Подравняване на текста"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Хоризонтално:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Вертикално:"
 
 msgid "Wrap text"
 msgstr "Пренасяне на текста"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Пренасяне на текста"
 
 msgid "Border"
 msgstr "Рамка"
@@ -625,7 +625,7 @@ msgstr "Начално състояние"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Поне една област, защитена с парола, беше пропусната, защото е заключена.\nОтключете я и търсете отново, за да се включи съдържанието ѝ."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -639,7 +639,7 @@ msgstr ""
 "Търсене -> Изчистване на всички изключения от търсенето"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Поне един клон не беше променен, защото е само за четене."
 
 msgid "Node Name"
 msgstr "Име на клон"
@@ -651,10 +651,10 @@ msgid "Line Content"
 msgstr "Съдържание на реда"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Текст в изображения"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Платно"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Замяна във множество клони"
@@ -741,7 +741,7 @@ msgid "Node Name and Tags"
 msgstr "Имена на клони и етикети"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Платна за рисуване"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Само избраният клон с дъщерните клони"
@@ -753,7 +753,7 @@ msgid "Replace in Link Targets"
 msgstr "Замяна в целите на връзките"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Настройки за замяна"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -807,30 +807,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Искате ли да запазите промените си?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Отхвърляне"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Въведете паролата за '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Показване на паролата"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Защита на '%s' с парола"
 
 msgid "Password"
 msgstr "Парола"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Повторете паролата"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Този клон и всичките му подклони ще бъдат шифровани в документа."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Ако загубите тази парола, съдържанието не може да бъде възстановено."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Полето парола задължително трябва да се попълни."
@@ -839,31 +839,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "Въведените пароли не съвпадат."
 
 msgid "Search"
-msgstr ""
+msgstr "Търсене"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Вмъкване на емоджи"
 
 msgid "Add"
 msgstr "Добави"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Премахване на потребителския цвят от палитрата"
 
 msgid "Remove"
 msgstr "Премахни"
 
 msgid "Select"
-msgstr ""
+msgstr "Избиране"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Създадено"
 
 msgid "Modified"
-msgstr ""
+msgstr "Променено"
 
 msgid "Select File"
 msgstr "Изберете файл"
@@ -909,19 +909,19 @@ msgid "Quick Node Selection"
 msgstr "Селекция бърз възел"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Преглед на таговете"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Търсене на таг"
 
 msgid "Tag"
-msgstr ""
+msgstr "Таг"
 
 msgid "Nodes"
 msgstr "Възли"
 
 msgid "Node"
-msgstr ""
+msgstr "Клон"
 
 msgid "Path"
 msgstr "Път"
@@ -936,7 +936,7 @@ msgid "Underline"
 msgstr "Подчертан"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Зачертан"
 
 msgid "Use Selected Color"
 msgstr "Използвайте избрания цвят"
@@ -963,7 +963,7 @@ msgid "Exclude from Searches"
 msgstr "Изключи от търсенето"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Скриване от ИИ агенти"
 
 msgid "Read Only"
 msgstr "Само за четене"
@@ -972,29 +972,29 @@ msgid "Wrap Lines"
 msgstr "Пренасяне на редовете"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Защитено с парола (отключено)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Защитено с парола (заключено)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "В защитената област '%s'"
 
 msgid "Unique Id"
 msgstr "Уникално ID"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Общ размер"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Изображения"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Прочетени с OCR"
 
 msgid "Involved Nodes"
 msgstr "Свързани клони"
@@ -1027,7 +1027,7 @@ msgid "Tree Summary Information"
 msgstr "Сумарна информация за дървото"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Брой клони"
 
 msgid "Number of Images"
 msgstr "Брой изображения"
@@ -1045,154 +1045,154 @@ msgid "Number of Anchors"
 msgstr "Брой котви"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Молив"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Начупена линия"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Крива на Безие"
 
 msgid "Shape"
-msgstr ""
+msgstr "Фигура"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Правоъгълник"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Фигура (Правоъгълник)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Заоблен правоъгълник"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Фигура (Заоблен правоъгълник)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Елипса"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Фигура (Елипса)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Триъгълник"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Фигура (Триъгълник)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Ромб"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Фигура (Ромб)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Стрелка"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Фигура (Стрелка)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Двойна стрелка"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Фигура (Двойна стрелка)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Завъртане"
 
 msgid "Scale"
 msgstr "Мащаб"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Дебелина на линията"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Върхове на стрелки"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Край (плътен)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Край (отворен)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Начало (плътен)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Начало (отворен)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Двата (плътен)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Двата (отворен)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Стил на линията"
 
 msgid "Solid"
-msgstr ""
+msgstr "Непрекъсната"
 
 msgid "Dashed"
-msgstr ""
+msgstr "С тирета"
 
 msgid "Dotted"
-msgstr ""
+msgstr "С точки"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Тире и точка"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Цвят на линията"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Цвят на запълване"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Запълване на фигурите"
 
 msgid "Fill"
 msgstr "Запълване"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Изтриване на платното"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Наистина ли искате да изтриете това платно?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Изрязване на линиите"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Копиране на линиите"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Поставяне на линиите"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Изтриване на линиите"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Свойства на платното..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Изрязване на платното"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Копиране на платното"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Поставяне на платното"
 
 msgid "Index"
 msgstr "Съдържание"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Съдържание"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Принтерът не работи"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1239,16 +1239,16 @@ msgid "Markdown Document"
 msgstr "Markdown документ"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Няма действия за отмяна"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Няма действия за повтаряне"
 
 msgid "Remove from list"
 msgstr "Премахни от списъка"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Няма скорошни документи"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1268,16 +1268,16 @@ msgstr "Дървото източник вече не е налично."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Няма правописен речник за '%s'. Изберете друг в настройките."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Няма предложения"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Добавяне в речника"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Пренебрегване"
 
 msgid "Show Menubar:"
 msgstr "Покажи меню бар:"
@@ -1286,7 +1286,7 @@ msgstr "Покажи меню бар:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Грешка при четене на документа:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Желаете ли да отворите последния бекъп?"
@@ -1302,14 +1302,14 @@ msgstr "Не е намерен клон с име '%s'."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Клони, които показваха страницата на друг клон: %s. Morello даде на всеки от тях собствено копие и файлът ги запазва при запис."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Отваряте документ в стар формат (%s).\nИзползвайте „Запис като“, за да го запишете като файл %s и да имате всички възможности на тази версия."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Временни файлове бяха създадени или отворени с външно приложение."
@@ -1329,7 +1329,7 @@ msgstr "Документът е презареден след обновяван
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Преместване в '%s'"
 
 msgid "_File"
 msgstr "Файл"
@@ -1365,7 +1365,7 @@ msgid "Node _Move"
 msgstr "Преместване на клон"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Защита с парола"
 
 msgid "Nod_es Sort"
 msgstr "Сортиране на възлите"
@@ -1413,7 +1413,7 @@ msgid "Ro_w"
 msgstr "Редове"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Колона"
 
 msgid "_Row"
 msgstr "Ред"
@@ -1548,16 +1548,16 @@ msgid "Insert an Anchor"
 msgstr "Вмъкване на котва"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "_Ново платно за рисуване"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Създаване на ново платно за рисуване"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "_Режим за редактиране на платна"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Включване/изключване на режима за редактиране на платна"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Вмъкване на съдържание и свиваеми заглавки..."
@@ -1578,13 +1578,13 @@ msgid "Insert a Special Character"
 msgstr "Вмъкване на специален знак"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "_Вмъкване на емоджи..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Вмъкване на _хоризонтална линия"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Вмъкване на хоризонтална линия"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "малки букви на селекция/дума"
@@ -1605,16 +1605,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Превключване на регистъра на избрания текст"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Изрязване"
 
 msgid "Cut"
 msgstr "Изрязване"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Копиране"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Постави"
 
 msgid "Paste"
 msgstr "_Постави"
@@ -1797,22 +1797,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Сортирай всички редове по възходящ ред"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Клетка: подравняване вляво"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Подравняване вляво на съдържанието на текущата клетка"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "Клетка: _центриране хоризонтално"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Хоризонтално центриране на съдържанието на текущата клетка"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Клетка: _подравняване вдясно"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Подравняване вдясно на съдържанието на текущата клетка"
 
 msgid "_Edit Table Properties..."
 msgstr "Редактиране на свойствата на таблицата..."
@@ -1848,10 +1848,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Премахване на форматирането от избрания текст"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "_Оцветяване като код..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Оцветяване на избрания текст като код"
 
 msgid "Text _Color Foreground"
 msgstr "Цвят на текста"
@@ -2028,22 +2028,22 @@ msgid "_Command Palette..."
 msgstr "Палитра от команди..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Разрешаване/отказ на достъп на ИИ агенти"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Разрешаване или отказ на ИИ агенти (MCP) да имат достъп до отворения документ"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR на всички изображения"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Прочитане с OCR на всички изображения без OCR текст"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Повторно OCR на всички изображения"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Повторно прочитане с OCR на всички изображения"
 
 msgid "Tree"
 msgstr "Дърво"
@@ -2124,28 +2124,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Режим само за четене за избрания клон"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Защита на поддървото с парола..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Шифроване с парола на избрания клон и подклоните му"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Промяна на паролата на поддървото..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Промяна на паролата на избраната защитена област"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "Премахване _на защитата с парола..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Премахване на защитата с парола от избраната област"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "Заключване на защитените _области"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Заключване сега на всички отключени защитени области"
 
 msgid "Cop_y Link to Node"
 msgstr "Копирай връзка към клон"
@@ -2154,10 +2154,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Копирай връзка към избрания клон в клипборда"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Преглед на _таговете..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Преглед на таговете и клоните, които ги имат"
 
 msgid "E_xpand All Nodes"
 msgstr "Разгъване на всички клони"
@@ -2304,10 +2304,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Покажи / Скрий дървото"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "_Показване/скриване на хронологията"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Показване или скриване на панела с хронологията"
 
 msgid "Show/Hide _Menubar"
 msgstr "Покажи / Скрий меню бар"
@@ -2445,7 +2445,7 @@ msgid "_Export To Morello"
 msgstr "_Експорт в Morello документ"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Изнасяне във файл на Morello"
 
 msgid "Help"
 msgstr "Помощ"
@@ -2583,7 +2583,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Съхрани избраното изображение в PNG формат"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Свойства на изображението..."
 
 msgid "C_ut Image"
 msgstr "Изрежи изображение"
@@ -2616,10 +2616,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Отхвърляне на връзката, свързана с изображението"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR на това изображение"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Прочитане с OCR на текста на това изображение"
 
 msgid "Edit the Underlying Link"
 msgstr "Редактиране на основната връзка"
@@ -2661,7 +2661,7 @@ msgid "Menu Bar"
 msgstr "Лента с менюта"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Контекстни менюта"
 
 msgid "Keyboard Shortcuts"
 msgstr "Клавишни комбинации"
@@ -2685,7 +2685,7 @@ msgid "Spell Check Language"
 msgstr "Език за проверка на правописа"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "На този компютър няма инсталиран речник."
 
 msgid "Reset to Default"
 msgstr "Нулиране по подразбиране"
@@ -2694,10 +2694,10 @@ msgid "Timestamp Format"
 msgstr "Формат на датата"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Ограничение за размера на вградените файлове"
 
 msgid "MB"
-msgstr ""
+msgstr "МБ"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Използвай относителен път за файлове и папки"
@@ -2706,7 +2706,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Пренасяне на редовете в новите клони"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Текстов редактор"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Активиране на автоматичната замяна на умни кавички"
@@ -2730,7 +2730,7 @@ msgid "No Icon"
 msgstr "Без икона"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Избор на шрифт"
 
 msgid "Fonts"
 msgstr "Шрифтове"
@@ -2751,10 +2751,10 @@ msgid "Minutes"
 msgstr "Минута"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Заключване на областите след"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Минути бездействие"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Съхраняване на архива преди запис"
@@ -2769,14 +2769,14 @@ msgid "Reload Document From Last Session"
 msgstr "Презаредете документа от последната сесия"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Питане, преди ИИ агенти да изтриват"
 
 msgid "Enable Debug Log"
 msgstr "Активиране на дневника за отстраняване на грешки"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Дневникът се записва в %s"
 
 msgid "Language"
 msgstr "Език"
@@ -2887,55 +2887,55 @@ msgid "System Default"
 msgstr "Връщане на настройките на системата по подразбиране"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Включване на хронологията"
 
 msgid "Retention"
-msgstr ""
+msgstr "Съхранение"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Съхранение (дни на употреба)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Записите се пазят толкова дни, колкото Morello наистина се използва, а не календарни дни. 0 = без ограничение."
 
 msgid "Replay"
-msgstr ""
+msgstr "Възпроизвеждане"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Цикли на възпроизвеждане"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Колко пъти се редуват състоянията преди и след при възпроизвеждане на запис от хронологията."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Цвят на открояване"
 
 msgid "Display"
-msgstr ""
+msgstr "Показване"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Показване на иконите на клоните"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Показване на посетените клони"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Отварянето на клон го добавя в хронологията, така че в нея се виждат и посетените клони, а не само променените."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Изчистване на хронологията"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Наистина ли искате да изчистите хронологията?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Действия"
 
 msgid "Scalable Tags"
 msgstr "Мащабируеми етикети"
@@ -2965,7 +2965,7 @@ msgid "Selection Foreground"
 msgstr "Избран цвят на текста"
 
 msgid "Page"
-msgstr ""
+msgstr "Страница"
 
 msgid "Icon Theme"
 msgstr "Тема на иконите"
@@ -2986,7 +2986,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Без клавишна комбинация"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Натиснете клавишите"
 
 msgid "Change Selected"
 msgstr "Промяна на избраното"
@@ -3006,22 +3006,22 @@ msgid "Style of the Text"
 msgstr "Стил на текста"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Ново подменю..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Преместване в горното меню..."
 
 msgid "Select Element to Add"
 msgstr "Изберете елемент, който да добавите"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Име на подменюто"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Изберете целевия родителски клон"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Името на клона не може да съдържа запетая или фигурни скоби."
 
 msgid "Tab:"
 msgstr "Раздел:"
@@ -3030,22 +3030,22 @@ msgid "Remove Selected"
 msgstr "Изтриване на селекцията"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Преместване на менюто нагоре"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Преместване на менюто надолу"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Меню:"
 
 msgid "Link"
 msgstr "Връзка"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Клетка на таблица"
 
 msgid "Image"
-msgstr ""
+msgstr "Изображение"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3054,40 +3054,40 @@ msgid "Anchor"
 msgstr "Котва"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Вграден файл"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Контекстно меню:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Защитено"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Невалиден клон."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Съдържанието на областта не можа да бъде прочетено."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Съдържанието на областта не можа да бъде шифровано."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Ключът за шифроване не можа да бъде създаден."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Областта не е отключена."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Грешна парола"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Съдържанието на областта не можа да бъде възстановено."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Режим за редактиране на платна"
 
 msgid "Stop"
-msgstr ""
+msgstr "Спиране"
 
 msgid "Word Count"
 msgstr "Брой думи"
@@ -3107,20 +3107,20 @@ msgstr "Мащаб"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Отворете го в cherrytree-docmodel, изберете Файл > Запис като и го запишете като SQLite, незащитено (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello не отваря документи, които са папка с файлове."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello не отваря шифровани документи. Той има области, защитени с парола."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello не отваря XML документи."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Това не е документ на Morello."
 
 msgid "Writing to Disk..."
 msgstr "Запис на диск..."
@@ -3160,23 +3160,23 @@ msgstr ""
 "Свържете отново USB устройството или мрежовия ресурс."
 
 msgid "Visited"
-msgstr ""
+msgstr "Посетено"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 действие"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s действия"
 
 msgid "deleted"
-msgstr ""
+msgstr "изтрито"
 
 msgid "Operation"
-msgstr ""
+msgstr "Операция"
 
 msgid "Time"
-msgstr ""
+msgstr "Време"
 
 msgid "Home"
 msgstr "Начало"

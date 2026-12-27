@@ -35,7 +35,7 @@ msgid "Image Format Not Recognized"
 msgstr "Afbeeldingstype niet herkend"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Een tabel invoegen in een cel van een uitgebreide tabel wordt niet ondersteund."
 
 msgid "CSV File"
 msgstr "CSV bestand"
@@ -51,7 +51,7 @@ msgid "Insert Anchor"
 msgstr "Anker invoegen"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Een horizontale lijn invoegen in een tabelcel wordt niet ondersteund."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -59,7 +59,7 @@ msgstr "Ophalen mislukt van knoop '%s'"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Een inhoudsopgave invoegen in een cel van een uitgebreide tabel wordt niet ondersteund."
 
 msgid "Special Characters"
 msgstr "Speciale tekens"
@@ -69,13 +69,13 @@ msgid "Write to %s Failed"
 msgstr "Schrijven naar %s mislukt"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Sommige met een wachtwoord beveiligde gebieden zijn vergrendeld."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Hun inhoud wordt niet geëxporteerd:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Toch doorgaan?"
 
 msgid "PDF File"
 msgstr "PDF bestand"
@@ -91,11 +91,11 @@ msgstr "Instellingenbestand"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Fout bij het lezen van het bestand '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Kan het bestand '%s' niet schrijven"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -106,7 +106,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' is een map"
 
 #, c-format
 msgid ""
@@ -117,33 +117,33 @@ msgstr ""
 "<b>Verwijderen?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "Toegang voor AI-agenten geweigerd"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "Toegang voor AI-agenten toegestaan"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "AI-agenten kunnen het geopende document nu lezen en wijzigen."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Doe dit één keer om een agent te verbinden:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, in een terminal:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, in een terminal:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, in ~/.gemini/settings.json onder \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, in ~/.copilot/mcp-config.json onder \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Een agent vraagt het u voordat hij iets verwijdert, en elke wijziging van een agent kan met Ongedaan maken worden teruggedraaid."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Geen vorige zoekopdracht is uitgevoerd tijdens deze sessie."
@@ -174,7 +174,7 @@ msgid "Pick a Background Color"
 msgstr "Kies een achtergrond kleur"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Markeren als code"
 
 msgid "Checking for Newer Version..."
 msgstr "Controleren op nieuwe versie..."
@@ -202,10 +202,10 @@ msgstr "De geselecteerde knoop"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Het bestand '%s' kon niet worden geïmporteerd."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Er staat niets van dit soort in."
 
 msgid "PNG Image"
 msgstr "PNG afbeelding"
@@ -236,7 +236,7 @@ msgstr "Hernoemen"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "De bestanden om tekst in afbeeldingen te lezen staan niet in %s"
 
 msgid "No Table is Selected."
 msgstr "Geen tabel geselecteerd."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Knoop eigenschappen"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Dit met een wachtwoord beveiligde gebied is vergrendeld."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Ontgrendel het eerst, zodat u kunt zien wat er verwijderd zou worden."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Deze knoop <b>heeft kinderen die ook zullen worden verwijderd!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Een met een wachtwoord beveiligd gebied kan geen ander bevatten."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Uit het met een wachtwoord beveiligde gebied verplaatsen?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Deze knoop en de subknopen worden dan niet meer versleuteld."
 
 msgid "Select the New Parent"
 msgstr "Selecteer de nieuwe ouder"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Knoop '%s' niet gevonden"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Verplaatsen mislukt: een knoop kan niet zichzelf als ouder hebben!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s Knoop eigenschappen aangepast"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Deze knoop is al met een wachtwoord beveiligd."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Deze knoop staat al in een met een wachtwoord beveiligd gebied."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Deze knoop is niet met een wachtwoord beveiligd."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "De wachtwoordbeveiliging verwijderen?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Dit document heeft geen met een wachtwoord beveiligde gebieden."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "De grootte van de knoppenbalk is al op de maximale waarde."
@@ -315,10 +315,10 @@ msgstr "De grootte van de knoppenbalk is al op de minimale waarde."
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "Verwijderen door AI-agenten toegestaan tot %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Deze hulp tonen"
 
 msgid "Print Morello version"
 msgstr "Toon Morello versie"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Uitvoeren in secundaire sessie, onafhankelijk van hoofdsessie"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Een AI-agent verbinden met de actieve Morello"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "De te openen documenten"
 
 msgid "About Morello"
 msgstr "Over Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Een hiërarchisch notitieprogramma"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Gebaseerd op %1, een fork van %2"
 
 msgid "About"
-msgstr ""
+msgstr "Over"
 
 msgid "Authors"
-msgstr ""
+msgstr "Auteurs"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Illustraties door"
 
 msgid "License"
-msgstr ""
+msgstr "Licentie"
 
 msgid "Info"
 msgstr "Info"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Kopiëren"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "AI-agent"
 
 msgid "Deny"
-msgstr ""
+msgstr "Weigeren"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Verwijderen 10 minuten toestaan"
 
 msgid "Allow"
-msgstr ""
+msgstr "Toestaan"
 
 msgid "Pick a Color"
 msgstr "Kies een kleur"
@@ -429,10 +429,10 @@ msgid "Flip Vertically"
 msgstr "Keer om Vertikaal"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Pixels"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Percentage"
 
 msgid "Lock aspect ratio"
 msgstr "Verhouding behouden"
@@ -462,7 +462,7 @@ msgid "Not scanned"
 msgstr "Niet gescand"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "OCR opnieuw uitvoeren"
 
 msgid "Latex Text"
 msgstr "LaTeX tekst"
@@ -483,49 +483,49 @@ msgid "Image Size dpi"
 msgstr "Afbeelding afmetingen dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Tekst invoegen"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Tekst bewerken"
 
 msgid "Text"
 msgstr "Tekst"
 
 msgid "Font"
-msgstr ""
+msgstr "Lettertype"
 
 msgid "Size"
 msgstr "Grootte"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Eigenschappen van het tekenvlak"
 
 msgid "Name"
 msgstr "Naam"
 
 msgid "Background"
-msgstr ""
+msgstr "Achtergrond"
 
 msgid "Color"
 msgstr "Kleur"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Dekking"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Uiterlijk"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Hoekstraal"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Rand van het tekenvlak ook tonen als het niet actief is"
 
 msgid "Insert Table"
 msgstr "Tabel invoegen"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Tabelgrootte"
 
 msgid "Rows"
 msgstr "Rijen"
@@ -534,13 +534,13 @@ msgid "Columns"
 msgstr "Kolommen"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Kolomeigenschappen"
 
 msgid "Min Width"
 msgstr "Minimum breedte"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Minimale hoogte"
 
 msgid "Import from CSV File"
 msgstr "Importeren van CSV bestand"
@@ -549,7 +549,7 @@ msgid "Edit Table Properties"
 msgstr "Wijzig tabeleigenschappen"
 
 msgid "None"
-msgstr ""
+msgstr "Geen"
 
 msgid "Apply to:"
 msgstr "Toepassen op:"
@@ -591,19 +591,19 @@ msgid "Bottom"
 msgstr "Onder"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Tekstuitlijning"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Horizontaal:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Verticaal:"
 
 msgid "Wrap text"
 msgstr "Tekstterugloop"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Tekstterugloop"
 
 msgid "Border"
 msgstr "Rand"
@@ -626,7 +626,7 @@ msgstr "Reset"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Ten minste één met een wachtwoord beveiligd gebied is overgeslagen omdat het vergrendeld is.\nOntgrendel het en zoek opnieuw om de inhoud mee te nemen."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -639,7 +639,7 @@ msgstr ""
 "Zoeken -> Verwijder alle uitzonderingen bij Zoeken"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Ten minste één knoop is niet gewijzigd omdat die alleen-lezen is."
 
 msgid "Node Name"
 msgstr "Knoopnaam"
@@ -651,10 +651,10 @@ msgid "Line Content"
 msgstr "Regelinhoud"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Tekst in afbeeldingen"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Tekenvlak"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Vervang in meerdere knopen"
@@ -741,7 +741,7 @@ msgid "Node Name and Tags"
 msgstr "Knoopnamen en labels"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Tekenvlakken"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Enkel geselecteerde knoop en subknopen"
@@ -753,7 +753,7 @@ msgid "Replace in Link Targets"
 msgstr "Vervangen in koppelingsbestemmingen"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Vervangopties"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -807,30 +807,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Wilt u de wijzigingen opslaan?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Verwerpen"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Voer het wachtwoord in voor '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Wachtwoord tonen"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "'%s' met een wachtwoord beveiligen"
 
 msgid "Password"
 msgstr "Wachtwoord"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Herhaal het wachtwoord"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Deze knoop en alle subknopen worden in het document versleuteld."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Als u dit wachtwoord verliest, kan de inhoud niet worden hersteld."
 
 msgid "The Password Fields Must be Filled."
 msgstr "De wachtwoord velden moeten zijn ingevuld."
@@ -839,31 +839,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "De ingegeven wachtwoorden komen niet overeen."
 
 msgid "Search"
-msgstr ""
+msgstr "Zoeken"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Een emoji invoegen"
 
 msgid "Add"
 msgstr "Toevoegen"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Eigen kleur uit het palet verwijderen"
 
 msgid "Remove"
 msgstr "Verwijderen"
 
 msgid "Select"
-msgstr ""
+msgstr "Selecteren"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Gemaakt"
 
 msgid "Modified"
-msgstr ""
+msgstr "Gewijzigd"
 
 msgid "Select File"
 msgstr "Selecteer bestand"
@@ -910,19 +910,19 @@ msgid "Quick Node Selection"
 msgstr "Snelle knoop selectie"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Door labels bladeren"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Label zoeken"
 
 msgid "Tag"
-msgstr ""
+msgstr "Label"
 
 msgid "Nodes"
 msgstr "Knooppunten"
 
 msgid "Node"
-msgstr ""
+msgstr "Knoop"
 
 msgid "Path"
 msgstr "Pad"
@@ -937,7 +937,7 @@ msgid "Underline"
 msgstr "Onderstreept"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Doorgehaald"
 
 msgid "Use Selected Color"
 msgstr "Gebruik de geselecteerde kleur"
@@ -964,7 +964,7 @@ msgid "Exclude from Searches"
 msgstr "Uitsluiten voor zoekopdrachten"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Verbergen voor AI-agenten"
 
 msgid "Read Only"
 msgstr "Alleen lezen"
@@ -973,29 +973,29 @@ msgid "Wrap Lines"
 msgstr "Regels laten teruglopen"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Met wachtwoord beveiligd (ontgrendeld)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Met wachtwoord beveiligd (vergrendeld)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "In het beveiligde gebied '%s'"
 
 msgid "Unique Id"
 msgstr "Uniek Id"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Totale grootte"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Afbeeldingen"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Met OCR gelezen"
 
 msgid "Involved Nodes"
 msgstr "Betrokken knopen"
@@ -1029,7 +1029,7 @@ msgid "Tree Summary Information"
 msgstr "Samenvatting van de informatie in de boom"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Aantal knopen"
 
 msgid "Number of Images"
 msgstr "Aantal afbeeldingen"
@@ -1047,154 +1047,154 @@ msgid "Number of Anchors"
 msgstr "Aantal ankers"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Potlood"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Gebroken lijn"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézierkromme"
 
 msgid "Shape"
-msgstr ""
+msgstr "Vorm"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Rechthoek"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Vorm (Rechthoek)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Afgeronde rechthoek"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Vorm (Afgeronde rechthoek)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Ellips"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Vorm (Ellips)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Driehoek"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Vorm (Driehoek)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Ruit"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Vorm (Ruit)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Pijl"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Vorm (Pijl)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Dubbele pijl"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Vorm (Dubbele pijl)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Draaien"
 
 msgid "Scale"
 msgstr "Schaal"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Lijndikte"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Pijlpunten"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Einde (gevuld)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Einde (open)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Begin (gevuld)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Begin (open)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Beide (gevuld)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Beide (open)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Lijnstijl"
 
 msgid "Solid"
-msgstr ""
+msgstr "Doorgetrokken"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Gestreept"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Gestippeld"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Streep-punt"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Lijnkleur"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Vulkleur"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Vormen vullen"
 
 msgid "Fill"
 msgstr "Vulling"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Tekenvlak verwijderen"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Weet u zeker dat u dit tekenvlak wilt verwijderen?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Lijnen knippen"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Lijnen kopiëren"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Lijnen plakken"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Lijnen verwijderen"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Eigenschappen van het tekenvlak..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Tekenvlak knippen"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Tekenvlak kopiëren"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Tekenvlak plakken"
 
 msgid "Index"
 msgstr "Index"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Inhoudsopgave"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "De printer werkt niet"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Waarschuwing: een of meer afbeeldingen zijn verkleind tot de pagina!"
@@ -1239,16 +1239,16 @@ msgid "Markdown Document"
 msgstr "Markdown document"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Er is niets om ongedaan te maken"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Er is niets om opnieuw uit te voeren"
 
 msgid "Remove from list"
 msgstr "Verwijderen uit _Bladwijzers"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Geen recente documenten"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1268,16 +1268,16 @@ msgstr "The bron boom knoop is niet langer beschikbaar."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Er is geen spellingwoordenboek voor '%s'. Kies een ander in de instellingen."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Geen suggesties"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Aan woordenboek toevoegen"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Negeren"
 
 msgid "Show Menubar:"
 msgstr "Toon menubalk:"
@@ -1286,7 +1286,7 @@ msgstr "Toon menubalk:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Fout bij het lezen van het document:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Wilt u de laatste backup openen?"
@@ -1302,14 +1302,14 @@ msgstr "Geen anker met naam '%s' gevonden."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Knopen die de pagina van een andere knoop toonden: %s. Morello heeft elk ervan een eigen kopie gegeven, en het bestand bewaart die bij het opslaan."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "U opent een oud documentformaat (%s).\nGebruik \"Opslaan als\" om het als %s-bestand op te slaan en alle functies van deze versie te gebruiken."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Tijdelijke bestanden zijn gemaakt en geopend met externe applicaties."
@@ -1329,7 +1329,7 @@ msgstr "Dit document is herladen na een externe update van CT* bestand."
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Verplaatsen naar '%s'"
 
 msgid "_File"
 msgstr "_Bestand"
@@ -1365,7 +1365,7 @@ msgid "Node _Move"
 msgstr "Knooppunt _verplaatsen"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Wachtwoordbeveiliging"
 
 msgid "Nod_es Sort"
 msgstr "Sort_eer knopen"
@@ -1413,7 +1413,7 @@ msgid "Ro_w"
 msgstr "Rij"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Kolom"
 
 msgid "_Row"
 msgstr "_Rij"
@@ -1548,16 +1548,16 @@ msgid "Insert an Anchor"
 msgstr "Een anker invoegen"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "_Nieuw tekenvlak"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Een nieuw tekenvlak maken"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "Be_werkingsmodus voor tekenvlakken"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Bewerkingsmodus voor tekenvlakken in-/uitschakelen"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Voeg T_OC en Headers Collapsors in..."
@@ -1578,13 +1578,13 @@ msgid "Insert a Special Character"
 msgstr "Een speciaal teken invoegen"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Emoji _invoegen..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "_Horizontale lijn invoegen"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Horizontale lijn invoegen"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Selectie/woord naar kleine letters omzetten"
@@ -1605,16 +1605,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Hoofdlettergebruik van selectie/onderliggende woord aan-/uitzetten"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Knippen"
 
 msgid "Cut"
 msgstr "Knippen"
 
 msgid "_Copy"
-msgstr ""
+msgstr "K_opiëren"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Plakken"
 
 msgid "Paste"
 msgstr "Plakken"
@@ -1797,22 +1797,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Sorteert alle rijen oplopend"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Cel links uitlijnen"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "De inhoud van de huidige cel links uitlijnen"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "Cel _horizontaal centreren"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "De inhoud van de huidige cel horizontaal centreren"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Cel _rechts uitlijnen"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "De inhoud van de huidige cel rechts uitlijnen"
 
 msgid "_Edit Table Properties..."
 msgstr "Tabel _eigenschappen wijzigen..."
@@ -1848,10 +1848,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Alle opmaak van geselecteerde tekst verwijderen"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "_Markeren als code..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "De geselecteerde tekst als code kleuren"
 
 # Change English source to: "Text_color"?
 msgid "Text _Color Foreground"
@@ -2030,22 +2030,22 @@ msgid "_Command Palette..."
 msgstr "_Commando overzicht..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Toegang voor AI-agenten toestaan/weigeren"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "AI-agenten (MCP) toegang tot het geopende document toestaan of weigeren"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR van alle afbeeldingen"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Alle afbeeldingen zonder OCR-tekst met OCR lezen"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "OCR _van alle afbeeldingen herhalen"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Alle afbeeldingen opnieuw met OCR lezen"
 
 msgid "Tree"
 msgstr "Boom"
@@ -2125,28 +2125,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Alleen lezen modus van de geselecteerde knoop wisselen"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Tak met wachtwoord beveiligen..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "De geselecteerde knoop en de subknopen met een wachtwoord versleutelen"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Wachtwoord van de tak wijzigen..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Het wachtwoord van het geselecteerde beveiligde gebied wijzigen"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "Wachtwoordbeveiliging _verwijderen..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "De wachtwoordbeveiliging van het geselecteerde gebied verwijderen"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Beveiligde gebieden vergrendelen"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Alle ontgrendelde beveiligde gebieden nu vergrendelen"
 
 msgid "Cop_y Link to Node"
 msgstr "Ko_pieer link naar knoop"
@@ -2155,10 +2155,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopieer link van de geselecteerde knoop naar het klembord"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Door _labels bladeren..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Door de labels bladeren en de knopen die ze hebben"
 
 msgid "E_xpand All Nodes"
 msgstr "Alle knopen _uitklappen"
@@ -2305,10 +2305,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Boom weergeven/verbergen wisselen"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "_Tijdlijn tonen/verbergen"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Het paneel van de tijdlijn tonen of verbergen"
 
 msgid "Show/Hide _Menubar"
 msgstr "Menubalk weergeven/verbergen"
@@ -2448,7 +2448,7 @@ msgid "_Export To Morello"
 msgstr "_Exporteer naar Morello"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Exporteren naar een Morello-bestand"
 
 msgid "Help"
 msgstr "Hulp"
@@ -2586,7 +2586,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Geselecteerde afbeelding opslaan als PNG bestand"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Eigenschappen van de afbeelding..."
 
 msgid "C_ut Image"
 msgstr "_Afbeelding knippen"
@@ -2619,10 +2619,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "De koppeling geassocieerd met afbeelding verwijderen"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR van deze afbeelding"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "De tekst van deze afbeelding met OCR lezen"
 
 msgid "Edit the Underlying Link"
 msgstr "Onderliggende koppeling wijzigen"
@@ -2664,7 +2664,7 @@ msgid "Menu Bar"
 msgstr "Menubalk"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Contextmenu's"
 
 msgid "Keyboard Shortcuts"
 msgstr "Sneltoetsen"
@@ -2688,7 +2688,7 @@ msgid "Spell Check Language"
 msgstr "Spellingcontrole taal"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Er is geen woordenboek op deze computer geïnstalleerd."
 
 msgid "Reset to Default"
 msgstr "Terugzetten naar standaardwaarden"
@@ -2697,10 +2697,10 @@ msgid "Timestamp Format"
 msgstr "Tijdstempel opmaak"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Maximale grootte van ingesloten bestanden"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Gebruik relatieve paden voor bestanden en mappen"
@@ -2709,7 +2709,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Regels laten teruglopen in nieuwe knopen"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Teksteditor"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Schakel automatisch vervangen slimme aanhalingstekens in"
@@ -2733,7 +2733,7 @@ msgid "No Icon"
 msgstr "Geen pictogram"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Een lettertype kiezen"
 
 msgid "Fonts"
 msgstr "Lettertypen"
@@ -2754,10 +2754,10 @@ msgid "Minutes"
 msgstr "Minuten"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Beveiligde gebieden vergrendelen na"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Minuten zonder activiteit"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Reservekopie maken voor opslaan"
@@ -2772,14 +2772,14 @@ msgid "Reload Document From Last Session"
 msgstr "Document laden uit laatste sessie"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Vragen voordat AI-agenten verwijderen"
 
 msgid "Enable Debug Log"
 msgstr "Schakel debug log in"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Het logboek wordt geschreven in %s"
 
 msgid "Language"
 msgstr "Taal"
@@ -2890,55 +2890,55 @@ msgid "System Default"
 msgstr "Systeem standaard"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Tijdlijn inschakelen"
 
 msgid "Retention"
-msgstr ""
+msgstr "Bewaren"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Bewaren (dagen van gebruik)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Items worden zoveel dagen bewaard als Morello echt gebruikt wordt, geen kalenderdagen. 0 = onbeperkt."
 
 msgid "Replay"
-msgstr ""
+msgstr "Afspelen"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Afspeelrondes"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Hoe vaak er wordt gewisseld tussen de toestand ervoor en erna bij het afspelen van een item van de tijdlijn."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Markeerkleur"
 
 msgid "Display"
-msgstr ""
+msgstr "Weergave"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Pictogrammen van knopen tonen"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Bezochte knopen tonen"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Als u een knoop opent, komt die in de tijdlijn, zodat de tijdlijn naast de gewijzigde ook de bezochte knopen toont."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Tijdlijn wissen"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Weet u zeker dat u de tijdlijn wilt wissen?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Acties"
 
 msgid "Scalable Tags"
 msgstr "Schaalbare tags"
@@ -2970,7 +2970,7 @@ msgid "Selection Foreground"
 msgstr "Tekstkleur voorgrond"
 
 msgid "Page"
-msgstr ""
+msgstr "Pagina"
 
 msgid "Icon Theme"
 msgstr "Iconen thema"
@@ -2991,7 +2991,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Geen sneltoets"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Druk op de toetsen"
 
 msgid "Change Selected"
 msgstr "Pas de geselecteerde aan"
@@ -3011,22 +3011,22 @@ msgid "Style of the Text"
 msgstr "Tekststijl"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Nieuw submenu..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Naar bovenliggend menu verplaatsen..."
 
 msgid "Select Element to Add"
 msgstr "Selecteer toe te voegen element"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Naam van het submenu"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Selecteer de bovenliggende doelknoop"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "De naam van de knoop mag geen komma of accolades bevatten."
 
 msgid "Tab:"
 msgstr "Tabblad:"
@@ -3035,22 +3035,22 @@ msgid "Remove Selected"
 msgstr "Verwijder de geselecteerde"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Menu omhoog"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Menu omlaag"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Menu:"
 
 msgid "Link"
 msgstr "Link"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Tabelcel"
 
 msgid "Image"
-msgstr ""
+msgstr "Afbeelding"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3059,40 +3059,40 @@ msgid "Anchor"
 msgstr "Anker"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Ingesloten bestand"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Contextmenu:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Beveiligd"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Ongeldige knoop."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "De inhoud van het gebied kon niet worden gelezen."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "De inhoud van het gebied kon niet worden versleuteld."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "De versleutelingssleutel kon niet worden gemaakt."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Het gebied is niet ontgrendeld."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Verkeerd wachtwoord"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "De inhoud van het gebied kon niet worden hersteld."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Bewerkingsmodus voor tekenvlakken"
 
 msgid "Stop"
-msgstr ""
+msgstr "Stoppen"
 
 msgid "Word Count"
 msgstr "Woorden tellen"
@@ -3112,20 +3112,20 @@ msgstr "Zoom"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Open het in cherrytree-docmodel, kies Bestand > Opslaan als, en sla het op als SQLite, niet beveiligd (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello opent geen documenten die een map met bestanden zijn."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello opent geen versleutelde documenten. Het heeft met een wachtwoord beveiligde gebieden."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello opent geen XML-documenten."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Dit is geen document van Morello."
 
 msgid "Writing to Disk..."
 msgstr "Naar schijf wegschrijven..."
@@ -3164,23 +3164,23 @@ msgstr ""
 "bron opnieuw."
 
 msgid "Visited"
-msgstr ""
+msgstr "Bezocht"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 actie"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s acties"
 
 msgid "deleted"
-msgstr ""
+msgstr "verwijderd"
 
 msgid "Operation"
-msgstr ""
+msgstr "Bewerking"
 
 msgid "Time"
-msgstr ""
+msgstr "Tijd"
 
 msgid "Home"
 msgstr "Start"

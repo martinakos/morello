@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "Tipul de imagine nu este recunoscut"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Nu se poate insera un tabel într-o celulă de tabel formatat."
 
 msgid "CSV File"
 msgstr "Fișier CSV"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "Inserează ancoră"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Nu se poate insera o linie orizontală într-o celulă de tabel."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "Nu s-a putut prelua conținutul nodului '%s'"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Nu se poate insera un cuprins într-o celulă de tabel formatat."
 
 msgid "Special Characters"
 msgstr "Caractere speciale"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "Scrierea pe %s a eșuat"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Unele zone protejate cu parolă sunt blocate."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Conținutul lor nu va fi exportat:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Continuați oricum?"
 
 msgid "PDF File"
 msgstr "Fișier PDF"
@@ -90,11 +90,11 @@ msgstr "Fișier Preferințe"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Eroare la citirea fișierului '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Fișierul '%s' nu poate fi scris"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' este un dosar"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>Doriți să îl înlocuiți?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "Accesul agenților AI este refuzat"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "Accesul agenților AI este permis"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Agenții AI pot acum citi și modifica documentul deschis."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Pentru a conecta un agent, faceți acest lucru o singură dată:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, într-un terminal:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, într-un terminal:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, în ~/.gemini/settings.json la \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, în ~/.copilot/mcp-config.json la \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Un agent vă întreabă înainte de a șterge, iar fiecare modificare făcută de un agent poate fi anulată cu Anulează."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr ""
@@ -176,7 +176,7 @@ msgid "Pick a Background Color"
 msgstr "Alege o culoare de fundal"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Evidențiază ca un cod"
 
 msgid "Checking for Newer Version..."
 msgstr "Se caută versiuni mai noi..."
@@ -205,10 +205,10 @@ msgstr "Nodul selectat"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Fișierul '%s' nu a putut fi importat."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Nu conține nimic de acest fel."
 
 msgid "PNG Image"
 msgstr "Imagine PNG"
@@ -239,7 +239,7 @@ msgstr "Redenumește"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Fișierele pentru citirea textului din imagini nu sunt în %s"
 
 msgid "No Table is Selected."
 msgstr "Niciun text nu a fost selectat."
@@ -254,10 +254,10 @@ msgid "Node Properties"
 msgstr "Proprietăți nod"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Această zonă protejată cu parolă este blocată."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Deblocați-o mai întâi, ca să vedeți ce s-ar șterge."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -267,20 +267,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Acest nod <b>are copii, se vor șterge de asemenea!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "O zonă protejată cu parolă nu poate conține alta."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Mutați în afara zonei protejate cu parolă?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Acest nod și subnodurile lui nu vor mai fi criptate."
 
 msgid "Select the New Parent"
 msgstr "Selectați nou părinte"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Nodul '%s' nu a fost găsit"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Noul părinte nu poate să fie nodul în curs de mutare!"
@@ -296,19 +296,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s Proprietăți nod schimbate"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Acest nod este deja protejat cu parolă."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Acest nod este deja într-o zonă protejată cu parolă."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Acest nod nu este protejat cu parolă."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Eliminați protecția cu parolă?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Acest document nu are zone protejate cu parolă."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr ""
@@ -320,10 +320,10 @@ msgstr ""
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "Ștergeri de către agenții AI permise până la %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Arată acest ajutor"
 
 msgid "Print Morello version"
 msgstr "Printează versiune Morello"
@@ -367,31 +367,31 @@ msgstr ""
 "principală"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Conectează un agent AI la Morello care rulează"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Documentele de deschis"
 
 msgid "About Morello"
 msgstr "Despre Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "O aplicație ierarhică pentru notițe"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Bazat pe %1, derivat din %2"
 
 msgid "About"
-msgstr ""
+msgstr "Despre"
 
 msgid "Authors"
-msgstr ""
+msgstr "Autori"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Grafică de"
 
 msgid "License"
-msgstr ""
+msgstr "Licență"
 
 msgid "Info"
 msgstr "Informații"
@@ -400,16 +400,16 @@ msgid "Copy"
 msgstr "Copiază"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "Agent AI"
 
 msgid "Deny"
-msgstr ""
+msgstr "Refuză"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Permite ștergeri timp de 10 minute"
 
 msgid "Allow"
-msgstr ""
+msgstr "Permite"
 
 msgid "Pick a Color"
 msgstr "Alege o culoare"
@@ -436,10 +436,10 @@ msgid "Flip Vertically"
 msgstr "Rotește pe verticală"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Pixeli"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Procent"
 
 msgid "Lock aspect ratio"
 msgstr "Păstrează proporțiile"
@@ -469,7 +469,7 @@ msgid "Not scanned"
 msgstr "Nescanat"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Repetă OCR"
 
 msgid "Latex Text"
 msgstr "Text latex"
@@ -490,49 +490,49 @@ msgid "Image Size dpi"
 msgstr "Mărimea imaginii dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Inserează text"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Editează textul"
 
 msgid "Text"
 msgstr "Text"
 
 msgid "Font"
-msgstr ""
+msgstr "Font"
 
 msgid "Size"
 msgstr "Mărime"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Proprietățile planșei"
 
 msgid "Name"
 msgstr "Nume"
 
 msgid "Background"
-msgstr ""
+msgstr "Fundal"
 
 msgid "Color"
 msgstr "Culoare"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Opacitate"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Aspect"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Raza colțurilor"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Arată marginea planșei și când este inactivă"
 
 msgid "Insert Table"
 msgstr "Inserează tabel"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Dimensiunea tabelului"
 
 msgid "Rows"
 msgstr "Rânduri"
@@ -541,13 +541,13 @@ msgid "Columns"
 msgstr "Coloane"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Proprietățile coloanei"
 
 msgid "Min Width"
-msgstr ""
+msgstr "Lățime minimă"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Înălțime minimă"
 
 msgid "Import from CSV File"
 msgstr "Importă din fișier CSV"
@@ -556,7 +556,7 @@ msgid "Edit Table Properties"
 msgstr "Editează proprietăți tabel"
 
 msgid "None"
-msgstr ""
+msgstr "Niciuna"
 
 msgid "Apply to:"
 msgstr "Aplică la:"
@@ -598,19 +598,19 @@ msgid "Bottom"
 msgstr "Jos"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Alinierea textului"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Orizontal:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Vertical:"
 
 msgid "Wrap text"
 msgstr "Încadrează textul"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Încadrarea textului"
 
 msgid "Border"
 msgstr "Bordură"
@@ -633,7 +633,7 @@ msgstr "Resetează"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Cel puțin o zonă protejată cu parolă a fost omisă pentru că este blocată.\nDeblocați-o și căutați din nou pentru a include conținutul ei."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -647,7 +647,7 @@ msgstr ""
 "Caută -> Elimină toate regulile de excludere din căutare"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Cel puțin un nod nu a fost modificat pentru că este doar pentru citire."
 
 msgid "Node Name"
 msgstr "Nume nod"
@@ -659,10 +659,10 @@ msgid "Line Content"
 msgstr "Conținut rând"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Text în imagini"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Planșă"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Înlocuiește în mai multe noduri"
@@ -749,7 +749,7 @@ msgid "Node Name and Tags"
 msgstr "Nume și etichete nod"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Planșe de desen"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Doar nodul si subnoduri selectate"
@@ -761,7 +761,7 @@ msgid "Replace in Link Targets"
 msgstr "Înlocuiește în destinațiile linkurilor"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Opțiuni de înlocuire"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -815,30 +815,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Dorești să salvezi schimbările?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Renunță"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Introduceți parola pentru '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Arată parola"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Protejează '%s' cu parolă"
 
 msgid "Password"
 msgstr "Parolă"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Repetați parola"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Acest nod și toate subnodurile lui vor fi criptate în document."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Dacă pierdeți această parolă, conținutul nu poate fi recuperat."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Câmpurile parolă trebuie să fie completate."
@@ -847,31 +847,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "Cele două parole inserate nu se potrivesc."
 
 msgid "Search"
-msgstr ""
+msgstr "Caută"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Inserează un emoji"
 
 msgid "Add"
 msgstr "Adaugă"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Elimină culoarea utilizatorului din paletă"
 
 msgid "Remove"
 msgstr "Șterge"
 
 msgid "Select"
-msgstr ""
+msgstr "Selectează"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Creat"
 
 msgid "Modified"
-msgstr ""
+msgstr "Modificat"
 
 msgid "Select File"
 msgstr "Selectează fișier"
@@ -917,19 +917,19 @@ msgid "Quick Node Selection"
 msgstr "Selectare nod rapidă"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Răsfoiește etichetele"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Caută eticheta"
 
 msgid "Tag"
-msgstr ""
+msgstr "Etichetă"
 
 msgid "Nodes"
 msgstr "Noduri"
 
 msgid "Node"
-msgstr ""
+msgstr "Nod"
 
 msgid "Path"
 msgstr "Cale"
@@ -944,7 +944,7 @@ msgid "Underline"
 msgstr "Subliniază"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Tăiat"
 
 msgid "Use Selected Color"
 msgstr "Utilizează culoarea selectată"
@@ -971,7 +971,7 @@ msgid "Exclude from Searches"
 msgstr "Exclude din căutare"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Ascunde de agenții AI"
 
 msgid "Read Only"
 msgstr "Doar pentru citit"
@@ -980,29 +980,29 @@ msgid "Wrap Lines"
 msgstr "Încadrează liniile"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Protejat cu parolă (deblocat)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Protejat cu parolă (blocat)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "În zona protejată '%s'"
 
 msgid "Unique Id"
 msgstr "Id unic"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Dimensiune totală"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Imagini"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Citite cu OCR"
 
 msgid "Involved Nodes"
 msgstr "Nod implicat"
@@ -1035,7 +1035,7 @@ msgid "Tree Summary Information"
 msgstr "Sumar informație arbore"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Numărul de noduri"
 
 msgid "Number of Images"
 msgstr "Număr de imagini"
@@ -1053,154 +1053,154 @@ msgid "Number of Anchors"
 msgstr "Număr de ancore"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Creion"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Linie frântă"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Curbă Bézier"
 
 msgid "Shape"
-msgstr ""
+msgstr "Formă"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Dreptunghi"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Formă (Dreptunghi)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Dreptunghi rotunjit"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Formă (Dreptunghi rotunjit)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Elipsă"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Formă (Elipsă)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Triunghi"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Formă (Triunghi)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Romb"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Formă (Romb)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Săgeată"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Formă (Săgeată)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Săgeată dublă"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Formă (Săgeată dublă)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Rotește"
 
 msgid "Scale"
 msgstr "Scalează"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Grosimea liniei"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Vârfuri de săgeată"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Sfârșit (plin)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Sfârșit (deschis)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Început (plin)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Început (deschis)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Ambele (plin)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Ambele (deschis)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Stilul liniei"
 
 msgid "Solid"
-msgstr ""
+msgstr "Continuă"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Întreruptă"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Punctată"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Linie-punct"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Culoarea liniei"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Culoarea de umplere"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Umple formele"
 
 msgid "Fill"
 msgstr "Umplere"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Șterge planșa de desen"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Sigur doriți să ștergeți această planșă de desen?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Taie liniile"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Copiază liniile"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Lipește liniile"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Șterge liniile"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Proprietățile planșei..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Taie planșa de desen"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Copiază planșa de desen"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Lipește planșa de desen"
 
 msgid "Index"
 msgstr "Cuprins"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Cuprins"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Imprimanta nu funcționează"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1247,16 +1247,16 @@ msgid "Markdown Document"
 msgstr "Document Markdown"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Nu există acțiuni de anulat"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Nu există acțiuni de refăcut"
 
 msgid "Remove from list"
 msgstr "Elimină din listă"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Nu există documente recente"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1276,16 +1276,16 @@ msgstr "Sursa nodului nu mai este disponibilă."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Nu există dicționar ortografic pentru '%s'. Alegeți altul în preferințe."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Nicio sugestie"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Adaugă în dicționar"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Ignoră"
 
 msgid "Show Menubar:"
 msgstr "Arată bara de status:"
@@ -1294,7 +1294,7 @@ msgstr "Arată bara de status:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Eroare la citirea documentului:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Dorești să deschizi ultima salvare de siguranță?"
@@ -1310,14 +1310,14 @@ msgstr "Niciun nod numit '%s' nu a fost găsit."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Noduri care arătau pagina altui nod: %s. Morello i-a dat fiecăruia o copie proprie, iar fișierul le păstrează când este salvat."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Deschideți un document într-un format vechi (%s).\nFolosiți \"Salvează ca\" pentru a-l salva ca fișier %s și a avea toate funcțiile acestei versiuni."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Fișiere temporare au fost create și deschise cu aplicații externe."
@@ -1338,7 +1338,7 @@ msgstr ""
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Mută în '%s'"
 
 msgid "_File"
 msgstr "_Fișier"
@@ -1374,7 +1374,7 @@ msgid "Node _Move"
 msgstr "Nod _Mută"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Protecție cu parolă"
 
 msgid "Nod_es Sort"
 msgstr "Sor_teaza Noduri"
@@ -1422,7 +1422,7 @@ msgid "Ro_w"
 msgstr "Ro_w"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Coloană"
 
 msgid "_Row"
 msgstr "_Rând"
@@ -1557,16 +1557,16 @@ msgid "Insert an Anchor"
 msgstr "Inserează o ancoră"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "Planșă de desen _nouă"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Creează o planșă de desen nouă"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "Mod_ul de editare a planșelor"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Pornește/oprește modul de editare a planșelor"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Inserează T_OC și capete colapsatori..."
@@ -1587,13 +1587,13 @@ msgid "Insert a Special Character"
 msgstr "Inserează un caracter special"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Inserea_ză emoji..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Insereaz_ă linie orizontală"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Inserează linie orizontală"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Minusculă a selecției/cuvântului"
@@ -1614,16 +1614,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Comută cazul pentru selecție/cuvântul subscris"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Taie"
 
 msgid "Cut"
 msgstr "Taie"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Copiază"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Lipește"
 
 msgid "Paste"
 msgstr "Lipește"
@@ -1806,22 +1806,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Sortează toate rândurile crescător"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Aliniază celula la stânga"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Aliniază la stânga conținutul celulei curente"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "_Centrează celula pe orizontală"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Centrează pe orizontală conținutul celulei curente"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Aliniază celula _la dreapta"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Aliniază la dreapta conținutul celulei curente"
 
 msgid "_Edit Table Properties..."
 msgstr "_Editează proprietăți tabel..."
@@ -1857,10 +1857,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Elimină formatarea de la textul selectat"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "E_vidențiază ca un cod..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Colorează textul selectat ca un cod"
 
 msgid "Text _Color Foreground"
 msgstr "Text _culoare prim-plan"
@@ -2041,22 +2041,22 @@ msgid "_Command Palette..."
 msgstr "_Paletă de comenzi..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "Permite/_refuză accesul agenților AI"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Permite sau refuză agenților AI (MCP) accesul la documentul deschis"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR pentru toate imaginile"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Citește cu OCR toate imaginile fără text OCR"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Repetă OCR pentru toate imaginile"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Citește din nou cu OCR toate imaginile"
 
 msgid "Tree"
 msgstr "Arbore"
@@ -2138,28 +2138,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Comută opțiunea doar citire a nodului selectat"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Protejează ramura cu parolă..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Criptează cu o parolă nodul selectat și subnodurile lui"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Schimbă parola ramurii..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Schimbă parola zonei protejate selectate"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "_Elimină protecția cu parolă..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Elimină protecția cu parolă din zona selectată"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Blochează zonele protejate"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Blochează acum toate zonele protejate deblocate"
 
 msgid "Cop_y Link to Node"
 msgstr "Cop_iază link către nod"
@@ -2168,10 +2168,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Copiază link către nod selectat"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "R_ăsfoiește etichetele..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Răsfoiește etichetele și nodurile care le au"
 
 msgid "E_xpand All Nodes"
 msgstr "_Dezvoltă toate nodurile"
@@ -2320,10 +2320,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Comută arată/ascunde arbore"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "_Arată/ascunde cronologia"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Arată sau ascunde panoul cronologiei"
 
 msgid "Show/Hide _Menubar"
 msgstr "Arată/ascunde bara de status"
@@ -2461,7 +2461,7 @@ msgid "_Export To Morello"
 msgstr "_Exportă către Morello"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Exportă într-un fișier Morello"
 
 msgid "Help"
 msgstr "Ajutor"
@@ -2599,7 +2599,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Salvează imaginea selectată ca fișier PNG"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Proprietățile imaginii..."
 
 msgid "C_ut Image"
 msgstr "_Taie imagine"
@@ -2632,10 +2632,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Omite linkul asociat cu imaginea"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR pentru această imagine"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Citește cu OCR textul acestei imagini"
 
 msgid "Edit the Underlying Link"
 msgstr "Editează linkul sub"
@@ -2677,7 +2677,7 @@ msgid "Menu Bar"
 msgstr "Bara de meniu"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Meniuri contextuale"
 
 msgid "Keyboard Shortcuts"
 msgstr "Scurtături tastatură"
@@ -2701,7 +2701,7 @@ msgid "Spell Check Language"
 msgstr "Limbă verificare ortografică"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Pe acest calculator nu este instalat niciun dicționar."
 
 msgid "Reset to Default"
 msgstr "Setări inițiale"
@@ -2710,10 +2710,10 @@ msgid "Timestamp Format"
 msgstr "Format indice timp"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Limita de mărime a fișierelor încorporate"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Utilizează căi relative pentru fișiere și directoare"
@@ -2722,7 +2722,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Încadrează liniile în nodurile noi"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Editor de text"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Activează înlocuire automată citate inteligente"
@@ -2746,7 +2746,7 @@ msgid "No Icon"
 msgstr "Nicio pictogramă"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Alege un font"
 
 msgid "Fonts"
 msgstr "Fonturi"
@@ -2767,10 +2767,10 @@ msgid "Minutes"
 msgstr "Minute"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Blochează zonele protejate cu parolă după"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Minute de inactivitate"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Creează o copie backup înainte de a salva"
@@ -2785,14 +2785,14 @@ msgid "Reload Document From Last Session"
 msgstr "Reîncarcă document din ultima sesiune"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Întreabă înainte ca agenții AI să șteargă"
 
 msgid "Enable Debug Log"
 msgstr "Activare jurnal depanare"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Jurnalul este scris în %s"
 
 msgid "Language"
 msgstr "Limbă"
@@ -2903,55 +2903,55 @@ msgid "System Default"
 msgstr "Setări implicite sistem"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Activează cronologia"
 
 msgid "Retention"
-msgstr ""
+msgstr "Păstrare"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Păstrare (zile de utilizare)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Intrările sunt păstrate atâtea zile câte este folosit cu adevărat Morello, nu zile calendaristice. 0 = nelimitat."
 
 msgid "Replay"
-msgstr ""
+msgstr "Redare"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Cicluri de redare"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "De câte ori se alternează între starea dinainte și cea de după la redarea unei intrări din cronologie."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Culoare de evidențiere"
 
 msgid "Display"
-msgstr ""
+msgstr "Afișare"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Arată pictogramele nodurilor"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Arată nodurile vizitate"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Deschiderea unui nod îl adaugă în cronologie, astfel încât ea arată și nodurile vizitate, pe lângă cele modificate."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Golește cronologia"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Sigur doriți să goliți cronologia?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Acțiuni"
 
 msgid "Scalable Tags"
 msgstr "Etichete scalabile"
@@ -2981,7 +2981,7 @@ msgid "Selection Foreground"
 msgstr "Suprafață selecție"
 
 msgid "Page"
-msgstr ""
+msgstr "Pagină"
 
 msgid "Icon Theme"
 msgstr "Temă pictograme"
@@ -3002,7 +3002,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Nicio scurtătură de tastatură"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Apăsați tastele"
 
 msgid "Change Selected"
 msgstr "Schimbă cele selectate"
@@ -3022,22 +3022,22 @@ msgid "Style of the Text"
 msgstr "Stilul textului"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Submeniu nou..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Mută în meniul părinte..."
 
 msgid "Select Element to Add"
 msgstr "Selectează elementul pentru adăugare"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Numele submeniului"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Selectați nodul părinte de destinație"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Numele nodului nu poate avea virgulă sau acolade."
 
 msgid "Tab:"
 msgstr "Filă:"
@@ -3046,22 +3046,22 @@ msgid "Remove Selected"
 msgstr "Elimină selecția"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Mută meniul în sus"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Mută meniul în jos"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Meniu:"
 
 msgid "Link"
 msgstr "Legătură"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Celulă de tabel"
 
 msgid "Image"
-msgstr ""
+msgstr "Imagine"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3070,40 +3070,40 @@ msgid "Anchor"
 msgstr "Ancoră"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Fișier încorporat"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Meniu contextual:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Protejat"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Nod nevalid."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Conținutul zonei nu a putut fi citit."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Conținutul zonei nu a putut fi criptat."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Cheia de criptare nu a putut fi generată."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Zona nu este deblocată."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Parolă greșită"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Conținutul zonei nu a putut fi restaurat."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Modul de editare a planșelor"
 
 msgid "Stop"
-msgstr ""
+msgstr "Oprește"
 
 msgid "Word Count"
 msgstr "Numărare cuvinte"
@@ -3123,20 +3123,20 @@ msgstr "Zoom"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Deschideți-l în cherrytree-docmodel, alegeți Fișier > Salvează ca și salvați-l ca SQLite, neprotejat (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello nu deschide documente care sunt un dosar cu fișiere."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello nu deschide documente criptate. Are zone protejate cu parolă."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello nu deschide documente XML."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Acesta nu este un document Morello."
 
 msgid "Writing to Disk..."
 msgstr "Se scrie pe disk..."
@@ -3176,23 +3176,23 @@ msgstr ""
 "sursa partajată."
 
 msgid "Visited"
-msgstr ""
+msgstr "Vizitat"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 acțiune"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s acțiuni"
 
 msgid "deleted"
-msgstr ""
+msgstr "șters"
 
 msgid "Operation"
-msgstr ""
+msgstr "Operație"
 
 msgid "Time"
-msgstr ""
+msgstr "Ora"
 
 msgid "Home"
 msgstr "Acasă"

@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "Kuvaformaattia ei tunnistettu"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Taulukkoa ei voi lisätä muotoillun taulukon soluun."
 
 msgid "CSV File"
 msgstr "CSV -tiedosto"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "Lisää ankkuri"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Vaakaviivaa ei voi lisätä taulukon soluun."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "Solmun '%s' sisällön hakeminen epäonnistui"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Sisällysluetteloa ei voi lisätä muotoillun taulukon soluun."
 
 msgid "Special Characters"
 msgstr "Erikoismerkit"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "Kirjoitus kohteeseen %s epäonnistui"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Jotkin salasanalla suojatut alueet ovat lukittuja."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Niiden sisältö jätetään pois viennistä:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Jatketaanko silti?"
 
 msgid "PDF File"
 msgstr "PDF -tiedosto"
@@ -90,11 +90,11 @@ msgstr "Asetustiedosto"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Virhe tiedoston '%s' jäsentämisessä"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Tiedostoa '%s' ei voi kirjoittaa"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' on kansio"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>Haluatko korvata sen?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "Tekoälyagenttien pääsy estetty"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "Tekoälyagenttien pääsy sallittu"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Tekoälyagentit voivat nyt lukea ja muuttaa avointa asiakirjaa."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Yhdistä agentti tekemällä tämä kerran:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, päätteessä:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, päätteessä:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, tiedostossa ~/.gemini/settings.json kohdassa \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, tiedostossa ~/.copilot/mcp-config.json kohdassa \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Agentti kysyy sinulta ennen poistamista, ja jokaisen agentin tekemän muutoksen voi kumota Kumoa-toiminnolla."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Aikaisempaa etsintää ei ole tehty tämän istunnon aikana."
@@ -173,7 +173,7 @@ msgid "Pick a Background Color"
 msgstr "Valitse taustan väri"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Korosta koodina"
 
 msgid "Checking for Newer Version..."
 msgstr "Tarkistetaan uudempaa versiota..."
@@ -202,10 +202,10 @@ msgstr "Valittu solmu"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Tiedostoa '%s' ei voitu tuoda."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Siinä ei ole mitään tämäntyyppistä."
 
 msgid "PNG Image"
 msgstr "PNG -kuva"
@@ -236,7 +236,7 @@ msgstr "Nimeä uudelleen"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Kuvien tekstin lukemiseen tarvittavat tiedostot eivät ole kansiossa %s"
 
 msgid "No Table is Selected."
 msgstr "Taulukkoa ei ole valittu."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Solmun ominaisuudet"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Tämä salasanalla suojattu alue on lukittu."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Avaa lukitus ensin, jotta näet, mitä poistettaisiin."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Solmulla <b>on jälkeläisiä, jotka poistetaan myös!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Salasanalla suojattu alue ei voi sisältää toista."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Siirretäänkö pois salasanalla suojatulta alueelta?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Tätä solmua ja sen alasolmuja ei enää salata."
 
 msgid "Select the New Parent"
 msgstr "Valitse uusi vanhempi"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Solmua '%s' ei löydy"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Uusi vanhempi ei voi olla uusin siirrettävä solmu!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s solmujen ominaisuuksia muutettu"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Tämä solmu on jo suojattu salasanalla."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Tämä solmu on jo salasanalla suojatulla alueella."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Tätä solmua ei ole suojattu salasanalla."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Poistetaanko salasanasuojaus?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Tässä asiakirjassa ei ole salasanalla suojattuja alueita."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Työkalurivin ikonien koko on jo suurin mahdollinen."
@@ -315,10 +315,10 @@ msgstr "Työkalurivin ikonien koko on jo pienin mahdollinen."
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "Tekoälyagentit saavat poistaa %s asti"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Näytä tämä ohje"
 
 msgid "Print Morello version"
 msgstr "Tulosta Morello:n versio"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Suorita toissijaisessa istunnossa, erillään pääistunnosta"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Yhdistä tekoälyagentti käynnissä olevaan Morelloon"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Avattavat asiakirjat"
 
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Hierarkkinen muistiinpanosovellus"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Perustuu ohjelmaan %1, joka on ohjelman %2 haarauma"
 
 msgid "About"
-msgstr ""
+msgstr "Tietoja"
 
 msgid "Authors"
-msgstr ""
+msgstr "Tekijät"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Grafiikka"
 
 msgid "License"
-msgstr ""
+msgstr "Lisenssi"
 
 msgid "Info"
 msgstr "Info"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Kopioi"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "Tekoälyagentti"
 
 msgid "Deny"
-msgstr ""
+msgstr "Estä"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Salli poistaminen 10 minuutin ajan"
 
 msgid "Allow"
-msgstr ""
+msgstr "Salli"
 
 msgid "Pick a Color"
 msgstr "Valitse väri"
@@ -427,10 +427,10 @@ msgid "Flip Vertically"
 msgstr "Peilaa pystysuunnassa"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Kuvapisteet"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Prosentit"
 
 msgid "Lock aspect ratio"
 msgstr "Säilytä kuvasuhde"
@@ -460,7 +460,7 @@ msgid "Not scanned"
 msgstr "Ei skannattu"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Suorita OCR uudelleen"
 
 msgid "Latex Text"
 msgstr "Latex -teksti"
@@ -481,49 +481,49 @@ msgid "Image Size dpi"
 msgstr "Kuvakoko dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Lisää teksti"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Muokkaa tekstiä"
 
 msgid "Text"
 msgstr "Teksti"
 
 msgid "Font"
-msgstr ""
+msgstr "Fontti"
 
 msgid "Size"
 msgstr "Koko"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Piirtoalueen ominaisuudet"
 
 msgid "Name"
 msgstr "Nimi"
 
 msgid "Background"
-msgstr ""
+msgstr "Tausta"
 
 msgid "Color"
 msgstr "Väri"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Peittävyys"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Ulkoasu"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Kulmien säde"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Näytä piirtoalueen reuna myös, kun se ei ole aktiivinen"
 
 msgid "Insert Table"
 msgstr "Lisää taulukko"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Taulukon koko"
 
 msgid "Rows"
 msgstr "Rivit"
@@ -532,13 +532,13 @@ msgid "Columns"
 msgstr "Sarakkeet"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Sarakkeen ominaisuudet"
 
 msgid "Min Width"
 msgstr "Vähimmäisleveys"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Vähimmäiskorkeus"
 
 msgid "Import from CSV File"
 msgstr "Tuo CSV -tiedostosta"
@@ -547,7 +547,7 @@ msgid "Edit Table Properties"
 msgstr "Muokkaa taulukon ominaisuuksia"
 
 msgid "None"
-msgstr ""
+msgstr "Ei mitään"
 
 msgid "Apply to:"
 msgstr "Käytä kohteeseen:"
@@ -589,19 +589,19 @@ msgid "Bottom"
 msgstr "Ala"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Tekstin tasaus"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Vaakasuunta:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Pystysuunta:"
 
 msgid "Wrap text"
 msgstr "Rivitä teksti"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Tekstin rivitys"
 
 msgid "Border"
 msgstr "Reuna"
@@ -624,7 +624,7 @@ msgstr "Palauta"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Ainakin yksi salasanalla suojattu alue ohitettiin, koska se on lukittu.\nAvaa lukitus ja hae uudelleen, jotta sen sisältö tulee mukaan."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -638,7 +638,7 @@ msgstr ""
 "Etsi -> Tyhjennä kaikki poissulkemiset hausta"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Ainakin yhtä solmua ei muutettu, koska se on vain luettavissa."
 
 msgid "Node Name"
 msgstr "Solmun nimi"
@@ -650,10 +650,10 @@ msgid "Line Content"
 msgstr "Rivin sisältö"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Teksti kuvissa"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Piirtoalue"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Korvaa useissa solmuissa"
@@ -740,7 +740,7 @@ msgid "Node Name and Tags"
 msgstr "Solmun nimi ja avainsanat"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Piirtoalueet"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Vain valittu solmu ja alasolmut"
@@ -752,7 +752,7 @@ msgid "Replace in Link Targets"
 msgstr "Korvaa linkkikohteissa"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Korvausasetukset"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -806,30 +806,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Haluatko tallentaa muutokset?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Hylkää"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Anna kohteen '%s' salasana"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Näytä salasana"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Suojaa '%s' salasanalla"
 
 msgid "Password"
 msgstr "Salasana"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Toista salasana"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Tämä solmu ja kaikki sen alasolmut salataan asiakirjassa."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Jos kadotat tämän salasanan, sisältöä ei voi palauttaa."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Salasanakentät on täytettävä."
@@ -838,31 +838,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "Kaksi syötettyä salasanaa eivät täsmää."
 
 msgid "Search"
-msgstr ""
+msgstr "Hae"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Lisää emoji"
 
 msgid "Add"
 msgstr "Lisää"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Poista käyttäjän väri paletista"
 
 msgid "Remove"
 msgstr "Poista"
 
 msgid "Select"
-msgstr ""
+msgstr "Valitse"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Luotu"
 
 msgid "Modified"
-msgstr ""
+msgstr "Muokattu"
 
 msgid "Select File"
 msgstr "Valitse tiedosto"
@@ -908,19 +908,19 @@ msgid "Quick Node Selection"
 msgstr "Solmun pikavalinta"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Selaa avainsanoja"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Hae avainsanaa"
 
 msgid "Tag"
-msgstr ""
+msgstr "Avainsana"
 
 msgid "Nodes"
 msgstr "Solmut"
 
 msgid "Node"
-msgstr ""
+msgstr "Solmu"
 
 msgid "Path"
 msgstr "Polku"
@@ -935,7 +935,7 @@ msgid "Underline"
 msgstr "Alleviivaus"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Yliviivaus"
 
 msgid "Use Selected Color"
 msgstr "Käytä valittua väriä"
@@ -962,7 +962,7 @@ msgid "Exclude from Searches"
 msgstr "Sulje pois hauista"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Piilota tekoälyagenteilta"
 
 msgid "Read Only"
 msgstr "Vain-luku"
@@ -971,29 +971,29 @@ msgid "Wrap Lines"
 msgstr "Rivitä rivit"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Suojattu salasanalla (avattu)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Suojattu salasanalla (lukittu)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "Suojatulla alueella '%s'"
 
 msgid "Unique Id"
 msgstr "Yksilöllinen tunnus"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Koko yhteensä"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Kuvat"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Luettu OCR:llä"
 
 msgid "Involved Nodes"
 msgstr "Liittyvät solmut"
@@ -1026,7 +1026,7 @@ msgid "Tree Summary Information"
 msgstr "Puun tietojen yhteenveto"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Solmujen määrä"
 
 msgid "Number of Images"
 msgstr "Kuvien lukumäärä"
@@ -1044,154 +1044,154 @@ msgid "Number of Anchors"
 msgstr "Ankkurien lukumäärä"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Kynä"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Murtoviiva"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézier-käyrä"
 
 msgid "Shape"
-msgstr ""
+msgstr "Muoto"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Suorakulmio"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Muoto (Suorakulmio)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Pyöristetty suorakulmio"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Muoto (Pyöristetty suorakulmio)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Ellipsi"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Muoto (Ellipsi)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Kolmio"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Muoto (Kolmio)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Vinoneliö"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Muoto (Vinoneliö)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Nuoli"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Muoto (Nuoli)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Kaksoisnuoli"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Muoto (Kaksoisnuoli)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Kierrä"
 
 msgid "Scale"
 msgstr "Asteikko"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Viivan paksuus"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Nuolenkärjet"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Loppu (täytetty)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Loppu (avoin)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Alku (täytetty)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Alku (avoin)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Molemmat (täytetty)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Molemmat (avoin)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Viivan tyyli"
 
 msgid "Solid"
-msgstr ""
+msgstr "Yhtenäinen"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Katkoviiva"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Pisteviiva"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Pistekatkoviiva"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Viivan väri"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Täyttöväri"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Täytä muodot"
 
 msgid "Fill"
 msgstr "Täyttö"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Poista piirtoalue"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Haluatko varmasti poistaa tämän piirtoalueen?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Leikkaa viivat"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Kopioi viivat"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Liitä viivat"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Poista viivat"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Piirtoalueen ominaisuudet..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Leikkaa piirtoalue"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Kopioi piirtoalue"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Liitä piirtoalue"
 
 msgid "Index"
 msgstr "Luettelo"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Sisällysluettelo"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Tulostin ei toimi"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1237,16 +1237,16 @@ msgid "Markdown Document"
 msgstr "Markdown -asiakirja"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Ei kumottavia toimintoja"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Ei uudelleen tehtäviä toimintoja"
 
 msgid "Remove from list"
 msgstr "_Poista listasta"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Ei viimeaikaisia asiakirjoja"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1266,16 +1266,16 @@ msgstr "Lähdepuun solmu ei ole enää saatavilla."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Kielelle '%s' ei ole oikolukusanastoa. Valitse toinen asetuksista."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Ei ehdotuksia"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Lisää sanastoon"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Ohita"
 
 msgid "Show Menubar:"
 msgstr "Näytä valikkopalkki:"
@@ -1284,7 +1284,7 @@ msgstr "Näytä valikkopalkki:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Virhe asiakirjan jäsentämisessä:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Haluatko avata viimeisimmän varmuuskopion?"
@@ -1300,14 +1300,14 @@ msgstr "Solmua nimeltä '%s' ei löydetty."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Solmut, jotka näyttivät toisen solmun sivun: %s. Morello on antanut jokaiselle oman kopion, ja tiedosto säilyttää ne, kun se tallennetaan."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Avaat vanhaa asiakirjamuotoa (%s).\nTallenna se Tallenna nimellä -toiminnolla %s-tiedostona, jotta kaikki tämän version ominaisuudet toimivat."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Väliaikaistiedostot luotiin ja avattiin ulkoisilla sovelluksilla."
@@ -1328,7 +1328,7 @@ msgstr ""
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Siirrä kohteeseen '%s'"
 
 msgid "_File"
 msgstr "_Tiedosto"
@@ -1364,7 +1364,7 @@ msgid "Node _Move"
 msgstr "_Siirrä solmua"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Salasanasuojaus"
 
 msgid "Nod_es Sort"
 msgstr "Solmut _Järjestä"
@@ -1412,7 +1412,7 @@ msgid "Ro_w"
 msgstr "Ri_vi"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Sarake"
 
 msgid "_Row"
 msgstr "_Rivi"
@@ -1547,16 +1547,16 @@ msgid "Insert an Anchor"
 msgstr "Lisää ankkuri"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "Uusi pii_rtoalue"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Luo uusi piirtoalue"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "Piirtoalueiden muokkaustila"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Piirtoalueiden muokkaustila päälle/pois"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Lisää sis_ällysluettelo ja otsikkojen tiivistimet..."
@@ -1577,13 +1577,13 @@ msgid "Insert a Special Character"
 msgstr "Lisää erikoismerkki"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Lisää emo_ji..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Lisää vaakaviiva"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Lisää vaakaviiva"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Valinta/sana pie_naakkosiksi"
@@ -1604,16 +1604,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Vaihda valinta/alla oleva sana suur-/pienaakkosiksi"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Leikkaa"
 
 msgid "Cut"
 msgstr "Leikkaa"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Kopioi"
 
 msgid "_Paste"
-msgstr ""
+msgstr "L_iitä"
 
 msgid "Paste"
 msgstr "Liitä"
@@ -1796,22 +1796,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Järjestä kaikki rivit nousevasti"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Tasaa solu vasemmalle"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Tasaa nykyisen solun sisältö vasemmalle"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "_Keskitä solu vaakasuunnassa"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Keskitä nykyisen solun sisältö vaakasuunnassa"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Tasaa _solu oikealle"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Tasaa nykyisen solun sisältö oikealle"
 
 msgid "_Edit Table Properties..."
 msgstr "_Muokkaa taulukon ominaisuuksia"
@@ -1847,10 +1847,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Poista valitun tekstin muotoilu"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "Ko_rosta koodina..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Väritä valittu teksti koodina"
 
 msgid "Text _Color Foreground"
 msgstr "Tekstin v_äri"
@@ -2027,22 +2027,22 @@ msgid "_Command Palette..."
 msgstr "_Komentopaletti"
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Salli/estä tekoälyagenttien pääsy"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Salli tai estä tekoälyagenttien (MCP) pääsy avoimeen asiakirjaan"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR kaikille kuville"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Lue OCR:llä kaikki kuvat, joilla ei ole OCR-tekstiä"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "OCR _uudelleen kaikille kuville"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Lue kaikki kuvat OCR:llä uudelleen"
 
 msgid "Tree"
 msgstr "Puu"
@@ -2125,28 +2125,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Vaihda valitun solmun Vain luku -ominaisuutta"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Suojaa haara salasanalla..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Salaa valittu solmu ja sen alasolmut salasanalla"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Vaihda haaran salasana..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Vaihda valitun suojatun alueen salasana"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "_Poista salasanasuojaus..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Poista salasanasuojaus valitulta alueelta"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Lukitse suojatut alueet"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Lukitse kaikki avatut suojatut alueet nyt"
 
 msgid "Cop_y Link to Node"
 msgstr "_Kopioi linkki solmuun"
@@ -2155,10 +2155,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopioi linkki valittuun solmuun leikepöydälle"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Selaa ava_insanoja..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Selaa avainsanoja ja solmuja, joilla ne ovat"
 
 msgid "E_xpand All Nodes"
 msgstr "_Laajenna kaikki solmut"
@@ -2305,10 +2305,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Vaihda Näytä/Piilota puu"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "Näytä/piilota _aikajana"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Näytä tai piilota aikajanan paneeli"
 
 msgid "Show/Hide _Menubar"
 msgstr "Näytä/piilota _valikkopalkki"
@@ -2446,7 +2446,7 @@ msgid "_Export To Morello"
 msgstr "_Vie Morello -tiedostoksi tai kansioksi"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Vie Morello-tiedostoon"
 
 msgid "Help"
 msgstr "Ohje"
@@ -2584,7 +2584,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Tallenna valittu kuva PNG -tiedostona"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Kuvan ominaisuudet..."
 
 msgid "C_ut Image"
 msgstr "_Leikkaa kuva"
@@ -2617,10 +2617,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Erota kuvaan liitetty linkki"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR tälle kuvalle"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Lue tämän kuvan teksti OCR:llä"
 
 msgid "Edit the Underlying Link"
 msgstr "Muokkaa alla olevaa linkkiä"
@@ -2662,7 +2662,7 @@ msgid "Menu Bar"
 msgstr "Valikkorivi"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Pikavalikot"
 
 msgid "Keyboard Shortcuts"
 msgstr "Pikanäppäimet"
@@ -2687,7 +2687,7 @@ msgid "Spell Check Language"
 msgstr "Kielentarkastuksen kieli"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Tähän tietokoneeseen ei ole asennettu sanastoa."
 
 msgid "Reset to Default"
 msgstr "Palauta oletus"
@@ -2696,10 +2696,10 @@ msgid "Timestamp Format"
 msgstr "Aikaleiman muoto"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Upotettujen tiedostojen enimmäiskoko"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Käytä suhteellisia polkua tiedostoille ja kansioille"
@@ -2708,7 +2708,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Rivitä rivit uusissa solmuissa"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Tekstieditori"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Ota käyttöön älykäs lainauksen korvaus"
@@ -2732,7 +2732,7 @@ msgid "No Icon"
 msgstr "Ei ikonia"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Valitse fontti"
 
 msgid "Fonts"
 msgstr "Kirjasimet"
@@ -2753,10 +2753,10 @@ msgid "Minutes"
 msgstr "Minuutit"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Lukitse suojatut alueet, kun on kulunut"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Minuuttia ilman toimintaa"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Luo varmuuskopio ennen tallentamista"
@@ -2771,14 +2771,14 @@ msgid "Reload Document From Last Session"
 msgstr "Lataa asiakirja viime sessiosta"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Kysy ennen kuin tekoälyagentit poistavat"
 
 msgid "Enable Debug Log"
 msgstr "Ota käyttöön virheenkorjausloki"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Loki kirjoitetaan kansioon %s"
 
 msgid "Language"
 msgstr "Kieli"
@@ -2889,55 +2889,55 @@ msgid "System Default"
 msgstr "Järjestelmän oletus"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Ota aikajana käyttöön"
 
 msgid "Retention"
-msgstr ""
+msgstr "Säilytys"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Säilytys (käyttöpäivinä)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Merkinnät säilytetään näin monta päivää, joina Morelloa todella käytetään, ei kalenteripäiviä. 0 = rajoittamaton."
 
 msgid "Replay"
-msgstr ""
+msgstr "Toisto"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Toistokierrokset"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Kuinka monta kertaa ennen- ja jälkeen-tilojen välillä vaihdetaan, kun aikajanan merkintä toistetaan."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Korostusväri"
 
 msgid "Display"
-msgstr ""
+msgstr "Näyttö"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Näytä solmujen kuvakkeet"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Näytä vieraillut solmut"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Solmun avaaminen lisää sen aikajanaan, joten aikajana näyttää muutettujen solmujen lisäksi myös vieraillut solmut."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Tyhjennä aikajana"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Haluatko varmasti tyhjentää aikajanan?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Toiminnot"
 
 msgid "Scalable Tags"
 msgstr "Skaalautuva merkki"
@@ -2967,7 +2967,7 @@ msgid "Selection Foreground"
 msgstr "Valinta"
 
 msgid "Page"
-msgstr ""
+msgstr "Sivu"
 
 msgid "Icon Theme"
 msgstr "Ikoniteema"
@@ -2988,7 +2988,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Ei pikanäppäimiä"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Paina näppäimiä"
 
 msgid "Change Selected"
 msgstr "Muuta valittua"
@@ -3008,22 +3008,22 @@ msgid "Style of the Text"
 msgstr "Tekstin tyyli"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Uusi alivalikko..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Siirrä ylempään valikkoon..."
 
 msgid "Select Element to Add"
 msgstr "Valitse lisättävä elementti"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Alivalikon nimi"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Valitse yläsolmu, johon siirretään"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Solmun nimessä ei voi olla pilkkua eikä aaltosulkeita."
 
 msgid "Tab:"
 msgstr "Välilehti:"
@@ -3032,22 +3032,22 @@ msgid "Remove Selected"
 msgstr "Poista valitut"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Siirrä valikkoa ylös"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Siirrä valikkoa alas"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Valikko:"
 
 msgid "Link"
 msgstr "Linkki"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Taulukon solu"
 
 msgid "Image"
-msgstr ""
+msgstr "Kuva"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3056,40 +3056,40 @@ msgid "Anchor"
 msgstr "Ankkuri"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Upotettu tiedosto"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Pikavalikko:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Suojattu"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Virheellinen solmu."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Alueen sisältöä ei voitu lukea."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Alueen sisältöä ei voitu salata."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Salausavainta ei voitu luoda."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Alueen lukitusta ei ole avattu."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Väärä salasana"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Alueen sisältöä ei voitu palauttaa."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Piirtoalueiden muokkaustila"
 
 msgid "Stop"
-msgstr ""
+msgstr "Pysäytä"
 
 msgid "Word Count"
 msgstr "Sanojen lukumäärä"
@@ -3109,20 +3109,20 @@ msgstr "Zoomaus"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Avaa se ohjelmassa cherrytree-docmodel, valitse Tiedosto > Tallenna nimellä ja tallenna se muodossa SQLite, ei suojattu (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello ei avaa asiakirjoja, jotka ovat tiedostoja sisältävä kansio."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello ei avaa salattuja asiakirjoja. Siinä on salasanalla suojattuja alueita."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello ei avaa XML-asiakirjoja."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Tämä ei ole Morellon asiakirja."
 
 msgid "Writing to Disk..."
 msgstr "Kirjoitetaan levylle..."
@@ -3159,23 +3159,23 @@ msgstr ""
 "jaettu resurssi uudelleen."
 
 msgid "Visited"
-msgstr ""
+msgstr "Vierailtu"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 toiminto"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s toimintoa"
 
 msgid "deleted"
-msgstr ""
+msgstr "poistettu"
 
 msgid "Operation"
-msgstr ""
+msgstr "Toiminto"
 
 msgid "Time"
-msgstr ""
+msgstr "Aika"
 
 msgid "Home"
 msgstr "Koti"

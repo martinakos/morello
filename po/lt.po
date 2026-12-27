@@ -35,7 +35,7 @@ msgid "Image Format Not Recognized"
 msgstr "Paveikslėlio formatas neatpažįstamas"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Lentelės negalima įterpti į raiškiosios lentelės langelį."
 
 msgid "CSV File"
 msgstr "CSV failas"
@@ -51,7 +51,7 @@ msgid "Insert Anchor"
 msgstr "Įterpti inkarą"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Horizontalios linijos negalima įterpti į lentelės langelį."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -59,7 +59,7 @@ msgstr "Nepavyko rasti '%s' užrašo turinio"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Turinio negalima įterpti į raiškiosios lentelės langelį."
 
 msgid "Special Characters"
 msgstr "Specialūs simboliai"
@@ -69,13 +69,13 @@ msgid "Write to %s Failed"
 msgstr "Įrašymas į %s nepavyko"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Kai kurios slaptažodžiu apsaugotos sritys yra užrakintos."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Jų turinys nebus eksportuotas:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Vis tiek tęsti?"
 
 msgid "PDF File"
 msgstr "PDF failas"
@@ -91,11 +91,11 @@ msgstr "Nustatymų failas"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Klaida skaitant failą '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Nepavyksta įrašyti failo '%s'"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -106,7 +106,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' yra aplankas"
 
 #, c-format
 msgid ""
@@ -117,33 +117,33 @@ msgstr ""
 "<b>Ar nori jį pakeisti?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "DI agentų prieiga uždrausta"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "DI agentų prieiga leidžiama"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Dabar DI agentai gali skaityti ir keisti atvertą dokumentą."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Kad prijungtumėte agentą, vieną kartą atlikite tai:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, terminale:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, terminale:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, faile ~/.gemini/settings.json, skiltyje \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, faile ~/.copilot/mcp-config.json, skiltyje \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Prieš ką nors ištrindamas agentas jūsų paklausia, o kiekvieną agento pakeitimą galima atšaukti komanda Atšaukti."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Nebuvo atlikta jokių paieškų šioje sesijoje."
@@ -174,7 +174,7 @@ msgid "Pick a Background Color"
 msgstr "Pasirink fono spalvą"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Paryškinti kaip kodą"
 
 msgid "Checking for Newer Version..."
 msgstr "Ieškoma naujos versijos..."
@@ -202,10 +202,10 @@ msgstr "Pasirinktas užrašas"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Failo '%s' nepavyko importuoti."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Jame nėra nieko tokio tipo."
 
 msgid "PNG Image"
 msgstr "PNG paveikslėlis"
@@ -236,7 +236,7 @@ msgstr "Pervadinti"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Failų paveikslėlių tekstui skaityti nėra čia: %s"
 
 msgid "No Table is Selected."
 msgstr "Nepasirinkta lentelė."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Užrašo savybės"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Ši slaptažodžiu apsaugota sritis yra užrakinta."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Pirmiausia ją atrakinkite, kad matytumėte, kas būtų ištrinta."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Užrašas <b> turi vaikų, jie taip pat bus ištrinti!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Slaptažodžiu apsaugotoje srityje negali būti kitos."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Perkelti iš slaptažodžiu apsaugotos srities?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Šis užrašas ir jo antriniai užrašai nebebus šifruojami."
 
 msgid "Select the New Parent"
 msgstr "Pasirinkti naują tėvą"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Užrašas '%s' nerastas"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Naujas tėvas negali būti tas pats užrašas!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "Užrašo %s savybės pasikeitė"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Šis užrašas jau apsaugotas slaptažodžiu."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Šis užrašas jau yra slaptažodžiu apsaugotoje srityje."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Šis užrašas neapsaugotas slaptažodžiu."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Pašalinti apsaugą slaptažodžiu?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Šiame dokumente nėra slaptažodžiu apsaugotų sričių."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Įrankių juostos ikonų dydis jau yra maksimaliausias."
@@ -315,10 +315,10 @@ msgstr "Įrankių juostos ikonų dydis jau yra minimaliausias."
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "DI agentams leidžiama trinti iki %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Rodyti šį žinyną"
 
 msgid "Print Morello version"
 msgstr "Išspausdinti Morello versiją"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Paleisti antrą sesiją, nepriklausomą nuo pagrindinės sesijos"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Prijungti DI agentą prie veikiančio Morello"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Dokumentai, kuriuos atverti"
 
 msgid "About Morello"
 msgstr "Apie Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Hierarchinė užrašų programa"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Sukurta pagal %1, kilusią iš %2"
 
 msgid "About"
-msgstr ""
+msgstr "Apie"
 
 msgid "Authors"
-msgstr ""
+msgstr "Autoriai"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Grafika"
 
 msgid "License"
-msgstr ""
+msgstr "Licencija"
 
 msgid "Info"
 msgstr "Informacija"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Kopijuoti"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "DI agentas"
 
 msgid "Deny"
-msgstr ""
+msgstr "Uždrausti"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Leisti trinti 10 minučių"
 
 msgid "Allow"
-msgstr ""
+msgstr "Leisti"
 
 msgid "Pick a Color"
 msgstr "Pasirink spalvą"
@@ -429,10 +429,10 @@ msgid "Flip Vertically"
 msgstr "Atspėdinti vertikaliai"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Pikseliai"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Procentai"
 
 msgid "Lock aspect ratio"
 msgstr "Išlaikyti proporcijas"
@@ -462,7 +462,7 @@ msgid "Not scanned"
 msgstr "Nenuskaityta"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Pakartoti OCR"
 
 msgid "Latex Text"
 msgstr "LaTeX tekstas"
@@ -483,49 +483,49 @@ msgid "Image Size dpi"
 msgstr "Paveikslėlio dydis dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Įterpti tekstą"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Redaguoti tekstą"
 
 msgid "Text"
 msgstr "Tekstas"
 
 msgid "Font"
-msgstr ""
+msgstr "Šriftas"
 
 msgid "Size"
 msgstr "Dydis"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Drobės savybės"
 
 msgid "Name"
 msgstr "Pavadinimas"
 
 msgid "Background"
-msgstr ""
+msgstr "Fonas"
 
 msgid "Color"
 msgstr "Spalva"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Nepermatomumas"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Išvaizda"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Kampų spindulys"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Rodyti drobės kraštą, kai ji neaktyvi"
 
 msgid "Insert Table"
 msgstr "Įterpti lentelę"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Lentelės dydis"
 
 msgid "Rows"
 msgstr "Eilutės"
@@ -534,13 +534,13 @@ msgid "Columns"
 msgstr "Stulpeliai"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Stulpelio savybės"
 
 msgid "Min Width"
 msgstr "Min plotis"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Mažiausias aukštis"
 
 msgid "Import from CSV File"
 msgstr "Importuoti iš CSV failo"
@@ -549,7 +549,7 @@ msgid "Edit Table Properties"
 msgstr "Keisti lentelės savybes"
 
 msgid "None"
-msgstr ""
+msgstr "Nėra"
 
 msgid "Apply to:"
 msgstr "Taikyti:"
@@ -591,19 +591,19 @@ msgid "Bottom"
 msgstr "Apačioje"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Teksto lygiavimas"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Horizontaliai:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Vertikaliai:"
 
 msgid "Wrap text"
 msgstr "Laužyti tekstą"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Teksto laužymas"
 
 msgid "Border"
 msgstr "Rėmelis"
@@ -626,7 +626,7 @@ msgstr "Atstatyti"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Bent viena slaptažodžiu apsaugota sritis praleista, nes ji užrakinta.\nAtrakinkite ją ir ieškokite dar kartą, kad būtų įtrauktas jos turinys."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -640,7 +640,7 @@ msgstr ""
 "Ieškoti -> Išvalyti visas paieškos išimtis"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Bent vienas užrašas nepakeistas, nes jis tik skaitomas."
 
 msgid "Node Name"
 msgstr "Užrašo pavadinimas"
@@ -652,10 +652,10 @@ msgid "Line Content"
 msgstr "Linijos turinys"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Tekstas paveikslėliuose"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Drobė"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Pakeisti visuose užrašuose"
@@ -742,7 +742,7 @@ msgid "Node Name and Tags"
 msgstr "Užrašo pavadinime ir etiketėse"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Piešimo drobės"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Tik pažymėtas užrašas ir jo vaikai"
@@ -754,7 +754,7 @@ msgid "Replace in Link Targets"
 msgstr "Pakeisti nuorodų paskirtyse"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Pakeitimo parinktys"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -808,30 +808,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Ar nori išsaugoti pakeitimus?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Atmesti"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Įveskite '%s' slaptažodį"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Rodyti slaptažodį"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Apsaugoti '%s' slaptažodžiu"
 
 msgid "Password"
 msgstr "Slaptažodis"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Pakartokite slaptažodį"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Šis užrašas ir visi jo antriniai užrašai dokumente bus užšifruoti."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Jei prarasite šį slaptažodį, turinio atkurti nebus galima."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Slaptažodžio laukai turi būti užpildyti."
@@ -840,31 +840,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "Slaptažodžiai nesutampa."
 
 msgid "Search"
-msgstr ""
+msgstr "Ieškoti"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Įterpti jaustuką"
 
 msgid "Add"
 msgstr "Pridėti"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Pašalinti naudotojo spalvą iš paletės"
 
 msgid "Remove"
 msgstr "Pašalinti"
 
 msgid "Select"
-msgstr ""
+msgstr "Pasirinkti"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Sukurta"
 
 msgid "Modified"
-msgstr ""
+msgstr "Pakeista"
 
 msgid "Select File"
 msgstr "Pasirinkti failą"
@@ -910,19 +910,19 @@ msgid "Quick Node Selection"
 msgstr "Greitas užrašo pasirinkimas"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Naršyti etiketes"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Ieškoti etiketės"
 
 msgid "Tag"
-msgstr ""
+msgstr "Etiketė"
 
 msgid "Nodes"
 msgstr "Mazgai"
 
 msgid "Node"
-msgstr ""
+msgstr "Užrašas"
 
 msgid "Path"
 msgstr "Kelias"
@@ -937,7 +937,7 @@ msgid "Underline"
 msgstr "Pabraukti"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Perbraukimas"
 
 msgid "Use Selected Color"
 msgstr "Naudoti pasirinktą spalvą"
@@ -964,7 +964,7 @@ msgid "Exclude from Searches"
 msgstr "Neįtraukti į paieškas"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Slėpti nuo DI agentų"
 
 msgid "Read Only"
 msgstr "Tik skaitymui"
@@ -973,29 +973,29 @@ msgid "Wrap Lines"
 msgstr "Laužyti eilutes"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Apsaugota slaptažodžiu (atrakinta)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Apsaugota slaptažodžiu (užrakinta)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "Apsaugotoje srityje '%s'"
 
 msgid "Unique Id"
 msgstr "Unikalus ID"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Bendras dydis"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Paveikslėliai"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Nuskaityta OCR"
 
 msgid "Involved Nodes"
 msgstr "Įtraukti užrašai"
@@ -1028,7 +1028,7 @@ msgid "Tree Summary Information"
 msgstr "Medžio santraukos informacija"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Užrašų skaičius"
 
 msgid "Number of Images"
 msgstr "Paveikslėlių skaičius"
@@ -1046,154 +1046,154 @@ msgid "Number of Anchors"
 msgstr "Inkarų skaičius"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Pieštukas"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Laužtė"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézier kreivė"
 
 msgid "Shape"
-msgstr ""
+msgstr "Figūra"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Stačiakampis"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Figūra (Stačiakampis)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Suapvalintas stačiakampis"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Figūra (Suapvalintas stačiakampis)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Elipsė"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Figūra (Elipsė)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Trikampis"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Figūra (Trikampis)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Rombas"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Figūra (Rombas)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Rodyklė"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Figūra (Rodyklė)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Dviguba rodyklė"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Figūra (Dviguba rodyklė)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Pasukti"
 
 msgid "Scale"
 msgstr "Dydis"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Linijos storis"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Rodyklių galai"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Pabaiga (užpildytas)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Pabaiga (atviras)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Pradžia (užpildytas)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Pradžia (atviras)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Abu (užpildytas)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Abu (atviras)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Linijos stilius"
 
 msgid "Solid"
-msgstr ""
+msgstr "Ištisinė"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Brūkšninė"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Taškinė"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Brūkšnys ir taškas"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Linijos spalva"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Užpildo spalva"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Užpildyti figūras"
 
 msgid "Fill"
 msgstr "Užpildas"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Ištrinti piešimo drobę"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Ar tikrai norite ištrinti šią piešimo drobę?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Iškirpti linijas"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Kopijuoti linijas"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Įklijuoti linijas"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Ištrinti linijas"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Drobės savybės..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Iškirpti piešimo drobę"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Kopijuoti piešimo drobę"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Įklijuoti piešimo drobę"
 
 msgid "Index"
 msgstr "Indeksas"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Turinys"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Spausdintuvas neveikia"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1238,16 +1238,16 @@ msgid "Markdown Document"
 msgstr "Markdown Dokumentas"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Nėra ko atšaukti"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Nėra ko grąžinti"
 
 msgid "Remove from list"
 msgstr "_Pašalinti iš sąrašo"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Nėra paskiausių dokumentų"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1267,16 +1267,16 @@ msgstr "Šaltinis daugiau nebeegzistuoja."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Kalbai '%s' nėra rašybos žodyno. Nustatymuose pasirinkite kitą."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Pasiūlymų nėra"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Įtraukti į žodyną"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Nepaisyti"
 
 msgid "Show Menubar:"
 msgstr "Rodyti meniu juostą:"
@@ -1285,7 +1285,7 @@ msgstr "Rodyti meniu juostą:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Klaida skaitant dokumentą:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Ar norite atidaryti paskutinę atsarginę kopiją?"
@@ -1301,14 +1301,14 @@ msgstr "Užrašas su pavadinimu '%s' nerastas."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Užrašai, rodę kito užrašo lapą: %s. Morello kiekvienam davė savo kopiją, ir įrašius failą jos išliks."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Atveriate seno formato dokumentą (%s).\nKomanda \"Išsaugoti kaip\" išsaugokite jį kaip %s failą, kad veiktų visos šios versijos galimybės."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Laikini failai buvo sukurti ir atidaryti su išorine programa."
@@ -1328,7 +1328,7 @@ msgstr "Dokumentas buvo perkrautas po išorinio atnaujinimo į CT* failą."
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Perkelti į '%s'"
 
 msgid "_File"
 msgstr "Failas"
@@ -1364,7 +1364,7 @@ msgid "Node _Move"
 msgstr "Perkelti užrašą"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Apsauga slaptažodžiu"
 
 msgid "Nod_es Sort"
 msgstr "Rūšiuoti užrašus"
@@ -1412,7 +1412,7 @@ msgid "Ro_w"
 msgstr "Eilutė"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Stulpelis"
 
 msgid "_Row"
 msgstr "Eilutė"
@@ -1547,16 +1547,16 @@ msgid "Insert an Anchor"
 msgstr "Įterpti inkarą"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "_Nauja piešimo drobė"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Sukurti naują piešimo drobę"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "_Drobių redagavimo režimas"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Įjungti/išjungti drobių redagavimo režimą"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Įterpti Turinį ir Antraščių sutraukimus..."
@@ -1577,13 +1577,13 @@ msgid "Insert a Special Character"
 msgstr "Įtraukti specialųjį simbolį"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "_Įterpti jaustuką..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Įterpti _horizontalią liniją"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Įterpti horizontalią liniją"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "Paversti į mažąsias raides"
@@ -1604,16 +1604,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Perjungti pažymėto teksto arba žodžio po kursoriumi raides"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Iškirpti"
 
 msgid "Cut"
 msgstr "Iškirpti"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Kopijuoti"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Įklijuoti"
 
 msgid "Paste"
 msgstr "Įklijuoti"
@@ -1796,22 +1796,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Rūšiuoti visas eilutes didėjančiai"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Lygiuoti langelį kairėje"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Lygiuoti dabartinio langelio turinį kairėje"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "_Centruoti langelį horizontaliai"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Centruoti dabartinio langelio turinį horizontaliai"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Lygiuoti langelį _dešinėje"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Lygiuoti dabartinio langelio turinį dešinėje"
 
 msgid "_Edit Table Properties..."
 msgstr "Keisti lentelės savybes..."
@@ -1847,10 +1847,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Pašalinti formatą iš pasirinkto teksto"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "Paryškinti _kaip kodą..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Nuspalvinti pažymėtą tekstą kaip kodą"
 
 msgid "Text _Color Foreground"
 msgstr "Šrifto spalva"
@@ -2032,22 +2032,22 @@ msgid "_Command Palette..."
 msgstr "Komandų paletė..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Leisti/uždrausti DI agentų prieigą"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Leisti arba uždrausti DI agentams (MCP) prieigą prie atverto dokumento"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_Visų paveikslėlių OCR"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Nuskaityti OCR visus paveikslėlius be OCR teksto"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Pakartoti visų paveikslėlių OCR"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Iš naujo nuskaityti OCR visus paveikslėlius"
 
 msgid "Tree"
 msgstr "Medis"
@@ -2131,28 +2131,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Perjungti tik skaitymo savybę pasirinktam užrašui"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Apsaugoti šaką slaptažodžiu..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Užšifruoti slaptažodžiu pažymėtą užrašą ir jo antrinius užrašus"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Pakeisti šakos slaptažodį..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Pakeisti pažymėtos apsaugotos srities slaptažodį"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "Pašalinti apsaugą _slaptažodžiu..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Pašalinti apsaugą slaptažodžiu iš pažymėtos srities"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "_Užrakinti apsaugotas sritis"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Dabar užrakinti visas atrakintas apsaugotas sritis"
 
 msgid "Cop_y Link to Node"
 msgstr "Kopijuoti nuorodą į užrašą"
@@ -2161,10 +2161,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopijuoti nuorodą į pasirinktą užrašą į iškarpinę"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "_Naršyti etiketes..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Naršyti etiketes ir jas turinčius užrašus"
 
 msgid "E_xpand All Nodes"
 msgstr "Išskleisti visus užrašus"
@@ -2311,10 +2311,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Keisti užrašų medžio rodymą"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "_Rodyti/slėpti laiko juostą"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Rodyti arba slėpti laiko juostos skydelį"
 
 msgid "Show/Hide _Menubar"
 msgstr "Rodyti/slėpti meniu juostą"
@@ -2452,7 +2452,7 @@ msgid "_Export To Morello"
 msgstr "Eksportuoti į Morello dokumentą"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Eksportuoti į Morello failą"
 
 msgid "Help"
 msgstr "Pagalba"
@@ -2590,7 +2590,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Išsaugoti pasirinktą paveikslėlį kaip PNG failą"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Paveikslėlio savybės..."
 
 msgid "C_ut Image"
 msgstr "Iškirpti paveikslėlį"
@@ -2623,10 +2623,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Pašalinti nuorodą, susietą su paveikslėliu"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_Šio paveikslėlio OCR"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Nuskaityti OCR šio paveikslėlio tekstą"
 
 msgid "Edit the Underlying Link"
 msgstr "Keisti nuorodą"
@@ -2668,7 +2668,7 @@ msgid "Menu Bar"
 msgstr "Meniu juosta"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Kontekstiniai meniu"
 
 msgid "Keyboard Shortcuts"
 msgstr "Spartieji klavišai"
@@ -2692,7 +2692,7 @@ msgid "Spell Check Language"
 msgstr "Rašybos tikrinimo kalba"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Šiame kompiuteryje neįdiegtas joks žodynas."
 
 msgid "Reset to Default"
 msgstr "Atkurti į numatytą"
@@ -2701,10 +2701,10 @@ msgid "Timestamp Format"
 msgstr "Datos ir laiko formatas"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Įterptų failų dydžio riba"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Naudoti reliatyvius kelius failams ir aplankams"
@@ -2713,7 +2713,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Laužyti eilutes naujuose užrašuose"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Teksto rengyklė"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Įgalinti sumaniųjų kabučių pakeitimą"
@@ -2737,7 +2737,7 @@ msgid "No Icon"
 msgstr "Nėra ikonos"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Pasirinkti šriftą"
 
 msgid "Fonts"
 msgstr "Šriftai"
@@ -2758,10 +2758,10 @@ msgid "Minutes"
 msgstr "Minutės"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Užrakinti slaptažodžiu apsaugotas sritis po"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Neveiklumo minutės"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Sukurti atsarginę kopiją prieš išsaugant"
@@ -2776,14 +2776,14 @@ msgid "Reload Document From Last Session"
 msgstr "Perkrauti dokumentą iš paskutinės sesijos"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Klausti prieš DI agentams trinant"
 
 msgid "Enable Debug Log"
 msgstr "Įjungti Debug žurnalą"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Žurnalas rašomas čia: %s"
 
 msgid "Language"
 msgstr "Kalba"
@@ -2894,55 +2894,55 @@ msgid "System Default"
 msgstr "Numatytosios pasirinktys"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Įjungti laiko juostą"
 
 msgid "Retention"
-msgstr ""
+msgstr "Saugojimas"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Saugojimas (naudojimo dienos)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Įrašai saugomi tiek dienų, kiek Morello iš tikrųjų naudojama, o ne kalendorinių dienų. 0 = neribotai."
 
 msgid "Replay"
-msgstr ""
+msgstr "Atkūrimas"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Atkūrimo ciklai"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Kiek kartų kaitaliojama būsena prieš ir po, kai atkuriamas laiko juostos įrašas."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Paryškinimo spalva"
 
 msgid "Display"
-msgstr ""
+msgstr "Rodymas"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Rodyti užrašų piktogramas"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Rodyti aplankytus užrašus"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Atvertas užrašas įtraukiamas į laiko juostą, todėl joje matyti ne tik pakeisti, bet ir aplankyti užrašai."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Išvalyti laiko juostą"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Ar tikrai norite išvalyti laiko juostą?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Veiksmai"
 
 msgid "Scalable Tags"
 msgstr "Keičiamo dydžio etiketės"
@@ -2972,7 +2972,7 @@ msgid "Selection Foreground"
 msgstr "Pažymėjimo spalva"
 
 msgid "Page"
-msgstr ""
+msgstr "Lapas"
 
 msgid "Icon Theme"
 msgstr "Ikonų tema"
@@ -2993,7 +2993,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Nėra sparčiojo klavišo"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Paspauskite klavišus"
 
 msgid "Change Selected"
 msgstr "Pakeisti pasirinktą"
@@ -3013,22 +3013,22 @@ msgid "Style of the Text"
 msgstr "Teksto stilius"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Naujas submeniu..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Perkelti į aukštesnį meniu..."
 
 msgid "Select Element to Add"
 msgstr "Pasirinkti elementą pridėjimui"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Submeniu pavadinimas"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Pasirinkite paskirties tėvinį užrašą"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Užrašo pavadinime negali būti kablelio ar riestinių skliaustų."
 
 msgid "Tab:"
 msgstr "Kortelė:"
@@ -3037,22 +3037,22 @@ msgid "Remove Selected"
 msgstr "Pašalinti pažymėtą"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Perkelti meniu aukštyn"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Perkelti meniu žemyn"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Meniu:"
 
 msgid "Link"
 msgstr "Nuoroda"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Lentelės langelis"
 
 msgid "Image"
-msgstr ""
+msgstr "Paveikslėlis"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3061,40 +3061,40 @@ msgid "Anchor"
 msgstr "Inkaras"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Įterptas failas"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Kontekstinis meniu:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Apsaugota"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Netinkamas užrašas."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Nepavyko perskaityti srities turinio."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Nepavyko užšifruoti srities turinio."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Nepavyko sukurti šifravimo rakto."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Sritis neatrakinta."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Neteisingas slaptažodis"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Nepavyko atkurti srities turinio."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Drobių redagavimo režimas"
 
 msgid "Stop"
-msgstr ""
+msgstr "Sustabdyti"
 
 msgid "Word Count"
 msgstr "Žodžių kiekis"
@@ -3114,20 +3114,20 @@ msgstr "Mastelis"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Atverkite jį programoje cherrytree-docmodel, pasirinkite Failas > Išsaugoti kaip ir išsaugokite kaip SQLite, neapsaugota (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello neatveria dokumentų, kurie yra aplankas su failais."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello neatveria šifruotų dokumentų. Ji turi slaptažodžiu apsaugotas sritis."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello neatveria XML dokumentų."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Tai nėra Morello dokumentas."
 
 msgid "Writing to Disk..."
 msgstr "Rašoma į diską..."
@@ -3164,23 +3164,23 @@ msgstr ""
 "%s atidarymas nepavyko - nėra failo. Vėl prijunkite USB arba tinklo resursą."
 
 msgid "Visited"
-msgstr ""
+msgstr "Aplankyta"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 veiksmas"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "Veiksmai: %s"
 
 msgid "deleted"
-msgstr ""
+msgstr "ištrinta"
 
 msgid "Operation"
-msgstr ""
+msgstr "Veiksmas"
 
 msgid "Time"
-msgstr ""
+msgstr "Laikas"
 
 msgid "Home"
 msgstr "Pradžia"

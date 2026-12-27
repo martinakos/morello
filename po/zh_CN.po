@@ -33,7 +33,7 @@ msgid "Image Format Not Recognized"
 msgstr "图片格式未能识别"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "不支持在富文本表格的单元格中插入表格。"
 
 msgid "CSV File"
 msgstr "CSV 文件"
@@ -49,7 +49,7 @@ msgid "Insert Anchor"
 msgstr "插入锚点"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "不支持在表格单元格中插入水平线。"
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -57,7 +57,7 @@ msgstr "无法在节点“%s”中检索内容"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "不支持在富文本表格的单元格中插入目录。"
 
 msgid "Special Characters"
 msgstr "特殊字符"
@@ -67,13 +67,13 @@ msgid "Write to %s Failed"
 msgstr "写入到 %s 失败"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "部分受密码保护的区域已锁定。"
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "它们的内容不会被导出："
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "仍要继续吗？"
 
 msgid "PDF File"
 msgstr "PDF文件"
@@ -89,11 +89,11 @@ msgstr "配置文件"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "解析文件“%s”时出错"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "无法写入文件“%s”"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -104,7 +104,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "“%s”是一个文件夹"
 
 #, c-format
 msgid ""
@@ -115,33 +115,33 @@ msgstr ""
 "<b>是否要替换它？</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "已拒绝 AI 代理访问"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "已允许 AI 代理访问"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "AI 代理现在可以读取和更改已打开的文档。"
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "要连接代理，请执行一次以下操作："
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code，在终端中："
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI，在终端中："
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI，在 ~/.gemini/settings.json 的 \"mcpServers\" 下："
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot，在 ~/.copilot/mcp-config.json 的 \"mcpServers\" 下："
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "代理在删除之前会先询问您，并且代理所做的每项更改都可以用“撤销”来撤销。"
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "当前会话没有历史搜索"
@@ -172,7 +172,7 @@ msgid "Pick a Background Color"
 msgstr "选择背景颜色"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "按代码高亮显示"
 
 msgid "Checking for Newer Version..."
 msgstr "查找新版本..."
@@ -200,10 +200,10 @@ msgstr "已选择的节点"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "无法导入文件“%s”。"
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "其中没有此类内容。"
 
 msgid "PNG Image"
 msgstr "PNG图片"
@@ -234,7 +234,7 @@ msgstr "重命名"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "用于识别图片文字的文件不在 %s 中"
 
 msgid "No Table is Selected."
 msgstr "没有表格被选择"
@@ -249,10 +249,10 @@ msgid "Node Properties"
 msgstr "节点属性"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "此受密码保护的区域已锁定。"
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "请先解锁，以便查看将要删除的内容。"
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -262,20 +262,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "此节点<b>有子节点，它们也将被删除</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "受密码保护的区域不能包含另一个这样的区域。"
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "要移出受密码保护的区域吗？"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "此节点及其子节点将不再加密。"
 
 msgid "Select the New Parent"
 msgstr "选择新的父节点"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "未找到节点“%s”"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "新的父节点不能随意移动！"
@@ -291,19 +291,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s节点属性已改变"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "此节点已受密码保护。"
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "此节点已在受密码保护的区域内。"
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "此节点不受密码保护。"
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "要移除密码保护吗？"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "此文档没有受密码保护的区域。"
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "工具栏图标已经最大"
@@ -313,10 +313,10 @@ msgstr "工具栏图标已经最小"
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "允许 AI 代理删除，直到 %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "显示此帮助"
 
 msgid "Print Morello version"
 msgstr "打印Morello版本"
@@ -358,31 +358,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "在次会话中运行，独立于主会话"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "将 AI 代理连接到正在运行的 Morello"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "要打开的文档"
 
 msgid "About Morello"
 msgstr "关于Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "层次化笔记应用程序"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "基于 %1，它是 %2 的分支"
 
 msgid "About"
-msgstr ""
+msgstr "关于"
 
 msgid "Authors"
-msgstr ""
+msgstr "作者"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "图标设计"
 
 msgid "License"
-msgstr ""
+msgstr "许可证"
 
 msgid "Info"
 msgstr "消息"
@@ -391,16 +391,16 @@ msgid "Copy"
 msgstr "复制"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "AI 代理"
 
 msgid "Deny"
-msgstr ""
+msgstr "拒绝"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "允许删除 10 分钟"
 
 msgid "Allow"
-msgstr ""
+msgstr "允许"
 
 msgid "Pick a Color"
 msgstr "选择颜色"
@@ -425,10 +425,10 @@ msgid "Flip Vertically"
 msgstr "垂直翻转"
 
 msgid "Pixels"
-msgstr ""
+msgstr "像素"
 
 msgid "Percentage"
-msgstr ""
+msgstr "百分比"
 
 msgid "Lock aspect ratio"
 msgstr "锁定宽高比"
@@ -458,7 +458,7 @@ msgid "Not scanned"
 msgstr "未扫描"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "重新识别文字"
 
 msgid "Latex Text"
 msgstr "Latex文本"
@@ -479,49 +479,49 @@ msgid "Image Size dpi"
 msgstr "图像dpi大小"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "插入文本"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "编辑文本"
 
 msgid "Text"
 msgstr "文字"
 
 msgid "Font"
-msgstr ""
+msgstr "字体"
 
 msgid "Size"
 msgstr "尺寸"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "画布属性"
 
 msgid "Name"
 msgstr "名称"
 
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 msgid "Color"
 msgstr "颜色"
 
 msgid "Opacity"
-msgstr ""
+msgstr "不透明度"
 
 msgid "Appearance"
-msgstr ""
+msgstr "外观"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "圆角半径"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "画布未激活时也显示边框"
 
 msgid "Insert Table"
 msgstr "插入表格"
 
 msgid "Table Size"
-msgstr ""
+msgstr "表格大小"
 
 msgid "Rows"
 msgstr "行"
@@ -530,13 +530,13 @@ msgid "Columns"
 msgstr "列"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "列属性"
 
 msgid "Min Width"
-msgstr ""
+msgstr "最小宽度"
 
 msgid "Min Height"
-msgstr ""
+msgstr "最小高度"
 
 msgid "Import from CSV File"
 msgstr "从CSV文件导入"
@@ -545,7 +545,7 @@ msgid "Edit Table Properties"
 msgstr "编辑表格属性"
 
 msgid "None"
-msgstr ""
+msgstr "无"
 
 msgid "Apply to:"
 msgstr "应用于:"
@@ -587,19 +587,19 @@ msgid "Bottom"
 msgstr "底端"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "文本对齐"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "水平："
 
 msgid "Vertical:"
-msgstr ""
+msgstr "垂直："
 
 msgid "Wrap text"
 msgstr "文本换行"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "文本换行"
 
 msgid "Border"
 msgstr "边框"
@@ -622,7 +622,7 @@ msgstr "重置"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "至少有一个受密码保护的区域因已锁定而被跳过。\n请解锁后重新搜索，以包含其内容。"
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -635,7 +635,7 @@ msgstr ""
 "搜索->清除搜索中的所有排除项 "
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "至少有一个节点因为只读而未更改。"
 
 msgid "Node Name"
 msgstr "节点名称"
@@ -647,10 +647,10 @@ msgid "Line Content"
 msgstr "首行内容"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "图片中的文字"
 
 msgid "Canvas"
-msgstr ""
+msgstr "画布"
 
 msgid "Replace in Multiple Nodes"
 msgstr "在多个节点中替换"
@@ -737,7 +737,7 @@ msgid "Node Name and Tags"
 msgstr "节点名和标签"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "绘图画布"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "仅已选择的节点及其子节点"
@@ -749,7 +749,7 @@ msgid "Replace in Link Targets"
 msgstr "在链接目标中替换"
 
 msgid "Replace options"
-msgstr ""
+msgstr "替换选项"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -803,30 +803,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "要保存文件的修改吗？"
 
 msgid "Discard"
-msgstr ""
+msgstr "放弃"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "请输入“%s”的密码"
 
 msgid "Show Password"
-msgstr ""
+msgstr "显示密码"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "用密码保护“%s”"
 
 msgid "Password"
 msgstr "密码"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "重复输入密码"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "此节点及其所有子节点将在文档中加密。"
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "如果丢失此密码，内容将无法恢复。"
 
 msgid "The Password Fields Must be Filled."
 msgstr "密码必填"
@@ -835,31 +835,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "两次输入密码不匹配"
 
 msgid "Search"
-msgstr ""
+msgstr "搜索"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "插入表情符号"
 
 msgid "Add"
 msgstr "添加"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "从调色板中移除用户颜色"
 
 msgid "Remove"
 msgstr "移除"
 
 msgid "Select"
-msgstr ""
+msgstr "选择"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "创建时间"
 
 msgid "Modified"
-msgstr ""
+msgstr "修改时间"
 
 msgid "Select File"
 msgstr "选择文件"
@@ -905,19 +905,19 @@ msgid "Quick Node Selection"
 msgstr "快速节点选择"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "浏览标签"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "搜索标签"
 
 msgid "Tag"
-msgstr ""
+msgstr "标签"
 
 msgid "Nodes"
 msgstr "节点"
 
 msgid "Node"
-msgstr ""
+msgstr "节点"
 
 msgid "Path"
 msgstr "路径"
@@ -932,7 +932,7 @@ msgid "Underline"
 msgstr "下划线"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "删除线"
 
 msgid "Use Selected Color"
 msgstr "使用所选颜色"
@@ -959,7 +959,7 @@ msgid "Exclude from Searches"
 msgstr "排除搜索："
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "对 AI 代理隐藏"
 
 msgid "Read Only"
 msgstr "只读"
@@ -968,29 +968,29 @@ msgid "Wrap Lines"
 msgstr "自动换行"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "受密码保护（已解锁）"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "受密码保护（已锁定）"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "在受保护的区域“%s”内"
 
 msgid "Unique Id"
 msgstr "唯一ID"
 
 msgid "Total Size"
-msgstr ""
+msgstr "总大小"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "图片"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "已识别文字"
 
 msgid "Involved Nodes"
 msgstr "涉及到的节点"
@@ -1023,7 +1023,7 @@ msgid "Tree Summary Information"
 msgstr "树摘要信息"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "节点数量"
 
 msgid "Number of Images"
 msgstr "图片节点个数"
@@ -1041,154 +1041,154 @@ msgid "Number of Anchors"
 msgstr "锚点个数"
 
 msgid "Pencil"
-msgstr ""
+msgstr "铅笔"
 
 msgid "Polyline"
-msgstr ""
+msgstr "折线"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "贝塞尔曲线"
 
 msgid "Shape"
-msgstr ""
+msgstr "形状"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "矩形"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "形状 (矩形)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "圆角矩形"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "形状 (圆角矩形)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "椭圆"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "形状 (椭圆)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "三角形"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "形状 (三角形)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "菱形"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "形状 (菱形)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "箭头"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "形状 (箭头)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "双向箭头"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "形状 (双向箭头)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "旋转"
 
 msgid "Scale"
 msgstr "规模"
 
 msgid "Line Width"
-msgstr ""
+msgstr "线条粗细"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "箭头"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "终点 (实心)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "终点 (开放)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "起点 (实心)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "起点 (开放)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "两端 (实心)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "两端 (开放)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "线条样式"
 
 msgid "Solid"
-msgstr ""
+msgstr "实线"
 
 msgid "Dashed"
-msgstr ""
+msgstr "虚线"
 
 msgid "Dotted"
-msgstr ""
+msgstr "点线"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "点划线"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "线条颜色"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "填充颜色"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "填充形状"
 
 msgid "Fill"
 msgstr "填充"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "删除绘图画布"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "确定要删除此绘图画布吗？"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "剪切笔画"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "复制笔画"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "粘贴笔画"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "删除笔画"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "画布属性..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "剪切绘图画布"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "复制绘图画布"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "粘贴绘图画布"
 
 msgid "Index"
 msgstr "索引"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "目录"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "打印机无法工作"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "警告：一张或多张图片被压缩并插入到当前页面"
@@ -1231,16 +1231,16 @@ msgid "Markdown Document"
 msgstr "Markdown文件"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "没有可撤销的操作"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "没有可重做的操作"
 
 msgid "Remove from list"
 msgstr "从列表中删除"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "没有最近的文档"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1258,16 +1258,16 @@ msgstr "源树节点不再可用"
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "没有“%s”的拼写检查词典。请在设置中选择其他词典。"
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "没有建议"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "添加到词典(_A)"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "忽略(_I)"
 
 msgid "Show Menubar:"
 msgstr "显示菜单栏："
@@ -1276,7 +1276,7 @@ msgstr "显示菜单栏："
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "解析文档时出错：\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "是否要打开最后一次备份？"
@@ -1292,14 +1292,14 @@ msgstr "未找到名为“%s”的节点"
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "曾显示其他节点页面的节点：%s。Morello 已为每个节点创建了自己的副本，保存文件时会保留这些副本。"
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "您正在打开旧格式的文档（%s）。\n请使用“另存为”将其保存为 %s 文件，以便正常使用此版本的所有功能。"
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "临时文件已被创建并被外部程序打开。"
@@ -1319,7 +1319,7 @@ msgstr "因CT*文件在外部被修改，文档已重载"
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "移动到“%s”"
 
 msgid "_File"
 msgstr "文件(_F)"
@@ -1355,7 +1355,7 @@ msgid "Node _Move"
 msgstr "节点移动(_M)"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "密码保护(_P)"
 
 msgid "Nod_es Sort"
 msgstr "节点排序(_e)"
@@ -1403,10 +1403,10 @@ msgid "Ro_w"
 msgstr "行(_w)"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "列(_L)"
 
 msgid "_Row"
-msgstr ""
+msgstr "行(_R)"
 
 msgid "_Table"
 msgstr "表格(_T)"
@@ -1538,16 +1538,16 @@ msgid "Insert an Anchor"
 msgstr "插入一个锚点"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "新建绘图画布(_D)"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "创建新的绘图画布"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "画布编辑模式(_E)"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "打开/关闭画布编辑模式"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "插入目录和标题折叠器(_O)..."
@@ -1568,13 +1568,13 @@ msgid "Insert a Special Character"
 msgstr "插入一个特殊字符"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "插入表情符号(_E)..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "插入水平线(_L)"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "插入水平线"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "选中文字转换为小写(_L)"
@@ -1595,16 +1595,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "切换已选中文字的大小写"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "剪切(_T)"
 
 msgid "Cut"
 msgstr "剪切"
 
 msgid "_Copy"
-msgstr ""
+msgstr "复制(_C)"
 
 msgid "_Paste"
-msgstr ""
+msgstr "粘贴(_P)"
 
 msgid "Paste"
 msgstr "粘贴"
@@ -1787,22 +1787,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "升序排序所有行"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "单元格左对齐(_L)"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "将当前单元格的内容左对齐"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "单元格水平居中(_C)"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "将当前单元格的内容水平居中"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "单元格右对齐(_R)"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "将当前单元格的内容右对齐"
 
 msgid "_Edit Table Properties..."
 msgstr "编辑表格属性(_E)"
@@ -1838,10 +1838,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "移除已选择文字格式化"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "按代码高亮显示(_C)..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "将选中的文本按代码着色"
 
 msgid "Text _Color Foreground"
 msgstr "文字前景色(_C)"
@@ -2018,22 +2018,22 @@ msgid "_Command Palette..."
 msgstr "命令选项板(_C)"
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "允许/拒绝 AI 代理访问(_A)"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "允许或拒绝 AI 代理（MCP）访问已打开的文档"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "识别所有图片的文字(_I)"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "对所有没有 OCR 文本的图片进行文字识别"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "重新识别所有图片的文字(_R)"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "对所有图片重新进行文字识别"
 
 msgid "Tree"
 msgstr "树型"
@@ -2113,28 +2113,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "切换已选节点的只读属性"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "用密码保护子树(_P)..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "用密码加密选中的节点及其子节点"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "更改子树密码(_G)..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "更改选中的受保护区域的密码"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "移除密码保护(_V)..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "移除选中区域的密码保护"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "锁定受保护的区域(_L)"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "立即锁定所有已解锁的受保护区域"
 
 msgid "Cop_y Link to Node"
 msgstr "将链接复制到节点(_y)"
@@ -2143,10 +2143,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "将指向选定节点的链接复制到剪贴板"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "浏览标签(_B)..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "浏览标签以及带有这些标签的节点"
 
 msgid "E_xpand All Nodes"
 msgstr "展开所有节点(_X)"
@@ -2293,10 +2293,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "切换树的显示"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "显示/隐藏时间线(_T)"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "显示或隐藏时间线面板"
 
 msgid "Show/Hide _Menubar"
 msgstr "显示/隐藏菜单栏(_M)"
@@ -2434,7 +2434,7 @@ msgid "_Export To Morello"
 msgstr "导出到Morello文档(_E)"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "导出到 Morello 文件"
 
 msgid "Help"
 msgstr "帮助"
@@ -2572,7 +2572,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "将选中图片另存为PNG文件"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "图片属性(_P)..."
 
 msgid "C_ut Image"
 msgstr "剪切图片(_X)"
@@ -2605,10 +2605,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "忽略图片所关联的链接"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "识别此图片的文字(_O)"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "对此图片进行文字识别"
 
 msgid "Edit the Underlying Link"
 msgstr "编辑相关链接"
@@ -2650,7 +2650,7 @@ msgid "Menu Bar"
 msgstr "菜单栏"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "右键菜单"
 
 msgid "Keyboard Shortcuts"
 msgstr "快捷键"
@@ -2674,7 +2674,7 @@ msgid "Spell Check Language"
 msgstr "语言拼写检查"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "此计算机上未安装词典。"
 
 msgid "Reset to Default"
 msgstr "还原至默认"
@@ -2683,10 +2683,10 @@ msgid "Timestamp Format"
 msgstr "时间戳格式"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "嵌入文件的大小限制"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "对文件和文件夹使用相对路径"
@@ -2695,7 +2695,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "新节点自动换行"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "文本编辑器"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "启动智能引号替换"
@@ -2719,7 +2719,7 @@ msgid "No Icon"
 msgstr "无图标"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "选择字体"
 
 msgid "Fonts"
 msgstr "字体"
@@ -2740,10 +2740,10 @@ msgid "Minutes"
 msgstr "分钟"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "锁定受密码保护的区域前等待"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "分钟无操作"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "保存前创建备份"
@@ -2758,14 +2758,14 @@ msgid "Reload Document From Last Session"
 msgstr "重载上一次会话中的文档"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "AI 代理删除之前询问"
 
 msgid "Enable Debug Log"
 msgstr "开启调试日志"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "日志写入 %s"
 
 msgid "Language"
 msgstr "语言"
@@ -2876,55 +2876,55 @@ msgid "System Default"
 msgstr "系统默认值"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "启用时间线"
 
 msgid "Retention"
-msgstr ""
+msgstr "保留"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "保留（使用天数）"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "条目按 Morello 实际使用的天数保留，而不是按日历天数。0 = 不限制。"
 
 msgid "Replay"
-msgstr ""
+msgstr "回放"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "回放循环次数"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "回放时间线条目时，在更改前与更改后的状态之间切换的次数。"
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "高亮颜色"
 
 msgid "Display"
-msgstr ""
+msgstr "显示"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "显示节点图标"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "显示访问过的节点"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "打开节点会将其添加到时间线，这样时间线既列出更改过的节点，也列出访问过的节点。"
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "清除时间线"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "确定要清除时间线吗？"
 
 msgid "Actions"
-msgstr ""
+msgstr "操作"
 
 msgid "Scalable Tags"
 msgstr "可伸缩标签"
@@ -2954,7 +2954,7 @@ msgid "Selection Foreground"
 msgstr "选择前景"
 
 msgid "Page"
-msgstr ""
+msgstr "页面"
 
 msgid "Icon Theme"
 msgstr "图标主题"
@@ -2975,7 +2975,7 @@ msgid "No Keyboard Shortcut"
 msgstr "没有快捷键"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "请按键"
 
 msgid "Change Selected"
 msgstr "改变当前所选"
@@ -2995,22 +2995,22 @@ msgid "Style of the Text"
 msgstr "文本样式"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "新建子菜单..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "移动到上级菜单..."
 
 msgid "Select Element to Add"
 msgstr "选择元素添加"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "子菜单名称"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "选择目标父节点"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "节点名称不能包含逗号或花括号。"
 
 msgid "Tab:"
 msgstr "选项卡:"
@@ -3019,22 +3019,22 @@ msgid "Remove Selected"
 msgstr "移除所选"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "上移菜单"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "下移菜单"
 
 msgid "Menu:"
-msgstr ""
+msgstr "菜单："
 
 msgid "Link"
 msgstr "链接"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "表格单元格"
 
 msgid "Image"
-msgstr ""
+msgstr "图片"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3043,40 +3043,40 @@ msgid "Anchor"
 msgstr "锚点"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "嵌入文件"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "右键菜单："
 
 msgid "Protected"
-msgstr ""
+msgstr "受保护"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "无效的节点。"
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "无法读取该区域的内容。"
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "无法加密该区域的内容。"
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "无法生成加密密钥。"
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "该区域未解锁。"
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "密码错误"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "无法恢复该区域的内容。"
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "画布编辑模式"
 
 msgid "Stop"
-msgstr ""
+msgstr "停止"
 
 msgid "Word Count"
 msgstr "字数"
@@ -3096,20 +3096,20 @@ msgstr "缩放"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "请在 cherrytree-docmodel 中打开它，选择“文件 > 另存为”，并保存为 SQLite，不受保护（.ctbx）。"
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello 不能打开由文件夹和文件组成的文档。"
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello 不能打开加密的文档。它提供受密码保护的区域。"
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello 不能打开 XML 文档。"
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "这不是 Morello 的文档。"
 
 msgid "Writing to Disk..."
 msgstr "正在写入到磁盘..."
@@ -3140,23 +3140,23 @@ msgid ""
 msgstr "%s 重新打开失败 - 文件丢失。请重新连接USB驱动器或共享资源"
 
 msgid "Visited"
-msgstr ""
+msgstr "已访问"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 个操作"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s 个操作"
 
 msgid "deleted"
-msgstr ""
+msgstr "已删除"
 
 msgid "Operation"
-msgstr ""
+msgstr "操作"
 
 msgid "Time"
-msgstr ""
+msgstr "时间"
 
 msgid "Home"
 msgstr "开始"

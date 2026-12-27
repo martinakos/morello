@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "نوعية الصورة غير معروفة"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "لا يمكن إدراج جدول داخل خلية جدول منسّق."
 
 msgid "CSV File"
 msgstr "ملف CSV"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "إدراج مرساة"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "لا يمكن إدراج خط أفقي داخل خلية جدول."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "فشل في استرداد محتوى الفرع '%s'"
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "لا يمكن إدراج جدول محتويات داخل خلية جدول منسّق."
 
 msgid "Special Characters"
 msgstr "أحرف خاصة"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "فشلت الكتابة ف %s"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "بعض المناطق المحمية بكلمة مرور مقفلة."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "لن يُصدَّر محتواها:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "هل تريد المتابعة على أي حال؟"
 
 msgid "PDF File"
 msgstr "ملف PDF"
@@ -90,11 +90,11 @@ msgstr "إعدادات الملف"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "خطأ في تحليل الملف '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "تتعذر كتابة الملف '%s'"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' مجلد"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>هل تريد استبداله؟</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "رُفض وصول وكلاء الذكاء الاصطناعي"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "سُمح بوصول وكلاء الذكاء الاصطناعي"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "يمكن الآن لوكلاء الذكاء الاصطناعي قراءة المستند المفتوح وتغييره."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "لتوصيل وكيل، افعل هذا مرة واحدة:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code، في الطرفية:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI، في الطرفية:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI، في ~/.gemini/settings.json تحت \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot، في ~/.copilot/mcp-config.json تحت \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "يسألك الوكيل قبل الحذف، ويمكن التراجع عن كل تغيير يجريه الوكيل بأمر التراجع."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "لم يتم إجراء بحث سابق خلال هذه الجلسة."
@@ -173,7 +173,7 @@ msgid "Pick a Background Color"
 msgstr "إختر لون الخلفية"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "تمييز كشيفرة"
 
 msgid "Checking for Newer Version..."
 msgstr "جاري التحقق من التحديثات..."
@@ -201,10 +201,10 @@ msgstr "الفرع المحدد"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "تعذر استيراد الملف '%s'."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "لا يحتوي على شيء من هذا النوع."
 
 msgid "PNG Image"
 msgstr "صورة PNG"
@@ -235,7 +235,7 @@ msgstr "إعادة التسمية"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "ملفات قراءة نص الصور غير موجودة في %s"
 
 msgid "No Table is Selected."
 msgstr "لم يتم تحديد أي نص."
@@ -250,10 +250,10 @@ msgid "Node Properties"
 msgstr "خصائص الفرع"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "هذه المنطقة المحمية بكلمة مرور مقفلة."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "افتح قفلها أولًا لترى ما الذي سيُحذف."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -263,20 +263,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "الفرع <b>ذو أغصان, سيتم حذفهم مع الفرغ!<b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "لا يمكن لمنطقة محمية بكلمة مرور أن تحتوي على منطقة أخرى."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "هل تريد النقل إلى خارج المنطقة المحمية بكلمة مرور؟"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "لن يبقى هذا الفرع وأغصانه الفرعية مشفّرة."
 
 msgid "Select the New Parent"
 msgstr "إختر الشجرة الأم"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "لم يُعثر على الفرع '%s'"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "لا يمكن أن تكون الشجرة الأم الجديدة  هو الفرع المراد نقله!"
@@ -292,19 +292,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s خصائص الفرع تم تغييرها"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "هذا الفرع محمي بكلمة مرور بالفعل."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "هذا الفرع موجود بالفعل داخل منطقة محمية بكلمة مرور."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "هذا الفرع غير محمي بكلمة مرور."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "هل تريد إزالة الحماية بكلمة المرور؟"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "لا توجد في هذا المستند مناطق محمية بكلمة مرور."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "يبلغ حجم رموز شريط الأدوات القيمة القصوى بالفعل."
@@ -314,10 +314,10 @@ msgstr "حجم أيقونات شريط الأدوات في الحد الأذني
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "يُسمح لوكلاء الذكاء الاصطناعي بالحذف حتى %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "عرض هذه المساعدة"
 
 msgid "Print Morello version"
 msgstr "عرض إصدار البرنامج"
@@ -359,31 +359,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "تشغيل في جلسة ثانوية، مستقلة عن الجلسة الرئيسية"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "توصيل وكيل ذكاء اصطناعي ببرنامج Morello قيد التشغيل"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "المستندات المطلوب فتحها"
 
 msgid "About Morello"
 msgstr "عن البرنامج"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "تطبيق هرمي لتدوين الملاحظات"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "مبني على %1، وهو متفرع من %2"
 
 msgid "About"
-msgstr ""
+msgstr "حول"
 
 msgid "Authors"
-msgstr ""
+msgstr "المؤلفون"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "الرسوم من عمل"
 
 msgid "License"
-msgstr ""
+msgstr "الرخصة"
 
 msgid "Info"
 msgstr "معلومات"
@@ -392,16 +392,16 @@ msgid "Copy"
 msgstr "نسخ"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "وكيل ذكاء اصطناعي"
 
 msgid "Deny"
-msgstr ""
+msgstr "رفض"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "السماح بالحذف لمدة 10 دقائق"
 
 msgid "Allow"
-msgstr ""
+msgstr "سماح"
 
 msgid "Pick a Color"
 msgstr "إختر لون"
@@ -426,10 +426,10 @@ msgid "Flip Vertically"
 msgstr "قلب رأسيًا"
 
 msgid "Pixels"
-msgstr ""
+msgstr "بكسل"
 
 msgid "Percentage"
-msgstr ""
+msgstr "نسبة مئوية"
 
 msgid "Lock aspect ratio"
 msgstr "الحفاظ على التناسب"
@@ -459,7 +459,7 @@ msgid "Not scanned"
 msgstr "لم يُمسح"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "إعادة OCR"
 
 msgid "Latex Text"
 msgstr "نص \"latex\""
@@ -480,49 +480,49 @@ msgid "Image Size dpi"
 msgstr "حجم الصورة dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "إدراج نص"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "تحرير النص"
 
 msgid "Text"
 msgstr "نص"
 
 msgid "Font"
-msgstr ""
+msgstr "الخط"
 
 msgid "Size"
 msgstr "الحجم"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "خصائص اللوحة"
 
 msgid "Name"
 msgstr "الاسم"
 
 msgid "Background"
-msgstr ""
+msgstr "الخلفية"
 
 msgid "Color"
 msgstr "اللون"
 
 msgid "Opacity"
-msgstr ""
+msgstr "العتامة"
 
 msgid "Appearance"
-msgstr ""
+msgstr "المظهر"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "نصف قطر الزوايا"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "إظهار حد اللوحة عندما تكون غير نشطة"
 
 msgid "Insert Table"
 msgstr "إدراج  جذول"
 
 msgid "Table Size"
-msgstr ""
+msgstr "حجم الجدول"
 
 msgid "Rows"
 msgstr "صفوف"
@@ -531,13 +531,13 @@ msgid "Columns"
 msgstr "الأعمدة"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "خصائص العمود"
 
 msgid "Min Width"
-msgstr ""
+msgstr "أدنى عرض"
 
 msgid "Min Height"
-msgstr ""
+msgstr "أدنى ارتفاع"
 
 msgid "Import from CSV File"
 msgstr "الاستيراد من ملف CSV"
@@ -546,7 +546,7 @@ msgid "Edit Table Properties"
 msgstr "تعديل خصائص الجدول"
 
 msgid "None"
-msgstr ""
+msgstr "بلا"
 
 msgid "Apply to:"
 msgstr "تطبيق على:"
@@ -588,19 +588,19 @@ msgid "Bottom"
 msgstr "أسفل"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "محاذاة النص"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "أفقي:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "رأسي:"
 
 msgid "Wrap text"
 msgstr "التفاف النص"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "التفاف النص"
 
 msgid "Border"
 msgstr "الحدود"
@@ -623,7 +623,7 @@ msgstr "إعادة تعيين"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "تُخطيت منطقة واحدة على الأقل محمية بكلمة مرور لأنها مقفلة.\nافتح قفلها وابحث مرة أخرى ليشمل البحث محتواها."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -636,7 +636,7 @@ msgstr ""
 "بحث -> مسح جميع الاستثناءات من البحث"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "لم يتغير فرع واحد على الأقل لأنه للقراءة فقط."
 
 msgid "Node Name"
 msgstr "إسم الفرع"
@@ -648,10 +648,10 @@ msgid "Line Content"
 msgstr "محتوى السطر"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "النص في الصور"
 
 msgid "Canvas"
-msgstr ""
+msgstr "لوحة"
 
 msgid "Replace in Multiple Nodes"
 msgstr "استبدال في _كل الفروع"
@@ -738,7 +738,7 @@ msgid "Node Name and Tags"
 msgstr "اسم الفرع والكلمات المفتاحية"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "لوحات الرسم"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "الفرع المحدد وأغصانه فقط"
@@ -750,7 +750,7 @@ msgid "Replace in Link Targets"
 msgstr "الاستبدال في وجهات الروابط"
 
 msgid "Replace options"
-msgstr ""
+msgstr "خيارات الاستبدال"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -804,30 +804,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "هل تريد حفظ التغييرات؟"
 
 msgid "Discard"
-msgstr ""
+msgstr "تجاهل التغييرات"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "أدخل كلمة مرور '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "إظهار كلمة المرور"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "حماية '%s' بكلمة مرور"
 
 msgid "Password"
 msgstr "كلمة المرور"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "كرر كلمة المرور"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "سيُشفَّر هذا الفرع وكل أغصانه الفرعية في المستند."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "إذا فقدت كلمة المرور هذه فلن يمكن استرجاع المحتوى."
 
 msgid "The Password Fields Must be Filled."
 msgstr "يجب ملء حقول كلمة المرور."
@@ -836,31 +836,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "كلمتا المرور المُدرجتان غير متطابقتين."
 
 msgid "Search"
-msgstr ""
+msgstr "بحث"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "إدراج رمز تعبيري"
 
 msgid "Add"
 msgstr "إضافة"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "إزالة لون المستخدم من لوحة الألوان"
 
 msgid "Remove"
 msgstr "إزالة"
 
 msgid "Select"
-msgstr ""
+msgstr "اختيار"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "أُنشئ"
 
 msgid "Modified"
-msgstr ""
+msgstr "عُدّل"
 
 msgid "Select File"
 msgstr "اختر ملف"
@@ -906,19 +906,19 @@ msgid "Quick Node Selection"
 msgstr "اختيار الفرع بسرعة"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "تصفح الكلمات الدلالية"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "بحث عن كلمة دلالية"
 
 msgid "Tag"
-msgstr ""
+msgstr "كلمة دلالية"
 
 msgid "Nodes"
 msgstr "العقد"
 
 msgid "Node"
-msgstr ""
+msgstr "فرع"
 
 msgid "Path"
 msgstr "المسار"
@@ -933,7 +933,7 @@ msgid "Underline"
 msgstr "تسطير"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "يتوسطه خط"
 
 msgid "Use Selected Color"
 msgstr "إستخدام اللون المحدد"
@@ -960,7 +960,7 @@ msgid "Exclude from Searches"
 msgstr "استبعاد من عمليات البحث"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "إخفاء عن وكلاء الذكاء الاصطناعي"
 
 msgid "Read Only"
 msgstr "محمي ضد الكتابة"
@@ -969,29 +969,29 @@ msgid "Wrap Lines"
 msgstr "التفاف الأسطر"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "محمي بكلمة مرور (القفل مفتوح)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "محمي بكلمة مرور (مقفل)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "داخل المنطقة المحمية '%s'"
 
 msgid "Unique Id"
 msgstr "هويه فريده"
 
 msgid "Total Size"
-msgstr ""
+msgstr "الحجم الكلي"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "الصور"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "قُرئت بواسطة OCR"
 
 msgid "Involved Nodes"
 msgstr "الأفرع ذات صلة"
@@ -1024,7 +1024,7 @@ msgid "Tree Summary Information"
 msgstr "ملخص معلومات الشجرة الأم"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "عدد الفروع"
 
 msgid "Number of Images"
 msgstr "عدد الصور"
@@ -1042,154 +1042,154 @@ msgid "Number of Anchors"
 msgstr "عدد المراسي"
 
 msgid "Pencil"
-msgstr ""
+msgstr "قلم"
 
 msgid "Polyline"
-msgstr ""
+msgstr "خط متكسر"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "منحنى بيزيه"
 
 msgid "Shape"
-msgstr ""
+msgstr "شكل"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "مستطيل"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "شكل (مستطيل)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "مستطيل مستدير الزوايا"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "شكل (مستطيل مستدير الزوايا)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "قطع ناقص"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "شكل (قطع ناقص)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "مثلث"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "شكل (مثلث)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "معيّن"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "شكل (معيّن)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "سهم"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "شكل (سهم)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "سهم مزدوج"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "شكل (سهم مزدوج)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "تدوير"
 
 msgid "Scale"
 msgstr "مقياس"
 
 msgid "Line Width"
-msgstr ""
+msgstr "سُمك الخط"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "رؤوس الأسهم"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "النهاية (ممتلئ)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "النهاية (مفتوح)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "البداية (ممتلئ)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "البداية (مفتوح)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "كلاهما (ممتلئ)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "كلاهما (مفتوح)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "نمط الخط"
 
 msgid "Solid"
-msgstr ""
+msgstr "متصل"
 
 msgid "Dashed"
-msgstr ""
+msgstr "متقطع"
 
 msgid "Dotted"
-msgstr ""
+msgstr "منقط"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "شرطة ونقطة"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "لون الخط"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "لون التعبئة"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "تعبئة الأشكال"
 
 msgid "Fill"
 msgstr "تعبئة"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "حذف لوحة الرسم"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "هل تريد بالتأكيد حذف لوحة الرسم هذه؟"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "قص الخطوط"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "نسخ الخطوط"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "لصق الخطوط"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "حذف الخطوط"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "خصائص اللوحة..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "قص لوحة الرسم"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "نسخ لوحة الرسم"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "لصق لوحة الرسم"
 
 msgid "Index"
 msgstr "فهرس"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "جدول المحتويات"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "الطابعة لا تعمل"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "تحذير: تم تقليل صورة واحدة أو أكثر لدخول الصفحة!"
@@ -1232,16 +1232,16 @@ msgid "Markdown Document"
 msgstr "مستند Markdown"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "لا توجد إجراءات للتراجع عنها"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "لا توجد إجراءات لإعادتها"
 
 msgid "Remove from list"
 msgstr "حذف من القائمة"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "لا توجد مستندات حديثة"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1259,16 +1259,16 @@ msgstr "فرع شجرة المصدر لم تعد متاحة."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "لا يوجد قاموس تدقيق إملائي للغة '%s'. اختر قاموسًا آخر في الإعدادات."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "لا توجد اقتراحات"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "إضافة إلى القاموس"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "تجاهل"
 
 msgid "Show Menubar:"
 msgstr "إظهار/إخفاء _شريط الأدوات:"
@@ -1277,7 +1277,7 @@ msgstr "إظهار/إخفاء _شريط الأدوات:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "خطأ في تحليل المستند:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "هل تريد فتح آخر نسخة احتياطية؟"
@@ -1293,14 +1293,14 @@ msgstr "لم ييتم إيجاد أي مرساة باسم '%s'."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "فروع كانت تعرض صفحة فرع آخر: %s. أعطى Morello كل فرع منها نسخة خاصة به، ويحتفظ بها الملف عند حفظه."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "أنت تفتح مستندًا بصيغة قديمة (%s).\nاستخدم \"حفظ بصيغة\" لحفظه كملف %s حتى تعمل كل ميزات هذا الإصدار."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "تم إنشاء الملفات المؤقتة وفتحها باستخدام تطبيقات خارجية."
@@ -1320,7 +1320,7 @@ msgstr "تم إعادة تحميل المستند بعد التحديث الخا
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "نقل إلى '%s'"
 
 msgid "_File"
 msgstr "_ملف"
@@ -1356,7 +1356,7 @@ msgid "Node _Move"
 msgstr "_نقل الفرع"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "الحماية بكلمة مرور"
 
 msgid "Nod_es Sort"
 msgstr "سرد ال_فروع"
@@ -1404,7 +1404,7 @@ msgid "Ro_w"
 msgstr "ص_ف"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "عمود"
 
 msgid "_Row"
 msgstr "_صف"
@@ -1539,16 +1539,16 @@ msgid "Insert an Anchor"
 msgstr "إدراج مرساة"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "لوحة رسم جديدة"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "إنشاء لوحة رسم جديدة"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "وضع تحرير اللوحات"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "تشغيل/إيقاف وضع تحرير اللوحات"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "إدراج جدول _محتوى وأزرار طي العناوين..."
@@ -1569,13 +1569,13 @@ msgid "Insert a Special Character"
 msgstr "إدراج أحرف خاصة"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "إدراج رمز تعبيري..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "إدراج خط أفقي"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "إدراج خط أفقي"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "خفض حالة التحديد/للكلمة"
@@ -1596,16 +1596,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "تبديل حالة التحديد/الكلمة الأساسية"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "قص"
 
 msgid "Cut"
 msgstr "قص"
 
 msgid "_Copy"
-msgstr ""
+msgstr "نسخ"
 
 msgid "_Paste"
-msgstr ""
+msgstr "لصق"
 
 msgid "Paste"
 msgstr "لصق"
@@ -1788,22 +1788,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "رتب كل الصفوف تصاعديًا"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "محاذاة الخلية إلى اليسار"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "محاذاة محتوى الخلية الحالية إلى اليسار"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "توسيط الخلية أفقيًا"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "توسيط محتوى الخلية الحالية أفقيًا"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "محاذاة الخلية إلى اليمين"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "محاذاة محتوى الخلية الحالية إلى اليمين"
 
 msgid "_Edit Table Properties..."
 msgstr "_تعديل خصائص الجدول..."
@@ -1839,10 +1839,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "إزالة التنسيق من النص المحدد"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "تمييز كشيفرة..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "تلوين النص المحدد كشيفرة"
 
 msgid "Text _Color Foreground"
 msgstr "لون _النص في المقدمة"
@@ -2019,22 +2019,22 @@ msgid "_Command Palette..."
 msgstr "_لوحة القيادة..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "السماح/الرفض لوصول وكلاء الذكاء الاصطناعي"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "السماح لوكلاء الذكاء الاصطناعي (MCP) بالوصول إلى المستند المفتوح أو رفضه"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "OCR لكل الصور"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "قراءة كل الصور التي ليس لها نص OCR"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "إعادة OCR لكل الصور"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "قراءة كل الصور من جديد بواسطة OCR"
 
 msgid "Tree"
 msgstr "الشجرة الأم"
@@ -2114,28 +2114,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "تفعيل وضع القراءة فقط في الفرع المحدد"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "حماية الشجرة الفرعية بكلمة مرور..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "تشفير الفرع المحدد وأغصانه الفرعية بكلمة مرور"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "تغيير كلمة مرور الشجرة الفرعية..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "تغيير كلمة مرور المنطقة المحمية المحددة"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "إزالة الحماية بكلمة المرور..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "إزالة الحماية بكلمة المرور عن المنطقة المحددة"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "قفل المناطق المحمية"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "قفل كل المناطق المحمية المفتوحة الآن"
 
 msgid "Cop_y Link to Node"
 msgstr "نس_خ الرابط إلى الفرع"
@@ -2144,10 +2144,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "انسخ رابط الفرع المحدد إلى الحافظة"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "تصفح الكلمات الدلالية..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "تصفح الكلمات الدلالية والفروع التي تحملها"
 
 msgid "E_xpand All Nodes"
 msgstr "تو_سيع الفروع"
@@ -2294,10 +2294,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "تبديل إظهار/إخفاء الشجرة"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "إظهار/إخفاء الجدول الزمني"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "إظهار لوحة الجدول الزمني أو إخفاؤها"
 
 msgid "Show/Hide _Menubar"
 msgstr "إظهار/إخفاء _شريط الأدوات"
@@ -2435,7 +2435,7 @@ msgid "_Export To Morello"
 msgstr "_تصدير إلى تشيري تري"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "تصدير إلى ملف Morello"
 
 msgid "Help"
 msgstr "مساعدة"
@@ -2573,7 +2573,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "حفظ الصورة المحددة بصيغة PNG"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "خصائص الصورة..."
 
 msgid "C_ut Image"
 msgstr "ق_ص الصورة"
@@ -2606,10 +2606,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "تجاهل الرابط المرتبط بالصورة"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "OCR لهذه الصورة"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "قراءة نص هذه الصورة بواسطة OCR"
 
 msgid "Edit the Underlying Link"
 msgstr "تعديل الرابط الأساسي"
@@ -2651,7 +2651,7 @@ msgid "Menu Bar"
 msgstr "شريط القوائم"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "قوائم السياق"
 
 msgid "Keyboard Shortcuts"
 msgstr "إختصارات لوحة المفاتيح"
@@ -2675,7 +2675,7 @@ msgid "Spell Check Language"
 msgstr "لغة التدقيق الإملائي"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "لا يوجد قاموس مثبت على هذا الحاسوب."
 
 msgid "Reset to Default"
 msgstr "إعادة تعيين إلى الوضع الافتراضي"
@@ -2684,10 +2684,10 @@ msgid "Timestamp Format"
 msgstr "تنسيق الطابع الزمني"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "الحد الأقصى لحجم الملفات المضمّنة"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استخدم المسارات النسبية للملفات والمجلدات"
@@ -2696,7 +2696,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "التفاف الأسطر في الفروع الجديدة"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "محرر النصوص"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "تفعيل التبديل التلقائي لعلامات التنصيص"
@@ -2720,7 +2720,7 @@ msgid "No Icon"
 msgstr "بدون أيقونة"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "اختيار خط"
 
 msgid "Fonts"
 msgstr "الخط"
@@ -2741,10 +2741,10 @@ msgid "Minutes"
 msgstr "دقيقة"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "قفل المناطق المحمية بكلمة مرور بعد"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "دقائق من عدم النشاط"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "قم بإنشاء نسخة احتياطية قبل الحفظ"
@@ -2759,14 +2759,14 @@ msgid "Reload Document From Last Session"
 msgstr "إعادة فتح المستند من أخر جلسة تعديل"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "السؤال قبل أن يحذف وكلاء الذكاء الاصطناعي"
 
 msgid "Enable Debug Log"
 msgstr "تفعيل سجل التصحيح"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "يُكتب السجل في %s"
 
 msgid "Language"
 msgstr "اللغة"
@@ -2877,55 +2877,55 @@ msgid "System Default"
 msgstr "النظام الافتراضي"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "تفعيل الجدول الزمني"
 
 msgid "Retention"
-msgstr ""
+msgstr "مدة الاحتفاظ"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "مدة الاحتفاظ (أيام الاستخدام)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "تُحفظ المدخلات لهذا العدد من الأيام التي يُستخدم فيها Morello فعليًا، وليس أيام التقويم. 0 = بلا حد."
 
 msgid "Replay"
-msgstr ""
+msgstr "إعادة العرض"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "دورات إعادة العرض"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "عدد مرات التبديل بين الحالة السابقة واللاحقة عند إعادة عرض أحد مدخلات الجدول الزمني."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "لون التمييز"
 
 msgid "Display"
-msgstr ""
+msgstr "العرض"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "إظهار أيقونات الفروع"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "إظهار الفروع التي زرتها"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "يُضاف الفرع إلى الجدول الزمني عند فتحه، فيعرض الجدول الفروع التي زرتها إلى جانب التي تغيرت."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "مسح الجدول الزمني"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "هل تريد بالتأكيد مسح الجدول الزمني؟"
 
 msgid "Actions"
-msgstr ""
+msgstr "الإجراءات"
 
 msgid "Scalable Tags"
 msgstr "علامات قابلة للتحجيم"
@@ -2955,7 +2955,7 @@ msgid "Selection Foreground"
 msgstr "المقدمة المحددة"
 
 msgid "Page"
-msgstr ""
+msgstr "الصفحة"
 
 msgid "Icon Theme"
 msgstr "مظهر الأيقونات"
@@ -2976,7 +2976,7 @@ msgid "No Keyboard Shortcut"
 msgstr "بدون إختصارات"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "اضغط على المفاتيح"
 
 msgid "Change Selected"
 msgstr "تغيير المحدد"
@@ -2996,22 +2996,22 @@ msgid "Style of the Text"
 msgstr "نمط النص"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "قائمة فرعية جديدة..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "نقل إلى القائمة الأم..."
 
 msgid "Select Element to Add"
 msgstr "حدد عنصرًا لإضافته"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "اسم القائمة الفرعية"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "اختر الفرع الأب الهدف"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "لا يمكن أن يحتوي اسم الفرع على فاصلة أو أقواس معقوفة."
 
 msgid "Tab:"
 msgstr "التبويب:"
@@ -3020,22 +3020,22 @@ msgid "Remove Selected"
 msgstr "حدف المحدد"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "نقل القائمة إلى الأعلى"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "نقل القائمة إلى الأسفل"
 
 msgid "Menu:"
-msgstr ""
+msgstr "القائمة:"
 
 msgid "Link"
 msgstr "رابط"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "خلية جدول"
 
 msgid "Image"
-msgstr ""
+msgstr "صورة"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3044,40 +3044,40 @@ msgid "Anchor"
 msgstr "مرساة"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "ملف مضمّن"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "قائمة السياق:"
 
 msgid "Protected"
-msgstr ""
+msgstr "محمي"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "فرع غير صالح."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "تعذرت قراءة محتوى المنطقة."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "تعذر تشفير محتوى المنطقة."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "تعذر إنشاء مفتاح التشفير."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "لم يُفتح قفل المنطقة."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "كلمة مرور خاطئة"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "تعذرت استعادة محتوى المنطقة."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "وضع تحرير اللوحات"
 
 msgid "Stop"
-msgstr ""
+msgstr "إيقاف"
 
 msgid "Word Count"
 msgstr "عدد الكلمات"
@@ -3097,20 +3097,20 @@ msgstr "التكبير"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "افتحه في cherrytree-docmodel، واختر ملف > حفظ بصيغة، واحفظه بصيغة SQLite غير محمي (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "لا يفتح Morello المستندات التي هي مجلد فيه ملفات."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "لا يفتح Morello المستندات المشفّرة. لكن فيه مناطق محمية بكلمة مرور."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "لا يفتح Morello مستندات XML."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "هذا ليس مستندًا من مستندات Morello."
 
 msgid "Writing to Disk..."
 msgstr "يتم الكتابة..."
@@ -3142,23 +3142,23 @@ msgstr ""
 "%s فشل في إعادة الفتح - الملف مفقود. أعد توصيل محرك USB أو المورد المشترك."
 
 msgid "Visited"
-msgstr ""
+msgstr "تمت زيارته"
 
 msgid "1 action"
-msgstr ""
+msgstr "إجراء واحد"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s إجراءات"
 
 msgid "deleted"
-msgstr ""
+msgstr "محذوف"
 
 msgid "Operation"
-msgstr ""
+msgstr "العملية"
 
 msgid "Time"
-msgstr ""
+msgstr "الوقت"
 
 msgid "Home"
 msgstr "الرئيسية"

@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "A fájl nem ismerhető fel képként."
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Táblázat beszúrása formázott táblázat cellájába nem támogatott."
 
 msgid "CSV File"
 msgstr "CSV fájl"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "Horgony beszúrása"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Vízszintes vonal beszúrása táblázatcellába nem támogatott."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "Nem sikerült lekérdezni a(z) \"%s\" csomópont tartalmát."
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Tartalomjegyzék beszúrása formázott táblázat cellájába nem támogatott."
 
 msgid "Special Characters"
 msgstr "Speciális karakterek"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "Sikertelen írás a következőre: \"%s\"."
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Néhány jelszóval védett terület zárolva van."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "A tartalmuk kimarad az exportálásból:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Mégis folytatja?"
 
 msgid "PDF File"
 msgstr "PDF fájl"
@@ -90,11 +90,11 @@ msgstr "Beállítások fájl"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Hiba a(z) '%s' fájl feldolgozásakor"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "A(z) '%s' fájl nem írható"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' egy mappa"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>Biztosan lecseréled?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "MI-ügynökök hozzáférése megtagadva"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "MI-ügynökök hozzáférése engedélyezve"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "Az MI-ügynökök most olvashatják és módosíthatják a megnyitott dokumentumot."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Egy ügynök csatlakoztatásához egyszer tegye meg ezt:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, terminálban:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, terminálban:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, itt: ~/.gemini/settings.json, a \"mcpServers\" alatt:"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, itt: ~/.copilot/mcp-config.json, a \"mcpServers\" alatt:"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "Az ügynök törlés előtt megkérdezi Önt, és az ügynök minden módosítása visszavonható a Visszavonás paranccsal."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Ebben a munkamenetben még nem történt keresés."
@@ -173,7 +173,7 @@ msgid "Pick a Background Color"
 msgstr "Válassz háttérszínt"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Kiemelés kódként"
 
 msgid "Checking for Newer Version..."
 msgstr "Frissítés keresése..."
@@ -202,10 +202,10 @@ msgstr "A kiválasztott csomópont"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "A(z) '%s' fájlt nem sikerült importálni."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Nincs benne semmi ilyen fajta."
 
 msgid "PNG Image"
 msgstr "PNG kép"
@@ -236,7 +236,7 @@ msgstr "Átnevezés"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "A képek szövegének olvasásához szükséges fájlok nincsenek itt: %s"
 
 msgid "No Table is Selected."
 msgstr "Nincs kijelölt szöveg."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "Csomópont tulajdonságai"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Ez a jelszóval védett terület zárolva van."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Előbb oldja fel, hogy láthassa, mi törlődne."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "A csomópont <b>alcsomópontjai is törlődni fognak!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Egy jelszóval védett terület nem tartalmazhat másikat."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Áthelyezi a jelszóval védett területen kívülre?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Ez a csomópont és az alcsomópontjai többé nem lesznek titkosítva."
 
 msgid "Select the New Parent"
 msgstr "Új szülő választása"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "A(z) '%s' csomópont nem található"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "A csomópont nem rendelhető alá önmagának!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s csomópont tulajdonságai változtak meg."
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Ez a csomópont már jelszóval védett."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Ez a csomópont már egy jelszóval védett területen van."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Ez a csomópont nincs jelszóval védve."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Eltávolítja a jelszavas védelmet?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Ebben a dokumentumban nincs jelszóval védett terület."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Az eszköztár ikonjai nem növelhetők tovább."
@@ -315,10 +315,10 @@ msgstr "Az eszköztár ikonjai nem kicsinyíthetők tovább."
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "MI-ügynökök törlése engedélyezve eddig: %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "A súgó megjelenítése"
 
 msgid "Print Morello version"
 msgstr "Morello verzió megjelenítése"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Indítás másodlagos munkamenetben, a jelenlegitől függetlenül"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "MI-ügynök csatlakoztatása a futó Morellóhoz"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "A megnyitandó dokumentumok"
 
 msgid "About Morello"
 msgstr "Morello névjegye"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Hierarchikus jegyzetelő program"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Alapja: %1, amely ennek az elágazása: %2"
 
 msgid "About"
-msgstr ""
+msgstr "Névjegy"
 
 msgid "Authors"
-msgstr ""
+msgstr "Szerzők"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Grafika"
 
 msgid "License"
-msgstr ""
+msgstr "Licenc"
 
 msgid "Info"
 msgstr "Információ"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "Másolás"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "MI-ügynök"
 
 msgid "Deny"
-msgstr ""
+msgstr "Megtagadás"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Törlések engedélyezése 10 percre"
 
 msgid "Allow"
-msgstr ""
+msgstr "Engedélyezés"
 
 msgid "Pick a Color"
 msgstr "Válassz színt"
@@ -428,10 +428,10 @@ msgid "Flip Vertically"
 msgstr "Függőleges tükrözés"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Képpont"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Százalék"
 
 msgid "Lock aspect ratio"
 msgstr "Méretarány megtartása"
@@ -461,7 +461,7 @@ msgid "Not scanned"
 msgstr "Nincs beolvasva"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "OCR ismétlése"
 
 msgid "Latex Text"
 msgstr "Latex szöveg"
@@ -482,49 +482,49 @@ msgid "Image Size dpi"
 msgstr "Képméret (dpi)"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Szöveg beszúrása"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Szöveg szerkesztése"
 
 msgid "Text"
 msgstr "Szöveg"
 
 msgid "Font"
-msgstr ""
+msgstr "Betűtípus"
 
 msgid "Size"
 msgstr "Méret"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "A rajzvászon tulajdonságai"
 
 msgid "Name"
 msgstr "Név"
 
 msgid "Background"
-msgstr ""
+msgstr "Háttér"
 
 msgid "Color"
 msgstr "Szín"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Átlátszatlanság"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Megjelenés"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Sarkok sugara"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "A rajzvászon keretének megjelenítése akkor is, ha nem aktív"
 
 msgid "Insert Table"
 msgstr "Táblázat beszúrása"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Táblázat mérete"
 
 msgid "Rows"
 msgstr "Sorok"
@@ -533,13 +533,13 @@ msgid "Columns"
 msgstr "Oszlopok"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Oszlop tulajdonságai"
 
 msgid "Min Width"
-msgstr ""
+msgstr "Legkisebb szélesség"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Legkisebb magasság"
 
 msgid "Import from CSV File"
 msgstr "Importálás CSV fájlból"
@@ -548,7 +548,7 @@ msgid "Edit Table Properties"
 msgstr "Táblázat tulajdonságainak szerkesztése"
 
 msgid "None"
-msgstr ""
+msgstr "Nincs"
 
 msgid "Apply to:"
 msgstr "Alkalmazás erre:"
@@ -590,19 +590,19 @@ msgid "Bottom"
 msgstr "Lent"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Szöveg igazítása"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Vízszintes:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Függőleges:"
 
 msgid "Wrap text"
 msgstr "Szöveg tördelése"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Szöveg tördelése"
 
 msgid "Border"
 msgstr "Szegély"
@@ -625,7 +625,7 @@ msgstr "Alaphelyzet"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Legalább egy jelszóval védett terület kimaradt, mert zárolva van.\nOldja fel, és keressen újra, hogy a tartalma is benne legyen."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -639,7 +639,7 @@ msgstr ""
 "Keresés -> Keresési kivételek ürítése"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Legalább egy csomópont nem módosult, mert csak olvasható."
 
 msgid "Node Name"
 msgstr "Csomópont neve"
@@ -651,10 +651,10 @@ msgid "Line Content"
 msgstr "Sor tartalma"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Szöveg a képeken"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Rajzvászon"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Csere az összes (keresésből nem kizárt) csomópontban"
@@ -741,7 +741,7 @@ msgid "Node Name and Tags"
 msgstr "Csomópont neve és kulcsszavai"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Rajzvásznak"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Csak a kijelölt csomópont és alcsomópontjai"
@@ -753,7 +753,7 @@ msgid "Replace in Link Targets"
 msgstr "Csere hivatkozások céljaiban"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Csere beállításai"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -807,30 +807,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Szeretnéd menteni a változtatásokat?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Elvetés"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Adja meg a jelszót ehhez: '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Jelszó megjelenítése"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "'%s' védelme jelszóval"
 
 msgid "Password"
 msgstr "Jelszó"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Jelszó ismétlése"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Ez a csomópont és minden alcsomópontja titkosítva lesz a dokumentumban."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Ha elveszíti ezt a jelszót, a tartalom nem állítható helyre."
 
 msgid "The Password Fields Must be Filled."
 msgstr "A jelszó mezők nem maradhatnak üresek!"
@@ -839,31 +839,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "A megadott jelszavak nem egyeznek!"
 
 msgid "Search"
-msgstr ""
+msgstr "Keresés"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Emodzsi beszúrása"
 
 msgid "Add"
 msgstr "Hozzáadás"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Felhasználói szín eltávolítása a palettáról"
 
 msgid "Remove"
 msgstr "Eltávolítás"
 
 msgid "Select"
-msgstr ""
+msgstr "Kijelölés"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Létrehozva"
 
 msgid "Modified"
-msgstr ""
+msgstr "Módosítva"
 
 msgid "Select File"
 msgstr "Fájl megnyitása"
@@ -909,19 +909,19 @@ msgid "Quick Node Selection"
 msgstr "Keresés és ugrás a csomópontra"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Kulcsszavak böngészése"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Kulcsszó keresése"
 
 msgid "Tag"
-msgstr ""
+msgstr "Kulcsszó"
 
 msgid "Nodes"
 msgstr "Csomópontok"
 
 msgid "Node"
-msgstr ""
+msgstr "Csomópont"
 
 msgid "Path"
 msgstr "Útvonal"
@@ -936,7 +936,7 @@ msgid "Underline"
 msgstr "Aláhúzott"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Áthúzott"
 
 msgid "Use Selected Color"
 msgstr "Kiválasztott szín"
@@ -963,7 +963,7 @@ msgid "Exclude from Searches"
 msgstr "Kihagyás a keresésből:"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Elrejtés az MI-ügynökök elől"
 
 msgid "Read Only"
 msgstr "Írásvédett"
@@ -972,29 +972,29 @@ msgid "Wrap Lines"
 msgstr "Sorok tördelése"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Jelszóval védett (feloldva)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Jelszóval védett (zárolva)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "A(z) '%s' védett területen belül"
 
 msgid "Unique Id"
 msgstr "Egyedi azonosító"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Teljes méret"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Képek"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "OCR-rel beolvasva"
 
 msgid "Involved Nodes"
 msgstr "Tartalom kiválasztása"
@@ -1027,7 +1027,7 @@ msgid "Tree Summary Information"
 msgstr "Jegyzetfájl tartalma"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Csomópontok száma"
 
 msgid "Number of Images"
 msgstr "Képek száma"
@@ -1045,154 +1045,154 @@ msgid "Number of Anchors"
 msgstr "Horgonyok száma"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Ceruza"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Töröttvonal"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézier-görbe"
 
 msgid "Shape"
-msgstr ""
+msgstr "Alakzat"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Téglalap"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Alakzat (Téglalap)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Lekerekített téglalap"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Alakzat (Lekerekített téglalap)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Ellipszis"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Alakzat (Ellipszis)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Háromszög"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Alakzat (Háromszög)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Rombusz"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Alakzat (Rombusz)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Nyíl"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Alakzat (Nyíl)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Kétirányú nyíl"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Alakzat (Kétirányú nyíl)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Forgatás"
 
 msgid "Scale"
 msgstr "Méretarány"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Vonalvastagság"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Nyílhegyek"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Vége (teli)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Vége (nyitott)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Eleje (teli)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Eleje (nyitott)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Mindkettő (teli)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Mindkettő (nyitott)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Vonalstílus"
 
 msgid "Solid"
-msgstr ""
+msgstr "Folytonos"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Szaggatott"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Pontozott"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Pont-vonal"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Vonal színe"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Kitöltés színe"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Alakzatok kitöltése"
 
 msgid "Fill"
 msgstr "Kitöltés"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Rajzvászon törlése"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Biztosan törli ezt a rajzvásznat?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Vonalak kivágása"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Vonalak másolása"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Vonalak beillesztése"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Vonalak törlése"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "A rajzvászon tulajdonságai..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Rajzvászon kivágása"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Rajzvászon másolása"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Rajzvászon beillesztése"
 
 msgid "Index"
 msgstr "Index"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Tartalomjegyzék"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "A nyomtató nem működik"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
@@ -1236,16 +1236,16 @@ msgid "Markdown Document"
 msgstr "Markdown dokumentum"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Nincs visszavonható művelet"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Nincs megismételhető művelet"
 
 msgid "Remove from list"
 msgstr "Törlés a listából"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Nincs legutóbbi dokumentum"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1265,16 +1265,16 @@ msgstr "A kimásolt csomópont már nem elérhető!"
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Nincs helyesírási szótár ehhez: '%s'. Válasszon másikat a beállításokban."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Nincs javaslat"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Hozzáadás a szótárhoz"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Mellőzés"
 
 msgid "Show Menubar:"
 msgstr "_Menüsáv mutatása/elrejtése:"
@@ -1283,7 +1283,7 @@ msgstr "_Menüsáv mutatása/elrejtése:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Hiba a dokumentum feldolgozásakor:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Meg szeretnéd nyitni a legutóbbi biztonsági másolatot?"
@@ -1299,14 +1299,14 @@ msgstr "Nem található csomópont \"%s\" néven."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Csomópontok, amelyek egy másik csomópont oldalát mutatták: %s. A Morello mindegyiknek saját másolatot adott, és a fájl mentéskor megőrzi ezeket."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Régi formátumú dokumentumot nyit meg (%s).\nA \"Mentés másként\" paranccsal mentse %s fájlként, hogy a verzió minden funkciója működjön."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr ""
@@ -1327,7 +1327,7 @@ msgstr "A dokumentum újra lett töltve külső módosítás végett."
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Áthelyezés ide: '%s'"
 
 msgid "_File"
 msgstr "_Fájl"
@@ -1363,7 +1363,7 @@ msgid "Node _Move"
 msgstr "Csomópont _mozgatása"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Jelszavas védelem"
 
 msgid "Nod_es Sort"
 msgstr "Csomópontok _rendezése"
@@ -1411,10 +1411,10 @@ msgid "Ro_w"
 msgstr "_Sor"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Oszlop"
 
 msgid "_Row"
-msgstr ""
+msgstr "_Sor"
 
 msgid "_Table"
 msgstr "_Táblázat"
@@ -1546,16 +1546,16 @@ msgid "Insert an Anchor"
 msgstr "Horgony beszúrása"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "_Új rajzvászon"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Új rajzvászon létrehozása"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "_Rajzvásznak szerkesztési módja"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Rajzvásznak szerkesztési módjának be-/kikapcsolása"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "T_artalomjegyzék és fejléchorgonyok beszúrása..."
@@ -1576,13 +1576,13 @@ msgid "Insert a Special Character"
 msgstr "Speciális karakter beszúrása"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Emod_zsi beszúrása..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "V_ízszintes vonal beszúrása"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Vízszintes vonal beszúrása"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Kisbetűs"
@@ -1603,16 +1603,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Kijelölés kis- és nagybetűinek felcserélése"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Kivágás"
 
 msgid "Cut"
 msgstr "Kivágás"
 
 msgid "_Copy"
-msgstr ""
+msgstr "_Másolás"
 
 msgid "_Paste"
-msgstr ""
+msgstr "_Beillesztés"
 
 msgid "Paste"
 msgstr "Beillesztés"
@@ -1795,22 +1795,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Összes sor rendezése növekvő sorrendbe"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Cella balra igazítása"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Az aktuális cella tartalmának balra igazítása"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "Cella _vízszintes középre igazítása"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Az aktuális cella tartalmának vízszintes középre igazítása"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "Cella _jobbra igazítása"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Az aktuális cella tartalmának jobbra igazítása"
 
 msgid "_Edit Table Properties..."
 msgstr "Táblázat _tulajdonságok módosítása..."
@@ -1846,10 +1846,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Formázás eltávolítása a kijelölt szövegről"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "K_iemelés kódként..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "A kijelölt szöveg színezése kódként"
 
 msgid "Text _Color Foreground"
 msgstr "_Betűszín"
@@ -2026,22 +2026,22 @@ msgid "_Command Palette..."
 msgstr "_Utasítások..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_MI-ügynökök hozzáférésének engedélyezése/tiltása"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Az MI-ügynökök (MCP) hozzáférésének engedélyezése vagy tiltása a megnyitott dokumentumhoz"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_Minden kép OCR-je"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Minden OCR-szöveg nélküli kép beolvasása OCR-rel"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "Minden _kép OCR-jének ismétlése"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Minden kép újbóli beolvasása OCR-rel"
 
 msgid "Tree"
 msgstr "Fa"
@@ -2125,28 +2125,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Írásvédett mód ki/be kapcsolása"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Részfa védelme jelszóval..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "A kijelölt csomópont és alcsomópontjai titkosítása jelszóval"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "Részfa _jelszavának módosítása..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "A kijelölt védett terület jelszavának módosítása"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "Jelszavas _védelem eltávolítása..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "A jelszavas védelem eltávolítása a kijelölt területről"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "Védett _területek zárolása"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Minden feloldott védett terület zárolása most"
 
 msgid "Cop_y Link to Node"
 msgstr "Csomópont _hivatkozásának másolása"
@@ -2155,10 +2155,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "A kijelölt csomópont hivatkozásának másolása vágólapra"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Kulcss_zavak böngészése..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "A kulcsszavak és a hozzájuk tartozó csomópontok böngészése"
 
 msgid "E_xpand All Nodes"
 msgstr "Csomópontok _kibontása"
@@ -2306,10 +2306,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Fa nézet mutatása/elrejtése"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "I_dővonal megjelenítése/elrejtése"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Az idővonal paneljének megjelenítése vagy elrejtése"
 
 msgid "Show/Hide _Menubar"
 msgstr "_Menüsáv mutatása/elrejtése"
@@ -2447,7 +2447,7 @@ msgid "_Export To Morello"
 msgstr "Exportálás _Morello-be"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Exportálás Morello-fájlba"
 
 msgid "Help"
 msgstr "Súgó"
@@ -2585,7 +2585,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Kijelölt kép mentése PNG fájlba"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Kép tulajdonságai..."
 
 msgid "C_ut Image"
 msgstr "Kép _kivágása"
@@ -2618,10 +2618,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Hivatkozás eltávolítása a kijelölt képről"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_A kép OCR-je"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "A kép szövegének beolvasása OCR-rel"
 
 msgid "Edit the Underlying Link"
 msgstr "Kijelölt hivatkozás szerkesztése"
@@ -2663,7 +2663,7 @@ msgid "Menu Bar"
 msgstr "Menüsor"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Helyi menük"
 
 msgid "Keyboard Shortcuts"
 msgstr "Billentyűparancsok"
@@ -2687,7 +2687,7 @@ msgid "Spell Check Language"
 msgstr "Helyesírás-ellenőrzés nyelve"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Ezen a számítógépen nincs telepítve szótár."
 
 msgid "Reset to Default"
 msgstr "Alapértelmezés visszaállítása"
@@ -2696,10 +2696,10 @@ msgid "Timestamp Format"
 msgstr "Időbélyeg formátuma"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Beágyazott fájlok mérethatára"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Relatív fájl- és mappaútvonalak használata"
@@ -2708,7 +2708,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Sorok tördelése az új csomópontokban"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Szövegszerkesztő"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Idézőjelek automatikus cseréje"
@@ -2732,7 +2732,7 @@ msgid "No Icon"
 msgstr "Nincs ikon"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Betűtípus választása"
 
 msgid "Fonts"
 msgstr "Betűstílusok"
@@ -2753,10 +2753,10 @@ msgid "Minutes"
 msgstr "percenként"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Jelszóval védett területek zárolása ennyi idő után"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Tétlen percek"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Biztonsági másolat készítése mentés előtt"
@@ -2771,14 +2771,14 @@ msgid "Reload Document From Last Session"
 msgstr "Dokumentum betöltése a legutóbbi munkamenetből"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Kérdezzen, mielőtt az MI-ügynökök törölnek"
 
 msgid "Enable Debug Log"
 msgstr "Hibakeresési napló engedélyezése"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "A napló helye: %s"
 
 msgid "Language"
 msgstr "Nyelv"
@@ -2889,55 +2889,55 @@ msgid "System Default"
 msgstr "Rendszer alapértelmezett"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Idővonal bekapcsolása"
 
 msgid "Retention"
-msgstr ""
+msgstr "Megőrzés"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Megőrzés (használati napok)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "A bejegyzések annyi napig maradnak meg, ahány napon a Morellót ténylegesen használják, nem naptári napokig. 0 = korlátlan."
 
 msgid "Replay"
-msgstr ""
+msgstr "Visszajátszás"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Visszajátszási körök"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Hányszor váltson az előtte és az utána állapot között az idővonal egy bejegyzésének visszajátszásakor."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Kiemelés színe"
 
 msgid "Display"
-msgstr ""
+msgstr "Megjelenítés"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Csomópontok ikonjainak megjelenítése"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Meglátogatott csomópontok megjelenítése"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "Egy csomópont megnyitása felkerül az idővonalra, így az a módosított csomópontok mellett a meglátogatottakat is mutatja."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Idővonal törlése"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Biztosan törli az idővonalat?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Műveletek"
 
 msgid "Scalable Tags"
 msgstr "Méretezhető bekezdések"
@@ -2967,7 +2967,7 @@ msgid "Selection Foreground"
 msgstr "Kijelölés színe"
 
 msgid "Page"
-msgstr ""
+msgstr "Oldal"
 
 msgid "Icon Theme"
 msgstr "Ikonok témája"
@@ -2988,7 +2988,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Nincs billentyűparancs"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Nyomja meg a billentyűket"
 
 msgid "Change Selected"
 msgstr "Szerkesztés"
@@ -3008,22 +3008,22 @@ msgid "Style of the Text"
 msgstr "Szövegstílus"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Új almenü..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Áthelyezés a szülőmenübe..."
 
 msgid "Select Element to Add"
 msgstr "Elem hozzáadása"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Almenü neve"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Válassza ki a célként szolgáló szülőcsomópontot"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "A csomópont neve nem tartalmazhat vesszőt vagy kapcsos zárójelet."
 
 msgid "Tab:"
 msgstr "Lap:"
@@ -3032,22 +3032,22 @@ msgid "Remove Selected"
 msgstr "Kijelölt törlése"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Menü mozgatása fel"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Menü mozgatása le"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Menü:"
 
 msgid "Link"
 msgstr "Hivatkozás"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Táblázatcella"
 
 msgid "Image"
-msgstr ""
+msgstr "Kép"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3056,40 +3056,40 @@ msgid "Anchor"
 msgstr "Horgony"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Beágyazott fájl"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Helyi menü:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Védett"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Érvénytelen csomópont."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "A terület tartalmát nem sikerült beolvasni."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "A terület tartalmát nem sikerült titkosítani."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "A titkosítási kulcsot nem sikerült létrehozni."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "A terület nincs feloldva."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Hibás jelszó"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "A terület tartalmát nem sikerült visszaállítani."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Rajzvásznak szerkesztési módja"
 
 msgid "Stop"
-msgstr ""
+msgstr "Leállítás"
 
 msgid "Word Count"
 msgstr "Szavak száma"
@@ -3109,20 +3109,20 @@ msgstr "Nagyítás"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Nyissa meg a cherrytree-docmodel programban, válassza a Fájl > Mentés másként parancsot, és mentse SQLite, nem védett (.ctbx) formában."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "A Morello nem nyit meg olyan dokumentumot, amely fájlokat tartalmazó mappa."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "A Morello nem nyit meg titkosított dokumentumot. Jelszóval védett területei vannak."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "A Morello nem nyit meg XML-dokumentumot."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Ez nem Morello-dokumentum."
 
 msgid "Writing to Disk..."
 msgstr "Mentés folyamatban..."
@@ -3161,23 +3161,23 @@ msgstr ""
 "meghajtót vagy megosztott erőforrást."
 
 msgid "Visited"
-msgstr ""
+msgstr "Meglátogatva"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 művelet"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s művelet"
 
 msgid "deleted"
-msgstr ""
+msgstr "törölve"
 
 msgid "Operation"
-msgstr ""
+msgstr "Művelet"
 
 msgid "Time"
-msgstr ""
+msgstr "Idő"
 
 msgid "Home"
 msgstr "Kezdőlap"

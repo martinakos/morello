@@ -34,7 +34,7 @@ msgid "Image Format Not Recognized"
 msgstr "Bildformatet kan inte identifieras"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Det går inte att infoga en tabell i en cell i en formaterad tabell."
 
 msgid "CSV File"
 msgstr "CSV-fil"
@@ -50,7 +50,7 @@ msgid "Insert Anchor"
 msgstr "Infoga fästpunkt"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "Det går inte att infoga en vågrät linje i en tabellcell."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -58,7 +58,7 @@ msgstr "Kunde inte hämta innehållet i post \"%s\""
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "Det går inte att infoga en innehållsförteckning i en cell i en formaterad tabell."
 
 msgid "Special Characters"
 msgstr "Specialtecken"
@@ -68,13 +68,13 @@ msgid "Write to %s Failed"
 msgstr "Kunde inte skriva till %s"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "Några lösenordsskyddade områden är låsta."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "Deras innehåll kommer inte med i exporten:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "Fortsätta ändå?"
 
 msgid "PDF File"
 msgstr "PDF-fil"
@@ -90,11 +90,11 @@ msgstr "Inställningsfil"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "Fel vid tolkning av filen '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "Kan inte skriva filen '%s'"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -105,7 +105,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' är en mapp"
 
 #, c-format
 msgid ""
@@ -116,33 +116,33 @@ msgstr ""
 "<b>Vill du ersätta den?</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "AI-agenter nekas åtkomst"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "AI-agenter tillåts åtkomst"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "AI-agenter kan nu läsa och ändra det öppna dokumentet."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "Gör detta en gång för att ansluta en agent:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code, i en terminal:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI, i en terminal:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI, i ~/.gemini/settings.json under \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot, i ~/.copilot/mcp-config.json under \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "En agent frågar dig innan den tar bort något, och varje ändring som en agent gör kan ångras med Ångra."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "Ingen sökning har utförts tidigare under denna session."
@@ -173,7 +173,7 @@ msgid "Pick a Background Color"
 msgstr "Välj en bakgrundsfärg"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "Färglägg som kod"
 
 msgid "Checking for Newer Version..."
 msgstr "Söker efter nyare version..."
@@ -201,10 +201,10 @@ msgstr "Markerad post"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "Filen '%s' kunde inte importeras."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "Den innehåller inget av det här slaget."
 
 msgid "PNG Image"
 msgstr "PNG-bild"
@@ -235,7 +235,7 @@ msgstr "Byt namn"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "Filerna för att läsa text i bilder finns inte i %s"
 
 msgid "No Table is Selected."
 msgstr "Ingen tabell markerad."
@@ -250,10 +250,10 @@ msgid "Node Properties"
 msgstr "Postegenskaper"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "Det här lösenordsskyddade området är låst."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "Lås upp det först, så att du kan se vad som skulle tas bort."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -263,20 +263,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "Posten har <b>underordnade poster, de kommer också att tas bort!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "Ett lösenordsskyddat område kan inte innehålla ett annat."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "Flytta ut ur det lösenordsskyddade området?"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "Den här posten och dess underposter kommer inte längre att vara krypterade."
 
 msgid "Select the New Parent"
 msgstr "Välj ny överordnad"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "Posten '%s' hittades inte"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "Ny överordnad kan inte vara den post som flyttas!"
@@ -292,19 +292,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s postegenskaper ändrade"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "Den här posten är redan lösenordsskyddad."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "Den här posten finns redan i ett lösenordsskyddat område."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "Den här posten är inte lösenordsskyddad."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "Ta bort lösenordsskyddet?"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "Det här dokumentet har inga lösenordsskyddade områden."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "Storleken på verktygsfältets ikoner är redan största möjliga."
@@ -314,10 +314,10 @@ msgstr "Storleken på verktygsfältets ikoner är redan minsta möjliga."
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "AI-agenter får ta bort till %s"
 
 msgid "Show this help"
-msgstr ""
+msgstr "Visa den här hjälpen"
 
 msgid "Print Morello version"
 msgstr "Skriv ut Morello-version"
@@ -359,31 +359,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "Kör i sekundär session, oberoende av huvudsessionen"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "Anslut en AI-agent till Morello som körs"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "Dokumenten som ska öppnas"
 
 msgid "About Morello"
 msgstr "Om Morello"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "Ett hierarkiskt anteckningsprogram"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "Baserat på %1, en avknoppning av %2"
 
 msgid "About"
-msgstr ""
+msgstr "Om"
 
 msgid "Authors"
-msgstr ""
+msgstr "Författare"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "Grafik av"
 
 msgid "License"
-msgstr ""
+msgstr "Licens"
 
 msgid "Info"
 msgstr "Info"
@@ -392,16 +392,16 @@ msgid "Copy"
 msgstr "Kopiera"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "AI-agent"
 
 msgid "Deny"
-msgstr ""
+msgstr "Neka"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "Tillåt borttagning i 10 minuter"
 
 msgid "Allow"
-msgstr ""
+msgstr "Tillåt"
 
 msgid "Pick a Color"
 msgstr "Välj en färg"
@@ -426,10 +426,10 @@ msgid "Flip Vertically"
 msgstr "Spegelvänd vertikalt"
 
 msgid "Pixels"
-msgstr ""
+msgstr "Bildpunkter"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Procent"
 
 msgid "Lock aspect ratio"
 msgstr "Lås proportionerna"
@@ -459,7 +459,7 @@ msgid "Not scanned"
 msgstr "Inte skannad"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "Kör OCR igen"
 
 msgid "Latex Text"
 msgstr "Latex-text"
@@ -480,49 +480,49 @@ msgid "Image Size dpi"
 msgstr "Bildstorlek dpi"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "Infoga text"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "Redigera text"
 
 msgid "Text"
 msgstr "Text"
 
 msgid "Font"
-msgstr ""
+msgstr "Teckensnitt"
 
 msgid "Size"
 msgstr "Storlek"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "Ritytans egenskaper"
 
 msgid "Name"
 msgstr "Namn"
 
 msgid "Background"
-msgstr ""
+msgstr "Bakgrund"
 
 msgid "Color"
 msgstr "Färg"
 
 msgid "Opacity"
-msgstr ""
+msgstr "Opacitet"
 
 msgid "Appearance"
-msgstr ""
+msgstr "Utseende"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "Hörnradie"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "Visa ritytans kant även när den är inaktiv"
 
 msgid "Insert Table"
 msgstr "Infoga tabell"
 
 msgid "Table Size"
-msgstr ""
+msgstr "Tabellstorlek"
 
 msgid "Rows"
 msgstr "Rader"
@@ -531,13 +531,13 @@ msgid "Columns"
 msgstr "Kolumner"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "Kolumnens egenskaper"
 
 msgid "Min Width"
 msgstr "Minimibredd"
 
 msgid "Min Height"
-msgstr ""
+msgstr "Minsta höjd"
 
 msgid "Import from CSV File"
 msgstr "Importera från CSV-fil"
@@ -546,7 +546,7 @@ msgid "Edit Table Properties"
 msgstr "Redigera tabellegenskaper"
 
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 msgid "Apply to:"
 msgstr "Använd på:"
@@ -588,19 +588,19 @@ msgid "Bottom"
 msgstr "Nederst"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "Textjustering"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "Vågrätt:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "Lodrätt:"
 
 msgid "Wrap text"
 msgstr "Radbryt text"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "Radbrytning av text"
 
 msgid "Border"
 msgstr "Kant"
@@ -623,7 +623,7 @@ msgstr "Återställ"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "Minst ett lösenordsskyddat område hoppades över eftersom det är låst.\nLås upp det och sök igen för att få med innehållet."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -637,7 +637,7 @@ msgstr ""
 "Sök > Ta bort alla undantag från sökning"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "Minst en post ändrades inte eftersom den är skrivskyddad."
 
 msgid "Node Name"
 msgstr "Postnamn"
@@ -649,10 +649,10 @@ msgid "Line Content"
 msgstr "Radinnehåll"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "Text i bilder"
 
 msgid "Canvas"
-msgstr ""
+msgstr "Rityta"
 
 msgid "Replace in Multiple Nodes"
 msgstr "Ersätt i flera poster"
@@ -739,7 +739,7 @@ msgid "Node Name and Tags"
 msgstr "Postnamn och taggar"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "Ritytor"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "Endast markerad post och underposter"
@@ -751,7 +751,7 @@ msgid "Replace in Link Targets"
 msgstr "Ersätt i länkmål"
 
 msgid "Replace options"
-msgstr ""
+msgstr "Ersättningsalternativ"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -805,30 +805,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "Vill du spara ändringarna?"
 
 msgid "Discard"
-msgstr ""
+msgstr "Kasta"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "Ange lösenordet för '%s'"
 
 msgid "Show Password"
-msgstr ""
+msgstr "Visa lösenordet"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "Lösenordsskydda '%s'"
 
 msgid "Password"
 msgstr "Lösenord"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "Upprepa lösenordet"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "Den här posten och alla dess underposter krypteras i dokumentet."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "Om du tappar bort lösenordet kan innehållet inte återställas."
 
 msgid "The Password Fields Must be Filled."
 msgstr "Lösenordsfältet måste fyllas i."
@@ -837,31 +837,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "De två angivna lösenorden stämmer inte överens."
 
 msgid "Search"
-msgstr ""
+msgstr "Sök"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "Infoga en emoji"
 
 msgid "Add"
 msgstr "Lägg till"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "Ta bort användarfärgen från paletten"
 
 msgid "Remove"
 msgstr "Ta bort"
 
 msgid "Select"
-msgstr ""
+msgstr "Välj"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "Skapad"
 
 msgid "Modified"
-msgstr ""
+msgstr "Ändrad"
 
 msgid "Select File"
 msgstr "Välj fil"
@@ -907,19 +907,19 @@ msgid "Quick Node Selection"
 msgstr "Snabbpostval"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "Bläddra bland taggar"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "Sök tagg"
 
 msgid "Tag"
-msgstr ""
+msgstr "Tagg"
 
 msgid "Nodes"
 msgstr "Noder"
 
 msgid "Node"
-msgstr ""
+msgstr "Post"
 
 msgid "Path"
 msgstr "Sökväg"
@@ -934,7 +934,7 @@ msgid "Underline"
 msgstr "Stryk under"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Genomstruken"
 
 msgid "Use Selected Color"
 msgstr "Använd vald färg"
@@ -961,7 +961,7 @@ msgid "Exclude from Searches"
 msgstr "Undanta från sökningar"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "Dölj för AI-agenter"
 
 msgid "Read Only"
 msgstr "Skrivskyddad"
@@ -970,29 +970,29 @@ msgid "Wrap Lines"
 msgstr "Radbryt rader"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "Lösenordsskyddad (upplåst)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "Lösenordsskyddad (låst)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "I det skyddade området '%s'"
 
 msgid "Unique Id"
 msgstr "Unikt ID"
 
 msgid "Total Size"
-msgstr ""
+msgstr "Total storlek"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "Bilder"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "Lästa med OCR"
 
 msgid "Involved Nodes"
 msgstr "Involverade poster"
@@ -1025,7 +1025,7 @@ msgid "Tree Summary Information"
 msgstr "Sammanfattad trädinformation"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "Antal poster"
 
 msgid "Number of Images"
 msgstr "Antal bilder"
@@ -1043,154 +1043,154 @@ msgid "Number of Anchors"
 msgstr "Antal fästpunkter"
 
 msgid "Pencil"
-msgstr ""
+msgstr "Penna"
 
 msgid "Polyline"
-msgstr ""
+msgstr "Bruten linje"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "Bézierkurva"
 
 msgid "Shape"
-msgstr ""
+msgstr "Form"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "Rektangel"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "Form (Rektangel)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "Rundad rektangel"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "Form (Rundad rektangel)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "Ellips"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "Form (Ellips)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "Triangel"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "Form (Triangel)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "Romb"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "Form (Romb)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "Pil"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "Form (Pil)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "Dubbelpil"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "Form (Dubbelpil)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Rotera"
 
 msgid "Scale"
 msgstr "Skala"
 
 msgid "Line Width"
-msgstr ""
+msgstr "Linjebredd"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "Pilspetsar"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "Slut (fylld)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "Slut (öppen)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "Början (fylld)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "Början (öppen)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "Båda (fylld)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "Båda (öppen)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "Linjestil"
 
 msgid "Solid"
-msgstr ""
+msgstr "Heldragen"
 
 msgid "Dashed"
-msgstr ""
+msgstr "Streckad"
 
 msgid "Dotted"
-msgstr ""
+msgstr "Prickad"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "Streck och punkt"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "Linjefärg"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "Fyllningsfärg"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "Fyll former"
 
 msgid "Fill"
 msgstr "Fyllning"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "Ta bort ritytan"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "Vill du verkligen ta bort den här ritytan?"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "Klipp ut streck"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "Kopiera streck"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "Klistra in streck"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "Ta bort streck"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "Ritytans egenskaper..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "Klipp ut ritytan"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "Kopiera ritytan"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "Klistra in ritytan"
 
 msgid "Index"
 msgstr "Index"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "Innehållsförteckning"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "Skrivaren fungerar inte"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "Varning: En eller flera bilder reducerades för att öppna sidan!"
@@ -1233,16 +1233,16 @@ msgid "Markdown Document"
 msgstr "Markdown-dokument"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "Det finns inget att ångra"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "Det finns inget att göra om"
 
 msgid "Remove from list"
 msgstr "Ta bort från listan"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "Inga senaste dokument"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1262,16 +1262,16 @@ msgstr "Källträdposten finns inte längre tillgänglig."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "Det finns ingen ordlista för '%s'. Välj en annan i inställningarna."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "Inga förslag"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "_Lägg till i ordlistan"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "_Ignorera"
 
 msgid "Show Menubar:"
 msgstr "Visa menyfält:"
@@ -1280,7 +1280,7 @@ msgstr "Visa menyfält:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "Fel vid tolkning av dokumentet:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "Vill du öppna den senaste säkerhetskopian?"
@@ -1296,14 +1296,14 @@ msgstr "Ingen post kallad \"%s\" hittades."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "Poster som visade en annan posts sida: %s. Morello har gett var och en en egen kopia, och filen behåller dem när den sparas."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "Du öppnar ett äldre dokumentformat (%s).\nAnvänd \"Spara som\" för att spara det som en %s-fil och få alla funktioner i den här versionen."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "Temporära filer skapades och öppnades med externa program."
@@ -1323,7 +1323,7 @@ msgstr "Dokumentet lästes in igen, efter extern uppdatering till CT*-fil."
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "Flytta till '%s'"
 
 msgid "_File"
 msgstr "_Arkiv"
@@ -1359,7 +1359,7 @@ msgid "Node _Move"
 msgstr "_Flytta post"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "_Lösenordsskydd"
 
 msgid "Nod_es Sort"
 msgstr "_Sortera poster"
@@ -1407,7 +1407,7 @@ msgid "Ro_w"
 msgstr "Ra_d"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "_Kolumn"
 
 msgid "_Row"
 msgstr "_Rad"
@@ -1542,16 +1542,16 @@ msgid "Insert an Anchor"
 msgstr "Infoga en fästpunkt"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "N_y rityta"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "Skapa en ny rityta"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "R_edigeringsläge för ritytor"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "Slå på/av redigeringsläget för ritytor"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "Infoga T_OC och rubrikkomprimerare..."
@@ -1572,13 +1572,13 @@ msgid "Insert a Special Character"
 msgstr "Infoga ett specialtecken"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "Infoga e_moji..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "Infoga vågr_ät linje"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "Infoga vågrät linje"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "_Gemener för markering/ord"
@@ -1599,16 +1599,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "Växla skiftläge för markering/underliggande ord"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "_Klipp ut"
 
 msgid "Cut"
 msgstr "Klipp ut"
 
 msgid "_Copy"
-msgstr ""
+msgstr "K_opiera"
 
 msgid "_Paste"
-msgstr ""
+msgstr "Klistra _in"
 
 msgid "Paste"
 msgstr "Klistra in"
@@ -1791,22 +1791,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "Sortera alla rader stigande"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "_Vänsterjustera cellen"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "Vänsterjustera innehållet i den aktuella cellen"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "_Centrera cellen vågrätt"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "Centrera innehållet i den aktuella cellen vågrätt"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "_Högerjustera cellen"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "Högerjustera innehållet i den aktuella cellen"
 
 msgid "_Edit Table Properties..."
 msgstr "_Redigera tabellegenskaper..."
@@ -1842,10 +1842,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "Ta bort formateringen från markerad text"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "F_ärglägg som kod..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "Färglägg den markerade texten som kod"
 
 msgid "Text _Color Foreground"
 msgstr "Textfärg _förgrund"
@@ -2022,22 +2022,22 @@ msgid "_Command Palette..."
 msgstr "_Kommandopalett..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "_Tillåt/neka åtkomst för AI-agenter"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "Tillåt eller neka AI-agenter (MCP) åtkomst till det öppna dokumentet"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "_OCR för alla bilder"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "Läs alla bilder utan OCR-text med OCR"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "_Kör OCR igen för alla bilder"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "Läs alla bilder med OCR igen"
 
 msgid "Tree"
 msgstr "Träd"
@@ -2117,28 +2117,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Skrivskydd på/av för markerad post"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "_Lösenordsskydda grenen..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "Kryptera den markerade posten och dess underposter med ett lösenord"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "_Ändra grenens lösenord..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "Ändra lösenordet för det markerade skyddade området"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "_Ta bort lösenordsskyddet..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "Ta bort lösenordsskyddet från det markerade området"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "Lås _skyddade områden"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "Lås alla upplåsta skyddade områden nu"
 
 msgid "Cop_y Link to Node"
 msgstr "Ko_piera länk till post"
@@ -2147,10 +2147,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "Kopiera länk markerad post, till urklipp"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "Blädd_ra bland taggar..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "Bläddra bland taggarna och posterna som har dem"
 
 msgid "E_xpand All Nodes"
 msgstr "E_xpandera alla poster"
@@ -2297,10 +2297,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "Visa/Dölj trädstruktur"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "Visa/_dölj tidslinjen"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "Visa eller dölj tidslinjens panel"
 
 msgid "Show/Hide _Menubar"
 msgstr "Visa/Dölj _menyfält"
@@ -2439,7 +2439,7 @@ msgid "_Export To Morello"
 msgstr "_Exportera till Morello"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "Exportera till en Morello-fil"
 
 msgid "Help"
 msgstr "Hjälp"
@@ -2577,7 +2577,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "Spara markerad bild som en PNG-fil"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "_Bildens egenskaper..."
 
 msgid "C_ut Image"
 msgstr "Klipp ut _bild"
@@ -2610,10 +2610,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "Avfärda länken som associeras med bilden"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "_OCR för den här bilden"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "Läs texten i den här bilden med OCR"
 
 msgid "Edit the Underlying Link"
 msgstr "Redigera den underliggande länken"
@@ -2655,7 +2655,7 @@ msgid "Menu Bar"
 msgstr "Menyrad"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "Snabbmenyer"
 
 msgid "Keyboard Shortcuts"
 msgstr "Tangenbordsgenvägar"
@@ -2679,7 +2679,7 @@ msgid "Spell Check Language"
 msgstr "Stavningsspråk"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "Det finns ingen ordlista installerad på den här datorn."
 
 msgid "Reset to Default"
 msgstr "Återställ till standard"
@@ -2688,10 +2688,10 @@ msgid "Timestamp Format"
 msgstr "Tidsstämpelformat"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "Största storlek för inbäddade filer"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "Använd relativa sökvägar för filer och mappar"
@@ -2700,7 +2700,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "Radbryt rader i nya poster"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "Textredigerare"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Aktivera automatisk ersättning av smarta citationstecken"
@@ -2724,7 +2724,7 @@ msgid "No Icon"
 msgstr "Ingen ikon"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "Välj ett teckensnitt"
 
 msgid "Fonts"
 msgstr "Teckensnitt"
@@ -2745,10 +2745,10 @@ msgid "Minutes"
 msgstr "Minuter"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "Lås lösenordsskyddade områden efter"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "Minuter utan aktivitet"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "Skapa en säkerhetskopia före spara"
@@ -2763,14 +2763,14 @@ msgid "Reload Document From Last Session"
 msgstr "Läs in dokument från senaste sessionen"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "Fråga innan AI-agenter tar bort"
 
 msgid "Enable Debug Log"
 msgstr "Aktivera felsökningslogg"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "Loggen skrivs i %s"
 
 msgid "Language"
 msgstr "Språk"
@@ -2881,55 +2881,55 @@ msgid "System Default"
 msgstr "Systemstandard"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "Aktivera tidslinjen"
 
 msgid "Retention"
-msgstr ""
+msgstr "Lagring"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "Lagring (användningsdagar)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "Posterna behålls så här många dagar då Morello faktiskt används, inte kalenderdagar. 0 = obegränsat."
 
 msgid "Replay"
-msgstr ""
+msgstr "Uppspelning"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "Uppspelningsvarv"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "Hur många gånger före- och efterläget växlas när en post i tidslinjen spelas upp."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "Markeringsfärg"
 
 msgid "Display"
-msgstr ""
+msgstr "Visning"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "Visa ikoner för poster"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "Visa besökta poster"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "När en post öppnas läggs den till i tidslinjen, som då visar både besökta och ändrade poster."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "Rensa tidslinjen"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "Vill du verkligen rensa tidslinjen?"
 
 msgid "Actions"
-msgstr ""
+msgstr "Åtgärder"
 
 msgid "Scalable Tags"
 msgstr "Skalbara taggar"
@@ -2959,7 +2959,7 @@ msgid "Selection Foreground"
 msgstr "Markeringsförgrund"
 
 msgid "Page"
-msgstr ""
+msgstr "Sida"
 
 msgid "Icon Theme"
 msgstr "Ikontema"
@@ -2980,7 +2980,7 @@ msgid "No Keyboard Shortcut"
 msgstr "Ingen tangentbordsgenväg"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "Tryck på tangenterna"
 
 msgid "Change Selected"
 msgstr "Ändra markerat"
@@ -3000,22 +3000,22 @@ msgid "Style of the Text"
 msgstr "Textens stil"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "Ny undermeny..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "Flytta till överordnad meny..."
 
 msgid "Select Element to Add"
 msgstr "Välj element att lägga till"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "Undermenyns namn"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "Välj den överordnade målposten"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "Postens namn får inte innehålla kommatecken eller klammerparenteser."
 
 msgid "Tab:"
 msgstr "Flik:"
@@ -3024,22 +3024,22 @@ msgid "Remove Selected"
 msgstr "Ta bort markerat"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "Flytta menyn uppåt"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "Flytta menyn nedåt"
 
 msgid "Menu:"
-msgstr ""
+msgstr "Meny:"
 
 msgid "Link"
 msgstr "Länk"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "Tabellcell"
 
 msgid "Image"
-msgstr ""
+msgstr "Bild"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3048,40 +3048,40 @@ msgid "Anchor"
 msgstr "Ankare"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "Inbäddad fil"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "Snabbmeny:"
 
 msgid "Protected"
-msgstr ""
+msgstr "Skyddat"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "Ogiltig post."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "Områdets innehåll kunde inte läsas."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "Områdets innehåll kunde inte krypteras."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "Krypteringsnyckeln kunde inte skapas."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "Området är inte upplåst."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "Fel lösenord"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "Områdets innehåll kunde inte återställas."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "Redigeringsläge för ritytor"
 
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
 msgid "Word Count"
 msgstr "Ordräkning"
@@ -3101,20 +3101,20 @@ msgstr "Zoom"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "Öppna det i cherrytree-docmodel, välj Arkiv > Spara som, och spara det som SQLite, inte skyddat (.ctbx)."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "Morello öppnar inte dokument som är en mapp med filer."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "Morello öppnar inte krypterade dokument. Det har lösenordsskyddade områden."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "Morello öppnar inte XML-dokument."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "Det här är inget Morello-dokument."
 
 msgid "Writing to Disk..."
 msgstr "Skriver till disk..."
@@ -3152,23 +3152,23 @@ msgstr ""
 "resurs!"
 
 msgid "Visited"
-msgstr ""
+msgstr "Besökt"
 
 msgid "1 action"
-msgstr ""
+msgstr "1 åtgärd"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s åtgärder"
 
 msgid "deleted"
-msgstr ""
+msgstr "borttagen"
 
 msgid "Operation"
-msgstr ""
+msgstr "Åtgärd"
 
 msgid "Time"
-msgstr ""
+msgstr "Tid"
 
 msgid "Home"
 msgstr "Hem"

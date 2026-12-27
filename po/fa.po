@@ -33,7 +33,7 @@ msgid "Image Format Not Recognized"
 msgstr "قالب تصویر تشخیص داده نشد"
 
 msgid "Inserting a Table inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "درج جدول در خانهٔ جدول قالب‌دار پشتیبانی نمی‌شود."
 
 msgid "CSV File"
 msgstr "فایلCSV"
@@ -49,7 +49,7 @@ msgid "Insert Anchor"
 msgstr "درج لنگر"
 
 msgid "Inserting a Horizontal Line inside a Table Cell is not supported."
-msgstr ""
+msgstr "درج خط افقی در خانهٔ جدول پشتیبانی نمی‌شود."
 
 #, c-format
 msgid "Failed to retrieve the content of the node '%s'"
@@ -57,7 +57,7 @@ msgstr "فراخوانی محتوا با مشکل مواجه شد\"%s\""
 
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
-msgstr ""
+msgstr "درج فهرست مطالب در خانهٔ جدول قالب‌دار پشتیبانی نمی‌شود."
 
 msgid "Special Characters"
 msgstr "کاراکتر های خاص"
@@ -67,13 +67,13 @@ msgid "Write to %s Failed"
 msgstr "نوشتن در %s باخطا مواجه شد"
 
 msgid "Some Password Protected Areas are Locked."
-msgstr ""
+msgstr "برخی بخش‌های محافظت‌شده با رمز عبور قفل هستند."
 
 msgid "Their content will be left out of the export:"
-msgstr ""
+msgstr "محتوای آن‌ها در خروجی نمی‌آید:"
 
 msgid "Continue anyway?"
-msgstr ""
+msgstr "با این حال ادامه می‌دهید؟"
 
 msgid "PDF File"
 msgstr "فایلPDF"
@@ -89,11 +89,11 @@ msgstr "تنظیمات فایل"
 
 #, c-format
 msgid "Error Parsing the File '%s'"
-msgstr ""
+msgstr "خطا در خواندن فایل '%s'"
 
 #, c-format
 msgid "Cannot write the file '%s'"
-msgstr ""
+msgstr "نوشتن فایل '%s' ممکن نیست"
 
 msgid ""
 "The file/folder in use cannot be overwritten!\n"
@@ -104,7 +104,7 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
+msgstr "'%s' یک پوشه است"
 
 #, c-format
 msgid ""
@@ -115,33 +115,33 @@ msgstr ""
 "<b>آیا از حذف این مورد اطمینان دارید؟</b>"
 
 msgid "AI Agent Access Denied"
-msgstr ""
+msgstr "دسترسی عامل‌های هوش مصنوعی رد شد"
 
 msgid "AI Agent Access Allowed"
-msgstr ""
+msgstr "دسترسی عامل‌های هوش مصنوعی مجاز شد"
 
 msgid "AI agents can now read and change the open document."
-msgstr ""
+msgstr "اکنون عامل‌های هوش مصنوعی می‌توانند سند باز را بخوانند و تغییر دهند."
 
 msgid "To connect an agent, do this once:"
-msgstr ""
+msgstr "برای اتصال یک عامل، یک بار این کار را انجام دهید:"
 
 msgid "Claude Code, in a terminal:"
-msgstr ""
+msgstr "Claude Code، در پایانه:"
 
 msgid "Codex CLI, in a terminal:"
-msgstr ""
+msgstr "Codex CLI، در پایانه:"
 
 msgid "Gemini CLI, in ~/.gemini/settings.json under \"mcpServers\":"
-msgstr ""
+msgstr "Gemini CLI، در ~/.gemini/settings.json زیر \"mcpServers\":"
 
 msgid "GitHub Copilot, in ~/.copilot/mcp-config.json under \"mcpServers\":"
-msgstr ""
+msgstr "GitHub Copilot، در ~/.copilot/mcp-config.json زیر \"mcpServers\":"
 
 msgid ""
 "Deletions by an agent ask you first, and every change an agent makes can be "
 "undone with Undo."
-msgstr ""
+msgstr "عامل پیش از حذف از شما می‌پرسد و هر تغییری که عامل بدهد با واگرد برگشت‌پذیر است."
 
 msgid "No Previous Search Was Performed During This Session."
 msgstr "جستجوی قبلی در این نشست اعمال نشده است."
@@ -172,7 +172,7 @@ msgid "Pick a Background Color"
 msgstr "انتخاب رنگ پس زمینه"
 
 msgid "Highlight as Code"
-msgstr ""
+msgstr "برجسته‌سازی به‌صورت کد"
 
 msgid "Checking for Newer Version..."
 msgstr "درحال بررسی برای نسخه جدید..."
@@ -202,10 +202,10 @@ msgstr "گره انتخاب شده"
 
 #, c-format
 msgid "The file '%s' could not be imported."
-msgstr ""
+msgstr "وارد کردن فایل '%s' ممکن نشد."
 
 msgid "There is nothing of this kind in it."
-msgstr ""
+msgstr "چیزی از این نوع در آن نیست."
 
 msgid "PNG Image"
 msgstr "تصویرPNG"
@@ -236,7 +236,7 @@ msgstr "تغییر نام"
 
 #, c-format
 msgid "The files to read the text of images are not in %s"
-msgstr ""
+msgstr "فایل‌های خواندن متن تصویرها در %s نیستند"
 
 msgid "No Table is Selected."
 msgstr "جدولی انتخاب نشده است."
@@ -251,10 +251,10 @@ msgid "Node Properties"
 msgstr "مشخصات گره"
 
 msgid "This Password Protected Area is Locked."
-msgstr ""
+msgstr "این بخش محافظت‌شده با رمز عبور قفل است."
 
 msgid "Unlock it first, so that you can see what would be deleted."
-msgstr ""
+msgstr "ابتدا قفل آن را باز کنید تا ببینید چه چیزی حذف می‌شود."
 
 #, c-format
 msgid "Are you sure to <b>Delete the node '%s'?</b>"
@@ -264,20 +264,20 @@ msgid "The node <b>has Children, they will be Deleted too!</b>"
 msgstr "این گره <b>دارای فرزند می باشد، آنها نیز حذف خواهند شد!</b>"
 
 msgid "A password protected area cannot contain another one."
-msgstr ""
+msgstr "بخش محافظت‌شده با رمز عبور نمی‌تواند بخش دیگری را در بر بگیرد."
 
 msgid "Move out of the Password Protected Area?"
-msgstr ""
+msgstr "به بیرون از بخش محافظت‌شده با رمز عبور منتقل شود؟"
 
 msgid "This node and its subnodes will no longer be encrypted."
-msgstr ""
+msgstr "این گره و زیرگره‌هایش دیگر رمزگذاری نخواهند شد."
 
 msgid "Select the New Parent"
 msgstr "والد جدید را انتخاب کنید"
 
 #, c-format
 msgid "Node '%s' not found"
-msgstr ""
+msgstr "گره '%s' پیدا نشد"
 
 msgid "The new parent can't be the very node to move!"
 msgstr "والد جدید نمی تواند جابجا شود!"
@@ -293,19 +293,19 @@ msgid "%s Nodes Properties Changed"
 msgstr "%s مشخصات گره تغییر نمود"
 
 msgid "This node is already password protected."
-msgstr ""
+msgstr "این گره از پیش با رمز عبور محافظت شده است."
 
 msgid "This node is already inside a password protected area."
-msgstr ""
+msgstr "این گره از پیش درون یک بخش محافظت‌شده با رمز عبور است."
 
 msgid "This node is not password protected."
-msgstr ""
+msgstr "این گره با رمز عبور محافظت نشده است."
 
 msgid "Remove the Password Protection?"
-msgstr ""
+msgstr "محافظت با رمز عبور برداشته شود؟"
 
 msgid "This document has no password protected areas."
-msgstr ""
+msgstr "این سند بخش محافظت‌شده با رمز عبور ندارد."
 
 msgid "The Size of the Toolbar Icons is already at the Maximum Value."
 msgstr "اندازه نمادهای نوار ابزار در حداکثر اندازه قرار دارند."
@@ -315,10 +315,10 @@ msgstr "اندازه نمادهای نوار ابزار در حداقل اندا
 
 #, c-format
 msgid "AI agent deletions allowed until %s"
-msgstr ""
+msgstr "حذف توسط عامل‌های هوش مصنوعی تا %s مجاز است"
 
 msgid "Show this help"
-msgstr ""
+msgstr "نمایش این راهنما"
 
 msgid "Print Morello version"
 msgstr "چاپ ورژن 'درخت گیلاس'"
@@ -360,31 +360,31 @@ msgid "Run in secondary session, independent from main session"
 msgstr "اجرا در نشست ثانویه، مستقل از نشست اصلی"
 
 msgid "Connect an AI agent with the running Morello"
-msgstr ""
+msgstr "اتصال یک عامل هوش مصنوعی به Morello در حال اجرا"
 
 msgid "The documents to open"
-msgstr ""
+msgstr "سندهایی که باید باز شوند"
 
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 
 msgid "A Hierarchical Note Taking Application"
-msgstr ""
+msgstr "برنامهٔ یادداشت‌برداری درختی"
 
 msgid "Based on %1, a fork of %2"
-msgstr ""
+msgstr "بر پایهٔ %1، انشعابی از %2"
 
 msgid "About"
-msgstr ""
+msgstr "درباره"
 
 msgid "Authors"
-msgstr ""
+msgstr "نویسندگان"
 
 msgid "Artwork by"
-msgstr ""
+msgstr "طراحی گرافیک"
 
 msgid "License"
-msgstr ""
+msgstr "مجوز"
 
 msgid "Info"
 msgstr "اطلاعات"
@@ -393,16 +393,16 @@ msgid "Copy"
 msgstr "رونوشت"
 
 msgid "AI Agent"
-msgstr ""
+msgstr "عامل هوش مصنوعی"
 
 msgid "Deny"
-msgstr ""
+msgstr "رد کردن"
 
 msgid "Allow Deletions for 10 Minutes"
-msgstr ""
+msgstr "اجازهٔ حذف برای ۱۰ دقیقه"
 
 msgid "Allow"
-msgstr ""
+msgstr "اجازه دادن"
 
 msgid "Pick a Color"
 msgstr "رنگی را انتخاب فرمایید"
@@ -427,10 +427,10 @@ msgid "Flip Vertically"
 msgstr "چرخاندن عمودی"
 
 msgid "Pixels"
-msgstr ""
+msgstr "پیکسل"
 
 msgid "Percentage"
-msgstr ""
+msgstr "درصد"
 
 msgid "Lock aspect ratio"
 msgstr "حفظ تناسب"
@@ -460,7 +460,7 @@ msgid "Not scanned"
 msgstr "پویش نشده"
 
 msgid "Rescan OCR"
-msgstr ""
+msgstr "تکرار OCR"
 
 msgid "Latex Text"
 msgstr "متن لاتکس"
@@ -481,49 +481,49 @@ msgid "Image Size dpi"
 msgstr "DPI اندازه تصویر"
 
 msgid "Insert Text"
-msgstr ""
+msgstr "درج متن"
 
 msgid "Edit Text"
-msgstr ""
+msgstr "ویرایش متن"
 
 msgid "Text"
 msgstr "متن"
 
 msgid "Font"
-msgstr ""
+msgstr "قلم"
 
 msgid "Size"
 msgstr "اندازه"
 
 msgid "Canvas Properties"
-msgstr ""
+msgstr "ویژگی‌های بوم"
 
 msgid "Name"
 msgstr "نام"
 
 msgid "Background"
-msgstr ""
+msgstr "پس‌زمینه"
 
 msgid "Color"
 msgstr "رنگ"
 
 msgid "Opacity"
-msgstr ""
+msgstr "کدری"
 
 msgid "Appearance"
-msgstr ""
+msgstr "ظاهر"
 
 msgid "Corner Radius"
-msgstr ""
+msgstr "شعاع گوشه‌ها"
 
 msgid "Show Canvas Border When Inactive"
-msgstr ""
+msgstr "نمایش حاشیهٔ بوم هنگام غیرفعال بودن"
 
 msgid "Insert Table"
 msgstr "درج جدول"
 
 msgid "Table Size"
-msgstr ""
+msgstr "اندازهٔ جدول"
 
 msgid "Rows"
 msgstr "ردیف ها"
@@ -532,13 +532,13 @@ msgid "Columns"
 msgstr "ستون ها"
 
 msgid "Column Properties"
-msgstr ""
+msgstr "ویژگی‌های ستون"
 
 msgid "Min Width"
-msgstr ""
+msgstr "کمترین عرض"
 
 msgid "Min Height"
-msgstr ""
+msgstr "کمترین ارتفاع"
 
 msgid "Import from CSV File"
 msgstr "ورودی از فایل CSV"
@@ -547,7 +547,7 @@ msgid "Edit Table Properties"
 msgstr "ویرایش مشخصات جدول"
 
 msgid "None"
-msgstr ""
+msgstr "هیچ‌کدام"
 
 msgid "Apply to:"
 msgstr "اعمال به:"
@@ -589,19 +589,19 @@ msgid "Bottom"
 msgstr "پایین"
 
 msgid "Text Alignment"
-msgstr ""
+msgstr "تراز متن"
 
 msgid "Horizontal:"
-msgstr ""
+msgstr "افقی:"
 
 msgid "Vertical:"
-msgstr ""
+msgstr "عمودی:"
 
 msgid "Wrap text"
 msgstr "شکستن متن"
 
 msgid "Text Reflow"
-msgstr ""
+msgstr "شکستن متن"
 
 msgid "Border"
 msgstr "حاشیه"
@@ -624,7 +624,7 @@ msgstr "بازنشانی"
 msgid ""
 "At least one password protected area was skipped because it is locked.\n"
 "Unlock it and search again to include its content."
-msgstr ""
+msgstr "دست‌کم یک بخش محافظت‌شده با رمز عبور کنار گذاشته شد، چون قفل است.\nقفل آن را باز کنید و دوباره جستجو کنید تا محتوایش هم بیاید."
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
@@ -637,7 +637,7 @@ msgstr ""
 "جستجو -> پاک کردن همه موارد استثنا از جستجو"
 
 msgid "At least one node was not changed because it is read only."
-msgstr ""
+msgstr "دست‌کم یک گره تغییر نکرد، چون فقط خواندنی است."
 
 msgid "Node Name"
 msgstr "نام گره"
@@ -649,10 +649,10 @@ msgid "Line Content"
 msgstr "محتوای خط"
 
 msgid "Text in Images"
-msgstr ""
+msgstr "متن درون تصویرها"
 
 msgid "Canvas"
-msgstr ""
+msgstr "بوم"
 
 msgid "Replace in Multiple Nodes"
 msgstr "جایگزینی در چند گره"
@@ -739,7 +739,7 @@ msgid "Node Name and Tags"
 msgstr "نام و تگ گره"
 
 msgid "Drawing Canvases"
-msgstr ""
+msgstr "بوم‌های نقاشی"
 
 msgid "Only Selected Node and Subnodes"
 msgstr "فقط گره انتخاب شده و زیر گره ها"
@@ -751,7 +751,7 @@ msgid "Replace in Link Targets"
 msgstr "جایگزینی در هدف های پیوند"
 
 msgid "Replace options"
-msgstr ""
+msgstr "گزینه‌های جایگزینی"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -805,30 +805,30 @@ msgid "Do you want to Save the Changes?"
 msgstr "آیا مایل به ذخیره تغییرات هستید؟"
 
 msgid "Discard"
-msgstr ""
+msgstr "دور انداختن"
 
 #, c-format
 msgid "Enter Password for '%s'"
-msgstr ""
+msgstr "رمز عبور '%s' را وارد کنید"
 
 msgid "Show Password"
-msgstr ""
+msgstr "نمایش رمز عبور"
 
 #, c-format
 msgid "Password Protect '%s'"
-msgstr ""
+msgstr "محافظت از '%s' با رمز عبور"
 
 msgid "Password"
 msgstr "رمز عبور"
 
 msgid "Repeat Password"
-msgstr ""
+msgstr "تکرار رمز عبور"
 
 msgid "This node and all its subnodes will be encrypted in the document."
-msgstr ""
+msgstr "این گره و همهٔ زیرگره‌هایش در سند رمزگذاری می‌شوند."
 
 msgid "If you lose this password the content cannot be recovered."
-msgstr ""
+msgstr "اگر این رمز عبور را گم کنید، محتوا بازیابی نمی‌شود."
 
 msgid "The Password Fields Must be Filled."
 msgstr "فیلد رمز عبور می بایست پر شود."
@@ -837,31 +837,31 @@ msgid "The Two Inserted Passwords Do Not Match."
 msgstr "رمز های عبور وارد شده یکسان نیستند."
 
 msgid "Search"
-msgstr ""
+msgstr "جستجو"
 
 msgid "Insert an Emoji"
-msgstr ""
+msgstr "درج شکلک"
 
 msgid "Add"
 msgstr "اضافه"
 
 msgid "Remove User Colour from Palette"
-msgstr ""
+msgstr "برداشتن رنگ کاربر از پالت"
 
 msgid "Remove"
 msgstr "حذف"
 
 msgid "Select"
-msgstr ""
+msgstr "انتخاب"
 
 msgid ": "
 msgstr ": "
 
 msgid "Created"
-msgstr ""
+msgstr "ایجاد شده"
 
 msgid "Modified"
-msgstr ""
+msgstr "تغییر یافته"
 
 msgid "Select File"
 msgstr "انتخاب فایل"
@@ -907,19 +907,19 @@ msgid "Quick Node Selection"
 msgstr "انتخاب سریع گره"
 
 msgid "Browse Tags"
-msgstr ""
+msgstr "مرور تگ‌ها"
 
 msgid "Search Tag"
-msgstr ""
+msgstr "جستجوی تگ"
 
 msgid "Tag"
-msgstr ""
+msgstr "تگ"
 
 msgid "Nodes"
 msgstr "گره‌ها"
 
 msgid "Node"
-msgstr ""
+msgstr "گره"
 
 msgid "Path"
 msgstr "مسیر"
@@ -934,7 +934,7 @@ msgid "Underline"
 msgstr "زیرخط"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "خط‌خورده"
 
 msgid "Use Selected Color"
 msgstr "استفاده از رنگ انتخاب شده"
@@ -961,7 +961,7 @@ msgid "Exclude from Searches"
 msgstr "شامل جستجوها نشود"
 
 msgid "Hide from AI Agents"
-msgstr ""
+msgstr "پنهان کردن از عامل‌های هوش مصنوعی"
 
 msgid "Read Only"
 msgstr "فقط خواندنی"
@@ -970,29 +970,29 @@ msgid "Wrap Lines"
 msgstr "شکستن خطوط"
 
 msgid "Password Protected (unlocked)"
-msgstr ""
+msgstr "محافظت‌شده با رمز عبور (قفل باز)"
 
 msgid "Password Protected (locked)"
-msgstr ""
+msgstr "محافظت‌شده با رمز عبور (قفل)"
 
 #, c-format
 msgid "Inside the protected area '%s'"
-msgstr ""
+msgstr "درون بخش محافظت‌شدهٔ '%s'"
 
 msgid "Unique Id"
 msgstr "شناسه منحصر به فرد"
 
 msgid "Total Size"
-msgstr ""
+msgstr "اندازهٔ کل"
 
 msgid "…"
-msgstr ""
+msgstr "…"
 
 msgid "Images"
-msgstr ""
+msgstr "تصویرها"
 
 msgid "OCR Scanned"
-msgstr ""
+msgstr "خوانده‌شده با OCR"
 
 msgid "Involved Nodes"
 msgstr "گره های درگیر"
@@ -1025,7 +1025,7 @@ msgid "Tree Summary Information"
 msgstr "خلاصه اطلاعات درخت"
 
 msgid "Number of Nodes"
-msgstr ""
+msgstr "تعداد گره‌ها"
 
 msgid "Number of Images"
 msgstr "تعداد تصاویر"
@@ -1043,154 +1043,154 @@ msgid "Number of Anchors"
 msgstr "تعداد لنگر ها"
 
 msgid "Pencil"
-msgstr ""
+msgstr "مداد"
 
 msgid "Polyline"
-msgstr ""
+msgstr "خط شکسته"
 
 msgid "Bezier Curve"
-msgstr ""
+msgstr "منحنی بزیه"
 
 msgid "Shape"
-msgstr ""
+msgstr "شکل"
 
 msgid "Rectangle"
-msgstr ""
+msgstr "مستطیل"
 
 msgid "Shape (Rectangle)"
-msgstr ""
+msgstr "شکل (مستطیل)"
 
 msgid "Rounded Rectangle"
-msgstr ""
+msgstr "مستطیل گوشه‌گرد"
 
 msgid "Shape (Rounded Rectangle)"
-msgstr ""
+msgstr "شکل (مستطیل گوشه‌گرد)"
 
 msgid "Ellipse"
-msgstr ""
+msgstr "بیضی"
 
 msgid "Shape (Ellipse)"
-msgstr ""
+msgstr "شکل (بیضی)"
 
 msgid "Triangle"
-msgstr ""
+msgstr "مثلث"
 
 msgid "Shape (Triangle)"
-msgstr ""
+msgstr "شکل (مثلث)"
 
 msgid "Diamond"
-msgstr ""
+msgstr "لوزی"
 
 msgid "Shape (Diamond)"
-msgstr ""
+msgstr "شکل (لوزی)"
 
 msgid "Arrow"
-msgstr ""
+msgstr "پیکان"
 
 msgid "Shape (Arrow)"
-msgstr ""
+msgstr "شکل (پیکان)"
 
 msgid "Double Arrow"
-msgstr ""
+msgstr "پیکان دوطرفه"
 
 msgid "Shape (Double Arrow)"
-msgstr ""
+msgstr "شکل (پیکان دوطرفه)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "چرخاندن"
 
 msgid "Scale"
 msgstr "مقیاس"
 
 msgid "Line Width"
-msgstr ""
+msgstr "ضخامت خط"
 
 msgid "Arrow Heads"
-msgstr ""
+msgstr "سر پیکان‌ها"
 
 msgid "End (Solid)"
-msgstr ""
+msgstr "پایان (توپر)"
 
 msgid "End (Open)"
-msgstr ""
+msgstr "پایان (باز)"
 
 msgid "Start (Solid)"
-msgstr ""
+msgstr "آغاز (توپر)"
 
 msgid "Start (Open)"
-msgstr ""
+msgstr "آغاز (باز)"
 
 msgid "Both (Solid)"
-msgstr ""
+msgstr "هر دو (توپر)"
 
 msgid "Both (Open)"
-msgstr ""
+msgstr "هر دو (باز)"
 
 msgid "Line Style"
-msgstr ""
+msgstr "سبک خط"
 
 msgid "Solid"
-msgstr ""
+msgstr "پیوسته"
 
 msgid "Dashed"
-msgstr ""
+msgstr "خط‌چین"
 
 msgid "Dotted"
-msgstr ""
+msgstr "نقطه‌چین"
 
 msgid "Dash Dot"
-msgstr ""
+msgstr "خط و نقطه"
 
 msgid "Stroke Color"
-msgstr ""
+msgstr "رنگ خط"
 
 msgid "Fill Color"
-msgstr ""
+msgstr "رنگ پرکردن"
 
 msgid "Fill shapes"
-msgstr ""
+msgstr "پر کردن شکل‌ها"
 
 msgid "Fill"
 msgstr "پرکردن"
 
 msgid "Delete Drawing Canvas"
-msgstr ""
+msgstr "حذف بوم نقاشی"
 
 msgid "Are you sure you want to delete this drawing canvas?"
-msgstr ""
+msgstr "آیا مطمئنید که می‌خواهید این بوم نقاشی را حذف کنید؟"
 
 msgid "Cut Strokes"
-msgstr ""
+msgstr "بریدن خط‌ها"
 
 msgid "Copy Strokes"
-msgstr ""
+msgstr "رونوشت خط‌ها"
 
 msgid "Paste Strokes"
-msgstr ""
+msgstr "جای‌گذاری خط‌ها"
 
 msgid "Delete Strokes"
-msgstr ""
+msgstr "حذف خط‌ها"
 
 msgid "Canvas Properties..."
-msgstr ""
+msgstr "ویژگی‌های بوم..."
 
 msgid "Cut Drawing Canvas"
-msgstr ""
+msgstr "بریدن بوم نقاشی"
 
 msgid "Copy Drawing Canvas"
-msgstr ""
+msgstr "رونوشت بوم نقاشی"
 
 msgid "Paste Drawing Canvas"
-msgstr ""
+msgstr "جای‌گذاری بوم نقاشی"
 
 msgid "Index"
 msgstr "اندیس"
 
 msgid "Table of Contents"
-msgstr ""
+msgstr "فهرست مطالب"
 
 msgid "The Printer Does Not Work"
-msgstr ""
+msgstr "چاپگر کار نمی‌کند"
 
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr "هشدار: یک یا چند تصویر برای ورود به صفحه کاهش یافتند!"
@@ -1234,16 +1234,16 @@ msgid "Markdown Document"
 msgstr "سند Markdown"
 
 msgid "No actions to undo"
-msgstr ""
+msgstr "کاری برای واگرد نیست"
 
 msgid "No actions to redo"
-msgstr ""
+msgstr "کاری برای انجام دوباره نیست"
 
 msgid "Remove from list"
 msgstr "حذف از لیست"
 
 msgid "No Recent Documents"
-msgstr ""
+msgstr "سند اخیری نیست"
 
 #, c-format
 msgid "The Path %s does Not Exist"
@@ -1261,16 +1261,16 @@ msgstr "گره درخت منبع دیگر در دسترس نیست."
 msgid ""
 "There is no spell checking dictionary for '%s'. Choose another one in the "
 "preferences."
-msgstr ""
+msgstr "برای '%s' واژه‌نامهٔ املایی وجود ندارد. در تنظیمات یکی دیگر را انتخاب کنید."
 
 msgid "No Suggestions"
-msgstr ""
+msgstr "پیشنهادی نیست"
 
 msgid "_Add to Dictionary"
-msgstr ""
+msgstr "افزودن به واژه‌نامه"
 
 msgid "_Ignore"
-msgstr ""
+msgstr "نادیده گرفتن"
 
 msgid "Show Menubar:"
 msgstr "نمایش نوار منو:"
@@ -1279,7 +1279,7 @@ msgstr "نمایش نوار منو:"
 msgid ""
 "Error Parsing the Document:\n"
 "\"%s\""
-msgstr ""
+msgstr "خطا در خواندن سند:\n\"%s\""
 
 msgid "Do you want to Open the Last Backup?"
 msgstr "آیا می خواهید آخرین نسخه پشتیبان را باز کنید؟"
@@ -1295,14 +1295,14 @@ msgstr "هیچ گره ای با نام  '%s' یافت نشد."
 msgid ""
 "Nodes that showed the page of another node: %s. Morello has given each of "
 "them a copy of its own, and the file keeps them when it is saved."
-msgstr ""
+msgstr "گره‌هایی که صفحهٔ گرهٔ دیگری را نشان می‌دادند: %s. ‏Morello به هر کدام یک رونوشت جداگانه داده است و فایل هنگام ذخیره آن‌ها را نگه می‌دارد."
 
 #, c-format
 msgid ""
 "You are loading a legacy document format (%s).\n"
 "Use \"Save As\" to save it as a %s file to correctly support all features of "
 "this version."
-msgstr ""
+msgstr "شما سندی با قالب قدیمی (%s) را باز می‌کنید.\nبا «ذخیره به عنوان» آن را به‌صورت فایل %s ذخیره کنید تا همهٔ امکانات این نسخه کار کنند."
 
 msgid "Temporary Files were Created and Opened with External Applications."
 msgstr "فایل های موقت ساخته شده و با برنامه خارجی باز شده اند."
@@ -1322,7 +1322,7 @@ msgstr "بارگذاری مجدد سند بعد از به روز رسانی فا
 
 #, c-format
 msgid "Move to '%s'"
-msgstr ""
+msgstr "انتقال به '%s'"
 
 msgid "_File"
 msgstr "فایل"
@@ -1358,7 +1358,7 @@ msgid "Node _Move"
 msgstr "جابجایی گره"
 
 msgid "Password _Protection"
-msgstr ""
+msgstr "محافظت با رمز عبور"
 
 msgid "Nod_es Sort"
 msgstr "مرتب سازی گره ها"
@@ -1406,10 +1406,10 @@ msgid "Ro_w"
 msgstr "ردیف"
 
 msgid "Co_lumn"
-msgstr ""
+msgstr "ستون"
 
 msgid "_Row"
-msgstr ""
+msgstr "سطر"
 
 msgid "_Table"
 msgstr "جدول"
@@ -1541,16 +1541,16 @@ msgid "Insert an Anchor"
 msgstr "درج یک لنگر"
 
 msgid "New _Drawing Canvas"
-msgstr ""
+msgstr "بوم نقاشی جدید"
 
 msgid "Create a New Drawing Canvas"
-msgstr ""
+msgstr "ساخت بوم نقاشی جدید"
 
 msgid "Canvas _Editing Mode"
-msgstr ""
+msgstr "حالت ویرایش بوم‌ها"
 
 msgid "Toggle Canvas Editing Mode On/Off"
-msgstr ""
+msgstr "روشن/خاموش کردن حالت ویرایش بوم‌ها"
 
 msgid "Insert T_OC and Headers Collapsors..."
 msgstr "T_OC و سربرگ های جمع شونده را وارد نمایید..."
@@ -1571,13 +1571,13 @@ msgid "Insert a Special Character"
 msgstr "درج کاراکترهای خاص"
 
 msgid "Insert _Emoji..."
-msgstr ""
+msgstr "درج شکلک..."
 
 msgid "Insert Horizontal _Line"
-msgstr ""
+msgstr "درج خط افقی"
 
 msgid "Insert Horizontal Line"
-msgstr ""
+msgstr "درج خط افقی"
 
 msgid "_Lower Case of Selection/Word"
 msgstr "حروف کوچک از کلمه/انتخابی"
@@ -1598,16 +1598,16 @@ msgid "Toggle the Case of the Selection/the Underlying Word"
 msgstr "تغییر وضعیت حروف  زیرکلمه/انتخابی"
 
 msgid "Cu_t"
-msgstr ""
+msgstr "بریدن"
 
 msgid "Cut"
 msgstr "بریدن"
 
 msgid "_Copy"
-msgstr ""
+msgstr "رونوشت"
 
 msgid "_Paste"
-msgstr ""
+msgstr "جای گذاری"
 
 msgid "Paste"
 msgstr "جای گذاری"
@@ -1790,22 +1790,22 @@ msgid "Sort all the Rows Ascending"
 msgstr "مرتب سازی صعودی تمام ردیف ها"
 
 msgid "Cell Align H. _Left"
-msgstr ""
+msgstr "تراز خانه به چپ"
 
 msgid "Align Current Cell Content Horizontally Left"
-msgstr ""
+msgstr "تراز محتوای خانهٔ کنونی به چپ"
 
 msgid "Cell Align H. _Center"
-msgstr ""
+msgstr "وسط‌چین کردن افقی خانه"
 
 msgid "Align Current Cell Content Horizontally Center"
-msgstr ""
+msgstr "وسط‌چین کردن افقی محتوای خانهٔ کنونی"
 
 msgid "Cell Align H. _Right"
-msgstr ""
+msgstr "تراز خانه به راست"
 
 msgid "Align Current Cell Content Horizontally Right"
-msgstr ""
+msgstr "تراز محتوای خانهٔ کنونی به راست"
 
 msgid "_Edit Table Properties..."
 msgstr "ویرایش مشخصات جدول..."
@@ -1841,10 +1841,10 @@ msgid "Remove the Formatting from the Selected Text"
 msgstr "حذف قالب بندی از متن انتخاب شده"
 
 msgid "Highlight as _Code..."
-msgstr ""
+msgstr "برجسته‌سازی به‌صورت کد..."
 
 msgid "Color the Selected Text as Code"
-msgstr ""
+msgstr "رنگ کردن متن انتخاب‌شده به‌صورت کد"
 
 msgid "Text _Color Foreground"
 msgstr "رنگ  زمینه متن"
@@ -2021,22 +2021,22 @@ msgid "_Command Palette..."
 msgstr "پالت دستور..."
 
 msgid "Allow/Deny _AI Agent Access"
-msgstr ""
+msgstr "اجازه/رد دسترسی عامل‌های هوش مصنوعی"
 
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
-msgstr ""
+msgstr "اجازه دادن یا رد کردن دسترسی عامل‌های هوش مصنوعی (MCP) به سند باز"
 
 msgid "OCR All _Images"
-msgstr ""
+msgstr "‏OCR همهٔ تصویرها"
 
 msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
+msgstr "خواندن همهٔ تصویرهای بدون متن OCR"
 
 msgid "_Re-OCR All Images"
-msgstr ""
+msgstr "تکرار OCR همهٔ تصویرها"
 
 msgid "Re-run OCR on All Images"
-msgstr ""
+msgstr "خواندن دوبارهٔ همهٔ تصویرها با OCR"
 
 msgid "Tree"
 msgstr "درخت"
@@ -2116,28 +2116,28 @@ msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "تغییر وضعیت مشخصه فقط خواندنی گره انتخاب شده"
 
 msgid "_Password Protect Subtree..."
-msgstr ""
+msgstr "محافظت از زیردرخت با رمز عبور..."
 
 msgid "Encrypt the Selected Node and its Subnodes with a Password"
-msgstr ""
+msgstr "رمزگذاری گرهٔ انتخاب‌شده و زیرگره‌هایش با رمز عبور"
 
 msgid "Chan_ge Subtree Password..."
-msgstr ""
+msgstr "تغییر رمز عبور زیردرخت..."
 
 msgid "Change the Password of the Selected Password Protected Area"
-msgstr ""
+msgstr "تغییر رمز عبور بخش محافظت‌شدهٔ انتخاب‌شده"
 
 msgid "Remo_ve Password Protection..."
-msgstr ""
+msgstr "برداشتن محافظت با رمز عبور..."
 
 msgid "Remove the Password Protection from the Selected Area"
-msgstr ""
+msgstr "برداشتن محافظت با رمز عبور از بخش انتخاب‌شده"
 
 msgid "_Lock Protected Areas"
-msgstr ""
+msgstr "قفل کردن بخش‌های محافظت‌شده"
 
 msgid "Lock Every Unlocked Password Protected Area Now"
-msgstr ""
+msgstr "قفل کردن همهٔ بخش‌های محافظت‌شدهٔ باز، هم‌اکنون"
 
 msgid "Cop_y Link to Node"
 msgstr "کپی پیوند به گره"
@@ -2146,10 +2146,10 @@ msgid "Copy Link to the Selected Node to Clipboard"
 msgstr "کپی پیوند در گره انتخاب شده به کلیپ بورد"
 
 msgid "_Browse Tags..."
-msgstr ""
+msgstr "مرور تگ‌ها..."
 
 msgid "Browse the Tags and the Nodes That Have Them"
-msgstr ""
+msgstr "مرور تگ‌ها و گره‌هایی که آن‌ها را دارند"
 
 msgid "E_xpand All Nodes"
 msgstr "بسط دادن تمام گره ها"
@@ -2296,10 +2296,10 @@ msgid "Toggle Show/Hide Tree"
 msgstr "تغییر وضعیت نمایش/مخفی درخت"
 
 msgid "Show/Hide _Timeline Panel"
-msgstr ""
+msgstr "نمایش/پنهان کردن خط زمان"
 
 msgid "Toggle Show/Hide Timeline Panel"
-msgstr ""
+msgstr "نمایش یا پنهان کردن پنل خط زمان"
 
 msgid "Show/Hide _Menubar"
 msgstr "نمایش/مخفی نوار منو"
@@ -2437,7 +2437,7 @@ msgid "_Export To Morello"
 msgstr "خروجی به عنوان 'درخت گیلاس'"
 
 msgid "Export To a Morello File"
-msgstr ""
+msgstr "خروجی به فایل Morello"
 
 msgid "Help"
 msgstr "راهنما"
@@ -2575,7 +2575,7 @@ msgid "Save the Selected Image as a PNG file"
 msgstr "ذخیره تصویر انتخاب شده به عنوان فایل PNG"
 
 msgid "Image _Properties..."
-msgstr ""
+msgstr "ویژگی‌های تصویر..."
 
 msgid "C_ut Image"
 msgstr "برش تصویر"
@@ -2608,10 +2608,10 @@ msgid "Dismiss the Link Associated to the Image"
 msgstr "رد کردن پیوند مرتبط با تصویر"
 
 msgid "_OCR This Image"
-msgstr ""
+msgstr "‏OCR این تصویر"
 
 msgid "Run OCR on This Image"
-msgstr ""
+msgstr "خواندن متن این تصویر با OCR"
 
 msgid "Edit the Underlying Link"
 msgstr "ویرایش پیوند پایه"
@@ -2653,7 +2653,7 @@ msgid "Menu Bar"
 msgstr "نوار منو"
 
 msgid "Context Menus"
-msgstr ""
+msgstr "منوهای زمینه"
 
 msgid "Keyboard Shortcuts"
 msgstr "کلید های میانبر"
@@ -2677,7 +2677,7 @@ msgid "Spell Check Language"
 msgstr "زبان بررسی املا"
 
 msgid "There is no dictionary installed in this computer."
-msgstr ""
+msgstr "هیچ واژه‌نامه‌ای روی این رایانه نصب نیست."
 
 msgid "Reset to Default"
 msgstr "بازنشانی به حالت پیشفرض"
@@ -2686,10 +2686,10 @@ msgid "Timestamp Format"
 msgstr "قالب مهر زمانی"
 
 msgid "Embedded File Size Limit"
-msgstr ""
+msgstr "حد اندازهٔ فایل‌های جاسازی‌شده"
 
 msgid "MB"
-msgstr ""
+msgstr "MB"
 
 msgid "Use Relative Paths for Files And Folders"
 msgstr "استفاده از مسیر های مشابه برای فایل ها و پوشه ها"
@@ -2698,7 +2698,7 @@ msgid "Wrap Lines in New Nodes"
 msgstr "شکستن خطوط در گره‌های جدید"
 
 msgid "Text Editor"
-msgstr ""
+msgstr "ویرایشگر متن"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "فعالسازی  جایگزینی خودکار نقل قول های هوشمند"
@@ -2722,7 +2722,7 @@ msgid "No Icon"
 msgstr "بدون نماد"
 
 msgid "Pick a Font"
-msgstr ""
+msgstr "انتخاب قلم"
 
 msgid "Fonts"
 msgstr "قلم ها"
@@ -2743,10 +2743,10 @@ msgid "Minutes"
 msgstr "دقیقه"
 
 msgid "Lock Password Protected Areas After"
-msgstr ""
+msgstr "قفل کردن بخش‌های محافظت‌شده با رمز عبور پس از"
 
 msgid "Minutes of Inactivity"
-msgstr ""
+msgstr "دقیقه بدون فعالیت"
 
 msgid "Create a Backup Copy Before Saving"
 msgstr "ساخت کپی نسخه پشتیبان قبل از ذخیره سازی"
@@ -2761,14 +2761,14 @@ msgid "Reload Document From Last Session"
 msgstr "بارگذاری مجدد سند از نشست قبلی"
 
 msgid "Ask Before AI Agents Delete"
-msgstr ""
+msgstr "پرسیدن پیش از حذف توسط عامل‌های هوش مصنوعی"
 
 msgid "Enable Debug Log"
 msgstr "فعال سازی تاریخچه رفع خطا"
 
 #, c-format
 msgid "The log is written in %s"
-msgstr ""
+msgstr "گزارش در %s نوشته می‌شود"
 
 msgid "Language"
 msgstr "زبان"
@@ -2879,55 +2879,55 @@ msgid "System Default"
 msgstr "پیشفرض سیستم"
 
 msgid "Enable Timeline"
-msgstr ""
+msgstr "فعال کردن خط زمان"
 
 msgid "Retention"
-msgstr ""
+msgstr "نگهداری"
 
 msgid "Retention (days of use)"
-msgstr ""
+msgstr "نگهداری (روزهای استفاده)"
 
 msgid ""
 "Entries are kept for this many days that Morello is actually used, not "
 "calendar days. 0 = unlimited."
-msgstr ""
+msgstr "موردها به تعداد روزهایی که Morello واقعاً استفاده می‌شود نگه داشته می‌شوند، نه روزهای تقویمی. 0 = بدون محدودیت."
 
 msgid "Replay"
-msgstr ""
+msgstr "بازپخش"
 
 msgid "Replay cycles"
-msgstr ""
+msgstr "دورهای بازپخش"
 
 msgid ""
 "Number of times to cycle between before/after states when replaying a "
 "timeline entry."
-msgstr ""
+msgstr "تعداد دفعاتی که هنگام بازپخش یک مورد خط زمان، حالت پیش و پس از تغییر جابه‌جا می‌شوند."
 
 msgid "Highlight Color"
-msgstr ""
+msgstr "رنگ برجسته‌سازی"
 
 msgid "Display"
-msgstr ""
+msgstr "نمایش"
 
 msgid "Show Node Icons"
-msgstr ""
+msgstr "نمایش نماد گره‌ها"
 
 msgid "Show Visited Nodes"
-msgstr ""
+msgstr "نمایش گره‌های بازدیدشده"
 
 msgid ""
 "Opening a node adds it to the timeline, so that the timeline lists the nodes "
 "visited as well as the ones changed."
-msgstr ""
+msgstr "با باز کردن یک گره، آن گره به خط زمان افزوده می‌شود تا علاوه بر گره‌های تغییریافته، گره‌های بازدیدشده هم فهرست شوند."
 
 msgid "Clear Timeline"
-msgstr ""
+msgstr "پاک کردن خط زمان"
 
 msgid "Are you sure to clear the timeline?"
-msgstr ""
+msgstr "آیا مطمئنید که می‌خواهید خط زمان را پاک کنید؟"
 
 msgid "Actions"
-msgstr ""
+msgstr "کارها"
 
 msgid "Scalable Tags"
 msgstr "تگ های قابل مقیاس دهی"
@@ -2957,7 +2957,7 @@ msgid "Selection Foreground"
 msgstr "پیش زمینه انتخابی"
 
 msgid "Page"
-msgstr ""
+msgstr "صفحه"
 
 msgid "Icon Theme"
 msgstr "تم نماد"
@@ -2978,7 +2978,7 @@ msgid "No Keyboard Shortcut"
 msgstr "بدون کلید میانبر"
 
 msgid "Press the Keys"
-msgstr ""
+msgstr "کلیدها را فشار دهید"
 
 msgid "Change Selected"
 msgstr "تغییر انتخاب شده"
@@ -2998,22 +2998,22 @@ msgid "Style of the Text"
 msgstr "سبک متن"
 
 msgid "New Submenu..."
-msgstr ""
+msgstr "زیرمنوی جدید..."
 
 msgid "Move to Parent..."
-msgstr ""
+msgstr "انتقال به منوی بالاتر..."
 
 msgid "Select Element to Add"
 msgstr "انتخاب عنصر برای اضافه کردن"
 
 msgid "Submenu Name"
-msgstr ""
+msgstr "نام زیرمنو"
 
 msgid "Select the Target Parent Node"
-msgstr ""
+msgstr "گرهٔ پدر مقصد را انتخاب کنید"
 
 msgid "The name of the node cannot have a comma or braces."
-msgstr ""
+msgstr "نام گره نمی‌تواند ویرگول یا آکولاد داشته باشد."
 
 msgid "Tab:"
 msgstr "زبانه:"
@@ -3022,22 +3022,22 @@ msgid "Remove Selected"
 msgstr "حذف انتخاب شده"
 
 msgid "Move Menu Up"
-msgstr ""
+msgstr "انتقال منو به بالا"
 
 msgid "Move Menu Down"
-msgstr ""
+msgstr "انتقال منو به پایین"
 
 msgid "Menu:"
-msgstr ""
+msgstr "منو:"
 
 msgid "Link"
 msgstr "پیوند"
 
 msgid "Table Cell"
-msgstr ""
+msgstr "خانهٔ جدول"
 
 msgid "Image"
-msgstr ""
+msgstr "تصویر"
 
 msgid "LaTeX"
 msgstr "LaTeX"
@@ -3046,40 +3046,40 @@ msgid "Anchor"
 msgstr "لنگر"
 
 msgid "Embedded File"
-msgstr ""
+msgstr "فایل جاسازی‌شده"
 
 msgid "Context Menu:"
-msgstr ""
+msgstr "منوی زمینه:"
 
 msgid "Protected"
-msgstr ""
+msgstr "محافظت‌شده"
 
 msgid "Invalid node."
-msgstr ""
+msgstr "گرهٔ نامعتبر."
 
 msgid "Failed to read the content of the area."
-msgstr ""
+msgstr "خواندن محتوای بخش ممکن نشد."
 
 msgid "Failed to encrypt the content of the area."
-msgstr ""
+msgstr "رمزگذاری محتوای بخش ممکن نشد."
 
 msgid "Failed to derive the encryption key."
-msgstr ""
+msgstr "ساخت کلید رمزگذاری ممکن نشد."
 
 msgid "The area is not unlocked."
-msgstr ""
+msgstr "قفل این بخش باز نیست."
 
 msgid "Wrong Password"
-msgstr ""
+msgstr "رمز عبور نادرست"
 
 msgid "Failed to restore the content of the area."
-msgstr ""
+msgstr "بازگرداندن محتوای بخش ممکن نشد."
 
 msgid "Canvas Editing Mode"
-msgstr ""
+msgstr "حالت ویرایش بوم‌ها"
 
 msgid "Stop"
-msgstr ""
+msgstr "توقف"
 
 msgid "Word Count"
 msgstr "تعداد کلمات"
@@ -3099,20 +3099,20 @@ msgstr "بزرگ‌نمایی"
 msgid ""
 "Open it in cherrytree-docmodel, choose File > Save As, and save it as "
 "SQLite, Not Protected (.ctbx)."
-msgstr ""
+msgstr "آن را در cherrytree-docmodel باز کنید، فایل > ذخیره به عنوان را انتخاب کنید و به‌صورت SQLite، محافظت‌نشده (.ctbx) ذخیره کنید."
 
 msgid "Morello does not open documents that are a folder with files."
-msgstr ""
+msgstr "‏Morello سندهایی را که یک پوشه با چند فایل هستند باز نمی‌کند."
 
 msgid ""
 "Morello does not open encrypted documents. It has password protected areas."
-msgstr ""
+msgstr "‏Morello سندهای رمزگذاری‌شده را باز نمی‌کند. به‌جای آن بخش‌های محافظت‌شده با رمز عبور دارد."
 
 msgid "Morello does not open XML documents."
-msgstr ""
+msgstr "‏Morello سندهای XML را باز نمی‌کند."
 
 msgid "This is not a document of Morello."
-msgstr ""
+msgstr "این سند Morello نیست."
 
 msgid "Writing to Disk..."
 msgstr "در حال نوشتن به روی دیسک..."
@@ -3150,23 +3150,23 @@ msgstr ""
 "اشتراکی را مجددا متصل فرمایید."
 
 msgid "Visited"
-msgstr ""
+msgstr "بازدید شد"
 
 msgid "1 action"
-msgstr ""
+msgstr "۱ کار"
 
 #, c-format
 msgid "%s actions"
-msgstr ""
+msgstr "%s کار"
 
 msgid "deleted"
-msgstr ""
+msgstr "حذف شد"
 
 msgid "Operation"
-msgstr ""
+msgstr "عملیات"
 
 msgid "Time"
-msgstr ""
+msgstr "زمان"
 
 msgid "Home"
 msgstr "خانه"
