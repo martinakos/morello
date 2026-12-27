@@ -27,6 +27,8 @@
 #include <QTreeView>
 
 class CtConfig;
+class QHBoxLayout;
+class QToolButton;
 
 // The tree of the nodes
 class CtTreeView : public QTreeView
@@ -81,4 +83,22 @@ private:
     CtSignal<bool(QKeyEvent*)> _signalKeyPress;
     CtSignal<void(bool)> _signalZoom;
     CtSignal<void(const QPoint&)> _signalContextMenu;
+};
+
+// The tree in the window, with a thin row of small buttons above it
+class CtTreePanel : public QFrame
+{
+    Q_OBJECT
+public:
+    explicit CtTreePanel(CtTreeView* pTreeView, QWidget* pParent = nullptr);
+
+    void add_button(QAction* pAction, const std::string& image);
+    // The colours are the ones of the tree
+    void apply_config();
+
+private:
+    CtTreeView*  _pTreeView;
+    QWidget*     _pRow;
+    QHBoxLayout* _pRowLayout;
+    std::vector<std::pair<QToolButton*, std::string /*image*/>> _buttons;
 };

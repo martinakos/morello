@@ -31,7 +31,7 @@ The timeline lists the edits you made, and can replay each of them. It helps you
 
 ### Open it
 
-Choose **View > Show/Hide Timeline Panel** (`Shift+F9`).
+Choose **View > Show/Hide Timeline Panel** (`Ctrl+]`). The same hides it.
 
 To stop recording, open the preferences (`Shift+Alt+P`), go to the **Timeline** page and untick **Enable Timeline**.
 

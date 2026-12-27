@@ -382,9 +382,9 @@ void CtMenu::_init_actions(CtActions* pActions)
     }
     {
         const CtString view_cat = _("View");
-        _add(CtMenuAction{view_cat, "toggle_show_tree", "ct_cherries", _("Show/Hide _Tree Explorer"), "F9",
+        _add(CtMenuAction{view_cat, "toggle_show_tree", "ct_cherries", _("Show/Hide _Tree Explorer"), "<control>bracketleft",
             _("Toggle Show/Hide Tree"), [pActions](){ pActions->toggle_show_hide_tree(); }});
-        _add(CtMenuAction{view_cat, "toggle_show_timeline_panel", "ct_timestamp", _("Show/Hide _Timeline Panel"), "<shift>F9",
+        _add(CtMenuAction{view_cat, "toggle_show_timeline_panel", "ct_timestamp", _("Show/Hide _Timeline Panel"), "<control>bracketright",
             _("Toggle Show/Hide Timeline Panel"), [pActions](){ pActions->toggle_show_hide_timeline_panel(); }});
         _add(CtMenuAction{view_cat, "toggle_show_menubar", "ct_menubar", _("Show/Hide _Menubar"), "F12",
             _("Toggle Show/Hide Menubar"), [pActions](){ pActions->toggle_show_hide_menubar(); }});

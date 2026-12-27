@@ -24,15 +24,19 @@
 #include "ct_config.h"
 #include "ct_icons.h"
 #include "ct_style.h"
+#include <QAction>
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QDrag>
 #include <QDropEvent>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMimeData>
 #include <QPainter>
 #include <QPixmapCache>
 #include <QStyledItemDelegate>
+#include <QToolButton>
+#include <QVBoxLayout>
 
 namespace {
 
@@ -286,4 +290,57 @@ QItemSelectionModel::SelectionFlags CtTreeView::selectionCommand(const QModelInd
     // the current node is always the selected one, also with Ctrl or Shift
     return index.isValid() ? QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows
                            : QItemSelectionModel::SelectionFlags{QItemSelectionModel::NoUpdate};
+}
+
+// ---- CtTreePanel
+
+CtTreePanel::CtTreePanel(CtTreeView* pTreeView, QWidget* pParent/*= nullptr*/)
+ : QFrame{pParent}
+ , _pTreeView{pTreeView}
+ , _pRow{new QWidget}
+ , _pRowLayout{new QHBoxLayout{_pRow}}
+{
+    // One line around both
+    setFrameStyle(_pTreeView->frameStyle());
+    _pTreeView->setFrameShape(QFrame::NoFrame);
+    _pRow->setAutoFillBackground(true);
+    _pRowLayout->setContentsMargins(2, 1, 2, 1);
+    _pRowLayout->setSpacing(0);
+    _pRowLayout->addStretch(1);
+    auto pLayout = new QVBoxLayout{this};
+    pLayout->setContentsMargins(0, 0, 0, 0);
+    pLayout->setSpacing(0);
+    pLayout->addWidget(_pRow);
+    pLayout->addWidget(_pTreeView, 1);
+}
+
+void CtTreePanel::add_button(QAction* pAction, const std::string& image)
+{
+    auto pButton = new QToolButton;
+    pButton->setObjectName("tree_" + pAction->objectName());
+    pButton->setAutoRaise(true);
+    pButton->setFocusPolicy(Qt::NoFocus); // the text or the tree keeps it
+    pButton->setIconSize(QSize{14, 14});
+    pButton->setFixedSize(24, 20);
+    const auto f_update = [pButton, pAction]() {
+        pButton->setEnabled(pAction->isEnabled());
+        pButton->setToolTip(pAction->toolTip()); // with its shortcut
+        pButton->setAccessibleName(CtString{pAction->text()});
+    };
+    f_update();
+    connect(pAction, &QAction::changed, pButton, f_update);
+    connect(pButton, &QToolButton::clicked, pAction, &QAction::trigger);
+    _pRowLayout->addWidget(pButton);
+    _buttons.emplace_back(pButton, image);
+}
+
+void CtTreePanel::apply_config()
+{
+    QPalette colours = palette();
+    const QPalette& ofTree = _pTreeView->palette();
+    colours.setColor(QPalette::Window, ofTree.color(QPalette::Base));
+    colours.setColor(QPalette::Mid, ofTree.color(QPalette::Mid)); // the line around
+    setPalette(colours);
+    const QColor text = ofTree.color(QPalette::Text);
+    for (const auto& [pButton, image] : _buttons) pButton->setIcon(CtIcons::line_icon("", image, text, text, text));
 }

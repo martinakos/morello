@@ -49,6 +49,7 @@ class CtDrawingOverlay;
 class CtTimelinePanel;
 class CtToolStrip;
 class CtTmp;
+class CtTreePanel;
 class CtTreeView;
 class QMenu;
 class QSplitter;
@@ -246,6 +247,7 @@ private:
     QSplitter*             _pSplitterTree{nullptr};
     QSplitter*             _pSplitterRight{nullptr};
     CtTreeView*            _pTreeView{nullptr};
+    CtTreePanel*           _pTreePanel{nullptr}; // has the tree
     CtTextView*            _pTextView{nullptr};
     QPointer<CtTextView>   _pActiveCell;
     CtTimelinePanel*       _pTimelinePanel{nullptr};

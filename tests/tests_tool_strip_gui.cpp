@@ -25,6 +25,7 @@
 #include "ct_image.h"
 #include "ct_menu.h"
 #include "ct_status_bar.h"
+#include "ct_timeline_panel.h"
 #include "ct_tool_strip.h"
 #include "tests_gui_common.h"
 #include <QComboBox>
@@ -467,6 +468,52 @@ TEST_F(StripFormatTest, ZoomInTheStatusBar)
     EXPECT_EQ(f_shown(), pLevel->text());
     QTest::mouseClick(pLevel, Qt::LeftButton);
     EXPECT_EQ("100%", pLevel->text());
+}
+
+TEST_F(StripFormatTest, ButtonsAboveTheTree)
+{
+    CtTreeView& tree = _pWin->get_tree_view();
+    const auto f_button = [this](const char* name) { return _pWin->findChild<QToolButton*>(name); };
+    QToolButton* const pExpand = f_button("tree_nodes_all_expand");
+    QToolButton* const pCollapse = f_button("tree_nodes_all_collapse");
+    ASSERT_TRUE(pExpand and pCollapse);
+    EXPECT_FALSE(pExpand->icon().isNull());
+    EXPECT_LE(pExpand->mapToGlobal(QPoint{0, pExpand->height()}).y(), tree.mapToGlobal(QPoint{0, 0}).y());
+    CtTreeIter parent;
+    (void)_pWin->get_tree_store().foreach([&parent](CtTreeIter& treeIter) {
+        if (treeIter.first_child()) parent = treeIter;
+        return static_cast<bool>(parent);
+    });
+    ASSERT_TRUE(parent);
+    QTest::mouseClick(pCollapse, Qt::LeftButton);
+    EXPECT_FALSE(tree.row_expanded(parent));
+    QTest::mouseClick(pExpand, Qt::LeftButton);
+    EXPECT_TRUE(tree.row_expanded(parent));
+    QTest::mouseClick(pCollapse, Qt::LeftButton);
+    EXPECT_FALSE(tree.row_expanded(parent));
+}
+
+TEST_F(StripFormatTest, KeysOfTheTreeAndTheTimeline)
+{
+    const auto f_press = [this](const Qt::Key key) {
+        QTest::keyClick(_pWin->focusWidget(), key, Qt::ControlModifier);
+        QApplication::processEvents();
+    };
+    const QToolButton* const pExpand = _pWin->findChild<QToolButton*>("tree_nodes_all_expand");
+    ASSERT_TRUE(_pWin->get_tree_view().isVisible());
+    const bool timelineBefore = _pWin->get_timeline_panel()->isVisible();
+    const CtString text = _pWin->curr_buffer()->get_text();
+    f_press(Qt::Key_BracketLeft);
+    EXPECT_FALSE(_pWin->get_tree_view().isVisible());
+    EXPECT_FALSE(pExpand->isVisible());
+    f_press(Qt::Key_BracketRight);
+    EXPECT_EQ(not timelineBefore, _pWin->get_timeline_panel()->isVisible());
+    f_press(Qt::Key_BracketLeft);
+    EXPECT_TRUE(_pWin->get_tree_view().isVisible());
+    EXPECT_TRUE(pExpand->isVisible());
+    f_press(Qt::Key_BracketRight);
+    EXPECT_EQ(timelineBefore, _pWin->get_timeline_panel()->isVisible());
+    EXPECT_EQ(text, _pWin->curr_buffer()->get_text());
 }
 
 TEST_F(StripFormatTest, AlignmentNeedsLinesThatWrap)

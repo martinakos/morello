@@ -242,12 +242,11 @@ const inline static char* TOOL_STRIP_INSERT_DEFAULT {
 const inline static char* TOOL_STRIP_NODES_DEFAULT {
     "tree_add_node,tree_add_subnode,tree_dup_node,separator,"
     "tree_node_prop,tree_node_protect,tree_browse_tags,tree_node_del,separator,tree_node_up,tree_node_down,"
-    "tree_sibl_sort_asc"
+    "tree_sibl_sort_asc,separator,nodes_all_expand,nodes_all_collapse"
 };
 const inline static char* TOOL_STRIP_VIEW_DEFAULT {
     "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
-    "nodes_all_expand,nodes_all_collapse,separator,zoom_in,zoom_out,zoom_reset,separator,"
-    "toggle_fullscreen"
+    "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"
 };
 
 const inline static char* MENUBAR_TOP_LEVEL_DEFAULT {

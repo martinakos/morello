@@ -70,7 +70,8 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pSplitterTree = new QSplitter{Qt::Horizontal};
     _pSplitterTree->setChildrenCollapsible(false);
     _pTreeView = new CtTreeView{pCtConfig};
-    _pSplitterTree->addWidget(_pTreeView);
+    _pTreePanel = new CtTreePanel{_pTreeView};
+    _pSplitterTree->addWidget(_pTreePanel);
     _pSplitterRight = new QSplitter{Qt::Horizontal};
     _pSplitterRight->setChildrenCollapsible(false);
     _pTextView = new CtTextView{this};
@@ -104,6 +105,10 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _uCtMenu = std::make_unique<CtMenu>(this);
     if (not _no_gui and CtOcrReader::is_available()) _uOcrScan = std::make_unique<CtOcrScan>(this);
     _pTreeView->signal_context_menu().connect([this](const QPoint& globalPos) { _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Node, globalPos); });
+    for (const char* commandId : {"nodes_all_expand", "nodes_all_collapse"}) {
+        const CtMenuAction* const pCommand = _uCtMenu->find_action(commandId);
+        _pTreePanel->add_button(pCommand->pAction, pCommand->image);
+    }
     _uCtMenu->set_recent_docs_filler([this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
     menu_rebuild_menubar();
     _pToolStrip = new CtToolStrip{this,
@@ -203,6 +208,7 @@ void CtMainWin::update_theme()
 {
     apply_fonts();
     _pTreeView->apply_config();
+    _pTreePanel->apply_config();
     _pTextView->set_colors(to_qcolor(_pCtConfig->get_rt_fg_color().to_string()), to_qcolor(_pCtConfig->get_rt_bg_color().to_string()),
                            to_qcolor(_pCtConfig->rtSelFg), to_qcolor(_pCtConfig->rtSelBg));
     _pTextView->get_object_host()->apply_zoom(get_rt_zoom_scale_factor());
@@ -329,7 +335,7 @@ void CtMainWin::error_msg_from_thread(const std::string& message)
     QMetaObject::invokeMethod(this, [this, message]() { CtDialogs::error_dialog(message, *this); }, Qt::QueuedConnection);
 }
 
-void CtMainWin::show_hide_tree_view(const bool visible) { _pTreeView->setVisible(visible); }
+void CtMainWin::show_hide_tree_view(const bool visible) { _pTreePanel->setVisible(visible); }
 void CtMainWin::show_hide_statusbar(const bool visible) { _pStatusBar->setVisible(visible); }
 void CtMainWin::show_hide_tree_lines() { _pTreeView->viewport()->update(); }
 void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->setVisible(_pCtConfig->timelineEnabled and visible); }

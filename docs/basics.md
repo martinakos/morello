@@ -14,7 +14,7 @@ The commands are in the tabs at the top of the window:
 | **File** | A button that opens all the menus of the program |
 | **Home** | Clipboard, text formats, lists and alignment |
 | **Insert** | Images, tables, drawings, links and other objects |
-| **Nodes** | Adding, moving and changing nodes |
+| **Nodes** | Adding, moving and changing nodes, opening and closing all of them |
 | **View** | The parts of the window, zoom and the timeline |
 | **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
 | **Picture** | Appears when an [image](#images) is selected |
@@ -29,7 +29,7 @@ The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it.
 
 ## Nodes
 
-Each page is a **node** in the tree on the left. A node can have subnodes.
+Each page is a **node** in the tree on the left. A node can have subnodes. The two small buttons above the tree show all the subnodes, or hide them. `Ctrl+[` hides the tree, and shows it again.
 
 | To do this | Use |
 |:--|:--|

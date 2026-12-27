@@ -179,6 +179,28 @@ TEST_F(ConfigTest, GoBackAndForwardLeaveTheTabs)
     EXPECT_EQ("go_node_prev,tree_add_node", own.toolStripNodesUiList);
 }
 
+// Expand All and Collapse All were in View. A list of Nodes that the user has changed gets them at its end
+TEST_F(ConfigTest, ExpandAndCollapseMoveToNodes)
+{
+    const std::string viewBefore{"toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,"
+                                 "separator,nodes_all_expand,nodes_all_collapse,separator,zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"};
+    const std::string nodesBefore{"tree_add_node,tree_add_subnode,tree_dup_node,separator,tree_node_prop,tree_node_protect,tree_browse_tags,"
+                                  "tree_node_del,separator,tree_node_up,tree_node_down,tree_sibl_sort_asc"};
+    const auto f_lists = [this](const std::string& view, const std::string& nodes) {
+        const CtConfig config{write("config.cfg", "[state]\ntool_strip_visible=true\n[misc]\ntool_strip_view_ui_list=" + view + "\ntool_strip_nodes_ui_list=" + nodes + "\n")};
+        return std::pair<std::string, std::string>{config.toolStripViewUiList, config.toolStripNodesUiList};
+    };
+    const auto f_pair = [](const std::string& view, const std::string& nodes) { return std::pair<std::string, std::string>{view, nodes}; };
+    const std::string added{",separator,nodes_all_expand,nodes_all_collapse"};
+    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT), f_lists(viewBefore, nodesBefore));
+    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT), f_lists(viewBefore, "go_node_prev,go_node_next,separator," + nodesBefore));
+    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_node_del,tree_add_node" + added), f_lists(viewBefore, "tree_node_del,tree_add_node"));
+    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "nodes_all_expand,tree_add_node"), f_lists(viewBefore, "nodes_all_expand,tree_add_node"));
+    // once they have moved, or in a View that the user has changed, nothing is added
+    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_add_node"), f_lists(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_add_node"));
+    EXPECT_EQ(f_pair("nodes_all_expand,toggle_fullscreen", "tree_add_node"), f_lists("nodes_all_expand,toggle_fullscreen", "tree_add_node"));
+}
+
 TEST_F(ConfigTest, ZoomButtonsAreAddedToView)
 {
     const auto f_view = [this](const std::string& list) {

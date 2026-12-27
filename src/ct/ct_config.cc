@@ -366,12 +366,19 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     // the user has changed stay as they are
     const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
     if (goBackForward + CtConst::TOOL_STRIP_HOME_DEFAULT == toolStripHomeUiList) toolStripHomeUiList = CtConst::TOOL_STRIP_HOME_DEFAULT;
-    if (goBackForward + CtConst::TOOL_STRIP_NODES_DEFAULT == toolStripNodesUiList) toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
-    // The same for the zoom buttons, that View did not have
-    for (const std::string added : {"zoom_in,zoom_out,zoom_reset,separator,", "zoom_reset,"}) {
-        std::string before{CtConst::TOOL_STRIP_VIEW_DEFAULT};
-        before.erase(before.find(added), added.size());
-        if (before == toolStripViewUiList) toolStripViewUiList = CtConst::TOOL_STRIP_VIEW_DEFAULT;
+    const std::string expandCollapse{"nodes_all_expand,nodes_all_collapse"};
+    const std::string nodesBefore = str::replace(std::string{CtConst::TOOL_STRIP_NODES_DEFAULT}, ",separator," + expandCollapse, "");
+    if (goBackForward + nodesBefore == toolStripNodesUiList) toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
+    // View had Expand All and Collapse All, and at first no zoom buttons. When they leave View they go to the end
+    // of Nodes, also of a list that the user has changed
+    for (const char* zoom : {"", "zoom_in,zoom_out,separator,", "zoom_in,zoom_out,zoom_reset,separator,"}) {
+        const std::string viewBefore = "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator," +
+                                       expandCollapse + ",separator," + zoom + "toggle_fullscreen";
+        if (viewBefore != toolStripViewUiList) continue;
+        toolStripViewUiList = CtConst::TOOL_STRIP_VIEW_DEFAULT;
+        if (not toolStripNodesUiList.empty() and std::string::npos == toolStripNodesUiList.find("nodes_all_")) {
+            toolStripNodesUiList += ",separator," + expandCollapse;
+        }
     }
     // the entries that a file of cherrytree-docmodel does not have
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");
