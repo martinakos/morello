@@ -25,7 +25,27 @@
 #include "ct_style.h"
 #include "tests_common.h"
 #include <QApplication>
+#include <QPointer>
 #include <QTemporaryDir>
+#include <QWidget>
+
+#ifdef __APPLE__
+// On macOS, Qt makes a popup the active window. Without a screen ("offscreen") nothing makes the window
+// below active again when the popup closes, as happens with a screen
+class PopupsGiveBackTheWindow : public QObject
+{
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override {
+        auto pWidget = qobject_cast<QWidget*>(pObject);
+        if (not pWidget or not pWidget->isWindow()) return false;
+        if (Qt::Popup != pWidget->windowType()) {
+            if (QEvent::WindowActivate == pEvent->type()) _pWindow = pWidget;
+        }
+        else if (QEvent::Hide == pEvent->type() and _pWindow and _pWindow->isVisible()) _pWindow->activateWindow();
+        return false;
+    }
+    QPointer<QWidget> _pWindow;
+};
+#endif // __APPLE__
 
 int main(int argc, char** argv)
 {
@@ -39,6 +59,10 @@ int main(int argc, char** argv)
     QApplication::setStyle(new CtStyle); // the one of the program, without the font and the colours of the desktop
     QApplication::setQuitOnLastWindowClosed(false);
     fs::register_exe_path_detect_if_portable(QCoreApplication::applicationFilePath().toUtf8().constData());
+#ifdef __APPLE__
+    PopupsGiveBackTheWindow popups;
+    if ("offscreen" == QGuiApplication::platformName()) app.installEventFilter(&popups);
+#endif // __APPLE__
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

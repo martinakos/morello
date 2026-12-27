@@ -656,7 +656,7 @@ TEST_F(StripTableTest, TheTabComesAndGoesWithoutOpening)
         table()->set_current_row_column(i % 3, i % 2);
         table()->grab_focus();
         QTest::qWait(120);
-        EXPECT_TRUE(has_tab("table"));
+        EXPECT_TRUE(tab_becomes("table", true));
     }
     EXPECT_EQ(0, changes);
     // in the tab: it stays from one cell to another, and Home opens after the table
@@ -1069,9 +1069,9 @@ TEST_F(StripTableTest, TwoWindows)
     ASSERT_TRUE(QTest::qWaitForWindowActive(pOther));
     EXPECT_TRUE(has_tab("table")); // this one stays as it was
     pOtherTable->grab_focus();
-    QTest::qWait(150);
     CtToolStrip& otherStrip = pOther->get_tool_strip();
-    otherStrip.set_current_tab("table");
+    // the tab comes a moment later
+    ASSERT_TRUE(QTest::qWaitFor([&]() { otherStrip.set_current_tab("table"); return "table" == otherStrip.get_current_tab(); }));
     QTest::mouseClick(otherStrip.findChild<QSpinBox*>("strip_table_width")->findChild<QLineEdit*>(), Qt::LeftButton);
     QApplication::processEvents();
     QTest::keyClicks(otherStrip.findChild<QSpinBox*>("strip_table_width"), "333");
