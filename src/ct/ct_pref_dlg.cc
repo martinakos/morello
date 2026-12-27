@@ -29,6 +29,7 @@
 #include "ct_protected_area.h"
 #include "ct_spell.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
@@ -468,9 +469,19 @@ void CtPrefDlg::_page_interface(QVBoxLayout* pPage)
     _font_row(pFonts, "ct_cherries", _("Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
 
     QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
-    _spin(pMisc, _("Toolbar Icons Size"), "", _pConfig->toolbarIconSize, 2, 5, [this]() {
-        _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
+    auto pSizeRow = new QHBoxLayout;
+    auto pSizes = new QComboBox;
+    pSizes->setObjectName("toolbar_icon_size");
+    for (const int size : CtToolStrip::ICON_SIZES) pSizes->addItem(QString::number(size), size);
+    pSizes->setCurrentIndex(pSizes->findData(_pConfig->toolStripIconSize));
+    connect(pSizes, &QComboBox::currentIndexChanged, this, [this, pSizes]() {
+        _pConfig->toolStripIconSize = pSizes->currentData().toInt();
+        _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); });
     });
+    pSizeRow->addWidget(new QLabel{_("Toolbar Icons Size")});
+    pSizeRow->addWidget(pSizes);
+    pSizeRow->addStretch();
+    pMisc->addLayout(pSizeRow);
     pPage->addStretch();
 }
 
@@ -597,7 +608,7 @@ void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
         _for_each_window([this](CtMainWin* pWin) {
             pWin->show_hide_timeline_panel(_pConfig->timelinePanelVisible);
             pWin->menu_rebuild_menubar();
-            pWin->menu_rebuild_toolbars();
+            pWin->menu_rebuild_tool_strip();
         });
     });
     pEnable->setObjectName("timeline_enabled");

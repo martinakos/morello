@@ -37,10 +37,9 @@ class CtMainWin;
 class QAction;
 class QMenu;
 class QMenuBar;
-class QToolBar;
 class QWidget;
 
-// A command of the program. The menus, the toolbars and the shortcut share its QAction
+// A command of the program. The menus, the tool strip and the shortcut share its QAction
 struct CtMenuAction
 {
     std::string category;           // where the preferences list it, empty when it has no shortcut
@@ -73,11 +72,10 @@ public:
     void                           update_shortcuts();
 
     void                   build_menubar(QMenuBar* pMenuBar);
-    QMenu*                 get_recent_docs_menu() const { return _pRecentDocsMenu; }
-    std::vector<QToolBar*> build_toolbars(QWidget* pParent,
-                                          const FillMenu& f_undo_menu,
-                                          const FillMenu& f_redo_menu,
-                                          const FillMenu& f_recent_docs_menu);
+    // The menus of the menu bar in one: the entries of the File menu, and then the other menus
+    void                   fill_file_menu(QMenu* pMenu);
+    // Fills the menus of the recent documents when they are opened
+    void                   set_recent_docs_filler(const FillMenu& f_fill) { _fRecentDocsMenu = f_fill; }
     void                   fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType);
     void                   show_popup_menu(const POPUP_MENU_TYPE popupMenuType, const QPoint& globalPos);
     // The entries of the first type, and then the ones of the second
@@ -97,11 +95,12 @@ private:
     void   _init_actions(CtActions* pActions);
     void   _add(CtMenuAction action);
     void   _fill_menu(QMenu* pMenu, const std::string& uiList);
+    void   _for_each_top_menu(const std::function<void(const std::string& menuId, const CtMenuAction& title, const std::string& uiList)>& func);
     QMenu* _new_submenu(QWidget* pParent, const CtMenuAction& action);
 
     CtMainWin* const        _pCtMainWin;
     CtConfig* const         _pCtConfig;
     std::list<CtMenuAction> _actions;
     std::unordered_map<std::string, CtMenuAction*> _byId;
-    QMenu*                  _pRecentDocsMenu{nullptr};
+    FillMenu                _fRecentDocsMenu;
 };

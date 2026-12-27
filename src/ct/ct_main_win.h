@@ -47,11 +47,11 @@ class CtStorageControl;
 class CtTextView;
 class CtDrawingOverlay;
 class CtTimelinePanel;
+class CtToolStrip;
 class CtTmp;
 class CtTreeView;
 class QMenu;
 class QSplitter;
-class QToolBar;
 
 // The window of one document
 class CtMainWin : public QMainWindow, public CtPageContext, public CtNodeDeletionView
@@ -80,6 +80,7 @@ public:
     void              set_agent_server(CtAgentServer* pAgentServer) { _pAgentServer = pAgentServer; }
     CtTmp*            get_ct_tmp() const { return _pCtTmp; }
     CtCommandBridge*  get_command_bridge() const { return _uCommandBridge.get(); }
+    CtToolStrip&      get_tool_strip() const { return *_pToolStrip; }
     CtTimelinePanel*  get_timeline_panel() const { return _pTimelinePanel; }
 
     // False while the program itself selects nodes and changes pages
@@ -145,14 +146,13 @@ public:
     // All the preferences may be different
     void preferences_changed();
     void menu_rebuild_menubar();
-    void menu_rebuild_toolbars();
-    void show_hide_toolbars(bool visible);
+    void menu_rebuild_tool_strip();
+    void show_hide_tool_strip(bool visible);
     void show_hide_menubar(bool visible);
     void show_hide_statusbar(bool visible);
     void show_hide_tree_lines();
     void show_hide_tree_view(bool visible);
     void show_hide_timeline_panel(bool visible);
-    const std::vector<QToolBar*>& get_toolbars() const { return _toolbars; }
     void zoom_tree(const std::optional<bool> is_increase);
     void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, const int64_t nodeIdToCopyFrom);
     void open_recent_document(const std::string& filepath);
@@ -251,7 +251,7 @@ private:
     CtTimelinePanel*       _pTimelinePanel{nullptr};
     CtDrawingOverlay*      _pDrawingOverlay{nullptr};
     CtStatusBar*           _pStatusBar{nullptr};
-    std::vector<QToolBar*> _toolbars;
+    CtToolStrip*           _pToolStrip{nullptr};
 
     bool _userActive{true};
     bool _forceExit{false};

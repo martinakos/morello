@@ -37,13 +37,13 @@
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include <QGuiApplication>
 #include <QMenu>
 #include <QMenuBar>
 #include <QScreen>
 #include <QSplitter>
-#include <QToolBar>
 #include <QVBoxLayout>
 #include <cmath>
 
@@ -55,7 +55,6 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     if (_no_gui) CtDialogs::set_no_gui(true);
     CtIcons::set_icon_set(_pCtConfig->iconSet);
     setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
-    // The toolbars are changed in the preferences
     setContextMenuPolicy(Qt::NoContextMenu);
 
     _uCtTreestore = std::make_unique<CtTreeStore>(this);
@@ -104,8 +103,13 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _uCtMenu = std::make_unique<CtMenu>(this);
     if (not _no_gui and CtOcrReader::is_available()) _uOcrScan = std::make_unique<CtOcrScan>(this);
     _pTreeView->signal_context_menu().connect([this](const QPoint& globalPos) { _uCtMenu->show_popup_menu(CtMenu::POPUP_MENU_TYPE::Node, globalPos); });
+    _uCtMenu->set_recent_docs_filler([this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
     menu_rebuild_menubar();
-    menu_rebuild_toolbars();
+    _pToolStrip = new CtToolStrip{this,
+        [this](QMenu* pMenu) { _build_undo_menu(pMenu, true/*isUndo*/); },
+        [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
+        [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); }};
+    pLayout->insertWidget(0, _pToolStrip);
 
     _timerStatusbar.setSingleShot(true);
     _timerStatusbar.setInterval(300);
@@ -185,7 +189,7 @@ void CtMainWin::config_apply()
 {
     show_hide_tree_view(_pCtConfig->treeVisible);
     show_hide_menubar(_pCtConfig->menubarVisible);
-    show_hide_toolbars(_pCtConfig->toolbarVisible);
+    show_hide_tool_strip(_pCtConfig->toolStripVisible);
     show_hide_statusbar(_pCtConfig->statusbarVisible);
     show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
     update_theme();
@@ -326,9 +330,9 @@ void CtMainWin::show_hide_statusbar(const bool visible) { _pStatusBar->setVisibl
 void CtMainWin::show_hide_tree_lines() { _pTreeView->viewport()->update(); }
 void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->setVisible(_pCtConfig->timelineEnabled and visible); }
 
-void CtMainWin::show_hide_toolbars(const bool visible)
+void CtMainWin::show_hide_tool_strip(const bool visible)
 {
-    for (QToolBar* pToolbar : _toolbars) pToolbar->setVisible(visible);
+    _pToolStrip->setVisible(visible);
 }
 
 void CtMainWin::show_hide_menubar(const bool visible)
@@ -339,27 +343,12 @@ void CtMainWin::show_hide_menubar(const bool visible)
 void CtMainWin::menu_rebuild_menubar()
 {
     _uCtMenu->build_menubar(menuBar());
-    if (QMenu* pMenu = _uCtMenu->get_recent_docs_menu()) {
-        connect(pMenu, &QMenu::aboutToShow, this, [this, pMenu]() { _build_recent_docs_menu(pMenu); });
-    }
+    if (_pToolStrip) _pToolStrip->rebuild_file_menu();
 }
 
-void CtMainWin::menu_rebuild_toolbars()
+void CtMainWin::menu_rebuild_tool_strip()
 {
-    for (QToolBar* pToolbar : _toolbars) {
-        removeToolBar(pToolbar);
-        removeToolBarBreak(pToolbar);
-        pToolbar->deleteLater();
-    }
-    _toolbars = _uCtMenu->build_toolbars(this,
-        [this](QMenu* pMenu) { _build_undo_menu(pMenu, true/*isUndo*/); },
-        [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
-        [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
-    for (QToolBar* pToolbar : _toolbars) {
-        if (pToolbar != _toolbars.front()) addToolBarBreak();
-        addToolBar(pToolbar);
-        pToolbar->setVisible(_pCtConfig->toolbarVisible);
-    }
+    _pToolStrip->rebuild();
 }
 
 void CtMainWin::icon_set_changed()
@@ -367,7 +356,7 @@ void CtMainWin::icon_set_changed()
     CtIcons::set_icon_set(_pCtConfig->iconSet);
     _uCtMenu->update_shortcuts(); // gives the actions their icons
     menu_rebuild_menubar();
-    menu_rebuild_toolbars();
+    menu_rebuild_tool_strip();
     _uCtTreestore->update_nodes_icon();
     _pTimelinePanel->update_show_icons();
     if (CtTextBufferPtr pBuffer = curr_buffer()) re_load_current_buffer();

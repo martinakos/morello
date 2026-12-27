@@ -27,9 +27,10 @@
 #include "ct_menu.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include <QApplication>
-#include <QToolBar>
+#include <algorithm>
 
 void CtActions::toggle_show_hide_tree()
 {
@@ -42,19 +43,23 @@ void CtActions::toggle_show_hide_tree()
 void CtActions::toggle_show_hide_menubar()
 {
     _pCtConfig->menubarVisible = not _pCtConfig->menubarVisible;
-    _pCtMainWin->show_hide_menubar(_pCtConfig->menubarVisible);
+    _show_menubar_or_tool_strip(_pCtConfig->menubarVisible, _pCtConfig->toolStripVisible);
     _pCtMainWin->window_title_update();
-    // a way back for who does not know the shortcut
-    if (not _pCtConfig->menubarVisible and std::string::npos == _pCtConfig->toolbarUiList.find("toggle_show_menubar")) {
-        _pCtConfig->toolbarUiList += ",toggle_show_menubar";
-        _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
-    }
 }
 
-void CtActions::toggle_show_hide_toolbars()
+void CtActions::toggle_show_hide_tool_strip()
 {
-    _pCtConfig->toolbarVisible = not _pCtConfig->toolbarVisible;
-    _pCtMainWin->show_hide_toolbars(_pCtConfig->toolbarVisible);
+    _pCtConfig->toolStripVisible = not _pCtConfig->toolStripVisible;
+    _show_menubar_or_tool_strip(_pCtConfig->toolStripVisible, _pCtConfig->menubarVisible);
+}
+
+// The one that is not hidden is the way back for who does not know the shortcut
+void CtActions::_show_menubar_or_tool_strip(const bool changedIsVisible, bool& rOtherIsVisible)
+{
+    if (not changedIsVisible) rOtherIsVisible = true;
+    _pCtMainWin->show_hide_menubar(_pCtConfig->menubarVisible);
+    _pCtMainWin->show_hide_tool_strip(_pCtConfig->toolStripVisible);
+    _pCtMainWin->get_tool_strip().update_states();
 }
 
 void CtActions::toggle_show_hide_statusbar()
@@ -95,17 +100,19 @@ void CtActions::nodes_collapse_all()
 
 void CtActions::_toolbar_icons_size(const int change)
 {
-    const int newSize = _pCtConfig->toolbarIconSize + change;
-    if (newSize > 5) {
+    const auto& sizes = CtToolStrip::ICON_SIZES;
+    const auto it = std::find(sizes.begin(), sizes.end(), _pCtConfig->toolStripIconSize);
+    const auto index = (it != sizes.end() ? it - sizes.begin() : 1) + change;
+    if (index >= static_cast<std::ptrdiff_t>(sizes.size())) {
         CtDialogs::info_dialog(_("The Size of the Toolbar Icons is already at the Maximum Value."), *_pCtMainWin);
         return;
     }
-    if (newSize < 2) {
+    if (index < 0) {
         CtDialogs::info_dialog(_("The Size of the Toolbar Icons is already at the Minimum Value."), *_pCtMainWin);
         return;
     }
-    _pCtConfig->toolbarIconSize = newSize;
-    _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); });
+    _pCtConfig->toolStripIconSize = sizes.at(static_cast<size_t>(index));
+    _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); });
 }
 
 void CtActions::toggle_fullscreen()

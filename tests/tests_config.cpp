@@ -110,6 +110,25 @@ TEST_F(ConfigTest, DarkSchemeOfDocmodel)
     EXPECT_EQ(CtConst::PAGE_DARK_FG, config.rtDefFg);
 }
 
+// The menu bar is hidden the first time that the tool strip is there, and then as the user wants
+TEST_F(ConfigTest, MenuBarIsHiddenOnce)
+{
+    CtConfig config{write("old.cfg", "[state]\nmenubar_visible=true\ntoolbar_visible=false\ntoolbar_icon_size=4\n[misc]\ntoolbar_ui_list=ct_save\n")};
+    EXPECT_FALSE(config.menubarVisible);
+    EXPECT_TRUE(config.toolStripVisible);
+    EXPECT_EQ(20, config.toolStripIconSize);
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, config.toolStripHomeUiList);
+    config.menubarVisible = true;
+    config.toolStripVisible = false;
+    ASSERT_TRUE(config.write_to_file(path("new.cfg")));
+    CtConfig again{path("new.cfg")};
+    EXPECT_TRUE(again.menubarVisible);
+    EXPECT_FALSE(again.toolStripVisible);
+    // never both hidden
+    CtConfig none{write("none.cfg", "[state]\nmenubar_visible=false\ntool_strip_visible=false\n")};
+    EXPECT_TRUE(none.toolStripVisible);
+}
+
 // The colours that Morello came with before the tool strip become the new ones, and the ones of the user stay
 TEST_F(ConfigTest, OldDefaultColours)
 {

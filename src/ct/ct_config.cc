@@ -78,7 +78,8 @@ template<class Visitor> void CtConfig::_for_each_state(Visitor&& visit)
 template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
 {
     const char* g = "state";
-    visit(g, "toolbar_visible", toolbarVisible);
+    visit(g, "tool_strip_visible", toolStripVisible);
+    visit(g, "tool_strip_page_visible", toolStripPageVisible);
     visit(g, "statusbar_visible", statusbarVisible);
     visit(g, "tree_lines_visible", treeLinesVisible);
     visit(g, "hpaned_pos", hpanedPos);
@@ -92,7 +93,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "timeline_show_icons", timelineShowIcons);
     visit(g, "timeline_show_visits", timelineShowVisits);
     visit(g, "agent_confirm_deletions", agentConfirmDeletions);
-    visit(g, "toolbar_icon_size", toolbarIconSize);
+    visit(g, "tool_strip_icon_size", toolStripIconSize);
     visit(g, "search_multi_words", multipleWordsSearchType);
     visit(g, "fg", currColour_fg);
     visit(g, "bg", currColour_bg);
@@ -153,7 +154,10 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "monospace_font", monospaceFont);
 
     g = "misc";
-    visit(g, "toolbar_ui_list", toolbarUiList);
+    visit(g, "tool_strip_home_ui_list", toolStripHomeUiList);
+    visit(g, "tool_strip_insert_ui_list", toolStripInsertUiList);
+    visit(g, "tool_strip_nodes_ui_list", toolStripNodesUiList);
+    visit(g, "tool_strip_view_ui_list", toolStripViewUiList);
     visit(g, "menubar_top_level_order", menubarTopLevelOrder);
     visit(g, "menubar_file_ui_list", menubarFileUiList);
     visit(g, "menubar_edit_ui_list", menubarEditUiList);
@@ -349,7 +353,8 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
 {
     if (not keyFile.has_key("colors", "rt_def_bg")) _read_docmodel_colours(keyFile);
     _for_each_preference([&](const char* group, const char* key, auto& member) { read_value(keyFile, group, key, member); });
-    if (not keyFile.has_key("state", "tool_strip_visible")) _replace_old_default_colours();
+    if (not keyFile.has_key("state", "tool_strip_visible")) _update_old_settings();
+    if (not menubarVisible) toolStripVisible = true; // one of them has to be there
     for (const std::string& colour : str::split(keyFile.get_string("state", "colours_user").value_or(""), ":")) {
         if (not colour.empty()) coloursUserPalette.move_or_push_back(CtColor{colour});
     }
@@ -362,9 +367,11 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     ensure_ui_list_has_group(popupTextUiList, "fmt_highlight_code", "separator,fmt_highlight_code,", "paste_plain,");
 }
 
-// The colours of a file written before the tool strip, when they are still the ones that the program came with
-void CtConfig::_replace_old_default_colours()
+// For a file written before the tool strip. The menu bar is hidden, this once. The colours change
+// when they are still the ones that the program came with
+void CtConfig::_update_old_settings()
 {
+    menubarVisible = false;
     using Colours = std::array<std::string, 4>; // text, background, selected text and its background
     const auto f_replace = [](const Colours& old, const Colours& now, std::string& fg, std::string& bg, std::string& selFg, std::string& selBg) {
         const Colours saved{CtString{fg}.lowercase().raw(), CtString{bg}.lowercase().raw(), CtString{selFg}.lowercase().raw(), CtString{selBg}.lowercase().raw()};

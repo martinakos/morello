@@ -33,12 +33,13 @@
 #include "ct_text_commands.h"
 #include "ct_text_iter_util.h"
 #include "ct_text_view.h"
+#include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include <QApplication>
 #include <QDialog>
 #include <QElapsedTimer>
 #include <QMenuBar>
-#include <QToolBar>
+#include <utility>
 #include <climits>
 
 namespace {
@@ -75,7 +76,7 @@ private:
         _pCtMainWin->menuBar()->setEnabled(enabled);
         _pCtMainWin->get_tree_view().setEnabled(enabled);
         _pCtMainWin->get_text_view().setEnabled(enabled);
-        for (QToolBar* pToolBar : _pCtMainWin->get_toolbars()) pToolBar->setEnabled(enabled);
+        _pCtMainWin->get_tool_strip().setEnabled(enabled);
         if (enabled and _pFocus) _pFocus->setFocus();
     }
     CtMainWin* const  _pCtMainWin;
@@ -113,6 +114,21 @@ void CtActions::find_in_multiple_nodes_act()
 {
     _findOptions.node_content = true;
     _find_dialog(CtFindState::Type::MultipleNodes, false/*replace*/);
+}
+
+void CtActions::find_text_in_all_nodes(const CtString& text)
+{
+    if (not _is_there_selected_node_or_error()) return;
+    _findOptions.str_find = text;
+    _findOptions.multiple_words = _pCtConfig->multipleWordsSearchType;
+    _findOptions.node_content = true;
+    _pCtConfig->latestSearches.move_or_push_front(text);
+    _findState.type = CtFindState::Type::MultipleNodes;
+    _findState.replace = false;
+    // the list of all the matches, whatever the last search showed
+    const int range = std::exchange(_findOptions.all_firstsel_firstall, 0);
+    find_start();
+    _findOptions.all_firstsel_firstall = range;
 }
 
 void CtActions::find_a_node()

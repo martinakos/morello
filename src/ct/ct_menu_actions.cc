@@ -389,7 +389,7 @@ void CtMenu::_init_actions(CtActions* pActions)
         _add(CtMenuAction{view_cat, "toggle_show_menubar", "ct_menubar", _("Show/Hide _Menubar"), "F12",
             _("Toggle Show/Hide Menubar"), [pActions](){ pActions->toggle_show_hide_menubar(); }});
         _add(CtMenuAction{view_cat, "toggle_show_toolbar", "ct_toolbar", _("Show/Hide Tool_bar"), "",
-            _("Toggle Show/Hide Toolbar"), [pActions](){ pActions->toggle_show_hide_toolbars(); }});
+            _("Toggle Show/Hide Toolbar"), [pActions](){ pActions->toggle_show_hide_tool_strip(); }});
         _add(CtMenuAction{view_cat, "toggle_show_statusbar", "ct_statusbar", _("Show/Hide _Statusbar"), "",
             _("Toggle Show/Hide Statusbar"), [pActions](){ pActions->toggle_show_hide_statusbar(); }});
         _add(CtMenuAction{view_cat, "toggle_show_treelines", "ct_treelines", _("Show/Hide _Lines Node Parent to Children"), "",

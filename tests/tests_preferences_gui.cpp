@@ -25,6 +25,7 @@
 #include "ct_menu.h"
 #include "ct_node_commands.h"
 #include "ct_pref_dlg.h"
+#include "ct_tool_strip.h"
 #include "ct_protected_area.h"
 #include "tests_gui_common.h"
 #include <QAction>
@@ -38,7 +39,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTabWidget>
-#include <QToolBar>
+#include <QToolButton>
 #include <QToolButton>
 #include <QTest>
 #include <QTreeWidget>
@@ -190,12 +191,12 @@ TEST_F(PreferencesGuiTest, MenuListsRoundTrip)
     CtPrefDlg dialog{_pWin};
     const std::string before = config_text();
     struct Case { const char* editor; const char* menus; int count; };
-    for (const Case& c : {Case{"toolbar_editor", nullptr, 1}, Case{"menubar_editor", "menubar_menus", 9}, Case{"context_editor", "context_menus", 8}}) {
+    for (const Case& c : {Case{"toolbar_editor", "toolbar_tabs", 4}, Case{"menubar_editor", "menubar_menus", 9}, Case{"context_editor", "context_menus", 8}}) {
         auto pEditor = find<QTreeWidget>(dialog, c.editor);
-        QComboBox* pMenus = c.menus ? find<QComboBox>(dialog, c.menus) : nullptr;
-        if (pMenus) { EXPECT_EQ(c.count, pMenus->count()); }
+        QComboBox* pMenus = find<QComboBox>(dialog, c.menus);
+        EXPECT_EQ(c.count, pMenus->count());
         for (int i = 0; i < c.count; ++i) {
-            if (pMenus) pMenus->setCurrentIndex(i);
+            pMenus->setCurrentIndex(i);
             EXPECT_GT(pEditor->topLevelItemCount(), 0);
             // all the entries have a name of their own
             for (QTreeWidgetItemIterator it{pEditor}; *it; ++it) {
@@ -240,10 +241,19 @@ TEST_F(PreferencesGuiTest, RemovedEntriesLeaveTheMenuAndTheToolbar)
     EXPECT_EQ("EditMenu", _pWin->menuBar()->actions().front()->menu()->objectName());
 
     auto pToolbar = find<QTreeWidget>(dialog, "toolbar_editor");
-    const auto before = _pWin->get_toolbars().front()->actions().size();
+    EXPECT_TRUE(_pWin->get_tool_strip().get_button("paste_rich"));
     pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
     QTest::keyClick(pToolbar, Qt::Key_Delete);
-    EXPECT_EQ(before - 1, _pWin->get_toolbars().front()->actions().size());
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("paste_rich"));
+    // another tab, where it can be added
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(3);
+    EXPECT_EQ("toggle_show_tree", pToolbar->topLevelItem(0)->data(0, Qt::UserRole).toString());
+    EXPECT_TRUE(_pWin->get_tool_strip().get_button("toggle_show_tree"));
+    pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
+    QTest::keyClick(pToolbar, Qt::Key_Delete);
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("toggle_show_tree"));
+    EXPECT_EQ(std::string::npos, _pConfig->toolStripViewUiList.find("toggle_show_tree,"));
+    EXPECT_NE(std::string::npos, _pConfig->toolStripHomeUiList.find("cut_rich"));
 }
 
 TEST_F(PreferencesGuiTest, SubmenusOfTheUserAndEntriesOfOlderVersions)
@@ -275,14 +285,14 @@ TEST_F(PreferencesGuiTest, SubmenusOfTheUserAndEntriesOfOlderVersions)
 TEST_F(PreferencesGuiTest, DefaultListsHaveOnlyKnownCommands)
 {
     CtMenu& ctMenu = _pWin->get_ct_menu();
-    for (const char* list : {CtConst::TOOLBAR_VEC_DEFAULT, CtConst::MENUBAR_TOP_LEVEL_DEFAULT, CtConst::MENUBAR_FILE_DEFAULT, CtConst::MENUBAR_EDIT_DEFAULT,
+    for (const char* list : {CtConst::TOOL_STRIP_HOME_DEFAULT, CtConst::TOOL_STRIP_INSERT_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT, CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::MENUBAR_TOP_LEVEL_DEFAULT, CtConst::MENUBAR_FILE_DEFAULT, CtConst::MENUBAR_EDIT_DEFAULT,
                              CtConst::MENUBAR_INSERT_DEFAULT, CtConst::MENUBAR_FORMAT_DEFAULT, CtConst::MENUBAR_TOOLS_DEFAULT, CtConst::MENUBAR_TREE_DEFAULT,
                              CtConst::MENUBAR_SEARCH_DEFAULT, CtConst::MENUBAR_VIEW_DEFAULT, CtConst::MENUBAR_HELP_DEFAULT, CtConst::POPUP_NODE_DEFAULT,
                              CtConst::POPUP_TEXT_DEFAULT, CtConst::POPUP_IMAGE_DEFAULT, CtConst::POPUP_LATEX_DEFAULT, CtConst::POPUP_ANCHOR_DEFAULT,
                              CtConst::POPUP_EMBFILE_DEFAULT, CtConst::POPUP_LINK_DEFAULT, CtConst::POPUP_TABLE_CELL_DEFAULT}) {
         int depth{0};
         for (std::string token : str::split(std::string{list}, ",")) {
-            if (token.empty() or "separator" == token or CtConst::CHAR_STAR == token) continue;
+            if (token.empty() or "separator" == token or CtConst::TOOL_STRIP_STYLE == token) continue;
             if ("}" == token) { --depth; continue; }
             if ('{' == token.front()) { ++depth; token = token.substr(1); }
             EXPECT_TRUE(ctMenu.find_action(token) or is_left_out(ctMenu, token)) << token;
@@ -332,19 +342,33 @@ TEST_F(PreferencesGuiTest, KeyboardShortcuts)
 TEST_F(PreferencesGuiTest, TimelineOff)
 {
     CtPrefDlg dialog{_pWin};
-    EXPECT_TRUE(_pWin->get_toolbars().back()->actions().contains(_pWin->get_ct_menu().find_action("toggle_show_timeline_panel")->pAction));
+    EXPECT_TRUE(_pWin->get_tool_strip().get_button("toggle_show_timeline_panel"));
     find<QCheckBox>(dialog, "timeline_enabled")->setChecked(false);
     EXPECT_FALSE(_pConfig->timelineEnabled);
-    EXPECT_FALSE(_pWin->get_toolbars().back()->actions().contains(_pWin->get_ct_menu().find_action("toggle_show_timeline_panel")->pAction));
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("toggle_show_timeline_panel"));
 }
 
 TEST_F(PreferencesGuiTest, ToolbarIconSize)
 {
-    for (const auto& [size, pixels] : {std::pair{2, 16}, {3, 24}, {4, 32}, {5, 48}}) {
-        _pConfig->toolbarIconSize = size;
-        _pWin->menu_rebuild_toolbars();
-        EXPECT_EQ(pixels, _pWin->get_toolbars().front()->iconSize().width());
+    CtPrefDlg dialog{_pWin};
+    auto pSizes = find<QComboBox>(dialog, "toolbar_icon_size");
+    ASSERT_EQ(4, pSizes->count());
+    EXPECT_EQ("20", pSizes->currentText());
+    for (int i = 0; i < pSizes->count(); ++i) {
+        pSizes->setCurrentIndex(i);
+        EXPECT_EQ(CtToolStrip::ICON_SIZES[static_cast<size_t>(i)], _pWin->get_tool_strip().get_button("fmt_bold")->iconSize().width());
     }
+    // the commands of the View menu
+    CtActions* const pActions = _pWin->get_ct_actions();
+    pActions->toolbar_icons_size_increase(); // it is the biggest one already
+    EXPECT_EQ(32, _pConfig->toolStripIconSize);
+    for (const int size : {24, 20, 16, 16}) {
+        pActions->toolbar_icons_size_decrease();
+        EXPECT_EQ(size, _pConfig->toolStripIconSize);
+    }
+    _pConfig->toolStripIconSize = 33; // of a file that somebody changed
+    _pWin->menu_rebuild_tool_strip();
+    EXPECT_EQ(32, _pWin->get_tool_strip().get_button("fmt_bold")->iconSize().width());
 }
 
 // ---- Tags
@@ -456,7 +480,7 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
 {
     // What the commands of the View menu change is not one of the preferences
     const auto f_shown = [this]() {
-        return std::tie(_pConfig->treeVisible, _pConfig->menubarVisible, _pConfig->toolbarVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
+        return std::tie(_pConfig->treeVisible, _pConfig->menubarVisible, _pConfig->toolStripVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
                         _pConfig->treeLinesVisible, _pConfig->winIsMaximised, _pConfig->hpanedPos, _pConfig->hpanedRightPos,
                         _pConfig->winRect[0], _pConfig->winRect[1], _pConfig->winRect[2], _pConfig->winRect[3]);
     };
@@ -559,11 +583,7 @@ TEST_F(PreferencesGuiTest, UndoWithTheKeyboard)
     // the list of the toolbar button has the word being typed as its first step
     QTest::keyClicks(&view, " one two");
     QMenu* pMenu{nullptr};
-    for (QToolBar* pToolBar : _pWin->get_toolbars()) {
-        for (QToolButton* pButton : pToolBar->findChildren<QToolButton*>()) {
-            if (pButton->defaultAction() == pUndo and pButton->menu()) pMenu = pButton->menu();
-        }
-    }
+    if (const CtStripButton* pButton = _pWin->get_tool_strip().get_button("act_undo")) pMenu = pButton->menu();
     ASSERT_TRUE(pMenu);
     Q_EMIT pMenu->aboutToShow();
     ASSERT_GE(pMenu->actions().size(), 2);

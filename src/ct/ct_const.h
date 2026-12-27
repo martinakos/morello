@@ -226,17 +226,27 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
     TAG_INDENT
 };
 
-const inline static char* TOOLBAR_SPLIT {"toolbar_split"};
-const inline static char* TOOLBAR_VEC_DEFAULT {
-    "tree_add_node,tree_add_subnode,separator,go_node_prev,go_node_next,separator,act_undo,act_redo,"
-    "separator,*,ct_save,export_pdf,separator,find_in_allnodes,separator,"
-    "handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,fmt_unindent,separator,"
-    "table_cell_align_left,table_cell_align_center,table_cell_align_right,separator,"
-    "insert_horiz_line,handle_image,handle_table,handle_latex,handle_embfile,handle_link,"
-    "handle_anchor,separator,fmt_clone,fmt_latest,fmt_rm,fmt_color_fg,fmt_color_bg,fmt_bold,"
-    "fmt_italic,fmt_underline,fmt_strikethrough,fmt_h1,fmt_h2,fmt_h3,fmt_small,fmt_superscript,"
-    "fmt_subscript,fmt_monospace,separator,new_drawing_canvas,toggle_drawing_mode,separator,"
-    "toggle_show_timeline_panel"
+// The buttons of the tabs of the tool strip. A separator starts another group
+const inline static char* TOOL_STRIP_STYLE {"strip_style"}; // the list with the headings
+const inline static char* TOOL_STRIP_HOME_DEFAULT {
+    "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+    "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
+    "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
+    "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"
+};
+const inline static char* TOOL_STRIP_INSERT_DEFAULT {
+    "handle_image,handle_table,handle_embfile,separator,new_drawing_canvas,toggle_drawing_mode,separator,"
+    "handle_link,handle_anchor,insert_toc,separator,handle_latex,insert_special_char,insert_emoji,"
+    "insert_timestamp,insert_horiz_line"
+};
+const inline static char* TOOL_STRIP_NODES_DEFAULT {
+    "go_node_prev,go_node_next,separator,tree_add_node,tree_add_subnode,tree_dup_node,separator,"
+    "tree_node_prop,tree_node_protect,tree_browse_tags,tree_node_del,separator,tree_node_up,tree_node_down,"
+    "tree_sibl_sort_asc"
+};
+const inline static char* TOOL_STRIP_VIEW_DEFAULT {
+    "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
+    "nodes_all_expand,nodes_all_collapse,separator,toggle_fullscreen"
 };
 
 const inline static char* MENUBAR_TOP_LEVEL_DEFAULT {

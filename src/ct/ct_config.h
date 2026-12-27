@@ -60,14 +60,15 @@ public:
     CtRecentDocsFilepaths                       recentDocsFilepaths;
     CtLatestSearches                            latestSearches;
     CtLatestSearches                            latestReplaces;
-    bool                                        toolbarVisible{true};
+    bool                                        toolStripVisible{true};
+    bool                                        toolStripPageVisible{true}; // else only the tabs
     bool                                        statusbarVisible{true};
     bool                                        treeLinesVisible{false};
     bool                                        winIsMaximised{true};
     int                                         winRect[4]{10, 10, 963, 630};
     int                                         hpanedPos{349};
     bool                                        treeVisible{true};
-    bool                                        menubarVisible{true};
+    bool                                        menubarVisible{false}; // its menus are in the tool strip too
     bool                                        timelinePanelVisible{false};
     int                                         hpanedRightPos{555};
     std::string                                 pickDirImport;
@@ -86,7 +87,7 @@ public:
     std::string                                 timelineLastOpenDate;
     bool                                        agentAccessEnabled{false};
     bool                                        agentConfirmDeletions{true};
-    int                                         toolbarIconSize{4};
+    int                                         toolStripIconSize{20}; // pixels
     int                                         multipleWordsSearchType{0}; // 0: exact match, 1: disregard order (AND), 2: match any (OR)
     CtString                                    currColour_fg;
     CtString                                    currColour_bg;
@@ -150,7 +151,10 @@ public:
     CtScalableTag                               scalableSmall{CtConst::SCALABLE_SMALL_DEFAULT};
 
     // [misc]
-    std::string                                 toolbarUiList{CtConst::TOOLBAR_VEC_DEFAULT};
+    std::string                                 toolStripHomeUiList{CtConst::TOOL_STRIP_HOME_DEFAULT};
+    std::string                                 toolStripInsertUiList{CtConst::TOOL_STRIP_INSERT_DEFAULT};
+    std::string                                 toolStripNodesUiList{CtConst::TOOL_STRIP_NODES_DEFAULT};
+    std::string                                 toolStripViewUiList{CtConst::TOOL_STRIP_VIEW_DEFAULT};
     std::string                                 menubarTopLevelOrder{CtConst::MENUBAR_TOP_LEVEL_DEFAULT};
     std::string                                 menubarFileUiList{CtConst::MENUBAR_FILE_DEFAULT};
     std::string                                 menubarEditUiList{CtConst::MENUBAR_EDIT_DEFAULT};
@@ -217,7 +221,7 @@ private:
 
     void _read_preferences(const CtKeyFile& keyFile);
     void _read_docmodel_colours(const CtKeyFile& keyFile);
-    void _replace_old_default_colours();
+    void _update_old_settings();
     void _read_state(const CtKeyFile& keyFile);
     void _write_preferences(CtKeyFile& keyFile);
     void _write_state(CtKeyFile& keyFile);

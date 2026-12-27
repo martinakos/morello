@@ -69,6 +69,19 @@ int indent_of(const CtTextIter& iter)
     return 0;
 }
 
+// Whether all the text has the attribute. The ends of the lines do not count
+bool all_text_has(const CtTextBufferPtr& pBuffer, const int start, const int end, const CtString& tagName)
+{
+    bool anyText{false}, allHaveIt{true};
+    for_each_tags_run(pBuffer, start, end, [&](const CtTextIter& from, const CtTextIter& to, const std::vector<CtTextTagPtr>& tags) {
+        const QString text = pBuffer->get_slice(from, to);
+        if (std::all_of(text.begin(), text.end(), [](const QChar c) { return '\n' == c or '\r' == c; })) return;
+        anyText = true;
+        if (std::none_of(tags.begin(), tags.end(), [&](const CtTextTagPtr& pTag) { return pTag->property_name() == tagName; })) allHaveIt = false;
+    });
+    return anyText and allHaveIt;
+}
+
 } // namespace
 
 CtTextView& CtActions::_active_view() const
@@ -99,6 +112,32 @@ void CtActions::_format_paragraph(const char* name, const CtString& tag_property
     _pCtMainWin->format_change(view, name, [&]() {
         apply_tag(tag_property, value, range.iter_start, range.iter_end, view.get_buffer());
     });
+}
+
+void CtActions::set_text_scale(const CtString& scale)
+{
+    if (not _can_format_or_error()) return;
+    const CtTextBufferPtr pBuffer = _active_view().get_buffer();
+    const CtTextRange range = CtList{_pCtConfig, pBuffer}.get_paragraph_iters();
+    const auto f_paragraph_has = [&](const CtString& value) {
+        return range.iter_start and all_text_has(pBuffer, range.iter_start.get_offset(), range.iter_end.get_offset(), CtConst::TAG_SCALE_PREFIX + value);
+    };
+    static const std::vector<const char*> headings{CtConst::TAG_PROP_VAL_H1, CtConst::TAG_PROP_VAL_H2, CtConst::TAG_PROP_VAL_H3,
+                                                   CtConst::TAG_PROP_VAL_H4, CtConst::TAG_PROP_VAL_H5, CtConst::TAG_PROP_VAL_H6};
+    if (scale.empty()) {
+        const bool isHeading = std::any_of(headings.begin(), headings.end(), [&](const char* heading) { return f_paragraph_has(heading); });
+        if (isHeading) _format_paragraph("normal_text", CtConst::TAG_SCALE, "-");
+        else _format_selection("normal_text", CtConst::TAG_SCALE, "-");
+        return;
+    }
+    // the commands remove the format that the text already has
+    for (const char* heading : headings) {
+        if (scale == heading and not f_paragraph_has(scale)) _format_paragraph(heading, CtConst::TAG_SCALE, scale);
+    }
+    if (scale != CtConst::TAG_PROP_VAL_SMALL) return;
+    CtTextIter start, end;
+    if (pBuffer->get_selection_bounds(start, end) and all_text_has(pBuffer, start.get_offset(), end.get_offset(), CtConst::TAG_SCALE_PREFIX + scale)) return;
+    _format_selection(CtConst::TAG_PROP_VAL_SMALL, CtConst::TAG_SCALE, scale);
 }
 
 void CtActions::_change_indent(const int change)
@@ -334,14 +373,7 @@ void CtActions::apply_tag(const CtString& tag_property,
                                                CtConst::TAG_STRIKETHROUGH, CtConst::TAG_FAMILY, CtConst::TAG_SCALE};
     if (0u != toggles.count(property)) {
         const CtString tagName = tag_prefix(property) + property_value.toStdString();
-        bool anyText{false}, allHaveIt{true};
-        for_each_tags_run(text_buffer, startOffset, endOffset, [&](const CtTextIter& from, const CtTextIter& to, const std::vector<CtTextTagPtr>& tags) {
-            const QString text = text_buffer->get_slice(from, to);
-            if (std::all_of(text.begin(), text.end(), [](const QChar c) { return '\n' == c or '\r' == c; })) return;
-            anyText = true;
-            if (std::none_of(tags.begin(), tags.end(), [&](const CtTextTagPtr& pTag) { return pTag->property_name() == tagName; })) allHaveIt = false;
-        });
-        if (anyText and allHaveIt) property_value = "-";
+        if (all_text_has(text_buffer, startOffset, endOffset, tagName)) property_value = "-";
     }
 
     // A character has one value of an attribute

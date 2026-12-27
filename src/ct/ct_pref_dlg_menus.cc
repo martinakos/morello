@@ -26,6 +26,7 @@
 #include "ct_main_win.h"
 #include "ct_menu.h"
 #include "ct_misc_utils.h"
+#include "ct_tool_strip.h"
 #include <QComboBox>
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -112,7 +113,7 @@ protected:
 private:
     // The lists of CherryTree DocModel have commands that are not here
     bool _is_known(const std::string& key) const {
-        return SEPARATOR == key or CtConst::TOOLBAR_SPLIT == key or CtConst::CHAR_STAR == key or str::startswith(key, MOVE_TO_PARENT) or _pCtMenu->find_action(key);
+        return SEPARATOR == key or CtConst::TOOL_STRIP_STYLE == key or str::startswith(key, MOVE_TO_PARENT) or _pCtMenu->find_action(key);
     }
     static bool _has_only_unknown(const QTreeWidgetItem* pSubmenu) {
         if (not pSubmenu->data(0, HAD_UNKNOWN_ROLE).toBool()) return false;
@@ -131,10 +132,9 @@ private:
         CtString text{key};
         const bool isSubmenu = '{' == key.front();
         if (SEPARATOR == key) text = CtConst::TAG_SEPARATOR_ANSI_REPR;
-        else if (CtConst::TOOLBAR_SPLIT == key) text = _("Split Toolbar");
-        else if (CtConst::CHAR_STAR == key) {
-            icon = "ct_open";
-            text = _("Open a Document");
+        else if (CtConst::TOOL_STRIP_STYLE == key) {
+            icon = "ct_fonts";
+            text = _("Style of the Text");
         }
         else if (str::startswith(key, MOVE_TO_PARENT)) {
             icon = "ct_go-jump";
@@ -218,13 +218,12 @@ static std::string choose_entry(QWidget& parent, CtMainWin* pCtMainWin, const Ui
         f_add("ct_go-jump", MOVE_TO_PARENT, _("Move to Parent..."));
     }
     f_add("", SEPARATOR, CtConst::TAG_SEPARATOR_ANSI_REPR);
-    if (forToolbar) f_add("", CtConst::TOOLBAR_SPLIT, _("Split Toolbar"));
+    if (forToolbar and not vec::exists(present, std::string{CtConst::TOOL_STRIP_STYLE})) f_add("ct_fonts", CtConst::TOOL_STRIP_STYLE, _("Style of the Text"));
     for (const CtMenuAction& action : pCtMainWin->get_ct_menu().get_actions()) {
         if (not action.run_action or action.desc.empty()) continue;
         if (forToolbar and action.category.empty()) continue;
-        const std::string key = forToolbar and "ct_open_file" == action.id ? std::string{CtConst::CHAR_STAR} : action.id;
-        if (forToolbar and vec::exists(present, key)) continue; // a button is there once
-        f_add(action.image, key, action.desc);
+        if (forToolbar and vec::exists(present, action.id)) continue; // a button is there once
+        f_add(action.image, action.id, action.desc);
     }
     const auto chosen = CtDialogs::choose_item_dialog(parent, _("Select Element to Add"), items, 0u, false/*as_grid*/, true/*with_filter*/);
     if (not chosen) return "";
@@ -250,10 +249,21 @@ static std::string choose_entry(QWidget& parent, CtMainWin* pCtMainWin, const Ui
 
 void CtPrefDlg::_page_toolbar(QVBoxLayout* pPage)
 {
+    auto pRow = new QHBoxLayout;
+    auto pTabs = new QComboBox;
+    pTabs->setObjectName("toolbar_tabs");
+    for (const CtToolStrip::Tab& tab : CtToolStrip::get_tabs()) pTabs->addItem(tab.name, QString::fromStdString(tab.id));
+    pRow->addWidget(new QLabel{_("Tab:")});
+    pRow->addWidget(pTabs, 1);
+    pPage->addLayout(pRow);
+    const auto f_id = [pTabs]() { return pTabs->currentData().toString().toStdString(); };
+
     auto pEditor = new UiListEditor{_pCtMenu, true/*forToolbar*/};
     pEditor->setObjectName("toolbar_editor");
-    pEditor->set_list(&_pConfig->toolbarUiList);
-    pEditor->onChanged = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_toolbars(); }); };
+    const auto f_load = [this, pEditor, f_id]() { pEditor->set_list(CtToolStrip::get_ui_list(_pConfig, f_id())); };
+    f_load();
+    connect(pTabs, &QComboBox::currentIndexChanged, this, f_load);
+    pEditor->onChanged = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); }); };
     QToolButton* pAdd = _button("ct_add", _("Add"));
     QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
     add_editor(pPage, pEditor, pAdd, _button("ct_remove", _("Remove Selected")), pReset);
@@ -261,10 +271,10 @@ void CtPrefDlg::_page_toolbar(QVBoxLayout* pPage)
         const std::string key = choose_entry(*this, _pCtMainWin, *pEditor, true/*forToolbar*/);
         if (not key.empty()) pEditor->add(key);
     });
-    connect(pReset, &QToolButton::clicked, this, [this, pEditor]() {
+    connect(pReset, &QToolButton::clicked, this, [this, pEditor, f_id, f_load]() {
         if (not CtDialogs::question_dialog(question_reset(), *this)) return;
-        _pConfig->toolbarUiList = CtConst::TOOLBAR_VEC_DEFAULT;
-        pEditor->set_list(&_pConfig->toolbarUiList);
+        *CtToolStrip::get_ui_list(_pConfig, f_id()) = CtToolStrip::get_default_ui_list(f_id());
+        f_load();
         pEditor->onChanged();
     });
 }

@@ -41,7 +41,7 @@ class CtCommand;
 class CtTextView;
 class QTimer;
 
-// What the menus, the toolbars and the shortcuts do
+// What the menus, the tool strip and the shortcuts do
 class CtImporterInterface;
 struct CtImportedNode;
 class CtActions
@@ -126,7 +126,7 @@ public:
     // ---- ct_actions_view.cc
     void toggle_show_hide_tree();
     void toggle_show_hide_menubar();
-    void toggle_show_hide_toolbars();
+    void toggle_show_hide_tool_strip();
     void toggle_show_hide_statusbar();
     void toggle_show_hide_tree_lines();
     void toggle_show_hide_timeline_panel();
@@ -156,6 +156,8 @@ public:
     void apply_tag_italic() { _format_selection("italic", CtConst::TAG_STYLE, CtConst::TAG_PROP_VAL_ITALIC); }
     void apply_tag_underline() { _format_selection("underline", CtConst::TAG_UNDERLINE, CtConst::TAG_PROP_VAL_SINGLE); }
     void apply_tag_strikethrough() { _format_selection("strikethrough", CtConst::TAG_STRIKETHROUGH, CtConst::TAG_PROP_VAL_TRUE); }
+    // The size of a heading, of small text, or empty for normal text
+    void set_text_scale(const CtString& scale);
     void apply_tag_small() { _format_selection("small", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SMALL); }
     void apply_tag_superscript() { _format_selection("superscript", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUP); }
     void apply_tag_subscript() { _format_selection("subscript", CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_SUB); }
@@ -301,6 +303,8 @@ public:
     void find_allmatchesdialog_restore();
     // What the search dialog starts, with the options and the state below
     void find_start();
+    // As the search in several nodes with the options of the last one, for the field of the tool strip
+    void find_text_in_all_nodes(const CtString& text);
     // The next match, or the one before it
     void find_step(bool backwards);
     // Replaces the match that is shown or, when it is already replaced, the next one
@@ -408,6 +412,7 @@ private:
     void _sort(const bool whole_tree, const bool ascending);
 
     void _toolbar_icons_size(const int change);
+    void _show_menubar_or_tool_strip(bool changedIsVisible, bool& rOtherIsVisible);
 
     // The text where the user writes: the page or a cell of a table
     CtTextView& _active_view() const;

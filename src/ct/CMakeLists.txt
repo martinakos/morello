@@ -92,6 +92,7 @@ add_library(morello_shared STATIC
   ct_clipboard.cc
   ct_imports.cc
   ct_menu.cc
+  ct_tool_strip.cc
   ct_menu_actions.cc
   ct_actions.cc
   ct_actions_edit.cc

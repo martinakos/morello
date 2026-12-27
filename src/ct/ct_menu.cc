@@ -29,10 +29,7 @@
 #include <QAction>
 #include <QMenu>
 #include <QMenuBar>
-#include <QToolBar>
-#include <QToolButton>
 #include <algorithm>
-#include <array>
 
 const std::string& CtMenuAction::get_shortcut(const CtConfig* pCtConfig) const
 {
@@ -239,7 +236,7 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
             // without a title it is a submenu that the user made in the preferences
             QMenu* pSubMenu = pTitle ? _new_submenu(pMenu, *pTitle) : new QMenu{escape_mnemonic(item), pMenu};
             if ("RecentDocsSubMenu" == item) {
-                _pRecentDocsMenu = pSubMenu;
+                QObject::connect(pSubMenu, &QMenu::aboutToShow, _pCtMainWin, [this, pSubMenu](){ if (_fRecentDocsMenu) _fRecentDocsMenu(pSubMenu); });
             }
             else {
                 _fill_menu(pSubMenu, *pSubItems);
@@ -281,76 +278,41 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
     return nullptr;
 }
 
-void CtMenu::build_menubar(QMenuBar* pMenuBar)
+void CtMenu::_for_each_top_menu(const std::function<void(const std::string& menuId, const CtMenuAction& title, const std::string& uiList)>& func)
 {
-    pMenuBar->clear();
-    _pRecentDocsMenu = nullptr;
-    qDeleteAll(pMenuBar->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
     const CtConfig& defaults = CtConfig::defaults();
     for_each_ui_item(or_default(_pCtConfig->menubarTopLevelOrder, defaults.menubarTopLevelOrder), [&](const std::string& menuId, const std::string*){
         const std::string* pUiList = get_menubar_ui_list(_pCtConfig, menuId);
         const CtMenuAction* pTitle = find_action(menuId);
-        if (not pUiList or not pTitle) return;
-        QMenu* pMenu = _new_submenu(pMenuBar, *pTitle);
-        _fill_menu(pMenu, or_default(*pUiList, *get_menubar_ui_list(const_cast<CtConfig*>(&defaults), menuId)));
+        if (pUiList and pTitle) func(menuId, *pTitle, or_default(*pUiList, *get_menubar_ui_list(const_cast<CtConfig*>(&defaults), menuId)));
+    });
+}
+
+void CtMenu::build_menubar(QMenuBar* pMenuBar)
+{
+    pMenuBar->clear();
+    qDeleteAll(pMenuBar->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
+    _for_each_top_menu([&](const std::string&, const CtMenuAction& title, const std::string& uiList){
+        QMenu* pMenu = _new_submenu(pMenuBar, title);
+        _fill_menu(pMenu, uiList);
         pMenuBar->addMenu(pMenu);
     });
 }
 
-std::vector<QToolBar*> CtMenu::build_toolbars(QWidget* pParent,
-                                              const FillMenu& f_undo_menu,
-                                              const FillMenu& f_redo_menu,
-                                              const FillMenu& f_recent_docs_menu)
+void CtMenu::fill_file_menu(QMenu* pMenu)
 {
-    static constexpr std::array<int, 6> ICON_SIZES{16, 16, 16, 24, 32, 48}; // pixels for each toolbarIconSize
-    const int iconSize = ICON_SIZES.at(static_cast<size_t>(std::clamp(_pCtConfig->toolbarIconSize, 0, 5)));
-    std::vector<QToolBar*> toolbars;
-    auto f_new_toolbar = [&](){
-        auto pToolBar = new QToolBar{_("Toolbar"), pParent};
-        pToolBar->setObjectName("toolbar_" + QString::number(toolbars.size()));
-        pToolBar->setMovable(false);
-        pToolBar->setFloatable(false);
-        pToolBar->setContextMenuPolicy(Qt::PreventContextMenu);
-        pToolBar->setIconSize(QSize{iconSize, iconSize});
-        toolbars.push_back(pToolBar);
-        return pToolBar;
-    };
-    // a button that has also a list to choose from
-    auto f_add_with_menu = [&](QToolBar* pToolBar, QAction* pAction, const FillMenu& f_fill){
-        auto pButton = new QToolButton{pToolBar};
-        pButton->setDefaultAction(pAction);
-        pButton->setIconSize(pToolBar->iconSize());
-        pButton->setPopupMode(QToolButton::MenuButtonPopup);
-        pButton->setAutoRaise(true);
-        pButton->setFocusPolicy(Qt::NoFocus);
-        auto pMenu = new QMenu{pButton};
-        QObject::connect(pMenu, &QMenu::aboutToShow, pMenu, [pMenu, f_fill](){
-            pMenu->clear();
-            f_fill(pMenu);
-        });
-        pButton->setMenu(pMenu);
-        pToolBar->addWidget(pButton);
-    };
-    QToolBar* pToolBar = f_new_toolbar();
-    const std::string defaultList = CtConst::TOOLBAR_VEC_DEFAULT;
-    for_each_ui_item(or_default(_pCtConfig->toolbarUiList, defaultList), [&](const std::string& item, const std::string*){
-        if (CtConst::TOOLBAR_SPLIT == item) {
-            pToolBar = f_new_toolbar();
-        }
-        else if ("separator" == item) {
-            pToolBar->addSeparator();
-        }
-        else if (CtConst::CHAR_STAR == item) {
-            if (CtMenuAction* pAction = find_action("ct_open_file")) f_add_with_menu(pToolBar, pAction->pAction, f_recent_docs_menu);
-        }
-        else if (CtMenuAction* pAction = find_action(item); pAction and pAction->pAction) {
-            if ("toggle_show_timeline_panel" == item and not _pCtConfig->timelineEnabled) return;
-            if ("act_undo" == item) f_add_with_menu(pToolBar, pAction->pAction, f_undo_menu);
-            else if ("act_redo" == item) f_add_with_menu(pToolBar, pAction->pAction, f_redo_menu);
-            else pToolBar->addAction(pAction->pAction);
-        }
+    pMenu->clear();
+    qDeleteAll(pMenu->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
+    _for_each_top_menu([&](const std::string& menuId, const CtMenuAction&, const std::string& uiList){
+        if ("FileMenu" == menuId) _fill_menu(pMenu, uiList);
     });
-    return toolbars;
+    pMenu->addSeparator();
+    _for_each_top_menu([&](const std::string& menuId, const CtMenuAction& title, const std::string& uiList){
+        if ("FileMenu" == menuId) return;
+        QMenu* pSubMenu = _new_submenu(pMenu, title);
+        _fill_menu(pSubMenu, uiList);
+        pMenu->addMenu(pSubMenu);
+    });
 }
 
 void CtMenu::fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType)
