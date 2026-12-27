@@ -25,18 +25,24 @@
 #include "ct_menu.h"
 #include "ct_node_commands.h"
 #include "ct_pref_dlg.h"
+#include "ct_dialogs.h"
 #include "ct_tool_strip.h"
 #include "ct_protected_area.h"
 #include "tests_gui_common.h"
 #include <QAction>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QLayout>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QDropEvent>
+#include <QMessageBox>
+#include <QMimeData>
+#include <QTimer>
 #include <QRadioButton>
 #include <QTabWidget>
 #include <QToolButton>
@@ -254,6 +260,102 @@ TEST_F(PreferencesGuiTest, RemovedEntriesLeaveTheMenuAndTheToolbar)
     EXPECT_FALSE(_pWin->get_tool_strip().get_button("toggle_show_tree"));
     EXPECT_EQ(std::string::npos, _pConfig->toolStripViewUiList.find("toggle_show_tree,"));
     EXPECT_NE(std::string::npos, _pConfig->toolStripHomeUiList.find("cut_rich"));
+}
+
+// The buttons of each tab of the strip: added, moved, removed and as they were. In all the windows
+TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
+{
+    CtMainWin* const pOther = open_shown(UT::testCtbDocPath);
+    CtPrefDlg dialog{_pWin};
+    auto pEditor = find<QTreeWidget>(dialog, "toolbar_editor");
+    auto pTabs = find<QComboBox>(dialog, "toolbar_tabs");
+    const auto f_click = [&](const char* name) { pEditor->parentWidget()->findChild<QToolButton*>(name)->click(); };
+    // The ids of the buttons of a tab, with | between the groups
+    const auto f_shown = [](CtMainWin* pWin, const std::string& tabId) {
+        std::string ret;
+        for (const CtStripGroup* pGroup : pWin->get_tool_strip().get_page(tabId)->get_groups()) {
+            if (not ret.empty()) ret += "|,";
+            const QLayout* const pLayout = pGroup->findChild<QWidget*>(QString{}, Qt::FindDirectChildrenOnly)->layout();
+            for (int i = 0; i < pLayout->count(); ++i) ret += pLayout->itemAt(i)->widget()->objectName().toStdString() + ",";
+        }
+        return ret;
+    };
+    // without a line icon and in no tab
+    const CtMenuAction* const pCommand = _pWin->get_ct_menu().find_action("tree_node_link");
+    ASSERT_TRUE(pCommand);
+    ASSERT_FALSE(CtIcons::has_line_icon(pCommand->id, pCommand->image));
+    for (int tab = 0; tab < 4; ++tab) {
+        pTabs->setCurrentIndex(tab);
+        const std::string tabId = pTabs->currentData().toString().toStdString();
+        SCOPED_TRACE(tabId);
+        const std::string& uiList = *CtToolStrip::get_ui_list(_pConfig, tabId);
+        const std::string before = f_shown(_pWin, tabId);
+        const std::string first = pEditor->topLevelItem(0)->data(0, Qt::UserRole).toString().toStdString();
+        const std::string second = pEditor->topLevelItem(1)->data(0, Qt::UserRole).toString().toStdString();
+        EXPECT_EQ(0u, before.find(first + "," + ("separator" == second ? "|" : second) + ","));
+
+        // it is added after the selected one
+        pEditor->setCurrentItem(pEditor->topLevelItem(0));
+        bool wasChosen{false};
+        CtDialogs::set_no_gui(false);
+        QTimer::singleShot(50, [&]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            if (not pDialog) return;
+            pDialog->findChild<QLineEdit*>()->setText(QString::fromStdString(pCommand->desc));
+            auto pList = pDialog->findChild<QListWidget*>();
+            wasChosen = pList->currentItem() and pList->currentItem()->text().toStdString() == pCommand->desc;
+            if (wasChosen) pDialog->accept();
+            else pDialog->reject();
+        });
+        f_click("add");
+        CtDialogs::set_no_gui(true);
+        ASSERT_TRUE(wasChosen);
+        const std::string added = first + "," + pCommand->id + before.substr(first.size());
+        EXPECT_EQ(0u, uiList.find(first + "," + pCommand->id + ","));
+        for (CtMainWin* pWin : {_pWin, pOther}) {
+            EXPECT_EQ(added, f_shown(pWin, tabId));
+            const CtStripButton* const pButton = pWin->get_tool_strip().get_button(pCommand->id);
+            ASSERT_TRUE(pButton);
+            // the icon that it has in the menus
+            EXPECT_EQ(CtIcons::icon(pCommand->image).pixmap(20, 20).toImage(), pButton->icon().pixmap(20, 20).toImage());
+            EXPECT_FALSE(pButton->text().isEmpty());
+        }
+
+        // moved to the first place, as when it is dragged there
+        pEditor->insertTopLevelItem(0, pEditor->takeTopLevelItem(1));
+        QMimeData mime;
+        QDropEvent drop{QPointF{-1, -1}, Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier};
+        struct Editor : QTreeWidget { using QTreeWidget::dropEvent; };
+        (pEditor->*(&Editor::dropEvent))(&drop);
+        for (CtMainWin* pWin : {_pWin, pOther}) EXPECT_EQ(pCommand->id + "," + before, f_shown(pWin, tabId));
+
+        pEditor->setCurrentItem(pEditor->topLevelItem(0));
+        f_click("remove");
+        for (CtMainWin* pWin : {_pWin, pOther}) {
+            EXPECT_EQ(before, f_shown(pWin, tabId));
+            EXPECT_FALSE(pWin->get_tool_strip().get_button(pCommand->id));
+        }
+
+        // the first two leave, and all is as it was after the question
+        pEditor->setCurrentItem(pEditor->topLevelItem(0));
+        f_click("remove");
+        EXPECT_FALSE(pOther->get_tool_strip().get_button(first));
+        f_click("reset"); // answered no
+        EXPECT_NE(before, f_shown(_pWin, tabId));
+        CtDialogs::set_no_gui(false);
+        QTimer::singleShot(50, []() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            ASSERT_TRUE(pBox);
+            pBox->button(QMessageBox::Yes)->click();
+        });
+        f_click("reset");
+        CtDialogs::set_no_gui(true);
+        EXPECT_EQ(CtToolStrip::get_default_ui_list(tabId), uiList);
+        for (CtMainWin* pWin : {_pWin, pOther}) EXPECT_EQ(before, f_shown(pWin, tabId));
+    }
+    // the tabs of the table and of the picture are fixed
+    for (const CtToolStrip::Tab& tab : CtToolStrip::get_tabs()) EXPECT_TRUE("table" != tab.id and "picture" != tab.id);
+    close_window(pOther);
 }
 
 TEST_F(PreferencesGuiTest, SubmenusOfTheUserAndEntriesOfOlderVersions)
