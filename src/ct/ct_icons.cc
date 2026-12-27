@@ -25,6 +25,8 @@
 #include "ct_string.h"
 #include <QFile>
 #include <QMimeDatabase>
+#include <QPainter>
+#include <QSvgRenderer>
 #include <map>
 
 static QString s_folder;
@@ -43,6 +45,45 @@ void CtIcons::set_icon_set(const std::string& iconSet)
     if (folder == s_folder) return;
     s_folder = folder;
     s_icons.clear();
+}
+
+static QString line_icon_path(const std::string& command, const std::string& image)
+{
+    for (const std::string& name : {command, image}) {
+        const QString path = ":/icons/Strip/" + QString::fromStdString(name) + ".svg";
+        if (not name.empty() and QFile::exists(path)) return path;
+    }
+    return {};
+}
+
+bool CtIcons::has_line_icon(const std::string& command, const std::string& image)
+{
+    return not line_icon_path(command, image).isEmpty();
+}
+
+QIcon CtIcons::line_icon(const std::string& command, const std::string& image, const QColor& colour, const QColor& checkedColour, const QColor& disabledColour)
+{
+    QIcon icon;
+    QFile file{line_icon_path(command, image)};
+    if (file.fileName().isEmpty() or not file.open(QIODevice::ReadOnly)) return icon;
+    const QByteArray svg = file.readAll();
+    const auto f_add = [&](const QColor& color, const QIcon::Mode mode, const QIcon::State state) {
+        QSvgRenderer renderer{QByteArray{svg}.replace("currentColor", color.name().toLatin1())};
+        // each size that a button may ask for, also on a screen of twice the points
+        for (const int size : {16, 20, 24, 32, 40, 48, 64}) {
+            QPixmap picture{size, size};
+            picture.fill(Qt::transparent);
+            QPainter painter{&picture};
+            renderer.render(&painter);
+            painter.end();
+            icon.addPixmap(picture, mode, state);
+        }
+    };
+    f_add(colour, QIcon::Normal, QIcon::Off);
+    f_add(checkedColour, QIcon::Normal, QIcon::On);
+    f_add(disabledColour, QIcon::Disabled, QIcon::Off);
+    f_add(disabledColour, QIcon::Disabled, QIcon::On);
+    return icon;
 }
 
 bool CtIcons::exists(const std::string& name)

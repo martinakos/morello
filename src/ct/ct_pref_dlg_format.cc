@@ -171,8 +171,8 @@ void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
         pGroup->addLayout(pCustomRow);
     };
     f_colours("tree", _("Tree Explorer"),
-              {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_SEL_BG},
-              {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_SEL_BG},
+              {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG},
+              {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG},
               _pConfig->ttDefFg, _pConfig->ttDefBg, _pConfig->ttSelFg, _pConfig->ttSelBg);
     f_colours("page", _("Page"),
               {CtConst::PAGE_LIGHT_FG, CtConst::PAGE_LIGHT_BG, CtConst::PAGE_LIGHT_SEL_FG, CtConst::PAGE_LIGHT_SEL_BG},

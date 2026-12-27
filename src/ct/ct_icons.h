@@ -24,6 +24,7 @@
 #pragma once
 
 #include "ct_pixbuf.h"
+#include <QColor>
 #include <QIcon>
 #include <QPixmap>
 #include <string>
@@ -33,6 +34,11 @@ namespace CtIcons {
 
 // The set of the menus and the toolbar: "light", "dark" or empty for the first ones of CherryTree
 void set_icon_set(const std::string& iconSet);
+
+// One of the icons in one colour, for the tool strip: the one of the command, or the one that it shares with others.
+// It has no pictures when there is none
+QIcon line_icon(const std::string& command, const std::string& image, const QColor& colour, const QColor& checkedColour, const QColor& disabledColour);
+bool  has_line_icon(const std::string& command, const std::string& image);
 
 bool        exists(const std::string& name);
 QIcon       icon(const std::string& name);

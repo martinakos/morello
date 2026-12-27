@@ -21,6 +21,7 @@
  */
 
 #include "ct_dialogs.h"
+#include "ct_icons.h"
 #include "ct_status_bar.h"
 #include "ct_style.h"
 #include "tests_gui_common.h"
@@ -32,6 +33,81 @@
 #include <QScrollBar>
 #include <QTimer>
 #include <QToolButton>
+#include <cmath>
+
+namespace {
+
+// How well a colour can be read on another one, from 1 to 21, as WCAG counts it
+double contrast(const QColor& a, const QColor& b)
+{
+    const auto f_light = [](const QColor& colour) {
+        const auto f_part = [](const double v) { return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f_part(colour.redF()) + 0.7152 * f_part(colour.greenF()) + 0.0722 * f_part(colour.blueF());
+    };
+    const double la{f_light(a)}, lb{f_light(b)};
+    return (std::max(la, lb) + 0.05) / (std::min(la, lb) + 0.05);
+}
+
+} // namespace
+
+TEST(StyleColours, CanBeRead)
+{
+    for (const bool isDark : {false, true}) {
+        const CtStyleColours& c = CtStyleColours::get(isDark);
+        for (const QColor& background : {c.page, c.side, c.strip, c.tabs, c.selection, c.hover, c.field}) {
+            EXPECT_GE(contrast(c.text, background), 4.5) << isDark << background.name().toStdString();
+            EXPECT_GE(contrast(c.quiet, background), 4.5) << isDark << background.name().toStdString();
+            EXPECT_GE(contrast(c.accent, background), 4.5) << isDark << background.name().toStdString();
+        }
+        EXPECT_GE(contrast(c.onAccent, c.accent), 4.5) << isDark;
+    }
+    const auto f_pair = [](const char* fg, const char* bg) { EXPECT_GE(contrast(QColor{fg}, QColor{bg}), 4.5) << fg << bg; };
+    f_pair(CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG);
+    f_pair(CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG);
+    f_pair(CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG);
+    f_pair(CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG);
+    f_pair(CtConst::PAGE_DARK_FG, CtConst::PAGE_DARK_BG);
+}
+
+TEST(StyleColours, OfThePalette)
+{
+    CtStyle style;
+    for (const bool isDark : {false, true}) {
+        QPalette palette;
+        palette.setColor(QPalette::Window, isDark ? Qt::black : Qt::white);
+        style.polish(palette);
+        const CtStyleColours& c = CtStyleColours::get(isDark);
+        EXPECT_EQ(c.accent, palette.color(QPalette::Highlight));
+        EXPECT_EQ(c.onAccent, palette.color(QPalette::HighlightedText));
+        EXPECT_EQ(&c, &CtStyleColours::get(palette));
+    }
+}
+
+TEST(StyleColours, LineIcons)
+{
+    const QIcon icon = CtIcons::line_icon("cut_rich", "ct_edit_cut", Qt::red, Qt::green, Qt::blue);
+    const auto f_has = [&icon](const QIcon::Mode mode, const QIcon::State state, const QColor& colour) {
+        const QImage image = icon.pixmap(QSize{20, 20}, 1.0, mode, state).toImage();
+        int numPoints{0};
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const QColor point = image.pixelColor(x, y);
+                if (point.alpha() < 200) continue;
+                ++numPoints;
+                // the edges are mixed with nothing, that rounds them
+                if (std::abs(point.red() - colour.red()) + std::abs(point.green() - colour.green()) + std::abs(point.blue() - colour.blue()) > 6) return false;
+            }
+        }
+        return numPoints > 5;
+    };
+    EXPECT_TRUE(f_has(QIcon::Normal, QIcon::Off, Qt::red));
+    EXPECT_TRUE(f_has(QIcon::Normal, QIcon::On, Qt::green));
+    EXPECT_TRUE(f_has(QIcon::Disabled, QIcon::Off, Qt::blue));
+    EXPECT_TRUE(CtIcons::line_icon("quit_app", "ct_quit-app", Qt::red, Qt::red, Qt::red).isNull());
+    EXPECT_TRUE(CtIcons::has_line_icon("tree_browse_tags", ""));
+    EXPECT_FALSE(CtIcons::has_line_icon("", ""));
+    EXPECT_TRUE(CtIcons::exists("morello-tile"));
+}
 
 class StyleGuiTest : public GuiTest
 {

@@ -56,6 +56,15 @@ private:
     int                _timerId{0};
 };
 
+// The colours of the program, for a light desktop and for a dark one
+struct CtStyleColours
+{
+    QColor page, side, strip, tabs, line, text, quiet, accent, onAccent, selection, hover, field, fieldLine;
+
+    static const CtStyleColours& get(bool isDark);
+    static const CtStyleColours& get(const QPalette& palette);
+};
+
 // The look of the GTK programs: how the buttons, the fields, the menus, the scroll bars... are drawn
 class CtStyle : public QProxyStyle
 {
@@ -63,7 +72,7 @@ class CtStyle : public QProxyStyle
 public:
     CtStyle();
 
-    // For all the program, with the font and the accent colour of the desktop
+    // For all the program, with the font of the desktop, light or dark as it
     static void apply(QApplication& app);
 
     using QProxyStyle::polish;
@@ -96,7 +105,6 @@ private:
 
     QHash<const QObject*, CtScrollBarFader*> _faders;
     std::optional<QFont> _font; // the one of the desktop
-    QColor _accent;            // of the desktop, when it has one
     bool   _desktopIsDark{false};
     bool   _roundMenus{false}; // only where the corners of a window can be transparent
     bool   _altIsDown{false};  // the letters to press are underlined

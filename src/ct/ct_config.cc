@@ -23,6 +23,7 @@
 #include "ct_config.h"
 #include "ct_misc_utils.h"
 #include "ct_logging.h"
+#include <array>
 #include <ctime>
 
 namespace {
@@ -348,6 +349,7 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
 {
     if (not keyFile.has_key("colors", "rt_def_bg")) _read_docmodel_colours(keyFile);
     _for_each_preference([&](const char* group, const char* key, auto& member) { read_value(keyFile, group, key, member); });
+    if (not keyFile.has_key("state", "tool_strip_visible")) _replace_old_default_colours();
     for (const std::string& colour : str::split(keyFile.get_string("state", "colours_user").value_or(""), ":")) {
         if (not colour.empty()) coloursUserPalette.move_or_push_back(CtColor{colour});
     }
@@ -358,6 +360,26 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");
     ensure_ui_list_has_group(menubarFormatUiList, "fmt_highlight_code", "fmt_highlight_code,", "fmt_rm,");
     ensure_ui_list_has_group(popupTextUiList, "fmt_highlight_code", "separator,fmt_highlight_code,", "paste_plain,");
+}
+
+// The colours of a file written before the tool strip, when they are still the ones that the program came with
+void CtConfig::_replace_old_default_colours()
+{
+    using Colours = std::array<std::string, 4>; // text, background, selected text and its background
+    const auto f_replace = [](const Colours& old, const Colours& now, std::string& fg, std::string& bg, std::string& selFg, std::string& selBg) {
+        const Colours saved{CtString{fg}.lowercase().raw(), CtString{bg}.lowercase().raw(), CtString{selFg}.lowercase().raw(), CtString{selBg}.lowercase().raw()};
+        if (saved != old) return;
+        fg = now[0];
+        bg = now[1];
+        selFg = now[2];
+        selBg = now[3];
+    };
+    f_replace({"#0b0c0c", "#e0e0e0", "#e0e0e0", "#5294e2"},
+              {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG}, ttDefFg, ttDefBg, ttSelFg, ttSelBg);
+    f_replace({"#ffffff", "#001b33", "#001b33", "#5294e2"},
+              {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG}, ttDefFg, ttDefBg, ttSelFg, ttSelBg);
+    f_replace({"#ffffff", "#001b33", "#ffffff", "#0088ff"},
+              {CtConst::PAGE_DARK_FG, CtConst::PAGE_DARK_BG, CtConst::PAGE_DARK_SEL_FG, CtConst::PAGE_DARK_SEL_BG}, rtDefFg, rtDefBg, rtSelFg, rtSelBg);
 }
 
 // cherrytree-docmodel has style schemes: its two user ones have their colours in config.cfg

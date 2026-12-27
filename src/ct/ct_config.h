@@ -137,8 +137,8 @@ public:
     std::string                                 rtSelBg{CtConst::PAGE_LIGHT_SEL_BG};
     std::string                                 ttDefFg{CtConst::TREE_TEXT_LIGHT_FG};
     std::string                                 ttDefBg{CtConst::TREE_TEXT_LIGHT_BG};
-    std::string                                 ttSelFg{CtConst::TREE_TEXT_LIGHT_BG};
-    std::string                                 ttSelBg{CtConst::TREE_TEXT_SEL_BG};
+    std::string                                 ttSelFg{CtConst::TREE_TEXT_LIGHT_SEL_FG};
+    std::string                                 ttSelBg{CtConst::TREE_TEXT_LIGHT_SEL_BG};
     std::string                                 monospaceFg{CtConst::DEFAULT_MONOSPACE_FG};
     std::string                                 monospaceBg;
     CtScalableTag                               scalableH1{CtConst::SCALABLE_H1_DEFAULT};
@@ -217,6 +217,7 @@ private:
 
     void _read_preferences(const CtKeyFile& keyFile);
     void _read_docmodel_colours(const CtKeyFile& keyFile);
+    void _replace_old_default_colours();
     void _read_state(const CtKeyFile& keyFile);
     void _write_preferences(CtKeyFile& keyFile);
     void _write_state(CtKeyFile& keyFile);

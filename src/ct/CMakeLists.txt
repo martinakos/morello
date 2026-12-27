@@ -38,7 +38,7 @@ if(WIN32)
   target_link_libraries(morello_core PRIVATE bcrypt)
 endif()
 
-file(GLOB CT_ICONS RELATIVE ${CMAKE_SOURCE_DIR}/icons CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/icons/*.svg ${CMAKE_SOURCE_DIR}/icons/Breeze_*/*.svg)
+file(GLOB CT_ICONS RELATIVE ${CMAKE_SOURCE_DIR}/icons CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/icons/*.svg ${CMAKE_SOURCE_DIR}/icons/Breeze_*/*.svg ${CMAKE_SOURCE_DIR}/icons/Strip/*.svg)
 list(TRANSFORM CT_ICONS PREPEND ${CMAKE_SOURCE_DIR}/icons/ OUTPUT_VARIABLE CT_ICON_PATHS)
 
 add_library(morello_shared STATIC

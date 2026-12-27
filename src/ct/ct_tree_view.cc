@@ -23,6 +23,7 @@
 #include "ct_tree_view.h"
 #include "ct_config.h"
 #include "ct_icons.h"
+#include "ct_style.h"
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QDrag>
@@ -115,7 +116,7 @@ void CtTreeView::apply_config()
     f_set(QPalette::Base, _pCtConfig->ttDefBg);
     f_set(QPalette::HighlightedText, _pCtConfig->ttSelFg);
     f_set(QPalette::Highlight, _pCtConfig->ttSelBg);
-    f_set(QPalette::Mid, _pCtConfig->ttDefFg); // the line around
+    colours.setColor(QPalette::Mid, CtStyleColours::get(colours.color(QPalette::Base).lightness() < 128).line); // the line around
     setPalette(colours);
     if (_pTreeStore) {
         const int size = _pTreeStore->get_tree_icon_size();

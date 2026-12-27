@@ -48,7 +48,6 @@
 #if !defined(_WIN32) && !defined(__APPLE__)
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDBusArgument>
 #include <QDBusVariant>
 #endif
 
@@ -255,6 +254,21 @@ void CtScrollBarFader::timerEvent(QTimerEvent* pEvent)
     _fade_to(0.);
 }
 
+// ---- CtStyleColours
+
+const CtStyleColours& CtStyleColours::get(const bool isDark)
+{
+    static const CtStyleColours light{
+        .page = 0xffffffff, .side = 0xfff7f5f6, .strip = 0xfffbfafa, .tabs = 0xffebe8e9, .line = 0xffe4dfe1, .text = 0xff231c1f, .quiet = 0xff695e63,
+        .accent = 0xff8e1537, .onAccent = 0xffffffff, .selection = 0xfff6e1e7, .hover = 0xffece7e9, .field = 0xffffffff, .fieldLine = 0xffcfc7ca};
+    static const CtStyleColours dark{
+        .page = 0xff1f1b1d, .side = 0xff181517, .strip = 0xff1b1719, .tabs = 0xff181517, .line = 0xff352e31, .text = 0xffeee8ea, .quiet = 0xffaba0a5,
+        .accent = 0xfff28ca6, .onAccent = 0xff2a0c16, .selection = 0xff47222e, .hover = 0xff2e282b, .field = 0xff262123, .fieldLine = 0xff4a4145};
+    return isDark ? dark : light;
+}
+
+const CtStyleColours& CtStyleColours::get(const QPalette& palette) { return get(is_dark(palette)); }
+
 // ---- CtStyle
 
 CtStyle::CtStyle()
@@ -278,20 +292,6 @@ void CtStyle::apply(QApplication& app)
             QApplication::setFont(font);
             pStyle->_font = font;
         }
-        const QVariant accent = desktop_setting("org.freedesktop.appearance", "accent-color");
-        if (accent.canConvert<QDBusArgument>()) {
-            const auto argument = accent.value<QDBusArgument>();
-            if ("(ddd)" == argument.currentSignature()) {
-                double r{-1.}, g{-1.}, b{-1.};
-                argument.beginStructure();
-                argument >> r >> g >> b;
-                argument.endStructure();
-                // outside of these limits it means that there is none
-                if (std::min({r, g, b}) >= 0. and std::max({r, g, b}) <= 1.) {
-                    pStyle->_accent = QColor::fromRgbF(static_cast<float>(r), static_cast<float>(g), static_cast<float>(b));
-                }
-            }
-        }
         pStyle->_desktopIsDark = 1u == desktop_setting("org.freedesktop.appearance", "color-scheme").toUInt();
     }
     const QStringList desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':');
@@ -303,33 +303,29 @@ void CtStyle::apply(QApplication& app)
 
 void CtStyle::polish(QPalette& palette)
 {
-    const bool isDark = _desktopIsDark or is_dark(palette);
-    const QColor accent = _accent.isValid() ? _accent : palette.color(QPalette::Active, QPalette::Highlight);
-    const QColor window{isDark ? 0xff2c2c2c : 0xfffafafa};
-    const QColor text{isDark ? 0xfff2f2f2 : 0xff3d3d3d};
-    const QColor base{isDark ? 0xff1e1e1e : 0xffffffff};
+    const CtStyleColours& colours = CtStyleColours::get(_desktopIsDark or is_dark(palette));
+    const QColor window = colours.strip;
+    const QColor text = colours.text;
     const auto f_all = [&palette](const QPalette::ColorRole role, const QColor& color) {
         for (const QPalette::ColorGroup group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) palette.setColor(group, role, color);
     };
     f_all(QPalette::Window, window);
-    f_all(QPalette::Base, base);
-    f_all(QPalette::AlternateBase, mix(base, text, 0.03));
-    f_all(QPalette::Button, isDark ? QColor{0xff3a3a3a} : QColor{0xffffffff});
+    f_all(QPalette::Base, colours.field);
+    f_all(QPalette::AlternateBase, mix(colours.field, text, 0.03));
+    f_all(QPalette::Button, colours.field);
     f_all(QPalette::WindowText, text);
     f_all(QPalette::ButtonText, text);
-    f_all(QPalette::Text, isDark ? QColor{0xffffffff} : QColor{0xff000000});
-    f_all(QPalette::Mid, isDark ? QColor{0xff565656} : QColor{0xffc7c7c7});      // around a control
-    f_all(QPalette::Midlight, isDark ? QColor{0xff454545} : QColor{0xffe1e1e1}); // between parts
-    f_all(QPalette::Dark, isDark ? QColor{0xff181818} : QColor{0xffbdbdbd});
-    f_all(QPalette::Light, isDark ? QColor{0xff484848} : QColor{0xffffffff});
-    f_all(QPalette::Highlight, accent);
-    f_all(QPalette::HighlightedText, Qt::white);
-    f_all(QPalette::Link, accent);
+    f_all(QPalette::Text, text);
+    f_all(QPalette::Mid, colours.fieldLine);  // around a control
+    f_all(QPalette::Midlight, colours.line);  // between parts
+    f_all(QPalette::Dark, mix(colours.fieldLine, text, 0.1));
+    f_all(QPalette::Light, mix(colours.field, text, 0.02));
+    f_all(QPalette::Highlight, colours.accent);
+    f_all(QPalette::HighlightedText, colours.onAccent);
+    f_all(QPalette::Link, colours.accent);
     f_all(QPalette::ToolTipBase, QColor{0xff303030});
     f_all(QPalette::ToolTipText, Qt::white);
-    QColor placeholder = text;
-    placeholder.setAlphaF(0.55f);
-    f_all(QPalette::PlaceholderText, placeholder);
+    f_all(QPalette::PlaceholderText, colours.quiet);
     const QColor disabled = mix(window, text, 0.5);
     for (const QPalette::ColorRole role : {QPalette::WindowText, QPalette::ButtonText, QPalette::Text}) palette.setColor(QPalette::Disabled, role, disabled);
     palette.setColor(QPalette::Disabled, QPalette::Base, window);
@@ -721,16 +717,16 @@ void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* 
             const QColor fill = isOn ? accent_colour(pOption) : button_colour(pOption);
             draw_box(pPainter, box, fill, isOn ? fill : palette.color(QPalette::Dark), isRadio ? INDICATOR_SIZE / 2. : 2.5);
             const QPointF origin = box.topLeft();
-            if (pOption->state & State_NoChange) draw_lines(pPainter, {origin + QPointF{4, 8}, origin + QPointF{12, 8}}, Qt::white, 2.0);
+            if (pOption->state & State_NoChange) draw_lines(pPainter, {origin + QPointF{4, 8}, origin + QPointF{12, 8}}, pOption->palette.color(QPalette::Active, QPalette::HighlightedText), 2.0);
             else if (isOn and isRadio) {
                 pPainter->save();
                 pPainter->setRenderHint(QPainter::Antialiasing);
                 pPainter->setPen(Qt::NoPen);
-                pPainter->setBrush(Qt::white);
+                pPainter->setBrush(pOption->palette.color(QPalette::Active, QPalette::HighlightedText));
                 pPainter->drawEllipse(origin + QPointF{8, 8}, 2.5, 2.5);
                 pPainter->restore();
             }
-            else if (isOn) draw_lines(pPainter, {origin + QPointF{4, 8.2}, origin + QPointF{7, 11}, origin + QPointF{12.2, 5}}, Qt::white, 1.6);
+            else if (isOn) draw_lines(pPainter, {origin + QPointF{4, 8.2}, origin + QPointF{7, 11}, origin + QPointF{12.2, 5}}, pOption->palette.color(QPalette::Active, QPalette::HighlightedText), 1.6);
             return;
         }
         case PE_PanelLineEdit: {

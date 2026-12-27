@@ -110,6 +110,30 @@ TEST_F(ConfigTest, DarkSchemeOfDocmodel)
     EXPECT_EQ(CtConst::PAGE_DARK_FG, config.rtDefFg);
 }
 
+// The colours that Morello came with before the tool strip become the new ones, and the ones of the user stay
+TEST_F(ConfigTest, OldDefaultColours)
+{
+    CtConfig light{write("light.cfg", "[colors]\nrt_def_bg=#ffffff\ntt_def_fg=#0b0c0c\ntt_def_bg=#E0E0E0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#5294e2\n")};
+    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_FG, light.ttDefFg);
+    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_BG, light.ttDefBg);
+    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_SEL_FG, light.ttSelFg);
+    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_SEL_BG, light.ttSelBg);
+    EXPECT_EQ("#ffffff", light.rtDefBg);
+    CtConfig dark{write("dark.cfg", "[colors]\nrt_def_fg=#ffffff\nrt_def_bg=#001b33\nrt_sel_fg=#ffffff\nrt_sel_bg=#0088ff\n"
+                                    "tt_def_fg=#ffffff\ntt_def_bg=#001b33\ntt_sel_fg=#001b33\ntt_sel_bg=#5294e2\n")};
+    EXPECT_EQ(CtConst::TREE_TEXT_DARK_BG, dark.ttDefBg);
+    EXPECT_EQ(CtConst::TREE_TEXT_DARK_SEL_FG, dark.ttSelFg);
+    EXPECT_EQ(CtConst::PAGE_DARK_BG, dark.rtDefBg);
+    CtConfig own{write("own.cfg", "[colors]\nrt_def_fg=#ffffff\nrt_def_bg=#001b34\ntt_def_fg=#0b0c0c\ntt_def_bg=#e0e0e0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#123456\n")};
+    EXPECT_EQ("#001b34", own.rtDefBg);
+    EXPECT_EQ("#e0e0e0", own.ttDefBg);
+    EXPECT_EQ("#0b0c0c", own.ttDefFg);
+    EXPECT_EQ("#123456", own.ttSelBg);
+    // only once: in a file of the new version they have been chosen
+    CtConfig again{write("again.cfg", "[state]\ntool_strip_visible=true\n[colors]\nrt_def_bg=#ffffff\ntt_def_fg=#0b0c0c\ntt_def_bg=#e0e0e0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#5294e2\n")};
+    EXPECT_EQ("#e0e0e0", again.ttDefBg);
+}
+
 TEST_F(ConfigTest, RoundTrip)
 {
     CtConfig config{path("missing.cfg")};
