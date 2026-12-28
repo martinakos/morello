@@ -34,6 +34,8 @@ namespace CtIcons {
 
 // The set of the menus and the toolbar: "light", "dark" or empty for the first ones of CherryTree
 void set_icon_set(const std::string& iconSet);
+// Whether it is the light or the dark one, with icons of one colour
+bool is_set_of_one_colour();
 
 // One of the icons in one colour, for the tool strip: the one of the command, or the one that it shares with others.
 // It has no pictures when there is none

@@ -677,6 +677,51 @@ TEST_F(TreeFindTest, ANodeThatIsNotShownBringsTheWholeTreeBack)
     EXPECT_TRUE(shown(_other));
 }
 
+// The lock of a read only node
+TEST_F(TreeFindTest, TheLockHasTheColourOfTheName)
+{
+    CtTreeIter locked = node(_other);
+    locked.set_node_read_only(true);
+    _pWin->get_tree_store().update_node_aux_icon(locked);
+    const auto f_has = [this](const char* colour) {
+        QApplication::processEvents();
+        const QRect row = _pTree->visualRect(_pWin->get_tree_store().to_index(node(_other)));
+        const int size = _pTree->iconSize().width();
+        // only the second icon, without the name
+        const QImage image = _pTree->viewport()->grab(QRect{row.x() + size + 2, row.y(), size + 2, row.height()}).toImage();
+        const QColor wanted{colour};
+        int num{0};
+        for (int y = 0; y < image.height(); ++y) {
+            for (int x = 0; x < image.width(); ++x) {
+                const QColor got = image.pixelColor(x, y);
+                if (std::abs(got.red() - wanted.red()) + std::abs(got.green() - wanted.green()) + std::abs(got.blue() - wanted.blue()) < 40) ++num;
+            }
+        }
+        return num > 5;
+    };
+    const auto f_colours = [this](const char* text, const char* background, const char* selectedText, const char* selectedBackground) {
+        _pConfig->ttDefFg = text;
+        _pConfig->ttDefBg = background;
+        _pConfig->ttSelFg = selectedText;
+        _pConfig->ttSelBg = selectedBackground;
+        _pTree->apply_config();
+    };
+    for (const char* iconSet : {"light", "dark"}) {
+        CtIcons::set_icon_set(iconSet);
+        f_colours("#2020c0", "#ffffff", "#c02020", "#ffffff");
+        EXPECT_TRUE(f_has("#2020c0")) << iconSet;
+        f_colours("#e0e040", "#222222", "#40e0e0", "#333333");
+        EXPECT_TRUE(f_has("#e0e040")) << iconSet;
+    }
+    _pTree->set_cursor_safe(node(_other));
+    EXPECT_TRUE(f_has("#40e0e0"));
+    EXPECT_FALSE(f_has("#e0e040"));
+    // the first icons have an orange one
+    CtIcons::set_icon_set("cherrytree");
+    EXPECT_FALSE(f_has("#40e0e0"));
+    CtIcons::set_icon_set("light");
+}
+
 TEST_F(TreeFindTest, IsFastInALargeTree)
 {
     CtTreeStore& store = _pWin->get_tree_store();

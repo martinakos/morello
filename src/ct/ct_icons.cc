@@ -56,6 +56,8 @@ static QString line_icon_path(const std::string& command, const std::string& ima
     return {};
 }
 
+bool CtIcons::is_set_of_one_colour() { return not s_folder.isEmpty(); }
+
 bool CtIcons::has_line_icon(const std::string& command, const std::string& image)
 {
     return not line_icon_path(command, image).isEmpty();

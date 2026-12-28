@@ -74,7 +74,11 @@ protected:
         const QSize size = pOption->decorationSize;
         const qreal dpr = pOption->widget ? pOption->widget->devicePixelRatioF() : 1.0;
         const int gap = 2;
-        const QString key = QString{"ct_tree_%1_%2_%3_%4"}.arg(pOption->icon.cacheKey()).arg(auxName).arg(size.width()).arg(dpr);
+        // The lock of one colour has the colour of the name, to be seen on any background
+        const bool isLock = "ct_locked" == auxName and CtIcons::is_set_of_one_colour();
+        const QColor colour = pOption->palette.color(pOption->state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text);
+        const QString aux = isLock ? auxName + colour.name() : QString::number(CtIcons::icon(auxName.toStdString()).cacheKey());
+        const QString key = QString{"ct_tree_%1_%2_%3_%4"}.arg(pOption->icon.cacheKey()).arg(aux).arg(size.width()).arg(dpr);
         QPixmap both;
         if (not QPixmapCache::find(key, &both)) {
             both = QPixmap{QSizeF{(2 * size.width() + gap) * dpr, size.height() * dpr}.toSize()};
@@ -82,7 +86,8 @@ protected:
             both.fill(Qt::transparent);
             QPainter painter{&both};
             pOption->icon.paint(&painter, QRect{QPoint{0, 0}, size});
-            CtIcons::icon(auxName.toStdString()).paint(&painter, QRect{QPoint{size.width() + gap, 0}, size});
+            const QIcon auxIcon = isLock ? CtIcons::line_icon("", "ct_locked", colour, colour, colour) : CtIcons::icon(auxName.toStdString());
+            auxIcon.paint(&painter, QRect{QPoint{size.width() + gap, 0}, size});
             painter.end();
             QPixmapCache::insert(key, both);
         }
