@@ -1378,9 +1378,6 @@ msgstr "Affichage"
 msgid "_Help"
 msgstr "Aide"
 
-msgid "Insert _Date Node"
-msgstr "Insérer un nœud de _date"
-
 # where to place the underscore?
 msgid "Node _Move"
 msgstr "Déplacer le nœud"
@@ -2142,24 +2139,6 @@ msgstr "Coller le nœud et ses sous-nœuds"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Coller le nœud copié et ses sous-nœuds"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Insérer le nœud du jour dans l'arborescence principale"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Insérer un nœud avec une hiérarchie Année/Mois/Jour pour aujourd'hui dans "
-"l'arborescence principale"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Insérer le nœud du jour sous le nœud sélectionné"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Insérer un nœud avec une hiérarchie Année/Mois/Jour pour aujourd'hui sous le "
-"nœud sélectionné"
 
 msgid "C_hange Node Properties..."
 msgstr "C_hanger les Propriétés du nœud..."

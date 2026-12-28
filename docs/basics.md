@@ -37,6 +37,7 @@ Each page is a **node** in the tree on the left. A node can have subnodes. The t
 | Add a node inside the selected one | **Tree > Add Subnode** (`Ctrl+Shift+N`) |
 | Change the name, icon, colour or tags | **Tree > Change Node Properties** (`F2`) |
 | Move the selected node | `Shift+Alt+arrow keys`, or drag it |
+| Sort the nodes | **Sort**, in the **Nodes** tab |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
 
 Long lines in a node wrap when **Wrap Lines** is ticked in its properties. Text on the page can be aligned to the center or the right only when it is ticked. To have it ticked in every new node, tick **Wrap Lines in New Nodes** in **Preferences > Text**.

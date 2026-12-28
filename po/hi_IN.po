@@ -1352,9 +1352,6 @@ msgstr "देखना"
 msgid "_Help"
 msgstr "मदद"
 
-msgid "Insert _Date Node"
-msgstr "_तिथि नोड डालें"
-
 msgid "Node _Move"
 msgstr "नोड _मूव"
 
@@ -2089,20 +2086,6 @@ msgstr "नोड और सबनोड्स _पेस्ट करें"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "कॉपी किए गए नोड और सबनोड्स पेस्ट करें"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "ट्री रूट के नीचे _आज का नोड डालें"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "ट्री रूट के नीचे आज के लिए वर्ष/माह/दिन पदानुक्रम के साथ नोड डालें"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "चयनित नोड के नीचे _आज का नोड डालें"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "चयनित नोड के नीचे आज के लिए वर्ष/माह/दिन पदानुक्रम के साथ नोड डालें"
 
 msgid "C_hange Node Properties..."
 msgstr "नोड _गुण बदलें..."

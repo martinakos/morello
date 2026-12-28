@@ -1361,9 +1361,6 @@ msgstr "Вид"
 msgid "_Help"
 msgstr "Допомога"
 
-msgid "Insert _Date Node"
-msgstr "Вставити гілку з датою"
-
 msgid "Node _Move"
 msgstr "Пересунути гілку"
 
@@ -2098,23 +2095,6 @@ msgstr "Вставити гілку з дочірніми гілками"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Вставити гілка з дочірніми гілками"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Вставити сьогоднішню гілку під дерево"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Вставити гілку з ієрархією Рік/Місяць/День для сьогоднішнього дня під дерево"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Вставити сьогоднішню гілку під виділену гілку"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Вставити гілку з ієрархією Рік/Місяць/День для сьогоднішнього дня під "
-"виділену гілку"
 
 msgid "C_hange Node Properties..."
 msgstr "Змінити параметри гілки..."

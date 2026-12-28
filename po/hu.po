@@ -1360,9 +1360,6 @@ msgstr "_Nézet"
 msgid "_Help"
 msgstr "_Súgó"
 
-msgid "Insert _Date Node"
-msgstr "_Dátum csomópont beszúrása"
-
 msgid "Node _Move"
 msgstr "Csomópont _mozgatása"
 
@@ -2097,24 +2094,6 @@ msgstr "Csomópont és alcsomópontok _beillesztése"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "A kijelölt csomópont beillesztése alcsomópontjaival együtt"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "\"_Mai nap\" csomópont beszúrása a gyökér alá"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Csomópont beszúrása a fa gyökere alá a mai napra a következő hierarchiában: "
-"Év/Hónap/Nap"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "\"_Mai nap\" csomópont beszúrása a kijelölt csomópont alá"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Csomópont beszúrása a kijelölt csomópont alá a mai napra a következő "
-"hierarchiában: Év/Hónap/Nap"
 
 msgid "C_hange Node Properties..."
 msgstr "Csomópont _tulajdonságok módosítása..."

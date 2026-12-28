@@ -1362,9 +1362,6 @@ msgstr "Weerga_ve"
 msgid "_Help"
 msgstr "_Hulp"
 
-msgid "Insert _Date Node"
-msgstr "_Datumknoop invoegen"
-
 msgid "Node _Move"
 msgstr "Knooppunt _verplaatsen"
 
@@ -2101,20 +2098,6 @@ msgstr "_Plak knoop en subknopen"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Gekopieerde knopen en subknopen plakken"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Vandaag knoop invoegen"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "Knoop met hiërarchie Jaar/Maand/Dag voor vandaag toevoegen"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Vandaag knoop invoegen"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "Knoop met hiërarchie Jaar/Maand/Dag voor vandaag toevoegen"
 
 msgid "C_hange Node Properties..."
 msgstr "Knoop eigensc_happen wijzigen..."

@@ -91,7 +91,7 @@ public:
     void node_subnodes_paste();
     void node_subnodes_paste2(const CtTreeIter& other_ct_tree_iter, CtMainWin* pWinToCopyFrom);
     // The node with this name below the parent, that is made when it is not there
-    CtTreeIter node_child_exist_or_create(const CtTreeIter& parentIter, const std::string& nodeName, const bool focusIfExisting = true);
+    CtTreeIter node_child_exist_or_create(const CtTreeIter& parentIter, const std::string& nodeName);
     void node_edit();
     void node_delete();
     // The command that deletes a node and the ones below it, without asking
@@ -101,8 +101,6 @@ public:
     void node_unprotect();
     void node_change_password();
     void tree_lock_protected_areas();
-    void node_date_from_root() { _node_date(false/*from_sel_not_root*/); }
-    void node_date_from_sel() { _node_date(true/*from_sel_not_root*/); }
     void node_up();
     void node_down();
     void node_right();
@@ -420,7 +418,6 @@ private:
     CtTreeIter _node_duplicate(const CtTreeIter& sourceIter, const CtString* pNewName, const bool select_new);
     bool _node_move_protected_check(const CtTreeIter& iter_to_move, const CtTreeIter& father_iter);
     void _node_change_father_to(const CtTreeIter& father_iter);
-    void _node_date(const bool from_sel_not_root);
     void _node_go(const int step);
     void _sort(const bool whole_tree, const bool ascending);
 

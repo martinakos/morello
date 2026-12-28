@@ -132,11 +132,11 @@ CtTreeIter CtActions::_node_add_with_data(const CtTreeIter& curr_iter, CtNodeDat
     return nodeIter;
 }
 
-CtTreeIter CtActions::node_child_exist_or_create(const CtTreeIter& parentIter, const std::string& nodeName, const bool focusIfExisting)
+CtTreeIter CtActions::node_child_exist_or_create(const CtTreeIter& parentIter, const std::string& nodeName)
 {
     for (CtTreeIter childIter = parentIter ? parentIter.first_child() : _pCtMainWin->get_tree_store().get_iter_first(); childIter; ++childIter) {
         if (childIter.get_node_name() == CtString{nodeName}) {
-            if (focusIfExisting) _pCtMainWin->get_tree_view().set_cursor_safe(childIter);
+            _pCtMainWin->get_tree_view().set_cursor_safe(childIter);
             return childIter;
         }
     }
@@ -144,20 +144,6 @@ CtTreeIter CtActions::node_child_exist_or_create(const CtTreeIter& parentIter, c
     nodeData.name = nodeName;
     nodeData.lineWrap = _pCtConfig->newNodeLineWrap;
     return _node_add_with_data(parentIter, nodeData, true/*add_as_child*/);
-}
-
-void CtActions::_node_date(const bool from_sel_not_root)
-{
-    CT_ONE_ACTION_AT_A_TIME();
-    CtTreeIter parentIter;
-    if (from_sel_not_root) {
-        if (not _is_there_selected_node_or_error()) return;
-        parentIter = _pCtMainWin->curr_tree_iter();
-    }
-    const time_t now = std::time(nullptr);
-    const CtTreeIter yearIter = node_child_exist_or_create(parentIter, str::time_format("%Y", now), false/*focusIfExisting*/);
-    const CtTreeIter monthIter = node_child_exist_or_create(yearIter, str::time_format("%B", now), false);
-    (void)node_child_exist_or_create(monthIter, str::time_format("%d %a", now), true);
 }
 
 // ---- Copies of a node with the ones below it, also from another window

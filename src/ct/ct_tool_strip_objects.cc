@@ -382,10 +382,10 @@ CtStripButton* CtToolStrip::_add_command(CtStripGroup* pGroup, const char* comma
     return pButton;
 }
 
-// Entries for commands of the program. In a page that cannot change, only the ones that read can be used
-void CtToolStrip::_fill_command_menu(QMenu* pMenu, const char* commands)
+// Entries for commands of the program. When they are of the page and it cannot change, only the ones that read can be used
+void CtToolStrip::_fill_command_menu(QMenu* pMenu, const char* commands, const bool ofThePage/*= true*/)
 {
-    const bool canChange = not _pCtMainWin->page_is_read_only();
+    const bool canChange = not ofThePage or not _pCtMainWin->page_is_read_only();
     CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
     for (const std::string& commandId : str::split(std::string{commands}, ",")) {
         if ("separator" == commandId) {

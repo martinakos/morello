@@ -1352,9 +1352,6 @@ msgstr "查看(_V)"
 msgid "_Help"
 msgstr "帮助(_H)"
 
-msgid "Insert _Date Node"
-msgstr "插入日期节点(_D)"
-
 msgid "Node _Move"
 msgstr "节点移动(_M)"
 
@@ -2089,20 +2086,6 @@ msgstr "粘贴节点及其子节点(_P)"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "粘贴已复制的节点及其子节点"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "在根节点下插入今日节点(_T)"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "在根节点下插入今日的年/月/日层级节点"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "在选中节点后插入今日节点(_Y)"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "在选中节点后插入今日的年/月/日层级节点"
 
 msgid "C_hange Node Properties..."
 msgstr "修改节点属性(_H)"

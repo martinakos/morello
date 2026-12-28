@@ -60,6 +60,7 @@ public:
     CtRecentDocsFilepaths                       recentDocsFilepaths;
     CtLatestSearches                            latestSearches;
     CtLatestSearches                            latestReplaces;
+    int                                         uiListsVersion{1}; // of the lists of buttons and of menu entries
     bool                                        toolStripVisible{true};
     bool                                        toolStripPageVisible{true}; // else only the tabs
     bool                                        statusbarVisible{true};
@@ -223,6 +224,7 @@ private:
     void _read_preferences(const CtKeyFile& keyFile);
     void _read_docmodel_colours(const CtKeyFile& keyFile);
     void _update_old_settings();
+    void _update_old_ui_lists();
     void _read_state(const CtKeyFile& keyFile);
     void _write_preferences(CtKeyFile& keyFile);
     void _write_state(CtKeyFile& keyFile);

@@ -1362,9 +1362,6 @@ msgstr "Exibir"
 msgid "_Help"
 msgstr "Ajuda"
 
-msgid "Insert _Date Node"
-msgstr "Inserir nó de _data"
-
 msgid "Node _Move"
 msgstr "_Mover nó"
 
@@ -2100,20 +2097,6 @@ msgstr "Colar Nó com os nós filhos"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Cola o Nó selecionado e filhos"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Inserir nó do dia de hoje"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "Insere um novo nó com hierarquia Ano/Mês/Dia para hoje"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Inserir nó do dia de hoje"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "Insere um novo nó com hierarquia Ano/Mês/Dia para hoje"
 
 msgid "C_hange Node Properties..."
 msgstr "Alterar as propriedades do nó..."

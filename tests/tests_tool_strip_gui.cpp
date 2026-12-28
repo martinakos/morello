@@ -43,6 +43,7 @@
 #include <QToolTip>
 #include <cmath>
 #include <limits>
+#include <map>
 #include <set>
 
 class ToolStripTest : public GuiTest
@@ -124,7 +125,8 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
             EXPECT_FALSE(pButton->text().isEmpty()) << id;
             EXPECT_LE(pButton->text().size(), 14) << id;
             EXPECT_FALSE(pButton->icon().isNull()) << id;
-            EXPECT_EQ(pAction->pAction->toolTip(), pButton->toolTip()) << id;
+            // the one with a menu has the name of the menu
+            if (CtConst::TOOL_STRIP_SORT != id) { EXPECT_EQ(pAction->pAction->toolTip(), pButton->toolTip()) << id; }
             EXPECT_EQ(Qt::NoFocus, pButton->focusPolicy()) << id;
         }
         EXPECT_EQ(numGroups, pPage->get_groups().size()) << tab.id;
@@ -170,8 +172,13 @@ TEST_F(ToolStripTest, EveryCommandCanBeReached)
         commands_of(&menu, reached);
     }
     for (const CtMenuAction& action : _pWin->get_ct_menu().get_actions()) {
-        // this is the field above the tree
-        if ("select_node" == action.id) continue;
+        // these are the field and the buttons above the tree
+        if ("select_node" == action.id or str::startswith(action.id, "nodes_all_")) continue;
+        // a node is dragged, and these have a shortcut
+        if ("tree_node_left" == action.id or "tree_node_right" == action.id or "tree_node_new_father" == action.id) {
+            EXPECT_FALSE(action.pAction->shortcut().isEmpty()) << action.id;
+            continue;
+        }
         // these are the Align buttons of the Table tab
         if (str::startswith(action.id, "table_cell_align_")) continue;
         if (action.pAction and not strip().get_button(action.id)) { EXPECT_TRUE(reached.count(action.id)) << action.id; }
@@ -675,6 +682,42 @@ TEST_F(TreeFindTest, ANodeThatIsNotShownBringsTheWholeTreeBack)
     EXPECT_EQ(2u, _pTree->num_matches());
     press(Qt::Key_Escape);
     EXPECT_TRUE(shown(_other));
+}
+
+TEST_F(TreeFindTest, SortHasAMenu)
+{
+    strip().set_current_tab("nodes");
+    CtStripButton* const pSort = strip().get_button("tree_sibl_sort_asc");
+    ASSERT_TRUE(pSort and pSort->menu());
+    EXPECT_EQ(QToolButton::InstantPopup, pSort->popupMode());
+    const auto f_choose = [this, pSort](const char* id) {
+        Q_EMIT pSort->menu()->aboutToShow();
+        auto pEntry = pSort->menu()->findChild<QAction*>(id);
+        ASSERT_TRUE(pEntry and pEntry->isEnabled()) << id;
+        pEntry->trigger();
+        QApplication::processEvents();
+    };
+    std::map<std::string, CtTreeIter> byName;
+    (void)_pWin->get_tree_store().foreach([&byName](CtTreeIter& treeIter) {
+        byName[treeIter.get_node_name().raw()] = treeIter;
+        return false;
+    });
+    const auto f_before = [&byName](const char* first, const char* second) { return byName.at(first).get_position() < byName.at(second).get_position(); };
+    ASSERT_TRUE(f_before("c", "sh") and f_before("d", "e") and byName.at("c").parent() == byName.at("b"));
+    // also when the page of the node is read only
+    _pTree->set_cursor_safe(byName.at("c"));
+    _pWin->curr_tree_iter().set_node_read_only(true);
+    f_choose("tree_sibl_sort_desc");
+    EXPECT_TRUE(f_before("sh", "py") and f_before("py", "c"));
+    EXPECT_TRUE(f_before("d", "e")); // the other ones have not changed
+    f_choose("tree_sibl_sort_asc");
+    EXPECT_TRUE(f_before("c", "py") and f_before("py", "sh"));
+    f_choose("tree_all_sort_desc");
+    EXPECT_TRUE(f_before("sh", "c") and f_before("e", "d"));
+    f_choose("tree_all_sort_asc");
+    EXPECT_TRUE(f_before("c", "sh") and f_before("d", "e"));
+    Q_EMIT pSort->menu()->aboutToShow();
+    EXPECT_EQ(5, pSort->menu()->actions().size()); // four and a line
 }
 
 // The lock of a read only node

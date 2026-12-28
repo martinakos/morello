@@ -1359,9 +1359,6 @@ msgstr "_Görünüm"
 msgid "_Help"
 msgstr "_Yardım"
 
-msgid "Insert _Date Node"
-msgstr "_Tarih Notu Ekle"
-
 msgid "Node _Move"
 msgstr "Notu _Taşı"
 
@@ -2096,20 +2093,6 @@ msgstr "Notu ve Alt Notları Yapıştır"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Kopyalanmış Notu ve Alt Notları Yapıştır"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Günün Notunu En Üst Not Altına Ekle"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "Yıl/Ay/Gün Hiyerarşisiyle Bugün İçin En Üst Not Altına Yeni Not Ekle"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Günün Notunu Seçili Notun Altına Ekle"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "Yıl/Ay/Gün Hiyerarşisiyle Bugün İçin Seçili Not Altına Yeni Not Ekle"
 
 msgid "C_hange Node Properties..."
 msgstr "Not Özelliklerini Değiştir..."

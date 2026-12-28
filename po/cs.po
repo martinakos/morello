@@ -1362,9 +1362,6 @@ msgstr "_Pohled"
 msgid "_Help"
 msgstr "Nápověd_a"
 
-msgid "Insert _Date Node"
-msgstr "Vložit uzel s _datem"
-
 msgid "Node _Move"
 msgstr "Po_sunutí uzlu"
 
@@ -2104,20 +2101,6 @@ msgstr "_Vložit uzel a podřízené uzly"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Vložit zkopírovaný uzel a podřízené uzly"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Vložit uzel s _dnešním datem pod kořenem stromu"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "Vložit uzel s uspořádáním rok/měsíc/den pro dnešek pod kořenem stromu"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Vložit uzel s _dnešním datem pod vybraným uzlem"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "Vložit uzel s uspořádáním rok/měsíc/den pro dnešek pod vybraným uzlem"
 
 msgid "C_hange Node Properties..."
 msgstr "_Změnit vlastnosti uzlu..."

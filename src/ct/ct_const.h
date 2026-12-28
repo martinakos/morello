@@ -228,8 +228,9 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
 
 // The buttons of the tabs of the tool strip. A separator starts another group
 const inline static char* TOOL_STRIP_STYLE {"strip_style"}; // the list with the headings
+const inline static char* TOOL_STRIP_SORT {"tree_sibl_sort_asc"}; // with a menu of all the ways to sort the nodes
 const inline static char* TOOL_STRIP_HOME_DEFAULT {
-    "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+    "paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
     "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
     "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
     "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"
@@ -240,9 +241,9 @@ const inline static char* TOOL_STRIP_INSERT_DEFAULT {
     "insert_timestamp,insert_horiz_line"
 };
 const inline static char* TOOL_STRIP_NODES_DEFAULT {
-    "tree_add_node,tree_add_subnode,tree_dup_node,separator,"
-    "tree_node_prop,tree_node_protect,tree_browse_tags,tree_node_del,separator,tree_node_up,tree_node_down,"
-    "tree_sibl_sort_asc,separator,nodes_all_expand,nodes_all_collapse"
+    "tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,"
+    "tree_node_up,tree_node_down,tree_sibl_sort_asc,separator,"
+    "tree_node_prop,tree_node_protect,tree_browse_tags"
 };
 const inline static char* TOOL_STRIP_VIEW_DEFAULT {
     "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
@@ -289,8 +290,8 @@ const inline static char* MENUBAR_TOOLS_DEFAULT {
 };
 const inline static char* MENUBAR_TREE_DEFAULT {
     "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
-    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,tree_node_date_root,"
-    "tree_node_date_sel,separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,separator,"
+    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
+    "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,separator,"
     "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
     "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
     "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
@@ -311,12 +312,11 @@ const inline static char* MENUBAR_HELP_DEFAULT {
     "ct_check_newer,separator,ct_homepage,ct_github,ct_issues,ct_help,separator,ct_about"
 };
 const inline static char* POPUP_NODE_DEFAULT {
-    "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
-    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,tree_node_date_root,"
-    "tree_node_date_sel,separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,separator,"
+    "tree_add_node,tree_add_subnode,tree_dup_node,"
+    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
+    "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,separator,"
     "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-    "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
-    "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
+    "tree_lock_protected,},separator,"
     "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
     "tree_all_sort_desc,},separator,tree_node_del"
 };

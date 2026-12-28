@@ -1362,9 +1362,6 @@ msgstr "Изглед"
 msgid "_Help"
 msgstr "Помощ"
 
-msgid "Insert _Date Node"
-msgstr "Вмъкване на клон с _дата"
-
 msgid "Node _Move"
 msgstr "Преместване на клон"
 
@@ -2099,21 +2096,6 @@ msgstr "Постави клона, заедно с дъщерните клони
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Постави копирания клон с дъщерните клони"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Вмъкване на  днешния клон под корена"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "Вмъкване на клон с йерархия година / месец / ден за днес под корена"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Вмъкване на  днешния клон под избрания клон"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Вмъкване на клон с йерархия година / месец / ден за днес под избрания клон"
 
 msgid "C_hange Node Properties..."
 msgstr "Промяна на свойствата на клон..."

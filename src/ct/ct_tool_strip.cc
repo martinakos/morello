@@ -539,27 +539,33 @@ void CtToolStrip::_run(const std::string& commandId, QWidget* pButton)
 
 CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool withLabel/*= true*/)
 {
-    const CtMenuAction* const pCommand = _pCtMainWin->get_ct_menu().find_action(commandId);
+    CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
+    const CtMenuAction* const pCommand = ctMenu.find_action(commandId);
     if (not pCommand or not pCommand->pAction) return nullptr;
     QAction* const pAction = pCommand->pAction;
-    auto pButton = new CtStripButton{_icon(commandId, pCommand->image), get_label(commandId, pCommand->name), withLabel ? _pCtConfig->toolStripIconSize : TOP_ICON_SIZE};
+    const bool isSort = CtConst::TOOL_STRIP_SORT == commandId;
+    auto pButton = new CtStripButton{isSort ? _icon("", "strip_sort") : _icon(commandId, pCommand->image), get_label(commandId, pCommand->name), withLabel ? _pCtConfig->toolStripIconSize : TOP_ICON_SIZE};
     pButton->setObjectName(QString::fromStdString(commandId));
     if (not withLabel) {
         pButton->set_label_visible(false);
         pButton->setFixedHeight(TOP_BUTTON_HEIGHT);
     }
-    const auto f_update = [pButton, pAction]() {
+    const QString menuName = isSort ? CtMenu::mnemonic_remove(ctMenu.find_action("TreeSortSubMenu")->name) : QString{};
+    const auto f_update = [pButton, pAction, menuName]() {
         pButton->set_command_enabled(pAction->isEnabled());
-        pButton->set_command_tool_tip(pAction->toolTip());
+        pButton->set_command_tool_tip(menuName.isEmpty() ? pAction->toolTip() : menuName);
         if (pAction->isCheckable()) pButton->set_on(pAction->isChecked());
     };
     f_update();
     connect(pAction, &QAction::changed, pButton, f_update);
-    connect(pButton, &QToolButton::clicked, this, [this, pButton, commandId]() { _run(commandId, pButton); });
+    if (not isSort) connect(pButton, &QToolButton::clicked, this, [this, pButton, commandId]() { _run(commandId, pButton); });
     pButton->setAutoRepeat("zoom_in" == commandId or "zoom_out" == commandId); // while it is held down
     if ("act_undo" == commandId) _new_menu_button(pButton, _fUndoMenu, true/*split*/);
     else if ("act_redo" == commandId) _new_menu_button(pButton, _fRedoMenu, true/*split*/);
     else if ("ct_open_file" == commandId) _new_menu_button(pButton, _fRecentDocsMenu, true/*split*/);
+    else if (isSort) _new_menu_button(pButton, [this](QMenu* pMenu) {
+        _fill_command_menu(pMenu, "tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc", false/*ofThePage*/);
+    }, false/*split*/);
     _buttons[commandId].push_back(pButton);
     return pButton;
 }

@@ -1371,9 +1371,6 @@ msgstr "Προβολή"
 msgid "_Help"
 msgstr "Βοήθεια"
 
-msgid "Insert _Date Node"
-msgstr "Εισαγωγή κόμβου _ημερομηνίας"
-
 msgid "Node _Move"
 msgstr "Μετακίνηση κόμβου"
 
@@ -2115,24 +2112,6 @@ msgstr "Επικόλληση κόμβου και υποκόμβων"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Επικόλληση του κόμβου και υποκόμβων που αντιγράφηκαν"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Εισαγωγή σημερινού κόμβου κάτω από το αρχικό δέντρο"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Εισαγωγή ενός ιεραρχημένου κόμβου κατά Έτος/Μήνας/Ημέρα για σήμερα κάτω από "
-"το αρχικό δέντρο"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Εισαγωγή ημερησίου κόμβου κάτω από επιλεγμένο κόμβο"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Εισαγωγή ενός ιεραρχημένου κόμβου κατά Έτος/Μήνας/Ημέρα για σήμερα κάτω από "
-"επιλεγμένο κόμβο"
 
 msgid "C_hange Node Properties..."
 msgstr "Αλλαγή ιδιοτήτων κόμβου..."

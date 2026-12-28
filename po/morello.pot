@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:49+0100\n"
+"POT-Creation-Date: 2026-12-28 01:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1353,9 +1353,6 @@ msgstr ""
 msgid "_Help"
 msgstr ""
 
-msgid "Insert _Date Node"
-msgstr ""
-
 msgid "Node _Move"
 msgstr ""
 
@@ -2089,20 +2086,6 @@ msgid "_Paste Node and Subnodes"
 msgstr ""
 
 msgid "Paste the Copied Node and Subnodes"
-msgstr ""
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr ""
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr ""
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
 msgstr ""
 
 msgid "C_hange Node Properties..."

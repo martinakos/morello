@@ -1356,9 +1356,6 @@ msgstr "காட்சி (_V)"
 msgid "_Help"
 msgstr "உதவி (_H)"
 
-msgid "Insert _Date Node"
-msgstr "_தேதி முனையைச் செருகவும்"
-
 msgid "Node _Move"
 msgstr "முனை நகர்த்து"
 
@@ -2093,24 +2090,6 @@ msgstr "முனை மற்றும் துணை முனைகளை �
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "நகலெடுக்கப்பட்ட முனை மற்றும் துணை முனைகளை ஒட்டவும்"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "மரத்தின் வேரின் கீழ் _இன்றைய முனையைச் செருகவும்"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"மரத்தின் வேரின் கீழ் இன்றைய தேதிக்கான படிநிலை ஆண்டு/மாதம்/நாள் கொண்ட ஒரு முனையைச் "
-"செருகவும்"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் கீழ் Toda_y இன் முனையைச் செருகவும்"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"தேர்ந்தெடுக்கப்பட்ட முனையின் கீழ் இன்றைய தேதிக்கான படிநிலை ஆண்டு/மாதம்/நாள் கொண்ட ஒரு "
-"முனையைச் செருகவும்"
 
 msgid "C_hange Node Properties..."
 msgstr "C_hange முனை பண்புகள்..."

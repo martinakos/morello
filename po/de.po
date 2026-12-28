@@ -1372,9 +1372,6 @@ msgstr "_Ansicht"
 msgid "_Help"
 msgstr "_Hilfe"
 
-msgid "Insert _Date Node"
-msgstr "_Datumsknoten einfügen"
-
 msgid "Node _Move"
 msgstr "Knoten _verschieben"
 
@@ -2110,24 +2107,6 @@ msgstr "Knoten und Unterknoten einfü_gen"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Kopierte Knoten und Unterknoten einfügen"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Knoten mit heutigem Datum ein_fügen"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Knoten mit der Hierarchie Jahr/Monat/Tag für heute am Anfang der "
-"Baumstruktur einfügen"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Knoten mit heutigem Datum unter dem markierten Knoten einf_ügen"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Knoten mit der Hierarchie Jahr/Monat/Tag für heute unter dem markierten "
-"Knoten einfügen"
 
 msgid "C_hange Node Properties..."
 msgstr "Knoten_eigenschaften ändern..."

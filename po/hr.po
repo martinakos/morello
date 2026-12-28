@@ -1360,9 +1360,6 @@ msgstr "_Pregled"
 msgid "_Help"
 msgstr "_Pomoć"
 
-msgid "Insert _Date Node"
-msgstr "Umetnite čvor s _datumom"
-
 msgid "Node _Move"
 msgstr "Pomakni _čvor"
 
@@ -2097,22 +2094,6 @@ msgstr "_Zalijepi čvor i podčvorove"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Zalijepi kopirani čvor i podčvorove"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Umetnite _današnji čvor u korijen stabla"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Umetnite čvor s hijerarhijom Godina/Mjesec/Dan za danas u korijen stabla"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Umetnite današnj_i čvor u odabrani čvor"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Umetnite čvor s hijerarhijom Godina/Mjesec/Dan za danas u odabrani čvor"
 
 msgid "C_hange Node Properties..."
 msgstr "P_romijeni svojstva čvora..."

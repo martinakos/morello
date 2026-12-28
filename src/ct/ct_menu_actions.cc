@@ -38,7 +38,6 @@ void CtMenu::_init_actions(CtActions* pActions)
     _add(CtMenuAction{"", "HelpMenu", "", _("_Help"), "", "", nullptr});
 
     // stubs for sumenu bar
-    _add(CtMenuAction{"", "TreeDateSubMenu", "ct_calendar", _("Insert _Date Node"), "", "", nullptr});
     _add(CtMenuAction{"", "TreeMoveSubMenu", "ct_go-jump", _("Node _Move"), "", "", nullptr});
     _add(CtMenuAction{"", "TreeProtectSubMenu", "ct_shield", _("Password _Protection"), "", "", nullptr});
     _add(CtMenuAction{"", "TreeSortSubMenu", "ct_sort-asc", _("Nod_es Sort"), "", "", nullptr});
@@ -308,10 +307,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Copy the Selected Node and the Subnodes"), [pActions](){ pActions->node_subnodes_copy(); }});
         _add(CtMenuAction{tree_cat, "tree_paste_node_subnodes", "ct_edit_paste", _("_Paste Node and Subnodes"), "",
             _("Paste the Copied Node and Subnodes"), [pActions](){ pActions->node_subnodes_paste(); }});
-        _add(CtMenuAction{tree_cat, "tree_node_date_root", "ct_calendar", _("Insert _Today's Node Under Tree Root"), "F8",
-            _("Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"), [pActions](){ pActions->node_date_from_root(); }});
-        _add(CtMenuAction{tree_cat, "tree_node_date_sel", "ct_calendar", _("Insert Toda_y's Node Under Selected Node"), "<control>F8",
-            _("Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"), [pActions](){ pActions->node_date_from_sel(); }});
         _add(CtMenuAction{tree_cat, "tree_node_prop", "ct_cherry_edit", _("C_hange Node Properties..."), "F2",
             _("Edit the Properties of the Selected Node"), [pActions](){ pActions->node_edit(); }});
         _add(CtMenuAction{tree_cat, "tree_node_toggle_ro", "ct_locked", _("Toggle _Read Only"), "<shift><alt>r",

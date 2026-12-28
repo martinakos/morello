@@ -1353,9 +1353,6 @@ msgstr "_رؤية"
 msgid "_Help"
 msgstr "_مساعدة"
 
-msgid "Insert _Date Node"
-msgstr "إدراج فرع ال_تاريخ"
-
 msgid "Node _Move"
 msgstr "_نقل الفرع"
 
@@ -2090,20 +2087,6 @@ msgstr "لصق الفرع واغصانه"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "لصق العقدة المنسوخة والعقد الفرعية"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "إدراج فرع _اليوم تحت جذر الشجرة"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "إدراج فرع بالتسلسل الهرمي سنة/شهر/يوم لليوم تحت جذر الشجرة"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "إدراج عقدة اليوم تحت الفرع المختار"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "إدراج فرع بالتسلسل الهرمي سنة/شهر/يوم لليوم تحت الفرع المختار"
 
 msgid "C_hange Node Properties..."
 msgstr "تغيير _خصائص الفرع..."

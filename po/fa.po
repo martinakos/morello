@@ -1355,9 +1355,6 @@ msgstr "نما"
 msgid "_Help"
 msgstr "کمک"
 
-msgid "Insert _Date Node"
-msgstr "درج گره _تاریخ"
-
 msgid "Node _Move"
 msgstr "جابجایی گره"
 
@@ -2092,20 +2089,6 @@ msgstr "جایگذاری گره و زیرگره ها"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "جایگذاری گره و زیر گره های کپی شده"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "درج گره امروز در زیر ریشه درخت"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "درج گره سلسله مراتبی سال/ماه/روز برای امروز در زیر ریشه درخت"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "درج گره امروز در زیر گره انتخاب شده"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "درج گره سلسله مراتبی سال/ماه/روز برای امروز در زیر گره انتخاب شده"
 
 msgid "C_hange Node Properties..."
 msgstr "تغییر مشخصات گره..."

@@ -1362,9 +1362,6 @@ msgstr "_Visualizza"
 msgid "_Help"
 msgstr "Ai_uto"
 
-msgid "Insert _Date Node"
-msgstr "Inserisci un nodo _data"
-
 msgid "Node _Move"
 msgstr "_Sposta nodo"
 
@@ -2100,24 +2097,6 @@ msgstr "Inco_lla nodo e sottonodi"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Incolla il nodo copiato e i sottonodi"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "Inserisci il no_do di oggi sotto la radice dell'albero"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr ""
-"Inserisci un nodo con gerarchia anno/mese/giorno per oggi sotto la radice "
-"dell'albero"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "Inserisci il no_do di oggi sotto il nodo selezionato"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr ""
-"Inserisci un nodo con gerarchia anno/mese/giorno per oggi sotto il nodo "
-"selezionato"
 
 msgid "C_hange Node Properties..."
 msgstr "Cambia _proprietà nodo..."

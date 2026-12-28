@@ -40,6 +40,9 @@ namespace {
 const std::string SEPARATOR{"separator"};
 const std::string MOVE_TO_PARENT{"move_to_parent:"};
 
+// This button of the strip has a menu
+CtString sort_button_name(CtMenu* pCtMenu) { return CtMenu::mnemonic_remove(pCtMenu->find_action("TreeSortSubMenu")->name); }
+
 // The entries of a menu, or of the toolbar, in the order they have. The user drags them, also into
 // the submenus
 class UiListEditor : public QTreeWidget
@@ -47,6 +50,7 @@ class UiListEditor : public QTreeWidget
 public:
     UiListEditor(CtMenu* pCtMenu, const bool forToolbar)
      : _pCtMenu{pCtMenu}
+     , _forToolbar{forToolbar}
     {
         setHeaderHidden(true);
         setIconSize(QSize{20, 20});
@@ -142,7 +146,8 @@ private:
         }
         else if (const CtMenuAction* pAction = _pCtMenu->find_action(isSubmenu ? key.substr(1) : key)) {
             icon = pAction->image;
-            text = pAction->desc.empty() ? CtMenu::mnemonic_remove(pAction->name) : CtString{pAction->desc};
+            if (_forToolbar and CtConst::TOOL_STRIP_SORT == key) text = sort_button_name(_pCtMenu);
+            else text = pAction->desc.empty() ? CtMenu::mnemonic_remove(pAction->name) : CtString{pAction->desc};
         }
         else if (isSubmenu) text = key.substr(1);
         pItem->setText(0, text);
@@ -168,6 +173,7 @@ private:
     }
 
     CtMenu* const _pCtMenu;
+    const bool    _forToolbar;
     std::string*  _pUiList{nullptr};
 };
 
@@ -223,7 +229,7 @@ static std::string choose_entry(QWidget& parent, CtMainWin* pCtMainWin, const Ui
         if (not action.run_action or action.desc.empty()) continue;
         if (forToolbar and action.category.empty()) continue;
         if (forToolbar and vec::exists(present, action.id)) continue; // a button is there once
-        f_add(action.image, action.id, action.desc);
+        f_add(action.image, action.id, forToolbar and CtConst::TOOL_STRIP_SORT == action.id ? sort_button_name(&pCtMainWin->get_ct_menu()) : CtString{action.desc});
     }
     const auto chosen = CtDialogs::choose_item_dialog(parent, _("Select Element to Add"), items, 0u, false/*as_grid*/, true/*with_filter*/);
     if (not chosen) return "";

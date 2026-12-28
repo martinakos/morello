@@ -230,7 +230,7 @@ private:
     CtStripButton* _new_object_button(const char* id, const char* icon, const CtString& label, const CtString& toolTip, const std::function<void()>& fClick);
     CtStripButton* _new_object_menu_button(const char* id, const char* icon, const CtString& label, const FillMenu& fFill);
     CtStripButton* _add_command(CtStripGroup* pGroup, const char* commandId);
-    void           _fill_command_menu(QMenu* pMenu, const char* commands);
+    void           _fill_command_menu(QMenu* pMenu, const char* commands, bool ofThePage = true);
     QSpinBox*      _new_number(const char* id, int min, int max, const CtString& toolTip, const std::function<void(int)>& fChanged);
     void           _act_on_object(QWidget* pButton, const std::function<void()>& fAct);
     void           _save_later(const QWidget* pField, const std::function<void()>& fSave);

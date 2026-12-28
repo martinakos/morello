@@ -1355,9 +1355,6 @@ msgstr "보기(_V)"
 msgid "_Help"
 msgstr "도움말(_H)"
 
-msgid "Insert _Date Node"
-msgstr "날짜 노트 삽입(_D)"
-
 msgid "Node _Move"
 msgstr "노트 이동(_M)"
 
@@ -2092,20 +2089,6 @@ msgstr "노트와 하위 노트 붙어넣기(_P)"
 
 msgid "Paste the Copied Node and Subnodes"
 msgstr "복사된 노트와 하위 노트를 붙어넣기"
-
-msgid "Insert _Today's Node Under Tree Root"
-msgstr "오늘의 노트를 삽입(_T)"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Tree Root"
-msgstr "오늘 날짜의 년/월/일 계층 구조를 가진 노트를 Tree최상단에 삽입"
-
-msgid "Insert Toda_y's Node Under Selected Node"
-msgstr "선택한 노트 아래에 오늘의 노트 삽입(_Y)"
-
-msgid ""
-"Insert a Node with Hierarchy Year/Month/Day for Today Under the Selected Node"
-msgstr "오늘 날짜의 년/월/일 계층 구조를 가진 노트를 선택한 노트 아래로 삽입"
 
 msgid "C_hange Node Properties..."
 msgstr "노트 속성 변경...(_H)"

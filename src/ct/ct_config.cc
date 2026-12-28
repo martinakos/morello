@@ -78,6 +78,7 @@ template<class Visitor> void CtConfig::_for_each_state(Visitor&& visit)
 template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
 {
     const char* g = "state";
+    visit(g, "ui_lists_version", uiListsVersion);
     visit(g, "tool_strip_visible", toolStripVisible);
     visit(g, "tool_strip_page_visible", toolStripPageVisible);
     visit(g, "statusbar_visible", statusbarVisible);
@@ -362,30 +363,37 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
     for (const std::string& action : keyFile.get_keys("keyboard")) {
         customKbShortcuts[action] = keyFile.get_value("keyboard", action).value_or("");
     }
-    // Go Back and Go Forward are beside the File button, and were in Nodes or in Home before. The lists that
-    // the user has changed stay as they are
-    const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
-    if (goBackForward + CtConst::TOOL_STRIP_HOME_DEFAULT == toolStripHomeUiList) toolStripHomeUiList = CtConst::TOOL_STRIP_HOME_DEFAULT;
-    const std::string expandCollapse{"nodes_all_expand,nodes_all_collapse"};
-    const std::string nodesBefore = str::replace(std::string{CtConst::TOOL_STRIP_NODES_DEFAULT}, ",separator," + expandCollapse, "");
-    if (goBackForward + nodesBefore == toolStripNodesUiList) toolStripNodesUiList = CtConst::TOOL_STRIP_NODES_DEFAULT;
-    // View had Expand All and Collapse All, and at first no zoom buttons. When they leave View they go to the end
-    // of Nodes, also of a list that the user has changed
-    for (const char* zoom : {"", "zoom_in,zoom_out,separator,", "zoom_in,zoom_out,zoom_reset,separator,"}) {
-        const std::string viewBefore = "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator," +
-                                       expandCollapse + ",separator," + zoom + "toggle_fullscreen";
-        if (viewBefore != toolStripViewUiList) continue;
-        toolStripViewUiList = CtConst::TOOL_STRIP_VIEW_DEFAULT;
-        if (not toolStripNodesUiList.empty() and std::string::npos == toolStripNodesUiList.find("nodes_all_")) {
-            toolStripNodesUiList += ",separator," + expandCollapse;
-        }
-    }
-    // It is the field above the tree. The menu that the user has changed stays as it is
-    if (std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT == menubarSearchUiList) menubarSearchUiList = CtConst::MENUBAR_SEARCH_DEFAULT;
+    if (not keyFile.has_key("state", "ui_lists_version")) _update_old_ui_lists();
     // the entries that a file of cherrytree-docmodel does not have
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");
     ensure_ui_list_has_group(menubarFormatUiList, "fmt_highlight_code", "fmt_highlight_code,", "fmt_rm,");
     ensure_ui_list_has_group(popupTextUiList, "fmt_highlight_code", "separator,fmt_highlight_code,", "paste_plain,");
+}
+
+// The lists that the program came with before become the ones of now. This is done once, because the user may add again
+// what has left them. The lists that the user has changed stay as they are
+void CtConfig::_update_old_ui_lists()
+{
+    const auto f_update = [](std::string& uiList, const char* now, const std::vector<std::string>& before) {
+        if (vec::exists(before, uiList)) uiList = now;
+    };
+    const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
+    const std::string home = str::replace(std::string{CtConst::TOOL_STRIP_HOME_DEFAULT}, "copy_rich,", "copy_rich,paste_plain,");
+    f_update(toolStripHomeUiList, CtConst::TOOL_STRIP_HOME_DEFAULT, {home, goBackForward + home});
+    const std::string expandCollapse{"nodes_all_expand,nodes_all_collapse"};
+    const std::string nodes{"tree_add_node,tree_add_subnode,tree_dup_node,separator,tree_node_prop,tree_node_protect,tree_browse_tags,"
+                            "tree_node_del,separator,tree_node_up,tree_node_down,tree_sibl_sort_asc"};
+    f_update(toolStripNodesUiList, CtConst::TOOL_STRIP_NODES_DEFAULT, {nodes, goBackForward + nodes, nodes + ",separator," + expandCollapse});
+    const std::string view = "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator," + expandCollapse + ",separator,";
+    f_update(toolStripViewUiList, CtConst::TOOL_STRIP_VIEW_DEFAULT, {view + "toggle_fullscreen", view + "zoom_in,zoom_out,separator,toggle_fullscreen",
+                                                                     view + "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"});
+    f_update(menubarSearchUiList, CtConst::MENUBAR_SEARCH_DEFAULT, {std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT});
+    const std::string today{"tree_paste_node_subnodes,tree_node_date_root,tree_node_date_sel,"};
+    std::string popup = str::replace(std::string{CtConst::POPUP_NODE_DEFAULT}, "{TreeSortSubMenu,", expandCollapse +
+        ",separator,{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},{TreeSortSubMenu,");
+    popup = str::replace(popup, "tree_paste_node_subnodes,", today);
+    f_update(popupNodeUiList, CtConst::POPUP_NODE_DEFAULT, {"go_node_next,go_node_prev,separator," + popup});
+    f_update(menubarTreeUiList, CtConst::MENUBAR_TREE_DEFAULT, {str::replace(std::string{CtConst::MENUBAR_TREE_DEFAULT}, "tree_paste_node_subnodes,", today)});
 }
 
 // For a file written before the tool strip. The menu bar is hidden, this once. The colours change

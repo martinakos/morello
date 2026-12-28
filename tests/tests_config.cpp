@@ -179,8 +179,8 @@ TEST_F(ConfigTest, GoBackAndForwardLeaveTheTabs)
     EXPECT_EQ("go_node_prev,tree_add_node", own.toolStripNodesUiList);
 }
 
-// Expand All and Collapse All were in View. A list of Nodes that the user has changed gets them at its end
-TEST_F(ConfigTest, ExpandAndCollapseMoveToNodes)
+// Expand All and Collapse All were in View, and then in Nodes. They are above the tree
+TEST_F(ConfigTest, ExpandAndCollapseLeaveTheTabs)
 {
     const std::string viewBefore{"toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,"
                                  "separator,nodes_all_expand,nodes_all_collapse,separator,zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"};
@@ -191,13 +191,13 @@ TEST_F(ConfigTest, ExpandAndCollapseMoveToNodes)
         return std::pair<std::string, std::string>{config.toolStripViewUiList, config.toolStripNodesUiList};
     };
     const auto f_pair = [](const std::string& view, const std::string& nodes) { return std::pair<std::string, std::string>{view, nodes}; };
-    const std::string added{",separator,nodes_all_expand,nodes_all_collapse"};
-    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT), f_lists(viewBefore, nodesBefore));
-    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT), f_lists(viewBefore, "go_node_prev,go_node_next,separator," + nodesBefore));
-    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_node_del,tree_add_node" + added), f_lists(viewBefore, "tree_node_del,tree_add_node"));
+    const auto now = f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT);
+    EXPECT_EQ(now, f_lists(viewBefore, nodesBefore));
+    EXPECT_EQ(now, f_lists(viewBefore, "go_node_prev,go_node_next,separator," + nodesBefore));
+    EXPECT_EQ(now, f_lists(CtConst::TOOL_STRIP_VIEW_DEFAULT, nodesBefore + ",separator,nodes_all_expand,nodes_all_collapse"));
+    for (const std::string& list : {now.first, now.second}) EXPECT_EQ(std::string::npos, list.find("nodes_all_"));
+    // the lists that the user has changed stay
     EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "nodes_all_expand,tree_add_node"), f_lists(viewBefore, "nodes_all_expand,tree_add_node"));
-    // once they have moved, or in a View that the user has changed, nothing is added
-    EXPECT_EQ(f_pair(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_add_node"), f_lists(CtConst::TOOL_STRIP_VIEW_DEFAULT, "tree_add_node"));
     EXPECT_EQ(f_pair("nodes_all_expand,toggle_fullscreen", "tree_add_node"), f_lists("nodes_all_expand,toggle_fullscreen", "tree_add_node"));
 }
 
@@ -211,6 +211,37 @@ TEST_F(ConfigTest, QuickNodeSelectionLeavesTheSearchMenu)
     EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, f_menu(std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT));
     // a menu that the user has changed stays
     EXPECT_EQ("select_node,find_in_node", f_menu("select_node,find_in_node"));
+}
+
+// Done once: the user may add them again
+TEST_F(ConfigTest, FewerEntriesInHomeAndInTheMenuOfTheNodes)
+{
+    const std::string home{
+        "paste_rich,cut_rich,copy_rich,paste_plain,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+        "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
+        "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
+        "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"};
+    const std::string popup{
+        "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
+        "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,tree_node_date_root,"
+        "tree_node_date_sel,separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,separator,"
+        "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
+        "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
+        "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
+        "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
+        "tree_all_sort_desc,},separator,tree_node_del"};
+    const auto f_text = [](const std::string& homeList, const std::string& popupList, const std::string& version) {
+        return "[state]\ntool_strip_visible=true\n" + version + "[misc]\ntool_strip_home_ui_list=" + homeList + "\npopup_node_ui_list=" + popupList + "\n";
+    };
+    const CtConfig before{write("before.cfg", f_text(home, popup, ""))};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, before.toolStripHomeUiList);
+    EXPECT_EQ(CtConst::POPUP_NODE_DEFAULT, before.popupNodeUiList);
+    const CtConfig again{write("again.cfg", f_text(home, popup, "ui_lists_version=1\n"))};
+    EXPECT_EQ(home, again.toolStripHomeUiList);
+    EXPECT_EQ(popup, again.popupNodeUiList);
+    const CtConfig own{write("own.cfg", f_text("paste_plain,fmt_bold", "go_node_prev,tree_node_del", ""))};
+    EXPECT_EQ("paste_plain,fmt_bold", own.toolStripHomeUiList);
+    EXPECT_EQ("go_node_prev,tree_node_del", own.popupNodeUiList);
 }
 
 TEST_F(ConfigTest, ZoomButtonsAreAddedToView)
