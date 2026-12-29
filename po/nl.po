@@ -420,6 +420,9 @@ msgstr "Horizontale lijn"
 msgid "Flip Vertically"
 msgstr "Keer om Vertikaal"
 
+msgid "Highlight Text"
+msgstr "Tekst markeren"
+
 msgid "Percentage"
 msgstr "Percentage"
 
@@ -1911,12 +1914,6 @@ msgstr "_Toegang voor AI-agenten toestaan/weigeren"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "AI-agenten (MCP) toegang tot het geopende document toestaan of weigeren"
 
-msgid "OCR All _Images"
-msgstr "_OCR van alle afbeeldingen"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Alle afbeeldingen zonder OCR-tekst met OCR lezen"
-
 msgid "_Re-OCR All Images"
 msgstr "OCR _van alle afbeeldingen herhalen"
 
@@ -1985,6 +1982,9 @@ msgstr "Alleen lezen modus wisselen"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Alleen lezen modus van de geselecteerde knoop wisselen"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Lange regels van de pagina laten teruglopen"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Tak met wachtwoord beveiligen..."
@@ -2914,12 +2914,6 @@ msgstr "Stoppen"
 msgid "Word Count"
 msgstr "Woorden tellen"
 
-msgid "Date Created"
-msgstr "Aanmaakdatum"
-
-msgid "Date Modified"
-msgstr "Wijzigingsdatum"
-
 msgid "Subnodes"
 msgstr "Subknopen"
 
@@ -3202,9 +3196,6 @@ msgstr "Bijsnijden"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter snijdt bij, Esc annuleert"
-
-msgid "Show Text"
-msgstr "Tekst tonen"
 
 msgid "Find a node"
 msgstr "Knoop zoeken"

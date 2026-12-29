@@ -419,6 +419,9 @@ msgstr "좌우 뒤집기"
 msgid "Flip Vertically"
 msgstr "상하 뒤집기"
 
+msgid "Highlight Text"
+msgstr "글자 강조"
+
 msgid "Percentage"
 msgstr "백분율"
 
@@ -1905,12 +1908,6 @@ msgstr "AI 에이전트 접근 허용/거부(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "열린 문서에 대한 AI 에이전트(MCP)의 접근을 허용하거나 거부"
 
-msgid "OCR All _Images"
-msgstr "모든 그림 OCR(_I)"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR 텍스트가 없는 모든 그림을 OCR로 읽기"
-
 msgid "_Re-OCR All Images"
 msgstr "모든 그림 OCR 다시 실행(_R)"
 
@@ -1979,6 +1976,9 @@ msgstr "편집 금지 설정/해제(_R)"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "편집 금지 속성을 설정/해제"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "페이지의 긴 줄을 바꿈"
 
 msgid "_Password Protect Subtree..."
 msgstr "하위 트리를 비밀번호로 보호(_P)..."
@@ -2904,12 +2904,6 @@ msgstr "멈춤"
 msgid "Word Count"
 msgstr "단어 개수"
 
-msgid "Date Created"
-msgstr "만든 날짜"
-
-msgid "Date Modified"
-msgstr "수정한 날짜"
-
 msgid "Subnodes"
 msgstr "하위 노트"
 
@@ -3190,9 +3184,6 @@ msgstr "자르기"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter로 자르기, Esc로 취소"
-
-msgid "Show Text"
-msgstr "글자 보기"
 
 msgid "Find a node"
 msgstr "노트 찾기"

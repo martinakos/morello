@@ -583,7 +583,7 @@ void CtToolStrip::_build_table_page()
     pGroup->add_widget(two_rows({{f_align("ct_justify-left", _("Left"), "left", true), f_align("ct_justify-center", _("Center"), "center", true), f_align("ct_justify-right", _("Right"), "right", true)},
                                  {f_align("strip_top", _("Top"), "top", false), f_align("strip_middle", _("Middle"), "middle", false), f_align("strip_bottom", _("Bottom"), "bottom", false)}},
                                 rowHeight, 1));
-    _table.pWrap = _new_object_button("strip_table_wrap", "strip_wrap", _("Wrap"), _("Wrap text"), nullptr);
+    _table.pWrap = _new_object_button("strip_table_wrap", "ct_wrap", _("Wrap"), _("Wrap text"), nullptr);
     connect(_table.pWrap, &QToolButton::clicked, this, [this]() {
         const bool wrap = not _table.pWrap->is_on();
         _table_set(_table.pWrap, [wrap](PropsChange& change, const Scope scope) {
@@ -775,7 +775,7 @@ void CtToolStrip::_build_picture_page()
             _timerReadText.start();
             _show_text_state();
         });
-        _picture.pShowText = _new_object_button("strip_picture_show_text", "ct_find_sel", _("Show Text"), _("Show OCR Text"), [this]() {
+        _picture.pShowText = _new_object_button("strip_picture_show_text", "ct_find_sel", _("Highlight Text"), _("Show OCR Text"), [this]() {
             if (not _pPicture) return;
             const bool show = not _picture.pShowText->is_on();
             if (show) _pPicture->highlight_ocr_match(0, static_cast<int>(_pPicture->get_ocr_text().size()));

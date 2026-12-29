@@ -42,6 +42,7 @@
 #include <QScrollBar>
 #include <QSpinBox>
 #include <QTimer>
+#include <QWindow>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -138,6 +139,8 @@ protected:
         CtDialogs::set_no_gui(false);
         QTimer::singleShot(50, [this, name, f]() {
             auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            // the ones that can be moved are not modal
+            if (not pDialog) pDialog = _pWin->findChild<QDialog*>(name);
             _wasInDialog = pDialog and pDialog->objectName() == name;
             if (_wasInDialog) f(*pDialog);
             if (pDialog and pDialog->isVisible()) pDialog->reject();
@@ -191,7 +194,7 @@ TEST_F(StyleGuiTest, ScrollBarIsOverThePageAndShownWhenTheMouseMoves)
 TEST_F(StyleGuiTest, StatusBarShowsTheFieldsThatFit)
 {
     CtStatusBar bar;
-    bar.update_node_fields({"7", "", "", "12", "3 KB", "date <1>", "date 2", "0"});
+    bar.update_node_fields({"7", "", "", "12", "size <1>", "0"});
     bar.resize(1600, 30);
     bar.show();
     QApplication::processEvents();
@@ -201,11 +204,11 @@ TEST_F(StyleGuiTest, StatusBarShowsTheFieldsThatFit)
         }
         return false;
     };
-    for (const char* name : {"Node:", "Word Count:", "Size:", "Date Created:", "Date Modified:", "Subnodes:", "date &lt;1&gt;"}) {
+    for (const char* name : {"Node:", "Word Count:", "Size:", "Subnodes:", "size &lt;1&gt;"}) {
         EXPECT_TRUE(f_shown(name)) << name;
     }
     EXPECT_FALSE(f_shown("Tags:"));
-    bar.resize(400, 30);
+    bar.resize(300, 30);
     QApplication::processEvents();
     EXPECT_TRUE(f_shown("Node:"));
     EXPECT_FALSE(f_shown("Subnodes:"));
@@ -427,6 +430,43 @@ TEST_F(StyleGuiTest, LinkWindow)
 }
 
 // The window of a node: a new one, with the name of its button, and nothing else than what is chosen
+// GNOME lets the user move it because it is not modal, and the main window waits as if it was
+TEST_F(StyleGuiTest, NodeWindowCanBeMoved)
+{
+    CtNodeData data;
+    data.name = "a node";
+    _pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+    const bool wasReadOnly = _pWin->curr_tree_iter().get_node_read_only();
+    bool wasClicked{false};
+    QPushButton button{_pWin};
+    button.setGeometry(0, 0, 60, 60);
+    button.show();
+    button.raise();
+    QObject::connect(&button, &QPushButton::clicked, [&wasClicked]() { wasClicked = true; });
+    in_dialog("node_properties", [&](QDialog& dialog) {
+        EXPECT_FALSE(dialog.isModal());
+        EXPECT_EQ(Qt::NonModal, dialog.windowHandle()->modality());
+        QTest::mouseClick(_pWin->windowHandle(), Qt::LeftButton, {}, QPoint{30, 30});
+        QTest::keyClick(_pWin->windowHandle(), Qt::Key_R, Qt::AltModifier | Qt::ShiftModifier);
+        EXPECT_FALSE(wasClicked);
+        EXPECT_EQ(wasReadOnly, _pWin->curr_tree_iter().get_node_read_only());
+        _pWin->windowHandle()->close();
+        EXPECT_TRUE(_pWin->isVisible());
+        // it takes the keys back
+        _pWin->activateWindow();
+        EXPECT_TRUE(QTest::qWaitFor([&dialog]() { return dialog.isActiveWindow(); }, 1000));
+        dialog.findChild<QLineEdit*>("node_name")->setText("another name");
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::node_prop_dialog("Node", "Save", _pWin, data, 0, {}));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ(CtString{"another name"}, data.name);
+    // and then the main window works again
+    QTest::mouseClick(_pWin->windowHandle(), Qt::LeftButton, {}, QPoint{30, 30});
+    EXPECT_TRUE(wasClicked);
+}
+
 TEST_F(StyleGuiTest, NodeWindow)
 {
     CtConfig* const pConfig = _pWin->get_ct_config();
@@ -437,7 +477,7 @@ TEST_F(StyleGuiTest, NodeWindow)
     in_dialog("node_properties", [](QDialog& dialog) {
         EXPECT_EQ("Add Node", accept_button(dialog)->text());
         EXPECT_FALSE(dialog.findChild<QLabel*>("node_information"));
-        EXPECT_TRUE(dialog.findChild<QLineEdit*>("node_name")->hasFocus());
+        EXPECT_TRUE(QTest::qWaitFor([&dialog]() { return dialog.findChild<QLineEdit*>("node_name")->hasFocus(); }, 2000));
         QTest::keyClicks(dialog.findChild<QLineEdit*>("node_name"), "Beds");
         accept_button(dialog)->click();
     });

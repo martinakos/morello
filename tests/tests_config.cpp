@@ -302,6 +302,16 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
     const CtConfig ninth{write("ninth.cfg", "[state]\nui_lists_version=9\n[misc]\nmenubar_search_ui_list=" + search9 + "\npopup_table_cell_ui_list=" + cell9 + "\n")};
     EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, ninth.menubarSearchUiList);
     EXPECT_EQ(CtConst::POPUP_TABLE_CELL_DEFAULT, ninth.popupTableCellUiList);
+    // of version 13
+    const CtConfig thirteenth{write("thirteenth.cfg", "[state]\nui_lists_version=13\n[misc]\n"
+        "tool_strip_home_ui_list=paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+        "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
+        "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
+        "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,separator,spellcheck_toggle\n")};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, thirteenth.toolStripHomeUiList);
+    // of version 12
+    const CtConfig twelfth{write("twelfth.cfg", "[state]\nui_lists_version=12\n[misc]\nmenubar_tools_ui_list=command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images\n")};
+    EXPECT_EQ(CtConst::MENUBAR_TOOLS_DEFAULT, twelfth.menubarToolsUiList);
     // of version 11. What the user has changed stays
     const std::string tools11{"spellcheck_toggle,separator,command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images,separator,toggle_show_timeline_panel"};
     for (const std::string& tools : {tools11, tools11 + ",separator,act_undo"}) {

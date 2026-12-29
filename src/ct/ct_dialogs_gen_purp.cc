@@ -27,10 +27,12 @@
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
 #include "ct_style.h"
+#include <QApplication>
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileDialog>
 #include <QGridLayout>
@@ -41,9 +43,11 @@
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPointer>
 #include <QPushButton>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QWindow>
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -195,8 +199,71 @@ QGroupBox* CtDialogs::group_box(const CtString& title, const bool framed/*= fals
     return pBox;
 }
 
+namespace {
+
+// What the user does in the windows that were open before a dialog does not arrive, as if the dialog was modal
+class OtherWindowsWait : public QObject
+{
+public:
+    explicit OtherWindowsWait(QDialog& dialog) : _dialog{dialog} {
+        for (QWidget* pWindow : QApplication::topLevelWidgets()) {
+            if (pWindow != &dialog and pWindow->isVisible()) _windows.emplace_back(pWindow);
+        }
+        qApp->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override {
+        switch (pEvent->type()) {
+            case QEvent::WindowActivate:
+                // the keys are for the dialog, or for the one that it has opened
+                if (_is_waiting(qobject_cast<QWidget*>(pObject))) {
+                    QMetaObject::invokeMethod(&_dialog, [this]() { if (_dialog.isVisible() and not QApplication::activeModalWidget()) _dialog.activateWindow(); }, Qt::QueuedConnection);
+                }
+                return false;
+            case QEvent::Shortcut:
+                return _is_waiting(QApplication::activeWindow());
+            case QEvent::Close: case QEvent::DragEnter: case QEvent::DragMove: case QEvent::Drop:
+                if (not _is_window_waiting(pObject)) return false;
+                pEvent->ignore();
+                return true;
+            case QEvent::MouseButtonPress: case QEvent::MouseButtonRelease: case QEvent::MouseButtonDblClick: case QEvent::MouseMove: case QEvent::Wheel:
+            case QEvent::KeyPress: case QEvent::KeyRelease: case QEvent::ContextMenu: case QEvent::TabletPress: case QEvent::TabletMove: case QEvent::TabletRelease:
+            case QEvent::TouchBegin: case QEvent::TouchUpdate: case QEvent::TouchEnd:
+                return _is_window_waiting(pObject);
+            default: return false;
+        }
+    }
+
+private:
+    bool _is_waiting(const QWidget* pWidget) const {
+        return pWidget and std::any_of(_windows.begin(), _windows.end(), [pWidget](const QPointer<QWidget>& pWindow) { return pWindow == pWidget; });
+    }
+    // The events arrive at the window of the desktop first
+    bool _is_window_waiting(const QObject* pObject) const {
+        return pObject->isWindowType() and std::any_of(_windows.begin(), _windows.end(), [pObject](const QPointer<QWidget>& pWindow) { return pWindow and pWindow->windowHandle() == pObject; });
+    }
+
+    QDialog&                       _dialog;
+    std::vector<QPointer<QWidget>> _windows;
+};
+
+} // namespace
+
+int CtDialogs::exec_movable(QDialog& dialog)
+{
+    const OtherWindowsWait wait{dialog};
+    QEventLoop loop;
+    QObject::connect(&dialog, &QDialog::finished, &loop, &QEventLoop::quit);
+    dialog.setModal(false);
+    dialog.show();
+    dialog.activateWindow();
+    (void)loop.exec(QEventLoop::DialogExec);
+    return dialog.result();
+}
+
 bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout, const CtString& okName/*= {}*/, QWidget* pOther/*= nullptr*/,
-                              const std::function<bool()>& fCheck/*= {}*/)
+                              const std::function<bool()>& fCheck/*= {}*/, const bool isMovable/*= false*/)
 {
     pLayout->setContentsMargins(16, 14, 16, 14);
     pLayout->setSpacing(std::max(12, pLayout->spacing()));
@@ -211,7 +278,7 @@ bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout, const CtStr
     else pLayout->addWidget(pButtons);
     QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, [&dialog, &fCheck]() { if (not fCheck or fCheck()) dialog.accept(); });
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    return not noGuiFlag and QDialog::Accepted == dialog.exec();
+    return not noGuiFlag and QDialog::Accepted == (isMovable ? exec_movable(dialog) : dialog.exec());
 }
 
 std::optional<size_t> CtDialogs::choose_item_dialog(QWidget& parent,

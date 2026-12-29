@@ -419,6 +419,9 @@ msgstr "Odwróć poziomo"
 msgid "Flip Vertically"
 msgstr "Odwróć pionowo"
 
+msgid "Highlight Text"
+msgstr "Wyróżnij tekst"
+
 msgid "Percentage"
 msgstr "Procent"
 
@@ -1908,12 +1911,6 @@ msgstr "Pozwól/_zabroń dostępu agentom AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Pozwól agentom AI (MCP) na dostęp do otwartego dokumentu lub zabroń go"
 
-msgid "OCR All _Images"
-msgstr "_OCR wszystkich obrazów"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Odczytaj przez OCR wszystkie obrazy bez tekstu OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Powtórz OCR wszystkich obrazów"
 
@@ -1982,6 +1979,9 @@ msgstr "Przełącz tylko do odczytu"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Przełącz 'tylko do odczytu' dla zaznaczonego tekstu"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Zawijaj długie wiersze strony"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Chroń poddrzewo hasłem..."
@@ -2907,12 +2907,6 @@ msgstr "Zatrzymaj"
 msgid "Word Count"
 msgstr "Ilość słów"
 
-msgid "Date Created"
-msgstr "Data utworzenia"
-
-msgid "Date Modified"
-msgstr "Data modyfikacji"
-
 msgid "Subnodes"
 msgstr "Podgałęzie"
 
@@ -3195,9 +3189,6 @@ msgstr "Przytnij"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter przycina, Esc anuluje"
-
-msgid "Show Text"
-msgstr "Pokaż tekst"
 
 msgid "Find a node"
 msgstr "Znajdź gałąź"

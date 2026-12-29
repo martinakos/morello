@@ -458,7 +458,7 @@ TEST_F(OcrScanGui, ScanUsesOneCoreAndReadsAllImages)
     EXPECT_TRUE(missing->empty());
     EXPECT_EQ(0, _pWin->get_tree_store().get_node_from_node_id(2).get_node_modification_time());
     // nothing is left to read
-    _pWin->get_ct_actions()->ocr_all_images();
+    _pWin->get_ocr_scan()->read_all(false/*again*/);
     run_events_for(200);
     EXPECT_EQ(0u, _pWin->get_ocr_scan()->pending_count());
     // unless it is asked for
@@ -607,7 +607,7 @@ TEST_F(OcrInTableGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
 }
 
-// Rescan and Show Text of the tool strip
+// Rescan and Highlight Text of the tool strip
 TEST_F(OcrScanGui, PictureTab)
 {
     open_scan_document(0);

@@ -40,7 +40,7 @@ Each page is a **node** in the tree on the left. A node can have subnodes. The t
 | Sort the nodes | **Sort**, in the **Tree** tab |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
 
-Long lines in a node wrap when **Wrap Lines** is ticked in its properties. Text on the page can be aligned to the center or the right only when it is ticked. To have it ticked in every new node, tick **Wrap Lines in New Nodes** in **Preferences > Text**.
+**Wrap**, beside the alignment buttons in the **Home** tab, turns the wrapping of long lines on and off for the whole page. It is the same setting as **Wrap Lines** in the properties of the node, and it is saved with the node. Text can be aligned to the left, the center or the right of the window with and without it. **Justify** needs it, because it stretches the lines that go on in the next one. To have **Wrap Lines** ticked in every new node, tick **Wrap Lines in New Nodes** in **Preferences > Text**.
 
 ![A page with formatted text, a to-do list and a nested list](images/basics-page.png)
 
@@ -103,7 +103,7 @@ Click an image to select it, and open the **Picture** tab. If the image has a li
 
 - **Width** and **Height** are in pixels (**px**) or in a percentage of the original size (**%**). **Keep Shape** keeps the proportions.
 - You can rotate, flip and crop the image, and add or remove its link.
-- **Rescan** and **Show Text** are for the [text in images](text-in-images.md).
+- **Rescan** and **Highlight Text** are for the [text in images](text-in-images.md).
 
 To crop an image, press **Crop**. Drag the sides of the frame, or draw a new one with the mouse. Press **Crop** again, or `Enter`, to keep what is inside. `Esc` or a click outside the image leaves it as it was.
 

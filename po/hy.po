@@ -420,6 +420,9 @@ msgstr "Հորիզոնական շրջում"
 msgid "Flip Vertically"
 msgstr "Ուղղահայաց շրջում"
 
+msgid "Highlight Text"
+msgstr "Ընդգծել տեքստը"
+
 msgid "Percentage"
 msgstr "Տոկոս"
 
@@ -1908,12 +1911,6 @@ msgstr "_Թույլատրել/արգելել ԱԲ գործակալների մո�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Թույլատրել կամ արգելել ԱԲ գործակալների (MCP) մուտքը բաց փաստաթուղթ"
 
-msgid "OCR All _Images"
-msgstr "_Բոլոր պատկերների OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR-ով կարդալ OCR տեքստ չունեցող բոլոր պատկերները"
-
 msgid "_Re-OCR All Images"
 msgstr "_Կրկնել բոլոր պատկերների OCR-ը"
 
@@ -1982,6 +1979,9 @@ msgstr "Միայն _ընթերցման համար"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Ընտրված ճյուղը դարձնել միայն ընթերցվող"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Տողադարձել էջի երկար տողերը"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Պաշտպանել ենթածառը գաղտնաբառով..."
@@ -2907,12 +2907,6 @@ msgstr "Կանգնեցնել"
 msgid "Word Count"
 msgstr "Բառերի քանակ"
 
-msgid "Date Created"
-msgstr "Ստեղծման ժամանակ"
-
-msgid "Date Modified"
-msgstr "Փոփոխման ժամանակ"
-
 msgid "Subnodes"
 msgstr "Ենթաճյուղեր"
 
@@ -3193,9 +3187,6 @@ msgstr "Կտրել"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter՝ կտրել, Esc՝ չեղարկել"
-
-msgid "Show Text"
-msgstr "Ցույց տալ տեքստը"
 
 msgid "Find a node"
 msgstr "Գտնել ճյուղ"

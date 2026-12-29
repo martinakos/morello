@@ -46,6 +46,7 @@
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QScrollBar>
 #include <QTemporaryDir>
 #include <QTabBar>
 #include <QTimer>
@@ -924,44 +925,81 @@ TEST_F(StripFormatTest, KeysOfTheTreeAndTheTimeline)
     EXPECT_EQ(text, _pWin->curr_buffer()->get_text());
 }
 
-TEST_F(StripFormatTest, AlignmentNeedsLinesThatWrap)
+// The lines are aligned in the window. Only Justify needs lines that wrap
+TEST_F(StripFormatTest, AlignmentAndWrap)
 {
     const auto f_wrap = [this](const bool wrap) {
-        CtCommandBridge& bridge = *_pWin->get_command_bridge();
-        const CtTreeIter treeIter = _pWin->curr_tree_iter();
-        const CtNodeProps oldProps = nodePropsFromIter(treeIter);
-        CtNodeProps newProps = oldProps;
-        newProps.lineWrap = wrap;
-        bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), treeIter.get_node_id(), oldProps, newProps));
+        ASSERT_NE(wrap, _pWin->curr_tree_iter().get_node_line_wrap());
+        click("tree_node_toggle_wrap");
+        EXPECT_EQ(wrap, _pWin->curr_tree_iter().get_node_line_wrap());
+        EXPECT_EQ(wrap, QTextEdit::NoWrap != _pWin->get_text_view().lineWrapMode());
+        EXPECT_TRUE(becomes_on("tree_node_toggle_wrap", wrap));
     };
-    const std::vector<const char*> ids{"fmt_justify_left", "fmt_justify_center", "fmt_justify_right", "fmt_justify_fill"};
-    const auto f_expect = [&](const bool canAlign) {
-        EXPECT_TRUE(QTest::qWaitFor([&]() { return canAlign == strip().get_button(ids[0])->isEnabled(); }, 1000));
-        for (const char* id : ids) {
+    const auto f_expect = [&](const bool canFill) {
+        EXPECT_TRUE(QTest::qWaitFor([&]() { return canFill == strip().get_button("fmt_justify_fill")->isEnabled(); }, 1000));
+        EXPECT_EQ(canFill, _pWin->get_ct_menu().find_action("fmt_justify_fill")->pAction->isEnabled());
+        for (const char* id : {"fmt_justify_left", "fmt_justify_center", "fmt_justify_right", "fmt_justify_fill"}) {
+            const bool isAllowed = canFill or std::string{"fmt_justify_fill"} != id;
             CtStripButton* const pButton = strip().get_button(id);
-            EXPECT_EQ(canAlign, pButton->isEnabled()) << id;
-            if (not canAlign) { EXPECT_FALSE(pButton->is_on()) << id; }
+            EXPECT_EQ(isAllowed, pButton->isEnabled()) << id;
             // the hover, that Qt also shows for a button that is disabled
             QHelpEvent event{QEvent::ToolTip, QPoint{5, 5}, pButton->mapToGlobal(QPoint{5, 5})};
             QApplication::sendEvent(pButton, &event);
-            EXPECT_EQ(canAlign, not QToolTip::text().contains("Wrap Lines")) << id;
+            EXPECT_EQ(isAllowed, not QToolTip::text().contains("Wrap Lines")) << id;
             EXPECT_TRUE(QToolTip::text().startsWith(_pWin->get_ct_menu().find_action(id)->pAction->toolTip())) << id;
         }
         QToolTip::hideText();
     };
+    if (_pWin->curr_tree_iter().get_node_line_wrap()) f_wrap(false);
+    f_expect(false);
+    // the line goes to the right of the window, the button shows it, and it can go back
+    CtTextView& view = _pWin->get_text_view();
+    cursor(1);
+    const int left = view.cursorRect().left();
+    click("fmt_justify_right");
+    EXPECT_TRUE(becomes_on("fmt_justify_right", true));
+    EXPECT_GT(view.cursorRect().left(), left + 50);
+    EXPECT_LT(view.cursorRect().left(), view.viewport()->width());
+    click("fmt_justify_left");
+    EXPECT_TRUE(becomes_on("fmt_justify_left", true));
+    EXPECT_EQ(left, view.cursorRect().left());
+
     f_wrap(true);
     f_expect(true);
-    f_wrap(false);
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_FALSE(_pWin->curr_tree_iter().get_node_line_wrap());
     f_expect(false);
-    // a cell has a width of its own
+    // the lines of a cell always wrap, and the button is for the page
     CtTableRich* pTable = insert_rich_table(_pWin, {{{}, {}}}, 100, 14);
     ASSERT_TRUE(pTable);
     pTable->get_cell_view(0, 0)->setFocus();
     f_expect(true);
-    _pWin->get_text_view().setFocus();
-    f_expect(false);
     f_wrap(true);
+    EXPECT_TRUE(pTable->get_cell_view(0, 0)->hasFocus());
+    f_wrap(false);
     f_expect(true);
+    view.setFocus();
+    f_expect(false);
+}
+
+// The text that is at the top of the window stays there
+TEST_F(StripFormatTest, WrapKeepsThePlace)
+{
+    if (_pWin->curr_tree_iter().get_node_line_wrap()) click("tree_node_toggle_wrap");
+    CtString text;
+    for (int i = 0; i < 200; ++i) text += "line" + std::to_string(i) + str::repeat(" a line longer than the window", 20) + "\n";
+    _pBuffer->set_text(text);
+    CtTextView& view = _pWin->get_text_view();
+    view.finish_layout();
+    view.verticalScrollBar()->setValue(view.verticalScrollBar()->maximum() / 2);
+    const auto f_top = [&view]() { return view.cursorForPosition(QPoint{0, 0}).block().blockNumber(); };
+    const int top = f_top();
+    ASSERT_GT(top, 50);
+    for (const bool wrap : {true, false}) {
+        click("tree_node_toggle_wrap");
+        EXPECT_EQ(wrap, QTextEdit::NoWrap != view.lineWrapMode());
+        EXPECT_EQ(top, f_top());
+    }
 }
 
 TEST_F(StripFormatTest, StyleAndLines)

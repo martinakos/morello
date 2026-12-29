@@ -47,7 +47,7 @@ public:
 
 // ─── EditNodePropertiesCommand ────────────────────────────────────────────────
 // Undo/redo a change to a node's metadata (name, tags, read-only, etc.).
-// Used by node_edit and node_toggle_read_only.
+// Used by node_edit, node_toggle_read_only and node_toggle_line_wrap.
 class EditNodePropertiesCommand : public CtCommand {
 public:
     EditNodePropertiesCommand(CtDocumentModel* model,

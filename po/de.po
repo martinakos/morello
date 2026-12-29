@@ -425,6 +425,9 @@ msgstr "Horizontal spiegeln"
 msgid "Flip Vertically"
 msgstr "Vertikal spiegeln"
 
+msgid "Highlight Text"
+msgstr "Text markieren"
+
 msgid "Percentage"
 msgstr "Prozent"
 
@@ -1920,12 +1923,6 @@ msgstr "_Zugriff für KI-Agenten erlauben/verweigern"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Zugriff von KI-Agenten (MCP) auf das geöffnete Dokument erlauben oder verweigern"
 
-msgid "OCR All _Images"
-msgstr "_OCR für alle Bilder"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Alle Bilder ohne OCR-Text mit OCR lesen"
-
 msgid "_Re-OCR All Images"
 msgstr "OCR _für alle Bilder wiederholen"
 
@@ -1994,6 +1991,9 @@ msgstr "S_chreibschutz ein/aus"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Schreibschutz für markierten Knoten ein/aus"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Lange Zeilen der Seite umbrechen"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Teilbaum mit Passwort schützen..."
@@ -2920,12 +2920,6 @@ msgstr "Anhalten"
 msgid "Word Count"
 msgstr "Anzahl Wörter"
 
-msgid "Date Created"
-msgstr "Erstellungsdatum"
-
-msgid "Date Modified"
-msgstr "Änderungsdatum"
-
 msgid "Subnodes"
 msgstr "Unterknoten"
 
@@ -3206,9 +3200,6 @@ msgstr "Zuschneiden"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter schneidet zu, Esc bricht ab"
-
-msgid "Show Text"
-msgstr "Text zeigen"
 
 msgid "Find a node"
 msgstr "Knoten suchen"

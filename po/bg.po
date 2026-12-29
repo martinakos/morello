@@ -420,6 +420,9 @@ msgstr "Хоризонтално обръщане"
 msgid "Flip Vertically"
 msgstr "Вертикално обръщане"
 
+msgid "Highlight Text"
+msgstr "Откроявай текста"
+
 msgid "Percentage"
 msgstr "Проценти"
 
@@ -1911,12 +1914,6 @@ msgstr "_Разрешаване/отказ на достъп на ИИ аген�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Разрешаване или отказ на ИИ агенти (MCP) да имат достъп до отворения документ"
 
-msgid "OCR All _Images"
-msgstr "_OCR на всички изображения"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Прочитане с OCR на всички изображения без OCR текст"
-
 msgid "_Re-OCR All Images"
 msgstr "_Повторно OCR на всички изображения"
 
@@ -1985,6 +1982,9 @@ msgstr "Само за четене"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Режим само за четене за избрания клон"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Пренасяне на дългите редове на страницата"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Защита на поддървото с парола..."
@@ -2910,12 +2910,6 @@ msgstr "Спиране"
 msgid "Word Count"
 msgstr "Брой думи"
 
-msgid "Date Created"
-msgstr "Дата на създаване"
-
-msgid "Date Modified"
-msgstr "Дата на промяна"
-
 msgid "Subnodes"
 msgstr "Подклони"
 
@@ -3199,9 +3193,6 @@ msgstr "Изрязване"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter изрязва, Esc отменя"
-
-msgid "Show Text"
-msgstr "Покажи текста"
 
 msgid "Find a node"
 msgstr "Намиране на възел"

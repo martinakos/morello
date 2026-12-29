@@ -345,7 +345,7 @@ bool CtDialogs::node_prop_dialog(const CtString& title, const CtString& okName, 
     pEntryName->setFocus();
     pEntryName->selectAll();
 
-    if (not run_ok_cancel(dialog, pLayout, okName, pInfo)) return false;
+    if (not run_ok_cancel(dialog, pLayout, okName, pInfo, {}, true/*isMovable*/)) return false;
 
     // what was pasted may have more than one line
     QString name = pEntryName->text().trimmed();

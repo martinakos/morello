@@ -420,6 +420,9 @@ msgstr "Invertír horizontalmente"
 msgid "Flip Vertically"
 msgstr "Invertír Verticalmente"
 
+msgid "Highlight Text"
+msgstr "Resaltar texto"
+
 msgid "Percentage"
 msgstr "Porcentaje"
 
@@ -1919,12 +1922,6 @@ msgstr "_Permitir/denegar el acceso de agentes de IA"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Permitir o denegar a los agentes de IA (MCP) el acceso al documento abierto"
 
-msgid "OCR All _Images"
-msgstr "_OCR de todas las imágenes"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Leer con OCR todas las imágenes que aún no tienen texto OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Repetir OCR de todas las imágenes"
 
@@ -1993,6 +1990,9 @@ msgstr "Activa_r Solo Lectura"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Activar propiedad de Solo Lectura del Nodo Seleccionado"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Ajustar las líneas largas de la página"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Proteger subárbol con contraseña..."
@@ -2922,12 +2922,6 @@ msgstr "Detener"
 msgid "Word Count"
 msgstr "Contador de palabras"
 
-msgid "Date Created"
-msgstr "Fecha de creación"
-
-msgid "Date Modified"
-msgstr "Fecha de modificación"
-
 msgid "Subnodes"
 msgstr "Los Subnodos"
 
@@ -3208,9 +3202,6 @@ msgstr "Recortar"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Intro recorta, Esc cancela"
-
-msgid "Show Text"
-msgstr "Mostrar texto"
 
 msgid "Find a node"
 msgstr "Buscar un nodo"

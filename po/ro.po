@@ -425,6 +425,9 @@ msgstr "Mută pe orizontală"
 msgid "Flip Vertically"
 msgstr "Rotește pe verticală"
 
+msgid "Highlight Text"
+msgstr "Evidențiază textul"
+
 msgid "Percentage"
 msgstr "Procent"
 
@@ -1921,12 +1924,6 @@ msgstr "Permite/_refuză accesul agenților AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Permite sau refuză agenților AI (MCP) accesul la documentul deschis"
 
-msgid "OCR All _Images"
-msgstr "_OCR pentru toate imaginile"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Citește cu OCR toate imaginile fără text OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Repetă OCR pentru toate imaginile"
 
@@ -1995,6 +1992,9 @@ msgstr "Comută _doar citire"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Comută opțiunea doar citire a nodului selectat"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Încadrează liniile lungi ale paginii"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Protejează ramura cu parolă..."
@@ -2922,12 +2922,6 @@ msgstr "Oprește"
 msgid "Word Count"
 msgstr "Numărare cuvinte"
 
-msgid "Date Created"
-msgstr "Creat în data"
-
-msgid "Date Modified"
-msgstr "Dată modificare"
-
 msgid "Subnodes"
 msgstr "Subnoduri"
 
@@ -3211,9 +3205,6 @@ msgstr "Decupează"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter decupează, Esc anulează"
-
-msgid "Show Text"
-msgstr "Arată textul"
 
 msgid "Find a node"
 msgstr "Caută un nod"

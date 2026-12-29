@@ -420,6 +420,9 @@ msgstr "Vízszintes tükrözés"
 msgid "Flip Vertically"
 msgstr "Függőleges tükrözés"
 
+msgid "Highlight Text"
+msgstr "Szöveg kiemelése"
+
 msgid "Percentage"
 msgstr "Százalék"
 
@@ -1909,12 +1912,6 @@ msgstr "_MI-ügynökök hozzáférésének engedélyezése/tiltása"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Az MI-ügynökök (MCP) hozzáférésének engedélyezése vagy tiltása a megnyitott dokumentumhoz"
 
-msgid "OCR All _Images"
-msgstr "_Minden kép OCR-je"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Minden OCR-szöveg nélküli kép beolvasása OCR-rel"
-
 msgid "_Re-OCR All Images"
 msgstr "Minden _kép OCR-jének ismétlése"
 
@@ -1983,6 +1980,9 @@ msgstr "Írásvédett ki/be"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Írásvédett mód ki/be kapcsolása"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Az oldal hosszú sorainak tördelése"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Részfa védelme jelszóval..."
@@ -2909,12 +2909,6 @@ msgstr "Leállítás"
 msgid "Word Count"
 msgstr "Szavak száma"
 
-msgid "Date Created"
-msgstr "Létrehozás dátuma"
-
-msgid "Date Modified"
-msgstr "Módosítás dátuma"
-
 msgid "Subnodes"
 msgstr "Alcsomópontok"
 
@@ -3197,9 +3191,6 @@ msgstr "Vágás"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter: vágás, Esc: mégse"
-
-msgid "Show Text"
-msgstr "Szöveg mutatása"
 
 msgid "Find a node"
 msgstr "Csomópont keresése"

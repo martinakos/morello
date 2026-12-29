@@ -234,7 +234,7 @@ const inline static char* TOOL_STRIP_HOME_DEFAULT {
     "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
     "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
     "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,"
-    "separator,spellcheck_toggle"
+    "tree_node_toggle_wrap,separator,spellcheck_toggle"
 };
 const inline static char* TOOL_STRIP_INSERT_DEFAULT {
     "handle_image,handle_table,handle_embfile,toggle_drawing_mode,separator,"
@@ -279,7 +279,7 @@ const inline static char* MENUBAR_FORMAT_DEFAULT {
     "fmt_justify_fill,}"
 };
 const inline static char* MENUBAR_TOOLS_DEFAULT {
-    "command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images"
+    "command_palette,toggle_agent_access,separator,reocr_all_images"
 };
 const inline static char* MENUBAR_TREE_DEFAULT {
     "tree_add_node,tree_add_subnode,tree_dup_node,"

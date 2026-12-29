@@ -238,6 +238,18 @@ void CtActions::node_toggle_read_only()
     _pCtMainWin->get_text_view().setFocus();
 }
 
+void CtActions::node_toggle_line_wrap()
+{
+    CT_ONE_ACTION_AT_A_TIME();
+    if (not _is_there_selected_node_or_error()) return;
+    const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+    const CtNodeProps oldProps = nodePropsFromIter(treeIter);
+    CtNodeProps newProps = oldProps;
+    newProps.lineWrap = not oldProps.lineWrap;
+    CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
+    bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), treeIter.get_node_id(), oldProps, newProps));
+}
+
 void CtActions::node_delete()
 {
     CT_ONE_ACTION_AT_A_TIME();

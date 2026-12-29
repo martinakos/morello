@@ -418,6 +418,9 @@ msgstr "水平翻转"
 msgid "Flip Vertically"
 msgstr "垂直翻转"
 
+msgid "Highlight Text"
+msgstr "突出显示文字"
+
 msgid "Percentage"
 msgstr "百分比"
 
@@ -1902,12 +1905,6 @@ msgstr "允许/拒绝 AI 代理访问(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "允许或拒绝 AI 代理（MCP）访问已打开的文档"
 
-msgid "OCR All _Images"
-msgstr "识别所有图片的文字(_I)"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "对所有没有 OCR 文本的图片进行文字识别"
-
 msgid "_Re-OCR All Images"
 msgstr "重新识别所有图片的文字(_R)"
 
@@ -1976,6 +1973,9 @@ msgstr "切换只读(_R)"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "切换已选节点的只读属性"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "页面的长行自动换行"
 
 msgid "_Password Protect Subtree..."
 msgstr "用密码保护子树(_P)..."
@@ -2901,12 +2901,6 @@ msgstr "停止"
 msgid "Word Count"
 msgstr "字数"
 
-msgid "Date Created"
-msgstr "创建日期"
-
-msgid "Date Modified"
-msgstr "修改日期"
-
 msgid "Subnodes"
 msgstr "子节点"
 
@@ -3181,9 +3175,6 @@ msgstr "裁剪"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter 裁剪，Esc 取消"
-
-msgid "Show Text"
-msgstr "显示文字"
 
 msgid "Find a node"
 msgstr "查找节点"

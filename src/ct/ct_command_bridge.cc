@@ -1498,7 +1498,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
     const CtTreeIter currIter = win.curr_tree_iter();
     if (currIter && currIter.get_node_id() == nodeId) {
         win.update_selected_node_statusbar_info();
-        win.get_text_view().set_line_wrap(newProps.lineWrap);
+        win.get_text_view().change_line_wrap(newProps.lineWrap);
     }
     win.update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &treeIter);
 }

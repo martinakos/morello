@@ -427,6 +427,9 @@ msgstr "Οριζόντια Αναστροφή"
 msgid "Flip Vertically"
 msgstr "Κάθετη Αναστροφή"
 
+msgid "Highlight Text"
+msgstr "Επισήμανση κειμένου"
+
 msgid "Percentage"
 msgstr "Ποσοστό"
 
@@ -1925,12 +1928,6 @@ msgstr "_Να επιτρέπεται/απαγορεύεται η πρόσβασ�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Να επιτρέπεται ή να απαγορεύεται σε πράκτορες ΤΝ (MCP) η πρόσβαση στο ανοιχτό έγγραφο"
 
-msgid "OCR All _Images"
-msgstr "_OCR όλων των εικόνων"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Ανάγνωση με OCR όλων των εικόνων χωρίς κείμενο OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Επανάληψη OCR όλων των εικόνων"
 
@@ -1999,6 +1996,9 @@ msgstr "Μόνο προς ανάγνωση"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Εναλλαγή της ιδιότητας μόνο για ανάγνωση στην τρέχουσα σημείωση"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Αναδίπλωση των μεγάλων γραμμών της σελίδας"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Προστασία κλάδου με κωδικό..."
@@ -2925,12 +2925,6 @@ msgstr "Διακοπή"
 msgid "Word Count"
 msgstr "Καταμέτρηση λέξεων"
 
-msgid "Date Created"
-msgstr "Ημερομηνία δημιουργίας"
-
-msgid "Date Modified"
-msgstr "Ημερομηνία τροποποίησης"
-
 msgid "Subnodes"
 msgstr "Υποκόμβοι"
 
@@ -3215,9 +3209,6 @@ msgstr "Περικοπή"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter για περικοπή, Esc για ακύρωση"
-
-msgid "Show Text"
-msgstr "Εμφάνιση κειμένου"
 
 msgid "Find a node"
 msgstr "Εύρεση κόμβου"

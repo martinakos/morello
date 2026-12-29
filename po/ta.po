@@ -417,6 +417,9 @@ msgstr "கிடைமட்டமாக புரட்டவும்"
 msgid "Flip Vertically"
 msgstr "செங்குத்தாக புரட்டவும்"
 
+msgid "Highlight Text"
+msgstr "உரையைத் தனிப்படுத்து"
+
 msgid "Percentage"
 msgstr "சதவீதம்"
 
@@ -1904,12 +1907,6 @@ msgstr "AI முகவர்களின் அணுகலை அனுமத�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "திறந்த ஆவணத்தை AI முகவர்கள் (MCP) அணுகுவதை அனுமதி அல்லது மறு"
 
-msgid "OCR All _Images"
-msgstr "எல்லாப் படங்களுக்கும் OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR உரை இல்லாத எல்லாப் படங்களையும் OCR ஆல் படி"
-
 msgid "_Re-OCR All Images"
 msgstr "எல்லாப் படங்களுக்கும் OCR ஐ மீண்டும் செய்"
 
@@ -1978,6 +1975,9 @@ msgstr "நிலைமாற்று _படிக்க மட்டும்
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் படிக்க மட்டும் பண்பை மாற்றவும்"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "பக்கத்தின் நீளமான வரிகளை மடக்கு"
 
 msgid "_Password Protect Subtree..."
 msgstr "துணை மரத்தைக் கடவுச்சொல்லால் பாதுகா..."
@@ -2903,12 +2903,6 @@ msgstr "நிறுத்து"
 msgid "Word Count"
 msgstr "சொல் எண்ணிக்கை"
 
-msgid "Date Created"
-msgstr "உருவாக்கப்பட்ட தேதி"
-
-msgid "Date Modified"
-msgstr "தேதி மாற்றப்பட்டது"
-
 msgid "Subnodes"
 msgstr "துணை முனைகள்"
 
@@ -3191,9 +3185,6 @@ msgstr "செதுக்கு"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter செதுக்கும், Esc ரத்து செய்யும்"
-
-msgid "Show Text"
-msgstr "உரையைக் காட்டு"
 
 msgid "Find a node"
 msgstr "முனையைத் தேடு"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 19:03+0100\n"
+"POT-Creation-Date: 2026-12-29 20:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1829,12 +1829,6 @@ msgstr ""
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr ""
 
-msgid "OCR All _Images"
-msgstr ""
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr ""
-
 msgid "_Re-OCR All Images"
 msgstr ""
 
@@ -1902,6 +1896,9 @@ msgid "Toggle _Read Only"
 msgstr ""
 
 msgid "Toggle the Read Only Property of the Selected Node"
+msgstr ""
+
+msgid "Wrap the Long Lines of the Page"
 msgstr ""
 
 msgid "_Password Protect Subtree..."
@@ -2825,12 +2822,6 @@ msgstr ""
 msgid "Word Count"
 msgstr ""
 
-msgid "Date Created"
-msgstr ""
-
-msgid "Date Modified"
-msgstr ""
-
 msgid "Subnodes"
 msgstr ""
 
@@ -2966,6 +2957,9 @@ msgid "Right"
 msgstr ""
 
 msgid "Justify"
+msgstr ""
+
+msgid "Wrap"
 msgstr ""
 
 msgid "Picture"
@@ -3106,9 +3100,6 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
-msgid "Wrap"
-msgstr ""
-
 msgid "Wrap text"
 msgstr ""
 
@@ -3160,7 +3151,7 @@ msgstr ""
 msgid "Flip Vertically"
 msgstr ""
 
-msgid "Show Text"
+msgid "Highlight Text"
 msgstr ""
 
 msgid "Show OCR Text"

@@ -511,11 +511,6 @@ void CtActions::image_ocr()
     }
 }
 
-void CtActions::ocr_all_images()
-{
-    if (CtOcrScan* const pOcrScan = ocr_scan_or_tell(_pCtMainWin)) pOcrScan->read_all(false/*again*/);
-}
-
 void CtActions::reocr_all_images()
 {
     if (CtOcrScan* const pOcrScan = ocr_scan_or_tell(_pCtMainWin)) pOcrScan->read_all(true/*again*/);

@@ -420,6 +420,9 @@ msgstr "Obrni vodoravno"
 msgid "Flip Vertically"
 msgstr "Obrni navpično"
 
+msgid "Highlight Text"
+msgstr "Označi besedilo"
+
 msgid "Percentage"
 msgstr "Odstotek"
 
@@ -1909,12 +1912,6 @@ msgstr "_Dovoli/zavrni dostop agentom UI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Dovoli ali zavrni agentom UI (MCP) dostop do odprtega dokumenta"
 
-msgid "OCR All _Images"
-msgstr "_OCR vseh slik"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Z OCR preberi vse slike brez besedila OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Ponovi OCR vseh slik"
 
@@ -1983,6 +1980,9 @@ msgstr "Preklopi v le za _branje"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Preklopi v le za branje izbrano vozlišče"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Prelomi dolge vrstice strani"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Zaščiti poddrevo z geslom..."
@@ -2909,12 +2909,6 @@ msgstr "Ustavi"
 msgid "Word Count"
 msgstr "Število besed"
 
-msgid "Date Created"
-msgstr "Datum ustvaritve"
-
-msgid "Date Modified"
-msgstr "Datum spremembe"
-
 msgid "Subnodes"
 msgstr "Podrejena vozlišča"
 
@@ -3200,9 +3194,6 @@ msgstr "Obreži"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter obreže, Esc prekliče"
-
-msgid "Show Text"
-msgstr "Pokaži besedilo"
 
 msgid "Find a node"
 msgstr "Najdi vozlišče"

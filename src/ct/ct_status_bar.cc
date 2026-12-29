@@ -132,14 +132,12 @@ void CtStatusBar::paintEvent(QPaintEvent*)
 void CtStatusBar::update_node_fields(const Values& values)
 {
     const std::array<CtString, NumFields> names{
-        _("Node"), _("Tags"), _("Spell Check"), _("Word Count"), _("Size"), _("Date Created"), _("Date Modified"), _("Subnodes")};
+        _("Node"), _("Tags"), _("Spell Check"), _("Word Count"), _("Size"), _("Subnodes")};
     _pMessage->hide();
     _values = values;
     for (size_t i = 0; i < NumFields; ++i) {
-        // the spaces between a time and a date stay
-        const QString value = QString{values[i]}.toHtmlEscaped().replace("  ", "&nbsp; ");
         _fields[i]->setText(QString{"<b>%1:</b> <span style=\"font-weight:100; color:%3\">%2</span>"}
-                                .arg(names[i].toHtmlEscaped(), value, palette().color(QPalette::Text).name()));
+                                .arg(names[i].toHtmlEscaped(), QString{values[i]}.toHtmlEscaped(), palette().color(QPalette::Text).name()));
     }
     _fit_fields();
 }

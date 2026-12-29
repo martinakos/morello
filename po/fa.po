@@ -420,6 +420,9 @@ msgstr "چرخاندن افقی"
 msgid "Flip Vertically"
 msgstr "چرخاندن عمودی"
 
+msgid "Highlight Text"
+msgstr "برجسته کردن متن"
+
 msgid "Percentage"
 msgstr "درصد"
 
@@ -1905,12 +1908,6 @@ msgstr "اجازه/رد دسترسی عامل‌های هوش مصنوعی"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "اجازه دادن یا رد کردن دسترسی عامل‌های هوش مصنوعی (MCP) به سند باز"
 
-msgid "OCR All _Images"
-msgstr "‏OCR همهٔ تصویرها"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "خواندن همهٔ تصویرهای بدون متن OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "تکرار OCR همهٔ تصویرها"
 
@@ -1979,6 +1976,9 @@ msgstr "تغییر وضعیت فقط خواندنی"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "تغییر وضعیت مشخصه فقط خواندنی گره انتخاب شده"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "شکستن خطوط بلند صفحه"
 
 msgid "_Password Protect Subtree..."
 msgstr "محافظت از زیردرخت با رمز عبور..."
@@ -2904,12 +2904,6 @@ msgstr "توقف"
 msgid "Word Count"
 msgstr "تعداد کلمات"
 
-msgid "Date Created"
-msgstr "تاریخ ایجاد"
-
-msgid "Date Modified"
-msgstr "تاریخ تغییر"
-
 msgid "Subnodes"
 msgstr "زیرگره ها"
 
@@ -3191,9 +3185,6 @@ msgstr "برش"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter برش می‌دهد، Esc لغو می‌کند"
-
-msgid "Show Text"
-msgstr "نمایش متن"
 
 msgid "Find a node"
 msgstr "یافتن گره"

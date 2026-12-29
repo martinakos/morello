@@ -419,6 +419,9 @@ msgstr "قلب أفقيًا"
 msgid "Flip Vertically"
 msgstr "قلب رأسيًا"
 
+msgid "Highlight Text"
+msgstr "تمييز النص"
+
 msgid "Percentage"
 msgstr "نسبة مئوية"
 
@@ -1903,12 +1906,6 @@ msgstr "السماح/الرفض لوصول وكلاء الذكاء الاصطن�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "السماح لوكلاء الذكاء الاصطناعي (MCP) بالوصول إلى المستند المفتوح أو رفضه"
 
-msgid "OCR All _Images"
-msgstr "OCR لكل الصور"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "قراءة كل الصور التي ليس لها نص OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "إعادة OCR لكل الصور"
 
@@ -1977,6 +1974,9 @@ msgstr "تفعيل وضع _القراءة فقط"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "تفعيل وضع القراءة فقط في الفرع المحدد"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "التفاف أسطر الصفحة الطويلة"
 
 msgid "_Password Protect Subtree..."
 msgstr "حماية الشجرة الفرعية بكلمة مرور..."
@@ -2902,12 +2902,6 @@ msgstr "إيقاف"
 msgid "Word Count"
 msgstr "عدد الكلمات"
 
-msgid "Date Created"
-msgstr "تاريخ إنشاء الملف"
-
-msgid "Date Modified"
-msgstr "تاريخ تعديل الملف"
-
 msgid "Subnodes"
 msgstr "الأغصان الفرعية"
 
@@ -3183,9 +3177,6 @@ msgstr "اقتصاص"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter للاقتصاص، Esc للإلغاء"
-
-msgid "Show Text"
-msgstr "إظهار النص"
 
 msgid "Find a node"
 msgstr "البحث عن فرع"

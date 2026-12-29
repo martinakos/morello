@@ -443,6 +443,9 @@ msgstr "Көлденеңінен аударыңыз"
 msgid "Flip Vertically"
 msgstr "Тігінен аударыңыз"
 
+msgid "Highlight Text"
+msgstr "Мәтінді бөлектеу"
+
 msgid "Percentage"
 msgstr "Пайыз"
 
@@ -2223,12 +2226,6 @@ msgstr "_ЖИ агенттерінің қатынауына рұқсат бер�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "ЖИ агенттерінің (MCP) ашық құжатқа қатынауына рұқсат беру немесе тыйым салу"
 
-msgid "OCR All _Images"
-msgstr "_Барлық суреттерге OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR мәтіні жоқ барлық суреттерді OCR арқылы оқу"
-
 msgid "_Re-OCR All Images"
 msgstr "Барлық _суреттерге OCR қайталау"
 
@@ -2327,6 +2324,9 @@ msgstr ""
 "Оқу ғана\n"
 "\n"
 "Қалыптаудан құжаттың мәтiнi қорғансын және редакциялау"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Беттің ұзын жолдарын тасымалдау"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Ішкі ағашты құпия сөзбен қорғау..."
@@ -3460,12 +3460,6 @@ msgstr "Тоқтату"
 msgid "Word Count"
 msgstr "Сөздер"
 
-msgid "Date Created"
-msgstr "Жаратылған"
-
-msgid "Date Modified"
-msgstr "Өзгертiлген"
-
 msgid "Subnodes"
 msgstr "Ішкі тармақтар"
 
@@ -3755,9 +3749,6 @@ msgstr "Қию"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter қияды, Esc бас тартады"
-
-msgid "Show Text"
-msgstr "Мәтінді көрсету"
 
 msgid "Find a node"
 msgstr "Түйінді табу"

@@ -110,6 +110,7 @@ void CtTextView::set_buffer(const CtTextBufferPtr& pBuffer)
         _pHost->apply_zoom(_pContext->get_rt_zoom_scale_factor());
         _pHost->set_buffer(_pBuffer);
         setDocument(_pBuffer->document());
+        connect(document(), &QTextDocument::contentsChanged, this, &CtTextView::_give_width_to_aligned_lines, Qt::UniqueConnection);
         _setup_document();
         _apply_buffer_cursor();
         _connCursorSet = _pBuffer->signal_cursor_set().connect([this]() { _apply_buffer_cursor(); });
@@ -140,6 +141,13 @@ void CtTextView::_setup_document()
         document()->setDefaultTextOption(option);
     }
     _apply_margins();
+}
+
+// A page without wrapping has no width in Qt until it is laid out with an aligned line in it
+void CtTextView::_give_width_to_aligned_lines()
+{
+    if (Kind::Page != _kind or not _pBuffer or NoWrap != lineWrapMode() or document()->pageSize().width() > 0) return;
+    if (document()->documentLayout()->property("contentHasAlignment").toBool()) document()->setPageSize(QSizeF(viewport()->width(), -1));
 }
 
 void CtTextView::_apply_margins()
@@ -212,6 +220,16 @@ void CtTextView::set_line_wrap(const bool wrap)
 {
     const LineWrapMode mode = wrap ? LineWrapMode::WidgetWidth : LineWrapMode::NoWrap;
     if (mode != lineWrapMode()) setLineWrapMode(mode);
+}
+
+void CtTextView::change_line_wrap(const bool wrap)
+{
+    if (wrap == (NoWrap != lineWrapMode())) return;
+    const QTextCursor top = cursorForPosition(QPoint{0, 0});
+    const int before = cursorRect(top).top();
+    set_line_wrap(wrap);
+    finish_layout();
+    if (verticalScrollBar()->value() > 0) verticalScrollBar()->setValue(verticalScrollBar()->value() + cursorRect(top).top() - before);
 }
 
 // The cursor

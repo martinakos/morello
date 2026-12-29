@@ -420,6 +420,9 @@ msgstr "Atspėdinti horizontaliai"
 msgid "Flip Vertically"
 msgstr "Atspėdinti vertikaliai"
 
+msgid "Highlight Text"
+msgstr "Paryškinti tekstą"
+
 msgid "Percentage"
 msgstr "Procentai"
 
@@ -1914,12 +1917,6 @@ msgstr "_Leisti/uždrausti DI agentų prieigą"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Leisti arba uždrausti DI agentams (MCP) prieigą prie atverto dokumento"
 
-msgid "OCR All _Images"
-msgstr "_Visų paveikslėlių OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Nuskaityti OCR visus paveikslėlius be OCR teksto"
-
 msgid "_Re-OCR All Images"
 msgstr "_Pakartoti visų paveikslėlių OCR"
 
@@ -1988,6 +1985,9 @@ msgstr "Perjungti tik skaitymo savybę"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Perjungti tik skaitymo savybę pasirinktam užrašui"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Laužyti ilgas puslapio eilutes"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Apsaugoti šaką slaptažodžiu..."
@@ -2913,12 +2913,6 @@ msgstr "Sustabdyti"
 msgid "Word Count"
 msgstr "Žodžių kiekis"
 
-msgid "Date Created"
-msgstr "Sukūrimo data"
-
-msgid "Date Modified"
-msgstr "Modifikavimo data"
-
 msgid "Subnodes"
 msgstr "Antriniai užrašai"
 
@@ -3199,9 +3193,6 @@ msgstr "Apkirpti"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter apkerpa, Esc atšaukia"
-
-msgid "Show Text"
-msgstr "Rodyti tekstą"
 
 msgid "Find a node"
 msgstr "Rasti užrašą"

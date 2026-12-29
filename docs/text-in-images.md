@@ -26,17 +26,16 @@ Matches in images are marked **Text in Images** in the results. Click one to go 
 
 Images are read in the background when you insert them and when you open a document. Reading a document with many images for the first time can take a while. The status bar shows the progress. You can keep working, and the result is saved with the document.
 
-You can also start it yourself:
+You can also read them again:
 
 | To read | Use |
 |:--|:--|
-| Images that have not been read yet | **Tools > OCR All Images** |
-| All images again | **Tools > Re-OCR All Images** |
+| All images | **Tools > Re-OCR All Images** |
 | One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Picture** tab |
 
 ## Check the result
 
-Click an image and open the **Picture** tab. **Show Text** shows the text that was found, and **Rescan** reads the image again.
+Click an image and open the **Picture** tab. **Highlight Text** marks the text that was found, and **Rescan** reads the image again.
 
 To see how many images of a node have been read, open its properties with `F2`.
 

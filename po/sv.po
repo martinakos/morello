@@ -419,6 +419,9 @@ msgstr "Spegelvänd horisontellt"
 msgid "Flip Vertically"
 msgstr "Spegelvänd vertikalt"
 
+msgid "Highlight Text"
+msgstr "Markera text"
+
 msgid "Percentage"
 msgstr "Procent"
 
@@ -1906,12 +1909,6 @@ msgstr "_Tillåt/neka åtkomst för AI-agenter"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Tillåt eller neka AI-agenter (MCP) åtkomst till det öppna dokumentet"
 
-msgid "OCR All _Images"
-msgstr "_OCR för alla bilder"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Läs alla bilder utan OCR-text med OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Kör OCR igen för alla bilder"
 
@@ -1980,6 +1977,9 @@ msgstr "_Skrivskydd på/av"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Skrivskydd på/av för markerad post"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Radbryt sidans långa rader"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Lösenordsskydda grenen..."
@@ -2906,12 +2906,6 @@ msgstr "Stoppa"
 msgid "Word Count"
 msgstr "Ordräkning"
 
-msgid "Date Created"
-msgstr "Skapad"
-
-msgid "Date Modified"
-msgstr "Ändrad"
-
 msgid "Subnodes"
 msgstr "Underposter"
 
@@ -3193,9 +3187,6 @@ msgstr "Beskär"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter beskär, Esc avbryter"
-
-msgid "Show Text"
-msgstr "Visa text"
 
 msgid "Find a node"
 msgstr "Hitta en nod"

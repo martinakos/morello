@@ -422,6 +422,9 @@ msgstr "Yatay Çevir"
 msgid "Flip Vertically"
 msgstr "Dikey Çevir"
 
+msgid "Highlight Text"
+msgstr "Metni Vurgula"
+
 msgid "Percentage"
 msgstr "Yüzde"
 
@@ -1908,12 +1911,6 @@ msgstr "_Yapay Zekâ Aracılarının Erişimine İzin Ver/Reddet"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Yapay Zekâ Aracılarının (MCP) Açık Belgeye Erişimine İzin Ver ya da Reddet"
 
-msgid "OCR All _Images"
-msgstr "_Tüm Resimlere OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR Metni Olmayan Tüm Resimleri OCR ile Oku"
-
 msgid "_Re-OCR All Images"
 msgstr "Tüm _Resimlerde OCR'yi Yinele"
 
@@ -1982,6 +1979,9 @@ msgstr "Yalnız Okunabilir Yap"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Seçili Notun Yalnız Okunabilir Olarak Belirle"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Sayfanın Uzun Satırlarını Kaydır"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Alt Ağacı Parolayla Koru..."
@@ -2907,12 +2907,6 @@ msgstr "Durdur"
 msgid "Word Count"
 msgstr "Kelime Sayısı"
 
-msgid "Date Created"
-msgstr "Oluşturulma Tarihi"
-
-msgid "Date Modified"
-msgstr "Düzenlenme Tarihi"
-
 msgid "Subnodes"
 msgstr "Alt Notlar"
 
@@ -3194,9 +3188,6 @@ msgstr "Kırp"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter kırpar, Esc iptal eder"
-
-msgid "Show Text"
-msgstr "Metni göster"
 
 msgid "Find a node"
 msgstr "Not bul"

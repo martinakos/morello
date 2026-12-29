@@ -443,6 +443,9 @@ msgstr "Перевернуть горизонтально"
 msgid "Flip Vertically"
 msgstr "Перевернуть вертикально"
 
+msgid "Highlight Text"
+msgstr "Выделить текст"
+
 msgid "Percentage"
 msgstr "Проценты"
 
@@ -2231,12 +2234,6 @@ msgstr "_Разрешить/запретить доступ агентам ИИ"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Разрешить или запретить агентам ИИ (MCP) доступ к открытому документу"
 
-msgid "OCR All _Images"
-msgstr "_OCR всех изображений"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Прочитать с помощью OCR все изображения без текста OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Повторить OCR всех изображений"
 
@@ -2336,6 +2333,9 @@ msgstr ""
 "Только чтение\n"
 "\n"
 "Защитить текст документа от форматирования и редактирования"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Переносить длинные строки страницы"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Защитить поддерево паролем..."
@@ -3481,12 +3481,6 @@ msgstr "Остановить"
 msgid "Word Count"
 msgstr "Слов"
 
-msgid "Date Created"
-msgstr "Создан"
-
-msgid "Date Modified"
-msgstr "Изменён"
-
 msgid "Subnodes"
 msgstr "Дочерние ветви"
 
@@ -3776,9 +3770,6 @@ msgstr "Обрезать"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter — обрезать, Esc — отменить"
-
-msgid "Show Text"
-msgstr "Показать текст"
 
 msgid "Find a node"
 msgstr "Найти узел"

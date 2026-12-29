@@ -422,6 +422,9 @@ msgstr "Horizontálne preklopenie"
 msgid "Flip Vertically"
 msgstr "Vertikálne preklopenie"
 
+msgid "Highlight Text"
+msgstr "Zvýrazniť text"
+
 msgid "Percentage"
 msgstr "Percentá"
 
@@ -1913,12 +1916,6 @@ msgstr "_Povoliť/odmietnuť prístup agentom AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Povoliť alebo odmietnuť agentom AI (MCP) prístup k otvorenému dokumentu"
 
-msgid "OCR All _Images"
-msgstr "_OCR všetkých obrázkov"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Prečítať pomocou OCR všetky obrázky bez textu OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Zopakovať OCR všetkých obrázkov"
 
@@ -1987,6 +1984,9 @@ msgstr "Prepnúť \"iba čítanie\""
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Prepnúť \"iba čítanie\" pre vybraný uzol"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Zalamovať dlhé riadky stránky"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Chrániť podstrom heslom..."
@@ -2912,12 +2912,6 @@ msgstr "Zastaviť"
 msgid "Word Count"
 msgstr "Počet slov"
 
-msgid "Date Created"
-msgstr "Dátum vytvorenia"
-
-msgid "Date Modified"
-msgstr "Dátum modifikácie"
-
 msgid "Subnodes"
 msgstr "Poduzly"
 
@@ -3198,9 +3192,6 @@ msgstr "Orezať"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter oreže, Esc zruší"
-
-msgid "Show Text"
-msgstr "Zobraziť text"
 
 msgid "Find a node"
 msgstr "Nájsť uzol"

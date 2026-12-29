@@ -529,7 +529,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"fmt_color_fg", _("Color")}, {"fmt_color_bg", _("Highlight")}, {"fmt_clone", _("Copy Format")}, {"fmt_latest", _("Apply Format")}, {"fmt_rm", _("Clear")},
         {"fmt_highlight_code", _("Code")}, {"spellcheck_toggle", _("Spelling")},
         {"handle_bull_list", _("Bullets")}, {"handle_num_list", _("Numbers")}, {"handle_todo_list", _("To-Do")}, {"fmt_indent", _("Indent")}, {"fmt_unindent", _("Outdent")},
-        {"fmt_justify_left", _("Left")}, {"fmt_justify_center", _("Center")}, {"fmt_justify_right", _("Right")}, {"fmt_justify_fill", _("Justify")},
+        {"fmt_justify_left", _("Left")}, {"fmt_justify_center", _("Center")}, {"fmt_justify_right", _("Right")}, {"fmt_justify_fill", _("Justify")}, {"tree_node_toggle_wrap", _("Wrap")},
         {"handle_image", _("Picture")}, {"handle_table", _("Table")}, {"handle_embfile", _("File")}, {"toggle_drawing_mode", _("Drawing")},
         {"handle_link", _("Link")}, {"handle_anchor", _("Anchor")}, {"insert_toc", _("TOC")}, {"handle_latex", _("LaTeX")}, {"insert_special_char", _("Symbol")},
         {"insert_emoji", _("Emoji")}, {"insert_timestamp", _("Timestamp")}, {"insert_horiz_line", _("Line")},
@@ -909,20 +909,19 @@ void CtToolStrip::update_states()
     f_set("spellcheck_toggle", _pCtConfig->enableSpellCheck);
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     f_set("tree_node_toggle_ro", currIter and currIter.get_node_read_only());
+    f_set("tree_node_toggle_wrap", currIter and currIter.get_node_line_wrap());
     _show_information("nodes", _pNodeDates, currIter ? CtDialogs::dates_text(currIter.get_node_creating_time(), currIter.get_node_modification_time(),
                                                                              _pCtConfig->timestampFormat) : CtString{});
     // In the page or in the cell where the cursor is
     if (not is_page_visible() or not isVisible()) return;
-    CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
-    // Lines that do not wrap have no width to be aligned in. The cells of a table always have one
-    const bool canAlign = QTextEdit::NoWrap != _pCtMainWin->active_text_view().lineWrapMode();
-    for (const char* commandId : {"fmt_justify_left", "fmt_justify_center", "fmt_justify_right", "fmt_justify_fill"}) {
-        const auto it = _buttons.find(commandId);
-        if (it != _buttons.end()) for (CtStripButton* pButton : it->second) {
-            pButton->set_allowed(canAlign);
-            pButton->set_why_not_allowed(canAlign ? CtString{} : _("Disabled because Wrap Lines is off in the Node Properties"));
-        }
-        if (not canAlign) format.commands.erase(commandId);
+    const CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
+    // Only lines that go on in the next one can be filled. The ones of the cells of a table always wrap
+    const bool canFill = QTextEdit::NoWrap != _pCtMainWin->active_text_view().lineWrapMode();
+    _pCtMainWin->get_ct_menu().set_sensitive("fmt_justify_fill", canFill);
+    const auto itFill = _buttons.find("fmt_justify_fill");
+    if (itFill != _buttons.end()) for (CtStripButton* pButton : itFill->second) {
+        pButton->set_allowed(canFill);
+        pButton->set_why_not_allowed(canFill ? CtString{} : _("Disabled because Wrap Lines is off in the Node Properties"));
     }
     for (const char* commandId : {"fmt_bold", "fmt_italic", "fmt_underline", "fmt_strikethrough", "fmt_monospace", "fmt_superscript", "fmt_subscript",
                                   "fmt_small", "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_justify_left", "fmt_justify_center",

@@ -443,6 +443,9 @@ msgstr "Kóldeneńinen aýdaryńyz"
 msgid "Flip Vertically"
 msgstr "Tiginen aýdaryńyz"
 
+msgid "Highlight Text"
+msgstr "Mätındı bölekteu"
+
 msgid "Percentage"
 msgstr "Paıyz"
 
@@ -2224,12 +2227,6 @@ msgstr "_JI agentteriniń qatynaýyna ruqsat berý/tyıym salý"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "JI agentteriniń (MCP) ashyq qujatqa qatynaýyna ruqsat berý nemese tyıym salý"
 
-msgid "OCR All _Images"
-msgstr "_Barlyq sýretterge OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR mátini joq barlyq sýretterdi OCR arqyly oqý"
-
 msgid "_Re-OCR All Images"
 msgstr "Barlyq _sýretterge OCR qaıtalaý"
 
@@ -2328,6 +2325,9 @@ msgstr ""
 "Oqý ǵana\n"
 "\n"
 "Qalyptaýdan qujattyń mátini qorǵansyn jáne redaksıalaý"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Bettıñ uzyn joldaryn tasymaldau"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Ishki aǵashty qupıa sózben qorǵaý..."
@@ -3464,12 +3464,6 @@ msgstr "Toqtatý"
 msgid "Word Count"
 msgstr "Sózder"
 
-msgid "Date Created"
-msgstr "Jaratylǵan"
-
-msgid "Date Modified"
-msgstr "Ózgertilgen"
-
 msgid "Subnodes"
 msgstr "Ishki tarmaqtar"
 
@@ -3759,9 +3753,6 @@ msgstr "Qiu"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter qiady, Esc bas tartady"
-
-msgid "Show Text"
-msgstr "Mätındı körsetu"
 
 msgid "Find a node"
 msgstr "Túıindi tabý"

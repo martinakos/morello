@@ -384,8 +384,18 @@ void CtConfig::_update_old_ui_lists(const int version)
     const auto f_update = [](std::string& uiList, const char* now, const std::vector<std::string>& before) {
         if (vec::exists(before, uiList)) uiList = now;
     };
+    // Version 13
+    const std::string home13 = str::replace(std::string{CtConst::TOOL_STRIP_HOME_DEFAULT}, "tree_node_toggle_wrap,", "");
+    f_update(toolStripHomeUiList, CtConst::TOOL_STRIP_HOME_DEFAULT, {home13});
+    if (version >= 13) return;
+
+    // Version 12
+    const std::string tools12 = str::replace(std::string{CtConst::MENUBAR_TOOLS_DEFAULT}, "reocr_all_images", "ocr_all_images,reocr_all_images");
+    f_update(menubarToolsUiList, CtConst::MENUBAR_TOOLS_DEFAULT, {tools12});
+    if (version >= 12) return;
+
     // Version 11
-    f_update(menubarToolsUiList, CtConst::MENUBAR_TOOLS_DEFAULT, {"spellcheck_toggle,separator," + std::string{CtConst::MENUBAR_TOOLS_DEFAULT} + ",separator,toggle_show_timeline_panel"});
+    f_update(menubarToolsUiList, CtConst::MENUBAR_TOOLS_DEFAULT, {"spellcheck_toggle,separator," + tools12 + ",separator,toggle_show_timeline_panel"});
     if (version >= 11) return;
 
     // Version 10
@@ -418,7 +428,7 @@ void CtConfig::_update_old_ui_lists(const int version)
     if (version >= 7) return;
 
     // Version 6
-    const std::string home6 = str::replace(std::string{CtConst::TOOL_STRIP_HOME_DEFAULT}, ",separator,spellcheck_toggle", "");
+    const std::string home6 = str::replace(home13, ",separator,spellcheck_toggle", "");
     f_update(toolStripHomeUiList, CtConst::TOOL_STRIP_HOME_DEFAULT, {home6});
     f_update(menubarFormatUiList, CtConst::MENUBAR_FORMAT_DEFAULT, {str::replace(format7,
         "fmt_unindent,separator,", "fmt_unindent,separator,head_expand,head_collapse,separator,")});

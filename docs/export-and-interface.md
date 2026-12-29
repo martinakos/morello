@@ -85,4 +85,4 @@ The fonts of the text, of monospace text and of the tree, and the size of the to
 
 ## Status bar
 
-The status bar shows the cursor position, the node ID, tags, word count, size, dates and number of subnodes of the page, and the zoom. While images are read, it also shows [how many are done](text-in-images.md#when-images-are-read).
+The status bar shows the cursor position, the node ID, tags, word count, size and number of subnodes of the page, and the zoom. The dates of the page are at the right end of the **Tree** tab. While images are read, it also shows [how many are done](text-in-images.md#when-images-are-read).

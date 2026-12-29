@@ -76,7 +76,11 @@ QGroupBox* group_box(const CtString& title, const bool framed = false);
 // OK and Cancel at the bottom. False when the dialog is cancelled, and without a user in front of it. The name of the OK
 // button can say what it does. pOther goes to the other side
 bool run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout, const CtString& okName = {}, QWidget* pOther = nullptr,
-                   const std::function<bool()>& fCheck = {} /*false keeps it open*/);
+                   const std::function<bool()>& fCheck = {} /*false keeps it open*/, bool isMovable = false);
+
+// As QDialog::exec(), for a dialog that the user can move. GNOME fixes the modal ones to their window. This one is not modal for
+// the desktop, and the other windows of the program wait until it is closed
+int exec_movable(QDialog& dialog);
 
 struct CtChooseItem
 {

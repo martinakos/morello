@@ -423,6 +423,9 @@ msgstr "Перевернути горизонтально"
 msgid "Flip Vertically"
 msgstr "Перевернути вертикально"
 
+msgid "Highlight Text"
+msgstr "Виділити текст"
+
 msgid "Percentage"
 msgstr "Відсотки"
 
@@ -1910,12 +1913,6 @@ msgstr "_Дозволити/заборонити доступ агентам Ш�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Дозволити або заборонити агентам ШІ (MCP) доступ до відкритого документа"
 
-msgid "OCR All _Images"
-msgstr "_OCR усіх зображень"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Прочитати за допомогою OCR усі зображення без тексту OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Повторити OCR усіх зображень"
 
@@ -1984,6 +1981,9 @@ msgstr "Тільки читання"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Режим тільки читання для гілки"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Переносити довгі рядки сторінки"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Захистити піддерево паролем..."
@@ -2909,12 +2909,6 @@ msgstr "Зупинити"
 msgid "Word Count"
 msgstr "Кількість слів"
 
-msgid "Date Created"
-msgstr "Дата створення"
-
-msgid "Date Modified"
-msgstr "Дата зміни"
-
 msgid "Subnodes"
 msgstr "Дочірні гілки"
 
@@ -3194,9 +3188,6 @@ msgstr "Обрізати"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter — обрізати, Esc — скасувати"
-
-msgid "Show Text"
-msgstr "Показати текст"
 
 msgid "Find a node"
 msgstr "Знайти гілку"

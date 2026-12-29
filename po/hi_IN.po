@@ -418,6 +418,9 @@ msgstr "क्षैतिज रूप से पलटें"
 msgid "Flip Vertically"
 msgstr "लंबवत रूप से पलटें"
 
+msgid "Highlight Text"
+msgstr "पाठ हाइलाइट करें"
+
 msgid "Percentage"
 msgstr "प्रतिशत"
 
@@ -1902,12 +1905,6 @@ msgstr "AI एजेंटों की पहुँच स्वीकार/�
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "खुले दस्तावेज़ तक AI एजेंटों (MCP) की पहुँच स्वीकार या अस्वीकार करें"
 
-msgid "OCR All _Images"
-msgstr "सभी छवियों का OCR"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR पाठ के बिना सभी छवियाँ OCR से पढ़ें"
-
 msgid "_Re-OCR All Images"
 msgstr "सभी छवियों का OCR दोबारा करें"
 
@@ -1976,6 +1973,9 @@ msgstr "टॉगल करें _केवल पढ़ने के लिए
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "चयनित नोड की रीड ओनली प्रॉपर्टी को टॉगल करें"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "पृष्ठ की लंबी पंक्तियाँ लपेटें"
 
 msgid "_Password Protect Subtree..."
 msgstr "उपवृक्ष को पासवर्ड से सुरक्षित करें..."
@@ -2903,12 +2903,6 @@ msgstr "रोकें"
 msgid "Word Count"
 msgstr "शब्द गणना"
 
-msgid "Date Created"
-msgstr "निर्माण की तिथि"
-
-msgid "Date Modified"
-msgstr "तिथि संशोधित"
-
 msgid "Subnodes"
 msgstr "सबनोड्स"
 
@@ -3183,9 +3177,6 @@ msgstr "काट-छाँट"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter से काटें, Esc से रद्द करें"
-
-msgid "Show Text"
-msgstr "पाठ दिखाएँ"
 
 msgid "Find a node"
 msgstr "नोड खोजें"

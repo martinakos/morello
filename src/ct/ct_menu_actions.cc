@@ -267,8 +267,6 @@ void CtMenu::_init_actions(CtActions* pActions)
         _add(CtMenuAction{tools_cat, "toggle_agent_access", "ct_network", _("Allow/Deny _AI Agent Access"), "",
             _("Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"), [pActions](){ pActions->toggle_agent_access(); }});
 #ifdef HAVE_NCNN
-        _add(CtMenuAction{tools_cat, "ocr_all_images", "ct_find", _("OCR All _Images"), "",
-            _("Run OCR on All Images Without OCR Text"), [pActions](){ pActions->ocr_all_images(); }});
         _add(CtMenuAction{tools_cat, "reocr_all_images", "ct_find", _("_Re-OCR All Images"), "",
             _("Re-run OCR on All Images"), [pActions](){ pActions->reocr_all_images(); }});
 #endif
@@ -295,6 +293,8 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Edit the Properties of the Selected Node"), [pActions](){ pActions->node_edit(); }});
         _add(CtMenuAction{tree_cat, "tree_node_toggle_ro", "ct_locked", _("Toggle _Read Only"), "<shift><alt>r",
             _("Toggle the Read Only Property of the Selected Node"), [pActions](){ pActions->node_toggle_read_only(); }});
+        _add(CtMenuAction{tree_cat, "tree_node_toggle_wrap", "ct_wrap", _("Wrap Lines"), "",
+            _("Wrap the Long Lines of the Page"), [pActions](){ pActions->node_toggle_line_wrap(); }});
         _add(CtMenuAction{tree_cat, "tree_node_protect", "ct_shield", _("_Password Protect Subtree..."), "",
             _("Encrypt the Selected Node and its Subnodes with a Password"), [pActions](){ pActions->node_protect(); }});
         _add(CtMenuAction{tree_cat, "tree_node_change_password", "ct_keys", _("Chan_ge Subtree Password..."), "",

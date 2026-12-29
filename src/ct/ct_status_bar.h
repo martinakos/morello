@@ -45,7 +45,7 @@ public:
     // A message until the details of a node are shown again
     void update_status(const CtString& text);
 
-    enum Field { Node, Tags, SpellCheck, WordCount, Size, DateCreated, DateModified, Subnodes, NumFields };
+    enum Field { Node, Tags, SpellCheck, WordCount, Size, Subnodes, NumFields };
     using Values = std::array<CtString, NumFields>;
     // An empty value is not shown
     void update_node_fields(const Values& values);

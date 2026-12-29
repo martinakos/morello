@@ -420,6 +420,9 @@ msgstr "Peilaa vaakasuunnassa"
 msgid "Flip Vertically"
 msgstr "Peilaa pystysuunnassa"
 
+msgid "Highlight Text"
+msgstr "Korosta teksti"
+
 msgid "Percentage"
 msgstr "Prosentit"
 
@@ -1911,12 +1914,6 @@ msgstr "_Salli/estä tekoälyagenttien pääsy"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Salli tai estä tekoälyagenttien (MCP) pääsy avoimeen asiakirjaan"
 
-msgid "OCR All _Images"
-msgstr "_OCR kaikille kuville"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Lue OCR:llä kaikki kuvat, joilla ei ole OCR-tekstiä"
-
 msgid "_Re-OCR All Images"
 msgstr "OCR _uudelleen kaikille kuville"
 
@@ -1985,6 +1982,9 @@ msgstr "Vaihda Vain _luku"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Vaihda valitun solmun Vain luku -ominaisuutta"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Rivitä sivun pitkät rivit"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Suojaa haara salasanalla..."
@@ -2911,12 +2911,6 @@ msgstr "Pysäytä"
 msgid "Word Count"
 msgstr "Sanojen lukumäärä"
 
-msgid "Date Created"
-msgstr "Päivämäärä luotu"
-
-msgid "Date Modified"
-msgstr "Päivämäärä muutettu"
-
 msgid "Subnodes"
 msgstr "Alasolmut"
 
@@ -3197,9 +3191,6 @@ msgstr "Rajaa"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter rajaa, Esc peruuttaa"
-
-msgid "Show Text"
-msgstr "Näytä teksti"
 
 msgid "Find a node"
 msgstr "Etsi solmu"

@@ -427,6 +427,9 @@ msgstr "Basculement horizontal"
 msgid "Flip Vertically"
 msgstr "Basculement vertical"
 
+msgid "Highlight Text"
+msgstr "Surligner le texte"
+
 msgid "Percentage"
 msgstr "Pourcentage"
 
@@ -1948,12 +1951,6 @@ msgstr "_Autoriser/refuser l'accès des agents IA"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Autoriser ou refuser aux agents IA (MCP) l'accès au document ouvert"
 
-msgid "OCR All _Images"
-msgstr "_OCR de toutes les images"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Lire par OCR toutes les images sans texte OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Refaire l'OCR de toutes les images"
 
@@ -2024,6 +2021,9 @@ msgstr "Activer/Désactiver la p_rotection en écriture"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Activer/Désactiver la protection en écriture du noeud sélectionné"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Renvoyer à la ligne les longues lignes de la page"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Protéger la branche par mot de passe..."
@@ -2975,12 +2975,6 @@ msgstr "Arrêter"
 msgid "Word Count"
 msgstr "Compter les mots"
 
-msgid "Date Created"
-msgstr "Date de création"
-
-msgid "Date Modified"
-msgstr "Date de dernière modification"
-
 msgid "Subnodes"
 msgstr "Sous-nœuds"
 
@@ -3265,9 +3259,6 @@ msgstr "Rogner"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Entrée rogne, Échap annule"
-
-msgid "Show Text"
-msgstr "Afficher le texte"
 
 msgid "Find a node"
 msgstr "Rechercher un nœud"

@@ -96,6 +96,7 @@ public:
     // The command that deletes a node and the ones below it, without asking
     std::unique_ptr<CtCommand> node_delete_build_command(const CtTreeIter& topCtIter);
     void node_toggle_read_only();
+    void node_toggle_line_wrap();
     void node_protect();
     void node_unprotect();
     void node_change_password();
@@ -257,7 +258,6 @@ public:
     void image_link_edit();
     void image_link_dismiss();
     void image_ocr();
-    void ocr_all_images();
     void reocr_all_images();
 
     // ---- ct_actions_table.cc

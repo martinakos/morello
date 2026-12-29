@@ -53,6 +53,8 @@ public:
     // Of the lines without an alignment of their own
     void set_default_alignment(Qt::Alignment alignment);
     void set_line_wrap(bool wrap);
+    // The same text stays at the top
+    void change_line_wrap(bool wrap);
     // The page can be scrolled at least this far, for what goes beyond the text, such as a drawing
     void set_minimum_extent(int width, int height);
     // Gives the whole text and its objects their places now. Qt leaves the end of a long text for later
@@ -122,6 +124,7 @@ private:
     bool _can_change() const;
     void _setup_document();
     void _apply_margins();
+    void _give_width_to_aligned_lines();
     void _apply_minimum_extent();
     void _apply_buffer_cursor();
     void _on_view_cursor_moved();

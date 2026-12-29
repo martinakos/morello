@@ -422,6 +422,9 @@ msgstr "Převrátit vodorovně"
 msgid "Flip Vertically"
 msgstr "Převrátit svisle"
 
+msgid "Highlight Text"
+msgstr "Zvýraznit text"
+
 msgid "Percentage"
 msgstr "Procenta"
 
@@ -1917,12 +1920,6 @@ msgstr "Povolit/_odepřít přístup agentům AI"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "Povolit nebo odepřít agentům AI (MCP) přístup k otevřenému dokumentu"
 
-msgid "OCR All _Images"
-msgstr "_OCR všech obrázků"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "Přečíst pomocí OCR všechny obrázky bez textu OCR"
-
 msgid "_Re-OCR All Images"
 msgstr "_Zopakovat OCR všech obrázků"
 
@@ -1991,6 +1988,9 @@ msgstr "Přepnout pouze pro čt_ení"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "Přepnout vlastnost pouze pro čtení vybraného uzlu"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "Zalamovat dlouhé řádky stránky"
 
 msgid "_Password Protect Subtree..."
 msgstr "_Chránit podstrom heslem..."
@@ -2916,12 +2916,6 @@ msgstr "Zastavit"
 msgid "Word Count"
 msgstr "Počet slov"
 
-msgid "Date Created"
-msgstr "Datum vytvoření"
-
-msgid "Date Modified"
-msgstr "Datum změny"
-
 msgid "Subnodes"
 msgstr "Podřízené uzly"
 
@@ -3203,9 +3197,6 @@ msgstr "Oříznout"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter ořízne, Esc zruší"
-
-msgid "Show Text"
-msgstr "Zobrazit text"
 
 msgid "Find a node"
 msgstr "Najít uzel"

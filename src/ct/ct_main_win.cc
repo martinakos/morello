@@ -303,12 +303,6 @@ void CtMainWin::update_selected_node_statusbar_info()
     values[CtStatusBar::Size] = totalBytes < 1024 ? CtString{str::format("%s B", totalBytes)} :
         CtString{totalBytes < 1024 * 1024 ? QString::number(totalBytes / 1024.0, 'f', 1) + " KB" : QString::number(totalBytes / (1024.0 * 1024.0), 'f', 1) + " MB"};
 
-    if (treeIter.get_node_creating_time() > 0) {
-        values[CtStatusBar::DateCreated] = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_creating_time());
-    }
-    if (treeIter.get_node_modification_time() > 0) {
-        values[CtStatusBar::DateModified] = str::time_format(_pCtConfig->timestampFormat, treeIter.get_node_modification_time());
-    }
     size_t children{0u};
     for (CtTreeIter child = treeIter.first_child(); child; ++child) ++children;
     values[CtStatusBar::Subnodes] = std::to_string(children);

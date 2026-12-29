@@ -420,6 +420,9 @@ msgstr "左右反転"
 msgid "Flip Vertically"
 msgstr "上下反転"
 
+msgid "Highlight Text"
+msgstr "文字をハイライト"
+
 msgid "Percentage"
 msgstr "パーセント"
 
@@ -1909,12 +1912,6 @@ msgstr "AI エージェントのアクセスを許可/拒否(_A)"
 msgid "Toggle Allow/Deny AI Agent (MCP) Access to the Open Document"
 msgstr "開いているドキュメントへの AI エージェント (MCP) のアクセスを許可または拒否"
 
-msgid "OCR All _Images"
-msgstr "すべての画像を OCR(_I)"
-
-msgid "Run OCR on All Images Without OCR Text"
-msgstr "OCR テキストのないすべての画像を OCR で読み取る"
-
 msgid "_Re-OCR All Images"
 msgstr "すべての画像を再 OCR(_R)"
 
@@ -1983,6 +1980,9 @@ msgstr "編集禁止に設定/解除(_R)"
 
 msgid "Toggle the Read Only Property of the Selected Node"
 msgstr "編集禁止属性を設定/解除"
+
+msgid "Wrap the Long Lines of the Page"
+msgstr "ページの長い行を折り返す"
 
 msgid "_Password Protect Subtree..."
 msgstr "サブツリーをパスワードで保護(_P)..."
@@ -2908,12 +2908,6 @@ msgstr "停止"
 msgid "Word Count"
 msgstr "ワード数"
 
-msgid "Date Created"
-msgstr "作成日時"
-
-msgid "Date Modified"
-msgstr "更新日時"
-
 msgid "Subnodes"
 msgstr "サブノード"
 
@@ -3195,9 +3189,6 @@ msgstr "切り抜き"
 
 msgid "Enter crops, Esc cancels"
 msgstr "Enter で切り抜き、Esc でキャンセル"
-
-msgid "Show Text"
-msgstr "文字を表示"
 
 msgid "Find a node"
 msgstr "ノードを検索"
