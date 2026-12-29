@@ -3139,8 +3139,8 @@ msgstr "Dodaj stupac"
 msgid "Remove Link"
 msgstr "Ukloni poveznicu"
 
-msgid "Read Text"
-msgstr "Pročitaj tekst"
+msgid "Rescan"
+msgstr "Ponovno skeniraj"
 
 msgid "Save As"
 msgstr "Spremi kao"

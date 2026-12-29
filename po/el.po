@@ -3156,8 +3156,8 @@ msgstr "Προσθήκη στήλης"
 msgid "Remove Link"
 msgstr "Χωρίς σύνδεσμο"
 
-msgid "Read Text"
-msgstr "Ανάγνωση κειμένου"
+msgid "Rescan"
+msgstr "Νέα σάρωση"
 
 msgid "Save As"
 msgstr "Αποθήκευση ως"

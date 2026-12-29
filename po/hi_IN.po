@@ -3124,8 +3124,8 @@ msgstr "कॉलम जोड़ें"
 msgid "Remove Link"
 msgstr "लिंक हटाएँ"
 
-msgid "Read Text"
-msgstr "पाठ पढ़ें"
+msgid "Rescan"
+msgstr "फिर से स्कैन करें"
 
 msgid "Save As"
 msgstr "इस रूप सहेजें"

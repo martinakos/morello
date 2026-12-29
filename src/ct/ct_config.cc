@@ -384,6 +384,10 @@ void CtConfig::_update_old_ui_lists(const int version)
     const auto f_update = [](std::string& uiList, const char* now, const std::vector<std::string>& before) {
         if (vec::exists(before, uiList)) uiList = now;
     };
+    // Version 11
+    f_update(menubarToolsUiList, CtConst::MENUBAR_TOOLS_DEFAULT, {"spellcheck_toggle,separator," + std::string{CtConst::MENUBAR_TOOLS_DEFAULT} + ",separator,toggle_show_timeline_panel"});
+    if (version >= 11) return;
+
     // Version 10
     const std::string image10 = str::replace(std::string{CtConst::POPUP_IMAGE_DEFAULT}, "img_crop", "img_edit");
     f_update(popupImageUiList, CtConst::POPUP_IMAGE_DEFAULT, {image10, str::replace(image10, ",separator,img_ocr", "")});

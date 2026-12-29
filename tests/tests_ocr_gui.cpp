@@ -607,7 +607,7 @@ TEST_F(OcrInTableGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
 }
 
-// Read Text and Show Text of the tool strip
+// Rescan and Show Text of the tool strip
 TEST_F(OcrScanGui, PictureTab)
 {
     open_scan_document(0);

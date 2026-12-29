@@ -33,7 +33,7 @@
 class CtConfig
 {
 public:
-    static constexpr int UI_LISTS_VERSION{11}; // one more when the default buttons or menu entries change
+    static constexpr int UI_LISTS_VERSION{12}; // one more when the default buttons or menu entries change
 
     static CtConfig* GetCtConfig(); /* This is the core instance which is unique and lives with the app */
     static const CtConfig& defaults(); // the default values, without any file

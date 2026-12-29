@@ -3140,8 +3140,8 @@ msgstr "Pridėti stulpelį"
 msgid "Remove Link"
 msgstr "Pašalinti nuorodą"
 
-msgid "Read Text"
-msgstr "Skaityti tekstą"
+msgid "Rescan"
+msgstr "Nuskaityti iš naujo"
 
 msgid "Save As"
 msgstr "Išsaugoti kaip"

@@ -279,8 +279,7 @@ const inline static char* MENUBAR_FORMAT_DEFAULT {
     "fmt_justify_fill,}"
 };
 const inline static char* MENUBAR_TOOLS_DEFAULT {
-    "spellcheck_toggle,separator,command_palette,toggle_agent_access,separator,ocr_all_images,"
-    "reocr_all_images,separator,toggle_show_timeline_panel"
+    "command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images"
 };
 const inline static char* MENUBAR_TREE_DEFAULT {
     "tree_add_node,tree_add_subnode,tree_dup_node,"

@@ -3124,8 +3124,8 @@ msgstr "إضافة عمود"
 msgid "Remove Link"
 msgstr "إزالة الرابط"
 
-msgid "Read Text"
-msgstr "قراءة النص"
+msgid "Rescan"
+msgstr "إعادة المسح"
 
 msgid "Save As"
 msgstr "حفظ بصيغة"

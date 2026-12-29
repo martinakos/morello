@@ -3143,8 +3143,8 @@ msgstr "Kolom toevoegen"
 msgid "Remove Link"
 msgstr "Link verwijderen"
 
-msgid "Read Text"
-msgstr "Tekst lezen"
+msgid "Rescan"
+msgstr "Opnieuw scannen"
 
 msgid "Save As"
 msgstr "Opslaan als"

@@ -3147,8 +3147,8 @@ msgstr "Spalte hinzufügen"
 msgid "Remove Link"
 msgstr "Link entfernen"
 
-msgid "Read Text"
-msgstr "Text lesen"
+msgid "Rescan"
+msgstr "Erneut scannen"
 
 msgid "Save As"
 msgstr "Speichern unter"

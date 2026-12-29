@@ -3141,8 +3141,8 @@ msgstr "Dodaj stolpec"
 msgid "Remove Link"
 msgstr "Odstrani povezavo"
 
-msgid "Read Text"
-msgstr "Preberi besedilo"
+msgid "Rescan"
+msgstr "Ponovno preberi"
 
 msgid "Save As"
 msgstr "Shrani kot"

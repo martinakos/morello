@@ -3696,8 +3696,8 @@ msgstr "Бағана қосылу"
 msgid "Remove Link"
 msgstr "Сілтемесіз"
 
-msgid "Read Text"
-msgstr "Мәтінді оқу"
+msgid "Rescan"
+msgstr "Қайта сканерлеу"
 
 msgid "Save As"
 msgstr "Басқаша сақтау"

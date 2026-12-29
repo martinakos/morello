@@ -3134,8 +3134,8 @@ msgstr "Ավելացնել սյունակ"
 msgid "Remove Link"
 msgstr "Հեռացնել հղումը"
 
-msgid "Read Text"
-msgstr "Կարդալ տեքստը"
+msgid "Rescan"
+msgstr "Նորից սկանավորել"
 
 msgid "Save As"
 msgstr "Պահպանել որպես"

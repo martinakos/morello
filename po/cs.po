@@ -3144,8 +3144,8 @@ msgstr "Přidat sloupec"
 msgid "Remove Link"
 msgstr "Odebrat odkaz"
 
-msgid "Read Text"
-msgstr "Přečíst text"
+msgid "Rescan"
+msgstr "Znovu načíst"
 
 msgid "Save As"
 msgstr "Uložit jako"

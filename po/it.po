@@ -3140,8 +3140,8 @@ msgstr "Aggiungi colonna"
 msgid "Remove Link"
 msgstr "Rimuovi link"
 
-msgid "Read Text"
-msgstr "Leggi testo"
+msgid "Rescan"
+msgstr "Riscansiona"
 
 msgid "Save As"
 msgstr "Salva come"

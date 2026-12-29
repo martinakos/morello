@@ -3700,8 +3700,8 @@ msgstr "Baǵana qosylý"
 msgid "Remove Link"
 msgstr "Sıltemesız"
 
-msgid "Read Text"
-msgstr "Mätındı oqu"
+msgid "Rescan"
+msgstr "Qaıta skanerleý"
 
 msgid "Save As"
 msgstr "Basqasha saqtaý"

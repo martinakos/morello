@@ -3132,8 +3132,8 @@ msgstr "புதிய நெடுவரிசை"
 msgid "Remove Link"
 msgstr "இணைப்பை நீக்கு"
 
-msgid "Read Text"
-msgstr "உரையைப் படி"
+msgid "Rescan"
+msgstr "மீண்டும் வருடு"
 
 msgid "Save As"
 msgstr "வேறாகச் சேமி"

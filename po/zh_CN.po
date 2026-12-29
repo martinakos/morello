@@ -3122,8 +3122,8 @@ msgstr "添加列"
 msgid "Remove Link"
 msgstr "移除链接"
 
-msgid "Read Text"
-msgstr "识别文字"
+msgid "Rescan"
+msgstr "重新扫描"
 
 msgid "Save As"
 msgstr "另存为"

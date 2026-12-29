@@ -3149,8 +3149,8 @@ msgstr "Añadir columna"
 msgid "Remove Link"
 msgstr "Quitar enlace"
 
-msgid "Read Text"
-msgstr "Leer texto"
+msgid "Rescan"
+msgstr "Reescanear"
 
 msgid "Save As"
 msgstr "Guardar como"

@@ -3117,8 +3117,8 @@ msgstr "新增欄"
 msgid "Remove Link"
 msgstr "移除連結"
 
-msgid "Read Text"
-msgstr "辨識文字"
+msgid "Rescan"
+msgstr "重新掃描"
 
 msgid "Save As"
 msgstr "另存為"

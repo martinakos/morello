@@ -3717,8 +3717,8 @@ msgstr "Добавить столбец"
 msgid "Remove Link"
 msgstr "Убрать ссылку"
 
-msgid "Read Text"
-msgstr "Прочитать текст"
+msgid "Rescan"
+msgstr "Сканировать снова"
 
 msgid "Save As"
 msgstr "Сохранить как"

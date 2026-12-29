@@ -3139,8 +3139,8 @@ msgstr "Pridať stĺpec"
 msgid "Remove Link"
 msgstr "Odstrániť odkaz"
 
-msgid "Read Text"
-msgstr "Prečítať text"
+msgid "Rescan"
+msgstr "Znova naskenovať"
 
 msgid "Save As"
 msgstr "Uložiť ako"

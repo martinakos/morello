@@ -103,7 +103,7 @@ Click an image to select it, and open the **Picture** tab. If the image has a li
 
 - **Width** and **Height** are in pixels (**px**) or in a percentage of the original size (**%**). **Keep Shape** keeps the proportions.
 - You can rotate, flip and crop the image, and add or remove its link.
-- **Read Text** and **Show Text** are for the [text in images](text-in-images.md).
+- **Rescan** and **Show Text** are for the [text in images](text-in-images.md).
 
 To crop an image, press **Crop**. Drag the sides of the frame, or draw a new one with the mouse. Press **Crop** again, or `Enter`, to keep what is inside. `Esc` or a click outside the image leaves it as it was.
 

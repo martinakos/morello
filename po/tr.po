@@ -3135,8 +3135,8 @@ msgstr "Sütun Ekle"
 msgid "Remove Link"
 msgstr "Bağlantıyı kaldır"
 
-msgid "Read Text"
-msgstr "Metni oku"
+msgid "Rescan"
+msgstr "Yeniden Tara"
 
 msgid "Save As"
 msgstr "Farklı Kaydet"

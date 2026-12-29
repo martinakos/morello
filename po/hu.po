@@ -3138,8 +3138,8 @@ msgstr "Oszlop hozzáadása"
 msgid "Remove Link"
 msgstr "Hivatkozás törlése"
 
-msgid "Read Text"
-msgstr "Szöveg olvasása"
+msgid "Rescan"
+msgstr "Újraolvasás"
 
 msgid "Save As"
 msgstr "Mentés másként"

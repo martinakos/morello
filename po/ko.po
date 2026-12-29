@@ -3131,8 +3131,8 @@ msgstr "열 추가"
 msgid "Remove Link"
 msgstr "링크 제거"
 
-msgid "Read Text"
-msgstr "글자 읽기"
+msgid "Rescan"
+msgstr "다시 스캔"
 
 msgid "Save As"
 msgstr "다른 이름으로 저장"

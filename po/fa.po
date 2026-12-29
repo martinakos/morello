@@ -3132,8 +3132,8 @@ msgstr "اضافه کردن ستون"
 msgid "Remove Link"
 msgstr "حذف پیوند"
 
-msgid "Read Text"
-msgstr "خواندن متن"
+msgid "Rescan"
+msgstr "اسکن دوباره"
 
 msgid "Save As"
 msgstr "ذخیره به عنوان"

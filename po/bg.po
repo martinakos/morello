@@ -3140,8 +3140,8 @@ msgstr "Добави колона"
 msgid "Remove Link"
 msgstr "Махни връзката"
 
-msgid "Read Text"
-msgstr "Прочети текста"
+msgid "Rescan"
+msgstr "Сканирай отново"
 
 msgid "Save As"
 msgstr "Запис като"

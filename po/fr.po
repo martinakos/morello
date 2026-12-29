@@ -3206,8 +3206,8 @@ msgstr "Ajouter une colonne"
 msgid "Remove Link"
 msgstr "Retirer le lien"
 
-msgid "Read Text"
-msgstr "Lire le texte"
+msgid "Rescan"
+msgstr "Rescanner"
 
 msgid "Save As"
 msgstr "Enregistrer sous"

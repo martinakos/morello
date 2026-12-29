@@ -3134,8 +3134,8 @@ msgstr "Lägg till kolumn"
 msgid "Remove Link"
 msgstr "Ta bort länk"
 
-msgid "Read Text"
-msgstr "Läs text"
+msgid "Rescan"
+msgstr "Skanna om"
 
 msgid "Save As"
 msgstr "Spara som"

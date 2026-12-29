@@ -138,7 +138,7 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
             if (CtConst::TOOL_STRIP_SORT != id) { EXPECT_EQ(pAction->pAction->toolTip(), pButton->toolTip()) << id; }
             EXPECT_EQ(Qt::NoFocus, pButton->focusPolicy()) << id;
         }
-        EXPECT_EQ(numGroups, pPage->get_groups().size()) << tab.id;
+        EXPECT_EQ(numGroups + ("nodes" == tab.id ? 1u : 0u), pPage->get_groups().size()) << tab.id;
     }
 }
 
@@ -2027,6 +2027,25 @@ TEST_F(StripPictureTest, SizeInPercentage)
     EXPECT_EQ("100", number("strip_picture_height")->text());
     EXPECT_EQ("53", number("strip_picture_width")->text());
     EXPECT_TRUE(_pWin->get_ct_config()->imageSizeUnitPixels);
+}
+
+TEST_F(StripPictureTest, DatesOfTheNode)
+{
+    CtTreeIter treeIter = _pWin->curr_tree_iter();
+    strip().set_current_tab("nodes");
+    strip().update_states();
+    auto pDates = control<QLabel>("strip_node_dates");
+    ASSERT_TRUE(pDates);
+    const CtString& format = _pWin->get_ct_config()->timestampFormat;
+    EXPECT_EQ(CtDialogs::dates_text(treeIter.get_node_creating_time(), treeIter.get_node_modification_time(), format), pDates->text());
+    // of the node that is open
+    CtTreeIter second = treeIter;
+    ++second;
+    treeIter.set_node_modification_time(1700000000);
+    strip().update_states();
+    EXPECT_TRUE(pDates->text().contains(QString{str::time_format(format, 1700000000)})) << pDates->text().toStdString();
+    _pWin->get_tree_view().set_cursor_safe(second);
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return pDates->text() == CtDialogs::dates_text(second.get_node_creating_time(), second.get_node_modification_time(), format); }, 1000));
 }
 
 // At the end of the strip, or in a small window when there is no room

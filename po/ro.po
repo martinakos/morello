@@ -3152,8 +3152,8 @@ msgstr "Adaugă coloana"
 msgid "Remove Link"
 msgstr "Elimină legătura"
 
-msgid "Read Text"
-msgstr "Citește textul"
+msgid "Rescan"
+msgstr "Rescanează"
 
 msgid "Save As"
 msgstr "Salvează ca"

@@ -3136,8 +3136,8 @@ msgstr "Dodaj kolumnę"
 msgid "Remove Link"
 msgstr "Usuń odnośnik"
 
-msgid "Read Text"
-msgstr "Odczytaj tekst"
+msgid "Rescan"
+msgstr "Skanuj ponownie"
 
 msgid "Save As"
 msgstr "Zapisz jako"

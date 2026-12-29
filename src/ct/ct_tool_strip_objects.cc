@@ -236,15 +236,6 @@ void set_number(QSpinBox* pField, const int value)
     if (pField->hasFocus()) pField->selectAll();
 }
 
-QLabel* information_label(const char* id)
-{
-    QLabel* const pLabel = CtDialogs::quiet_label({});
-    pLabel->setObjectName(id);
-    pLabel->setTextInteractionFlags(Qt::NoTextInteraction);
-    pLabel->setAlignment(Qt::AlignLeading | Qt::AlignVCenter);
-    return pLabel;
-}
-
 // The picture that is selected on its own
 CtImagePng* selected_picture(const CtTextView* pView)
 {
@@ -652,7 +643,7 @@ void CtToolStrip::_build_table_page()
     pGroup->add_button(pMore);
     pPage->add_group(pGroup);
 
-    _table.pDates = information_label("strip_table_dates");
+    _table.pDates = _new_information_label("strip_table_dates");
     _add_information(pPage, {_table.pDates});
 }
 
@@ -726,7 +717,8 @@ void CtToolStrip::_build_picture_page()
     _picture.pHeight = _new_number("strip_picture_height", 1, 10000, _("Height"), [this](const int value) { _picture_size_changed(_picture.pHeight, value); });
     pGroup->add_widget(two_rows({{field_label(_("Width")), _picture.pWidth}, {field_label(_("Height")), _picture.pHeight}}, small_height(_pCtConfig->toolStripIconSize), 6));
     _set_picture_unit();
-    _picture.pUnit = new CtChoiceBar{{CtString{"px"}, CtString{"%"}}, _pCtConfig->imageSizeUnitPixels ? 0 : 1};
+    _picture.pUnit = new CtChoiceBar{{CtString{"px"}, CtString{"%"}}, _pCtConfig->imageSizeUnitPixels ? 0 : 1, Qt::Vertical};
+    _picture.pUnit->setFixedHeight(2 * small_height(_pCtConfig->toolStripIconSize) + ROW_SPACING); // as the two fields
     _picture.pUnit->setObjectName("strip_picture_unit");
     for (const auto& [index, name] : {std::pair{0, _("Pixels")}, std::pair{1, _("Percentage")}}) {
         CtToggleButton* const pButton = _picture.pUnit->get_button(index);
@@ -798,12 +790,21 @@ void CtToolStrip::_build_picture_page()
     for (const char* commandId : {"img_save", "img_cut", "img_copy", "img_del"}) (void)_add_command(pGroup, commandId);
     pPage->add_group(pGroup);
 
-    _picture.pAbout = information_label("strip_picture_about");
-    _picture.pDates = information_label("strip_picture_dates");
+    _picture.pAbout = _new_information_label("strip_picture_about");
+    _picture.pDates = _new_information_label("strip_picture_dates");
     _add_information(pPage, {_picture.pAbout, _picture.pDates});
 }
 
 // ---- What is known about an object, at the end of the strip
+
+/*static*/ QLabel* CtToolStrip::_new_information_label(const char* id)
+{
+    QLabel* const pLabel = CtDialogs::quiet_label({});
+    pLabel->setObjectName(id);
+    pLabel->setTextInteractionFlags(Qt::NoTextInteraction);
+    pLabel->setAlignment(Qt::AlignLeading | Qt::AlignVCenter);
+    return pLabel;
+}
 
 void CtToolStrip::_add_information(CtStripPage* pPage, const std::vector<QLabel*>& labels)
 {

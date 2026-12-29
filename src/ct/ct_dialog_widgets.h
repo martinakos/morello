@@ -95,7 +95,8 @@ class CtChoiceBar : public QWidget
 {
     Q_OBJECT
 public:
-    CtChoiceBar(const std::vector<CtString>& names, int chosen);
+    // A vertical one is small, and its buttons share the height that it is given
+    CtChoiceBar(const std::vector<CtString>& names, int chosen, Qt::Orientation orientation = Qt::Horizontal);
 
     int  get_chosen() const;
     // It does not emit the signal

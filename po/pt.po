@@ -3143,8 +3143,8 @@ msgstr "Adicionar coluna"
 msgid "Remove Link"
 msgstr "Remover ligação"
 
-msgid "Read Text"
-msgstr "Ler texto"
+msgid "Rescan"
+msgstr "Voltar a analisar"
 
 msgid "Save As"
 msgstr "Guardar como"

@@ -258,6 +258,7 @@ private:
     double         _picture_field_pixels(bool isWidth, int value) const;
     void           _show_picture_size();
     void           _set_picture_unit();
+    static QLabel* _new_information_label(const char* id);
     void           _add_information(CtStripPage* pPage, const std::vector<QLabel*>& labels);
     void           _show_information(const std::string& tabId, QLabel* pLabel, const CtString& text);
     CtString       _text_state() const;
@@ -279,6 +280,7 @@ private:
     CtStripButton*  _pFindButton{nullptr};
     std::vector<QWidget*> _goButtons; // Back, Forward and the line after them
     QComboBox*      _pStyle{nullptr};
+    QLabel*         _pNodeDates{nullptr};
     std::map<std::string, CtStripPage*>                _pages;
     std::map<std::string, std::vector<CtStripButton*>> _buttons;
     bool _wasPageVisible{true};

@@ -326,15 +326,21 @@ void CtTagsField::paintEvent(QPaintEvent*)
 
 // ---- CtChoiceBar
 
-CtChoiceBar::CtChoiceBar(const std::vector<CtString>& names, const int chosen)
+CtChoiceBar::CtChoiceBar(const std::vector<CtString>& names, const int chosen, const Qt::Orientation orientation/*= Qt::Horizontal*/)
  : _pGroup{new QButtonGroup{this}}
 {
-    auto pLayout = new QHBoxLayout{this};
-    pLayout->setContentsMargins(BAR_MARGIN, BAR_MARGIN, BAR_MARGIN, BAR_MARGIN);
-    pLayout->setSpacing(2);
+    const bool isVertical = Qt::Vertical == orientation;
+    const int margin = isVertical ? 2 : BAR_MARGIN;
+    auto pLayout = new QBoxLayout{isVertical ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight, this};
+    pLayout->setContentsMargins(margin, margin, margin, margin);
+    pLayout->setSpacing(isVertical ? 0 : 2);
     for (size_t i = 0u; i < names.size(); ++i) {
         auto pButton = new CtToggleButton{names[i], "", true/*inChoiceBar*/};
-        pButton->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Fixed);
+        if (isVertical) {
+            pButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Ignored);
+            pButton->setFixedWidth(pButton->sizeHint().width() - 14);
+        }
+        else pButton->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Fixed);
         _pGroup->addButton(pButton, static_cast<int>(i));
         pLayout->addWidget(pButton);
     }

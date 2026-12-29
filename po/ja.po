@@ -3136,8 +3136,8 @@ msgstr "列を追加"
 msgid "Remove Link"
 msgstr "リンクを解除"
 
-msgid "Read Text"
-msgstr "文字を読み取る"
+msgid "Rescan"
+msgstr "再スキャン"
 
 msgid "Save As"
 msgstr "名前を付けて保存"

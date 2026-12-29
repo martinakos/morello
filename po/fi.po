@@ -3138,8 +3138,8 @@ msgstr "Lisää sarake"
 msgid "Remove Link"
 msgstr "Poista linkki"
 
-msgid "Read Text"
-msgstr "Lue teksti"
+msgid "Rescan"
+msgstr "Skannaa uudelleen"
 
 msgid "Save As"
 msgstr "Tallenna nimellä"

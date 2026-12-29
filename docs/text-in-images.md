@@ -32,11 +32,11 @@ You can also start it yourself:
 |:--|:--|
 | Images that have not been read yet | **Tools > OCR All Images** |
 | All images again | **Tools > Re-OCR All Images** |
-| One image | Right-click it and choose **OCR This Image**, or press **Read Text** in the **Picture** tab |
+| One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Picture** tab |
 
 ## Check the result
 
-Click an image and open the **Picture** tab. **Show Text** shows the text that was found, and **Read Text** reads the image again.
+Click an image and open the **Picture** tab. **Show Text** shows the text that was found, and **Rescan** reads the image again.
 
 To see how many images of a node have been read, open its properties with `F2`.
 

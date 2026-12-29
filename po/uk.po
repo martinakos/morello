@@ -3135,8 +3135,8 @@ msgstr "Додати стовпець"
 msgid "Remove Link"
 msgstr "Без посилання"
 
-msgid "Read Text"
-msgstr "Прочитати текст"
+msgid "Rescan"
+msgstr "Сканувати знову"
 
 msgid "Save As"
 msgstr "Зберегти як"

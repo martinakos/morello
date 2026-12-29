@@ -23,6 +23,7 @@
 #include "ct_tool_strip.h"
 #include "ct_actions.h"
 #include "ct_config.h"
+#include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_main_win.h"
 #include "ct_menu.h"
@@ -539,7 +540,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
         {"zoom_in", _("Zoom In")}, {"zoom_out", _("Zoom Out")}, {"zoom_reset", CtString{"100%"}},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
-        {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Read Text")},
+        {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Rescan")},
         {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_crop", _("Crop")}, {"img_del", _("Delete")},
         {"ct_open_file", _("Open")}, {"ct_save", _("Save")}, {"act_undo", _("Undo")}, {"act_redo", _("Redo")}, {"export_pdf", _("PDF")}, {"find_in_allnodes", _("Find")},
     };
@@ -809,6 +810,10 @@ void CtToolStrip::_build_page(const std::string& tabId, const std::string& uiLis
         }
     }
     f_end_group();
+    if ("nodes" == tabId) {
+        _pNodeDates = _new_information_label("strip_node_dates");
+        _add_information(pPage, {_pNodeDates});
+    }
 }
 
 void CtToolStrip::rebuild()
@@ -830,6 +835,7 @@ void CtToolStrip::rebuild()
     _pages.clear();
     _buttons.clear();
     _pStyle = nullptr;
+    _pNodeDates = nullptr;
     _objectControls.clear();
     _table = TableControls{};
     _picture = PictureControls{};
@@ -903,6 +909,8 @@ void CtToolStrip::update_states()
     f_set("spellcheck_toggle", _pCtConfig->enableSpellCheck);
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     f_set("tree_node_toggle_ro", currIter and currIter.get_node_read_only());
+    _show_information("nodes", _pNodeDates, currIter ? CtDialogs::dates_text(currIter.get_node_creating_time(), currIter.get_node_modification_time(),
+                                                                             _pCtConfig->timestampFormat) : CtString{});
     // In the page or in the cell where the cursor is
     if (not is_page_visible() or not isVisible()) return;
     CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();

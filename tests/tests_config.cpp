@@ -302,6 +302,12 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
     const CtConfig ninth{write("ninth.cfg", "[state]\nui_lists_version=9\n[misc]\nmenubar_search_ui_list=" + search9 + "\npopup_table_cell_ui_list=" + cell9 + "\n")};
     EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, ninth.menubarSearchUiList);
     EXPECT_EQ(CtConst::POPUP_TABLE_CELL_DEFAULT, ninth.popupTableCellUiList);
+    // of version 11. What the user has changed stays
+    const std::string tools11{"spellcheck_toggle,separator,command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images,separator,toggle_show_timeline_panel"};
+    for (const std::string& tools : {tools11, tools11 + ",separator,act_undo"}) {
+        const CtConfig eleventh{write("eleventh.cfg", "[state]\nui_lists_version=11\n[misc]\nmenubar_tools_ui_list=" + tools + "\n")};
+        EXPECT_EQ(tools == tools11 ? CtConst::MENUBAR_TOOLS_DEFAULT : tools, eleventh.menubarToolsUiList);
+    }
     // of version 10. The list of the first ones had no OCR
     for (const char* image10 : {"img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss,separator,img_ocr",
                                 "img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss"}) {
