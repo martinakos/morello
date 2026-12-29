@@ -21,6 +21,7 @@
  */
 
 #include "ct_export2pdf.h"
+#include "ct_headings.h"
 #include "ct_buffer_converter.h"
 #include "ct_config.h"
 #include "ct_drawing.h"
@@ -72,11 +73,14 @@ std::string dest_name(const int64_t node_id, const std::string& anchor_name = ""
 }
 
 // The attributes of a link tag, empty when it is not a link that a PDF can have
-std::string link_attributes(const CtString& property)
+std::string link_attributes(CtMainWin* const pCtMainWin, const CtString& property)
 {
     const CtLinkEntry entry = CtMiscUtil::get_link_entry_from_property(property);
     switch (entry.type) {
         case CtLinkType::Node:
+            if (const CtTreeIter node = entry.anch.empty() ? CtTreeIter{} : pCtMainWin->get_tree_store().get_node_from_node_id(entry.node_id)) {
+                if (const auto heading = CtHeadings::find(node.get_node_text_buffer(), entry.anch)) return "dest=" + quoted(dest_name(entry.node_id, heading->export_name()));
+            }
             return "dest=" + quoted(dest_name(entry.node_id, entry.anch));
         case CtLinkType::Webs:
             return "uri=" + quoted(str::trim(entry.webs));
@@ -262,7 +266,7 @@ void CtPrintText::add_text(const CtString& text, const std::map<std::string, std
     // Of two attributes of the same kind the last one is used: what the user chose for this text comes after the style
     if (not link.empty()) {
         f_foreground("#0000ff");
-        _add_attribute(pango_attr_underline_new(PANGO_UNDERLINE_SINGLE), start, end);
+        if (CtConst::TAG_PROP_VAL_NONE != f_get(CtConst::TAG_UNDERLINE)) _add_attribute(pango_attr_underline_new(PANGO_UNDERLINE_SINGLE), start, end);
         _links.push_back({start, end, link});
     }
     if (not f_get(CtConst::TAG_FAMILY).empty()) {
@@ -300,7 +304,7 @@ void CtPrintText::add_text(const CtString& text, const std::map<std::string, std
     }
     if (not f_get(CtConst::TAG_WEIGHT).empty()) _add_attribute(pango_attr_weight_new(PANGO_WEIGHT_HEAVY), start, end);
     if (not f_get(CtConst::TAG_STYLE).empty()) _add_attribute(pango_attr_style_new(PANGO_STYLE_ITALIC), start, end);
-    if (not f_get(CtConst::TAG_UNDERLINE).empty()) _add_attribute(pango_attr_underline_new(PANGO_UNDERLINE_SINGLE), start, end);
+    if (CtConst::TAG_PROP_VAL_SINGLE == f_get(CtConst::TAG_UNDERLINE)) _add_attribute(pango_attr_underline_new(PANGO_UNDERLINE_SINGLE), start, end);
     if (not f_get(CtConst::TAG_STRIKETHROUGH).empty()) _add_attribute(pango_attr_strikethrough_new(TRUE), start, end);
     f_foreground(f_get(CtConst::TAG_FOREGROUND));
     f_background(f_get(CtConst::TAG_BACKGROUND));
@@ -511,7 +515,7 @@ CtPrintPicture CtPrintPages::_picture_of(const CtWidgetDesc& desc) const
         if (size.isEmpty()) size = CtImagePng::size_of(desc);
         picture.width = size.width();
         picture.height = size.height();
-        if (not desc.getLink().empty()) picture.link = link_attributes(desc.getLink());
+        if (not desc.getLink().empty()) picture.link = link_attributes(_pCtMainWin, desc.getLink());
         picture.f_image = [desc]() {
             const CtPixbufPtr pixbuf = CtImagePng::pixbuf_of(desc);
             return pixbuf ? pixbuf->image() : QImage{};
@@ -552,8 +556,10 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
         const auto it = attributes.find(std::string{name});
         return attributes.end() != it ? it->second : std::string{};
     };
+    std::map<int, std::string> headings; // where the links to them go
+    for (const CtHeading& heading : CtHeadings::of_page(pBuffer)) headings[heading.offset] = dest_name(node_id, heading.export_name());
     bool after_block{false};     // a table takes its line: what is after it in the line starts another one
-    pBuffer->for_each_run(start, end, [&](const int /*offset*/, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
+    pBuffer->for_each_run(start, end, [&](int offset, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
         const auto f_line_style = [&]() {
             if (not line_empty) return;
             alignment = f_get(attributes, CtConst::TAG_JUSTIFICATION);
@@ -582,10 +588,11 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
             }
             return;
         }
-        const std::string link = link_attributes(f_get(attributes, CtConst::TAG_LINK));
+        const std::string link = link_attributes(_pCtMainWin, f_get(attributes, CtConst::TAG_LINK));
         const QStringList lines = QString{text}.split('\n');
         for (int i = 0; i < lines.size(); ++i) {
             if (i > 0) {
+                offset += static_cast<int>(lines[i - 1].size()) + 1;
                 if (after_block) after_block = false;
                 else f_end_line();
             }
@@ -596,6 +603,7 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
             }
             after_block = false;
             f_line_style();
+            if (const auto it = headings.find(offset); headings.end() != it) _add_dest(*pText, it->second);
             pText->add_text(lines[i], attributes, link);
         }
     });
@@ -749,7 +757,7 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
                 pBuffer->for_each_run(0, pBuffer->get_char_count(), [&](const int /*offset*/, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor) {
                     if (not pAnchor) {
                         const auto it = attributes.find(CtConst::TAG_LINK);
-                        cell.pText->add_text(text, attributes, attributes.end() != it ? link_attributes(it->second) : "");
+                        cell.pText->add_text(text, attributes, attributes.end() != it ? link_attributes(_pCtMainWin, it->second) : "");
                         return;
                     }
                     const CtWidgetDesc desc = pAnchor->widget_desc(0);

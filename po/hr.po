@@ -56,6 +56,9 @@ msgstr "Umetanje vodoravne crte u ćeliju tablice nije podržano."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nije uspjelo dohvaćanje sadržaja čvora '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Nije pronađen nijedan naslov."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Umetanje sadržaja u ćeliju oblikovane tablice nije podržano."
@@ -162,9 +165,6 @@ msgstr "Tijekom ove sesije nije izvedeno prethodno formatiranje teksta."
 
 msgid "Link Name"
 msgstr "Naziv linka"
-
-msgid "Insert/Edit Link"
-msgstr "Umetni/Uredi link"
 
 msgid "Pick a Foreground Color"
 msgstr "Odaberite primarnu boju"
@@ -315,12 +315,6 @@ msgstr "Ukloniti zaštitu lozinkom?"
 msgid "This document has no password protected areas."
 msgstr "Ovaj dokument nema područja zaštićena lozinkom."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Veličina ikona alatne trake već je na maksimalnoj vrijednosti."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Veličina ikona alatne trake već je na minimalnoj vrijednosti."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Brisanje od strane AI agenata dopušteno do %s"
@@ -415,19 +409,11 @@ msgstr "Dopusti"
 msgid "Pick a Color"
 msgstr "Odaberite boju"
 
-msgid "Image Properties"
-msgstr "Svojstva slike"
-
 msgid "Rotate Left"
 msgstr "Rotiraj ulijevo"
 
 msgid "Rotate Right"
 msgstr "Rotiraj udesno"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Da biste izrezali sliku, odaberite područje mišem prije klika na U redu"
 
 msgid "Flip Horizontally"
 msgstr "Prevrni vodoravno"
@@ -435,11 +421,11 @@ msgstr "Prevrni vodoravno"
 msgid "Flip Vertically"
 msgstr "Prevrni okomito"
 
-msgid "Pixels"
-msgstr "Pikseli"
-
 msgid "Percentage"
 msgstr "Postotak"
+
+msgid "Original Size"
+msgstr "Izvorna veličina"
 
 msgid "Lock aspect ratio"
 msgstr "Zadrži omjer"
@@ -452,6 +438,9 @@ msgstr "Visina"
 
 msgid "Show OCR Text"
 msgstr "Prikaži OCR tekst"
+
+msgid "Information"
+msgstr "Informacije"
 
 msgid "OCR"
 msgstr "OCR"
@@ -467,12 +456,6 @@ msgstr "Tekst nije pronađen"
 
 msgid "Not scanned"
 msgstr "Nije skenirano"
-
-msgid "Rescan OCR"
-msgstr "Ponovi OCR"
-
-msgid "Latex Text"
-msgstr "Latex tekst"
 
 msgid "Tutorial"
 msgstr "Upute"
@@ -516,11 +499,11 @@ msgstr "Pozadina"
 msgid "Color"
 msgstr "Boja"
 
+msgid "Default Color"
+msgstr "Zadana boja"
+
 msgid "Opacity"
 msgstr "Neprozirnost"
-
-msgid "Appearance"
-msgstr "Izgled"
 
 msgid "Corner Radius"
 msgstr "Polumjer kutova"
@@ -531,29 +514,11 @@ msgstr "Prikaži rub platna i kad nije aktivno"
 msgid "Insert Table"
 msgstr "Umetni tablicu"
 
-msgid "Table Size"
-msgstr "Veličina tablice"
-
 msgid "Rows"
 msgstr "Redovi"
 
 msgid "Columns"
 msgstr "Stupci"
-
-msgid "Column Properties"
-msgstr "Svojstva stupca"
-
-msgid "Min Width"
-msgstr "Najmanja širina"
-
-msgid "Min Height"
-msgstr "Najmanja visina"
-
-msgid "Import from CSV File"
-msgstr "Uvoz iz CSV datoteke"
-
-msgid "Edit Table Properties"
-msgstr "Uređivanje svojstava tablice"
 
 msgid "None"
 msgstr "Ništa"
@@ -579,6 +544,9 @@ msgstr "Širina stupca"
 msgid "Row Height"
 msgstr "Visina retka"
 
+msgid "From CSV File..."
+msgstr "Iz CSV datoteke..."
+
 msgid "Left"
 msgstr "Lijevo"
 
@@ -597,20 +565,8 @@ msgstr "Sredina"
 msgid "Bottom"
 msgstr "Dno"
 
-msgid "Text Alignment"
-msgstr "Poravnanje teksta"
-
-msgid "Horizontal:"
-msgstr "Vodoravno:"
-
-msgid "Vertical:"
-msgstr "Okomito:"
-
 msgid "Wrap text"
 msgstr "Prelomi tekst"
-
-msgid "Text Reflow"
-msgstr "Prijelom teksta"
 
 msgid "Border"
 msgstr "Obrub"
@@ -646,17 +602,11 @@ msgstr ""
 "Kako biste izbrisali sve izuzetke, koristite izbornik:\n"
 "Pretraživanje -> Očisti sve izuzetke iz pretraživanja"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Najmanje jedan čvor nije promijenjen jer je samo za čitanje."
-
 msgid "Node Name"
 msgstr "Naziv čvora"
 
 msgid "Line"
 msgstr "Redak"
-
-msgid "Line Content"
-msgstr "Sadržaj redka"
 
 msgid "Text in Images"
 msgstr "Tekst na slikama"
@@ -664,17 +614,11 @@ msgstr "Tekst na slikama"
 msgid "Canvas"
 msgstr "Platno"
 
+msgid "Read only: it stays as it is"
+msgstr "Samo za čitanje: ostaje kako jest"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Zamijeni u svim čvorovima"
-
-msgid "Replace in Current Node"
-msgstr "Zamijeni u trenutnom čvoru"
-
-msgid "Search in Multiple Nodes"
-msgstr "Pretraži u višestrukim čvorovima"
-
-msgid "Search in Current Node"
-msgstr "Traži u trenutnom čvoru"
 
 msgid "Search for"
 msgstr "Traži"
@@ -703,44 +647,20 @@ msgstr "Neosjetljivo na naglasak"
 msgid "Override Exclusions"
 msgstr "Nadjačaj izuzetje"
 
-msgid "More Words, Exact Match"
-msgstr "Više riječi, točno podudaranje"
+msgid "Several Words"
+msgstr "Više riječi"
 
-msgid "More Words, Disregard Order"
-msgstr "Više riječi, zanemari redoslijed"
+msgid "Exact Phrase"
+msgstr "Točan izraz"
 
-msgid "More Words, Match Any"
-msgstr "Više riječi, podudari bilo koje"
+msgid "All Words"
+msgstr "Sve riječi"
+
+msgid "Any Word"
+msgstr "Bilo koja riječ"
 
 msgid "Forward"
 msgstr "Naprijed"
-
-msgid "Backward"
-msgstr "Natrag"
-
-msgid "All, List Matches"
-msgstr "Sve, popis podudaranja"
-
-msgid "First From Selection"
-msgstr "Prvi iz odabira"
-
-msgid "First in All Range"
-msgstr "Prvi u svim rasponima"
-
-msgid "Time filter"
-msgstr "Vremenski filter"
-
-msgid "Node Created After"
-msgstr "Čvor stvoren nakon"
-
-msgid "Node Created Before"
-msgstr "Čvor stvoren prije"
-
-msgid "Node Modified After"
-msgstr "Čvor modificiran nakon"
-
-msgid "Node Modified Before"
-msgstr "Čvor modificiran prije"
 
 msgid "Node Content"
 msgstr "Sadržaj čvora"
@@ -751,17 +671,14 @@ msgstr "Ime čvora i oznake"
 msgid "Drawing Canvases"
 msgstr "Platna za crtanje"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Samo odabrani čvor i podčvorovi"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Prikaži ponovljeni Pretraži/Zamijeni dijalog"
-
 msgid "Replace in Link Targets"
 msgstr "Zamijeni u ciljevima veza"
 
-msgid "Replace options"
-msgstr "Opcije zamjene"
+msgid "All Nodes"
+msgstr "Svi čvorovi"
+
+msgid "With Subnodes"
+msgstr "S podčvorovima"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -770,31 +687,39 @@ msgstr ""
 "Polje zamjene je prazno: svi pronađeni slučajevi bit će izbrisani.\n"
 "Želite li nastaviti?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Zamijenjeno: %s. Jedno poništavanje vraća sve."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Stranice su se promijenile nakon traženja i ništa nije zamijenjeno.\n"
+"Popis je nov: provjerite ga i ponovno pritisnite gumb."
+
+msgid "Replace 1 Match"
+msgstr "Zamijeni 1 podudaranje"
+
+msgid "Replace %s Matches"
+msgstr "Zamijeni podudaranja: %s"
+
 msgid "Matches"
 msgstr "Podudaranja"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "Uzorak '%s' nije pronađen"
 
 msgid "Close"
 msgstr "Zatvori"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Sakrij (Vrati s '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Ponavljaj zadnje Traži/Zamjeni"
-
-msgid "Find Previous"
-msgstr "Traži predhodno"
-
-msgid "Find Next"
-msgstr "Traži sljedeće"
+msgid "Look in"
+msgstr "Traži u"
 
 msgid "Replace"
 msgstr "Zamjeni"
+
+msgid "Filters"
+msgstr "Filtri"
+
+msgid "Select All"
+msgstr "Odaberi sve"
 
 msgid "Undo"
 msgstr "Poništi"
@@ -861,6 +786,9 @@ msgstr "Ukloni korisničku boju iz palete"
 msgid "Remove"
 msgstr "Ukloni"
 
+msgid "Add a tag"
+msgstr "Dodaj oznaku"
+
 msgid "Select"
 msgstr "Odaberi"
 
@@ -873,6 +801,18 @@ msgstr "Stvoreno"
 msgid "Modified"
 msgstr "Izmijenjeno"
 
+msgid "Any Time"
+msgstr "Bilo kada"
+
+msgid "After"
+msgstr "Nakon"
+
+msgid "Before"
+msgstr "Prije"
+
+msgid "Between"
+msgstr "Između"
+
 msgid "Select File"
 msgstr "Odaberi datoteku"
 
@@ -882,33 +822,15 @@ msgstr "Odaberi direktorij"
 msgid "Save File as"
 msgstr "Spremi datoteku kao"
 
-msgid "To WebSite"
-msgstr "Na web stranicu"
-
-msgid "To File"
-msgstr "U datoteku"
-
-msgid "To Folder"
-msgstr "U direktorij"
-
-msgid "To Node"
-msgstr "Na čvor"
-
-msgid "Anchor Name (optional)"
-msgstr "Naziv sidra (nije obavezno)"
-
 msgid "Find"
 msgstr "Traži"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "U odabranom čvoru nema sidra."
-
-msgid "Choose Existing Anchor"
-msgstr "Odaberite postojeće sidro"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Uzorak '%s' nije pronađen"
+
+msgid "Ticked: %s of %s"
+msgstr "Označeno: %s od %s"
 
 msgid "Command Palette"
 msgstr "Komandna paleta"
@@ -943,17 +865,14 @@ msgstr "Podcrtaj"
 msgid "Strikethrough"
 msgstr "Precrtano"
 
-msgid "Use Selected Color"
-msgstr "Koristite odabranu boju"
-
 msgid "Use Selected Icon"
 msgstr "Koristite odabranu ikonu"
 
 msgid "Select Node Icon"
 msgstr "Odaberite ikonu čvora"
 
-msgid "Tags for Searching"
-msgstr "Oznake za pretraživanje"
+msgid "Default Icon"
+msgstr "Zadana ikona"
 
 msgid "Choose Existing Tag"
 msgstr "Odaberite postojeću oznaku"
@@ -994,6 +913,9 @@ msgstr "Ukupna veličina"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Pritisnite Enter za traženje"
 
 msgid "Images"
 msgstr "Slike"
@@ -1423,6 +1345,9 @@ msgstr "_Tablica"
 msgid "File"
 msgstr "Datoteka"
 
+msgid "Folder"
+msgstr "Mapa"
+
 msgid "_New Instance..."
 msgstr "_Nova instanca..."
 
@@ -1483,12 +1408,6 @@ msgstr "Izvezi postavke"
 msgid "Tree In_fo"
 msgstr "In_formacije o stablu"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Putanja dokumenta u međuspremnik"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Kopiraj putanju dokumenta u međuspremnik"
-
 msgid "_Quit"
 msgstr "_Zatvori"
 
@@ -1546,23 +1465,17 @@ msgstr "Umetni _sidro..."
 msgid "Insert an Anchor"
 msgstr "Umetni sidro"
 
-msgid "New _Drawing Canvas"
-msgstr "_Novo platno za crtanje"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Stvori novo platno za crtanje"
-
 msgid "Canvas _Editing Mode"
 msgstr "N_ačin uređivanja platna"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Uključi/isključi način uređivanja platna"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Umetni _sadržaj i sakrivače zaglavlja..."
+msgid "Insert T_OC..."
+msgstr "Umetni T_OC..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Umetni tablicu sadržaja i sakrivače/prikaživače zaglavlja"
+msgid "Insert Table of Contents"
+msgstr "Umetni sadržaj"
 
 msgid "Insert Timestam_p"
 msgstr "Umetni vremensku oznak_u"
@@ -1596,12 +1509,6 @@ msgstr "_velika slova za označeno/Riječ"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Označeno pretvori u velika slova/temeljnu riječ"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "_Uključi označeno/Riječ"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Uključi označeno/temeljnu riječ"
 
 msgid "Cu_t"
 msgstr "_Izreži"
@@ -1813,12 +1720,6 @@ msgstr "Poravnaj _ćeliju desno"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Poravnaj sadržaj trenutne ćelije desno"
 
-msgid "_Edit Table Properties..."
-msgstr "_Uredi postavke tablice..."
-
-msgid "Edit the Table Properties"
-msgstr "Uredi postavke tablice"
-
 msgid "Export _to CSV File..."
 msgstr "_Izvoz u CSV datoteku..."
 
@@ -1828,17 +1729,17 @@ msgstr "Izvoz tablice u CSV datoteku"
 msgid "Format"
 msgstr "Format"
 
-msgid "Format Clo_ne"
-msgstr "Formatiraj k_lon"
+msgid "Copy Format"
+msgstr "Kopiraj oblikovanje"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Klonirajte tip oblikovanja teksta na pokazivaču"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Kopiraj oblikovanje teksta kod pokazivača"
 
-msgid "Repeat _Last Format"
-msgstr "Ponovi _posljednje oblikovanje"
+msgid "Apply Format"
+msgstr "Primijeni oblikovanje"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Ponovi posljednji tip oblikovanja teksta"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Primijeni kopirano ili posljednje korišteno oblikovanje na odabrani tekst"
 
 msgid "_Remove Formatting"
 msgstr "_Ukloni oblikovanje"
@@ -1911,18 +1812,6 @@ msgstr "Uključi/isključi h_4 svojstvo"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Uključi/isključi h4 svojstvo nad odabranim tekstom"
-
-msgid "Toggle h_5 Property"
-msgstr "Uključi/isključi h_5 svojstvo"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Uključi/isključi h5 svojstvo nad odabranim tekstom"
-
-msgid "Toggle h_6 Property"
-msgstr "Uključi/isključi h_6 svojstvo"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Uključi/isključi h6 svojstvo nad odabranim tekstom"
 
 msgid "Toggle _Small Property"
 msgstr "Uključi/isključi _small svojstvo"
@@ -2001,18 +1890,6 @@ msgstr "_Neuvučeni odlomak"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Uklonite uvlačenje trenutnog odlomka"
-
-msgid "_Expand TOC Headers"
-msgstr "_Proširi zaglavlja sadržaja"
-
-msgid "Expand TOC Headers"
-msgstr "Proširi zaglavlja sadržaja"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Sažmi zaglavlja sadržaja"
-
-msgid "Collapse TOC Headers"
-msgstr "Sažmi zaglavlja sadržaja"
 
 msgid "Tools"
 msgstr "Alati"
@@ -2095,8 +1972,8 @@ msgstr "_Zalijepi čvor i podčvorove"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Zalijepi kopirani čvor i podčvorove"
 
-msgid "C_hange Node Properties..."
-msgstr "P_romijeni svojstva čvora..."
+msgid "Node Pr_operties..."
+msgstr "Svojstva čvo_ra..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Uredite svojstva odabranog čvora"
@@ -2242,18 +2119,6 @@ msgstr "Pronađi _u sadržaju više čvorova..."
 msgid "Find in Multiple Nodes"
 msgstr "Pronađi u sadržaju svih čvorova"
 
-msgid "Find _Again"
-msgstr "Pronađi _opet"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Ponovi postupak zadnjeg pronalaska"
-
-msgid "Find _Back"
-msgstr "Pronađi _Nazad"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Ponovi operaciju posljednjeg pronalaska u suprotnom smjeru"
-
 msgid "_Replace in Node Content..."
 msgstr "_Zamijeni u sadržaju čvora..."
 
@@ -2262,12 +2127,6 @@ msgstr "Zamijeni u odabrani sadržaj čvora"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Zamijeni u _više čvorova odjednom..."
-
-msgid "Replace A_gain"
-msgstr "Zamijeni O_pet"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Ponovite postupak posljednje zamjene"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Prikaži sva _podudaranja..."
@@ -2302,12 +2161,6 @@ msgstr "Prikaži/Sakrij _izbornu traku"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Prikaži/sakrij gumb za prikaz/sakrivanje izborne trake"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Prikaži/Sakrij _alatnu traku"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Prikaži/sakrij gumb za prikaz/sakrivanje alatne trake"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Prikaži/Sakrij _alatnu traku"
 
@@ -2325,18 +2178,6 @@ msgstr "Prikaži/sakrij gumb za prebacivanje _fokusa između stabla/teksta"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Prebacivanje fokusa između stabla i teksta"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Povećaj veličinu ikona na alatnoj traci"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Povećaj veličinu ikona alatne trake"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_Smanji veličinu ikona na alatnoj traci"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Smanji veličinu ikona na alatnoj traci"
 
 msgid "Zoom _In"
 msgstr "P_ovećaj"
@@ -2534,12 +2375,6 @@ msgstr "_Preimenuj"
 msgid "Rename Embedded File"
 msgstr "Preimenuj ugrađenu datoteku"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_Spremi Latex polje kao PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Spremi odabrano Latex polje kao PNG datoteku"
-
 msgid "_Edit LatexBox..."
 msgstr "_Uredi Latex polje..."
 
@@ -2570,8 +2405,8 @@ msgstr "_Spremi sliku kao PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Spremi odabranu sliku kao PNG datoteku"
 
-msgid "Image _Properties..."
-msgstr "_Svojstva slike..."
+msgid "C_rop Image"
+msgstr "_Obreži sliku"
 
 msgid "C_ut Image"
 msgstr "I_zreži sliku"
@@ -2612,12 +2447,6 @@ msgstr "Pročitaj OCR-om tekst ove slike"
 msgid "Edit the Underlying Link"
 msgstr "Uredi temeljni link"
 
-msgid "C_ut Link"
-msgstr "I_zreži link"
-
-msgid "Cut the Selected Link"
-msgstr "Izreži odabrani link"
-
 msgid "_Copy Link"
 msgstr "_Kopiraj link"
 
@@ -2626,12 +2455,6 @@ msgstr "Kopiraj odabrani link"
 
 msgid "Dismiss the Selected Link"
 msgstr "Odbaci odabrani link"
-
-msgid "_Delete Link"
-msgstr "_Izbriši link"
-
-msgid "Delete the Selected Link"
-msgstr "Izbriši odabrani link"
 
 msgid "Tree Explorer"
 msgstr "Tree Explorer"
@@ -2694,6 +2517,9 @@ msgstr "Koristite relativne putanje za datoteke i direktorije"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Prelomi retke u novim čvorovima"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Na trostruki klik odaberite cijeli odlomak"
 
 msgid "Text Editor"
 msgstr "Uređivač teksta"
@@ -3031,6 +2857,9 @@ msgstr "Izbornik:"
 msgid "Link"
 msgstr "Poveznica"
 
+msgid "Website"
+msgstr "Web-stranica"
+
 msgid "Table Cell"
 msgstr "Ćelija tablice"
 
@@ -3208,14 +3037,11 @@ msgstr "Naslov 6"
 msgid "Highlight"
 msgstr "Istakni"
 
-msgid "Clone"
-msgstr "Kloniraj"
-
-msgid "Again"
-msgstr "Ponovi"
-
 msgid "Code"
 msgstr "Kod"
+
+msgid "Spelling"
+msgstr "Pravopis"
 
 msgid "Bullets"
 msgstr "Oznake"
@@ -3241,10 +3067,7 @@ msgstr "Slika"
 msgid "Drawing"
 msgstr "Crtež"
 
-msgid "Draw"
-msgstr "Crtaj"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Sadržaj"
 
 msgid "Symbol"
@@ -3355,6 +3178,9 @@ msgstr "Prelomi"
 msgid "No Fill"
 msgstr "Bez ispune"
 
+msgid "Pixels"
+msgstr "Pikseli"
+
 msgid "Keep Shape"
 msgstr "Zadrži oblik"
 
@@ -3370,11 +3196,23 @@ msgstr "Zrcali okomito"
 msgid "Crop"
 msgstr "Obreži"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter obrezuje, Esc poništava"
+
 msgid "Show Text"
 msgstr "Prikaži tekst"
 
 msgid "Find a node"
 msgstr "Pronađi čvor"
+
+msgid "Place in the Node"
+msgstr "Mjesto u čvoru"
+
+msgid "Start of the Node"
+msgstr "Početak čvora"
+
+msgid "Insert Link"
+msgstr "Umetni poveznicu"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Jeste li sigurni da želite resetirati na defaultne vrijednosti?"

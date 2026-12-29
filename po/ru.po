@@ -71,6 +71,9 @@ msgstr "Вставка горизонтальной линии в ячейку �
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Не удалось получить содержимое ветви '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Заголовки не найдены."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Вставка оглавления в ячейку форматированной таблицы не поддерживается."
@@ -181,9 +184,6 @@ msgstr "Вы ещё не проводили форматирование тек�
 
 msgid "Link Name"
 msgstr "Вставить ссылку"
-
-msgid "Insert/Edit Link"
-msgstr "Свойства ссылки"
 
 msgid "Pick a Foreground Color"
 msgstr "Выберите цвет"
@@ -337,12 +337,6 @@ msgstr "Убрать защиту паролем?"
 msgid "This document has no password protected areas."
 msgstr "В этом документе нет областей, защищённых паролем."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Размер значков уже максимальный"
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Размер значков уже минимальный"
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Удаление агентами ИИ разрешено до %s"
@@ -437,19 +431,11 @@ msgstr "Разрешить"
 msgid "Pick a Color"
 msgstr "Выберите цвет"
 
-msgid "Image Properties"
-msgstr "Свойства изображения"
-
 msgid "Rotate Left"
 msgstr "Повернуть влево"
 
 msgid "Rotate Right"
 msgstr "Повернуть вправо"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Чтобы обрезать изображение, выделите область с помощью мыши и нажмите ОК"
 
 msgid "Flip Horizontally"
 msgstr "Перевернуть горизонтально"
@@ -457,11 +443,11 @@ msgstr "Перевернуть горизонтально"
 msgid "Flip Vertically"
 msgstr "Перевернуть вертикально"
 
-msgid "Pixels"
-msgstr "Пиксели"
-
 msgid "Percentage"
 msgstr "Проценты"
+
+msgid "Original Size"
+msgstr "Исходный размер"
 
 msgid "Lock aspect ratio"
 msgstr "Сохранять пропорции"
@@ -474,6 +460,9 @@ msgstr "Высота  "
 
 msgid "Show OCR Text"
 msgstr "Показать текст OCR"
+
+msgid "Information"
+msgstr "Сведения"
 
 msgid "OCR"
 msgstr "OCR"
@@ -489,12 +478,6 @@ msgstr "Текст не найден"
 
 msgid "Not scanned"
 msgstr "Не отсканировано"
-
-msgid "Rescan OCR"
-msgstr "Повторить OCR"
-
-msgid "Latex Text"
-msgstr "LaTeX текст"
 
 msgid "Tutorial"
 msgstr "Руководство"
@@ -538,11 +521,11 @@ msgstr "Фон"
 msgid "Color"
 msgstr "Цвет"
 
+msgid "Default Color"
+msgstr "Цвет по умолчанию"
+
 msgid "Opacity"
 msgstr "Непрозрачность"
-
-msgid "Appearance"
-msgstr "Внешний вид"
 
 msgid "Corner Radius"
 msgstr "Радиус углов"
@@ -553,29 +536,11 @@ msgstr "Показывать границу холста, когда он неа
 msgid "Insert Table"
 msgstr "Вставить таблицу"
 
-msgid "Table Size"
-msgstr "Размер таблицы"
-
 msgid "Rows"
 msgstr "Число строк:"
 
 msgid "Columns"
 msgstr "Число столбцов:"
-
-msgid "Column Properties"
-msgstr "Свойства столбца"
-
-msgid "Min Width"
-msgstr "Минимальная ширина"
-
-msgid "Min Height"
-msgstr "Минимальная высота"
-
-msgid "Import from CSV File"
-msgstr "Импортировать данные из файла CSV"
-
-msgid "Edit Table Properties"
-msgstr "Свойства таблицы"
 
 msgid "None"
 msgstr "Нет"
@@ -601,6 +566,9 @@ msgstr "Ширина столбца"
 msgid "Row Height"
 msgstr "Высота строки"
 
+msgid "From CSV File..."
+msgstr "Из файла CSV..."
+
 msgid "Left"
 msgstr "Слева"
 
@@ -619,20 +587,8 @@ msgstr "Посередине"
 msgid "Bottom"
 msgstr "Снизу"
 
-msgid "Text Alignment"
-msgstr "Выравнивание текста"
-
-msgid "Horizontal:"
-msgstr "По горизонтали:"
-
-msgid "Vertical:"
-msgstr "По вертикали:"
-
 msgid "Wrap text"
 msgstr "Переносить текст"
-
-msgid "Text Reflow"
-msgstr "Перенос текста"
 
 msgid "Border"
 msgstr "Граница"
@@ -668,17 +624,11 @@ msgstr ""
 "Чтобы снять все исключения, воспользуйтесь меню:\n"
 "Поиск -> Удалить все исключения из поиска"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "По крайней мере одна ветвь не была изменена, потому что она доступна только для чтения."
-
 msgid "Node Name"
 msgstr "Имя"
 
 msgid "Line"
 msgstr "Строка"
-
-msgid "Line Content"
-msgstr "Содержимое"
 
 msgid "Text in Images"
 msgstr "Текст на изображениях"
@@ -686,24 +636,14 @@ msgstr "Текст на изображениях"
 msgid "Canvas"
 msgstr "Холст"
 
+msgid "Read only: it stays as it is"
+msgstr "Только чтение: останется как есть"
+
 msgid "Replace in Multiple Nodes"
 msgstr ""
 "Заменить в ветвях\n"
 "\n"
 "Заменить текст или другое содержимое во всех ветвях"
-
-msgid "Replace in Current Node"
-msgstr "Заменить в ветви..."
-
-msgid "Search in Multiple Nodes"
-msgstr ""
-"Найти в ветвях\n"
-"\n"
-"Поиск текста или другого\n"
-"содержимого в содержании ветвей"
-
-msgid "Search in Current Node"
-msgstr "Найти в ветви..."
 
 msgid "Search for"
 msgstr "Найти:"
@@ -732,44 +672,20 @@ msgstr "Нечувствительность к ударению"
 msgid "Override Exclusions"
 msgstr "Отменить исключения"
 
-msgid "More Words, Exact Match"
-msgstr "Больше слов, точное соответствие"
+msgid "Several Words"
+msgstr "Несколько слов"
 
-msgid "More Words, Disregard Order"
-msgstr "Больше слов, без учёта порядка"
+msgid "Exact Phrase"
+msgstr "Точная фраза"
 
-msgid "More Words, Match Any"
-msgstr "Больше слов, совпадение с любым"
+msgid "All Words"
+msgstr "Все слова"
+
+msgid "Any Word"
+msgstr "Любое слово"
 
 msgid "Forward"
 msgstr "Вперёд"
-
-msgid "Backward"
-msgstr "Назад"
-
-msgid "All, List Matches"
-msgstr "Все совпадения"
-
-msgid "First From Selection"
-msgstr "Первое совпадение от выделенного"
-
-msgid "First in All Range"
-msgstr "Первое совпадение по всему документу"
-
-msgid "Time filter"
-msgstr "По дате ветви..."
-
-msgid "Node Created After"
-msgstr "Создана после"
-
-msgid "Node Created Before"
-msgstr "Создана до"
-
-msgid "Node Modified After"
-msgstr "Изменена после"
-
-msgid "Node Modified Before"
-msgstr "Изменена до"
 
 msgid "Node Content"
 msgstr "В ветви"
@@ -780,17 +696,14 @@ msgstr "В именах ветвей и тегах"
 msgid "Drawing Canvases"
 msgstr "Холсты для рисования"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "В выбранной ветви с дочерними"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Показать диалоговое окно \"Совпадения...\" "
-
 msgid "Replace in Link Targets"
 msgstr "Заменить в адресах ссылок"
 
-msgid "Replace options"
-msgstr "Параметры замены"
+msgid "All Nodes"
+msgstr "Все узлы"
+
+msgid "With Subnodes"
+msgstr "С подузлами"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -799,34 +712,39 @@ msgstr ""
 "Поле замены пустое: все найденные вхождения будут удалены.\n"
 "Хотите продолжить?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Заменено: %s. Одна отмена вернёт всё обратно."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Страницы изменились после поиска, и ничего не было заменено.\n"
+"Список новый: проверьте его и нажмите кнопку ещё раз."
+
+msgid "Replace 1 Match"
+msgstr "Заменить 1 совпадение"
+
+msgid "Replace %s Matches"
+msgstr "Заменить совпадения: %s"
+
 msgid "Matches"
 msgstr " совпадений"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr ""
-"Поиск в документе завершён.\n"
-"\n"
-"Искомый элемент <b>' %s '</b> не найден"
 
 msgid "Close"
 msgstr "Закрыть"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Свернуть/Восстановить ('%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Повторить Найти/Заменить"
-
-msgid "Find Previous"
-msgstr "Предыдущий"
-
-msgid "Find Next"
-msgstr "Следующий"
+msgid "Look in"
+msgstr "Искать в"
 
 msgid "Replace"
 msgstr "Заменить"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgid "Select All"
+msgstr "Выбрать все"
 
 msgid "Undo"
 msgstr "Отменить"
@@ -893,6 +811,9 @@ msgstr "Удалить цвет пользователя из палитры"
 msgid "Remove"
 msgstr "Очистить"
 
+msgid "Add a tag"
+msgstr "Добавить тег"
+
 msgid "Select"
 msgstr "Выбрать"
 
@@ -905,6 +826,18 @@ msgstr "Создано"
 msgid "Modified"
 msgstr "Изменено"
 
+msgid "Any Time"
+msgstr "Любое время"
+
+msgid "After"
+msgstr "После"
+
+msgid "Before"
+msgstr "До"
+
+msgid "Between"
+msgstr "Между"
+
 msgid "Select File"
 msgstr "Открыть..."
 
@@ -914,29 +847,8 @@ msgstr "Выбрать..."
 msgid "Save File as"
 msgstr "Сохранить как..."
 
-msgid "To WebSite"
-msgstr "Сайт:   "
-
-msgid "To File"
-msgstr "Файл:  "
-
-msgid "To Folder"
-msgstr "Папка:"
-
-msgid "To Node"
-msgstr "Ветвь:"
-
-msgid "Anchor Name (optional)"
-msgstr " Добавить якорь к ссылке (не обязательно)"
-
 msgid "Find"
 msgstr "Найти"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "В данной ветви нет якорей"
-
-msgid "Choose Existing Anchor"
-msgstr "Выберите якорь"
 
 #, c-format
 msgid "The pattern '%s' was not found"
@@ -944,6 +856,9 @@ msgstr ""
 "Поиск в документе завершён.\n"
 "\n"
 "Искомый элемент <b>' %s '</b> не найден!"
+
+msgid "Ticked: %s of %s"
+msgstr "Отмечено: %s из %s"
 
 msgid "Command Palette"
 msgstr ""
@@ -982,17 +897,14 @@ msgstr "Подчёркнутый"
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
 
-msgid "Use Selected Color"
-msgstr "Заголовок"
-
 msgid "Use Selected Icon"
 msgstr "Значок ветви"
 
 msgid "Select Node Icon"
 msgstr "Смена значка"
 
-msgid "Tags for Searching"
-msgstr "Теги для поиска"
+msgid "Default Icon"
+msgstr "Значок по умолчанию"
 
 msgid "Choose Existing Tag"
 msgstr "Теги"
@@ -1033,6 +945,9 @@ msgstr "Общий размер"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Нажмите Enter для поиска"
 
 msgid "Images"
 msgstr "Изображения"
@@ -1472,6 +1387,9 @@ msgstr "Таблица"
 msgid "File"
 msgstr "Файл"
 
+msgid "Folder"
+msgstr "Папка"
+
 msgid "_New Instance..."
 msgstr "Создать..."
 
@@ -1557,15 +1475,6 @@ msgstr "Сохранить резервную копию настроек Сherr
 
 msgid "Tree In_fo"
 msgstr "Информация..."
-
-msgid "_Document Path to Clipboard"
-msgstr "Копировать путь"
-
-msgid "Copy Document Path to Clipboard"
-msgstr ""
-"Копировать путь\n"
-"\n"
-"Копировать путь к документу в буфер обмена"
 
 msgid "_Quit"
 msgstr "Выход"
@@ -1663,29 +1572,17 @@ msgstr ""
 "Ссылка на якорь обновляется автоматически, если содержимое\n"
 "перемещается в другое место"
 
-msgid "New _Drawing Canvas"
-msgstr "_Новый холст"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Создать новый холст для рисования"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Режим правки холстов"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Включить/выключить режим правки холстов"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Оглавление..."
+msgid "Insert T_OC..."
+msgstr "Вставить _оглавление..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr ""
-"Оглавление...\n"
-"\n"
-"Вставить оглавление со сворачиваемыми разделами.\n"
-"\n"
-"CherryTree выполнит поиск заголовков ветвей и составит из них\n"
-"оглавление с возможностью скрытия/показа разделов."
+msgid "Insert Table of Contents"
+msgstr "Вставить оглавление"
 
 msgid "Insert Timestam_p"
 msgstr "Время и дата"
@@ -1740,16 +1637,6 @@ msgstr ""
 "\n"
 "Преобразовать все буквы \n"
 "выделенного текста в ПРОПИСНЫЕ "
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "иЗМЕНИТЬ"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr ""
-"иЗМЕНИТЬ \n"
-"\n"
-"Преобразовать все буквы выделенного \n"
-"текста в строчные или ПРОПИСНЫЕ"
 
 msgid "Cu_t"
 msgstr "_Вырезать"
@@ -2054,15 +1941,6 @@ msgstr "В_ыровнять ячейку вправо"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Выровнять содержимое текущей ячейки вправо"
 
-msgid "_Edit Table Properties..."
-msgstr "Свойства таблицы..."
-
-msgid "Edit the Table Properties"
-msgstr ""
-"Свойства таблицы...\n"
-"\n"
-"Изменить свойства таблицы"
-
 msgid "Export _to CSV File..."
 msgstr "_Экспортировать данные в файл CSV..."
 
@@ -2075,20 +1953,17 @@ msgstr ""
 msgid "Format"
 msgstr "Формат"
 
-msgid "Format Clo_ne"
-msgstr "Клонировать формат"
+msgid "Copy Format"
+msgstr "Копировать формат"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr ""
-"Клонировать формат\n"
-"\n"
-"Клонировать форматирование текста около курсора"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Копировать формат текста у курсора"
 
-msgid "Repeat _Last Format"
-msgstr "Повторить _последнее форматирование"
+msgid "Apply Format"
+msgstr "Применить формат"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Повторить последний тип форматирования текста"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Применить скопированный или последний использованный формат к выделенному тексту"
 
 msgid "_Remove Formatting"
 msgstr "Очистить формат"
@@ -2204,26 +2079,6 @@ msgstr ""
 "\n"
 "Применить к абзацу стиль\n"
 "начертания текста \"Стиль 4\" "
-
-msgid "Toggle h_5 Property"
-msgstr "Стиль 5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr ""
-"Стиль 5\n"
-"\n"
-"Применить к абзацу стиль\n"
-"начертания текста \"Стиль 5\" "
-
-msgid "Toggle h_6 Property"
-msgstr "Стиль 6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr ""
-"Стиль 6\n"
-"\n"
-"Применить к абзацу стиль\n"
-"начертания текста \"Стиль 6\" "
 
 msgid "Toggle _Small Property"
 msgstr "Уменьшить размер"
@@ -2358,24 +2213,6 @@ msgstr ""
 "Уменьшить отступ от края колонки одной\n"
 "или нескольких строк, идущих подряд."
 
-msgid "_Expand TOC Headers"
-msgstr "Развернуть оглавление"
-
-msgid "Expand TOC Headers"
-msgstr ""
-"Развернуть оглавление\n"
-"\n"
-"Показывает все разделы оглавления."
-
-msgid "_Collapse TOC Headers"
-msgstr "Свернуть оглавление"
-
-msgid "Collapse TOC Headers"
-msgstr ""
-"Свернуть оглавление\n"
-"\n"
-"Скрывает все разделы оглавления."
-
 msgid "Tools"
 msgstr "Инструменты"
 
@@ -2482,7 +2319,7 @@ msgstr ""
 "\n"
 "Вставить скопированную ветвь вместе с дочерними"
 
-msgid "C_hange Node Properties..."
+msgid "Node Pr_operties..."
 msgstr "Свойства ветви..."
 
 msgid "Edit the Properties of the Selected Node"
@@ -2690,26 +2527,6 @@ msgstr ""
 "Поиск текста или другого\n"
 "содержимого в содержании ветвей"
 
-msgid "Find _Again"
-msgstr "Искать следующее..."
-
-msgid "Iterate the Last Find Operation"
-msgstr ""
-"Искать следующее...\n"
-"\n"
-"Продолжить поиск текста или другого\n"
-"содержимого в прямом направлении"
-
-msgid "Find _Back"
-msgstr "Искать предыдущее..."
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr ""
-"Искать предыдущее...\n"
-"\n"
-"Продолжить поиск текста или другого\n"
-"содержимого в обратном направлении"
-
 msgid "_Replace in Node Content..."
 msgstr "Заменить в ветви"
 
@@ -2721,15 +2538,6 @@ msgstr ""
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Заменить в ветвях..."
-
-msgid "Replace A_gain"
-msgstr "Повторить замену..."
-
-msgid "Iterate the Last Replace Operation"
-msgstr ""
-"Повторить замену...\n"
-"\n"
-"Продолжить замену текста или другого содержимого"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Совпадения..."
@@ -2779,24 +2587,6 @@ msgstr ""
 "\n"
 "Показать/Скрыть главное меню"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Панель инструментов"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr ""
-"Панель инструментов\n"
-"\n"
-"Показать/Скрыть панель инструментов.\n"
-"\n"
-"Панель инструментов позволяет оперативно\n"
-"вызывать команды меню, вставлять объекты\n"
-"форматировать текст, редактировать дерево.\n"
-"Если вы ненадолго задержите указатель мыши\n"
-"над любой кнопкой, появится подсказка с описанием.\n"
-"\n"
-"Вы можете легко настроить панель \n"
-"инструментов, в настройках программы"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Строка состояния"
 
@@ -2824,24 +2614,6 @@ msgstr ""
 "Переключить фокус...\n"
 "\n"
 "Переключить фокус между Обозревателем дерева и Текстовым редактором"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Увеличить значки..."
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr ""
-"Увеличить значки...\n"
-"\n"
-"Увеличить размер значков панели инструментов"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Уменьшить значки..."
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr ""
-"Уменьшить значки...\n"
-"\n"
-"Уменьшить размер значков панели инструментов"
 
 msgid "Zoom _In"
 msgstr "_Увеличить"
@@ -3131,15 +2903,6 @@ msgstr ""
 "\n"
 "Переименовать вставленный файл"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Сохранить LaTeX..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr ""
-"Сохранить LaTeX\n"
-"\n"
-"Сохранить выбранный блок LaTeX в формате PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Свойства LaTeX..."
 
@@ -3186,8 +2949,8 @@ msgstr ""
 "\n"
 "Сохранить изображение в формате PNG"
 
-msgid "Image _Properties..."
-msgstr "_Свойства изображения..."
+msgid "C_rop Image"
+msgstr "Обрезать изображение"
 
 msgid "C_ut Image"
 msgstr "Вырезать изображение"
@@ -3246,15 +3009,6 @@ msgstr ""
 "\n"
 "Изменить свойства ссылки"
 
-msgid "C_ut Link"
-msgstr "Вырезать ссылку"
-
-msgid "Cut the Selected Link"
-msgstr ""
-"Вырезать ссылку\n"
-"\n"
-"Вырезать ссылку в буфер обмена"
-
 msgid "_Copy Link"
 msgstr "Копировать ссылку"
 
@@ -3269,15 +3023,6 @@ msgstr ""
 "Очистить ссылку\n"
 "\n"
 "Удаляется только ссылка из документа, но не текст"
-
-msgid "_Delete Link"
-msgstr "Удалить ссылку"
-
-msgid "Delete the Selected Link"
-msgstr ""
-"Удалить ссылку\n"
-"\n"
-"Удаляется ссылка и текст из документа"
 
 msgid "Tree Explorer"
 msgstr "Обозреватель дерева"
@@ -3340,6 +3085,9 @@ msgstr "Использовать относительные пути к файл
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Переносить строки в новых ветвях"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Выделять абзац тройным нажатием мыши"
 
 msgid "Text Editor"
 msgstr "Текстовый редактор"
@@ -3679,6 +3427,9 @@ msgstr "Меню:"
 msgid "Link"
 msgstr "Ссылка"
 
+msgid "Website"
+msgstr "Веб-сайт"
+
 msgid "Table Cell"
 msgstr "Ячейка таблицы"
 
@@ -3864,14 +3615,11 @@ msgstr "Заголовок 6"
 msgid "Highlight"
 msgstr "Выделить"
 
-msgid "Clone"
-msgstr "Клонировать"
-
-msgid "Again"
-msgstr "Повторить"
-
 msgid "Code"
 msgstr "Код"
+
+msgid "Spelling"
+msgstr "Орфография"
 
 msgid "Bullets"
 msgstr "Маркеры"
@@ -3897,10 +3645,7 @@ msgstr "Картинка"
 msgid "Drawing"
 msgstr "Рисунок"
 
-msgid "Draw"
-msgstr "Рисовать"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Оглавление"
 
 msgid "Symbol"
@@ -4011,6 +3756,9 @@ msgstr "Перенос"
 msgid "No Fill"
 msgstr "Без заливки"
 
+msgid "Pixels"
+msgstr "Пиксели"
+
 msgid "Keep Shape"
 msgstr "Сохранять форму"
 
@@ -4026,11 +3774,23 @@ msgstr "Отразить верт."
 msgid "Crop"
 msgstr "Обрезать"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter — обрезать, Esc — отменить"
+
 msgid "Show Text"
 msgstr "Показать текст"
 
 msgid "Find a node"
 msgstr "Найти узел"
+
+msgid "Place in the Node"
+msgstr "Место в узле"
+
+msgid "Start of the Node"
+msgstr "Начало узла"
+
+msgid "Insert Link"
+msgstr "Вставить ссылку"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Восстановить значения по умолчанию?"

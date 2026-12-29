@@ -37,6 +37,7 @@
 class CtCairo;
 class CtMainWin;
 class QFrame;
+class QShortcut;
 class QToolButton;
 
 enum class CtDrawingHitZone {
@@ -88,9 +89,6 @@ public:
     void resetSelection();
     void refresh();
     void updateScrollableExtent();
-
-    void beginCreateCanvas();
-    bool isCreateCanvasMode() const { return _createCanvasMode; }
 
     static void setClipboard(const CtDrawingCanvas& c);
     static const CtDrawingCanvas& getClipboard() { return _clipboard.value(); }
@@ -186,6 +184,7 @@ private:
     void _pasteStrokes(double canvasX = -1.0, double canvasY = -1.0);
     void _deleteSelectedStrokes();
     void _clearStrokeSelection();
+    void _cancelAndLeave();
     void _applyPropertyToSelection(std::function<void(CtDrawingStroke&)> mutate);
 
     void _buildToolbar();
@@ -214,8 +213,9 @@ private:
     CtMainWin* _pMainWin;
 
     bool _drawingMode{false};
+    QShortcut* _pEscape{nullptr};
+    std::optional<CtDrawingCanvas> _canvasBeforeDrag;
     int _selectedCanvasIdx{-1};
-    bool _createCanvasMode{false};
 
     CtDrawingTool _currentTool{CtDrawingTool::Pencil};
     CtDrawingElementType _currentShapeType{CtDrawingElementType::Rectangle};

@@ -56,6 +56,9 @@ msgstr "Nu se poate insera o linie orizontală într-o celulă de tabel."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nu s-a putut prelua conținutul nodului '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Nu s-a găsit niciun titlu."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Nu se poate insera un cuprins într-o celulă de tabel formatat."
@@ -165,9 +168,6 @@ msgstr ""
 
 msgid "Link Name"
 msgstr "Nume link"
-
-msgid "Insert/Edit Link"
-msgstr "Inserează/Editează link"
 
 msgid "Pick a Foreground Color"
 msgstr "Alege o culoare de prim plan"
@@ -317,14 +317,6 @@ msgstr "Eliminați protecția cu parolă?"
 msgid "This document has no password protected areas."
 msgstr "Acest document nu are zone protejate cu parolă."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr ""
-"Dimensiunea pictogramelor barei de instrumente este deja la valoarea maximă."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr ""
-"Dimensiunea pictogramelor barei de instrumente este deja la valoarea minima."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Ștergeri de către agenții AI permise până la %s"
@@ -421,20 +413,11 @@ msgstr "Permite"
 msgid "Pick a Color"
 msgstr "Alege o culoare"
 
-msgid "Image Properties"
-msgstr "Proprietăți imagine"
-
 msgid "Rotate Left"
 msgstr "Rotește stânga"
 
 msgid "Rotate Right"
 msgstr "Rotește dreapta"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Pentru a tăia imaginea, selectează zona folosind cursorul înainte de a apăsa "
-"OK"
 
 msgid "Flip Horizontally"
 msgstr "Mută pe orizontală"
@@ -442,11 +425,11 @@ msgstr "Mută pe orizontală"
 msgid "Flip Vertically"
 msgstr "Rotește pe verticală"
 
-msgid "Pixels"
-msgstr "Pixeli"
-
 msgid "Percentage"
 msgstr "Procent"
+
+msgid "Original Size"
+msgstr "Dimensiune originală"
 
 msgid "Lock aspect ratio"
 msgstr "Păstrează proporțiile"
@@ -459,6 +442,9 @@ msgstr "Înălțime"
 
 msgid "Show OCR Text"
 msgstr "Arată textul OCR"
+
+msgid "Information"
+msgstr "Informații"
 
 msgid "OCR"
 msgstr "OCR"
@@ -474,12 +460,6 @@ msgstr "Nu s-a găsit text"
 
 msgid "Not scanned"
 msgstr "Nescanat"
-
-msgid "Rescan OCR"
-msgstr "Repetă OCR"
-
-msgid "Latex Text"
-msgstr "Text latex"
 
 msgid "Tutorial"
 msgstr "Tutorial"
@@ -523,11 +503,11 @@ msgstr "Fundal"
 msgid "Color"
 msgstr "Culoare"
 
+msgid "Default Color"
+msgstr "Culoare implicită"
+
 msgid "Opacity"
 msgstr "Opacitate"
-
-msgid "Appearance"
-msgstr "Aspect"
 
 msgid "Corner Radius"
 msgstr "Raza colțurilor"
@@ -538,29 +518,11 @@ msgstr "Arată marginea planșei și când este inactivă"
 msgid "Insert Table"
 msgstr "Inserează tabel"
 
-msgid "Table Size"
-msgstr "Dimensiunea tabelului"
-
 msgid "Rows"
 msgstr "Rânduri"
 
 msgid "Columns"
 msgstr "Coloane"
-
-msgid "Column Properties"
-msgstr "Proprietățile coloanei"
-
-msgid "Min Width"
-msgstr "Lățime minimă"
-
-msgid "Min Height"
-msgstr "Înălțime minimă"
-
-msgid "Import from CSV File"
-msgstr "Importă din fișier CSV"
-
-msgid "Edit Table Properties"
-msgstr "Editează proprietăți tabel"
 
 msgid "None"
 msgstr "Niciuna"
@@ -586,6 +548,9 @@ msgstr "Lățimea coloanei"
 msgid "Row Height"
 msgstr "Înălțimea rândului"
 
+msgid "From CSV File..."
+msgstr "Din fișier CSV..."
+
 msgid "Left"
 msgstr "Stânga"
 
@@ -604,20 +569,8 @@ msgstr "Mijloc"
 msgid "Bottom"
 msgstr "Jos"
 
-msgid "Text Alignment"
-msgstr "Alinierea textului"
-
-msgid "Horizontal:"
-msgstr "Orizontal:"
-
-msgid "Vertical:"
-msgstr "Vertical:"
-
 msgid "Wrap text"
 msgstr "Încadrează textul"
-
-msgid "Text Reflow"
-msgstr "Încadrarea textului"
 
 msgid "Border"
 msgstr "Bordură"
@@ -653,17 +606,11 @@ msgstr ""
 "Pentru a elimina toate regulile de excludere, utilizează meniul: \n"
 "Caută -> Elimină toate regulile de excludere din căutare"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Cel puțin un nod nu a fost modificat pentru că este doar pentru citire."
-
 msgid "Node Name"
 msgstr "Nume nod"
 
 msgid "Line"
 msgstr "Rând"
-
-msgid "Line Content"
-msgstr "Conținut rând"
 
 msgid "Text in Images"
 msgstr "Text în imagini"
@@ -671,17 +618,11 @@ msgstr "Text în imagini"
 msgid "Canvas"
 msgstr "Planșă"
 
+msgid "Read only: it stays as it is"
+msgstr "Doar citire: rămâne cum este"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Înlocuiește în mai multe noduri"
-
-msgid "Replace in Current Node"
-msgstr "Înlocuiți în Nodul Curent"
-
-msgid "Search in Multiple Nodes"
-msgstr "Caută în mai multe noduri"
-
-msgid "Search in Current Node"
-msgstr "Căutați în Nodul Curent"
 
 msgid "Search for"
 msgstr "Caută"
@@ -710,44 +651,20 @@ msgstr "Accent insensibil"
 msgid "Override Exclusions"
 msgstr "Treci peste omiteri"
 
-msgid "More Words, Exact Match"
-msgstr "Mai multe cuvinte, potrivire exactă"
+msgid "Several Words"
+msgstr "Mai multe cuvinte"
 
-msgid "More Words, Disregard Order"
-msgstr "Mai multe cuvinte, fără respectarea ordinii"
+msgid "Exact Phrase"
+msgstr "Expresia exactă"
 
-msgid "More Words, Match Any"
-msgstr "Mai multe cuvinte, potriviți oricare"
+msgid "All Words"
+msgstr "Toate cuvintele"
+
+msgid "Any Word"
+msgstr "Orice cuvânt"
 
 msgid "Forward"
 msgstr "Înainte"
-
-msgid "Backward"
-msgstr "Înapoi"
-
-msgid "All, List Matches"
-msgstr "Toate, Potriviri listă"
-
-msgid "First From Selection"
-msgstr "Prima din selecție"
-
-msgid "First in All Range"
-msgstr "Prima din toată raza"
-
-msgid "Time filter"
-msgstr "Filtru timp"
-
-msgid "Node Created After"
-msgstr "Nod creat după"
-
-msgid "Node Created Before"
-msgstr "Nod creat înainte"
-
-msgid "Node Modified After"
-msgstr "Nod modificat după"
-
-msgid "Node Modified Before"
-msgstr "Nod modificat înainte"
 
 msgid "Node Content"
 msgstr "Conținut nod"
@@ -758,17 +675,14 @@ msgstr "Nume și etichete nod"
 msgid "Drawing Canvases"
 msgstr "Planșe de desen"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Doar nodul si subnoduri selectate"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Afișează descoperire iterată/Înlocuiește meniu"
-
 msgid "Replace in Link Targets"
 msgstr "Înlocuiește în destinațiile linkurilor"
 
-msgid "Replace options"
-msgstr "Opțiuni de înlocuire"
+msgid "All Nodes"
+msgstr "Toate nodurile"
+
+msgid "With Subnodes"
+msgstr "Cu subnoduri"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -777,31 +691,39 @@ msgstr ""
 "Câmpul „Înlocuiește” este gol: toate aparițiile găsite vor fi șterse.\n"
 "Doriți să continuați?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Înlocuite: %s. O singură anulare readuce totul."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Paginile s-au schimbat de la căutare și nu s-a înlocuit nimic.\n"
+"Lista este nouă: verificați-o și apăsați din nou butonul."
+
+msgid "Replace 1 Match"
+msgstr "Înlocuiește 1 potrivire"
+
+msgid "Replace %s Matches"
+msgstr "Înlocuiește potrivirile: %s"
+
 msgid "Matches"
 msgstr "Potriviri"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Modelul '%s' nu a fost găsit</b>"
 
 msgid "Close"
 msgstr "Închide"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Ascunde (Restaurează cu '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Iterează ultima descoperire/Înlocuiește"
-
-msgid "Find Previous"
-msgstr "Găsește precedentul"
-
-msgid "Find Next"
-msgstr "Găsește următorul"
+msgid "Look in"
+msgstr "Caută în"
 
 msgid "Replace"
 msgstr "Înlocuiește"
+
+msgid "Filters"
+msgstr "Filtre"
+
+msgid "Select All"
+msgstr "Selectează tot"
 
 msgid "Undo"
 msgstr "Revino"
@@ -868,6 +790,9 @@ msgstr "Elimină culoarea utilizatorului din paletă"
 msgid "Remove"
 msgstr "Șterge"
 
+msgid "Add a tag"
+msgstr "Adaugă o etichetă"
+
 msgid "Select"
 msgstr "Selectează"
 
@@ -880,6 +805,18 @@ msgstr "Creat"
 msgid "Modified"
 msgstr "Modificat"
 
+msgid "Any Time"
+msgstr "Oricând"
+
+msgid "After"
+msgstr "După"
+
+msgid "Before"
+msgstr "Înainte de"
+
+msgid "Between"
+msgstr "Între"
+
 msgid "Select File"
 msgstr "Selectează fișier"
 
@@ -889,33 +826,15 @@ msgstr "Selectează director"
 msgid "Save File as"
 msgstr "Save file as"
 
-msgid "To WebSite"
-msgstr "Către site"
-
-msgid "To File"
-msgstr "Către fișier"
-
-msgid "To Folder"
-msgstr "Către director"
-
-msgid "To Node"
-msgstr "Către nod"
-
-msgid "Anchor Name (optional)"
-msgstr "Nume ancoră (opțional)"
-
 msgid "Find"
 msgstr "Caută"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Nu se află nicio ancoră în nodul selectat."
-
-msgid "Choose Existing Anchor"
-msgstr "Alege ancoră existentă"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Modelul '%s' nu a fost găsit"
+
+msgid "Ticked: %s of %s"
+msgstr "Bifate: %s din %s"
 
 msgid "Command Palette"
 msgstr "Paletă de comenzi"
@@ -950,17 +869,14 @@ msgstr "Subliniază"
 msgid "Strikethrough"
 msgstr "Tăiat"
 
-msgid "Use Selected Color"
-msgstr "Utilizează culoarea selectată"
-
 msgid "Use Selected Icon"
 msgstr "Utilizează pictograma selectată"
 
 msgid "Select Node Icon"
 msgstr "Selectează pictogramă nod"
 
-msgid "Tags for Searching"
-msgstr "Etichete pentru căutare"
+msgid "Default Icon"
+msgstr "Pictogramă implicită"
 
 msgid "Choose Existing Tag"
 msgstr "Selectează eticheta existentă"
@@ -1001,6 +917,9 @@ msgstr "Dimensiune totală"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Apăsați Enter pentru a căuta"
 
 msgid "Images"
 msgstr "Imagini"
@@ -1434,6 +1353,9 @@ msgstr "_Tabel"
 msgid "File"
 msgstr "Fișier"
 
+msgid "Folder"
+msgstr "Dosar"
+
 msgid "_New Instance..."
 msgstr "Nouă _Instanță..."
 
@@ -1494,12 +1416,6 @@ msgstr "Exportă preferințe"
 msgid "Tree In_fo"
 msgstr "Arbore In_formații"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Locație document către Clipboard"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Copiază locație document către Clipboard"
-
 msgid "_Quit"
 msgstr "_Abandonează"
 
@@ -1557,23 +1473,17 @@ msgstr "Inserează _ancoră..."
 msgid "Insert an Anchor"
 msgstr "Inserează o ancoră"
 
-msgid "New _Drawing Canvas"
-msgstr "Planșă de desen _nouă"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Creează o planșă de desen nouă"
-
 msgid "Canvas _Editing Mode"
 msgstr "Mod_ul de editare a planșelor"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Pornește/oprește modul de editare a planșelor"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Inserează T_OC și capete colapsatori..."
+msgid "Insert T_OC..."
+msgstr "Inserează T_OC..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Inserează tabel și conținut și capete colapsatori/expansori"
+msgid "Insert Table of Contents"
+msgstr "Inserează cuprins"
 
 msgid "Insert Timestam_p"
 msgstr "Inserează notă ti_mp"
@@ -1607,12 +1517,6 @@ msgstr "_Majusculă a selecției/cuvântului"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Aplică majusculă pentru selecție/cuvântul din substrat"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "_Comută caz pentru selecție/cuvânt"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Comută cazul pentru selecție/cuvântul subscris"
 
 msgid "Cu_t"
 msgstr "_Taie"
@@ -1824,12 +1728,6 @@ msgstr "Aliniază celula _la dreapta"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Aliniază la dreapta conținutul celulei curente"
 
-msgid "_Edit Table Properties..."
-msgstr "_Editează proprietăți tabel..."
-
-msgid "Edit the Table Properties"
-msgstr "Editează proprietățile tabelului"
-
 msgid "Export _to CSV File..."
 msgstr "_Exportă în fișier CSV..."
 
@@ -1839,17 +1737,17 @@ msgstr "Exportă tabel ca fișier CSV"
 msgid "Format"
 msgstr "Formatează"
 
-msgid "Format Clo_ne"
-msgstr "Formatează clo_nează"
+msgid "Copy Format"
+msgstr "Copiază formatul"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Clonează tipul de formatarea al textului la cursor"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Copiază formatul textului de la cursor"
 
-msgid "Repeat _Last Format"
-msgstr "Repetă _ultima formatare"
+msgid "Apply Format"
+msgstr "Aplică formatul"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Repetă ultimul tip de formatare a textului"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Aplică formatul copiat, sau ultimul folosit, textului selectat"
 
 msgid "_Remove Formatting"
 msgstr "_Elimină formatarea"
@@ -1921,18 +1819,6 @@ msgid "Toggle h_4 Property"
 msgstr "Activează caracteristica h_4"
 
 msgid "Toggle h4 Property of the Selected Text"
-msgstr "Activează caracteristica h4 a textului selectat"
-
-msgid "Toggle h_5 Property"
-msgstr "Activează caracteristica h_4"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Activează caracteristica h4 a textului selectat"
-
-msgid "Toggle h_6 Property"
-msgstr "Activează caracteristica h_4"
-
-msgid "Toggle h6 Property of the Selected Text"
 msgstr "Activează caracteristica h4 a textului selectat"
 
 msgid "Toggle _Small Property"
@@ -2017,18 +1903,6 @@ msgstr "_Elimină aliniat paragraf"
 msgid "Unindent the Current Paragraph"
 msgstr "Elimină aliniat pentru paragraful actual"
 
-msgid "_Expand TOC Headers"
-msgstr "_Dezvoltă capetele TOC"
-
-msgid "Expand TOC Headers"
-msgstr "Dezvoltă capetele TOC"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Restrânge capetele TOC"
-
-msgid "Collapse TOC Headers"
-msgstr "Restrânge capetele TOC"
-
 msgid "Tools"
 msgstr "Unelte"
 
@@ -2110,8 +1984,8 @@ msgstr "_Lipește nodul și subdonurile"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Lipește nodul copiat si subnodurile"
 
-msgid "C_hange Node Properties..."
-msgstr "S_chimbă proprietățile nodului..."
+msgid "Node Pr_operties..."
+msgstr "Proprietăți nod..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Editează proprietățile nodului selectat"
@@ -2257,18 +2131,6 @@ msgstr "Găsește în mai multe noduri…"
 msgid "Find in Multiple Nodes"
 msgstr "Găsește în mai multe noduri"
 
-msgid "Find _Again"
-msgstr "Găsește _din nou"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Iterează ultima operațiune de căutare"
-
-msgid "Find _Back"
-msgstr "Găsește _Înapoi"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Iterează ultima operațiune de căutare în sens opus"
-
 msgid "_Replace in Node Content..."
 msgstr "_Înlocuiește în conținut nod..."
 
@@ -2277,12 +2139,6 @@ msgstr "Înlocuiește în conținutul nodului selectat"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Înlocuiește în mai multe noduri..."
-
-msgid "Replace A_gain"
-msgstr "Înlocuiește d_in nou"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Iterează ultima operațiune de înlocuire"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Afișează _Mesajul tuturor potrivirilor..."
@@ -2319,12 +2175,6 @@ msgstr "Arată/ascunde bara de status"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Comută arată/ascunde bara de status"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Arată/ascunde bara de instrumente"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Comută arată/ascunde bara de instrumente"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Arată/ascunde bara de status"
 
@@ -2342,18 +2192,6 @@ msgstr "Comută _Focus Tree/text"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Comută atenție între arbore și text"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Crește mărimea pictogramelor din bara de unelte"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Crește mărimea pictogramelor din bara de unelte"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_Micșorează mărimea pictogramelor din bara de unelte"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Micșorează mărimea pictogramelor din bara de unelte"
 
 msgid "Zoom _In"
 msgstr "M_ărește"
@@ -2550,12 +2388,6 @@ msgstr "_Redenumește"
 msgid "Rename Embedded File"
 msgstr "Redenumește fișierul integrat"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_Salvează LatexBox ca PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Salvează LatexBox-ul selectat ca fișier PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Editează LatexBox..."
 
@@ -2586,8 +2418,8 @@ msgstr "_Salvează imagine ca PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Salvează imaginea selectată ca fișier PNG"
 
-msgid "Image _Properties..."
-msgstr "_Proprietățile imaginii..."
+msgid "C_rop Image"
+msgstr "_Decupează imaginea"
 
 msgid "C_ut Image"
 msgstr "_Taie imagine"
@@ -2628,12 +2460,6 @@ msgstr "Citește cu OCR textul acestei imagini"
 msgid "Edit the Underlying Link"
 msgstr "Editează linkul sub"
 
-msgid "C_ut Link"
-msgstr "_Taie link"
-
-msgid "Cut the Selected Link"
-msgstr "Taie linkul selectat"
-
 msgid "_Copy Link"
 msgstr "_Copiază link"
 
@@ -2642,12 +2468,6 @@ msgstr "Copiază linkul selectat"
 
 msgid "Dismiss the Selected Link"
 msgstr "Omite linkul selectat"
-
-msgid "_Delete Link"
-msgstr "_Șterge link"
-
-msgid "Delete the Selected Link"
-msgstr "Șterge linkul selectat"
 
 msgid "Tree Explorer"
 msgstr "Explorator de arbore"
@@ -2708,6 +2528,9 @@ msgstr "Utilizează căi relative pentru fișiere și directoare"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Încadrează liniile în nodurile noi"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "La triplu click selectează întreg apragraful"
 
 msgid "Text Editor"
 msgstr "Editor de text"
@@ -3045,6 +2868,9 @@ msgstr "Meniu:"
 msgid "Link"
 msgstr "Legătură"
 
+msgid "Website"
+msgstr "Site web"
+
 msgid "Table Cell"
 msgstr "Celulă de tabel"
 
@@ -3224,14 +3050,11 @@ msgstr "Titlu 6"
 msgid "Highlight"
 msgstr "Evidențiază"
 
-msgid "Clone"
-msgstr "Clonează"
-
-msgid "Again"
-msgstr "Repetă"
-
 msgid "Code"
 msgstr "Cod"
+
+msgid "Spelling"
+msgstr "Ortografie"
 
 msgid "Bullets"
 msgstr "Marcaje"
@@ -3257,10 +3080,7 @@ msgstr "Imagine"
 msgid "Drawing"
 msgstr "Desen"
 
-msgid "Draw"
-msgstr "Desenează"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Cuprins"
 
 msgid "Symbol"
@@ -3371,6 +3191,9 @@ msgstr "Încadrează"
 msgid "No Fill"
 msgstr "Fără umplere"
 
+msgid "Pixels"
+msgstr "Pixeli"
+
 msgid "Keep Shape"
 msgstr "Păstrează forma"
 
@@ -3386,11 +3209,23 @@ msgstr "Oglindește vertical"
 msgid "Crop"
 msgstr "Decupează"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter decupează, Esc anulează"
+
 msgid "Show Text"
 msgstr "Arată textul"
 
 msgid "Find a node"
 msgstr "Caută un nod"
+
+msgid "Place in the Node"
+msgstr "Locul în nod"
+
+msgid "Start of the Node"
+msgstr "Începutul nodului"
+
+msgid "Insert Link"
+msgstr "Inserează legătura"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ești sigur de revenirea la setările originale?"

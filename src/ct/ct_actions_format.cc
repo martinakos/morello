@@ -354,22 +354,10 @@ void CtActions::_remove_text_formatting(const bool dismiss_link)
     }
     CtTextIter start, end;
     pBuffer->get_selection_bounds(start, end);
-    (void)CtTextIterUtil::extend_selection_if_collapsed_text(end);
     const int startOffset = start.get_offset();
     const int endOffset = end.get_offset();
     _pCtMainWin->format_change(view, "remove_formatting", [&]() {
         _remove_format_tags(pBuffer, startOffset, endOffset, dismiss_link);
-        if (dismiss_link) return;
-        // The buttons that open and close a heading go away with the heading
-        for (int offset = endOffset - 1; offset >= startOffset; --offset) {
-            const CtTextIter iter = pBuffer->get_iter_at_offset(offset);
-            const CtChildAnchorPtr pAnchor = iter.get_child_anchor();
-            if (not pAnchor) continue;
-            const CtWidgetDesc desc = pAnchor->widget_desc(offset);
-            if (CtAnchWidgType::ImageAnchor == desc.type and 0 != CtStrUtil::is_header_anchor_name(desc.getAnchorName())) {
-                (void)pBuffer->erase(iter, pBuffer->get_iter_at_offset(offset + 1));
-            }
-        }
     });
     _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
 }
@@ -394,6 +382,7 @@ void CtActions::apply_tag(const CtString& tag_property,
     if (not text_buffer) return;
 
     int restoreCursorOffset{-1};
+    bool isNewLink{true};
     if (not iter_sel_start or not iter_sel_end) {
         if (not text_buffer->get_has_selection()) {
             const CtTextIter iterCursor = text_buffer->get_insert()->get_iter();
@@ -408,6 +397,7 @@ void CtActions::apply_tag(const CtString& tag_property,
                 // The link where the cursor is, the word where it is, or the text that is asked for
                 const CtString currLink = CtTextIterUtil::link_check_around_cursor(text_buffer);
                 if (not currLink.empty()) {
+                    isNewLink = false;
                     _link_entry = CtMiscUtil::get_link_entry_from_property(currLink);
                     if (CtLinkType::None == _link_entry.type) {
                         CtDialogs::error_dialog(str::format("Tag Name Not Recognized! (%s)", currLink), *_pCtMainWin);
@@ -438,7 +428,7 @@ void CtActions::apply_tag(const CtString& tag_property,
                 _link_entry.type = CtLinkType::Webs;
                 _link_entry.webs = text_buffer->get_text(*iter_sel_start, *iter_sel_end);
             }
-            if (not CtDialogs::link_handle_dialog(*_pCtMainWin, _("Insert/Edit Link"), _link_entry)) return;
+            if (not CtDialogs::link_handle_dialog(*_pCtMainWin, isNewLink, _link_entry)) return;
             property_value = CtMiscUtil::get_link_property_from_entry(_link_entry);
             if (property_value.empty()) return;
         }

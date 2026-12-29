@@ -188,7 +188,7 @@ const QTextCharFormat& CtTextTagTable::set_format(const int setId)
     for (const CtTextTagPtr& pTag : set.tags) {
         if (pTag->weight) format.setFontWeight(*pTag->weight);
         if (pTag->italic) format.setFontItalic(true);
-        if (pTag->underline) format.setFontUnderline(true);
+        if (pTag->underline) format.setFontUnderline(*pTag->underline);
         if (pTag->strikethrough) format.setFontStrikeOut(true);
         if (not pTag->foreground.empty()) {
             const QColor color = to_qcolor(pTag->foreground);
@@ -248,7 +248,8 @@ void CtTextTagTable::_init_tag(CtTextTag& tag, const std::string& propertyName, 
         tag.scale = scalable.scale;
         if (scalable.bold) tag.weight = QFont::Bold;
         tag.italic = scalable.italic;
-        tag.underline = scalable.underline;
+        tag.underline.reset();
+        if (scalable.underline) tag.underline = true;
     };
     if (CtConst::TAG_INDENT == propertyName) {
         tag.indent = std::max(0, CtStrUtil::stoi_or_default(propertyValue, 0));
@@ -273,14 +274,12 @@ void CtTextTagTable::_init_tag(CtTextTag& tag, const std::string& propertyName, 
         else if (CtConst::TAG_PROP_VAL_SUB == propertyValue) tag.rise = CtTextTag::Rise::Sub;
         else if (CtConst::TAG_PROP_VAL_SUP == propertyValue) tag.rise = CtTextTag::Rise::Super;
     }
-    else if (CtConst::TAG_INVISIBLE == propertyName) {
-        tag.invisible = true;
-    }
     else if (CtConst::TAG_STYLE == propertyName) {
         tag.italic = CtConst::TAG_PROP_VAL_ITALIC == propertyValue;
     }
     else if (CtConst::TAG_UNDERLINE == propertyName) {
-        tag.underline = CtConst::TAG_PROP_VAL_SINGLE == propertyValue;
+        if (CtConst::TAG_PROP_VAL_SINGLE == propertyValue) tag.underline = true;
+        else if (CtConst::TAG_PROP_VAL_NONE == propertyValue) tag.underline = false;
     }
     else if (CtConst::TAG_JUSTIFICATION == propertyName) {
         tag.justification = propertyValue;
@@ -688,10 +687,10 @@ CtString CtTextBuffer::get_slice(const CtTextIter& start, const CtTextIter& end)
     return CtString{text.replace(QChar::ParagraphSeparator, '\n')};
 }
 
-CtString CtTextBuffer::get_text(const CtTextIter& start, const CtTextIter& end, const bool include_hidden_chars/*= true*/) const
+CtString CtTextBuffer::get_text(const CtTextIter& start, const CtTextIter& end) const
 {
     CtString slice = get_slice(start, end);
-    if (_anchors.empty() and include_hidden_chars) return slice;
+    if (_anchors.empty()) return slice;
     const int from = std::min(start.get_offset(), end.get_offset());
     const int to = from + static_cast<int>(slice.size());
     QString text;
@@ -699,19 +698,15 @@ CtString CtTextBuffer::get_text(const CtTextIter& start, const CtTextIter& end, 
         const Line& line = _line_at(pos);
         const Line::Run* pRun = _run_at(pos);
         const int runEnd = std::min(to, line.start + pRun->end);
-        bool skip = pRun->anchorId > 0;
-        if (not skip and not include_hidden_chars and pRun->setId > 0) {
-            for (const CtTextTagPtr& pTag : _pTagTable->set_tags(pRun->setId)) if (pTag->invisible) skip = true;
-        }
-        if (not skip) text += line.text.mid(pos - line.start, runEnd - pos);
+        if (0 == pRun->anchorId) text += line.text.mid(pos - line.start, runEnd - pos);
         pos = runEnd;
     }
     return CtString{text};
 }
 
-CtString CtTextBuffer::get_text(const bool include_hidden_chars/*= true*/) const
+CtString CtTextBuffer::get_text() const
 {
-    return get_text(CtTextIter{nullptr, 0}, CtTextIter{nullptr, get_char_count()}, include_hidden_chars);
+    return get_text(CtTextIter{nullptr, 0}, CtTextIter{nullptr, get_char_count()});
 }
 
 void CtTextBuffer::for_each_run(const int start, const int end, const RunFunc& f_run) const
@@ -993,7 +988,6 @@ void CtTextBuffer::_update_lines(const int start, const int end)
         const int setId = _set_at(block.position());
         std::optional<Qt::Alignment> alignment; // none is the alignment of the cell, in a table
         int indent{0};
-        bool visible{true};
         if (setId > 0) {
             for (const CtTextTagPtr& pTag : _pTagTable->set_tags(setId)) {
                 if (CtConst::TAG_PROP_VAL_RIGHT == pTag->justification) alignment = Qt::AlignRight;
@@ -1001,7 +995,6 @@ void CtTextBuffer::_update_lines(const int start, const int end)
                 else if (CtConst::TAG_PROP_VAL_FILL == pTag->justification) alignment = Qt::AlignJustify;
                 else if (CtConst::TAG_PROP_VAL_LEFT == pTag->justification) alignment = Qt::AlignLeft;
                 if (pTag->indent > 0) indent = pTag->indent;
-                if (pTag->invisible) visible = false;
             }
         }
         QTextBlockFormat format;
@@ -1011,10 +1004,6 @@ void CtTextBuffer::_update_lines(const int start, const int end)
         if (_wrappingIndent > 0) format.setTextIndent(-_wrappingIndent);
         if (format != block.blockFormat()) {
             QTextCursor{block}.setBlockFormat(format);
-        }
-        if (visible != block.isVisible()) {
-            block.setVisible(visible);
-            _pDoc->markContentsDirty(block.position(), block.length());
         }
     }
 }

@@ -388,11 +388,6 @@ TEST(MiscUtilsGroup, str__join)
     }
 }
 
-TEST(MiscUtilsGroup, str__swapcase)
-{
-    ASSERT_STREQ("CheRrY", str::swapcase("cHErRy").c_str());
-}
-
 TEST(MiscUtilsGroup, str__repeat)
 {
     ASSERT_STREQ("", str::repeat("**", 0).c_str());
@@ -578,13 +573,13 @@ TEST(MiscUtilsGroup, config_imageSizeUnitPixels_roundtrip)
 
     {
         CtConfig cfgWrite{tmpPath};
-        ASSERT_FALSE(cfgWrite.imageSizeUnitPixels) << "default must be false (percentage)";
-        cfgWrite.imageSizeUnitPixels = true;
+        ASSERT_TRUE(cfgWrite.imageSizeUnitPixels);
+        cfgWrite.imageSizeUnitPixels = false;
         ASSERT_TRUE(cfgWrite.write_to_file(tmpPath));
     }
     {
         CtConfig cfgRead{tmpPath};
-        EXPECT_TRUE(cfgRead.imageSizeUnitPixels) << "persisted value must survive round-trip";
+        EXPECT_FALSE(cfgRead.imageSizeUnitPixels) << "persisted value must survive round-trip";
     }
 
     fs::remove(tmpPath);

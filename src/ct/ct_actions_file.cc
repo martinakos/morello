@@ -91,13 +91,6 @@ void CtActions::preferences_export()
     }
 }
 
-void CtActions::doc_path_to_clipboard()
-{
-    if (not _is_tree_not_empty_or_error()) return;
-    const fs::path docFilePath = _pCtMainWin->get_ct_storage()->get_file_path();
-    if (not docFilePath.empty()) QGuiApplication::clipboard()->setText(QString::fromStdString(docFilePath.string()));
-}
-
 void CtActions::_file_save(const bool need_vacuum)
 {
     if (not _is_tree_not_empty_or_error()) return;

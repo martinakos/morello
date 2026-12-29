@@ -56,6 +56,9 @@ msgstr "Vaakaviivaa ei voi lisätä taulukon soluun."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Solmun '%s' sisällön hakeminen epäonnistui"
 
+msgid "No Headings Were Found."
+msgstr "Otsikoita ei löytynyt."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Sisällysluetteloa ei voi lisätä muotoillun taulukon soluun."
@@ -162,9 +165,6 @@ msgstr "Edellistä tekstin muotoilua ei ole tehty tämän istunnon aikana."
 
 msgid "Link Name"
 msgstr "Linkin nimi"
-
-msgid "Insert/Edit Link"
-msgstr "Lisää/muokkaa linkkiä"
 
 msgid "Pick a Foreground Color"
 msgstr "Valitse tekstin väri"
@@ -314,12 +314,6 @@ msgstr "Poistetaanko salasanasuojaus?"
 msgid "This document has no password protected areas."
 msgstr "Tässä asiakirjassa ei ole salasanalla suojattuja alueita."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Työkalurivin ikonien koko on jo suurin mahdollinen."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Työkalurivin ikonien koko on jo pienin mahdollinen."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Tekoälyagentit saavat poistaa %s asti"
@@ -414,18 +408,11 @@ msgstr "Salli"
 msgid "Pick a Color"
 msgstr "Valitse väri"
 
-msgid "Image Properties"
-msgstr "Kuvan ominaisuudet"
-
 msgid "Rotate Left"
 msgstr "Kierrä vasemmalle"
 
 msgid "Rotate Right"
 msgstr "Kierrä oikealle"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "Rajataksesi kuvan, valitse alue hiirellä ennen OK:n klikkaamista"
 
 msgid "Flip Horizontally"
 msgstr "Peilaa vaakasuunnassa"
@@ -433,11 +420,11 @@ msgstr "Peilaa vaakasuunnassa"
 msgid "Flip Vertically"
 msgstr "Peilaa pystysuunnassa"
 
-msgid "Pixels"
-msgstr "Kuvapisteet"
-
 msgid "Percentage"
 msgstr "Prosentit"
+
+msgid "Original Size"
+msgstr "Alkuperäinen koko"
 
 msgid "Lock aspect ratio"
 msgstr "Säilytä kuvasuhde"
@@ -450,6 +437,9 @@ msgstr "Korkeus"
 
 msgid "Show OCR Text"
 msgstr "Näytä OCR-teksti"
+
+msgid "Information"
+msgstr "Tiedot"
 
 msgid "OCR"
 msgstr "OCR"
@@ -465,12 +455,6 @@ msgstr "Tekstiä ei löytynyt"
 
 msgid "Not scanned"
 msgstr "Ei skannattu"
-
-msgid "Rescan OCR"
-msgstr "Suorita OCR uudelleen"
-
-msgid "Latex Text"
-msgstr "Latex -teksti"
 
 msgid "Tutorial"
 msgstr "Tutoriaali"
@@ -514,11 +498,11 @@ msgstr "Tausta"
 msgid "Color"
 msgstr "Väri"
 
+msgid "Default Color"
+msgstr "Oletusväri"
+
 msgid "Opacity"
 msgstr "Peittävyys"
-
-msgid "Appearance"
-msgstr "Ulkoasu"
 
 msgid "Corner Radius"
 msgstr "Kulmien säde"
@@ -529,29 +513,11 @@ msgstr "Näytä piirtoalueen reuna myös, kun se ei ole aktiivinen"
 msgid "Insert Table"
 msgstr "Lisää taulukko"
 
-msgid "Table Size"
-msgstr "Taulukon koko"
-
 msgid "Rows"
 msgstr "Rivit"
 
 msgid "Columns"
 msgstr "Sarakkeet"
-
-msgid "Column Properties"
-msgstr "Sarakkeen ominaisuudet"
-
-msgid "Min Width"
-msgstr "Vähimmäisleveys"
-
-msgid "Min Height"
-msgstr "Vähimmäiskorkeus"
-
-msgid "Import from CSV File"
-msgstr "Tuo CSV -tiedostosta"
-
-msgid "Edit Table Properties"
-msgstr "Muokkaa taulukon ominaisuuksia"
 
 msgid "None"
 msgstr "Ei mitään"
@@ -577,6 +543,9 @@ msgstr "Sarakkeen leveys"
 msgid "Row Height"
 msgstr "Rivin korkeus"
 
+msgid "From CSV File..."
+msgstr "CSV-tiedostosta..."
+
 msgid "Left"
 msgstr "Vasen"
 
@@ -595,20 +564,8 @@ msgstr "Keski"
 msgid "Bottom"
 msgstr "Ala"
 
-msgid "Text Alignment"
-msgstr "Tekstin tasaus"
-
-msgid "Horizontal:"
-msgstr "Vaakasuunta:"
-
-msgid "Vertical:"
-msgstr "Pystysuunta:"
-
 msgid "Wrap text"
 msgstr "Rivitä teksti"
-
-msgid "Text Reflow"
-msgstr "Tekstin rivitys"
 
 msgid "Border"
 msgstr "Reuna"
@@ -644,17 +601,11 @@ msgstr ""
 "Poistaaksesi kaikki poissulkemiset, käytä valikkoa:\n"
 "Etsi -> Tyhjennä kaikki poissulkemiset hausta"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Ainakin yhtä solmua ei muutettu, koska se on vain luettavissa."
-
 msgid "Node Name"
 msgstr "Solmun nimi"
 
 msgid "Line"
 msgstr "Rivi"
-
-msgid "Line Content"
-msgstr "Rivin sisältö"
 
 msgid "Text in Images"
 msgstr "Teksti kuvissa"
@@ -662,17 +613,11 @@ msgstr "Teksti kuvissa"
 msgid "Canvas"
 msgstr "Piirtoalue"
 
+msgid "Read only: it stays as it is"
+msgstr "Vain luku: pysyy ennallaan"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Korvaa useissa solmuissa"
-
-msgid "Replace in Current Node"
-msgstr "Korvaa nykyisessä solmussa"
-
-msgid "Search in Multiple Nodes"
-msgstr "Etsi useista solmuista"
-
-msgid "Search in Current Node"
-msgstr "Etsi nykyisestä solmusta"
 
 msgid "Search for"
 msgstr "Etsi hakusanoilla"
@@ -701,44 +646,20 @@ msgstr "Aksentteja ei huomioida"
 msgid "Override Exclusions"
 msgstr "Ohita poissulkemiset"
 
-msgid "More Words, Exact Match"
-msgstr "Useampi sana, tarkka vastaavuus"
+msgid "Several Words"
+msgstr "Useita sanoja"
 
-msgid "More Words, Disregard Order"
-msgstr "Useampi sana, järjestyksellä ei väliä"
+msgid "Exact Phrase"
+msgstr "Täsmällinen ilmaus"
 
-msgid "More Words, Match Any"
-msgstr "Useampi sana, mikä tahansa vastaavuus"
+msgid "All Words"
+msgstr "Kaikki sanat"
+
+msgid "Any Word"
+msgstr "Mikä tahansa sana"
 
 msgid "Forward"
 msgstr "Eteenpäin"
-
-msgid "Backward"
-msgstr "Taaksepäin"
-
-msgid "All, List Matches"
-msgstr "Kaikki, listaa löydetyt"
-
-msgid "First From Selection"
-msgstr "Ensimmäinen kursorin sijainnista"
-
-msgid "First in All Range"
-msgstr "Ensimmäinen kaikkialta"
-
-msgid "Time filter"
-msgstr "Aikasuodatin"
-
-msgid "Node Created After"
-msgstr "Solmu luotu ennen"
-
-msgid "Node Created Before"
-msgstr "Solmu luotu jälkeen"
-
-msgid "Node Modified After"
-msgstr "Solmu muutettu jälkeen"
-
-msgid "Node Modified Before"
-msgstr "Solmu muutettu ennen"
 
 msgid "Node Content"
 msgstr "Solmun sisältö"
@@ -749,17 +670,14 @@ msgstr "Solmun nimi ja avainsanat"
 msgid "Drawing Canvases"
 msgstr "Piirtoalueet"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Vain valittu solmu ja alasolmut"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Näytä toistuva Etsi/Korvaa -dialogi"
-
 msgid "Replace in Link Targets"
 msgstr "Korvaa linkkikohteissa"
 
-msgid "Replace options"
-msgstr "Korvausasetukset"
+msgid "All Nodes"
+msgstr "Kaikki solmut"
+
+msgid "With Subnodes"
+msgstr "Alisolmuineen"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -768,31 +686,39 @@ msgstr ""
 "Korvaa-kenttä on tyhjä: kaikki löydetyt esiintymät poistetaan.\n"
 "Haluatko jatkaa?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Korvattu: %s. Yksi kumoaminen palauttaa kaiken."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Sivut ovat muuttuneet haun jälkeen, eikä mitään korvattu.\n"
+"Luettelo on uusi: tarkista se ja paina painiketta uudelleen."
+
+msgid "Replace 1 Match"
+msgstr "Korvaa 1 osuma"
+
+msgid "Replace %s Matches"
+msgstr "Korvaa %s osumaa"
+
 msgid "Matches"
 msgstr "Löydetyt"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Merkkijonoa '%s' ei löydetty</b>"
 
 msgid "Close"
 msgstr "Sulje"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Piilota (palauta '%s':lla)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Toista viimeisin Etsi/Korvaa"
-
-msgid "Find Previous"
-msgstr "Etsi edellinen"
-
-msgid "Find Next"
-msgstr "Etsi seuraava"
+msgid "Look in"
+msgstr "Etsi kohteista"
 
 msgid "Replace"
 msgstr "Korvaa"
+
+msgid "Filters"
+msgstr "Suodattimet"
+
+msgid "Select All"
+msgstr "Valitse kaikki"
 
 msgid "Undo"
 msgstr "Kumoa"
@@ -859,6 +785,9 @@ msgstr "Poista käyttäjän väri paletista"
 msgid "Remove"
 msgstr "Poista"
 
+msgid "Add a tag"
+msgstr "Lisää avainsana"
+
 msgid "Select"
 msgstr "Valitse"
 
@@ -871,6 +800,18 @@ msgstr "Luotu"
 msgid "Modified"
 msgstr "Muokattu"
 
+msgid "Any Time"
+msgstr "Milloin tahansa"
+
+msgid "After"
+msgstr "Jälkeen"
+
+msgid "Before"
+msgstr "Ennen"
+
+msgid "Between"
+msgstr "Välillä"
+
 msgid "Select File"
 msgstr "Valitse tiedosto"
 
@@ -880,33 +821,15 @@ msgstr "Valitse kansio"
 msgid "Save File as"
 msgstr "Tallenna tiedosto nimellä"
 
-msgid "To WebSite"
-msgstr "Nettisivulle"
-
-msgid "To File"
-msgstr "Tiedostoon"
-
-msgid "To Folder"
-msgstr "Kansioon"
-
-msgid "To Node"
-msgstr "Solmuun"
-
-msgid "Anchor Name (optional)"
-msgstr "Ankkurin nimi (valinnainen)"
-
 msgid "Find"
 msgstr "Etsi"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Valitussa solmussa ei ole ankkureita."
-
-msgid "Choose Existing Anchor"
-msgstr "Valitse olemassa oleva ankkuri"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Merkkijonoa '%s' ei löydetty"
+
+msgid "Ticked: %s of %s"
+msgstr "Valittu: %s / %s"
 
 msgid "Command Palette"
 msgstr "Komentopaletti"
@@ -941,17 +864,14 @@ msgstr "Alleviivaus"
 msgid "Strikethrough"
 msgstr "Yliviivaus"
 
-msgid "Use Selected Color"
-msgstr "Käytä valittua väriä"
-
 msgid "Use Selected Icon"
 msgstr "Käytä valittua ikonia"
 
 msgid "Select Node Icon"
 msgstr "Valitse solmun ikoni"
 
-msgid "Tags for Searching"
-msgstr "Avainsanat etsimistä varten"
+msgid "Default Icon"
+msgstr "Oletuskuvake"
 
 msgid "Choose Existing Tag"
 msgstr "Valitse olemassa oleva avainsana"
@@ -992,6 +912,9 @@ msgstr "Koko yhteensä"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Hae painamalla Enter"
 
 msgid "Images"
 msgstr "Kuvat"
@@ -1424,6 +1347,9 @@ msgstr "_Taulukko"
 msgid "File"
 msgstr "Tiedosto"
 
+msgid "Folder"
+msgstr "Kansio"
+
 msgid "_New Instance..."
 msgstr "_Uusi instanssi"
 
@@ -1484,12 +1410,6 @@ msgstr "Vie asetukset"
 msgid "Tree In_fo"
 msgstr "Puun ti_edot"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Asiakirjan polku leikepöydälle"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Kopioi asiakirjan polku leikepöydälle"
-
 msgid "_Quit"
 msgstr "_Lopeta"
 
@@ -1547,23 +1467,17 @@ msgstr "Lisää a_nkkuri"
 msgid "Insert an Anchor"
 msgstr "Lisää ankkuri"
 
-msgid "New _Drawing Canvas"
-msgstr "Uusi pii_rtoalue"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Luo uusi piirtoalue"
-
 msgid "Canvas _Editing Mode"
 msgstr "Piirtoalueiden muokkaustila"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Piirtoalueiden muokkaustila päälle/pois"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Lisää sis_ällysluettelo ja otsikkojen tiivistimet..."
+msgid "Insert T_OC..."
+msgstr "Lisää sis_ällysluettelo..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Lisää sisällysluettelo ja otsikkojen tiivistimet/laajentajat"
+msgid "Insert Table of Contents"
+msgstr "Lisää sisällysluettelo"
 
 msgid "Insert Timestam_p"
 msgstr "Lisää aika_leima"
@@ -1597,12 +1511,6 @@ msgstr "Valinta/sana _suuraakkosiksi"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Valinta/alla oleva sana suuraakkosiksi"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Vai_hda valinta/sana pien-/suuraakkosiksi"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Vaihda valinta/alla oleva sana suur-/pienaakkosiksi"
 
 msgid "Cu_t"
 msgstr "_Leikkaa"
@@ -1814,12 +1722,6 @@ msgstr "Tasaa _solu oikealle"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Tasaa nykyisen solun sisältö oikealle"
 
-msgid "_Edit Table Properties..."
-msgstr "_Muokkaa taulukon ominaisuuksia"
-
-msgid "Edit the Table Properties"
-msgstr "Muokkaa taulukon ominaisuuksia"
-
 msgid "Export _to CSV File..."
 msgstr "_Vie CSV-tiedostoon..."
 
@@ -1829,17 +1731,17 @@ msgstr "Vie taulukko CSV -tiedostona"
 msgid "Format"
 msgstr "Muotoilu"
 
-msgid "Format Clo_ne"
-msgstr "Muotoile k_looni"
+msgid "Copy Format"
+msgstr "Kopioi muotoilu"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Kloonaa tekstin muotoilu kursorin kohdalla"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Kopioi tekstin muotoilu kursorin kohdalta"
 
-msgid "Repeat _Last Format"
-msgstr "Toista _viimeisin muotoilu"
+msgid "Apply Format"
+msgstr "Käytä muotoilua"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Toista viimeisin tekstin muotoilutyyppi"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Käytä kopioitua tai viimeksi käytettyä muotoilua valittuun tekstiin"
 
 msgid "_Remove Formatting"
 msgstr "_Poista muotoilu"
@@ -1912,18 +1814,6 @@ msgstr "Vaihda Otsikko _4 -ominaisuutta"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Vaihda valitun tekstin Otsikko 5 -ominaisuutta"
-
-msgid "Toggle h_5 Property"
-msgstr "Vaihda Otsikko _5 -ominaisuutta"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Vaihda valitun tekstin Otsikko 5 -ominaisuutta"
-
-msgid "Toggle h_6 Property"
-msgstr "Vaihda Otsikko _6 -ominaisuutta"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Vaihda valitun tekstin Otsikko 6 -ominaisuutta"
 
 msgid "Toggle _Small Property"
 msgstr "Vaihda pieni koko -ominaisuutta"
@@ -2002,18 +1892,6 @@ msgstr "_Poista kappaleen sisennys"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Poista nykyinen kappaleen sisennys"
-
-msgid "_Expand TOC Headers"
-msgstr "_Laajenna sisällysluettelon otsikot"
-
-msgid "Expand TOC Headers"
-msgstr "Laajenna sisällysluettelon otsikot"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Tiivistä sisällysluettelon otsikot"
-
-msgid "Collapse TOC Headers"
-msgstr "Tiivistä sisällysluettelon otsikot"
 
 msgid "Tools"
 msgstr "Työkalut"
@@ -2096,8 +1974,8 @@ msgstr "_Liitä solmu ja alasolmut"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Liitä kopioitu solmu ja sen alasolmut"
 
-msgid "C_hange Node Properties..."
-msgstr "_Muuta solmun ominaisuuksia"
+msgid "Node Pr_operties..."
+msgstr "Sol_mun ominaisuudet..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Muokkaa valitun solmun ominaisuuksia"
@@ -2243,18 +2121,6 @@ msgstr "Etsi _useista solmuista"
 msgid "Find in Multiple Nodes"
 msgstr "Etsi useista solmuista"
 
-msgid "Find _Again"
-msgstr "Etsi _uudelleen"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Toista viimeisin Etsi -toiminto"
-
-msgid "Find _Back"
-msgstr "Etsi _taaksepäin"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Toista viimeisin Etsi -toiminto vastakkaiseen suuntaan"
-
 msgid "_Replace in Node Content..."
 msgstr "K_orvaa solmun sisällöstä"
 
@@ -2263,12 +2129,6 @@ msgstr "Korvaa valitun solmun sisältöön"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Korvaa _useissa solmuissa"
-
-msgid "Replace A_gain"
-msgstr "_Korvaa uudelleen"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Toista viimeisin Korvaa -toiminto"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Näytä kaikki löydetyt -_dialogi"
@@ -2303,12 +2163,6 @@ msgstr "Näytä/piilota _valikkopalkki"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Vaihda näytä/Piilota valikkopalkki"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Näytä/piilota _työkalupalkki"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Vaihda Näytä/Piilota työkalupakki"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Näytä/piilota _tilapalkki"
 
@@ -2326,18 +2180,6 @@ msgstr "Vaihda k_ohdistus polku/teksti"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Vaihda kohdistusta puun ja tekstin välillä"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Suurenna työkalurivin ikonien kokoa"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Suurenna työkalurivin ikonien kokoa"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "P_ienennä työkalurivin ikonien kokoa"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Pienennä työkalurivin ikonien kokoa"
 
 msgid "Zoom _In"
 msgstr "_Lähennä"
@@ -2534,12 +2376,6 @@ msgstr "_Nimeä"
 msgid "Rename Embedded File"
 msgstr "Nimeä upotettu tiedosto"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_Tallenna Latex-laatikko PNG -tiedostona"
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Tallenna valittu Latex-laatikko PNG -tiedostona"
-
 msgid "_Edit LatexBox..."
 msgstr "_Muokkaa Latex-laatikko"
 
@@ -2570,8 +2406,8 @@ msgstr "_Tallenna kuva PNG -tiedostona"
 msgid "Save the Selected Image as a PNG file"
 msgstr "Tallenna valittu kuva PNG -tiedostona"
 
-msgid "Image _Properties..."
-msgstr "_Kuvan ominaisuudet..."
+msgid "C_rop Image"
+msgstr "_Rajaa kuva"
 
 msgid "C_ut Image"
 msgstr "_Leikkaa kuva"
@@ -2612,12 +2448,6 @@ msgstr "Lue tämän kuvan teksti OCR:llä"
 msgid "Edit the Underlying Link"
 msgstr "Muokkaa alla olevaa linkkiä"
 
-msgid "C_ut Link"
-msgstr "_Leikkaa linkki"
-
-msgid "Cut the Selected Link"
-msgstr "Leikkaa valittu linkki"
-
 msgid "_Copy Link"
 msgstr "_Kopioi linkki"
 
@@ -2626,12 +2456,6 @@ msgstr "Kopioi valittu linkki"
 
 msgid "Dismiss the Selected Link"
 msgstr "Hylkää valittu linkki"
-
-msgid "_Delete Link"
-msgstr "_Poista linkki"
-
-msgid "Delete the Selected Link"
-msgstr "Poista valittu linkki"
 
 msgid "Tree Explorer"
 msgstr "Puuselain"
@@ -2693,6 +2517,9 @@ msgstr "Käytä suhteellisia polkua tiedostoille ja kansioille"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Rivitä rivit uusissa solmuissa"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Triplaklikatessa valitse koko kappale"
 
 msgid "Text Editor"
 msgstr "Tekstieditori"
@@ -3030,6 +2857,9 @@ msgstr "Valikko:"
 msgid "Link"
 msgstr "Linkki"
 
+msgid "Website"
+msgstr "Verkkosivusto"
+
 msgid "Table Cell"
 msgstr "Taulukon solu"
 
@@ -3206,14 +3036,11 @@ msgstr "Otsikko 6"
 msgid "Highlight"
 msgstr "Korosta"
 
-msgid "Clone"
-msgstr "Kloonaa"
-
-msgid "Again"
-msgstr "Uudelleen"
-
 msgid "Code"
 msgstr "Koodi"
+
+msgid "Spelling"
+msgstr "Oikoluku"
 
 msgid "Bullets"
 msgstr "Luettelo"
@@ -3239,10 +3066,7 @@ msgstr "Kuva"
 msgid "Drawing"
 msgstr "Piirros"
 
-msgid "Draw"
-msgstr "Piirrä"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Sisällys"
 
 msgid "Symbol"
@@ -3353,6 +3177,9 @@ msgstr "Rivitä"
 msgid "No Fill"
 msgstr "Ei täyttöä"
 
+msgid "Pixels"
+msgstr "Kuvapisteet"
+
 msgid "Keep Shape"
 msgstr "Säilytä muoto"
 
@@ -3368,11 +3195,23 @@ msgstr "Peilaa pystyyn"
 msgid "Crop"
 msgstr "Rajaa"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter rajaa, Esc peruuttaa"
+
 msgid "Show Text"
 msgstr "Näytä teksti"
 
 msgid "Find a node"
 msgstr "Etsi solmu"
+
+msgid "Place in the Node"
+msgstr "Paikka solmussa"
+
+msgid "Start of the Node"
+msgstr "Solmun alku"
+
+msgid "Insert Link"
+msgstr "Lisää linkki"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Haluatko varmasti palauttaa oletuksen?"

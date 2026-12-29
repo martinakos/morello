@@ -23,6 +23,7 @@
 
 #include "ct_image.h"
 #include "ct_icons.h"
+#include "ct_image_crop.h"
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
 #include "ct_text_iter_util.h"
@@ -63,7 +64,7 @@ QSize CtImage::get_object_size() const
     return size;
 }
 
-QRect CtImage::_picture_rect() const
+QRect CtImage::get_picture_rect() const
 {
     const QSize display = get_display_size();
     const int w = std::max(1, static_cast<int>(display.width() * _zoomFactor));
@@ -87,7 +88,7 @@ void CtImage::_picture_changed()
 void CtImage::paintEvent(QPaintEvent*)
 {
     QPainter painter{this};
-    const QRect target = _picture_rect();
+    const QRect target = get_picture_rect();
     const qreal ratio = devicePixelRatioF();
     const QSize pixels = QSizeF{target.width() * ratio, target.height() * ratio}.toSize();
     if (_scaled.size() != pixels) {
@@ -108,7 +109,7 @@ void CtImage::paintEvent(QPaintEvent*)
         painter.setPen(palette().color(QPalette::Text));
         painter.drawText(QRect{0, 0, width(), _label_height()}, Qt::AlignLeft | Qt::AlignVCenter, label);
     }
-    _paint_marks(painter);
+    if (_is_selection_shown()) _paint_marks(painter);
 }
 
 void CtImage::hideEvent(QHideEvent* pEvent)
@@ -246,7 +247,7 @@ void CtImagePng::set_ocr_boxes(const std::string& ocrBoxes)
 void CtImagePng::_paint_over(QPainter& painter) const
 {
     if (_highlightRects.empty() or _ocrImgW <= 0 or _ocrImgH <= 0) return;
-    const QRect target = _picture_rect();
+    const QRect target = get_picture_rect();
     const double scaleX = static_cast<double>(target.width()) / _ocrImgW;
     const double scaleY = static_cast<double>(target.height()) / _ocrImgH;
     painter.setRenderHint(QPainter::Antialiasing);
@@ -257,6 +258,15 @@ void CtImagePng::_paint_over(QPainter& painter) const
         for (size_t i = 0; i < 8; i += 2) polygon << QPointF{target.x() + pts[i] * scaleX, target.y() + pts[i + 1] * scaleY};
         painter.drawPolygon(polygon);
     }
+}
+
+bool CtImagePng::_is_selection_shown() const { return not CtImageCrop::of(this); }
+
+void CtImagePng::_marks_changed()
+{
+    CtImage::_marks_changed();
+    // something else on the page is used now
+    if (CtImageCrop* const pCrop = get_selected() ? nullptr : CtImageCrop::of(this)) pCrop->cancel();
 }
 
 void CtImagePng::highlight_ocr_match(const int matchStart, const int matchEnd)
@@ -284,7 +294,7 @@ void CtImagePng::highlight_ocr_match(const int matchStart, const int matchEnd)
 int CtImagePng::get_highlight_display_y() const
 {
     if (_highlightRects.empty() or _ocrImgH <= 0) return -1;
-    const QRect target = _picture_rect();
+    const QRect target = get_picture_rect();
     const auto& pts = _highlightRects.front();
     return target.y() + static_cast<int>((pts[1] + pts[3] + pts[5] + pts[7]) / 4.0 * target.height() / _ocrImgH);
 }
@@ -300,106 +310,39 @@ void CtImagePng::clear_ocr_highlight()
 CtImageAnchor::CtImageAnchor(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent)
  : CtImage{pContext, desc, pParent}
 {
+    if (is_of_heading()) return;
     setCursor(Qt::PointingHandCursor);
     setToolTip(get_anchor_name());
 }
 
-/*static*/CtWidgetDesc CtImageAnchor::make_desc(const CtString& anchorName, const CtAnchorExpCollState expCollState/*= None*/, const std::string& justification/*= left*/)
+/*static*/CtWidgetDesc CtImageAnchor::make_desc(const CtString& anchorName, const std::string& justification/*= left*/)
 {
     CtWidgetDesc desc = new_desc(CtAnchWidgType::ImageAnchor, justification);
     desc.setProperty("anchor", anchorName);
-    if (CtAnchorExpCollState::Collapsed == expCollState) desc.setProperty("state", "coll");
     return desc;
 }
 
-CtAnchorExpCollState CtImageAnchor::get_exp_coll_state() const
+bool CtImageAnchor::is_of_heading() const
 {
-    if (0 == CtStrUtil::is_header_anchor_name(get_anchor_name())) return CtAnchorExpCollState::None;
-    return "coll" == _desc.getAnchorState() ? CtAnchorExpCollState::Collapsed : CtAnchorExpCollState::Expanded;
-}
-
-std::string CtImageAnchor::_icon_name() const
-{
-    switch (get_exp_coll_state()) {
-        case CtAnchorExpCollState::Collapsed: return "ct_arrow-left";
-        case CtAnchorExpCollState::Expanded: return "ct_arrow-down";
-        default: return "ct_anchor";
-    }
+    return 0 != CtStrUtil::is_header_anchor_name(get_anchor_name());
 }
 
 CtPixbufPtr CtImageAnchor::get_orig_pixbuf() const
 {
-    return CtIcons::pixbuf(_icon_name(), CtConfig::anchorSize);
+    return CtIcons::pixbuf("ct_anchor", CtConfig::anchorSize);
 }
 
 QSize CtImageAnchor::get_display_size() const
 {
-    return QSize{CtConfig::anchorSize, CtConfig::anchorSize};
+    return is_of_heading() ? QSize{1, 1} : QSize{CtConfig::anchorSize, CtConfig::anchorSize};
 }
 
 void CtImageAnchor::paintEvent(QPaintEvent*)
 {
+    if (is_of_heading()) return;
     QPainter painter{this};
-    CtIcons::icon(_icon_name()).paint(&painter, _picture_rect());
+    CtIcons::icon("ct_anchor").paint(&painter, get_picture_rect());
     _paint_marks(painter);
-}
-
-void CtImageAnchor::mousePressEvent(QMouseEvent* pEvent)
-{
-    CtAnchoredWidget::mousePressEvent(pEvent);
-    if (Qt::LeftButton == pEvent->button() and CtAnchorExpCollState::None != get_exp_coll_state()) toggle_exp_coll_state();
-}
-
-// The lines after the heading, until the next heading of the same level or of a higher one
-static bool heading_section(const CtTextBufferPtr& pBuffer, const CtTextIter& iterAnchor, const int headerNum, CtTextIter& start, CtTextIter& end)
-{
-    start = iterAnchor;
-    if (not start.ends_line()) (void)start.forward_to_line_end();
-    if (not start.forward_char()) return false;
-    end = pBuffer->end();
-    const CtTextTagTablePtr& pTagTable = pBuffer->get_tag_table();
-    for (int num = headerNum; num > 0; --num) {
-        const CtTextTagPtr pTagHeading = pTagTable->lookup(pTagTable->name_exist_or_create(CtConst::TAG_SCALE, "h" + std::to_string(num)));
-        CtTextIter next{start};
-        if (not next.has_tag(pTagHeading)) (void)next.forward_to_tag_toggle(pTagHeading);
-        if (next < end) end = next;
-    }
-    return start < end;
-}
-
-void CtImageAnchor::toggle_exp_coll_state()
-{
-    const CtTextBufferPtr pTextBuffer = get_parent_buffer();
-    const int headerNum = CtStrUtil::is_header_anchor_name(get_anchor_name());
-    if (not pTextBuffer or 0 == headerNum) return;
-    const CtTextTagTablePtr& pTagTable = pTextBuffer->get_tag_table();
-    auto f_tag = [&pTagTable](const int num) {
-        return pTagTable->lookup(pTagTable->name_exist_or_create(CtConst::TAG_INVISIBLE, "h" + std::to_string(num)));
-    };
-    CtTextIter start, end;
-    const bool has_section = heading_section(pTextBuffer, pTextBuffer->get_iter_at_child_anchor(getTextChildAnchor()), headerNum, start, end);
-    if (CtAnchorExpCollState::Expanded == get_exp_coll_state()) {
-        if (has_section) pTextBuffer->apply_tag(f_tag(headerNum), start, end);
-        _desc.setProperty("state", "coll");
-    }
-    else {
-        if (has_section) {
-            pTextBuffer->remove_tag(f_tag(headerNum), start, end);
-            // A file only keeps one of the headings that hide a line. The ones inside this one hide theirs again
-            for (CtAnchoredWidget* pWidget : get_anchored_widgets(pTextBuffer, start.get_offset(), end.get_offset())) {
-                auto pInner = dynamic_cast<CtImageAnchor*>(pWidget);
-                if (not pInner or CtAnchorExpCollState::Collapsed != pInner->get_exp_coll_state()) continue;
-                const int innerNum = CtStrUtil::is_header_anchor_name(pInner->get_anchor_name());
-                CtTextIter innerStart, innerEnd;
-                if (innerNum > headerNum and heading_section(pTextBuffer, pTextBuffer->get_iter_at_child_anchor(pInner->getTextChildAnchor()), innerNum, innerStart, innerEnd)) {
-                    pTextBuffer->apply_tag(f_tag(innerNum), innerStart, innerEnd);
-                }
-            }
-        }
-        _desc.properties.erase("state");
-    }
-    update();
-    _pContext->object_changed(this);
 }
 
 // CtImageLatex

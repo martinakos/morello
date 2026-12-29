@@ -88,8 +88,8 @@ protected:
     }
     // From (100, 100) to (500, 400)
     void make_canvas() {
-        pWin->get_ct_actions()->new_drawing_canvas();
-        ASSERT_TRUE(pOverlay->isCreateCanvasMode());
+        pOverlay->setDrawingMode(true);
+        ASSERT_TRUE(pOverlay->isDrawingMode());
         drag({100, 100}, {500, 400});
         ASSERT_EQ(1u, canvases().size());
     }
@@ -106,7 +106,6 @@ TEST_F(DrawingGuiTest, MakeMoveAndResizeACanvas)
 {
     EXPECT_TRUE(pOverlay->isHidden()); // a page without canvases
     make_canvas();
-    EXPECT_FALSE(pOverlay->isCreateCanvasMode());
     EXPECT_TRUE(pOverlay->isDrawingMode());
     EXPECT_TRUE(pOverlay->isVisible());
     EXPECT_TRUE(pOverlay->getToolbar()->isVisible());
@@ -325,7 +324,7 @@ TEST_F(DrawingGuiTest, ContextMenus)
     f_menu({400, 300}, "Paste Strokes");
     ASSERT_EQ(2u, strokes().size());
     EXPECT_NEAR(300 + 10, (strokes()[1].points.front().x + strokes()[1].points.back().x) / 2, 1);
-    QTest::keyClick(pOverlay, Qt::Key_Escape);
+    click({400, 350}); // nothing is selected
     f_menu({400, 350}, "Cut Drawing Canvas");
     EXPECT_TRUE(canvases().empty());
     f_menu({150, 200}, "Paste Drawing Canvas");
@@ -398,6 +397,113 @@ TEST_F(DrawingGuiTest, ReadOnlyPageIsNotDrawnOn)
     pWin->get_ct_actions()->node_toggle_read_only();
     pWin->get_ct_actions()->toggle_drawing_mode();
     EXPECT_FALSE(pOverlay->isDrawingMode());
-    pWin->get_ct_actions()->new_drawing_canvas();
+}
+
+// One button is enough: outside the canvases a drag makes a canvas and a click leaves the mode
+TEST_F(DrawingGuiTest, OneButtonMakesEditsAndLeaves)
+{
+    pWin->get_ct_actions()->toggle_drawing_mode();
+    ASSERT_TRUE(pOverlay->isDrawingMode());
+    EXPECT_EQ(Qt::CrossCursor, pOverlay->cursor().shape());
+    drag({100, 100}, {300, 300});
+    ASSERT_EQ(1u, canvases().size());
+    EXPECT_DOUBLE_EQ(200, canvases()[0].width);
+    EXPECT_TRUE(pOverlay->isDrawingMode());
+    EXPECT_TRUE(pOverlay->getToolbar()->isVisible());
+
+    drag({150, 180}, {250, 250}); // on the canvas it draws
+    EXPECT_EQ(1u, canvases().size());
+    EXPECT_EQ(1u, strokes().size());
+
+    drag({400, 100}, {420, 120}); // too small for a canvas
+    EXPECT_EQ(1u, canvases().size());
+    EXPECT_TRUE(pOverlay->isDrawingMode());
+    drag({400, 100}, {600, 300});
+    EXPECT_EQ(2u, canvases().size());
+
+    click({350, 400});
+    EXPECT_FALSE(pOverlay->isDrawingMode());
+    EXPECT_FALSE(pOverlay->getToolbar()->isVisible());
+    EXPECT_EQ(2u, canvases().size());
+
+    // Later the same button edits the first one
+    pWin->get_ct_actions()->toggle_drawing_mode();
+    drag({150, 200}, {250, 270});
+    EXPECT_EQ(2u, canvases().size());
+    EXPECT_EQ(2u, strokes().size());
+    undo(); // the stroke
+    undo(); // the second canvas
+    EXPECT_EQ(1u, canvases().size());
+}
+
+// At any moment, and what is half done is as it was before
+TEST_F(DrawingGuiTest, EscapeLeaves)
+{
+    const auto f_press = [this](const QPoint& from, const QPoint& to) {
+        QTest::mousePress(pOverlay, Qt::LeftButton, Qt::NoModifier, from);
+        QMouseEvent move{QEvent::MouseMove, QPointF{to}, QPointF{pOverlay->mapToGlobal(to)}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pOverlay, &move);
+    };
+    const auto f_escape = [this](const QPoint& at) {
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Escape);
+        EXPECT_FALSE(pOverlay->isDrawingMode());
+        EXPECT_FALSE(pOverlay->getToolbar()->isVisible());
+        EXPECT_EQ(&pWin->get_text_view(), QApplication::focusWidget());
+        QTest::mouseRelease(pOverlay, Qt::LeftButton, Qt::NoModifier, at); // of the drag that has ended
+        QApplication::processEvents();
+        EXPECT_FALSE(pOverlay->isDrawingMode());
+    };
+    const auto f_on = [this]() {
+        pWin->get_ct_actions()->toggle_drawing_mode();
+        ASSERT_TRUE(pOverlay->isDrawingMode());
+    };
+    pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pWin));
+    f_on();
+    f_escape({50, 50});
+    f_on();
+    f_press({100, 100}, {400, 400}); // a new canvas
+    f_escape({400, 400});
+    EXPECT_TRUE(canvases().empty());
+
+    make_canvas();
+    drag({200, 200}, {250, 230}); // with the pencil
+    ASSERT_EQ(1u, strokes().size());
+    const std::vector<CtDrawingPoint> points = strokes()[0].points;
+    f_escape({250, 230});
+    ASSERT_EQ(1u, canvases().size());
+
+    f_on();
+    f_press({300, 115}, {360, 175}); // move
+    EXPECT_DOUBLE_EQ(160, canvases()[0].x);
+    f_escape({360, 175});
+    EXPECT_DOUBLE_EQ(100, canvases()[0].x);
+    EXPECT_DOUBLE_EQ(100, canvases()[0].y);
+    f_on();
+    f_press({500, 400}, {560, 460}); // resize
+    EXPECT_DOUBLE_EQ(460, canvases()[0].width);
+    f_escape({560, 460});
+    EXPECT_DOUBLE_EQ(400, canvases()[0].width);
+    f_on();
+    f_press({300, 300}, {350, 330}); // a second stroke
+    EXPECT_EQ(2u, strokes().size());
+    f_escape({350, 330});
+    EXPECT_EQ(1u, strokes().size());
+    for (const CtDrawingTool tool : {CtDrawingTool::Select, CtDrawingTool::Rotate}) {
+        f_on();
+        pOverlay->setCurrentTool(tool);
+        click({200, 200});
+        f_press({225, 215}, {285, 255});
+        f_escape({285, 255});
+        EXPECT_TRUE(points == strokes()[0].points);
+        EXPECT_DOUBLE_EQ(0, strokes()[0].rotation);
+    }
+    // the steps are the ones of before
+    undo();
+    EXPECT_TRUE(strokes().empty());
+    undo();
+    EXPECT_TRUE(canvases().empty());
+    // outside the mode the key does what it did
+    QTest::keyClick(&pWin->get_text_view(), Qt::Key_Escape);
     EXPECT_FALSE(pOverlay->isDrawingMode());
 }

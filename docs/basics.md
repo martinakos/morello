@@ -14,7 +14,7 @@ The commands are in the tabs at the top of the window:
 | **File** | A button that opens all the menus of the program |
 | **Home** | Clipboard, text formats, lists and alignment |
 | **Insert** | Images, tables, drawings, links and other objects |
-| **Nodes** | Adding, moving and changing nodes, opening and closing all of them |
+| **Tree** | Adding, moving and changing nodes, opening and closing all of them |
 | **View** | The parts of the window, zoom and the timeline |
 | **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
 | **Picture** | Appears when an [image](#images) is selected |
@@ -25,7 +25,7 @@ In a narrow window the names of the buttons are hidden, and some groups become o
 
 Double-click a tab to hide the buttons. Click a tab to show them again.
 
-The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it.
+The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it. A click on the Morello icon beside **File** opens the **Help** menu.
 
 ## Nodes
 
@@ -35,9 +35,9 @@ Each page is a **node** in the tree on the left. A node can have subnodes. The t
 |:--|:--|
 | Add a node at the same level | **Tree > Add Node** (`Ctrl+N`) |
 | Add a node inside the selected one | **Tree > Add Subnode** (`Ctrl+Shift+N`) |
-| Change the name, icon, colour or tags | **Tree > Change Node Properties** (`F2`) |
+| Change the name, icon, colour or tags | **Tree > Node Properties** (`F2`) |
 | Move the selected node | `Shift+Alt+arrow keys`, or drag it |
-| Sort the nodes | **Sort**, in the **Nodes** tab |
+| Sort the nodes | **Sort**, in the **Tree** tab |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
 
 Long lines in a node wrap when **Wrap Lines** is ticked in its properties. Text on the page can be aligned to the center or the right only when it is ticked. To have it ticked in every new node, tick **Wrap Lines in New Nodes** in **Preferences > Text**.
@@ -46,7 +46,7 @@ Long lines in a node wrap when **Wrap Lines** is ticked in its properties. Text 
 
 ## Tags
 
-Tags are words that you give to a node in its properties, such as `house` or `travel`. **Tree > Browse Tags** shows all the tags of the document. Choose one to see its nodes, and click a node to go to it.
+Tags are words that you give to a node in its properties, such as `house` or `travel`. Type a tag and press `Enter`, or choose one that you have already used with the arrow at the end of the field. **Tree > Browse Tags** shows all the tags of the document. Choose one to see its nodes, and click a node to go to it.
 
 ## Text formatting
 
@@ -55,7 +55,7 @@ Select the text, then use the **Home** tab, the **Format** menu or a shortcut. T
 | Format | Shortcut |
 |:--|:--|
 | Bold, italic, underline, strikethrough | `Ctrl+B`, `Ctrl+I`, `Ctrl+U`, `Ctrl+E` |
-| Headings 1 to 6 | `Ctrl+1` to `Ctrl+6` |
+| Headings 1 to 4 | `Ctrl+1` to `Ctrl+4` |
 | Monospace | `Ctrl+M` |
 | Text colour, background colour | `Shift+Alt+F`, `Shift+Alt+B` |
 | Bulleted, numbered, to-do list | `Shift+Alt+L`, `Shift+Alt+N`, `Shift+Alt+T` |
@@ -83,9 +83,15 @@ The **Insert** menu adds these objects at the cursor:
 | Attached file | `Shift+Alt+E` |
 | Link to a website, file, folder or node | `Ctrl+L` |
 | Anchor, a place that a link can go to | `Shift+Alt+A` |
-| Drawing canvas | `Shift+Alt+Y` (see [Drawing canvases](drawing-canvases.md)) |
+| Drawing canvas | `Shift+Alt+W` (see [Drawing canvases](drawing-canvases.md)) |
 
-The menu also has a horizontal line, emoji, special characters, a timestamp and a table of contents.
+The menu also has a horizontal line, emoji, special characters and a timestamp.
+
+### Table of contents
+
+**TOC**, in the **Insert** tab, adds a list of links to the headings of the page, of the page and its subnodes, or of the whole tree. The headings need nothing else to be found.
+
+The list does not change by itself. To update it, click inside the list and press **TOC** again: the new list takes its place.
 
 Right-click an object to see its properties and actions.
 
@@ -95,22 +101,46 @@ Click an image to select it, and open the **Picture** tab. If the image has a li
 
 ![The Picture tab](images/picture-tab.png)
 
-- **Width** and **Height** are in pixels. **Keep Shape** keeps the proportions.
+- **Width** and **Height** are in pixels (**px**) or in a percentage of the original size (**%**). **Keep Shape** keeps the proportions.
 - You can rotate, flip and crop the image, and add or remove its link.
 - **Read Text** and **Show Text** are for the [text in images](text-in-images.md).
 
-In **Image Properties**, in the menu of the image, you can also set the size as a percentage.
+To crop an image, press **Crop**. Drag the sides of the frame, or draw a new one with the mouse. Press **Crop** again, or `Enter`, to keep what is inside. `Esc` or a click outside the image leaves it as it was.
+
+The right end of the tab shows the original size, whether the text of the image has been read, and the dates. In a narrow window this is in the **Information** button.
+
+An image from a file that is wider than the page is shown as wide as the page. It keeps all its pixels.
 
 ## Search
 
 | To search in | Use |
 |:--|:--|
+| The whole tree | `Ctrl+Shift+F` |
 | The current node | `Ctrl+F` |
-| Several nodes, or the whole tree | `Ctrl+Shift+F` |
 | Node names and tags | `Ctrl+T` |
+| The whole tree, and replace | `Ctrl+Shift+H` |
 | The current node, and replace | `Ctrl+H` |
 
-`F3` goes to the next match and `F4` to the previous one. `Ctrl+Shift+P` opens the command palette, where you can find any action by name.
+They all open the same window. Type the text and press `Enter`. The window lists the matches under the name of their node. Click a match to see it in its page. `Ctrl+Shift+A` opens the window again with the last matches.
+
+- **Aa** makes capital letters count, **ab** finds only whole words, and **.\*** reads the text as a regular expression.
+- **All Nodes**, **With Subnodes** and **This Node** choose where to search. **With Subnodes** is the current node and all the nodes below it.
+- **Filters** has the rest: what to look in, such as names or drawings, several words in any order, and the dates of the nodes. The number beside **Filters** is how many are in use.
+
+### Replace
+
+1. Click **Replace** in the search window.
+2. Search for the text, and write the new one in **Replace with**. The list shows each line as it will be.
+3. Clear the tick of the matches that must stay. The tick of a node is for all its matches, and **Select All**, above the list, is for everything.
+4. Press the button at the bottom, which says how many will be replaced.
+
+One undo (`Ctrl+Z`) takes back the whole replacement. Nodes that are read only do not change.
+
+![The search window with Replace, and one match without its tick](images/search-dialog.png)
+
+### Find a node or an action
+
+`Ctrl+Shift+P` opens the command palette, where you can find any action by name.
 
 To go to a node by its name, type a part of the name in the **Find a node** field, above the tree. `Ctrl+Shift+G` puts the cursor in the field, and so does a letter typed in the tree. The tree then shows only the nodes with all the words that you type, and the nodes above them. `Up` and `Down` choose one of the nodes, `Enter` opens it, and `Esc` shows the whole tree again.
 
@@ -120,7 +150,7 @@ Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **-** 
 
 ## Spelling
 
-**Tools > Enable/Disable Spell Check** (`Shift+Alt+S`) underlines the words that are not in the dictionary. Right-click one to see suggestions, add it to your dictionary or ignore it. Choose the language in **Preferences > Text**.
+**Spelling**, in the **Home** tab (`Shift+Alt+S`), underlines the words that are not in the dictionary. Right-click one to see suggestions, add it to your dictionary or ignore it. Choose the language in **Preferences > Text**.
 
 On Linux the dictionaries are the Hunspell ones of the system, such as the package `hunspell-en-us`. The Windows and macOS versions bring some with them.
 

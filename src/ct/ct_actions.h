@@ -72,7 +72,6 @@ public:
     void file_vacuum() { _file_save(true); }
     void file_save_as();
     void quit_or_hide_window();
-    void doc_path_to_clipboard();
     void dialog_preferences();
     void preferences_import();
     void preferences_export();
@@ -127,7 +126,6 @@ public:
     // ---- ct_actions_view.cc
     void toggle_show_hide_tree();
     void toggle_show_hide_menubar();
-    void toggle_show_hide_tool_strip();
     void toggle_show_hide_statusbar();
     void toggle_show_hide_tree_lines();
     void toggle_show_hide_timeline_panel();
@@ -135,8 +133,6 @@ public:
     void toggle_focus_tree_text();
     void nodes_expand_all();
     void nodes_collapse_all();
-    void toolbar_icons_size_increase() { _toolbar_icons_size(1); }
-    void toolbar_icons_size_decrease() { _toolbar_icons_size(-1); }
     void zoom_in() { _pCtMainWin->zoom_text(true); }
     void zoom_out() { _pCtMainWin->zoom_text(false); }
     void zoom_reset() { _pCtMainWin->zoom_text(std::nullopt); }
@@ -176,8 +172,6 @@ public:
     void apply_tag_h2() { _format_paragraph(CtConst::TAG_PROP_VAL_H2, CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H2); }
     void apply_tag_h3() { _format_paragraph(CtConst::TAG_PROP_VAL_H3, CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H3); }
     void apply_tag_h4() { _format_paragraph(CtConst::TAG_PROP_VAL_H4, CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H4); }
-    void apply_tag_h5() { _format_paragraph(CtConst::TAG_PROP_VAL_H5, CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H5); }
-    void apply_tag_h6() { _format_paragraph(CtConst::TAG_PROP_VAL_H6, CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H6); }
     void apply_tag_justify_left() { _format_paragraph("justify_left", CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT); }
     void apply_tag_justify_center() { _format_paragraph("justify_center", CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_CENTER); }
     void apply_tag_justify_right() { _format_paragraph("justify_right", CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_RIGHT); }
@@ -201,15 +195,13 @@ public:
     void embfile_insert();
     void anchor_handle();
     void toc_insert();
+    void toc_insert(CtExporting toc_type);
     void timestamp_insert();
     void special_char_insert();
     void emoji_insert();
     void horiz_line_insert();
-    void headers_toc_expand();
-    void headers_toc_collapse();
     void text_selection_lower_case();
     void text_selection_upper_case();
-    void text_selection_toggle_case();
     void toggle_ena_dis_spellcheck();
     void cut_rich_text();
     void copy_rich_text();
@@ -236,10 +228,8 @@ public:
     void link_clicked(const CtString& link, const bool from_wheel);
     void current_node_scroll_to_anchor(const CtString& anchor_name);
     bool get_were_embfiles_opened() const { return _embfiles_opened > 0u; }
-    void link_cut();
     void link_copy();
     void link_dismiss();
-    void link_delete();
     void anchor_cut();
     void anchor_copy();
     void anchor_delete();
@@ -251,7 +241,6 @@ public:
     void embfile_save();
     void embfile_open();
     void embfile_rename();
-    void latex_save();
     void latex_edit();
     void latex_cut();
     void latex_copy();
@@ -261,7 +250,7 @@ public:
     void image_turn(bool clockwise);
     void image_flip(bool horizontal);
     void image_save();
-    void image_edit();
+    void image_crop();
     void image_cut();
     void image_copy();
     void image_delete();
@@ -296,7 +285,6 @@ public:
     void table_cell_align_left();
     void table_cell_align_center();
     void table_cell_align_right();
-    void table_edit_properties();
     // The focus can be in a field that goes on after the change: then it stays there
     void table_set_props(const CtTableOps::PropsChange& change, const std::string& description, bool keep_focus);
     void table_export();
@@ -306,24 +294,19 @@ public:
     // The window for the search, with this text to look for when there is one
     void find_in_multiple_nodes_act(const CtString& text = {});
     void find_a_node();
-    void find_again();
-    void find_back();
     void replace_in_selected_node();
     void replace_in_multiple_nodes();
-    void replace_again();
+    // The window with the matches of the last search
     void find_allmatchesdialog_restore();
     // What the search dialog starts, with the options and the state below
     void find_start();
     // As the search in several nodes with the options of the last one, for the field of the tool strip
     void find_text_in_all_nodes(const CtString& text); // without the limits of the last search
-    // The next match, or the one before it
-    void find_step(bool backwards);
-    // Replaces the match that is shown or, when it is already replaced, the next one
-    void replace_step();
+    // Changes these matches of the last search in one step, that one undo takes back. Returns how many have changed.
+    // Nothing when their pages are not as they were found, and then nothing is changed
+    std::optional<size_t> find_replace(const std::vector<size_t>& chosen, const CtString& with);
     void find_show_match(const CtFindMatch& match);
     void find_clear_highlights();
-    // The name of the node, with its tags, and where it is
-    std::pair<CtString, CtString> find_node_names(int64_t nodeId) const;
     CtSearchOptions& find_options() { return _findOptions; }
     CtFindState&     find_state() { return _findState; }
 
@@ -360,7 +343,6 @@ public:
     void dialog_about();
 
     // ---- drawing
-    void new_drawing_canvas();
     void toggle_drawing_mode();
 
 private:
@@ -395,7 +377,6 @@ private:
     // Replaces a part of the text where the user is writing, as one step for the undo
     void _text_replace(const char* description, const int start, const int end, const CtNodeContent& content);
     void _text_selection_change_case(const char change_type);
-    void _headers_toc(const bool expand);
 
     CtExportOptions _export_options;
 
@@ -421,8 +402,6 @@ private:
     void _node_go(const int step);
     void _sort(const bool whole_tree, const bool ascending);
 
-    void _toolbar_icons_size(const int change);
-    void _show_menubar_or_tool_strip(bool changedIsVisible, bool& rOtherIsVisible);
 
     // The text where the user writes: the page or a cell of a table
     CtTextView& _active_view() const;
@@ -440,14 +419,7 @@ private:
     std::vector<CtTreeIter> _find_nodes();
     std::vector<CtFindMatch> _find_in_node(const CtTreeIter& treeIter, const CtFinder& finder);
     // Nothing when the regular expression is not valid: the user has been told
-    std::optional<CtFinder> _find_make_finder();
-    // from_ends: from the first node, or from the last one. use_selection: the selected text also counts
-    bool _find_next(const CtFinder& finder, bool backwards, bool from_ends, bool use_selection);
-    void _find_all(const CtFinder& finder);
-    void _find_nothing();
-    bool _find_replace_last(const CtFinder& finder);
-    void _find_remember_selection();
-
+    std::optional<CtFinder> _find_make_finder(const CtSearchOptions& options);
 
     CtMainWin* const _pCtMainWin;
     CtConfig* const  _pCtConfig;

@@ -26,7 +26,9 @@
 #include "ct_config.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
+#include "ct_dialog_widgets.h"
 #include "ct_image.h"
+#include "ct_image_crop.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_menu.h"
@@ -40,11 +42,15 @@
 #include <QGridLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
+#include <QLocale>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPainter>
 #include <QSpinBox>
 #include <QTabBar>
+#include <cmath>
+#include <optional>
 
 namespace {
 
@@ -70,7 +76,28 @@ public:
     std::function<void(bool isConfirmed)> onEnd; // Enter or Escape
     std::function<void()> onFocusOut;
 
+    // The value is then in tenths of one per cent
+    void set_percentage(const bool on) {
+        const QSignalBlocker blocker{this};
+        _isPercentage = on;
+        setSingleStep(on ? 10 : 1);
+        setSuffix(on ? "%" : "");
+    }
+
 protected:
+    QString textFromValue(const int value) const override {
+        return _isPercentage ? _number_locale().toString(value / 10., 'f', 0 == value % 10 ? 0 : 1) : QSpinBox::textFromValue(value);
+    }
+    int valueFromText(const QString& text) const override {
+        return _isPercentage ? static_cast<int>(std::lround(_percentage_of(text).value_or(0.) * 10.)) : QSpinBox::valueFromText(text);
+    }
+    QValidator::State validate(QString& text, int& pos) const override {
+        if (not _isPercentage) return QSpinBox::validate(text, pos);
+        const std::optional<double> percentage = _percentage_of(text);
+        if (not percentage) return QString{text}.remove('%').trimmed().isEmpty() ? QValidator::Intermediate : QValidator::Invalid;
+        const double value = std::round(*percentage * 10.);
+        return value > maximum() or value < 0. ? QValidator::Invalid : value < minimum() ? QValidator::Intermediate : QValidator::Acceptable;
+    }
     bool event(QEvent* pEvent) override {
         if (QEvent::ShortcutOverride == pEvent->type()) {
             const auto pKey = static_cast<QKeyEvent*>(pEvent);
@@ -122,6 +149,21 @@ protected:
         pNext->selectAll();
         return true;
     }
+
+private:
+    QLocale _number_locale() const {
+        QLocale numbers = locale();
+        numbers.setNumberOptions(QLocale::OmitGroupSeparator);
+        return numbers;
+    }
+    // with a point or with a comma, in all languages
+    std::optional<double> _percentage_of(QString text) const {
+        bool ok{false};
+        const double value = text.remove('%').trimmed().replace(_number_locale().decimalPoint(), ".").replace(',', '.').toDouble(&ok);
+        return ok and std::isfinite(value) ? std::optional<double>{value} : std::nullopt;
+    }
+
+    bool _isPercentage{false};
 };
 
 // Shows a colour, and opens the window to choose another one
@@ -182,6 +224,23 @@ QWidget* two_rows(const std::vector<std::vector<QWidget*>>& rows, const int heig
 QLabel* field_label(const CtString& text)
 {
     auto pLabel = new QLabel{text};
+    pLabel->setAlignment(Qt::AlignLeading | Qt::AlignVCenter);
+    return pLabel;
+}
+
+void set_number(QSpinBox* pField, const int value)
+{
+    if (value == pField->value()) return;
+    const QSignalBlocker blocker{pField};
+    pField->setValue(value);
+    if (pField->hasFocus()) pField->selectAll();
+}
+
+QLabel* information_label(const char* id)
+{
+    QLabel* const pLabel = CtDialogs::quiet_label({});
+    pLabel->setObjectName(id);
+    pLabel->setTextInteractionFlags(Qt::NoTextInteraction);
     pLabel->setAlignment(Qt::AlignLeading | Qt::AlignVCenter);
     return pLabel;
 }
@@ -586,8 +645,15 @@ void CtToolStrip::_build_table_page()
 
     pGroup = _new_object_group("strip_table", _("Table"), 5);
     f_menu("strip_table_sort", "strip_sort", _("Sort"), "table_rows_sort_ascending,table_rows_sort_descending");
-    f_menu("strip_table_more", "strip_table", _("Table"), "table_cut,table_copy,table_export,separator,table_edit_properties,separator,table_delete");
+    CtStripButton* const pMore = _new_object_menu_button("strip_table_more", "strip_table", _("Table"), [this](QMenu* pMenu) {
+        _fill_command_menu(pMenu, "table_cut,table_copy,table_export,separator,table_delete");
+    });
+    _objectControls.back().second = true; // it has commands that only read
+    pGroup->add_button(pMore);
     pPage->add_group(pGroup);
+
+    _table.pDates = information_label("strip_table_dates");
+    _add_information(pPage, {_table.pDates});
 }
 
 // ---- Picture
@@ -600,13 +666,19 @@ void CtToolStrip::_picture_size_changed(const QSpinBox* pField, const int value)
         _show_picture_values();
     }
     const bool isWidth = pField == _picture.pWidth;
+    const double pixels = _picture_field_pixels(isWidth, value);
+    if (isWidth) _pictureSize.setWidth(pixels);
+    else _pictureSize.setHeight(pixels);
     if (_keepShape) {
+        const double other = isWidth ? pixels / _pictureShape : pixels * _pictureShape;
+        if (isWidth) _pictureSize.setHeight(other);
+        else _pictureSize.setWidth(other);
         QSpinBox* const pOther = isWidth ? _picture.pHeight : _picture.pWidth;
         const QSignalBlocker blocker{pOther};
-        pOther->setValue(qRound(isWidth ? value / _pictureShape : value * _pictureShape));
+        pOther->setValue(_picture_field_value(not isWidth, other));
     }
-    // both fields are one value
-    _save_later(_picture.pWidth, [this, pPicture = _pPicture, size = QSize{_picture.pWidth->value(), _picture.pHeight->value()}]() {
+    // the two fields are one value
+    _save_later(_picture.pWidth, [this, pPicture = _pPicture, size = _pictureSize.toSize().expandedTo(QSize{1, 1})]() {
         if (not pPicture) return;
         CtActions* const pActions = _pCtMainWin->get_ct_actions();
         pActions->curr_image_anchor = pPicture;
@@ -618,6 +690,32 @@ void CtToolStrip::_picture_size_changed(const QSpinBox* pField, const int value)
     });
 }
 
+int CtToolStrip::_picture_field_value(const bool isWidth, const double pixels) const
+{
+    if (_pCtConfig->imageSizeUnitPixels) return qRound(pixels);
+    const QSize orig = _pPicture->get_orig_size();
+    return qRound(1000. * pixels / std::max(1, isWidth ? orig.width() : orig.height()));
+}
+
+double CtToolStrip::_picture_field_pixels(const bool isWidth, const int value) const
+{
+    if (_pCtConfig->imageSizeUnitPixels) return value;
+    const QSize orig = _pPicture->get_orig_size();
+    return value / 1000. * (isWidth ? orig.width() : orig.height());
+}
+
+void CtToolStrip::_set_picture_unit()
+{
+    for (QSpinBox* pSpin : {_picture.pWidth, _picture.pHeight}) {
+        auto pField = static_cast<NumberField*>(pSpin);
+        // room for both units: the buttons beside it do not move
+        for (const bool isPercentage : {_pCtConfig->imageSizeUnitPixels, not _pCtConfig->imageSizeUnitPixels}) {
+            pField->set_percentage(isPercentage);
+            pField->setMinimumWidth(std::max(pField->minimumWidth(), pField->sizeHint().width()));
+        }
+    }
+}
+
 void CtToolStrip::_build_picture_page()
 {
     CtStripPage* const pPage = _new_page(TAB_PICTURE);
@@ -627,6 +725,24 @@ void CtToolStrip::_build_picture_page()
     _picture.pWidth = _new_number("strip_picture_width", 1, 10000, _("Width"), [this](const int value) { _picture_size_changed(_picture.pWidth, value); });
     _picture.pHeight = _new_number("strip_picture_height", 1, 10000, _("Height"), [this](const int value) { _picture_size_changed(_picture.pHeight, value); });
     pGroup->add_widget(two_rows({{field_label(_("Width")), _picture.pWidth}, {field_label(_("Height")), _picture.pHeight}}, small_height(_pCtConfig->toolStripIconSize), 6));
+    _set_picture_unit();
+    _picture.pUnit = new CtChoiceBar{{CtString{"px"}, CtString{"%"}}, _pCtConfig->imageSizeUnitPixels ? 0 : 1};
+    _picture.pUnit->setObjectName("strip_picture_unit");
+    for (const auto& [index, name] : {std::pair{0, _("Pixels")}, std::pair{1, _("Percentage")}}) {
+        CtToggleButton* const pButton = _picture.pUnit->get_button(index);
+        pButton->setFocusPolicy(Qt::NoFocus); // a number may be typed after it
+        pButton->setToolTip(name);
+        pButton->setAccessibleName(name);
+    }
+    _picture.pUnit->signal_chosen().connect([this](const int chosen) {
+        save_waiting_value();
+        _find_objects_again();
+        _pCtConfig->imageSizeUnitPixels = 0 == chosen;
+        _set_picture_unit();
+        if (_pPicture) _show_picture_size();
+    });
+    _objectControls.emplace_back(_picture.pUnit, true); // it changes nothing on the page
+    pGroup->add_widget(_picture.pUnit);
     _picture.pKeepShape = _new_object_button("strip_picture_keep_shape", "ct_locked", _("Keep Shape"), _("Lock aspect ratio"), [this]() {
         _keepShape = not _keepShape;
         _picture.pKeepShape->set_on(_keepShape);
@@ -640,12 +756,13 @@ void CtToolStrip::_build_picture_page()
         CtStripButton* const pButton = _new_object_button(id, icon, label, toolTip, nullptr);
         connect(pButton, &QToolButton::clicked, this, [this, pButton, fTurn]() { _act_on_object(pButton, [this, &fTurn]() { if (_pPicture) fTurn(); }); });
         pGroup->add_button(pButton);
+        return pButton;
     };
-    f_turn("strip_picture_left", "strip_turn_left", _("Rotate Left"), _("Rotate Left"), [pActions]() { pActions->image_turn(false/*clockwise*/); });
-    f_turn("strip_picture_right", "strip_turn_right", _("Rotate Right"), _("Rotate Right"), [pActions]() { pActions->image_turn(true/*clockwise*/); });
-    f_turn("strip_picture_across", "strip_flip_across", _("Flip Across"), _("Flip Horizontally"), [pActions]() { pActions->image_flip(true/*horizontal*/); });
-    f_turn("strip_picture_down", "strip_flip_down", _("Flip Down"), _("Flip Vertically"), [pActions]() { pActions->image_flip(false/*horizontal*/); });
-    f_turn("strip_picture_crop", "strip_crop", _("Crop"), _("In order to crop the image, select the area with the mouse before clicking OK"), [pActions]() { pActions->image_edit(); });
+    (void)f_turn("strip_picture_left", "strip_turn_left", _("Rotate Left"), _("Rotate Left"), [pActions]() { pActions->image_turn(false/*clockwise*/); });
+    (void)f_turn("strip_picture_right", "strip_turn_right", _("Rotate Right"), _("Rotate Right"), [pActions]() { pActions->image_turn(true/*clockwise*/); });
+    (void)f_turn("strip_picture_across", "strip_flip_across", _("Flip Across"), _("Flip Horizontally"), [pActions]() { pActions->image_flip(true/*horizontal*/); });
+    (void)f_turn("strip_picture_down", "strip_flip_down", _("Flip Down"), _("Flip Vertically"), [pActions]() { pActions->image_flip(false/*horizontal*/); });
+    _picture.pCrop = f_turn("strip_picture_crop", "strip_crop", _("Crop"), _("Crop"), [pActions]() { pActions->image_crop(); });
     pPage->add_group(pGroup);
 
     pGroup = _new_object_group("strip_link", _("Link"), 3);
@@ -678,12 +795,46 @@ void CtToolStrip::_build_picture_page()
     }
 
     pGroup = _new_object_group("strip_image", _("Picture"), 5);
-    for (const char* commandId : {"img_save", "img_cut", "img_copy", "img_edit", "img_del"}) (void)_add_command(pGroup, commandId);
+    for (const char* commandId : {"img_save", "img_cut", "img_copy", "img_del"}) (void)_add_command(pGroup, commandId);
     pPage->add_group(pGroup);
+
+    _picture.pAbout = information_label("strip_picture_about");
+    _picture.pDates = information_label("strip_picture_dates");
+    _add_information(pPage, {_picture.pAbout, _picture.pDates});
+}
+
+// ---- What is known about an object, at the end of the strip
+
+void CtToolStrip::_add_information(CtStripPage* pPage, const std::vector<QLabel*>& labels)
+{
+    CtStripGroup* const pGroup = _new_object_group("strip_info", _("Information"), 0);
+    auto pWidget = new QWidget;
+    auto pLayout = new QHBoxLayout{pWidget};
+    pLayout->setContentsMargins(6, 0, 6, 0);
+    pLayout->setSpacing(20);
+    for (QLabel* pLabel : labels) pLayout->addWidget(pLabel);
+    pGroup->add_widget(pWidget);
+    pPage->add_information(pGroup);
+}
+
+void CtToolStrip::_show_information(const std::string& tabId, QLabel* pLabel, const CtString& text)
+{
+    if (pLabel->text() == text) return;
+    pLabel->setText(text);
+    if (CtStripPage* const pPage = get_page(tabId)) pPage->measure_again();
+}
+
+CtString CtToolStrip::_text_state() const
+{
+    if (_fIsReadingText and _fIsReadingText()) return _("Scanning...");
+    if (_pPicture and not _pPicture->get_ocr_text().empty()) return _("Scanned");
+    return _pPicture and not _pPicture->get_ocr_boxes().empty() ? _("No text found") : _("Not scanned");
 }
 
 void CtToolStrip::_show_text_state()
 {
+    const CtString original = _pPicture ? CtString{QString{"%1: %2 × %3"}.arg(_("Original Size")).arg(_pPicture->get_orig_size().width()).arg(_pPicture->get_orig_size().height())} : CtString{};
+    _show_information(TAB_PICTURE, _picture.pAbout, _picture.pReadText ? original + "\n" + _("OCR") + ": " + _text_state() : original);
     if (not _picture.pReadText) return;
     const bool isReading = _fIsReadingText and _fIsReadingText();
     if (not isReading) {
@@ -692,17 +843,16 @@ void CtToolStrip::_show_text_state()
     }
     const bool canChange = not _pCtMainWin->page_is_read_only();
     const bool hasText = _pPicture and not _pPicture->get_ocr_text().empty();
-    const bool wasRead = _pPicture and not _pPicture->get_ocr_boxes().empty();
     _picture.pReadText->set_allowed(canChange and not isReading);
     _picture.pShowText->set_allowed(canChange and hasText and not isReading);
-    const CtString state = isReading ? _("Scanning...") : hasText ? _("Scanned") : wasRead ? _("No text found") : _("Not scanned");
     const CtMenuAction* const pCommand = _pCtMainWin->get_ct_menu().find_action("img_ocr");
-    _picture.pReadText->setToolTip(QString{"%1\n%2: %3"}.arg(pCommand->pAction->toolTip(), _("OCR"), state));
+    _picture.pReadText->setToolTip(QString{"%1\n%2: %3"}.arg(pCommand->pAction->toolTip(), _("OCR"), _text_state()));
 }
 
 void CtToolStrip::_show_picture_values()
 {
     if (not _fWaiting) {
+        _pictureSize = _pPicture->get_display_size();
         const QSize size = _pPicture->get_display_size(), orig = _pPicture->get_orig_size();
         // The shape of the picture itself, when it was not changed: the sizes on the screen are rounded
         const auto f_shape = [](const QSize& of) { return static_cast<double>(of.width()) / std::max(1, of.height()); };
@@ -710,7 +860,18 @@ void CtToolStrip::_show_picture_values()
         _pictureShape = isAsOrig ? f_shape(orig) : f_shape(size);
     }
     _picture.pRemoveLink->set_allowed(not _pCtMainWin->page_is_read_only() and not _pPicture->get_link().empty());
+    _picture.pCrop->set_on(CtImageCrop::of(_pPicture));
     _show_text_state();
+    _show_information(TAB_PICTURE, _picture.pDates, CtDialogs::dates_text(_pPicture->getTsCreation(), _pPicture->getTsLastSave(), _pCtConfig->timestampFormat));
+}
+
+void CtToolStrip::_show_picture_size()
+{
+    // not under the fingers of who is typing
+    if (_fWaiting) return;
+    const QSize size = _pPicture->get_display_size();
+    set_number(_picture.pWidth, _picture_field_value(true/*isWidth*/, size.width()));
+    set_number(_picture.pHeight, _picture_field_value(false/*isWidth*/, size.height()));
 }
 
 // ---- What the controls show
@@ -724,14 +885,10 @@ void CtToolStrip::_show_object_values()
     }
     const auto f_number = [this](QSpinBox* pField, const int value) {
         // not under the fingers of who is typing
-        if (_fWaiting or value == pField->value()) return;
-        const QSignalBlocker blocker{pField};
-        pField->setValue(value);
-        if (pField->hasFocus()) pField->selectAll();
+        if (not _fWaiting) set_number(pField, value);
     };
     if (_pPicture) {
-        f_number(_picture.pWidth, _pPicture->get_display_size().width());
-        f_number(_picture.pHeight, _pPicture->get_display_size().height());
+        _show_picture_size();
         _show_picture_values();
     }
     if (_pTable) {
@@ -744,6 +901,7 @@ void CtToolStrip::_show_object_values()
         const std::string hAlign = get_cell_halign(style, row, col), vAlign = get_cell_valign(style, row, col);
         for (const auto& [value, pButton] : _table.hAlign) pButton->set_on(value == hAlign);
         for (const auto& [value, pButton] : _table.vAlign) pButton->set_on(value == vAlign);
+        _show_information(TAB_TABLE, _table.pDates, CtDialogs::dates_text(_pTable->getTsCreation(), _pTable->getTsLastSave(), _pCtConfig->timestampFormat));
         _table.pWrap->set_on(get_cell_wrap(style, row, col, CtConfig::tableLineWrapping));
     }
 }

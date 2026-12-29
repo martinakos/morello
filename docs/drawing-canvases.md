@@ -11,18 +11,18 @@ A drawing canvas floats over the page. Use one to draw a diagram, or to mark up 
 
 ## Add a canvas
 
-1. Choose **Insert > New Drawing Canvas** (`Shift+Alt+Y`). The pointer becomes a cross.
-2. Click on the page and drag to set the position and the size.
+1. Press **Drawing** in the **Insert** tab (`Shift+Alt+W`). The pointer becomes a cross.
+2. Drag on an empty place of the page to set the position and the size.
 
 ## Canvas editing mode
 
-Canvases can only be changed in canvas editing mode. Turn it on with **Edit > Canvas Editing Mode** (`Shift+Alt+W`). The status bar then shows **Canvas Editing** in red.
+Canvases can only be changed in canvas editing mode. The **Drawing** button turns it on. The status bar then shows **Canvas Editing** in red.
 
 Click a canvas to work on it. Its toolbar appears.
 
 - To **move** the canvas, drag the bar at its top.
 - To **resize** it, drag an edge or a corner.
-- To **leave** the mode, click on the page outside every canvas.
+- To **leave** the mode, press `Esc`, or click on the page outside every canvas. `Esc` also cancels what you are dragging or drawing.
 
 ## Drawing tools
 
@@ -50,8 +50,8 @@ The buttons for lines, shapes, and rotate and scale open a menu:
 
 ![The menu with rotate and scale](images/canvas-menu-3.png)
 
-- **Polyline:** click once for each point, and double-click to finish. `Esc` cancels it.
-- **Bezier curve:** `Esc` cancels it while you draw. When the curve is finished, select it and drag its round handles to change its shape.
+- **Polyline:** click once for each point, and double-click to finish.
+- **Bezier curve:** when the curve is finished, select it and drag its round handles to change its shape.
 - **Text:** double-click a text with the Text tool to change it.
 
 ## Change what you have drawn
@@ -61,7 +61,6 @@ Choose the **Select** tool and click an item. To select several, hold `Ctrl` and
 - Drag the selection to move it.
 - Change the colour, line or opacity in the toolbar to apply it to the whole selection.
 - `Delete` removes it, and `Ctrl+X`, `Ctrl+C` and `Ctrl+V` cut, copy and paste.
-- `Esc` clears the selection.
 
 Every change can be undone with `Ctrl+Z`.
 
@@ -77,4 +76,4 @@ In canvas editing mode, right-click the canvas to cut, copy or paste it. You can
 
 ## Search and export
 
-Search looks at the names of canvases and the text in them. This is the **Drawing Canvases** box in the search window, ticked by default. PDF and HTML export include the canvases.
+Search looks at the names of canvases and the text in them. This is the **Drawing Canvases** box in the **Filters** of the search window, ticked by default. PDF and HTML export include the canvases.

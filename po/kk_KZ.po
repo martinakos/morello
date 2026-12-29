@@ -71,6 +71,9 @@ msgstr "Кесте ұяшығына көлденең сызық кірістір
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' тармағының мазмұнын алу мүмкін болмады"
 
+msgid "No Headings Were Found."
+msgstr "Тақырыптар табылмады."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Пішімделген кестенің ұяшығына мазмұн кірістіруге болмайды."
@@ -181,9 +184,6 @@ msgstr "Әлi де сiз мәтiннiң қалыптауы жүргiзiлдiңi�
 
 msgid "Link Name"
 msgstr "Сiлтеме үстемелену"
-
-msgid "Insert/Edit Link"
-msgstr "Сiлтеменiң қасиетi"
 
 msgid "Pick a Foreground Color"
 msgstr "Түстi таңдаңыз"
@@ -337,12 +337,6 @@ msgstr "Құпия сөзбен қорғауды алып тастау кере�
 msgid "This document has no password protected areas."
 msgstr "Бұл құжатта құпия сөзбен қорғалған аймақтар жоқ."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Құрал-саймандар өлшем максималды"
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Құрал-саймандар өлшем минималды"
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "ЖИ агенттеріне %s дейін жоюға рұқсат берілген"
@@ -437,19 +431,11 @@ msgstr "Рұқсат беру"
 msgid "Pick a Color"
 msgstr "Түстi таңдаңыз"
 
-msgid "Image Properties"
-msgstr "Бейненiң қасиетi"
-
 msgid "Rotate Left"
 msgstr "Солға бұрылыңыз"
 
 msgid "Rotate Right"
 msgstr "Оңға бұрылыңыз"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Кескінді кесу үшін тінтуірдің көмегімен аймақты бөлектеп, OK түймесін басыңыз"
 
 msgid "Flip Horizontally"
 msgstr "Көлденеңінен аударыңыз"
@@ -457,11 +443,11 @@ msgstr "Көлденеңінен аударыңыз"
 msgid "Flip Vertically"
 msgstr "Тігінен аударыңыз"
 
-msgid "Pixels"
-msgstr "Пиксель"
-
 msgid "Percentage"
 msgstr "Пайыз"
+
+msgid "Original Size"
+msgstr "Бастапқы өлшемі"
 
 msgid "Lock aspect ratio"
 msgstr "Пропорцияны сақтау"
@@ -474,6 +460,9 @@ msgstr "Биiктiк"
 
 msgid "Show OCR Text"
 msgstr "OCR мәтінін көрсету"
+
+msgid "Information"
+msgstr "Ақпарат"
 
 msgid "OCR"
 msgstr "OCR"
@@ -489,12 +478,6 @@ msgstr "Мәтін табылмады"
 
 msgid "Not scanned"
 msgstr "Сканерленбеген"
-
-msgid "Rescan OCR"
-msgstr "OCR қайталау"
-
-msgid "Latex Text"
-msgstr "LaTeX мәтiн"
 
 msgid "Tutorial"
 msgstr "Басшылық"
@@ -538,11 +521,11 @@ msgstr "Фон"
 msgid "Color"
 msgstr "Түс"
 
+msgid "Default Color"
+msgstr "Әдепкі түс"
+
 msgid "Opacity"
 msgstr "Мөлдірсіздік"
-
-msgid "Appearance"
-msgstr "Көрінісі"
 
 msgid "Corner Radius"
 msgstr "Бұрыш радиусы"
@@ -553,29 +536,11 @@ msgstr "Белсенді емес кезде де кенеп жиегін көр
 msgid "Insert Table"
 msgstr "Кесте үстемелену"
 
-msgid "Table Size"
-msgstr "Кесте өлшемі"
-
 msgid "Rows"
 msgstr "Жолдар саны:"
 
 msgid "Columns"
 msgstr "Сан бағана:"
-
-msgid "Column Properties"
-msgstr "Баған қасиеттері"
-
-msgid "Min Width"
-msgstr "Ең аз ен"
-
-msgid "Min Height"
-msgstr "Ең аз биіктік"
-
-msgid "Import from CSV File"
-msgstr "Файл CSV деректерiн импорттау"
-
-msgid "Edit Table Properties"
-msgstr "Кестенiң қасиетi"
 
 msgid "None"
 msgstr "Жоқ"
@@ -601,6 +566,9 @@ msgstr "Баған ені"
 msgid "Row Height"
 msgstr "Жол биіктігі"
 
+msgid "From CSV File..."
+msgstr "CSV файлынан..."
+
 msgid "Left"
 msgstr "Сол жақ"
 
@@ -619,19 +587,7 @@ msgstr "Ортасы"
 msgid "Bottom"
 msgstr "Асты"
 
-msgid "Text Alignment"
-msgstr "Мәтінді туралау"
-
-msgid "Horizontal:"
-msgstr "Көлденең:"
-
-msgid "Vertical:"
-msgstr "Тік:"
-
 msgid "Wrap text"
-msgstr "Мәтінді тасымалдау"
-
-msgid "Text Reflow"
 msgstr "Мәтінді тасымалдау"
 
 msgid "Border"
@@ -668,17 +624,11 @@ msgstr ""
 "Barlyq erekshelikterdi joıý úshin mázirdi paıdalanyńyz:\n"
 "Izdeý - > Barlyq izdeý erekshelikterin joıý"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Кемінде бір тармақ тек оқуға арналғандықтан өзгертілмеді."
-
 msgid "Node Name"
 msgstr "Есiм"
 
 msgid "Line"
 msgstr "Жол"
-
-msgid "Line Content"
-msgstr "Iшiндегi"
 
 msgid "Text in Images"
 msgstr "Суреттердегі мәтін"
@@ -686,24 +636,14 @@ msgstr "Суреттердегі мәтін"
 msgid "Canvas"
 msgstr "Кенеп"
 
+msgid "Read only: it stays as it is"
+msgstr "Тек оқу үшін: өзгеріссіз қалады"
+
 msgid "Replace in Multiple Nodes"
 msgstr ""
 "Бұтақтарда ауыстырыңыз\n"
 "\n"
 "Барлық тармақтардағы мәтінді немесе басқа мазмұнды ауыстырыңыз"
-
-msgid "Replace in Current Node"
-msgstr "Алмастырыл тарал..."
-
-msgid "Search in Multiple Nodes"
-msgstr ""
-"Бұтақтарда табыңыз\n"
-"\n"
-"Тармақ мазмұнындағы мәтінді\n"
-"немесе басқа мазмұнды іздеу"
-
-msgid "Search in Current Node"
-msgstr "Табыл тарал..."
 
 msgid "Search for"
 msgstr "Табылу:"
@@ -732,44 +672,20 @@ msgstr "Жоюға сезімталдық"
 msgid "Override Exclusions"
 msgstr "Ерекшеліктерді жою"
 
-msgid "More Words, Exact Match"
-msgstr "Қосымша сөздер, дәл сәйкестік"
+msgid "Several Words"
+msgstr "Бірнеше сөз"
 
-msgid "More Words, Disregard Order"
-msgstr "Тәртіпті ескермей, көбірек сөздер"
+msgid "Exact Phrase"
+msgstr "Дәл тіркес"
 
-msgid "More Words, Match Any"
-msgstr "Көбірек сөздер, кез келгенімен сәйкестік"
+msgid "All Words"
+msgstr "Барлық сөздер"
+
+msgid "Any Word"
+msgstr "Кез келген сөз"
 
 msgid "Forward"
 msgstr "Алға"
-
-msgid "Backward"
-msgstr "Кейiн"
-
-msgid "All, List Matches"
-msgstr "Тура келу бәрi"
-
-msgid "First From Selection"
-msgstr "Бiрiншi тура келу ерекшеленген"
-
-msgid "First in All Range"
-msgstr "Барлық құжат бойымен бiрiншi тура келу "
-
-msgid "Time filter"
-msgstr "Күнi бойымен тарал..."
-
-msgid "Node Created After"
-msgstr "Кейiн жаратылған"
-
-msgid "Node Created Before"
-msgstr "Дейiн жаратылған"
-
-msgid "Node Modified After"
-msgstr "Кейiн өзгертiлген"
-
-msgid "Node Modified Before"
-msgstr "Дейiн өзгертiлген"
 
 msgid "Node Content"
 msgstr "Түйін мазмұны"
@@ -780,17 +696,14 @@ msgstr "Бұтақ атымен және тегтер"
 msgid "Drawing Canvases"
 msgstr "Сурет салу кенептері"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Бұтағы еншілес"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "\"Тура келу ....\" диалогктiк терезенiң көрсету"
-
 msgid "Replace in Link Targets"
 msgstr "Сілтеме нысандарында ауыстыру"
 
-msgid "Replace options"
-msgstr "Ауыстыру параметрлері"
+msgid "All Nodes"
+msgstr "Барлық түйіндер"
+
+msgid "With Subnodes"
+msgstr "Ішкі түйіндермен"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -799,34 +712,39 @@ msgstr ""
 "Ауыстыру өрісі бос: барлық табылған жазбалар жойылады.\n"
 "Жалғастырғыңыз келе ме?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Ауыстырылды: %s. Бір рет болдырмау бәрін қайтарады."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Іздеуден кейін беттер өзгерген, ештеңе ауыстырылмады.\n"
+"Тізім жаңа: оны тексеріп, батырманы қайта басыңыз."
+
+msgid "Replace 1 Match"
+msgstr "1 сәйкестікті ауыстыру"
+
+msgid "Replace %s Matches"
+msgstr "%s сәйкестікті ауыстыру"
+
 msgid "Matches"
 msgstr " сәйкестiктер"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr ""
-"Құжатта іздеу аяқталды.\n"
-"\n"
-"Қажетті элемент <b>' %s '</b > табылмады"
 
 msgid "Close"
 msgstr "Жабу"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Орау/Қалпына келу ('%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Қайталану Табылу/Алмастырылу"
-
-msgid "Find Previous"
-msgstr "Алдыңғы"
-
-msgid "Find Next"
-msgstr "Келесi"
+msgid "Look in"
+msgstr "Іздеу орны"
 
 msgid "Replace"
 msgstr "Алмастырылу"
+
+msgid "Filters"
+msgstr "Сүзгілер"
+
+msgid "Select All"
+msgstr "Барлығын таңдау"
 
 msgid "Undo"
 msgstr "Болдырмау"
@@ -893,6 +811,9 @@ msgstr "Пайдаланушы түсін палитрадан алып таст
 msgid "Remove"
 msgstr "Тазалану"
 
+msgid "Add a tag"
+msgstr "Тег қосу"
+
 msgid "Select"
 msgstr "Таңдау"
 
@@ -905,6 +826,18 @@ msgstr "Жасалған"
 msgid "Modified"
 msgstr "Өзгертілген"
 
+msgid "Any Time"
+msgstr "Кез келген уақыт"
+
+msgid "After"
+msgstr "Кейін"
+
+msgid "Before"
+msgstr "Дейін"
+
+msgid "Between"
+msgstr "Аралығында"
+
 msgid "Select File"
 msgstr "Ашылу..."
 
@@ -914,29 +847,8 @@ msgstr "Таңдау..."
 msgid "Save File as"
 msgstr "Басқаша сақтау..."
 
-msgid "To WebSite"
-msgstr "Сайт:   "
-
-msgid "To File"
-msgstr "Файл:  "
-
-msgid "To Folder"
-msgstr "Қалта:"
-
-msgid "To Node"
-msgstr "Бұтақ:"
-
-msgid "Anchor Name (optional)"
-msgstr " Сiлтемеге зәкiр қосылу (опциялы)"
-
 msgid "Find"
 msgstr "Табу"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Бұл тарал зәкiр жоқ"
-
-msgid "Choose Existing Anchor"
-msgstr "Зәкiрдi таңдаңыз"
 
 #, c-format
 msgid "The pattern '%s' was not found"
@@ -944,6 +856,9 @@ msgstr ""
 "Құжатта іздеу аяқталды.\n"
 "\n"
 "Қажетті элемент <b>' %s '</b > табылмады!"
+
+msgid "Ticked: %s of %s"
+msgstr "Белгіленген: %s / %s"
 
 msgid "Command Palette"
 msgstr ""
@@ -982,17 +897,14 @@ msgstr "Сызып көрсетiлгенi"
 msgid "Strikethrough"
 msgstr "Сызылған"
 
-msgid "Use Selected Color"
-msgstr "Тақырып"
-
 msgid "Use Selected Icon"
 msgstr "Белгiше тарал"
 
 msgid "Select Node Icon"
 msgstr "Белгiшенiң ауысымы"
 
-msgid "Tags for Searching"
-msgstr "Iздестiру үшiн тегтер"
+msgid "Default Icon"
+msgstr "Әдепкі белгіше"
 
 msgid "Choose Existing Tag"
 msgstr "Тегтер"
@@ -1033,6 +945,9 @@ msgstr "Жалпы өлшемі"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Іздеу үшін Enter басыңыз"
 
 msgid "Images"
 msgstr "Суреттер"
@@ -1469,6 +1384,9 @@ msgstr "Кесте"
 msgid "File"
 msgstr "Файл"
 
+msgid "Folder"
+msgstr "Қалта"
+
 msgid "_New Instance..."
 msgstr "Құру..."
 
@@ -1554,15 +1472,6 @@ msgstr "СherryТree теңшелiмдерi резеретiк көшiрменi �
 
 msgid "Tree In_fo"
 msgstr "Ақпарат..."
-
-msgid "_Document Path to Clipboard"
-msgstr "Жолды көшіру"
-
-msgid "Copy Document Path to Clipboard"
-msgstr ""
-"Жолды көшіру\n"
-"\n"
-"Құжат жолын алмасу буферіне көшіру"
 
 msgid "_Quit"
 msgstr "Шығу"
@@ -1660,29 +1569,17 @@ msgstr ""
 "Егер iшiндегi басқа жерге орын ауыстырса зәкiрге сiлтеме \n"
 "автоматты түрде жаңартылады"
 
-msgid "New _Drawing Canvas"
-msgstr "_Жаңа сурет салу кенебі"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Жаңа сурет салу кенебін жасау"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Кенептерді өңдеу режимі"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Кенептерді өңдеу режимін қосу/өшіру"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Мазмұны..."
+msgid "Insert T_OC..."
+msgstr "_Мазмұны..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr ""
-"Мазмұны...\n"
-"\n"
-"Жиналмалы бөлімдері бар мазмұн кестесін салыңыз.\n"
-"\n"
-"CherryTree тармақ тақырыптарын іздейді және олардан бөлімдерді\n"
-"жасыру/көрсету мүмкіндігі бар мазмұн кестесін жасайды."
+msgid "Insert Table of Contents"
+msgstr "Құжатқа мазмұн қосу"
 
 msgid "Insert Timestam_p"
 msgstr "Уақыт және күнi"
@@ -1735,15 +1632,6 @@ msgstr ""
 "Тiркеу қағазы\n"
 "\n"
 "Әрiп бәрi түрлендiру ерекшеленген мәтiн Тiркеу қағазысы"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "өзгерту"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr ""
-"өзгерту\n"
-"\n"
-"Әрiбi бәрi ерекшеленген түрлендiру мәтiн кiшi немесе Тiркеу қағазысы"
 
 msgid "Cu_t"
 msgstr "_Қиып алу"
@@ -2048,15 +1936,6 @@ msgstr "Ұяшықты _оңға туралау"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Ағымдағы ұяшықтың мазмұнын оңға туралау"
 
-msgid "_Edit Table Properties..."
-msgstr "Кестенiң қасиетi..."
-
-msgid "Edit the Table Properties"
-msgstr ""
-"Кестенiң қасиетi...\n"
-"\n"
-"Кестенiң қасиетiн өзгерту"
-
 msgid "Export _to CSV File..."
 msgstr "CSV файлына _экспорттау..."
 
@@ -2069,20 +1948,17 @@ msgstr ""
 msgid "Format"
 msgstr "Пiшiм"
 
-msgid "Format Clo_ne"
-msgstr "Пiшiмдi клондау"
+msgid "Copy Format"
+msgstr "Пішімді көшіру"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr ""
-"Пiшiмдi клондау\n"
-"\n"
-"Жүгiргiнi жанында мәтiннiң қалыптауын клондау"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Жүгіргі тұрған мәтіннің пішімін көшіру"
 
-msgid "Repeat _Last Format"
-msgstr "Соңғы пішімдеуді қайталау (_L)"
+msgid "Apply Format"
+msgstr "Пішімді қолдану"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Соңғы мәтін пішімінің түрін қайталау"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Көшірілген немесе соңғы қолданылған пішімді ерекшеленген мәтінге қолдану"
 
 msgid "_Remove Formatting"
 msgstr "Пiшiмдi тазалану"
@@ -2195,26 +2071,6 @@ msgstr ""
 "\n"
 "Стильдың азатжолына қолдану \n"
 "мәтiннiң пiшiнi \"Стиль 4\""
-
-msgid "Toggle h_5 Property"
-msgstr "Стиль 5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr ""
-"Стиль 5\n"
-"\n"
-"Стильдың азатжолына қолдану \n"
-"мәтiннiң пiшiнi \"Стиль 5\""
-
-msgid "Toggle h_6 Property"
-msgstr "Стиль 6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr ""
-"Стиль 6\n"
-"\n"
-"Стильдың азатжолына қолдану \n"
-"мәтiннiң пiшiнi \"Стиль 6\""
 
 msgid "Toggle _Small Property"
 msgstr "Өлшемдi азаю"
@@ -2349,24 +2205,6 @@ msgstr ""
 "Бағананың өлкесiнен шегiнiс бiр азайсын \n"
 "немесе қатарынан жүретiн бiрнеше жолдар."
 
-msgid "_Expand TOC Headers"
-msgstr "Мазмұн кестесін кеңейту"
-
-msgid "Expand TOC Headers"
-msgstr ""
-"Мазмұн кестесін кеңейту\n"
-"\n"
-"Мазмұнның барлық бөлімдерін көрсетеді."
-
-msgid "_Collapse TOC Headers"
-msgstr "Мазмұн кестесін бүктеңіз"
-
-msgid "Collapse TOC Headers"
-msgstr ""
-"Мазмұн кестесін бүктеңіз\n"
-"\n"
-"Мазмұнның барлық бөлімдерін жасырады."
-
 msgid "Tools"
 msgstr "Құралдар"
 
@@ -2472,7 +2310,7 @@ msgstr ""
 "\n"
 "Көшірілген тармақты Қыздармен бірге қою"
 
-msgid "C_hange Node Properties..."
+msgid "Node Pr_operties..."
 msgstr "Қасиет тарал..."
 
 msgid "Edit the Properties of the Selected Node"
@@ -2677,26 +2515,6 @@ msgstr ""
 "Тармақ мазмұнындағы мәтінді\n"
 "немесе басқа мазмұнды іздеу"
 
-msgid "Find _Again"
-msgstr "Келесi iзделу..."
-
-msgid "Iterate the Last Find Operation"
-msgstr ""
-"Келесi iзделу...\n"
-"\n"
-"Мәтiннiң iздестiре берсiн немесе \n"
-"төтеледе басқа iшiндегi"
-
-msgid "Find _Back"
-msgstr "Алдыңғы iзделу..."
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr ""
-"Алдыңғы iзделу...\n"
-"\n"
-"Мәтiннiң iздестiре берсiн немесе \n"
-"керi қайтаруда басқа iшiндегi"
-
 msgid "_Replace in Node Content..."
 msgstr "Бұтақ ауыстырыңыз"
 
@@ -2708,16 +2526,6 @@ msgstr ""
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Филиалдарға ауыстырыңыз..."
-
-msgid "Replace A_gain"
-msgstr "Ауыстыру қайталану..."
-
-msgid "Iterate the Last Replace Operation"
-msgstr ""
-"Ауыстыру қайталану...\n"
-"\n"
-"Мәтiннiң ауыстыруын жалғастырсын \n"
-"немесе басқа iшiндегi"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Тура келу..."
@@ -2769,23 +2577,6 @@ msgstr ""
 "\n"
 "Басты мәзір Көрсету/Жасыру"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Құрал-саймандар панелi"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr ""
-"Құрал-саймандар панелi\n"
-"\n"
-"Көрсету/Жасырыну құрал-саймандар панелi.\n"
-"\n"
-"Құралдар тақтасы жедел мүмкіндік береді\n"
-"мәзір пәрмендерін шақыру, нысандарын кірістіру\n"
-"мәтінді пішімдеңіз, ағашты өңдеңіз.\n"
-"Егер сіз тінтуір меңзерін қысқа уақытқа кешіктірсеңіз\n"
-"кез-келген батырманың үстінде сипаттама пайда болады.\n"
-"\n"
-"Сіз панелін оңай баптай аласыз құралдар, қолданба параметрлерінде"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Күй жолағы"
 
@@ -2814,24 +2605,6 @@ msgstr ""
 "\n"
 "Ағаштың шолушысының аралығында \n"
 "фокус аударсын және Мәтiндiк редактормен"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Белгiшенi үлкейту..."
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr ""
-"Белгiшенi үлкейту...\n"
-"\n"
-"Құрал-саймандар панелiнiң белгiшелерiн өлшемдi үлкейту"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Белгiшенi азаю..."
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr ""
-"Белгiшенi азаю...\n"
-"\n"
-"Құрал - өлшемдi азаю белгiшелерiн панелiнiң саймандар"
 
 msgid "Zoom _In"
 msgstr "_Үлкейту"
@@ -3112,15 +2885,6 @@ msgstr ""
 "\n"
 "Қондырылған файл қайта аталу"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "LaTeX сақталу..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr ""
-"LaTeX сақталу...\n"
-"\n"
-"PNG пiшiмде LaTeX сақталу"
-
 msgid "_Edit LatexBox..."
 msgstr "LaTeX қасиет"
 
@@ -3166,8 +2930,8 @@ msgstr ""
 "\n"
 "PNG пiшiмде бейненi сақталу"
 
-msgid "Image _Properties..."
-msgstr "_Сурет қасиеттері..."
+msgid "C_rop Image"
+msgstr "Бейнені қию"
 
 msgid "C_ut Image"
 msgstr "Бейне қию"
@@ -3226,15 +2990,6 @@ msgstr ""
 "\n"
 "Сiлтеменiң қасиетiн өзгерту"
 
-msgid "C_ut Link"
-msgstr "Сiлтеме қию"
-
-msgid "Cut the Selected Link"
-msgstr ""
-"Сiлтеме қию\n"
-"\n"
-"Алмасу буферiне сiлтеме қию"
-
 msgid "_Copy Link"
 msgstr "Сiлтеменi көшiрiп алу"
 
@@ -3249,15 +3004,6 @@ msgstr ""
 "Сiлтеменi тазалану\n"
 "\n"
 "Құжаттан сiлтеме ғана алыстайды, бiрақ мәтiн емес"
-
-msgid "_Delete Link"
-msgstr "Сiлтеме алыстап кету"
-
-msgid "Delete the Selected Link"
-msgstr ""
-"Сiлтеме алыстап кету\n"
-"\n"
-"Сiлтеменi алыстайды және құжаттан мәтiн"
 
 msgid "Tree Explorer"
 msgstr "Ағаштың шолушысы"
@@ -3318,6 +3064,9 @@ msgstr "Файлдарға салыстырмалы жолдарды пайда�
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Жаңа тарауларда жолдарды тасымалдау"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Үш еселi басумен параграфты ерекшелеу"
 
 msgid "Text Editor"
 msgstr "Мәтін өңдегіші"
@@ -3657,6 +3406,9 @@ msgstr "Мәзір:"
 msgid "Link"
 msgstr "Сілтеме"
 
+msgid "Website"
+msgstr "Веб-сайт"
+
 msgid "Table Cell"
 msgstr "Кесте ұяшығы"
 
@@ -3842,14 +3594,11 @@ msgstr "Тақырып 6"
 msgid "Highlight"
 msgstr "Бөлектеу"
 
-msgid "Clone"
-msgstr "Клондау"
-
-msgid "Again"
-msgstr "Қайталау"
-
 msgid "Code"
 msgstr "Код"
+
+msgid "Spelling"
+msgstr "Емле"
 
 msgid "Bullets"
 msgstr "Маркерлер"
@@ -3875,10 +3624,7 @@ msgstr "Сурет"
 msgid "Drawing"
 msgstr "Сызба"
 
-msgid "Draw"
-msgstr "Сызу"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Мазмұны"
 
 msgid "Symbol"
@@ -3989,6 +3735,9 @@ msgstr "Тасымалдау"
 msgid "No Fill"
 msgstr "Толтырусыз"
 
+msgid "Pixels"
+msgstr "Пиксель"
+
 msgid "Keep Shape"
 msgstr "Пішінін сақтау"
 
@@ -4004,11 +3753,23 @@ msgstr "Тігінен аудару"
 msgid "Crop"
 msgstr "Қию"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter қияды, Esc бас тартады"
+
 msgid "Show Text"
 msgstr "Мәтінді көрсету"
 
 msgid "Find a node"
 msgstr "Түйінді табу"
+
+msgid "Place in the Node"
+msgstr "Түйіндегі орын"
+
+msgid "Start of the Node"
+msgstr "Түйіннің басы"
+
+msgid "Insert Link"
+msgstr "Сілтеме кірістіру"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Үндемеу бойыншаға мағына қалпына келедi ме?"

@@ -69,11 +69,9 @@ You can add an item that moves the selected node to a place you use often, such 
 
 ## Change the toolbar
 
-Open **Preferences > Toolbar** and choose a **Tab** at the top: **Home**, **Insert**, **Nodes** or **View**. Then add, remove and move its buttons as you do with the menus. A separator starts a new group of buttons.
+Open **Preferences > Toolbar** and choose a **Tab** at the top: **Home**, **Insert**, **Tree** or **View**. Then add, remove and move its buttons as you do with the menus. A separator starts a new group of buttons.
 
 The **Table** and **Picture** tabs always have the same buttons.
-
-**View > Show/Hide Toolbar** hides the toolbar. The menu bar and the toolbar are never both hidden: when you hide one, the other appears.
 
 ## Change the shortcuts
 

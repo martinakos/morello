@@ -561,7 +561,7 @@ TEST_F(OcrInTableGui, IsReadWhenOpenedAndSaved)
     EXPECT_GE(picture()->get_highlight_display_y(), 0);
 }
 
-TEST_F(OcrInTableGui, RescanInTheDialog)
+TEST_F(OcrInTableGui, ReadAgain)
 {
     open_table_document(true/*withPicture*/);
     ASSERT_TRUE(run_events_until(30000, [&]{ return is_read(); }));
@@ -569,25 +569,10 @@ TEST_F(OcrInTableGui, RescanInTheDialog)
     picture()->set_ocr_text("");
     picture()->set_ocr_boxes("");
     _pWin->get_ct_actions()->curr_image_anchor = picture();
-    CtDialogs::set_no_gui(false);
-    auto guard = scope_guard([](void*) { CtDialogs::set_no_gui(true); });
-    _pWin->get_ct_actions()->image_edit();
-    run_events_for(200);
-    QPushButton *pShow{nullptr}, *pRescan{nullptr};
-    for (QWidget* pWidget : QApplication::topLevelWidgets()) {
-        for (QPushButton* pButton : pWidget->findChildren<QPushButton*>()) {
-            if (pButton->text() == "Show OCR Text") pShow = pButton;
-            if (pButton->text() == "Rescan OCR") pRescan = pButton;
-        }
-    }
-    ASSERT_TRUE(pShow and pRescan);
-    EXPECT_FALSE(pShow->isEnabled());
-    pRescan->click();
-    EXPECT_TRUE(run_events_until(30000, [&]{ return pShow->isEnabled(); }));
-    EXPECT_TRUE(is_read()) << text();
-    pShow->click();
+    _pWin->get_ct_actions()->image_ocr();
+    EXPECT_TRUE(run_events_until(30000, [&]{ return is_read(); })) << text();
+    picture()->highlight_ocr_match(0, static_cast<int>(picture()->get_ocr_text().size()));
     EXPECT_GE(picture()->get_highlight_display_y(), 0);
-    pShow->window()->close();
 }
 
 TEST_F(OcrInTableGui, NewPictureIsReadAndUndoKeepsTheText)

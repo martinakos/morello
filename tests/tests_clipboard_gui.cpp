@@ -267,5 +267,4 @@ TEST_F(ClipboardTest, RowsAndCase)
     f_check([&]() { actions.text_selection_upper_case(); }, "one two é😀 ß", "one TWO É😀 SS");
     set_text("One TWO");
     select(0, 7);
-    f_check([&]() { actions.text_selection_toggle_case(); }, "One TWO", "oNE two");
 }

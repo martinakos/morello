@@ -37,6 +37,9 @@
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
 #include "ct_text_iter_util.h"
+#include "ct_headings.h"
+#include "ct_image_crop.h"
+#include "ct_tool_strip.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include <QApplication>
@@ -60,13 +63,16 @@ void CtActions::object_clicked(CtAnchoredWidget* pWidget, const Qt::MouseButton 
     if (auto pImage = dynamic_cast<CtImagePng*>(pWidget)) {
         curr_image_anchor = pImage;
         if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::Image, globalPos);
-        else if (double_click) image_edit();
+        else if (double_click) {
+            _pCtMainWin->get_tool_strip().update_context();
+            _pCtMainWin->get_tool_strip().set_current_tab("picture");
+        }
         else if (not pImage->get_link().empty()) link_clicked(pImage->get_link(), Qt::MiddleButton == button);
     }
     else if (auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget)) {
         curr_anchor_anchor = pAnchor;
         if (right) _pCtMainWin->get_ct_menu().show_popup_menu(CtMenu::POPUP_MENU_TYPE::Anchor, globalPos);
-        else if (double_click and CtAnchorExpCollState::None == pAnchor->get_exp_coll_state()) anchor_edit();
+        else if (double_click) anchor_edit();
     }
     else if (auto pLatex = dynamic_cast<CtImageLatex*>(pWidget)) {
         curr_latex_anchor = pLatex;
@@ -147,11 +153,6 @@ bool CtActions::_link_select()
     return not CtTextIterUtil::link_check_around_cursor(pBuffer).empty();
 }
 
-void CtActions::link_cut()
-{
-    if (_is_curr_node_not_read_only_or_error() and _link_select()) CtClipboard{_pCtMainWin}.cut(_active_view());
-}
-
 void CtActions::link_copy()
 {
     if (_link_select()) CtClipboard{_pCtMainWin}.copy(_active_view());
@@ -160,16 +161,6 @@ void CtActions::link_copy()
 void CtActions::link_dismiss()
 {
     if (_is_curr_node_not_read_only_or_error() and _link_select()) _remove_text_formatting(true/*dismiss_link*/);
-}
-
-void CtActions::link_delete()
-{
-    if (not _is_curr_node_not_read_only_or_error() or not _link_select()) return;
-    CtTextView& view = _active_view();
-    _pCtMainWin->text_undo_point(view);
-    (void)view.get_buffer()->erase_selection();
-    _pCtMainWin->text_undo_point(view);
-    view.setFocus();
 }
 
 void CtActions::link_clicked(const CtString& link, const bool from_wheel)
@@ -267,6 +258,11 @@ void CtActions::current_node_scroll_to_anchor(const CtString& anchor_name)
                 }
             }
         }
+    }
+    if (const std::optional<CtHeading> heading = CtHeadings::find(view.get_buffer(), anchor_name)) {
+        view.set_selection_at_offset_n_delta(heading->offset, 0);
+        view.setFocus();
+        return;
     }
     CtDialogs::warning_dialog(str::format(_("No anchor named '%s' found"), anchor_name), *_pCtMainWin);
 }
@@ -400,7 +396,6 @@ void CtActions::embfile_rename()
 void CtActions::latex_cut()    { _object_to_clipboard(curr_latex_anchor, true/*cut*/); }
 void CtActions::latex_copy()   { _object_to_clipboard(curr_latex_anchor, false/*cut*/); }
 void CtActions::latex_delete() { _object_delete(curr_latex_anchor, "Delete LaTeX"); }
-void CtActions::latex_save()   { _picture_save(curr_latex_anchor); }
 
 void CtActions::latex_edit()
 {
@@ -469,16 +464,36 @@ void CtActions::image_flip(const bool horizontal)
                   horizontal ? "Flip image horizontally" : "Flip image vertically");
 }
 
-void CtActions::image_edit()
+// The first time a frame on the page, and the second time the picture is cut to it
+void CtActions::image_crop()
 {
     if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
     const QPointer<CtImagePng> pImage = curr_image_anchor;
-    CtDialogs::image_handle_dialog(*_pCtMainWin, pImage->get_orig_pixbuf(), pImage->get_display_size(), pImage,
-        [this, pImage](const CtDialogs::CtImageDialogResult& result) {
-            if (not pImage) return; // the page was changed while the dialog was open
+    if (CtImageCrop* const pCrop = CtImageCrop::of(pImage)) {
+        pCrop->apply();
+        return;
+    }
+    if (not pImage->get_orig_pixbuf() or not pImage->get_parent_view()) return;
+    pImage->get_parent_view()->setFocus();
+    pImage->select_in_text();
+    if (not pImage) return;
+    pImage->clear_ocr_highlight();
+    auto pCrop = new CtImageCrop{pImage, &_pCtMainWin->get_text_view()};
+    pCrop->signal_end().connect([this]() { _pCtMainWin->get_tool_strip().update_states_later(); });
+    pCrop->signal_apply().connect([this, pImage](const QRect crop) {
+        // The key that has arrived is of the picture that goes away
+        QMetaObject::invokeMethod(_pCtMainWin, [this, pImage, crop]() {
+            const CtPixbufPtr pixbuf = pImage ? pImage->get_orig_pixbuf() : CtPixbufPtr{};
+            if (not pixbuf) return;
+            const QSize shown = pImage->get_display_size();
+            const QSize size{std::max(1, qRound(1. * shown.width() * crop.width() / pixbuf->get_width())),
+                             std::max(1, qRound(1. * shown.height() * crop.height() / pixbuf->get_height()))};
             curr_image_anchor = pImage;
-            _image_change(result.pixelsChanged ? result.picture : CtPixbufPtr{}, result.displaySize, "Edit image");
-        });
+            _image_change(CtPixbuf::create(pixbuf->image().copy(crop)), size, "Crop image");
+            _pCtMainWin->get_tool_strip().update_states();
+        }, Qt::QueuedConnection);
+    });
+    _pCtMainWin->get_tool_strip().update_states_later();
 }
 
 static CtOcrScan* ocr_scan_or_tell(CtMainWin* pCtMainWin)
@@ -521,7 +536,7 @@ void CtActions::image_link_edit()
             return;
         }
     }
-    if (not CtDialogs::link_handle_dialog(*_pCtMainWin, _("Insert/Edit Link"), _link_entry)) return;
+    if (not CtDialogs::link_handle_dialog(*_pCtMainWin, old.empty()/*isNew*/, _link_entry)) return;
     const CtString link = CtMiscUtil::get_link_property_from_entry(_link_entry);
     if (not curr_image_anchor or link.empty() or link == old) return;
     CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);

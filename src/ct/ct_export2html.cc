@@ -275,15 +275,34 @@ CtString CtExport2Html::table_export_to_html(const CtWidgetDesc& table)
     return HTML_HEADER_CLIPBOARD + _get_table_html(table, page) + HTML_FOOTER_CLIPBOARD;
 }
 
+/*static*/std::string CtExport2Html::_heading_name(const int64_t node_id, const CtHeading& heading)
+{
+    return "node-" + std::to_string(node_id) + "-" + heading.export_name();
+}
+
 CtString CtExport2Html::_get_text_html(const CtTextBufferPtr& pBuffer, const int start, const int end, Page& page)
 {
     CtString html_text;
     int from{start};
+    // The links to the headings need a place to go to
+    std::vector<CtHeading> headings;
+    if (page.pNode and pBuffer == page.pNode->get_node_text_buffer()) headings = CtHeadings::of_page(pBuffer);
+    auto itHeading = headings.begin();
+    const auto f_headings_until = [&](const int offset) {
+        for (; itHeading != headings.end() and itHeading->offset <= offset; ++itHeading) {
+            if (itHeading->offset < start) continue;
+            html_text += html_process_slot(_pCtConfig, _pCtMainWin, from, itHeading->offset, pBuffer, page.single_file);
+            html_text += "<a name=\"" + _heading_name(page.pNode->get_node_id(), *itHeading) + "\"></a>";
+            from = itHeading->offset;
+        }
+    };
     for (const CtWidgetDesc& desc : get_objects(pBuffer, start, end)) {
+        f_headings_until(desc.getCharOffset());
         html_text += html_process_slot(_pCtConfig, _pCtMainWin, from, desc.getCharOffset(), pBuffer, page.single_file);
         html_text += _get_object_html(desc, page);
         from = desc.getCharOffset() + 1;
     }
+    f_headings_until(end - 1);
     return html_text + html_process_slot(_pCtConfig, _pCtMainWin, from, end, pBuffer, page.single_file);
 }
 
@@ -527,22 +546,21 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
         return 0;
     }
     int ret_forward_start{0};
+    // The box of a to-do item stays in the text, as it says if the item is done
+    const int leading_chars = 3*pListInfoTo->level + (CtListType::Todo == pListInfoTo->type ? 0 : CtList::get_leading_chars_num(pListInfoTo->type, pListInfoTo->num_seq));
     auto f_increase_level_ol = [&](){
         curr_html_text += (CtConst::TAG_OL_START + CtConst::TAG_LI_START);
         nested_list_types.push_back(pListInfoTo->type);
-        ret_forward_start = 3*pListInfoTo->level + CtList::get_leading_chars_num(pListInfoTo->type, pListInfoTo->num_seq);
+        ret_forward_start = leading_chars;
     };
     auto f_increase_level_ul = [&](){
         curr_html_text += (CtConst::TAG_UL_START + CtConst::TAG_LI_START);
         nested_list_types.push_back(pListInfoTo->type);
-        if (CtListType::Bullet == pListInfoTo->type) {
-            // we don't want to remove the TODO status character, only if bullet
-            ret_forward_start = 3*pListInfoTo->level + CtList::get_leading_chars_num(pListInfoTo->type, pListInfoTo->num_seq);
-        }
+        ret_forward_start = leading_chars;
     };
     auto f_new_li = [&](){
         curr_html_text += (CtConst::TAG_LI_END + CtConst::TAG_LI_START);
-        ret_forward_start = 3*pListInfoTo->level + CtList::get_leading_chars_num(pListInfoTo->type, pListInfoTo->num_seq);
+        ret_forward_start = leading_chars;
     };
     auto f_same_li_new_line = [&](){
         ret_forward_start = 3*(pListInfoTo->level + 1) - 1;
@@ -671,20 +689,27 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
     CtString curr_html_text;
     CtListInfo curr_list_info;
     std::list<CtListType> nested_list_types;
+    int chars_to_skip{0};    // of the spaces and the bullet, that <li> replaces
+    bool skip_newlines{false};
     CtTextIterUtil::SerializeFunc f_html_serialise = [&](CtTextIter& start_iter,
                                                          CtTextIter& curr_iter,
                                                          CtCurrAttributesMap& curr_attributes,
                                                          CtListInfo* pCurrListInfo)
     {
         CtString list_html_tags;
+        const bool other_item = curr_list_info != *pCurrListInfo;
         const int forward_start = _html_process_list_info_change(list_html_tags, nested_list_types, &curr_list_info, pCurrListInfo);
         if (list_html_tags.size() > 0) curr_html_text += list_html_tags;
-        if (forward_start > 0) {
-            while ('\n' == start_iter.get_char()) {
-                if (not start_iter.forward_char()) break;
-            }
-            start_iter.forward_chars(forward_start);
+        if (other_item) {
+            chars_to_skip = forward_start;
+            skip_newlines = *pCurrListInfo;
         }
+        // This run may end before the bullet does, when they have different formats. The next run goes on from there
+        while (skip_newlines and start_iter < curr_iter) {
+            if ('\n' == start_iter.get_char()) (void)start_iter.forward_char();
+            else skip_newlines = false;
+        }
+        for (; chars_to_skip > 0 and start_iter < curr_iter; --chars_to_skip) (void)start_iter.forward_char();
         const CtString html_slot = _html_text_serialize(pCtMainWin, start_iter, curr_iter, curr_attributes, single_file);
         curr_html_text += html_slot;
     };
@@ -715,6 +740,7 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
     bool italic_active{false};
     CtString hN_active;
     CtString href;
+    CtString link_style; // of a table of contents
     // Paragraph alignment cannot be applied to an inline span, so it is carried
     // out on a marker class and moved onto the enclosing <p> by the wrapper.
     CtString justify_marker;
@@ -749,6 +775,10 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
             continue;
         }
         else if (tag_property == CtConst::TAG_UNDERLINE) {
+            if (CtConst::TAG_PROP_VAL_NONE == property_value) {
+                link_style = "text-decoration:none;";
+                continue;
+            }
             // text-decoration:underline
             tag_property = "text-decoration";
             property_value = CtConst::TAG_UNDERLINE;
@@ -823,7 +853,7 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
             tagged_text = CtString{"<"} + hN_active + ">" + tagged_text + CtString{"</"} + hN_active + ">";
         }
         else if (not href.empty()) {
-            tagged_text = "<a href=\"" + href + "\">" + tagged_text + "</a>";
+            tagged_text = "<a href=\"" + href + "\"" + (link_style.empty() ? CtString{} : " style=\"" + link_style + "\"") + ">" + tagged_text + "</a>";
         }
         else if (not html_attrs.empty()) {
             if (html_attrs.find("x-small") != CtString::npos) {
@@ -865,7 +895,8 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
             const CtTreeIter node = pCtMainWin->get_tree_store().get_node_from_node_id(link_entry.node_id);
             if (not node) return "";
             const std::string file_name = _get_html_filename(node);
-            const std::string anchor = link_entry.anch;
+            const std::optional<CtHeading> heading = CtHeadings::find(node.get_node_text_buffer(), link_entry.anch);
+            const std::string anchor = heading ? _heading_name(link_entry.node_id, *heading) : link_entry.anch.raw();
             // in a single file the name of the file of a page is an anchor
             if (single_file) return "#" + (anchor.empty() ? file_name : anchor);
             return anchor.empty() ? file_name : file_name + "#" + anchor;

@@ -243,7 +243,6 @@ CtString no_markup(const CtString& text);
 
 CtString time_format(const std::string& format, const time_t& time);
 
-CtString swapcase(const CtString& text);
 
 template<class STRING>
 inline STRING replace(const STRING& subjectStr, const std::string& searchStr, const std::string& replaceStr)

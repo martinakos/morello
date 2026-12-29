@@ -59,9 +59,8 @@ public:
 
     std::optional<int> weight;        // as in QFont
     bool italic{false};
-    bool underline{false};
+    std::optional<bool> underline;    // false takes away the line of a link
     bool strikethrough{false};
-    bool invisible{false};
     Rise rise{Rise::None};
     double scale{1.0};
     std::string foreground;
@@ -305,8 +304,8 @@ public:
     int from_file_offset(CtFileOffset offset) const;
 
     // The text without the objects
-    CtString get_text(const CtTextIter& start, const CtTextIter& end, bool include_hidden_chars = true) const;
-    CtString get_text(bool include_hidden_chars = true) const;
+    CtString get_text(const CtTextIter& start, const CtTextIter& end) const;
+    CtString get_text() const;
     // The text with U+FFFC for each object: the positions are the ones of the buffer
     CtString get_slice(const CtTextIter& start, const CtTextIter& end) const;
 
@@ -388,7 +387,7 @@ private:
     void _set_tag(const CtTextTagPtr& pTag, const CtTextIter& start, const CtTextIter& end, bool on);
     void _change_sets(int start, int end, const std::function<int(int)>& f_new_set);
     QTextCharFormat _format(int setId, int anchorId) const;
-    void _update_lines(int start, int end);              // alignment, indentation, hidden or not
+    void _update_lines(int start, int end);              // alignment, indentation
     void _touched();
 
     CtTextTagTablePtr _pTagTable;

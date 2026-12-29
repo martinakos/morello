@@ -79,7 +79,6 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
 {
     const char* g = "state";
     visit(g, "ui_lists_version", uiListsVersion);
-    visit(g, "tool_strip_visible", toolStripVisible);
     visit(g, "tool_strip_page_visible", toolStripPageVisible);
     visit(g, "statusbar_visible", statusbarVisible);
     visit(g, "tree_lines_visible", treeLinesVisible);
@@ -121,6 +120,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "timestamp_format", timestampFormat);
     visit(g, "links_relative", linksRelative);
     visit(g, "new_node_line_wrap", newNodeLineWrap);
+    visit(g, "triple_click_paragraph", tripleClickParagraph);
 
     g = "table";
     visit(g, "table_rows", tableRows);
@@ -355,30 +355,117 @@ void CtConfig::_read_preferences(const CtKeyFile& keyFile)
 {
     if (not keyFile.has_key("colors", "rt_def_bg")) _read_docmodel_colours(keyFile);
     _for_each_preference([&](const char* group, const char* key, auto& member) { read_value(keyFile, group, key, member); });
-    if (not keyFile.has_key("state", "tool_strip_visible")) _update_old_settings();
-    if (not menubarVisible) toolStripVisible = true; // one of them has to be there
+    // the first files with a tool strip said if it was shown
+    if (not keyFile.has_key("state", "ui_lists_version") and not keyFile.has_key("state", "tool_strip_visible")) _update_old_settings();
     for (const std::string& colour : str::split(keyFile.get_string("state", "colours_user").value_or(""), ":")) {
         if (not colour.empty()) coloursUserPalette.move_or_push_back(CtColor{colour});
     }
     for (const std::string& action : keyFile.get_keys("keyboard")) {
         customKbShortcuts[action] = keyFile.get_value("keyboard", action).value_or("");
     }
-    if (not keyFile.has_key("state", "ui_lists_version")) _update_old_ui_lists();
+    const int listsVersion = keyFile.has_key("state", "ui_lists_version") ? uiListsVersion : 0;
+    _update_old_ui_lists(listsVersion);
+    uiListsVersion = UI_LISTS_VERSION;
     // the entries that a file of cherrytree-docmodel does not have
     ensure_ui_list_has_group(menubarTreeUiList, "tree_browse_tags", "tree_browse_tags,", "tree_node_link,");
+    // it has left the menu of the files
+    if (listsVersion < 5 and std::string::npos == menubarFileUiList.find("tree_parse_info")) {
+        ensure_ui_list_has_group(menubarTreeUiList, "tree_parse_info", "tree_parse_info,", "tree_browse_tags,");
+    }
     ensure_ui_list_has_group(menubarFormatUiList, "fmt_highlight_code", "fmt_highlight_code,", "fmt_rm,");
     ensure_ui_list_has_group(popupTextUiList, "fmt_highlight_code", "separator,fmt_highlight_code,", "paste_plain,");
 }
 
 // The lists that the program came with before become the ones of now. This is done once, because the user may add again
 // what has left them. The lists that the user has changed stay as they are
-void CtConfig::_update_old_ui_lists()
+void CtConfig::_update_old_ui_lists(const int version)
 {
+    if (version >= UI_LISTS_VERSION) return;
     const auto f_update = [](std::string& uiList, const char* now, const std::vector<std::string>& before) {
         if (vec::exists(before, uiList)) uiList = now;
     };
+    // Version 10
+    const std::string image10 = str::replace(std::string{CtConst::POPUP_IMAGE_DEFAULT}, "img_crop", "img_edit");
+    f_update(popupImageUiList, CtConst::POPUP_IMAGE_DEFAULT, {image10, str::replace(image10, ",separator,img_ocr", "")});
+    if (version >= 10) return;
+
+    // Version 9
+    const std::string search9 = str::replace(str::replace(std::string{CtConst::MENUBAR_SEARCH_DEFAULT},
+        "find_in_allnodes,", "find_in_allnodes,find_iter_fw,find_iter_bw,"), "replace_in_allnodes,", "replace_in_allnodes,replace_iter_fw,");
+    f_update(menubarSearchUiList, CtConst::MENUBAR_SEARCH_DEFAULT, {search9});
+    const std::string cell9 = str::replace(std::string{CtConst::POPUP_TABLE_CELL_DEFAULT}, "table_export", "table_edit_properties,table_export");
+    f_update(popupTableCellUiList, CtConst::POPUP_TABLE_CELL_DEFAULT, {cell9});
+    if (version >= 9) return;
+
+    // Version 8
+    const std::string tree8 = "go_node_next,go_node_prev,separator," + str::replace(std::string{CtConst::MENUBAR_TREE_DEFAULT},
+        "tree_lock_protected,},separator,", "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,");
+    f_update(menubarTreeUiList, CtConst::MENUBAR_TREE_DEFAULT, {tree8});
+    f_update(menubarViewUiList, CtConst::MENUBAR_VIEW_DEFAULT, {"toggle_show_tree,toggle_show_treelines,toggle_show_menubar,toggle_show_toolbar,"
+        "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen,separator,toggle_focus_tree_text,separator,"
+        "toolbar_icons_size_p,toolbar_icons_size_m"});
+    f_update(toolStripNodesUiList, CtConst::TOOL_STRIP_NODES_DEFAULT, {str::replace(std::string{CtConst::TOOL_STRIP_NODES_DEFAULT}, "tree_node_toggle_ro,", "")});
+    if (version >= 8) return;
+
+    // Version 7
+    const std::string format7 = str::replace(str::replace(std::string{CtConst::MENUBAR_FORMAT_DEFAULT},
+        "fmt_h4,", "fmt_h4,fmt_h5,fmt_h6,"), "case_up,", "case_up,case_tggl,");
+    f_update(menubarFormatUiList, CtConst::MENUBAR_FORMAT_DEFAULT, {format7});
+    if (version >= 7) return;
+
+    // Version 6
+    const std::string home6 = str::replace(std::string{CtConst::TOOL_STRIP_HOME_DEFAULT}, ",separator,spellcheck_toggle", "");
+    f_update(toolStripHomeUiList, CtConst::TOOL_STRIP_HOME_DEFAULT, {home6});
+    f_update(menubarFormatUiList, CtConst::MENUBAR_FORMAT_DEFAULT, {str::replace(format7,
+        "fmt_unindent,separator,", "fmt_unindent,separator,head_expand,head_collapse,separator,")});
+    // the headings are bigger
+    const std::vector<std::tuple<CtScalableTag*, const char*, const char*>> scales{
+        {&scalableH1, "1728;;;0;0;0", CtConst::SCALABLE_H1_DEFAULT}, {&scalableH2, "1440;;;0;0;0", CtConst::SCALABLE_H2_DEFAULT},
+        {&scalableH3, "1200;;;0;0;0", CtConst::SCALABLE_H3_DEFAULT}, {&scalableH4, "1150;;;0;0;0", CtConst::SCALABLE_H4_DEFAULT},
+        {&scalableH5, "1100;;;0;0;0", CtConst::SCALABLE_H5_DEFAULT}};
+    for (const auto& [pTag, before, now] : scales) if (before == pTag->serialise()) pTag->deserialise(now);
+    if (version >= 6) return;
+
+    // Version 5
+    f_update(menubarInsertUiList, CtConst::MENUBAR_INSERT_DEFAULT, {std::string{CtConst::MENUBAR_INSERT_DEFAULT} + ",new_drawing_canvas"});
+    if (version >= 5) return;
+
+    // Version 4
+    const std::string file = str::replace(std::string{CtConst::MENUBAR_FILE_DEFAULT}, "separator,quit_app", "tree_parse_info,separator,quit_app");
+    f_update(menubarFileUiList, CtConst::MENUBAR_FILE_DEFAULT, {file, str::replace(file, "tree_parse_info,", "tree_parse_info,doc_path_clip,")});
+    f_update(menubarEditUiList, CtConst::MENUBAR_EDIT_DEFAULT, {std::string{CtConst::MENUBAR_EDIT_DEFAULT} +
+        ",separator,{RowSubMenu,cut_row,copy_row,dup_row,mv_up_row,mv_down_row,del_row,},separator,{TableSubMenu,table_cut,table_copy,table_delete,"
+        "table_column_add,table_column_cut,table_column_copy,table_column_paste,table_column_delete,table_column_left,table_column_right,"
+        "table_column_increase_width,table_column_decrease_width,table_row_add,table_row_cut,table_row_copy,table_row_paste,table_row_delete,"
+        "table_row_up,table_row_down,table_rows_sort_descending,table_rows_sort_ascending,table_export,table_edit_properties,},toggle_drawing_mode"});
+    const std::string tree = str::replace(tree8, "tree_parse_info,", "");
+    const std::string today{"tree_paste_node_subnodes,tree_node_date_root,tree_node_date_sel,"};
+    f_update(menubarTreeUiList, CtConst::MENUBAR_TREE_DEFAULT, {tree, str::replace(tree, "tree_paste_node_subnodes,", today)});
+    if (version >= 4) return;
+
+    // Version 3
+    f_update(toolStripInsertUiList, CtConst::TOOL_STRIP_INSERT_DEFAULT, {str::replace(std::string{CtConst::TOOL_STRIP_INSERT_DEFAULT}, "insert_emoji,", "")});
+    if (version >= 3) return;
+
+    // Version 2
+    f_update(popupTableCellUiList, CtConst::POPUP_TABLE_CELL_DEFAULT, {str::replace(cell9, "paste_plain,", "")});
+    if (version >= 2) return;
+
+    // Version 1
+    f_update(toolStripInsertUiList, CtConst::TOOL_STRIP_INSERT_DEFAULT, {str::replace(std::string{CtConst::TOOL_STRIP_INSERT_DEFAULT},
+        "toggle_drawing_mode,", "separator,new_drawing_canvas,toggle_drawing_mode,")});
+    const std::string popup = str::replace(std::string{CtConst::POPUP_NODE_DEFAULT}, "tree_node_del",
+        "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc,},separator,tree_node_del");
+    const std::string popupToday = str::replace(popup, "tree_paste_node_subnodes,", today);
+    f_update(popupNodeUiList, CtConst::POPUP_NODE_DEFAULT, {popup, popupToday});
+    const std::string popupText{"separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,paste_plain"};
+    f_update(popupTextUiList, CtConst::POPUP_TEXT_DEFAULT, {popupText, popupText + ",separator,fmt_highlight_code"});
+    f_update(popupLinkUiList, CtConst::POPUP_LINK_DEFAULT, {"separator,apply_tag_link,separator,link_cut,link_copy,link_dismiss,link_delete"});
+    f_update(popupLatexUiList, CtConst::POPUP_LATEX_DEFAULT, {std::string{CtConst::POPUP_LATEX_DEFAULT} + ",tex_save"});
+    if (version >= 1) return;
+
     const std::string goBackForward{"go_node_prev,go_node_next,separator,"};
-    const std::string home = str::replace(std::string{CtConst::TOOL_STRIP_HOME_DEFAULT}, "copy_rich,", "copy_rich,paste_plain,");
+    const std::string home = str::replace(home6, "copy_rich,", "copy_rich,paste_plain,");
     f_update(toolStripHomeUiList, CtConst::TOOL_STRIP_HOME_DEFAULT, {home, goBackForward + home});
     const std::string expandCollapse{"nodes_all_expand,nodes_all_collapse"};
     const std::string nodes{"tree_add_node,tree_add_subnode,tree_dup_node,separator,tree_node_prop,tree_node_protect,tree_browse_tags,"
@@ -387,13 +474,9 @@ void CtConfig::_update_old_ui_lists()
     const std::string view = "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator," + expandCollapse + ",separator,";
     f_update(toolStripViewUiList, CtConst::TOOL_STRIP_VIEW_DEFAULT, {view + "toggle_fullscreen", view + "zoom_in,zoom_out,separator,toggle_fullscreen",
                                                                      view + "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"});
-    f_update(menubarSearchUiList, CtConst::MENUBAR_SEARCH_DEFAULT, {std::string{"select_node,"} + CtConst::MENUBAR_SEARCH_DEFAULT});
-    const std::string today{"tree_paste_node_subnodes,tree_node_date_root,tree_node_date_sel,"};
-    std::string popup = str::replace(std::string{CtConst::POPUP_NODE_DEFAULT}, "{TreeSortSubMenu,", expandCollapse +
-        ",separator,{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},{TreeSortSubMenu,");
-    popup = str::replace(popup, "tree_paste_node_subnodes,", today);
-    f_update(popupNodeUiList, CtConst::POPUP_NODE_DEFAULT, {"go_node_next,go_node_prev,separator," + popup});
-    f_update(menubarTreeUiList, CtConst::MENUBAR_TREE_DEFAULT, {str::replace(std::string{CtConst::MENUBAR_TREE_DEFAULT}, "tree_paste_node_subnodes,", today)});
+    f_update(menubarSearchUiList, CtConst::MENUBAR_SEARCH_DEFAULT, {"select_node," + search9});
+    f_update(popupNodeUiList, CtConst::POPUP_NODE_DEFAULT, {"go_node_next,go_node_prev,separator," + str::replace(popupToday, "{TreeSortSubMenu,", expandCollapse +
+        ",separator,{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},{TreeSortSubMenu,")});
 }
 
 // For a file written before the tool strip. The menu bar is hidden, this once. The colours change

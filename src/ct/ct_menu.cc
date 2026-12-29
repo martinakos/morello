@@ -313,11 +313,18 @@ void CtMenu::fill_file_menu(QMenu* pMenu)
     });
     pMenu->addSeparator();
     _for_each_top_menu([&](const std::string& menuId, const CtMenuAction& title, const std::string& uiList){
-        if ("FileMenu" == menuId) return;
-        QMenu* pSubMenu = _new_submenu(pMenu, title);
+        if ("ToolsMenu" != menuId and "HelpMenu" != menuId) return;
+        QMenu* const pSubMenu = _new_submenu(pMenu, title);
         _fill_menu(pSubMenu, uiList);
         pMenu->addMenu(pSubMenu);
     });
+}
+
+void CtMenu::fill_help_menu(QMenu* pMenu)
+{
+    pMenu->clear();
+    qDeleteAll(pMenu->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
+    _fill_menu(pMenu, or_default(_pCtConfig->menubarHelpUiList, CtConfig::defaults().menubarHelpUiList));
 }
 
 void CtMenu::fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType)

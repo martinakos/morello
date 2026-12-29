@@ -89,8 +89,10 @@ CtTreeIter CtActions::_node_add(const bool add_as_child)
     const auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
     CtNodeData nodeData{};
     nodeData.lineWrap = _pCtConfig->newNodeLineWrap;
-    if (not CtDialogs::node_prop_dialog(add_as_child ? _("New Child Node Properties") : _("New Node Properties"),
-                                        _pCtMainWin, nodeData, _pCtMainWin->get_tree_store().get_used_tags()))
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    const int depth = currIter ? currIter.get_depth() + (add_as_child ? 1 : 0) : 0;
+    if (not CtDialogs::node_prop_dialog(add_as_child ? _("New Child Node Properties") : _("New Node Properties"), add_as_child ? _("Add Subnode") : _("Add Node"),
+                                        _pCtMainWin, nodeData, depth, _pCtMainWin->get_tree_store().get_used_tags()))
     {
         return {};
     }
@@ -216,7 +218,7 @@ void CtActions::node_edit()
     const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
     CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
     CtNodeData nodeData = treeStore.get_node_data(treeIter, false/*loadTextBuffer*/);
-    if (not CtDialogs::node_prop_dialog(_("Node Properties"), _pCtMainWin, nodeData, treeStore.get_used_tags())) return;
+    if (not CtDialogs::node_prop_dialog(_("Node Properties"), _("Save"), _pCtMainWin, nodeData, treeIter.get_depth(), treeStore.get_used_tags())) return;
     CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
     bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), treeIter.get_node_id(),
                                                                        nodePropsFromIter(treeIter), static_cast<const CtNodeProps&>(nodeData)));

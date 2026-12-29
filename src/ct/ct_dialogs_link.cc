@@ -22,31 +22,36 @@
 
 #include "ct_buffer_converter.h"
 #include "ct_config.h"
+#include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
+#include "ct_headings.h"
 #include "ct_icons.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
 #include "ct_storage_control.h"
 #include "ct_tree_view.h"
-#include <QButtonGroup>
+#include <QComboBox>
 #include <QDialog>
-#include <QGroupBox>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QRadioButton>
+#include <QTimer>
 #include <QVBoxLayout>
+#include <algorithm>
+#include <functional>
 
 namespace {
 
-// The names of the anchors of a page, also inside the cells of the tables
+// The headings of a page and the names of its anchors, also the ones inside the cells of the tables
 std::vector<CtString> anchor_names(const CtTreeIter& treeIter)
 {
     std::vector<CtString> names;
     const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
     if (not pBuffer) return names;
+    for (const CtHeading& heading : CtHeadings::of_page(pBuffer)) names.push_back(heading.anchor_name());
     const auto f_object = [&names](const CtWidgetDesc& desc) {
-        if (CtAnchWidgType::ImageAnchor == desc.type) names.push_back(desc.getAnchorName());
+        if (CtAnchWidgType::ImageAnchor == desc.type and 0 == CtStrUtil::is_header_anchor_name(desc.getAnchorName())) names.push_back(desc.getAnchorName());
     };
     const CtNodeContent content = buildContentFromBuffer(pBuffer);
     for (const CtContentElement& element : content.getElements()) {
@@ -61,50 +66,85 @@ std::vector<CtString> anchor_names(const CtTreeIter& treeIter)
     return names;
 }
 
+// Enter in the field goes to the node that was found, and does not close the window
+class FindNodeField : public QLineEdit
+{
+public:
+    std::function<void()> fDone;
+protected:
+    void keyPressEvent(QKeyEvent* pEvent) override {
+        if (Qt::Key_Return == pEvent->key() or Qt::Key_Enter == pEvent->key()) fDone();
+        else QLineEdit::keyPressEvent(pEvent);
+    }
+};
+
+// The places of a node where a link can go. They are looked for when the list is going to be used
+class PlaceCombo : public QComboBox
+{
+public:
+    std::function<void()> fFill;
+    void showPopup() override {
+        if (fFill) fFill();
+        QComboBox::showPopup();
+    }
+protected:
+    void focusInEvent(QFocusEvent* pEvent) override {
+        if (fFill and Qt::PopupFocusReason != pEvent->reason()) fFill(); // for the arrow keys
+        QComboBox::focusInEvent(pEvent);
+    }
+};
+
 } // namespace
 
-bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, CtLinkEntry& link_entry)
+bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLinkEntry& link_entry)
 {
     CtConfig* pCtConfig = ctMainWin.get_ct_config();
     CtTreeStore& treeStore = ctMainWin.get_tree_store();
     if (CtLinkType::None == link_entry.type) link_entry.type = CtLinkType::Webs;
 
     QDialog dialog{&ctMainWin};
-    dialog.setWindowTitle(title);
-    dialog.resize(700, 500);
+    dialog.setObjectName("link");
+    dialog.setWindowTitle(_("Link"));
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pGroup = new QButtonGroup{&dialog};
-    const auto f_add_type = [&](const CtLinkType type, const char* icon, const CtString& label, const std::initializer_list<QWidget*> fields) {
-        auto pImage = new QLabel;
-        pImage->setPixmap(CtIcons::pixmap(icon, 16, dialog.devicePixelRatioF()));
-        auto pRadio = new QRadioButton{label};
-        pRadio->setChecked(type == link_entry.type);
-        pGroup->addButton(pRadio, static_cast<int>(type));
-        auto pRow = new QHBoxLayout;
-        pRow->addWidget(pImage);
-        pRow->addWidget(pRadio);
-        for (QWidget* pField : fields) pRow->addWidget(pField, qobject_cast<QLineEdit*>(pField) ? 1 : 0);
-        if (0u == fields.size()) pRow->addStretch();
-        pLayout->addLayout(pRow);
-    };
-    const auto f_browse_button = [&](const char* icon) {
-        auto pButton = new QPushButton{CtIcons::icon(icon), QString{}};
-        pButton->setAutoDefault(false);
-        return pButton;
-    };
-    auto pEntryWebs = new QLineEdit{link_entry.webs};
-    auto pEntryFile = new QLineEdit{link_entry.file};
-    auto pBrowseFile = f_browse_button("ct_find");
-    auto pEntryFold = new QLineEdit{link_entry.fold};
-    auto pBrowseFold = f_browse_button("ct_find");
-    f_add_type(CtLinkType::Webs, "ct_link_website", _("To WebSite"), {pEntryWebs});
-    f_add_type(CtLinkType::File, "ct_file", _("To File"), {pEntryFile, pBrowseFile});
-    f_add_type(CtLinkType::Fold, "ct_directory", _("To Folder"), {pEntryFold, pBrowseFold});
-    f_add_type(CtLinkType::Node, CtConst::APP_BIN_NAME, _("To Node"), {});
+    pLayout->setContentsMargins(16, 14, 16, 14);
+    pLayout->setSpacing(12);
+    const std::vector<CtLinkType> types{CtLinkType::Webs, CtLinkType::File, CtLinkType::Fold, CtLinkType::Node};
+    auto pType = new CtChoiceBar{{_("Website"), _("File"), _("Folder"), _("Node")},
+                                 static_cast<int>(std::find(types.begin(), types.end(), link_entry.type) - types.begin())};
+    pType->setObjectName("link_type");
+    pLayout->addWidget(pType);
 
+    // ---- a website, a file, a folder
+    struct Target { QWidget* pRow; QLineEdit* pEntry; QPushButton* pBrowse; };
+    const auto f_target = [&](const char* id, const CtString& text, const CtString& hint, const bool canBrowse) {
+        Target target{new QWidget, new QLineEdit{text}, nullptr};
+        target.pEntry->setObjectName(id);
+        target.pEntry->setPlaceholderText(hint);
+        auto pRow = new QHBoxLayout{target.pRow};
+        pRow->setContentsMargins(0, 0, 0, 0);
+        pRow->addWidget(target.pEntry, 1);
+        if (canBrowse) {
+            target.pBrowse = new QPushButton{CtIcons::icon("ct_open"), QString{}};
+            target.pBrowse->setAutoDefault(false);
+            pRow->addWidget(target.pBrowse);
+        }
+        pLayout->addWidget(target.pRow);
+        return target;
+    };
+    const Target webs = f_target("link_website", link_entry.webs, "https://", false);
+    const Target file = f_target("link_file", link_entry.file, "", true);
+    const Target fold = f_target("link_folder", link_entry.fold, "", true);
+
+    // ---- a node
     auto pNodePart = new QWidget;
-    auto pNodeLayout = new QHBoxLayout{pNodePart};
+    auto pNodeLayout = new QVBoxLayout{pNodePart};
     pNodeLayout->setContentsMargins(0, 0, 0, 0);
+    pNodeLayout->setSpacing(8);
+    auto pFind = new FindNodeField;
+    pFind->setObjectName("link_find_node");
+    pFind->setPlaceholderText(_("Find a node"));
+    pFind->setClearButtonEnabled(true);
+    pNodeLayout->addWidget(pFind);
     auto pTree = new CtTreeView{pCtConfig};
     pTree->set_theme_colours();
     pTree->set_tree_store(&treeStore);
@@ -115,101 +155,93 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, 
     if (not selectedIter) selectedIter = ctMainWin.curr_tree_iter();
     if (not selectedIter) selectedIter = treeStore.get_iter_first();
     if (selectedIter) pTree->set_cursor_safe(selectedIter);
-    auto pAnchorBox = group_box(_("Anchor Name (optional)"));
-    auto pAnchorLayout = new QHBoxLayout{pAnchorBox};
-    auto pEntryAnchor = new QLineEdit{link_entry.anch};
-    auto pBrowseAnchor = f_browse_button("ct_anchor");
-    auto pSearchAnchor = f_browse_button("ct_find");
-    pSearchAnchor->setToolTip(_("Find"));
-    pSearchAnchor->setEnabled(not link_entry.anch.empty());
-    pAnchorLayout->setContentsMargins(0, 0, 0, 0);
-    pAnchorLayout->addWidget(pEntryAnchor);
-    pAnchorLayout->addWidget(pBrowseAnchor);
-    pAnchorLayout->addWidget(pSearchAnchor);
     pNodeLayout->addWidget(pTree, 1);
-    pAnchorBox->setFixedWidth(240);
-    pNodeLayout->addWidget(pAnchorBox, 0, Qt::AlignVCenter);
+    auto pPlace = new PlaceCombo;
+    pPlace->setObjectName("link_place");
+    pPlace->setMaxVisibleItems(20);
+    pPlace->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    auto pPlaceLabel = new QLabel{_("Place in the Node")};
+    pPlaceLabel->setBuddy(pPlace);
+    pNodeLayout->addWidget(pPlaceLabel);
+    pNodeLayout->addWidget(pPlace);
     pLayout->addWidget(pNodePart, 1);
+    pLayout->addStretch();
 
-    const auto f_type_changed = [&](const CtLinkType type) {
-        link_entry.type = type;
-        pEntryWebs->setEnabled(CtLinkType::Webs == type);
-        pEntryFile->setEnabled(CtLinkType::File == type);
-        pBrowseFile->setEnabled(CtLinkType::File == type);
-        pEntryFold->setEnabled(CtLinkType::Fold == type);
-        pBrowseFold->setEnabled(CtLinkType::Fold == type);
-        pNodePart->setEnabled(CtLinkType::Node == type);
-        if (CtLinkType::Node == type) pTree->setFocus();
-        else {
-            QLineEdit* const pEntry = CtLinkType::Webs == type ? pEntryWebs : CtLinkType::File == type ? pEntryFile : pEntryFold;
-            pEntry->setFocus();
-            pEntry->selectAll();
+    const auto f_add_place = [pPlace](const CtString& name) {
+        const size_t space = name.find(" ");
+        // of h2-1 Fruit, only the level and the text
+        if (CtString::npos != space and 0 != CtStrUtil::is_header_anchor_name(name.substr(0, space))) {
+            pPlace->addItem(CtIcons::icon("ct_fmt-txt-" + name.raw().substr(0, 2)), name.substr(space + 1), QString{name});
         }
+        else pPlace->addItem(CtIcons::icon("ct_anchor"), name, QString{name});
     };
-    QObject::connect(pGroup, &QButtonGroup::idToggled, &dialog, [&](const int id, const bool on) { if (on) f_type_changed(static_cast<CtLinkType>(id)); });
-    f_type_changed(link_entry.type);
+    const auto f_only_start = [pPlace]() {
+        pPlace->clear();
+        pPlace->addItem(_("Start of the Node"), QString{});
+    };
+    f_only_start();
+    if (not link_entry.anch.empty()) {
+        f_add_place(link_entry.anch);
+        pPlace->setCurrentIndex(1);
+    }
+    pPlace->fFill = [&]() {
+        const CtString chosen = pPlace->currentData().toString();
+        f_only_start();
+        const CtTreeIter treeIter = pTree->get_selected();
+        if (treeIter) for (const CtString& name : anchor_names(treeIter)) f_add_place(name);
+        if (chosen.empty()) return;
+        // one that is not in the node any more stays until another one is chosen
+        if (pPlace->findData(QString{chosen}) < 0) f_add_place(chosen);
+        pPlace->setCurrentIndex(pPlace->findData(QString{chosen}));
+    };
+    pTree->signal_cursor_changed().connect(f_only_start);
+    pFind->fDone = [pTree]() { pTree->setFocus(); };
+    QObject::connect(pFind, &QLineEdit::textChanged, &dialog, [&](const QString& text) {
+        pTree->set_filter(text);
+        if (const CtTreeIter found = pTree->get_marked_match()) pTree->set_cursor_safe(found);
+    });
+
+    const auto f_show_type = [&]() {
+        link_entry.type = types[static_cast<size_t>(pType->get_chosen())];
+        const bool isNode = CtLinkType::Node == link_entry.type;
+        for (const auto& [type, target] : {std::pair{CtLinkType::Webs, webs}, std::pair{CtLinkType::File, file}, std::pair{CtLinkType::Fold, fold}}) {
+            target.pRow->setVisible(type == link_entry.type);
+            if (type != link_entry.type) continue;
+            target.pEntry->setFocus();
+            target.pEntry->selectAll();
+        }
+        pNodePart->setVisible(isNode);
+        if (isNode) pTree->setFocus();
+        pLayout->activate();
+        dialog.resize(std::max(520, dialog.width()), isNode ? 520 : dialog.minimumSizeHint().height());
+    };
+    pType->signal_chosen().connect([&](const int) { f_show_type(); });
 
     const auto f_path_to_link = [&](std::string path) {
         if (pCtConfig->linksRelative) path = fs::relative(path, ctMainWin.get_ct_storage()->get_file_dir()).string();
         return QString::fromStdString(path);
     };
-    QObject::connect(pBrowseFile, &QPushButton::clicked, &dialog, [&]() {
+    QObject::connect(file.pBrowse, &QPushButton::clicked, &dialog, [&]() {
         CtFileSelectArgs args{};
         args.curr_folder = pCtConfig->pickDirFile;
         const std::string path = file_select_dialog(&dialog, args);
         if (path.empty()) return;
         pCtConfig->pickDirFile = fs::path_get_dirname(path);
-        pEntryFile->setText(f_path_to_link(path));
+        file.pEntry->setText(f_path_to_link(path));
     });
-    QObject::connect(pBrowseFold, &QPushButton::clicked, &dialog, [&]() {
+    QObject::connect(fold.pBrowse, &QPushButton::clicked, &dialog, [&]() {
         const std::string path = folder_select_dialog(&dialog, pCtConfig->pickDirFile);
         if (path.empty()) return;
         pCtConfig->pickDirFile = path;
-        pEntryFold->setText(f_path_to_link(path));
+        fold.pEntry->setText(f_path_to_link(path));
     });
-    QObject::connect(pBrowseAnchor, &QPushButton::clicked, &dialog, [&]() {
-        const CtTreeIter treeIter = pTree->get_selected();
-        if (not treeIter) {
-            warning_dialog(_("No Node is Selected"), dialog);
-            return;
-        }
-        const std::vector<CtString> names = anchor_names(treeIter);
-        if (names.empty()) {
-            info_dialog(_("There are No Anchors in the Selected Node."), dialog);
-            return;
-        }
-        std::vector<CtChooseItem> items;
-        for (const CtString& name : names) items.push_back(CtChooseItem{"ct_anchor", name});
-        if (const auto chosen = choose_item_dialog(dialog, _("Choose Existing Anchor"), items)) pEntryAnchor->setText(names.at(*chosen));
-    });
-    QObject::connect(pEntryAnchor, &QLineEdit::textChanged, &dialog, [&](const QString& text) { pSearchAnchor->setEnabled(not text.isEmpty()); });
-    int64_t lastFoundId{0};
-    QObject::connect(pSearchAnchor, &QPushButton::clicked, &dialog, [&]() {
-        // The next page that has the anchor, starting again from the first one
-        const CtString name = pEntryAnchor->text();
-        for (const bool fromStart : {false, true}) {
-            if (fromStart and 0 == lastFoundId) break;
-            bool started = fromStart or 0 == lastFoundId;
-            const bool found = treeStore.foreach([&](CtTreeIter& treeIter) {
-                if (not started) {
-                    started = treeIter.get_node_id() == lastFoundId;
-                    return false;
-                }
-                if (not vec::exists(anchor_names(treeIter), name)) return false;
-                pTree->set_cursor_safe(treeIter);
-                lastFoundId = treeIter.get_node_id();
-                return true;
-            });
-            if (found) return;
-        }
-        info_dialog(str::format(_("The pattern '%s' was not found"), name), dialog);
-    });
+    QTimer::singleShot(0, &dialog, f_show_type); // the row of buttons is there
 
-    if (not run_ok_cancel(dialog, pLayout)) return false;
-    link_entry.webs = pEntryWebs->text().trimmed();
-    link_entry.file = pEntryFile->text().trimmed();
-    link_entry.fold = pEntryFold->text().trimmed();
-    link_entry.anch = pEntryAnchor->text().trimmed();
+    if (not run_ok_cancel(dialog, pLayout, isNew ? CtString{_("Insert Link")} : CtString{})) return false;
+    link_entry.webs = webs.pEntry->text().trimmed();
+    link_entry.file = file.pEntry->text().trimmed();
+    link_entry.fold = fold.pEntry->text().trimmed();
+    link_entry.anch = CtString{pPlace->currentData().toString()};
     if (const CtTreeIter treeIter = pTree->get_selected()) link_entry.node_id = treeIter.get_node_id();
     return true;
 }

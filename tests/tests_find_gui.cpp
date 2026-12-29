@@ -22,15 +22,19 @@
 
 #include "ct_actions.h"
 #include "ct_command_bridge.h"
+#include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
 #include "ct_node_commands.h"
 #include "tests_gui_common.h"
-#include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
-#include <QDialogButtonBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QTimer>
+#include <QTreeView>
 
 // Four nodes: "one", with "two" and "three" below it, and "four"
 class FindGuiTest : public GuiTest
@@ -47,7 +51,6 @@ protected:
         ids[3] = add_node("four cats", "the last cat", 0);
         select(ids[0]);
         options() = {};
-        options().iterative_dialog = false;
         pActions->find_state().type = CtFindState::Type::MultipleNodes;
     }
     void TearDown() override {
@@ -80,58 +83,62 @@ protected:
         return ct_format("{} {}-{}", pWin->curr_tree_iter().get_node_name(), start.get_offset(), end.get_offset());
     }
     std::string text(const int64_t id) { return node(id).get_node_text_buffer()->get_text().raw(); }
+    // ---- The window
+    template<class Widget> Widget* part(const char* name) { return pActions->find_state().pDialog->findChild<Widget*>(name); }
+    QTreeView* list() { return part<QTreeView>("matches"); }
+    size_t num_matches() { return pActions->find_state().matches.size(); }
+    std::string count() { return part<QLabel>("count")->text().toStdString(); }
+    // Of a node of the list, or of one of its matches
+    QModelIndex row(const int inNode, const int inMatch = -1) {
+        const QModelIndex index = list()->model()->index(inNode, 0);
+        return inMatch < 0 ? index : list()->model()->index(inMatch, 0, index);
+    }
+    void tick(const QModelIndex& index, const bool on) { EXPECT_TRUE(list()->model()->setData(index, on ? Qt::Checked : Qt::Unchecked, Qt::CheckStateRole)); }
+    void write(const char* field, const char* text) {
+        part<QComboBox>(field)->lineEdit()->selectAll();
+        QTest::keyClicks(part<QComboBox>(field), text); // the field itself never has the focus
+    }
+    void press_enter(const char* field) { QTest::keyClick(part<QComboBox>(field), Qt::Key_Return); }
+    // With the options of the window
+    void search_and_replace(const char* text, const char* with) {
+        pActions->replace_in_multiple_nodes();
+        write("search_for", text);
+        press_enter("search_for");
+        write("replace_with", with);
+        part<QPushButton>("replace_button")->click();
+        QApplication::processEvents();
+    }
+    // Answers the next message, and keeps what it says
+    void answer(const QMessageBox::StandardButton button) {
+        message.clear();
+        CtDialogs::set_no_gui(false);
+        QTimer::singleShot(0, pWin, [this, button]() {
+            CtDialogs::set_no_gui(true);
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            message = pBox->text().toStdString();
+            pBox->button(button)->click();
+        });
+    }
 
+    std::string message;
     CtMainWin* pWin{nullptr};
     CtActions* pActions{nullptr};
     int64_t ids[4];
 };
 
-TEST_F(FindGuiTest, NextAndPrevious)
-{
-    options().str_find = "cat";
-    options().all_firstsel_firstall = 1;
-    pActions->find_start();
-    EXPECT_EQ("one 0-3", where());
-    pActions->find_step(false);
-    EXPECT_EQ("one 12-15", where());
-    pActions->find_step(false);
-    EXPECT_EQ("three 2-5", where());
-    pActions->find_step(false);
-    EXPECT_EQ("four cats 9-12", where());
-    pActions->find_step(false); // the name
-    EXPECT_EQ(CtFindMatch::Kind::NameAndTags, pActions->find_state().last->kind);
-    pActions->find_step(false); // nothing more
-    EXPECT_EQ("four cats 9-12", where());
-    pActions->find_step(true);
-    EXPECT_EQ(CtFindMatch::Kind::Text, pActions->find_state().last->kind);
-    pActions->find_step(true);
-    EXPECT_EQ("three 2-5", where());
-    pActions->find_step(true);
-    EXPECT_EQ("one 12-15", where());
-
-    // From where the user puts the cursor
-    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(5));
-    pActions->find_step(false);
-    EXPECT_EQ("one 12-15", where());
-    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->get_iter_at_offset(5));
-    pActions->find_step(true);
-    EXPECT_EQ("one 0-3", where());
-}
-
 TEST_F(FindGuiTest, OnlyThisNode)
 {
-    pActions->find_state().type = CtFindState::Type::SingleNode;
-    options().str_find = "cat";
-    options().all_firstsel_firstall = 2;
-    options().direction_fw = false;
-    pActions->find_start();
-    EXPECT_EQ("one 12-15", where());
-    pActions->find_step(false); // in the direction of the search, that is backwards
-    EXPECT_EQ("one 0-3", where());
-    pActions->find_step(false);
-    EXPECT_EQ("one 0-3", where());
-    pActions->find_step(true);
-    EXPECT_EQ("one 12-15", where());
+    pActions->find_in_selected_node();
+    EXPECT_EQ(2, part<CtChoiceBar>("scope")->get_chosen());
+    write("search_for", "cat");
+    press_enter("search_for");
+    EXPECT_EQ(2u, num_matches());
+    // and the other ones, with a click
+    part<CtChoiceBar>("scope")->get_button(1)->click();
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 3u == num_matches(); }, 2000));
+    part<CtChoiceBar>("scope")->get_button(0)->click();
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 5u == num_matches(); }, 2000));
 }
 
 TEST_F(FindGuiTest, OnlySomeNodes)
@@ -139,24 +146,25 @@ TEST_F(FindGuiTest, OnlySomeNodes)
     options().str_find = "cat";
     options().only_sel_n_subnodes = true;
     pActions->find_start();
-    ASSERT_TRUE(pActions->find_state().pMatchesDialog);
-    EXPECT_EQ(3u, pActions->find_state().matches.size());
+    ASSERT_TRUE(pActions->find_state().pDialog);
+    EXPECT_EQ(3u, num_matches());
 
     // One node is left out
     CtTreeIter iter = node(ids[2]);
     iter.set_node_is_excluded_from_search(true);
     pActions->find_start();
-    EXPECT_EQ(2u, pActions->find_state().matches.size());
+    EXPECT_EQ(2u, num_matches());
     EXPECT_TRUE(pActions->find_state().skippedExcluded);
     options().override_exclusions = true;
     pActions->find_start();
-    EXPECT_EQ(3u, pActions->find_state().matches.size());
+    EXPECT_EQ(3u, num_matches());
     EXPECT_FALSE(pActions->find_state().skippedExcluded);
 
     // By time
     options().ts_mod_before = {node(ids[0]).get_node_modification_time() - 1000, true};
     pActions->find_start();
-    EXPECT_TRUE(pActions->find_state().matches.empty());
+    EXPECT_EQ(0u, num_matches());
+    EXPECT_NE(std::string::npos, count().find("'cat'")) << count();
 }
 
 TEST_F(FindGuiTest, ListOfMatches)
@@ -164,24 +172,32 @@ TEST_F(FindGuiTest, ListOfMatches)
     select(ids[1]);
     options().str_find = "cat";
     pActions->find_start();
-    QDialog* pDialog = pActions->find_state().pMatchesDialog;
-    ASSERT_TRUE(pDialog);
-    auto pView = pDialog->findChild<QAbstractItemView*>();
-    ASSERT_TRUE(pView);
-    ASSERT_EQ(5, pView->model()->rowCount());
-    EXPECT_EQ("three", pView->model()->index(2, 0).data().toString());
-    EXPECT_EQ("a cat and a dog", pView->model()->index(2, 2).data().toString());
-    EXPECT_EQ("one  /  three", pView->model()->index(2, 0).data(Qt::ToolTipRole).toString());
-    pView->setCurrentIndex(pView->model()->index(2, 0));
+    ASSERT_TRUE(list());
+    const QAbstractItemModel& model = *list()->model();
+    ASSERT_EQ(3, model.rowCount()); // the nodes
+    EXPECT_EQ("one", row(0).data().toString());
+    EXPECT_EQ(2, model.rowCount(row(0)));
+    EXPECT_EQ("one  /  three", row(1).data(Qt::ToolTipRole).toString());
+    EXPECT_EQ("a cat and a dog", row(1, 0).data().toString());
+    EXPECT_EQ("four cats", row(2, 0).data().toString()); // the name is first
+    EXPECT_EQ("the last cat", row(2, 1).data().toString());
+    EXPECT_TRUE(list()->isExpanded(row(2)));
+    EXPECT_FALSE(row(1, 0).data(Qt::CheckStateRole).isValid()); // only to replace
+    EXPECT_EQ("two 0-0", where()); // the page moves with a click in the list
+    list()->setCurrentIndex(row(1, 0));
     EXPECT_EQ("three 2-5", where());
-    // It opens again in the same line
-    pDialog->close();
-    QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
-    ASSERT_FALSE(pActions->find_state().pMatchesDialog);
+    list()->setCurrentIndex(row(2)); // a node by itself is not a match
+    EXPECT_EQ("three 2-5", where());
+    list()->grab(); // it is painted
+
+    // It opens again with the same matches
+    pActions->find_state().pDialog->close();
+    EXPECT_FALSE(pActions->find_state().pDialog->isVisible());
     select(ids[0]);
     pActions->find_allmatchesdialog_restore();
-    pView = pActions->find_state().pMatchesDialog->findChild<QAbstractItemView*>();
-    EXPECT_EQ(2, pView->currentIndex().row());
+    EXPECT_TRUE(pActions->find_state().pDialog->isVisible());
+    EXPECT_EQ(3, list()->model()->rowCount());
+    EXPECT_EQ("cat", part<QComboBox>("search_for")->currentText());
 }
 
 TEST_F(FindGuiTest, InTheCellsOfATable)
@@ -190,84 +206,137 @@ TEST_F(FindGuiTest, InTheCellsOfATable)
     CtTableRich* pTable = insert_rich_table(pWin, {{f_cell("no"), f_cell("a cat")}, {f_cell("cat"), f_cell("no")}}, 60, 4);
     ASSERT_TRUE(pTable);
     pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
-    options().str_find = "cat";
-    options().str_replace = "horse";
-    options().all_firstsel_firstall = 1;
-    pActions->find_start();
-    EXPECT_EQ("one 0-3", where());
-    pActions->find_step(false);
+    pActions->replace_in_selected_node();
+    write("search_for", "cat");
+    press_enter("search_for");
+    ASSERT_EQ(4, list()->model()->rowCount(row(0)));
+    list()->setCurrentIndex(row(0, 1));
     EXPECT_EQ("one 2-5", where());
     EXPECT_EQ(pTable->get_cell_view(0, 1), &pWin->active_text_view());
-    pActions->find_step(false);
+    list()->setCurrentIndex(row(0, 2));
     EXPECT_EQ(pTable->get_cell_view(1, 0), &pWin->active_text_view());
 
-    // The one that is shown is replaced, and then the next one
-    pActions->find_state().replace = true;
-    pActions->replace_step();
-    EXPECT_STREQ("horse", pTable->get_cell_buffer(1, 0)->get_text().c_str());
-    EXPECT_EQ("one 0-5", where());
-    pActions->replace_step();
-    EXPECT_EQ("one 13-18", where());
-    EXPECT_EQ(&pWin->get_text_view(), &pWin->active_text_view());
+    // One cell, and the text after the table
+    tick(row(0, 0), false);
+    tick(row(0, 1), false);
+    write("replace_with", "horse");
+    part<QPushButton>("replace_button")->click();
+    pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pWin->curr_buffer()->get_iter_at_offset(4)));
+    ASSERT_TRUE(pTable);
     EXPECT_STREQ("a cat", pTable->get_cell_buffer(0, 1)->get_text().c_str());
-    pActions->requested_step_back();
+    EXPECT_STREQ("horse", pTable->get_cell_buffer(1, 0)->get_text().c_str());
+    EXPECT_EQ(0u, text(ids[0]).find("cat "));
+    EXPECT_NE(std::string::npos, text(ids[0]).find("horse again"));
     pActions->requested_step_back();
     pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pWin->curr_buffer()->get_iter_at_offset(4)));
     ASSERT_TRUE(pTable);
     EXPECT_STREQ("cat", pTable->get_cell_buffer(1, 0)->get_text().c_str());
-    // From a cell to the text that is before the table
-    pTable->set_current_row_column(0, 1);
-    pTable->grab_focus();
-    pTable->curr_cell_text_view().get_buffer()->place_cursor(pTable->curr_cell_text_view().get_buffer()->begin());
-    QApplication::processEvents();
-    pActions->find_step(true);
-    EXPECT_EQ("one 0-3", where());
+    EXPECT_NE(std::string::npos, text(ids[0]).find("Cat again"));
 }
 
-TEST_F(FindGuiTest, ReplaceOneByOne)
+TEST_F(FindGuiTest, ReplaceTheOnesWithATick)
 {
-    pActions->find_state().replace = true;
-    options().str_find = "cat";
-    options().str_replace = "catcat";
-    options().all_firstsel_firstall = 1;
-    // The selected text is the first one to be replaced
-    pWin->curr_buffer()->select_range(pWin->curr_buffer()->get_iter_at_offset(0), pWin->curr_buffer()->get_iter_at_offset(3));
-    pActions->find_start();
+    pActions->find_in_multiple_nodes_act();
+    EXPECT_FALSE(part<QPushButton>("replace_button")->isVisible());
+    EXPECT_FALSE(part<QCheckBox>("select_all")->isVisible());
+    write("search_for", "cat");
+    press_enter("search_for");
+    ASSERT_EQ(5u, num_matches());
+    // The same list, now with ticks
+    part<CtToggleButton>("replace_mode")->click();
+    auto pReplace = part<QPushButton>("replace_button");
+    EXPECT_TRUE(pReplace->isVisible());
+    EXPECT_EQ("Replace 5 Matches", pReplace->text());
+    write("replace_with", "catcat");
+    EXPECT_EQ("Replace 5 Matches", pReplace->text());
+    list()->grab();
+    // None, and all of them again
+    auto pAll = part<QCheckBox>("select_all");
+    ASSERT_TRUE(pAll->isVisible());
+    EXPECT_EQ(Qt::Checked, pAll->checkState());
+    pAll->click();
+    EXPECT_EQ(Qt::Unchecked, pAll->checkState());
+    EXPECT_EQ(Qt::Unchecked, row(0).data(Qt::CheckStateRole).toInt());
+    EXPECT_EQ(Qt::Unchecked, row(2, 1).data(Qt::CheckStateRole).toInt());
+    EXPECT_FALSE(pReplace->isEnabled());
+    pAll->click();
+    EXPECT_EQ(Qt::Checked, row(0, 1).data(Qt::CheckStateRole).toInt());
+    EXPECT_EQ("Replace 5 Matches", pReplace->text());
+    // Without a whole node, and without one match of another one
+    tick(row(1), false);
+    EXPECT_EQ(Qt::Unchecked, row(1, 0).data(Qt::CheckStateRole).toInt());
+    tick(row(0, 1), false);
+    EXPECT_EQ(Qt::PartiallyChecked, row(0).data(Qt::CheckStateRole).toInt());
+    EXPECT_EQ("Replace 3 Matches", pReplace->text());
+    EXPECT_EQ(Qt::PartiallyChecked, pAll->checkState());
+    // Enter in the new text neither replaces nor puts the ticks back
+    press_enter("replace_with");
+    EXPECT_EQ("Replace 3 Matches", pReplace->text());
+    EXPECT_EQ("cat in one, Cat again", text(ids[0]));
+    pReplace->click();
     EXPECT_EQ("catcat in one, Cat again", text(ids[0]));
-    EXPECT_EQ("one 0-6", where());
-    pActions->replace_again();
-    EXPECT_EQ("catcat in one, catcat again", text(ids[0]));
-    pActions->replace_again();
-    EXPECT_EQ("a catcat and a dog", text(ids[2]));
-    // Skips one
-    options().str_find = "a";
-    options().str_replace = "";
-    pActions->find_step(false);
-    EXPECT_EQ("three 9-10", where());
-    pActions->find_step(false);
-    EXPECT_EQ("three 13-14", where());
-    pActions->replace_step();
-    EXPECT_EQ("a catcat and  dog", text(ids[2]));
-    pActions->requested_step_back();
-    pActions->requested_step_back();
     EXPECT_EQ("a cat and a dog", text(ids[2]));
+    EXPECT_EQ("the last catcat", text(ids[3]));
+    EXPECT_STREQ("four catcats", node(ids[3]).get_node_name().c_str());
+    // What there is now, and nothing of it is replaced by mistake
+    EXPECT_NE(std::string::npos, count().find("3")) << count();
+    EXPECT_FALSE(pReplace->isEnabled());
+    EXPECT_EQ("catcat", pWin->get_ct_config()->latestReplaces.front().raw());
+    // One undo
+    pActions->requested_step_back();
+    EXPECT_EQ("cat in one, Cat again", text(ids[0]));
+    EXPECT_EQ("the last cat", text(ids[3]));
+    EXPECT_STREQ("four cats", node(ids[3]).get_node_name().c_str());
+}
+
+TEST_F(FindGuiTest, ReplaceWithNothingAsksFirst)
+{
+    pActions->replace_in_multiple_nodes();
+    write("search_for", "cat ");
+    press_enter("search_for");
+    ASSERT_EQ(3u, num_matches());
+    answer(QMessageBox::No);
+    part<QPushButton>("replace_button")->click();
+    EXPECT_FALSE(message.empty());
+    EXPECT_EQ("a cat and a dog", text(ids[2]));
+    answer(QMessageBox::Yes);
+    part<QPushButton>("replace_button")->click();
+    EXPECT_EQ("a and a dog", text(ids[2]));
+}
+
+// The user went on writing after the search
+TEST_F(FindGuiTest, ReplaceInAPageThatChanged)
+{
+    pActions->replace_in_multiple_nodes();
+    write("search_for", "cat");
+    press_enter("search_for");
+    write("replace_with", "horse");
+    pWin->curr_buffer()->insert(pWin->curr_buffer()->begin(), "my ");
+    pWin->text_undo_point(pWin->get_text_view());
+    answer(QMessageBox::Ok);
+    part<QPushButton>("replace_button")->click();
+    EXPECT_FALSE(message.empty());
+    EXPECT_EQ("my cat in one, Cat again", text(ids[0]));
+    EXPECT_EQ("the last cat", text(ids[3]));
+    // The list is new, and now it can
+    EXPECT_EQ("Replace 5 Matches", part<QPushButton>("replace_button")->text());
+    part<QPushButton>("replace_button")->click();
+    EXPECT_EQ("my horse in one, horse again", text(ids[0]));
+    EXPECT_EQ("the last horse", text(ids[3]));
 }
 
 TEST_F(FindGuiTest, ReplaceAllIsOneStep)
 {
-    pActions->find_state().replace = true;
-    options().str_find = "cat";
-    options().str_replace = "horse";
     pWin->update_window_save_not_needed();
     pWin->text_undo_point(pWin->get_text_view());
-    pActions->find_start();
+    search_and_replace("cat", "horse");
     EXPECT_EQ("horse in one, horse again", text(ids[0]));
     EXPECT_EQ("a horse and a dog", text(ids[2]));
     EXPECT_EQ("the last horse", text(ids[3]));
     EXPECT_STREQ("four horses", node(ids[3]).get_node_name().c_str());
     EXPECT_TRUE(pWin->get_file_save_needed());
-    ASSERT_EQ(5u, pActions->find_state().matches.size());
-    EXPECT_EQ(14, pActions->find_state().matches[1].start);
+    EXPECT_EQ(0u, num_matches()); // no cat is left
+    EXPECT_NE(std::string::npos, count().find("5")) << count();
 
     pActions->requested_step_back();
     EXPECT_EQ("cat in one, Cat again", text(ids[0]));
@@ -288,15 +357,13 @@ TEST_F(FindGuiTest, ReplaceAllIsOneStep)
     EXPECT_EQ("horse in one, horse again", text(ids[0]));
 }
 
+
 TEST_F(FindGuiTest, ReplaceAllIsInTheFile)
 {
     const fs::path path = fs::path{std::string{QDir::tempPath().toUtf8()}} / "find_replace.ctbx";
     ASSERT_TRUE(pWin->file_save_as(path));
     select(ids[1]); // a window without user does not select a node by itself
-    pActions->find_state().replace = true;
-    options().str_find = "cat";
-    options().str_replace = "horse";
-    pActions->find_start();
+    search_and_replace("cat", "horse");
     ASSERT_TRUE(pWin->file_save(false));
     {
         CtMainWin* pOther = new_window();
@@ -315,54 +382,114 @@ TEST_F(FindGuiTest, ReplaceAllIsInTheFile)
     QFile::remove(QString{path.string().c_str()});
 }
 
+
 TEST_F(FindGuiTest, ReadOnlyNodesStay)
 {
     CtTreeIter iter = node(ids[2]);
     iter.set_node_read_only(true);
-    pActions->find_state().replace = true;
-    options().str_find = "cat";
-    options().str_replace = "horse";
-    pActions->find_start();
+    pActions->replace_in_multiple_nodes();
+    write("search_for", "cat");
+    press_enter("search_for");
+    EXPECT_FALSE(row(1, 0).data(Qt::CheckStateRole).isValid());
+    EXPECT_FALSE(list()->model()->setData(row(1), Qt::Checked, Qt::CheckStateRole));
+    EXPECT_EQ("Replace 4 Matches", part<QPushButton>("replace_button")->text());
+    write("replace_with", "horse");
+    part<QPushButton>("replace_button")->click();
     EXPECT_EQ("a cat and a dog", text(ids[2]));
     EXPECT_EQ("the last horse", text(ids[3]));
-    EXPECT_TRUE(pActions->find_state().skippedReadOnly);
-    EXPECT_EQ(4u, pActions->find_state().matches.size());
+    EXPECT_EQ(1u, num_matches());
 }
 
 TEST_F(FindGuiTest, SearchDialog)
 {
     pWin->curr_buffer()->select_range(pWin->curr_buffer()->get_iter_at_offset(12), pWin->curr_buffer()->get_iter_at_offset(15));
     pActions->find_in_multiple_nodes_act();
-    QDialog* pDialog = pActions->find_state().pSearchDialog;
+    QDialog* pDialog = pActions->find_state().pDialog;
     ASSERT_TRUE(pDialog);
-    auto pSearch = pDialog->findChild<QComboBox*>("search_for");
-    EXPECT_EQ("Cat", pSearch->currentText()); // the selected text
-    QPushButton* pOk = pDialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
-    pSearch->setEditText("");
-    EXPECT_FALSE(pOk->isEnabled());
-    pSearch->setEditText("^(a|the)");
-    pDialog->findChild<QCheckBox*>("reg_exp")->setChecked(true);
-    pOk->click();
-    QApplication::processEvents();
-    EXPECT_EQ(2u, pActions->find_state().matches.size());
+    EXPECT_EQ("Cat", part<QComboBox>("search_for")->currentText()); // the selected text
+    EXPECT_EQ(0u, num_matches()); // nothing until it is asked for
+    auto pSearch = part<QPushButton>("search_button");
+    part<QComboBox>("search_for")->setEditText("");
+    EXPECT_FALSE(pSearch->isEnabled());
+    write("search_for", "^(a|the)");
+    part<CtToggleButton>("reg_exp")->click();
+    EXPECT_FALSE(part<CtToggleButton>("whole_word")->isEnabled());
+    pSearch->click();
+    EXPECT_EQ(2u, num_matches());
     EXPECT_STREQ("^(a|the)", pWin->get_ct_config()->latestSearches.front().c_str());
 
-    // One node, and the window for the next ones
-    select(ids[0]);
-    options().iterative_dialog = true;
-    options().all_firstsel_firstall = 1;
-    options().reg_exp = false;
-    pActions->replace_in_selected_node();
-    pDialog = pActions->find_state().pSearchDialog;
-    pDialog->findChild<QComboBox*>("search_for")->setEditText("cat");
-    pDialog->findChild<QComboBox*>("replace_with")->setEditText("dog");
-    pDialog->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
-    QApplication::processEvents();
-    EXPECT_EQ("dog in one, Cat again", text(ids[0]));
-    QDialog* pIterated = pActions->find_state().pIteratedDialog;
-    ASSERT_TRUE(pIterated);
-    pIterated->findChild<QPushButton*>("replace")->click();
-    EXPECT_EQ("dog in one, dog again", text(ids[0]));
-    pIterated->findChild<QPushButton*>("undo")->click();
-    EXPECT_EQ("dog in one, Cat again", text(ids[0]));
+    // The match on the screen is selected in the page, and it is not a new text to search
+    list()->setCurrentIndex(row(0, 0));
+    EXPECT_EQ("three 0-1", where());
+    pActions->replace_in_multiple_nodes();
+    EXPECT_EQ("^(a|the)", part<QComboBox>("search_for")->currentText());
+    EXPECT_TRUE(part<CtToggleButton>("replace_mode")->isChecked());
+    EXPECT_EQ(2u, num_matches());
+    EXPECT_EQ("Replace 2 Matches", part<QPushButton>("replace_button")->text());
+
+    // Another text: the list is not of it until Enter
+    write("search_for", "dog");
+    EXPECT_FALSE(list()->isEnabled());
+    EXPECT_FALSE(part<QPushButton>("replace_button")->isEnabled());
+    press_enter("search_for");
+    EXPECT_TRUE(list()->isEnabled());
+    EXPECT_EQ(1u, num_matches());
+
+    // Closed and opened again: the matches are there for the same text, and not for another one
+    pDialog->close();
+    pActions->find_in_multiple_nodes_act();
+    EXPECT_TRUE(list()->isEnabled());
+    EXPECT_EQ(1, list()->model()->rowCount());
+    pDialog->close();
+    pActions->find_in_multiple_nodes_act("cat");
+    EXPECT_EQ(0, list()->model()->rowCount());
+    EXPECT_EQ("", count());
+}
+
+TEST_F(FindGuiTest, Filters)
+{
+    pActions->find_in_multiple_nodes_act();
+    auto pButton = part<CtToggleButton>("filters_button");
+    auto pFilters = part<QWidget>("filters");
+    EXPECT_FALSE(pFilters->isVisible());
+    pButton->click();
+    EXPECT_TRUE(pFilters->isVisible());
+    write("search_for", "cat");
+    press_enter("search_for");
+    EXPECT_EQ(5u, num_matches());
+    part<QCheckBox>("node_names")->click(); // it searches again by itself
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 4u == num_matches(); }, 2000));
+    EXPECT_EQ("Filters (1)", pButton->text());
+    part<QComboBox>("created")->setCurrentIndex(2); // before now
+    EXPECT_EQ("Filters (2)", pButton->text());
+    EXPECT_TRUE(options().ts_cre_before.on or QTest::qWaitFor([this]() { return options().ts_cre_before.on; }, 2000));
+    EXPECT_FALSE(options().ts_cre_after.on);
+
+    // The next time they are in sight
+    pActions->find_state().pDialog->close();
+    pActions->find_in_multiple_nodes_act();
+    EXPECT_TRUE(pFilters->isVisible());
+    EXPECT_FALSE(part<QCheckBox>("node_names")->isChecked());
+    // Nowhere to look in
+    for (const char* name : {"node_content", "canvases", "image_texts"}) part<QCheckBox>(name)->setChecked(false);
+    EXPECT_FALSE(part<QPushButton>("search_button")->isEnabled());
+}
+
+// The keys that open the window work inside of it too
+TEST_F(FindGuiTest, KeysInTheWindow)
+{
+    pActions->find_in_multiple_nodes_act();
+    QDialog* const pDialog = pActions->find_state().pDialog;
+    ASSERT_TRUE(QTest::qWaitFor([pDialog]() { return pDialog->isActiveWindow(); }, 2000));
+    auto pField = part<QComboBox>("search_for");
+    EXPECT_EQ(pField, QApplication::focusWidget());
+    write("search_for", "cat");
+    QTest::keyClick(pField, Qt::Key_H, Qt::ControlModifier | Qt::ShiftModifier);
+    EXPECT_TRUE(part<CtToggleButton>("replace_mode")->isChecked());
+    EXPECT_EQ("cat", pField->currentText());
+    QTest::keyClick(pField, Qt::Key_F, Qt::ControlModifier);
+    EXPECT_FALSE(part<CtToggleButton>("replace_mode")->isChecked());
+    EXPECT_EQ(2, part<CtChoiceBar>("scope")->get_chosen());
+    QTest::keyClick(pField, Qt::Key_Escape);
+    EXPECT_FALSE(pDialog->isVisible());
 }

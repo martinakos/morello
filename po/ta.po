@@ -54,6 +54,9 @@ msgstr "அட்டவணைக் கலத்தில் கிடைக்�
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' முனையின் உள்ளடக்கத்தைப் பெறுவதில் தோல்வி"
 
+msgid "No Headings Were Found."
+msgstr "தலைப்புகள் எதுவும் இல்லை."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "வடிவமைத்த அட்டவணையின் கலத்தில் பொருளடக்கத்தைச் செருக முடியாது."
@@ -160,9 +163,6 @@ msgstr "இந்த அமர்வில் இதற்கு முன் �
 
 msgid "Link Name"
 msgstr "இணைப்பு பெயர்"
-
-msgid "Insert/Edit Link"
-msgstr "இணைப்பைச் செருகு/திருத்து"
 
 msgid "Pick a Foreground Color"
 msgstr "முன்புற நிறத்தைத் தேர்ந்தெடுங்கள்"
@@ -311,12 +311,6 @@ msgstr "கடவுச்சொல் பாதுகாப்பை அகற�
 msgid "This document has no password protected areas."
 msgstr "இந்த ஆவணத்தில் கடவுச்சொல்லால் பாதுகாக்கப்பட்ட பகுதிகள் இல்லை."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "கருவிப்பட்டி ஐகான்களின் அளவு ஏற்கனவே அதிகபட்ச மதிப்பில் உள்ளது."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "கருவிப்பட்டி ஐகான்களின் அளவு ஏற்கனவே குறைந்தபட்ச மதிப்பில் உள்ளது."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "AI முகவர்கள் %s வரை நீக்கலாம்"
@@ -411,20 +405,11 @@ msgstr "அனுமதி"
 msgid "Pick a Color"
 msgstr "ஒரு நிறத்தைத் தேர்ந்தெடுங்கள்"
 
-msgid "Image Properties"
-msgstr "பட பண்புகள்"
-
 msgid "Rotate Left"
 msgstr "இடதுபுறம் சுழற்று"
 
 msgid "Rotate Right"
 msgstr "வலதுபுறம் சுழற்று"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"படத்தை செதுக்க, சரி என்பதைக் சொடுக்கு செய்வதற்கு முன், மவுச் மூலம் பகுதியைத் "
-"தேர்ந்தெடுக்கவும்"
 
 msgid "Flip Horizontally"
 msgstr "கிடைமட்டமாக புரட்டவும்"
@@ -432,11 +417,11 @@ msgstr "கிடைமட்டமாக புரட்டவும்"
 msgid "Flip Vertically"
 msgstr "செங்குத்தாக புரட்டவும்"
 
-msgid "Pixels"
-msgstr "படப்புள்ளிகள்"
-
 msgid "Percentage"
 msgstr "சதவீதம்"
+
+msgid "Original Size"
+msgstr "அசல் அளவு"
 
 msgid "Lock aspect ratio"
 msgstr "விகிதத்தை வைத்திரு"
@@ -449,6 +434,9 @@ msgstr "உயரம்"
 
 msgid "Show OCR Text"
 msgstr "OCR உரையைக் காட்டு"
+
+msgid "Information"
+msgstr "தகவல்"
 
 msgid "OCR"
 msgstr "OCR"
@@ -464,12 +452,6 @@ msgstr "உரை எதுவும் இல்லை"
 
 msgid "Not scanned"
 msgstr "வருடப்படவில்லை"
-
-msgid "Rescan OCR"
-msgstr "OCR ஐ மீண்டும் செய்"
-
-msgid "Latex Text"
-msgstr "லேடெக்ச் உரை"
 
 msgid "Tutorial"
 msgstr "பயிற்சி"
@@ -513,11 +495,11 @@ msgstr "பின்னணி"
 msgid "Color"
 msgstr "நிறம்"
 
+msgid "Default Color"
+msgstr "இயல்புநிலை நிறம்"
+
 msgid "Opacity"
 msgstr "ஒளிபுகாமை"
-
-msgid "Appearance"
-msgstr "தோற்றம்"
 
 msgid "Corner Radius"
 msgstr "மூலை ஆரம்"
@@ -528,29 +510,11 @@ msgstr "செயலில் இல்லாதபோதும் வரைத�
 msgid "Insert Table"
 msgstr "அட்டவணையைச் செருகவும்"
 
-msgid "Table Size"
-msgstr "அட்டவணை அளவு"
-
 msgid "Rows"
 msgstr "வரிசைகள்"
 
 msgid "Columns"
 msgstr "நெடுவரிசைகள்"
-
-msgid "Column Properties"
-msgstr "நெடுவரிசைப் பண்புகள்"
-
-msgid "Min Width"
-msgstr "குறைந்தபட்ச அகலம்"
-
-msgid "Min Height"
-msgstr "குறைந்தபட்ச உயரம்"
-
-msgid "Import from CSV File"
-msgstr "CSV கோப்பிலிருந்து இறக்குமதி செய்"
-
-msgid "Edit Table Properties"
-msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
 
 msgid "None"
 msgstr "எதுவுமில்லை"
@@ -576,6 +540,9 @@ msgstr "நெடுவரிசை அகலம்"
 msgid "Row Height"
 msgstr "வரிசை உயரம்"
 
+msgid "From CSV File..."
+msgstr "CSV கோப்பிலிருந்து..."
+
 msgid "Left"
 msgstr "இடது"
 
@@ -594,20 +561,8 @@ msgstr "நடு"
 msgid "Bottom"
 msgstr "கீழ்"
 
-msgid "Text Alignment"
-msgstr "உரை சீரமைப்பு"
-
-msgid "Horizontal:"
-msgstr "கிடைமட்டம்:"
-
-msgid "Vertical:"
-msgstr "செங்குத்து:"
-
 msgid "Wrap text"
 msgstr "உரையை மடக்கு"
-
-msgid "Text Reflow"
-msgstr "உரை மடக்கம்"
 
 msgid "Border"
 msgstr "கரை"
@@ -642,17 +597,11 @@ msgstr ""
 "அனைத்து விலக்குகளையும் நீக்க, இந்த மெனுவைப் பயன்படுத்தவும்:\n"
 "தேடல் -> தேடலில் இருந்து அனைத்து விலக்குகளையும் நீக்கு"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "படிக்க மட்டும் என்பதால் ஒரு முனையாவது மாற்றப்படவில்லை."
-
 msgid "Node Name"
 msgstr "முனை பெயர்"
 
 msgid "Line"
 msgstr "வரி"
-
-msgid "Line Content"
-msgstr "வரி உள்ளடக்கம்"
 
 msgid "Text in Images"
 msgstr "படங்களில் உள்ள உரை"
@@ -660,17 +609,11 @@ msgstr "படங்களில் உள்ள உரை"
 msgid "Canvas"
 msgstr "வரைதளம்"
 
+msgid "Read only: it stays as it is"
+msgstr "படிக்க மட்டும்: அப்படியே இருக்கும்"
+
 msgid "Replace in Multiple Nodes"
 msgstr "பல முனைகளில் மாற்றவும்"
-
-msgid "Replace in Current Node"
-msgstr "தற்போதைய முனையில் மாற்றவும்"
-
-msgid "Search in Multiple Nodes"
-msgstr "பல முனைகளில் தேடவும்"
-
-msgid "Search in Current Node"
-msgstr "தற்போதைய முனையில் தேடவும்"
 
 msgid "Search for"
 msgstr "தேட வேண்டிய சொல்"
@@ -699,44 +642,20 @@ msgstr "உச்சரிப்பு புறக்கணிப்பு"
 msgid "Override Exclusions"
 msgstr "விலக்குகளை மீறுக"
 
-msgid "More Words, Exact Match"
-msgstr "பல சொற்கள், முழு பொருத்தம்"
+msgid "Several Words"
+msgstr "பல சொற்கள்"
 
-msgid "More Words, Disregard Order"
-msgstr "பல சொற்கள், வரிசையை புறக்கணி"
+msgid "Exact Phrase"
+msgstr "சரியான சொற்றொடர்"
 
-msgid "More Words, Match Any"
-msgstr "பல சொற்கள், ஏதேனும் ஒன்றை பொருத்து"
+msgid "All Words"
+msgstr "அனைத்து சொற்கள்"
+
+msgid "Any Word"
+msgstr "ஏதேனும் ஒரு சொல்"
 
 msgid "Forward"
 msgstr "முன்னோக்கு"
-
-msgid "Backward"
-msgstr "பின்னோக்கு"
-
-msgid "All, List Matches"
-msgstr "அனைத்தும், பொருத்தங்களை பட்டியலிடு"
-
-msgid "First From Selection"
-msgstr "தேர்விலிருந்து முதலாவது"
-
-msgid "First in All Range"
-msgstr "முழு எல்லையிலும் முதலாவது"
-
-msgid "Time filter"
-msgstr "நேர வடிகட்டி"
-
-msgid "Node Created After"
-msgstr "பிறகு உருவாக்கப்பட்ட முனை"
-
-msgid "Node Created Before"
-msgstr "முன்பாக உருவாக்கப்பட்ட முனை"
-
-msgid "Node Modified After"
-msgstr "பிறகு மாற்றப்பட்ட முனை"
-
-msgid "Node Modified Before"
-msgstr "முன்பாக மாற்றப்பட்ட முனை"
 
 msgid "Node Content"
 msgstr "முனை உள்ளடக்கம்"
@@ -747,17 +666,14 @@ msgstr "முனை பெயர் மற்றும் குறிச்ச
 msgid "Drawing Canvases"
 msgstr "வரைதளங்கள்"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனை மற்றும் துணை முனைகள் மட்டும்"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "மறுநிகழ்வு தேடல்/மாற்று உரையாடலைக் காட்டு"
-
 msgid "Replace in Link Targets"
 msgstr "இணைப்பு இலக்குகளில் மாற்று"
 
-msgid "Replace options"
-msgstr "மாற்று விருப்பங்கள்"
+msgid "All Nodes"
+msgstr "அனைத்து கணுக்கள்"
+
+msgid "With Subnodes"
+msgstr "துணைக் கணுக்களுடன்"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -766,31 +682,39 @@ msgstr ""
 "மாற்று புலம் காலியாக உள்ளது: காணப்பட்ட அனைத்து நிகழ்வுகளும் நீக்கப்படும்.\n"
 "தொடர வேண்டுமா?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "மாற்றப்பட்டவை: %s. ஒரு செயல்தவிர் அனைத்தையும் மீட்டெடுக்கும்."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"தேடலுக்குப் பிறகு பக்கங்கள் மாறியுள்ளன, எதுவும் மாற்றப்படவில்லை.\n"
+"பட்டியல் புதியது: சரிபார்த்து, பொத்தானை மீண்டும் அழுத்தவும்."
+
+msgid "Replace 1 Match"
+msgstr "1 பொருத்தத்தை மாற்று"
+
+msgid "Replace %s Matches"
+msgstr "%s பொருத்தங்களை மாற்று"
+
 msgid "Matches"
 msgstr "பொருத்தங்கள்"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>'%s' வடிவத்தைக் காணவில்லை</b>"
 
 msgid "Close"
 msgstr "மூடு"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "மறை ('%s' மூலம் மீட்டெடு)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "சமீபத்திய தேடல்/மாற்றை மீண்டும் செய்"
-
-msgid "Find Previous"
-msgstr "முந்தையதைத் தேடு"
-
-msgid "Find Next"
-msgstr "அடுத்ததைத் தேடு"
+msgid "Look in"
+msgstr "இதில் தேடு"
 
 msgid "Replace"
 msgstr "மாற்று"
+
+msgid "Filters"
+msgstr "வடிகட்டிகள்"
+
+msgid "Select All"
+msgstr "அனைத்தையும் தேர்ந்தெடு"
 
 msgid "Undo"
 msgstr "செயல்தவிர்"
@@ -857,6 +781,9 @@ msgstr "தட்டிலிருந்து பயனர் நிறத்�
 msgid "Remove"
 msgstr "அகற்று"
 
+msgid "Add a tag"
+msgstr "குறிச்சொல்லைச் சேர்"
+
 msgid "Select"
 msgstr "தேர்ந்தெடு"
 
@@ -869,6 +796,18 @@ msgstr "உருவாக்கப்பட்டது"
 msgid "Modified"
 msgstr "மாற்றப்பட்டது"
 
+msgid "Any Time"
+msgstr "எந்த நேரமும்"
+
+msgid "After"
+msgstr "பிறகு"
+
+msgid "Before"
+msgstr "முன்பு"
+
+msgid "Between"
+msgstr "இடையே"
+
 msgid "Select File"
 msgstr "கோப்பைத் தேர்ந்தெடு"
 
@@ -878,33 +817,15 @@ msgstr "கோப்புறையைத் தேர்ந்தெடு"
 msgid "Save File as"
 msgstr "கோப்பை சேமி"
 
-msgid "To WebSite"
-msgstr "இணையத்தளத்திற்கு"
-
-msgid "To File"
-msgstr "கோப்புக்கு"
-
-msgid "To Folder"
-msgstr "கோப்புறைக்கு"
-
-msgid "To Node"
-msgstr "முனைக்கு"
-
-msgid "Anchor Name (optional)"
-msgstr "ஆங்கர் பெயர் (விரும்பினால்)"
-
 msgid "Find"
 msgstr "தேடு"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனையில் ஆங்கர்கள் இல்லை."
-
-msgid "Choose Existing Anchor"
-msgstr "ஏற்கனவே உள்ள நங்கூரத்தைத் தேர்ந்தெடுக்கவும்"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "'%s' பேட்டர்ன் கிடைக்கவில்லை"
+
+msgid "Ticked: %s of %s"
+msgstr "குறியிடப்பட்டவை: %s / %s"
 
 msgid "Command Palette"
 msgstr "கட்டளை தட்டு"
@@ -939,17 +860,14 @@ msgstr "அடிக்கோடு"
 msgid "Strikethrough"
 msgstr "குறுக்குக்கோடு"
 
-msgid "Use Selected Color"
-msgstr "தேர்ந்தெடுக்கப்பட்ட வண்ணத்தைப் பயன்படுத்தவும்"
-
 msgid "Use Selected Icon"
 msgstr "தேர்ந்தெடுக்கப்பட்ட ஐகானைப் பயன்படுத்தவும்"
 
 msgid "Select Node Icon"
 msgstr "முனை ஐகானைத் தேர்ந்தெடுக்கவும்"
 
-msgid "Tags for Searching"
-msgstr "தேடலுக்கான குறிச்சொற்கள்"
+msgid "Default Icon"
+msgstr "இயல்புநிலை சின்னம்"
 
 msgid "Choose Existing Tag"
 msgstr "ஏற்கனவே உள்ள குறிச்சொல்லைத் தேர்ந்தெடுக்கவும்"
@@ -990,6 +908,9 @@ msgstr "மொத்த அளவு"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "தேட Enter ஐ அழுத்தவும்"
 
 msgid "Images"
 msgstr "படங்கள்"
@@ -1419,6 +1340,9 @@ msgstr "அட்டவணை"
 msgid "File"
 msgstr "கோப்பு"
 
+msgid "Folder"
+msgstr "கோப்புறை"
+
 msgid "_New Instance..."
 msgstr "புதிய நிகழ்வு..."
 
@@ -1479,12 +1403,6 @@ msgstr "விருப்பத்தேர்வுகளை ஏற்று�
 msgid "Tree In_fo"
 msgstr "மரம் தகவல்"
 
-msgid "_Document Path to Clipboard"
-msgstr "ஆவணப் பாதையை _இடைநிலைப்பலகைக்கு நகலெடு"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "ஆவணப் பாதையை இடைநிலைப்பலகைக்கு நகலெடு"
-
 msgid "_Quit"
 msgstr "_விடு"
 
@@ -1542,23 +1460,17 @@ msgstr "நங்கூரத்தைச் செருகு..."
 msgid "Insert an Anchor"
 msgstr "ஒரு நங்கூரத்தைச் செருகவும்"
 
-msgid "New _Drawing Canvas"
-msgstr "புதிய வரைதளம்"
-
-msgid "Create a New Drawing Canvas"
-msgstr "புதிய வரைதளத்தை உருவாக்கு"
-
 msgid "Canvas _Editing Mode"
 msgstr "வரைதளத் திருத்தப் பயன்முறை"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "வரைதளத் திருத்தப் பயன்முறையை இயக்கு/நிறுத்து"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "பொருளடக்கம் மற்றும் தலைப்பு சுருக்கிகளைச் செருகு..."
+msgid "Insert T_OC..."
+msgstr "பொருளடக்கம் செருகு..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "பொருளடக்கம் மற்றும் தலைப்பு சுருக்கிகள்/விரிவாக்கிகளைச் செருகு"
+msgid "Insert Table of Contents"
+msgstr "பொருளடக்கம் செருகு"
 
 msgid "Insert Timestam_p"
 msgstr "தேதி/நேர முத்திரையைச் செருகு"
@@ -1592,12 +1504,6 @@ msgstr "தேர்ந்தெடுத்த/சொல்லின் பெ�
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "தேர்ந்தெடுத்த உரையின்/அடிப்படைச் சொல்லின் எழுத்துருவை பெரிய எழுத்தாக மாற்று"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "தேர்ந்தெடுத்த/சொல்லின் எழுத்துருவை நிலைமாற்று"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "தேர்ந்தெடுத்த உரையின்/அடிப்படைச் சொல்லின் எழுத்துருவை நிலைமாற்று"
 
 msgid "Cu_t"
 msgstr "வெட்டு"
@@ -1809,12 +1715,6 @@ msgstr "கலத்தை வலப்பக்கம் சீரமை"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "நடப்புக் கலத்தின் உள்ளடக்கத்தை வலப்பக்கம் சீரமை"
 
-msgid "_Edit Table Properties..."
-msgstr "_அட்டவணை பண்புகளைத் திருத்து..."
-
-msgid "Edit the Table Properties"
-msgstr "அட்டவணை பண்புகளைத் திருத்தவும்"
-
 msgid "Export _to CSV File..."
 msgstr "CSV கோப்பிற்கு ஏற்றுமதி செய்..."
 
@@ -1824,17 +1724,17 @@ msgstr "அட்டவணையை CSV கோப்பாக ஏற்றும
 msgid "Format"
 msgstr "வடிவம்"
 
-msgid "Format Clo_ne"
-msgstr "நகலியை வடிவமை"
+msgid "Copy Format"
+msgstr "வடிவத்தை நகலெடு"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "சுட்டியில் உரை வடிவமைப்பு வகையை நகலி செய்யவும்"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "சுட்டி உள்ள இடத்தில் உள்ள உரையின் வடிவத்தை நகலெடு"
 
-msgid "Repeat _Last Format"
-msgstr "_கடைசி வடிவமைப்பை மீண்டும் செய்"
+msgid "Apply Format"
+msgstr "வடிவத்தைப் பயன்படுத்து"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "சமீபத்திய உரை வடிவமைப்பு வகையை மீண்டும் செய்"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "நகலெடுத்த அல்லது கடைசியாகப் பயன்படுத்திய வடிவத்தைத் தேர்ந்தெடுத்த உரைக்குப் பயன்படுத்து"
 
 msgid "_Remove Formatting"
 msgstr "வடிவமைப்பை அகற்று"
@@ -1907,18 +1807,6 @@ msgstr "h_4 பண்பை நிலைமாற்று"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "தேர்ந்தெடுக்கப்பட்ட உரையின் h4 பண்புகளை மாற்றவும்"
-
-msgid "Toggle h_5 Property"
-msgstr "h_5 பண்பை நிலைமாற்று"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "தேர்ந்தெடுக்கப்பட்ட உரையின் h5 பண்பை நிலைமாற்று"
-
-msgid "Toggle h_6 Property"
-msgstr "h_6 பண்பை நிலைமாற்று"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "தேர்ந்தெடுக்கப்பட்ட உரையின் h6 பண்பை நிலைமாற்று"
 
 msgid "Toggle _Small Property"
 msgstr "சிறிய பண்பை நிலைமாற்று"
@@ -1997,18 +1885,6 @@ msgstr "பத்தியை வெளிதள்ளு"
 
 msgid "Unindent the Current Paragraph"
 msgstr "தற்போதைய பத்தியை வெளிதள்ளு"
-
-msgid "_Expand TOC Headers"
-msgstr "பொருளடக்கத் தலைப்புகளை விரிவாக்கு"
-
-msgid "Expand TOC Headers"
-msgstr "பொருளடக்கத் தலைப்புகளை விரிவாக்கு"
-
-msgid "_Collapse TOC Headers"
-msgstr "பொருளடக்கத் தலைப்புகளை சுருக்கு"
-
-msgid "Collapse TOC Headers"
-msgstr "பொருளடக்கத் தலைப்புகளை சுருக்கு"
 
 msgid "Tools"
 msgstr "கருவிகள்"
@@ -2091,8 +1967,8 @@ msgstr "முனை மற்றும் துணை முனைகளை �
 msgid "Paste the Copied Node and Subnodes"
 msgstr "நகலெடுக்கப்பட்ட முனை மற்றும் துணை முனைகளை ஒட்டவும்"
 
-msgid "C_hange Node Properties..."
-msgstr "C_hange முனை பண்புகள்..."
+msgid "Node Pr_operties..."
+msgstr "முனை பண்புகள்..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "தேர்ந்தெடுக்கப்பட்ட முனையின் பண்புகளைத் திருத்தவும்"
@@ -2238,18 +2114,6 @@ msgstr "பல முனைகளில் கண்டுபிடி..."
 msgid "Find in Multiple Nodes"
 msgstr "பல முனைகளில் கண்டறியவும்"
 
-msgid "Find _Again"
-msgstr "மீண்டும் தேடு"
-
-msgid "Iterate the Last Find Operation"
-msgstr "கடைசி தேடல் செயல்பாட்டை மீண்டும் செய்"
-
-msgid "Find _Back"
-msgstr "முந்தையதைத் தேடு"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "கடைசி தேடல் செயல்பாட்டை எதிர் திசையில் மீண்டும் செய்"
-
 msgid "_Replace in Node Content..."
 msgstr "முனை உள்ளடக்கத்தில் _மாற்று..."
 
@@ -2258,12 +2122,6 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட முனை �
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "பல முனைகளில் _மாற்று..."
-
-msgid "Replace A_gain"
-msgstr "மீண்டும் _மாற்று"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "கடைசி மாற்று செயல்பாட்டை மீண்டும் செய்"
 
 msgid "Show All Matches _Dialog..."
 msgstr "அனைத்து பொருத்தங்களின் உரையாடலைக் காட்டு..."
@@ -2298,12 +2156,6 @@ msgstr "பட்டியல் பட்டியைக் காட்டு/
 msgid "Toggle Show/Hide Menubar"
 msgstr "மெனுபாரைக் காண்பி/மறை என்பதை நிலைமாற்று"
 
-msgid "Show/Hide Tool_bar"
-msgstr "கருவிப்பட்டியைக் காட்டு/மறை"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "கருவிப்பட்டியைக் காண்பி/மறை என்பதை நிலைமாற்று"
-
 msgid "Show/Hide _Statusbar"
 msgstr "_Statusbar காட்டு/மறை"
 
@@ -2321,18 +2173,6 @@ msgstr "மரம்/உரை கவனம் மாற்று"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "மரத்திற்கும் உரைக்கும் இடையில் கவனம் செலுத்துவதை மாற்றவும்"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_ கருவிப்பட்டி ஐகான்களின் அளவை அதிகரிக்கவும்"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "கருவிப்பட்டி ஐகான்களின் அளவை அதிகரிக்கவும்"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_ கருவிப்பட்டி ஐகான்களின் அளவைக் குறைக்கவும்"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "கருவிப்பட்டி ஐகான்களின் அளவைக் குறைக்கவும்"
 
 msgid "Zoom _In"
 msgstr "பெரிதாக்கு"
@@ -2529,12 +2369,6 @@ msgstr "மறுபெயரிடவும்"
 msgid "Rename Embedded File"
 msgstr "உட்பொதிந்த கோப்பின் பெயரை மாற்றவும்"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "லேடெக்ஸ்பாக்ஸை PNG ஆக சேமிக்கவும்..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "தேர்ந்தெடுக்கப்பட்ட லேடெக்ஸ்பாக்ஸை ஒரு PNG ஆக சேமிக்கவும் கோப்பு"
-
 msgid "_Edit LatexBox..."
 msgstr "லேடெக்ஸ் பெட்டியைத் திருத்து..."
 
@@ -2565,8 +2399,8 @@ msgstr "படத்தை PNG ஆகச் சேமி..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "தேர்ந்தெடுக்கப்பட்ட படத்தை PNG கோப்பாகச் சேமி"
 
-msgid "Image _Properties..."
-msgstr "படப் பண்புகள்..."
+msgid "C_rop Image"
+msgstr "படத்தைச் செதுக்கு"
 
 msgid "C_ut Image"
 msgstr "படத்தை வெட்டு"
@@ -2607,12 +2441,6 @@ msgstr "இந்தப் படத்தின் உரையை OCR ஆல�
 msgid "Edit the Underlying Link"
 msgstr "அடிப்படை இணைப்பைத் திருத்து"
 
-msgid "C_ut Link"
-msgstr "இணைப்பை வெட்டு"
-
-msgid "Cut the Selected Link"
-msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை வெட்டு"
-
 msgid "_Copy Link"
 msgstr "இணைப்பை நகலெடு"
 
@@ -2620,12 +2448,6 @@ msgid "Copy the Selected Link"
 msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நகலெடு"
 
 msgid "Dismiss the Selected Link"
-msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நீக்கு"
-
-msgid "_Delete Link"
-msgstr "இணைப்பை நீக்கு"
-
-msgid "Delete the Selected Link"
 msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப்பை நீக்கு"
 
 msgid "Tree Explorer"
@@ -2687,6 +2509,9 @@ msgstr "கோப்புகள் மற்றும் கோப்பகங�
 
 msgid "Wrap Lines in New Nodes"
 msgstr "புதிய முனைகளில் வரிகளை மடக்கு"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "மும்முறை கிளிக் செய்யும்போது முழு பத்தியையும் தேர்ந்தெடு"
 
 msgid "Text Editor"
 msgstr "உரைத் திருத்தி"
@@ -3024,6 +2849,9 @@ msgstr "பட்டி:"
 msgid "Link"
 msgstr "இணைப்பு"
 
+msgid "Website"
+msgstr "வலைத்தளம்"
+
 msgid "Table Cell"
 msgstr "அட்டவணைக் கலம்"
 
@@ -3202,14 +3030,11 @@ msgstr "தலைப்பு 6"
 msgid "Highlight"
 msgstr "தனிப்படுத்து"
 
-msgid "Clone"
-msgstr "நகலி"
-
-msgid "Again"
-msgstr "மீண்டும்"
-
 msgid "Code"
 msgstr "குறிமுறை"
+
+msgid "Spelling"
+msgstr "எழுத்துப்பிழை"
 
 msgid "Bullets"
 msgstr "புள்ளிகள்"
@@ -3235,10 +3060,7 @@ msgstr "படம்"
 msgid "Drawing"
 msgstr "வரைபடம்"
 
-msgid "Draw"
-msgstr "வரை"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "உள்ளடக்கம்"
 
 msgid "Symbol"
@@ -3349,6 +3171,9 @@ msgstr "மடக்கு"
 msgid "No Fill"
 msgstr "நிரப்பு இல்லை"
 
+msgid "Pixels"
+msgstr "படப்புள்ளிகள்"
+
 msgid "Keep Shape"
 msgstr "அதே வடிவம்"
 
@@ -3364,11 +3189,23 @@ msgstr "செங்குத்துப் புரட்டு"
 msgid "Crop"
 msgstr "செதுக்கு"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter செதுக்கும், Esc ரத்து செய்யும்"
+
 msgid "Show Text"
 msgstr "உரையைக் காட்டு"
 
 msgid "Find a node"
 msgstr "முனையைத் தேடு"
+
+msgid "Place in the Node"
+msgstr "கணுவில் உள்ள இடம்"
+
+msgid "Start of the Node"
+msgstr "கணுவின் தொடக்கம்"
+
+msgid "Insert Link"
+msgstr "இணைப்பைச் செருகு"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "இயல்புநிலைக்கு மீட்டமைக்க உறுதியாக உள்ளீர்களா?"

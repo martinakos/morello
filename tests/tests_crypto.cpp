@@ -449,7 +449,7 @@ TEST(CtConfigUiListTest, AddsTheNewEntriesToADocmodelConfig)
                                     "menubar_format_ui_list=fmt_latest,fmt_rm,separator,fmt_bold\n");
     {
         CtConfig config{filepath};
-        EXPECT_EQ(config.menubarTreeUiList, "go_node_next,tree_node_link,tree_browse_tags,child_nodes_inherit_syntax,tree_node_del");
+        EXPECT_EQ(config.menubarTreeUiList, "go_node_next,tree_node_link,tree_browse_tags,tree_parse_info,child_nodes_inherit_syntax,tree_node_del");
         EXPECT_EQ(config.menubarFormatUiList, "fmt_latest,fmt_rm,fmt_highlight_code,separator,fmt_bold");
     }
     fs::remove_all(dir);

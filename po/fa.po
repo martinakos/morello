@@ -55,6 +55,9 @@ msgstr "درج خط افقی در خانهٔ جدول پشتیبانی نمی‌
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "فراخوانی محتوا با مشکل مواجه شد\"%s\""
 
+msgid "No Headings Were Found."
+msgstr "هیچ سرنویسی پیدا نشد."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "درج فهرست مطالب در خانهٔ جدول قالب‌دار پشتیبانی نمی‌شود."
@@ -161,9 +164,6 @@ msgstr "هیچ قالب متنی قبلی ای در این نشست اعمال �
 
 msgid "Link Name"
 msgstr "نام پیوند"
-
-msgid "Insert/Edit Link"
-msgstr "درج/ویرایش پیوند"
 
 msgid "Pick a Foreground Color"
 msgstr "انتخاب رنگ پیش زمینه"
@@ -314,12 +314,6 @@ msgstr "محافظت با رمز عبور برداشته شود؟"
 msgid "This document has no password protected areas."
 msgstr "این سند بخش محافظت‌شده با رمز عبور ندارد."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "اندازه نمادهای نوار ابزار در حداکثر اندازه قرار دارند."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "اندازه نمادهای نوار ابزار در حداقل اندازه قرار دارند."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "حذف توسط عامل‌های هوش مصنوعی تا %s مجاز است"
@@ -414,18 +408,11 @@ msgstr "اجازه دادن"
 msgid "Pick a Color"
 msgstr "رنگی را انتخاب فرمایید"
 
-msgid "Image Properties"
-msgstr "مشخصات تصویر"
-
 msgid "Rotate Left"
 msgstr "چرخاندن به چپ"
 
 msgid "Rotate Right"
 msgstr "چرخاندن به راست"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "قبل از برش تصویر لطفا قابل از تایید ناحیه ای را انتخاب کنید"
 
 msgid "Flip Horizontally"
 msgstr "چرخاندن افقی"
@@ -433,11 +420,11 @@ msgstr "چرخاندن افقی"
 msgid "Flip Vertically"
 msgstr "چرخاندن عمودی"
 
-msgid "Pixels"
-msgstr "پیکسل"
-
 msgid "Percentage"
 msgstr "درصد"
+
+msgid "Original Size"
+msgstr "اندازه اصلی"
 
 msgid "Lock aspect ratio"
 msgstr "حفظ تناسب"
@@ -450,6 +437,9 @@ msgstr "ارتفاع"
 
 msgid "Show OCR Text"
 msgstr "نمایش متن OCR"
+
+msgid "Information"
+msgstr "اطلاعات"
 
 msgid "OCR"
 msgstr "OCR"
@@ -465,12 +455,6 @@ msgstr "متنی پیدا نشد"
 
 msgid "Not scanned"
 msgstr "پویش نشده"
-
-msgid "Rescan OCR"
-msgstr "تکرار OCR"
-
-msgid "Latex Text"
-msgstr "متن لاتکس"
 
 msgid "Tutorial"
 msgstr "آموزش"
@@ -514,11 +498,11 @@ msgstr "پس‌زمینه"
 msgid "Color"
 msgstr "رنگ"
 
+msgid "Default Color"
+msgstr "رنگ پیش‌فرض"
+
 msgid "Opacity"
 msgstr "کدری"
-
-msgid "Appearance"
-msgstr "ظاهر"
 
 msgid "Corner Radius"
 msgstr "شعاع گوشه‌ها"
@@ -529,29 +513,11 @@ msgstr "نمایش حاشیهٔ بوم هنگام غیرفعال بودن"
 msgid "Insert Table"
 msgstr "درج جدول"
 
-msgid "Table Size"
-msgstr "اندازهٔ جدول"
-
 msgid "Rows"
 msgstr "ردیف ها"
 
 msgid "Columns"
 msgstr "ستون ها"
-
-msgid "Column Properties"
-msgstr "ویژگی‌های ستون"
-
-msgid "Min Width"
-msgstr "کمترین عرض"
-
-msgid "Min Height"
-msgstr "کمترین ارتفاع"
-
-msgid "Import from CSV File"
-msgstr "ورودی از فایل CSV"
-
-msgid "Edit Table Properties"
-msgstr "ویرایش مشخصات جدول"
 
 msgid "None"
 msgstr "هیچ‌کدام"
@@ -577,6 +543,9 @@ msgstr "پهنای ستون"
 msgid "Row Height"
 msgstr "ارتفاع سطر"
 
+msgid "From CSV File..."
+msgstr "از پرونده CSV..."
+
 msgid "Left"
 msgstr "چپ"
 
@@ -595,19 +564,7 @@ msgstr "میانه"
 msgid "Bottom"
 msgstr "پایین"
 
-msgid "Text Alignment"
-msgstr "تراز متن"
-
-msgid "Horizontal:"
-msgstr "افقی:"
-
-msgid "Vertical:"
-msgstr "عمودی:"
-
 msgid "Wrap text"
-msgstr "شکستن متن"
-
-msgid "Text Reflow"
 msgstr "شکستن متن"
 
 msgid "Border"
@@ -643,17 +600,11 @@ msgstr ""
 "برای پاک کردن همه موارد استثنا، از منو استفاده کنید:\n"
 "جستجو -> پاک کردن همه موارد استثنا از جستجو"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "دست‌کم یک گره تغییر نکرد، چون فقط خواندنی است."
-
 msgid "Node Name"
 msgstr "نام گره"
 
 msgid "Line"
 msgstr "خط"
-
-msgid "Line Content"
-msgstr "محتوای خط"
 
 msgid "Text in Images"
 msgstr "متن درون تصویرها"
@@ -661,17 +612,11 @@ msgstr "متن درون تصویرها"
 msgid "Canvas"
 msgstr "بوم"
 
+msgid "Read only: it stays as it is"
+msgstr "فقط خواندنی: همان‌طور می‌ماند"
+
 msgid "Replace in Multiple Nodes"
 msgstr "جایگزینی در چند گره"
-
-msgid "Replace in Current Node"
-msgstr "جایگزینی در گره فعلی"
-
-msgid "Search in Multiple Nodes"
-msgstr "جستجو در چند گره"
-
-msgid "Search in Current Node"
-msgstr "جستجو در گره فعلی"
 
 msgid "Search for"
 msgstr "جستجو برای"
@@ -700,44 +645,20 @@ msgstr "لهجه غیر حساس"
 msgid "Override Exclusions"
 msgstr "لغو استثناها"
 
-msgid "More Words, Exact Match"
-msgstr "کلمات بیشتر، تطابق دقیق"
+msgid "Several Words"
+msgstr "چند واژه"
 
-msgid "More Words, Disregard Order"
-msgstr "کلمات بیشتر، بدون توجه به ترتیب"
+msgid "Exact Phrase"
+msgstr "عبارت دقیق"
 
-msgid "More Words, Match Any"
-msgstr "کلمات بیشتر، تطابق با هر کدام"
+msgid "All Words"
+msgstr "همه واژه‌ها"
+
+msgid "Any Word"
+msgstr "هر واژه"
 
 msgid "Forward"
 msgstr "به جلو"
-
-msgid "Backward"
-msgstr "به عقب"
-
-msgid "All, List Matches"
-msgstr "همه، تطابق های لیست"
-
-msgid "First From Selection"
-msgstr "اولین مورد انتخابی"
-
-msgid "First in All Range"
-msgstr "اولین در تمام بازه"
-
-msgid "Time filter"
-msgstr "فیلتر زمان"
-
-msgid "Node Created After"
-msgstr "گره ساخت شده بعد از"
-
-msgid "Node Created Before"
-msgstr "گره ساخته شده قبل از"
-
-msgid "Node Modified After"
-msgstr "گره تغییر یافته بعد از"
-
-msgid "Node Modified Before"
-msgstr "گره تغییر یافته قبل از"
 
 msgid "Node Content"
 msgstr "محتوا گره"
@@ -748,17 +669,14 @@ msgstr "نام و تگ گره"
 msgid "Drawing Canvases"
 msgstr "بوم‌های نقاشی"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "فقط گره انتخاب شده و زیر گره ها"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "نمایش جستجو/یافتن های تکرارشده"
-
 msgid "Replace in Link Targets"
 msgstr "جایگزینی در هدف های پیوند"
 
-msgid "Replace options"
-msgstr "گزینه‌های جایگزینی"
+msgid "All Nodes"
+msgstr "همه گره‌ها"
+
+msgid "With Subnodes"
+msgstr "با زیرگره‌ها"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -767,31 +685,39 @@ msgstr ""
 "فیلد جایگزینی خالی است: تمام موارد یافت شده حذف خواهند شد.\n"
 "آیا مایل به ادامه هستید؟"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "جایگزین شد: %s. یک واگرد همه را برمی‌گرداند."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"صفحه‌ها پس از جستجو تغییر کرده‌اند و چیزی جایگزین نشد.\n"
+"فهرست تازه است: آن را بررسی کنید و دکمه را دوباره بزنید."
+
+msgid "Replace 1 Match"
+msgstr "جایگزینی ۱ مورد"
+
+msgid "Replace %s Matches"
+msgstr "جایگزینی %s مورد"
+
 msgid "Matches"
 msgstr "تطبیق یافته ها"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>یافت نشد '%s'  الگوی </b>"
 
 msgid "Close"
 msgstr "بستن"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "مخفی (بازگردانی با  '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "جستجو / یافتن های تکراری اخیر"
-
-msgid "Find Previous"
-msgstr "یافتن قبلی"
-
-msgid "Find Next"
-msgstr "یافتن بعدی"
+msgid "Look in"
+msgstr "جستجو در"
 
 msgid "Replace"
 msgstr "جایگزینی"
+
+msgid "Filters"
+msgstr "پالایه‌ها"
+
+msgid "Select All"
+msgstr "انتخاب همه"
 
 msgid "Undo"
 msgstr "لغو عملی"
@@ -858,6 +784,9 @@ msgstr "برداشتن رنگ کاربر از پالت"
 msgid "Remove"
 msgstr "حذف"
 
+msgid "Add a tag"
+msgstr "افزودن تگ"
+
 msgid "Select"
 msgstr "انتخاب"
 
@@ -870,6 +799,18 @@ msgstr "ایجاد شده"
 msgid "Modified"
 msgstr "تغییر یافته"
 
+msgid "Any Time"
+msgstr "هر زمان"
+
+msgid "After"
+msgstr "بعد از"
+
+msgid "Before"
+msgstr "پیش از"
+
+msgid "Between"
+msgstr "بین"
+
 msgid "Select File"
 msgstr "انتخاب فایل"
 
@@ -879,33 +820,15 @@ msgstr "انتخاب پوشه"
 msgid "Save File as"
 msgstr "ذخیره فایل به عنوان"
 
-msgid "To WebSite"
-msgstr "به وبسایت"
-
-msgid "To File"
-msgstr "به فایل"
-
-msgid "To Folder"
-msgstr "به پوشه"
-
-msgid "To Node"
-msgstr "به گره"
-
-msgid "Anchor Name (optional)"
-msgstr "نام لنگر (اختیاری)"
-
 msgid "Find"
 msgstr "یافتن"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "هیچ لنگر در گره انتخاب شده وجود ندارد."
-
-msgid "Choose Existing Anchor"
-msgstr "انتخاب لنگر(های) موجود"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "الگو '%s' پیدا نشد"
+
+msgid "Ticked: %s of %s"
+msgstr "علامت‌خورده: %s از %s"
 
 msgid "Command Palette"
 msgstr "پالت دستور"
@@ -940,17 +863,14 @@ msgstr "زیرخط"
 msgid "Strikethrough"
 msgstr "خط‌خورده"
 
-msgid "Use Selected Color"
-msgstr "استفاده از رنگ انتخاب شده"
-
 msgid "Use Selected Icon"
 msgstr "استفاده از نماد انتخاب شده"
 
 msgid "Select Node Icon"
 msgstr "انتخاب نماد گره"
 
-msgid "Tags for Searching"
-msgstr "تگ ها برای جستجو"
+msgid "Default Icon"
+msgstr "نماد پیش‌فرض"
 
 msgid "Choose Existing Tag"
 msgstr "انتخاب تگ های موجود"
@@ -991,6 +911,9 @@ msgstr "اندازهٔ کل"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "برای جستجو Enter را بزنید"
 
 msgid "Images"
 msgstr "تصویرها"
@@ -1418,6 +1341,9 @@ msgstr "جدول"
 msgid "File"
 msgstr "فایل"
 
+msgid "Folder"
+msgstr "پوشه"
+
 msgid "_New Instance..."
 msgstr "نمونه جدید..."
 
@@ -1478,12 +1404,6 @@ msgstr "خروجی تنظیمات"
 msgid "Tree In_fo"
 msgstr "اطلاعات درخت"
 
-msgid "_Document Path to Clipboard"
-msgstr "مسیر سند به کلیپ بورد"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "کپی مسیر سند در کلیپ بورد"
-
 msgid "_Quit"
 msgstr "خروج"
 
@@ -1541,23 +1461,17 @@ msgstr "درج لنگر..."
 msgid "Insert an Anchor"
 msgstr "درج یک لنگر"
 
-msgid "New _Drawing Canvas"
-msgstr "بوم نقاشی جدید"
-
-msgid "Create a New Drawing Canvas"
-msgstr "ساخت بوم نقاشی جدید"
-
 msgid "Canvas _Editing Mode"
 msgstr "حالت ویرایش بوم‌ها"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "روشن/خاموش کردن حالت ویرایش بوم‌ها"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "T_OC و سربرگ های جمع شونده را وارد نمایید..."
+msgid "Insert T_OC..."
+msgstr "درج فهرست مطالب..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "جدول محتوا و سربرگهای جمع شونده/بسط شونده را وارد کنید"
+msgid "Insert Table of Contents"
+msgstr "درج فهرست مطالب"
 
 msgid "Insert Timestam_p"
 msgstr "درج زمان نگار"
@@ -1591,12 +1505,6 @@ msgstr "حروف بزرگ از کلمه/انتخابی"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "حروف زیرکلمه/انتخابی رو بزرگ کنید"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "تغییر وضعیت حروف کلمه/انتخابی"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "تغییر وضعیت حروف  زیرکلمه/انتخابی"
 
 msgid "Cu_t"
 msgstr "بریدن"
@@ -1808,12 +1716,6 @@ msgstr "تراز خانه به راست"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "تراز محتوای خانهٔ کنونی به راست"
 
-msgid "_Edit Table Properties..."
-msgstr "ویرایش مشخصات جدول..."
-
-msgid "Edit the Table Properties"
-msgstr "ویرایش مشخصات جدول"
-
 msgid "Export _to CSV File..."
 msgstr "خروجی به فایل CSV..."
 
@@ -1823,17 +1725,17 @@ msgstr "خروجی به عنوان فایل CSV"
 msgid "Format"
 msgstr "قالب بندی"
 
-msgid "Format Clo_ne"
-msgstr "قالب بندی مشابه"
+msgid "Copy Format"
+msgstr "کپی قالب"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "مشابه سازی قالب بندی متن در محل نشانگر"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "کپی قالب متن در محل نشانگر"
 
-msgid "Repeat _Last Format"
-msgstr "تکرار _آخرین قالب‌بندی"
+msgid "Apply Format"
+msgstr "اعمال قالب"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "تکرار آخرین نوع قالب‌بندی متن"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "اعمال قالب کپی‌شده، یا آخرین قالب استفاده‌شده، بر متن انتخاب‌شده"
 
 msgid "_Remove Formatting"
 msgstr "حذف قالب بندی"
@@ -1906,18 +1808,6 @@ msgstr "تغییر وضعیت مشخصه h4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "تغییر وضعیت مشخصه h4 برای متن انتخاب شده"
-
-msgid "Toggle h_5 Property"
-msgstr "تغییر وضعیت مشخصه h5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "تغییر وضعیت مشخصه h5 برای متن انتخاب شده"
-
-msgid "Toggle h_6 Property"
-msgstr "تغییر وضعیت مشخصه h6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "تغییر وضعیت مشخصه h6 برای متن انتخاب شده"
 
 msgid "Toggle _Small Property"
 msgstr "تغییر وضعیت مشخصه کوچک سازی"
@@ -1996,18 +1886,6 @@ msgstr "تراز سازی خط اول پاراگراف"
 
 msgid "Unindent the Current Paragraph"
 msgstr "تراز سازی خط اول پاراگراف فعلی"
-
-msgid "_Expand TOC Headers"
-msgstr "بسط دادن سربرگ های TOC"
-
-msgid "Expand TOC Headers"
-msgstr "بسط دادن سربرگ های TOC"
-
-msgid "_Collapse TOC Headers"
-msgstr "جمع کردن سربرگ های TOC"
-
-msgid "Collapse TOC Headers"
-msgstr "جمع کردن سربرگ های TOC"
 
 msgid "Tools"
 msgstr "ابزار ها"
@@ -2090,8 +1968,8 @@ msgstr "جایگذاری گره و زیرگره ها"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "جایگذاری گره و زیر گره های کپی شده"
 
-msgid "C_hange Node Properties..."
-msgstr "تغییر مشخصات گره..."
+msgid "Node Pr_operties..."
+msgstr "مشخصات گره..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "تغییر مشخصات گره انتخاب شده"
@@ -2237,18 +2115,6 @@ msgstr "یافتن در چند گره..."
 msgid "Find in Multiple Nodes"
 msgstr "یافتن در چند گره"
 
-msgid "Find _Again"
-msgstr "یافتن مجدد"
-
-msgid "Iterate the Last Find Operation"
-msgstr "تکرار عملیات یافتن قبلی"
-
-msgid "Find _Back"
-msgstr "یافتن به عقب"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "تکرار عملیات یافتن قبلی در حهت مخالف"
-
 msgid "_Replace in Node Content..."
 msgstr "جایگزینی در محتوا گزه..."
 
@@ -2257,12 +2123,6 @@ msgstr "جایگزینی در محتوا گره انتخاب شده"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "جایگزینی در چند گره..."
-
-msgid "Replace A_gain"
-msgstr "جایگزینی مجدد"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "تکرار عملیات جایگزینی قبلی"
 
 msgid "Show All Matches _Dialog..."
 msgstr "نمایش تمام موارد مطابق..."
@@ -2297,12 +2157,6 @@ msgstr "نمایش/مخفی نوار منو"
 msgid "Toggle Show/Hide Menubar"
 msgstr "تغییر وضعیت نمایش/مخفی نوار منو"
 
-msgid "Show/Hide Tool_bar"
-msgstr "نمایش/مخفی نوار ابزار"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "تغییر وضعیت نمایش/مخفی نوار ابزار"
-
 msgid "Show/Hide _Statusbar"
 msgstr "نمایش/مخفی نوار وضعیت"
 
@@ -2320,18 +2174,6 @@ msgstr "تغییر وضعیت تمرکز درخت/متن"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "تغییر وضعیت بین درخت و متن"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "افزایش سایز نمادهای نوار ابزار"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "افزایش سایز نمادهای نوار ابزار"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "کاهش سایز نمادهای نوار ابزار"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "کاهش سایز نمادهای نوار ابزار"
 
 msgid "Zoom _In"
 msgstr "بزرگ‌تر"
@@ -2528,12 +2370,6 @@ msgstr "تغییر نام"
 msgid "Rename Embedded File"
 msgstr "تغییر نام فایل تعبیه شده"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "ذخیره جعبه لاتکس به عنوان PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "ذخیره جعبه لاتکس انتخاب شده به عنوان فایل PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "ویرایش جعبه لاتکس..."
 
@@ -2564,8 +2400,8 @@ msgstr "دخیره تصویر به عنوان PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "ذخیره تصویر انتخاب شده به عنوان فایل PNG"
 
-msgid "Image _Properties..."
-msgstr "ویژگی‌های تصویر..."
+msgid "C_rop Image"
+msgstr "برش تصویر"
 
 msgid "C_ut Image"
 msgstr "برش تصویر"
@@ -2606,12 +2442,6 @@ msgstr "خواندن متن این تصویر با OCR"
 msgid "Edit the Underlying Link"
 msgstr "ویرایش پیوند پایه"
 
-msgid "C_ut Link"
-msgstr "برش پیوند"
-
-msgid "Cut the Selected Link"
-msgstr "برش پیوند انتخاب شده"
-
 msgid "_Copy Link"
 msgstr "کپی پیوند"
 
@@ -2620,12 +2450,6 @@ msgstr "کپی پیوند انتخاب شده"
 
 msgid "Dismiss the Selected Link"
 msgstr "رد کردن پیوند انتخاب شده"
-
-msgid "_Delete Link"
-msgstr "حذف پیوند"
-
-msgid "Delete the Selected Link"
-msgstr "حذف پیوند انتخاب شده"
 
 msgid "Tree Explorer"
 msgstr "کاوشگر درخت"
@@ -2686,6 +2510,9 @@ msgstr "استفاده از مسیر های مشابه برای فایل ها و
 
 msgid "Wrap Lines in New Nodes"
 msgstr "شکستن خطوط در گره‌های جدید"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "انتخاب همه پاراگراف با کلیک سه گانه"
 
 msgid "Text Editor"
 msgstr "ویرایشگر متن"
@@ -3023,6 +2850,9 @@ msgstr "منو:"
 msgid "Link"
 msgstr "پیوند"
 
+msgid "Website"
+msgstr "وب‌گاه"
+
 msgid "Table Cell"
 msgstr "خانهٔ جدول"
 
@@ -3200,14 +3030,11 @@ msgstr "سرنویس 6"
 msgid "Highlight"
 msgstr "برجسته‌سازی"
 
-msgid "Clone"
-msgstr "کپی قالب"
-
-msgid "Again"
-msgstr "دوباره"
-
 msgid "Code"
 msgstr "کد"
+
+msgid "Spelling"
+msgstr "املا"
 
 msgid "Bullets"
 msgstr "نشانه‌ها"
@@ -3233,10 +3060,7 @@ msgstr "تصویر"
 msgid "Drawing"
 msgstr "نقاشی"
 
-msgid "Draw"
-msgstr "بکشید"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "فهرست"
 
 msgid "Symbol"
@@ -3347,6 +3171,9 @@ msgstr "شکستن خط"
 msgid "No Fill"
 msgstr "بدون پرشدگی"
 
+msgid "Pixels"
+msgstr "پیکسل"
+
 msgid "Keep Shape"
 msgstr "حفظ شکل"
 
@@ -3362,11 +3189,23 @@ msgstr "وارونهٔ عمودی"
 msgid "Crop"
 msgstr "برش"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter برش می‌دهد، Esc لغو می‌کند"
+
 msgid "Show Text"
 msgstr "نمایش متن"
 
 msgid "Find a node"
 msgstr "یافتن گره"
+
+msgid "Place in the Node"
+msgstr "جا در گره"
+
+msgid "Start of the Node"
+msgstr "آغاز گره"
+
+msgid "Insert Link"
+msgstr "درج پیوند"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "آیا از بازگرداندن به حالت پیش فرض اطمینان دارید؟"

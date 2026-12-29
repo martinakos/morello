@@ -58,9 +58,8 @@ public:
     // Gives the whole text and its objects their places now. Qt leaves the end of a long text for later
     void finish_layout();
 
-    // Shows the text from this offset, with the selection. Opens the headings that hide it
+    // Shows the text from this offset, with the selection
     void set_selection_at_offset_n_delta(int offset, int delta);
-    int  expand_collapsed_anchors(int offset, int delta);
     void list_change_level(const CtTextIter& iter_insert, const CtListInfo& list_info, bool level_increase);
     void replace_text(const CtString& text, int start_offset, int end_offset);
     // The part of the height, from 0 to 0.5, that stays free above and below
@@ -76,7 +75,10 @@ public:
     void insert_typed_text(const CtString& text);
     void delete_text(bool forward, bool whole_word);
     void select_paragraph(CtTextIter iter);
+    void select_line(const QPoint& pos);
 
+    // Between the margins of the page
+    int get_text_width() const;
     // In the coordinates of the viewport
     QPointF scroll_offset() const;                              // of the text
     std::optional<CtTextIter> get_char_at(const QPoint& pos) const; // only when it is over a character
@@ -127,7 +129,6 @@ private:
     void _handle_return(bool shift);
     void _handle_navigation(QKeyEvent* pEvent);
     bool _smart_home_end(QKeyEvent* pEvent);
-    void _leave_hidden_text(int key, int oldPosition, bool keep_anchor);
     void _after_quote(char32_t quote);
     void _after_space();
     void _after_return(bool shift);

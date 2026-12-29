@@ -53,9 +53,9 @@ It cannot run code, export, save, change your preferences or unlock protected ar
 
 **Allow Deletions for 10 Minutes** stops the questions for that time. To turn them off completely, untick **Ask Before AI Agents Delete** in **Preferences > Miscellaneous**.
 
-**Hidden nodes.** To hide a node from agents, open its properties (`F2`) and tick **This Node** or **The Subnodes** beside **Hide from AI Agents**.
+**Hidden nodes.** To hide a node from agents, open its properties (`F2`) and tick **Hide from AI Agents** below **This Node** or **The Subnodes**.
 
-![Node properties, with Hide from AI Agents near the bottom](images/node-properties.png)
+![Node properties, with Hide from AI Agents in the middle](images/node-properties.png)
 
 **Nodes an agent cannot change.** Read-only nodes and locked [password-protected areas](password-protection.md) are refused.
 

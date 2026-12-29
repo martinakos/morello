@@ -42,6 +42,8 @@ public:
     virtual CtPixbufPtr get_orig_pixbuf() const = 0;
     // The size without the zoom of the text
     virtual QSize get_display_size() const = 0;
+    // Where the picture is, below the line of text
+    QRect get_picture_rect() const;
     bool save(const fs::path& filepath) const;
 
 protected:
@@ -49,8 +51,8 @@ protected:
     void hideEvent(QHideEvent* pEvent) override;
     // A line of text over the picture
     virtual CtString _label() const { return {}; }
-    QRect _picture_rect() const;
     virtual void _paint_over(QPainter& /*painter*/) const {}
+    virtual bool _is_selection_shown() const { return true; }
     void _picture_changed();
 
     double _zoomFactor{1.0};
@@ -91,6 +93,8 @@ protected:
     void hideEvent(QHideEvent* pEvent) override;
     CtString _label() const override { return get_link().empty() ? "" : "▲"; }
     void _paint_over(QPainter& painter) const override;
+    bool _is_selection_shown() const override;
+    void _marks_changed() override;
 
 private:
     void _link_changed();
@@ -108,21 +112,17 @@ class CtImageAnchor : public CtImage
 public:
     CtImageAnchor(CtPageContext* pContext, const CtWidgetDesc& desc, QWidget* pParent);
 
-    static CtWidgetDesc make_desc(const CtString& anchorName, CtAnchorExpCollState expCollState = CtAnchorExpCollState::None, const std::string& justification = CtConst::TAG_PROP_VAL_LEFT);
+    static CtWidgetDesc make_desc(const CtString& anchorName, const std::string& justification = CtConst::TAG_PROP_VAL_LEFT);
 
     CtPixbufPtr get_orig_pixbuf() const override;
     QSize get_display_size() const override;
 
     CtString get_anchor_name() const { return _desc.getAnchorName(); }
-    CtAnchorExpCollState get_exp_coll_state() const;
-    // Shows or hides the text that goes from this heading to the next one
-    void toggle_exp_coll_state();
+    // CherryTree puts these beside the headings, to fold them. They are not drawn, and stay in the file
+    bool is_of_heading() const;
 
 protected:
-    void mousePressEvent(QMouseEvent* pEvent) override;
     void paintEvent(QPaintEvent* pEvent) override;
-private:
-    std::string _icon_name() const;
 };
 
 class CtImageLatex : public CtImage

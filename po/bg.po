@@ -55,6 +55,9 @@ msgstr "Вмъкване на хоризонтална линия в клетк�
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Неуспешно извличане на съдържанието на клон '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Няма намерени заглавия."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Вмъкване на съдържание в клетка на форматирана таблица не се поддържа."
@@ -161,9 +164,6 @@ msgstr "В тази сесия няма операции за форматира
 
 msgid "Link Name"
 msgstr "Име на връзката"
-
-msgid "Insert/Edit Link"
-msgstr "Вмъкване / редактиране на връзка"
 
 msgid "Pick a Foreground Color"
 msgstr "Избор на цвят"
@@ -314,12 +314,6 @@ msgstr "Премахване на защитата с парола?"
 msgid "This document has no password protected areas."
 msgstr "Този документ няма области, защитени с парола."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Размерът на иконите на лентите с инструменти е вече максимален."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Размерът на иконите на лентите с инструменти е вече минимален."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Изтриването от ИИ агенти е разрешено до %s"
@@ -414,19 +408,11 @@ msgstr "Разрешаване"
 msgid "Pick a Color"
 msgstr "Избор на цвят"
 
-msgid "Image Properties"
-msgstr "Свойства на изображението"
-
 msgid "Rotate Left"
 msgstr "Завъртане наляво"
 
 msgid "Rotate Right"
 msgstr "Завъртане надясно"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"За да изрежете изображението, изберете област с мишката преди дащракнете ОК"
 
 msgid "Flip Horizontally"
 msgstr "Хоризонтално обръщане"
@@ -434,11 +420,11 @@ msgstr "Хоризонтално обръщане"
 msgid "Flip Vertically"
 msgstr "Вертикално обръщане"
 
-msgid "Pixels"
-msgstr "Пиксели"
-
 msgid "Percentage"
 msgstr "Проценти"
+
+msgid "Original Size"
+msgstr "Оригинален размер"
 
 msgid "Lock aspect ratio"
 msgstr "Запазване на пропорциите"
@@ -451,6 +437,9 @@ msgstr "Височина"
 
 msgid "Show OCR Text"
 msgstr "Покажи текста от OCR"
+
+msgid "Information"
+msgstr "Информация"
 
 msgid "OCR"
 msgstr "OCR"
@@ -466,12 +455,6 @@ msgstr "Не е намерен текст"
 
 msgid "Not scanned"
 msgstr "Не е сканирано"
-
-msgid "Rescan OCR"
-msgstr "Повторно OCR"
-
-msgid "Latex Text"
-msgstr "Latex текст"
 
 msgid "Tutorial"
 msgstr "Обучение"
@@ -515,11 +498,11 @@ msgstr "Фон"
 msgid "Color"
 msgstr "Цвят"
 
+msgid "Default Color"
+msgstr "Цвят по подразбиране"
+
 msgid "Opacity"
 msgstr "Непрозрачност"
-
-msgid "Appearance"
-msgstr "Изглед"
 
 msgid "Corner Radius"
 msgstr "Радиус на ъглите"
@@ -530,29 +513,11 @@ msgstr "Показване на рамката на платното, когат
 msgid "Insert Table"
 msgstr "Вмъкване на таблица"
 
-msgid "Table Size"
-msgstr "Размер на таблицата"
-
 msgid "Rows"
 msgstr "Редове"
 
 msgid "Columns"
 msgstr "Колони"
-
-msgid "Column Properties"
-msgstr "Свойства на колоната"
-
-msgid "Min Width"
-msgstr "Минимална ширина"
-
-msgid "Min Height"
-msgstr "Минимална височина"
-
-msgid "Import from CSV File"
-msgstr "Импорт от CSV файл"
-
-msgid "Edit Table Properties"
-msgstr "Редактиране на свойствата на таблицата"
 
 msgid "None"
 msgstr "Няма"
@@ -578,6 +543,9 @@ msgstr "Ширина на колоната"
 msgid "Row Height"
 msgstr "Височина на реда"
 
+msgid "From CSV File..."
+msgstr "От CSV файл..."
+
 msgid "Left"
 msgstr "Ляво"
 
@@ -596,19 +564,7 @@ msgstr "По средата"
 msgid "Bottom"
 msgstr "Долу"
 
-msgid "Text Alignment"
-msgstr "Подравняване на текста"
-
-msgid "Horizontal:"
-msgstr "Хоризонтално:"
-
-msgid "Vertical:"
-msgstr "Вертикално:"
-
 msgid "Wrap text"
-msgstr "Пренасяне на текста"
-
-msgid "Text Reflow"
 msgstr "Пренасяне на текста"
 
 msgid "Border"
@@ -645,17 +601,11 @@ msgstr ""
 "За изчистване всички изключения, използвайте менюто:\n"
 "Търсене -> Изчистване на всички изключения от търсенето"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Поне един клон не беше променен, защото е само за четене."
-
 msgid "Node Name"
 msgstr "Име на клон"
 
 msgid "Line"
 msgstr "Ред"
-
-msgid "Line Content"
-msgstr "Съдържание на реда"
 
 msgid "Text in Images"
 msgstr "Текст в изображения"
@@ -663,17 +613,11 @@ msgstr "Текст в изображения"
 msgid "Canvas"
 msgstr "Платно"
 
+msgid "Read only: it stays as it is"
+msgstr "Само за четене: остава както е"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Замяна във множество клони"
-
-msgid "Replace in Current Node"
-msgstr "Замяна в текущия клон"
-
-msgid "Search in Multiple Nodes"
-msgstr "Търсене в множество клони"
-
-msgid "Search in Current Node"
-msgstr "Търсене в текущия клон"
 
 msgid "Search for"
 msgstr "Търсене"
@@ -702,44 +646,20 @@ msgstr "Нечувствителен към акцента"
 msgid "Override Exclusions"
 msgstr "Замяна на изключенията"
 
-msgid "More Words, Exact Match"
-msgstr "Повече думи, точно съвпадение"
+msgid "Several Words"
+msgstr "Няколко думи"
 
-msgid "More Words, Disregard Order"
-msgstr "Повече думи, без значение на реда"
+msgid "Exact Phrase"
+msgstr "Точна фраза"
 
-msgid "More Words, Match Any"
-msgstr "Повече думи, съвпадение с всяка"
+msgid "All Words"
+msgstr "Всички думи"
+
+msgid "Any Word"
+msgstr "Която и да е дума"
 
 msgid "Forward"
 msgstr "Напред"
-
-msgid "Backward"
-msgstr "Назад"
-
-msgid "All, List Matches"
-msgstr "Всички, Списък на съвпаденията"
-
-msgid "First From Selection"
-msgstr "Първото от селекцията"
-
-msgid "First in All Range"
-msgstr "Първото из целия диапазон"
-
-msgid "Time filter"
-msgstr "Времеви филтр"
-
-msgid "Node Created After"
-msgstr "Клонът е създаден след"
-
-msgid "Node Created Before"
-msgstr "Клонът е създаден преди"
-
-msgid "Node Modified After"
-msgstr "Клонът е променен след"
-
-msgid "Node Modified Before"
-msgstr "Клонът е променен преди"
 
 msgid "Node Content"
 msgstr "Съдържание на клона"
@@ -750,17 +670,14 @@ msgstr "Имена на клони и етикети"
 msgid "Drawing Canvases"
 msgstr "Платна за рисуване"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Само избраният клон с дъщерните клони"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Покажи диалога на последна замяна"
-
 msgid "Replace in Link Targets"
 msgstr "Замяна в целите на връзките"
 
-msgid "Replace options"
-msgstr "Настройки за замяна"
+msgid "All Nodes"
+msgstr "Всички възли"
+
+msgid "With Subnodes"
+msgstr "С подвъзлите"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -769,31 +686,39 @@ msgstr ""
 "Полето за замяна е празно: всички намерени съвпадения ще бъдат изтрити.\n"
 "Искате ли да продължите?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Заменени: %s. Една отмяна връща всичко."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Страниците са се променили след търсенето и нищо не беше заменено.\n"
+"Списъкът е нов: проверете го и натиснете бутона отново."
+
+msgid "Replace 1 Match"
+msgstr "Замяна на 1 съвпадение"
+
+msgid "Replace %s Matches"
+msgstr "Замяна на съвпадения: %s"
+
 msgid "Matches"
 msgstr "Съвпадения"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "Шаблонът  '%s ' не е намерен"
 
 msgid "Close"
 msgstr "Затваряне"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Скрий (Възстанови с '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Възстановяване на последната промяна"
-
-msgid "Find Previous"
-msgstr "Намери предишен"
-
-msgid "Find Next"
-msgstr "Намери следващото"
+msgid "Look in"
+msgstr "Търсене в"
 
 msgid "Replace"
 msgstr "Замяна"
+
+msgid "Filters"
+msgstr "Филтри"
+
+msgid "Select All"
+msgstr "Избиране на всички"
 
 msgid "Undo"
 msgstr "Отмяна"
@@ -860,6 +785,9 @@ msgstr "Премахване на потребителския цвят от п�
 msgid "Remove"
 msgstr "Премахни"
 
+msgid "Add a tag"
+msgstr "Добавяне на таг"
+
 msgid "Select"
 msgstr "Избиране"
 
@@ -872,6 +800,18 @@ msgstr "Създадено"
 msgid "Modified"
 msgstr "Променено"
 
+msgid "Any Time"
+msgstr "По всяко време"
+
+msgid "After"
+msgstr "След"
+
+msgid "Before"
+msgstr "Преди"
+
+msgid "Between"
+msgstr "Между"
+
 msgid "Select File"
 msgstr "Изберете файл"
 
@@ -881,33 +821,15 @@ msgstr "Изберете папка"
 msgid "Save File as"
 msgstr "Запис на файл като"
 
-msgid "To WebSite"
-msgstr "Към Уеб сайт"
-
-msgid "To File"
-msgstr "Към Файл"
-
-msgid "To Folder"
-msgstr "Към папка"
-
-msgid "To Node"
-msgstr "Към клон"
-
-msgid "Anchor Name (optional)"
-msgstr "Име на котвата (по желание)"
-
 msgid "Find"
 msgstr "Търсене"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Избраният клон няма котви."
-
-msgid "Choose Existing Anchor"
-msgstr "Изберете съществуваща котва"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Шаблонът  '%s ' не е намерен"
+
+msgid "Ticked: %s of %s"
+msgstr "Отметнати: %s от %s"
 
 msgid "Command Palette"
 msgstr "Палитра от команди"
@@ -942,17 +864,14 @@ msgstr "Подчертан"
 msgid "Strikethrough"
 msgstr "Зачертан"
 
-msgid "Use Selected Color"
-msgstr "Използвайте избрания цвят"
-
 msgid "Use Selected Icon"
 msgstr "Използвайте избраната иконка"
 
 msgid "Select Node Icon"
 msgstr "Изберете иконка за клона"
 
-msgid "Tags for Searching"
-msgstr "Тагове за търсене"
+msgid "Default Icon"
+msgstr "Икона по подразбиране"
 
 msgid "Choose Existing Tag"
 msgstr "Изберете съществуващ таг"
@@ -993,6 +912,9 @@ msgstr "Общ размер"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Натиснете Enter за търсене"
 
 msgid "Images"
 msgstr "Изображения"
@@ -1425,6 +1347,9 @@ msgstr "_Таблица"
 msgid "File"
 msgstr "Файл"
 
+msgid "Folder"
+msgstr "Папка"
+
 msgid "_New Instance..."
 msgstr "Нова инстанция..."
 
@@ -1485,12 +1410,6 @@ msgstr "Експорт на настройки"
 msgid "Tree In_fo"
 msgstr "Информация за дървото"
 
-msgid "_Document Path to Clipboard"
-msgstr "Пътя на документа в клипборда"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Копирай пътя до документа в клипборда"
-
 msgid "_Quit"
 msgstr "Изход"
 
@@ -1548,23 +1467,17 @@ msgstr "Вмъкване на котва..."
 msgid "Insert an Anchor"
 msgstr "Вмъкване на котва"
 
-msgid "New _Drawing Canvas"
-msgstr "_Ново платно за рисуване"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Създаване на ново платно за рисуване"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Режим за редактиране на платна"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Включване/изключване на режима за редактиране на платна"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Вмъкване на съдържание и свиваеми заглавки..."
+msgid "Insert T_OC..."
+msgstr "Вмъкване на _съдържание..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Вмъкване на съдържание и заглавки  колапсори и разширители"
+msgid "Insert Table of Contents"
+msgstr "Вмъкване на съдържание"
 
 msgid "Insert Timestam_p"
 msgstr "Вмъкване на времеви печат"
@@ -1598,12 +1511,6 @@ msgstr "Главни букви на селекция/дума"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Горед регистър на избрания текст/дума"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Превключи регистър главни/малки на селекцията/думата"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Превключване на регистъра на избрания текст"
 
 msgid "Cu_t"
 msgstr "_Изрязване"
@@ -1815,12 +1722,6 @@ msgstr "Клетка: _подравняване вдясно"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Подравняване вдясно на съдържанието на текущата клетка"
 
-msgid "_Edit Table Properties..."
-msgstr "Редактиране на свойствата на таблицата..."
-
-msgid "Edit the Table Properties"
-msgstr "Редактиране на свойствата на таблицата"
-
 msgid "Export _to CSV File..."
 msgstr "_Експорт в CSV файл..."
 
@@ -1830,17 +1731,17 @@ msgstr "Експортиране на таблица в CSV файл"
 msgid "Format"
 msgstr "Форматиране"
 
-msgid "Format Clo_ne"
-msgstr "Клонирай форматирането"
+msgid "Copy Format"
+msgstr "Копиране на формат"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Клонирайте типа текстов формат при курсора"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Копиране на формата на текста при курсора"
 
-msgid "Repeat _Last Format"
-msgstr "Повтори _последното форматиране"
+msgid "Apply Format"
+msgstr "Прилагане на формат"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Повтори последния тип форматиране на текста"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Прилагане на копирания или последно използвания формат върху избрания текст"
 
 msgid "_Remove Formatting"
 msgstr "Премахни форматирането"
@@ -1913,18 +1814,6 @@ msgstr "Заглавие H4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Заглавие H4 на избрания текст"
-
-msgid "Toggle h_5 Property"
-msgstr "Заглавие H5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Заглавие H5 на избрания текст"
-
-msgid "Toggle h_6 Property"
-msgstr "Заглавие H6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Заглавие H6 на избрания текст"
 
 msgid "Toggle _Small Property"
 msgstr "Малък шрифт"
@@ -2003,18 +1892,6 @@ msgstr "Махни отстъпа"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Махни отстъпа от текущия параграф"
-
-msgid "_Expand TOC Headers"
-msgstr "Разшири заглавките на съдържанието"
-
-msgid "Expand TOC Headers"
-msgstr "Разшири заглавки съдържание"
-
-msgid "_Collapse TOC Headers"
-msgstr "Свий  заглавките на съдържанието"
-
-msgid "Collapse TOC Headers"
-msgstr "Свий  заглавките на съдържанието"
 
 msgid "Tools"
 msgstr "Панел с инструменти"
@@ -2097,8 +1974,8 @@ msgstr "Постави клона, заедно с дъщерните клони
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Постави копирания клон с дъщерните клони"
 
-msgid "C_hange Node Properties..."
-msgstr "Промяна на свойствата на клон..."
+msgid "Node Pr_operties..."
+msgstr "Свойства на клона..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Редактиране на свойствата на избрания клон"
@@ -2244,18 +2121,6 @@ msgstr "Намиране в множество клони..."
 msgid "Find in Multiple Nodes"
 msgstr "Претърсване на съдържанието на всички клони"
 
-msgid "Find _Again"
-msgstr "Потърси отново"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Повторете последното търсене"
-
-msgid "Find _Back"
-msgstr "Потърси в обратен ред"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Повторете последното търсене в обратната посока"
-
 msgid "_Replace in Node Content..."
 msgstr "Заместване в съдържанието на клон..."
 
@@ -2264,12 +2129,6 @@ msgstr "Замяна в избраното съдържание на клон"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Замяна във множество клони..."
-
-msgid "Replace A_gain"
-msgstr "Замести отново"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Възстановяване на последната промяна"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Покажи диалога с всички съвпадения..."
@@ -2304,12 +2163,6 @@ msgstr "Покажи / Скрий меню бар"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Покажи / Скрий меню бар"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Покажи / Скрий лентата с инструменти"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Покажи / Скрий лентата с инструменти"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Покажи / Скрий статус бара"
 
@@ -2327,18 +2180,6 @@ msgstr "Превключване на фокуса дърво / текст"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Превключи фокус между Дърво и Текст"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Увеличи големината на иконките в лентата с инструменти"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Увеличи размера на иконите в панела с инструменти"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Намали размера на иконите на лентата с инструменти"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Намаляване размера на иконите в лентата с инструменти"
 
 msgid "Zoom _In"
 msgstr "_Увеличи"
@@ -2535,12 +2376,6 @@ msgstr "Преименуване"
 msgid "Rename Embedded File"
 msgstr "Преименуване на вложения  файл"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Съхрани блока с Latex в PNG формат..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Съхрани избрания Latex блок като PNG формат"
-
 msgid "_Edit LatexBox..."
 msgstr "Редактиране на Latex блок..."
 
@@ -2571,8 +2406,8 @@ msgstr "Съхрани изображението PNG в формат..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Съхрани избраното изображение в PNG формат"
 
-msgid "Image _Properties..."
-msgstr "_Свойства на изображението..."
+msgid "C_rop Image"
+msgstr "Изрязване на изображението"
 
 msgid "C_ut Image"
 msgstr "Изрежи изображение"
@@ -2613,12 +2448,6 @@ msgstr "Прочитане с OCR на текста на това изображ
 msgid "Edit the Underlying Link"
 msgstr "Редактиране на основната връзка"
 
-msgid "C_ut Link"
-msgstr "Изрежи линк"
-
-msgid "Cut the Selected Link"
-msgstr "Изрязване на избраната връзка"
-
 msgid "_Copy Link"
 msgstr "Копиране на връзка"
 
@@ -2627,12 +2456,6 @@ msgstr "Копиране на избраната връзка"
 
 msgid "Dismiss the Selected Link"
 msgstr "Отхвърляне на маркираната връзка"
-
-msgid "_Delete Link"
-msgstr "Изтриване на връзка"
-
-msgid "Delete the Selected Link"
-msgstr "Премахване на избраната връзка"
 
 msgid "Tree Explorer"
 msgstr "Изследовател на дърво"
@@ -2693,6 +2516,9 @@ msgstr "Използвай относителен път за файлове и 
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Пренасяне на редовете в новите клони"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "При тройно щракване с мишката избор на цяло изречение"
 
 msgid "Text Editor"
 msgstr "Текстов редактор"
@@ -3030,6 +2856,9 @@ msgstr "Меню:"
 msgid "Link"
 msgstr "Връзка"
 
+msgid "Website"
+msgstr "Уебсайт"
+
 msgid "Table Cell"
 msgstr "Клетка на таблица"
 
@@ -3209,14 +3038,11 @@ msgstr "Заглавие 6"
 msgid "Highlight"
 msgstr "Открояване"
 
-msgid "Clone"
-msgstr "Клониране"
-
-msgid "Again"
-msgstr "Отново"
-
 msgid "Code"
 msgstr "Код"
+
+msgid "Spelling"
+msgstr "Правопис"
 
 msgid "Bullets"
 msgstr "Водачи"
@@ -3242,10 +3068,7 @@ msgstr "Картина"
 msgid "Drawing"
 msgstr "Рисунка"
 
-msgid "Draw"
-msgstr "Рисуване"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Съдържание"
 
 msgid "Symbol"
@@ -3356,6 +3179,9 @@ msgstr "Пренасяне"
 msgid "No Fill"
 msgstr "Без запълване"
 
+msgid "Pixels"
+msgstr "Пиксели"
+
 msgid "Keep Shape"
 msgstr "Запази формата"
 
@@ -3371,11 +3197,23 @@ msgstr "Обърни верт."
 msgid "Crop"
 msgstr "Изрязване"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter изрязва, Esc отменя"
+
 msgid "Show Text"
 msgstr "Покажи текста"
 
 msgid "Find a node"
 msgstr "Намиране на възел"
+
+msgid "Place in the Node"
+msgstr "Място във възела"
+
+msgid "Start of the Node"
+msgstr "Начало на възела"
+
+msgid "Insert Link"
+msgstr "Вмъкване на връзка"
 
 msgid "Are you sure to Reset to Default?"
 msgstr ""

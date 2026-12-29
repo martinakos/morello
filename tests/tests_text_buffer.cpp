@@ -196,10 +196,10 @@ TEST(TextBufferTest, MarksAndSelection)
     EXPECT_EQ(0, buffer->property_cursor_position());
 }
 
-TEST(TextBufferTest, LineFormatsAndHiddenLines)
+TEST(TextBufferTest, LineFormats)
 {
     const CtTextBufferPtr buffer = CtTextBuffer::create();
-    buffer->set_text("title\nhidden 1\nhidden 2\nnext");
+    buffer->set_text("title\nfolded 1\nfolded 2\nnext");
     const auto tag = [&](const char* property, const char* value) { return buffer->get_tag_table()->name_exist_or_create(property, value); };
     buffer->apply_tag_by_name(tag("justification", "center"), buffer->get_iter_at_offset(0), buffer->get_iter_at_offset(3));
     buffer->apply_tag_by_name(tag("indent", "2"), buffer->get_iter_at_line(1), buffer->get_iter_at_offset(9));
@@ -208,14 +208,9 @@ TEST(TextBufferTest, LineFormatsAndHiddenLines)
     EXPECT_EQ(Qt::AlignHCenter, block(0).blockFormat().alignment() & Qt::AlignHorizontal_Mask);
     EXPECT_EQ(100, block(1).blockFormat().leftMargin());
     EXPECT_EQ(0, block(2).blockFormat().leftMargin());
-    EXPECT_TRUE(block(0).isVisible());
-    EXPECT_FALSE(block(1).isVisible());
-    EXPECT_FALSE(block(2).isVisible());
-    EXPECT_TRUE(block(3).isVisible());
-    EXPECT_EQ("title\nnext", buffer->get_text(false).raw());
-    buffer->remove_tag_by_name("invisible_h1", buffer->begin(), buffer->end());
-    EXPECT_TRUE(block(1).isVisible());
-    EXPECT_EQ(100, block(1).blockFormat().leftMargin());
+    // Text that CherryTree folded under a heading is shown, and the file keeps its format
+    for (int i = 0; i < 4; ++i) EXPECT_TRUE(block(i).isVisible());
+    EXPECT_NE(std::string::npos, buildContentFromBuffer(buffer).toXml().find("invisible"));
 }
 
 TEST(TextBufferTest, LookOfTheTags)
@@ -231,6 +226,10 @@ TEST(TextBufferTest, LookOfTheTags)
     // the colour that the user chose is seen in a link and in monospace text
     EXPECT_EQ(QColor("#ff0000"), format({{"link", "webs http://a"}, {"foreground", "#ff0000"}, {"family", "monospace"}}).foreground().color());
     EXPECT_EQ(QColor("#ffff00"), format({{"background", "#ffffffff0000"}}).background().color());
+    // a link has a line, and may be without it
+    EXPECT_TRUE(format({{"link", "node 1"}}).fontUnderline());
+    EXPECT_FALSE(format({{"link", "node 1"}, {"underline", "none"}}).fontUnderline());
+    EXPECT_EQ(format({{"link", "node 1"}}).foreground(), format({{"link", "node 1"}, {"underline", "none"}}).foreground());
     // zoom
     const CtTextBufferPtr buffer = CtTextBuffer::create(pTable);
     buffer->insert_with_attributes(buffer->begin(), "big", {{"scale", "h1"}});

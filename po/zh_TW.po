@@ -50,6 +50,9 @@ msgstr "不支援在表格儲存格中插入水平線。"
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "取回節點'%s'內容失敗"
 
+msgid "No Headings Were Found."
+msgstr "找不到標題。"
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "不支援在格式化表格的儲存格中插入目錄。"
@@ -156,9 +159,6 @@ msgstr "當前通信期沒有格式化操作歷史."
 
 msgid "Link Name"
 msgstr "連結名稱"
-
-msgid "Insert/Edit Link"
-msgstr "插入/編輯連結"
 
 msgid "Pick a Foreground Color"
 msgstr "選擇前景色"
@@ -307,12 +307,6 @@ msgstr "要移除密碼保護嗎？"
 msgid "This document has no password protected areas."
 msgstr "此文件沒有受密碼保護的區域。"
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "工具欄圖示已經最大."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "工具欄圖示已經最小."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "允許 AI 代理程式刪除，直到 %s"
@@ -407,18 +401,11 @@ msgstr "允許"
 msgid "Pick a Color"
 msgstr "選擇顏色"
 
-msgid "Image Properties"
-msgstr "圖片屬性"
-
 msgid "Rotate Left"
 msgstr "向左旋轉"
 
 msgid "Rotate Right"
 msgstr "向右旋轉"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "為了裁剪圖像，請使用滑鼠選擇區域，然後按一下“確定”"
 
 msgid "Flip Horizontally"
 msgstr "水平翻轉"
@@ -426,11 +413,11 @@ msgstr "水平翻轉"
 msgid "Flip Vertically"
 msgstr "垂直翻轉"
 
-msgid "Pixels"
-msgstr "像素"
-
 msgid "Percentage"
 msgstr "百分比"
+
+msgid "Original Size"
+msgstr "原始大小"
 
 msgid "Lock aspect ratio"
 msgstr "鎖定長寬比"
@@ -443,6 +430,9 @@ msgstr "高"
 
 msgid "Show OCR Text"
 msgstr "顯示 OCR 文字"
+
+msgid "Information"
+msgstr "資訊"
 
 msgid "OCR"
 msgstr "OCR"
@@ -458,12 +448,6 @@ msgstr "找不到文字"
 
 msgid "Not scanned"
 msgstr "未掃描"
-
-msgid "Rescan OCR"
-msgstr "重新辨識文字"
-
-msgid "Latex Text"
-msgstr "LaTeX 文字"
 
 msgid "Tutorial"
 msgstr "教學"
@@ -507,11 +491,11 @@ msgstr "背景"
 msgid "Color"
 msgstr "顏色"
 
+msgid "Default Color"
+msgstr "預設顏色"
+
 msgid "Opacity"
 msgstr "不透明度"
-
-msgid "Appearance"
-msgstr "外觀"
 
 msgid "Corner Radius"
 msgstr "圓角半徑"
@@ -522,29 +506,11 @@ msgstr "畫布未使用時也顯示邊框"
 msgid "Insert Table"
 msgstr "插入表格"
 
-msgid "Table Size"
-msgstr "表格大小"
-
 msgid "Rows"
 msgstr "列"
 
 msgid "Columns"
 msgstr "欄"
-
-msgid "Column Properties"
-msgstr "欄屬性"
-
-msgid "Min Width"
-msgstr "最小寬度"
-
-msgid "Min Height"
-msgstr "最小高度"
-
-msgid "Import from CSV File"
-msgstr "從 CSV 檔案匯入"
-
-msgid "Edit Table Properties"
-msgstr "編輯表格屬性"
 
 msgid "None"
 msgstr "無"
@@ -570,6 +536,9 @@ msgstr "欄寬"
 msgid "Row Height"
 msgstr "列高"
 
+msgid "From CSV File..."
+msgstr "從 CSV 檔案..."
+
 msgid "Left"
 msgstr "左"
 
@@ -588,19 +557,7 @@ msgstr "中間"
 msgid "Bottom"
 msgstr "底端"
 
-msgid "Text Alignment"
-msgstr "文字對齊"
-
-msgid "Horizontal:"
-msgstr "水平："
-
-msgid "Vertical:"
-msgstr "垂直："
-
 msgid "Wrap text"
-msgstr "文字換行"
-
-msgid "Text Reflow"
 msgstr "文字換行"
 
 msgid "Border"
@@ -636,17 +593,11 @@ msgstr ""
 "為了清除所有排除項，請使用選單：\n"
 "搜索 -> 從搜尋中清除所有排除項"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "至少有一個節點因為唯讀而未變更。"
-
 msgid "Node Name"
 msgstr "節點名稱"
 
 msgid "Line"
 msgstr "行"
-
-msgid "Line Content"
-msgstr "首行內容"
 
 msgid "Text in Images"
 msgstr "圖片中的文字"
@@ -654,17 +605,11 @@ msgstr "圖片中的文字"
 msgid "Canvas"
 msgstr "畫布"
 
+msgid "Read only: it stays as it is"
+msgstr "唯讀：保持不變"
+
 msgid "Replace in Multiple Nodes"
 msgstr "在多個節點中替換"
-
-msgid "Replace in Current Node"
-msgstr "在當前節點中替換"
-
-msgid "Search in Multiple Nodes"
-msgstr "在多個節點中搜尋"
-
-msgid "Search in Current Node"
-msgstr "在當前節點中搜尋"
 
 msgid "Search for"
 msgstr "查找"
@@ -693,44 +638,20 @@ msgstr "口音不敏感"
 msgid "Override Exclusions"
 msgstr "覆蓋排除"
 
-msgid "More Words, Exact Match"
-msgstr "更多文字，精確匹配"
+msgid "Several Words"
+msgstr "多個字詞"
 
-msgid "More Words, Disregard Order"
-msgstr "更多文字，不照順序"
+msgid "Exact Phrase"
+msgstr "精確片語"
 
-msgid "More Words, Match Any"
-msgstr "更多文字，符合任一"
+msgid "All Words"
+msgstr "所有字詞"
+
+msgid "Any Word"
+msgstr "任一字詞"
 
 msgid "Forward"
 msgstr "向前"
-
-msgid "Backward"
-msgstr "向後"
-
-msgid "All, List Matches"
-msgstr "所有，並列出符合"
-
-msgid "First From Selection"
-msgstr "在所選中搜尋"
-
-msgid "First in All Range"
-msgstr "在當前頁搜尋"
-
-msgid "Time filter"
-msgstr "時間篩選器"
-
-msgid "Node Created After"
-msgstr "在此之後創建的節點"
-
-msgid "Node Created Before"
-msgstr "在此之前創建的節點"
-
-msgid "Node Modified After"
-msgstr "在此之後修改的節點"
-
-msgid "Node Modified Before"
-msgstr "在此之前修改過的節點"
 
 msgid "Node Content"
 msgstr "節點內容"
@@ -741,17 +662,14 @@ msgstr "節點名稱和標籤"
 msgid "Drawing Canvases"
 msgstr "繪圖畫布"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "已選擇的節點和子節點"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "顯示循環搜尋/替換對話框"
-
 msgid "Replace in Link Targets"
 msgstr "在連結目標替換"
 
-msgid "Replace options"
-msgstr "取代選項"
+msgid "All Nodes"
+msgstr "所有節點"
+
+msgid "With Subnodes"
+msgstr "包含子節點"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -760,31 +678,39 @@ msgstr ""
 "「替換」欄位為空：所有找到的符合項目都將被刪除。\n"
 "是否繼續？"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "已取代：%s。復原一次即可全部還原。"
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"搜尋後頁面已變更，未取代任何內容。\n"
+"清單已更新：請檢查後再按一次按鈕。"
+
+msgid "Replace 1 Match"
+msgstr "取代 1 個相符項目"
+
+msgid "Replace %s Matches"
+msgstr "取代 %s 個相符項目"
+
 msgid "Matches"
 msgstr "已符合"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>符合模式 '%s' 未找到<b>"
 
 msgid "Close"
 msgstr "關閉"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "隱藏 (用 『%s』 恢復)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "重複上次搜尋/替換"
-
-msgid "Find Previous"
-msgstr "查找上一個"
-
-msgid "Find Next"
-msgstr "查找下一個"
+msgid "Look in"
+msgstr "尋找範圍"
 
 msgid "Replace"
 msgstr "替換"
+
+msgid "Filters"
+msgstr "篩選"
+
+msgid "Select All"
+msgstr "全選"
 
 msgid "Undo"
 msgstr "撤銷"
@@ -851,6 +777,9 @@ msgstr "從調色盤中移除使用者顏色"
 msgid "Remove"
 msgstr "刪除"
 
+msgid "Add a tag"
+msgstr "新增標籤"
+
 msgid "Select"
 msgstr "選取"
 
@@ -863,6 +792,18 @@ msgstr "建立時間"
 msgid "Modified"
 msgstr "修改時間"
 
+msgid "Any Time"
+msgstr "任何時間"
+
+msgid "After"
+msgstr "晚於"
+
+msgid "Before"
+msgstr "早於"
+
+msgid "Between"
+msgstr "介於"
+
 msgid "Select File"
 msgstr "選擇檔案"
 
@@ -872,33 +813,15 @@ msgstr "選擇目錄"
 msgid "Save File as"
 msgstr "檔案另存為"
 
-msgid "To WebSite"
-msgstr "連接到網址"
-
-msgid "To File"
-msgstr "連接到檔案"
-
-msgid "To Folder"
-msgstr "到目錄"
-
-msgid "To Node"
-msgstr "連接到節點"
-
-msgid "Anchor Name (optional)"
-msgstr "錨點名稱(可選)"
-
 msgid "Find"
 msgstr "尋找"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "在已選中的節點中沒有錨點."
-
-msgid "Choose Existing Anchor"
-msgstr "選擇現有的錨點"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "符合模式 '%s' 未找到"
+
+msgid "Ticked: %s of %s"
+msgstr "已勾選：%s / %s"
 
 msgid "Command Palette"
 msgstr "命令選項板"
@@ -933,17 +856,14 @@ msgstr "底線"
 msgid "Strikethrough"
 msgstr "刪除線"
 
-msgid "Use Selected Color"
-msgstr "使用所選顏色"
-
 msgid "Use Selected Icon"
 msgstr "使用所選圖示"
 
 msgid "Select Node Icon"
 msgstr "選擇節點圖示"
 
-msgid "Tags for Searching"
-msgstr "搜尋標籤"
+msgid "Default Icon"
+msgstr "預設圖示"
 
 msgid "Choose Existing Tag"
 msgstr "選擇現有的標籤"
@@ -984,6 +904,9 @@ msgstr "總大小"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "按 Enter 搜尋"
 
 msgid "Images"
 msgstr "圖片"
@@ -1410,6 +1333,9 @@ msgstr "表格(_T)"
 msgid "File"
 msgstr "檔案"
 
+msgid "Folder"
+msgstr "資料夾"
+
 msgid "_New Instance..."
 msgstr "新建實例(_N)..."
 
@@ -1470,12 +1396,6 @@ msgstr "匯出配置"
 msgid "Tree In_fo"
 msgstr "樹訊息(_F)"
 
-msgid "_Document Path to Clipboard"
-msgstr "文件路徑到剪貼板(_D)"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "將文件路徑複製到剪貼板"
-
 msgid "_Quit"
 msgstr "退出(_Q)"
 
@@ -1533,23 +1453,17 @@ msgstr "插入錨點(_A)..."
 msgid "Insert an Anchor"
 msgstr "插入一個錨點"
 
-msgid "New _Drawing Canvas"
-msgstr "新增繪圖畫布(_D)"
-
-msgid "Create a New Drawing Canvas"
-msgstr "建立新的繪圖畫布"
-
 msgid "Canvas _Editing Mode"
 msgstr "畫布編輯模式(_E)"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "開啟/關閉畫布編輯模式"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "插入 T_OC 和標頭折疊器..."
+msgid "Insert T_OC..."
+msgstr "插入目錄(_O)..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "插入目錄和標題折疊器/擴展器"
+msgid "Insert Table of Contents"
+msgstr "插入目錄"
 
 msgid "Insert Timestam_p"
 msgstr "插入時間戳(_P)"
@@ -1583,12 +1497,6 @@ msgstr "選中文字轉換為大寫(_U)"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "選中文字轉換為大寫"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "切換已選中文字的大小寫(_T)"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "切換已選中文字的大小寫"
 
 msgid "Cu_t"
 msgstr "剪下(_T)"
@@ -1800,12 +1708,6 @@ msgstr "儲存格靠右對齊(_R)"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "將目前儲存格的內容靠右對齊"
 
-msgid "_Edit Table Properties..."
-msgstr "編輯表格屬性(_E)..."
-
-msgid "Edit the Table Properties"
-msgstr "編輯表格屬性"
-
 msgid "Export _to CSV File..."
 msgstr "匯出至 CSV 檔案(_T)..."
 
@@ -1815,17 +1717,17 @@ msgstr "匯出表格為 CSV 檔案"
 msgid "Format"
 msgstr "格式化"
 
-msgid "Format Clo_ne"
-msgstr "複製格式(_N)"
+msgid "Copy Format"
+msgstr "複製格式"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "在游標處複製文字格式類型"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "複製游標處文字的格式"
 
-msgid "Repeat _Last Format"
-msgstr "重複_上次格式"
+msgid "Apply Format"
+msgstr "套用格式"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "重複最近使用的文字格式類型"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "將已複製的格式或最近使用的格式套用到所選文字"
 
 msgid "_Remove Formatting"
 msgstr "移除格式化(_R)"
@@ -1898,18 +1800,6 @@ msgstr "切換h_4屬性"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "切換選定文字的h4屬性"
-
-msgid "Toggle h_5 Property"
-msgstr "切換h_5屬性"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "切換所選文字的h5屬性"
-
-msgid "Toggle h_6 Property"
-msgstr "切換h_6屬性"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "切換選定文字的h6屬性"
 
 msgid "Toggle _Small Property"
 msgstr "切換小字(_S)"
@@ -1988,18 +1878,6 @@ msgstr "取消縮排段落(_U)"
 
 msgid "Unindent the Current Paragraph"
 msgstr "解除當前段落的縮排"
-
-msgid "_Expand TOC Headers"
-msgstr "展開目錄標題(_E)"
-
-msgid "Expand TOC Headers"
-msgstr "展開目錄標題"
-
-msgid "_Collapse TOC Headers"
-msgstr "折疊目錄標題(_C)"
-
-msgid "Collapse TOC Headers"
-msgstr "折疊所有目錄標題"
 
 msgid "Tools"
 msgstr "工具"
@@ -2082,8 +1960,8 @@ msgstr "貼上節點跟子節點(_P)"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "貼上已複製的節點和子節點"
 
-msgid "C_hange Node Properties..."
-msgstr "修改節點屬性(_H)..."
+msgid "Node Pr_operties..."
+msgstr "節點屬性(_H)..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "編輯當前所選節點的屬性"
@@ -2229,18 +2107,6 @@ msgstr "在所有節點內容中搜尋(_I)..."
 msgid "Find in Multiple Nodes"
 msgstr "在所有節點內容中搜尋"
 
-msgid "Find _Again"
-msgstr "重複搜尋(_A)"
-
-msgid "Iterate the Last Find Operation"
-msgstr "重複上次的搜尋操作"
-
-msgid "Find _Back"
-msgstr "反向搜尋(_B)"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "反方向重複上次搜尋"
-
 msgid "_Replace in Node Content..."
 msgstr "在節點內容中替換(_R)..."
 
@@ -2249,12 +2115,6 @@ msgstr "在當前已選節點內容中替換"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "在多個節點中替換(_M)..."
-
-msgid "Replace A_gain"
-msgstr "重複上次替換(_G)"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "重複上次替換操作"
 
 msgid "Show All Matches _Dialog..."
 msgstr "顯示所有已符合的對話框(_D)..."
@@ -2289,12 +2149,6 @@ msgstr "顯示/隱藏工具欄(_M)"
 msgid "Toggle Show/Hide Menubar"
 msgstr "切換工具欄的顯示"
 
-msgid "Show/Hide Tool_bar"
-msgstr "顯示/隱藏工具欄(_B)"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "切換工具欄的顯示"
-
 msgid "Show/Hide _Statusbar"
 msgstr "顯示/隱藏狀態列(_S)"
 
@@ -2312,18 +2166,6 @@ msgstr "切換樹/文字焦點(_F)"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "在樹和文字件切換焦點"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "增加工具欄圖示大小(_I)"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "增加工具欄圖示大小"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "減少工具欄圖示大小(_D)"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "減少工具欄圖示大小"
 
 msgid "Zoom _In"
 msgstr "放大(_I)"
@@ -2520,12 +2362,6 @@ msgstr "重命名(_R)"
 msgid "Rename Embedded File"
 msgstr "命名嵌入檔案"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "將 LaTeXBox 另存為 PNG(_S)..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "將選中 LaTeXBox 另存為 PNG 檔案"
-
 msgid "_Edit LatexBox..."
 msgstr "編輯 LaTeXBox(_E)..."
 
@@ -2556,8 +2392,8 @@ msgstr "圖片另存為 PNG(_S)..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "將選中圖片另存為 PNG 檔案"
 
-msgid "Image _Properties..."
-msgstr "圖片屬性(_P)..."
+msgid "C_rop Image"
+msgstr "裁剪圖片(_R)"
 
 msgid "C_ut Image"
 msgstr "剪切圖片(_U)"
@@ -2598,12 +2434,6 @@ msgstr "對此圖片進行文字辨識"
 msgid "Edit the Underlying Link"
 msgstr "編輯相關連結"
 
-msgid "C_ut Link"
-msgstr "剪切連結(_U)"
-
-msgid "Cut the Selected Link"
-msgstr "剪切已選擇連結"
-
 msgid "_Copy Link"
 msgstr "複製連結(_C)"
 
@@ -2612,12 +2442,6 @@ msgstr "複製已選擇連結"
 
 msgid "Dismiss the Selected Link"
 msgstr "取消選中連結"
-
-msgid "_Delete Link"
-msgstr "刪除連結(_D)"
-
-msgid "Delete the Selected Link"
-msgstr "刪除已選擇連結"
 
 msgid "Tree Explorer"
 msgstr "樹型資源管理器"
@@ -2678,6 +2502,9 @@ msgstr "對檔案和目錄使用相對路徑"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "新節點自動換行"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "三次點擊選擇整個段落"
 
 msgid "Text Editor"
 msgstr "文字編輯器"
@@ -3015,6 +2842,9 @@ msgstr "功能表："
 msgid "Link"
 msgstr "連結"
 
+msgid "Website"
+msgstr "網站"
+
 msgid "Table Cell"
 msgstr "表格儲存格"
 
@@ -3185,14 +3015,11 @@ msgstr "標題 6"
 msgid "Highlight"
 msgstr "醒目提示"
 
-msgid "Clone"
-msgstr "複製格式"
-
-msgid "Again"
-msgstr "重複"
-
 msgid "Code"
 msgstr "程式碼"
+
+msgid "Spelling"
+msgstr "拼寫"
 
 msgid "Bullets"
 msgstr "項目符號"
@@ -3218,10 +3045,7 @@ msgstr "圖片"
 msgid "Drawing"
 msgstr "繪圖"
 
-msgid "Draw"
-msgstr "繪製"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "目錄"
 
 msgid "Symbol"
@@ -3332,6 +3156,9 @@ msgstr "換行"
 msgid "No Fill"
 msgstr "無填滿"
 
+msgid "Pixels"
+msgstr "像素"
+
 msgid "Keep Shape"
 msgstr "保持比例"
 
@@ -3347,11 +3174,23 @@ msgstr "垂直翻轉"
 msgid "Crop"
 msgstr "裁剪"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter 裁剪，Esc 取消"
+
 msgid "Show Text"
 msgstr "顯示文字"
 
 msgid "Find a node"
 msgstr "尋找節點"
+
+msgid "Place in the Node"
+msgstr "節點中的位置"
+
+msgid "Start of the Node"
+msgstr "節點開頭"
+
+msgid "Insert Link"
+msgstr "插入連結"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "您確定要重設為預設值嗎？"

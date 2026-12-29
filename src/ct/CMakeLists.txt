@@ -44,6 +44,7 @@ list(TRANSFORM CT_ICONS PREPEND ${CMAKE_SOURCE_DIR}/icons/ OUTPUT_VARIABLE CT_IC
 add_library(morello_shared STATIC
   ct_text_buffer.cc
   ct_text_iter_util.cc
+  ct_headings.cc
   ct_buffer_converter.cc
   ct_list.cc
   ct_text_edit_session.cc
@@ -58,6 +59,7 @@ add_library(morello_shared STATIC
   ct_widgets.cc
   ct_table.cc
   ct_image.cc
+  ct_image_crop.cc
   ct_text_view.cc
   ct_spell.cc
   ct_code_colours.cc
@@ -74,6 +76,7 @@ add_library(morello_shared STATIC
   ct_protected_area.cc
   ct_command_bridge.cc
   ct_timeline_panel.cc
+  ct_dialog_widgets.cc
   ct_dialogs_gen_purp.cc
   ct_dialogs_tree.cc
   ct_dialogs_link.cc

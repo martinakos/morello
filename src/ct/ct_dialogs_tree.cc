@@ -22,11 +22,13 @@
 
 #include "ct_buffer_converter.h"
 #include "ct_config.h"
+#include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
 #include "ct_protected_area.h"
+#include "ct_style.h"
 #include "ct_tree_view.h"
 #include "ct_treestore.h"
 #include <QCheckBox>
@@ -37,10 +39,15 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QMenu>
+#include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QStyledItemDelegate>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QWidgetAction>
 
 namespace {
 
@@ -86,123 +93,214 @@ CtString format_size(const size_t bytes)
     return QString::number(static_cast<double>(bytes) / (1024.0 * 1024.0), 'f', 1) + " MB";
 }
 
-QIcon colour_icon(const QColor& colour)
+// Not valid is no colour: an empty box
+QIcon colour_icon(const QColor& colour, const QPalette& palette)
 {
-    QPixmap pixmap{30, 18};
-    pixmap.fill(colour);
+    constexpr int size{18}, scale{3};
+    QPixmap pixmap{size * scale, size * scale};
+    pixmap.setDevicePixelRatio(scale);
+    pixmap.fill(Qt::transparent);
+    QPainter painter{&pixmap};
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(CtStyleColours::get(palette).fieldLine);
+    painter.setBrush(colour.isValid() ? QBrush{colour} : QBrush{Qt::NoBrush});
+    painter.drawRoundedRect(QRectF{1.5, 1.5, size - 3., size - 3.}, 4., 4.);
+    if (not colour.isValid()) painter.drawLine(QPointF{4., size - 4.}, QPointF{size - 4., 4.});
+    painter.end();
     return pixmap;
 }
 
+// Only icons, with a round box behind the chosen one
+class IconDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    void paint(QPainter* pPainter, const QStyleOptionViewItem& option, const QModelIndex& index) const override {
+        const CtStyleColours& colours = CtStyleColours::get(option.palette);
+        const bool isChosen = option.state & QStyle::State_Selected;
+        if (isChosen or option.state & QStyle::State_MouseOver) {
+            pPainter->save();
+            pPainter->setRenderHint(QPainter::Antialiasing);
+            pPainter->setPen(isChosen ? QPen{colours.accent} : QPen{Qt::NoPen});
+            pPainter->setBrush(isChosen ? colours.selection : colours.hover);
+            pPainter->drawRoundedRect(QRectF{option.rect}.adjusted(1.5, 1.5, -1.5, -1.5), 6., 6.);
+            pPainter->restore();
+        }
+        const QRect icon{option.rect.center() - QPoint{option.decorationSize.width() / 2 - 1, option.decorationSize.height() / 2 - 1}, option.decorationSize};
+        index.data(Qt::DecorationRole).value<QIcon>().paint(pPainter, icon);
+    }
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex&) const override { return option.decorationSize + QSize{12, 12}; }
+};
+
+// What belongs together, in a round box
+class Panel : public QWidget
+{
+protected:
+    void paintEvent(QPaintEvent*) override {
+        const CtStyleColours& colours = CtStyleColours::get(palette());
+        QPainter painter{this};
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(colours.line);
+        painter.setBrush(colours.side);
+        painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 8., 8.);
+    }
+};
+
 } // namespace
 
-bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, CtNodeData& nodeData, const std::set<CtString>& tags_set)
+bool CtDialogs::node_prop_dialog(const CtString& title, const CtString& okName, CtMainWin* pCtMainWin, CtNodeData& nodeData, const int depth, const std::set<CtString>& tags_set)
 {
     CtConfig* pCtConfig = pCtMainWin->get_ct_config();
     CtTreeStore& treeStore = pCtMainWin->get_tree_store();
     QDialog dialog{pCtMainWin};
+    dialog.setObjectName("node_properties");
     dialog.setWindowTitle(title);
-    dialog.setMinimumWidth(420);
+    dialog.setMinimumWidth(480);
     auto pLayout = new QVBoxLayout{&dialog};
 
-    // ---- name
-    auto pNameBox = group_box(_("Node Name"));
-    auto pNameLayout = new QVBoxLayout{pNameBox};
-    auto pEntryName = new QLineEdit{nodeData.name};
-    pNameLayout->addWidget(pEntryName);
-    auto pStyleLayout = new QHBoxLayout;
-    const auto f_check = [](const CtString& label, const bool on, QBoxLayout* pTo) {
-        auto pCheck = new QCheckBox{label};
-        pCheck->setChecked(on);
-        pTo->addWidget(pCheck);
-        return pCheck;
-    };
-    auto pBold = f_check(_("Bold"), nodeData.isBold, pStyleLayout);
-    auto pItalic = f_check(_("Italic"), nodeData.isItalic, pStyleLayout);
-    auto pUnderline = f_check(_("Underline"), nodeData.isUnderline, pStyleLayout);
-    auto pStrikethrough = f_check(_("Strikethrough"), nodeData.isStrikethrough, pStyleLayout);
-    pStyleLayout->addStretch();
-    pNameLayout->addLayout(pStyleLayout);
-
-    auto pLookGrid = new QGridLayout;
-    pLookGrid->setHorizontalSpacing(8);
-    pNameLayout->addLayout(pLookGrid);
-    CtString colour = not nodeData.foregroundRgb24.empty() ? CtString{nodeData.foregroundRgb24} :
-                      not pCtConfig->currColour_nn.empty() ? pCtConfig->currColour_nn : CtString{"red"};
-    auto pUseColour = new QCheckBox{_("Use Selected Color")};
-    pUseColour->setChecked(not nodeData.foregroundRgb24.empty());
-    auto pColour = new QPushButton{colour_icon(to_qcolor(colour)), QString{}};
-    pColour->setIconSize(QSize{30, 18});
-    pColour->setAutoDefault(false);
-    pColour->setEnabled(pUseColour->isChecked());
-    pLookGrid->addWidget(pUseColour, 0, 0);
-    pLookGrid->addWidget(pColour, 0, 1);
-    auto pUseIcon = new QCheckBox{_("Use Selected Icon")};
-    pUseIcon->setChecked(nodeData.customIconId > 0 and nodeData.customIconId < static_cast<uint32_t>(CtStockIcon::size()));
-    int iconId = pUseIcon->isChecked() ? static_cast<int>(nodeData.customIconId) : pCtConfig->lastIconSel;
-    if (iconId <= 0 or iconId >= static_cast<int>(CtStockIcon::size())) iconId = CtConst::NODE_CUSTOM_ICONS_ORDERED.front();
-    auto pIcon = new QPushButton{CtIcons::icon(CtStockIcon::at(iconId)), QString{}};
-    pIcon->setFixedWidth(pColour->sizeHint().width());
+    // ---- icon and name
+    int iconId = nodeData.customIconId < static_cast<uint32_t>(CtStockIcon::size()) ? static_cast<int>(nodeData.customIconId) : 0;
+    auto pIcon = new QPushButton;
+    pIcon->setObjectName("node_icon");
+    pIcon->setToolTip(_("Select Node Icon"));
+    pIcon->setAccessibleName(_("Select Node Icon"));
+    pIcon->setIconSize(QSize{20, 20});
     pIcon->setAutoDefault(false);
-    pIcon->setEnabled(pUseIcon->isChecked());
-    pLookGrid->addWidget(pUseIcon, 1, 0);
-    pLookGrid->addWidget(pIcon, 1, 1);
-    pLookGrid->setColumnStretch(2, 1);
-    pLayout->addWidget(pNameBox);
-    QObject::connect(pUseColour, &QCheckBox::toggled, pColour, &QWidget::setEnabled);
-    QObject::connect(pUseIcon, &QCheckBox::toggled, pIcon, &QWidget::setEnabled);
-    QObject::connect(pColour, &QPushButton::clicked, &dialog, [&]() {
-        if (CtPickDlgState::SELECTED == colour_pick_dialog(pCtMainWin, _("Pick a Color"), colour, false/*allow_remove_colour*/)) {
-            pColour->setIcon(colour_icon(to_qcolor(colour)));
-        }
+    const auto f_show_icon = [&]() { pIcon->setIcon(CtIcons::icon(treeStore.get_node_icon(depth, static_cast<uint32_t>(iconId)))); };
+    f_show_icon();
+    auto pIconMenu = new QMenu{pIcon};
+    auto pIconList = new QListWidget;
+    pIconList->setObjectName("node_icons");
+    pIconList->setViewMode(QListView::IconMode);
+    pIconList->setMovement(QListView::Static);
+    pIconList->setIconSize(QSize{24, 24});
+    pIconList->setGridSize(QSize{36, 36});
+    pIconList->setFixedSize(10 * 36 + 20, 7 * 36 + 4);
+    pIconList->setFrameShape(QFrame::NoFrame);
+    pIconList->setItemDelegate(new IconDelegate{pIconList});
+    pIconList->setMouseTracking(true);
+    for (const int id : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+        auto pItem = new QListWidgetItem{CtIcons::icon(CtStockIcon::at(id)), QString{}, pIconList};
+        pItem->setData(Qt::UserRole, id);
+        if (id == (iconId > 0 ? iconId : pCtConfig->lastIconSel)) pIconList->setCurrentItem(pItem);
+    }
+    auto pIconAction = new QWidgetAction{pIconMenu};
+    pIconAction->setDefaultWidget(pIconList);
+    pIconMenu->addAction(pIconAction);
+    pIconMenu->addSeparator();
+    const auto f_choose_icon = [&](const int id) {
+        iconId = id;
+        f_show_icon();
+        pIconMenu->close();
+    };
+    pIconMenu->addAction(_("Default Icon"), &dialog, [&]() { f_choose_icon(0); })->setObjectName("node_icon_default");
+    QObject::connect(pIconMenu, &QMenu::aboutToShow, pIconList, [pIconList]() {
+        QTimer::singleShot(0, pIconList, [pIconList]() {
+            pIconList->setFocus();
+            if (pIconList->currentItem()) pIconList->scrollToItem(pIconList->currentItem(), QAbstractItemView::PositionAtCenter);
+        });
     });
-    QObject::connect(pIcon, &QPushButton::clicked, &dialog, [&]() {
-        std::vector<CtChooseItem> items;
-        size_t selected{0u};
-        for (const int id : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
-            if (id == iconId) selected = items.size();
-            items.push_back(CtChooseItem{CtStockIcon::at(id), {}});
-        }
-        if (const auto chosen = choose_item_dialog(dialog, _("Select Node Icon"), items, selected, true/*as_grid*/)) {
-            iconId = CtConst::NODE_CUSTOM_ICONS_ORDERED.at(*chosen);
-            pIcon->setIcon(CtIcons::icon(CtStockIcon::at(iconId)));
-        }
+    QObject::connect(pIconList, &QListWidget::itemClicked, &dialog, [&](const QListWidgetItem* pItem) { f_choose_icon(pItem->data(Qt::UserRole).toInt()); });
+    QObject::connect(pIconList, &QListWidget::itemActivated, &dialog, [&](const QListWidgetItem* pItem) { f_choose_icon(pItem->data(Qt::UserRole).toInt()); });
+    pIcon->setMenu(pIconMenu);
+    auto pEntryName = new QLineEdit{nodeData.name};
+    pEntryName->setObjectName("node_name");
+    pEntryName->setPlaceholderText(_("Node Name"));
+    pEntryName->setAccessibleName(_("Node Name"));
+    auto pNameRow = new QHBoxLayout;
+    pNameRow->setSpacing(8);
+    pNameRow->addWidget(pIcon);
+    pNameRow->addWidget(pEntryName, 1);
+    pLayout->addLayout(pNameRow);
+
+    // ---- how the name looks in the tree
+    auto pLookRow = new QHBoxLayout;
+    pLookRow->setSpacing(2);
+    pLayout->addLayout(pLookRow);
+    const auto f_toggle = [&](const char* icon, const CtString& name, const bool on) {
+        auto pButton = new CtToggleButton{"", icon};
+        pButton->setObjectName(icon);
+        pButton->setToolTip(name);
+        pButton->setAccessibleName(name);
+        pButton->setChecked(on);
+        pLookRow->addWidget(pButton);
+        return pButton;
+    };
+    auto pBold = f_toggle("ct_fmt-txt-bold", _("Bold"), nodeData.isBold);
+    auto pItalic = f_toggle("ct_fmt-txt-italic", _("Italic"), nodeData.isItalic);
+    auto pUnderline = f_toggle("ct_fmt-txt-underline", _("Underline"), nodeData.isUnderline);
+    auto pStrikethrough = f_toggle("ct_fmt-txt-strikethrough", _("Strikethrough"), nodeData.isStrikethrough);
+    pLookRow->addSpacing(8);
+    CtString colour{nodeData.foregroundRgb24}; // empty: the one of the tree
+    auto pColour = new QPushButton{_("Color")};
+    pColour->setObjectName("node_colour");
+    pColour->setIconSize(QSize{18, 18});
+    pColour->setAutoDefault(false);
+    const auto f_set_colour = [&](const CtString& chosen) {
+        colour = chosen;
+        pColour->setIcon(colour_icon(colour.empty() ? QColor{} : to_qcolor(colour), dialog.palette()));
+    };
+    f_set_colour(colour);
+    auto pColourMenu = new QMenu{pColour};
+    const CtString lastColour{pCtConfig->currColour_nn};
+    if (not lastColour.empty()) {
+        pColourMenu->addAction(colour_icon(to_qcolor(lastColour), dialog.palette()), lastColour, &dialog, [&]() { f_set_colour(lastColour); })->setObjectName("node_colour_last");
+    }
+    pColourMenu->addAction(CtIcons::icon("ct_painting"), CtString{_("Pick a Color")} + "...", &dialog, [&]() {
+        CtString chosen = not colour.empty() ? colour : not lastColour.empty() ? lastColour : CtString{"red"};
+        if (CtPickDlgState::SELECTED == colour_pick_dialog(pCtMainWin, _("Pick a Color"), chosen, false/*allow_remove_colour*/, &dialog)) f_set_colour(chosen);
     });
+    pColourMenu->addAction(CtIcons::icon("ct_clear"), _("Default Color"), &dialog, [&]() { f_set_colour(""); })->setObjectName("node_colour_default");
+    pColour->setMenu(pColourMenu);
+    pLookRow->addWidget(pColour);
+    pLookRow->addStretch();
 
     // ---- tags
-    auto pTagsBox = group_box(_("Tags for Searching"));
-    auto pTagsLayout = new QHBoxLayout{pTagsBox};
-    auto pEntryTags = new QLineEdit{nodeData.tags};
-    auto pBrowseTags = new QPushButton{CtIcons::icon("ct_find"), QString{}};
-    pBrowseTags->setToolTip(_("Choose Existing Tag"));
-    pBrowseTags->setAutoDefault(false);
-    pBrowseTags->setEnabled(not tags_set.empty());
-    pTagsLayout->addWidget(pEntryTags);
-    pTagsLayout->addWidget(pBrowseTags);
-    pLayout->addWidget(pTagsBox);
-    QObject::connect(pBrowseTags, &QPushButton::clicked, &dialog, [&]() {
-        std::vector<CtChooseItem> items;
-        for (const CtString& tag : tags_set) items.push_back(CtChooseItem{"", tag});
-        if (const auto chosen = choose_item_dialog(dialog, _("Choose Existing Tag"), items)) {
-            pEntryTags->setText((pEntryTags->text().trimmed() + QString{" "} + QString{items.at(*chosen).text}).trimmed());
-        }
-    });
+    auto pTags = new CtTagsField{nodeData.tags, tags_set};
+    pTags->setObjectName("node_tags");
+    auto pTagsLabel = new QLabel{_("Tags")};
+    pTagsLabel->setBuddy(pTags);
+    auto pTagsPart = new QVBoxLayout;
+    pTagsPart->setSpacing(5);
+    pTagsPart->addWidget(pTagsLabel);
+    pTagsPart->addWidget(pTags);
+    pLayout->addLayout(pTagsPart);
 
-    // ---- the rest
+    // ---- who does not see it
+    auto pHiding = new Panel;
+    auto pGrid = new QGridLayout{pHiding};
+    pGrid->setContentsMargins(14, 10, 14, 12);
+    pGrid->setHorizontalSpacing(22);
+    pGrid->setVerticalSpacing(6);
+    pGrid->setColumnStretch(0, 1);
+    pGrid->addWidget(quiet_label(_("This Node")), 0, 1, Qt::AlignCenter);
+    pGrid->addWidget(quiet_label(_("The Subnodes")), 0, 2, Qt::AlignCenter);
     const auto f_two_checks = [&](const CtString& label, const bool me, const bool subnodes) {
-        auto pRow = new QHBoxLayout;
-        pRow->addStretch();
-        pRow->addWidget(new QLabel{label});
-        QCheckBox* pMe = f_check(_("This Node"), me, pRow);
-        QCheckBox* pSubnodes = f_check(_("The Subnodes"), subnodes, pRow);
-        pRow->addStretch();
-        pLayout->addLayout(pRow);
-        return std::make_pair(pMe, pSubnodes);
+        const int row = pGrid->rowCount();
+        pGrid->addWidget(new QLabel{label}, row, 0);
+        const auto f_check = [&](const CtString& who, const bool on, const int column) {
+            auto pCheck = new QCheckBox;
+            pCheck->setAccessibleName(label + ": " + who);
+            pCheck->setToolTip(label + ": " + who);
+            pCheck->setChecked(on);
+            pGrid->addWidget(pCheck, row, column, Qt::AlignCenter);
+            return pCheck;
+        };
+        QCheckBox* const pMe = f_check(_("This Node"), me, 1);
+        return std::make_pair(pMe, f_check(_("The Subnodes"), subnodes, 2));
     };
     const auto [pExcludeMe, pExcludeChildren] = f_two_checks(_("Exclude from Searches"), nodeData.excludeMeFromSearch, nodeData.excludeChildrenFromSearch);
     const auto [pHideMe, pHideChildren] = f_two_checks(_("Hide from AI Agents"), nodeData.hideMeFromAgent, nodeData.hideChildrenFromAgent);
+    pLayout->addWidget(pHiding);
+
     auto pLastRow = new QHBoxLayout;
-    auto pReadOnly = f_check(_("Read Only"), nodeData.isReadOnly, pLastRow);
-    auto pLineWrap = f_check(_("Wrap Lines"), nodeData.lineWrap, pLastRow);
+    pLastRow->setSpacing(20);
+    auto pReadOnly = new QCheckBox{_("Read Only")};
+    pReadOnly->setChecked(nodeData.isReadOnly);
+    pLastRow->addWidget(pReadOnly);
+    auto pLineWrap = new QCheckBox{_("Wrap Lines")};
+    pLineWrap->setChecked(nodeData.lineWrap);
+    pLastRow->addWidget(pLineWrap);
     pLastRow->addStretch();
     pLayout->addLayout(pLastRow);
 
@@ -211,46 +309,49 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     const CtProtectedAreas& areas = pCtMainWin->get_protected_areas();
     if (areas.is_protected_root(nodeData.nodeId)) {
         const bool isUnlocked = areas.is_unlocked(nodeData.nodeId);
+        auto pRow = new QHBoxLayout;
         auto pImage = new QLabel;
         pImage->setPixmap(CtIcons::pixmap(isUnlocked ? "ct_keys" : "ct_shield", 20, dialog.devicePixelRatioF()));
-        pLastRow->addWidget(pImage);
-        pLastRow->addWidget(new QLabel{isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")});
+        pRow->addWidget(pImage);
+        pRow->addWidget(new QLabel{isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")}, 1);
+        pLayout->addLayout(pRow);
     }
     else if (currIter) {
         const int64_t areaId = areas.enclosing_area_id(currIter);
-        if (0 != areaId) pLastRow->addWidget(new QLabel{CtString{str::format(_("Inside the protected area '%s'"), treeStore.get_node_name_from_node_id(areaId))}});
+        if (0 != areaId) pLayout->addWidget(new QLabel{CtString{str::format(_("Inside the protected area '%s'"), treeStore.get_node_name_from_node_id(areaId))}});
     }
+    QLabel* pInfo{nullptr};
     if (currIter) {
         const CtString idText = CtString{_("Unique Id")} + ": " + std::to_string(nodeData.nodeId);
-        auto pInfo = new QLabel{idText + "  —  " + _("Total Size") + _(": ") + _("…") + "\n" + _("Images") + _(": ") + _("…")};
-        pInfo->setTextFormat(Qt::PlainText);
-        pInfo->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        pLayout->addWidget(pInfo);
+        const auto f_text = [idText](const CtString& size, const CtString& images) {
+            return idText + "  —  " + _("Total Size") + _(": ") + size + "\n" + _("Images") + _(": ") + images;
+        };
+        const auto f_images = [](const CtString& images, const CtString& scanned) {
+            return images + "  —  " + _("OCR Scanned") + _(": ") + scanned + "/" + images;
+        };
+        pInfo = quiet_label(f_text("1000.0 MB", f_images("1000", "1000")));
+        pInfo->setObjectName("node_information");
+        // The room for long values is there from the start: the window keeps its width when the text arrives
+        pInfo->setMinimumWidth(pInfo->sizeHint().width());
+        pInfo->setText(f_text(_("…"), _("…")));
         // All the pages below are read for this, and the dialog does not wait for it
-        QTimer::singleShot(50, pInfo, [pInfo, currIter, idText]() {
+        QTimer::singleShot(50, pInfo, [pInfo, currIter, f_text, f_images]() {
             SubtreeStats stats;
             add_subtree_stats(currIter, stats);
-            CtString text = idText + "  —  " + _("Total Size") + _(": ") + format_size(stats.bytes) + "\n" + _("Images") + _(": ");
-            if (stats.images > 0) {
-                text += std::to_string(stats.images) + "  —  " + _("OCR Scanned") + _(": ") +
-                        std::to_string(stats.imagesScanned) + "/" + std::to_string(stats.images);
-            }
-            else {
-                text += _("None");
-            }
-            pInfo->setText(text);
+            pInfo->setText(f_text(format_size(stats.bytes),
+                                  stats.images > 0 ? f_images(std::to_string(stats.images), std::to_string(stats.imagesScanned)) : CtString{_("None")}));
         });
     }
     pEntryName->setFocus();
     pEntryName->selectAll();
 
-    if (not run_ok_cancel(dialog, pLayout)) return false;
+    if (not run_ok_cancel(dialog, pLayout, okName, pInfo)) return false;
 
     // what was pasted may have more than one line
     QString name = pEntryName->text().trimmed();
     name.remove('\r').remove('\n').replace('\t', ' ');
     nodeData.name = name.isEmpty() ? CtString{CtConst::CHAR_QUESTION} : CtString{name};
-    nodeData.tags = pEntryTags->text();
+    nodeData.tags = pTags->get_tags();
     nodeData.isReadOnly = pReadOnly->isChecked();
     nodeData.lineWrap = pLineWrap->isChecked();
     nodeData.excludeMeFromSearch = pExcludeMe->isChecked();
@@ -261,9 +362,9 @@ bool CtDialogs::node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, C
     nodeData.isItalic = pItalic->isChecked();
     nodeData.isUnderline = pUnderline->isChecked();
     nodeData.isStrikethrough = pStrikethrough->isChecked();
-    nodeData.customIconId = pUseIcon->isChecked() ? static_cast<uint32_t>(iconId) : 0u;
-    if (pUseIcon->isChecked()) pCtConfig->lastIconSel = iconId;
-    if (pUseColour->isChecked()) {
+    nodeData.customIconId = static_cast<uint32_t>(iconId);
+    if (iconId > 0) pCtConfig->lastIconSel = iconId;
+    if (not colour.empty()) {
         nodeData.foregroundRgb24 = CtRgbUtil::get_rgb24str_from_str_any(colour);
         pCtConfig->currColour_nn = nodeData.foregroundRgb24;
     }

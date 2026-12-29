@@ -57,6 +57,9 @@ msgstr "Een horizontale lijn invoegen in een tabelcel wordt niet ondersteund."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Ophalen mislukt van knoop '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Geen koppen gevonden."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Een inhoudsopgave invoegen in een cel van een uitgebreide tabel wordt niet ondersteund."
@@ -163,9 +166,6 @@ msgstr "Geen vorige tekstopmaak uitgevoerd tijdens deze sessie."
 
 msgid "Link Name"
 msgstr "Koppelingsnaam"
-
-msgid "Insert/Edit Link"
-msgstr "Koppeling invoegen/wijzigen"
 
 msgid "Pick a Foreground Color"
 msgstr "Kies een voorgrond kleur"
@@ -314,12 +314,6 @@ msgstr "De wachtwoordbeveiliging verwijderen?"
 msgid "This document has no password protected areas."
 msgstr "Dit document heeft geen met een wachtwoord beveiligde gebieden."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "De grootte van de knoppenbalk is al op de maximale waarde."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "De grootte van de knoppenbalk is al op de minimale waarde."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Verwijderen door AI-agenten toegestaan tot %s"
@@ -414,20 +408,11 @@ msgstr "Toestaan"
 msgid "Pick a Color"
 msgstr "Kies een kleur"
 
-msgid "Image Properties"
-msgstr "Afbeelding eigenschappen"
-
 msgid "Rotate Left"
 msgstr "Knoop links"
 
 msgid "Rotate Right"
 msgstr "Knoop _rechts"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Om de afbeelding bij te snijden, selecteert het gebied met de muis en klik "
-"dan OK"
 
 msgid "Flip Horizontally"
 msgstr "Horizontale lijn"
@@ -435,11 +420,11 @@ msgstr "Horizontale lijn"
 msgid "Flip Vertically"
 msgstr "Keer om Vertikaal"
 
-msgid "Pixels"
-msgstr "Pixels"
-
 msgid "Percentage"
 msgstr "Percentage"
+
+msgid "Original Size"
+msgstr "Oorspronkelijke grootte"
 
 msgid "Lock aspect ratio"
 msgstr "Verhouding behouden"
@@ -452,6 +437,9 @@ msgstr "Hoogte"
 
 msgid "Show OCR Text"
 msgstr "OCR-tekst tonen"
+
+msgid "Information"
+msgstr "Informatie"
 
 msgid "OCR"
 msgstr "OCR"
@@ -467,12 +455,6 @@ msgstr "Geen tekst gevonden"
 
 msgid "Not scanned"
 msgstr "Niet gescand"
-
-msgid "Rescan OCR"
-msgstr "OCR opnieuw uitvoeren"
-
-msgid "Latex Text"
-msgstr "LaTeX tekst"
 
 msgid "Tutorial"
 msgstr "Tutorial"
@@ -516,11 +498,11 @@ msgstr "Achtergrond"
 msgid "Color"
 msgstr "Kleur"
 
+msgid "Default Color"
+msgstr "Standaardkleur"
+
 msgid "Opacity"
 msgstr "Dekking"
-
-msgid "Appearance"
-msgstr "Uiterlijk"
 
 msgid "Corner Radius"
 msgstr "Hoekstraal"
@@ -531,29 +513,11 @@ msgstr "Rand van het tekenvlak ook tonen als het niet actief is"
 msgid "Insert Table"
 msgstr "Tabel invoegen"
 
-msgid "Table Size"
-msgstr "Tabelgrootte"
-
 msgid "Rows"
 msgstr "Rijen"
 
 msgid "Columns"
 msgstr "Kolommen"
-
-msgid "Column Properties"
-msgstr "Kolomeigenschappen"
-
-msgid "Min Width"
-msgstr "Minimum breedte"
-
-msgid "Min Height"
-msgstr "Minimale hoogte"
-
-msgid "Import from CSV File"
-msgstr "Importeren van CSV bestand"
-
-msgid "Edit Table Properties"
-msgstr "Wijzig tabeleigenschappen"
 
 msgid "None"
 msgstr "Geen"
@@ -579,6 +543,9 @@ msgstr "Kolombreedte"
 msgid "Row Height"
 msgstr "Rijhoogte"
 
+msgid "From CSV File..."
+msgstr "Uit CSV-bestand..."
+
 msgid "Left"
 msgstr "Links"
 
@@ -597,19 +564,7 @@ msgstr "Midden"
 msgid "Bottom"
 msgstr "Onder"
 
-msgid "Text Alignment"
-msgstr "Tekstuitlijning"
-
-msgid "Horizontal:"
-msgstr "Horizontaal:"
-
-msgid "Vertical:"
-msgstr "Verticaal:"
-
 msgid "Wrap text"
-msgstr "Tekstterugloop"
-
-msgid "Text Reflow"
 msgstr "Tekstterugloop"
 
 msgid "Border"
@@ -645,17 +600,11 @@ msgstr ""
 "Om uitsluitingen te verwijderen, gebruik het menu:\n"
 "Zoeken -> Verwijder alle uitzonderingen bij Zoeken"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Ten minste één knoop is niet gewijzigd omdat die alleen-lezen is."
-
 msgid "Node Name"
 msgstr "Knoopnaam"
 
 msgid "Line"
 msgstr "Regel"
-
-msgid "Line Content"
-msgstr "Regelinhoud"
 
 msgid "Text in Images"
 msgstr "Tekst in afbeeldingen"
@@ -663,17 +612,11 @@ msgstr "Tekst in afbeeldingen"
 msgid "Canvas"
 msgstr "Tekenvlak"
 
+msgid "Read only: it stays as it is"
+msgstr "Alleen-lezen: blijft zoals het is"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Vervang in meerdere knopen"
-
-msgid "Replace in Current Node"
-msgstr "Vervang in huidige knoop"
-
-msgid "Search in Multiple Nodes"
-msgstr "Zoek in meerdere knopen"
-
-msgid "Search in Current Node"
-msgstr "Zoek in huidige knoop"
 
 msgid "Search for"
 msgstr "Zoeken naar"
@@ -702,44 +645,20 @@ msgstr "Ongevoelig voor accenten"
 msgid "Override Exclusions"
 msgstr "Uitsluitingen Negeren"
 
-msgid "More Words, Exact Match"
-msgstr "Meer woorden, exacte overeenkomst"
+msgid "Several Words"
+msgstr "Meerdere woorden"
 
-msgid "More Words, Disregard Order"
-msgstr "Meer woorden, volgorde negeren"
+msgid "Exact Phrase"
+msgstr "Exacte woordgroep"
 
-msgid "More Words, Match Any"
-msgstr "Meer woorden, willekeurige overeenkomst"
+msgid "All Words"
+msgstr "Alle woorden"
+
+msgid "Any Word"
+msgstr "Eén van de woorden"
 
 msgid "Forward"
 msgstr "Volgende"
-
-msgid "Backward"
-msgstr "Vorige"
-
-msgid "All, List Matches"
-msgstr "Alle, toon treffers"
-
-msgid "First From Selection"
-msgstr "Eerste van selectie"
-
-msgid "First in All Range"
-msgstr "Eerste in hele bereik"
-
-msgid "Time filter"
-msgstr "Tijd filter"
-
-msgid "Node Created After"
-msgstr "Knoop aangemaakt na"
-
-msgid "Node Created Before"
-msgstr "Knoop aangemaakt voor"
-
-msgid "Node Modified After"
-msgstr "Knoop aangepast na"
-
-msgid "Node Modified Before"
-msgstr "Knoop gewijzigd voor"
 
 msgid "Node Content"
 msgstr "Node inhoud"
@@ -750,17 +669,14 @@ msgstr "Knoopnamen en labels"
 msgid "Drawing Canvases"
 msgstr "Tekenvlakken"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Enkel geselecteerde knoop en subknopen"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Zoek/Vervang dialoogvenster met alle treffers weergeven"
-
 msgid "Replace in Link Targets"
 msgstr "Vervangen in koppelingsbestemmingen"
 
-msgid "Replace options"
-msgstr "Vervangopties"
+msgid "All Nodes"
+msgstr "Alle knooppunten"
+
+msgid "With Subnodes"
+msgstr "Met subknooppunten"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -769,31 +685,39 @@ msgstr ""
 "Het vervangveld is leeg: alle gevonden voorkomens worden verwijderd.\n"
 "Wilt u doorgaan?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Vervangen: %s. Eén keer ongedaan maken herstelt alles."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"De pagina's zijn sinds het zoeken gewijzigd en er is niets vervangen.\n"
+"De lijst is nieuw: controleer deze en druk opnieuw op de knop."
+
+msgid "Replace 1 Match"
+msgstr "1 resultaat vervangen"
+
+msgid "Replace %s Matches"
+msgstr "%s resultaten vervangen"
+
 msgid "Matches"
 msgstr "Overeenkomsten"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Het patroon '%s' is niet gevonden</b>"
 
 msgid "Close"
 msgstr "Sluiten"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Verbergen (herstellen met '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Laatste Zoek/Vervang herhalen"
-
-msgid "Find Previous"
-msgstr "Zoek vorige"
-
-msgid "Find Next"
-msgstr "Zoek volgende"
+msgid "Look in"
+msgstr "Zoeken in"
 
 msgid "Replace"
 msgstr "Vervang"
+
+msgid "Filters"
+msgstr "Filters"
+
+msgid "Select All"
+msgstr "Alles selecteren"
 
 msgid "Undo"
 msgstr "Ongedaan maken"
@@ -860,6 +784,9 @@ msgstr "Eigen kleur uit het palet verwijderen"
 msgid "Remove"
 msgstr "Verwijderen"
 
+msgid "Add a tag"
+msgstr "Label toevoegen"
+
 msgid "Select"
 msgstr "Selecteren"
 
@@ -872,6 +799,18 @@ msgstr "Gemaakt"
 msgid "Modified"
 msgstr "Gewijzigd"
 
+msgid "Any Time"
+msgstr "Elk moment"
+
+msgid "After"
+msgstr "Na"
+
+msgid "Before"
+msgstr "Voor"
+
+msgid "Between"
+msgstr "Tussen"
+
 msgid "Select File"
 msgstr "Selecteer bestand"
 
@@ -881,34 +820,15 @@ msgstr "Selecteer map"
 msgid "Save File as"
 msgstr "Bestand opslaan als"
 
-# Change English source to: "To Website"
-msgid "To WebSite"
-msgstr "Naar website"
-
-msgid "To File"
-msgstr "Naar bestand"
-
-msgid "To Folder"
-msgstr "Naar map"
-
-msgid "To Node"
-msgstr "Naar knoop"
-
-msgid "Anchor Name (optional)"
-msgstr "Ankernaam (optioneel)"
-
 msgid "Find"
 msgstr "Zoeken"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Er zijn geen ankers in de geselecteerde knoop."
-
-msgid "Choose Existing Anchor"
-msgstr "Kies bestaand anker"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Het patroon '%s' is niet gevonden"
+
+msgid "Ticked: %s of %s"
+msgstr "Aangevinkt: %s van %s"
 
 msgid "Command Palette"
 msgstr "Commando overzicht"
@@ -943,17 +863,14 @@ msgstr "Onderstreept"
 msgid "Strikethrough"
 msgstr "Doorgehaald"
 
-msgid "Use Selected Color"
-msgstr "Gebruik de geselecteerde kleur"
-
 msgid "Use Selected Icon"
 msgstr "Gebruik het geselecteerde pictogram"
 
 msgid "Select Node Icon"
 msgstr "Selecteer het knoop pictogram"
 
-msgid "Tags for Searching"
-msgstr "Labels om te zoeken"
+msgid "Default Icon"
+msgstr "Standaardpictogram"
 
 msgid "Choose Existing Tag"
 msgstr "Kies bestaand label"
@@ -994,6 +911,9 @@ msgstr "Totale grootte"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Druk op Enter om te zoeken"
 
 msgid "Images"
 msgstr "Afbeeldingen"
@@ -1425,6 +1345,9 @@ msgstr "_Tabel"
 msgid "File"
 msgstr "Bestand"
 
+msgid "Folder"
+msgstr "Map"
+
 msgid "_New Instance..."
 msgstr "_Nieuwe omgeving..."
 
@@ -1485,12 +1408,6 @@ msgstr "Exporteert de instellingen"
 msgid "Tree In_fo"
 msgstr "Boom _informatie"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Documentpad naar klembord"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Documentpad naar klembord kopiëren"
-
 msgid "_Quit"
 msgstr "_Sluiten"
 
@@ -1548,23 +1465,17 @@ msgstr "_Anker invoegen..."
 msgid "Insert an Anchor"
 msgstr "Een anker invoegen"
 
-msgid "New _Drawing Canvas"
-msgstr "_Nieuw tekenvlak"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Een nieuw tekenvlak maken"
-
 msgid "Canvas _Editing Mode"
 msgstr "Be_werkingsmodus voor tekenvlakken"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Bewerkingsmodus voor tekenvlakken in-/uitschakelen"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Voeg T_OC en Headers Collapsors in..."
+msgid "Insert T_OC..."
+msgstr "Inh_oudsopgave invoegen..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Voeg Inhouds Opgave en Headers Collapsors/Expanders in"
+msgid "Insert Table of Contents"
+msgstr "Inhoudsopgave invoegen"
 
 msgid "Insert Timestam_p"
 msgstr "Een tijdstem_pel invoegen"
@@ -1598,12 +1509,6 @@ msgstr "Selectie/woord naar hoofdletters omzetten"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Selectie/onderliggende woord omzetten naar hoofdletters"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Hoofdletters"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Hoofdlettergebruik van selectie/onderliggende woord aan-/uitzetten"
 
 msgid "Cu_t"
 msgstr "_Knippen"
@@ -1815,12 +1720,6 @@ msgstr "Cel _rechts uitlijnen"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "De inhoud van de huidige cel rechts uitlijnen"
 
-msgid "_Edit Table Properties..."
-msgstr "Tabel _eigenschappen wijzigen..."
-
-msgid "Edit the Table Properties"
-msgstr "Wijzigt de tabel eigenschappen"
-
 msgid "Export _to CSV File..."
 msgstr "_Exporteren naar CSV bestand..."
 
@@ -1830,17 +1729,17 @@ msgstr "Tabel als CSV bestand exporteren"
 msgid "Format"
 msgstr "Opmaak"
 
-msgid "Format Clo_ne"
-msgstr "Maak kopie op"
+msgid "Copy Format"
+msgstr "Opmaak kopiëren"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Kopieer de opmaakstijl van de cursorpositie"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "De opmaak van de tekst bij de cursor kopiëren"
 
-msgid "Repeat _Last Format"
-msgstr "Herhaal _laatste opmaak"
+msgid "Apply Format"
+msgstr "Opmaak toepassen"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Laatste tekstopmaak herhalen"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "De gekopieerde of laatst gebruikte opmaak toepassen op de geselecteerde tekst"
 
 msgid "_Remove Formatting"
 msgstr "_Opmaak verwijderen"
@@ -1915,18 +1814,6 @@ msgstr "Kop _4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Zet de h4 eigenschap van de geselecteerde tekst aan/uit"
-
-msgid "Toggle h_5 Property"
-msgstr "Kop _5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Zet de h5 eigenschap van de geselecteerde tekst aan/uit"
-
-msgid "Toggle h_6 Property"
-msgstr "Kop _6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Zet de h6 eigenschap van de geselecteerde tekst aan/uit"
 
 msgid "Toggle _Small Property"
 msgstr "Klein"
@@ -2005,18 +1892,6 @@ msgstr "Alinea niet inspringen"
 
 msgid "Unindent the Current Paragraph"
 msgstr "De huidige alinea niet inspringen"
-
-msgid "_Expand TOC Headers"
-msgstr "_Inhoudsopgave-koppen uitklappen"
-
-msgid "Expand TOC Headers"
-msgstr "Inhoudsopgave-koppen uitklappen"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Inhoudsopgave-koppen inklappen"
-
-msgid "Collapse TOC Headers"
-msgstr "Inhoudsopgave-koppen inklappen"
 
 msgid "Tools"
 msgstr "Hulpmiddelen"
@@ -2099,8 +1974,8 @@ msgstr "_Plak knoop en subknopen"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Gekopieerde knopen en subknopen plakken"
 
-msgid "C_hange Node Properties..."
-msgstr "Knoop eigensc_happen wijzigen..."
+msgid "Node Pr_operties..."
+msgstr "Knoop eigensc_happen..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Wijzigt de eigenschappen van de geselecteerde knoop"
@@ -2246,18 +2121,6 @@ msgstr "Zoeken _in meerdere knopen..."
 msgid "Find in Multiple Nodes"
 msgstr "In meerdere knooppunten zoeken"
 
-msgid "Find _Again"
-msgstr "Opnieuw zoeken"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Laatste zoekopdracht herhalen"
-
-msgid "Find _Back"
-msgstr "Achteruit zoeken"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Laatste zoekopdracht in omgekeerde richting herhalen"
-
 msgid "_Replace in Node Content..."
 msgstr "_Vervang in knoop-inhoud..."
 
@@ -2266,12 +2129,6 @@ msgstr "In geselecteerde knoop-inhoud vervangen"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Vervang in _meerdere knopen..."
-
-msgid "Replace A_gain"
-msgstr "Opnieuw verv_angen"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Laatste vervangopdracht herhalen"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Zoekresultaten _dialoogvenster weergeven..."
@@ -2306,12 +2163,6 @@ msgstr "Menubalk weergeven/verbergen"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Wisselen tussen menubalk weergeven en verbergen"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Knoppenbalk weergeven/verbergen"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Knoppenbalk weergeven/verbergen wisselen"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Statusbalk weergeven/verbergen"
 
@@ -2329,18 +2180,6 @@ msgstr "Boom/tekst focus wisselen"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Tussen boom en tekst focus wisselen"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Vergroot afmetingen knoppenbalk pictogrammen"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "De afmetingen van de knoppenbalk pictogrammen vergroten"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Verklein afmetingen knoppenbalk pictogrammen"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "De afmetingen van de knoppenbalk pictogrammen verkleinen"
 
 msgid "Zoom _In"
 msgstr "_Inzoomen"
@@ -2539,12 +2378,6 @@ msgstr "He_rnoemen"
 msgid "Rename Embedded File"
 msgstr "Hernoem ingesloten bestand"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Latex-box op_slaan als PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Geselecteerde Latex-box opslaan als PNG bestand"
-
 msgid "_Edit LatexBox..."
 msgstr "Lat_ex-box wijzigen..."
 
@@ -2575,8 +2408,8 @@ msgstr "Afbeelding op_slaan als PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Geselecteerde afbeelding opslaan als PNG bestand"
 
-msgid "Image _Properties..."
-msgstr "_Eigenschappen van de afbeelding..."
+msgid "C_rop Image"
+msgstr "Afbeelding _bijsnijden"
 
 msgid "C_ut Image"
 msgstr "_Afbeelding knippen"
@@ -2617,12 +2450,6 @@ msgstr "De tekst van deze afbeelding met OCR lezen"
 msgid "Edit the Underlying Link"
 msgstr "Onderliggende koppeling wijzigen"
 
-msgid "C_ut Link"
-msgstr "Koppeling knippen"
-
-msgid "Cut the Selected Link"
-msgstr "Geselecteerde koppeling knippen"
-
 msgid "_Copy Link"
 msgstr "Koppeling kopiëren"
 
@@ -2631,12 +2458,6 @@ msgstr "Geselecteerde koppeling kopiëren"
 
 msgid "Dismiss the Selected Link"
 msgstr "Geselecteerde afbeelding afwijzen"
-
-msgid "_Delete Link"
-msgstr "Koppeling verwijderen"
-
-msgid "Delete the Selected Link"
-msgstr "Geselecteerde koppeling verwijderen"
 
 msgid "Tree Explorer"
 msgstr "Boom verkenner"
@@ -2697,6 +2518,9 @@ msgstr "Gebruik relatieve paden voor bestanden en mappen"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Regels laten teruglopen in nieuwe knopen"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Selecteer bij driedubbelklik de gehele alinea"
 
 msgid "Text Editor"
 msgstr "Teksteditor"
@@ -3036,6 +2860,9 @@ msgstr "Menu:"
 msgid "Link"
 msgstr "Link"
 
+msgid "Website"
+msgstr "Website"
+
 msgid "Table Cell"
 msgstr "Tabelcel"
 
@@ -3214,14 +3041,11 @@ msgstr "Kop 6"
 msgid "Highlight"
 msgstr "Markeren"
 
-msgid "Clone"
-msgstr "Klonen"
-
-msgid "Again"
-msgstr "Opnieuw"
-
 msgid "Code"
 msgstr "Code"
+
+msgid "Spelling"
+msgstr "Spelling"
 
 msgid "Bullets"
 msgstr "Opsomming"
@@ -3247,10 +3071,7 @@ msgstr "Afbeelding"
 msgid "Drawing"
 msgstr "Tekening"
 
-msgid "Draw"
-msgstr "Tekenen"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Inhoud"
 
 msgid "Symbol"
@@ -3361,6 +3182,9 @@ msgstr "Terugloop"
 msgid "No Fill"
 msgstr "Geen vulling"
 
+msgid "Pixels"
+msgstr "Pixels"
+
 msgid "Keep Shape"
 msgstr "Vorm behouden"
 
@@ -3376,11 +3200,23 @@ msgstr "Vert. spiegelen"
 msgid "Crop"
 msgstr "Bijsnijden"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter snijdt bij, Esc annuleert"
+
 msgid "Show Text"
 msgstr "Tekst tonen"
 
 msgid "Find a node"
 msgstr "Knoop zoeken"
+
+msgid "Place in the Node"
+msgstr "Plaats in het knooppunt"
+
+msgid "Start of the Node"
+msgstr "Begin van het knooppunt"
+
+msgid "Insert Link"
+msgstr "Link invoegen"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Zeker dat u wilt teruggaan naar de standaardwaarde?"

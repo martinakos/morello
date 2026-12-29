@@ -31,8 +31,8 @@
 struct CtFindMatch
 {
     // In: the text, where a link goes, where the link of an image goes, the name of an attached file, the name of
-    // an anchor, the text of an image. The last two are not in the page
-    enum class Kind { Text, LinkTarget, ImageLink, FileName, AnchorName, ImageText, NameAndTags, Canvas };
+    // an anchor, the text of an image. The name of the node, its tags and the canvases are not in the page
+    enum class Kind { Text, LinkTarget, ImageLink, FileName, AnchorName, ImageText, Name, Tags, Canvas };
     Kind     kind{Kind::Text};
     int64_t  node_id{0};
     int      start{0};      // position in the page, or in the text of the cell
@@ -44,11 +44,14 @@ struct CtFindMatch
     int      in_end{-1};
     int      line_num{0};   // the first one is 1
     CtString line;
+    int      line_start{0}; // where the match is in the line
+    int      line_end{0};
 
     bool in_cell() const { return table >= 0; }
     int  page_start() const { return in_cell() ? table : start; }
     // The order of the page
     friend bool operator<(const CtFindMatch& a, const CtFindMatch& b);
+    friend bool operator==(const CtFindMatch& a, const CtFindMatch& b);
 };
 
 // Looks for a text, or for a regular expression, in the content of a page. It does not need a window

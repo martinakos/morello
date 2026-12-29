@@ -42,6 +42,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
+#include <QShortcut>
 #include <QToolButton>
 #include <algorithm>
 #include <cmath>
@@ -246,6 +247,11 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
         if (_toolbarVisible) _updateToolbarPosition();
     });
 
+    // Wherever the focus is in the window
+    _pEscape = new QShortcut{QKeySequence{Qt::Key_Escape}, _pMainWin};
+    _pEscape->setEnabled(false);
+    connect(_pEscape, &QShortcut::activated, this, [this]() { _cancelAndLeave(); });
+
     _buildToolbar();
 }
 
@@ -310,22 +316,7 @@ void CtDrawingOverlay::paintEvent(QPaintEvent* pEvent)
 void CtDrawingOverlay::keyPressEvent(QKeyEvent* pEvent)
 {
     const int key = pEvent->key();
-    if (Qt::Key_Escape == key and (_polylineActive or _bezierActive)) {
-        _polylineActive = false;
-        _polylinePoints.clear();
-        _bezierActive = false;
-        _bezierPhase = 0;
-        _bezierPoints.clear();
-        _previewActive = false;
-        _redraw();
-        return;
-    }
     if (CtDrawingTool::Select == _currentTool or CtDrawingTool::Rotate == _currentTool or CtDrawingTool::Scale == _currentTool) {
-        if (Qt::Key_Escape == key) {
-            _clearStrokeSelection();
-            _redraw();
-            return;
-        }
         if ((Qt::Key_Delete == key or Qt::Key_Backspace == key) and not _selectedStrokeIndices.empty()) {
             _deleteSelectedStrokes();
             return;
@@ -344,9 +335,8 @@ bool CtDrawingOverlay::event(QEvent* pEvent)
     if (QEvent::ShortcutOverride == pEvent->type() and _drawingMode) {
         auto pKey = static_cast<QKeyEvent*>(pEvent);
         const bool strokes = CtDrawingTool::Select == _currentTool or CtDrawingTool::Rotate == _currentTool or CtDrawingTool::Scale == _currentTool;
-        if (Qt::Key_Escape == pKey->key() or
-            (strokes and (Qt::Key_Delete == pKey->key() or Qt::Key_Backspace == pKey->key() or pKey->matches(QKeySequence::Copy) or
-                          pKey->matches(QKeySequence::Cut) or (pKey->matches(QKeySequence::Paste) and not hasClipboard())))) {
+        if (strokes and (Qt::Key_Delete == pKey->key() or Qt::Key_Backspace == pKey->key() or pKey->matches(QKeySequence::Copy) or
+                         pKey->matches(QKeySequence::Cut) or (pKey->matches(QKeySequence::Paste) and not hasClipboard()))) {
             pEvent->accept();
             return true;
         }
@@ -397,21 +387,12 @@ void CtDrawingOverlay::wheelEvent(QWheelEvent* pEvent)
     pEvent->accept();
 }
 
-void CtDrawingOverlay::beginCreateCanvas()
-{
-    if (not _drawingMode) setDrawingMode(true);
-    if (not _drawingMode) return;
-    _createCanvasMode = true;
-    setCursor(Qt::CrossCursor);
-}
-
 void CtDrawingOverlay::setDrawingMode(bool on)
 {
     // A page that cannot be changed
     if (on and not _pMainWin->page_can_change()) on = false;
     _drawingMode = on;
     if (not on) {
-        _createCanvasMode = false;
         _dragType = CtDrawingDragType::None;
         _previewActive = false;
         _textRequest.reset();
@@ -419,18 +400,38 @@ void CtDrawingOverlay::setDrawingMode(bool on)
         unsetCursor();
     }
     setAttribute(Qt::WA_TransparentForMouseEvents, not on);
+    _pEscape->setEnabled(on);
     _redraw();
     _pMainWin->get_status_bar().set_canvas_editing(on);
     _pMainWin->update_drawing_mode_toggle(on);
 
     if (on and _selectedCanvasIdx >= 0) _showToolbar();
     if (on) {
+        setCursor(Qt::CrossCursor);
         setFocus();
         updateScrollableExtent();
     }
     else if (hasFocus()) {
         _pMainWin->get_text_view().setFocus();
     }
+}
+
+// What is being dragged or drawn is left as it was before
+void CtDrawingOverlay::_cancelAndLeave()
+{
+    const bool changesCanvas = CtDrawingDragType::None != _dragType and CtDrawingDragType::CreateCanvas != _dragType and
+                               CtDrawingDragType::SelectBand != _dragType;
+    if (changesCanvas and _canvasBeforeDrag and _selectedCanvasIdx >= 0) {
+        const CtTreeIter treeIter = _pMainWin->curr_tree_iter();
+        const auto nodeModel = treeIter ? _pMainWin->get_command_bridge()->getDocumentModel()->getNodeById(treeIter.get_node_id()) : nullptr;
+        if (nodeModel and static_cast<size_t>(_selectedCanvasIdx) < nodeModel->getDrawingCanvases().size()) {
+            nodeModel->getDrawingCanvasesMut()[static_cast<size_t>(_selectedCanvasIdx)] = *_canvasBeforeDrag;
+        }
+    }
+    _canvasBeforeDrag.reset();
+    resetSelection();
+    setDrawingMode(false);
+    updateScrollableExtent();
 }
 
 void CtDrawingOverlay::setCurrentTool(CtDrawingTool tool)
@@ -472,7 +473,6 @@ void CtDrawingOverlay::setCurrentTool(CtDrawingTool tool)
 void CtDrawingOverlay::resetSelection()
 {
     _selectedCanvasIdx = -1;
-    _createCanvasMode = false;
     _dragType = CtDrawingDragType::None;
     _previewActive = false;
     _polylineActive = false;
@@ -2110,7 +2110,9 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
 
     if (event->button != Qt::LeftButton) return false;
 
-    if (_createCanvasMode) {
+    int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
+    // Outside the canvases a drag makes a canvas, and a click leaves the mode when the button is released
+    if (ci < 0 && !_polylineActive && !_bezierActive) {
         _dragStartX = event->x;
         _dragStartY = event->y;
         _dragType = CtDrawingDragType::CreateCanvas;
@@ -2119,7 +2121,6 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
         return true;
     }
 
-    int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
     if (ci < 0) {
         setDrawingMode(false);
         _selectedCanvasIdx = -1;
@@ -2142,6 +2143,7 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
     const auto& canvas = nodeModel->getDrawingCanvases()[ci];
     auto zone = _hitTest(event->x, event->y, canvas, hScroll, vScroll, zoom);
 
+    _canvasBeforeDrag = canvas;
     _dragStartX = event->x;
     _dragStartY = event->y;
     _dragCanvasOrigX = canvas.x;
@@ -2663,14 +2665,12 @@ bool CtDrawingOverlay::_onMotionNotify(const PointerEvent* event)
     }
 
     if (_dragType == CtDrawingDragType::None) {
-        if (_createCanvasMode) return false;
-
         const double hScroll = _scrollX();
         const double vScroll = _scrollY();
         double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
-        Qt::CursorShape cursorType = Qt::ArrowCursor;
         int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
+        Qt::CursorShape cursorType = ci < 0 ? Qt::CrossCursor : Qt::ArrowCursor;
         if (ci >= 0) {
             auto* bridge = _pMainWin->get_command_bridge();
             if (bridge && bridge->isActive()) {
@@ -3041,8 +3041,13 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
     if (_dragType == CtDrawingDragType::None) return false;
 
     if (_dragType == CtDrawingDragType::CreateCanvas) {
+        const double moved = std::max(std::abs(event->x - _dragStartX), std::abs(event->y - _dragStartY));
+        if (moved < QApplication::startDragDistance()) {
+            setDrawingMode(false);
+            _selectedCanvasIdx = -1;
+            return true;
+        }
         _dragType = CtDrawingDragType::None;
-        _createCanvasMode = false;
 
         auto* bridge = _pMainWin->get_command_bridge();
         auto treeIter = _pMainWin->curr_tree_iter();

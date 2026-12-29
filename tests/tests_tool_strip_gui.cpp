@@ -22,7 +22,9 @@
 
 #include "ct_dialogs.h"
 #include "ct_icons.h"
+#include "ct_dialog_widgets.h"
 #include "ct_image.h"
+#include "ct_image_crop.h"
 #include "ct_menu.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
@@ -30,12 +32,19 @@
 #include "ct_tool_strip.h"
 #include "ct_tree_view.h"
 #include "tests_gui_common.h"
+#include <QClipboard>
+#include <QMimeData>
 #include <QComboBox>
 #include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QElapsedTimer>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMouseEvent>
+#include <QPushButton>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QTabBar>
@@ -133,15 +142,24 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
     }
 }
 
-// The File button and the menu bar have the same commands
+// The File button has the File, Tools and Help menus of the menu bar, and the icon of the program has Help too
 TEST_F(ToolStripTest, FileMenu)
 {
-    std::set<std::string> ofFile, ofMenuBar;
+    std::set<std::string> ofFile, ofMenuBar, ofHelp, ofLogo;
     commands_of(file_menu(), ofFile);
-    for (const QAction* pMenu : _pWin->menuBar()->actions()) commands_of(pMenu->menu(), ofMenuBar);
-    EXPECT_GT(ofFile.size(), 130u);
+    for (const char* menuId : {"FileMenu", "ToolsMenu", "HelpMenu"}) commands_of(_pWin->menuBar()->findChild<QMenu*>(menuId), ofMenuBar);
+    EXPECT_GT(ofFile.size(), 30u);
     EXPECT_EQ(ofFile, ofMenuBar);
     EXPECT_EQ("ct_new_inst", file_menu()->actions().front()->objectName());
+    const auto f_last = [this](const int fromEnd) { return file_menu()->actions().at(file_menu()->actions().size() - fromEnd)->menu(); };
+    ASSERT_TRUE(f_last(2) and f_last(1));
+    EXPECT_EQ("ToolsMenu", f_last(2)->objectName());
+    EXPECT_EQ("HelpMenu", f_last(1)->objectName());
+    commands_of(f_last(1), ofHelp);
+    commands_of(strip().get_logo_button()->menu(), ofLogo);
+    EXPECT_TRUE(ofLogo.count("ct_about"));
+    EXPECT_EQ(ofHelp, ofLogo);
+    EXPECT_FALSE(ofFile.count("tree_parse_info"));
 
     // both have the recent documents
     _pConfig->rememberRecentDocs = true;
@@ -161,11 +179,12 @@ TEST_F(ToolStripTest, FileMenu)
     EXPECT_EQ("ct_save", file_menu()->actions().front()->objectName());
 }
 
-// Each command can be reached with the menu bar hidden: in the strip, in its menu or in a right-click menu
+// Each command is in the strip, in the menu bar or in a right-click menu
 TEST_F(ToolStripTest, EveryCommandCanBeReached)
 {
     std::set<std::string> reached;
-    commands_of(file_menu(), reached);
+    for (const QAction* pMenu : _pWin->menuBar()->actions()) commands_of(pMenu->menu(), reached);
+    EXPECT_TRUE(reached.count("tree_parse_info"));
     for (int i = 0; i < CtMenu::PopupMenuNum; ++i) {
         QMenu menu;
         _pWin->get_ct_menu().fill_popup_menu(&menu, static_cast<CtMenu::POPUP_MENU_TYPE>(i));
@@ -174,8 +193,8 @@ TEST_F(ToolStripTest, EveryCommandCanBeReached)
     for (const CtMenuAction& action : _pWin->get_ct_menu().get_actions()) {
         // these are the field and the buttons above the tree
         if ("select_node" == action.id or str::startswith(action.id, "nodes_all_")) continue;
-        // a node is dragged, and these have a shortcut
-        if ("tree_node_left" == action.id or "tree_node_right" == action.id or "tree_node_new_father" == action.id) {
+        // these have only a shortcut
+        if (str::endswith(action.id, "_row") or "toggle_focus_tree_text" == action.id) {
             EXPECT_FALSE(action.pAction->shortcut().isEmpty()) << action.id;
             continue;
         }
@@ -271,18 +290,10 @@ TEST_F(ToolStripTest, TabsHideAndShowTheButtons)
     EXPECT_TRUE(_pWin->get_text_view().hasFocus());
 }
 
-TEST_F(ToolStripTest, MenuBarAndStripAreNeverBothHidden)
+TEST_F(ToolStripTest, MenuBar)
 {
-    CtActions* const pActions = _pWin->get_ct_actions();
     EXPECT_FALSE(_pWin->menuBar()->isVisible());
-    EXPECT_TRUE(strip().isVisible());
-    pActions->toggle_show_hide_tool_strip();
-    EXPECT_TRUE(_pWin->menuBar()->isVisible());
-    EXPECT_FALSE(strip().isVisible());
-    pActions->toggle_show_hide_menubar();
-    EXPECT_FALSE(_pWin->menuBar()->isVisible());
-    EXPECT_TRUE(strip().isVisible());
-    pActions->toggle_show_hide_menubar();
+    _pWin->get_ct_actions()->toggle_show_hide_menubar();
     EXPECT_TRUE(_pWin->menuBar()->isVisible());
     EXPECT_TRUE(strip().isVisible());
     EXPECT_TRUE(strip().get_button("toggle_show_menubar")->is_on());
@@ -302,11 +313,9 @@ TEST_F(ToolStripTest, FindInAllNodes)
     QTest::mouseClick(pFind, Qt::LeftButton);
     ASSERT_TRUE(pFind->hasFocus());
     QTest::keyClicks(pFind, "zzqq");
-    _pWin->get_ct_actions()->find_options().all_firstsel_firstall = 2;
     QTest::keyClick(pFind, Qt::Key_Return);
     QApplication::processEvents();
     EXPECT_EQ(2u, _pWin->get_ct_actions()->find_state().matches.size());
-    EXPECT_EQ(2, _pWin->get_ct_actions()->find_options().all_firstsel_firstall);
     EXPECT_EQ("zzqq", _pConfig->latestSearches.front().raw());
     // Escape goes back to the page
     QWidget* pMatches{nullptr}; // their list is a window of its own
@@ -342,7 +351,7 @@ TEST_F(ToolStripTest, OptionsOfTheFindField)
     ASSERT_TRUE(pButton);
     const auto f_searched_for = [&]() {
         QTest::mouseClick(pButton, Qt::LeftButton);
-        QDialog* const pDialog = pActions->find_state().pSearchDialog;
+        QDialog* const pDialog = pActions->find_state().pDialog;
         const std::string ret = pDialog and pDialog->isVisible() ? pDialog->findChild<QComboBox*>("search_for")->currentText().toStdString() : "no window";
         if (pDialog) pDialog->close();
         QApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
@@ -720,6 +729,104 @@ TEST_F(TreeFindTest, SortHasAMenu)
     EXPECT_EQ(5, pSort->menu()->actions().size()); // four and a line
 }
 
+// The button pastes, and its arrow has the other way
+TEST_F(ToolStripTest, PasteHasAMenu)
+{
+    CtStripButton* const pPaste = strip().get_button("paste_rich");
+    ASSERT_TRUE(pPaste and pPaste->menu());
+    EXPECT_EQ(QToolButton::MenuButtonPopup, pPaste->popupMode());
+    Q_EMIT pPaste->menu()->aboutToShow();
+    ASSERT_EQ(1, pPaste->menu()->actions().size());
+    EXPECT_EQ("paste_plain", pPaste->menu()->actions()[0]->objectName());
+
+    const CtTextBufferPtr pBuffer = _pWin->get_text_view().get_buffer();
+    const QString before = pBuffer->get_text();
+    auto pMime = new QMimeData;
+    pMime->setText("some words");
+    pMime->setHtml("<b>some words</b>");
+    QApplication::clipboard()->setMimeData(pMime);
+    pPaste->menu()->actions()[0]->trigger();
+    const QString after = pBuffer->get_text();
+    EXPECT_EQ(before.size() + 10, after.size());
+    const int at = static_cast<int>(after.indexOf("some words"));
+    ASSERT_GE(at, 0);
+    EXPECT_TRUE(pBuffer->get_iter_at_offset(at + 2).get_attributes().empty());
+}
+
+TEST_F(ToolStripTest, DuplicateAndProtectHaveAMenu)
+{
+    for (const auto& [id, expected] : {std::pair{"tree_dup_node", "tree_dup_node_subnodes "},
+                                       std::pair{"tree_node_protect", "tree_node_change_password tree_node_unprotect tree_lock_protected "}}) {
+        CtStripButton* const pButton = strip().get_button(id);
+        ASSERT_TRUE(pButton and pButton->menu()) << id;
+        EXPECT_EQ(QToolButton::MenuButtonPopup, pButton->popupMode()); // the button does the usual thing
+        Q_EMIT pButton->menu()->aboutToShow();
+        std::string ids;
+        for (const QAction* pAction : pButton->menu()->actions()) if (not pAction->isSeparator()) ids += pAction->objectName().toStdString() + " ";
+        EXPECT_EQ(expected, ids);
+    }
+    CtTreeStore& store = _pWin->get_tree_store();
+    const auto before = store.nodes_count();
+    CtStripButton* const pDuplicate = strip().get_button("tree_dup_node");
+    Q_EMIT pDuplicate->menu()->aboutToShow();
+    pDuplicate->menu()->actions()[0]->trigger();
+    EXPECT_GT(store.nodes_count(), before);
+}
+
+TEST_F(StripFormatTest, ReadOnly)
+{
+    const auto f_is_read_only = [this]() { return _pWin->curr_tree_iter().get_node_read_only(); };
+    ASSERT_FALSE(f_is_read_only());
+    click("tree_node_toggle_ro");
+    EXPECT_TRUE(f_is_read_only());
+    EXPECT_TRUE(becomes_on("tree_node_toggle_ro", true));
+    CtTreeIter other = _pWin->get_tree_store().get_ct_iter_first();
+    if (other == _pWin->curr_tree_iter()) ++other;
+    ASSERT_TRUE(other);
+    const CtTreeIter first = _pWin->curr_tree_iter();
+    _pWin->get_tree_view().set_cursor_safe(other);
+    EXPECT_TRUE(becomes_on("tree_node_toggle_ro", other.get_node_read_only()));
+    _pWin->get_tree_view().set_cursor_safe(first);
+    EXPECT_TRUE(becomes_on("tree_node_toggle_ro", true));
+    click("tree_node_toggle_ro");
+    EXPECT_FALSE(f_is_read_only());
+    EXPECT_TRUE(becomes_on("tree_node_toggle_ro", false));
+}
+
+// A click on the arrow opens the menu wherever the arrow is drawn, and one on the icon or the name does not
+TEST_F(ToolStripTest, ArrowsOpenTheirMenus)
+{
+    int count{0};
+    for (const char* tab : {"home", "insert", "nodes", "view"}) {
+        strip().set_current_tab(tab);
+        QApplication::processEvents();
+        for (CtStripButton* pButton : strip().findChildren<CtStripButton*>()) {
+            if (not pButton->isVisible() or not pButton->isEnabled() or not pButton->menu() or QToolButton::MenuButtonPopup != pButton->popupMode()) continue;
+            ++count;
+            const std::string id = pButton->objectName().toStdString() + " of " + tab;
+            // the arrow is what is painted beside the icon
+            const int content = pButton->iconSize().width() + 12;
+            const int icon = (pButton->width() - content) / 2;
+            const int y = pButton->is_label_visible() ? 5 + pButton->iconSize().height() / 2 : pButton->height() / 2;
+            const auto f_opens = [&](const QPoint& pos) {
+                bool isOpen{false};
+                QTimer::singleShot(0, pButton, [&]() { isOpen = pButton->menu()->isVisible(); pButton->menu()->close(); });
+                QTest::mousePress(pButton, Qt::LeftButton, Qt::NoModifier, pos);
+                QApplication::processEvents();
+                // outside of the button nothing is done
+                QTest::mouseRelease(pButton, Qt::LeftButton, Qt::NoModifier, QPoint{-50, -50});
+                return isOpen;
+            };
+            for (int x = icon + pButton->iconSize().width() + 1; x < pButton->width() - 1; x += 3) EXPECT_TRUE(f_opens(QPoint{x, y})) << id << " " << x;
+            EXPECT_FALSE(f_opens(QPoint{icon + pButton->iconSize().width() / 2, y})) << id;
+            if (pButton->is_label_visible()) {
+                for (const int x : {5, pButton->width() / 2, pButton->width() - 5}) EXPECT_FALSE(f_opens(QPoint{x, pButton->height() - 6})) << id << " " << x;
+            }
+        }
+    }
+    EXPECT_GE(count, 5); // Undo or Redo may have nothing to do
+}
+
 // The lock of a read only node
 TEST_F(TreeFindTest, TheLockHasTheColourOfTheName)
 {
@@ -884,6 +991,16 @@ TEST_F(StripFormatTest, StyleAndLines)
     EXPECT_EQ("Heading 2", style());
     f_choose("Heading 2"); // again changes nothing
     EXPECT_EQ("h2", f_scale(9));
+    // Up to heading 4. A page of CherryTree may have the other two, that say what they are
+    EXPECT_GE(pStyle->findText("Heading 4"), 0);
+    EXPECT_EQ(-1, pStyle->findText("Heading 5"));
+    _pWin->get_ct_actions()->set_text_scale("h5");
+    strip().update_states();
+    EXPECT_EQ("h5", f_scale(9));
+    EXPECT_EQ("", style());
+    EXPECT_EQ("Heading 5", pStyle->placeholderText());
+    f_choose("Heading 2");
+    EXPECT_EQ("h2", f_scale(9));
     // two lines of which one is a heading
     cursor(1, 18);
     EXPECT_TRUE(QTest::qWaitFor([this]() { return style().isEmpty(); }, 1000));
@@ -949,6 +1066,20 @@ TEST_F(StripFormatTest, FollowsWhatIsShown)
     QTest::qWait(150);
     strip().set_page_visible(true);
     EXPECT_TRUE(becomes_on("fmt_bold", false));
+}
+
+TEST_F(StripFormatTest, Spelling)
+{
+    CtConfig* const pConfig = _pWin->get_ct_config();
+    const bool before = pConfig->enableSpellCheck;
+    ASSERT_TRUE(strip().get_button("spellcheck_toggle"));
+    for (int i = 0; i < 2; ++i) {
+        const bool now = not pConfig->enableSpellCheck;
+        click("spellcheck_toggle");
+        EXPECT_EQ(now, pConfig->enableSpellCheck);
+        EXPECT_TRUE(becomes_on("spellcheck_toggle", now));
+    }
+    EXPECT_EQ(before, pConfig->enableSpellCheck);
 }
 
 // A big page with many changes of format, as lines and as a single line
@@ -1246,6 +1377,14 @@ TEST_F(StripTableTest, RowsColumnsAndMenus)
     EXPECT_EQ(3u, table()->get_num_columns());
     choose("strip_table_sort", "table_rows_sort_descending");
     EXPECT_TRUE(has_tab("table"));
+    // the dates, only to read
+    table()->setTsCreation(1700000000);
+    table()->setTsLastSave(0);
+    strip().update_states();
+    const QStringList dates = control<QLabel>("strip_table_dates")->text().split('\n');
+    ASSERT_EQ(2, dates.size());
+    EXPECT_TRUE(dates[0].startsWith("Created: ") and dates[0].contains("2023")) << dates[0].toStdString();
+    EXPECT_EQ("Modified: —", dates[1]);
     choose("strip_table_more", "table_delete");
     EXPECT_FALSE(table());
     EXPECT_FALSE(has_tab("table"));
@@ -1681,6 +1820,254 @@ TEST_F(StripPictureTest, InATableCell)
     ASSERT_TRUE(pTableNow);
     ASSERT_TRUE(picture_of(pTableNow->get_cell_buffer(1, 1), 1));
     EXPECT_EQ((QSize{300, 100}), picture_of(pTableNow->get_cell_buffer(1, 1), 1)->get_display_size());
+}
+
+TEST_F(StripPictureTest, Crop)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    const QImage first = image_of(picture());
+    picture()->set_display_size(600, 200); // twice as big on the page
+    // a double click opens the tab
+    QTest::mouseClick(picture(), Qt::LeftButton);
+    QTest::mouseDClick(picture(), Qt::LeftButton);
+    EXPECT_EQ("picture", strip().get_current_tab());
+    ASSERT_TRUE(QTest::qWaitFor([this]() { return 600 == picture()->width(); }, 1000));
+    click("strip_picture_crop");
+    CtImageCrop* pCrop = CtImageCrop::of(picture());
+    ASSERT_TRUE(pCrop);
+    EXPECT_TRUE(tab_becomes("picture", true));
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return is_on("strip_picture_crop"); }, 1000));
+    auto pBar = _pWin->get_text_view().findChild<QWidget*>("image_crop_bar");
+    ASSERT_TRUE(pBar);
+    EXPECT_TRUE(pBar->isVisible());
+    EXPECT_EQ((QRect{0, 0, 300, 100}), pCrop->get_crop());
+    const auto f_drag = [&pCrop](const QPoint& from, const QPoint& to) {
+        QTest::mousePress(pCrop, Qt::LeftButton, {}, from);
+        QTest::mouseMove(pCrop, (from + to) / 2);
+        QMouseEvent move{QEvent::MouseMove, QPointF{to}, QPointF{pCrop->mapToGlobal(to)}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pCrop, &move);
+        QTest::mouseRelease(pCrop, Qt::LeftButton, {}, to);
+    };
+    // A new frame, its corner, and the frame itself
+    f_drag(QPoint{100, 40}, QPoint{300, 160});
+    EXPECT_EQ((QRect{50, 20, 100, 60}), pCrop->get_crop());
+    f_drag(QPoint{300, 160}, QPoint{400, 180});
+    EXPECT_EQ((QRect{50, 20, 150, 70}), pCrop->get_crop());
+    f_drag(QPoint{250, 100}, QPoint{270, 120});
+    EXPECT_EQ((QRect{60, 30, 150, 70}), pCrop->get_crop());
+    EXPECT_EQ("300 × 140", pBar->findChild<QLabel*>("image_crop_size")->text());
+    // What is typed does not take the place of the picture
+    QTest::keyClicks(&_pWin->get_text_view(), "abc");
+    QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Delete);
+    ASSERT_TRUE(picture());
+    EXPECT_EQ(0u, undos());
+    QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Return);
+    ASSERT_TRUE(QTest::qWaitFor([this]() { return picture() and QSize{150, 70} == picture()->get_orig_size(); }, 1000));
+    EXPECT_EQ((QSize{300, 140}), picture()->get_display_size());
+    EXPECT_EQ(first.copy(QRect{60, 30, 150, 70}), image_of(picture()));
+    EXPECT_FALSE(CtImageCrop::of(picture()));
+    EXPECT_FALSE(is_on("strip_picture_crop"));
+    EXPECT_EQ("picture", strip().get_current_tab());
+    EXPECT_EQ(1u, undos());
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(first, image_of(picture()));
+    EXPECT_EQ((QSize{600, 200}), picture()->get_display_size());
+}
+
+// Each button with the name Crop cuts the picture, also when the lower one is over a picture that is higher than the page
+TEST_F(StripPictureTest, CropWithEachButton)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    const QImage first = image_of(picture());
+    for (const bool isOfStrip : {true, false}) {
+        SCOPED_TRACE(isOfStrip);
+        picture()->set_display_size(600, 3000);
+        ASSERT_TRUE(QTest::qWaitFor([this]() { return 3000 <= picture()->height(); }, 1000));
+        click_picture(picture());
+        click("strip_picture_crop");
+        CtImageCrop* const pCrop = CtImageCrop::of(picture());
+        ASSERT_TRUE(pCrop);
+        QTest::mousePress(pCrop, Qt::LeftButton, {}, QPoint{100, 300});
+        QMouseEvent move{QEvent::MouseMove, QPointF{300, 1500}, QPointF{pCrop->mapToGlobal(QPoint{300, 1500})}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pCrop, &move);
+        QTest::mouseRelease(pCrop, Qt::LeftButton, {}, QPoint{300, 1500});
+        EXPECT_EQ((QRect{50, 10, 100, 40}), pCrop->get_crop());
+        if (isOfStrip) click("strip_picture_crop");
+        else {
+            QApplication::processEvents();
+            QPushButton* const pButton = _pWin->get_text_view().findChild<QWidget*>("image_crop_bar")->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+            const QPoint middle = pButton->mapTo(_pWin, pButton->rect().center());
+            ASSERT_EQ(pButton, _pWin->childAt(middle)); // what the mouse finds there
+            QTest::mouseClick(pButton, Qt::LeftButton);
+        }
+        ASSERT_TRUE(QTest::qWaitFor([this]() { return picture() and QSize{100, 40} == picture()->get_orig_size(); }, 1000));
+        EXPECT_EQ(first.copy(QRect{50, 10, 100, 40}), image_of(picture()));
+        EXPECT_EQ(1u, undos());
+        _pWin->get_ct_actions()->requested_step_back();
+        EXPECT_EQ(first, image_of(picture()));
+        EXPECT_EQ(0u, undos());
+    }
+}
+
+// Each way of leaving it as it was
+TEST_F(StripPictureTest, CropIsCancelled)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    const QImage first = image_of(picture());
+    const std::vector<std::function<void()>> ways{
+        [this]() { QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Escape); },
+        [this]() { click("strip_picture_crop"); }, // all of the picture
+        [this]() { _pWin->get_text_view().findChild<QWidget*>("image_crop_bar")->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click(); },
+        [this]() { _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(0)); },
+        [this]() { QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Return); }, // all of the picture
+    };
+    for (size_t i = 0u; i < ways.size(); ++i) {
+        SCOPED_TRACE(i);
+        click_picture(picture());
+        click("strip_picture_crop");
+        ASSERT_TRUE(CtImageCrop::of(picture()));
+        ways[i]();
+        EXPECT_TRUE(QTest::qWaitFor([this]() { return not CtImageCrop::of(picture()) and not _pWin->get_text_view().findChild<QWidget*>("image_crop_bar"); }, 1000));
+        EXPECT_EQ(first, image_of(picture()));
+        EXPECT_EQ(0u, undos());
+    }
+    // the page is another one, and the picture goes away
+    click_picture(picture());
+    click("strip_picture_crop");
+    CtTreeIter second = _pWin->curr_tree_iter();
+    ++second;
+    _pWin->get_tree_view().set_cursor_safe(second);
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return not _pWin->get_text_view().findChild<QWidget*>("image_crop_bar"); }, 1000));
+}
+
+TEST_F(StripPictureTest, CropInATableCell)
+{
+    CtTableRich* const pTable = insert_rich_table(_pWin, {{{}, {}}, {{}, {}}}, 400, 9);
+    ASSERT_TRUE(pTable);
+    pTable->get_cell_buffer(1, 1)->insert_at_cursor("ab");
+    insert(pTable->get_cell_buffer(1, 1), 1);
+    const auto f_picture = [this]() {
+        const auto pTableNow = dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(9)));
+        return pTableNow ? picture_of(pTableNow->get_cell_buffer(1, 1), 1) : nullptr;
+    };
+    for (const bool isOfStrip : {true, false}) {
+        SCOPED_TRACE(isOfStrip);
+        click_picture(f_picture());
+        strip().set_current_tab("picture");
+        click("strip_picture_crop");
+        CtImageCrop* const pCrop = CtImageCrop::of(f_picture());
+        ASSERT_TRUE(pCrop);
+        auto pBar = _pWin->get_text_view().findChild<QWidget*>("image_crop_bar");
+        ASSERT_TRUE(pBar);
+        QTest::mousePress(pCrop, Qt::LeftButton, {}, QPoint{100, 20});
+        QMouseEvent move{QEvent::MouseMove, QPointF{200, 80}, QPointF{pCrop->mapToGlobal(QPoint{200, 80})}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pCrop, &move);
+        QTest::mouseRelease(pCrop, Qt::LeftButton, {}, QPoint{200, 80});
+        QTest::qWait(400); // as long as a person takes to reach the button
+        ASSERT_EQ(pCrop, CtImageCrop::of(f_picture()));
+        // a person holds the button for a moment
+        QWidget* const pButton = isOfStrip ? static_cast<QWidget*>(control<CtStripButton>("strip_picture_crop")) : pBar->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+        QTest::mousePress(pButton, Qt::LeftButton);
+        QTest::qWait(150);
+        ASSERT_EQ(pCrop, CtImageCrop::of(f_picture()));
+        QTest::mouseRelease(pButton, Qt::LeftButton);
+        EXPECT_TRUE(QTest::qWaitFor([&f_picture]() { return f_picture() and QSize{100, 60} == f_picture()->get_display_size(); }, 1000));
+        EXPECT_TRUE(has_tab("picture"));
+        EXPECT_EQ(1u, undos());
+        _pWin->get_ct_actions()->requested_step_back();
+        ASSERT_TRUE(f_picture());
+        EXPECT_EQ((QSize{300, 100}), f_picture()->get_display_size());
+        QTest::qWait(300); // the page is laid out again
+    }
+}
+
+// The size as a part of the original one
+TEST_F(StripPictureTest, SizeInPercentage)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    click_picture(picture());
+    strip().set_current_tab("picture");
+    auto pUnit = control<CtChoiceBar>("strip_picture_unit");
+    ASSERT_TRUE(pUnit);
+    EXPECT_EQ(0, pUnit->get_chosen());
+    EXPECT_EQ("300", number("strip_picture_width")->text());
+    QTest::mouseClick(pUnit->get_button(1), Qt::LeftButton);
+    EXPECT_FALSE(_pWin->get_ct_config()->imageSizeUnitPixels);
+    EXPECT_EQ("100%", number("strip_picture_width")->text());
+    EXPECT_EQ("100%", number("strip_picture_height")->text());
+    EXPECT_EQ(0u, undos());
+    // the other one goes with it
+    type("strip_picture_width", "50");
+    EXPECT_EQ("50%", number("strip_picture_height")->text());
+    press(Qt::Key_Return, Qt::NoModifier);
+    EXPECT_EQ((QSize{150, 50}), picture()->get_display_size());
+    EXPECT_EQ(1u, undos());
+    // with a point or a comma
+    for (const char* text : {"33.5", "33,5"}) {
+        type("strip_picture_width", "80");
+        type("strip_picture_width", text);
+        wait_for_save();
+        EXPECT_EQ((QSize{101, 34}), picture()->get_display_size()) << text;
+    }
+    strip().update_states();
+    number("strip_picture_height")->stepUp(); // one per cent
+    EXPECT_EQ("35%", number("strip_picture_width")->text()); // from 34 of 100
+    wait_for_save();
+    // on its own
+    click("strip_picture_keep_shape");
+    type("strip_picture_height", "200");
+    press(Qt::Key_Return, Qt::NoModifier);
+    EXPECT_EQ(200, picture()->get_display_size().height());
+    EXPECT_EQ("35%", number("strip_picture_width")->text());
+    click("strip_picture_keep_shape");
+    // Again in pixels. What waits is saved before
+    type("strip_picture_height", "100");
+    QTest::mouseClick(pUnit->get_button(0), Qt::LeftButton);
+    EXPECT_EQ(100, picture()->get_display_size().height());
+    EXPECT_EQ("100", number("strip_picture_height")->text());
+    EXPECT_EQ("53", number("strip_picture_width")->text());
+    EXPECT_TRUE(_pWin->get_ct_config()->imageSizeUnitPixels);
+}
+
+// At the end of the strip, or in a small window when there is no room
+TEST_F(StripPictureTest, Information)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    picture()->setTsCreation(1700000000);
+    picture()->set_display_size(150, 50);
+    click_picture(picture());
+    strip().set_current_tab("picture");
+    _pWin->resize(2200, 800);
+    CtStripPage* const pPage = strip().get_page("picture");
+    ASSERT_TRUE(QTest::qWaitFor([pPage]() { return pPage->width() > 2000; }, 2000));
+    auto pAbout = control<QLabel>("strip_picture_about"), pDates = control<QLabel>("strip_picture_dates");
+    ASSERT_TRUE(pAbout and pDates);
+    EXPECT_TRUE(pAbout->text().startsWith("Original Size: 300 × 100")) << pAbout->text().toStdString();
+    if (control<CtStripButton>("img_ocr")) {
+        EXPECT_TRUE(pAbout->text().endsWith("\nOCR: Not scanned")) << pAbout->text().toStdString();
+        picture()->set_ocr_text("some words");
+        strip().update_states();
+        EXPECT_TRUE(pAbout->text().endsWith("\nOCR: Scanned")) << pAbout->text().toStdString();
+    }
+    EXPECT_TRUE(pDates->text().startsWith("Created: ") and pDates->text().contains("2023")) << pDates->text().toStdString();
+    QApplication::processEvents();
+    EXPECT_TRUE(pDates->isVisible());
+    EXPECT_GE(pDates->width(), pDates->sizeHint().width());
+    EXPECT_GT(pDates->mapTo(pPage, QPoint{pDates->width(), 0}).x(), pPage->width() - 40);
+    // It goes before the names of the buttons
+    CtStripGroup* const pGroup = pPage->get_groups().back();
+    int needed = 0;
+    for (const CtStripGroup* pOther : pPage->get_groups()) needed += pOther == pGroup ? 0 : pOther->width_of(CtStripGroup::State::Labels);
+    _pWin->resize(needed + pGroup->width_of(CtStripGroup::State::Closed) + 60, 800);
+    EXPECT_TRUE(QTest::qWaitFor([pGroup]() { return CtStripGroup::State::Closed == pGroup->get_state(); }, 2000));
+    EXPECT_EQ(CtStripGroup::State::Closed, pGroup->get_state());
+    for (const CtStripGroup* pOther : pPage->get_groups()) {
+        if (pOther == pGroup) continue;
+        EXPECT_EQ(CtStripGroup::State::Labels, pOther->get_state());
+    }
+    pGroup->open_popup();
+    EXPECT_TRUE(pDates->isVisible());
+    pGroup->close_popup();
 }
 
 // A click follows the link. The right button and the keyboard select the picture

@@ -56,6 +56,9 @@ msgstr "Δεν υποστηρίζεται η εισαγωγή οριζόντια
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Αποτυχία ανάκτησης περιεχομένου του κόμβου '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Δεν βρέθηκαν επικεφαλίδες."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Δεν υποστηρίζεται η εισαγωγή πίνακα περιεχομένων σε κελί μορφοποιημένου πίνακα."
@@ -166,9 +169,6 @@ msgstr ""
 
 msgid "Link Name"
 msgstr "Ονομασία συνδέσμου"
-
-msgid "Insert/Edit Link"
-msgstr "Εισαγωγή/επεξεργασία συνδέσμου"
 
 msgid "Pick a Foreground Color"
 msgstr "Επιλογή χρώματος κειμένου"
@@ -321,12 +321,6 @@ msgstr "Κατάργηση της προστασίας με κωδικό;"
 msgid "This document has no password protected areas."
 msgstr "Αυτό το έγγραφο δεν έχει περιοχές που προστατεύονται με κωδικό."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Το μέγεθος των εικονιδίων της εργαλειοθήκης είναι το μέγιστο."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Το μέγεθος των εικονιδίων της εργαλειοθήκης είναι το ελάχιστο."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Οι διαγραφές από πράκτορες ΤΝ επιτρέπονται έως τις %s"
@@ -421,20 +415,11 @@ msgstr "Να επιτρέπεται"
 msgid "Pick a Color"
 msgstr "Επιλογή χρώματος"
 
-msgid "Image Properties"
-msgstr "Ιδιότητες εικόνας"
-
 msgid "Rotate Left"
 msgstr "Περιστροφή Αριστερά"
 
 msgid "Rotate Right"
 msgstr "Περιστροφή Δεξιά"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Για να περικόψετε την εικόνα, επιλέξτε την περιοχή με το ποντίκι πριν "
-"πατήσετε ΟΚ"
 
 msgid "Flip Horizontally"
 msgstr "Οριζόντια Αναστροφή"
@@ -442,11 +427,11 @@ msgstr "Οριζόντια Αναστροφή"
 msgid "Flip Vertically"
 msgstr "Κάθετη Αναστροφή"
 
-msgid "Pixels"
-msgstr "Εικονοστοιχεία"
-
 msgid "Percentage"
 msgstr "Ποσοστό"
+
+msgid "Original Size"
+msgstr "Αρχικό μέγεθος"
 
 msgid "Lock aspect ratio"
 msgstr "Διατήρηση αναλογιών"
@@ -459,6 +444,9 @@ msgstr "Ύψος"
 
 msgid "Show OCR Text"
 msgstr "Εμφάνιση κειμένου OCR"
+
+msgid "Information"
+msgstr "Πληροφορίες"
 
 msgid "OCR"
 msgstr "OCR"
@@ -474,12 +462,6 @@ msgstr "Δεν βρέθηκε κείμενο"
 
 msgid "Not scanned"
 msgstr "Δεν έχει σαρωθεί"
-
-msgid "Rescan OCR"
-msgstr "Επανάληψη OCR"
-
-msgid "Latex Text"
-msgstr "Κείμενο Latex"
 
 msgid "Tutorial"
 msgstr "Οδηγός"
@@ -523,11 +505,11 @@ msgstr "Φόντο"
 msgid "Color"
 msgstr "Χρώμα"
 
+msgid "Default Color"
+msgstr "Προεπιλεγμένο χρώμα"
+
 msgid "Opacity"
 msgstr "Αδιαφάνεια"
-
-msgid "Appearance"
-msgstr "Εμφάνιση"
 
 msgid "Corner Radius"
 msgstr "Ακτίνα γωνιών"
@@ -538,29 +520,11 @@ msgstr "Εμφάνιση του περιγράμματος του καμβά ό�
 msgid "Insert Table"
 msgstr "Εισαγωγή πίνακα"
 
-msgid "Table Size"
-msgstr "Μέγεθος πίνακα"
-
 msgid "Rows"
 msgstr "Γραμμές"
 
 msgid "Columns"
 msgstr "Στήλες"
-
-msgid "Column Properties"
-msgstr "Ιδιότητες στήλης"
-
-msgid "Min Width"
-msgstr "Ελάχιστο πλάτος"
-
-msgid "Min Height"
-msgstr "Ελάχιστο ύψος"
-
-msgid "Import from CSV File"
-msgstr "Εισαγωγή από αρχείο CSV"
-
-msgid "Edit Table Properties"
-msgstr "Επεξεργασία ιδιοτήτων πίνακα"
 
 msgid "None"
 msgstr "Κανένα"
@@ -586,6 +550,9 @@ msgstr "Πλάτος στήλης"
 msgid "Row Height"
 msgstr "Ύψος γραμμής"
 
+msgid "From CSV File..."
+msgstr "Από αρχείο CSV..."
+
 msgid "Left"
 msgstr "Αριστερά"
 
@@ -604,19 +571,7 @@ msgstr "Μέση"
 msgid "Bottom"
 msgstr "Κάτω"
 
-msgid "Text Alignment"
-msgstr "Στοίχιση κειμένου"
-
-msgid "Horizontal:"
-msgstr "Οριζόντια:"
-
-msgid "Vertical:"
-msgstr "Κατακόρυφα:"
-
 msgid "Wrap text"
-msgstr "Αναδίπλωση κειμένου"
-
-msgid "Text Reflow"
 msgstr "Αναδίπλωση κειμένου"
 
 msgid "Border"
@@ -653,17 +608,11 @@ msgstr ""
 "Για να καθαρίσετε όλους τους περιορισμούς, χρησιμοποιήστε το μενού:\n"
 "Αναζήτηση -> Εκκαθάριση Όλων των Περιορισμών από την Αναζήτηση"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Τουλάχιστον ένας κόμβος δεν άλλαξε επειδή είναι μόνο για ανάγνωση."
-
 msgid "Node Name"
 msgstr "Ονομασία κόμβου"
 
 msgid "Line"
 msgstr "Γραμμή"
-
-msgid "Line Content"
-msgstr "Περιεχόμενο γραμμής"
 
 msgid "Text in Images"
 msgstr "Κείμενο σε εικόνες"
@@ -671,17 +620,11 @@ msgstr "Κείμενο σε εικόνες"
 msgid "Canvas"
 msgstr "Καμβάς"
 
+msgid "Read only: it stays as it is"
+msgstr "Μόνο για ανάγνωση: μένει όπως είναι"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Αντικατάσταση σε όλους τους κόμβους"
-
-msgid "Replace in Current Node"
-msgstr "Αντικατάσταση στον Τρέχοντα Κόμβο"
-
-msgid "Search in Multiple Nodes"
-msgstr "Αναζήτηση σε όλους τους κόμβους"
-
-msgid "Search in Current Node"
-msgstr "Αναζήτηση στον Τρέχοντα Κόμβο"
 
 msgid "Search for"
 msgstr "Αναζήτηση για"
@@ -710,44 +653,20 @@ msgstr "Προφορά χωρίς ευαισθησία"
 msgid "Override Exclusions"
 msgstr "Παράκαμψη αποκλεισμών"
 
-msgid "More Words, Exact Match"
-msgstr "Περισσότερες λέξεις, ακριβής αντιστοιχία"
+msgid "Several Words"
+msgstr "Πολλές λέξεις"
 
-msgid "More Words, Disregard Order"
-msgstr "Περισσότερες λέξεις, αγνόηση σειράς"
+msgid "Exact Phrase"
+msgstr "Ακριβής φράση"
 
-msgid "More Words, Match Any"
-msgstr "Περισσότερες λέξεις, αντιστοιχία οποιασδήποτε"
+msgid "All Words"
+msgstr "Όλες οι λέξεις"
+
+msgid "Any Word"
+msgstr "Οποιαδήποτε λέξη"
 
 msgid "Forward"
 msgstr "Προς τα εμπρός"
-
-msgid "Backward"
-msgstr "Προς τα πίσω"
-
-msgid "All, List Matches"
-msgstr "Όλα! Λίστα ομοίων"
-
-msgid "First From Selection"
-msgstr "Πρώτο από την επιλογή"
-
-msgid "First in All Range"
-msgstr "Πρώτο σε ολόκληρη την περιοχή"
-
-msgid "Time filter"
-msgstr "Φίλτρο χρόνου"
-
-msgid "Node Created After"
-msgstr "Ύστερος κόμβος"
-
-msgid "Node Created Before"
-msgstr "Πρότερος κόμβος"
-
-msgid "Node Modified After"
-msgstr "Ύστερος τροποποιημένος κόμβος"
-
-msgid "Node Modified Before"
-msgstr "Πρότερος τροποποιημένος κόμβος"
 
 msgid "Node Content"
 msgstr "Περιεχόμενο κόμβου"
@@ -758,17 +677,14 @@ msgstr "Όνομα κόμβου και ετικέτες"
 msgid "Drawing Canvases"
 msgstr "Καμβάδες σχεδίασης"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Μόνο επιλεγμένοι κόμβοι και υποκόμβοι"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Παραθύρου επαναλαμβανόμενης αναζήτησης/αντικατάστασης"
-
 msgid "Replace in Link Targets"
 msgstr "Αντικατάσταση στους στόχους συνδέσμων"
 
-msgid "Replace options"
-msgstr "Επιλογές αντικατάστασης"
+msgid "All Nodes"
+msgstr "Όλοι οι κόμβοι"
+
+msgid "With Subnodes"
+msgstr "Με υποκόμβους"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -777,31 +693,39 @@ msgstr ""
 "Το πεδίο αντικατάστασης είναι κενό: όλες οι εμφανίσεις θα διαγραφούν.\n"
 "Θέλετε να συνεχίσετε;"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Αντικαταστάθηκαν: %s. Μία αναίρεση τα επαναφέρει όλα."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Οι σελίδες άλλαξαν μετά την αναζήτηση και δεν αντικαταστάθηκε τίποτα.\n"
+"Η λίστα είναι νέα: ελέγξτε τη και πατήστε ξανά το κουμπί."
+
+msgid "Replace 1 Match"
+msgstr "Αντικατάσταση 1 αντιστοιχίας"
+
+msgid "Replace %s Matches"
+msgstr "Αντικατάσταση %s αντιστοιχιών"
+
 msgid "Matches"
 msgstr "Αντιπαραβολές"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b> Το πρότυπο '%s' δεν βρέθηκε </b>"
 
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Απόκρυψη (Αποκατάσταση με '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Επιλογή τελευταίας αναζήτησης/αντικατάστασης"
-
-msgid "Find Previous"
-msgstr "Αναζήτηση προηγουμένου"
-
-msgid "Find Next"
-msgstr "Αναζήτηση επομένου"
+msgid "Look in"
+msgstr "Αναζήτηση σε"
 
 msgid "Replace"
 msgstr "Αντικατάσταση"
+
+msgid "Filters"
+msgstr "Φίλτρα"
+
+msgid "Select All"
+msgstr "Επιλογή όλων"
 
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -868,6 +792,9 @@ msgstr "Αφαίρεση του χρώματος χρήστη από την πα
 msgid "Remove"
 msgstr "Αφαίρεση"
 
+msgid "Add a tag"
+msgstr "Προσθήκη ετικέτας"
+
 msgid "Select"
 msgstr "Επιλογή"
 
@@ -880,6 +807,18 @@ msgstr "Δημιουργήθηκε"
 msgid "Modified"
 msgstr "Τροποποιήθηκε"
 
+msgid "Any Time"
+msgstr "Οποτεδήποτε"
+
+msgid "After"
+msgstr "Μετά"
+
+msgid "Before"
+msgstr "Πριν"
+
+msgid "Between"
+msgstr "Μεταξύ"
+
 msgid "Select File"
 msgstr "Επιλογή αρχείου"
 
@@ -889,33 +828,15 @@ msgstr "Επιλογή φακέλου"
 msgid "Save File as"
 msgstr "Αποθήκευση αρχείου ως"
 
-msgid "To WebSite"
-msgstr "Προς ιστοσελίδα"
-
-msgid "To File"
-msgstr "Προς αρχείο"
-
-msgid "To Folder"
-msgstr "Προς φάκελο"
-
-msgid "To Node"
-msgstr "Προς κόμβο"
-
-msgid "Anchor Name (optional)"
-msgstr "Ονομασία άγκυρας (προαιρετικό)"
-
 msgid "Find"
 msgstr "Εύρεση"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Δεν υπάρχουν άγκυρες στον επιλεγμένο κόμβο."
-
-msgid "Choose Existing Anchor"
-msgstr "Επιλογή υπάρχων κόμβου"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Το πρότυπο '%s' δεν βρέθηκε"
+
+msgid "Ticked: %s of %s"
+msgstr "Επιλεγμένα: %s από %s"
 
 msgid "Command Palette"
 msgstr "Παλέτα εντολών"
@@ -950,17 +871,14 @@ msgstr "Υπογράμμιση"
 msgid "Strikethrough"
 msgstr "Διαγραμμένο"
 
-msgid "Use Selected Color"
-msgstr "Χρήση επιλεγμένου χρώματος"
-
 msgid "Use Selected Icon"
 msgstr "Χρήση της επιλεγμένης εικόνας"
 
 msgid "Select Node Icon"
 msgstr "Επιλογή εικονιδίου του κόμβου"
 
-msgid "Tags for Searching"
-msgstr "Ετικέτες για αναζήτηση"
+msgid "Default Icon"
+msgstr "Προεπιλεγμένο εικονίδιο"
 
 msgid "Choose Existing Tag"
 msgstr "Επιλογή υπάρχουσας ετικέτας"
@@ -1001,6 +919,9 @@ msgstr "Συνολικό μέγεθος"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Πατήστε Enter για αναζήτηση"
 
 msgid "Images"
 msgstr "Εικόνες"
@@ -1434,6 +1355,9 @@ msgstr "Πίνακας"
 msgid "File"
 msgstr "Αρχείο"
 
+msgid "Folder"
+msgstr "Φάκελος"
+
 msgid "_New Instance..."
 msgstr "Νέα αρχειοθήκη..."
 
@@ -1494,12 +1418,6 @@ msgstr "Εξαγωγή Ιδιοτήτων"
 msgid "Tree In_fo"
 msgstr "Πληροφορίες δέντρου"
 
-msgid "_Document Path to Clipboard"
-msgstr "Μονοπάτι εγγράφου στο πρόχειρο"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Αντιγραφή του μονοπατιού του εγγράφου στο πρόχειρο"
-
 msgid "_Quit"
 msgstr "Εγκατάλειψη"
 
@@ -1557,23 +1475,17 @@ msgstr "Εισαγωγή άγκυρας..."
 msgid "Insert an Anchor"
 msgstr "Εισάγεται μία άγκυρα"
 
-msgid "New _Drawing Canvas"
-msgstr "_Νέος καμβάς σχεδίασης"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Δημιουργία νέου καμβά σχεδίασης"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Λειτουργία επεξεργασίας καμβάδων"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Ενεργοποίηση/απενεργοποίηση της λειτουργίας επεξεργασίας καμβάδων"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Εισάγετε Πίνακα Περιεχομένων και Σύμπτυκτες Κεφαλίδας..."
+msgid "Insert T_OC..."
+msgstr "Εισαγωγή πίνακα περιεχομένων..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Εισαγωγή Πίνακα Περιεχομένων και Σύμπτυκτες / Επεκτάτες Κεφαλίδας"
+msgid "Insert Table of Contents"
+msgstr "Εισαγωγή πίνακα περιεχομένων"
 
 msgid "Insert Timestam_p"
 msgstr "Εισαγωγή χρονοσήμανσης"
@@ -1607,13 +1519,6 @@ msgstr "Κεφαλαία γράμματα της επιλογής/λέξεως"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Κεφαλαία γράμματα  της επιλογής/της υπογεγραμμένης λέξεως"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Εναλλαγή πεζών-κεφαλαίων γραμμάτων της επιλογής/λέξεως"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr ""
-"Εναλλαγή πεζών-κεφαλαίων γραμμάτων  της επιλογής/της υπογεγραμμένης λέξεως"
 
 msgid "Cu_t"
 msgstr "_Αποκοπή"
@@ -1825,12 +1730,6 @@ msgstr "Στοίχιση _κελιού δεξιά"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Στοίχιση του περιεχομένου του τρέχοντος κελιού δεξιά"
 
-msgid "_Edit Table Properties..."
-msgstr "Επεξεργασία Ιδιοτήτων Πίνακα..."
-
-msgid "Edit the Table Properties"
-msgstr "Επεξεργασία των ιδιοτήτων του πίνακα"
-
 msgid "Export _to CSV File..."
 msgstr "_Εξαγωγή σε αρχείο CSV..."
 
@@ -1840,17 +1739,17 @@ msgstr "Εξαγωγή πίνακα ως αρχείο CSV"
 msgid "Format"
 msgstr "Μορφοποίηση"
 
-msgid "Format Clo_ne"
-msgstr "Μορφοποίηση τελευταίου"
+msgid "Copy Format"
+msgstr "Αντιγραφή μορφής"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Κλωνοποίηση του τύπου μορφοποίησης κειμένου στον κέρσορα"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Αντιγραφή της μορφής του κειμένου στον κέρσορα"
 
-msgid "Repeat _Last Format"
-msgstr "Επανάληψη _τελευταίας μορφοποίησης"
+msgid "Apply Format"
+msgstr "Εφαρμογή μορφής"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Επανάληψη του πιο πρόσφατου τύπου μορφοποίησης κειμένου"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Εφαρμογή της μορφής που αντιγράφηκε, ή της τελευταίας που χρησιμοποιήθηκε, στο επιλεγμένο κείμενο"
 
 msgid "_Remove Formatting"
 msgstr "Καθαρισμός μορφοποίησης"
@@ -1923,18 +1822,6 @@ msgstr "Υ_4. Εναλλαγή ιδιότητας"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Εναλλαγή της ιδιότητας Υ4(Ύψος 4) του επιλεγμένου κειμένου"
-
-msgid "Toggle h_5 Property"
-msgstr "Υ_5. Εναλλαγή ιδιότητας"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Εναλλαγή της ιδιότητας Υ5 (Ύψος 5) του επιλεγμένου κειμένου"
-
-msgid "Toggle h_6 Property"
-msgstr "Υ_6. Εναλλαγή ιδιότητας"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Εναλλαγή της ιδιότητας Υ6 (Ύψος 6) του επιλεγμένου κειμένου"
 
 msgid "Toggle _Small Property"
 msgstr "Μικρά γράμματα. Εναλλαγή ιδιότητας"
@@ -2020,18 +1907,6 @@ msgstr "Χωρίς Εσοχή Παραγράφου"
 msgid "Unindent the Current Paragraph"
 msgstr "Χωρίς Εσοχή της τρέχουσας παραγράφου"
 
-msgid "_Expand TOC Headers"
-msgstr "Ανάπτυξη όλων των τίτλων περιεχομένου"
-
-msgid "Expand TOC Headers"
-msgstr "Ανάπτυξη όλων των τίτλων περιεχομένου"
-
-msgid "_Collapse TOC Headers"
-msgstr "Σύμπτυξη όλων των τίτλων TOC"
-
-msgid "Collapse TOC Headers"
-msgstr "Σύμπτυξη όλων των τίτλων περιεχομένου"
-
 msgid "Tools"
 msgstr "Εργαλεία"
 
@@ -2113,8 +1988,8 @@ msgstr "Επικόλληση κόμβου και υποκόμβων"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Επικόλληση του κόμβου και υποκόμβων που αντιγράφηκαν"
 
-msgid "C_hange Node Properties..."
-msgstr "Αλλαγή ιδιοτήτων κόμβου..."
+msgid "Node Pr_operties..."
+msgstr "Ιδιότητες κόμβου..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Επεξεργασία των ιδιοτήτων του επιλεγμένου κόμβου"
@@ -2260,18 +2135,6 @@ msgstr "Αναζήτηση στους κόμβους..."
 msgid "Find in Multiple Nodes"
 msgstr "Αναζήτηση στους κόμβους"
 
-msgid "Find _Again"
-msgstr "Επανάληψη αναζήτησης"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Επανέλαβε την τελευταία αναζήτηση"
-
-msgid "Find _Back"
-msgstr "Προηγούμενη αναζήτηση"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Επανέλαβε την τελευταία αναζήτηση προς αντίθετη κατεύθυνση"
-
 msgid "_Replace in Node Content..."
 msgstr "Αντικατάσταση στον κόμβο..."
 
@@ -2280,12 +2143,6 @@ msgstr "Αντικατάσταση στο περιεχόμενο του επιλ
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Αντικατάσταση σε όλους τους κόμβους..."
-
-msgid "Replace A_gain"
-msgstr "Επανάληψη Αντικατάστασης"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Επανέλαβε την τελευταία αντικατάσταση"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Εμφάνιση διαλόγου όλων των αντιστοιχιών..."
@@ -2321,12 +2178,6 @@ msgstr "Εμφάνιση/Απόκρυψη Μπάρας Μενού"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Εναλλαγή εμφάνισης/απόκρυψης μπάρας μενού"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Εμφάνιση/Απόκρυψη Εργαλειοθήκης"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Εμφάνιση/απόκρυψη της εργαλειοθήκης"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Εμφάνιση/Απόκρυψη γραμμής κατάστασης"
 
@@ -2344,18 +2195,6 @@ msgstr "Εστίαση δένδρο/κείμενο"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Εναλλαγή εστίασης μεταξύ δένδρου και κειμένου"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Αύξηση μεγέθους εικονιδίων"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Μεγέθυνση όλων των εικονιδίων της εργαλειοθήκης"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Μείωση μεγέθους εικονιδίων"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Ελάττωση μεγέθους όλων των εικονιδίων της εργαλειοθήκης"
 
 msgid "Zoom _In"
 msgstr "_Μεγέθυνση"
@@ -2552,12 +2391,6 @@ msgstr "Μετονομασία"
 msgid "Rename Embedded File"
 msgstr "Μετονομασία ενσωματωμένου αρχείου"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Αποθήκευση LatexBox ως PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Αποθήκευση του επιλεγμένου LatexBox σε αρχείο PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Επεξεργασία του LatexBox..."
 
@@ -2588,8 +2421,8 @@ msgstr "Αποθήκευση εικόνας ως PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Αποθήκευση της επιλεγμένης εικόνας σε αρχείο PNG"
 
-msgid "Image _Properties..."
-msgstr "_Ιδιότητες εικόνας..."
+msgid "C_rop Image"
+msgstr "Περικοπή εικόνας"
 
 msgid "C_ut Image"
 msgstr "Αποκοπή εικόνας"
@@ -2630,12 +2463,6 @@ msgstr "Ανάγνωση με OCR του κειμένου αυτής της ει
 msgid "Edit the Underlying Link"
 msgstr "Επεξεργασία του ενσωματωμένου συνδέσμου"
 
-msgid "C_ut Link"
-msgstr "Αποκοπή συνδέσμου"
-
-msgid "Cut the Selected Link"
-msgstr "Αποκοπή του επιλεγμένου συνδέσμου"
-
 msgid "_Copy Link"
 msgstr "Αντιγραφή συνδέσμου"
 
@@ -2644,12 +2471,6 @@ msgstr "Αντιγραφή του επιλεγμένου συνδέσμου"
 
 msgid "Dismiss the Selected Link"
 msgstr "Αφαίρεση του επιλεγμένου συνδέσμου"
-
-msgid "_Delete Link"
-msgstr "Διαγραφή συνδέσμου"
-
-msgid "Delete the Selected Link"
-msgstr "Διαγραφή του επιλεγμένου συνδέσμου"
 
 msgid "Tree Explorer"
 msgstr "Περιηγητής Δέντρου"
@@ -2710,6 +2531,9 @@ msgstr "Χρησιμοποίησε σχετικές διαδρομές για α
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Αναδίπλωση γραμμών στους νέους κόμβους"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Επιλογή όλης της παραγράφου με τριπλό κλικ"
 
 msgid "Text Editor"
 msgstr "Επεξεργαστής κειμένου"
@@ -3047,6 +2871,9 @@ msgstr "Μενού:"
 msgid "Link"
 msgstr "Σύνδεσμος"
 
+msgid "Website"
+msgstr "Ιστότοπος"
+
 msgid "Table Cell"
 msgstr "Κελί πίνακα"
 
@@ -3227,14 +3054,11 @@ msgstr "Επικεφαλίδα 6"
 msgid "Highlight"
 msgstr "Επισήμανση"
 
-msgid "Clone"
-msgstr "Κλωνοποίηση"
-
-msgid "Again"
-msgstr "Ξανά"
-
 msgid "Code"
 msgstr "Κώδικας"
+
+msgid "Spelling"
+msgstr "Ορθογραφία"
 
 msgid "Bullets"
 msgstr "Κουκκίδες"
@@ -3260,10 +3084,7 @@ msgstr "Εικόνα"
 msgid "Drawing"
 msgstr "Σχέδιο"
 
-msgid "Draw"
-msgstr "Σχεδίαση"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Περιεχόμενα"
 
 msgid "Symbol"
@@ -3374,6 +3195,9 @@ msgstr "Αναδίπλωση"
 msgid "No Fill"
 msgstr "Χωρίς γέμισμα"
 
+msgid "Pixels"
+msgstr "Εικονοστοιχεία"
+
 msgid "Keep Shape"
 msgstr "Ίδιο σχήμα"
 
@@ -3389,11 +3213,23 @@ msgstr "Κάθετη στροφή"
 msgid "Crop"
 msgstr "Περικοπή"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter για περικοπή, Esc για ακύρωση"
+
 msgid "Show Text"
 msgstr "Εμφάνιση κειμένου"
 
 msgid "Find a node"
 msgstr "Εύρεση κόμβου"
+
+msgid "Place in the Node"
+msgstr "Θέση στον κόμβο"
+
+msgid "Start of the Node"
+msgstr "Αρχή του κόμβου"
+
+msgid "Insert Link"
+msgstr "Εισαγωγή συνδέσμου"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Είσαι σίγουρος/η για την επαναφορά των προεπιλογών;"

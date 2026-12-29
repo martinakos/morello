@@ -56,6 +56,9 @@ msgstr "Vloženie vodorovnej čiary do bunky tabuľky nie je podporované."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nepodarilo sa načítať obsah uzla '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Nenašli sa žiadne nadpisy."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Vloženie obsahu do bunky formátovanej tabuľky nie je podporované."
@@ -164,9 +167,6 @@ msgstr ""
 
 msgid "Link Name"
 msgstr "Názov odkazu"
-
-msgid "Insert/Edit Link"
-msgstr "Vložiť/Upraviť odkaz"
 
 msgid "Pick a Foreground Color"
 msgstr "Vybrať farbu popredia"
@@ -316,12 +316,6 @@ msgstr "Odstrániť ochranu heslom?"
 msgid "This document has no password protected areas."
 msgstr "Tento dokument nemá žiadne oblasti chránené heslom."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Veľkosť ikon na paneli nástrojov je už nastavená na maximálnu hodnotu."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Veľkosť ikon na paneli nástrojov je už nastavená na minimálnu hodnotu."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Mazanie agentmi AI povolené do %s"
@@ -416,20 +410,11 @@ msgstr "Povoliť"
 msgid "Pick a Color"
 msgstr "Vybrať farbu"
 
-msgid "Image Properties"
-msgstr "Vlastnosti obrázka"
-
 msgid "Rotate Left"
 msgstr "Otočiť doľava"
 
 msgid "Rotate Right"
 msgstr "Otočiť doprava"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Ak chcete obrázok orezať, pred kliknutím na tlačidlo OK vyberte oblasť "
-"pomocou myši"
 
 msgid "Flip Horizontally"
 msgstr "Horizontálne preklopenie"
@@ -437,11 +422,11 @@ msgstr "Horizontálne preklopenie"
 msgid "Flip Vertically"
 msgstr "Vertikálne preklopenie"
 
-msgid "Pixels"
-msgstr "Pixely"
-
 msgid "Percentage"
 msgstr "Percentá"
+
+msgid "Original Size"
+msgstr "Pôvodná veľkosť"
 
 msgid "Lock aspect ratio"
 msgstr "Zachovať pomer strán"
@@ -454,6 +439,9 @@ msgstr "Výška"
 
 msgid "Show OCR Text"
 msgstr "Zobraziť text OCR"
+
+msgid "Information"
+msgstr "Informácie"
 
 msgid "OCR"
 msgstr "OCR"
@@ -469,12 +457,6 @@ msgstr "Nenašiel sa žiadny text"
 
 msgid "Not scanned"
 msgstr "Nenaskenované"
-
-msgid "Rescan OCR"
-msgstr "Zopakovať OCR"
-
-msgid "Latex Text"
-msgstr "LaTeX text"
 
 msgid "Tutorial"
 msgstr "Tutoriál"
@@ -518,11 +500,11 @@ msgstr "Pozadie"
 msgid "Color"
 msgstr "Farba"
 
+msgid "Default Color"
+msgstr "Predvolená farba"
+
 msgid "Opacity"
 msgstr "Krytie"
-
-msgid "Appearance"
-msgstr "Vzhľad"
 
 msgid "Corner Radius"
 msgstr "Polomer rohov"
@@ -533,29 +515,11 @@ msgstr "Zobraziť okraj plátna, aj keď nie je aktívne"
 msgid "Insert Table"
 msgstr "Vložiť tabuľku"
 
-msgid "Table Size"
-msgstr "Veľkosť tabuľky"
-
 msgid "Rows"
 msgstr "Riadky"
 
 msgid "Columns"
 msgstr "Stĺpce"
-
-msgid "Column Properties"
-msgstr "Vlastnosti stĺpca"
-
-msgid "Min Width"
-msgstr "Minimálna šírka"
-
-msgid "Min Height"
-msgstr "Minimálna výška"
-
-msgid "Import from CSV File"
-msgstr "Importovať z CSV súboru"
-
-msgid "Edit Table Properties"
-msgstr "Upraviť vlastnosti tabuľky"
 
 msgid "None"
 msgstr "Žiadne"
@@ -581,6 +545,9 @@ msgstr "Šírka stĺpca"
 msgid "Row Height"
 msgstr "Výška riadka"
 
+msgid "From CSV File..."
+msgstr "Zo súboru CSV..."
+
 msgid "Left"
 msgstr "Vľavo"
 
@@ -599,20 +566,8 @@ msgstr "V strede"
 msgid "Bottom"
 msgstr "Dole"
 
-msgid "Text Alignment"
-msgstr "Zarovnanie textu"
-
-msgid "Horizontal:"
-msgstr "Vodorovne:"
-
-msgid "Vertical:"
-msgstr "Zvisle:"
-
 msgid "Wrap text"
 msgstr "Zalamovať text"
-
-msgid "Text Reflow"
-msgstr "Zalomenie textu"
 
 msgid "Border"
 msgstr "Ohraničenie"
@@ -648,17 +603,11 @@ msgstr ""
 "Ak chcete vymazať všetky vylúčenia, použite ponuku:\n"
 "Vyhľadávanie -> Vymazať všetky vylúčenia z vyhľadávania"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Najmenej jeden uzol nebol zmenený, pretože je len na čítanie."
-
 msgid "Node Name"
 msgstr "Meno uzla"
 
 msgid "Line"
 msgstr "Riadok"
-
-msgid "Line Content"
-msgstr "Obsah riadku"
 
 msgid "Text in Images"
 msgstr "Text v obrázkoch"
@@ -666,17 +615,11 @@ msgstr "Text v obrázkoch"
 msgid "Canvas"
 msgstr "Plátno"
 
+msgid "Read only: it stays as it is"
+msgstr "Iba na čítanie: zostane bez zmeny"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Nahradiť vo viacerých uzloch"
-
-msgid "Replace in Current Node"
-msgstr "Nahradiť vo vybranom uzle"
-
-msgid "Search in Multiple Nodes"
-msgstr "Vyhľadávať vo viacerých uzloch"
-
-msgid "Search in Current Node"
-msgstr "Vyhľadávať vo vybranom uzle"
 
 msgid "Search for"
 msgstr "Vyhľadávať"
@@ -705,44 +648,20 @@ msgstr "Ignorovať diakritiku"
 msgid "Override Exclusions"
 msgstr "Prepísať vylúčenia"
 
-msgid "More Words, Exact Match"
-msgstr "Viac slov, presná zhoda"
+msgid "Several Words"
+msgstr "Viac slov"
 
-msgid "More Words, Disregard Order"
-msgstr "Viac slov, bez ohľadu na poradie"
+msgid "Exact Phrase"
+msgstr "Presná fráza"
 
-msgid "More Words, Match Any"
-msgstr "Viac slov, akákoľvek zhoda"
+msgid "All Words"
+msgstr "Všetky slová"
+
+msgid "Any Word"
+msgstr "Ľubovoľné slovo"
 
 msgid "Forward"
 msgstr "Vpred"
-
-msgid "Backward"
-msgstr "Späť"
-
-msgid "All, List Matches"
-msgstr "Všetko, Zoznam zhodných položiek"
-
-msgid "First From Selection"
-msgstr "Prvý z výberu"
-
-msgid "First in All Range"
-msgstr "Prvý v celom rozsahu"
-
-msgid "Time filter"
-msgstr "Časový filter"
-
-msgid "Node Created After"
-msgstr "Uzol vytvorený po"
-
-msgid "Node Created Before"
-msgstr "Uzol vytvorený pred"
-
-msgid "Node Modified After"
-msgstr "Uzol modifikovaný po"
-
-msgid "Node Modified Before"
-msgstr "Uzol modifikovaný pred"
 
 msgid "Node Content"
 msgstr "Obsah uzla"
@@ -753,17 +672,14 @@ msgstr "Názov uzla a značky"
 msgid "Drawing Canvases"
 msgstr "Kresliace plátna"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Iba vybraný uzol a poduzly"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Zobraziť dialógové okno na opakovanie vyhľadávania/nahrádzania"
-
 msgid "Replace in Link Targets"
 msgstr "Nahradiť v cieľoch odkazov"
 
-msgid "Replace options"
-msgstr "Možnosti nahradenia"
+msgid "All Nodes"
+msgstr "Všetky uzly"
+
+msgid "With Subnodes"
+msgstr "S poduzlami"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -772,31 +688,39 @@ msgstr ""
 "Pole „Nahradiť“ je prázdne: všetky nájdené výskyty budú vymazané.\n"
 "Chcete pokračovať?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Nahradené: %s. Jedno Späť vráti všetko."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Stránky sa od hľadania zmenili a nič nebolo nahradené.\n"
+"Zoznam je nový: skontrolujte ho a stlačte tlačidlo znova."
+
+msgid "Replace 1 Match"
+msgstr "Nahradiť 1 zhodu"
+
+msgid "Replace %s Matches"
+msgstr "Nahradiť zhody: %s"
+
 msgid "Matches"
 msgstr "Zhody"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Vzor '%s' nebol nájdený</b>"
 
 msgid "Close"
 msgstr "Zavrieť"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Skryť (Obnoviť pomocou '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Iterovať najnovšie nájdenie/náhradenie"
-
-msgid "Find Previous"
-msgstr "Nájsť predchádzajúce"
-
-msgid "Find Next"
-msgstr "Nájsť ďalšie"
+msgid "Look in"
+msgstr "Hľadať v"
 
 msgid "Replace"
 msgstr "Nahradiť"
+
+msgid "Filters"
+msgstr "Filtre"
+
+msgid "Select All"
+msgstr "Vybrať všetko"
 
 msgid "Undo"
 msgstr "Späť"
@@ -863,6 +787,9 @@ msgstr "Odstrániť farbu používateľa z palety"
 msgid "Remove"
 msgstr "Odstrániť"
 
+msgid "Add a tag"
+msgstr "Pridať značku"
+
 msgid "Select"
 msgstr "Vybrať"
 
@@ -875,6 +802,18 @@ msgstr "Vytvorené"
 msgid "Modified"
 msgstr "Zmenené"
 
+msgid "Any Time"
+msgstr "Kedykoľvek"
+
+msgid "After"
+msgstr "Po"
+
+msgid "Before"
+msgstr "Pred"
+
+msgid "Between"
+msgstr "Medzi"
+
 msgid "Select File"
 msgstr "Vybrať súbor"
 
@@ -884,33 +823,15 @@ msgstr "Vybrať priečinok"
 msgid "Save File as"
 msgstr "Uložiť súbor ako"
 
-msgid "To WebSite"
-msgstr "Pre webstránku"
-
-msgid "To File"
-msgstr "Pre súbor"
-
-msgid "To Folder"
-msgstr "Pre priečinok"
-
-msgid "To Node"
-msgstr "Pre uzol"
-
-msgid "Anchor Name (optional)"
-msgstr "Názov kotvy (voliteľný)"
-
 msgid "Find"
 msgstr "Hľadať"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Vo vybranom uzle nie sú žiadne kotvy."
-
-msgid "Choose Existing Anchor"
-msgstr "Vybrať existujúcu kotvu"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Výraz '%s' nebol nájdený"
+
+msgid "Ticked: %s of %s"
+msgstr "Zaškrtnuté: %s z %s"
 
 msgid "Command Palette"
 msgstr "Paleta príkazov"
@@ -945,17 +866,14 @@ msgstr "Podčiarknutie"
 msgid "Strikethrough"
 msgstr "Prečiarknutie"
 
-msgid "Use Selected Color"
-msgstr "Použiť vybranú farbu"
-
 msgid "Use Selected Icon"
 msgstr "Použiť vybranú ikonku"
 
 msgid "Select Node Icon"
 msgstr "Vybrať ikonku uzla"
 
-msgid "Tags for Searching"
-msgstr "Značky pre vyhľadávanie"
+msgid "Default Icon"
+msgstr "Predvolená ikona"
 
 msgid "Choose Existing Tag"
 msgstr "Vybrať existujúcu značku"
@@ -996,6 +914,9 @@ msgstr "Celková veľkosť"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Stlačte Enter pre hľadanie"
 
 msgid "Images"
 msgstr "Obrázky"
@@ -1428,6 +1349,9 @@ msgstr "Tabuľka"
 msgid "File"
 msgstr "Súbor"
 
+msgid "Folder"
+msgstr "Priečinok"
+
 msgid "_New Instance..."
 msgstr "Nová inštancia ..."
 
@@ -1488,12 +1412,6 @@ msgstr "Exportovať nastavenia"
 msgid "Tree In_fo"
 msgstr "Informácie o strome"
 
-msgid "_Document Path to Clipboard"
-msgstr "Cesta k Dokumentu do Schránky"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Kopírovať Cestu k Dokumentu do Schránky"
-
 msgid "_Quit"
 msgstr "Ukončiť"
 
@@ -1551,23 +1469,17 @@ msgstr "Vložiť kotvu..."
 msgid "Insert an Anchor"
 msgstr "Vložiť kotvu"
 
-msgid "New _Drawing Canvas"
-msgstr "_Nové kresliace plátno"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Vytvoriť nové kresliace plátno"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Režim úprav plátien"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Zapnúť/vypnúť režim úprav plátien"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Vložiť Obsah a Zbalenie hlavičky..."
+msgid "Insert T_OC..."
+msgstr "Vložiť obsah..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Vložiť Obsah a Zbalenie/Rozbalenie hlavičky"
+msgid "Insert Table of Contents"
+msgstr "Vložiť obsah"
 
 msgid "Insert Timestam_p"
 msgstr "Vložiť časovú pečiatku"
@@ -1601,12 +1513,6 @@ msgstr "Veľké písmená výberu/slova"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Zvetšiť veľkosť výberu/podkladového slova"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Prepnúť veľkosť výberu-slova"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Prepnúť veľkosť písmen výberu/podkladového slova"
 
 msgid "Cu_t"
 msgstr "_Vystrihnúť"
@@ -1818,12 +1724,6 @@ msgstr "Zarovnať _bunku vpravo"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Zarovnať obsah aktuálnej bunky vpravo"
 
-msgid "_Edit Table Properties..."
-msgstr "Upraviť vlastnosti tabuľky..."
-
-msgid "Edit the Table Properties"
-msgstr "Upraviť vlastnosti tabuľky"
-
 msgid "Export _to CSV File..."
 msgstr "_Exportovať do CSV súboru..."
 
@@ -1833,17 +1733,17 @@ msgstr "Exportovať tabuľku ako CSV súbor"
 msgid "Format"
 msgstr "Formátovať"
 
-msgid "Format Clo_ne"
-msgstr "Kopírovať formátovanie"
+msgid "Copy Format"
+msgstr "Kopírovať formát"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Kopírovať typ textového formátu pri kurzore"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Kopírovať formát textu pri kurzore"
 
-msgid "Repeat _Last Format"
-msgstr "Zopakovať _posledné formátovanie"
+msgid "Apply Format"
+msgstr "Použiť formát"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Zopakovať naposledy použitý typ formátovania textu"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Použiť skopírovaný alebo naposledy použitý formát na vybraný text"
 
 msgid "_Remove Formatting"
 msgstr "Odstrániť formátovanie"
@@ -1916,18 +1816,6 @@ msgstr "Nadpis 4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Formátovať vybraný text na \"Nadpis 4\""
-
-msgid "Toggle h_5 Property"
-msgstr "Nadpis 5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Formátovať vybraný text na \"Nadpis 5\""
-
-msgid "Toggle h_6 Property"
-msgstr "Nadpis 6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Formátovať vybraný text na \"Nadpis 6\""
 
 msgid "Toggle _Small Property"
 msgstr "Malé písmo"
@@ -2006,18 +1894,6 @@ msgstr "Zrušiť odsadenie odseku"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Zrušiť odsadenie súčasného odseku"
-
-msgid "_Expand TOC Headers"
-msgstr "Rozbaliť záhlavie obsahu"
-
-msgid "Expand TOC Headers"
-msgstr "Rozbaliť záhlavie obsahu"
-
-msgid "_Collapse TOC Headers"
-msgstr "Zbaliť záhlavie obsahu"
-
-msgid "Collapse TOC Headers"
-msgstr "Zbaliť záhlavie obsahu"
 
 msgid "Tools"
 msgstr "Nástroje"
@@ -2100,8 +1976,8 @@ msgstr "Prilepiť uzol a poduzly"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Prilepiť skopírovaný uzol a poduzly"
 
-msgid "C_hange Node Properties..."
-msgstr "Zmeniť vlastnosti uzla..."
+msgid "Node Pr_operties..."
+msgstr "Vlastnosti uzla..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Zmeniť vlastnosti vybraného uzla"
@@ -2247,18 +2123,6 @@ msgstr "Nájsť vo viacerých uzloch..."
 msgid "Find in Multiple Nodes"
 msgstr "Nájsť vo viacerých uzloch"
 
-msgid "Find _Again"
-msgstr "Znovu nájsť"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Iterácia operácie posledného vyhľadávania"
-
-msgid "Find _Back"
-msgstr "Nájsť dozadu"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Iterácia poslednej operácie posledného vyhľadávania v opačnom smere"
-
 msgid "_Replace in Node Content..."
 msgstr "Nahradiť v obsahu uzla..."
 
@@ -2267,12 +2131,6 @@ msgstr "Nahradiť v obsahu vybraného uzla"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Nahradiť vo viacerých uzloch..."
-
-msgid "Replace A_gain"
-msgstr "Nahradiť znovu"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Iterácia poslednej operácie nahradenia"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Zobraziť dialógové okno \"Všetky zhody\"..."
@@ -2307,12 +2165,6 @@ msgstr "Zobraziť/skryť panel ponúk"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Prepínanie medzi zobrazením/skrytím panela ponúk"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Zobraziť/skryť panel nástrojov"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Prepínanie medzi zobrazením/skrytím panela nástrojov"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Zobraziť/skryť stavový riadok"
 
@@ -2330,18 +2182,6 @@ msgstr "Prepnúť zaostrenie stromu/textu"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Prepnúť medzi zaostrením stromu/textu"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Zväčšiť veľkosť ikon na paneli nástrojov"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Zväčšiť veľkosť ikon na paneli nástrojov"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Zmänšiť veľkosť ikon na paneli nástrojov"
 
 msgid "Zoom _In"
 msgstr "_Priblížiť"
@@ -2538,12 +2378,6 @@ msgstr "Premenovať"
 msgid "Rename Embedded File"
 msgstr "Premenovať vložený súbor"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Uložiť pole s LaTeX-om ako PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Uložiť vybrané pole s kódom LaTeX ako PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Upraviť pole s LaTeX-om..."
 
@@ -2574,8 +2408,8 @@ msgstr "Uložiť obrázok ako PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Uložiť vybraný obrázok ako súbor PNG"
 
-msgid "Image _Properties..."
-msgstr "_Vlastnosti obrázka..."
+msgid "C_rop Image"
+msgstr "O_rezať obrázok"
 
 msgid "C_ut Image"
 msgstr "Vystrihnúť obrázok"
@@ -2616,12 +2450,6 @@ msgstr "Prečítať text tohto obrázka pomocou OCR"
 msgid "Edit the Underlying Link"
 msgstr "Upraviť označený odkaz"
 
-msgid "C_ut Link"
-msgstr "Vystrihnúť odkaz"
-
-msgid "Cut the Selected Link"
-msgstr "Vystrihnúť označený odkaz"
-
 msgid "_Copy Link"
 msgstr "Kopírovať odkaz"
 
@@ -2630,12 +2458,6 @@ msgstr "Kopírovať označený odkaz"
 
 msgid "Dismiss the Selected Link"
 msgstr "Odmietnuť vybraný odkaz"
-
-msgid "_Delete Link"
-msgstr "Odstrániť odkaz"
-
-msgid "Delete the Selected Link"
-msgstr "Odstrániť vybraný odkaz"
 
 msgid "Tree Explorer"
 msgstr "Stromový prieskumník"
@@ -2696,6 +2518,9 @@ msgstr "Použíť relatívne cesty pre súbory a priečinky"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Zalamovať riadky v nových uzloch"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Pri trojitom kliknutí vybrať celý odsek"
 
 msgid "Text Editor"
 msgstr "Textový editor"
@@ -3033,6 +2858,9 @@ msgstr "Ponuka:"
 msgid "Link"
 msgstr "Odkaz"
 
+msgid "Website"
+msgstr "Webová stránka"
+
 msgid "Table Cell"
 msgstr "Bunka tabuľky"
 
@@ -3209,14 +3037,11 @@ msgstr "Nadpis 6"
 msgid "Highlight"
 msgstr "Zvýrazniť"
 
-msgid "Clone"
-msgstr "Klonovať"
-
-msgid "Again"
-msgstr "Znova"
-
 msgid "Code"
 msgstr "Kód"
+
+msgid "Spelling"
+msgstr "Pravopis"
 
 msgid "Bullets"
 msgstr "Odrážky"
@@ -3242,10 +3067,7 @@ msgstr "Obrázok"
 msgid "Drawing"
 msgstr "Kresba"
 
-msgid "Draw"
-msgstr "Kresliť"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Obsah"
 
 msgid "Symbol"
@@ -3356,6 +3178,9 @@ msgstr "Zalomiť"
 msgid "No Fill"
 msgstr "Bez výplne"
 
+msgid "Pixels"
+msgstr "Pixely"
+
 msgid "Keep Shape"
 msgstr "Zachovať tvar"
 
@@ -3371,11 +3196,23 @@ msgstr "Prevrátiť zvislo"
 msgid "Crop"
 msgstr "Orezať"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter oreže, Esc zruší"
+
 msgid "Show Text"
 msgstr "Zobraziť text"
 
 msgid "Find a node"
 msgstr "Nájsť uzol"
+
+msgid "Place in the Node"
+msgstr "Miesto v uzle"
+
+msgid "Start of the Node"
+msgstr "Začiatok uzla"
+
+msgid "Insert Link"
+msgstr "Vložiť odkaz"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Určite chcete obnoviť predvolené nastavenia?"

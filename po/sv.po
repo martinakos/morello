@@ -56,6 +56,9 @@ msgstr "Det går inte att infoga en vågrät linje i en tabellcell."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Kunde inte hämta innehållet i post \"%s\""
 
+msgid "No Headings Were Found."
+msgstr "Inga rubriker hittades."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Det går inte att infoga en innehållsförteckning i en cell i en formaterad tabell."
@@ -162,9 +165,6 @@ msgstr "Ingen textformatering har utförts tidigare under denna session."
 
 msgid "Link Name"
 msgstr "Länknamn"
-
-msgid "Insert/Edit Link"
-msgstr "Infoga/Redigera länk"
 
 msgid "Pick a Foreground Color"
 msgstr "Välj en förgrundsfärg"
@@ -313,12 +313,6 @@ msgstr "Ta bort lösenordsskyddet?"
 msgid "This document has no password protected areas."
 msgstr "Det här dokumentet har inga lösenordsskyddade områden."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Storleken på verktygsfältets ikoner är redan största möjliga."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Storleken på verktygsfältets ikoner är redan minsta möjliga."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "AI-agenter får ta bort till %s"
@@ -413,18 +407,11 @@ msgstr "Tillåt"
 msgid "Pick a Color"
 msgstr "Välj en färg"
 
-msgid "Image Properties"
-msgstr "Bildegenskaper"
-
 msgid "Rotate Left"
 msgstr "Rotera åt vänster"
 
 msgid "Rotate Right"
 msgstr "Rotera åt höger"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "Välj ett område med musen innan du klickar OK för att beskära bilden"
 
 msgid "Flip Horizontally"
 msgstr "Spegelvänd horisontellt"
@@ -432,11 +419,11 @@ msgstr "Spegelvänd horisontellt"
 msgid "Flip Vertically"
 msgstr "Spegelvänd vertikalt"
 
-msgid "Pixels"
-msgstr "Bildpunkter"
-
 msgid "Percentage"
 msgstr "Procent"
+
+msgid "Original Size"
+msgstr "Ursprunglig storlek"
 
 msgid "Lock aspect ratio"
 msgstr "Lås proportionerna"
@@ -449,6 +436,9 @@ msgstr "Höjd"
 
 msgid "Show OCR Text"
 msgstr "Visa OCR-text"
+
+msgid "Information"
+msgstr "Information"
 
 msgid "OCR"
 msgstr "OCR"
@@ -464,12 +454,6 @@ msgstr "Ingen text hittades"
 
 msgid "Not scanned"
 msgstr "Inte skannad"
-
-msgid "Rescan OCR"
-msgstr "Kör OCR igen"
-
-msgid "Latex Text"
-msgstr "Latex-text"
 
 msgid "Tutorial"
 msgstr "Handledning"
@@ -513,11 +497,11 @@ msgstr "Bakgrund"
 msgid "Color"
 msgstr "Färg"
 
+msgid "Default Color"
+msgstr "Standardfärg"
+
 msgid "Opacity"
 msgstr "Opacitet"
-
-msgid "Appearance"
-msgstr "Utseende"
 
 msgid "Corner Radius"
 msgstr "Hörnradie"
@@ -528,29 +512,11 @@ msgstr "Visa ritytans kant även när den är inaktiv"
 msgid "Insert Table"
 msgstr "Infoga tabell"
 
-msgid "Table Size"
-msgstr "Tabellstorlek"
-
 msgid "Rows"
 msgstr "Rader"
 
 msgid "Columns"
 msgstr "Kolumner"
-
-msgid "Column Properties"
-msgstr "Kolumnens egenskaper"
-
-msgid "Min Width"
-msgstr "Minimibredd"
-
-msgid "Min Height"
-msgstr "Minsta höjd"
-
-msgid "Import from CSV File"
-msgstr "Importera från CSV-fil"
-
-msgid "Edit Table Properties"
-msgstr "Redigera tabellegenskaper"
 
 msgid "None"
 msgstr "Ingen"
@@ -576,6 +542,9 @@ msgstr "Kolumnbredd"
 msgid "Row Height"
 msgstr "Radhöjd"
 
+msgid "From CSV File..."
+msgstr "Från CSV-fil..."
+
 msgid "Left"
 msgstr "Vänster"
 
@@ -594,20 +563,8 @@ msgstr "Mitten"
 msgid "Bottom"
 msgstr "Nederst"
 
-msgid "Text Alignment"
-msgstr "Textjustering"
-
-msgid "Horizontal:"
-msgstr "Vågrätt:"
-
-msgid "Vertical:"
-msgstr "Lodrätt:"
-
 msgid "Wrap text"
 msgstr "Radbryt text"
-
-msgid "Text Reflow"
-msgstr "Radbrytning av text"
 
 msgid "Border"
 msgstr "Kant"
@@ -643,17 +600,11 @@ msgstr ""
 "För att ta bort alla undantag, använd menyn:\n"
 "Sök > Ta bort alla undantag från sökning"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Minst en post ändrades inte eftersom den är skrivskyddad."
-
 msgid "Node Name"
 msgstr "Postnamn"
 
 msgid "Line"
 msgstr "Rad"
-
-msgid "Line Content"
-msgstr "Radinnehåll"
 
 msgid "Text in Images"
 msgstr "Text i bilder"
@@ -661,17 +612,11 @@ msgstr "Text i bilder"
 msgid "Canvas"
 msgstr "Rityta"
 
+msgid "Read only: it stays as it is"
+msgstr "Skrivskyddad: förblir som den är"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Ersätt i flera poster"
-
-msgid "Replace in Current Node"
-msgstr "Ersätt i aktuell post"
-
-msgid "Search in Multiple Nodes"
-msgstr "Sök i flera poster"
-
-msgid "Search in Current Node"
-msgstr "Sök i aktuell post"
 
 msgid "Search for"
 msgstr "Sök efter"
@@ -700,44 +645,20 @@ msgstr "Accentokänslig"
 msgid "Override Exclusions"
 msgstr "Åsidosätt undantag"
 
-msgid "More Words, Exact Match"
-msgstr "Fler ord, exakt träff"
+msgid "Several Words"
+msgstr "Flera ord"
 
-msgid "More Words, Disregard Order"
-msgstr "Fler ord, ignorera ordning"
+msgid "Exact Phrase"
+msgstr "Exakt fras"
 
-msgid "More Words, Match Any"
-msgstr "Fler ord, matcha valfritt"
+msgid "All Words"
+msgstr "Alla ord"
+
+msgid "Any Word"
+msgstr "Något av orden"
 
 msgid "Forward"
 msgstr "Framåt"
-
-msgid "Backward"
-msgstr "Tillbaka"
-
-msgid "All, List Matches"
-msgstr "Alla, listmatchningar"
-
-msgid "First From Selection"
-msgstr "Första i markerat"
-
-msgid "First in All Range"
-msgstr "Första i hela intervallet"
-
-msgid "Time filter"
-msgstr "Tidsfilter"
-
-msgid "Node Created After"
-msgstr "Post skapad efter"
-
-msgid "Node Created Before"
-msgstr "Post skapad före"
-
-msgid "Node Modified After"
-msgstr "Post ändrad efter"
-
-msgid "Node Modified Before"
-msgstr "Post ändrad före"
 
 msgid "Node Content"
 msgstr "Postinnehåll"
@@ -748,17 +669,14 @@ msgstr "Postnamn och taggar"
 msgid "Drawing Canvases"
 msgstr "Ritytor"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Endast markerad post och underposter"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Visa upprepad dialog för Sök/Ersätt"
-
 msgid "Replace in Link Targets"
 msgstr "Ersätt i länkmål"
 
-msgid "Replace options"
-msgstr "Ersättningsalternativ"
+msgid "All Nodes"
+msgstr "Alla noder"
+
+msgid "With Subnodes"
+msgstr "Med undernoder"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -767,31 +685,39 @@ msgstr ""
 "Ersättningsfältet är tomt: alla funna förekomster kommer att raderas.\n"
 "Vill du fortsätta?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Ersatta: %s. En ångring återställer allt."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Sidorna har ändrats sedan sökningen och inget ersattes.\n"
+"Listan är ny: kontrollera den och tryck på knappen igen."
+
+msgid "Replace 1 Match"
+msgstr "Ersätt 1 träff"
+
+msgid "Replace %s Matches"
+msgstr "Ersätt %s träffar"
+
 msgid "Matches"
 msgstr "Matchar"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Mönstret \"%s\" hittades inte</b>"
 
 msgid "Close"
 msgstr "Stäng"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Dölj (återställ med \"%s\")"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Upprepa senaste Sök/Ersätt"
-
-msgid "Find Previous"
-msgstr "Sök föregående"
-
-msgid "Find Next"
-msgstr "Sök nästa"
+msgid "Look in"
+msgstr "Sök i"
 
 msgid "Replace"
 msgstr "Ersätt"
+
+msgid "Filters"
+msgstr "Filter"
+
+msgid "Select All"
+msgstr "Markera alla"
 
 msgid "Undo"
 msgstr "Ångra"
@@ -858,6 +784,9 @@ msgstr "Ta bort användarfärgen från paletten"
 msgid "Remove"
 msgstr "Ta bort"
 
+msgid "Add a tag"
+msgstr "Lägg till en tagg"
+
 msgid "Select"
 msgstr "Välj"
 
@@ -870,6 +799,18 @@ msgstr "Skapad"
 msgid "Modified"
 msgstr "Ändrad"
 
+msgid "Any Time"
+msgstr "När som helst"
+
+msgid "After"
+msgstr "Efter"
+
+msgid "Before"
+msgstr "Före"
+
+msgid "Between"
+msgstr "Mellan"
+
 msgid "Select File"
 msgstr "Välj fil"
 
@@ -879,33 +820,15 @@ msgstr "Välj mappa"
 msgid "Save File as"
 msgstr "Spara fil som"
 
-msgid "To WebSite"
-msgstr "Till webbplats"
-
-msgid "To File"
-msgstr "Till fil"
-
-msgid "To Folder"
-msgstr "Till mapp"
-
-msgid "To Node"
-msgstr "Till post"
-
-msgid "Anchor Name (optional)"
-msgstr "Fästpunktsnamn (valfritt)"
-
 msgid "Find"
 msgstr "Sök"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Det finns inga fästpunkter i markerad post."
-
-msgid "Choose Existing Anchor"
-msgstr "Välj befintlig fästpunkt"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Mönstret \"%s\" hittades inte"
+
+msgid "Ticked: %s of %s"
+msgstr "Markerade: %s av %s"
 
 msgid "Command Palette"
 msgstr "Kommandopalett"
@@ -940,17 +863,14 @@ msgstr "Stryk under"
 msgid "Strikethrough"
 msgstr "Genomstruken"
 
-msgid "Use Selected Color"
-msgstr "Använd vald färg"
-
 msgid "Use Selected Icon"
 msgstr "Använd vald ikon"
 
 msgid "Select Node Icon"
 msgstr "Välj postikon"
 
-msgid "Tags for Searching"
-msgstr "Taggar för sökning"
+msgid "Default Icon"
+msgstr "Standardikon"
 
 msgid "Choose Existing Tag"
 msgstr "Välj befintlig tagg"
@@ -991,6 +911,9 @@ msgstr "Total storlek"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Tryck på Enter för att söka"
 
 msgid "Images"
 msgstr "Bilder"
@@ -1419,6 +1342,9 @@ msgstr "_Tabell"
 msgid "File"
 msgstr "Arkiv"
 
+msgid "Folder"
+msgstr "Mapp"
+
 msgid "_New Instance..."
 msgstr "Ny _instans..."
 
@@ -1479,12 +1405,6 @@ msgstr "Exportera inställningar"
 msgid "Tree In_fo"
 msgstr "Träd_information"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Dokumentsökväg till urklipp"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Kopiera dokumentsökväg till urklipp"
-
 msgid "_Quit"
 msgstr "A_vsluta"
 
@@ -1542,23 +1462,17 @@ msgstr "Infoga en _fästpunkt..."
 msgid "Insert an Anchor"
 msgstr "Infoga en fästpunkt"
 
-msgid "New _Drawing Canvas"
-msgstr "N_y rityta"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Skapa en ny rityta"
-
 msgid "Canvas _Editing Mode"
 msgstr "R_edigeringsläge för ritytor"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Slå på/av redigeringsläget för ritytor"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Infoga T_OC och rubrikkomprimerare..."
+msgid "Insert T_OC..."
+msgstr "Infoga _innehållsförteckning..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Infoga innehållsförteckning och rubrikkomprimering/-expansion"
+msgid "Insert Table of Contents"
+msgstr "Infoga innehållsförteckning"
 
 msgid "Insert Timestam_p"
 msgstr "Infoga _tidsstämpel"
@@ -1592,12 +1506,6 @@ msgstr "_Versal för markering/ord"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Versal för markering/underliggande ord"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "_Växla skiftläge för markering/ord"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Växla skiftläge för markering/underliggande ord"
 
 msgid "Cu_t"
 msgstr "_Klipp ut"
@@ -1809,12 +1717,6 @@ msgstr "_Högerjustera cellen"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Högerjustera innehållet i den aktuella cellen"
 
-msgid "_Edit Table Properties..."
-msgstr "_Redigera tabellegenskaper..."
-
-msgid "Edit the Table Properties"
-msgstr "Redigera tabellegenskaperna"
-
 msgid "Export _to CSV File..."
 msgstr "_Exportera till CSV-fil..."
 
@@ -1824,17 +1726,17 @@ msgstr "Exportera tabell som CSV-fil"
 msgid "Format"
 msgstr "Formatera"
 
-msgid "Format Clo_ne"
-msgstr "Formatera k_lon"
+msgid "Copy Format"
+msgstr "Kopiera format"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Klona textformattyp vid markören"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Kopiera formatet på texten vid markören"
 
-msgid "Repeat _Last Format"
-msgstr "Upprepa _senaste formateringen"
+msgid "Apply Format"
+msgstr "Använd format"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Upprepa den senaste textformattypen"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Använd det kopierade eller senast använda formatet på den markerade texten"
 
 msgid "_Remove Formatting"
 msgstr "_Ta bort formatering"
@@ -1907,18 +1809,6 @@ msgstr "Växla H_4-egenskap"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Växla H4-egenskap för markerad text"
-
-msgid "Toggle h_5 Property"
-msgstr "Växla H_5-egenskap"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Växla H5-egenskap för markerad text"
-
-msgid "Toggle h_6 Property"
-msgstr "Växla H_6-egenskap"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Växla H6-egenskap för markerad text"
 
 msgid "Toggle _Small Property"
 msgstr "Liten stil på/av"
@@ -1997,18 +1887,6 @@ msgstr "Ta _bort indrag från stycket"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Ta bort indrag från aktuellt stycke"
-
-msgid "_Expand TOC Headers"
-msgstr "Expandera _TOC-rubriker"
-
-msgid "Expand TOC Headers"
-msgstr "Expandera TOC-rubriker"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Komprimera TOC-rubriker"
-
-msgid "Collapse TOC Headers"
-msgstr "Komprimera TOC-rubriker"
 
 msgid "Tools"
 msgstr "Verktyg"
@@ -2091,8 +1969,8 @@ msgstr "_Klistra in post och underposter"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Klistra in kopierad post med underposter"
 
-msgid "C_hange Node Properties..."
-msgstr "Ändra _postegenskaper..."
+msgid "Node Pr_operties..."
+msgstr "_Postegenskaper..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Redigera egenskaperna för markerad post"
@@ -2238,18 +2116,6 @@ msgstr "Sök _i flera poster..."
 msgid "Find in Multiple Nodes"
 msgstr "Sök i flera poster"
 
-msgid "Find _Again"
-msgstr "Sök _igen"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Upprepa senaste sökningen"
-
-msgid "Find _Back"
-msgstr "Sök _bakåt"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Upprepa senaste sökningen i omvänd ordning"
-
 msgid "_Replace in Node Content..."
 msgstr "_Ersätt i postinnehåll..."
 
@@ -2258,12 +2124,6 @@ msgstr "Ersätt i markerad posts innehåll"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Ersätt i _flera poster..."
-
-msgid "Replace A_gain"
-msgstr "Ersätt _igen"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Upprepa senaste ersättningen"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Visa dialog för _alla matchningar..."
@@ -2298,12 +2158,6 @@ msgstr "Visa/Dölj _menyfält"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Visa/Dölj menyfält"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Visa/Dölj _verktygsfält"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Visa/Dölj verktygsfält"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Visa/Dölj _statusfält"
 
@@ -2321,18 +2175,6 @@ msgstr "_Fokusera träd/text"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Växla fokus mellan träd och text"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Öka storleken på verktygsfältets ikoner"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Öka storleken på verktygsfältets ikoner"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_Minska storleken på verktygsfältets ikoner"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Minska storleken på verktygsfältets ikoner"
 
 msgid "Zoom _In"
 msgstr "_Zooma in"
@@ -2530,12 +2372,6 @@ msgstr "_Byt namn"
 msgid "Rename Embedded File"
 msgstr "Byt namn på inbäddad fil"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_Spara LatexBox som PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Spara markerad LatexBox som en PNG-fil"
-
 msgid "_Edit LatexBox..."
 msgstr "_Redigera LatexBox..."
 
@@ -2566,8 +2402,8 @@ msgstr "_Spara bild som PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Spara markerad bild som en PNG-fil"
 
-msgid "Image _Properties..."
-msgstr "_Bildens egenskaper..."
+msgid "C_rop Image"
+msgstr "_Beskär bild"
 
 msgid "C_ut Image"
 msgstr "Klipp ut _bild"
@@ -2608,12 +2444,6 @@ msgstr "Läs texten i den här bilden med OCR"
 msgid "Edit the Underlying Link"
 msgstr "Redigera den underliggande länken"
 
-msgid "C_ut Link"
-msgstr "Klipp ut _länk"
-
-msgid "Cut the Selected Link"
-msgstr "Klipp ut markerad länk"
-
 msgid "_Copy Link"
 msgstr "_Kopiera länk"
 
@@ -2622,12 +2452,6 @@ msgstr "Kopiera markerad länk"
 
 msgid "Dismiss the Selected Link"
 msgstr "Avfärda markerad länk"
-
-msgid "_Delete Link"
-msgstr "_Ta bort länk"
-
-msgid "Delete the Selected Link"
-msgstr "Ta bort markerad länk"
 
 msgid "Tree Explorer"
 msgstr "Trädutforskare"
@@ -2688,6 +2512,9 @@ msgstr "Använd relativa sökvägar för filer och mappar"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Radbryt rader i nya poster"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Markera hela stycket vid trippelklick"
 
 msgid "Text Editor"
 msgstr "Textredigerare"
@@ -3025,6 +2852,9 @@ msgstr "Meny:"
 msgid "Link"
 msgstr "Länk"
 
+msgid "Website"
+msgstr "Webbplats"
+
 msgid "Table Cell"
 msgstr "Tabellcell"
 
@@ -3202,14 +3032,11 @@ msgstr "Rubrik 6"
 msgid "Highlight"
 msgstr "Markera"
 
-msgid "Clone"
-msgstr "Klona"
-
-msgid "Again"
-msgstr "Igen"
-
 msgid "Code"
 msgstr "Kod"
+
+msgid "Spelling"
+msgstr "Stavning"
 
 msgid "Bullets"
 msgstr "Punkter"
@@ -3235,10 +3062,7 @@ msgstr "Bild"
 msgid "Drawing"
 msgstr "Ritning"
 
-msgid "Draw"
-msgstr "Rita"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Innehåll"
 
 msgid "Symbol"
@@ -3349,6 +3173,9 @@ msgstr "Radbryt"
 msgid "No Fill"
 msgstr "Ingen fyllning"
 
+msgid "Pixels"
+msgstr "Bildpunkter"
+
 msgid "Keep Shape"
 msgstr "Behåll formen"
 
@@ -3364,11 +3191,23 @@ msgstr "Vänd lodrätt"
 msgid "Crop"
 msgstr "Beskär"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter beskär, Esc avbryter"
+
 msgid "Show Text"
 msgstr "Visa text"
 
 msgid "Find a node"
 msgstr "Hitta en nod"
+
+msgid "Place in the Node"
+msgstr "Plats i noden"
+
+msgid "Start of the Node"
+msgstr "Nodens början"
+
+msgid "Insert Link"
+msgstr "Infoga länk"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Vill du verkligen återställa till standardvärden?"

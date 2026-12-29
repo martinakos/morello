@@ -65,6 +65,9 @@ struct CtStyleColours
     static const CtStyleColours& get(const QPalette& palette);
 };
 
+// A button that is filled with the accent, as the one of a dialog that Enter presses, in a window where Enter does something else
+constexpr const char* MAIN_BUTTON_PROPERTY{"ct_main_button"};
+
 // The look of the GTK programs: how the buttons, the fields, the menus, the scroll bars... are drawn
 class CtStyle : public QProxyStyle
 {

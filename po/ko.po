@@ -56,6 +56,9 @@ msgstr "표의 셀 안에는 가로줄을 넣을 수 없습니다."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' 노트의 내용을 가져올수 없습니다"
 
+msgid "No Headings Were Found."
+msgstr "제목을 찾을 수 없습니다."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "서식 있는 표의 셀 안에는 목차를 넣을 수 없습니다."
@@ -162,9 +165,6 @@ msgstr "아직이 세션에서 실행 된 서식은 없습니다."
 
 msgid "Link Name"
 msgstr "링크 이름"
-
-msgid "Insert/Edit Link"
-msgstr "링크를 삽입/편집"
 
 msgid "Pick a Foreground Color"
 msgstr "글자 색을 선택"
@@ -313,12 +313,6 @@ msgstr "비밀번호 보호를 없앨까요?"
 msgid "This document has no password protected areas."
 msgstr "이 문서에는 비밀번호로 보호된 영역이 없습니다."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "툴바 아이콘은 이미 최대 크기입니다."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "툴바 아이콘은 이미 최소 크기입니다."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "AI 에이전트의 삭제를 %s까지 허용함"
@@ -413,18 +407,11 @@ msgstr "허용"
 msgid "Pick a Color"
 msgstr "색상을 선택"
 
-msgid "Image Properties"
-msgstr "이미지 속성"
-
 msgid "Rotate Left"
 msgstr "왼쪽으로 회전"
 
 msgid "Rotate Right"
 msgstr "오른쪽으로 회전"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "이미지를 자르려면 마우스로 영역을 선택한 후 확인을 클릭하세요"
 
 msgid "Flip Horizontally"
 msgstr "좌우 뒤집기"
@@ -432,11 +419,11 @@ msgstr "좌우 뒤집기"
 msgid "Flip Vertically"
 msgstr "상하 뒤집기"
 
-msgid "Pixels"
-msgstr "픽셀"
-
 msgid "Percentage"
 msgstr "백분율"
+
+msgid "Original Size"
+msgstr "원본 크기"
 
 msgid "Lock aspect ratio"
 msgstr "가로세로 비율 고정"
@@ -449,6 +436,9 @@ msgstr "높이"
 
 msgid "Show OCR Text"
 msgstr "OCR 텍스트 표시"
+
+msgid "Information"
+msgstr "정보"
 
 msgid "OCR"
 msgstr "OCR"
@@ -464,12 +454,6 @@ msgstr "텍스트를 찾을 수 없음"
 
 msgid "Not scanned"
 msgstr "스캔되지 않음"
-
-msgid "Rescan OCR"
-msgstr "OCR 다시 실행"
-
-msgid "Latex Text"
-msgstr "Latex 텍스트"
 
 msgid "Tutorial"
 msgstr "튜토리얼"
@@ -513,11 +497,11 @@ msgstr "배경"
 msgid "Color"
 msgstr "색"
 
+msgid "Default Color"
+msgstr "기본 색"
+
 msgid "Opacity"
 msgstr "불투명도"
-
-msgid "Appearance"
-msgstr "모양"
 
 msgid "Corner Radius"
 msgstr "모서리 반지름"
@@ -528,29 +512,11 @@ msgstr "사용하지 않을 때도 캔버스 테두리 표시"
 msgid "Insert Table"
 msgstr "표 삽입"
 
-msgid "Table Size"
-msgstr "표 크기"
-
 msgid "Rows"
 msgstr "행"
 
 msgid "Columns"
 msgstr "열"
-
-msgid "Column Properties"
-msgstr "열 속성"
-
-msgid "Min Width"
-msgstr "최소폭"
-
-msgid "Min Height"
-msgstr "최소 높이"
-
-msgid "Import from CSV File"
-msgstr "CSV 파일에서 가져 오기"
-
-msgid "Edit Table Properties"
-msgstr "표 속성 수정"
 
 msgid "None"
 msgstr "없음"
@@ -576,6 +542,9 @@ msgstr "열 너비"
 msgid "Row Height"
 msgstr "행 높이"
 
+msgid "From CSV File..."
+msgstr "CSV 파일에서..."
+
 msgid "Left"
 msgstr "왼쪽"
 
@@ -594,19 +563,7 @@ msgstr "가운데"
 msgid "Bottom"
 msgstr "아래"
 
-msgid "Text Alignment"
-msgstr "텍스트 맞춤"
-
-msgid "Horizontal:"
-msgstr "가로:"
-
-msgid "Vertical:"
-msgstr "세로:"
-
 msgid "Wrap text"
-msgstr "텍스트 줄 바꿈"
-
-msgid "Text Reflow"
 msgstr "텍스트 줄 바꿈"
 
 msgid "Border"
@@ -642,17 +599,11 @@ msgstr ""
 "모든 제외 항목을 지우려면 다음 메뉴를 사용하십시오.\n"
 "검색 -> 검색에서 모든 제외 항목 지우기"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "읽기 전용이어서 바뀌지 않은 노트가 하나 이상 있습니다."
-
 msgid "Node Name"
 msgstr "노트 이름"
 
 msgid "Line"
 msgstr "행"
-
-msgid "Line Content"
-msgstr "줄 내용"
 
 msgid "Text in Images"
 msgstr "그림 속 글자"
@@ -660,17 +611,11 @@ msgstr "그림 속 글자"
 msgid "Canvas"
 msgstr "캔버스"
 
+msgid "Read only: it stays as it is"
+msgstr "읽기 전용: 그대로 유지됩니다"
+
 msgid "Replace in Multiple Nodes"
 msgstr "모든 노트를 치환"
-
-msgid "Replace in Current Node"
-msgstr "이 노트를 치환"
-
-msgid "Search in Multiple Nodes"
-msgstr "여러 노트에서 검색"
-
-msgid "Search in Current Node"
-msgstr "이 노트를 검색"
 
 msgid "Search for"
 msgstr "검색할 단어"
@@ -699,44 +644,20 @@ msgstr "액센트 구별 안함"
 msgid "Override Exclusions"
 msgstr "검색 제외"
 
-msgid "More Words, Exact Match"
-msgstr "여러 단어, 완벽한 일치"
+msgid "Several Words"
+msgstr "여러 단어"
 
-msgid "More Words, Disregard Order"
-msgstr "여러 단어, 순서 상관없이 모든 단어에 일치"
+msgid "Exact Phrase"
+msgstr "정확한 문구"
 
-msgid "More Words, Match Any"
-msgstr "여러 단어, 아무 단어 하나라도 일치"
+msgid "All Words"
+msgstr "모든 단어"
+
+msgid "Any Word"
+msgstr "아무 단어"
 
 msgid "Forward"
 msgstr "앞으로 검색"
-
-msgid "Backward"
-msgstr "뒤로 검색"
-
-msgid "All, List Matches"
-msgstr "모든 검색 결과를 나열"
-
-msgid "First From Selection"
-msgstr "현재 위치에서 첫 번째 일치를 표시"
-
-msgid "First in All Range"
-msgstr "모든 범위에서 첫 번째 일치를 표시"
-
-msgid "Time filter"
-msgstr "날짜로 검색"
-
-msgid "Node Created After"
-msgstr "만든 날짜가 더 새로운 노트"
-
-msgid "Node Created Before"
-msgstr "만든 날짜가 그 이전 노트"
-
-msgid "Node Modified After"
-msgstr "수정한 날짜가 더 새로운 노트"
-
-msgid "Node Modified Before"
-msgstr "수정한 날짜가 그 이전 노트"
 
 msgid "Node Content"
 msgstr "줄 내용"
@@ -747,17 +668,14 @@ msgstr "노트 이름 및 태그를 검색"
 msgid "Drawing Canvases"
 msgstr "그리기 캔버스"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "선택 노트와 하위 노트"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "찾기/바꾸기 반복 작업 대화 상자를 표시하기"
-
 msgid "Replace in Link Targets"
 msgstr "링크 대상에서 바꾸기"
 
-msgid "Replace options"
-msgstr "바꾸기 옵션"
+msgid "All Nodes"
+msgstr "모든 노드"
+
+msgid "With Subnodes"
+msgstr "하위 노드 포함"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -766,31 +684,39 @@ msgstr ""
 "바꾸기 필드가 비어 있습니다: 찾은 모든 항목이 삭제됩니다.\n"
 "계속하시겠습니까?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "바꿈: %s. 실행 취소 한 번으로 모두 되돌립니다."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"검색 이후 페이지가 변경되어 아무것도 바꾸지 않았습니다.\n"
+"목록이 새로 만들어졌습니다. 확인한 뒤 버튼을 다시 누르세요."
+
+msgid "Replace 1 Match"
+msgstr "1개 바꾸기"
+
+msgid "Replace %s Matches"
+msgstr "%s개 바꾸기"
+
 msgid "Matches"
 msgstr "들 일치"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>'%s'을(를) 찾을 수 없습니다</b>"
 
 msgid "Close"
 msgstr "닫기"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "숨기기 ( '%s'에서 복원)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "마지막 찾기/바꾸기를 반복"
-
-msgid "Find Previous"
-msgstr "이전 찾기"
-
-msgid "Find Next"
-msgstr "다음 찾기"
+msgid "Look in"
+msgstr "찾을 위치"
 
 msgid "Replace"
 msgstr "치환"
+
+msgid "Filters"
+msgstr "필터"
+
+msgid "Select All"
+msgstr "모두 선택"
 
 msgid "Undo"
 msgstr "취소"
@@ -857,6 +783,9 @@ msgstr "팔레트에서 사용자 색 없애기"
 msgid "Remove"
 msgstr "제거"
 
+msgid "Add a tag"
+msgstr "태그 추가"
+
 msgid "Select"
 msgstr "선택"
 
@@ -869,6 +798,18 @@ msgstr "만든 날짜"
 msgid "Modified"
 msgstr "수정한 날짜"
 
+msgid "Any Time"
+msgstr "언제든지"
+
+msgid "After"
+msgstr "이후"
+
+msgid "Before"
+msgstr "이전"
+
+msgid "Between"
+msgstr "사이"
+
 msgid "Select File"
 msgstr "파일 선택"
 
@@ -878,33 +819,15 @@ msgstr "폴더 선택"
 msgid "Save File as"
 msgstr "다른 이름으로 저장"
 
-msgid "To WebSite"
-msgstr "웹사이트"
-
-msgid "To File"
-msgstr "파일"
-
-msgid "To Folder"
-msgstr "폴더"
-
-msgid "To Node"
-msgstr "노트"
-
-msgid "Anchor Name (optional)"
-msgstr "앵커 이름 (옵션)"
-
 msgid "Find"
 msgstr "찾기"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "선택 노트에 앵커가 없습니다."
-
-msgid "Choose Existing Anchor"
-msgstr "기존의 앵커 선택"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "'%s'를 찾을 수 없습니다"
+
+msgid "Ticked: %s of %s"
+msgstr "선택됨: %s / %s"
 
 msgid "Command Palette"
 msgstr "명령어 팔레트"
@@ -939,17 +862,14 @@ msgstr "밑줄"
 msgid "Strikethrough"
 msgstr "취소선"
 
-msgid "Use Selected Color"
-msgstr "선택 색상을 사용"
-
 msgid "Use Selected Icon"
 msgstr "선택 아이콘을 사용"
 
 msgid "Select Node Icon"
 msgstr "노트 아이콘 선택"
 
-msgid "Tags for Searching"
-msgstr "검색 용 태그 (공백으로 구분)"
+msgid "Default Icon"
+msgstr "기본 아이콘"
 
 msgid "Choose Existing Tag"
 msgstr "기존의 태그를 선택"
@@ -990,6 +910,9 @@ msgstr "전체 크기"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "검색하려면 Enter를 누르세요"
 
 msgid "Images"
 msgstr "그림"
@@ -1418,6 +1341,9 @@ msgstr "표(_T)"
 msgid "File"
 msgstr "파일"
 
+msgid "Folder"
+msgstr "폴더"
+
 msgid "_New Instance..."
 msgstr "새 저장소만들기(_N)"
 
@@ -1478,12 +1404,6 @@ msgstr "설정 내보내기"
 msgid "Tree In_fo"
 msgstr "Tree의 정보(_F)"
 
-msgid "_Document Path to Clipboard"
-msgstr "문서 경로 복사(_D)"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "클립 보드에 문서 경로 복사"
-
 msgid "_Quit"
 msgstr "닫기(_Q)"
 
@@ -1541,23 +1461,17 @@ msgstr "앵커 삽입...(_A)"
 msgid "Insert an Anchor"
 msgstr "앵커 삽입"
 
-msgid "New _Drawing Canvas"
-msgstr "새 그리기 캔버스(_D)"
-
-msgid "Create a New Drawing Canvas"
-msgstr "새 그리기 캔버스 만들기"
-
 msgid "Canvas _Editing Mode"
 msgstr "캔버스 편집 모드(_E)"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "캔버스 편집 모드 켜기/끄기"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "목차 및 제목 축소판 삽입...(_O)"
+msgid "Insert T_OC..."
+msgstr "목차 삽입...(_O)"
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "목차 및 제목 축소/확장판을 삽입"
+msgid "Insert Table of Contents"
+msgstr "목차 삽입"
 
 msgid "Insert Timestam_p"
 msgstr "날짜시간 삽입(_P)"
@@ -1591,12 +1505,6 @@ msgstr "선택 단어를 대문자로 변환(_U)"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "선택 단어를 대문자로 변환"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "선택 단어를 대/소문자로 토글 변환(_T)"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "선택 단어를 대/소문자로 토글 변환"
 
 msgid "Cu_t"
 msgstr "잘라내기(_T)"
@@ -1808,12 +1716,6 @@ msgstr "셀 오른쪽 맞춤(_R)"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "현재 셀의 내용을 오른쪽으로 맞추기"
 
-msgid "_Edit Table Properties..."
-msgstr "표 속성을 편집...(_E)"
-
-msgid "Edit the Table Properties"
-msgstr "표 속성 수정"
-
 msgid "Export _to CSV File..."
 msgstr "CSV 파일로 내보내기(_T)..."
 
@@ -1823,17 +1725,17 @@ msgstr "표를 CSV 파일로 내보내기"
 msgid "Format"
 msgstr "서식"
 
-msgid "Format Clo_ne"
-msgstr "서식 복제(_N)"
+msgid "Copy Format"
+msgstr "서식 복사"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "커서 위치의 서식 복제"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "커서 위치에 있는 텍스트의 서식 복사"
 
-msgid "Repeat _Last Format"
-msgstr "마지막 서식 반복(_L)"
+msgid "Apply Format"
+msgstr "서식 적용"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "마지막으로 사용한 텍스트 서식 유형 반복"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "복사한 서식 또는 마지막으로 사용한 서식을 선택한 텍스트에 적용"
 
 msgid "_Remove Formatting"
 msgstr "서식 삭제(_R)"
@@ -1906,18 +1808,6 @@ msgstr "제목 h4로 설정/해제(_4)"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "제목 h4로 설정/해제"
-
-msgid "Toggle h_5 Property"
-msgstr "제목 h5로 설정/해제(_5)"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "제목 h5로 설정/해제"
-
-msgid "Toggle h_6 Property"
-msgstr "제목 h6로 설정/해제(_6)"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "제목 h6로 설정/해제"
 
 msgid "Toggle _Small Property"
 msgstr "작은 글자로 설정/해제(_S)"
@@ -1997,18 +1887,6 @@ msgstr "단락 반대 들여쓰기(_U)"
 msgid "Unindent the Current Paragraph"
 msgstr "현재 단락 반대 들여쓰기"
 
-msgid "_Expand TOC Headers"
-msgstr "목차 제목 확장(_E)"
-
-msgid "Expand TOC Headers"
-msgstr "목차 제목 확장"
-
-msgid "_Collapse TOC Headers"
-msgstr "목차 제목 축소(_C)"
-
-msgid "Collapse TOC Headers"
-msgstr "목차 제목 축소"
-
 msgid "Tools"
 msgstr "도구"
 
@@ -2040,7 +1918,7 @@ msgid "Re-run OCR on All Images"
 msgstr "모든 그림을 OCR로 다시 읽기"
 
 msgid "Tree"
-msgstr "Tree"
+msgstr "트리"
 
 msgid "Go _Back"
 msgstr "이전 열린 노트로 이동(_B)"
@@ -2090,8 +1968,8 @@ msgstr "노트와 하위 노트 붙어넣기(_P)"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "복사된 노트와 하위 노트를 붙어넣기"
 
-msgid "C_hange Node Properties..."
-msgstr "노트 속성 변경...(_H)"
+msgid "Node Pr_operties..."
+msgstr "노트의 속성(_H)..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "선택 노트의 속성을 변경"
@@ -2237,20 +2115,6 @@ msgstr "모든 노트를 검색...(_I)"
 msgid "Find in Multiple Nodes"
 msgstr "모든 노트를 검색"
 
-# 전체에서 검색하는 경우 항상 첫 번째 일치만을 검색하기 때문에 "다음 찾기"는하지 않았다
-msgid "Find _Again"
-msgstr "다시 검색(_A)"
-
-msgid "Iterate the Last Find Operation"
-msgstr "마지막 찾기 작업을 반복"
-
-# 검색 설정이 반대 방향 검색의 경우, 반대 방향의 역으로 전방에 검색하기 때문에 '이전 찾기'는 하지 않았다
-msgid "Find _Back"
-msgstr "반대 방향 검색(_B)"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "마지막 검색 작업을 반대 방향으로 반복"
-
 msgid "_Replace in Node Content..."
 msgstr "현재 노트의 내용 치환...(_R)"
 
@@ -2259,12 +2123,6 @@ msgstr "선택 노트의 내용을 치환"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "모든 노트를 치환...(_M)"
-
-msgid "Replace A_gain"
-msgstr "마지막 치환을 반복(_G)"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "마지막 치환 작업을 반복 한다"
 
 msgid "Show All Matches _Dialog..."
 msgstr "검색결과 목록 대화상자에 표시...(_D)"
@@ -2299,12 +2157,6 @@ msgstr "메뉴바 표시/숨기기(_M)"
 msgid "Toggle Show/Hide Menubar"
 msgstr "메뉴바 표시/숨기기"
 
-msgid "Show/Hide Tool_bar"
-msgstr "툴바 표시/숨기기(_B)"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "툴바 표시/숨기기"
-
 msgid "Show/Hide _Statusbar"
 msgstr "상태표시줄 표시/숨기기(_S)"
 
@@ -2322,18 +2174,6 @@ msgstr "Tree/편집기로 창 전환(_F)"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Tree/편집기 교대로 전환"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "툴바의 아이콘을 확대(_I)"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "툴바의 아이콘을 확대"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "툴바의 아이콘을 축소(_D)"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "툴바의 아이콘을 축소"
 
 msgid "Zoom _In"
 msgstr "확대(_I)"
@@ -2530,12 +2370,6 @@ msgstr "이름 변경(_R)"
 msgid "Rename Embedded File"
 msgstr "첨부 파일 이름 변경"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Latex 상자를 PNG로 저장...(_S)"
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "선택된 Latex 상자를 PNG 파일로 저장"
-
 msgid "_Edit LatexBox..."
 msgstr "Latex 상자 편집...(_E)"
 
@@ -2566,8 +2400,8 @@ msgstr "이미지를 PNG로 저장...(_S)"
 msgid "Save the Selected Image as a PNG file"
 msgstr "선택 이미지를 PNG 파일로 저장"
 
-msgid "Image _Properties..."
-msgstr "그림 속성(_P)..."
+msgid "C_rop Image"
+msgstr "이미지 자르기(_R)"
 
 msgid "C_ut Image"
 msgstr "이미지 잘라내기(_U)"
@@ -2608,12 +2442,6 @@ msgstr "이 그림의 글자를 OCR로 읽기"
 msgid "Edit the Underlying Link"
 msgstr "연결 링크 편집"
 
-msgid "C_ut Link"
-msgstr "링크 잘라내기(_U)"
-
-msgid "Cut the Selected Link"
-msgstr "선택한 링크 잘라내기"
-
 msgid "_Copy Link"
 msgstr "링크 복사(_C)"
 
@@ -2622,12 +2450,6 @@ msgstr "선택 링크 복사"
 
 msgid "Dismiss the Selected Link"
 msgstr "선택 링크 해제"
-
-msgid "_Delete Link"
-msgstr "링크 삭제(_D)"
-
-msgid "Delete the Selected Link"
-msgstr "선택 링크 삭제"
 
 msgid "Tree Explorer"
 msgstr "Tree 탐색기"
@@ -2688,6 +2510,9 @@ msgstr "파일 및 폴더에 상대 경로 사용"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "새 노트에서 줄 바꿈"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "트리플 클릭시 전체 단락을 선택함"
 
 msgid "Text Editor"
 msgstr "텍스트 편집기"
@@ -3025,6 +2850,9 @@ msgstr "메뉴:"
 msgid "Link"
 msgstr "링크"
 
+msgid "Website"
+msgstr "웹사이트"
+
 msgid "Table Cell"
 msgstr "표의 셀"
 
@@ -3201,14 +3029,11 @@ msgstr "제목 6"
 msgid "Highlight"
 msgstr "강조"
 
-msgid "Clone"
-msgstr "서식 복사"
-
-msgid "Again"
-msgstr "다시"
-
 msgid "Code"
 msgstr "코드"
+
+msgid "Spelling"
+msgstr "맞춤법"
 
 msgid "Bullets"
 msgstr "글머리 기호"
@@ -3234,10 +3059,7 @@ msgstr "그림"
 msgid "Drawing"
 msgstr "드로잉"
 
-msgid "Draw"
-msgstr "그리기"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "목차"
 
 msgid "Symbol"
@@ -3348,6 +3170,9 @@ msgstr "줄 바꿈"
 msgid "No Fill"
 msgstr "채우기 없음"
 
+msgid "Pixels"
+msgstr "픽셀"
+
 msgid "Keep Shape"
 msgstr "비율 유지"
 
@@ -3363,11 +3188,23 @@ msgstr "상하 뒤집기"
 msgid "Crop"
 msgstr "자르기"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter로 자르기, Esc로 취소"
+
 msgid "Show Text"
 msgstr "글자 보기"
 
 msgid "Find a node"
 msgstr "노트 찾기"
+
+msgid "Place in the Node"
+msgstr "노드 안의 위치"
+
+msgid "Start of the Node"
+msgstr "노드의 시작"
+
+msgid "Insert Link"
+msgstr "링크 삽입"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "기본값으로 초기화 하겠습니까?"

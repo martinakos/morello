@@ -24,36 +24,24 @@
 
 #include "ct_find.h"
 #include <QPointer>
-#include <optional>
 
 class QDialog;
-class CtTextBuffer;
 
 // The last search of a window
 struct CtFindState
 {
     enum class Type { None, SingleNode, MultipleNodes };
-    Type    type{Type::None};
-    bool    replace{false};
-    int64_t rangeRoot{0};              // the search stays in this node and the ones below it. 0: all the tree
+    Type            type{Type::None};    // of the next search
+    Type            lastType{Type::None};
+    CtSearchOptions lastOptions;         // of the matches below
 
-    // The last match that was shown, and the selection that it left. When the user moves the cursor,
-    // the search goes on from the cursor
-    std::optional<CtFindMatch> last;
-    bool    lastIsReplaced{false};
-    const CtTextBuffer* pLastBuffer{nullptr};
-    std::pair<int, int> lastSelection{0, 0};
+    std::vector<CtFindMatch> matches;    // the ones of a node are together
 
-    // The list of all the matches
-    std::vector<CtFindMatch> matches;
-    int     selectedRow{-1};
+    CtString shownText;                  // of the match that was shown, and is selected in its page
 
-    // Nodes that were not searched, or not changed
+    // Nodes that were not searched
     bool    skippedLocked{false};
     bool    skippedExcluded{false};
-    bool    skippedReadOnly{false};
 
-    QPointer<QDialog> pSearchDialog;
-    QPointer<QDialog> pIteratedDialog;
-    QPointer<QDialog> pMatchesDialog;
+    QPointer<QDialog> pDialog;           // once made it stays, and may be hidden
 };

@@ -208,7 +208,6 @@ void CtClipboard::copy(CtTextView& view, const bool plain_text/*= false*/)
     const CtTextBufferPtr pBuffer = view.get_buffer();
     CtTextIter start, end;
     if (not pBuffer or not pBuffer->get_selection_bounds(start, end)) return;
-    (void)CtTextIterUtil::extend_selection_if_collapsed_text(end);
     QGuiApplication::clipboard()->setMimeData(selection_to_mime(pBuffer, start, end, plain_text));
 }
 
@@ -218,9 +217,6 @@ void CtClipboard::cut(CtTextView& view, const bool plain_text/*= false*/)
     if (not pBuffer or not pBuffer->get_has_selection()) return;
     copy(view, plain_text);
     if (not _pCtMainWin->page_can_change()) return;
-    CtTextIter start, end;
-    (void)pBuffer->get_selection_bounds(start, end);
-    if (CtTextIterUtil::extend_selection_if_collapsed_text(end)) pBuffer->select_range(start, end);
     _pCtMainWin->text_change(view, CtMainWin::TextChange::Cut, "Cut", [&pBuffer]() { (void)pBuffer->erase_selection(); });
     view.setFocus();
 }

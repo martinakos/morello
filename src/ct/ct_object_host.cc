@@ -220,7 +220,6 @@ void CtObjectHost::place_widgets()
     while (block.previous().isValid() and pLayout->blockBoundingRect(block).top() > scroll.y()) block = block.previous();
     std::vector<QPointer<CtAnchoredWidget>> shown;
     for (; block.isValid(); block = block.next()) {
-        if (not block.isVisible()) continue;
         const QRectF blockRect = pLayout->blockBoundingRect(block);
         if (blockRect.top() - scroll.y() > bottom) break;
         if (not block.text().contains(QChar::ObjectReplacementCharacter)) continue;

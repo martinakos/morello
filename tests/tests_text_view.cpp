@@ -25,6 +25,7 @@
 #include "ct_image.h"
 #include "ct_object_host.h"
 #include "ct_text_iter_util.h"
+#include "ct_headings.h"
 #include "ct_text_view.h"
 #include "tests_common.h"
 #include <QElapsedTimer>
@@ -75,33 +76,14 @@ protected:
     void add(const std::string& text, const std::map<std::string, std::string>& attributes = {}) { buffer->insert_with_attributes(buffer->end(), text, attributes); }
     CtAnchoredWidget* add_object(const CtWidgetDesc& desc, const int offset = -1) { return dynamic_cast<CtAnchoredWidget*>(insertObject(buffer, buffer->get_iter_at_offset(offset), desc)->pObject.get()); }
     static CtPixbufPtr picture(const int w, const int h) { auto p = CtPixbuf::create(w, h); p->fill(0xff8800ff); return p; }
-    void heading(const int level, const std::string& name) {
-        add(name, {{"scale", "h" + std::to_string(level)}});
-        add_object(CtImageAnchor::make_desc("h" + std::to_string(level) + "-" + std::to_string(++headings)));
-        add("\n");
-    }
-    CtImageAnchor* anchor(const int number) {
-        for (CtAnchoredWidget* pWidget : get_anchored_widgets(buffer)) {
-            auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget);
-            if (pAnchor and str::endswith(pAnchor->get_anchor_name(), "-" + std::to_string(number))) return pAnchor;
-        }
-        return nullptr;
-    }
-    std::string visible_text() {
-        std::string ret;
-        for (QTextBlock block = buffer->document()->begin(); block.isValid(); block = block.next()) {
-            if (block.isVisible()) ret += CtString{block.text().remove(QChar::ObjectReplacementCharacter)}.raw() + "|";
-        }
-        return ret;
-    }
+    void heading(const int level, const std::string& name) { add(name + "\n", {{"scale", "h" + std::to_string(level)}}); }
     void expect_in_place() {
         QCoreApplication::processEvents();
         view.get_object_host()->place_widgets();
         for (CtAnchoredWidget* pWidget : get_anchored_widgets(buffer)) {
             const QRect rect = view.get_object_host()->anchor_rect(buffer->get_iter_at_child_anchor(pWidget->getTextChildAnchor()));
             const bool inView = rect.bottom() >= 0 and rect.top() <= view.viewport()->height();
-            const QTextBlock block = buffer->document()->findBlock(pWidget->getOffset());
-            EXPECT_EQ(inView and block.isVisible(), pWidget->isVisible()) << pWidget->getOffset();
+            EXPECT_EQ(inView, pWidget->isVisible()) << pWidget->getOffset();
             if (pWidget->isVisible()) {
                 EXPECT_EQ(rect, pWidget->geometry());
                 EXPECT_EQ(pWidget->get_object_size(), pWidget->size());
@@ -113,7 +95,6 @@ protected:
     Context context{&config, CtTextTagTable::create(&config)};
     CtTextBufferPtr buffer{context.get_new_text_buffer()};
     CtTextView view{&context};
-    int headings{0};
 };
 
 } // namespace
@@ -332,15 +313,43 @@ TEST_F(TextViewTest, HomeAndEnd)
     for (const int expected : {13, 11, 13}) { key(Qt::Key_End); EXPECT_EQ(expected, cursor()); }
 }
 
-TEST_F(TextViewTest, TripleClickSelectsTheParagraph)
+TEST_F(TextViewTest, TripleClickSelectsTheLineOrTheParagraph)
 {
+    const auto f_triple_click = [this](const QPoint& pos) {
+        buffer->place_cursor(buffer->begin());
+        QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+        QTest::mouseDClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+        const CtString word = CtTextIterUtil::get_selected_text(buffer);
+        QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+        return std::pair<CtString, CtString>{word, CtTextIterUtil::get_selected_text(buffer)};
+    };
     add("one\n\nfirst line\nsecond line\n\nlast");
     const QPoint pos = view.get_iter_rect(buffer->get_iter_at_offset(18)).center();
-    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
-    QTest::mouseDClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
-    EXPECT_EQ("second", CtTextIterUtil::get_selected_text(buffer));
-    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, pos);
-    EXPECT_EQ("first line\nsecond line\n", CtTextIterUtil::get_selected_text(buffer));
+    EXPECT_FALSE(config.tripleClickParagraph);
+    EXPECT_EQ("second", f_triple_click(pos).first);
+    EXPECT_EQ("second line", f_triple_click(pos).second);
+    config.tripleClickParagraph = true;
+    EXPECT_EQ("second", f_triple_click(pos).first);
+    EXPECT_EQ("first line\nsecond line\n", f_triple_click(pos).second);
+
+    // A long line has many on the screen, and only one is selected, also with a click after its end
+    config.tripleClickParagraph = false;
+    std::string text;
+    for (int i = 0; i < 80; ++i) text += "word" + std::to_string(i) + " ";
+    buffer->set_text(text);
+    view.setLineWrapMode(QTextEdit::WidgetWidth);
+    QApplication::processEvents();
+    const int height = view.get_iter_rect(buffer->begin()).height();
+    const int top = view.get_iter_rect(buffer->begin()).center().y();
+    std::string all;
+    for (const int x : {40, view.viewport()->width() - 3}) {
+        std::string lines;
+        for (int line = 0; line < 3; ++line) lines += f_triple_click({x, top + line * height}).second.raw() + " ";
+        EXPECT_EQ(0u, text.find(lines)) << lines;
+        EXPECT_LT(lines.size(), text.size());
+        if (all.empty()) all = lines;
+        EXPECT_EQ(all, lines);
+    }
 }
 
 TEST_F(TextViewTest, ObjectsFollowTheText)
@@ -468,108 +477,53 @@ TEST_F(TextViewTest, ManyObjects)
     expect_in_place();
 }
 
-TEST_F(TextViewTest, CollapsedHeadings)
+TEST_F(TextViewTest, HeadingsOfAPage)
 {
     add("intro\n");
-    heading(1, "A");           // 1
-    add("a1\na2\n");
-    heading(2, "B");           // 2
-    add("b1\n");
-    add_object(CtHorizLine::make_desc());
-    add("\n");
-    heading(2, "C");           // 3
-    add("c1\n");
-    heading(1, "D");           // 4
-    add("d1");
-    const std::string all = "intro|A|a1|a2|B|b1||C|c1|D|d1|";
-    EXPECT_EQ(all, visible_text());
+    heading(1, "Fruit");
+    heading(2, "Apples");
+    add("text\n");
+    heading(2, "Pears");
+    heading(2, " ");
+    heading(1, "Fruit");
+    add("not a heading\n", {{"scale", "small"}});
+    add("Contents\n", {{"scale", "h2"}, {"underline", "none"}});
+    heading(2, "Last");
+    std::string all;
+    for (const CtHeading& h : CtHeadings::of_page(buffer)) all += std::to_string(h.offset) + ":" + h.anchor_name() + "|";
+    EXPECT_EQ("6:h1-1 Fruit|12:h2-1 Apples|24:h2-2 Pears|32:h1-2 Fruit|61:h2-4 Last|", all);
 
-    anchor(2)->toggle_exp_coll_state();
-    EXPECT_EQ("intro|A|a1|a2|B|C|c1|D|d1|", visible_text());
-    expect_in_place();
-    anchor(1)->toggle_exp_coll_state();
-    EXPECT_EQ("intro|A|D|d1|", visible_text());
-    expect_in_place();
-
-    // It is saved, and the ones inside others are not lost
-    const CtNodeContent content = buildContentFromBuffer(buffer);
-    const CtNodeContent again = CtNodeContent::fromXml(content.toXml());
-    buildBufferFromContent(again, buffer);
-    EXPECT_EQ("intro|A|D|d1|", visible_text());
-    anchor(1)->toggle_exp_coll_state();
-    EXPECT_EQ("intro|A|a1|a2|B|C|c1|D|d1|", visible_text());
-    anchor(2)->toggle_exp_coll_state();
-    EXPECT_EQ(all, visible_text());
-    expect_in_place();
-
-    // The last one hides until the end
-    anchor(4)->toggle_exp_coll_state();
-    EXPECT_EQ("intro|A|a1|a2|B|b1||C|c1|D|", visible_text());
-    QTest::mouseClick(anchor(4), Qt::LeftButton);
-    EXPECT_EQ(all, visible_text());
+    const auto f_find = [&](const std::string& name) {
+        const auto found = CtHeadings::find(buffer, name);
+        return found ? found->offset : -1;
+    };
+    EXPECT_EQ(24, f_find("h2-2 Pears"));
+    EXPECT_EQ(24, f_find("h2-1 Pears"));      // another one was before it
+    EXPECT_EQ(24, f_find("h3-1 Pears"));      // it had another level
+    EXPECT_EQ(12, f_find("h2-1 Green apples")); // it had another text
+    EXPECT_EQ(6, f_find("h1-1 Fruit"));
+    EXPECT_EQ(32, f_find("h1-2 Fruit"));
+    EXPECT_EQ(32, f_find("h1-3 Fruit"));      // the closest one
+    EXPECT_EQ(24, f_find("h2-2"));            // of a CherryTree table of contents
+    for (const char* name : {"h2-9 Plums", "h2-9", "h7-1", "Pears", "", "h0-1 Fruit"}) EXPECT_EQ(-1, f_find(name)) << name;
+    // An anchor with that name goes first
+    add_object(CtImageAnchor::make_desc("h2-2"));
+    EXPECT_EQ(-1, f_find("h2-2"));
+    EXPECT_EQ(24, f_find("h2-2 Pears"));
 }
 
-TEST_F(TextViewTest, KeysAroundCollapsedText)
+TEST_F(TextViewTest, ArrowsOfCherryTreeAreNotDrawn)
 {
-    add("intro\n");
-    heading(1, "A");
-    add("a1\na2\n");
-    heading(1, "D");
-    add("d1");
-    anchor(1)->toggle_exp_coll_state();
-    const int endOfA = 6 + 2;                // intro\n A <object>
-    const int startOfD = endOfA + 1 + 6;
-    auto f_char = [&](const int offset) { return CtString(1u, buffer->get_iter_at_offset(offset).get_char()).raw(); };
-    ASSERT_EQ("\n", f_char(endOfA));
-    ASSERT_EQ("D", f_char(startOfD));
-
-    cursor(endOfA);
-    key(Qt::Key_Right);
-    EXPECT_EQ(startOfD, cursor());
-    key(Qt::Key_Left);
-    EXPECT_EQ(endOfA, cursor());
-    cursor(6);
-    key(Qt::Key_Down);
-    EXPECT_EQ(startOfD, cursor());
-    key(Qt::Key_Up);
-    EXPECT_EQ(6, cursor());
-    key(Qt::Key_Down, Qt::ShiftModifier);
-    EXPECT_EQ(startOfD, cursor());
-    EXPECT_TRUE(buffer->get_has_selection());
-    cursor(0);
-    key(Qt::Key_PageDown);
-    EXPECT_GE(cursor(), startOfD);
-    key(Qt::Key_PageUp);
-    EXPECT_LE(cursor(), 6);
-
-    // A key does not delete what cannot be seen
-    cursor(startOfD);
-    const std::string before = text();
-    key(Qt::Key_Backspace);
-    EXPECT_EQ(before, text());
-    EXPECT_EQ("intro|A|a1|a2|D|d1|", visible_text());
-    anchor(1)->toggle_exp_coll_state();
-    cursor(endOfA);
-    key(Qt::Key_Delete);  // the end of the heading, that can be seen
-    EXPECT_NE(before, text());
-
-    // Find opens it
-    buffer->set_text("");
-    headings = 0;
-    heading(1, "A");
-    add("hidden words\n");
-    anchor(1)->toggle_exp_coll_state();
-    view.set_selection_at_offset_n_delta(3, 6);
-    EXPECT_EQ("hidden", CtTextIterUtil::get_selected_text(buffer));
-    EXPECT_EQ("A|hidden words||", visible_text());
-
-    // Deleting a collapsed heading deletes its text
-    anchor(1)->toggle_exp_coll_state();
-    add("rest");
-    buffer->remove_all_tags(buffer->get_iter_at_offset(16), buffer->end());
-    buffer->select_range(buffer->begin(), buffer->get_iter_at_offset(2));
-    key(Qt::Key_Delete);
-    EXPECT_EQ("rest", text());
+    view.resize(400, 200);
+    add_object(CtImageAnchor::make_desc("h1-1"));
+    auto pArrow = dynamic_cast<CtImageAnchor*>(get_anchored_widgets(buffer).front());
+    ASSERT_TRUE(pArrow);
+    EXPECT_LE(pArrow->get_object_size().width(), 1);
+    EXPECT_LE(pArrow->get_object_size().height(), 1);
+    add_object(CtImageAnchor::make_desc("mine"));
+    auto pAnchor = dynamic_cast<CtImageAnchor*>(get_anchored_widgets(buffer).back());
+    ASSERT_TRUE(pAnchor);
+    EXPECT_GE(pAnchor->get_object_size().width(), 20);
 }
 
 TEST_F(TextViewTest, LatexHelpers)
@@ -607,9 +561,8 @@ TEST_F(TextViewTest, Picture)
     add("\n");
     add_object(CtHorizLine::make_desc());
     add("\n• a list item that is long enough to go on in the next line, where it starts a bit more to the right\n");
-    heading(2, "Collapsed");
-    add("hidden");
-    anchor(2)->toggle_exp_coll_state();
+    heading(2, "Second heading");
+    add("text");
     view.resize(600, 420);
     buffer->select_range(buffer->get_iter_at_offset(30), buffer->get_iter_at_offset(75));
     QTest::qWait(50);

@@ -381,7 +381,7 @@ std::vector<std::pair<size_t, size_t>> CtStrUtil::get_web_links_offsets(const Ct
 
 int CtStrUtil::is_header_anchor_name(const CtString& anchorName)
 {
-    static CtRegexPtr pRegExpAnchorNamePattern = CtRegex::create("h(\\d+)-\\d+");
+    static CtRegexPtr pRegExpAnchorNamePattern = CtRegex::create("^h(\\d+)-\\d+$");
     CtMatchInfo matchInfo;
     if (pRegExpAnchorNamePattern->match(anchorName, matchInfo)) {
         const int h_num = atoi(matchInfo.fetch(1).c_str());
@@ -1053,17 +1053,6 @@ CtString str::time_format(const std::string& format, const time_t& time)
     QStringDecoder from_utf8{QStringDecoder::Utf8};
     const QString text = from_utf8.decode(QByteArrayView{buffer, static_cast<qsizetype>(len)});
     return from_utf8.hasError() ? QString::fromLocal8Bit(buffer, static_cast<qsizetype>(len)) : text;
-}
-
-CtString str::swapcase(const CtString& text)
-{
-    QString ret_text;
-    for (const char32_t c : text.toUcs4()) {
-        const QString symbol = QString::fromUcs4(&c, 1);
-        const QString upper = symbol.toUpper();
-        ret_text += symbol == upper ? symbol.toLower() : upper;
-    }
-    return ret_text;
 }
 
 CtString str::repeat(const CtString& input, int num)

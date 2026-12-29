@@ -55,6 +55,9 @@ msgstr "तालिका के कक्ष में क्षैतिज �
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "नोड '%s' की सामग्री प्राप्त करने में विफल"
 
+msgid "No Headings Were Found."
+msgstr "कोई शीर्षक नहीं मिला।"
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "स्वरूपित तालिका के कक्ष में विषय-सूची नहीं डाली जा सकती।"
@@ -161,9 +164,6 @@ msgstr "इस सत्र के दौरान कोई पिछला प
 
 msgid "Link Name"
 msgstr "लिंक का नाम"
-
-msgid "Insert/Edit Link"
-msgstr "लिंक डालें/संपादित करें"
 
 msgid "Pick a Foreground Color"
 msgstr "अग्रभूमि रंग चुनें"
@@ -312,12 +312,6 @@ msgstr "पासवर्ड सुरक्षा हटाएँ?"
 msgid "This document has no password protected areas."
 msgstr "इस दस्तावेज़ में पासवर्ड से सुरक्षित कोई क्षेत्र नहीं है।"
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "टूलबार आइकन का आकार पहले से ही अधिकतम मान पर है।"
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "टूलबार चिह्नों का आकार पहले से ही न्यूनतम मान पर है।"
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "AI एजेंटों को %s तक हटाने की अनुमति है"
@@ -412,18 +406,11 @@ msgstr "अनुमति दें"
 msgid "Pick a Color"
 msgstr "एक रंग चुनें"
 
-msgid "Image Properties"
-msgstr "छवि गुण"
-
 msgid "Rotate Left"
 msgstr "बाएं घुमाएं"
 
 msgid "Rotate Right"
 msgstr "दाएं घुमाएं"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "छवि क्रॉप करने के लिए, OK क्लिक करने से पहले माउस से क्षेत्र का चयन करें"
 
 msgid "Flip Horizontally"
 msgstr "क्षैतिज रूप से पलटें"
@@ -431,11 +418,11 @@ msgstr "क्षैतिज रूप से पलटें"
 msgid "Flip Vertically"
 msgstr "लंबवत रूप से पलटें"
 
-msgid "Pixels"
-msgstr "पिक्सेल"
-
 msgid "Percentage"
 msgstr "प्रतिशत"
+
+msgid "Original Size"
+msgstr "मूल आकार"
 
 msgid "Lock aspect ratio"
 msgstr "अनुपात बनाए रखें"
@@ -448,6 +435,9 @@ msgstr "कद"
 
 msgid "Show OCR Text"
 msgstr "OCR पाठ दिखाएँ"
+
+msgid "Information"
+msgstr "जानकारी"
 
 msgid "OCR"
 msgstr "OCR"
@@ -463,12 +453,6 @@ msgstr "कोई पाठ नहीं मिला"
 
 msgid "Not scanned"
 msgstr "स्कैन नहीं किया गया"
-
-msgid "Rescan OCR"
-msgstr "OCR दोबारा करें"
-
-msgid "Latex Text"
-msgstr "लेटेक्स टेक्स्ट"
 
 msgid "Tutorial"
 msgstr "ट्यूटोरियल"
@@ -512,11 +496,11 @@ msgstr "पृष्ठभूमि"
 msgid "Color"
 msgstr "रंग"
 
+msgid "Default Color"
+msgstr "डिफ़ॉल्ट रंग"
+
 msgid "Opacity"
 msgstr "अपारदर्शिता"
-
-msgid "Appearance"
-msgstr "दिखावट"
 
 msgid "Corner Radius"
 msgstr "कोनों की त्रिज्या"
@@ -527,29 +511,11 @@ msgstr "निष्क्रिय होने पर भी कैनवा�
 msgid "Insert Table"
 msgstr "टेबल डालें"
 
-msgid "Table Size"
-msgstr "तालिका का आकार"
-
 msgid "Rows"
 msgstr "पंक्तियों"
 
 msgid "Columns"
 msgstr "कॉलम "
-
-msgid "Column Properties"
-msgstr "स्तंभ के गुण"
-
-msgid "Min Width"
-msgstr "न्यूनतम चौड़ाई"
-
-msgid "Min Height"
-msgstr "न्यूनतम ऊँचाई"
-
-msgid "Import from CSV File"
-msgstr "CSV फ़ाइल से आयात करें"
-
-msgid "Edit Table Properties"
-msgstr "टेबल में गुण संपादित करें"
 
 msgid "None"
 msgstr "कोई नहीं"
@@ -575,6 +541,9 @@ msgstr "स्तंभ की चौड़ाई"
 msgid "Row Height"
 msgstr "पंक्ति की ऊँचाई"
 
+msgid "From CSV File..."
+msgstr "CSV फ़ाइल से..."
+
 msgid "Left"
 msgstr "बाएँ"
 
@@ -593,20 +562,8 @@ msgstr "बीच"
 msgid "Bottom"
 msgstr "नीचे"
 
-msgid "Text Alignment"
-msgstr "पाठ संरेखण"
-
-msgid "Horizontal:"
-msgstr "क्षैतिज:"
-
-msgid "Vertical:"
-msgstr "लंबवत:"
-
 msgid "Wrap text"
 msgstr "पाठ लपेटें"
-
-msgid "Text Reflow"
-msgstr "पाठ लपेटना"
 
 msgid "Border"
 msgstr "किनारा"
@@ -641,17 +598,11 @@ msgstr ""
 "सभी बहिष्करण हटाने के लिए, मेनू का उपयोग करें:\n"
 "खोजें -> खोज से सभी बहिष्करण साफ़ करें"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "कम से कम एक नोड केवल पढ़ने योग्य होने के कारण नहीं बदला गया।"
-
 msgid "Node Name"
 msgstr "नोड का नाम"
 
 msgid "Line"
 msgstr "लाइन"
-
-msgid "Line Content"
-msgstr "लाइन कंटैट"
 
 msgid "Text in Images"
 msgstr "छवियों में पाठ"
@@ -659,17 +610,11 @@ msgstr "छवियों में पाठ"
 msgid "Canvas"
 msgstr "कैनवास"
 
+msgid "Read only: it stays as it is"
+msgstr "केवल पढ़ने के लिए: वैसा ही रहेगा"
+
 msgid "Replace in Multiple Nodes"
 msgstr "एकाधिक नोड्स में बदलें"
-
-msgid "Replace in Current Node"
-msgstr "वर्तमान नोड में बदलें"
-
-msgid "Search in Multiple Nodes"
-msgstr "एकाधिक नोड्स में खोजें"
-
-msgid "Search in Current Node"
-msgstr "वर्तमान नोड में खोजें"
 
 msgid "Search for"
 msgstr "निम्न को खोजें"
@@ -698,44 +643,20 @@ msgstr "उच्चारण असंवेदनशील"
 msgid "Override Exclusions"
 msgstr "बहिष्करण ओवरराइड करें"
 
-msgid "More Words, Exact Match"
-msgstr "अधिक शब्द, सटीक मिलान"
+msgid "Several Words"
+msgstr "कई शब्द"
 
-msgid "More Words, Disregard Order"
-msgstr "अधिक शब्द, क्रम अनदेखा करें"
+msgid "Exact Phrase"
+msgstr "सटीक वाक्यांश"
 
-msgid "More Words, Match Any"
-msgstr "अधिक शब्द, कोई भी मिलान"
+msgid "All Words"
+msgstr "सभी शब्द"
+
+msgid "Any Word"
+msgstr "कोई भी शब्द"
 
 msgid "Forward"
 msgstr "आगे"
-
-msgid "Backward"
-msgstr "पिछड़ा"
-
-msgid "All, List Matches"
-msgstr "सभी, सूची मिलान"
-
-msgid "First From Selection"
-msgstr "चयन से प्रथम"
-
-msgid "First in All Range"
-msgstr "सभी रेंज में प्रथम"
-
-msgid "Time filter"
-msgstr "समय फ़िल्टर"
-
-msgid "Node Created After"
-msgstr "नोड के बाद बनाया गया"
-
-msgid "Node Created Before"
-msgstr "पहले बनाया गया नोड"
-
-msgid "Node Modified After"
-msgstr "नोड संशोधित के बाद"
-
-msgid "Node Modified Before"
-msgstr "नोड पहले संशोधित"
 
 msgid "Node Content"
 msgstr "नोड कंटैट"
@@ -746,17 +667,14 @@ msgstr "नोड नाम और टैग"
 msgid "Drawing Canvases"
 msgstr "चित्रकारी के कैनवास"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "केवल चयनित नोड और सबनोड्स"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "पुनरावृत्त खोजें/बदलें संवाद दिखाएं"
-
 msgid "Replace in Link Targets"
 msgstr "लिंक लक्ष्यों में बदलें"
 
-msgid "Replace options"
-msgstr "बदलने के विकल्प"
+msgid "All Nodes"
+msgstr "सभी नोड"
+
+msgid "With Subnodes"
+msgstr "उपनोड सहित"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -765,31 +683,39 @@ msgstr ""
 "बदलें फ़ील्ड खाली है: सभी मिले संदर्भ मिटा दिए जाएंगे।\n"
 "क्या आप जारी रखना चाहते हैं?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "बदले गए: %s. एक पूर्ववत से सब वापस आ जाता है."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"खोज के बाद पृष्ठ बदल गए हैं, और कुछ भी नहीं बदला गया.\n"
+"सूची नई है: इसे जाँचें और बटन फिर से दबाएँ."
+
+msgid "Replace 1 Match"
+msgstr "1 मिलान बदलें"
+
+msgid "Replace %s Matches"
+msgstr "%s मिलान बदलें"
+
 msgid "Matches"
 msgstr "मेल कर रहे हैं"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>पैटर्न '%s' नहीं मिला</b>"
 
 msgid "Close"
 msgstr "बंद करे"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "छुपाएं ('%s' के साथ पुनर्स्थापित करें)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "नवीनतम खोज/बदलें पुनरावृति"
-
-msgid "Find Previous"
-msgstr "पिछला खोजें"
-
-msgid "Find Next"
-msgstr "अगला ढूंढो"
+msgid "Look in"
+msgstr "इसमें खोजें"
 
 msgid "Replace"
 msgstr "बदलने के"
+
+msgid "Filters"
+msgstr "फ़िल्टर"
+
+msgid "Select All"
+msgstr "सभी चुनें"
 
 msgid "Undo"
 msgstr "पूर्ववत करें"
@@ -856,6 +782,9 @@ msgstr "पैलेट से उपयोगकर्ता का रंग �
 msgid "Remove"
 msgstr "हटाएं"
 
+msgid "Add a tag"
+msgstr "टैग जोड़ें"
+
 msgid "Select"
 msgstr "चुनें"
 
@@ -868,6 +797,18 @@ msgstr "बनाया गया"
 msgid "Modified"
 msgstr "बदला गया"
 
+msgid "Any Time"
+msgstr "कभी भी"
+
+msgid "After"
+msgstr "के बाद"
+
+msgid "Before"
+msgstr "से पहले"
+
+msgid "Between"
+msgstr "के बीच"
+
 msgid "Select File"
 msgstr "फ़ाइल का चयन करें"
 
@@ -877,33 +818,15 @@ msgstr "फोल्डर का चयन करें"
 msgid "Save File as"
 msgstr "फ़ाइल को इस रूप में सहेजें"
 
-msgid "To WebSite"
-msgstr "वेबसाइट तक"
-
-msgid "To File"
-msgstr "फाइल_तक"
-
-msgid "To Folder"
-msgstr "फोल्डर तक"
-
-msgid "To Node"
-msgstr "नोड तक"
-
-msgid "Anchor Name (optional)"
-msgstr "एंकर का नाम (वैकल्पिक)"
-
 msgid "Find"
 msgstr "खोजें"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "चयनित नोड में कोई एंकर नहीं है।"
-
-msgid "Choose Existing Anchor"
-msgstr "मौजूदा नोड चुनें"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "पैटर्न '%s' नहीं मिला"
+
+msgid "Ticked: %s of %s"
+msgstr "चिह्नित: %s / %s"
 
 msgid "Command Palette"
 msgstr "कमांड पैलेट"
@@ -938,17 +861,14 @@ msgstr "रेखांकित"
 msgid "Strikethrough"
 msgstr "काटा हुआ"
 
-msgid "Use Selected Color"
-msgstr "चयनित रंग का प्रयोग करें"
-
 msgid "Use Selected Icon"
 msgstr "चयनित चिह्न का प्रयोग करें"
 
 msgid "Select Node Icon"
 msgstr "नोड चिह्न का चयन करें"
 
-msgid "Tags for Searching"
-msgstr "खोजने के लिए टैग"
+msgid "Default Icon"
+msgstr "डिफ़ॉल्ट आइकन"
 
 msgid "Choose Existing Tag"
 msgstr "मौजूदा टैग चुनें"
@@ -989,6 +909,9 @@ msgstr "कुल आकार"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "खोजने के लिए Enter दबाएँ"
 
 msgid "Images"
 msgstr "छवियाँ"
@@ -1415,6 +1338,9 @@ msgstr "_टेबल"
 msgid "File"
 msgstr "फ़ाइल"
 
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
 msgid "_New Instance..."
 msgstr "_नया उदाहरण..."
 
@@ -1475,12 +1401,6 @@ msgstr "निर्यात प्रेफरेंस"
 msgid "Tree In_fo"
 msgstr "ट्री _जानकारी"
 
-msgid "_Document Path to Clipboard"
-msgstr "_दस्तावेज़ पथ क्लिपबोर्ड पर"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "दस्तावेज़ पथ क्लिपबोर्ड पर कॉपी करें"
-
 msgid "_Quit"
 msgstr "_बाहर आये"
 
@@ -1538,23 +1458,17 @@ msgstr "_एंकर डालें..."
 msgid "Insert an Anchor"
 msgstr "एक एंकर डालें"
 
-msgid "New _Drawing Canvas"
-msgstr "चित्रकारी का नया कैनवास"
-
-msgid "Create a New Drawing Canvas"
-msgstr "चित्रकारी का नया कैनवास बनाएँ"
-
 msgid "Canvas _Editing Mode"
 msgstr "कैनवास संपादन मोड"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "कैनवास संपादन मोड चालू/बंद करें"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "T_OC और शीर्षक संकुचन बटन डालें..."
+msgid "Insert T_OC..."
+msgstr "T_OC डालें..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "सामग्री तालिका और शीर्षक संकुचन/विस्तार बटन डालें"
+msgid "Insert Table of Contents"
+msgstr "सामग्री तालिका डालें"
 
 msgid "Insert Timestam_p"
 msgstr "टाइमस्टैम्_प डालें"
@@ -1588,12 +1502,6 @@ msgstr "_चयन/शब्द का ऊपरी मामला"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "चयन का ऊपरी मामला/अंतर्निहित शब्द"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "_चयन/शब्द का टॉगल केस"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "चयन/अंतर्निहित शब्द के मामले को टॉगल करें"
 
 msgid "Cu_t"
 msgstr "काटें"
@@ -1805,12 +1713,6 @@ msgstr "कक्ष दाएँ संरेखित करें"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "वर्तमान कक्ष की सामग्री दाएँ संरेखित करें"
 
-msgid "_Edit Table Properties..."
-msgstr "_टेबल गुण संपादित करें..."
-
-msgid "Edit the Table Properties"
-msgstr "तालिका गुण संपादित करें"
-
 msgid "Export _to CSV File..."
 msgstr "CSV फ़ाइल में निर्यात करें..."
 
@@ -1820,17 +1722,17 @@ msgstr "CSV फ़ाइल के रूप में निर्यात त
 msgid "Format"
 msgstr "प्रारूप"
 
-msgid "Format Clo_ne"
-msgstr "प्रारूप _क्लोन"
+msgid "Copy Format"
+msgstr "फ़ॉर्मेट कॉपी करें"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "कर्सर पर टेक्स्ट फॉर्मेट टाइप को क्लोन करें"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "कर्सर पर मौजूद टेक्स्ट का फ़ॉर्मेट कॉपी करें"
 
-msgid "Repeat _Last Format"
-msgstr "_अंतिम फ़ॉर्मेटिंग दोहराएँ"
+msgid "Apply Format"
+msgstr "फ़ॉर्मेट लागू करें"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "नवीनतम टेक्स्ट फ़ॉर्मेट प्रकार दोहराएँ"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "कॉपी किया गया या पिछली बार इस्तेमाल किया गया फ़ॉर्मेट चयनित टेक्स्ट पर लागू करें"
 
 msgid "_Remove Formatting"
 msgstr "_स्वरूपण हटाएं"
@@ -1903,18 +1805,6 @@ msgstr "H_4 प्रॉपर्टी टॉगल करें"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "चयनित टेक्स्ट की h4 प्रॉपर्टी टॉगल करें"
-
-msgid "Toggle h_5 Property"
-msgstr "H_5 प्रॉपर्टी टॉगल करें"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "चयनित टेक्स्ट की h5 प्रॉपर्टी टॉगल करें"
-
-msgid "Toggle h_6 Property"
-msgstr "H_6 प्रॉपर्टी टॉगल करें"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "चयनित टेक्स्ट की h6 प्रॉपर्टी टॉगल करें"
 
 msgid "Toggle _Small Property"
 msgstr "टॉगल _छोटी प्रॉपर्टी"
@@ -1993,18 +1883,6 @@ msgstr "_अनइंडेंट पैराग्राफ"
 
 msgid "Unindent the Current Paragraph"
 msgstr "वर्तमान पैराग्राफ को अनइंडेंट करें"
-
-msgid "_Expand TOC Headers"
-msgstr "TOC शीर्षक _विस्तृत करें"
-
-msgid "Expand TOC Headers"
-msgstr "TOC शीर्षक विस्तृत करें"
-
-msgid "_Collapse TOC Headers"
-msgstr "TOC शीर्षक _संकुचित करें"
-
-msgid "Collapse TOC Headers"
-msgstr "TOC शीर्षक संकुचित करें"
 
 msgid "Tools"
 msgstr "उपकरण"
@@ -2087,8 +1965,8 @@ msgstr "नोड और सबनोड्स _पेस्ट करें"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "कॉपी किए गए नोड और सबनोड्स पेस्ट करें"
 
-msgid "C_hange Node Properties..."
-msgstr "नोड _गुण बदलें..."
+msgid "Node Pr_operties..."
+msgstr "नोड _गुण..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "चयनित नोड के प्रॉपर्टी संपादित करें"
@@ -2234,18 +2112,6 @@ msgstr "एकाधिक _नोड्स में खोजें..."
 msgid "Find in Multiple Nodes"
 msgstr "एकाधिक नोड्स में खोजें"
 
-msgid "Find _Again"
-msgstr "_फिर से खोजें"
-
-msgid "Iterate the Last Find Operation"
-msgstr "अंतिम खोज ऑपरेशन को पुनरावृत्त करें"
-
-msgid "Find _Back"
-msgstr "ढूंढ_निकालो"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "विपरीत दिशा में अंतिम खोज ऑपरेशन को पुनरावृत्त करें"
-
 msgid "_Replace in Node Content..."
 msgstr "_नोड कंटेंट में बदलें..."
 
@@ -2254,12 +2120,6 @@ msgstr "चयनित नोड कटॆंट में बदलें"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "एकाधिक _नोड्स में बदलें..."
-
-msgid "Replace A_gain"
-msgstr "फिर से _बदलें"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "अंतिम प्रतिस्थापन ऑपरेशन को पुनरावृत्त करें"
 
 msgid "Show All Matches _Dialog..."
 msgstr "सभी मिलान _संवाद दिखाएं..."
@@ -2294,12 +2154,6 @@ msgstr "दिखाएँ/छुपाएँ _मेनूबार"
 msgid "Toggle Show/Hide Menubar"
 msgstr "मेनूबार दिखाएँ/छुपाएँ टॉगल करें"
 
-msgid "Show/Hide Tool_bar"
-msgstr "टूलबार दिखाएँ/छुपाएँ"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "टूलबार दिखाएँ/छुपाएँ टॉगल करें"
-
 msgid "Show/Hide _Statusbar"
 msgstr "स्टेटसबार दिखाएँ/छुपाएँ"
 
@@ -2319,18 +2173,6 @@ msgstr "टॉगल _फोकस ट्री/टेक्स्ट"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "ट्री और टेक्स्ट के बीच फ़ोकस टॉगल करें"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_टूलबार चिह्नों का आकार बढ़ाएँ"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "टूलबार आइकन का आकार बढ़ाएँ"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_टूलबार चिह्नों का आकार घटाएं"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "टूलबार आइकन का आकार घटाएं"
 
 msgid "Zoom _In"
 msgstr "ज़ूम इन"
@@ -2527,12 +2369,6 @@ msgstr "_नाम बदलें"
 msgid "Rename Embedded File"
 msgstr "एंबेडेड फ़ाइल का नाम बदलें"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_LatexBox को PNG के रूप में सहेजें..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "चयनित LatexBox को PNG फ़ाइल के रूप में सहेजें"
-
 msgid "_Edit LatexBox..."
 msgstr "_LatexBox संपादित करें..."
 
@@ -2563,8 +2399,8 @@ msgstr "_Image को PNG के रूप में सहेजें..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "चयनित Image को PNG फ़ाइल के रूप में सहेजें"
 
-msgid "Image _Properties..."
-msgstr "छवि के गुण..."
+msgid "C_rop Image"
+msgstr "छवि काटें"
 
 msgid "C_ut Image"
 msgstr "कट  image"
@@ -2605,12 +2441,6 @@ msgstr "इस छवि का पाठ OCR से पढ़ें"
 msgid "Edit the Underlying Link"
 msgstr "अंतर्निहित लिंक संपादित करें"
 
-msgid "C_ut Link"
-msgstr "कट लिंक"
-
-msgid "Cut the Selected Link"
-msgstr "चयनित लिंक को काटें"
-
 msgid "_Copy Link"
 msgstr "_प्रतिरूप जोड़ना"
 
@@ -2619,12 +2449,6 @@ msgstr "चयनित लिंक को कॉपी करें"
 
 msgid "Dismiss the Selected Link"
 msgstr "चयनित लिंक को खारिज करें"
-
-msgid "_Delete Link"
-msgstr "लिंक हटाएं"
-
-msgid "Delete the Selected Link"
-msgstr "चयनित लिंक हटाएं"
 
 msgid "Tree Explorer"
 msgstr "ट्री एक्सप्लोरर"
@@ -2685,6 +2509,9 @@ msgstr "फ़ाइलों और फ़ोल्डरों के लि�
 
 msgid "Wrap Lines in New Nodes"
 msgstr "नए नोड में पंक्तियाँ लपेटें"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "ट्रिपल क्लिक पर पूरे पैराग्राफ का चयन करें"
 
 msgid "Text Editor"
 msgstr "पाठ संपादक"
@@ -3022,6 +2849,9 @@ msgstr "मेनू:"
 msgid "Link"
 msgstr "लिंक"
 
+msgid "Website"
+msgstr "वेबसाइट"
+
 msgid "Table Cell"
 msgstr "तालिका कक्ष"
 
@@ -3192,14 +3022,11 @@ msgstr "शीर्षक 6"
 msgid "Highlight"
 msgstr "हाइलाइट"
 
-msgid "Clone"
-msgstr "क्लोन"
-
-msgid "Again"
-msgstr "फिर से"
-
 msgid "Code"
 msgstr "कोड"
+
+msgid "Spelling"
+msgstr "वर्तनी"
 
 msgid "Bullets"
 msgstr "बुलेट"
@@ -3225,10 +3052,7 @@ msgstr "चित्र"
 msgid "Drawing"
 msgstr "रेखाचित्र"
 
-msgid "Draw"
-msgstr "बनाएँ"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "विषय सूची"
 
 msgid "Symbol"
@@ -3339,6 +3163,9 @@ msgstr "लपेटें"
 msgid "No Fill"
 msgstr "कोई भराव नहीं"
 
+msgid "Pixels"
+msgstr "पिक्सेल"
+
 msgid "Keep Shape"
 msgstr "आकार बनाए रखें"
 
@@ -3354,11 +3181,23 @@ msgstr "लंबवत पलटें"
 msgid "Crop"
 msgstr "काट-छाँट"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter से काटें, Esc से रद्द करें"
+
 msgid "Show Text"
 msgstr "पाठ दिखाएँ"
 
 msgid "Find a node"
 msgstr "नोड खोजें"
+
+msgid "Place in the Node"
+msgstr "नोड में स्थान"
+
+msgid "Start of the Node"
+msgstr "नोड की शुरुआत"
+
+msgid "Insert Link"
+msgstr "लिंक डालें"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "क्या आप निश्चित रूप से डिफ़ॉल्ट पर रीसेट करना चाहते हैं?"

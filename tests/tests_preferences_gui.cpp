@@ -153,7 +153,11 @@ TEST_F(PreferencesGuiTest, AsWideAsThePagesNeed)
 TEST_F(PreferencesGuiTest, FormatOfTheHeadings)
 {
     CtPrefDlg dialog{_pWin};
-    QWidget* pH1 = find<QTabWidget>(dialog, "scalable_tags")->widget(0);
+    auto pTabs = find<QTabWidget>(dialog, "scalable_tags");
+    QStringList names;
+    for (int i = 0; i < pTabs->count(); ++i) names << pTabs->tabText(i);
+    EXPECT_EQ("h1 h2 h3 h4 Small", names.join(' '));
+    QWidget* pH1 = pTabs->widget(0);
     pH1->findChild<QDoubleSpinBox*>()->setValue(3.0);
     EXPECT_DOUBLE_EQ(3.0, _pConfig->scalableH1.scale);
     const QString tag = QString::fromStdString(_pWin->get_text_tag_table()->name_exist_or_create(CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H1));
@@ -510,14 +514,6 @@ TEST_F(PreferencesGuiTest, ToolbarIconSize)
         pSizes->setCurrentIndex(i);
         EXPECT_EQ(CtToolStrip::ICON_SIZES[static_cast<size_t>(i)], _pWin->get_tool_strip().get_button("fmt_bold")->iconSize().width());
     }
-    // the commands of the View menu
-    CtActions* const pActions = _pWin->get_ct_actions();
-    pActions->toolbar_icons_size_increase(); // it is the biggest one already
-    EXPECT_EQ(32, _pConfig->toolStripIconSize);
-    for (const int size : {24, 20, 16, 16}) {
-        pActions->toolbar_icons_size_decrease();
-        EXPECT_EQ(size, _pConfig->toolStripIconSize);
-    }
     _pConfig->toolStripIconSize = 33; // of a file that somebody changed
     _pWin->menu_rebuild_tool_strip();
     EXPECT_EQ(32, _pWin->get_tool_strip().get_button("fmt_bold")->iconSize().width());
@@ -632,11 +628,11 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
 {
     // What the commands of the View menu change is not one of the preferences
     const auto f_shown = [this]() {
-        return std::tie(_pConfig->treeVisible, _pConfig->menubarVisible, _pConfig->toolStripVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
+        return std::tie(_pConfig->treeVisible, _pConfig->menubarVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
                         _pConfig->treeLinesVisible, _pConfig->winIsMaximised, _pConfig->hpanedPos, _pConfig->hpanedRightPos,
                         _pConfig->winRect[0], _pConfig->winRect[1], _pConfig->winRect[2], _pConfig->winRect[3]);
     };
-    const std::tuple<bool, bool, bool, bool, bool, bool, bool, int, int, int, int, int, int> shown = f_shown();
+    const std::tuple<bool, bool, bool, bool, bool, bool, int, int, int, int, int, int> shown = f_shown();
     const auto on_scope_exit = scope_guard([&](void*) { f_shown() = shown; });
     const fs::path copy = _tmpDir.getHiddenDirPath("doc") / "copy.ctbx";
     ASSERT_TRUE(_pWin->file_save_as(copy));

@@ -56,6 +56,9 @@ msgstr "Vízszintes vonal beszúrása táblázatcellába nem támogatott."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nem sikerült lekérdezni a(z) \"%s\" csomópont tartalmát."
 
+msgid "No Headings Were Found."
+msgstr "Nem található címsor."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Tartalomjegyzék beszúrása formázott táblázat cellájába nem támogatott."
@@ -162,9 +165,6 @@ msgstr "Ebben a munkamenetben még nem történt szövegformázás."
 
 msgid "Link Name"
 msgstr "Hivatkozás neve"
-
-msgid "Insert/Edit Link"
-msgstr "Hivatkozás beszúrása/szerkesztése"
 
 msgid "Pick a Foreground Color"
 msgstr "Válassz betűszínt"
@@ -314,12 +314,6 @@ msgstr "Eltávolítja a jelszavas védelmet?"
 msgid "This document has no password protected areas."
 msgstr "Ebben a dokumentumban nincs jelszóval védett terület."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Az eszköztár ikonjai nem növelhetők tovább."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Az eszköztár ikonjai nem kicsinyíthetők tovább."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "MI-ügynökök törlése engedélyezve eddig: %s"
@@ -414,19 +408,11 @@ msgstr "Engedélyezés"
 msgid "Pick a Color"
 msgstr "Válassz színt"
 
-msgid "Image Properties"
-msgstr "Kép tulajdonságai"
-
 msgid "Rotate Left"
 msgstr "Forgatás balra"
 
 msgid "Rotate Right"
 msgstr "Forgatás jobbra"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"A kép körbevágásához jelöld ki a területet egérrel, majd kattints az OK-ra"
 
 msgid "Flip Horizontally"
 msgstr "Vízszintes tükrözés"
@@ -434,11 +420,11 @@ msgstr "Vízszintes tükrözés"
 msgid "Flip Vertically"
 msgstr "Függőleges tükrözés"
 
-msgid "Pixels"
-msgstr "Képpont"
-
 msgid "Percentage"
 msgstr "Százalék"
+
+msgid "Original Size"
+msgstr "Eredeti méret"
 
 msgid "Lock aspect ratio"
 msgstr "Méretarány megtartása"
@@ -451,6 +437,9 @@ msgstr "Magasság"
 
 msgid "Show OCR Text"
 msgstr "OCR-szöveg megjelenítése"
+
+msgid "Information"
+msgstr "Információ"
 
 msgid "OCR"
 msgstr "OCR"
@@ -466,12 +455,6 @@ msgstr "Nem található szöveg"
 
 msgid "Not scanned"
 msgstr "Nincs beolvasva"
-
-msgid "Rescan OCR"
-msgstr "OCR ismétlése"
-
-msgid "Latex Text"
-msgstr "Latex szöveg"
 
 msgid "Tutorial"
 msgstr "Útmutató"
@@ -515,11 +498,11 @@ msgstr "Háttér"
 msgid "Color"
 msgstr "Szín"
 
+msgid "Default Color"
+msgstr "Alapértelmezett szín"
+
 msgid "Opacity"
 msgstr "Átlátszatlanság"
-
-msgid "Appearance"
-msgstr "Megjelenés"
 
 msgid "Corner Radius"
 msgstr "Sarkok sugara"
@@ -530,29 +513,11 @@ msgstr "A rajzvászon keretének megjelenítése akkor is, ha nem aktív"
 msgid "Insert Table"
 msgstr "Táblázat beszúrása"
 
-msgid "Table Size"
-msgstr "Táblázat mérete"
-
 msgid "Rows"
 msgstr "Sorok"
 
 msgid "Columns"
 msgstr "Oszlopok"
-
-msgid "Column Properties"
-msgstr "Oszlop tulajdonságai"
-
-msgid "Min Width"
-msgstr "Legkisebb szélesség"
-
-msgid "Min Height"
-msgstr "Legkisebb magasság"
-
-msgid "Import from CSV File"
-msgstr "Importálás CSV fájlból"
-
-msgid "Edit Table Properties"
-msgstr "Táblázat tulajdonságainak szerkesztése"
 
 msgid "None"
 msgstr "Nincs"
@@ -578,6 +543,9 @@ msgstr "Oszlopszélesség"
 msgid "Row Height"
 msgstr "Sormagasság"
 
+msgid "From CSV File..."
+msgstr "CSV-fájlból..."
+
 msgid "Left"
 msgstr "Balra"
 
@@ -596,19 +564,7 @@ msgstr "Középen"
 msgid "Bottom"
 msgstr "Lent"
 
-msgid "Text Alignment"
-msgstr "Szöveg igazítása"
-
-msgid "Horizontal:"
-msgstr "Vízszintes:"
-
-msgid "Vertical:"
-msgstr "Függőleges:"
-
 msgid "Wrap text"
-msgstr "Szöveg tördelése"
-
-msgid "Text Reflow"
 msgstr "Szöveg tördelése"
 
 msgid "Border"
@@ -645,17 +601,11 @@ msgstr ""
 "A keresési kivételek töléséhez használd a következő menüpontot:\n"
 "Keresés -> Keresési kivételek ürítése"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Legalább egy csomópont nem módosult, mert csak olvasható."
-
 msgid "Node Name"
 msgstr "Csomópont neve"
 
 msgid "Line"
 msgstr "Sor"
-
-msgid "Line Content"
-msgstr "Sor tartalma"
 
 msgid "Text in Images"
 msgstr "Szöveg a képeken"
@@ -663,17 +613,11 @@ msgstr "Szöveg a képeken"
 msgid "Canvas"
 msgstr "Rajzvászon"
 
+msgid "Read only: it stays as it is"
+msgstr "Csak olvasható: változatlan marad"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Csere az összes (keresésből nem kizárt) csomópontban"
-
-msgid "Replace in Current Node"
-msgstr "Csere a csomópontban..."
-
-msgid "Search in Multiple Nodes"
-msgstr "Keresés az összes (keresésből nem kizárt) csomópontban"
-
-msgid "Search in Current Node"
-msgstr "Keresés a csomópontban..."
 
 msgid "Search for"
 msgstr "Keresendő"
@@ -702,44 +646,20 @@ msgstr "Ékezetek figyelmen kívül hagyása"
 msgid "Override Exclusions"
 msgstr "Kizárások felülírása"
 
-msgid "More Words, Exact Match"
-msgstr "Több szó, pontos egyezés"
+msgid "Several Words"
+msgstr "Több szó"
 
-msgid "More Words, Disregard Order"
-msgstr "Több szó, sorrend figyelmen kívül"
+msgid "Exact Phrase"
+msgstr "Pontos kifejezés"
 
-msgid "More Words, Match Any"
-msgstr "Több szó, bármely egyezés"
+msgid "All Words"
+msgstr "Minden szó"
+
+msgid "Any Word"
+msgstr "Bármelyik szó"
 
 msgid "Forward"
 msgstr "Előre"
-
-msgid "Backward"
-msgstr "Hátra"
-
-msgid "All, List Matches"
-msgstr "Összes, találatok kilistázása"
-
-msgid "First From Selection"
-msgstr "Első a kijelölésben"
-
-msgid "First in All Range"
-msgstr "Első minden tartományban"
-
-msgid "Time filter"
-msgstr "Szűrés idő szerint"
-
-msgid "Node Created After"
-msgstr "Létrehozva ezután"
-
-msgid "Node Created Before"
-msgstr "Létrehozva ezelőtt"
-
-msgid "Node Modified After"
-msgstr "Módosítva ezután"
-
-msgid "Node Modified Before"
-msgstr "Módosítva ezelőtt"
 
 msgid "Node Content"
 msgstr "Csomópont tartalma"
@@ -750,17 +670,14 @@ msgstr "Csomópont neve és kulcsszavai"
 msgid "Drawing Canvases"
 msgstr "Rajzvásznak"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Csak a kijelölt csomópont és alcsomópontjai"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Iterált párbeszédpanel megjelenítése"
-
 msgid "Replace in Link Targets"
 msgstr "Csere hivatkozások céljaiban"
 
-msgid "Replace options"
-msgstr "Csere beállításai"
+msgid "All Nodes"
+msgstr "Minden csomópont"
+
+msgid "With Subnodes"
+msgstr "Alcsomópontokkal"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -769,31 +686,39 @@ msgstr ""
 "A csere mező üres: az összes találat törlésre kerül.\n"
 "Folytatja?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Lecserélve: %s. Egy visszavonás mindent visszaállít."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Az oldalak a keresés óta megváltoztak, ezért semmi sem lett lecserélve.\n"
+"A lista új: ellenőrizze, és nyomja meg újra a gombot."
+
+msgid "Replace 1 Match"
+msgstr "1 találat cseréje"
+
+msgid "Replace %s Matches"
+msgstr "%s találat cseréje"
+
 msgid "Matches"
 msgstr "találat"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "A(z) \"%s\" kifejezés <b>nem található!</b>"
 
 msgid "Close"
 msgstr "Bezárás"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Elrejtés (Visszaállítás: \"%s\")"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Legutóbbi Keresés/Csere iterálása"
-
-msgid "Find Previous"
-msgstr "Előző keresése"
-
-msgid "Find Next"
-msgstr "Következő keresése"
+msgid "Look in"
+msgstr "Keresés itt"
 
 msgid "Replace"
 msgstr "Csere"
+
+msgid "Filters"
+msgstr "Szűrők"
+
+msgid "Select All"
+msgstr "Összes kijelölése"
 
 msgid "Undo"
 msgstr "Visszavonás"
@@ -860,6 +785,9 @@ msgstr "Felhasználói szín eltávolítása a palettáról"
 msgid "Remove"
 msgstr "Eltávolítás"
 
+msgid "Add a tag"
+msgstr "Kulcsszó hozzáadása"
+
 msgid "Select"
 msgstr "Kijelölés"
 
@@ -872,6 +800,18 @@ msgstr "Létrehozva"
 msgid "Modified"
 msgstr "Módosítva"
 
+msgid "Any Time"
+msgstr "Bármikor"
+
+msgid "After"
+msgstr "Után"
+
+msgid "Before"
+msgstr "Előtt"
+
+msgid "Between"
+msgstr "Között"
+
 msgid "Select File"
 msgstr "Fájl megnyitása"
 
@@ -881,33 +821,15 @@ msgstr "Mappa megnyitása"
 msgid "Save File as"
 msgstr "Mentés másként"
 
-msgid "To WebSite"
-msgstr "Weboldalra"
-
-msgid "To File"
-msgstr "Fájlra"
-
-msgid "To Folder"
-msgstr "Mappára"
-
-msgid "To Node"
-msgstr "Csomópontra"
-
-msgid "Anchor Name (optional)"
-msgstr "Horgony neve (nem kötelező)"
-
 msgid "Find"
 msgstr "Keresés"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "A kijelölt csomópont nem tartalmaz horgonyokat."
-
-msgid "Choose Existing Anchor"
-msgstr "Létező horgony választása"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "A(z) \"%s\" kifejezés nem található."
+
+msgid "Ticked: %s of %s"
+msgstr "Kijelölve: %s / %s"
 
 msgid "Command Palette"
 msgstr "Összes utasítás böngészhető nézetben"
@@ -942,17 +864,14 @@ msgstr "Aláhúzott"
 msgid "Strikethrough"
 msgstr "Áthúzott"
 
-msgid "Use Selected Color"
-msgstr "Kiválasztott szín"
-
 msgid "Use Selected Icon"
 msgstr "Kiválasztott ikon"
 
 msgid "Select Node Icon"
 msgstr "Ikon választása"
 
-msgid "Tags for Searching"
-msgstr "Keresési kulcsszavak"
+msgid "Default Icon"
+msgstr "Alapértelmezett ikon"
 
 msgid "Choose Existing Tag"
 msgstr "Létező kulcsszó választása"
@@ -993,6 +912,9 @@ msgstr "Teljes méret"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Nyomjon Entert a kereséshez"
 
 msgid "Images"
 msgstr "Képek"
@@ -1423,6 +1345,9 @@ msgstr "_Táblázat"
 msgid "File"
 msgstr "Fájl"
 
+msgid "Folder"
+msgstr "Mappa"
+
 msgid "_New Instance..."
 msgstr "_Új..."
 
@@ -1483,12 +1408,6 @@ msgstr "Beállítások exportálása"
 msgid "Tree In_fo"
 msgstr "Fa _tulajdonságai"
 
-msgid "_Document Path to Clipboard"
-msgstr "Dokumentum útvonal _másolása"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Dokumentum elérési útjának másolása vágólapra"
-
 msgid "_Quit"
 msgstr "_Kilépés"
 
@@ -1546,23 +1465,17 @@ msgstr "H_orgony beszúrása..."
 msgid "Insert an Anchor"
 msgstr "Horgony beszúrása"
 
-msgid "New _Drawing Canvas"
-msgstr "_Új rajzvászon"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Új rajzvászon létrehozása"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Rajzvásznak szerkesztési módja"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Rajzvásznak szerkesztési módjának be-/kikapcsolása"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "T_artalomjegyzék és fejléchorgonyok beszúrása..."
+msgid "Insert T_OC..."
+msgstr "T_artalomjegyzék beszúrása..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Tartalomjegyzék és összecsukható fejléchorgonyok beszúrása"
+msgid "Insert Table of Contents"
+msgstr "Tartalomjegyzék beszúrása"
 
 msgid "Insert Timestam_p"
 msgstr "_Időbélyeg beszúrása"
@@ -1596,12 +1509,6 @@ msgstr "_Nagybetűs"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Kijelölés nagybetűssé alakítása"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Kisbetű - nagybetű _cseréje"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Kijelölés kis- és nagybetűinek felcserélése"
 
 msgid "Cu_t"
 msgstr "_Kivágás"
@@ -1813,12 +1720,6 @@ msgstr "Cella _jobbra igazítása"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Az aktuális cella tartalmának jobbra igazítása"
 
-msgid "_Edit Table Properties..."
-msgstr "Táblázat _tulajdonságok módosítása..."
-
-msgid "Edit the Table Properties"
-msgstr "Táblázat tulajdonságainak módosítása"
-
 msgid "Export _to CSV File..."
 msgstr "_Exportálás CSV fájlba..."
 
@@ -1828,17 +1729,17 @@ msgstr "Táblázat exportálása CSV fájlba"
 msgid "Format"
 msgstr "Formázás"
 
-msgid "Format Clo_ne"
-msgstr "Formázás _klónozása"
+msgid "Copy Format"
+msgstr "Formátum másolása"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "A kurzornál lévő szövegformázás klónozása"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "A kurzornál lévő szöveg formátumának másolása"
 
-msgid "Repeat _Last Format"
-msgstr "_Utolsó formázás ismétlése"
+msgid "Apply Format"
+msgstr "Formátum alkalmazása"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "A legutóbbi szövegformázási típus ismétlése"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "A másolt vagy a legutóbb használt formátum alkalmazása a kijelölt szövegre"
 
 msgid "_Remove Formatting"
 msgstr "Formázás _törlése"
@@ -1911,18 +1812,6 @@ msgstr "Címsor _4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Kijelölés Címsor 4 stílusának változtatása"
-
-msgid "Toggle h_5 Property"
-msgstr "Címsor _5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Kijelölés Címsor 5 stílusának változtatása"
-
-msgid "Toggle h_6 Property"
-msgstr "Címsor _6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Kijelölés Címsor 6 stílusának változtatása"
 
 msgid "Toggle _Small Property"
 msgstr "_Apróbetűs"
@@ -2001,18 +1890,6 @@ msgstr "Behúzás _csökkentése"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Bekezdés behúzásának csökkentése (Tabulátor törlése)"
-
-msgid "_Expand TOC Headers"
-msgstr "Tartalomjegyzék _kibontása"
-
-msgid "Expand TOC Headers"
-msgstr "Tartalomjegyzék fejléceinek kibontása"
-
-msgid "_Collapse TOC Headers"
-msgstr "Tartalomjegyzék _összecsukása"
-
-msgid "Collapse TOC Headers"
-msgstr "Tartalomjegyzék fejléceinek összecsukása"
 
 msgid "Tools"
 msgstr "Eszközök"
@@ -2095,8 +1972,8 @@ msgstr "Csomópont és alcsomópontok _beillesztése"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "A kijelölt csomópont beillesztése alcsomópontjaival együtt"
 
-msgid "C_hange Node Properties..."
-msgstr "Csomópont _tulajdonságok módosítása..."
+msgid "Node Pr_operties..."
+msgstr "Csomópon_t tulajdonságai..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "A kijelölt csomópont tulajdonságainak módosítása"
@@ -2243,18 +2120,6 @@ msgstr "Keresés az összes (keresésből nem kizárt) csomópontban..."
 msgid "Find in Multiple Nodes"
 msgstr "Keresés az összes (keresésből nem kizárt) csomópontban"
 
-msgid "Find _Again"
-msgstr "Keresés _újra"
-
-msgid "Iterate the Last Find Operation"
-msgstr "A legutóbbi keresés iterálása"
-
-msgid "Find _Back"
-msgstr "Keresés _vissza"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "A legutóbbi keresés iterálása ellenkező irányban"
-
 msgid "_Replace in Node Content..."
 msgstr "Csere _csomópontban..."
 
@@ -2263,12 +2128,6 @@ msgstr "Csere a kijelölt csomópont tartalmában"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Csere az összes (keresésből nem kizárt) csomópontban..."
-
-msgid "Replace A_gain"
-msgstr "Csere _újra"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "A legutóbbi csere iterálása"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Találatlista _megjelenítése..."
@@ -2303,12 +2162,6 @@ msgstr "_Menüsáv mutatása/elrejtése"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Menüsáv mutatása/elrejtése"
 
-msgid "Show/Hide Tool_bar"
-msgstr "_Eszköztár mutatása/elrejtése"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Eszköztár mutatása/elrejtése"
-
 msgid "Show/Hide _Statusbar"
 msgstr "_Állapotsáv mutatása/elrejtése"
 
@@ -2326,18 +2179,6 @@ msgstr "F_ókusz váltása Fa/Szövegszerkesztő"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Fókusz váltása Fa/Szövegszerkesztő"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Eszköztár ikonok _nagyítása"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Eszköztár ikonok méretének növelése"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Eszköztár ikonok _kicsinyítése"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Eszköztár ikonok méretének csökkentése"
 
 msgid "Zoom _In"
 msgstr "N_agyítás"
@@ -2534,12 +2375,6 @@ msgstr "_Átnevezés"
 msgid "Rename Embedded File"
 msgstr "Beágyazott fájl átnevezése"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "LatexBox _mentése PNG-ként..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Kijelölt LatexBox mentése PNG fájlba"
-
 msgid "_Edit LatexBox..."
 msgstr "LatexBox szerkesztése..."
 
@@ -2570,8 +2405,8 @@ msgstr "Kép _mentése PNG-ként..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Kijelölt kép mentése PNG fájlba"
 
-msgid "Image _Properties..."
-msgstr "_Kép tulajdonságai..."
+msgid "C_rop Image"
+msgstr "Kép _vágása"
 
 msgid "C_ut Image"
 msgstr "Kép _kivágása"
@@ -2612,12 +2447,6 @@ msgstr "A kép szövegének beolvasása OCR-rel"
 msgid "Edit the Underlying Link"
 msgstr "Kijelölt hivatkozás szerkesztése"
 
-msgid "C_ut Link"
-msgstr "Hivatkozás _kivágása"
-
-msgid "Cut the Selected Link"
-msgstr "Kijelölt hivatkozás kivágása"
-
 msgid "_Copy Link"
 msgstr "Hivatkozás _másolása"
 
@@ -2626,12 +2455,6 @@ msgstr "Kijelölt hivatkozás másolása"
 
 msgid "Dismiss the Selected Link"
 msgstr "Hivatkozás eltávolítása a kijelölt szövegről"
-
-msgid "_Delete Link"
-msgstr "Hivatkozás _törlése"
-
-msgid "Delete the Selected Link"
-msgstr "Kijelölt hivatkozás törlése"
 
 msgid "Tree Explorer"
 msgstr "Fa nézet"
@@ -2692,6 +2515,9 @@ msgstr "Relatív fájl- és mappaútvonalak használata"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Sorok tördelése az új csomópontokban"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Tripla kattintásnál az egész bekezdés kijelölése"
 
 msgid "Text Editor"
 msgstr "Szövegszerkesztő"
@@ -3029,6 +2855,9 @@ msgstr "Menü:"
 msgid "Link"
 msgstr "Hivatkozás"
 
+msgid "Website"
+msgstr "Weboldal"
+
 msgid "Table Cell"
 msgstr "Táblázatcella"
 
@@ -3207,14 +3036,11 @@ msgstr "Címsor 6"
 msgid "Highlight"
 msgstr "Kiemelés"
 
-msgid "Clone"
-msgstr "Klónozás"
-
-msgid "Again"
-msgstr "Ismét"
-
 msgid "Code"
 msgstr "Kód"
+
+msgid "Spelling"
+msgstr "Helyesírás"
 
 msgid "Bullets"
 msgstr "Felsorolás"
@@ -3240,10 +3066,7 @@ msgstr "Kép"
 msgid "Drawing"
 msgstr "Rajz"
 
-msgid "Draw"
-msgstr "Rajzolás"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Tartalom"
 
 msgid "Symbol"
@@ -3354,6 +3177,9 @@ msgstr "Tördelés"
 msgid "No Fill"
 msgstr "Nincs kitöltés"
 
+msgid "Pixels"
+msgstr "Képpont"
+
 msgid "Keep Shape"
 msgstr "Alak megtartása"
 
@@ -3369,11 +3195,23 @@ msgstr "Függ. tükrözés"
 msgid "Crop"
 msgstr "Vágás"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter: vágás, Esc: mégse"
+
 msgid "Show Text"
 msgstr "Szöveg mutatása"
 
 msgid "Find a node"
 msgstr "Csomópont keresése"
+
+msgid "Place in the Node"
+msgstr "Hely a csomópontban"
+
+msgid "Start of the Node"
+msgstr "A csomópont eleje"
+
+msgid "Insert Link"
+msgstr "Hivatkozás beszúrása"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Biztosan visszaállítod az alapértelmezett beállításokat?"

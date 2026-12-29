@@ -6497,10 +6497,7 @@ TEST_F(CommandGuiSimulationTests, rich_cell_image_resize_uses_original)
     ctlog::info("Test: image resize in rich cell uses original pixbuf, not degraded zoom_base");
     // Regression: the first time a shrunken image was enlarged in a rich cell, the result was
     // upscaled from the already-degraded zoom_base pixbuf instead of from the full-res original.
-    // Fix: image_handle_dialog now accepts rHighResPixbuf and uses it (instead of the zoom_base)
-    // for the output when no crop is applied.  When running headless (no_gui=true), the dialog
-    // early-returns orig->scale_simple(zoom_base.w, zoom_base.h) so automated tests can verify
-    // the full image_edit() code path without user interaction.
+    // The size on the page is changed, and the picture keeps all its pixels.
 
     auto pBridge = pWin->get_command_bridge();
     auto pActions = pWin->get_ct_actions();
@@ -6522,7 +6519,7 @@ TEST_F(CommandGuiSimulationTests, rich_cell_image_resize_uses_original)
     //                                           shrink-then-edit cycle with the broken path)
     auto origPixbuf = CtPixbuf::create(20, 20);
     origPixbuf->fill(0xFF0000FF);  // solid red
-    // ── Part 2: full image_edit() round-trip via image_edit() → undo → redo ─────────────
+    // ── Part 2: the size of the live image ─────────────
     // Insert a 1×1 rich table.
     std::vector<std::vector<CtCellContent>> richData(1, std::vector<CtCellContent>(1));
     insertRichTableAtEnd(pWin, pBridge, richData);
@@ -6547,24 +6544,17 @@ TEST_F(CommandGuiSimulationTests, rich_cell_image_resize_uses_original)
     GuiEventSimulator::process_pending_events();
 
     ASSERT_EQ(1u, cell->extractContent().embeddedWidgets.size())
-        << "Cell must have 1 image before image_edit";
+        << "Cell must have 1 image before the change";
 
-    // Invoke image_edit() as the user would from the context menu.
-    // In no_gui mode the dialog returns orig->scale_simple(zoom_base.w, zoom_base.h).
-    // The result (10×10 red) differs from the pre-edit descriptor only in the pixel data
-    // stored in the rawBlob (both use the same orig), so commitRichCellFormatChange detects
-    // equal descriptors and does not push a separate undo entry — this is expected: no net
-    // change in stored state when dimensions are preserved.  The regression check is the pixel
-    // colour of the live zoom_base (Part 1 above and the check immediately below).
     pBridge->endWidgetEdit();
     pBridge->beginTextEditSession(nodeId);
     pActions->curr_image_anchor = pImage;
-    pActions->image_edit();
+    pActions->image_set_size(QSize{16, 16});
     GuiEventSimulator::process_pending_events();
 
     // The live cell still contains exactly one image.
     ASSERT_EQ(1u, cell->extractContent().embeddedWidgets.size())
-        << "Cell must still have 1 image after image_edit";
+        << "Cell must still have 1 image after the change";
 
     // Retrieve the new image widget via the buffer's child anchor (the old entry in
     // _embeddedWidgets is stale — _image_edit_dialog erases the anchor but does not remove it
@@ -6572,7 +6562,7 @@ TEST_F(CommandGuiSimulationTests, rich_cell_image_resize_uses_original)
     {
         auto* pNew = dynamic_cast<CtImagePng*>(get_anchored_widget(cellBuf->get_iter_at_offset(imgOffset)));
         ASSERT_TRUE(pNew) << "widget must be CtImagePng";
-        EXPECT_EQ((QSize{10, 10}), pNew->get_display_size());
+        EXPECT_EQ((QSize{16, 16}), pNew->get_display_size());
 
         // orig must still be the 20×20 red pixbuf.
         auto orig = pNew->get_orig_pixbuf();

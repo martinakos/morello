@@ -13,15 +13,15 @@ A cell of a table works like a small page. It can hold formatted text, lists, im
 
 1. Choose **Insert > Insert Table** (`Shift+Alt+H`).
 2. Set the number of rows and columns.
-3. Press **OK**.
+3. Press **Insert**.
 
 ![The Insert Table window](images/insert-table.png)
 
-To fill the table from a CSV file, tick **Import from CSV File**.
+To fill the table from a CSV file, press **From CSV File**.
 
 If you select something before you insert the table, it goes into the first cell.
 
-**Min Width** and **Min Height** are the smallest size of the cells. A cell grows when its content needs more space.
+**Column Width** and **Row Height** are the smallest size of the cells. A cell grows when its content needs more space.
 
 ## Edit the cells
 
@@ -33,7 +33,7 @@ Lists work inside cells. In a list, `Tab` indents an item and `Shift+Tab` moves 
 
 ## Rows and columns
 
-Click a cell and use **Add Row**, **Add Column**, **Row** and **Column** in the **Table** tab to add, cut, copy, paste, delete or move them. The same actions are in the menu that opens when you right-click a cell, and in **Edit > Table**.
+Click a cell and use **Add Row**, **Add Column**, **Row** and **Column** in the **Table** tab to add, cut, copy, paste, delete or move them. The same actions are in the menu that opens when you right-click a cell.
 
 ![The menu that opens when you right-click a cell](images/table-menu.png)
 
@@ -55,27 +55,7 @@ Click a cell and use **Add Row**, **Add Column**, **Row** and **Column** in the 
 
 The tab shows the values of the cell with the cursor. A width always changes a whole column, and a height a whole row. `Enter` or `Esc` in a number field goes back to the cell.
 
-**Fill** sets the background colour of the cells. **Sort** sorts the rows. **Table** has the commands for the whole table.
-
-### Change several values at once
-
-1. Click a cell.
-2. Right-click and choose **Edit Table Properties**.
-3. In the section you need, set **Apply to** to **Cell**, **Row**, **Column** or **Table**.
-4. Choose the values and press **OK**.
-
-A section stays as it is while its **Apply to** is **None**, so you can change several sections at once.
-
-![The Edit Table Properties window](images/table-properties.png)
-
-| Section | What it changes | Applies to |
-|:--|:--|:--|
-| Column Width | The smallest width | Column, table |
-| Row Height | The smallest height | Row, table |
-| Text Alignment | Left, center or right; top, middle or bottom | Cell, row, column, table |
-| Text Reflow | Whether long lines wrap | Cell, row, column, table |
-| Border | Width and colour | Cell, row, column, table |
-| Background | Cell colour | Cell, row, column, table |
+**Fill** sets the background colour of the cells. **Sort** sorts the rows. **Table** has the commands for the whole table. The right end of the tab shows when the table was created and modified. In a narrow window this is in the **Information** button.
 
 ## Export
 

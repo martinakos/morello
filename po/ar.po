@@ -56,6 +56,9 @@ msgstr "لا يمكن إدراج خط أفقي داخل خلية جدول."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "فشل في استرداد محتوى الفرع '%s'"
 
+msgid "No Headings Were Found."
+msgstr "لم يتم العثور على عناوين."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "لا يمكن إدراج جدول محتويات داخل خلية جدول منسّق."
@@ -162,9 +165,6 @@ msgstr "لم يتم تنفيذ أي تنسيق نصي سابق أثناء هذه
 
 msgid "Link Name"
 msgstr "إسم الرابط"
-
-msgid "Insert/Edit Link"
-msgstr "تضمين/تعديل الرابط"
 
 msgid "Pick a Foreground Color"
 msgstr "إختر لون المقدمة"
@@ -313,12 +313,6 @@ msgstr "هل تريد إزالة الحماية بكلمة المرور؟"
 msgid "This document has no password protected areas."
 msgstr "لا توجد في هذا المستند مناطق محمية بكلمة مرور."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "يبلغ حجم رموز شريط الأدوات القيمة القصوى بالفعل."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "حجم أيقونات شريط الأدوات في الحد الأذني بالفعل."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "يُسمح لوكلاء الذكاء الاصطناعي بالحذف حتى %s"
@@ -413,18 +407,11 @@ msgstr "سماح"
 msgid "Pick a Color"
 msgstr "إختر لون"
 
-msgid "Image Properties"
-msgstr "خصائص الصورة"
-
 msgid "Rotate Left"
 msgstr "تدوير لليسار"
 
 msgid "Rotate Right"
 msgstr "تدوير لليمين"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "لاقتصاص الصورة، حدد المنطقة بالماوس قبل النقر على موافق"
 
 msgid "Flip Horizontally"
 msgstr "قلب أفقيًا"
@@ -432,11 +419,11 @@ msgstr "قلب أفقيًا"
 msgid "Flip Vertically"
 msgstr "قلب رأسيًا"
 
-msgid "Pixels"
-msgstr "بكسل"
-
 msgid "Percentage"
 msgstr "نسبة مئوية"
+
+msgid "Original Size"
+msgstr "الحجم الأصلي"
 
 msgid "Lock aspect ratio"
 msgstr "الحفاظ على التناسب"
@@ -449,6 +436,9 @@ msgstr "طول"
 
 msgid "Show OCR Text"
 msgstr "إظهار نص OCR"
+
+msgid "Information"
+msgstr "معلومات"
 
 msgid "OCR"
 msgstr "OCR"
@@ -464,12 +454,6 @@ msgstr "لم يُعثر على نص"
 
 msgid "Not scanned"
 msgstr "لم يُمسح"
-
-msgid "Rescan OCR"
-msgstr "إعادة OCR"
-
-msgid "Latex Text"
-msgstr "نص \"latex\""
 
 msgid "Tutorial"
 msgstr "الدليل التعليمي"
@@ -513,11 +497,11 @@ msgstr "الخلفية"
 msgid "Color"
 msgstr "اللون"
 
+msgid "Default Color"
+msgstr "اللون الافتراضي"
+
 msgid "Opacity"
 msgstr "العتامة"
-
-msgid "Appearance"
-msgstr "المظهر"
 
 msgid "Corner Radius"
 msgstr "نصف قطر الزوايا"
@@ -528,29 +512,11 @@ msgstr "إظهار حد اللوحة عندما تكون غير نشطة"
 msgid "Insert Table"
 msgstr "إدراج  جذول"
 
-msgid "Table Size"
-msgstr "حجم الجدول"
-
 msgid "Rows"
 msgstr "صفوف"
 
 msgid "Columns"
 msgstr "الأعمدة"
-
-msgid "Column Properties"
-msgstr "خصائص العمود"
-
-msgid "Min Width"
-msgstr "أدنى عرض"
-
-msgid "Min Height"
-msgstr "أدنى ارتفاع"
-
-msgid "Import from CSV File"
-msgstr "الاستيراد من ملف CSV"
-
-msgid "Edit Table Properties"
-msgstr "تعديل خصائص الجدول"
 
 msgid "None"
 msgstr "بلا"
@@ -576,6 +542,9 @@ msgstr "عرض العمود"
 msgid "Row Height"
 msgstr "ارتفاع الصف"
 
+msgid "From CSV File..."
+msgstr "من ملف CSV..."
+
 msgid "Left"
 msgstr "يسار"
 
@@ -594,19 +563,7 @@ msgstr "وسط"
 msgid "Bottom"
 msgstr "أسفل"
 
-msgid "Text Alignment"
-msgstr "محاذاة النص"
-
-msgid "Horizontal:"
-msgstr "أفقي:"
-
-msgid "Vertical:"
-msgstr "رأسي:"
-
 msgid "Wrap text"
-msgstr "التفاف النص"
-
-msgid "Text Reflow"
 msgstr "التفاف النص"
 
 msgid "Border"
@@ -642,17 +599,11 @@ msgstr ""
 "لمسح جميع الاستثناءات، استخدم القائمة:\n"
 "بحث -> مسح جميع الاستثناءات من البحث"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "لم يتغير فرع واحد على الأقل لأنه للقراءة فقط."
-
 msgid "Node Name"
 msgstr "إسم الفرع"
 
 msgid "Line"
 msgstr "سطر"
-
-msgid "Line Content"
-msgstr "محتوى السطر"
 
 msgid "Text in Images"
 msgstr "النص في الصور"
@@ -660,17 +611,11 @@ msgstr "النص في الصور"
 msgid "Canvas"
 msgstr "لوحة"
 
+msgid "Read only: it stays as it is"
+msgstr "للقراءة فقط: تبقى كما هي"
+
 msgid "Replace in Multiple Nodes"
 msgstr "استبدال في _كل الفروع"
-
-msgid "Replace in Current Node"
-msgstr "إستبدال في المجلد الحالي"
-
-msgid "Search in Multiple Nodes"
-msgstr "البحث في كل الفروع"
-
-msgid "Search in Current Node"
-msgstr "بحث في المجلد الحالي"
 
 msgid "Search for"
 msgstr "البحث عن"
@@ -699,44 +644,20 @@ msgstr "غير حساس للتشكيل"
 msgid "Override Exclusions"
 msgstr "تجاوز الاستثناءات"
 
-msgid "More Words, Exact Match"
-msgstr "كلمات أكثر، تطابق دقيق"
+msgid "Several Words"
+msgstr "عدة كلمات"
 
-msgid "More Words, Disregard Order"
-msgstr "كلمات أكثر، بصرف النظر عن الترتيب"
+msgid "Exact Phrase"
+msgstr "العبارة بالضبط"
 
-msgid "More Words, Match Any"
-msgstr "كلمات أكثر، تطابق أي منها"
+msgid "All Words"
+msgstr "كل الكلمات"
+
+msgid "Any Word"
+msgstr "أي كلمة"
 
 msgid "Forward"
 msgstr "للأمام"
-
-msgid "Backward"
-msgstr "للخلف"
-
-msgid "All, List Matches"
-msgstr "كل، عرض التطابق"
-
-msgid "First From Selection"
-msgstr "الأول من الاختيار"
-
-msgid "First in All Range"
-msgstr "الأول من كل بعد"
-
-msgid "Time filter"
-msgstr "فلترة بالتوقيت"
-
-msgid "Node Created After"
-msgstr "تم إنشاء الفرع بعد"
-
-msgid "Node Created Before"
-msgstr "تم إنشاء الفرع قبل"
-
-msgid "Node Modified After"
-msgstr "تم تعديل الفرع بعد"
-
-msgid "Node Modified Before"
-msgstr "تم تعديل الفرع قبل"
 
 msgid "Node Content"
 msgstr "محتوى الفرع"
@@ -747,17 +668,14 @@ msgstr "اسم الفرع والكلمات المفتاحية"
 msgid "Drawing Canvases"
 msgstr "لوحات الرسم"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "الفرع المحدد وأغصانه فقط"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "إظهار مربع البحث/استبدال الحوار"
-
 msgid "Replace in Link Targets"
 msgstr "الاستبدال في وجهات الروابط"
 
-msgid "Replace options"
-msgstr "خيارات الاستبدال"
+msgid "All Nodes"
+msgstr "كل العقد"
+
+msgid "With Subnodes"
+msgstr "مع العقد الفرعية"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -766,31 +684,39 @@ msgstr ""
 "حقل الاستبدال فارغ: سيتم حذف جميع التكرارات الموجودة.\n"
 "هل تريد المتابعة؟"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "تم الاستبدال: %s. تراجع واحد يعيد كل شيء."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"تغيرت الصفحات منذ البحث، ولم يُستبدل أي شيء.\n"
+"القائمة جديدة: راجعها واضغط الزر مرة أخرى."
+
+msgid "Replace 1 Match"
+msgstr "استبدال تطابق واحد"
+
+msgid "Replace %s Matches"
+msgstr "استبدال التطابقات: %s"
+
 msgid "Matches"
 msgstr "مطابقة"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "لم يتم العثور على النمط '%s'"
 
 msgid "Close"
 msgstr "إغلاق"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "إخفاء (إسترجاع '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "كرر أخر بحث/استبدال"
-
-msgid "Find Previous"
-msgstr "البحث عن السابق"
-
-msgid "Find Next"
-msgstr "بحث عن التالي"
+msgid "Look in"
+msgstr "البحث في"
 
 msgid "Replace"
 msgstr "إستبدال"
+
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+msgid "Select All"
+msgstr "تحديد الكل"
 
 msgid "Undo"
 msgstr "عودة"
@@ -857,6 +783,9 @@ msgstr "إزالة لون المستخدم من لوحة الألوان"
 msgid "Remove"
 msgstr "إزالة"
 
+msgid "Add a tag"
+msgstr "إضافة وسم"
+
 msgid "Select"
 msgstr "اختيار"
 
@@ -869,6 +798,18 @@ msgstr "أُنشئ"
 msgid "Modified"
 msgstr "عُدّل"
 
+msgid "Any Time"
+msgstr "أي وقت"
+
+msgid "After"
+msgstr "بعد"
+
+msgid "Before"
+msgstr "قبل"
+
+msgid "Between"
+msgstr "بين"
+
 msgid "Select File"
 msgstr "اختر ملف"
 
@@ -878,33 +819,15 @@ msgstr "حدد مجلد"
 msgid "Save File as"
 msgstr "حفظ الملف ك"
 
-msgid "To WebSite"
-msgstr "توجيه إلى موقع"
-
-msgid "To File"
-msgstr "توجيه إلى ملف"
-
-msgid "To Folder"
-msgstr "توجيه إلى مجلد"
-
-msgid "To Node"
-msgstr "توجيه إلى فرع"
-
-msgid "Anchor Name (optional)"
-msgstr "اسم المرساة (اختياري)"
-
 msgid "Find"
 msgstr "بحث"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "لا توجد نقاط ارتساء في الفرع المحدد."
-
-msgid "Choose Existing Anchor"
-msgstr "اختر المرساة الحالية"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "لم يتم إيجاد '%s' النمط"
+
+msgid "Ticked: %s of %s"
+msgstr "المحدد: %s من %s"
 
 msgid "Command Palette"
 msgstr "لوحة القيادة"
@@ -939,17 +862,14 @@ msgstr "تسطير"
 msgid "Strikethrough"
 msgstr "يتوسطه خط"
 
-msgid "Use Selected Color"
-msgstr "إستخدام اللون المحدد"
-
 msgid "Use Selected Icon"
 msgstr "إستخدام الأيقونة المحددة"
 
 msgid "Select Node Icon"
 msgstr "إختر أيقونة الفرع"
 
-msgid "Tags for Searching"
-msgstr "كلمات دلالية للبحث"
+msgid "Default Icon"
+msgstr "الأيقونة الافتراضية"
 
 msgid "Choose Existing Tag"
 msgstr "كلمة دلالية موجودة من قبل"
@@ -990,6 +910,9 @@ msgstr "الحجم الكلي"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "اضغط Enter للبحث"
 
 msgid "Images"
 msgstr "الصور"
@@ -1416,6 +1339,9 @@ msgstr "_الجدول"
 msgid "File"
 msgstr "ملف"
 
+msgid "Folder"
+msgstr "مجلد"
+
 msgid "_New Instance..."
 msgstr "_نافدة جديدة..."
 
@@ -1476,12 +1402,6 @@ msgstr "إعدادات التصدير"
 msgid "Tree In_fo"
 msgstr "م_علومات الشجرة"
 
-msgid "_Document Path to Clipboard"
-msgstr "_مسار المستند إلى الحافظة"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "نسخ مسار المستند إلى الحافظة"
-
 msgid "_Quit"
 msgstr "_إغلاق"
 
@@ -1539,23 +1459,17 @@ msgstr "إدراج _مرساة..."
 msgid "Insert an Anchor"
 msgstr "إدراج مرساة"
 
-msgid "New _Drawing Canvas"
-msgstr "لوحة رسم جديدة"
-
-msgid "Create a New Drawing Canvas"
-msgstr "إنشاء لوحة رسم جديدة"
-
 msgid "Canvas _Editing Mode"
 msgstr "وضع تحرير اللوحات"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "تشغيل/إيقاف وضع تحرير اللوحات"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "إدراج جدول _محتوى وأزرار طي العناوين..."
+msgid "Insert T_OC..."
+msgstr "إدراج جدول المحتويات..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "إدراج جدول المحتويات وأزرار طي/توسيع العناوين"
+msgid "Insert Table of Contents"
+msgstr "إدراج جدول المحتويات"
 
 msgid "Insert Timestam_p"
 msgstr "إدراج تاريخ وتوقيت الل_حظة"
@@ -1589,12 +1503,6 @@ msgstr "العلوي حالة التحديد/ الكلمة"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "العلوي حالة التحديد/ الكلمة الأساسية"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "تبديل حالة التحديد/الكلمة"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "تبديل حالة التحديد/الكلمة الأساسية"
 
 msgid "Cu_t"
 msgstr "قص"
@@ -1806,12 +1714,6 @@ msgstr "محاذاة الخلية إلى اليمين"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "محاذاة محتوى الخلية الحالية إلى اليمين"
 
-msgid "_Edit Table Properties..."
-msgstr "_تعديل خصائص الجدول..."
-
-msgid "Edit the Table Properties"
-msgstr "تعديل خصائص الجدول"
-
 msgid "Export _to CSV File..."
 msgstr "التصدير إلى ملف CSV..."
 
@@ -1821,17 +1723,17 @@ msgstr "تصدير الجدول بصيغة CSV"
 msgid "Format"
 msgstr "صيغة"
 
-msgid "Format Clo_ne"
-msgstr "نسخ ال_تنسيق"
+msgid "Copy Format"
+msgstr "نسخ التنسيق"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "نسخ نوع تنسيق النص المحدد في المؤشر"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "نسخ تنسيق النص عند المؤشر"
 
-msgid "Repeat _Last Format"
-msgstr "تكرار _آخر تنسيق"
+msgid "Apply Format"
+msgstr "تطبيق التنسيق"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "تكرار أحدث نوع لتنسيق النص"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "تطبيق التنسيق المنسوخ، أو آخر تنسيق مستخدم، على النص المحدد"
 
 msgid "_Remove Formatting"
 msgstr "_إزالة التنسيق"
@@ -1904,18 +1806,6 @@ msgstr "تبديل إلى العنوان ر_4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "تبديل النص المحدد إلى عنوان رقم 4"
-
-msgid "Toggle h_5 Property"
-msgstr "تبديل إلى العنوان ر_5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "تبديل النص المحدد إلى عنوان رقم 5"
-
-msgid "Toggle h_6 Property"
-msgstr "تبديل إلى العنوان ر_6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "تبديل النص المحدد إلى عنوان رقم 6"
 
 msgid "Toggle _Small Property"
 msgstr "تبديل الوضع إلى _الصغير"
@@ -1995,18 +1885,6 @@ msgstr "_إلغاء بادئة الفقرة"
 msgid "Unindent the Current Paragraph"
 msgstr "إلغاء بادئة الفقرة الحالية"
 
-msgid "_Expand TOC Headers"
-msgstr "_توسيع عناوين جدول المحتوى"
-
-msgid "Expand TOC Headers"
-msgstr "توسيع عناوين جدول المحتوى"
-
-msgid "_Collapse TOC Headers"
-msgstr "_طي عناوين جدول المحتوى"
-
-msgid "Collapse TOC Headers"
-msgstr "طي عناوين جدول المحتوى"
-
 msgid "Tools"
 msgstr "الأدوات"
 
@@ -2038,7 +1916,7 @@ msgid "Re-run OCR on All Images"
 msgstr "قراءة كل الصور من جديد بواسطة OCR"
 
 msgid "Tree"
-msgstr "الشجرة الأم"
+msgstr "الشجرة"
 
 msgid "Go _Back"
 msgstr "الذهاب _للوراء"
@@ -2088,8 +1966,8 @@ msgstr "لصق الفرع واغصانه"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "لصق العقدة المنسوخة والعقد الفرعية"
 
-msgid "C_hange Node Properties..."
-msgstr "تغيير _خصائص الفرع..."
+msgid "Node Pr_operties..."
+msgstr "_خصائص الفرع..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "تغيير خصائص الفرع المحدد"
@@ -2235,18 +2113,6 @@ msgstr "ابحث _في كل محتوى الفرع..."
 msgid "Find in Multiple Nodes"
 msgstr "ابحث في كل محتوى الفرع"
 
-msgid "Find _Again"
-msgstr "بحث _مرة أخرى"
-
-msgid "Iterate the Last Find Operation"
-msgstr "كرر عملية البحث الأخير"
-
-msgid "Find _Back"
-msgstr "ابحث __للخلف"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "كرر آخر عملية بحث في الاتجاه المعاكس"
-
 msgid "_Replace in Node Content..."
 msgstr "_ الاستبدال في محتوى الفرع..."
 
@@ -2255,12 +2121,6 @@ msgstr "الاستبدال في محتوى الفرع المحدد"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "استبدال في _كل الفروع..."
-
-msgid "Replace A_gain"
-msgstr "استبدال م_رة أخرى"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "كرر عملية الاستبدال الأخيرة"
 
 msgid "Show All Matches _Dialog..."
 msgstr "عرض كل _الحوار المتطابق..."
@@ -2295,12 +2155,6 @@ msgstr "إظهار/إخفاء _شريط الأدوات"
 msgid "Toggle Show/Hide Menubar"
 msgstr "إظهار/إخفاء _شريط الأدوات"
 
-msgid "Show/Hide Tool_bar"
-msgstr "إظهار/إخفاء شريط الأدوات"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "تبديل إظهار/إخفاء شريط الأدوات"
-
 msgid "Show/Hide _Statusbar"
 msgstr "إظهار/إخفاء شريط الحالة"
 
@@ -2318,18 +2172,6 @@ msgstr "تبديل _التركيز على شجرة/نص"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "تبديل التركيز بين الشجرة والنص"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_زيادة حجم أيقونات شريط الأدوات"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "زيادة حجم أيقونات شريط الأدوات"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_تصغير حجم رموز شريط الأدوات"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "تصغير حجم رموز شريط الأدوات"
 
 msgid "Zoom _In"
 msgstr "تكبير"
@@ -2526,12 +2368,6 @@ msgstr "_إعادة التسمية"
 msgid "Rename Embedded File"
 msgstr "إعادة تسمية الملف المضمن"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_حفظ بصيغة PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "حفظ الصورة المحددة بصيغة PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "تعديل خانة النص البرمجي..."
 
@@ -2562,8 +2398,8 @@ msgstr "_حفظ بصيغة PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "حفظ الصورة المحددة بصيغة PNG"
 
-msgid "Image _Properties..."
-msgstr "خصائص الصورة..."
+msgid "C_rop Image"
+msgstr "ا_قتصاص الصورة"
 
 msgid "C_ut Image"
 msgstr "ق_ص الصورة"
@@ -2604,12 +2440,6 @@ msgstr "قراءة نص هذه الصورة بواسطة OCR"
 msgid "Edit the Underlying Link"
 msgstr "تعديل الرابط الأساسي"
 
-msgid "C_ut Link"
-msgstr "ق_ص الرابط"
-
-msgid "Cut the Selected Link"
-msgstr "قص الرابط المحدد"
-
 msgid "_Copy Link"
 msgstr "_نسخ الرابط"
 
@@ -2618,12 +2448,6 @@ msgstr "انسخ الرابط المحدد"
 
 msgid "Dismiss the Selected Link"
 msgstr "تجاهل الارتباط المحدد"
-
-msgid "_Delete Link"
-msgstr "_حذف الإرتباط"
-
-msgid "Delete the Selected Link"
-msgstr "حذف الإرتباط المحدد"
 
 msgid "Tree Explorer"
 msgstr "تصفح الشجرة"
@@ -2684,6 +2508,9 @@ msgstr "استخدم المسارات النسبية للملفات والمجل
 
 msgid "Wrap Lines in New Nodes"
 msgstr "التفاف الأسطر في الفروع الجديدة"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "عند النقر 3 مرات, حدد الفقرة ب أكملها"
 
 msgid "Text Editor"
 msgstr "محرر النصوص"
@@ -3021,6 +2848,9 @@ msgstr "القائمة:"
 msgid "Link"
 msgstr "رابط"
 
+msgid "Website"
+msgstr "موقع ويب"
+
 msgid "Table Cell"
 msgstr "خلية جدول"
 
@@ -3192,14 +3022,11 @@ msgstr "عنوان 6"
 msgid "Highlight"
 msgstr "تمييز"
 
-msgid "Clone"
-msgstr "نسخ التنسيق"
-
-msgid "Again"
-msgstr "مرة أخرى"
-
 msgid "Code"
 msgstr "كود"
+
+msgid "Spelling"
+msgstr "الإملاء"
 
 msgid "Bullets"
 msgstr "تعداد نقطي"
@@ -3225,10 +3052,7 @@ msgstr "صورة"
 msgid "Drawing"
 msgstr "رسم"
 
-msgid "Draw"
-msgstr "ارسم"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "المحتويات"
 
 msgid "Symbol"
@@ -3339,6 +3163,9 @@ msgstr "التفاف"
 msgid "No Fill"
 msgstr "بدون تعبئة"
 
+msgid "Pixels"
+msgstr "بكسل"
+
 msgid "Keep Shape"
 msgstr "الحفاظ على الشكل"
 
@@ -3354,11 +3181,23 @@ msgstr "قلب عمودي"
 msgid "Crop"
 msgstr "اقتصاص"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter للاقتصاص، Esc للإلغاء"
+
 msgid "Show Text"
 msgstr "إظهار النص"
 
 msgid "Find a node"
 msgstr "البحث عن فرع"
+
+msgid "Place in the Node"
+msgstr "الموضع في العقدة"
+
+msgid "Start of the Node"
+msgstr "بداية العقدة"
+
+msgid "Insert Link"
+msgstr "إدراج رابط"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "هل أنت متأكد من رغبتك في العودة إلى الوضع الإفتراضي؟"

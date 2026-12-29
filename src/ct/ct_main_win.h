@@ -149,7 +149,6 @@ public:
     void preferences_changed();
     void menu_rebuild_menubar();
     void menu_rebuild_tool_strip();
-    void show_hide_tool_strip(bool visible);
     void show_hide_menubar(bool visible);
     void show_hide_statusbar(bool visible);
     void show_hide_tree_lines();

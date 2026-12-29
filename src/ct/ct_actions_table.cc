@@ -229,13 +229,6 @@ void CtActions::table_cell_align_left()   { _table_cell_align("left"); }
 void CtActions::table_cell_align_center() { _table_cell_align("center"); }
 void CtActions::table_cell_align_right()  { _table_cell_align("right"); }
 
-void CtActions::table_edit_properties()
-{
-    _table_change("Edit table properties", [this](CtWidgetDesc& table, size_t& row, size_t& col) {
-        return CtDialogs::table_properties_dialog(*_pCtMainWin, table, row, col);
-    });
-}
-
 void CtActions::table_set_props(const CtTableOps::PropsChange& change, const std::string& description, const bool keep_focus)
 {
     _table_change(description, [&change](CtWidgetDesc& table, size_t& row, size_t& col) { return CtTableOps::change_props(table, row, col, change); }, keep_focus);

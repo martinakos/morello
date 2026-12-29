@@ -55,6 +55,7 @@ constexpr int BUTTON_MARGIN_ICON{5};  // when it has no name
 constexpr int BUTTON_MARGIN_TOP{6};
 constexpr int LABEL_GAP{2};           // between the icon and the name
 constexpr int ARROW_WIDTH{12};        // of a button with a menu
+constexpr int ARROW_AREA_MIN_WIDTH{18};
 constexpr int LABEL_MAX_WIDTH{120};
 constexpr int GROUP_MARGIN{3};
 constexpr int PAGE_MARGIN{6};
@@ -91,6 +92,35 @@ QWidget* new_group_line(const int height)
 }
 
 // The button that opens the File menu, in the colour of the accent
+// The icon of the program, with the Help menu
+class LogoButton : public QToolButton
+{
+public:
+    explicit LogoButton(const QPixmap& logo) : _logo{logo} {
+        setObjectName("strip_logo");
+        setToolTip(CtMenu::mnemonic_remove(_("_Help")));
+        setPopupMode(QToolButton::InstantPopup);
+        setFocusPolicy(Qt::NoFocus);
+        setFixedSize(TOP_BUTTON_HEIGHT, TOP_BUTTON_HEIGHT);
+        setMenu(new QMenu{this});
+    }
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter{this};
+        if (isEnabled() and (underMouse() or isDown() or menu()->isVisible())) {
+            const CtStyleColours& colours = CtStyleColours::get(palette());
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(isDown() or menu()->isVisible() ? colours.line : colours.hover);
+            painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 6., 6.);
+        }
+        const QSizeF size = _logo.deviceIndependentSize();
+        painter.drawPixmap(QPointF{(width() - size.width()) / 2., (height() - size.height()) / 2.}, _logo);
+    }
+private:
+    const QPixmap _logo;
+};
+
 class FileButton : public QToolButton
 {
 public:
@@ -203,6 +233,38 @@ void CtStripButton::initStyleOption(QStyleOptionToolButton* pOption) const
     pOption->state.setFlag(QStyle::State_On, _isOn);
 }
 
+// When there is no name, and when it is a button of its own
+bool CtStripButton::_is_arrow_beside_icon() const
+{
+    return menu() and (not _isLabelVisible or QToolButton::MenuButtonPopup == popupMode());
+}
+
+QRect CtStripButton::_icon_rect() const
+{
+    const int arrow = _is_arrow_beside_icon() ? ARROW_WIDTH : 0;
+    const int iconX = (width() - iconSize().width() - arrow) / 2 + (Qt::RightToLeft == layoutDirection() ? arrow : 0);
+    const int contents = iconSize().height() + (_isLabelVisible ? LABEL_GAP + QFontMetrics{label_font()}.height() : 0);
+    return QRect{QPoint{iconX, (height() - contents) / 2}, iconSize()};
+}
+
+QRect CtStripButton::arrow_area() const
+{
+    if (not menu() or QToolButton::MenuButtonPopup != popupMode()) return {};
+    // from the icon to the border. A click on the name is one on the button
+    const QRect iconRect = _icon_rect();
+    const int areaHeight = _isLabelVisible ? iconRect.bottom() + 1 + LABEL_GAP : height();
+    if (Qt::RightToLeft == layoutDirection()) return QRect{0, 0, std::max(ARROW_AREA_MIN_WIDTH, iconRect.left()), areaHeight};
+    const int left = std::min(iconRect.right() + 1, width() - ARROW_AREA_MIN_WIDTH);
+    return QRect{left, 0, width() - left, areaHeight};
+}
+
+void CtStripButton::mousePressEvent(QMouseEvent* pEvent)
+{
+    if (Qt::LeftButton != pEvent->button() or not menu() or QToolButton::MenuButtonPopup != popupMode()) QToolButton::mousePressEvent(pEvent);
+    else if (arrow_area().contains(pEvent->position().toPoint())) showMenu();
+    else QAbstractButton::mousePressEvent(pEvent); // QToolButton has the arrow at the border, wherever it is drawn
+}
+
 void CtStripButton::paintEvent(QPaintEvent*)
 {
     const CtStyleColours& colours = CtStyleColours::get(palette());
@@ -219,13 +281,9 @@ void CtStripButton::paintEvent(QPaintEvent*)
     const QColor textColour = isEnabled() and _isOn ? colours.accent : colour;
     const bool isRtl = Qt::RightToLeft == layoutDirection();
     const int arrow = menu() ? ARROW_WIDTH : 0;
-    // the arrow is beside the icon when there is no name, and when it is a button of its own
-    const bool isArrowBesideIcon = arrow > 0 and (not _isLabelVisible or QToolButton::MenuButtonPopup == popupMode());
-    const int iconPlace = iconSize().width() + (isArrowBesideIcon ? arrow : 0);
-    const int iconX = (width() - iconPlace) / 2 + (isRtl and isArrowBesideIcon ? arrow : 0);
+    const bool isArrowBesideIcon = _is_arrow_beside_icon();
     const int textHeight = QFontMetrics{label_font()}.height();
-    const int contents = iconSize().height() + (_isLabelVisible ? LABEL_GAP + textHeight : 0);
-    const QRect iconRect{QPoint{iconX, (height() - contents) / 2}, iconSize()};
+    const QRect iconRect = _icon_rect();
     icon().paint(&painter, iconRect, Qt::AlignCenter, isEnabled() ? QIcon::Normal : QIcon::Disabled, _isOn ? QIcon::On : QIcon::Off);
     if (isArrowBesideIcon) {
         draw_small_arrow(painter, QPointF{isRtl ? iconRect.left() - arrow / 2. : iconRect.right() + 1 + arrow / 2. + 1., iconRect.center().y() + 1.}, textColour);
@@ -384,6 +442,13 @@ void CtStripPage::add_group(CtStripGroup* pGroup)
     _pLayout->insertWidget(_pLayout->count() - 1, pGroup);
 }
 
+void CtStripPage::add_information(CtStripGroup* pGroup)
+{
+    _pInformation = pGroup;
+    _groups.push_back(pGroup);
+    _pLayout->addWidget(pGroup);
+}
+
 int CtStripPage::_width_of(const std::vector<CtStripGroup::State>& states) const
 {
     int width = 2 * PAGE_MARGIN + static_cast<int>(_groups.size()) - 1;
@@ -403,6 +468,8 @@ void CtStripPage::_fit(const int width)
     std::iota(order.begin(), order.end(), 0u);
     std::stable_sort(order.begin(), order.end(), [this](const size_t a, const size_t b) { return _groups[a]->get_priority() > _groups[b]->get_priority(); });
     std::vector<State> states(_groups.size(), State::Labels);
+    // the names of the buttons are more important
+    if (_pInformation and _width_of(states) > width) states.back() = State::Closed;
     for (const State smaller : {State::Icons, State::Closed}) {
         for (const size_t i : order) {
             if (_width_of(states) <= width) break;
@@ -430,7 +497,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
 
 /*static*/ std::vector<CtToolStrip::Tab> CtToolStrip::get_tabs()
 {
-    return {{"home", _("Home")}, {"insert", _("Insert")}, {"nodes", _("Nodes")}, {"view", _("View")}};
+    return {{"home", _("Home")}, {"insert", _("Insert")}, {"nodes", _("Tree")}, {"view", _("View")}};
 }
 
 /*static*/ std::string* CtToolStrip::get_ui_list(CtConfig* pCtConfig, const std::string& tabId)
@@ -457,23 +524,23 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {STYLE_ITEM, _("Text")}, {"fmt_bold", _("Bold")}, {"fmt_italic", _("Italic")}, {"fmt_underline", _("Underline")},
         {"fmt_strikethrough", _("Strike")}, {"fmt_monospace", _("Mono")}, {"fmt_superscript", _("Super")}, {"fmt_subscript", _("Sub")},
         {"fmt_h1", _("Heading 1")}, {"fmt_h2", _("Heading 2")}, {"fmt_h3", _("Heading 3")}, {"fmt_h4", _("Heading 4")},
-        {"fmt_h5", _("Heading 5")}, {"fmt_h6", _("Heading 6")}, {"fmt_small", _("Small")},
-        {"fmt_color_fg", _("Color")}, {"fmt_color_bg", _("Highlight")}, {"fmt_clone", _("Clone")}, {"fmt_latest", _("Again")}, {"fmt_rm", _("Clear")},
-        {"fmt_highlight_code", _("Code")},
+        {"fmt_small", _("Small")},
+        {"fmt_color_fg", _("Color")}, {"fmt_color_bg", _("Highlight")}, {"fmt_clone", _("Copy Format")}, {"fmt_latest", _("Apply Format")}, {"fmt_rm", _("Clear")},
+        {"fmt_highlight_code", _("Code")}, {"spellcheck_toggle", _("Spelling")},
         {"handle_bull_list", _("Bullets")}, {"handle_num_list", _("Numbers")}, {"handle_todo_list", _("To-Do")}, {"fmt_indent", _("Indent")}, {"fmt_unindent", _("Outdent")},
         {"fmt_justify_left", _("Left")}, {"fmt_justify_center", _("Center")}, {"fmt_justify_right", _("Right")}, {"fmt_justify_fill", _("Justify")},
-        {"handle_image", _("Picture")}, {"handle_table", _("Table")}, {"handle_embfile", _("File")}, {"new_drawing_canvas", _("Drawing")}, {"toggle_drawing_mode", _("Draw")},
-        {"handle_link", _("Link")}, {"handle_anchor", _("Anchor")}, {"insert_toc", _("Contents")}, {"handle_latex", _("LaTeX")}, {"insert_special_char", _("Symbol")},
+        {"handle_image", _("Picture")}, {"handle_table", _("Table")}, {"handle_embfile", _("File")}, {"toggle_drawing_mode", _("Drawing")},
+        {"handle_link", _("Link")}, {"handle_anchor", _("Anchor")}, {"insert_toc", _("TOC")}, {"handle_latex", _("LaTeX")}, {"insert_special_char", _("Symbol")},
         {"insert_emoji", _("Emoji")}, {"insert_timestamp", _("Timestamp")}, {"insert_horiz_line", _("Line")},
         {"go_node_prev", _("Back")}, {"go_node_next", _("Forward")}, {"tree_add_node", _("Add Node")}, {"tree_add_subnode", _("Add Subnode")}, {"tree_dup_node", _("Duplicate")},
-        {"tree_node_prop", _("Properties")}, {"tree_node_protect", _("Protect")}, {"tree_browse_tags", _("Tags")}, {"tree_node_del", _("Delete")},
+        {"tree_node_prop", _("Properties")}, {"tree_node_toggle_ro", _("Read Only")}, {"tree_node_protect", _("Protect")}, {"tree_browse_tags", _("Tags")}, {"tree_node_del", _("Delete")},
         {"tree_node_up", _("Up")}, {"tree_node_down", _("Down")}, {"tree_sibl_sort_asc", _("Sort")},
         {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")}, {"toggle_show_menubar", _("Menu Bar")},
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
         {"zoom_in", _("Zoom In")}, {"zoom_out", _("Zoom Out")}, {"zoom_reset", CtString{"100%"}},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
         {"img_link_edit", _("Link")}, {"img_link_dismiss", _("Remove Link")}, {"img_ocr", _("Read Text")},
-        {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_edit", _("Properties")}, {"img_del", _("Delete")},
+        {"img_save", _("Save As")}, {"img_cut", _("Cut")}, {"img_copy", _("Copy")}, {"img_crop", _("Crop")}, {"img_del", _("Delete")},
         {"ct_open_file", _("Open")}, {"ct_save", _("Save")}, {"act_undo", _("Undo")}, {"act_redo", _("Redo")}, {"export_pdf", _("PDF")}, {"find_in_allnodes", _("Find")},
     };
     const auto it = labels.find(commandId);
@@ -563,6 +630,11 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
     if ("act_undo" == commandId) _new_menu_button(pButton, _fUndoMenu, true/*split*/);
     else if ("act_redo" == commandId) _new_menu_button(pButton, _fRedoMenu, true/*split*/);
     else if ("ct_open_file" == commandId) _new_menu_button(pButton, _fRecentDocsMenu, true/*split*/);
+    else if ("paste_rich" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) { _fill_command_menu(pMenu, "paste_plain"); }, true/*split*/);
+    else if ("tree_dup_node" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) { _fill_command_menu(pMenu, "tree_dup_node_subnodes", false/*ofThePage*/); }, true/*split*/);
+    else if ("tree_node_protect" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) {
+        _fill_command_menu(pMenu, "tree_node_change_password,tree_node_unprotect,separator,tree_lock_protected", false/*ofThePage*/);
+    }, true/*split*/);
     else if (isSort) _new_menu_button(pButton, [this](QMenu* pMenu) {
         _fill_command_menu(pMenu, "tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc", false/*ofThePage*/);
     }, false/*split*/);
@@ -585,15 +657,13 @@ CtStripButton* CtToolStrip::_new_menu_button(CtStripButton* pButton, const FillM
 
 void CtToolStrip::_build_top_row(QHBoxLayout* pRow)
 {
-    pRow->setContentsMargins(8, 0, 8, 0);
+    pRow->setContentsMargins(6, 0, 8, 0);
     pRow->setSpacing(2);
     const bool isDark = palette().color(QPalette::Window).lightness() < 128;
-    auto pLogo = new QLabel;
-    pLogo->setObjectName("strip_logo");
     // the dark cherry cannot be seen on a dark strip
-    pLogo->setPixmap(CtIcons::pixmap(isDark ? "morello-tile" : CtConst::APP_BIN_NAME, 26, devicePixelRatioF()));
-    pRow->addWidget(pLogo);
-    pRow->addSpacing(4);
+    _pLogo = new LogoButton{CtIcons::pixmap(isDark ? "morello-tile" : CtConst::APP_BIN_NAME, 26, devicePixelRatioF())};
+    pRow->addWidget(_pLogo);
+    pRow->addSpacing(2);
     _pFile = new FileButton;
     pRow->addWidget(_pFile);
     pRow->addSpacing(4);
@@ -680,7 +750,7 @@ QComboBox* CtToolStrip::_new_style_combo()
     pStyle->setToolTip(_("Style of the Text"));
     for (const auto& [name, scale] : std::vector<std::pair<CtString, const char*>>{
             {_("Normal"), ""}, {_("Heading 1"), CtConst::TAG_PROP_VAL_H1}, {_("Heading 2"), CtConst::TAG_PROP_VAL_H2}, {_("Heading 3"), CtConst::TAG_PROP_VAL_H3},
-            {_("Heading 4"), CtConst::TAG_PROP_VAL_H4}, {_("Heading 5"), CtConst::TAG_PROP_VAL_H5}, {_("Heading 6"), CtConst::TAG_PROP_VAL_H6}, {_("Small"), CtConst::TAG_PROP_VAL_SMALL}}) {
+            {_("Heading 4"), CtConst::TAG_PROP_VAL_H4}, {_("Small"), CtConst::TAG_PROP_VAL_SMALL}}) {
         pStyle->addItem(name, QString{scale});
     }
     pStyle->setSizeAdjustPolicy(QComboBox::AdjustToContents);
@@ -814,6 +884,7 @@ void CtToolStrip::_colour_tabs()
 void CtToolStrip::rebuild_file_menu()
 {
     _pCtMainWin->get_ct_menu().fill_file_menu(_pFile->menu());
+    _pCtMainWin->get_ct_menu().fill_help_menu(_pLogo->menu());
 }
 
 void CtToolStrip::update_states()
@@ -827,9 +898,11 @@ void CtToolStrip::update_states()
     f_set("toggle_show_timeline_panel", _pCtConfig->timelinePanelVisible);
     f_set("toggle_show_statusbar", _pCtConfig->statusbarVisible);
     f_set("toggle_show_menubar", _pCtConfig->menubarVisible);
-    f_set("toggle_show_toolbar", _pCtConfig->toolStripVisible);
     f_set("toggle_show_treelines", _pCtConfig->treeLinesVisible);
     f_set("toggle_fullscreen", _pCtMainWin->isFullScreen());
+    f_set("spellcheck_toggle", _pCtConfig->enableSpellCheck);
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    f_set("tree_node_toggle_ro", currIter and currIter.get_node_read_only());
     // In the page or in the cell where the cursor is
     if (not is_page_visible() or not isVisible()) return;
     CtActions::FormatState format = _pCtMainWin->get_ct_actions()->get_format_state();
@@ -844,11 +917,17 @@ void CtToolStrip::update_states()
         if (not canAlign) format.commands.erase(commandId);
     }
     for (const char* commandId : {"fmt_bold", "fmt_italic", "fmt_underline", "fmt_strikethrough", "fmt_monospace", "fmt_superscript", "fmt_subscript",
-                                  "fmt_small", "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_h5", "fmt_h6", "fmt_justify_left", "fmt_justify_center",
+                                  "fmt_small", "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_justify_left", "fmt_justify_center",
                                   "fmt_justify_right", "fmt_justify_fill", "handle_bull_list", "handle_num_list", "handle_todo_list"}) {
         f_set(commandId, 0u != format.commands.count(commandId));
     }
-    if (_pStyle) _pStyle->setCurrentIndex(format.scale ? _pStyle->findData(QString::fromStdString(*format.scale)) : -1);
+    if (_pStyle) {
+        // CherryTree has two more headings, that are not in the list. Without any, the text has several styles
+        _pStyle->setPlaceholderText(not format.scale ? CtString{} :
+                                    CtConst::TAG_PROP_VAL_H5 == *format.scale ? CtString{_("Heading 5")} :
+                                    CtConst::TAG_PROP_VAL_H6 == *format.scale ? CtString{_("Heading 6")} : CtString{});
+        _pStyle->setCurrentIndex(format.scale ? _pStyle->findData(QString::fromStdString(*format.scale)) : -1);
+    }
 }
 
 void CtToolStrip::update_states_later()

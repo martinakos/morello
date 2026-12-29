@@ -33,6 +33,8 @@
 class CtConfig
 {
 public:
+    static constexpr int UI_LISTS_VERSION{11}; // one more when the default buttons or menu entries change
+
     static CtConfig* GetCtConfig(); /* This is the core instance which is unique and lives with the app */
     static const CtConfig& defaults(); // the default values, without any file
     CtConfig(const std::string filepath); /* This is a temporary instance (used for e.g. import) */
@@ -60,8 +62,7 @@ public:
     CtRecentDocsFilepaths                       recentDocsFilepaths;
     CtLatestSearches                            latestSearches;
     CtLatestSearches                            latestReplaces;
-    int                                         uiListsVersion{1}; // of the lists of buttons and of menu entries
-    bool                                        toolStripVisible{true};
+    int                                         uiListsVersion{UI_LISTS_VERSION}; // of the lists of buttons and of menu entries
     bool                                        toolStripPageVisible{true}; // else only the tabs
     bool                                        statusbarVisible{true};
     bool                                        treeLinesVisible{false};
@@ -106,7 +107,7 @@ public:
     std::string                                 spellCheckLang{"en_GB"};
     int                                         latexSizeDpi{200};
     int                                         embfileMaxSize{10};
-    bool                                        imageSizeUnitPixels{false};
+    bool                                        imageSizeUnitPixels{true};
     bool                                        autoSmartQuotes{true};
     bool                                        enableSymbolAutoreplace{true};
     CtStringSplittable                          specialChars{CtConst::SPECIAL_CHARS_DEFAULT};
@@ -116,6 +117,7 @@ public:
     CtString                                    timestampFormat{CtConst::TIMESTAMP_FORMAT_DEFAULT};
     bool                                        linksRelative{false};
     bool                                        newNodeLineWrap{false};
+    bool                                        tripleClickParagraph{false}; // otherwise the line, as it is on the screen
 
     // [table]
     int                                         tableRows{3};
@@ -199,7 +201,6 @@ public:
     static constexpr int                        wrappingIndent{-14};
     static constexpr bool                       tableLineWrapping{false}; // of the tables without a choice of their own
     static inline const CtStringSplittable      charsListbul{CtConst::CHARS_LISTBUL_DEFAULT};
-    static inline const CtStringSplittable      charsToc{CtConst::CHARS_TOC_DEFAULT};
     static inline const CtStringSplittable      charsTodo{CtConst::CHARS_TODO_DEFAULT};
     static inline const CtStringSplittable      chars_smart_dquote{CtConst::CHARS_SMART_DQUOTE_DEFAULT};
     static inline const CtStringSplittable      chars_smart_squote{CtConst::CHARS_SMART_SQUOTE_DEFAULT};
@@ -224,7 +225,7 @@ private:
     void _read_preferences(const CtKeyFile& keyFile);
     void _read_docmodel_colours(const CtKeyFile& keyFile);
     void _update_old_settings();
-    void _update_old_ui_lists();
+    void _update_old_ui_lists(const int version);
     void _read_state(const CtKeyFile& keyFile);
     void _write_preferences(CtKeyFile& keyFile);
     void _write_state(CtKeyFile& keyFile);

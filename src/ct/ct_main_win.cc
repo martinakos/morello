@@ -198,7 +198,6 @@ void CtMainWin::config_apply()
 {
     show_hide_tree_view(_pCtConfig->treeVisible);
     show_hide_menubar(_pCtConfig->menubarVisible);
-    show_hide_tool_strip(_pCtConfig->toolStripVisible);
     show_hide_statusbar(_pCtConfig->statusbarVisible);
     show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
     update_theme();
@@ -342,12 +341,6 @@ void CtMainWin::show_hide_statusbar(const bool visible) { _pStatusBar->setVisibl
 void CtMainWin::show_hide_tree_lines() { _pTreeView->viewport()->update(); }
 void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->setVisible(_pCtConfig->timelineEnabled and visible); }
 
-void CtMainWin::show_hide_tool_strip(const bool visible)
-{
-    _pToolStrip->setVisible(visible);
-    _pToolStrip->update_states_later();
-}
-
 void CtMainWin::show_hide_menubar(const bool visible)
 {
     menuBar()->setVisible(visible);
@@ -478,4 +471,5 @@ void CtMainWin::spell_check_changed()
         if (auto pView = dynamic_cast<CtTextView*>(pWidget)) pView->update_spell_check();
     }
     update_selected_node_statusbar_info();
+    if (_pToolStrip) _pToolStrip->update_states_later();
 }

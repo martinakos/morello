@@ -33,8 +33,10 @@ namespace {
 constexpr QChar OBJECT_CHAR{0xFFFC};
 constexpr int MAX_LINE{300};
 
-// The line of the text where the match is, without the objects
-CtString line_of(const QString& text, const int start, const int end)
+struct Line { CtString text; int start{0}; int end{0}; };
+
+// The line of the text where the match is, without the objects, and the place of the match in it
+Line line_of(const QString& text, const int start, const int end)
 {
     int from = start > 0 ? static_cast<int>(text.lastIndexOf('\n', start - 1)) + 1 : 0;
     int to = static_cast<int>(text.indexOf('\n', end));
@@ -53,9 +55,19 @@ CtString line_of(const QString& text, const int start, const int end)
     if (cutStart and text.at(from).isLowSurrogate()) ++from;
     if (cutEnd and text.at(to).isLowSurrogate()) --to;
     QString line = text.mid(from, to - from);
+    const int objectsBefore = static_cast<int>(QStringView{line}.left(start - from).count(OBJECT_CHAR));
+    const int objectsIn = static_cast<int>(QStringView{line}.mid(start - from, end - start).count(OBJECT_CHAR));
     line.remove(OBJECT_CHAR);
     line.replace('\n', ' ');
-    return CtString{(cutStart ? QStringLiteral("…") : QString{}) + line.trimmed() + (cutEnd ? QStringLiteral("…") : QString{})};
+    int spaces{0};
+    while (spaces < line.size() and line.at(spaces).isSpace()) ++spaces;
+    const QString ellipsis = QStringLiteral("…");
+    const int toLine = (cutStart ? 1 : 0) - from - spaces - objectsBefore; // from a position of the text
+    line = (cutStart ? ellipsis : QString{}) + line.trimmed() + (cutEnd ? ellipsis : QString{});
+    const int size = static_cast<int>(line.size());
+    Line ret{CtString{line}, std::clamp(start + toLine, 0, size), 0};
+    ret.end = std::clamp(end + toLine - objectsIn, ret.start, size);
+    return ret;
 }
 
 QString without_accents(const QChar c)
@@ -84,6 +96,14 @@ bool operator<(const CtFindMatch& a, const CtFindMatch& b)
 {
     const auto key = [](const CtFindMatch& m) { return std::make_tuple(m.page_start(), m.row, m.col, m.start, static_cast<int>(m.kind), m.in_start); };
     return key(a) < key(b);
+}
+
+bool operator==(const CtFindMatch& a, const CtFindMatch& b)
+{
+    const auto key = [](const CtFindMatch& m) {
+        return std::tie(m.kind, m.node_id, m.start, m.end, m.table, m.row, m.col, m.in_start, m.in_end, m.line_num, m.line, m.line_start, m.line_end);
+    };
+    return key(a) == key(b);
 }
 
 CtNodeContent content_from_cell(const CtCellContent& cell)
@@ -211,14 +231,16 @@ void CtFinder::_in_container(const CtNodeContent& content, const Where& where, c
 {
     const QString text = content.getText();
     int line_num{1}, line_pos{0};
-    const auto f_add = [&](const CtFindMatch::Kind kind, const int start, const int end, const int in_start, const int in_end, const CtString& line) {
+    const auto f_add = [&](const CtFindMatch::Kind kind, const int start, const int end, const int in_start, const int in_end, const Line& line) {
         CtFindMatch match = base;
         match.kind = kind;
         match.start = start;
         match.end = end;
         match.in_start = in_start;
         match.in_end = in_end;
-        match.line = line;
+        match.line = line.text;
+        match.line_start = line.start;
+        match.line_end = line.end;
         if (not base.in_cell()) {
             // They are not in order: the objects come after the text
             if (start < line_pos) { line_num = 1; line_pos = 0; }
@@ -235,7 +257,7 @@ void CtFinder::_in_container(const CtNodeContent& content, const Where& where, c
         const CtLinkEntry link = CtMiscUtil::get_link_entry_from_property(property);
         if (CtLinkType::None == link.type) return;
         const CtString& target = link.get_target_searchable();
-        for (const auto& [in_start, in_end] : in_text(target)) f_add(kind, start, end, in_start, in_end, target);
+        for (const auto& [in_start, in_end] : in_text(target)) f_add(kind, start, end, in_start, in_end, Line{target, in_start, in_end});
     };
 
     int offset{0}, link_start{0};
@@ -251,11 +273,12 @@ void CtFinder::_in_container(const CtNodeContent& content, const Where& where, c
         if (element.isWidget()) {
             const CtWidgetDesc& desc = element.widget;
             const auto f_name = [&](const CtFindMatch::Kind kind, const CtString& name) {
-                if (where.content and is_in(name)) f_add(kind, offset, offset + 1, -1, -1, name);
+                if (not where.content) return;
+                if (const auto found = in_text(name); not found.empty()) f_add(kind, offset, offset + 1, -1, -1, Line{name, found.front().first, found.front().second});
             };
             switch (desc.type) {
                 case CtAnchWidgType::ImageEmbFile: f_name(CtFindMatch::Kind::FileName, desc.getFileName()); break;
-                case CtAnchWidgType::ImageAnchor: f_name(CtFindMatch::Kind::AnchorName, desc.getAnchorName()); break;
+                case CtAnchWidgType::ImageAnchor: if (0 == CtStrUtil::is_header_anchor_name(desc.getAnchorName())) f_name(CtFindMatch::Kind::AnchorName, desc.getAnchorName()); break;
                 case CtAnchWidgType::ImagePng: {
                     if (where.link_targets) f_target(CtFindMatch::Kind::ImageLink, offset, offset + 1, desc.getLink());
                     if (where.image_texts) {
@@ -462,7 +485,10 @@ CtNodeContent CtFinder::_replace_in_container(const CtNodeContent& content, cons
         pMatch->start = f_moved(pMatch->start);
         pMatch->end = std::max(pMatch->start, f_moved(pMatch->end));
         if (CtFindMatch::Kind::Text != pMatch->kind) continue;
-        pMatch->line = line_of(new_text, pMatch->start, pMatch->end);
+        const Line line = line_of(new_text, pMatch->start, pMatch->end);
+        pMatch->line = line.text;
+        pMatch->line_start = line.start;
+        pMatch->line_end = line.end;
         if (pMatch->in_cell()) continue;
         line_num += static_cast<int>(QStringView{new_text}.mid(line_pos, pMatch->start - line_pos).count('\n'));
         line_pos = pMatch->start;

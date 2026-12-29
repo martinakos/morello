@@ -278,6 +278,46 @@ TEST_F(ExportsGuiTest, PdfLinks)
     close_window(pWin);
 }
 
+// The links of a table of contents go to the headings, that have no anchor
+TEST_F(ExportsGuiTest, LinksToHeadings)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    const std::string id = std::to_string(pWin->get_tree_store().get_ct_iter_first().get_node_id());
+    CtNodeContent content;
+    int pos{0};
+    for (const CtTextSpan& span : {
+            CtTextSpan{"• ", {{"underline", "none"}}}, CtTextSpan{"Fruit", {{"link", "node " + id + " h1-1 Fruit"}, {"underline", "none"}}},
+            CtTextSpan{"\n"}, CtTextSpan{"   • ", {{"underline", "none"}}}, CtTextSpan{"Pears", {{"link", "node " + id + " h2-7 Pears"}, {"underline", "none"}}}, CtTextSpan{"\ntext\n"},
+            CtTextSpan{"Fruit", {{"scale", "h1"}}}, CtTextSpan{"\nmore\n"},
+            CtTextSpan{"Pears", {{"scale", "h2"}}}, CtTextSpan{"\nend"}})
+    {
+        pos = content.insertText(pos, span.text, span.attributes);
+    }
+    set_page(pWin, content);
+
+    for (const bool single_file : {true, false}) {
+        const fs::path folder = dir() / (single_file ? "single" : "several");
+        ASSERT_TRUE(pWin->get_ct_actions()->export_to_html_auto(folder.string(), true, single_file));
+        std::string html;
+        for (const fs::path& file : fs::get_dir_entries(folder / (fs::path_get_basename(richTableDoc) + "_HTML"))) {
+            if (file.extension() == ".html" and (single_file or file.string().find("index") == std::string::npos)) html += read_file(file);
+        }
+        EXPECT_EQ(1, count_of(html, "<a name=\"node-" + id + "-heading-1-1\"></a><h1")) << html.substr(0, 3000);
+        EXPECT_EQ(1, count_of(html, "<a name=\"node-" + id + "-heading-2-1\"></a><h2"));
+        EXPECT_EQ(1, count_of(html, "</a><ul><li><a href")) << html.substr(0, 3000); // the second level is a list inside the first one
+        EXPECT_GE(count_of(html, "#node-" + id + "-heading-1-1\" style=\"text-decoration:none;\">Fruit</a>"), 1);
+        EXPECT_GE(count_of(html, "#node-" + id + "-heading-2-1\" style=\"text-decoration:none;\">Pears</a>"), 1);
+    }
+
+    CtPrintPages pages{pWin, CtPageSetup::load()};
+    pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+    const fs::path filepath = dir() / "headings.pdf";
+    pages.write_pdf(filepath);
+    const std::string pdf = pdf_content(filepath);
+    for (const char* name : {"heading-1-1", "heading-2-1"}) EXPECT_GE(count_of(pdf, name), 2) << name; // the link and its place
+    close_window(pWin);
+}
+
 TEST_F(ExportsGuiTest, PdfOfPictureAndCanvas)
 {
     CtMainWin* pWin = open_document(richTableDoc);
@@ -357,4 +397,51 @@ TEST_F(ExportsGuiTest, PageSetup)
     EXPECT_NEAR(612.0, loaded.fullRect(QPageLayout::Point).height(), 1.0);
     EXPECT_NEAR(20.0, loaded.margins(QPageLayout::Point).top(), 0.5);
     (void)fs::remove(filepath);
+}
+
+// The format of a list line, also of its bullet, does not change the list
+TEST_F(ExportsGuiTest, HtmlOfListsWithFormat)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    // Text between * is bold
+    const auto f_html = [&](const std::string& text) {
+        CtNodeContent content;
+        int pos{0};
+        bool bold{false};
+        for (const auto& part : str::split(text, "*")) {
+            if (not part.empty()) pos = content.insertText(pos, part, bold ? std::map<std::string, std::string>{{"weight", "heavy"}} : std::map<std::string, std::string>{});
+            bold = not bold;
+        }
+        set_page(pWin, content);
+        EXPECT_TRUE(pWin->get_ct_actions()->export_to_html_auto(dir().string(), true, true));
+        const std::string html = read_file(dir() / (fs::path_get_basename(richTableDoc) + "_HTML") / "index.html");
+        const size_t start = html.find("</h1><br/>") + 10;
+        return html.substr(start, html.find("</body>") - start);
+    };
+    const auto f_plain = [](const std::string& html) { return str::replace(str::replace(CtString{html}, "<strong>", ""), "</strong>", "").raw(); };
+
+    const std::string html = f_html("plain\n*• one*\n*   • two*\n*• three*\nend");
+    EXPECT_NE(std::string::npos, html.find("<ul><li><strong>one</strong><ul><li><strong>two</strong></li></ul></li><li><strong>three</strong></li></ul>")) << html;
+
+    // The boxes of the to-do items stay
+    const std::string todo = f_html("☐ one\n☑ two\n   ☐ deep\n☒ three\nend");
+    EXPECT_NE(std::string::npos, todo.find("<ul><li>☐ one</li><li>☑ two<ul><li>☐ deep</li></ul></li><li>☒ three</li></ul>")) << todo;
+
+    for (const std::vector<std::string>& texts : std::vector<std::vector<std::string>>{
+        {"plain\n• one\n   • two\n      • deep\n• three\nend",
+         "plain\n*• one*\n*   • two*\n*      • deep*\n*• three*\nend",
+         "plain\n*•* one\n*   •* two\n   *   • deep*\n*•* three\nend",
+         "plain\n• *one*\n   • *two*\n *     •* d*ee*p\n• t*hree\nend*",
+         "*plain\n• one\n   • two\n      • deep\n• three\nend*"},
+        {"1. one\n2. two\n   1. deep\n3. three\n\nend",
+         "*1. one*\n*2. two*\n*   1. deep*\n*3. three*\n\nend",
+         "*1*. one\n2*.* two\n *  1.* deep\n*3. *three\n\nend"},
+        {"☐ one\n☑ two\n   ☐ deep\n☒ three\nend",
+         "*☐ one*\n*☑ two*\n*   ☐ deep*\n*☒ three*\nend",
+         "*☐* one\n☑ *two*\n*   *☐ deep\n*☒* three\nend"}})
+    {
+        const std::string expected = f_html(texts.front());
+        for (const std::string& text : texts) EXPECT_EQ(expected, f_plain(f_html(text))) << text;
+    }
+    close_window(pWin);
 }

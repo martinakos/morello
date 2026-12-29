@@ -85,8 +85,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Export Preferences"), [pActions](){ pActions->preferences_export(); } });
         _add(CtMenuAction{file_cat, "tree_parse_info", "ct_info", _("Tree In_fo"), "",
             _("Tree Summary Information"), [pActions](){ pActions->tree_info(); }});
-        _add(CtMenuAction{file_cat, "doc_path_clip", "ct_edit_copy", _("_Document Path to Clipboard"), "",
-            _("Copy Document Path to Clipboard"), [pActions](){ pActions->doc_path_to_clipboard(); }});
         _add(CtMenuAction{file_cat, "quit_app", "ct_quit-app", _("_Quit"), "<control>q",
             _("Quit the Application"), [pActions](){ pActions->quit_or_hide_window(); }});
     }
@@ -108,12 +106,10 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Insert a Link/Edit the Underlying Link"), [pActions](){ pActions->apply_tag_link(); }});
         _add(CtMenuAction{editor_cat, "handle_anchor", "ct_anchor_insert", _("Insert _Anchor..."), "<shift><alt>a",
             _("Insert an Anchor"), [pActions](){ pActions->anchor_handle(); }});
-        _add(CtMenuAction{editor_cat, "new_drawing_canvas", "ct_image_insert", _("New _Drawing Canvas"), "<shift><alt>y",
-            _("Create a New Drawing Canvas"), [pActions](){ pActions->new_drawing_canvas(); }});
         _add(CtMenuAction{editor_cat, "toggle_drawing_mode", "ct_image_edit", _("Canvas _Editing Mode"), "<shift><alt>w",
             _("Toggle Canvas Editing Mode On/Off"), [pActions](){ pActions->toggle_drawing_mode(); }});
-        _add(CtMenuAction{editor_cat, "insert_toc", "ct_index", _("Insert T_OC and Headers Collapsors..."), "",
-            _("Insert Table of Contents and Headers Collapsors/Expanders"), [pActions](){ pActions->toc_insert(); }});
+        _add(CtMenuAction{editor_cat, "insert_toc", "ct_index", _("Insert T_OC..."), "",
+            _("Insert Table of Contents"), [pActions](){ pActions->toc_insert(); }});
         _add(CtMenuAction{editor_cat, "insert_timestamp", "ct_timestamp", _("Insert Timestam_p"), "<shift><alt>m",
             _("Insert Timestamp"), [pActions](){ pActions->timestamp_insert(); }});
         _add(CtMenuAction{editor_cat, "insert_special_char", "ct_insert", _("Insert _Special Character..."), "",
@@ -126,8 +122,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Lower the Case of the Selection/the Underlying Word"), [pActions](){ pActions->text_selection_lower_case(); }});
         _add(CtMenuAction{editor_cat, "case_up", "ct_case_upper", _("_Upper Case of Selection/Word"), "<control><shift>w",
             _("Upper the Case of the Selection/the Underlying Word"), [pActions](){ pActions->text_selection_upper_case(); }});
-        _add(CtMenuAction{editor_cat, "case_tggl", "ct_case_toggle", _("_Toggle Case of Selection/Word"), "<control>g",
-            _("Toggle the Case of the Selection/the Underlying Word"), [pActions](){ pActions->text_selection_toggle_case(); }});
         _add(CtMenuAction{editor_cat, "cut_rich", "ct_edit_cut", _("Cu_t"), "",
             _("Cut"), [pActions](){ pActions->cut_rich_text(); }});
         _add(CtMenuAction{editor_cat, "copy_rich", "ct_edit_copy", _("_Copy"), "",
@@ -203,18 +197,16 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Align Current Cell Content Horizontally Center"), [pActions](){ pActions->table_cell_align_center(); }});
         _add(CtMenuAction{editor_cat, "table_cell_align_right", "ct_justify-right", _("Cell Align H. _Right"), "",
             _("Align Current Cell Content Horizontally Right"), [pActions](){ pActions->table_cell_align_right(); }});
-        _add(CtMenuAction{editor_cat, "table_edit_properties", "ct_table_edit", _("_Edit Table Properties..."), "",
-            _("Edit the Table Properties"), [pActions](){ pActions->table_edit_properties(); }});
         _add(CtMenuAction{editor_cat, "table_export", "ct_table_save", _("Export _to CSV File..."), "",
             _("Export Table as CSV File"), [pActions](){ pActions->table_export(); }});
 
     }
     {
         const CtString fmt_cat = _("Format");
-        _add(CtMenuAction{fmt_cat, "fmt_clone", "ct_fmt-txt-clone", _("Format Clo_ne"), "",
-            _("Clone the Text Format Type at Cursor"), [pActions](){ pActions->save_tags_at_cursor_as_latest(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_latest", "ct_fmt-txt-latest", _("Repeat _Last Format"), "F7",
-            _("Repeat Latest Text Format Type"), [pActions](){ pActions->apply_tags_latest(); }});
+        _add(CtMenuAction{fmt_cat, "fmt_clone", "ct_fmt-txt-clone", _("Copy Format"), "",
+            _("Copy the Format of the Text at the Cursor"), [pActions](){ pActions->save_tags_at_cursor_as_latest(); }});
+        _add(CtMenuAction{fmt_cat, "fmt_latest", "ct_fmt-txt-latest", _("Apply Format"), "F7",
+            _("Apply the Copied Format, or the Last One Used, to the Selected Text"), [pActions](){ pActions->apply_tags_latest(); }});
         _add(CtMenuAction{fmt_cat, "fmt_rm", "ct_fmt-txt-clear", _("_Remove Formatting"), "<control><shift>r",
             _("Remove the Formatting from the Selected Text"), [pActions](){ pActions->remove_text_formatting(); }});
         _add(CtMenuAction{fmt_cat, "fmt_highlight_code", "ct_code", _("Highlight as _Code..."), "",
@@ -239,10 +231,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Toggle h3 Property of the Selected Text"), [pActions](){ pActions->apply_tag_h3(); }});
         _add(CtMenuAction{fmt_cat, "fmt_h4", "ct_fmt-txt-h4", _("Toggle h_4 Property"), "<control>4",
             _("Toggle h4 Property of the Selected Text"), [pActions](){ pActions->apply_tag_h4(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_h5", "ct_fmt-txt-h5", _("Toggle h_5 Property"), "<control>5",
-            _("Toggle h5 Property of the Selected Text"), [pActions](){ pActions->apply_tag_h5(); }});
-        _add(CtMenuAction{fmt_cat, "fmt_h6", "ct_fmt-txt-h6", _("Toggle h_6 Property"), "<control>6",
-            _("Toggle h6 Property of the Selected Text"), [pActions](){ pActions->apply_tag_h6(); }});
         _add(CtMenuAction{fmt_cat, "fmt_small", "ct_fmt-txt-small", _("Toggle _Small Property"), "<control>7",
             _("Toggle Small Property of the Selected Text"), [pActions](){ pActions->apply_tag_small(); }});
         _add(CtMenuAction{fmt_cat, "fmt_subscript", "ct_fmt-txt-subscript", _("Toggle Su_bscript Property"), "<control>8",
@@ -269,10 +257,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Indent the Current Paragraph"), [pActions](){ pActions->apply_tag_indent(); }});
         _add(CtMenuAction{fmt_cat, "fmt_unindent", "ct_fmt-unindent", _("_Unindent Paragraph"), "<control>less",
             _("Unindent the Current Paragraph"), [pActions](){ pActions->reduce_tag_indent(); }});
-        _add(CtMenuAction{fmt_cat, "head_expand", "ct_arrow-down", _("_Expand TOC Headers"), "",
-            _("Expand TOC Headers"), [pActions](){ pActions->headers_toc_expand(); }});
-        _add(CtMenuAction{fmt_cat, "head_collapse", "ct_arrow-left", _("_Collapse TOC Headers"), "",
-            _("Collapse TOC Headers"), [pActions](){ pActions->headers_toc_collapse(); }});
     }
     {
         const CtString tools_cat = _("Tools");
@@ -307,7 +291,7 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Copy the Selected Node and the Subnodes"), [pActions](){ pActions->node_subnodes_copy(); }});
         _add(CtMenuAction{tree_cat, "tree_paste_node_subnodes", "ct_edit_paste", _("_Paste Node and Subnodes"), "",
             _("Paste the Copied Node and Subnodes"), [pActions](){ pActions->node_subnodes_paste(); }});
-        _add(CtMenuAction{tree_cat, "tree_node_prop", "ct_cherry_edit", _("C_hange Node Properties..."), "F2",
+        _add(CtMenuAction{tree_cat, "tree_node_prop", "ct_cherry_edit", _("Node Pr_operties..."), "F2",
             _("Edit the Properties of the Selected Node"), [pActions](){ pActions->node_edit(); }});
         _add(CtMenuAction{tree_cat, "tree_node_toggle_ro", "ct_locked", _("Toggle _Read Only"), "<shift><alt>r",
             _("Toggle the Read Only Property of the Selected Node"), [pActions](){ pActions->node_toggle_read_only(); }});
@@ -358,17 +342,11 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Find into the Selected Node Content"), [pActions](){ pActions->find_in_selected_node(); }});
         _add(CtMenuAction{find_cat, "find_in_allnodes", "ct_find_all", _("Find _in Multiple Nodes..."), "<control><shift>f",
             _("Find in Multiple Nodes"), [pActions](){ pActions->find_in_multiple_nodes_act(); }});
-        _add(CtMenuAction{find_cat, "find_iter_fw", "ct_find_again", _("Find _Again"), "F3",
-            _("Iterate the Last Find Operation"), [pActions](){ pActions->find_again(); }});
-        _add(CtMenuAction{find_cat, "find_iter_bw", "ct_find_back", _("Find _Back"), "F4",
-            _("Iterate the Last Find Operation in Opposite Direction"), [pActions](){ pActions->find_back(); }});
         _add(CtMenuAction{find_cat, "replace_in_node", "ct_replace_sel", _("_Replace in Node Content..."), "<control>h",
             _("Replace into the Selected Node Content"), [pActions](){ pActions->replace_in_selected_node(); }});
         _add(CtMenuAction{find_cat, "replace_in_allnodes", "ct_replace_all",
             _("Replace in _Multiple Nodes..."), "<control><shift>h",
             _("Replace in Multiple Nodes"), [pActions](){ pActions->replace_in_multiple_nodes(); }});
-        _add(CtMenuAction{find_cat, "replace_iter_fw", "ct_replace_again", _("Replace A_gain"), "F6",
-            _("Iterate the Last Replace Operation"), [pActions](){ pActions->replace_again(); }});
         _add(CtMenuAction{find_cat, "toggle_show_allmatches_dlg", "ct_find",
             _("Show All Matches _Dialog..."), "<control><shift>a",
             _("Show Search All Matches Dialog"), [pActions](){ pActions->find_allmatchesdialog_restore(); }});
@@ -383,18 +361,12 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Toggle Show/Hide Timeline Panel"), [pActions](){ pActions->toggle_show_hide_timeline_panel(); }});
         _add(CtMenuAction{view_cat, "toggle_show_menubar", "ct_menubar", _("Show/Hide _Menubar"), "F12",
             _("Toggle Show/Hide Menubar"), [pActions](){ pActions->toggle_show_hide_menubar(); }});
-        _add(CtMenuAction{view_cat, "toggle_show_toolbar", "ct_toolbar", _("Show/Hide Tool_bar"), "",
-            _("Toggle Show/Hide Toolbar"), [pActions](){ pActions->toggle_show_hide_tool_strip(); }});
         _add(CtMenuAction{view_cat, "toggle_show_statusbar", "ct_statusbar", _("Show/Hide _Statusbar"), "",
             _("Toggle Show/Hide Statusbar"), [pActions](){ pActions->toggle_show_hide_statusbar(); }});
         _add(CtMenuAction{view_cat, "toggle_show_treelines", "ct_treelines", _("Show/Hide _Lines Node Parent to Children"), "",
             _("Toggle Show/Hide Lines Between Node Parent and Children"), [pActions](){ pActions->toggle_show_hide_tree_lines(); }});
         _add(CtMenuAction{view_cat, "toggle_focus_tree_text", "ct_go-jump", _("Toggle _Focus Tree/Text"), "<control>Tab",
             _("Toggle Focus Between Tree and Text"), [pActions](){ pActions->toggle_focus_tree_text(); }});
-        _add(CtMenuAction{view_cat, "toolbar_icons_size_p", "ct_add", _("_Increase Toolbar Icons Size"), "",
-            _("Increase the Size of the Toolbar Icons"), [pActions](){ pActions->toolbar_icons_size_increase(); }});
-        _add(CtMenuAction{view_cat, "toolbar_icons_size_m", "ct_remove", _("_Decrease Toolbar Icons Size"), "",
-            _("Decrease the Size of the Toolbar Icons"), [pActions](){ pActions->toolbar_icons_size_decrease(); }});
         // The page and the tree have the keys, each for its own zoom
         _add(CtMenuAction{view_cat, "zoom_in", "ct_zoom-in", _("Zoom _In"), "",
             _("Make the Page Larger (Ctrl + Mouse Wheel Up)"), [pActions](){ pActions->zoom_in(); }});
@@ -478,8 +450,6 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Open Embedded File"), [pActions](){ pActions->embfile_open(); }});
         _add(CtMenuAction{others_cat, "emb_file_rename", "ct_edit", _("_Rename"), "",
             _("Rename Embedded File"), [pActions](){ pActions->embfile_rename(); }});
-        _add(CtMenuAction{others_cat, "tex_save", "ct_latex_save", _("_Save LatexBox as PNG..."), "",
-            _("Save the Selected LatexBox as a PNG file"), [pActions](){ pActions->latex_save(); }});
         _add(CtMenuAction{others_cat, "tex_edit", "ct_latex_edit", _("_Edit LatexBox..."), "",
             _("Edit the Selected LatexBox"), [pActions](){ pActions->latex_edit(); }});
         _add(CtMenuAction{others_cat, "tex_cut", "ct_edit_cut", _("C_ut LatexBox"), "",
@@ -490,8 +460,8 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Delete the Selected LatexBox"), [pActions](){ pActions->latex_delete(); }});
         _add(CtMenuAction{others_cat, "img_save", "ct_image_save", _("_Save Image as PNG..."), "",
             _("Save the Selected Image as a PNG file"), [pActions](){ pActions->image_save(); }});
-        _add(CtMenuAction{others_cat, "img_edit", "ct_image_edit", _("Image _Properties..."), "",
-            _("Image Properties"), [pActions](){ pActions->image_edit(); }});
+        _add(CtMenuAction{others_cat, "img_crop", "strip_crop", _("C_rop Image"), "",
+            _("Crop"), [pActions](){ pActions->image_crop(); }});
         _add(CtMenuAction{others_cat, "img_cut", "ct_edit_cut", _("C_ut Image"), "",
             _("Cut the Selected Image"), [pActions](){ pActions->image_cut(); }});
         _add(CtMenuAction{others_cat, "img_copy", "ct_edit_copy", _("_Copy Image"), "",
@@ -511,13 +481,9 @@ void CtMenu::_init_actions(CtActions* pActions)
         const char* link_cat = "";
         _add(CtMenuAction{link_cat, "apply_tag_link", "ct_link_handle", _("Edit _Link..."), "",
             _("Edit the Underlying Link"), [pActions](){ pActions->apply_tag_link(); }});
-        _add(CtMenuAction{link_cat, "link_cut", "ct_edit_cut", _("C_ut Link"), "",
-            _("Cut the Selected Link"), [pActions](){ pActions->link_cut(); }});
         _add(CtMenuAction{link_cat, "link_copy", "ct_edit_copy", _("_Copy Link"), "",
             _("Copy the Selected Link"), [pActions](){ pActions->link_copy(); }});
         _add(CtMenuAction{link_cat, "link_dismiss", "ct_clear", _("D_ismiss Link"), "",
             _("Dismiss the Selected Link"), [pActions](){ pActions->link_dismiss(); }});
-        _add(CtMenuAction{link_cat, "link_delete", "ct_edit_delete", _("_Delete Link"), "",
-            _("Delete the Selected Link"), [pActions](){ pActions->link_delete(); }});
     }
 }

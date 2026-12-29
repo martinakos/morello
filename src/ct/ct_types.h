@@ -59,7 +59,6 @@ enum class CtDocEncrypt { None, True, False };
 enum class CtAnchWidgType { None, CodeBox, TableHeavy, TableLight, TableRich, ImagePng, ImageAnchor, ImageLatex, ImageEmbFile, Link, HorizLine };
 #endif
 
-enum class CtAnchorExpCollState { None, Expanded, Collapsed };
 
 enum class CtSaveNeededUpdType { None, nbuf, npro, ndel, book };
 
@@ -408,9 +407,6 @@ struct CtSearchOptions {
     bool        whole_word{false};
     bool        start_word{false};
     int         multiple_words{0}; // 0: exact match, 1: disregard order (AND), 2: match any (OR)
-    bool        direction_fw{true};
-    int         all_firstsel_firstall{0};
-    bool        iterative_dialog{true};
     bool        only_sel_n_subnodes{false};
     bool        node_content{true};
     bool        node_name_n_tags{true};

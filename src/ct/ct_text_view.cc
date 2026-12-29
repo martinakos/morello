@@ -279,7 +279,7 @@ std::vector<QRect> CtTextView::get_range_rects(const int start, const int end) c
     const QPointF scroll = scroll_offset();
     for (QTextBlock block = document()->findBlock(start); block.isValid() and block.position() < end; block = block.next()) {
         const QTextLayout* const pLayout = block.layout();
-        if (not block.isVisible() or not pLayout) continue;
+        if (not pLayout) continue;
         const QPointF origin = document()->documentLayout()->blockBoundingRect(block).topLeft() - scroll;
         for (int i = 0; i < pLayout->lineCount(); ++i) {
             const QTextLine line = pLayout->lineAt(i);
@@ -350,36 +350,8 @@ bool CtTextView::cursor_is_in_last_line() const
     return not cursor.movePosition(QTextCursor::Down);
 }
 
-int CtTextView::expand_collapsed_anchors(const int offset, const int delta)
-{
-    int expanded{0};
-    for (bool again{true}; again;) {
-        again = false;
-        for (CtTextIter iter = _pBuffer->get_iter_at_offset(offset); ;) {
-            if (const std::optional<CtString> invisible = CtTextIterUtil::iter_get_tag_startingwith(iter, CtConst::TAG_INVISIBLE_PREFIX)) {
-                const int level = CtStrUtil::stoi_or_default(invisible->substr(invisible->size() - 1), 0);
-                const std::vector<CtAnchoredWidget*> before = get_anchored_widgets(_pBuffer, 0, iter.get_offset());
-                for (auto it = before.rbegin(); it != before.rend() and not again; ++it) {
-                    auto pAnchor = dynamic_cast<CtImageAnchor*>(*it);
-                    if (pAnchor and level == CtStrUtil::is_header_anchor_name(pAnchor->get_anchor_name()) and
-                        CtAnchorExpCollState::Collapsed == pAnchor->get_exp_coll_state())
-                    {
-                        pAnchor->toggle_exp_coll_state();
-                        ++expanded;
-                        again = true;
-                    }
-                }
-                if (again) break;
-            }
-            if (not iter.forward_to_tag_toggle() or iter.get_offset() > offset + delta) break;
-        }
-    }
-    return expanded;
-}
-
 void CtTextView::set_selection_at_offset_n_delta(const int offset, const int delta)
 {
-    (void)expand_collapsed_anchors(offset, delta);
     const CtTextIter iterStart = _pBuffer->get_iter_at_offset(offset);
     CtTextIter iterEnd{iterStart};
     (void)iterEnd.forward_chars(delta);
@@ -404,6 +376,14 @@ void CtTextView::select_paragraph(CtTextIter iter_start)
     }
     if ('\n' == iter_start.get_char()) (void)iter_start.forward_char();
     _pBuffer->select_range(iter_start, iter_end);
+}
+
+// The line as it is on the screen, which may be a part of a long one
+void CtTextView::select_line(const QPoint& pos)
+{
+    QTextCursor cursor = cursorForPosition(pos);
+    cursor.select(QTextCursor::LineUnderCursor);
+    _pBuffer->select_range(_pBuffer->get_iter_at_offset(cursor.selectionStart()), _pBuffer->get_iter_at_offset(cursor.selectionEnd()));
 }
 
 // Typing
@@ -506,7 +486,6 @@ void CtTextView::insert_typed_text(const CtString& text)
     _pBuffer->begin_user_action();
     CtTextIter start, end;
     if (_pBuffer->get_selection_bounds(start, end)) {
-        (void)CtTextIterUtil::extend_selection_if_collapsed_text(end);
         _pBuffer->erase(start, end);
     }
     else if (overwriteMode() and not start.ends_line()) {
@@ -556,14 +535,9 @@ void CtTextView::delete_text(const bool forward, const bool whole_word)
 {
     _pContext->text_undo_point(*this);
     CtTextIter start, end;
-    if (_pBuffer->get_selection_bounds(start, end)) {
-        (void)CtTextIterUtil::extend_selection_if_collapsed_text(end);
-    }
-    else {
+    if (not _pBuffer->get_selection_bounds(start, end)) {
         if (forward) (void)(whole_word ? end.forward_word_end() : end.forward_char());
         else (void)(whole_word ? start.backward_word_start() : start.backward_char());
-        // A key does not delete what cannot be seen: it shows it first
-        if (start != end and expand_collapsed_anchors(start.get_offset(), std::max(0, end.get_offset() - start.get_offset() - 1)) > 0) return;
     }
     if (start == end) return;
     _pBuffer->begin_user_action();
@@ -603,7 +577,6 @@ void CtTextView::_handle_return(const bool shift)
     _pBuffer->begin_user_action();
     CtTextIter start, end;
     if (_pBuffer->get_selection_bounds(start, end)) {
-        (void)CtTextIterUtil::extend_selection_if_collapsed_text(end);
         _pBuffer->erase(start, end);
     }
     _pBuffer->insert_at_cursor("\n");
@@ -902,10 +875,8 @@ bool CtTextView::_apply_tag_try_link(CtTextIter iter_end, int offset_cursor)
 void CtTextView::_handle_navigation(QKeyEvent* pEvent)
 {
     if (_smart_home_end(pEvent)) return;
-    const int oldPosition = textCursor().position();
     QTextEdit::keyPressEvent(pEvent);
     pEvent->accept();
-    _leave_hidden_text(pEvent->key(), oldPosition, pEvent->modifiers() & Qt::ShiftModifier);
 }
 
 // The second time that Home is pressed goes to the first character that is not a space, and End to the last one
@@ -931,40 +902,6 @@ bool CtTextView::_smart_home_end(QKeyEvent* pEvent)
     cursor.setPosition(cursor.block().position() + target, pEvent->modifiers() & Qt::ShiftModifier ? QTextCursor::KeepAnchor : QTextCursor::MoveAnchor);
     setTextCursor(cursor);
     return true;
-}
-
-// The cursor does not stop in the lines that are hidden under a heading
-void CtTextView::_leave_hidden_text(const int key, const int oldPosition, const bool keep_anchor)
-{
-    QTextCursor cursor = textCursor();
-    const QTextBlock oldBlock = document()->findBlock(oldPosition);
-    const bool forward = Qt::Key_Down == key or Qt::Key_Right == key or Qt::Key_End == key or Qt::Key_PageDown == key;
-    const bool vertical = Qt::Key_Down == key or Qt::Key_Up == key;
-    const QTextBlock neighbour = forward ? oldBlock.next() : oldBlock.previous();
-    const bool stuck = vertical and cursor.position() == oldPosition and neighbour.isValid() and not neighbour.isVisible();
-    if (cursor.block().isVisible() and not stuck) return;
-    QTextBlock block = stuck ? neighbour : cursor.block();
-    while (block.isValid() and not block.isVisible()) block = forward ? block.next() : block.previous();
-    int target = oldPosition;
-    if (not block.isValid() and not forward) {
-        for (block = cursor.block(); block.isValid() and not block.isVisible(); block = block.next()) {}
-        if (block.isValid()) target = block.position();
-    }
-    else if (not block.isValid()) { // the end of the page is hidden
-        for (block = cursor.block(); block.isValid() and not block.isVisible(); block = block.previous()) {}
-        if (block.isValid()) target = block.position() + block.length() - 1;
-    }
-    else if (vertical and block.layout()->lineCount() > 0) {
-        const qreal x = get_iter_rect(_pBuffer->get_iter_at_offset(oldPosition)).x() + scroll_offset().x()
-                      - document()->documentLayout()->blockBoundingRect(block).x();
-        const QTextLine line = block.layout()->lineAt(forward ? 0 : block.layout()->lineCount() - 1);
-        target = block.position() + line.xToCursor(x);
-    }
-    else {
-        target = forward ? block.position() : block.position() + block.length() - 1;
-    }
-    cursor.setPosition(target, keep_anchor ? QTextCursor::KeepAnchor : QTextCursor::MoveAnchor);
-    setTextCursor(cursor);
 }
 
 // The mouse
@@ -995,7 +932,8 @@ void CtTextView::mousePressEvent(QMouseEvent* pEvent)
                             (pos - _doubleClickPos).manhattanLength() < QApplication::startDragDistance();
         if (triple) {
             _doubleClickTime = 0;
-            select_paragraph(get_iter_at(pos));
+            if (_pContext->get_ct_config()->tripleClickParagraph) select_paragraph(get_iter_at(pos));
+            else select_line(pos);
             pEvent->accept();
             return;
         }
@@ -1018,9 +956,7 @@ void CtTextView::mousePressEvent(QMouseEvent* pEvent)
             return;
         }
     }
-    const int oldPosition = textCursor().position();
     QTextEdit::mousePressEvent(pEvent);
-    _leave_hidden_text(Qt::Key_Left, oldPosition, pEvent->modifiers() & Qt::ShiftModifier);
 }
 
 void CtTextView::mouseMoveEvent(QMouseEvent* pEvent)
@@ -1239,9 +1175,14 @@ void CtTextView::resizeEvent(QResizeEvent* pEvent)
     QTextEdit::resizeEvent(pEvent);
     if (not _pBuffer) return;
     _apply_margins();
-    const QTextFrameFormat format = document()->rootFrame()->frameFormat();
-    _pHost->apply_text_width(viewport()->width() - static_cast<int>(format.leftMargin() + format.rightMargin()));
+    _pHost->apply_text_width(get_text_width());
     _pHost->place_widgets();
+}
+
+int CtTextView::get_text_width() const
+{
+    const QTextFrameFormat format = document()->rootFrame()->frameFormat();
+    return viewport()->width() - static_cast<int>(format.leftMargin() + format.rightMargin());
 }
 
 void CtTextView::scrollContentsBy(const int dx, const int dy)

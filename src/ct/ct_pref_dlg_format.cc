@@ -77,6 +77,8 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
     pTabs->setObjectName("scalable_tags");
     for (size_t i = 0u; i < _pConfig->scalablesTags.size(); ++i) {
         CtScalableTag& tag = *_pConfig->scalablesTags[i];
+        // they are only in the files of CherryTree
+        if (&tag == &_pConfig->scalableH5 or &tag == &_pConfig->scalableH6) continue;
         auto pTab = new QWidget;
         auto pLayout = new QVBoxLayout{pTab};
         pLayout->setContentsMargins(6, 3, 6, 1);

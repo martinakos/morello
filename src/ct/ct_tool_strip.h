@@ -26,6 +26,7 @@
 #include "ct_table_ops.h"
 #include <QFrame>
 #include <QPointer>
+#include <QSizeF>
 #include <QTimer>
 #include <QToolButton>
 #include <QWidget>
@@ -36,13 +37,16 @@
 #include <string>
 #include <vector>
 
+class CtChoiceBar;
 class CtConfig;
+class CtAnchoredWidget;
 class CtImagePng;
 class CtMainWin;
 class CtTableRich;
 class CtTextBuffer;
 class QComboBox;
 class QHBoxLayout;
+class QLabel;
 class QLineEdit;
 class QMenu;
 class QSpinBox;
@@ -71,12 +75,17 @@ public:
     QSize minimumSizeHint() const override { return sizeHint(); }
     // The height of a button that has its name below
     static int height_with_label(int iconSize);
+    // Of a button that also does something without its menu: where a click opens the menu. It has the arrow inside
+    QRect arrow_area() const;
 
 protected:
     void paintEvent(QPaintEvent* pEvent) override;
+    void mousePressEvent(QMouseEvent* pEvent) override;
     void initStyleOption(QStyleOptionToolButton* pOption) const override;
 
 private:
+    bool _is_arrow_beside_icon() const;
+    QRect _icon_rect() const;
     bool _isOn{false};
     bool _isLabelVisible{true};
     bool _isCommandEnabled{true};
@@ -136,6 +145,8 @@ public:
 
     // Groups without controls must not be added
     void add_group(CtStripGroup* pGroup);
+    // What only tells something goes to the end of the strip. It is the first one that closes
+    void add_information(CtStripGroup* pGroup);
     const std::vector<CtStripGroup*>& get_groups() const { return _groups; }
     // After the controls, the font or the texts change
     void measure_again();
@@ -151,6 +162,7 @@ private:
 
     QHBoxLayout*               _pLayout;
     std::vector<CtStripGroup*> _groups;
+    CtStripGroup*              _pInformation{nullptr}; // one of them
     bool                       _isMeasured{false};
 };
 
@@ -194,6 +206,7 @@ public:
     QTabBar*       get_tab_bar() const { return _pTabBar; }
     QLineEdit*     get_find_field() const { return _pFind; }
     QToolButton*   get_file_button() const { return _pFile; }
+    QToolButton*   get_logo_button() const { return _pLogo; }
     // Only the tabs are shown while the buttons are hidden
     bool           is_page_visible() const;
     void           set_page_visible(bool visible);
@@ -239,6 +252,15 @@ private:
     void           _build_table_page();
     void           _build_picture_page();
     void           _picture_size_changed(const QSpinBox* pField, int value);
+    void           _save_picture_size();
+    // One value of a field in the unit that the user has chosen, and in pixels
+    int            _picture_field_value(bool isWidth, double pixels) const;
+    double         _picture_field_pixels(bool isWidth, int value) const;
+    void           _show_picture_size();
+    void           _set_picture_unit();
+    void           _add_information(CtStripPage* pPage, const std::vector<QLabel*>& labels);
+    void           _show_information(const std::string& tabId, QLabel* pLabel, const CtString& text);
+    CtString       _text_state() const;
     void           _show_picture_values();
     void           _show_text_state();
     void           _table_number_changed(const QWidget* pField, const CtTableOps::PropsChange& change, const char* description);
@@ -249,6 +271,7 @@ private:
     const FillMenu   _fUndoMenu, _fRedoMenu, _fRecentDocsMenu;
 
     QWidget*        _pRoot{nullptr};
+    QToolButton*    _pLogo{nullptr};
     QToolButton*    _pFile{nullptr};
     QTabBar*        _pTabBar{nullptr};
     QStackedWidget* _pPages{nullptr};
@@ -277,6 +300,7 @@ private:
         QSpinBox*      pBorder{nullptr};
         QToolButton*   pBorderColor{nullptr};
         CtStripButton* pWrap{nullptr};
+        QLabel*        pDates{nullptr};
         std::map<std::string, CtStripButton*> hAlign, vAlign;
     } _table;
     int                   _tableScope{0};
@@ -284,12 +308,17 @@ private:
         QSpinBox*      pWidth{nullptr};
         QSpinBox*      pHeight{nullptr};
         CtStripButton* pKeepShape{nullptr};
+        CtStripButton* pCrop{nullptr};
         CtStripButton* pRemoveLink{nullptr};
         CtStripButton* pReadText{nullptr};
         CtStripButton* pShowText{nullptr};
+        CtChoiceBar*   pUnit{nullptr};
+        QLabel*        pAbout{nullptr};
+        QLabel*        pDates{nullptr};
     } _picture;
     bool                  _keepShape{true};
     double                _pictureShape{1.};             // its width divided by its height
+    QSizeF                _pictureSize;                  // in pixels, also while it waits to be saved
     QTimer                _timerReadText;
     std::function<bool()> _fIsReadingText;
     std::function<void()> _fWaiting;

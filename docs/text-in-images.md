@@ -16,13 +16,9 @@ The boxes are here to show what is found. When you search, only the text that ma
 ## Search
 
 1. Choose **Search > Find in Multiple Nodes** (`Ctrl+Shift+F`).
-2. Type the words to find.
-3. Check that **Text in Images** is ticked.
-4. Press **OK**.
+2. Type the words to find, and press `Enter`.
 
-![The search window, with Text in Images at the bottom](images/search-dialog.png)
-
-Matches in images are marked **[Text in Images]** in the results. Click one to go to the image, where the matching text is highlighted.
+Matches in images are marked **Text in Images** in the results. Click one to go to the image, where the matching text is highlighted. To search without the images, clear **Text in Images** in **Filters**.
 
 ![A search result found in the picture of an invoice](images/image-match.png)
 
@@ -40,7 +36,7 @@ You can also start it yourself:
 
 ## Check the result
 
-Right-click an image and choose **Image Properties**. **Show OCR Text** shows the text that was found, and **Rescan OCR** reads the image again.
+Click an image and open the **Picture** tab. **Show Text** shows the text that was found, and **Read Text** reads the image again.
 
 To see how many images of a node have been read, open its properties with `F2`.
 

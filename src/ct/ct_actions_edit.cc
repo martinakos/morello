@@ -27,6 +27,7 @@
 #include "ct_command_bridge.h"
 #include "ct_config.h"
 #include "ct_dialogs.h"
+#include "ct_headings.h"
 #include "ct_drawing.h"
 #include "ct_filesystem.h"
 #include "ct_image.h"
@@ -40,6 +41,8 @@
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include <ctime>
+#include <iterator>
+#include <set>
 
 namespace {
 
@@ -145,13 +148,15 @@ void CtActions::image_insert()
         CtDialogs::error_dialog(_("Image Format Not Recognized"), *_pCtMainWin);
         return;
     }
-    CtDialogs::image_handle_dialog(*_pCtMainWin, pixbuf, QSize{pixbuf->get_width(), pixbuf->get_height()}, nullptr,
-        [this](const CtDialogs::CtImageDialogResult& result) {
-            if (not _can_format_or_error()) return; // the dialog leaves the window free
-            const bool same = result.displaySize == QSize{result.picture->get_width(), result.picture->get_height()};
-            object_insert(CtImagePng::make_desc(same ? result.picture :
-                result.picture->scale_simple(result.displaySize.width(), result.displaySize.height())), "Insert image");
-        });
+    CtWidgetDesc desc = CtImagePng::make_desc(pixbuf);
+    // One that is wider than the page is shown as wide as it, with all its pixels
+    const CtTextView& view = _active_view();
+    const int maxWidth = static_cast<int>(view.get_text_width() / _pCtMainWin->get_rt_zoom_scale_factor());
+    if (not view.is_table_cell() and maxWidth > 0 and pixbuf->get_width() > maxWidth) {
+        desc.setProperty("display_width", std::to_string(maxWidth));
+        desc.setProperty("display_height", std::to_string(std::max(1, qRound(1. * maxWidth * pixbuf->get_height() / pixbuf->get_width()))));
+    }
+    object_insert(desc, "Insert image");
 }
 
 void CtActions::latex_insert()
@@ -297,65 +302,32 @@ void CtActions::apply_tag_link()
 
 namespace {
 
-struct TocEntry
+// The arrows that CherryTree puts beside the headings, and the format of the text that they hide
+void remove_heading_arrows(CtMainWin* pCtMainWin, const CtTreeIter& node)
 {
-    std::string link;
-    CtString    text;
-    int         depth{0};     // of the node
-    int         h_level{0};   // 0 for a node
-};
-
-// The headings of a page. Each one gets an anchor at its end, when it is not there
-void toc_headings(CtMainWin* pCtMainWin, const CtTreeIter& node, const int depth, std::vector<TocEntry>& entries)
-{
-    const int64_t node_id = node.get_node_id();
-    const std::string node_link = "node " + std::to_string(node_id);
-    entries.push_back(TocEntry{node_link, node.get_node_name(), depth, 0});
-    if (pCtMainWin->get_protected_areas().is_locked(node_id)) return;
     const CtTextBufferPtr pBuffer = node.get_node_text_buffer();
-    if (not pBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), node.get_node_name()));
-
-    struct AnchorChange { int offset; bool replace; CtWidgetDesc desc; };
-    std::vector<AnchorChange> changes;
-    std::map<int, int> count;
-    CtTextIter iter = pBuffer->begin();
-    do {
-        const auto attributes = iter.get_attributes();
-        const auto it = attributes.find(CtConst::TAG_SCALE);
-        if (attributes.end() == it or 2u != it->second.size() or 'h' != it->second[0]) continue;
-        const int h_level = it->second[1] - '0';
-        const std::string anchor = "h" + std::to_string(h_level) + "-" + std::to_string(++count[h_level]);
-        CtTextIter iterEnd{iter};
-        if (not iterEnd.ends_line()) (void)iterEnd.forward_to_line_end();
-        entries.push_back(TocEntry{node_link + " " + anchor, pBuffer->get_text(iter, iterEnd), depth + 1, h_level});
-
-        std::optional<CtWidgetDesc> old;
-        for (const CtWidgetDesc& desc : get_objects(pBuffer, iter.get_offset(), iterEnd.get_offset())) {
-            if (CtAnchWidgType::ImageAnchor == desc.type and 0 != CtStrUtil::is_header_anchor_name(desc.getAnchorName())) old = desc;
-        }
-        if (not old) {
-            changes.push_back({iterEnd.get_offset(), false, CtImageAnchor::make_desc(anchor, CtAnchorExpCollState::Expanded, CtConst::TAG_PROP_VAL_RIGHT)});
-        }
-        else if (anchor != old->getAnchorName()) {
-            CtWidgetDesc desc = *old;
-            desc.setProperty("anchor", anchor);
-            changes.push_back({old->getCharOffset(), true, desc});
-        }
-    } while (iter.forward_line());
-
-    if (changes.empty() or node.get_node_read_only()) return;
+    if (not pBuffer or node.get_node_read_only()) return;
+    std::vector<int> offsets;
+    for (const CtWidgetDesc& desc : get_objects(pBuffer, 0, pBuffer->get_char_count())) {
+        if (CtAnchWidgType::ImageAnchor == desc.type and 0 != CtStrUtil::is_header_anchor_name(desc.getAnchorName())) offsets.push_back(desc.getCharOffset());
+    }
+    if (offsets.empty()) return;
     pCtMainWin->get_tree_view().set_cursor_safe(node);
-    pCtMainWin->text_change(pCtMainWin->get_text_view(), CtMainWin::TextChange::Other, "Insert anchor", [&]() {
-        for (auto it = changes.rbegin(); it != changes.rend(); ++it) { // the offsets of the ones before do not change
-            CtTextIter pos = pBuffer->get_iter_at_offset(it->offset);
-            if (it->replace) pos = pBuffer->erase(pos, pBuffer->get_iter_at_offset(it->offset + 1));
-            (void)insertObject(pBuffer, pos, it->desc);
+    pCtMainWin->text_change(pCtMainWin->get_text_view(), CtMainWin::TextChange::Other, "Delete anchor", [&]() {
+        for (auto it = offsets.rbegin(); it != offsets.rend(); ++it) { // the offsets of the ones before do not change
+            (void)pBuffer->erase(pBuffer->get_iter_at_offset(*it), pBuffer->get_iter_at_offset(*it + 1));
+        }
+        for (int level = 1; level <= 6; ++level) {
+            if (const CtTextTagPtr pTag = pBuffer->get_tag_table()->lookup(CtConst::TAG_INVISIBLE_PREFIX + "h" + std::to_string(level))) {
+                pBuffer->remove_tag(pTag, pBuffer->begin(), pBuffer->end());
+            }
         }
     });
 }
 
 } // namespace
 
+// Where the cursor is, or in the place of the table of contents where it is
 void CtActions::toc_insert()
 {
     if (not _can_format_or_error()) return;
@@ -364,18 +336,59 @@ void CtActions::toc_insert()
         return;
     }
     const CtExporting toc_type = CtDialogs::selnode_selnodeandsub_alltree_dialog(*_pCtMainWin, false/*also_selection*/, nullptr, nullptr, nullptr, nullptr);
-    if (CtExporting::NONESAVE == toc_type) return;
+    if (CtExporting::NONESAVE != toc_type) toc_insert(toc_type);
+}
 
+void CtActions::toc_insert(const CtExporting toc_type)
+{
     const CtTreeIter curr_node = _pCtMainWin->curr_tree_iter();
-    std::vector<TocEntry> entries;
+    CtNodeContent content;
+    const auto f_add = [&content](const CtString& text, std::map<std::string, std::string> attributes) {
+        if (content.length() > 0) content.append(CtConst::CHAR_NEWLINE);
+        attributes[CtConst::TAG_UNDERLINE] = CtConst::TAG_PROP_VAL_NONE;
+        content.append(text, attributes);
+    };
+    int num_entries{0};
+    f_add(_("Table of Contents"), {{CtConst::TAG_SCALE, CtConst::TAG_PROP_VAL_H2}});
+    // An item of a bulleted list, with the same bullet in all its levels
+    const auto f_entry = [&](const CtString& text, const std::string& link, const int level, std::map<std::string, std::string> attributes = {}) {
+        f_add(str::repeat("   ", level) + "• ", {});
+        attributes[CtConst::TAG_LINK] = link;
+        attributes[CtConst::TAG_FOREGROUND] = CtConfig::colLinkWebs; // and not the colour of the links to nodes
+        attributes[CtConst::TAG_UNDERLINE] = CtConst::TAG_PROP_VAL_NONE;
+        content.append(text, attributes);
+        ++num_entries;
+    };
+    const auto f_page = [&](const CtTreeIter& node, int depth, const bool with_name) {
+        const std::string link = "node " + std::to_string(node.get_node_id());
+        if (with_name) {
+            f_entry(node.get_node_name(), link, depth++, {{CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}});
+        }
+        if (_pCtMainWin->get_protected_areas().is_locked(node.get_node_id())) return;
+        const CtTextBufferPtr pBuffer = node.get_node_text_buffer();
+        if (not pBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), node.get_node_name()));
+        remove_heading_arrows(_pCtMainWin, node);
+        const std::vector<CtHeading> headings = CtHeadings::of_page(pBuffer);
+        // One step for each level that the page has: an H5 below an H2 is one step to the right
+        std::set<int> levels;
+        for (const CtHeading& heading : headings) levels.insert(heading.level);
+        for (const CtHeading& heading : headings) {
+            f_entry(heading.text, link + " " + heading.anchor_name(), depth + static_cast<int>(std::distance(levels.begin(), levels.find(heading.level))));
+        }
+    };
+    const std::function<void(const CtTreeIter&, int)> f_node = [&](const CtTreeIter& node, const int depth) {
+        f_page(node, depth, true/*with_name*/);
+        for (CtTreeIter child = node.first_child(); child; ++child) f_node(child, depth + 1);
+    };
     try {
-        std::function<void(const CtTreeIter&, const int)> f_node = [&](const CtTreeIter& node, const int depth) {
-            toc_headings(_pCtMainWin, node, depth, entries);
-            for (CtTreeIter child = node.first_child(); child; ++child) f_node(child, depth + 1);
-        };
-        if (CtExporting::CURRENT_NODE == toc_type) toc_headings(_pCtMainWin, curr_node, 0, entries);
-        else if (CtExporting::CURRENT_NODE_AND_SUBNODES == toc_type) f_node(curr_node, 0);
-        else for (CtTreeIter node = _pCtMainWin->get_tree_store().get_ct_iter_first(); node; ++node) f_node(node, 0);
+        if (CtExporting::ALL_TREE == toc_type) {
+            for (CtTreeIter node = _pCtMainWin->get_tree_store().get_ct_iter_first(); node; ++node) f_node(node, 0);
+        }
+        else {
+            // the page does not need its own name
+            f_page(curr_node, 0, false/*with_name*/);
+            if (CtExporting::CURRENT_NODE_AND_SUBNODES == toc_type) for (CtTreeIter child = curr_node.first_child(); child; ++child) f_node(child, 0);
+        }
     }
     catch (const std::exception& ex) {
         _pCtMainWin->get_tree_view().set_cursor_safe(curr_node);
@@ -383,34 +396,28 @@ void CtActions::toc_insert()
         return;
     }
     _pCtMainWin->get_tree_view().set_cursor_safe(curr_node);
-
-    const CtStringSplittable& bullets = _pCtConfig->charsToc;
-    CtNodeContent content;
-    for (const TocEntry& entry : entries) {
-        const size_t bullet = 0 == entry.h_level ? 0u : std::min(static_cast<size_t>(entry.h_level) + 1u, bullets.size() - 1u);
-        const int indent = entry.depth + std::max(0, entry.h_level - 1);
-        content.append(CtConst::CHAR_NEWLINE + str::repeat("\t", indent) + CtString{bullets[bullet]} + CtConst::CHAR_SPACE);
-        content.append(entry.text, {{CtConst::TAG_LINK, entry.link}});
+    if (0 == num_entries) {
+        CtDialogs::info_dialog(_("No Headings Were Found."), *_pCtMainWin);
+        return;
     }
     CtTextView& view = _pCtMainWin->get_text_view();
-    const int cursor = view.get_buffer()->get_insert()->get_iter().get_offset();
-    _text_replace("Insert table of contents", cursor, cursor, content);
-}
-
-void CtActions::_headers_toc(const bool expand)
-{
-    if (not _is_there_selected_node_or_error()) return;
-    const CtTextBufferPtr pBuffer = _pCtMainWin->curr_buffer();
-    const CtTextRange range = CtList{_pCtConfig, pBuffer}.get_paragraph_iters();
-    const CtAnchorExpCollState from = expand ? CtAnchorExpCollState::Collapsed : CtAnchorExpCollState::Expanded;
-    for (CtAnchoredWidget* pWidget : get_anchored_widgets(pBuffer, range.iter_start.get_offset(), range.iter_end.get_offset())) {
-        auto pAnchor = dynamic_cast<CtImageAnchor*>(pWidget);
-        if (pAnchor and from == pAnchor->get_exp_coll_state()) pAnchor->toggle_exp_coll_state();
+    CtTextIter start = view.get_buffer()->get_insert()->get_iter();
+    CtTextIter end = start;
+    if (CtHeadings::is_contents_line(start)) {
+        start.set_line_offset(0);
+        for (CtTextIter before = start; before.backward_line() and CtHeadings::is_contents_line(before); ) start = before;
+        for (CtTextIter after = end; after.forward_line() and CtHeadings::is_contents_line(after); ) end = after;
+        if (not end.ends_line()) (void)end.forward_to_line_end();
     }
+    else {
+        CtNodeContent lines;
+        if (not start.starts_line()) lines.append(CtConst::CHAR_NEWLINE);
+        lines.append(content);
+        if (not start.ends_line()) lines.append(CtConst::CHAR_NEWLINE);
+        content = lines;
+    }
+    _text_replace("Insert table of contents", start.get_offset(), end.get_offset(), content);
 }
-
-void CtActions::headers_toc_expand()   { _headers_toc(true); }
-void CtActions::headers_toc_collapse() { _headers_toc(false); }
 
 // ---- Text
 
@@ -462,7 +469,6 @@ void CtActions::special_char_insert()
 
 void CtActions::text_selection_lower_case()  { _text_selection_change_case('l'); }
 void CtActions::text_selection_upper_case()  { _text_selection_change_case('u'); }
-void CtActions::text_selection_toggle_case() { _text_selection_change_case('t'); }
 
 void CtActions::_text_selection_change_case(const char change_type)
 {
@@ -483,7 +489,7 @@ void CtActions::_text_selection_change_case(const char change_type)
             continue;
         }
         const CtString text = element.textSpan.text;
-        after.append('l' == change_type ? text.lowercase() : ('u' == change_type ? text.uppercase() : str::swapcase(text)), element.textSpan.attributes);
+        after.append('l' == change_type ? text.lowercase() : text.uppercase(), element.textSpan.attributes);
     }
     _text_replace("Change case", offset, end.get_offset(), after);
     pBuffer->select_range(pBuffer->get_iter_at_offset(offset), pBuffer->get_iter_at_offset(offset + static_cast<int>(after.length())));
@@ -596,8 +602,6 @@ void CtActions::text_row_up()
     CtTextIter iterBefore = pBuffer->get_iter_at_offset(start);
     if (not iterBefore.backward_line()) return;
     const int before = iterBefore.get_offset();
-    // Lines that are hidden are shown first, and nothing moves
-    if (view.expand_collapsed_anchors(std::max(0, before - 1), start - before) > 0) return;
     CtNodeContent content = buildContentFromBuffer(pBuffer, start, end);
     content.append(CtConst::CHAR_NEWLINE);
     content.append(buildContentFromBuffer(pBuffer, before, start - 1));
@@ -617,7 +621,6 @@ void CtActions::text_row_down()
     CtTextIter iterAfter = pBuffer->get_iter_at_offset(end + 1);
     if (not iterAfter.ends_line()) (void)iterAfter.forward_to_line_end();
     const int after = iterAfter.get_offset();
-    if (view.expand_collapsed_anchors(end, after - end) > 0) return;
     CtNodeContent content = buildContentFromBuffer(pBuffer, end + 1, after);
     content.append(CtConst::CHAR_NEWLINE);
     const int newStart = start + static_cast<int>(content.length());

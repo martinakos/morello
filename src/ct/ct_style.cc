@@ -99,6 +99,14 @@ QColor button_colour(const QStyleOption* pOption)
     return pOption->state & QStyle::State_MouseOver ? mix(base, text, 0.05) : base;
 }
 
+// The button that does what the window is for
+bool is_main_button(const QStyleOption* pOption, const QWidget* pWidget)
+{
+    const auto pButton = qstyleoption_cast<const QStyleOptionButton*>(pOption);
+    if (not pButton or not (pOption->state & QStyle::State_Enabled) or pButton->features & QStyleOptionButton::Flat) return false;
+    return pButton->features & QStyleOptionButton::DefaultButton or (pWidget and pWidget->property(MAIN_BUTTON_PROPERTY).toBool());
+}
+
 // A line of one pixel around
 void draw_box(QPainter* pPainter, const QRect& rect, const QColor& fill, const QColor& border, const qreal radius = RADIUS)
 {
@@ -452,7 +460,7 @@ int CtStyle::styleHint(const StyleHint hint, const QStyleOption* pOption, const 
 {
     switch (hint) {
         case SH_DialogButtonLayout:              return QDialogButtonBox::GnomeLayout;
-        case SH_DialogButtonBox_ButtonsHaveIcons:return 1;
+        case SH_DialogButtonBox_ButtonsHaveIcons:return 0;
         case SH_UnderlineShortcut:               return _altIsDown ? 1 : 0;
         case SH_EtchDisabledText:                return 0;
         case SH_ScrollBar_Transient:             return 0; // CtScrollBarFader does it
@@ -711,6 +719,12 @@ void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* 
             const bool isPressed = pOption->state & (State_Sunken | State_On);
             if (pButton and pButton->features & QStyleOptionButton::Flat and not isPressed and not (pOption->state & State_MouseOver)) return;
             const bool showFocus = pOption->state & State_HasFocus and pOption->state & State_KeyboardFocusChange;
+            if (is_main_button(pOption, pWidget)) {
+                const QColor accent = accent_colour(pOption), text = palette.color(QPalette::HighlightedText);
+                const QColor fill = isPressed ? mix(accent, text, 0.2) : pOption->state & State_MouseOver ? mix(accent, text, 0.1) : accent;
+                draw_box(pPainter, rect, fill, showFocus ? palette.color(QPalette::Text) : fill);
+                return;
+            }
             draw_box(pPainter, rect, button_colour(pOption), showFocus ? accent_colour(pOption) : border_colour(pOption));
             return;
         }
@@ -876,6 +890,14 @@ void CtStyle::drawControl(const ControlElement element, const QStyleOption* pOpt
                 draw_arrow(pPainter, visualRect(pOption->direction, rect, QRect{rect.right() - 22, rect.y(), 16, rect.height()}), Qt::DownArrow, palette.color(QPalette::ButtonText));
             }
             return;
+        case CE_PushButtonLabel:
+            if (const auto pButton = qstyleoption_cast<const QStyleOptionButton*>(pOption); pButton and is_main_button(pOption, pWidget)) {
+                QStyleOptionButton button{*pButton};
+                button.palette.setColor(QPalette::ButtonText, QApplication::palette().color(QPalette::Active, QPalette::HighlightedText));
+                QProxyStyle::drawControl(element, &button, pPainter, pWidget);
+                return;
+            }
+            break;
         case CE_MenuItem:
             _draw_menu_item(pOption, pPainter, pWidget);
             return;

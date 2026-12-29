@@ -74,6 +74,7 @@ public:
     void                   build_menubar(QMenuBar* pMenuBar);
     // The menus of the menu bar in one: the entries of the File menu, and then the other menus
     void                   fill_file_menu(QMenu* pMenu);
+    void                   fill_help_menu(QMenu* pMenu);
     // Fills the menus of the recent documents when they are opened
     void                   set_recent_docs_filler(const FillMenu& f_fill) { _fRecentDocsMenu = f_fill; }
     void                   fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType);

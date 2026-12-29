@@ -26,6 +26,7 @@
 #include "ct_buffer_converter.h"
 #include "ct_config.h"
 #include "ct_filesystem.h"
+#include "ct_headings.h"
 #include "ct_treestore.h"
 #include "ct_types.h"
 #include <list>
@@ -87,6 +88,7 @@ private:
                                          const CtTextIter& end_iter,
                                          const CtCurrAttributesMap& curr_attributes,
                                          const bool single_file);
+    static std::string _heading_name(int64_t node_id, const CtHeading& heading);
     static std::string _get_href_from_link_prop_val(CtMainWin* const pCtMainWin, const CtString& link_prop_val, const bool single_file);
     static CtString _get_html_filename(const CtTreeIter& tree_iter);
 

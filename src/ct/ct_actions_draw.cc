@@ -24,11 +24,6 @@
 #include "ct_actions.h"
 #include "ct_drawing.h"
 
-void CtActions::new_drawing_canvas()
-{
-    if (_is_there_selected_node_or_error()) _pCtMainWin->get_drawing_overlay()->beginCreateCanvas();
-}
-
 void CtActions::toggle_drawing_mode()
 {
     CtDrawingOverlay* const pOverlay = _pCtMainWin->get_drawing_overlay();

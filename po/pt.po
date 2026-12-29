@@ -56,6 +56,9 @@ msgstr "Não é possível inserir uma linha horizontal numa célula de tabela."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Falha ao obter o conteúdo do nó '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Não foram encontrados títulos."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Não é possível inserir um índice numa célula de tabela enriquecida."
@@ -162,9 +165,6 @@ msgstr "Nenhuma formatação de texto predefinida foi feita nesta sessão."
 
 msgid "Link Name"
 msgstr "Nome da ligação"
-
-msgid "Insert/Edit Link"
-msgstr "Inserir/Editar ligação"
 
 msgid "Pick a Foreground Color"
 msgstr "Escolha uma cor do primeiro plano"
@@ -315,12 +315,6 @@ msgstr "Remover a proteção por palavra-passe?"
 msgid "This document has no password protected areas."
 msgstr "Este documento não tem áreas protegidas por palavra-passe."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "O tamanho dos ícones da barra de ferramentas já está no valor máximo."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "O tamanho dos ícones da barra de ferramentos já está no valor mínimo."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Eliminações por agentes de IA permitidas até às %s"
@@ -415,19 +409,11 @@ msgstr "Permitir"
 msgid "Pick a Color"
 msgstr "Escolha uma cor"
 
-msgid "Image Properties"
-msgstr "Propriedades da imagem"
-
 msgid "Rotate Left"
 msgstr "Rodas para a _esquerda"
 
 msgid "Rotate Right"
 msgstr "Rodar para a _direita"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Para recortar a imagem, selecione a área com o rato antes de clicar em OK"
 
 msgid "Flip Horizontally"
 msgstr "Virar horizontal"
@@ -435,11 +421,11 @@ msgstr "Virar horizontal"
 msgid "Flip Vertically"
 msgstr "Virar vertical"
 
-msgid "Pixels"
-msgstr "Píxeis"
-
 msgid "Percentage"
 msgstr "Percentagem"
+
+msgid "Original Size"
+msgstr "Tamanho original"
 
 msgid "Lock aspect ratio"
 msgstr "Manter proporções"
@@ -452,6 +438,9 @@ msgstr "Altura"
 
 msgid "Show OCR Text"
 msgstr "Mostrar o texto OCR"
+
+msgid "Information"
+msgstr "Informações"
 
 msgid "OCR"
 msgstr "OCR"
@@ -467,12 +456,6 @@ msgstr "Nenhum texto encontrado"
 
 msgid "Not scanned"
 msgstr "Não digitalizado"
-
-msgid "Rescan OCR"
-msgstr "Repetir OCR"
-
-msgid "Latex Text"
-msgstr "Código Latex"
 
 msgid "Tutorial"
 msgstr "Tutorial"
@@ -516,11 +499,11 @@ msgstr "Fundo"
 msgid "Color"
 msgstr "Cor"
 
+msgid "Default Color"
+msgstr "Cor predefinida"
+
 msgid "Opacity"
 msgstr "Opacidade"
-
-msgid "Appearance"
-msgstr "Aspeto"
 
 msgid "Corner Radius"
 msgstr "Raio dos cantos"
@@ -531,29 +514,11 @@ msgstr "Mostrar o contorno da tela quando está inativa"
 msgid "Insert Table"
 msgstr "Inserir tabela"
 
-msgid "Table Size"
-msgstr "Tamanho da tabela"
-
 msgid "Rows"
 msgstr "Linhas"
 
 msgid "Columns"
 msgstr "Colunas"
-
-msgid "Column Properties"
-msgstr "Propriedades da coluna"
-
-msgid "Min Width"
-msgstr "Largura mínima"
-
-msgid "Min Height"
-msgstr "Altura mínima"
-
-msgid "Import from CSV File"
-msgstr "Importar de um ficheiro CSV"
-
-msgid "Edit Table Properties"
-msgstr "Editar propriedades da tabela"
 
 msgid "None"
 msgstr "Nenhum"
@@ -579,6 +544,9 @@ msgstr "Largura da coluna"
 msgid "Row Height"
 msgstr "Altura da linha"
 
+msgid "From CSV File..."
+msgstr "De ficheiro CSV..."
+
 msgid "Left"
 msgstr "Esquerda"
 
@@ -597,20 +565,8 @@ msgstr "Meio"
 msgid "Bottom"
 msgstr "Fundo"
 
-msgid "Text Alignment"
-msgstr "Alinhamento do texto"
-
-msgid "Horizontal:"
-msgstr "Horizontal:"
-
-msgid "Vertical:"
-msgstr "Vertical:"
-
 msgid "Wrap text"
 msgstr "Moldar texto"
-
-msgid "Text Reflow"
-msgstr "Moldagem do texto"
 
 msgid "Border"
 msgstr "Contorno"
@@ -646,17 +602,11 @@ msgstr ""
 "De forma a limpar essas exclusões, utilize o menu:\n"
 "Presquisa -> Limpar todas as exclusões da pesquisa"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Pelo menos um nó não foi alterado porque é só de leitura."
-
 msgid "Node Name"
 msgstr "Nome do nó"
 
 msgid "Line"
 msgstr "Linha"
-
-msgid "Line Content"
-msgstr "Conteúdo da linha"
 
 msgid "Text in Images"
 msgstr "Texto em imagens"
@@ -664,17 +614,11 @@ msgstr "Texto em imagens"
 msgid "Canvas"
 msgstr "Tela"
 
+msgid "Read only: it stays as it is"
+msgstr "Só de leitura: fica como está"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Substituir em Múltiplos nós"
-
-msgid "Replace in Current Node"
-msgstr "Substituir no nó atual"
-
-msgid "Search in Multiple Nodes"
-msgstr "Pesquisar em vários nós"
-
-msgid "Search in Current Node"
-msgstr "Pesquisar no nó atual"
 
 msgid "Search for"
 msgstr "A procurar por"
@@ -703,44 +647,20 @@ msgstr "Independente do contexto"
 msgid "Override Exclusions"
 msgstr "Anular Exclusões"
 
-msgid "More Words, Exact Match"
-msgstr "Mais palavras. Procura exacta."
+msgid "Several Words"
+msgstr "Várias palavras"
 
-msgid "More Words, Disregard Order"
-msgstr "Mais palavras. Ignorar ordem."
+msgid "Exact Phrase"
+msgstr "Frase exata"
 
-msgid "More Words, Match Any"
-msgstr "Mais palavras. Encontrar qualquer uma."
+msgid "All Words"
+msgstr "Todas as palavras"
+
+msgid "Any Word"
+msgstr "Qualquer palavra"
 
 msgid "Forward"
 msgstr "Para frente"
-
-msgid "Backward"
-msgstr "Para trás"
-
-msgid "All, List Matches"
-msgstr "Tudo, Listar Resultados"
-
-msgid "First From Selection"
-msgstr "Primeiro da seleção"
-
-msgid "First in All Range"
-msgstr "Primeiro em todo o alcance"
-
-msgid "Time filter"
-msgstr "Fitro de tempo"
-
-msgid "Node Created After"
-msgstr "Criar nó depois"
-
-msgid "Node Created Before"
-msgstr "Criar nó antes"
-
-msgid "Node Modified After"
-msgstr "Modificar nó depois"
-
-msgid "Node Modified Before"
-msgstr "Modificar nó antes"
 
 msgid "Node Content"
 msgstr "Conteúdo do nó"
@@ -751,17 +671,14 @@ msgstr "Nome do nó e etiquetas"
 msgid "Drawing Canvases"
 msgstr "Telas de desenho"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Apenas Nó selecionado e subnós"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Exibir Janela de Pesquisar/Substituir Iterativo"
-
 msgid "Replace in Link Targets"
 msgstr "Substituir nos Destinos das Ligações"
 
-msgid "Replace options"
-msgstr "Opções de substituição"
+msgid "All Nodes"
+msgstr "Todos os nós"
+
+msgid "With Subnodes"
+msgstr "Com subnós"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -771,31 +688,39 @@ msgstr ""
 "apagadas.\n"
 "Deseja continuar?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Substituídos: %s. Um só Desfazer repõe tudo."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"As páginas mudaram desde a procura e nada foi substituído.\n"
+"A lista é nova: verifique-a e prima o botão outra vez."
+
+msgid "Replace 1 Match"
+msgstr "Substituir 1 resultado"
+
+msgid "Replace %s Matches"
+msgstr "Substituir %s resultados"
+
 msgid "Matches"
 msgstr "Resultados"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "A sequência '%s' não foi encontrado"
 
 msgid "Close"
 msgstr "Fechar"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Esconder (Restaura com '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Iterar o último Pesquisar/Substituir"
-
-msgid "Find Previous"
-msgstr "Localizar anterior"
-
-msgid "Find Next"
-msgstr "Localizar próximo"
+msgid "Look in"
+msgstr "Procurar em"
 
 msgid "Replace"
 msgstr "Substituir"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Select All"
+msgstr "Selecionar tudo"
 
 msgid "Undo"
 msgstr "Reverter"
@@ -862,6 +787,9 @@ msgstr "Remover da paleta a cor do utilizador"
 msgid "Remove"
 msgstr "Remover"
 
+msgid "Add a tag"
+msgstr "Adicionar uma etiqueta"
+
 msgid "Select"
 msgstr "Selecionar"
 
@@ -874,6 +802,18 @@ msgstr "Criado"
 msgid "Modified"
 msgstr "Modificado"
 
+msgid "Any Time"
+msgstr "Qualquer data"
+
+msgid "After"
+msgstr "Depois de"
+
+msgid "Before"
+msgstr "Antes de"
+
+msgid "Between"
+msgstr "Entre"
+
 msgid "Select File"
 msgstr "Selecione o Ficheiro"
 
@@ -883,33 +823,15 @@ msgstr "Selecione uma pasta"
 msgid "Save File as"
 msgstr "Guardar ficheiro como"
 
-msgid "To WebSite"
-msgstr "Para WebSite"
-
-msgid "To File"
-msgstr "Para Ficheiro"
-
-msgid "To Folder"
-msgstr "Para Pasta"
-
-msgid "To Node"
-msgstr "Para Nó"
-
-msgid "Anchor Name (optional)"
-msgstr "Nome da âncora (opcional)"
-
 msgid "Find"
 msgstr "Procurar"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Não há nenhuma âncora no nó selecionado."
-
-msgid "Choose Existing Anchor"
-msgstr "Escolha uma âncora existente"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "A sequência '%s' não foi encontrado"
+
+msgid "Ticked: %s of %s"
+msgstr "Assinalados: %s de %s"
 
 msgid "Command Palette"
 msgstr "Paleta de Comandos"
@@ -944,17 +866,14 @@ msgstr "Sublinhado"
 msgid "Strikethrough"
 msgstr "Rasurado"
 
-msgid "Use Selected Color"
-msgstr "Escolher Cor"
-
 msgid "Use Selected Icon"
 msgstr "Escolher Ícone"
 
 msgid "Select Node Icon"
 msgstr "Selecione um ícone para o nó"
 
-msgid "Tags for Searching"
-msgstr "Etiquetas para pesquisa"
+msgid "Default Icon"
+msgstr "Ícone predefinido"
 
 msgid "Choose Existing Tag"
 msgstr "Escolha uma etiqueta existente"
@@ -995,6 +914,9 @@ msgstr "Tamanho total"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Prima Enter para procurar"
 
 msgid "Images"
 msgstr "Imagens"
@@ -1426,6 +1348,9 @@ msgstr "Tabela"
 msgid "File"
 msgstr "Ficheiro"
 
+msgid "Folder"
+msgstr "Pasta"
+
 msgid "_New Instance..."
 msgstr "Nova _sessão..."
 
@@ -1486,12 +1411,6 @@ msgstr "Exporta as Preferências"
 msgid "Tree In_fo"
 msgstr "_Informações da árvore"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Caminho do Documento para a Área de Transferência"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Copiar o caminho do documento para a área de transferência"
-
 msgid "_Quit"
 msgstr "_Sair"
 
@@ -1549,23 +1468,17 @@ msgstr "Inserir _Âncora..."
 msgid "Insert an Anchor"
 msgstr "Inserir uma âncora"
 
-msgid "New _Drawing Canvas"
-msgstr "_Nova tela de desenho"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Criar uma nova tela de desenho"
-
 msgid "Canvas _Editing Mode"
 msgstr "Modo de ed_ição de telas"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Ativar/desativar o modo de edição de telas"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Insere TDC e compactador de cabeçalhos..."
+msgid "Insert T_OC..."
+msgstr "Inserir índi_ce..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Insere Tabela de Conteúdos e compactador/expansor de cabeçalhos"
+msgid "Insert Table of Contents"
+msgstr "Inserir índice"
 
 msgid "Insert Timestam_p"
 msgstr "Insere marcação de tem_po"
@@ -1599,12 +1512,6 @@ msgstr "_Tornar em Maiúsculas Seleção/Palavra"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Torna em maiúscula a região selecionada"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "_Alternar Maiúsculas/Minúsculas a Seleção/Palavra"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Alterna o estado de capitalização da Seleção"
 
 msgid "Cu_t"
 msgstr "_Cortar"
@@ -1816,12 +1723,6 @@ msgstr "Alinhar célula _à direita"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Alinhar à direita o conteúdo da célula atual"
 
-msgid "_Edit Table Properties..."
-msgstr "_Editar propriedades da tabela..."
-
-msgid "Edit the Table Properties"
-msgstr "Altera as propriedades da tabela"
-
 msgid "Export _to CSV File..."
 msgstr "_Exportar para um ficheiro CSV..."
 
@@ -1831,17 +1732,17 @@ msgstr "Exporta tabela como um ficheiro CSV"
 msgid "Format"
 msgstr "Formatação"
 
-msgid "Format Clo_ne"
-msgstr "C_lonar Formatação"
+msgid "Copy Format"
+msgstr "Copiar formato"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Clona o último tipo de formatação de texto"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Copiar o formato do texto no cursor"
 
-msgid "Repeat _Last Format"
-msgstr "Repetir a _última formatação"
+msgid "Apply Format"
+msgstr "Aplicar formato"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Repetir o último tipo de formatação de texto"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Aplicar o formato copiado, ou o último usado, ao texto selecionado"
 
 msgid "_Remove Formatting"
 msgstr "_Remover Formatação"
@@ -1914,18 +1815,6 @@ msgstr "Alternar h_4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Alterna o estado de h4 do estado selecionado"
-
-msgid "Toggle h_5 Property"
-msgstr "Alternar h_5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Alterna o estado de h5 do estado selecionado"
-
-msgid "Toggle h_6 Property"
-msgstr "Alternar h_6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Alterna o estado de h6 do estado selecionado"
 
 msgid "Toggle _Small Property"
 msgstr "Alternar Texto _Pequeno"
@@ -2004,18 +1893,6 @@ msgstr "_Diminuir recuo do Parágrafo"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Diminui o recuo do parágrafo atual"
-
-msgid "_Expand TOC Headers"
-msgstr "_Expandir cabeçalhos tabela índice"
-
-msgid "Expand TOC Headers"
-msgstr "Expandir cabeçalhos tabela índice"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Condensar cabeçalhos tabela índice"
-
-msgid "Collapse TOC Headers"
-msgstr "Condensar cabeçalhos tabela índice"
 
 msgid "Tools"
 msgstr "Ferramentas"
@@ -2098,8 +1975,8 @@ msgstr "_Colar os Nós e Subnos"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Cole os Nós e Subnós copiados"
 
-msgid "C_hange Node Properties..."
-msgstr "Alterar as _propriedades do nó..."
+msgid "Node Pr_operties..."
+msgstr "_Propriedades do nó..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Edita as propriedades do nó selecionado"
@@ -2245,18 +2122,6 @@ msgstr "Procurar em múltiplos nó_s..."
 msgid "Find in Multiple Nodes"
 msgstr "Procurar em múltiplos nó_s"
 
-msgid "Find _Again"
-msgstr "Localizar _novamente"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Itera a última operação de pesquisa"
-
-msgid "Find _Back"
-msgstr "Procurar _reverso"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Itera a última operação de Encontrar na direção oposta"
-
 msgid "_Replace in Node Content..."
 msgstr "_Substituir no nó..."
 
@@ -2265,12 +2130,6 @@ msgstr "Substitui no conteúdo do nó selecionado"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Substituir em múltiplos nós..."
-
-msgid "Replace A_gain"
-msgstr "Substituir no_vamente"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Itera a última operação de substituição"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Mostrar Janela T_odos os Resultados..."
@@ -2306,12 +2165,6 @@ msgstr "Mostrar/Esconder Barra de Ferra_mentas"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Alterna Mostrar/Esconder Barra de ferramentas"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Mostrar/Esconder Barra de Ferra_mentas"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Alterna Mostrar/Esconder Barra de ferramentas"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Mostrar/Esconder Barra de Ferra_mentas"
 
@@ -2329,18 +2182,6 @@ msgstr "Alternar _Foco Árvore/Texto"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Alterna o foco entre árvore e texto"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Aumentar o tamanho dos ícones da barra de ferramentas"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Aumenta o tamanho dos ícones da barra de ferramentas"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_Diminuir o tamanho dos ícones da barra de ferramentas"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Diminui o tamanho dos ícones da barra de ferramentas"
 
 msgid "Zoom _In"
 msgstr "Am_pliar"
@@ -2537,12 +2378,6 @@ msgstr "Renomear"
 msgid "Rename Embedded File"
 msgstr "Renomear ficheiro Inserido"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "_Salvar CaixaLatex como PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Salva a Caixa Latex selecionada como um ficheiro PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Editar a caixa de código Latex..."
 
@@ -2573,8 +2408,8 @@ msgstr "_Salvar imagem como PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Salva a imagem selecionada como um ficheiro PNG"
 
-msgid "Image _Properties..."
-msgstr "_Propriedades da imagem..."
+msgid "C_rop Image"
+msgstr "_Recortar imagem"
 
 msgid "C_ut Image"
 msgstr "Re_cortar imagem"
@@ -2615,12 +2450,6 @@ msgstr "Ler por OCR o texto desta imagem"
 msgid "Edit the Underlying Link"
 msgstr "Edita o link selecionado"
 
-msgid "C_ut Link"
-msgstr "C_ortar Link"
-
-msgid "Cut the Selected Link"
-msgstr "Corta o link selecionado"
-
 msgid "_Copy Link"
 msgstr "_Copiar link"
 
@@ -2629,12 +2458,6 @@ msgstr "Copia o link selecionado"
 
 msgid "Dismiss the Selected Link"
 msgstr "Remove o link selecionado"
-
-msgid "_Delete Link"
-msgstr "_Apagar link"
-
-msgid "Delete the Selected Link"
-msgstr "Apaga o link selecionado"
 
 msgid "Tree Explorer"
 msgstr "Explorar árvore"
@@ -2695,6 +2518,9 @@ msgstr "Usar caminhos relativos para ficheiros e pastas"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Moldar linhas nos novos nós"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Clique três vezes para selecionar todo o parágrafo"
 
 msgid "Text Editor"
 msgstr "Editor de texto"
@@ -3032,6 +2858,9 @@ msgstr "Menu:"
 msgid "Link"
 msgstr "Ligação"
 
+msgid "Website"
+msgstr "Sítio web"
+
 msgid "Table Cell"
 msgstr "Célula de tabela"
 
@@ -3212,14 +3041,11 @@ msgstr "Título 6"
 msgid "Highlight"
 msgstr "Realçar"
 
-msgid "Clone"
-msgstr "Clonar"
-
-msgid "Again"
-msgstr "Repetir"
-
 msgid "Code"
 msgstr "Código"
+
+msgid "Spelling"
+msgstr "Ortografia"
 
 msgid "Bullets"
 msgstr "Marcas"
@@ -3245,10 +3071,7 @@ msgstr "Imagem"
 msgid "Drawing"
 msgstr "Desenho"
 
-msgid "Draw"
-msgstr "Desenhar"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Sumário"
 
 msgid "Symbol"
@@ -3359,6 +3182,9 @@ msgstr "Moldar texto"
 msgid "No Fill"
 msgstr "Sem preenchimento"
 
+msgid "Pixels"
+msgstr "Píxeis"
+
 msgid "Keep Shape"
 msgstr "Manter forma"
 
@@ -3374,11 +3200,23 @@ msgstr "Inverter vertical"
 msgid "Crop"
 msgstr "Recortar"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter recorta, Esc cancela"
+
 msgid "Show Text"
 msgstr "Mostrar texto"
 
 msgid "Find a node"
 msgstr "Procurar um nó"
+
+msgid "Place in the Node"
+msgstr "Local no nó"
+
+msgid "Start of the Node"
+msgstr "Início do nó"
+
+msgid "Insert Link"
+msgstr "Inserir ligação"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Tem a certeza que quer restaurar os valores padrão?"

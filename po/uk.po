@@ -60,6 +60,9 @@ msgstr "Вставлення горизонтальної лінії в комі
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Не вдалося отримати вміст гілки '%s'"
 
+msgid "No Headings Were Found."
+msgstr "Заголовків не знайдено."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Вставлення змісту в комірку форматованої таблиці не підтримується."
@@ -166,9 +169,6 @@ msgstr "В цій сесії не було операцій форматуван
 
 msgid "Link Name"
 msgstr "Назва посилання"
-
-msgid "Insert/Edit Link"
-msgstr "Вставити / Редагувати посилання"
 
 msgid "Pick a Foreground Color"
 msgstr "Вибор кольору тексту"
@@ -317,12 +317,6 @@ msgstr "Прибрати захист паролем?"
 msgid "This document has no password protected areas."
 msgstr "У цьому документі немає областей, захищених паролем."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Розмір іконок панелі інструментів максимальний."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Розмір іконок панелі інструментів мінімальний."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Вилучення агентами ШІ дозволено до %s"
@@ -417,19 +411,11 @@ msgstr "Дозволити"
 msgid "Pick a Color"
 msgstr "Вибор кольору"
 
-msgid "Image Properties"
-msgstr "Параметри зображення"
-
 msgid "Rotate Left"
 msgstr "Обертати ліворуч"
 
 msgid "Rotate Right"
 msgstr "Обертати праворуч"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Щоб обрізати зображення, виділіть область мишкою перед тим, як натиснути ОК"
 
 msgid "Flip Horizontally"
 msgstr "Перевернути горизонтально"
@@ -437,11 +423,11 @@ msgstr "Перевернути горизонтально"
 msgid "Flip Vertically"
 msgstr "Перевернути вертикально"
 
-msgid "Pixels"
-msgstr "Пікселі"
-
 msgid "Percentage"
 msgstr "Відсотки"
+
+msgid "Original Size"
+msgstr "Початковий розмір"
 
 msgid "Lock aspect ratio"
 msgstr "Зберігати пропорції"
@@ -454,6 +440,9 @@ msgstr "Висота"
 
 msgid "Show OCR Text"
 msgstr "Показати текст OCR"
+
+msgid "Information"
+msgstr "Відомості"
 
 msgid "OCR"
 msgstr "OCR"
@@ -469,12 +458,6 @@ msgstr "Текст не знайдено"
 
 msgid "Not scanned"
 msgstr "Не відскановано"
-
-msgid "Rescan OCR"
-msgstr "Повторити OCR"
-
-msgid "Latex Text"
-msgstr "LaTeX текст"
 
 msgid "Tutorial"
 msgstr "Підручник"
@@ -518,11 +501,11 @@ msgstr "Тло"
 msgid "Color"
 msgstr "Колір"
 
+msgid "Default Color"
+msgstr "Типовий колір"
+
 msgid "Opacity"
 msgstr "Непрозорість"
-
-msgid "Appearance"
-msgstr "Вигляд"
 
 msgid "Corner Radius"
 msgstr "Радіус кутів"
@@ -533,29 +516,11 @@ msgstr "Показувати межу полотна, коли воно неак
 msgid "Insert Table"
 msgstr "Вставити таблицю"
 
-msgid "Table Size"
-msgstr "Розмір таблиці"
-
 msgid "Rows"
 msgstr "Рядки"
 
 msgid "Columns"
 msgstr "Стовпці"
-
-msgid "Column Properties"
-msgstr "Властивості стовпця"
-
-msgid "Min Width"
-msgstr "Мінімальна ширина"
-
-msgid "Min Height"
-msgstr "Найменша висота"
-
-msgid "Import from CSV File"
-msgstr "Імпорт з файлу CSV"
-
-msgid "Edit Table Properties"
-msgstr "Редагувати параметри таблиці"
 
 msgid "None"
 msgstr "Немає"
@@ -581,6 +546,9 @@ msgstr "Ширина стовпця"
 msgid "Row Height"
 msgstr "Висота рядка"
 
+msgid "From CSV File..."
+msgstr "З файлу CSV..."
+
 msgid "Left"
 msgstr "Ліворуч"
 
@@ -599,20 +567,8 @@ msgstr "Посередині"
 msgid "Bottom"
 msgstr "Унизу"
 
-msgid "Text Alignment"
-msgstr "Вирівнювання тексту"
-
-msgid "Horizontal:"
-msgstr "По горизонталі:"
-
-msgid "Vertical:"
-msgstr "По вертикалі:"
-
 msgid "Wrap text"
 msgstr "Переносити текст"
-
-msgid "Text Reflow"
-msgstr "Перенесення тексту"
 
 msgid "Border"
 msgstr "Межа"
@@ -648,17 +604,11 @@ msgstr ""
 "Щоб очистити всі виключення, скористайтеся меню:\n"
 "Пошук -> Очистити всі виключення з пошуку"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Щонайменше одну гілку не змінено, бо вона доступна лише для читання."
-
 msgid "Node Name"
 msgstr "Назва гілки"
 
 msgid "Line"
 msgstr "Рядок"
-
-msgid "Line Content"
-msgstr "Зміст рядка"
 
 msgid "Text in Images"
 msgstr "Текст на зображеннях"
@@ -666,17 +616,11 @@ msgstr "Текст на зображеннях"
 msgid "Canvas"
 msgstr "Полотно"
 
+msgid "Read only: it stays as it is"
+msgstr "Лише читання: залишиться як є"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Заміна в декількох гілках"
-
-msgid "Replace in Current Node"
-msgstr "Заміна в поточній гілці"
-
-msgid "Search in Multiple Nodes"
-msgstr "Пошук в декількох гілках"
-
-msgid "Search in Current Node"
-msgstr "Пошук в поточній гілці"
 
 msgid "Search for"
 msgstr "Шукати"
@@ -705,44 +649,20 @@ msgstr "Нечутливий до наголосу"
 msgid "Override Exclusions"
 msgstr "Ігнорувати виключення"
 
-msgid "More Words, Exact Match"
-msgstr "Декілька слів, точна співпадання"
+msgid "Several Words"
+msgstr "Кілька слів"
 
-msgid "More Words, Disregard Order"
-msgstr "Декілька слів, ігнорувати порядок"
+msgid "Exact Phrase"
+msgstr "Точна фраза"
 
-msgid "More Words, Match Any"
-msgstr "Декілька слів, будь-який співпадання"
+msgid "All Words"
+msgstr "Усі слова"
+
+msgid "Any Word"
+msgstr "Будь-яке слово"
 
 msgid "Forward"
 msgstr "Вперед"
-
-msgid "Backward"
-msgstr "Назад"
-
-msgid "All, List Matches"
-msgstr "Весь список співпадань"
-
-msgid "First From Selection"
-msgstr "Перше від виділення"
-
-msgid "First in All Range"
-msgstr "Перше по всьому діапазону"
-
-msgid "Time filter"
-msgstr "Часовий фільтр"
-
-msgid "Node Created After"
-msgstr "Гілка створена після"
-
-msgid "Node Created Before"
-msgstr "Гілка створена перед"
-
-msgid "Node Modified After"
-msgstr "Гілка змінена після"
-
-msgid "Node Modified Before"
-msgstr "Гілка змінена перед"
 
 msgid "Node Content"
 msgstr "Зміст гілки"
@@ -753,17 +673,14 @@ msgstr "Назва гілки та теги"
 msgid "Drawing Canvases"
 msgstr "Полотна для малювання"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Тільки виділені гілки з дочірніми гілками"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Показати діалог останніх замін"
-
 msgid "Replace in Link Targets"
 msgstr "Замінити в цілях посилань"
 
-msgid "Replace options"
-msgstr "Параметри заміни"
+msgid "All Nodes"
+msgstr "Усі вузли"
+
+msgid "With Subnodes"
+msgstr "З підвузлами"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -772,31 +689,39 @@ msgstr ""
 "Поле заміни пусте: всі знайдені збіги буде видалено.\n"
 "Бажаєте продовжити?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Замінено: %s. Одне скасування поверне все."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Сторінки змінилися після пошуку, і нічого не було замінено.\n"
+"Список новий: перевірте його та натисніть кнопку ще раз."
+
+msgid "Replace 1 Match"
+msgstr "Замінити 1 збіг"
+
+msgid "Replace %s Matches"
+msgstr "Замінити збіги: %s"
+
 msgid "Matches"
 msgstr "Співпадання"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Шаблон '%s' не знайдено</b>"
 
 msgid "Close"
 msgstr "Закрити"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Cховати (Відновити з '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Повторити останню заміну"
-
-msgid "Find Previous"
-msgstr "Найти попередній"
-
-msgid "Find Next"
-msgstr "Найти наступний"
+msgid "Look in"
+msgstr "Шукати в"
 
 msgid "Replace"
 msgstr "Замінити"
+
+msgid "Filters"
+msgstr "Фільтри"
+
+msgid "Select All"
+msgstr "Вибрати все"
 
 msgid "Undo"
 msgstr "Відмінити"
@@ -863,6 +788,9 @@ msgstr "Вилучити колір користувача з палітри"
 msgid "Remove"
 msgstr "Видалити"
 
+msgid "Add a tag"
+msgstr "Додати тег"
+
 msgid "Select"
 msgstr "Вибрати"
 
@@ -875,6 +803,18 @@ msgstr "Створено"
 msgid "Modified"
 msgstr "Змінено"
 
+msgid "Any Time"
+msgstr "Будь-який час"
+
+msgid "After"
+msgstr "Після"
+
+msgid "Before"
+msgstr "До"
+
+msgid "Between"
+msgstr "Між"
+
 msgid "Select File"
 msgstr "Зберегти файл"
 
@@ -884,33 +824,15 @@ msgstr "Виберіть каталог"
 msgid "Save File as"
 msgstr "Зберегти файл як"
 
-msgid "To WebSite"
-msgstr "Вебсайт"
-
-msgid "To File"
-msgstr "Файл"
-
-msgid "To Folder"
-msgstr "Каталог"
-
-msgid "To Node"
-msgstr "Гілка"
-
-msgid "Anchor Name (optional)"
-msgstr "Назва якоря (по бажанню)"
-
 msgid "Find"
 msgstr "Знайти"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "В виділеній гілці немає якорів."
-
-msgid "Choose Existing Anchor"
-msgstr "Виберіть існуючий якір"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Шаблон '%s' не знайдено"
+
+msgid "Ticked: %s of %s"
+msgstr "Позначено: %s з %s"
 
 msgid "Command Palette"
 msgstr "Палітра команд"
@@ -945,17 +867,14 @@ msgstr "Підкреслювання"
 msgid "Strikethrough"
 msgstr "Закреслений"
 
-msgid "Use Selected Color"
-msgstr "Використовувати вибраний колір"
-
 msgid "Use Selected Icon"
 msgstr "Використовувати іконку"
 
 msgid "Select Node Icon"
 msgstr "Іконка для гілки"
 
-msgid "Tags for Searching"
-msgstr "Теги для пошуку"
+msgid "Default Icon"
+msgstr "Типова піктограма"
 
 msgid "Choose Existing Tag"
 msgstr "Виберіть існуючий тег"
@@ -996,6 +915,9 @@ msgstr "Загальний розмір"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Натисніть Enter для пошуку"
 
 msgid "Images"
 msgstr "Зображення"
@@ -1424,6 +1346,9 @@ msgstr "Таблиця"
 msgid "File"
 msgstr "Файл"
 
+msgid "Folder"
+msgstr "Тека"
+
 msgid "_New Instance..."
 msgstr "Нове вікно..."
 
@@ -1484,12 +1409,6 @@ msgstr "Експорт налаштувань"
 msgid "Tree In_fo"
 msgstr "Інформація про дерево"
 
-msgid "_Document Path to Clipboard"
-msgstr "Шлях до документа в буфер обміну"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Скопіювати шлях до документа в буфер обміну"
-
 msgid "_Quit"
 msgstr "Вийти"
 
@@ -1547,23 +1466,17 @@ msgstr "Вставити якір..."
 msgid "Insert an Anchor"
 msgstr "Вставити якір"
 
-msgid "New _Drawing Canvas"
-msgstr "_Нове полотно"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Створити нове полотно для малювання"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Режим редагування полотен"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Увімкнути/вимкнути режим редагування полотен"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Вставити таблицю змісту і заголовки колапсори..."
+msgid "Insert T_OC..."
+msgstr "Вставити таблицю змісту..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Вставити таблицю змісту і заголовки колапсори/еспандери"
+msgid "Insert Table of Contents"
+msgstr "Вставити таблицю змісту"
 
 msgid "Insert Timestam_p"
 msgstr "Вставити дату"
@@ -1597,12 +1510,6 @@ msgstr "Верхній регістр"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Верхній регістр виділеного тексту"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Перемкнути регістр символів"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Перемкнути регістр символів виділеного тексту"
 
 msgid "Cu_t"
 msgstr "_Вирізати"
@@ -1814,12 +1721,6 @@ msgstr "Вирівняти комірку _праворуч"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Вирівняти вміст поточної комірки праворуч"
 
-msgid "_Edit Table Properties..."
-msgstr "Редагувати властивості таблиці..."
-
-msgid "Edit the Table Properties"
-msgstr "Редагувати властивості таблиці"
-
 msgid "Export _to CSV File..."
 msgstr "_Експорт у файл CSV..."
 
@@ -1829,17 +1730,17 @@ msgstr "Експорт таблиці в файл CSV"
 msgid "Format"
 msgstr "Форматування"
 
-msgid "Format Clo_ne"
-msgstr "Скопіювати форматування"
+msgid "Copy Format"
+msgstr "Копіювати формат"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Скопіювати форматування тексту в позиції курсору"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Копіювати формат тексту біля курсора"
 
-msgid "Repeat _Last Format"
-msgstr "Повторити _останнє форматування"
+msgid "Apply Format"
+msgstr "Застосувати формат"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Повторити останній тип форматування тексту"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Застосувати скопійований або останній використаний формат до виділеного тексту"
 
 msgid "_Remove Formatting"
 msgstr "Прибрати форматування"
@@ -1912,18 +1813,6 @@ msgstr "Заголовок h4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Застосувати заголовок h4 до тексту"
-
-msgid "Toggle h_5 Property"
-msgstr "Заголовок h5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Застосувати заголовок h5 до тексту"
-
-msgid "Toggle h_6 Property"
-msgstr "Заголовок h6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Застосувати заголовок h6 до тексту"
 
 msgid "Toggle _Small Property"
 msgstr "Зменшений шрифт"
@@ -2002,18 +1891,6 @@ msgstr "Прибрати відступ параграфа"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Прибрати відступ параграфа"
-
-msgid "_Expand TOC Headers"
-msgstr "Розгорнути таблицю змісту заголовку"
-
-msgid "Expand TOC Headers"
-msgstr "Розгорнути таблицю змісту заголовку"
-
-msgid "_Collapse TOC Headers"
-msgstr "Згорнути таблицю змісту заголовку"
-
-msgid "Collapse TOC Headers"
-msgstr "Згорнути таблицю змісту заголовку"
 
 msgid "Tools"
 msgstr "Панель інструментів"
@@ -2096,8 +1973,8 @@ msgstr "Вставити гілку з дочірніми гілками"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Вставити гілка з дочірніми гілками"
 
-msgid "C_hange Node Properties..."
-msgstr "Змінити параметри гілки..."
+msgid "Node Pr_operties..."
+msgstr "Параметри гілки..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Редагувати параметри виділеної гілки"
@@ -2243,18 +2120,6 @@ msgstr "Пошук по декількох гілках..."
 msgid "Find in Multiple Nodes"
 msgstr "Пошук по декількох гілках"
 
-msgid "Find _Again"
-msgstr "Повторити пошук"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Повторити останній пошук"
-
-msgid "Find _Back"
-msgstr "Повторити пошук у зворотньому напрямку"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Повторити останній пошук у зворотньому напрямку"
-
 msgid "_Replace in Node Content..."
 msgstr "Замінити в гілці..."
 
@@ -2263,12 +2128,6 @@ msgstr "Замінити у виділеній гілці"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Заміна в декількох гілках..."
-
-msgid "Replace A_gain"
-msgstr "Повторити заміну"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Повторити останню заміну"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Показати останні співпадання..."
@@ -2303,12 +2162,6 @@ msgstr "Показати / Сховати меню"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Показати / Сховати меню"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Показати / Сховати дерево панель інструментів"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Показати / Сховати дерево панель інструментів"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Показати / Сховати панель інструментів"
 
@@ -2326,18 +2179,6 @@ msgstr "Переключити фокус Дерево/Текст"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Переключити фокус між Деревом та Текстом"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Збільшити іконки панелі інструментів"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Збільшити іконки панелі інструментів"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Зменшити іконки панелі інструментів"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Зменшити іконки панелі інструментів"
 
 msgid "Zoom _In"
 msgstr "_Збільшити"
@@ -2534,12 +2375,6 @@ msgstr "Перейменувати"
 msgid "Rename Embedded File"
 msgstr "Перейменувати вбудований файл"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Зберегти блок LaTeX в формат PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Зберегти виділене блок LaTeX в формат PNG"
-
 msgid "_Edit LatexBox..."
 msgstr "Редагувати блок LaTeX..."
 
@@ -2570,8 +2405,8 @@ msgstr "Зберегти зображення в формат PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Зберегти виділене зображення в формат PNG"
 
-msgid "Image _Properties..."
-msgstr "_Властивості зображення..."
+msgid "C_rop Image"
+msgstr "Обрізати зображення"
 
 msgid "C_ut Image"
 msgstr "Вирізати зображення"
@@ -2612,12 +2447,6 @@ msgstr "Прочитати текст цього зображення за до�
 msgid "Edit the Underlying Link"
 msgstr "Редагувати посилання"
 
-msgid "C_ut Link"
-msgstr "Вирізати посилання"
-
-msgid "Cut the Selected Link"
-msgstr "Вирізати виділене посилання"
-
 msgid "_Copy Link"
 msgstr "Копіювати посилання"
 
@@ -2626,12 +2455,6 @@ msgstr "Копіювати виділене посилання"
 
 msgid "Dismiss the Selected Link"
 msgstr "Забути виділене посилання"
-
-msgid "_Delete Link"
-msgstr "Видалити посилання"
-
-msgid "Delete the Selected Link"
-msgstr "Видалити виділене посилання"
 
 msgid "Tree Explorer"
 msgstr "Дерево"
@@ -2692,6 +2515,9 @@ msgstr "Використовувати відносні шляхи до файл
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Переносити рядки в нових гілках"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Потрійне натискання виділяє параграф"
 
 msgid "Text Editor"
 msgstr "Текстовий редактор"
@@ -3029,6 +2855,9 @@ msgstr "Меню:"
 msgid "Link"
 msgstr "Посилання"
 
+msgid "Website"
+msgstr "Вебсайт"
+
 msgid "Table Cell"
 msgstr "Комірка таблиці"
 
@@ -3204,14 +3033,11 @@ msgstr "Заголовок 6"
 msgid "Highlight"
 msgstr "Виділити"
 
-msgid "Clone"
-msgstr "Клонувати"
-
-msgid "Again"
-msgstr "Повторити"
-
 msgid "Code"
 msgstr "Код"
+
+msgid "Spelling"
+msgstr "Орфографія"
 
 msgid "Bullets"
 msgstr "Маркери"
@@ -3237,10 +3063,7 @@ msgstr "Зображення"
 msgid "Drawing"
 msgstr "Малюнок"
 
-msgid "Draw"
-msgstr "Малювати"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Зміст"
 
 msgid "Symbol"
@@ -3351,6 +3174,9 @@ msgstr "Перенесення"
 msgid "No Fill"
 msgstr "Без заливки"
 
+msgid "Pixels"
+msgstr "Пікселі"
+
 msgid "Keep Shape"
 msgstr "Зберігати форму"
 
@@ -3366,11 +3192,23 @@ msgstr "Віддзерк. верт."
 msgid "Crop"
 msgstr "Обрізати"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter — обрізати, Esc — скасувати"
+
 msgid "Show Text"
 msgstr "Показати текст"
 
 msgid "Find a node"
 msgstr "Знайти гілку"
+
+msgid "Place in the Node"
+msgstr "Місце у вузлі"
+
+msgid "Start of the Node"
+msgstr "Початок вузла"
+
+msgid "Insert Link"
+msgstr "Вставити посилання"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ви впевнені, що хочете скинути налаштування?"

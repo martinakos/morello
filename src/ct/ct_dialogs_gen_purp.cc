@@ -26,6 +26,7 @@
 #include "ct_main_win.h"
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
+#include "ct_style.h"
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QDialog>
@@ -123,58 +124,68 @@ CtYesNoCancel CtDialogs::exit_save_dialog(QWidget& parent)
     }
 }
 
+// An eye at its end shows what is typed, in this field and in the other one
+static QLineEdit* password_field(QVBoxLayout* pLayout, const CtString& name, QLineEdit* pOther = nullptr)
+{
+    auto pEntry = new QLineEdit;
+    pEntry->setEchoMode(QLineEdit::Password);
+    pEntry->setPlaceholderText(name);
+    pEntry->setAccessibleName(name);
+    pLayout->addWidget(pEntry);
+    if (pOther) return pEntry;
+    const CtStyleColours& colours = CtStyleColours::get(pEntry->palette());
+    const auto f_icon = [&colours](const bool isShown) { return CtIcons::line_icon(isShown ? "strip_eye_off" : "strip_eye", "", colours.quiet, colours.accent, colours.quiet); };
+    QAction* const pEye = pEntry->addAction(f_icon(false), QLineEdit::TrailingPosition);
+    pEye->setObjectName("show_password");
+    pEye->setCheckable(true);
+    pEye->setToolTip(_("Show Password"));
+    QObject::connect(pEye, &QAction::toggled, pEntry, [pEntry, pEye, f_icon](const bool on) {
+        pEye->setIcon(f_icon(on));
+        for (QLineEdit* pField : pEntry->window()->findChildren<QLineEdit*>()) pField->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
+    });
+    return pEntry;
+}
+
 CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, QWidget& parent)
 {
     if (noGuiFlag) return {};
     QDialog dialog{&parent};
+    dialog.setObjectName("ask_password");
     dialog.setWindowTitle(CtString{str::format(_("Enter Password for '%s'"), nodeName)});
+    dialog.setMinimumWidth(400);
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pEntry = new QLineEdit;
-    pEntry->setEchoMode(QLineEdit::Password);
-    pEntry->setClearButtonEnabled(true);
-    pEntry->setMinimumWidth(350);
-    auto pCheckShow = new QCheckBox{_("Show Password")};
-    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
-    pLayout->addWidget(pEntry);
-    pLayout->addWidget(pCheckShow);
-    pLayout->addWidget(pButtons);
-    QObject::connect(pCheckShow, &QCheckBox::toggled, pEntry, [pEntry](const bool on) { pEntry->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password); });
-    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    QLineEdit* const pEntry = password_field(pLayout, _("Password"));
     pEntry->setFocus();
-    return QDialog::Accepted == dialog.exec() ? CtString{pEntry->text()} : CtString{};
+    return run_ok_cancel(dialog, pLayout) ? CtString{pEntry->text()} : CtString{};
 }
 
 CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& parent)
 {
     if (noGuiFlag) return {};
     QDialog dialog{&parent};
+    dialog.setObjectName("new_password");
     dialog.setWindowTitle(CtString{str::format(_("Password Protect '%s'"), nodeName)});
-    dialog.setMinimumWidth(480);
+    constexpr int width{500};
+    dialog.setMinimumWidth(width);
     auto pLayout = new QVBoxLayout{&dialog};
-    auto pEntry1 = new QLineEdit;
-    pEntry1->setEchoMode(QLineEdit::Password);
-    pEntry1->setPlaceholderText(_("Password"));
-    auto pEntry2 = new QLineEdit;
-    pEntry2->setEchoMode(QLineEdit::Password);
-    pEntry2->setPlaceholderText(_("Repeat Password"));
-    auto pCheckShow = new QCheckBox{_("Show Password")};
-    auto pWarning = new QLabel{CtString{"<b>"} + _("This node and all its subnodes will be encrypted in the document.") + "</b><br>" +
-                               _("If you lose this password the content cannot be recovered.")};
+    QLineEdit* const pEntry1 = password_field(pLayout, _("Password"));
+    QLineEdit* const pEntry2 = password_field(pLayout, _("Repeat Password"), pEntry1);
+    auto pWarning = new QLabel{CtString{_("This node and all its subnodes will be encrypted in the document.")} + "<br><b>" +
+                               _("If you lose this password the content cannot be recovered.") + "</b>"};
     pWarning->setWordWrap(true);
-    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel};
-    for (QWidget* pWidget : std::initializer_list<QWidget*>{pEntry1, pEntry2, pCheckShow, pWarning, pButtons}) pLayout->addWidget(pWidget);
-    QObject::connect(pCheckShow, &QCheckBox::toggled, &dialog, [pEntry1, pEntry2](const bool on) {
-        for (QLineEdit* pEntry : {pEntry1, pEntry2}) pEntry->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
-    });
-    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, [&]() {
+    // only as high as its lines
+    pWarning->ensurePolished();
+    pWarning->setMinimumWidth(width - 32);
+    pWarning->setFixedHeight(pWarning->heightForWidth(width - 32));
+    pLayout->addWidget(pWarning);
+    const auto f_check = [&]() {
         if (pEntry1->text().isEmpty()) error_dialog(_("The Password Fields Must be Filled."), dialog);
         else if (pEntry1->text() != pEntry2->text()) error_dialog(_("The Two Inserted Passwords Do Not Match."), dialog);
-        else dialog.accept();
-    });
-    QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        else return true;
+        return false;
+    };
     pEntry1->setFocus();
-    return QDialog::Accepted == dialog.exec() ? CtString{pEntry1->text()} : CtString{};
+    return run_ok_cancel(dialog, pLayout, _("Protect"), nullptr, f_check) ? CtString{pEntry1->text()} : CtString{};
 }
 
 QGroupBox* CtDialogs::group_box(const CtString& title, const bool framed/*= false*/)
@@ -184,11 +195,21 @@ QGroupBox* CtDialogs::group_box(const CtString& title, const bool framed/*= fals
     return pBox;
 }
 
-bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout)
+bool CtDialogs::run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout, const CtString& okName/*= {}*/, QWidget* pOther/*= nullptr*/,
+                              const std::function<bool()>& fCheck/*= {}*/)
 {
+    pLayout->setContentsMargins(16, 14, 16, 14);
+    pLayout->setSpacing(std::max(12, pLayout->spacing()));
     auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog};
-    pLayout->addWidget(pButtons);
-    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    if (not okName.empty()) pButtons->button(QDialogButtonBox::Ok)->setText(okName);
+    if (pOther) {
+        auto pRow = new QHBoxLayout;
+        pRow->addWidget(pOther);
+        pRow->addWidget(pButtons, 1);
+        pLayout->addLayout(pRow);
+    }
+    else pLayout->addWidget(pButtons);
+    QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, [&dialog, &fCheck]() { if (not fCheck or fCheck()) dialog.accept(); });
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     return not noGuiFlag and QDialog::Accepted == dialog.exec();
 }
@@ -424,12 +445,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
         });
     }
     QPushButton* const pSelect = pButtons->addButton(_("Select"), QDialogButtonBox::AcceptRole);
-    pSelect->setIcon(CtIcons::icon("ct_painting"));
     pSelect->setDefault(true);
-    QPalette green = pSelect->palette();
-    green.setColor(QPalette::Button, QColor{0x12, 0xa4, 0x28});
-    green.setColor(QPalette::ButtonText, Qt::white);
-    pSelect->setPalette(green);
     for (QPushButton* pButton : {pMore, pLess}) pButton->setAutoDefault(false);
     QObject::connect(pButtons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
@@ -444,23 +460,33 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
     return CtPickDlgState::SELECTED;
 }
 
-void CtDialogs::append_widget_timestamps(QVBoxLayout* pLayout, const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat)
+QLabel* CtDialogs::quiet_label(const CtString& text)
 {
-    auto pFrame = new QFrame;
-    pFrame->setFrameShape(QFrame::StyledPanel);
-    auto pGrid = new QGridLayout{pFrame};
-    pGrid->setContentsMargins(4, 2, 4, 2);
-    pGrid->setHorizontalSpacing(6);
-    pGrid->setVerticalSpacing(2);
-    pGrid->setColumnStretch(1, 1);
-    int row{0};
-    const auto f_add = [&](const CtString& label, const int64_t timestamp) {
-        pGrid->addWidget(new QLabel{label + _(": ")}, row, 0);
-        pGrid->addWidget(new QLabel{timestamp > 0 ? QString{str::time_format(timestampFormat, timestamp)} : QString{"—"}}, row++, 1);
-    };
-    f_add(_("Created"), tsCreation);
-    f_add(_("Modified"), tsLastSave);
-    pLayout->addWidget(pFrame);
+    auto pLabel = new QLabel{text};
+    pLabel->setTextFormat(Qt::PlainText);
+    pLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    pLabel->setFocusPolicy(Qt::NoFocus);
+    QPalette quiet = pLabel->palette();
+    quiet.setColor(QPalette::WindowText, CtStyleColours::get(quiet).quiet);
+    pLabel->setPalette(quiet);
+    QFont font = pLabel->font();
+    font.setPointSizeF(font.pointSizeF() * 0.9);
+    pLabel->setFont(font);
+    return pLabel;
+}
+
+CtString CtDialogs::dates_text(const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat)
+{
+    const auto f_line = [&](const CtString& name, const int64_t time) { return name + ": " + (time > 0 ? str::time_format(timestampFormat, time) : CtString{"—"}); };
+    return f_line(_("Created"), tsCreation) + "\n" + f_line(_("Modified"), tsLastSave);
+}
+
+QLabel* CtDialogs::dates_label(const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat)
+{
+    if (tsCreation <= 0 and tsLastSave <= 0) return nullptr;
+    QLabel* const pLabel = quiet_label(dates_text(tsCreation, tsLastSave, timestampFormat));
+    pLabel->setObjectName("dates");
+    return pLabel;
 }
 
 CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
@@ -484,9 +510,8 @@ CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
     else delete pImage;
     pRow->addWidget(pEntry, 1);
     pLayout->addLayout(pRow);
-    if (not timestampFormat.empty()) append_widget_timestamps(pLayout, tsCreation, tsLastSave, timestampFormat);
     pEntry->setFocus();
-    return run_ok_cancel(dialog, pLayout) ? CtString{pEntry->text().trimmed()} : CtString{};
+    return run_ok_cancel(dialog, pLayout, {}, dates_label(tsCreation, tsLastSave, timestampFormat)) ? CtString{pEntry->text().trimmed()} : CtString{};
 }
 
 namespace {

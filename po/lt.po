@@ -57,6 +57,9 @@ msgstr "Horizontalios linijos negalima įterpti į lentelės langelį."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Nepavyko rasti '%s' užrašo turinio"
 
+msgid "No Headings Were Found."
+msgstr "Antraščių nerasta."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Turinio negalima įterpti į raiškiosios lentelės langelį."
@@ -163,9 +166,6 @@ msgstr "Joks teksto formatavimas nebuvo atliktas per šią sesiją."
 
 msgid "Link Name"
 msgstr "Nuorodos pavadinimas"
-
-msgid "Insert/Edit Link"
-msgstr "Įterpti/Keisti nuorodą"
 
 msgid "Pick a Foreground Color"
 msgstr "Pasirink spalvą"
@@ -314,12 +314,6 @@ msgstr "Pašalinti apsaugą slaptažodžiu?"
 msgid "This document has no password protected areas."
 msgstr "Šiame dokumente nėra slaptažodžiu apsaugotų sričių."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Įrankių juostos ikonų dydis jau yra maksimaliausias."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Įrankių juostos ikonų dydis jau yra minimaliausias."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "DI agentams leidžiama trinti iki %s"
@@ -414,20 +408,11 @@ msgstr "Leisti"
 msgid "Pick a Color"
 msgstr "Pasirink spalvą"
 
-msgid "Image Properties"
-msgstr "Paveikslėlio savybės"
-
 msgid "Rotate Left"
 msgstr "Pasukti kairėn"
 
 msgid "Rotate Right"
 msgstr "Pasukti dešinėn"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Norėdami apkarpyti paveikslėlį, pelės mygtuku pažymėkite sritį prieš "
-"spausdami Gerai"
 
 msgid "Flip Horizontally"
 msgstr "Atspėdinti horizontaliai"
@@ -435,11 +420,11 @@ msgstr "Atspėdinti horizontaliai"
 msgid "Flip Vertically"
 msgstr "Atspėdinti vertikaliai"
 
-msgid "Pixels"
-msgstr "Pikseliai"
-
 msgid "Percentage"
 msgstr "Procentai"
+
+msgid "Original Size"
+msgstr "Pradinis dydis"
 
 msgid "Lock aspect ratio"
 msgstr "Išlaikyti proporcijas"
@@ -452,6 +437,9 @@ msgstr "Aukštis"
 
 msgid "Show OCR Text"
 msgstr "Rodyti OCR tekstą"
+
+msgid "Information"
+msgstr "Informacija"
 
 msgid "OCR"
 msgstr "OCR"
@@ -467,12 +455,6 @@ msgstr "Teksto nerasta"
 
 msgid "Not scanned"
 msgstr "Nenuskaityta"
-
-msgid "Rescan OCR"
-msgstr "Pakartoti OCR"
-
-msgid "Latex Text"
-msgstr "LaTeX tekstas"
 
 msgid "Tutorial"
 msgstr "Gidas"
@@ -516,11 +498,11 @@ msgstr "Fonas"
 msgid "Color"
 msgstr "Spalva"
 
+msgid "Default Color"
+msgstr "Numatytoji spalva"
+
 msgid "Opacity"
 msgstr "Nepermatomumas"
-
-msgid "Appearance"
-msgstr "Išvaizda"
 
 msgid "Corner Radius"
 msgstr "Kampų spindulys"
@@ -531,29 +513,11 @@ msgstr "Rodyti drobės kraštą, kai ji neaktyvi"
 msgid "Insert Table"
 msgstr "Įterpti lentelę"
 
-msgid "Table Size"
-msgstr "Lentelės dydis"
-
 msgid "Rows"
 msgstr "Eilutės"
 
 msgid "Columns"
 msgstr "Stulpeliai"
-
-msgid "Column Properties"
-msgstr "Stulpelio savybės"
-
-msgid "Min Width"
-msgstr "Min plotis"
-
-msgid "Min Height"
-msgstr "Mažiausias aukštis"
-
-msgid "Import from CSV File"
-msgstr "Importuoti iš CSV failo"
-
-msgid "Edit Table Properties"
-msgstr "Keisti lentelės savybes"
 
 msgid "None"
 msgstr "Nėra"
@@ -579,6 +543,9 @@ msgstr "Stulpelio plotis"
 msgid "Row Height"
 msgstr "Eilutės aukštis"
 
+msgid "From CSV File..."
+msgstr "Iš CSV failo..."
+
 msgid "Left"
 msgstr "Kairėje"
 
@@ -597,20 +564,8 @@ msgstr "Viduryje"
 msgid "Bottom"
 msgstr "Apačioje"
 
-msgid "Text Alignment"
-msgstr "Teksto lygiavimas"
-
-msgid "Horizontal:"
-msgstr "Horizontaliai:"
-
-msgid "Vertical:"
-msgstr "Vertikaliai:"
-
 msgid "Wrap text"
 msgstr "Laužyti tekstą"
-
-msgid "Text Reflow"
-msgstr "Teksto laužymas"
 
 msgid "Border"
 msgstr "Rėmelis"
@@ -646,17 +601,11 @@ msgstr ""
 "Norint išvalyti visas paieškos išimtis, naudokite meniu pasirinkimą:\n"
 "Ieškoti -> Išvalyti visas paieškos išimtis"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Bent vienas užrašas nepakeistas, nes jis tik skaitomas."
-
 msgid "Node Name"
 msgstr "Užrašo pavadinimas"
 
 msgid "Line"
 msgstr "Linija"
-
-msgid "Line Content"
-msgstr "Linijos turinys"
 
 msgid "Text in Images"
 msgstr "Tekstas paveikslėliuose"
@@ -664,17 +613,11 @@ msgstr "Tekstas paveikslėliuose"
 msgid "Canvas"
 msgstr "Drobė"
 
+msgid "Read only: it stays as it is"
+msgstr "Tik skaityti: lieka kaip yra"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Pakeisti visuose užrašuose"
-
-msgid "Replace in Current Node"
-msgstr "Pakeisti dabartiniame užraše"
-
-msgid "Search in Multiple Nodes"
-msgstr "Ieškoti visuose užrašuose"
-
-msgid "Search in Current Node"
-msgstr "Ieškoti dabartiniame užraše"
 
 msgid "Search for"
 msgstr "Ieškoti"
@@ -703,44 +646,20 @@ msgstr "Nejautri akcentui"
 msgid "Override Exclusions"
 msgstr "Nepaisyti neieškojimo savybės"
 
-msgid "More Words, Exact Match"
-msgstr "Daugiau žodžių, tikslus atitikmuo"
+msgid "Several Words"
+msgstr "Keli žodžiai"
 
-msgid "More Words, Disregard Order"
-msgstr "Daugiau žodžių, ignoruoti tvarką"
+msgid "Exact Phrase"
+msgstr "Tiksli frazė"
 
-msgid "More Words, Match Any"
-msgstr "Daugiau žodžių, sutapti su bet kuriuo"
+msgid "All Words"
+msgstr "Visi žodžiai"
+
+msgid "Any Word"
+msgstr "Bet kuris žodis"
 
 msgid "Forward"
 msgstr "Pirmyn"
-
-msgid "Backward"
-msgstr "Atgal"
-
-msgid "All, List Matches"
-msgstr "Visi, išdėstyti atitikimus"
-
-msgid "First From Selection"
-msgstr "Pirmas iš pasirinkimo"
-
-msgid "First in All Range"
-msgstr "Pirmas visame intervale"
-
-msgid "Time filter"
-msgstr "Laiko filtravimas"
-
-msgid "Node Created After"
-msgstr "Užrašas sukurtas po"
-
-msgid "Node Created Before"
-msgstr "Užrašas sukurtas prieš"
-
-msgid "Node Modified After"
-msgstr "Užrašas modifikuotas po"
-
-msgid "Node Modified Before"
-msgstr "Užrašas modifikuotas prieš"
 
 msgid "Node Content"
 msgstr "Užrašo turinys"
@@ -751,17 +670,14 @@ msgstr "Užrašo pavadinime ir etiketėse"
 msgid "Drawing Canvases"
 msgstr "Piešimo drobės"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Tik pažymėtas užrašas ir jo vaikai"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Rodyti iteruotą radimo/pakeitimo langą"
-
 msgid "Replace in Link Targets"
 msgstr "Pakeisti nuorodų paskirtyse"
 
-msgid "Replace options"
-msgstr "Pakeitimo parinktys"
+msgid "All Nodes"
+msgstr "Visi mazgai"
+
+msgid "With Subnodes"
+msgstr "Su submazgiais"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -770,31 +686,39 @@ msgstr ""
 "Keitimo laukas yra tuščias: visi rasti atitikmenys bus pašalinti.\n"
 "Ar norite tęsti?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Pakeista: %s. Vienas atšaukimas grąžina viską."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Po paieškos puslapiai pasikeitė, todėl niekas nebuvo pakeista.\n"
+"Sąrašas naujas: patikrinkite jį ir vėl paspauskite mygtuką."
+
+msgid "Replace 1 Match"
+msgstr "Pakeisti 1 atitikmenį"
+
+msgid "Replace %s Matches"
+msgstr "Pakeisti atitikmenis: %s"
+
 msgid "Matches"
 msgstr "Sutapimai"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Šablonas '%s' nerastas</b>"
 
 msgid "Close"
 msgstr "Uždaryti"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Paslėpti (atkurti su '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Iteruoti paskutinį rasti/pakeisti"
-
-msgid "Find Previous"
-msgstr "Rasti ankstesnį"
-
-msgid "Find Next"
-msgstr "_Rasti sekantį"
+msgid "Look in"
+msgstr "Ieškoti"
 
 msgid "Replace"
 msgstr "Pakeisti"
+
+msgid "Filters"
+msgstr "Filtrai"
+
+msgid "Select All"
+msgstr "Pažymėti viską"
 
 msgid "Undo"
 msgstr "Atkuri"
@@ -861,6 +785,9 @@ msgstr "Pašalinti naudotojo spalvą iš paletės"
 msgid "Remove"
 msgstr "Pašalinti"
 
+msgid "Add a tag"
+msgstr "Pridėti etiketę"
+
 msgid "Select"
 msgstr "Pasirinkti"
 
@@ -873,6 +800,18 @@ msgstr "Sukurta"
 msgid "Modified"
 msgstr "Pakeista"
 
+msgid "Any Time"
+msgstr "Bet kada"
+
+msgid "After"
+msgstr "Po"
+
+msgid "Before"
+msgstr "Prieš"
+
+msgid "Between"
+msgstr "Tarp"
+
 msgid "Select File"
 msgstr "Pasirinkti failą"
 
@@ -882,33 +821,15 @@ msgstr "Pasirinkti aplanką"
 msgid "Save File as"
 msgstr "Išsaugoti kaip"
 
-msgid "To WebSite"
-msgstr "Į svetainę"
-
-msgid "To File"
-msgstr "Į failą"
-
-msgid "To Folder"
-msgstr "Į aplanką"
-
-msgid "To Node"
-msgstr "Į užrašą"
-
-msgid "Anchor Name (optional)"
-msgstr "Inkaro pavadinimas (nebūtina)"
-
 msgid "Find"
 msgstr "Ieškoti"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Nėra jokių inkarų pasirinktame užraše."
-
-msgid "Choose Existing Anchor"
-msgstr "Pasirinkt esamą inkarą"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Šablonas '%s' nerastas"
+
+msgid "Ticked: %s of %s"
+msgstr "Pažymėta: %s iš %s"
 
 msgid "Command Palette"
 msgstr "Komandų paletė"
@@ -943,17 +864,14 @@ msgstr "Pabraukti"
 msgid "Strikethrough"
 msgstr "Perbraukimas"
 
-msgid "Use Selected Color"
-msgstr "Naudoti pasirinktą spalvą"
-
 msgid "Use Selected Icon"
 msgstr "Naudoti pasirinktą ikoną"
 
 msgid "Select Node Icon"
 msgstr "Pasirinkti užrašo ikoną"
 
-msgid "Tags for Searching"
-msgstr "Etiketės paieškai"
+msgid "Default Icon"
+msgstr "Numatytoji piktograma"
 
 msgid "Choose Existing Tag"
 msgstr "Pasirinkite esamą etiketę"
@@ -994,6 +912,9 @@ msgstr "Bendras dydis"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Paspauskite Enter, kad ieškotumėte"
 
 msgid "Images"
 msgstr "Paveikslėliai"
@@ -1424,6 +1345,9 @@ msgstr "Lentelė"
 msgid "File"
 msgstr "Failas"
 
+msgid "Folder"
+msgstr "Aplankas"
+
 msgid "_New Instance..."
 msgstr "Naujas langas..."
 
@@ -1484,12 +1408,6 @@ msgstr "Eksportuoti Nustatymus"
 msgid "Tree In_fo"
 msgstr "Medžio informacija"
 
-msgid "_Document Path to Clipboard"
-msgstr "Dokumento _kelias į iškarpinę"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Kopijuoti dokumento kelią į iškarpinę"
-
 msgid "_Quit"
 msgstr "Išeiti"
 
@@ -1547,23 +1465,17 @@ msgstr "Įterpti inkarą..."
 msgid "Insert an Anchor"
 msgstr "Įterpti inkarą"
 
-msgid "New _Drawing Canvas"
-msgstr "_Nauja piešimo drobė"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Sukurti naują piešimo drobę"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Drobių redagavimo režimas"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Įjungti/išjungti drobių redagavimo režimą"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Įterpti Turinį ir Antraščių sutraukimus..."
+msgid "Insert T_OC..."
+msgstr "Įterpti turinį..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Įterpti Turinį id Antraščių sutraukimus/Išplėtimus"
+msgid "Insert Table of Contents"
+msgstr "Įterpti turinį"
 
 msgid "Insert Timestam_p"
 msgstr "Įterpti datą ir laiką"
@@ -1597,12 +1509,6 @@ msgstr "Paversti didžiosiomis raidėmis"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Padidinti pažymėto teksto arba žodžio po kursoriumi raides"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Perjungti didžiąsias-mažąsias raides"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Perjungti pažymėto teksto arba žodžio po kursoriumi raides"
 
 msgid "Cu_t"
 msgstr "_Iškirpti"
@@ -1814,12 +1720,6 @@ msgstr "Lygiuoti langelį _dešinėje"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Lygiuoti dabartinio langelio turinį dešinėje"
 
-msgid "_Edit Table Properties..."
-msgstr "Keisti lentelės savybes..."
-
-msgid "Edit the Table Properties"
-msgstr "Keisti lentelės savybes"
-
 msgid "Export _to CSV File..."
 msgstr "_Eksportuoti į CSV failą..."
 
@@ -1829,17 +1729,17 @@ msgstr "Eksportuoti lentelę kaip CSV failą"
 msgid "Format"
 msgstr "Formatuoti"
 
-msgid "Format Clo_ne"
-msgstr "Klonuoti formatavimą"
+msgid "Copy Format"
+msgstr "Kopijuoti formatą"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Klonuoti teksto formatą ties kursoriumi"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Kopijuoti teksto ties kursoriumi formatą"
 
-msgid "Repeat _Last Format"
-msgstr "Kartoti _paskutinį formatavimą"
+msgid "Apply Format"
+msgstr "Taikyti formatą"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Kartoti paskutinį teksto formatavimo tipą"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Taikyti nukopijuotą arba paskutinį naudotą formatą pasirinktam tekstui"
 
 msgid "_Remove Formatting"
 msgstr "_Pašalinti formatavimą"
@@ -1912,18 +1812,6 @@ msgstr "Keisti 4-ojo lygio antraštės savybę"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Įjungti/išjungti pažymėto teksto 4-ojo lygio antraštės savybę"
-
-msgid "Toggle h_5 Property"
-msgstr "Keisti 5-ojo lygio antraštės savybę"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Įjungti/išjungti pažymėto teksto 5-ojo lygio antraštės savybę"
-
-msgid "Toggle h_6 Property"
-msgstr "Perjungti 6-ojo lygio antraštę"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Įjungti/išjungti pažymėto teksto 6-ojo lygio antraštės savybę"
 
 msgid "Toggle _Small Property"
 msgstr "Perjungti mažą tekstą"
@@ -2008,18 +1896,6 @@ msgstr "Sumažinti paragrafo indentaciją"
 msgid "Unindent the Current Paragraph"
 msgstr "Sumažinti paragrafo su kursoriumi indentaciją"
 
-msgid "_Expand TOC Headers"
-msgstr "Išskleisti _TOC antraštes"
-
-msgid "Expand TOC Headers"
-msgstr "Išskleisti TOC antraštes"
-
-msgid "_Collapse TOC Headers"
-msgstr "Suskleisti TOC antraštes"
-
-msgid "Collapse TOC Headers"
-msgstr "Suskleisti TOC antraštes"
-
 msgid "Tools"
 msgstr "Įrankiai"
 
@@ -2101,8 +1977,8 @@ msgstr "Įklijuoti užrašą ir jo vidinius užrašus"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Įklijuoti nukopijuoti užrašą ir jo vidinius užrašus"
 
-msgid "C_hange Node Properties..."
-msgstr "Keisti užrašo savybes..."
+msgid "Node Pr_operties..."
+msgstr "Užrašo savybės..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Keisti pasirinkto mazgo savybes"
@@ -2248,18 +2124,6 @@ msgstr "Rasti užrašuose..."
 msgid "Find in Multiple Nodes"
 msgstr "Ieškoti visuose užrašuose"
 
-msgid "Find _Again"
-msgstr "Rasti _vėl"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Ieškoti naudojant paskutinę paieškos užklausą"
-
-msgid "Find _Back"
-msgstr "Rasti atgal"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Ieškoti naudojant paskutinę paieškos užklausą priešinga kryptimi"
-
 msgid "_Replace in Node Content..."
 msgstr "Pakeisti užrašo turinyje..."
 
@@ -2268,12 +2132,6 @@ msgstr "Pakeisti užrašo turinyje esantį tekstą"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Pakeisti visuose užrašuose..."
-
-msgid "Replace A_gain"
-msgstr "Keisti dar kartą"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Atkartoti paskutinę keitimo operaciją"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Rodyti visų rezultatų langą..."
@@ -2308,12 +2166,6 @@ msgstr "Rodyti/slėpti meniu juostą"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Rodyti/slėpti meniu juostą"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Rodyti/slėpti įrankių juostą"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Rodyti/slėpti įrankų juostą"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Rodyti/slėpti būsenos juostą"
 
@@ -2331,18 +2183,6 @@ msgstr "Perjungti medžio/teksto fokusavimą"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Perjungti fokusavimą tarp medžio ir teksto"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Padidinti įrankių juostos ikonų dydį"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Padidinti įrankių juostos ikonų dydį"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Sumažinti įrankių juostos ikonų dydį"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Sumažinti įrankių juostos ikonų dydį"
 
 msgid "Zoom _In"
 msgstr "_Didinti"
@@ -2539,12 +2379,6 @@ msgstr "Pervadinti"
 msgid "Rename Embedded File"
 msgstr "Pervadinti įterptą failą"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Išsaugoti LaTeX kaip PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Išsaugoti pažymėtą LaTeX kaip PNG failą"
-
 msgid "_Edit LatexBox..."
 msgstr "Keisti LaTeX laukelį..."
 
@@ -2575,8 +2409,8 @@ msgstr "Išsaugoti paveikslėlį kaip PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Išsaugoti pasirinktą paveikslėlį kaip PNG failą"
 
-msgid "Image _Properties..."
-msgstr "_Paveikslėlio savybės..."
+msgid "C_rop Image"
+msgstr "Apkirpti paveikslėlį"
 
 msgid "C_ut Image"
 msgstr "Iškirpti paveikslėlį"
@@ -2617,12 +2451,6 @@ msgstr "Nuskaityti OCR šio paveikslėlio tekstą"
 msgid "Edit the Underlying Link"
 msgstr "Keisti nuorodą"
 
-msgid "C_ut Link"
-msgstr "Iškirpti nuorodą"
-
-msgid "Cut the Selected Link"
-msgstr "Iškirpti pasirinktą nuorodą"
-
 msgid "_Copy Link"
 msgstr "Kopijuoti nuorodą"
 
@@ -2631,12 +2459,6 @@ msgstr "Kopijuoti pasirinktą nuorodą"
 
 msgid "Dismiss the Selected Link"
 msgstr "Pašalinti pasirinktą nuorodą"
-
-msgid "_Delete Link"
-msgstr "Ištrinti nuorodą"
-
-msgid "Delete the Selected Link"
-msgstr "Ištrinti pasirinktą nuorodą"
 
 msgid "Tree Explorer"
 msgstr "Medžio naršyklė"
@@ -2697,6 +2519,9 @@ msgstr "Naudoti reliatyvius kelius failams ir aplankams"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Laužyti eilutes naujuose užrašuose"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Trigubas paspaudimas pažymės visą paragrafą"
 
 msgid "Text Editor"
 msgstr "Teksto rengyklė"
@@ -3034,6 +2859,9 @@ msgstr "Meniu:"
 msgid "Link"
 msgstr "Nuoroda"
 
+msgid "Website"
+msgstr "Svetainė"
+
 msgid "Table Cell"
 msgstr "Lentelės langelis"
 
@@ -3210,14 +3038,11 @@ msgstr "Antraštė 6"
 msgid "Highlight"
 msgstr "Paryškinti"
 
-msgid "Clone"
-msgstr "Klonuoti"
-
-msgid "Again"
-msgstr "Dar kartą"
-
 msgid "Code"
 msgstr "Kodas"
+
+msgid "Spelling"
+msgstr "Rašyba"
 
 msgid "Bullets"
 msgstr "Ženkleliai"
@@ -3243,10 +3068,7 @@ msgstr "Paveikslėlis"
 msgid "Drawing"
 msgstr "Piešinys"
 
-msgid "Draw"
-msgstr "Piešti"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Turinys"
 
 msgid "Symbol"
@@ -3357,6 +3179,9 @@ msgstr "Laužyti eilutes"
 msgid "No Fill"
 msgstr "Be užpildo"
 
+msgid "Pixels"
+msgstr "Pikseliai"
+
 msgid "Keep Shape"
 msgstr "Išlaikyti formą"
 
@@ -3372,11 +3197,23 @@ msgstr "Apversti vert."
 msgid "Crop"
 msgstr "Apkirpti"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter apkerpa, Esc atšaukia"
+
 msgid "Show Text"
 msgstr "Rodyti tekstą"
 
 msgid "Find a node"
 msgstr "Rasti užrašą"
+
+msgid "Place in the Node"
+msgstr "Vieta mazge"
+
+msgid "Start of the Node"
+msgstr "Mazgo pradžia"
+
+msgid "Insert Link"
+msgstr "Įterpti nuorodą"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Ar tikrai norite atkurti numatytuosius nustatymus?"

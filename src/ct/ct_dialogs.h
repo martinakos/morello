@@ -73,8 +73,10 @@ CtString new_area_password_dialog(const CtString& nodeName, QWidget& parent);
 // A title in bold over what belongs to it, with a line around when it is framed
 QGroupBox* group_box(const CtString& title, const bool framed = false);
 
-// OK and Cancel at the bottom. False when the dialog is cancelled, and without a user in front of it
-bool run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout);
+// OK and Cancel at the bottom. False when the dialog is cancelled, and without a user in front of it. The name of the OK
+// button can say what it does. pOther goes to the other side
+bool run_ok_cancel(QDialog& dialog, QVBoxLayout* pLayout, const CtString& okName = {}, QWidget* pOther = nullptr,
+                   const std::function<bool()>& fCheck = {} /*false keeps it open*/);
 
 struct CtChooseItem
 {
@@ -105,8 +107,12 @@ CtString img_n_entry_dialog(QWidget& parent,
                             const int64_t tsCreation = 0,
                             const int64_t tsLastSave = 0);
 
-// When an object was made and changed, for the dialogs of the objects. An unknown time, 0, is a line
-void append_widget_timestamps(QVBoxLayout* pLayout, const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat);
+// What a window tells, beside its buttons
+QLabel* quiet_label(const CtString& text);
+// When something was made and changed, in two lines
+CtString dates_text(int64_t tsCreation, int64_t tsLastSave, const CtString& timestampFormat);
+// When an object was made and changed. An unknown time, 0, is a line. Null when nothing is known
+QLabel* dates_label(const int64_t tsCreation, const int64_t tsLastSave, const CtString& timestampFormat);
 
 struct CtFileSelectArgs
 {
@@ -123,7 +129,8 @@ std::string file_save_as_dialog(QWidget* pParentWin, const CtFileSelectArgs& arg
 
 // ---- ct_dialogs_tree.cc
 
-bool node_prop_dialog(const CtString& title, CtMainWin* pCtMainWin, CtNodeData& nodeData, const std::set<CtString>& tags_set);
+// okName: what its main button says. depth: of the node in the tree, 0 for the ones at the top
+bool node_prop_dialog(const CtString& title, const CtString& okName, CtMainWin* pCtMainWin, CtNodeData& nodeData, const int depth, const std::set<CtString>& tags_set);
 
 CtTreeIter choose_node_dialog(CtMainWin* pCtMainWin, const CtString& title, const CtTreeIter& selected);
 
@@ -139,7 +146,7 @@ void summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& summaryInfo
 
 // ---- ct_dialogs_link.cc
 
-bool link_handle_dialog(CtMainWin& ctMainWin, const CtString& title, CtLinkEntry& link_entry);
+bool link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLinkEntry& link_entry);
 
 // ---- ct_dialogs_palette.cc
 
@@ -171,29 +178,15 @@ CtAgentConfirm agent_confirm_dialog(QWidget& parent,
 
 // ---- ct_dialogs_find.cc
 
-// The page can be used while these are open. The first one starts the search
-void search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool multiple_nodes, const bool replace);
-void iterated_find_dialog(CtMainWin* pCtMainWin, CtFindState& state);
-void match_dialog(CtMainWin* pCtMainWin, CtFindState& state);
-void no_matches_dialog(CtMainWin* pCtMainWin, const CtFindState& state, const CtString& pattern);
+// The window to search and to replace, for a new search with these options. The page can be used while it is open
+void search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool replace);
+// The same window with the matches of the last search
+void search_dialog_matches(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state);
 
 // ---- ct_dialogs_anch_widg.cc
 
 // The changed text, empty when cancelled
 CtString latex_handle_dialog(CtMainWin& ctMainWin, const CtString& latex_text, const int64_t tsCreation = 0, const int64_t tsLastSave = 0);
-
-struct CtImageDialogResult
-{
-    CtPixbufPtr picture;
-    QSize       displaySize;
-    bool        pixelsChanged{false};  // rotated, flipped or cut
-};
-// The page can be used while the dialog is open. pImagePng is the object, when it is not a new one
-void image_handle_dialog(CtMainWin& ctMainWin,
-                         const CtPixbufPtr& picture,
-                         const QSize displaySize,
-                         CtImagePng* pImagePng,
-                         const std::function<void(const CtImageDialogResult&)>& onAccept);
 
 struct CtCanvasPropsDialogData
 {
@@ -219,7 +212,5 @@ bool canvas_properties_dialog(CtMainWin& ctMainWin, CtCanvasPropsDialogData& dat
 enum class CtTableInsert { Cancel, Ok, OkFromFile };
 // The numbers go to the configuration
 CtTableInsert table_insert_dialog(CtMainWin& ctMainWin);
-// The properties of a table, starting with the ones of a cell. False when nothing has to change
-bool table_properties_dialog(CtMainWin& ctMainWin, CtWidgetDesc& table, const size_t row, const size_t col);
 
 } // namespace CtDialogs

@@ -21,6 +21,7 @@
  */
 
 #include "ct_dialogs.h"
+#include "ct_list.h"
 #include "ct_node_commands.h"
 #include "tests_gui_common.h"
 #include <QContextMenuEvent>
@@ -260,7 +261,7 @@ TEST_F(LinksGuiTest, MenuOfALinkInACell)
     const std::string before = "<webs https://a.com:https://a.com> one |";
     ASSERT_EQ(before, page());
     CtDialogs::set_no_gui(false);
-    const std::vector<std::string> linkEntries{"Edit Link...", "Cut Link", "Copy Link", "Dismiss Link", "Delete Link"};
+    const std::vector<std::string> linkEntries{"Edit Link...", "Copy Link", "Dismiss Link"};
     const std::vector<std::string> onText = cell_menu(15);
     ASSERT_FALSE(onText.empty());
     for (const std::string& entry : linkEntries) EXPECT_FALSE(vec::exists(onText, entry)) << entry;
@@ -268,16 +269,160 @@ TEST_F(LinksGuiTest, MenuOfALinkInACell)
     expected.insert(expected.end(), onText.begin(), onText.end());
     EXPECT_EQ(expected, cell_menu(2));
 
-    struct Case { const char* entry; std::string after; };
-    for (const Case& testCase : {Case{"Dismiss Link", "https://a.com one |"}, Case{"Delete Link", " one |"}, Case{"Cut Link", " one |"}}) {
-        SCOPED_TRACE(testCase.entry);
-        const size_t stepsBefore = steps();
-        (void)cell_menu(2, testCase.entry);
-        new_step();
-        EXPECT_EQ(testCase.after, page());
-        EXPECT_EQ(testCase.after, model());
-        EXPECT_EQ(stepsBefore + 1, steps());
-        undo();
-        EXPECT_EQ(before, page());
+    const size_t stepsBefore = steps();
+    (void)cell_menu(2, "Dismiss Link");
+    new_step();
+    EXPECT_EQ("https://a.com one |", page());
+    EXPECT_EQ("https://a.com one |", model());
+    EXPECT_EQ(stepsBefore + 1, steps());
+    undo();
+    EXPECT_EQ(before, page());
+}
+
+// A table of contents, with links to headings that have no anchor
+class ContentsTest : public LinksGuiTest
+{
+protected:
+    void SetUp() override {
+        LinksGuiTest::SetUp();
+        CtNodeProps props;
+        props.name = "Child";
+        _pBridge->pushNodeCommand(std::make_unique<AddNodeCommand>(_pBridge->getDocumentModel().get(), 3, 1, -1, props, CtNodeContent{}));
+        write(3, {{"Inside", "h3"}, {"", ""}});
+        write(1, {{"", ""}, {"Fruit", "h1"}, {"text", ""}, {"Pears", "h2"}, {"", ""}});
+        go(1);
+        cursor(0);
     }
+    CtTextBufferPtr buffer(const int64_t id) { return _pWin->get_tree_store().get_node_from_node_id(id).get_node_text_buffer(); }
+    void go(const int64_t id) {
+        _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_node_from_node_id(id));
+        QApplication::processEvents();
+    }
+    // Lines with their heading
+    void write(const int64_t id, const std::vector<std::pair<std::string, std::string>>& lines) {
+        go(id);
+        _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "write", [&]() {
+            const CtTextBufferPtr pBuffer = buffer(id);
+            pBuffer->set_text("");
+            for (size_t i = 0; i < lines.size(); ++i) {
+                if (i > 0) pBuffer->insert(pBuffer->end(), "\n");
+                if (lines[i].second.empty()) pBuffer->insert(pBuffer->end(), lines[i].first);
+                else pBuffer->insert_with_attributes(pBuffer->end(), lines[i].first, {{"scale", lines[i].second}});
+            }
+        });
+    }
+    void cursor(const int offset) { _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->get_iter_at_offset(offset)); }
+    void contents(const CtExporting type = CtExporting::CURRENT_NODE) {
+        _pActions->toc_insert(type);
+        QApplication::processEvents();
+    }
+    std::string line_at_cursor() {
+        CtTextIter start = _pWin->curr_buffer()->get_insert()->get_iter();
+        start.set_line_offset(0);
+        CtTextIter end = start;
+        if (not end.ends_line()) (void)end.forward_to_line_end();
+        return _pWin->curr_buffer()->get_text(start, end).raw();
+    }
+};
+
+TEST_F(ContentsTest, OfThisNode)
+{
+    contents();
+    const std::string expected{"Table of Contents\n• <node 1 h1-1 Fruit:Fruit>\n   • <node 1 h2-1 Pears:Pears>\nFruit\ntext\nPears\n"};
+    EXPECT_EQ(expected, page());
+    EXPECT_EQ(expected, model());
+    const auto attributes = _pWin->curr_buffer()->get_iter_at_line(2).get_attributes();
+    EXPECT_EQ("none", attributes.at(CtConst::TAG_UNDERLINE));
+    CtTextIter link = _pWin->curr_buffer()->get_iter_at_line(2);
+    (void)link.forward_to_line_end();
+    (void)link.backward_char();
+    EXPECT_EQ("none", link.get_attributes().at(CtConst::TAG_UNDERLINE));
+    EXPECT_EQ(CtConfig::colLinkWebs, link.get_attributes().at(CtConst::TAG_FOREGROUND));
+    EXPECT_EQ(1, CtList(CtConfig::GetCtConfig(), _pWin->curr_buffer()).get_paragraph_list_info(link).level);
+    EXPECT_TRUE(get_anchored_widgets(_pWin->curr_buffer()).empty());
+    undo();
+    EXPECT_EQ("\nFruit\ntext\nPears\n", page());
+    redo();
+    EXPECT_EQ(expected, page());
+
+    // The links work, also after other headings change the numbers
+    _pActions->current_node_scroll_to_anchor("h2-1 Pears");
+    EXPECT_EQ("Pears", line_at_cursor());
+    EXPECT_GT(_pWin->curr_buffer()->get_insert()->get_iter().get_line(), 3);
+}
+
+TEST_F(ContentsTest, PressedAgainInTheListReplacesIt)
+{
+    contents();
+    CtTextIter end = _pWin->curr_buffer()->end();
+    _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "more", [&]() {
+        _pWin->curr_buffer()->insert_with_attributes(end, "Plums", {{"scale", "h2"}});
+    });
+    const std::string expected{"Table of Contents\n• <node 1 h1-1 Fruit:Fruit>\n   • <node 1 h2-1 Pears:Pears>\n   • <node 1 h2-2 Plums:Plums>\nFruit\ntext\nPears\nPlums"};
+    for (const int line : {0, 2, 3, 1}) {
+        cursor(_pWin->curr_buffer()->get_iter_at_line(line).get_offset() + 1);
+        contents();
+        EXPECT_EQ(expected, page()) << line;
+        EXPECT_EQ(expected, model());
+    }
+    // The same list again is not a step
+    undo();
+    EXPECT_EQ("Table of Contents\n• <node 1 h1-1 Fruit:Fruit>\n   • <node 1 h2-1 Pears:Pears>\nFruit\ntext\nPears\nPlums", page());
+}
+
+TEST_F(ContentsTest, OfTheSubnodesAndOfTheTree)
+{
+    contents(CtExporting::CURRENT_NODE_AND_SUBNODES);
+    EXPECT_EQ("Table of Contents\n• <node 1 h1-1 Fruit:Fruit>\n   • <node 1 h2-1 Pears:Pears>\n• <node 3:Child>\n   • <node 3 h3-1 Inside:Inside>\nFruit\ntext\nPears\n", page());
+    go(2);
+    contents(CtExporting::ALL_TREE);
+    EXPECT_EQ("Table of Contents\n• <node 1:page>\n   • <node 1 h1-1 Fruit:Fruit>\n      • <node 1 h2-1 Pears:Pears>\n   • <node 3:Child>\n      • <node 3 h3-1 Inside:Inside>\n• <node 2:Other>", page());
+}
+
+// A level that the page does not have takes no room
+TEST_F(ContentsTest, LevelsThatAreNotUsed)
+{
+    write(1, {{"", ""}, {"A", "h1"}, {"B", "h2"}, {"C", "h5"}, {"D", "h6"}, {"E", "h2"}});
+    cursor(0);
+    contents();
+    std::string indents;
+    for (int line = 1; line <= 5; ++line) {
+        CtTextIter iter = _pWin->curr_buffer()->get_iter_at_line(line);
+        while (' ' == iter.get_char()) (void)iter.forward_char();
+        indents += std::to_string(iter.get_line_offset()) + " ";
+    }
+    EXPECT_EQ("0 3 6 9 3 ", indents);
+}
+
+TEST_F(ContentsTest, InTheMiddleOfALineAndWithoutHeadings)
+{
+    cursor(9); // te|xt
+    contents();
+    EXPECT_EQ("\nFruit\nte\nTable of Contents\n• <node 1 h1-1 Fruit:Fruit>\n   • <node 1 h2-1 Pears:Pears>\nxt\nPears\n", page());
+    go(2);
+    contents();
+    EXPECT_EQ("", page());
+}
+
+// CherryTree puts arrows beside the headings
+TEST_F(ContentsTest, TakesAwayTheArrows)
+{
+    const auto f_arrows = [&](const int64_t id) { return get_objects(buffer(id), 0, buffer(id)->get_char_count()).size(); };
+    for (const int64_t id : {3, 1}) {
+        go(id);
+        _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "arrows", [&]() {
+            CtWidgetDesc arrow = CtImageAnchor::make_desc("h1-1");
+            (void)insertObject(buffer(id), buffer(id)->get_iter_at_line(1), arrow);
+            (void)insertObject(buffer(id), buffer(id)->end(), CtImageAnchor::make_desc("mine"));
+        });
+    }
+    EXPECT_EQ(2u, f_arrows(1));
+    cursor(0);
+    contents();
+    EXPECT_EQ(1u, f_arrows(1)); // the anchor of the user
+    EXPECT_EQ(2u, f_arrows(3)); // not in the list
+    cursor(1);
+    contents(CtExporting::CURRENT_NODE_AND_SUBNODES);
+    EXPECT_EQ(1u, f_arrows(3));
+    EXPECT_EQ(1, _pWin->curr_tree_iter().get_node_id());
 }

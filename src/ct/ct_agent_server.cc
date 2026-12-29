@@ -1503,8 +1503,7 @@ json tool_get_preferences(CtAgentCtx& ctx, const json& args)
             {"link_node", {{"value", c->colLinkNode}, {"description", "color of links to nodes"}}}}},
         {"lists", {
             {"bullet_chars", {{"value", c->charsListbul.item().raw()}, {"description", "bullet characters, one per list level"}}},
-            {"todo_chars", {{"value", c->charsTodo.item().raw()}, {"description", "to-do characters: unchecked, ticked, marked"}}},
-            {"toc_chars", {{"value", c->charsToc.item().raw()}, {"description", "table of contents bullets"}}}}},
+            {"todo_chars", {{"value", c->charsTodo.item().raw()}, {"description", "to-do characters: unchecked, ticked, marked"}}}}},
         {"tables", {
             {"rows", {{"value", c->tableRows}, {"description", "default rows of new tables"}}},
             {"columns", {{"value", c->tableColumns}, {"description", "default columns of new tables"}}},

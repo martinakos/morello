@@ -71,6 +71,9 @@ msgstr "Keste uıashyǵyna kóldeneń syzyq kiristirýge bolmaıdy."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' tarmaǵynyń mazmunyn alý múmkin bolmady"
 
+msgid "No Headings Were Found."
+msgstr "Taqyryptar tabylmady."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Pishimdelgen kesteniń uıashyǵyna mazmun kiristirýge bolmaıdy."
@@ -181,9 +184,6 @@ msgstr "Áli de siz mátinniń qalyptaýy júrgizildińiz"
 
 msgid "Link Name"
 msgstr "Silteme ústemelený"
-
-msgid "Insert/Edit Link"
-msgstr "Siltemeniń qasıeti"
 
 msgid "Pick a Foreground Color"
 msgstr "Tústi tańdańyz"
@@ -337,12 +337,6 @@ msgstr "Qupıa sózben qorǵaýdy alyp tastaý kerek pe?"
 msgid "This document has no password protected areas."
 msgstr "Bul qujatta qupıa sózben qorǵalǵan aımaqtar joq."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Qural-saımandar ólshem maksımaldy"
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Qural-saımandar ólshem mınımaldy"
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "JI agentterine %s deıin joıýǵa ruqsat berilgen"
@@ -437,20 +431,11 @@ msgstr "Ruqsat berý"
 msgid "Pick a Color"
 msgstr "Tústi tańdańyz"
 
-msgid "Image Properties"
-msgstr "Beıneniń qasıeti"
-
 msgid "Rotate Left"
 msgstr "Solǵa burylyńyz"
 
 msgid "Rotate Right"
 msgstr "Ońǵa burylyńyz"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Keskindi kesý úshin tintýirdiń kómegimen aımaqty bólektep, OK túımesin "
-"basyńyz"
 
 msgid "Flip Horizontally"
 msgstr "Kóldeneńinen aýdaryńyz"
@@ -458,11 +443,11 @@ msgstr "Kóldeneńinen aýdaryńyz"
 msgid "Flip Vertically"
 msgstr "Tiginen aýdaryńyz"
 
-msgid "Pixels"
-msgstr "Pıksel"
-
 msgid "Percentage"
 msgstr "Paıyz"
+
+msgid "Original Size"
+msgstr "Bastapqy ólshemi"
 
 msgid "Lock aspect ratio"
 msgstr "Proporsiany saqtau"
@@ -475,6 +460,9 @@ msgstr "Bıiktik"
 
 msgid "Show OCR Text"
 msgstr "OCR mätının körsetu"
+
+msgid "Information"
+msgstr "Aqparat"
 
 msgid "OCR"
 msgstr "OCR"
@@ -490,12 +478,6 @@ msgstr "Mätın tabylmady"
 
 msgid "Not scanned"
 msgstr "Skanerlenbegen"
-
-msgid "Rescan OCR"
-msgstr "OCR qaıtalaý"
-
-msgid "Latex Text"
-msgstr "LaTeX mátin"
 
 msgid "Tutorial"
 msgstr "Basshylyq"
@@ -539,11 +521,11 @@ msgstr "Fon"
 msgid "Color"
 msgstr "Tüs"
 
+msgid "Default Color"
+msgstr "Ádepki tüs"
+
 msgid "Opacity"
 msgstr "Móldirsizdik"
-
-msgid "Appearance"
-msgstr "Kórinisi"
 
 msgid "Corner Radius"
 msgstr "Burysh radıýsy"
@@ -554,29 +536,11 @@ msgstr "Belsendi emes kezde de kenep jıegin kórsetý"
 msgid "Insert Table"
 msgstr "Keste ústemelený"
 
-msgid "Table Size"
-msgstr "Keste ólshemi"
-
 msgid "Rows"
 msgstr "Joldar sany:"
 
 msgid "Columns"
 msgstr "San baǵana:"
-
-msgid "Column Properties"
-msgstr "Baǵan qasıetteri"
-
-msgid "Min Width"
-msgstr "Eń az en"
-
-msgid "Min Height"
-msgstr "Eń az bıiktik"
-
-msgid "Import from CSV File"
-msgstr "Faıl CSV derekterin ımporttaý"
-
-msgid "Edit Table Properties"
-msgstr "Kesteniń qasıeti"
 
 msgid "None"
 msgstr "Joq"
@@ -602,6 +566,9 @@ msgstr "Bağan enı"
 msgid "Row Height"
 msgstr "Jol biıktıgı"
 
+msgid "From CSV File..."
+msgstr "CSV faılynan..."
+
 msgid "Left"
 msgstr "Sol jaq"
 
@@ -620,20 +587,8 @@ msgstr "Ortasy"
 msgid "Bottom"
 msgstr "Asty"
 
-msgid "Text Alignment"
-msgstr "Mátindi týralaý"
-
-msgid "Horizontal:"
-msgstr "Kóldeneń:"
-
-msgid "Vertical:"
-msgstr "Tik:"
-
 msgid "Wrap text"
 msgstr "Mätındı tasymaldau"
-
-msgid "Text Reflow"
-msgstr "Mátindi tasymaldaý"
 
 msgid "Border"
 msgstr "Jiek"
@@ -669,17 +624,11 @@ msgstr ""
 "Чтобы снять все исключения, воспользуйтесь меню:\n"
 "Поиск -> Удалить все исключения из поиска"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Keminde bir tarmaq tek oqýǵa arnalǵandyqtan ózgertilmedi."
-
 msgid "Node Name"
 msgstr "Esim"
 
 msgid "Line"
 msgstr "Jol"
-
-msgid "Line Content"
-msgstr "Ishindegi"
 
 msgid "Text in Images"
 msgstr "Sýretterdegi mátin"
@@ -687,24 +636,14 @@ msgstr "Sýretterdegi mátin"
 msgid "Canvas"
 msgstr "Kenep"
 
+msgid "Read only: it stays as it is"
+msgstr "Tek oqý úshin: ózgerissiz qalady"
+
 msgid "Replace in Multiple Nodes"
 msgstr ""
 "Butaqtarda aýystyryńyz\n"
 "\n"
 "Barlyq tarmaqtardaǵy mátindi nemese basqa mazmundy aýystyryńyz"
-
-msgid "Replace in Current Node"
-msgstr "Almastyryl taral..."
-
-msgid "Search in Multiple Nodes"
-msgstr ""
-"Butaqtarda tabyńyz\n"
-"\n"
-"Tarmaq mazmunyndaǵy mátindi\n"
-"nemese basqa mazmundy izdeý"
-
-msgid "Search in Current Node"
-msgstr "Tabyl taral..."
 
 msgid "Search for"
 msgstr "Tabylý:"
@@ -733,44 +672,20 @@ msgstr "Joıýǵa sezimtaldyq"
 msgid "Override Exclusions"
 msgstr "Erekshelikterdi joıý"
 
-msgid "More Words, Exact Match"
-msgstr "Qosymsha sózder, dál sáıkestik"
+msgid "Several Words"
+msgstr "Birneshe sóz"
 
-msgid "More Words, Disregard Order"
-msgstr "Tártipti eskermeı, kóbirek sózder"
+msgid "Exact Phrase"
+msgstr "Dál tirkes"
 
-msgid "More Words, Match Any"
-msgstr "Kóbirek sózder, kez kelgenimen sáıkestik"
+msgid "All Words"
+msgstr "Barlyq sózder"
+
+msgid "Any Word"
+msgstr "Kez kelgen sóz"
 
 msgid "Forward"
 msgstr "Alǵa"
-
-msgid "Backward"
-msgstr "Keıin"
-
-msgid "All, List Matches"
-msgstr "Týra kelý bári"
-
-msgid "First From Selection"
-msgstr "Birinshi týra kelý erekshelengen"
-
-msgid "First in All Range"
-msgstr "Barlyq qujat boıymen birinshi týra kelý "
-
-msgid "Time filter"
-msgstr "Kúni boıymen taral..."
-
-msgid "Node Created After"
-msgstr "Keıin jaratylǵan"
-
-msgid "Node Created Before"
-msgstr "Deıin jaratylǵan"
-
-msgid "Node Modified After"
-msgstr "Keıin ózgertilgen"
-
-msgid "Node Modified Before"
-msgstr "Deıin ózgertilgen"
 
 msgid "Node Content"
 msgstr "Túıin mazmuny"
@@ -781,17 +696,14 @@ msgstr "Butaq atymen jáne tegter"
 msgid "Drawing Canvases"
 msgstr "Sýret salý kenepteri"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Butaǵy enshiles"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "\"Týra kelý ....\" dıalogktik terezeniń kórsetý"
-
 msgid "Replace in Link Targets"
 msgstr "Silteme nysandarynan aýystyrý"
 
-msgid "Replace options"
-msgstr "Aýystyrý parametrleri"
+msgid "All Nodes"
+msgstr "Barlyq túıinder"
+
+msgid "With Subnodes"
+msgstr "Ishki túıindermen"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -800,34 +712,39 @@ msgstr ""
 "Aýystyrý órisi bos: barlyq tabyldğan jazbalytar joıylady.\n"
 "Jalğastırğyńyz kele me?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Aýystyryldy: %s. Bir ret boldyrmaý bárin qaıtarady."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Izdeýden keıin better ózgergen, eshteńe aýystyrylmady.\n"
+"Tizim jańa: ony tekserip, batyrmany qaıta basyńyz."
+
+msgid "Replace 1 Match"
+msgstr "1 sáıkestikti aýystyrý"
+
+msgid "Replace %s Matches"
+msgstr "%s sáıkestikti aýystyrý"
+
 msgid "Matches"
 msgstr " sáıkestikter"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr ""
-"Qujatta izdeý aıaqtaldy.\n"
-"\n"
-"Qajetti element <b>' %s '</b > tabylmady"
 
 msgid "Close"
 msgstr "Jabý"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Oraý/Qalpyna kelý ('%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Qaıtalaný Tabylý/Almastyrylý"
-
-msgid "Find Previous"
-msgstr "Aldyńǵy"
-
-msgid "Find Next"
-msgstr "Kelesi"
+msgid "Look in"
+msgstr "Izdeý orny"
 
 msgid "Replace"
 msgstr "Almastyrý"
+
+msgid "Filters"
+msgstr "Súzgiler"
+
+msgid "Select All"
+msgstr "Barlyǵyn tańdaý"
 
 msgid "Undo"
 msgstr "Boldyrmaý"
@@ -894,6 +811,9 @@ msgstr "Paıdalanýshy túsin palıtradan alyp tastaý"
 msgid "Remove"
 msgstr "Tazalaný"
 
+msgid "Add a tag"
+msgstr "Teg qosý"
+
 msgid "Select"
 msgstr "Tańdaý"
 
@@ -906,6 +826,18 @@ msgstr "Jasalǵan"
 msgid "Modified"
 msgstr "Ózgertilgen"
 
+msgid "Any Time"
+msgstr "Kez kelgen ýaqyt"
+
+msgid "After"
+msgstr "Keıin"
+
+msgid "Before"
+msgstr "Deıin"
+
+msgid "Between"
+msgstr "Aralyǵynda"
+
 msgid "Select File"
 msgstr "Ashylý..."
 
@@ -915,29 +847,8 @@ msgstr "Tańdaý..."
 msgid "Save File as"
 msgstr "Basqasha saqtaý..."
 
-msgid "To WebSite"
-msgstr "Saıt:   "
-
-msgid "To File"
-msgstr "Faıl:  "
-
-msgid "To Folder"
-msgstr "Qalta:"
-
-msgid "To Node"
-msgstr "Tarmaq:"
-
-msgid "Anchor Name (optional)"
-msgstr " Siltemege zákir qosylý (opsıaly)"
-
 msgid "Find"
 msgstr "Tabu"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Bul tarmaqta ıakor joq"
-
-msgid "Choose Existing Anchor"
-msgstr "Zákirdi tańdańyz"
 
 #, c-format
 msgid "The pattern '%s' was not found"
@@ -945,6 +856,9 @@ msgstr ""
 "Qujatta izdeý aıaqtaldy.\n"
 "\n"
 "Qajetti element <b>' %s '</b > tabylmady!"
+
+msgid "Ticked: %s of %s"
+msgstr "Belgilengen: %s / %s"
 
 msgid "Command Palette"
 msgstr ""
@@ -983,17 +897,14 @@ msgstr "Syzyp kórsetilgeni"
 msgid "Strikethrough"
 msgstr "Syzylǵan"
 
-msgid "Use Selected Color"
-msgstr "Taqyryp"
-
 msgid "Use Selected Icon"
 msgstr "Belgishe taral"
 
 msgid "Select Node Icon"
 msgstr "Belgisheniń aýysymy"
 
-msgid "Tags for Searching"
-msgstr "Izdestirý úshin tegter"
+msgid "Default Icon"
+msgstr "Ádepki belgishe"
 
 msgid "Choose Existing Tag"
 msgstr "Tegter"
@@ -1034,6 +945,9 @@ msgstr "Jalpy ólshemi"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Izdeý úshin Enter basyńyz"
 
 msgid "Images"
 msgstr "Sýretter"
@@ -1471,6 +1385,9 @@ msgstr "Keste"
 msgid "File"
 msgstr "Faıl"
 
+msgid "Folder"
+msgstr "Qalta"
+
 msgid "_New Instance..."
 msgstr "Qurý..."
 
@@ -1556,15 +1473,6 @@ msgstr "Sheggýtgee teńshelimderi rezeretik kóshirmeni saqtalý"
 
 msgid "Tree In_fo"
 msgstr "Aqparat..."
-
-msgid "_Document Path to Clipboard"
-msgstr "Joldy kóshirý"
-
-msgid "Copy Document Path to Clipboard"
-msgstr ""
-"Joldy kóshirý\n"
-"\n"
-"Qujat jolyn almasý býferine kóshirý"
 
 msgid "_Quit"
 msgstr "Shyǵý"
@@ -1662,29 +1570,17 @@ msgstr ""
 "Eger ishindegi basqa jerge oryn aýystyrsa zákirge silteme \n"
 "avtomatty túrde jańartylady"
 
-msgid "New _Drawing Canvas"
-msgstr "_Jańa sýret salý kenebi"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Jańa sýret salý kenebin jasaý"
-
 msgid "Canvas _Editing Mode"
 msgstr "_Kenepterdi óńdeý rejımi"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Kenepterdi óńdeý rejımin qosý/óshirý"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Mazmuny..."
+msgid "Insert T_OC..."
+msgstr "_Mazmuny..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr ""
-"Mazmuny...\n"
-"\n"
-"Jınalmaly bólimderi bar mazmun kestesin salyńyz.\n"
-"\n"
-"CherryTree tarmaq taqyryptaryn izdeıdi jáne olardan bólimderdi\n"
-"jasyrý/kórsetý múmkindigi bar mazmun kestesin jasaıdy."
+msgid "Insert Table of Contents"
+msgstr "Qujatqa mazmun qosý"
 
 msgid "Insert Timestam_p"
 msgstr "Ýaqyt jáne kúni"
@@ -1737,15 +1633,6 @@ msgstr ""
 "Tirkeý qaǵazy\n"
 "\n"
 "Árip bári túrlendirý erekshelengen mátin Tirkeý qaǵazysy"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "ózgertý"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr ""
-"ózgertý\n"
-"\n"
-"Áribi bári erekshelengen túrlendirý mátin kishi nemese Tirkeý qaǵazysy"
 
 msgid "Cu_t"
 msgstr "_Qiyp alu"
@@ -2050,15 +1937,6 @@ msgstr "Uıashyqty _ońǵa týralaý"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Aǵymdaǵy uıashyqtyń mazmunyn ońǵa týralaý"
 
-msgid "_Edit Table Properties..."
-msgstr "Kesteniń qasıeti..."
-
-msgid "Edit the Table Properties"
-msgstr ""
-"Kesteniń qasıeti...\n"
-"\n"
-"Kesteniń qasıetin ózgertý"
-
 msgid "Export _to CSV File..."
 msgstr "CSV faılyna _eksporttaý..."
 
@@ -2071,20 +1949,17 @@ msgstr ""
 msgid "Format"
 msgstr "Pishim"
 
-msgid "Format Clo_ne"
-msgstr "Pishimdi klondaý"
+msgid "Copy Format"
+msgstr "Pishimdi kóshirý"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr ""
-"Pishimdi klondaý\n"
-"\n"
-"Júgirgini janynda mátinniń qalyptaýyn klondaý"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Júgirgi turǵan mátinniń pishimin kóshirý"
 
-msgid "Repeat _Last Format"
-msgstr "Sońǵy pishimdi qaıtalaý (_L)"
+msgid "Apply Format"
+msgstr "Pishimdi qoldaný"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Sońǵy mátin pishiminiń túrin qaıtalaý"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Kóshirilgen nemese sońǵy qoldanylǵan pishimdi erekshelengen mátinge qoldaný"
 
 msgid "_Remove Formatting"
 msgstr "Pishimdi tazalaný"
@@ -2197,26 +2072,6 @@ msgstr ""
 "\n"
 "Stıldyń azatjolyna qoldaný \n"
 "mátinniń pishini \"Stıl 4\""
-
-msgid "Toggle h_5 Property"
-msgstr "Stıl 5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr ""
-"Stıl 5\n"
-"\n"
-"Stıldyń azatjolyna qoldaný \n"
-"mátinniń pishini \"Stıl 5\""
-
-msgid "Toggle h_6 Property"
-msgstr "Stıl 6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr ""
-"Stıl 6\n"
-"\n"
-"Stıldyń azatjolyna qoldaný \n"
-"mátinniń pishini \"Stıl 6\""
 
 msgid "Toggle _Small Property"
 msgstr "Ólshemdi azaıý"
@@ -2351,24 +2206,6 @@ msgstr ""
 "Baǵananyń ólkesinen sheginis bir azaısyn \n"
 "nemese qatarynan júretin birneshe joldar."
 
-msgid "_Expand TOC Headers"
-msgstr "Mazmun kestesin keńeıtý"
-
-msgid "Expand TOC Headers"
-msgstr ""
-"Mazmun kestesin keńeıtý\n"
-"\n"
-"Mazmunnyń barlyq bólimderin kórsetedi."
-
-msgid "_Collapse TOC Headers"
-msgstr "Mazmun kestesin búkteńiz"
-
-msgid "Collapse TOC Headers"
-msgstr ""
-"Mazmun kestesin búkteńiz\n"
-"\n"
-"Mazmunnyń barlyq bólimderin jasyrady."
-
 msgid "Tools"
 msgstr "Quraldar"
 
@@ -2474,7 +2311,7 @@ msgstr ""
 "\n"
 "Kóshirilgen tarmaqty Qyzdarmen birge qoıý"
 
-msgid "C_hange Node Properties..."
+msgid "Node Pr_operties..."
 msgstr "Qasıet taral..."
 
 msgid "Edit the Properties of the Selected Node"
@@ -2679,26 +2516,6 @@ msgstr ""
 "Tarmaq mazmunyndaǵy mátindi\n"
 "nemese basqa mazmundy izdeý"
 
-msgid "Find _Again"
-msgstr "Kelesi izdelý..."
-
-msgid "Iterate the Last Find Operation"
-msgstr ""
-"Kelesi izdelý...\n"
-"\n"
-"Mátinniń izdestire bersin nemese \n"
-"tótelede basqa ishindegi"
-
-msgid "Find _Back"
-msgstr "Aldyńǵy izdelý..."
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr ""
-"Aldyńǵy izdelý...\n"
-"\n"
-"Mátinniń izdestire bersin nemese \n"
-"keri qaıtarýda basqa ishindegi"
-
 msgid "_Replace in Node Content..."
 msgstr "Butaq aýystyryńyz"
 
@@ -2710,16 +2527,6 @@ msgstr ""
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Fılıaldarǵa aýystyryńyz..."
-
-msgid "Replace A_gain"
-msgstr "Aýystyrý qaıtalaný..."
-
-msgid "Iterate the Last Replace Operation"
-msgstr ""
-"Aýystyrý qaıtalaný...\n"
-"\n"
-"Mátinniń aýystyrýyn jalǵastyrsyn \n"
-"nemese basqa ishindegi"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Týra kelý..."
@@ -2771,23 +2578,6 @@ msgstr ""
 "\n"
 "Basty mázir Kórsetý/Jasyrý"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Qural-saımandar paneli"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr ""
-"Qural-saımandar paneli\n"
-"\n"
-"Kórsetý/Jasyryný qural-saımandar paneli.\n"
-"\n"
-"Quraldar taqtasy jedel múmkindik beredi\n"
-"mázir pármenderin shaqyrý, nysandaryn kiristirý\n"
-"mátindi pishimdeńiz, aǵashty óńdeńiz.\n"
-"Eger siz tintýir meńzerin qysqa ýaqytqa keshiktirseńiz\n"
-"kez-kelgen batyrmanyń ústinde sıpattama paıda bolady.\n"
-"\n"
-"Siz panelin ońaı baptaı alasyz quraldar, qoldanba parametrlerinde"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Kúı jolaǵy"
 
@@ -2816,24 +2606,6 @@ msgstr ""
 "\n"
 "Aǵashtyń sholýshysynyń aralyǵynda \n"
 "fokýs aýdarsyn jáne Mátindik redaktormen"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Belgisheni úlkeıtý..."
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr ""
-"Belgisheni úlkeıtý...\n"
-"\n"
-"Qural-saımandar paneliniń belgishelerin ólshemdi úlkeıtý"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Belgisheni azaıý..."
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr ""
-"Belgisheni azaıý...\n"
-"\n"
-"Qural - ólshemdi azaıý belgishelerin paneliniń saımandar"
 
 msgid "Zoom _In"
 msgstr "_Ülkeitu"
@@ -3117,15 +2889,6 @@ msgstr ""
 "\n"
 "Qondyrylǵan faıl qaıta atalý"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "LaTeX saqtalý..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr ""
-"LaTeX saqtalý...\n"
-"\n"
-"PNG pishimde LaTeX saqtalý"
-
 msgid "_Edit LatexBox..."
 msgstr "LaTeX qasıet"
 
@@ -3171,8 +2934,8 @@ msgstr ""
 "\n"
 "PNG pishimde beıneni saqtalý"
 
-msgid "Image _Properties..."
-msgstr "_Sýret qasıetteri..."
+msgid "C_rop Image"
+msgstr "Beıneni qiu"
 
 msgid "C_ut Image"
 msgstr "Beıne qıý"
@@ -3231,15 +2994,6 @@ msgstr ""
 "\n"
 "Siltemeniń qasıetin ózgertý"
 
-msgid "C_ut Link"
-msgstr "Silteme qıý"
-
-msgid "Cut the Selected Link"
-msgstr ""
-"Silteme qıý\n"
-"\n"
-"Almasý býferine silteme qıý"
-
 msgid "_Copy Link"
 msgstr "Siltemeni kóshirip alý"
 
@@ -3254,15 +3008,6 @@ msgstr ""
 "Siltemeni tazalaný\n"
 "\n"
 "Qujattan silteme ǵana alystaıdy, biraq mátin emes"
-
-msgid "_Delete Link"
-msgstr "Silteme alystap ketý"
-
-msgid "Delete the Selected Link"
-msgstr ""
-"Silteme alystap ketý\n"
-"\n"
-"Siltemeni alystaıdy jáne qujattan mátin"
 
 msgid "Tree Explorer"
 msgstr "Aǵashtyń sholýshysy"
@@ -3323,6 +3068,9 @@ msgstr "Faıldarǵa salystyrmaly joldardy paıdalansyn jáne muqabalarǵa"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Jańa taraularda joldardy tasymaldau"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Úsh eseli basýmen paragrafty ereksheleý"
 
 msgid "Text Editor"
 msgstr "Mátin óńdegishi"
@@ -3662,6 +3410,9 @@ msgstr "Mázir:"
 msgid "Link"
 msgstr "Sılteme"
 
+msgid "Website"
+msgstr "Veb-saıt"
+
 msgid "Table Cell"
 msgstr "Keste uıashyǵy"
 
@@ -3847,14 +3598,11 @@ msgstr "Taqyryp 6"
 msgid "Highlight"
 msgstr "Bölekteu"
 
-msgid "Clone"
-msgstr "Klondau"
-
-msgid "Again"
-msgstr "Qaitalau"
-
 msgid "Code"
 msgstr "Kod"
+
+msgid "Spelling"
+msgstr "Emle"
 
 msgid "Bullets"
 msgstr "Markerler"
@@ -3880,11 +3628,8 @@ msgstr "Suret"
 msgid "Drawing"
 msgstr "Syzba"
 
-msgid "Draw"
-msgstr "Syzu"
-
-msgid "Contents"
-msgstr "Mazmūny"
+msgid "TOC"
+msgstr "Mazmuny"
 
 msgid "Symbol"
 msgstr "Tañba"
@@ -3994,6 +3739,9 @@ msgstr "Tasymaldau"
 msgid "No Fill"
 msgstr "Toltyrusyz"
 
+msgid "Pixels"
+msgstr "Pıksel"
+
 msgid "Keep Shape"
 msgstr "Pışının saqtau"
 
@@ -4009,11 +3757,23 @@ msgstr "Tıgınen audaru"
 msgid "Crop"
 msgstr "Qiu"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter qiady, Esc bas tartady"
+
 msgid "Show Text"
 msgstr "Mätındı körsetu"
 
 msgid "Find a node"
 msgstr "Túıindi tabý"
+
+msgid "Place in the Node"
+msgstr "Túıindegi oryn"
+
+msgid "Start of the Node"
+msgstr "Túıinniń basy"
+
+msgid "Insert Link"
+msgstr "Silteme kiristirý"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Úndemeý boıynshaǵa maǵyna qalpyna keledi me?"

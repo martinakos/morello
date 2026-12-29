@@ -56,6 +56,9 @@ msgstr "Das Einfügen einer horizontalen Linie in eine Tabellenzelle wird nicht 
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Inhalt des Knotens '%s' konnte nicht geladen werden"
 
+msgid "No Headings Were Found."
+msgstr "Keine Überschriften gefunden."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Das Einfügen eines Inhaltsverzeichnisses in eine Zelle einer Rich-Text-Tabelle wird nicht unterstützt."
@@ -164,9 +167,6 @@ msgstr "In dieser Sitzung wurde noch keine Textformatierung durchgeführt."
 
 msgid "Link Name"
 msgstr "Verknüpfungsname"
-
-msgid "Insert/Edit Link"
-msgstr "Verknüpfung einfügen und bearbeiten"
 
 msgid "Pick a Foreground Color"
 msgstr "Vordergrundfarbe auswählen"
@@ -319,12 +319,6 @@ msgstr "Den Passwortschutz entfernen?"
 msgid "This document has no password protected areas."
 msgstr "Dieses Dokument hat keine passwortgeschützten Bereiche."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Maximale Icongröße ist bereits erreicht."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Minimale Icongröße ist bereits erreicht."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Löschen durch KI-Agenten erlaubt bis %s"
@@ -419,20 +413,11 @@ msgstr "Erlauben"
 msgid "Pick a Color"
 msgstr "Farbe auswählen"
 
-msgid "Image Properties"
-msgstr "Bildeigenschaften"
-
 msgid "Rotate Left"
 msgstr "Linksherum drehen"
 
 msgid "Rotate Right"
 msgstr "Rechtsherum drehen"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Um das Bild zuzuschneiden, Bereich mit der Maus auswählen, dann auf OK "
-"klicken"
 
 msgid "Flip Horizontally"
 msgstr "Horizontal spiegeln"
@@ -440,11 +425,11 @@ msgstr "Horizontal spiegeln"
 msgid "Flip Vertically"
 msgstr "Vertikal spiegeln"
 
-msgid "Pixels"
-msgstr "Pixel"
-
 msgid "Percentage"
 msgstr "Prozent"
+
+msgid "Original Size"
+msgstr "Originalgröße"
 
 msgid "Lock aspect ratio"
 msgstr "Seitenverhältnis beibehalten"
@@ -457,6 +442,9 @@ msgstr "Höhe"
 
 msgid "Show OCR Text"
 msgstr "OCR-Text anzeigen"
+
+msgid "Information"
+msgstr "Informationen"
 
 msgid "OCR"
 msgstr "OCR"
@@ -472,12 +460,6 @@ msgstr "Kein Text gefunden"
 
 msgid "Not scanned"
 msgstr "Nicht gescannt"
-
-msgid "Rescan OCR"
-msgstr "OCR wiederholen"
-
-msgid "Latex Text"
-msgstr "LaTeX-Text"
 
 msgid "Tutorial"
 msgstr "Tutorial"
@@ -521,11 +503,11 @@ msgstr "Hintergrund"
 msgid "Color"
 msgstr "Farbe"
 
+msgid "Default Color"
+msgstr "Standardfarbe"
+
 msgid "Opacity"
 msgstr "Deckkraft"
-
-msgid "Appearance"
-msgstr "Aussehen"
 
 msgid "Corner Radius"
 msgstr "Eckenradius"
@@ -536,29 +518,11 @@ msgstr "Rahmen der Zeichenfläche auch anzeigen, wenn sie inaktiv ist"
 msgid "Insert Table"
 msgstr "Tabelle einfügen"
 
-msgid "Table Size"
-msgstr "Tabellengröße"
-
 msgid "Rows"
 msgstr "Zeilen"
 
 msgid "Columns"
 msgstr "Spalten"
-
-msgid "Column Properties"
-msgstr "Spalteneigenschaften"
-
-msgid "Min Width"
-msgstr "Min. Breite"
-
-msgid "Min Height"
-msgstr "Mindesthöhe"
-
-msgid "Import from CSV File"
-msgstr "CSV-Datei importieren"
-
-msgid "Edit Table Properties"
-msgstr "Tabelleneigenschaften bearbeiten"
 
 msgid "None"
 msgstr "Keine"
@@ -584,6 +548,9 @@ msgstr "Spaltenbreite"
 msgid "Row Height"
 msgstr "Zeilenhöhe"
 
+msgid "From CSV File..."
+msgstr "Aus CSV-Datei..."
+
 msgid "Left"
 msgstr "Links"
 
@@ -602,20 +569,8 @@ msgstr "Mitte"
 msgid "Bottom"
 msgstr "Unten"
 
-msgid "Text Alignment"
-msgstr "Textausrichtung"
-
-msgid "Horizontal:"
-msgstr "Horizontal:"
-
-msgid "Vertical:"
-msgstr "Vertikal:"
-
 msgid "Wrap text"
 msgstr "Text umbrechen"
-
-msgid "Text Reflow"
-msgstr "Textumbruch"
 
 msgid "Border"
 msgstr "Rahmen"
@@ -651,17 +606,11 @@ msgstr ""
 "Um alle Ausschlüsse zu löschen, verwenden Sie das Menü:\n"
 "Suche -> Alle Suchausnahmen löschen"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Mindestens ein Knoten wurde nicht geändert, weil er schreibgeschützt ist."
-
 msgid "Node Name"
 msgstr "Knotenname"
 
 msgid "Line"
 msgstr "Zeile"
-
-msgid "Line Content"
-msgstr "Zeileninhalt"
 
 msgid "Text in Images"
 msgstr "Text in Bildern"
@@ -669,17 +618,11 @@ msgstr "Text in Bildern"
 msgid "Canvas"
 msgstr "Zeichenfläche"
 
+msgid "Read only: it stays as it is"
+msgstr "Schreibgeschützt: bleibt, wie es ist"
+
 msgid "Replace in Multiple Nodes"
 msgstr "In mehreren Knoten ersetzen"
-
-msgid "Replace in Current Node"
-msgstr "Im aktuellen Knoten ersetzen"
-
-msgid "Search in Multiple Nodes"
-msgstr "In mehreren Knoten suchen"
-
-msgid "Search in Current Node"
-msgstr "Im aktuellen Knoten suchen"
 
 msgid "Search for"
 msgstr "Suchen nach"
@@ -708,44 +651,20 @@ msgstr "Akzent-insensitiv"
 msgid "Override Exclusions"
 msgstr "Ausschlüsse überschreiben"
 
-msgid "More Words, Exact Match"
-msgstr "Mehr Wörter, exakte Übereinstimmung"
+msgid "Several Words"
+msgstr "Mehrere Wörter"
 
-msgid "More Words, Disregard Order"
-msgstr "Mehr Wörter, Reihenfolge ignorieren"
+msgid "Exact Phrase"
+msgstr "Genauer Ausdruck"
 
-msgid "More Words, Match Any"
-msgstr "Mehr Wörter, beliebig kombinierbar"
+msgid "All Words"
+msgstr "Alle Wörter"
+
+msgid "Any Word"
+msgstr "Beliebiges Wort"
 
 msgid "Forward"
 msgstr "Nach unten (vorwärts)"
-
-msgid "Backward"
-msgstr "Nach oben (rückwärts)"
-
-msgid "All, List Matches"
-msgstr "Alle Übereinstimmungen auflisten"
-
-msgid "First From Selection"
-msgstr "Erste in Auswahl"
-
-msgid "First in All Range"
-msgstr "Erste im gesamten Dokument"
-
-msgid "Time filter"
-msgstr "Zeitfilter"
-
-msgid "Node Created After"
-msgstr "Knoten erstellt nach"
-
-msgid "Node Created Before"
-msgstr "Knoten erstellt vor"
-
-msgid "Node Modified After"
-msgstr "Knoten geändert nach"
-
-msgid "Node Modified Before"
-msgstr "Knoten geändert vor"
 
 msgid "Node Content"
 msgstr "Knoteninhalt"
@@ -756,17 +675,14 @@ msgstr "Knotennamen und Tags"
 msgid "Drawing Canvases"
 msgstr "Zeichenflächen"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Nur markierten Knoten und Unterknoten"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Dialog für mehrfaches Suchen/Ersetzen anzeigen"
-
 msgid "Replace in Link Targets"
 msgstr "In Verknüpfungszielen ersetzen"
 
-msgid "Replace options"
-msgstr "Ersetzungsoptionen"
+msgid "All Nodes"
+msgstr "Alle Knoten"
+
+msgid "With Subnodes"
+msgstr "Mit Unterknoten"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -775,32 +691,39 @@ msgstr ""
 "Das Ersetzen-Feld ist leer: alle gefundenen Treffer werden gelöscht.\n"
 "Möchten Sie fortfahren?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Ersetzt: %s. Einmal Rückgängig macht alles rückgängig."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Die Seiten haben sich seit der Suche geändert, und es wurde nichts ersetzt.\n"
+"Die Liste ist neu: Prüfen Sie sie und drücken Sie die Schaltfläche erneut."
+
+msgid "Replace 1 Match"
+msgstr "1 Treffer ersetzen"
+
+msgid "Replace %s Matches"
+msgstr "%s Treffer ersetzen"
+
 msgid "Matches"
 msgstr "Treffer"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Suchmuster '%s' nicht gefunden</b>"
 
 msgid "Close"
 msgstr "Schließen"
 
-# python-format
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Ausblenden (Einblenden mit '%s')"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Letztes Suchen/Ersetzen wiederholen"
-
-msgid "Find Previous"
-msgstr "Rückwärts suchen"
-
-msgid "Find Next"
-msgstr "Vorwärts suchen"
+msgid "Look in"
+msgstr "Suchen in"
 
 msgid "Replace"
 msgstr "Ersetzen"
+
+msgid "Filters"
+msgstr "Filter"
+
+msgid "Select All"
+msgstr "Alle auswählen"
 
 msgid "Undo"
 msgstr "Rückgängig machen"
@@ -867,6 +790,9 @@ msgstr "Benutzerfarbe aus der Palette entfernen"
 msgid "Remove"
 msgstr "Entfernen"
 
+msgid "Add a tag"
+msgstr "Tag hinzufügen"
+
 msgid "Select"
 msgstr "Auswählen"
 
@@ -879,6 +805,18 @@ msgstr "Erstellt"
 msgid "Modified"
 msgstr "Geändert"
 
+msgid "Any Time"
+msgstr "Beliebige Zeit"
+
+msgid "After"
+msgstr "Nach"
+
+msgid "Before"
+msgstr "Vor"
+
+msgid "Between"
+msgstr "Zwischen"
+
 msgid "Select File"
 msgstr "Datei auswählen"
 
@@ -888,33 +826,15 @@ msgstr "Ordner auswählen"
 msgid "Save File as"
 msgstr "Datei speichern unter"
 
-msgid "To WebSite"
-msgstr "Zur Webseite"
-
-msgid "To File"
-msgstr "Zur Datei"
-
-msgid "To Folder"
-msgstr "Zum Ordner"
-
-msgid "To Node"
-msgstr "Zum Knoten"
-
-msgid "Anchor Name (optional)"
-msgstr "Ankername (optional)"
-
 msgid "Find"
 msgstr "Suchen"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Keine Anker im ausgewählten Knoten vorhanden."
-
-msgid "Choose Existing Anchor"
-msgstr "Vorhandenen Anker auswählen"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Suchmuster '%s' nicht gefunden"
+
+msgid "Ticked: %s of %s"
+msgstr "Markiert: %s von %s"
 
 msgid "Command Palette"
 msgstr "Befehlspalette"
@@ -949,17 +869,14 @@ msgstr "Unterstrichen"
 msgid "Strikethrough"
 msgstr "Durchgestrichen"
 
-msgid "Use Selected Color"
-msgstr "Ausgewählte Farbe verwenden"
-
 msgid "Use Selected Icon"
 msgstr "Ausgewähltes Symbol verwenden"
 
 msgid "Select Node Icon"
 msgstr "Knotensymbol auswählen"
 
-msgid "Tags for Searching"
-msgstr "Suchtags"
+msgid "Default Icon"
+msgstr "Standardsymbol"
 
 msgid "Choose Existing Tag"
 msgstr "Vorhandenen Tag auswählen"
@@ -1000,6 +917,9 @@ msgstr "Gesamtgröße"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Zum Suchen Enter drücken"
 
 msgid "Images"
 msgstr "Bilder"
@@ -1435,6 +1355,9 @@ msgstr "_Tabelle"
 msgid "File"
 msgstr "Datei"
 
+msgid "Folder"
+msgstr "Ordner"
+
 msgid "_New Instance..."
 msgstr "_Neue Instanz..."
 
@@ -1495,12 +1418,6 @@ msgstr "Einstellungen exportieren"
 msgid "Tree In_fo"
 msgstr "Baum-_Info"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Verknüpfung zum ausgewählten Knoten in die Zwischenablage"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Verknüpfung zum ausgewählten Knoten in die Zwischenablage kopieren"
-
 msgid "_Quit"
 msgstr "S_chließen"
 
@@ -1558,23 +1475,17 @@ msgstr "_Anker einfügen..."
 msgid "Insert an Anchor"
 msgstr "Anker einfügen"
 
-msgid "New _Drawing Canvas"
-msgstr "_Neue Zeichenfläche"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Eine neue Zeichenfläche erstellen"
-
 msgid "Canvas _Editing Mode"
 msgstr "Bearbeitungsmodus _für Zeichenflächen"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Bearbeitungsmodus für Zeichenflächen ein-/ausschalten"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "_Inhaltsverzeichnis und Kopfzeilen-Kompressor einfügen..."
+msgid "Insert T_OC..."
+msgstr "_Inhaltsverzeichnis einfügen..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Inhaltsverzeichnis und Kopfzeilen-Kompressor oder -Expander einfügen"
+msgid "Insert Table of Contents"
+msgstr "Inhaltsverzeichnis einfügen"
 
 msgid "Insert Timestam_p"
 msgstr "_Zeitstempel einfügen"
@@ -1608,12 +1519,6 @@ msgstr "Auswahl/aktuelles Wort in _Großbuchstaben wandeln"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Auswahl/aktuelles Wort in Großbuchstaben wandeln"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Groß-/Kleinbuchstaben in Auswahl/Wort _invertieren"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Groß-/Kleinbuchstaben in Auswahl/Wort invertieren"
 
 msgid "Cu_t"
 msgstr "_Ausschneiden"
@@ -1826,12 +1731,6 @@ msgstr "Zelle _rechts ausrichten"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Inhalt der aktuellen Zelle rechts ausrichten"
 
-msgid "_Edit Table Properties..."
-msgstr "Tabelleneigenschaften bearbeiten..."
-
-msgid "Edit the Table Properties"
-msgstr "Tabelleneigenschaften bearbeiten"
-
 msgid "Export _to CSV File..."
 msgstr "Als CSV-Datei _exportieren..."
 
@@ -1841,17 +1740,17 @@ msgstr "Tabelle als CSV-Datei exportieren"
 msgid "Format"
 msgstr "Format"
 
-msgid "Format Clo_ne"
-msgstr "_Formatierung übertragen"
+msgid "Copy Format"
+msgstr "Format kopieren"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Textformat an der Cursorposition übertragen"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Das Format des Textes an der Cursorposition kopieren"
 
-msgid "Repeat _Last Format"
-msgstr "_Letzte Formatierung wiederholen"
+msgid "Apply Format"
+msgstr "Format anwenden"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Zuletzt verwendete Textformatierung wiederholen"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Das kopierte oder zuletzt verwendete Format auf den markierten Text anwenden"
 
 msgid "_Remove Formatting"
 msgstr "Formatierung ent_fernen"
@@ -1924,18 +1823,6 @@ msgstr "Überschrift _4"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Überschrift 4 im markierten Text umschalten"
-
-msgid "Toggle h_5 Property"
-msgstr "Überschrift _5"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Überschrift 5 im markierten Text umschalten"
-
-msgid "Toggle h_6 Property"
-msgstr "Überschrift _6"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Überschrift 6 im markierten Text umschalten"
 
 msgid "Toggle _Small Property"
 msgstr "K_lein"
@@ -2014,18 +1901,6 @@ msgstr "Absatz ausrüc_ken"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Aktuellen Absatz ausrücken"
-
-msgid "_Expand TOC Headers"
-msgstr "Inhaltsverzeichnis-Kopfzeilen aufklappen"
-
-msgid "Expand TOC Headers"
-msgstr "Inhaltsverzeichnis-Kopfzeilen aufklappen"
-
-msgid "_Collapse TOC Headers"
-msgstr "Inhaltsverzeichnis-Kopfzeilen zuklappen"
-
-msgid "Collapse TOC Headers"
-msgstr "Inhaltsverzeichnis-Kopfzeilen zuklappen"
 
 msgid "Tools"
 msgstr "Werkzeuge"
@@ -2108,8 +1983,8 @@ msgstr "Knoten und Unterknoten einfü_gen"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Kopierte Knoten und Unterknoten einfügen"
 
-msgid "C_hange Node Properties..."
-msgstr "Knoten_eigenschaften ändern..."
+msgid "Node Pr_operties..."
+msgstr "Knoten_eigenschaften..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Eigenschaften des markierten Knotens bearbeiten"
@@ -2255,18 +2130,6 @@ msgstr "_In mehreren Knoten suchen..."
 msgid "Find in Multiple Nodes"
 msgstr "In mehreren Knoten suchen"
 
-msgid "Find _Again"
-msgstr "_Weitersuchen"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Weitersuchen"
-
-msgid "Find _Back"
-msgstr "_Rückwärts suchen"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Rückwärts weitersuchen"
-
 msgid "_Replace in Node Content..."
 msgstr "Im _aktuellen Knoten ersetzen..."
 
@@ -2275,12 +2138,6 @@ msgstr "Im aktuellen Knoten ersetzen"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "In _mehreren Knoten ersetzen..."
-
-msgid "Replace A_gain"
-msgstr "_Erneut ersetzen"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Die letzte Ersetzung wiederholen"
 
 msgid "Show All Matches _Dialog..."
 msgstr "_Dialog für mehrfaches Suchen/Ersetzen anzeigen..."
@@ -2315,12 +2172,6 @@ msgstr "_Menüleiste anzeigen/ausblenden"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Menüleiste anzeigen/ausblenden umschalten"
 
-msgid "Show/Hide Tool_bar"
-msgstr "S_ymbolleiste anzeigen/ausblenden"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Symbolleiste anzeigen/ausblenden umschalten"
-
 msgid "Show/Hide _Statusbar"
 msgstr "_Statusleiste anzeigen/ausblenden"
 
@@ -2338,18 +2189,6 @@ msgstr "_Fokus zwischen Baumstruktur und Text umschalten"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Fokus zwischen Baumstruktur und Text umschalten"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Symbole vergr_ößern"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Icons in der Symbolleiste vergrößern"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Symbole ver_kleinern"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Icons in der Symbolleiste verkleinern"
 
 msgid "Zoom _In"
 msgstr "V_ergrößern"
@@ -2547,12 +2386,6 @@ msgstr "Umbenennen"
 msgid "Rename Embedded File"
 msgstr "Eingebettete Datei umbenennen"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "LaTeX-Box als _PNG speichern..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Ausgewählte LaTeX-Box als PNG speichern"
-
 msgid "_Edit LatexBox..."
 msgstr "LaTeX-Box _bearbeiten..."
 
@@ -2583,8 +2416,8 @@ msgstr "Bild als _PNG speichern..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Ausgewähltes Bild als PNG speichern"
 
-msgid "Image _Properties..."
-msgstr "_Bildeigenschaften..."
+msgid "C_rop Image"
+msgstr "Bild _zuschneiden"
 
 msgid "C_ut Image"
 msgstr "Bild ausschneiden"
@@ -2625,12 +2458,6 @@ msgstr "Den Text dieses Bildes mit OCR lesen"
 msgid "Edit the Underlying Link"
 msgstr "Verknüpfung bearbeiten"
 
-msgid "C_ut Link"
-msgstr "Verknüpfung a_usschneiden"
-
-msgid "Cut the Selected Link"
-msgstr "Ausgewählte Verknüpfung ausschneiden"
-
 msgid "_Copy Link"
 msgstr "Verknüpfung ko_pieren"
 
@@ -2639,12 +2466,6 @@ msgstr "Ausgewählte Verknüpfung kopieren"
 
 msgid "Dismiss the Selected Link"
 msgstr "Ausgewählte Verknüpfung entfernen"
-
-msgid "_Delete Link"
-msgstr "Verknüpfung l_öschen"
-
-msgid "Delete the Selected Link"
-msgstr "Ausgewählte Verknüpfung löschen"
 
 msgid "Tree Explorer"
 msgstr "Baumstruktur-Explorer"
@@ -2705,6 +2526,9 @@ msgstr "Relative Pfade für Dateien und Ordner verwenden"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Zeilen in neuen Knoten umbrechen"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Mit Dreifachklick den ganzen Absatz auswählen"
 
 msgid "Text Editor"
 msgstr "Texteditor"
@@ -3042,6 +2866,9 @@ msgstr "Menü:"
 msgid "Link"
 msgstr "Link"
 
+msgid "Website"
+msgstr "Webseite"
+
 msgid "Table Cell"
 msgstr "Tabellenzelle"
 
@@ -3218,14 +3045,11 @@ msgstr "Überschrift 6"
 msgid "Highlight"
 msgstr "Hervorheben"
 
-msgid "Clone"
-msgstr "Übertragen"
-
-msgid "Again"
-msgstr "Nochmal"
-
 msgid "Code"
 msgstr "Code"
+
+msgid "Spelling"
+msgstr "Rechtschreibung"
 
 msgid "Bullets"
 msgstr "Aufzählung"
@@ -3251,10 +3075,7 @@ msgstr "Bild"
 msgid "Drawing"
 msgstr "Zeichnung"
 
-msgid "Draw"
-msgstr "Zeichnen"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Inhalt"
 
 msgid "Symbol"
@@ -3365,6 +3186,9 @@ msgstr "Umbruch"
 msgid "No Fill"
 msgstr "Keine Füllung"
 
+msgid "Pixels"
+msgstr "Pixel"
+
 msgid "Keep Shape"
 msgstr "Form behalten"
 
@@ -3380,11 +3204,23 @@ msgstr "Vertikal spiegeln"
 msgid "Crop"
 msgstr "Zuschneiden"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter schneidet zu, Esc bricht ab"
+
 msgid "Show Text"
 msgstr "Text zeigen"
 
 msgid "Find a node"
 msgstr "Knoten suchen"
+
+msgid "Place in the Node"
+msgstr "Stelle im Knoten"
+
+msgid "Start of the Node"
+msgstr "Anfang des Knotens"
+
+msgid "Insert Link"
+msgstr "Link einfügen"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Standardeinstellungen wirklich wiederherstellen?"

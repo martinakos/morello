@@ -58,9 +58,6 @@ void generic_process_slot(const CtConfig* const pCtConfig,
                           SerializeFunc serialize_func,
                           const bool list_info = false);
 
-// When the selection ends in a heading that hides its text, moves the end after the hidden text
-bool extend_selection_if_collapsed_text(CtTextIter& iter_sel_end);
-
 int get_words_count(const CtTextBufferPtr& text_buffer);
 
 // If the cursor is on a link, selects the link and returns its property

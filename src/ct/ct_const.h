@@ -89,7 +89,6 @@ const inline static CtString SPECIAL_CHAR_UNREGISTERED_TRADEMARK {"™"};
 const inline static CtString SPECIAL_CHAR_REGISTERED_TRADEMARK   {"®"};
 const inline static CtString SELWORD_CHARS_DEFAULT      {"_.-@"};
 static constexpr const char* CHARS_LISTBUL_DEFAULT      {"•◇▪-→⇒"};
-static constexpr const char* CHARS_TOC_DEFAULT          {"▸•◇▪"};
 static constexpr const char* CHARS_TODO_DEFAULT         {"☐☑☒"};
 static constexpr const char* CHARS_SMART_DQUOTE_DEFAULT {"“”"};
 static constexpr const char* CHARS_SMART_SQUOTE_DEFAULT {"‘’"};
@@ -100,11 +99,11 @@ const inline static char* COLOR_48_LINK_FILE     {"#8b8b69691414"};
 const inline static char* COLOR_48_LINK_FOLD     {"#7f7f7f7f7f7f"};
 const inline static char* COLOR_24_BLACK         {"#000000"};
 const inline static char* COLOR_24_WHITE         {"#ffffff"};
-const inline static char* SCALABLE_H1_DEFAULT    {"1728;;;0;0;0"};
-const inline static char* SCALABLE_H2_DEFAULT    {"1440;;;0;0;0"};
-const inline static char* SCALABLE_H3_DEFAULT    {"1200;;;0;0;0"};
-const inline static char* SCALABLE_H4_DEFAULT    {"1150;;;0;0;0"};
-const inline static char* SCALABLE_H5_DEFAULT    {"1100;;;0;0;0"};
+const inline static char* SCALABLE_H1_DEFAULT    {"2400;;;0;0;0"};
+const inline static char* SCALABLE_H2_DEFAULT    {"1900;;;0;0;0"};
+const inline static char* SCALABLE_H3_DEFAULT    {"1500;;;0;0;0"};
+const inline static char* SCALABLE_H4_DEFAULT    {"1300;;;0;0;0"};
+const inline static char* SCALABLE_H5_DEFAULT    {"1150;;;0;0;0"};
 const inline static char* SCALABLE_H6_DEFAULT    {"1050;;;0;0;0"};
 const inline static char* SCALABLE_SMALL_DEFAULT  {"833;;;0;0;0"};
 const inline static char* PAGE_LIGHT_FG          {COLOR_24_BLACK};
@@ -155,6 +154,7 @@ const inline static char* TAG_PROP_VAL_HEAVY        {"heavy"};
 const inline static char* TAG_PROP_VAL_ITALIC       {"italic"};
 const inline static char* TAG_PROP_VAL_MONOSPACE    {"monospace"};
 const inline static char* TAG_PROP_VAL_SINGLE       {"single"};
+const inline static char* TAG_PROP_VAL_NONE         {"none"};   // a link without its line, in a table of contents
 const inline static char* TAG_PROP_VAL_SMALL        {"small"};
 const inline static char* TAG_PROP_VAL_TRUE         {"true"};
 const inline static char* TAG_PROP_VAL_H1           {"h1"};
@@ -233,17 +233,18 @@ const inline static char* TOOL_STRIP_HOME_DEFAULT {
     "paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
     "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
     "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
-    "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"
+    "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,"
+    "separator,spellcheck_toggle"
 };
 const inline static char* TOOL_STRIP_INSERT_DEFAULT {
-    "handle_image,handle_table,handle_embfile,separator,new_drawing_canvas,toggle_drawing_mode,separator,"
+    "handle_image,handle_table,handle_embfile,toggle_drawing_mode,separator,"
     "handle_link,handle_anchor,insert_toc,separator,handle_latex,insert_special_char,insert_emoji,"
     "insert_timestamp,insert_horiz_line"
 };
 const inline static char* TOOL_STRIP_NODES_DEFAULT {
     "tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,"
     "tree_node_up,tree_node_down,tree_sibl_sort_asc,separator,"
-    "tree_node_prop,tree_node_protect,tree_browse_tags"
+    "tree_node_prop,tree_node_toggle_ro,tree_node_protect,tree_browse_tags"
 };
 const inline static char* TOOL_STRIP_VIEW_DEFAULT {
     "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
@@ -258,30 +259,23 @@ const inline static char* MENUBAR_FILE_DEFAULT {
     "import_ct_file,import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
     "import_md_file,import_md_folder,},{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
     "separator,ct_vacuum,ct_save,ct_save_as,separator,print_page_setup,do_print,separator,"
-    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},tree_parse_info,"
-    "doc_path_clip,separator,quit_app"
+    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},separator,quit_app"
 };
 const inline static char* MENUBAR_EDIT_DEFAULT {
     "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,"
-    "paste_plain,separator,{RowSubMenu,cut_row,copy_row,dup_row,mv_up_row,mv_down_row,del_row,},"
-    "separator,{TableSubMenu,table_cut,table_copy,table_delete,table_column_add,table_column_cut,"
-    "table_column_copy,table_column_paste,table_column_delete,table_column_left,table_column_right,"
-    "table_column_increase_width,table_column_decrease_width,table_row_add,table_row_cut,"
-    "table_row_copy,table_row_paste,table_row_delete,table_row_up,table_row_down,"
-    "table_rows_sort_descending,table_rows_sort_ascending,table_export,table_edit_properties,},"
-    "toggle_drawing_mode"
+    "paste_plain"
 };
 const inline static char* MENUBAR_INSERT_DEFAULT {
     "handle_image,handle_table,handle_latex,handle_embfile,handle_link,handle_anchor,insert_toc,"
     "insert_timestamp,insert_special_char,insert_emoji,insert_horiz_line,{ListSubMenu,"
-    "handle_bull_list,handle_num_list,handle_todo_list,},new_drawing_canvas"
+    "handle_bull_list,handle_num_list,handle_todo_list,}"
 };
 const inline static char* MENUBAR_FORMAT_DEFAULT {
     "fmt_clone,fmt_latest,fmt_rm,fmt_highlight_code,separator,fmt_color_fg,fmt_color_bg,separator,{FontSubMenu,"
     "fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,fmt_monospace,fmt_small,fmt_subscript,"
-    "fmt_superscript,},{ChangeCaseSubMenu,case_down,case_up,case_tggl,},{HeadingSubMenu,fmt_h1,"
-    "fmt_h2,fmt_h3,fmt_h4,fmt_h5,fmt_h6,},separator,fmt_indent,fmt_unindent,separator,head_expand,"
-    "head_collapse,separator,{JustifySubMenu,fmt_justify_left,fmt_justify_center,fmt_justify_right,"
+    "fmt_superscript,},{ChangeCaseSubMenu,case_down,case_up,},{HeadingSubMenu,fmt_h1,"
+    "fmt_h2,fmt_h3,fmt_h4,},separator,fmt_indent,fmt_unindent,separator,"
+    "{JustifySubMenu,fmt_justify_left,fmt_justify_center,fmt_justify_right,"
     "fmt_justify_fill,}"
 };
 const inline static char* MENUBAR_TOOLS_DEFAULT {
@@ -289,24 +283,23 @@ const inline static char* MENUBAR_TOOLS_DEFAULT {
     "reocr_all_images,separator,toggle_show_timeline_panel"
 };
 const inline static char* MENUBAR_TREE_DEFAULT {
-    "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
+    "tree_add_node,tree_add_subnode,tree_dup_node,"
     "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-    "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,separator,"
+    "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,tree_parse_info,separator,"
     "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-    "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
+    "tree_lock_protected,},separator,{TreeMoveSubMenu,"
     "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
     "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
     "tree_all_sort_desc,},separator,tree_node_del"
 };
 const inline static char* MENUBAR_SEARCH_DEFAULT {
-    "find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,"
-    "separator,replace_in_node,replace_in_allnodes,replace_iter_fw,separator,"
+    "find_in_node_names,find_in_node,find_in_allnodes,"
+    "separator,replace_in_node,replace_in_allnodes,separator,"
     "tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"
 };
 const inline static char* MENUBAR_VIEW_DEFAULT {
-    "toggle_show_tree,toggle_show_treelines,toggle_show_menubar,toggle_show_toolbar,"
-    "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen,separator,"
-    "toggle_focus_tree_text,separator,toolbar_icons_size_p,toolbar_icons_size_m"
+    "toggle_show_tree,toggle_show_treelines,toggle_show_menubar,"
+    "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen"
 };
 const inline static char* MENUBAR_HELP_DEFAULT {
     "ct_check_newer,separator,ct_homepage,ct_github,ct_issues,ct_help,separator,ct_about"
@@ -316,20 +309,17 @@ const inline static char* POPUP_NODE_DEFAULT {
     "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
     "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,separator,"
     "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-    "tree_lock_protected,},separator,"
-    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
-    "tree_all_sort_desc,},separator,tree_node_del"
+    "tree_lock_protected,},separator,tree_node_del"
 };
 const inline static char* POPUP_TEXT_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,paste_plain,"
-    "separator,fmt_highlight_code"
+    "separator,cut_rich,copy_rich,paste_rich,paste_plain,separator,fmt_highlight_code"
 };
 const inline static char* POPUP_IMAGE_DEFAULT {
-    "img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss,"
+    "img_cut,img_copy,img_del,separator,img_crop,img_save,separator,img_link_edit,img_link_dismiss,"
     "separator,img_ocr"
 };
 const inline static char* POPUP_LATEX_DEFAULT {
-    "tex_cut,tex_copy,tex_del,separator,tex_edit,tex_save"
+    "tex_cut,tex_copy,tex_del,separator,tex_edit"
 };
 const inline static char* POPUP_ANCHOR_DEFAULT {
     "anch_cut,anch_copy,anch_del,separator,anch_link,anch_edit"
@@ -339,16 +329,16 @@ const inline static char* POPUP_EMBFILE_DEFAULT {
     "emb_file_rename"
 };
 const inline static char* POPUP_LINK_DEFAULT {
-    "separator,apply_tag_link,separator,link_cut,link_copy,link_dismiss,link_delete"
+    "separator,apply_tag_link,separator,link_copy,link_dismiss"
 };
 const inline static char* POPUP_TABLE_CELL_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,separator,table_cut,table_copy,table_delete,separator,"
+    "separator,cut_rich,copy_rich,paste_rich,paste_plain,separator,table_cut,table_copy,table_delete,separator,"
     "{ColumnSubMenu,table_column_add,table_column_cut,table_column_copy,table_column_paste,"
     "table_column_delete,separator,table_column_left,table_column_right,separator,"
     "table_column_increase_width,table_column_decrease_width,},{TableRowSubMenu,table_row_add,"
     "table_row_cut,table_row_copy,table_row_paste,table_row_delete,separator,table_row_up,"
     "table_row_down,separator,table_rows_sort_ascending,table_rows_sort_descending,},separator,"
-    "table_edit_properties,table_export"
+    "table_export"
 };
 
 const inline static char* LANG_DEFAULT{"default"};

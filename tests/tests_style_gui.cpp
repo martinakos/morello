@@ -20,23 +20,33 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_status_bar.h"
 #include "ct_style.h"
 #include "tests_gui_common.h"
 #include <QAbstractItemView>
+#include <QAction>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QHoverEvent>
 #include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QSpinBox>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QVBoxLayout>
 #include <cmath>
+#include <map>
 
 namespace {
 
@@ -315,5 +325,254 @@ TEST_F(StyleGuiTest, ColourTakenAway)
         ADD_FAILURE();
     });
     EXPECT_EQ(CtDialogs::CtPickDlgState::REMOVE_COLOR, CtDialogs::colour_pick_dialog(_pWin, "Pick", colour, true/*allow_remove_colour*/));
+    EXPECT_TRUE(_wasInDialog);
+}
+
+// The button that Enter presses has the colour of the accent
+TEST_F(StyleGuiTest, MainButtonOfAWindow)
+{
+    QDialog dialog;
+    QVBoxLayout layout{&dialog};
+    QPushButton other{"no"}, main{"yes"};
+    main.setDefault(true);
+    other.setAutoDefault(false);
+    layout.addWidget(&other);
+    layout.addWidget(&main);
+    dialog.show();
+    const auto f_colour = [](QPushButton& button) { return button.grab().toImage().pixelColor(10, 8); };
+    const CtStyleColours& colours = CtStyleColours::get(dialog.palette());
+    EXPECT_EQ(colours.accent, f_colour(main));
+    EXPECT_NE(colours.accent, f_colour(other));
+    main.setEnabled(false);
+    EXPECT_NE(colours.accent, f_colour(main));
+}
+
+TEST_F(StyleGuiTest, InsertTableWindow)
+{
+    in_dialog("insert_table", [](QDialog& dialog) {
+        const QList<QSpinBox*> numbers = dialog.findChildren<QSpinBox*>();
+        ASSERT_EQ(4, numbers.size());
+        for (int i = 0; i < 4; ++i) numbers[i]->setValue(5 + i);
+        accept_button(dialog)->click();
+    });
+    EXPECT_EQ(CtDialogs::CtTableInsert::Ok, CtDialogs::table_insert_dialog(*_pWin));
+    EXPECT_TRUE(_wasInDialog);
+    const CtConfig& config = *_pWin->get_ct_config();
+    EXPECT_EQ(5, config.tableRows);
+    EXPECT_EQ(6, config.tableColumns);
+    EXPECT_EQ(7, config.tableColWidthDefault);
+    EXPECT_EQ(8, config.tableRowHeightDefault);
+    in_dialog("insert_table", [](QDialog& dialog) { dialog.findChild<QPushButton*>("from_file")->click(); });
+    EXPECT_EQ(CtDialogs::CtTableInsert::OkFromFile, CtDialogs::table_insert_dialog(*_pWin));
+    in_dialog("insert_table", [](QDialog& dialog) { dialog.reject(); });
+    EXPECT_EQ(CtDialogs::CtTableInsert::Cancel, CtDialogs::table_insert_dialog(*_pWin));
+}
+
+TEST_F(StyleGuiTest, LinkWindow)
+{
+    CtLinkEntry entry;
+    in_dialog("link", [](QDialog& dialog) {
+        auto pWebsite = dialog.findChild<QLineEdit*>("link_website");
+        EXPECT_TRUE(pWebsite->isVisible());
+        EXPECT_FALSE(dialog.findChild<QLineEdit*>("link_file")->isVisible());
+        QTest::keyClicks(pWebsite, " https://example.org ");
+        QTest::keyClick(pWebsite, Qt::Key_Return);
+    });
+    EXPECT_TRUE(CtDialogs::link_handle_dialog(*_pWin, true/*isNew*/, entry));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ(CtLinkType::Webs, entry.type);
+    EXPECT_EQ("https://example.org", entry.webs.raw());
+
+    // A node by its name, and a heading of it
+    CtTreeIter target;
+    CtTreeStore& store = _pWin->get_tree_store();
+    std::map<std::string, int> names; // some of the document have the same one
+    (void)store.foreach([&names](CtTreeIter& iter) { ++names[iter.get_node_name().raw()]; return false; });
+    (void)store.foreach([&](CtTreeIter& iter) {
+        if (1 != names[iter.get_node_name().raw()] or iter.get_node_id() == _pWin->curr_tree_iter().get_node_id()) return false;
+        target = iter;
+        return true;
+    });
+    ASSERT_TRUE(target);
+    target.get_node_text_buffer()->set_text("Fruit\ntext");
+    target.get_node_text_buffer()->apply_tag_by_name("scale_h2", target.get_node_text_buffer()->get_iter_at_offset(0), target.get_node_text_buffer()->get_iter_at_offset(5));
+    const QString name = target.get_node_name();
+    in_dialog("link", [name](QDialog& dialog) {
+        dialog.findChild<CtChoiceBar*>("link_type")->get_button(3)->click();
+        auto pFind = dialog.findChild<QLineEdit*>("link_find_node");
+        EXPECT_TRUE(pFind->isVisible());
+        QTest::keyClicks(pFind, name);
+        QTest::keyClick(pFind, Qt::Key_Return);
+        ASSERT_TRUE(dialog.isVisible());
+        auto pPlace = dialog.findChild<QComboBox*>("link_place");
+        EXPECT_EQ(1, pPlace->count());
+        pPlace->showPopup();
+        pPlace->hidePopup();
+        ASSERT_EQ(2, pPlace->count());
+        EXPECT_EQ("Fruit", pPlace->itemText(1));
+        pPlace->setCurrentIndex(1);
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::link_handle_dialog(*_pWin, false/*isNew*/, entry));
+    EXPECT_EQ(CtLinkType::Node, entry.type);
+    EXPECT_EQ(target.get_node_id(), entry.node_id);
+    EXPECT_EQ("h2-1 Fruit", entry.anch.raw());
+    // The place stays when nothing is changed
+    in_dialog("link", [](QDialog& dialog) {
+        EXPECT_EQ("Fruit", dialog.findChild<QComboBox*>("link_place")->currentText());
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::link_handle_dialog(*_pWin, false/*isNew*/, entry));
+    EXPECT_EQ("h2-1 Fruit", entry.anch.raw());
+}
+
+// The window of a node: a new one, with the name of its button, and nothing else than what is chosen
+TEST_F(StyleGuiTest, NodeWindow)
+{
+    CtConfig* const pConfig = _pWin->get_ct_config();
+    pConfig->currColour_nn = "#1f6f3f";
+    CtNodeData data;
+    data.tags = "house  spring";
+    const std::set<CtString> known{"garden", "house", "kitchen", "spring"};
+    in_dialog("node_properties", [](QDialog& dialog) {
+        EXPECT_EQ("Add Node", accept_button(dialog)->text());
+        EXPECT_FALSE(dialog.findChild<QLabel*>("node_information"));
+        EXPECT_TRUE(dialog.findChild<QLineEdit*>("node_name")->hasFocus());
+        QTest::keyClicks(dialog.findChild<QLineEdit*>("node_name"), "Beds");
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::node_prop_dialog("New", "Add Node", _pWin, data, 0, known));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ("Beds", data.name.raw());
+    EXPECT_EQ("house  spring", data.tags.raw()); // as it was
+    EXPECT_EQ(0u, data.customIconId);
+    EXPECT_TRUE(data.foregroundRgb24.empty());
+    EXPECT_FALSE(data.isBold);
+
+    in_dialog("node_properties", [](QDialog& dialog) {
+        dialog.findChild<QToolButton*>("ct_fmt-txt-bold")->click();
+        auto pIcons = dialog.findChild<QListWidget*>("node_icons");
+        Q_EMIT pIcons->itemClicked(pIcons->item(4));
+        dialog.findChild<QAction*>("node_colour_last")->trigger();
+        auto pTags = dialog.findChild<CtTagsField*>("node_tags");
+        // Enter adds the tag and does not close the window, a space ends one too, and Backspace takes the last one away
+        QTest::keyClicks(pTags->get_entry(), "roof");
+        QTest::keyClick(pTags->get_entry(), Qt::Key_Return);
+        ASSERT_TRUE(dialog.isVisible());
+        EXPECT_EQ("house spring roof", pTags->get_tags().raw());
+        QTest::keyClicks(pTags->get_entry(), "new house ");
+        EXPECT_EQ("house spring roof new", pTags->get_tags().raw());
+        QTest::keyClick(pTags->get_entry(), Qt::Key_Backspace);
+        pTags->remove_tag(0);
+        EXPECT_EQ("spring roof", pTags->get_tags().raw());
+        QTest::keyClicks(pTags->get_entry(), "last"); // still being written
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::node_prop_dialog("Change", "Save", _pWin, data, 0, known));
+    EXPECT_TRUE(data.isBold);
+    EXPECT_EQ(static_cast<uint32_t>(CtConst::NODE_CUSTOM_ICONS_ORDERED.at(4)), data.customIconId);
+    EXPECT_EQ("#1f6f3f", data.foregroundRgb24);
+    EXPECT_EQ("spring roof last", data.tags.raw());
+
+    in_dialog("node_properties", [](QDialog& dialog) {
+        dialog.findChild<QAction*>("node_colour_default")->trigger();
+        dialog.findChild<QAction*>("node_icon_default")->trigger();
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::node_prop_dialog("Change", "Save", _pWin, data, 0, known));
+    EXPECT_EQ(0u, data.customIconId);
+    EXPECT_TRUE(data.foregroundRgb24.empty());
+}
+
+// The field gets higher with more tags, and all of them are inside
+TEST_F(StyleGuiTest, ManyTags)
+{
+    CtDialogs::set_no_gui(false);
+    CtTagsField field{"one two", {}};
+    field.resize(300, field.heightForWidth(300));
+    const int height = field.height();
+    for (int i = 0; i < 20; ++i) field.add_tag(QString{"garden%1"}.arg(i));
+    EXPECT_GT(field.heightForWidth(300), 4 * height);
+    field.resize(300, field.heightForWidth(300));
+    field.show();
+    QApplication::processEvents();
+    for (const QObject* pChild : field.children()) {
+        const auto pWidget = qobject_cast<const QWidget*>(pChild);
+        if (not pWidget or not pWidget->isVisible()) continue;
+        EXPECT_TRUE(field.rect().contains(pWidget->geometry()));
+    }
+}
+
+TEST_F(StyleGuiTest, CanvasWindow)
+{
+    CtDialogs::CtCanvasPropsDialogData data;
+    data.name = "Plan";
+    data.bgOpacity = 0.15;
+    data.tsCreation = 1796000000;
+    in_dialog("canvas_properties", [](QDialog& dialog) {
+        EXPECT_EQ("Save", accept_button(dialog)->text());
+        EXPECT_TRUE(dialog.findChild<QLabel*>("dates")->text().startsWith("Created: "));
+        QTest::keyClicks(dialog.findChild<QLineEdit*>(), "Beds"); // the old name is selected
+        const auto spins = dialog.findChildren<QSpinBox*>();
+        ASSERT_EQ(2, spins.size());
+        EXPECT_EQ("15%", spins[0]->text());
+        spins[1]->setValue(12);
+        dialog.findChild<QCheckBox*>()->click();
+        accept_button(dialog)->click();
+    });
+    EXPECT_TRUE(CtDialogs::canvas_properties_dialog(*_pWin, data));
+    EXPECT_TRUE(_wasInDialog);
+    EXPECT_EQ("Beds", data.name);
+    EXPECT_DOUBLE_EQ(0.15, data.bgOpacity);
+    EXPECT_DOUBLE_EQ(12., data.cornerRadius);
+    EXPECT_FALSE(data.showBorderWhenInactive);
+}
+
+TEST_F(StyleGuiTest, LatexWindow)
+{
+    in_dialog("latex", [](QDialog& dialog) {
+        EXPECT_EQ("Insert", accept_button(dialog)->text());
+        EXPECT_FALSE(dialog.findChild<QLabel*>("dates"));
+        dialog.findChild<QPlainTextEdit*>()->setPlainText("x^2");
+        accept_button(dialog)->click();
+    });
+    EXPECT_EQ("x^2", CtDialogs::latex_handle_dialog(*_pWin, "x").raw());
+    EXPECT_TRUE(_wasInDialog);
+    in_dialog("latex", [](QDialog& dialog) {
+        EXPECT_EQ("Save", accept_button(dialog)->text());
+        EXPECT_TRUE(dialog.findChild<QLabel*>("dates"));
+        dialog.reject();
+    });
+    EXPECT_EQ("", CtDialogs::latex_handle_dialog(*_pWin, "x", 1796000000, 1796000000).raw());
+}
+
+TEST_F(StyleGuiTest, PasswordWindows)
+{
+    in_dialog("new_password", [](QDialog& dialog) {
+        EXPECT_EQ("Protect", accept_button(dialog)->text());
+        const auto fields = dialog.findChildren<QLineEdit*>();
+        ASSERT_EQ(2, fields.size());
+        // the eye is for both
+        for (const QLineEdit* pField : fields) EXPECT_EQ(QLineEdit::Password, pField->echoMode());
+        dialog.findChild<QAction*>("show_password")->trigger();
+        for (const QLineEdit* pField : fields) EXPECT_EQ(QLineEdit::Normal, pField->echoMode());
+        dialog.findChild<QAction*>("show_password")->trigger();
+        for (const QLineEdit* pField : fields) EXPECT_EQ(QLineEdit::Password, pField->echoMode());
+        fields[0]->setText("secret");
+        fields[1]->setText("other");
+        // it says that they are not the same, and stays open
+        QTimer::singleShot(50, []() { if (auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) pBox->accept(); });
+        accept_button(dialog)->click();
+        ASSERT_TRUE(dialog.isVisible());
+        fields[1]->setText("secret");
+        accept_button(dialog)->click();
+    });
+    EXPECT_EQ("secret", CtDialogs::new_area_password_dialog("Diary", *_pWin).raw());
+    EXPECT_TRUE(_wasInDialog);
+    in_dialog("ask_password", [](QDialog& dialog) {
+        QTest::keyClicks(dialog.findChild<QLineEdit*>(), "secret");
+        QTest::keyClick(dialog.findChild<QLineEdit*>(), Qt::Key_Return);
+    });
+    EXPECT_EQ("secret", CtDialogs::ask_area_password_dialog("Diary", *_pWin).raw());
     EXPECT_TRUE(_wasInDialog);
 }

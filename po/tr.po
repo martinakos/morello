@@ -56,6 +56,9 @@ msgstr "Tablo hücresinin içine yatay çizgi eklenemez."
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "'%s' notunun içeriği alınamadı"
 
+msgid "No Headings Were Found."
+msgstr "Başlık bulunamadı."
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Biçimli tablo hücresinin içine içindekiler tablosu eklenemez."
@@ -162,9 +165,6 @@ msgstr "Bu Oturumda Gerçekleştirilen Önceki Metin Formatı Yok."
 
 msgid "Link Name"
 msgstr "Link İsmi"
-
-msgid "Insert/Edit Link"
-msgstr "Link Ekle/Düzenle"
 
 msgid "Pick a Foreground Color"
 msgstr "Yazı Rengini Seçin"
@@ -316,12 +316,6 @@ msgstr "Parola koruması kaldırılsın mı?"
 msgid "This document has no password protected areas."
 msgstr "Bu belgede parola korumalı alan yok."
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Araç Çubuğu Simge Boyutu Zaten En Büyük Değerinde Seçili Durumda."
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Araç Çubuğu Simge Boyutu Zaten En Küçük Değerinde Seçili Durumda."
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "Yapay zekâ aracılarının silmesine şu saate kadar izin var: %s"
@@ -416,19 +410,11 @@ msgstr "İzin Ver"
 msgid "Pick a Color"
 msgstr "Renk Seçin"
 
-msgid "Image Properties"
-msgstr "Resim Özellikleri"
-
 msgid "Rotate Left"
 msgstr "Sola Döndür"
 
 msgid "Rotate Right"
 msgstr "Sağa Döndür"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr ""
-"Görüntüyü kırpmak için, TAMAM (OK)'a tıklamadan önce fareyle alanı seçin"
 
 msgid "Flip Horizontally"
 msgstr "Yatay Çevir"
@@ -436,11 +422,11 @@ msgstr "Yatay Çevir"
 msgid "Flip Vertically"
 msgstr "Dikey Çevir"
 
-msgid "Pixels"
-msgstr "Piksel"
-
 msgid "Percentage"
 msgstr "Yüzde"
+
+msgid "Original Size"
+msgstr "Özgün Boyut"
 
 msgid "Lock aspect ratio"
 msgstr "En boy oranını koru"
@@ -453,6 +439,9 @@ msgstr "Yükseklik"
 
 msgid "Show OCR Text"
 msgstr "OCR Metnini Göster"
+
+msgid "Information"
+msgstr "Bilgi"
 
 msgid "OCR"
 msgstr "OCR"
@@ -468,12 +457,6 @@ msgstr "Metin bulunamadı"
 
 msgid "Not scanned"
 msgstr "Taranmadı"
-
-msgid "Rescan OCR"
-msgstr "OCR'yi Yinele"
-
-msgid "Latex Text"
-msgstr "Latex Metni"
 
 msgid "Tutorial"
 msgstr "Öğretici"
@@ -517,11 +500,11 @@ msgstr "Arka Plan"
 msgid "Color"
 msgstr "Renk"
 
+msgid "Default Color"
+msgstr "Varsayılan Renk"
+
 msgid "Opacity"
 msgstr "Opaklık"
-
-msgid "Appearance"
-msgstr "Görünüm"
 
 msgid "Corner Radius"
 msgstr "Köşe Yarıçapı"
@@ -532,29 +515,11 @@ msgstr "Tuval Etkin Değilken de Kenarlığını Göster"
 msgid "Insert Table"
 msgstr "Tablo Ekle"
 
-msgid "Table Size"
-msgstr "Tablo Boyutu"
-
 msgid "Rows"
 msgstr "Satırlar"
 
 msgid "Columns"
 msgstr "Kolonlar"
-
-msgid "Column Properties"
-msgstr "Sütun Özellikleri"
-
-msgid "Min Width"
-msgstr "En Küçük Genişlik"
-
-msgid "Min Height"
-msgstr "En Az Yükseklik"
-
-msgid "Import from CSV File"
-msgstr "CSV Dosyasından İçe Aktar"
-
-msgid "Edit Table Properties"
-msgstr "Tablo Özelliklerini Düzenle"
 
 msgid "None"
 msgstr "Hiçbiri"
@@ -580,6 +545,9 @@ msgstr "Sütun genişliği"
 msgid "Row Height"
 msgstr "Satır yüksekliği"
 
+msgid "From CSV File..."
+msgstr "CSV Dosyasından..."
+
 msgid "Left"
 msgstr "Sol"
 
@@ -598,20 +566,8 @@ msgstr "Orta"
 msgid "Bottom"
 msgstr "Alt"
 
-msgid "Text Alignment"
-msgstr "Metin Hizalama"
-
-msgid "Horizontal:"
-msgstr "Yatay:"
-
-msgid "Vertical:"
-msgstr "Dikey:"
-
 msgid "Wrap text"
 msgstr "Metni kaydır"
-
-msgid "Text Reflow"
-msgstr "Metin Kaydırma"
 
 msgid "Border"
 msgstr "Kenarlık"
@@ -646,17 +602,11 @@ msgstr ""
 "Tüm hariç tutmaları temizlemek için menüyü kullanın:\n"
 "Ara -> Arama Dışındaki Dışlamaları Temizle"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "En az bir not salt okunur olduğu için değiştirilmedi."
-
 msgid "Node Name"
 msgstr "Not İsmi"
 
 msgid "Line"
 msgstr "Çizgi"
-
-msgid "Line Content"
-msgstr "Çizgi İçeriği"
 
 msgid "Text in Images"
 msgstr "Resimlerdeki Metin"
@@ -664,17 +614,11 @@ msgstr "Resimlerdeki Metin"
 msgid "Canvas"
 msgstr "Tuval"
 
+msgid "Read only: it stays as it is"
+msgstr "Salt okunur: olduğu gibi kalır"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Çoklu Notlarda Değiştir"
-
-msgid "Replace in Current Node"
-msgstr "Aktif Notu Değiştir"
-
-msgid "Search in Multiple Nodes"
-msgstr "Çoklu Notlarda Ara"
-
-msgid "Search in Current Node"
-msgstr "Aktif Not İçinde Ara"
 
 msgid "Search for"
 msgstr "Bunu Ara"
@@ -703,44 +647,20 @@ msgstr "Aksan Duyarsız"
 msgid "Override Exclusions"
 msgstr "İstisnaları Geçersiz Kıl"
 
-msgid "More Words, Exact Match"
-msgstr "Daha Fazla Kelime, Tam Eşleşme"
+msgid "Several Words"
+msgstr "Birden Çok Sözcük"
 
-msgid "More Words, Disregard Order"
-msgstr "Daha Fazla Kelime, Sırayı Göz Ardı Et"
+msgid "Exact Phrase"
+msgstr "Tam İfade"
 
-msgid "More Words, Match Any"
-msgstr "Daha Fazla Kelime, Herhangi Biriyle Eşleş"
+msgid "All Words"
+msgstr "Tüm Sözcükler"
+
+msgid "Any Word"
+msgstr "Herhangi Bir Sözcük"
 
 msgid "Forward"
 msgstr "İleri"
-
-msgid "Backward"
-msgstr "Geri"
-
-msgid "All, List Matches"
-msgstr "Tümü, Sonuçları Listele"
-
-msgid "First From Selection"
-msgstr "Seçimden İlki"
-
-msgid "First in All Range"
-msgstr "Tüm Aralıkta İlki"
-
-msgid "Time filter"
-msgstr "Zaman filtresi"
-
-msgid "Node Created After"
-msgstr "Bu tarihten sonra oluşturulan not"
-
-msgid "Node Created Before"
-msgstr "Bu tarihten önce oluşturulan not"
-
-msgid "Node Modified After"
-msgstr "Bu tarihten sonra düzenlenen not"
-
-msgid "Node Modified Before"
-msgstr "Bu tarihten önce düzenlenen not"
 
 msgid "Node Content"
 msgstr "Not İçeriği"
@@ -751,17 +671,14 @@ msgstr "Not İsmi ve Etiketleri"
 msgid "Drawing Canvases"
 msgstr "Çizim Tuvalleri"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Sadece Seçili Not ve Alt Notlar"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Yinelenenleri Bul/Değiştir Penceresini Göster"
-
 msgid "Replace in Link Targets"
 msgstr "Bağlantı Hedeflerinde Değiştir"
 
-msgid "Replace options"
-msgstr "Değiştirme seçenekleri"
+msgid "All Nodes"
+msgstr "Tüm Düğümler"
+
+msgid "With Subnodes"
+msgstr "Alt Düğümlerle"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -770,31 +687,39 @@ msgstr ""
 "Değiştir alanı boş: bulunan tüm eşleşmeler silinecek.\n"
 "Devam etmek istiyor musunuz?"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Değiştirilen: %s. Tek bir geri alma hepsini geri getirir."
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Sayfalar aramadan sonra değişti ve hiçbir şey değiştirilmedi.\n"
+"Liste yeni: denetleyin ve düğmeye yeniden basın."
+
+msgid "Replace 1 Match"
+msgstr "1 Eşleşmeyi Değiştir"
+
+msgid "Replace %s Matches"
+msgstr "%s Eşleşmeyi Değiştir"
+
 msgid "Matches"
 msgstr "Eşleştirmeler"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>Şablon '%s' bulunamadı</b>"
 
 msgid "Close"
 msgstr "Kapat"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Gizle (Geri Yüklemek İçin %s Kısayolunu Kullanın)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Son Aramayı/Değiştirmeyi Yinele"
-
-msgid "Find Previous"
-msgstr "Öncekini Bul"
-
-msgid "Find Next"
-msgstr "Sonrakini Bul"
+msgid "Look in"
+msgstr "Şurada ara"
 
 msgid "Replace"
 msgstr "Değiştir"
+
+msgid "Filters"
+msgstr "Süzgeçler"
+
+msgid "Select All"
+msgstr "Tümünü Seç"
 
 msgid "Undo"
 msgstr "Geri Al"
@@ -861,6 +786,9 @@ msgstr "Kullanıcı Rengini Paletten Kaldır"
 msgid "Remove"
 msgstr "Sil"
 
+msgid "Add a tag"
+msgstr "Etiket ekle"
+
 msgid "Select"
 msgstr "Seç"
 
@@ -873,6 +801,18 @@ msgstr "Oluşturulma"
 msgid "Modified"
 msgstr "Değiştirilme"
 
+msgid "Any Time"
+msgstr "Herhangi Bir Zaman"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Before"
+msgstr "Önce"
+
+msgid "Between"
+msgstr "Arasında"
+
 msgid "Select File"
 msgstr "Dosya Seç"
 
@@ -882,33 +822,15 @@ msgstr "Klasör Seç"
 msgid "Save File as"
 msgstr "Farklı Kaydet"
 
-msgid "To WebSite"
-msgstr "Web Adresine"
-
-msgid "To File"
-msgstr "Dosyaya"
-
-msgid "To Folder"
-msgstr "Klasöre"
-
-msgid "To Node"
-msgstr "Nota"
-
-msgid "Anchor Name (optional)"
-msgstr "Çapa İsmine (İsteğe Bağlı)"
-
 msgid "Find"
 msgstr "Bul"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Seçili Not İçinde Hiç Çapa Yok."
-
-msgid "Choose Existing Anchor"
-msgstr "Oluşturulmuş Çapa Seç"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "Şablon '%s' bulunamadı"
+
+msgid "Ticked: %s of %s"
+msgstr "İşaretli: %s / %s"
 
 msgid "Command Palette"
 msgstr "Komut Listesi"
@@ -943,17 +865,14 @@ msgstr "Altı Çizili"
 msgid "Strikethrough"
 msgstr "Üstü Çizili"
 
-msgid "Use Selected Color"
-msgstr "Seçili Rengi Kullan"
-
 msgid "Use Selected Icon"
 msgstr "Seçili Simgeyi Kullan"
 
 msgid "Select Node Icon"
 msgstr "Not Simgesini Seç"
 
-msgid "Tags for Searching"
-msgstr "Aramada Kullanılacak Etiketler"
+msgid "Default Icon"
+msgstr "Varsayılan Simge"
 
 msgid "Choose Existing Tag"
 msgstr "Var Olan Etiketi Seç"
@@ -994,6 +913,9 @@ msgstr "Toplam Boyut"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Aramak için Enter'a basın"
 
 msgid "Images"
 msgstr "Resimler"
@@ -1422,6 +1344,9 @@ msgstr "_Tablo"
 msgid "File"
 msgstr "Dosya"
 
+msgid "Folder"
+msgstr "Klasör"
+
 msgid "_New Instance..."
 msgstr "Yeni _Veritabanı..."
 
@@ -1482,12 +1407,6 @@ msgstr "Seçenekleri Dışa Aktar"
 msgid "Tree In_fo"
 msgstr "Ağaç Bilgisi"
 
-msgid "_Document Path to Clipboard"
-msgstr "Panoya Belge Yolu"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Belge Yolunu Panoya Kopyala"
-
 msgid "_Quit"
 msgstr "Çı_kış"
 
@@ -1545,23 +1464,17 @@ msgstr "Çapa Metin Ekle..."
 msgid "Insert an Anchor"
 msgstr "Çapa Metin Ekle"
 
-msgid "New _Drawing Canvas"
-msgstr "Yeni _Çizim Tuvali"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Yeni Bir Çizim Tuvali Oluştur"
-
 msgid "Canvas _Editing Mode"
 msgstr "Tuval Düzenleme _Kipi"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Tuval Düzenleme Kipini Aç/Kapat"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "T_OC ve Başlık Daraltıcılarını Ekle..."
+msgid "Insert T_OC..."
+msgstr "İçindekiler Tablosu Ekle..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "İçindekiler Tablosu ve Başlık Daraltıcılar/Genişleticiler Ekle"
+msgid "Insert Table of Contents"
+msgstr "İçindekiler Tablosu Ekle"
 
 msgid "Insert Timestam_p"
 msgstr "Zaman Ekle"
@@ -1595,12 +1508,6 @@ msgstr "Seçimi/Kelimeyi BÜYÜK HARFE Dönüştür"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Seçimi/Kelimeyi BÜYÜK HARFE Dönüştür"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Seçimin/Kelimenin Büyük/Küçük Harfini Diğerlerine Uydur"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Seçimin/Kelimenin Büyük/Küçük Harfini Diğerlerine Uydur"
 
 msgid "Cu_t"
 msgstr "_Kes"
@@ -1812,12 +1719,6 @@ msgstr "Hücreyi _Sağa Hizala"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Geçerli Hücrenin İçeriğini Sağa Hizala"
 
-msgid "_Edit Table Properties..."
-msgstr "Tablo Özelliklerini Düzenle..."
-
-msgid "Edit the Table Properties"
-msgstr "Tablo Özelliklerini Düzenle"
-
 msgid "Export _to CSV File..."
 msgstr "CSV Dosyasına _Dışa Aktar..."
 
@@ -1827,17 +1728,17 @@ msgstr "Tabloyu CSV Dosyası Olarak Dışa Aktar"
 msgid "Format"
 msgstr "Biçim"
 
-msgid "Format Clo_ne"
-msgstr "Kopyayı Biçimlendir"
+msgid "Copy Format"
+msgstr "Biçimi Kopyala"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "İmleçteki Yazıtipi Biçimini Klonla"
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "İmleçteki Metnin Biçimini Kopyala"
 
-msgid "Repeat _Last Format"
-msgstr "_Son Biçimlendirmeyi Tekrarla"
+msgid "Apply Format"
+msgstr "Biçimi Uygula"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Son metin biçimlendirme türünü tekrarla"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Kopyalanan veya Son Kullanılan Biçimi Seçili Metne Uygula"
 
 msgid "_Remove Formatting"
 msgstr "Biçimlendirmeyi Kaldır"
@@ -1910,18 +1811,6 @@ msgstr "Dördüncü Sütun Ayarı"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Seçili Metnin Dördüncü Sütun Ayarını Uyarla"
-
-msgid "Toggle h_5 Property"
-msgstr "Beşinci Sütun Ayarı"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Seçili Metnin Beşinci Sütun Ayarını Uyarla"
-
-msgid "Toggle h_6 Property"
-msgstr "Altıncı Sütun Ayarı"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Seçili Metnin Altıncı Sütun Ayarını Uyarla"
 
 msgid "Toggle _Small Property"
 msgstr "Dipnot Metni Ayarı"
@@ -2000,18 +1889,6 @@ msgstr "Paragraf Girintisini Kaldır"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Geçerli Paragrafın Girintisini Kaldır"
-
-msgid "_Expand TOC Headers"
-msgstr "TOC Başlıklarını Genişlet"
-
-msgid "Expand TOC Headers"
-msgstr "TOC Başlıklarını Genişlet"
-
-msgid "_Collapse TOC Headers"
-msgstr "TOC Başlıklarını Daralt"
-
-msgid "Collapse TOC Headers"
-msgstr "TOC Başlıklarını Daralt"
 
 msgid "Tools"
 msgstr "Araçlar"
@@ -2094,8 +1971,8 @@ msgstr "Notu ve Alt Notları Yapıştır"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Kopyalanmış Notu ve Alt Notları Yapıştır"
 
-msgid "C_hange Node Properties..."
-msgstr "Not Özelliklerini Değiştir..."
+msgid "Node Pr_operties..."
+msgstr "Not Özellikleri..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Seçili Notun Özelliklerini Düzenle"
@@ -2241,18 +2118,6 @@ msgstr "Çoklu Notlarda Bul..."
 msgid "Find in Multiple Nodes"
 msgstr "Çoklu Notlarda Bul"
 
-msgid "Find _Again"
-msgstr "Tekrar Ara"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Son Arama İşlemini Yinele"
-
-msgid "Find _Back"
-msgstr "Öncekini Bul"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Karşıt Yönde Son Arama İşlemini Yinele"
-
 msgid "_Replace in Node Content..."
 msgstr "Not İçeriğini Değiştir..."
 
@@ -2261,12 +2126,6 @@ msgstr "Seçili Notta İçeriği Değiştir"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Çoklu Notlarda Değiştir..."
-
-msgid "Replace A_gain"
-msgstr "Tekrar Değiştir"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Son Değiştirme İşlemini Yinele"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Eşleştirilme Sonuçları Penceresini Görüntüle..."
@@ -2301,12 +2160,6 @@ msgstr "Menü Çubuğunu Göster/Gizle"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Menü Çubuğunun Göster/Gizle Ayarını Belirle"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Araç Çubuğunu Göster/Gizle"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Araç Çubuğunun Göster/Gizle Ayarını Belirle"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Durum Çubuğunu Göster/Gizle"
 
@@ -2324,18 +2177,6 @@ msgstr "Ağaç/Yazıya İmleci Götür"
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Ağaç/Yazıya İmleci Götür"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "Araç Çubuğu Simge Boyutunu Büyült"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Araç Çubuğundaki Simgelerin Boyutunu Büyült"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "Araç Çubuğu Simge Boyutunu Küçült"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Araç Çubuğundaki Simgelerin Boyutunu Küçült"
 
 msgid "Zoom _In"
 msgstr "_Yakınlaştır"
@@ -2532,12 +2373,6 @@ msgstr "Yeniden Adlandır"
 msgid "Rename Embedded File"
 msgstr "Gömülü Dosyayı Yeniden Adlandır"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Latex Kutusunu PNG Olarak Farklı Kaydet..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Seçili Latex Kutusunu PNG Olarak Kaydet"
-
 msgid "_Edit LatexBox..."
 msgstr "Latex Kutusunu Düzenle..."
 
@@ -2568,8 +2403,8 @@ msgstr "PNG Olarak Farklı Kaydet..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Seçili Resmi PNG Olarak Kaydet"
 
-msgid "Image _Properties..."
-msgstr "_Resim Özellikleri..."
+msgid "C_rop Image"
+msgstr "Resmi Kırp"
 
 msgid "C_ut Image"
 msgstr "Resmi Kes"
@@ -2610,12 +2445,6 @@ msgstr "Bu Resmin Metnini OCR ile Oku"
 msgid "Edit the Underlying Link"
 msgstr "Altı Çizili Linki Düzenle"
 
-msgid "C_ut Link"
-msgstr "Linki Kes"
-
-msgid "Cut the Selected Link"
-msgstr "Seçili Linki Kes"
-
 msgid "_Copy Link"
 msgstr "Linki Kopyala"
 
@@ -2624,12 +2453,6 @@ msgstr "Seçili Linki Kopyala"
 
 msgid "Dismiss the Selected Link"
 msgstr "Seçili Linki Çıkar"
-
-msgid "_Delete Link"
-msgstr "Linki Sil"
-
-msgid "Delete the Selected Link"
-msgstr "Seçili Linki Sil"
 
 msgid "Tree Explorer"
 msgstr "Ağaç Gezgini"
@@ -2690,6 +2513,9 @@ msgstr "Klasör ve Dosyalar İçin Göreceli Bağlantılar"
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Yeni Notlarda Satırları Kaydır"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Üç Tıklamada Tüm Paragrafı Seçin"
 
 msgid "Text Editor"
 msgstr "Metin Düzenleyici"
@@ -3027,6 +2853,9 @@ msgstr "Menü:"
 msgid "Link"
 msgstr "Bağlantı"
 
+msgid "Website"
+msgstr "Web Sitesi"
+
 msgid "Table Cell"
 msgstr "Tablo Hücresi"
 
@@ -3204,14 +3033,11 @@ msgstr "Başlık 6"
 msgid "Highlight"
 msgstr "Vurgula"
 
-msgid "Clone"
-msgstr "Klonla"
-
-msgid "Again"
-msgstr "Yinele"
-
 msgid "Code"
 msgstr "Kod"
+
+msgid "Spelling"
+msgstr "Yazım"
 
 msgid "Bullets"
 msgstr "Madde işaretleri"
@@ -3237,10 +3063,7 @@ msgstr "Resim"
 msgid "Drawing"
 msgstr "Çizim"
 
-msgid "Draw"
-msgstr "Çiz"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "İçindekiler"
 
 msgid "Symbol"
@@ -3351,6 +3174,9 @@ msgstr "Kaydır"
 msgid "No Fill"
 msgstr "Dolgu yok"
 
+msgid "Pixels"
+msgstr "Piksel"
+
 msgid "Keep Shape"
 msgstr "Şekli koru"
 
@@ -3366,11 +3192,23 @@ msgstr "Dikey çevir"
 msgid "Crop"
 msgstr "Kırp"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter kırpar, Esc iptal eder"
+
 msgid "Show Text"
 msgstr "Metni göster"
 
 msgid "Find a node"
 msgstr "Not bul"
+
+msgid "Place in the Node"
+msgstr "Düğümdeki Yer"
+
+msgid "Start of the Node"
+msgstr "Düğümün Başı"
+
+msgid "Insert Link"
+msgstr "Bağlantı Ekle"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Varsayılana sıfırlamak istediğinizden emin misiniz?"

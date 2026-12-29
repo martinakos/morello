@@ -91,6 +91,11 @@ TEST(Find, TextOptions)
     EXPECT_STREQ("Cat cat", matches[1].line.c_str());
     EXPECT_EQ(3, matches[3].line_num);
     EXPECT_STREQ("😀 cat", matches[3].line.c_str());
+    // the place in the line, to mark it
+    EXPECT_EQ(4, matches[1].line_start);
+    EXPECT_EQ(7, matches[1].line_end);
+    EXPECT_EQ(3, matches[3].line_start);
+    EXPECT_EQ(6, matches[3].line_end);
 }
 
 TEST(Find, SeveralWords)

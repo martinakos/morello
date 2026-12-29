@@ -15,8 +15,8 @@ If you lose the password, the content cannot be recovered.
 ## Protect a node
 
 1. Select the node.
-2. Choose **Tree > Password Protection > Password Protect Subtree**. This submenu is also in the menu that opens when you right-click the node.
-3. Type the password twice and press **OK**.
+2. Choose **Tree > Password Protection > Password Protect Subtree**. This submenu is also in the menu that opens when you right-click the node, and **Protect**, in the **Tree** tab, does the same.
+3. Type the password twice and press **Protect**.
 
 ![The Password Protection submenu](images/protection-menu.png)
 
@@ -42,7 +42,7 @@ Locking an area removes its steps from the undo list.
 
 ## Change or remove the password
 
-Use **Change Subtree Password** or **Remove Password Protection** in the same submenu.
+Use **Change Subtree Password** or **Remove Password Protection** in the same submenu, or under the arrow of **Protect**.
 
 ## While an area is locked
 

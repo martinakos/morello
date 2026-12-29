@@ -55,6 +55,9 @@ msgstr "Աղյուսակի բջիջում հորիզոնական գիծ տեղա
 msgid "Failed to retrieve the content of the node '%s'"
 msgstr "Չհաջողվեց առբերել «%s» ճյուղի պարունակությունը"
 
+msgid "No Headings Were Found."
+msgstr "Վերնագրեր չեն գտնվել։"
+
 msgid ""
 "Inserting a Table of Contents inside a Rich Table Cell is not supported."
 msgstr "Ձևավորված աղյուսակի բջիջում բովանդակություն տեղադրել հնարավոր չէ։"
@@ -161,9 +164,6 @@ msgstr "Այս գործաժամի ընթացքում տեքստի ձևաչափո
 
 msgid "Link Name"
 msgstr "Հղման անուն"
-
-msgid "Insert/Edit Link"
-msgstr "Դնել/խմբագրել հղում"
 
 msgid "Pick a Foreground Color"
 msgstr "Ընտրել խորքի գույն"
@@ -314,12 +314,6 @@ msgstr "Հեռացնե՞լ գաղտնաբառով պաշտպանությունը
 msgid "This document has no password protected areas."
 msgstr "Այս փաստաթղթում գաղտնաբառով պաշտպանված տիրույթներ չկան։"
 
-msgid "The Size of the Toolbar Icons is already at the Maximum Value."
-msgstr "Գործիքագոտու պատկերակներն արդեն իսկ առավելագույն չափն ունեն։"
-
-msgid "The Size of the Toolbar Icons is already at the Minimum Value."
-msgstr "Գործիքագոտու պատկերակներն արդեն իսկ նվազագույն չափն ունեն։"
-
 #, c-format
 msgid "AI agent deletions allowed until %s"
 msgstr "ԱԲ գործակալներին թույլատրված է ջնջել մինչև %s"
@@ -414,18 +408,11 @@ msgstr "Թույլատրել"
 msgid "Pick a Color"
 msgstr "Ընտրել գույն"
 
-msgid "Image Properties"
-msgstr "Նկարի հատկություններ"
-
 msgid "Rotate Left"
 msgstr "Պտտել ձախ"
 
 msgid "Rotate Right"
 msgstr "Պտտել աջ"
-
-msgid ""
-"In order to crop the image, select the area with the mouse before clicking OK"
-msgstr "Նկարը եզրատելու համար մկնիկով ընտրեք անհրաժեշտ մասը և սեղմեք OK"
 
 msgid "Flip Horizontally"
 msgstr "Հորիզոնական շրջում"
@@ -433,11 +420,11 @@ msgstr "Հորիզոնական շրջում"
 msgid "Flip Vertically"
 msgstr "Ուղղահայաց շրջում"
 
-msgid "Pixels"
-msgstr "Պիքսելներ"
-
 msgid "Percentage"
 msgstr "Տոկոս"
+
+msgid "Original Size"
+msgstr "Սկզբնական չափ"
 
 msgid "Lock aspect ratio"
 msgstr "Պահպանել համամասնությունը"
@@ -450,6 +437,9 @@ msgstr "Բարձրություն"
 
 msgid "Show OCR Text"
 msgstr "Ցուցադրել OCR տեքստը"
+
+msgid "Information"
+msgstr "Տեղեկություն"
 
 msgid "OCR"
 msgstr "OCR"
@@ -465,12 +455,6 @@ msgstr "Տեքստ չի գտնվել"
 
 msgid "Not scanned"
 msgstr "Սկանավորված չէ"
-
-msgid "Rescan OCR"
-msgstr "Կրկնել OCR-ը"
-
-msgid "Latex Text"
-msgstr "Latex տեքստ"
 
 msgid "Tutorial"
 msgstr "Ուսուցանյութ"
@@ -514,11 +498,11 @@ msgstr "Ֆոն"
 msgid "Color"
 msgstr "Գույն"
 
+msgid "Default Color"
+msgstr "Լռելյայն գույն"
+
 msgid "Opacity"
 msgstr "Անթափանցություն"
-
-msgid "Appearance"
-msgstr "Տեսք"
 
 msgid "Corner Radius"
 msgstr "Անկյունների շառավիղ"
@@ -529,29 +513,11 @@ msgstr "Ցուցադրել կտավի եզրագիծը, երբ այն ակտիվ
 msgid "Insert Table"
 msgstr "Դնել աղյուսակ"
 
-msgid "Table Size"
-msgstr "Աղյուսակի չափը"
-
 msgid "Rows"
 msgstr "Տողեր"
 
 msgid "Columns"
 msgstr "Սյունակներ"
-
-msgid "Column Properties"
-msgstr "Սյունակի հատկություններ"
-
-msgid "Min Width"
-msgstr "Նվազագույն լայնք"
-
-msgid "Min Height"
-msgstr "Նվազագույն բարձրություն"
-
-msgid "Import from CSV File"
-msgstr "Ներմուծել CSV նիշքից"
-
-msgid "Edit Table Properties"
-msgstr "Խմբագրել աղյուսակի հատկությունները"
 
 msgid "None"
 msgstr "Չկա"
@@ -577,6 +543,9 @@ msgstr "Սյունակի լայնությունը"
 msgid "Row Height"
 msgstr "Տողի բարձրությունը"
 
+msgid "From CSV File..."
+msgstr "CSV ֆայլից..."
+
 msgid "Left"
 msgstr "Ձախ"
 
@@ -595,20 +564,8 @@ msgstr "Մեջտեղ"
 msgid "Bottom"
 msgstr "Ներքև"
 
-msgid "Text Alignment"
-msgstr "Տեքստի հավասարեցում"
-
-msgid "Horizontal:"
-msgstr "Հորիզոնական՝"
-
-msgid "Vertical:"
-msgstr "Ուղղահայաց՝"
-
 msgid "Wrap text"
 msgstr "Տողադարձել տեքստը"
-
-msgid "Text Reflow"
-msgstr "Տեքստի տողադարձ"
 
 msgid "Border"
 msgstr "Եզրագիծ"
@@ -644,17 +601,11 @@ msgstr ""
 "Բացառությունները վերացրեք այսպես՝\n"
 "Որոնում -> Վերացնել բոլոր բացառությունները որոնումից"
 
-msgid "At least one node was not changed because it is read only."
-msgstr "Առնվազն մեկ ճյուղ չի փոփոխվել, քանի որ այն միայն ընթերցման համար է։"
-
 msgid "Node Name"
 msgstr "Ճյուղի անուն"
 
 msgid "Line"
 msgstr "Տող"
-
-msgid "Line Content"
-msgstr "Տողի պարունակություն"
 
 msgid "Text in Images"
 msgstr "Տեքստը պատկերներում"
@@ -662,17 +613,11 @@ msgstr "Տեքստը պատկերներում"
 msgid "Canvas"
 msgstr "Կտավ"
 
+msgid "Read only: it stays as it is"
+msgstr "Միայն կարդալու. մնում է անփոփոխ"
+
 msgid "Replace in Multiple Nodes"
 msgstr "Փոխարինել շատ ճյուղերում"
-
-msgid "Replace in Current Node"
-msgstr "Փոխարինել ընթացիկ ճյուղում"
-
-msgid "Search in Multiple Nodes"
-msgstr "Որոնել շատ ճյուղերում"
-
-msgid "Search in Current Node"
-msgstr "Փնտրել ընթացիկ ճյուղում"
 
 msgid "Search for"
 msgstr "Փնտրել"
@@ -701,44 +646,20 @@ msgstr "Շեշտի անտեսում"
 msgid "Override Exclusions"
 msgstr "Վերագրել բացառությունները"
 
-msgid "More Words, Exact Match"
-msgstr "Ավելի շատ բառեր, ճշգրիտ համընկում"
+msgid "Several Words"
+msgstr "Մի քանի բառ"
 
-msgid "More Words, Disregard Order"
-msgstr "Ավելի շատ բառեր, դասավորությունն անտեսել"
+msgid "Exact Phrase"
+msgstr "Ճշգրիտ արտահայտություն"
 
-msgid "More Words, Match Any"
-msgstr "Ավելի շատ բառեր, որևէ համընկում"
+msgid "All Words"
+msgstr "Բոլոր բառերը"
+
+msgid "Any Word"
+msgstr "Ցանկացած բառ"
 
 msgid "Forward"
 msgstr "Առաջ"
-
-msgid "Backward"
-msgstr "Հետ"
-
-msgid "All, List Matches"
-msgstr "Բոլորը. համընկումները ցանկով ներկայացնել"
-
-msgid "First From Selection"
-msgstr "Առաջինը՝ ընտրված հատվածում"
-
-msgid "First in All Range"
-msgstr "Առաջինը՝ ամբողջ տիրույթում"
-
-msgid "Time filter"
-msgstr "Ժամանակի զտիչ"
-
-msgid "Node Created After"
-msgstr "Ճյուղը ստեղծվել է նշյալ ժամանակից հետո՝ "
-
-msgid "Node Created Before"
-msgstr "Ճյուղը ստեղծվել է նախքան "
-
-msgid "Node Modified After"
-msgstr "Ճյուղը փոփոխվել է նշյալ ժամանակից հետո՝"
-
-msgid "Node Modified Before"
-msgstr "Ճյուղը փոփոխվել է նախքան"
 
 msgid "Node Content"
 msgstr "Ճյուղի պարունակություն"
@@ -749,17 +670,14 @@ msgstr "Ճյուղի անուն ու պիտակներ"
 msgid "Drawing Canvases"
 msgstr "Նկարչական կտավներ"
 
-msgid "Only Selected Node and Subnodes"
-msgstr "Միայն ընտրված ճյուղն ու ենթաճյուղերը"
-
-msgid "Show Iterated Find/Replace Dialog"
-msgstr "Կրկնել որոնման/փոխարինման երկխոսությունը"
-
 msgid "Replace in Link Targets"
 msgstr "Փոխարինել հղումների թիրախներում"
 
-msgid "Replace options"
-msgstr "Փոխարինման ընտրանքներ"
+msgid "All Nodes"
+msgstr "Բոլոր հանգույցները"
+
+msgid "With Subnodes"
+msgstr "Ենթահանգույցներով"
 
 msgid ""
 "The Replace field is empty: all found occurrences will be erased.\n"
@@ -768,31 +686,39 @@ msgstr ""
 "Փոխարինման դաշտը դատարկ է․ գտնված բոլոր արդյունքները կջնջվեն։\n"
 "Շարունակե՞լ։"
 
+msgid "Replaced: %s. One Undo takes all of it back."
+msgstr "Փոխարինված՝ %s։ Մեկ հետարկումը վերադարձնում է ամբողջը։"
+
+msgid ""
+"The pages have changed since the search, and nothing was replaced.\n"
+"The list is new: check it, and press the button again."
+msgstr ""
+"Էջերը փոխվել են որոնումից հետո, և ոչինչ չի փոխարինվել։\n"
+"Ցանկը նոր է. ստուգեք այն և կրկին սեղմեք կոճակը։"
+
+msgid "Replace 1 Match"
+msgstr "Փոխարինել 1 համընկնում"
+
+msgid "Replace %s Matches"
+msgstr "Փոխարինել %s համընկնում"
+
 msgid "Matches"
 msgstr "համընկում"
-
-#, c-format
-msgid "<b>The pattern '%s' was not found</b>"
-msgstr "<b>«%s» ձևը չի գտնվել</b>"
 
 msgid "Close"
 msgstr "Փակել"
 
-#, c-format
-msgid "Hide (Restore with '%s')"
-msgstr "Թաքցնել (վերականգնել  '%s' -ով)"
-
-msgid "Iterate Latest Find/Replace"
-msgstr "Կրկնել վերջին փնտրում-փոխարինումը"
-
-msgid "Find Previous"
-msgstr "Գտնել նախորդը"
-
-msgid "Find Next"
-msgstr "Գտնել հաջորդը"
+msgid "Look in"
+msgstr "Փնտրել այստեղ"
 
 msgid "Replace"
 msgstr "Փոխարինել"
+
+msgid "Filters"
+msgstr "Զտիչներ"
+
+msgid "Select All"
+msgstr "Ընտրել բոլորը"
 
 msgid "Undo"
 msgstr "Հետարկել"
@@ -859,6 +785,9 @@ msgstr "Հեռացնել օգտատիրոջ գույնը ներկապնակից"
 msgid "Remove"
 msgstr "Հեռացնել"
 
+msgid "Add a tag"
+msgstr "Ավելացնել պիտակ"
+
 msgid "Select"
 msgstr "Ընտրել"
 
@@ -871,6 +800,18 @@ msgstr "Ստեղծված է"
 msgid "Modified"
 msgstr "Փոփոխված է"
 
+msgid "Any Time"
+msgstr "Ցանկացած ժամանակ"
+
+msgid "After"
+msgstr "Հետո"
+
+msgid "Before"
+msgstr "Առաջ"
+
+msgid "Between"
+msgstr "Միջև"
+
 msgid "Select File"
 msgstr "Ընտրել նիշք"
 
@@ -880,33 +821,15 @@ msgstr "Ընտրել պանակ"
 msgid "Save File as"
 msgstr "Պահպանել նիշքը որպես"
 
-msgid "To WebSite"
-msgstr "Դեպի կայք"
-
-msgid "To File"
-msgstr "Դեպի նիշք"
-
-msgid "To Folder"
-msgstr "Դեպի պանակ"
-
-msgid "To Node"
-msgstr "Դեպի ճյուղ"
-
-msgid "Anchor Name (optional)"
-msgstr "Խարսխի անուն (ըստ ցանկության)"
-
 msgid "Find"
 msgstr "Գտնել"
-
-msgid "There are No Anchors in the Selected Node."
-msgstr "Ընտրված ճյուղում խարիսխներ չկան։"
-
-msgid "Choose Existing Anchor"
-msgstr "Ընտրել գոյություն ունեցող խարիսխ"
 
 #, c-format
 msgid "The pattern '%s' was not found"
 msgstr "«%s» ձևը չի գտնվել"
+
+msgid "Ticked: %s of %s"
+msgstr "Նշված՝ %s / %s"
 
 msgid "Command Palette"
 msgstr "Հրամանապնակ"
@@ -941,17 +864,14 @@ msgstr "Ընդգծված"
 msgid "Strikethrough"
 msgstr "Վրագծված"
 
-msgid "Use Selected Color"
-msgstr "Ընտրել գույն"
-
 msgid "Use Selected Icon"
 msgstr "Ընտրել պատկերակ"
 
 msgid "Select Node Icon"
 msgstr "Ընտրել ճյուղի պատկերակ"
 
-msgid "Tags for Searching"
-msgstr "Պիտակներ՝ որոնման համար"
+msgid "Default Icon"
+msgstr "Լռելյայն պատկերակ"
 
 msgid "Choose Existing Tag"
 msgstr "Ընտրել գոյություն ունեցող պիտակ"
@@ -992,6 +912,9 @@ msgstr "Ընդհանուր չափը"
 
 msgid "…"
 msgstr "…"
+
+msgid "Press Enter to search"
+msgstr "Սեղմեք Enter՝ որոնելու համար"
 
 msgid "Images"
 msgstr "Պատկերներ"
@@ -1421,6 +1344,9 @@ msgstr "Աղյ_ուսակ"
 msgid "File"
 msgstr "Նիշք"
 
+msgid "Folder"
+msgstr "Պանակ"
+
 msgid "_New Instance..."
 msgstr "_Նոր նիշք..."
 
@@ -1481,12 +1407,6 @@ msgstr "Արտահանել ընտրանքները"
 msgid "Tree In_fo"
 msgstr "_Ծառի մասին տեղեկանք"
 
-msgid "_Document Path to Clipboard"
-msgstr "_Նիշքի ուղին դեպի սեղմատախտակ"
-
-msgid "Copy Document Path to Clipboard"
-msgstr "Պատճենել նիշքի ուղին սեղմատախտակում"
-
 msgid "_Quit"
 msgstr "_Դուրս գալ"
 
@@ -1544,23 +1464,17 @@ msgstr "Դնել _խարիսխ..."
 msgid "Insert an Anchor"
 msgstr "Դնել խարիսխ"
 
-msgid "New _Drawing Canvas"
-msgstr "Ն_որ նկարչական կտավ"
-
-msgid "Create a New Drawing Canvas"
-msgstr "Ստեղծել նոր նկարչական կտավ"
-
 msgid "Canvas _Editing Mode"
 msgstr "Կտավների խմբագրման _ռեժիմ"
 
 msgid "Toggle Canvas Editing Mode On/Off"
 msgstr "Միացնել/անջատել կտավների խմբագրման ռեժիմը"
 
-msgid "Insert T_OC and Headers Collapsors..."
-msgstr "Դնել ԲՑ և էջագլուխների ամփոփիչներ..."
+msgid "Insert T_OC..."
+msgstr "Դնել _բովանդակության ցանկ..."
 
-msgid "Insert Table of Contents and Headers Collapsors/Expanders"
-msgstr "Դնել բովանդակացանկ և էջագլուխների ամփոփիչներ"
+msgid "Insert Table of Contents"
+msgstr "Դնել բովանդակության ցանկ"
 
 msgid "Insert Timestam_p"
 msgstr "Դնել ամսա_թվի կնիք"
@@ -1594,12 +1508,6 @@ msgstr "Ընտրված մասը/բառը՝ _մեծատառ"
 
 msgid "Upper the Case of the Selection/the Underlying Word"
 msgstr "Ընտրված մասը/բառը մեծատառ դարձնել"
-
-msgid "_Toggle Case of Selection/Word"
-msgstr "Փոխել ընտրված մասի/բառի տառաշարը"
-
-msgid "Toggle the Case of the Selection/the Underlying Word"
-msgstr "Փոխել ընտրված մասի/բառի տառաշարը"
 
 msgid "Cu_t"
 msgstr "_Կտրել"
@@ -1811,12 +1719,6 @@ msgstr "Բջիջը _հավասարեցնել աջ"
 msgid "Align Current Cell Content Horizontally Right"
 msgstr "Ընթացիկ բջիջի պարունակությունը հավասարեցնել աջ"
 
-msgid "_Edit Table Properties..."
-msgstr "Ա_ղյուսակի հատկությունների խմբագրում..."
-
-msgid "Edit the Table Properties"
-msgstr "Խմբագրել աղյուսակի հատկությունները"
-
 msgid "Export _to CSV File..."
 msgstr "_Արտահանել CSV նիշք..."
 
@@ -1826,17 +1728,17 @@ msgstr "Աղյուսակն արտահանել որպես CSV նիշք"
 msgid "Format"
 msgstr "Ձևաչափում"
 
-msgid "Format Clo_ne"
-msgstr "Կրկնօրինակել _ձևաչափումը"
+msgid "Copy Format"
+msgstr "Պատճենել ձևաչափը"
 
-msgid "Clone the Text Format Type at Cursor"
-msgstr "Կրկնօրինակել տեքստի ձևաչափը նշորդի տեղում "
+msgid "Copy the Format of the Text at the Cursor"
+msgstr "Պատճենել նշորդի տեղում գտնվող տեքստի ձևաչափը"
 
-msgid "Repeat _Last Format"
-msgstr "Կրկնել _վերջին ձևաչափը"
+msgid "Apply Format"
+msgstr "Կիրառել ձևաչափը"
 
-msgid "Repeat Latest Text Format Type"
-msgstr "Կրկնել տեքստի վերջին ձևաչափի տեսակը"
+msgid "Apply the Copied Format, or the Last One Used, to the Selected Text"
+msgstr "Կիրառել պատճենված կամ վերջին օգտագործված ձևաչափը ընտրված տեքստին"
 
 msgid "_Remove Formatting"
 msgstr "Վերացնել ձևաչափումը"
@@ -1909,18 +1811,6 @@ msgstr "h_4 գլխագիր"
 
 msgid "Toggle h4 Property of the Selected Text"
 msgstr "Ընտրված մասը փոխել h4 գլխագրի"
-
-msgid "Toggle h_5 Property"
-msgstr "h_5 գլխագիր"
-
-msgid "Toggle h5 Property of the Selected Text"
-msgstr "Ընտրված մասը փոխել h5 գլխագրի"
-
-msgid "Toggle h_6 Property"
-msgstr "h_6 գլխագիր"
-
-msgid "Toggle h6 Property of the Selected Text"
-msgstr "Ընտրված մասը փոխել h6 գլխագրի"
 
 msgid "Toggle _Small Property"
 msgstr "Փոքրացված տառեր"
@@ -1999,18 +1889,6 @@ msgstr "Առան_ց նահանջի պարբերություն"
 
 msgid "Unindent the Current Paragraph"
 msgstr "Պարբերությունը՝ առանց նահանջի"
-
-msgid "_Expand TOC Headers"
-msgstr "_Բացել ԲՑ-ի էջագլուխները"
-
-msgid "Expand TOC Headers"
-msgstr "Բացել բովանդակացանկի էջագլուխները"
-
-msgid "_Collapse TOC Headers"
-msgstr "_Ամփոփել ԲՑ-ի էջագլուխները"
-
-msgid "Collapse TOC Headers"
-msgstr "Ամփոփել բովանդակացանկի էջագլուխները"
 
 msgid "Tools"
 msgstr "Գործիքներ"
@@ -2093,8 +1971,8 @@ msgstr "_Փակցնել ճյուղն ու ենթաճյուղերը"
 msgid "Paste the Copied Node and Subnodes"
 msgstr "Փակցնել պատճենված ճյուղն ու ենթաճյուղերը"
 
-msgid "C_hange Node Properties..."
-msgstr "_Փոխել ճյուղի հատկությունները..."
+msgid "Node Pr_operties..."
+msgstr "Ճյուղի հատկություններ..."
 
 msgid "Edit the Properties of the Selected Node"
 msgstr "Խմբագրել ընտրված ճյուղի հատկությունները"
@@ -2240,18 +2118,6 @@ msgstr "Գտնել _շատ ճյուղերում․․․"
 msgid "Find in Multiple Nodes"
 msgstr "Գտնել շատ ճյուղերում"
 
-msgid "Find _Again"
-msgstr "Նորից փնտրել"
-
-msgid "Iterate the Last Find Operation"
-msgstr "Կրկնել որոնման վերջին գործողությունը"
-
-msgid "Find _Back"
-msgstr "Փնտրել _հակառակ ուղղությամբ"
-
-msgid "Iterate the Last Find Operation in Opposite Direction"
-msgstr "Կրկնել որոնման վերջին գործողությունը հակառակ ուղղությամբ"
-
 msgid "_Replace in Node Content..."
 msgstr "_Փոխարինել ճյուղի պարունակության մեջ..."
 
@@ -2260,12 +2126,6 @@ msgstr "Փոխարինել ընտրված ճյուղի պարունակությ�
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Փոխարինել _շատ ճյուղերում․․․"
-
-msgid "Replace A_gain"
-msgstr "Նորից _փոխարինել"
-
-msgid "Iterate the Last Replace Operation"
-msgstr "Կրկնել փոխարինման վերջին գործողությունը"
 
 msgid "Show All Matches _Dialog..."
 msgstr "Ցուցադրել համ_ընկումների երկխոսությունը..."
@@ -2300,12 +2160,6 @@ msgstr "Ցուցադրել/թաքցնել _ընտրացանկի գոտին"
 msgid "Toggle Show/Hide Menubar"
 msgstr "Ցուցադրել/թաքցնել ընտրացանկի գոտին"
 
-msgid "Show/Hide Tool_bar"
-msgstr "Ցուցադրել/թաքցնել _գործիքագոտին"
-
-msgid "Toggle Show/Hide Toolbar"
-msgstr "Ցուցադրել/թաքցնել գործիքագոտին"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Ցուցադրել/թաքցնել _վիճակագոտին"
 
@@ -2323,18 +2177,6 @@ msgstr "Նշորդի տեղափոխում ծառից դեպի տեքստ կամ 
 
 msgid "Toggle Focus Between Tree and Text"
 msgstr "Նշորդը ծառից տեղափոխել տեքստ կամ հակառակը"
-
-msgid "_Increase Toolbar Icons Size"
-msgstr "_Մեծացնել գործիքագոտու պատկերակները"
-
-msgid "Increase the Size of the Toolbar Icons"
-msgstr "Մեծացնել գործիքագոտու պատկերակները"
-
-msgid "_Decrease Toolbar Icons Size"
-msgstr "_Փոքրացնել գործիքագոտու պատկերակները"
-
-msgid "Decrease the Size of the Toolbar Icons"
-msgstr "Փոքրացնել գործիքագոտու պատկերակները"
 
 msgid "Zoom _In"
 msgstr "Մ_եծացնել"
@@ -2531,12 +2373,6 @@ msgstr "_Վերանվանել"
 msgid "Rename Embedded File"
 msgstr "Վերանվանել ներդրված նիշքը"
 
-msgid "_Save LatexBox as PNG..."
-msgstr "Latex-ի տուփը _պահպանել ո՟պ PNG..."
-
-msgid "Save the Selected LatexBox as a PNG file"
-msgstr "Latex-ի ընտրված տուփը պահպանել ո՟պ PNG նիշք"
-
 msgid "_Edit LatexBox..."
 msgstr "_Խմբագրել Latex-ի տուփը..."
 
@@ -2567,8 +2403,8 @@ msgstr "Նկարը պահպանել ո՟պ PNG..."
 msgid "Save the Selected Image as a PNG file"
 msgstr "Ընտրված նկարը պահպանել ո՟պ PNG նիշք"
 
-msgid "Image _Properties..."
-msgstr "_Պատկերի հատկություններ..."
+msgid "C_rop Image"
+msgstr "Կտրել նկարը"
 
 msgid "C_ut Image"
 msgstr "Կ_տրել նկարը"
@@ -2609,12 +2445,6 @@ msgstr "Կարդալ այս պատկերի տեքստը OCR-ով"
 msgid "Edit the Underlying Link"
 msgstr "Խմբագրել հղումը"
 
-msgid "C_ut Link"
-msgstr "Կ_տրել հղումը"
-
-msgid "Cut the Selected Link"
-msgstr "Կտրել ընտրված հղումը"
-
 msgid "_Copy Link"
 msgstr "_Պատճենել հղումը"
 
@@ -2623,12 +2453,6 @@ msgstr "Պատճենել ընտրված հղումը"
 
 msgid "Dismiss the Selected Link"
 msgstr "Հանել ընտրված հղումը"
-
-msgid "_Delete Link"
-msgstr "Ջնջել հղումը"
-
-msgid "Delete the Selected Link"
-msgstr "Ջնջել ընտրված հղումը"
 
 msgid "Tree Explorer"
 msgstr "Ծառի հետախույզ"
@@ -2689,6 +2513,9 @@ msgstr "Նիշքերի և պանակների համար գործածել հար�
 
 msgid "Wrap Lines in New Nodes"
 msgstr "Տողադարձել տողերը նոր ճյուղերում"
+
+msgid "At Triple Click Select the Whole Paragraph"
+msgstr "Եռակի կտտացմամբ ընտրել ամբողջ պարբերությունը"
 
 msgid "Text Editor"
 msgstr "Տեքստային խմբագրիչ"
@@ -3026,6 +2853,9 @@ msgstr "Ցանկ՝"
 msgid "Link"
 msgstr "Հղում"
 
+msgid "Website"
+msgstr "Կայք"
+
 msgid "Table Cell"
 msgstr "Աղյուսակի բջիջ"
 
@@ -3202,14 +3032,11 @@ msgstr "Վերնագիր 6"
 msgid "Highlight"
 msgstr "Ընդգծել"
 
-msgid "Clone"
-msgstr "Կլոնավորել"
-
-msgid "Again"
-msgstr "Կրկնել"
-
 msgid "Code"
 msgstr "Կոդ"
+
+msgid "Spelling"
+msgstr "Ուղղագրություն"
 
 msgid "Bullets"
 msgstr "Կետանշաններ"
@@ -3235,10 +3062,7 @@ msgstr "Նկար"
 msgid "Drawing"
 msgstr "Գծանկար"
 
-msgid "Draw"
-msgstr "Նկարել"
-
-msgid "Contents"
+msgid "TOC"
 msgstr "Բովանդակություն"
 
 msgid "Symbol"
@@ -3349,6 +3173,9 @@ msgstr "Տողադարձ"
 msgid "No Fill"
 msgstr "Առանց լցման"
 
+msgid "Pixels"
+msgstr "Պիքսելներ"
+
 msgid "Keep Shape"
 msgstr "Պահպանել ձևը"
 
@@ -3364,11 +3191,23 @@ msgstr "Շրջել ուղղահ."
 msgid "Crop"
 msgstr "Կտրել"
 
+msgid "Enter crops, Esc cancels"
+msgstr "Enter՝ կտրել, Esc՝ չեղարկել"
+
 msgid "Show Text"
 msgstr "Ցույց տալ տեքստը"
 
 msgid "Find a node"
 msgstr "Գտնել ճյուղ"
+
+msgid "Place in the Node"
+msgstr "Տեղը հանգույցում"
+
+msgid "Start of the Node"
+msgstr "Հանգույցի սկիզբը"
+
+msgid "Insert Link"
+msgstr "Տեղադրել հղում"
 
 msgid "Are you sure to Reset to Default?"
 msgstr "Վերականգնե՞լ սկզբնադիր տարբերակը։"
