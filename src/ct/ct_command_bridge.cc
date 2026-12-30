@@ -34,6 +34,7 @@
 #include "ct_text_commands.h"
 #include "ct_timeline_grouping.h"
 #include "ct_timeline_panel.h"
+#include "ct_table.h"
 #include "ct_widgets.h"
 #include <QApplication>
 #include <functional>
@@ -483,6 +484,20 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         buffer->place_cursor(buffer->get_iter_at_offset(std::min(scrollTargetOffset, buffer->get_char_count())));
     }
     _pMainWin->text_scroll_to(savedScrollVal);
+    if (const auto [row, col] = cmd->getTableCell(); row >= 0) {
+        // the change is in a cell: the cursor of the page may be far from it
+        const auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(buffer->get_iter_at_offset(cmd->getRegionOffset())));
+        CtTextView* const pCell = pTable ? pTable->get_cell_view(static_cast<size_t>(row), static_cast<size_t>(col)) : nullptr;
+        if (pCell && pCell->get_buffer()) {
+            const QRect rect = pCell->get_iter_rect(pCell->get_buffer()->get_insert()->get_iter());
+            const int top = pCell->viewport()->mapTo(textView.viewport(), rect.topLeft()).y();
+            const int viewHeight = textView.viewport()->height();
+            if (top < 0 || top + rect.height() > viewHeight) {
+                _pMainWin->text_scroll_to(std::max(0.0, _scrollPos() + top + (rect.height() - viewHeight) / 2.0));
+            }
+            return;
+        }
+    }
     const CtTextIter cursorIter = buffer->get_insert()->get_iter();
     const QRect cursorRect = textView.get_iter_rect(cursorIter);
     if (cursorRect.top() < 0 || cursorRect.bottom() > textView.viewport()->height()) {

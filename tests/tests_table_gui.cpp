@@ -30,6 +30,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <functional>
@@ -291,4 +292,51 @@ TEST_F(TableInUseTest, ATableSelectedInThePage)
     run("table_row_add");
     EXPECT_EQ("2x2", size_of(FIRST));
     EXPECT_EQ("3x2", size_of(SECOND));
+}
+
+// The table is higher than the window. The page goes to the changed place of the cell, also from another place
+TEST_F(TableInUseTest, UndoShowsTheCell)
+{
+    CtString text{"first"};
+    for (int i = 0; i < 80; ++i) text = text + "\nline";
+    CtCellContent lines, word;
+    lines.textSpans.push_back(CtTextSpan{text});
+    word.textSpans.push_back(CtTextSpan{CtString{"word"}});
+    buffer()->set_text("before\nafter");
+    ASSERT_TRUE(insert_rich_table(_pWin, {{lines, lines}, {lines, word}}, 120, FIRST));
+    _pWin->text_undo_point(_pWin->get_text_view());
+    CtTextView& page = _pWin->get_text_view();
+    QScrollBar* const pBar = page.verticalScrollBar();
+    for (const auto& [row, col] : {std::pair<size_t, size_t>{1, 1}, {0, 0}}) {
+        const auto f_expect_shown = [&, row = row, col = col](const char* when) {
+            QTest::qWait(100);
+            CtTextView* const pCell = table(FIRST)->get_cell_view(row, col);
+            const QRect rect = pCell->get_iter_rect(pCell->get_buffer()->get_insert()->get_iter());
+            const int y = pCell->viewport()->mapTo(page.viewport(), rect.topLeft()).y();
+            EXPECT_TRUE(y >= 0 and y + rect.height() <= page.viewport()->height()) << when << " " << y << " " << page.viewport()->height();
+        };
+        SCOPED_TRACE(row);
+        table(FIRST)->set_current_row_column(row, col);
+        table(FIRST)->grab_focus();
+        const CtTextBufferPtr pCellBuffer = table(FIRST)->get_cell_buffer(row, col);
+        pCellBuffer->place_cursor(pCellBuffer->end());
+        QTest::qWait(100);
+        (void)pCellBuffer->insert(pCellBuffer->end(), " changed");
+        const std::string changed = pCellBuffer->get_text().raw();
+        step_back();
+        f_expect_shown("undo in the cell");
+        step_ahead();
+        f_expect_shown("redo in the cell");
+        for (const bool fromTop : {true, false}) {
+            for (const bool isUndo : {true, false}) {
+                go_to_page();
+                buffer()->place_cursor(fromTop ? buffer()->begin() : buffer()->end());
+                pBar->setValue(fromTop ? 0 : pBar->maximum());
+                QTest::qWait(100);
+                isUndo ? step_back() : step_ahead();
+                EXPECT_EQ(not isUndo, changed == table(FIRST)->get_cell_buffer(row, col)->get_text().raw());
+                f_expect_shown(isUndo ? "undo" : "redo");
+            }
+        }
+    }
 }
