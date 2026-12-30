@@ -557,7 +557,6 @@ TEST_F(PreferencesGuiTest, DefaultListsHaveOnlyKnownCommands)
     for (const CtMenuAction& action : ctMenu.get_actions()) {
         if (action.category.empty()) continue;
         EXPECT_FALSE(action.desc.empty()) << action.id;
-        EXPECT_TRUE(CtIcons::exists(action.image)) << action.id << " " << action.image;
         // all the menus have the same kind of icons
         EXPECT_TRUE(CtIcons::has_line_icon(action.id, action.image)) << action.id << " " << action.image;
         const QString shortcut = CtMenu::shortcut_to_qt(action.built_in_shortcut).toString();

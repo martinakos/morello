@@ -97,7 +97,7 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Insert a Link/Edit the Underlying Link"), [pActions](){ pActions->apply_tag_link(); }});
         _add(CtMenuAction{editor_cat, "handle_anchor", "ct_anchor_insert", _("Insert _Anchor..."), "<shift><alt>a",
             _("Insert an Anchor"), [pActions](){ pActions->anchor_handle(); }});
-        _add(CtMenuAction{editor_cat, "toggle_drawing_mode", "ct_image_edit", _("Canvas _Editing Mode"), "<shift><alt>w",
+        _add(CtMenuAction{editor_cat, "toggle_drawing_mode", "toggle_drawing_mode", _("Canvas _Editing Mode"), "<shift><alt>w",
             _("Toggle Canvas Editing Mode On/Off"), [pActions](){ pActions->toggle_drawing_mode(); }});
         _add(CtMenuAction{editor_cat, "insert_toc", "ct_index", _("Insert T_OC..."), "",
             _("Insert Table of Contents"), [pActions](){ pActions->toc_insert(); }});

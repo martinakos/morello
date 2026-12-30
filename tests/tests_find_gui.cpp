@@ -446,6 +446,32 @@ TEST_F(FindGuiTest, SearchDialog)
     EXPECT_EQ("", count());
 }
 
+// To see more of the matches
+TEST_F(FindGuiTest, SearchDialogCanBeMaximized)
+{
+    pActions->find_in_multiple_nodes_act("cat");
+    QDialog* pDialog = pActions->find_state().pDialog;
+    ASSERT_TRUE(pDialog);
+    EXPECT_TRUE(pDialog->windowFlags().testFlag(Qt::WindowMaximizeButtonHint));
+    EXPECT_EQ(pWin->windowHandle(), pDialog->windowHandle()->transientParent()); // it stays in front of it
+    const QSize before = pDialog->size();
+    const int listHeight = list()->height();
+    pDialog->showMaximized();
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return list()->height() > listHeight and pDialog->width() > before.width(); }, 2000));
+
+    // Closed and opened again: it is still maximized, and it has its normal size to go back to
+    pDialog->close();
+    pActions->find_in_multiple_nodes_act("cat");
+    EXPECT_TRUE(pDialog->isMaximized());
+    pDialog->showNormal();
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return pDialog->size() == before; }, 2000));
+
+    pDialog->showMinimized();
+    pActions->find_in_multiple_nodes_act("cat");
+    EXPECT_FALSE(pDialog->isMinimized());
+    EXPECT_TRUE(pDialog->isVisible());
+}
+
 TEST_F(FindGuiTest, Filters)
 {
     pActions->find_in_multiple_nodes_act();

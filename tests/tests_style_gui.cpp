@@ -126,6 +126,29 @@ TEST(StyleColours, LineIcons)
     EXPECT_TRUE(CtIcons::exists("morello-tile"));
 }
 
+// Also the ones of older documents
+TEST(StyleColours, NodeIcons)
+{
+    for (size_t i = 0; i < CtStockIcon::size(); ++i) EXPECT_TRUE(CtIcons::exists(CtStockIcon::at(i))) << CtStockIcon::at(i);
+    for (const char* name : CtConst::NODE_CHERRY_ICONS) EXPECT_TRUE(CtIcons::exists(name)) << name;
+    for (const char* name : {"ct_ghost", "ct_ghostlock", "ct_keys", "ct_shield", "ct_warning", "ct_bug", "ct_anchor", "ct_file_icon", "ct_home"}) EXPECT_TRUE(CtIcons::exists(name)) << name;
+    // the coloured ones have their colour in both themes
+    for (const bool isDark : {false, true}) {
+        CtIcons::set_dark(isDark);
+        for (const char* name : {"cherry_red", "ct_cancel", "ct_edit_delete", "ct_warning", "ct_leaf"}) {
+            const QImage picture = CtIcons::pixmap(name, 32).toImage();
+            int numColoured{0};
+            for (int y = 0; y < picture.height(); ++y) {
+                for (int x = 0; x < picture.width(); ++x) {
+                    if (const QColor point = picture.pixelColor(x, y); point.alpha() > 200 and point.saturation() > 90) ++numColoured;
+                }
+            }
+            EXPECT_GT(numColoured, 10) << name << isDark;
+        }
+    }
+    CtIcons::set_dark(false);
+}
+
 // The icons of the menus have the colour of the text, but the bin and the shield
 TEST(StyleColours, CommandIcons)
 {

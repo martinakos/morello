@@ -39,8 +39,8 @@ static std::map<std::string, QIcon> s_icons;
 static QString icon_path(const std::string& name, const bool isDark)
 {
     const QString file = QString::fromStdString(name) + ".svg";
-    const QString ofSet = (isDark ? ":/icons/Breeze_Dark_icons/" : ":/icons/Breeze_Light_icons/") + file;
-    return QFile::exists(ofSet) ? ofSet : ":/icons/" + file;
+    const QString forDark = ":/icons/Breeze_Dark_icons/" + file;
+    return isDark and QFile::exists(forDark) ? forDark : ":/icons/" + file;
 }
 
 static QByteArray read_svg(const QString& path)
@@ -163,8 +163,9 @@ QIcon CtIcons::icon(const std::string& name)
     if (it != s_icons.end()) return it->second;
     const QString path = icon_path(name, s_isDark);
     if (s_isDark) {
-        // the ones without a colour of their own would be black
-        if (const QByteArray svg = read_svg(path); svg.contains("currentColor")) {
+        // the ones without a colour of their own would be black. The red and the orange ones have it
+        if (const QByteArray svg = read_svg(path);
+            svg.contains("currentColor") and not svg.contains("ColorScheme-NegativeText") and not svg.contains("ColorScheme-NeutralText")) {
             const CtStyleColours& colours = CtStyleColours::get(true/*isDark*/);
             return s_icons[name] = coloured_icon(svg, colours.text, colours.text, colours.quiet);
         }

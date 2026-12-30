@@ -53,6 +53,7 @@
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
+#include <QWindow>
 #include <optional>
 
 namespace {
@@ -421,6 +422,19 @@ private:
 
 // ---- The window
 
+// Before the window is shown. GNOME does not maximize the windows that say they are dialogs, so on X11 this one says
+// that it is a normal one. It is still in front of the main window
+void let_maximize(QDialog& dialog)
+{
+    dialog.setWindowFlag(Qt::WindowMaximizeButtonHint);
+    dialog.setWindowFlag(Qt::WindowMinimizeButtonHint); // GNOME shows both buttons
+    if (QGuiApplication::platformName() != "xcb") return;
+    (void)dialog.winId(); // makes the window of the system
+    dialog.windowHandle()->destroy();
+    dialog.windowHandle()->setProperty("_q_xcb_wm_window_type", 1/*normal*/); // Qt reads it when it makes the window
+    dialog.windowHandle()->create();
+}
+
 class SearchDialog : public QDialog
 {
 public:
@@ -430,6 +444,7 @@ public:
     void start(const bool replace);
     // After a search
     void show_matches();
+    void done(int result) override;
 
 protected:
     bool eventFilter(QObject* pObject, QEvent* pEvent) override;
@@ -464,6 +479,8 @@ private:
     void     _set_replace(const bool on);
     void     _update();
     void     _show_notes();
+    // Also when it is minimized, and maximized when it was closed so
+    void     _show_window();
 
     CtMainWin* const _pCtMainWin;
     CtSearchOptions& _options;
@@ -503,6 +520,8 @@ private:
     bool             _hasSearched{false}; // the list is of a search of this window
     bool             _isOutdated{false};
     bool             _isLoading{false};
+    bool             _wasMaximized{false}; // when it was closed
+    bool             _isToBePlaced{false}; // opened maximized: GNOME has no other place for it than a corner
     std::optional<CtFinder> _finder;      // of the list
 };
 
@@ -645,6 +664,7 @@ SearchDialog::SearchDialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFi
     pButtons->addWidget(_pReplaceButton);
     pLayout->addLayout(pButtons);
     resize(720, 620);
+    let_maximize(*this);
 
     _make_shortcuts();
 
@@ -907,11 +927,32 @@ void SearchDialog::start(const bool replace)
             pShortcut->setKey(CtMenu::shortcut_to_qt(pAction->get_shortcut(_pCtMainWin->get_ct_config())));
         }
     }
-    show();
+    _show_window();
     raise();
     activateWindow();
     _pFind->setFocus();
     _pFind->lineEdit()->selectAll();
+}
+
+void SearchDialog::_show_window()
+{
+    Qt::WindowStates states = windowState() & ~Qt::WindowMinimized;
+    _isToBePlaced = _wasMaximized;
+    if (_wasMaximized) states |= Qt::WindowMaximized;
+    _wasMaximized = false;
+    setWindowState(states);
+    show();
+}
+
+void SearchDialog::done(const int result)
+{
+    _wasMaximized = isMaximized();
+    const QRect normal = normalGeometry();
+    QDialog::done(result);
+    if (not _wasMaximized) return;
+    // else the size of the whole screen would be its normal size the next time
+    setWindowState(Qt::WindowNoState);
+    setGeometry(normal);
 }
 
 void SearchDialog::show_matches()
@@ -936,8 +977,8 @@ void SearchDialog::show_matches()
     _pModel->reset(_replaced.empty()/*ticked*/);
     _set_replace(_pReplaceMode->isChecked());
     _show_notes();
-    if (not isVisible()) {
-        show();
+    if (not isVisible() or isMinimized()) {
+        _show_window();
         activateWindow();
     }
     raise();
@@ -1071,6 +1112,10 @@ bool SearchDialog::event(QEvent* pEvent)
     }
     // The style gives a window the least width for its title, and then the layout does not make it wider for the filters
     if (QEvent::LayoutRequest == pEvent->type()) setMinimumWidth(std::max(minimumWidth(), layout()->totalMinimumSize().width()));
+    if (QEvent::WindowStateChange == pEvent->type() and _isToBePlaced and Qt::WindowNoState == windowState() and isVisible()) {
+        _isToBePlaced = false;
+        QTimer::singleShot(0, this, [this]() { move(_pCtMainWin->frameGeometry().center() - QRect{QPoint{0, 0}, frameSize()}.center()); });
+    }
     return QDialog::event(pEvent);
 }
 
