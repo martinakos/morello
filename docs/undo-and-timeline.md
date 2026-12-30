@@ -37,13 +37,23 @@ To stop recording, open the preferences (`Alt+Shift+P`), go to the **Timeline** 
 
 ![The timeline panel on the right side of the window](images/timeline-panel.png)
 
-The newest entry is at the top. Edits made one after another on the same node are grouped, and you can click a group to open it. Undo and redo steps are listed too.
+Each entry has the name of a node, with the newest entry at the top. Edits made one after another on the same node are the actions of one entry, and **Operation** shows how many there are. A node that you only opened is listed as **Visited**. Undo and redo steps are listed too.
 
-When you do the same thing five times or more in a row, it is listed as one entry. For example, 20 new lines are listed as `Newline × 20`. Each word you type has its own entry.
+When you do the same thing five times or more in a row, it is listed as one action. For example, 20 new lines are listed as `Newline × 20`. Each word you type is an action of its own.
+
+### Go back to a node
+
+Click an entry to open its node. This is a quick way to move between the nodes you visited or changed. It does not replay anything.
+
+The click also unfolds the entry, so you see its actions below it. Here, a click on **Kitchen refit** opened the node and unfolded its 7 actions:
+
+![The entry Kitchen refit unfolded, with its seven actions listed below it](images/timeline-unfolded.png)
+
+Only one entry is unfolded at a time. Click it again to fold it. When you edit a node, its entry at the top unfolds by itself, so your latest actions are usually in view.
 
 ### Replay a change
 
-Click an entry in the list or in a group. An entry with several steps is replayed as one change. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
+Click one of the actions of an unfolded entry. An action with several steps, such as `Newline × 20`, is replayed as one change. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
 
 ![A replay of the last box being added to a drawing](images/timeline-replay.gif)
 
