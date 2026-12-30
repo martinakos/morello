@@ -1039,7 +1039,8 @@ void SearchDialog::_show_notes()
         _pNotes->addWidget(note("ct_shield", _("At least one password protected area was skipped because it is locked.\nUnlock it and search again to include its content.")));
     }
     if (_state.skippedExcluded) {
-        _pNotes->addWidget(note("ct_ghost", _("At least one node was skipped because of exclusions set in the node properties.\nIn order to clear all the exclusions, use the menu:\nSearch -> Clear All Exclusions From Search")));
+        _pNotes->addWidget(note("ct_ghost", CtString{_("At least one node was skipped because of exclusions set in the node properties.")} + "\n" +
+                                            _("Filters") + " > " + _("Override Exclusions")));
     }
 }
 

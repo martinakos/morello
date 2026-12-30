@@ -39,8 +39,8 @@ msgid "CSV File"
 msgstr "CSV файл"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Максималният размер за вложени файлове е %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Максималният размер за прикачени файлове е %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Желаете ли да продължите?"
@@ -225,11 +225,11 @@ msgstr "Редактиране на котва"
 msgid "No anchor named '%s' found"
 msgstr "Не е намерена котва с име '%s '"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Не може да се редактира вложен файл в режим само за четене."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Не може да се редактира прикачен файл в режим само за четене."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Вграденият файл се актуализира автоматично:"
+msgid "Attached File Automatically Updated:"
+msgstr "Прикаченият файл се актуализира автоматично:"
 
 msgid "Rename"
 msgstr "Преименуване"
@@ -294,10 +294,6 @@ msgstr "Избраният нов родителски клон е стария�
 
 msgid "The new parent can't be one of his children!"
 msgstr "Новият клон родител не може да бъде дъщерен клон!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "Променени са свойствата на %s клони"
 
 msgid "This node is already password protected."
 msgstr "Този клон вече е защитен с парола."
@@ -595,14 +591,8 @@ msgstr "Поне една област, защитена с парола, беш
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Поне един клон бе пропуснат поради изключения, зададени в свойствата на "
-"клона.\n"
-"За изчистване всички изключения, използвайте менюто:\n"
-"Търсене -> Изчистване на всички изключения от търсенето"
+"properties."
+msgstr "Поне един клон бе пропуснат поради изключения, зададени в свойствата на клона."
 
 msgid "Node Name"
 msgstr "Име на клон"
@@ -964,8 +954,8 @@ msgstr "Брой изображения"
 msgid "Number of LatexBoxes"
 msgstr "Брой Latex блокове"
 
-msgid "Number of Embedded Files"
-msgstr "Брой вложени файлове"
+msgid "Number of Attached Files"
+msgstr "Брой прикачени файлове"
 
 msgid "Number of Tables"
 msgstr "Брой таблици"
@@ -1208,9 +1198,6 @@ msgstr "_Добавяне в речника"
 msgid "_Ignore"
 msgstr "_Пренебрегване"
 
-msgid "Show Menubar:"
-msgstr "Покажи меню бар:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1260,40 +1247,22 @@ msgstr "Документът е презареден след обновяван
 msgid "Move to '%s'"
 msgstr "Преместване в '%s'"
 
-msgid "_File"
-msgstr "Файл"
-
-msgid "_Edit"
-msgstr "Редактиране"
-
-msgid "_Insert"
-msgstr "Вмъкване"
-
 msgid "F_ormat"
 msgstr "Форматиране"
-
-msgid "_Tree"
-msgstr "Дърво"
 
 msgid "Too_ls"
 msgstr "Инструменти"
 
-msgid "_Search"
-msgstr "Търсене"
-
-msgid "_View"
-msgstr "Изглед"
-
 msgid "_Help"
 msgstr "Помощ"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Преместване на клон"
 
 msgid "Password _Protection"
 msgstr "_Защита с парола"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Сортиране на възлите"
 
 msgid "_Import"
@@ -2136,20 +2105,14 @@ msgstr "Покажи диалога с всички съвпадения..."
 msgid "Show Search All Matches Dialog"
 msgstr "Покажи диалога всички съвпадения"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Изчисти всички изключения от търсенето"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Изчисти всички свойства на изключенията от търсенето"
-
 msgid "View"
 msgstr "Изглед"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Покажи / Скрий дървото"
+msgid "Show/Hide _Node Tree"
+msgstr "Покажи / Скрий _дървото с възли"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Покажи / Скрий дървото"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Покажи / Скрий дървото с възли"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Показване/скриване на хронологията"
@@ -2157,23 +2120,11 @@ msgstr "_Показване/скриване на хронологията"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Показване или скриване на панела с хронологията"
 
-msgid "Show/Hide _Menubar"
-msgstr "Покажи / Скрий меню бар"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Покажи / Скрий меню бар"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Покажи / Скрий статус бара"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Покажи / Скрий статус бара"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Покажи / Скрий  родителските възели на децата"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Покажи / Скрий  редовете между родителските и детските възли"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Превключване на фокуса дърво / текст"
@@ -2349,32 +2300,32 @@ msgstr "Копирай връзка към котвата"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Копирай връзка към основната котва в клипборда"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "Изрежи файла"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr "Изрязване на избрания файл"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "Копиране на файл"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr "Копиране на избрания файл"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "Изтриване на файл"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr "Изтриване на избрания файл"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr "Отвори файл"
 
 msgid "_Rename"
 msgstr "Преименуване"
 
-msgid "Rename Embedded File"
-msgstr "Преименуване на вложения  файл"
+msgid "Rename Attached File"
+msgstr "Преименуване на прикачения файл"
 
 msgid "_Edit LatexBox..."
 msgstr "Редактиране на Latex блок..."
@@ -2457,26 +2408,20 @@ msgstr "Копиране на избраната връзка"
 msgid "Dismiss the Selected Link"
 msgstr "Отхвърляне на маркираната връзка"
 
-msgid "Tree Explorer"
-msgstr "Изследовател на дърво"
-
 msgid "Theme"
 msgstr "Тема"
 
-msgid "Interface"
-msgstr "Интерфейс"
-
 msgid "Toolbar"
 msgstr "Панел с инструменти"
-
-msgid "Menu Bar"
-msgstr "Лента с менюта"
 
 msgid "Context Menus"
 msgstr "Контекстни менюта"
 
 msgid "Keyboard Shortcuts"
 msgstr "Клавишни комбинации"
+
+msgid "General"
+msgstr "Общи"
 
 msgid "Miscellaneous"
 msgstr "Разни"
@@ -2505,8 +2450,8 @@ msgstr "Нулиране по подразбиране"
 msgid "Timestamp Format"
 msgstr "Формат на датата"
 
-msgid "Embedded File Size Limit"
-msgstr "Ограничение за размера на вградените файлове"
+msgid "Attached File Size Limit"
+msgstr "Ограничение за размера на прикачените файлове"
 
 msgid "MB"
 msgstr "МБ"
@@ -2520,8 +2465,8 @@ msgstr "Пренасяне на редовете в новите клони"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "При тройно щракване с мишката избор на цяло изречение"
 
-msgid "Text Editor"
-msgstr "Текстов редактор"
+msgid "Symbols and Replacements"
+msgstr "Символи и замени"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Активиране на автоматичната замяна на умни кавички"
@@ -2535,8 +2480,8 @@ msgstr "Автоматична корекция /замяна на поддър�
 msgid "Only at the Start of the Line"
 msgstr "Само в началото на реда"
 
-msgid "Default Text Nodes Icons"
-msgstr "Икони за текстови клони"
+msgid "Default Node Icons"
+msgstr "Икони на възлите по подразбиране"
 
 msgid "Use Different Cherries per Level"
 msgstr "Използвайте различни череши за всяко ниво"
@@ -2579,6 +2524,9 @@ msgstr "Брой архиви"
 
 msgid "Custom Backup Directory"
 msgstr "Друг цвят на фона"
+
+msgid "Password Protection"
+msgstr "Защита с парола"
 
 msgid "Reload Document From Last Session"
 msgstr "Презаредете документа от последната сесия"
@@ -2732,6 +2680,9 @@ msgstr "Цвят на открояване"
 msgid "Display"
 msgstr "Показване"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Показване на линии между възлите и подвъзлите"
+
 msgid "Show Node Icons"
 msgstr "Показване на иконите на клоните"
 
@@ -2752,14 +2703,11 @@ msgstr "Наистина ли искате да изчистите хронол�
 msgid "Actions"
 msgstr "Действия"
 
-msgid "Scalable Tags"
-msgstr "Мащабируеми етикети"
+msgid "Headings and Small Text"
+msgstr "Заглавия и малък текст"
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr "Цвят на текста"
-
-msgid "Text Color Background"
-msgstr "Цвят на фона"
 
 msgid "Small"
 msgstr "Малък"
@@ -2823,6 +2771,9 @@ msgstr "Стил на текста"
 msgid "New Submenu..."
 msgstr "Ново подменю..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Меню за бутона „%s“"
+
 msgid "Move to Parent..."
 msgstr "Преместване в горното меню..."
 
@@ -2844,15 +2795,6 @@ msgstr "Раздел:"
 msgid "Remove Selected"
 msgstr "Изтриване на селекцията"
 
-msgid "Move Menu Up"
-msgstr "Преместване на менюто нагоре"
-
-msgid "Move Menu Down"
-msgstr "Преместване на менюто надолу"
-
-msgid "Menu:"
-msgstr "Меню:"
-
 msgid "Link"
 msgstr "Връзка"
 
@@ -2871,8 +2813,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Котва"
 
-msgid "Embedded File"
-msgstr "Вграден файл"
+msgid "Attached File"
+msgstr "Прикачен файл"
 
 msgid "Context Menu:"
 msgstr "Контекстно меню:"
@@ -3023,6 +2965,9 @@ msgstr "Заглавие 3"
 msgid "Heading 4"
 msgstr "Заглавие 4"
 
+msgid "Case"
+msgstr "Регистър"
+
 msgid "Heading 5"
 msgstr "Заглавие 5"
 
@@ -3095,11 +3040,8 @@ msgstr "Защита"
 msgid "Delete"
 msgstr "Изтриване"
 
-msgid "Up"
-msgstr "Нагоре"
-
-msgid "Down"
-msgstr "Надолу"
+msgid "Move"
+msgstr "Преместване"
 
 msgid "Sort"
 msgstr "Сортиране"

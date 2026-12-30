@@ -15,7 +15,7 @@ The boxes are here to show what is found. When you search, only the text that ma
 
 ## Search
 
-1. Choose **Search > Find in Multiple Nodes** (`Ctrl+Shift+F`).
+1. Press the button at the end of the search field (`Ctrl+Shift+F`).
 2. Type the words to find, and press `Enter`.
 
 Matches in images are marked **Text in Images** in the results. Click one to go to the image, where the matching text is highlighted. To search without the images, clear **Text in Images** in **Filters**.
@@ -30,7 +30,7 @@ You can also read them again:
 
 | To read | Use |
 |:--|:--|
-| All images | **Tools > Re-OCR All Images** |
+| All images | **File > Tools > Re-OCR All Images** |
 | One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Picture** tab |
 
 ## Check the result

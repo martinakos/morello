@@ -34,6 +34,7 @@
 #include "ct_menu.h"
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QPointer>
 
 namespace {
 
@@ -49,13 +50,23 @@ CtDialogs::CtFileSelectArgs document_select_args(const fs::path& folder)
 
 } // namespace
 
+// The one that is open. The windows have the same preferences
+static QPointer<CtPrefDlg> pPreferences;
+
 void CtActions::dialog_preferences()
 {
     if (CtDialogs::get_no_gui()) return;
-    CtPrefDlg dialog{_pCtMainWin};
-    dialog.exec();
-    _pCtMainWin->config_update_data_from_curr_status();
-    (void)_pCtConfig->write_to_file();
+    if (not pPreferences) {
+        pPreferences = new CtPrefDlg{_pCtMainWin};
+        pPreferences->setAttribute(Qt::WA_DeleteOnClose);
+        QObject::connect(pPreferences, &QDialog::finished, _pCtMainWin, [this]() {
+            _pCtMainWin->config_update_data_from_curr_status();
+            (void)_pCtConfig->write_to_file();
+        });
+    }
+    pPreferences->show();
+    pPreferences->raise();
+    pPreferences->activateWindow();
 }
 
 static CtDialogs::CtFileSelectArgs preferences_select_args()
@@ -75,6 +86,7 @@ void CtActions::preferences_import()
         CtDialogs::error_dialog(str::format(_("Error Parsing the File '%s'"), filepath), *_pCtMainWin);
         return;
     }
+    if (pPreferences) pPreferences->close(); // it shows the ones of before
     _pCtConfig->import_preferences(imported);
     _pCtMainWin->apply_for_each_window([](CtMainWin* pWin) { pWin->preferences_changed(); });
 }

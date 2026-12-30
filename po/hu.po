@@ -40,7 +40,7 @@ msgid "CSV File"
 msgstr "CSV fájl"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr "A beállított maximális fájlméret %s MB."
 
 msgid "Do you want to Continue?"
@@ -225,11 +225,11 @@ msgstr "Horgony szerkesztése"
 msgid "No anchor named '%s' found"
 msgstr "Nem található horgony \"%s\" néven."
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "A beágyazott fájl nem szerkeszthető írásvédett módban."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "A csatolt fájl nem szerkeszthető írásvédett módban."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Beágyazott fájl automatikusan frissítve:"
+msgid "Attached File Automatically Updated:"
+msgstr "Csatolt fájl automatikusan frissítve:"
 
 msgid "Rename"
 msgstr "Átnevezés"
@@ -294,10 +294,6 @@ msgstr "A választott csomópont a régi szülő!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "A csomópontot nem lehet alárendelni a saját alcsomópontjának!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s csomópont tulajdonságai változtak meg."
 
 msgid "This node is already password protected."
 msgstr "Ez a csomópont már jelszóval védett."
@@ -595,14 +591,8 @@ msgstr "Legalább egy jelszóval védett terület kimaradt, mert zárolva van.\n
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Egy vagy több csomópont ki lett hagyva a beállított keresési kivételek "
-"végett.\n"
-"A keresési kivételek töléséhez használd a következő menüpontot:\n"
-"Keresés -> Keresési kivételek ürítése"
+"properties."
+msgstr "Egy vagy több csomópont ki lett hagyva a beállított keresési kivételek végett."
 
 msgid "Node Name"
 msgstr "Csomópont neve"
@@ -964,8 +954,8 @@ msgstr "Képek száma"
 msgid "Number of LatexBoxes"
 msgstr "LatexBox-ok száma"
 
-msgid "Number of Embedded Files"
-msgstr "Beágyazott fájlok száma"
+msgid "Number of Attached Files"
+msgstr "Csatolt fájlok száma"
 
 msgid "Number of Tables"
 msgstr "Táblák száma"
@@ -1205,9 +1195,6 @@ msgstr "_Hozzáadás a szótárhoz"
 msgid "_Ignore"
 msgstr "_Mellőzés"
 
-msgid "Show Menubar:"
-msgstr "_Menüsáv mutatása/elrejtése:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1258,40 +1245,22 @@ msgstr "A dokumentum újra lett töltve külső módosítás végett."
 msgid "Move to '%s'"
 msgstr "Áthelyezés ide: '%s'"
 
-msgid "_File"
-msgstr "_Fájl"
-
-msgid "_Edit"
-msgstr "_Szerkesztés"
-
-msgid "_Insert"
-msgstr "_Beszúrás"
-
 msgid "F_ormat"
 msgstr "_Formázás"
-
-msgid "_Tree"
-msgstr "_Fa"
 
 msgid "Too_ls"
 msgstr "_Eszközök"
 
-msgid "_Search"
-msgstr "_Keresés"
-
-msgid "_View"
-msgstr "_Nézet"
-
 msgid "_Help"
 msgstr "_Súgó"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Csomópont _mozgatása"
 
 msgid "Password _Protection"
 msgstr "_Jelszavas védelem"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Csomópontok _rendezése"
 
 msgid "_Import"
@@ -2135,20 +2104,14 @@ msgstr "Találatlista _megjelenítése..."
 msgid "Show Search All Matches Dialog"
 msgstr "Iterált párbeszédpanel megjelenítése"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Keresési kivételek ürítése"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "A keresésből kihagyott csomópontok tartalma újra kereshetővé válnak"
-
 msgid "View"
 msgstr "Nézet"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "_Fa nézet mutatása/elrejtése"
+msgid "Show/Hide _Node Tree"
+msgstr "_Csomópontfa mutatása/elrejtése"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Fa nézet mutatása/elrejtése"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Csomópontfa mutatása/elrejtése"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "I_dővonal megjelenítése/elrejtése"
@@ -2156,23 +2119,11 @@ msgstr "I_dővonal megjelenítése/elrejtése"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Az idővonal paneljének megjelenítése vagy elrejtése"
 
-msgid "Show/Hide _Menubar"
-msgstr "_Menüsáv mutatása/elrejtése"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Menüsáv mutatása/elrejtése"
-
 msgid "Show/Hide _Statusbar"
 msgstr "_Állapotsáv mutatása/elrejtése"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Állapotsáv mutatása/elrejtése"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "_Összekötő vonalak mutatása/elrejtése"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Csomópontokat összekötő vonalak mutatása/elrejtése"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "F_ókusz váltása Fa/Szövegszerkesztő"
@@ -2348,32 +2299,32 @@ msgstr "Horgony hivatkozásának másolása"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "A kijelölt horgony hivatkozásának másolása vágólapra"
 
-msgid "C_ut Embedded File"
-msgstr "Beágyazott fájl _kivágása"
+msgid "C_ut Attached File"
+msgstr "Csatolt fájl _kivágása"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr "Kijelölt fájl kivágása"
 
-msgid "_Copy Embedded File"
-msgstr "Beágyazott fájl _másolása"
+msgid "_Copy Attached File"
+msgstr "Csatolt fájl _másolása"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr "Kijelölt fájl másolása"
 
-msgid "_Delete Embedded File"
-msgstr "Beágyazott fájl _törlése"
+msgid "_Delete Attached File"
+msgstr "Csatolt fájl _törlése"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr "Kijelölt fájl törlése"
 
-msgid "Open Embedded File"
-msgstr "Beágyazott fájl megnyitása"
+msgid "Open Attached File"
+msgstr "Csatolt fájl megnyitása"
 
 msgid "_Rename"
 msgstr "_Átnevezés"
 
-msgid "Rename Embedded File"
-msgstr "Beágyazott fájl átnevezése"
+msgid "Rename Attached File"
+msgstr "Csatolt fájl átnevezése"
 
 msgid "_Edit LatexBox..."
 msgstr "LatexBox szerkesztése..."
@@ -2456,26 +2407,20 @@ msgstr "Kijelölt hivatkozás másolása"
 msgid "Dismiss the Selected Link"
 msgstr "Hivatkozás eltávolítása a kijelölt szövegről"
 
-msgid "Tree Explorer"
-msgstr "Fa nézet"
-
 msgid "Theme"
 msgstr "Megjelenés"
 
-msgid "Interface"
-msgstr "Felület"
-
 msgid "Toolbar"
 msgstr "Eszköztár"
-
-msgid "Menu Bar"
-msgstr "Menüsor"
 
 msgid "Context Menus"
 msgstr "Helyi menük"
 
 msgid "Keyboard Shortcuts"
 msgstr "Billentyűparancsok"
+
+msgid "General"
+msgstr "Általános"
 
 msgid "Miscellaneous"
 msgstr "Egyéb"
@@ -2504,8 +2449,8 @@ msgstr "Alapértelmezés visszaállítása"
 msgid "Timestamp Format"
 msgstr "Időbélyeg formátuma"
 
-msgid "Embedded File Size Limit"
-msgstr "Beágyazott fájlok mérethatára"
+msgid "Attached File Size Limit"
+msgstr "Csatolt fájlok mérethatára"
 
 msgid "MB"
 msgstr "MB"
@@ -2519,8 +2464,8 @@ msgstr "Sorok tördelése az új csomópontokban"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Tripla kattintásnál az egész bekezdés kijelölése"
 
-msgid "Text Editor"
-msgstr "Szövegszerkesztő"
+msgid "Symbols and Replacements"
+msgstr "Szimbólumok és cserék"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Idézőjelek automatikus cseréje"
@@ -2534,8 +2479,8 @@ msgstr "Támogatott szimbólumpárok"
 msgid "Only at the Start of the Line"
 msgstr "Sor eleji szimbólumok"
 
-msgid "Default Text Nodes Icons"
-msgstr "Csomópontok alapértelmezett ikonja"
+msgid "Default Node Icons"
+msgstr "Csomópontok alapértelmezett ikonjai"
 
 msgid "Use Different Cherries per Level"
 msgstr "Eltérő színű cseresznyék szintenként"
@@ -2578,6 +2523,9 @@ msgstr "Megtartandó másolatok száma"
 
 msgid "Custom Backup Directory"
 msgstr "Másolatok mentése ide"
+
+msgid "Password Protection"
+msgstr "Jelszavas védelem"
 
 msgid "Reload Document From Last Session"
 msgstr "Dokumentum betöltése a legutóbbi munkamenetből"
@@ -2731,6 +2679,9 @@ msgstr "Kiemelés színe"
 msgid "Display"
 msgstr "Megjelenítés"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Vonalak megjelenítése a csomópontok és alcsomópontok között"
+
 msgid "Show Node Icons"
 msgstr "Csomópontok ikonjainak megjelenítése"
 
@@ -2751,14 +2702,11 @@ msgstr "Biztosan törli az idővonalat?"
 msgid "Actions"
 msgstr "Műveletek"
 
-msgid "Scalable Tags"
-msgstr "Méretezhető bekezdések"
+msgid "Headings and Small Text"
+msgstr "Címsorok és kis szöveg"
 
-msgid "Text Color Foreground"
-msgstr "Betűszín"
-
-msgid "Text Color Background"
-msgstr "Háttérszín"
+msgid "Text Color"
+msgstr "Szövegszín"
 
 msgid "Small"
 msgstr "Apró"
@@ -2822,6 +2770,9 @@ msgstr "Szövegstílus"
 msgid "New Submenu..."
 msgstr "Új almenü..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Menü a(z) „%s” gombhoz"
+
 msgid "Move to Parent..."
 msgstr "Áthelyezés a szülőmenübe..."
 
@@ -2843,15 +2794,6 @@ msgstr "Lap:"
 msgid "Remove Selected"
 msgstr "Kijelölt törlése"
 
-msgid "Move Menu Up"
-msgstr "Menü mozgatása fel"
-
-msgid "Move Menu Down"
-msgstr "Menü mozgatása le"
-
-msgid "Menu:"
-msgstr "Menü:"
-
 msgid "Link"
 msgstr "Hivatkozás"
 
@@ -2870,8 +2812,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Horgony"
 
-msgid "Embedded File"
-msgstr "Beágyazott fájl"
+msgid "Attached File"
+msgstr "Csatolt fájl"
 
 msgid "Context Menu:"
 msgstr "Helyi menü:"
@@ -3021,6 +2963,9 @@ msgstr "Címsor 3"
 msgid "Heading 4"
 msgstr "Címsor 4"
 
+msgid "Case"
+msgstr "Kis/nagybetű"
+
 msgid "Heading 5"
 msgstr "Címsor 5"
 
@@ -3093,11 +3038,8 @@ msgstr "Védelem"
 msgid "Delete"
 msgstr "Törlés"
 
-msgid "Up"
-msgstr "Fel"
-
-msgid "Down"
-msgstr "Le"
+msgid "Move"
+msgstr "Mozgatás"
 
 msgid "Sort"
 msgstr "Rendezés"

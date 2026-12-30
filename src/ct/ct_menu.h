@@ -36,7 +36,6 @@ class CtConfig;
 class CtMainWin;
 class QAction;
 class QMenu;
-class QMenuBar;
 class QWidget;
 
 // A command of the program. The menus, the tool strip and the shortcut share its QAction
@@ -71,9 +70,9 @@ public:
     // Reads the shortcuts of the configuration again
     void                           update_shortcuts();
 
-    void                   build_menubar(QMenuBar* pMenuBar);
-    // The menus of the menu bar in one: the entries of the File menu, and then the other menus
+    // The entries of the File button
     void                   fill_file_menu(QMenu* pMenu);
+    // The Help menu of the File button, or the default one when the user has removed it
     void                   fill_help_menu(QMenu* pMenu);
     // Fills the menus of the recent documents when they are opened
     void                   set_recent_docs_filler(const FillMenu& f_fill) { _fRecentDocsMenu = f_fill; }
@@ -82,8 +81,15 @@ public:
     // The entries of the first type, and then the ones of the second
     void                   show_popup_menu(const std::vector<POPUP_MENU_TYPE>& popupMenuTypes, const QPoint& globalPos);
 
-    // The list of the configuration for a menu of the menu bar, null for another id
-    static std::string* get_menubar_ui_list(CtConfig* pCtConfig, const std::string& menuId);
+    // Calls the function for each item of a list such as a,separator,{SubMenu,b,c,},d
+    // The items of a submenu are given together, without the braces
+    static void for_each_ui_item(const std::string& uiList, const std::function<void(const std::string& item, const std::string* pSubItems)>& func);
+    // An empty menu with the name of one of the program, or with one that the user has given
+    QMenu*      new_submenu(QWidget* pParent, const std::string& id);
+    // An item that moves the selected node into another one, whose name follows
+    static constexpr const char* MOVE_TO_PARENT{"move_to_parent:"};
+    static CtString move_to_parent_text(const std::string& item);
+    void        move_to_parent(const std::string& item);
 
     static CtString     escape_mnemonic(const CtString& text);          // to show the text as it is
     static CtString     mnemonic_to_qt(const std::string& name);        // _File -> &File
@@ -96,8 +102,6 @@ private:
     void   _init_actions(CtActions* pActions);
     void   _add(CtMenuAction action);
     void   _fill_menu(QMenu* pMenu, const std::string& uiList);
-    void   _for_each_top_menu(const std::function<void(const std::string& menuId, const CtMenuAction& title, const std::string& uiList)>& func);
-    QMenu* _new_submenu(QWidget* pParent, const CtMenuAction& action);
 
     CtMainWin* const        _pCtMainWin;
     CtConfig* const         _pCtConfig;

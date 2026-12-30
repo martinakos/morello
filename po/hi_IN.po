@@ -39,8 +39,8 @@ msgid "CSV File"
 msgstr "CSV फ़ाइल"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "एंबेडेड फाइलों के लिए अधिकतम आकार %s MB है।"
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "संलग्न फाइलों के लिए अधिकतम आकार %s MB है।"
 
 msgid "Do you want to Continue?"
 msgstr "क्या आप जारी रखना चाहते हैं?"
@@ -223,11 +223,11 @@ msgstr "एंकर संपादित करें"
 msgid "No anchor named '%s' found"
 msgstr "'%s' नाम का कोई एंकर नहीं मिला"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "एंबेडेड फ़ाइल को रीड ओनली नोड में संपादित नहीं किया जा सकता।"
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "संलग्न फ़ाइल को रीड ओनली नोड में संपादित नहीं किया जा सकता।"
 
-msgid "Embedded File Automatically Updated:"
-msgstr "एम्बेडेड फ़ाइल स्वचालित रूप से अपडेट की गई:"
+msgid "Attached File Automatically Updated:"
+msgstr "संलग्न फ़ाइल स्वचालित रूप से अपडेट की गई:"
 
 msgid "Rename"
 msgstr "नाम बदलें"
@@ -292,10 +292,6 @@ msgstr "नया चुना हुआ पॆरॆंटअभी भी प�
 
 msgid "The new parent can't be one of his children!"
 msgstr "नया पॆरॆंट नोड उसके चाइल्ड  में से एक नहीं हो सकता!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s नोड्स गुण परिवर्तित"
 
 msgid "This node is already password protected."
 msgstr "यह नोड पहले से पासवर्ड से सुरक्षित है।"
@@ -593,13 +589,8 @@ msgstr "पासवर्ड से सुरक्षित कम से क�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"उनकी नोड गुणों में निर्धारित बहिष्करणों के कारण कम से कम एक नोड छोड़ दिया गया।\n"
-"सभी बहिष्करण हटाने के लिए, मेनू का उपयोग करें:\n"
-"खोजें -> खोज से सभी बहिष्करण साफ़ करें"
+"properties."
+msgstr "उनकी नोड गुणों में निर्धारित बहिष्करणों के कारण कम से कम एक नोड छोड़ दिया गया।"
 
 msgid "Node Name"
 msgstr "नोड का नाम"
@@ -961,8 +952,8 @@ msgstr "छवियों की संख्या"
 msgid "Number of LatexBoxes"
 msgstr "लेटेक्स बॉक्स की संख्या"
 
-msgid "Number of Embedded Files"
-msgstr "एम्बेडेड फाइलों की संख्या"
+msgid "Number of Attached Files"
+msgstr "संलग्न फाइलों की संख्या"
 
 msgid "Number of Tables"
 msgstr "तालिकाओं की संख्या"
@@ -1199,9 +1190,6 @@ msgstr "शब्दकोश में जोड़ें"
 msgid "_Ignore"
 msgstr "अनदेखा करें"
 
-msgid "Show Menubar:"
-msgstr "मेनूबार दिखाएं:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1251,40 +1239,22 @@ msgstr "दस्तावेज़ को CT* फ़ाइल में बा�
 msgid "Move to '%s'"
 msgstr "'%s' में ले जाएँ"
 
-msgid "_File"
-msgstr "फ़ाइल"
-
-msgid "_Edit"
-msgstr "संपादित करें"
-
-msgid "_Insert"
-msgstr "डालने"
-
 msgid "F_ormat"
 msgstr "प्र_ारूप"
-
-msgid "_Tree"
-msgstr "ट्री"
 
 msgid "Too_ls"
 msgstr "उप_करण"
 
-msgid "_Search"
-msgstr "ढूंढो"
-
-msgid "_View"
-msgstr "देखना"
-
 msgid "_Help"
 msgstr "मदद"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "नोड _मूव"
 
 msgid "Password _Protection"
 msgstr "पासवर्ड सुरक्षा"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "नोड्स _क्रमबद्ध"
 
 msgid "_Import"
@@ -2127,32 +2097,20 @@ msgstr "सभी मिलान _संवाद दिखाएं..."
 msgid "Show Search All Matches Dialog"
 msgstr "खोज सभी मिलान संवाद दिखाएं"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_खोज से सभी बहिष्करण साफ़ करें"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "खोज से बहिष्करण के सभी ट्री नोड्स प्रॉपर्टी साफ़ करें"
-
 msgid "View"
 msgstr "देखना"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "दिखाएँ/छुपाएँ _ट्री एक्सप्लोरर"
+msgid "Show/Hide _Node Tree"
+msgstr "दिखाएँ/छुपाएँ _नोड ट्री"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "ट्री दिखाएँ/छुपाएँ टॉगल करें"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "नोड ट्री दिखाएँ/छुपाएँ टॉगल करें"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "समयरेखा दिखाएँ/छिपाएँ"
 
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "समयरेखा का पैनल दिखाएँ या छिपाएँ"
-
-msgid "Show/Hide _Menubar"
-msgstr "दिखाएँ/छुपाएँ _मेनूबार"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "मेनूबार दिखाएँ/छुपाएँ टॉगल करें"
 
 msgid "Show/Hide _Statusbar"
 msgstr "स्टेटसबार दिखाएँ/छुपाएँ"
@@ -2161,12 +2119,6 @@ msgid "Toggle Show/Hide Statusbar"
 msgstr ""
 "टॉगल दिखाएँ/छुपाएँ\n"
 " स्टेटस बार"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "दिखाएँ/छुपाएँ _लाइन्स नोड पेरेंट टु चाइल्ड"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "नोड के बीच की रेखाएँ दिखाएँ/छिपाएँ टॉगल करें पेरेंट और चाइल्ड"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "टॉगल _फोकस ट्री/टेक्स्ट"
@@ -2342,32 +2294,32 @@ msgstr "एंकर लिंक कॉपी करें"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "अंतर्निहित एंकर को क्लिपबोर्ड पर लिंक कॉपी करें"
 
-msgid "C_ut Embedded File"
-msgstr "एंबेडेड फ़ाइल काटें"
+msgid "C_ut Attached File"
+msgstr "संलग्न फ़ाइल काटें"
 
-msgid "Cut the Selected Embedded File"
-msgstr "चयनित एंबेडेड फ़ाइल को काटें"
+msgid "Cut the Selected Attached File"
+msgstr "चयनित संलग्न फ़ाइल को काटें"
 
-msgid "_Copy Embedded File"
-msgstr "_कॉपी एंबेडेड फ़ाइल"
+msgid "_Copy Attached File"
+msgstr "_कॉपी संलग्न फ़ाइल"
 
-msgid "Copy the Selected Embedded File"
-msgstr "चयनित एंबेडेड फ़ाइल की प्रतिलिपि बनाएँ"
+msgid "Copy the Selected Attached File"
+msgstr "चयनित संलग्न फ़ाइल की प्रतिलिपि बनाएँ"
 
-msgid "_Delete Embedded File"
-msgstr "_एम्बेडेड फ़ाइल हटाएं"
+msgid "_Delete Attached File"
+msgstr "_संलग्न फ़ाइल हटाएं"
 
-msgid "Delete the Selected Embedded File"
-msgstr "चयनित एंबेडेड फ़ाइल को हटाएं"
+msgid "Delete the Selected Attached File"
+msgstr "चयनित संलग्न फ़ाइल को हटाएं"
 
-msgid "Open Embedded File"
-msgstr "एंबेडेड फ़ाइल खोलें"
+msgid "Open Attached File"
+msgstr "संलग्न फ़ाइल खोलें"
 
 msgid "_Rename"
 msgstr "_नाम बदलें"
 
-msgid "Rename Embedded File"
-msgstr "एंबेडेड फ़ाइल का नाम बदलें"
+msgid "Rename Attached File"
+msgstr "संलग्न फ़ाइल का नाम बदलें"
 
 msgid "_Edit LatexBox..."
 msgstr "_LatexBox संपादित करें..."
@@ -2450,26 +2402,20 @@ msgstr "चयनित लिंक को कॉपी करें"
 msgid "Dismiss the Selected Link"
 msgstr "चयनित लिंक को खारिज करें"
 
-msgid "Tree Explorer"
-msgstr "ट्री एक्सप्लोरर"
-
 msgid "Theme"
 msgstr "थीम"
 
-msgid "Interface"
-msgstr "इंटरफ़ेस"
-
 msgid "Toolbar"
 msgstr "टूलबार"
-
-msgid "Menu Bar"
-msgstr "मेनू पट्टी"
 
 msgid "Context Menus"
 msgstr "संदर्भ मेनू"
 
 msgid "Keyboard Shortcuts"
 msgstr "कीबोर्ड शॉर्टकट "
+
+msgid "General"
+msgstr "सामान्य"
 
 msgid "Miscellaneous"
 msgstr "विविध"
@@ -2498,8 +2444,8 @@ msgstr "वितथ पर ले जाएं"
 msgid "Timestamp Format"
 msgstr "टाइमस्टैम्प प्रारूप"
 
-msgid "Embedded File Size Limit"
-msgstr "एम्बेड की गई फ़ाइलों के आकार की सीमा"
+msgid "Attached File Size Limit"
+msgstr "संलग्न फ़ाइलों के आकार की सीमा"
 
 msgid "MB"
 msgstr "MB"
@@ -2513,8 +2459,8 @@ msgstr "नए नोड में पंक्तियाँ लपेटे�
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "ट्रिपल क्लिक पर पूरे पैराग्राफ का चयन करें"
 
-msgid "Text Editor"
-msgstr "पाठ संपादक"
+msgid "Symbols and Replacements"
+msgstr "प्रतीक और प्रतिस्थापन"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "स्मार्ट कोट्स ऑटो रिप्लेसमेंट सक्षम करें"
@@ -2528,8 +2474,8 @@ msgstr "समर्थित प्रतीक ऑटो प्रतिस्
 msgid "Only at the Start of the Line"
 msgstr "केवल लाइन की शुरुआत में"
 
-msgid "Default Text Nodes Icons"
-msgstr "डिफ़ॉल्ट टेक्स्ट नोड्स प्रतीक"
+msgid "Default Node Icons"
+msgstr "डिफ़ॉल्ट नोड आइकन"
 
 msgid "Use Different Cherries per Level"
 msgstr "प्रति स्तर विभिन्न चेरी का प्रयोग करें"
@@ -2572,6 +2518,9 @@ msgstr "रखने के लिए बैकअप की संख्या"
 
 msgid "Custom Backup Directory"
 msgstr "कस्टम बैकअप निर्देशिका"
+
+msgid "Password Protection"
+msgstr "पासवर्ड सुरक्षा"
 
 msgid "Reload Document From Last Session"
 msgstr "पिछले सत्र से दस्तावेज़ पुनः लोड करें"
@@ -2725,6 +2674,9 @@ msgstr "उभारने का रंग"
 msgid "Display"
 msgstr "प्रदर्शन"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "नोड और उप-नोड के बीच रेखाएँ दिखाएँ"
+
 msgid "Show Node Icons"
 msgstr "नोड के आइकन दिखाएँ"
 
@@ -2745,14 +2697,11 @@ msgstr "क्या आप वाकई समयरेखा साफ़ क�
 msgid "Actions"
 msgstr "क्रियाएँ"
 
-msgid "Scalable Tags"
-msgstr "स्केलेबल टैग"
+msgid "Headings and Small Text"
+msgstr "शीर्षक और छोटा टेक्स्ट"
 
-msgid "Text Color Foreground"
-msgstr "पाठ का रंग अग्रभूमि"
-
-msgid "Text Color Background"
-msgstr "टेक्स्ट बैकग्राउंड रंग "
+msgid "Text Color"
+msgstr "टेक्स्ट का रंग"
 
 msgid "Small"
 msgstr "छोटा"
@@ -2816,6 +2765,9 @@ msgstr "पाठ की शैली"
 msgid "New Submenu..."
 msgstr "नया उपमेनू..."
 
+msgid "Menu for the Button '%s'"
+msgstr "बटन '%s' के लिए मेनू"
+
 msgid "Move to Parent..."
 msgstr "ऊपर के मेनू में ले जाएँ..."
 
@@ -2837,15 +2789,6 @@ msgstr "टैब:"
 msgid "Remove Selected"
 msgstr "चुना हुआ हटाओ"
 
-msgid "Move Menu Up"
-msgstr "मेनू ऊपर ले जाएँ"
-
-msgid "Move Menu Down"
-msgstr "मेनू नीचे ले जाएँ"
-
-msgid "Menu:"
-msgstr "मेनू:"
-
 msgid "Link"
 msgstr "लिंक"
 
@@ -2864,8 +2807,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "एंकर"
 
-msgid "Embedded File"
-msgstr "एम्बेड की गई फ़ाइल"
+msgid "Attached File"
+msgstr "संलग्न फ़ाइल"
 
 msgid "Context Menu:"
 msgstr "संदर्भ मेनू:"
@@ -3007,6 +2950,9 @@ msgstr "शीर्षक 3"
 msgid "Heading 4"
 msgstr "शीर्षक 4"
 
+msgid "Case"
+msgstr "केस"
+
 msgid "Heading 5"
 msgstr "शीर्षक 5"
 
@@ -3079,11 +3025,8 @@ msgstr "सुरक्षित करें"
 msgid "Delete"
 msgstr "हटाएँ"
 
-msgid "Up"
-msgstr "ऊपर"
-
-msgid "Down"
-msgstr "नीचे"
+msgid "Move"
+msgstr "ले जाएँ"
 
 msgid "Sort"
 msgstr "क्रमबद्ध"

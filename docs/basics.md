@@ -21,11 +21,13 @@ The commands are in the tabs at the top of the window:
 
 Back and forward between visited nodes, save, undo and redo are beside the **File** button. To search in all nodes, type in the field on the right and press `Enter`. The button at the end of the field opens the search window, where you can choose what to search for and where.
 
+A button with a small arrow has a menu. The first entry is what the button does, and the other ones are similar commands: the arrow of **Copy**, for example, also has **Copy as Plain Text**.
+
 In a narrow window the names of the buttons are hidden, and some groups become one button. Click it to see the buttons of the group.
 
 Double-click a tab to hide the buttons. Click a tab to show them again.
 
-The menu bar is hidden at first. **View > Show/Hide Menubar** (`F12`) shows it. A click on the Morello icon beside **File** opens the **Help** menu.
+A click on the Morello icon beside **File** opens the **Help** menu, which is also at the end of **File**. You can [change the buttons and the menus](export-and-interface.md#change-the-toolbar-and-the-menus).
 
 ## Nodes
 
@@ -35,8 +37,8 @@ Each page is a **node** in the tree on the left. A node can have subnodes. The t
 |:--|:--|
 | Add a node at the same level | **Tree > Add Node** (`Ctrl+N`) |
 | Add a node inside the selected one | **Tree > Add Subnode** (`Ctrl+Shift+N`) |
-| Change the name, icon, colour or tags | **Tree > Node Properties** (`F2`) |
-| Move the selected node | `Shift+Alt+arrow keys`, or drag it |
+| Change the name, icon, colour or tags | **Tree > Properties** (`F2`) |
+| Move the selected node, or change its parent | **Move**, in the **Tree** tab, `Shift+Alt+arrow keys`, or drag it |
 | Sort the nodes | **Sort**, in the **Tree** tab |
 | Go back or forward between visited nodes | `Alt+Left`, `Alt+Right` |
 
@@ -46,11 +48,11 @@ Each page is a **node** in the tree on the left. A node can have subnodes. The t
 
 ## Tags
 
-Tags are words that you give to a node in its properties, such as `house` or `travel`. Type a tag and press `Enter`, or choose one that you have already used with the arrow at the end of the field. **Tree > Browse Tags** shows all the tags of the document. Choose one to see its nodes, and click a node to go to it.
+Tags are words that you give to a node in its properties, such as `house` or `travel`. Type a tag and press `Enter`, or choose one that you have already used with the arrow at the end of the field. **Tags**, in the **Tree** tab, shows all the tags of the document. Choose one to see its nodes, and click a node to go to it.
 
 ## Text formatting
 
-Select the text, then use the **Home** tab, the **Format** menu or a shortcut. The buttons of the **Home** tab show the format of the text at the cursor.
+Select the text, then use the **Home** tab or a shortcut. The buttons of the **Home** tab show the format of the text at the cursor.
 
 | Format | Shortcut |
 |:--|:--|
@@ -67,13 +69,13 @@ In a list, press `Tab` to indent an item and `Shift+Tab` to move it back.
 
 Text that you copy from a code editor or a web page keeps its colours when you paste it.
 
-To colour code that you typed, select it, choose **Format > Highlight as Code** and choose the language. The colours are ordinary formatting. If you change the code, highlight it again.
+To colour code that you typed, select it, choose **Code...** in the list of styles in the **Home** tab, and choose the language. The colours are ordinary formatting. If you change the code, highlight it again.
 
 To set code apart from the text, put it in a [table](tables.md) with one cell.
 
 ## Objects
 
-The **Insert** menu adds these objects at the cursor:
+The **Insert** tab adds these objects at the cursor:
 
 | Object | Shortcut |
 |:--|:--|
@@ -85,7 +87,7 @@ The **Insert** menu adds these objects at the cursor:
 | Anchor, a place that a link can go to | `Shift+Alt+A` |
 | Drawing canvas | `Shift+Alt+W` (see [Drawing canvases](drawing-canvases.md)) |
 
-The menu also has a horizontal line, emoji, special characters and a timestamp.
+The tab also has a horizontal line, emoji, special characters and a timestamp.
 
 ### Table of contents
 
@@ -125,7 +127,7 @@ They all open the same window. Type the text and press `Enter`. The window lists
 
 - **Aa** makes capital letters count, **ab** finds only whole words, and **.\*** reads the text as a regular expression.
 - **All Nodes**, **With Subnodes** and **This Node** choose where to search. **With Subnodes** is the current node and all the nodes below it.
-- **Filters** has the rest: what to look in, such as names or drawings, several words in any order, and the dates of the nodes. The number beside **Filters** is how many are in use.
+- **Filters** has the rest: what to look in, such as names or drawings, several words in any order, and the dates of the nodes. The number beside **Filters** is how many are in use. **Override Exclusions** also searches in the nodes that are excluded in their properties.
 
 ### Replace
 
@@ -164,4 +166,4 @@ Open the preferences with `Shift+Alt+P`, or with **File > Preferences > Preferen
 
 Before a document is saved, a copy of the file goes to its backups. They are hidden files next to the document, with names like `.notes.ctbx~`.
 
-You can change how often the document is saved, how many backups to keep and their folder in **Preferences > Miscellaneous**.
+You can change how often the document is saved, how many backups to keep and their folder in **Preferences > General**.

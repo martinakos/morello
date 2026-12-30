@@ -118,7 +118,6 @@ public:
     void node_siblings_sort_ascending() { _sort(false, true); }
     void node_siblings_sort_descending() { _sort(false, false); }
     void tree_info();
-    void tree_clear_property_exclude_from_search();
     void node_link_to_clipboard();
     void node_go_back() { _node_go(-1); }
     void node_go_forward() { _node_go(1); }
@@ -126,9 +125,7 @@ public:
 
     // ---- ct_actions_view.cc
     void toggle_show_hide_tree();
-    void toggle_show_hide_menubar();
     void toggle_show_hide_statusbar();
-    void toggle_show_hide_tree_lines();
     void toggle_show_hide_timeline_panel();
     void toggle_agent_access();
     void toggle_focus_tree_text();

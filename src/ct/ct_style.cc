@@ -33,7 +33,6 @@
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMenu>
-#include <QMenuBar>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
@@ -400,7 +399,7 @@ bool CtStyle::eventFilter(QObject* pObject, QEvent* pEvent)
                 if (not pTop->isVisible()) continue;
                 pTop->update();
                 for (QWidget* pChild : pTop->findChildren<QWidget*>()) {
-                    if (qobject_cast<QMenuBar*>(pChild) or qobject_cast<QAbstractButton*>(pChild)) pChild->update();
+                    if (qobject_cast<QAbstractButton*>(pChild)) pChild->update();
                 }
             }
         }
@@ -441,10 +440,6 @@ int CtStyle::pixelMetric(const PixelMetric metric, const QStyleOption* pOption, 
         case PM_MenuHMargin:
         case PM_MenuVMargin:                  return 0;
         case PM_MenuPanelWidth:               return 1;
-        case PM_MenuBarPanelWidth:
-        case PM_MenuBarItemSpacing:           return 0;
-        case PM_MenuBarHMargin:               return 4;
-        case PM_MenuBarVMargin:               return 0;
         case PM_TabBarTabShiftVertical:
         case PM_TabBarTabShiftHorizontal:
         case PM_TabBarBaseOverlap:            return 0;
@@ -529,8 +524,6 @@ QSize CtStyle::sizeFromContents(const ContentsType type, const QStyleOption* pOp
             return QSize{contentsSize.width() + MENU_ICON_COLUMN + shortcut + (QStyleOptionMenuItem::SubMenu == pItem->menuItemType ? 28 : 12),
                          std::max(MENU_ITEM_HEIGHT, contentsSize.height() + 6)};
         }
-        case CT_MenuBarItem:
-            return QSize{contentsSize.width() + 16, contentsSize.height() + 12};
         case CT_TabBarTab: {
             const auto pTab = qstyleoption_cast<const QStyleOptionTab*>(pOption);
             const int textWidth = pTab ? pTab->fontMetrics.horizontalAdvance(pTab->text) : contentsSize.width();
@@ -746,7 +739,6 @@ void CtStyle::drawPrimitive(const PrimitiveElement element, const QStyleOption* 
         case PE_FrameDefaultButton:
         case PE_FrameButtonBevel:
         case PE_FrameButtonTool:
-        case PE_PanelMenuBar:
         case PE_FrameStatusBarItem:
             return;
         case PE_IndicatorCheckBox:
@@ -902,20 +894,7 @@ void CtStyle::drawControl(const ControlElement element, const QStyleOption* pOpt
             _draw_menu_item(pOption, pPainter, pWidget);
             return;
         case CE_MenuEmptyArea:
-        case CE_MenuBarEmptyArea:
             return;
-        case CE_MenuBarItem: {
-            const auto pItem = qstyleoption_cast<const QStyleOptionMenuItem*>(pOption);
-            if (not pItem) break;
-            const bool isActive = pItem->state & State_Enabled and pItem->state & State_Selected;
-            if (isActive) {
-                pPainter->fillRect(rect, mix(palette.color(QPalette::Window), palette.color(QPalette::WindowText), 0.12));
-                pPainter->fillRect(QRect{rect.x(), rect.bottom() - 2, rect.width(), 3}, accent_colour(pOption));
-            }
-            const int flags = Qt::AlignCenter | Qt::TextDontClip | Qt::TextSingleLine | (proxy()->styleHint(SH_UnderlineShortcut, pOption, pWidget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic);
-            proxy()->drawItemText(pPainter, rect, flags, palette, pItem->state & State_Enabled, pItem->text, QPalette::WindowText);
-            return;
-        }
         case CE_TabBarTabShape: {
             const auto pTab = qstyleoption_cast<const QStyleOptionTab*>(pOption);
             if (not pTab) break;

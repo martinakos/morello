@@ -29,7 +29,6 @@
 #include "ct_tool_strip.h"
 #include <QAction>
 #include <QMenu>
-#include <QMenuBar>
 #include <algorithm>
 
 const std::string& CtMenuAction::get_shortcut(const CtConfig* pCtConfig) const
@@ -59,9 +58,14 @@ const std::vector<std::pair<const char*, const char*>> KEY_NAMES {
     {"ISO_Left_Tab", "Tab"}, {"KP_Add", "+"}, {"KP_Subtract", "-"}, {"KP_Enter", "Enter"},
 };
 
-// Calls the function for each item of a list such as a,separator,{SubMenu,b,c,},d
-// The items of a submenu are given together, without the braces
-void for_each_ui_item(const std::string& uiList, const std::function<void(const std::string& item, const std::string* pSubItems)>& func)
+const std::string& or_default(const std::string& uiList, const std::string& defaultList)
+{
+    return uiList.empty() ? defaultList : uiList;
+}
+
+} // namespace
+
+/*static*/ void CtMenu::for_each_ui_item(const std::string& uiList, const std::function<void(const std::string& item, const std::string* pSubItems)>& func)
 {
     size_t pos = 0;
     while (pos < uiList.size()) {
@@ -86,13 +90,6 @@ void for_each_ui_item(const std::string& uiList, const std::function<void(const 
         }
     }
 }
-
-const std::string& or_default(const std::string& uiList, const std::string& defaultList)
-{
-    return uiList.empty() ? defaultList : uiList;
-}
-
-} // namespace
 
 /*static*/ CtString CtMenu::escape_mnemonic(const CtString& text)
 {
@@ -188,7 +185,7 @@ void CtMenu::_add(CtMenuAction action)
         _pCtMainWin->get_ct_actions()->forget_left_table();
         added.run_action();
     });
-    // with this the shortcut works also when the command is in no menu, and with the menu bar hidden
+    // with this the shortcut works also when the command is in no menu
     _pCtMainWin->addAction(added.pAction);
 }
 
@@ -223,23 +220,32 @@ void CtMenu::update_shortcuts()
     }
 }
 
-QMenu* CtMenu::_new_submenu(QWidget* pParent, const CtMenuAction& action)
+QMenu* CtMenu::new_submenu(QWidget* pParent, const std::string& id)
 {
-    auto pMenu = new QMenu{mnemonic_to_qt(action.name), pParent};
-    pMenu->setObjectName(QString::fromStdString(action.id));
-    if (not action.image.empty()) pMenu->setIcon(CtIcons::icon(action.image));
+    const CtMenuAction* const pTitle = find_action(id);
+    auto pMenu = new QMenu{pTitle ? mnemonic_to_qt(pTitle->name) : escape_mnemonic(id), pParent};
+    pMenu->setObjectName(QString::fromStdString(id));
+    if (pTitle and not pTitle->image.empty()) pMenu->setIcon(CtIcons::icon(pTitle->image));
     return pMenu;
+}
+
+/*static*/ CtString CtMenu::move_to_parent_text(const std::string& item)
+{
+    return str::format(_("Move to '%s'"), item.substr(std::string{MOVE_TO_PARENT}.size()));
+}
+
+void CtMenu::move_to_parent(const std::string& item)
+{
+    _pCtMainWin->get_ct_actions()->move_to_parent(item.substr(std::string{MOVE_TO_PARENT}.size()));
 }
 
 void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
 {
-    static const std::string MOVE_TO_PARENT{"move_to_parent:"};
     for_each_ui_item(uiList, [&](const std::string& item, const std::string* pSubItems){
         if (pSubItems) {
             const CtMenuAction* pTitle = find_action(item);
             if (pTitle and pTitle->run_action) return;
-            // without a title it is a submenu that the user made in the preferences
-            QMenu* pSubMenu = pTitle ? _new_submenu(pMenu, *pTitle) : new QMenu{escape_mnemonic(item), pMenu};
+            QMenu* pSubMenu = new_submenu(pMenu, item);
             if ("RecentDocsSubMenu" == item) {
                 QObject::connect(pSubMenu, &QMenu::aboutToShow, _pCtMainWin, [this, pSubMenu](){ if (_fRecentDocsMenu) _fRecentDocsMenu(pSubMenu); });
             }
@@ -257,9 +263,8 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
             pMenu->addSeparator();
         }
         else if (str::startswith(item, MOVE_TO_PARENT)) {
-            const CtString nodeName = item.substr(MOVE_TO_PARENT.size());
-            QAction* pAction = pMenu->addAction(CtIcons::icon("ct_go-jump"), escape_mnemonic(str::format(_("Move to '%s'"), nodeName.toStdString())));
-            QObject::connect(pAction, &QAction::triggered, _pCtMainWin, [this, nodeName](){ _pCtMainWin->get_ct_actions()->move_to_parent(nodeName); });
+            QAction* pAction = pMenu->addAction(CtIcons::icon("ct_go-jump"), escape_mnemonic(move_to_parent_text(item)));
+            QObject::connect(pAction, &QAction::triggered, _pCtMainWin, [this, item](){ move_to_parent(item); });
         }
         else if (const CtMenuAction* pAction = find_action(item)) {
             if ("toggle_show_timeline_panel" == item and not _pCtConfig->timelineEnabled) return;
@@ -269,62 +274,23 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
     });
 }
 
-/*static*/ std::string* CtMenu::get_menubar_ui_list(CtConfig* pCtConfig, const std::string& menuId)
-{
-    if ("FileMenu" == menuId) return &pCtConfig->menubarFileUiList;
-    if ("EditMenu" == menuId) return &pCtConfig->menubarEditUiList;
-    if ("InsertMenu" == menuId) return &pCtConfig->menubarInsertUiList;
-    if ("FormatMenu" == menuId) return &pCtConfig->menubarFormatUiList;
-    if ("ToolsMenu" == menuId) return &pCtConfig->menubarToolsUiList;
-    if ("TreeMenu" == menuId) return &pCtConfig->menubarTreeUiList;
-    if ("SearchMenu" == menuId) return &pCtConfig->menubarSearchUiList;
-    if ("ViewMenu" == menuId) return &pCtConfig->menubarViewUiList;
-    if ("HelpMenu" == menuId) return &pCtConfig->menubarHelpUiList;
-    return nullptr;
-}
-
-void CtMenu::_for_each_top_menu(const std::function<void(const std::string& menuId, const CtMenuAction& title, const std::string& uiList)>& func)
-{
-    const CtConfig& defaults = CtConfig::defaults();
-    for_each_ui_item(or_default(_pCtConfig->menubarTopLevelOrder, defaults.menubarTopLevelOrder), [&](const std::string& menuId, const std::string*){
-        const std::string* pUiList = get_menubar_ui_list(_pCtConfig, menuId);
-        const CtMenuAction* pTitle = find_action(menuId);
-        if (pUiList and pTitle) func(menuId, *pTitle, or_default(*pUiList, *get_menubar_ui_list(const_cast<CtConfig*>(&defaults), menuId)));
-    });
-}
-
-void CtMenu::build_menubar(QMenuBar* pMenuBar)
-{
-    pMenuBar->clear();
-    qDeleteAll(pMenuBar->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
-    _for_each_top_menu([&](const std::string&, const CtMenuAction& title, const std::string& uiList){
-        QMenu* pMenu = _new_submenu(pMenuBar, title);
-        _fill_menu(pMenu, uiList);
-        pMenuBar->addMenu(pMenu);
-    });
-}
-
 void CtMenu::fill_file_menu(QMenu* pMenu)
 {
     pMenu->clear();
     qDeleteAll(pMenu->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
-    _for_each_top_menu([&](const std::string& menuId, const CtMenuAction&, const std::string& uiList){
-        if ("FileMenu" == menuId) _fill_menu(pMenu, uiList);
-    });
-    pMenu->addSeparator();
-    _for_each_top_menu([&](const std::string& menuId, const CtMenuAction& title, const std::string& uiList){
-        if ("ToolsMenu" != menuId and "HelpMenu" != menuId) return;
-        QMenu* const pSubMenu = _new_submenu(pMenu, title);
-        _fill_menu(pSubMenu, uiList);
-        pMenu->addMenu(pSubMenu);
-    });
+    _fill_menu(pMenu, or_default(_pCtConfig->toolStripFileUiList, CtConfig::defaults().toolStripFileUiList));
 }
 
 void CtMenu::fill_help_menu(QMenu* pMenu)
 {
     pMenu->clear();
     qDeleteAll(pMenu->findChildren<QMenu*>(QString{}, Qt::FindDirectChildrenOnly));
-    _fill_menu(pMenu, or_default(_pCtConfig->menubarHelpUiList, CtConfig::defaults().menubarHelpUiList));
+    for (const std::string& uiList : {_pCtConfig->toolStripFileUiList, CtConfig::defaults().toolStripFileUiList}) {
+        for_each_ui_item(uiList, [this, pMenu](const std::string& item, const std::string* pSubItems) {
+            if ("HelpMenu" == item and pSubItems) _fill_menu(pMenu, *pSubItems);
+        });
+        if (not pMenu->isEmpty()) return;
+    }
 }
 
 void CtMenu::fill_popup_menu(QMenu* pMenu, const POPUP_MENU_TYPE popupMenuType)

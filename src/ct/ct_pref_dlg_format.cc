@@ -72,7 +72,7 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         pRow->addWidget(pButton);
     };
 
-    QVBoxLayout* pScalable = _group(pPage, _("Scalable Tags"));
+    QVBoxLayout* pScalable = _group(pPage, _("Headings and Small Text"));
     auto pTabs = new QTabWidget;
     pTabs->setObjectName("scalable_tags");
     for (size_t i = 0u; i < _pConfig->scalablesTags.size(); ++i) {
@@ -104,8 +104,8 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         pScaleRow->addStretch();
         pLayout->addLayout(pScaleRow);
         auto pColourRow = new QHBoxLayout;
-        f_optional_colour(pColourRow, "ct_color_fg", _("Text Color Foreground"), tag.foreground, "#0000ff");
-        f_optional_colour(pColourRow, "ct_color_bg", _("Text Color Background"), tag.background, "#ffff00");
+        f_optional_colour(pColourRow, "ct_color_fg", _("Text Color"), tag.foreground, "#0000ff");
+        f_optional_colour(pColourRow, "ct_color_bg", _("Highlight"), tag.background, "#ffff00");
         pColourRow->addStretch();
         pLayout->addLayout(pColourRow);
         pTabs->addTab(pTab, i + 1u < _pConfig->scalablesTags.size() ? "h" + QString::number(i + 1u) : QString{_("Small")});
@@ -115,12 +115,13 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
     QVBoxLayout* pMonospace = _group(pPage, _("Monospace"));
     auto pFgRow = new QHBoxLayout;
     auto pBgRow = new QHBoxLayout;
-    f_optional_colour(pFgRow, "ct_color_fg", _("Text Color Foreground"), _pConfig->monospaceFg, CtConst::DEFAULT_MONOSPACE_FG);
-    f_optional_colour(pBgRow, "ct_color_bg", _("Text Color Background"), _pConfig->monospaceBg, "#e0e0e0");
+    f_optional_colour(pFgRow, "ct_color_fg", _("Text Color"), _pConfig->monospaceFg, CtConst::DEFAULT_MONOSPACE_FG);
+    f_optional_colour(pBgRow, "ct_color_bg", _("Highlight"), _pConfig->monospaceBg, "#e0e0e0");
     for (QHBoxLayout* pRow : {pFgRow, pBgRow}) {
         pRow->addStretch();
         pMonospace->addLayout(pRow);
     }
+    _fonts(pPage);
     pPage->addStretch();
 }
 
@@ -172,7 +173,7 @@ void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
         pCustomRow->addStretch();
         pGroup->addLayout(pCustomRow);
     };
-    f_colours("tree", _("Tree Explorer"),
+    f_colours("tree", _("Node Tree"),
               {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG},
               {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG},
               _pConfig->ttDefFg, _pConfig->ttDefBg, _pConfig->ttSelFg, _pConfig->ttSelBg);

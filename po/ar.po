@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "ملف CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "الحجم الأقصى للملفات المضمنة %s ميغا بايت."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "الحجم الأقصى للملفات المرفقة %s ميغا بايت."
 
 msgid "Do you want to Continue?"
 msgstr "هل تريد الإكمال؟"
@@ -224,11 +224,11 @@ msgstr "تعديل المرساة"
 msgid "No anchor named '%s' found"
 msgstr "لم ييتم إيجاد أي مرساة باسم '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "لا يمكن تحرير الملف المضمن في فرع للقراءة فقط."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "لا يمكن تحرير الملف المرفق في فرع للقراءة فقط."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "تم تحديث الملف المضمن تلقائيا:"
+msgid "Attached File Automatically Updated:"
+msgstr "تم تحديث الملف المرفق تلقائيا:"
 
 msgid "Rename"
 msgstr "إعادة التسمية"
@@ -293,10 +293,6 @@ msgstr "الشجرة الأم الجديدة المختارة لاتزال هي 
 
 msgid "The new parent can't be one of his children!"
 msgstr "الشجرة الأم الجديدة لا يمكن أن تكون أحد الأغصان!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s خصائص الفرع تم تغييرها"
 
 msgid "This node is already password protected."
 msgstr "هذا الفرع محمي بكلمة مرور بالفعل."
@@ -594,13 +590,8 @@ msgstr "تُخطيت منطقة واحدة على الأقل محمية بكلم
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"تم تخطي فرع واحد على الأقل بسبب الاستثناءات المحددة في خصائص الفرع.\n"
-"لمسح جميع الاستثناءات، استخدم القائمة:\n"
-"بحث -> مسح جميع الاستثناءات من البحث"
+"properties."
+msgstr "تم تخطي فرع واحد على الأقل بسبب الاستثناءات المحددة في خصائص الفرع."
 
 msgid "Node Name"
 msgstr "إسم الفرع"
@@ -962,8 +953,8 @@ msgstr "عدد الصور"
 msgid "Number of LatexBoxes"
 msgstr "عدد خانات النصوص البرمجية"
 
-msgid "Number of Embedded Files"
-msgstr "عدد الملفات المضمنة"
+msgid "Number of Attached Files"
+msgstr "عدد الملفات المرفقة"
 
 msgid "Number of Tables"
 msgstr "عدد الجداول"
@@ -1200,9 +1191,6 @@ msgstr "إضافة إلى القاموس"
 msgid "_Ignore"
 msgstr "تجاهل"
 
-msgid "Show Menubar:"
-msgstr "إظهار/إخفاء _شريط الأدوات:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1252,40 +1240,22 @@ msgstr "تم إعادة تحميل المستند بعد التحديث الخا
 msgid "Move to '%s'"
 msgstr "نقل إلى '%s'"
 
-msgid "_File"
-msgstr "_ملف"
-
-msgid "_Edit"
-msgstr "_تعديل"
-
-msgid "_Insert"
-msgstr "_إدراج"
-
 msgid "F_ormat"
 msgstr "ص_يغة"
-
-msgid "_Tree"
-msgstr "_الشجرة الأم"
 
 msgid "Too_ls"
 msgstr "الأ_دوات"
 
-msgid "_Search"
-msgstr "_بحث"
-
-msgid "_View"
-msgstr "_رؤية"
-
 msgid "_Help"
 msgstr "_مساعدة"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "_نقل الفرع"
 
 msgid "Password _Protection"
 msgstr "الحماية بكلمة مرور"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "سرد ال_فروع"
 
 msgid "_Import"
@@ -2128,20 +2098,14 @@ msgstr "عرض كل _الحوار المتطابق..."
 msgid "Show Search All Matches Dialog"
 msgstr "إظهار مربع حوار البحث عن جميع المطابقات"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_مسح كافة المستبعد من البحث"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "مسح كافة خصائص الفروع  الشجرية المستبعدة من البحث"
-
 msgid "View"
 msgstr "عرض"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "إظهار/إخفاء مستكشف الأشجار"
+msgid "Show/Hide _Node Tree"
+msgstr "إظهار/إخفاء شجرة العقد"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "تبديل إظهار/إخفاء الشجرة"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "تبديل إظهار/إخفاء شجرة العقد"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "إظهار/إخفاء الجدول الزمني"
@@ -2149,23 +2113,11 @@ msgstr "إظهار/إخفاء الجدول الزمني"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "إظهار لوحة الجدول الزمني أو إخفاؤها"
 
-msgid "Show/Hide _Menubar"
-msgstr "إظهار/إخفاء _شريط الأدوات"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "إظهار/إخفاء _شريط الأدوات"
-
 msgid "Show/Hide _Statusbar"
 msgstr "إظهار/إخفاء شريط الحالة"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "تفعيل إظهار/إخفاء شريط الأدوات"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "إظهار/إخفاء أسطر الفرع في الغصن"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "تفعيل إظهار/إخفاء رأس اسم الفرع"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "تبديل _التركيز على شجرة/نص"
@@ -2341,32 +2293,32 @@ msgstr "نسخ رابط المرسات"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "انسخ الرابط إلى المرساة الأساسية إلى (الحافظة)"
 
-msgid "C_ut Embedded File"
-msgstr "ق_ص الملف المضمن"
+msgid "C_ut Attached File"
+msgstr "ق_ص الملف المرفق"
 
-msgid "Cut the Selected Embedded File"
-msgstr "قص الملف المضمن المحدد"
+msgid "Cut the Selected Attached File"
+msgstr "قص الملف المرفق المحدد"
 
-msgid "_Copy Embedded File"
-msgstr "_نسخ الملف المضمن"
+msgid "_Copy Attached File"
+msgstr "_نسخ الملف المرفق"
 
-msgid "Copy the Selected Embedded File"
-msgstr "نسخ الملف المضمن المحدد"
+msgid "Copy the Selected Attached File"
+msgstr "نسخ الملف المرفق المحدد"
 
-msgid "_Delete Embedded File"
-msgstr "_حذف الملف المضمن"
+msgid "_Delete Attached File"
+msgstr "_حذف الملف المرفق"
 
-msgid "Delete the Selected Embedded File"
-msgstr "حذف الملف المضمن المحدد"
+msgid "Delete the Selected Attached File"
+msgstr "حذف الملف المرفق المحدد"
 
-msgid "Open Embedded File"
-msgstr "عرض الملف المضمن"
+msgid "Open Attached File"
+msgstr "عرض الملف المرفق"
 
 msgid "_Rename"
 msgstr "_إعادة التسمية"
 
-msgid "Rename Embedded File"
-msgstr "إعادة تسمية الملف المضمن"
+msgid "Rename Attached File"
+msgstr "إعادة تسمية الملف المرفق"
 
 msgid "_Edit LatexBox..."
 msgstr "تعديل خانة النص البرمجي..."
@@ -2449,26 +2401,20 @@ msgstr "انسخ الرابط المحدد"
 msgid "Dismiss the Selected Link"
 msgstr "تجاهل الارتباط المحدد"
 
-msgid "Tree Explorer"
-msgstr "تصفح الشجرة"
-
 msgid "Theme"
 msgstr "المظهر"
 
-msgid "Interface"
-msgstr "واجهة"
-
 msgid "Toolbar"
 msgstr "شريط الأدوات"
-
-msgid "Menu Bar"
-msgstr "شريط القوائم"
 
 msgid "Context Menus"
 msgstr "قوائم السياق"
 
 msgid "Keyboard Shortcuts"
 msgstr "إختصارات لوحة المفاتيح"
+
+msgid "General"
+msgstr "عام"
 
 msgid "Miscellaneous"
 msgstr "متنوع"
@@ -2497,8 +2443,8 @@ msgstr "إعادة تعيين إلى الوضع الافتراضي"
 msgid "Timestamp Format"
 msgstr "تنسيق الطابع الزمني"
 
-msgid "Embedded File Size Limit"
-msgstr "الحد الأقصى لحجم الملفات المضمّنة"
+msgid "Attached File Size Limit"
+msgstr "الحد الأقصى لحجم الملفات المرفقة"
 
 msgid "MB"
 msgstr "MB"
@@ -2512,8 +2458,8 @@ msgstr "التفاف الأسطر في الفروع الجديدة"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "عند النقر 3 مرات, حدد الفقرة ب أكملها"
 
-msgid "Text Editor"
-msgstr "محرر النصوص"
+msgid "Symbols and Replacements"
+msgstr "الرموز والاستبدالات"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "تفعيل التبديل التلقائي لعلامات التنصيص"
@@ -2527,8 +2473,8 @@ msgstr "الاستبدال التلقائي للرموز المدعومة"
 msgid "Only at the Start of the Line"
 msgstr "فقط عند بداية السطر"
 
-msgid "Default Text Nodes Icons"
-msgstr "أيقونات أفرع النص الإفتراضية"
+msgid "Default Node Icons"
+msgstr "أيقونات العقد الافتراضية"
 
 msgid "Use Different Cherries per Level"
 msgstr "استخدم أنواع مختلفة من الكرز لكل مستوى"
@@ -2571,6 +2517,9 @@ msgstr "عدد النسخ الإحتياطية المراج حفظها"
 
 msgid "Custom Backup Directory"
 msgstr "مجلد نسخ عشوائي"
+
+msgid "Password Protection"
+msgstr "الحماية بكلمة مرور"
 
 msgid "Reload Document From Last Session"
 msgstr "إعادة فتح المستند من أخر جلسة تعديل"
@@ -2724,6 +2673,9 @@ msgstr "لون التمييز"
 msgid "Display"
 msgstr "العرض"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "إظهار الخطوط بين العقد والعقد الفرعية"
+
 msgid "Show Node Icons"
 msgstr "إظهار أيقونات الفروع"
 
@@ -2744,14 +2696,11 @@ msgstr "هل تريد بالتأكيد مسح الجدول الزمني؟"
 msgid "Actions"
 msgstr "الإجراءات"
 
-msgid "Scalable Tags"
-msgstr "علامات قابلة للتحجيم"
+msgid "Headings and Small Text"
+msgstr "العناوين والنص الصغير"
 
-msgid "Text Color Foreground"
-msgstr "لون النص في المقدمة"
-
-msgid "Text Color Background"
-msgstr "خلفية لون النص"
+msgid "Text Color"
+msgstr "لون النص"
 
 msgid "Small"
 msgstr "صغير"
@@ -2815,6 +2764,9 @@ msgstr "نمط النص"
 msgid "New Submenu..."
 msgstr "قائمة فرعية جديدة..."
 
+msgid "Menu for the Button '%s'"
+msgstr "قائمة للزر '%s'"
+
 msgid "Move to Parent..."
 msgstr "نقل إلى القائمة الأم..."
 
@@ -2836,15 +2788,6 @@ msgstr "التبويب:"
 msgid "Remove Selected"
 msgstr "حدف المحدد"
 
-msgid "Move Menu Up"
-msgstr "نقل القائمة إلى الأعلى"
-
-msgid "Move Menu Down"
-msgstr "نقل القائمة إلى الأسفل"
-
-msgid "Menu:"
-msgstr "القائمة:"
-
 msgid "Link"
 msgstr "رابط"
 
@@ -2863,8 +2806,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "مرساة"
 
-msgid "Embedded File"
-msgstr "ملف مضمّن"
+msgid "Attached File"
+msgstr "ملف مرفق"
 
 msgid "Context Menu:"
 msgstr "قائمة السياق:"
@@ -3007,6 +2950,9 @@ msgstr "عنوان 3"
 msgid "Heading 4"
 msgstr "عنوان 4"
 
+msgid "Case"
+msgstr "حالة الأحرف"
+
 msgid "Heading 5"
 msgstr "عنوان 5"
 
@@ -3079,11 +3025,8 @@ msgstr "حماية"
 msgid "Delete"
 msgstr "حذف"
 
-msgid "Up"
-msgstr "أعلى"
-
-msgid "Down"
-msgstr "أسفل"
+msgid "Move"
+msgstr "نقل"
 
 msgid "Sort"
 msgstr "ترتيب"

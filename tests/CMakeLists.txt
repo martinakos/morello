@@ -7,12 +7,19 @@ include(GoogleTest)
 
 add_compile_options(-Wall -Wextra)
 
+# With a screen, for the tests that need one
+if(NOT WIN32 AND NOT APPLE)
+  find_program(XVFB_RUN xvfb-run)
+endif()
+
 function(morello_tests target)
-  add_executable(${target} ${ARGN})
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "FILTER" "")
+  add_executable(${target} ${arg_UNPARSED_ARGUMENTS})
   target_link_libraries(${target} PRIVATE gtest gmock)
   gtest_discover_tests(${target}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     DISCOVERY_MODE PRE_TEST
+    TEST_FILTER "${arg_FILTER}"
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endfunction()
 
@@ -52,8 +59,9 @@ morello_tests(run_tests_shared
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
 
-# With the window of the program
+# With the window of the program. The paste with the middle button needs a screen: see below
 morello_tests(run_tests_gui
+  FILTER "-CommandGuiSimulationTests.primary_paste_self_select"
   tests_gui_main.cpp
   tests_read_write.cpp
   tests_protected_area.cpp
@@ -76,6 +84,16 @@ morello_tests(run_tests_gui
   tests_command_descriptions.cpp
 )
 target_link_libraries(run_tests_gui PRIVATE morello_shared Qt6::Test)
+# Only X11 and Wayland have the clipboard of the selected text
+if(XVFB_RUN)
+  add_test(NAME primary_paste_self_select_x11
+           COMMAND ${XVFB_RUN} -a $<TARGET_FILE:run_tests_gui>
+                   --gtest_filter=CommandGuiSimulationTests.primary_paste_self_select
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(primary_paste_self_select_x11 PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=xcb"
+    FAIL_REGULAR_EXPRESSION "SKIPPED;Running 0 tests")
+endif()
 
 # In a program of its own: it measures times, and one test keeps the program on one processor core
 if(USE_NCNN)
@@ -94,8 +112,7 @@ if(Python3_FOUND)
                    ${CMAKE_CURRENT_SOURCE_DIR}/data/test_document.ctb)
   set_tests_properties(cli_node_duplicate PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
   # with a screen Qt has more options of its own
-  find_program(XVFB_RUN xvfb-run)
-  if(XVFB_RUN AND NOT WIN32 AND NOT APPLE)
+  if(XVFB_RUN)
     add_test(NAME cli_node_duplicate_x11
              COMMAND ${XVFB_RUN} -a ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_node_duplicate.py
                      $<TARGET_FILE:morello> ${CMAKE_CURRENT_SOURCE_DIR}/data/test_document.ctb)

@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV súbor"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Maximálna veľkosť vložených súborov je %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Maximálna veľkosť priložených súborov je %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Želáte si pokračovať?"
@@ -227,11 +227,11 @@ msgstr "Upraviť kotvu"
 msgid "No anchor named '%s' found"
 msgstr "Nenašla sa žiadna kotva s názvom '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Nie je možné upraviť vložený súbor v uzle určenom len na čítanie."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Nie je možné upraviť priložený súbor v uzle určenom len na čítanie."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Vložený súbor sa automaticky aktualizuje:"
+msgid "Attached File Automatically Updated:"
+msgstr "Priložený súbor sa automaticky aktualizuje:"
 
 msgid "Rename"
 msgstr "Premenovať"
@@ -296,10 +296,6 @@ msgstr "Nový vybraný nadradený uzol je opäť starý nadradený uzol!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Nový rodič nemôže byť jedným z jeho detí!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Zmenené vlastnosti uzlov"
 
 msgid "This node is already password protected."
 msgstr "Tento uzol je už chránený heslom."
@@ -597,14 +593,8 @@ msgstr "Najmenej jedna oblasť chránená heslom bola preskočená, pretože je 
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Aspoň jeden uzol bol vynechaný z dôvodu vylúčení nastavených vo "
-"vlastnostiach uzla.\n"
-"Ak chcete vymazať všetky vylúčenia, použite ponuku:\n"
-"Vyhľadávanie -> Vymazať všetky vylúčenia z vyhľadávania"
+"properties."
+msgstr "Aspoň jeden uzol bol vynechaný z dôvodu vylúčení nastavených vo vlastnostiach uzla."
 
 msgid "Node Name"
 msgstr "Meno uzla"
@@ -966,8 +956,8 @@ msgstr "Počet obrázkov"
 msgid "Number of LatexBoxes"
 msgstr "Počet LaTeX políčok"
 
-msgid "Number of Embedded Files"
-msgstr "Počet vložených súborov"
+msgid "Number of Attached Files"
+msgstr "Počet priložených súborov"
 
 msgid "Number of Tables"
 msgstr "Počet tabuliek"
@@ -1210,9 +1200,6 @@ msgstr "_Pridať do slovníka"
 msgid "_Ignore"
 msgstr "_Ignorovať"
 
-msgid "Show Menubar:"
-msgstr "Zobraziť panel s ponukami:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1262,40 +1249,22 @@ msgstr "Dokument bol opäť nahraný po externej aktualizácii súboru CT*."
 msgid "Move to '%s'"
 msgstr "Presunúť do '%s'"
 
-msgid "_File"
-msgstr "Súbor"
-
-msgid "_Edit"
-msgstr "Úpravy"
-
-msgid "_Insert"
-msgstr "Vložiť"
-
 msgid "F_ormat"
 msgstr "Formátovanie"
-
-msgid "_Tree"
-msgstr "Strom"
 
 msgid "Too_ls"
 msgstr "Nástroje"
 
-msgid "_Search"
-msgstr "Vyhľadávanie"
-
-msgid "_View"
-msgstr "Zobrazenie"
-
 msgid "_Help"
 msgstr "Pomoc"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Posun uzla"
 
 msgid "Password _Protection"
 msgstr "_Ochrana heslom"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Triedenie uzlov"
 
 msgid "_Import"
@@ -2138,20 +2107,14 @@ msgstr "Zobraziť dialógové okno \"Všetky zhody\"..."
 msgid "Show Search All Matches Dialog"
 msgstr "Zobraziť dialógové okno pre vyhľadávanie všetkých zhôd"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Vymazať všetky vylúčenia z vyhľadávania"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Vymazať všetky vlastnosti vylúčenia uzlov stromu z vyhľadávania"
-
 msgid "View"
 msgstr "Zobraziť"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Ukázať/Skryť stromového priezkumníka"
+msgid "Show/Hide _Node Tree"
+msgstr "Ukázať/Skryť _strom uzlov"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Ukázať/Skryť strom"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Ukázať/Skryť strom uzlov"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Zobraziť/skryť časovú os"
@@ -2159,23 +2122,11 @@ msgstr "_Zobraziť/skryť časovú os"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Zobraziť alebo skryť panel časovej osi"
 
-msgid "Show/Hide _Menubar"
-msgstr "Zobraziť/skryť panel ponúk"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Prepínanie medzi zobrazením/skrytím panela ponúk"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Zobraziť/skryť stavový riadok"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Prepínanie medzi zobrazením/skrytím stavového riadka"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Zobraziť/skryť čiary od nadradených uzlov k podradeným"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Prepnúť zobrazenie/skrytie čiar od nadradených uzlov k podradeným"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Prepnúť zaostrenie stromu/textu"
@@ -2351,32 +2302,32 @@ msgstr "Kopírovať odkaz na kotvu"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopírovať odkaz na označenú kotvu do schránky"
 
-msgid "C_ut Embedded File"
-msgstr "Vystrihnúť vložený súbor"
+msgid "C_ut Attached File"
+msgstr "Vystrihnúť priložený súbor"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Vystrihnúť označený vložený súbor"
+msgid "Cut the Selected Attached File"
+msgstr "Vystrihnúť označený priložený súbor"
 
-msgid "_Copy Embedded File"
-msgstr "Kopírovať vložený súbor"
+msgid "_Copy Attached File"
+msgstr "Kopírovať priložený súbor"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopírovať označený vložený súbor"
+msgid "Copy the Selected Attached File"
+msgstr "Kopírovať označený priložený súbor"
 
-msgid "_Delete Embedded File"
-msgstr "Odstrániť vložený súbor"
+msgid "_Delete Attached File"
+msgstr "Odstrániť priložený súbor"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Odstrániť vybraný vložený súbor"
+msgid "Delete the Selected Attached File"
+msgstr "Odstrániť vybraný priložený súbor"
 
-msgid "Open Embedded File"
-msgstr "Otvoriť vložený súbor"
+msgid "Open Attached File"
+msgstr "Otvoriť priložený súbor"
 
 msgid "_Rename"
 msgstr "Premenovať"
 
-msgid "Rename Embedded File"
-msgstr "Premenovať vložený súbor"
+msgid "Rename Attached File"
+msgstr "Premenovať priložený súbor"
 
 msgid "_Edit LatexBox..."
 msgstr "Upraviť pole s LaTeX-om..."
@@ -2459,26 +2410,20 @@ msgstr "Kopírovať označený odkaz"
 msgid "Dismiss the Selected Link"
 msgstr "Odmietnuť vybraný odkaz"
 
-msgid "Tree Explorer"
-msgstr "Stromový prieskumník"
-
 msgid "Theme"
 msgstr "Téma"
 
-msgid "Interface"
-msgstr "Rozhranie"
-
 msgid "Toolbar"
 msgstr "Panej nástrojov"
-
-msgid "Menu Bar"
-msgstr "Panel ponúk"
 
 msgid "Context Menus"
 msgstr "Kontextové ponuky"
 
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové skratky"
+
+msgid "General"
+msgstr "Všeobecné"
 
 msgid "Miscellaneous"
 msgstr "Rôzne"
@@ -2507,8 +2452,8 @@ msgstr "Obnoviť predvolené"
 msgid "Timestamp Format"
 msgstr "Formát časovej pečiatky"
 
-msgid "Embedded File Size Limit"
-msgstr "Obmedzenie veľkosti vložených súborov"
+msgid "Attached File Size Limit"
+msgstr "Obmedzenie veľkosti priložených súborov"
 
 msgid "MB"
 msgstr "MB"
@@ -2522,8 +2467,8 @@ msgstr "Zalamovať riadky v nových uzloch"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Pri trojitom kliknutí vybrať celý odsek"
 
-msgid "Text Editor"
-msgstr "Textový editor"
+msgid "Symbols and Replacements"
+msgstr "Symboly a nahrádzanie"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Povoliť automatickú výmenu inteligentných úvodzoviek"
@@ -2537,8 +2482,8 @@ msgstr "Podporované automatické nahrádzanie symbolov"
 msgid "Only at the Start of the Line"
 msgstr "Iba na začiatku riadku"
 
-msgid "Default Text Nodes Icons"
-msgstr "Predvolené ikonky textových uzlov"
+msgid "Default Node Icons"
+msgstr "Predvolené ikony uzlov"
 
 msgid "Use Different Cherries per Level"
 msgstr "Používanie rôznych čerešní na úrovniach"
@@ -2581,6 +2526,9 @@ msgstr "Počet záloh, ktoré sa majú zachovať"
 
 msgid "Custom Backup Directory"
 msgstr "Vlastný adresár zálohovania"
+
+msgid "Password Protection"
+msgstr "Ochrana heslom"
 
 msgid "Reload Document From Last Session"
 msgstr "Znovu načítať dokument z poslednej relácie"
@@ -2734,6 +2682,9 @@ msgstr "Farba zvýraznenia"
 msgid "Display"
 msgstr "Zobrazenie"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Zobraziť čiary medzi uzlami a poduzlami"
+
 msgid "Show Node Icons"
 msgstr "Zobraziť ikony uzlov"
 
@@ -2754,14 +2705,11 @@ msgstr "Naozaj chcete vymazať časovú os?"
 msgid "Actions"
 msgstr "Akcie"
 
-msgid "Scalable Tags"
-msgstr "Škálovateľné značky"
+msgid "Headings and Small Text"
+msgstr "Nadpisy a malý text"
 
-msgid "Text Color Foreground"
-msgstr "Farba písma"
-
-msgid "Text Color Background"
-msgstr "Farba pozadia"
+msgid "Text Color"
+msgstr "Farba textu"
 
 msgid "Small"
 msgstr "Malé"
@@ -2825,6 +2773,9 @@ msgstr "Štýl textu"
 msgid "New Submenu..."
 msgstr "Nová podponuka..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Ponuka pre tlačidlo „%s“"
+
 msgid "Move to Parent..."
 msgstr "Presunúť do nadradenej ponuky..."
 
@@ -2846,15 +2797,6 @@ msgstr "Karta:"
 msgid "Remove Selected"
 msgstr "Odstrániť vybrané"
 
-msgid "Move Menu Up"
-msgstr "Posunúť ponuku nahor"
-
-msgid "Move Menu Down"
-msgstr "Posunúť ponuku nadol"
-
-msgid "Menu:"
-msgstr "Ponuka:"
-
 msgid "Link"
 msgstr "Odkaz"
 
@@ -2873,8 +2815,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Kotva"
 
-msgid "Embedded File"
-msgstr "Vložený súbor"
+msgid "Attached File"
+msgstr "Priložený súbor"
 
 msgid "Context Menu:"
 msgstr "Kontextová ponuka:"
@@ -3022,6 +2964,9 @@ msgstr "Nadpis 3"
 msgid "Heading 4"
 msgstr "Nadpis 4"
 
+msgid "Case"
+msgstr "Veľkosť"
+
 msgid "Heading 5"
 msgstr "Nadpis 5"
 
@@ -3094,11 +3039,8 @@ msgstr "Chrániť"
 msgid "Delete"
 msgstr "Odstrániť"
 
-msgid "Up"
-msgstr "Nahor"
-
-msgid "Down"
-msgstr "Nadol"
+msgid "Move"
+msgstr "Presunúť"
 
 msgid "Sort"
 msgstr "Zoradiť"

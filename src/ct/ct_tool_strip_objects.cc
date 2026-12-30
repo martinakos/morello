@@ -45,7 +45,6 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMenu>
-#include <QMenuBar>
 #include <QPainter>
 #include <QSpinBox>
 #include <QTabBar>
@@ -66,7 +65,16 @@ const char* const TAB_PICTURE{"picture"};
 // These only read the page
 bool is_for_reading(const std::string& commandId)
 {
-    return vec::exists(std::vector<std::string>{"table_copy", "table_row_copy", "table_column_copy", "table_export", "img_copy", "img_save"}, commandId);
+    return vec::exists(std::vector<std::string>{"copy_rich", "copy_plain", "table_copy", "table_row_copy", "table_column_copy", "table_export", "img_copy", "img_save", "fmt_clone"}, commandId);
+}
+
+// In a page that is read only these cannot be used
+bool changes_the_page(const std::string& commandId)
+{
+    for (const char* prefix : {"cut_", "paste_", "case_", "fmt_", "handle_", "insert_", "table_", "img_"}) {
+        if (str::startswith(commandId, prefix)) return not is_for_reading(commandId);
+    }
+    return false;
 }
 
 // A number that is saved while it is typed. The keys of the commands go to the commands
@@ -290,7 +298,7 @@ void CtToolStrip::update_context()
     const CtTextBufferPtr pPage = _pCtMainWin->curr_buffer();
     QWidget* const pFocus = QApplication::focusWidget();
     // A menu, another window and the strip itself do not change what the cursor is on
-    const bool isInWindow = pFocus and pFocus->window() == _pCtMainWin and not _has_focus() and not qobject_cast<QMenuBar*>(pFocus);
+    const bool isInWindow = pFocus and pFocus->window() == _pCtMainWin and not _has_focus();
     if (isInWindow or pPage != _pObjectsPage.lock()) {
         auto pView = isInWindow ? dynamic_cast<CtTextView*>(pFocus) : nullptr;
         auto pTable = pView and pView->is_table_cell() ? dynamic_cast<CtTableRich*>(pView->parentWidget()) : nullptr;
@@ -432,26 +440,38 @@ CtStripButton* CtToolStrip::_add_command(CtStripGroup* pGroup, const char* comma
     return pButton;
 }
 
-// Entries for commands of the program. When they are of the page and it cannot change, only the ones that read can be used
-void CtToolStrip::_fill_command_menu(QMenu* pMenu, const char* commands, const bool ofThePage/*= true*/)
+// The entries of the menu of a button. When the page cannot change, the ones that change it cannot be used
+void CtToolStrip::_fill_command_menu(QMenu* pMenu, const std::string& uiList)
 {
-    const bool canChange = not ofThePage or not _pCtMainWin->page_is_read_only();
+    const bool canChange = not _pCtMainWin->page_is_read_only();
     CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
-    for (const std::string& commandId : str::split(std::string{commands}, ",")) {
-        if ("separator" == commandId) {
-            pMenu->addSeparator();
-            continue;
+    CtMenu::for_each_ui_item(uiList, [&](const std::string& item, const std::string* pSubItems) {
+        if (pSubItems) {
+            QMenu* const pSubMenu = ctMenu.new_submenu(pMenu, item);
+            _fill_command_menu(pSubMenu, *pSubItems);
+            if (pSubMenu->isEmpty()) delete pSubMenu;
+            else pMenu->addMenu(pSubMenu);
+            return;
         }
-        const CtMenuAction* const pCommand = ctMenu.find_action(commandId);
-        if (not pCommand or not pCommand->pAction) continue;
+        if ("separator" == item) {
+            pMenu->addSeparator();
+            return;
+        }
+        if (str::startswith(item, CtMenu::MOVE_TO_PARENT)) {
+            QAction* const pEntry = pMenu->addAction(CtIcons::icon("ct_go-jump"), CtMenu::escape_mnemonic(CtMenu::move_to_parent_text(item)));
+            connect(pEntry, &QAction::triggered, this, [this, item, pButton = pMenu->parentWidget()]() { _act_on_object(pButton, [this, item]() { _pCtMainWin->get_ct_menu().move_to_parent(item); }); });
+            return;
+        }
+        const CtMenuAction* const pCommand = ctMenu.find_action(item);
+        if (not pCommand or not pCommand->pAction) return;
         QString text = CtMenu::mnemonic_to_qt(pCommand->name);
-        const CtString shortcut = ctMenu.get_shortcut_text(commandId);
+        const CtString shortcut = ctMenu.get_shortcut_text(item);
         if (not shortcut.empty()) text += "\t" + shortcut;
         QAction* const pEntry = pMenu->addAction(CtIcons::icon(pCommand->image), text);
-        pEntry->setObjectName(QString::fromStdString(commandId));
-        pEntry->setEnabled(pCommand->pAction->isEnabled() and (canChange or is_for_reading(commandId)));
-        connect(pEntry, &QAction::triggered, this, [this, commandId, pButton = pMenu->parentWidget()]() { _run(commandId, pButton); });
-    }
+        pEntry->setObjectName(QString::fromStdString(item));
+        pEntry->setEnabled(pCommand->pAction->isEnabled() and (canChange or not changes_the_page(item)));
+        connect(pEntry, &QAction::triggered, this, [this, item, pButton = pMenu->parentWidget()]() { _run(item, pButton); });
+    });
 }
 
 QSpinBox* CtToolStrip::_new_number(const char* id, const int min, const int max, const CtString& toolTip, const std::function<void(int)>& fChanged)

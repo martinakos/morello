@@ -45,7 +45,8 @@ class QTreeWidget;
 class QTreeWidgetItem;
 class QVBoxLayout;
 
-// The preferences, one page for each subject. A change is seen at once in all the windows
+// The preferences, one page for each subject. A change is seen at once in all the windows, which can be used
+// while this one is open
 class CtPrefDlg : public QDialog
 {
 public:
@@ -62,9 +63,8 @@ private:
 
     // ct_pref_dlg.cc
     void _page_text(QVBoxLayout* pPage);
-    void _page_special_chars(QVBoxLayout* pPage);
+    void _symbols(QVBoxLayout* pPage);
     void _page_tree(QVBoxLayout* pPage);
-    void _page_interface(QVBoxLayout* pPage);
     void _page_misc(QVBoxLayout* pPage);
     void _page_timeline(QVBoxLayout* pPage);
     // ct_pref_dlg_format.cc
@@ -72,7 +72,6 @@ private:
     void _page_theme(QVBoxLayout* pPage);
     // ct_pref_dlg_menus.cc
     void _page_toolbar(QVBoxLayout* pPage);
-    void _page_menubar(QVBoxLayout* pPage);
     void _page_context_menus(QVBoxLayout* pPage);
     // ct_pref_dlg_kb_shortcuts.cc
     void _page_kb_shortcuts(QVBoxLayout* pPage);
@@ -85,6 +84,7 @@ private:
     // Shows the colour that is in value, and asks for another one
     // The buttons are drawn again by _colourButtonsRefresh, for a value changed by another control
     QPushButton* _colour_button(std::string& value, const CtString& title, const std::function<void()>& after);
+    void _fonts(QVBoxLayout* pPage);
     void _font_row(QGridLayout* pGrid, const char* icon, const CtString& label, CtString& font, int& resetSize, const char* defaultFont, bool* pUse = nullptr);
 
     void _for_each_window(const std::function<void(CtMainWin*)>& func);

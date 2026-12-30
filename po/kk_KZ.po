@@ -53,7 +53,7 @@ msgid "CSV File"
 msgstr "CSV файл"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr ""
 "Файл максималь өлшемдi %s Мбайт асады\n"
 " "
@@ -246,10 +246,10 @@ msgstr ""
 "\n"
 "Сіз іздеген зәкір <b> '%s ' < / b> табылмады!"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "<b>\"Оқу ғана!\"</b> файлды мүмкiн емес редакциялау"
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "Файл автоматты түрде жаңартылған:"
 
 msgid "Rename"
@@ -317,10 +317,6 @@ msgstr "Атамен болып көрiнiп қойдыларды таңдалғ
 
 msgid "The new parent can't be one of his children!"
 msgstr "Жаңа ата-ана бұтағы еншiлес мүмкiн емес болады!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s қасиеттері тазартылды"
 
 msgid "This node is already password protected."
 msgstr "Бұл тармақ құпия сөзбен қорғалып қойған."
@@ -618,14 +614,8 @@ msgstr "Құпия сөзбен қорғалған кемінде бір айм�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Onyń qasıetterinde belgilengen erekshelikterge baılanysty kem degende bir "
-"tarmaq alynyp tastaldy.\n"
-"Barlyq erekshelikterdi joıý úshin mázirdi paıdalanyńyz:\n"
-"Izdeý - > Barlyq izdeý erekshelikterin joıý"
+"properties."
+msgstr "Onyń qasıetterinde belgilengen erekshelikterge baılanysty kem degende bir tarmaq alynyp tastaldy."
 
 msgid "Node Name"
 msgstr "Есiм"
@@ -997,7 +987,7 @@ msgstr "Бейнелер"
 msgid "Number of LatexBoxes"
 msgstr "LaTeX-ов"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "Файлдық"
 
 msgid "Number of Tables"
@@ -1236,9 +1226,6 @@ msgstr "_Сөздікке қосу"
 msgid "_Ignore"
 msgstr "_Елемеу"
 
-msgid "Show Menubar:"
-msgstr "Мәзір жолағын көрсету:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1291,40 +1278,22 @@ msgstr "Құжат басқа бағдарлама жаңартқаннан ке
 msgid "Move to '%s'"
 msgstr "'%s' ішіне жылжыту"
 
-msgid "_File"
-msgstr "Файл"
-
-msgid "_Edit"
-msgstr "Түзету"
-
-msgid "_Insert"
-msgstr "Қыстырма"
-
 msgid "F_ormat"
 msgstr "Пiшiм"
-
-msgid "_Tree"
-msgstr "Ағаш"
 
 msgid "Too_ls"
 msgstr "Құралдар"
 
-msgid "_Search"
-msgstr "Iздестiру"
-
-msgid "_View"
-msgstr "Түр"
-
 msgid "_Help"
 msgstr "Мәлiмет"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Орын алмасу..."
 
 msgid "Password _Protection"
 msgstr "_Құпия сөзбен қорғау"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Сұрыпталу..."
 
 msgid "_Import"
@@ -2538,44 +2507,20 @@ msgstr ""
 "табылған iздестiруде көрсетсiн немесе \n"
 "ауыстырудың жанында iшiндегi"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Барлық іздеу ерекшеліктерін өшіру"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Барлық іздеу ерекшеліктерін өшіру\n"
-"\n"
-"Ағаш бұтақтарының барлық қасиеттерін іздеу ерекшеліктерінен тазартыңыз"
-
 msgid "View"
 msgstr "Түр"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Ағаштың шолушысы"
+msgid "Show/Hide _Node Tree"
+msgstr "Түйіндер ағашын көрсету/жасыру"
 
-msgid "Toggle Show/Hide Tree"
-msgstr ""
-"Ағаштың шолушысы\n"
-"\n"
-"Көрсету/Жасырыну құжаттың ағаш тәрiздi \n"
-"ұсынуын қарауға рұқсат берген ағаштың \n"
-"шолушысы, және оның бұтақтары бойымен \n"
-"тез орын ауыстыру"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Түйіндер ағашын көрсету/жасыру"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Уақыт шкаласын көрсету/жасыру"
 
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Уақыт шкаласының панелін көрсету немесе жасыру"
-
-msgid "Show/Hide _Menubar"
-msgstr "Басты мәзір"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr ""
-"Басты мәзір\n"
-"\n"
-"Басты мәзір Көрсету/Жасыру"
 
 msgid "Show/Hide _Statusbar"
 msgstr "Күй жолағы"
@@ -2585,16 +2530,6 @@ msgstr ""
 "Күй жолағы\n"
 "\n"
 "Күй жолағын Көрсету/Жасыру"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Сызықтар"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr ""
-"Сызықтар\n"
-"\n"
-"Көрсету/Жасыру байланыс желісі баратын\n"
-"ата-аналар атынан бұтақтары еншілес"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Фокус аудару..."
@@ -2843,47 +2778,47 @@ msgstr ""
 "\n"
 "Алмасу буферiне зәкiрге сiлтеменi көшiрiп алу"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "Файл қию"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr ""
 "Файл қию\n"
 "\n"
 "Алмасу буферiне файл қию"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "Файлды көшiрiп алу"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr ""
 "Файлды көшiрiп алу\n"
 "\n"
 "Алмасу буферiне файлды көшiрiп алу"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "Файл алыстап кету"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr ""
 "Файл алыстап кету\n"
 "\n"
 "Құжаттан файл алыстап кету"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr ""
 "Файл ашылу...\n"
 "\n"
-"Қондырылған файл ашылу"
+"Тіркелген файл ашылу"
 
 msgid "_Rename"
 msgstr "Қайта аталу..."
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr ""
 "Қайта аталу...\n"
 "\n"
-"Қондырылған файл қайта аталу"
+"Тіркелген файл қайта аталу"
 
 msgid "_Edit LatexBox..."
 msgstr "LaTeX қасиет"
@@ -3005,26 +2940,20 @@ msgstr ""
 "\n"
 "Құжаттан сiлтеме ғана алыстайды, бiрақ мәтiн емес"
 
-msgid "Tree Explorer"
-msgstr "Ағаштың шолушысы"
-
 msgid "Theme"
 msgstr "Тақырып"
 
-msgid "Interface"
-msgstr "Интерфейс"
-
 msgid "Toolbar"
 msgstr "Құрал-саймандар панелi"
-
-msgid "Menu Bar"
-msgstr "Мәзір жолағы"
 
 msgid "Context Menus"
 msgstr "Мәтінмәндік мәзірлер"
 
 msgid "Keyboard Shortcuts"
 msgstr "Ыстық пернелер"
+
+msgid "General"
+msgstr "Жалпы"
 
 msgid "Miscellaneous"
 msgstr "Әр түрлi"
@@ -3053,8 +2982,8 @@ msgstr "Үндемеу бойыншаға мағына"
 msgid "Timestamp Format"
 msgstr "Күнiнiң пiшiмi"
 
-msgid "Embedded File Size Limit"
-msgstr "Ендірілген файлдар өлшемінің шегі"
+msgid "Attached File Size Limit"
+msgstr "Тіркелген файлдар өлшемінің шегі"
 
 msgid "MB"
 msgstr "МБ"
@@ -3068,8 +2997,8 @@ msgstr "Жаңа тарауларда жолдарды тасымалдау"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Үш еселi басумен параграфты ерекшелеу"
 
-msgid "Text Editor"
-msgstr "Мәтін өңдегіші"
+msgid "Symbols and Replacements"
+msgstr "Таңбалар мен алмастырулар"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Тырнақшалардың автоалмастыруы"
@@ -3083,8 +3012,8 @@ msgstr "Қосталатын нышандар"
 msgid "Only at the Start of the Line"
 msgstr "Жол басында ғана"
 
-msgid "Default Text Nodes Icons"
-msgstr "Белгiшелер"
+msgid "Default Node Icons"
+msgstr "Түйіндердің әдепкі белгішелері"
 
 msgid "Use Different Cherries per Level"
 msgstr "Әр деңгей үшiн әр түрлiсi шиелер"
@@ -3127,6 +3056,9 @@ msgstr "Резеретiк көшiрмелердiң саны"
 
 msgid "Custom Backup Directory"
 msgstr "Резеретiк көшiрмелер үшiн мұқаба"
+
+msgid "Password Protection"
+msgstr "Құпия сөзбен қорғау"
 
 msgid "Reload Document From Last Session"
 msgstr "Соңғы ашылған құжатты жүктеу"
@@ -3280,6 +3212,9 @@ msgstr "Белгілеу түсі"
 msgid "Display"
 msgstr "Көрсету"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Түйіндер мен ішкі түйіндер арасындағы сызықтарды көрсету"
+
 msgid "Show Node Icons"
 msgstr "Тармақ белгішелерін көрсету"
 
@@ -3300,14 +3235,11 @@ msgstr "Уақыт шкаласын шынымен тазалағыңыз кел
 msgid "Actions"
 msgstr "Әрекеттер"
 
-msgid "Scalable Tags"
-msgstr "Масштаб жасалатын тегтер"
+msgid "Headings and Small Text"
+msgstr "Тақырыптар мен кіші мәтін"
 
-msgid "Text Color Foreground"
-msgstr "Мәтiн"
-
-msgid "Text Color Background"
-msgstr "Фон"
+msgid "Text Color"
+msgstr "Мәтін түсі"
 
 msgid "Small"
 msgstr "Ұсақ"
@@ -3373,6 +3305,9 @@ msgstr "Мәтін стилі"
 msgid "New Submenu..."
 msgstr "Жаңа ішкі мәзір..."
 
+msgid "Menu for the Button '%s'"
+msgstr "«%s» батырмасының мәзірі"
+
 msgid "Move to Parent..."
 msgstr "Жоғарғы мәзірге жылжыту..."
 
@@ -3394,15 +3329,6 @@ msgstr "Қойынды:"
 msgid "Remove Selected"
 msgstr "Жиi пайдаланылатын пәрмендер алыстап кету"
 
-msgid "Move Menu Up"
-msgstr "Мәзірді жоғары жылжыту"
-
-msgid "Move Menu Down"
-msgstr "Мәзірді төмен жылжыту"
-
-msgid "Menu:"
-msgstr "Мәзір:"
-
 msgid "Link"
 msgstr "Сілтеме"
 
@@ -3421,8 +3347,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Зәкір"
 
-msgid "Embedded File"
-msgstr "Ендірілген файл"
+msgid "Attached File"
+msgstr "Тіркелген файл"
 
 msgid "Context Menu:"
 msgstr "Мәтінмәндік мәзір:"
@@ -3579,6 +3505,9 @@ msgstr "Тақырып 3"
 msgid "Heading 4"
 msgstr "Тақырып 4"
 
+msgid "Case"
+msgstr "Регистр"
+
 msgid "Heading 5"
 msgstr "Тақырып 5"
 
@@ -3651,11 +3580,8 @@ msgstr "Қорғау"
 msgid "Delete"
 msgstr "Өшіру"
 
-msgid "Up"
-msgstr "Жоғары"
-
-msgid "Down"
-msgstr "Төмен"
+msgid "Move"
+msgstr "Жылжыту"
 
 msgid "Sort"
 msgstr "Сұрыптау"

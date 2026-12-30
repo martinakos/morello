@@ -147,9 +147,7 @@ public:
     void icon_set_changed();
     // All the preferences may be different
     void preferences_changed();
-    void menu_rebuild_menubar();
     void menu_rebuild_tool_strip();
-    void show_hide_menubar(bool visible);
     void show_hide_statusbar(bool visible);
     void show_hide_tree_lines();
     void show_hide_tree_view(bool visible);

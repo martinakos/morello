@@ -40,24 +40,10 @@ void CtActions::toggle_show_hide_tree()
     else _pCtMainWin->get_text_view().setFocus();
 }
 
-void CtActions::toggle_show_hide_menubar()
-{
-    _pCtConfig->menubarVisible = not _pCtConfig->menubarVisible;
-    _pCtMainWin->show_hide_menubar(_pCtConfig->menubarVisible);
-    _pCtMainWin->get_tool_strip().update_states();
-    _pCtMainWin->window_title_update();
-}
-
 void CtActions::toggle_show_hide_statusbar()
 {
     _pCtConfig->statusbarVisible = not _pCtConfig->statusbarVisible;
     _pCtMainWin->show_hide_statusbar(_pCtConfig->statusbarVisible);
-}
-
-void CtActions::toggle_show_hide_tree_lines()
-{
-    _pCtConfig->treeLinesVisible = not _pCtConfig->treeLinesVisible;
-    _pCtMainWin->show_hide_tree_lines();
 }
 
 void CtActions::toggle_show_hide_timeline_panel()

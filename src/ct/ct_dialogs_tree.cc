@@ -458,7 +458,7 @@ void CtDialogs::summary_info_dialog(CtMainWin* pCtMainWin, const CtSummaryInfo& 
     f_add(_("Number of Nodes"), summaryInfo.nodes_num);
     f_add(_("Number of Images"), summaryInfo.images_num);
     f_add(_("Number of LatexBoxes"), summaryInfo.latexes_num);
-    f_add(_("Number of Embedded Files"), summaryInfo.embfile_num);
+    f_add(_("Number of Attached Files"), summaryInfo.embfile_num);
     f_add(_("Number of Tables"), summaryInfo.tables_num);
     f_add(_("Number of Anchors"), summaryInfo.anchors_num);
     pLayout->addLayout(pGrid);

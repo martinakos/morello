@@ -27,6 +27,7 @@
 #include "ct_pref_dlg.h"
 #include "ct_dialogs.h"
 #include "ct_tool_strip.h"
+#include "ct_tree_view.h"
 #include "ct_protected_area.h"
 #include "tests_gui_common.h"
 #include <QAction>
@@ -36,7 +37,6 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
-#include <QMenuBar>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QDropEvent>
@@ -95,7 +95,7 @@ protected:
             else entries.push_back(pAction->objectName().toStdString());
         }
     }
-    QMenu* menu(const char* id) { return _pWin->menuBar()->findChild<QMenu*>(id); }
+    QMenu* file_menu() { return _pWin->get_tool_strip().get_file_button()->menu(); }
 
     CtMainWin* _pWin{nullptr};
     CtConfig*  _pConfig{CtConfig::GetCtConfig()};
@@ -107,7 +107,7 @@ TEST_F(PreferencesGuiTest, OpensWithoutChangingAnything)
     const std::string before = config_text();
     {
         CtPrefDlg dialog{_pWin};
-        EXPECT_EQ(12, dialog.get_page_count());
+        EXPECT_EQ(9, dialog.get_page_count());
         dialog.show();
         for (int i = 0; i < dialog.get_page_count(); ++i) {
             dialog.show_page(i);
@@ -170,7 +170,7 @@ TEST_F(PreferencesGuiTest, FormatOfTheHeadings)
     // the colour is optional
     QCheckBox* pForeground{nullptr};
     for (QCheckBox* pCheck : pH1->findChildren<QCheckBox*>()) {
-        if (pCheck->text() == "Text Color Foreground") pForeground = pCheck;
+        if (pCheck->text() == "Text Color") pForeground = pCheck;
     }
     ASSERT_TRUE(pForeground);
     const bool had = pForeground->isChecked();
@@ -251,7 +251,7 @@ TEST_F(PreferencesGuiTest, MenuListsRoundTrip)
     CtPrefDlg dialog{_pWin};
     const std::string before = config_text();
     struct Case { const char* editor; const char* menus; int count; };
-    for (const Case& c : {Case{"toolbar_editor", "toolbar_tabs", 4}, Case{"menubar_editor", "menubar_menus", 9}, Case{"context_editor", "context_menus", 8}}) {
+    for (const Case& c : {Case{"toolbar_editor", "toolbar_tabs", 5}, Case{"context_editor", "context_menus", 8}}) {
         auto pEditor = find<QTreeWidget>(dialog, c.editor);
         QComboBox* pMenus = find<QComboBox>(dialog, c.menus);
         EXPECT_EQ(c.count, pMenus->count());
@@ -281,32 +281,24 @@ TEST_F(PreferencesGuiTest, RemovedEntriesLeaveTheMenuAndTheToolbar)
 {
     CtPrefDlg dialog{_pWin};
     std::vector<std::string> entries;
-    entries_of(menu("FileMenu"), entries);
+    entries_of(file_menu(), entries);
     EXPECT_EQ("ct_new_inst", entries.front());
-    auto pEditor = find<QTreeWidget>(dialog, "menubar_editor");
-    pEditor->setCurrentItem(pEditor->topLevelItem(0));
-    QTest::keyClick(pEditor, Qt::Key_Delete);
+    auto pToolbar = find<QTreeWidget>(dialog, "toolbar_editor");
+    pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
+    QTest::keyClick(pToolbar, Qt::Key_Delete);
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     entries.clear();
-    entries_of(menu("FileMenu"), entries);
-    EXPECT_EQ("ct_open_folder" == entries.front() ? "ct_open_folder" : "ct_open_file", entries.front());
+    entries_of(file_menu(), entries);
+    EXPECT_EQ("ct_open_file", entries.front());
     EXPECT_FALSE(vec::exists(entries, std::string{"ct_new_inst"}));
 
-    // the order of the menus
-    find<QComboBox>(dialog, "menubar_menus")->setCurrentIndex(0);
-    for (QToolButton* pButton : dialog.findChildren<QToolButton*>()) {
-        if (pButton->toolTip() == "Move Menu Down") pButton->click();
-    }
-    EXPECT_EQ(0u, _pConfig->menubarTopLevelOrder.find("EditMenu,FileMenu,"));
-    EXPECT_EQ("EditMenu", _pWin->menuBar()->actions().front()->menu()->objectName());
-
-    auto pToolbar = find<QTreeWidget>(dialog, "toolbar_editor");
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(1);
     EXPECT_TRUE(_pWin->get_tool_strip().get_button("paste_rich"));
     pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
     QTest::keyClick(pToolbar, Qt::Key_Delete);
     EXPECT_FALSE(_pWin->get_tool_strip().get_button("paste_rich"));
     // another tab, where it can be added
-    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(3);
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(4);
     EXPECT_EQ("toggle_show_tree", pToolbar->topLevelItem(0)->data(0, Qt::UserRole).toString());
     EXPECT_TRUE(_pWin->get_tool_strip().get_button("toggle_show_tree"));
     pToolbar->setCurrentItem(pToolbar->topLevelItem(0));
@@ -338,7 +330,7 @@ TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
     const CtMenuAction* const pCommand = _pWin->get_ct_menu().find_action("tree_node_link");
     ASSERT_TRUE(pCommand);
     ASSERT_FALSE(CtIcons::has_line_icon(pCommand->id, pCommand->image));
-    for (int tab = 0; tab < 4; ++tab) {
+    for (int tab = 1; tab < 5; ++tab) { // the first one is File
         pTabs->setCurrentIndex(tab);
         const std::string tabId = pTabs->currentData().toString().toStdString();
         SCOPED_TRACE(tabId);
@@ -365,7 +357,7 @@ TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
         CtDialogs::set_no_gui(true);
         ASSERT_TRUE(wasChosen);
         const std::string added = first + "," + pCommand->id + before.substr(first.size());
-        EXPECT_EQ(0u, uiList.find(first + "," + pCommand->id + ","));
+        EXPECT_NE(std::string::npos, uiList.find("," + pCommand->id + ","));
         for (CtMainWin* pWin : {_pWin, pOther}) {
             EXPECT_EQ(added, f_shown(pWin, tabId));
             const CtStripButton* const pButton = pWin->get_tool_strip().get_button(pCommand->id);
@@ -415,9 +407,9 @@ TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
 TEST_F(PreferencesGuiTest, SubmenusOfTheUserAndEntriesOfOlderVersions)
 {
     // a submenu made by the user, one of docmodel that is empty here, and commands that are not here
-    _pConfig->menubarToolsUiList = "command_palette,{My Menu,act_undo,{Inner,act_redo,},},{BookmarksSubMenu,bookmark_a,separator,bookmark_b,},exec_code_all";
-    _pWin->menu_rebuild_menubar();
-    const QMenu* pTools = menu("ToolsMenu");
+    _pConfig->toolStripFileUiList = "command_palette,{My Menu,act_undo,{Inner,act_redo,},},{BookmarksSubMenu,bookmark_a,separator,bookmark_b,},exec_code_all";
+    _pWin->menu_rebuild_tool_strip();
+    const QMenu* pTools = file_menu();
     ASSERT_EQ(2, pTools->actions().size());
     const QMenu* pMine = pTools->actions().at(1)->menu();
     ASSERT_TRUE(pMine);
@@ -426,24 +418,126 @@ TEST_F(PreferencesGuiTest, SubmenusOfTheUserAndEntriesOfOlderVersions)
     EXPECT_EQ("Inner", pMine->actions().at(1)->menu()->title());
 
     CtPrefDlg dialog{_pWin};
-    find<QComboBox>(dialog, "menubar_menus")->setCurrentText("Tools");
-    auto pEditor = find<QTreeWidget>(dialog, "menubar_editor");
+    auto pEditor = find<QTreeWidget>(dialog, "toolbar_editor");
     ASSERT_EQ(2, pEditor->topLevelItemCount());
     EXPECT_EQ("My Menu", pEditor->topLevelItem(1)->text(0));
     EXPECT_EQ(2, pEditor->topLevelItem(1)->childCount());
     // after a change the list is written without the commands that are not here
     pEditor->setCurrentItem(pEditor->topLevelItem(0));
     QTest::keyClick(pEditor, Qt::Key_Delete);
-    EXPECT_EQ("{My Menu,act_undo,{Inner,act_redo,},}", _pConfig->menubarToolsUiList);
+    EXPECT_EQ("{My Menu,act_undo,{Inner,act_redo,},}", _pConfig->toolStripFileUiList);
+}
+
+// The buttons of the toolbar may have a menu: a new one, one for a button that is there, and what is dropped into them
+TEST_F(PreferencesGuiTest, MenusOfTheToolbar)
+{
+    _pConfig->toolStripViewUiList = "zoom_in,zoom_out";
+    CtPrefDlg dialog{_pWin};
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(4);
+    auto pEditor = find<QTreeWidget>(dialog, "toolbar_editor");
+    const std::string& uiList = _pConfig->toolStripViewUiList;
+    // Answers the lists and the question for the name, one after another
+    const auto f_add = [&](const std::vector<QString>& answers) {
+        size_t next{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            if (not pDialog) return;
+            auto pEntry = pDialog->findChild<QLineEdit*>();
+            if (next >= answers.size() or not pEntry) return pDialog->reject();
+            pEntry->setText(answers[next++]);
+            pDialog->accept();
+        });
+        CtDialogs::set_no_gui(false);
+        timer.start(30);
+        pEditor->parentWidget()->findChild<QToolButton*>("add")->click();
+        CtDialogs::set_no_gui(true);
+        EXPECT_EQ(answers.size(), next);
+    };
+    const auto f_command = [this](const char* id) { return QString::fromStdString(_pWin->get_ct_menu().find_action(id)->desc); };
+    f_add({"New Submenu", "Mine"});
+    EXPECT_EQ("zoom_in,{Mine,},zoom_out", uiList);
+    EXPECT_FALSE(_pWin->get_tool_strip().get_button("Mine")); // nothing to open yet
+    f_add({f_command("zoom_reset")}); // goes into it, and the next one after that
+    f_add({f_command("zoom_in")});
+    EXPECT_EQ("zoom_in,{Mine,zoom_reset,zoom_in,},zoom_out", uiList);
+    const CtStripButton* pMine = _pWin->get_tool_strip().get_button("Mine");
+    ASSERT_TRUE(pMine and pMine->menu());
+    // a menu for a button
+    pEditor->setCurrentItem(pEditor->topLevelItem(0));
+    f_add({"Menu for the Button"});
+    EXPECT_EQ("{zoom_in,zoom_in,},{Mine,zoom_reset,zoom_in,},zoom_out", uiList);
+    f_add({f_command("toggle_fullscreen")});
+    EXPECT_EQ("{zoom_in,zoom_in,toggle_fullscreen,},{Mine,zoom_reset,zoom_in,},zoom_out", uiList);
+    EXPECT_EQ(QToolButton::MenuButtonPopup, _pWin->get_tool_strip().get_button("zoom_in")->popupMode());
+    // read again as it was written
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(1);
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(4);
+    ASSERT_EQ(3, pEditor->topLevelItemCount());
+    EXPECT_EQ(2, pEditor->topLevelItem(0)->childCount());
+    EXPECT_TRUE(pEditor->topLevelItem(0)->flags() & Qt::ItemIsDropEnabled);
+    EXPECT_FALSE(pEditor->topLevelItem(2)->flags() & Qt::ItemIsDropEnabled);
+    // a button with a menu that is dropped into another menu leaves its entries there
+    pEditor->topLevelItem(1)->insertChild(0, pEditor->takeTopLevelItem(0));
+    pEditor->topLevelItem(0)->addChild(pEditor->takeTopLevelItem(1));
+    QMimeData mime;
+    QDropEvent drop{QPointF{-1, -1}, Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier};
+    struct Editor : QTreeWidget { using QTreeWidget::dropEvent; };
+    (pEditor->*(&Editor::dropEvent))(&drop);
+    EXPECT_EQ("{Mine,zoom_in,toggle_fullscreen,zoom_reset,zoom_in,zoom_out,}", uiList);
+    // without its last entry it is a button without a menu
+    _pConfig->toolStripViewUiList = "{zoom_out,zoom_out,}";
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(1);
+    find<QComboBox>(dialog, "toolbar_tabs")->setCurrentIndex(4);
+    pEditor->setCurrentItem(pEditor->topLevelItem(0)->child(0));
+    pEditor->parentWidget()->findChild<QToolButton*>("remove")->click();
+    EXPECT_EQ("zoom_out", uiList);
+}
+
+TEST_F(PreferencesGuiTest, LinesOfTheTree)
+{
+    CtTreeView& tree = _pWin->get_tree_view();
+    tree.expandAll();
+    QApplication::processEvents();
+    CtPrefDlg dialog{_pWin};
+    auto pLines = find<QCheckBox>(dialog, "tree_lines");
+    ASSERT_FALSE(pLines->isChecked());
+    const QImage before = tree.grab().toImage();
+    pLines->click();
+    EXPECT_TRUE(_pConfig->treeLinesVisible);
+    EXPECT_NE(before, tree.grab().toImage());
+    pLines->click();
+    EXPECT_FALSE(_pConfig->treeLinesVisible);
+    EXPECT_EQ(before, tree.grab().toImage());
+}
+
+// The other windows can be used while it is open, and there is only one
+TEST_F(PreferencesGuiTest, TheWindowIsNotModal)
+{
+    const auto f_open = []() {
+        std::vector<CtPrefDlg*> ret;
+        for (QWidget* pWidget : QApplication::topLevelWidgets()) if (auto pDialog = dynamic_cast<CtPrefDlg*>(pWidget)) ret.push_back(pDialog);
+        return ret;
+    };
+    CtDialogs::set_no_gui(false);
+    const auto on_scope_exit = scope_guard([](void*) { CtDialogs::set_no_gui(true); });
+    _pWin->get_ct_actions()->dialog_preferences();
+    _pWin->get_ct_actions()->dialog_preferences();
+    ASSERT_EQ(1u, f_open().size());
+    EXPECT_TRUE(f_open().front()->isVisible());
+    EXPECT_FALSE(f_open().front()->isModal());
+    EXPECT_FALSE(QApplication::activeModalWidget());
+    f_open().front()->close();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    EXPECT_TRUE(f_open().empty());
 }
 
 // Each entry of the default menus and toolbar is a command that exists
 TEST_F(PreferencesGuiTest, DefaultListsHaveOnlyKnownCommands)
 {
     CtMenu& ctMenu = _pWin->get_ct_menu();
-    for (const char* list : {CtConst::TOOL_STRIP_HOME_DEFAULT, CtConst::TOOL_STRIP_INSERT_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT, CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::MENUBAR_TOP_LEVEL_DEFAULT, CtConst::MENUBAR_FILE_DEFAULT, CtConst::MENUBAR_EDIT_DEFAULT,
-                             CtConst::MENUBAR_INSERT_DEFAULT, CtConst::MENUBAR_FORMAT_DEFAULT, CtConst::MENUBAR_TOOLS_DEFAULT, CtConst::MENUBAR_TREE_DEFAULT,
-                             CtConst::MENUBAR_SEARCH_DEFAULT, CtConst::MENUBAR_VIEW_DEFAULT, CtConst::MENUBAR_HELP_DEFAULT, CtConst::POPUP_NODE_DEFAULT,
+    for (const char* list : {CtConst::TOOL_STRIP_HOME_DEFAULT, CtConst::TOOL_STRIP_INSERT_DEFAULT, CtConst::TOOL_STRIP_NODES_DEFAULT, CtConst::TOOL_STRIP_VIEW_DEFAULT, CtConst::TOOL_STRIP_FILE_DEFAULT,
+                             CtConst::POPUP_NODE_DEFAULT,
                              CtConst::POPUP_TEXT_DEFAULT, CtConst::POPUP_IMAGE_DEFAULT, CtConst::POPUP_LATEX_DEFAULT, CtConst::POPUP_ANCHOR_DEFAULT,
                              CtConst::POPUP_EMBFILE_DEFAULT, CtConst::POPUP_LINK_DEFAULT, CtConst::POPUP_TABLE_CELL_DEFAULT}) {
         int depth{0};
@@ -628,11 +722,11 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
 {
     // What the commands of the View menu change is not one of the preferences
     const auto f_shown = [this]() {
-        return std::tie(_pConfig->treeVisible, _pConfig->menubarVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
+        return std::tie(_pConfig->treeVisible, _pConfig->statusbarVisible, _pConfig->timelinePanelVisible,
                         _pConfig->treeLinesVisible, _pConfig->winIsMaximised, _pConfig->hpanedPos, _pConfig->hpanedRightPos,
                         _pConfig->winRect[0], _pConfig->winRect[1], _pConfig->winRect[2], _pConfig->winRect[3]);
     };
-    const std::tuple<bool, bool, bool, bool, bool, bool, int, int, int, int, int, int> shown = f_shown();
+    const std::tuple<bool, bool, bool, bool, bool, int, int, int, int, int, int> shown = f_shown();
     const auto on_scope_exit = scope_guard([&](void*) { f_shown() = shown; });
     const fs::path copy = _tmpDir.getHiddenDirPath("doc") / "copy.ctbx";
     ASSERT_TRUE(_pWin->file_save_as(copy));

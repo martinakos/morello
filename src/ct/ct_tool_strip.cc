@@ -39,7 +39,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
-#include <QMenuBar>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QShortcut>
@@ -59,6 +58,7 @@ constexpr int ARROW_WIDTH{12};        // of a button with a menu
 constexpr int ARROW_AREA_MIN_WIDTH{18};
 constexpr int LABEL_MAX_WIDTH{120};
 constexpr int GROUP_MARGIN{3};
+constexpr double OTHER_PART_OPACITY{0.4}; // of a button with a menu of its own, when the mouse is over the other part
 constexpr int PAGE_MARGIN{6};
 constexpr int PAGE_MARGIN_TOP{4};
 constexpr int TOP_ROW_HEIGHT{38};
@@ -68,6 +68,20 @@ constexpr int FIND_MIN_WIDTH{140};
 constexpr int FIND_MAX_WIDTH{240};
 
 const std::string STYLE_ITEM{CtConst::TOOL_STRIP_STYLE};
+const char* const CODE_ITEM{"fmt_highlight_code"}; // in the list of the styles
+
+// Of the entries of a menu and of its submenus, empty when there is none that is known
+std::string first_command(CtMenu& ctMenu, const std::string& uiList)
+{
+    std::string ret;
+    CtMenu::for_each_ui_item(uiList, [&](const std::string& item, const std::string* pSubItems) {
+        if (not ret.empty() or "separator" == item) return;
+        const CtMenuAction* const pCommand = ctMenu.find_action(item);
+        if (pSubItems) ret = first_command(ctMenu, *pSubItems);
+        else if (str::startswith(item, CtMenu::MOVE_TO_PARENT) or (pCommand and pCommand->pAction)) ret = item;
+    });
+    return ret;
+}
 
 QFont label_font()
 {
@@ -165,6 +179,7 @@ CtStripButton::CtStripButton(const QIcon& icon, const CtString& label, const int
     setIconSize(QSize{iconSize, iconSize});
     setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     setAutoRaise(true);
+    setMouseTracking(true);
     // the text keeps the keyboard
     setFocusPolicy(Qt::NoFocus);
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
@@ -218,13 +233,8 @@ void CtStripButton::set_label_visible(const bool visible)
 QSize CtStripButton::sizeHint() const
 {
     const int arrow = menu() ? ARROW_WIDTH : 0;
-    int width = iconSize().width();
-    if (QToolButton::MenuButtonPopup == popupMode()) width += arrow;
-    if (_isLabelVisible) {
-        const int text = std::min(LABEL_MAX_WIDTH, QFontMetrics{label_font()}.horizontalAdvance(this->text()) + 1);
-        width = std::max(width, text + (QToolButton::MenuButtonPopup == popupMode() ? 0 : arrow));
-    }
-    else if (QToolButton::MenuButtonPopup != popupMode()) width += arrow;
+    int width = iconSize().width() + arrow;
+    if (_isLabelVisible) width = std::max(width, std::min(LABEL_MAX_WIDTH, QFontMetrics{label_font()}.horizontalAdvance(text()) + 1));
     return QSize{width + 2 * (_isLabelVisible ? BUTTON_MARGIN : BUTTON_MARGIN_ICON), minimumHeight() > 0 ? minimumHeight() : height_with_label(iconSize().height())};
 }
 
@@ -234,15 +244,9 @@ void CtStripButton::initStyleOption(QStyleOptionToolButton* pOption) const
     pOption->state.setFlag(QStyle::State_On, _isOn);
 }
 
-// When there is no name, and when it is a button of its own
-bool CtStripButton::_is_arrow_beside_icon() const
-{
-    return menu() and (not _isLabelVisible or QToolButton::MenuButtonPopup == popupMode());
-}
-
 QRect CtStripButton::_icon_rect() const
 {
-    const int arrow = _is_arrow_beside_icon() ? ARROW_WIDTH : 0;
+    const int arrow = menu() ? ARROW_WIDTH : 0;
     const int iconX = (width() - iconSize().width() - arrow) / 2 + (Qt::RightToLeft == layoutDirection() ? arrow : 0);
     const int contents = iconSize().height() + (_isLabelVisible ? LABEL_GAP + QFontMetrics{label_font()}.height() : 0);
     return QRect{QPoint{iconX, (height() - contents) / 2}, iconSize()};
@@ -266,40 +270,77 @@ void CtStripButton::mousePressEvent(QMouseEvent* pEvent)
     else QAbstractButton::mousePressEvent(pEvent); // QToolButton has the arrow at the border, wherever it is drawn
 }
 
+void CtStripButton::mouseMoveEvent(QMouseEvent* pEvent)
+{
+    _set_over_arrow(arrow_area().contains(pEvent->position().toPoint()));
+    QToolButton::mouseMoveEvent(pEvent);
+}
+
+void CtStripButton::enterEvent(QEnterEvent* pEvent)
+{
+    _set_over_arrow(arrow_area().contains(pEvent->position().toPoint()));
+    QToolButton::enterEvent(pEvent);
+}
+
+void CtStripButton::_set_over_arrow(const bool isOver)
+{
+    if (isOver == _isOverArrow) return;
+    _isOverArrow = isOver;
+    update();
+}
+
+void CtStripButton::_paint_background(QPainter& painter) const
+{
+    const CtStyleColours& colours = CtStyleColours::get(palette());
+    const bool isMenuOpen = menu() and menu()->isVisible();
+    if (not _isOn and not (isEnabled() and underMouse()) and not isDown() and not isMenuOpen) return;
+    const auto f_fill = [&](const QColor& colour) {
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(colour);
+        painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 6., 6.);
+    };
+    const QColor active = isDown() or isMenuOpen ? colours.line : colours.hover;
+    const QRect arrow = arrow_area();
+    if (_isOn or arrow.isNull()) {
+        f_fill(_isOn ? colours.selection : active);
+        return;
+    }
+    // The part that a click uses, and the other one lighter
+    QColor other = colours.hover;
+    other.setAlphaF(other.alphaF() * OTHER_PART_OPACITY);
+    const bool isArrowActive = isMenuOpen or (_isOverArrow and not isDown());
+    painter.save();
+    painter.setClipRect(arrow);
+    f_fill(isArrowActive ? active : other);
+    painter.setClipRegion(QRegion{rect()} - arrow);
+    f_fill(isArrowActive ? other : active);
+    painter.restore();
+}
+
 void CtStripButton::paintEvent(QPaintEvent*)
 {
     const CtStyleColours& colours = CtStyleColours::get(palette());
     QPainter painter{this};
     painter.setRenderHint(QPainter::Antialiasing);
-    const bool isMenuOpen = menu() and menu()->isVisible();
-    const bool isOver = isEnabled() and underMouse();
-    if (_isOn or isOver or isDown() or isMenuOpen) {
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(_isOn ? colours.selection : isDown() or isMenuOpen ? colours.line : colours.hover);
-        painter.drawRoundedRect(QRectF{rect()}.adjusted(0.5, 0.5, -0.5, -0.5), 6., 6.);
-    }
+    _paint_background(painter);
     const QColor colour = palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText);
     const QColor textColour = isEnabled() and _isOn ? colours.accent : colour;
     const bool isRtl = Qt::RightToLeft == layoutDirection();
     const int arrow = menu() ? ARROW_WIDTH : 0;
-    const bool isArrowBesideIcon = _is_arrow_beside_icon();
     const int textHeight = QFontMetrics{label_font()}.height();
     const QRect iconRect = _icon_rect();
     icon().paint(&painter, iconRect, Qt::AlignCenter, isEnabled() ? QIcon::Normal : QIcon::Disabled, _isOn ? QIcon::On : QIcon::Off);
-    if (isArrowBesideIcon) {
+    if (menu()) {
         draw_small_arrow(painter, QPointF{isRtl ? iconRect.left() - arrow / 2. : iconRect.right() + 1 + arrow / 2. + 1., iconRect.center().y() + 1.}, textColour);
     }
     if (not _isLabelVisible) return;
     painter.setFont(label_font());
     painter.setPen(textColour);
-    const int arrowBesideText = arrow > 0 and not isArrowBesideIcon ? arrow : 0;
     const QFontMetrics metrics{painter.font()};
-    const QString shown = metrics.elidedText(text(), Qt::ElideRight, width() - 2 * BUTTON_MARGIN - arrowBesideText + 2);
+    const QString shown = metrics.elidedText(text(), Qt::ElideRight, width() - 2 * BUTTON_MARGIN + 2);
     const int textWidth = metrics.horizontalAdvance(shown);
-    const int textX = (width() - textWidth - arrowBesideText) / 2 + (isRtl ? arrowBesideText : 0);
-    const QRect textRect{textX, iconRect.bottom() + 1 + LABEL_GAP, textWidth + 1, textHeight};
+    const QRect textRect{(width() - textWidth) / 2, iconRect.bottom() + 1 + LABEL_GAP, textWidth + 1, textHeight};
     painter.drawText(textRect, static_cast<int>(Qt::AlignCenter) | Qt::TextDontClip | Qt::TextSingleLine, shown);
-    if (arrowBesideText > 0) draw_small_arrow(painter, QPointF{isRtl ? textX - arrow / 2. : textX + textWidth + arrow / 2. + 1., textRect.center().y() + 1.}, textColour);
 }
 
 // ---- CtStripGroup
@@ -503,6 +544,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
 
 /*static*/ std::string* CtToolStrip::get_ui_list(CtConfig* pCtConfig, const std::string& tabId)
 {
+    if ("file" == tabId) return &pCtConfig->toolStripFileUiList;
     if ("home" == tabId) return &pCtConfig->toolStripHomeUiList;
     if ("insert" == tabId) return &pCtConfig->toolStripInsertUiList;
     if ("nodes" == tabId) return &pCtConfig->toolStripNodesUiList;
@@ -512,6 +554,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
 
 /*static*/ const char* CtToolStrip::get_default_ui_list(const std::string& tabId)
 {
+    if ("file" == tabId) return CtConst::TOOL_STRIP_FILE_DEFAULT;
     if ("home" == tabId) return CtConst::TOOL_STRIP_HOME_DEFAULT;
     if ("insert" == tabId) return CtConst::TOOL_STRIP_INSERT_DEFAULT;
     if ("nodes" == tabId) return CtConst::TOOL_STRIP_NODES_DEFAULT;
@@ -525,7 +568,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {STYLE_ITEM, _("Text")}, {"fmt_bold", _("Bold")}, {"fmt_italic", _("Italic")}, {"fmt_underline", _("Underline")},
         {"fmt_strikethrough", _("Strike")}, {"fmt_monospace", _("Mono")}, {"fmt_superscript", _("Super")}, {"fmt_subscript", _("Sub")},
         {"fmt_h1", _("Heading 1")}, {"fmt_h2", _("Heading 2")}, {"fmt_h3", _("Heading 3")}, {"fmt_h4", _("Heading 4")},
-        {"fmt_small", _("Small")},
+        {"fmt_small", _("Small")}, {"ChangeCaseSubMenu", _("Case")},
         {"fmt_color_fg", _("Color")}, {"fmt_color_bg", _("Highlight")}, {"fmt_clone", _("Copy Format")}, {"fmt_latest", _("Apply Format")}, {"fmt_rm", _("Clear")},
         {"fmt_highlight_code", _("Code")}, {"spellcheck_toggle", _("Spelling")},
         {"handle_bull_list", _("Bullets")}, {"handle_num_list", _("Numbers")}, {"handle_todo_list", _("To-Do")}, {"fmt_indent", _("Indent")}, {"fmt_unindent", _("Outdent")},
@@ -535,8 +578,8 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"insert_emoji", _("Emoji")}, {"insert_timestamp", _("Timestamp")}, {"insert_horiz_line", _("Line")},
         {"go_node_prev", _("Back")}, {"go_node_next", _("Forward")}, {"tree_add_node", _("Add Node")}, {"tree_add_subnode", _("Add Subnode")}, {"tree_dup_node", _("Duplicate")},
         {"tree_node_prop", _("Properties")}, {"tree_node_toggle_ro", _("Read Only")}, {"tree_node_protect", _("Protect")}, {"tree_browse_tags", _("Tags")}, {"tree_node_del", _("Delete")},
-        {"tree_node_up", _("Up")}, {"tree_node_down", _("Down")}, {"tree_sibl_sort_asc", _("Sort")},
-        {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")}, {"toggle_show_menubar", _("Menu Bar")},
+        {"TreeMoveSubMenu", _("Move")}, {"TreeSortSubMenu", _("Sort")}, {"TreeProtectSubMenu", _("Protect")},
+        {"toggle_show_tree", _("Node Tree")}, {"toggle_show_timeline_panel", _("Timeline")}, {"toggle_show_statusbar", _("Status Bar")},
         {"nodes_all_expand", _("Expand All")}, {"nodes_all_collapse", _("Collapse All")}, {"toggle_fullscreen", _("Full Screen")},
         {"zoom_in", _("Zoom In")}, {"zoom_out", _("Zoom Out")}, {"zoom_reset", CtString{"100%"}},
         {"table_row_add", _("Add Row")}, {"table_column_add", _("Add Column")},
@@ -575,11 +618,10 @@ CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const
     pLayout->setContentsMargins(0, 0, 0, 1); // the line below
     pLayout->setSpacing(0);
     rebuild();
-    // The menu bar has the same key for its File menu
     auto pShortcut = new QShortcut{QKeySequence{Qt::ALT | Qt::Key_F}, this};
     pShortcut->setContext(Qt::WindowShortcut);
     connect(pShortcut, &QShortcut::activated, this, [this]() {
-        if (not _pCtMainWin->menuBar()->isVisible() and isVisible() and isEnabled()) _pFile->showMenu();
+        if (isVisible() and isEnabled()) _pFile->showMenu();
     });
 }
 
@@ -611,35 +653,60 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
     const CtMenuAction* const pCommand = ctMenu.find_action(commandId);
     if (not pCommand or not pCommand->pAction) return nullptr;
     QAction* const pAction = pCommand->pAction;
-    const bool isSort = CtConst::TOOL_STRIP_SORT == commandId;
-    auto pButton = new CtStripButton{isSort ? _icon("", "strip_sort") : _icon(commandId, pCommand->image), get_label(commandId, pCommand->name), withLabel ? _pCtConfig->toolStripIconSize : TOP_ICON_SIZE};
+    auto pButton = new CtStripButton{_icon(commandId, pCommand->image), get_label(commandId, pCommand->name), withLabel ? _pCtConfig->toolStripIconSize : TOP_ICON_SIZE};
     pButton->setObjectName(QString::fromStdString(commandId));
     if (not withLabel) {
         pButton->set_label_visible(false);
         pButton->setFixedHeight(TOP_BUTTON_HEIGHT);
     }
-    const QString menuName = isSort ? CtMenu::mnemonic_remove(ctMenu.find_action("TreeSortSubMenu")->name) : QString{};
-    const auto f_update = [pButton, pAction, menuName]() {
+    const auto f_update = [pButton, pAction]() {
         pButton->set_command_enabled(pAction->isEnabled());
-        pButton->set_command_tool_tip(menuName.isEmpty() ? pAction->toolTip() : menuName);
+        pButton->set_command_tool_tip(pAction->toolTip());
         if (pAction->isCheckable()) pButton->set_on(pAction->isChecked());
     };
     f_update();
     connect(pAction, &QAction::changed, pButton, f_update);
-    if (not isSort) connect(pButton, &QToolButton::clicked, this, [this, pButton, commandId]() { _run(commandId, pButton); });
+    connect(pButton, &QToolButton::clicked, this, [this, pButton, commandId]() { _run(commandId, pButton); });
     pButton->setAutoRepeat("zoom_in" == commandId or "zoom_out" == commandId); // while it is held down
     if ("act_undo" == commandId) _new_menu_button(pButton, _fUndoMenu, true/*split*/);
     else if ("act_redo" == commandId) _new_menu_button(pButton, _fRedoMenu, true/*split*/);
     else if ("ct_open_file" == commandId) _new_menu_button(pButton, _fRecentDocsMenu, true/*split*/);
-    else if ("paste_rich" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) { _fill_command_menu(pMenu, "paste_plain"); }, true/*split*/);
-    else if ("tree_dup_node" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) { _fill_command_menu(pMenu, "tree_dup_node_subnodes", false/*ofThePage*/); }, true/*split*/);
-    else if ("tree_node_protect" == commandId) _new_menu_button(pButton, [this](QMenu* pMenu) {
-        _fill_command_menu(pMenu, "tree_node_change_password,tree_node_unprotect,separator,tree_lock_protected", false/*ofThePage*/);
-    }, true/*split*/);
-    else if (isSort) _new_menu_button(pButton, [this](QMenu* pMenu) {
-        _fill_command_menu(pMenu, "tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc", false/*ofThePage*/);
-    }, false/*split*/);
     _buttons[commandId].push_back(pButton);
+    return pButton;
+}
+
+// For an item of the lists of the tabs: the button of a command, with an arrow when it has a menu too, or one
+// that only opens a menu. Null when there is nothing to show
+CtStripButton* CtToolStrip::_new_list_button(const std::string& id, const std::string* pMenuItems)
+{
+    CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
+    const std::string firstCommand = pMenuItems ? first_command(ctMenu, *pMenuItems) : "";
+    const auto f_fill = [this, items = pMenuItems ? *pMenuItems : std::string{}](QMenu* pMenu) { _fill_command_menu(pMenu, items); };
+    const CtMenuAction* const pCommand = ctMenu.find_action(id);
+    if (pCommand and pCommand->pAction) {
+        CtStripButton* const pButton = _new_button(id);
+        if (not firstCommand.empty() and not pButton->menu()) _new_menu_button(pButton, f_fill, true/*split*/);
+        return pButton;
+    }
+    CtStripButton* pButton{nullptr};
+    if (not pMenuItems and str::startswith(id, CtMenu::MOVE_TO_PARENT)) {
+        const CtString text = CtMenu::move_to_parent_text(id);
+        pButton = new CtStripButton{_icon("", "ct_go-jump"), text, _pCtConfig->toolStripIconSize};
+        pButton->set_command_tool_tip(text);
+        connect(pButton, &QToolButton::clicked, this, [this, id, pButton]() { _act_on_object(pButton, [this, id]() { _pCtMainWin->get_ct_menu().move_to_parent(id); }); });
+    }
+    else if (not firstCommand.empty()) {
+        // one that the user has made has the icon of its first command
+        const CtMenuAction* const pFirst = ctMenu.find_action(firstCommand);
+        const QIcon icon = "TreeSortSubMenu" == id ? _icon("", "strip_sort") : pCommand ? _icon(id, pCommand->image) :
+                           pFirst ? _icon(firstCommand, pFirst->image) : _icon("", "ct_go-jump");
+        pButton = new CtStripButton{icon, get_label(id, pCommand ? pCommand->name : str::replace(id, "_", "__")), _pCtConfig->toolStripIconSize};
+        pButton->set_command_tool_tip(pCommand ? CtMenu::mnemonic_remove(pCommand->name) : CtString{id});
+        _new_menu_button(pButton, f_fill, false/*split*/);
+    }
+    if (not pButton) return nullptr;
+    pButton->setObjectName(QString::fromStdString(id));
+    _buttons[id].push_back(pButton);
     return pButton;
 }
 
@@ -754,9 +821,17 @@ QComboBox* CtToolStrip::_new_style_combo()
             {_("Heading 4"), CtConst::TAG_PROP_VAL_H4}, {_("Small"), CtConst::TAG_PROP_VAL_SMALL}}) {
         pStyle->addItem(name, QString{scale});
     }
+    // This one asks for the language, and is never the style that is shown
+    pStyle->insertSeparator(pStyle->count());
+    pStyle->addItem(CtString{_("Code")} + "...", QString{CODE_ITEM});
     pStyle->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     connect(pStyle, &QComboBox::activated, this, [this, pStyle](const int index) {
         const CtString scale{pStyle->itemData(index).toString()};
+        if (CODE_ITEM == scale.raw()) {
+            update_states();
+            _run(CODE_ITEM, pStyle);
+            return;
+        }
         _act_on_object(pStyle, [this, &scale]() { _pCtMainWin->get_ct_actions()->set_text_scale(scale); });
     });
     return pStyle;
@@ -777,38 +852,34 @@ void CtToolStrip::_build_page(const std::string& tabId, const std::string& uiLis
     // The groups that are more used keep their buttons longer. In Home it is the one of the text
     static const std::map<std::string, std::vector<int>> priorities{{"home", {5, 1, 2, 3, 4}}, {"insert", {1, 4, 2, 3}}, {"nodes", {1, 2, 3}}};
     const auto itPriorities = priorities.find(tabId);
-    std::vector<std::string> commands;
+    std::vector<std::pair<std::string, std::optional<std::string>>> items; // with the entries of their menus
     int index{0};
     const auto f_end_group = [&]() {
-        const std::string first = commands.empty() ? "" : commands.front();
         std::vector<QWidget*> widgets;
-        CtMenu& ctMenu = _pCtMainWin->get_ct_menu();
-        for (const std::string& commandId : commands) {
-            if (STYLE_ITEM == commandId) widgets.push_back(_pStyle = _new_style_combo());
-            else if (CtStripButton* pButton = _new_button(commandId)) widgets.push_back(pButton);
+        for (const auto& [id, menu] : items) {
+            if (STYLE_ITEM == id) widgets.push_back(_pStyle = _new_style_combo());
+            else if (CtStripButton* pButton = _new_list_button(id, menu ? &*menu : nullptr)) widgets.push_back(pButton);
         }
-        commands.clear();
+        items.clear();
         if (widgets.empty()) return;
-        const CtMenuAction* const pFirst = ctMenu.find_action(first);
+        const auto pFirst = qobject_cast<const CtStripButton*>(widgets.front()); // null for the list of styles
         const int priority = itPriorities != priorities.end() and index < static_cast<int>(itPriorities->second.size()) ?
                              itPriorities->second[static_cast<size_t>(index)] : index + 1;
         ++index;
-        auto pGroup = new CtStripGroup{STYLE_ITEM == first ? _icon("strip_text", "") : _icon(first, pFirst ? pFirst->image : ""),
-                                       get_label(first, pFirst ? pFirst->name : ""), _pCtConfig->toolStripIconSize, priority};
+        auto pGroup = new CtStripGroup{pFirst ? pFirst->icon() : _icon("strip_text", ""),
+                                       pFirst ? CtString{pFirst->text()} : get_label(STYLE_ITEM, ""), _pCtConfig->toolStripIconSize, priority};
         for (QWidget* pWidget : widgets) {
             if (auto pButton = qobject_cast<CtStripButton*>(pWidget)) pGroup->add_button(pButton);
             else pGroup->add_widget(pWidget);
         }
         pPage->add_group(pGroup);
     };
-    for (const std::string& token : str::split(uiList, ",")) {
-        const std::string item = str::trim(token);
+    CtMenu::for_each_ui_item(uiList, [&](const std::string& item, const std::string* pSubItems) {
         if ("separator" == item) f_end_group();
-        else if (not item.empty() and not ("toggle_show_timeline_panel" == item and not _pCtConfig->timelineEnabled) and
-                 (STYLE_ITEM == item or _pCtMainWin->get_ct_menu().find_action(item))) {
-            commands.push_back(item);
+        else if ("toggle_show_timeline_panel" != item or _pCtConfig->timelineEnabled) {
+            items.emplace_back(item, pSubItems ? std::optional<std::string>{*pSubItems} : std::nullopt);
         }
-    }
+    });
     f_end_group();
     if ("nodes" == tabId) {
         _pNodeDates = _new_information_label("strip_node_dates");
@@ -903,8 +974,6 @@ void CtToolStrip::update_states()
     f_set("toggle_show_tree", _pCtConfig->treeVisible);
     f_set("toggle_show_timeline_panel", _pCtConfig->timelinePanelVisible);
     f_set("toggle_show_statusbar", _pCtConfig->statusbarVisible);
-    f_set("toggle_show_menubar", _pCtConfig->menubarVisible);
-    f_set("toggle_show_treelines", _pCtConfig->treeLinesVisible);
     f_set("toggle_fullscreen", _pCtMainWin->isFullScreen());
     f_set("spellcheck_toggle", _pCtConfig->enableSpellCheck);
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();

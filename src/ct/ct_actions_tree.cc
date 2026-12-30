@@ -518,14 +518,6 @@ void CtActions::tree_info()
     if (_pCtMainWin->get_tree_store().populate_summary_info(summaryInfo)) CtDialogs::summary_info_dialog(_pCtMainWin, summaryInfo);
 }
 
-void CtActions::tree_clear_property_exclude_from_search()
-{
-    CT_ONE_ACTION_AT_A_TIME();
-    if (not _is_tree_not_empty_or_error()) return;
-    const unsigned numChanged = _pCtMainWin->get_tree_store().tree_clear_property_exclude_from_search();
-    CtDialogs::info_dialog(str::format(_("%s Nodes Properties Changed"), std::to_string(numChanged)), *_pCtMainWin);
-}
-
 // ---- Password protected areas
 
 void CtActions::node_protect()

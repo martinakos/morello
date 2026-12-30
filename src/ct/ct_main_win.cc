@@ -41,7 +41,6 @@
 #include "ct_tree_view.h"
 #include <QGuiApplication>
 #include <QMenu>
-#include <QMenuBar>
 #include <QScreen>
 #include <QSplitter>
 #include <QVBoxLayout>
@@ -112,7 +111,6 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pTreePanel->set_find_action(_uCtMenu->find_action("select_node")->pAction);
     _pTreePanel->signal_find_left().connect([this]() { _pTextView->setFocus(); });
     _uCtMenu->set_recent_docs_filler([this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); });
-    menu_rebuild_menubar();
     _pToolStrip = new CtToolStrip{this,
         [this](QMenu* pMenu) { _build_undo_menu(pMenu, true/*isUndo*/); },
         [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
@@ -197,7 +195,6 @@ void CtMainWin::apply_for_each_window(const std::function<void(CtMainWin*)>& fun
 void CtMainWin::config_apply()
 {
     show_hide_tree_view(_pCtConfig->treeVisible);
-    show_hide_menubar(_pCtConfig->menubarVisible);
     show_hide_statusbar(_pCtConfig->statusbarVisible);
     show_hide_timeline_panel(_pCtConfig->timelinePanelVisible);
     update_theme();
@@ -335,17 +332,6 @@ void CtMainWin::show_hide_statusbar(const bool visible) { _pStatusBar->setVisibl
 void CtMainWin::show_hide_tree_lines() { _pTreeView->viewport()->update(); }
 void CtMainWin::show_hide_timeline_panel(const bool visible) { _pTimelinePanel->setVisible(_pCtConfig->timelineEnabled and visible); }
 
-void CtMainWin::show_hide_menubar(const bool visible)
-{
-    menuBar()->setVisible(visible);
-}
-
-void CtMainWin::menu_rebuild_menubar()
-{
-    _uCtMenu->build_menubar(menuBar());
-    if (_pToolStrip) _pToolStrip->rebuild_file_menu();
-}
-
 void CtMainWin::menu_rebuild_tool_strip()
 {
     _pToolStrip->rebuild();
@@ -355,7 +341,6 @@ void CtMainWin::icon_set_changed()
 {
     CtIcons::set_icon_set(_pCtConfig->iconSet);
     _uCtMenu->update_shortcuts(); // gives the actions their icons
-    menu_rebuild_menubar();
     menu_rebuild_tool_strip();
     _uCtTreestore->update_nodes_icon();
     _pTimelinePanel->update_show_icons();

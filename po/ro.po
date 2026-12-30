@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "Fișier CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Dimensiunea maximă pentru fișierele încorporate este de %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Dimensiunea maximă pentru fișierele atașate este de %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Dorești să continui?"
@@ -228,11 +228,11 @@ msgstr "Editează ancoră"
 msgid "No anchor named '%s' found"
 msgstr "Nicio ancoră numită '%s' nu a fost găsită"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Fișierul integrat nu se poate edita în nodul ce permite doar citirea."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Fișierul atașat nu se poate edita în nodul ce permite doar citirea."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Fișier încorporat actualizat automat:"
+msgid "Attached File Automatically Updated:"
+msgstr "Fișier atașat actualizat automat:"
 
 msgid "Rename"
 msgstr "Redenumește"
@@ -297,10 +297,6 @@ msgstr "Noul părinte selectat este în continuare vechiul părinte!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Noul părinte nu poate să fie unul din copii săi!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Proprietăți nod schimbate"
 
 msgid "This node is already password protected."
 msgstr "Acest nod este deja protejat cu parolă."
@@ -600,14 +596,8 @@ msgstr "Cel puțin o zonă protejată cu parolă a fost omisă pentru că este b
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Cel puțin un nod a fost evitat din cauza unor reguli de excludere activate "
-"în proprietățile nodului.\n"
-"Pentru a elimina toate regulile de excludere, utilizează meniul: \n"
-"Caută -> Elimină toate regulile de excludere din căutare"
+"properties."
+msgstr "Cel puțin un nod a fost evitat din cauza unor reguli de excludere activate în proprietățile nodului."
 
 msgid "Node Name"
 msgstr "Nume nod"
@@ -969,8 +959,8 @@ msgstr "Număr de imagini"
 msgid "Number of LatexBoxes"
 msgstr "Număr de LatexBox-uri"
 
-msgid "Number of Embedded Files"
-msgstr "Număr de fișiere integrate"
+msgid "Number of Attached Files"
+msgstr "Număr de fișiere atașate"
 
 msgid "Number of Tables"
 msgstr "Număr de tabele"
@@ -1213,9 +1203,6 @@ msgstr "_Adaugă în dicționar"
 msgid "_Ignore"
 msgstr "_Ignoră"
 
-msgid "Show Menubar:"
-msgstr "Arată bara de status:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1266,40 +1253,22 @@ msgstr ""
 msgid "Move to '%s'"
 msgstr "Mută în '%s'"
 
-msgid "_File"
-msgstr "_Fișier"
-
-msgid "_Edit"
-msgstr "_Editează"
-
-msgid "_Insert"
-msgstr "_Inserează"
-
 msgid "F_ormat"
 msgstr "F_ormatează"
-
-msgid "_Tree"
-msgstr "_Arbore"
 
 msgid "Too_ls"
 msgstr "Une_lte"
 
-msgid "_Search"
-msgstr "_Căutare"
-
-msgid "_View"
-msgstr "_Vizionează"
-
 msgid "_Help"
 msgstr "_Ajutor"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Nod _Mută"
 
 msgid "Password _Protection"
 msgstr "_Protecție cu parolă"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Sor_teaza Noduri"
 
 msgid "_Import"
@@ -2146,22 +2115,14 @@ msgstr "Afișează _Mesajul tuturor potrivirilor..."
 msgid "Show Search All Matches Dialog"
 msgstr "Afișează mesajul tuturor potrivirilor"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Șterge toate excepțiile din căutare"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Șterge toate particularitățile de excludere ale nodurilor de arbore din "
-"căutare"
-
 msgid "View"
 msgstr "Vizualizează"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Arată/ascunde _Exploratorul de arbori"
+msgid "Show/Hide _Node Tree"
+msgstr "Arată/ascunde _arborele nodurilor"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Comută arată/ascunde arbore"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Comută arată/ascunde arborele nodurilor"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Arată/ascunde cronologia"
@@ -2169,23 +2130,11 @@ msgstr "_Arată/ascunde cronologia"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Arată sau ascunde panoul cronologiei"
 
-msgid "Show/Hide _Menubar"
-msgstr "Arată/ascunde bara de status"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Comută arată/ascunde bara de status"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Arată/ascunde bara de status"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Comută arată/ascunde bara de status"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Arată/ascunde _Nodul rândurilor părinte către copil"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Comută arată/ascunde rânduri între nodul părinte și copil"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Comută _Focus Tree/text"
@@ -2361,32 +2310,32 @@ msgstr "Copiază linkul ancorei"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Copiază linkul către ancora de bază în clipboard"
 
-msgid "C_ut Embedded File"
-msgstr "_Taie fișierul integrat"
+msgid "C_ut Attached File"
+msgstr "_Taie fișierul atașat"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Taie fișierul integrat selectat"
+msgid "Cut the Selected Attached File"
+msgstr "Taie fișierul atașat selectat"
 
-msgid "_Copy Embedded File"
-msgstr "_Copiază fișierul integrat"
+msgid "_Copy Attached File"
+msgstr "_Copiază fișierul atașat"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Copiază fișierul integrat selectat"
+msgid "Copy the Selected Attached File"
+msgstr "Copiază fișierul atașat selectat"
 
-msgid "_Delete Embedded File"
-msgstr "_Șterge fișierul integrat"
+msgid "_Delete Attached File"
+msgstr "_Șterge fișierul atașat"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Șterge fișierul integrat selectat"
+msgid "Delete the Selected Attached File"
+msgstr "Șterge fișierul atașat selectat"
 
-msgid "Open Embedded File"
-msgstr "Deschide fișierul integrat"
+msgid "Open Attached File"
+msgstr "Deschide fișierul atașat"
 
 msgid "_Rename"
 msgstr "_Redenumește"
 
-msgid "Rename Embedded File"
-msgstr "Redenumește fișierul integrat"
+msgid "Rename Attached File"
+msgstr "Redenumește fișierul atașat"
 
 msgid "_Edit LatexBox..."
 msgstr "Editează LatexBox..."
@@ -2469,26 +2418,20 @@ msgstr "Copiază linkul selectat"
 msgid "Dismiss the Selected Link"
 msgstr "Omite linkul selectat"
 
-msgid "Tree Explorer"
-msgstr "Explorator de arbore"
-
 msgid "Theme"
 msgstr "Temă"
 
-msgid "Interface"
-msgstr "Interfață"
-
 msgid "Toolbar"
 msgstr "Bar unelte"
-
-msgid "Menu Bar"
-msgstr "Bara de meniu"
 
 msgid "Context Menus"
 msgstr "Meniuri contextuale"
 
 msgid "Keyboard Shortcuts"
 msgstr "Scurtături tastatură"
+
+msgid "General"
+msgstr "General"
 
 msgid "Miscellaneous"
 msgstr "Diverse"
@@ -2517,8 +2460,8 @@ msgstr "Setări inițiale"
 msgid "Timestamp Format"
 msgstr "Format indice timp"
 
-msgid "Embedded File Size Limit"
-msgstr "Limita de mărime a fișierelor încorporate"
+msgid "Attached File Size Limit"
+msgstr "Limita de mărime a fișierelor atașate"
 
 msgid "MB"
 msgstr "MB"
@@ -2532,8 +2475,8 @@ msgstr "Încadrează liniile în nodurile noi"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "La triplu click selectează întreg apragraful"
 
-msgid "Text Editor"
-msgstr "Editor de text"
+msgid "Symbols and Replacements"
+msgstr "Simboluri și înlocuiri"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Activează înlocuire automată citate inteligente"
@@ -2547,8 +2490,8 @@ msgstr "Înlocuiri automate simboluri compatibile"
 msgid "Only at the Start of the Line"
 msgstr "Numai la începutul unui rând"
 
-msgid "Default Text Nodes Icons"
-msgstr "Pictograme noduri text implicite"
+msgid "Default Node Icons"
+msgstr "Pictograme implicite ale nodurilor"
 
 msgid "Use Different Cherries per Level"
 msgstr "Utilizează cireșe diferite pe nivel"
@@ -2591,6 +2534,9 @@ msgstr "Număr de copii backup pentru păstrat"
 
 msgid "Custom Backup Directory"
 msgstr "Director pentru backup ajustabil"
+
+msgid "Password Protection"
+msgstr "Protecție cu parolă"
 
 msgid "Reload Document From Last Session"
 msgstr "Reîncarcă document din ultima sesiune"
@@ -2744,6 +2690,9 @@ msgstr "Culoare de evidențiere"
 msgid "Display"
 msgstr "Afișare"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Arată liniile dintre noduri și subnoduri"
+
 msgid "Show Node Icons"
 msgstr "Arată pictogramele nodurilor"
 
@@ -2764,14 +2713,11 @@ msgstr "Sigur doriți să goliți cronologia?"
 msgid "Actions"
 msgstr "Acțiuni"
 
-msgid "Scalable Tags"
-msgstr "Etichete scalabile"
+msgid "Headings and Small Text"
+msgstr "Titluri și text mic"
 
-msgid "Text Color Foreground"
-msgstr "Text _culoare prim-plan"
-
-msgid "Text Color Background"
-msgstr "Text _culoare fundal"
+msgid "Text Color"
+msgstr "Culoarea textului"
 
 msgid "Small"
 msgstr "Mic"
@@ -2835,6 +2781,9 @@ msgstr "Stilul textului"
 msgid "New Submenu..."
 msgstr "Submeniu nou..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Meniu pentru butonul „%s”"
+
 msgid "Move to Parent..."
 msgstr "Mută în meniul părinte..."
 
@@ -2856,15 +2805,6 @@ msgstr "Filă:"
 msgid "Remove Selected"
 msgstr "Elimină selecția"
 
-msgid "Move Menu Up"
-msgstr "Mută meniul în sus"
-
-msgid "Move Menu Down"
-msgstr "Mută meniul în jos"
-
-msgid "Menu:"
-msgstr "Meniu:"
-
 msgid "Link"
 msgstr "Legătură"
 
@@ -2883,8 +2823,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Ancoră"
 
-msgid "Embedded File"
-msgstr "Fișier încorporat"
+msgid "Attached File"
+msgstr "Fișier atașat"
 
 msgid "Context Menu:"
 msgstr "Meniu contextual:"
@@ -3035,6 +2975,9 @@ msgstr "Titlu 3"
 msgid "Heading 4"
 msgstr "Titlu 4"
 
+msgid "Case"
+msgstr "Majuscule"
+
 msgid "Heading 5"
 msgstr "Titlu 5"
 
@@ -3107,11 +3050,8 @@ msgstr "Protejează"
 msgid "Delete"
 msgstr "Șterge"
 
-msgid "Up"
-msgstr "Sus"
-
-msgid "Down"
-msgstr "Jos"
+msgid "Move"
+msgstr "Mută"
 
 msgid "Sort"
 msgstr "Sortează"

@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV datoteka"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Maksimalna veličina ugrađenih datoteka je %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Maksimalna veličina priloženih datoteka je %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Želite li nastaviti?"
@@ -226,11 +226,11 @@ msgstr "Uredi sidro"
 msgid "No anchor named '%s' found"
 msgstr "Nije pronađeno sidro pod nazivom '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Nije moguće urediti umetnutu datoteku u čvoru koji je samo za čitanje."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Nije moguće urediti priloženu datoteku u čvoru koji je samo za čitanje."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Umetnuta datoteka se automatski ažurira:"
+msgid "Attached File Automatically Updated:"
+msgstr "Priložena datoteka se automatski ažurira:"
 
 msgid "Rename"
 msgstr "Preimenuj"
@@ -295,10 +295,6 @@ msgstr "Novi odabrani parent je isti kao i stari parent!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Novi parent ne može biti jedan od njegovih childova!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Svojstva čvora su promijenjena"
 
 msgid "This node is already password protected."
 msgstr "Ovaj čvor je već zaštićen lozinkom."
@@ -596,14 +592,8 @@ msgstr "Najmanje jedno područje zaštićeno lozinkom je preskočeno jer je zakl
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Najmanje jedan čvor je preskočen zbog izuzetaka postavljenih u svojstvima "
-"čvora.\n"
-"Kako biste izbrisali sve izuzetke, koristite izbornik:\n"
-"Pretraživanje -> Očisti sve izuzetke iz pretraživanja"
+"properties."
+msgstr "Najmanje jedan čvor je preskočen zbog izuzetaka postavljenih u svojstvima čvora."
 
 msgid "Node Name"
 msgstr "Naziv čvora"
@@ -965,8 +955,8 @@ msgstr "Broj slika"
 msgid "Number of LatexBoxes"
 msgstr "Broj Latex polja"
 
-msgid "Number of Embedded Files"
-msgstr "Broj ugrađenih datoteka"
+msgid "Number of Attached Files"
+msgstr "Broj priloženih datoteka"
 
 msgid "Number of Tables"
 msgstr "Broj tablica"
@@ -1206,9 +1196,6 @@ msgstr "_Dodaj u rječnik"
 msgid "_Ignore"
 msgstr "_Zanemari"
 
-msgid "Show Menubar:"
-msgstr "Prikaži/Sakrij izbornu traku:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1258,40 +1245,22 @@ msgstr "Dokument je ponovo učitan nakon vanjskog ažuriranja u datoteku CT *."
 msgid "Move to '%s'"
 msgstr "Premjesti u '%s'"
 
-msgid "_File"
-msgstr "_Datoteka"
-
-msgid "_Edit"
-msgstr "_Uredi"
-
-msgid "_Insert"
-msgstr "_Umetni"
-
 msgid "F_ormat"
 msgstr "F_ormat"
-
-msgid "_Tree"
-msgstr "_Stablo"
 
 msgid "Too_ls"
 msgstr "Isto_Je"
 
-msgid "_Search"
-msgstr "_Pretraži"
-
-msgid "_View"
-msgstr "_Pregled"
-
 msgid "_Help"
 msgstr "_Pomoć"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Pomakni _čvor"
 
 msgid "Password _Protection"
 msgstr "_Zaštita lozinkom"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Sortiraj _čvorove"
 
 msgid "_Import"
@@ -2134,20 +2103,14 @@ msgstr "Prikaži sva _podudaranja..."
 msgid "Show Search All Matches Dialog"
 msgstr "Prikaži sva podudaranja pretrage"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Očisti sva isključenja iz pretrage"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Obriši sva svojstva čvorova stabla od izuzetaka pretrage"
-
 msgid "View"
 msgstr "PRegled"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Prikaži/sakrij _Pretraživač stabla"
+msgid "Show/Hide _Node Tree"
+msgstr "Prikaži/sakrij _stablo čvorova"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Prikaži/sakrij gumb za prikaz/sakrivanje stabla"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Prikaži/sakrij stablo čvorova"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "Prikaži/sakrij _vremensku crtu"
@@ -2155,23 +2118,11 @@ msgstr "Prikaži/sakrij _vremensku crtu"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Prikaži ili sakrij ploču vremenske crte"
 
-msgid "Show/Hide _Menubar"
-msgstr "Prikaži/Sakrij _izbornu traku"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Prikaži/sakrij gumb za prikaz/sakrivanje izborne trake"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Prikaži/Sakrij _alatnu traku"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Prikaži/sakrij gumb za prikaz/sakrivanje alatne trake"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Prikaži/sakrij _linije čvorova od parenta do childa"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Prikaži/sakrij linije između parent čvora i childern čvorova"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Prikaži/sakrij gumb za prebacivanje _fokusa između stabla/teksta"
@@ -2348,32 +2299,32 @@ msgstr "Kopiraj link sidra"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopiraj link temeljnog sidra u međuspremnik"
 
-msgid "C_ut Embedded File"
-msgstr "I_zreži ugrađenu datoteku"
+msgid "C_ut Attached File"
+msgstr "I_zreži priloženu datoteku"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Izreži odabranu ugrađenu datoteku"
+msgid "Cut the Selected Attached File"
+msgstr "Izreži odabranu priloženu datoteku"
 
-msgid "_Copy Embedded File"
-msgstr "_Kopiraj ugrađenu datoteku"
+msgid "_Copy Attached File"
+msgstr "_Kopiraj priloženu datoteku"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopiraj odabranu ugrađenu datoteku"
+msgid "Copy the Selected Attached File"
+msgstr "Kopiraj odabranu priloženu datoteku"
 
-msgid "_Delete Embedded File"
-msgstr "_Izbriši ugrađenu datoteku"
+msgid "_Delete Attached File"
+msgstr "_Izbriši priloženu datoteku"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Izbriši odabranu ugrađenu datoteku"
+msgid "Delete the Selected Attached File"
+msgstr "Izbriši odabranu priloženu datoteku"
 
-msgid "Open Embedded File"
-msgstr "Otvori ugrađenu datoteku"
+msgid "Open Attached File"
+msgstr "Otvori priloženu datoteku"
 
 msgid "_Rename"
 msgstr "_Preimenuj"
 
-msgid "Rename Embedded File"
-msgstr "Preimenuj ugrađenu datoteku"
+msgid "Rename Attached File"
+msgstr "Preimenuj priloženu datoteku"
 
 msgid "_Edit LatexBox..."
 msgstr "_Uredi Latex polje..."
@@ -2456,26 +2407,20 @@ msgstr "Kopiraj odabrani link"
 msgid "Dismiss the Selected Link"
 msgstr "Odbaci odabrani link"
 
-msgid "Tree Explorer"
-msgstr "Tree Explorer"
-
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Interface"
-msgstr "Sučelje"
-
 msgid "Toolbar"
 msgstr "Alatna traka"
-
-msgid "Menu Bar"
-msgstr "Traka izbornika"
 
 msgid "Context Menus"
 msgstr "Kontekstni izbornici"
 
 msgid "Keyboard Shortcuts"
 msgstr "Prečaci tipkovnice"
+
+msgid "General"
+msgstr "Općenito"
 
 msgid "Miscellaneous"
 msgstr "Razno"
@@ -2506,8 +2451,8 @@ msgstr "Vrati na zadano"
 msgid "Timestamp Format"
 msgstr "Format vremenske oznake"
 
-msgid "Embedded File Size Limit"
-msgstr "Ograničenje veličine ugrađenih datoteka"
+msgid "Attached File Size Limit"
+msgstr "Ograničenje veličine priloženih datoteka"
 
 msgid "MB"
 msgstr "MB"
@@ -2521,8 +2466,8 @@ msgstr "Prelomi retke u novim čvorovima"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Na trostruki klik odaberite cijeli odlomak"
 
-msgid "Text Editor"
-msgstr "Uređivač teksta"
+msgid "Symbols and Replacements"
+msgstr "Simboli i zamjene"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Omogućite automatsku zamjenu navodnika"
@@ -2536,8 +2481,8 @@ msgstr "Automatska zamjena podržanih simbola"
 msgid "Only at the Start of the Line"
 msgstr "Samo na početku linije"
 
-msgid "Default Text Nodes Icons"
-msgstr "Defaultne ikone tekstualnih čvorova"
+msgid "Default Node Icons"
+msgstr "Zadane ikone čvorova"
 
 msgid "Use Different Cherries per Level"
 msgstr "Koristite različite Cherrie po razini"
@@ -2580,6 +2525,9 @@ msgstr "Broj backupa koje treba čuvati"
 
 msgid "Custom Backup Directory"
 msgstr "Ručno odaberi backup direktorij"
+
+msgid "Password Protection"
+msgstr "Zaštita lozinkom"
 
 msgid "Reload Document From Last Session"
 msgstr "Ponovno učitavanje dokumenta iz posljednje sesije"
@@ -2733,6 +2681,9 @@ msgstr "Boja isticanja"
 msgid "Display"
 msgstr "Prikaz"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Prikaži linije između čvorova i podčvorova"
+
 msgid "Show Node Icons"
 msgstr "Prikaži ikone čvorova"
 
@@ -2753,14 +2704,11 @@ msgstr "Želite li zaista očistiti vremensku crtu?"
 msgid "Actions"
 msgstr "Radnje"
 
-msgid "Scalable Tags"
-msgstr "Prilagodljive oznake"
+msgid "Headings and Small Text"
+msgstr "Naslovi i mali tekst"
 
-msgid "Text Color Foreground"
-msgstr "Primarna boja teksta"
-
-msgid "Text Color Background"
-msgstr "Pozadinska boja teksta"
+msgid "Text Color"
+msgstr "Boja teksta"
 
 msgid "Small"
 msgstr "Malo"
@@ -2824,6 +2772,9 @@ msgstr "Stil teksta"
 msgid "New Submenu..."
 msgstr "Novi podizbornik..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Izbornik za gumb „%s”"
+
 msgid "Move to Parent..."
 msgstr "Premjesti u nadređeni izbornik..."
 
@@ -2845,15 +2796,6 @@ msgstr "Kartica:"
 msgid "Remove Selected"
 msgstr "Uklonite odabrano"
 
-msgid "Move Menu Up"
-msgstr "Pomakni izbornik gore"
-
-msgid "Move Menu Down"
-msgstr "Pomakni izbornik dolje"
-
-msgid "Menu:"
-msgstr "Izbornik:"
-
 msgid "Link"
 msgstr "Poveznica"
 
@@ -2872,8 +2814,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Sidro"
 
-msgid "Embedded File"
-msgstr "Ugrađena datoteka"
+msgid "Attached File"
+msgstr "Priložena datoteka"
 
 msgid "Context Menu:"
 msgstr "Kontekstni izbornik:"
@@ -3022,6 +2964,9 @@ msgstr "Naslov 3"
 msgid "Heading 4"
 msgstr "Naslov 4"
 
+msgid "Case"
+msgstr "Slova"
+
 msgid "Heading 5"
 msgstr "Naslov 5"
 
@@ -3094,11 +3039,8 @@ msgstr "Zaštiti"
 msgid "Delete"
 msgstr "Izbriši"
 
-msgid "Up"
-msgstr "Gore"
-
-msgid "Down"
-msgstr "Dolje"
+msgid "Move"
+msgstr "Pomakni"
 
 msgid "Sort"
 msgstr "Razvrstaj"

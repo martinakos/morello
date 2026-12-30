@@ -896,21 +896,6 @@ void CtTreeStore::nodes_sequences_fix(const CtTreeIter& father_iter, const bool 
     }
 }
 
-unsigned CtTreeStore::tree_clear_property_exclude_from_search()
-{
-    unsigned nodes_properties_changed{0u};
-    foreach([&](CtTreeIter& treeIter) {
-        if (treeIter.get_node_is_excluded_from_search() or treeIter.get_node_children_are_excluded_from_search()) {
-            treeIter.set_node_is_excluded_from_search(false);
-            treeIter.set_node_children_are_excluded_from_search(false);
-            _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &treeIter);
-            ++nodes_properties_changed;
-        }
-        return false; /* continue */
-    });
-    return nodes_properties_changed;
-}
-
 bool CtTreeStore::populate_summary_info(CtSummaryInfo& summaryInfo) const
 {
     std::string error;

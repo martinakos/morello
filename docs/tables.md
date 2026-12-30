@@ -11,7 +11,7 @@ A cell of a table works like a small page. It can hold formatted text, lists, im
 
 ## Insert a table
 
-1. Choose **Insert > Insert Table** (`Shift+Alt+H`).
+1. Press **Table**, in the **Insert** tab (`Shift+Alt+H`).
 2. Set the number of rows and columns.
 3. Press **Insert**.
 
@@ -25,7 +25,7 @@ If you select something before you insert the table, it goes into the first cell
 
 ## Edit the cells
 
-Click a cell and type. The **Home** and **Insert** tabs, the **Format** and **Insert** menus and the shortcuts work as they do on the page. Undo and redo work too.
+Click a cell and type. The **Home** and **Insert** tabs and the shortcuts work as they do on the page. Undo and redo work too.
 
 Lists work inside cells. In a list, `Tab` indents an item and `Shift+Tab` moves it back.
 

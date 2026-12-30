@@ -34,8 +34,8 @@ msgid "CSV File"
 msgstr "CSV 檔案"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "嵌入檔案的最大尺寸是 %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "附加檔案的最大尺寸是 %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "你想繼續嗎？"
@@ -218,11 +218,11 @@ msgstr "編輯錨點"
 msgid "No anchor named '%s' found"
 msgstr "未找到錨點 '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "不能編輯唯讀節點的嵌入檔案."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "不能編輯唯讀節點的附加檔案."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "嵌入檔案已自動更新："
+msgid "Attached File Automatically Updated:"
+msgstr "附加檔案已自動更新："
 
 msgid "Rename"
 msgstr "重命名"
@@ -287,10 +287,6 @@ msgstr "新選擇的父節點和原先一樣！"
 
 msgid "The new parent can't be one of his children!"
 msgstr "父節點不能是其自身的子節點！"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s節點屬性已變更"
 
 msgid "This node is already password protected."
 msgstr "此節點已受密碼保護。"
@@ -588,13 +584,8 @@ msgstr "至少有一個受密碼保護的區域因已鎖定而被略過。\n請�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"由於在節點屬性中設置了排除項，至少跳過了一個節點。\n"
-"為了清除所有排除項，請使用選單：\n"
-"搜索 -> 從搜尋中清除所有排除項"
+"properties."
+msgstr "由於在節點屬性中設置了排除項，至少跳過了一個節點。"
 
 msgid "Node Name"
 msgstr "節點名稱"
@@ -956,8 +947,8 @@ msgstr "圖片個數"
 msgid "Number of LatexBoxes"
 msgstr "LaTeXBox 個數"
 
-msgid "Number of Embedded Files"
-msgstr "嵌入檔案個數"
+msgid "Number of Attached Files"
+msgstr "附加檔案個數"
 
 msgid "Number of Tables"
 msgstr "表格個數"
@@ -1194,9 +1185,6 @@ msgstr "加入字典(_A)"
 msgid "_Ignore"
 msgstr "忽略(_I)"
 
-msgid "Show Menubar:"
-msgstr "顯示/隱藏工具欄："
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1246,40 +1234,22 @@ msgstr "因 CT* 檔案在外部被修改，檔案已重載."
 msgid "Move to '%s'"
 msgstr "移動到「%s」"
 
-msgid "_File"
-msgstr "檔案(_F)"
-
-msgid "_Edit"
-msgstr "編輯(_E)"
-
-msgid "_Insert"
-msgstr "插入(_I)"
-
 msgid "F_ormat"
 msgstr "格式化(_O)"
-
-msgid "_Tree"
-msgstr "樹型(_T)"
 
 msgid "Too_ls"
 msgstr "工具(_L)"
 
-msgid "_Search"
-msgstr "搜尋(_S)"
-
-msgid "_View"
-msgstr "查看(_V)"
-
 msgid "_Help"
 msgstr "幫助(_H)"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "節點移動(_M)"
 
 msgid "Password _Protection"
 msgstr "密碼保護(_P)"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "節點排序(_E)"
 
 msgid "_Import"
@@ -2122,20 +2092,14 @@ msgstr "顯示所有已符合的對話框(_D)..."
 msgid "Show Search All Matches Dialog"
 msgstr "顯示所有已符合的搜尋對話框"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "從搜尋中清除所有排除項(_C)"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "從搜尋中清除排除項的所有樹節點屬性"
-
 msgid "View"
 msgstr "檢視"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "顯示/隱藏樹資源管理器(_T)"
+msgid "Show/Hide _Node Tree"
+msgstr "顯示/隱藏節點樹(_T)"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "切換樹的顯示"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "切換節點樹的顯示"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "顯示/隱藏時間軸(_T)"
@@ -2143,23 +2107,11 @@ msgstr "顯示/隱藏時間軸(_T)"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "顯示或隱藏時間軸面板"
 
-msgid "Show/Hide _Menubar"
-msgstr "顯示/隱藏工具欄(_M)"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "切換工具欄的顯示"
-
 msgid "Show/Hide _Statusbar"
 msgstr "顯示/隱藏狀態列(_S)"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "切換顯示/隱藏狀態列"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "顯示/隱藏"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "切換顯示/隱藏父節點與子節點間的行"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "切換樹/文字焦點(_F)"
@@ -2335,32 +2287,32 @@ msgstr "複製錨點連結"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "將基礎錨點的連結複製到剪貼板"
 
-msgid "C_ut Embedded File"
-msgstr "剪切嵌入檔案(_U)"
+msgid "C_ut Attached File"
+msgstr "剪切附加檔案(_U)"
 
-msgid "Cut the Selected Embedded File"
-msgstr "剪切已選中的嵌入檔案"
+msgid "Cut the Selected Attached File"
+msgstr "剪切已選中的附加檔案"
 
-msgid "_Copy Embedded File"
-msgstr "複製嵌入檔案(_C)"
+msgid "_Copy Attached File"
+msgstr "複製附加檔案(_C)"
 
-msgid "Copy the Selected Embedded File"
-msgstr "複製已選中的嵌入檔案"
+msgid "Copy the Selected Attached File"
+msgstr "複製已選中的附加檔案"
 
-msgid "_Delete Embedded File"
-msgstr "刪除嵌入檔案(_D)"
+msgid "_Delete Attached File"
+msgstr "刪除附加檔案(_D)"
 
-msgid "Delete the Selected Embedded File"
-msgstr "刪除已選中的嵌入檔案"
+msgid "Delete the Selected Attached File"
+msgstr "刪除已選中的附加檔案"
 
-msgid "Open Embedded File"
-msgstr "打開嵌入檔案"
+msgid "Open Attached File"
+msgstr "打開附加檔案"
 
 msgid "_Rename"
 msgstr "重命名(_R)"
 
-msgid "Rename Embedded File"
-msgstr "命名嵌入檔案"
+msgid "Rename Attached File"
+msgstr "命名附加檔案"
 
 msgid "_Edit LatexBox..."
 msgstr "編輯 LaTeXBox(_E)..."
@@ -2443,26 +2395,20 @@ msgstr "複製已選擇連結"
 msgid "Dismiss the Selected Link"
 msgstr "取消選中連結"
 
-msgid "Tree Explorer"
-msgstr "樹型資源管理器"
-
 msgid "Theme"
 msgstr "主題"
 
-msgid "Interface"
-msgstr "介面"
-
 msgid "Toolbar"
 msgstr "工具欄"
-
-msgid "Menu Bar"
-msgstr "選單列"
 
 msgid "Context Menus"
 msgstr "快顯功能表"
 
 msgid "Keyboard Shortcuts"
 msgstr "快捷鍵"
+
+msgid "General"
+msgstr "一般"
 
 msgid "Miscellaneous"
 msgstr "雜項"
@@ -2491,8 +2437,8 @@ msgstr "還原至預設"
 msgid "Timestamp Format"
 msgstr "時間戳格式"
 
-msgid "Embedded File Size Limit"
-msgstr "嵌入檔案的大小限制"
+msgid "Attached File Size Limit"
+msgstr "附加檔案的大小限制"
 
 msgid "MB"
 msgstr "MB"
@@ -2506,8 +2452,8 @@ msgstr "新節點自動換行"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "三次點擊選擇整個段落"
 
-msgid "Text Editor"
-msgstr "文字編輯器"
+msgid "Symbols and Replacements"
+msgstr "符號與取代"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "啟動智能引號替換"
@@ -2521,8 +2467,8 @@ msgstr "啟用符號自動替換"
 msgid "Only at the Start of the Line"
 msgstr "僅在行首"
 
-msgid "Default Text Nodes Icons"
-msgstr "文字節點的預設圖示"
+msgid "Default Node Icons"
+msgstr "預設節點圖示"
 
 msgid "Use Different Cherries per Level"
 msgstr "每層級使用不同的櫻桃圖示"
@@ -2565,6 +2511,9 @@ msgstr "欲保留的備份數"
 
 msgid "Custom Backup Directory"
 msgstr "自訂備份目錄"
+
+msgid "Password Protection"
+msgstr "密碼保護"
 
 msgid "Reload Document From Last Session"
 msgstr "重載上一次通信期中的檔案"
@@ -2718,6 +2667,9 @@ msgstr "醒目顯示顏色"
 msgid "Display"
 msgstr "顯示"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "顯示節點與子節點之間的線"
+
 msgid "Show Node Icons"
 msgstr "顯示節點圖示"
 
@@ -2738,14 +2690,11 @@ msgstr "確定要清除時間軸嗎？"
 msgid "Actions"
 msgstr "動作"
 
-msgid "Scalable Tags"
-msgstr "可伸縮標籤"
+msgid "Headings and Small Text"
+msgstr "標題與小型文字"
 
-msgid "Text Color Foreground"
-msgstr "文字顏色前景"
-
-msgid "Text Color Background"
-msgstr "文字顏色背景"
+msgid "Text Color"
+msgstr "文字顏色"
 
 msgid "Small"
 msgstr "小型的"
@@ -2809,6 +2758,9 @@ msgstr "文字樣式"
 msgid "New Submenu..."
 msgstr "新增子功能表..."
 
+msgid "Menu for the Button '%s'"
+msgstr "按鈕「%s」的選單"
+
 msgid "Move to Parent..."
 msgstr "移動到上層功能表..."
 
@@ -2830,15 +2782,6 @@ msgstr "分頁:"
 msgid "Remove Selected"
 msgstr "移除所選"
 
-msgid "Move Menu Up"
-msgstr "上移功能表"
-
-msgid "Move Menu Down"
-msgstr "下移功能表"
-
-msgid "Menu:"
-msgstr "功能表："
-
 msgid "Link"
 msgstr "連結"
 
@@ -2857,8 +2800,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "錨點"
 
-msgid "Embedded File"
-msgstr "嵌入檔案"
+msgid "Attached File"
+msgstr "附加檔案"
 
 msgid "Context Menu:"
 msgstr "快顯功能表："
@@ -3000,6 +2943,9 @@ msgstr "標題 3"
 msgid "Heading 4"
 msgstr "標題 4"
 
+msgid "Case"
+msgstr "大小寫"
+
 msgid "Heading 5"
 msgstr "標題 5"
 
@@ -3072,11 +3018,8 @@ msgstr "保護"
 msgid "Delete"
 msgstr "刪除"
 
-msgid "Up"
-msgstr "上移"
-
-msgid "Down"
-msgstr "下移"
+msgid "Move"
+msgstr "移動"
 
 msgid "Sort"
 msgstr "排序"

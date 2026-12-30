@@ -40,7 +40,7 @@ msgid "CSV File"
 msgstr "CSVファイル"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr "添付ファイルの最大容量は %s MBです。"
 
 msgid "Do you want to Continue?"
@@ -225,10 +225,10 @@ msgstr "アンカーを編集"
 msgid "No anchor named '%s' found"
 msgstr "'%s' というアンカー名は見つかりません"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "編集禁止ノードでは添付ファイルを編集できません。"
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "添付ファイルは自動更新されました:"
 
 msgid "Rename"
@@ -294,10 +294,6 @@ msgstr "現在の親ノードが選択されました、移動しません！"
 
 msgid "The new parent can't be one of his children!"
 msgstr "自分の子ノードを親ノードにすることはできません！"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s 個のノードのプロパティを変更"
 
 msgid "This node is already password protected."
 msgstr "このノードはすでにパスワードで保護されています。"
@@ -595,14 +591,8 @@ msgstr "ロックされているため、パスワードで保護された領域
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"ノードプロパティの検索除外設定に従って、一つ以上のノードをスキップしまし"
-"た。\n"
-"すべての除外設定をクリアするには、次のメニューを使用します:\n"
-"検索->すべてのノードの検索除外プロパティをクリアする"
+"properties."
+msgstr "ノードプロパティの検索除外設定に従って、一つ以上のノードをスキップしました。"
 
 msgid "Node Name"
 msgstr "ノード名"
@@ -964,7 +954,7 @@ msgstr "画像の数"
 msgid "Number of LatexBoxes"
 msgstr "Latex ボックスの数"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "添付ファイルの数"
 
 msgid "Number of Tables"
@@ -1206,9 +1196,6 @@ msgstr "辞書に追加(_A)"
 msgid "_Ignore"
 msgstr "無視(_I)"
 
-msgid "Show Menubar:"
-msgstr "メニューバーを表示:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1258,40 +1245,22 @@ msgstr "外部でCT* ファイルが更新されたため、ドキュメント�
 msgid "Move to '%s'"
 msgstr "'%s' へ移動"
 
-msgid "_File"
-msgstr "ファイル(_F)"
-
-msgid "_Edit"
-msgstr "編集(_E)"
-
-msgid "_Insert"
-msgstr "挿入(_I)"
-
 msgid "F_ormat"
 msgstr "書式(_O)"
-
-msgid "_Tree"
-msgstr "ツリー(_T)"
 
 msgid "Too_ls"
 msgstr "ツール(_L)"
 
-msgid "_Search"
-msgstr "検索(_S)"
-
-msgid "_View"
-msgstr "表示(_V)"
-
 msgid "_Help"
 msgstr "ヘルプ(_H)"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "ノードの移動(_M)"
 
 msgid "Password _Protection"
 msgstr "パスワード保護(_P)"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "ノードの並び替え(_E)"
 
 msgid "_Import"
@@ -2134,20 +2103,14 @@ msgstr "検索結果一覧ダイアログを表示(_D)..."
 msgid "Show Search All Matches Dialog"
 msgstr "検索結果一覧ダイアログを表示する"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "すべてのノードの検索除外プロパティをクリアする(_C)"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "すべてのノードの検索除外プロパティをクリアする"
-
 msgid "View"
 msgstr "表示"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "ツリーを表示/隠す(_T)"
+msgid "Show/Hide _Node Tree"
+msgstr "ノードツリーを表示/隠す(_T)"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "ツリーを表示/隠す"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "ノードツリーを表示/隠す"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "タイムラインの表示/非表示(_T)"
@@ -2155,23 +2118,11 @@ msgstr "タイムラインの表示/非表示(_T)"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "タイムラインパネルの表示/非表示を切り替え"
 
-msgid "Show/Hide _Menubar"
-msgstr "メニューバーを表示/隠す(_M)"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "メニューバーの表示切り替え"
-
 msgid "Show/Hide _Statusbar"
 msgstr "ステータスバーを表示/隠す(_S)"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "ステータスバーの表示切り替え"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "親子ノード間の線を表示/隠す(_L)"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "親子ノード間の線の表示切り替え"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "フォーカスをツリー/エディタに切り替え(_F)"
@@ -2347,31 +2298,31 @@ msgstr "アンカーへのリンクをコピー"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "直下のアンカーへのリンクをクリップボードにコピー"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "添付ファイルを切り取り(_U)"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr "選択添付ファイルを切り取り"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "添付ファイルをコピー(_C)"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr "選択添付ファイルをコピー"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "添付ファイルを削除(_D)"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr "選択添付ファイルを削除"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr "添付ファイルを開く"
 
 msgid "_Rename"
 msgstr "名前変更(_R)"
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr "添付ファイルの名前変更"
 
 msgid "_Edit LatexBox..."
@@ -2455,26 +2406,20 @@ msgstr "選択リンクをコピー"
 msgid "Dismiss the Selected Link"
 msgstr "選択リンクを解除"
 
-msgid "Tree Explorer"
-msgstr "ツリー"
-
 msgid "Theme"
 msgstr "テーマ"
 
-msgid "Interface"
-msgstr "インターフェース"
-
 msgid "Toolbar"
 msgstr "ツールバー"
-
-msgid "Menu Bar"
-msgstr "メニューバー"
 
 msgid "Context Menus"
 msgstr "コンテキストメニュー"
 
 msgid "Keyboard Shortcuts"
 msgstr "キーボード ショートカット"
+
+msgid "General"
+msgstr "全般"
 
 msgid "Miscellaneous"
 msgstr "その他"
@@ -2503,8 +2448,8 @@ msgstr "既定に初期化"
 msgid "Timestamp Format"
 msgstr "日時の書式"
 
-msgid "Embedded File Size Limit"
-msgstr "埋め込みファイルのサイズ上限"
+msgid "Attached File Size Limit"
+msgstr "添付ファイルのサイズ上限"
 
 msgid "MB"
 msgstr "MB"
@@ -2518,8 +2463,8 @@ msgstr "新しいノードで行を折り返す"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "3回クリックで段落全体を選択"
 
-msgid "Text Editor"
-msgstr "テキストエディター"
+msgid "Symbols and Replacements"
+msgstr "記号と置換"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "スマート クォートの自動置換を有効にする"
@@ -2533,8 +2478,8 @@ msgstr "対応する記号の自動置換"
 msgid "Only at the Start of the Line"
 msgstr "行頭のみ"
 
-msgid "Default Text Nodes Icons"
-msgstr "既定のテキスト ノードのアイコン"
+msgid "Default Node Icons"
+msgstr "既定のノードアイコン"
 
 msgid "Use Different Cherries per Level"
 msgstr "レベルごとに異なるチェリー画像を使用する"
@@ -2577,6 +2522,9 @@ msgstr "保存するバックアップの最大数"
 
 msgid "Custom Backup Directory"
 msgstr "バックアップディレクトリを指定する"
+
+msgid "Password Protection"
+msgstr "パスワード保護"
 
 msgid "Reload Document From Last Session"
 msgstr "起動時に最後のセッションのドキュメントを読み込む"
@@ -2730,6 +2678,9 @@ msgstr "強調表示の色"
 msgid "Display"
 msgstr "表示"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "ノードとサブノードの間に線を表示する"
+
 msgid "Show Node Icons"
 msgstr "ノードのアイコンを表示"
 
@@ -2750,14 +2701,11 @@ msgstr "タイムラインを消去してもよろしいですか?"
 msgid "Actions"
 msgstr "操作"
 
-msgid "Scalable Tags"
-msgstr "拡大縮小可能なタグ"
+msgid "Headings and Small Text"
+msgstr "見出しと小さい文字"
 
-msgid "Text Color Foreground"
-msgstr "文字色"
-
-msgid "Text Color Background"
-msgstr "背景色"
+msgid "Text Color"
+msgstr "文字の色"
 
 msgid "Small"
 msgstr "小さい"
@@ -2821,6 +2769,9 @@ msgstr "文字のスタイル"
 msgid "New Submenu..."
 msgstr "新しいサブメニュー..."
 
+msgid "Menu for the Button '%s'"
+msgstr "ボタン「%s」のメニュー"
+
 msgid "Move to Parent..."
 msgstr "親メニューへ移動..."
 
@@ -2842,15 +2793,6 @@ msgstr "タブ:"
 msgid "Remove Selected"
 msgstr "選択項目の削除"
 
-msgid "Move Menu Up"
-msgstr "メニューを上へ"
-
-msgid "Move Menu Down"
-msgstr "メニューを下へ"
-
-msgid "Menu:"
-msgstr "メニュー:"
-
 msgid "Link"
 msgstr "リンク"
 
@@ -2869,8 +2811,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "アンカー"
 
-msgid "Embedded File"
-msgstr "埋め込みファイル"
+msgid "Attached File"
+msgstr "添付ファイル"
 
 msgid "Context Menu:"
 msgstr "コンテキストメニュー:"
@@ -3019,6 +2961,9 @@ msgstr "見出し 3"
 msgid "Heading 4"
 msgstr "見出し 4"
 
+msgid "Case"
+msgstr "大/小文字"
+
 msgid "Heading 5"
 msgstr "見出し 5"
 
@@ -3091,11 +3036,8 @@ msgstr "保護"
 msgid "Delete"
 msgstr "削除"
 
-msgid "Up"
-msgstr "上へ"
-
-msgid "Down"
-msgstr "下へ"
+msgid "Move"
+msgstr "移動"
 
 msgid "Sort"
 msgstr "並べ替え"

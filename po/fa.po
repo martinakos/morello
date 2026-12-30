@@ -39,8 +39,8 @@ msgid "CSV File"
 msgstr "فایلCSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "حداکثر حجم برای فایل تعبیه شده  %s  مگابایت است."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "حداکثر حجم برای فایل پیوست %s مگابایت است."
 
 msgid "Do you want to Continue?"
 msgstr "آیا مایل به ادامه هستید؟"
@@ -225,11 +225,11 @@ msgstr "ویرایش لنگر"
 msgid "No anchor named '%s' found"
 msgstr "هیچ لنگری با نام '%s' یافت نشد"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "نمی توان فایل تعبیه شده را در حالت فقط خواندنی ویرایش نمود."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "نمی توان فایل پیوست را در حالت فقط خواندنی ویرایش نمود."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "فابل تعبیه شده به صورت خودکار به رو رسانی شد:"
+msgid "Attached File Automatically Updated:"
+msgstr "فایل پیوست به صورت خودکار به رو رسانی شد:"
 
 msgid "Rename"
 msgstr "تغییر نام"
@@ -294,10 +294,6 @@ msgstr "والد انتخاب شده جدید همچنان والد قدیمی �
 
 msgid "The new parent can't be one of his children!"
 msgstr "والد جدید نمی تواند فرزند خود باشد!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s مشخصات گره تغییر نمود"
 
 msgid "This node is already password protected."
 msgstr "این گره از پیش با رمز عبور محافظت شده است."
@@ -595,13 +591,8 @@ msgstr "دست‌کم یک بخش محافظت‌شده با رمز عبور ک�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"حداقل یک گره به دلیل استثناهای تعیین شده در ویژگی های گره نادیده گرفته شد..\n"
-"برای پاک کردن همه موارد استثنا، از منو استفاده کنید:\n"
-"جستجو -> پاک کردن همه موارد استثنا از جستجو"
+"properties."
+msgstr "حداقل یک گره به دلیل استثناهای تعیین شده در ویژگی های گره نادیده گرفته شد.."
 
 msgid "Node Name"
 msgstr "نام گره"
@@ -963,8 +954,8 @@ msgstr "تعداد تصاویر"
 msgid "Number of LatexBoxes"
 msgstr "تعداد جعبه های لاتکس"
 
-msgid "Number of Embedded Files"
-msgstr "تعداد فایل های تعبیه شده"
+msgid "Number of Attached Files"
+msgstr "تعداد فایل‌های پیوست"
 
 msgid "Number of Tables"
 msgstr "تعداد جداول"
@@ -1202,9 +1193,6 @@ msgstr "افزودن به واژه‌نامه"
 msgid "_Ignore"
 msgstr "نادیده گرفتن"
 
-msgid "Show Menubar:"
-msgstr "نمایش نوار منو:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1254,40 +1242,22 @@ msgstr "بارگذاری مجدد سند بعد از به روز رسانی فا
 msgid "Move to '%s'"
 msgstr "انتقال به '%s'"
 
-msgid "_File"
-msgstr "فایل"
-
-msgid "_Edit"
-msgstr "ویرایش"
-
-msgid "_Insert"
-msgstr "درج"
-
 msgid "F_ormat"
 msgstr "قالب"
-
-msgid "_Tree"
-msgstr "درخت"
 
 msgid "Too_ls"
 msgstr "ابزارها"
 
-msgid "_Search"
-msgstr "جستجو"
-
-msgid "_View"
-msgstr "نما"
-
 msgid "_Help"
 msgstr "کمک"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "جابجایی گره"
 
 msgid "Password _Protection"
 msgstr "محافظت با رمز عبور"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "مرتب سازی گره ها"
 
 msgid "_Import"
@@ -2130,20 +2100,14 @@ msgstr "نمایش تمام موارد مطابق..."
 msgid "Show Search All Matches Dialog"
 msgstr "نمایش جستجو تمام موارد مطابق"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "پاکسازی تمام محدودیت ها از جستجو"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "پاکسازی تمام مشخصات گره های درخت از محدودیت های جستجو"
-
 msgid "View"
 msgstr "نما"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "نمایش/مخفی کاوشگر درخت"
+msgid "Show/Hide _Node Tree"
+msgstr "نمایش/مخفی درخت گره‌ها"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "تغییر وضعیت نمایش/مخفی درخت"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "تغییر وضعیت نمایش/مخفی درخت گره‌ها"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "نمایش/پنهان کردن خط زمان"
@@ -2151,23 +2115,11 @@ msgstr "نمایش/پنهان کردن خط زمان"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "نمایش یا پنهان کردن پنل خط زمان"
 
-msgid "Show/Hide _Menubar"
-msgstr "نمایش/مخفی نوار منو"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "تغییر وضعیت نمایش/مخفی نوار منو"
-
 msgid "Show/Hide _Statusbar"
 msgstr "نمایش/مخفی نوار وضعیت"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "تغییر وضعیت نمایش/مخفی نوار وضعیت"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "نمایش/مخفی گره خطوط والد به فرزند"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "تغییر وضعیت نمایش/مخفی بین گره خطوط والد و فرزند"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "تغییر وضعیت تمرکز درخت/متن"
@@ -2343,32 +2295,32 @@ msgstr "کپی پیوند لنگر"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "کپی پیوند به لنگر زیرین به کلیپ برد"
 
-msgid "C_ut Embedded File"
-msgstr "برش فایل تعبیه شده"
+msgid "C_ut Attached File"
+msgstr "برش فایل پیوست"
 
-msgid "Cut the Selected Embedded File"
-msgstr "برش فایل تعبیه شده انتخابی"
+msgid "Cut the Selected Attached File"
+msgstr "برش فایل پیوست انتخابی"
 
-msgid "_Copy Embedded File"
-msgstr "کپی فایل تعبیه شده"
+msgid "_Copy Attached File"
+msgstr "کپی فایل پیوست"
 
-msgid "Copy the Selected Embedded File"
-msgstr "کپی فایل تعبیه شده انتخابی"
+msgid "Copy the Selected Attached File"
+msgstr "کپی فایل پیوست انتخابی"
 
-msgid "_Delete Embedded File"
-msgstr "حذف فایل تعبیه شده"
+msgid "_Delete Attached File"
+msgstr "حذف فایل پیوست"
 
-msgid "Delete the Selected Embedded File"
-msgstr "حذف فایل تعبیه شده انتخابی"
+msgid "Delete the Selected Attached File"
+msgstr "حذف فایل پیوست انتخابی"
 
-msgid "Open Embedded File"
-msgstr "باز کردن فایل تعبیه شده"
+msgid "Open Attached File"
+msgstr "باز کردن فایل پیوست"
 
 msgid "_Rename"
 msgstr "تغییر نام"
 
-msgid "Rename Embedded File"
-msgstr "تغییر نام فایل تعبیه شده"
+msgid "Rename Attached File"
+msgstr "تغییر نام فایل پیوست"
 
 msgid "_Edit LatexBox..."
 msgstr "ویرایش جعبه لاتکس..."
@@ -2451,26 +2403,20 @@ msgstr "کپی پیوند انتخاب شده"
 msgid "Dismiss the Selected Link"
 msgstr "رد کردن پیوند انتخاب شده"
 
-msgid "Tree Explorer"
-msgstr "کاوشگر درخت"
-
 msgid "Theme"
 msgstr "تم"
 
-msgid "Interface"
-msgstr "رابط"
-
 msgid "Toolbar"
 msgstr "نوار ابزار"
-
-msgid "Menu Bar"
-msgstr "نوار منو"
 
 msgid "Context Menus"
 msgstr "منوهای زمینه"
 
 msgid "Keyboard Shortcuts"
 msgstr "کلید های میانبر"
+
+msgid "General"
+msgstr "عمومی"
 
 msgid "Miscellaneous"
 msgstr "متفرقه"
@@ -2499,8 +2445,8 @@ msgstr "بازنشانی به حالت پیشفرض"
 msgid "Timestamp Format"
 msgstr "قالب مهر زمانی"
 
-msgid "Embedded File Size Limit"
-msgstr "حد اندازهٔ فایل‌های جاسازی‌شده"
+msgid "Attached File Size Limit"
+msgstr "حد اندازهٔ فایل‌های پیوست"
 
 msgid "MB"
 msgstr "MB"
@@ -2514,8 +2460,8 @@ msgstr "شکستن خطوط در گره‌های جدید"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "انتخاب همه پاراگراف با کلیک سه گانه"
 
-msgid "Text Editor"
-msgstr "ویرایشگر متن"
+msgid "Symbols and Replacements"
+msgstr "نمادها و جایگزینی‌ها"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "فعالسازی  جایگزینی خودکار نقل قول های هوشمند"
@@ -2529,8 +2475,8 @@ msgstr "جایگزینی هوشمند سمیل های پشتیبانی شده"
 msgid "Only at the Start of the Line"
 msgstr "فقط در شروع خط"
 
-msgid "Default Text Nodes Icons"
-msgstr "متن پیشفرض نمادهای گره ها"
+msgid "Default Node Icons"
+msgstr "نمادهای پیش‌فرض گره‌ها"
 
 msgid "Use Different Cherries per Level"
 msgstr "استفاده از گیلاس های مختلف به ازای هر سطح"
@@ -2573,6 +2519,9 @@ msgstr "تعداد نسخ  پشتیبان برای نگهداری"
 
 msgid "Custom Backup Directory"
 msgstr "پوشه دلخواه نسخه پشتیبان"
+
+msgid "Password Protection"
+msgstr "محافظت با رمز عبور"
 
 msgid "Reload Document From Last Session"
 msgstr "بارگذاری مجدد سند از نشست قبلی"
@@ -2726,6 +2675,9 @@ msgstr "رنگ برجسته‌سازی"
 msgid "Display"
 msgstr "نمایش"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "نمایش خطوط بین گره‌ها و زیرگره‌ها"
+
 msgid "Show Node Icons"
 msgstr "نمایش نماد گره‌ها"
 
@@ -2746,14 +2698,11 @@ msgstr "آیا مطمئنید که می‌خواهید خط زمان را پاک
 msgid "Actions"
 msgstr "کارها"
 
-msgid "Scalable Tags"
-msgstr "تگ های قابل مقیاس دهی"
+msgid "Headings and Small Text"
+msgstr "سرفصل‌ها و متن کوچک"
 
-msgid "Text Color Foreground"
-msgstr "رنگ پیش زمینه متن"
-
-msgid "Text Color Background"
-msgstr "رنگ پس زمینه متن"
+msgid "Text Color"
+msgstr "رنگ متن"
 
 msgid "Small"
 msgstr "کوچک"
@@ -2817,6 +2766,9 @@ msgstr "سبک متن"
 msgid "New Submenu..."
 msgstr "زیرمنوی جدید..."
 
+msgid "Menu for the Button '%s'"
+msgstr "منو برای دکمهٔ «%s»"
+
 msgid "Move to Parent..."
 msgstr "انتقال به منوی بالاتر..."
 
@@ -2838,15 +2790,6 @@ msgstr "زبانه:"
 msgid "Remove Selected"
 msgstr "حذف انتخاب شده"
 
-msgid "Move Menu Up"
-msgstr "انتقال منو به بالا"
-
-msgid "Move Menu Down"
-msgstr "انتقال منو به پایین"
-
-msgid "Menu:"
-msgstr "منو:"
-
 msgid "Link"
 msgstr "پیوند"
 
@@ -2865,8 +2808,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "لنگر"
 
-msgid "Embedded File"
-msgstr "فایل جاسازی‌شده"
+msgid "Attached File"
+msgstr "فایل پیوست"
 
 msgid "Context Menu:"
 msgstr "منوی زمینه:"
@@ -3015,6 +2958,9 @@ msgstr "سرنویس 3"
 msgid "Heading 4"
 msgstr "سرنویس 4"
 
+msgid "Case"
+msgstr "بزرگ/کوچک"
+
 msgid "Heading 5"
 msgstr "سرنویس 5"
 
@@ -3087,11 +3033,8 @@ msgstr "محافظت"
 msgid "Delete"
 msgstr "حذف"
 
-msgid "Up"
-msgstr "بالا"
-
-msgid "Down"
-msgstr "پایین"
+msgid "Move"
+msgstr "جابجایی"
 
 msgid "Sort"
 msgstr "مرتب‌سازی"

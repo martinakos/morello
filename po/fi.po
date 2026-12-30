@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV -tiedosto"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Suurin koko upotetuille tiedostoille on %s Mt."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Suurin koko liitetiedostoille on %s Mt."
 
 msgid "Do you want to Continue?"
 msgstr "Haluatko jatkaa?"
@@ -225,11 +225,11 @@ msgstr "Muokkaa ankkuria"
 msgid "No anchor named '%s' found"
 msgstr "Ankkuria '%s' ei löydetty"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Upotettua tiedostoa ei voida muokata Vain-luku -tilassa."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Liitetiedostoa ei voida muokata Vain-luku -tilassa."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Upotetut, automaattisesti päivittyvät tiedostot:"
+msgid "Attached File Automatically Updated:"
+msgstr "Liitetiedosto päivitetty automaattisesti:"
 
 msgid "Rename"
 msgstr "Nimeä uudelleen"
@@ -294,10 +294,6 @@ msgstr "Uusi valittu vanhempi on edelleen vanha vanhempi!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Uusi vanhempi ei voi olla yksi sen jälkeläisistä!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s solmujen ominaisuuksia muutettu"
 
 msgid "This node is already password protected."
 msgstr "Tämä solmu on jo suojattu salasanalla."
@@ -595,14 +591,8 @@ msgstr "Ainakin yksi salasanalla suojattu alue ohitettiin, koska se on lukittu.\
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Vähintään yksi solmu ohitettiin solmun ominaisuuksiin asetettujen "
-"poissulkemisten takia.\n"
-"Poistaaksesi kaikki poissulkemiset, käytä valikkoa:\n"
-"Etsi -> Tyhjennä kaikki poissulkemiset hausta"
+"properties."
+msgstr "Vähintään yksi solmu ohitettiin solmun ominaisuuksiin asetettujen poissulkemisten takia."
 
 msgid "Node Name"
 msgstr "Solmun nimi"
@@ -964,8 +954,8 @@ msgstr "Kuvien lukumäärä"
 msgid "Number of LatexBoxes"
 msgstr "Latex-laatikkojen lukumäärä"
 
-msgid "Number of Embedded Files"
-msgstr "Upotettujen tiedostojen lukumäärä"
+msgid "Number of Attached Files"
+msgstr "Liitetiedostojen lukumäärä"
 
 msgid "Number of Tables"
 msgstr "Taulukkojen lukumäärä"
@@ -1207,9 +1197,6 @@ msgstr "_Lisää sanastoon"
 msgid "_Ignore"
 msgstr "_Ohita"
 
-msgid "Show Menubar:"
-msgstr "Näytä valikkopalkki:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1260,40 +1247,22 @@ msgstr ""
 msgid "Move to '%s'"
 msgstr "Siirrä kohteeseen '%s'"
 
-msgid "_File"
-msgstr "_Tiedosto"
-
-msgid "_Edit"
-msgstr "_Muokkaa"
-
-msgid "_Insert"
-msgstr "_Lisää"
-
 msgid "F_ormat"
 msgstr "Mu_otoilu"
-
-msgid "_Tree"
-msgstr "_Puu"
 
 msgid "Too_ls"
 msgstr "Työka_lut"
 
-msgid "_Search"
-msgstr "_Etsi"
-
-msgid "_View"
-msgstr "_Näkymä"
-
 msgid "_Help"
 msgstr "O_hje"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "_Siirrä solmua"
 
 msgid "Password _Protection"
 msgstr "_Salasanasuojaus"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Solmut _Järjestä"
 
 msgid "_Import"
@@ -2136,20 +2105,14 @@ msgstr "Näytä kaikki löydetyt -_dialogi"
 msgid "Show Search All Matches Dialog"
 msgstr "Näytä Etsi kaikista löydetyistä -dialogi"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Tyhjennä kaikki poissulkemiset hausta"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Tyhjennä kaikki solmun puun omaisuuksien poissulkemiset hausta"
-
 msgid "View"
 msgstr "Näkymä"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Näytä/piilota _puuselain"
+msgid "Show/Hide _Node Tree"
+msgstr "Näytä/piilota _solmupuu"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Vaihda Näytä/Piilota puu"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Vaihda Näytä/Piilota solmupuu"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "Näytä/piilota _aikajana"
@@ -2157,23 +2120,11 @@ msgstr "Näytä/piilota _aikajana"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Näytä tai piilota aikajanan paneeli"
 
-msgid "Show/Hide _Menubar"
-msgstr "Näytä/piilota _valikkopalkki"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Vaihda näytä/Piilota valikkopalkki"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Näytä/piilota _tilapalkki"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Vaihda Näytä/Piilota tilapakki"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Näytä/piilota viivat solmun vanhemmasta lapseen"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Näytä/piilota viivat solmun vanhemman ja lapsen välillä"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Vaihda k_ohdistus polku/teksti"
@@ -2349,32 +2300,32 @@ msgstr "_Kopioi ankkurilinkki"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopioi linkki sisällytettyyn ankkuriin ja leikepöydälle"
 
-msgid "C_ut Embedded File"
-msgstr "_Leikkaa upotettu tiedosto"
+msgid "C_ut Attached File"
+msgstr "_Leikkaa liitetiedosto"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Leikkaa valittu upotettu tiedosto"
+msgid "Cut the Selected Attached File"
+msgstr "Leikkaa valittu liitetiedosto"
 
-msgid "_Copy Embedded File"
-msgstr "_Kopioi upotettu tiedosto"
+msgid "_Copy Attached File"
+msgstr "_Kopioi liitetiedosto"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopioi valittu upotettu tiedosto"
+msgid "Copy the Selected Attached File"
+msgstr "Kopioi valittu liitetiedosto"
 
-msgid "_Delete Embedded File"
-msgstr "_Poista upotettu tiedosto"
+msgid "_Delete Attached File"
+msgstr "_Poista liitetiedosto"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Poista valittu upotettu tiedosto"
+msgid "Delete the Selected Attached File"
+msgstr "Poista valittu liitetiedosto"
 
-msgid "Open Embedded File"
-msgstr "Avaa upotettu tiedosto"
+msgid "Open Attached File"
+msgstr "Avaa liitetiedosto"
 
 msgid "_Rename"
 msgstr "_Nimeä"
 
-msgid "Rename Embedded File"
-msgstr "Nimeä upotettu tiedosto"
+msgid "Rename Attached File"
+msgstr "Nimeä liitetiedosto"
 
 msgid "_Edit LatexBox..."
 msgstr "_Muokkaa Latex-laatikko"
@@ -2457,26 +2408,20 @@ msgstr "Kopioi valittu linkki"
 msgid "Dismiss the Selected Link"
 msgstr "Hylkää valittu linkki"
 
-msgid "Tree Explorer"
-msgstr "Puuselain"
-
 msgid "Theme"
 msgstr "Teema"
 
-msgid "Interface"
-msgstr "Käyttöliittymä"
-
 msgid "Toolbar"
 msgstr "Työkalupalkki"
-
-msgid "Menu Bar"
-msgstr "Valikkorivi"
 
 msgid "Context Menus"
 msgstr "Pikavalikot"
 
 msgid "Keyboard Shortcuts"
 msgstr "Pikanäppäimet"
+
+msgid "General"
+msgstr "Yleiset"
 
 msgid "Miscellaneous"
 msgstr "Sekalaiset"
@@ -2506,8 +2451,8 @@ msgstr "Palauta oletus"
 msgid "Timestamp Format"
 msgstr "Aikaleiman muoto"
 
-msgid "Embedded File Size Limit"
-msgstr "Upotettujen tiedostojen enimmäiskoko"
+msgid "Attached File Size Limit"
+msgstr "Liitetiedostojen enimmäiskoko"
 
 msgid "MB"
 msgstr "MB"
@@ -2521,8 +2466,8 @@ msgstr "Rivitä rivit uusissa solmuissa"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Triplaklikatessa valitse koko kappale"
 
-msgid "Text Editor"
-msgstr "Tekstieditori"
+msgid "Symbols and Replacements"
+msgstr "Symbolit ja korvaukset"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Ota käyttöön älykäs lainauksen korvaus"
@@ -2536,8 +2481,8 @@ msgstr "Tuettujen symbolien automaattinen korvaaminen"
 msgid "Only at the Start of the Line"
 msgstr "Vain rivin alusta"
 
-msgid "Default Text Nodes Icons"
-msgstr "Oletus tekstisolmuikonit"
+msgid "Default Node Icons"
+msgstr "Solmujen oletuskuvakkeet"
 
 msgid "Use Different Cherries per Level"
 msgstr "Käytä erilaisia kirsikoita joka tasolla"
@@ -2580,6 +2525,9 @@ msgstr "Varmuuskopioiden lukumäärä"
 
 msgid "Custom Backup Directory"
 msgstr "Muokattu varmuuskopiohakemisto"
+
+msgid "Password Protection"
+msgstr "Salasanasuojaus"
 
 msgid "Reload Document From Last Session"
 msgstr "Lataa asiakirja viime sessiosta"
@@ -2733,6 +2681,9 @@ msgstr "Korostusväri"
 msgid "Display"
 msgstr "Näyttö"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Näytä viivat solmujen ja alisolmujen välillä"
+
 msgid "Show Node Icons"
 msgstr "Näytä solmujen kuvakkeet"
 
@@ -2753,14 +2704,11 @@ msgstr "Haluatko varmasti tyhjentää aikajanan?"
 msgid "Actions"
 msgstr "Toiminnot"
 
-msgid "Scalable Tags"
-msgstr "Skaalautuva merkki"
+msgid "Headings and Small Text"
+msgstr "Otsikot ja pieni teksti"
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr "Tekstin väri"
-
-msgid "Text Color Background"
-msgstr "Tekstin taustaväri"
 
 msgid "Small"
 msgstr "Pieni"
@@ -2824,6 +2772,9 @@ msgstr "Tekstin tyyli"
 msgid "New Submenu..."
 msgstr "Uusi alivalikko..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Valikko painikkeelle ”%s”"
+
 msgid "Move to Parent..."
 msgstr "Siirrä ylempään valikkoon..."
 
@@ -2845,15 +2796,6 @@ msgstr "Välilehti:"
 msgid "Remove Selected"
 msgstr "Poista valitut"
 
-msgid "Move Menu Up"
-msgstr "Siirrä valikkoa ylös"
-
-msgid "Move Menu Down"
-msgstr "Siirrä valikkoa alas"
-
-msgid "Menu:"
-msgstr "Valikko:"
-
 msgid "Link"
 msgstr "Linkki"
 
@@ -2872,8 +2814,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Ankkuri"
 
-msgid "Embedded File"
-msgstr "Upotettu tiedosto"
+msgid "Attached File"
+msgstr "Liitetiedosto"
 
 msgid "Context Menu:"
 msgstr "Pikavalikko:"
@@ -3021,6 +2963,9 @@ msgstr "Otsikko 3"
 msgid "Heading 4"
 msgstr "Otsikko 4"
 
+msgid "Case"
+msgstr "Kirjainkoko"
+
 msgid "Heading 5"
 msgstr "Otsikko 5"
 
@@ -3093,11 +3038,8 @@ msgstr "Suojaa"
 msgid "Delete"
 msgstr "Poista"
 
-msgid "Up"
-msgstr "Ylös"
-
-msgid "Down"
-msgstr "Alas"
+msgid "Move"
+msgstr "Siirrä"
 
 msgid "Sort"
 msgstr "Lajittele"

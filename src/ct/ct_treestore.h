@@ -211,7 +211,6 @@ public:
     const std::list<int64_t>&       bookmarks_get() const { return _bookmarks; }
 
     void                            nodes_sequences_fix(const CtTreeIter& father_iter, const bool process_children);
-    unsigned                        tree_clear_property_exclude_from_search();
     bool                            populate_summary_info(CtSummaryInfo& summaryInfo) const;
 
     std::string                     get_node_icon(const int nodeDepth, const uint32_t customIconId) const;

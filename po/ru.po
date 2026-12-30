@@ -53,7 +53,7 @@ msgid "CSV File"
 msgstr "Файл CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr ""
 "Максимальный размер файла превышает %s Мбайт\n"
 " "
@@ -246,10 +246,10 @@ msgstr ""
 "\n"
 "Искомый якорь <b>' %s '</b> не найден!"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "<b>\"Только чтение!\"</b> Невозможно отредактировать файл"
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "Файл автоматически обновлён:"
 
 msgid "Rename"
@@ -317,10 +317,6 @@ msgstr "Выбранная родительская ветвь уже являе
 
 msgid "The new parent can't be one of his children!"
 msgstr "Родительская ветвь не может стать дочерней!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s свойств очищено"
 
 msgid "This node is already password protected."
 msgstr "Эта ветвь уже защищена паролем."
@@ -618,14 +614,8 @@ msgstr "По крайней мере одна область, защищённа
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"По крайней мере одна ветвь была пропущена из-за установленных в её свойствач "
-"исключений.\n"
-"Чтобы снять все исключения, воспользуйтесь меню:\n"
-"Поиск -> Удалить все исключения из поиска"
+"properties."
+msgstr "По крайней мере одна ветвь была пропущена из-за установленных в её свойствач исключений."
 
 msgid "Node Name"
 msgstr "Имя"
@@ -997,7 +987,7 @@ msgstr "Изображений"
 msgid "Number of LatexBoxes"
 msgstr "LaTeX-ов"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "Файлов"
 
 msgid "Number of Tables"
@@ -1239,9 +1229,6 @@ msgstr "_Добавить в словарь"
 msgid "_Ignore"
 msgstr "_Пропустить"
 
-msgid "Show Menubar:"
-msgstr "Показать Панель меню:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1294,40 +1281,22 @@ msgstr "Документ был перезагружен после внешне
 msgid "Move to '%s'"
 msgstr "Переместить в '%s'"
 
-msgid "_File"
-msgstr "Файл"
-
-msgid "_Edit"
-msgstr "Правка"
-
-msgid "_Insert"
-msgstr "Вставка"
-
 msgid "F_ormat"
 msgstr "Формат"
-
-msgid "_Tree"
-msgstr "Дерево"
 
 msgid "Too_ls"
 msgstr "Инструменты"
 
-msgid "_Search"
-msgstr "Поиск"
-
-msgid "_View"
-msgstr "Вид"
-
 msgid "_Help"
 msgstr "Справка"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Переместить..."
 
 msgid "Password _Protection"
 msgstr "_Защита паролем"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Сортировать..."
 
 msgid "_Import"
@@ -2549,43 +2518,20 @@ msgstr ""
 "Показать окно с совпадениями найденные\n"
 "при поиске или при замене текста"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Удалить все исключения из поиска"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Удалить все исключения из поиска\n"
-"\n"
-"Удалить все исключения из свойств ветвей дерева"
-
 msgid "View"
 msgstr "Вид"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Обозреватель дерева"
+msgid "Show/Hide _Node Tree"
+msgstr "Показать/скрыть _дерево узлов"
 
-msgid "Toggle Show/Hide Tree"
-msgstr ""
-"Обозреватель дерева\n"
-"\n"
-"Показать/Скрыть обозреватель дерева, который\n"
-"позволяет просматривать древовидное представление\n"
-"документа и быстро перемещаться по его ветвям"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Показать/скрыть дерево узлов"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Показать/скрыть историю"
 
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Показать или скрыть панель истории"
-
-msgid "Show/Hide _Menubar"
-msgstr "Главное меню"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr ""
-"Главное меню\n"
-"\n"
-"Показать/Скрыть главное меню"
 
 msgid "Show/Hide _Statusbar"
 msgstr "Строка состояния"
@@ -2595,16 +2541,6 @@ msgstr ""
 "Строка состояния\n"
 "\n"
 "Показать/Скрыть строку состояния"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Линии"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr ""
-"Линии\n"
-"\n"
-"Показать/Скрыть линии связи, которые\n"
-"идут от родительской ветви к дочерним"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Переключить фокус..."
@@ -2861,47 +2797,47 @@ msgstr ""
 "\n"
 "Копировать ссылку на якорь в буфер обмена"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "Вырезать файл"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr ""
 "Вырезать файл\n"
 "\n"
 "Вырезать файл в буфер обмена"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "Копировать файл"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr ""
 "Копировать файл\n"
 "\n"
 "Копировать файл в буфер обмена"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "Удалить файл"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr ""
 "Удалить файл\n"
 "\n"
-"Удалить вложенный файл из документа"
+"Удалить прикреплённый файл из документа"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr ""
 "Открыть файл...\n"
 "\n"
-"Открыть вставленный файл"
+"Открыть прикреплённый файл"
 
 msgid "_Rename"
 msgstr "Переименовать..."
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr ""
 "Переименовать\n"
 "\n"
-"Переименовать вставленный файл"
+"Переименовать прикреплённый файл"
 
 msgid "_Edit LatexBox..."
 msgstr "Свойства LaTeX..."
@@ -3024,26 +2960,20 @@ msgstr ""
 "\n"
 "Удаляется только ссылка из документа, но не текст"
 
-msgid "Tree Explorer"
-msgstr "Обозреватель дерева"
-
 msgid "Theme"
 msgstr "Тема"
 
-msgid "Interface"
-msgstr "Интерфейс"
-
 msgid "Toolbar"
 msgstr "Панель инструментов"
-
-msgid "Menu Bar"
-msgstr "Строка меню"
 
 msgid "Context Menus"
 msgstr "Контекстные меню"
 
 msgid "Keyboard Shortcuts"
 msgstr "Горячие клавиши"
+
+msgid "General"
+msgstr "Общие"
 
 msgid "Miscellaneous"
 msgstr "Разное"
@@ -3074,8 +3004,8 @@ msgstr "Значение по умолчанию"
 msgid "Timestamp Format"
 msgstr "Формат даты"
 
-msgid "Embedded File Size Limit"
-msgstr "Предельный размер встроенных файлов"
+msgid "Attached File Size Limit"
+msgstr "Предельный размер прикреплённых файлов"
 
 msgid "MB"
 msgstr "МБ"
@@ -3089,8 +3019,8 @@ msgstr "Переносить строки в новых ветвях"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Выделять абзац тройным нажатием мыши"
 
-msgid "Text Editor"
-msgstr "Текстовый редактор"
+msgid "Symbols and Replacements"
+msgstr "Символы и замены"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Автозамена кавычек"
@@ -3104,8 +3034,8 @@ msgstr "Поддерживаемые символы"
 msgid "Only at the Start of the Line"
 msgstr "Только в начале строки"
 
-msgid "Default Text Nodes Icons"
-msgstr "Значки"
+msgid "Default Node Icons"
+msgstr "Значки узлов по умолчанию"
 
 msgid "Use Different Cherries per Level"
 msgstr "Разные вишенки для каждого уровня"
@@ -3148,6 +3078,9 @@ msgstr "Количество резервных копий"
 
 msgid "Custom Backup Directory"
 msgstr "Папка для резервных копий"
+
+msgid "Password Protection"
+msgstr "Защита паролем"
 
 msgid "Reload Document From Last Session"
 msgstr "Загружать последний открытый документ"
@@ -3301,6 +3234,9 @@ msgstr "Цвет выделения"
 msgid "Display"
 msgstr "Отображение"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Показывать линии между узлами и подузлами"
+
 msgid "Show Node Icons"
 msgstr "Показывать значки ветвей"
 
@@ -3321,14 +3257,11 @@ msgstr "Вы действительно хотите очистить истор
 msgid "Actions"
 msgstr "Действия"
 
-msgid "Scalable Tags"
-msgstr "Масштабируемые теги"
+msgid "Headings and Small Text"
+msgstr "Заголовки и мелкий текст"
 
-msgid "Text Color Foreground"
-msgstr "Текст"
-
-msgid "Text Color Background"
-msgstr "Фон "
+msgid "Text Color"
+msgstr "Цвет текста"
 
 msgid "Small"
 msgstr "Мелкий"
@@ -3394,6 +3327,9 @@ msgstr "Стиль текста"
 msgid "New Submenu..."
 msgstr "Новое подменю..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Меню для кнопки «%s»"
+
 msgid "Move to Parent..."
 msgstr "Переместить в родительское меню..."
 
@@ -3415,15 +3351,6 @@ msgstr "Вкладка:"
 msgid "Remove Selected"
 msgstr "Удалить часто используемые команды"
 
-msgid "Move Menu Up"
-msgstr "Переместить меню вверх"
-
-msgid "Move Menu Down"
-msgstr "Переместить меню вниз"
-
-msgid "Menu:"
-msgstr "Меню:"
-
 msgid "Link"
 msgstr "Ссылка"
 
@@ -3442,8 +3369,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Якорь"
 
-msgid "Embedded File"
-msgstr "Встроенный файл"
+msgid "Attached File"
+msgstr "Прикреплённый файл"
 
 msgid "Context Menu:"
 msgstr "Контекстное меню:"
@@ -3600,6 +3527,9 @@ msgstr "Заголовок 3"
 msgid "Heading 4"
 msgstr "Заголовок 4"
 
+msgid "Case"
+msgstr "Регистр"
+
 msgid "Heading 5"
 msgstr "Заголовок 5"
 
@@ -3672,11 +3602,8 @@ msgstr "Защитить"
 msgid "Delete"
 msgstr "Удалить"
 
-msgid "Up"
-msgstr "Вверх"
-
-msgid "Down"
-msgstr "Вниз"
+msgid "Move"
+msgstr "Переместить"
 
 msgid "Sort"
 msgstr "Сортировать"

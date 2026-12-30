@@ -33,7 +33,7 @@
 class CtConfig
 {
 public:
-    static constexpr int UI_LISTS_VERSION{14}; // one more when the default buttons or menu entries change
+    static constexpr int UI_LISTS_VERSION{20}; // one more when the default buttons or menu entries change
 
     static CtConfig* GetCtConfig(); /* This is the core instance which is unique and lives with the app */
     static const CtConfig& defaults(); // the default values, without any file
@@ -42,12 +42,6 @@ public:
     bool getInitLoadFromFileOk() { return _initLoadFromFileOk; }
     bool write_to_file(const std::string filepath = "");
 
-    // A saved menu layout wins over the default, so an entry added by a new version would not
-    // be seen by who already has a config file. This puts a missing group in after an anchor entry
-    static void ensure_ui_list_has_group(std::string& rUiList,
-                                         const std::string& probeId,
-                                         const std::string& groupToInsert,
-                                         const std::string& afterAnchor);
     void move_from_tmp();
 
     // Takes over the preferences of another file, and leaves the documents, searches and
@@ -70,7 +64,6 @@ public:
     int                                         winRect[4]{10, 10, 963, 630};
     int                                         hpanedPos{349};
     bool                                        treeVisible{true};
-    bool                                        menubarVisible{false}; // its menus are in the tool strip too
     bool                                        timelinePanelVisible{false};
     int                                         hpanedRightPos{555};
     std::string                                 pickDirImport;
@@ -155,20 +148,11 @@ public:
     CtScalableTag                               scalableSmall{CtConst::SCALABLE_SMALL_DEFAULT};
 
     // [misc]
+    std::string                                 toolStripFileUiList{CtConst::TOOL_STRIP_FILE_DEFAULT};
     std::string                                 toolStripHomeUiList{CtConst::TOOL_STRIP_HOME_DEFAULT};
     std::string                                 toolStripInsertUiList{CtConst::TOOL_STRIP_INSERT_DEFAULT};
     std::string                                 toolStripNodesUiList{CtConst::TOOL_STRIP_NODES_DEFAULT};
     std::string                                 toolStripViewUiList{CtConst::TOOL_STRIP_VIEW_DEFAULT};
-    std::string                                 menubarTopLevelOrder{CtConst::MENUBAR_TOP_LEVEL_DEFAULT};
-    std::string                                 menubarFileUiList{CtConst::MENUBAR_FILE_DEFAULT};
-    std::string                                 menubarEditUiList{CtConst::MENUBAR_EDIT_DEFAULT};
-    std::string                                 menubarInsertUiList{CtConst::MENUBAR_INSERT_DEFAULT};
-    std::string                                 menubarFormatUiList{CtConst::MENUBAR_FORMAT_DEFAULT};
-    std::string                                 menubarToolsUiList{CtConst::MENUBAR_TOOLS_DEFAULT};
-    std::string                                 menubarTreeUiList{CtConst::MENUBAR_TREE_DEFAULT};
-    std::string                                 menubarSearchUiList{CtConst::MENUBAR_SEARCH_DEFAULT};
-    std::string                                 menubarViewUiList{CtConst::MENUBAR_VIEW_DEFAULT};
-    std::string                                 menubarHelpUiList{CtConst::MENUBAR_HELP_DEFAULT};
     std::string                                 popupTextUiList{CtConst::POPUP_TEXT_DEFAULT};
     std::string                                 popupImageUiList{CtConst::POPUP_IMAGE_DEFAULT};
     std::string                                 popupLatexUiList{CtConst::POPUP_LATEX_DEFAULT};

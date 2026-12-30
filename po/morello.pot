@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 20:01+0100\n"
+"POT-Creation-Date: 2026-12-30 12:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,7 +39,7 @@ msgid "CSV File"
 msgstr ""
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr ""
 
 msgid "Do you want to Continue?"
@@ -219,10 +219,10 @@ msgstr ""
 msgid "No anchor named '%s' found"
 msgstr ""
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr ""
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr ""
 
 msgid "Rename"
@@ -241,7 +241,7 @@ msgstr ""
 msgid "LaTeX"
 msgstr ""
 
-msgid "Embedded File"
+msgid "Attached File"
 msgstr ""
 
 msgid "Anchor"
@@ -308,10 +308,6 @@ msgid "The new chosen parent is still the old parent!"
 msgstr ""
 
 msgid "The new parent can't be one of his children!"
-msgstr ""
-
-#, c-format
-msgid "%s Nodes Properties Changed"
 msgstr ""
 
 msgid "This node is already password protected."
@@ -657,9 +653,7 @@ msgstr ""
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
+"properties."
 msgstr ""
 
 msgid "Question"
@@ -887,7 +881,7 @@ msgstr ""
 msgid "Number of LatexBoxes"
 msgstr ""
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr ""
 
 msgid "Number of Tables"
@@ -1129,9 +1123,6 @@ msgstr ""
 msgid "_Ignore"
 msgstr ""
 
-msgid "Show Menubar:"
-msgstr ""
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1181,40 +1172,19 @@ msgstr ""
 msgid "Move to '%s'"
 msgstr ""
 
-msgid "_File"
-msgstr ""
-
-msgid "_Edit"
-msgstr ""
-
-msgid "_Insert"
-msgstr ""
-
-msgid "F_ormat"
-msgstr ""
-
-msgid "_Tree"
-msgstr ""
-
 msgid "Too_ls"
-msgstr ""
-
-msgid "_Search"
-msgstr ""
-
-msgid "_View"
 msgstr ""
 
 msgid "_Help"
 msgstr ""
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr ""
 
 msgid "Password _Protection"
 msgstr ""
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr ""
 
 msgid "_Import"
@@ -1266,6 +1236,9 @@ msgid "_Row"
 msgstr ""
 
 msgid "_Table"
+msgstr ""
+
+msgid "F_ormat"
 msgstr ""
 
 msgid "_New Instance..."
@@ -2054,19 +2027,13 @@ msgstr ""
 msgid "Show Search All Matches Dialog"
 msgstr ""
 
-msgid "_Clear All Exclusions From Search"
-msgstr ""
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-
 msgid "View"
 msgstr ""
 
-msgid "Show/Hide _Tree Explorer"
+msgid "Show/Hide _Node Tree"
 msgstr ""
 
-msgid "Toggle Show/Hide Tree"
+msgid "Toggle Show/Hide Node Tree"
 msgstr ""
 
 msgid "Show/Hide _Timeline Panel"
@@ -2075,22 +2042,10 @@ msgstr ""
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr ""
 
-msgid "Show/Hide _Menubar"
-msgstr ""
-
-msgid "Toggle Show/Hide Menubar"
-msgstr ""
-
 msgid "Show/Hide _Statusbar"
 msgstr ""
 
 msgid "Toggle Show/Hide Statusbar"
-msgstr ""
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr ""
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
 msgstr ""
 
 msgid "Toggle _Focus Tree/Text"
@@ -2267,31 +2222,31 @@ msgstr ""
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr ""
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr ""
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr ""
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr ""
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr ""
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr ""
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr ""
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr ""
 
 msgid "_Rename"
 msgstr ""
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr ""
 
 msgid "_Edit LatexBox..."
@@ -2375,31 +2330,25 @@ msgstr ""
 msgid "Dismiss the Selected Link"
 msgstr ""
 
-msgid "Tree Explorer"
+msgid "General"
+msgstr ""
+
+msgid "Node Tree"
+msgstr ""
+
+msgid "Timeline"
 msgstr ""
 
 msgid "Theme"
 msgstr ""
 
-msgid "Interface"
-msgstr ""
-
 msgid "Toolbar"
-msgstr ""
-
-msgid "Menu Bar"
 msgstr ""
 
 msgid "Context Menus"
 msgstr ""
 
 msgid "Keyboard Shortcuts"
-msgstr ""
-
-msgid "Miscellaneous"
-msgstr ""
-
-msgid "Timeline"
 msgstr ""
 
 msgid "This Change will have Effect Only After Restarting Morello."
@@ -2417,13 +2366,16 @@ msgstr ""
 msgid "There is no dictionary installed in this computer."
 msgstr ""
 
+msgid "Miscellaneous"
+msgstr ""
+
 msgid "Reset to Default"
 msgstr ""
 
 msgid "Timestamp Format"
 msgstr ""
 
-msgid "Embedded File Size Limit"
+msgid "Attached File Size Limit"
 msgstr ""
 
 msgid "MB"
@@ -2438,7 +2390,7 @@ msgstr ""
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr ""
 
-msgid "Text Editor"
+msgid "Symbols and Replacements"
 msgstr ""
 
 msgid "Enable Smart Quotes Auto Replacement"
@@ -2453,7 +2405,7 @@ msgstr ""
 msgid "Only at the Start of the Line"
 msgstr ""
 
-msgid "Default Text Nodes Icons"
+msgid "Default Node Icons"
 msgstr ""
 
 msgid "Use Different Cherries per Level"
@@ -2465,6 +2417,12 @@ msgstr ""
 msgid "No Icon"
 msgstr ""
 
+msgid "Display"
+msgstr ""
+
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr ""
+
 msgid "Pick a Font"
 msgstr ""
 
@@ -2472,9 +2430,6 @@ msgid "Fonts"
 msgstr ""
 
 msgid "Monospace"
-msgstr ""
-
-msgid "Toolbar Icons Size"
 msgstr ""
 
 msgid "Saving"
@@ -2486,12 +2441,6 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-msgid "Lock Password Protected Areas After"
-msgstr ""
-
-msgid "Minutes of Inactivity"
-msgstr ""
-
 msgid "Create a Backup Copy Before Saving"
 msgstr ""
 
@@ -2499,6 +2448,15 @@ msgid "Number of Backups to Keep"
 msgstr ""
 
 msgid "Custom Backup Directory"
+msgstr ""
+
+msgid "Password Protection"
+msgstr ""
+
+msgid "Lock Password Protected Areas After"
+msgstr ""
+
+msgid "Minutes of Inactivity"
 msgstr ""
 
 msgid "Reload Document From Last Session"
@@ -2650,9 +2608,6 @@ msgstr ""
 msgid "Highlight Color"
 msgstr ""
 
-msgid "Display"
-msgstr ""
-
 msgid "Show Node Icons"
 msgstr ""
 
@@ -2673,13 +2628,13 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-msgid "Scalable Tags"
+msgid "Headings and Small Text"
 msgstr ""
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr ""
 
-msgid "Text Color Background"
+msgid "Highlight"
 msgstr ""
 
 msgid "Small"
@@ -2744,6 +2699,10 @@ msgstr ""
 msgid "New Submenu..."
 msgstr ""
 
+#, c-format
+msgid "Menu for the Button '%s'"
+msgstr ""
+
 msgid "Move to Parent..."
 msgstr ""
 
@@ -2762,16 +2721,10 @@ msgstr ""
 msgid "Tab:"
 msgstr ""
 
+msgid "Toolbar Icons Size"
+msgstr ""
+
 msgid "Remove Selected"
-msgstr ""
-
-msgid "Move Menu Up"
-msgstr ""
-
-msgid "Move Menu Down"
-msgstr ""
-
-msgid "Menu:"
 msgstr ""
 
 msgid "Table Cell"
@@ -2920,7 +2873,7 @@ msgstr ""
 msgid "Heading 4"
 msgstr ""
 
-msgid "Highlight"
+msgid "Case"
 msgstr ""
 
 msgid "Clear"
@@ -2998,16 +2951,10 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-msgid "Up"
-msgstr ""
-
-msgid "Down"
+msgid "Move"
 msgstr ""
 
 msgid "Sort"
-msgstr ""
-
-msgid "Node Tree"
 msgstr ""
 
 msgid "Status Bar"

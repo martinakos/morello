@@ -42,7 +42,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
-#include <QMenuBar>
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QSpinBox>
@@ -124,9 +123,9 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
         const CtStripPage* const pPage = strip().get_page(tab.id);
         ASSERT_TRUE(pPage) << tab.id;
         size_t numGroups{1};
-        for (const std::string& id : str::split(std::string{CtToolStrip::get_default_ui_list(tab.id)}, ",")) {
+        CtMenu::for_each_ui_item(CtToolStrip::get_default_ui_list(tab.id), [&](const std::string& id, const std::string* pSubItems) {
             if ("separator" == id) ++numGroups;
-            if ("separator" == id or CtConst::TOOL_STRIP_STYLE == id) continue;
+            if ("separator" == id or CtConst::TOOL_STRIP_STYLE == id) return;
             const CtMenuAction* const pAction = ctMenu.find_action(id);
             ASSERT_TRUE(pAction) << id;
             EXPECT_TRUE(CtIcons::has_line_icon(id, pAction->image)) << id;
@@ -135,22 +134,21 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
             EXPECT_FALSE(pButton->text().isEmpty()) << id;
             EXPECT_LE(pButton->text().size(), 14) << id;
             EXPECT_FALSE(pButton->icon().isNull()) << id;
-            // the one with a menu has the name of the menu
-            if (CtConst::TOOL_STRIP_SORT != id) { EXPECT_EQ(pAction->pAction->toolTip(), pButton->toolTip()) << id; }
+            EXPECT_EQ(nullptr != pSubItems, nullptr != pButton->menu()) << id;
+            // the ones that only open a menu have the name of the menu
+            EXPECT_EQ(pAction->pAction ? pAction->pAction->toolTip() : QString{CtMenu::mnemonic_remove(pAction->name)}, pButton->toolTip()) << id;
             EXPECT_EQ(Qt::NoFocus, pButton->focusPolicy()) << id;
-        }
+        });
         EXPECT_EQ(numGroups + ("nodes" == tab.id ? 1u : 0u), pPage->get_groups().size()) << tab.id;
     }
 }
 
-// The File button has the File, Tools and Help menus of the menu bar, and the icon of the program has Help too
+// The File button ends with the Tools and Help menus, and the icon of the program has Help too
 TEST_F(ToolStripTest, FileMenu)
 {
-    std::set<std::string> ofFile, ofMenuBar, ofHelp, ofLogo;
+    std::set<std::string> ofFile, ofHelp, ofLogo;
     commands_of(file_menu(), ofFile);
-    for (const char* menuId : {"FileMenu", "ToolsMenu", "HelpMenu"}) commands_of(_pWin->menuBar()->findChild<QMenu*>(menuId), ofMenuBar);
     EXPECT_GT(ofFile.size(), 30u);
-    EXPECT_EQ(ofFile, ofMenuBar);
     EXPECT_EQ("ct_new_inst", file_menu()->actions().front()->objectName());
     const auto f_last = [this](const int fromEnd) { return file_menu()->actions().at(file_menu()->actions().size() - fromEnd)->menu(); };
     ASSERT_TRUE(f_last(2) and f_last(1));
@@ -162,29 +160,36 @@ TEST_F(ToolStripTest, FileMenu)
     EXPECT_EQ(ofHelp, ofLogo);
     EXPECT_FALSE(ofFile.count("tree_parse_info"));
 
-    // both have the recent documents
     _pConfig->rememberRecentDocs = true;
     const fs::path recent{"/tmp/a recent one.ctbx"};
     _pConfig->recentDocsFilepaths.move_or_push_front(recent);
-    for (QWidget* pParent : std::vector<QWidget*>{file_menu(), _pWin->menuBar()}) {
-        QMenu* const pRecent = pParent->findChild<QMenu*>("RecentDocsSubMenu");
-        ASSERT_TRUE(pRecent);
-        Q_EMIT pRecent->aboutToShow();
-        ASSERT_FALSE(pRecent->actions().isEmpty());
-        EXPECT_TRUE(pRecent->actions().front()->text().contains("a recent one"));
-    }
+    QMenu* const pRecent = file_menu()->findChild<QMenu*>("RecentDocsSubMenu");
+    ASSERT_TRUE(pRecent);
+    Q_EMIT pRecent->aboutToShow();
+    ASSERT_FALSE(pRecent->actions().isEmpty());
+    EXPECT_TRUE(pRecent->actions().front()->text().contains("a recent one"));
     _pConfig->recentDocsFilepaths.remove(recent);
-    // a change of a menu is in both
-    _pConfig->menubarFileUiList = "ct_save,quit_app";
-    _pWin->menu_rebuild_menubar();
+    // a change of the user. The icon has Help also when File does not
+    _pConfig->toolStripFileUiList = "ct_save,{HelpMenu,ct_about,},quit_app";
+    _pWin->menu_rebuild_tool_strip();
     EXPECT_EQ("ct_save", file_menu()->actions().front()->objectName());
+    EXPECT_EQ(1, strip().get_logo_button()->menu()->actions().size());
+    _pConfig->toolStripFileUiList = "ct_save";
+    _pWin->menu_rebuild_tool_strip();
+    EXPECT_EQ(1, file_menu()->actions().size());
+    EXPECT_GT(strip().get_logo_button()->menu()->actions().size(), 3);
 }
 
-// Each command is in the strip, in the menu bar or in a right-click menu
+// Each command is in the strip, in one of its menus, in the search window or in a right-click menu
 TEST_F(ToolStripTest, EveryCommandCanBeReached)
 {
     std::set<std::string> reached;
-    for (const QAction* pMenu : _pWin->menuBar()->actions()) commands_of(pMenu->menu(), reached);
+    commands_of(file_menu(), reached);
+    for (const CtStripButton* pButton : strip().findChildren<CtStripButton*>()) {
+        if (not pButton->menu()) continue;
+        Q_EMIT pButton->menu()->aboutToShow();
+        commands_of(pButton->menu(), reached);
+    }
     EXPECT_TRUE(reached.count("tree_parse_info"));
     for (int i = 0; i < CtMenu::PopupMenuNum; ++i) {
         QMenu menu;
@@ -199,6 +204,9 @@ TEST_F(ToolStripTest, EveryCommandCanBeReached)
             EXPECT_FALSE(action.pAction->shortcut().isEmpty()) << action.id;
             continue;
         }
+        // these are in the search window, and in the list of styles
+        if (vec::exists(std::vector<std::string>{"find_in_node_names", "find_in_node", "replace_in_node", "replace_in_allnodes", "toggle_show_allmatches_dlg",
+                                                 "fmt_h1", "fmt_h2", "fmt_h3", "fmt_h4", "fmt_small", "fmt_highlight_code"}, action.id)) continue;
         // these are the Align buttons of the Table tab
         if (str::startswith(action.id, "table_cell_align_")) continue;
         if (action.pAction and not strip().get_button(action.id)) { EXPECT_TRUE(reached.count(action.id)) << action.id; }
@@ -289,19 +297,6 @@ TEST_F(ToolStripTest, TabsHideAndShowTheButtons)
     _pWin->menu_rebuild_tool_strip();
     EXPECT_EQ("nodes", strip().get_current_tab());
     EXPECT_TRUE(_pWin->get_text_view().hasFocus());
-}
-
-TEST_F(ToolStripTest, MenuBar)
-{
-    EXPECT_FALSE(_pWin->menuBar()->isVisible());
-    _pWin->get_ct_actions()->toggle_show_hide_menubar();
-    EXPECT_TRUE(_pWin->menuBar()->isVisible());
-    EXPECT_TRUE(strip().isVisible());
-    EXPECT_TRUE(strip().get_button("toggle_show_menubar")->is_on());
-    strip().set_current_tab("view");
-    QTest::mouseClick(strip().get_button("toggle_show_menubar"), Qt::LeftButton);
-    EXPECT_FALSE(_pWin->menuBar()->isVisible());
-    EXPECT_FALSE(strip().get_button("toggle_show_menubar")->is_on());
 }
 
 TEST_F(ToolStripTest, FindInAllNodes)
@@ -694,10 +689,34 @@ TEST_F(TreeFindTest, ANodeThatIsNotShownBringsTheWholeTreeBack)
     EXPECT_TRUE(shown(_other));
 }
 
+TEST_F(TreeFindTest, MoveHasAMenu)
+{
+    strip().set_current_tab("nodes");
+    CtStripButton* const pMove = strip().get_button("TreeMoveSubMenu");
+    ASSERT_TRUE(pMove and pMove->menu());
+    EXPECT_EQ("Move", pMove->text());
+    EXPECT_EQ(QToolButton::InstantPopup, pMove->popupMode());
+    Q_EMIT pMove->menu()->aboutToShow();
+    std::string ids;
+    for (const QAction* pAction : pMove->menu()->actions()) if (not pAction->isSeparator()) ids += pAction->objectName().toStdString() + " ";
+    EXPECT_EQ("tree_node_up tree_node_down tree_node_left tree_node_right tree_node_new_father ", ids);
+    CtTreeIter second = _pWin->get_tree_store().get_iter_first();
+    ++second;
+    ASSERT_TRUE(second);
+    const int64_t nodeId = second.get_node_id();
+    _pTree->set_cursor_safe(second);
+    for (const auto& [id, expected] : {std::pair{"tree_node_up", 0}, std::pair{"tree_node_down", 1}}) {
+        Q_EMIT pMove->menu()->aboutToShow();
+        pMove->menu()->findChild<QAction*>(id)->trigger();
+        QApplication::processEvents();
+        EXPECT_EQ(expected, node(nodeId).get_position()) << id;
+    }
+}
+
 TEST_F(TreeFindTest, SortHasAMenu)
 {
     strip().set_current_tab("nodes");
-    CtStripButton* const pSort = strip().get_button("tree_sibl_sort_asc");
+    CtStripButton* const pSort = strip().get_button("TreeSortSubMenu");
     ASSERT_TRUE(pSort and pSort->menu());
     EXPECT_EQ(QToolButton::InstantPopup, pSort->popupMode());
     const auto f_choose = [this, pSort](const char* id) {
@@ -730,15 +749,16 @@ TEST_F(TreeFindTest, SortHasAMenu)
     EXPECT_EQ(5, pSort->menu()->actions().size()); // four and a line
 }
 
-// The button pastes, and its arrow has the other way
+// The button pastes, and its arrow has that and the other way
 TEST_F(ToolStripTest, PasteHasAMenu)
 {
     CtStripButton* const pPaste = strip().get_button("paste_rich");
     ASSERT_TRUE(pPaste and pPaste->menu());
     EXPECT_EQ(QToolButton::MenuButtonPopup, pPaste->popupMode());
     Q_EMIT pPaste->menu()->aboutToShow();
-    ASSERT_EQ(1, pPaste->menu()->actions().size());
-    EXPECT_EQ("paste_plain", pPaste->menu()->actions()[0]->objectName());
+    ASSERT_EQ(2, pPaste->menu()->actions().size());
+    EXPECT_EQ("paste_rich", pPaste->menu()->actions()[0]->objectName());
+    EXPECT_EQ("paste_plain", pPaste->menu()->actions()[1]->objectName());
 
     const CtTextBufferPtr pBuffer = _pWin->get_text_view().get_buffer();
     const QString before = pBuffer->get_text();
@@ -746,7 +766,7 @@ TEST_F(ToolStripTest, PasteHasAMenu)
     pMime->setText("some words");
     pMime->setHtml("<b>some words</b>");
     QApplication::clipboard()->setMimeData(pMime);
-    pPaste->menu()->actions()[0]->trigger();
+    pPaste->menu()->actions()[1]->trigger();
     const QString after = pBuffer->get_text();
     EXPECT_EQ(before.size() + 10, after.size());
     const int at = static_cast<int>(after.indexOf("some words"));
@@ -754,10 +774,13 @@ TEST_F(ToolStripTest, PasteHasAMenu)
     EXPECT_TRUE(pBuffer->get_iter_at_offset(at + 2).get_attributes().empty());
 }
 
-TEST_F(ToolStripTest, DuplicateAndProtectHaveAMenu)
+// The first entry is what the button does
+TEST_F(ToolStripTest, ButtonsWithAMenu)
 {
-    for (const auto& [id, expected] : {std::pair{"tree_dup_node", "tree_dup_node_subnodes "},
-                                       std::pair{"tree_node_protect", "tree_node_change_password tree_node_unprotect tree_lock_protected "}}) {
+    for (const auto& [id, expected] : {std::pair{"cut_rich", "cut_rich cut_plain "}, std::pair{"copy_rich", "copy_rich copy_plain "},
+                                       std::pair{"tree_dup_node", "tree_dup_node tree_dup_node_subnodes tree_copy_node_subnodes tree_paste_node_subnodes "},
+                                       std::pair{"tree_node_prop", "tree_node_prop tree_parse_info tree_node_link "},
+                                       std::pair{"tree_node_protect", "tree_node_protect tree_node_change_password tree_node_unprotect tree_lock_protected "}}) {
         CtStripButton* const pButton = strip().get_button(id);
         ASSERT_TRUE(pButton and pButton->menu()) << id;
         EXPECT_EQ(QToolButton::MenuButtonPopup, pButton->popupMode()); // the button does the usual thing
@@ -770,8 +793,68 @@ TEST_F(ToolStripTest, DuplicateAndProtectHaveAMenu)
     const auto before = store.nodes_count();
     CtStripButton* const pDuplicate = strip().get_button("tree_dup_node");
     Q_EMIT pDuplicate->menu()->aboutToShow();
-    pDuplicate->menu()->actions()[0]->trigger();
+    pDuplicate->menu()->actions()[1]->trigger();
     EXPECT_GT(store.nodes_count(), before);
+}
+
+// The lists say which buttons have a menu: one of a command, one of the user, and one with a menu inside
+TEST_F(ToolStripTest, MenusOfTheUser)
+{
+    const std::string before = _pConfig->toolStripViewUiList;
+    const auto on_scope_exit = scope_guard([&](void*) { _pConfig->toolStripViewUiList = before; });
+    _pConfig->toolStripViewUiList = "{zoom_in,zoom_in,zoom_out,},copy_rich,{My_Things,zoom_reset,{Inner,ct_about,},move_to_parent:b,},"
+                                    "{Empty,},{Unknown,not_a_command,},{zoom_out,},separator,move_to_parent:b";
+    _pWin->menu_rebuild_tool_strip();
+    strip().set_current_tab("view");
+    const CtStripButton* const pZoom = strip().get_button("zoom_in");
+    ASSERT_TRUE(pZoom and pZoom->menu());
+    EXPECT_EQ(QToolButton::MenuButtonPopup, pZoom->popupMode());
+    const QList<CtStripButton*> copies = strip().get_page("view")->findChildren<CtStripButton*>("copy_rich");
+    ASSERT_EQ(1, copies.size());
+    EXPECT_FALSE(copies.front()->menu());
+    const CtStripButton* const pMine = strip().get_button("My_Things");
+    ASSERT_TRUE(pMine and pMine->menu());
+    EXPECT_EQ("My_Things", pMine->text());
+    EXPECT_EQ(QToolButton::InstantPopup, pMine->popupMode());
+    EXPECT_FALSE(pMine->icon().isNull());
+    Q_EMIT pMine->menu()->aboutToShow();
+    ASSERT_EQ(3, pMine->menu()->actions().size());
+    ASSERT_TRUE(pMine->menu()->actions()[1]->menu());
+    EXPECT_EQ("ct_about", pMine->menu()->actions()[1]->menu()->actions().front()->objectName());
+    EXPECT_EQ("Move to 'b'", pMine->menu()->actions()[2]->text());
+    // without entries there is nothing to open
+    for (const char* id : {"Empty", "Unknown"}) EXPECT_FALSE(strip().get_button(id)) << id;
+    ASSERT_TRUE(strip().get_button("zoom_out"));
+    EXPECT_FALSE(strip().get_button("zoom_out")->menu());
+    // a button for a favourite place
+    CtTreeStore& store = _pWin->get_tree_store();
+    CtTreeIter moved = store.get_node_from_node_name("e");
+    ASSERT_TRUE(moved and strip().get_button("move_to_parent:b"));
+    const int64_t nodeId = moved.get_node_id();
+    ASSERT_NE("b", moved.parent().get_node_name().raw());
+    _pWin->get_tree_view().set_cursor_safe(moved);
+    strip().get_button("move_to_parent:b")->click();
+    QApplication::processEvents();
+    EXPECT_EQ("b", store.get_node_from_node_id(nodeId).parent().get_node_name().raw());
+}
+
+// What can be done without changing the page
+TEST_F(StripFormatTest, CopyHasAMenuInAReadOnlyPage)
+{
+    _pWin->get_ct_actions()->node_toggle_read_only();
+    for (const auto& [id, isEnabled] : {std::pair{"copy_rich", true}, std::pair{"cut_rich", false}, std::pair{"paste_rich", false}}) {
+        QMenu* const pMenu = strip().get_button(id)->menu();
+        ASSERT_TRUE(pMenu) << id;
+        Q_EMIT pMenu->aboutToShow();
+        for (const QAction* pAction : pMenu->actions()) EXPECT_EQ(isEnabled, pAction->isEnabled()) << pAction->objectName().toStdString();
+    }
+    _pWin->get_ct_actions()->node_toggle_read_only();
+    cursor(0, 3);
+    QMenu* const pMenu = strip().get_button("copy_rich")->menu();
+    Q_EMIT pMenu->aboutToShow();
+    pMenu->actions()[1]->trigger();
+    EXPECT_EQ(3, QApplication::clipboard()->text().size());
+    EXPECT_FALSE(QApplication::clipboard()->mimeData()->hasHtml());
 }
 
 TEST_F(StripFormatTest, ReadOnly)
@@ -826,6 +909,33 @@ TEST_F(ToolStripTest, ArrowsOpenTheirMenus)
         }
     }
     EXPECT_GE(count, 5); // Undo or Redo may have nothing to do
+}
+
+// Under the mouse, the part that a click uses is darker: the button or its arrow
+TEST_F(ToolStripTest, TheTwoPartsOfAButtonWithAnArrow)
+{
+    strip().set_current_tab("nodes");
+    QApplication::processEvents();
+    const auto f_lightness = [](CtStripButton* pButton, const QPoint& mouse, const QPoint& at) {
+        const QPointF global = pButton->mapToGlobal(QPointF{mouse});
+        QEnterEvent enter{QPointF{mouse}, QPointF{mouse}, global};
+        QApplication::sendEvent(pButton, &enter);
+        pButton->setAttribute(Qt::WA_UnderMouse, true);
+        const QColor ret = pButton->grab().toImage().pixelColor(at);
+        pButton->setAttribute(Qt::WA_UnderMouse, false);
+        return ret.lightness();
+    };
+    CtStripButton* const pDuplicate = strip().get_button("tree_dup_node");
+    const QPoint inArrow{pDuplicate->width() - 6, 6};
+    const QPoint inButton{6, 6};
+    ASSERT_TRUE(pDuplicate->arrow_area().contains(inArrow) and not pDuplicate->arrow_area().contains(inButton));
+    EXPECT_LT(f_lightness(pDuplicate, inArrow, inArrow), f_lightness(pDuplicate, inButton, inArrow));
+    EXPECT_LT(f_lightness(pDuplicate, inButton, inButton), f_lightness(pDuplicate, inArrow, inButton));
+    // this one opens its menu everywhere
+    CtStripButton* const pMove = strip().get_button("TreeMoveSubMenu");
+    const QPoint right{pMove->width() - 6, 6};
+    EXPECT_TRUE(pMove->arrow_area().isNull());
+    EXPECT_EQ(f_lightness(pMove, right, inButton), f_lightness(pMove, right, right));
 }
 
 // The lock of a read only node
@@ -980,6 +1090,50 @@ TEST_F(StripFormatTest, AlignmentAndWrap)
     f_expect(true);
     view.setFocus();
     f_expect(false);
+}
+
+TEST_F(StripFormatTest, CaseHasAMenu)
+{
+    CtStripButton* const pCase = strip().get_button("ChangeCaseSubMenu");
+    ASSERT_TRUE(pCase and pCase->menu());
+    EXPECT_EQ(QToolButton::InstantPopup, pCase->popupMode());
+    _pBuffer->set_text("Some Words");
+    for (const auto& [id, expected] : {std::pair{"case_up", "SOME Words"}, std::pair{"case_down", "some Words"}}) {
+        cursor(0, 4);
+        Q_EMIT pCase->menu()->aboutToShow();
+        EXPECT_EQ(2, pCase->menu()->actions().size());
+        pCase->menu()->findChild<QAction*>(id)->trigger();
+        EXPECT_EQ(expected, _pBuffer->get_text().toStdString()) << id;
+    }
+}
+
+// The last entry of the styles asks for the language. The list goes on showing the style of the text
+TEST_F(StripFormatTest, CodeIsInTheListOfStyles)
+{
+    auto pStyle = strip().findChild<QComboBox*>("strip_style");
+    ASSERT_TRUE(pStyle);
+    _pBuffer->set_text("int x = 1;");
+    cursor(0, 10);
+    strip().update_states();
+    EXPECT_EQ("Normal", style());
+    const int last = pStyle->count() - 1;
+    EXPECT_EQ("Code...", pStyle->itemText(last));
+    bool hasAsked{false};
+    CtDialogs::set_no_gui(false);
+    QTimer::singleShot(50, [&]() {
+        CtDialogs::set_no_gui(true);
+        auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        hasAsked = pDialog;
+        EXPECT_EQ("Normal", style());
+        if (pDialog) pDialog->accept();
+    });
+    pStyle->setCurrentIndex(last);
+    Q_EMIT pStyle->activated(last);
+    CtDialogs::set_no_gui(true);
+    EXPECT_TRUE(hasAsked);
+    EXPECT_EQ("Normal", style());
+    EXPECT_FALSE(_pBuffer->get_iter_at_offset(1).get_attributes().empty()); // at least the font of the code
+    EXPECT_EQ("int x = 1;", _pBuffer->get_text().toStdString());
 }
 
 // The text that is at the top of the window stays there

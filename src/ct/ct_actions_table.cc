@@ -241,7 +241,7 @@ void CtActions::table_export()
     const std::map<CtAnchWidgType, int> leftOut = CtTableOps::not_in_csv(table);
     CtString lines;
     for (const auto& [type, name] : std::vector<std::pair<CtAnchWidgType, CtString>>{
-             {CtAnchWidgType::ImagePng, _("Image")}, {CtAnchWidgType::ImageLatex, _("LaTeX")}, {CtAnchWidgType::ImageEmbFile, _("Embedded File")},
+             {CtAnchWidgType::ImagePng, _("Image")}, {CtAnchWidgType::ImageLatex, _("LaTeX")}, {CtAnchWidgType::ImageEmbFile, _("Attached File")},
              {CtAnchWidgType::ImageAnchor, _("Anchor")}, {CtAnchWidgType::Link, _("Link Address")}}) {
         if (const auto it = leftOut.find(type); it != leftOut.end()) lines += CtString{QString{"\n%1 × "}.arg(it->second)} + name;
     }

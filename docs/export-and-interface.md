@@ -43,17 +43,24 @@ morello notes.ctbx --export_to_txt_dir ~/export
 
 Add `--export_overwrite` to replace files that already exist. The exit code is 1 when something could not be exported. For all the options, run `morello --help`.
 
-## Change the menus
+## Change the toolbar and the menus
 
-Open the preferences (`Shift+Alt+P`) and go to the **Menu Bar** page. Choose a menu at the top. Then:
+Open the preferences (`Shift+Alt+P`) and go to the **Toolbar** page. Choose at the top what to change: **File** is the menu of the **File** button, and the others are the tabs. Then:
 
-- press **+** to add an action, a separator or a submenu;
+- press **+** to add a command, a separator or a submenu after the selected line;
 - press **-** to remove the selected line;
-- drag a line to move it;
-- use the arrows at the top to change the order of the menus;
-- press the button at the bottom right to go back to the default menus.
+- drag a line to move it, also into a submenu;
+- press the button at the bottom right to go back to the default list.
 
-![The Menu Bar page in Preferences](images/menu-bar-preferences.png)
+You can go on working in the main window while the preferences are open, and see each change there.
+
+![The Toolbar page in Preferences, with the buttons of the Tree tab](images/toolbar-preferences.png)
+
+In a tab, a separator starts a new group of buttons, and a submenu is a button with an arrow that opens a menu, such as **Move** and **Sort**. A new submenu shows its button when it has a command.
+
+A button that does something can have a menu too, such as **Duplicate**. To give a menu to another button, select it, press **+** and choose **Menu for the Button**. Then add the commands to it.
+
+The **Table** and **Picture** tabs always have the same buttons.
 
 **Context Menus** works the same way for the menus that open with a right-click. There is one for each kind of thing: node, text, link, image, table cell and others.
 
@@ -67,11 +74,7 @@ You can add an item that moves the selected node to a place you use often, such 
 2. Choose **Move to Parent**.
 3. Select the node to move things to.
 
-## Change the toolbar
-
-Open **Preferences > Toolbar** and choose a **Tab** at the top: **Home**, **Insert**, **Tree** or **View**. Then add, remove and move its buttons as you do with the menus. A separator starts a new group of buttons.
-
-The **Table** and **Picture** tabs always have the same buttons.
+In a tab of the toolbar it becomes a button.
 
 ## Change the shortcuts
 
@@ -81,7 +84,7 @@ The **Table** and **Picture** tabs always have the same buttons.
 
 **Preferences > Theme** has a light and a dark theme for the tree and for the page, and lets you choose your own colours. It also has icons for light and for dark windows.
 
-The fonts of the text, of monospace text and of the tree, and the size of the toolbar icons, are in **Preferences > Interface**.
+The fonts of the text, of monospace text and of the tree are in **Preferences > Format**. The size of the toolbar icons is in **Preferences > Toolbar**.
 
 ## Status bar
 

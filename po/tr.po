@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV Dosyası"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Gömülü Dosya için boyut sınırı en fazla %s MB olmalı."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Ekli Dosya için boyut sınırı en fazla %s MB olmalı."
 
 msgid "Do you want to Continue?"
 msgstr "Devam etmek istiyor musunuz?"
@@ -225,11 +225,11 @@ msgstr "Çapa Düzenle"
 msgid "No anchor named '%s' found"
 msgstr "'%s' isminde çapa bulunamadı"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Yalnız Okunabilir Özelliğinde Olan Nottaki Gömülü Dosya Düzenlenemez."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Yalnız Okunabilir Özelliğinde Olan Nottaki Ekli Dosya Düzenlenemez."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Gömülü Dosya Otomatik Güncellendi:"
+msgid "Attached File Automatically Updated:"
+msgstr "Ekli Dosya Otomatik Güncellendi:"
 
 msgid "Rename"
 msgstr "Yeniden Adlandır"
@@ -296,10 +296,6 @@ msgid "The new parent can't be one of his children!"
 msgstr ""
 "Bir not, kendisine bağlı bir alt notun alt notu olamaz. (Biliyorum biraz "
 "karışık:))"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Notun Özellikleri Değişti"
 
 msgid "This node is already password protected."
 msgstr "Bu not zaten parola korumalı."
@@ -597,13 +593,8 @@ msgstr "Parola korumalı en az bir alan kilitli olduğu için atlandı.\nİçeri
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Not özelliklerinde ayarlanan dışlamalar nedeniyle en az bir not atlandı.\n"
-"Tüm hariç tutmaları temizlemek için menüyü kullanın:\n"
-"Ara -> Arama Dışındaki Dışlamaları Temizle"
+"properties."
+msgstr "Not özelliklerinde ayarlanan dışlamalar nedeniyle en az bir not atlandı."
 
 msgid "Node Name"
 msgstr "Not İsmi"
@@ -965,8 +956,8 @@ msgstr "Resimlerin Sayısı"
 msgid "Number of LatexBoxes"
 msgstr "Latex Kutularının Kutularının Sayısı"
 
-msgid "Number of Embedded Files"
-msgstr "Gömülü Dosyaların Sayısı"
+msgid "Number of Attached Files"
+msgstr "Ekli Dosyaların Sayısı"
 
 msgid "Number of Tables"
 msgstr "Tabloların Sayısı"
@@ -1205,9 +1196,6 @@ msgstr "_Sözlüğe Ekle"
 msgid "_Ignore"
 msgstr "_Yok Say"
 
-msgid "Show Menubar:"
-msgstr "Menü Çubuğunu Göster:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1257,40 +1245,22 @@ msgstr "Belge CT* Dosyasını Güncelledikten Sonra Tekrar Yüklendi."
 msgid "Move to '%s'"
 msgstr "Buraya taşı: '%s'"
 
-msgid "_File"
-msgstr "_Dosya"
-
-msgid "_Edit"
-msgstr "Dü_zen"
-
-msgid "_Insert"
-msgstr "Ekle"
-
 msgid "F_ormat"
 msgstr "Biçim"
-
-msgid "_Tree"
-msgstr "_Ağaç"
 
 msgid "Too_ls"
 msgstr "Araçlar"
 
-msgid "_Search"
-msgstr "A_ra"
-
-msgid "_View"
-msgstr "_Görünüm"
-
 msgid "_Help"
 msgstr "_Yardım"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Notu _Taşı"
 
 msgid "Password _Protection"
 msgstr "_Parola Koruması"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Notları Sırala"
 
 msgid "_Import"
@@ -2133,20 +2103,14 @@ msgstr "Eşleştirilme Sonuçları Penceresini Görüntüle..."
 msgid "Show Search All Matches Dialog"
 msgstr "Arama İşleminde Eşleştirilme Sonuçlarını Görüntüle"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Aramadan Tüm Dışlamaları Temizle"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Aramadan Tüm Not Özelliklerine Ait Dışlamaları Temizle"
-
 msgid "View"
 msgstr "Görünüm"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Ağacı Göster/Gizle"
+msgid "Show/Hide _Node Tree"
+msgstr "_Düğüm Ağacını Göster/Gizle"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Ağaca Ait Göster/Gizle Ayarını Belirle"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Düğüm Ağacını Göster/Gizle"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Zaman Çizelgesini Göster/Gizle"
@@ -2154,23 +2118,11 @@ msgstr "_Zaman Çizelgesini Göster/Gizle"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Zaman Çizelgesi Panelini Göster ya da Gizle"
 
-msgid "Show/Hide _Menubar"
-msgstr "Menü Çubuğunu Göster/Gizle"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Menü Çubuğunun Göster/Gizle Ayarını Belirle"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Durum Çubuğunu Göster/Gizle"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Durum Çubuğunun Göster/Gizle Ayarını Belirle"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Ana Nottan Alt Nota Satırları Göster/Gizle"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Ana/Alt Nota Arasındaki Çizginin Göster/Gizle Ayarını Belirle"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Ağaç/Yazıya İmleci Götür"
@@ -2346,32 +2298,32 @@ msgstr "Çapa Linki Kopyala"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Altı Çizili Çapa Linki Düzenle"
 
-msgid "C_ut Embedded File"
-msgstr "Gömülü Dosyayı Kes"
+msgid "C_ut Attached File"
+msgstr "Ekli Dosyayı Kes"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Seçili Gömülü Dosyayı Kes"
+msgid "Cut the Selected Attached File"
+msgstr "Seçili Ekli Dosyayı Kes"
 
-msgid "_Copy Embedded File"
-msgstr "Gömülü Dosyayı Kopyala"
+msgid "_Copy Attached File"
+msgstr "Ekli Dosyayı Kopyala"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Seçili Gömülü Dosyayı Kopyala"
+msgid "Copy the Selected Attached File"
+msgstr "Seçili Ekli Dosyayı Kopyala"
 
-msgid "_Delete Embedded File"
-msgstr "Gömülü Dosyayı Sil"
+msgid "_Delete Attached File"
+msgstr "Ekli Dosyayı Sil"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Seçili Gömülü Dosyayı Sil"
+msgid "Delete the Selected Attached File"
+msgstr "Seçili Ekli Dosyayı Sil"
 
-msgid "Open Embedded File"
-msgstr "Gömülü Dosya Aç"
+msgid "Open Attached File"
+msgstr "Ekli Dosya Aç"
 
 msgid "_Rename"
 msgstr "Yeniden Adlandır"
 
-msgid "Rename Embedded File"
-msgstr "Gömülü Dosyayı Yeniden Adlandır"
+msgid "Rename Attached File"
+msgstr "Ekli Dosyayı Yeniden Adlandır"
 
 msgid "_Edit LatexBox..."
 msgstr "Latex Kutusunu Düzenle..."
@@ -2454,26 +2406,20 @@ msgstr "Seçili Linki Kopyala"
 msgid "Dismiss the Selected Link"
 msgstr "Seçili Linki Çıkar"
 
-msgid "Tree Explorer"
-msgstr "Ağaç Gezgini"
-
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Interface"
-msgstr "Arayüz"
-
 msgid "Toolbar"
 msgstr "Araç Çubuğu"
-
-msgid "Menu Bar"
-msgstr "Menü çubuğu"
 
 msgid "Context Menus"
 msgstr "Bağlam Menüleri"
 
 msgid "Keyboard Shortcuts"
 msgstr "Kısayollar"
+
+msgid "General"
+msgstr "Genel"
 
 msgid "Miscellaneous"
 msgstr "Çeşitli"
@@ -2502,8 +2448,8 @@ msgstr "Varsayılana Sıfırla"
 msgid "Timestamp Format"
 msgstr "Zaman Bilgisi Biçimi"
 
-msgid "Embedded File Size Limit"
-msgstr "Gömülü Dosya Boyutu Sınırı"
+msgid "Attached File Size Limit"
+msgstr "Ekli Dosya Boyutu Sınırı"
 
 msgid "MB"
 msgstr "MB"
@@ -2517,8 +2463,8 @@ msgstr "Yeni Notlarda Satırları Kaydır"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Üç Tıklamada Tüm Paragrafı Seçin"
 
-msgid "Text Editor"
-msgstr "Metin Düzenleyici"
+msgid "Symbols and Replacements"
+msgstr "Simgeler ve Değiştirmeler"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Akıllı Tırnakların Otomatik Değişimini Etkinleştir"
@@ -2532,8 +2478,8 @@ msgstr "Otomatik Değişimi Desteklenen Semboller"
 msgid "Only at the Start of the Line"
 msgstr "Sadece Satırın Başlangıcında"
 
-msgid "Default Text Nodes Icons"
-msgstr "Yazı Notlarında Varsayılan Simgeler"
+msgid "Default Node Icons"
+msgstr "Varsayılan Düğüm Simgeleri"
 
 msgid "Use Different Cherries per Level"
 msgstr "Herbir Bölümde Farklı Çilek Simgeleri Kullan"
@@ -2576,6 +2522,9 @@ msgstr "Saklamak İçin Yedekleri Numaralandır"
 
 msgid "Custom Backup Directory"
 msgstr "Özel Yedek Klasörü"
+
+msgid "Password Protection"
+msgstr "Parola Koruması"
 
 msgid "Reload Document From Last Session"
 msgstr "Son Oturumu Yeniden Yükle"
@@ -2729,6 +2678,9 @@ msgstr "Vurgu Rengi"
 msgid "Display"
 msgstr "Görüntüleme"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Düğümler ve alt düğümler arasındaki çizgileri göster"
+
 msgid "Show Node Icons"
 msgstr "Not Simgelerini Göster"
 
@@ -2749,14 +2701,11 @@ msgstr "Zaman çizelgesini temizlemek istediğinizden emin misiniz?"
 msgid "Actions"
 msgstr "Eylemler"
 
-msgid "Scalable Tags"
-msgstr "Ölçeklenebilir Etiketler"
+msgid "Headings and Small Text"
+msgstr "Başlıklar ve Küçük Metin"
 
-msgid "Text Color Foreground"
-msgstr "Yazı Rengi"
-
-msgid "Text Color Background"
-msgstr "Yazı Zemin Rengi"
+msgid "Text Color"
+msgstr "Metin Rengi"
 
 msgid "Small"
 msgstr "Küçük"
@@ -2820,6 +2769,9 @@ msgstr "Metnin stili"
 msgid "New Submenu..."
 msgstr "Yeni Alt Menü..."
 
+msgid "Menu for the Button '%s'"
+msgstr "'%s' düğmesi için menü"
+
 msgid "Move to Parent..."
 msgstr "Üst Menüye Taşı..."
 
@@ -2841,15 +2793,6 @@ msgstr "Sekme:"
 msgid "Remove Selected"
 msgstr "Seçili Olanı Sil"
 
-msgid "Move Menu Up"
-msgstr "Menüyü Yukarı Taşı"
-
-msgid "Move Menu Down"
-msgstr "Menüyü Aşağı Taşı"
-
-msgid "Menu:"
-msgstr "Menü:"
-
 msgid "Link"
 msgstr "Bağlantı"
 
@@ -2868,8 +2811,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Çapa"
 
-msgid "Embedded File"
-msgstr "Gömülü Dosya"
+msgid "Attached File"
+msgstr "Ekli Dosya"
 
 msgid "Context Menu:"
 msgstr "Bağlam Menüsü:"
@@ -3018,6 +2961,9 @@ msgstr "Başlık 3"
 msgid "Heading 4"
 msgstr "Başlık 4"
 
+msgid "Case"
+msgstr "Büyük/Küçük"
+
 msgid "Heading 5"
 msgstr "Başlık 5"
 
@@ -3090,11 +3036,8 @@ msgstr "Koru"
 msgid "Delete"
 msgstr "Sil"
 
-msgid "Up"
-msgstr "Yukarı"
-
-msgid "Down"
-msgstr "Aşağı"
+msgid "Move"
+msgstr "Taşı"
 
 msgid "Sort"
 msgstr "Sırala"

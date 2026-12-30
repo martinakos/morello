@@ -39,8 +39,8 @@ msgid "CSV File"
 msgstr "CSV նիշք"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Ներդրված նիշքերի առավելագույն չափը %s ՄԲ է։"
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Կցված նիշքերի առավելագույն չափը %s ՄԲ է։"
 
 msgid "Do you want to Continue?"
 msgstr "Շարունակե՞լ։"
@@ -225,11 +225,11 @@ msgstr "Խմբագրել խարիսխը"
 msgid "No anchor named '%s' found"
 msgstr "«%s» անունով խարիսխ չգտնվեց"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Միայն ընթերցվող ճյուղում հնարավոր չէ խմբագրել ներդրված նիշքը։"
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Միայն ընթերցվող ճյուղում հնարավոր չէ խմբագրել կցված նիշքը։"
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Ներդրված նիշքը լռելյայն թարմացվել է"
+msgid "Attached File Automatically Updated:"
+msgstr "Կցված նիշքը լռելյայն թարմացվել է"
 
 msgid "Rename"
 msgstr "Վերանվանել"
@@ -294,10 +294,6 @@ msgstr "Ընտրված նոր ծնողը դարձյալ հինն է"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Ծնողական նոր ճյուղը չի կարող նույնանալ դուստր ճյուղի հետ"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s ճյուղերի հատկություններ փոխվել են"
 
 msgid "This node is already password protected."
 msgstr "Այս ճյուղն արդեն պաշտպանված է գաղտնաբառով։"
@@ -595,14 +591,8 @@ msgstr "Գաղտնաբառով պաշտպանված առնվազն մեկ տիր
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Առնվազն մեկ ճյուղ բաց է թողնվել դրա հատկություններում նշված բացառությունների "
-"պատճառով։\n"
-"Բացառությունները վերացրեք այսպես՝\n"
-"Որոնում -> Վերացնել բոլոր բացառությունները որոնումից"
+"properties."
+msgstr "Առնվազն մեկ ճյուղ բաց է թողնվել դրա հատկություններում նշված բացառությունների պատճառով։"
 
 msgid "Node Name"
 msgstr "Ճյուղի անուն"
@@ -964,8 +954,8 @@ msgstr "Նկարների քանակը"
 msgid "Number of LatexBoxes"
 msgstr "Latex-ի տուփերի քանակը"
 
-msgid "Number of Embedded Files"
-msgstr "Ներդրված նիշքերի քանակը"
+msgid "Number of Attached Files"
+msgstr "Կցված նիշքերի քանակը"
 
 msgid "Number of Tables"
 msgstr "Աղյուսակների քանակը"
@@ -1205,9 +1195,6 @@ msgstr "_Ավելացնել բառարանում"
 msgid "_Ignore"
 msgstr "Ա_նտեսել"
 
-msgid "Show Menubar:"
-msgstr "Ցուցադրել ընտրացանկի գոտին"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1257,40 +1244,22 @@ msgstr "Փաստաթուղթը բեռնվել է արտաքին թարմացու
 msgid "Move to '%s'"
 msgstr "Տեղափոխել '%s'"
 
-msgid "_File"
-msgstr "_Նիշք"
-
-msgid "_Edit"
-msgstr "_Խմբագրում"
-
-msgid "_Insert"
-msgstr "Ներ_մուծել"
-
 msgid "F_ormat"
 msgstr "_Ձևաչափում"
-
-msgid "_Tree"
-msgstr "_Ծառ"
 
 msgid "Too_ls"
 msgstr "_Գործիքներ"
 
-msgid "_Search"
-msgstr "_Որոնում"
-
-msgid "_View"
-msgstr "_Տեսք"
-
 msgid "_Help"
 msgstr "_Օգնություն"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Ճյուղի տեղափոխում"
 
 msgid "Password _Protection"
 msgstr "_Գաղտնաբառով պաշտպանություն"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Ճյուղերի _դասավորում"
 
 msgid "_Import"
@@ -2133,20 +2102,14 @@ msgstr "Ցուցադրել համ_ընկումների երկխոսությու�
 msgid "Show Search All Matches Dialog"
 msgstr "Ցուցադրել համընկումներ փնտրելու երկխոսությունը"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Որոնումից հանել բոլոր բացառությունները"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Որոնումից հանել բացառություններում ճյուղերի բոլոր հատկությունները"
-
 msgid "View"
 msgstr "Տեսք"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Ցուցադրել/թաքցնել _ծառի հետախույզը"
+msgid "Show/Hide _Node Tree"
+msgstr "Ցուցադրել/թաքցնել _հանգույցների ծառը"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Ցուցադրել/թաքցնել ծառը"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Ցուցադրել/թաքցնել հանգույցների ծառը"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Ցուցադրել/թաքցնել պատմությունը"
@@ -2154,23 +2117,11 @@ msgstr "_Ցուցադրել/թաքցնել պատմությունը"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Ցուցադրել կամ թաքցնել պատմության վահանակը"
 
-msgid "Show/Hide _Menubar"
-msgstr "Ցուցադրել/թաքցնել _ընտրացանկի գոտին"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Ցուցադրել/թաքցնել ընտրացանկի գոտին"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Ցուցադրել/թաքցնել _վիճակագոտին"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Ցուցադրել/թաքցնել վիճակագոտին"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Ցուցադրել/թաքցնել _տողերը դեպի ենթաճյուղեր"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Ցուցադրել/թաքցնել ճյուղի ծնողի և ենթաճյուղերի միջև տողերը"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Նշորդի տեղափոխում ծառից դեպի տեքստ կամ հակառակը"
@@ -2346,32 +2297,32 @@ msgstr "Պատճենել խարսխի հղումը"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Պատճենել խարսխի հղումը սեղմատախտակում"
 
-msgid "C_ut Embedded File"
-msgstr "Կ_տրել ներդրված նիշքը"
+msgid "C_ut Attached File"
+msgstr "Կ_տրել կցված նիշքը"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Կտրել ընտրված ներդրված նիշքը"
+msgid "Cut the Selected Attached File"
+msgstr "Կտրել ընտրված կցված նիշքը"
 
-msgid "_Copy Embedded File"
-msgstr "Պատ_ճենել ներդրված նիշքը"
+msgid "_Copy Attached File"
+msgstr "Պատ_ճենել կցված նիշքը"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Պատճենել ընտրված ներդրված նիշքը"
+msgid "Copy the Selected Attached File"
+msgstr "Պատճենել ընտրված կցված նիշքը"
 
-msgid "_Delete Embedded File"
-msgstr "_Ջնջել ներդրված նիշքը"
+msgid "_Delete Attached File"
+msgstr "_Ջնջել կցված նիշքը"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Ջնջել ընտրված ներդրված նիշքը"
+msgid "Delete the Selected Attached File"
+msgstr "Ջնջել ընտրված կցված նիշքը"
 
-msgid "Open Embedded File"
-msgstr "Բացել ներդրված նիշքը"
+msgid "Open Attached File"
+msgstr "Բացել կցված նիշքը"
 
 msgid "_Rename"
 msgstr "_Վերանվանել"
 
-msgid "Rename Embedded File"
-msgstr "Վերանվանել ներդրված նիշքը"
+msgid "Rename Attached File"
+msgstr "Վերանվանել կցված նիշքը"
 
 msgid "_Edit LatexBox..."
 msgstr "_Խմբագրել Latex-ի տուփը..."
@@ -2454,26 +2405,20 @@ msgstr "Պատճենել ընտրված հղումը"
 msgid "Dismiss the Selected Link"
 msgstr "Հանել ընտրված հղումը"
 
-msgid "Tree Explorer"
-msgstr "Ծառի հետախույզ"
-
 msgid "Theme"
 msgstr "Թեմա"
 
-msgid "Interface"
-msgstr "Միջերես"
-
 msgid "Toolbar"
 msgstr "Գործիքագոտի"
-
-msgid "Menu Bar"
-msgstr "Ընտրացանկի տող"
 
 msgid "Context Menus"
 msgstr "Համատեքստային ցանկեր"
 
 msgid "Keyboard Shortcuts"
 msgstr "Ստեղնային կարճատներ"
+
+msgid "General"
+msgstr "Ընդհանուր"
 
 msgid "Miscellaneous"
 msgstr "Զանազան"
@@ -2502,8 +2447,8 @@ msgstr "Վերականգնել սկզբնադիր տարբերակը"
 msgid "Timestamp Format"
 msgstr "Ամսաթվի կնիքի ձևաչափ"
 
-msgid "Embedded File Size Limit"
-msgstr "Ներդրված նիշքերի չափի սահմանը"
+msgid "Attached File Size Limit"
+msgstr "Կցված նիշքերի չափի սահմանը"
 
 msgid "MB"
 msgstr "MB"
@@ -2517,8 +2462,8 @@ msgstr "Տողադարձել տողերը նոր ճյուղերում"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Եռակի կտտացմամբ ընտրել ամբողջ պարբերությունը"
 
-msgid "Text Editor"
-msgstr "Տեքստային խմբագրիչ"
+msgid "Symbols and Replacements"
+msgstr "Նշաններ և փոխարինումներ"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Չակերտների ինքնաշխատ փոփոխում"
@@ -2532,8 +2477,8 @@ msgstr "Աջակցվող նշանների ինքնափոխարինում"
 msgid "Only at the Start of the Line"
 msgstr "Միայն տողի սկզբում"
 
-msgid "Default Text Nodes Icons"
-msgstr "Ճյուղերի սկզբնադիր պատկերակները"
+msgid "Default Node Icons"
+msgstr "Հանգույցների սկզբնադիր պատկերակներ"
 
 msgid "Use Different Cherries per Level"
 msgstr "Տարբեր բալեր՝ ըստ մակարդակի"
@@ -2576,6 +2521,9 @@ msgstr "Պահուստային նիշքերի քանակը"
 
 msgid "Custom Backup Directory"
 msgstr "Պահուստի այլ պանակ"
+
+msgid "Password Protection"
+msgstr "Գաղտնաբառով պաշտպանություն"
 
 msgid "Reload Document From Last Session"
 msgstr "Բեռնել փաստաթուղթը վերջին գործաժամից"
@@ -2729,6 +2677,9 @@ msgstr "Ընդգծման գույնը"
 msgid "Display"
 msgstr "Ցուցադրում"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Ցուցադրել գծեր հանգույցների և ենթահանգույցների միջև"
+
 msgid "Show Node Icons"
 msgstr "Ցուցադրել ճյուղերի պատկերակները"
 
@@ -2749,14 +2700,11 @@ msgstr "Իսկապե՞ս ուզում եք մաքրել պատմությունը
 msgid "Actions"
 msgstr "Գործողություններ"
 
-msgid "Scalable Tags"
-msgstr "Չափափոխվող պիտակներ"
+msgid "Headings and Small Text"
+msgstr "Վերնագրեր և փոքր տեքստ"
 
-msgid "Text Color Foreground"
-msgstr "Տեքստի գույն՝ առաջք"
-
-msgid "Text Color Background"
-msgstr "Տեքստի գույն՝ խորք"
+msgid "Text Color"
+msgstr "Տեքստի գույն"
 
 msgid "Small"
 msgstr "Փոքր"
@@ -2820,6 +2768,9 @@ msgstr "Տեքստի ոճը"
 msgid "New Submenu..."
 msgstr "Նոր ենթացանկ..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Ցանկ «%s» կոճակի համար"
+
 msgid "Move to Parent..."
 msgstr "Տեղափոխել վերին ցանկ..."
 
@@ -2841,15 +2792,6 @@ msgstr "Ներդիր՝"
 msgid "Remove Selected"
 msgstr "Վերացնել ընտրվածը։"
 
-msgid "Move Menu Up"
-msgstr "Ցանկը տեղափոխել վերև"
-
-msgid "Move Menu Down"
-msgstr "Ցանկը տեղափոխել ներքև"
-
-msgid "Menu:"
-msgstr "Ցանկ՝"
-
 msgid "Link"
 msgstr "Հղում"
 
@@ -2868,8 +2810,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Խարիսխ"
 
-msgid "Embedded File"
-msgstr "Ներդրված նիշք"
+msgid "Attached File"
+msgstr "Կցված նիշք"
 
 msgid "Context Menu:"
 msgstr "Համատեքստային ցանկ՝"
@@ -3017,6 +2959,9 @@ msgstr "Վերնագիր 3"
 msgid "Heading 4"
 msgstr "Վերնագիր 4"
 
+msgid "Case"
+msgstr "Մեծ/փոքր"
+
 msgid "Heading 5"
 msgstr "Վերնագիր 5"
 
@@ -3089,11 +3034,8 @@ msgstr "Պաշտպանել"
 msgid "Delete"
 msgstr "Ջնջել"
 
-msgid "Up"
-msgstr "Վերև"
-
-msgid "Down"
-msgstr "Ներքև"
+msgid "Move"
+msgstr "Տեղափոխել"
 
 msgid "Sort"
 msgstr "Տեսակավորել"

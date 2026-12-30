@@ -48,9 +48,6 @@ void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
         title += _uCtStorage->get_file_name().string() + " - " + fs::to_show(_uCtStorage->get_file_dir()) + " - ";
     }
     title += CtString{"Morello "} + CtConst::CT_VERSION;
-    if (not _pCtConfig->menubarVisible and _uCtMenu) {
-        title += CtString{" - "} + _("Show Menubar:") + " " + _uCtMenu->get_shortcut_text("toggle_show_menubar");
-    }
     setWindowTitle(title);
 }
 

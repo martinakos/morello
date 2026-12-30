@@ -21,7 +21,7 @@ What the agent reads is sent to the company that runs its AI model. Check its pr
 
 ## Turn it on
 
-1. Choose **Tools > Allow/Deny AI Agent Access**.
+1. Choose **File > Tools > Allow/Deny AI Agent Access**.
 2. A window shows how to connect each agent, with a **Copy** button. Do this once for each agent you use.
 
 | Agent | How to connect it |
@@ -51,7 +51,7 @@ It cannot run code, export, save, change your preferences or unlock protected ar
 
 ![The question shown when an agent wants to delete a node](images/agent-delete.png)
 
-**Allow Deletions for 10 Minutes** stops the questions for that time. To turn them off completely, untick **Ask Before AI Agents Delete** in **Preferences > Miscellaneous**.
+**Allow Deletions for 10 Minutes** stops the questions for that time. To turn them off completely, untick **Ask Before AI Agents Delete** in **Preferences > General**.
 
 **Hidden nodes.** To hide a node from agents, open its properties (`F2`) and tick **Hide from AI Agents** below **This Node** or **The Subnodes**.
 

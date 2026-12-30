@@ -81,11 +81,15 @@ public:
 protected:
     void paintEvent(QPaintEvent* pEvent) override;
     void mousePressEvent(QMouseEvent* pEvent) override;
+    void mouseMoveEvent(QMouseEvent* pEvent) override;
+    void enterEvent(QEnterEvent* pEvent) override;
     void initStyleOption(QStyleOptionToolButton* pOption) const override;
 
 private:
-    bool _is_arrow_beside_icon() const;
     QRect _icon_rect() const;
+    void _paint_background(QPainter& painter) const;
+    void _set_over_arrow(bool isOver);
+    bool _isOverArrow{false}; // the mouse is where a click opens the menu
     bool _isOn{false};
     bool _isLabelVisible{true};
     bool _isCommandEnabled{true};
@@ -189,7 +193,7 @@ public:
     // Called for each command of the program, also from a menu or a shortcut
     void before_command(const std::string& commandId);
 
-    // The tabs with the buttons that the user chooses: home, insert, nodes, view
+    // The tabs with the buttons that the user chooses: home, insert, nodes, view. The lists also have the one of the File button: file
     struct Tab { std::string id; CtString name; };
     static std::vector<Tab> get_tabs();
     static std::string*     get_ui_list(CtConfig* pCtConfig, const std::string& tabId);
@@ -220,6 +224,7 @@ protected:
 private:
     QIcon          _icon(const std::string& commandId, const std::string& image) const;
     CtStripButton* _new_button(const std::string& commandId, bool withLabel = true);
+    CtStripButton* _new_list_button(const std::string& id, const std::string* pMenuItems);
     CtStripButton* _new_menu_button(CtStripButton* pButton, const FillMenu& fFill, bool split);
     void           _build_top_row(QHBoxLayout* pRow);
     CtStripPage*   _new_page(const std::string& tabId);
@@ -243,7 +248,7 @@ private:
     CtStripButton* _new_object_button(const char* id, const char* icon, const CtString& label, const CtString& toolTip, const std::function<void()>& fClick);
     CtStripButton* _new_object_menu_button(const char* id, const char* icon, const CtString& label, const FillMenu& fFill);
     CtStripButton* _add_command(CtStripGroup* pGroup, const char* commandId);
-    void           _fill_command_menu(QMenu* pMenu, const char* commands, bool ofThePage = true);
+    void           _fill_command_menu(QMenu* pMenu, const std::string& uiList);
     QSpinBox*      _new_number(const char* id, int min, int max, const CtString& toolTip, const std::function<void(int)>& fChanged);
     void           _act_on_object(QWidget* pButton, const std::function<void()>& fAct);
     void           _save_later(const QWidget* pField, const std::function<void()>& fSave);

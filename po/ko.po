@@ -40,7 +40,7 @@ msgid "CSV File"
 msgstr "CSV 파일"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr "첨부 파일의 최대 용량은 %s MB입니다."
 
 msgid "Do you want to Continue?"
@@ -224,10 +224,10 @@ msgstr "앵커 편집"
 msgid "No anchor named '%s' found"
 msgstr "'%s' 앵커 이름은 찾을 수 없습니다"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "읽기 전용 노트에서 첨부 파일을 편집 할 수 없습니다."
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "첨부 파일은 자동 업데이트되었습니다:"
 
 msgid "Rename"
@@ -293,10 +293,6 @@ msgstr "현재 부모 노트가 선택되었습니다 이동하지 않습니다!
 
 msgid "The new parent can't be one of his children!"
 msgstr "자신의 하위 노트를 부모 노트로 할 수 없습니다!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s 노트의 속성이 변경되었습니다"
 
 msgid "This node is already password protected."
 msgstr "이 노트는 이미 비밀번호로 보호되어 있습니다."
@@ -594,13 +590,8 @@ msgstr "비밀번호로 보호된 영역이 하나 이상 잠겨 있어 건너�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"노트 속성의 제외 설정으로 인해 하나 이상의 노트를 건너뛰었습니다.\n"
-"모든 제외 항목을 지우려면 다음 메뉴를 사용하십시오.\n"
-"검색 -> 검색에서 모든 제외 항목 지우기"
+"properties."
+msgstr "노트 속성의 제외 설정으로 인해 하나 이상의 노트를 건너뛰었습니다."
 
 msgid "Node Name"
 msgstr "노트 이름"
@@ -962,7 +953,7 @@ msgstr "그림의 숫자"
 msgid "Number of LatexBoxes"
 msgstr "Latex 상자의 수"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "첨부 파일의 수"
 
 msgid "Number of Tables"
@@ -1202,9 +1193,6 @@ msgstr "사전에 추가(_A)"
 msgid "_Ignore"
 msgstr "무시(_I)"
 
-msgid "Show Menubar:"
-msgstr "메뉴바 표시:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1254,40 +1242,22 @@ msgstr "CT* 파일이 외부 업데이트된 후 문서를 다시 읽어 왔습�
 msgid "Move to '%s'"
 msgstr "'%s'(으)로 옮기기"
 
-msgid "_File"
-msgstr "파일(_F)"
-
-msgid "_Edit"
-msgstr "편집(_E)"
-
-msgid "_Insert"
-msgstr "삽입(_I)"
-
 msgid "F_ormat"
 msgstr "서식(_O)"
-
-msgid "_Tree"
-msgstr "Tree(_T)"
 
 msgid "Too_ls"
 msgstr "도구(_L)"
 
-msgid "_Search"
-msgstr "검색(_S)"
-
-msgid "_View"
-msgstr "보기(_V)"
-
 msgid "_Help"
 msgstr "도움말(_H)"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "노트 이동(_M)"
 
 msgid "Password _Protection"
 msgstr "비밀번호 보호(_P)"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "노트 정렬(_E)"
 
 msgid "_Import"
@@ -2130,20 +2100,14 @@ msgstr "검색결과 목록 대화상자에 표시...(_D)"
 msgid "Show Search All Matches Dialog"
 msgstr "검색결과 목록 대화상자에 표시하기"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "모든 노트의 검색 제외 속성 지우기(_C)"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "모든 노트의 검색 제외 속성 지우기"
-
 msgid "View"
 msgstr "표시"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Tree 탐색기 표시/숨기기(_T)"
+msgid "Show/Hide _Node Tree"
+msgstr "노드 트리 표시/숨기기(_T)"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Tree 표시/숨기기"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "노드 트리 표시/숨기기"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "타임라인 보이기/숨기기(_T)"
@@ -2151,23 +2115,11 @@ msgstr "타임라인 보이기/숨기기(_T)"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "타임라인 창 보이기 또는 숨기기"
 
-msgid "Show/Hide _Menubar"
-msgstr "메뉴바 표시/숨기기(_M)"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "메뉴바 표시/숨기기"
-
 msgid "Show/Hide _Statusbar"
 msgstr "상태표시줄 표시/숨기기(_S)"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "상태표시줄 표시/숨기기"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Tree 탐색기 표시/숨기기(_L)"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Tree 표시/숨기기"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Tree/편집기로 창 전환(_F)"
@@ -2343,31 +2295,31 @@ msgstr "앵커에 대한 링크 복사"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "앵커에 대한 링크를 클립보드에 복사"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "첨부 파일 잘라내기(_U)"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr "선택 첨부 파일을 잘라내기"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "첨부 파일 복사(_C)"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr "선택 첨부 파일을 복사"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "첨부 파일 삭제(_D)"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr "선택 첨부 파일 삭제"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr "첨부 파일 열기"
 
 msgid "_Rename"
 msgstr "이름 변경(_R)"
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr "첨부 파일 이름 변경"
 
 msgid "_Edit LatexBox..."
@@ -2451,26 +2403,20 @@ msgstr "선택 링크 복사"
 msgid "Dismiss the Selected Link"
 msgstr "선택 링크 해제"
 
-msgid "Tree Explorer"
-msgstr "Tree 탐색기"
-
 msgid "Theme"
 msgstr "테마"
 
-msgid "Interface"
-msgstr "인터페이스"
-
 msgid "Toolbar"
 msgstr "툴바"
-
-msgid "Menu Bar"
-msgstr "메뉴 표시줄"
 
 msgid "Context Menus"
 msgstr "상황에 맞는 메뉴"
 
 msgid "Keyboard Shortcuts"
 msgstr "단축키"
+
+msgid "General"
+msgstr "일반"
 
 msgid "Miscellaneous"
 msgstr "기타 설정"
@@ -2499,8 +2445,8 @@ msgstr "기본설정으로 초기화"
 msgid "Timestamp Format"
 msgstr "날짜 형식"
 
-msgid "Embedded File Size Limit"
-msgstr "포함된 파일 크기 제한"
+msgid "Attached File Size Limit"
+msgstr "첨부 파일 크기 제한"
 
 msgid "MB"
 msgstr "MB"
@@ -2514,8 +2460,8 @@ msgstr "새 노트에서 줄 바꿈"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "트리플 클릭시 전체 단락을 선택함"
 
-msgid "Text Editor"
-msgstr "텍스트 편집기"
+msgid "Symbols and Replacements"
+msgstr "기호 및 바꾸기"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "둥근 따옴표 자동 치환를 사용"
@@ -2529,8 +2475,8 @@ msgstr "설정된 기호를 자동으로 치환"
 msgid "Only at the Start of the Line"
 msgstr "글머리에만"
 
-msgid "Default Text Nodes Icons"
-msgstr "기본 텍스트 노트의 아이콘"
+msgid "Default Node Icons"
+msgstr "기본 노드 아이콘"
 
 msgid "Use Different Cherries per Level"
 msgstr "레벨마다 다른 체리 이미지를 사용하기"
@@ -2573,6 +2519,9 @@ msgstr "저장 백업의 최대 수"
 
 msgid "Custom Backup Directory"
 msgstr "백업 디렉토리를 지정한다"
+
+msgid "Password Protection"
+msgstr "비밀번호 보호"
 
 msgid "Reload Document From Last Session"
 msgstr "시작시 마지막 세션의 문서를 읽어오기"
@@ -2726,6 +2675,9 @@ msgstr "강조 색"
 msgid "Display"
 msgstr "표시"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "노드와 하위 노드 사이에 선 표시"
+
 msgid "Show Node Icons"
 msgstr "노트 아이콘 표시"
 
@@ -2746,14 +2698,11 @@ msgstr "타임라인을 지울까요?"
 msgid "Actions"
 msgstr "동작"
 
-msgid "Scalable Tags"
-msgstr "제목 태그 설정"
+msgid "Headings and Small Text"
+msgstr "제목과 작은 텍스트"
 
-msgid "Text Color Foreground"
-msgstr "문자색"
-
-msgid "Text Color Background"
-msgstr "문자배경색"
+msgid "Text Color"
+msgstr "텍스트 색"
 
 msgid "Small"
 msgstr "작은글꼴"
@@ -2817,6 +2766,9 @@ msgstr "글자 스타일"
 msgid "New Submenu..."
 msgstr "새 하위 메뉴..."
 
+msgid "Menu for the Button '%s'"
+msgstr "'%s' 버튼의 메뉴"
+
 msgid "Move to Parent..."
 msgstr "상위 메뉴로 옮기기..."
 
@@ -2838,15 +2790,6 @@ msgstr "탭:"
 msgid "Remove Selected"
 msgstr "선택 항목 삭제"
 
-msgid "Move Menu Up"
-msgstr "메뉴 위로 옮기기"
-
-msgid "Move Menu Down"
-msgstr "메뉴 아래로 옮기기"
-
-msgid "Menu:"
-msgstr "메뉴:"
-
 msgid "Link"
 msgstr "링크"
 
@@ -2865,8 +2808,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "앵커"
 
-msgid "Embedded File"
-msgstr "포함된 파일"
+msgid "Attached File"
+msgstr "첨부 파일"
 
 msgid "Context Menu:"
 msgstr "상황에 맞는 메뉴:"
@@ -3014,6 +2957,9 @@ msgstr "제목 3"
 msgid "Heading 4"
 msgstr "제목 4"
 
+msgid "Case"
+msgstr "대/소문자"
+
 msgid "Heading 5"
 msgstr "제목 5"
 
@@ -3086,11 +3032,8 @@ msgstr "보호"
 msgid "Delete"
 msgstr "삭제"
 
-msgid "Up"
-msgstr "위로"
-
-msgid "Down"
-msgstr "아래로"
+msgid "Move"
+msgstr "이동"
 
 msgid "Sort"
 msgstr "정렬"

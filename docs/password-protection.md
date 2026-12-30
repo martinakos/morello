@@ -15,7 +15,7 @@ If you lose the password, the content cannot be recovered.
 ## Protect a node
 
 1. Select the node.
-2. Choose **Tree > Password Protection > Password Protect Subtree**. This submenu is also in the menu that opens when you right-click the node, and **Protect**, in the **Tree** tab, does the same.
+2. Press **Protect**, in the **Tree** tab, or right-click the node and choose **Password Protection > Password Protect Subtree**. The arrow of **Protect** has the same commands as that submenu.
 3. Type the password twice and press **Protect**.
 
 ![The Password Protection submenu](images/protection-menu.png)
@@ -32,7 +32,7 @@ A protected area locks:
 
 - when you close the document;
 - when you choose **Lock Protected Areas** (`Ctrl+Shift+L`), which locks every area;
-- after 1 minute without activity. Change this in **Preferences > Miscellaneous**, in **Lock Password Protected Areas After**.
+- after 1 minute without activity. Change this in **Preferences > General**, in **Lock Password Protected Areas After**.
 
 When an area is locked, its subnodes disappear from the tree and its page is empty. Select the node and type the password to unlock it.
 

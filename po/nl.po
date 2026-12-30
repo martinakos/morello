@@ -41,8 +41,8 @@ msgid "CSV File"
 msgstr "CSV bestand"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "De maximale grootte voor ingevoegde bestanden is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "De maximale grootte voor bijgevoegde bestanden is %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Wilt u verder gaan?"
@@ -225,11 +225,11 @@ msgstr "Anker wijzigen"
 msgid "No anchor named '%s' found"
 msgstr "Geen anker met naam '%s' gevonden"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Kan geen ingevoegde bestanden in Alleen Lezen modus bewerken."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Kan geen bijgevoegde bestanden in Alleen Lezen modus bewerken."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Ingevoegde bestand is automatisch geüpdate:"
+msgid "Attached File Automatically Updated:"
+msgstr "Bijgevoegde bestand is automatisch geüpdate:"
 
 msgid "Rename"
 msgstr "Hernoemen"
@@ -294,10 +294,6 @@ msgstr "Geen wijziging: de nieuw gekozen ouder is dezelfde als de oude ouder!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "De nieuwe ouder kan niet een van zijn kinderen zijn!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Knoop eigenschappen aangepast"
 
 msgid "This node is already password protected."
 msgstr "Deze knoop is al met een wachtwoord beveiligd."
@@ -595,13 +591,8 @@ msgstr "Ten minste één met een wachtwoord beveiligd gebied is overgeslagen omd
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Minstens 1 knoop is overgeslagen vanwege uitsluitingen in knoop eigensch.\n"
-"Om uitsluitingen te verwijderen, gebruik het menu:\n"
-"Zoeken -> Verwijder alle uitzonderingen bij Zoeken"
+"properties."
+msgstr "Minstens 1 knoop is overgeslagen vanwege uitsluitingen in knoop eigensch."
 
 msgid "Node Name"
 msgstr "Knoopnaam"
@@ -964,8 +955,8 @@ msgstr "Aantal afbeeldingen"
 msgid "Number of LatexBoxes"
 msgstr "Aantal Latex-boxen"
 
-msgid "Number of Embedded Files"
-msgstr "Aantal ingevoegde bestanden"
+msgid "Number of Attached Files"
+msgstr "Aantal bijgevoegde bestanden"
 
 msgid "Number of Tables"
 msgstr "Aantal tabellen"
@@ -1206,9 +1197,6 @@ msgstr "_Aan woordenboek toevoegen"
 msgid "_Ignore"
 msgstr "_Negeren"
 
-msgid "Show Menubar:"
-msgstr "Toon menubalk:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1258,40 +1246,22 @@ msgstr "Dit document is herladen na een externe update van CT* bestand."
 msgid "Move to '%s'"
 msgstr "Verplaatsen naar '%s'"
 
-msgid "_File"
-msgstr "_Bestand"
-
-msgid "_Edit"
-msgstr "Be_werken"
-
-msgid "_Insert"
-msgstr "_Invoegen"
-
 msgid "F_ormat"
 msgstr "_Opmaak"
-
-msgid "_Tree"
-msgstr "B_oom"
 
 msgid "Too_ls"
 msgstr "Extra's"
 
-msgid "_Search"
-msgstr "_Zoeken"
-
-msgid "_View"
-msgstr "Weerga_ve"
-
 msgid "_Help"
 msgstr "_Hulp"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Knooppunt _verplaatsen"
 
 msgid "Password _Protection"
 msgstr "_Wachtwoordbeveiliging"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Sort_eer knopen"
 
 msgid "_Import"
@@ -2136,20 +2106,14 @@ msgstr "Zoekresultaten _dialoogvenster weergeven..."
 msgid "Show Search All Matches Dialog"
 msgstr "Zoekresultaten dialoogvenster weergeven/verbergen"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Wis alle uitsluitingen van zoeken"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Wis alle boom knoop eigenschappen van uitsluiting van zoeken"
-
 msgid "View"
 msgstr "Weergave"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Boom verkenner weergeven/verbergen"
+msgid "Show/Hide _Node Tree"
+msgstr "K_nooppuntenboom weergeven/verbergen"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Boom weergeven/verbergen wisselen"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Knooppuntenboom weergeven/verbergen wisselen"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Tijdlijn tonen/verbergen"
@@ -2157,23 +2121,11 @@ msgstr "_Tijdlijn tonen/verbergen"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Het paneel van de tijdlijn tonen of verbergen"
 
-msgid "Show/Hide _Menubar"
-msgstr "Menubalk weergeven/verbergen"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Wisselen tussen menubalk weergeven en verbergen"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Statusbalk weergeven/verbergen"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Wisselen tussen statusbalk weergeven en verbergen"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Toon/verberg regels knoopouder voor kinderen"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Wisselen tussen regels knoopouder en kinderen weergeven en verbergen"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Boom/tekst focus wisselen"
@@ -2351,32 +2303,32 @@ msgstr "_Anker link kopiëren"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopieer link van het onderliggende anker naar het klembord"
 
-msgid "C_ut Embedded File"
-msgstr "Ingevoegd bestand knippen"
+msgid "C_ut Attached File"
+msgstr "Bijgevoegd bestand knippen"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Knip het geselecteerde ingevoegde bestand"
+msgid "Cut the Selected Attached File"
+msgstr "Knip het geselecteerde bijgevoegde bestand"
 
-msgid "_Copy Embedded File"
-msgstr "Kopieer ingevoegde bestand"
+msgid "_Copy Attached File"
+msgstr "Kopieer bijgevoegde bestand"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopieer het ingevoegde bestand"
+msgid "Copy the Selected Attached File"
+msgstr "Kopieer het bijgevoegde bestand"
 
-msgid "_Delete Embedded File"
-msgstr "Verwijder ingevoegde bestand"
+msgid "_Delete Attached File"
+msgstr "Verwijder bijgevoegde bestand"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Verwijder het ingevoegde bestand"
+msgid "Delete the Selected Attached File"
+msgstr "Verwijder het bijgevoegde bestand"
 
-msgid "Open Embedded File"
-msgstr "Open ingevoegde bestand"
+msgid "Open Attached File"
+msgstr "Open bijgevoegde bestand"
 
 msgid "_Rename"
 msgstr "He_rnoemen"
 
-msgid "Rename Embedded File"
-msgstr "Hernoem ingesloten bestand"
+msgid "Rename Attached File"
+msgstr "Hernoem bijgevoegd bestand"
 
 msgid "_Edit LatexBox..."
 msgstr "Lat_ex-box wijzigen..."
@@ -2459,26 +2411,20 @@ msgstr "Geselecteerde koppeling kopiëren"
 msgid "Dismiss the Selected Link"
 msgstr "Geselecteerde afbeelding afwijzen"
 
-msgid "Tree Explorer"
-msgstr "Boom verkenner"
-
 msgid "Theme"
 msgstr "Thema"
 
-msgid "Interface"
-msgstr "Interface"
-
 msgid "Toolbar"
 msgstr "Knoppenbalk"
-
-msgid "Menu Bar"
-msgstr "Menubalk"
 
 msgid "Context Menus"
 msgstr "Contextmenu's"
 
 msgid "Keyboard Shortcuts"
 msgstr "Sneltoetsen"
+
+msgid "General"
+msgstr "Algemeen"
 
 msgid "Miscellaneous"
 msgstr "Diversen"
@@ -2507,8 +2453,8 @@ msgstr "Terugzetten naar standaardwaarden"
 msgid "Timestamp Format"
 msgstr "Tijdstempel opmaak"
 
-msgid "Embedded File Size Limit"
-msgstr "Maximale grootte van ingesloten bestanden"
+msgid "Attached File Size Limit"
+msgstr "Maximale grootte van bijgevoegde bestanden"
 
 msgid "MB"
 msgstr "MB"
@@ -2522,8 +2468,8 @@ msgstr "Regels laten teruglopen in nieuwe knopen"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Selecteer bij driedubbelklik de gehele alinea"
 
-msgid "Text Editor"
-msgstr "Teksteditor"
+msgid "Symbols and Replacements"
+msgstr "Symbolen en vervangingen"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Schakel automatisch vervangen slimme aanhalingstekens in"
@@ -2537,8 +2483,8 @@ msgstr "Ondersteunde symbolen voor automatische vervanging"
 msgid "Only at the Start of the Line"
 msgstr "Alleen aan het begin van de regel"
 
-msgid "Default Text Nodes Icons"
-msgstr "Standaard tekstknopen pictogrammen"
+msgid "Default Node Icons"
+msgstr "Standaardpictogrammen voor knooppunten"
 
 msgid "Use Different Cherries per Level"
 msgstr "Gebruik verschillende Cherries per niveau"
@@ -2581,6 +2527,9 @@ msgstr "Aantal bewaarde backups"
 
 msgid "Custom Backup Directory"
 msgstr "Aangepaste backup map"
+
+msgid "Password Protection"
+msgstr "Wachtwoordbeveiliging"
 
 msgid "Reload Document From Last Session"
 msgstr "Document laden uit laatste sessie"
@@ -2734,6 +2683,9 @@ msgstr "Markeerkleur"
 msgid "Display"
 msgstr "Weergave"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Lijnen tussen knooppunten en subknooppunten weergeven"
+
 msgid "Show Node Icons"
 msgstr "Pictogrammen van knopen tonen"
 
@@ -2754,15 +2706,11 @@ msgstr "Weet u zeker dat u de tijdlijn wilt wissen?"
 msgid "Actions"
 msgstr "Acties"
 
-msgid "Scalable Tags"
-msgstr "Schaalbare tags"
+msgid "Headings and Small Text"
+msgstr "Koppen en kleine tekst"
 
-# Change English source to: "Text_color"?
-msgid "Text Color Foreground"
-msgstr "Tekstkleur voorgrond"
-
-msgid "Text Color Background"
-msgstr "Tekst achtergrondkleur"
+msgid "Text Color"
+msgstr "Tekstkleur"
 
 msgid "Small"
 msgstr "Klein"
@@ -2827,6 +2775,9 @@ msgstr "Tekststijl"
 msgid "New Submenu..."
 msgstr "Nieuw submenu..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Menu voor de knop '%s'"
+
 msgid "Move to Parent..."
 msgstr "Naar bovenliggend menu verplaatsen..."
 
@@ -2848,15 +2799,6 @@ msgstr "Tabblad:"
 msgid "Remove Selected"
 msgstr "Verwijder de geselecteerde"
 
-msgid "Move Menu Up"
-msgstr "Menu omhoog"
-
-msgid "Move Menu Down"
-msgstr "Menu omlaag"
-
-msgid "Menu:"
-msgstr "Menu:"
-
 msgid "Link"
 msgstr "Link"
 
@@ -2875,8 +2817,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Anker"
 
-msgid "Embedded File"
-msgstr "Ingesloten bestand"
+msgid "Attached File"
+msgstr "Bijgevoegd bestand"
 
 msgid "Context Menu:"
 msgstr "Contextmenu:"
@@ -3026,6 +2968,9 @@ msgstr "Kop 3"
 msgid "Heading 4"
 msgstr "Kop 4"
 
+msgid "Case"
+msgstr "Hoofdletters"
+
 msgid "Heading 5"
 msgstr "Kop 5"
 
@@ -3098,11 +3043,8 @@ msgstr "Beveiligen"
 msgid "Delete"
 msgstr "Verwijderen"
 
-msgid "Up"
-msgstr "Omhoog"
-
-msgid "Down"
-msgstr "Omlaag"
+msgid "Move"
+msgstr "Verplaatsen"
 
 msgid "Sort"
 msgstr "Sorteren"

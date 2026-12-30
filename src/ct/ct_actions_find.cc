@@ -38,7 +38,6 @@
 #include <QApplication>
 #include <QDialog>
 #include <QElapsedTimer>
-#include <QMenuBar>
 #include <algorithm>
 #include <set>
 #include <utility>
@@ -75,7 +74,6 @@ public:
 private:
     void _set_enabled(const bool enabled) {
         if (not enabled) _pFocus = QApplication::focusWidget();
-        _pCtMainWin->menuBar()->setEnabled(enabled);
         _pCtMainWin->get_tree_view().setEnabled(enabled);
         _pCtMainWin->get_text_view().setEnabled(enabled);
         _pCtMainWin->get_tool_strip().setEnabled(enabled);

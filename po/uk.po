@@ -44,8 +44,8 @@ msgid "CSV File"
 msgstr "Файл CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Максимальний розмір вбудованого файлу %s Мб."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Максимальний розмір прикріпленого файлу %s Мб."
 
 msgid "Do you want to Continue?"
 msgstr "Ви хочете продовжувати?"
@@ -228,11 +228,11 @@ msgstr "Редагувати якір"
 msgid "No anchor named '%s' found"
 msgstr "Якір з назвою '%s' не знайдено"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Неможливо редагувати вбудований файл в гілках тільки для читання."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Неможливо редагувати прикріплений файл в гілках тільки для читання."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Вбудований файл автоматично оновлено:"
+msgid "Attached File Automatically Updated:"
+msgstr "Прикріплений файл автоматично оновлено:"
 
 msgid "Rename"
 msgstr "Перейменувати"
@@ -297,10 +297,6 @@ msgstr "Вибрана нова батьківська гілка є старо�
 
 msgid "The new parent can't be one of his children!"
 msgstr "Нова батьківська гілка не може бути дочірньою!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s параметри гілок змінені"
 
 msgid "This node is already password protected."
 msgstr "Цю гілку вже захищено паролем."
@@ -598,14 +594,8 @@ msgstr "Щонайменше одну область, захищену паро�
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Принаймні один вузол було пропущено через винятки, встановлені у "
-"властивостях вузла.\n"
-"Щоб очистити всі виключення, скористайтеся меню:\n"
-"Пошук -> Очистити всі виключення з пошуку"
+"properties."
+msgstr "Принаймні один вузол було пропущено через винятки, встановлені у властивостях вузла."
 
 msgid "Node Name"
 msgstr "Назва гілки"
@@ -967,8 +957,8 @@ msgstr "Кількість зображень"
 msgid "Number of LatexBoxes"
 msgstr "Кількість блоків LaTeX"
 
-msgid "Number of Embedded Files"
-msgstr "Кількість вбудованих файлів"
+msgid "Number of Attached Files"
+msgstr "Кількість прикріплених файлів"
 
 msgid "Number of Tables"
 msgstr "Кількість таблиць"
@@ -1207,9 +1197,6 @@ msgstr "_Додати до словника"
 msgid "_Ignore"
 msgstr "_Пропустити"
 
-msgid "Show Menubar:"
-msgstr "Показати меню:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1259,40 +1246,22 @@ msgstr "Документ було перезавантажено після он
 msgid "Move to '%s'"
 msgstr "Перемістити до '%s'"
 
-msgid "_File"
-msgstr "Файл"
-
-msgid "_Edit"
-msgstr "Редагування"
-
-msgid "_Insert"
-msgstr "Вставити"
-
 msgid "F_ormat"
 msgstr "Форматування"
-
-msgid "_Tree"
-msgstr "Дерево"
 
 msgid "Too_ls"
 msgstr "Інструменти"
 
-msgid "_Search"
-msgstr "Пошук"
-
-msgid "_View"
-msgstr "Вид"
-
 msgid "_Help"
 msgstr "Допомога"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Пересунути гілку"
 
 msgid "Password _Protection"
 msgstr "_Захист паролем"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Сортування"
 
 msgid "_Import"
@@ -2135,20 +2104,14 @@ msgstr "Показати останні співпадання..."
 msgid "Show Search All Matches Dialog"
 msgstr "Показати діалог останніх співпадань"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Очистити всі виключення з пошуку"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Очистити всі виключення з пошуку"
-
 msgid "View"
 msgstr "Вид"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Показати / Сховати дерево"
+msgid "Show/Hide _Node Tree"
+msgstr "Показати / Сховати _дерево вузлів"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Показати / Сховати дерево"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Показати / Сховати дерево вузлів"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Показати/приховати історію"
@@ -2156,23 +2119,11 @@ msgstr "_Показати/приховати історію"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Показати або приховати панель історії"
 
-msgid "Show/Hide _Menubar"
-msgstr "Показати / Сховати меню"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Показати / Сховати меню"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Показати / Сховати панель інструментів"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Показати / Сховати панель статусу"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Показати / Сховати лінії"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Показати / Сховати лінії між батьківськими та дочірніми гілками"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Переключити фокус Дерево/Текст"
@@ -2348,32 +2299,32 @@ msgstr "Копіювати посилання якора"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Редагувати посилання якора в буфер обміну"
 
-msgid "C_ut Embedded File"
-msgstr "Вирізати вбудований файл"
+msgid "C_ut Attached File"
+msgstr "Вирізати прикріплений файл"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Вирізати виділений вбудований файл"
+msgid "Cut the Selected Attached File"
+msgstr "Вирізати виділений прикріплений файл"
 
-msgid "_Copy Embedded File"
-msgstr "Копіювати вбудований файл"
+msgid "_Copy Attached File"
+msgstr "Копіювати прикріплений файл"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Копіювати виділений вбудований файл"
+msgid "Copy the Selected Attached File"
+msgstr "Копіювати виділений прикріплений файл"
 
-msgid "_Delete Embedded File"
-msgstr "Видалити вбудований файл"
+msgid "_Delete Attached File"
+msgstr "Видалити прикріплений файл"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Видалити виділений вбудований файл"
+msgid "Delete the Selected Attached File"
+msgstr "Видалити виділений прикріплений файл"
 
-msgid "Open Embedded File"
-msgstr "Відкрити вбудований файл"
+msgid "Open Attached File"
+msgstr "Відкрити прикріплений файл"
 
 msgid "_Rename"
 msgstr "Перейменувати"
 
-msgid "Rename Embedded File"
-msgstr "Перейменувати вбудований файл"
+msgid "Rename Attached File"
+msgstr "Перейменувати прикріплений файл"
 
 msgid "_Edit LatexBox..."
 msgstr "Редагувати блок LaTeX..."
@@ -2456,26 +2407,20 @@ msgstr "Копіювати виділене посилання"
 msgid "Dismiss the Selected Link"
 msgstr "Забути виділене посилання"
 
-msgid "Tree Explorer"
-msgstr "Дерево"
-
 msgid "Theme"
 msgstr "Тема"
 
-msgid "Interface"
-msgstr "Інтерфейс"
-
 msgid "Toolbar"
 msgstr "Панель інструментів"
-
-msgid "Menu Bar"
-msgstr "Рядок меню"
 
 msgid "Context Menus"
 msgstr "Контекстні меню"
 
 msgid "Keyboard Shortcuts"
 msgstr "Клавіатурні прив'язування"
+
+msgid "General"
+msgstr "Загальні"
 
 msgid "Miscellaneous"
 msgstr "Різне"
@@ -2504,8 +2449,8 @@ msgstr "Скинути налаштування"
 msgid "Timestamp Format"
 msgstr "Формат дати"
 
-msgid "Embedded File Size Limit"
-msgstr "Обмеження розміру вбудованих файлів"
+msgid "Attached File Size Limit"
+msgstr "Обмеження розміру прикріплених файлів"
 
 msgid "MB"
 msgstr "МБ"
@@ -2519,8 +2464,8 @@ msgstr "Переносити рядки в нових гілках"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Потрійне натискання виділяє параграф"
 
-msgid "Text Editor"
-msgstr "Текстовий редактор"
+msgid "Symbols and Replacements"
+msgstr "Символи та заміни"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Ввімкнути автозаміну лапок"
@@ -2534,8 +2479,8 @@ msgstr "Символи, що підтримуються для автозамі�
 msgid "Only at the Start of the Line"
 msgstr "Тільки на початку рядка"
 
-msgid "Default Text Nodes Icons"
-msgstr "Іконки для текстових гілок"
+msgid "Default Node Icons"
+msgstr "Типові значки вузлів"
 
 msgid "Use Different Cherries per Level"
 msgstr "Різні вишні на кожному рівні"
@@ -2578,6 +2523,9 @@ msgstr "Кількість резервних копій"
 
 msgid "Custom Backup Directory"
 msgstr "Каталог для резервних копій"
+
+msgid "Password Protection"
+msgstr "Захист паролем"
 
 msgid "Reload Document From Last Session"
 msgstr "Завантажити документ з останньої сесії"
@@ -2731,6 +2679,9 @@ msgstr "Колір виділення"
 msgid "Display"
 msgstr "Показ"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Показувати лінії між вузлами та підвузлами"
+
 msgid "Show Node Icons"
 msgstr "Показувати значки гілок"
 
@@ -2751,14 +2702,11 @@ msgstr "Ви справді хочете очистити історію?"
 msgid "Actions"
 msgstr "Дії"
 
-msgid "Scalable Tags"
-msgstr "Масштабовані теги"
+msgid "Headings and Small Text"
+msgstr "Заголовки та дрібний текст"
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr "Колір тексту"
-
-msgid "Text Color Background"
-msgstr "Колір фону"
 
 msgid "Small"
 msgstr "Маленькі"
@@ -2822,6 +2770,9 @@ msgstr "Стиль тексту"
 msgid "New Submenu..."
 msgstr "Нове підменю..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Меню для кнопки «%s»"
+
 msgid "Move to Parent..."
 msgstr "Перемістити до батьківського меню..."
 
@@ -2843,15 +2794,6 @@ msgstr "Вкладка:"
 msgid "Remove Selected"
 msgstr "Видалити виділене"
 
-msgid "Move Menu Up"
-msgstr "Перемістити меню вгору"
-
-msgid "Move Menu Down"
-msgstr "Перемістити меню вниз"
-
-msgid "Menu:"
-msgstr "Меню:"
-
 msgid "Link"
 msgstr "Посилання"
 
@@ -2870,8 +2812,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Якір"
 
-msgid "Embedded File"
-msgstr "Вбудований файл"
+msgid "Attached File"
+msgstr "Прикріплений файл"
 
 msgid "Context Menu:"
 msgstr "Контекстне меню:"
@@ -3018,6 +2960,9 @@ msgstr "Заголовок 3"
 msgid "Heading 4"
 msgstr "Заголовок 4"
 
+msgid "Case"
+msgstr "Регістр"
+
 msgid "Heading 5"
 msgstr "Заголовок 5"
 
@@ -3090,11 +3035,8 @@ msgstr "Захистити"
 msgid "Delete"
 msgstr "Вилучити"
 
-msgid "Up"
-msgstr "Вгору"
-
-msgid "Down"
-msgstr "Вниз"
+msgid "Move"
+msgstr "Перемістити"
 
 msgid "Sort"
 msgstr "Сортувати"

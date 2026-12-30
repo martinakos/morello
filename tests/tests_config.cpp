@@ -82,7 +82,6 @@ TEST_F(ConfigTest, FileOfDocmodel)
         "[editor]\nrt_style_scheme=user-1\nauto_smart_quotes=false\n"
         "[fonts]\nrt_font=Sans 14\nrt_reset_font_size=11\ncode_font=Monospace 9\n"
         "[colors]\nstyle_1_text_fg=#010203\nstyle_1_text_bg=#fafbfc\n"
-        "[misc]\nmenubar_tree_ui_list=tree_add_node,tree_node_link,separator,quit_app\n"
         "[keyboard]\nsave=<Control>s\n")};
     ASSERT_TRUE(config.getInitLoadFromFileOk());
     ASSERT_EQ(1u, config.recentDocsFilepaths.size());
@@ -99,8 +98,6 @@ TEST_F(ConfigTest, FileOfDocmodel)
     // colours of the style scheme
     EXPECT_EQ("#010203", config.rtDefFg);
     EXPECT_EQ("#fafbfc", config.rtDefBg);
-    // the new menu entries
-    EXPECT_EQ("tree_add_node,tree_node_link,tree_browse_tags,tree_parse_info,separator,quit_app", config.menubarTreeUiList);
     EXPECT_EQ("<Control>s", config.customKbShortcuts.at("save"));
 }
 
@@ -111,20 +108,42 @@ TEST_F(ConfigTest, DarkSchemeOfDocmodel)
     EXPECT_EQ(CtConst::PAGE_DARK_FG, config.rtDefFg);
 }
 
-// The menu bar is hidden the first time that the tool strip is there, and then as the user wants
-TEST_F(ConfigTest, MenuBarIsHiddenOnce)
+// The File button takes the File, Tools and Help menus of the menu bar that there was, as the user had them
+TEST_F(ConfigTest, TheMenusOfTheMenuBarGoToTheFileButton)
 {
-    CtConfig config{write("old.cfg", "[state]\nmenubar_visible=true\ntoolbar_visible=false\ntoolbar_icon_size=4\n[misc]\ntoolbar_ui_list=ct_save\n")};
-    EXPECT_FALSE(config.menubarVisible);
-    EXPECT_EQ(20, config.toolStripIconSize);
-    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, config.toolStripHomeUiList);
-    config.menubarVisible = true;
+    const auto f_file = [this](const std::string& lists) { return CtConfig{write("menus.cfg", "[state]\nui_lists_version=18\n[misc]\n" + lists)}.toolStripFileUiList; };
+    EXPECT_EQ(CtConst::TOOL_STRIP_FILE_DEFAULT, f_file(""));
+    const std::string own = f_file("menubar_file_ui_list=ct_save,{Mine,act_undo,},quit_app\nmenubar_tools_ui_list=command_palette\n");
+    EXPECT_EQ(0u, own.find("ct_save,{Mine,act_undo,},quit_app,separator,{ToolsMenu,command_palette,},{HelpMenu,ct_check_newer,")) << own;
+    // from then on it is a list of its own
+    CtConfig config{write("menus.cfg", "[state]\nui_lists_version=18\n[misc]\nmenubar_file_ui_list=ct_save\n")};
+    config.toolStripFileUiList = "quit_app";
     ASSERT_TRUE(config.write_to_file(path("new.cfg")));
-    CtConfig again{path("new.cfg")};
-    EXPECT_TRUE(again.menubarVisible);
-    // a file of before the version of the lists, that said if the strip was shown
-    CtConfig shown{write("shown.cfg", "[state]\nmenubar_visible=true\ntool_strip_visible=false\n")};
-    EXPECT_TRUE(shown.menubarVisible);
+    EXPECT_EQ(std::string::npos, fs::file_get_contents(path("new.cfg")).find("menubar"));
+    EXPECT_EQ("quit_app", CtConfig{path("new.cfg")}.toolStripFileUiList);
+    // a file of before the tool strip
+    const CtConfig old{write("old.cfg", "[state]\ntoolbar_visible=false\ntoolbar_icon_size=4\n[misc]\ntoolbar_ui_list=ct_save\n")};
+    EXPECT_EQ(20, old.toolStripIconSize);
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, old.toolStripHomeUiList);
+}
+
+// The lists of version 18 did not have the menus of the buttons
+TEST_F(ConfigTest, TheButtonsKeepTheirMenus)
+{
+    const CtConfig config{write("menus.cfg", "[state]\nui_lists_version=18\n[misc]\n"
+        "tool_strip_home_ui_list=paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+        "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,case_down,separator,fmt_color_fg,fmt_color_bg,"
+        "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
+        "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,"
+        "tree_node_toggle_wrap,separator,spellcheck_toggle\n"
+        "tool_strip_nodes_ui_list=tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,tree_node_up,tree_sibl_sort_asc,separator,"
+        "tree_node_prop,tree_node_toggle_ro,tree_node_protect,tree_browse_tags\n"
+        "tool_strip_view_ui_list=copy_rich,zoom_in\n")};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, config.toolStripHomeUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_NODES_DEFAULT, config.toolStripNodesUiList);
+    EXPECT_EQ("{copy_rich,copy_rich,copy_plain,},zoom_in", config.toolStripViewUiList);
+    // now a button without a menu is what the user wants
+    EXPECT_EQ("copy_rich,zoom_in", (CtConfig{write("now.cfg", "[state]\nui_lists_version=19\n[misc]\ntool_strip_view_ui_list=copy_rich,zoom_in\n")}.toolStripViewUiList));
 }
 
 // The colours that Morello came with before the tool strip become the new ones, and the ones of the user stay
@@ -199,20 +218,6 @@ TEST_F(ConfigTest, ExpandAndCollapseLeaveTheTabs)
     EXPECT_EQ(f_pair("nodes_all_expand,toggle_fullscreen", "tree_add_node"), f_lists("nodes_all_expand,toggle_fullscreen", "tree_add_node"));
 }
 
-// The field above the tree does what this entry did
-TEST_F(ConfigTest, QuickNodeSelectionLeavesTheSearchMenu)
-{
-    const auto f_menu = [this](const std::string& list) {
-        return CtConfig{write("config.cfg", "[misc]\nmenubar_search_ui_list=" + list + "\n")}.menubarSearchUiList;
-    };
-    EXPECT_EQ(std::string::npos, std::string{CtConst::MENUBAR_SEARCH_DEFAULT}.find("select_node"));
-    EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, f_menu(
-        "select_node,find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,separator,replace_in_node,replace_in_allnodes,replace_iter_fw,"
-        "separator,tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"));
-    // a menu that the user has changed stays
-    EXPECT_EQ("select_node,find_in_node", f_menu("select_node,find_in_node"));
-}
-
 // Done once: the user may add them again
 TEST_F(ConfigTest, FewerEntriesInHomeAndInTheMenuOfTheNodes)
 {
@@ -237,7 +242,7 @@ TEST_F(ConfigTest, FewerEntriesInHomeAndInTheMenuOfTheNodes)
     EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, before.toolStripHomeUiList);
     EXPECT_EQ(CtConst::POPUP_NODE_DEFAULT, before.popupNodeUiList);
     const CtConfig again{write("again.cfg", f_text(home, popup, "ui_lists_version=1\n"))};
-    EXPECT_EQ(home, again.toolStripHomeUiList);
+    EXPECT_EQ(str::replace(home, "paste_rich,cut_rich,copy_rich,", "{paste_rich,paste_rich,paste_plain,},{cut_rich,cut_rich,cut_plain,},{copy_rich,copy_rich,copy_plain,},"), again.toolStripHomeUiList);
     EXPECT_EQ(popup, again.popupNodeUiList);
     const CtConfig own{write("own.cfg", f_text("paste_plain,fmt_bold", "go_node_prev,tree_node_del", ""))};
     EXPECT_EQ("paste_plain,fmt_bold", own.toolStripHomeUiList);
@@ -275,7 +280,7 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
     };
     CtConfig before{write("before.cfg", f_text("1"))};
     EXPECT_EQ(CtConst::TOOL_STRIP_INSERT_DEFAULT, before.toolStripInsertUiList);
-    EXPECT_EQ(CtConst::MENUBAR_FILE_DEFAULT, before.menubarFileUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_FILE_DEFAULT, before.toolStripFileUiList);
     EXPECT_EQ(CtConst::POPUP_NODE_DEFAULT, before.popupNodeUiList);
     EXPECT_EQ(CtConst::POPUP_TEXT_DEFAULT, before.popupTextUiList);
     EXPECT_EQ(CtConst::POPUP_LINK_DEFAULT, before.popupLinkUiList);
@@ -286,11 +291,23 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
     EXPECT_EQ(insert, again.toolStripInsertUiList);
     EXPECT_EQ(node, again.popupNodeUiList);
     EXPECT_EQ(text, again.popupTextUiList);
+    // of version 19
+    const auto f_view = [&](const std::string& list) {
+        return CtConfig{write("view.cfg", "[state]\nui_lists_version=19\n[misc]\ntool_strip_view_ui_list=" + list + "\n")}.toolStripViewUiList;
+    };
+    EXPECT_EQ(CtConst::TOOL_STRIP_VIEW_DEFAULT, f_view("toggle_show_tree,toggle_show_treelines,toggle_show_timeline_panel,toggle_show_statusbar,separator,"
+        "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"));
+    EXPECT_EQ("toggle_show_tree,zoom_in", f_view("toggle_show_tree,zoom_in"));
+    // of version 17
+    const auto f_popup = [&](const std::string& version, const std::string& list) {
+        return CtConfig{write("popup.cfg", "[state]\nui_lists_version=" + version + "\n[misc]\npopup_text_ui_list=" + list + "\n")}.popupTextUiList;
+    };
+    EXPECT_EQ(std::string::npos, std::string{CtConst::POPUP_TEXT_DEFAULT}.find("fmt_highlight_code"));
+    const std::string text17{"separator,cut_rich,copy_rich,paste_rich,paste_plain,separator,fmt_highlight_code"};
+    EXPECT_EQ(CtConst::POPUP_TEXT_DEFAULT, f_popup("17", text17));
+    EXPECT_EQ(text17, f_popup("18", text17)); // added again by the user
+    EXPECT_EQ("cut_rich,paste_plain", f_popup("17", "cut_rich,paste_plain"));
     // of version 9
-    const std::string search9{
-        "find_in_node_names,find_in_node,find_in_allnodes,find_iter_fw,find_iter_bw,"
-        "separator,replace_in_node,replace_in_allnodes,replace_iter_fw,separator,"
-        "tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"};
     const std::string cell9{
         "separator,cut_rich,copy_rich,paste_rich,paste_plain,separator,table_cut,table_copy,table_delete,separator,"
         "{ColumnSubMenu,table_column_add,table_column_cut,table_column_copy,table_column_paste,"
@@ -299,9 +316,25 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
         "table_row_cut,table_row_copy,table_row_paste,table_row_delete,separator,table_row_up,"
         "table_row_down,separator,table_rows_sort_ascending,table_rows_sort_descending,},separator,"
         "table_edit_properties,table_export"};
-    const CtConfig ninth{write("ninth.cfg", "[state]\nui_lists_version=9\n[misc]\nmenubar_search_ui_list=" + search9 + "\npopup_table_cell_ui_list=" + cell9 + "\n")};
-    EXPECT_EQ(CtConst::MENUBAR_SEARCH_DEFAULT, ninth.menubarSearchUiList);
+    const CtConfig ninth{write("ninth.cfg", "[state]\nui_lists_version=9\n[misc]\npopup_table_cell_ui_list=" + cell9 + "\n")};
     EXPECT_EQ(CtConst::POPUP_TABLE_CELL_DEFAULT, ninth.popupTableCellUiList);
+    // of version 15
+    const CtConfig fifteenth{write("fifteenth.cfg", "[state]\nui_lists_version=15\n[misc]\n"
+        "tool_strip_home_ui_list=paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
+        "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
+        "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
+        "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,"
+        "tree_node_toggle_wrap,separator,spellcheck_toggle\n")};
+    EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, fifteenth.toolStripHomeUiList);
+    // of version 14
+    const CtConfig fourteenth{write("fourteenth.cfg", "[state]\nui_lists_version=14\n[misc]\n"
+        "tool_strip_nodes_ui_list=tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,"
+        "tree_node_up,tree_node_down,tree_sibl_sort_asc,separator,"
+        "tree_node_prop,tree_node_toggle_ro,tree_node_protect,tree_browse_tags\n"
+        "tool_strip_view_ui_list=toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
+        "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen\n")};
+    EXPECT_EQ(CtConst::TOOL_STRIP_NODES_DEFAULT, fourteenth.toolStripNodesUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_VIEW_DEFAULT, fourteenth.toolStripViewUiList);
     // of version 13
     const CtConfig thirteenth{write("thirteenth.cfg", "[state]\nui_lists_version=13\n[misc]\n"
         "tool_strip_home_ui_list=paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
@@ -311,12 +344,13 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
     EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, thirteenth.toolStripHomeUiList);
     // of version 12
     const CtConfig twelfth{write("twelfth.cfg", "[state]\nui_lists_version=12\n[misc]\nmenubar_tools_ui_list=command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images\n")};
-    EXPECT_EQ(CtConst::MENUBAR_TOOLS_DEFAULT, twelfth.menubarToolsUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_FILE_DEFAULT, twelfth.toolStripFileUiList);
     // of version 11. What the user has changed stays
     const std::string tools11{"spellcheck_toggle,separator,command_palette,toggle_agent_access,separator,ocr_all_images,reocr_all_images,separator,toggle_show_timeline_panel"};
     for (const std::string& tools : {tools11, tools11 + ",separator,act_undo"}) {
         const CtConfig eleventh{write("eleventh.cfg", "[state]\nui_lists_version=11\n[misc]\nmenubar_tools_ui_list=" + tools + "\n")};
-        EXPECT_EQ(tools == tools11 ? CtConst::MENUBAR_TOOLS_DEFAULT : tools, eleventh.menubarToolsUiList);
+        if (tools == tools11) { EXPECT_EQ(CtConst::TOOL_STRIP_FILE_DEFAULT, eleventh.toolStripFileUiList); }
+        else { EXPECT_NE(std::string::npos, eleventh.toolStripFileUiList.find("{ToolsMenu," + tools + ",}")); }
     }
     // of version 10. The list of the first ones had no OCR
     for (const char* image10 : {"img_cut,img_copy,img_del,separator,img_edit,img_save,separator,img_link_edit,img_link_dismiss,separator,img_ocr",
@@ -325,33 +359,14 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
         EXPECT_EQ(CtConst::POPUP_IMAGE_DEFAULT, tenth.popupImageUiList);
     }
     // of version 8
-    const std::string tree8{
-        "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
-        "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-        "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,tree_parse_info,separator,"
-        "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-        "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
-        "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
-        "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
-        "tree_all_sort_desc,},separator,tree_node_del"};
-    const std::string view8{
-        "toggle_show_tree,toggle_show_treelines,toggle_show_menubar,toggle_show_toolbar,"
-        "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen,separator,"
-        "toggle_focus_tree_text,separator,toolbar_icons_size_p,toolbar_icons_size_m"};
     const std::string nodes8{
         "tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,"
         "tree_node_up,tree_node_down,tree_sibl_sort_asc,separator,"
         "tree_node_prop,tree_node_protect,tree_browse_tags"};
-    const CtConfig eighth{write("eighth.cfg", "[state]\nui_lists_version=8\n[misc]\nmenubar_tree_ui_list=" + tree8 + "\nmenubar_view_ui_list=" + view8 +
-                                              "\ntool_strip_nodes_ui_list=" + nodes8 + "\n")};
-    EXPECT_EQ(CtConst::MENUBAR_TREE_DEFAULT, eighth.menubarTreeUiList);
-    EXPECT_EQ(CtConst::MENUBAR_VIEW_DEFAULT, eighth.menubarViewUiList);
+    const CtConfig eighth{write("eighth.cfg", "[state]\nui_lists_version=8\n[misc]\ntool_strip_nodes_ui_list=" + nodes8 + "\n")};
     EXPECT_EQ(CtConst::TOOL_STRIP_NODES_DEFAULT, eighth.toolStripNodesUiList);
     // of version 7
-    const std::string format7 = str::replace(str::replace(std::string{CtConst::MENUBAR_FORMAT_DEFAULT}, "fmt_h4,", "fmt_h4,fmt_h5,fmt_h6,"), "case_up,", "case_up,case_tggl,");
-    const CtConfig seventh{write("seventh.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=7\n[misc]\nmenubar_format_ui_list=" + format7 + "\n[colors]\nscalable_h1=1728;;;0;0;0\n")};
-    EXPECT_EQ(CtConst::MENUBAR_FORMAT_DEFAULT, seventh.menubarFormatUiList);
-    for (const char* id : {"fmt_h5", "fmt_h6", "case_tggl"}) EXPECT_EQ(std::string::npos, seventh.menubarFormatUiList.find(id));
+    const CtConfig seventh{write("seventh.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=7\n[colors]\nscalable_h1=1728;;;0;0;0\n")};
     EXPECT_DOUBLE_EQ(1.728, seventh.scalableH1.scale); // a choice of the user, as this version has the new sizes
     // of version 6
     const std::string home6{
@@ -359,55 +374,20 @@ TEST_F(ConfigTest, ListsOfOlderVersionsAreUpdatedOnce)
         "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
         "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
         "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill"};
-    const std::string format6 = str::replace(format7, "fmt_indent,fmt_unindent,separator,", "fmt_indent,fmt_unindent,separator,head_expand,head_collapse,separator,");
-    const CtConfig sixth{write("sixth.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=6\n[misc]\ntool_strip_home_ui_list=" + home6 + "\nmenubar_format_ui_list=" + format6 +
+    const CtConfig sixth{write("sixth.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=6\n[misc]\ntool_strip_home_ui_list=" + home6 +
                                             "\n[colors]\nscalable_h1=1728;;;0;0;0\nscalable_h2=1440;;;0;0;0\nscalable_h3=1200;#ff0000;;0;0;0\nscalable_h5=1100;;;0;0;0\n")};
     EXPECT_EQ(CtConst::TOOL_STRIP_HOME_DEFAULT, sixth.toolStripHomeUiList);
-    EXPECT_EQ(CtConst::MENUBAR_FORMAT_DEFAULT, sixth.menubarFormatUiList);
     EXPECT_DOUBLE_EQ(2.4, sixth.scalableH1.scale);
     EXPECT_DOUBLE_EQ(1.9, sixth.scalableH2.scale);
     EXPECT_DOUBLE_EQ(1.2, sixth.scalableH3.scale); // the user has changed it
     EXPECT_DOUBLE_EQ(1.15, sixth.scalableH5.scale);
-    // of version 5
-    const std::string insertMenu{
-        "handle_image,handle_table,handle_latex,handle_embfile,handle_link,handle_anchor,insert_toc,"
-        "insert_timestamp,insert_special_char,insert_emoji,insert_horiz_line,{ListSubMenu,"
-        "handle_bull_list,handle_num_list,handle_todo_list,},new_drawing_canvas"};
-    const CtConfig fifth{write("fifth.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=5\n[misc]\nmenubar_insert_ui_list=" + insertMenu + "\n")};
-    EXPECT_EQ(CtConst::MENUBAR_INSERT_DEFAULT, fifth.menubarInsertUiList);
     // of version 4
     const std::string file4 = str::replace(file, "doc_path_clip,", "");
-    const std::string edit4{
-        "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,"
-        "paste_plain,separator,{RowSubMenu,cut_row,copy_row,dup_row,mv_up_row,mv_down_row,del_row,},"
-        "separator,{TableSubMenu,table_cut,table_copy,table_delete,table_column_add,table_column_cut,"
-        "table_column_copy,table_column_paste,table_column_delete,table_column_left,table_column_right,"
-        "table_column_increase_width,table_column_decrease_width,table_row_add,table_row_cut,"
-        "table_row_copy,table_row_paste,table_row_delete,table_row_up,table_row_down,"
-        "table_rows_sort_descending,table_rows_sort_ascending,table_export,table_edit_properties,},"
-        "toggle_drawing_mode"};
-    const std::string tree4{
-        "go_node_next,go_node_prev,separator,tree_add_node,tree_add_subnode,tree_dup_node,"
-        "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-        "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,separator,"
-        "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-        "tree_lock_protected,},separator,nodes_all_expand,nodes_all_collapse,separator,{TreeMoveSubMenu,"
-        "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
-        "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
-        "tree_all_sort_desc,},separator,tree_node_del"};
-    const auto f_menus = [&](const std::string& fileList, const std::string& treeList) {
-        return CtConfig{write("fourth.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=4\n[misc]\nmenubar_file_ui_list=" + fileList +
-                                            "\nmenubar_edit_ui_list=" + edit4 + "\nmenubar_tree_ui_list=" + treeList + "\n")};
+    const auto f_file = [&](const std::string& list) {
+        return CtConfig{write("fourth.cfg", "[state]\ntool_strip_visible=true\nui_lists_version=4\n[misc]\nmenubar_file_ui_list=" + list + "\n")}.toolStripFileUiList;
     };
-    for (const std::string& treeList : {tree4, str::replace(tree4, "tree_paste_node_subnodes,", "tree_paste_node_subnodes,tree_node_date_root,tree_node_date_sel,")}) {
-        const CtConfig fourth = f_menus(file4, treeList);
-        EXPECT_EQ(CtConst::MENUBAR_FILE_DEFAULT, fourth.menubarFileUiList);
-        EXPECT_EQ(CtConst::MENUBAR_EDIT_DEFAULT, fourth.menubarEditUiList);
-        EXPECT_EQ(CtConst::MENUBAR_TREE_DEFAULT, fourth.menubarTreeUiList);
-    }
-    // Tree Info is always in one of them
-    EXPECT_EQ("tree_browse_tags,tree_parse_info,tree_node_del", f_menus(file4, "tree_browse_tags,tree_node_del").menubarTreeUiList);
-    EXPECT_EQ("tree_browse_tags,tree_node_del", f_menus("tree_parse_info,quit_app", "tree_browse_tags,tree_node_del").menubarTreeUiList);
+    EXPECT_EQ(CtConst::TOOL_STRIP_FILE_DEFAULT, f_file(file4));
+    EXPECT_EQ(0u, f_file("tree_parse_info,quit_app").find("tree_parse_info,quit_app,separator,{ToolsMenu,"));
     // of version 3
     const std::string insert3{
         "handle_image,handle_table,handle_embfile,toggle_drawing_mode,separator,"

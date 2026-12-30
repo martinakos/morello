@@ -244,7 +244,7 @@ void CtActions::table_insert()
 std::optional<CtWidgetDesc> CtActions::embfile_desc_from_path(const std::string& filepath)
 {
     if (fs::file_size(filepath) > static_cast<uintmax_t>(_pCtConfig->embfileMaxSize) * 1024 * 1024) {
-        const CtString message = str::format(_("The Maximum Size for Embedded Files is %s MB."), _pCtConfig->embfileMaxSize);
+        const CtString message = str::format(_("The Maximum Size for Attached Files is %s MB."), _pCtConfig->embfileMaxSize);
         if (not CtDialogs::question_dialog(message + "\n" + _("Do you want to Continue?"), *_pCtMainWin)) return std::nullopt;
     }
     return CtImageEmbFile::make_desc(fs::path{filepath}.filename(), fs::file_get_contents(filepath), std::time(nullptr));
@@ -258,7 +258,7 @@ void CtActions::embfile_insert()
     const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
     _pCtConfig->pickDirFile = fs::path{filepath}.parent_path().string();
-    if (const std::optional<CtWidgetDesc> desc = embfile_desc_from_path(filepath)) object_insert(*desc, "Insert embedded file");
+    if (const std::optional<CtWidgetDesc> desc = embfile_desc_from_path(filepath)) object_insert(*desc, "Insert attached file");
 }
 
 void CtActions::anchor_handle()

@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV-fil"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Maximal storlek på inbäddade filer är %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Maximal storlek på bifogade filer är %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Vill du fortsätta?"
@@ -224,11 +224,11 @@ msgstr "Redigera fästpunkt"
 msgid "No anchor named '%s' found"
 msgstr "Ingen fästpunkt kallad \"%s\" hittades"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Kan inte redigera inbäddad fil i skrivskyddad post."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Kan inte redigera bifogad fil i skrivskyddad post."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Inbäddad fil automatiskt uppdaterad:"
+msgid "Attached File Automatically Updated:"
+msgstr "Bifogad fil automatiskt uppdaterad:"
 
 msgid "Rename"
 msgstr "Byt namn"
@@ -293,10 +293,6 @@ msgstr "Ny överordnad är fortfarande den gamla!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Den nya överordnade mappen kan inte vara en av dess underordnade!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s postegenskaper ändrade"
 
 msgid "This node is already password protected."
 msgstr "Den här posten är redan lösenordsskyddad."
@@ -594,14 +590,8 @@ msgstr "Minst ett lösenordsskyddat område hoppades över eftersom det är lås
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Minst en post hoppades över på grund av undantag som angetts i "
-"postegenskaperna.\n"
-"För att ta bort alla undantag, använd menyn:\n"
-"Sök > Ta bort alla undantag från sökning"
+"properties."
+msgstr "Minst en post hoppades över på grund av undantag som angetts i postegenskaperna."
 
 msgid "Node Name"
 msgstr "Postnamn"
@@ -963,8 +953,8 @@ msgstr "Antal bilder"
 msgid "Number of LatexBoxes"
 msgstr "Antal Latex-boxar"
 
-msgid "Number of Embedded Files"
-msgstr "Antal inbäddade filer"
+msgid "Number of Attached Files"
+msgstr "Antal bifogade filer"
 
 msgid "Number of Tables"
 msgstr "Antal tabeller"
@@ -1203,9 +1193,6 @@ msgstr "_Lägg till i ordlistan"
 msgid "_Ignore"
 msgstr "_Ignorera"
 
-msgid "Show Menubar:"
-msgstr "Visa menyfält:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1255,40 +1242,22 @@ msgstr "Dokumentet lästes in igen, efter extern uppdatering till CT*-fil."
 msgid "Move to '%s'"
 msgstr "Flytta till '%s'"
 
-msgid "_File"
-msgstr "_Arkiv"
-
-msgid "_Edit"
-msgstr "_Redigera"
-
-msgid "_Insert"
-msgstr "_Infoga"
-
 msgid "F_ormat"
 msgstr "Formatera"
-
-msgid "_Tree"
-msgstr "_Träd"
 
 msgid "Too_ls"
 msgstr "V_erktyg"
 
-msgid "_Search"
-msgstr "_Sök"
-
-msgid "_View"
-msgstr "_Visa"
-
 msgid "_Help"
 msgstr "_Hjälp"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "_Flytta post"
 
 msgid "Password _Protection"
 msgstr "_Lösenordsskydd"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "_Sortera poster"
 
 msgid "_Import"
@@ -2131,20 +2100,14 @@ msgstr "Visa dialog för _alla matchningar..."
 msgid "Show Search All Matches Dialog"
 msgstr "Visa dialog för sök alla matchningar"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Ta bort alla undantag från sökning"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Ta bort alla trädpostsegenskaper för undantag från sökning"
-
 msgid "View"
 msgstr "Visa"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Visa/Dölj _trädutforskare"
+msgid "Show/Hide _Node Tree"
+msgstr "Visa/Dölj _nodträd"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Visa/Dölj trädstruktur"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Visa/Dölj nodträd"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "Visa/_dölj tidslinjen"
@@ -2152,23 +2115,11 @@ msgstr "Visa/_dölj tidslinjen"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Visa eller dölj tidslinjens panel"
 
-msgid "Show/Hide _Menubar"
-msgstr "Visa/Dölj _menyfält"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Visa/Dölj menyfält"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Visa/Dölj _statusfält"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Visa/Dölj statusfält"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Visa/Dölj _rader mellan överordnad post och underpost"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Visa/Dölj rader mellan överordnad post och underpost"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "_Fokusera träd/text"
@@ -2345,32 +2296,32 @@ msgstr "Kopiera fästpunktslänk"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopiera länk till underliggande fästpunkt, till urklipp"
 
-msgid "C_ut Embedded File"
-msgstr "Klipp ut _inbäddad fil"
+msgid "C_ut Attached File"
+msgstr "Klipp ut _bifogad fil"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Klipp ut markerad inbäddad fil"
+msgid "Cut the Selected Attached File"
+msgstr "Klipp ut markerad bifogad fil"
 
-msgid "_Copy Embedded File"
-msgstr "_Kopiera inbäddad fil"
+msgid "_Copy Attached File"
+msgstr "_Kopiera bifogad fil"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopiera markerad inbäddad fil"
+msgid "Copy the Selected Attached File"
+msgstr "Kopiera markerad bifogad fil"
 
-msgid "_Delete Embedded File"
-msgstr "_Ta bort inbäddad fil"
+msgid "_Delete Attached File"
+msgstr "_Ta bort bifogad fil"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Ta bort markerad inbäddad fil"
+msgid "Delete the Selected Attached File"
+msgstr "Ta bort markerad bifogad fil"
 
-msgid "Open Embedded File"
-msgstr "Öppna inbäddad fil"
+msgid "Open Attached File"
+msgstr "Öppna bifogad fil"
 
 msgid "_Rename"
 msgstr "_Byt namn"
 
-msgid "Rename Embedded File"
-msgstr "Byt namn på inbäddad fil"
+msgid "Rename Attached File"
+msgstr "Byt namn på bifogad fil"
 
 msgid "_Edit LatexBox..."
 msgstr "_Redigera LatexBox..."
@@ -2453,26 +2404,20 @@ msgstr "Kopiera markerad länk"
 msgid "Dismiss the Selected Link"
 msgstr "Avfärda markerad länk"
 
-msgid "Tree Explorer"
-msgstr "Trädutforskare"
-
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Interface"
-msgstr "Gränssnitt"
-
 msgid "Toolbar"
 msgstr "Verktygsfält"
-
-msgid "Menu Bar"
-msgstr "Menyrad"
 
 msgid "Context Menus"
 msgstr "Snabbmenyer"
 
 msgid "Keyboard Shortcuts"
 msgstr "Tangenbordsgenvägar"
+
+msgid "General"
+msgstr "Allmänt"
 
 msgid "Miscellaneous"
 msgstr "Diverse"
@@ -2501,8 +2446,8 @@ msgstr "Återställ till standard"
 msgid "Timestamp Format"
 msgstr "Tidsstämpelformat"
 
-msgid "Embedded File Size Limit"
-msgstr "Största storlek för inbäddade filer"
+msgid "Attached File Size Limit"
+msgstr "Största storlek för bifogade filer"
 
 msgid "MB"
 msgstr "MB"
@@ -2516,8 +2461,8 @@ msgstr "Radbryt rader i nya poster"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Markera hela stycket vid trippelklick"
 
-msgid "Text Editor"
-msgstr "Textredigerare"
+msgid "Symbols and Replacements"
+msgstr "Symboler och ersättningar"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Aktivera automatisk ersättning av smarta citationstecken"
@@ -2531,8 +2476,8 @@ msgstr "Automatisk ersättning av tecken som stöds"
 msgid "Only at the Start of the Line"
 msgstr "Endast i början på raden"
 
-msgid "Default Text Nodes Icons"
-msgstr "Standardikoner för textposter"
+msgid "Default Node Icons"
+msgstr "Standardikoner för noder"
 
 msgid "Use Different Cherries per Level"
 msgstr "Använd olika körsbär per nivå"
@@ -2575,6 +2520,9 @@ msgstr "Antal säkerhetskopior att spara"
 
 msgid "Custom Backup Directory"
 msgstr "Anpassad säkerhetskopieringsmapp"
+
+msgid "Password Protection"
+msgstr "Lösenordsskydd"
 
 msgid "Reload Document From Last Session"
 msgstr "Läs in dokument från senaste sessionen"
@@ -2728,6 +2676,9 @@ msgstr "Markeringsfärg"
 msgid "Display"
 msgstr "Visning"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Visa linjer mellan noder och undernoder"
+
 msgid "Show Node Icons"
 msgstr "Visa ikoner för poster"
 
@@ -2748,14 +2699,11 @@ msgstr "Vill du verkligen rensa tidslinjen?"
 msgid "Actions"
 msgstr "Åtgärder"
 
-msgid "Scalable Tags"
-msgstr "Skalbara taggar"
+msgid "Headings and Small Text"
+msgstr "Rubriker och liten text"
 
-msgid "Text Color Foreground"
-msgstr "Textfärg förgrund"
-
-msgid "Text Color Background"
-msgstr "Textfärgs bakgrund"
+msgid "Text Color"
+msgstr "Textfärg"
 
 msgid "Small"
 msgstr "Liten"
@@ -2819,6 +2767,9 @@ msgstr "Textens stil"
 msgid "New Submenu..."
 msgstr "Ny undermeny..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Meny för knappen ”%s”"
+
 msgid "Move to Parent..."
 msgstr "Flytta till överordnad meny..."
 
@@ -2840,15 +2791,6 @@ msgstr "Flik:"
 msgid "Remove Selected"
 msgstr "Ta bort markerat"
 
-msgid "Move Menu Up"
-msgstr "Flytta menyn uppåt"
-
-msgid "Move Menu Down"
-msgstr "Flytta menyn nedåt"
-
-msgid "Menu:"
-msgstr "Meny:"
-
 msgid "Link"
 msgstr "Länk"
 
@@ -2867,8 +2809,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Ankare"
 
-msgid "Embedded File"
-msgstr "Inbäddad fil"
+msgid "Attached File"
+msgstr "Bifogad fil"
 
 msgid "Context Menu:"
 msgstr "Snabbmeny:"
@@ -3017,6 +2959,9 @@ msgstr "Rubrik 3"
 msgid "Heading 4"
 msgstr "Rubrik 4"
 
+msgid "Case"
+msgstr "Skiftläge"
+
 msgid "Heading 5"
 msgstr "Rubrik 5"
 
@@ -3089,11 +3034,8 @@ msgstr "Skydda"
 msgid "Delete"
 msgstr "Ta bort"
 
-msgid "Up"
-msgstr "Upp"
-
-msgid "Down"
-msgstr "Ner"
+msgid "Move"
+msgstr "Flytta"
 
 msgid "Sort"
 msgstr "Sortera"

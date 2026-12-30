@@ -41,8 +41,8 @@ msgid "CSV File"
 msgstr "CSV failas"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Maksimaliausias iterpiamų failų dydis yra %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Maksimaliausias pridėtų failų dydis yra %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Ar nori tęsti?"
@@ -225,11 +225,11 @@ msgstr "Keisti inkarą"
 msgid "No anchor named '%s' found"
 msgstr "Inkaras su pavadinimu '%s' nerastas"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "Negalima keisti įterpto failo tik skaitymo rėžime."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "Negalima keisti pridėto failo tik skaitymo rėžime."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Įterptas failas automatiškai atnaujintas:"
+msgid "Attached File Automatically Updated:"
+msgstr "Pridėtas failas automatiškai atnaujintas:"
 
 msgid "Rename"
 msgstr "Pervadinti"
@@ -294,10 +294,6 @@ msgstr "Naujas pasirinktas tėvas yra tas pats kaip ir senasis!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Naujas tėvas negali būti vienas iš jo vaikų!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "Užrašo %s savybės pasikeitė"
 
 msgid "This node is already password protected."
 msgstr "Šis užrašas jau apsaugotas slaptažodžiu."
@@ -595,14 +591,8 @@ msgstr "Bent viena slaptažodžiu apsaugota sritis praleista, nes ji užrakinta.
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Bent vienas užrašas buvo praleistas, nes buvo pasirinktą jį praleisti užrašo "
-"nustatymuose.\n"
-"Norint išvalyti visas paieškos išimtis, naudokite meniu pasirinkimą:\n"
-"Ieškoti -> Išvalyti visas paieškos išimtis"
+"properties."
+msgstr "Bent vienas užrašas buvo praleistas, nes buvo pasirinktą jį praleisti užrašo nustatymuose."
 
 msgid "Node Name"
 msgstr "Užrašo pavadinimas"
@@ -964,8 +954,8 @@ msgstr "Paveikslėlių skaičius"
 msgid "Number of LatexBoxes"
 msgstr "LaTeX laukelių skaičius"
 
-msgid "Number of Embedded Files"
-msgstr "Įterptų failų skaičius"
+msgid "Number of Attached Files"
+msgstr "Pridėtų failų skaičius"
 
 msgid "Number of Tables"
 msgstr "Lentelių skaičius"
@@ -1206,9 +1196,6 @@ msgstr "_Įtraukti į žodyną"
 msgid "_Ignore"
 msgstr "_Nepaisyti"
 
-msgid "Show Menubar:"
-msgstr "Rodyti meniu juostą:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1258,40 +1245,22 @@ msgstr "Dokumentas buvo perkrautas po išorinio atnaujinimo į CT* failą."
 msgid "Move to '%s'"
 msgstr "Perkelti į '%s'"
 
-msgid "_File"
-msgstr "Failas"
-
-msgid "_Edit"
-msgstr "Keisti"
-
-msgid "_Insert"
-msgstr "Įterpti"
-
 msgid "F_ormat"
 msgstr "Formatuoti"
-
-msgid "_Tree"
-msgstr "Medis"
 
 msgid "Too_ls"
 msgstr "Įrankiai"
 
-msgid "_Search"
-msgstr "Paieška"
-
-msgid "_View"
-msgstr "Rodymas"
-
 msgid "_Help"
 msgstr "Pagalba"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Perkelti užrašą"
 
 msgid "Password _Protection"
 msgstr "_Apsauga slaptažodžiu"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Rūšiuoti užrašus"
 
 msgid "_Import"
@@ -2139,20 +2108,14 @@ msgstr "Rodyti visų rezultatų langą..."
 msgid "Show Search All Matches Dialog"
 msgstr "Rodyti visu paieškos rezultatų langą"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Išvalyti visas paieškos išimtis"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Išvalyti visas paieškos išimtis iš užrašų savybių"
-
 msgid "View"
 msgstr "Rodymas"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Rodyti/Slėpti užrašų medį"
+msgid "Show/Hide _Node Tree"
+msgstr "Rodyti/Slėpti _mazgų medį"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Keisti užrašų medžio rodymą"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Keisti mazgų medžio rodymą"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Rodyti/slėpti laiko juostą"
@@ -2160,23 +2123,11 @@ msgstr "_Rodyti/slėpti laiko juostą"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Rodyti arba slėpti laiko juostos skydelį"
 
-msgid "Show/Hide _Menubar"
-msgstr "Rodyti/slėpti meniu juostą"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Rodyti/slėpti meniu juostą"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Rodyti/slėpti būsenos juostą"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Rodyti/slėpti būsenos juostą"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Rodyti/slėpti linijas tarp užrašo ir jo vaikų"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Rodyti/slėpti linijas tarp užrašo ir užrašų kurie yra jo vaikai"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Perjungti medžio/teksto fokusavimą"
@@ -2352,32 +2303,32 @@ msgstr "Kopijuoti inkaro nuorodą"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopijuoti nuorodą į inkarą į iškarpinę"
 
-msgid "C_ut Embedded File"
-msgstr "Iškirpti įterptą failą"
+msgid "C_ut Attached File"
+msgstr "Iškirpti pridėtą failą"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Iškirpti pasirinktą įterptą failą"
+msgid "Cut the Selected Attached File"
+msgstr "Iškirpti pasirinktą pridėtą failą"
 
-msgid "_Copy Embedded File"
-msgstr "Kopijuoti įterptą failą"
+msgid "_Copy Attached File"
+msgstr "Kopijuoti pridėtą failą"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Kopijuoti pasirinktą įterptą failą"
+msgid "Copy the Selected Attached File"
+msgstr "Kopijuoti pasirinktą pridėtą failą"
 
-msgid "_Delete Embedded File"
-msgstr "Ištrinti įterptą failą"
+msgid "_Delete Attached File"
+msgstr "Ištrinti pridėtą failą"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Ištrinti pasirinktą pasirinktą failą"
+msgid "Delete the Selected Attached File"
+msgstr "Ištrinti pasirinktą pridėtą failą"
 
-msgid "Open Embedded File"
-msgstr "Atidaryti įterptą failą"
+msgid "Open Attached File"
+msgstr "Atidaryti pridėtą failą"
 
 msgid "_Rename"
 msgstr "Pervadinti"
 
-msgid "Rename Embedded File"
-msgstr "Pervadinti įterptą failą"
+msgid "Rename Attached File"
+msgstr "Pervadinti pridėtą failą"
 
 msgid "_Edit LatexBox..."
 msgstr "Keisti LaTeX laukelį..."
@@ -2460,26 +2411,20 @@ msgstr "Kopijuoti pasirinktą nuorodą"
 msgid "Dismiss the Selected Link"
 msgstr "Pašalinti pasirinktą nuorodą"
 
-msgid "Tree Explorer"
-msgstr "Medžio naršyklė"
-
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Interface"
-msgstr "Sąsaja"
-
 msgid "Toolbar"
 msgstr "Įrankių juosta"
-
-msgid "Menu Bar"
-msgstr "Meniu juosta"
 
 msgid "Context Menus"
 msgstr "Kontekstiniai meniu"
 
 msgid "Keyboard Shortcuts"
 msgstr "Spartieji klavišai"
+
+msgid "General"
+msgstr "Bendra"
 
 msgid "Miscellaneous"
 msgstr "Kita"
@@ -2508,8 +2453,8 @@ msgstr "Atkurti į numatytą"
 msgid "Timestamp Format"
 msgstr "Datos ir laiko formatas"
 
-msgid "Embedded File Size Limit"
-msgstr "Įterptų failų dydžio riba"
+msgid "Attached File Size Limit"
+msgstr "Pridėtų failų dydžio riba"
 
 msgid "MB"
 msgstr "MB"
@@ -2523,8 +2468,8 @@ msgstr "Laužyti eilutes naujuose užrašuose"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Trigubas paspaudimas pažymės visą paragrafą"
 
-msgid "Text Editor"
-msgstr "Teksto rengyklė"
+msgid "Symbols and Replacements"
+msgstr "Simboliai ir pakeitimai"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Įgalinti sumaniųjų kabučių pakeitimą"
@@ -2538,8 +2483,8 @@ msgstr "Palaikomų simbolių automatinis keitimas"
 msgid "Only at the Start of the Line"
 msgstr "Tik eilutės pradžioje"
 
-msgid "Default Text Nodes Icons"
-msgstr "Numatytos tekstinių užrašų ikonos"
+msgid "Default Node Icons"
+msgstr "Numatytosios mazgų piktogramos"
 
 msgid "Use Different Cherries per Level"
 msgstr "Naudoti skirtingas vyšnias kiekvienam lygiui"
@@ -2582,6 +2527,9 @@ msgstr "Laikomų atsarginių kopijų skaičius"
 
 msgid "Custom Backup Directory"
 msgstr "Nestandartinis atsarginių kopijų aplankas"
+
+msgid "Password Protection"
+msgstr "Apsauga slaptažodžiu"
 
 msgid "Reload Document From Last Session"
 msgstr "Perkrauti dokumentą iš paskutinės sesijos"
@@ -2735,6 +2683,9 @@ msgstr "Paryškinimo spalva"
 msgid "Display"
 msgstr "Rodymas"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Rodyti linijas tarp mazgų ir jų submazgų"
+
 msgid "Show Node Icons"
 msgstr "Rodyti užrašų piktogramas"
 
@@ -2755,14 +2706,11 @@ msgstr "Ar tikrai norite išvalyti laiko juostą?"
 msgid "Actions"
 msgstr "Veiksmai"
 
-msgid "Scalable Tags"
-msgstr "Keičiamo dydžio etiketės"
+msgid "Headings and Small Text"
+msgstr "Antraštės ir mažas tekstas"
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr "Teksto spalva"
-
-msgid "Text Color Background"
-msgstr "Teksto fono spalva"
 
 msgid "Small"
 msgstr "Mažas"
@@ -2826,6 +2774,9 @@ msgstr "Teksto stilius"
 msgid "New Submenu..."
 msgstr "Naujas submeniu..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Mygtuko „%s“ meniu"
+
 msgid "Move to Parent..."
 msgstr "Perkelti į aukštesnį meniu..."
 
@@ -2847,15 +2798,6 @@ msgstr "Kortelė:"
 msgid "Remove Selected"
 msgstr "Pašalinti pažymėtą"
 
-msgid "Move Menu Up"
-msgstr "Perkelti meniu aukštyn"
-
-msgid "Move Menu Down"
-msgstr "Perkelti meniu žemyn"
-
-msgid "Menu:"
-msgstr "Meniu:"
-
 msgid "Link"
 msgstr "Nuoroda"
 
@@ -2874,8 +2816,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Inkaras"
 
-msgid "Embedded File"
-msgstr "Įterptas failas"
+msgid "Attached File"
+msgstr "Pridėtas failas"
 
 msgid "Context Menu:"
 msgstr "Kontekstinis meniu:"
@@ -3023,6 +2965,9 @@ msgstr "Antraštė 3"
 msgid "Heading 4"
 msgstr "Antraštė 4"
 
+msgid "Case"
+msgstr "Raidės"
+
 msgid "Heading 5"
 msgstr "Antraštė 5"
 
@@ -3095,11 +3040,8 @@ msgstr "Apsaugoti"
 msgid "Delete"
 msgstr "Ištrinti"
 
-msgid "Up"
-msgstr "Aukštyn"
-
-msgid "Down"
-msgstr "Žemyn"
+msgid "Move"
+msgstr "Perkelti"
 
 msgid "Sort"
 msgstr "Rikiuoti"

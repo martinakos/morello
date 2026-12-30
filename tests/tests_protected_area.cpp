@@ -688,7 +688,7 @@ TEST_F(ProtectedAreaMenu, DefaultMenuActionIdsAllResolve)
                 << "menu config " << configName << " refers to the unknown action '" << token << "'";
         }
     };
-    f_checkConfig("MENUBAR_TREE_DEFAULT", CtConst::MENUBAR_TREE_DEFAULT);
+    f_checkConfig("TOOL_STRIP_NODES_DEFAULT", CtConst::TOOL_STRIP_NODES_DEFAULT);
     f_checkConfig("POPUP_NODE_DEFAULT", CtConst::POPUP_NODE_DEFAULT);
 
     // and specifically the password protection entries added for this feature

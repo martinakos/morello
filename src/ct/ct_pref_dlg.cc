@@ -29,7 +29,6 @@
 #include "ct_protected_area.h"
 #include "ct_spell.h"
 #include "ct_timeline_panel.h"
-#include "ct_tool_strip.h"
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
@@ -94,18 +93,15 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
     _pList->viewport()->setBackgroundRole(QPalette::Window);
     _pPages = new QStackedWidget;
 
+    _add_page(_("General"),            &CtPrefDlg::_page_misc);
     _add_page(_("Text"),               &CtPrefDlg::_page_text);
     _add_page(_("Format"),             &CtPrefDlg::_page_format);
-    _add_page(_("Special Characters"), &CtPrefDlg::_page_special_chars);
-    _add_page(_("Tree Explorer"),      &CtPrefDlg::_page_tree);
+    _add_page(_("Node Tree"),          &CtPrefDlg::_page_tree);
+    _add_page(_("Timeline"),           &CtPrefDlg::_page_timeline);
     _add_page(_("Theme"),              &CtPrefDlg::_page_theme);
-    _add_page(_("Interface"),          &CtPrefDlg::_page_interface);
     _add_page(_("Toolbar"),            &CtPrefDlg::_page_toolbar);
-    _add_page(_("Menu Bar"),           &CtPrefDlg::_page_menubar);
     _add_page(_("Context Menus"),      &CtPrefDlg::_page_context_menus);
     _add_page(_("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
-    _add_page(_("Miscellaneous"),      &CtPrefDlg::_page_misc);
-    _add_page(_("Timeline"),           &CtPrefDlg::_page_timeline);
 
     _pList->setFixedWidth(_pList->sizeHintForColumn(0));
     connect(_pList, &QListWidget::currentRowChanged, _pPages, &QStackedWidget::setCurrentIndex);
@@ -124,8 +120,8 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
     pRow->addWidget(pLine);
     pRow->addWidget(_pPages, 1);
     pLayout->addWidget(pFrame, 1);
-    auto pButtons = new QDialogButtonBox{QDialogButtonBox::Ok};
-    pButtons->button(QDialogButtonBox::Ok)->setIcon(CtIcons::icon("ct_close"));
+    auto pButtons = new QDialogButtonBox;
+    pButtons->addButton(_("Close"), QDialogButtonBox::AcceptRole)->setIcon(CtIcons::icon("ct_close"));
     connect(pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     pLayout->addWidget(pButtons);
     _widen_for_pages();
@@ -298,6 +294,8 @@ void CtPrefDlg::_page_text(QVBoxLayout* pPage)
     connect(pLanguage, &QComboBox::currentIndexChanged, this, f_spell);
     if (0 == pLanguage->count()) pSpell->addWidget(new QLabel{_("There is no dictionary installed in this computer.")});
 
+    _symbols(pPage);
+
     QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
     auto pTimestampRow = new QHBoxLayout;
     auto pFormat = new QLineEdit{_pConfig->timestampFormat};
@@ -319,16 +317,16 @@ void CtPrefDlg::_page_text(QVBoxLayout* pPage)
     pTimestampRow->addWidget(pHelp);
     pTimestampRow->addWidget(pReset);
     pMisc->addLayout(pTimestampRow);
-    _spin(pMisc, _("Embedded File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
+    _spin(pMisc, _("Attached File Size Limit"), _("MB"), _pConfig->embfileMaxSize, 1, 1000);
     _check(pMisc, _("Use Relative Paths for Files And Folders"), _pConfig->linksRelative);
     _check(pMisc, _("Wrap Lines in New Nodes"), _pConfig->newNodeLineWrap)->setObjectName("new_node_line_wrap");
     _check(pMisc, _("At Triple Click Select the Whole Paragraph"), _pConfig->tripleClickParagraph)->setObjectName("triple_click_paragraph");
     pPage->addStretch();
 }
 
-void CtPrefDlg::_page_special_chars(QVBoxLayout* pPage)
+void CtPrefDlg::_symbols(QVBoxLayout* pPage)
 {
-    QVBoxLayout* pChars = _group(pPage, _("Text Editor"));
+    QVBoxLayout* pChars = _group(pPage, _("Symbols and Replacements"));
     auto pRow = new QHBoxLayout;
     auto pText = new QPlainTextEdit;
     pText->setObjectName("special_chars");
@@ -369,12 +367,11 @@ void CtPrefDlg::_page_special_chars(QVBoxLayout* pPage)
         QMessageBox box{QMessageBox::Information, _("Info"), symbols, QMessageBox::Ok, this};
         box.exec();
     });
-    pPage->addStretch();
 }
 
 void CtPrefDlg::_page_tree(QVBoxLayout* pPage)
 {
-    QVBoxLayout* pIcons = _group(pPage, _("Default Text Nodes Icons"));
+    QVBoxLayout* pIcons = _group(pPage, _("Default Node Icons"));
     auto pButtons = new QButtonGroup{this};
     auto pIcon = new QPushButton;
     pIcon->setAutoDefault(false);
@@ -415,6 +412,9 @@ void CtPrefDlg::_page_tree(QVBoxLayout* pPage)
         pIcon->setIcon(CtIcons::icon(CtStockIcon::at(_pConfig->defaultIconText)));
         f_update();
     });
+    _check(_group(pPage, _("Display")), _("Show Lines Between Nodes and Subnodes"), _pConfig->treeLinesVisible, [this]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->show_hide_tree_lines(); });
+    })->setObjectName("tree_lines");
     pPage->addStretch();
 }
 
@@ -475,7 +475,7 @@ void CtPrefDlg::_font_row(QGridLayout* pGrid, const char* icon, const CtString& 
     pGrid->addWidget(pReset, row, 3);
 }
 
-void CtPrefDlg::_page_interface(QVBoxLayout* pPage)
+void CtPrefDlg::_fonts(QVBoxLayout* pPage)
 {
     auto pFonts = new QGridLayout;
     pFonts->setColumnStretch(4, 1);
@@ -484,23 +484,7 @@ void CtPrefDlg::_page_interface(QVBoxLayout* pPage)
     _group(pPage, _("Fonts"))->addLayout(pFonts);
     _font_row(pFonts, "ct_fonts", _("Text"), _pConfig->rtFont, _pConfig->rtResetFontSize, CtConst::FONT_RT_DEFAULT);
     _font_row(pFonts, "ct_fmt-txt-monospace", _("Monospace"), _pConfig->monospaceFont, _pConfig->msResetFontSize, CtConst::FONT_MS_DEFAULT, &_pConfig->msDedicatedFont);
-    _font_row(pFonts, "ct_cherries", _("Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
-
-    QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
-    auto pSizeRow = new QHBoxLayout;
-    auto pSizes = new QComboBox;
-    pSizes->setObjectName("toolbar_icon_size");
-    for (const int size : CtToolStrip::ICON_SIZES) pSizes->addItem(QString::number(size), size);
-    pSizes->setCurrentIndex(pSizes->findData(_pConfig->toolStripIconSize));
-    connect(pSizes, &QComboBox::currentIndexChanged, this, [this, pSizes]() {
-        _pConfig->toolStripIconSize = pSizes->currentData().toInt();
-        _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); });
-    });
-    pSizeRow->addWidget(new QLabel{_("Toolbar Icons Size")});
-    pSizeRow->addWidget(pSizes);
-    pSizeRow->addStretch();
-    pMisc->addLayout(pSizeRow);
-    pPage->addStretch();
+    _font_row(pFonts, "ct_cherries", _("Node Tree"), _pConfig->treeFont, _pConfig->treeResetFontSize, CtConst::FONT_TREE_DEFAULT);
 }
 
 void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
@@ -513,10 +497,6 @@ void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
     pAutosaveMinutes->setEnabled(_pConfig->autosaveOn);
     connect(pAutosave, &QCheckBox::toggled, pAutosaveMinutes, &QWidget::setEnabled);
     pSaving->addLayout(pAutosaveRow);
-    _spin(pSaving, _("Lock Password Protected Areas After"), _("Minutes of Inactivity"), _pConfig->protectedAreaLockMinutes, 1, 1440, [this]() {
-        _for_each_window([](CtMainWin* pWin) { pWin->get_protected_areas().timer_restart(); });
-    });
-
     QCheckBox* pBackup = _check(pSaving, _("Create a Backup Copy Before Saving"), _pConfig->backupCopy);
     auto pBackupBox = new QWidget;
     auto pBackupLayout = new QVBoxLayout{pBackupBox};
@@ -544,6 +524,10 @@ void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
     });
     pFolderRow->addWidget(pFolder, 1);
     pBackupLayout->addLayout(pFolderRow);
+
+    _spin(_group(pPage, _("Password Protection")), _("Lock Password Protected Areas After"), _("Minutes of Inactivity"), _pConfig->protectedAreaLockMinutes, 1, 1440, [this]() {
+        _for_each_window([](CtMainWin* pWin) { pWin->get_protected_areas().timer_restart(); });
+    });
 
     QVBoxLayout* pMisc = _group(pPage, _("Miscellaneous"));
     _check(pMisc, _("Reload Document From Last Session"), _pConfig->reloadDocLast);
@@ -625,7 +609,6 @@ void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
         pOptions->setEnabled(_pConfig->timelineEnabled);
         _for_each_window([this](CtMainWin* pWin) {
             pWin->show_hide_timeline_panel(_pConfig->timelinePanelVisible);
-            pWin->menu_rebuild_menubar();
             pWin->menu_rebuild_tool_strip();
         });
     });

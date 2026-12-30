@@ -271,7 +271,7 @@ void CtActions::current_node_scroll_to_anchor(const CtString& anchor_name)
 
 void CtActions::embfile_cut()    { _object_to_clipboard(curr_file_anchor, true/*cut*/); }
 void CtActions::embfile_copy()   { _object_to_clipboard(curr_file_anchor, false/*cut*/); }
-void CtActions::embfile_delete() { _object_delete(curr_file_anchor, "Delete embedded file"); }
+void CtActions::embfile_delete() { _object_delete(curr_file_anchor, "Delete attached file"); }
 
 void CtActions::embfile_save()
 {
@@ -336,7 +336,7 @@ void CtActions::_embfiles_check()
         const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
         if (not treeIter) continue;
         if (treeIter.get_node_read_only()) {
-            CtDialogs::warning_dialog(_("Cannot Edit Embedded File in Read Only Node."), *_pCtMainWin);
+            CtDialogs::warning_dialog(_("Cannot Edit Attached File in Read Only Node."), *_pCtMainWin);
             return;
         }
         _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
@@ -368,8 +368,8 @@ void CtActions::_embfiles_check()
         CtWidgetDesc desc = pFound->to_widget_desc(0);
         desc.contentData = fresh.contentData;
         desc.setProperty("time", fresh.getProperty("time"));
-        object_change(pFound, desc, "Update embedded file");
-        _pCtMainWin->get_status_bar().update_status(_("Embedded File Automatically Updated:") + CtConst::CHAR_SPACE + opened.file_name);
+        object_change(pFound, desc, "Update attached file");
+        _pCtMainWin->get_status_bar().update_status(_("Attached File Automatically Updated:") + CtConst::CHAR_SPACE + opened.file_name);
         return; // the next one, in the next round
     }
 }
@@ -388,7 +388,7 @@ void CtActions::embfile_rename()
         if (opened.file_name == old and opened.ts_creation == desc.getProperty("ts_creation")) opened.file_name = new_name;
     }
     desc.setProperty("filename", new_name);
-    object_change(curr_file_anchor, desc, "Rename embedded file");
+    object_change(curr_file_anchor, desc, "Rename attached file");
 }
 
 // ---- LaTeX

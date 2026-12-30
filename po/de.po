@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "CSV-Datei"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Die maximale Größe für eingebettete Dateien ist %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Die maximale Größe für angehängte Dateien ist %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Wollen Sie fortfahren?"
@@ -228,13 +228,13 @@ msgstr "Anker bearbeiten"
 msgid "No anchor named '%s' found"
 msgstr "Kein Anker namens '%s' gefunden"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr ""
-"Eingebettete Dateien können in schreibgeschützten Knoten nicht editiert "
+"Angehängte Dateien können in schreibgeschützten Knoten nicht editiert "
 "werden."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Eingebettete Datei wurde automatisch aktualisiert:"
+msgid "Attached File Automatically Updated:"
+msgstr "Angehängte Datei wurde automatisch aktualisiert:"
 
 msgid "Rename"
 msgstr "Umbenennen"
@@ -299,10 +299,6 @@ msgstr "Der neue übergeordnete Knoten ist unverändert!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Der übergeordnete Knoten kann nicht gleichzeitig untergeordnet sein!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Knoteneigenschaften geändert"
 
 msgid "This node is already password protected."
 msgstr "Dieser Knoten ist bereits passwortgeschützt."
@@ -600,14 +596,8 @@ msgstr "Mindestens ein passwortgeschützter Bereich wurde übersprungen, weil er
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Mindestens ein Knoten wurde aufgrund von Ausschlüssen in den "
-"Knoteneigenschaften übersprungen.\n"
-"Um alle Ausschlüsse zu löschen, verwenden Sie das Menü:\n"
-"Suche -> Alle Suchausnahmen löschen"
+"properties."
+msgstr "Mindestens ein Knoten wurde aufgrund von Ausschlüssen in den Knoteneigenschaften übersprungen."
 
 msgid "Node Name"
 msgstr "Knotenname"
@@ -969,8 +959,8 @@ msgstr "Anzahl der Bilder"
 msgid "Number of LatexBoxes"
 msgstr "Anzahl der LaTeX-Boxen"
 
-msgid "Number of Embedded Files"
-msgstr "Anzahl der eingebetteten Dateien"
+msgid "Number of Attached Files"
+msgstr "Anzahl der angehängten Dateien"
 
 msgid "Number of Tables"
 msgstr "Anzahl der Tabellen"
@@ -1212,9 +1202,6 @@ msgstr "_Zum Wörterbuch hinzufügen"
 msgid "_Ignore"
 msgstr "_Ignorieren"
 
-msgid "Show Menubar:"
-msgstr "Menüleiste anzeigen:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1268,40 +1255,22 @@ msgstr ""
 msgid "Move to '%s'"
 msgstr "Nach '%s' verschieben"
 
-msgid "_File"
-msgstr "_Datei"
-
-msgid "_Edit"
-msgstr "_Bearbeiten"
-
-msgid "_Insert"
-msgstr "_Einfügen"
-
 msgid "F_ormat"
 msgstr "_Format"
-
-msgid "_Tree"
-msgstr "Ba_umstruktur"
 
 msgid "Too_ls"
 msgstr "_Tools"
 
-msgid "_Search"
-msgstr "_Suche"
-
-msgid "_View"
-msgstr "_Ansicht"
-
 msgid "_Help"
 msgstr "_Hilfe"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Knoten _verschieben"
 
 msgid "Password _Protection"
 msgstr "_Passwortschutz"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Knoten _sortieren"
 
 msgid "_Import"
@@ -2145,20 +2114,14 @@ msgstr "_Dialog für mehrfaches Suchen/Ersetzen anzeigen..."
 msgid "Show Search All Matches Dialog"
 msgstr "Dialog für mehrfaches Suchen/Ersetzen anzeigen"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Alle Suchausnahmen _löschen"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Alle Knoteneigenschaften aus den Suchausnahmen löschen"
-
 msgid "View"
 msgstr "Ansicht"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "_Baumstruktur anzeigen/ausblenden"
+msgid "Show/Hide _Node Tree"
+msgstr "_Knotenbaum anzeigen/ausblenden"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Baumstruktur anzeigen/ausblenden umschalten"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Knotenbaum anzeigen/ausblenden umschalten"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Zeitleiste anzeigen/ausblenden"
@@ -2166,23 +2129,11 @@ msgstr "_Zeitleiste anzeigen/ausblenden"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Das Fenster der Zeitleiste anzeigen oder ausblenden"
 
-msgid "Show/Hide _Menubar"
-msgstr "_Menüleiste anzeigen/ausblenden"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Menüleiste anzeigen/ausblenden umschalten"
-
 msgid "Show/Hide _Statusbar"
 msgstr "_Statusleiste anzeigen/ausblenden"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Statusleiste anzeigen/ausblenden umschalten"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Verbindung Knoten zu _Unterknoten anzeigen/ausblenden"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Verbindung Knoten zu Unterknoten anzeigen/ausblenden umschalten"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "_Fokus zwischen Baumstruktur und Text umschalten"
@@ -2359,32 +2310,32 @@ msgstr "Ankerverknüpfung _kopieren"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Verknüpfung auf Anker in Zwischenablage kopieren"
 
-msgid "C_ut Embedded File"
-msgstr "Eingebettete Datei ausschneiden"
+msgid "C_ut Attached File"
+msgstr "Angehängte Datei ausschneiden"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Ausgewählte eingebettete Datei ausschneiden"
+msgid "Cut the Selected Attached File"
+msgstr "Ausgewählte angehängte Datei ausschneiden"
 
-msgid "_Copy Embedded File"
-msgstr "Eingebettete Datei kopieren"
+msgid "_Copy Attached File"
+msgstr "Angehängte Datei kopieren"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Ausgewählte eingebettete Datei kopieren"
+msgid "Copy the Selected Attached File"
+msgstr "Ausgewählte angehängte Datei kopieren"
 
-msgid "_Delete Embedded File"
-msgstr "Eingebettete Datei löschen"
+msgid "_Delete Attached File"
+msgstr "Angehängte Datei löschen"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Ausgewählte eingebettete Datei löschen"
+msgid "Delete the Selected Attached File"
+msgstr "Ausgewählte angehängte Datei löschen"
 
-msgid "Open Embedded File"
-msgstr "Eingebettete Datei öffnen"
+msgid "Open Attached File"
+msgstr "Angehängte Datei öffnen"
 
 msgid "_Rename"
 msgstr "Umbenennen"
 
-msgid "Rename Embedded File"
-msgstr "Eingebettete Datei umbenennen"
+msgid "Rename Attached File"
+msgstr "Angehängte Datei umbenennen"
 
 msgid "_Edit LatexBox..."
 msgstr "LaTeX-Box _bearbeiten..."
@@ -2467,26 +2418,20 @@ msgstr "Ausgewählte Verknüpfung kopieren"
 msgid "Dismiss the Selected Link"
 msgstr "Ausgewählte Verknüpfung entfernen"
 
-msgid "Tree Explorer"
-msgstr "Baumstruktur-Explorer"
-
 msgid "Theme"
 msgstr "Darstellung"
 
-msgid "Interface"
-msgstr "Schnittstelle"
-
 msgid "Toolbar"
 msgstr "Symbolleiste"
-
-msgid "Menu Bar"
-msgstr "Menüleiste"
 
 msgid "Context Menus"
 msgstr "Kontextmenüs"
 
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkombinationen"
+
+msgid "General"
+msgstr "Allgemein"
 
 msgid "Miscellaneous"
 msgstr "Sonstiges"
@@ -2515,8 +2460,8 @@ msgstr "Zurücksetzen auf Standard"
 msgid "Timestamp Format"
 msgstr "Zeitstempel-Format"
 
-msgid "Embedded File Size Limit"
-msgstr "Größenlimit für eingebettete Dateien"
+msgid "Attached File Size Limit"
+msgstr "Größenlimit für angehängte Dateien"
 
 msgid "MB"
 msgstr "MB"
@@ -2530,8 +2475,8 @@ msgstr "Zeilen in neuen Knoten umbrechen"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Mit Dreifachklick den ganzen Absatz auswählen"
 
-msgid "Text Editor"
-msgstr "Texteditor"
+msgid "Symbols and Replacements"
+msgstr "Symbole und Ersetzungen"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Smarte Anführungszeichen automatisch ersetzen"
@@ -2545,8 +2490,8 @@ msgstr "Unterstützte Symbole für Auto-Ersetzungen"
 msgid "Only at the Start of the Line"
 msgstr "Nur am Zeilenanfang"
 
-msgid "Default Text Nodes Icons"
-msgstr "Standardsymbole für Textknoten"
+msgid "Default Node Icons"
+msgstr "Standardsymbole für Knoten"
 
 msgid "Use Different Cherries per Level"
 msgstr "Unterschiedliche Kirschen je Ebene"
@@ -2589,6 +2534,9 @@ msgstr "Anzahl aufzuhebender Sicherungskopien"
 
 msgid "Custom Backup Directory"
 msgstr "Benutzerdefinierter Ordner für Sicherungskopien"
+
+msgid "Password Protection"
+msgstr "Passwortschutz"
 
 msgid "Reload Document From Last Session"
 msgstr "Dokument aus letzter Sitzung neu laden"
@@ -2742,6 +2690,9 @@ msgstr "Hervorhebungsfarbe"
 msgid "Display"
 msgstr "Anzeige"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Linien zwischen Knoten und Unterknoten anzeigen"
+
 msgid "Show Node Icons"
 msgstr "Knotensymbole anzeigen"
 
@@ -2762,14 +2713,11 @@ msgstr "Möchten Sie die Zeitleiste wirklich leeren?"
 msgid "Actions"
 msgstr "Aktionen"
 
-msgid "Scalable Tags"
-msgstr "Skalierbare Tags"
+msgid "Headings and Small Text"
+msgstr "Überschriften und kleiner Text"
 
-msgid "Text Color Foreground"
-msgstr "Text-Vordergrundfarbe"
-
-msgid "Text Color Background"
-msgstr "Text-Hintergrundfarbe"
+msgid "Text Color"
+msgstr "Textfarbe"
 
 msgid "Small"
 msgstr "Klein"
@@ -2833,6 +2781,9 @@ msgstr "Textstil"
 msgid "New Submenu..."
 msgstr "Neues Untermenü..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Menü für die Schaltfläche „%s“"
+
 msgid "Move to Parent..."
 msgstr "In das übergeordnete Menü verschieben..."
 
@@ -2854,15 +2805,6 @@ msgstr "Reiter:"
 msgid "Remove Selected"
 msgstr "Auswahl löschen"
 
-msgid "Move Menu Up"
-msgstr "Menü nach oben"
-
-msgid "Move Menu Down"
-msgstr "Menü nach unten"
-
-msgid "Menu:"
-msgstr "Menü:"
-
 msgid "Link"
 msgstr "Link"
 
@@ -2881,8 +2823,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Anker"
 
-msgid "Embedded File"
-msgstr "Eingebettete Datei"
+msgid "Attached File"
+msgstr "Angehängte Datei"
 
 msgid "Context Menu:"
 msgstr "Kontextmenü:"
@@ -3030,6 +2972,9 @@ msgstr "Überschrift 3"
 msgid "Heading 4"
 msgstr "Überschrift 4"
 
+msgid "Case"
+msgstr "Schreibung"
+
 msgid "Heading 5"
 msgstr "Überschrift 5"
 
@@ -3102,11 +3047,8 @@ msgstr "Schützen"
 msgid "Delete"
 msgstr "Löschen"
 
-msgid "Up"
-msgstr "Nach oben"
-
-msgid "Down"
-msgstr "Nach unten"
+msgid "Move"
+msgstr "Verschieben"
 
 msgid "Sort"
 msgstr "Sortieren"

@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "Archivo CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "El tamaño máximo para archivos incluídos es %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "El tamaño máximo para archivos adjuntos es %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "¿Desea continuar?"
@@ -225,11 +225,11 @@ msgstr "Editar _ancla"
 msgid "No anchor named '%s' found"
 msgstr "No se ha encontrado un ancla llamada '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
-msgstr "No se puede editar el archivo insertado en nodo de solo lectura."
+msgid "Cannot Edit Attached File in Read Only Node."
+msgstr "No se puede editar el archivo adjunto en nodo de solo lectura."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Archivo embebido actualizado automáticamente:"
+msgid "Attached File Automatically Updated:"
+msgstr "Archivo adjunto actualizado automáticamente:"
 
 msgid "Rename"
 msgstr "Renombrar"
@@ -294,10 +294,6 @@ msgstr "¡El nuevo padre es el mismo que el padre anterior!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "¡El nuevo padre no puede ser uno de sus hijos!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s Propiedades de nodo cambiadas"
 
 msgid "This node is already password protected."
 msgstr "Este nodo ya está protegido con contraseña."
@@ -595,14 +591,8 @@ msgstr "Se omitió al menos un área protegida con contraseña porque está bloq
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Al menos un nodo a sido ignorado debido a exclusiones en las propiedades del "
-"nodo.\n"
-"En orden de eliminar las exclusiones, use el menu:\n"
-"Buscar  -> Eliminar Exclusiones bajo Buscar"
+"properties."
+msgstr "Al menos un nodo a sido ignorado debido a exclusiones en las propiedades del nodo."
 
 msgid "Node Name"
 msgstr "Nombre de nodo"
@@ -964,8 +954,8 @@ msgstr "Cantidad de imágenes"
 msgid "Number of LatexBoxes"
 msgstr "Cantidad de CódigoLaTex"
 
-msgid "Number of Embedded Files"
-msgstr "Cantidad de archivos insertados"
+msgid "Number of Attached Files"
+msgstr "Cantidad de archivos adjuntos"
 
 msgid "Number of Tables"
 msgstr "Cantidad de tablas"
@@ -1207,9 +1197,6 @@ msgstr "_Añadir al diccionario"
 msgid "_Ignore"
 msgstr "_Ignorar"
 
-msgid "Show Menubar:"
-msgstr "Mostrar barra de Menú:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1262,40 +1249,22 @@ msgstr ""
 msgid "Move to '%s'"
 msgstr "Mover a '%s'"
 
-msgid "_File"
-msgstr "_Archivo"
-
-msgid "_Edit"
-msgstr "_Editar"
-
-msgid "_Insert"
-msgstr "_Insertar"
-
 msgid "F_ormat"
 msgstr "F_ormato"
-
-msgid "_Tree"
-msgstr "Árbo_l"
 
 msgid "Too_ls"
 msgstr "_Herramientas"
 
-msgid "_Search"
-msgstr "_Buscar"
-
-msgid "_View"
-msgstr "_Ver"
-
 msgid "_Help"
 msgstr "Ay_uda"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "_Mover nodo"
 
 msgid "Password _Protection"
 msgstr "_Protección con contraseña"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Ordenar nodo_s"
 
 msgid "_Import"
@@ -2144,22 +2113,14 @@ msgstr "Mostrar diálogo de Todas l_as coincidencias."
 msgid "Show Search All Matches Dialog"
 msgstr "Mostrar diálogo de Buscar todas las coincidencias"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "_Limpiar todas las exclusiones de la búsqueda"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Limpiar las propiedades de los nodos de todo el árbol de las Exclusiones de "
-"la búsqueda"
-
 msgid "View"
 msgstr "Ver"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Mostrar/Ocultar árbol de nodos"
+msgid "Show/Hide _Node Tree"
+msgstr "Mostrar/Ocultar _árbol de nodos"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Mostrar/Ocultar árbol"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Mostrar/Ocultar árbol de nodos"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "Mostrar/_ocultar la cronología"
@@ -2167,23 +2128,11 @@ msgstr "Mostrar/_ocultar la cronología"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Mostrar u ocultar el panel de la cronología"
 
-msgid "Show/Hide _Menubar"
-msgstr "Mostrar/Ocultar _Menu"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Mostrar/Ocultar _Menu"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Mostrar/Ocultar _barra de estado"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Mostrar/Ocultar barra de estado"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Mostrar/Ocultar líneas entre nodos y subnodos"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Mostrar/Ocultar las líneas entre nodos y subnodos"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Cambiar _foco árbol/texto"
@@ -2361,32 +2310,32 @@ msgstr "_Copiar enlace del ancla"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Copiar enlace del ancla subyacente al portapapeles"
 
-msgid "C_ut Embedded File"
-msgstr "Cortar archivo insertado"
+msgid "C_ut Attached File"
+msgstr "Cortar archivo adjunto"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Cortar el archivo insertado seleccionado"
+msgid "Cut the Selected Attached File"
+msgstr "Cortar el archivo adjunto seleccionado"
 
-msgid "_Copy Embedded File"
-msgstr "Copiar archivo insertado"
+msgid "_Copy Attached File"
+msgstr "Copiar archivo adjunto"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Copiar el archivo insertado seleccionado"
+msgid "Copy the Selected Attached File"
+msgstr "Copiar el archivo adjunto seleccionado"
 
-msgid "_Delete Embedded File"
-msgstr "Eliminar archivo insertado"
+msgid "_Delete Attached File"
+msgstr "Eliminar archivo adjunto"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Eliminar  el archivo insertado seleccionado"
+msgid "Delete the Selected Attached File"
+msgstr "Eliminar el archivo adjunto seleccionado"
 
-msgid "Open Embedded File"
-msgstr "Abrir archivo insertado"
+msgid "Open Attached File"
+msgstr "Abrir archivo adjunto"
 
 msgid "_Rename"
 msgstr "_Renombrar"
 
-msgid "Rename Embedded File"
-msgstr "Renombrar archivo insertado"
+msgid "Rename Attached File"
+msgstr "Renombrar archivo adjunto"
 
 msgid "_Edit LatexBox..."
 msgstr "Editar CajaLatex."
@@ -2469,26 +2418,20 @@ msgstr "Copiar el enlace seleccionado"
 msgid "Dismiss the Selected Link"
 msgstr "Descartar el enlace seleccionad0"
 
-msgid "Tree Explorer"
-msgstr "Explorador del Árbol"
-
 msgid "Theme"
 msgstr "Tema"
 
-msgid "Interface"
-msgstr "Interface"
-
 msgid "Toolbar"
 msgstr "Barra de herramientas"
-
-msgid "Menu Bar"
-msgstr "Barra de menús"
 
 msgid "Context Menus"
 msgstr "Menús contextuales"
 
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
+
+msgid "General"
+msgstr "General"
 
 msgid "Miscellaneous"
 msgstr "Otras opciones"
@@ -2517,8 +2460,8 @@ msgstr "Restablecer valores predeterminados"
 msgid "Timestamp Format"
 msgstr "Formato de estampa de Fecha/Hora"
 
-msgid "Embedded File Size Limit"
-msgstr "Límite de tamaño de los archivos incrustados"
+msgid "Attached File Size Limit"
+msgstr "Límite de tamaño de los archivos adjuntos"
 
 msgid "MB"
 msgstr "MB"
@@ -2532,8 +2475,8 @@ msgstr "Ajustar líneas en los nodos nuevos"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Seleccionar todo el párrafo con Triple Clic"
 
-msgid "Text Editor"
-msgstr "Editor de texto"
+msgid "Symbols and Replacements"
+msgstr "Símbolos y reemplazos"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Activar la sustitución inteligente de comillas"
@@ -2547,8 +2490,8 @@ msgstr "Símbolos admitidos de auto-reemplazo"
 msgid "Only at the Start of the Line"
 msgstr "Sólo al comienzo de la línea"
 
-msgid "Default Text Nodes Icons"
-msgstr "Iconos predeterminados para nodos de texto"
+msgid "Default Node Icons"
+msgstr "Iconos predeterminados de los nodos"
 
 msgid "Use Different Cherries per Level"
 msgstr "Usar Cherries diferentes en cada nivel"
@@ -2591,6 +2534,9 @@ msgstr "Cantidad de copias de seguridad a mantener"
 
 msgid "Custom Backup Directory"
 msgstr "Directorio de Copia de Seguridad Personalizado"
+
+msgid "Password Protection"
+msgstr "Protección con contraseña"
 
 msgid "Reload Document From Last Session"
 msgstr "Cargar documento de la última sesión"
@@ -2744,6 +2690,9 @@ msgstr "Color de resaltado"
 msgid "Display"
 msgstr "Visualización"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Mostrar líneas entre nodos y subnodos"
+
 msgid "Show Node Icons"
 msgstr "Mostrar los iconos de los nodos"
 
@@ -2764,14 +2713,11 @@ msgstr "¿Seguro que quiere borrar la cronología?"
 msgid "Actions"
 msgstr "Acciones"
 
-msgid "Scalable Tags"
-msgstr "Etiquetas escalables"
+msgid "Headings and Small Text"
+msgstr "Títulos y texto pequeño"
 
-msgid "Text Color Foreground"
-msgstr "Color de primer plano de texto"
-
-msgid "Text Color Background"
-msgstr "Color de fondo de texto"
+msgid "Text Color"
+msgstr "Color del texto"
 
 msgid "Small"
 msgstr "Pequeña"
@@ -2835,6 +2781,9 @@ msgstr "Estilo del texto"
 msgid "New Submenu..."
 msgstr "Nuevo submenú..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Menú para el botón «%s»"
+
 msgid "Move to Parent..."
 msgstr "Mover al menú superior..."
 
@@ -2856,15 +2805,6 @@ msgstr "Pestaña:"
 msgid "Remove Selected"
 msgstr "Borrar Selección"
 
-msgid "Move Menu Up"
-msgstr "Subir el menú"
-
-msgid "Move Menu Down"
-msgstr "Bajar el menú"
-
-msgid "Menu:"
-msgstr "Menú:"
-
 msgid "Link"
 msgstr "Enlace"
 
@@ -2883,8 +2823,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Ancla"
 
-msgid "Embedded File"
-msgstr "Archivo incrustado"
+msgid "Attached File"
+msgstr "Archivo adjunto"
 
 msgid "Context Menu:"
 msgstr "Menú contextual:"
@@ -3032,6 +2972,9 @@ msgstr "Título 3"
 msgid "Heading 4"
 msgstr "Título 4"
 
+msgid "Case"
+msgstr "May./min."
+
 msgid "Heading 5"
 msgstr "Título 5"
 
@@ -3104,11 +3047,8 @@ msgstr "Proteger"
 msgid "Delete"
 msgstr "Eliminar"
 
-msgid "Up"
-msgstr "Subir"
-
-msgid "Down"
-msgstr "Bajar"
+msgid "Move"
+msgstr "Mover"
 
 msgid "Sort"
 msgstr "Ordenar"

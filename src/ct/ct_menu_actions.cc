@@ -26,21 +26,12 @@
 
 void CtMenu::_init_actions(CtActions* pActions)
 {
-    // stubs for menu bar
-    _add(CtMenuAction{"", "FileMenu", "", _("_File"), "", "", nullptr});
-    _add(CtMenuAction{"", "EditMenu", "", _("_Edit"), "", "", nullptr});
-    _add(CtMenuAction{"", "InsertMenu", "", _("_Insert"), "", "", nullptr});
-    _add(CtMenuAction{"", "FormatMenu", "", _("F_ormat"), "", "", nullptr});
-    _add(CtMenuAction{"", "TreeMenu", "", _("_Tree"), "", "", nullptr});
+    // names of menus
     _add(CtMenuAction{"", "ToolsMenu", "", _("Too_ls"), "", "", nullptr});
-    _add(CtMenuAction{"", "SearchMenu", "", _("_Search"), "", "", nullptr});
-    _add(CtMenuAction{"", "ViewMenu", "", _("_View"), "", "", nullptr});
     _add(CtMenuAction{"", "HelpMenu", "", _("_Help"), "", "", nullptr});
-
-    // stubs for sumenu bar
-    _add(CtMenuAction{"", "TreeMoveSubMenu", "ct_go-jump", _("Node _Move"), "", "", nullptr});
+    _add(CtMenuAction{"", "TreeMoveSubMenu", "ct_go-jump", _("_Move Node"), "", "", nullptr});
     _add(CtMenuAction{"", "TreeProtectSubMenu", "ct_shield", _("Password _Protection"), "", "", nullptr});
-    _add(CtMenuAction{"", "TreeSortSubMenu", "ct_sort-asc", _("Nod_es Sort"), "", "", nullptr});
+    _add(CtMenuAction{"", "TreeSortSubMenu", "ct_sort-asc", _("Sort Nod_es"), "", "", nullptr});
     _add(CtMenuAction{"", "ImportSubMenu", CtConst::STR_STOCK_CT_IMP, _("_Import"), "", "", nullptr});
     _add(CtMenuAction{"", "ExportSubMenu", "ct_export_from_cherrytree", _("_Export"), "", "", nullptr});
     _add(CtMenuAction{"", "PrefSubMenu", "ct_preferences", _("_Preferences"), "", "", nullptr});
@@ -350,21 +341,15 @@ void CtMenu::_init_actions(CtActions* pActions)
         _add(CtMenuAction{find_cat, "toggle_show_allmatches_dlg", "ct_find",
             _("Show All Matches _Dialog..."), "<control><shift>a",
             _("Show Search All Matches Dialog"), [pActions](){ pActions->find_allmatchesdialog_restore(); }});
-        _add(CtMenuAction{find_cat, "tree_clear_exclude_from_search", "ct_clear", _("_Clear All Exclusions From Search"), "",
-            _("Clear All Tree Nodes Properties of Exclusions From Search"), [pActions](){ pActions->tree_clear_property_exclude_from_search(); }});
     }
     {
         const CtString view_cat = _("View");
-        _add(CtMenuAction{view_cat, "toggle_show_tree", "ct_cherries", _("Show/Hide _Tree Explorer"), "<control>bracketleft",
-            _("Toggle Show/Hide Tree"), [pActions](){ pActions->toggle_show_hide_tree(); }});
+        _add(CtMenuAction{view_cat, "toggle_show_tree", "ct_cherries", _("Show/Hide _Node Tree"), "<control>bracketleft",
+            _("Toggle Show/Hide Node Tree"), [pActions](){ pActions->toggle_show_hide_tree(); }});
         _add(CtMenuAction{view_cat, "toggle_show_timeline_panel", "ct_timestamp", _("Show/Hide _Timeline Panel"), "<control>bracketright",
             _("Toggle Show/Hide Timeline Panel"), [pActions](){ pActions->toggle_show_hide_timeline_panel(); }});
-        _add(CtMenuAction{view_cat, "toggle_show_menubar", "ct_menubar", _("Show/Hide _Menubar"), "F12",
-            _("Toggle Show/Hide Menubar"), [pActions](){ pActions->toggle_show_hide_menubar(); }});
         _add(CtMenuAction{view_cat, "toggle_show_statusbar", "ct_statusbar", _("Show/Hide _Statusbar"), "",
             _("Toggle Show/Hide Statusbar"), [pActions](){ pActions->toggle_show_hide_statusbar(); }});
-        _add(CtMenuAction{view_cat, "toggle_show_treelines", "ct_treelines", _("Show/Hide _Lines Node Parent to Children"), "",
-            _("Toggle Show/Hide Lines Between Node Parent and Children"), [pActions](){ pActions->toggle_show_hide_tree_lines(); }});
         _add(CtMenuAction{view_cat, "toggle_focus_tree_text", "ct_go-jump", _("Toggle _Focus Tree/Text"), "<control>Tab",
             _("Toggle Focus Between Tree and Text"), [pActions](){ pActions->toggle_focus_tree_text(); }});
         // The page and the tree have the keys, each for its own zoom
@@ -438,18 +423,18 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Edit the Underlying Anchor"), [pActions](){ pActions->anchor_edit(); }});
         _add(CtMenuAction{others_cat, "anch_link", "ct_anchor_link", _("Copy Anchor Link"), "",
             _("Copy Link to the Underlying Anchor to Clipboard"), [pActions](){ pActions->anchor_link_to_clipboard(); }});
-        _add(CtMenuAction{others_cat, "emb_file_cut", "ct_edit_cut", _("C_ut Embedded File"), "",
-            _("Cut the Selected Embedded File"), [pActions](){ pActions->embfile_cut(); }});
-        _add(CtMenuAction{others_cat, "emb_file_copy", "ct_edit_copy", _("_Copy Embedded File"), "",
-            _("Copy the Selected Embedded File"), [pActions](){ pActions->embfile_copy(); }});
-        _add(CtMenuAction{others_cat, "emb_file_del", "ct_edit_delete", _("_Delete Embedded File"), "",
-            _("Delete the Selected Embedded File"), [pActions](){ pActions->embfile_delete(); }});
+        _add(CtMenuAction{others_cat, "emb_file_cut", "ct_edit_cut", _("C_ut Attached File"), "",
+            _("Cut the Selected Attached File"), [pActions](){ pActions->embfile_cut(); }});
+        _add(CtMenuAction{others_cat, "emb_file_copy", "ct_edit_copy", _("_Copy Attached File"), "",
+            _("Copy the Selected Attached File"), [pActions](){ pActions->embfile_copy(); }});
+        _add(CtMenuAction{others_cat, "emb_file_del", "ct_edit_delete", _("_Delete Attached File"), "",
+            _("Delete the Selected Attached File"), [pActions](){ pActions->embfile_delete(); }});
         _add(CtMenuAction{others_cat, "emb_file_save", "ct_save-as", _("Save _As..."), "",
             _("Save File As"), [pActions](){ pActions->embfile_save(); }});
         _add(CtMenuAction{others_cat, "emb_file_open", "ct_open", _("_Open File..."), "",
-            _("Open Embedded File"), [pActions](){ pActions->embfile_open(); }});
+            _("Open Attached File"), [pActions](){ pActions->embfile_open(); }});
         _add(CtMenuAction{others_cat, "emb_file_rename", "ct_edit", _("_Rename"), "",
-            _("Rename Embedded File"), [pActions](){ pActions->embfile_rename(); }});
+            _("Rename Attached File"), [pActions](){ pActions->embfile_rename(); }});
         _add(CtMenuAction{others_cat, "tex_edit", "ct_latex_edit", _("_Edit LatexBox..."), "",
             _("Edit the Selected LatexBox"), [pActions](){ pActions->latex_edit(); }});
         _add(CtMenuAction{others_cat, "tex_cut", "ct_edit_cut", _("C_ut LatexBox"), "",

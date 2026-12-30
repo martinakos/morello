@@ -53,7 +53,7 @@ msgid "CSV File"
 msgstr "CSV faıl"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr ""
 "Faıl maksımal ólshemdi %s MB asady\n"
 " "
@@ -246,10 +246,10 @@ msgstr ""
 "\n"
 "Siz izdegen zákir <b> '%s ' < / b> tabylmady!"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "<b>\"Oqý ǵana!\"</b> faıldy múmkin emes redaksıalaý"
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "Faıl avtomatty túrde jańartylǵan:"
 
 msgid "Rename"
@@ -317,10 +317,6 @@ msgstr "Atamen bolyp kórinip qoıdylardy tańdalǵan jańa ata-ana butaǵy!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Jańa ata-ana butaǵy enshiles múmkin emes bolady!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "%s qasıetteri tazartyldy"
 
 msgid "This node is already password protected."
 msgstr "Bul tarmaq qupıa sózben qorǵalyp qoıǵan."
@@ -618,14 +614,8 @@ msgstr "Qupıa sózben qorǵalǵan keminde bir aımaq qulyptaýly bolǵandyqtan 
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"По крайней мере одна ветвь была пропущена из-за установленных в её свойствач "
-"исключений.\n"
-"Чтобы снять все исключения, воспользуйтесь меню:\n"
-"Поиск -> Удалить все исключения из поиска"
+"properties."
+msgstr "По крайней мере одна ветвь была пропущена из-за установленных в её свойствач исключений."
 
 msgid "Node Name"
 msgstr "Esim"
@@ -997,7 +987,7 @@ msgstr "Beıneler"
 msgid "Number of LatexBoxes"
 msgstr "LaTeX-ov"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "Faıldyq"
 
 msgid "Number of Tables"
@@ -1237,9 +1227,6 @@ msgstr "_Sózdikke qosý"
 msgid "_Ignore"
 msgstr "_Elemeý"
 
-msgid "Show Menubar:"
-msgstr "Mázir jolaǵyn kórsetý:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1292,40 +1279,22 @@ msgstr "Qujat basqa baǵdarlama jańartqannan keıin qaıta júkteldi"
 msgid "Move to '%s'"
 msgstr "'%s' ishine jyljytý"
 
-msgid "_File"
-msgstr "Faıl"
-
-msgid "_Edit"
-msgstr "Túzetý"
-
-msgid "_Insert"
-msgstr "Qystyrma"
-
 msgid "F_ormat"
 msgstr "Pishim"
-
-msgid "_Tree"
-msgstr "Aǵash"
 
 msgid "Too_ls"
 msgstr "Quraldar"
 
-msgid "_Search"
-msgstr "Izdestirý"
-
-msgid "_View"
-msgstr "Túr"
-
 msgid "_Help"
 msgstr "Málimet"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Oryn almasý..."
 
 msgid "Password _Protection"
 msgstr "_Qupıa sózben qorǵaý"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Suryptalý..."
 
 msgid "_Import"
@@ -2539,44 +2508,20 @@ msgstr ""
 "tabylǵan izdestirýde kórsetsin nemese \n"
 "aýystyrýdyń janynda ishindegi"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Barlyq izdeý erekshelikterin óshirý"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Barlyq izdeý erekshelikterin óshirý\n"
-"\n"
-"Aǵash butaqtarynyń barlyq qasıetterin izdeý erekshelikterinen tazartyńyz"
-
 msgid "View"
 msgstr "Túr"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Aǵashtyń sholýshysy"
+msgid "Show/Hide _Node Tree"
+msgstr "Tüiınder ağaşyn körsetu/jasyru"
 
-msgid "Toggle Show/Hide Tree"
-msgstr ""
-"Aǵashtyń sholýshysy\n"
-"\n"
-"Kórsetý/Jasyryný qujattyń aǵash tárizdi \n"
-"usynýyn qaraýǵa ruqsat bergen aǵashtyń \n"
-"sholýshysy, jáne onyń butaqtary boıymen \n"
-"tez oryn aýystyrý"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Tüiınder ağaşyn körsetu/jasyru"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Ýaqyt shkalasyn kórsetý/jasyrý"
 
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Ýaqyt shkalasynyń panelin kórsetý nemese jasyrý"
-
-msgid "Show/Hide _Menubar"
-msgstr "Basty mázir"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr ""
-"Basty mázir\n"
-"\n"
-"Basty mázir Kórsetý/Jasyrý"
 
 msgid "Show/Hide _Statusbar"
 msgstr "Kúı jolaǵy"
@@ -2586,16 +2531,6 @@ msgstr ""
 "Kúı jolaǵy\n"
 "\n"
 "Kúı jolaǵyn Kórsetý/Jasyrý"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Syzyqtar"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr ""
-"Syzyqtar\n"
-"\n"
-"Kórsetý/Jasyrý baılanys jelisi baratyn\n"
-"ata-analar atynan butaqtary enshiles"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Fokýs aýdarý..."
@@ -2847,47 +2782,47 @@ msgstr ""
 "\n"
 "Almasý býferine zákirge siltemeni kóshirip alý"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "Faıl qıý"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr ""
 "Faıl qıý\n"
 "\n"
 "Almasý býferine faıl qıý"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "Faıldy kóshirip alý"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr ""
 "Faıldy kóshirip alý\n"
 "\n"
 "Almasý býferine Faıldy kóshirip alý"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "Faıl alystap ketý"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr ""
 "Faıl alystap ketý\n"
 "\n"
 "Qujattan faıl alystap ketý"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr ""
 "Faıl ashylý...\n"
 "\n"
-"Qondyrylǵan faıl ashylý"
+"Tirkelgen faıl ashylý"
 
 msgid "_Rename"
 msgstr "Qaıta atalý..."
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr ""
 "Qaıta atalý...\n"
 "\n"
-"Qondyrylǵan faıl qaıta atalý"
+"Tirkelgen faıl qaıta atalý"
 
 msgid "_Edit LatexBox..."
 msgstr "LaTeX qasıet"
@@ -3009,26 +2944,20 @@ msgstr ""
 "\n"
 "Qujattan silteme ǵana alystaıdy, biraq mátin emes"
 
-msgid "Tree Explorer"
-msgstr "Aǵashtyń sholýshysy"
-
 msgid "Theme"
 msgstr "Taqyryp"
 
-msgid "Interface"
-msgstr "Interfeıs"
-
 msgid "Toolbar"
 msgstr "Qural-saımandar paneli"
-
-msgid "Menu Bar"
-msgstr "Mäzır jolağy"
 
 msgid "Context Menus"
 msgstr "Mátinmándik mázirler"
 
 msgid "Keyboard Shortcuts"
 msgstr "Ystyq perneler"
+
+msgid "General"
+msgstr "Jalpy"
 
 msgid "Miscellaneous"
 msgstr "Ár túrli"
@@ -3057,8 +2986,8 @@ msgstr "Úndemeý boıynshaǵa maǵyna"
 msgid "Timestamp Format"
 msgstr "Kúniniń pishimi"
 
-msgid "Embedded File Size Limit"
-msgstr "Endirilgen faıldar ólsheminiń shegi"
+msgid "Attached File Size Limit"
+msgstr "Tirkelgen faıldar ólsheminiń shegi"
 
 msgid "MB"
 msgstr "MB"
@@ -3072,8 +3001,8 @@ msgstr "Jańa taraularda joldardy tasymaldau"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Úsh eseli basýmen paragrafty ereksheleý"
 
-msgid "Text Editor"
-msgstr "Mátin óńdegishi"
+msgid "Symbols and Replacements"
+msgstr "Tañbalar men almastyrular"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Tyrnaqshalardyń avtoalmastyrýy"
@@ -3087,8 +3016,8 @@ msgstr "Qostalatyn nyshandar"
 msgid "Only at the Start of the Line"
 msgstr "Jol basynda ǵana"
 
-msgid "Default Text Nodes Icons"
-msgstr "Belgisheler"
+msgid "Default Node Icons"
+msgstr "Tüiınderdıñ ädepkı belgışelerı"
 
 msgid "Use Different Cherries per Level"
 msgstr "Ár deńgeı úshin ár túrlisi shıeler"
@@ -3131,6 +3060,9 @@ msgstr "Rezeretik kóshirmelerdiń sany"
 
 msgid "Custom Backup Directory"
 msgstr "Rezeretik kóshirmeler úshin muqaba"
+
+msgid "Password Protection"
+msgstr "Qupıa sózben qorǵaý"
 
 msgid "Reload Document From Last Session"
 msgstr "Sońǵy ashylǵan qujatty júkteý"
@@ -3284,6 +3216,9 @@ msgstr "Belgileý túsi"
 msgid "Display"
 msgstr "Kórsetý"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Tüiınder men ışkı tüiınder arasyndağy syzyqtardy körsetu"
+
 msgid "Show Node Icons"
 msgstr "Tarmaq belgishelerin kórsetý"
 
@@ -3304,14 +3239,11 @@ msgstr "Ýaqyt shkalasyn shynymen tazalaǵyńyz kele me?"
 msgid "Actions"
 msgstr "Áreketter"
 
-msgid "Scalable Tags"
-msgstr "Masshtab jasalatyn tegter"
+msgid "Headings and Small Text"
+msgstr "Taqyryptar men kışı mätın"
 
-msgid "Text Color Foreground"
-msgstr "Mátin"
-
-msgid "Text Color Background"
-msgstr "Fon"
+msgid "Text Color"
+msgstr "Mätın tüsı"
 
 msgid "Small"
 msgstr "Usaq"
@@ -3377,6 +3309,9 @@ msgstr "Mätın stilı"
 msgid "New Submenu..."
 msgstr "Jańa ishki mázir..."
 
+msgid "Menu for the Button '%s'"
+msgstr "«%s» batyrmasynyñ mäzıri"
+
 msgid "Move to Parent..."
 msgstr "Joǵarǵy mázirge jyljytý..."
 
@@ -3398,15 +3333,6 @@ msgstr "Qoiyndy:"
 msgid "Remove Selected"
 msgstr "Jıi paıdalanylatyn pármender alystap ketý"
 
-msgid "Move Menu Up"
-msgstr "Mázirdi joǵary jyljytý"
-
-msgid "Move Menu Down"
-msgstr "Mázirdi tómen jyljytý"
-
-msgid "Menu:"
-msgstr "Mázir:"
-
 msgid "Link"
 msgstr "Sılteme"
 
@@ -3425,8 +3351,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Zäkır"
 
-msgid "Embedded File"
-msgstr "Endirilgen faıl"
+msgid "Attached File"
+msgstr "Tirkelgen faıl"
 
 msgid "Context Menu:"
 msgstr "Mátinmándik mázir:"
@@ -3583,6 +3509,9 @@ msgstr "Taqyryp 3"
 msgid "Heading 4"
 msgstr "Taqyryp 4"
 
+msgid "Case"
+msgstr "Registr"
+
 msgid "Heading 5"
 msgstr "Taqyryp 5"
 
@@ -3655,11 +3584,8 @@ msgstr "Qorğau"
 msgid "Delete"
 msgstr "Öşıru"
 
-msgid "Up"
-msgstr "Joğary"
-
-msgid "Down"
-msgstr "Tömen"
+msgid "Move"
+msgstr "Jyljytu"
 
 msgid "Sort"
 msgstr "Sūryptau"

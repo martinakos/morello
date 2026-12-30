@@ -40,7 +40,7 @@ msgid "CSV File"
 msgstr "Plik CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
 msgstr "Maksymalny rozmiar dla dołączonego pliku wynosi %s MB."
 
 msgid "Do you want to Continue?"
@@ -224,10 +224,10 @@ msgstr "Zmień Kotwicę"
 msgid "No anchor named '%s' found"
 msgstr "Brak kotwicy o nazwie '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr "Nie można edytować dołączonego pliku w gałęzi tylko do odczytu."
 
-msgid "Embedded File Automatically Updated:"
+msgid "Attached File Automatically Updated:"
 msgstr "Dołączone pliki automatycznie zaktualizowane:"
 
 msgid "Rename"
@@ -293,10 +293,6 @@ msgstr "Wybrana gałąź jest poprzednią nadrzędną gałęzią!"
 
 msgid "The new parent can't be one of his children!"
 msgstr "Nowa gałąź nadrzędna nie może być jedną z jej gałęzi podrzędnych!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "Właściwości gałęzi %s zmienione"
 
 msgid "This node is already password protected."
 msgstr "Ta gałąź jest już chroniona hasłem."
@@ -594,14 +590,8 @@ msgstr "Co najmniej jeden obszar chroniony hasłem został pominięty, ponieważ
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Pominięto conajmniej jedną gałąź z powodu wykluczeń ustawionych we "
-"właściwościach gałęzi.\n"
-"Aby usunąć wszystkie wykluczenia, użyj menu:\n"
-"Szukaj -> Wyczyść wszystkie wykluczenia z Wyszukiwania"
+"properties."
+msgstr "Pominięto conajmniej jedną gałąź z powodu wykluczeń ustawionych we właściwościach gałęzi."
 
 msgid "Node Name"
 msgstr "Nazwa gałęzi"
@@ -963,7 +953,7 @@ msgstr "Ilość obrazków"
 msgid "Number of LatexBoxes"
 msgstr "Ilość pól Latex"
 
-msgid "Number of Embedded Files"
+msgid "Number of Attached Files"
 msgstr "Ilość załączonych plików"
 
 msgid "Number of Tables"
@@ -1205,9 +1195,6 @@ msgstr "_Dodaj do słownika"
 msgid "_Ignore"
 msgstr "_Ignoruj"
 
-msgid "Show Menubar:"
-msgstr "Wyświetl/Ukryj pasek menu:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1257,40 +1244,22 @@ msgstr "Dokument został przeładowany po zewnętrznej zmiane pliku CT*."
 msgid "Move to '%s'"
 msgstr "Przenieś do '%s'"
 
-msgid "_File"
-msgstr "_Plik"
-
-msgid "_Edit"
-msgstr "Edyc_ja"
-
-msgid "_Insert"
-msgstr "Dodaj"
-
 msgid "F_ormat"
 msgstr "For_mat"
-
-msgid "_Tree"
-msgstr "_Drzewo"
 
 msgid "Too_ls"
 msgstr "Narzędzia"
 
-msgid "_Search"
-msgstr "Sz_ukaj"
-
-msgid "_View"
-msgstr "_Widok"
-
 msgid "_Help"
 msgstr "_Pomoc"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Przenieś gałąź"
 
 msgid "Password _Protection"
 msgstr "_Ochrona hasłem"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "_Sortowanie gałęzi"
 
 msgid "_Import"
@@ -2133,20 +2102,14 @@ msgstr "Pokaż okno _wyników wyszukiwania..."
 msgid "Show Search All Matches Dialog"
 msgstr "Pokaż okno Znajdź wszystkie pasujące"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Wyczyść wszystkie wykluczenia z Wyszukiwania"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr "Wyczyść wszystkie właściwości gałęzi z wykluczeń wyszukiwania"
-
 msgid "View"
 msgstr "Widok"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Wyświetl/Ukryj Drzewo Gałęzi"
+msgid "Show/Hide _Node Tree"
+msgstr "Wyświetl/Ukryj _drzewo węzłów"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Przełącz wyświetlanie Drzewa"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Przełącz wyświetlanie drzewa węzłów"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "Pokaż/_ukryj oś czasu"
@@ -2154,23 +2117,11 @@ msgstr "Pokaż/_ukryj oś czasu"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Pokaż lub ukryj panel osi czasu"
 
-msgid "Show/Hide _Menubar"
-msgstr "Wyświetl/Ukryj pasek menu"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Przełącz wyświetlanie paska menu"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Wyświetl/Ukryj pasek stanu"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Przełącz wyświetlanie paska stanu"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Przełącz wyświetlanie linii pomiędzy gałęziami i podgałęziami"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Przełącz wyświetlanie linii pomiędzy gałęziami i podgałęziami"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Przełącz aktywność drzewa/tekstu"
@@ -2346,31 +2297,31 @@ msgstr "Kopiuj link kotwicy"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Kopiuj link kotwicy do schowka"
 
-msgid "C_ut Embedded File"
+msgid "C_ut Attached File"
 msgstr "Wytnij załączony plik"
 
-msgid "Cut the Selected Embedded File"
+msgid "Cut the Selected Attached File"
 msgstr "Wytnij zaznaczony plik"
 
-msgid "_Copy Embedded File"
+msgid "_Copy Attached File"
 msgstr "Kopiuj załączony plik"
 
-msgid "Copy the Selected Embedded File"
+msgid "Copy the Selected Attached File"
 msgstr "Kopiuj zaznaczony plik"
 
-msgid "_Delete Embedded File"
+msgid "_Delete Attached File"
 msgstr "Usuń załączony plik"
 
-msgid "Delete the Selected Embedded File"
+msgid "Delete the Selected Attached File"
 msgstr "Usuń zaznaczony plik"
 
-msgid "Open Embedded File"
+msgid "Open Attached File"
 msgstr "Otwórz załączony plik"
 
 msgid "_Rename"
 msgstr "Zmień nazwę"
 
-msgid "Rename Embedded File"
+msgid "Rename Attached File"
 msgstr "Zmień nazwę załączonego pliku"
 
 msgid "_Edit LatexBox..."
@@ -2454,26 +2405,20 @@ msgstr "Kopiuj zaznaczony link"
 msgid "Dismiss the Selected Link"
 msgstr "Odrzuć zaznaczony link"
 
-msgid "Tree Explorer"
-msgstr "Drzewo Gałęzi"
-
 msgid "Theme"
 msgstr "Motyw"
 
-msgid "Interface"
-msgstr "Interfejs"
-
 msgid "Toolbar"
 msgstr "Panel narzędzi"
-
-msgid "Menu Bar"
-msgstr "Pasek menu"
 
 msgid "Context Menus"
 msgstr "Menu kontekstowe"
 
 msgid "Keyboard Shortcuts"
 msgstr "Skróty klawiszowe"
+
+msgid "General"
+msgstr "Ogólne"
 
 msgid "Miscellaneous"
 msgstr "Inne"
@@ -2502,8 +2447,8 @@ msgstr "Przywróć domyślne"
 msgid "Timestamp Format"
 msgstr "Format czasu"
 
-msgid "Embedded File Size Limit"
-msgstr "Limit rozmiaru osadzonych plików"
+msgid "Attached File Size Limit"
+msgstr "Limit rozmiaru załączonych plików"
 
 msgid "MB"
 msgstr "MB"
@@ -2517,8 +2462,8 @@ msgstr "Zawijaj wiersze w nowych gałęziach"
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Przy potrójnym kliknięciu zaznacz cały paragraf"
 
-msgid "Text Editor"
-msgstr "Edytor tekstu"
+msgid "Symbols and Replacements"
+msgstr "Symbole i zamiany"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Włącz inteligentne cudzysłowia"
@@ -2532,8 +2477,8 @@ msgstr "Automatyczna zamiana symboli"
 msgid "Only at the Start of the Line"
 msgstr "Tylko na początku linii"
 
-msgid "Default Text Nodes Icons"
-msgstr "Domyślna ikona gałęzi tekstowej"
+msgid "Default Node Icons"
+msgstr "Domyślne ikony węzłów"
 
 msgid "Use Different Cherries per Level"
 msgstr "Użyj róznych wisienek z każdym poziomem"
@@ -2576,6 +2521,9 @@ msgstr "Ilość kopii zapasowych do pozostawienia"
 
 msgid "Custom Backup Directory"
 msgstr "Własny katalog kopii zapasowych"
+
+msgid "Password Protection"
+msgstr "Ochrona hasłem"
 
 msgid "Reload Document From Last Session"
 msgstr "Wczytaj dokument z poprzedniej sesji"
@@ -2729,6 +2677,9 @@ msgstr "Kolor podświetlenia"
 msgid "Display"
 msgstr "Wyświetlanie"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Pokaż linie między węzłami i podwęzłami"
+
 msgid "Show Node Icons"
 msgstr "Pokazuj ikony gałęzi"
 
@@ -2749,14 +2700,11 @@ msgstr "Czy na pewno wyczyścić oś czasu?"
 msgid "Actions"
 msgstr "Akcje"
 
-msgid "Scalable Tags"
-msgstr "Skalowalne tagi"
+msgid "Headings and Small Text"
+msgstr "Nagłówki i mały tekst"
 
-msgid "Text Color Foreground"
+msgid "Text Color"
 msgstr "Kolor tekstu"
-
-msgid "Text Color Background"
-msgstr "Kolor tła"
 
 msgid "Small"
 msgstr "Pomniejszony"
@@ -2820,6 +2768,9 @@ msgstr "Styl tekstu"
 msgid "New Submenu..."
 msgstr "Nowe podmenu..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Menu przycisku „%s”"
+
 msgid "Move to Parent..."
 msgstr "Przenieś do menu nadrzędnego..."
 
@@ -2841,15 +2792,6 @@ msgstr "Karta:"
 msgid "Remove Selected"
 msgstr "Usuń zaznaczone"
 
-msgid "Move Menu Up"
-msgstr "Przesuń menu w górę"
-
-msgid "Move Menu Down"
-msgstr "Przesuń menu w dół"
-
-msgid "Menu:"
-msgstr "Menu:"
-
 msgid "Link"
 msgstr "Odnośnik"
 
@@ -2868,8 +2810,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Kotwica"
 
-msgid "Embedded File"
-msgstr "Osadzony plik"
+msgid "Attached File"
+msgstr "Załączony plik"
 
 msgid "Context Menu:"
 msgstr "Menu kontekstowe:"
@@ -3019,6 +2961,9 @@ msgstr "Nagłówek 3"
 msgid "Heading 4"
 msgstr "Nagłówek 4"
 
+msgid "Case"
+msgstr "Wielkość"
+
 msgid "Heading 5"
 msgstr "Nagłówek 5"
 
@@ -3091,11 +3036,8 @@ msgstr "Chroń"
 msgid "Delete"
 msgstr "Usuń"
 
-msgid "Up"
-msgstr "W górę"
-
-msgid "Down"
-msgstr "W dół"
+msgid "Move"
+msgstr "Przenieś"
 
 msgid "Sort"
 msgstr "Sortuj"

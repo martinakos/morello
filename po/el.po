@@ -40,8 +40,8 @@ msgid "CSV File"
 msgstr "Αρχείο CSV"
 
 #, c-format
-msgid "The Maximum Size for Embedded Files is %s MB."
-msgstr "Το μέγιστο μέγεθος για ενσωματωμένα αρχεία είναι %s MB."
+msgid "The Maximum Size for Attached Files is %s MB."
+msgstr "Το μέγιστο μέγεθος για συνημμένα αρχεία είναι %s MB."
 
 msgid "Do you want to Continue?"
 msgstr "Θέλεις να συνεχίσεις;"
@@ -230,13 +230,13 @@ msgstr "Επεξεργασία άγκυρας"
 msgid "No anchor named '%s' found"
 msgstr "Δεν βρέθηκε άγκυρα με την ονομασία '%s'"
 
-msgid "Cannot Edit Embedded File in Read Only Node."
+msgid "Cannot Edit Attached File in Read Only Node."
 msgstr ""
-"Δεν μπορείτε να επεξεργαστείτε ενσωματωμένο αρχείο σε κόμβο που είναι μόνο "
+"Δεν μπορείτε να επεξεργαστείτε συνημμένο αρχείο σε κόμβο που είναι μόνο "
 "προς ανάγνωση."
 
-msgid "Embedded File Automatically Updated:"
-msgstr "Το ενσωματωμένο αρχείο ενημερώθηκε αυτόματα:"
+msgid "Attached File Automatically Updated:"
+msgstr "Το συνημμένο αρχείο ενημερώθηκε αυτόματα:"
 
 msgid "Rename"
 msgstr "Μετονομασία"
@@ -301,10 +301,6 @@ msgstr "Ο νέος επιλεγμένος γονέας εξακολουθεί �
 
 msgid "The new parent can't be one of his children!"
 msgstr "Ο νέος γονέας δεν μπορεί να ανήκει σε υποκόμβους του!"
-
-#, c-format
-msgid "%s Nodes Properties Changed"
-msgstr "Ιδιότητες κόμβου %s Άλλαξαν"
 
 msgid "This node is already password protected."
 msgstr "Αυτός ο κόμβος προστατεύεται ήδη με κωδικό."
@@ -602,14 +598,8 @@ msgstr "Τουλάχιστον μία περιοχή που προστατεύε
 
 msgid ""
 "At least one node was skipped because of exclusions set in the node "
-"properties.\n"
-"In order to clear all the exclusions, use the menu:\n"
-"Search -> Clear All Exclusions From Search"
-msgstr ""
-"Τουλάχιστον ένας κόμβος παρακάμφθηκε εξαιτίας των σετ περιορισμών των "
-"ιδιοτήτων κόμβου.\n"
-"Για να καθαρίσετε όλους τους περιορισμούς, χρησιμοποιήστε το μενού:\n"
-"Αναζήτηση -> Εκκαθάριση Όλων των Περιορισμών από την Αναζήτηση"
+"properties."
+msgstr "Τουλάχιστον ένας κόμβος παρακάμφθηκε εξαιτίας των σετ περιορισμών των ιδιοτήτων κόμβου."
 
 msgid "Node Name"
 msgstr "Ονομασία κόμβου"
@@ -971,8 +961,8 @@ msgstr "Αριθμός εικόνων"
 msgid "Number of LatexBoxes"
 msgstr "Αριθμός Latexbox"
 
-msgid "Number of Embedded Files"
-msgstr "Αριθμός ένθετων αρχείων"
+msgid "Number of Attached Files"
+msgstr "Αριθμός συνημμένων αρχείων"
 
 msgid "Number of Tables"
 msgstr "Αριθμός πινάκων"
@@ -1215,9 +1205,6 @@ msgstr "_Προσθήκη στο λεξικό"
 msgid "_Ignore"
 msgstr "Π_αράβλεψη"
 
-msgid "Show Menubar:"
-msgstr "Εμφάνιση Μπάρας Μενού:"
-
 #, c-format
 msgid ""
 "Error Parsing the Document:\n"
@@ -1268,40 +1255,22 @@ msgstr "Το έγγραφο ανανεώθηκε έπειτα από εξωτε�
 msgid "Move to '%s'"
 msgstr "Μετακίνηση στο '%s'"
 
-msgid "_File"
-msgstr "Αρχείο"
-
-msgid "_Edit"
-msgstr "Επεξεργασία"
-
-msgid "_Insert"
-msgstr "Εισαγωγή"
-
 msgid "F_ormat"
 msgstr "Μορφοποίηση"
-
-msgid "_Tree"
-msgstr "Δέντρο"
 
 msgid "Too_ls"
 msgstr "Εργαλεία"
 
-msgid "_Search"
-msgstr "Αναζήτηση"
-
-msgid "_View"
-msgstr "Προβολή"
-
 msgid "_Help"
 msgstr "Βοήθεια"
 
-msgid "Node _Move"
+msgid "_Move Node"
 msgstr "Μετακίνηση κόμβου"
 
 msgid "Password _Protection"
 msgstr "_Προστασία με κωδικό"
 
-msgid "Nod_es Sort"
+msgid "Sort Nod_es"
 msgstr "Ταξινόμηση κόμβων"
 
 msgid "_Import"
@@ -2150,21 +2119,14 @@ msgstr "Εμφάνιση διαλόγου όλων των αντιστοιχιώ
 msgid "Show Search All Matches Dialog"
 msgstr "Εμφάνιση του παραθύρου αναζήτησης όλων των ομοίων"
 
-msgid "_Clear All Exclusions From Search"
-msgstr "Εκκαθάριση όλων των εξαιρέσεων αναζήτησης"
-
-msgid "Clear All Tree Nodes Properties of Exclusions From Search"
-msgstr ""
-"Εκκαθάριση όλων των ιδιοτήτων δέντρων κόμβων από εξαιρέσεις της αναζήτησης"
-
 msgid "View"
 msgstr "Προβολή"
 
-msgid "Show/Hide _Tree Explorer"
-msgstr "Εμφάνιση/Απόκρυψη περιηγητή Δέντρου"
+msgid "Show/Hide _Node Tree"
+msgstr "Εμφάνιση/Απόκρυψη _δέντρου κόμβων"
 
-msgid "Toggle Show/Hide Tree"
-msgstr "Εμφάνιση/απόκρυψη του δέντρου"
+msgid "Toggle Show/Hide Node Tree"
+msgstr "Εναλλαγή εμφάνισης/απόκρυψης του δέντρου κόμβων"
 
 msgid "Show/Hide _Timeline Panel"
 msgstr "_Εμφάνιση/απόκρυψη χρονολογίου"
@@ -2172,23 +2134,11 @@ msgstr "_Εμφάνιση/απόκρυψη χρονολογίου"
 msgid "Toggle Show/Hide Timeline Panel"
 msgstr "Εμφάνιση ή απόκρυψη του πίνακα του χρονολογίου"
 
-msgid "Show/Hide _Menubar"
-msgstr "Εμφάνιση/Απόκρυψη Μπάρας Μενού"
-
-msgid "Toggle Show/Hide Menubar"
-msgstr "Εναλλαγή εμφάνισης/απόκρυψης μπάρας μενού"
-
 msgid "Show/Hide _Statusbar"
 msgstr "Εμφάνιση/Απόκρυψη γραμμής κατάστασης"
 
 msgid "Toggle Show/Hide Statusbar"
 msgstr "Εναλλαγή εμφάνισης/απόκρυψης της γραμμής κατάστασης"
-
-msgid "Show/Hide _Lines Node Parent to Children"
-msgstr "Εμφάνιση/Απόκρυψη κόμβου Γονέα και Παιδιού"
-
-msgid "Toggle Show/Hide Lines Between Node Parent and Children"
-msgstr "Εναλλαγή εμφάνισης/απόκρυψης μεταξύ κόμβου γονέα και παιδιού"
 
 msgid "Toggle _Focus Tree/Text"
 msgstr "Εστίαση δένδρο/κείμενο"
@@ -2364,32 +2314,32 @@ msgstr "Αντιγραφή συνδέσμου άγκυρας"
 msgid "Copy Link to the Underlying Anchor to Clipboard"
 msgstr "Αντιγραφή συνδέσμου της υπογεγραμμένης άγκυρας στο Πρόχειρο"
 
-msgid "C_ut Embedded File"
-msgstr "Αποκοπή ενσωματωμένου αρχείου"
+msgid "C_ut Attached File"
+msgstr "Αποκοπή συνημμένου αρχείου"
 
-msgid "Cut the Selected Embedded File"
-msgstr "Αποκοπή του επιλεγμένου ενσωματωμένου αρχείου"
+msgid "Cut the Selected Attached File"
+msgstr "Αποκοπή του επιλεγμένου συνημμένου αρχείου"
 
-msgid "_Copy Embedded File"
-msgstr "Αντιγραφή ενσωματωμένου αρχείου"
+msgid "_Copy Attached File"
+msgstr "Αντιγραφή συνημμένου αρχείου"
 
-msgid "Copy the Selected Embedded File"
-msgstr "Αντιγραφή του επιλεγμένου ενσωματωμένου αρχείου"
+msgid "Copy the Selected Attached File"
+msgstr "Αντιγραφή του επιλεγμένου συνημμένου αρχείου"
 
-msgid "_Delete Embedded File"
-msgstr "Διαγραφή ενσωματωμένου αρχείου"
+msgid "_Delete Attached File"
+msgstr "Διαγραφή συνημμένου αρχείου"
 
-msgid "Delete the Selected Embedded File"
-msgstr "Διαγραφή του επιλεγμένου ενσωματωμένου αρχείου"
+msgid "Delete the Selected Attached File"
+msgstr "Διαγραφή του επιλεγμένου συνημμένου αρχείου"
 
-msgid "Open Embedded File"
-msgstr "Άνοιγμα ενσωματωμένου αρχείου"
+msgid "Open Attached File"
+msgstr "Άνοιγμα συνημμένου αρχείου"
 
 msgid "_Rename"
 msgstr "Μετονομασία"
 
-msgid "Rename Embedded File"
-msgstr "Μετονομασία ενσωματωμένου αρχείου"
+msgid "Rename Attached File"
+msgstr "Μετονομασία συνημμένου αρχείου"
 
 msgid "_Edit LatexBox..."
 msgstr "Επεξεργασία του LatexBox..."
@@ -2472,26 +2422,20 @@ msgstr "Αντιγραφή του επιλεγμένου συνδέσμου"
 msgid "Dismiss the Selected Link"
 msgstr "Αφαίρεση του επιλεγμένου συνδέσμου"
 
-msgid "Tree Explorer"
-msgstr "Περιηγητής Δέντρου"
-
 msgid "Theme"
 msgstr "Θέμα"
 
-msgid "Interface"
-msgstr "Διεπαφή"
-
 msgid "Toolbar"
 msgstr "Εργαλειοθήκη"
-
-msgid "Menu Bar"
-msgstr "Γραμμή μενού"
 
 msgid "Context Menus"
 msgstr "Μενού περιβάλλοντος"
 
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
+
+msgid "General"
+msgstr "Γενικά"
 
 msgid "Miscellaneous"
 msgstr "Διάφορα"
@@ -2520,8 +2464,8 @@ msgstr "Επαναφορά προεπιλογών"
 msgid "Timestamp Format"
 msgstr "Μορφοποίηση χρονικής σήμανσης"
 
-msgid "Embedded File Size Limit"
-msgstr "Όριο μεγέθους ενσωματωμένων αρχείων"
+msgid "Attached File Size Limit"
+msgstr "Όριο μεγέθους συνημμένων αρχείων"
 
 msgid "MB"
 msgstr "MB"
@@ -2535,8 +2479,8 @@ msgstr "Αναδίπλωση γραμμών στους νέους κόμβους
 msgid "At Triple Click Select the Whole Paragraph"
 msgstr "Επιλογή όλης της παραγράφου με τριπλό κλικ"
 
-msgid "Text Editor"
-msgstr "Επεξεργαστής κειμένου"
+msgid "Symbols and Replacements"
+msgstr "Σύμβολα και αντικαταστάσεις"
 
 msgid "Enable Smart Quotes Auto Replacement"
 msgstr "Ενεργοποίηση αυτόματης αντικατάστασης έξυπνων εισαγωγικών"
@@ -2550,8 +2494,8 @@ msgstr "Υποστηριζόμενα σύμβολα αυτόματης αντι�
 msgid "Only at the Start of the Line"
 msgstr "Μόνο στην αρχή της Γραμμής"
 
-msgid "Default Text Nodes Icons"
-msgstr "Προεπιλεγμένα εικονίδια κόμβων κειμένου"
+msgid "Default Node Icons"
+msgstr "Προεπιλεγμένα εικονίδια κόμβων"
 
 msgid "Use Different Cherries per Level"
 msgstr "Χρήση διαφορετικών κερασιών ανά επίπεδο"
@@ -2594,6 +2538,9 @@ msgstr "Αριθμός αντιγράφων ασφαλείας προς κράτ
 
 msgid "Custom Backup Directory"
 msgstr "Προσαρμοσμένη θέση αντιγράφου ασφαλείας"
+
+msgid "Password Protection"
+msgstr "Προστασία με κωδικό"
 
 msgid "Reload Document From Last Session"
 msgstr "Άνοιγμα εγγράφου τελευταίας συνεδρίας"
@@ -2747,6 +2694,9 @@ msgstr "Χρώμα επισήμανσης"
 msgid "Display"
 msgstr "Προβολή"
 
+msgid "Show Lines Between Nodes and Subnodes"
+msgstr "Εμφάνιση γραμμών μεταξύ κόμβων και υποκόμβων"
+
 msgid "Show Node Icons"
 msgstr "Εμφάνιση εικονιδίων κόμβων"
 
@@ -2767,14 +2717,11 @@ msgstr "Θέλετε σίγουρα να εκκαθαρίσετε το χρον�
 msgid "Actions"
 msgstr "Ενέργειες"
 
-msgid "Scalable Tags"
-msgstr "Κλιμακούμενες ετικέτες"
+msgid "Headings and Small Text"
+msgstr "Επικεφαλίδες και μικρό κείμενο"
 
-msgid "Text Color Foreground"
-msgstr "Χρώμα γραμματοσειράς"
-
-msgid "Text Color Background"
-msgstr "Χρώμα φόντου"
+msgid "Text Color"
+msgstr "Χρώμα κειμένου"
 
 msgid "Small"
 msgstr "Μικρά"
@@ -2838,6 +2785,9 @@ msgstr "Στυλ κειμένου"
 msgid "New Submenu..."
 msgstr "Νέο υπομενού..."
 
+msgid "Menu for the Button '%s'"
+msgstr "Μενού για το κουμπί «%s»"
+
 msgid "Move to Parent..."
 msgstr "Μετακίνηση στο γονικό μενού..."
 
@@ -2859,15 +2809,6 @@ msgstr "Καρτέλα:"
 msgid "Remove Selected"
 msgstr "Αφαίρεση επιλεγμένου"
 
-msgid "Move Menu Up"
-msgstr "Μετακίνηση μενού επάνω"
-
-msgid "Move Menu Down"
-msgstr "Μετακίνηση μενού κάτω"
-
-msgid "Menu:"
-msgstr "Μενού:"
-
 msgid "Link"
 msgstr "Σύνδεσμος"
 
@@ -2886,8 +2827,8 @@ msgstr "LaTeX"
 msgid "Anchor"
 msgstr "Άγκυρα"
 
-msgid "Embedded File"
-msgstr "Ενσωματωμένο αρχείο"
+msgid "Attached File"
+msgstr "Συνημμένο αρχείο"
 
 msgid "Context Menu:"
 msgstr "Μενού περιβάλλοντος:"
@@ -3039,6 +2980,9 @@ msgstr "Επικεφαλίδα 3"
 msgid "Heading 4"
 msgstr "Επικεφαλίδα 4"
 
+msgid "Case"
+msgstr "Πεζά/Κεφ."
+
 msgid "Heading 5"
 msgstr "Επικεφαλίδα 5"
 
@@ -3111,11 +3055,8 @@ msgstr "Προστασία"
 msgid "Delete"
 msgstr "Διαγραφή"
 
-msgid "Up"
-msgstr "Πάνω"
-
-msgid "Down"
-msgstr "Κάτω"
+msgid "Move"
+msgstr "Μετακίνηση"
 
 msgid "Sort"
 msgstr "Ταξινόμηση"

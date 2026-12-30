@@ -34,35 +34,32 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace {
 
 const std::string SEPARATOR{"separator"};
-const std::string MOVE_TO_PARENT{"move_to_parent:"};
+const std::string MOVE_TO_PARENT{CtMenu::MOVE_TO_PARENT};
 
-// This button of the strip has a menu
-CtString sort_button_name(CtMenu* pCtMenu) { return CtMenu::mnemonic_remove(pCtMenu->find_action("TreeSortSubMenu")->name); }
-
-// The entries of a menu, or of the toolbar, in the order they have. The user drags them, also into
-// the submenus
+// The entries of a menu, or the buttons of a tab of the toolbar, in the order they have. The user drags them, also
+// into the submenus. In the toolbar a submenu is a button that opens it, and a command may have a menu too
 class UiListEditor : public QTreeWidget
 {
 public:
-    UiListEditor(CtMenu* pCtMenu, const bool forToolbar)
+    explicit UiListEditor(CtMenu* pCtMenu)
      : _pCtMenu{pCtMenu}
-     , _forToolbar{forToolbar}
     {
         setHeaderHidden(true);
         setIconSize(QSize{20, 20});
         setDragDropMode(QAbstractItemView::InternalMove);
         setMinimumHeight(300);
-        setRootIsDecorated(not forToolbar);
         invisibleRootItem()->setFlags(Qt::ItemIsEnabled | Qt::ItemIsDropEnabled);
     }
 
     // Shows this list, which it changes from now on
-    void set_list(std::string* pUiList) {
+    void set_list(std::string* pUiList, const bool forToolbar) {
         _pUiList = pUiList;
+        _forToolbar = forToolbar;
         clear();
         QTreeWidgetItem* pParent = invisibleRootItem();
         for (const std::string& token : str::split(*_pUiList, ",")) {
@@ -73,30 +70,55 @@ public:
                 pParent = pParent->parent() ? pParent->parent() : invisibleRootItem();
                 if (_has_only_unknown(pSubmenu)) delete pSubmenu;
             }
-            else if ('{' == token.front()) pParent = _new_item(pParent, nullptr, token);
+            else if ('{' == token.front()) {
+                const CtMenuAction* const pAction = _pCtMenu->find_action(token.substr(1));
+                const bool isCommand = forToolbar and pAction and pAction->run_action;
+                pParent = _new_item(pParent, nullptr, isCommand ? token.substr(1) : token);
+            }
             else if (_is_known(token)) _new_item(pParent, nullptr, token);
             else pParent->setData(0, HAD_UNKNOWN_ROLE, true);
         }
+        _update_flags();
         expandAll();
         if (topLevelItemCount() > 0) setCurrentItem(topLevelItem(0));
     }
-    // After the selected one
+    // After the selected one, or inside of it when it is a submenu without entries
     void add(const std::string& key) {
-        QTreeWidgetItem* pCurrent = currentItem();
-        QTreeWidgetItem* pParent = pCurrent and pCurrent->parent() ? pCurrent->parent() : invisibleRootItem();
-        setCurrentItem(_new_item(pParent, pCurrent, key));
+        QTreeWidgetItem* const pCurrent = currentItem();
+        const bool isInside = _is_empty_submenu(pCurrent);
+        QTreeWidgetItem* const pParent = isInside ? pCurrent : pCurrent and pCurrent->parent() ? pCurrent->parent() : invisibleRootItem();
+        setCurrentItem(_new_item(pParent, isInside ? nullptr : pCurrent, key));
+        changed();
+    }
+    // For the selected button. The first entry is what the button does
+    void add_menu() {
+        QTreeWidgetItem* const pCurrent = currentItem();
+        QTreeWidgetItem* const pFirst = _new_item(pCurrent, nullptr, _key(pCurrent));
+        pCurrent->setExpanded(true);
+        setCurrentItem(pFirst);
         changed();
     }
     void remove_selected() {
         delete currentItem();
         changed();
     }
-    std::vector<std::string> keys() const {
+    // What is added now would be a button of the toolbar
+    bool adds_buttons() const { return _forToolbar and not _is_empty_submenu(currentItem()) and not (currentItem() and currentItem()->parent()); }
+    // The selected button runs a command and has no menu
+    bool can_add_menu() const {
+        const QTreeWidgetItem* const pItem = currentItem();
+        if (not _forToolbar or not pItem or pItem->parent() or pItem->childCount() > 0) return false;
+        const CtMenuAction* const pAction = _pCtMenu->find_action(_key(pItem));
+        return pAction and pAction->run_action;
+    }
+    CtString selected_text() const { return currentItem()->text(0); }
+    std::vector<std::string> buttons() const {
         std::vector<std::string> ret;
-        for (QTreeWidgetItemIterator it{const_cast<UiListEditor*>(this)}; *it; ++it) ret.push_back(_key(*it));
+        for (int i = 0; i < topLevelItemCount(); ++i) ret.push_back(_key(topLevelItem(i)));
         return ret;
     }
     void changed() {
+        _update_flags();
         *_pUiList = _to_list(invisibleRootItem());
         if (onChanged) onChanged();
     }
@@ -106,6 +128,7 @@ public:
 protected:
     void dropEvent(QDropEvent* pEvent) override {
         QTreeWidget::dropEvent(pEvent);
+        if (_forToolbar) _take_out_of_menus();
         expandAll();
         changed();
     }
@@ -128,6 +151,37 @@ private:
     }
     static constexpr int HAD_UNKNOWN_ROLE{Qt::UserRole + 1};
 
+    static bool _is_empty_submenu(const QTreeWidgetItem* pItem) { return pItem and 0 == pItem->childCount() and '{' == _key(pItem).front(); }
+    // Entries can be dropped into the submenus, and into the buttons that have a menu
+    void _update_flags() {
+        const QSignalBlocker blocker{this};
+        for (QTreeWidgetItemIterator it{this}; *it; ++it) {
+            const bool isMenu = '{' == _key(*it).front() or (*it)->childCount() > 0;
+            (*it)->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | (isMenu ? Qt::ItemIsDropEnabled : Qt::NoItemFlags));
+        }
+    }
+    // Two things are only for the toolbar itself. The list of styles that was dropped into a menu goes after it,
+    // and a button with a menu leaves its entries there
+    void _take_out_of_menus() {
+        std::vector<QTreeWidgetItem*> inside;
+        for (QTreeWidgetItemIterator it{this}; *it; ++it) if ((*it)->parent()) inside.push_back(*it);
+        for (QTreeWidgetItem* pItem : inside) {
+            QTreeWidgetItem* pParent = pItem->parent();
+            const int row = pParent->indexOfChild(pItem);
+            if (CtConst::TOOL_STRIP_STYLE == _key(pItem)) {
+                QTreeWidgetItem* pTop = pParent;
+                while (pTop->parent()) pTop = pTop->parent();
+                insertTopLevelItem(indexOfTopLevelItem(pTop) + 1, pParent->takeChild(row));
+            }
+            else if ('{' != _key(pItem).front() and pItem->childCount() > 0) {
+                const QList<QTreeWidgetItem*> children = pItem->takeChildren();
+                pParent->insertChildren(row + 1, children);
+                // it is one of its own entries
+                if (std::any_of(children.begin(), children.end(), [pItem](const QTreeWidgetItem* pChild) { return _key(pChild) == _key(pItem); })) delete pItem;
+            }
+        }
+    }
+
     static std::string _key(const QTreeWidgetItem* pItem) { return pItem->data(0, Qt::UserRole).toString().toStdString(); }
 
     QTreeWidgetItem* _new_item(QTreeWidgetItem* pParent, QTreeWidgetItem* pAfter, const std::string& key) {
@@ -142,29 +196,27 @@ private:
         }
         else if (str::startswith(key, MOVE_TO_PARENT)) {
             icon = "ct_go-jump";
-            text = str::format(_("Move to '%s'"), key.substr(MOVE_TO_PARENT.size()));
+            text = CtMenu::move_to_parent_text(key);
         }
         else if (const CtMenuAction* pAction = _pCtMenu->find_action(isSubmenu ? key.substr(1) : key)) {
             icon = pAction->image;
-            if (_forToolbar and CtConst::TOOL_STRIP_SORT == key) text = sort_button_name(_pCtMenu);
-            else text = pAction->desc.empty() ? CtMenu::mnemonic_remove(pAction->name) : CtString{pAction->desc};
+            text = pAction->desc.empty() ? CtMenu::mnemonic_remove(pAction->name) : CtString{pAction->desc};
         }
         else if (isSubmenu) text = key.substr(1);
         pItem->setText(0, text);
         pItem->setData(0, Qt::UserRole, QString::fromStdString(key));
         if (not icon.empty()) pItem->setIcon(0, CtIcons::icon(icon));
-        Qt::ItemFlags flags{Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled};
-        if (isSubmenu) flags |= Qt::ItemIsDropEnabled;
-        pItem->setFlags(flags);
         return pItem;
     }
     std::string _to_list(const QTreeWidgetItem* pParent) const {
         std::string ret;
         for (int i = 0; i < pParent->childCount(); ++i) {
             const std::string key = _key(pParent->child(i));
+            const bool isMenu = '{' == key.front() or pParent->child(i)->childCount() > 0;
             if (not ret.empty()) ret += ',';
+            if (isMenu and '{' != key.front()) ret += '{';
             ret += key;
-            if ('{' == key.front()) {
+            if (isMenu) {
                 const std::string inside = _to_list(pParent->child(i));
                 ret += ',' + inside + (inside.empty() ? "}" : ",}");
             }
@@ -173,7 +225,7 @@ private:
     }
 
     CtMenu* const _pCtMenu;
-    const bool    _forToolbar;
+    bool          _forToolbar{false};
     std::string*  _pUiList{nullptr};
 };
 
@@ -208,49 +260,52 @@ static void add_editor(QVBoxLayout* pPage, UiListEditor* pEditor, QToolButton* p
     QObject::connect(pEditor, &QTreeWidget::currentItemChanged, pRemove, [pRemove](QTreeWidgetItem* pItem) { pRemove->setEnabled(pItem); });
 }
 
-// The key of the entry that the user wants to add, empty when cancelled
-static std::string choose_entry(QWidget& parent, CtMainWin* pCtMainWin, const UiListEditor& editor, const bool forToolbar)
+// Adds what the user chooses
+static void add_entry(QWidget& parent, CtMainWin* pCtMainWin, UiListEditor& editor)
 {
     static const std::string NEW_SUBMENU{"{"};
+    static const std::string MENU_OF_BUTTON{"{}"};
+    const bool forToolbar = editor.adds_buttons();
     std::vector<CtDialogs::CtChooseItem> items;
     std::vector<std::string> keys;
     const auto f_add = [&](const std::string& icon, const std::string& key, const CtString& text) {
         items.push_back({icon, text});
         keys.push_back(key);
     };
-    const std::vector<std::string> present = editor.keys();
-    if (not forToolbar) {
-        f_add("ct_add", NEW_SUBMENU, _("New Submenu..."));
-        f_add("ct_go-jump", MOVE_TO_PARENT, _("Move to Parent..."));
-    }
+    const std::vector<std::string> present = editor.buttons();
+    f_add("ct_add", NEW_SUBMENU, _("New Submenu..."));
+    if (editor.can_add_menu()) f_add("ct_add", MENU_OF_BUTTON, str::format(_("Menu for the Button '%s'"), editor.selected_text()));
+    f_add("ct_go-jump", MOVE_TO_PARENT, _("Move to Parent..."));
     f_add("", SEPARATOR, CtConst::TAG_SEPARATOR_ANSI_REPR);
     if (forToolbar and not vec::exists(present, std::string{CtConst::TOOL_STRIP_STYLE})) f_add("ct_fonts", CtConst::TOOL_STRIP_STYLE, _("Style of the Text"));
     for (const CtMenuAction& action : pCtMainWin->get_ct_menu().get_actions()) {
         if (not action.run_action or action.desc.empty()) continue;
         if (forToolbar and action.category.empty()) continue;
         if (forToolbar and vec::exists(present, action.id)) continue; // a button is there once
-        f_add(action.image, action.id, forToolbar and CtConst::TOOL_STRIP_SORT == action.id ? sort_button_name(&pCtMainWin->get_ct_menu()) : CtString{action.desc});
+        f_add(action.image, action.id, action.desc);
     }
     const auto chosen = CtDialogs::choose_item_dialog(parent, _("Select Element to Add"), items, 0u, false/*as_grid*/, true/*with_filter*/);
-    if (not chosen) return "";
+    if (not chosen) return;
     const std::string key = keys.at(*chosen);
+    if (MENU_OF_BUTTON == key) return editor.add_menu();
     if (NEW_SUBMENU == key) {
         const CtString name = CtDialogs::img_n_entry_dialog(parent, _("Submenu Name"), "", "ct_add");
         // these have a meaning in the list
         const std::string clean = str::trim(str::replace(str::replace(str::replace(name, ",", " "), "{", ""), "}", "")).raw();
-        return clean.empty() ? "" : "{" + clean;
+        if (not clean.empty()) editor.add("{" + clean);
+        return;
     }
     if (MOVE_TO_PARENT == key) {
         const CtTreeIter chosenNode = CtDialogs::choose_node_dialog(pCtMainWin, _("Select the Target Parent Node"), pCtMainWin->curr_tree_iter());
-        if (not chosenNode) return "";
+        if (not chosenNode) return;
         const std::string name = chosenNode.get_node_name();
         if (name.find_first_of(",{}") != std::string::npos) {
             CtDialogs::error_dialog(_("The name of the node cannot have a comma or braces."), parent);
-            return "";
+            return;
         }
-        return MOVE_TO_PARENT + name;
+        return editor.add(MOVE_TO_PARENT + name);
     }
-    return key;
+    editor.add(key);
 }
 
 void CtPrefDlg::_page_toolbar(QVBoxLayout* pPage)
@@ -258,91 +313,36 @@ void CtPrefDlg::_page_toolbar(QVBoxLayout* pPage)
     auto pRow = new QHBoxLayout;
     auto pTabs = new QComboBox;
     pTabs->setObjectName("toolbar_tabs");
+    pTabs->addItem(_("File"), "file");
     for (const CtToolStrip::Tab& tab : CtToolStrip::get_tabs()) pTabs->addItem(tab.name, QString::fromStdString(tab.id));
     pRow->addWidget(new QLabel{_("Tab:")});
     pRow->addWidget(pTabs, 1);
+    auto pSizes = new QComboBox;
+    pSizes->setObjectName("toolbar_icon_size");
+    for (const int size : CtToolStrip::ICON_SIZES) pSizes->addItem(QString::number(size), size);
+    pSizes->setCurrentIndex(pSizes->findData(_pConfig->toolStripIconSize));
+    connect(pSizes, &QComboBox::currentIndexChanged, this, [this, pSizes]() {
+        _pConfig->toolStripIconSize = pSizes->currentData().toInt();
+        _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); });
+    });
+    pRow->addWidget(new QLabel{_("Toolbar Icons Size")});
+    pRow->addWidget(pSizes);
     pPage->addLayout(pRow);
     const auto f_id = [pTabs]() { return pTabs->currentData().toString().toStdString(); };
 
-    auto pEditor = new UiListEditor{_pCtMenu, true/*forToolbar*/};
+    auto pEditor = new UiListEditor{_pCtMenu};
     pEditor->setObjectName("toolbar_editor");
-    const auto f_load = [this, pEditor, f_id]() { pEditor->set_list(CtToolStrip::get_ui_list(_pConfig, f_id())); };
+    const auto f_load = [this, pEditor, f_id]() { pEditor->set_list(CtToolStrip::get_ui_list(_pConfig, f_id()), "file" != f_id()/*forToolbar*/); };
     f_load();
     connect(pTabs, &QComboBox::currentIndexChanged, this, f_load);
     pEditor->onChanged = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_tool_strip(); }); };
     QToolButton* pAdd = _button("ct_add", _("Add"));
     QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
     add_editor(pPage, pEditor, pAdd, _button("ct_remove", _("Remove Selected")), pReset);
-    connect(pAdd, &QToolButton::clicked, this, [this, pEditor]() {
-        const std::string key = choose_entry(*this, _pCtMainWin, *pEditor, true/*forToolbar*/);
-        if (not key.empty()) pEditor->add(key);
-    });
+    connect(pAdd, &QToolButton::clicked, this, [this, pEditor]() { add_entry(*this, _pCtMainWin, *pEditor); });
     connect(pReset, &QToolButton::clicked, this, [this, pEditor, f_id, f_load]() {
         if (not CtDialogs::question_dialog(question_reset(), *this)) return;
         *CtToolStrip::get_ui_list(_pConfig, f_id()) = CtToolStrip::get_default_ui_list(f_id());
-        f_load();
-        pEditor->onChanged();
-    });
-}
-
-void CtPrefDlg::_page_menubar(QVBoxLayout* pPage)
-{
-    auto pRow = new QHBoxLayout;
-    auto pMenus = new QComboBox;
-    pMenus->setObjectName("menubar_menus");
-    QToolButton* pUp = _button("ct_go-up", _("Move Menu Up"));
-    QToolButton* pDown = _button("ct_go-down", _("Move Menu Down"));
-    pRow->addWidget(new QLabel{_("Menu:")});
-    pRow->addWidget(pMenus, 1);
-    pRow->addWidget(pUp);
-    pRow->addWidget(pDown);
-    pPage->addLayout(pRow);
-    const auto f_fill = [this, pMenus](const QString& selected) {
-        const QSignalBlocker blocker{pMenus};
-        pMenus->clear();
-        for (const std::string& id : str::split(_pConfig->menubarTopLevelOrder, ",")) {
-            if (const CtMenuAction* pAction = _pCtMenu->find_action(id)) pMenus->addItem(CtMenu::mnemonic_remove(pAction->name), QString::fromStdString(id));
-        }
-        pMenus->setCurrentIndex(std::max(0, pMenus->findData(selected)));
-    };
-    f_fill("FileMenu");
-
-    auto pEditor = new UiListEditor{_pCtMenu, false/*forToolbar*/};
-    pEditor->setObjectName("menubar_editor");
-    const auto f_id = [pMenus]() { return pMenus->currentData().toString().toStdString(); };
-    const auto f_load = [this, pEditor, f_id]() {
-        if (std::string* pUiList = CtMenu::get_menubar_ui_list(_pConfig, f_id())) pEditor->set_list(pUiList);
-    };
-    f_load();
-    connect(pMenus, &QComboBox::currentIndexChanged, this, f_load);
-    pEditor->onChanged = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->menu_rebuild_menubar(); }); };
-    const auto f_move = [this, pEditor, f_id, f_fill](const int step) {
-        std::vector<std::string> order = str::split(_pConfig->menubarTopLevelOrder, ",");
-        const std::string id = f_id();
-        const auto it = std::find(order.begin(), order.end(), id);
-        const auto from = it - order.begin();
-        const auto to = from + step;
-        if (it == order.end() or to < 0 or to >= static_cast<std::ptrdiff_t>(order.size())) return;
-        std::swap(order[static_cast<size_t>(from)], order[static_cast<size_t>(to)]);
-        _pConfig->menubarTopLevelOrder = str::join(order, ",");
-        f_fill(QString::fromStdString(id));
-        pEditor->onChanged();
-    };
-    connect(pUp, &QToolButton::clicked, this, [f_move]() { f_move(-1); });
-    connect(pDown, &QToolButton::clicked, this, [f_move]() { f_move(1); });
-
-    QToolButton* pAdd = _button("ct_add", _("Add"));
-    QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
-    add_editor(pPage, pEditor, pAdd, _button("ct_remove", _("Remove Selected")), pReset);
-    connect(pAdd, &QToolButton::clicked, this, [this, pEditor]() {
-        const std::string key = choose_entry(*this, _pCtMainWin, *pEditor, false/*forToolbar*/);
-        if (not key.empty()) pEditor->add(key);
-    });
-    connect(pReset, &QToolButton::clicked, this, [this, pEditor, f_id, f_load]() {
-        const std::string id = f_id();
-        std::string* pUiList = CtMenu::get_menubar_ui_list(_pConfig, id);
-        if (not pUiList or not CtDialogs::question_dialog(question_reset(), *this)) return;
-        *pUiList = *CtMenu::get_menubar_ui_list(const_cast<CtConfig*>(&CtConfig::defaults()), id);
         f_load();
         pEditor->onChanged();
     });
@@ -359,7 +359,7 @@ void CtPrefDlg::_page_context_menus(QVBoxLayout* pPage)
         {_("Image"),         &CtConfig::popupImageUiList},
         {_("LaTeX"),         &CtConfig::popupLatexUiList},
         {_("Anchor"),        &CtConfig::popupAnchorUiList},
-        {_("Embedded File"), &CtConfig::popupEmbfileUiList},
+        {_("Attached File"), &CtConfig::popupEmbfileUiList},
     };
     auto pRow = new QHBoxLayout;
     auto pMenus = new QComboBox;
@@ -370,21 +370,18 @@ void CtPrefDlg::_page_context_menus(QVBoxLayout* pPage)
     pPage->addLayout(pRow);
 
     // The menus are made when they are opened, so nothing has to be done after a change
-    auto pEditor = new UiListEditor{_pCtMenu, false/*forToolbar*/};
+    auto pEditor = new UiListEditor{_pCtMenu};
     pEditor->setObjectName("context_editor");
     const auto f_load = [this, pEditor, pMenus]() {
         const auto pUiList = popups.at(static_cast<size_t>(pMenus->currentIndex())).pUiList;
-        pEditor->set_list(&(_pConfig->*pUiList));
+        pEditor->set_list(&(_pConfig->*pUiList), false/*forToolbar*/);
     };
     f_load();
     connect(pMenus, &QComboBox::currentIndexChanged, this, f_load);
     QToolButton* pAdd = _button("ct_add", _("Add"));
     QToolButton* pReset = _button("ct_undo", _("Reset to Default"));
     add_editor(pPage, pEditor, pAdd, _button("ct_remove", _("Remove Selected")), pReset);
-    connect(pAdd, &QToolButton::clicked, this, [this, pEditor]() {
-        const std::string key = choose_entry(*this, _pCtMainWin, *pEditor, false/*forToolbar*/);
-        if (not key.empty()) pEditor->add(key);
-    });
+    connect(pAdd, &QToolButton::clicked, this, [this, pEditor]() { add_entry(*this, _pCtMainWin, *pEditor); });
     connect(pReset, &QToolButton::clicked, this, [this, pMenus, f_load]() {
         if (not CtDialogs::question_dialog(question_reset(), *this)) return;
         const auto pUiList = popups.at(static_cast<size_t>(pMenus->currentIndex())).pUiList;

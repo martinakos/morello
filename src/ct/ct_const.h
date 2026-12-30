@@ -226,12 +226,22 @@ const inline static std::array<std::string_view, 12> TAG_PROPERTIES {
     TAG_INDENT
 };
 
-// The buttons of the tabs of the tool strip. A separator starts another group
+// The entries of the File button and the buttons of the tabs of the tool strip. A separator starts another group.
+// Entries in braces are a menu: the first word is its name, or the command of the button that has it
 const inline static char* TOOL_STRIP_STYLE {"strip_style"}; // the list with the headings
-const inline static char* TOOL_STRIP_SORT {"tree_sibl_sort_asc"}; // with a menu of all the ways to sort the nodes
+const inline static char* TOOL_STRIP_FILE_DEFAULT {
+    "ct_new_inst,ct_open_file,{RecentDocsSubMenu,},separator,{ImportSubMenu,"
+    "import_ct_file,import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
+    "import_md_file,import_md_folder,},{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
+    "separator,ct_vacuum,ct_save,ct_save_as,separator,print_page_setup,do_print,separator,"
+    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},separator,quit_app,separator,"
+    "{ToolsMenu,command_palette,toggle_agent_access,separator,reocr_all_images,},"
+    "{HelpMenu,ct_check_newer,separator,ct_homepage,ct_github,ct_issues,ct_help,separator,ct_about,}"
+};
 const inline static char* TOOL_STRIP_HOME_DEFAULT {
-    "paste_rich,cut_rich,copy_rich,separator,strip_style,fmt_bold,fmt_italic,fmt_underline,"
-    "fmt_strikethrough,fmt_monospace,fmt_superscript,fmt_subscript,separator,fmt_color_fg,fmt_color_bg,"
+    "{paste_rich,paste_rich,paste_plain,},{cut_rich,cut_rich,cut_plain,},{copy_rich,copy_rich,copy_plain,},"
+    "separator,strip_style,fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,fmt_monospace,"
+    "fmt_superscript,fmt_subscript,{ChangeCaseSubMenu,case_down,case_up,},separator,fmt_color_fg,fmt_color_bg,"
     "fmt_clone,fmt_latest,fmt_rm,separator,handle_bull_list,handle_num_list,handle_todo_list,fmt_indent,"
     "fmt_unindent,separator,fmt_justify_left,fmt_justify_center,fmt_justify_right,fmt_justify_fill,"
     "tree_node_toggle_wrap,separator,spellcheck_toggle"
@@ -242,66 +252,17 @@ const inline static char* TOOL_STRIP_INSERT_DEFAULT {
     "insert_timestamp,insert_horiz_line"
 };
 const inline static char* TOOL_STRIP_NODES_DEFAULT {
-    "tree_add_node,tree_add_subnode,tree_dup_node,tree_node_del,separator,"
-    "tree_node_up,tree_node_down,tree_sibl_sort_asc,separator,"
-    "tree_node_prop,tree_node_toggle_ro,tree_node_protect,tree_browse_tags"
+    "tree_add_node,tree_add_subnode,{tree_dup_node,tree_dup_node,tree_dup_node_subnodes,separator,"
+    "tree_copy_node_subnodes,tree_paste_node_subnodes,},tree_node_del,separator,"
+    "{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,separator,tree_node_new_father,},"
+    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,tree_all_sort_desc,},separator,"
+    "{tree_node_prop,tree_node_prop,tree_parse_info,separator,tree_node_link,},tree_node_toggle_ro,"
+    "{tree_node_protect,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,tree_lock_protected,},"
+    "tree_browse_tags"
 };
 const inline static char* TOOL_STRIP_VIEW_DEFAULT {
-    "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,toggle_show_menubar,separator,"
+    "toggle_show_tree,toggle_show_timeline_panel,toggle_show_statusbar,separator,"
     "zoom_in,zoom_out,zoom_reset,separator,toggle_fullscreen"
-};
-
-const inline static char* MENUBAR_TOP_LEVEL_DEFAULT {
-    "FileMenu,EditMenu,InsertMenu,FormatMenu,ToolsMenu,TreeMenu,SearchMenu,ViewMenu,HelpMenu"
-};
-const inline static char* MENUBAR_FILE_DEFAULT {
-    "ct_new_inst,ct_open_file,{RecentDocsSubMenu,},separator,{ImportSubMenu,"
-    "import_ct_file,import_txt_file,import_txt_folder,import_html_file,import_html_folder,"
-    "import_md_file,import_md_folder,},{ExportSubMenu,export_pdf,export_html,export_txt,export_ct,},"
-    "separator,ct_vacuum,ct_save,ct_save_as,separator,print_page_setup,do_print,separator,"
-    "{PrefSubMenu,preferences_dlg,pref_import,pref_export,open_cfg_folder,},separator,quit_app"
-};
-const inline static char* MENUBAR_EDIT_DEFAULT {
-    "act_undo,act_redo,separator,cut_rich,copy_rich,paste_rich,separator,cut_plain,copy_plain,"
-    "paste_plain"
-};
-const inline static char* MENUBAR_INSERT_DEFAULT {
-    "handle_image,handle_table,handle_latex,handle_embfile,handle_link,handle_anchor,insert_toc,"
-    "insert_timestamp,insert_special_char,insert_emoji,insert_horiz_line,{ListSubMenu,"
-    "handle_bull_list,handle_num_list,handle_todo_list,}"
-};
-const inline static char* MENUBAR_FORMAT_DEFAULT {
-    "fmt_clone,fmt_latest,fmt_rm,fmt_highlight_code,separator,fmt_color_fg,fmt_color_bg,separator,{FontSubMenu,"
-    "fmt_bold,fmt_italic,fmt_underline,fmt_strikethrough,fmt_monospace,fmt_small,fmt_subscript,"
-    "fmt_superscript,},{ChangeCaseSubMenu,case_down,case_up,},{HeadingSubMenu,fmt_h1,"
-    "fmt_h2,fmt_h3,fmt_h4,},separator,fmt_indent,fmt_unindent,separator,"
-    "{JustifySubMenu,fmt_justify_left,fmt_justify_center,fmt_justify_right,"
-    "fmt_justify_fill,}"
-};
-const inline static char* MENUBAR_TOOLS_DEFAULT {
-    "command_palette,toggle_agent_access,separator,reocr_all_images"
-};
-const inline static char* MENUBAR_TREE_DEFAULT {
-    "tree_add_node,tree_add_subnode,tree_dup_node,"
-    "tree_dup_node_subnodes,tree_copy_node_subnodes,tree_paste_node_subnodes,"
-    "separator,tree_node_prop,tree_node_toggle_ro,tree_node_link,tree_browse_tags,tree_parse_info,separator,"
-    "{TreeProtectSubMenu,tree_node_protect,tree_node_change_password,tree_node_unprotect,separator,"
-    "tree_lock_protected,},separator,{TreeMoveSubMenu,"
-    "tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},"
-    "{TreeSortSubMenu,tree_sibl_sort_asc,tree_sibl_sort_desc,separator,tree_all_sort_asc,"
-    "tree_all_sort_desc,},separator,tree_node_del"
-};
-const inline static char* MENUBAR_SEARCH_DEFAULT {
-    "find_in_node_names,find_in_node,find_in_allnodes,"
-    "separator,replace_in_node,replace_in_allnodes,separator,"
-    "tree_clear_exclude_from_search,separator,toggle_show_allmatches_dlg"
-};
-const inline static char* MENUBAR_VIEW_DEFAULT {
-    "toggle_show_tree,toggle_show_treelines,toggle_show_menubar,"
-    "toggle_show_statusbar,toggle_show_timeline_panel,separator,toggle_fullscreen"
-};
-const inline static char* MENUBAR_HELP_DEFAULT {
-    "ct_check_newer,separator,ct_homepage,ct_github,ct_issues,ct_help,separator,ct_about"
 };
 const inline static char* POPUP_NODE_DEFAULT {
     "tree_add_node,tree_add_subnode,tree_dup_node,"
@@ -311,7 +272,7 @@ const inline static char* POPUP_NODE_DEFAULT {
     "tree_lock_protected,},separator,tree_node_del"
 };
 const inline static char* POPUP_TEXT_DEFAULT {
-    "separator,cut_rich,copy_rich,paste_rich,paste_plain,separator,fmt_highlight_code"
+    "separator,cut_rich,copy_rich,paste_rich,paste_plain"
 };
 const inline static char* POPUP_IMAGE_DEFAULT {
     "img_cut,img_copy,img_del,separator,img_crop,img_save,separator,img_link_edit,img_link_dismiss,"
