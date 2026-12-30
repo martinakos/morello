@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Morello</title>
+  <g transform="translate(-7.3 -17.25) scale(1.15)">
+    <path d="M10.5,20 H48 Q60,20 60,32 V41" stroke="#3f5e22" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(70 78) rotate(-15) scale(1.55)" fill="#5a0f1f" d="M0,-25 C9,-33 30,-27 30,0 C30,19 16,30 0,30 C-16,30 -30,19 -30,0 C-30,-27 -9,-33 0,-25 Z"/>
+    <ellipse cx="53" cy="67" rx="7.5" ry="13" fill="#b2384f" transform="rotate(25 53 67)"/>
+  </g>
+</svg>
