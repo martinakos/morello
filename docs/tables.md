@@ -1,6 +1,6 @@
 ---
 title: Tables
-nav_order: 4
+nav_order: 6
 ---
 
 # Tables
@@ -11,7 +11,7 @@ A cell of a table works like a small page. It can hold formatted text, lists, im
 
 ## Insert a table
 
-1. Press **Table**, in the **Insert** tab (`Shift+Alt+H`).
+1. Press **Table**, in the **Insert** tab (`Alt+Shift+H`).
 2. Set the number of rows and columns.
 3. Press **Insert**.
 
@@ -40,7 +40,7 @@ Click a cell and use **Add Row**, **Add Column**, **Row** and **Column** in the 
 | Action | Shortcut |
 |:--|:--|
 | Add a row | `Ctrl+,` |
-| Delete the row | `Shift+Alt+Q` |
+| Delete the row | `Alt+Shift+Q` |
 | Move the row up, down | `Ctrl+Shift+J`, `Ctrl+J` |
 | Move the column left, right | `Ctrl+Shift+B`, `Ctrl+Shift+M` |
 
@@ -59,4 +59,4 @@ The tab shows the values of the cell with the cursor. A width always changes a w
 
 ## Export
 
-[PDF and HTML export](export-and-interface.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of tables. **Export to CSV File**, in the menu of the table, saves only the text of the cells, for a spreadsheet. If the table has images, other objects or links, you are told what will be left out.
+[PDF and HTML export](import-export.md#export-to-pdf-and-html) keep the formatting, sizes and alignment of tables. **Export to CSV File**, in the menu of the table, saves only the text of the cells, for a spreadsheet. If the table has images, other objects or links, you are told what will be left out.

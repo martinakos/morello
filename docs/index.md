@@ -7,48 +7,22 @@ nav_order: 1
 
 Morello is a note-taking application. Your notes are pages in a tree, and a page can hold formatted text, images, tables, code and drawings. All of it is in one file.
 
-It is built with Qt and based on [CherryTree DocModel](https://github.com/martinakos/cherrytree-docmodel), a fork of [CherryTree](https://github.com/giuspen/cherrytree) by Giuseppe Penone and Evgenii Gurianov.
+It is built with Qt and based on [CherryTree DocModel](https://github.com/martinakos/cherrytree-docmodel), a fork of [CherryTree](https://github.com/giuspen/cherrytree) by Giuseppe Penone and Evgenii Gurianov. [About Morello](about.md) tells how one came from the other, what changed, and which documents they can share.
 
 ![The main window, with the tree on the left and a page with a table on the right](images/main-window.png)
 
 ## Install
 
-Download the file for your system from the [releases page](https://github.com/martinakos/morello/releases).
+{: .note }
+There is no release of Morello yet. For now you can build it from the source code.
 
-### Debian and Ubuntu
-
-There is a `.deb` package for Debian 12 and 13 and for Ubuntu 24.04 and 26.04, for 64-bit Intel and AMD computers. Open a terminal in the download folder and run this command, with the name of the file you downloaded:
-
-```sh
-sudo apt install ./morello_VERSION_amd64.deb
-```
-
-### Other Linux distributions
-
-Use the AppImage. It needs a distribution of 2022 or later, such as Ubuntu 22.04. Make it executable, then start it:
+On Ubuntu 24.04 or later, or Debian 12 or later, get the code and follow [BUILDING.md](https://github.com/martinakos/morello/blob/main/BUILDING.md), which has the packages to install and the commands:
 
 ```sh
-chmod +x Morello-*.AppImage
-./Morello-*.AppImage
+git clone https://github.com/martinakos/morello.git
 ```
 
-### Windows
-
-Download the installer, `morello_VERSION_win64_setup.exe`, and run it. It is for 64-bit Windows 10 and 11.
-
-The installer is not signed, so Windows may show a warning before it runs. Choose **More info**, then **Run anyway**.
-
-### macOS
-
-Download `Morello-VERSION-macos-arm64.dmg`, open it and drag **Morello** to the **Applications** folder. It needs macOS 15 or later and a Mac with an Apple processor (M1 or later).
-
-The app is not signed with an Apple developer account, so macOS blocks it the first time:
-
-1. Open the app, and close the message that says it was not opened.
-2. Open **System Settings > Privacy & Security** and scroll down to the message about Morello.
-3. Choose **Open Anyway** and confirm with your password.
-
-To write LaTeX formulas, install [MacTeX](https://www.tug.org/mactex/) as well.
+The first release will be on the [releases page](https://github.com/martinakos/morello/releases).
 
 ## Using it next to CherryTree
 
@@ -61,14 +35,20 @@ If you already have CherryTree notes, read [Opening existing notes](existing-not
 
 | Feature | What it does |
 |:--|:--|
-| [Pages, text and search](basics.md) | Formatted text, lists, images, links, attached files and code |
+| [Nodes and the tree](nodes.md) | Keep your notes in a tree, with icons, colours and tags |
+| [Text, lists and code](text.md) | Headings, colours, to-do lists, coloured code and spelling |
+| [Images, links and other objects](images-and-objects.md) | Images you can crop, links between notes, attached files, formulas and tables of contents |
 | [Tables](tables.md) | Formatted text, images, links, lists and formulas inside table cells |
 | [Drawing canvases](drawing-canvases.md) | Shapes, arrows, curves and text drawn over a page |
+| [Search and replace](search.md) | Find text everywhere, and see each change before you replace |
 | [Undo, redo and the timeline](undo-and-timeline.md) | Undo for text, objects, drawings and tree changes, and a history you can replay |
 | [Text in images](text-in-images.md) | Search finds words inside screenshots and photos |
 | [Password-protected areas](password-protection.md) | Encrypt one part of the tree |
 | [AI agents](ai-agents.md) | An agent such as Claude Code can read and edit your notes, if you allow it |
-| [Import, export, menus and toolbars](export-and-interface.md) | PDF and HTML export that match the editor, and menus you can change |
+| [Import, export and print](import-export.md) | PDF and HTML export that match the editor |
+| [Preferences](preferences.md) | Light and dark theme, fonts, shortcuts, and a toolbar and menus you can change |
+
+New to Morello? Start with [Getting started](getting-started.md).
 
 ## Report a problem
 

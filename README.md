@@ -2,6 +2,10 @@
 
 Morello is a hierarchical note-taking application built with Qt. It is based on [CherryTree DocModel](https://github.com/martinakos/cherrytree-docmodel), which is a fork of [CherryTree](https://github.com/giuspen/cherrytree) by Giuseppe Penone and Evgenii Gurianov.
 
+## Documentation
+
+The manual is at [martinakos.github.io/morello](https://martinakos.github.io/morello/). [About Morello](https://martinakos.github.io/morello/about.html) tells how it came from CherryTree and what is different.
+
 ## Features
 
 - Rich text pages in a tree, stored in one SQLite document

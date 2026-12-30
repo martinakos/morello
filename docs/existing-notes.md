@@ -1,11 +1,11 @@
 ---
 title: Opening existing notes
-nav_order: 3
+nav_order: 15
 ---
 
 # Opening existing notes
 
-Morello opens the SQLite documents of CherryTree DocModel (`.ctbx`) and of the original CherryTree (`.ctb`). It saves `.ctbx` documents, which CherryTree DocModel can open too.
+Morello opens the SQLite documents of CherryTree DocModel (`.ctbx`) and of the original CherryTree (`.ctb`). It saves `.ctbx` documents, which CherryTree DocModel can open too. [About Morello](about.md#are-the-documents-compatible) has more about this.
 
 {: .warning }
 Saving writes to the file you opened, even when it belongs to another program. Autosave is on by default and saves changes every 10 minutes. Use **Save As** before you change anything in a document that you still use in another program.
@@ -18,9 +18,11 @@ Saving writes to the file you opened, even when it belongs to another program. A
 
 From then on you work in the new file, and the original file stays as it was.
 
-A `.ctb` document needs this even more: the original CherryTree does not support rich tables, drawing canvases or password-protected areas, and they can be lost when it saves a document that has them. Morello tells you when you open one.
+A `.ctb` document needs this even more: the original CherryTree does not support rich tables, drawing canvases or password-protected areas, and they can be lost when it saves a document that has them. Morello tells you when you open one:
 
-Morello also copies the document into its [backups](basics.md#saving) before it saves it for the first time.
+![The warning when you open a .ctb document](images/ctb-warning.png)
+
+Morello also copies the document into its [backups](getting-started.md#saving) before it saves it for the first time.
 
 ## What changes in an old document
 
@@ -33,7 +35,7 @@ Every page in Morello has formatted text, and every table is a rich table. Some 
 | Page of plain text | A page of formatted text, without any formatting yet |
 | Simple table | A rich table |
 | Shared node, which shows the page of another node | A page of its own, with a copy of the content |
-| Bookmark | Not shown, but kept in the file. [Tags](basics.md#tags) can do the same |
+| Bookmark | Not shown, but kept in the file. [Tags](nodes.md#tags) can do the same |
 
 The file itself keeps the old form until you save it.
 

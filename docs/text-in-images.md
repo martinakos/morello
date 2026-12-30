@@ -1,6 +1,6 @@
 ---
 title: Text in images
-nav_order: 7
+nav_order: 10
 ---
 
 # Text in images
@@ -9,14 +9,14 @@ Morello reads the text in your images, such as screenshots, scans and photos, so
 
 This example shows all the text found in one image, with a box around each piece:
 
-![A web page about a car rental, with a red box around each piece of text found in it](images/ocr-detections.png)
+![An invoice, with a red box around each piece of text found in it](images/ocr-detections.png)
 
-The boxes are here to show what is found. When you search, only the text that matches is highlighted. A few icons have a box too, because they were taken for text.
+The boxes appear when you press **Highlight Text** in the **Picture** tab. When you search, only the text that matches is highlighted.
 
 ## Search
 
-1. Press the button at the end of the search field (`Ctrl+Shift+F`).
-2. Type the words to find, and press `Enter`.
+1. Type the words to find in the [search](search.md) field.
+2. Press `Enter`.
 
 Matches in images are marked **Text in Images** in the results. Click one to go to the image, where the matching text is highlighted. To search without the images, clear **Text in Images** in **Filters**.
 
@@ -43,4 +43,4 @@ Small, blurred or handwritten text may be missed or read wrongly.
 
 ## If the menu items are missing
 
-The packages on the releases page include this feature. If you build the program from source, turn it on with the CMake option `-DUSE_NCNN=ON`.
+If you build the program from source, turn this feature on with the CMake option `-DUSE_NCNN=ON`.

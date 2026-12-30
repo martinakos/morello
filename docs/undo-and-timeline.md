@@ -1,6 +1,6 @@
 ---
 title: Undo, redo and the timeline
-nav_order: 6
+nav_order: 9
 ---
 
 # Undo, redo and the timeline
@@ -9,7 +9,7 @@ Undo reverses your last steps in this session. The timeline is a history of edit
 
 ## Undo and redo
 
-`Ctrl+Z` undoes the last step and `Ctrl+Y` redoes it.
+`Ctrl+Z` undoes the last step and `Ctrl+Y` redoes it. The buttons are beside **File**.
 
 Undo covers text, formatting, images, tables, drawings and changes to the tree, such as adding, moving or deleting a node. There is one list for the whole document, so undo can take you back to another node.
 
@@ -33,7 +33,7 @@ The timeline lists the edits you made, and can replay each of them. It helps you
 
 Press **Timeline**, in the **View** tab (`Ctrl+]`). The same hides it.
 
-To stop recording, open the preferences (`Shift+Alt+P`), go to the **Timeline** page and untick **Enable Timeline**.
+To stop recording, open the preferences (`Alt+Shift+P`), go to the **Timeline** page and untick **Enable Timeline**.
 
 ![The timeline panel on the right side of the window](images/timeline-panel.png)
 
@@ -43,7 +43,7 @@ When you do the same thing five times or more in a row, it is listed as one entr
 
 ### Replay a change
 
-Click an entry. An entry with several steps is replayed as one change. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
+Click an entry in the list or in a group. An entry with several steps is replayed as one change. The program opens the node and switches between the content before and after the change a few times, with the changed part highlighted. Then the node goes back to how it is now. The document is not changed.
 
 ![A replay of the last box being added to a drawing](images/timeline-replay.gif)
 
@@ -51,7 +51,7 @@ To stop a replay, select another node.
 
 ### Settings
 
-![The Timeline page in Preferences](images/timeline-preferences.png)
+![The Timeline page in Preferences](images/pref-timeline.png)
 
 | Setting | What it does |
 |:--|:--|

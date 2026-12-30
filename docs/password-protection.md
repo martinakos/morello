@@ -1,6 +1,6 @@
 ---
 title: Password-protected areas
-nav_order: 8
+nav_order: 11
 ---
 
 # Password-protected areas
@@ -18,7 +18,7 @@ If you lose the password, the content cannot be recovered.
 2. Press **Protect**, in the **Tree** tab, or right-click the node and choose **Password Protection > Password Protect Subtree**. The arrow of **Protect** has the same commands as that submenu.
 3. Type the password twice and press **Protect**.
 
-![The Password Protection submenu](images/protection-menu.png)
+![The menu of the Protect button](images/protect-menu.png)
 
 ![The window where you type the new password](images/protect-dialog.png)
 

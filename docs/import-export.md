@@ -1,0 +1,63 @@
+---
+title: Import, export and print
+nav_order: 13
+---
+
+# Import, export and print
+
+## Import
+
+**File > Import** adds nodes to the open document from:
+
+- another Morello or CherryTree SQLite document;
+- a plain text, HTML or Markdown file;
+- a folder with such files. The folders become nodes.
+
+You can undo an import like any other change.
+
+To put the data of a CSV file in a table, press **From CSV File** in the [Insert Table](tables.md#insert-a-table) window.
+
+## Export to PDF and HTML
+
+1. Choose **File > Export**, then the format.
+2. Choose what to export: the selected text, the selected node, the node and its subnodes, or the whole tree.
+3. Choose the options and press **OK**.
+
+![The window to choose the nodes to export](images/export-window.png)
+
+PDF and HTML look like the page in the editor. They keep tables, drawing canvases, paragraph alignment and links between nodes.
+
+- **PDF** is always made at 100% size, whatever the zoom. A table that is too wide for the page is made smaller, and the text around it keeps its size.
+- **HTML** uses the page colours of the light theme. It can be one file, or one file for each node with the tree beside it.
+
+![The HTML export of a document in a web browser, with the tree on the left](images/html-export.png)
+
+You can also export to plain text, or to another Morello document.
+
+{: .note }
+The content of locked [password-protected areas](password-protection.md) is left out. Unlock them first if you need it.
+
+## Print
+
+**File > Print** (`Ctrl+P`) prints the same pages as the PDF export. Choose the paper and the margins in **File > Page Setup**.
+
+## Export from the command line
+
+```sh
+morello notes.ctbx --export_to_pdf_dir ~/export
+morello notes.ctbx --export_to_html_dir ~/export
+morello notes.ctbx --export_to_txt_dir ~/export
+```
+
+Add `--export_overwrite` to replace files that already exist. The exit code is 1 when something could not be exported.
+
+These options open a document at a node:
+
+| Option | What it does |
+|:--|:--|
+| `--node "Garden plan"` | Selects the node with this name |
+| `--node-id 3` | Selects the node with this ID, which the status bar shows |
+| `--anchor "Beds"` | Goes to an anchor of the node |
+| `--new_window` | Opens the document in a new window |
+
+For all the options, run `morello --help`.

@@ -1,6 +1,6 @@
 ---
 title: Drawing canvases
-nav_order: 5
+nav_order: 7
 ---
 
 # Drawing canvases
@@ -11,7 +11,7 @@ A drawing canvas floats over the page. Use one to draw a diagram, or to mark up 
 
 ## Add a canvas
 
-1. Press **Drawing** in the **Insert** tab (`Shift+Alt+W`). The pointer becomes a cross.
+1. Press **Drawing** in the **Insert** tab (`Alt+Shift+W`). The pointer becomes a cross.
 2. Drag on an empty place of the page to set the position and the size.
 
 ## Canvas editing mode

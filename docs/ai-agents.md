@@ -1,6 +1,6 @@
 ---
 title: AI agents
-nav_order: 9
+nav_order: 12
 ---
 
 # AI agents
@@ -30,6 +30,8 @@ What the agent reads is sent to the company that runs its AI model. Check its pr
 | Codex CLI | Run the command in a terminal. It starts with `codex mcp add morello` |
 | Gemini CLI | Add the text to `~/.gemini/settings.json`, under `mcpServers` |
 | GitHub Copilot | Add the text to `~/.copilot/mcp-config.json`, under `mcpServers` |
+
+![The window with the command for each agent](images/agent-connect.png)
 
 Other agents that support MCP (Model Context Protocol) can use the same command.
 
