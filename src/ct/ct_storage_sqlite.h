@@ -120,7 +120,8 @@ private:
                            const int64_t node_father_id,
                            CtStorageNodeState node_state,
                            const int start_offset,
-                           const int end_offset);
+                           const int end_offset,
+                           const bool isProtectedRoot);
     void _write_object_to_db(const int64_t node_id, const int64_t offset, const CtWidgetDesc& desc);
     void _write_drawing_canvases_to_db(const int64_t node_id, const std::vector<CtDrawingCanvas>& canvases);
     void _remove_db_node_with_children(const int64_t node_id);

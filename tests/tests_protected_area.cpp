@@ -44,7 +44,11 @@
 #include <algorithm>
 #include <iterator>
 #include <QDialog>
+#include <QFileDialog>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QRadioButton>
 #include <QTimer>
 
 // ── protecting a node is persisted, and marked in the level bitfield ───────
@@ -1670,4 +1674,157 @@ TEST_F(ProtectedAreaHistory, NodeThatWasNotAddedInTheEnd)
     pWin->get_protected_areas().lock_all();
     redo_all();
     EXPECT_FALSE(root().first_child());
+}
+
+// Exports to another Morello document
+class ProtectedAreaExport : public ProtectedAreaSaves
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaSaves::SetUp();
+        type(node("b"), "ocelot "); // not saved yet
+        type(node(INSIDE), "puma ");
+        numInside = node("b").get_children_node_ids().size();
+        numBelow = node(INSIDE).get_children_node_ids().size();
+        ASSERT_GT(numBelow, 0u);
+    }
+    void TearDown() override {
+        if (pExported) close_window(pExported);
+        close_window(pWin);
+    }
+    CtProtectedAreas& areas() { return pWin->get_protected_areas(); }
+    void lock(const int64_t nodeId) {
+        CtString error;
+        ASSERT_TRUE(areas().lock(nodeId, error)) << error.raw();
+    }
+    // Opens the new file, and gives the node that was selected
+    CtTreeIter export_node(const CtString& name, const CtExporting exporting, const int end = -1) {
+        pWin->get_tree_view().set_cursor_safe(node(name));
+        if (pExported) close_window(pExported);
+        exported = tmpDoc.parent_path() / "exported.ctbx";
+        CtString error;
+        EXPECT_TRUE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(pWin, exported, error, exporting, 0, end)}) << error.raw();
+        pExported = open_document(exported);
+        return pExported->get_tree_store().get_node_from_node_name(name);
+    }
+    static std::string text(const CtTreeIter& treeIter) { return treeIter.get_node_text_buffer()->get_text().raw(); }
+    // An area in the new file: only its password shows the content
+    void expect_encrypted(const int64_t areaId, const std::string& expectedText, const size_t numNodes) {
+        for (const char* secret : {"ocelot", "puma"}) EXPECT_EQ(std::string::npos, read_whole_file(exported).find(secret)) << secret;
+        const CtTreeIter root = pExported->get_tree_store().get_node_from_node_id(areaId);
+        ASSERT_TRUE(root);
+        EXPECT_EQ("", text(root));
+        EXPECT_FALSE(root.first_child());
+        CtString error;
+        ASSERT_TRUE(pExported->get_protected_areas().unlock(areaId, "swordfish", error)) << error.raw();
+        EXPECT_EQ(expectedText, text(root));
+        EXPECT_EQ(numNodes, root.get_children_node_ids().size());
+    }
+    void expect_not_encrypted(const CtTreeIter& treeIter, const std::string& expectedText, const size_t numNodes) {
+        ASSERT_TRUE(treeIter);
+        EXPECT_FALSE(pExported->get_protected_areas().has_any());
+        EXPECT_EQ(expectedText, text(treeIter));
+        EXPECT_EQ(numNodes, treeIter.get_children_node_ids().size());
+    }
+
+    static constexpr const char* INSIDE{"sh"}; // a node of the area with subnodes
+    CtMainWin* pExported{nullptr};
+    fs::path   exported;
+    size_t     numInside{0u}, numBelow{0u};
+};
+
+TEST_F(ProtectedAreaExport, WithTheSubnodesItStaysEncrypted)
+{
+    const std::string rootText = text(node("b"));
+    for (const bool isLocked : {false, true}) {
+        if (isLocked) lock(rootId);
+        for (const CtExporting exporting : {CtExporting::CURRENT_NODE_AND_SUBNODES, CtExporting::ALL_TREE}) {
+            SCOPED_TRACE(std::to_string(isLocked) + " " + std::to_string(static_cast<int>(exporting)));
+            (void)export_node("b", exporting);
+            expect_encrypted(rootId, rootText, numInside);
+        }
+    }
+}
+
+TEST_F(ProtectedAreaExport, PartOfAnUnlockedArea)
+{
+    const std::string rootText = text(node("b")), insideText = text(node(INSIDE));
+    expect_not_encrypted(export_node("b", CtExporting::CURRENT_NODE), rootText, 0u);
+    expect_not_encrypted(export_node("b", CtExporting::SELECTED_TEXT, 6), "ocelot", 0u);
+    expect_not_encrypted(export_node(INSIDE, CtExporting::CURRENT_NODE), insideText, 0u);
+    expect_not_encrypted(export_node(INSIDE, CtExporting::SELECTED_TEXT, 4), "puma", 0u);
+    expect_not_encrypted(export_node(INSIDE, CtExporting::CURRENT_NODE_AND_SUBNODES), insideText, numBelow);
+    // the areas of other nodes stay where they are
+    expect_not_encrypted(export_node("d", CtExporting::CURRENT_NODE_AND_SUBNODES), text(node("d")), node("d").get_children_node_ids().size());
+    // and the document did not change
+    EXPECT_TRUE(areas().is_unlocked(rootId));
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(0u, area_in_file(tmpDoc).find("ocelot|"));
+}
+
+TEST_F(ProtectedAreaExport, AreaBelowTheExportedNode)
+{
+    CtString error;
+    ASSERT_TRUE(areas().unprotect(rootId, "swordfish", error)) << error.raw();
+    ASSERT_TRUE(areas().protect(node(INSIDE), "swordfish", error)) << error.raw();
+    const int64_t areaId = node(INSIDE).get_node_id();
+    const std::string rootText = text(node("b")), insideText = text(node(INSIDE));
+    for (const bool isLocked : {false, true}) {
+        SCOPED_TRACE(isLocked);
+        if (isLocked) lock(areaId);
+        const CtTreeIter root = export_node("b", CtExporting::CURRENT_NODE_AND_SUBNODES);
+        ASSERT_TRUE(root);
+        EXPECT_EQ(rootText, text(root));
+        EXPECT_EQ(numInside - numBelow, root.get_children_node_ids().size());
+        CtProtectedAreas& exportedAreas = pExported->get_protected_areas();
+        ASSERT_TRUE(exportedAreas.unlock(areaId, "swordfish", error)) << error.raw();
+        EXPECT_EQ(insideText, text(pExported->get_tree_store().get_node_from_node_id(areaId)));
+        EXPECT_EQ(numInside, root.get_children_node_ids().size());
+        EXPECT_EQ(std::string::npos, read_whole_file(exported).find("puma"));
+    }
+}
+
+// The warning comes only when something is left out
+TEST_F(ProtectedAreaExport, Warning)
+{
+    ASSERT_TRUE(pWin->file_save(false));
+    close_window(pWin);
+    pWin = _app.create_window(false/*no_gui*/);
+    ASSERT_TRUE(pWin->file_open(tmpDoc, "d", ""));
+    // Chooses what to export, answers no to the warning, and cancels the choice of the file
+    const auto f_export = [this](const int radio) {
+        std::string seen;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                seen += "warning ";
+                pBox->button(QMessageBox::No)->click();
+            }
+            else if (auto pFiles = qobject_cast<QFileDialog*>(pModal)) {
+                seen += "file ";
+                pFiles->reject();
+            }
+            else if (auto pDialog = qobject_cast<QDialog*>(pModal)) {
+                pDialog->findChildren<QRadioButton*>().at(radio)->setChecked(true);
+                pDialog->accept();
+            }
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        pWin->get_ct_actions()->export_to_ct();
+        CtDialogs::set_no_gui(true);
+        return seen;
+    };
+    constexpr int NODE{1}, NODE_AND_SUBNODES{2}, ALL_TREE{3};
+    ASSERT_TRUE(areas().is_locked(rootId));
+    for (const int radio : {NODE, NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "a node outside of the area, " << radio;
+    CtString error;
+    ASSERT_TRUE(areas().unlock(rootId, "swordfish", error)) << error.raw();
+    pWin->get_tree_view().set_cursor_safe(node("b"));
+    for (const int radio : {NODE, NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "unlocked, " << radio;
+    lock(rootId);
+    ASSERT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
+    EXPECT_EQ("warning ", f_export(NODE));
+    for (const int radio : {NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "locked, " << radio;
 }

@@ -679,7 +679,7 @@ bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& passwo
     return true;
 }
 
-std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(const bool all)
+std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(const bool all, const CtTreeIter& topIter/*= CtTreeIter{}*/)
 {
     std::vector<const CtProtectedAreaRecord*> records;
     for (const auto& [nodeId, record] : _records) {
@@ -688,6 +688,11 @@ std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(con
             // deleted: the document loses it with its node, and undo needs it to be written again
             _areaIdsToWrite.insert(nodeId);
             continue;
+        }
+        if (topIter) {
+            CtTreeIter iter = rootIter;
+            while (iter and iter.get_node_id() != topIter.get_node_id()) iter = iter.parent();
+            if (not iter) continue;
         }
         // an unlocked area is sealed from what is in the tree; a locked one
         // already holds the bytes that must be written

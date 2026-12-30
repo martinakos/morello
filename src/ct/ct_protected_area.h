@@ -123,8 +123,9 @@ public:
     void lock_all();
 
     // storage integration: the areas to write to the document, all of them for a new file.
+    // With a topIter, only the ones whose root is that node or is below it.
     // Seals again the ones with changes. Throws when that fails
-    std::vector<const CtProtectedAreaRecord*> records_for_save(const bool all);
+    std::vector<const CtProtectedAreaRecord*> records_for_save(const bool all, const CtTreeIter& topIter = CtTreeIter{});
     // the document has what records_for_save gave, and not the areas to remove
     void note_saved();
     // Areas whose blob must be deleted from the document, because the protection

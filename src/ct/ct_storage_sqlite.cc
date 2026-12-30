@@ -385,12 +385,11 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
                                     CtExporting::ALL_TREE == export_type;
         CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
         CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-        // the descendants of a protected root live in the blob, not in rows
-        const std::set<int64_t> protectedNodeIds = areas.node_ids_owned_by_areas();
-        // The encrypted areas: all of them in a new file, otherwise the ones that changed.
+        // The encrypted areas: all the ones of the exported nodes in a new file, otherwise the ones that changed.
         // Before anything is written, because it throws when one cannot be encrypted
         std::vector<const CtProtectedAreaRecord*> areaRecords;
         if (whole_document) areaRecords = areas.records_for_save(CtExporting::NONESAVE != export_type);
+        else if (CtExporting::CURRENT_NODE_AND_SUBNODES == export_type) areaRecords = areas.records_for_save(true/*all*/, _pCtMainWin->curr_tree_iter());
 
         // it's the first time (or an export), a new file will be created
         const bool is_new_file = not _pDb;
@@ -409,15 +408,18 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             node_state.buff = true;
             node_state.hier = true;
 
+            // What is exported without the root of its area, or without the subnodes of the root, is not encrypted
+            std::set<int64_t> encryptedRootIds;
+            for (const CtProtectedAreaRecord* const pRecord : areaRecords) encryptedRootIds.insert(pRecord->nodeId);
+
             std::function<void(const CtTreeIter&, int64_t, int64_t)> f_save_node;
             f_save_node = [&](const CtTreeIter& tree_iter, const int64_t sequence, const int64_t father_id) {
-                _write_node_to_db(tree_iter, sequence, father_id, node_state, start_offset, end_offset);
+                const bool is_encrypted = 0u != encryptedRootIds.count(tree_iter.get_node_id());
+                _write_node_to_db(tree_iter, sequence, father_id, node_state, start_offset, end_offset, is_encrypted);
                 if (CtExporting::CURRENT_NODE == export_type or CtExporting::SELECTED_TEXT == export_type) return;
+                if (is_encrypted) return; // the descendants live in the blob, not in rows
                 int64_t child_sequence{0};
-                for (CtTreeIter child = tree_iter.first_child(); child; ++child) {
-                    // stop at the boundary of a password protected area
-                    if (0u == protectedNodeIds.count(child.get_node_id())) f_save_node(child, ++child_sequence, tree_iter.get_node_id());
-                }
+                for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_save_node(child, ++child_sequence, tree_iter.get_node_id());
             };
             if (whole_document) {
                 int64_t sequence{0};
@@ -437,10 +439,13 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             }
             if (syncPending.fix_db_tables) _fix_db_tables();
             if (syncPending.bookmarks_to_write) _write_bookmarks_to_db(ct_tree_store.bookmarks_get());
+            // the descendants of a protected root live in the blob, not in rows
+            const std::set<int64_t> protectedNodeIds = areas.node_ids_owned_by_areas();
             for (const auto& [tree_iter, node_state] : CtStorageControl::get_sorted_by_level_nodes_to_write(&ct_tree_store, syncPending.nodes_to_write_dict)) {
                 if (0u != protectedNodeIds.count(tree_iter.get_node_id())) continue;
                 const CtTreeIter parent_iter = tree_iter.parent();
-                _write_node_to_db(tree_iter, tree_iter.get_node_sequence(), parent_iter ? parent_iter.get_node_id() : 0, node_state, 0, -1);
+                _write_node_to_db(tree_iter, tree_iter.get_node_sequence(), parent_iter ? parent_iter.get_node_id() : 0, node_state, 0, -1,
+                                  areas.is_protected_root(tree_iter.get_node_id()));
             }
             for (const int64_t node_id : syncPending.nodes_to_rm_set) _remove_db_node_with_children(node_id);
             for (const int64_t removedNodeId : areas.area_ids_to_remove()) remove_protected_area(removedNodeId);
@@ -949,7 +954,8 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
                                         const int64_t node_father_id,
                                         CtStorageNodeState node_state,
                                         const int start_offset,
-                                        const int end_offset)
+                                        const int end_offset,
+                                        const bool isProtectedRoot)
 {
     const int64_t node_id = tree_iter.get_node_id();
 
@@ -986,11 +992,6 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
         is_richtxt |= 0x04;
         is_richtxt |= static_cast<int64_t>(CtRgbUtil::get_rgb24int_from_str_any(foreground.c_str() + 1)) << 3;
     }
-    // The content of a protected root lives in its encrypted blob, never in the
-    // node row. Its objects get no rows either, and any left from before it was
-    // protected are deleted below.
-    const bool isProtectedRoot = _pCtMainWin->get_protected_areas().is_protected_root(node_id);
-
     /* level is bitfield [ ... | hide_child_from_agent | hide_me_from_agent | is_protected_root | line_wrap | exclude_child_from_search | exclude_me_from_search ] */
     int64_t level{0};
     if (tree_iter.get_node_is_excluded_from_search()) level |= 0x01;
@@ -1015,7 +1016,10 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
         return;
     }
 
-    CtNodeContent content; // stays empty for a protected root
+    // The content of a protected root lives in its encrypted blob, never in the
+    // node row. Its objects get no rows either, and any left from before it was
+    // protected are deleted below.
+    CtNodeContent content;
     if (not isProtectedRoot) {
         const CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
         if (not pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name()));

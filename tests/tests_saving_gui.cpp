@@ -395,7 +395,7 @@ TEST_P(DamagedDocumentNamesTest, DamagedFileIsKept)
     ASSERT_EQ(1u, damaged.size()) << "the damaged file is lost";
     EXPECT_TRUE(fs::is_regular_file(document));
     // beside the document that came from the backup, or back in its place
-    EXPECT_EQ(isBackupGood, document.string() != damaged.at(0));
+    EXPECT_EQ(isBackupGood, "damaged document" != fs::file_get_contents(document.string()));
     if (isBackupGood) { EXPECT_NE(std::string::npos, query(document, ALL_ROWS).find("first ")); }
 }
 

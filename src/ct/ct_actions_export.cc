@@ -72,12 +72,12 @@ bool CtActions::export_to_txt_auto(const std::string& dir, const bool overwrite,
     return _export_to_txt(dir, overwrite);
 }
 
-bool CtActions::_protected_areas_warn_before_export()
+bool CtActions::_protected_areas_warn_before_export(const std::optional<int64_t> onlyNodeId/*= std::nullopt*/)
 {
     const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
     QStringList lockedNames;
     for (const int64_t nodeId : areas.area_ids()) {
-        if (areas.is_unlocked(nodeId)) continue;
+        if (areas.is_unlocked(nodeId) or (onlyNodeId and *onlyNodeId != nodeId)) continue;
         const CtTreeIter iter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
         lockedNames << QString{"\t• "} + QString{iter ? iter.get_node_name() : CtString{std::to_string(nodeId)}};
     }
@@ -127,7 +127,10 @@ void CtActions::export_to_ct()
 {
     int start{0}, end{-1};
     const CtExporting export_type = _ask_what_to_export(start, end, nullptr, nullptr, nullptr);
-    if (CtExporting::NONESAVE == export_type or not _protected_areas_warn_before_export()) return;
+    if (CtExporting::NONESAVE == export_type) return;
+    // An area is exported with its encryption, also when it is locked, but not the page of its root alone
+    const bool one_node = CtExporting::CURRENT_NODE == export_type or CtExporting::SELECTED_TEXT == export_type;
+    if (one_node and not _protected_areas_warn_before_export(_pCtMainWin->curr_tree_iter().get_node_id())) return;
     const fs::path currDocFilepath = _pCtMainWin->get_ct_storage()->get_file_path();
     const std::string name = CtExporting::ALL_TREE == export_type ? currDocFilepath.filename().stem() :
         CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter());

@@ -39,6 +39,8 @@ You can also export to plain text, or to another Morello document.
 {: .note }
 The content of locked [password-protected areas](password-protection.md) is left out. Unlock them first if you need it.
 
+An export to a Morello document is different. An area that you export with its subnodes stays protected with the same password, also when it is locked. The page of an unlocked area on its own, or a node from inside the area, is exported **without encryption**.
+
 ## Print
 
 **File > Print** (`Ctrl+P`) prints the same pages as the PDF export. Choose the paper and the margins in **File > Page Setup**.
