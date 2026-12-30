@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Morello"
-#define MyAppPublisher "martinakos"
+#define MyAppPublisher "Martin Tosas"
 #define MyAppURL "https://github.com/martinakos/morello"
 #define MyAppExeName "morello.exe"
 #define MyAppVersion GetVersionNumbersString('..\build\morello.exe')

@@ -19,7 +19,7 @@ The morello is a dark, sour cherry.
 
 CherryTree has been developed since 2009. It keeps notes in a tree, works on Linux, Windows and macOS, and is free software.
 
-[martinakos](https://github.com/martinakos), the author of DocModel and Morello, started to use CherryTree in 2018, after moving from Windows to Linux. What was missing was a way to organise charts and screenshots inside tables.
+Martin Tosas ([martinakos](https://github.com/martinakos)), the author of DocModel and Morello, started to use CherryTree in 2018, after moving from Windows to Linux. What was missing was a way to organise charts and screenshots inside tables.
 
 Formatted text and images inside table cells did not fit well with the way undo worked, which was to save a copy of the whole page for each step. So the inside of the program changed first:
 
