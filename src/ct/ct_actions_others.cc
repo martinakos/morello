@@ -137,10 +137,10 @@ void CtActions::_picture_save(const CtImage* pImage)
     args.curr_folder = _pCtConfig->pickDirImg;
     args.filter_name = _("PNG Image");
     args.filter_pattern = {"*.png"};
-    std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    args.extension = ".png";
+    const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
     _pCtConfig->pickDirImg = fs::path{filepath}.parent_path().string();
-    if (not str::endswith(filepath, ".png")) filepath += ".png";
     if (not pImage->save(filepath)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
 }
 

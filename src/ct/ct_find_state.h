@@ -45,5 +45,10 @@ struct CtFindState
     bool    skippedLocked{false};
     bool    skippedExcluded{false};
 
+    // A long search handles the events of the window, so the document may change or be closed meanwhile
+    bool    isRunning{false};
+    bool    isAbandoned{false};
+    int     busyAfter{400};              // milliseconds until the window shows how a search goes
+
     QPointer<QDialog> pDialog;           // once made it stays, and may be hidden
 };

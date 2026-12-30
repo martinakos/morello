@@ -3130,5 +3130,17 @@ msgstr "Infoga länk"
 msgid "Are you sure to Reset to Default?"
 msgstr "Vill du verkligen återställa till standardvärden?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Ett annat program har ändrat filen för det här dokumentet, och du har ändringar här som inte är sparade. Det ena av de två går förlorat."
+
+msgid "Save My Changes"
+msgstr "Spara mina ändringar"
+
+msgid "Load the File Again"
+msgstr "Läs in filen igen"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "”Alla ord” hittar hela rader, och de kan inte ersättas. Välj ”Något av orden” eller ”Exakt fras”."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Dela verktygsfält"

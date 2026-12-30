@@ -52,7 +52,9 @@ static std::optional<CtTreeIter> select_parent_dialog(CtMainWin* pCtMainWin)
     pLayout->addWidget(pRoot);
     pLayout->addWidget(pSelected);
     if (not CtDialogs::run_ok_cancel(dialog, pLayout)) return std::nullopt;
-    return pSelected->isChecked() ? current : CtTreeIter{};
+    if (not pSelected->isChecked()) return CtTreeIter{};
+    if (not pCtMainWin->unlock_for_action(current)) return std::nullopt;
+    return current;
 }
 
 void CtActions::import_nodes_from_ct_file()
@@ -151,6 +153,7 @@ void CtActions::_import_path(CtImporterInterface& importer, const fs::path& path
 
 void CtActions::import_nodes(CtImportedNode& imported, const CtTreeIter& parentIter)
 {
+    if (not _pCtMainWin->unlock_for_action(parentIter)) return;
     const auto f_for_each = [](CtImportedNode& node, const std::function<void(CtImportedNode&)>& f_apply) {
         std::function<void(CtImportedNode&)> f_node;
         f_node = [&](CtImportedNode& each) {

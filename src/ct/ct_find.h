@@ -27,6 +27,7 @@
 #include "ct_node_content.h"
 #include "ct_types.h"
 #include <QRegularExpression>
+#include <map>
 #include <vector>
 
 // One place where the searched text is
@@ -72,6 +73,8 @@ public:
     std::vector<CtFindMatch> in_content(const CtNodeContent& content, const Where& where) const;
     // Start and end of each match. An empty match, for example of "x*", does not count
     std::vector<std::pair<int, int>> in_text(const CtString& text) const;
+    // False when a match is a whole line that has all the words
+    bool can_replace() const { return not _findsLines; }
     bool is_in(const CtString& text) const { return not in_text(text).empty(); }
 
     // What goes in the place of a match. In a regular expression \1 is the first group, \0 is all the match,
@@ -91,11 +94,16 @@ private:
         int to_original(const int pos) const { return positions.empty() ? pos : positions[static_cast<size_t>(pos)]; }
     };
     Folded _fold(const QString& text) const;
+    // The matches of a regular expression, for their groups, by the place where they start
+    using RegExpMatches = std::map<int, QRegularExpressionMatch>;
+    RegExpMatches _reg_exp_matches(const Folded& folded) const;
+    CtString _replacement(const QString& text, const Folded& folded, const RegExpMatches& found, int start, int end, const CtString& with) const;
     void _in_container(const CtNodeContent& content, const Where& where, const CtFindMatch& base, std::vector<CtFindMatch>& matches) const;
     CtNodeContent _replace_in_container(const CtNodeContent& content, const std::vector<CtFindMatch*>& matches, const CtString& with) const;
 
     QRegularExpression _re;
     bool _isRegExp;
+    bool _findsLines{false};
     bool _accentInsensitive;
 };
 

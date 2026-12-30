@@ -136,7 +136,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     file_autosave_restart();
     if (not _no_gui) {
         _timerModTime.setInterval(5 * 1000);
-        connect(&_timerModTime, &QTimer::timeout, this, [this]() { _mod_time_check(); });
+        connect(&_timerModTime, &QTimer::timeout, this, [this]() { mod_time_check(); });
         _timerModTime.start();
     }
 

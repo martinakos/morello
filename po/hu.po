@@ -3134,5 +3134,17 @@ msgstr "Hivatkozás beszúrása"
 msgid "Are you sure to Reset to Default?"
 msgstr "Biztosan visszaállítod az alapértelmezett beállításokat?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Egy másik program módosította a dokumentum fájlját, és itt nem mentett változtatásai vannak. A kettő közül az egyik elvész."
+
+msgid "Save My Changes"
+msgstr "Saját változtatások mentése"
+
+msgid "Load the File Again"
+msgstr "A fájl újratöltése"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "A „Minden szó” egész sorokat talál, és ezeket nem lehet cserélni. Válassza a „Bármelyik szó” vagy a „Pontos kifejezés” lehetőséget."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Eszköztársáv-elválasztó"

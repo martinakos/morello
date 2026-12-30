@@ -80,6 +80,7 @@ private:
     CtCliReply _cli_duplicate(const std::string& filepath, const int64_t sourceId, const CtString* pNewName);
     CtCliReply _cli_export(const std::vector<std::string>& filepaths, const QDir& folder, const QCommandLineParser& parser);
     void       _show_window(CtMainWin* pWin);
+    void       _remove_closed_window(CtMainWin* pWin);
     void       _write_config();
 
     CtConfig* const                _pCtConfig;

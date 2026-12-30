@@ -72,6 +72,8 @@ public:
         const int64_t nodeId = getNodeId();
         if (nodeId > 0) rNodeIds.insert(nodeId);
     }
+    // Also the parents and the subnodes: all the nodes without which it cannot be undone or redone
+    virtual void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const { collectNodeIds(rNodeIds); }
     // Timeline position accessors
     virtual std::string getActionType() const { return ""; }
     virtual int getRegionOffset() const { return -1; }
@@ -146,6 +148,7 @@ public:
     double getNewScrollPos() const override { return _newScrollPos; }
     int getDrawingCanvasIdx() const override { return _drawingCanvasIdx; }
     void collectNodeIds(std::set<int64_t>& rNodeIds) const override;
+    void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
 
     // Document model for notification suppression during delta replay
     void setDocumentModel(std::shared_ptr<CtDocumentModel> model) { _docModel = model; }
@@ -215,6 +218,9 @@ public:
     // resurrect the plaintext of nodes that are no longer in the tree.
     // Returns how many entries were dropped.
     size_t purgeCommandsForNodes(const std::set<int64_t>& nodeIds);
+
+    // The nodes of the commands that touch one of these nodes
+    std::set<int64_t> nodesInCommandsOf(const std::set<int64_t>& nodeIds) const;
 
 private:
     void trimUndoStack();

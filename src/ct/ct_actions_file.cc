@@ -137,8 +137,7 @@ std::string CtActions::_ask_new_document_path(const fs::path& proposed_name)
             continue;
         }
         if (not fs::exists(filepath) or
-            CtDialogs::question_dialog(str::no_markup(str::format(_("A file '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
-                fs::path_get_basename(filepath), fs::path_get_dirname(filepath))), *_pCtMainWin))
+            CtDialogs::replace_file_dialog(filepath, *_pCtMainWin))
         {
             return filepath;
         }

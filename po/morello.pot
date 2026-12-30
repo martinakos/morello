@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:13+0100\n"
+"POT-Creation-Date: 2026-12-30 19:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -108,12 +108,6 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is a Folder"
-msgstr ""
-
-#, c-format
-msgid ""
-"A file '%s' already exists in '%s'.\n"
-"<b>Do you want to replace it?</b>"
 msgstr ""
 
 msgid "AI Agent Access Denied"
@@ -645,6 +639,11 @@ msgstr ""
 msgid "The pattern '%s' was not found"
 msgstr ""
 
+msgid ""
+"All Words finds whole lines, and they cannot be replaced. Choose Any Word or "
+"Exact Phrase."
+msgstr ""
+
 #, c-format
 msgid "Ticked: %s of %s"
 msgstr ""
@@ -681,6 +680,23 @@ msgid "Do you want to Save the Changes?"
 msgstr ""
 
 msgid "Discard"
+msgstr ""
+
+msgid ""
+"Another program has changed the file of this document, and you have changes "
+"here that are not saved. One of the two will be lost."
+msgstr ""
+
+msgid "Save My Changes"
+msgstr ""
+
+msgid "Load the File Again"
+msgstr ""
+
+#, c-format
+msgid ""
+"A file '%s' already exists in '%s'.\n"
+"<b>Do you want to replace it?</b>"
 msgstr ""
 
 msgid "Show Password"

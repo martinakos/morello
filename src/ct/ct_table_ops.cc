@@ -487,7 +487,8 @@ std::vector<std::vector<CtCellContent>> cells_from_csv(const std::string& filepa
     std::vector<std::vector<CtCellContent>> cells;
     const CtCSV::CtStringTable texts = CtCSV::table_from_csv(filepath);
     if (texts.empty()) return cells;
-    const size_t cols = texts.front().size();
+    size_t cols{0u};
+    for (const auto& textRow : texts) cols = std::max(cols, textRow.size());
     for (const auto& textRow : texts) {
         std::vector<CtCellContent> row(cols);
         for (size_t c = 0; c < std::min(cols, textRow.size()); ++c) {

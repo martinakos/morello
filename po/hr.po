@@ -3135,5 +3135,17 @@ msgstr "Umetni poveznicu"
 msgid "Are you sure to Reset to Default?"
 msgstr "Jeste li sigurni da želite resetirati na defaultne vrijednosti?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Drugi program promijenio je datoteku ovog dokumenta, a ovdje imate nespremljene promjene. Jedno od toga bit će izgubljeno."
+
+msgid "Save My Changes"
+msgstr "Spremi moje promjene"
+
+msgid "Load the File Again"
+msgstr "Ponovno učitaj datoteku"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "„Sve riječi“ pronalazi cijele retke i oni se ne mogu zamijeniti. Odaberite „Bilo koja riječ“ ili „Točan izraz“."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Podjeli alatnu traku"

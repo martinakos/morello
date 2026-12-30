@@ -53,6 +53,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTranslator>
+#include <QKeySequenceEdit>
 
 // The commands of the text recognition are not in the programs built without it
 static bool is_left_out(CtMenu& ctMenu, const std::string& id)
@@ -876,4 +877,55 @@ TEST_F(PreferencesGuiTest, EveryShortcutReachesItsCommand)
         EXPECT_EQ(before, _pWin->curr_buffer()->get_text());
     }
     for (const auto& [id, command] : commands) menu.find_action(id)->run_action = command;
+}
+
+TEST_F(PreferencesGuiTest, KeyboardShortcutChanged)
+{
+    CtPrefDlg dialog{_pWin};
+    auto pTree = find<QTreeWidget>(dialog, "shortcuts");
+    const auto f_shortcut = [this](const char* id) { return _pWin->get_ct_menu().find_action(id)->pAction->shortcut().toString().toStdString(); };
+    // Double click, the keys, and the answer when another command has them
+    int numQuestions{0};
+    const auto f_change = [&](const char* id, const QKeySequence& keys, const QMessageBox::StandardButton answer = QMessageBox::No) {
+        for (QTreeWidgetItemIterator it{pTree}; *it; ++it) if ((*it)->data(0, Qt::UserRole).toString() == id) pTree->setCurrentItem(*it);
+        numQuestions = 0;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                ++numQuestions;
+                pBox->button(answer)->click();
+            }
+            else if (auto pEdit = qobject_cast<QDialog*>(pModal)) {
+                if (keys.isEmpty()) {
+                    for (QRadioButton* pButton : pEdit->findChildren<QRadioButton*>()) if ("No Keyboard Shortcut" == pButton->text()) QTest::mouseClick(pButton, Qt::LeftButton, {}, QPoint{10, pButton->height() / 2});
+                }
+                else pEdit->findChild<QKeySequenceEdit*>()->setKeySequence(keys);
+                pEdit->accept();
+            }
+        });
+        timer.start(20);
+        CtDialogs::set_no_gui(false);
+        Q_EMIT pTree->itemActivated(pTree->currentItem(), 0);
+        CtDialogs::set_no_gui(true);
+    };
+    const std::string save = f_shortcut("ct_save"), bold = f_shortcut("fmt_bold");
+    ASSERT_FALSE(save.empty() or bold.empty());
+    f_change("ct_save", QKeySequence{"Ctrl+Alt+J"});
+    EXPECT_EQ("Ctrl+Alt+J", f_shortcut("ct_save"));
+    EXPECT_EQ(1u, _pConfig->customKbShortcuts.count("ct_save"));
+    EXPECT_EQ(0, numQuestions);
+    f_change("ct_save", QKeySequence::fromString(QString::fromStdString(bold)), QMessageBox::No);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ("Ctrl+Alt+J", f_shortcut("ct_save"));
+    EXPECT_EQ(bold, f_shortcut("fmt_bold"));
+    f_change("ct_save", QKeySequence::fromString(QString::fromStdString(bold)), QMessageBox::Yes);
+    EXPECT_EQ(bold, f_shortcut("ct_save"));
+    EXPECT_EQ("", f_shortcut("fmt_bold"));
+    f_change("ct_save", QKeySequence{});
+    EXPECT_EQ("", f_shortcut("ct_save"));
+    // the one of the program again
+    f_change("ct_save", QKeySequence::fromString(QString::fromStdString(save)));
+    EXPECT_EQ(save, f_shortcut("ct_save"));
+    EXPECT_EQ(0u, _pConfig->customKbShortcuts.count("ct_save"));
 }

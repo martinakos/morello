@@ -62,6 +62,10 @@ void warning_dialog(const CtString& message, QWidget& parent);
 void error_dialog(const CtString& message, QWidget& parent);
 
 CtYesNoCancel exit_save_dialog(QWidget& parent);
+// The file and the open document have changed. Yes saves the document, No opens the file again
+CtYesNoCancel changed_outside_dialog(QWidget& parent);
+// Whether to write over a file that is there
+bool replace_file_dialog(const fs::path& filepath, QWidget& parent);
 
 // Ask for the password of an existing protected area. Empty means cancelled.
 CtString ask_area_password_dialog(const CtString& nodeName, QWidget& parent);
@@ -128,6 +132,7 @@ struct CtFileSelectArgs
     CtString              filter_name;
     std::vector<CtString> filter_pattern;
     bool                  overwrite_confirmation{true};
+    std::string           extension; // for a file to save: it is added when the name has none, with its dot
 };
 // An empty path means cancelled
 std::string file_select_dialog(QWidget* pParentWin, const CtFileSelectArgs& args);
@@ -189,6 +194,7 @@ CtAgentConfirm agent_confirm_dialog(QWidget& parent,
 void search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool replace);
 // The same window with the matches of the last search
 void search_dialog_matches(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state);
+void search_dialog_forget(CtFindState& state);
 
 // ---- ct_dialogs_anch_widg.cc
 

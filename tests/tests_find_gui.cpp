@@ -34,6 +34,8 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QTreeView>
+#include <QPointer>
+#include <utility>
 
 // Four nodes: "one", with "two" and "three" below it, and "four"
 class FindGuiTest : public GuiTest
@@ -517,4 +519,119 @@ TEST_F(FindGuiTest, KeysInTheWindow)
     EXPECT_EQ(2, part<CtChoiceBar>("scope")->get_chosen());
     QTest::keyClick(pField, Qt::Key_Escape);
     EXPECT_FALSE(pDialog->isVisible());
+}
+
+// ---- A long search handles the events of the window. Here all of them do, without waiting
+
+// The list shows the matches of before until the new ones are there
+TEST_F(FindGuiTest, ListDuringALongSearch)
+{
+    options().str_find = "cat";
+    pActions->find_start();
+    const size_t before = num_matches();
+    ASSERT_EQ(5u, before);
+    list()->expandAll();
+    pActions->find_state().busyAfter = 0;
+    int numSeen{0};
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        ++numSeen;
+        EXPECT_EQ(before, num_matches());
+        EXPECT_EQ(3, list()->model()->rowCount());
+        EXPECT_FALSE(row(2, 0).data().toString().isEmpty());
+        EXPECT_FALSE(list()->grab().isNull());
+    });
+    timer.start(0);
+    options().str_find = "last";
+    pActions->find_start();
+    timer.stop();
+    EXPECT_GT(numSeen, 0);
+    EXPECT_EQ(1u, num_matches());
+    EXPECT_EQ(1, list()->model()->rowCount());
+    EXPECT_FALSE(pActions->find_state().isRunning);
+}
+
+TEST_F(FindGuiTest, NodeDeletedDuringASearch)
+{
+    pActions->find_state().busyAfter = 0;
+    options().str_find = "cat";
+    QTimer::singleShot(0, pWin, [this]() { pWin->get_command_bridge()->pushNodeCommand(pActions->node_delete_build_command(node(ids[3]))); });
+    pActions->find_start();
+    EXPECT_EQ(3u, num_matches());
+}
+
+TEST_F(FindGuiTest, WindowClosedDuringASearch)
+{
+    QPointer<CtMainWin> pOther = open_shown(UT::testCtbDocPath);
+    CtActions* const pOtherActions = pOther->get_ct_actions();
+    CtFindState& state = pOtherActions->find_state();
+    pOtherActions->find_options() = {};
+    pOtherActions->find_options().str_find = "a";
+    state.type = CtFindState::Type::MultipleNodes;
+    state.busyAfter = 0;
+    pOtherActions->find_start();
+    const QPointer<QDialog> pDialog = state.pDialog;
+    ASSERT_TRUE(pDialog);
+    ASSERT_GT(state.matches.size(), 0u);
+    pDialog->close();
+    pOther->update_window_save_not_needed();
+    bool wasClosed{false};
+    QTimer::singleShot(0, pOther, [&]() { wasClosed = pOther->close(); });
+    pOtherActions->find_start();
+    EXPECT_TRUE(wasClosed);
+    ASSERT_TRUE(pOther) << "deleted under its search";
+    EXPECT_FALSE(pDialog->isVisible());
+    EXPECT_EQ(0u, state.matches.size());
+    EXPECT_TRUE(QTest::qWaitFor([&pOther]() { return not pOther; }, 2000)) << "it stays in memory";
+}
+
+TEST_F(FindGuiTest, AnotherDocument)
+{
+    options().str_find = "cat";
+    pActions->find_start();
+    ASSERT_EQ(5u, num_matches());
+    pWin->update_window_save_not_needed();
+    ASSERT_TRUE(pWin->file_open(UT::testCtbDocPath, "b", ""));
+    EXPECT_EQ(0u, num_matches());
+    EXPECT_EQ(0, list()->model()->rowCount());
+    EXPECT_EQ("", count());
+    pActions->find_allmatchesdialog_restore(); // there is none
+    EXPECT_EQ(0, list()->model()->rowCount());
+    // and in the middle of a search
+    options().str_find = "a";
+    pActions->find_start();
+    ASSERT_GT(num_matches(), 0u);
+    pActions->find_state().busyAfter = 0;
+    bool wasOpened{false};
+    pWin->update_window_save_not_needed();
+    QTimer::singleShot(0, pWin, [&]() { wasOpened = pWin->file_open(UT::testCtbDocPath, "b", ""); });
+    pActions->find_start();
+    EXPECT_TRUE(wasOpened);
+    EXPECT_EQ(0u, num_matches());
+    EXPECT_EQ(0, list()->model()->rowCount());
+    EXPECT_TRUE(part<QComboBox>("search_for")->isEnabled());
+    pActions->find_start();
+    EXPECT_GT(num_matches(), 0u);
+}
+
+TEST_F(FindGuiTest, ReplaceSeveralWords)
+{
+    int& words = pWin->get_ct_config()->multipleWordsSearchType;
+    const int before = std::exchange(words, 1/*all of them*/);
+    search_and_replace("dog cat", "X");
+    EXPECT_EQ(1u, num_matches());
+    EXPECT_EQ("a cat and a dog", text(ids[2]));
+    EXPECT_FALSE(part<QPushButton>("replace_button")->isEnabled());
+    EXPECT_FALSE(row(0, 0).data(Qt::CheckStateRole).isValid());
+    EXPECT_NE(std::string::npos, count().find("All Words")) << count();
+    EXPECT_EQ(0u, pActions->find_replace({0u}, "X"));
+    EXPECT_EQ("a cat and a dog", text(ids[2]));
+
+    part<CtChoiceBar>("words")->get_button(2/*any of them*/)->click();
+    EXPECT_TRUE(QTest::qWaitFor([this]() { return 6u == num_matches(); }, 2000)) << num_matches();
+    EXPECT_TRUE(part<QPushButton>("replace_button")->isEnabled());
+    part<QPushButton>("replace_button")->click();
+    EXPECT_EQ("a X and a X", text(ids[2]));
+    EXPECT_EQ("X in one, X again", text(ids[0]));
+    words = before;
 }

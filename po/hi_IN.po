@@ -3121,5 +3121,17 @@ msgstr "लिंक डालें"
 msgid "Are you sure to Reset to Default?"
 msgstr "क्या आप निश्चित रूप से डिफ़ॉल्ट पर रीसेट करना चाहते हैं?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "किसी दूसरे प्रोग्राम ने इस दस्तावेज़ की फ़ाइल बदल दी है, और यहाँ आपके कुछ बदलाव सहेजे नहीं गए हैं। दोनों में से एक खो जाएगा।"
+
+msgid "Save My Changes"
+msgstr "मेरे बदलाव सहेजें"
+
+msgid "Load the File Again"
+msgstr "फ़ाइल फिर से लोड करें"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "“सभी शब्द” पूरी पंक्तियाँ खोजता है, और उन्हें बदला नहीं जा सकता। “कोई भी शब्द” या “सटीक वाक्यांश” चुनें।"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "स्प्लिट टूलबार"

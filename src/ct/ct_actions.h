@@ -299,6 +299,8 @@ public:
     void find_allmatchesdialog_restore();
     // What the search dialog starts, with the options and the state below
     void find_start();
+    // The document is closed: its matches go away, and a search that is going on stops
+    void find_forget();
     // As the search in several nodes with the options of the last one, for the field of the tool strip
     void find_text_in_all_nodes(const CtString& text); // without the limits of the last search
     // Changes these matches of the last search in one step, that one undo takes back. Returns how many have changed.
@@ -415,7 +417,7 @@ private:
     void _save_tags_as_latest(const CtTextBufferPtr& pTextBuffer, const int offset);
 
     void _find_dialog(CtFindState::Type type, bool replace, const CtString& text = {});
-    std::vector<CtTreeIter> _find_nodes();
+    std::vector<int64_t> _find_nodes();
     std::vector<CtFindMatch> _find_in_node(const CtTreeIter& treeIter, const CtFinder& finder);
     // Nothing when the regular expression is not valid: the user has been told
     std::optional<CtFinder> _find_make_finder(const CtSearchOptions& options);

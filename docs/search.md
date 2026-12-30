@@ -53,6 +53,8 @@ The number beside **Filters** is how many are in use.
 
 One undo (`Ctrl+Z`) takes back the whole replacement. Nodes that are read only do not change.
 
+With **All Words** the search finds whole lines, which cannot be replaced. To replace several words at once, choose **Any Word**.
+
 ## Find a node or a command
 
 - To go to a node by its name, use the [**Find a node**](nodes.md#find-a-node-by-its-name) field above the tree.

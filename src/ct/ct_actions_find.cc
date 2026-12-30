@@ -51,7 +51,7 @@ namespace {
 class BusyWindow
 {
 public:
-    explicit BusyWindow(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} { _timer.start(); }
+    BusyWindow(CtMainWin* pCtMainWin, const int after) : _pCtMainWin{pCtMainWin}, _after{after} { _timer.start(); }
     ~BusyWindow() {
         if (_shown) {
             _set_enabled(true);
@@ -60,7 +60,7 @@ public:
     }
     // False when the user wants to stop
     bool step(const size_t done, const size_t total, const size_t found) {
-        if (_timer.elapsed() < (_shown ? 100 : 400)) return true;
+        if (_timer.elapsed() < (_shown ? std::min(100, _after) : _after)) return true;
         CtStatusBar& statusBar = _pCtMainWin->get_status_bar();
         if (not _shown) {
             _shown = true;
@@ -83,6 +83,7 @@ private:
         if (enabled and _pFocus) _pFocus->setFocus();
     }
     CtMainWin* const  _pCtMainWin;
+    const int         _after;
     QElapsedTimer     _timer;
     QPointer<QWidget> _pFocus;
     bool              _shown{false};
@@ -178,39 +179,55 @@ std::optional<CtFinder> CtActions::_find_make_finder(const CtSearchOptions& opti
 
 void CtActions::find_start()
 {
-    if (not _is_there_selected_node_or_error()) return;
+    if (_findState.isRunning or not _is_there_selected_node_or_error()) return;
     const std::optional<CtFinder> finder = _find_make_finder(_findOptions);
     if (not finder) return;
-    _findState.matches.clear();
+    _findState.isRunning = true;
+    _findState.isAbandoned = false;
+    const auto on_scope_exit = scope_guard([this](void*) { _findState.isRunning = false; });
     _findState.lastOptions = _findOptions;
     _findState.lastType = _findState.type;
-    const std::vector<CtTreeIter> nodes = _find_nodes();
+    const std::vector<int64_t> nodes = _find_nodes();
+    std::vector<CtFindMatch> found; // the list shows the ones of before until the end
     CtString error;
     {
-        BusyWindow busy{_pCtMainWin};
-        for (size_t i = 0u; i < nodes.size() and busy.step(i, nodes.size(), _findState.matches.size()); ++i) {
+        BusyWindow busy{_pCtMainWin, _findState.busyAfter};
+        for (size_t i = 0u; i < nodes.size() and busy.step(i, nodes.size(), found.size()) and not _findState.isAbandoned; ++i) {
+            const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodes[i]);
+            if (not treeIter) continue; // deleted meanwhile
             try {
-                const std::vector<CtFindMatch> matches = _find_in_node(nodes[i], *finder);
-                _findState.matches.insert(_findState.matches.end(), matches.begin(), matches.end());
+                const std::vector<CtFindMatch> matches = _find_in_node(treeIter, *finder);
+                found.insert(found.end(), matches.begin(), matches.end());
             }
             catch (const std::exception& e) {
                 if (error.empty()) error = e.what();
             }
         }
     }
+    if (_findState.isAbandoned) return;
+    _findState.matches = std::move(found);
     CtDialogs::search_dialog_matches(_pCtMainWin, _findOptions, _findState);
     if (not error.empty()) CtDialogs::error_dialog(error, *_pCtMainWin);
 }
 
+void CtActions::find_forget()
+{
+    _findState.isAbandoned = true;
+    if (_findState.pDialog) CtDialogs::search_dialog_forget(_findState);
+    _findState.matches.clear();
+    _findState.lastType = CtFindState::Type::None;
+    _findState.shownText.clear();
+}
+
 // The nodes to search, in the order of the tree
-std::vector<CtTreeIter> CtActions::_find_nodes()
+std::vector<int64_t> CtActions::_find_nodes()
 {
     _findState.skippedLocked = false;
     _findState.skippedExcluded = false;
-    std::vector<CtTreeIter> nodes;
+    std::vector<int64_t> nodes;
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     if (CtFindState::Type::SingleNode == _findState.type) {
-        if (not _pCtMainWin->get_protected_areas().is_locked(currIter.get_node_id())) nodes.push_back(currIter);
+        if (not _pCtMainWin->get_protected_areas().is_locked(currIter.get_node_id())) nodes.push_back(currIter.get_node_id());
         else _findState.skippedLocked = true;
         return nodes;
     }
@@ -229,7 +246,7 @@ std::vector<CtTreeIter> CtActions::_find_nodes()
             return;
         }
         if (iter.get_node_is_excluded_from_search() and not _findOptions.override_exclusions) _findState.skippedExcluded = true;
-        else if (f_in_time(iter)) nodes.push_back(iter);
+        else if (f_in_time(iter)) nodes.push_back(iter.get_node_id());
         if (iter.get_node_children_are_excluded_from_search() and not _findOptions.override_exclusions) {
             if (iter.first_child()) _findState.skippedExcluded = true;
             return;
@@ -292,6 +309,7 @@ std::optional<size_t> CtActions::find_replace(const std::vector<size_t>& chosen,
     if (chosen.empty()) return 0u;
     const std::optional<CtFinder> finder = _find_make_finder(_findState.lastOptions);
     if (not finder) return std::nullopt;
+    if (not finder->can_replace()) return 0u;
     const std::vector<CtFindMatch>& all = _findState.matches;
     const std::set<size_t> wanted{chosen.begin(), chosen.end()};
     CtTreeStore& treeStore = _pCtMainWin->get_tree_store();

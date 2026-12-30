@@ -79,6 +79,7 @@ int64_t CtActions::node_duplicate_cli(const int64_t source_node_id, const CtStri
 
 CtTreeIter CtActions::_node_duplicate(const CtTreeIter& sourceIter, const CtString* pNewName, const bool select_new)
 {
+    if (not _pCtMainWin->unlock_for_action(sourceIter)) return {}; // the copy would be empty
     CtNodeData nodeData = _pCtMainWin->get_tree_store().get_node_data(sourceIter, true/*loadTextBuffer*/);
     if (pNewName) nodeData.name = *pNewName;
     return _node_add_with_data(sourceIter, nodeData, false/*add_as_child*/, select_new);
@@ -89,9 +90,10 @@ CtTreeIter CtActions::_node_add(const bool add_as_child)
     if (_in_action) return {};
     _in_action = true;
     const auto on_scope_exit = scope_guard([this](void*) { _in_action = false; });
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    if (add_as_child and not _pCtMainWin->unlock_for_action(currIter)) return {};
     CtNodeData nodeData{};
     nodeData.lineWrap = _pCtConfig->newNodeLineWrap;
-    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     const int depth = currIter ? currIter.get_depth() + (add_as_child ? 1 : 0) : 0;
     if (not CtDialogs::node_prop_dialog(add_as_child ? _("New Child Node Properties") : _("New Node Properties"), add_as_child ? _("Add Subnode") : _("Add Node"),
                                         _pCtMainWin, nodeData, depth, _pCtMainWin->get_tree_store().get_used_tags()))
@@ -103,6 +105,7 @@ CtTreeIter CtActions::_node_add(const bool add_as_child)
 
 CtTreeIter CtActions::_node_add_with_data(const CtTreeIter& curr_iter, CtNodeData& nodeData, const bool add_as_child, const bool select_new)
 {
+    if (add_as_child and not _pCtMainWin->unlock_for_action(curr_iter)) return {};
     CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
     CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
     CtDocumentModel* pModel = bridge.getDocumentModel().get();
@@ -171,6 +174,14 @@ void CtActions::node_subnodes_duplicate()
 
 void CtActions::node_subnodes_paste2(const CtTreeIter& other_ct_tree_iter, CtMainWin* pWinToCopyFrom)
 {
+    // What is in a locked area would be missing in the copy
+    std::vector<int64_t> lockedIds;
+    for_each_in_subtree(other_ct_tree_iter, [&](const CtTreeIter& treeIter, int) {
+        if (pWinToCopyFrom->get_protected_areas().is_locked(treeIter.get_node_id())) lockedIds.push_back(treeIter.get_node_id());
+    });
+    for (const int64_t nodeId : lockedIds) {
+        if (not pWinToCopyFrom->unlock_for_action(pWinToCopyFrom->get_tree_store().get_node_from_node_id(nodeId))) return;
+    }
     CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
     CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
     CtDocumentModel* pModel = bridge.getDocumentModel().get();
@@ -345,7 +356,7 @@ bool CtActions::_node_move_protected_check(const CtTreeIter& iter_to_move, const
             CtDialogs::error_dialog(_("A password protected area cannot contain another one."), *_pCtMainWin);
             return false;
         }
-        return true;
+        return _pCtMainWin->unlock_for_action(_pCtMainWin->get_tree_store().get_node_from_node_id(targetAreaId));
     }
     // The root of an area takes it along
     if (areas.is_protected_root(iter_to_move.get_node_id())) return true;

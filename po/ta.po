@@ -3129,5 +3129,17 @@ msgstr "இணைப்பைச் செருகு"
 msgid "Are you sure to Reset to Default?"
 msgstr "இயல்புநிலைக்கு மீட்டமைக்க உறுதியாக உள்ளீர்களா?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "வேறொரு நிரல் இந்த ஆவணத்தின் கோப்பை மாற்றியுள்ளது, மேலும் இங்கே சேமிக்கப்படாத உங்கள் மாற்றங்கள் உள்ளன. இரண்டில் ஒன்று இழக்கப்படும்."
+
+msgid "Save My Changes"
+msgstr "எனது மாற்றங்களைச் சேமி"
+
+msgid "Load the File Again"
+msgstr "கோப்பை மீண்டும் ஏற்று"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "“அனைத்து சொற்கள்” முழு வரிகளைக் கண்டறிகிறது, அவற்றை மாற்ற முடியாது. “ஏதேனும் ஒரு சொல்” அல்லது “சரியான சொற்றொடர்” என்பதைத் தேர்ந்தெடுக்கவும்."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "கருவிப்பட்டையைப் பிரி"

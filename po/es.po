@@ -3143,5 +3143,17 @@ msgstr "Insertar enlace"
 msgid "Are you sure to Reset to Default?"
 msgstr "¿Seguro que quieres restaurar los valores predeterminados?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Otro programa ha cambiado el archivo de este documento, y aquí tienes cambios sin guardar. Una de las dos cosas se perderá."
+
+msgid "Save My Changes"
+msgstr "Guardar mis cambios"
+
+msgid "Load the File Again"
+msgstr "Cargar el archivo de nuevo"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "«Todas las palabras» encuentra líneas enteras, y no se pueden reemplazar. Elige «Cualquier palabra» o «Frase exacta»."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Dividir Barra de herramientas"

@@ -409,6 +409,30 @@ void CompoundCommand::collectNodeIds(std::set<int64_t>& rNodeIds) const
     }
 }
 
+void CompoundCommand::collectNeededNodeIds(std::set<int64_t>& rNodeIds) const
+{
+    const int64_t nodeId = getNodeId();
+    if (nodeId > 0) rNodeIds.insert(nodeId);
+    for (const auto& pCommand : _commands) {
+        if (pCommand) pCommand->collectNeededNodeIds(rNodeIds);
+    }
+}
+
+std::set<int64_t> CtCommandManager::nodesInCommandsOf(const std::set<int64_t>& nodeIds) const
+{
+    std::set<int64_t> ret;
+    for (const std::deque<std::unique_ptr<CtCommand>>* pStack : {&_undoStack, &_redoStack}) {
+        for (const std::unique_ptr<CtCommand>& pCommand : *pStack) {
+            std::set<int64_t> ofCommand;
+            if (pCommand) pCommand->collectNeededNodeIds(ofCommand);
+            if (std::any_of(ofCommand.begin(), ofCommand.end(), [&nodeIds](const int64_t nodeId) { return 0u != nodeIds.count(nodeId); })) {
+                ret.insert(ofCommand.begin(), ofCommand.end());
+            }
+        }
+    }
+    return ret;
+}
+
 size_t CtCommandManager::purgeCommandsForNodes(const std::set<int64_t>& nodeIds)
 {
     if (nodeIds.empty()) return 0u;
@@ -416,7 +440,7 @@ size_t CtCommandManager::purgeCommandsForNodes(const std::set<int64_t>& nodeIds)
     auto f_touchesAny = [&nodeIds](const std::unique_ptr<CtCommand>& pCommand)->bool{
         if (not pCommand) return false;
         std::set<int64_t> commandNodeIds;
-        pCommand->collectNodeIds(commandNodeIds);
+        pCommand->collectNeededNodeIds(commandNodeIds);
         for (const int64_t nodeId : commandNodeIds) {
             if (0u != nodeIds.count(nodeId)) return true;
         }

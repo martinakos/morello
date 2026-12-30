@@ -130,6 +130,30 @@ CtYesNoCancel CtDialogs::exit_save_dialog(QWidget& parent)
     }
 }
 
+CtYesNoCancel CtDialogs::changed_outside_dialog(QWidget& parent)
+{
+    if (noGuiFlag) return CtYesNoCancel::Cancel;
+    QMessageBox box{QMessageBox::NoIcon, _("Warning"), _("Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."),
+                    QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, &parent};
+    box.setTextFormat(Qt::PlainText);
+    box.setIconPixmap(CtIcons::pixmap("ct_warning", 48, parent.devicePixelRatioF()));
+    box.button(QMessageBox::Save)->setText(_("Save My Changes"));
+    box.button(QMessageBox::Discard)->setText(_("Load the File Again"));
+    box.setDefaultButton(QMessageBox::Cancel);
+    give_space(box);
+    switch (box.exec()) {
+        case QMessageBox::Save:    return CtYesNoCancel::Yes;
+        case QMessageBox::Discard: return CtYesNoCancel::No;
+        default:                   return CtYesNoCancel::Cancel;
+    }
+}
+
+bool CtDialogs::replace_file_dialog(const fs::path& filepath, QWidget& parent)
+{
+    return question_dialog(str::no_markup(str::format(_("A file '%s' already exists in '%s'.\n<b>Do you want to replace it?</b>"),
+                                                      fs::path_get_basename(filepath.string()), fs::path_get_dirname(filepath.string()))), parent);
+}
+
 // An eye at its end shows what is typed, in this field and in the other one
 static QLineEdit* password_field(QVBoxLayout* pLayout, const CtString& name, QLineEdit* pOther = nullptr)
 {
@@ -617,6 +641,14 @@ std::string CtDialogs::file_save_as_dialog(QWidget* pParentWin, const CtFileSele
     if (noGuiFlag) return {};
     QString proposed = existing_folder(args.curr_folder);
     if (not args.curr_file_name.empty()) proposed += "/" + QString::fromStdString(args.curr_file_name.string());
-    return QFileDialog::getSaveFileName(pParentWin, _("Save File as"), proposed, name_filter(args), nullptr,
-                                        args.overwrite_confirmation ? QFileDialog::Options{} : QFileDialog::DontConfirmOverwrite).toStdString();
+    // With an extension to add, the question comes here: the window of the system does not know the whole name
+    const bool confirmsHere = not args.extension.empty();
+    while (true) {
+        std::string filepath = QFileDialog::getSaveFileName(pParentWin, _("Save File as"), proposed, name_filter(args), nullptr,
+            args.overwrite_confirmation and not confirmsHere ? QFileDialog::Options{} : QFileDialog::DontConfirmOverwrite).toStdString();
+        if (filepath.empty() or not confirmsHere) return filepath;
+        if (not QString::fromStdString(filepath).endsWith(QString::fromStdString(args.extension), Qt::CaseInsensitive)) filepath += args.extension;
+        if (not fs::exists(filepath) or replace_file_dialog(filepath, *pParentWin)) return filepath;
+        proposed = QString::fromStdString(filepath);
+    }
 }

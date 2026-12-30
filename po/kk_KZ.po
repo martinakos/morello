@@ -3669,5 +3669,17 @@ msgstr "Сілтеме кірістіру"
 msgid "Are you sure to Reset to Default?"
 msgstr "Үндемеу бойыншаға мағына қалпына келедi ме?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Басқа бағдарлама осы құжаттың файлын өзгертті, ал мұнда сақталмаған өзгерістеріңіз бар. Екеуінің бірі жоғалады."
+
+msgid "Save My Changes"
+msgstr "Менің өзгерістерімді сақтау"
+
+msgid "Load the File Again"
+msgstr "Файлды қайта жүктеу"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "«Барлық сөздер» толық жолдарды табады, оларды алмастыруға болмайды. «Кез келген сөз» немесе «Дәл тіркес» таңдаңыз."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Бөлгiш"

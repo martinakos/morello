@@ -3134,5 +3134,17 @@ msgstr "Lisää linkki"
 msgid "Are you sure to Reset to Default?"
 msgstr "Haluatko varmasti palauttaa oletuksen?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Toinen ohjelma on muuttanut tämän asiakirjan tiedostoa, ja sinulla on täällä tallentamattomia muutoksia. Toinen näistä menetetään."
+
+msgid "Save My Changes"
+msgstr "Tallenna omat muutokseni"
+
+msgid "Load the File Again"
+msgstr "Lataa tiedosto uudelleen"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "”Kaikki sanat” löytää kokonaisia rivejä, eikä niitä voi korvata. Valitse ”Mikä tahansa sana” tai ”Täsmällinen ilmaus”."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Jaettu työkalupalkki"

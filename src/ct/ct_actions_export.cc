@@ -116,9 +116,9 @@ fs::path CtActions::_ask_export_filepath(const fs::path& proposed_name, const ch
     args.curr_file_name = proposed_name.string() + extension;
     args.filter_name = filter_name;
     args.filter_pattern = {CtString{"*"} + extension};
-    fs::path filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    args.extension = extension;
+    const fs::path filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return {};
-    if (filepath.extension() != extension) filepath += extension;
     _pCtConfig->pickDirExport = filepath.parent_path().string();
     return filepath;
 }

@@ -226,17 +226,19 @@ void CtMainWin::_show_document_warnings(const fs::path& filepath)
     }
 }
 
+bool CtMainWin::_ask_attached_files_closed()
+{
+    return not _uCtActions->get_were_embfiles_opened() or
+           CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
+                                      _("Quit the External Applications Before Quit Morello.") + "\n\n" +
+                                      _("Did you Quit the External Applications?"), *this);
+}
+
 bool CtMainWin::file_save_ask_user()
 {
     _pToolStrip->save_waiting_value();
     _pTimelinePanel->stop_replay();
-    if (_uCtActions->get_were_embfiles_opened()) {
-        if (not CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
-                                           _("Quit the External Applications Before Quit Morello.") + "\n\n" +
-                                           _("Did you Quit the External Applications?"), *this)) {
-            return false;
-        }
-    }
+    if (not _ask_attached_files_closed()) return false;
     if (not get_file_save_needed() or not _uCtStorage->has_real_changes()) {
         _save_background_changes();
         return true;
@@ -328,6 +330,8 @@ void CtMainWin::reset()
     user_active() = false;
 
     if (_uOcrScan) _uOcrScan->document_closed();
+    _uCtActions->find_forget();
+    _modTimeAsked = 0;
     CtTreeIter none;
     _uCtTreestore->text_view_apply_textbuffer(none, _pTextView);
     _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));
@@ -365,14 +369,27 @@ void CtMainWin::file_autosave_due()
     if (get_file_save_needed() and not _uCtStorage->get_file_path().empty()) (void)file_save(false/*need_vacuum*/);
 }
 
-void CtMainWin::_mod_time_check()
+void CtMainWin::mod_time_check()
 {
     if (not user_active() or _uCtStorage->get_mod_time() <= 0) return;
     const fs::path file_path = _uCtStorage->get_file_path();
     if (not fs::exists(file_path) or fs::getmtime(file_path) <= _uCtStorage->get_mod_time()) return;
-    // Another program has written the file. With changes here, the user decides
-    if (not file_save_ask_user()) return;
-    if (_uCtStorage->get_file_path() == file_path and fs::getmtime(file_path) <= _uCtStorage->get_mod_time()) return; // it was saved
+    // Another program has written the file. The question comes once for each time that it does, and with changes here the user decides
+    const time_t modTime = fs::getmtime(file_path);
+    if (modTime == _modTimeAsked) return;
+    _modTimeAsked = modTime;
+    _pToolStrip->save_waiting_value();
+    _pTimelinePanel->stop_replay();
+    const auto on_scope_exit = scope_guard([this](void*) { if (not _uCtStorage->is_changed_outside()) _modTimeAsked = 0; });
+    if (get_file_save_needed() and _uCtStorage->has_real_changes()) {
+        switch (CtDialogs::changed_outside_dialog(*this)) {
+            case CtYesNoCancel::Yes: _uCtActions->file_save(); return;
+            case CtYesNoCancel::No: break;
+            case CtYesNoCancel::Cancel: return;
+        }
+        if (not _ask_attached_files_closed()) return;
+    }
+    else if (not file_save_ask_user()) return;
     if (file_open(file_path, ""/*node*/, ""/*anchor*/, true/*is_reload*/)) {
         _pStatusBar->update_status(_("The Document was Reloaded After External Update to CT* File."));
     }

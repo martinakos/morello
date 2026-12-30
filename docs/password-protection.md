@@ -49,6 +49,7 @@ Use **Change Subtree Password** or **Remove Password Protection** in the same su
 - **Search** skips it, and the results tell you so.
 - **Export** leaves its content out. You are warned first and can cancel.
 - **Delete** is refused until you unlock it.
+- **Adding, moving or importing** nodes into it, or duplicating it, asks for the password first.
 - **AI agents** cannot read or change it.
 
 An area cannot contain another protected area. If you move a node out of an area, you are asked to confirm, because the node is no longer encrypted.

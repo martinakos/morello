@@ -254,9 +254,9 @@ void CtActions::table_export()
     args.curr_folder = _pCtConfig->pickDirCsv;
     args.filter_name = _("CSV File");
     args.filter_pattern = {"*.csv"};
-    std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+    args.extension = ".csv";
+    const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
-    if (not str::endswith(filepath, ".csv")) filepath += ".csv";
     _pCtConfig->pickDirCsv = fs::path{filepath}.parent_path().string();
     if (not fs::file_set_contents(filepath, csv)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
 }

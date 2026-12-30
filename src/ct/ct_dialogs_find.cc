@@ -446,6 +446,8 @@ public:
     void start(const bool replace);
     // After a search
     void show_matches();
+    // Without a search: its nodes are of a document that is closed
+    void forget();
     void done(int result) override;
 
 protected:
@@ -473,6 +475,7 @@ private:
     void     _load_options();
     void     _save_options();
     bool     _can_search() const;
+    bool     _can_replace() const { return not _finder or _finder->can_replace(); } // what was found
     int      _num_filters() const;
     void     _search();
     void     _replace();
@@ -987,6 +990,17 @@ void SearchDialog::show_matches()
     if (not _state.matches.empty() and not _pReplaceMode->isChecked()) _pView->setFocus();
 }
 
+void SearchDialog::forget()
+{
+    _searchAgain.stop();
+    _hasSearched = false;
+    _isOutdated = false;
+    _replaced.clear();
+    _pModel->clear();
+    _show_notes();
+    _update();
+}
+
 void SearchDialog::_search()
 {
     _searchAgain.stop();
@@ -1030,7 +1044,7 @@ void SearchDialog::_set_replace(const bool on)
     // there is no text to replace in them
     _pCanvases->setEnabled(not on);
     _pImages->setEnabled(not on);
-    _pModel->set_replace(on, _pInLinks->isChecked());
+    _pModel->set_replace(on and _can_replace(), _pInLinks->isChecked());
     _pView->expandAll();
     _update();
 }
@@ -1053,9 +1067,10 @@ void SearchDialog::_update()
     _pFiltersButton->updateGeometry();
     _pSearchButton->setEnabled(_can_search());
 
-    const size_t numTicked = isReplace ? _pModel->get_ticked().size() : 0u;
-    const size_t numReplaceable = isReplace ? _pModel->num_replaceable() : 0u;
-    _pSelectAll->setVisible(isReplace);
+    const bool canReplace = isReplace and _can_replace();
+    const size_t numTicked = canReplace ? _pModel->get_ticked().size() : 0u;
+    const size_t numReplaceable = canReplace ? _pModel->num_replaceable() : 0u;
+    _pSelectAll->setVisible(canReplace);
     _pSelectAll->setEnabled(_hasSearched and not _isOutdated and numReplaceable > 0u);
     _pSelectAll->setCheckState(0u == numTicked ? Qt::Unchecked : numTicked < numReplaceable ? Qt::PartiallyChecked : Qt::Checked);
     _pReplaceButton->setVisible(isReplace);
@@ -1071,6 +1086,7 @@ void SearchDialog::_update()
     else if (_isOutdated) text = _searchAgain.isActive() ? CtString{"…"} : CtString{_("Press Enter to search")};
     else if (not _replaced.empty()) text = _replaced;
     else if (_state.matches.empty()) text = CtString{str::format(_("The pattern '%s' was not found"), CtString{_state.lastOptions.str_find})};
+    else if (isReplace and not canReplace) text = _("All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase.");
     else if (isReplace) text = CtString{str::format(_("Ticked: %s of %s"), numTicked, _pModel->num_replaceable())};
     else text = CtString{_("Matches")} + ": " + std::to_string(_state.matches.size()) + "   " + _("Nodes") + ": " + std::to_string(_pModel->rowCount());
     _pCount->setText(text);
@@ -1139,6 +1155,11 @@ SearchDialog* search_window(CtMainWin* pCtMainWin, CtSearchOptions& options, CtF
 void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state, const bool replace)
 {
     search_window(pCtMainWin, options, state)->start(replace);
+}
+
+void CtDialogs::search_dialog_forget(CtFindState& state)
+{
+    if (state.pDialog) static_cast<SearchDialog*>(state.pDialog.data())->forget();
 }
 
 void CtDialogs::search_dialog_matches(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state)

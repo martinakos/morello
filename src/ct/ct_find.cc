@@ -92,6 +92,15 @@ QString without_accents(const QChar c)
     return plain;
 }
 
+// A word starts or ends there only when the character is one of a word: C++ and #tag have such a side and another one
+QString with_word_borders(const QString& text, const bool atStart, const bool atEnd)
+{
+    const QList<uint> characters = text.toUcs4();
+    const auto f_border = [](const uint c) { return QChar::isLetterOrNumber(c) or '_' == c ? QString{"\\b"} : QString{}; };
+    if (characters.isEmpty()) return {};
+    return (atStart ? f_border(characters.front()) : QString{}) + QRegularExpression::escape(text) + (atEnd ? f_border(characters.back()) : QString{});
+}
+
 } // namespace
 
 bool operator<(const CtFindMatch& a, const CtFindMatch& b)
@@ -159,24 +168,26 @@ CtFinder::CtFinder(const CtSearchOptions& options, const CtString& pattern)
     QString text = pattern;
     if (_accentInsensitive) text = _fold(text).text;
     const int moreWords = options.multiple_words;
-    const QStringList words = text.split(' ', Qt::SkipEmptyParts);
+    QStringList words = text.split(' ', Qt::SkipEmptyParts);
+    const auto f_borders = [&options](const QString& part) { return with_word_borders(part, options.whole_word or options.start_word, options.whole_word); };
     if (options.reg_exp) {
         // as it is
     }
     else if (0 != moreWords and words.size() > 1) {
+        // of two that start in the same place, the longer one
+        std::stable_sort(words.begin(), words.end(), [](const QString& a, const QString& b) { return a.size() > b.size(); });
         QStringList escaped;
-        for (const QString& word : words) escaped.push_back(QRegularExpression::escape(word));
+        for (const QString& word : words) escaped.push_back(f_borders(word));
         if (1 == moreWords) { // all of them, in any order, in the same line
             text = "^(?=.*" + escaped.join(")(?=.*") + ").*";
+            _findsLines = true;
         }
         else {                // any of them
-            text = "^.*(" + escaped.join("|") + ").*";
+            text = "(?:" + escaped.join("|") + ")";
         }
     }
     else {
-        text = QRegularExpression::escape(text);
-        if (options.whole_word) text = "\\b" + text + "\\b";
-        else if (options.start_word) text = "\\b" + text;
+        text = f_borders(text);
     }
     QRegularExpression::PatternOptions flags = QRegularExpression::MultilineOption | QRegularExpression::UseUnicodePropertiesOption;
     if (not options.match_case) flags |= QRegularExpression::CaseInsensitiveOption;
@@ -310,23 +321,36 @@ void CtFinder::_in_container(const CtNodeContent& content, const Where& where, c
     f_link_ends();
 }
 
+CtFinder::RegExpMatches CtFinder::_reg_exp_matches(const Folded& folded) const
+{
+    RegExpMatches found;
+    if (not _isRegExp) return found;
+    QRegularExpressionMatchIterator it = _re.globalMatch(folded.text);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch match = it.next();
+        if (match.capturedLength() > 0) found.emplace(folded.to_original(static_cast<int>(match.capturedStart())), match);
+    }
+    return found;
+}
+
 CtString CtFinder::replacement(const CtString& text, const int start, const int end, const CtString& with) const
 {
     if (not _isRegExp) return with;
-    // The groups of the match, in the text with its accents
     const Folded folded = _fold(text);
-    QRegularExpressionMatch match;
-    QRegularExpressionMatchIterator it = _re.globalMatch(folded.text);
-    while (it.hasNext()) {
-        match = it.next();
-        if (match.capturedLength() > 0 and folded.to_original(static_cast<int>(match.capturedStart())) == start) break;
-    }
-    const QString original = text;
+    return _replacement(text, folded, _reg_exp_matches(folded), start, end, with);
+}
+
+CtString CtFinder::_replacement(const QString& text, const Folded& folded, const RegExpMatches& found, const int start, const int end, const CtString& with) const
+{
+    if (not _isRegExp) return with;
+    // The groups of the match, in the text with its accents
+    const auto itMatch = found.find(start);
+    const QRegularExpressionMatch match = itMatch != found.end() ? itMatch->second : QRegularExpressionMatch{};
     const auto f_group = [&](const int group) -> QString {
-        if (0 == group) return original.mid(start, end - start);
+        if (0 == group) return text.mid(start, end - start);
         if (not match.hasMatch() or group > match.lastCapturedIndex() or match.capturedStart(group) < 0) return QString{};
         const int from = folded.to_original(static_cast<int>(match.capturedStart(group)));
-        return original.mid(from, folded.to_original(static_cast<int>(match.capturedEnd(group))) - from);
+        return text.mid(from, folded.to_original(static_cast<int>(match.capturedEnd(group))) - from);
     };
     enum class Case { None, Upper, Lower };
     Case next{Case::None}, all{Case::None};
@@ -372,10 +396,13 @@ CtString CtFinder::replacement(const CtString& text, const int start, const int 
 
 CtString CtFinder::replace_in_text(const CtString& text, const CtString& with) const
 {
-    QString out = text;
+    const QString original = text;
+    QString out = original;
     const auto found = in_text(text);
+    const Folded folded = _fold(original);
+    const RegExpMatches regExpMatches = _reg_exp_matches(folded);
     for (auto it = found.rbegin(); it != found.rend(); ++it) {
-        out.replace(it->first, it->second - it->first, replacement(text, it->first, it->second, with));
+        out.replace(it->first, it->second - it->first, _replacement(original, folded, regExpMatches, it->first, it->second, with));
     }
     return CtString{out};
 }
@@ -417,7 +444,9 @@ CtNodeContent CtFinder::replace(const CtNodeContent& content, std::vector<CtFind
 CtNodeContent CtFinder::_replace_in_container(const CtNodeContent& content, const std::vector<CtFindMatch*>& matches, const CtString& with) const
 {
     CtNodeContent changed = content;
-    const CtString text = content.getText();
+    const QString text = content.getText();
+    const Folded folded = _fold(text);
+    const RegExpMatches regExpMatches = _reg_exp_matches(folded);
     std::vector<CtFindMatch*> sorted = matches;
     std::stable_sort(sorted.begin(), sorted.end(), [](const CtFindMatch* a, const CtFindMatch* b) { return *a < *b; });
 
@@ -459,7 +488,7 @@ CtNodeContent CtFinder::_replace_in_container(const CtNodeContent& content, cons
     for (size_t i = sorted.size(); i > 0u; --i) {
         const CtFindMatch& match = *sorted[i - 1];
         if (CtFindMatch::Kind::Text != match.kind) continue;
-        const CtString new_text = replacement(text, match.start, match.end, with);
+        const CtString new_text = _replacement(text, folded, regExpMatches, match.start, match.end, with);
         const CtDeletedContent old = changed.deleteRange(match.start, match.end - match.start);
         std::map<std::string, std::string> attributes;
         std::vector<CtWidgetDesc> objects;

@@ -70,6 +70,13 @@ bool CtMainWin::prompt_unlock_if_locked(const CtTreeIter& treeIter)
     return true;
 }
 
+bool CtMainWin::unlock_for_action(const CtTreeIter& treeIter)
+{
+    if (not treeIter or not _uCtProtectedAreas->is_locked(treeIter.get_node_id())) return true;
+    (void)prompt_unlock_if_locked(treeIter);
+    return not _uCtProtectedAreas->is_locked(treeIter.get_node_id());
+}
+
 void CtMainWin::_on_tree_cursor_changed()
 {
     if (_forceExit) return;
@@ -585,5 +592,6 @@ void CtMainWin::closeEvent(QCloseEvent* pEvent)
         config_update_data_from_curr_status();
     }
     pEvent->accept();
+    _uCtActions->find_forget(); // one that is going on stops
     _signalClosed.emit();
 }

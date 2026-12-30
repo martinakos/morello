@@ -101,6 +101,7 @@ public:
     void file_autosave_restart();
     // the autosave interval has passed: save now, or once a timeline replay has finished
     void file_autosave_due();
+    void mod_time_check(); // of the file of the document
     void reset();
     void update_window_save_needed(const CtSaveNeededUpdType update_type = CtSaveNeededUpdType::None,
                                    const bool new_machine_state = false,
@@ -124,6 +125,8 @@ public:
     void   no_node_is_selected();
     // Asks for the password when the node is a locked protected area. True when the node can be shown
     bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
+    // Before a node goes below this one, or is copied. False when it stays locked: a node in a locked area would be in no file
+    bool   unlock_for_action(const CtTreeIter& treeIter);
     // The canvases of a page as they are now, also while they are being changed
     std::vector<CtDrawingCanvas> get_node_drawing_canvases(const CtTreeIter& treeIter) const;
     // Shows them again
@@ -221,7 +224,6 @@ private:
     void _ensure_curr_doc_in_recent_docs();
     CtRecentDocRestore _curr_doc_restore() const;
     void _show_document_warnings(const fs::path& filepath);
-    void _mod_time_check();
     void _build_undo_menu(QMenu* pMenu, bool isUndo);
     void _fill_spell_menu(QMenu* pMenu, CtTextView& view, int start, int end);
     void _build_recent_docs_menu(QMenu* pMenu);
@@ -261,12 +263,14 @@ private:
     bool _fileSaveNeeded{false};
     bool _backgroundSaveNeeded{false};
     void _save_background_changes();
+    bool _ask_attached_files_closed();
     bool _isUpdatingStatusbarInfo{false};
     int  _autoSaveCounter{0};
     CtTreeIter _prevTreeIter;
     struct PagePlace { int cursor; int scroll; };
     std::unordered_map<int64_t, PagePlace> _nodesPlaces;
     std::unordered_set<int64_t>            _nodesEditedSinceLastVisit;
+    time_t _modTimeAsked{0}; // of a change of the file by another program that the user has seen
     QTimer _timerAutosave, _timerAutosaveAfterReplay, _timerModTime, _timerStatusbar;
 
     CtSignal<void()> _signalAppNewInstance, _signalAppTreeNodeCopy, _signalAppTreeNodePaste, _signalClosed;

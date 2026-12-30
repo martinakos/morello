@@ -864,7 +864,7 @@ void CtToolStrip::_show_text_state()
     const bool canChange = not _pCtMainWin->page_is_read_only();
     const bool hasText = _pPicture and not _pPicture->get_ocr_text().empty();
     _picture.pReadText->set_allowed(canChange and not isReading);
-    _picture.pShowText->set_allowed(canChange and hasText and not isReading);
+    _picture.pShowText->set_allowed(hasText and not isReading);
     const CtMenuAction* const pCommand = _pCtMainWin->get_ct_menu().find_action("img_ocr");
     _picture.pReadText->setToolTip(QString{"%1\n%2: %3"}.arg(pCommand->pAction->toolTip(), _("OCR"), _text_state()));
 }

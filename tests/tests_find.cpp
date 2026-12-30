@@ -23,6 +23,7 @@
 #include "ct_const.h"
 #include "ct_find.h"
 #include "tests_common.h"
+#include <QElapsedTimer>
 
 namespace {
 
@@ -105,7 +106,7 @@ TEST(Find, SeveralWords)
     options.multiple_words = 1; // all, in any order
     EXPECT_EQ("0-13 14-23 ", places(finder("one three", options).in_content(content, {})));
     options.multiple_words = 2; // any
-    EXPECT_EQ("0-13 24-27 ", places(finder("one two", options).in_content(page({CtTextSpan{"one two three\nthree onx\ntwo\nfour"}}), {})));
+    EXPECT_EQ("0-3 4-7 24-27 ", places(finder("one two", options).in_content(page({CtTextSpan{"one two three\nthree onx\ntwo\nfour"}}), {})));
 }
 
 TEST(Find, AccentsThatChangeTheLength)
@@ -236,4 +237,68 @@ TEST(Find, RangeOfAnAttribute)
     EXPECT_EQ(std::make_pair(2, 5), attribute_range(content, 4, CtConst::TAG_LINK));
     EXPECT_EQ(std::make_pair(0, 2), attribute_range(content, 0, CtConst::TAG_LINK));
     EXPECT_EQ(std::make_pair(5, 6), attribute_range(content, 5, CtConst::TAG_LINK));
+}
+
+TEST(Find, SeveralWordsWithBorders)
+{
+    CtSearchOptions options;
+    options.multiple_words = 2;
+    const CtNodeContent content = page({CtTextSpan{"cat cats concat dog\ndogs"}});
+    // of two words that start in the same place, the longer one
+    EXPECT_EQ("0-3 4-8 12-15 ", places(finder("cat cats", options).in_content(content, {})));
+    options.whole_word = true;
+    EXPECT_EQ("0-3 16-19 ", places(finder("cat dog", options).in_content(content, {})));
+    options.whole_word = false;
+    options.start_word = true;
+    EXPECT_EQ("0-3 4-7 16-19 20-23 ", places(finder("cat dog", options).in_content(content, {})));
+    options.start_word = false;
+    options.whole_word = true;
+    options.multiple_words = 1;
+    EXPECT_EQ("0-19 ", places(finder("dog cat", options).in_content(content, {})));
+    EXPECT_EQ("", places(finder("dog con", options).in_content(content, {})));
+}
+
+// A whole line is found, and the new text is for the words
+TEST(Find, AllWordsCannotBeReplaced)
+{
+    CtSearchOptions options;
+    for (const int words : {0, 1, 2}) {
+        options.multiple_words = words;
+        EXPECT_EQ(1 != words, finder("two three", options).can_replace());
+        EXPECT_TRUE(finder("two", options).can_replace());
+    }
+    EXPECT_STREQ("a X and a X", finder("dog cat", options).replace_in_text("a cat and a dog", "X").c_str());
+}
+
+TEST(Find, WholeWordWithOtherCharacters)
+{
+    CtSearchOptions options;
+    options.whole_word = true;
+    EXPECT_EQ("7-10 15-18 ", places(finder("C++", options).in_content(page({CtTextSpan{"I like C++ and C++. ABC++"}}), {})));
+    EXPECT_EQ("2-6 ", places(finder("#tag", options).in_content(page({CtTextSpan{"a #tag #tags"}}), {})));
+    EXPECT_EQ("0-5 ", places(finder("ñandú", options).in_content(page({CtTextSpan{"ñandú ñandúes"}}), {})));
+    options.whole_word = false;
+    options.start_word = true;
+    EXPECT_EQ("0-2 ", places(finder("C+", options).in_content(page({CtTextSpan{"C++ ABC++"}}), {})));
+}
+
+// The text is searched once, and not once for each match
+TEST(Find, ReplaceManyWithARegularExpression)
+{
+    constexpr int NUM{20000};
+    std::string text;
+    for (int i = 0; i < NUM; ++i) text += "a cat here\n";
+    CtSearchOptions options;
+    options.reg_exp = true;
+    options.accent_insensitive = true;
+    const CtFinder many = finder("(c)(at)", options);
+    const CtNodeContent content = page({CtTextSpan{CtString{text}}});
+    std::vector<CtFindMatch> matches = many.in_content(content, {});
+    ASSERT_EQ(static_cast<size_t>(NUM), matches.size());
+    QElapsedTimer timer;
+    timer.start();
+    const CtNodeContent replaced = many.replace(content, matches, "\\2\\1");
+    EXPECT_LT(timer.elapsed(), 5000);
+    EXPECT_EQ(0u, replaced.getText().raw().find("a atc here\na atc here\n"));
+    EXPECT_EQ(std::string::npos, replaced.getText().raw().find("cat"));
 }

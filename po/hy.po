@@ -3130,5 +3130,17 @@ msgstr "Տեղադրել հղում"
 msgid "Are you sure to Reset to Default?"
 msgstr "Վերականգնե՞լ սկզբնադիր տարբերակը։"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Մեկ այլ ծրագիր փոխել է այս փաստաթղթի ֆայլը, իսկ դուք այստեղ ունեք չպահված փոփոխություններ։ Երկուսից մեկը կկորչի։"
+
+msgid "Save My Changes"
+msgstr "Պահել իմ փոփոխությունները"
+
+msgid "Load the File Again"
+msgstr "Կրկին բեռնել ֆայլը"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "«Բոլոր բառերը» գտնում է ամբողջական տողեր, և դրանք հնարավոր չէ փոխարինել։ Ընտրեք «Ցանկացած բառ» կամ «Ճշգրիտ արտահայտություն»։"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Տրոհել գործիքագոտին"

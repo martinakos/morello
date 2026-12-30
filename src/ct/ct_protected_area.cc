@@ -486,13 +486,41 @@ bool CtProtectedAreas::_reseal_from_tree(const int64_t nodeId, CtString& rError)
     return true;
 }
 
+void CtProtectedAreas::_purge_history(std::set<int64_t> nodeIds)
+{
+    CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
+    if (not pBridge or not pBridge->isActive()) return;
+    CtCommandManager& manager = pBridge->getCommandManager();
+    const CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
+    for (size_t before = 0u; before != nodeIds.size();) {
+        before = nodeIds.size();
+        for (const int64_t nodeId : manager.nodesInCommandsOf(nodeIds)) {
+            if (not treeStore.get_node_from_node_id(nodeId)) nodeIds.insert(nodeId);
+        }
+    }
+    (void)manager.purgeCommandsForNodes(nodeIds);
+}
+
+void CtProtectedAreas::_forget_key(const int64_t nodeId)
+{
+    const auto it = _derivedKeys.find(nodeId);
+    if (_derivedKeys.end() == it) return;
+    CtCrypto::wipe(it->second);
+    _derivedKeys.erase(it);
+}
+
 bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
 {
     if (not is_protected_root(nodeId)) { rError = _("This node is not password protected."); return false; }
     if (not is_unlocked(nodeId)) return true; // already locked, nothing to do
 
     CtTreeIter rootIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
-    if (not rootIter) { rError = _("Invalid node."); return false; }
+    if (not rootIter) {
+        // Deleted: its text is only in the steps of the undo
+        _purge_history({nodeId});
+        _forget_key(nodeId);
+        return true;
+    }
 
     // Typing in progress ends here, while its node is still in the tree
     if (auto* pBridge = _pCtMainWin->get_command_bridge()) pBridge->endTextEditSession();
@@ -506,10 +534,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
         std::set<int64_t> purgeIds;
         purgeIds.insert(nodeId); // the root's own content is cleared too
         for (const int64_t descendantId : _descendant_ids(rootIter)) purgeIds.insert(descendantId);
-        auto* pBridge = _pCtMainWin->get_command_bridge();
-        if (pBridge and pBridge->isActive()) {
-            pBridge->getCommandManager().purgeCommandsForNodes(purgeIds);
-        }
+        _purge_history(std::move(purgeIds));
     }
 
     // Was the cursor inside the area, the root included? If so it has to leave
@@ -541,11 +566,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
         }
     }
 
-    auto itKey = _derivedKeys.find(nodeId);
-    if (_derivedKeys.end() != itKey) {
-        CtCrypto::wipe(itKey->second);
-        _derivedKeys.erase(itKey);
-    }
+    _forget_key(nodeId);
     _pCtMainWin->get_tree_store().update_node_aux_icon(rootIter);
 
     // The text view keeps rendering the buffer object it was handed, so
@@ -642,11 +663,7 @@ bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& passwo
     CtTreeIter rootIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (not rootIter) { rError = _("Invalid node."); return false; }
 
-    auto itKey = _derivedKeys.find(nodeId);
-    if (_derivedKeys.end() != itKey) {
-        CtCrypto::wipe(itKey->second);
-        _derivedKeys.erase(itKey);
-    }
+    _forget_key(nodeId);
     _records.erase(nodeId);
     _areaIdsToWrite.erase(nodeId);
     // the blob must be deleted from the document as well, otherwise reopening

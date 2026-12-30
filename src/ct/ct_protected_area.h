@@ -118,6 +118,7 @@ public:
     bool unlock(const int64_t nodeId, const std::string& password, CtString& rError);
     // re-seals an already unlocked area under a new password, with a fresh salt
     bool change_password(const int64_t nodeId, const std::string& newPassword, CtString& rError);
+    // One that was deleted while it was unlocked cannot be brought back after this
     bool lock(const int64_t nodeId, CtString& rError);
     void lock_all();
 
@@ -144,6 +145,9 @@ private:
     // the rows of the tree, the nav history, the bookmarks and the pending db state
     void _drop_descendants(CtTreeIter rootIter);
     bool _reseal_from_tree(const int64_t nodeId, CtString& rError);
+    // Undo and redo must not bring back the text of these nodes, nor of the deleted ones that are in the same steps
+    void _purge_history(std::set<int64_t> nodeIds);
+    void _forget_key(const int64_t nodeId);
     // whether the nodes of an unlocked area changed since it was sealed
     bool _has_changes(CtTreeIter rootIter) const;
 

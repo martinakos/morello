@@ -3114,5 +3114,17 @@ msgstr "插入連結"
 msgid "Are you sure to Reset to Default?"
 msgstr "您確定要重設為預設值嗎？"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "另一個程式變更了此文件的檔案，而您在這裡也有未儲存的變更。兩者之一將會遺失。"
+
+msgid "Save My Changes"
+msgstr "儲存我的變更"
+
+msgid "Load the File Again"
+msgstr "重新載入檔案"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "「所有字詞」尋找的是整行，無法取代。請選擇「任一字詞」或「精確片語」。"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "分割工具欄"

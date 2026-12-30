@@ -53,6 +53,10 @@
 #include <limits>
 #include <map>
 #include <set>
+#include <QDir>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <fstream>
 
 class ToolStripTest : public GuiTest
 {
@@ -2336,7 +2340,9 @@ TEST_F(StripPictureTest, CommandsAndReadOnlyPage)
             canBeUsed.insert(pControl->objectName().toStdString());
         }
     }
-    EXPECT_EQ((std::set<std::string>{"img_copy", "img_save"}), canBeUsed);
+    std::set<std::string> expected{"img_copy", "img_save"}; // and what changes nothing in the page
+    if (control<CtStripButton>("strip_picture_show_text")) expected.insert("strip_picture_show_text");
+    EXPECT_EQ(expected, canBeUsed);
     _pWin->curr_tree_iter().set_node_read_only(false);
     strip().update_states();
     click("img_del");
@@ -2357,4 +2363,70 @@ TEST_F(StripPictureTest, NoButtonIsCut)
         EXPECT_EQ("", cut_buttons(strip(), *strip().get_page("picture"), numSeen)) << width;
     }
     EXPECT_GT(numSeen, 60);
+}
+
+// It changes nothing in the page
+TEST_F(StripPictureTest, TextShownInAReadOnlyPage)
+{
+    if (not control<CtStripButton>("strip_picture_show_text")) GTEST_SKIP() << "without the reading of text";
+    insert(_pWin->curr_buffer(), OFFSET);
+    picture()->set_ocr_text("some words");
+    picture()->set_ocr_boxes("300,100;0,10,1,1,50,1,50,20,1,20");
+    _pWin->curr_tree_iter().set_node_read_only(true);
+    click_picture(picture());
+    strip().update_states();
+    EXPECT_FALSE(control<CtStripButton>("strip_picture_right")->isEnabled());
+    ASSERT_TRUE(control<CtStripButton>("strip_picture_show_text")->isEnabled());
+    click("strip_picture_show_text");
+    EXPECT_TRUE(is_on("strip_picture_show_text"));
+    EXPECT_GE(picture()->get_highlight_display_y(), 0);
+}
+
+// The question is about the whole name, with the extension that is added
+TEST_F(StripPictureTest, SaveAs)
+{
+    insert(_pWin->curr_buffer(), OFFSET);
+    click_picture(picture());
+    QTemporaryDir dir;
+    const auto f_path = [&dir](const char* name) { return dir.filePath(name); };
+    std::ofstream{f_path("photo.png").toStdString()} << "another file";
+    CtDialogs::set_no_gui(false);
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs); // the window for files of Qt
+    auto guard = scope_guard([](void*) {
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, false);
+        CtDialogs::set_no_gui(true);
+    });
+    // The names that are given one after the other, and how many questions there were
+    const auto f_save = [&](std::vector<const char*> names, const QMessageBox::StandardButton answer) {
+        int numQuestions{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                ++numQuestions;
+                EXPECT_TRUE(pBox->text().contains("photo.png")) << pBox->text().toStdString();
+                pBox->button(answer)->click();
+            }
+            else if (auto pFiles = qobject_cast<QFileDialog*>(pModal)) {
+                auto pName = pFiles->findChild<QLineEdit*>("fileNameEdit");
+                if (names.empty() or not pName) return pFiles->reject();
+                pName->setText(f_path(names.front()));
+                names.erase(names.begin());
+                QTest::keyClick(pName, Qt::Key_Return);
+            }
+        });
+        timer.start(30);
+        _pWin->get_ct_actions()->curr_image_anchor = picture();
+        _pWin->get_ct_actions()->image_save();
+        return numQuestions;
+    };
+    EXPECT_EQ(1, f_save({"photo", "other"}, QMessageBox::No));
+    EXPECT_EQ("another file", fs::file_get_contents(f_path("photo.png").toStdString()));
+    EXPECT_FALSE(QImage{f_path("other.png")}.isNull());
+    EXPECT_EQ(1, f_save({"photo"}, QMessageBox::Yes));
+    EXPECT_FALSE(QImage{f_path("photo.png")}.isNull());
+    EXPECT_EQ(0, f_save({"big.PNG"}, QMessageBox::Yes));
+    EXPECT_FALSE(QImage{f_path("big.PNG")}.isNull());
+    EXPECT_EQ(3, static_cast<int>(QDir{dir.path()}.entryList(QDir::Files).size()));
+    EXPECT_EQ(0, f_save({}, QMessageBox::Yes)); // cancelled
 }

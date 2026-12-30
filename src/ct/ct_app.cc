@@ -140,9 +140,17 @@ CtMainWin* CtApp::create_window(const bool no_gui)
     pWin->signal_closed().connect([this, pWin]() {
         _write_config();
         // the window is in the middle of its own function now
-        QMetaObject::invokeMethod(this, [this, pWin]() { remove_window(pWin); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(this, [this, pWin]() { _remove_closed_window(pWin); }, Qt::QueuedConnection);
     });
     return pWin;
+}
+
+void CtApp::_remove_closed_window(CtMainWin* pWin)
+{
+    if (std::find(_windows.begin(), _windows.end(), pWin) == _windows.end()) return;
+    // A long search handles the events, and this one may be one of them: the search uses the window until it returns
+    if (pWin->get_ct_actions()->find_state().isRunning) QTimer::singleShot(20, this, [this, pWin]() { _remove_closed_window(pWin); });
+    else remove_window(pWin);
 }
 
 void CtApp::remove_window(CtMainWin* pWin)

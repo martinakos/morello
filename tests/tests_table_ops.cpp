@@ -319,3 +319,31 @@ TEST(TableOps, OnePropertyDoesNotChangeAnother)
         EXPECT_FALSE(CtTableOps::change_props(desc, 1, 1, change));
     }
 }
+
+// How other programs write the files, and how the older versions did
+TEST(TableOps, CsvOfOtherPrograms)
+{
+    const fs::path path = fs::path{QDir::tempPath().toStdString()} / "morello_table_ops_other.csv";
+    const auto f_read = [&path](const std::string& text) {
+        fs::file_set_contents(path.string(), text);
+        return texts(CtTableOps::make_table(CtTableOps::cells_from_csv(path.string()), 60));
+    };
+    EXPECT_EQ("a,b,/c,d,/", f_read("a,b\nc,d")) << "without a new line at the end";
+    EXPECT_EQ("a,b,/c,d,/", f_read("a,b\r\nc,d\r\n")) << "the lines of Windows";
+    EXPECT_EQ("a,b,/c,d,/", f_read("\xEF\xBB\xBF" "a,b\nc,d\n")) << "with a mark at the start";
+    EXPECT_EQ("say \"hi\",b,/", f_read("\"say \"\"hi\"\"\",b\n"));
+    EXPECT_EQ("a,,/,,/", f_read("a,\n\"\",\"\""));
+    EXPECT_EQ("a\nb,c,/", f_read("\"a\nb\",c\n"));
+    EXPECT_EQ("a,,/b,c,/", f_read("a\nb,c\n")) << "a longer row after the first one";
+    EXPECT_EQ("C:\\new\\,b,/", f_read("C:\\new\\,b\n"));
+    EXPECT_EQ("5\" pipe,b,/", f_read("5\" pipe,b\n"));
+    // the older versions
+    EXPECT_EQ("say \"hi\",C:\\new,/", f_read("\"say \\\"hi\\\"\",\"C:\\new\"\n"));
+    EXPECT_EQ("a\",b,\"\",/", f_read("\"a\\\",b\",\"\\\"\\\"\"\n"));
+    EXPECT_EQ(",/", f_read("")) << "an empty file";
+    // and what is written here
+    const CtWidgetDesc desc = table({{"C:\\new\\", "\\\"", "\"\""}, {"a\nb", "", "\\\\"}});
+    EXPECT_EQ("\"C:\\new\\\",\"\\\"\"\",\"\"\"\"\"\"\n\"a\nb\",\"\",\"\\\\\"\n", CtTableOps::to_csv(desc));
+    EXPECT_EQ(texts(desc), f_read(CtTableOps::to_csv(desc)));
+    fs::remove(path);
+}

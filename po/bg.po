@@ -3137,5 +3137,17 @@ msgid "Are you sure to Reset to Default?"
 msgstr ""
 "Сигурен ли сте че искате да върнете в начално състояние по подразбиране?"
 
+msgid "Another program has changed the file of this document, and you have changes here that are not saved. One of the two will be lost."
+msgstr "Друга програма е променила файла на този документ, а тук имате незапазени промени. Едното от двете ще бъде загубено."
+
+msgid "Save My Changes"
+msgstr "Запазване на моите промени"
+
+msgid "Load the File Again"
+msgstr "Зареждане на файла отново"
+
+msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
+msgstr "„Всички думи“ намира цели редове и те не могат да се заменят. Изберете „Която и да е дума“ или „Точна фраза“."
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Панел с инструменти"
