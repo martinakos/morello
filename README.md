@@ -27,6 +27,10 @@ Morello opens and saves `.ctbx` documents, the SQLite format of CherryTree DocMo
 
 See [BUILDING.md](BUILDING.md).
 
+## Development
+
+Morello has been developed using [Claude Code](https://claude.com/claude-code), the AI coding agent of Anthropic.
+
 ## Licence
 
 GPL version 3 or later. See [license.txt](license.txt).

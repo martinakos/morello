@@ -81,9 +81,13 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     _pZoomLevel->setMinimumWidth(fontMetrics().horizontalAdvance("1000%") + 12);
     QToolButton* const pZoomIn = _add_zoom_button("zoom_in", _("Zoom In"), _("Make the Page Larger (Ctrl + Mouse Wheel Up)"));
     pZoomIn->setText("+");
+    QFont signFont = font();
+    signFont.setBold(true);
+    signFont.setPointSizeF(signFont.pointSizeF() * 1.5);
     for (QToolButton* pButton : {pZoomOut, pZoomIn}) {
         pButton->setAutoRepeat(true); // while it is held down
-        pButton->setMinimumWidth(26);
+        pButton->setFont(signFont);
+        pButton->setMinimumWidth(30);
     }
     pLayout->addWidget(_pZoom);
     _pProgressBar = new QProgressBar;
