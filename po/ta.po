@@ -2405,6 +2405,12 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப�
 msgid "Theme"
 msgstr "தோற்றம்"
 
+msgid "Dark"
+msgstr "அடர்"
+
+msgid "Light"
+msgstr "வெளிர்"
+
 msgid "Toolbar"
 msgstr "கருவிப்பட்டை"
 
@@ -2705,36 +2711,6 @@ msgstr "உரை நிறம்"
 
 msgid "Small"
 msgstr "சிறிய"
-
-msgid "Light Background, Dark Text"
-msgstr "வெளிர் பின்னணி, அடர் உரை"
-
-msgid "Dark Background, Light Text"
-msgstr "அடர் பின்னணி, வெளிர் உரை"
-
-msgid "Custom Background"
-msgstr "தனிப்பயன் பின்னணி"
-
-msgid "Selection Background"
-msgstr "தேர்வுப் பகுதியின் பின்னணி"
-
-msgid "Selection Foreground"
-msgstr "தேர்வுப் பகுதியின் முன்புற நிறம்"
-
-msgid "Page"
-msgstr "பக்கம்"
-
-msgid "Icon Theme"
-msgstr "சின்னத் தீம்"
-
-msgid "Set Dark Theme Icons"
-msgstr "அடர் தீம் சின்னங்களை அமை"
-
-msgid "Set Light Theme Icons"
-msgstr "வெளிர் தீம் சின்னங்களை அமை"
-
-msgid "Set Default Icons"
-msgstr "இயல்புநிலை சின்னங்களை அமை"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "விசைப்பலகை குறுக்குவழியைத் திருத்துக"

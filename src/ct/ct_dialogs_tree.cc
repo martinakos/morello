@@ -246,11 +246,11 @@ bool CtDialogs::node_prop_dialog(const CtString& title, const CtString& okName, 
     if (not lastColour.empty()) {
         pColourMenu->addAction(colour_icon(to_qcolor(lastColour), dialog.palette()), lastColour, &dialog, [&]() { f_set_colour(lastColour); })->setObjectName("node_colour_last");
     }
-    pColourMenu->addAction(CtIcons::icon("ct_painting"), CtString{_("Pick a Color")} + "...", &dialog, [&]() {
+    pColourMenu->addAction(CtIcons::command_icon("ct_painting"), CtString{_("Pick a Color")} + "...", &dialog, [&]() {
         CtString chosen = not colour.empty() ? colour : not lastColour.empty() ? lastColour : CtString{"red"};
         if (CtPickDlgState::SELECTED == colour_pick_dialog(pCtMainWin, _("Pick a Color"), chosen, false/*allow_remove_colour*/, &dialog)) f_set_colour(chosen);
     });
-    pColourMenu->addAction(CtIcons::icon("ct_clear"), _("Default Color"), &dialog, [&]() { f_set_colour(""); })->setObjectName("node_colour_default");
+    pColourMenu->addAction(CtIcons::command_icon("ct_clear"), _("Default Color"), &dialog, [&]() { f_set_colour(""); })->setObjectName("node_colour_default");
     pColour->setMenu(pColourMenu);
     pLookRow->addWidget(pColour);
     pLookRow->addStretch();
@@ -311,7 +311,7 @@ bool CtDialogs::node_prop_dialog(const CtString& title, const CtString& okName, 
         const bool isUnlocked = areas.is_unlocked(nodeData.nodeId);
         auto pRow = new QHBoxLayout;
         auto pImage = new QLabel;
-        pImage->setPixmap(CtIcons::pixmap(isUnlocked ? "ct_keys" : "ct_shield", 20, dialog.devicePixelRatioF()));
+        pImage->setPixmap(CtIcons::command_pixmap(isUnlocked ? "ct_keys" : "ct_shield", 20, dialog.devicePixelRatioF()));
         pRow->addWidget(pImage);
         pRow->addWidget(new QLabel{isUnlocked ? _("Password Protected (unlocked)") : _("Password Protected (locked)")}, 1);
         pLayout->addLayout(pRow);

@@ -615,7 +615,7 @@ CtColor CtHtml2Xml::_get_current_bg_color() const
         }
     }
     if (_pCtConfig) {
-        return _pCtConfig->get_rt_bg_color();
+        return _pCtConfig->get_document_bg_color();
     }
     return CtColor{"#ffffff"};
 }

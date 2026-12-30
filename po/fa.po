@@ -2406,6 +2406,12 @@ msgstr "رد کردن پیوند انتخاب شده"
 msgid "Theme"
 msgstr "تم"
 
+msgid "Dark"
+msgstr "تیره"
+
+msgid "Light"
+msgstr "روشن"
+
 msgid "Toolbar"
 msgstr "نوار ابزار"
 
@@ -2706,36 +2712,6 @@ msgstr "رنگ متن"
 
 msgid "Small"
 msgstr "کوچک"
-
-msgid "Light Background, Dark Text"
-msgstr "زمینه روشن ،متن تیره"
-
-msgid "Dark Background, Light Text"
-msgstr "زمینه تیره ،متن روشن"
-
-msgid "Custom Background"
-msgstr "زمینه دلخواه"
-
-msgid "Selection Background"
-msgstr "زمینه انتخابی"
-
-msgid "Selection Foreground"
-msgstr "پیش زمینه انتخابی"
-
-msgid "Page"
-msgstr "صفحه"
-
-msgid "Icon Theme"
-msgstr "تم نماد"
-
-msgid "Set Dark Theme Icons"
-msgstr "تنظیم تم تیره برای نمادها"
-
-msgid "Set Light Theme Icons"
-msgstr "تنظیم تم روشن برای نمادها"
-
-msgid "Set Default Icons"
-msgstr "تنظیم نمادهای پیشفرض"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "ویرایش کلید میانبر"

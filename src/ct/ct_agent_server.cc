@@ -797,7 +797,7 @@ QImage render_canvas_image(CtAgentCtx& ctx, const CtDrawingCanvas& canvas, doubl
     const int height = std::max(1, static_cast<int>(std::ceil(canvas.height * scale)));
     QImage image{width, height, QImage::Format_ARGB32_Premultiplied};
     // the canvas background is see-through, so the page shows behind it
-    const CtColor pageBg = ctx.pWin->get_ct_config()->get_rt_bg_color();
+    const CtColor pageBg = ctx.pWin->get_ct_config()->get_document_bg_color();
     image.fill(QColor::fromRgbF(static_cast<float>(pageBg.get_red()), static_cast<float>(pageBg.get_green()), static_cast<float>(pageBg.get_blue())));
     CtCairo cr{image};
     CtDrawingOverlay::render_for_export(cr, canvas, 0.0, 0.0, scale);
@@ -1496,11 +1496,11 @@ json tool_get_preferences(CtAgentCtx& ctx, const json& args)
             {"monospace_dedicated", {{"value", c->msDedicatedFont}, {"description", "monospace text uses its own font"}}},
             {"tree", {{"value", c->treeFont.raw()}, {"description", "font of the tree"}}}}},
         {"colors", {
-            {"page_background", {{"value", CtRgbUtil::rgb_to_string_24(c->get_rt_bg_color())}, {"description", "background of the pages"}}},
+            {"page_background", {{"value", CtRgbUtil::rgb_to_string_24(c->get_document_bg_color())}, {"description", "background of the pages"}}},
             {"monospace_foreground", {{"value", c->monospaceFg}, {"description", "color of monospace text"}}},
             {"monospace_background", {{"value", c->monospaceBg}, {"description", "background of monospace text, empty for none"}}},
-            {"link_web", {{"value", c->colLinkWebs}, {"description", "color of web links"}}},
-            {"link_node", {{"value", c->colLinkNode}, {"description", "color of links to nodes"}}}}},
+            {"link_web", {{"value", c->get_colour(CtThemeColour::LinkWeb, false/*isDark*/)}, {"description", "color of web links"}}},
+            {"link_node", {{"value", c->get_colour(CtThemeColour::LinkNode, false/*isDark*/)}, {"description", "color of links to nodes"}}}}},
         {"lists", {
             {"bullet_chars", {{"value", c->charsListbul.item().raw()}, {"description", "bullet characters, one per list level"}}},
             {"todo_chars", {{"value", c->charsTodo.item().raw()}, {"description", "to-do characters: unchecked, ticked, marked"}}}}},
@@ -1707,7 +1707,7 @@ std::vector<std::vector<CtString>> rows_from_json(const json& rows)
 // The formatting of the code is the one of Highlight as Code
 CtCellContent code_cell(CtAgentCtx& ctx, const CtString& code, const std::string& language)
 {
-    const CtColor pageBg = ctx.pWin->get_ct_config()->get_rt_bg_color();
+    const CtColor pageBg = ctx.pWin->get_ct_config()->get_document_bg_color();
     const bool dark = pageBg.get_red() + pageBg.get_green() + pageBg.get_blue() < 1.5;
     if (not language.empty()) {
         std::vector<std::string> close;

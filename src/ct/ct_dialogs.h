@@ -86,8 +86,9 @@ struct CtChooseItem
 {
     std::string icon;
     CtString    text;
+    std::string command{}; // the one that has the icon
 };
-// The number of the chosen item. With as_grid only the icons are shown, one beside the other
+// The number of the chosen item. With as_grid only the icons are shown, one beside the other: the ones of the nodes
 std::optional<size_t> choose_item_dialog(QWidget& parent,
                                          const CtString& title,
                                          const std::vector<CtChooseItem>& items,

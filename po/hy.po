@@ -2408,6 +2408,12 @@ msgstr "Հանել ընտրված հղումը"
 msgid "Theme"
 msgstr "Թեմա"
 
+msgid "Dark"
+msgstr "Մուգ"
+
+msgid "Light"
+msgstr "Բաց"
+
 msgid "Toolbar"
 msgstr "Գործիքագոտի"
 
@@ -2708,36 +2714,6 @@ msgstr "Տեքստի գույն"
 
 msgid "Small"
 msgstr "Փոքր"
-
-msgid "Light Background, Dark Text"
-msgstr "Բաց գույնի խորք, մուգ տեքստ"
-
-msgid "Dark Background, Light Text"
-msgstr "Մուգ խորք, բաց գույնի տեքստ"
-
-msgid "Custom Background"
-msgstr "Այլ գույնի խորք"
-
-msgid "Selection Background"
-msgstr "Ընտրվածքի խորք"
-
-msgid "Selection Foreground"
-msgstr "Ընտրվածքի առջևք"
-
-msgid "Page"
-msgstr "Էջ"
-
-msgid "Icon Theme"
-msgstr "Պատկերակների թեմա"
-
-msgid "Set Dark Theme Icons"
-msgstr "Մուգ պատկերակներ"
-
-msgid "Set Light Theme Icons"
-msgstr "Բաց գույնի պատկերակներ"
-
-msgid "Set Default Icons"
-msgstr "Սկզբնադիր պատկերակներ"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Խմբագրել ստեղնային կարճատը"

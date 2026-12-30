@@ -211,7 +211,12 @@ int main(int argc, char *argv[])
     const bool withoutWindow = CtApp::is_without_window(request.args);
     // an export can take long, and the user may start Morello meanwhile
     if (withoutWindow) singleInstance.release();
-    else CtStyle::apply(app);
+    else {
+        CtConfig* const pConfig = CtConfig::GetCtConfig();
+        if (pConfig->theme.empty()) pConfig->set_dark(CtStyle::is_desktop_dark());
+        CtStyle::apply(app);
+        CtStyle::set_theme(*pConfig);
+    }
 
     CtApp ctApp{CtConfig::GetCtConfig(), session};
     if (withoutWindow) return write_reply(ctApp.run_command_line(request));

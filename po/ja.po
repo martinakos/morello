@@ -2409,6 +2409,12 @@ msgstr "選択リンクを解除"
 msgid "Theme"
 msgstr "テーマ"
 
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "Light"
+msgstr "ライト"
+
 msgid "Toolbar"
 msgstr "ツールバー"
 
@@ -2709,36 +2715,6 @@ msgstr "文字の色"
 
 msgid "Small"
 msgstr "小さい"
-
-msgid "Light Background, Dark Text"
-msgstr "ライト（明るい背景色と暗い文字色）"
-
-msgid "Dark Background, Light Text"
-msgstr "ダーク（暗い背景色と明るい文字色）"
-
-msgid "Custom Background"
-msgstr "ユーザー設定の背景色"
-
-msgid "Selection Background"
-msgstr "選択背景色"
-
-msgid "Selection Foreground"
-msgstr "選択文字色"
-
-msgid "Page"
-msgstr "ページ"
-
-msgid "Icon Theme"
-msgstr "アイコンのテーマ"
-
-msgid "Set Dark Theme Icons"
-msgstr "ダークテーマアイコンの設定"
-
-msgid "Set Light Theme Icons"
-msgstr "ライトテーマアイコンの設定"
-
-msgid "Set Default Icons"
-msgstr "既定のアイコンの設定"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "キーボード ショートカットの編集"

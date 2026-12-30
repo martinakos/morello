@@ -961,26 +961,22 @@ TEST_F(TreeFindTest, TheLockHasTheColourOfTheName)
         return num > 5;
     };
     const auto f_colours = [this](const char* text, const char* background, const char* selectedText, const char* selectedBackground) {
-        _pConfig->ttDefFg = text;
-        _pConfig->ttDefBg = background;
-        _pConfig->ttSelFg = selectedText;
-        _pConfig->ttSelBg = selectedBackground;
+        _pConfig->themeOwnColours[0] = {{"tree_text", text}, {"tree_background", background},
+                                        {"tree_selected_text", selectedText}, {"tree_selected_background", selectedBackground}};
         _pTree->apply_config();
     };
-    for (const char* iconSet : {"light", "dark"}) {
-        CtIcons::set_icon_set(iconSet);
+    for (const bool isDark : {false, true}) {
+        CtIcons::set_dark(isDark);
         f_colours("#2020c0", "#ffffff", "#c02020", "#ffffff");
-        EXPECT_TRUE(f_has("#2020c0")) << iconSet;
+        EXPECT_TRUE(f_has("#2020c0")) << isDark;
         f_colours("#e0e040", "#222222", "#40e0e0", "#333333");
-        EXPECT_TRUE(f_has("#e0e040")) << iconSet;
+        EXPECT_TRUE(f_has("#e0e040")) << isDark;
     }
     _pTree->set_cursor_safe(node(_other));
     EXPECT_TRUE(f_has("#40e0e0"));
     EXPECT_FALSE(f_has("#e0e040"));
-    // the first icons have an orange one
-    CtIcons::set_icon_set("cherrytree");
-    EXPECT_FALSE(f_has("#40e0e0"));
-    CtIcons::set_icon_set("light");
+    CtIcons::set_dark(false);
+    _pConfig->themeOwnColours[0].clear();
 }
 
 TEST_F(TreeFindTest, IsFastInALargeTree)

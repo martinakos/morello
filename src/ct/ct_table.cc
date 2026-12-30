@@ -203,7 +203,8 @@ bool CtTableRich::set_desc(const CtWidgetDesc& newDesc)
 // The look of every cell, and then their places
 void CtTableRich::_apply_style()
 {
-    const QColor pageBackground = to_qcolor(_pContext->get_ct_config()->rtDefBg);
+    const CtConfig& config = *_pContext->get_ct_config();
+    const QColor pageBackground = to_qcolor(config.get_colour(CtThemeColour::PageBackground));
     const bool wasBusy = _busy;
     _busy = true;
     const size_t rows = get_num_rows(), cols = get_num_columns();
@@ -211,7 +212,7 @@ void CtTableRich::_apply_style()
         for (size_t c = 0; c < cols; ++c) {
             Cell& cell = *_rows[r][c];
             const std::string color = get_cell_bg_color(_style, r, c);
-            cell.pView->set_background(color.empty() ? pageBackground : QColor{QString::fromStdString(color)});
+            cell.pView->set_background(color.empty() ? pageBackground : to_qcolor(config.shown_surface(color)));
             const std::string halign = get_cell_halign(_style, r, c);
             cell.pView->set_default_alignment("center" == halign ? Qt::AlignHCenter : ("right" == halign ? Qt::AlignRight : Qt::AlignLeft));
             // The objects of a cell follow the alignment of the cell
@@ -595,6 +596,7 @@ void CtTableRich::paintEvent(QPaintEvent* pEvent)
 {
     QPainter painter{this};
     const QRect visible = pEvent->rect();
+    const CtConfig& config = *_pContext->get_ct_config();
     for (size_t r = 0; r < get_num_rows(); ++r) {
         if (_rowY[r + 1] < visible.top()) continue;
         if (_rowY[r] > visible.bottom()) break;
@@ -604,8 +606,8 @@ void CtTableRich::paintEvent(QPaintEvent* pEvent)
             painter.fillRect(rect, cell.pView->palette().color(QPalette::Base));
             const int top = borderWidth(r, c, Side::Top), right = borderWidth(r, c, Side::Right);
             const int bottom = borderWidth(r, c, Side::Bottom), left = borderWidth(r, c, Side::Left);
-            const auto f_fill = [&painter](const int x, const int y, const int w, const int h, const std::string& color) {
-                if (w > 0 and h > 0 and not color.empty()) painter.fillRect(x, y, w, h, QColor{QString::fromStdString(color)});
+            const auto f_fill = [&painter, &config](const int x, const int y, const int w, const int h, const std::string& color) {
+                if (w > 0 and h > 0 and not color.empty()) painter.fillRect(x, y, w, h, to_qcolor(config.shown_ink(color)));
             };
             const int x = rect.x(), y = rect.y(), w = rect.width(), h = rect.height();
             f_fill(x + left, y, w - left - right, top, cell.borders.top.color);

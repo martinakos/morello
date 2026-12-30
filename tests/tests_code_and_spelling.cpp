@@ -48,7 +48,7 @@ protected:
     }
     void TearDown() override {
         CtConfig::GetCtConfig()->enableSpellCheck = false;
-        CtConfig::GetCtConfig()->rtDefBg = CtConst::PAGE_LIGHT_BG;
+        CtConfig::GetCtConfig()->set_dark(false);
         pBuffer.reset();
         close_window(pWin);
         GuiTest::TearDown();
@@ -141,6 +141,8 @@ TEST_F(CodeAndSpellingTest, HighlightAsCodeInACell)
     style.cellBgColors[{0u, 1u}] = "#101010";
     set_table_style(pTable, style);
     std::string colours[2];
+    // the colours of a document are for a light page, also when a dark one is shown
+    CtConfig::GetCtConfig()->set_dark(true);
     for (size_t col = 0; col < 2; ++col) {
         pTable->set_current_row_column(0, col);
         pTable->grab_focus();
@@ -153,6 +155,8 @@ TEST_F(CodeAndSpellingTest, HighlightAsCodeInACell)
         EXPECT_EQ("monospace", attribute_at(pCell, "a =", CtConst::TAG_FAMILY));
     }
     EXPECT_NE(colours[0], colours[1]); // light and dark
+    EXPECT_GE(CtRgbUtil::get_contrast_ratio(CtColor{colours[0]}, CtColor{"#ffffff"}), 2.5);
+    EXPECT_GE(CtRgbUtil::get_contrast_ratio(CtColor{colours[1]}, CtColor{"#101010"}), 2.5);
     pWin->get_text_view().setFocus();
     actions.requested_step_back();
     pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pBuffer->get_iter_at_offset(1)));

@@ -2943,6 +2943,12 @@ msgstr ""
 msgid "Theme"
 msgstr "Тақырып"
 
+msgid "Dark"
+msgstr "Қараңғы"
+
+msgid "Light"
+msgstr "Ашық"
+
 msgid "Toolbar"
 msgstr "Құрал-саймандар панелi"
 
@@ -3243,36 +3249,6 @@ msgstr "Мәтін түсі"
 
 msgid "Small"
 msgstr "Ұсақ"
-
-msgid "Light Background, Dark Text"
-msgstr "Ашық фондағы қараңғы мәтiн"
-
-msgid "Dark Background, Light Text"
-msgstr "Қараңғы фондағы ашық мә"
-
-msgid "Custom Background"
-msgstr "Фон"
-
-msgid "Selection Background"
-msgstr "Ерекшеленген мәтiннiң фоны"
-
-msgid "Selection Foreground"
-msgstr "Ерекшеленген мәтiн"
-
-msgid "Page"
-msgstr "Бет"
-
-msgid "Icon Theme"
-msgstr "Тақырыбы"
-
-msgid "Set Dark Theme Icons"
-msgstr "Қара белгішелер"
-
-msgid "Set Light Theme Icons"
-msgstr "Жарық белгішелері"
-
-msgid "Set Default Icons"
-msgstr "Әдетті белгішелер"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Жаңа тiркесiм..."

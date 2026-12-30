@@ -35,6 +35,7 @@
 #include <QWidget>
 
 class CtCairo;
+class CtConfig;
 class CtMainWin;
 class QFrame;
 class QShortcut;
@@ -118,6 +119,7 @@ public:
     const std::string& getHighlightColor() const { return _highlightColor; }
 
     QFrame* getToolbar() const { return _pToolbar; }
+    void theme_changed();
 
     // Paint a canvas with no editing chrome: background then strokes. Shared
     // with the on-screen painter below so the exported picture cannot drift
@@ -198,7 +200,8 @@ private:
 
     static void _drawStroke(CtCairo& cr,
                             const CtDrawingStroke& stroke,
-                            double cx, double cy, double zoom);
+                            double cx, double cy, double zoom,
+                            const CtConfig* pShownIn = nullptr);
     static void _drawArrowHead(CtCairo& cr,
                         double tipX, double tipY,
                         double fromX, double fromY,

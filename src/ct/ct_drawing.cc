@@ -29,6 +29,7 @@
 #include "ct_i18n.h"
 #include "ct_icons.h"
 #include "ct_main_win.h"
+#include "ct_style.h"
 #include "ct_status_bar.h"
 #include "ct_text_view.h"
 #include <QAbstractButton>
@@ -47,6 +48,10 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+
+// A line or a text of a drawing, and what is filled, as they are on the page of the theme. An export has no pConfig
+static std::string shown_line(const CtConfig* pConfig, const std::string& color) { return pConfig ? pConfig->shown_ink(color) : color; }
+static std::string shown_fill(const CtConfig* pConfig, const std::string& color) { return pConfig ? pConfig->shown_surface(color) : color; }
 
 static void parseColor(const std::string& hex, double& r, double& g, double& b)
 {
@@ -253,6 +258,7 @@ CtDrawingOverlay::CtDrawingOverlay(CtMainWin* pMainWin)
     connect(_pEscape, &QShortcut::activated, this, [this]() { _cancelAndLeave(); });
 
     _buildToolbar();
+    theme_changed();
 }
 
 bool CtDrawingOverlay::eventFilter(QObject* pObject, QEvent* pEvent)
@@ -557,14 +563,15 @@ private:
     QColor _color;
 };
 
-QPixmap line_style_picture(const CtDrawingLineStyle style, const int width, const int height, const qreal ratio)
+QPixmap line_style_picture(const CtDrawingLineStyle style, const int width, const int height, const qreal ratio, const bool isDark)
 {
     QImage image{(QSizeF{QSize{width, height}} * ratio).toSize(), QImage::Format_ARGB32_Premultiplied};
     image.fill(Qt::transparent);
     {
         CtCairo cr{image};
         cr.scale(ratio, ratio);
-        cr.set_source_rgb(0.3, 0.3, 0.3);
+        const double grey = isDark ? 0.85 : 0.3;
+        cr.set_source_rgb(grey, grey, grey);
         cr.set_line_width(2.0);
         cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
         applyLineStyle(cr, style, 2.0);
@@ -576,7 +583,43 @@ QPixmap line_style_picture(const CtDrawingLineStyle style, const int width, cons
     return QPixmap::fromImage(image);
 }
 
+// What the icon of a button or of a menu entry of the toolbar is, to make it again for another theme
+constexpr const char* PROP_ICON{"ct_icon"};
+constexpr const char* PROP_LINE_STYLE{"ct_line_style"};
+
 } // namespace
+
+void CtDrawingOverlay::theme_changed()
+{
+    const CtStyleColours& colours = CtStyleColours::get(true/*isDark*/); // the light one has its own
+    const bool isDark = _pMainWin->get_ct_config()->is_dark();
+    const QString background = isDark ? colours.field.name() : "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f6f5f4, stop:1 #eeecea)";
+    const QString border = isDark ? colours.fieldLine.name() : "#b5b3af";
+    _pToolbar->setStyleSheet(
+        "#drawing_toolbar { background: " + background + "; border: 1px solid " + border + "; border-radius: 9px; }"
+        "#drawing_toolbar QToolButton { min-width: 26px; min-height: 26px; padding: 2px; border: none; border-radius: 5px; background: transparent; color: " +
+            (isDark ? colours.text.name() : "#3d3d3d") + "; }"
+        "#drawing_toolbar QToolButton:hover { background: " + (isDark ? "rgba(255, 255, 255, 24)" : "rgba(0, 0, 0, 20)") + "; }"
+        "#drawing_toolbar QToolButton:checked { background: #1c71d8; color: white; }"
+        "#drawing_toolbar QToolButton::menu-indicator { image: none; }"
+        "#drawing_toolbar QFrame#separator { background: " + (isDark ? border : "#c0bfbc") + "; max-width: 1px; margin: 4px 2px; }");
+    const auto f_icon = [this, isDark](const QObject* pObject) -> QIcon {
+        if (const QVariant icon = pObject->property(PROP_ICON); icon.isValid()) return CtIcons::icon(icon.toString().toStdString());
+        if (const QVariant style = pObject->property(PROP_LINE_STYLE); style.isValid()) {
+            return line_style_picture(static_cast<CtDrawingLineStyle>(style.toInt()), 24, 16, devicePixelRatioF(), isDark);
+        }
+        return {};
+    };
+    for (QToolButton* pButton : _pToolbar->findChildren<QToolButton*>()) {
+        if (const QIcon icon = f_icon(pButton); not icon.isNull()) pButton->setIcon(icon);
+    }
+    for (QMenu* pMenu : _pToolbar->findChildren<QMenu*>()) {
+        for (QAction* pAction : pMenu->actions()) {
+            if (const QIcon icon = f_icon(pAction); not icon.isNull()) pAction->setIcon(icon);
+        }
+    }
+    _redraw();
+}
 
 void CtDrawingOverlay::_buildToolbar()
 {
@@ -584,14 +627,6 @@ void CtDrawingOverlay::_buildToolbar()
     _pToolbar->hide();
     _pToolbar->setObjectName("drawing_toolbar");
     _pToolbar->setCursor(Qt::ArrowCursor);
-    // Its colours are always light, as the ones of its icons need
-    _pToolbar->setStyleSheet(
-        "#drawing_toolbar { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f6f5f4, stop:1 #eeecea); border: 1px solid #b5b3af; border-radius: 9px; }"
-        "#drawing_toolbar QToolButton { min-width: 26px; min-height: 26px; padding: 2px; border: none; border-radius: 5px; background: transparent; color: #3d3d3d; }"
-        "#drawing_toolbar QToolButton:hover { background: rgba(0, 0, 0, 20); }"
-        "#drawing_toolbar QToolButton:checked { background: #1c71d8; color: white; }"
-        "#drawing_toolbar QToolButton::menu-indicator { image: none; }"
-        "#drawing_toolbar QFrame#separator { background: #c0bfbc; max-width: 1px; margin: 4px 2px; }");
     auto pLayout = new QHBoxLayout{_pToolbar};
     pLayout->setContentsMargins(7, 4, 7, 4);
     pLayout->setSpacing(2);
@@ -600,6 +635,7 @@ void CtDrawingOverlay::_buildToolbar()
         auto pButton = new QToolButton;
         if (icon) {
             pButton->setIcon(CtIcons::icon(icon));
+            pButton->setProperty(PROP_ICON, icon);
             pButton->setIconSize(QSize{18, 18});
         }
         pButton->setToolTip(toolTip);
@@ -629,11 +665,13 @@ void CtDrawingOverlay::_buildToolbar()
     };
     // A tool of a menu takes the place of the button
     const auto f_choice = [this](QMenu* pMenu, QToolButton* pButton, const char* icon, const CtString& label, const CtString& toolTip, std::function<void()> choose) {
-        pMenu->addAction(CtIcons::icon(icon), label, this, [pButton, icon, toolTip, choose = std::move(choose)]() {
+        QAction* const pAction = pMenu->addAction(CtIcons::icon(icon), label, this, [pButton, icon, toolTip, choose = std::move(choose)]() {
             pButton->setIcon(CtIcons::icon(icon));
+            pButton->setProperty(PROP_ICON, icon);
             pButton->setToolTip(toolTip);
             choose();
         });
+        pAction->setProperty(PROP_ICON, icon);
     };
     const auto f_only_checked = [this](QToolButton* pButton, const CtDrawingTool tool) {
         // Another click leaves it chosen
@@ -714,14 +752,16 @@ void CtDrawingOverlay::_buildToolbar()
 
     QToolButton* const pStyleButton = f_button(nullptr, _("Line Style"));
     pStyleButton->setIconSize(QSize{24, 16});
-    pStyleButton->setIcon(line_style_picture(CtDrawingLineStyle::Solid, 24, 16, devicePixelRatioF()));
+    pStyleButton->setProperty(PROP_LINE_STYLE, static_cast<int>(CtDrawingLineStyle::Solid));
     QMenu* const pStyleMenu = f_menu(pStyleButton);
     const auto f_style = [&](const CtString& label, const CtDrawingLineStyle style) {
-        pStyleMenu->addAction(line_style_picture(style, 24, 16, devicePixelRatioF()), label, this, [this, style, pStyleButton]() {
+        QAction* const pAction = pStyleMenu->addAction(label, this, [this, style, pStyleButton]() {
             _currentLineStyle = style;
-            pStyleButton->setIcon(line_style_picture(style, 24, 16, devicePixelRatioF()));
+            pStyleButton->setProperty(PROP_LINE_STYLE, static_cast<int>(style));
+            pStyleButton->setIcon(line_style_picture(style, 24, 16, devicePixelRatioF(), _pMainWin->get_ct_config()->is_dark()));
             _applyPropertyToSelection([style](CtDrawingStroke& s) { s.lineStyle = style; });
         });
+        pAction->setProperty(PROP_LINE_STYLE, static_cast<int>(style));
     };
     f_style(_("Solid"), CtDrawingLineStyle::Solid);
     f_style(_("Dashed"), CtDrawingLineStyle::Dashed);
@@ -927,7 +967,7 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
                 cr.clip();
 
                 double r, g, b;
-                parseColor(_currentColor, r, g, b);
+                parseColor(shown_line(_pMainWin->get_ct_config(), _currentColor), r, g, b);
                 cr.set_source_rgba(r, g, b, _currentOpacity);
                 cr.set_line_width(_currentLineWidth * zoom);
                 cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
@@ -1032,7 +1072,7 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
                 cr.clip();
 
                 double r, g, b;
-                parseColor(_currentColor, r, g, b);
+                parseColor(shown_line(_pMainWin->get_ct_config(), _currentColor), r, g, b);
                 cr.set_source_rgba(r, g, b, _currentOpacity);
                 cr.set_line_width(_currentLineWidth * zoom);
                 cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
@@ -1083,7 +1123,7 @@ void CtDrawingOverlay::_onDraw(CtCairo& cr)
                 cr.clip();
 
                 double r, g, b;
-                parseColor(_currentColor, r, g, b);
+                parseColor(shown_line(_pMainWin->get_ct_config(), _currentColor), r, g, b);
                 cr.set_source_rgba(r, g, b, _currentOpacity);
                 cr.set_line_width(_currentLineWidth * zoom);
                 cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
@@ -1216,7 +1256,7 @@ void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
     // background fill — skip header area so header opacity stays independent
     {
         double bgR, bgG, bgB;
-        parseColor(canvas.bgColor, bgR, bgG, bgB);
+        parseColor(shown_fill(_pMainWin->get_ct_config(), canvas.bgColor), bgR, bgG, bgB);
         cr.save();
         _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
         cr.clip();
@@ -1248,7 +1288,8 @@ void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
         _drawRoundedRect(cr, cx, cy, cw, ch, cr_radius);
         cr.clip();
         cr.rectangle(cx, cy, cw, headerH);
-        cr.set_source_rgba(0.6, 0.6, 0.6, 1.0);
+        const double headerGrey = _pMainWin->get_ct_config()->is_dark() ? 0.4 : 0.6;
+        cr.set_source_rgba(headerGrey, headerGrey, headerGrey, 1.0);
         cr.fill();
         cr.restore();
 
@@ -1261,7 +1302,8 @@ void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
             layout.set_alignment(PANGO_ALIGN_CENTER);
             int textW, textH;
             layout.get_pixel_size(textW, textH);
-            cr.set_source_rgba(0.1, 0.1, 0.1, 0.9);
+            const double nameGrey = _pMainWin->get_ct_config()->is_dark() ? 0.95 : 0.1;
+            cr.set_source_rgba(nameGrey, nameGrey, nameGrey, 0.9);
             cr.move_to(cx + 6 * zoom, cy + (headerH - textH) / 2.0);
             layout.show_in_cairo_context(cr);
         }
@@ -1274,7 +1316,7 @@ void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
 
     // render strokes
     for (const auto& stroke : canvas.strokes) {
-        _drawStroke(cr, stroke, cx, cy, zoom);
+        _drawStroke(cr, stroke, cx, cy, zoom, _pMainWin->get_ct_config());
     }
 
     // draw selection highlights
@@ -1447,17 +1489,18 @@ void CtDrawingOverlay::_drawCanvas(CtCairo& cr,
 
 /*static*/void CtDrawingOverlay::_drawStroke(CtCairo& cr,
                                     const CtDrawingStroke& stroke,
-                                    double cx, double cy, double zoom)
+                                    double cx, double cy, double zoom,
+                                    const CtConfig* pShownIn/*= nullptr*/)
 {
     double r, g, b;
-    parseColor(stroke.color, r, g, b);
+    parseColor(shown_line(pShownIn, stroke.color), r, g, b);
     cr.set_source_rgba(r, g, b, stroke.opacity);
     cr.set_line_width(stroke.lineWidth * zoom);
     cr.set_line_cap(CAIRO_LINE_CAP_ROUND);
     cr.set_line_join(CAIRO_LINE_JOIN_ROUND);
 
     double fr, fg, fb;
-    parseColor(stroke.fillColor, fr, fg, fb);
+    parseColor(shown_fill(pShownIn, stroke.fillColor), fr, fg, fb);
     auto fillAndStroke = [&]() {
         if (stroke.filled) {
             cr.set_source_rgba(fr, fg, fb, stroke.opacity);
@@ -3936,11 +3979,11 @@ void CtDrawingOverlay::_showStrokeContextMenu(const PointerEvent* event)
 {
     auto pMenu = new QMenu{this};
     pMenu->setAttribute(Qt::WA_DeleteOnClose);
-    pMenu->addAction(CtIcons::icon("ct_edit_cut"), _("Cut Strokes"), this, [this]() { _cutSelectedStrokes(); });
-    pMenu->addAction(CtIcons::icon("ct_edit_copy"), _("Copy Strokes"), this, [this]() { _copySelectedStrokes(); });
-    pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); })->setEnabled(not _strokeClipboard.empty());
+    pMenu->addAction(CtIcons::command_icon("ct_edit_cut"), _("Cut Strokes"), this, [this]() { _cutSelectedStrokes(); });
+    pMenu->addAction(CtIcons::command_icon("ct_edit_copy"), _("Copy Strokes"), this, [this]() { _copySelectedStrokes(); });
+    pMenu->addAction(CtIcons::command_icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); })->setEnabled(not _strokeClipboard.empty());
     pMenu->addSeparator();
-    pMenu->addAction(CtIcons::icon("ct_edit_delete"), _("Delete Strokes"), this, [this]() { _deleteSelectedStrokes(); });
+    pMenu->addAction(CtIcons::command_icon("ct_edit_delete"), _("Delete Strokes"), this, [this]() { _deleteSelectedStrokes(); });
     pMenu->popup(event->globalPos);
 }
 
@@ -3955,28 +3998,28 @@ void CtDrawingOverlay::_showContextMenu(const PointerEvent* event)
     auto pMenu = new QMenu{this};
     pMenu->setAttribute(Qt::WA_DeleteOnClose);
     if (onCanvas) {
-        pMenu->addAction(CtIcons::icon("ct_preferences"), _("Canvas Properties..."), this, [this]() { _canvasProperties(); });
+        pMenu->addAction(CtIcons::command_icon("ct_preferences"), _("Canvas Properties..."), this, [this]() { _canvasProperties(); });
         pMenu->addSeparator();
     }
-    pMenu->addAction(CtIcons::icon("ct_edit_cut"), _("Cut Drawing Canvas"), this, [this]() {
+    pMenu->addAction(CtIcons::command_icon("ct_edit_cut"), _("Cut Drawing Canvas"), this, [this]() {
         const CtDrawingCanvas* const pCanvas = _selectedCanvas();
         if (not pCanvas) return;
         setClipboard(*pCanvas);
         _canvasRemove();
     })->setEnabled(onCanvas);
-    pMenu->addAction(CtIcons::icon("ct_edit_copy"), _("Copy Drawing Canvas"), this, [this]() {
+    pMenu->addAction(CtIcons::command_icon("ct_edit_copy"), _("Copy Drawing Canvas"), this, [this]() {
         if (const CtDrawingCanvas* const pCanvas = _selectedCanvas()) setClipboard(*pCanvas);
     })->setEnabled(onCanvas);
     const double zoom = _pMainWin->get_rt_zoom_scale_factor();
     const double pageX = (event->x + _scrollX()) / zoom;
     const double pageY = (event->y + _scrollY()) / zoom;
-    pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Drawing Canvas"), this, [this, pageX, pageY]() { _canvasPasteAt(pageX, pageY); })->setEnabled(hasClipboard());
+    pMenu->addAction(CtIcons::command_icon("ct_edit_paste"), _("Paste Drawing Canvas"), this, [this, pageX, pageY]() { _canvasPasteAt(pageX, pageY); })->setEnabled(hasClipboard());
     if (onCanvas) {
         pMenu->addSeparator();
         if (strokeTool and hasStrokeClipboard()) {
-            pMenu->addAction(CtIcons::icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); });
+            pMenu->addAction(CtIcons::command_icon("ct_edit_paste"), _("Paste Strokes"), this, [this]() { _pasteStrokes(_lastClickCanvasX, _lastClickCanvasY); });
         }
-        pMenu->addAction(CtIcons::icon("ct_edit_delete"), _("Delete Drawing Canvas"), this, [this]() { _canvasDelete(); });
+        pMenu->addAction(CtIcons::command_icon("ct_edit_delete"), _("Delete Drawing Canvas"), this, [this]() { _canvasDelete(); });
     }
     pMenu->popup(event->globalPos);
 }

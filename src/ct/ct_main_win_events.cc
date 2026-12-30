@@ -448,7 +448,7 @@ void CtMainWin::_fill_spell_menu(QMenu* pMenu, CtTextView& view, const int start
     }
     if (suggestions.empty()) pMenu->addAction(QString{_("No Suggestions")})->setEnabled(false);
     pMenu->addSeparator();
-    pMenu->addAction(CtIcons::icon("ct_add"), QString{_("_Add to Dictionary")}.replace("_", "&"), this, [word]() { CtSpell::get().add_to_dictionary(word); });
+    pMenu->addAction(CtIcons::command_icon("ct_add"), QString{_("_Add to Dictionary")}.replace("_", "&"), this, [word]() { CtSpell::get().add_to_dictionary(word); });
     pMenu->addAction(QString{_("_Ignore")}.replace("_", "&"), this, [word]() { CtSpell::get().ignore(word); });
     pMenu->addSeparator();
 }

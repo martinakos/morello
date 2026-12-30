@@ -205,7 +205,7 @@ private:
         else if (isSubmenu) text = key.substr(1);
         pItem->setText(0, text);
         pItem->setData(0, Qt::UserRole, QString::fromStdString(key));
-        if (not icon.empty()) pItem->setIcon(0, CtIcons::icon(icon));
+        if (not icon.empty()) pItem->setIcon(0, CtIcons::command_icon(icon, isSubmenu ? key.substr(1) : key));
         return pItem;
     }
     std::string _to_list(const QTreeWidgetItem* pParent) const {
@@ -269,7 +269,7 @@ static void add_entry(QWidget& parent, CtMainWin* pCtMainWin, UiListEditor& edit
     std::vector<CtDialogs::CtChooseItem> items;
     std::vector<std::string> keys;
     const auto f_add = [&](const std::string& icon, const std::string& key, const CtString& text) {
-        items.push_back({icon, text});
+        items.push_back({icon, text, key});
         keys.push_back(key);
     };
     const std::vector<std::string> present = editor.buttons();

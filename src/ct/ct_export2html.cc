@@ -153,7 +153,7 @@ void CtExport2Html::node_export_to_html(const CtTreeIter& tree_iter,
 
 void CtExport2Html::nodes_all_export_to_multiple_html(const bool all_tree, const CtExportOptions& options)
 {
-    (void)fs::file_set_contents((_images_dir / "home.svg").string(), CtIcons::svg("ct_home"));
+    (void)fs::file_set_contents((_images_dir / "home.svg").string(), CtIcons::export_svg("ct_home"));
 
     CtString tree_links_text = // dont' use R"HTML, it gives unnecessary " "
           "<div class='tree'>\n"
@@ -233,7 +233,7 @@ CtString CtExport2Html::_get_node_icon_html(const CtTreeIter& tree_iter)
     const std::string filename = "icon_" + icon_name + ".png";
     // The icons are inside the program: each one is written once
     if (_exported_icon_names.insert(icon_name).second) {
-        const CtPixbufPtr pixbuf = CtIcons::pixbuf(icon_name, _pCtMainWin->get_tree_store().get_tree_icon_size());
+        const CtPixbufPtr pixbuf = CtIcons::export_pixbuf(icon_name, _pCtMainWin->get_tree_store().get_tree_icon_size());
         if (not pixbuf or not pixbuf->save((_images_dir / filename).string())) {
             ctlog::warn("html export: node icon {} not exported", icon_name);
             return {};
@@ -433,8 +433,11 @@ CtString CtExport2Html::_get_doc_css() const
     const int rtSize = f_size(cfg->rtFont, cfg->rtResetFontSize);
     const CtString msFamily = msDedicated ? CtFontUtil::get_font_family(cfg->monospaceFont) : CtString{CtTextTagTable::monospace_family()};
     const int msSize = msDedicated ? f_size(cfg->monospaceFont, cfg->msResetFontSize) : rtSize;
-    const std::string pageBg = f_hex(cfg->get_rt_bg_color());
-    const std::string pageFg = f_hex(cfg->get_rt_fg_color());
+    const std::string pageBg = f_hex(cfg->get_document_bg_color());
+    const std::string pageFg = f_hex(cfg->get_document_fg_color());
+
+    // a page in the browser is always a light one
+    const auto f_colour = [cfg](const CtThemeColour colour) { return cfg->get_colour(colour, false/*isDark*/); };
 
     CtString css = "  <style type=\"text/css\">\n";
     css += "    body, div.page { font-family: \"" + CtFontUtil::get_font_family(cfg->rtFont) +
@@ -456,10 +459,10 @@ CtString CtExport2Html::_get_doc_css() const
     css += "    div.page p { margin: 0; }\n";
     // The spaces at the start of a line are the indentation of code
     css += "    div.page p, div.page td, div.page th { white-space: pre-wrap; }\n";
-    css += "    div.page h1.title { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
-    css += "    .tree, .tree-panel { color: " + cfg->ttDefFg + "; background: " + cfg->ttDefBg + "; }\n";
+    css += "    div.page h1.title { color: " + f_colour(CtThemeColour::TreeText) + "; background: " + f_colour(CtThemeColour::TreeBackground) + "; }\n";
+    css += "    .tree, .tree-panel { color: " + f_colour(CtThemeColour::TreeText) + "; background: " + f_colour(CtThemeColour::TreeBackground) + "; }\n";
     css += "    .page-panel, .page-panel iframe { background: " + pageBg + "; }\n";
-    css += "    .tree li:hover { color: " + cfg->ttSelFg + "; background: " + cfg->ttSelBg + "; }\n";
+    css += "    .tree li:hover { color: " + f_colour(CtThemeColour::TreeSelectedText) + "; background: " + f_colour(CtThemeColour::TreeSelectedBackground) + "; }\n";
     css += "    img.ct-node-icon { vertical-align: text-bottom; border: none; }\n";
     css += "  </style>\n";
     return css;

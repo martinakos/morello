@@ -27,25 +27,10 @@
 #include "ct_misc_utils.h"
 #include <QCheckBox>
 #include <QDoubleSpinBox>
-#include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
-#include <QRadioButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
-
-namespace {
-
-// Four colours that go together, for the tree or for the page
-struct ColourSet
-{
-    std::string fg, bg, selFg, selBg;
-    bool operator==(const ColourSet& other) const {
-        return fg == other.fg and bg == other.bg and selFg == other.selFg and selBg == other.selBg;
-    }
-};
-
-} // namespace
 
 void CtPrefDlg::_page_format(QVBoxLayout* pPage)
 {
@@ -53,7 +38,7 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
     // A colour that may be left out: then the text keeps the one it has
     const auto f_icon = [this](QBoxLayout* pLayout, const char* icon) {
         auto pLabel = new QLabel;
-        pLabel->setPixmap(CtIcons::pixmap(icon, 16, devicePixelRatioF()));
+        pLabel->setPixmap(CtIcons::command_pixmap(icon, 16, devicePixelRatioF()));
         pLayout->addWidget(pLabel);
     };
     const auto f_optional_colour = [this, f_changed, f_icon](QHBoxLayout* pRow, const char* icon, const CtString& text, std::string& value, const char* first) {
@@ -122,80 +107,5 @@ void CtPrefDlg::_page_format(QVBoxLayout* pPage)
         pMonospace->addLayout(pRow);
     }
     _fonts(pPage);
-    pPage->addStretch();
-}
-
-void CtPrefDlg::_page_theme(QVBoxLayout* pPage)
-{
-    const auto f_colours = [this, pPage](const char* name, const CtString& title, const ColourSet& light, const ColourSet& dark,
-                                         std::string& fg, std::string& bg, std::string& selFg, std::string& selBg) {
-        QVBoxLayout* pGroup = _group(pPage, title);
-        auto pLight = new QRadioButton{_("Light Background, Dark Text")};
-        auto pDark = new QRadioButton{_("Dark Background, Light Text")};
-        auto pCustom = new QRadioButton{_("Custom Background")};
-        pLight->setObjectName(QString{name} + "_light");
-        pDark->setObjectName(QString{name} + "_dark");
-        pCustom->setObjectName(QString{name} + "_custom");
-        const ColourSet now{fg, bg, selFg, selBg};
-        (now == light ? pLight : now == dark ? pDark : pCustom)->setChecked(true);
-        auto pBox = new QWidget;
-        auto pColours = new QHBoxLayout{pBox};
-        pColours->setContentsMargins(0, 0, 0, 0);
-        const auto f_changed = [this]() { _update_theme(); };
-        const auto f_add = [&](const CtString& label, const CtString& toolTip, std::string& value) {
-            if (not label.empty()) pColours->addWidget(new QLabel{label});
-            pColours->addWidget(_colour_button(value, toolTip, f_changed));
-        };
-        f_add("", _("Background"), bg);
-        f_add(_("Text"), _("Text"), fg);
-        f_add(_("Selection Background"), _("Selection Background"), selBg);
-        f_add(_("Text"), _("Selection Foreground"), selFg);
-        pBox->setEnabled(pCustom->isChecked());
-        connect(pCustom, &QRadioButton::toggled, pBox, &QWidget::setEnabled);
-        const auto f_connect = [this, f_changed, &fg, &bg, &selFg, &selBg](QRadioButton* pRadio, const ColourSet& set) {
-            connect(pRadio, &QRadioButton::toggled, this, [this, set, f_changed, &fg, &bg, &selFg, &selBg](const bool on) {
-                if (not on) return;
-                fg = set.fg;
-                bg = set.bg;
-                selFg = set.selFg;
-                selBg = set.selBg;
-                for (const auto& f_refresh : _colourButtonsRefresh) f_refresh();
-                f_changed();
-            });
-        };
-        f_connect(pLight, light);
-        f_connect(pDark, dark);
-        pGroup->addWidget(pLight);
-        pGroup->addWidget(pDark);
-        auto pCustomRow = new QHBoxLayout;
-        pCustomRow->addWidget(pCustom);
-        pCustomRow->addWidget(pBox);
-        pCustomRow->addStretch();
-        pGroup->addLayout(pCustomRow);
-    };
-    f_colours("tree", _("Node Tree"),
-              {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG},
-              {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG},
-              _pConfig->ttDefFg, _pConfig->ttDefBg, _pConfig->ttSelFg, _pConfig->ttSelBg);
-    f_colours("page", _("Page"),
-              {CtConst::PAGE_LIGHT_FG, CtConst::PAGE_LIGHT_BG, CtConst::PAGE_LIGHT_SEL_FG, CtConst::PAGE_LIGHT_SEL_BG},
-              {CtConst::PAGE_DARK_FG, CtConst::PAGE_DARK_BG, CtConst::PAGE_DARK_SEL_FG, CtConst::PAGE_DARK_SEL_BG},
-              _pConfig->rtDefFg, _pConfig->rtDefBg, _pConfig->rtSelFg, _pConfig->rtSelBg);
-
-    QVBoxLayout* pIcons = _group(pPage, _("Icon Theme"));
-    const auto f_icons = [this, pIcons](const char* iconSet, const CtString& text) {
-        auto pButton = new QPushButton{text};
-        pButton->setObjectName(QString{"icons_"} + iconSet);
-        pButton->setAutoDefault(false);
-        pIcons->addWidget(pButton);
-        connect(pButton, &QPushButton::clicked, this, [this, iconSet]() {
-            _pConfig->iconSet = iconSet;
-            CtIcons::set_icon_set(_pConfig->iconSet);
-            _for_each_window([](CtMainWin* pWin) { pWin->icon_set_changed(); });
-        });
-    };
-    f_icons("dark", _("Set Dark Theme Icons"));
-    f_icons("light", _("Set Light Theme Icons"));
-    f_icons("cherrytree", _("Set Default Icons"));
     pPage->addStretch();
 }

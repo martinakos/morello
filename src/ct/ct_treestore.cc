@@ -536,7 +536,9 @@ QVariant CtTreeStore::data(const QModelIndex& index, int role) const
             return font;
         }
         case Qt::ForegroundRole: {
-            const QColor color = to_qcolor(row.data.foregroundRgb24.empty() ? _pCtMainWin->get_ct_config()->ttDefFg : row.data.foregroundRgb24);
+            const CtConfig& config = *_pCtMainWin->get_ct_config();
+            const QColor color = to_qcolor(row.data.foregroundRgb24.empty() ? config.get_colour(CtThemeColour::TreeText) :
+                                           config.shown_ink(row.data.foregroundRgb24, config.get_colour(CtThemeColour::TreeBackground)));
             return color.isValid() ? QVariant{color} : QVariant{};
         }
         default: return QVariant{};

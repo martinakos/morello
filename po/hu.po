@@ -2410,6 +2410,12 @@ msgstr "Hivatkozás eltávolítása a kijelölt szövegről"
 msgid "Theme"
 msgstr "Megjelenés"
 
+msgid "Dark"
+msgstr "Sötét"
+
+msgid "Light"
+msgstr "Világos"
+
 msgid "Toolbar"
 msgstr "Eszköztár"
 
@@ -2710,36 +2716,6 @@ msgstr "Szövegszín"
 
 msgid "Small"
 msgstr "Apró"
-
-msgid "Light Background, Dark Text"
-msgstr "Világos háttér, sötét szöveg"
-
-msgid "Dark Background, Light Text"
-msgstr "Sötét háttér, világos szöveg"
-
-msgid "Custom Background"
-msgstr "Egyéni háttér"
-
-msgid "Selection Background"
-msgstr "Kijelölés háttere"
-
-msgid "Selection Foreground"
-msgstr "Kijelölés színe"
-
-msgid "Page"
-msgstr "Oldal"
-
-msgid "Icon Theme"
-msgstr "Ikonok témája"
-
-msgid "Set Dark Theme Icons"
-msgstr "Sötét témájú (fehér) ikonok"
-
-msgid "Set Light Theme Icons"
-msgstr "Világos témájú (fekete) ikonok"
-
-msgid "Set Default Icons"
-msgstr "Alapértelmezett ikonok"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Billentyűparancs szerkesztése"

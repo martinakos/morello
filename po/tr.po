@@ -2409,6 +2409,12 @@ msgstr "Seçili Linki Çıkar"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Koyu"
+
+msgid "Light"
+msgstr "Açık"
+
 msgid "Toolbar"
 msgstr "Araç Çubuğu"
 
@@ -2709,36 +2715,6 @@ msgstr "Metin Rengi"
 
 msgid "Small"
 msgstr "Küçük"
-
-msgid "Light Background, Dark Text"
-msgstr "Açık Renk Arkaplan, Koyu Renk Metin"
-
-msgid "Dark Background, Light Text"
-msgstr "Koyu Renk Arkaplan, Açık Renk Metin"
-
-msgid "Custom Background"
-msgstr "Özel Arkaplan"
-
-msgid "Selection Background"
-msgstr "Seçili Zemin Rengi"
-
-msgid "Selection Foreground"
-msgstr "Seçili Yazı Rengi"
-
-msgid "Page"
-msgstr "Sayfa"
-
-msgid "Icon Theme"
-msgstr "Simge Teması"
-
-msgid "Set Dark Theme Icons"
-msgstr "Koyu Tema Simgelerini Ayarla"
-
-msgid "Set Light Theme Icons"
-msgstr "Açık Tema Simgelerini Ayarla"
-
-msgid "Set Default Icons"
-msgstr "Varsayılan Simgeleri Ayarla"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Klavye Kısayollarını Düzenle"

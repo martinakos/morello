@@ -2410,6 +2410,12 @@ msgstr "Odbaci odabrani link"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Tamna"
+
+msgid "Light"
+msgstr "Svijetla"
+
 msgid "Toolbar"
 msgstr "Alatna traka"
 
@@ -2712,36 +2718,6 @@ msgstr "Boja teksta"
 
 msgid "Small"
 msgstr "Malo"
-
-msgid "Light Background, Dark Text"
-msgstr "Svijetla pozadina, tamni tekst"
-
-msgid "Dark Background, Light Text"
-msgstr "Tamna pozadina, svijetli tekst"
-
-msgid "Custom Background"
-msgstr "Prilagođena pozadina"
-
-msgid "Selection Background"
-msgstr "Pozadinski odabir"
-
-msgid "Selection Foreground"
-msgstr "Primarni odabir"
-
-msgid "Page"
-msgstr "Stranica"
-
-msgid "Icon Theme"
-msgstr "Tema ikona"
-
-msgid "Set Dark Theme Icons"
-msgstr "Postavite tamnu temu"
-
-msgid "Set Light Theme Icons"
-msgstr "Postavite svijetlu temu"
-
-msgid "Set Default Icons"
-msgstr "Vrati defaultne ikone"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Uredi prečac tipkovnice"

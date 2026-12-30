@@ -124,7 +124,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLin
         pRow->setContentsMargins(0, 0, 0, 0);
         pRow->addWidget(target.pEntry, 1);
         if (canBrowse) {
-            target.pBrowse = new QPushButton{CtIcons::icon("ct_open"), QString{}};
+            target.pBrowse = new QPushButton{CtIcons::command_icon("ct_open"), QString{}};
             target.pBrowse->setAutoDefault(false);
             pRow->addWidget(target.pBrowse);
         }
@@ -171,9 +171,9 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLin
         const size_t space = name.find(" ");
         // of h2-1 Fruit, only the level and the text
         if (CtString::npos != space and 0 != CtStrUtil::is_header_anchor_name(name.substr(0, space))) {
-            pPlace->addItem(CtIcons::icon("ct_fmt-txt-" + name.raw().substr(0, 2)), name.substr(space + 1), QString{name});
+            pPlace->addItem(CtIcons::command_icon("ct_fmt-txt-" + name.raw().substr(0, 2)), name.substr(space + 1), QString{name});
         }
-        else pPlace->addItem(CtIcons::icon("ct_anchor"), name, QString{name});
+        else pPlace->addItem(CtIcons::command_icon("ct_anchor"), name, QString{name});
     };
     const auto f_only_start = [pPlace]() {
         pPlace->clear();

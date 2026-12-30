@@ -2421,6 +2421,12 @@ msgstr "Omite linkul selectat"
 msgid "Theme"
 msgstr "Temă"
 
+msgid "Dark"
+msgstr "Întunecată"
+
+msgid "Light"
+msgstr "Deschisă"
+
 msgid "Toolbar"
 msgstr "Bar unelte"
 
@@ -2721,36 +2727,6 @@ msgstr "Culoarea textului"
 
 msgid "Small"
 msgstr "Mic"
-
-msgid "Light Background, Dark Text"
-msgstr "Fundal deschis, text întunecat la culoare"
-
-msgid "Dark Background, Light Text"
-msgstr "Fundal închis, text deschis la culoare"
-
-msgid "Custom Background"
-msgstr "Fundal ajustabil"
-
-msgid "Selection Background"
-msgstr "Fundal selecție"
-
-msgid "Selection Foreground"
-msgstr "Suprafață selecție"
-
-msgid "Page"
-msgstr "Pagină"
-
-msgid "Icon Theme"
-msgstr "Temă pictograme"
-
-msgid "Set Dark Theme Icons"
-msgstr "Aplică pictograme pentru tema întunecată"
-
-msgid "Set Light Theme Icons"
-msgstr "Aplică pictograme temă luminată"
-
-msgid "Set Default Icons"
-msgstr "Aplică pictograme implicite"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Editează scurtătura de tastatură"

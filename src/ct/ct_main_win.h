@@ -144,7 +144,8 @@ public:
     // The spelling was switched on or off, or has another language
     void spell_check_changed();
     // The icons of the configuration are other ones
-    void icon_set_changed();
+    // The colours and the icons, after the theme is another one
+    void theme_changed();
     // All the preferences may be different
     void preferences_changed();
     void menu_rebuild_tool_strip();

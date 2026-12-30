@@ -123,6 +123,7 @@ private:
     };
     int _set_id(std::vector<int> idxs);
     void _sort_set(Set& set) const;
+    const CtConfig& _config() const;
     void _init_tag(CtTextTag& tag, const std::string& propertyName, const std::string& propertyValue) const;
 
     const CtConfig* const _pCtConfig;

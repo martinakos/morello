@@ -2407,6 +2407,12 @@ msgstr "Avfärda markerad länk"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Mörkt"
+
+msgid "Light"
+msgstr "Ljust"
+
 msgid "Toolbar"
 msgstr "Verktygsfält"
 
@@ -2707,36 +2713,6 @@ msgstr "Textfärg"
 
 msgid "Small"
 msgstr "Liten"
-
-msgid "Light Background, Dark Text"
-msgstr "Ljus bakgrund, mörk text"
-
-msgid "Dark Background, Light Text"
-msgstr "Mörk bakgrund, ljus text"
-
-msgid "Custom Background"
-msgstr "Anpassad bakgrund"
-
-msgid "Selection Background"
-msgstr "Markeringsbakgrund"
-
-msgid "Selection Foreground"
-msgstr "Markeringsförgrund"
-
-msgid "Page"
-msgstr "Sida"
-
-msgid "Icon Theme"
-msgstr "Ikontema"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ange mörka temaikoner"
-
-msgid "Set Light Theme Icons"
-msgstr "Ange ljusa temaikoner"
-
-msgid "Set Default Icons"
-msgstr "Ange standardikoner"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Redigera tangentbordsgenväg"

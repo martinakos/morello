@@ -134,7 +134,7 @@ QWidget* note(const char* icon, const CtString& text)
     auto pLayout = new QHBoxLayout{pWidget};
     pLayout->setContentsMargins(0, 0, 0, 0);
     auto pIcon = new QLabel;
-    pIcon->setPixmap(CtIcons::icon(icon).pixmap(20, 20));
+    pIcon->setPixmap(CtIcons::command_icon(icon).pixmap(20, 20));
     pLayout->addWidget(pIcon);
     auto pLabel = new QLabel{text};
     pLabel->setTextFormat(Qt::PlainText);
@@ -449,6 +449,7 @@ private:
         QDateTime    before;
     };
     QWidget* _make_filters();
+    void     _colour_filters();
     void     _make_shortcuts();
     Dates    _make_dates(const CtString& name, const char* id);
     static void _show_dates(const Dates& dates);
@@ -477,7 +478,7 @@ private:
     CtChoiceBar*     _pScope;
     CtToggleButton*  _pReplaceMode;
     CtToggleButton*  _pFiltersButton;
-    QWidget*         _pFilters;
+    QWidget*         _pFilters{nullptr};
     QCheckBox*       _pContent;
     QCheckBox*       _pNames;
     QCheckBox*       _pCanvases;
@@ -549,7 +550,7 @@ SearchDialog::SearchDialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFi
     _pFind->lineEdit()->setTextMargins(isRightToLeft() ? width : 0, 0, isRightToLeft() ? 0 : width, 0);
     _pRegExpHelp = new QToolButton;
     _pRegExpHelp->setAutoRaise(true);
-    _pRegExpHelp->setIcon(CtIcons::icon("ct_help"));
+    _pRegExpHelp->setIcon(CtIcons::command_icon("ct_help"));
     _pRegExpHelp->setToolTip(CtString{_("Regular Expression")} + ": " + _("Online Manual"));
     connect(_pRegExpHelp, &QToolButton::clicked, this, []() { (void)CtOpen::web("https://www.pcre.org/current/doc/html/pcre2syntax.html"); });
     _pSearchButton = new QPushButton{_("Search")};
@@ -591,6 +592,7 @@ SearchDialog::SearchDialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFi
     pScopeRow->addWidget(_pFiltersButton);
     pLayout->addLayout(pScopeRow);
     pLayout->addWidget(_pFilters = _make_filters());
+    _colour_filters();
 
     // ---- the matches, and above them one tick for all
     auto pMatches = new QVBoxLayout;
@@ -691,14 +693,18 @@ void SearchDialog::_make_shortcuts()
     }
 }
 
+void SearchDialog::_colour_filters()
+{
+    QPalette colours; // only this one, for the others to follow the theme
+    colours.setColor(QPalette::Window, CtStyleColours::get(palette()).side);
+    _pFilters->setPalette(colours);
+}
+
 QWidget* SearchDialog::_make_filters()
 {
     auto pBox = new QFrame;
     pBox->setObjectName("filters");
     pBox->setAutoFillBackground(true);
-    QPalette colours = pBox->palette();
-    colours.setColor(QPalette::Window, CtStyleColours::get(colours).side);
-    pBox->setPalette(colours);
     auto pGrid = new QGridLayout{pBox};
     pGrid->setContentsMargins(14, 10, 14, 12);
     pGrid->setHorizontalSpacing(26);
@@ -1059,6 +1065,10 @@ bool SearchDialog::eventFilter(QObject* pObject, QEvent* pEvent)
 
 bool SearchDialog::event(QEvent* pEvent)
 {
+    if (QEvent::PaletteChange == pEvent->type() and _pFilters) {
+        _colour_filters();
+        _pRegExpHelp->setIcon(CtIcons::command_icon("ct_help"));
+    }
     // The style gives a window the least width for its title, and then the layout does not make it wider for the filters
     if (QEvent::LayoutRequest == pEvent->type()) setMinimumWidth(std::max(minimumWidth(), layout()->totalMinimumSize().width()));
     return QDialog::event(pEvent);

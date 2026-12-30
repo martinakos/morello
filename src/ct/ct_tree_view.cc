@@ -75,7 +75,7 @@ protected:
         const qreal dpr = pOption->widget ? pOption->widget->devicePixelRatioF() : 1.0;
         const int gap = 2;
         // The lock of one colour has the colour of the name, to be seen on any background
-        const bool isLock = "ct_locked" == auxName and CtIcons::is_set_of_one_colour();
+        const bool isLock = "ct_locked" == auxName;
         const QColor colour = pOption->palette.color(pOption->state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text);
         const QString aux = isLock ? auxName + colour.name() : QString::number(CtIcons::icon(auxName.toStdString()).cacheKey());
         const QString key = QString{"ct_tree_%1_%2_%3_%4"}.arg(pOption->icon.cacheKey()).arg(aux).arg(size.width()).arg(dpr);
@@ -284,10 +284,10 @@ void CtTreeView::apply_config()
         const QColor color = to_qcolor(text);
         if (color.isValid()) colours.setColor(role, color);
     };
-    f_set(QPalette::Text, _pCtConfig->ttDefFg);
-    f_set(QPalette::Base, _pCtConfig->ttDefBg);
-    f_set(QPalette::HighlightedText, _pCtConfig->ttSelFg);
-    f_set(QPalette::Highlight, _pCtConfig->ttSelBg);
+    f_set(QPalette::Text, _pCtConfig->get_colour(CtThemeColour::TreeText));
+    f_set(QPalette::Base, _pCtConfig->get_colour(CtThemeColour::TreeBackground));
+    f_set(QPalette::HighlightedText, _pCtConfig->get_colour(CtThemeColour::TreeSelectedText));
+    f_set(QPalette::Highlight, _pCtConfig->get_colour(CtThemeColour::TreeSelectedBackground));
     colours.setColor(QPalette::Mid, CtStyleColours::get(colours.color(QPalette::Base).lightness() < 128).line); // the line around
     setPalette(colours);
     if (_pTreeStore) {

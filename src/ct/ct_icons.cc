@@ -22,29 +22,37 @@
 
 
 #include "ct_icons.h"
+#include "ct_style.h"
 #include "ct_string.h"
 #include <QFile>
+#include <QIconEngine>
 #include <QMimeDatabase>
 #include <QPainter>
 #include <QSvgRenderer>
+#include <algorithm>
 #include <map>
+#include <vector>
 
-static QString s_folder;
+static bool s_isDark{false};
 static std::map<std::string, QIcon> s_icons;
 
-static QString icon_path(const std::string& name)
+static QString icon_path(const std::string& name, const bool isDark)
 {
     const QString file = QString::fromStdString(name) + ".svg";
-    if (not s_folder.isEmpty() and QFile::exists(s_folder + file)) return s_folder + file;
-    return ":/icons/" + file;
+    const QString ofSet = (isDark ? ":/icons/Breeze_Dark_icons/" : ":/icons/Breeze_Light_icons/") + file;
+    return QFile::exists(ofSet) ? ofSet : ":/icons/" + file;
 }
 
-void CtIcons::set_icon_set(const std::string& iconSet)
+static QByteArray read_svg(const QString& path)
 {
-    const QString folder = iconSet == "light" ? ":/icons/Breeze_Light_icons/" : iconSet == "dark" ? ":/icons/Breeze_Dark_icons/" : "";
-    if (folder == s_folder) return;
-    s_folder = folder;
-    s_icons.clear();
+    QFile file{path};
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray{};
+}
+
+void CtIcons::set_dark(const bool isDark)
+{
+    s_icons.clear(); // the colours of the theme may be others
+    s_isDark = isDark;
 }
 
 static QString line_icon_path(const std::string& command, const std::string& image)
@@ -56,54 +64,111 @@ static QString line_icon_path(const std::string& command, const std::string& ima
     return {};
 }
 
-bool CtIcons::is_set_of_one_colour() { return not s_folder.isEmpty(); }
-
 bool CtIcons::has_line_icon(const std::string& command, const std::string& image)
 {
     return not line_icon_path(command, image).isEmpty();
 }
 
+namespace {
+
+// Draws the lines at the size that is asked for, and with the colour of the state
+class LineIconEngine : public QIconEngine
+{
+public:
+    LineIconEngine(QByteArray svg, const QColor& colour, const QColor& checkedColour, const QColor& disabledColour)
+     : _svg{std::move(svg)}, _colour{colour}, _checkedColour{checkedColour}, _disabledColour{disabledColour} {}
+    QIconEngine* clone() const override { return new LineIconEngine{_svg, _colour, _checkedColour, _disabledColour}; }
+    void paint(QPainter* pPainter, const QRect& rect, const QIcon::Mode mode, const QIcon::State state) override {
+        const qreal ratio = pPainter->device()->devicePixelRatioF();
+        QPixmap picture = pixmap((QSizeF{rect.size()} * ratio).toSize(), mode, state);
+        picture.setDevicePixelRatio(ratio);
+        pPainter->drawPixmap(rect.topLeft(), picture);
+    }
+    QPixmap pixmap(const QSize& size, const QIcon::Mode mode, const QIcon::State state) override {
+        if (size.isEmpty()) return {};
+        const int place = QIcon::Disabled == mode ? 2 : QIcon::On == state ? 1 : 0;
+        for (const Picture& picture : _pictures) {
+            if (picture.place == place and picture.pixmap.size() == size) return picture.pixmap;
+        }
+        const QColor& colour = 2 == place ? _disabledColour : 1 == place ? _checkedColour : _colour;
+        QSvgRenderer renderer{QByteArray{_svg}.replace("currentColor", colour.name().toLatin1())};
+        QPixmap picture{size};
+        picture.fill(Qt::transparent);
+        QPainter painter{&picture};
+        const int side = std::min(size.width(), size.height());
+        renderer.render(&painter, QRectF{(size.width() - side) / 2.0, (size.height() - side) / 2.0, qreal(side), qreal(side)});
+        painter.end();
+        _pictures.push_back({place, picture});
+        return picture;
+    }
+private:
+    struct Picture { int place; QPixmap pixmap; };
+    const QByteArray     _svg;
+    const QColor         _colour, _checkedColour, _disabledColour;
+    std::vector<Picture> _pictures;
+};
+
+} // namespace
+
+static QIcon coloured_icon(const QByteArray& svg, const QColor& colour, const QColor& checkedColour, const QColor& disabledColour)
+{
+    return QIcon{new LineIconEngine{svg, colour, checkedColour, disabledColour}};
+}
+
 QIcon CtIcons::line_icon(const std::string& command, const std::string& image, const QColor& colour, const QColor& checkedColour, const QColor& disabledColour)
 {
-    QIcon icon;
-    QFile file{line_icon_path(command, image)};
-    if (file.fileName().isEmpty() or not file.open(QIODevice::ReadOnly)) return icon;
-    const QByteArray svg = file.readAll();
-    const auto f_add = [&](const QColor& color, const QIcon::Mode mode, const QIcon::State state) {
-        QSvgRenderer renderer{QByteArray{svg}.replace("currentColor", color.name().toLatin1())};
-        // each size that a button may ask for, also on a screen of twice the points
-        for (const int size : {16, 20, 24, 32, 40, 48, 64}) {
-            QPixmap picture{size, size};
-            picture.fill(Qt::transparent);
-            QPainter painter{&picture};
-            renderer.render(&painter);
-            painter.end();
-            icon.addPixmap(picture, mode, state);
-        }
-    };
-    f_add(colour, QIcon::Normal, QIcon::Off);
-    f_add(checkedColour, QIcon::Normal, QIcon::On);
-    f_add(disabledColour, QIcon::Disabled, QIcon::Off);
-    f_add(disabledColour, QIcon::Disabled, QIcon::On);
-    return icon;
+    const QByteArray svg = read_svg(line_icon_path(command, image));
+    return svg.isEmpty() ? QIcon{} : coloured_icon(svg, colour, checkedColour, disabledColour);
+}
+
+QIcon CtIcons::command_icon(const std::string& image, const std::string& command/*= ""*/)
+{
+    if ("ct_shield" == image) return icon(image);
+    const std::string key = "/" + command + "/" + image;
+    const auto it = s_icons.find(key);
+    if (it != s_icons.end()) return it->second;
+    const CtStyleColours& colours = CtStyleColours::get(s_isDark);
+    const bool isBin = "ct_edit_delete" == image;
+    const QColor colour = not isBin ? colours.text : s_isDark ? QColor{0xfff2777a} : QColor{0xffc01c28};
+    // as a disabled text is
+    const QColor disabled = QColor::fromRgbF((colours.text.redF() + colours.strip.redF()) / 2, (colours.text.greenF() + colours.strip.greenF()) / 2,
+                                             (colours.text.blueF() + colours.strip.blueF()) / 2);
+    const QIcon lines = line_icon(command, image, colour, colour, disabled);
+    return s_icons[key] = lines.isNull() ? icon(image) : lines;
+}
+
+QPixmap CtIcons::command_pixmap(const std::string& image, const int size, const qreal devicePixelRatio/*= 1.0*/)
+{
+    return command_icon(image).pixmap(QSize{size, size}, devicePixelRatio);
 }
 
 bool CtIcons::exists(const std::string& name)
 {
-    return QFile::exists(icon_path(name));
+    return QFile::exists(icon_path(name, s_isDark));
 }
 
-std::string CtIcons::svg(const std::string& name)
+std::string CtIcons::export_svg(const std::string& name)
 {
-    QFile file{icon_path(name)};
-    return file.open(QIODevice::ReadOnly) ? file.readAll().toStdString() : std::string{};
+    return read_svg(icon_path(name, false/*isDark*/)).toStdString();
+}
+
+CtPixbufPtr CtIcons::export_pixbuf(const std::string& name, const int size)
+{
+    return CtPixbuf::create(QIcon{icon_path(name, false/*isDark*/)}.pixmap(QSize{size, size}, 1.0).toImage());
 }
 
 QIcon CtIcons::icon(const std::string& name)
 {
     const auto it = s_icons.find(name);
     if (it != s_icons.end()) return it->second;
-    const QString path = icon_path(name);
+    const QString path = icon_path(name, s_isDark);
+    if (s_isDark) {
+        // the ones without a colour of their own would be black
+        if (const QByteArray svg = read_svg(path); svg.contains("currentColor")) {
+            const CtStyleColours& colours = CtStyleColours::get(true/*isDark*/);
+            return s_icons[name] = coloured_icon(svg, colours.text, colours.text, colours.quiet);
+        }
+    }
     return s_icons[name] = QFile::exists(path) ? QIcon{path} : QIcon{};
 }
 

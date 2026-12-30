@@ -65,7 +65,7 @@ std::string CtKeyFile::to_data() const
     for (const Group& group : _groups) {
         if (not data.empty()) data += '\n';
         data += "[" + group.name + "]\n";
-        for (const auto& [key, value] : group.entries) data += key + "=" + value + "\n";
+        for (const auto& [key, value] : group.entries) data += '#' == key.front() ? key + "\n" : key + "=" + value + "\n";
     }
     return data;
 }
@@ -91,7 +91,9 @@ std::vector<std::string> CtKeyFile::get_keys(const std::string& groupName) const
     std::vector<std::string> keys;
     for (const Group& group : _groups) {
         if (group.name != groupName) continue;
-        for (const auto& entry : group.entries) keys.push_back(entry.first);
+        for (const auto& entry : group.entries) {
+            if ('#' != entry.first.front()) keys.push_back(entry.first);
+        }
     }
     return keys;
 }
@@ -170,6 +172,16 @@ void CtKeyFile::set_value(const std::string& groupName, const std::string& key, 
         }
     }
     pGroup->entries.emplace_back(key, value);
+}
+
+void CtKeyFile::add_comment(const std::string& groupName, const std::string& text)
+{
+    for (Group& group : _groups) {
+        if (group.name != groupName) continue;
+        group.entries.emplace_back("#" + text, "");
+        return;
+    }
+    _groups.push_back(Group{groupName, {{"#" + text, ""}}});
 }
 
 void CtKeyFile::set_string(const std::string& group, const std::string& key, const std::string& text)

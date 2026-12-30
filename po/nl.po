@@ -2414,6 +2414,12 @@ msgstr "Geselecteerde afbeelding afwijzen"
 msgid "Theme"
 msgstr "Thema"
 
+msgid "Dark"
+msgstr "Donker"
+
+msgid "Light"
+msgstr "Licht"
+
 msgid "Toolbar"
 msgstr "Knoppenbalk"
 
@@ -2714,37 +2720,6 @@ msgstr "Tekstkleur"
 
 msgid "Small"
 msgstr "Klein"
-
-msgid "Light Background, Dark Text"
-msgstr "Lichte achtergrond, donkere tekst"
-
-msgid "Dark Background, Light Text"
-msgstr "Donkere achtergrond, lichte tekst"
-
-msgid "Custom Background"
-msgstr "Aangepaste achtergrond"
-
-msgid "Selection Background"
-msgstr "Selectie achtergrondkleur"
-
-# Change English source to: "Text_color"?
-msgid "Selection Foreground"
-msgstr "Tekstkleur voorgrond"
-
-msgid "Page"
-msgstr "Pagina"
-
-msgid "Icon Theme"
-msgstr "Iconen thema"
-
-msgid "Set Dark Theme Icons"
-msgstr "Stel donkere thema iconen in"
-
-msgid "Set Light Theme Icons"
-msgstr "Stel lichte thema iconen in"
-
-msgid "Set Default Icons"
-msgstr "Stel standaard iconen in"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Pas sneltoets aan"

@@ -2404,6 +2404,12 @@ msgstr "تجاهل الارتباط المحدد"
 msgid "Theme"
 msgstr "المظهر"
 
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Light"
+msgstr "فاتح"
+
 msgid "Toolbar"
 msgstr "شريط الأدوات"
 
@@ -2704,36 +2710,6 @@ msgstr "لون النص"
 
 msgid "Small"
 msgstr "صغير"
-
-msgid "Light Background, Dark Text"
-msgstr "خلفية فاتحة, نص غامق"
-
-msgid "Dark Background, Light Text"
-msgstr "خلفية غامقة, نص فاتح"
-
-msgid "Custom Background"
-msgstr "تخصيص الخلفية"
-
-msgid "Selection Background"
-msgstr "الخلفية المحددة"
-
-msgid "Selection Foreground"
-msgstr "المقدمة المحددة"
-
-msgid "Page"
-msgstr "الصفحة"
-
-msgid "Icon Theme"
-msgstr "مظهر الأيقونات"
-
-msgid "Set Dark Theme Icons"
-msgstr "استخدام أيقونات غامقة اللون"
-
-msgid "Set Light Theme Icons"
-msgstr "استخدام أيقونات فاتحة اللون"
-
-msgid "Set Default Icons"
-msgstr "استخدام كأيقونات إفتراضية"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "تعديل إختصارات لوحة المفاتيخ"

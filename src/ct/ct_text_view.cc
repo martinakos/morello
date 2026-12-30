@@ -59,7 +59,7 @@ CtTextView::CtTextView(CtPageContext* pContext, QWidget* pParent/*= nullptr*/, c
     connect(horizontalScrollBar(), &QScrollBar::rangeChanged, this, [this]() { _apply_minimum_extent(); });
     _pHost = std::make_unique<CtObjectHost>(this, pContext);
     const CtConfig* const pConfig = pContext->get_ct_config();
-    set_colors(to_qcolor(pConfig->rtDefFg), to_qcolor(pConfig->rtDefBg), to_qcolor(pConfig->rtSelFg), to_qcolor(pConfig->rtSelBg));
+    set_theme_colors(*pConfig);
     connect(this, &QTextEdit::cursorPositionChanged, this, &CtTextView::_on_view_cursor_moved);
     connect(this, &QTextEdit::selectionChanged, this, &CtTextView::_on_view_cursor_moved);
     _connFormats = pContext->get_text_tag_table()->signal_formats_changed().connect([this]() {
@@ -80,6 +80,12 @@ CtTextView::~CtTextView()
     _connFormats.disconnect();
     set_buffer(nullptr); // the text belongs to the buffer, and may be deleted before QTextEdit
     _pHost.reset();
+}
+
+void CtTextView::set_theme_colors(const CtConfig& config)
+{
+    set_colors(to_qcolor(config.get_colour(CtThemeColour::PageText)), to_qcolor(config.get_colour(CtThemeColour::PageBackground)),
+               to_qcolor(config.get_colour(CtThemeColour::PageSelectedText)), to_qcolor(config.get_colour(CtThemeColour::PageSelectedBackground)));
 }
 
 void CtTextView::set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground)

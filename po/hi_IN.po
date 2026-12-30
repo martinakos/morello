@@ -2405,6 +2405,12 @@ msgstr "चयनित लिंक को खारिज करें"
 msgid "Theme"
 msgstr "थीम"
 
+msgid "Dark"
+msgstr "डार्क"
+
+msgid "Light"
+msgstr "लाइट"
+
 msgid "Toolbar"
 msgstr "टूलबार"
 
@@ -2705,36 +2711,6 @@ msgstr "टेक्स्ट का रंग"
 
 msgid "Small"
 msgstr "छोटा"
-
-msgid "Light Background, Dark Text"
-msgstr "लाइट बैकग्राउंड, डार्क  टेक्स्ट"
-
-msgid "Dark Background, Light Text"
-msgstr "डार्क बैकग्राउंड, लाइट टेक्स्ट"
-
-msgid "Custom Background"
-msgstr "कस्टम बैकग्राउंड"
-
-msgid "Selection Background"
-msgstr "चयन बैकग्राउंड"
-
-msgid "Selection Foreground"
-msgstr "चयन अग्रभूमि"
-
-msgid "Page"
-msgstr "पृष्ठ"
-
-msgid "Icon Theme"
-msgstr "आइकन थीम"
-
-msgid "Set Dark Theme Icons"
-msgstr "डार्क थीम आइकन सेट करें"
-
-msgid "Set Light Theme Icons"
-msgstr "लाइट थीम आइकन सेट करें"
-
-msgid "Set Default Icons"
-msgstr "डिफ़ॉल्ट चिह्न सेट करें"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "कीबोर्ड शॉर्टकट संपादित करें"

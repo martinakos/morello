@@ -2947,6 +2947,12 @@ msgstr ""
 msgid "Theme"
 msgstr "Taqyryp"
 
+msgid "Dark"
+msgstr "Qarańǵy"
+
+msgid "Light"
+msgstr "Ashyq"
+
 msgid "Toolbar"
 msgstr "Qural-saımandar paneli"
 
@@ -3247,36 +3253,6 @@ msgstr "Mätın tüsı"
 
 msgid "Small"
 msgstr "Usaq"
-
-msgid "Light Background, Dark Text"
-msgstr "Ashyq fondaǵy qarańǵy mátin"
-
-msgid "Dark Background, Light Text"
-msgstr "Qarańǵy fondaǵy ashyq má"
-
-msgid "Custom Background"
-msgstr "Fon"
-
-msgid "Selection Background"
-msgstr "Erekshelengen mátinniń fony"
-
-msgid "Selection Foreground"
-msgstr "Erekshelengen mátin"
-
-msgid "Page"
-msgstr "Bet"
-
-msgid "Icon Theme"
-msgstr "Taqyryby"
-
-msgid "Set Dark Theme Icons"
-msgstr "Qara belgisheler"
-
-msgid "Set Light Theme Icons"
-msgstr "Jaryq belgisheleri"
-
-msgid "Set Default Icons"
-msgstr "Ádetti belgisheler"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Jańa tirkesim..."

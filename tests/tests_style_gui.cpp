@@ -76,11 +76,14 @@ TEST(StyleColours, CanBeRead)
         EXPECT_GE(contrast(c.onAccent, c.accent), 4.5) << isDark;
     }
     const auto f_pair = [](const char* fg, const char* bg) { EXPECT_GE(contrast(QColor{fg}, QColor{bg}), 4.5) << fg << bg; };
-    f_pair(CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG);
-    f_pair(CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG);
-    f_pair(CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG);
-    f_pair(CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG);
-    f_pair(CtConst::PAGE_DARK_FG, CtConst::PAGE_DARK_BG);
+    using C = CtThemeColour;
+    for (const auto& [fg, bg] : std::vector<std::pair<C, C>>{{C::TreeText, C::TreeBackground}, {C::TreeSelectedText, C::TreeSelectedBackground}, {C::PageText, C::PageBackground}}) {
+        f_pair(CtTheme::entry(fg).light, CtTheme::entry(bg).light);
+        f_pair(CtTheme::entry(fg).dark, CtTheme::entry(bg).dark);
+    }
+    for (const C link : {C::LinkWeb, C::LinkNode, C::LinkFile, C::LinkFolder, C::PageSelectedText}) {
+        f_pair(CtTheme::entry(link).dark, CtTheme::entry(C::PageSelectedText == link ? C::PageSelectedBackground : C::PageBackground).dark);
+    }
 }
 
 TEST(StyleColours, OfThePalette)
@@ -117,10 +120,39 @@ TEST(StyleColours, LineIcons)
     EXPECT_TRUE(f_has(QIcon::Normal, QIcon::Off, Qt::red));
     EXPECT_TRUE(f_has(QIcon::Normal, QIcon::On, Qt::green));
     EXPECT_TRUE(f_has(QIcon::Disabled, QIcon::Off, Qt::blue));
-    EXPECT_TRUE(CtIcons::line_icon("quit_app", "ct_quit-app", Qt::red, Qt::red, Qt::red).isNull());
+    EXPECT_TRUE(CtIcons::line_icon("missing", "ct_missing", Qt::red, Qt::red, Qt::red).isNull());
     EXPECT_TRUE(CtIcons::has_line_icon("tree_browse_tags", ""));
     EXPECT_FALSE(CtIcons::has_line_icon("", ""));
     EXPECT_TRUE(CtIcons::exists("morello-tile"));
+}
+
+// The icons of the menus have the colour of the text, but the bin and the shield
+TEST(StyleColours, CommandIcons)
+{
+    for (const bool isDark : {false, true}) {
+        CtIcons::set_dark(isDark);
+        const auto f_num = [](const std::string& image, const std::string& command, const auto& f_is) {
+            const QImage picture = CtIcons::command_icon(image, command).pixmap(QSize{32, 32}, 1.0).toImage();
+            int num{0};
+            for (int y = 0; y < picture.height(); ++y) {
+                for (int x = 0; x < picture.width(); ++x) {
+                    if (const QColor point = picture.pixelColor(x, y); point.alpha() > 200 and f_is(point)) ++num;
+                }
+            }
+            return num;
+        };
+        const auto f_grey = [](const QColor& point) { return point.saturation() < 60; };
+        const auto f_coloured = [](const QColor& point) { return point.saturation() > 90; };
+        for (const auto& [command, image] : std::vector<std::pair<std::string, std::string>>{{"tree_dup_node", "ct_tree-node-dupl"},
+                {"tree_dup_node_subnodes", "ct_tree-nodesub-dupl"}, {"tree_node_prop", "ct_cherry_edit"}, {"export_pdf", "ct_to_pdf"}, {"quit_app", "ct_quit-app"}}) {
+            EXPECT_EQ(0, f_num(image, command, f_coloured)) << command << isDark;
+            EXPECT_GT(f_num(image, command, f_grey), 20) << command << isDark;
+        }
+        EXPECT_GT(f_num("ct_edit_delete", "tree_node_del", f_coloured), 20) << isDark;
+        EXPECT_GT(f_num("ct_shield", "tree_node_protect", f_coloured), 20) << isDark;
+        EXPECT_FALSE(CtIcons::icon("ct_shield").isNull());
+    }
+    CtIcons::set_dark(false);
 }
 
 class StyleGuiTest : public GuiTest
@@ -348,6 +380,19 @@ TEST_F(StyleGuiTest, MainButtonOfAWindow)
     EXPECT_NE(colours.accent, f_colour(other));
     main.setEnabled(false);
     EXPECT_NE(colours.accent, f_colour(main));
+
+    // Cancel, Close, No and Discard are plain also when Enter presses them
+    for (const QDialogButtonBox::StandardButton which : {QDialogButtonBox::Cancel, QDialogButtonBox::Close, QDialogButtonBox::No, QDialogButtonBox::Discard, QDialogButtonBox::Ok}) {
+        QDialog another;
+        QVBoxLayout anotherLayout{&another};
+        auto pButtons = new QDialogButtonBox{which};
+        anotherLayout.addWidget(pButtons);
+        QPushButton& button = *pButtons->button(which);
+        button.setDefault(true);
+        another.show();
+        EXPECT_TRUE(button.isDefault());
+        EXPECT_EQ(QDialogButtonBox::Ok == which, colours.accent == f_colour(button)) << button.text().toStdString();
+    }
 }
 
 TEST_F(StyleGuiTest, InsertTableWindow)

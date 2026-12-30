@@ -67,6 +67,7 @@ public:
 protected:
     void resizeEvent(QResizeEvent* pEvent) override;
     void paintEvent(QPaintEvent* pEvent) override;
+    void changeEvent(QEvent* pEvent) override;
 
 private:
     void _fit_fields();
@@ -82,7 +83,7 @@ private:
     QToolButton* _pZoomLevel;
     QLabel* _pOcr;
     QProgressBar* _pProgressBar;
-    QToolButton* _pStopButton;
+    QToolButton* _pStopButton{nullptr};
     std::vector<CtString> _msgStack;
     std::function<void()> _restoreFieldsCb;
     std::function<void(const std::string& commandId)> _zoomCb;

@@ -195,14 +195,6 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "ms_reset_font_size", msResetFontSize);
 
     g = "colors";
-    visit(g, "rt_def_fg", rtDefFg);
-    visit(g, "rt_def_bg", rtDefBg);
-    visit(g, "rt_sel_fg", rtSelFg);
-    visit(g, "rt_sel_bg", rtSelBg);
-    visit(g, "tt_def_fg", ttDefFg);
-    visit(g, "tt_def_bg", ttDefBg);
-    visit(g, "tt_sel_fg", ttSelFg);
-    visit(g, "tt_sel_bg", ttSelBg);
     visit(g, "scalable_h1", scalableH1);
     visit(g, "scalable_h2", scalableH2);
     visit(g, "scalable_h3", scalableH3);
@@ -238,7 +230,6 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "backup_num", backupNum);
     visit(g, "enable_custom_backup_dir", customBackupDirOn);
     visit(g, "custom_backup_dir", customBackupDir);
-    visit(g, "icon_set", iconSet);
 }
 
 /* This is the core instance which is unique and lives with the app */
@@ -272,11 +263,38 @@ CtConfig::CtConfig(const std::string filepath)
     return _pCtConfig;
 }
 
-/*static*/CtColor CtConfig::_color_or(const std::string& value, const char* fallback)
+std::string CtConfig::get_colour(const CtThemeColour colour, const bool isDark) const
 {
-    CtColor color;
-    if (not color.set(value)) color.set(fallback);
-    return color;
+    const CtTheme::Entry& entry = CtTheme::entry(colour);
+    const std::map<std::string, std::string>& own = themeOwnColours[isDark];
+    const auto it = own.find(entry.key);
+    if (it != own.end() and CtColor{}.set(it->second)) return it->second;
+    return isDark ? entry.dark : entry.light;
+}
+
+std::string CtConfig::shown_surface(const std::string& colour) const
+{
+    return is_dark() ? _shown_on_dark(colour, "", true/*isSurface*/) : colour;
+}
+
+std::string CtConfig::shown_ink(const std::string& colour, const std::string& behind/*= ""*/) const
+{
+    return is_dark() ? _shown_on_dark(colour, behind, false/*isSurface*/) : colour;
+}
+
+std::string CtConfig::_shown_on_dark(const std::string& colour, const std::string& behind, const bool isSurface) const
+{
+    const std::string text = get_colour(CtThemeColour::PageText);
+    const std::string page = get_colour(CtThemeColour::PageBackground);
+    const std::string key = (isSurface ? "s" : "i") + colour + "/" + behind + "/" + text + "/" + page;
+    const auto it = _shownColours.find(key);
+    if (it != _shownColours.end()) return it->second;
+    CtColor stored;
+    if (colour.empty() or not stored.set(colour)) return colour;
+    const CtColor shown = isSurface ? CtTheme::on_dark_surface(stored, CtColor{text}, CtColor{page}) :
+                                      CtTheme::on_dark_ink(stored, CtColor{text}, CtColor{page}, CtColor{behind.empty() ? page : behind});
+    if (_shownColours.size() > 5000u) _shownColours.clear();
+    return _shownColours[key] = CtRgbUtil::rgb_to_string_24(shown);
 }
 
 void CtConfig::move_from_tmp()
@@ -399,15 +417,24 @@ void CtConfig::_write_preferences(CtKeyFile& keyFile)
         }
         keyFile.set_string("state", "colours_user", colours);
     }
+    keyFile.set_string("theme", "theme", theme);
+    for (const bool isDark : {false, true}) {
+        const std::string group = std::string{"theme_"} + (isDark ? CtTheme::DARK : CtTheme::LIGHT);
+        keyFile.add_comment(group, " To change a colour: close Morello, take away the # at the start of its line, and write another colour");
+        const std::map<std::string, std::string>& own = themeOwnColours[isDark];
+        for (const CtTheme::Entry& entry : CtTheme::entries()) {
+            const auto it = own.find(entry.key);
+            if (it != own.end()) keyFile.set_string(group, entry.key, it->second);
+            else keyFile.add_comment(group, std::string{entry.key} + "=" + (isDark ? entry.dark : entry.light));
+        }
+    }
     for (const auto& [action, shortcut] : customKbShortcuts) keyFile.set_value("keyboard", action, shortcut);
 }
 
 void CtConfig::_read_preferences(const CtKeyFile& keyFile)
 {
-    if (not keyFile.has_key("colors", "rt_def_bg")) _read_docmodel_colours(keyFile);
+    _read_themes(keyFile);
     _for_each_preference([&](const char* group, const char* key, auto& member) { read_value(keyFile, group, key, member); });
-    // the first files with a tool strip said if it was shown
-    if (not keyFile.has_key("state", "ui_lists_version") and not keyFile.has_key("state", "tool_strip_visible")) _update_old_settings();
     for (const std::string& colour : str::split(keyFile.get_string("state", "colours_user").value_or(""), ":")) {
         if (not colour.empty()) coloursUserPalette.move_or_push_back(CtColor{colour});
     }
@@ -516,42 +543,63 @@ void CtConfig::_update_old_ui_lists(const int version)
         ",separator,{TreeMoveSubMenu,tree_node_up,tree_node_down,tree_node_left,tree_node_right,tree_node_new_father,},{TreeSortSubMenu,")});
 }
 
-// For a file written before the tool strip. The colours change when they are still the ones that the program came with
-void CtConfig::_update_old_settings()
+void CtConfig::_read_themes(const CtKeyFile& keyFile)
 {
-    using Colours = std::array<std::string, 4>; // text, background, selected text and its background
-    const auto f_replace = [](const Colours& old, const Colours& now, std::string& fg, std::string& bg, std::string& selFg, std::string& selBg) {
-        const Colours saved{CtString{fg}.lowercase().raw(), CtString{bg}.lowercase().raw(), CtString{selFg}.lowercase().raw(), CtString{selBg}.lowercase().raw()};
-        if (saved != old) return;
-        fg = now[0];
-        bg = now[1];
-        selFg = now[2];
-        selBg = now[3];
-    };
-    f_replace({"#0b0c0c", "#e0e0e0", "#e0e0e0", "#5294e2"},
-              {CtConst::TREE_TEXT_LIGHT_FG, CtConst::TREE_TEXT_LIGHT_BG, CtConst::TREE_TEXT_LIGHT_SEL_FG, CtConst::TREE_TEXT_LIGHT_SEL_BG}, ttDefFg, ttDefBg, ttSelFg, ttSelBg);
-    f_replace({"#ffffff", "#001b33", "#001b33", "#5294e2"},
-              {CtConst::TREE_TEXT_DARK_FG, CtConst::TREE_TEXT_DARK_BG, CtConst::TREE_TEXT_DARK_SEL_FG, CtConst::TREE_TEXT_DARK_SEL_BG}, ttDefFg, ttDefBg, ttSelFg, ttSelBg);
-    f_replace({"#ffffff", "#001b33", "#ffffff", "#0088ff"},
-              {CtConst::PAGE_DARK_FG, CtConst::PAGE_DARK_BG, CtConst::PAGE_DARK_SEL_FG, CtConst::PAGE_DARK_SEL_BG}, rtDefFg, rtDefBg, rtSelFg, rtSelBg);
+    for (auto& own : themeOwnColours) own.clear();
+    theme = keyFile.get_string("theme", "theme").value_or("");
+    if (theme != CtTheme::LIGHT and theme != CtTheme::DARK) {
+        theme.clear();
+        _read_old_colours(keyFile);
+    }
+    for (const bool isDark : {false, true}) {
+        const std::string group = std::string{"theme_"} + (isDark ? CtTheme::DARK : CtTheme::LIGHT);
+        for (const CtTheme::Entry& entry : CtTheme::entries()) {
+            const auto value = keyFile.get_string(group, entry.key);
+            if (not value) continue;
+            themeOwnColours[isDark][entry.key] = *value;
+            if (not CtColor{}.set(*value)) ctlog::warn("{}/{}: {} is not a colour", group, entry.key, *value);
+        }
+    }
 }
 
-// cherrytree-docmodel has style schemes: its two user ones have their colours in config.cfg
-void CtConfig::_read_docmodel_colours(const CtKeyFile& keyFile)
+// Before there were themes, the page and the tree had their colours on their own. The theme is the one that the page
+// looks like, with the colours that the user chose
+void CtConfig::_read_old_colours(const CtKeyFile& keyFile)
 {
+    using Colours = std::array<std::string, 4>; // text, background, selected text and its background
+    Colours page, tree;
+    const std::array<const char*, 4> keys{"def_fg", "def_bg", "sel_fg", "sel_bg"};
+    for (size_t i = 0; i < keys.size(); ++i) {
+        page[i] = keyFile.get_string("colors", std::string{"rt_"} + keys[i]).value_or("");
+        tree[i] = keyFile.get_string("colors", std::string{"tt_"} + keys[i]).value_or("");
+    }
+    // cherrytree-docmodel has style schemes: its two user ones have their colours in config.cfg
     const std::string scheme = keyFile.get_string("editor", "rt_style_scheme").value_or("");
-    if (scheme.empty()) return;
-    if (str::startswith(scheme, "user-")) {
-        const std::string prefix = "style_" + scheme.substr(5);
-        read_value(keyFile, "colors", (prefix + "_text_fg").c_str(), rtDefFg);
-        read_value(keyFile, "colors", (prefix + "_text_bg").c_str(), rtDefBg);
-        read_value(keyFile, "colors", (prefix + "_sel_fg").c_str(), rtSelFg);
-        read_value(keyFile, "colors", (prefix + "_sel_bg").c_str(), rtSelBg);
+    bool isDark{false};
+    if (page[1].empty() and str::startswith(scheme, "user-")) {
+        const std::array<const char*, 4> schemeKeys{"_text_fg", "_text_bg", "_sel_fg", "_sel_bg"};
+        for (size_t i = 0; i < schemeKeys.size(); ++i) page[i] = keyFile.get_string("colors", "style_" + scheme.substr(5) + schemeKeys[i]).value_or("");
     }
-    else if (str::startswith(scheme, "cobalt") or scheme == "oblivion" or std::string::npos != scheme.find("dark")) {
-        rtDefFg = CtConst::PAGE_DARK_FG;
-        rtDefBg = CtConst::PAGE_DARK_BG;
-        rtSelFg = CtConst::PAGE_DARK_SEL_FG;
-        rtSelBg = CtConst::PAGE_DARK_SEL_BG;
+    else if (page[1].empty()) {
+        if (scheme.empty()) return;
+        isDark = str::startswith(scheme, "cobalt") or scheme == "oblivion" or std::string::npos != scheme.find("dark");
     }
+    CtColor background;
+    if (background.set(page[1])) isDark = CtRgbUtil::get_relative_luminance(background) < 0.18;
+    set_dark(isDark);
+
+    // The ones that the program came with are not a choice of the user
+    const std::vector<Colours> pages{{"#000000", "#ffffff", "#ffffff", "#0088ff"}, {"#ffffff", "#001b33", "#ffffff", "#0088ff"}, {"#eee8ea", "#1f1b1d", "#ffffff", "#0088ff"}};
+    const std::vector<Colours> trees{{"#0b0c0c", "#e0e0e0", "#e0e0e0", "#5294e2"}, {"#ffffff", "#001b33", "#001b33", "#5294e2"},
+                                     {"#231c1f", "#f7f5f6", "#231c1f", "#f6e1e7"}, {"#eee8ea", "#181517", "#eee8ea", "#47222e"}};
+    const auto f_own = [this, isDark](Colours colours, const std::vector<Colours>& defaults, const std::array<CtThemeColour, 4>& themeColours) {
+        for (std::string& colour : colours) colour = CtString{colour}.lowercase().raw();
+        if (vec::exists(defaults, colours)) return;
+        for (size_t i = 0; i < colours.size(); ++i) {
+            const CtTheme::Entry& entry = CtTheme::entry(themeColours[i]);
+            if (CtColor{}.set(colours[i]) and colours[i] != (isDark ? entry.dark : entry.light)) themeOwnColours[isDark][entry.key] = colours[i];
+        }
+    };
+    f_own(page, pages, {CtThemeColour::PageText, CtThemeColour::PageBackground, CtThemeColour::PageSelectedText, CtThemeColour::PageSelectedBackground});
+    f_own(tree, trees, {CtThemeColour::TreeText, CtThemeColour::TreeBackground, CtThemeColour::TreeSelectedText, CtThemeColour::TreeSelectedBackground});
 }

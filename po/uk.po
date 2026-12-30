@@ -2410,6 +2410,12 @@ msgstr "Забути виділене посилання"
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Dark"
+msgstr "Темна"
+
+msgid "Light"
+msgstr "Світла"
+
 msgid "Toolbar"
 msgstr "Панель інструментів"
 
@@ -2710,36 +2716,6 @@ msgstr "Колір тексту"
 
 msgid "Small"
 msgstr "Маленькі"
-
-msgid "Light Background, Dark Text"
-msgstr "Світлий фон, темний текст"
-
-msgid "Dark Background, Light Text"
-msgstr "Темний фон, світлий текст"
-
-msgid "Custom Background"
-msgstr "Інший колір фону"
-
-msgid "Selection Background"
-msgstr "Фон виділення"
-
-msgid "Selection Foreground"
-msgstr "Текст виділення"
-
-msgid "Page"
-msgstr "Сторінка"
-
-msgid "Icon Theme"
-msgstr "Тема Іконок"
-
-msgid "Set Dark Theme Icons"
-msgstr "Темна тема іконок"
-
-msgid "Set Light Theme Icons"
-msgstr "Світла тема іконок"
-
-msgid "Set Default Icons"
-msgstr "Іконки по-замовчуванню"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Редагувати клавіші"

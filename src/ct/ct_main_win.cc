@@ -25,6 +25,7 @@
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
 #include "ct_drawing.h"
+#include "ct_style.h"
 #include "ct_icons.h"
 #include "ct_logging.h"
 #include "ct_menu.h"
@@ -52,7 +53,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
  , _pCtTmp{pCtTmp}
 {
     if (_no_gui) CtDialogs::set_no_gui(true);
-    CtIcons::set_icon_set(_pCtConfig->iconSet);
+    CtIcons::set_dark(_pCtConfig->is_dark());
     setWindowIcon(CtIcons::icon(CtConst::APP_BIN_NAME));
     setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -207,8 +208,7 @@ void CtMainWin::update_theme()
     apply_fonts();
     _pTreeView->apply_config();
     _pTreePanel->apply_config();
-    _pTextView->set_colors(to_qcolor(_pCtConfig->get_rt_fg_color().to_string()), to_qcolor(_pCtConfig->get_rt_bg_color().to_string()),
-                           to_qcolor(_pCtConfig->rtSelFg), to_qcolor(_pCtConfig->rtSelBg));
+    _pTextView->set_theme_colors(*_pCtConfig);
     _pTextView->get_object_host()->apply_zoom(get_rt_zoom_scale_factor());
     update_node_zoom_label();
 }
@@ -337,9 +337,12 @@ void CtMainWin::menu_rebuild_tool_strip()
     _pToolStrip->rebuild();
 }
 
-void CtMainWin::icon_set_changed()
+void CtMainWin::theme_changed()
 {
-    CtIcons::set_icon_set(_pCtConfig->iconSet);
+    CtIcons::set_dark(_pCtConfig->is_dark());
+    CtStyle::set_theme(*_pCtConfig);
+    update_theme();
+    _pDrawingOverlay->theme_changed();
     _uCtMenu->update_shortcuts(); // gives the actions their icons
     menu_rebuild_tool_strip();
     _uCtTreestore->update_nodes_icon();
@@ -350,7 +353,7 @@ void CtMainWin::icon_set_changed()
 void CtMainWin::preferences_changed()
 {
     config_apply();
-    icon_set_changed();
+    theme_changed();
     file_autosave_restart();
     get_protected_areas().timer_restart();
     update_selected_node_statusbar_info();
@@ -381,17 +384,17 @@ void CtMainWin::_build_recent_docs_menu(QMenu* pMenu)
     QMenu* pMenuRemove{nullptr};
     if (_pCtConfig->rememberRecentDocs) {
         for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
-            pMenu->addAction(CtIcons::icon(fs::exists(filepath) ? "ct_open" : "ct_urgent"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
+            pMenu->addAction(CtIcons::command_icon(fs::exists(filepath) ? "ct_open" : "ct_urgent"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
                              [this, path = filepath.string()]() { open_recent_document(path); });
         }
-        if (not _pCtConfig->recentDocsFilepaths.empty()) pMenuRemove = pMenu->addMenu(CtIcons::icon("ct_edit_delete"), _("Remove from list"));
+        if (not _pCtConfig->recentDocsFilepaths.empty()) pMenuRemove = pMenu->addMenu(CtIcons::command_icon("ct_edit_delete"), _("Remove from list"));
     }
     if (not pMenuRemove) {
         pMenu->addAction(_("No Recent Documents"))->setEnabled(false);
         return;
     }
     for (const fs::path& filepath : _pCtConfig->recentDocsFilepaths) {
-        pMenuRemove->addAction(CtIcons::icon("ct_edit_delete"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
+        pMenuRemove->addAction(CtIcons::command_icon("ct_edit_delete"), CtMenu::escape_mnemonic(fs::to_show(filepath)), this,
                                [this, path = filepath]() { _pCtConfig->recentDocsFilepaths.remove(path); });
     }
 }

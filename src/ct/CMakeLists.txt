@@ -28,6 +28,7 @@ add_library(morello_core STATIC
   ct_timeline_storage.cc
   ct_json.cc
   ct_key_file.cc
+  ct_theme.cc
   ct_config.cc
 )
 target_include_directories(morello_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_BINARY_DIR}/generated)

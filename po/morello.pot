@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:51+0100\n"
+"POT-Creation-Date: 2026-12-30 13:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2339,9 +2339,6 @@ msgstr ""
 msgid "Timeline"
 msgstr ""
 
-msgid "Theme"
-msgstr ""
-
 msgid "Toolbar"
 msgstr ""
 
@@ -2349,6 +2346,15 @@ msgid "Context Menus"
 msgstr ""
 
 msgid "Keyboard Shortcuts"
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Light"
 msgstr ""
 
 msgid "This Change will have Effect Only After Restarting Morello."
@@ -2638,36 +2644,6 @@ msgid "Highlight"
 msgstr ""
 
 msgid "Small"
-msgstr ""
-
-msgid "Light Background, Dark Text"
-msgstr ""
-
-msgid "Dark Background, Light Text"
-msgstr ""
-
-msgid "Custom Background"
-msgstr ""
-
-msgid "Selection Background"
-msgstr ""
-
-msgid "Selection Foreground"
-msgstr ""
-
-msgid "Page"
-msgstr ""
-
-msgid "Icon Theme"
-msgstr ""
-
-msgid "Set Dark Theme Icons"
-msgstr ""
-
-msgid "Set Light Theme Icons"
-msgstr ""
-
-msgid "Set Default Icons"
 msgstr ""
 
 msgid "Edit Keyboard Shortcut"

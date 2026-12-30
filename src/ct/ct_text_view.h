@@ -48,6 +48,7 @@ public:
     CtObjectHost* get_object_host() const { return _pHost.get(); }
     bool is_table_cell() const { return Kind::TableCell == _kind; }
 
+    void set_theme_colors(const CtConfig& config);
     void set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground);
     void set_background(const QColor& color);
     // Of the lines without an alignment of their own

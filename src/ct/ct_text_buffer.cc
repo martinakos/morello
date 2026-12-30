@@ -185,19 +185,19 @@ const QTextCharFormat& CtTextTagTable::set_format(const int setId)
     QTextCharFormat format;
     double size{0};       // 0: the one of the base font
     double scale{1.0};
+    std::string foreground, background;
+    bool isOfTheme{false}; // the colour of the text
+    const auto f_valid = [](const std::string& color) { return not color.empty() and to_qcolor(color).isValid(); };
     for (const CtTextTagPtr& pTag : set.tags) {
         if (pTag->weight) format.setFontWeight(*pTag->weight);
         if (pTag->italic) format.setFontItalic(true);
         if (pTag->underline) format.setFontUnderline(*pTag->underline);
         if (pTag->strikethrough) format.setFontStrikeOut(true);
-        if (not pTag->foreground.empty()) {
-            const QColor color = to_qcolor(pTag->foreground);
-            if (color.isValid()) format.setForeground(color);
+        if (f_valid(pTag->foreground)) {
+            foreground = pTag->foreground;
+            isOfTheme = str::startswith(pTag->property_name().raw(), std::string{CtConst::TAG_LINK} + "_");
         }
-        if (not pTag->background.empty()) {
-            const QColor color = to_qcolor(pTag->background);
-            if (color.isValid()) format.setBackground(color);
-        }
+        if (f_valid(pTag->background)) background = pTag->background;
         if (not pTag->font.empty()) {
             format.setFontFamilies({CtFontUtil::get_font_family(pTag->font)});
             size = CtFontUtil::get_font_size_d(pTag->font);
@@ -208,6 +208,13 @@ const QTextCharFormat& CtTextTagTable::set_format(const int setId)
         if (CtTextTag::Rise::Sub == pTag->rise) format.setVerticalAlignment(QTextCharFormat::AlignSubScript);
         else if (CtTextTag::Rise::Super == pTag->rise) format.setVerticalAlignment(QTextCharFormat::AlignSuperScript);
         scale *= pTag->scale;
+    }
+    const CtConfig& config = _config();
+    background = config.shown_surface(background);
+    if (not background.empty()) format.setBackground(to_qcolor(background));
+    if (not foreground.empty()) {
+        const bool asItIs = isOfTheme and background.empty();
+        format.setForeground(to_qcolor(asItIs ? foreground : config.shown_ink(foreground, background)));
     }
     if (size > 0 or std::abs(scale - 1.0) > 0.001) {
         format.setFontPointSize((size > 0 ? size : _baseFont.pointSizeF()) * scale);
@@ -239,10 +246,11 @@ std::string CtTextTagTable::name_exist_or_create(const std::string& propertyName
     return tagName;
 }
 
+const CtConfig& CtTextTagTable::_config() const { return _pCtConfig ? *_pCtConfig : CtConfig::defaults(); }
+
 void CtTextTagTable::_init_tag(CtTextTag& tag, const std::string& propertyName, const std::string& propertyValue) const
 {
-    static const CtConfig* const pDefaults = new CtConfig{""};
-    const CtConfig& config = _pCtConfig ? *_pCtConfig : *pDefaults;
+    const CtConfig& config = _config();
     auto f_scalable = [&tag](const CtScalableTag& scalable) {
         // its colours are not used: they would hide the ones of the text
         tag.scale = scalable.scale;
@@ -298,17 +306,17 @@ void CtTextTagTable::_init_tag(CtTextTag& tag, const std::string& propertyName, 
     else if (CtConst::TAG_LINK == propertyName) {
         const std::string linkType = propertyValue.substr(0, 4);
         tag.underline = true;
-        if (CtConst::LINK_TYPE_WEBS == linkType) tag.foreground = config.colLinkWebs;
-        else if (CtConst::LINK_TYPE_NODE == linkType) tag.foreground = config.colLinkNode;
-        else if (CtConst::LINK_TYPE_FILE == linkType) tag.foreground = config.colLinkFile;
-        else if (CtConst::LINK_TYPE_FOLD == linkType) tag.foreground = config.colLinkFold;
+        if (CtConst::LINK_TYPE_WEBS == linkType) tag.foreground = config.get_colour(CtThemeColour::LinkWeb);
+        else if (CtConst::LINK_TYPE_NODE == linkType) tag.foreground = config.get_colour(CtThemeColour::LinkNode);
+        else if (CtConst::LINK_TYPE_FILE == linkType) tag.foreground = config.get_colour(CtThemeColour::LinkFile);
+        else if (CtConst::LINK_TYPE_FOLD == linkType) tag.foreground = config.get_colour(CtThemeColour::LinkFolder);
     }
 }
 
 void CtTextTagTable::update_from_config()
 {
     for (const auto& [name, pTag] : _byName) {
-        for (const char* property : {CtConst::TAG_SCALE, CtConst::TAG_FAMILY}) {
+        for (const char* property : {CtConst::TAG_SCALE, CtConst::TAG_FAMILY, CtConst::TAG_LINK}) {
             const std::string prefix = std::string{property} + "_";
             if (str::startswith(name, prefix)) _init_tag(*pTag, property, name.substr(prefix.size()));
         }

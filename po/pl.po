@@ -2408,6 +2408,12 @@ msgstr "Odrzuć zaznaczony link"
 msgid "Theme"
 msgstr "Motyw"
 
+msgid "Dark"
+msgstr "Ciemny"
+
+msgid "Light"
+msgstr "Jasny"
+
 msgid "Toolbar"
 msgstr "Panel narzędzi"
 
@@ -2708,36 +2714,6 @@ msgstr "Kolor tekstu"
 
 msgid "Small"
 msgstr "Pomniejszony"
-
-msgid "Light Background, Dark Text"
-msgstr "Jasne tło, Ciemny tekst"
-
-msgid "Dark Background, Light Text"
-msgstr "Ciemne tło, Jasny tekst"
-
-msgid "Custom Background"
-msgstr "Własne tło"
-
-msgid "Selection Background"
-msgstr "Tło zaznaczenia"
-
-msgid "Selection Foreground"
-msgstr "Kolor zaznaczenia"
-
-msgid "Page"
-msgstr "Strona"
-
-msgid "Icon Theme"
-msgstr "Motyw ikon"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ciemny motyw ikon"
-
-msgid "Set Light Theme Icons"
-msgstr "Jasny motyw ikon"
-
-msgid "Set Default Icons"
-msgstr "Domyślne ikony"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Zmień skróty klawiszowe"

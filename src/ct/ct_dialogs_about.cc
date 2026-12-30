@@ -24,6 +24,7 @@
 #include "ct_const.h"
 #include "ct_icons.h"
 #include "ct_misc_utils.h"
+#include "ct_style.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QDialog>
@@ -107,6 +108,7 @@ void CtDialogs::dialog_about(QWidget& parent)
     f_tab(_("License"), "<p>" + QString{LICENCE_TEXT}.replace("\n\n", "</p><p>") + "</p>");
     pLayout->addWidget(pTabs, 1);
     auto pButtons = new QDialogButtonBox{QDialogButtonBox::Close};
+    pButtons->button(QDialogButtonBox::Close)->setAutoDefault(false);
     QObject::connect(pButtons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     pLayout->addWidget(pButtons);
     dialog.exec();
@@ -212,11 +214,12 @@ CtDialogs::CtAgentConfirm CtDialogs::agent_confirm_dialog(QWidget& parent,
         return pButton;
     };
     QPushButton* const pDeny = f_button(_("Deny"), CtAgentConfirm::Deny);
-    pDeny->setIcon(CtIcons::icon("ct_cancel"));
+    pDeny->setIcon(CtIcons::command_icon("ct_cancel"));
     if (offerTimed) (void)f_button(_("Allow Deletions for 10 Minutes"), CtAgentConfirm::AllowTimed);
     (void)f_button(_("Allow"), CtAgentConfirm::Allow);
     // Enter and Escape deny
     pDeny->setDefault(true);
+    pDeny->setProperty(MAIN_BUTTON_PROPERTY, false); // the main colour is for what does something
     pDeny->setFocus();
     pLayout->addLayout(pButtons);
     dialog.exec();

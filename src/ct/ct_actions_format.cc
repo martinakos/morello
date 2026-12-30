@@ -513,7 +513,7 @@ void CtActions::highlight_selection_as_code(const std::string& language)
     const int startOffset = start.get_offset();
     const int endOffset = end.get_offset();
     // The background where the text is
-    std::string background = _pCtConfig->rtDefBg;
+    std::string background = _pCtConfig->get_colour(CtThemeColour::PageBackground, false/*isDark*/);
     if (const auto pTable = dynamic_cast<const CtTableRich*>(view.parentWidget())) {
         size_t row{0u}, col{0u};
         if (pTable->find_cell(&view, row, col)) {

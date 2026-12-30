@@ -54,6 +54,8 @@ protected:
     virtual void _paint_over(QPainter& /*painter*/) const {}
     virtual bool _is_selection_shown() const { return true; }
     void _picture_changed();
+    // The picture as it is on the page
+    virtual QImage _shown_image(const QImage& image) const { return image; }
 
     double _zoomFactor{1.0};
 private:
@@ -146,6 +148,9 @@ public:
     QSize get_display_size() const override { return _rPixbuf ? QSize{_rPixbuf->get_width(), _rPixbuf->get_height()} : QSize{48, 48}; }
     CtString get_latex_text() const { return _desc.getContent(); }
     void set_latex_text(const CtString& latexText);
+
+protected:
+    QImage _shown_image(const QImage& image) const override;
 
 private:
     CtPixbufPtr _rPixbuf;

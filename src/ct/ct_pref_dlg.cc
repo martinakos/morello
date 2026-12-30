@@ -32,7 +32,6 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
-#include <QDialogButtonBox>
 #include <QFontDialog>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -50,6 +49,7 @@
 #include <QSpinBox>
 #include <QStackedWidget>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -93,16 +93,7 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
     _pList->viewport()->setBackgroundRole(QPalette::Window);
     _pPages = new QStackedWidget;
 
-    _add_page(_("General"),            &CtPrefDlg::_page_misc);
-    _add_page(_("Text"),               &CtPrefDlg::_page_text);
-    _add_page(_("Format"),             &CtPrefDlg::_page_format);
-    _add_page(_("Node Tree"),          &CtPrefDlg::_page_tree);
-    _add_page(_("Timeline"),           &CtPrefDlg::_page_timeline);
-    _add_page(_("Theme"),              &CtPrefDlg::_page_theme);
-    _add_page(_("Toolbar"),            &CtPrefDlg::_page_toolbar);
-    _add_page(_("Context Menus"),      &CtPrefDlg::_page_context_menus);
-    _add_page(_("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
-
+    _add_pages();
     _pList->setFixedWidth(_pList->sizeHintForColumn(0));
     connect(_pList, &QListWidget::currentRowChanged, _pPages, &QStackedWidget::setCurrentIndex);
     _pList->setCurrentRow(0);
@@ -120,10 +111,11 @@ CtPrefDlg::CtPrefDlg(CtMainWin* pCtMainWin)
     pRow->addWidget(pLine);
     pRow->addWidget(_pPages, 1);
     pLayout->addWidget(pFrame, 1);
-    auto pButtons = new QDialogButtonBox;
-    pButtons->addButton(_("Close"), QDialogButtonBox::AcceptRole)->setIcon(CtIcons::icon("ct_close"));
-    connect(pButtons, &QDialogButtonBox::accepted, this, &QDialog::accept);
-    pLayout->addWidget(pButtons);
+    auto pClose = new QPushButton{_("Close")};
+    pClose->setObjectName("close");
+    pClose->setAutoDefault(false); // the main colour is for what does something
+    connect(pClose, &QPushButton::clicked, this, &QDialog::accept);
+    pLayout->addWidget(pClose, 0, Qt::AlignRight);
     _widen_for_pages();
 }
 
@@ -143,6 +135,18 @@ void CtPrefDlg::_widen_for_pages()
 
 void CtPrefDlg::show_page(const int page) { _pList->setCurrentRow(page); }
 int CtPrefDlg::get_page_count() const { return _pPages->count(); }
+
+void CtPrefDlg::_add_pages()
+{
+    _add_page(_("General"),            &CtPrefDlg::_page_misc);
+    _add_page(_("Text"),               &CtPrefDlg::_page_text);
+    _add_page(_("Format"),             &CtPrefDlg::_page_format);
+    _add_page(_("Node Tree"),          &CtPrefDlg::_page_tree);
+    _add_page(_("Timeline"),           &CtPrefDlg::_page_timeline);
+    _add_page(_("Toolbar"),            &CtPrefDlg::_page_toolbar);
+    _add_page(_("Context Menus"),      &CtPrefDlg::_page_context_menus);
+    _add_page(_("Keyboard Shortcuts"), &CtPrefDlg::_page_kb_shortcuts);
+}
 
 void CtPrefDlg::_add_page(const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*))
 {
@@ -212,7 +216,7 @@ QSpinBox* CtPrefDlg::_spin(QBoxLayout* pLayout, const CtString& before, const Ct
 QToolButton* CtPrefDlg::_button(const char* icon, const CtString& toolTip)
 {
     auto pButton = new QToolButton;
-    pButton->setIcon(CtIcons::icon(icon));
+    pButton->setIcon(CtIcons::command_icon(icon));
     pButton->setIconSize(QSize{16, 16});
     pButton->setFixedWidth(36);
     pButton->setToolTip(toolTip);
@@ -255,6 +259,44 @@ void CtPrefDlg::_for_each_window(const std::function<void(CtMainWin*)>& func)
 void CtPrefDlg::_update_theme()
 {
     _for_each_window([](CtMainWin* pWin) { pWin->update_theme(); });
+}
+
+void CtPrefDlg::_theme(QVBoxLayout* pPage)
+{
+    QVBoxLayout* pGroup = _group(pPage, _("Theme"));
+    auto pRow = new QHBoxLayout;
+    for (const bool isDark : {false, true}) {
+        auto pRadio = new QRadioButton{isDark ? _("Dark") : _("Light")};
+        pRadio->setObjectName(isDark ? "theme_dark" : "theme_light");
+        pRadio->setChecked(isDark == _pConfig->is_dark());
+        connect(pRadio, &QRadioButton::toggled, this, [this, isDark](const bool on) {
+            if (not on) return;
+            _pConfig->set_dark(isDark);
+            // the pages are made again, also the one of this button
+            QTimer::singleShot(0, this, &CtPrefDlg::_theme_changed);
+        });
+        pRow->addWidget(pRadio);
+    }
+    pRow->addStretch();
+    pGroup->addLayout(pRow);
+}
+
+void CtPrefDlg::_theme_changed()
+{
+    _for_each_window([](CtMainWin* pWin) { pWin->theme_changed(); });
+    // Their icons and colours are the ones of the theme before
+    const int current = _pList->currentRow();
+    const bool hadFocus = _pPages->isAncestorOf(focusWidget());
+    _colourButtonsRefresh.clear();
+    _pList->clear();
+    while (QWidget* pPage = _pPages->widget(0)) {
+        _pPages->removeWidget(pPage);
+        delete pPage;
+    }
+    _add_pages();
+    _pList->setCurrentRow(current);
+    if (not hadFocus) return;
+    if (auto pRadio = findChild<QRadioButton*>(_pConfig->is_dark() ? "theme_dark" : "theme_light")) pRadio->setFocus();
 }
 
 void CtPrefDlg::_need_restart(const std::string& reason)
@@ -422,7 +464,7 @@ void CtPrefDlg::_font_row(QGridLayout* pGrid, const char* icon, const CtString& 
 {
     const int row = pGrid->rowCount();
     auto pIcon = new QLabel;
-    pIcon->setPixmap(CtIcons::pixmap(icon, 16, devicePixelRatioF()));
+    pIcon->setPixmap(CtIcons::command_pixmap(icon, 16, devicePixelRatioF()));
     auto pButton = new QPushButton;
     pButton->setAutoDefault(false);
     pButton->setMinimumWidth(188);
@@ -489,6 +531,7 @@ void CtPrefDlg::_fonts(QVBoxLayout* pPage)
 
 void CtPrefDlg::_page_misc(QVBoxLayout* pPage)
 {
+    _theme(pPage);
     QVBoxLayout* pSaving = _group(pPage, _("Saving"));
     auto pAutosaveRow = new QHBoxLayout;
     const auto f_autosave = [this]() { _for_each_window([](CtMainWin* pWin) { pWin->file_autosave_restart(); }); };

@@ -29,6 +29,7 @@
 #include <optional>
 
 class QAbstractScrollArea;
+class CtConfig;
 class QApplication;
 class QScrollBar;
 class QVariantAnimation;
@@ -56,16 +57,19 @@ private:
     int                _timerId{0};
 };
 
-// The colours of the program, for a light desktop and for a dark one
+// The colours of the program, in the light theme and in the dark one
 struct CtStyleColours
 {
     QColor page, side, strip, tabs, line, text, quiet, accent, onAccent, selection, hover, field, fieldLine;
 
     static const CtStyleColours& get(bool isDark);
     static const CtStyleColours& get(const QPalette& palette);
+    // With the ones that the user has changed in the configuration
+    static void read(const CtConfig& config);
 };
 
-// A button that is filled with the accent, as the one of a dialog that Enter presses, in a window where Enter does something else
+// True for a button that is filled with the accent, as the one of a dialog that Enter presses, in a window where Enter does
+// something else. False for one that Enter presses and that is plain
 constexpr const char* MAIN_BUTTON_PROPERTY{"ct_main_button"};
 
 // The look of the GTK programs: how the buttons, the fields, the menus, the scroll bars... are drawn
@@ -75,8 +79,12 @@ class CtStyle : public QProxyStyle
 public:
     CtStyle();
 
-    // For all the program, with the font of the desktop, light or dark as it
+    // For all the program, with the font of the desktop
     static void apply(QApplication& app);
+    // For all the windows that are open too
+    static void set_theme(const CtConfig& config);
+    // Whether the desktop prefers dark programs
+    static bool is_desktop_dark();
 
     using QProxyStyle::polish;
     using QProxyStyle::unpolish;
@@ -108,7 +116,7 @@ private:
 
     QHash<const QObject*, CtScrollBarFader*> _faders;
     std::optional<QFont> _font; // the one of the desktop
-    bool   _desktopIsDark{false};
+    std::optional<bool> _isDark; // the theme
     bool   _roundMenus{false}; // only where the corners of a window can be transparent
     bool   _altIsDown{false};  // the letters to press are underlined
 };

@@ -177,7 +177,7 @@ void CtMenu::_add(CtMenuAction action)
     if (not added.run_action) return;
     added.pAction = new QAction{mnemonic_to_qt(added.name), _pCtMainWin};
     if ("toggle_drawing_mode" == added.id) added.pAction->setCheckable(true);
-    added.pAction->setIcon(CtIcons::icon(added.image));
+    added.pAction->setIcon(CtIcons::command_icon(added.image, added.id));
     added.pAction->setObjectName(QString::fromStdString(added.id));
     added.pAction->setStatusTip(QString::fromStdString(added.desc));
     QObject::connect(added.pAction, &QAction::triggered, _pCtMainWin, [this, &added](){
@@ -216,7 +216,7 @@ void CtMenu::update_shortcuts()
         QString toolTip = QString::fromStdString(action.desc);
         if (not shortcut.isEmpty()) toolTip += " (" + shortcut.toString(QKeySequence::NativeText) + ")";
         action.pAction->setToolTip(toolTip);
-        action.pAction->setIcon(CtIcons::icon(action.image));
+        action.pAction->setIcon(CtIcons::command_icon(action.image, action.id));
     }
 }
 
@@ -225,7 +225,7 @@ QMenu* CtMenu::new_submenu(QWidget* pParent, const std::string& id)
     const CtMenuAction* const pTitle = find_action(id);
     auto pMenu = new QMenu{pTitle ? mnemonic_to_qt(pTitle->name) : escape_mnemonic(id), pParent};
     pMenu->setObjectName(QString::fromStdString(id));
-    if (pTitle and not pTitle->image.empty()) pMenu->setIcon(CtIcons::icon(pTitle->image));
+    if (pTitle and not pTitle->image.empty()) pMenu->setIcon(CtIcons::command_icon(pTitle->image, id));
     return pMenu;
 }
 
@@ -263,7 +263,7 @@ void CtMenu::_fill_menu(QMenu* pMenu, const std::string& uiList)
             pMenu->addSeparator();
         }
         else if (str::startswith(item, MOVE_TO_PARENT)) {
-            QAction* pAction = pMenu->addAction(CtIcons::icon("ct_go-jump"), escape_mnemonic(move_to_parent_text(item)));
+            QAction* pAction = pMenu->addAction(CtIcons::command_icon("ct_go-jump"), escape_mnemonic(move_to_parent_text(item)));
             QObject::connect(pAction, &QAction::triggered, _pCtMainWin, [this, item](){ move_to_parent(item); });
         }
         else if (const CtMenuAction* pAction = find_action(item)) {

@@ -2421,6 +2421,12 @@ msgstr "Ausgewählte Verknüpfung entfernen"
 msgid "Theme"
 msgstr "Darstellung"
 
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Light"
+msgstr "Hell"
+
 msgid "Toolbar"
 msgstr "Symbolleiste"
 
@@ -2721,36 +2727,6 @@ msgstr "Textfarbe"
 
 msgid "Small"
 msgstr "Klein"
-
-msgid "Light Background, Dark Text"
-msgstr "Heller Hintergrund, dunkler Text"
-
-msgid "Dark Background, Light Text"
-msgstr "Dunkler Hintergrund, heller Text"
-
-msgid "Custom Background"
-msgstr "Benutzerdefinierte Hintergrundfarbe"
-
-msgid "Selection Background"
-msgstr "Hintergrundfarbe der Markierung"
-
-msgid "Selection Foreground"
-msgstr "Vordergrundfarbe der Markierung"
-
-msgid "Page"
-msgstr "Seite"
-
-msgid "Icon Theme"
-msgstr "Icon-Darstellung"
-
-msgid "Set Dark Theme Icons"
-msgstr "Icons für dunkle Darstellung setzen"
-
-msgid "Set Light Theme Icons"
-msgstr "Icons für helle Darstellung setzen"
-
-msgid "Set Default Icons"
-msgstr "Standard-Icons setzen"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Tastenkombination ändern"

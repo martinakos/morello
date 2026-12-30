@@ -58,6 +58,7 @@ public:
     int get_page_count() const;
 
 private:
+    void _add_pages();
     void _add_page(const CtString& title, void (CtPrefDlg::*fill)(QVBoxLayout*));
     void _widen_for_pages();
 
@@ -69,7 +70,6 @@ private:
     void _page_timeline(QVBoxLayout* pPage);
     // ct_pref_dlg_format.cc
     void _page_format(QVBoxLayout* pPage);
-    void _page_theme(QVBoxLayout* pPage);
     // ct_pref_dlg_menus.cc
     void _page_toolbar(QVBoxLayout* pPage);
     void _page_context_menus(QVBoxLayout* pPage);
@@ -89,6 +89,8 @@ private:
 
     void _for_each_window(const std::function<void(CtMainWin*)>& func);
     void _update_theme();
+    void _theme(QVBoxLayout* pPage);
+    void _theme_changed();
     // Once for each reason
     void _need_restart(const std::string& reason);
 

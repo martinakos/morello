@@ -39,7 +39,7 @@ namespace {
 struct PaletteRow
 {
     QString path;
-    QString icon;
+    QIcon   icon;
     QString label;
     QString shortcut;
 };
@@ -73,7 +73,7 @@ public:
         auto pLayout = new QVBoxLayout{this};
         _pEntry = new QLineEdit;
         _pEntry->setClearButtonEnabled(true);
-        _pEntry->addAction(CtIcons::icon("ct_find"), QLineEdit::LeadingPosition);
+        _pEntry->addAction(CtIcons::command_icon("ct_find"), QLineEdit::LeadingPosition);
         _pList = new QTreeWidget;
         _pList->setColumnCount(3);
         _pList->setHeaderHidden(true);
@@ -137,7 +137,7 @@ private:
             pItem->setToolTip(0, row.path);
             pItem->setFont(1, labelFont);
             pItem->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
-            if (not row.icon.isEmpty()) pItem->setIcon(1, CtIcons::icon(row.icon.toStdString()));
+            pItem->setIcon(1, row.icon);
             items.push_back(pItem);
         }
         _pList->addTopLevelItems(items);
@@ -168,7 +168,7 @@ std::string CtDialogs::dialog_palette(CtMainWin* pCtMainWin)
     CtMenu& menu = pCtMainWin->get_ct_menu();
     for (const CtMenuAction& action : menu.get_actions()) {
         if (action.category.empty() or not action.run_action) continue;
-        rows.push_back(PaletteRow{QString::fromStdString(action.category), QString::fromStdString(action.image),
+        rows.push_back(PaletteRow{QString::fromStdString(action.category), CtIcons::command_icon(action.image, action.id),
                                   CtMenu::mnemonic_remove(action.name), menu.get_shortcut_text(action.id)});
         ids.push_back(action.id);
     }

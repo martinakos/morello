@@ -337,7 +337,7 @@ TEST_F(ContentsTest, OfThisNode)
     (void)link.forward_to_line_end();
     (void)link.backward_char();
     EXPECT_EQ("none", link.get_attributes().at(CtConst::TAG_UNDERLINE));
-    EXPECT_EQ(CtConfig::colLinkWebs, link.get_attributes().at(CtConst::TAG_FOREGROUND));
+    EXPECT_EQ(CtTheme::entry(CtThemeColour::LinkWeb).light, link.get_attributes().at(CtConst::TAG_FOREGROUND));
     EXPECT_EQ(1, CtList(CtConfig::GetCtConfig(), _pWin->curr_buffer()).get_paragraph_list_info(link).level);
     EXPECT_TRUE(get_anchored_widgets(_pWin->curr_buffer()).empty());
     undo();

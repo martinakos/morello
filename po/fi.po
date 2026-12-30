@@ -2411,6 +2411,12 @@ msgstr "Hylkää valittu linkki"
 msgid "Theme"
 msgstr "Teema"
 
+msgid "Dark"
+msgstr "Tumma"
+
+msgid "Light"
+msgstr "Vaalea"
+
 msgid "Toolbar"
 msgstr "Työkalupalkki"
 
@@ -2712,36 +2718,6 @@ msgstr "Tekstin väri"
 
 msgid "Small"
 msgstr "Pieni"
-
-msgid "Light Background, Dark Text"
-msgstr "Vaalea tausta, tumma teksti"
-
-msgid "Dark Background, Light Text"
-msgstr "Tumma tausta, vaalea teksti"
-
-msgid "Custom Background"
-msgstr "Muokattu tausta"
-
-msgid "Selection Background"
-msgstr "Valinnan tausta"
-
-msgid "Selection Foreground"
-msgstr "Valinta"
-
-msgid "Page"
-msgstr "Sivu"
-
-msgid "Icon Theme"
-msgstr "Ikoniteema"
-
-msgid "Set Dark Theme Icons"
-msgstr "Aseta tumman teeman ikonit"
-
-msgid "Set Light Theme Icons"
-msgstr "Aseta vaalean teeman ikonit"
-
-msgid "Set Default Icons"
-msgstr "Aseta oletusikonit"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Muokkaa pikanäppäimiä"

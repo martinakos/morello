@@ -2411,6 +2411,12 @@ msgstr "Отхвърляне на маркираната връзка"
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Dark"
+msgstr "Тъмна"
+
+msgid "Light"
+msgstr "Светла"
+
 msgid "Toolbar"
 msgstr "Панел с инструменти"
 
@@ -2711,36 +2717,6 @@ msgstr "Цвят на текста"
 
 msgid "Small"
 msgstr "Малък"
-
-msgid "Light Background, Dark Text"
-msgstr "Светъл фон, тъмен текст"
-
-msgid "Dark Background, Light Text"
-msgstr "Тъмен фон, светъл текст"
-
-msgid "Custom Background"
-msgstr "Друг цвят на фона"
-
-msgid "Selection Background"
-msgstr "Друг цвят на фона"
-
-msgid "Selection Foreground"
-msgstr "Избран цвят на текста"
-
-msgid "Page"
-msgstr "Страница"
-
-msgid "Icon Theme"
-msgstr "Тема на иконите"
-
-msgid "Set Dark Theme Icons"
-msgstr "Икони в тъмна тема"
-
-msgid "Set Light Theme Icons"
-msgstr "Икони в светла тема"
-
-msgid "Set Default Icons"
-msgstr "Настрой икони по подразбиране"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Редактиране на клавишни комбинации"

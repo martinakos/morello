@@ -302,7 +302,7 @@ std::optional<size_t> CtDialogs::choose_item_dialog(QWidget& parent,
     }
     for (const CtChooseItem& item : items) {
         auto pItem = new QListWidgetItem{item.text, pList};
-        if (not item.icon.empty()) pItem->setIcon(CtIcons::icon(item.icon));
+        if (not item.icon.empty()) pItem->setIcon(as_grid ? CtIcons::icon(item.icon) : CtIcons::command_icon(item.icon, item.command));
     }
     pList->setCurrentRow(static_cast<int>(std::min(selected, items.empty() ? 0u : items.size() - 1u)));
     QObject::connect(pList, &QListWidget::itemActivated, &dialog, &QDialog::accept);
@@ -449,10 +449,10 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
     pGrid->setContentsMargins(0, 0, 0, 0);
     pGrid->setSpacing(4);
     pLayout->addWidget(pGridWidget);
-    auto pMore = new QPushButton{CtIcons::icon("ct_add"), QString{}};
+    auto pMore = new QPushButton{CtIcons::command_icon("ct_add"), QString{}};
     pMore->setObjectName("add");
     pMore->setToolTip(_("Add"));
-    auto pLess = new QPushButton{CtIcons::icon("ct_remove"), QString{}};
+    auto pLess = new QPushButton{CtIcons::command_icon("ct_remove"), QString{}};
     pLess->setObjectName("remove");
     pLess->setToolTip(_("Remove User Colour from Palette"));
     const auto f_is_of_user = [&userPalette](const QColor& colour) {
@@ -505,7 +505,7 @@ CtDialogs::CtPickDlgState CtDialogs::colour_pick_dialog(CtMainWin* pCtMainWin,
     bool remove{false};
     if (allow_remove_colour) {
         QPushButton* const pRemove = pButtons->addButton(_("Remove"), QDialogButtonBox::DestructiveRole);
-        pRemove->setIcon(CtIcons::icon("ct_remove"));
+        pRemove->setIcon(CtIcons::command_icon("ct_remove"));
         QObject::connect(pRemove, &QPushButton::clicked, &dialog, [&]() {
             remove = true;
             dialog.reject();
@@ -570,7 +570,7 @@ CtString CtDialogs::img_n_entry_dialog(QWidget& parent,
     auto pLayout = new QVBoxLayout{&dialog};
     auto pRow = new QHBoxLayout;
     auto pImage = new QLabel;
-    pImage->setPixmap(CtIcons::pixmap(icon, 16, dialog.devicePixelRatioF()));
+    pImage->setPixmap(CtIcons::command_pixmap(icon, 16, dialog.devicePixelRatioF()));
     auto pEntry = new QLineEdit{entry_content};
     pEntry->selectAll();
     if (*icon) pRow->addWidget(pImage);

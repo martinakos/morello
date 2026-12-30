@@ -458,7 +458,7 @@ void CtToolStrip::_fill_command_menu(QMenu* pMenu, const std::string& uiList)
             return;
         }
         if (str::startswith(item, CtMenu::MOVE_TO_PARENT)) {
-            QAction* const pEntry = pMenu->addAction(CtIcons::icon("ct_go-jump"), CtMenu::escape_mnemonic(CtMenu::move_to_parent_text(item)));
+            QAction* const pEntry = pMenu->addAction(CtIcons::command_icon("ct_go-jump"), CtMenu::escape_mnemonic(CtMenu::move_to_parent_text(item)));
             connect(pEntry, &QAction::triggered, this, [this, item, pButton = pMenu->parentWidget()]() { _act_on_object(pButton, [this, item]() { _pCtMainWin->get_ct_menu().move_to_parent(item); }); });
             return;
         }
@@ -467,7 +467,7 @@ void CtToolStrip::_fill_command_menu(QMenu* pMenu, const std::string& uiList)
         QString text = CtMenu::mnemonic_to_qt(pCommand->name);
         const CtString shortcut = ctMenu.get_shortcut_text(item);
         if (not shortcut.empty()) text += "\t" + shortcut;
-        QAction* const pEntry = pMenu->addAction(CtIcons::icon(pCommand->image), text);
+        QAction* const pEntry = pMenu->addAction(CtIcons::command_icon(pCommand->image, item), text);
         pEntry->setObjectName(QString::fromStdString(item));
         pEntry->setEnabled(pCommand->pAction->isEnabled() and (canChange or not changes_the_page(item)));
         connect(pEntry, &QAction::triggered, this, [this, item, pButton = pMenu->parentWidget()]() { _run(item, pButton); });
@@ -645,12 +645,12 @@ void CtToolStrip::_build_table_page()
         }, colour.empty() ? "Remove color of cells" : "Color of cells");
     };
     QMenu* const pFillMenu = pFill->menu();
-    pFillMenu->addAction(CtIcons::icon("ct_color_bg"), CtMenu::escape_mnemonic(_("Background Color") + CtString{"..."}), this, [this, f_fill]() {
+    pFillMenu->addAction(CtIcons::command_icon("ct_color_bg"), CtMenu::escape_mnemonic(_("Background Color") + CtString{"..."}), this, [this, f_fill]() {
         if (not _pTable) return;
         CtString colour = get_cell_bg_color(_pTable->getTableStyle(), _pTable->current_row(), _pTable->current_column());
         if (CtDialogs::CtPickDlgState::SELECTED == CtDialogs::colour_pick_dialog(_pCtMainWin, _("Background Color"), colour, false/*allow_remove_colour*/)) f_fill(colour);
     })->setObjectName("strip_table_fill_choose");
-    pFillMenu->addAction(CtIcons::icon("ct_clear"), _("No Fill"), this, [f_fill]() { f_fill(""); })->setObjectName("strip_table_fill_none");
+    pFillMenu->addAction(CtIcons::command_icon("ct_clear"), _("No Fill"), this, [f_fill]() { f_fill(""); })->setObjectName("strip_table_fill_none");
     pGroup->add_button(pFill);
     pPage->add_group(pGroup);
 

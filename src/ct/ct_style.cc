@@ -21,7 +21,9 @@
  */
 
 #include "ct_style.h"
+#include "ct_config.h"
 #include "ct_icons.h"
+#include "ct_text_buffer.h"
 #include <QAbstractItemView>
 #include <QAbstractScrollArea>
 #include <QAbstractSpinBox>
@@ -37,6 +39,7 @@
 #include <QPainterPath>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QStyleHints>
 #include <QStyleOption>
 #include <QTimerEvent>
 #include <QToolButton>
@@ -98,12 +101,23 @@ QColor button_colour(const QStyleOption* pOption)
     return pOption->state & QStyle::State_MouseOver ? mix(base, text, 0.05) : base;
 }
 
+// Close, Cancel, No, Discard: plain, also when the Enter key presses them
+bool is_way_out(const QWidget* pWidget)
+{
+    const auto pButton = qobject_cast<const QAbstractButton*>(pWidget);
+    const auto pBox = pButton ? qobject_cast<const QDialogButtonBox*>(pButton->parentWidget()) : nullptr;
+    if (not pBox) return false;
+    const QDialogButtonBox::ButtonRole role = pBox->buttonRole(const_cast<QAbstractButton*>(pButton));
+    return QDialogButtonBox::RejectRole == role or QDialogButtonBox::NoRole == role or QDialogButtonBox::DestructiveRole == role;
+}
+
 // The button that does what the window is for
 bool is_main_button(const QStyleOption* pOption, const QWidget* pWidget)
 {
     const auto pButton = qstyleoption_cast<const QStyleOptionButton*>(pOption);
     if (not pButton or not (pOption->state & QStyle::State_Enabled) or pButton->features & QStyleOptionButton::Flat) return false;
-    return pButton->features & QStyleOptionButton::DefaultButton or (pWidget and pWidget->property(MAIN_BUTTON_PROPERTY).toBool());
+    if (const QVariant isMain = pWidget ? pWidget->property(MAIN_BUTTON_PROPERTY) : QVariant{}; isMain.isValid()) return isMain.toBool();
+    return pButton->features & QStyleOptionButton::DefaultButton and not is_way_out(pWidget);
 }
 
 // A line of one pixel around
@@ -268,15 +282,27 @@ void CtScrollBarFader::timerEvent(QTimerEvent* pEvent)
 
 // ---- CtStyleColours
 
-const CtStyleColours& CtStyleColours::get(const bool isDark)
+static CtStyleColours colours_of(const CtConfig& config, const bool isDark)
 {
-    static const CtStyleColours light{
-        .page = 0xffffffff, .side = 0xfff7f5f6, .strip = 0xfffbfafa, .tabs = 0xffebe8e9, .line = 0xffe4dfe1, .text = 0xff231c1f, .quiet = 0xff695e63,
-        .accent = 0xff8e1537, .onAccent = 0xffffffff, .selection = 0xfff6e1e7, .hover = 0xffece7e9, .field = 0xffffffff, .fieldLine = 0xffcfc7ca};
-    static const CtStyleColours dark{
-        .page = 0xff1f1b1d, .side = 0xff181517, .strip = 0xff1b1719, .tabs = 0xff181517, .line = 0xff352e31, .text = 0xffeee8ea, .quiet = 0xffaba0a5,
-        .accent = 0xfff28ca6, .onAccent = 0xff2a0c16, .selection = 0xff47222e, .hover = 0xff2e282b, .field = 0xff262123, .fieldLine = 0xff4a4145};
-    return isDark ? dark : light;
+    const auto f_get = [&](const CtThemeColour colour) { return to_qcolor(config.get_colour(colour, isDark)); };
+    return {.page = f_get(CtThemeColour::PageBackground), .side = f_get(CtThemeColour::PanelBackground), .strip = f_get(CtThemeColour::WindowBackground),
+            .tabs = f_get(CtThemeColour::TabsBackground), .line = f_get(CtThemeColour::Line), .text = f_get(CtThemeColour::Text),
+            .quiet = f_get(CtThemeColour::QuietText), .accent = f_get(CtThemeColour::Accent), .onAccent = f_get(CtThemeColour::TextOnAccent),
+            .selection = f_get(CtThemeColour::Selection), .hover = f_get(CtThemeColour::Hover), .field = f_get(CtThemeColour::FieldBackground),
+            .fieldLine = f_get(CtThemeColour::FieldBorder)};
+}
+
+static std::array<CtStyleColours, 2>& style_colours()
+{
+    static std::array<CtStyleColours, 2> colours{colours_of(CtConfig::defaults(), false), colours_of(CtConfig::defaults(), true)};
+    return colours;
+}
+
+const CtStyleColours& CtStyleColours::get(const bool isDark) { return style_colours()[isDark]; }
+
+void CtStyleColours::read(const CtConfig& config)
+{
+    for (const bool isDark : {false, true}) style_colours()[isDark] = colours_of(config, isDark);
 }
 
 const CtStyleColours& CtStyleColours::get(const QPalette& palette) { return get(is_dark(palette)); }
@@ -304,7 +330,6 @@ void CtStyle::apply(QApplication& app)
             QApplication::setFont(font);
             pStyle->_font = font;
         }
-        pStyle->_desktopIsDark = 1u == desktop_setting("org.freedesktop.appearance", "color-scheme").toUInt();
     }
     const QStringList desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':');
     pStyle->_roundMenus = QGuiApplication::platformName().startsWith("wayland") or desktops.contains("GNOME") or desktops.contains("KDE");
@@ -313,9 +338,39 @@ void CtStyle::apply(QApplication& app)
     app.installEventFilter(pStyle);
 }
 
+/*static*/bool CtStyle::is_desktop_dark()
+{
+#if !defined(_WIN32) && !defined(__APPLE__)
+    const QVariant scheme = desktop_setting("org.freedesktop.appearance", "color-scheme");
+    if (scheme.isValid()) return 1u == scheme.toUInt();
+#endif
+    return is_dark(QGuiApplication::palette());
+}
+
+/*static*/void CtStyle::set_theme(const CtConfig& config)
+{
+    CtStyleColours::read(config);
+    auto pStyle = qobject_cast<CtStyle*>(QApplication::style());
+    if (not pStyle) return;
+    pStyle->_isDark = config.is_dark();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // for what the system draws: the title bars and the file dialogs
+    QGuiApplication::styleHints()->setColorScheme(config.is_dark() ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+#endif
+    QPalette palette = pStyle->standardPalette();
+    pStyle->polish(palette);
+    if (QApplication::palette() == palette) return;
+    QApplication::setPalette(palette);
+    // Before the program starts to wait for events, Qt does not tell the windows that are there
+    for (QWidget* pWidget : QApplication::topLevelWidgets()) {
+        QEvent event{QEvent::ApplicationPaletteChange};
+        QCoreApplication::sendEvent(pWidget, &event);
+    }
+}
+
 void CtStyle::polish(QPalette& palette)
 {
-    const CtStyleColours& colours = CtStyleColours::get(_desktopIsDark or is_dark(palette));
+    const CtStyleColours& colours = CtStyleColours::get(_isDark.value_or(is_dark(palette)));
     const QColor window = colours.strip;
     const QColor text = colours.text;
     const auto f_all = [&palette](const QPalette::ColorRole role, const QColor& color) {
@@ -1087,13 +1142,13 @@ QIcon CtStyle::standardIcon(const StandardPixmap standardIcon, const QStyleOptio
     switch (standardIcon) {
         case SP_DialogOkButton:
         case SP_DialogApplyButton:
-        case SP_DialogYesButton:     return CtIcons::icon("ct_done");
-        case SP_DialogCancelButton:  return CtIcons::icon("ct_cancel");
+        case SP_DialogYesButton:     return CtIcons::command_icon("ct_done");
+        case SP_DialogCancelButton:  return CtIcons::command_icon("ct_cancel");
         case SP_DialogNoButton:
-        case SP_DialogCloseButton:   return CtIcons::icon("ct_close");
-        case SP_DialogSaveButton:    return CtIcons::icon("ct_save");
-        case SP_DialogDiscardButton: return CtIcons::icon("ct_clear");
-        case SP_LineEditClearButton: return CtIcons::icon("ct_clear");
+        case SP_DialogCloseButton:   return CtIcons::command_icon("ct_close");
+        case SP_DialogSaveButton:    return CtIcons::command_icon("ct_save");
+        case SP_DialogDiscardButton: return CtIcons::command_icon("ct_clear");
+        case SP_LineEditClearButton: return CtIcons::command_icon("ct_clear");
         case SP_MessageBoxInformation:
         case SP_MessageBoxWarning:
         case SP_MessageBoxCritical:

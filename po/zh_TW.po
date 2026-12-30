@@ -2398,6 +2398,12 @@ msgstr "取消選中連結"
 msgid "Theme"
 msgstr "主題"
 
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "淺色"
+
 msgid "Toolbar"
 msgstr "工具欄"
 
@@ -2698,36 +2704,6 @@ msgstr "文字顏色"
 
 msgid "Small"
 msgstr "小型的"
-
-msgid "Light Background, Dark Text"
-msgstr "淺色背景，深色文字"
-
-msgid "Dark Background, Light Text"
-msgstr "深色背景，淺色文字"
-
-msgid "Custom Background"
-msgstr "自訂背景"
-
-msgid "Selection Background"
-msgstr "選擇背景"
-
-msgid "Selection Foreground"
-msgstr "選擇前景"
-
-msgid "Page"
-msgstr "頁面"
-
-msgid "Icon Theme"
-msgstr "圖示主題"
-
-msgid "Set Dark Theme Icons"
-msgstr "設定暗黑主題圖示"
-
-msgid "Set Light Theme Icons"
-msgstr "設定清新主題圖示"
-
-msgid "Set Default Icons"
-msgstr "設定預設圖示"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "編輯快捷鍵"

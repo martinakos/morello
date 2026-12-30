@@ -22,7 +22,7 @@ Choose **File > Export**, then the format. You can export the selected text, the
 PDF and HTML look like the page in the editor. They keep tables, drawing canvases, paragraph alignment and links between nodes.
 
 - **PDF** is always made at 100% size, whatever the zoom. A table that is too wide for the page is made smaller, and the text around it keeps its size.
-- **HTML** uses the page colours from your preferences. The page with the tree shows the node icons.
+- **HTML** uses the page colours of the light theme. The page with the tree shows the node icons.
 
 You can also export to plain text, or to another Morello document.
 
@@ -82,7 +82,18 @@ In a tab of the toolbar it becomes a button.
 
 ## Colours, icons and fonts
 
-**Preferences > Theme** has a light and a dark theme for the tree and for the page, and lets you choose your own colours. It also has icons for light and for dark windows.
+In **Preferences > General**, choose the **Light** or the **Dark** theme for the whole program.
+
+The dark theme changes only how a page looks on your screen: a yellow highlight becomes a dark yellow, and black text becomes light. The document keeps its colours, so it looks the same as always in the light theme, in an export and on paper.
+
+To change single colours of a theme:
+
+1. Choose **File > Preferences > Open Preferences Directory**, and then close Morello.
+2. Open `config.cfg` in a text editor. The colours are under `[theme_light]` and `[theme_dark]`.
+3. Remove the `#` at the start of a line and write another colour, such as `accent=#8fb8ff`.
+4. Save the file and start Morello.
+
+To go back to the original colour, delete the line.
 
 The fonts of the text, of monospace text and of the tree are in **Preferences > Format**. The size of the toolbar icons is in **Preferences > Toolbar**.
 

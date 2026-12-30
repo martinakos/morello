@@ -2411,6 +2411,12 @@ msgstr "Annulla il collegamento selezionato"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Light"
+msgstr "Chiaro"
+
 msgid "Toolbar"
 msgstr "Barra degli strumenti"
 
@@ -2711,36 +2717,6 @@ msgstr "Colore del testo"
 
 msgid "Small"
 msgstr "Piccolo"
-
-msgid "Light Background, Dark Text"
-msgstr "Sfondo chiaro, testo scuro"
-
-msgid "Dark Background, Light Text"
-msgstr "Sfondo scuro, testo chiaro"
-
-msgid "Custom Background"
-msgstr "Sfondo personalizzato"
-
-msgid "Selection Background"
-msgstr "Selezione sfondo"
-
-msgid "Selection Foreground"
-msgstr "Selezione primo piano"
-
-msgid "Page"
-msgstr "Pagina"
-
-msgid "Icon Theme"
-msgstr "Tema icone"
-
-msgid "Set Dark Theme Icons"
-msgstr "Imposta icone per tema scuro"
-
-msgid "Set Light Theme Icons"
-msgstr "Imposta icone per tema chiaro"
-
-msgid "Set Default Icons"
-msgstr "Imposta icone predefinite"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Modifica scorciatoia da tastiera"

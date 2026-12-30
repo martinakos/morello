@@ -2469,6 +2469,12 @@ msgstr "Supprimer le lien sélectionné"
 msgid "Theme"
 msgstr "Thème"
 
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
 msgid "Toolbar"
 msgstr "Barre d'Outils"
 
@@ -2771,36 +2777,6 @@ msgstr "Couleur du texte"
 
 msgid "Small"
 msgstr "Petit"
-
-msgid "Light Background, Dark Text"
-msgstr "Arrière plan clair, texte sombre"
-
-msgid "Dark Background, Light Text"
-msgstr "Arrière plan sombre, texte clair"
-
-msgid "Custom Background"
-msgstr "Personnalisation de l'arrière plan"
-
-msgid "Selection Background"
-msgstr "Choisir une couleur de fond"
-
-msgid "Selection Foreground"
-msgstr "Choisir une couleur de premier plan"
-
-msgid "Page"
-msgstr "Page"
-
-msgid "Icon Theme"
-msgstr "Thème des icônes"
-
-msgid "Set Dark Theme Icons"
-msgstr "Définir les icônes pour le thème sombre"
-
-msgid "Set Light Theme Icons"
-msgstr "Définir les icônes par defaut"
-
-msgid "Set Default Icons"
-msgstr "Valeur par défaut des icônes"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Éditer le raccourci clavier"

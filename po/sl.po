@@ -2410,6 +2410,12 @@ msgstr "Zavrži izbrano povezavo"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Temna"
+
+msgid "Light"
+msgstr "Svetla"
+
 msgid "Toolbar"
 msgstr "Orodna vrstica"
 
@@ -2710,36 +2716,6 @@ msgstr "Barva besedila"
 
 msgid "Small"
 msgstr "Majhno"
-
-msgid "Light Background, Dark Text"
-msgstr "Svetlo ozadje, temno besedilo"
-
-msgid "Dark Background, Light Text"
-msgstr "Temno ozadje, svetlo besedilo"
-
-msgid "Custom Background"
-msgstr "Ozadje po meri"
-
-msgid "Selection Background"
-msgstr "Ozadje izbora"
-
-msgid "Selection Foreground"
-msgstr "Ospredje izbora"
-
-msgid "Page"
-msgstr "Stran"
-
-msgid "Icon Theme"
-msgstr "Tema ikone"
-
-msgid "Set Dark Theme Icons"
-msgstr "Nastavi ikone za temno temo"
-
-msgid "Set Light Theme Icons"
-msgstr "Nastavi ikone za svetlo temo"
-
-msgid "Set Default Icons"
-msgstr "Nastavi privzete ikone"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Uredi tipko kot bližnjica"

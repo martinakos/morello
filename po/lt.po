@@ -2414,6 +2414,12 @@ msgstr "Pašalinti pasirinktą nuorodą"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Dark"
+msgstr "Tamsi"
+
+msgid "Light"
+msgstr "Šviesi"
+
 msgid "Toolbar"
 msgstr "Įrankių juosta"
 
@@ -2714,36 +2720,6 @@ msgstr "Teksto spalva"
 
 msgid "Small"
 msgstr "Mažas"
-
-msgid "Light Background, Dark Text"
-msgstr "Šviesus fonas, tamsus tekstas"
-
-msgid "Dark Background, Light Text"
-msgstr "Tamsus fonas, šviesus tekstas"
-
-msgid "Custom Background"
-msgstr "Nestandartinis kodas"
-
-msgid "Selection Background"
-msgstr "Pažymėjimo fonas"
-
-msgid "Selection Foreground"
-msgstr "Pažymėjimo spalva"
-
-msgid "Page"
-msgstr "Lapas"
-
-msgid "Icon Theme"
-msgstr "Ikonų tema"
-
-msgid "Set Dark Theme Icons"
-msgstr "Nustatyti tamsios temos ikoną"
-
-msgid "Set Light Theme Icons"
-msgstr "Nustatyti šviesios temos ikoną"
-
-msgid "Set Default Icons"
-msgstr "Nustatyti numatytąsias ikonas"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Keisti sparčiuosius klavišus"

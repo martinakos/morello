@@ -354,7 +354,7 @@ void CtActions::toc_insert(const CtExporting toc_type)
     const auto f_entry = [&](const CtString& text, const std::string& link, const int level, std::map<std::string, std::string> attributes = {}) {
         f_add(str::repeat("   ", level) + "• ", {});
         attributes[CtConst::TAG_LINK] = link;
-        attributes[CtConst::TAG_FOREGROUND] = CtConfig::colLinkWebs; // and not the colour of the links to nodes
+        attributes[CtConst::TAG_FOREGROUND] = _pCtConfig->get_colour(CtThemeColour::LinkWeb, false/*isDark*/); // and not the colour of the links to nodes
         attributes[CtConst::TAG_UNDERLINE] = CtConst::TAG_PROP_VAL_NONE;
         content.append(text, attributes);
         ++num_entries;

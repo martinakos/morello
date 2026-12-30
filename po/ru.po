@@ -2963,6 +2963,12 @@ msgstr ""
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Light"
+msgstr "Светлая"
+
 msgid "Toolbar"
 msgstr "Панель инструментов"
 
@@ -3265,36 +3271,6 @@ msgstr "Цвет текста"
 
 msgid "Small"
 msgstr "Мелкий"
-
-msgid "Light Background, Dark Text"
-msgstr "Тёмный текст на светлом фоне"
-
-msgid "Dark Background, Light Text"
-msgstr "Светлый текст на тёмном фоне"
-
-msgid "Custom Background"
-msgstr "Фон"
-
-msgid "Selection Background"
-msgstr "Фон выделенного текста"
-
-msgid "Selection Foreground"
-msgstr "Выделенный текст"
-
-msgid "Page"
-msgstr "Страница"
-
-msgid "Icon Theme"
-msgstr "Тема"
-
-msgid "Set Dark Theme Icons"
-msgstr "Тёмные значки"
-
-msgid "Set Light Theme Icons"
-msgstr "Светлые значки"
-
-msgid "Set Default Icons"
-msgstr "Значки по умолчанию"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Новая комбинация..."

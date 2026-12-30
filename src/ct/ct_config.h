@@ -26,6 +26,8 @@
 #include "ct_types.h"
 #include "ct_filesystem.h"
 #include "ct_key_file.h"
+#include "ct_theme.h"
+#include <array>
 #include <map>
 #include <mutex>
 #include <string>
@@ -48,8 +50,19 @@ public:
     // window position of this one
     void import_preferences(const CtConfig& other);
 
-    CtColor get_rt_bg_color() const { return _color_or(rtDefBg, CtConst::PAGE_LIGHT_BG); }
-    CtColor get_rt_fg_color() const { return _color_or(rtDefFg, CtConst::PAGE_LIGHT_FG); }
+    // ---- the colours of the theme
+    bool is_dark() const { return CtTheme::DARK == theme; }
+    void set_dark(const bool isDark) { theme = isDark ? CtTheme::DARK : CtTheme::LIGHT; }
+    std::string get_colour(const CtThemeColour colour) const { return get_colour(colour, is_dark()); }
+    // The one of the user, or else the one that the theme comes with
+    std::string get_colour(CtThemeColour colour, bool isDark) const;
+    // The colours that a document has are for the page of the light theme, also while a dark one is shown.
+    // What is exported has them
+    CtColor get_document_bg_color() const { return CtColor{get_colour(CtThemeColour::PageBackground, false/*isDark*/)}; }
+    CtColor get_document_fg_color() const { return CtColor{get_colour(CtThemeColour::PageText, false/*isDark*/)}; }
+    // How a colour of a document is shown on the page: in the light theme as it is
+    std::string shown_surface(const std::string& colour) const;
+    std::string shown_ink(const std::string& colour, const std::string& behind = "") const;
 
     // [state]
     CtRecentDocsRestore                         recentDocsRestore;
@@ -129,14 +142,6 @@ public:
     int                                         msResetFontSize{0};
 
     // [colors]
-    std::string                                 rtDefFg{CtConst::PAGE_LIGHT_FG};
-    std::string                                 rtDefBg{CtConst::PAGE_LIGHT_BG};
-    std::string                                 rtSelFg{CtConst::PAGE_LIGHT_SEL_FG};
-    std::string                                 rtSelBg{CtConst::PAGE_LIGHT_SEL_BG};
-    std::string                                 ttDefFg{CtConst::TREE_TEXT_LIGHT_FG};
-    std::string                                 ttDefBg{CtConst::TREE_TEXT_LIGHT_BG};
-    std::string                                 ttSelFg{CtConst::TREE_TEXT_LIGHT_SEL_FG};
-    std::string                                 ttSelBg{CtConst::TREE_TEXT_LIGHT_SEL_BG};
     std::string                                 monospaceFg{CtConst::DEFAULT_MONOSPACE_FG};
     std::string                                 monospaceBg;
     CtScalableTag                               scalableH1{CtConst::SCALABLE_H1_DEFAULT};
@@ -170,8 +175,11 @@ public:
     int                                         backupNum{3};
     bool                                        customBackupDirOn{false};
     std::string                                 customBackupDir{""};
-    std::string                                 iconSet{"light"}; // light, dark or cherrytree
 
+    // [theme]
+    std::string                                 theme; // light or dark. Empty until the first start chooses the one of the desktop
+    // [theme_light] and [theme_dark]
+    std::array<std::map<std::string, std::string>, 2> themeOwnColours; // only the ones that the user has written in the file
     // [keyboard]
     std::map<std::string, std::string>          customKbShortcuts;
 
@@ -188,10 +196,6 @@ public:
     static inline const CtStringSplittable      charsTodo{CtConst::CHARS_TODO_DEFAULT};
     static inline const CtStringSplittable      chars_smart_dquote{CtConst::CHARS_SMART_DQUOTE_DEFAULT};
     static inline const CtStringSplittable      chars_smart_squote{CtConst::CHARS_SMART_SQUOTE_DEFAULT};
-    static inline const std::string             colLinkWebs{CtConst::COLOR_48_LINK_WEBS};
-    static inline const std::string             colLinkNode{CtConst::COLOR_48_LINK_NODE};
-    static inline const std::string             colLinkFile{CtConst::COLOR_48_LINK_FILE};
-    static inline const std::string             colLinkFold{CtConst::COLOR_48_LINK_FOLD};
 
     // helpers
     const std::array<CtScalableTag*,7>          scalablesTags{&scalableH1, &scalableH2, &scalableH3,
@@ -207,14 +211,15 @@ private:
     template<class Visitor> void _for_each_preference(Visitor&& visitor);
 
     void _read_preferences(const CtKeyFile& keyFile);
-    void _read_docmodel_colours(const CtKeyFile& keyFile);
-    void _update_old_settings();
+    std::string _shown_on_dark(const std::string& colour, const std::string& behind, bool isSurface) const;
+    mutable std::map<std::string, std::string> _shownColours; // a page asks many times for the same ones
+    void _read_themes(const CtKeyFile& keyFile);
+    void _read_old_colours(const CtKeyFile& keyFile);
     void _update_old_ui_lists(const int version);
     void _read_state(const CtKeyFile& keyFile);
     void _write_preferences(CtKeyFile& keyFile);
     void _write_state(CtKeyFile& keyFile);
     bool _load_from_file();
-    static CtColor _color_or(const std::string& value, const char* fallback);
 
     static CtConfig* _pCtConfig;
     static std::mutex _getInstanceMutex;

@@ -2417,6 +2417,12 @@ msgstr "Odmítnout vybraný odkaz"
 msgid "Theme"
 msgstr "Vzhled"
 
+msgid "Dark"
+msgstr "Tmavý"
+
+msgid "Light"
+msgstr "Světlý"
+
 msgid "Toolbar"
 msgstr "Nástrojový pruh"
 
@@ -2717,36 +2723,6 @@ msgstr "Barva textu"
 
 msgid "Small"
 msgstr "Malý"
-
-msgid "Light Background, Dark Text"
-msgstr "Světlé pozadí, tmavý text"
-
-msgid "Dark Background, Light Text"
-msgstr "Tmavé pozadí, světlý text"
-
-msgid "Custom Background"
-msgstr "Vlastní pozadí"
-
-msgid "Selection Background"
-msgstr "Pozadí výběru"
-
-msgid "Selection Foreground"
-msgstr "Popředí výběru"
-
-msgid "Page"
-msgstr "Stránka"
-
-msgid "Icon Theme"
-msgstr "Vzhled ikon"
-
-msgid "Set Dark Theme Icons"
-msgstr "Nastavit ikony tmavého vzhledu"
-
-msgid "Set Light Theme Icons"
-msgstr "Nastavit ikony světlého vzhledu"
-
-msgid "Set Default Icons"
-msgstr "Nastavit výchozí ikony"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Upravit klávesovou zkratku"

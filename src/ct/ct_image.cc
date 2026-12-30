@@ -93,7 +93,7 @@ void CtImage::paintEvent(QPaintEvent*)
     const QSize pixels = QSizeF{target.width() * ratio, target.height() * ratio}.toSize();
     if (_scaled.size() != pixels) {
         if (const CtPixbufPtr pixbuf = get_orig_pixbuf()) {
-            const QImage& image = pixbuf->image();
+            const QImage image = _shown_image(pixbuf->image());
             _scaled = QPixmap::fromImage(image.size() == pixels ? image : image.scaled(pixels, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
         }
         else {
@@ -383,6 +383,29 @@ void CtImageLatex::set_latex_text(const CtString& latexText)
     _rPixbuf = get_latex_image(_pContext->get_ct_config(), latexText);
     setToolTip(QString{latexText}.toHtmlEscaped().replace('\n', "<br>"));
     _picture_changed();
+}
+
+// Black on white: on a dark page it is light on dark
+QImage CtImageLatex::_shown_image(const QImage& image) const
+{
+    const CtConfig& config = *_pContext->get_ct_config();
+    if (not config.is_dark()) return image;
+    const CtColor text{config.get_colour(CtThemeColour::PageText)};
+    const CtColor background{config.get_colour(CtThemeColour::PageBackground)};
+    QImage shown = image.convertToFormat(QImage::Format_ARGB32);
+    QRgb last{0}, lastShown{0}; // the most of them are the same as the one before
+    for (int y = 0; y < shown.height(); ++y) {
+        auto pLine = reinterpret_cast<QRgb*>(shown.scanLine(y));
+        for (int x = 0; x < shown.width(); ++x) {
+            if (pLine[x] != last or (0 == x and 0 == y)) {
+                last = pLine[x];
+                const CtColor turned = CtTheme::turned(CtColor{qRed(last) / 255.0, qGreen(last) / 255.0, qBlue(last) / 255.0}, text, background);
+                lastShown = qRgba(qRound(turned.get_red() * 255), qRound(turned.get_green() * 255), qRound(turned.get_blue() * 255), qAlpha(last));
+            }
+            pLine[x] = lastShown;
+        }
+    }
+    return shown;
 }
 
 /*static*/bool CtImageLatex::isLatexTextSafe(const CtString& latexText)

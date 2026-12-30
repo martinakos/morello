@@ -25,6 +25,7 @@
 #include "ct_menu.h"
 #include "ct_node_commands.h"
 #include "ct_pref_dlg.h"
+#include "ct_style.h"
 #include "ct_dialogs.h"
 #include "ct_tool_strip.h"
 #include "ct_tree_view.h"
@@ -71,7 +72,8 @@ protected:
         close_window(_pWin);
         _pConfig->import_preferences(CtConfig::defaults());
         _pConfig->customKbShortcuts.clear(); // the defaults have none that would replace them
-        CtIcons::set_icon_set(_pConfig->iconSet);
+        CtIcons::set_dark(false);
+        CtStyle::set_theme(*_pConfig);
     }
     // As text, to compare it
     std::string config_text() {
@@ -107,7 +109,7 @@ TEST_F(PreferencesGuiTest, OpensWithoutChangingAnything)
     const std::string before = config_text();
     {
         CtPrefDlg dialog{_pWin};
-        EXPECT_EQ(9, dialog.get_page_count());
+        EXPECT_EQ(8, dialog.get_page_count());
         dialog.show();
         for (int i = 0; i < dialog.get_page_count(); ++i) {
             dialog.show_page(i);
@@ -178,35 +180,37 @@ TEST_F(PreferencesGuiTest, FormatOfTheHeadings)
     EXPECT_EQ(had, _pConfig->scalableH1.foreground.empty());
 }
 
+// Light or Dark, for all the program and without closing the window
 TEST_F(PreferencesGuiTest, Theme)
 {
     CtPrefDlg dialog{_pWin};
-    find<QRadioButton>(dialog, "page_dark")->setChecked(true);
-    EXPECT_EQ(CtConst::PAGE_DARK_BG, _pConfig->rtDefBg);
-    EXPECT_EQ(QColor{CtConst::PAGE_DARK_BG}, _pWin->get_text_view().palette().color(QPalette::Base));
-    find<QRadioButton>(dialog, "page_light")->setChecked(true);
-    EXPECT_EQ(QColor{CtConst::PAGE_LIGHT_BG}, _pWin->get_text_view().palette().color(QPalette::Base));
-    // the custom choice starts with the colours that are there
-    find<QRadioButton>(dialog, "page_custom")->setChecked(true);
-    EXPECT_EQ(CtConst::PAGE_LIGHT_BG, _pConfig->rtDefBg);
-    find<QRadioButton>(dialog, "tree_dark")->setChecked(true);
-    EXPECT_EQ(CtConst::TREE_TEXT_DARK_BG, _pConfig->ttDefBg);
-    EXPECT_EQ(QColor{CtConst::TREE_TEXT_DARK_BG}, _pWin->get_tree_view().palette().color(QPalette::Base));
-}
-
-TEST_F(PreferencesGuiTest, IconSets)
-{
-    CtPrefDlg dialog{_pWin};
-    const std::string light = CtIcons::svg("ct_save");
-    find<QPushButton>(dialog, "icons_dark")->click();
-    const std::string dark = CtIcons::svg("ct_save");
-    find<QPushButton>(dialog, "icons_cherrytree")->click();
-    const std::string original = CtIcons::svg("ct_save");
-    EXPECT_FALSE(light.empty());
-    EXPECT_NE(light, dark);
-    EXPECT_NE(light, original);
-    EXPECT_NE(dark, original);
-    EXPECT_EQ("cherrytree", _pConfig->iconSet);
+    dialog.show();
+    EXPECT_FALSE(find<QPushButton>(dialog, "close")->isDefault()); // it would have the main colour
+    EXPECT_TRUE(find<QRadioButton>(dialog, "theme_light")->isChecked());
+    const QImage lightIcon = CtIcons::pixmap("ct_save", 24).toImage();
+    const std::string exported = CtIcons::export_svg("ct_save");
+    for (const bool isDark : {true, false}) {
+        find<QRadioButton>(dialog, isDark ? "theme_dark" : "theme_light")->setChecked(true);
+        QApplication::processEvents(); // the pages are made again
+        EXPECT_EQ(isDark, _pConfig->is_dark());
+        EXPECT_TRUE(find<QRadioButton>(dialog, isDark ? "theme_dark" : "theme_light")->isChecked());
+        EXPECT_EQ(8, dialog.get_page_count());
+        const auto f_colour = [this](const CtThemeColour colour) { return to_qcolor(_pConfig->get_colour(colour)).name().toStdString(); };
+        const auto f_of = [](const QWidget& widget, const QPalette::ColorRole role) { return widget.palette().color(QPalette::Active, role).name().toStdString(); };
+        EXPECT_EQ(f_colour(CtThemeColour::PageBackground), f_of(_pWin->get_text_view(), QPalette::Base));
+        EXPECT_EQ(f_colour(CtThemeColour::PageText), f_of(_pWin->get_text_view(), QPalette::Text));
+        EXPECT_EQ(f_colour(CtThemeColour::TreeBackground), f_of(_pWin->get_tree_view(), QPalette::Base));
+        EXPECT_EQ(f_colour(CtThemeColour::WindowBackground), f_of(*_pWin, QPalette::Window));
+        EXPECT_EQ(f_colour(CtThemeColour::WindowBackground), f_of(dialog, QPalette::Window));
+        for (QScrollArea* pPage : dialog.findChildren<QScrollArea*>()) {
+            if (not pPage->objectName().startsWith("page_")) continue;
+            EXPECT_EQ(f_colour(CtThemeColour::FieldBackground), f_of(*pPage->widget(), QPalette::Window)) << pPage->objectName().toStdString();
+            EXPECT_EQ(f_colour(CtThemeColour::Text), f_of(*pPage->widget(), QPalette::WindowText)) << pPage->objectName().toStdString();
+        }
+        EXPECT_EQ(isDark, lightIcon != CtIcons::pixmap("ct_save", 24).toImage());
+        // what is exported is always for a light page
+        EXPECT_EQ(exported, CtIcons::export_svg("ct_save"));
+    }
 }
 
 TEST_F(PreferencesGuiTest, LinesOfNewNodes)
@@ -326,10 +330,9 @@ TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
         }
         return ret;
     };
-    // without a line icon and in no tab
+    // in no tab
     const CtMenuAction* const pCommand = _pWin->get_ct_menu().find_action("tree_node_link");
     ASSERT_TRUE(pCommand);
-    ASSERT_FALSE(CtIcons::has_line_icon(pCommand->id, pCommand->image));
     for (int tab = 1; tab < 5; ++tab) { // the first one is File
         pTabs->setCurrentIndex(tab);
         const std::string tabId = pTabs->currentData().toString().toStdString();
@@ -363,7 +366,7 @@ TEST_F(PreferencesGuiTest, ButtonsOfTheTabs)
             const CtStripButton* const pButton = pWin->get_tool_strip().get_button(pCommand->id);
             ASSERT_TRUE(pButton);
             // the icon that it has in the menus
-            EXPECT_EQ(CtIcons::icon(pCommand->image).pixmap(20, 20).toImage(), pButton->icon().pixmap(20, 20).toImage());
+            EXPECT_EQ(CtIcons::command_icon(pCommand->image, pCommand->id).pixmap(20, 20).toImage(), pButton->icon().pixmap(20, 20).toImage());
             EXPECT_FALSE(pButton->text().isEmpty());
         }
 
@@ -555,6 +558,8 @@ TEST_F(PreferencesGuiTest, DefaultListsHaveOnlyKnownCommands)
         if (action.category.empty()) continue;
         EXPECT_FALSE(action.desc.empty()) << action.id;
         EXPECT_TRUE(CtIcons::exists(action.image)) << action.id << " " << action.image;
+        // all the menus have the same kind of icons
+        EXPECT_TRUE(CtIcons::has_line_icon(action.id, action.image)) << action.id << " " << action.image;
         const QString shortcut = CtMenu::shortcut_to_qt(action.built_in_shortcut).toString();
         EXPECT_EQ(action.built_in_shortcut.empty(), shortcut.isEmpty()) << action.id << " " << action.built_in_shortcut;
         EXPECT_TRUE(shortcut.isEmpty() or shortcuts.insert(shortcut).second) << action.id << " " << shortcut.toStdString();

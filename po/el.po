@@ -2425,6 +2425,12 @@ msgstr "Αφαίρεση του επιλεγμένου συνδέσμου"
 msgid "Theme"
 msgstr "Θέμα"
 
+msgid "Dark"
+msgstr "Σκουρόχρωμο"
+
+msgid "Light"
+msgstr "Ανοιχτόχρωμο"
+
 msgid "Toolbar"
 msgstr "Εργαλειοθήκη"
 
@@ -2725,36 +2731,6 @@ msgstr "Χρώμα κειμένου"
 
 msgid "Small"
 msgstr "Μικρά"
-
-msgid "Light Background, Dark Text"
-msgstr "Ανοιχτόχρωμο φόντο, σκουρόχρωμο κείμενο"
-
-msgid "Dark Background, Light Text"
-msgstr "Σκουρόχρωμο φόντο, ανοιχτόχρωμο κείμενο"
-
-msgid "Custom Background"
-msgstr "Προσαρμοσμένο φόντο"
-
-msgid "Selection Background"
-msgstr "Επιλογή Φόντου"
-
-msgid "Selection Foreground"
-msgstr "Επιλογή Γραμματοσειράς"
-
-msgid "Page"
-msgstr "Σελίδα"
-
-msgid "Icon Theme"
-msgstr "Θέμα Εικονοδίου"
-
-msgid "Set Dark Theme Icons"
-msgstr "Ορισμός Εικονιδίων Σκούρου Θέματος"
-
-msgid "Set Light Theme Icons"
-msgstr "Ορισμός Εικονιδίων Ανοιχτού Θέματος"
-
-msgid "Set Default Icons"
-msgstr "Ορισμός Προεπιλεγμένων Εικονιδίων"
 
 msgid "Edit Keyboard Shortcut"
 msgstr "Επεξεργασία συντόμευσης πληκτρολογίου"

@@ -53,10 +53,13 @@ public:
     void set_boolean(const std::string& group, const std::string& key, bool value) { set_value(group, key, value ? "true" : "false"); }
     void set_integer(const std::string& group, const std::string& key, int value) { set_value(group, key, std::to_string(value)); }
     void set_double(const std::string& group, const std::string& key, double value);
+    // A line for the person that reads the file. Loading does not keep them
+    void add_comment(const std::string& group, const std::string& text);
 
 private:
     struct Group {
         std::string name;
+        // a comment is a key that starts with #
         std::vector<std::pair<std::string, std::string>> entries;
     };
     const std::string* find_value(const std::string& group, const std::string& key) const;

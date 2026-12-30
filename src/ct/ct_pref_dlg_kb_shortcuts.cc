@@ -101,7 +101,7 @@ void CtPrefDlg::_page_kb_shortcuts(QVBoxLayout* pPage)
             pCategory->setForeground(0, palette().color(QPalette::Disabled, QPalette::Text));
         }
         auto pItem = new QTreeWidgetItem{pCategory, QStringList{QString::fromStdString(action.desc)}};
-        pItem->setIcon(1, CtIcons::icon(action.image));
+        pItem->setIcon(1, CtIcons::command_icon(action.image, action.id));
         pItem->setTextAlignment(1, Qt::AlignRight | Qt::AlignVCenter);
         pItem->setData(0, Qt::UserRole, QString::fromStdString(action.id));
     }

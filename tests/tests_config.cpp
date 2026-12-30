@@ -96,16 +96,17 @@ TEST_F(ConfigTest, FileOfDocmodel)
     // the zoom is not kept
     EXPECT_EQ("Sans 11", config.rtFont.raw());
     // colours of the style scheme
-    EXPECT_EQ("#010203", config.rtDefFg);
-    EXPECT_EQ("#fafbfc", config.rtDefBg);
+    EXPECT_EQ(CtTheme::LIGHT, config.theme);
+    EXPECT_EQ("#010203", config.get_colour(CtThemeColour::PageText));
+    EXPECT_EQ("#fafbfc", config.get_colour(CtThemeColour::PageBackground));
     EXPECT_EQ("<Control>s", config.customKbShortcuts.at("save"));
 }
 
 TEST_F(ConfigTest, DarkSchemeOfDocmodel)
 {
     CtConfig config{write("config.cfg", "[editor]\nrt_style_scheme=cobalt-darkened\n")};
-    EXPECT_EQ(CtConst::PAGE_DARK_BG, config.rtDefBg);
-    EXPECT_EQ(CtConst::PAGE_DARK_FG, config.rtDefFg);
+    EXPECT_EQ(CtTheme::DARK, config.theme);
+    EXPECT_TRUE(config.themeOwnColours[1].empty());
 }
 
 // The File button takes the File, Tools and Help menus of the menu bar that there was, as the user had them
@@ -146,28 +147,91 @@ TEST_F(ConfigTest, TheButtonsKeepTheirMenus)
     EXPECT_EQ("copy_rich,zoom_in", (CtConfig{write("now.cfg", "[state]\nui_lists_version=19\n[misc]\ntool_strip_view_ui_list=copy_rich,zoom_in\n")}.toolStripViewUiList));
 }
 
-// The colours that Morello came with before the tool strip become the new ones, and the ones of the user stay
-TEST_F(ConfigTest, OldDefaultColours)
+// The page and the tree had their colours before there were themes: the ones that Morello came with become the ones of
+// the theme, and the ones of the user stay
+TEST_F(ConfigTest, ColoursOfBeforeTheThemes)
 {
-    CtConfig light{write("light.cfg", "[colors]\nrt_def_bg=#ffffff\ntt_def_fg=#0b0c0c\ntt_def_bg=#E0E0E0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#5294e2\n")};
-    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_FG, light.ttDefFg);
-    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_BG, light.ttDefBg);
-    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_SEL_FG, light.ttSelFg);
-    EXPECT_EQ(CtConst::TREE_TEXT_LIGHT_SEL_BG, light.ttSelBg);
-    EXPECT_EQ("#ffffff", light.rtDefBg);
-    CtConfig dark{write("dark.cfg", "[colors]\nrt_def_fg=#ffffff\nrt_def_bg=#001b33\nrt_sel_fg=#ffffff\nrt_sel_bg=#0088ff\n"
-                                    "tt_def_fg=#ffffff\ntt_def_bg=#001b33\ntt_sel_fg=#001b33\ntt_sel_bg=#5294e2\n")};
-    EXPECT_EQ(CtConst::TREE_TEXT_DARK_BG, dark.ttDefBg);
-    EXPECT_EQ(CtConst::TREE_TEXT_DARK_SEL_FG, dark.ttSelFg);
-    EXPECT_EQ(CtConst::PAGE_DARK_BG, dark.rtDefBg);
-    CtConfig own{write("own.cfg", "[colors]\nrt_def_fg=#ffffff\nrt_def_bg=#001b34\ntt_def_fg=#0b0c0c\ntt_def_bg=#e0e0e0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#123456\n")};
-    EXPECT_EQ("#001b34", own.rtDefBg);
-    EXPECT_EQ("#e0e0e0", own.ttDefBg);
-    EXPECT_EQ("#0b0c0c", own.ttDefFg);
-    EXPECT_EQ("#123456", own.ttSelBg);
-    // only once: in a file of the new version they have been chosen
-    CtConfig again{write("again.cfg", "[state]\ntool_strip_visible=true\n[colors]\nrt_def_bg=#ffffff\ntt_def_fg=#0b0c0c\ntt_def_bg=#e0e0e0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#5294e2\n")};
-    EXPECT_EQ("#e0e0e0", again.ttDefBg);
+    const CtConfig light{write("light.cfg", "[colors]\nrt_def_fg=#000000\nrt_def_bg=#ffffff\nrt_sel_fg=#ffffff\nrt_sel_bg=#0088ff\n"
+                                            "tt_def_fg=#0b0c0c\ntt_def_bg=#E0E0E0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#5294e2\n[misc]\nicon_set=cherrytree\n")};
+    EXPECT_EQ(CtTheme::LIGHT, light.theme);
+    EXPECT_TRUE(light.themeOwnColours[0].empty());
+    EXPECT_TRUE(light.themeOwnColours[1].empty());
+    for (const char* page : {"#001b33", "#1f1b1d"}) {
+        const std::string text = std::string{"#001b33"} == page ? "#ffffff" : "#eee8ea";
+        const CtConfig dark{write("dark.cfg", "[colors]\nrt_def_fg=" + text + "\nrt_def_bg=" + page + "\nrt_sel_fg=#ffffff\nrt_sel_bg=#0088ff\n"
+                                              "tt_def_fg=#ffffff\ntt_def_bg=#001b33\ntt_sel_fg=#001b33\ntt_sel_bg=#5294e2\n")};
+        EXPECT_EQ(CtTheme::DARK, dark.theme) << page;
+        EXPECT_TRUE(dark.themeOwnColours[0].empty()) << page;
+        EXPECT_TRUE(dark.themeOwnColours[1].empty()) << page;
+    }
+    const CtConfig own{write("own.cfg", "[colors]\nrt_def_fg=#ffffff\nrt_def_bg=#001b34\nrt_sel_fg=#ffffff\nrt_sel_bg=#0088ff\n"
+                                        "tt_def_fg=#0b0c0c\ntt_def_bg=#e0e0e0\ntt_sel_fg=#e0e0e0\ntt_sel_bg=#123456\n")};
+    EXPECT_TRUE(own.is_dark());
+    EXPECT_EQ("#001b34", own.get_colour(CtThemeColour::PageBackground));
+    EXPECT_EQ("#e0e0e0", own.get_colour(CtThemeColour::TreeBackground));
+    EXPECT_EQ("#123456", own.get_colour(CtThemeColour::TreeSelectedBackground));
+    // the other theme has none of them
+    EXPECT_EQ("#ffffff", own.get_colour(CtThemeColour::PageBackground, false/*isDark*/));
+    // a new user: the program takes the theme of the desktop when it starts
+    EXPECT_TRUE(CtConfig{path("missing.cfg")}.theme.empty());
+}
+
+// config.cfg has a line for each colour, as a comment until the user writes another one
+TEST_F(ConfigTest, ColoursOfTheUserInTheFile)
+{
+    CtConfig config{path("missing.cfg")};
+    config.set_dark(true);
+    ASSERT_TRUE(config.write_to_file(path("one.cfg")));
+    std::string data = fs::file_get_contents(path("one.cfg"));
+    for (const CtTheme::Entry& entry : CtTheme::entries()) {
+        EXPECT_NE(std::string::npos, data.find(std::string{"\n#"} + entry.key + "=" + entry.light + "\n")) << entry.key;
+        EXPECT_NE(std::string::npos, data.find(std::string{"\n#"} + entry.key + "=" + entry.dark + "\n")) << entry.key;
+    }
+    EXPECT_TRUE(CtConfig{path("one.cfg")}.themeOwnColours[1].empty());
+
+    const auto f_write = [&data](const std::string& line, const std::string& now) {
+        const size_t pos = data.find(line);
+        ASSERT_NE(std::string::npos, pos) << line;
+        data.replace(pos, line.size(), now);
+    };
+    f_write(std::string{"#accent="} + CtTheme::entry(CtThemeColour::Accent).dark, "accent=#00ff00");
+    f_write(std::string{"#line="} + CtTheme::entry(CtThemeColour::Line).dark, "line=no colour");
+    CtConfig own{write("own.cfg", data)};
+    EXPECT_EQ("#00ff00", own.get_colour(CtThemeColour::Accent));
+    EXPECT_EQ(CtTheme::entry(CtThemeColour::Accent).light, own.get_colour(CtThemeColour::Accent, false/*isDark*/));
+    EXPECT_EQ(CtTheme::entry(CtThemeColour::Line).dark, own.get_colour(CtThemeColour::Line));
+    // what the user wrote stays in the file, also with a mistake
+    ASSERT_TRUE(own.write_to_file(path("two.cfg")));
+    const auto f_themes = [](const std::string& text) { return text.substr(text.find("[theme]")); };
+    EXPECT_EQ(f_themes(data), f_themes(fs::file_get_contents(path("two.cfg"))));
+}
+
+// The colours of a document are for a light page
+TEST_F(ConfigTest, ColoursOfADocumentInTheDarkTheme)
+{
+    CtConfig config{path("missing.cfg")};
+    EXPECT_EQ("#ffff00", config.shown_surface("#ffff00"));
+    EXPECT_EQ("#000080", config.shown_ink("#000080"));
+    config.set_dark(true);
+    const CtColor text{config.get_colour(CtThemeColour::PageText)}, page{config.get_colour(CtThemeColour::PageBackground)};
+    EXPECT_EQ(config.get_colour(CtThemeColour::PageText), config.shown_ink("#000000"));
+    EXPECT_EQ(config.get_colour(CtThemeColour::PageBackground), config.shown_surface("#ffffff"));
+    EXPECT_EQ("", config.shown_ink(""));
+    EXPECT_EQ("", config.shown_surface(""));
+    for (const char* colour : {"#ffff00", "#ffffff", "#8ff0a4", "#ffc0cb", "#dce8f7", "#1a5fb4", "#808080", "#000000", "#ff0000"}) {
+        const std::string surface = config.shown_surface(colour);
+        EXPECT_GE(CtRgbUtil::get_contrast_ratio(text, CtColor{surface}), 4.5) << colour << surface;
+        for (const char* ink : {"#000000", "#c00000", "#000080", "#ffffff", "#006400", "#5e5c64"}) {
+            const std::string shown = config.shown_ink(ink, surface);
+            EXPECT_GE(CtRgbUtil::get_contrast_ratio(CtColor{shown}, CtColor{surface}), 4.4) << ink << shown << " on " << surface;
+        }
+    }
+    // red stays red, and what can be read stays as it is
+    const CtColor red{config.shown_ink("#8b0000")};
+    EXPECT_GT(red.get_red(), red.get_green() + 0.2);
+    EXPECT_GT(red.get_red(), red.get_blue() + 0.2);
+    EXPECT_GE(CtRgbUtil::get_contrast_ratio(red, page), 4.4);
+    EXPECT_EQ("#ffa500", config.shown_ink("#ffa500"));
 }
 
 // Go Back and Go Forward were in Nodes, and then in Home. The lists that the user has changed stay
@@ -427,7 +491,8 @@ TEST_F(ConfigTest, RoundTrip)
     config.recentDocsRestore[document].node_path = "3";
     config.recentDocsRestore[document].cursor_pos = CtFileOffset{5};
     config.latestReplaces.push_back(CtString{" spaces "});
-    config.rtDefBg = "#123456";
+    config.set_dark(true);
+    config.themeOwnColours[1]["page_background"] = "#123456";
     config.tableRows = 9;
     EXPECT_FALSE(config.newNodeLineWrap);
     config.newNodeLineWrap = true;
@@ -439,7 +504,8 @@ TEST_F(ConfigTest, RoundTrip)
     CtConfig again{path("one.cfg")};
     EXPECT_EQ(5, again.recentDocsRestore.at(document).cursor_pos.value);
     EXPECT_EQ(" spaces ", again.latestReplaces.front().raw());
-    EXPECT_EQ("#123456", again.rtDefBg);
+    EXPECT_TRUE(again.is_dark());
+    EXPECT_EQ("#123456", again.get_colour(CtThemeColour::PageBackground));
     EXPECT_TRUE(again.newNodeLineWrap);
     EXPECT_EQ(9, again.tableRows);
     EXPECT_EQ("C++;Python", again.codeLanguagesUsed);

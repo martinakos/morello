@@ -23,6 +23,7 @@
 #include "ct_status_bar.h"
 #include "ct_icons.h"
 #include "ct_misc_utils.h"
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
@@ -90,7 +91,7 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     pLayout->addWidget(_pProgressBar);
     _pStopButton = new QToolButton;
     _pStopButton->setAutoRaise(true);
-    _pStopButton->setIcon(CtIcons::icon("ct_stop"));
+    _pStopButton->setIcon(CtIcons::command_icon("ct_stop"));
     _pStopButton->setToolTip(_("Stop"));
     connect(_pStopButton, &QToolButton::clicked, this, [this]() { _progressStop = true; });
     pLayout->addWidget(_pStopButton);
@@ -127,6 +128,14 @@ void CtStatusBar::paintEvent(QPaintEvent*)
 {
     QPainter painter{this};
     painter.fillRect(QRect{0, 0, width(), 1}, palette().color(QPalette::Midlight));
+}
+
+void CtStatusBar::changeEvent(QEvent* pEvent)
+{
+    QWidget::changeEvent(pEvent);
+    // the colour of the values is in their text
+    if (QEvent::PaletteChange == pEvent->type() and _pStopButton) _pStopButton->setIcon(CtIcons::command_icon("ct_stop"));
+    if (QEvent::PaletteChange == pEvent->type() and not _values[Node].empty()) update_node_fields(Values{_values});
 }
 
 void CtStatusBar::update_node_fields(const Values& values)
