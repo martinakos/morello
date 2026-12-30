@@ -378,6 +378,15 @@ msgstr "लेखक"
 msgid "Artwork by"
 msgstr "चित्रांकन"
 
+msgid "toolbar and menus"
+msgstr "टूलबार और मेनू"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree की कलाकृति"
+
+msgid "icons of the nodes"
+msgstr "नोड के आइकन"
+
 msgid "License"
 msgstr "लाइसेंस"
 

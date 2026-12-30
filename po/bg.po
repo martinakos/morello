@@ -380,6 +380,15 @@ msgstr "Автори"
 msgid "Artwork by"
 msgstr "Графика"
 
+msgid "toolbar and menus"
+msgstr "лента с инструменти и менюта"
+
+msgid "Artwork from CherryTree"
+msgstr "Графика от CherryTree"
+
+msgid "icons of the nodes"
+msgstr "икони на възлите"
+
 msgid "License"
 msgstr "Лиценз"
 

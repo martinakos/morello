@@ -377,6 +377,15 @@ msgstr "ஆசிரியர்கள்"
 msgid "Artwork by"
 msgstr "ஓவியங்கள்"
 
+msgid "toolbar and menus"
+msgstr "கருவிப்பட்டை மற்றும் பட்டிகள்"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree இன் கலைப்பணி"
+
+msgid "icons of the nodes"
+msgstr "கணுக்களின் சின்னங்கள்"
+
 msgid "License"
 msgstr "உரிமம்"
 

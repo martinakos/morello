@@ -403,6 +403,15 @@ msgstr "Авторлары"
 msgid "Artwork by"
 msgstr "Графикасы"
 
+msgid "toolbar and menus"
+msgstr "құралдар тақтасы мен мәзірлер"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree графикасы"
+
+msgid "icons of the nodes"
+msgstr "түйіндердің белгішелері"
+
 msgid "License"
 msgstr "Лицензия"
 

@@ -382,6 +382,15 @@ msgstr "Yazarlar"
 msgid "Artwork by"
 msgstr "Çizimler"
 
+msgid "toolbar and menus"
+msgstr "araç çubuğu ve menüler"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree'den çizimler"
+
+msgid "icons of the nodes"
+msgstr "düğüm simgeleri"
+
 msgid "License"
 msgstr "Lisans"
 

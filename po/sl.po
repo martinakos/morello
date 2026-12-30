@@ -380,6 +380,15 @@ msgstr "Avtorji"
 msgid "Artwork by"
 msgstr "Grafika"
 
+msgid "toolbar and menus"
+msgstr "orodna vrstica in meniji"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafika iz CherryTree"
+
+msgid "icons of the nodes"
+msgstr "ikone vozlišč"
+
 msgid "License"
 msgstr "Licenca"
 

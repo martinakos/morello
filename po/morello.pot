@@ -407,6 +407,15 @@ msgstr ""
 msgid "Artwork by"
 msgstr ""
 
+msgid "toolbar and menus"
+msgstr ""
+
+msgid "Artwork from CherryTree"
+msgstr ""
+
+msgid "icons of the nodes"
+msgstr ""
+
 msgid "License"
 msgstr ""
 

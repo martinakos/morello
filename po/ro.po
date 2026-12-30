@@ -385,6 +385,15 @@ msgstr "Autori"
 msgid "Artwork by"
 msgstr "Grafică de"
 
+msgid "toolbar and menus"
+msgstr "bara de unelte și meniurile"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafica din CherryTree"
+
+msgid "icons of the nodes"
+msgstr "pictogramele nodurilor"
+
 msgid "License"
 msgstr "Licență"
 

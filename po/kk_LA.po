@@ -403,6 +403,15 @@ msgstr "Avtorlary"
 msgid "Artwork by"
 msgstr "Grafıkasy"
 
+msgid "toolbar and menus"
+msgstr "quraldar taqtasy men mázirler"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree grafıkasy"
+
+msgid "icons of the nodes"
+msgstr "túıinderdiń belgisheleri"
+
 msgid "License"
 msgstr "Lısenzıa"
 

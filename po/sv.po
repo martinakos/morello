@@ -379,6 +379,15 @@ msgstr "Författare"
 msgid "Artwork by"
 msgstr "Grafik av"
 
+msgid "toolbar and menus"
+msgstr "verktygsfält och menyer"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafik från CherryTree"
+
+msgid "icons of the nodes"
+msgstr "nodernas ikoner"
+
 msgid "License"
 msgstr "Licens"
 

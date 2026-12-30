@@ -380,6 +380,15 @@ msgstr "Tekijät"
 msgid "Artwork by"
 msgstr "Grafiikka"
 
+msgid "toolbar and menus"
+msgstr "työkalupalkki ja valikot"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTreen grafiikka"
+
+msgid "icons of the nodes"
+msgstr "solmujen kuvakkeet"
+
 msgid "License"
 msgstr "Lisenssi"
 

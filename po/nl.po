@@ -380,6 +380,15 @@ msgstr "Auteurs"
 msgid "Artwork by"
 msgstr "Illustraties door"
 
+msgid "toolbar and menus"
+msgstr "werkbalk en menu's"
+
+msgid "Artwork from CherryTree"
+msgstr "Illustraties uit CherryTree"
+
+msgid "icons of the nodes"
+msgstr "pictogrammen van de knooppunten"
+
 msgid "License"
 msgstr "Licentie"
 

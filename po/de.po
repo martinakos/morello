@@ -385,6 +385,15 @@ msgstr "Autoren"
 msgid "Artwork by"
 msgstr "Grafiken von"
 
+msgid "toolbar and menus"
+msgstr "Werkzeugleiste und Menüs"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafiken aus CherryTree"
+
+msgid "icons of the nodes"
+msgstr "Symbole der Knoten"
+
 msgid "License"
 msgstr "Lizenz"
 

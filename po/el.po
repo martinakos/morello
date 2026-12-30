@@ -387,6 +387,15 @@ msgstr "Δημιουργοί"
 msgid "Artwork by"
 msgstr "Γραφικά από"
 
+msgid "toolbar and menus"
+msgstr "γραμμή εργαλείων και μενού"
+
+msgid "Artwork from CherryTree"
+msgstr "Γραφικά από το CherryTree"
+
+msgid "icons of the nodes"
+msgstr "εικονίδια των κόμβων"
+
 msgid "License"
 msgstr "Άδεια"
 

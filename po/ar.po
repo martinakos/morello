@@ -379,6 +379,15 @@ msgstr "المؤلفون"
 msgid "Artwork by"
 msgstr "الرسوم من عمل"
 
+msgid "toolbar and menus"
+msgstr "شريط الأدوات والقوائم"
+
+msgid "Artwork from CherryTree"
+msgstr "رسومات من CherryTree"
+
+msgid "icons of the nodes"
+msgstr "أيقونات العقد"
+
 msgid "License"
 msgstr "الرخصة"
 

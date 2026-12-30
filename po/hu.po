@@ -380,6 +380,15 @@ msgstr "Szerzők"
 msgid "Artwork by"
 msgstr "Grafika"
 
+msgid "toolbar and menus"
+msgstr "eszköztár és menük"
+
+msgid "Artwork from CherryTree"
+msgstr "A CherryTree grafikái"
+
+msgid "icons of the nodes"
+msgstr "a csomópontok ikonjai"
+
 msgid "License"
 msgstr "Licenc"
 

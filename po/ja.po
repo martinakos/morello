@@ -380,6 +380,15 @@ msgstr "作者"
 msgid "Artwork by"
 msgstr "アートワーク"
 
+msgid "toolbar and menus"
+msgstr "ツールバーとメニュー"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree のアートワーク"
+
+msgid "icons of the nodes"
+msgstr "ノードのアイコン"
+
 msgid "License"
 msgstr "ライセンス"
 

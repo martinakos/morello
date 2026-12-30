@@ -380,6 +380,15 @@ msgstr "نویسندگان"
 msgid "Artwork by"
 msgstr "طراحی گرافیک"
 
+msgid "toolbar and menus"
+msgstr "نوار ابزار و منوها"
+
+msgid "Artwork from CherryTree"
+msgstr "آثار هنری از CherryTree"
+
+msgid "icons of the nodes"
+msgstr "نمادهای گره‌ها"
+
 msgid "License"
 msgstr "مجوز"
 

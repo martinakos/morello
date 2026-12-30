@@ -379,6 +379,15 @@ msgstr "만든 사람"
 msgid "Artwork by"
 msgstr "그림"
 
+msgid "toolbar and menus"
+msgstr "도구 모음과 메뉴"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree의 그림"
+
+msgid "icons of the nodes"
+msgstr "노드 아이콘"
+
 msgid "License"
 msgstr "라이선스"
 

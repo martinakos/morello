@@ -380,6 +380,15 @@ msgstr "Հեղինակներ"
 msgid "Artwork by"
 msgstr "Գրաֆիկա"
 
+msgid "toolbar and menus"
+msgstr "գործիքագոտի և ընտրացանկեր"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree-ի գրաֆիկա"
+
+msgid "icons of the nodes"
+msgstr "հանգույցների պատկերակներ"
+
 msgid "License"
 msgstr "Արտոնագիր"
 

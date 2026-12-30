@@ -378,6 +378,15 @@ msgstr "作者"
 msgid "Artwork by"
 msgstr "图标设计"
 
+msgid "toolbar and menus"
+msgstr "工具栏和菜单"
+
+msgid "Artwork from CherryTree"
+msgstr "来自 CherryTree 的图稿"
+
+msgid "icons of the nodes"
+msgstr "节点图标"
+
 msgid "License"
 msgstr "许可证"
 

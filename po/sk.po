@@ -382,6 +382,15 @@ msgstr "Autori"
 msgid "Artwork by"
 msgstr "Grafika"
 
+msgid "toolbar and menus"
+msgstr "panel nástrojov a ponuky"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafika z CherryTree"
+
+msgid "icons of the nodes"
+msgstr "ikony uzlov"
+
 msgid "License"
 msgstr "Licencia"
 

@@ -380,6 +380,15 @@ msgstr "Autoriai"
 msgid "Artwork by"
 msgstr "Grafika"
 
+msgid "toolbar and menus"
+msgstr "įrankių juosta ir meniu"
+
+msgid "Artwork from CherryTree"
+msgstr "CherryTree grafika"
+
+msgid "icons of the nodes"
+msgstr "mazgų piktogramos"
+
 msgid "License"
 msgstr "Licencija"
 

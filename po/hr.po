@@ -381,6 +381,15 @@ msgstr "Autori"
 msgid "Artwork by"
 msgstr "Grafika"
 
+msgid "toolbar and menus"
+msgstr "alatna traka i izbornici"
+
+msgid "Artwork from CherryTree"
+msgstr "Grafika iz CherryTreeja"
+
+msgid "icons of the nodes"
+msgstr "ikone čvorova"
+
 msgid "License"
 msgstr "Licenca"
 
