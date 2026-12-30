@@ -654,8 +654,8 @@ msgstr "Eén van de woorden"
 msgid "Forward"
 msgstr "Volgende"
 
-msgid "Node Content"
-msgstr "Node inhoud"
+msgid "Page Text"
+msgstr "Tekst van de pagina"
 
 msgid "Node Name and Tags"
 msgstr "Knoopnamen en labels"
@@ -2079,11 +2079,11 @@ msgstr "Zoek in knoop_namen en labels."
 msgid "Find in Nodes Names and Tags"
 msgstr "Zoek in knoopnamen en labels"
 
-msgid "_Find in Node Content..."
-msgstr "_Zoek in knoop-inhoud..."
+msgid "_Find in Page..."
+msgstr "_Zoeken in pagina..."
 
-msgid "Find into the Selected Node Content"
-msgstr "In de geselecteerde knoop-inhoud zoeken"
+msgid "Find in the Page of the Selected Node"
+msgstr "Zoeken in de pagina van het geselecteerde knooppunt"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Zoeken _in meerdere knopen..."
@@ -2091,11 +2091,11 @@ msgstr "Zoeken _in meerdere knopen..."
 msgid "Find in Multiple Nodes"
 msgstr "In meerdere knooppunten zoeken"
 
-msgid "_Replace in Node Content..."
-msgstr "_Vervang in knoop-inhoud..."
+msgid "_Replace in Page..."
+msgstr "_Vervangen in pagina..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "In geselecteerde knoop-inhoud vervangen"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Vervangen in de pagina van het geselecteerde knooppunt"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Vervang in _meerdere knopen..."
@@ -3117,11 +3117,11 @@ msgstr "Enter snijdt bij, Esc annuleert"
 msgid "Find a node"
 msgstr "Knoop zoeken"
 
-msgid "Place in the Node"
-msgstr "Plaats in het knooppunt"
+msgid "Place in the Page"
+msgstr "Plaats in de pagina"
 
-msgid "Start of the Node"
-msgstr "Begin van het knooppunt"
+msgid "Start of the Page"
+msgstr "Begin van de pagina"
 
 msgid "Insert Link"
 msgstr "Link invoegen"

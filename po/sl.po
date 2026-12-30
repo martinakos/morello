@@ -654,8 +654,8 @@ msgstr "Katera koli beseda"
 msgid "Forward"
 msgstr "Naprej"
 
-msgid "Node Content"
-msgstr "Vsebina vozlišča"
+msgid "Page Text"
+msgstr "Besedilo strani"
 
 msgid "Node Name and Tags"
 msgstr "Ime in oznaka vozlišča"
@@ -2076,11 +2076,11 @@ msgstr "Najdi v _imenih vozlišč in oznakah..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Najdi v imenih vozlišč in oznakah"
 
-msgid "_Find in Node Content..."
-msgstr "Najdi v vsebini _vozlišča..."
+msgid "_Find in Page..."
+msgstr "_Najdi na strani..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Najdi v vsebini izbranega vozlišča"
+msgid "Find in the Page of the Selected Node"
+msgstr "Najdi na strani izbranega vozlišča"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Najdi v več vozliščih..."
@@ -2088,11 +2088,11 @@ msgstr "Najdi v več vozliščih..."
 msgid "Find in Multiple Nodes"
 msgstr "Najdi v več vozliščih"
 
-msgid "_Replace in Node Content..."
-msgstr "_Zamenjaj v vsebini vozlišča..."
+msgid "_Replace in Page..."
+msgstr "_Zamenjaj na strani..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Zamenjaj v vsebini izbranega vozlišča"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Zamenjaj na strani izbranega vozlišča"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Zamenjaj v več vozliščih..."
@@ -3116,11 +3116,11 @@ msgstr "Enter obreže, Esc prekliče"
 msgid "Find a node"
 msgstr "Najdi vozlišče"
 
-msgid "Place in the Node"
-msgstr "Mesto v vozlišču"
+msgid "Place in the Page"
+msgstr "Mesto na strani"
 
-msgid "Start of the Node"
-msgstr "Začetek vozlišča"
+msgid "Start of the Page"
+msgstr "Začetek strani"
 
 msgid "Insert Link"
 msgstr "Vstavi povezavo"

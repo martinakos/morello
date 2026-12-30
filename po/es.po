@@ -654,8 +654,8 @@ msgstr "Cualquier palabra"
 msgid "Forward"
 msgstr "Hacia adelante"
 
-msgid "Node Content"
-msgstr "Contenido del Nodo"
+msgid "Page Text"
+msgstr "Texto de la página"
 
 msgid "Node Name and Tags"
 msgstr "Nombre de Nodo y Etiquetas"
@@ -2086,11 +2086,11 @@ msgstr "Buscar en los nombres y etiquetas de los nodo_s."
 msgid "Find in Nodes Names and Tags"
 msgstr "Buscar en los nombres y etiquetas de los nodo_s"
 
-msgid "_Find in Node Content..."
-msgstr "_Buscar en el contenido del nodo."
+msgid "_Find in Page..."
+msgstr "_Buscar en la página..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Buscar dentro del contenido del nodo seleccionado"
+msgid "Find in the Page of the Selected Node"
+msgstr "Buscar en la página del nodo seleccionado"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Buscar en Múltiples Nodos."
@@ -2098,11 +2098,11 @@ msgstr "Buscar en Múltiples Nodos."
 msgid "Find in Multiple Nodes"
 msgstr "Buscar en Múltiples nodo_s"
 
-msgid "_Replace in Node Content..."
-msgstr "_Reemplazar en contenido del nodo."
+msgid "_Replace in Page..."
+msgstr "_Reemplazar en la página..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Reemplazar en el contenido del nodo seleccionado"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Reemplazar en la página del nodo seleccionado"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Reemplazar en Múltiples nodos."
@@ -3122,11 +3122,11 @@ msgstr "Intro recorta, Esc cancela"
 msgid "Find a node"
 msgstr "Buscar un nodo"
 
-msgid "Place in the Node"
-msgstr "Lugar en el nodo"
+msgid "Place in the Page"
+msgstr "Lugar en la página"
 
-msgid "Start of the Node"
-msgstr "Inicio del nodo"
+msgid "Start of the Page"
+msgstr "Inicio de la página"
 
 msgid "Insert Link"
 msgstr "Insertar enlace"

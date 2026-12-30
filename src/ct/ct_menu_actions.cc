@@ -1,8 +1,10 @@
 /*
  * ct_menu_actions.cc
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -329,12 +331,12 @@ void CtMenu::_init_actions(CtActions* pActions)
             _("Find a Node by Its Name"), [pActions](){ pActions->find_node_in_tree(CtString{}); }});
         _add(CtMenuAction{find_cat, "find_in_node_names", "ct_find", _("Find in _Nodes Names and Tags..."), "<control>t",
             _("Find in Nodes Names and Tags"), [pActions](){ pActions->find_a_node(); }});
-        _add(CtMenuAction{find_cat, "find_in_node", "ct_find_sel", _("_Find in Node Content..."), "<control>f",
-            _("Find into the Selected Node Content"), [pActions](){ pActions->find_in_selected_node(); }});
+        _add(CtMenuAction{find_cat, "find_in_node", "ct_find_sel", _("_Find in Page..."), "<control>f",
+            _("Find in the Page of the Selected Node"), [pActions](){ pActions->find_in_selected_node(); }});
         _add(CtMenuAction{find_cat, "find_in_allnodes", "ct_find_all", _("Find _in Multiple Nodes..."), "<control><shift>f",
             _("Find in Multiple Nodes"), [pActions](){ pActions->find_in_multiple_nodes_act(); }});
-        _add(CtMenuAction{find_cat, "replace_in_node", "ct_replace_sel", _("_Replace in Node Content..."), "<control>h",
-            _("Replace into the Selected Node Content"), [pActions](){ pActions->replace_in_selected_node(); }});
+        _add(CtMenuAction{find_cat, "replace_in_node", "ct_replace_sel", _("_Replace in Page..."), "<control>h",
+            _("Replace in the Page of the Selected Node"), [pActions](){ pActions->replace_in_selected_node(); }});
         _add(CtMenuAction{find_cat, "replace_in_allnodes", "ct_replace_all",
             _("Replace in _Multiple Nodes..."), "<control><shift>h",
             _("Replace in Multiple Nodes"), [pActions](){ pActions->replace_in_multiple_nodes(); }});

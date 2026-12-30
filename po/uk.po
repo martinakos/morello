@@ -657,8 +657,8 @@ msgstr "Будь-яке слово"
 msgid "Forward"
 msgstr "Вперед"
 
-msgid "Node Content"
-msgstr "Зміст гілки"
+msgid "Page Text"
+msgstr "Текст сторінки"
 
 msgid "Node Name and Tags"
 msgstr "Назва гілки та теги"
@@ -2077,11 +2077,11 @@ msgstr "Пошук по всіх гілках та тегах..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Пошук назвах гілок та тегах"
 
-msgid "_Find in Node Content..."
-msgstr "Пошук в гілці..."
+msgid "_Find in Page..."
+msgstr "Знайти на сторінці..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Пошук в виділеній гілці"
+msgid "Find in the Page of the Selected Node"
+msgstr "Знайти на сторінці виділеного вузла"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Пошук по декількох гілках..."
@@ -2089,11 +2089,11 @@ msgstr "Пошук по декількох гілках..."
 msgid "Find in Multiple Nodes"
 msgstr "Пошук по декількох гілках"
 
-msgid "_Replace in Node Content..."
-msgstr "Замінити в гілці..."
+msgid "_Replace in Page..."
+msgstr "Замінити на сторінці..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Замінити у виділеній гілці"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Замінити на сторінці виділеного вузла"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Заміна в декількох гілках..."
@@ -3110,11 +3110,11 @@ msgstr "Enter — обрізати, Esc — скасувати"
 msgid "Find a node"
 msgstr "Знайти гілку"
 
-msgid "Place in the Node"
-msgstr "Місце у вузлі"
+msgid "Place in the Page"
+msgstr "Місце на сторінці"
 
-msgid "Start of the Node"
-msgstr "Початок вузла"
+msgid "Start of the Page"
+msgstr "Початок сторінки"
 
 msgid "Insert Link"
 msgstr "Вставити посилання"

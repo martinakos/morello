@@ -1,9 +1,10 @@
 /*
  * ct_treestore.cc
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -346,11 +347,11 @@ void CtTreeIter::set_node_modification_time(const int64_t modification_time)
     if (const auto pRow = _row(__FUNCTION__)) pRow->data.tsLastSave = modification_time;
 }
 
-void CtTreeIter::set_node_text_buffer(const CtTextBufferPtr& new_buffer)
+void CtTreeIter::set_node_text_buffer(const CtTextBufferPtr& new_buffer, const bool isEdit/*= true*/)
 {
     if (const auto pRow = _row(__FUNCTION__)) {
         pRow->data.pTextBuffer = new_buffer;
-        pending_edit_db_node_buff();
+        if (isEdit) pending_edit_db_node_buff();
     }
 }
 

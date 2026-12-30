@@ -652,8 +652,8 @@ msgstr "任一词语"
 msgid "Forward"
 msgstr "向前"
 
-msgid "Node Content"
-msgstr "节点内容"
+msgid "Page Text"
+msgstr "页面文本"
 
 msgid "Node Name and Tags"
 msgstr "节点名和标签"
@@ -2070,11 +2070,11 @@ msgstr "在节点名和标签中搜索(_N)"
 msgid "Find in Nodes Names and Tags"
 msgstr "在节点名和标签中搜索"
 
-msgid "_Find in Node Content..."
-msgstr "在节点内容中搜索(_F)"
+msgid "_Find in Page..."
+msgstr "在页面中搜索(_F)..."
 
-msgid "Find into the Selected Node Content"
-msgstr "在已选节点内容中搜索"
+msgid "Find in the Page of the Selected Node"
+msgstr "在已选节点的页面中搜索"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "在多个节点中搜索...(_I)"
@@ -2082,11 +2082,11 @@ msgstr "在多个节点中搜索...(_I)"
 msgid "Find in Multiple Nodes"
 msgstr "在多个节点中搜索"
 
-msgid "_Replace in Node Content..."
-msgstr "在节点内容中替换(_R)"
+msgid "_Replace in Page..."
+msgstr "在页面中替换(_R)..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "在当前已选节点内容中替换"
+msgid "Replace in the Page of the Selected Node"
+msgstr "在已选节点的页面中替换"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "在多个节点中替换...(_M)"
@@ -3098,11 +3098,11 @@ msgstr "Enter 裁剪，Esc 取消"
 msgid "Find a node"
 msgstr "查找节点"
 
-msgid "Place in the Node"
-msgstr "节点中的位置"
+msgid "Place in the Page"
+msgstr "页面中的位置"
 
-msgid "Start of the Node"
-msgstr "节点开头"
+msgid "Start of the Page"
+msgstr "页面开头"
 
 msgid "Insert Link"
 msgstr "插入链接"

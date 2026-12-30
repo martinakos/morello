@@ -653,8 +653,8 @@ msgstr "Dowolne słowo"
 msgid "Forward"
 msgstr "Naprzód"
 
-msgid "Node Content"
-msgstr "Zawartość gałęzi"
+msgid "Page Text"
+msgstr "Tekst strony"
 
 msgid "Node Name and Tags"
 msgstr "Nazwa gałęzi i tagi"
@@ -2075,11 +2075,11 @@ msgstr "Znajdź w _nazwach gałęzi i tagach..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Znajdź w nazwach gałęzi i tagach"
 
-msgid "_Find in Node Content..."
-msgstr "_Znajdź w treści gałęzi..."
+msgid "_Find in Page..."
+msgstr "_Znajdź na stronie..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Znajdź w treści zaznaczonej gałęzi"
+msgid "Find in the Page of the Selected Node"
+msgstr "Znajdź na stronie zaznaczonego węzła"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Znajdź w _wielu gałęziach..."
@@ -2087,11 +2087,11 @@ msgstr "Znajdź w _wielu gałęziach..."
 msgid "Find in Multiple Nodes"
 msgstr "Znajdź w gałęziach"
 
-msgid "_Replace in Node Content..."
-msgstr "Zamień w treści gałęzi..."
+msgid "_Replace in Page..."
+msgstr "Z_amień na stronie..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Zamień w treści zaznaczonej gałęzi"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Zamień na stronie zaznaczonego węzła"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Zamień w _wielu gałęziach..."
@@ -3111,11 +3111,11 @@ msgstr "Enter przycina, Esc anuluje"
 msgid "Find a node"
 msgstr "Znajdź gałąź"
 
-msgid "Place in the Node"
-msgstr "Miejsce w węźle"
+msgid "Place in the Page"
+msgstr "Miejsce na stronie"
 
-msgid "Start of the Node"
-msgstr "Początek węzła"
+msgid "Start of the Page"
+msgstr "Początek strony"
 
 msgid "Insert Link"
 msgstr "Wstaw odnośnik"

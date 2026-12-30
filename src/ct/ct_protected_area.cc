@@ -1,9 +1,7 @@
 /*
  * ct_protected_area.cc
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -145,7 +143,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
             const CtTextBufferPtr pRootBuffer = pCtMainWin->get_new_text_buffer();
             buildBufferFromContent(CtStorageXmlHelper::content_from_xml(pCopy), pRootBuffer);
             pRootBuffer->set_modified(false);
-            rootIter.set_node_text_buffer(pRootBuffer);
+            rootIter.set_node_text_buffer(pRootBuffer, false/*isEdit*/);
             auto* pBridge = pCtMainWin->get_command_bridge();
             if (pBridge and pBridge->isActive()) {
                 auto pNodeModel = pBridge->getDocumentModel()->getNodeById(rootIter.get_node_id());
@@ -499,7 +497,8 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     // Typing in progress ends here, while its node is still in the tree
     if (auto* pBridge = _pCtMainWin->get_command_bridge()) pBridge->endTextEditSession();
 
-    if (_has_changes(rootIter) and not _reseal_from_tree(nodeId, rError)) return false;
+    const bool isSealedAgain = _has_changes(rootIter);
+    if (isSealedAgain and not _reseal_from_tree(nodeId, rError)) return false;
 
     // Undo must not be able to resurrect the plaintext of nodes that are about
     // to leave the tree, so every entry touching them goes off both stacks.
@@ -522,7 +521,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     _drop_descendants(rootIter);
 
     // and the root keeps its row but not its content
-    rootIter.set_node_text_buffer(_pCtMainWin->get_new_text_buffer());
+    rootIter.set_node_text_buffer(_pCtMainWin->get_new_text_buffer(), false/*isEdit*/);
     // The model node of the root must be emptied as well: the drawing overlay
     // renders the canvases from the model and the storage writes them from
     // there, so leaving them in place would keep the drawings on screen and
@@ -535,7 +534,9 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
             if (pNodeModel) {
                 pNodeModel->setContent(CtNodeContent{});
                 pNodeModel->getDrawingCanvasesMut().clear();
-                pDocModel->notifyNodeDrawingChanged(nodeId);
+                // without the notification of the model, that says that the document has changed
+                rootIter.set_drawing_canvases({});
+                _pCtMainWin->drawings_changed();
             }
         }
     }
@@ -558,7 +559,8 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
         _pCtMainWin->get_tree_store().text_view_apply_textbuffer(currIterAfter, &_pCtMainWin->get_text_view());
     }
 
-    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &rootIter);
+    // What was only read is in the file already
+    if (isSealedAgain) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &rootIter);
     return true;
 }
 

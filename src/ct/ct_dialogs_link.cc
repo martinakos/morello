@@ -1,8 +1,10 @@
 /*
  * ct_dialogs_link.cc
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -160,7 +162,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLin
     pPlace->setObjectName("link_place");
     pPlace->setMaxVisibleItems(20);
     pPlace->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    auto pPlaceLabel = new QLabel{_("Place in the Node")};
+    auto pPlaceLabel = new QLabel{_("Place in the Page")};
     pPlaceLabel->setBuddy(pPlace);
     pNodeLayout->addWidget(pPlaceLabel);
     pNodeLayout->addWidget(pPlace);
@@ -177,7 +179,7 @@ bool CtDialogs::link_handle_dialog(CtMainWin& ctMainWin, const bool isNew, CtLin
     };
     const auto f_only_start = [pPlace]() {
         pPlace->clear();
-        pPlace->addItem(_("Start of the Node"), QString{});
+        pPlace->addItem(_("Start of the Page"), QString{});
     };
     f_only_start();
     if (not link_entry.anch.empty()) {

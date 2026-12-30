@@ -1,8 +1,10 @@
 /*
  * ct_tree_view.cc
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -74,10 +76,10 @@ protected:
         const QSize size = pOption->decorationSize;
         const qreal dpr = pOption->widget ? pOption->widget->devicePixelRatioF() : 1.0;
         const int gap = 2;
-        // The lock of one colour has the colour of the name, to be seen on any background
-        const bool isLock = "ct_locked" == auxName;
+        // The locks and the keys of one colour have the colour of the name, to be seen on any background
+        const bool isLine = "ct_locked" == auxName or "ct_keys" == auxName;
         const QColor colour = pOption->palette.color(pOption->state & QStyle::State_Selected ? QPalette::HighlightedText : QPalette::Text);
-        const QString aux = isLock ? auxName + colour.name() : QString::number(CtIcons::icon(auxName.toStdString()).cacheKey());
+        const QString aux = isLine ? auxName + colour.name() : QString::number(CtIcons::icon(auxName.toStdString()).cacheKey());
         const QString key = QString{"ct_tree_%1_%2_%3_%4"}.arg(pOption->icon.cacheKey()).arg(aux).arg(size.width()).arg(dpr);
         QPixmap both;
         if (not QPixmapCache::find(key, &both)) {
@@ -86,7 +88,7 @@ protected:
             both.fill(Qt::transparent);
             QPainter painter{&both};
             pOption->icon.paint(&painter, QRect{QPoint{0, 0}, size});
-            const QIcon auxIcon = isLock ? CtIcons::line_icon("", "ct_locked", colour, colour, colour) : CtIcons::icon(auxName.toStdString());
+            const QIcon auxIcon = isLine ? CtIcons::line_icon("", auxName.toStdString(), colour, colour, colour) : CtIcons::icon(auxName.toStdString());
             auxIcon.paint(&painter, QRect{QPoint{size.width() + gap, 0}, size});
             painter.end();
             QPixmapCache::insert(key, both);

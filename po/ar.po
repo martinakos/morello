@@ -653,8 +653,8 @@ msgstr "أي كلمة"
 msgid "Forward"
 msgstr "للأمام"
 
-msgid "Node Content"
-msgstr "محتوى الفرع"
+msgid "Page Text"
+msgstr "نص الصفحة"
 
 msgid "Node Name and Tags"
 msgstr "اسم الفرع والكلمات المفتاحية"
@@ -2071,11 +2071,11 @@ msgstr "ابحث في أسماء _الفروع و الكلمات المفتاح�
 msgid "Find in Nodes Names and Tags"
 msgstr "ابحث في أسماء الفروع و الكلمات المفتاحية"
 
-msgid "_Find in Node Content..."
-msgstr "_البحث في محتوى الفرع..."
+msgid "_Find in Page..."
+msgstr "_البحث في الصفحة..."
 
-msgid "Find into the Selected Node Content"
-msgstr "ابحث في محتوى الفرع المحددة"
+msgid "Find in the Page of the Selected Node"
+msgstr "البحث في صفحة العقدة المحددة"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "ابحث _في كل محتوى الفرع..."
@@ -2083,11 +2083,11 @@ msgstr "ابحث _في كل محتوى الفرع..."
 msgid "Find in Multiple Nodes"
 msgstr "ابحث في كل محتوى الفرع"
 
-msgid "_Replace in Node Content..."
-msgstr "_ الاستبدال في محتوى الفرع..."
+msgid "_Replace in Page..."
+msgstr "_الاستبدال في الصفحة..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "الاستبدال في محتوى الفرع المحدد"
+msgid "Replace in the Page of the Selected Node"
+msgstr "الاستبدال في صفحة العقدة المحددة"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "استبدال في _كل الفروع..."
@@ -3100,11 +3100,11 @@ msgstr "Enter للاقتصاص، Esc للإلغاء"
 msgid "Find a node"
 msgstr "البحث عن فرع"
 
-msgid "Place in the Node"
-msgstr "الموضع في العقدة"
+msgid "Place in the Page"
+msgstr "الموضع في الصفحة"
 
-msgid "Start of the Node"
-msgstr "بداية العقدة"
+msgid "Start of the Page"
+msgstr "بداية الصفحة"
 
 msgid "Insert Link"
 msgstr "إدراج رابط"

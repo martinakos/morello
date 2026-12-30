@@ -1,9 +1,10 @@
 /*
  * ct_treestore.h
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -102,7 +103,7 @@ public:
     int64_t       get_node_modification_time() const;
     void          set_node_modification_time(const int64_t modification_time);
 
-    void            set_node_text_buffer(const CtTextBufferPtr& new_buffer);
+    void            set_node_text_buffer(const CtTextBufferPtr& new_buffer, const bool isEdit = true);
     // Reads the page from the file the first time
     CtTextBufferPtr get_node_text_buffer() const;
     bool            get_node_buffer_already_loaded() const;

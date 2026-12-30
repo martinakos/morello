@@ -652,8 +652,8 @@ msgstr "कोई भी शब्द"
 msgid "Forward"
 msgstr "आगे"
 
-msgid "Node Content"
-msgstr "नोड कंटैट"
+msgid "Page Text"
+msgstr "पृष्ठ का पाठ"
 
 msgid "Node Name and Tags"
 msgstr "नोड नाम और टैग"
@@ -2070,11 +2070,11 @@ msgstr "_नोड्स नाम और टैग में खोजें...
 msgid "Find in Nodes Names and Tags"
 msgstr "नोड्स नाम और टैग में खोजें"
 
-msgid "_Find in Node Content..."
-msgstr "_नोड कंटेंट में खोजें..."
+msgid "_Find in Page..."
+msgstr "_पृष्ठ में खोजें..."
 
-msgid "Find into the Selected Node Content"
-msgstr "चयनित नोड कटॆंट में खोजें"
+msgid "Find in the Page of the Selected Node"
+msgstr "चयनित नोड के पृष्ठ में खोजें"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "एकाधिक _नोड्स में खोजें..."
@@ -2082,11 +2082,11 @@ msgstr "एकाधिक _नोड्स में खोजें..."
 msgid "Find in Multiple Nodes"
 msgstr "एकाधिक नोड्स में खोजें"
 
-msgid "_Replace in Node Content..."
-msgstr "_नोड कंटेंट में बदलें..."
+msgid "_Replace in Page..."
+msgstr "पृष्ठ में _बदलें..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "चयनित नोड कटॆंट में बदलें"
+msgid "Replace in the Page of the Selected Node"
+msgstr "चयनित नोड के पृष्ठ में बदलें"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "एकाधिक _नोड्स में बदलें..."
@@ -3100,11 +3100,11 @@ msgstr "Enter से काटें, Esc से रद्द करें"
 msgid "Find a node"
 msgstr "नोड खोजें"
 
-msgid "Place in the Node"
-msgstr "नोड में स्थान"
+msgid "Place in the Page"
+msgstr "पृष्ठ में स्थान"
 
-msgid "Start of the Node"
-msgstr "नोड की शुरुआत"
+msgid "Start of the Page"
+msgstr "पृष्ठ की शुरुआत"
 
 msgid "Insert Link"
 msgstr "लिंक डालें"

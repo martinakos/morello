@@ -659,8 +659,8 @@ msgstr "Beliebiges Wort"
 msgid "Forward"
 msgstr "Nach unten (vorwärts)"
 
-msgid "Node Content"
-msgstr "Knoteninhalt"
+msgid "Page Text"
+msgstr "Text der Seite"
 
 msgid "Node Name and Tags"
 msgstr "Knotennamen und Tags"
@@ -2087,11 +2087,11 @@ msgstr "In Knotennamen und _Tags suchen..."
 msgid "Find in Nodes Names and Tags"
 msgstr "In Knotennamen und Tags suchen"
 
-msgid "_Find in Node Content..."
-msgstr "Im a_ktuellen Knoten suchen..."
+msgid "_Find in Page..."
+msgstr "Auf der _Seite suchen..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Im aktuellen Knoten suchen"
+msgid "Find in the Page of the Selected Node"
+msgstr "Auf der Seite des ausgewählten Knotens suchen"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "_In mehreren Knoten suchen..."
@@ -2099,11 +2099,11 @@ msgstr "_In mehreren Knoten suchen..."
 msgid "Find in Multiple Nodes"
 msgstr "In mehreren Knoten suchen"
 
-msgid "_Replace in Node Content..."
-msgstr "Im _aktuellen Knoten ersetzen..."
+msgid "_Replace in Page..."
+msgstr "Auf der Seite _ersetzen..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Im aktuellen Knoten ersetzen"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Auf der Seite des ausgewählten Knotens ersetzen"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "In _mehreren Knoten ersetzen..."
@@ -3122,11 +3122,11 @@ msgstr "Enter schneidet zu, Esc bricht ab"
 msgid "Find a node"
 msgstr "Knoten suchen"
 
-msgid "Place in the Node"
-msgstr "Stelle im Knoten"
+msgid "Place in the Page"
+msgstr "Stelle auf der Seite"
 
-msgid "Start of the Node"
-msgstr "Anfang des Knotens"
+msgid "Start of the Page"
+msgstr "Anfang der Seite"
 
 msgid "Insert Link"
 msgstr "Link einfügen"

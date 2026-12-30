@@ -656,8 +656,8 @@ msgstr "Herhangi Bir Sözcük"
 msgid "Forward"
 msgstr "İleri"
 
-msgid "Node Content"
-msgstr "Not İçeriği"
+msgid "Page Text"
+msgstr "Sayfa metni"
 
 msgid "Node Name and Tags"
 msgstr "Not İsmi ve Etiketleri"
@@ -2076,11 +2076,11 @@ msgstr "Not İsimlerini ve Etiketleri Bul..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Not İsimlerini ve Etiketleri Bul"
 
-msgid "_Find in Node Content..."
-msgstr "Not İçeriğini Bul..."
+msgid "_Find in Page..."
+msgstr "Sayfada _Bul..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Seçili Notta İçeriği Bul"
+msgid "Find in the Page of the Selected Node"
+msgstr "Seçili düğümün sayfasında bul"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Çoklu Notlarda Bul..."
@@ -2088,11 +2088,11 @@ msgstr "Çoklu Notlarda Bul..."
 msgid "Find in Multiple Nodes"
 msgstr "Çoklu Notlarda Bul"
 
-msgid "_Replace in Node Content..."
-msgstr "Not İçeriğini Değiştir..."
+msgid "_Replace in Page..."
+msgstr "Sayfada _Değiştir..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Seçili Notta İçeriği Değiştir"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Seçili düğümün sayfasında değiştir"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Çoklu Notlarda Değiştir..."
@@ -3111,11 +3111,11 @@ msgstr "Enter kırpar, Esc iptal eder"
 msgid "Find a node"
 msgstr "Not bul"
 
-msgid "Place in the Node"
-msgstr "Düğümdeki Yer"
+msgid "Place in the Page"
+msgstr "Sayfadaki yer"
 
-msgid "Start of the Node"
-msgstr "Düğümün Başı"
+msgid "Start of the Page"
+msgstr "Sayfanın başı"
 
 msgid "Insert Link"
 msgstr "Bağlantı Ekle"

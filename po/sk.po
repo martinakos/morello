@@ -656,8 +656,8 @@ msgstr "Ľubovoľné slovo"
 msgid "Forward"
 msgstr "Vpred"
 
-msgid "Node Content"
-msgstr "Obsah uzla"
+msgid "Page Text"
+msgstr "Text stránky"
 
 msgid "Node Name and Tags"
 msgstr "Názov uzla a značky"
@@ -2080,11 +2080,11 @@ msgstr "Nájsť v názvoch a značkách uzlov..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Nájsť v názvoch a značkách uzlov"
 
-msgid "_Find in Node Content..."
-msgstr "Nájsť v obsahu uzla..."
+msgid "_Find in Page..."
+msgstr "Nájsť na _stránke..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Nájsť v obsahu vybraného uzla"
+msgid "Find in the Page of the Selected Node"
+msgstr "Nájsť na stránke vybraného uzla"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Nájsť vo viacerých uzloch..."
@@ -2092,11 +2092,11 @@ msgstr "Nájsť vo viacerých uzloch..."
 msgid "Find in Multiple Nodes"
 msgstr "Nájsť vo viacerých uzloch"
 
-msgid "_Replace in Node Content..."
-msgstr "Nahradiť v obsahu uzla..."
+msgid "_Replace in Page..."
+msgstr "Nah_radiť na stránke..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Nahradiť v obsahu vybraného uzla"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Nahradiť na stránke vybraného uzla"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Nahradiť vo viacerých uzloch..."
@@ -3114,11 +3114,11 @@ msgstr "Enter oreže, Esc zruší"
 msgid "Find a node"
 msgstr "Nájsť uzol"
 
-msgid "Place in the Node"
-msgstr "Miesto v uzle"
+msgid "Place in the Page"
+msgstr "Miesto na stránke"
 
-msgid "Start of the Node"
-msgstr "Začiatok uzla"
+msgid "Start of the Page"
+msgstr "Začiatok stránky"
 
 msgid "Insert Link"
 msgstr "Vložiť odkaz"

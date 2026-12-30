@@ -1,8 +1,7 @@
 /*
  * ct_image_crop.cc
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -265,6 +264,11 @@ void CtImageCrop::_place()
     const QRect picture = _pImage->get_picture_rect();
     if (geometry() != picture) setGeometry(picture);
     if (not _pBar) return;
+    // The page shows another node, and the picture is not in it any more
+    if (not _pPage->isAncestorOf(_pImage)) {
+        _pBar->hide();
+        return;
+    }
     const QSize shown = _pImage->get_display_size();
     _pSize->setText(QString{"%1 × %2"}.arg(std::max(1, qRound(_frame.width() * shown.width()))).arg(std::max(1, qRound(_frame.height() * shown.height()))));
     _pBar->adjustSize();

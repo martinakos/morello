@@ -661,8 +661,8 @@ msgstr "Οποιαδήποτε λέξη"
 msgid "Forward"
 msgstr "Προς τα εμπρός"
 
-msgid "Node Content"
-msgstr "Περιεχόμενο κόμβου"
+msgid "Page Text"
+msgstr "Κείμενο της σελίδας"
 
 msgid "Node Name and Tags"
 msgstr "Όνομα κόμβου και ετικέτες"
@@ -2092,11 +2092,11 @@ msgstr "Αναζήτηση στους κόμβους και στις ετικέ�
 msgid "Find in Nodes Names and Tags"
 msgstr "Αναζήτηση στους κόμβους και στις ετικέτες"
 
-msgid "_Find in Node Content..."
-msgstr "Αναζήτηση στον κόμβο..."
+msgid "_Find in Page..."
+msgstr "Αναζήτηση στη σελίδα..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Αναζήτηση στα περιεχόμενα του επιλεγμένου κόμβου"
+msgid "Find in the Page of the Selected Node"
+msgstr "Αναζήτηση στη σελίδα του επιλεγμένου κόμβου"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Αναζήτηση στους κόμβους..."
@@ -2104,11 +2104,11 @@ msgstr "Αναζήτηση στους κόμβους..."
 msgid "Find in Multiple Nodes"
 msgstr "Αναζήτηση στους κόμβους"
 
-msgid "_Replace in Node Content..."
-msgstr "Αντικατάσταση στον κόμβο..."
+msgid "_Replace in Page..."
+msgstr "Αντικατάσταση στη σελίδα..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Αντικατάσταση στο περιεχόμενο του επιλεγμένου κόμβου"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Αντικατάσταση στη σελίδα του επιλεγμένου κόμβου"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Αντικατάσταση σε όλους τους κόμβους..."
@@ -3130,11 +3130,11 @@ msgstr "Enter για περικοπή, Esc για ακύρωση"
 msgid "Find a node"
 msgstr "Εύρεση κόμβου"
 
-msgid "Place in the Node"
-msgstr "Θέση στον κόμβο"
+msgid "Place in the Page"
+msgstr "Θέση στη σελίδα"
 
-msgid "Start of the Node"
-msgstr "Αρχή του κόμβου"
+msgid "Start of the Page"
+msgstr "Αρχή της σελίδας"
 
 msgid "Insert Link"
 msgstr "Εισαγωγή συνδέσμου"

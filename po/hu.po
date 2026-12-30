@@ -654,8 +654,8 @@ msgstr "Bármelyik szó"
 msgid "Forward"
 msgstr "Előre"
 
-msgid "Node Content"
-msgstr "Csomópont tartalma"
+msgid "Page Text"
+msgstr "Az oldal szövege"
 
 msgid "Node Name and Tags"
 msgstr "Csomópont neve és kulcsszavai"
@@ -2077,11 +2077,11 @@ msgid "Find in Nodes Names and Tags"
 msgstr ""
 "Keresés az összes (keresésből nem kizárt) csomópontban és azok kulcsszavaiban"
 
-msgid "_Find in Node Content..."
-msgstr "Keresés _csomópontban..."
+msgid "_Find in Page..."
+msgstr "Keresés az _oldalon..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Keresés a kijelölt csomópont tartalmában"
+msgid "Find in the Page of the Selected Node"
+msgstr "Keresés a kijelölt csomópont oldalán"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Keresés az összes (keresésből nem kizárt) csomópontban..."
@@ -2089,11 +2089,11 @@ msgstr "Keresés az összes (keresésből nem kizárt) csomópontban..."
 msgid "Find in Multiple Nodes"
 msgstr "Keresés az összes (keresésből nem kizárt) csomópontban"
 
-msgid "_Replace in Node Content..."
-msgstr "Csere _csomópontban..."
+msgid "_Replace in Page..."
+msgstr "_Csere az oldalon..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Csere a kijelölt csomópont tartalmában"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Csere a kijelölt csomópont oldalán"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Csere az összes (keresésből nem kizárt) csomópontban..."
@@ -3113,11 +3113,11 @@ msgstr "Enter: vágás, Esc: mégse"
 msgid "Find a node"
 msgstr "Csomópont keresése"
 
-msgid "Place in the Node"
-msgstr "Hely a csomópontban"
+msgid "Place in the Page"
+msgstr "Hely az oldalon"
 
-msgid "Start of the Node"
-msgstr "A csomópont eleje"
+msgid "Start of the Page"
+msgstr "Az oldal eleje"
 
 msgid "Insert Link"
 msgstr "Hivatkozás beszúrása"

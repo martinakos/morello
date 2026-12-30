@@ -653,8 +653,8 @@ msgstr "아무 단어"
 msgid "Forward"
 msgstr "앞으로 검색"
 
-msgid "Node Content"
-msgstr "줄 내용"
+msgid "Page Text"
+msgstr "페이지 텍스트"
 
 msgid "Node Name and Tags"
 msgstr "노트 이름 및 태그를 검색"
@@ -2073,11 +2073,11 @@ msgstr "노트 이름 및 태그를 검색...(_N)"
 msgid "Find in Nodes Names and Tags"
 msgstr "노트 이름 및 태그를 검색"
 
-msgid "_Find in Node Content..."
-msgstr "이 노트의 내용 검색...(_F)"
+msgid "_Find in Page..."
+msgstr "페이지에서 찾기...(_F)"
 
-msgid "Find into the Selected Node Content"
-msgstr "선택 노트의 내용 검색"
+msgid "Find in the Page of the Selected Node"
+msgstr "선택한 노드의 페이지에서 찾기"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "모든 노트를 검색...(_I)"
@@ -2085,11 +2085,11 @@ msgstr "모든 노트를 검색...(_I)"
 msgid "Find in Multiple Nodes"
 msgstr "모든 노트를 검색"
 
-msgid "_Replace in Node Content..."
-msgstr "현재 노트의 내용 치환...(_R)"
+msgid "_Replace in Page..."
+msgstr "페이지에서 바꾸기...(_R)"
 
-msgid "Replace into the Selected Node Content"
-msgstr "선택 노트의 내용을 치환"
+msgid "Replace in the Page of the Selected Node"
+msgstr "선택한 노드의 페이지에서 바꾸기"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "모든 노트를 치환...(_M)"
@@ -3107,11 +3107,11 @@ msgstr "Enter로 자르기, Esc로 취소"
 msgid "Find a node"
 msgstr "노트 찾기"
 
-msgid "Place in the Node"
-msgstr "노드 안의 위치"
+msgid "Place in the Page"
+msgstr "페이지 안의 위치"
 
-msgid "Start of the Node"
-msgstr "노드의 시작"
+msgid "Start of the Page"
+msgstr "페이지의 시작"
 
 msgid "Insert Link"
 msgstr "링크 삽입"

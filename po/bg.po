@@ -654,8 +654,8 @@ msgstr "Която и да е дума"
 msgid "Forward"
 msgstr "Напред"
 
-msgid "Node Content"
-msgstr "Съдържание на клона"
+msgid "Page Text"
+msgstr "Текст на страницата"
 
 msgid "Node Name and Tags"
 msgstr "Имена на клони и етикети"
@@ -2078,11 +2078,11 @@ msgstr "Търсене в Имена на клони и Етикети..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Търсене в Имена на клони и Етикети"
 
-msgid "_Find in Node Content..."
-msgstr "Търсене в съдържанието на клона..."
+msgid "_Find in Page..."
+msgstr "_Търсене в страницата..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Търсене в съдържанието на избрания клон"
+msgid "Find in the Page of the Selected Node"
+msgstr "Търсене в страницата на избрания възел"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Намиране в множество клони..."
@@ -2090,11 +2090,11 @@ msgstr "Намиране в множество клони..."
 msgid "Find in Multiple Nodes"
 msgstr "Претърсване на съдържанието на всички клони"
 
-msgid "_Replace in Node Content..."
-msgstr "Заместване в съдържанието на клон..."
+msgid "_Replace in Page..."
+msgstr "_Заместване в страницата..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Замяна в избраното съдържание на клон"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Заместване в страницата на избрания възел"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Замяна във множество клони..."
@@ -3115,11 +3115,11 @@ msgstr "Enter изрязва, Esc отменя"
 msgid "Find a node"
 msgstr "Намиране на възел"
 
-msgid "Place in the Node"
-msgstr "Място във възела"
+msgid "Place in the Page"
+msgstr "Място в страницата"
 
-msgid "Start of the Node"
-msgstr "Начало на възела"
+msgid "Start of the Page"
+msgstr "Начало на страницата"
 
 msgid "Insert Link"
 msgstr "Вмъкване на връзка"

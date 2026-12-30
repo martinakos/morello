@@ -651,8 +651,8 @@ msgstr "ஏதேனும் ஒரு சொல்"
 msgid "Forward"
 msgstr "முன்னோக்கு"
 
-msgid "Node Content"
-msgstr "முனை உள்ளடக்கம்"
+msgid "Page Text"
+msgstr "பக்கத்தின் உரை"
 
 msgid "Node Name and Tags"
 msgstr "முனை பெயர் மற்றும் குறிச்சொற்கள்"
@@ -2072,11 +2072,11 @@ msgstr "முனைகள் பெயர்கள் மற்றும் க
 msgid "Find in Nodes Names and Tags"
 msgstr "முனைகளின் பெயர்கள் மற்றும் குறிச்சொற்களில் கண்டறியவும்"
 
-msgid "_Find in Node Content..."
-msgstr "முனை உள்ளடக்கத்தில் கண்டறிக..."
+msgid "_Find in Page..."
+msgstr "பக்கத்தில் கண்டறிக..."
 
-msgid "Find into the Selected Node Content"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனை உள்ளடக்கத்தைக் கண்டறியவும்"
+msgid "Find in the Page of the Selected Node"
+msgstr "தேர்ந்தெடுக்கப்பட்ட கணுவின் பக்கத்தில் கண்டறிக"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "பல முனைகளில் கண்டுபிடி..."
@@ -2084,11 +2084,11 @@ msgstr "பல முனைகளில் கண்டுபிடி..."
 msgid "Find in Multiple Nodes"
 msgstr "பல முனைகளில் கண்டறியவும்"
 
-msgid "_Replace in Node Content..."
-msgstr "முனை உள்ளடக்கத்தில் _மாற்று..."
+msgid "_Replace in Page..."
+msgstr "பக்கத்தில் _மாற்று..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "தேர்ந்தெடுக்கப்பட்ட முனை உள்ளடக்கத்தில் மாற்று"
+msgid "Replace in the Page of the Selected Node"
+msgstr "தேர்ந்தெடுக்கப்பட்ட கணுவின் பக்கத்தில் மாற்று"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "பல முனைகளில் _மாற்று..."
@@ -3108,11 +3108,11 @@ msgstr "Enter செதுக்கும், Esc ரத்து செய்�
 msgid "Find a node"
 msgstr "முனையைத் தேடு"
 
-msgid "Place in the Node"
-msgstr "கணுவில் உள்ள இடம்"
+msgid "Place in the Page"
+msgstr "பக்கத்தில் உள்ள இடம்"
 
-msgid "Start of the Node"
-msgstr "கணுவின் தொடக்கம்"
+msgid "Start of the Page"
+msgstr "பக்கத்தின் தொடக்கம்"
 
 msgid "Insert Link"
 msgstr "இணைப்பைச் செருகு"

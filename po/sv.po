@@ -653,8 +653,8 @@ msgstr "Något av orden"
 msgid "Forward"
 msgstr "Framåt"
 
-msgid "Node Content"
-msgstr "Postinnehåll"
+msgid "Page Text"
+msgstr "Sidans text"
 
 msgid "Node Name and Tags"
 msgstr "Postnamn och taggar"
@@ -2073,11 +2073,11 @@ msgstr "Sök i _postnamn och taggar..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Sök i postnamn och taggar"
 
-msgid "_Find in Node Content..."
-msgstr "_Sök i postinnehåll..."
+msgid "_Find in Page..."
+msgstr "_Sök på sidan..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Sök i markerad posts innehåll"
+msgid "Find in the Page of the Selected Node"
+msgstr "Sök på den markerade nodens sida"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Sök _i flera poster..."
@@ -2085,11 +2085,11 @@ msgstr "Sök _i flera poster..."
 msgid "Find in Multiple Nodes"
 msgstr "Sök i flera poster"
 
-msgid "_Replace in Node Content..."
-msgstr "_Ersätt i postinnehåll..."
+msgid "_Replace in Page..."
+msgstr "_Ersätt på sidan..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Ersätt i markerad posts innehåll"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Ersätt på den markerade nodens sida"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Ersätt i _flera poster..."
@@ -3109,11 +3109,11 @@ msgstr "Enter beskär, Esc avbryter"
 msgid "Find a node"
 msgstr "Hitta en nod"
 
-msgid "Place in the Node"
-msgstr "Plats i noden"
+msgid "Place in the Page"
+msgstr "Plats på sidan"
 
-msgid "Start of the Node"
-msgstr "Nodens början"
+msgid "Start of the Page"
+msgstr "Sidans början"
 
 msgid "Insert Link"
 msgstr "Infoga länk"

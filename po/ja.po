@@ -654,8 +654,8 @@ msgstr "いずれかの語"
 msgid "Forward"
 msgstr "前方検索"
 
-msgid "Node Content"
-msgstr "ノードの内容"
+msgid "Page Text"
+msgstr "ページのテキスト"
 
 msgid "Node Name and Tags"
 msgstr "ノード名とタグ"
@@ -2076,11 +2076,11 @@ msgstr "ノード名とタグを検索(_N)..."
 msgid "Find in Nodes Names and Tags"
 msgstr "ノード名とタグを検索"
 
-msgid "_Find in Node Content..."
-msgstr "このノードの内容を検索(_F)..."
+msgid "_Find in Page..."
+msgstr "ページ内を検索(_F)..."
 
-msgid "Find into the Selected Node Content"
-msgstr "選択ノードの内容を検索"
+msgid "Find in the Page of the Selected Node"
+msgstr "選択ノードのページ内を検索"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "複数のノードを検索(_I)..."
@@ -2088,11 +2088,11 @@ msgstr "複数のノードを検索(_I)..."
 msgid "Find in Multiple Nodes"
 msgstr "複数のノードを検索"
 
-msgid "_Replace in Node Content..."
-msgstr "このノードの内容を置換(_R)..."
+msgid "_Replace in Page..."
+msgstr "ページ内を置換(_R)..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "選択ノードの内容を置換"
+msgid "Replace in the Page of the Selected Node"
+msgstr "選択ノードのページ内を置換"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "複数のノードを置換(M)..."
@@ -3111,11 +3111,11 @@ msgstr "Enter で切り抜き、Esc でキャンセル"
 msgid "Find a node"
 msgstr "ノードを検索"
 
-msgid "Place in the Node"
-msgstr "ノード内の位置"
+msgid "Place in the Page"
+msgstr "ページ内の位置"
 
-msgid "Start of the Node"
-msgstr "ノードの先頭"
+msgid "Start of the Page"
+msgstr "ページの先頭"
 
 msgid "Insert Link"
 msgstr "リンクを挿入"

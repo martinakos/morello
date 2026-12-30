@@ -69,7 +69,7 @@ If you need something from the middle column, CherryTree and CherryTree DocModel
 
 **Search**
 
-- Search is much faster. Morello reads each node once and takes all its matches in one pass. In DocModel the search started again after each match.
+- Search is much faster. Morello reads each node once and takes all its matches in one pass. In CherryTree and DocModel the search starts again after each match.
 - The matches are grouped by node, with the text found in colour.
 - Replace shows how each line will be, lets you choose the matches, and is one step of undo.
 
@@ -95,3 +95,5 @@ Morello is free software under the [GNU General Public License](https://github.c
 Many thanks to Giuseppe Penone, Evgenii Gurianov, the translators and everyone else who has contributed to CherryTree. Morello would not exist without their work.
 
 Morello also uses [Qt](https://www.qt.io), [KSyntaxHighlighting](https://invent.kde.org/frameworks/syntax-highlighting) for the colours of code, [Hunspell](https://hunspell.github.io) for the spelling, [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) and [ncnn](https://github.com/Tencent/ncnn) for the text in images, and the [Lucide](https://lucide.dev) icons.
+
+Morello has been developed using [Claude Code](https://claude.com/claude-code), the AI coding agent of Anthropic.

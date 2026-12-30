@@ -655,8 +655,8 @@ msgstr "Bilo koja riječ"
 msgid "Forward"
 msgstr "Naprijed"
 
-msgid "Node Content"
-msgstr "Sadržaj čvora"
+msgid "Page Text"
+msgstr "Tekst stranice"
 
 msgid "Node Name and Tags"
 msgstr "Ime čvora i oznake"
@@ -2076,11 +2076,11 @@ msgstr "Pronađi u nazivima i oznakama _čvorova..."
 msgid "Find in Nodes Names and Tags"
 msgstr "Pronađi u nazivima i oznakama čvorova"
 
-msgid "_Find in Node Content..."
-msgstr "_Pronađi u sadržaju čvora..."
+msgid "_Find in Page..."
+msgstr "_Pronađi na stranici..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Pronađite u odabranom sadržaju čvora"
+msgid "Find in the Page of the Selected Node"
+msgstr "Pronađi na stranici odabranog čvora"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Pronađi _u sadržaju više čvorova..."
@@ -2088,11 +2088,11 @@ msgstr "Pronađi _u sadržaju više čvorova..."
 msgid "Find in Multiple Nodes"
 msgstr "Pronađi u sadržaju svih čvorova"
 
-msgid "_Replace in Node Content..."
-msgstr "_Zamijeni u sadržaju čvora..."
+msgid "_Replace in Page..."
+msgstr "_Zamijeni na stranici..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Zamijeni u odabrani sadržaj čvora"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Zamijeni na stranici odabranog čvora"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Zamijeni u _više čvorova odjednom..."
@@ -3114,11 +3114,11 @@ msgstr "Enter obrezuje, Esc poništava"
 msgid "Find a node"
 msgstr "Pronađi čvor"
 
-msgid "Place in the Node"
-msgstr "Mjesto u čvoru"
+msgid "Place in the Page"
+msgstr "Mjesto na stranici"
 
-msgid "Start of the Node"
-msgstr "Početak čvora"
+msgid "Start of the Page"
+msgstr "Početak stranice"
 
 msgid "Insert Link"
 msgstr "Umetni poveznicu"

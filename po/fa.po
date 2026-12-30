@@ -654,8 +654,8 @@ msgstr "هر واژه"
 msgid "Forward"
 msgstr "به جلو"
 
-msgid "Node Content"
-msgstr "محتوا گره"
+msgid "Page Text"
+msgstr "متن صفحه"
 
 msgid "Node Name and Tags"
 msgstr "نام و تگ گره"
@@ -2073,11 +2073,11 @@ msgstr "یافتن در نام و برچسب گره ها..."
 msgid "Find in Nodes Names and Tags"
 msgstr "یافتن در نام و برچسب گره ها"
 
-msgid "_Find in Node Content..."
-msgstr "یافتن در محتوا گره..."
+msgid "_Find in Page..."
+msgstr "یافتن در صفحه..."
 
-msgid "Find into the Selected Node Content"
-msgstr "یافتن در محتوا گره انتخاب شده"
+msgid "Find in the Page of the Selected Node"
+msgstr "یافتن در صفحه گره انتخاب شده"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "یافتن در چند گره..."
@@ -2085,11 +2085,11 @@ msgstr "یافتن در چند گره..."
 msgid "Find in Multiple Nodes"
 msgstr "یافتن در چند گره"
 
-msgid "_Replace in Node Content..."
-msgstr "جایگزینی در محتوا گزه..."
+msgid "_Replace in Page..."
+msgstr "جایگزینی در صفحه..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "جایگزینی در محتوا گره انتخاب شده"
+msgid "Replace in the Page of the Selected Node"
+msgstr "جایگزینی در صفحه گره انتخاب شده"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "جایگزینی در چند گره..."
@@ -3108,11 +3108,11 @@ msgstr "Enter برش می‌دهد، Esc لغو می‌کند"
 msgid "Find a node"
 msgstr "یافتن گره"
 
-msgid "Place in the Node"
-msgstr "جا در گره"
+msgid "Place in the Page"
+msgstr "جا در صفحه"
 
-msgid "Start of the Node"
-msgstr "آغاز گره"
+msgid "Start of the Page"
+msgstr "آغاز صفحه"
 
 msgid "Insert Link"
 msgstr "درج پیوند"

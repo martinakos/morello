@@ -557,7 +557,7 @@ msgstr ""
 msgid "Look in"
 msgstr ""
 
-msgid "Node Content"
+msgid "Page Text"
 msgstr ""
 
 msgid "Node Name and Tags"
@@ -745,10 +745,10 @@ msgstr ""
 msgid "Find a node"
 msgstr ""
 
-msgid "Place in the Node"
+msgid "Place in the Page"
 msgstr ""
 
-msgid "Start of the Node"
+msgid "Start of the Page"
 msgstr ""
 
 msgid "Insert Link"
@@ -1997,10 +1997,10 @@ msgstr ""
 msgid "Find in Nodes Names and Tags"
 msgstr ""
 
-msgid "_Find in Node Content..."
+msgid "_Find in Page..."
 msgstr ""
 
-msgid "Find into the Selected Node Content"
+msgid "Find in the Page of the Selected Node"
 msgstr ""
 
 msgid "Find _in Multiple Nodes..."
@@ -2009,10 +2009,10 @@ msgstr ""
 msgid "Find in Multiple Nodes"
 msgstr ""
 
-msgid "_Replace in Node Content..."
+msgid "_Replace in Page..."
 msgstr ""
 
-msgid "Replace into the Selected Node Content"
+msgid "Replace in the Page of the Selected Node"
 msgstr ""
 
 msgid "Replace in _Multiple Nodes..."

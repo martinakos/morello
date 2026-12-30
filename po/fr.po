@@ -661,8 +661,8 @@ msgstr "N'importe quel mot"
 msgid "Forward"
 msgstr "Vers l'avant"
 
-msgid "Node Content"
-msgstr "Contenu du nœud"
+msgid "Page Text"
+msgstr "Texte de la page"
 
 msgid "Node Name and Tags"
 msgstr "Nom du nœud et étiquettes"
@@ -2122,11 +2122,11 @@ msgid "Find in Nodes Names and Tags"
 msgstr "Chercher dans les noms des nœuds et les étiquettes"
 
 # where to place the underscore?
-msgid "_Find in Node Content..."
-msgstr "Chercher dans le contenu du nœud..."
+msgid "_Find in Page..."
+msgstr "_Chercher dans la page..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Chercher dans le contenu du nœud sélectionné"
+msgid "Find in the Page of the Selected Node"
+msgstr "Chercher dans la page du nœud sélectionné"
 
 # where to place the underscore?
 msgid "Find _in Multiple Nodes..."
@@ -2135,11 +2135,11 @@ msgstr "Chercher dans plusieurs nœuds..."
 msgid "Find in Multiple Nodes"
 msgstr "Chercher dans plusieurs nœuds"
 
-msgid "_Replace in Node Content..."
-msgstr "_Remplacer dans le contenu du nœud..."
+msgid "_Replace in Page..."
+msgstr "_Remplacer dans la page..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Remplacer dans le contenu du nœud sélectionné"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Remplacer dans la page du nœud sélectionné"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Re_mplacer dans plusieurs nœuds..."
@@ -3176,11 +3176,11 @@ msgstr "Entrée rogne, Échap annule"
 msgid "Find a node"
 msgstr "Rechercher un nœud"
 
-msgid "Place in the Node"
-msgstr "Emplacement dans le nœud"
+msgid "Place in the Page"
+msgstr "Emplacement dans la page"
 
-msgid "Start of the Node"
-msgstr "Début du nœud"
+msgid "Start of the Page"
+msgstr "Début de la page"
 
 msgid "Insert Link"
 msgstr "Insérer un lien"

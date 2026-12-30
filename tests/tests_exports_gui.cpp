@@ -1,8 +1,7 @@
 /*
  * tests_exports_gui.cpp
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +28,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <regex>
 
 namespace {
 
@@ -314,7 +314,13 @@ TEST_F(ExportsGuiTest, LinksToHeadings)
     const fs::path filepath = dir() / "headings.pdf";
     pages.write_pdf(filepath);
     const std::string pdf = pdf_content(filepath);
-    for (const char* name : {"heading-1-1", "heading-2-1"}) EXPECT_GE(count_of(pdf, name), 2) << name; // the link and its place
+    // The place of each heading is in the list of names. A link goes to the name, or to the same place when cairo is 1.18.0
+    for (const std::string name : {"heading-1-1", "heading-2-1"}) {
+        SCOPED_TRACE(name);
+        std::smatch place;
+        ASSERT_TRUE(std::regex_search(pdf, place, std::regex{"(\\([^()\n]*" + name + "\\)) (\\[\\d+ 0 R /XYZ [^\\]\n]*\\])"}));
+        EXPECT_TRUE(count_of(pdf, "/Dest " + place.str(1)) > 0 or count_of(pdf, "/Dest " + place.str(2)) > 0) << place.str(0);
+    }
     close_window(pWin);
 }
 

@@ -647,8 +647,8 @@ msgstr "任一字詞"
 msgid "Forward"
 msgstr "向前"
 
-msgid "Node Content"
-msgstr "節點內容"
+msgid "Page Text"
+msgstr "頁面文字"
 
 msgid "Node Name and Tags"
 msgstr "節點名稱和標籤"
@@ -2065,11 +2065,11 @@ msgstr "在節點名和標籤中搜尋(_N)..."
 msgid "Find in Nodes Names and Tags"
 msgstr "在節點名和標籤中搜尋"
 
-msgid "_Find in Node Content..."
-msgstr "在節點內容中搜尋(_F)..."
+msgid "_Find in Page..."
+msgstr "在頁面中搜尋(_F)..."
 
-msgid "Find into the Selected Node Content"
-msgstr "在已選節點內容中搜尋"
+msgid "Find in the Page of the Selected Node"
+msgstr "在已選節點的頁面中搜尋"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "在所有節點內容中搜尋(_I)..."
@@ -2077,11 +2077,11 @@ msgstr "在所有節點內容中搜尋(_I)..."
 msgid "Find in Multiple Nodes"
 msgstr "在所有節點內容中搜尋"
 
-msgid "_Replace in Node Content..."
-msgstr "在節點內容中替換(_R)..."
+msgid "_Replace in Page..."
+msgstr "在頁面中替換(_R)..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "在當前已選節點內容中替換"
+msgid "Replace in the Page of the Selected Node"
+msgstr "在已選節點的頁面中替換"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "在多個節點中替換(_M)..."
@@ -3093,11 +3093,11 @@ msgstr "Enter 裁剪，Esc 取消"
 msgid "Find a node"
 msgstr "尋找節點"
 
-msgid "Place in the Node"
-msgstr "節點中的位置"
+msgid "Place in the Page"
+msgstr "頁面中的位置"
 
-msgid "Start of the Node"
-msgstr "節點開頭"
+msgid "Start of the Page"
+msgstr "頁面開頭"
 
 msgid "Insert Link"
 msgstr "插入連結"

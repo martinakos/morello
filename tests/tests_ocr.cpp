@@ -3,8 +3,7 @@
  *
  * The text of images in the data of the document, and the queue between threads.
  *
- * Copyright 2009-2026
- * Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

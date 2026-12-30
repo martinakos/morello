@@ -1,8 +1,10 @@
 /*
  * ct_dialogs_about.cc
  *
- * Copyright 2026
- * martinakos
+ * Copyright 2009-2026 Giuseppe Penone <giuspen@gmail.com>
+ * Copyright 2009-2026 Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
+ * Changed for CherryTree DocModel and Morello in 2026
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -87,7 +89,7 @@ void CtDialogs::dialog_about(QWidget& parent)
     f_label(QString{_("Based on %1, a fork of %2")}
             .arg(QString{"<a href='https://github.com/martinakos/cherrytree-docmodel'>CherryTree DocModel</a>"},
                  QString{"<a href='https://www.giuspen.net/cherrytree/'>CherryTree</a>"}));
-    f_label("<small>Morello, CherryTree DocModel: Copyright © 2026<br>Martin Tosas &lt;https://github.com/martinakos&gt;<br><br>"
+    f_label("<small>Morello and CherryTree DocModel: Copyright © 2026<br>Martin Tosas &lt;https://github.com/martinakos&gt;<br><br>"
             "CherryTree: Copyright © 2009-2026<br>Giuseppe Penone &lt;giuspen@gmail.com&gt;<br>Evgenii Gurianov &lt;https://github.com/txe&gt;</small>");
     pAboutLayout->addStretch();
     pTabs->addTab(pAbout, _("About"));
@@ -101,7 +103,7 @@ void CtDialogs::dialog_about(QWidget& parent)
     };
     const QString github{"<a href='https://github.com/%1'>%1</a>"};
     f_tab(_("Authors"),
-        "<p><b>Morello, CherryTree DocModel</b><br>Martin Tosas, " + github.arg("martinakos") + "</p>"
+        "<p><b>Morello and CherryTree DocModel</b><br>Martin Tosas, " + github.arg("martinakos") + "</p>"
         "<p><b>CherryTree</b><br>Giuseppe Penone, giuspen@gmail.com<br>Evgenii Gurianov, " + github.arg("txe") + "</p>"
         "<p><b>" + QString{_("Artwork by")} + "</b><br>Ugo Yak, https://www.instagram.com/ugoyak.art/<br>SVG Repo, https://www.svgrepo.com/<br>"
         "OCAL, http://www.openclipart.org/<br>Zeltak, zeltak@gmail.com<br>Angelo Penone, angelo.penone@gmail.com</p>");

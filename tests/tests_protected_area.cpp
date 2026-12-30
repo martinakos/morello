@@ -1,9 +1,7 @@
 /*
  * tests_protected_area.cpp
  *
- * Copyright 2009-2025
- * Giuseppe Penone <giuspen@gmail.com>
- * Evgenii Gurianov <https://github.com/txe>
+ * Copyright 2026 Martin Tosas <https://github.com/martinakos>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -978,7 +976,7 @@ TEST_F(ProtectedAreaCanvas, LockedRootKeepsDrawingsInBlobOnly)
     EXPECT_TRUE(pNodeModel->getDrawingCanvases().empty()) << "locked: the model must not keep the drawings";
     EXPECT_TRUE(pNodeModel->getContent().isEmpty()) << "locked: the model must not keep the text";
     EXPECT_TRUE(ctTreeStore.get_node_from_node_id(rootNodeId).get_drawing_canvases().empty());
-    ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
+    ASSERT_TRUE(pWin->file_save(true/*need_vacuum*/)); // also without changes
     EXPECT_EQ(0, f_countCanvasRows(rootNodeId));
 
     ASSERT_TRUE(areas.unlock(rootNodeId, "swordfish", error)) << error.raw();
@@ -1112,7 +1110,7 @@ TEST_F(ProtectedAreaTimeline, ContentOfAnAreaIsNotRecorded)
     ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
     pWin->get_tree_view().set_cursor_safe(ctTreeStore.get_node_from_node_id(rootId));
     ASSERT_TRUE(areas.lock(rootId, error)) << error.raw();
-    ASSERT_TRUE(pWin->file_save(false/*need_vacuum*/));
+    ASSERT_TRUE(pWin->file_save(true/*need_vacuum*/)); // also without changes
     const std::string timelineBytes = read_whole_file(timelinePath);
     EXPECT_NE(std::string::npos, timelineBytes.find(_("Protected")));
     EXPECT_EQ(std::string::npos, timelineBytes.find("ocelot")) << "protected text in the timeline file";
@@ -1218,6 +1216,28 @@ TEST_F(ProtectedAreaLock, IconFollowsLockAndUnlock)
     ASSERT_TRUE(areas.protect(rootIter, "swordfish", error)) << error.raw();
     const std::string iconUnlocked = f_icon();
     EXPECT_FALSE(iconUnlocked.empty());
+    {
+        // The keys after the icon of the node can be seen on the light page
+        CtTreeView& treeView = pWin->get_tree_view();
+        treeView.set_cursor_safe(ctTreeStore.get_node_from_node_name("d"));
+        QTreeView list; // without a selected row
+        list.setModel(treeView.model());
+        list.setItemDelegate(treeView.itemDelegate());
+        list.resize(400, 400);
+        list.expandAll();
+        const QModelIndexList found = list.model()->match(list.model()->index(0, 0), Qt::DisplayRole, "b", 1, Qt::MatchExactly | Qt::MatchRecursive);
+        ASSERT_EQ(1, found.size());
+        const QRect row = list.visualRect(found.at(0));
+        const QImage picture = list.viewport()->grab(row).toImage();
+        const int size = list.style()->pixelMetric(QStyle::PM_SmallIconSize);
+        int numDark{0};
+        for (int y = 0; y < picture.height(); ++y) {
+            for (int x = size + 2; x < 2 * size; ++x) { // between the icon of the node and the name
+                if (picture.pixelColor(x, y).lightness() < 90) ++numDark;
+            }
+        }
+        EXPECT_GT(numDark, 10) << "the keys cannot be seen";
+    }
 
     ASSERT_TRUE(areas.lock(rootId, error)) << error.raw();
     const std::string iconLocked = f_icon();
@@ -1299,7 +1319,7 @@ TEST_F(ProtectedAreaSaves, OnlyWhatChangedIsSealed)
     const std::string third = mac();
     CtString error;
     ASSERT_TRUE(pWin->get_protected_areas().lock(rootId, error));
-    ASSERT_TRUE(pWin->file_save(false));
+    ASSERT_TRUE(pWin->file_save(true)); // also without changes
     EXPECT_EQ(third, mac());
     close_window(pWin);
 }
@@ -1311,6 +1331,32 @@ TEST_F(ProtectedAreaSaves, LockedBeforeTheSave)
     ASSERT_TRUE(pWin->get_protected_areas().lock(rootId, error));
     ASSERT_TRUE(pWin->file_save(false));
     EXPECT_EQ(0u, area_in_file(tmpDoc).find("secret|"));
+    close_window(pWin);
+}
+
+// Reading an area changes nothing in the document
+TEST_F(ProtectedAreaSaves, LockWithoutChangesNeedsNoSave)
+{
+    const auto f_needs_save = [this]() { return pWin->get_file_save_needed() or pWin->windowTitle().startsWith("*"); };
+    CtProtectedAreas& areas = pWin->get_protected_areas();
+    CtString error;
+    EXPECT_FALSE(f_needs_save());
+    for (const CtString& name : {CtString{"b"}, childName, CtString{"d"}}) { // the page that is shown when it is locked
+        SCOPED_TRACE(name.raw());
+        pWin->get_tree_view().set_cursor_safe(node(name));
+        ASSERT_TRUE(areas.lock(rootId, error)) << error.raw();
+        QApplication::processEvents();
+        EXPECT_FALSE(f_needs_save());
+        ASSERT_TRUE(areas.unlock(rootId, "swordfish", error)) << error.raw();
+        QApplication::processEvents();
+        EXPECT_FALSE(f_needs_save());
+    }
+    type(node(childName), "inside");
+    ASSERT_TRUE(areas.lock(rootId, error)) << error.raw();
+    EXPECT_TRUE(f_needs_save());
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_FALSE(f_needs_save());
+    EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":inside")) << area_in_file(tmpDoc);
     close_window(pWin);
 }
 

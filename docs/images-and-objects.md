@@ -64,7 +64,7 @@ Select the text for the link and press **Link** (`Ctrl+L`). A link can go to:
 
 - a **website**;
 - a **file** or a **folder** on your computer;
-- a **node** of the document, or a heading or an anchor in it. Choose it in **Place in the Node**.
+- a **node** of the document, or a heading or an anchor in it. Choose it in **Place in the Page**.
 
 ![The Link window, with a node to link to](images/link-window.png)
 
@@ -74,7 +74,7 @@ Click a link to open it. Right-click it to change, copy or remove it. `Ctrl+L` o
 
 ## Anchors
 
-An anchor is a place in a page that a link can go to. Put the cursor there, press **Anchor** and type a name. The name then appears in **Place in the Node** of the **Link** window. Headings are in that list without an anchor.
+An anchor is a place in a page that a link can go to. Put the cursor there, press **Anchor** and type a name. The name then appears in **Place in the Page** of the **Link** window. Headings are in that list without an anchor.
 
 ## Table of contents
 

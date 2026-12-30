@@ -654,8 +654,8 @@ msgstr "Mikä tahansa sana"
 msgid "Forward"
 msgstr "Eteenpäin"
 
-msgid "Node Content"
-msgstr "Solmun sisältö"
+msgid "Page Text"
+msgstr "Sivun teksti"
 
 msgid "Node Name and Tags"
 msgstr "Solmun nimi ja avainsanat"
@@ -2078,11 +2078,11 @@ msgstr "Etsi solmujen _nimistä ja avainsanoista"
 msgid "Find in Nodes Names and Tags"
 msgstr "Etsi solmujen nimistä ja avainsanoista"
 
-msgid "_Find in Node Content..."
-msgstr "_Etsi solmun sisällöstä"
+msgid "_Find in Page..."
+msgstr "_Etsi sivulta..."
 
-msgid "Find into the Selected Node Content"
-msgstr "Etsi valitun solmun sisällöstä"
+msgid "Find in the Page of the Selected Node"
+msgstr "Etsi valitun solmun sivulta"
 
 msgid "Find _in Multiple Nodes..."
 msgstr "Etsi _useista solmuista"
@@ -2090,11 +2090,11 @@ msgstr "Etsi _useista solmuista"
 msgid "Find in Multiple Nodes"
 msgstr "Etsi useista solmuista"
 
-msgid "_Replace in Node Content..."
-msgstr "K_orvaa solmun sisällöstä"
+msgid "_Replace in Page..."
+msgstr "K_orvaa sivulla..."
 
-msgid "Replace into the Selected Node Content"
-msgstr "Korvaa valitun solmun sisältöön"
+msgid "Replace in the Page of the Selected Node"
+msgstr "Korvaa valitun solmun sivulla"
 
 msgid "Replace in _Multiple Nodes..."
 msgstr "Korvaa _useissa solmuissa"
@@ -3113,11 +3113,11 @@ msgstr "Enter rajaa, Esc peruuttaa"
 msgid "Find a node"
 msgstr "Etsi solmu"
 
-msgid "Place in the Node"
-msgstr "Paikka solmussa"
+msgid "Place in the Page"
+msgstr "Paikka sivulla"
 
-msgid "Start of the Node"
-msgstr "Solmun alku"
+msgid "Start of the Page"
+msgstr "Sivun alku"
 
 msgid "Insert Link"
 msgstr "Lisää linkki"
