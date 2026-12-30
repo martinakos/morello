@@ -54,7 +54,9 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter);
 
 // Rebuild from such a document: the root's own content is applied to rootIter and
 // the descendants are appended beneath it. rootIter must have no children.
-bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeIter& rootIter);
+// A descendant whose number another node has gets a new one, also in the links and the
+// bookmarks of the area; pRenumbered tells whether there was any.
+bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeIter& rootIter, bool* pRenumbered = nullptr);
 
 } // namespace CtProtectedAreaSerial
 
@@ -78,7 +80,8 @@ public:
     // document lifecycle
     // every area starts locked; staleAreaIds are blobs the storage found orphaned
     void load_records(std::vector<CtProtectedAreaRecord> records,
-                      const std::vector<int64_t>& staleAreaIds = {});
+                      const std::vector<int64_t>& staleAreaIds = {},
+                      const int64_t maxNodeId = 0);
     void clear();                                                  // wipes the derived keys
 
     // queries
@@ -89,6 +92,9 @@ public:
     // the protected root at or above this node, 0 when the node is not in an area
     int64_t enclosing_area_id(CtTreeIter iter) const;
     std::vector<int64_t> area_ids() const;
+    // The highest number that is known of a node in the areas, also while they are locked. In a document of
+    // an older version it is not known until they are unlocked
+    int64_t max_node_id() const { return _maxNodeId; }
 
     // The timeline is kept in a file of its own without encryption, so for what happens
     // inside an area it only says "Visited" or "Protected", on the root of the area.
@@ -149,12 +155,15 @@ private:
     // Undo and redo must not bring back the text of these nodes, nor of the deleted ones that are in the same steps
     void _purge_history(std::set<int64_t> nodeIds);
     void _forget_key(const int64_t nodeId);
+    // the area has these nodes now, in the tree and in its encrypted text
+    void _note_nodes(const CtTreeIter& rootIter);
     // whether the nodes of an unlocked area changed since it was sealed
     bool _has_changes(CtTreeIter rootIter) const;
 
     std::set<int64_t> _areaIdsToRemove;
     std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved, or deleted
     std::map<int64_t, std::vector<int64_t>> _sealedNodes; // the nodes of an area when it was sealed or unlocked
+    int64_t _maxNodeId{0};
 
     CtMainWin* const _pCtMainWin;
     QTimer _lockTimer;

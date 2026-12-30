@@ -197,7 +197,7 @@ public:
     void        treeview_set_tree_expanded_collapsed_string(const std::string& expanded_collapsed_string, CtTreeView& treeView);
 
     // ---- the document
-    // A number that no node has, also not the ones deleted since the last save
+    // A number that no node has, also not the ones deleted since the last save nor the ones in locked areas
     int64_t                         node_id_get() const;
     void                            add_used_tags(const CtString& tags);
     const std::set<CtString>&       get_used_tags() const { return _usedTags; }

@@ -160,6 +160,14 @@ static const char TABLE_PROTECTED_AREA_INSERT[]{"INSERT OR REPLACE INTO protecte
 
 static const char TABLE_PROTECTED_AREA_DELETE[]{"DELETE FROM protected_area WHERE node_id=?"};
 
+// The highest number that a node in the protected areas has had. The numbers are encrypted with their nodes,
+// and a new node must not get one of them. Not a column of protected_area, because the programs that
+// do not know it write all the columns of that table
+static const char TABLE_PROTECTED_MAX_ID_CREATE[]{"CREATE TABLE IF NOT EXISTS protected_max_id (node_id INTEGER)"};
+static const char TABLE_PROTECTED_MAX_ID_INSERT[]{"INSERT INTO protected_max_id VALUES(?)"};
+static const char TABLE_PROTECTED_MAX_ID_DELETE[]{"DELETE FROM protected_max_id"};
+static const char TABLE_PROTECTED_MAX_ID_DROP[]{"DROP TABLE IF EXISTS protected_max_id"};
+
 static const char TABLE_DRAWING_STROKE_CREATE[]{"CREATE TABLE IF NOT EXISTS drawing_stroke ("
 "node_id INTEGER,"
 "canvas_index INTEGER,"
@@ -353,7 +361,7 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
         if (not _isDryRun) {
             std::vector<int64_t> staleAreaIds;
             auto areaRecords = read_protected_areas(&staleAreaIds);
-            _pCtMainWin->get_protected_areas().load_records(std::move(areaRecords), staleAreaIds);
+            _pCtMainWin->get_protected_areas().load_records(std::move(areaRecords), staleAreaIds, _read_protected_max_id());
         }
         // the file stays open: the text of a page is read when the page is needed
         return true;
@@ -441,16 +449,24 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             if (syncPending.bookmarks_to_write) _write_bookmarks_to_db(ct_tree_store.bookmarks_get());
             // the descendants of a protected root live in the blob, not in rows
             const std::set<int64_t> protectedNodeIds = areas.node_ids_owned_by_areas();
+            std::vector<int64_t> onlyInBlob;
             for (const auto& [tree_iter, node_state] : CtStorageControl::get_sorted_by_level_nodes_to_write(&ct_tree_store, syncPending.nodes_to_write_dict)) {
-                if (0u != protectedNodeIds.count(tree_iter.get_node_id())) continue;
+                if (0u != protectedNodeIds.count(tree_iter.get_node_id())) {
+                    onlyInBlob.push_back(tree_iter.get_node_id());
+                    continue;
+                }
                 const CtTreeIter parent_iter = tree_iter.parent();
                 _write_node_to_db(tree_iter, tree_iter.get_node_sequence(), parent_iter ? parent_iter.get_node_id() : 0, node_state, 0, -1,
                                   areas.is_protected_root(tree_iter.get_node_id()));
             }
             for (const int64_t node_id : syncPending.nodes_to_rm_set) _remove_db_node_with_children(node_id);
+            // They may have rows from before they were protected. After the writes, that take out the nodes that left the area
+            for (const int64_t node_id : onlyInBlob) _remove_db_node_with_children(node_id);
             for (const int64_t removedNodeId : areas.area_ids_to_remove()) remove_protected_area(removedNodeId);
         }
         for (const CtProtectedAreaRecord* const pRecord : areaRecords) write_protected_area(*pRecord);
+        const bool has_areas = is_new_file ? not areaRecords.empty() : areas.has_any();
+        _write_protected_max_id(has_areas ? areas.max_node_id() : 0);
         _exec_no_callback("COMMIT");
         if (not is_new_file) _sharedMasters.clear();
         return true;
@@ -870,6 +886,22 @@ void CtStorageSqlite::remove_protected_area(const int64_t nodeId)
 {
     _exec_no_callback(TABLE_PROTECTED_AREA_CREATE);
     _exec_bind_int64(TABLE_PROTECTED_AREA_DELETE, nodeId);
+}
+
+int64_t CtStorageSqlite::_read_protected_max_id() const
+{
+    Sqlite3StmtAuto stmt{_pDb, "SELECT MAX(node_id) FROM protected_max_id"};
+    // a file of an older version does not have the table
+    return not stmt.is_bad() and SQLITE_ROW == sqlite3_step(stmt) ? stmt.integer(0) : 0;
+}
+
+void CtStorageSqlite::_write_protected_max_id(const int64_t max_id)
+{
+    if (_read_protected_max_id() == max_id) return;
+    if (0 == max_id) return _exec_no_callback(TABLE_PROTECTED_MAX_ID_DROP);
+    _exec_no_callback(TABLE_PROTECTED_MAX_ID_CREATE);
+    _exec_no_callback(TABLE_PROTECTED_MAX_ID_DELETE);
+    _exec_bind_int64(TABLE_PROTECTED_MAX_ID_INSERT, max_id);
 }
 
 void CtStorageSqlite::_write_bookmarks_to_db(const std::list<int64_t>& bookmarks)

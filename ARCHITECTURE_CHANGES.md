@@ -95,4 +95,4 @@ Typed text takes a format only when the characters on both sides have it. The sa
 
 `CtStorageControl` saves only the pages that changed, in one SQLite file. The timeline is in a file beside it.
 
-A protected area is one encrypted piece of data in the table `protected_area`. The pages under its root have no rows of their own. `CtProtectedAreas` encrypts an area again only when something in it has changed.
+A protected area is one encrypted piece of data in the table `protected_area`. The pages under its root have no rows of their own. `CtProtectedAreas` encrypts an area again only when something in it has changed. The table `protected_max_id` has the highest number of a page in the areas, so that a new page does not get the number of one that is encrypted.

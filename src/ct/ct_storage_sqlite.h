@@ -114,6 +114,9 @@ private:
     std::list<std::pair<int64_t, int64_t>> _get_children_node_ids_from_db(const int64_t father_id) const;
 
     void _create_all_tables_in_db();
+    // The highest number of a node in the protected areas, 0 when the file does not have it
+    int64_t _read_protected_max_id() const;
+    void _write_protected_max_id(const int64_t max_id);
     void _write_bookmarks_to_db(const std::list<int64_t>& bookmarks);
     void _write_node_to_db(const CtTreeIter& tree_iter,
                            const int64_t sequence,

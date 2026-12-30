@@ -1445,9 +1445,9 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newPar
     CtProtectedAreas& areas = win.get_protected_areas();
     if (areas.has_any()) {
         std::vector<int64_t> subtreeIds = movedIter.get_children_node_ids();
+        subtreeIds.push_back(nodeId);
         if (0 != areas.enclosing_area_id(movedIter) and not areas.is_protected_root(nodeId)) {
             // from now on these live in the blob, so their rows must go
-            subtreeIds.push_back(nodeId);
             win.get_ct_storage()->pending_rm_db_nodes(subtreeIds);
             areas.hide_timeline_content_of(movedIter);
         }
