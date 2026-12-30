@@ -125,7 +125,7 @@ public:
     // Seals again the ones with changes. Throws when that fails
     std::vector<const CtProtectedAreaRecord*> records_for_save(const bool all);
     // the document has what records_for_save gave
-    void note_saved() { _areaIdsToWrite.clear(); }
+    void note_saved();
     // Areas whose blob must be deleted from the document, because the protection
     // was removed or the record turned out to be stale. Cleared once consumed.
     std::vector<int64_t> take_area_ids_to_remove();
@@ -148,7 +148,7 @@ private:
     bool _has_changes(CtTreeIter rootIter) const;
 
     std::set<int64_t> _areaIdsToRemove;
-    std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved
+    std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved, or deleted
     std::map<int64_t, std::vector<int64_t>> _sealedNodes; // the nodes of an area when it was sealed or unlocked
 
     CtMainWin* const _pCtMainWin;

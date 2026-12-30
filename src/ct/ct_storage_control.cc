@@ -131,8 +131,16 @@
     const auto on_scope_exit = scope_guard([&](void*) { pCtMainWin->status_pop(); });
     pCtMainWin->status_push(_("Writing to Disk..."));
 
+    // A file that is replaced comes back when the new one cannot be written
+    fs::path replaced_file = file_path;
+    replaced_file += (std::to_string(ct_monotonic_usec()) + file_path.extension());
+    bool has_replaced_file{false};
+
     try {
-        if (fs::is_regular_file(file_path)) fs::remove(file_path);
+        if (fs::is_regular_file(file_path)) {
+            has_replaced_file = fs::move_file(file_path, replaced_file);
+            if (not has_replaced_file) fs::remove(file_path);
+        }
 
         auto storage = std::make_unique<CtStorageSqlite>(pCtMainWin);
         // will save all data because it's the first time
@@ -154,10 +162,12 @@
                 doc->_timelineStorage->writeEntries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
             }
         }
+        if (has_replaced_file) fs::remove(replaced_file);
         return doc.release();
     }
     catch (std::exception& e) {
         if (fs::is_regular_file(file_path)) fs::remove(file_path);
+        if (has_replaced_file) (void)fs::move_file(replaced_file, file_path);
         ctlog::error(e.what());
         error = e.what();
         return nullptr;

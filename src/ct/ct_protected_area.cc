@@ -620,6 +620,10 @@ bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password,
     _derivedKeys[nodeId] = std::move(derivedKey);
     _sealedNodes[nodeId] = _descendant_ids(rootIter);
     _pCtMainWin->get_tree_store().update_node_aux_icon(rootIter);
+    // the text view still has the empty page of the locked area
+    if (CtTreeIter currIter = _pCtMainWin->curr_tree_iter(); currIter and currIter.get_node_id() == nodeId) {
+        _pCtMainWin->get_tree_store().text_view_apply_textbuffer(currIter, &_pCtMainWin->get_text_view());
+    }
     // now that its nodes are in the tree, every entry an earlier version wrote on them
     // can be recognised
     if (auto* pPanel = _pCtMainWin->get_timeline_panel()) pPanel->hide_protected_content();
@@ -668,10 +672,16 @@ std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(con
 {
     std::vector<const CtProtectedAreaRecord*> records;
     for (const auto& [nodeId, record] : _records) {
+        const CtTreeIter rootIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+        if (not rootIter) {
+            // deleted: the document loses it with its node, and undo needs it to be written again
+            _areaIdsToWrite.insert(nodeId);
+            continue;
+        }
         // an unlocked area is sealed from what is in the tree; a locked one
         // already holds the bytes that must be written
         CtString error;
-        if (is_unlocked(nodeId) and _has_changes(_pCtMainWin->get_tree_store().get_node_from_node_id(nodeId)) and not _reseal_from_tree(nodeId, error)) {
+        if (is_unlocked(nodeId) and _has_changes(rootIter) and not _reseal_from_tree(nodeId, error)) {
             throw std::runtime_error(error);
         }
         if (all or 0u != _areaIdsToWrite.count(nodeId)) records.push_back(&record);
@@ -679,9 +689,17 @@ std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(con
     return records;
 }
 
+void CtProtectedAreas::note_saved()
+{
+    for (auto it = _areaIdsToWrite.begin(); it != _areaIdsToWrite.end();) {
+        // the deleted ones are not in the document
+        if (_pCtMainWin->get_tree_store().get_node_from_node_id(*it)) it = _areaIdsToWrite.erase(it);
+        else ++it;
+    }
+}
+
 bool CtProtectedAreas::_has_changes(CtTreeIter rootIter) const
 {
-    if (not rootIter) return true;
     const auto itSealed = _sealedNodes.find(rootIter.get_node_id());
     const std::vector<int64_t> nodeIds = _descendant_ids(rootIter);
     if (_sealedNodes.end() == itSealed or itSealed->second != nodeIds) return true;

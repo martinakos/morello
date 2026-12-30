@@ -381,6 +381,10 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
         CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
         // the descendants of a protected root live in the blob, not in rows
         const std::set<int64_t> protectedNodeIds = areas.node_ids_owned_by_areas();
+        // The encrypted areas: all of them in a new file, otherwise the ones that changed.
+        // Before anything is written, because it throws when one cannot be encrypted
+        std::vector<const CtProtectedAreaRecord*> areaRecords;
+        if (whole_document) areaRecords = areas.records_for_save(CtExporting::NONESAVE != export_type);
 
         // it's the first time (or an export), a new file will be created
         if (not _pDb) {
@@ -431,10 +435,9 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             for (const int64_t node_id : syncPending.nodes_to_rm_set) _remove_db_node_with_children(node_id);
             _sharedMasters.clear();
         }
-        // the encrypted areas: all of them in a new file, otherwise the ones that changed
         if (whole_document) {
             for (const int64_t removedNodeId : areas.take_area_ids_to_remove()) remove_protected_area(removedNodeId);
-            for (const CtProtectedAreaRecord* const pRecord : areas.records_for_save(CtExporting::NONESAVE != export_type)) write_protected_area(*pRecord);
+            for (const CtProtectedAreaRecord* const pRecord : areaRecords) write_protected_area(*pRecord);
             if (CtExporting::NONESAVE == export_type) areas.note_saved();
         }
         return true;

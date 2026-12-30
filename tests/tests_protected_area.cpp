@@ -31,8 +31,9 @@
 #include "ct_menu.h"
 #include "ct_const.h"
 
-
+#include <tuple>
 #include <sqlite3.h>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <algorithm>
@@ -66,7 +67,7 @@ TEST_F(ProtectedAreaFlag, SqliteSaveAndReload)
     // flags packed in that column alone
     {
         sqlite3* pDb{nullptr};
-        ASSERT_EQ(SQLITE_OK, sqlite3_open_v2(tmpDoc.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr));
+        ASSERT_EQ(SQLITE_OK, sqlite3_open_v2(tmpDoc.string().c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr));
         sqlite3_stmt* pStmt{nullptr};
         ASSERT_EQ(SQLITE_OK, sqlite3_prepare_v2(pDb, "SELECT level FROM node WHERE name='b'", -1, &pStmt, nullptr));
         ASSERT_EQ(SQLITE_ROW, sqlite3_step(pStmt));
@@ -488,7 +489,7 @@ TEST_F(ProtectedAreaLifecycle, ProtectSaveReopenUnlock)
             << "a protected node name found in clear in the saved document";
 
         sqlite3* pDb{nullptr};
-        ASSERT_EQ(SQLITE_OK, sqlite3_open_v2(tmpDoc.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr));
+        ASSERT_EQ(SQLITE_OK, sqlite3_open_v2(tmpDoc.string().c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr));
         sqlite3_stmt* pStmt{nullptr};
         // the descendants own no rows at all
         ASSERT_EQ(SQLITE_OK, sqlite3_prepare_v2(pDb,
@@ -954,7 +955,7 @@ TEST_F(ProtectedAreaCanvas, LockedRootKeepsDrawingsInBlobOnly)
 
     auto f_countCanvasRows = [&tmpDoc](const int64_t nodeId)->int{
         sqlite3* pDb{nullptr};
-        if (SQLITE_OK != sqlite3_open_v2(tmpDoc.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr)) return -1;
+        if (SQLITE_OK != sqlite3_open_v2(tmpDoc.string().c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr)) return -1;
         sqlite3_stmt* pStmt{nullptr};
         int count{-1};
         if (SQLITE_OK == sqlite3_prepare_v2(pDb, "SELECT COUNT(*) FROM drawing_canvas WHERE node_id=?", -1, &pStmt, nullptr)) {
@@ -1376,3 +1377,122 @@ TEST_F(ProtectedAreaSaves, DeletedPageAndAnExportBeforeTheSave)
     EXPECT_EQ(std::string::npos, area_in_file(tmpDoc).find("|" + childName.raw() + ":")) << "the page is back";
     close_window(pWin);
 }
+
+TEST_F(ProtectedAreaSaves, UnlockShowsThePageOnTheScreen)
+{
+    CtProtectedAreas& areas = pWin->get_protected_areas();
+    CtTextView& view = pWin->get_text_view();
+    pWin->get_tree_view().set_cursor_safe(node("b"));
+    const std::string text = view.get_buffer()->get_text().raw();
+    ASSERT_FALSE(text.empty());
+    CtString error;
+    ASSERT_TRUE(areas.lock(rootId, error)) << error.raw();
+    QApplication::processEvents();
+    EXPECT_EQ("", view.get_buffer()->get_text().raw());
+    ASSERT_TRUE(areas.unlock(rootId, "swordfish", error)) << error.raw();
+    QApplication::processEvents();
+    EXPECT_EQ(text, view.get_buffer()->get_text().raw());
+    // what is typed now is in the page of the node
+    (void)view.get_buffer()->insert(view.get_buffer()->begin(), "secret");
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_EQ(0u, area_in_file(tmpDoc).find("secret|"));
+    close_window(pWin);
+}
+
+TEST_F(ProtectedAreaSaves, AreaThatCannotBeEncryptedStopsTheSave)
+{
+    const auto f_bytes = [](const fs::path& filepath) { return fs::file_get_contents(filepath.string()); };
+    const auto f_rows = [this]() {
+        std::string rows;
+        sqlite3* pDb{nullptr};
+        EXPECT_EQ(SQLITE_OK, sqlite3_open_v2(tmpDoc.string().c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr));
+        const auto f_add = [](void* pRows, int num, char** values, char**) {
+            for (int i = 0; i < num; ++i) *static_cast<std::string*>(pRows) += std::string{values[i] ? values[i] : "NULL"} + "|";
+            return 0;
+        };
+        for (const char* query : {"SELECT node_id, name, txt, level FROM node ORDER BY node_id", "SELECT * FROM children ORDER BY node_id",
+                                  "SELECT node_id, hex(payload) FROM protected_area ORDER BY node_id"}) {
+            EXPECT_EQ(SQLITE_OK, sqlite3_exec(pDb, query, f_add, &rows, nullptr)) << sqlite3_errmsg(pDb);
+        }
+        sqlite3_close(pDb);
+        return rows;
+    };
+    const fs::path otherDoc = tmpDoc.parent_path() / "other.ctbx", newDoc = tmpDoc.parent_path() / "new.ctbx";
+    std::ofstream{otherDoc.string(), std::ios::binary} << "another document";
+    const auto f_num_files = [this]() { return std::distance(std::filesystem::directory_iterator{tmpDoc.parent_path().string()}, std::filesystem::directory_iterator{}); };
+
+    type(node(childName), "inside");
+    type(node("d"), "outside");
+    CtTreeIter child = node(childName);
+    const CtTextBufferPtr pBuffer = child.get_node_text_buffer();
+    child.set_node_text_buffer(CtTextBufferPtr{}); // a page that cannot be read: it has no row in the file
+    const auto numFiles = f_num_files();
+    CtConfig* const pConfig = pWin->get_ct_config();
+    const bool backupCopy = pConfig->backupCopy;
+    for (const bool withBackup : {true, false}) {
+        SCOPED_TRACE(withBackup);
+        pConfig->backupCopy = withBackup;
+        const std::string before = f_rows();
+        EXPECT_EQ(std::string::npos, before.find("outside"));
+        CtString error;
+        EXPECT_FALSE(pWin->get_ct_storage()->save(false/*need_vacuum*/, error));
+        EXPECT_FALSE(error.empty());
+        EXPECT_TRUE(before == f_rows()) << "the file was changed by a save that stopped";
+    }
+    pConfig->backupCopy = backupCopy;
+    for (const CtExporting exporting : {CtExporting::NONESAVEAS, CtExporting::ALL_TREE}) {
+        CtString error;
+        EXPECT_FALSE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(pWin, otherDoc, error, exporting)});
+        EXPECT_FALSE(error.empty());
+        EXPECT_TRUE(fs::is_regular_file(otherDoc)) << "the file that was there is lost";
+        if (fs::is_regular_file(otherDoc)) { EXPECT_EQ("another document", f_bytes(otherDoc)); }
+        EXPECT_FALSE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(pWin, newDoc, error, exporting)});
+        EXPECT_FALSE(fs::exists(newDoc));
+        std::ofstream{otherDoc.string(), std::ios::binary} << "another document";
+    }
+    EXPECT_EQ(numFiles, f_num_files());
+
+    // everything is written once the page can be read
+    child.set_node_text_buffer(pBuffer);
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":inside"));
+    CtString error;
+    ASSERT_TRUE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(pWin, otherDoc, error, CtExporting::ALL_TREE)}) << error.raw();
+    EXPECT_NE(std::string::npos, area_in_file(otherDoc).find(childName.raw() + ":inside"));
+    close_window(pWin);
+}
+
+// The record of a deleted area stays in memory, because undo brings the area back.
+// The parameters: whether the area is locked, the saves between the deletion and its undo
+class ProtectedAreaDeleted : public ProtectedAreaSaves, public ::testing::WithParamInterface<std::tuple<bool, int>> {};
+
+TEST_P(ProtectedAreaDeleted, SavedAgainAfterUndo)
+{
+    const auto [isLocked, numSaves] = GetParam();
+    const auto f_num_in_file = [this]() { return pWin->get_ct_storage()->get_storage_entity()->read_protected_areas().size(); };
+    const auto f_save = [this]() {
+        pWin->update_window_save_needed(CtSaveNeededUpdType::book);
+        return pWin->file_save(false);
+    };
+    type(node(childName), "inside");
+    ASSERT_TRUE(f_save());
+    CtString error;
+    if (isLocked) { ASSERT_TRUE(pWin->get_protected_areas().lock(rootId, error)) << error.raw(); }
+    ASSERT_TRUE(f_save());
+    ASSERT_EQ(1u, f_num_in_file());
+
+    pWin->get_command_bridge()->pushNodeCommand(pWin->get_ct_actions()->node_delete_build_command(node("b")));
+    ASSERT_FALSE(node("b"));
+    for (int i = 0; i < numSaves; ++i) {
+        ASSERT_TRUE(f_save());
+        EXPECT_EQ(0u, f_num_in_file());
+    }
+    pWin->get_ct_actions()->requested_step_back();
+    ASSERT_TRUE(node("b"));
+    ASSERT_TRUE(f_save());
+    ASSERT_EQ(1u, f_num_in_file()) << "the content of the area is lost";
+    EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":inside")) << area_in_file(tmpDoc);
+    close_window(pWin);
+}
+
+INSTANTIATE_TEST_SUITE_P(LockedAndSaves, ProtectedAreaDeleted, ::testing::Combine(::testing::Bool(), ::testing::Values(0, 1, 2)));
