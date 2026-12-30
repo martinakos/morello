@@ -313,6 +313,7 @@ public:
 
     // ---- ct_actions_import.cc
     void import_nodes_from_ct_file();
+    void import_nodes_from_ct_file(const fs::path& filepath);
     void import_node_from_plaintext_file();
     void import_nodes_from_plaintext_directory();
     void import_node_from_html_file();
@@ -351,6 +352,8 @@ private:
     std::string _ask_new_document_path(const fs::path& proposed_name);
     // Locked areas are not in an export. False when the user does not want to go on without them
     bool _protected_areas_warn_before_export();
+    // The same for the protected areas of another document
+    bool _protected_areas_warn_before_import(const fs::path& filepath);
     // An empty auto_path asks the user what to export and where
     bool _export_print(bool save_to_pdf, const fs::path& auto_path, bool auto_overwrite);
     bool _export_to_html(const fs::path& auto_path, bool auto_overwrite);

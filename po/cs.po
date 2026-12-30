@@ -3152,5 +3152,8 @@ msgstr "Načíst soubor znovu"
 msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
 msgstr "„Všechna slova“ najde celé řádky a ty nelze nahradit. Zvolte „Libovolné slovo“ nebo „Přesná fráze“."
 
+msgid "The content of these password protected areas will be left out of the import:"
+msgstr "Obsah těchto oblastí chráněných heslem nebude importován:"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Rozdělit nástrojový pruh"

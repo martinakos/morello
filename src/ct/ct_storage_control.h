@@ -55,6 +55,8 @@ public:
     static void get_first_backup_file_or_dir(std::string& out_first_backup_file_or_dir,
                                              const std::string& file_or_dir_path,
                                              const CtConfig* pCtConfig);
+    // For a copy in the same folder. With only the start of the name, because a file system limits its length
+    static fs::path get_temporary_path(const fs::path& file_path);
 
     static std::list<std::pair<CtTreeIter, CtStorageNodeState>> get_sorted_by_level_nodes_to_write(
         CtTreeStore* pCtTreeStore,
@@ -94,10 +96,13 @@ public:
     void pending_hide_timeline_nodes(const std::vector<int64_t>& node_ids, const int64_t area_id);
     // Replaces in the timeline file the entries on nodes inside password protected areas
     // and on the given nodes. Also with the timeline off, when the document has a file
-    // from when it was on.
-    void hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node = {});
+    // from when it was on. False when the file could not be read or written.
+    bool hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node = {});
 
-    // Adds the nodes of another document below this one. Throws when it is not possible
+    // The protected nodes of another document
+    std::vector<CtString> get_protected_node_names(const fs::path& path) const;
+    // Adds the nodes of another document below this one, without the content of its protected areas.
+    // Throws when it is not possible
     void add_nodes_from_storage(const fs::path& path, const CtTreeIter& parent_iter);
 
 private:
@@ -112,6 +117,10 @@ private:
     CtStorageSyncPending               _syncPending;
     size_t                             _numSeparated{0u};
     bool                               _savedOnce{false};
+    bool                               _isTimelineRead{false};
+
+    // Puts the entries of the timeline file in the panel, below the ones that are there
+    bool _read_timeline();
 
     // Checks and moves the copies made before each save
     struct BackupJob { std::string file_path; std::string main_backup; };

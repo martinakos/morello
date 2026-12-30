@@ -22,10 +22,16 @@
  * MA 02110-1301, USA.
  */
 
+#include "ct_actions.h"
+#include "ct_dialogs.h"
 #include "ct_imports.h"
 #include "ct_parser.h"
+#include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "tests_gui_common.h"
+#include <QMessageBox>
+#include <QPushButton>
+#include <QTimer>
 #include <filesystem>
 
 class ImportsGuiTest : public GuiTest
@@ -157,6 +163,55 @@ TEST_F(ImportsGuiTest, NodesOfAnotherDocument)
     f_count(parent.first_child());
     EXPECT_GT(objects, 0u);
     EXPECT_THROW(_pWin->get_ct_storage()->add_nodes_from_storage(UT::testCtdDocPath, parent), std::runtime_error);
+}
+
+// The content of a protected area is not imported, and the user can cancel
+TEST_F(ImportsGuiTest, ProtectedAreasOfAnotherDocument)
+{
+    std::filesystem::create_directories(_folder.string());
+    const fs::path withArea = _folder / "area.ctbx", withoutArea = _folder / "plain.ctbx";
+    CtMainWin* const pOther = open_document(UT::testCtbDocPath);
+    ASSERT_TRUE(pOther->file_save_as(withoutArea));
+    ASSERT_TRUE(pOther->file_save_as(withArea));
+    CtString error;
+    ASSERT_TRUE(pOther->get_protected_areas().protect(pOther->get_tree_store().get_node_from_node_name("b"), "swordfish", error)) << error.raw();
+    ASSERT_TRUE(pOther->file_save(false));
+    close_window(pOther);
+
+    // Answers the warning, and accepts the root of the tree as the parent
+    QString warning;
+    const auto f_import = [&](const fs::path& filepath, const QMessageBox::StandardButton answer) {
+        warning.clear();
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                warning += pBox->text();
+                pBox->button(answer)->click();
+            }
+            else if (auto pDialog = qobject_cast<QDialog*>(pModal)) pDialog->accept();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        _pWin->get_ct_actions()->import_nodes_from_ct_file(filepath);
+        CtDialogs::set_no_gui(true);
+    };
+    const auto f_num_roots = [this]() {
+        int num{0};
+        for (CtTreeIter iter = _pWin->get_tree_store().get_iter_first(); iter; ++iter) ++num;
+        return num;
+    };
+    const int before = f_num_roots();
+    f_import(withArea, QMessageBox::No);
+    EXPECT_TRUE(warning.contains("\t• b")) << warning.toStdString();
+    EXPECT_EQ(before, f_num_roots());
+    f_import(withArea, QMessageBox::Yes);
+    EXPECT_FALSE(warning.isEmpty());
+    const int after = f_num_roots();
+    EXPECT_GT(after, before);
+    f_import(withoutArea, QMessageBox::No);
+    EXPECT_TRUE(warning.isEmpty()) << warning.toStdString();
+    EXPECT_GT(f_num_roots(), after);
 }
 
 TEST_F(ImportsGuiTest, HtmlImageFileProtocolAndTraversalBlocked)

@@ -125,11 +125,11 @@ public:
     // storage integration: the areas to write to the document, all of them for a new file.
     // Seals again the ones with changes. Throws when that fails
     std::vector<const CtProtectedAreaRecord*> records_for_save(const bool all);
-    // the document has what records_for_save gave
+    // the document has what records_for_save gave, and not the areas to remove
     void note_saved();
     // Areas whose blob must be deleted from the document, because the protection
-    // was removed or the record turned out to be stale. Cleared once consumed.
-    std::vector<int64_t> take_area_ids_to_remove();
+    // was removed or the record turned out to be stale. They stay until note_saved
+    const std::set<int64_t>& area_ids_to_remove() const { return _areaIdsToRemove; }
 
     // Inactivity relock. The timer ticks once a minute and counts idle minutes;
     // note_activity() resets the count and is called from the key press, text

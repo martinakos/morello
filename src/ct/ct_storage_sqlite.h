@@ -58,6 +58,7 @@ public:
     void try_reopen();
 
     bool populate_treestore(const fs::path& file_path, CtString& error);
+    // When it fails, a file that was there stays as it was
     bool save_treestore(const fs::path& file_path,
                         const CtStorageSyncPending& syncPending,
                         CtString& error,
@@ -65,6 +66,9 @@ public:
                         const int start_offset = 0,
                         const int end_offset = -1);
     void vacuum();
+    // The names of the nodes of a file that are protected with a password
+    std::vector<CtString> read_protected_node_names(const fs::path& path);
+    // The content of the protected areas is not imported
     void import_nodes(const fs::path& path, const CtTreeIter& parent_iter);
 
     CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;
@@ -93,7 +97,8 @@ public:
     static const std::string ERR_SQLITE_STEP;
 
 private:
-    void _open_db(const fs::path& path);
+    // Throws when the file is not there, unless it has to be created
+    void _open_db(const fs::path& path, const bool create = false);
     void _close_db();
     // Empty when the file is fine
     std::string _database_problems() const;

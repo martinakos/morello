@@ -143,9 +143,13 @@ bool CtMainWin::file_open(const fs::path& filepath,
     if (not f_load()) {
         CtDialogs::error_dialog(str::format(_("Error Parsing the Document:\n\"%s\""), error_or_warning), *this);
         if (not CtDialogs::question_dialog(_("Do you want to Open the Last Backup?"), *this)) return false;
-        fs::path filepath_parked{filepath};
-        filepath_parked += std::to_string(ct_monotonic_usec()) + filepath.extension();
-        fs::move_file(filepath, filepath_parked);
+        const fs::path filepath_parked = CtStorageControl::get_temporary_path(filepath);
+        if (not fs::move_file(filepath, filepath_parked)) {
+            // the damaged file stays, without the copy that may have been made of it
+            if (fs::is_regular_file(filepath)) fs::remove(filepath_parked);
+            CtDialogs::error_dialog(str::format(_("You Have No Write Access to %s"), filepath.parent_path().string()), *this);
+            return false;
+        }
         ctlog::debug("parked {} -> {}", filepath.string(), filepath_parked.string());
         std::string first_backup_file;
         CtStorageControl::get_first_backup_file_or_dir(first_backup_file, filepath.string(), _pCtConfig);

@@ -3142,5 +3142,8 @@ msgstr "Läs in filen igen"
 msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
 msgstr "”Alla ord” hittar hela rader, och de kan inte ersättas. Välj ”Något av orden” eller ”Exakt fras”."
 
+msgid "The content of these password protected areas will be left out of the import:"
+msgstr "Innehållet i dessa lösenordsskyddade områden kommer inte med i importen:"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Dela verktygsfält"

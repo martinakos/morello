@@ -3143,5 +3143,8 @@ msgstr "Завантажити файл знову"
 msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
 msgstr "«Усі слова» знаходить цілі рядки, і їх не можна замінити. Виберіть «Будь-яке слово» або «Точна фраза»."
 
+msgid "The content of these password protected areas will be left out of the import:"
+msgstr "Вміст цих областей, захищених паролем, не буде імпортовано:"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Розділити панель інструментів"

@@ -30,6 +30,23 @@
 #include "ct_protected_area.h"
 #include "ct_timeline_panel.h"
 
+/*static*/fs::path CtStorageControl::get_temporary_path(const fs::path& file_path)
+{
+    const std::string path = file_path.string(), name = file_path.filename().string();
+    return path.substr(0, path.size() - name.size()) + QString::fromStdString(name).left(40).toStdString() +
+           std::to_string(ct_monotonic_usec()) + file_path.extension();
+}
+
+// Puts a document back in the place of one that could not be written
+static void restore_document(const fs::path& saved_file, const fs::path& file_path)
+{
+    // sqlite would put the content that this file is the journal of into the document
+    fs::path journal = file_path;
+    journal += "-journal";
+    fs::remove(journal);
+    (void)fs::move_file(saved_file, file_path);
+}
+
 /*static*/CtStorageControl* CtStorageControl::create_dummy_storage(CtMainWin* pCtMainWin)
 {
     return new CtStorageControl{pCtMainWin};
@@ -74,15 +91,8 @@
         for (const int64_t node_id : separated) doc->pending_new_db_node(node_id);
         doc->_numSeparated = separated.size();
 
-        doc->hide_protected_content_in_timeline_file();
-
-        if (doc->_pCtConfig->timelineEnabled) {
-            doc->_timelineStorage = CtTimelineStorage::open(file_path);
-            if (doc->_timelineStorage) {
-                const auto entries = doc->_timelineStorage->readEntries();
-                if (not entries.empty()) pCtMainWin->get_timeline_panel()->load_entries(entries);
-            }
-        }
+        (void)doc->hide_protected_content_in_timeline_file();
+        if (doc->_pCtConfig->timelineEnabled) (void)doc->_read_timeline();
         return doc.release();
     }
     catch (std::exception& e) {
@@ -132,16 +142,21 @@
     pCtMainWin->status_push(_("Writing to Disk..."));
 
     // A file that is replaced comes back when the new one cannot be written
-    fs::path replaced_file = file_path;
-    replaced_file += (std::to_string(ct_monotonic_usec()) + file_path.extension());
+    const fs::path replaced_file = get_temporary_path(file_path);
     bool has_replaced_file{false};
 
-    try {
-        if (fs::is_regular_file(file_path)) {
-            has_replaced_file = fs::move_file(file_path, replaced_file);
-            if (not has_replaced_file) fs::remove(file_path);
+    if (fs::is_regular_file(file_path)) {
+        has_replaced_file = fs::move_file(file_path, replaced_file);
+        if (not has_replaced_file) {
+            // the file stays, without the copy that may have been made of it
+            if (fs::is_regular_file(file_path)) fs::remove(replaced_file);
+            error = str::format(_("You Have No Write Access to %s"), file_path.parent_path().string());
+            ctlog::error("{} {}", __FUNCTION__, error);
+            return nullptr;
         }
+    }
 
+    try {
         auto storage = std::make_unique<CtStorageSqlite>(pCtMainWin);
         // will save all data because it's the first time
         if (not storage->save_treestore(file_path, CtStorageSyncPending{}, error, export_type, start_offset, end_offset)) {
@@ -159,7 +174,7 @@
             doc->_timelineStorage = CtTimelineStorage::open(file_path);
             if (doc->_timelineStorage) {
                 // also when there are none: the file may be there, from a document overwritten
-                doc->_timelineStorage->writeEntries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
+                doc->_isTimelineRead = doc->_timelineStorage->writeEntries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
             }
         }
         if (has_replaced_file) fs::remove(replaced_file);
@@ -167,7 +182,7 @@
     }
     catch (std::exception& e) {
         if (fs::is_regular_file(file_path)) fs::remove(file_path);
-        if (has_replaced_file) (void)fs::move_file(replaced_file, file_path);
+        if (has_replaced_file) restore_document(replaced_file, file_path);
         ctlog::error(e.what());
         error = e.what();
         return nullptr;
@@ -212,11 +227,11 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
     // then write changes into the original. If it's OK, then put the main backup to backup rotate
     // if it's not, copy file.ext! back;
 
-    fs::path main_backup = _file_path;
-    main_backup += (std::to_string(ct_monotonic_usec()) + _file_path.extension());
+    const fs::path main_backup = get_temporary_path(_file_path);
     // the first save of a document always has one
     const bool need_main_backup = (_pCtConfig->backupCopy and _pCtConfig->backupNum > 0) or not _savedOnce;
     bool has_main_backup{false};
+    bool is_connected{false};
 
     const auto on_scope_exit = scope_guard([this](void*) {
         _pCtMainWin->status_pop();
@@ -228,6 +243,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
 
         // sqlite could lose connection
         _storage->test_connection();
+        is_connected = true;
 
         if (need_main_backup) {
             _storage->close_connect(); // temporary, because of sqlite keeping the file
@@ -239,8 +255,9 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
         }
         // write the timeline to its separate storage if available
         write_timeline();
+        bool is_timeline_hidden = not _syncPending.timeline_to_write;
         if (not _timelineStorage and not _syncPending.timeline_nodes_to_hide.empty()) {
-            hide_protected_content_in_timeline_file(_syncPending.timeline_nodes_to_hide);
+            is_timeline_hidden = hide_protected_content_in_timeline_file(_syncPending.timeline_nodes_to_hide);
         }
         if (not _storage->save_treestore(_file_path, _syncPending, error, CtExporting::NONESAVE)) {
             throw std::runtime_error(error);
@@ -250,16 +267,22 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             _backupQueue.push_back(std::make_shared<BackupJob>(BackupJob{_file_path.string(), main_backup.string()}));
         }
         _savedOnce = true;
-        _syncPending = CtStorageSyncPending{};
-        _syncPending.fix_db_tables = false;
+        _pCtMainWin->get_protected_areas().note_saved();
+        CtStorageSyncPending still_pending;
+        still_pending.fix_db_tables = false;
+        // what could not go into the timeline file waits for the next time
+        still_pending.timeline_to_write = _syncPending.timeline_to_write;
+        if (not is_timeline_hidden) still_pending.timeline_nodes_to_hide = std::move(_syncPending.timeline_nodes_to_hide);
+        _syncPending = std::move(still_pending);
         return true;
     }
     catch (std::exception& e) {
         // recover from backup
         try {
-            if (_storage) {
+            // without the file, the connection is the only way to the pages that are not in memory
+            if (_storage and is_connected) {
                 _storage->close_connect();
-                if (has_main_backup and fs::is_regular_file(main_backup)) fs::move_file(main_backup, _file_path);
+                if (has_main_backup and fs::is_regular_file(main_backup)) restore_document(main_backup, _file_path);
                 _storage->reopen_connect();
             }
         }
@@ -377,21 +400,23 @@ void CtStorageControl::pending_hide_timeline_nodes(const std::vector<int64_t>& n
     for (const int64_t node_id : node_ids) _syncPending.timeline_nodes_to_hide[node_id] = area_id;
 }
 
-void CtStorageControl::hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node)
+bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node)
 {
     const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
-    if (not areas.has_any() and area_by_node.empty()) return;
+    if (not areas.has_any() and area_by_node.empty()) return true;
 
     std::unique_ptr<CtTimelineStorage> pOpenedHere;
     CtTimelineStorage* pTimelineStorage = _timelineStorage.get();
     if (not pTimelineStorage) {
-        if (not fs::is_regular_file(CtTimelineStorage::get_timeline_file_path(_file_path))) return;
+        if (not fs::is_regular_file(CtTimelineStorage::get_timeline_file_path(_file_path))) return true;
         pOpenedHere = CtTimelineStorage::open(_file_path);
         pTimelineStorage = pOpenedHere.get();
-        if (not pTimelineStorage) return;
+        if (not pTimelineStorage) return false;
     }
-    std::vector<CtTimelineEntry> entries = pTimelineStorage->readEntries();
-    if (areas.hide_timeline_content(entries, area_by_node)) pTimelineStorage->writeEntries(entries);
+    bool is_read{false};
+    std::vector<CtTimelineEntry> entries = pTimelineStorage->readEntries(&is_read);
+    if (not is_read) return false;
+    return not areas.hide_timeline_content(entries, area_by_node) or pTimelineStorage->writeEntries(entries);
 }
 
 bool CtStorageControl::is_changed_outside() const
@@ -421,8 +446,26 @@ void CtStorageControl::write_ocr(const int64_t node_id, const std::string& conte
 void CtStorageControl::write_timeline()
 {
     if (not _timelineStorage or not _syncPending.timeline_to_write) return;
-    _timelineStorage->writeEntries(_pCtMainWin->get_timeline_panel()->get_all_entries());
-    _syncPending.timeline_to_write = false;
+    // The panel does not have the entries of a file that could not be read, and they would be lost
+    if (not _isTimelineRead and not _read_timeline()) return;
+    if (_timelineStorage->writeEntries(_pCtMainWin->get_timeline_panel()->get_all_entries())) _syncPending.timeline_to_write = false;
+}
+
+bool CtStorageControl::_read_timeline()
+{
+    auto pTimelineStorage = CtTimelineStorage::open(_file_path);
+    if (not pTimelineStorage) return false;
+    _timelineStorage = std::move(pTimelineStorage);
+    std::vector<CtTimelineEntry> entries = _timelineStorage->readEntries(&_isTimelineRead);
+    if (not _isTimelineRead) return false;
+    // Not in the panel either, when the file could not be changed
+    if (_pCtMainWin->get_protected_areas().hide_timeline_content(entries, _syncPending.timeline_nodes_to_hide)) pending_edit_db_timeline();
+    if (entries.empty()) return true;
+    CtTimelinePanel* const pPanel = _pCtMainWin->get_timeline_panel();
+    const std::vector<CtTimelineEntry> newer = pPanel->get_all_entries();
+    entries.insert(entries.begin(), newer.begin(), newer.end());
+    pPanel->load_entries(entries);
+    return true;
 }
 
 bool CtStorageControl::has_real_changes() const
@@ -436,6 +479,11 @@ bool CtStorageControl::has_real_changes() const
         if (not treeIter or not _storage->is_page_as_in_file(treeIter)) return true;
     }
     return false;
+}
+
+std::vector<CtString> CtStorageControl::get_protected_node_names(const fs::path& path) const
+{
+    return CtStorageSqlite{_pCtMainWin}.read_protected_node_names(path);
 }
 
 void CtStorageControl::add_nodes_from_storage(const fs::path& path, const CtTreeIter& parent_iter)

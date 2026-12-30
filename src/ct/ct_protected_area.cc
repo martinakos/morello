@@ -226,13 +226,6 @@ void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
     }
 }
 
-std::vector<int64_t> CtProtectedAreas::take_area_ids_to_remove()
-{
-    std::vector<int64_t> ids{_areaIdsToRemove.begin(), _areaIdsToRemove.end()};
-    _areaIdsToRemove.clear();
-    return ids;
-}
-
 void CtProtectedAreas::clear()
 {
     timer_stop();
@@ -242,6 +235,7 @@ void CtProtectedAreas::clear()
     _derivedKeys.clear();
     _records.clear();
     _areaIdsToWrite.clear();
+    _areaIdsToRemove.clear(); // another document may have an area with the same number
     _sealedNodes.clear();
 }
 
@@ -708,6 +702,7 @@ std::vector<const CtProtectedAreaRecord*> CtProtectedAreas::records_for_save(con
 
 void CtProtectedAreas::note_saved()
 {
+    _areaIdsToRemove.clear();
     for (auto it = _areaIdsToWrite.begin(); it != _areaIdsToWrite.end();) {
         // the deleted ones are not in the document
         if (_pCtMainWin->get_tree_store().get_node_from_node_id(*it)) it = _areaIdsToWrite.erase(it);

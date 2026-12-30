@@ -3144,5 +3144,8 @@ msgstr "ファイルを読み込み直す"
 msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
 msgstr "「すべての語」は行全体を見つけるため、置換できません。「いずれかの語」または「完全一致」を選んでください。"
 
+msgid "The content of these password protected areas will be left out of the import:"
+msgstr "パスワードで保護された次の領域の内容はインポートされません:"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "ツールバーを分割"

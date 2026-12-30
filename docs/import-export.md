@@ -15,6 +15,8 @@ nav_order: 13
 
 You can undo an import like any other change.
 
+The import leaves out the content of the [password-protected areas](password-protection.md) of the other document. You are warned first and can cancel.
+
 To put the data of a CSV file in a table, press **From CSV File** in the [Insert Table](tables.md#insert-a-table) window.
 
 ## Export to PDF and HTML

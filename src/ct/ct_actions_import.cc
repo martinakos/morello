@@ -66,15 +66,32 @@ void CtActions::import_nodes_from_ct_file()
     const std::string filepath = CtDialogs::file_select_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
     _pCtConfig->pickDirImport = fs::path{filepath}.parent_path().string();
-    const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin);
-    if (not parentIter) return;
+    import_nodes_from_ct_file(fs::path{filepath});
+}
+
+void CtActions::import_nodes_from_ct_file(const fs::path& filepath)
+{
     try {
+        if (not _protected_areas_warn_before_import(filepath)) return;
+        const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin);
+        if (not parentIter) return;
         _pCtMainWin->get_ct_storage()->add_nodes_from_storage(filepath, *parentIter);
     }
     catch (const std::exception& e) {
         ctlog::error("{}: {}", __FUNCTION__, e.what());
-        CtDialogs::error_dialog(CtString{str::format(_("The file '%s' could not be imported."), filepath)} + "\n\n" + CtString{e.what()}, *_pCtMainWin);
+        CtDialogs::error_dialog(CtString{str::format(_("The file '%s' could not be imported."), filepath.string())} + "\n\n" + CtString{e.what()}, *_pCtMainWin);
     }
+}
+
+bool CtActions::_protected_areas_warn_before_import(const fs::path& filepath)
+{
+    if (not CtStorageControl::why_not_supported(filepath).empty()) return true; // the import says it
+    QStringList names;
+    for (const CtString& name : _pCtMainWin->get_ct_storage()->get_protected_node_names(filepath)) names << QString{"\t• "} + QString{name};
+    if (names.isEmpty()) return true;
+    const QString message = QStringList{_("The content of these password protected areas will be left out of the import:"),
+                                        names.join('\n'), _("Continue anyway?")}.join("\n\n");
+    return CtDialogs::question_dialog(message, *_pCtMainWin);
 }
 
 void CtActions::import_node_from_html_file()

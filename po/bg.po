@@ -3149,5 +3149,8 @@ msgstr "Зареждане на файла отново"
 msgid "All Words finds whole lines, and they cannot be replaced. Choose Any Word or Exact Phrase."
 msgstr "„Всички думи“ намира цели редове и те не могат да се заменят. Изберете „Която и да е дума“ или „Точна фраза“."
 
+msgid "The content of these password protected areas will be left out of the import:"
+msgstr "Съдържанието на тези области, защитени с парола, няма да бъде внесено:"
+
 #~ msgid "Split Toolbar"
 #~ msgstr "Панел с инструменти"
