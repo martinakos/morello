@@ -24,6 +24,7 @@
 #include "ct_logging.h"
 #include "ct_const.h"
 #include "ct_base.h"
+#include <algorithm>
 
 // TextEditCommand implementation
 
@@ -39,6 +40,7 @@ TextEditCommand::TextEditCommand(
     , _nodeId(nodeId)
     , _oldContent(std::move(oldContent))
     , _newContent(std::move(newContent))
+    , _change(CtDeltaEngine::changedRange(_oldContent, _newContent))
     , _oldCursorPos(oldCursorPos)
     , _newCursorPos(newCursorPos)
     , _description(description)
@@ -533,20 +535,24 @@ std::string RemoveFormatCommand::getDescription() const
     return "[" + std::to_string(_nodeId) + "] Remove format " + _attribute;
 }
 
+CtCommand::FileRegion TextEditCommand::getFileRegion() const
+{
+    if (_change.start < 0) return {};
+    const CtFileOffset start = _newContent.toFileOffset(_change.start);
+    return {start, _newContent.toFileOffset(_change.endAfter).value - start.value};
+}
+
 // --- appendShifts() implementations ---
 
 void TextEditCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
 {
-    const int oldLen = _oldContent.toFileOffset(static_cast<int>(_oldContent.length())).value;
-    const int newLen = _newContent.toFileOffset(static_cast<int>(_newContent.length())).value;
-    int delta = newLen - oldLen;
-    if (delta == 0) return;
-    const int pos = _newContent.toFileOffset(_newCursorPos >= 0 ? _newCursorPos : 0).value;
-    if (isUndo) {
-        log.push_back({pos, -delta});
-    } else {
-        log.push_back({pos, delta});
-    }
+    if (_change.start < 0) return;
+    // What is after the changed text moves. An offset inside it stays inside
+    const int endBefore = _oldContent.toFileOffset(_change.endBefore).value;
+    const int endAfter = _newContent.toFileOffset(_change.endAfter).value;
+    if (endBefore == endAfter) return;
+    const int delta = endAfter - endBefore;
+    log.push_back({std::min(endBefore, endAfter), isUndo ? -delta : delta});
 }
 
 void InsertTextCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const

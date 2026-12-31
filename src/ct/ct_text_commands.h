@@ -42,6 +42,7 @@
 #pragma once
 
 #include "ct_command.h"
+#include "ct_delta_engine.h"
 #include "ct_document_model.h"
 #include "ct_string.h"
 #include <memory>
@@ -73,7 +74,8 @@ public:
     int getOldCursorPos() const override { return _oldCursorPos; }
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "TED"; }
-    int getRegionOffset() const override { return _newCursorPos >= 0 ? _newCursorPos : 0; }
+    int getRegionOffset() const override { return _change.start; }
+    FileRegion getFileRegion() const override;
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
 
@@ -82,6 +84,7 @@ private:
     int64_t _nodeId;
     CtNodeContent _oldContent;
     CtNodeContent _newContent;
+    CtContentChange _change; // what is different in the two contents
     int _oldCursorPos;
     int _newCursorPos;
     std::string _description;
@@ -112,7 +115,7 @@ public:
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "INS"; }
     int getRegionOffset() const override { return _offset; }
-    int getRegionLength() const override { return static_cast<int>(_text.length()); }
+    FileRegion getFileRegion() const override { return {_recorded.fileOffset(), CtOffset::num_chars(_text)}; }
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
     int getOffset() const { return _offset; }
@@ -159,6 +162,7 @@ public:
     int getLength() const { return _length; }
     std::string getActionType() const override { return "DEL"; }
     int getRegionOffset() const override { return _start; }
+    FileRegion getFileRegion() const override { return {_recorded.fileOffset(), 0}; }
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
 
@@ -200,7 +204,7 @@ public:
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "FMT"; }
     int getRegionOffset() const override { return _start; }
-    int getRegionLength() const override { return _length; }
+    FileRegion getFileRegion() const override { return {_recorded.start(), _recorded.length()}; }
     std::string serializeDelta() const override;
 
     // Populate _formatChange from current model state without modifying the model.
@@ -243,7 +247,7 @@ public:
     int getNewCursorPos() const override { return _newCursorPos; }
     std::string getActionType() const override { return "RFM"; }
     int getRegionOffset() const override { return _start; }
-    int getRegionLength() const override { return _length; }
+    FileRegion getFileRegion() const override { return {_recorded.start(), _recorded.length()}; }
     std::string serializeDelta() const override;
 
     void captureOldValues();

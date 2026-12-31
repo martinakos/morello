@@ -76,8 +76,11 @@ public:
     virtual void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const { collectNodeIds(rNodeIds); }
     // Timeline position accessors
     virtual std::string getActionType() const { return ""; }
+    // A position in the text, as in memory
     virtual int getRegionOffset() const { return -1; }
-    virtual int getRegionLength() const { return 0; }
+    // The same place and its length in characters, as the timeline keeps them
+    struct FileRegion { CtFileOffset offset{-1}; int length{0}; };
+    virtual FileRegion getFileRegion() const { return {}; }
     virtual int getCanvasIndex() const { return -1; }
 
     // Serialize delta data for timeline replay
@@ -101,6 +104,7 @@ public:
     void capture(const CtNodeContent& content, int position) { _fileOffset = content.toFileOffset(position); }
     std::string str() const { return std::to_string(_fileOffset.value); }
     int value() const { return _fileOffset.value; }
+    CtFileOffset fileOffset() const { return _fileOffset; }
 
 private:
     CtFileOffset _fileOffset{0};
@@ -111,6 +115,8 @@ class CtRecordedFormat {
 public:
     void capture(const CtNodeContent& content, int start, int length, const CtFormatChange& change);
     std::string range() const { return std::to_string(_start) + "|" + std::to_string(_length); }
+    CtFileOffset start() const { return CtFileOffset{_start}; }
+    int length() const { return _length; }
     const std::string& oldValues() const { return _oldValues; }
 
 private:
@@ -155,7 +161,7 @@ public:
 
     std::string getActionType() const override;
     int getRegionOffset() const override;
-    int getRegionLength() const override;
+    FileRegion getFileRegion() const override;
     int getCanvasIndex() const override;
     std::string serializeDelta() const override;
     void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;

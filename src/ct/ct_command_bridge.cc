@@ -1589,8 +1589,9 @@ void CtCommandBridge::createTimelineEntry(CtCommand* cmd, int64_t nodeId, Timeli
     entry.useDay = _pMainWin->get_ct_config()->timelineUseDay;
     entry.actionDescription = desc;
     entry.actionType = cmd->getActionType();
-    entry.regionOffset = CtFileOffset{cmd->getRegionOffset()};
-    entry.regionLength = cmd->getRegionLength();
+    const CtCommand::FileRegion region = cmd->getFileRegion();
+    entry.regionOffset = region.offset;
+    entry.regionLength = region.length;
     entry.canvasIdx = cmd->getCanvasIndex();
 
     // The node's name and path, so that the entry still names the node once it is deleted

@@ -65,8 +65,9 @@ public:
     void setNewScrollPos(double pos) { _newScrollPos = pos; }
     std::string getActionType() const override { return "WIns"; }
     int getRegionOffset() const override { return _charOffset; }
-    int getRegionLength() const override { return 1; }
+    FileRegion getFileRegion() const override { return {_recorded.fileOffset(), 1}; }
     std::string serializeDelta() const override;
+    void appendShifts(std::vector<OffsetShift>& log, bool isUndo) const override;
 
 private:
     std::shared_ptr<CtDocumentModel> _docModel;
@@ -111,7 +112,7 @@ public:
     void setNewScrollPos(double pos) { _newScrollPos = pos; }
     std::string getActionType() const override { return "WMod"; }
     int getRegionOffset() const override { return _charOffset; }
-    int getRegionLength() const override { return 1; }
+    FileRegion getFileRegion() const override { return {_recorded.fileOffset(), 1}; }
     std::string serializeDelta() const override;
 
 private:
@@ -162,7 +163,7 @@ public:
     std::string getActionType() const override { return "RCel"; }
     int getRegionOffset() const override { return _widgetCharOffset; }
     std::pair<int, int> getTableCell() const override { return {static_cast<int>(_row), static_cast<int>(_col)}; }
-    int getRegionLength() const override { return 1; }
+    FileRegion getFileRegion() const override { return {_recorded.fileOffset(), 1}; }
     std::string serializeDelta() const override;
 
 private:

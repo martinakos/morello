@@ -508,3 +508,83 @@ TEST_F(LockedTimelineTest, HistoryIsKeptWhenItCannotBeRead)
         }
     }
 }
+
+// ---- A change of only the format. The buffer does not mark it as a change: each command has to
+
+class SavedFormatTest : public SavingTest
+{
+protected:
+    void SetUp() override {
+        SavingTest::SetUp();
+        _pWin->show();
+        _pWin->get_tree_view().set_cursor_safe(node("b"));
+        _pWin->curr_buffer()->set_text("hello world");
+        QApplication::processEvents();
+    }
+    void select(const int start, const int end) {
+        const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+        pBuffer->select_range(pBuffer->get_iter_at_offset(start), pBuffer->get_iter_at_offset(end));
+    }
+    // Between two saves, and then read from the file
+    void expect_saved(const char* name, const std::function<void()>& f_change) {
+        (void)_pWin->file_save(false/*need_vacuum*/); // false when there is nothing to save
+        ASSERT_FALSE(_pWin->get_file_save_needed()) << name;
+        const CtNodeContent before = buildContentFromBuffer(_pWin->curr_buffer());
+        f_change();
+        QApplication::processEvents();
+        const CtNodeContent after = buildContentFromBuffer(_pWin->curr_buffer());
+        EXPECT_NE(before.toXml(), after.toXml()) << name;
+        EXPECT_TRUE(_pWin->get_file_save_needed()) << name;
+        EXPECT_TRUE(_pWin->file_save(false/*need_vacuum*/)) << name;
+        CtMainWin* const pOther = open_document(_path);
+        const CtTreeIter saved = pOther->get_tree_store().get_node_from_node_name("b");
+        EXPECT_EQ(after.toXml(), buildContentFromBuffer(saved.get_node_text_buffer()).toXml()) << name;
+        close_window(pOther);
+    }
+};
+
+TEST_F(SavedFormatTest, InThePage)
+{
+    CtActions* const pActions = _pWin->get_ct_actions();
+    expect_saved("bold", [&]() { select(0, 5); pActions->apply_tag_bold(); });
+    expect_saved("latest", [&]() { select(6, 11); pActions->apply_tags_latest(); });
+    expect_saved("remove", [&]() { select(0, 5); pActions->remove_text_formatting(); });
+    expect_saved("heading", [&]() { pActions->apply_tag_h1(); });
+    expect_saved("centre", [&]() { pActions->apply_tag_justify_center(); });
+    expect_saved("indent", [&]() { pActions->apply_tag_indent(); });
+    expect_saved("unindent", [&]() { pActions->reduce_tag_indent(); });
+    expect_saved("code", [&]() { select(0, 11); pActions->highlight_selection_as_code("Python"); });
+    expect_saved("undo", [&]() { pActions->requested_step_back(); });
+    expect_saved("redo", [&]() { pActions->requested_step_ahead(); });
+}
+
+TEST_F(SavedFormatTest, LinkMadeWhileTyping)
+{
+    CtTextView& view = _pWin->get_text_view();
+    view.get_buffer()->place_cursor(view.get_buffer()->end());
+    GuiEventSimulator::simulate_text_typed(&view, " https://example.org");
+    expect_saved("link", [&]() { GuiEventSimulator::simulate_char_typed(&view, ' '); });
+    EXPECT_NE(std::string::npos, buildContentFromBuffer(view.get_buffer()).toXml().raw().find("link=\"webs https://example.org\""));
+}
+
+TEST_F(SavedFormatTest, InACell)
+{
+    CtCellContent cell;
+    cell.textSpans.emplace_back("cell");
+    CtWidgetDesc desc = CtTableOps::make_table({{cell, cell}, {cell, cell}}, 60);
+    desc.setProperty("ts_creation", "1"); // the file always has it
+    (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->begin(), desc);
+    QApplication::processEvents();
+    auto* const pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->begin()));
+    ASSERT_TRUE(pTable);
+    _pWin->activateWindow();
+    (void)QTest::qWaitForWindowActive(_pWin);
+    CtTextView* const pCell = pTable->get_cell_view(0, 0);
+    pCell->setFocus();
+    QApplication::processEvents();
+    ASSERT_EQ(pCell, &_pWin->active_text_view());
+    expect_saved("bold", [&]() {
+        pCell->get_buffer()->select_range(pCell->get_buffer()->begin(), pCell->get_buffer()->end());
+        _pWin->get_ct_actions()->apply_tag_bold();
+    });
+}

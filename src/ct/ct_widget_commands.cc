@@ -232,6 +232,11 @@ std::string InsertWidgetDeltaCommand::serializeDelta() const
     return "WIns|" + _recorded.str() + "|" + CtBase64::encode(widgetXml);
 }
 
+void InsertWidgetDeltaCommand::appendShifts(std::vector<OffsetShift>& log, bool isUndo) const
+{
+    log.push_back({_recorded.value(), isUndo ? -1 : 1}); // an object is one character
+}
+
 std::string ModifyWidgetDeltaCommand::serializeDelta() const
 {
     // without the picture, or the cells, when they are the same

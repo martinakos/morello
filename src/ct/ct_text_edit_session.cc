@@ -146,6 +146,10 @@ std::unique_ptr<CtCommand> CtTextEditSession::end(const CtTextBufferPtr& /*buffe
 
 void CtTextEditSession::cancel()
 {
+    // tags are also captured without an active session
+    stopTagCapture();
+    _pendingTagChanges.clear();
+
     if (!_active) {
         return;
     }

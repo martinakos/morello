@@ -147,10 +147,10 @@ int CompoundCommand::getRegionOffset() const
     return _commands.back()->getRegionOffset();
 }
 
-int CompoundCommand::getRegionLength() const
+CtCommand::FileRegion CompoundCommand::getFileRegion() const
 {
-    if (_commands.empty()) return 0;
-    return _commands.back()->getRegionLength();
+    if (_commands.empty()) return {};
+    return _commands.back()->getFileRegion();
 }
 
 int CompoundCommand::getCanvasIndex() const

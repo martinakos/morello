@@ -2250,3 +2250,121 @@ TEST_F(TimelineReplayTest, TurnsOfAPicture)
     treeIter.set_node_read_only(false);
     close(pWin);
 }
+
+// The places of the older entries follow the text, also after emoji
+class TimelinePlacesTest : public TimelineReplayTest
+{
+protected:
+    void SetUp() override
+    {
+        _pWin = open_window();
+        select(_pWin, 2);
+        _pWin->curr_buffer()->set_text(EMOJI + EMOJI + " hello world and more");
+        _pWin->get_command_bridge()->onCursorMoved();
+        _pWin->get_timeline_panel()->clear();
+        const int start = world();
+        make_bold(_pWin, start, start + 5);
+        expect_on_world("bold");
+    }
+    void TearDown() override { close(_pWin); }
+    int world() const
+    {
+        const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+        CtTextIter iter = pBuffer->begin();
+        while ('w' != iter.get_char() and iter.forward_char()) {}
+        return iter.get_offset();
+    }
+    CtTimelineEntry entry(const char* type) const
+    {
+        const auto entries = _pWin->get_timeline_panel()->get_all_entries();
+        const auto it = std::find_if(entries.begin(), entries.end(), [type](const CtTimelineEntry& e) { return type == e.actionType; });
+        EXPECT_NE(it, entries.end()) << type;
+        return it != entries.end() ? *it : CtTimelineEntry{};
+    }
+    void expect_on_world(const char* when) const
+    {
+        const CtTimelineEntry format = entry("FMT");
+        EXPECT_EQ(_pWin->curr_buffer()->to_file_offset(world()).value, format.regionOffset.value) << when;
+        EXPECT_EQ(5, format.regionLength) << when;
+    }
+    void expect_on_world_after_undo_and_redo() const
+    {
+        expect_on_world("change");
+        _pWin->get_ct_actions()->requested_step_back();
+        drainEvents();
+        expect_on_world("undo");
+        _pWin->get_ct_actions()->requested_step_ahead();
+        drainEvents();
+        expect_on_world("redo");
+    }
+    void paste(const int start, const int end, const CtString& text) const
+    {
+        const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+        _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Paste, "Paste clipboard", [&]() {
+            (void)pBuffer->erase(pBuffer->get_iter_at_offset(start), pBuffer->get_iter_at_offset(end));
+            pBuffer->place_cursor(pBuffer->insert(pBuffer->get_iter_at_offset(start), text));
+        });
+        drainEvents();
+    }
+    const CtString EMOJI{"\xF0\x9F\x98\x80"};
+    CtMainWin* _pWin{nullptr};
+};
+
+TEST_F(TimelinePlacesTest, Paste)
+{
+    paste(5, 5, "0123" + EMOJI + "56789");
+    const CtTimelineEntry pasted = entry("TED");
+    EXPECT_EQ(3, pasted.regionOffset.value);
+    EXPECT_EQ(10, pasted.regionLength);
+    expect_on_world_after_undo_and_redo();
+}
+
+TEST_F(TimelinePlacesTest, PasteOverASelection)
+{
+    paste(5, 9, "0123" + EMOJI + "56789");
+    expect_on_world_after_undo_and_redo();
+}
+
+TEST_F(TimelinePlacesTest, InsertedObject)
+{
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+    _pWin->get_ct_actions()->horiz_line_insert();
+    drainEvents();
+    EXPECT_EQ(0, entry("WIns").regionOffset.value);
+    expect_on_world_after_undo_and_redo();
+}
+
+TEST_F(TimelinePlacesTest, TypedAndDeleted)
+{
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    pBuffer->insert(pBuffer->get_iter_at_offset(5), EMOJI + "ab");
+    _pWin->get_command_bridge()->onCursorMoved();
+    EXPECT_EQ(3, entry("INS").regionOffset.value);
+    EXPECT_EQ(3, entry("INS").regionLength);
+    expect_on_world_after_undo_and_redo();
+    pBuffer->erase(pBuffer->get_iter_at_offset(5), pBuffer->get_iter_at_offset(7));
+    _pWin->get_command_bridge()->onCursorMoved();
+    EXPECT_EQ(3, entry("DEL").regionOffset.value);
+    expect_on_world_after_undo_and_redo();
+}
+
+// An entry without the data to replay it only has its place
+TEST_F(TimelinePlacesTest, HighlightWithoutAReplay)
+{
+    paste(5, 5, "0123" + EMOJI + "56789");
+    CtTimelineEntry format = entry("FMT");
+    format.deltaData.clear();
+    CtTimelinePanel* const panel = _pWin->get_timeline_panel();
+    panel->clear();
+    panel->load_entries({format});
+    drainEvents();
+    panel->activate_row(timeline_action_index(panel, 0));
+    drainEvents();
+    const int start = world();
+    // the highlight has a margin
+    EXPECT_FALSE(highlight_covers(_pWin, start - 4));
+    EXPECT_TRUE(highlight_covers(_pWin, start));
+    EXPECT_TRUE(highlight_covers(_pWin, start + 4));
+    EXPECT_FALSE(highlight_covers(_pWin, start + 8));
+    panel->stop_replay();
+}

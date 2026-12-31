@@ -21,6 +21,8 @@
 
 #include "ct_buffer_converter.h"
 #include "ct_delta_engine.h"
+#include "ct_document_model.h"
+#include "ct_text_edit_session.h"
 #include "ct_text_iter_util.h"
 #include "reference/text_engine_scenario.h"
 #include "tests_common.h"
@@ -322,4 +324,31 @@ TEST(TextBufferTest, UpdateOnlyWhatIsDifferent)
     changed.deleteRange(0, 4);
     updateBufferFromContent(buildContentFromBuffer(pBuffer), changed, pBuffer);
     EXPECT_EQ(before, pBuffer->get_child_anchors());
+}
+
+// A session that was cancelled or destroyed does not listen to the buffer any more
+TEST(TextEditSession, CancelStopsTheCaptureOfTags)
+{
+    const CtTextBufferPtr pBuffer = CtTextBuffer::create();
+    pBuffer->set_text("some text");
+    const std::string tag = pBuffer->get_tag_table()->name_exist_or_create("weight", "heavy");
+    const auto f_apply = [&]() { pBuffer->apply_tag_by_name(tag, pBuffer->begin(), pBuffer->end()); };
+    auto pSession = std::make_unique<CtTextEditSession>(std::make_shared<CtDocumentModel>());
+
+    pSession->startTagCapture(pBuffer);
+    f_apply();
+    EXPECT_EQ(1u, pSession->drainAndCoalesceTagChanges().size());
+
+    for (const bool isActive : {true, false}) {
+        if (isActive) pSession->begin(1, pBuffer);
+        pSession->startTagCapture(pBuffer);
+        f_apply();
+        pSession->cancel();
+        f_apply();
+        EXPECT_TRUE(pSession->drainAndCoalesceTagChanges().empty()) << isActive;
+    }
+
+    pSession->startTagCapture(pBuffer);
+    pSession.reset();
+    f_apply(); // must not reach the session
 }

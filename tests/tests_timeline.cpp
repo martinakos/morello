@@ -168,6 +168,9 @@ protected:
 
     void SetUp() override {
         docModel = std::make_shared<CtDocumentModel>();
+        const auto pNode = docModel->createNode(1);
+        pNode->getContent().insertText(0, std::string(40, 'x'), {});
+        docModel->addNode(pNode, 0, -1);
     }
 };
 
@@ -267,7 +270,7 @@ TEST_F(ShiftExtractTest, InsertTextAccessors)
     InsertTextCommand cmd(docModel, 1, 10, "hello", {});
     EXPECT_EQ(cmd.getActionType(), "INS");
     EXPECT_EQ(cmd.getRegionOffset(), 10);
-    EXPECT_EQ(cmd.getRegionLength(), 5);
+    EXPECT_EQ(cmd.getFileRegion().length, 5);
     EXPECT_EQ(cmd.getCanvasIndex(), -1);
 }
 
@@ -276,24 +279,26 @@ TEST_F(ShiftExtractTest, DeleteRangeAccessors)
     DeleteRangeCommand cmd(docModel, 1, 5, 3);
     EXPECT_EQ(cmd.getActionType(), "DEL");
     EXPECT_EQ(cmd.getRegionOffset(), 5);
-    EXPECT_EQ(cmd.getRegionLength(), 0);
+    EXPECT_EQ(cmd.getFileRegion().length, 0);
     EXPECT_EQ(cmd.getCanvasIndex(), -1);
 }
 
 TEST_F(ShiftExtractTest, FormatAccessors)
 {
     ApplyFormatCommand cmd(docModel, 1, 10, 5, "weight", "bold");
+    cmd.captureOldValues();
     EXPECT_EQ(cmd.getActionType(), "FMT");
     EXPECT_EQ(cmd.getRegionOffset(), 10);
-    EXPECT_EQ(cmd.getRegionLength(), 5);
+    EXPECT_EQ(cmd.getFileRegion().length, 5);
 }
 
 TEST_F(ShiftExtractTest, RemoveFormatAccessors)
 {
     RemoveFormatCommand cmd(docModel, 1, 10, 5, "weight");
+    cmd.captureOldValues();
     EXPECT_EQ(cmd.getActionType(), "RFM");
     EXPECT_EQ(cmd.getRegionOffset(), 10);
-    EXPECT_EQ(cmd.getRegionLength(), 5);
+    EXPECT_EQ(cmd.getFileRegion().length, 5);
 }
 
 // ─── CompoundCommand Accessor Delegation Tests ────────────────────────────────
@@ -306,7 +311,7 @@ TEST_F(ShiftExtractTest, CompoundAccessors_DelegatesToLastChild)
 
     EXPECT_EQ(compound->getActionType(), "DEL");
     EXPECT_EQ(compound->getRegionOffset(), 10);
-    EXPECT_EQ(compound->getRegionLength(), 0);
+    EXPECT_EQ(compound->getFileRegion().length, 0);
     EXPECT_EQ(compound->getCanvasIndex(), -1);
 }
 
@@ -317,17 +322,19 @@ TEST_F(ShiftExtractTest, CompoundAccessors_SingleInsertChild)
 
     EXPECT_EQ(compound->getActionType(), "INS");
     EXPECT_EQ(compound->getRegionOffset(), 5);
-    EXPECT_EQ(compound->getRegionLength(), 5);
+    EXPECT_EQ(compound->getFileRegion().length, 5);
 }
 
 TEST_F(ShiftExtractTest, CompoundAccessors_FormatChild)
 {
     auto compound = std::make_unique<CompoundCommand>("format");
-    compound->addCommand(std::make_unique<ApplyFormatCommand>(docModel, 1, 10, 5, "weight", "bold"));
+    auto pFormat = std::make_unique<ApplyFormatCommand>(docModel, 1, 10, 5, "weight", "bold");
+    pFormat->captureOldValues();
+    compound->addCommand(std::move(pFormat));
 
     EXPECT_EQ(compound->getActionType(), "FMT");
     EXPECT_EQ(compound->getRegionOffset(), 10);
-    EXPECT_EQ(compound->getRegionLength(), 5);
+    EXPECT_EQ(compound->getFileRegion().length, 5);
 }
 
 TEST_F(ShiftExtractTest, CompoundAccessors_Empty)
@@ -336,7 +343,7 @@ TEST_F(ShiftExtractTest, CompoundAccessors_Empty)
 
     EXPECT_EQ(compound->getActionType(), "");
     EXPECT_EQ(compound->getRegionOffset(), -1);
-    EXPECT_EQ(compound->getRegionLength(), 0);
+    EXPECT_EQ(compound->getFileRegion().length, 0);
     EXPECT_EQ(compound->getCanvasIndex(), -1);
 }
 

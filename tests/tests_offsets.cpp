@@ -215,6 +215,62 @@ TEST_F(OffsetsCommandTest, Group)
     EXPECT_EQ(-1, shifts[2].delta);
 }
 
+// The place in the timeline is in characters, and the one in memory stays a position
+TEST_F(OffsetsCommandTest, PlaceInTheTimeline)
+{
+    auto check_place = [](CtCommand& cmd, const int position, const int start, const int length) {
+        cmd.execute();
+        const std::string type = cmd.getActionType();
+        EXPECT_EQ(position, cmd.getRegionOffset()) << type;
+        EXPECT_EQ(start, cmd.getFileRegion().offset.value) << type;
+        EXPECT_EQ(length, cmd.getFileRegion().length) << type;
+        cmd.undo();
+        EXPECT_EQ(start, cmd.getFileRegion().offset.value) << type;
+    };
+    InsertTextCommand insert{model, 1, 9, "x" + EMOJI, {}};
+    check_place(insert, 9, 6, 2);
+    DeleteRangeCommand erase{model, 1, 9, 3};
+    check_place(erase, 9, 6, 0);
+    ApplyFormatCommand format{model, 1, 9, 3, "style", "italic"};
+    check_place(format, 9, 6, 2);
+    RemoveFormatCommand unformat{model, 1, 3, 5, "weight"};
+    check_place(unformat, 3, 2, 3);
+    InsertWidgetDeltaCommand insertObject{model, 1, 14, all_objects()[3], "file"};
+    check_place(insertObject, 14, 10, 1);
+    ModifyWidgetDeltaCommand modifyObject{model, 1, 12, content().getWidgetDescAt(12), all_objects()[2], "change"};
+    check_place(modifyObject, 12, 8, 1);
+    CtNodeContent pasted = content();
+    pasted.insertText(9, "y" + EMOJI + "z", {});
+    TextEditCommand paste{model, 1, content(), pasted, 9, 13};
+    check_place(paste, 9, 6, 3);
+}
+
+// What a change of the whole content does to the older places, and its undo
+TEST(OffsetsTest, ShiftsOfAChangedContent)
+{
+    auto make = [](const CtString& text) { CtNodeContent content; content.insertText(0, text, {}); return content; };
+    struct Case { CtString before, after; std::vector<std::pair<int, int>> places; };
+    const std::vector<Case> cases{
+        {EMOJI + "abcd", EMOJI + "a" + EMOJI + "XYbcd", {{0, 0}, {1, 1}, {2, 5}, {4, 7}}},  // added
+        {EMOJI + "aXYZbcd", EMOJI + "abcd", {{1, 1}, {5, 2}, {7, 4}}},                      // deleted
+        {EMOJI + "a123bcd", EMOJI + "aXYZTUbcd", {{1, 1}, {2, 2}, {5, 7}, {7, 9}}},         // pasted over a selection
+        {EMOJI + "a123bcd", EMOJI + "aXbcd", {{1, 1}, {2, 2}, {5, 3}, {7, 5}}},             // the same, with a shorter text
+        {EMOJI + "a123bcd", EMOJI + "aXYZbcd", {{2, 2}, {5, 5}}},                           // the same length
+    };
+    for (const Case& test : cases) {
+        for (const int cursor : {-1, 0, 7}) { // it does not count
+            const TextEditCommand cmd{nullptr, 1, make(test.before), make(test.after), cursor, cursor};
+            std::vector<CtCommand::OffsetShift> shifts, undoShifts;
+            cmd.appendShifts(shifts, false/*isUndo*/);
+            cmd.appendShifts(undoShifts, true/*isUndo*/);
+            for (const auto& [before, after] : test.places) {
+                EXPECT_EQ(after, CtCommand::applyOffsetShifts(before, shifts)) << test.before << " -> " << test.after << " " << before;
+                EXPECT_EQ(before, CtCommand::applyOffsetShifts(after, undoShifts)) << test.after << " -> " << test.before << " " << after;
+            }
+        }
+    }
+}
+
 TEST(OffsetsTest, ChangedRangeNeverSplitsAnEmoji)
 {
     CtNodeContent before, after;
