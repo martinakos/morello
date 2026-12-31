@@ -56,6 +56,7 @@ morello_tests(run_tests_shared
   tests_image.cpp
   tests_drawing_overlay.cpp
   tests_widget_timestamps.cpp
+  tests_single_instance.cpp
 )
 target_link_libraries(run_tests_shared PRIVATE morello_shared Qt6::Test)
 

@@ -42,6 +42,7 @@
 namespace {
 
 const int CONNECT_TIMEOUT_MS{10000};
+const qint64 MAX_REQUEST_SIZE{16 * 1024 * 1024}; // no command line is that long
 
 QByteArray to_line(const QJsonObject& object)
 {
@@ -129,7 +130,10 @@ void CtSingleInstance::listen(std::function<CtCliReply(const CtCliRequest&)> f_r
 
 void CtSingleInstance::_read_client(QLocalSocket* pSocket)
 {
-    if (not pSocket->canReadLine()) return;
+    if (not pSocket->canReadLine()) {
+        if (pSocket->bytesAvailable() > MAX_REQUEST_SIZE) pSocket->abort();
+        return;
+    }
     const QPointer<QLocalSocket> client{pSocket};
     const QJsonObject json = QJsonDocument::fromJson(pSocket->readLine()).object();
     CtCliRequest request;

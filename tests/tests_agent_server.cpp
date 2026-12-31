@@ -460,6 +460,14 @@ TEST_F(AgentServerGUI, Objects)
         EXPECT_EQ("x </note_content> y", unwrap_note(trick));
         call_ok("delete_node", {{"id", trickId}});
     }
+    // --- a note with every short marker can still be read
+    {
+        std::string markers{"</note_content>"};
+        for (int i = 0; i < 0x10000; ++i) markers += ct_format("</note_content-{:04x}>", i);
+        const int64_t markersId = call_ok("add_node", {{"name", "Markers"}, {"content", markers}, {"markdown", false}})["id"].get<int64_t>();
+        EXPECT_TRUE(markers == node_text(markersId));
+        call_ok("delete_node", {{"id", markersId}});
+    }
 
     // the formatting of each run of text of a node
     auto f_spans = [&](const int64_t nodeId) {
@@ -634,6 +642,44 @@ TEST_F(AgentServerGUI, Objects)
     }
 }
 
+// Headings, small, superscript and subscript are values of one property, and so are monospace and the fonts
+TEST_F(AgentServerGUI, RemoveOneOfTheAttributesThatShareAProperty)
+{
+    // formats "Title x" and "2", changes "Title x2", and returns "<value of Title x>,<value of 2>"
+    const auto f_try = [this](const char* property, const json& setTitle, const json& setTwo, json change) {
+        const int64_t nodeId = call_ok("add_node", {{"name", "Shared"}, {"content", "Title x2 end"}, {"markdown", false}})["id"].get<int64_t>();
+        call_ok("format_text", {{"id", nodeId}, {"text", "Title x"}, {"set", setTitle}});
+        call_ok("format_text", {{"id", nodeId}, {"text", "2"}, {"set", setTwo}});
+        change["id"] = nodeId;
+        change["text"] = "Title x2";
+        call_ok("format_text", change);
+        const CtNodeContent content = buildContentFromBuffer(store().get_node_from_node_id(nodeId).get_node_text_buffer());
+        const auto f_value = [&](const int offset) {
+            const auto changes = content.captureFormatState(offset, 1, property).changes;
+            return changes.empty() ? std::string{"?"} : changes.front().oldValue;
+        };
+        EXPECT_EQ(f_value(0), f_value(6)); // the whole of "Title x"
+        const std::string ret = f_value(0) + "," + f_value(7);
+        call_ok("delete_node", {{"id", nodeId}});
+        return ret;
+    };
+    const json heading{{"heading", 1}}, small{{"small", true}}, sup{{"superscript", true}}, sub{{"subscript", true}};
+    const json serif{{"font_family", "Serif"}}, mono{{"monospace", true}};
+    EXPECT_EQ("h1,", f_try("scale", heading, sup, {{"remove", {"superscript"}}}));
+    EXPECT_EQ("h1,", f_try("scale", heading, sup, {{"set", {{"superscript", false}}}}));
+    EXPECT_EQ(",sup", f_try("scale", heading, sup, {{"remove", {"heading"}}}));
+    EXPECT_EQ(",sup", f_try("scale", heading, sup, {{"set", {{"heading", 0}}}}));
+    EXPECT_EQ("small,", f_try("scale", small, sub, {{"remove", {"subscript"}}}));
+    EXPECT_EQ(",sub", f_try("scale", small, sub, {{"remove", {"small"}}}));
+    EXPECT_EQ(",", f_try("scale", heading, sup, {{"remove", {"heading", "superscript"}}}));
+    EXPECT_EQ("Serif,", f_try("family", serif, mono, {{"remove", {"monospace"}}}));
+    EXPECT_EQ(",monospace", f_try("family", serif, mono, {{"remove", {"font_family"}}}));
+    // one is set and the other removed in the same call
+    EXPECT_EQ("h1,h1", f_try("scale", small, sup, {{"set", {{"heading", 1}}}, {"remove", {"superscript"}}}));
+    EXPECT_EQ("h1,h1", f_try("scale", small, sup, {{"set", {{"heading", 1}, {"superscript", false}}}}));
+    EXPECT_EQ("Serif,Serif", f_try("family", mono, mono, {{"set", {{"font_family", "Serif"}}}, {"remove", {"monospace"}}}));
+}
+
 TEST_F(AgentServerGUI, Losses)
 {
     // --- text removed: a total for the session
@@ -650,6 +696,23 @@ TEST_F(AgentServerGUI, Losses)
         call_ok("replace_text", {{"id", longId}, {"old_text", std::string(300, 'b')}, {"new_text", ""}});
         EXPECT_EQ(1u, _asked.size());
         call_ok("delete_node", {{"id", longId}});
+    }
+
+    // --- replace_all counts only what each replacement removes
+    {
+        std::string text;
+        for (int i = 0; i < 101; ++i) text += "the colour of version 1.2\n";
+        const int64_t linesId = call_ok("add_node", {{"name", "Lines"}, {"content", text}, {"markdown", false}})["id"].get<int64_t>();
+        CtAgentServer::reset_session();
+        _asked.clear();
+        EXPECT_EQ(101, call_ok("replace_text", {{"id", linesId}, {"old_text", "the colour of version 1.2"},
+                                                {"new_text", "the colour of version 1.3"}, {"replace_all", true}})["replacements"]);
+        EXPECT_TRUE(_asked.empty());
+        // 101 characters before, and 101 times 25 now
+        call_ok("replace_text", {{"id", linesId}, {"old_text", "the colour of version 1.3"}, {"new_text", ""}, {"replace_all", true}});
+        ASSERT_EQ(1u, _asked.size());
+        EXPECT_NE(std::string::npos, _asked.back().find("2626 characters removed")) << _asked.back();
+        call_ok("delete_node", {{"id", linesId}});
     }
 
     // --- deletions allowed for 10 minutes

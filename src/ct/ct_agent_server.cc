@@ -376,7 +376,8 @@ std::string wrap_note_text(const int64_t nodeId, const std::string& text)
 {
     std::string tag{"note_content"};
     while (std::string::npos != text.find("</" + tag) or std::string::npos != text.find("<" + tag + " ")) {
-        tag = ct_format("note_content-{:04x}", QRandomGenerator::global()->bounded(0x10000));
+        // so many that a note cannot contain them all
+        tag = ct_format("note_content-{:016x}", QRandomGenerator::global()->generate64());
     }
     return ct_format("<{} node=\"{}\">{}</{}>", tag, nodeId, text, tag);
 }
@@ -1373,9 +1374,10 @@ json tool_replace_text(CtAgentCtx& ctx, const json& args)
         offsets.push_back(find_unique(text, oldText, "old_text"));
     }
 
+    const CtString removedOnce = removed_text(oldText, newText);
     CtString removed;
-    for (size_t i = 0; i < offsets.size(); ++i) removed += oldText;
-    count_removed_or_confirm(ctx, iter, removed_text(removed, replaceAll ? CtString{} : newText));
+    for (size_t i = 0; i < offsets.size(); ++i) removed += removedOnce;
+    count_removed_or_confirm(ctx, iter, removed);
 
     CtNodeContent newContent = oldContent;
     const int oldLength = static_cast<int>(oldText.size());
@@ -1582,6 +1584,18 @@ std::pair<std::string, std::string> format_attr(CtAgentCtx& ctx, const std::stri
     throw CtAgentError{ct_format("Unknown attribute '{}': see the format_text description", name)};
 }
 
+// Some friendly attributes share a tag property: true when this value of the property is the attribute's own
+bool is_value_of_attr(const std::string& name, const std::string& value)
+{
+    if ("small" == name) return CtConst::TAG_PROP_VAL_SMALL == value;
+    if ("superscript" == name) return CtConst::TAG_PROP_VAL_SUP == value;
+    if ("subscript" == name) return CtConst::TAG_PROP_VAL_SUB == value;
+    if ("heading" == name) return str::startswith(value, "h");
+    if ("monospace" == name) return CtConst::TAG_PROP_VAL_MONOSPACE == value;
+    if ("font_family" == name) return CtConst::TAG_PROP_VAL_MONOSPACE != value;
+    return true;
+}
+
 json tool_format_text(CtAgentCtx& ctx, const json& args)
 {
     CtTreeIter iter = node_iter(ctx, arg_req<int64_t>(args, "id"));
@@ -1610,8 +1624,12 @@ json tool_format_text(CtAgentCtx& ctx, const json& args)
         offsets.push_back(find_unique(fullText, text, "text"));
     }
 
-    std::vector<std::pair<std::string, std::string>> changes;
-    for (const auto& [name, value] : set.members()) changes.push_back(format_attr(ctx, name, value));
+    struct Change { std::string name, property, value; };
+    std::vector<Change> changes;
+    for (const auto& [name, value] : set.members()) {
+        const auto attr = format_attr(ctx, name, value);
+        changes.push_back({name, attr.first, attr.second});
+    }
     for (const json& name : remove) {
         const std::string attrName = name.get<std::string>();
         json clearValue = false;
@@ -1619,7 +1637,7 @@ json tool_format_text(CtAgentCtx& ctx, const json& args)
         else if ("foreground" == attrName or "background" == attrName or "font_family" == attrName or
                  "link" == attrName) clearValue = "";
         else if ("justification" == attrName) clearValue = "left";
-        changes.push_back({format_attr(ctx, attrName, clearValue).first, ""});
+        changes.push_back({attrName, format_attr(ctx, attrName, clearValue).first, ""});
     }
 
     CtNodeContent newContent = oldContent;
@@ -1628,15 +1646,22 @@ json tool_format_text(CtAgentCtx& ctx, const json& args)
         for (const auto& change : changes) {
             int start = offset;
             int len = length;
-            if (CtConst::TAG_JUSTIFICATION == change.first) {
+            if (CtConst::TAG_JUSTIFICATION == change.property) {
                 // justification belongs to whole lines
                 const size_t lineStart = 0 == offset ? CtString::npos : fullText.rfind('\n', offset - 1);
                 start = CtString::npos == lineStart ? 0 : static_cast<int>(lineStart) + 1;
                 const size_t lineEnd = fullText.find('\n', offset + length);
                 len = (CtString::npos == lineEnd ? static_cast<int>(fullText.size()) : static_cast<int>(lineEnd) + 1) - start;
             }
-            if (change.second.empty()) newContent.removeFormat(start, len, change.first);
-            else newContent.applyFormat(start, len, change.first, change.second);
+            if (not change.value.empty()) {
+                newContent.applyFormat(start, len, change.property, change.value);
+                continue;
+            }
+            for (const auto& span : newContent.captureFormatState(start, len, change.property).changes) {
+                if (span.hadAttribute and is_value_of_attr(change.name, span.oldValue)) {
+                    newContent.removeFormat(span.spanOffset, span.spanLength, change.property);
+                }
+            }
         }
     }
     commit_content(ctx, iter, std::move(oldContent), std::move(newContent), offsets.front() + length, "format text");
