@@ -238,6 +238,10 @@ msgstr "تغییر نام"
 msgid "The files to read the text of images are not in %s"
 msgstr "فایل‌های خواندن متن تصویرها در %s نیستند"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "فایل‌های خواندن متن تصویرها در %s کار نمی‌کنند"
+
 msgid "No Table is Selected."
 msgstr "جدولی انتخاب نشده است."
 

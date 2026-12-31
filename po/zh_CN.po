@@ -236,6 +236,10 @@ msgstr "重命名"
 msgid "The files to read the text of images are not in %s"
 msgstr "用于识别图片文字的文件不在 %s 中"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "%s 中用于识别图片文字的文件无法使用"
+
 msgid "No Table is Selected."
 msgstr "没有表格被选择"
 

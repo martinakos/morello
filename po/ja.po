@@ -238,6 +238,10 @@ msgstr "名前変更"
 msgid "The files to read the text of images are not in %s"
 msgstr "画像の文字を読み取るためのファイルが %s にありません"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "%s にある、画像の文字を読み取るためのファイルが機能しません"
+
 msgid "No Table is Selected."
 msgstr "表が選択されていません。"
 

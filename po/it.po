@@ -235,6 +235,10 @@ msgstr "Rinomina"
 msgid "The files to read the text of images are not in %s"
 msgstr "I file per leggere il testo delle immagini non sono in %s"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "I file per leggere il testo delle immagini in %s non funzionano"
+
 msgid "No Table is Selected."
 msgstr "Nessun testo selezionato."
 

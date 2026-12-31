@@ -239,6 +239,10 @@ msgstr "Renomear"
 msgid "The files to read the text of images are not in %s"
 msgstr "Os ficheiros para ler o texto das imagens não estão em %s"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "Os ficheiros para ler o texto das imagens em %s não funcionam"
+
 msgid "No Table is Selected."
 msgstr "Nenhum texto foi selecionado."
 

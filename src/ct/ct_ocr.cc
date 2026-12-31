@@ -21,6 +21,7 @@
 
 #include "ct_ocr.h"
 #include "ct_const.h"
+#include "ct_dialogs.h"
 #include "ct_filesystem.h"
 #include "ct_image.h"
 #include "ct_command_bridge.h"
@@ -35,6 +36,7 @@
 #ifdef HAVE_NCNN
 
 #include "ocr_engine.h"
+#include <QFile>
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -87,6 +89,24 @@ private:
     int _savedStderr{-1};
 };
 
+// All the files that the engine loads
+constexpr const char* MODEL_FILES[]{"PP_OCRv6_tiny_det.param", "PP_OCRv6_tiny_det.bin",
+                                    "PP_LCNet_x0_25_textline_ori.param", "PP_LCNet_x0_25_textline_ori.bin",
+                                    "PP_OCRv6_tiny_rec.param", "PP_OCRv6_tiny_rec.bin", "ppocr_keys_v6_tiny.txt"};
+
+// The characters that PP_OCRv6_tiny_rec tells apart, one in each line of ppocr_keys_v6_tiny.txt. With
+// another number of lines the engine starts, and finds no text in any picture
+constexpr int NUM_CHARACTERS{6906};
+
+bool has_all_characters(const QString& keysPath)
+{
+    QFile file{keysPath};
+    if (not file.open(QIODevice::ReadOnly)) return false;
+    const QByteArray keys = file.readAll();
+    return NUM_CHARACTERS == keys.count('\n') + (keys.isEmpty() or keys.endsWith('\n') ? 0 : 1);
+}
+
+// Null when the models do not work
 std::unique_ptr<OCR::OCREngine> make_engine(const std::string& model_dir)
 {
     const auto f_model = [&model_dir](const char* name) { return QString::fromStdString(model_dir + "/" + name); };
@@ -98,6 +118,7 @@ std::unique_ptr<OCR::OCREngine> make_engine(const std::string& model_dir)
                             {"enable", true}, {"most_angle", true}, {"fp16", false}}},
         {"rec", QJsonObject{{"infer_threads", 1}, {"reco_threads", 1}, {"model_path", f_model("PP_OCRv6_tiny_rec")},
                             {"keys_path", f_model("ppocr_keys_v6_tiny.txt")}, {"fp16", false}}}};
+    if (not has_all_characters(f_model("ppocr_keys_v6_tiny.txt"))) return {};
     QTemporaryFile file;
     if (not file.open()) return {};
     file.write(QJsonDocument{config}.toJson());
@@ -139,10 +160,10 @@ CtOcrData read_picture(OCR::OCREngine& engine, const std::string& data)
 
 } // namespace
 
-/*static*/bool CtOcrReader::is_available()
+/*static*/bool CtOcrReader::is_available(const std::string& modelDir)
 {
-    const fs::path dir = model_dir();
-    for (const char* name : {"PP_OCRv6_tiny_det.param", "PP_OCRv6_tiny_det.bin", "PP_OCRv6_tiny_rec.param", "PP_OCRv6_tiny_rec.bin", "ppocr_keys_v6_tiny.txt"}) {
+    const fs::path dir = modelDir;
+    for (const char* name : MODEL_FILES) {
         if (not fs::is_regular_file(dir / name)) {
             ctlog::info("OCR not available: no {}", (dir / name).string());
             return false;
@@ -188,8 +209,12 @@ void CtOcrReader::_thread_func()
     setlocale(LC_CTYPE, ".UTF-8");
 #endif
     const std::unique_ptr<OCR::OCREngine> uEngine = make_engine(_modelDir);
-    if (uEngine) ctlog::info("OCR: the models in {} are ready", _modelDir);
-    else ctlog::error("OCR: the models in {} do not work", _modelDir);
+    if (not uEngine) {
+        ctlog::error("OCR: the models in {} do not work", _modelDir);
+        QMetaObject::invokeMethod(this, [this]() { _failed(); }, Qt::QueuedConnection);
+        return;
+    }
+    ctlog::info("OCR: the models in {} are ready", _modelDir);
     while (true) {
         Work work;
         {
@@ -199,8 +224,7 @@ void CtOcrReader::_thread_func()
             work = std::move(_queue.front());
             _queue.pop_front();
         }
-        CtOcrData data;
-        if (uEngine) data = read_picture(*uEngine, CtBase64::decode(work.content));
+        CtOcrData data = read_picture(*uEngine, CtBase64::decode(work.content));
         // Not called when this object is not there any more
         QMetaObject::invokeMethod(this, [this, work = std::move(work), data = std::move(data)]() { _done(work, data); }, Qt::QueuedConnection);
     }
@@ -208,7 +232,7 @@ void CtOcrReader::_thread_func()
 
 #else // HAVE_NCNN
 
-/*static*/bool CtOcrReader::is_available() { return false; }
+/*static*/bool CtOcrReader::is_available(const std::string&) { return false; }
 /*static*/void CtOcrReader::make_current_thread_background() {}
 void CtOcrReader::_thread_func() {}
 
@@ -219,9 +243,10 @@ void CtOcrReader::_thread_func() {}
     return (fs::get_cherrytree_datadir() / "data" / "ocr_models").string();
 }
 
-CtOcrReader::CtOcrReader(const std::string& modelDir, ResultFunc f_result)
+CtOcrReader::CtOcrReader(const std::string& modelDir, ResultFunc f_result, FailedFunc f_failed)
  : _modelDir{modelDir}
  , _f_result{std::move(f_result)}
+ , _f_failed{std::move(f_failed)}
 {
     _thread = std::thread{&CtOcrReader::_thread_func, this};
 }
@@ -243,6 +268,7 @@ bool CtOcrReader::is_pending(const int64_t nodeId, const std::string& content) c
 
 void CtOcrReader::enqueue(const int64_t nodeId, const std::string& content, const bool priority)
 {
+    if (_hasFailed) return;
     const bool isNew = _pending.insert({nodeId, std::hash<std::string>{}(content)}).second;
     if (not isNew and not priority) return;
     {
@@ -266,6 +292,15 @@ void CtOcrReader::_done(const Work& work, const CtOcrData& data)
     _pending.erase({work.nodeId, std::hash<std::string>{}(work.content)});
     _waitingBytes -= work.content.size();
     _f_result(work.nodeId, work.content, data);
+}
+
+void CtOcrReader::_failed()
+{
+    _hasFailed = true; // the thread has ended
+    _pending.clear();
+    _queue.clear();
+    _waitingBytes = 0;
+    _f_failed();
 }
 
 // ---- CtOcrScan
@@ -348,9 +383,9 @@ CtOcrScan::CtOcrScan(CtMainWin* pCtMainWin)
 CtOcrReader& CtOcrScan::_reader()
 {
     if (not _uReader) {
-        _uReader = std::make_unique<CtOcrReader>(CtOcrReader::model_dir(), [this](const int64_t nodeId, const std::string& content, const CtOcrData& data) {
+        _uReader = std::make_unique<CtOcrReader>(_modelDir, [this](const int64_t nodeId, const std::string& content, const CtOcrData& data) {
             _on_result(nodeId, content, data);
-        });
+        }, [this]() { _on_failed(); });
     }
     return *_uReader;
 }
@@ -367,6 +402,7 @@ void CtOcrScan::document_closed()
     _connInsertInCell.disconnect();
     _nodes.clear();
     _uReader.reset();
+    _askedByUser = false;
     _total = 0;
     _pCtMainWin->get_status_bar().set_ocr_text("");
 }
@@ -432,18 +468,23 @@ void CtOcrScan::_read_node(const int64_t nodeId, const bool again, const bool pr
     if (not pBuffer) return;
     for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
         for_each_picture(pAnchor->widget_desc(0), [&](const CtWidgetDesc& desc) {
-            if (again or desc.getProperty("ocr_boxes").empty()) _enqueue(nodeId, desc.getContent(), priority);
+            if (again or desc.getProperty("ocr_boxes").empty()) _enqueue(nodeId, desc.getContent(), priority, again/*byUser*/);
         });
     }
 }
 
 void CtOcrScan::read_picture(const int64_t nodeId, const std::string& content)
 {
-    _enqueue(nodeId, content, true/*priority*/);
+    _enqueue(nodeId, content, true/*priority*/, true/*byUser*/);
 }
 
-void CtOcrScan::_enqueue(const int64_t nodeId, const std::string& content, const bool priority)
+void CtOcrScan::_enqueue(const int64_t nodeId, const std::string& content, const bool priority, const bool byUser)
 {
+    if (byUser) _askedByUser = true;
+    if (_uReader and _uReader->has_failed()) {
+        if (not byUser) return;
+        _uReader.reset(); // try again: the files may have been repaired
+    }
     const size_t before = _reader().pending_count();
     if (0 == before) _total = 0;
     _reader().enqueue(nodeId, content, priority);
@@ -457,6 +498,20 @@ void CtOcrScan::_show_progress()
     _pCtMainWin->get_status_bar().set_ocr_text(ct_format("OCR: {}/{}", _total - pending, _total));
     if (0 == pending) _timerHide.start();
     else _timerHide.stop();
+}
+
+void CtOcrScan::_on_failed()
+{
+    for (QTimer* pTimer : {&_timerStart, &_timerNextNode, &_timerPage, &_timerHide}) pTimer->stop();
+    _nodes.clear();
+    _total = 0;
+    _pCtMainWin->get_status_bar().set_ocr_text("");
+    if (not _askedByUser) return;
+    _askedByUser = false;
+    // Later: the document can be closed, and the reader with it, while the dialog is open
+    QMetaObject::invokeMethod(_pCtMainWin, [pCtMainWin = _pCtMainWin, modelDir = _modelDir]() {
+        CtDialogs::error_dialog(str::format(_("The files to read the text of images in %s do not work"), modelDir), *pCtMainWin);
+    }, Qt::QueuedConnection);
 }
 
 void CtOcrScan::_on_result(const int64_t nodeId, const std::string& content, const CtOcrData& data)

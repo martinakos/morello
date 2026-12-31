@@ -237,6 +237,10 @@ msgstr "이름 변경"
 msgid "The files to read the text of images are not in %s"
 msgstr "그림의 글자를 읽는 파일이 %s에 없습니다"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "%s에 있는 그림의 글자를 읽는 파일이 작동하지 않습니다"
+
 msgid "No Table is Selected."
 msgstr "텍스트가 선택되어 있지 않습니다."
 

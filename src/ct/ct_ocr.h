@@ -50,15 +50,17 @@ class CtOcrReader : public QObject
 {
 public:
     using ResultFunc = std::function<void(int64_t nodeId, const std::string& content, const CtOcrData& data)>;
+    using FailedFunc = std::function<void()>;
 
-    // f_result is called in the thread of the user interface
-    CtOcrReader(const std::string& modelDir, ResultFunc f_result);
+    // Both are called in the thread of the user interface. f_failed: the models do not work, no
+    // picture is waiting any more and none will be read
+    CtOcrReader(const std::string& modelDir, ResultFunc f_result, FailedFunc f_failed);
     // Waits only for the picture that is being read
     ~CtOcrReader() override;
 
     static std::string model_dir();
     // The program was built with OCR, and its models are installed
-    static bool is_available();
+    static bool is_available(const std::string& modelDir = model_dir());
     // Keep the work of the calling thread out of the way of the user interface: it uses one
     // core at most, and gives way to the threads of the user interface
     static void make_current_thread_background();
@@ -69,14 +71,18 @@ public:
     bool   is_pending(int64_t nodeId, const std::string& content) const;
     // The pictures that are waiting use too much memory to add more
     bool is_full() const { return _waitingBytes > 64u * 1024u * 1024u; }
+    bool has_failed() const { return _hasFailed; }
 
 private:
     struct Work { int64_t nodeId; std::string content; };
     void _thread_func();
     void _done(const Work& work, const CtOcrData& data);
+    void _failed();
 
     const std::string _modelDir;
     const ResultFunc _f_result;
+    const FailedFunc _f_failed;
+    bool _hasFailed{false};
     std::set<std::pair<int64_t, size_t>> _pending;   // node and hash of the picture
     size_t _waitingBytes{0};
     std::deque<Work> _queue;
@@ -105,6 +111,8 @@ public:
     // All pictures of the document. With again, also the ones that were read before
     void read_all(bool again);
     void read_picture(int64_t nodeId, const std::string& content);
+    // For the next picture that is read, when none was read before
+    void set_model_dir(const std::string& modelDir) { _modelDir = modelDir; }
 
     size_t pending_count() const { return _uReader ? _uReader->pending_count() : 0; }
     bool   is_pending(int64_t nodeId, const std::string& content) const { return _uReader and _uReader->is_pending(nodeId, content); }
@@ -114,13 +122,16 @@ private:
     CtOcrReader& _reader();
     void _next_node();
     void _read_node(int64_t nodeId, bool again, bool priority);
-    void _enqueue(int64_t nodeId, const std::string& content, bool priority);
+    void _enqueue(int64_t nodeId, const std::string& content, bool priority, bool byUser);
     void _on_result(int64_t nodeId, const std::string& content, const CtOcrData& data);
+    void _on_failed();
     void _show_progress();
     void _object_inserted(const CtChildAnchorPtr& pAnchor);
 
     CtMainWin* const _pCtMainWin;
+    std::string _modelDir{CtOcrReader::model_dir()};
     std::unique_ptr<CtOcrReader> _uReader;
+    bool _askedByUser{false};                        // the user waits for a result, and is told of an error
     std::deque<std::pair<int64_t, bool>> _nodes;     // to look into, with again
     QTimer _timerStart, _timerNextNode, _timerPage, _timerHide;
     CtConnection _connInsert, _connInsertInCell;

@@ -238,6 +238,10 @@ msgstr "Yeniden Adlandır"
 msgid "The files to read the text of images are not in %s"
 msgstr "Resimlerdeki metni okuma dosyaları burada değil: %s"
 
+#, c-format
+msgid "The files to read the text of images in %s do not work"
+msgstr "Resimlerdeki metni okuma dosyaları burada çalışmıyor: %s"
+
 msgid "No Table is Selected."
 msgstr "Seçili Tablo Yok."
 

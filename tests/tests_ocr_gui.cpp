@@ -34,6 +34,7 @@
 #include <QDir>
 #include <QImage>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
 #include <QTemporaryDir>
@@ -270,6 +271,35 @@ std::string test_picture(const char* name)
     return CtBase64::encode(fs::file_get_contents(UT::unitTestsDataDir + "/" + name));
 }
 
+// A copy of the models, to damage it
+class ModelsCopy
+{
+public:
+    ModelsCopy()
+    {
+        EXPECT_TRUE(_dir.isValid());
+        for (const QFileInfo& info : QDir{QString::fromStdString(CtOcrReader::model_dir())}.entryInfoList(QDir::Files)) {
+            EXPECT_TRUE(QFile::copy(info.filePath(), _dir.filePath(info.fileName())));
+        }
+    }
+    std::string dir() const { return _dir.path().toStdString(); }
+    QStringList names() const { return QDir{_dir.path()}.entryList(QDir::Files); }
+    void remove(const QString& name) { EXPECT_TRUE(QFile::remove(_dir.filePath(name))); }
+    void cut_in_half(const QString& name)
+    {
+        QFile file{_dir.filePath(name)};
+        EXPECT_TRUE(file.resize(file.size() / 2));
+    }
+    void repair(const QString& name)
+    {
+        (void)QFile::remove(_dir.filePath(name));
+        EXPECT_TRUE(QFile::copy(QString::fromStdString(CtOcrReader::model_dir()) + "/" + name, _dir.filePath(name)));
+    }
+
+private:
+    QTemporaryDir _dir{QDir::tempPath() + "/ct_models_XXXXXX"};
+};
+
 } // namespace
 
 // Reads pictures without a window
@@ -284,7 +314,8 @@ protected:
     {
         CtOcrData ret;
         bool done{false};
-        CtOcrReader reader{modelDir, [&](int64_t, const std::string&, const CtOcrData& data) { ret = data; done = true; }};
+        CtOcrReader reader{modelDir, [&](int64_t, const std::string&, const CtOcrData& data) { ret = data; done = true; },
+                           [&]() { ADD_FAILURE() << "the models do not work"; done = true; }};
         reader.enqueue(1, content);
         EXPECT_TRUE(reader.is_pending(1, content));
         EXPECT_TRUE(run_events_until(30000, [&]{ return done; }));
@@ -347,19 +378,50 @@ TEST_F(OcrReaderTest, BoxesTellWhereEachLineIs)
 
 TEST_F(OcrReaderTest, ModelsInAnotherFolder)
 {
-    const QTemporaryDir dir{QDir::tempPath() + "/ct_models_XXXXXX"};
-    ASSERT_TRUE(dir.isValid());
-    for (const QFileInfo& info : QDir{QString::fromStdString(CtOcrReader::model_dir())}.entryInfoList(QDir::Files)) {
-        ASSERT_TRUE(QFile::copy(info.filePath(), dir.filePath(info.fileName())));
-    }
-    const std::string text = read(test_picture("ocr_test_invoice.png"), dir.path().toStdString()).text;
+    const ModelsCopy models;
+    const std::string text = read(test_picture("ocr_test_invoice.png"), models.dir()).text;
     EXPECT_NE(std::string::npos, text.find("12345")) << "got: " << text;
+}
+
+TEST_F(OcrReaderTest, NotAvailableWithoutOneOfTheFiles)
+{
+    ModelsCopy models;
+    EXPECT_TRUE(CtOcrReader::is_available(models.dir()));
+    const QStringList names = models.names();
+    ASSERT_EQ(7, names.size());
+    for (const QString& name : names) {
+        models.remove(name);
+        EXPECT_FALSE(CtOcrReader::is_available(models.dir())) << name.toStdString();
+        models.repair(name);
+    }
+}
+
+TEST_F(OcrReaderTest, DamagedFilesGiveAnErrorAndNoResult)
+{
+    ModelsCopy models;
+    const std::string content = test_picture("ocr_test_hello.png");
+    for (const QString& name : models.names()) {
+        models.cut_in_half(name);
+        int results{0}, failures{0};
+        CtOcrReader reader{models.dir(), [&](int64_t, const std::string&, const CtOcrData&) { ++results; }, [&]() { ++failures; }};
+        reader.enqueue(1, content);
+        reader.enqueue(2, content);
+        EXPECT_TRUE(run_events_until(30000, [&]{ return results + failures > 0; }));
+        // nothing waits for ever
+        reader.enqueue(3, content);
+        run_events_for(50);
+        EXPECT_EQ(0, results) << name.toStdString();
+        EXPECT_EQ(1, failures) << name.toStdString();
+        EXPECT_TRUE(reader.has_failed());
+        EXPECT_EQ(0u, reader.pending_count());
+        models.repair(name);
+    }
 }
 
 TEST_F(OcrReaderTest, TheSamePictureWaitsOnce)
 {
     int done{0};
-    CtOcrReader reader{CtOcrReader::model_dir(), [&](int64_t, const std::string&, const CtOcrData&) { ++done; }};
+    CtOcrReader reader{CtOcrReader::model_dir(), [&](int64_t, const std::string&, const CtOcrData&) { ++done; }, []() { ADD_FAILURE() << "the models do not work"; }};
     const std::string content = test_picture("ocr_test_hello.png");
     for (int i = 0; i < 3; ++i) reader.enqueue(1, content, 2 == i/*priority*/);
     reader.enqueue(2, content);
@@ -486,6 +548,71 @@ TEST_F(OcrScanGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_NE(std::string::npos, f_text().find("12345")) << f_text();
     _pWin->get_ct_actions()->requested_step_back();
     EXPECT_EQ("no picture", f_text());
+}
+
+TEST_F(OcrScanGui, DamagedModels)
+{
+    const QString damaged{"PP_LCNet_x0_25_textline_ori.bin"};
+    ModelsCopy models;
+    models.cut_in_half(damaged);
+    CtOcrScan* const pScan = _pWin->get_ocr_scan();
+    pScan->set_model_dir(models.dir());
+    open_scan_document();
+
+    std::vector<QString> errors;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (not pBox) return;
+        errors.push_back(pBox->text());
+        pBox->buttons().at(0)->click();
+    });
+    timer.start(10);
+    CtDialogs::set_no_gui(false);
+    auto noGuiGuard = scope_guard([](void*) { CtDialogs::set_no_gui(true); });
+    const auto f_progress = [&]() {
+        for (const QLabel* pLabel : _pWin->get_status_bar().findChildren<QLabel*>()) {
+            if (pLabel->text().startsWith("OCR:")) return pLabel->text().toStdString();
+        }
+        return std::string{};
+    };
+
+    // The scan of the document when it is opened: it ends, and does not say that it has read the pictures
+    const std::string allRead = ct_format("OCR: {}/{}", kImages, kImages);
+    bool started{false}, saidAllRead{false};
+    EXPECT_TRUE(run_events_until(30000, [&]{
+        started = started or pScan->pending_count() > 0;
+        saidAllRead = saidAllRead or f_progress() == allRead;
+        return started and 0u == pScan->pending_count();
+    }));
+    run_events_for(300);
+    EXPECT_FALSE(saidAllRead);
+    EXPECT_EQ("", f_progress());
+    EXPECT_EQ(0u, pScan->pending_count());
+    EXPECT_EQ(0, count_read(_pWin));
+    // and it does not interrupt the user
+    EXPECT_TRUE(errors.empty());
+
+    // The commands of the user say what is wrong, each time
+    CtActions* const pActions = _pWin->get_ct_actions();
+    _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_node_from_node_id(2));
+    pActions->curr_image_anchor = dynamic_cast<CtImagePng*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_offset(0)));
+    ASSERT_TRUE(pActions->curr_image_anchor);
+    pActions->image_ocr();
+    EXPECT_TRUE(run_events_until(10000, [&]{ return 1u == errors.size(); }));
+    pActions->reocr_all_images();
+    EXPECT_TRUE(run_events_until(10000, [&]{ return 2u == errors.size(); }));
+    run_events_for(300);
+    ASSERT_EQ(2u, errors.size());
+    for (const QString& error : errors) EXPECT_TRUE(error.contains(QString::fromStdString(models.dir()))) << error.toStdString();
+    EXPECT_EQ("", f_progress());
+    EXPECT_EQ(0, count_read(_pWin));
+
+    // With the files repaired they work again
+    models.repair(damaged);
+    pActions->image_ocr();
+    EXPECT_TRUE(run_events_until(30000, [&]{ return 1 == count_read(_pWin); }));
+    EXPECT_EQ(2u, errors.size());
 }
 
 // A document whose first page has a table with a picture in its last cell
