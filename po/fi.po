@@ -2873,6 +2873,13 @@ msgstr "Kirjoitetaan levylle..."
 msgid "You Have No Write Access to %s"
 msgstr "Sinulla ei ole kirjoitusoikeutta kohteeseen %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Tiedosto aiemmassa muodossaan on nyt täällä: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Asiakirja tallennettiin, mutta tiedostoa ei voitu pienentää."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Tallennetun asiakirjan eheystarkistus epäonnistui. Kokeile Tiedosto--"

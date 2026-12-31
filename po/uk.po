@@ -2871,6 +2871,13 @@ msgstr "Запис на диск..."
 msgid "You Have No Write Access to %s"
 msgstr "Недоступний запис у файл %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Файл у попередньому вигляді тепер у %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Документ збережено, але зменшити файл не вдалося."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Не вдалося перевірити цілісність збереженого документа. Спробуйте Файл--"

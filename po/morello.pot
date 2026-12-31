@@ -2812,6 +2812,13 @@ msgstr ""
 msgid "You Have No Write Access to %s"
 msgstr ""
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr ""
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr ""
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 

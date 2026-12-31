@@ -2875,6 +2875,13 @@ msgstr "Rašoma į diską..."
 msgid "You Have No Write Access to %s"
 msgstr "Neturite teisės rašyti į %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Ankstesnės būsenos failas dabar yra čia: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Dokumentas išsaugotas, bet failo sumažinti nepavyko."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Nepavyko patikrinti išsaugoto failo vientisumo. Bandykite Failas -> "

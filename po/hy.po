@@ -2869,6 +2869,13 @@ msgstr "Գրանցվում է սկավառակի վրա..."
 msgid "You Have No Write Access to %s"
 msgstr "%s նիշքին գրանցումը հասանելի չէ"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Նիշքն իր նախկին տեսքով այժմ այստեղ է՝ %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Փաստաթուղթը պահպանվեց, բայց նիշքը հնարավոր չեղավ փոքրացնել։"
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Չհաջողվեց ստուգել պահպանված փաստաթղթի ամբողջականությունը։ Փորձեք Նիշք--"

@@ -68,7 +68,7 @@ public:
     void vacuum();
     // The names of the nodes of a file that are protected with a password
     std::vector<CtString> read_protected_node_names(const fs::path& path);
-    // The content of the protected areas is not imported
+    // All the nodes or, when one cannot be read, none. The content of the protected areas is not imported
     void import_nodes(const fs::path& path, const CtTreeIter& parent_iter);
 
     CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;

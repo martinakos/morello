@@ -485,8 +485,15 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
 void CtStorageSqlite::vacuum()
 {
     ctlog::debug("VACUUM");
-    _exec_no_callback("VACUUM");
-    _exec_no_callback("REINDEX");
+    try {
+        _exec_no_callback("VACUUM");
+        _exec_no_callback("REINDEX");
+    }
+    catch (const std::exception&) {
+        // after an error of the disk, sqlite puts the content back the next time that it reads
+        (void)sqlite3_exec(_pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
+        throw;
+    }
 }
 
 void CtStorageSqlite::_open_db(const fs::path& path, const bool create/*= false*/)
@@ -1174,23 +1181,35 @@ void CtStorageSqlite::import_nodes(const fs::path& path, const CtTreeIter& paren
     const std::string problems = _database_problems();
     if (not problems.empty()) throw std::runtime_error(problems);
 
-    CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
-    std::function<void(int64_t, const CtTreeIter&)> f_children_from_db;
-    f_children_from_db = [&](const int64_t father_id, const CtTreeIter& father_iter) {
+    struct ReadNode { CtNodeData data; std::vector<ReadNode> children; };
+    std::function<std::vector<ReadNode>(int64_t)> f_read_children;
+    f_read_children = [&](const int64_t father_id) {
+        std::vector<ReadNode> nodes;
         int64_t sequence{0};
         for (const auto& [node_id, master_id] : _get_children_node_ids_from_db(father_id)) {
             CtNodeData nodeData = _node_from_db(node_id, master_id, ++sequence);
-            nodeData.nodeId = ct_tree_store.node_id_get();
             // the file will be closed
             nodeData.pTextBuffer = _buffer_from_db(master_id > 0 ? master_id : node_id);
             if (not nodeData.pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), nodeData.name));
-            CtTreeIter new_iter = ct_tree_store.append_node(nodeData, father_iter);
+            nodes.push_back(ReadNode{std::move(nodeData), f_read_children(node_id)});
+        }
+        return nodes;
+    };
+    // The tree changes only when everything could be read
+    std::vector<ReadNode> nodes = f_read_children(0);
+    _close_db();
+
+    CtTreeStore& ct_tree_store = _pCtMainWin->get_tree_store();
+    std::function<void(std::vector<ReadNode>&, const CtTreeIter&)> f_append;
+    f_append = [&](std::vector<ReadNode>& siblings, const CtTreeIter& father_iter) {
+        for (ReadNode& node : siblings) {
+            node.data.nodeId = ct_tree_store.node_id_get();
+            CtTreeIter new_iter = ct_tree_store.append_node(node.data, father_iter);
             new_iter.pending_new_db_node();
-            f_children_from_db(node_id, new_iter);
+            f_append(node.children, new_iter);
         }
     };
-    f_children_from_db(0, parent_iter);
-    _close_db();
+    f_append(nodes, parent_iter);
 }
 
 std::unordered_set<std::string> CtStorageSqlite::_get_table_field_names(const std::string& table_name) const

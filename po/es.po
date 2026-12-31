@@ -2882,6 +2882,13 @@ msgstr "Guardando en disco..."
 msgid "You Have No Write Access to %s"
 msgstr "No tienes permiso de escritura en %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "El archivo tal como estaba antes está ahora en %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "El documento se ha guardado, pero no se ha podido reducir el tamaño del archivo."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "Fallo en Integridad del documento a Guardar. Intente -->Guardar Como"
 

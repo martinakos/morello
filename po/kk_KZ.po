@@ -3399,6 +3399,13 @@ msgstr "Дискке жазба..."
 msgid "You Have No Write Access to %s"
 msgstr "Файлға <b>\"%s\"</b> жазба қол жетпес"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Файлдың бұрынғы күйі енді мында: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Құжат сақталды, бірақ файлды кішірейту мүмкін болмады."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Құжат бүлінген.\n"

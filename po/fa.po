@@ -2867,6 +2867,13 @@ msgstr "در حال نوشتن به روی دیسک..."
 msgid "You Have No Write Access to %s"
 msgstr "شما دستسی نوشتن در  %s را ندارید"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "فایل به شکل قبلی اکنون در %s است"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "سند ذخیره شد، اما فایل کوچک‌تر نشد."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "خطا در بررسی سلامت فایل ذخیره شده.از روش رو به رو استفاده بفرمایید. فایل--> "

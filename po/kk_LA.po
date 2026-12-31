@@ -3403,6 +3403,13 @@ msgstr "Dıskke jazba..."
 msgid "You Have No Write Access to %s"
 msgstr "Faılǵa <b>\"%s\"</b> jazba qol jetpes"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Faıldyń burynǵy kúıi endi mynda: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Qujat saqtaldy, biraq faıldy kishireıtý múmkin bolmady."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Qujat búlingen.\n"

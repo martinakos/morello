@@ -2874,6 +2874,13 @@ msgstr "Zapisuje sa na disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Nemáte prístup na zapisovanie do %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Súbor v predchádzajúcej podobe je teraz v %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Dokument bol uložený, ale súbor sa nepodarilo zmenšiť."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Neúspešná kontrola integrity uloženého dokumentu. Skúste Súbor-->Uložiť ako"

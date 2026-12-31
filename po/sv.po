@@ -2868,6 +2868,13 @@ msgstr "Skriver till disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Du har inte skrivbehörighet i %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Filen som den var tidigare finns nu i %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Dokumentet sparades, men filen kunde inte göras mindre."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Misslyckad integritetskontroll av det sparade dokumentet. Försök med Arkiv --"

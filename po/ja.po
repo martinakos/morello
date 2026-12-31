@@ -2870,6 +2870,13 @@ msgstr "ディスクに書き込みしています..."
 msgid "You Have No Write Access to %s"
 msgstr "%s への書き込み権限がありません"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "以前の状態のファイルは現在 %s にあります"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "ドキュメントは保存されましたが、ファイルを小さくできませんでした。"
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "保存ドキュメントの整合性チェックに失敗しました。[名前を付けて保存]を試してく"

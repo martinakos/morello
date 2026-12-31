@@ -66,6 +66,7 @@ public:
     CtStorageControl(const CtStorageControl&) = delete;
     CtStorageControl& operator=(const CtStorageControl&) = delete;
 
+    // Also true, with an error, when the document was saved and only the vacuum failed
     bool save(const bool need_vacuum, CtString& error);
     bool try_reopen(CtString& error);
     CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;

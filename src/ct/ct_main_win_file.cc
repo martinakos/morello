@@ -300,6 +300,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
     if (const CtTreeIter treeIter = curr_tree_iter()) _uCommandBridge->beginTextEditSession(treeIter.get_node_id());
     if (ok) {
         update_window_save_not_needed();
+        if (not error.empty()) CtDialogs::warning_dialog(error, *this);
         return true;
     }
     CtDialogs::error_dialog(error, *this);

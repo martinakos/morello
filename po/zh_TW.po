@@ -2859,6 +2859,13 @@ msgstr "正在寫入到磁碟..."
 msgid "You Have No Write Access to %s"
 msgstr "您沒有%s檔案的寫入權限"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "檔案先前的版本現在位於 %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "文件已儲存，但無法縮小檔案。"
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "儲存文件完整性檢查失敗，試著「檔案」-->「另存為」"
 

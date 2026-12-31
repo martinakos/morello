@@ -2870,6 +2870,13 @@ msgstr "Diske Yazılıyor..."
 msgid "You Have No Write Access to %s"
 msgstr "%s Klasörüne/Sürücüsüne Yazma İzniniz Yok"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Dosyanın önceki hali şimdi burada: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Belge kaydedildi, ancak dosya küçültülemedi."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Kaydedilen belgenin bütünlük denetimi başarısız oldu. Dosya-->Farklı Kaydet "

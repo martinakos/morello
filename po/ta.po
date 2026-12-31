@@ -2866,6 +2866,13 @@ msgstr "வட்டில் எழுதப்படுகிறது..."
 msgid "You Have No Write Access to %s"
 msgstr "உங்களுக்கு %s-இல் எழுதும் அனுமதி இல்லை"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "முன்பு இருந்தபடியான கோப்பு இப்போது இங்கே உள்ளது: %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "ஆவணம் சேமிக்கப்பட்டது, ஆனால் கோப்பைச் சிறிதாக்க முடியவில்லை."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "சேமிக்கப்பட்ட ஆவணத்தின் ஒருமைப்பாடு சரிபார்ப்பு (integrity check) தோல்வியடைந்தது. "

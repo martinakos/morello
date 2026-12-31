@@ -2871,6 +2871,13 @@ msgstr "Pisanje na disk..."
 msgid "You Have No Write Access to %s"
 msgstr "Ni pravice za pisanje v %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Datoteka, kakršna je bila prej, je zdaj v %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Dokument je shranjen, vendar datoteke ni bilo mogoče zmanjšati."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Neuspešno preverjanje celovitosti shranjenega dokumenta. Poskusite Datoteka--"

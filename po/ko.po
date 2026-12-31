@@ -2867,6 +2867,13 @@ msgstr "디스크에 기록하고 있습니다 ..."
 msgid "You Have No Write Access to %s"
 msgstr "%s 에 쓰기 권한이 없습니다"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "이전 상태의 파일은 이제 %s에 있습니다"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "문서는 저장되었지만 파일 크기를 줄이지 못했습니다."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "저장된 문서의 무결성 검사에 실패했습니다. 파일-->다른 이름으로 저장 시도"

@@ -2886,6 +2886,13 @@ msgstr "Εγγραφή στον δίσκο..."
 msgid "You Have No Write Access to %s"
 msgstr "Δεν έχετε πρόσβαση γραφής στο %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Το αρχείο όπως ήταν πριν βρίσκεται τώρα στο %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Το έγγραφο αποθηκεύτηκε, αλλά δεν ήταν δυνατή η μείωση του μεγέθους του αρχείου."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Αποτυχία ελέγχου ακεραιότητας του αποθηκευμένου εγγράφου. Δοκιμάστε Φάκελος--"

@@ -2865,6 +2865,13 @@ msgstr "يتم الكتابة..."
 msgid "You Have No Write Access to %s"
 msgstr "ليس لديك صلاحية الكتابة على الملف %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "الملف كما كان من قبل موجود الآن في %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "تم حفظ المستند، لكن تعذر تصغير الملف."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "فشل في التحقق من سلامة المستند المحفوظ. حاول ملف-->حفظ بإسم"
 

@@ -33,6 +33,7 @@
 #include <QPushButton>
 #include <QTimer>
 #include <filesystem>
+#include <sqlite3.h>
 
 class ImportsGuiTest : public GuiTest
 {
@@ -163,6 +164,37 @@ TEST_F(ImportsGuiTest, NodesOfAnotherDocument)
     f_count(parent.first_child());
     EXPECT_GT(objects, 0u);
     EXPECT_THROW(_pWin->get_ct_storage()->add_nodes_from_storage(UT::testCtdDocPath, parent), std::runtime_error);
+}
+
+// Nothing is imported when the last node cannot be read
+TEST_F(ImportsGuiTest, DamagedDocumentAddsNothing)
+{
+    std::filesystem::create_directories(_folder.string());
+    const std::string last = " WHERE node_id=(SELECT node_id FROM children WHERE father_id=0 ORDER BY sequence DESC LIMIT 1)";
+    for (const std::string& damage : {"UPDATE node SET txt='<node><rich_text>broken'" + last, "DELETE FROM node" + last}) {
+        SCOPED_TRACE(damage);
+        const fs::path filepath = _folder / "damaged.ctbx";
+        CtMainWin* const pOther = open_document(UT::testCtbDocPath);
+        ASSERT_TRUE(pOther->file_save_as(filepath));
+        close_window(pOther);
+        sqlite3* pDb{nullptr};
+        ASSERT_EQ(SQLITE_OK, sqlite3_open(filepath.string().c_str(), &pDb));
+        EXPECT_EQ(SQLITE_OK, sqlite3_exec(pDb, damage.c_str(), nullptr, nullptr, nullptr)) << sqlite3_errmsg(pDb);
+        EXPECT_EQ(1, sqlite3_changes(pDb));
+        sqlite3_close(pDb);
+
+        const auto f_nodes = [this]() {
+            std::vector<int64_t> ids;
+            _pWin->get_tree_store().foreach([&ids](CtTreeIter& iter) { ids.push_back(iter.get_node_id()); return false; });
+            return ids;
+        };
+        const auto f_num_pending = [this]() { return _pWin->get_ct_storage()->get_storage_sync_pending()->nodes_to_write_dict.size(); };
+        const std::vector<int64_t> nodes = f_nodes();
+        const size_t numPending = f_num_pending();
+        EXPECT_THROW(_pWin->get_ct_storage()->add_nodes_from_storage(filepath, CtTreeIter{}), std::runtime_error);
+        EXPECT_EQ(nodes, f_nodes());
+        EXPECT_EQ(numPending, f_num_pending());
+    }
 }
 
 // The content of a protected area is not imported, and the user can cancel

@@ -37,14 +37,16 @@
            std::to_string(ct_monotonic_usec()) + file_path.extension();
 }
 
-// Puts a document back in the place of one that could not be written
-static void restore_document(const fs::path& saved_file, const fs::path& file_path)
+// Puts a document back in the place of one that could not be written. When it cannot, the error says where the document is
+static void restore_document(const fs::path& saved_file, const fs::path& file_path, CtString& error)
 {
     // sqlite would put the content that this file is the journal of into the document
     fs::path journal = file_path;
     journal += "-journal";
     fs::remove(journal);
-    (void)fs::move_file(saved_file, file_path);
+    if (not fs::move_file(saved_file, file_path)) {
+        error += CtString{"\n\n"} + str::format(_("The file as it was before is now in %s"), fs::to_show(saved_file));
+    }
 }
 
 /*static*/CtStorageControl* CtStorageControl::create_dummy_storage(CtMainWin* pCtMainWin)
@@ -182,9 +184,9 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
     }
     catch (std::exception& e) {
         if (fs::is_regular_file(file_path)) fs::remove(file_path);
-        if (has_replaced_file) restore_document(replaced_file, file_path);
-        ctlog::error(e.what());
         error = e.what();
+        if (has_replaced_file) restore_document(replaced_file, file_path, error);
+        ctlog::error("{}", error);
         return nullptr;
     }
 }
@@ -262,7 +264,16 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
         if (not _storage->save_treestore(_file_path, _syncPending, error, CtExporting::NONESAVE)) {
             throw std::runtime_error(error);
         }
-        if (need_vacuum) _storage->vacuum();
+        // The document is in the file from here on: nothing may put the old one back
+        if (need_vacuum) {
+            try {
+                _storage->vacuum();
+            }
+            catch (std::exception& e) {
+                ctlog::error(e.what());
+                error = CtString{_("The document was saved, but the file could not be made smaller.")} + "\n\n" + e.what();
+            }
+        }
         if (has_main_backup) {
             _backupQueue.push_back(std::make_shared<BackupJob>(BackupJob{_file_path.string(), main_backup.string()}));
         }
@@ -277,19 +288,19 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
         return true;
     }
     catch (std::exception& e) {
+        error = e.what();
         // recover from backup
         try {
             // without the file, the connection is the only way to the pages that are not in memory
             if (_storage and is_connected) {
                 _storage->close_connect();
-                if (has_main_backup and fs::is_regular_file(main_backup)) restore_document(main_backup, _file_path);
+                if (has_main_backup and fs::is_regular_file(main_backup)) restore_document(main_backup, _file_path, error);
                 _storage->reopen_connect();
             }
         }
         catch (std::exception& e2) { ctlog::error(e2.what()); }
 
-        ctlog::error(e.what());
-        error = e.what();
+        ctlog::error("{}", error);
         return false;
     }
 }

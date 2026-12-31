@@ -278,6 +278,112 @@ TEST_P(FailedSaveTest, DiskFull)
 }
 #endif // !_WIN32
 
+// ---- A vacuum that fails, after the document was written
+
+#ifndef _WIN32
+namespace {
+
+off_t diskSpace{0}; // what sqlite can still write
+
+ssize_t pwrite_disk_space(int fd, const void* pData, size_t size, off_t offset)
+{
+    if (static_cast<off_t>(size) > diskSpace) {
+        errno = ENOSPC;
+        return -1;
+    }
+    diskSpace -= static_cast<off_t>(size);
+    return ::pwrite(fd, pData, size, offset);
+}
+
+} // namespace
+
+TEST_P(FailedSaveTest, VacuumWithTheDiskFull)
+{
+    _pConfig->timelineEnabled = false;
+    save_typed("e", std::string(3000000, 'z'));
+    type("d", "later ");
+    QString message;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&message]() {
+        auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (not pBox) return;
+        message += pBox->text();
+        pBox->buttons().at(0)->click();
+    });
+    timer.start(10);
+    {
+        const auto on_scope_exit = scope_guard([](void*) { set_pwrite(nullptr); CtDialogs::set_no_gui(true); });
+        CtDialogs::set_no_gui(false);
+        diskSpace = 1000000; // enough for the changes, and not for the whole document
+        set_pwrite(reinterpret_cast<sqlite3_syscall_ptr>(pwrite_disk_space));
+        EXPECT_TRUE(_pWin->file_save(true/*need_vacuum*/));
+    }
+    EXPECT_TRUE(message.contains("was saved") and message.contains("full")) << message.toStdString();
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    EXPECT_NE(std::string::npos, query(_path, ALL_ROWS).find("later ")) << "the old document was put back";
+    EXPECT_FALSE(fs::exists(_path.string() + "-journal"));
+    EXPECT_EQ("ok|", query(_path, "PRAGMA quick_check"));
+    EXPECT_TRUE(opens(_path));
+
+    type("d", "last ");
+    message.clear();
+    EXPECT_TRUE(_pWin->file_save(true/*need_vacuum*/));
+    EXPECT_NE(std::string::npos, query(_path, ALL_ROWS).find("last "));
+}
+
+// ---- A document that cannot be put back in its place. The parameter: with Save As
+
+namespace {
+
+std::string folderToClose; // it cannot be changed any more once sqlite writes this far in a file
+
+ssize_t pwrite_close_folder(int fd, const void* pData, size_t size, off_t offset)
+{
+    if (offset < 100000) return ::pwrite(fd, pData, size, offset);
+    std::filesystem::permissions(folderToClose, std::filesystem::perms::owner_read | std::filesystem::perms::owner_exec);
+    errno = EIO;
+    return -1;
+}
+
+} // namespace
+
+class NotRestoredTest : public SavingTest, public ::testing::WithParamInterface<bool> {};
+INSTANTIATE_TEST_SUITE_P(SaveAs, NotRestoredTest, ::testing::Bool());
+
+TEST_P(NotRestoredTest, TheErrorSaysWhereItIs)
+{
+    if (0 == ::geteuid()) GTEST_SKIP() << "root can write in every folder";
+    _pConfig->timelineEnabled = false;
+    _pConfig->backupCopy = true;
+    fs::path document = _path;
+    if (GetParam()) {
+        document = _folder / "other.ctbx";
+        ASSERT_TRUE(fs::copy_file(_path, document));
+    }
+    const std::string before = query(document, ALL_ROWS);
+    type("d", "later ");
+    type("e", std::string(3000000, 'z')); // more than sqlite keeps in memory
+    CtString error;
+    {
+        folderToClose = _folder.string();
+        const auto on_scope_exit = scope_guard([](void*) {
+            set_pwrite(nullptr);
+            std::filesystem::permissions(folderToClose, std::filesystem::perms::owner_all);
+        });
+        set_pwrite(reinterpret_cast<sqlite3_syscall_ptr>(pwrite_close_folder));
+        EXPECT_FALSE(GetParam() ? save_as(document, error) : save(error));
+    }
+    const std::string start = (_folder / document.filename().string()).string();
+    const size_t pos = error.raw().rfind(start);
+    ASSERT_NE(std::string::npos, pos) << error.raw();
+    const fs::path copy = error.raw().substr(pos);
+    EXPECT_NE(document.string(), copy.string());
+    ASSERT_TRUE(fs::is_regular_file(copy)) << error.raw();
+    EXPECT_TRUE(before == query(copy, ALL_ROWS));
+    EXPECT_TRUE(opens(copy));
+}
+#endif // !_WIN32
+
 // ---- A file that is not there any more
 
 #ifndef _WIN32 // where a file that is open cannot be moved

@@ -2932,6 +2932,13 @@ msgstr "Écriture vers la mémoire de masse ..."
 msgid "You Have No Write Access to %s"
 msgstr "Vous n'avez pas d'accès en écriture sur %s"
 
+#, c-format
+msgid "The file as it was before is now in %s"
+msgstr "Le fichier tel qu'il était avant est maintenant dans %s"
+
+msgid "The document was saved, but the file could not be made smaller."
+msgstr "Le document a été enregistré, mais la taille du fichier n'a pas pu être réduite."
+
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Échec du contrôle d'intégrité du document sauvegardé. Essayez Fichier —> "
