@@ -51,15 +51,14 @@
 static std::string shown_line(const CtConfig* pConfig, const std::string& color) { return pConfig ? pConfig->shown_ink(color) : color; }
 static std::string shown_fill(const CtConfig* pConfig, const std::string& color) { return pConfig ? pConfig->shown_surface(color) : color; }
 
-static void parseColor(const std::string& hex, double& r, double& g, double& b)
+// Black when it is not a colour, as can be in a damaged document
+static void parseColor(const std::string& text, double& r, double& g, double& b)
 {
-    if (hex.size() == 7 && hex[0] == '#') {
-        r = std::stoi(hex.substr(1, 2), nullptr, 16) / 255.0;
-        g = std::stoi(hex.substr(3, 2), nullptr, 16) / 255.0;
-        b = std::stoi(hex.substr(5, 2), nullptr, 16) / 255.0;
-    } else {
-        r = g = b = 0.0;
-    }
+    CtColor color;
+    if (not color.set(text)) color = CtColor{0.0, 0.0, 0.0};
+    r = color.get_red();
+    g = color.get_green();
+    b = color.get_blue();
 }
 
 // The size of the text of a stroke
@@ -397,7 +396,7 @@ void CtDrawingOverlay::setDrawingMode(bool on)
     if (on and not _pMainWin->page_can_change()) on = false;
     _drawingMode = on;
     if (not on) {
-        _dragType = CtDrawingDragType::None;
+        (void)cancelDrag();
         _previewActive = false;
         _textRequest.reset();
         _hideToolbar();
@@ -421,18 +420,27 @@ void CtDrawingOverlay::setDrawingMode(bool on)
 }
 
 // What is being dragged or drawn is left as it was before
-void CtDrawingOverlay::_cancelAndLeave()
+bool CtDrawingOverlay::cancelDrag()
 {
-    const bool changesCanvas = CtDrawingDragType::None != _dragType and CtDrawingDragType::CreateCanvas != _dragType and
-                               CtDrawingDragType::SelectBand != _dragType;
+    if (CtDrawingDragType::None == _dragType) return false;
+    const bool changesCanvas = CtDrawingDragType::CreateCanvas != _dragType and CtDrawingDragType::SelectBand != _dragType;
     if (changesCanvas and _canvasBeforeDrag and _selectedCanvasIdx >= 0) {
-        const CtTreeIter treeIter = _pMainWin->curr_tree_iter();
-        const auto nodeModel = treeIter ? _pMainWin->get_command_bridge()->getDocumentModel()->getNodeById(treeIter.get_node_id()) : nullptr;
-        if (nodeModel and static_cast<size_t>(_selectedCanvasIdx) < nodeModel->getDrawingCanvases().size()) {
-            nodeModel->getDrawingCanvasesMut()[static_cast<size_t>(_selectedCanvasIdx)] = *_canvasBeforeDrag;
+        // The page that is shown can be another one already
+        const auto pNode = _dragNode.lock();
+        if (pNode and static_cast<size_t>(_selectedCanvasIdx) < pNode->getDrawingCanvases().size()) {
+            pNode->getDrawingCanvasesMut()[static_cast<size_t>(_selectedCanvasIdx)] = *_canvasBeforeDrag;
         }
     }
+    if (CtDrawingDragType::Draw == _dragType) _previewActive = false;
+    _dragType = CtDrawingDragType::None;
     _canvasBeforeDrag.reset();
+    _redraw();
+    return true;
+}
+
+void CtDrawingOverlay::_cancelAndLeave()
+{
+    (void)cancelDrag();
     resetSelection();
     setDrawingMode(false);
     updateScrollableExtent();
@@ -2185,6 +2193,7 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
     auto zone = _hitTest(event->x, event->y, canvas, hScroll, vScroll, zoom);
 
     _canvasBeforeDrag = canvas;
+    _dragNode = nodeModel;
     _dragStartX = event->x;
     _dragStartY = event->y;
     _dragCanvasOrigX = canvas.x;
@@ -3362,6 +3371,12 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
         compound->setDrawingCanvasIdx(static_cast<int>(ci));
         compound->setDocumentModel(bridge->getDocumentModel());
         bool anyChanged = false;
+
+        // A click on the handle: the press has already written the rotation into the points
+        if (event->x == _dragStartX && event->y == _dragStartY && _canvasBeforeDrag) {
+            canvas = *_canvasBeforeDrag;
+            _scaleOrigPoints.clear();
+        }
 
         for (auto& [idx, origPts] : _scaleOrigPoints) {
             if (static_cast<size_t>(idx) >= canvas.strokes.size()) continue;

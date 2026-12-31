@@ -20,6 +20,7 @@
  */
 
 #include "ct_actions.h"
+#include "ct_cairo.h"
 #include "ct_command_bridge.h"
 #include "ct_drawing.h"
 #include "ct_drawing_commands.h"
@@ -76,6 +77,33 @@ protected:
         QTest::mouseRelease(pOverlay, Qt::LeftButton, modifiers, to);
         QApplication::processEvents();
     }
+    // A drag that does not end
+    void press_and_move(const QPoint& from, const QPoint& to) {
+        QTest::mousePress(pOverlay, Qt::LeftButton, Qt::NoModifier, from);
+        move(to);
+    }
+    void move(const QPoint& to) {
+        QMouseEvent event{QEvent::MouseMove, QPointF{to}, QPointF{pOverlay->mapToGlobal(to)}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pOverlay, &event);
+    }
+    void release(const QPoint& at) {
+        QTest::mouseRelease(pOverlay, Qt::LeftButton, Qt::NoModifier, at);
+        QApplication::processEvents();
+    }
+    // A shortcut of the menus
+    void shortcut(const Qt::Key key, const Qt::KeyboardModifiers modifiers) {
+        QTest::keyClick(QApplication::focusWidget(), key, modifiers);
+        QApplication::processEvents();
+    }
+    // An ellipse with a quarter of a turn: its box on the screen is (220, 180) to (260, 260)
+    void make_rotated_ellipse() {
+        choose("Ellipse");
+        drag({200, 200}, {280, 240});
+        pOverlay->setCurrentTool(CtDrawingTool::Rotate);
+        drag({279, 220}, {240, 259});
+        ASSERT_NEAR(M_PI / 2, strokes().back().rotation, 0.01);
+    }
+    std::vector<std::string> undo_steps() { return pWin->get_command_bridge()->getUndoStackDescriptions(); }
     void click(const QPoint& at, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) { QTest::mouseClick(pOverlay, Qt::LeftButton, modifiers, at); }
     // A command of the menus of the toolbar
     void choose(const char* text) {
@@ -505,4 +533,185 @@ TEST_F(DrawingGuiTest, EscapeLeaves)
     // outside the mode the key does what it did
     QTest::keyClick(&pWin->get_text_view(), Qt::Key_Escape);
     EXPECT_FALSE(pOverlay->isDrawingMode());
+}
+
+namespace {
+
+void expect_same_canvases(const std::vector<CtDrawingCanvas>& expected, const std::vector<CtDrawingCanvas>& canvases)
+{
+    ASSERT_EQ(expected.size(), canvases.size());
+    for (size_t c = 0; c < expected.size(); ++c) {
+        EXPECT_DOUBLE_EQ(expected[c].x, canvases[c].x);
+        EXPECT_DOUBLE_EQ(expected[c].y, canvases[c].y);
+        EXPECT_DOUBLE_EQ(expected[c].width, canvases[c].width);
+        EXPECT_DOUBLE_EQ(expected[c].height, canvases[c].height);
+        ASSERT_EQ(expected[c].strokes.size(), canvases[c].strokes.size());
+        for (size_t s = 0; s < expected[c].strokes.size(); ++s) {
+            EXPECT_TRUE(expected[c].strokes[s].points == canvases[c].strokes[s].points) << "stroke " << s;
+            EXPECT_EQ(expected[c].strokes[s].type, canvases[c].strokes[s].type) << "stroke " << s;
+            EXPECT_DOUBLE_EQ(expected[c].strokes[s].rotation, canvases[c].strokes[s].rotation) << "stroke " << s;
+        }
+    }
+}
+
+// A drag of each kind that changes a canvas from (100, 100) to (500, 400) with the rotated ellipse, which is selected
+struct CanvasDrag { const char* name; CtDrawingTool tool; QPoint from, to; };
+const CanvasDrag CANVAS_DRAGS[]{
+    {"pencil", CtDrawingTool::Pencil, {300, 300}, {350, 330}},
+    {"shape", CtDrawingTool::Shape, {300, 300}, {350, 330}},
+    {"move the stroke", CtDrawingTool::Select, {240, 180}, {270, 200}},
+    {"rotate the stroke", CtDrawingTool::Rotate, {240, 180}, {270, 200}},
+    {"scale the stroke", CtDrawingTool::Scale, {260, 180}, {280, 160}},
+    {"move the canvas", CtDrawingTool::Select, {300, 115}, {360, 175}},
+    {"resize the canvas", CtDrawingTool::Select, {500, 400}, {560, 460}},
+};
+
+} // namespace
+
+// The first one cancels what is half drawn, and the next ones change the finished steps
+TEST_F(DrawingGuiTest, UndoAndRedoDuringADrag)
+{
+    pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pWin));
+    make_canvas();
+    make_rotated_ellipse();
+    pOverlay->setCurrentTool(CtDrawingTool::Pencil);
+    drag({400, 200}, {450, 230});
+    undo(); // there is a step to redo
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const std::vector<std::string> undoSteps = undo_steps();
+    const std::vector<std::string> redoSteps = pWin->get_command_bridge()->getRedoStackDescriptions();
+    ASSERT_EQ(1u, redoSteps.size());
+    for (const CanvasDrag& canvasDrag : CANVAS_DRAGS) {
+        for (const Qt::Key key : {Qt::Key_Z, Qt::Key_Y}) {
+            SCOPED_TRACE(std::string{canvasDrag.name} + (Qt::Key_Z == key ? ", undo" : ", redo"));
+            pOverlay->setCurrentTool(CtDrawingTool::Scale);
+            click({240, 180}); // selects the ellipse
+            pOverlay->setCurrentTool(canvasDrag.tool);
+            press_and_move(canvasDrag.from, canvasDrag.to);
+            shortcut(key, Qt::ControlModifier);
+            expect_same_canvases(before, canvases());
+            // the button is still down
+            move(canvasDrag.to + QPoint{10, 10});
+            release(canvasDrag.to + QPoint{10, 10});
+            expect_same_canvases(before, canvases());
+            expect_same_canvases(before, pWin->curr_tree_iter().get_drawing_canvases());
+            EXPECT_EQ(undoSteps, undo_steps());
+            EXPECT_EQ(redoSteps, pWin->get_command_bridge()->getRedoStackDescriptions());
+            EXPECT_TRUE(pOverlay->isDrawingMode());
+            if (HasFailure()) return;
+        }
+    }
+    shortcut(Qt::Key_Y, Qt::ControlModifier);
+    EXPECT_EQ(2u, strokes().size());
+    shortcut(Qt::Key_Z, Qt::ControlModifier);
+    shortcut(Qt::Key_Z, Qt::ControlModifier);
+    ASSERT_EQ(1u, strokes().size());
+    EXPECT_DOUBLE_EQ(0, strokes()[0].rotation);
+}
+
+// Another page, or the end of the drawing mode
+TEST_F(DrawingGuiTest, LeaveDuringADrag)
+{
+    pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pWin));
+    // The other page has a canvas too, which stays as it is
+    show(2);
+    show(1);
+    make_canvas();
+    make_rotated_ellipse();
+    const std::vector<CtDrawingCanvas> before = canvases();
+    CtCommandBridge& bridge = *pWin->get_command_bridge();
+    CtDrawingCanvas other;
+    other.x = 20;
+    other.width = 200;
+    other.height = 150;
+    bridge.executeCommand(std::make_unique<AddCanvasCommand>(bridge.getDocumentModel(), 2, other));
+    const std::vector<std::string> undoSteps = undo_steps();
+    for (const CanvasDrag& canvasDrag : CANVAS_DRAGS) {
+        for (const bool otherPage : {true, false}) {
+            SCOPED_TRACE(std::string{canvasDrag.name} + (otherPage ? ", other page" : ", end of the mode"));
+            show(1);
+            pOverlay->setDrawingMode(true);
+            pOverlay->setCurrentTool(CtDrawingTool::Scale);
+            click({240, 180}); // selects the ellipse
+            pOverlay->setCurrentTool(canvasDrag.tool);
+            pWin->update_window_save_not_needed();
+            press_and_move(canvasDrag.from, canvasDrag.to);
+            if (otherPage) {
+                shortcut(Qt::Key_Left, Qt::AltModifier);
+                ASSERT_EQ(2, pWin->curr_tree_iter().get_node_id());
+                expect_same_canvases({other}, canvases());
+            }
+            else {
+                shortcut(Qt::Key_W, Qt::ShiftModifier | Qt::AltModifier);
+            }
+            EXPECT_FALSE(pOverlay->isDrawingMode());
+            release(canvasDrag.to);
+            show(1);
+            expect_same_canvases(before, canvases());
+            EXPECT_EQ(undoSteps, undo_steps());
+            EXPECT_FALSE(pWin->get_file_save_needed());
+            if (HasFailure()) return;
+        }
+    }
+}
+
+TEST_F(DrawingGuiTest, ClickOnAScaleHandleChangesNothing)
+{
+    make_canvas();
+    make_rotated_ellipse();
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const std::vector<std::string> undoSteps = undo_steps();
+    pOverlay->setCurrentTool(CtDrawingTool::Scale);
+    pWin->update_window_save_not_needed();
+    click({260, 180});
+    expect_same_canvases(before, canvases());
+    EXPECT_EQ(undoSteps, undo_steps());
+    EXPECT_FALSE(pWin->get_file_save_needed());
+
+    // It is still selected, and a drag scales it
+    drag({260, 180}, {300, 140});
+    EXPECT_EQ(undoSteps.size() + 1, undo_steps().size());
+    EXPECT_EQ(CtDrawingElementType::Freehand, strokes()[0].type);
+    undo();
+    expect_same_canvases(before, canvases());
+}
+
+// From a damaged document
+TEST_F(DrawingGuiTest, ColoursThatAreNotColoursAreBlack)
+{
+    CtCommandBridge& bridge = *pWin->get_command_bridge();
+    CtDrawingStroke stroke;
+    stroke.type = CtDrawingElementType::Rectangle;
+    stroke.filled = true;
+    stroke.points = {{50, 100}, {150, 200}};
+    CtDrawingCanvas canvas;
+    canvas.x = canvas.y = 100;
+    canvas.width = canvas.height = 300;
+    canvas.bgOpacity = 1.0;
+    const auto f_colours = [&](const char* background, const char* fill, const QColor& shownBackground, const QColor& shownFill) {
+        SCOPED_TRACE(std::string{background} + " " + fill);
+        canvas.bgColor = background;
+        stroke.color = stroke.fillColor = fill;
+        canvas.strokes = {stroke};
+        bridge.executeCommand(std::make_unique<AddCanvasCommand>(bridge.getDocumentModel(), 1, canvas));
+        QApplication::processEvents();
+        EXPECT_EQ(shownBackground, color_at({350, 350}));
+        EXPECT_EQ(shownFill, color_at({200, 250}));
+        // the exports
+        QImage image{300, 300, QImage::Format_ARGB32_Premultiplied};
+        image.fill(Qt::transparent);
+        {
+            CtCairo cairo{image};
+            CtDrawingOverlay::render_for_export(cairo, canvas, 0.0, 0.0, 1.0);
+        }
+        EXPECT_EQ(shownBackground, image.pixelColor(250, 250));
+        EXPECT_EQ(shownFill, image.pixelColor(100, 150));
+        undo();
+    };
+    f_colours("#ffffff", "#123456", Qt::white, QColor{0x12, 0x34, 0x56});
+    f_colours("#zzzzzz", "#ff0000", Qt::black, Qt::red);
+    f_colours("#ffffff", "#1234zz", Qt::white, Qt::black);
+    f_colours("#ffffff", "", Qt::white, Qt::black);
 }

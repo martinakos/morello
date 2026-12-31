@@ -27,6 +27,7 @@
 #include <set>
 #include <map>
 #include <functional>
+#include <memory>
 #include "ct_drawing_types.h"
 #include <QPixmap>
 #include <QTimer>
@@ -35,6 +36,7 @@
 class CtCairo;
 class CtConfig;
 class CtMainWin;
+class CtNodeModel;
 class QFrame;
 class QShortcut;
 class QToolButton;
@@ -84,6 +86,8 @@ public:
 
     void setDrawingMode(bool on);
     bool isDrawingMode() const { return _drawingMode; }
+    // False when nothing is being dragged
+    bool cancelDrag();
 
     void resetSelection();
     void refresh();
@@ -216,6 +220,7 @@ private:
     bool _drawingMode{false};
     QShortcut* _pEscape{nullptr};
     std::optional<CtDrawingCanvas> _canvasBeforeDrag;
+    std::weak_ptr<CtNodeModel> _dragNode; // the page of _canvasBeforeDrag
     int _selectedCanvasIdx{-1};
 
     CtDrawingTool _currentTool{CtDrawingTool::Pencil};

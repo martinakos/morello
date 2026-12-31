@@ -61,6 +61,8 @@ CtTextRange whole_lines(const CtConfig* pCtConfig, const CtTextBufferPtr& pBuffe
 void CtActions::requested_step_back()
 {
     if (not _pCtMainWin->curr_tree_iter() or not _is_curr_node_not_read_only_or_error()) return;
+    // What is half drawn is not a step yet
+    if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canUndo()) return;
     pBridge->undo();
@@ -70,6 +72,7 @@ void CtActions::requested_step_back()
 void CtActions::requested_step_ahead()
 {
     if (not _pCtMainWin->curr_tree_iter() or not _is_curr_node_not_read_only_or_error()) return;
+    if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canRedo()) return;
     pBridge->redo();
