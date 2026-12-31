@@ -451,3 +451,34 @@ TEST_F(ExportsGuiTest, HtmlOfListsWithFormat)
     }
     close_window(pWin);
 }
+
+// The old files that cannot be deleted are not mixed with the new ones
+TEST_F(ExportsGuiTest, OverwriteWithFilesThatCannotBeDeleted)
+{
+    namespace stdfs = std::filesystem;
+    CtMainWin* pWin = open_document(UT::testCtbDocPath);
+    CtActions* pActions = pWin->get_ct_actions();
+    const auto f_export = [&](const bool html) {
+        return html ? pActions->export_to_html_auto(dir().string(), true/*overwrite*/, false/*single_file*/) :
+                      pActions->export_to_txt_auto(dir().string(), true/*overwrite*/, false/*single_file*/);
+    };
+    for (const bool html : {true, false}) {
+        EXPECT_TRUE(f_export(html));
+        const stdfs::path folder{(dir() / (fs::path_get_basename(UT::testCtbDocPath) + (html ? "_HTML" : "_TXT"))).string()};
+        const stdfs::path old_folder = folder / "old";
+        stdfs::create_directories(old_folder);
+        ASSERT_TRUE(fs::file_set_contents((old_folder / "page.html").string(), "old"));
+        stdfs::permissions(old_folder, stdfs::perms::owner_read | stdfs::perms::owner_exec);
+        if (fs::file_set_contents((old_folder / "other.html").string(), "")) {
+            close_window(pWin);
+            GTEST_SKIP() << "this user can write in every folder";
+        }
+        EXPECT_FALSE(f_export(html));
+        // and when they can be deleted again, only the new ones are there
+        stdfs::permissions(old_folder, stdfs::perms::owner_all);
+        EXPECT_TRUE(f_export(html));
+        EXPECT_FALSE(stdfs::exists(old_folder));
+        EXPECT_FALSE(stdfs::is_empty(folder));
+    }
+    close_window(pWin);
+}

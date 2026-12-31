@@ -134,6 +134,49 @@ TEST_F(ImportsGuiTest, HtmlFile)
     EXPECT_FALSE(importer.import_file(write("other.md", "x")));
 }
 
+TEST_F(ImportsGuiTest, HtmlFolderWithTooLargeFontSize)
+{
+    write("pages/good.html", "<html><body><p>good</p></body></html>");
+    write("pages/large.html", "<html><body><p style=\"font-size: 99999999999px\">large</p></body></html>");
+    CtHtmlImport importer{CtConfig::GetCtConfig()};
+    std::unique_ptr<CtImportedNode> pNode;
+    ASSERT_NO_THROW(pNode = CtImports::traverse_dir(_folder / "pages", &importer));
+    ASSERT_TRUE(pNode);
+    EXPECT_EQ(2u, pNode->children.size());
+}
+
+TEST_F(ImportsGuiTest, FolderWithLinks)
+{
+    write("links/one.md", "one");
+    write("links/sub/two.md", "two");
+    write("other/three.md", "three");
+    const auto f_link = [&](const char* target, const char* link) {
+        std::error_code error;
+        std::filesystem::create_directory_symlink((_folder / target).string(), (_folder / link).string(), error);
+        return not error;
+    };
+    if (not f_link("links", "links/sub/loop1")) GTEST_SKIP() << "no links to folders here";
+    ASSERT_TRUE(f_link("links", "links/sub/loop2"));
+    ASSERT_TRUE(f_link("links/sub", "links/sub/loop3"));
+    ASSERT_TRUE(f_link("other", "links/other1"));
+    ASSERT_TRUE(f_link("other", "links/other2"));
+
+    // Without an end the number of files doubles in each folder: this stops it
+    struct Importer : public CtMDImport {
+        using CtMDImport::CtMDImport;
+        std::unique_ptr<CtImportedNode> import_file(const fs::path& file) override {
+            if (++files[file.filename().string()] > 100) throw std::runtime_error("no end");
+            return CtMDImport::import_file(file);
+        }
+        std::map<std::string, int> files;
+    } importer{CtConfig::GetCtConfig()};
+    std::unique_ptr<CtImportedNode> pNode;
+    ASSERT_NO_THROW(pNode = CtImports::traverse_dir(_folder / "links", &importer));
+    ASSERT_TRUE(pNode);
+    // The links to a folder that is not a parent work
+    EXPECT_EQ((std::map<std::string, int>{{"one.md", 1}, {"two.md", 1}, {"three.md", 2}}), importer.files);
+}
+
 TEST_F(ImportsGuiTest, PlainTextOfOtherEncodings)
 {
     CtPlainTextImport importer;

@@ -27,21 +27,31 @@
 #include "ct_logging.h"
 #include "ct_misc_utils.h"
 #include "ct_parser.h"
+#include <QFileInfo>
 #include <functional>
+#include <vector>
 
-std::unique_ptr<CtImportedNode> CtImports::traverse_dir(const fs::path& dir, CtImporterInterface* importer)
+// parent_dirs: the real paths of the folders that this one is inside of
+static std::unique_ptr<CtImportedNode> traverse_dir_in(const fs::path& dir, CtImporterInterface* importer, std::vector<QString>& parent_dirs)
 {
+    // A link to one of them would never end
+    const QString real_path = QFileInfo{QString::fromStdString(dir.string())}.canonicalFilePath();
+    if (vec::exists(parent_dirs, real_path)) return nullptr;
+    parent_dirs.push_back(real_path);
+
     auto dir_node = std::make_unique<CtImportedNode>(dir, dir.filename().string());
     for (const auto& dir_item: fs::get_dir_entries(dir))
     {
         if (fs::is_directory(dir_item))
         {
-            if (auto node = traverse_dir(dir_item, importer))
+            if (auto node = traverse_dir_in(dir_item, importer, parent_dirs))
                 dir_node->children.emplace_back(std::move(node));
         }
         else if (auto node = importer->import_file(dir_item))
             dir_node->children.emplace_back(std::move(node));
     }
+
+    parent_dirs.pop_back();
 
     // skip empty dirs
     if (dir_node->children.empty())
@@ -99,6 +109,12 @@ std::unique_ptr<CtImportedNode> CtImports::traverse_dir(const fs::path& dir, CtI
     join_parent_dir_subnote(dir_node);
 
     return dir_node;
+}
+
+std::unique_ptr<CtImportedNode> CtImports::traverse_dir(const fs::path& dir, CtImporterInterface* importer)
+{
+    std::vector<QString> parent_dirs;
+    return traverse_dir_in(dir, importer, parent_dirs);
 }
 
 CtString CtHtmlImport::file_pattern_name() const { return _("HTML Document"); }

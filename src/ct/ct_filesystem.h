@@ -92,6 +92,7 @@ std::uintmax_t file_size(const path& p);
 std::list<path> get_dir_entries(const path& dir);
 
 
+// Throws CtError when the old files cannot be deleted
 path prepare_export_folder(const path& dir_place, path new_folder, bool overwrite_existing);
 
 CtDocType get_doc_type_from_file_ext(const path& fileName);
