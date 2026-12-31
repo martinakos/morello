@@ -250,9 +250,10 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     const int64_t areaIdBefore = _protectedAreaId(cmd->getNodeId());
     _currentOp = BridgeOp::ExecutingNodeOp;
     CtCommand* rawCmd = cmd.get();
-    _commandManager.executeCommand(std::move(cmd));
+    const bool isDone = _commandManager.executeCommand(std::move(cmd));
     _currentOp = BridgeOp::None;
-    createTimelineEntry(rawCmd, rawCmd->getNodeId(), TimelineStep::Run, nameBefore, pathBefore, areaIdBefore);
+    // a command that failed is deleted
+    if (isDone) createTimelineEntry(rawCmd, rawCmd->getNodeId(), TimelineStep::Run, nameBefore, pathBefore, areaIdBefore);
 
     // Restart an edit session so subsequent keystrokes are captured.
     // Without this, characters typed before the next cursor-change or
@@ -722,6 +723,8 @@ void CtCommandBridge::endTextEditSession()
             cc = dynamic_cast<CompoundCommand*>(cmd.get());
         }
         _addTagChanges(*cc, nodeId, tagChanges);
+        // Unlike the text, the tags were not put in the model during the session
+        node->setContent(buildContentFromBuffer(buffer));
     }
 
     if (cmd) {

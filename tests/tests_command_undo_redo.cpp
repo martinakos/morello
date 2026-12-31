@@ -401,6 +401,102 @@ TEST_F(CommandUndoRedoTests, PushNodeCommand_RestartsEditSession)
     close_window(pWin);
 }
 
+// ─── A node command that fails ──────────────────────────────────────────────
+// The command is deleted when it fails, so nothing may use it afterwards (WITH_ASAN shows it).
+
+TEST_F(CommandUndoRedoTests, PushNodeCommand_FailedCommandLeavesNothing)
+{
+    CtMainWin* pWin = new_window();
+    ASSERT_TRUE(pWin->file_open(fs::path(UT::unitTestsDataDir) / "test_document.ctb", "", ""));
+    pWin->show();
+    QApplication::processEvents();
+
+    auto pBridge = pWin->get_command_bridge();
+    const auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
+    ASSERT_TRUE(ctIter);
+    const int64_t nodeId = ctIter.get_node_id();
+    pWin->get_tree_view().set_cursor_safe(ctIter);
+    QApplication::processEvents();
+    pBridge->endTextEditSession();
+    const size_t numUndo = pBridge->getUndoStackDescriptions().size();
+
+    // The second step fails: there is no such place in the text
+    const auto docModel = pBridge->getDocumentModel();
+    const int64_t newId = 9999;
+    CtNodeProps props;
+    props.name = "new";
+    auto compound = std::make_unique<CompoundCommand>("two steps");
+    compound->setNodeId(nodeId);
+    compound->addCommand(std::make_unique<AddNodeCommand>(docModel.get(), newId, nodeId, -1, props, CtNodeContent{}));
+    compound->addCommand(std::make_unique<InsertTextCommand>(docModel, nodeId, 1000000, "x", std::map<std::string, std::string>{}));
+    pBridge->pushNodeCommand(std::move(compound));
+
+    EXPECT_EQ(numUndo, pBridge->getUndoStackDescriptions().size());
+    EXPECT_FALSE(docModel->getNodeById(newId));
+    EXPECT_FALSE(pWin->get_tree_store().get_node_from_node_id(newId));
+
+    // What is typed next can be undone
+    const CtTextBufferPtr buffer = pWin->curr_buffer();
+    buffer->insert(buffer->end(), "tracked");
+    pBridge->endTextEditSession();
+    EXPECT_EQ(numUndo + 1, pBridge->getUndoStackDescriptions().size());
+    pBridge->undo();
+    EXPECT_EQ(CtString::npos, buffer->get_text().find("tracked"));
+
+    close_window(pWin);
+}
+
+// ─── A link set during a text edit session ──────────────────────────────────
+
+TEST_F(CommandUndoRedoTests, TagSetDuringSessionIsInTheModel)
+{
+    CtMainWin* pWin = new_window();
+    ASSERT_TRUE(pWin->file_open(fs::path(UT::unitTestsDataDir) / "test_document.ctb", "", ""));
+    pWin->show();
+    QApplication::processEvents();
+
+    auto pBridge = pWin->get_command_bridge();
+    const auto ctIter = pWin->get_tree_store().get_node_from_node_name("b");
+    ASSERT_TRUE(ctIter);
+    const int64_t nodeId = ctIter.get_node_id();
+    pWin->get_tree_view().set_cursor_safe(ctIter);
+    QApplication::processEvents();
+
+    const CtTextBufferPtr buffer = pWin->curr_buffer();
+    const auto f_has_link = [](const CtNodeContent& content) { return content.toXml().find("webs https://example.com") != CtString::npos; };
+    const auto f_page_has_link = [&]() { return f_has_link(buildContentFromBuffer(buffer)); };
+    const auto f_model_has_link = [&]() { return f_has_link(pBridge->getDocumentModel()->getNodeById(nodeId)->getContent()); };
+
+    pBridge->endTextEditSession();
+    pBridge->beginTextEditSession(nodeId);
+    const int start = buffer->get_char_count();
+    buffer->insert(buffer->end(), "mylink");
+    buffer->apply_tag_by_name(buffer->get_tag_table()->name_exist_or_create(CtConst::TAG_LINK, "webs https://example.com"),
+                              buffer->get_iter_at_offset(start), buffer->end());
+    pBridge->endTextEditSession();
+    EXPECT_TRUE(f_page_has_link());
+    EXPECT_TRUE(f_model_has_link());
+
+    // The undo of what is typed later builds the page from the model
+    pBridge->beginTextEditSession(nodeId);
+    buffer->insert(buffer->begin(), "typed");
+    pBridge->endTextEditSession();
+    pBridge->undo();
+    EXPECT_EQ(CtString::npos, buffer->get_text().find("typed"));
+    EXPECT_TRUE(f_page_has_link());
+
+    // The link itself
+    pBridge->undo();
+    EXPECT_FALSE(f_page_has_link());
+    EXPECT_FALSE(f_model_has_link());
+    EXPECT_EQ(CtString::npos, buffer->get_text().find("mylink"));
+    pBridge->redo();
+    EXPECT_TRUE(f_page_has_link());
+    EXPECT_TRUE(f_model_has_link());
+
+    close_window(pWin);
+}
+
 // ─── Paste of formatted text survives undo/redo ─────────────────────────────
 // Regression: pasting rich text with formatting but no widgets used the
 // lightweight delta path, which captured run attributes during the insert-text
