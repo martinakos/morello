@@ -29,6 +29,7 @@
 #include "ct_types.h"
 #include <QPointer>
 #include <QTextEdit>
+#include <functional>
 #include <QTimer>
 #include <memory>
 #include <optional>
@@ -54,6 +55,9 @@ public:
     void set_theme_colors(const CtConfig& config);
     void set_colors(const QColor& text, const QColor& background, const QColor& selText, const QColor& selBackground);
     void set_background(const QColor& color);
+    // Paints over the top corner of the page at the side of the tree, from (0, 0) to this size
+    static constexpr int CORNER_SIZE{8};
+    void set_corner_painter(std::function<void(QPainter&)> f_paint) { _fPaintCorner = std::move(f_paint); }
     // Of the lines without an alignment of their own
     void set_default_alignment(Qt::Alignment alignment);
     void set_line_wrap(bool wrap);
@@ -143,6 +147,7 @@ private:
     void _apply_margins();
     void _give_width_to_aligned_lines();
     void _apply_minimum_extent();
+    QRect _corner_rect() const;
     // Top and height of the line, in the viewport
     std::pair<double, double> _line_span(int offset) const;
     void _apply_buffer_cursor();
@@ -183,6 +188,7 @@ private:
     bool _dropDone{false};                   // the view where it was dropped has moved the text
     CtTextMarkPtr _pDragStart, _pDragEnd;
     int  _dropPos{-1};
+    std::function<void(QPainter&)> _fPaintCorner;
     CtString _pressedLink;
     QPoint _pressPos;
     ulong _doubleClickTime{0};

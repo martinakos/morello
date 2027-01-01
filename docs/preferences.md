@@ -16,6 +16,7 @@ In this help, **Preferences > Text** means the Text page of that window.
 | Setting | What it does |
 |:--|:--|
 | Theme | See [Light and dark theme](#light-and-dark-theme) |
+| Page Border | Shows the page as a sheet with a border and a shadow. Without it, the page fills all its part of the window |
 | Saving | How often the document is [saved](getting-started.md#saving), how many backups to keep and where |
 | Password Protection | When [protected areas](password-protection.md) lock by themselves |
 | Reload Document From Last Session | Opens the last document when Morello starts |

@@ -2608,6 +2608,9 @@ msgstr "Αφαίρεση του επιλεγμένου συνδέσμου"
 msgid "Theme"
 msgstr "Θέμα"
 
+msgid "Page Border"
+msgstr "Περίγραμμα σελίδας"
+
 msgid "Dark"
 msgstr "Σκουρόχρωμο"
 

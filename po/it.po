@@ -2594,6 +2594,9 @@ msgstr "Annulla il collegamento selezionato"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Bordo della pagina"
+
 msgid "Dark"
 msgstr "Scuro"
 

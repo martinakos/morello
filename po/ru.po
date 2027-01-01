@@ -3139,6 +3139,9 @@ msgstr ""
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Page Border"
+msgstr "Граница страницы"
+
 msgid "Dark"
 msgstr "Тёмная"
 

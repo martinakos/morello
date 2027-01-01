@@ -2592,6 +2592,9 @@ msgstr "選択リンクを解除"
 msgid "Theme"
 msgstr "テーマ"
 
+msgid "Page Border"
+msgstr "ページの枠線"
+
 msgid "Dark"
 msgstr "ダーク"
 

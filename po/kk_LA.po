@@ -3123,6 +3123,9 @@ msgstr ""
 msgid "Theme"
 msgstr "Taqyryp"
 
+msgid "Page Border"
+msgstr "Bet jiegi"
+
 msgid "Dark"
 msgstr "Qarańǵy"
 

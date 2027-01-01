@@ -2594,6 +2594,9 @@ msgstr "Hylkää valittu linkki"
 msgid "Theme"
 msgstr "Teema"
 
+msgid "Page Border"
+msgstr "Sivun reuna"
+
 msgid "Dark"
 msgstr "Tumma"
 

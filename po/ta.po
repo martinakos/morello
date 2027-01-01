@@ -2588,6 +2588,9 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட இணைப�
 msgid "Theme"
 msgstr "தோற்றம்"
 
+msgid "Page Border"
+msgstr "பக்கத்தின் கரை"
+
 msgid "Dark"
 msgstr "அடர்"
 

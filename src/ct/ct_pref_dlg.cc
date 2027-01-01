@@ -282,6 +282,7 @@ void CtPrefDlg::_theme(QVBoxLayout* pPage)
     }
     pRow->addStretch();
     pGroup->addLayout(pRow);
+    _check(pGroup, _("Page Border"), _pConfig->pageBorder, [this]() { _update_theme(); })->setObjectName("page_border");
 }
 
 void CtPrefDlg::_theme_changed()

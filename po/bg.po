@@ -2594,6 +2594,9 @@ msgstr "Отхвърляне на маркираната връзка"
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Page Border"
+msgstr "Рамка на страницата"
+
 msgid "Dark"
 msgstr "Тъмна"
 

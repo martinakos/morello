@@ -2591,6 +2591,9 @@ msgstr "Հանել ընտրված հղումը"
 msgid "Theme"
 msgstr "Թեմա"
 
+msgid "Page Border"
+msgstr "Էջի եզրագիծ"
+
 msgid "Dark"
 msgstr "Մուգ"
 

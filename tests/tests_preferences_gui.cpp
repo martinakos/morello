@@ -180,6 +180,22 @@ TEST_F(PreferencesGuiTest, FormatOfTheHeadings)
     EXPECT_EQ(had, _pConfig->scalableH1.foreground.empty());
 }
 
+// It changes at once, and it is there at the next start
+TEST_F(PreferencesGuiTest, PageBorder)
+{
+    _pWin->show();
+    CtPrefDlg dialog{_pWin};
+    dialog.show();
+    auto pCheck = find<QCheckBox>(dialog, "page_border");
+    EXPECT_TRUE(pCheck->isChecked());
+    for (const bool on : {false, true}) {
+        pCheck->setChecked(on);
+        QApplication::processEvents();
+        EXPECT_EQ(on, _pConfig->pageBorder);
+        EXPECT_EQ(on, _pWin->get_text_view().y() > 0);
+    }
+}
+
 // Light or Dark, for all the program and without closing the window
 TEST_F(PreferencesGuiTest, Theme)
 {

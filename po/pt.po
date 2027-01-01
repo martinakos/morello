@@ -2595,6 +2595,9 @@ msgstr "Remove o link selecionado"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Contorno da página"
+
 msgid "Dark"
 msgstr "Escuro"
 

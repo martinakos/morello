@@ -2593,6 +2593,9 @@ msgstr "Забути виділене посилання"
 msgid "Theme"
 msgstr "Тема"
 
+msgid "Page Border"
+msgstr "Межа сторінки"
+
 msgid "Dark"
 msgstr "Темна"
 

@@ -2597,6 +2597,9 @@ msgstr "Pašalinti pasirinktą nuorodą"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Puslapio rėmelis"
+
 msgid "Dark"
 msgstr "Tamsi"
 

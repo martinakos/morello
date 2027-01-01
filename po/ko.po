@@ -2589,6 +2589,9 @@ msgstr "선택 링크 해제"
 msgid "Theme"
 msgstr "테마"
 
+msgid "Page Border"
+msgstr "페이지 테두리"
+
 msgid "Dark"
 msgstr "다크"
 

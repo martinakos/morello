@@ -144,6 +144,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "ui_lists_version", uiListsVersion);
     visit(g, "tool_strip_page_visible", toolStripPageVisible);
     visit(g, "statusbar_visible", statusbarVisible);
+    visit(g, "page_border", pageBorder);
     visit(g, "tree_lines_visible", treeLinesVisible);
     visit(g, "hpaned_pos", hpanedPos);
     visit(g, "tree_visible", treeVisible);

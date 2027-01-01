@@ -2593,6 +2593,9 @@ msgstr "Hivatkozás eltávolítása a kijelölt szövegről"
 msgid "Theme"
 msgstr "Megjelenés"
 
+msgid "Page Border"
+msgstr "Oldal szegélye"
+
 msgid "Dark"
 msgstr "Sötét"
 

@@ -2604,6 +2604,9 @@ msgstr "Ausgewählte Verknüpfung entfernen"
 msgid "Theme"
 msgstr "Darstellung"
 
+msgid "Page Border"
+msgstr "Seitenrahmen"
+
 msgid "Dark"
 msgstr "Dunkel"
 

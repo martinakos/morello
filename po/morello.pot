@@ -2544,6 +2544,9 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
+msgid "Page Border"
+msgstr ""
+
 msgid "Dark"
 msgstr ""
 

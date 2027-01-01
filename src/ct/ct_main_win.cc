@@ -34,6 +34,7 @@
 #include "ct_misc_utils.h"
 #include "ct_ocr.h"
 #include "ct_object_host.h"
+#include "ct_page_frame.h"
 #include "ct_spell.h"
 #include "ct_status_bar.h"
 #include "ct_storage_control.h"
@@ -78,13 +79,15 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pSplitterRight = new QSplitter{Qt::Horizontal};
     _pSplitterRight->setChildrenCollapsible(false);
     _pTextView = new CtTextView{this};
-    _pSplitterRight->addWidget(_pTextView);
+    _pPageFrame = new CtPageFrame{_pTextView};
+    _pSplitterRight->addWidget(_pPageFrame);
     _pDrawingOverlay = new CtDrawingOverlay{this};
     _pTimelinePanel = new CtTimelinePanel{this};
     _pSplitterRight->addWidget(_pTimelinePanel);
     _pSplitterRight->setStretchFactor(0, 1);
     _pSplitterRight->setStretchFactor(1, 0);
     _pSplitterTree->addWidget(_pSplitterRight);
+    _pPageFrame->set_handle(_pSplitterTree->handle(1));
     _pSplitterTree->setStretchFactor(0, 0);
     _pSplitterTree->setStretchFactor(1, 1);
     pLayout->addWidget(_pSplitterTree, 1);
@@ -216,6 +219,7 @@ void CtMainWin::update_theme()
     _pTreeView->apply_config();
     _pTreePanel->apply_config();
     _pTextView->set_theme_colors(*_pCtConfig);
+    _pPageFrame->set_border(_pCtConfig->pageBorder);
     _pTextView->get_object_host()->apply_zoom(get_rt_zoom_scale_factor());
     update_node_zoom_label();
 }

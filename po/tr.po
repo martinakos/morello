@@ -2592,6 +2592,9 @@ msgstr "Seçili Linki Çıkar"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Sayfa Kenarlığı"
+
 msgid "Dark"
 msgstr "Koyu"
 

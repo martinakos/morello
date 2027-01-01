@@ -2596,6 +2596,9 @@ msgstr "Odmietnuť vybraný odkaz"
 msgid "Theme"
 msgstr "Téma"
 
+msgid "Page Border"
+msgstr "Ohraničenie stránky"
+
 msgid "Dark"
 msgstr "Tmavá"
 

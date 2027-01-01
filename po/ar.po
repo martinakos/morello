@@ -2587,6 +2587,9 @@ msgstr "تجاهل الارتباط المحدد"
 msgid "Theme"
 msgstr "المظهر"
 
+msgid "Page Border"
+msgstr "حدود الصفحة"
+
 msgid "Dark"
 msgstr "داكن"
 

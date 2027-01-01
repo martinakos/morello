@@ -2593,6 +2593,9 @@ msgstr "Odbaci odabrani link"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Obrub stranice"
+
 msgid "Dark"
 msgstr "Tamna"
 

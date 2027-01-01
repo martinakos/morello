@@ -46,6 +46,7 @@ class CtMenu;
 class CtOcrScan;
 class CtStatusBar;
 class CtStorageControl;
+class CtPageFrame;
 class CtTextView;
 class CtDrawingOverlay;
 class CtTimelinePanel;
@@ -279,6 +280,7 @@ private:
     CtTreeView*            _pTreeView{nullptr};
     CtTreePanel*           _pTreePanel{nullptr}; // has the tree
     CtTextView*            _pTextView{nullptr};
+    CtPageFrame*           _pPageFrame{nullptr}; // around the page
     QPointer<CtTextView>   _pActiveCell;
     CtTimelinePanel*       _pTimelinePanel{nullptr};
     CtDrawingOverlay*      _pDrawingOverlay{nullptr};

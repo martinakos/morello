@@ -2588,6 +2588,9 @@ msgstr "चयनित लिंक को खारिज करें"
 msgid "Theme"
 msgstr "थीम"
 
+msgid "Page Border"
+msgstr "पृष्ठ का किनारा"
+
 msgid "Dark"
 msgstr "डार्क"
 

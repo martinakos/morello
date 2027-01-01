@@ -2591,6 +2591,9 @@ msgstr "Odrzuć zaznaczony link"
 msgid "Theme"
 msgstr "Motyw"
 
+msgid "Page Border"
+msgstr "Obramowanie strony"
+
 msgid "Dark"
 msgstr "Ciemny"
 

@@ -2597,6 +2597,9 @@ msgstr "Geselecteerde afbeelding afwijzen"
 msgid "Theme"
 msgstr "Thema"
 
+msgid "Page Border"
+msgstr "Paginarand"
+
 msgid "Dark"
 msgstr "Donker"
 

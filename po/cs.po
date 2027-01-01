@@ -2600,6 +2600,9 @@ msgstr "Odmítnout vybraný odkaz"
 msgid "Theme"
 msgstr "Vzhled"
 
+msgid "Page Border"
+msgstr "Ohraničení stránky"
+
 msgid "Dark"
 msgstr "Tmavý"
 

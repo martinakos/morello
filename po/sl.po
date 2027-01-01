@@ -2593,6 +2593,9 @@ msgstr "Zavrži izbrano povezavo"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Obroba strani"
+
 msgid "Dark"
 msgstr "Temna"
 

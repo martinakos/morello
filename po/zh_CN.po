@@ -2586,6 +2586,9 @@ msgstr "取消选中链接"
 msgid "Theme"
 msgstr "主题"
 
+msgid "Page Border"
+msgstr "页面边框"
+
 msgid "Dark"
 msgstr "深色"
 

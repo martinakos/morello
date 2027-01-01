@@ -2589,6 +2589,9 @@ msgstr "رد کردن پیوند انتخاب شده"
 msgid "Theme"
 msgstr "تم"
 
+msgid "Page Border"
+msgstr "حاشیهٔ صفحه"
+
 msgid "Dark"
 msgstr "تیره"
 

@@ -81,6 +81,7 @@ public:
     int                                         uiListsVersion{UI_LISTS_VERSION}; // of the lists of buttons and of menu entries
     bool                                        toolStripPageVisible{true}; // else only the tabs
     bool                                        statusbarVisible{true};
+    bool                                        pageBorder{true};
     bool                                        treeLinesVisible{false};
     bool                                        winIsMaximised{true};
     int                                         winRect[4]{10, 10, 963, 630};

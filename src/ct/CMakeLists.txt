@@ -93,6 +93,7 @@ add_library(morello_shared STATIC
   ct_pref_dlg_kb_shortcuts.cc
   ct_status_bar.cc
   ct_busy_window.cc
+  ct_page_frame.cc
   ct_screen_page.cc
   ct_export2txt.cc
   ct_export2html.cc

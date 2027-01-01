@@ -2581,6 +2581,9 @@ msgstr "取消選中連結"
 msgid "Theme"
 msgstr "主題"
 
+msgid "Page Border"
+msgstr "頁面框線"
+
 msgid "Dark"
 msgstr "深色"
 

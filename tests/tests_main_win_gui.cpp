@@ -20,6 +20,7 @@
  */
 
 #include "ct_actions.h"
+#include "ct_menu.h"
 #include "ct_dialogs.h"
 #include "ct_storage_control.h"
 #include "tests_gui_common.h"
@@ -874,6 +875,58 @@ TEST_F(ZoomTest, SizeOfTheListKeepsThePlace)
         QApplication::processEvents();
         EXPECT_NEAR(before, line.y(view()), 30) << percent;
     }
+}
+
+// The round corner of the page stays where it is, and the text goes below it
+TEST_F(ZoomTest, CornerOfThePage)
+{
+    for (const Qt::LayoutDirection direction : {Qt::LeftToRight, Qt::RightToLeft}) {
+        _pWin->setLayoutDirection(direction);
+        QApplication::processEvents();
+        const bool isMirrored = Qt::RightToLeft == direction;
+        QWidget* const pFrame = view().parentWidget();
+        EXPECT_EQ(pFrame->height(), view().geometry().bottom() + 1);
+        EXPECT_EQ(isMirrored ? 0 : pFrame->width(), isMirrored ? view().geometry().left() : view().geometry().right() + 1);
+        // as far from the tree as from the tool strip, and from the border of the window when the tree is not shown
+        // (Qt itself moves the parts of a mirrored splitter a little)
+        if (not isMirrored) for (const bool withTree : {false, true}) {
+            _pWin->get_ct_menu().find_action("toggle_show_tree")->pAction->trigger();
+            QApplication::processEvents();
+            const QWidget* const pTree = _pWin->get_tree_view().parentWidget();
+            ASSERT_EQ(withTree, pTree->isVisible());
+            const int ofTree = withTree ? pTree->mapTo(_pWin, QPoint{pTree->width(), 0}).x() : 0;
+            EXPECT_EQ(view().y(), view().mapTo(_pWin, QPoint{0, 0}).x() - ofTree) << withTree;
+        }
+        for (const double part : {0.0, 0.3, 0.31, 0.2, 1.0}) {
+            SCOPED_TRACE(std::to_string(direction) + " " + std::to_string(part));
+            bar()->setValue(static_cast<int>(bar()->maximum() * part));
+            QApplication::processEvents();
+            const QImage image = pFrame->grab().toImage();
+            const qreal ratio = image.devicePixelRatio();
+            // from the corner of the page to its middle
+            const auto f_pixel = [&](const int x, const int y) {
+                const QPoint corner = isMirrored ? view().geometry().topRight() + QPoint{-x, y} : view().geometry().topLeft() + QPoint{x, y};
+                return image.pixelColor((QPointF{corner} * ratio).toPoint());
+            };
+            const QColor page = view().palette().color(QPalette::Base);
+            EXPECT_NE(page, f_pixel(0, 0));
+            EXPECT_EQ(page, f_pixel(3, 12));
+            EXPECT_NE(page, f_pixel(-1, 30));
+            EXPECT_NE(page, f_pixel(30, -1));
+        }
+    }
+    _pWin->setLayoutDirection(Qt::LeftToRight);
+    // without it the page has all the place
+    config()->pageBorder = false;
+    _pWin->update_theme();
+    QApplication::processEvents();
+    EXPECT_EQ(view().parentWidget()->rect(), view().geometry());
+    bar()->setValue(0);
+    EXPECT_EQ(view().palette().color(QPalette::Base), view().parentWidget()->grab().toImage().pixelColor(0, 0));
+    config()->pageBorder = true;
+    _pWin->update_theme();
+    QApplication::processEvents();
+    EXPECT_GT(view().y(), 0);
 }
 
 // A page that is as long as a book: each step of the wheel has to be quick

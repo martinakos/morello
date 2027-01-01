@@ -2590,6 +2590,9 @@ msgstr "Avfärda markerad länk"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Sidkant"
+
 msgid "Dark"
 msgstr "Mörkt"
 

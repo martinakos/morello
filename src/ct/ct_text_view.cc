@@ -1324,6 +1324,16 @@ void CtTextView::paintEvent(QPaintEvent* pEvent)
         const QRect rect = get_iter_rect(_pBuffer->get_iter_at_offset(_dropPos));
         QPainter{viewport()}.fillRect(rect.left(), rect.top(), 2, rect.height(), palette().color(QPalette::Text));
     }
+    if (_fPaintCorner and pEvent->region().intersects(_corner_rect())) {
+        QPainter painter{viewport()};
+        painter.translate(_corner_rect().topLeft());
+        _fPaintCorner(painter);
+    }
+}
+
+QRect CtTextView::_corner_rect() const
+{
+    return QRect{Qt::RightToLeft == layoutDirection() ? viewport()->width() - CORNER_SIZE : 0, 0, CORNER_SIZE, CORNER_SIZE};
 }
 
 void CtTextView::resizeEvent(QResizeEvent* pEvent)
@@ -1344,6 +1354,11 @@ int CtTextView::get_text_width() const
 void CtTextView::scrollContentsBy(const int dx, const int dy)
 {
     QTextEdit::scrollContentsBy(dx, dy);
+    if (_fPaintCorner) {
+        // it was moved with the page
+        viewport()->update(_corner_rect());
+        viewport()->update(_corner_rect().translated(dx, dy));
+    }
     if (_pHost) _pHost->place_widgets();
     _signalScrolled.emit();
 }

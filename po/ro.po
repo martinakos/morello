@@ -2604,6 +2604,9 @@ msgstr "Omite linkul selectat"
 msgid "Theme"
 msgstr "Temă"
 
+msgid "Page Border"
+msgstr "Bordura paginii"
+
 msgid "Dark"
 msgstr "Întunecată"
 

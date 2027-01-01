@@ -2604,6 +2604,9 @@ msgstr "Descartar el enlace seleccionad0"
 msgid "Theme"
 msgstr "Tema"
 
+msgid "Page Border"
+msgstr "Borde de la página"
+
 msgid "Dark"
 msgstr "Oscuro"
 
