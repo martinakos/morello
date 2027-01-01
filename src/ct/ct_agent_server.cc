@@ -2386,7 +2386,7 @@ void style_cell(CtWidgetDesc& desc, const size_t row, const size_t col, const js
     if (op.contains("border_color")) f_set(style.cellBorderColors, color_or_empty(op, "border_color"));
     // the latest border change wins on the edges cells share
     if (op.contains("border_width") or op.contains("border_color")) style.cellBorderSeq[cell] = ++style.borderSeqCounter;
-    style.toWidgetDesc(desc);
+    CtTableOps::set_style(desc, style);
 }
 
 // The styles after a row or a column was inserted at index, which gets none
@@ -2433,7 +2433,7 @@ void style_table(CtWidgetDesc& desc, const json& op)
         style.tableWrapDefaultSet = true;
     }
     if (op.contains("row_height")) style.rowMinHeightDefault = checked_size(op, "row_height", 10000);
-    style.toWidgetDesc(desc);
+    CtTableOps::set_style(desc, style);
 }
 
 json tool_edit_table(CtAgentCtx& ctx, const json& args)

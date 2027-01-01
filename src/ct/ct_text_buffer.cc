@@ -1020,7 +1020,9 @@ void CtTextBuffer::remove_all_tags(const CtTextIter& start_in, const CtTextIter&
 void CtTextBuffer::_update_lines(const int start, const int end)
 {
     for (QTextBlock block = _pDoc->findBlock(start); block.isValid() and block.position() <= end; block = block.next()) {
-        const int setId = _set_at(block.position());
+        const Line::Run* const pRun = _run_at(block.position());
+        const int setId = pRun ? pRun->setId : 0;
+        const bool isObject = pRun and pRun->anchorId > 0;
         std::optional<Qt::Alignment> alignment; // none is the alignment of the cell, in a table
         int indent{0};
         if (setId > 0) {
@@ -1028,7 +1030,8 @@ void CtTextBuffer::_update_lines(const int start, const int end)
                 if (CtConst::TAG_PROP_VAL_RIGHT == pTag->justification) alignment = Qt::AlignRight;
                 else if (CtConst::TAG_PROP_VAL_CENTER == pTag->justification) alignment = Qt::AlignHCenter;
                 else if (CtConst::TAG_PROP_VAL_FILL == pTag->justification) alignment = Qt::AlignJustify;
-                else if (CtConst::TAG_PROP_VAL_LEFT == pTag->justification) alignment = Qt::AlignLeft;
+                // every object has an alignment, also when nobody chose one
+                else if (CtConst::TAG_PROP_VAL_LEFT == pTag->justification and not isObject) alignment = Qt::AlignLeft;
                 if (pTag->indent > 0) indent = pTag->indent;
             }
         }

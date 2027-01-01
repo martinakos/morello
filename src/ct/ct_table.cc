@@ -217,18 +217,6 @@ void CtTableRich::_apply_style()
             cell.pView->set_background(color.empty() ? pageBackground : to_qcolor(config.shown_surface(color)));
             const std::string halign = get_cell_halign(_style, r, c);
             cell.pView->set_default_alignment("center" == halign ? Qt::AlignHCenter : ("right" == halign ? Qt::AlignRight : Qt::AlignLeft));
-            // The objects of a cell follow the alignment of the cell
-            for (const CtChildAnchorPtr& pAnchor : cell.pBuffer->get_child_anchors()) {
-                const CtTextIter start = cell.pBuffer->get_iter_at_child_anchor(pAnchor);
-                CtTextIter end = start;
-                end.forward_char();
-                const std::map<std::string, std::string> attributes = start.get_attributes();
-                const auto it = attributes.find(CtConst::TAG_JUSTIFICATION);
-                if (it != attributes.end() and it->second == halign) continue;
-                const auto f_tag = [&cell](const std::string& value) { return cell.pBuffer->get_tag_table()->name_exist_or_create(CtConst::TAG_JUSTIFICATION, value); };
-                if (it != attributes.end()) cell.pBuffer->remove_tag_by_name(f_tag(it->second), start, end);
-                cell.pBuffer->apply_tag_by_name(f_tag(halign), start, end);
-            }
             const bool wrap = get_cell_wrap(_style, r, c, CtConfig::tableLineWrapping);
             if (wrap != cell.wrap) cell.measureWidth = true;
             cell.wrap = wrap;

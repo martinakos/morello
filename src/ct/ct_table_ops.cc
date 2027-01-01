@@ -307,12 +307,27 @@ bool rows_sort(CtWidgetDesc& table, const bool ascending)
     return true;
 }
 
+void set_style(CtWidgetDesc& table, const CtTableStyle& style)
+{
+    const CtTableStyle before = CtTableStyle::fromWidgetDesc(table);
+    for (size_t r = 0; r < table.richTableData.size(); ++r) {
+        for (size_t c = 0; c < table.richTableData[r].size(); ++c) {
+            const std::string halign = get_cell_halign(before, r, c);
+            if (get_cell_halign(style, r, c) == halign) continue;
+            for (CtWidgetDesc& object : table.richTableData[r][c].embeddedWidgets) {
+                if (object.getJustification() == halign) object.setProperty(CtConst::TAG_JUSTIFICATION, CtConst::TAG_PROP_VAL_LEFT);
+            }
+        }
+    }
+    style.toWidgetDesc(table);
+}
+
 bool set_cell_halign(CtWidgetDesc& table, const size_t row, const size_t col, const std::string& halign)
 {
     CtTableStyle style = CtTableStyle::fromWidgetDesc(table);
     if (get_cell_halign(style, row, col) == halign) return false;
     style.cellHAlign[{row, col}] = halign;
-    style.toWidgetDesc(table);
+    set_style(table, style);
     return true;
 }
 
@@ -395,7 +410,7 @@ bool change_props(CtWidgetDesc& table, const size_t row, const size_t col, const
         if (change.bgColor.empty()) style.cellBgColors.erase(cell);
         else style.cellBgColors[cell] = change.bgColor;
     });
-    style.toWidgetDesc(table);
+    set_style(table, style);
 
     if (Scope::Table == change.colWidthScope) set_col_width_default(table, change.colWidth, true/*clear_overrides*/);
     else if (Scope::Column == change.colWidthScope) set_col_width(table, col, change.colWidth);

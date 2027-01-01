@@ -64,6 +64,9 @@ bool rows_sort(CtWidgetDesc& table, bool ascending);
 // Of one cell
 int         cell_border_width(const CtTableStyle& style, size_t row, size_t col);
 std::string cell_border_color(const CtTableStyle& style, size_t row, size_t col);
+// Objects on the left have the alignment of their cell. Files can have that alignment in the object itself: then it follows
+// the cell too when its alignment changes
+void set_style(CtWidgetDesc& table, const CtTableStyle& style);
 bool set_cell_halign(CtWidgetDesc& table, size_t row, size_t col, const std::string& halign);
 
 // What the properties of a table become, and for which cells. A scope None changes nothing

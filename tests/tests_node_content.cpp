@@ -273,6 +273,41 @@ TEST(CtNodeContentTest, RemoveFormat)
     EXPECT_TRUE(elements[0].textSpan.hasAttribute("style"));  // Other attrs preserved
 }
 
+// The alignment of a line is also the one of its objects. They have no other format
+TEST(CtNodeContentTest, AlignmentOfObjects)
+{
+    CtNodeContent content;
+    content.append(CtString{"ab"}, {{"justification", "right"}});
+    content.append(CtWidgetDesc{CtAnchWidgType::ImagePng, {{"justification", "center"}}});
+    content.append(CtWidgetDesc{CtAnchWidgType::HorizLine});
+    content.append(CtString{"cd"});
+    const CtNodeContent before = content;
+    const auto f_alignment = [&content](const int offset) { return content.getWidgetDescAt(offset).getProperty("justification", "none"); };
+
+    const CtFormatChange captured = content.captureFormatState(1, 4, "justification");
+    const CtFormatChange applied = content.applyFormat(1, 4, "justification", "fill");
+    EXPECT_EQ("fill", f_alignment(2));
+    EXPECT_EQ("fill", f_alignment(3));
+    for (const CtFormatChange* pChange : {&captured, &applied}) {
+        ASSERT_EQ(4u, pChange->changes.size());
+        EXPECT_EQ(2, pChange->changes[1].spanOffset);
+        EXPECT_EQ(1, pChange->changes[1].spanLength);
+        EXPECT_EQ("center", pChange->changes[1].oldValue);
+        EXPECT_FALSE(pChange->changes[2].hadAttribute);
+    }
+    content.restoreFormat(1, 4, "justification", applied);
+    EXPECT_EQ(before, content);
+
+    const CtFormatChange removed = content.removeFormat(0, 6, "justification");
+    EXPECT_EQ("left", f_alignment(2));
+    EXPECT_EQ("none", f_alignment(3));
+    content.restoreFormat(0, 6, "justification", removed);
+    EXPECT_EQ(before, content);
+
+    EXPECT_EQ(2u, content.applyFormat(0, 6, "weight", "heavy").changes.size());
+    EXPECT_EQ("none", content.getWidgetDescAt(2).getProperty("weight", "none"));
+}
+
 // Test inserting widget
 TEST(CtNodeContentTest, InsertWidget)
 {

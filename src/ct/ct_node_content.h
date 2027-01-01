@@ -283,7 +283,7 @@ public:
     // Used by DeleteRangeCommand to capture content before buffer deletion
     CtDeletedContent extractRange(int start, int length) const;
 
-    // Apply formatting attribute to range [start, start+length)
+    // Apply formatting attribute to range [start, start+length). The objects there take the alignment too
     // Returns old attribute values for undo
     CtFormatChange applyFormat(int start, int length, const std::string& attribute, const std::string& value);
 

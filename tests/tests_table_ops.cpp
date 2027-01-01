@@ -244,6 +244,33 @@ TEST(TableOps, PasteOfARowOrAColumn)
     EXPECT_EQ(texts(before), texts(desc));
 }
 
+// The objects that have the alignment of their cell get the new one too. Others keep their own
+TEST(TableOps, ObjectsFollowTheAlignmentOfTheirCell)
+{
+    using Scope = CtTableOps::PropsChange::Scope;
+    for (const Scope scope : {Scope::None, Scope::Cell, Scope::Row, Scope::Column, Scope::Table}) {
+        SCOPED_TRACE(static_cast<int>(scope));
+        CtWidgetDesc desc = table({{"a", "b"}, {"c", "d"}});
+        ASSERT_TRUE(CtTableOps::set_cell_halign(desc, 0, 0, "center"));
+        auto& objects = desc.richTableData[0][0].embeddedWidgets;
+        for (const char* alignment : {"left", "center", "right"}) objects.push_back(CtWidgetDesc{CtAnchWidgType::HorizLine, {{"justification", alignment}}});
+        desc.richTableData[1][1].embeddedWidgets = objects;
+        CtTableOps::PropsChange change;
+        change.borderWidthScope = Scope::Table; // without an alignment nothing follows
+        change.borderWidth = 3;
+        change.hAlignScope = scope;
+        change.hAlign = "right";
+        ASSERT_TRUE(CtTableOps::change_props(desc, 0, 0, change));
+        const auto f_alignments = [&desc](const size_t row, const size_t col) {
+            std::string ret;
+            for (const CtWidgetDesc& object : desc.richTableData[row][col].embeddedWidgets) ret += object.getJustification() + ",";
+            return ret;
+        };
+        EXPECT_EQ(Scope::None == scope ? "left,center,right," : "left,left,right,", f_alignments(0, 0));
+        EXPECT_EQ("left,center,right,", f_alignments(1, 1));
+    }
+}
+
 TEST(TableOps, PropertiesForTheirScope)
 {
     using Scope = CtTableOps::PropsChange::Scope;

@@ -27,14 +27,19 @@
 #include "ct_text_iter_util.h"
 #include "ct_text_commands.h"
 #include "ct_node_commands.h"
+#include "ct_delta_engine.h"
 #include "ct_dialogs.h"
+#include "ct_image.h"
+#include "ct_menu.h"
 #include "ct_protected_area.h"
+#include "ct_timeline_panel.h"
 #include <gtest/gtest.h>
 #include <fstream>
 #include <QClipboard>
 #include <QInputMethodEvent>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QTemporaryDir>
 #include <QTimer>
 
 class CommandUndoRedoTests : public GuiTest {};
@@ -1110,4 +1115,303 @@ TEST_F(TypingTest, SelectAllDuringAComposition)
     step_back();
     EXPECT_EQ(before, text());
     expect_page_is_the_model();
+}
+
+// The alignment of lines with objects. In the texts of these tests a digit is an object
+class AlignmentTest : public TypingTest
+{
+protected:
+    struct Part { const char* text; const char* alignment; };
+    using Parts = std::vector<Part>;
+
+    void SetUp() override {
+        CtConfig::GetCtConfig()->import_preferences(CtConfig::defaults());
+        TypingTest::SetUp();
+        _path = fs::path{_dir.path().toStdString()} / "alignment.ctbx";
+        ASSERT_TRUE(_pWin->file_save_as(_path));
+        show(_letterId);
+        run("tree_node_toggle_wrap"); // only these lines can be filled
+        ASSERT_TRUE(node(_letterId).get_node_line_wrap());
+    }
+    static CtWidgetDesc object(const char digit) {
+        switch (digit) {
+            case '1': return CtImagePng::make_desc(CtPixbuf::create(20, 20));
+            case '2': return CtTableOps::make_table(1, 1, 60);
+            case '3': return CtImageLatex::make_desc("x^2");
+            case '4': return CtHorizLine::make_desc();
+            case '5': return CtImageEmbFile::make_desc("file.txt", "data", 1);
+            default:  return CtImageAnchor::make_desc("anchor");
+        }
+    }
+    // The positions from first to last get the alignment newAlignment
+    static CtNodeContent content_of(const Parts& parts, const int first = 0, const int last = 0, const std::string& newAlignment = "") {
+        CtNodeContent content;
+        int position{0};
+        for (const Part& part : parts) {
+            for (const char* p = part.text; *p; ++p, ++position) {
+                const std::string alignment = position >= first and position < last ? newAlignment : part.alignment;
+                if (*p >= '1' and *p <= '6') {
+                    CtWidgetDesc desc = object(*p);
+                    if (not alignment.empty()) desc.setProperty("justification", alignment);
+                    content.append(desc);
+                }
+                else if (alignment.empty()) content.append(std::string{*p});
+                else content.append(std::string{*p}, {{"justification", alignment}});
+            }
+        }
+        return content;
+    }
+    // A page with a table of one cell, which has this content
+    static CtNodeContent page_with_cell(const CtNodeContent& content, const std::string& halign) {
+        CtCellContent cell;
+        int offset{0};
+        for (const CtContentElement& element : content.getElements()) {
+            if (element.isTextSpan()) cell.textSpans.push_back(element.textSpan);
+            else {
+                cell.embeddedWidgets.push_back(element.widget);
+                cell.embeddedWidgets.back().setProperty("char_offset", std::to_string(offset));
+            }
+            offset += static_cast<int>(element.length());
+        }
+        CtWidgetDesc table = CtTableOps::make_table({{cell}}, 200);
+        (void)CtTableOps::set_cell_halign(table, 0, 0, halign);
+        CtNodeContent page;
+        page.append(CtString{"a"});
+        page.append(table);
+        return page;
+    }
+    void set_page(const CtNodeContent& content) {
+        bridge().endWidgetEdit();
+        _pWin->get_text_view().setFocus();
+        bridge().cancelTextEditSession();
+        _pWin->user_active() = false;
+        buildBufferFromContent(content, buffer());
+        _pWin->user_active() = true;
+        bridge().getDocumentModel()->getNodeById(_letterId)->getContent() = buildContentFromBuffer(buffer());
+        bridge().beginTextEditSession(_letterId);
+        QApplication::processEvents();
+        _pWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
+        ASSERT_TRUE(_pWin->file_save(false/*need_vacuum*/));
+        _stepsBefore = steps();
+    }
+    // The first letter of the alignment of each position, or a point. In brackets what is in a table: first the texts of a cell, then its objects
+    static std::string alignments(const CtNodeContent& content) {
+        std::string ret;
+        const auto f_text = [&ret](const CtTextSpan& span) { ret.append(span.length(), span.getAttribute("justification", ".").front()); };
+        for (const CtContentElement& element : content.getElements()) {
+            if (element.isTextSpan()) { f_text(element.textSpan); continue; }
+            ret += element.widget.getJustification().front(); // each object has one
+            for (const auto& row : element.widget.richTableData) for (const CtCellContent& cell : row) {
+                ret += "[";
+                for (const CtTextSpan& span : cell.textSpans) f_text(span);
+                for (const CtWidgetDesc& desc : cell.embeddedWidgets) ret += desc.getJustification().front();
+                ret += "]";
+            }
+        }
+        return ret;
+    }
+    std::string in_page() { return alignments(buildContentFromBuffer(buffer())); }
+    std::string in_model() { return alignments(bridge().getDocumentModel()->getNodeById(_letterId)->getContent()); }
+    std::string in_file() {
+        CtMainWin* const pOther = open_document(_path);
+        const CtTreeIter treeIter = pOther->get_tree_store().get_node_from_node_id(_letterId);
+        pOther->get_tree_view().set_cursor_safe(treeIter); // with the widgets of the objects
+        QApplication::processEvents();
+        const std::string ret = alignments(buildContentFromBuffer(treeIter.get_node_text_buffer()));
+        close_window(pOther);
+        return ret;
+    }
+    // In the page, in the document in memory and in the file
+    void expect_alignments(const CtNodeContent& content, const char* when) {
+        const std::string expected = alignments(content);
+        EXPECT_EQ(expected, in_page()) << when;
+        EXPECT_EQ(expected, in_model()) << when << ", in memory";
+        EXPECT_TRUE(_pWin->get_file_save_needed()) << when;
+        ASSERT_TRUE(_pWin->file_save(false/*need_vacuum*/));
+        EXPECT_FALSE(_pWin->get_file_save_needed()) << when;
+        EXPECT_EQ(expected, in_file()) << when << ", in the file";
+    }
+    void run(const std::string& command) {
+        _pWin->get_ct_menu().find_action(command)->pAction->trigger();
+        QApplication::processEvents();
+    }
+    // What was done after set_page is one step
+    void expect_one_step(const CtNodeContent& before, const CtNodeContent& after) {
+        EXPECT_EQ(_stepsBefore + 1u, steps());
+        expect_alignments(after, "after the change");
+        step_back();
+        EXPECT_EQ(_stepsBefore, steps());
+        expect_alignments(before, "after the undo");
+        step_ahead();
+        EXPECT_EQ(_stepsBefore + 1u, steps());
+        expect_alignments(after, "after the redo");
+        step_back();
+        EXPECT_EQ(alignments(before), in_page());
+        step_ahead();
+        EXPECT_EQ(alignments(after), in_page());
+    }
+    static void select(const CtTextBufferPtr& pBuffer, const int start, const int end) {
+        pBuffer->select_range(pBuffer->get_iter_at_offset(start), pBuffer->get_iter_at_offset(end));
+        QApplication::processEvents();
+    }
+    CtTableRich* table() { return dynamic_cast<CtTableRich*>(get_anchored_widget(buffer()->get_iter_at_offset(1))); }
+    CtTextBufferPtr enter_cell() {
+        table()->set_current_row_column(0, 0);
+        table()->grab_focus();
+        QApplication::processEvents();
+        return table()->get_cell_buffer(0, 0);
+    }
+    // Where the first object of the cell is, from 0 (left) to 1 (right)
+    double place_in_cell() {
+        QApplication::processEvents();
+        const CtAnchoredWidget* const pObject = get_anchored_widgets(table()->get_cell_buffer(0, 0)).front();
+        const QRect cellRect = table()->cell_rect(0, 0);
+        return static_cast<double>(pObject->mapTo(table(), pObject->rect().center()).x() - cellRect.left()) / cellRect.width();
+    }
+
+    static inline const std::vector<std::string> ALL{"left", "center", "right", "fill"};
+    QTemporaryDir _dir;
+    fs::path _path;
+};
+
+TEST_F(AlignmentTest, LinesWithObjects)
+{
+    // start and end are the selection, first and last the positions of its lines without the last line end
+    struct Case { const char* name; Parts parts; int start, end, first, last; };
+    for (const Case& test : std::vector<Case>{
+            {"picture", {{"a\n1\nb", ""}}, 2, 2, 2, 3},
+            {"table", {{"a\n", ""}, {"2\n", "right"}, {"b", ""}}, 2, 3, 2, 3},
+            {"formula", {{"a\n", "right"}, {"3\n", "center"}, {"b", ""}}, 2, 2, 2, 3},
+            {"horizontal line", {{"a\n4\nb", ""}}, 2, 2, 2, 3},
+            {"attached file and anchor", {{"a\n", ""}, {"5", "center"}, {"6", "right"}, {"\nb", ""}}, 2, 2, 2, 4},
+            {"object before the text", {{"1", ""}, {" text ", "center"}, {"3", "right"}, {" more\nb", ""}}, 3, 3, 0, 13},
+            {"object behind the text", {{"text 13\n", ""}, {"b1", "right"}}, 0, 0, 0, 7},
+            {"only an object", {{"1", ""}}, 0, 0, 0, 1},
+            {"last line", {{"1\n", "center"}, {"2", ""}}, 2, 3, 2, 3},
+            {"several lines", {{"a\n", ""}, {"1\n", "center"}, {"2 text\n", "right"}, {"3", "fill"}, {"4\nb5", ""}}, 2, 13, 2, 13}}) {
+        for (const std::string& alignment : ALL) {
+            SCOPED_TRACE(std::string{test.name} + ", " + alignment);
+            set_page(content_of(test.parts));
+            ASSERT_EQ(alignments(content_of(test.parts)), in_page());
+            select(buffer(), test.start, test.end);
+            run("fmt_justify_" + alignment);
+            expect_one_step(content_of(test.parts), content_of(test.parts, test.first, test.last, alignment));
+            if (HasFailure()) break;
+        }
+    }
+}
+
+// Several steps at once, as with the list of the steps
+TEST_F(AlignmentTest, ListOfSteps)
+{
+    const Parts parts{{"a\n", ""}, {"1", "right"}, {" text ", ""}, {"3\n", "center"}, {"b", ""}};
+    set_page(content_of(parts));
+    place(2);
+    for (const std::string& alignment : ALL) run("fmt_justify_" + alignment);
+    EXPECT_EQ(_stepsBefore + 4u, steps());
+    bridge().undo(4);
+    EXPECT_EQ(_stepsBefore, steps());
+    expect_alignments(content_of(parts), "after the undo");
+    bridge().redo(3);
+    expect_alignments(content_of(parts, 2, 10, "right"), "after the redo");
+    bridge().undo(2);
+    expect_alignments(content_of(parts, 2, 10, "left"), "after the second undo");
+}
+
+TEST_F(AlignmentTest, OtherCommands)
+{
+    const Parts parts{{"word\n", ""}, {"1", "right"}, {" text ", "center"}, {"3\n", "center"}, {"b", ""}};
+    set_page(content_of(parts));
+    select(buffer(), 5, 13);
+    run("fmt_rm");
+    expect_one_step(content_of(parts), content_of(parts, 5, 13, ""));
+
+    // The format of another text
+    set_page(content_of(parts));
+    place(8);
+    run("fmt_clone");
+    select(buffer(), 0, 7);
+    run("fmt_latest");
+    expect_one_step(content_of(parts), content_of(parts, 0, 7, "center"));
+}
+
+// The timeline has the step, and can go back and ahead with it
+TEST_F(AlignmentTest, Timeline)
+{
+    const Parts parts{{"a\n", ""}, {"1", "right"}, {" text ", ""}, {"3\n", "center"}, {"b", ""}};
+    set_page(content_of(parts));
+    const size_t numBefore = _pWin->get_timeline_panel()->get_all_entries().size();
+    place(2);
+    run("fmt_justify_fill");
+    const std::vector<CtTimelineEntry> entries = _pWin->get_timeline_panel()->get_all_entries(); // the newest first
+    ASSERT_GT(entries.size(), numBefore);
+    CtNodeContent content = buildContentFromBuffer(buffer());
+    const auto itEnd = entries.begin() + static_cast<std::ptrdiff_t>(entries.size() - numBefore);
+    for (auto it = entries.begin(); it != itEnd; ++it) ASSERT_TRUE(CtDeltaEngine::applyReverse(content, it->deltaData)) << it->deltaData;
+    EXPECT_EQ(alignments(content_of(parts)), alignments(content));
+    for (auto it = itEnd; it != entries.begin(); ) ASSERT_TRUE(CtDeltaEngine::applyForward(content, (--it)->deltaData)) << it->deltaData;
+    EXPECT_EQ(alignments(content_of(parts, 2, 10, "fill")), alignments(content));
+}
+
+TEST_F(AlignmentTest, LinesInACell)
+{
+    const Parts parts{{"a\n", ""}, {"1", ""}, {" text ", "right"}, {"3\n", "center"}, {"5", ""}};
+    for (const char* halign : {"left", "center", "right"}) {
+        for (const std::string& alignment : ALL) {
+            for (const bool isLastLine : {false, true}) {
+                SCOPED_TRACE(ct_format("cell {}, {}, last line {}", halign, alignment, isLastLine));
+                const CtNodeContent before = page_with_cell(content_of(parts), halign);
+                const CtNodeContent after = page_with_cell(isLastLine ? content_of(parts, 11, 12, alignment) : content_of(parts, 2, 10, alignment), halign);
+                set_page(before);
+                ASSERT_EQ(alignments(before), in_page());
+                const CtTextBufferPtr pCell = enter_cell();
+                select(pCell, isLastLine ? 11 : 2, isLastLine ? 11 : 2);
+                run("fmt_justify_" + alignment);
+                if (alignments(before) == alignments(after)) EXPECT_EQ(_stepsBefore, steps()); // an object is on the left already
+                else expect_one_step(before, after);
+
+                // The table is built again, and changed
+                bridge().endWidgetEdit();
+                show(_areaId);
+                show(_letterId);
+                _pWin->re_load_current_buffer();
+                EXPECT_EQ(alignments(after), in_page());
+                CtTableStyle style = table()->getTableStyle();
+                style.borderWidth = 3;
+                set_table_style(table(), style);
+                EXPECT_EQ(alignments(after), in_page());
+                if (HasFailure()) return;
+            }
+        }
+    }
+}
+
+// An object without an alignment of its own has the one of its cell, also when that changes
+TEST_F(AlignmentTest, AlignmentOfTheCell)
+{
+    const CtNodeContent content = content_of({{"1\n", ""}, {"3", ""}});
+    set_page(page_with_cell(content, "center"));
+    EXPECT_NEAR(0.5, place_in_cell(), 0.05);
+    EXPECT_EQ(alignments(page_with_cell(content, "center")), in_page());
+    _pWin->get_ct_actions()->curr_table_anchor = table();
+    (void)enter_cell();
+    run("table_cell_align_right");
+    EXPECT_GT(place_in_cell(), 0.9);
+    step_back();
+    EXPECT_NEAR(0.5, place_in_cell(), 0.05);
+    EXPECT_EQ(in_model(), in_page());
+
+    // One that has the same alignment as the cell follows it too: older documents have it in all the objects
+    const CtNodeContent withOwn = content_of({{"1\n", "center"}, {"3", "right"}});
+    set_page(page_with_cell(withOwn, "center"));
+    _pWin->get_ct_actions()->curr_table_anchor = table();
+    (void)enter_cell();
+    run("table_cell_align_left");
+    EXPECT_LT(place_in_cell(), 0.1);
+    EXPECT_EQ("right", table()->to_widget_desc(1).richTableData[0][0].embeddedWidgets[1].getJustification());
+    EXPECT_EQ(in_model(), in_page());
+    step_back();
+    EXPECT_NEAR(0.5, place_in_cell(), 0.05);
+    EXPECT_EQ(alignments(page_with_cell(withOwn, "center")), in_page());
+    EXPECT_EQ(in_model(), in_page());
 }

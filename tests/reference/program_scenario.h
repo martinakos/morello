@@ -44,6 +44,8 @@
 //   again that all the text has adds it there, and takes it away in Morello.
 // - Enter in the place of one selected character, with the cursor behind it: cherrytree-docmodel does
 //   not go on with the list.
+// - The alignment of a line with an object, and taking the formats away from an object: in
+//   cherrytree-docmodel the undo leaves the new alignment in the object.
 // The tests of Morello for them are its own.
 
 #pragma once
@@ -241,6 +243,14 @@ inline bool format_is_different(const std::vector<ScenarioChar>& chars, int a, i
     }
     return isObject and not common.empty();
 }
+// Whether there is an object from a to b, or in their lines
+inline bool has_object(const std::vector<ScenarioChar>& chars, int a, int b, const bool ofLines)
+{
+    const int count = static_cast<int>(chars.size());
+    while (ofLines and not starts_line(chars, a)) --a;
+    while (ofLines and b < count and "\n" != chars[static_cast<size_t>(b)].text) ++b;
+    return std::any_of(chars.begin() + a, chars.begin() + b, [](const ScenarioChar& c) { return c.text.empty(); });
+}
 inline bool typing_is_different(const std::vector<ScenarioChar>& chars, const int a, const int b)
 {
     return (starts_line(chars, a) and has_own_line_format(chars, a, b)) or is_beside_object(chars, a, b);
@@ -348,7 +358,9 @@ template<class E> void run_program_scenario(std::ostream& os, E& e, const uint32
             case 10: case 11: case 12: case 13: { const int action = rnd(14); what = "format " + std::to_string(action);
                 const bool ofLines = 4 == action or 5 == action or (action >= 10 and action <= 12);
                 e.select(ofLines ? lines_a : a, ofLines ? lines_b : b);
+                const bool ofAlignment = 10 == action or 11 == action or 13 == action;
                 if (13 != action and format_is_different(chars, f_start(), f_end(), ofLines)) what = "no " + what;
+                else if (ofAlignment and has_object(chars, f_start(), f_end(), ofLines)) what = "no " + what;
                 else scenario_format(e.actions(), action); } break;
             case 14: case 15: { const int action = rnd(4); what = "lines " + std::to_string(action);
                 if (action < 3 and not same_lines_selection(chars, lines_a, lines_b)) { what = "no " + what; break; }

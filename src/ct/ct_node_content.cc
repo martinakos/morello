@@ -539,6 +539,17 @@ CtDeletedContent CtNodeContent::extractRange(int start, int length) const
     return extracted;
 }
 
+// The alignment is the only format of a line that an object has too, as a property
+static bool isFormatOfObjects(const std::string& attribute)
+{
+    return attribute == CtConst::TAG_JUSTIFICATION;
+}
+
+static CtFormatChange::SpanChange objectFormat(const CtWidgetDesc& widget, const int offset, const std::string& attribute)
+{
+    return {offset, 1, widget.getProperty(attribute), widget.properties.count(attribute) > 0};
+}
+
 // Apply formatting to range
 CtFormatChange CtNodeContent::applyFormat(int start, int length, const std::string& attribute, const std::string& value)
 {
@@ -589,6 +600,10 @@ CtFormatChange CtNodeContent::applyFormat(int start, int length, const std::stri
 
             change.changes.emplace_back(textOffset, elemLen, oldValue, hadAttribute);
             span.setAttribute(attribute, value);
+        }
+        else if (isFormatOfObjects(attribute)) {
+            change.changes.push_back(objectFormat(elem.widget, textOffset, attribute));
+            elem.widget.setProperty(attribute, value);
         }
 
         textOffset += elemLen;
@@ -656,6 +671,11 @@ CtFormatChange CtNodeContent::removeFormat(int start, int length, const std::str
             change.changes.emplace_back(textOffset, elemLen, oldValue, hadAttribute);
             span.removeAttribute(attribute);
         }
+        else if (isFormatOfObjects(attribute)) {
+            change.changes.push_back(objectFormat(elem.widget, textOffset, attribute));
+            // as in the page: every object has an alignment
+            if (!change.changes.back().oldValue.empty()) elem.widget.setProperty(attribute, CtConst::TAG_PROP_VAL_LEFT);
+        }
 
         textOffset += elemLen;
         remaining -= elemLen;
@@ -687,6 +707,9 @@ CtFormatChange CtNodeContent::captureFormatState(int start, int length, const st
                 bool had = elem.textSpan.hasAttribute(attribute);
                 std::string oldVal = elem.textSpan.getAttribute(attribute);
                 change.changes.emplace_back(overlapStart, overlapLen, oldVal, had);
+            }
+            else if (isFormatOfObjects(attribute)) {
+                change.changes.push_back(objectFormat(elem.widget, pos, attribute));
             }
         }
         pos += elemLen;
@@ -928,7 +951,7 @@ void CtNodeContent::restoreFormat(int start, int /*length*/, const std::string& 
             _splitSpanAtOffset(endLoc.elementIndex, endLoc.offsetInElement);
         }
 
-        // Now restore the attribute on all text spans in [spanOffset, spanOffset+spanLength)
+        // Now restore the attribute on all text spans and objects in [spanOffset, spanOffset+spanLength)
         size_t idx = loc.elementIndex;
         int remaining = spanChange.spanLength;
         while (remaining > 0 && idx < _elements.size()) {
@@ -940,6 +963,10 @@ void CtNodeContent::restoreFormat(int start, int /*length*/, const std::string& 
                 } else {
                     elem.textSpan.removeAttribute(attribute);
                 }
+            }
+            else if (isFormatOfObjects(attribute)) {
+                if (spanChange.hadAttribute) elem.widget.setProperty(attribute, spanChange.oldValue);
+                else elem.widget.properties.erase(attribute);
             }
             remaining -= elemLen;
             ++idx;

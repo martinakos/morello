@@ -689,6 +689,54 @@ TEST_F(AgentServerGUI, ObjectsStayWhereTheXmlHasThem)
     EXPECT_NE(std::string::npos, xml.find("two")) << xml;
 }
 
+// The alignment of a line is also the one of its objects, and the cells that an agent aligns take their objects with them
+TEST_F(AgentServerGUI, AlignmentOfALineWithObjects)
+{
+    const int64_t nodeId = call_ok("add_node", {{"name", "Aligned"}, {"content", "one\n two\nthree"}, {"markdown", false}})["id"].get<int64_t>();
+    _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(nodeId));
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    pBuffer->place_cursor(pBuffer->get_iter_at_offset(4));
+    _pWin->get_ct_actions()->object_insert(CtImageAnchor::make_desc("here"), "Insert anchor");
+    const auto f_of = [](const CtNodeContent& content) {
+        std::string ret;
+        for (const CtContentElement& element : content.getElements()) {
+            if (element.isWidget()) ret += element.widget.getJustification().front();
+            else ret.append(element.length(), element.textSpan.getAttribute("justification", ".").front());
+        }
+        return ret;
+    };
+    const auto f_alignments = [&]() {
+        const std::string inPage = f_of(buildContentFromBuffer(pBuffer));
+        EXPECT_EQ(inPage, f_of(bridge().getDocumentModel()->getNodeById(nodeId)->getContent()));
+        return inPage;
+    };
+    EXPECT_EQ("....l..........", f_alignments());
+    call_ok("format_text", {{"id", nodeId}, {"text", "two"}, {"set", {{"justification", "center"}}}});
+    EXPECT_EQ("....cccccc.....", f_alignments());
+    EXPECT_TRUE(bridge().undo());
+    EXPECT_EQ("....l..........", f_alignments());
+    EXPECT_TRUE(bridge().redo());
+    EXPECT_EQ("....cccccc.....", f_alignments());
+    call_ok("format_text", {{"id", nodeId}, {"text", "two"}, {"remove", {"justification"}}});
+    EXPECT_EQ("....l..........", f_alignments());
+    EXPECT_TRUE(bridge().undo());
+    EXPECT_EQ("....cccccc.....", f_alignments());
+
+    CtWidgetDesc table = CtTableOps::make_table(1, 1, 60);
+    table.richTableData[0][0].embeddedWidgets.push_back(CtImageAnchor::make_desc("there", "center"));
+    CtTableStyle style;
+    style.tableHAlignDefault = "center";
+    style.toWidgetDesc(table);
+    pBuffer->place_cursor(pBuffer->begin());
+    _pWin->get_ct_actions()->object_insert(table, "Insert table");
+    const auto f_in_cell = [&]() { return tables_of(nodeId).at(0).richTableData[0][0].embeddedWidgets.at(0).getJustification(); };
+    EXPECT_EQ("center", f_in_cell());
+    call_ok("edit_table", {{"id", nodeId}, {"object_index", 0}, {"expect_kind", "table"}, {"operations", json::array({{{"op", "style_table"}, {"halign", "right"}}})}});
+    EXPECT_EQ("left", f_in_cell());
+    EXPECT_TRUE(bridge().undo());
+    EXPECT_EQ("center", f_in_cell());
+}
+
 // Headings, small, superscript and subscript are values of one property, and so are monospace and the fonts
 TEST_F(AgentServerGUI, RemoveOneOfTheAttributesThatShareAProperty)
 {
