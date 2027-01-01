@@ -389,6 +389,11 @@ msgstr "JI agentin jumys istep turǵan Morello baǵdarlamasyna qosý"
 msgid "The documents to open"
 msgstr "Ashylatyn qujattar"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Bul qadamdy boldyrmaý nemese qaıtarý múmkin emes, sebebi bettiń mátini qazir basqasha. Bet sol kúıinde qalady."
+
 msgid "About Morello"
 msgstr "Málimetter"
 

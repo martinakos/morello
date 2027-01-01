@@ -27,9 +27,13 @@
 #include "ct_text_iter_util.h"
 #include "ct_text_commands.h"
 #include "ct_node_commands.h"
+#include "ct_dialogs.h"
+#include "ct_protected_area.h"
 #include <gtest/gtest.h>
 #include <fstream>
+#include <QMessageBox>
 #include <QMimeData>
+#include <QTimer>
 
 class CommandUndoRedoTests : public GuiTest {};
 
@@ -583,4 +587,279 @@ TEST_F(CommandUndoRedoTests, PasteRichTextPreservesFormattingAfterRedo)
     ASSERT_TRUE(isBoldAtOffset(0)) << "Pasted text lost its bold formatting after undo+redo";
 
     close_window(pWin);
+}
+
+// Each word that the user types in a page is a step, whatever came before it
+class TypingTest : public GuiTest
+{
+protected:
+    void SetUp() override {
+        _pWin = new_window();
+        _pWin->show();
+        _pWin->activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+        _letterId = add_node("Letter", "Dear Ann. ");
+        _areaId = add_node("Area", "secret");
+        show(_letterId);
+        type_at(10, "one two ");
+        ASSERT_EQ("Dear Ann. one two ", text());
+        _stepsBefore = steps();
+    }
+    void TearDown() override { close_window(_pWin); }
+    CtCommandBridge& bridge() { return *_pWin->get_command_bridge(); }
+    CtProtectedAreas& areas() { return _pWin->get_protected_areas(); }
+    CtTreeIter node(const int64_t id) { return _pWin->get_tree_store().get_node_from_node_id(id); }
+    CtTextBufferPtr buffer() { return _pWin->curr_buffer(); }
+    std::string text() { return node(_letterId).get_node_text_buffer()->get_text().raw(); }
+    std::string text_in_model() { return bridge().getDocumentModel()->getNodeById(_letterId)->getContent().getText().raw(); }
+    size_t steps() { return bridge().getUndoStackDescriptions().size(); }
+    int64_t add_node(const char* name, const char* text, const int64_t parentId = 0) {
+        CtNodeProps props;
+        props.name = name;
+        CtNodeContent content;
+        content.insertText(0, text, {});
+        const int64_t id = _pWin->get_tree_store().node_id_get();
+        bridge().pushNodeCommand(std::make_unique<AddNodeCommand>(bridge().getDocumentModel().get(), id, parentId, -1, props, content));
+        return id;
+    }
+    void show(const int64_t id) {
+        _pWin->get_tree_view().set_cursor_safe(node(id));
+        _pWin->get_text_view().setFocus();
+        QApplication::processEvents();
+    }
+    void place(const int offset) {
+        buffer()->place_cursor(buffer()->get_iter_at_offset(offset));
+        QApplication::processEvents();
+    }
+    // Where the keyboard is: the page or a cell
+    void type(const char* text) { GuiEventSimulator::simulate_text_typed(&_pWin->active_text_view(), text); }
+    void type_at(const int offset, const char* text) { place(offset); type(text); }
+    void step_back()  { _pWin->get_ct_actions()->requested_step_back(); QApplication::processEvents(); }
+    void step_ahead() { _pWin->get_ct_actions()->requested_step_ahead(); QApplication::processEvents(); }
+    void protect_area() {
+        CtString error;
+        ASSERT_TRUE(areas().protect(node(_areaId), "swordfish", error)) << error.raw();
+    }
+    void lock_area() {
+        CtString error;
+        ASSERT_TRUE(areas().lock(_areaId, error)) << error.raw();
+        QApplication::processEvents();
+    }
+    void expect_page_is_the_model() {
+        const auto pNode = bridge().getDocumentModel()->getNodeById(_letterId);
+        EXPECT_EQ(pNode->getContent().toXml(), buildContentFromBuffer(node(_letterId).get_node_text_buffer()).toXml());
+    }
+    // A word at the start of the page, and all the steps back and ahead
+    void expect_typing_is_recorded() {
+        const std::string before = text();
+        type_at(0, "Monday ");
+        EXPECT_EQ("Monday " + before, text());
+        expect_page_is_the_model();
+        step_back();
+        EXPECT_EQ(before, text());
+        step_ahead();
+        EXPECT_EQ("Monday " + before, text());
+        step_back();
+        EXPECT_EQ(before, text());
+        expect_page_is_the_model();
+    }
+    // The text changes and no step knows it
+    void change_without_a_step(const int offset, const char* text) {
+        bridge().cancelTextEditSession();
+        _pWin->user_active() = false;
+        (void)buffer()->insert(buffer()->get_iter_at_offset(offset), text);
+        _pWin->user_active() = true;
+        bridge().beginTextEditSession(_letterId);
+        ASSERT_EQ(this->text(), text_in_model());
+    }
+    // Runs f_run and returns the text of the message that it shows
+    static QString message_of(const std::function<void()>& f_run) {
+        QString message;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            if (auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+                message = pBox->text();
+                pBox->close();
+            }
+        });
+        timer.start(20);
+        CtDialogs::set_no_gui(false);
+        f_run();
+        CtDialogs::set_no_gui(true);
+        return message;
+    }
+    CtMainWin* _pWin{nullptr};
+    int64_t _letterId{0}, _areaId{0};
+    size_t _stepsBefore{0};
+};
+
+TEST_F(TypingTest, AfterAnAreaIsLocked)
+{
+    protect_area();
+    lock_area();
+    expect_typing_is_recorded();
+    step_back();
+    EXPECT_EQ("Dear Ann. one ", text());
+}
+
+// The page on the screen is in the area
+TEST_F(TypingTest, AfterTheAreaOfThePageIsUnlocked)
+{
+    protect_area();
+    std::swap(_letterId, _areaId);
+    show(_letterId);
+    CtString error;
+    ASSERT_TRUE(areas().lock(_letterId, error)) << error.raw();
+    ASSERT_TRUE(areas().unlock(_letterId, "swordfish", error)) << error.raw();
+    _pWin->re_load_current_buffer();
+    ASSERT_EQ("secret", text());
+    ASSERT_EQ(text(), _pWin->get_text_view().get_buffer()->get_text().raw());
+    expect_typing_is_recorded();
+}
+
+TEST_F(TypingTest, AfterAnAreaIsLockedWithTheCursorInACell)
+{
+    protect_area();
+    CtCellContent cell;
+    cell.textSpans.push_back(CtTextSpan{CtString{"cell"}});
+    CtTableRich* const pTable = insert_rich_table(_pWin, {{cell}}, 100, 0);
+    ASSERT_TRUE(pTable);
+    _pWin->text_undo_point(_pWin->get_text_view());
+    const auto f_cell = [&]() {
+        auto pNow = dynamic_cast<CtTableRich*>(get_anchored_widget(buffer()->begin()));
+        return pNow ? pNow->get_cell_buffer(0, 0)->get_text().raw() : "no table";
+    };
+    pTable->set_current_row_column(0, 0);
+    pTable->grab_focus();
+    QApplication::processEvents();
+    ASSERT_TRUE(bridge().isTrackingRichCell());
+    _pWin->active_text_view().get_buffer()->place_cursor(_pWin->active_text_view().get_buffer()->end());
+    type(" price");
+    lock_area();
+    expect_page_is_the_model();
+    EXPECT_EQ("cell price", f_cell());
+    ASSERT_TRUE(_pWin->active_text_view().is_table_cell()) << "the cell has lost the keyboard";
+    type(" list");
+    EXPECT_EQ("cell price list", f_cell());
+    step_back();
+    EXPECT_EQ("cell price ", f_cell());
+    step_back();
+    EXPECT_EQ("cell price", f_cell());
+    step_back();
+    step_back();
+    EXPECT_EQ("cell", f_cell());
+    expect_page_is_the_model();
+}
+
+// Its page is not shown
+TEST_F(TypingTest, AfterTheRedoOfANewNode)
+{
+    (void)add_node("New", "", _letterId);
+    step_back();
+    step_ahead();
+    ASSERT_EQ(_letterId, _pWin->curr_tree_iter().get_node_id());
+    expect_typing_is_recorded();
+}
+
+TEST_F(TypingTest, AfterARedoWithoutAStep)
+{
+    step_back();
+    type("x");
+    step_ahead();
+    ASSERT_EQ("Dear Ann. one x", text());
+    type_at(0, "Monday ");
+    ASSERT_EQ("Monday Dear Ann. one x", text());
+    step_back();
+    EXPECT_EQ("Dear Ann. one x", text());
+    step_back();
+    EXPECT_EQ("Dear Ann. one ", text());
+    expect_page_is_the_model();
+}
+
+TEST_F(TypingTest, ObjectAfterAWord)
+{
+    protect_area();
+    lock_area();
+    type_at(static_cast<int>(text().size()), "end");
+    ASSERT_NO_THROW(_pWin->get_ct_actions()->horiz_line_insert());
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ("Dear Ann. one two end", text());
+    step_back();
+    EXPECT_EQ("Dear Ann. one two ", text());
+}
+
+// The user hears why nothing happens, the text stays, and the steps before can be reached
+TEST_F(TypingTest, StepOfAnotherText)
+{
+    place(0);
+    change_without_a_step(3, "XYZ");
+    const std::string before = text();
+    ASSERT_EQ("DeaXYZr Ann. one two ", before);
+    EXPECT_FALSE(message_of([this]() { step_back(); }).isEmpty());
+    EXPECT_EQ(before, text());
+    expect_page_is_the_model();
+    EXPECT_EQ(_stepsBefore - 1, steps());
+    EXPECT_FALSE(bridge().canRedo());
+    expect_typing_is_recorded();
+    // with the list of the steps it ends at the first one that is refused
+    EXPECT_FALSE(message_of([this]() { bridge().undo(2); }).isEmpty());
+    EXPECT_EQ(before, text());
+    EXPECT_EQ(_stepsBefore - 2, steps());
+}
+
+TEST_F(TypingTest, RedoOfAnotherText)
+{
+    step_back();
+    step_back();
+    ASSERT_EQ("Dear Ann. ", text());
+    change_without_a_step(3, "XYZ");
+    EXPECT_FALSE(message_of([this]() { step_ahead(); }).isEmpty());
+    EXPECT_EQ("DeaXYZr Ann. ", text());
+    expect_page_is_the_model();
+    EXPECT_EQ(_stepsBefore - 2, steps());
+    expect_typing_is_recorded();
+}
+
+// Several parts in one step: when one of them cannot be done, none is
+TEST_F(TypingTest, PartOfAStepOfAnotherText)
+{
+    bridge().endTextEditSession();
+    bridge().beginTextEditSession(_letterId);
+    (void)buffer()->insert(buffer()->get_iter_at_offset(5), "Miss ");
+    (void)buffer()->insert(buffer()->end(), "end");
+    bridge().endTextEditSession();
+    ASSERT_EQ(_stepsBefore + 1, steps());
+    change_without_a_step(4, "XYZ");
+    const std::string before = text();
+    // the last part is after the place that is different
+    (void)message_of([this]() { step_back(); });
+    EXPECT_EQ(before, text());
+    expect_page_is_the_model();
+    EXPECT_EQ(_stepsBefore, steps());
+    expect_typing_is_recorded();
+}
+
+TEST_F(TypingTest, TickOfAToDoItem)
+{
+    const CtString box = _pWin->get_ct_config()->charsTodo[0], ticked = _pWin->get_ct_config()->charsTodo[1];
+    type_at(0, "\n");
+    place(0);
+    (void)buffer()->insert(buffer()->begin(), box + " item");
+    _pWin->text_undo_point(_pWin->get_text_view());
+    type_at(static_cast<int>(buffer()->get_text().size()), "last ");
+    const CtString before = buffer()->get_text();
+    ASSERT_EQ(0u, before.raw().find(box.raw()));
+    place(3);
+    EXPECT_TRUE(GuiEventSimulator::simulate_key_press(&_pWin->get_text_view(), Qt::Key_Space, Qt::ControlModifier));
+    ASSERT_EQ(0u, text().find(ticked.raw()));
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ(before.raw(), text());
+    step_ahead();
+    EXPECT_EQ(0u, text().find(ticked.raw()));
+    step_back();
+    step_back();
+    EXPECT_EQ(std::string::npos, text().find("last"));
+    expect_page_is_the_model();
 }

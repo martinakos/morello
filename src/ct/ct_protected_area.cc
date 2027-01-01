@@ -26,6 +26,7 @@
 #include "ct_logging.h"
 #include "ct_command.h"
 #include "ct_storage_control.h"
+#include "ct_text_view.h"
 #include "ct_timeline_panel.h"
 #include "ct_misc_utils.h"
 
@@ -579,7 +580,10 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     }
 
     // Typing in progress ends here, while its node is still in the tree
-    if (auto* pBridge = _pCtMainWin->get_command_bridge()) pBridge->endTextEditSession();
+    if (auto* pBridge = _pCtMainWin->get_command_bridge()) {
+        pBridge->endWidgetEdit();
+        pBridge->endTextEditSession();
+    }
 
     const bool isSealedAgain = _has_changes(rootIter);
     if (isSealedAgain and not _reseal_from_tree(nodeId, rError)) return false;
@@ -631,9 +635,16 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     // Re-applying whatever ends up selected is enough; moving the cursor is left
     // to BridgeObserver::onNodeDeleted, which already does it when the selected
     // node is one of the ones being dropped.
+    // Another page keeps its tables, and the cell that is being edited.
     CtTreeIter currIterAfter = _pCtMainWin->curr_tree_iter();
     if (currIterAfter) {
-        _pCtMainWin->get_tree_store().text_view_apply_textbuffer(currIterAfter, &_pCtMainWin->get_text_view());
+        if (_pCtMainWin->get_text_view().get_buffer() != currIterAfter.get_node_text_buffer()) {
+            _pCtMainWin->get_tree_store().text_view_apply_textbuffer(currIterAfter, &_pCtMainWin->get_text_view());
+        }
+        if (auto* pBridge = _pCtMainWin->get_command_bridge()) {
+            pBridge->beginTextEditSession(currIterAfter.get_node_id());
+            pBridge->resumeCellEdit();
+        }
     }
 
     // What was only read is in the file already

@@ -366,6 +366,11 @@ msgstr "Poveži agenta UI z Morellom, ki teče"
 msgid "The documents to open"
 msgstr "Dokumenti, ki naj se odprejo"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Tega koraka ni mogoče razveljaviti ali ponoviti, ker je besedilo strani zdaj drugačno. Stran ostane takšna, kot je."
+
 msgid "About Morello"
 msgstr "O Morello aplikaciji"
 

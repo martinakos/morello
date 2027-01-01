@@ -23,6 +23,7 @@
  */
 
 #include "ct_treestore.h"
+#include "ct_command_bridge.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_logging.h"
@@ -778,6 +779,9 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     pTextView->setEnabled(static_cast<bool>(pTextBuffer));
     if (CtOcrScan* const pOcrScan = _pCtMainWin->get_ocr_scan()) pOcrScan->page_shown(pTextBuffer);
     if (not pTextBuffer) return;
+    _curr_node_conn.push_back(pTextBuffer->signal_will_change().connect([this, nodeId = treeIter.get_node_id(), pBuffer = pTextBuffer.get()]() {
+        if (_pCtMainWin->user_active()) _pCtMainWin->get_command_bridge()->pageWillChange(nodeId, pBuffer);
+    }));
     // Each change, and not only the first one: the page may have had others before it was shown
     _curr_node_conn.push_back(pTextBuffer->signal_changed().connect([this]() {
         if (_pCtMainWin->user_active()) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);

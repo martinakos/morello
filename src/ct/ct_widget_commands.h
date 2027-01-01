@@ -74,6 +74,7 @@ private:
     int64_t _nodeId;
     int _charOffset;
     CtRecordedOffset _recorded;
+    CtTextAround _around;
     CtWidgetDesc _widgetDesc;
     std::string _description;
     int _oldCursorPos;
@@ -120,6 +121,7 @@ private:
     int64_t _nodeId;
     int _charOffset;
     CtRecordedOffset _recorded;
+    CtTextAround _around;
     CtWidgetDesc _oldWidgetDesc;
     CtWidgetDesc _newWidgetDesc;
     std::string _description;
@@ -168,12 +170,14 @@ public:
 
 private:
     void _applyContent(const CtCellContent& content, int64_t ts);
+    void _checkCell(const CtCellContent& expected) const;
 
     std::shared_ptr<CtDocumentModel> _docModel;
     CtRichCellView* _pView;
     int64_t _nodeId;
     int _widgetCharOffset;
     CtRecordedOffset _recorded;
+    CtTextAround _around;
     size_t _row;
     size_t _col;
     CtCellContent _oldContent;

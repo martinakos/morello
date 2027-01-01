@@ -610,6 +610,78 @@ TEST_F(DrawingGuiTest, UndoAndRedoDuringADrag)
     EXPECT_DOUBLE_EQ(0, strokes()[0].rotation);
 }
 
+// The drag ends, and the canvas is as before it. The right button is also the one on the side of a pen
+TEST_F(DrawingGuiTest, RightButtonDuringADrag)
+{
+    make_canvas();
+    make_rotated_ellipse();
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const std::vector<std::string> undoSteps = undo_steps();
+    for (const CanvasDrag& canvasDrag : CANVAS_DRAGS) {
+        SCOPED_TRACE(canvasDrag.name);
+        pOverlay->setCurrentTool(CtDrawingTool::Scale);
+        click({240, 180}); // selects the ellipse
+        pOverlay->setCurrentTool(canvasDrag.tool);
+        press_and_move(canvasDrag.from, canvasDrag.to);
+        QTest::mousePress(pOverlay, Qt::RightButton, Qt::NoModifier, canvasDrag.to);
+        QApplication::processEvents();
+        if (QWidget* const pMenu = QApplication::activePopupWidget()) pMenu->close();
+        QTest::mouseRelease(pOverlay, Qt::RightButton, Qt::NoModifier, canvasDrag.to);
+        // the left button was released in the menu
+        move(canvasDrag.to + QPoint{15, 15});
+        release(canvasDrag.to + QPoint{15, 15});
+        expect_same_canvases(before, canvases());
+        expect_same_canvases(before, pWin->curr_tree_iter().get_drawing_canvases());
+        EXPECT_EQ(undoSteps, undo_steps());
+        if (HasFailure()) return;
+    }
+}
+
+// Each key does the same as without the drag
+TEST_F(DrawingGuiTest, KeysDuringADrag)
+{
+    pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pWin));
+    make_canvas();
+    make_rotated_ellipse();
+    choose("Ellipse");
+    drag({350, 250}, {420, 300}); // it gets the number of the first one when that is deleted
+    const std::vector<CtDrawingCanvas> before = canvases();
+    struct Pressed { const char* name; Qt::Key key; Qt::KeyboardModifiers modifiers; };
+    for (const Pressed& pressed : {Pressed{"Delete", Qt::Key_Delete, Qt::NoModifier}, Pressed{"Cut", Qt::Key_X, Qt::ControlModifier}, Pressed{"Paste", Qt::Key_V, Qt::ControlModifier}}) {
+        for (const CanvasDrag& canvasDrag : CANVAS_DRAGS) {
+            // while something new is drawn these keys do nothing
+            if (CtDrawingTool::Pencil == canvasDrag.tool or CtDrawingTool::Shape == canvasDrag.tool) continue;
+            SCOPED_TRACE(std::string{pressed.name} + ", " + canvasDrag.name);
+            const auto f_run = [&](const bool dragging) {
+                pOverlay->setCurrentTool(CtDrawingTool::Scale);
+                click({240, 180}); // selects the first ellipse
+                pOverlay->setCurrentTool(CtDrawingTool::Select);
+                shortcut(Qt::Key_C, Qt::ControlModifier);
+                pOverlay->setCurrentTool(canvasDrag.tool);
+                if (dragging) press_and_move(canvasDrag.from, canvasDrag.to);
+                shortcut(pressed.key, pressed.modifiers);
+                if (dragging) {
+                    move(canvasDrag.to + QPoint{10, 10});
+                    release(canvasDrag.to + QPoint{10, 10});
+                }
+                const std::vector<CtDrawingCanvas> after = canvases();
+                while (canvases().size() != before.size() or canvases()[0].strokes.size() != before[0].strokes.size()) {
+                    const size_t numSteps = undo_steps().size();
+                    undo();
+                    if (undo_steps().size() >= numSteps) break;
+                }
+                expect_same_canvases(before, canvases());
+                return after;
+            };
+            const std::vector<CtDrawingCanvas> expected = f_run(false);
+            const std::vector<CtDrawingCanvas> after = f_run(true);
+            expect_same_canvases(expected, after);
+            if (HasFailure()) return;
+        }
+    }
+}
+
 // Another page, or the end of the drawing mode
 TEST_F(DrawingGuiTest, LeaveDuringADrag)
 {

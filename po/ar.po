@@ -365,6 +365,11 @@ msgstr "توصيل وكيل ذكاء اصطناعي ببرنامج Morello قي�
 msgid "The documents to open"
 msgstr "المستندات المطلوب فتحها"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "لا يمكن التراجع عن هذه الخطوة أو إعادتها، لأن نص الصفحة مختلف الآن. تبقى الصفحة كما هي."
+
 msgid "About Morello"
 msgstr "عن البرنامج"
 

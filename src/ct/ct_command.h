@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <deque>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 #include <string>
 #include <utility>
@@ -92,6 +93,30 @@ public:
     virtual void appendShifts(std::vector<OffsetShift>& /*log*/, bool /*isUndo*/) const {}
     // Where an offset ends up after the shifts; negative offsets (no position) are kept
     static int applyOffsetShifts(int offset, const std::vector<OffsetShift>& shifts);
+};
+
+// A command cannot be undone or redone, because the text is not the one that it has left.
+// It is thrown before anything is changed
+struct CtTextChangedError : public std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+// Throws a CtTextChangedError when the texts are different. The characters that a page
+// cannot have count as the ones that it has in their place
+void checkSameText(const CtString& expected, const CtString& found);
+
+// The characters before and after the place of a change. They show whether the place is still
+// the same one when the change is undone or redone
+class CtTextAround {
+public:
+    void capture(const CtNodeContent& content, int start, int end);
+    // Throws a CtTextChangedError when there are others around [start, end) now
+    void check(const CtNodeContent& content, int start, int end) const;
+
+private:
+    static constexpr int MAX_CHARS{16};
+    bool _captured{false};
+    CtString _before, _after;
 };
 
 // Where a command changed the text, in characters, for the timeline. Taken while the text
@@ -193,10 +218,12 @@ public:
     // Used for commands that represent changes that already happened
     void addCommandToStack(std::unique_ptr<CtCommand> cmd);
 
-    // Undo the last command. Returns true on success, false if undo failed.
+    // Undo the last command. Returns true on success, false if undo failed. When the text is
+    // not the one that the command has left, the command is dropped: it can never be undone
     bool undo();
 
-    // Redo the last undone command. Returns true on success, false if redo failed.
+    // Redo the last undone command. Returns true on success, false if redo failed. A command
+    // of another text is dropped, as in undo()
     bool redo();
 
     // Check if undo/redo is available

@@ -369,6 +369,11 @@ msgstr "Під'єднати агента ШІ до запущеного Morello"
 msgid "The documents to open"
 msgstr "Документи, які слід відкрити"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Цей крок не можна скасувати або повернути, бо текст сторінки тепер інший. Сторінка залишається такою, як є."
+
 msgid "About Morello"
 msgstr "Про програму Morello"
 

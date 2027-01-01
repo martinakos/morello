@@ -366,6 +366,11 @@ msgstr "اتصال یک عامل هوش مصنوعی به Morello در حال ا
 msgid "The documents to open"
 msgstr "سندهایی که باید باز شوند"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "این مرحله را نمی‌توان واگرد یا دوباره انجام داد، چون متن صفحه اکنون متفاوت است. صفحه همان‌طور که هست می‌ماند."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

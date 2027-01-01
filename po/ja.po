@@ -366,6 +366,11 @@ msgstr "実行中の Morello に AI エージェントを接続"
 msgid "The documents to open"
 msgstr "開くドキュメント"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "ページのテキストが変わっているため、この操作は元に戻すこともやり直すこともできません。ページはそのまま残ります。"
+
 msgid "About Morello"
 msgstr "Morello について"
 

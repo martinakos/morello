@@ -366,6 +366,11 @@ msgstr "Prijungti DI agentą prie veikiančio Morello"
 msgid "The documents to open"
 msgstr "Dokumentai, kuriuos atverti"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Šio žingsnio negalima atšaukti ar grąžinti, nes puslapio tekstas dabar kitoks. Puslapis lieka toks, koks yra."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

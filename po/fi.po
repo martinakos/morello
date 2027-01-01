@@ -366,6 +366,11 @@ msgstr "Yhdistä tekoälyagentti käynnissä olevaan Morelloon"
 msgid "The documents to open"
 msgstr "Avattavat asiakirjat"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Tätä vaihetta ei voi kumota tai toistaa, koska sivun teksti on nyt erilainen. Sivu pysyy ennallaan."
+
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 

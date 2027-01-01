@@ -389,6 +389,11 @@ msgstr "ЖИ агентін жұмыс істеп тұрған Morello бағд�
 msgid "The documents to open"
 msgstr "Ашылатын құжаттар"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Бұл қадамды болдырмау немесе қайтару мүмкін емес, себебі беттің мәтіні қазір басқаша. Бет сол күйінде қалады."
+
 msgid "About Morello"
 msgstr "Мәліметтер"
 

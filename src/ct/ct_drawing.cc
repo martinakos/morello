@@ -2136,6 +2136,8 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
     double zoom = _pMainWin->get_rt_zoom_scale_factor();
 
     if (event->button == Qt::RightButton) {
+        // The menu takes the release of the left button
+        (void)cancelDrag();
         int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
         if (ci >= 0) {
             _selectedCanvasIdx = ci;
@@ -3813,12 +3815,14 @@ void CtDrawingOverlay::_copySelectedStrokes()
 
 void CtDrawingOverlay::_cutSelectedStrokes()
 {
+    (void)cancelDrag();
     _copySelectedStrokes();
     _deleteSelectedStrokes();
 }
 
 void CtDrawingOverlay::_pasteStrokes(double canvasX, double canvasY)
 {
+    (void)cancelDrag();
     if (_strokeClipboard.empty() || _selectedCanvasIdx < 0) return;
     auto* bridge = _pMainWin->get_command_bridge();
     auto treeIter = _pMainWin->curr_tree_iter();
@@ -3877,6 +3881,7 @@ void CtDrawingOverlay::_pasteStrokes(double canvasX, double canvasY)
 
 void CtDrawingOverlay::_deleteSelectedStrokes()
 {
+    (void)cancelDrag();
     if (_selectedStrokeIndices.empty() || _selectedCanvasIdx < 0) return;
     auto* bridge = _pMainWin->get_command_bridge();
     auto treeIter = _pMainWin->curr_tree_iter();
@@ -3966,6 +3971,7 @@ void CtDrawingOverlay::_canvasDelete()
 
 void CtDrawingOverlay::_canvasPasteAt(const double pageX, const double pageY)
 {
+    (void)cancelDrag();
     if (not _clipboard or not _canvases()) return;
     CtDrawingCanvas canvas = *_clipboard;
     canvas.x = pageX;

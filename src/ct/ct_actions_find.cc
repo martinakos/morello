@@ -317,6 +317,7 @@ std::optional<size_t> CtActions::find_replace(const std::vector<size_t>& chosen,
     bridge.endTextEditSession();
     const int64_t currId = _pCtMainWin->curr_tree_iter().get_node_id();
     auto pCommand = std::make_unique<CompoundCommand>("Replace all");
+    pCommand->setDocumentModel(bridge.getDocumentModel());
     std::vector<CtTreeIter> changedNodes;
     size_t numChanged{0u};
     bool isAsFound{true};

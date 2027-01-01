@@ -135,6 +135,7 @@ private:
     int _newCursorPos;
     int _insertedLength{0};  // Captured during execute for undo
     CtRecordedOffset _recorded;
+    CtTextAround _around;
 };
 
 // Delete a range of content
@@ -177,6 +178,7 @@ private:
     int _newCursorPos;
     CtDeletedContent _deletedContent;  // Captured during execute for undo
     CtRecordedOffset _recorded;
+    CtTextAround _around;
 };
 
 // Apply formatting attribute to a range
@@ -222,6 +224,7 @@ private:
     int _newCursorPos;
     CtFormatChange _formatChange;
     CtRecordedFormat _recorded;
+    CtTextAround _around;
 };
 
 // Remove formatting attribute from a range
@@ -262,4 +265,5 @@ private:
     int _newCursorPos;
     CtFormatChange _formatChange;  // Captured during execute for undo
     CtRecordedFormat _recorded;
+    CtTextAround _around;
 };

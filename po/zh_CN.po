@@ -364,6 +364,11 @@ msgstr "将 AI 代理连接到正在运行的 Morello"
 msgid "The documents to open"
 msgstr "要打开的文档"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "此步骤无法撤销或重做，因为页面的文字现在已经不同。页面保持原样。"
+
 msgid "About Morello"
 msgstr "关于Morello"
 

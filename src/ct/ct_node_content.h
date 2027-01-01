@@ -242,6 +242,7 @@ public:
     CtFileOffset toFileOffset(int position) const;
     int fromFileOffset(CtFileOffset offset) const;
     CtString getText() const;  // Plain text without formatting
+    CtString getText(int start, int end) const; // Only the part of [start, end) that exists
     bool isEmpty() const { return _elements.empty(); }
 
     // Element access by offset

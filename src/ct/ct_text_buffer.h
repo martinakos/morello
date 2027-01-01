@@ -367,6 +367,8 @@ public:
     CtEditSignal<const CtTextIter&, const CtChildAnchorPtr&>& signal_insert_child_anchor() { return _signalInsertAnchor; }
     CtEditSignal<const CtTextTagPtr&, const CtTextIter&, const CtTextIter&>& signal_apply_tag() { return _signalApplyTag; }
     CtEditSignal<const CtTextTagPtr&, const CtTextIter&, const CtTextIter&>& signal_remove_tag() { return _signalRemoveTag; }
+    // Text is about to be inserted or erased. It comes before signal_insert() and signal_erase()
+    CtSignal<void()>& signal_will_change() { return _signalWillChange; }
     CtSignal<void()>& signal_changed() { return _signalChanged; }
     CtSignal<void()>& signal_modified_changed() { return _signalModifiedChanged; }
     CtSignal<void(const CtTextIter&, const CtTextMarkPtr&)>& signal_mark_set() { return _signalMarkSet; }
@@ -409,6 +411,6 @@ private:
     CtEditSignal<const CtTextIter&, const CtTextIter&> _signalErase;
     CtEditSignal<const CtTextIter&, const CtChildAnchorPtr&> _signalInsertAnchor;
     CtEditSignal<const CtTextTagPtr&, const CtTextIter&, const CtTextIter&> _signalApplyTag, _signalRemoveTag;
-    CtSignal<void()> _signalChanged, _signalModifiedChanged, _signalCursorSet;
+    CtSignal<void()> _signalWillChange, _signalChanged, _signalModifiedChanged, _signalCursorSet;
     CtSignal<void(const CtTextIter&, const CtTextMarkPtr&)> _signalMarkSet;
 };

@@ -363,6 +363,11 @@ msgstr "இயங்கும் Morello உடன் AI முகவரை இ�
 msgid "The documents to open"
 msgstr "திறக்க வேண்டிய ஆவணங்கள்"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "பக்கத்தின் உரை இப்போது வேறுபட்டிருப்பதால் இந்தப் படியைச் செயல்தவிர்க்கவோ மீண்டும் செய்யவோ முடியாது. பக்கம் இருப்பது போலவே இருக்கும்."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

@@ -373,6 +373,11 @@ msgstr "Σύνδεση πράκτορα ΤΝ με το Morello που εκτελ
 msgid "The documents to open"
 msgstr "Τα έγγραφα προς άνοιγμα"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Αυτό το βήμα δεν μπορεί να αναιρεθεί ή να επαναφερθεί, επειδή το κείμενο της σελίδας είναι τώρα διαφορετικό. Η σελίδα μένει όπως είναι."
+
 msgid "About Morello"
 msgstr "Περί Morello"
 

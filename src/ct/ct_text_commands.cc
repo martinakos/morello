@@ -87,12 +87,16 @@ void TextEditCommand::undo()
                   _nodeId,
                   node->getContent().getElements().size(), node->getContent().length(),
                   _oldContent.getElements().size(), _oldContent.length());
+    checkSameText(_newContent.getText(), node->getContent().getText());
     node->setContent(_oldContent);
     _docModel->notifyNodeChanged(_nodeId);
 }
 
 void TextEditCommand::redo()
 {
+    if (const auto node = _docModel ? _docModel->getNodeById(_nodeId) : nullptr) {
+        checkSameText(_oldContent.getText(), node->getContent().getText());
+    }
     execute();
 }
 
@@ -169,6 +173,7 @@ InsertTextCommand::InsertTextCommand(
     , _insertedLength(static_cast<int>(text.length()))
     , _recorded(*_docModel, _nodeId, _offset)
 {
+    if (const auto node = _docModel->getNodeById(_nodeId)) _around.capture(node->getContent(), _offset, _offset);
 }
 
 void InsertTextCommand::execute()
@@ -185,6 +190,7 @@ void InsertTextCommand::execute()
 
     // Insert text into the content model
     _recorded.capture(node->getContent(), _offset);
+    _around.capture(node->getContent(), _offset, _offset);
     int endOffset = node->getContent().insertText(_offset, _text, _attributes);
     _insertedLength = endOffset - _offset;
 
@@ -209,6 +215,8 @@ void InsertTextCommand::undo()
 
     // Use delta-based undo
     int lengthToDelete = static_cast<int>(_text.length());
+    checkSameText(_text, node->getContent().getText(_offset, _offset + lengthToDelete));
+    _around.check(node->getContent(), _offset, _offset + lengthToDelete);
     node->getContent().deleteRange(_offset, lengthToDelete);
 
     // Notify observers
@@ -220,6 +228,7 @@ void InsertTextCommand::undo()
 
 void InsertTextCommand::redo()
 {
+    if (const auto node = _docModel->getNodeById(_nodeId)) _around.check(node->getContent(), _offset, _offset);
     // Re-execute the insert
     execute();
 }
@@ -304,6 +313,7 @@ DeleteRangeCommand::DeleteRangeCommand(
     auto node = _docModel->getNodeById(_nodeId);
     if (node) {
         _deletedContent = node->getContent().extractRange(_start, _length);
+        _around.capture(node->getContent(), _start, _start + _length);
         ctlog::debug("DeleteRangeCommand: captured {} elements from range [{}, {})",
                       _deletedContent.elements.size(), _start, _start + _length);
     }
@@ -318,6 +328,7 @@ void DeleteRangeCommand::execute()
     }
 
     _recorded.capture(node->getContent(), _start);
+    _around.capture(node->getContent(), _start, _start + _length);
 
     // Delete range (content already captured in constructor for buffer-first flow)
     // If executed normally (model-first flow), capture content now
@@ -348,6 +359,7 @@ void DeleteRangeCommand::undo()
                   node->getContent().getElements().size(), node->getContent().length());
 
     // Re-insert the deleted content
+    _around.check(node->getContent(), _start, _start);
     node->getContent().reinsertContent(_deletedContent);
 
     // Notify observers
@@ -370,6 +382,13 @@ void DeleteRangeCommand::redo()
                   node->getContent().getElements().size(), node->getContent().length());
 
     // Delete again (don't call execute() because we don't want to overwrite _deletedContent)
+    CtNodeContent deleted;
+    for (const CtContentElement& elem : _deletedContent.elements) {
+        if (elem.isTextSpan()) deleted.append(elem.textSpan.text);
+        else deleted.append(elem.widget);
+    }
+    checkSameText(deleted.getText(), node->getContent().getText(_start, _start + _length));
+    _around.check(node->getContent(), _start, _start + _length);
     node->getContent().deleteRange(_start, _length);
 
     // Notify observers
@@ -414,6 +433,7 @@ void ApplyFormatCommand::execute()
     // Apply format and capture old values for undo
     _formatChange = node->getContent().applyFormat(_start, _length, _attribute, _value);
     _recorded.capture(node->getContent(), _start, _length, _formatChange);
+    _around.capture(node->getContent(), _start, _start + _length);
 
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
@@ -431,6 +451,7 @@ void ApplyFormatCommand::undo()
     }
 
     // Restore old format values
+    _around.check(node->getContent(), _start, _start + _length);
     node->getContent().restoreFormat(_start, _length, _attribute, _formatChange);
 
     // Notify observers
@@ -448,6 +469,7 @@ void ApplyFormatCommand::redo()
     }
 
     // Re-apply format (don't call execute() to avoid overwriting _formatChange)
+    _around.check(node->getContent(), _start, _start + _length);
     node->getContent().applyFormat(_start, _length, _attribute, _value);
 
     // Notify observers
@@ -490,6 +512,7 @@ void RemoveFormatCommand::execute()
     // Remove format and capture old values for undo
     _formatChange = node->getContent().removeFormat(_start, _length, _attribute);
     _recorded.capture(node->getContent(), _start, _length, _formatChange);
+    _around.capture(node->getContent(), _start, _start + _length);
 
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
@@ -507,6 +530,7 @@ void RemoveFormatCommand::undo()
     }
 
     // Restore old format values
+    _around.check(node->getContent(), _start, _start + _length);
     node->getContent().restoreFormat(_start, _length, _attribute, _formatChange);
 
     // Notify observers
@@ -524,6 +548,7 @@ void RemoveFormatCommand::redo()
     }
 
     // Re-remove format (don't call execute() to avoid overwriting _formatChange)
+    _around.check(node->getContent(), _start, _start + _length);
     node->getContent().removeFormat(_start, _length, _attribute);
 
     // Notify observers
@@ -614,6 +639,7 @@ void ApplyFormatCommand::captureOldValues()
     if (!node) return;
     _formatChange = node->getContent().captureFormatState(_start, _length, _attribute);
     _recorded.capture(node->getContent(), _start, _length, _formatChange);
+    _around.capture(node->getContent(), _start, _start + _length);
 }
 
 std::string ApplyFormatCommand::serializeDelta() const
@@ -628,6 +654,7 @@ void RemoveFormatCommand::captureOldValues()
     if (!node) return;
     _formatChange = node->getContent().captureFormatState(_start, _length, _attribute);
     _recorded.capture(node->getContent(), _start, _length, _formatChange);
+    _around.capture(node->getContent(), _start, _start + _length);
 }
 
 std::string RemoveFormatCommand::serializeDelta() const

@@ -23,6 +23,7 @@
 #include <algorithm>
 #include "ct_document_model.h"
 #include "ct_logging.h"
+#include "ct_misc_utils.h"
 #include <fstream>
 
 CtRecordedOffset::CtRecordedOffset(const CtDocumentModel& docModel, const int64_t nodeId, const int position)
@@ -42,6 +43,26 @@ void CtRecordedFormat::capture(const CtNodeContent& content, const int start, co
                     + "," + std::to_string(content.toFileOffset(sc.spanOffset + sc.spanLength).value - spanStart)
                     + "," + (sc.hadAttribute ? sc.oldValue : "");
     }
+}
+
+void checkSameText(const CtString& expected, const CtString& found)
+{
+    const auto f_in_page = [](const CtString& text) { return str::sanitize_for_editor(str::replace(text, "\r\n", "\n")); };
+    if (expected != found and f_in_page(expected) != f_in_page(found)) throw CtTextChangedError{"the text is different"};
+}
+
+void CtTextAround::capture(const CtNodeContent& content, const int start, const int end)
+{
+    _before = content.getText(std::max(0, start - MAX_CHARS), start);
+    _after = content.getText(end, end + MAX_CHARS);
+    _captured = true;
+}
+
+void CtTextAround::check(const CtNodeContent& content, const int start, const int end) const
+{
+    if (not _captured) return;
+    checkSameText(_before, content.getText(std::max(0, start - MAX_CHARS), start));
+    checkSameText(_after, content.getText(end, end + MAX_CHARS));
 }
 
 // CompoundCommand implementation
@@ -90,12 +111,21 @@ void CompoundCommand::undo()
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
 
+    size_t numLeft = _commands.size();
     try {
-        for (auto it = _commands.rbegin(); it != _commands.rend(); ++it) {
-            (*it)->undo();
-        }
+        for (; numLeft > 0; --numLeft) _commands[numLeft - 1]->undo();
     }
     catch (...) {
+        // Nothing is half undone: the steps that were undone are done again
+        ctlog::error("CompoundCommand '{}': undo of step {} of {} failed, rolling back", _description, numLeft, _commands.size());
+        for (size_t i = numLeft; i < _commands.size(); ++i) {
+            try {
+                _commands[i]->redo();
+            }
+            catch (const std::exception& e) {
+                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i + 1, e.what());
+            }
+        }
         // Re-enable notifications even if exception occurred
         if (_docModel) _docModel->suppressNotifications(false);
         throw;
@@ -112,12 +142,21 @@ void CompoundCommand::redo()
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
 
+    size_t numDone = 0;
     try {
-        for (auto& cmd : _commands) {
-            cmd->redo();
-        }
+        for (; numDone < _commands.size(); ++numDone) _commands[numDone]->redo();
     }
     catch (...) {
+        // Nothing is half done, as in execute()
+        ctlog::error("CompoundCommand '{}': redo of step {} of {} failed, rolling back", _description, numDone + 1, _commands.size());
+        for (size_t i = numDone; i > 0; --i) {
+            try {
+                _commands[i - 1]->undo();
+            }
+            catch (const std::exception& e) {
+                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i, e.what());
+            }
+        }
         // Re-enable notifications even if exception occurred
         if (_docModel) _docModel->suppressNotifications(false);
         throw;
@@ -279,6 +318,10 @@ bool CtCommandManager::undo()
         ctlog::info("CtCommandManager: Undo successful");
         return true;
     }
+    catch (const CtTextChangedError& e) {
+        ctlog::error("Command undo refused: {} - {}", cmd->getDescription(), e.what());
+        return false;
+    }
     catch (const std::exception& e) {
         ctlog::error("Command undo failed: {} - {}", cmd->getDescription(), e.what());
         // Push back onto undo stack so the command isn't lost.
@@ -304,6 +347,10 @@ bool CtCommandManager::redo()
         _undoStack.push_back(std::move(cmd));
         trimUndoStack();
         return true;
+    }
+    catch (const CtTextChangedError& e) {
+        ctlog::error("Command redo refused: {} - {}", cmd->getDescription(), e.what());
+        return false;
     }
     catch (const std::exception& e) {
         ctlog::error("Command redo failed: {} - {}", cmd->getDescription(), e.what());

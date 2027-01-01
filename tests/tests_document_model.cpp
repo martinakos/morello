@@ -25,7 +25,10 @@
 #include "ct_document_model.h"
 #include "ct_node_commands.h"
 #include "ct_command.h"
+#include "ct_text_commands.h"
+#include "ct_widget_commands.h"
 #include "gtest/gtest.h"
+#include <functional>
 #include <vector>
 
 // ─── Test observer that records which callbacks were fired ────────────────────
@@ -659,6 +662,157 @@ TEST(NodeCommandsTest, CompoundCommand_RedoReappliesAll)
 
     EXPECT_NE(nullptr, model.getNodeById(1));
     EXPECT_NE(nullptr, model.getNodeById(2));
+}
+
+// ─── Undo and redo in a text that is not the one of the command ───────────────
+
+namespace {
+
+// A page with a table of one cell between two texts: "Dear Ann. ", the table, "one two "
+std::shared_ptr<CtDocumentModel> make_page()
+{
+    auto pModel = std::make_shared<CtDocumentModel>();
+    const auto pNode = pModel->createNode(1);
+    CtWidgetDesc table;
+    table.type = CtAnchWidgType::TableRich;
+    CtCellContent cell;
+    cell.textSpans.emplace_back("cell");
+    table.richTableData = {{cell}};
+    pNode->getContent().append("Dear Ann. ");
+    pNode->getContent().append(table);
+    pNode->getContent().append("one two ");
+    pModel->addNode(pNode, 0, -1);
+    return pModel;
+}
+
+using MakeCommand = std::function<std::unique_ptr<CtCommand>(const std::shared_ptr<CtDocumentModel>&)>;
+
+std::vector<std::pair<const char*, MakeCommand>> text_commands()
+{
+    using Model = std::shared_ptr<CtDocumentModel>;
+    return {
+        {"insert", [](const Model& pModel) { return std::make_unique<InsertTextCommand>(pModel, 1, 12, "XYZ", std::map<std::string, std::string>{}); }},
+        {"delete", [](const Model& pModel) { return std::make_unique<DeleteRangeCommand>(pModel, 1, 8, 6); }},
+        {"format", [](const Model& pModel) { return std::make_unique<ApplyFormatCommand>(pModel, 1, 11, 3, "weight", "heavy"); }},
+        {"remove format", [](const Model& pModel) { return std::make_unique<RemoveFormatCommand>(pModel, 1, 11, 3, "weight"); }},
+        {"content", [](const Model& pModel) {
+            CtNodeContent after = pModel->getNodeById(1)->getContent();
+            after.append("more");
+            return std::make_unique<TextEditCommand>(pModel, 1, pModel->getNodeById(1)->getContent(), after);
+        }},
+        {"insert object", [](const Model& pModel) {
+            CtWidgetDesc line;
+            line.type = CtAnchWidgType::HorizLine;
+            return std::make_unique<InsertWidgetDeltaCommand>(pModel, 1, 13, line, "line");
+        }},
+        {"change object", [](const Model& pModel) {
+            const CtWidgetDesc before = pModel->getNodeById(1)->getContent().getWidgetDescAt(10);
+            CtWidgetDesc after = before;
+            after.setProperty("col_max", "50");
+            return std::make_unique<ModifyWidgetDeltaCommand>(pModel, 1, 10, before, after, "width");
+        }},
+        {"cell", [](const Model& pModel) {
+            const CtCellContent before = pModel->getNodeById(1)->getContent().getWidgetDescAt(10).richTableData[0][0];
+            CtCellContent after;
+            after.textSpans.emplace_back("other");
+            return std::make_unique<EditRichCellCommand>(pModel, nullptr, 1, 10, 0, 0, before, after);
+        }},
+    };
+}
+
+} // namespace
+
+TEST(NodeCommandsTest, TextCommandsUndoAndRedo)
+{
+    for (const auto& [name, f_make] : text_commands()) {
+        SCOPED_TRACE(name);
+        const auto pModel = make_page();
+        CtNodeContent& content = pModel->getNodeById(1)->getContent();
+        const CtNodeContent before = content;
+        const auto pCommand = f_make(pModel);
+        pCommand->execute();
+        const CtNodeContent after = content;
+        for (int i = 0; i < 2; ++i) {
+            pCommand->undo();
+            EXPECT_EQ(before.getText(), content.getText());
+            pCommand->redo();
+            EXPECT_EQ(after.toXml(), content.toXml());
+        }
+    }
+}
+
+// Three letters more before the place, or in the place
+TEST(NodeCommandsTest, TextCommandsOfAnotherTextChangeNothing)
+{
+    for (const auto& [name, f_make] : text_commands()) {
+        for (const int offset : {2, 9}) {
+            for (const bool isUndo : {true, false}) {
+                SCOPED_TRACE(std::string{name} + (isUndo ? ", undo, " : ", redo, ") + std::to_string(offset));
+                const auto pModel = make_page();
+                CtCommandManager manager;
+                ASSERT_TRUE(manager.executeCommand(f_make(pModel)));
+                if (not isUndo) { ASSERT_TRUE(manager.undo()); }
+                CtNodeContent& content = pModel->getNodeById(1)->getContent();
+                content.insertText(std::min(offset, static_cast<int>(content.length())), "123", {});
+                const CtString before = content.toXml();
+                EXPECT_FALSE(isUndo ? manager.undo() : manager.redo());
+                EXPECT_EQ(before, content.toXml());
+                EXPECT_FALSE(manager.canUndo());
+                EXPECT_FALSE(manager.canRedo());
+            }
+        }
+    }
+}
+
+// What was written in the cell without a step stays
+TEST(NodeCommandsTest, UndoOfACellWithAnotherTextChangesNothing)
+{
+    const auto pModel = make_page();
+    CtCommandManager manager;
+    ASSERT_TRUE(manager.executeCommand(text_commands().back().second(pModel)));
+    CtCellContent cell;
+    cell.textSpans.emplace_back("other and more");
+    CtNodeContent& content = pModel->getNodeById(1)->getContent();
+    ASSERT_TRUE(content.setWidgetRichTableCell(10, 0, 0, cell));
+    EXPECT_FALSE(manager.undo());
+    EXPECT_EQ("other and more", content.getWidgetDescAt(10).richTableData[0][0].getPlainText().raw());
+}
+
+// The parts that were already done go back
+TEST(NodeCommandsTest, CompoundCommand_NothingIsHalfUndoneOrRedone)
+{
+    for (const bool isUndo : {true, false}) {
+        SCOPED_TRACE(isUndo ? "undo" : "redo");
+        const auto pModel = make_page();
+        const std::map<std::string, std::string> none;
+        CtNodeContent& content = pModel->getNodeById(1)->getContent();
+        CtCommandManager manager;
+        auto pCompound = std::make_unique<CompoundCommand>("three parts");
+        pCompound->setDocumentModel(pModel);
+        for (const int offset : {0, 10, static_cast<int>(content.length()) + 2}) {
+            pCompound->addCommand(std::make_unique<InsertTextCommand>(pModel, 1, offset, "x", none));
+        }
+        ASSERT_TRUE(manager.executeCommand(std::move(pCompound)));
+        if (not isUndo) { ASSERT_TRUE(manager.undo()); }
+        // the first part and the last one are far from this place
+        content.insertText(9, "1", none);
+        content.deleteRange(11, 1);
+        const CtString before = content.toXml();
+        EXPECT_FALSE(isUndo ? manager.undo() : manager.redo());
+        EXPECT_EQ(before, content.toXml());
+    }
+}
+
+TEST(NodeContentTest, TextOfAPart)
+{
+    const CtNodeContent content = make_page()->getNodeById(1)->getContent();
+    const CtString all = content.getText();
+    const int length = static_cast<int>(all.size());
+    for (int start = 0; start <= length; ++start) {
+        for (int end = start; end <= length + 3; ++end) {
+            EXPECT_EQ(all.substr(static_cast<size_t>(start), static_cast<size_t>(end - start)), content.getText(start, end)) << start << " " << end;
+        }
+    }
 }
 
 // ─── CtCommandManager ─────────────────────────────────────────────────────────

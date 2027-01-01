@@ -935,6 +935,7 @@ void push_commands(CtAgentCtx& ctx,
     backup_before_first_change(ctx);
     auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(nodeId) + "] Agent: " + what);
     compound->setNodeId(nodeId);
+    compound->setDocumentModel(ctx.pBridge->getDocumentModel());
     compound->setOldCursorPos(cursorPos);
     compound->setNewCursorPos(cursorPos);
     if (canvasIdx >= 0) compound->setDrawingCanvasIdx(canvasIdx);

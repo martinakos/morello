@@ -366,6 +366,11 @@ msgstr "Միացնել ԱԲ գործակալ աշխատող Morello-ին"
 msgid "The documents to open"
 msgstr "Բացվող փաստաթղթերը"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Այս քայլը հնարավոր չէ հետարկել կամ վերականգնել, քանի որ էջի տեքստն այժմ տարբեր է։ Էջը մնում է այնպես, ինչպես կա։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

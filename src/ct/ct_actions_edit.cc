@@ -136,6 +136,7 @@ void CtActions::object_change(CtAnchoredWidget* pWidget, CtWidgetDesc newDesc, c
         const std::vector<CtWidgetDesc> after = get_objects(pBuffer, offset, offset + 1);
         if (not before.empty() and not after.empty()) pBridge->commitWidgetModification(nodeId, offset, before.front(), after.front(), description);
         pBridge->beginTextEditSession(nodeId);
+        pBridge->resumeCellEdit();
     }
     _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, true/*new_machine_state*/);
 }

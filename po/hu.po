@@ -366,6 +366,11 @@ msgstr "MI-ügynök csatlakoztatása a futó Morellóhoz"
 msgid "The documents to open"
 msgstr "A megnyitandó dokumentumok"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Ezt a lépést nem lehet visszavonni vagy újra végrehajtani, mert az oldal szövege már más. Az oldal úgy marad, ahogy van."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

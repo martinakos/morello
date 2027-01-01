@@ -75,8 +75,9 @@ public:
     void addCommandToStack(std::unique_ptr<CtCommand> cmd);
 
     // Undo/Redo operations
-    void undo();
-    void redo();
+    // False when there was nothing to do, or when it could not be done. The user is told then
+    bool undo();
+    bool redo();
     bool canUndo() const;
     bool canRedo() const;
 
@@ -93,6 +94,10 @@ public:
     void endTextEditSession();
     void cancelTextEditSession();
     void onCursorMoved();
+    // The user is about to change the text of the page on the screen. From now on it is recorded
+    void pageWillChange(int64_t nodeId, const CtTextBuffer* pBuffer);
+    // The cell that has the keyboard is recorded again, after something else was changed
+    void resumeCellEdit();
 
     // Format change helpers (captures before/after for undo)
     void beginFormatChange(int64_t nodeId, const std::string& formatType);
@@ -210,8 +215,8 @@ public:
 
 private:
     // Shared implementation of undo() and redo()
-    void _undoRedo(bool isUndo);
-    void _resumeCellEdit();
+    bool _undoRedo(bool isUndo);
+    bool _undoRedoAndTell(bool isUndo);
 
     // The node in the model, with the content of its buffer. It is added when it is not there
     std::shared_ptr<CtNodeModel> _syncedNode(CtTreeIter& treeIter, bool force);
@@ -276,6 +281,9 @@ private:
     // True only while a command's execute/undo/redo runs (so the observer
     // can distinguish replay from the gap before session restart).
     bool _inCommandExecution{false};
+
+    // The last undo or redo was refused, because the text is different now
+    bool _isStepRefused{false};
 
     // Format change tracking
     int64_t _formatChangeNodeId{0};

@@ -989,3 +989,41 @@ TEST_F(AgentServerGUI, PageThatCannotBeRead)
     bridge().undo(1);
     EXPECT_EQ("the text", node_text(nodeId));
 }
+
+// The agent asks for an edit of the page on the screen, and it is refused or changes nothing
+TEST_F(AgentServerGUI, TypedAfterAnEditThatChangesNothing)
+{
+    const int64_t nodeId = call_ok("add_node", {{"name", "Page"}, {"content", "Dear Ann. "}, {"markdown", false}})["id"].get<int64_t>();
+    _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(nodeId));
+    _pWin->get_text_view().setFocus();
+    QApplication::processEvents();
+    const auto f_type = [&](const char* text) {
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+        GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), text);
+        _now += 60 * 1000000; // the agent waits while the user types
+    };
+    const size_t numSteps = bridge().getUndoStackDescriptions().size();
+    (void)call_err("replace_text", {{"id", nodeId}, {"old_text", "zzz"}, {"new_text", "y"}});
+    f_type("Monday");
+    bridge().undo();
+    EXPECT_EQ("Dear Ann. ", _pWin->curr_buffer()->get_text().raw());
+    (void)call_ok("replace_text", {{"id", nodeId}, {"old_text", "Ann"}, {"new_text", "Ann"}});
+    f_type("Monday");
+    bridge().undo();
+    EXPECT_EQ("Dear Ann. ", _pWin->curr_buffer()->get_text().raw());
+    EXPECT_EQ(numSteps, bridge().getUndoStackDescriptions().size());
+}
+
+// The line ends of Windows are other characters in the page
+TEST_F(AgentServerGUI, UndoOfTextWithLineEndsOfWindows)
+{
+    const int64_t nodeId = call_ok("add_node", {{"name", "Page"}, {"content", "one"}, {"markdown", false}})["id"].get<int64_t>();
+    _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(nodeId));
+    QApplication::processEvents();
+    call_ok("insert_text", {{"id", nodeId}, {"text", "\r\ntwo\r\n"}, {"markdown", false}});
+    ASSERT_EQ("one\ntwo\n", _pWin->curr_buffer()->get_text().raw());
+    bridge().undo();
+    EXPECT_EQ("one", _pWin->curr_buffer()->get_text().raw());
+    bridge().redo();
+    EXPECT_EQ("one\ntwo\n", _pWin->curr_buffer()->get_text().raw());
+}

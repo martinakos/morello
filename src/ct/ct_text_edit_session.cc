@@ -47,6 +47,7 @@ void CtTextEditSession::begin(int64_t nodeId, const CtTextBufferPtr& buffer, CtT
     }
 
     _nodeId = nodeId;
+    _pBuffer = buffer;
     _initialCursorPos = buffer->get_insert()->get_iter().get_offset();
     _active = true;
     _suppressCapture = false;
@@ -295,6 +296,21 @@ void CtTextEditSession::onBufferInsert(const CtTextIter& pos,
         return txt == " " || txt == "\n" || txt == "\t";
     };
 
+    // Coalesce: if last command is an adjacent insert with same attrs, extend it
+    // BUT: don't coalesce special characters (space, newline, tab) - keep them separate
+    InsertTextCommand* last = _capturedCommands.empty() ? nullptr : dynamic_cast<InsertTextCommand*>(_capturedCommands.back().get());
+    // Check if this insert is immediately after the previous insert
+    // The new text starts at 'offset', so check if previous insert ends at 'offset'
+    const bool isNext = last &&
+        last->getOffset() + static_cast<int>(last->getText().length()) == offset &&
+        last->getAttributes() == attrs &&
+        !isSpecialChar(text) &&
+        !isSpecialChar(last->getText());
+
+    // Made before the model changes: it keeps the text around the place
+    std::unique_ptr<InsertTextCommand> insertCmd;
+    if (!isNext) insertCmd = std::make_unique<InsertTextCommand>(_docModel, _nodeId, offset, text, attrs);
+
     // Keep model in sync with buffer during session (needed for delta-based undo/redo).
     // Skip when this session tracks a rich cell buffer (independent of node model).
     if (!_skipModelSync) {
@@ -311,26 +327,8 @@ void CtTextEditSession::onBufferInsert(const CtTextIter& pos,
         }
     }
 
-    // Coalesce: if last command is an adjacent insert with same attrs, extend it
-    // BUT: don't coalesce special characters (space, newline, tab) - keep them separate
-    if (!_capturedCommands.empty()) {
-        auto* last = dynamic_cast<InsertTextCommand*>(_capturedCommands.back().get());
-        // Check if this insert is immediately after the previous insert
-        // The new text starts at 'offset', so check if previous insert ends at 'offset'
-        if (last &&
-            last->getOffset() + static_cast<int>(last->getText().length()) == offset &&
-            last->getAttributes() == attrs &&
-            !isSpecialChar(text) &&
-            !isSpecialChar(last->getText()))
-        {
-            last->appendText(text);
-            return;
-        }
-    }
-
-    // Create new InsertTextCommand
-    _capturedCommands.push_back(
-        std::make_unique<InsertTextCommand>(_docModel, _nodeId, offset, text, attrs));
+    if (isNext) last->appendText(text);
+    else _capturedCommands.push_back(std::move(insertCmd));
 }
 
 void CtTextEditSession::onBufferErase(const CtTextIter& start,

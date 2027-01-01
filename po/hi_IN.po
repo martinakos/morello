@@ -364,6 +364,11 @@ msgstr "चल रहे Morello से AI एजेंट जोड़ें"
 msgid "The documents to open"
 msgstr "खोले जाने वाले दस्तावेज़"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "यह चरण पूर्ववत या फिर से नहीं किया जा सकता, क्योंकि पृष्ठ का पाठ अब अलग है। पृष्ठ जैसा है वैसा ही रहता है।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

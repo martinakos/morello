@@ -476,9 +476,9 @@ void CtTextView::keyPressEvent(QKeyEvent* pEvent)
             if (ctrl and not alt) {
                 const CtListInfo list_info = CtList{_pContext->get_ct_config(), _pBuffer}.get_paragraph_list_info(_pBuffer->get_insert()->get_iter());
                 if (list_info and CtListType::Todo == list_info.type and _pContext->page_can_change()) {
-                    _pContext->format_change(*this, "todo_toggle", [&]() {
-                        CtList{_pContext->get_ct_config(), _pBuffer}.todo_list_rotate_status(_pBuffer->get_iter_at_offset(list_info.startoffs + 3 * list_info.level));
-                    });
+                    _pContext->text_undo_point(*this);
+                    CtList{_pContext->get_ct_config(), _pBuffer}.todo_list_rotate_status(_pBuffer->get_iter_at_offset(list_info.startoffs + 3 * list_info.level));
+                    _pContext->text_undo_point(*this);
                     return;
                 }
             }
@@ -509,6 +509,7 @@ void CtTextView::keyPressEvent(QKeyEvent* pEvent)
 void CtTextView::insert_typed_text(const CtString& text)
 {
     if (text.empty()) return;
+    _pContext->text_will_change(*this);
     _pBuffer->begin_user_action();
     CtTextIter start, end;
     if (_pBuffer->get_selection_bounds(start, end)) {
@@ -544,6 +545,7 @@ void CtTextView::inputMethodEvent(QInputMethodEvent* pEvent)
         QInputMethodEvent clear;
         QTextEdit::inputMethodEvent(&clear);
         if (pEvent->replacementLength() > 0) {
+            _pContext->text_will_change(*this);
             const int start = std::max(0, _pBuffer->property_cursor_position() + pEvent->replacementStart());
             _pBuffer->erase(_pBuffer->get_iter_at_offset(start), _pBuffer->get_iter_at_offset(start + pEvent->replacementLength()));
             _pBuffer->place_cursor(_pBuffer->get_iter_at_offset(start));
@@ -575,6 +577,7 @@ void CtTextView::delete_text(const bool forward, const bool whole_word)
 
 bool CtTextView::_handle_tab(const bool backwards)
 {
+    _pContext->text_will_change(*this);
     CtList list{_pContext->get_ct_config(), _pBuffer};
     CtTextIter start, end;
     if (not _pBuffer->get_selection_bounds(start, end)) {
@@ -974,9 +977,9 @@ void CtTextView::mousePressEvent(QMouseEvent* pEvent)
             setFocus(Qt::MouseFocusReason);
             _pBuffer->place_cursor(*iterChar);
             if (_pContext->page_can_change()) {
-                _pContext->format_change(*this, "todo_toggle", [&]() {
-                    CtList{_pContext->get_ct_config(), _pBuffer}.todo_list_rotate_status(*iterChar);
-                });
+                _pContext->text_undo_point(*this);
+                CtList{_pContext->get_ct_config(), _pBuffer}.todo_list_rotate_status(*iterChar);
+                _pContext->text_undo_point(*this);
             }
             pEvent->accept();
             return;

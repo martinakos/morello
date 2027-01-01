@@ -98,6 +98,8 @@ void CtMainWin::_on_tree_cursor_changed()
                 _fileSaveNeeded = true;
                 pTextBuffer->set_modified(false);
             }
+            // The table of the cell is still there
+            if (_uCommandBridge->isTrackingRichCell()) _uCommandBridge->endWidgetEdit();
             _uCommandBridge->endTextEditSession();
             // While going back over what was deselected, the view already shows another page
             if (_pTextView->get_buffer() == pTextBuffer) {
@@ -286,6 +288,7 @@ void CtMainWin::text_view_apply_cursor_position(const CtTreeIter& treeIter, cons
 void CtMainWin::re_load_current_buffer()
 {
     CtTreeIter treeIter = curr_tree_iter();
+    if (_uCommandBridge->isTrackingRichCell()) _uCommandBridge->endWidgetEdit();
     _uCtTreestore->text_view_apply_textbuffer(treeIter, _pTextView);
 }
 
@@ -314,10 +317,18 @@ void CtMainWin::user_activity()
     _uCtProtectedAreas->note_activity();
 }
 
+void CtMainWin::text_will_change(CtTextView& view)
+{
+    // A page tells it to the bridge itself
+    if (not view.is_table_cell() or not _uCommandBridge->isActive()) return;
+    if (not _uCommandBridge->isTrackingRichCell() or _uCommandBridge->getActiveRichCellBuffer() != view.get_buffer()) view_got_focus(view);
+}
+
 void CtMainWin::text_undo_point(CtTextView& view)
 {
     if (not _uCommandBridge->isActive()) return;
     if (view.is_table_cell()) {
+        text_will_change(view);
         _uCommandBridge->flushRichCellSession();
         return;
     }
@@ -335,6 +346,7 @@ void CtMainWin::format_change(CtTextView& view, const char* name, const std::fun
         return;
     }
     if (view.is_table_cell()) {
+        text_will_change(view);
         _uCommandBridge->flushRichCellSession();
         f_change();
         _uCommandBridge->commitRichCellFormatChange(ct_format("Format ({})", name));

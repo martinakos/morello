@@ -368,6 +368,11 @@ msgstr "Bir yapay zekâ aracısını çalışan Morello'ya bağla"
 msgid "The documents to open"
 msgstr "Açılacak belgeler"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Sayfanın metni artık farklı olduğu için bu adım geri alınamaz veya yinelenemez. Sayfa olduğu gibi kalır."
+
 msgid "About Morello"
 msgstr "Morello Hakkında"
 

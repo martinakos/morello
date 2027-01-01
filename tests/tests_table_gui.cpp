@@ -295,6 +295,97 @@ TEST_F(TableInUseTest, ATableSelectedInThePage)
 }
 
 // The table is higher than the window. The page goes to the changed place of the cell, also from another place
+// Another page is shown while the cursor is in a cell
+TEST_F(TableInUseTest, TheWordInTheCellIsAStepWhenAnotherPageIsShown)
+{
+    const CtTreeIter other = _pWin->get_tree_store().get_node_from_node_name("b");
+    ASSERT_TRUE(other);
+    const CtTreeIter page = _pWin->curr_tree_iter();
+    for (const bool active : {true, false}) {
+        SCOPED_TRACE(active ? "the window is active" : "the window is not active");
+        _uOther.reset();
+        _pWin->activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+        _pWin->get_tree_view().set_cursor_safe(page);
+        go_to_page();
+        set_page("one two three four", {FIRST});
+        enter(FIRST);
+        GuiEventSimulator::simulate_text_typed(&_pWin->active_text_view(), "price");
+        ASSERT_EQ("wordprice", last_cell(FIRST));
+        if (not active) leave_window();
+        _pWin->get_tree_view().set_cursor_safe(other);
+        QApplication::processEvents();
+        EXPECT_EQ(1u, steps());
+
+        // what is typed in the other page is a step of it
+        const std::string before = buffer()->get_text().raw();
+        if (not active) {
+            _uOther.reset();
+            _pWin->activateWindow();
+            ASSERT_TRUE(QTest::qWaitForWindowActive(_pWin));
+        }
+        go_to_page();
+        buffer()->place_cursor(buffer()->begin());
+        GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), "typed");
+        ASSERT_EQ("typed" + before, buffer()->get_text().raw());
+        step_back();
+        EXPECT_EQ(before, buffer()->get_text().raw());
+
+        _pWin->get_tree_view().set_cursor_safe(page);
+        go_to_page();
+        EXPECT_EQ("wordprice", last_cell(FIRST));
+        expect_page_is_the_model();
+        buffer()->place_cursor(buffer()->begin());
+        GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), "zero");
+        step_back();
+        EXPECT_EQ("wordprice", last_cell(FIRST));
+        step_back();
+        EXPECT_EQ("word", last_cell(FIRST));
+        step_ahead();
+        EXPECT_EQ("wordprice", last_cell(FIRST));
+        expect_page_is_the_model();
+        if (HasFailure()) return;
+    }
+}
+
+// The search shows a match of another page and leaves the keyboard where it is
+TEST_F(TableInUseTest, TypedAfterAMatchOfAnotherPage)
+{
+    const CtTreeIter page = _pWin->curr_tree_iter();
+    const CtTreeIter other = _pWin->get_tree_store().get_node_from_node_name("b");
+    set_page("one two three four", {FIRST});
+    enter(FIRST);
+    leave_window();
+    _pWin->get_tree_view().set_cursor_safe(other);
+    _pWin->view_got_focus(_pWin->get_text_view());
+    const std::string before = buffer()->get_text().raw();
+    buffer()->place_cursor(buffer()->begin());
+    _pWin->get_text_view().insert_typed_text("typed");
+    step_back();
+    EXPECT_EQ(before, buffer()->get_text().raw());
+    expect_page_is_the_model();
+}
+
+// An object of the page changes, and the cursor stays in the cell
+TEST_F(TableInUseTest, TypedInTheCellAfterAChangeOfAnotherObject)
+{
+    set_page("one two three four", {FIRST, SECOND});
+    enter(FIRST);
+    CtTextView* const pCell = table(FIRST)->get_cell_view(1, 1);
+    CtWidgetDesc desc = table(SECOND)->to_widget_desc(SECOND);
+    desc.setProperty("name", "changed");
+    _pWin->get_ct_actions()->object_change(table(SECOND), desc, "Change");
+    QApplication::processEvents();
+    ASSERT_EQ(1u, steps());
+    ASSERT_TRUE(pCell->hasFocus());
+    GuiEventSimulator::simulate_text_typed(pCell, "price");
+    ASSERT_EQ("wordprice", last_cell(FIRST));
+    step_back();
+    EXPECT_EQ("word", last_cell(FIRST));
+    EXPECT_EQ(1u, steps());
+    expect_page_is_the_model();
+}
+
 TEST_F(TableInUseTest, UndoShowsTheCell)
 {
     CtString text{"first"};

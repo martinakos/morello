@@ -2863,7 +2863,7 @@ TEST_F(CommandGuiSimulationTests, rich_table_insert_from_selection)
     CtTextIter iter_sel_start, iter_sel_end;
     ASSERT_TRUE(buffer->get_selection_bounds(iter_sel_start, iter_sel_end));
 
-    // Simulate the table_insert from-selection flow (same as ct_actions_edit.cc)
+    // A deletion and a table as one command
     pBridge->endTextEditSession();
 
     CtCellContent selContent;
@@ -2904,7 +2904,10 @@ TEST_F(CommandGuiSimulationTests, rich_table_insert_from_selection)
             iter.forward_char();
         }
         finalizeSpan();
+        // The command below records it: it is not something that the user types
+        pWin->user_active() = false;
         buffer->erase(iter_sel_start, iter_sel_end);
+        pWin->user_active() = true;
     }
 
     const int charOffset = buffer->get_insert()->get_iter().get_offset();
@@ -2925,15 +2928,14 @@ TEST_F(CommandGuiSimulationTests, rich_table_insert_from_selection)
         auto delCmd = std::make_unique<DeleteRangeCommand>(
             docModel, nodeId, selStart, selLength, selStart, selStart);
         compound->addCommand(std::move(delCmd));
+        // Each command is made when the text is the one that it changes
+        auto node = docModel->getNodeById(nodeId);
+        if (node) node->getContent().deleteRange(selStart, selLength);
         auto insCmd = std::make_unique<InsertWidgetDeltaCommand>(
             docModel, nodeId, charOffset, desc, "Insert table");
         compound->addCommand(std::move(insCmd));
         pBridge->addCommandToStack(std::move(compound));
-        auto node = docModel->getNodeById(nodeId);
-        if (node) {
-            node->getContent().deleteRange(selStart, selLength);
-            node->getContent().insertWidget(charOffset, desc);
-        }
+        if (node) node->getContent().insertWidget(charOffset, desc);
     }
     GuiEventSimulator::process_pending_events();
 

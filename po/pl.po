@@ -365,6 +365,11 @@ msgstr "Połącz agenta AI z działającym Morello"
 msgid "The documents to open"
 msgstr "Dokumenty do otwarcia"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Tego kroku nie można cofnąć ani ponowić, ponieważ tekst strony jest teraz inny. Strona pozostaje bez zmian."
+
 msgid "About Morello"
 msgstr "Informacje o Morello"
 

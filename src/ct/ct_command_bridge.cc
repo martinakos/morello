@@ -26,6 +26,7 @@
 #include "ct_object_host.h"
 #include "ct_const.h"
 #include "ct_delta_engine.h"
+#include "ct_dialogs.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
@@ -263,7 +264,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     if (curr_iter) {
         beginTextEditSession(curr_iter.get_node_id());
     }
-    _resumeCellEdit();
+    resumeCellEdit();
 }
 
 void CtCommandBridge::_numberAddedNodes()
@@ -292,7 +293,7 @@ void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
     if (_commandManager.peekUndoCommand() == rawCmd) createTimelineEntry(rawCmd, rawCmd->getNodeId());
 
     if (const CtTreeIter currIter = _pMainWin->curr_tree_iter()) beginTextEditSession(currIter.get_node_id());
-    _resumeCellEdit();
+    resumeCellEdit();
 }
 
 void CtCommandBridge::endReplay()
@@ -331,20 +332,22 @@ std::shared_ptr<CtNodeModel> CtCommandBridge::_syncedNode(CtTreeIter& treeIter, 
     return node;
 }
 
-void CtCommandBridge::undo()
-{
-    _undoRedo(true/*isUndo*/);
-    _resumeCellEdit();
-}
+bool CtCommandBridge::undo() { return _undoRedoAndTell(true/*isUndo*/); }
+bool CtCommandBridge::redo() { return _undoRedoAndTell(false/*isUndo*/); }
 
-void CtCommandBridge::redo()
+bool CtCommandBridge::_undoRedoAndTell(const bool isUndo)
 {
-    _undoRedo(false/*isUndo*/);
-    _resumeCellEdit();
+    _isStepRefused = false;
+    const bool isDone = _undoRedo(isUndo);
+    resumeCellEdit();
+    if (_isStepRefused) {
+        CtDialogs::error_dialog(_("This step cannot be undone or redone, because the text of the page is different now. The page stays as it is."), *_pMainWin);
+    }
+    return isDone;
 }
 
 // A cell keeps the focus after an undo, a redo or a command on nodes: what is typed next is tracked again
-void CtCommandBridge::_resumeCellEdit()
+void CtCommandBridge::resumeCellEdit()
 {
     if (!_active || !_pMainWin || isInUndoRedo()) return;
     // The one of the window: the application has none while a menu closes
@@ -355,21 +358,24 @@ void CtCommandBridge::_resumeCellEdit()
 // Shared body of undo() and redo(): the two differ only in which stack is
 // peeked, which cursor/scroll positions of the command are restored and which
 // CtCommandManager call runs.
-void CtCommandBridge::_undoRedo(const bool isUndo)
+bool CtCommandBridge::_undoRedo(const bool isUndo)
 {
     const char* const opName = isUndo ? "undo" : "redo";
 
     if (!_active) {
         ctlog::debug("CtCommandBridge: not active, {} skipped", opName);
-        return;
+        return false;
     }
 
     // Reentrancy guard - prevent nested undo/redo calls
     if (isInUndoRedo()) {
         ctlog::warn("CtCommandBridge: {} called while another undo/redo is in progress, ignoring", opName);
-        return;
+        return false;
     }
     _currentOp = isUndo ? BridgeOp::ExecutingUndo : BridgeOp::ExecutingRedo;
+    const auto beginSessionOfPage = [this]() {
+        if (const CtTreeIter pageIter = _pMainWin->curr_tree_iter()) beginTextEditSession(pageIter.get_node_id());
+    };
 
     // Flush any active widget edit first so it becomes a distinct undo entry
     if (_widgetEditNodeId != 0) {
@@ -387,7 +393,8 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     if (!cmd) {
         ctlog::debug("CtCommandBridge: no command to {}", opName);
         _currentOp = BridgeOp::None;
-        return;
+        beginSessionOfPage();
+        return false;
     }
 
     int64_t affectedNodeId = cmd->getNodeId();
@@ -422,6 +429,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     _undoRedoGeneration++;
 
     bool success = false;
+    const size_t numSteps = isUndo ? _commandManager.undoStackSize() : _commandManager.redoStackSize();
     try {
         success = isUndo ? _commandManager.undo() : _commandManager.redo();
     } catch (const std::exception& e) {
@@ -451,28 +459,22 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     _currentOp = BridgeOp::None;
 
     if (!success) {
-        // On failure the model may be out of sync with the buffer; the next
-        // beginTextEditSession re-syncs it, so no _skipNextModelSync here.
-        return;
+        // The model may be out of sync with the page: it is read again
+        _isStepRefused = (isUndo ? _commandManager.undoStackSize() : _commandManager.redoStackSize()) < numSteps;
+        _lastSyncedNodeId = -1;
+        beginSessionOfPage();
+        return false;
     }
-    _skipNextModelSync = true;
 
-    // Restart the edit session with the affected node.  If that node was
-    // deleted by the command (e.g. undoing AddNodeCommand), fall back to
-    // whatever node is currently selected.
-    {
-        auto& ts = _pMainWin->get_tree_store();
-        if (affectedNodeId != -1 && ts.get_node_from_node_id(affectedNodeId)) {
-            beginTextEditSession(affectedNodeId);
-        } else {
-            curr_iter = _pMainWin->curr_tree_iter();
-            if (curr_iter) beginTextEditSession(curr_iter.get_node_id());
-        }
-    }
+    // The node of the command may be gone (undo of AddNodeCommand), or be back without being shown (redo
+    // of it): what is typed next goes to the page on the screen
+    curr_iter = _pMainWin->curr_tree_iter();
+    _skipNextModelSync = affectedNodeId == -1 || (curr_iter && curr_iter.get_node_id() == affectedNodeId);
+    beginSessionOfPage();
 
     CtTextView& textView = _pMainWin->get_text_view();
     const CtTextBufferPtr buffer = _pMainWin->curr_buffer();
-    if (!buffer) return;
+    if (!buffer) return true;
     const int drawingCanvasIdx = cmd->getDrawingCanvasIdx();
     if (drawingCanvasIdx >= 0) {
         // the change is in a drawing: show it when it is out of view
@@ -487,7 +489,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
                 _pMainWin->text_scroll_to(std::max(0.0, (canvas.y + canvas.height / 2.0) * zoom - viewHeight / 2.0));
             }
         }
-        return;
+        return true;
     }
     if (cmdScrollPos < 0 && scrollTargetOffset >= 0) {
         buffer->place_cursor(buffer->get_iter_at_offset(std::min(scrollTargetOffset, buffer->get_char_count())));
@@ -504,7 +506,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
             if (top < 0 || top + rect.height() > viewHeight) {
                 _pMainWin->text_scroll_to(std::max(0.0, _scrollPos() + top + (rect.height() - viewHeight) / 2.0));
             }
-            return;
+            return true;
         }
     }
     const CtTextIter cursorIter = buffer->get_insert()->get_iter();
@@ -512,6 +514,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
     if (cursorRect.top() < 0 || cursorRect.bottom() > textView.viewport()->height()) {
         textView.scroll_to(cursorIter);
     }
+    return true;
 }
 
 bool CtCommandBridge::canUndo() const
@@ -547,9 +550,7 @@ void CtCommandBridge::undo(size_t count)
     // Call single-step undo() for each operation to ensure proper UI updates.
     // Stop on first failure to avoid cascading errors and command loss.
     for (size_t i = 0; i < actualCount; ++i) {
-        size_t stackBefore = _commandManager.undoStackSize();
-        undo();
-        if (_commandManager.undoStackSize() >= stackBefore) break;
+        if (!undo()) break;
     }
 }
 
@@ -567,9 +568,7 @@ void CtCommandBridge::redo(size_t count)
     // Call single-step redo() for each operation to ensure proper UI updates.
     // Stop on first failure to avoid cascading errors and command loss.
     for (size_t i = 0; i < actualCount; ++i) {
-        size_t stackBefore = _commandManager.redoStackSize();
-        redo();
-        if (_commandManager.redoStackSize() >= stackBefore) break;
+        if (!redo()) break;
     }
 }
 
@@ -774,6 +773,18 @@ void CtCommandBridge::onCursorMoved()
     if (!_editSession->hasCapturedCommands()) return;
     int64_t nodeId = _editSession->getActiveNodeId();
     endTextEditSession();
+    beginTextEditSession(nodeId);
+}
+
+void CtCommandBridge::pageWillChange(const int64_t nodeId, const CtTextBuffer* const pBuffer)
+{
+    if (!_active || !_editSession) return;
+    if (BridgeOp::TrackingWidget == _currentOp) endWidgetEdit();
+    if (BridgeOp::None != _currentOp || _editSession->isTracking(nodeId, pBuffer)) return;
+    if (_editSession->isActive()) {
+        if (_editSession->getActiveNodeId() == nodeId) cancelTextEditSession(); // of a text that is not shown any more
+        else endTextEditSession();
+    }
     beginTextEditSession(nodeId);
 }
 

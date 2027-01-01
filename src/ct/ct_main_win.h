@@ -167,6 +167,7 @@ public:
     bool page_is_read_only() const override;
     bool page_can_change() override;
     void user_activity() override;
+    void text_will_change(CtTextView& view) override;
     void text_undo_point(CtTextView& view) override;
     void format_change(CtTextView& view, const char* name, const std::function<void()>& f_change) override;
     enum class TextChange { Cut, Paste, PastePlain, Other };

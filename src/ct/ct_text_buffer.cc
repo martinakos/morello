@@ -769,6 +769,7 @@ CtTextIter CtTextBuffer::_insert(const CtTextIter& pos, const CtString& rawText,
     const CtString text = str::sanitize_for_editor(str::replace(rawText, "\r\n", "\n"));
     if (text.empty()) return start;
     const int bytes = static_cast<int>(text.bytes());
+    _signalWillChange.emit();
     _signalInsert._before.emit(start, text, bytes);
     QTextCursor cursor{_pDoc.get()};
     cursor.setPosition(start.get_offset());
@@ -836,6 +837,7 @@ CtTextIter CtTextBuffer::erase(const CtTextIter& start_in, const CtTextIter& end
     CtTextIter end = get_iter_at_offset(end_in.get_offset());
     start.order(end);
     if (start == end) return start;
+    _signalWillChange.emit();
     _signalErase._before.emit(start, end);
     std::vector<int> anchorIds;
     if (not _anchors.empty()) {

@@ -1027,6 +1027,23 @@ TEST_F(UnreadablePageTest, IsNotDeleted)
     EXPECT_EQ("below ", text_in_file("page"));
 }
 
+// The page of before stays on the screen
+TEST_F(UnreadablePageTest, TypedInThePageOfBefore)
+{
+    node("d").set_node_read_only(false);
+    type("d", "typed ");
+    const size_t numSteps = bridge()->getUndoStackDescriptions().size();
+    show(node("page"));
+    ASSERT_EQ("d", _pWin->curr_tree_iter().get_node_name().raw());
+    const std::string before = _pWin->curr_buffer()->get_text().raw();
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+    GuiEventSimulator::simulate_text_typed(&_pWin->get_text_view(), "Monday");
+    ASSERT_EQ("Monday" + before, _pWin->curr_buffer()->get_text().raw());
+    bridge()->undo();
+    EXPECT_EQ(before, _pWin->curr_buffer()->get_text().raw());
+    EXPECT_EQ(numSteps, bridge()->getUndoStackDescriptions().size());
+}
+
 TEST_F(UnreadablePageTest, IsNotCopied)
 {
     const std::string before = children_of(_pWin, "d");

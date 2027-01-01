@@ -63,6 +63,8 @@ public:
     virtual bool page_can_change() { return not page_is_read_only(); }
     virtual void user_activity() {}
 
+    // The user is about to write in it
+    virtual void text_will_change(CtTextView&) {}
     // What was typed until now, and what comes next, are two steps for the undo
     virtual void text_undo_point(CtTextView&) {}
     // Runs a change of the format as one step for the undo

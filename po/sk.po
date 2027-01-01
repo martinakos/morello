@@ -368,6 +368,11 @@ msgstr "Pripojiť agenta AI k bežiacemu Morellu"
 msgid "The documents to open"
 msgstr "Dokumenty na otvorenie"
 
+msgid ""
+"This step cannot be undone or redone, because the text of the page is "
+"different now. The page stays as it is."
+msgstr "Tento krok sa nedá vrátiť späť ani zopakovať, pretože text stránky je teraz iný. Stránka zostáva, ako je."
+
 msgid "About Morello"
 msgstr "O aplikácií Morello"
 

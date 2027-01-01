@@ -24,6 +24,7 @@
 #include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
 #include "ct_node_commands.h"
+#include "ct_protected_area.h"
 #include "tests_gui_common.h"
 #include <QCheckBox>
 #include <QComboBox>
@@ -612,6 +613,28 @@ TEST_F(FindGuiTest, AnotherDocument)
     EXPECT_TRUE(part<QComboBox>("search_for")->isEnabled());
     pActions->find_start();
     EXPECT_GT(num_matches(), 0u);
+}
+
+// One of the pages is in an area that is locked afterwards: the step of the replacement is gone
+TEST_F(FindGuiTest, UndoAfterAReplacementInAnAreaThatIsLocked)
+{
+    CtTextBufferPtr pBuffer = pWin->curr_buffer();
+    pBuffer->place_cursor(pBuffer->end());
+    GuiEventSimulator::simulate_text_typed(&pWin->get_text_view(), " and dogs ");
+    ASSERT_EQ("cat in one, Cat again and dogs ", text(ids[0]));
+    CtProtectedAreas& areas = pWin->get_protected_areas();
+    CtString error;
+    ASSERT_TRUE(areas.protect(node(ids[3]), "swordfish", error)) << error.raw();
+    search_and_replace("cat", "elephant");
+    const std::string replaced = "elephant in one, elephant again and dogs ";
+    ASSERT_EQ(replaced, text(ids[0]));
+    ASSERT_TRUE(areas.lock(ids[3], error)) << error.raw();
+    CtCommandBridge& bridge = *pWin->get_command_bridge();
+    for (int i = 0; i < 3; ++i) {
+        bridge.undo();
+        EXPECT_EQ(replaced, text(ids[0]));
+        EXPECT_EQ(replaced, bridge.getDocumentModel()->getNodeById(ids[0])->getContent().getText().raw());
+    }
 }
 
 TEST_F(FindGuiTest, ReplaceSeveralWords)

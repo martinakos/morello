@@ -193,6 +193,24 @@ CtString CtNodeContent::getText() const
     return result;
 }
 
+CtString CtNodeContent::getText(const int start, const int end) const
+{
+    CtString result;
+    int elemStart = 0;
+    for (const auto& elem : _elements) {
+        if (elemStart >= end) break;
+        const int elemEnd = elemStart + static_cast<int>(elem.length());
+        const int from = std::max(start, elemStart);
+        const int to = std::min(end, elemEnd);
+        if (from < to) {
+            if (elem.isTextSpan()) result += elem.textSpan.text.substr(static_cast<size_t>(from - elemStart), static_cast<size_t>(to - from));
+            else result += CtString(1, static_cast<char32_t>(0xFFFC));
+        }
+        elemStart = elemEnd;
+    }
+    return result;
+}
+
 // Find element at given offset
 CtNodeContent::ElementAtOffset CtNodeContent::getElementAtOffset(int offset) const
 {

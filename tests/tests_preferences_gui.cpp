@@ -769,6 +769,7 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
             if (Place::Cell == place) {
                 CtTableRich* pTable = insert_rich_table(_pWin, {{cell("a"), cell("b")}, {cell("c d"), cell("d")}}, 100, 14);
                 ASSERT_TRUE(pTable);
+                _pWin->text_undo_point(_pWin->get_text_view()); // the model has the table too
                 CtTextView* pCell = pTable->get_cell_view(1, 0);
                 pCell->setFocus();
                 pCell->get_buffer()->select_range(pCell->get_buffer()->begin(), pCell->get_buffer()->get_iter_at_offset(1));
@@ -785,7 +786,7 @@ TEST_F(PreferencesGuiTest, EveryCommandRuns)
             if (Place::ReadOnly == place and store.get_node_from_node_id(nodeId)) {
                 EXPECT_EQ("one two\nthree\n\nfour", store.get_node_from_node_id(nodeId).get_node_text_buffer()->get_text());
             }
-            for (int i = 0; i < 100 and bridge.canUndo(); ++i) bridge.undo();
+            for (int i = 0; i < 100 and bridge.canUndo(); ++i) EXPECT_TRUE(bridge.undo()) << "a step was refused";
             EXPECT_FALSE(bridge.canUndo());
         }
     }

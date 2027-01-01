@@ -57,6 +57,8 @@ public:
     // Check if session is active
     bool isActive() const { return _active; }
     int64_t getActiveNodeId() const { return _nodeId; }
+    // This text of the node is being recorded
+    bool isTracking(int64_t nodeId, const CtTextBuffer* buffer) const { return _active && _nodeId == nodeId && _pBuffer.lock().get() == buffer; }
 
     // Set the bridge for session management
     void setBridge(CtCommandBridge* bridge) { _bridge = bridge; }
@@ -108,6 +110,7 @@ private:
     std::shared_ptr<CtDocumentModel> _docModel;
     CtCommandBridge* _bridge{nullptr};
     int64_t _nodeId{0};
+    std::weak_ptr<CtTextBuffer> _pBuffer;
     int _initialCursorPos{-1};
     bool _active{false};
     bool _suppressCapture{false};
