@@ -408,6 +408,21 @@ msgstr ""
 msgid "The copy will not be encrypted."
 msgstr ""
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr ""
+
+msgid "The exported files will not be encrypted."
+msgstr ""
+
+msgid "Not everything could be imported."
+msgstr ""
+
+msgid "Files and folders that could not be read:"
+msgstr ""
+
+msgid "Pictures that could not be read:"
+msgstr ""
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

@@ -150,16 +150,38 @@ void CtActions::_import_from_dir(CtImporterInterface& importer)
     _import_path(importer, folder);
 }
 
+// One message about everything, empty when nothing is missing
+static CtString what_was_left_out(const CtImporterInterface& importer)
+{
+    CtString message;
+    const auto f_add = [&message](const CtString& title, const std::vector<CtString>& names) {
+        if (names.empty()) return;
+        constexpr size_t MAX_NAMES{10};
+        if (not message.empty()) message += "\n\n";
+        message += title + " " + std::to_string(names.size());
+        for (size_t i = 0; i < std::min(names.size(), MAX_NAMES); ++i) message += "\n\t• " + names[i];
+        if (names.size() > MAX_NAMES) message += "\n\t…";
+    };
+    f_add(_("Files and folders that could not be read:"), importer.left_out_files);
+    f_add(_("Pictures that could not be read:"), importer.left_out_pictures);
+    return message;
+}
+
 void CtActions::_import_path(CtImporterInterface& importer, const fs::path& path)
 {
     CtString reason;
     try {
         const std::unique_ptr<CtImportedNode> pNode = fs::is_directory(path) ? CtImports::traverse_dir(path, &importer) : importer.import_file(path);
         if (pNode) {
-            if (const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin)) import_nodes(*pNode, *parentIter);
+            const std::optional<CtTreeIter> parentIter = select_parent_dialog(_pCtMainWin);
+            if (not parentIter) return;
+            import_nodes(*pNode, *parentIter);
+            const CtString leftOut = what_was_left_out(importer);
+            if (not leftOut.empty()) CtDialogs::warning_dialog(CtString{_("Not everything could be imported.")} + "\n\n" + leftOut, *_pCtMainWin);
             return;
         }
-        reason = _("There is nothing of this kind in it.");
+        reason = what_was_left_out(importer);
+        if (reason.empty()) reason = _("There is nothing of this kind in it.");
     }
     catch (const std::exception& e) {
         ctlog::error("import exception: {}", e.what());

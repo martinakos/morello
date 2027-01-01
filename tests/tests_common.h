@@ -31,6 +31,7 @@
 #include <string>
 #include <list>
 #include "ct_filesystem.h"
+#include "ct_node_content.h"
 #include "ct_string.h"
 #include <ostream>
 
@@ -55,5 +56,48 @@ const std::string testImageBmp{fs::build_filename(unitTestsDataDir, "testimage.b
 const std::string testImageGif{fs::build_filename(unitTestsDataDir, "testimage.gif")};
 const std::string testImageWebp{fs::build_filename(unitTestsDataDir, "testimage.webp")};
 const std::string testImageSvg{fs::build_filename(_CMAKE_SOURCE_DIR, "icons", "morello.svg")};
+
+// A page in short: *bold*, `code`, {link}, a table as [[a|b//c|d]], a picture as [img]
+inline std::string in_short(const CtTextSpan& span)
+{
+    std::string text = span.text.raw();
+    if (span.hasAttribute("family")) text = "`" + text + "`";
+    if (span.hasAttribute("weight")) text = "*" + text + "*";
+    if (span.hasAttribute("link")) text += "{" + span.getAttribute("link") + "}";
+    return text;
+}
+inline std::string in_short(const CtWidgetDesc& desc)
+{
+    if (CtAnchWidgType::ImagePng == desc.type) return "[img]";
+    if (CtAnchWidgType::HorizLine == desc.type) return "[---]";
+    if (CtAnchWidgType::TableRich != desc.type) return "[?]";
+    std::string ret;
+    for (const auto& row : desc.richTableData) {
+        if (not ret.empty()) ret += "//";
+        bool first{true};
+        for (const CtCellContent& cell : row) {
+            if (not first) ret += "|";
+            first = false;
+            int pos{0};
+            size_t object{0};
+            const auto f_objects = [&]() {
+                for (; object < cell.embeddedWidgets.size() and cell.embeddedWidgets[object].getCharOffset() <= pos; ++object, ++pos) ret += in_short(cell.embeddedWidgets[object]);
+            };
+            f_objects();
+            for (const CtTextSpan& span : cell.spansBetweenObjects()) {
+                ret += in_short(span);
+                pos += static_cast<int>(span.length());
+                f_objects();
+            }
+        }
+    }
+    return "[[" + ret + "]]";
+}
+inline std::string in_short(const CtNodeContent& content)
+{
+    std::string ret;
+    for (const CtContentElement& element : content.getElements()) ret += element.isTextSpan() ? in_short(element.textSpan) : in_short(element.widget);
+    return ret;
+}
 
 } // namespace UT

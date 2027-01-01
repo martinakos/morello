@@ -23,13 +23,20 @@
 #include "ct_export2html.h"
 #include "ct_export2pdf.h"
 #include "ct_dialogs.h"
+#include "ct_parser.h"
+#include "ct_storage_xml.h"
 #include "ct_table_ops.h"
 #include "tests_gui_common.h"
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QUrl>
 #include <regex>
+#ifdef __linux__
+#include <csignal>
+#include <sys/resource.h>
+#endif
 
 namespace {
 
@@ -561,3 +568,129 @@ TEST_F(ExportsGuiTest, OverwriteWithFilesThatCannotBeDeleted)
     }
     close_window(pWin);
 }
+
+// The first row is above the others on each page, and alone when none of them has room below it
+TEST_F(ExportsGuiTest, PdfOfTableWithTallRows)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    for (const auto& [lines, before] : std::vector<std::pair<std::vector<int>, std::string>>{
+            {{35, 35}, ""}, {{35, 35}, "before\n"}, {{35, 35, 35, 1}, ""}, {{120, 120}, "before\n"}, {{2, 120, 120, 2}, ""}}) {
+        SCOPED_TRACE(lines.size());
+        std::vector<std::vector<CtCellContent>> cells;
+        for (size_t row = 0; row < lines.size(); ++row) {
+            cells.emplace_back(1);
+            cells[row][0].textSpans = {CtTextSpan{str::repeat("row" + std::to_string(row) + "\n", lines[row])}};
+        }
+        CtNodeContent content;
+        content.append(before);
+        content.append(CtTableOps::make_table(cells, 100));
+        set_page(pWin, content);
+        CtPrintPages pages{pWin, CtPageSetup::load()};
+        pages.add_node(pWin->get_tree_store().get_ct_iter_first(), false);
+        const fs::path filepath = dir() / "tall.pdf";
+        pages.write_pdf(filepath);
+        const CtString text = pdf_text(filepath);
+        if (text.empty()) GTEST_SKIP() << "no pdftotext";
+        size_t lastPos{0};
+        for (size_t row = 0; row < lines.size(); ++row) {
+            const CtString name = "row" + std::to_string(row);
+            EXPECT_GE(text.count(name), lines[row]) << name.raw();
+            if (row > 0) {
+                EXPECT_EQ(text.count(name), lines[row]) << name.raw();
+            }
+            const size_t pos = text.find(name);
+            EXPECT_TRUE(0 == row or pos > lastPos) << name.raw();
+            lastPos = pos;
+        }
+    }
+    close_window(pWin);
+}
+
+TEST_F(ExportsGuiTest, HtmlOfAttachedFiles)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    CtNodeContent content;
+    const std::vector<std::pair<std::string, std::string>> files{{"report.pdf", "January"}, {"report.pdf", "February"}, {"Report.pdf", "March"}, {"2-report.pdf", "April"},
+                                                                 {"Report #3 50%20 a&b's ü?.pdf", "May"}};
+    for (const auto& [name, data] : files) content.append(CtImageEmbFile::make_desc(name, data, 1));
+    set_page(pWin, content);
+    for (const bool single_file : {true, false}) {
+        ASSERT_TRUE(pWin->get_ct_actions()->export_to_html_auto(dir().string(), true, single_file));
+        const fs::path folder = dir() / (fs::path_get_basename(richTableDoc) + "_HTML");
+        const std::string html = read_file(folder / (single_file ? "index.html" : "rich_table_test_1.html"));
+        // each link opens its file, as a browser finds it
+        static const QRegularExpression re{"href=\"(EmbeddedFiles/[^\"]*)\">Linked file: ([^<]*) </a>"};
+        std::vector<std::string> found;
+        for (auto it = re.globalMatch(QString::fromStdString(html)); it.hasNext();) {
+            const QString href = it.next().captured(1).replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&");
+            const QUrl url = QUrl::fromLocalFile(QString::fromStdString((folder / "index.html").string())).resolved(QUrl{href});
+            EXPECT_FALSE(url.hasFragment() or url.hasQuery()) << href.toStdString();
+            QFile file{url.path(QUrl::FullyDecoded)};
+            EXPECT_TRUE(file.open(QIODevice::ReadOnly)) << href.toStdString();
+            found.push_back(file.readAll().toStdString());
+        }
+        EXPECT_EQ((std::vector<std::string>{"January", "February", "March", "April", "May"}), found) << html.substr(html.find("<body>"), 2000);
+    }
+    close_window(pWin);
+}
+
+// The browser does not count on its own
+TEST_F(ExportsGuiTest, HtmlKeepsTheNumbersOfLists)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    const auto f_html = [&](const std::string& text) {
+        const CtTextBufferPtr pBuffer = pWin->get_new_text_buffer();
+        CtNodeContent content;
+        content.append(text);
+        buildBufferFromContent(content, pBuffer);
+        const std::string html = CtExport2Html{pWin}.selection_export_to_html(pBuffer, pBuffer->begin(), pBuffer->end());
+        const size_t start = html.find("<body>") + 41;
+        return html.substr(start, html.find("\n</div></body>") - start);
+    };
+    EXPECT_NE(std::string::npos, f_html("15. August 2026\nnext").find("<ol><li value=\"15\">August 2026</li></ol>")) << f_html("15. August 2026\nnext");
+    EXPECT_NE(std::string::npos, f_html("1. one\n2. two\n\n3. three").find("<ol><li value=\"3\">three</li></ol>")) << f_html("1. one\n2. two\n\n3. three");
+    const std::string html = f_html("5. five\n   7. deep\n6. six\n• dot");
+    EXPECT_NE(std::string::npos, html.find("<li value=\"5\">five<ol><li value=\"7\">deep</li></ol></li><li value=\"6\">six</li></ol><ul><li>dot</li></ul>")) << html;
+
+    // and a paste or an import reads the same numbers
+    for (const std::string text : {"15. August 2026\nnext", "1. one\n2. two\n\n3. three\n9. nine"}) {
+        CtHtml2Xml parser{CtConfig::GetCtConfig()};
+        const CtTextBufferPtr pBuffer = pWin->get_new_text_buffer();
+        CtNodeContent content;
+        content.append(text);
+        buildBufferFromContent(content, pBuffer);
+        parser.feed(CtExport2Html{pWin}.selection_export_to_html(pBuffer, pBuffer->begin(), pBuffer->end()));
+        const std::string page = CtStorageXmlHelper::clip_from_xml(parser.to_string()).getText().raw();
+        for (const CtString& line : str::split(CtString{text}, "\n")) EXPECT_NE(std::string::npos, page.find(line.raw())) << page;
+    }
+    close_window(pWin);
+}
+
+#ifdef __linux__
+// The last part of the file is written when it is closed
+TEST_F(ExportsGuiTest, HtmlWithoutRoomForTheEnd)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    CtNodeContent content;
+    content.append(str::repeat("a long text ", 20000));
+    set_page(pWin, content);
+    const auto f_export = [&]() { return pWin->get_ct_actions()->export_to_html_auto(dir().string(), true/*overwrite*/, true/*single_file*/); };
+    const fs::path filepath = dir() / (fs::path_get_basename(richTableDoc) + "_HTML") / "index.html";
+    ASSERT_TRUE(f_export());
+    const size_t size = read_file(filepath).size();
+    for (const size_t missing : {size_t{5}, size_t{100000}}) {
+        rlimit before{};
+        getrlimit(RLIMIT_FSIZE, &before);
+        const auto previous = std::signal(SIGXFSZ, SIG_IGN);
+        const rlimit limit{size - missing, before.rlim_max};
+        setrlimit(RLIMIT_FSIZE, &limit);
+        const bool is_exported = f_export();
+        setrlimit(RLIMIT_FSIZE, &before);
+        std::signal(SIGXFSZ, previous);
+        EXPECT_FALSE(is_exported) << missing;
+        EXPECT_FALSE(fs::is_regular_file(filepath)) << "half a page " << missing;
+    }
+    EXPECT_TRUE(f_export());
+    close_window(pWin);
+}
+#endif

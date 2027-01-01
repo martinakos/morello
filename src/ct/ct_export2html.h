@@ -100,4 +100,5 @@ private:
     fs::path _embed_dir;
     fs::path _res_dir;
     std::set<std::string> _exported_icon_names;
+    std::set<std::string> _embfile_names; // in lower case
 };

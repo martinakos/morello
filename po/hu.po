@@ -383,6 +383,21 @@ msgstr "Másolja a jelszóval védett területen kívülre?"
 msgid "The copy will not be encrypted."
 msgstr "A másolat nem lesz titkosítva."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Ezek a jelszóval védett területek fel vannak oldva. A tartalmuk bekerül az exportálásba:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Az exportált fájlok nem lesznek titkosítva."
+
+msgid "Not everything could be imported."
+msgstr "Nem sikerült mindent importálni."
+
+msgid "Files and folders that could not be read:"
+msgstr "Fájlok és mappák, amelyeket nem sikerült beolvasni:"
+
+msgid "Pictures that could not be read:"
+msgstr "Képek, amelyeket nem sikerült beolvasni:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

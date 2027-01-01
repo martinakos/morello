@@ -240,6 +240,7 @@ void CtActions::table_export()
 {
     if (not _is_there_table_or_error(false/*to_change*/)) return;
     const CtWidgetDesc table = curr_table_anchor->to_widget_desc(0);
+    if (not _protected_areas_ask_before_export(CtExporting::CURRENT_NODE)) return;
     const std::map<CtAnchWidgType, int> leftOut = CtTableOps::not_in_csv(table);
     CtString lines;
     for (const auto& [type, name] : std::vector<std::pair<CtAnchWidgType, CtString>>{

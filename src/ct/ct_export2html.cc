@@ -36,7 +36,7 @@
 #include "ct_storage_control.h"
 #include "ct_table_ops.h"
 #include "ct_text_iter_util.h"
-#include <QFile>
+#include <QSaveFile>
 
 namespace {
 
@@ -200,7 +200,7 @@ void CtExport2Html::nodes_all_export_to_multiple_html(const bool all_tree, const
 void CtExport2Html::nodes_all_export_to_single_html(const bool all_tree, const CtExportOptions&)
 {
     const std::string filepath = (_export_dir / "index.html").string();
-    QFile file{QString::fromStdString(filepath)};
+    QSaveFile file{QString::fromStdString(filepath)};
     const auto f_write = [&](const CtString& text) {
         const std::string& raw = text;
         if (file.write(raw.data(), static_cast<qint64>(raw.size())) != static_cast<qint64>(raw.size())) {
@@ -225,6 +225,7 @@ void CtExport2Html::nodes_all_export_to_single_html(const bool all_tree, const C
         if (not all_tree) break;
     }
     f_write(HTML_FOOTER);
+    if (not file.commit()) throw std::runtime_error(str::format(_("Write to %s Failed"), filepath));
 }
 
 CtString CtExport2Html::_get_node_icon_html(const CtTreeIter& tree_iter)
@@ -323,14 +324,19 @@ CtString CtExport2Html::_get_object_html(const CtWidgetDesc& desc, Page& page)
 CtString CtExport2Html::_get_embfile_html(const CtWidgetDesc& desc, const CtTreeIter& tree_iter)
 {
     const std::string file_name = CtImageEmbFile::sanitize_filename(desc.getFileName()).string();
-    const std::string name = std::to_string(tree_iter.get_node_id()) + "-" + file_name;
+    const std::string node_id = std::to_string(tree_iter.get_node_id()) + "-";
+    std::string name = node_id + file_name;
+    // Another file with this name stays. Some file systems take "A" and "a" for the same
+    for (int num = 2; not _embfile_names.insert(CtString{name}.lowercase().raw()).second; ++num) name = node_id + std::to_string(num) + "-" + file_name;
     if (not fs::file_set_contents((_embed_dir / name).string(), CtBase64::decode(desc.getContent()))) {
         throw std::runtime_error(str::format(_("Write to %s Failed"), (_embed_dir / name).string()));
     }
     const CtString justification = desc.getProperty(CtConst::TAG_JUSTIFICATION);
     const CtString style = CtConst::TAG_PROP_VAL_CENTER == justification ? "margin-left:auto;margin-right:auto" :
         (CtConst::TAG_PROP_VAL_RIGHT == justification ? "margin-left:auto" : "display:inline-table");
-    return "<table style=\"" + style + "\"><tr><td><a href=\"EmbeddedFiles/" + str::xml_escape(name) + "\">Linked file: " +
+    CtString href{name};
+    for (const auto& [character, encoded] : {std::pair{"%", "%25"}, std::pair{"#", "%23"}, std::pair{"?", "%3F"}}) href = str::replace(href, character, encoded);
+    return "<table style=\"" + style + "\"><tr><td><a href=\"EmbeddedFiles/" + str::xml_escape(href) + "\">Linked file: " +
         str::xml_escape(file_name) + " </a></td></tr></table>";
 }
 
@@ -552,8 +558,10 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
     int ret_forward_start{0};
     // The box of a to-do item stays in the text, as it says if the item is done
     const int leading_chars = 3*pListInfoTo->level + (CtListType::Todo == pListInfoTo->type ? 0 : CtList::get_leading_chars_num(pListInfoTo->type, pListInfoTo->num_seq));
+    // With its number: otherwise the browser counts from 1 in each list
+    const CtString li_start = CtListType::Number == pListInfoTo->type ? "<li value=\"" + CtString{std::to_string(pListInfoTo->num_seq)} + "\">" : CtConst::TAG_LI_START;
     auto f_increase_level_ol = [&](){
-        curr_html_text += (CtConst::TAG_OL_START + CtConst::TAG_LI_START);
+        curr_html_text += (CtConst::TAG_OL_START + li_start);
         nested_list_types.push_back(pListInfoTo->type);
         ret_forward_start = leading_chars;
     };
@@ -563,7 +571,16 @@ CtString CtExport2Html::_get_table_html(const CtWidgetDesc& table, Page& page)
         ret_forward_start = leading_chars;
     };
     auto f_new_li = [&](){
-        curr_html_text += (CtConst::TAG_LI_END + CtConst::TAG_LI_START);
+        const bool to_number = CtListType::Number == pListInfoTo->type;
+        if (not nested_list_types.empty() and to_number != (CtListType::Number == nested_list_types.back())) {
+            // numbers and bullets on the same level are two lists
+            curr_html_text += CtConst::TAG_LI_END + (to_number ? CtConst::TAG_UL_END : CtConst::TAG_OL_END);
+            nested_list_types.pop_back();
+            if (to_number) f_increase_level_ol();
+            else f_increase_level_ul();
+            return;
+        }
+        curr_html_text += (CtConst::TAG_LI_END + li_start);
         ret_forward_start = leading_chars;
     };
     auto f_same_li_new_line = [&](){

@@ -247,7 +247,7 @@ TEST(ListsGroup, CtListInfo_1)
                                                               0, bufferContent_1.size()-1,
                                                               pTextBuffer,
                                                               false/*single_file*/);
-    ASSERT_STREQ("<ul><li>primo elemento</li><li>secondo elemento su pi\xC3\xB9 righe<ul><li>terzo elemento indentato</li><li>quarto su pi\xC3\xB9 1 pi\xC3\xB9 2 pi\xC3\xB9 3<ul><li>ancora un livello su pi\xC3\xB9 righe</li><li>stesso livello<ul><li>ancora uno avanti</li></ul></li></ul></li></ul></li></ul>\n<ol><li>primo elemento</li><li>secondo elemento su pi\xC3\xB9 righe<ol><li>terzo indentato</li><li>quarto su pi\xC3\xB9 1 pi\xC3\xB9 2<ol><li>ancora un livello<ol><li>ancora uno avant</li></ol></li></ol></li></ol></li></ol>", out_html.c_str());
+    ASSERT_STREQ("<ul><li>primo elemento</li><li>secondo elemento su pi\xC3\xB9 righe<ul><li>terzo elemento indentato</li><li>quarto su pi\xC3\xB9 1 pi\xC3\xB9 2 pi\xC3\xB9 3<ul><li>ancora un livello su pi\xC3\xB9 righe</li><li>stesso livello<ul><li>ancora uno avanti</li></ul></li></ul></li></ul></li></ul>\n<ol><li value=\"1\">primo elemento</li><li value=\"2\">secondo elemento su pi\xC3\xB9 righe<ol><li value=\"1\">terzo indentato</li><li value=\"2\">quarto su pi\xC3\xB9 1 pi\xC3\xB9 2<ol><li value=\"1\">ancora un livello<ol><li value=\"1\">ancora uno avant</li></ol></li></ol></li></ol></li></ol>", out_html.c_str());
 }
 
 TEST(ListsGroup, RenumberFollowingNumberedItems)

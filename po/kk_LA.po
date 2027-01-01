@@ -406,6 +406,21 @@ msgstr "Qupıa sózben qorǵalǵan aımaqtan tys kóshirý kerek pe?"
 msgid "The copy will not be encrypted."
 msgstr "Kóshirme shıfrlanbaıdy."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Qupıa sózben qorǵalǵan bul aımaqtardyń qulpy ashyq. Olardyń mazmuny eksportqa kiredi:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Eksporttalǵan faıldar shıfrlanbaıdy."
+
+msgid "Not everything could be imported."
+msgstr "Barlyǵyn ımporttaý múmkin bolmady."
+
+msgid "Files and folders that could not be read:"
+msgstr "Oqý múmkin bolmaǵan faıldar men býmalar:"
+
+msgid "Pictures that could not be read:"
+msgstr "Oqý múmkin bolmaǵan sýretter:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

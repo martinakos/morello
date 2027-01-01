@@ -76,14 +76,8 @@ std::map<int64_t, int64_t> new_ids_of_taken(CtMainWin* pCtMainWin,
 // In the texts, the pictures and the cells of the tables
 void change_links_to_nodes(CtXmlElement* pElement, const std::map<int64_t, int64_t>& newIds)
 {
-    // "node 12", or "node 12 name of the anchor"
-    const std::string link = pElement->get_attribute_value(CtConst::TAG_LINK).raw();
-    const std::string start = CtConst::LINK_TYPE_NODE + CtConst::CHAR_SPACE;
-    if (str::startswith(link, start)) {
-        const size_t end = std::min(link.find(CtConst::CHAR_SPACE, start.size()), link.size());
-        const auto it = newIds.find(CtStrUtil::stoll_or_default(link.substr(start.size(), end - start.size()), 0));
-        if (newIds.end() != it) pElement->set_attribute(CtConst::TAG_LINK, start + std::to_string(it->second) + link.substr(end));
-    }
+    const std::string link = CtStrUtil::link_with_new_node_id(pElement->get_attribute_value(CtConst::TAG_LINK).raw(), newIds);
+    if (not link.empty()) pElement->set_attribute(CtConst::TAG_LINK, link); // the other nodes keep their numbers
     for (CtXmlNode* const pChild : pElement->get_children()) {
         if (auto pChildElement = dynamic_cast<CtXmlElement*>(pChild)) change_links_to_nodes(pChildElement, newIds);
     }

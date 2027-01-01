@@ -815,6 +815,7 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
 
     // As many rows as there is room for on each page, always with the header above them
     size_t next{1};
+    bool headerDrawn{false};
     do {
         std::vector<size_t> part{0};
         double height = pTable->rowHeights[0] * scale;
@@ -836,11 +837,13 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
         }
         double partScale{scale};
         if (end == next and next < numRows) {
-            // This row is taller than a page
-            part = {next};
-            height = pTable->rowHeights[next] * scale;
-            end = next + 1;
+            // This row has no room below the header on any page. Above the first one the header is alone
+            const size_t row = headerDrawn ? next : 0u;
+            part = {row};
+            height = pTable->rowHeights[row] * scale;
+            end = row + 1;
         }
+        headerDrawn = true;
         if (height > _area.height()) {
             partScale = scale * _area.height() / height;
             height = _area.height();

@@ -390,6 +390,21 @@ msgstr "Αντιγραφή έξω από την περιοχή που προστ
 msgid "The copy will not be encrypted."
 msgstr "Το αντίγραφο δεν θα είναι κρυπτογραφημένο."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Αυτές οι περιοχές που προστατεύονται με κωδικό είναι ξεκλείδωτες. Το περιεχόμενό τους θα εξαχθεί:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Τα αρχεία της εξαγωγής δεν θα είναι κρυπτογραφημένα."
+
+msgid "Not everything could be imported."
+msgstr "Δεν ήταν δυνατή η εισαγωγή όλων."
+
+msgid "Files and folders that could not be read:"
+msgstr "Αρχεία και φάκελοι που δεν ήταν δυνατό να διαβαστούν:"
+
+msgid "Pictures that could not be read:"
+msgstr "Εικόνες που δεν ήταν δυνατό να διαβαστούν:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

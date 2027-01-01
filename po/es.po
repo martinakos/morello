@@ -383,6 +383,21 @@ msgstr "¿Copiar fuera del área protegida con contraseña?"
 msgid "The copy will not be encrypted."
 msgstr "La copia no estará cifrada."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Estas áreas protegidas con contraseña están desbloqueadas. Su contenido se incluirá en la exportación:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Los archivos exportados no estarán cifrados."
+
+msgid "Not everything could be imported."
+msgstr "No se pudo importar todo."
+
+msgid "Files and folders that could not be read:"
+msgstr "Archivos y carpetas que no se pudieron leer:"
+
+msgid "Pictures that could not be read:"
+msgstr "Imágenes que no se pudieron leer:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

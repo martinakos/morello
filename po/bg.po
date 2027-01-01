@@ -383,6 +383,21 @@ msgstr "Копиране извън областта, защитена с пар
 msgid "The copy will not be encrypted."
 msgstr "Копието няма да бъде шифровано."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Тези области, защитени с парола, са отключени. Тяхното съдържание ще бъде изнесено:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Изнесените файлове няма да бъдат шифровани."
+
+msgid "Not everything could be imported."
+msgstr "Не всичко можа да бъде внесено."
+
+msgid "Files and folders that could not be read:"
+msgstr "Файлове и папки, които не можаха да бъдат прочетени:"
+
+msgid "Pictures that could not be read:"
+msgstr "Изображения, които не можаха да бъдат прочетени:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

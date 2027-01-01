@@ -381,6 +381,21 @@ msgstr "要复制到受密码保护的区域之外吗？"
 msgid "The copy will not be encrypted."
 msgstr "副本不会加密。"
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "这些受密码保护的区域已解锁。它们的内容会被导出："
+
+msgid "The exported files will not be encrypted."
+msgstr "导出的文件不会加密。"
+
+msgid "Not everything could be imported."
+msgstr "未能导入全部内容。"
+
+msgid "Files and folders that could not be read:"
+msgstr "无法读取的文件和文件夹："
+
+msgid "Pictures that could not be read:"
+msgstr "无法读取的图片："
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

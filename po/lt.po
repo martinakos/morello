@@ -383,6 +383,21 @@ msgstr "Kopijuoti iš slaptažodžiu apsaugotos srities?"
 msgid "The copy will not be encrypted."
 msgstr "Kopija nebus šifruojama."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Šios slaptažodžiu apsaugotos sritys yra atrakintos. Jų turinys bus eksportuotas:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Eksportuoti failai nebus šifruojami."
+
+msgid "Not everything could be imported."
+msgstr "Ne viską pavyko importuoti."
+
+msgid "Files and folders that could not be read:"
+msgstr "Failai ir aplankai, kurių nepavyko perskaityti:"
+
+msgid "Pictures that could not be read:"
+msgstr "Paveikslėliai, kurių nepavyko perskaityti:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

@@ -383,6 +383,21 @@ msgstr "Uit het met een wachtwoord beveiligde gebied kopiëren?"
 msgid "The copy will not be encrypted."
 msgstr "De kopie wordt niet versleuteld."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Deze met een wachtwoord beveiligde gebieden zijn ontgrendeld. Hun inhoud wordt geëxporteerd:"
+
+msgid "The exported files will not be encrypted."
+msgstr "De geëxporteerde bestanden worden niet versleuteld."
+
+msgid "Not everything could be imported."
+msgstr "Niet alles kon worden geïmporteerd."
+
+msgid "Files and folders that could not be read:"
+msgstr "Bestanden en mappen die niet konden worden gelezen:"
+
+msgid "Pictures that could not be read:"
+msgstr "Afbeeldingen die niet konden worden gelezen:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

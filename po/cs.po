@@ -385,6 +385,21 @@ msgstr "Kopírovat mimo oblast chráněnou heslem?"
 msgid "The copy will not be encrypted."
 msgstr "Kopie nebude šifrovaná."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Tyto oblasti chráněné heslem jsou odemčené. Jejich obsah bude ve výstupu:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Exportované soubory nebudou šifrované."
+
+msgid "Not everything could be imported."
+msgstr "Nepodařilo se importovat vše."
+
+msgid "Files and folders that could not be read:"
+msgstr "Soubory a složky, které se nepodařilo přečíst:"
+
+msgid "Pictures that could not be read:"
+msgstr "Obrázky, které se nepodařilo přečíst:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

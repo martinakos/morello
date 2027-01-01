@@ -406,6 +406,21 @@ msgstr "Құпия сөзбен қорғалған аймақтан тыс кө�
 msgid "The copy will not be encrypted."
 msgstr "Көшірме шифрланбайды."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Құпия сөзбен қорғалған бұл аймақтардың құлпы ашық. Олардың мазмұны экспортқа кіреді:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Экспортталған файлдар шифрланбайды."
+
+msgid "Not everything could be imported."
+msgstr "Барлығын импорттау мүмкін болмады."
+
+msgid "Files and folders that could not be read:"
+msgstr "Оқу мүмкін болмаған файлдар мен бумалар:"
+
+msgid "Pictures that could not be read:"
+msgstr "Оқу мүмкін болмаған суреттер:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

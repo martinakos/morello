@@ -49,7 +49,7 @@ Use **Change Subtree Password** or **Remove Password Protection** in the same su
 ## While an area is locked
 
 - **Search** skips it, and the results tell you so. Matches of an earlier search that are inside the area leave the list.
-- **Export** leaves its content out. You are warned first and can cancel. In an [export to a Morello document](import-export.md#export-to-pdf-and-html) with the subnodes, the area is included and stays encrypted.
+- **Export** leaves its content out. You are warned first and can cancel. In an [export to a Morello document](import-export.md#export-to-pdf-and-html) with the subnodes, the area is included and stays encrypted. When the area is unlocked, Morello asks before it writes the content in files without encryption.
 - **Delete** is refused until you unlock it. You can delete a node that contains a locked area: the question names the area, because the nodes that are hidden in it are deleted too.
 - **Adding, moving or importing** nodes into it, or duplicating it, asks for the password first.
 - **A change to an attached file** that you make in another program waits, and goes into the page after you unlock the area.

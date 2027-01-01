@@ -382,6 +382,21 @@ msgstr "Kopiera ut ur det lösenordsskyddade området?"
 msgid "The copy will not be encrypted."
 msgstr "Kopian kommer inte att vara krypterad."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Dessa lösenordsskyddade områden är upplåsta. Deras innehåll kommer med i exporten:"
+
+msgid "The exported files will not be encrypted."
+msgstr "De exporterade filerna kommer inte att vara krypterade."
+
+msgid "Not everything could be imported."
+msgstr "Allt kunde inte importeras."
+
+msgid "Files and folders that could not be read:"
+msgstr "Filer och mappar som inte kunde läsas:"
+
+msgid "Pictures that could not be read:"
+msgstr "Bilder som inte kunde läsas:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

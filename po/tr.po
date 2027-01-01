@@ -385,6 +385,21 @@ msgstr "Parola korumalı alanın dışına kopyalansın mı?"
 msgid "The copy will not be encrypted."
 msgstr "Kopya şifrelenmeyecek."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Parola korumalı bu alanların kilidi açık. Bunların içeriği dışa aktarmaya alınacak:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Dışa aktarılan dosyalar şifrelenmeyecek."
+
+msgid "Not everything could be imported."
+msgstr "Her şey içe aktarılamadı."
+
+msgid "Files and folders that could not be read:"
+msgstr "Okunamayan dosyalar ve klasörler:"
+
+msgid "Pictures that could not be read:"
+msgstr "Okunamayan resimler:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

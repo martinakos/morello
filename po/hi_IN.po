@@ -381,6 +381,21 @@ msgstr "पासवर्ड से सुरक्षित क्षेत्
 msgid "The copy will not be encrypted."
 msgstr "कॉपी एन्क्रिप्ट नहीं होगी।"
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "पासवर्ड से सुरक्षित ये क्षेत्र खुले हैं। उनकी सामग्री निर्यात में शामिल होगी:"
+
+msgid "The exported files will not be encrypted."
+msgstr "निर्यात की गई फ़ाइलें एन्क्रिप्ट नहीं होंगी।"
+
+msgid "Not everything could be imported."
+msgstr "सब कुछ आयात नहीं हो सका।"
+
+msgid "Files and folders that could not be read:"
+msgstr "फ़ाइलें और फ़ोल्डर जो पढ़े नहीं जा सके:"
+
+msgid "Pictures that could not be read:"
+msgstr "चित्र जो पढ़े नहीं जा सके:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

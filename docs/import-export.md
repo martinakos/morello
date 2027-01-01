@@ -13,6 +13,10 @@ nav_order: 13
 - a plain text, HTML or Markdown file;
 - a folder with such files. The folders become nodes.
 
+Links between the nodes of the other document go to the imported nodes. A link to a node that was not imported is removed, and its text stays.
+
+HTML and Markdown files can have pictures beside them: they are imported too. If files or pictures could not be read, a message at the end names them.
+
 You can undo an import like any other change.
 
 The import leaves out the content of the [password-protected areas](password-protection.md) of the other document. You are warned first and can cancel.
@@ -39,7 +43,9 @@ You can also export to plain text, or to another Morello document.
 {: .note }
 The content of locked [password-protected areas](password-protection.md) is left out. Unlock them first if you need it.
 
-An export to a Morello document is different. An area that you export with its subnodes stays protected with the same password, also when it is locked. The page of an unlocked area on its own, or a node from inside the area, is exported **without encryption**.
+When the export has content of an **unlocked** area, Morello asks you first, as the exported files are not encrypted. **No** exports nothing. Print and the CSV file of a table ask the same.
+
+An export to a Morello document is different. An area that you export with its subnodes stays protected with the same password, also when it is locked. The page of an unlocked area on its own, or a node from inside the area, is exported **without encryption**. Morello asks you first.
 
 ## Print
 
@@ -53,7 +59,7 @@ morello notes.ctbx --export_to_html_dir ~/export
 morello notes.ctbx --export_to_txt_dir ~/export
 ```
 
-Add `--export_overwrite` to replace files that already exist. The exit code is 1 when something could not be exported.
+Add `--export_overwrite` to replace files that already exist. The exit code is 1 when something could not be exported. Password-protected areas are always locked here, so their content is left out.
 
 These options open a document at a node:
 

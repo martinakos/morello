@@ -35,6 +35,7 @@
 #include "ct_storage_control.h"
 #include <QPageSetupDialog>
 #include <QPrinter>
+#include <set>
 
 void CtActions::export_print_page_setup()
 {
@@ -92,6 +93,35 @@ bool CtActions::_protected_areas_warn_before_export(const std::optional<int64_t>
     return CtDialogs::question_dialog(message, *_pCtMainWin);
 }
 
+bool CtActions::_protected_areas_ask_before_export(const CtExporting export_type, const bool is_morello_file/*= false*/)
+{
+    const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
+    const CtTreeIter current = _pCtMainWin->curr_tree_iter();
+    std::set<int64_t> areaIds;
+    if (CtExporting::ALL_TREE == export_type) {
+        if (is_morello_file) return true;
+        for (const int64_t areaId : areas.area_ids()) areaIds.insert(areaId);
+    }
+    else if (current) {
+        const bool with_subnodes = CtExporting::CURRENT_NODE_AND_SUBNODES == export_type;
+        const int64_t enclosingId = areas.enclosing_area_id(current);
+        if (not is_morello_file or not with_subnodes or enclosingId != current.get_node_id()) areaIds.insert(enclosingId);
+        if (with_subnodes and not is_morello_file) {
+            for (const int64_t nodeId : current.get_children_node_ids()) areaIds.insert(nodeId);
+        }
+    }
+    QStringList names;
+    for (const int64_t nodeId : areaIds) {
+        if (not areas.is_unlocked(nodeId)) continue; // also a node that is no area
+        const CtTreeIter iter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+        if (iter) names << QString{"\t• "} + QString{iter.get_node_name()};
+    }
+    if (names.isEmpty()) return true;
+    const QString message = QStringList{_("These Password Protected Areas are Unlocked. Their content will be in the export:"), names.join('\n'),
+                                        _("The exported files will not be encrypted."), _("Continue anyway?")}.join("\n\n");
+    return CtDialogs::question_dialog(message, *_pCtMainWin);
+}
+
 CtExporting CtActions::_ask_what_to_export(int& start, int& end, bool* pNewNodePage, bool* pIndexInPage, bool* pSingleFile)
 {
     start = 0;
@@ -131,6 +161,7 @@ void CtActions::export_to_ct()
     // An area is exported with its encryption, also when it is locked, but not the page of its root alone
     const bool one_node = CtExporting::CURRENT_NODE == export_type or CtExporting::SELECTED_TEXT == export_type;
     if (one_node and not _protected_areas_warn_before_export(_pCtMainWin->curr_tree_iter().get_node_id())) return;
+    if (not _protected_areas_ask_before_export(export_type, true/*is_morello_file*/)) return;
     const fs::path currDocFilepath = _pCtMainWin->get_ct_storage()->get_file_path();
     const std::string name = CtExporting::ALL_TREE == export_type ? currDocFilepath.filename().stem() :
         CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter());
@@ -147,6 +178,7 @@ bool CtActions::_export_print(const bool save_to_pdf, const fs::path& auto_path,
     int start{0}, end{-1};
     const CtExporting export_type = auto_path.empty() ? _ask_what_to_export(start, end, &_export_options.new_node_page, nullptr, nullptr) : CtExporting::ALL_TREE;
     if (CtExporting::NONESAVE == export_type) return false;
+    if (not _protected_areas_ask_before_export(export_type)) return false;
     const bool one_node = CtExporting::CURRENT_NODE == export_type or CtExporting::SELECTED_TEXT == export_type;
     const fs::path doc_name = _pCtMainWin->get_ct_storage()->get_file_name();
     fs::path pdf_filepath;
@@ -180,6 +212,7 @@ bool CtActions::_export_to_html(const fs::path& auto_path, const bool auto_overw
     int start{0}, end{-1};
     const CtExporting export_type = auto_path.empty() ? _ask_what_to_export(start, end, nullptr, &_export_options.index_in_page, &_export_options.single_file) : CtExporting::ALL_TREE;
     if (CtExporting::NONESAVE == export_type) return false;
+    if (not _protected_areas_ask_before_export(export_type)) return false;
     const bool all_tree = CtExporting::ALL_TREE == export_type;
     const fs::path folder_name = all_tree ? _pCtMainWin->get_ct_storage()->get_file_name() : fs::path{CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter())};
     fs::path html_path;
@@ -207,6 +240,7 @@ bool CtActions::_export_to_txt(const fs::path& auto_path, const bool auto_overwr
     if (not auto_path.empty()) _export_options.include_node_name = true;
     const CtExporting export_type = auto_path.empty() ? _ask_what_to_export(start, end, nullptr, nullptr, &_export_options.single_file) : CtExporting::ALL_TREE;
     if (CtExporting::NONESAVE == export_type) return false;
+    if (not _protected_areas_ask_before_export(export_type)) return false;
     const bool all_tree = CtExporting::ALL_TREE == export_type;
     const bool one_node = not all_tree and CtExporting::CURRENT_NODE_AND_SUBNODES != export_type;
     const fs::path doc_name = _pCtMainWin->get_ct_storage()->get_file_name();

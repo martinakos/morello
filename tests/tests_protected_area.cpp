@@ -61,6 +61,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPrintDialog>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
@@ -2032,11 +2033,118 @@ TEST_F(ProtectedAreaExport, Warning)
     CtString error;
     ASSERT_TRUE(areas().unlock(rootId, "swordfish", error)) << error.raw();
     pWin->get_tree_view().set_cursor_safe(node("b"));
-    for (const int radio : {NODE, NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "unlocked, " << radio;
+    EXPECT_EQ("warning ", f_export(NODE)) << "the page of the root alone is not encrypted";
+    for (const int radio : {NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "unlocked, " << radio;
     lock(rootId);
     ASSERT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
     EXPECT_EQ("warning ", f_export(NODE));
     for (const int radio : {NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(radio)) << "locked, " << radio;
+}
+
+// Files without encryption get the text of an open area only when the user agrees, and he is asked once
+TEST_F(ProtectedAreaExport, QuestionForFilesWithoutEncryption)
+{
+    ASSERT_TRUE(pWin->file_save(false));
+    close_window(pWin);
+    pWin = _app.create_window(false/*no_gui*/);
+    ASSERT_TRUE(pWin->file_open(tmpDoc, "d", ""));
+    CtActions* const pActions = pWin->get_ct_actions();
+    // Chooses what to export and answers the questions. Cancels the choice of the file, the folder or the printer
+    QString question;
+    const auto f_export = [&](const std::function<void()>& f_action, const int radio, const bool is_yes) {
+        std::string seen;
+        question.clear();
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                seen += "question ";
+                question += pBox->text();
+                pBox->button(is_yes ? QMessageBox::Yes : QMessageBox::No)->click();
+            }
+            else if (qobject_cast<QFileDialog*>(pModal) or qobject_cast<QPrintDialog*>(pModal)) {
+                seen += "file ";
+                static_cast<QDialog*>(pModal)->reject();
+            }
+            else if (auto pDialog = qobject_cast<QDialog*>(pModal)) {
+                pDialog->findChildren<QRadioButton*>().at(radio)->setChecked(true);
+                pDialog->accept();
+            }
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        f_action();
+        CtDialogs::set_no_gui(true);
+        return seen;
+    };
+    constexpr int SELECTED_TEXT{0}, NODE{1}, NODE_AND_SUBNODES{2}, ALL_TREE{3};
+    CtString error;
+    ASSERT_TRUE(areas().unlock(rootId, "swordfish", error)) << error.raw();
+    const std::vector<std::pair<const char*, std::function<void()>>> exports{
+        {"pdf", [=]() { pActions->export_to_pdf(); }}, {"print", [=]() { pActions->export_print(); }},
+        {"html", [=]() { pActions->export_to_html(); }}, {"txt", [=]() { pActions->export_to_txt(); }}};
+    for (const auto& [name, f_action] : exports) {
+        SCOPED_TRACE(name);
+        pWin->get_tree_view().set_cursor_safe(node("d"));
+        for (const int radio : {NODE, NODE_AND_SUBNODES}) EXPECT_EQ("file ", f_export(f_action, radio, false)) << "a node outside of the area, " << radio;
+        EXPECT_EQ("question ", f_export(f_action, ALL_TREE, false));
+        EXPECT_TRUE(question.contains("\t• b")) << question.toStdString();
+        EXPECT_EQ("question file ", f_export(f_action, ALL_TREE, true));
+        for (const char* node_name : {"b", INSIDE}) {
+            pWin->get_tree_view().set_cursor_safe(node(node_name));
+            pWin->curr_buffer()->select_range(pWin->curr_buffer()->begin(), pWin->curr_buffer()->end());
+            for (const int radio : {SELECTED_TEXT, NODE, NODE_AND_SUBNODES}) {
+                EXPECT_EQ("question ", f_export(f_action, radio, false)) << node_name << radio;
+                EXPECT_TRUE(question.contains("\t• b")) << question.toStdString();
+                EXPECT_EQ("question file ", f_export(f_action, radio, true)) << node_name << radio;
+            }
+        }
+    }
+    // A Morello file keeps the encryption of a whole area, but not of a part of it
+    const auto f_morello = [=]() { pActions->export_to_ct(); };
+    pWin->get_tree_view().set_cursor_safe(node("b"));
+    EXPECT_EQ("question ", f_export(f_morello, NODE, false));
+    for (const int radio : {NODE_AND_SUBNODES, ALL_TREE}) EXPECT_EQ("file ", f_export(f_morello, radio, false)) << radio;
+    pWin->get_tree_view().set_cursor_safe(node(INSIDE));
+    for (const int radio : {NODE, NODE_AND_SUBNODES}) EXPECT_EQ("question ", f_export(f_morello, radio, false)) << radio;
+    EXPECT_EQ("question file ", f_export(f_morello, NODE, true));
+    EXPECT_EQ("file ", f_export(f_morello, ALL_TREE, false));
+    // The text of a table
+    pActions->object_insert(CtTableOps::make_table(1, 1, 50), "Insert table");
+    for (const bool is_inside : {true, false}) {
+        if (not is_inside) {
+            pWin->get_tree_view().set_cursor_safe(node("d"));
+            pActions->object_insert(CtTableOps::make_table(1, 1, 50), "Insert table");
+        }
+        pActions->curr_table_anchor = nullptr;
+        for (const CtChildAnchorPtr& pAnchor : pWin->curr_buffer()->get_child_anchors()) {
+            if (auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pWin->curr_buffer()->get_iter_at_child_anchor(pAnchor)))) pActions->curr_table_anchor = pTable;
+        }
+        ASSERT_TRUE(pActions->curr_table_anchor);
+        const auto f_csv = [=]() { pActions->table_export(); };
+        EXPECT_EQ(is_inside ? "question " : "file ", f_export(f_csv, 0, false));
+        EXPECT_EQ(is_inside ? "question file " : "file ", f_export(f_csv, 0, true));
+    }
+    // and a locked area is not in the files
+    lock(rootId);
+    EXPECT_EQ("question file ", f_export(exports.front().second, ALL_TREE, true));
+    EXPECT_FALSE(question.isEmpty());
+}
+
+// In the command line there is never an open area, also when the document is open in a window with the area unlocked
+TEST_F(ProtectedAreaExport, CommandLineHasNoOpenArea)
+{
+    ASSERT_TRUE(pWin->file_save(false));
+    ASSERT_TRUE(areas().is_unlocked(rootId));
+    const fs::path dir = tmpDoc.parent_path() / "cli";
+    const CtCliReply reply = _app.run_command_line({{"--export_to_txt_dir", "cli", "--export_to_html_dir", "cli", "--export_to_pdf_dir", "cli", "--export_single_file",
+                                                    QString::fromStdString(tmpDoc.string())}, QString::fromStdString(tmpDoc.parent_path().string())});
+    EXPECT_EQ(0, reply.status) << reply.err;
+    const std::string txt = read_whole_file(dir / (tmpDoc.filename().string() + ".txt"));
+    EXPECT_NE(std::string::npos, txt.find("second rich")) << txt;
+    EXPECT_EQ(std::string::npos, txt.find("ocelot"));
+    EXPECT_EQ(std::string::npos, txt.find("puma"));
+    EXPECT_TRUE(areas().is_unlocked(rootId));
 }
 
 // ---- Nodes that go in or out of an area, and what is then in the file
@@ -3385,8 +3493,8 @@ TEST_F(ProtectedAreaIdle, Export)
         for (QRadioButton* const pRadio : pDialog->findChildren<QRadioButton*>()) pRadio->setChecked(true); // the last one is all the tree
         for (QCheckBox* const pCheck : pDialog->findChildren<QCheckBox*>()) pCheck->setChecked(true);
         pDialog->accept();
-    }, file(filepath)});
-    EXPECT_EQ(2u, numWindows);
+    }, yes, file(filepath)});
+    EXPECT_EQ(3u, numWindows);
     const std::string exported = read_whole_file(filepath);
     EXPECT_NE(std::string::npos, exported.find("areatext")) << exported;
     EXPECT_NE(std::string::npos, exported.find("puma below")) << exported;

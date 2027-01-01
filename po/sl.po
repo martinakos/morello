@@ -383,6 +383,21 @@ msgstr "Kopirati iz območja, zaščitenega z geslom?"
 msgid "The copy will not be encrypted."
 msgstr "Kopija ne bo šifrirana."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Ta območja, zaščitena z geslom, so odklenjena. Njihova vsebina bo izvožena:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Izvožene datoteke ne bodo šifrirane."
+
+msgid "Not everything could be imported."
+msgstr "Vsega ni bilo mogoče uvoziti."
+
+msgid "Files and folders that could not be read:"
+msgstr "Datoteke in mape, ki jih ni bilo mogoče prebrati:"
+
+msgid "Pictures that could not be read:"
+msgstr "Slike, ki jih ni bilo mogoče prebrati:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

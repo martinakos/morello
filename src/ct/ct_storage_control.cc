@@ -722,6 +722,37 @@ std::vector<CtString> CtStorageControl::get_protected_node_names(const fs::path&
     return CtStorageSqlite{_pCtMainWin}.read_protected_node_names(path);
 }
 
+// The same page with the links to the new numbers of the nodes. A link to a node that is not there goes away, and
+// its text stays: otherwise it could lead to another node of this document
+static CtNodeContent with_new_node_ids(const CtNodeContent& content, const std::map<int64_t, int64_t>& newIds)
+{
+    const auto f_change = [&newIds](std::map<std::string, std::string>& attributes) {
+        const auto it = attributes.find(CtConst::TAG_LINK);
+        if (attributes.end() == it or it->second.empty()) return;
+        it->second = CtStrUtil::link_with_new_node_id(it->second, newIds);
+        if (it->second.empty()) attributes.erase(it);
+    };
+    CtNodeContent ret;
+    for (const CtContentElement& element : content.getElements()) {
+        if (element.isTextSpan()) {
+            auto attributes = element.textSpan.attributes;
+            f_change(attributes);
+            ret.append(element.textSpan.text, attributes);
+            continue;
+        }
+        CtWidgetDesc object = element.widget;
+        f_change(object.properties);
+        for (auto& row : object.richTableData) {
+            for (CtCellContent& cell : row) {
+                for (CtTextSpan& span : cell.textSpans) f_change(span.attributes);
+                for (CtWidgetDesc& inCell : cell.embeddedWidgets) f_change(inCell.properties);
+            }
+        }
+        ret.append(object);
+    }
+    return ret;
+}
+
 void CtStorageControl::add_nodes_from_storage(const fs::path& path, const CtTreeIter& parent_iter)
 {
     const CtString reason = why_not_supported(path);
@@ -737,12 +768,21 @@ void CtStorageControl::add_nodes_from_storage(const fs::path& path, const CtTree
     auto compound = std::make_unique<CompoundCommand>("Import " + path.filename().string());
     compound->setDescriptionOfAPart("Import");
     int64_t nextNodeId = treeStore.node_id_get();
+    // All of them before the first page, which can have links to the last one
+    std::map<int64_t, int64_t> newIds;
+    const std::function<void(const std::vector<CtStorageSqlite::ReadNode>&)> f_number = [&](const std::vector<CtStorageSqlite::ReadNode>& siblings) {
+        for (const CtStorageSqlite::ReadNode& node : siblings) {
+            newIds[node.data.nodeId] = nextNodeId++;
+            f_number(node.children);
+        }
+    };
+    f_number(nodes);
     std::function<void(std::vector<CtStorageSqlite::ReadNode>&, int64_t, int)> f_add;
     f_add = [&](std::vector<CtStorageSqlite::ReadNode>& siblings, const int64_t parentId, int position) {
         for (CtStorageSqlite::ReadNode& node : siblings) {
-            const int64_t nodeId = nextNodeId++;
+            const int64_t nodeId = newIds.at(node.data.nodeId);
             compound->addCommand(std::make_unique<AddNodeCommand>(pModel, nodeId, parentId, position++, static_cast<const CtNodeProps&>(node.data),
-                                                                  buildContentFromBuffer(node.data.pTextBuffer), node.data.drawingCanvases));
+                                                                  with_new_node_ids(buildContentFromBuffer(node.data.pTextBuffer), newIds), node.data.drawingCanvases));
             node.data.pTextBuffer.reset();
             f_add(node.children, nodeId, 0);
         }

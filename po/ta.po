@@ -380,6 +380,21 @@ msgstr "கடவுச்சொல்லால் பாதுகாக்க�
 msgid "The copy will not be encrypted."
 msgstr "நகல் குறியாக்கப்படாது."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "கடவுச்சொல்லால் பாதுகாக்கப்பட்ட இந்தப் பகுதிகள் திறக்கப்பட்டுள்ளன. அவற்றின் உள்ளடக்கம் ஏற்றுமதியில் சேரும்:"
+
+msgid "The exported files will not be encrypted."
+msgstr "ஏற்றுமதி செய்யப்படும் கோப்புகள் குறியாக்கப்படாது."
+
+msgid "Not everything could be imported."
+msgstr "எல்லாவற்றையும் இறக்குமதி செய்ய முடியவில்லை."
+
+msgid "Files and folders that could not be read:"
+msgstr "படிக்க முடியாத கோப்புகளும் கோப்புறைகளும்:"
+
+msgid "Pictures that could not be read:"
+msgstr "படிக்க முடியாத படங்கள்:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

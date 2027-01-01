@@ -29,29 +29,62 @@
 #include "ct_logging.h"
 #include "ct_xml_helper.h"
 #include "ct_image_xml.h"
+#include "ct_table_ops.h"
 
 CtDocumentBuilder::CtDocumentBuilder(const CtConfig* pCtConfig)
  : _pCtConfig{pCtConfig}
  , _current_element{_document->create_root_node("root")->add_child("slot")->add_child("rich_text")}
 {}
 
-void CtDocumentBuilder::add_image(const std::string& path)
+std::optional<CtWidgetDesc> CtDocumentBuilder::get_image(const std::string& path, const std::string& link)
 {
-    try {
-        CtImageXml::image_to_xml(_current_element->get_parent(), path, _currOffset, CtConst::TAG_PROP_VAL_LEFT);
-        close_current_tag();
-        ++_currOffset;
-    } catch(std::exception& e) {
-        ctlog::error("Exception occured while adding image: {}", e.what());
+    std::string found{path};
+    const bool is_web = CtMiscUtil::URI_TYPE::WEB_URL == CtMiscUtil::get_uri_type(path);
+    if (not is_web and not _local_dir.empty()) {
+        for (const std::string& name : {path, QByteArray::fromPercentEncoding(QByteArray::fromStdString(path)).toStdString()}) {
+            const fs::path in_folder = fs::canonical(name, _local_dir);
+            if (not fs::is_regular_file(in_folder)) continue;
+            found = in_folder.string();
+            break;
+        }
     }
+    try {
+        CtXmlDocument doc;
+        (void)CtImageXml::image_to_xml(doc.create_root_node("slot"), found, 0, CtConst::TAG_PROP_VAL_LEFT);
+        CtNodeContent content = CtNodeContent::fromXmlElement(doc.get_root_node());
+        if (not content.getElements().empty() and content.getElements().front().isWidget()) {
+            CtWidgetDesc desc = content.getElements().front().widget;
+            if (not link.empty() or not is_web) desc.setProperty(CtConst::TAG_LINK, link);
+            return desc;
+        }
+    }
+    catch (const std::exception&) {
+        ctlog::error("Failed to load an image");
+    }
+    _missing_images.push_back(path);
+    return std::nullopt;
+}
+
+void CtDocumentBuilder::add_image(const std::string& path, const std::string& link/*= ""*/)
+{
+    const std::optional<CtWidgetDesc> desc = get_image(path, link);
+    if (not desc) return;
+    CtXmlHelper::object_to_xml(_current_element->get_parent(), *desc, CtFileOffset{_currOffset});
+    _object_added();
+}
+
+void CtDocumentBuilder::_object_added()
+{
+    _current_element = _current_element->get_parent()->add_child("rich_text");
+    _open_tags.clear();
+    ++_currOffset;
 }
 
 void CtDocumentBuilder::add_code(const std::string& text)
 {
     close_current_tag();
     CtXmlHelper::code_to_xml(_current_element->get_parent(), text, _currOffset, CtConst::TAG_PROP_VAL_LEFT, CtConst::CODE_TABLE_WIDTH);
-    close_current_tag();
-    ++_currOffset;
+    _object_added();
 }
 
 void CtDocumentBuilder::add_todo_list(checkbox_state state, const std::string& text)
@@ -121,8 +154,7 @@ void CtDocumentBuilder::add_horizontal_line()
 {
     close_current_tag();
     CtXmlHelper::horizontal_line_to_xml(_current_element->get_parent(), _currOffset);
-    close_current_tag();
-    ++_currOffset;
+    _object_added();
 }
 
 void CtDocumentBuilder::close_current_tag()
@@ -157,9 +189,9 @@ void CtDocumentBuilder::add_tag_data(std::string_view tag, std::string data)
     _open_tags[tag] = true;
 }
 
-void CtDocumentBuilder::add_table(const std::vector<std::vector<CtString>>& table_matrix)
+void CtDocumentBuilder::add_table(const std::vector<std::vector<CtCellContent>>& cells)
 {
-    CtXmlHelper::table_to_xml(_current_element->get_parent(), table_matrix, _currOffset, CtConst::TAG_PROP_VAL_LEFT, _pCtConfig->tableColWidthDefault, "");
     close_current_tag();
-    ++_currOffset;
+    CtXmlHelper::object_to_xml(_current_element->get_parent(), CtTableOps::make_table(cells, _pCtConfig->tableColWidthDefault), CtFileOffset{_currOffset});
+    _object_added();
 }

@@ -384,6 +384,21 @@ msgstr "Kopirati izvan područja zaštićenog lozinkom?"
 msgid "The copy will not be encrypted."
 msgstr "Kopija neće biti šifrirana."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Ova područja zaštićena lozinkom su otključana. Njihov sadržaj bit će u izvozu:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Izvezene datoteke neće biti šifrirane."
+
+msgid "Not everything could be imported."
+msgstr "Nije bilo moguće uvesti sve."
+
+msgid "Files and folders that could not be read:"
+msgstr "Datoteke i mape koje nije bilo moguće pročitati:"
+
+msgid "Pictures that could not be read:"
+msgstr "Slike koje nije bilo moguće pročitati:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

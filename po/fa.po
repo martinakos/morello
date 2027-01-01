@@ -383,6 +383,21 @@ msgstr "به بیرون از بخش محافظت‌شده با رمز عبور �
 msgid "The copy will not be encrypted."
 msgstr "نسخهٔ کپی رمزگذاری نخواهد شد."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "این بخش‌های محافظت‌شده با رمز عبور باز هستند. محتوای آن‌ها در خروجی می‌آید:"
+
+msgid "The exported files will not be encrypted."
+msgstr "فایل‌های خروجی رمزگذاری نخواهند شد."
+
+msgid "Not everything could be imported."
+msgstr "همه چیز وارد نشد."
+
+msgid "Files and folders that could not be read:"
+msgstr "فایل‌ها و پوشه‌هایی که خوانده نشدند:"
+
+msgid "Pictures that could not be read:"
+msgstr "تصویرهایی که خوانده نشدند:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

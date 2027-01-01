@@ -382,6 +382,21 @@ msgstr "هل تريد النسخ إلى خارج المنطقة المحمية �
 msgid "The copy will not be encrypted."
 msgstr "لن تكون النسخة مشفّرة."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "هذه المناطق المحمية بكلمة مرور غير مقفلة. سيكون محتواها ضمن التصدير:"
+
+msgid "The exported files will not be encrypted."
+msgstr "لن تكون الملفات المصدَّرة مشفّرة."
+
+msgid "Not everything could be imported."
+msgstr "تعذّر استيراد كل شيء."
+
+msgid "Files and folders that could not be read:"
+msgstr "ملفات ومجلدات تعذّرت قراءتها:"
+
+msgid "Pictures that could not be read:"
+msgstr "صور تعذّرت قراءتها:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

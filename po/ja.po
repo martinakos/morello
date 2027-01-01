@@ -383,6 +383,21 @@ msgstr "パスワードで保護された領域の外へコピーしますか?"
 msgid "The copy will not be encrypted."
 msgstr "コピーは暗号化されません。"
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "パスワードで保護された次の領域はロックが解除されています。その内容はエクスポートに含まれます:"
+
+msgid "The exported files will not be encrypted."
+msgstr "エクスポートされるファイルは暗号化されません。"
+
+msgid "Not everything could be imported."
+msgstr "インポートできなかったものがあります。"
+
+msgid "Files and folders that could not be read:"
+msgstr "読み込めなかったファイルとフォルダー:"
+
+msgid "Pictures that could not be read:"
+msgstr "読み込めなかった画像:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

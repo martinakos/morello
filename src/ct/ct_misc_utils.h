@@ -154,6 +154,14 @@ bool string_any_encoding_to_utf8(const std::string& text, CtString& utf8_text);
 
 bool file_any_encoding_to_utf8(const std::string& filepath, CtString& utf8_text);
 
+// The text of a file with HTML or Markdown, in the encoding that it has or that an HTML page says.
+// Without the characters that XML does not allow
+CtString markup_to_text(const std::string& bytes);
+
+// For nodes that got other numbers: a link "node 12", or "node 12 name of the anchor", with the new number.
+// Any other link stays. Empty when newIds does not have the node
+std::string link_with_new_node_id(const std::string& link, const std::map<int64_t, int64_t>& newIds);
+
 } // namespace CtStrUtil
 
 namespace CtFontUtil {

@@ -383,6 +383,21 @@ msgstr "Պատճենե՞լ գաղտնաբառով պաշտպանված տիրո�
 msgid "The copy will not be encrypted."
 msgstr "Պատճենը գաղտնագրված չի լինի։"
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Գաղտնաբառով պաշտպանված այս տիրույթները ապակողպված են։ Դրանց պարունակությունը կարտահանվի՝"
+
+msgid "The exported files will not be encrypted."
+msgstr "Արտահանված ֆայլերը գաղտնագրված չեն լինի։"
+
+msgid "Not everything could be imported."
+msgstr "Հնարավոր չեղավ ներմուծել ամեն ինչ։"
+
+msgid "Files and folders that could not be read:"
+msgstr "Ֆայլեր և պանակներ, որոնք հնարավոր չեղավ կարդալ՝"
+
+msgid "Pictures that could not be read:"
+msgstr "Պատկերներ, որոնք հնարավոր չեղավ կարդալ՝"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

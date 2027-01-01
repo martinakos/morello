@@ -388,6 +388,21 @@ msgstr "Copiați în afara zonei protejate cu parolă?"
 msgid "The copy will not be encrypted."
 msgstr "Copia nu va fi criptată."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Aceste zone protejate cu parolă sunt deblocate. Conținutul lor va fi exportat:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Fișierele exportate nu vor fi criptate."
+
+msgid "Not everything could be imported."
+msgstr "Nu s-a putut importa totul."
+
+msgid "Files and folders that could not be read:"
+msgstr "Fișiere și dosare care nu au putut fi citite:"
+
+msgid "Pictures that could not be read:"
+msgstr "Imagini care nu au putut fi citite:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

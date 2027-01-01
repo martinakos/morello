@@ -388,6 +388,21 @@ msgstr "Copier hors de la zone protégée par mot de passe ?"
 msgid "The copy will not be encrypted."
 msgstr "La copie ne sera pas chiffrée."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Ces zones protégées par mot de passe sont déverrouillées. Leur contenu sera exporté :"
+
+msgid "The exported files will not be encrypted."
+msgstr "Les fichiers exportés ne seront pas chiffrés."
+
+msgid "Not everything could be imported."
+msgstr "Tout n'a pas pu être importé."
+
+msgid "Files and folders that could not be read:"
+msgstr "Fichiers et dossiers qui n'ont pas pu être lus :"
+
+msgid "Pictures that could not be read:"
+msgstr "Images qui n'ont pas pu être lues :"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

@@ -26,6 +26,7 @@
 
 #include "ct_pixbuf.h"
 #include "ct_misc_utils.h"
+#include "ct_node_content.h"
 #include "ct_types.h"
 #include "ct_xml.h"
 #include <functional>
@@ -89,8 +90,14 @@ public:
     void add_tag_data(std::string_view, std::string data);
     /// Code goes in a table with one cell
     void add_code(const std::string& text);
-    void add_table(const std::vector<std::vector<CtString>>& table_matrix);
-    void add_image(const std::string& path);
+    void add_table(const std::vector<std::vector<CtCellContent>>& cells);
+    /// The link is one as in the pages, e.g. "webs https://example.com"
+    void add_image(const std::string& path, const std::string& link = "");
+    /// Null when it cannot be read, and then it is one of missing_images(). Its link is the one given, or its web address
+    std::optional<CtWidgetDesc> get_image(const std::string& path, const std::string& link);
+    /// The folder of the file, where the paths of the images start
+    void set_local_dir(const std::string& dir) { _local_dir = dir; }
+    const std::vector<std::string>& missing_images() const { return _missing_images; }
     void add_horizontal_line();
 
     [[nodiscard]] constexpr bool tag_empty() const
@@ -104,7 +111,12 @@ public:
     std::shared_ptr<CtXmlDocument> document() const { return _document; }
 
 private:
+    // The text that comes now is after the object
+    void _object_added();
+
     const CtConfig* const _pCtConfig;
+    std::string _local_dir;
+    std::vector<std::string> _missing_images;
     std::unordered_map<std::string_view, bool> _open_tags;
 
     // XML generation
@@ -140,6 +152,7 @@ public:
     explicit CtMDParser(CtConfig* config) : CtDocBuildingParser{config} {}
 
     void feed(const CtString& stream) override;
+    void set_local_dir(const std::string& dir) { doc_builder().set_local_dir(dir); }
 
     /// Why the last feed() stopped early, empty if it parsed everything
     const std::string& last_error() const { return _lastError; }
@@ -147,6 +160,7 @@ public:
 private:
     /// Add one line of text with its inline formatting; scaleLevel > 0 makes it a heading
     void _add_spans(const std::string& text, const int scaleLevel);
+    CtCellContent _get_cell(const std::string& text);
 
     std::string _lastError;
 };
@@ -183,6 +197,12 @@ private:
         int         tag_id;
         std::string style;
         std::string value;
+        bool        keeps_lines{false}; // the line breaks of the source are line breaks, as in <pre>
+    };
+    struct html_list
+    {
+        bool is_numbered;
+        int  num; // of the next item
     };
     struct cell_span
     {
@@ -206,8 +226,6 @@ private:
         std::map<std::string, std::string> styles;
     };
 
-    static const std::set<std::string> HTML_A_TAGS;
-
 public:
     CtHtml2Xml(CtConfig* config,
                std::string image_referrer = "",
@@ -229,11 +247,13 @@ public:
 
     CtString to_string() { return _xml_doc->write_to_string(); }
     const CtXmlDocument& doc() const { return *_xml_doc; }
+    // The pictures of the page that could not be read
+    const std::vector<std::string>& missing_images() const { return _missing_images; }
 
 private:
     void _parse_style_attribute(const CtString& style_data);
     void _parse_font(const char** atts);
-    void _start_adding_tag_styles();
+    void _start_adding_tag_styles(std::string_view tag, const char** atts);
     void _add_tag_style(const std::string& style, const std::string& value);
     void _end_adding_tag_styles();
     void _pop_tag_styles();
@@ -245,8 +265,18 @@ private:
     std::string _convert_html_color(const std::string& html_color, const std::optional<CtColor>& bg_color = std::nullopt);
     void        _insert_image(std::string img_path, std::string trailing_chars);
     void        _insert_table();
+    // The cells of a table with other tables in it, from before or after one of them
+    void        _insert_part_of_table();
+    std::string _list_item_start(const char** atts);
+    // To the page, or to the cell of a table. own_style: otherwise it gets the one of the text before it in the cell
+    void        _write(const std::string& text, bool own_style = true);
+    // The next text goes on a new line, when this one has text
+    void        _break_line() { _line_break_due = _line_break_due or _line_has_text; }
+    void        _write_due_line_break();
+    void        _start_of_line();
     void        _rich_text_serialize(const std::string& text);
     void        _rich_text_save_pending();
+    void        _add_rich_text(const std::map<std::string, std::string>& attributes, const std::string& text);
 
 private:
     CtConfig* const       _pCtConfig;
@@ -255,20 +285,23 @@ private:
     std::string           _image_referrer;
     bool                  _use_image_origin_as_referrer{false};
     CtPixbufPtr _fallbackPixbuf;
+    std::vector<std::string> _missing_images;
 
     // releated to parsing html
     ParserState           _state;
     int                   _tag_id_generator;
     std::list<tag_style>  _tag_styles;
-    bool                  _html_pre_tag_open;
     bool                  _html_td_tag_open;
     bool                  _parsing_valid_tag;
     bool                  _head_open;
-    int                   _html_a_tag_counter;
-    char                  _list_type;
-    int                   _list_num;
-    int                   _list_level;
+    std::vector<html_list> _lists;       // the open ones, each one inside of the one before it
     std::list<std::list<table_cell>> _table;
+    int                   _outer_tables;  // that the table is inside of
+    bool                  _is_rest_of_table; // after another one that was inside of it
+    bool                  _line_has_text; // more than the start of a list item
+    bool                  _line_break_due;
+    bool                  _ends_with_space; // what was written, also a new line
+    bool                  _ends_with_source_break; // the last space was a line break of the source
 
     // related to generating xml
     CtXmlDocument        _temp_doc;

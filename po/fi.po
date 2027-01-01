@@ -383,6 +383,21 @@ msgstr "Kopioidaanko pois salasanalla suojatulta alueelta?"
 msgid "The copy will not be encrypted."
 msgstr "Kopiota ei salata."
 
+msgid "These Password Protected Areas are Unlocked. Their content will be in the export:"
+msgstr "Nämä salasanalla suojatut alueet ovat avattuja. Niiden sisältö tulee mukaan vientiin:"
+
+msgid "The exported files will not be encrypted."
+msgstr "Vietyjä tiedostoja ei salata."
+
+msgid "Not everything could be imported."
+msgstr "Kaikkea ei voitu tuoda."
+
+msgid "Files and folders that could not be read:"
+msgstr "Tiedostot ja kansiot, joita ei voitu lukea:"
+
+msgid "Pictures that could not be read:"
+msgstr "Kuvat, joita ei voitu lukea:"
+
 #, c-format
 msgid ""
 "An attached file was changed in another program, but its password protected "

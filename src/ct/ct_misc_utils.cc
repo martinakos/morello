@@ -27,13 +27,17 @@
 #include "ct_filesystem.h"
 #include "ct_xml.h"
 #include <QMimeDatabase>
+#include <QRegularExpression>
 #include <QStringDecoder>
 #include <QTextBoundaryFinder>
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <ctime>
 #include <list>
 #include <optional>
+#include <set>
 #ifndef __APPLE__
 #include <uchardet/uchardet.h>
 #else
@@ -606,6 +610,60 @@ bool CtStrUtil::file_any_encoding_to_utf8(const std::string& filepath, CtString&
         ctlog::warn("!! {} {}", __FUNCTION__, error.what());
         return false;
     }
+}
+
+// Also right for ISO-8859-1, that browsers read in the same way
+static CtString _decode_windows_1252(const std::string& text)
+{
+    static constexpr std::array<char16_t, 32> from_80{
+        0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
+        0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178};
+    QString ret = QString::fromLatin1(text.data(), static_cast<qsizetype>(text.size()));
+    for (QChar& ch : ret) {
+        if (ch.unicode() >= 0x80 and ch.unicode() < 0xA0) ch = QChar{from_80[ch.unicode() - 0x80u]};
+    }
+    return ret;
+}
+
+CtString CtStrUtil::markup_to_text(const std::string& bytes)
+{
+    const auto f_text = [&bytes]() -> CtString {
+        const QByteArrayView data{bytes.data(), static_cast<qsizetype>(bytes.size())};
+        if (const auto encoding = QStringConverter::encodingForData(data)) return QString{QStringDecoder{*encoding}.decode(data)}; // it has a BOM
+
+        // UTF-8 when nearly all of it is right, also against what the page says. Text in other encodings almost never is
+        const QString utf8 = QString::fromUtf8(data);
+        const auto wrong = utf8.count(QChar{QChar::ReplacementCharacter});
+        const auto beyond_ascii = std::count_if(utf8.begin(), utf8.end(), [](const QChar ch) { return ch.unicode() >= 0x80; });
+        if (beyond_ascii > 0 and wrong * 5 < beyond_ascii) return utf8;
+
+        static const QRegularExpression re_charset{R"re(<(?:meta|\?xml)\b[^>]*?\b(?:charset|encoding)\s*=\s*["']?\s*([\w:.\-]+))re",
+                                                   QRegularExpression::CaseInsensitiveOption};
+        std::string charset = re_charset.match(QString::fromLatin1(data.first(std::min<qsizetype>(data.size(), 8192)))).captured(1).toLower().toStdString();
+        if (charset == "gb2312") charset = "gb18030"; // the larger one, that is meant
+        if (str::startswith(charset, "utf-16") or str::startswith(charset, "utf-32")) charset.clear(); // it could not be read here
+        static const std::set<std::string> western{"ascii", "us-ascii", "iso-8859-1", "iso8859-1", "latin1", "windows-1252", "cp1252"};
+        CtString text;
+        if (0u == western.count(charset)) {
+            if (is_codeset_not_utf8(CtString{charset}.uppercase()) and _decode(bytes, charset, text)) return text;
+            if (0 == beyond_ascii) return utf8;
+            // Other alphabets are recognised. The encodings of the Latin one are not, when there are few letters with accents
+            static const QRegularExpression re_latin{"^(ISO-8859-([1-4]|9|1[03-6])|WINDOWS-125[02478]|IBM852|IBM865|MAC-CENTRALEUROPE|VISCII)$"};
+            const std::string found = get_encoding(bytes.data(), bytes.size());
+            if (is_codeset_not_utf8(found) and not re_latin.match(CtString{found}).hasMatch() and _decode(bytes, found, text)) return text;
+        }
+        return _decode_windows_1252(bytes);
+    };
+    return str::sanitize_bad_symbols(f_text());
+}
+
+std::string CtStrUtil::link_with_new_node_id(const std::string& link, const std::map<int64_t, int64_t>& newIds)
+{
+    const std::string start = CtConst::LINK_TYPE_NODE + CtConst::CHAR_SPACE;
+    if (not str::startswith(link, start)) return link;
+    const size_t end = std::min(link.find(CtConst::CHAR_SPACE, start.size()), link.size());
+    const auto it = newIds.find(CtStrUtil::stoll_or_default(link.substr(start.size(), end - start.size()), 0));
+    return newIds.end() == it ? "" : start + std::to_string(it->second) + link.substr(end);
 }
 
 // "DejaVu Sans Bold 11.5": the size is the last word, when it is a number

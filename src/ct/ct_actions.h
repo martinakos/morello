@@ -367,6 +367,9 @@ private:
     std::string _ask_new_document_path(const fs::path& proposed_name);
     // Locked areas are not in an export: all of them, or only this node. False when the user does not want to go on without them
     bool _protected_areas_warn_before_export(const std::optional<int64_t> onlyNodeId = std::nullopt);
+    // Files without encryption get the text of the areas that are open. False when the user does not want it.
+    // A Morello file keeps the encryption of the areas that are whole in it
+    bool _protected_areas_ask_before_export(const CtExporting export_type, const bool is_morello_file = false);
     // The same for the protected areas of another document
     bool _protected_areas_warn_before_import(const fs::path& filepath);
     // An empty auto_path asks the user what to export and where

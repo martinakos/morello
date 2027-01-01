@@ -58,10 +58,15 @@ class CtImporterInterface
 {
 public:
     virtual ~CtImporterInterface() = default;
-    // Null when the file is of another kind
+    // Null when the file is of another kind. Throws CtError when it cannot be read
     virtual std::unique_ptr<CtImportedNode> import_file(const fs::path& file) = 0;
     virtual CtString                        file_pattern_name() const = 0;
     virtual std::vector<CtString>           file_patterns() const = 0;
+
+    // What could not be read: files and folders of traverse_dir, and the pictures of the files
+    std::vector<CtString> left_out_files, left_out_pictures;
+protected:
+    void _add_left_out_pictures(const fs::path& file, const std::vector<std::string>& pictures);
 };
 
 namespace CtImports {
