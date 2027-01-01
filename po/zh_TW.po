@@ -388,7 +388,7 @@ msgstr "未能匯入全部內容。"
 msgid "Files and folders that could not be read:"
 msgstr "無法讀取的檔案和資料夾："
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "無法讀取的圖片："
 
 #, c-format
@@ -3155,9 +3155,6 @@ msgstr "減少縮排"
 
 msgid "Justify"
 msgstr "對齊"
-
-msgid "Picture"
-msgstr "圖片"
 
 msgid "Drawing"
 msgstr "繪圖"

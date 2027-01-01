@@ -395,7 +395,7 @@ msgstr "همه چیز وارد نشد."
 msgid "Files and folders that could not be read:"
 msgstr "فایل‌ها و پوشه‌هایی که خوانده نشدند:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "تصویرهایی که خوانده نشدند:"
 
 #, c-format
@@ -3170,9 +3170,6 @@ msgstr "کاهش تورفتگی"
 
 msgid "Justify"
 msgstr "تراز کردن"
-
-msgid "Picture"
-msgstr "تصویر"
 
 msgid "Drawing"
 msgstr "نقاشی"

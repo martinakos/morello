@@ -35,7 +35,7 @@ If you have notes from CherryTree or CherryTree DocModel, read [Opening existing
 | **Tree** | Adding, moving, sorting and protecting nodes |
 | **View** | The parts of the window, zoom and full screen |
 | **Table** | Appears when the cursor is in a [table](tables.md#size-alignment-borders-and-colours) |
-| **Picture** | Appears when an [image](images-and-objects.md#images) is selected |
+| **Image** | Appears when an [image](images-and-objects.md#images) is selected |
 
 ![The Home tab](images/home-tab.png)
 

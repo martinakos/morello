@@ -397,7 +397,7 @@ msgstr "Her şey içe aktarılamadı."
 msgid "Files and folders that could not be read:"
 msgstr "Okunamayan dosyalar ve klasörler:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Okunamayan resimler:"
 
 #, c-format
@@ -3173,9 +3173,6 @@ msgstr "Girintiyi azalt"
 
 msgid "Justify"
 msgstr "Doğrula"
-
-msgid "Picture"
-msgstr "Resim"
 
 msgid "Drawing"
 msgstr "Çizim"

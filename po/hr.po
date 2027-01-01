@@ -396,7 +396,7 @@ msgstr "Nije bilo moguće uvesti sve."
 msgid "Files and folders that could not be read:"
 msgstr "Datoteke i mape koje nije bilo moguće pročitati:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Slike koje nije bilo moguće pročitati:"
 
 #, c-format
@@ -3176,9 +3176,6 @@ msgstr "Smanji uvlaku"
 
 msgid "Justify"
 msgstr "Poravnaj"
-
-msgid "Picture"
-msgstr "Slika"
 
 msgid "Drawing"
 msgstr "Crtež"

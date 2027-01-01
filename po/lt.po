@@ -395,7 +395,7 @@ msgstr "Ne viską pavyko importuoti."
 msgid "Files and folders that could not be read:"
 msgstr "Failai ir aplankai, kurių nepavyko perskaityti:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Paveikslėliai, kurių nepavyko perskaityti:"
 
 #, c-format
@@ -3177,9 +3177,6 @@ msgstr "Mažinti įtrauką"
 
 msgid "Justify"
 msgstr "Lygiuoti"
-
-msgid "Picture"
-msgstr "Paveikslėlis"
 
 msgid "Drawing"
 msgstr "Piešinys"

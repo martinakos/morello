@@ -394,7 +394,7 @@ msgstr "تعذّر استيراد كل شيء."
 msgid "Files and folders that could not be read:"
 msgstr "ملفات ومجلدات تعذّرت قراءتها:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "صور تعذّرت قراءتها:"
 
 #, c-format
@@ -3162,9 +3162,6 @@ msgstr "تقليل المسافة"
 
 msgid "Justify"
 msgstr "علل"
-
-msgid "Picture"
-msgstr "صورة"
 
 msgid "Drawing"
 msgstr "رسم"

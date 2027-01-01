@@ -77,7 +77,7 @@ In a tab, a separator starts a new group of buttons, and a submenu is a button w
 
 A button that does something can have a menu too, such as **Duplicate**. To give a menu to another button, select it, press **+** and choose **Menu for the Button**. Then add the commands to it.
 
-The **Table** and **Picture** tabs always have the same buttons.
+The **Table** and **Image** tabs always have the same buttons.
 
 ## Context Menus
 

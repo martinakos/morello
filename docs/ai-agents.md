@@ -53,7 +53,7 @@ It cannot run code, export, save, change your preferences or unlock protected ar
 
 **Undo.** Each change is one undo step with a name that starts with "Agent:". Press `Ctrl+Z` to undo it. If the [timeline](undo-and-timeline.md#timeline) is on, the changes are listed there too.
 
-**Questions before deleting.** The program asks you before an agent deletes nodes, objects, drawings, table rows or columns, or a large amount of text. This includes the pictures and files in the cells of a table, and a picture that is replaced with another one. The window shows what would be lost.
+**Questions before deleting.** The program asks you before an agent deletes nodes, objects, drawings, table rows or columns, or a large amount of text. This includes the images and files in the cells of a table, and an image that is replaced with another one. The window shows what would be lost.
 
 ![The question shown when an agent wants to delete a node](images/agent-delete.png)
 

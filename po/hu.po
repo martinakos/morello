@@ -395,7 +395,7 @@ msgstr "Nem sikerült mindent importálni."
 msgid "Files and folders that could not be read:"
 msgstr "Fájlok és mappák, amelyeket nem sikerült beolvasni:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Képek, amelyeket nem sikerült beolvasni:"
 
 #, c-format
@@ -3175,9 +3175,6 @@ msgstr "Kisebb behúzás"
 
 msgid "Justify"
 msgstr "Igazítás"
-
-msgid "Picture"
-msgstr "Kép"
 
 msgid "Drawing"
 msgstr "Rajz"

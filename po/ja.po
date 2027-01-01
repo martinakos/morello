@@ -395,7 +395,7 @@ msgstr "インポートできなかったものがあります。"
 msgid "Files and folders that could not be read:"
 msgstr "読み込めなかったファイルとフォルダー:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "読み込めなかった画像:"
 
 #, c-format
@@ -3173,9 +3173,6 @@ msgstr "インデント解除"
 
 msgid "Justify"
 msgstr "行揃え"
-
-msgid "Picture"
-msgstr "画像"
 
 msgid "Drawing"
 msgstr "図"

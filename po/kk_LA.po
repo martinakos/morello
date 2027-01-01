@@ -418,7 +418,7 @@ msgstr "Barlyǵyn ımporttaý múmkin bolmady."
 msgid "Files and folders that could not be read:"
 msgstr "Oqý múmkin bolmaǵan faıldar men býmalar:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Oqý múmkin bolmaǵan sýretter:"
 
 #, c-format
@@ -3714,9 +3714,6 @@ msgstr "Şegınıstı azaitu"
 
 msgid "Justify"
 msgstr "Tegistelý"
-
-msgid "Picture"
-msgstr "Suret"
 
 msgid "Drawing"
 msgstr "Syzba"

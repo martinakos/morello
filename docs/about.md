@@ -61,7 +61,7 @@ If you need something from the middle column, CherryTree and CherryTree DocModel
 
 **Interface**
 
-- A toolbar with tabs instead of menus and rows of buttons. The **Table** and **Picture** tabs appear when you need them.
+- A toolbar with tabs instead of menus and rows of buttons. The **Table** and **Image** tabs appear when you need them.
 - A light and a dark theme for the whole program. The dark theme does not change the colours of the document.
 - The toolbar and all the menus can be changed while you see the result.
 - Images are cropped on the page, and tables are changed from their tab, without extra windows.

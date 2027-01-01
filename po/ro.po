@@ -400,7 +400,7 @@ msgstr "Nu s-a putut importa totul."
 msgid "Files and folders that could not be read:"
 msgstr "Fișiere și dosare care nu au putut fi citite:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Imagini care nu au putut fi citite:"
 
 #, c-format
@@ -3187,9 +3187,6 @@ msgstr "Indentare mică"
 
 msgid "Justify"
 msgstr "Justifică"
-
-msgid "Picture"
-msgstr "Imagine"
 
 msgid "Drawing"
 msgstr "Desen"

@@ -573,7 +573,7 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
         {"fmt_highlight_code", _("Code")}, {"spellcheck_toggle", _("Spelling")},
         {"handle_bull_list", _("Bullets")}, {"handle_num_list", _("Numbers")}, {"handle_todo_list", _("To-Do")}, {"fmt_indent", _("Indent")}, {"fmt_unindent", _("Outdent")},
         {"fmt_justify_left", _("Left")}, {"fmt_justify_center", _("Center")}, {"fmt_justify_right", _("Right")}, {"fmt_justify_fill", _("Justify")}, {"tree_node_toggle_wrap", _("Wrap")},
-        {"handle_image", _("Picture")}, {"handle_table", _("Table")}, {"handle_embfile", _("File")}, {"toggle_drawing_mode", _("Drawing")},
+        {"handle_image", _("Image")}, {"handle_table", _("Table")}, {"handle_embfile", _("File")}, {"toggle_drawing_mode", _("Drawing")},
         {"handle_link", _("Link")}, {"handle_anchor", _("Anchor")}, {"insert_toc", _("TOC")}, {"handle_latex", _("LaTeX")}, {"insert_special_char", _("Symbol")},
         {"insert_emoji", _("Emoji")}, {"insert_timestamp", _("Timestamp")}, {"insert_horiz_line", _("Line")},
         {"go_node_prev", _("Back")}, {"go_node_next", _("Forward")}, {"tree_add_node", _("Add Node")}, {"tree_add_subnode", _("Add Subnode")}, {"tree_dup_node", _("Duplicate")},

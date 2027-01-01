@@ -393,7 +393,7 @@ msgstr "सब कुछ आयात नहीं हो सका।"
 msgid "Files and folders that could not be read:"
 msgstr "फ़ाइलें और फ़ोल्डर जो पढ़े नहीं जा सके:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "चित्र जो पढ़े नहीं जा सके:"
 
 #, c-format
@@ -3162,9 +3162,6 @@ msgstr "इंडेंट घटाएँ"
 
 msgid "Justify"
 msgstr "जस्टिफाई"
-
-msgid "Picture"
-msgstr "चित्र"
 
 msgid "Drawing"
 msgstr "रेखाचित्र"

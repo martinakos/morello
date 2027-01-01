@@ -400,7 +400,7 @@ msgstr "Es konnte nicht alles importiert werden."
 msgid "Files and folders that could not be read:"
 msgstr "Dateien und Ordner, die nicht gelesen werden konnten:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Bilder, die nicht gelesen werden konnten:"
 
 #, c-format
@@ -3184,9 +3184,6 @@ msgstr "Ausrücken"
 
 msgid "Justify"
 msgstr "Ausrichtung"
-
-msgid "Picture"
-msgstr "Bild"
 
 msgid "Drawing"
 msgstr "Zeichnung"

@@ -163,7 +163,7 @@ static CtString what_was_left_out(const CtImporterInterface& importer)
         if (names.size() > MAX_NAMES) message += "\n\t…";
     };
     f_add(_("Files and folders that could not be read:"), importer.left_out_files);
-    f_add(_("Pictures that could not be read:"), importer.left_out_pictures);
+    f_add(_("Images that could not be read:"), importer.left_out_pictures);
     return message;
 }
 

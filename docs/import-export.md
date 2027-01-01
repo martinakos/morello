@@ -15,7 +15,7 @@ nav_order: 13
 
 Links between the nodes of the other document go to the imported nodes. A link to a node that was not imported is removed, and its text stays.
 
-HTML and Markdown files can have pictures beside them: they are imported too. If files or pictures could not be read, a message at the end names them.
+HTML and Markdown files can have images beside them: they are imported too. If files or images could not be read, a message at the end names them.
 
 You can undo an import like any other change.
 
@@ -35,8 +35,8 @@ PDF and HTML look like the page in the editor. They keep tables, drawing canvase
 
 - A **PDF**, a print or an **HTML** export of a large document takes a while. The status bar shows how far it is. **Stop** beside it, or `Esc`, ends it.
 - **PDF** is always made at 100% size, whatever the zoom. A table that is too wide for the page is made smaller, and the text around it keeps its size.
-- **Drawing canvases** are over the same text, picture or table row as in the window, in a PDF and in a print. In HTML they come after the text of their page.
-- **HTML** uses the page colours of the light theme. All the nodes can be in one page, with **Single File**, or each node in a page of its own, with the tree beside it. The export is always a folder, because the pictures, the attached files and the styles are files of their own. You choose its name and place.
+- **Drawing canvases** are over the same text, image or table row as in the window, in a PDF and in a print. In HTML they come after the text of their page.
+- **HTML** uses the page colours of the light theme. All the nodes can be in one page, with **Single File**, or each node in a page of its own, with the tree beside it. The export is always a folder, because the images, the attached files and the styles are files of their own. You choose its name and place.
 
 ![The HTML export of a document in a web browser, with the tree on the left](images/html-export.png)
 

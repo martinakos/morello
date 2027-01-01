@@ -396,7 +396,7 @@ msgstr "Não foi possível importar tudo."
 msgid "Files and folders that could not be read:"
 msgstr "Arquivos e pastas que não puderam ser lidos:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Imagens que não puderam ser lidas:"
 
 #, c-format
@@ -3179,9 +3179,6 @@ msgstr "Diminuir recuo"
 
 msgid "Justify"
 msgstr "Justificar"
-
-msgid "Picture"
-msgstr "Imagem"
 
 msgid "Drawing"
 msgstr "Desenho"

@@ -11,7 +11,7 @@ This example shows all the text found in one image, with a box around each piece
 
 ![An invoice, with a red box around each piece of text found in it](images/ocr-detections.png)
 
-The boxes appear when you press **Highlight Text** in the **Picture** tab. When you search, only the text that matches is highlighted.
+The boxes appear when you press **Highlight Text** in the **Image** tab. When you search, only the text that matches is highlighted.
 
 ## Search
 
@@ -20,7 +20,7 @@ The boxes appear when you press **Highlight Text** in the **Picture** tab. When 
 
 Matches in images are marked **Text in Images** in the results. Click one to go to the image, where the matching text is highlighted. To search without the images, clear **Text in Images** in **Filters**.
 
-![A search result found in the picture of an invoice](images/image-match.png)
+![A search result found in the image of an invoice](images/image-match.png)
 
 ## When images are read
 
@@ -31,11 +31,11 @@ You can also read them again:
 | To read | Use |
 |:--|:--|
 | All images | **File > Tools > Re-OCR All Images** |
-| One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Picture** tab |
+| One image | Right-click it and choose **OCR This Image**, or press **Rescan** in the **Image** tab |
 
 ## Check the result
 
-Click an image and open the **Picture** tab. **Highlight Text** marks the text that was found, and **Rescan** reads the image again.
+Click an image and open the **Image** tab. **Highlight Text** marks the text that was found, and **Rescan** reads the image again.
 
 To see how many images of a node have been read, open its properties with `F2`.
 

@@ -393,7 +393,7 @@ msgstr "未能导入全部内容。"
 msgid "Files and folders that could not be read:"
 msgstr "无法读取的文件和文件夹："
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "无法读取的图片："
 
 #, c-format
@@ -3160,9 +3160,6 @@ msgstr "减少缩进"
 
 msgid "Justify"
 msgstr "对齐"
-
-msgid "Picture"
-msgstr "图片"
 
 msgid "Drawing"
 msgstr "绘图"

@@ -395,7 +395,7 @@ msgstr "Vsega ni bilo mogoče uvoziti."
 msgid "Files and folders that could not be read:"
 msgstr "Datoteke in mape, ki jih ni bilo mogoče prebrati:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Slike, ki jih ni bilo mogoče prebrati:"
 
 #, c-format
@@ -3178,9 +3178,6 @@ msgstr "Zmanjšaj zamik"
 
 msgid "Justify"
 msgstr "Poravnaj"
-
-msgid "Picture"
-msgstr "Slika"
 
 msgid "Drawing"
 msgstr "Risba"

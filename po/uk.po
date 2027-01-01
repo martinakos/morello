@@ -398,7 +398,7 @@ msgstr "Не все вдалося імпортувати."
 msgid "Files and folders that could not be read:"
 msgstr "Файли й теки, які не вдалося прочитати:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Зображення, які не вдалося прочитати:"
 
 #, c-format
@@ -3172,9 +3172,6 @@ msgstr "Зменшити відступ"
 
 msgid "Justify"
 msgstr "Вирівнювання"
-
-msgid "Picture"
-msgstr "Зображення"
 
 msgid "Drawing"
 msgstr "Малюнок"

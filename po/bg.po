@@ -395,7 +395,7 @@ msgstr "Не всичко можа да бъде внесено."
 msgid "Files and folders that could not be read:"
 msgstr "Файлове и папки, които не можаха да бъдат прочетени:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Изображения, които не можаха да бъдат прочетени:"
 
 #, c-format
@@ -3177,9 +3177,6 @@ msgstr "По-малък отстъп"
 
 msgid "Justify"
 msgstr "Подравняване"
-
-msgid "Picture"
-msgstr "Картина"
 
 msgid "Drawing"
 msgstr "Рисунка"

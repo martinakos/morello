@@ -402,7 +402,7 @@ msgstr "Δεν ήταν δυνατή η εισαγωγή όλων."
 msgid "Files and folders that could not be read:"
 msgstr "Αρχεία και φάκελοι που δεν ήταν δυνατό να διαβαστούν:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Εικόνες που δεν ήταν δυνατό να διαβαστούν:"
 
 #, c-format
@@ -3192,9 +3192,6 @@ msgstr "Μείωση εσοχής"
 
 msgid "Justify"
 msgstr "Στοίχιση"
-
-msgid "Picture"
-msgstr "Εικόνα"
 
 msgid "Drawing"
 msgstr "Σχέδιο"

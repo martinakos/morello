@@ -395,7 +395,7 @@ msgstr "Niet alles kon worden geïmporteerd."
 msgid "Files and folders that could not be read:"
 msgstr "Bestanden en mappen die niet konden worden gelezen:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Afbeeldingen die niet konden worden gelezen:"
 
 #, c-format
@@ -3179,9 +3179,6 @@ msgstr "Uitspringen"
 
 msgid "Justify"
 msgstr "Uitgevuld"
-
-msgid "Picture"
-msgstr "Afbeelding"
 
 msgid "Drawing"
 msgstr "Tekening"

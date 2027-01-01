@@ -394,7 +394,7 @@ msgstr "일부 항목을 가져올 수 없었습니다."
 msgid "Files and folders that could not be read:"
 msgstr "읽을 수 없는 파일과 폴더:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "읽을 수 없는 그림:"
 
 #, c-format
@@ -3169,9 +3169,6 @@ msgstr "내어쓰기"
 
 msgid "Justify"
 msgstr "정렬"
-
-msgid "Picture"
-msgstr "그림"
 
 msgid "Drawing"
 msgstr "드로잉"

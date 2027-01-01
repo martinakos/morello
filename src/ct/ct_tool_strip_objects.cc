@@ -311,7 +311,7 @@ void CtToolStrip::update_context()
     }
     else _find_objects_again();
     _show_object_tab(TAB_TABLE, _("Table"), _pTable);
-    _show_object_tab(TAB_PICTURE, _("Picture"), _pPicture);
+    _show_object_tab(TAB_PICTURE, _("Image"), _pPicture);
     _show_object_values();
 }
 
@@ -805,7 +805,7 @@ void CtToolStrip::_build_picture_page()
         pPage->add_group(pGroup);
     }
 
-    pGroup = _new_object_group("strip_image", _("Picture"), 5);
+    pGroup = _new_object_group("strip_image", _("Image"), 5);
     for (const char* commandId : {"img_save", "img_cut", "img_copy", "img_del"}) (void)_add_command(pGroup, commandId);
     pPage->add_group(pGroup);
 

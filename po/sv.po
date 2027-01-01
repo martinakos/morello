@@ -394,7 +394,7 @@ msgstr "Allt kunde inte importeras."
 msgid "Files and folders that could not be read:"
 msgstr "Filer och mappar som inte kunde läsas:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Bilder som inte kunde läsas:"
 
 #, c-format
@@ -3171,9 +3171,6 @@ msgstr "Minska indrag"
 
 msgid "Justify"
 msgstr "Justera"
-
-msgid "Picture"
-msgstr "Bild"
 
 msgid "Drawing"
 msgstr "Ritning"

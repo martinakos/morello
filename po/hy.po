@@ -395,7 +395,7 @@ msgstr "Հնարավոր չեղավ ներմուծել ամեն ինչ։"
 msgid "Files and folders that could not be read:"
 msgstr "Ֆայլեր և պանակներ, որոնք հնարավոր չեղավ կարդալ՝"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Պատկերներ, որոնք հնարավոր չեղավ կարդալ՝"
 
 #, c-format
@@ -3171,9 +3171,6 @@ msgstr "Փոքր նահանջ"
 
 msgid "Justify"
 msgstr "Ուղղել տողերը"
-
-msgid "Picture"
-msgstr "Նկար"
 
 msgid "Drawing"
 msgstr "Գծանկար"

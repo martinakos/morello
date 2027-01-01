@@ -418,7 +418,7 @@ msgstr "Барлығын импорттау мүмкін болмады."
 msgid "Files and folders that could not be read:"
 msgstr "Оқу мүмкін болмаған файлдар мен бумалар:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Оқу мүмкін болмаған суреттер:"
 
 #, c-format
@@ -3710,9 +3710,6 @@ msgstr "Шегіністі азайту"
 
 msgid "Justify"
 msgstr "Тегiстелу"
-
-msgid "Picture"
-msgstr "Сурет"
 
 msgid "Drawing"
 msgstr "Сызба"

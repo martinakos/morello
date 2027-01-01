@@ -31,11 +31,11 @@ You can also drop files on a page. An image file becomes an image, another file 
 
 ## Images
 
-Paste an image, drop it on the page, or press **Picture**. An image that is wider than the page is shown as wide as the page, and keeps all its pixels.
+Paste an image, drop it on the page, or press **Image**. An image that is wider than the page is shown as wide as the page, and keeps all its pixels.
 
-Click an image to select it, and open the **Picture** tab. If the image has a link, a click opens the link: right-click the image to select it.
+Click an image to select it, and open the **Image** tab. If the image has a link, a click opens the link: right-click the image to select it.
 
-![The Picture tab](images/picture-tab.png)
+![The Image tab](images/picture-tab.png)
 
 - **Width** and **Height** are in pixels (**px**) or in a percentage of the original size (**%**). **Keep Shape** keeps the proportions.
 - You can rotate, flip and [crop](#crop-an-image) the image, and add or remove its link.
@@ -50,7 +50,7 @@ The menu of the image has the most common commands:
 
 ### Crop an image
 
-1. Press **Crop** in the **Picture** tab, or choose **Crop Image** in the menu of the image.
+1. Press **Crop** in the **Image** tab, or choose **Crop Image** in the menu of the image.
 2. Drag the sides of the frame, or draw a new one with the mouse.
 3. Press **Crop** again, or `Enter`, to keep what is inside.
 

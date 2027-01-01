@@ -213,7 +213,7 @@ msgstr ""
 msgid "Files and folders that could not be read:"
 msgstr ""
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr ""
 
 msgid "Not everything could be imported."
@@ -3111,9 +3111,6 @@ msgid "Justify"
 msgstr ""
 
 msgid "Wrap"
-msgstr ""
-
-msgid "Picture"
 msgstr ""
 
 msgid "Table"

@@ -397,7 +397,7 @@ msgstr "Nepodařilo se importovat vše."
 msgid "Files and folders that could not be read:"
 msgstr "Soubory a složky, které se nepodařilo přečíst:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Obrázky, které se nepodařilo přečíst:"
 
 #, c-format
@@ -3181,9 +3181,6 @@ msgstr "Zmenšit odsazení"
 
 msgid "Justify"
 msgstr "Zarovnat"
-
-msgid "Picture"
-msgstr "Obrázek"
 
 msgid "Drawing"
 msgstr "Kresba"

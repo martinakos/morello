@@ -395,7 +395,7 @@ msgstr "Kaikkea ei voitu tuoda."
 msgid "Files and folders that could not be read:"
 msgstr "Tiedostot ja kansiot, joita ei voitu lukea:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "Kuvat, joita ei voitu lukea:"
 
 #, c-format
@@ -3175,9 +3175,6 @@ msgstr "Vähennä sisennystä"
 
 msgid "Justify"
 msgstr "Tasaa"
-
-msgid "Picture"
-msgstr "Kuva"
 
 msgid "Drawing"
 msgstr "Piirros"

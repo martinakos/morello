@@ -392,7 +392,7 @@ msgstr "எல்லாவற்றையும் இறக்குமதி �
 msgid "Files and folders that could not be read:"
 msgstr "படிக்க முடியாத கோப்புகளும் கோப்புறைகளும்:"
 
-msgid "Pictures that could not be read:"
+msgid "Images that could not be read:"
 msgstr "படிக்க முடியாத படங்கள்:"
 
 #, c-format
@@ -3170,9 +3170,6 @@ msgstr "வெளித்தள்ளு"
 
 msgid "Justify"
 msgstr "நிலைப்பட்டுத்து"
-
-msgid "Picture"
-msgstr "படம்"
 
 msgid "Drawing"
 msgstr "வரைபடம்"
