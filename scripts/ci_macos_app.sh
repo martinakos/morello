@@ -99,7 +99,7 @@ check "PDF export works" bash -c "find '${TEST_DIR}/pdf' -name '*.pdf' -size +10
 
 check "the app reads the images" limit 120 "${PYTHON}" scripts/ci_read_pictures.py "${EXE}"
 rm -f "${CONFIG}/config.cfg"
-check "an AI agent can use the app" limit 180 "${PYTHON}" scripts/ci_agent_access.py "${EXE}" "${TEST_DIR}/document.ctbx"
+check "an AI agent can use the app" limit 180 "${PYTHON}" scripts/ci_agent_access.py "${EXE}" tests/data/test_rich_table.ctbx
 
 PROBLEMS="$(cat "${LOGS}"/*.log | grep -v '^COMMAND' | grep -iE '\[(warning|error|critical)\]|dyld|not found' | sed 's/^.*\] \[/[/' | sort -u | head -20)"
 [ -z "${PROBLEMS}" ] || echo "::warning title=macOS app messages::$(echo "${PROBLEMS}" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
