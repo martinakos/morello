@@ -175,6 +175,7 @@ private:
     void _flash_canvas(int canvasIdx);
     void _flash_tree_row();
     void _on_timer();
+    void _watch_input(bool isWatching);
 
     void _show_content(const CtNodeContent& content, const CtNodeContent* pOtherState);
     void _show_canvases(const std::vector<CtDrawingCanvas>& canvases, const std::vector<CtDrawingCanvas>* pOtherState);
@@ -193,6 +194,7 @@ private:
     QTreeView*       _pTreeView{nullptr};
     CtTimelineModel* _pModel{nullptr};
     QTimer           _timer;
+    bool             _isWatchingInput{false};
     ReplayState      _replay;
     // the timeline itself is opening a node: not a visit
     bool _selectingNode{false};

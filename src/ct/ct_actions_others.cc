@@ -41,6 +41,7 @@
 #include "ct_text_iter_util.h"
 #include "ct_headings.h"
 #include "ct_image_crop.h"
+#include "ct_timeline_panel.h"
 #include "ct_tool_strip.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
@@ -334,6 +335,8 @@ void CtActions::_embfiles_check()
         try { content = fs::file_get_contents(opened.tmp_filepath.string()); }
         catch (const std::exception& ex) { ctlog::warn("{}: {}", opened.tmp_filepath.string(), ex.what()); continue; }
         if (content == opened.last_content) continue;
+        // it shows past content in the page
+        _pCtMainWin->get_timeline_panel()->stop_replay();
 
         const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
         if (not treeIter) continue;

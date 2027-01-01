@@ -35,6 +35,7 @@
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
+#include "ct_timeline_panel.h"
 #include "ct_tree_view.h"
 #include "ct_widgets.h"
 #include <QApplication>
@@ -347,6 +348,7 @@ CtCliReply CtApp::_cli_duplicate(const std::string& filepath, const int64_t sour
         if (not pWin->file_open(path, "", "")) return {CLI_FAILED, "", "Could not open the document\n"};
     }
     const auto f_failed = [](const std::string& error) { return CtCliReply{CLI_FAILED, "", "Morello: " + error + "\n"}; };
+    pWin->get_timeline_panel()->stop_replay();
     if (pWin->get_file_save_needed()) return f_failed("Document contains unsaved changes; save it before using this command");
     if (not pWin->get_tree_store().get_node_from_node_id(sourceId)) return f_failed("Source node ID not found");
     if (pWin->get_protected_areas().is_locked(sourceId)) return f_failed("The node is a locked protected area");

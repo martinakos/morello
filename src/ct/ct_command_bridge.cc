@@ -252,6 +252,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     CtCommand* rawCmd = cmd.get();
     const bool isDone = _commandManager.executeCommand(std::move(cmd));
     _currentOp = BridgeOp::None;
+    _numberAddedNodes();
     // a command that failed is deleted
     if (isDone) createTimelineEntry(rawCmd, rawCmd->getNodeId(), TimelineStep::Run, nameBefore, pathBefore, areaIdBefore);
 
@@ -263,6 +264,12 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
         beginTextEditSession(curr_iter.get_node_id());
     }
     _resumeCellEdit();
+}
+
+void CtCommandBridge::_numberAddedNodes()
+{
+    if (_areNodesAdded) _pMainWin->get_tree_store().nodes_sequences_fix(CtTreeIter{}, true/*process_children*/);
+    _areNodesAdded = false;
 }
 
 void CtCommandBridge::executeInNodes(std::unique_ptr<CompoundCommand> cmd)
@@ -423,6 +430,7 @@ void CtCommandBridge::_undoRedo(const bool isUndo)
         ctlog::error("CtCommandBridge: unknown exception during {}", opName);
     }
     _inCommandExecution = false;
+    _numberAddedNodes();
 
     // Whatever the observer did not consume (commands that emit no
     // onNodeChanged, or a failed command) must not leak into a later rebuild.
@@ -1252,6 +1260,8 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
             _bridge->_pMainWin->text_scroll_to(_bridge->_pendingScrollPos);
             _bridge->_pendingScrollPos = -1.0;
         }
+        const CtTreeIter changedIter = _bridge->_pMainWin->get_tree_store().get_node_from_node_id(nodeId);
+        if (changedIter) _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &changedIter);
         return;
     }
 
@@ -1283,14 +1293,18 @@ void CtCommandBridge::BridgeObserver::onNodeChanged(int64_t nodeId)
 
     // Rebuild buffer from structured model content (handles both text-only and widget nodes)
     try {
-        if (!isCurrentNode) {
-            buildBufferForNode(nodeId, node->getContent(), treeBuffer);
-            // The one on the screen is marked by the action that changed it
+        // An edit of the page on the screen, that is not built again, is marked by its action
+        const auto f_mark = [&]() {
             if (_bridge->_currentOp != BridgeOp::Replay) {
                 _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf, false, &treeIter);
             }
+        };
+        if (!isCurrentNode) {
+            buildBufferForNode(nodeId, node->getContent(), treeBuffer);
+            f_mark();
         } else if (_bridge->_pendingCursorPos >= 0 || _bridge->_inCommandExecution) {
             buildBufferForNode(nodeId, node->getContent(), treeBuffer);
+            f_mark();
 
             if (_bridge->_pendingCursorPos >= 0) {
                 int cursor_offset = _bridge->_pendingCursorPos;
@@ -1361,8 +1375,11 @@ void CtCommandBridge::BridgeObserver::onNodeAdded(int64_t nodeId, int64_t parent
     const CtTreeIter parentIter = parentId > 0 ? treeStore.get_node_from_node_id(parentId) : CtTreeIter{}; // 0 is the virtual root
     CtTreeIter newIter = treeStore.insert_node(nodeData, parentIter, _positionInModel(*node));
 
+    if (!newIter) return;
     // So that the storage knows about this node
-    if (newIter) newIter.pending_new_db_node();
+    newIter.pending_new_db_node();
+    _bridge->_pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, false/*new_machine_state*/, &newIter);
+    _bridge->_areNodesAdded = true;
 }
 
 int CtCommandBridge::BridgeObserver::_positionInModel(const CtNodeModel& node)
@@ -1392,7 +1409,9 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(int64_t nodeId)
         }
         else ++it;
     }
-    (void)treeStore.bookmarks_remove(nodeId);
+    // The lock of a protected area takes its nodes out of the tree too, and is no change of the document
+    const bool isChange = _bridge->isInUndoRedo() && _bridge->_currentOp != BridgeOp::Replay;
+    if (treeStore.bookmarks_remove(nodeId) && isChange) win.get_ct_storage()->pending_edit_db_bookmarks();
 
     const CtTreeIter nodeIter = treeStore.get_node_from_node_id(nodeId);
     if (!nodeIter) {
@@ -1420,6 +1439,7 @@ void CtCommandBridge::BridgeObserver::onNodeDeleted(int64_t nodeId)
     // Remove any pending write for this node and schedule it for removal from the file (covers
     // both a delete and the undo of an add; pending_new_db_node cancels it when it is added again).
     win.get_ct_storage()->pending_rm_db_nodes({nodeId});
+    if (isChange) win.update_window_save_needed();
 }
 
 void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newParentId, int newPosition)
@@ -1437,10 +1457,6 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newPar
     }
     const CtTreeIter newParentIter = newParentId > 0 ? treeStore.get_node_from_node_id(newParentId) : CtTreeIter{};
     treeStore.move_node(movedIter, newParentIter, _positionInModel(*node));
-
-    // Without this the file still has the old parent, and removing that one later would
-    // remove this node too
-    movedIter.pending_edit_db_node_hier();
 
     // A move across the boundary of a password protected area changes whether
     // each node in the subtree owns rows of its own, so the whole subtree has
@@ -1462,6 +1478,11 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newPar
             }
         }
     }
+
+    // Without this the file still has the old parent, and removing that one later would
+    // remove this node too. Inside of an area it says that the area has changed: a move is
+    // not always seen in the order and in the numbers of its nodes
+    movedIter.pending_edit_db_node_hier();
 
     treeStore.nodes_sequences_fix(CtTreeIter{}, true/*process_children*/);
     win.get_tree_view().set_cursor_safe(movedIter);

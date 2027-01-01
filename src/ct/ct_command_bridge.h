@@ -218,6 +218,7 @@ private:
     // Changes of the tags as commands of a compound
     void _addTagChanges(CompoundCommand& compound, int64_t nodeId, const std::vector<CtTextEditSession::TagChange>& tagChanges);
     double _scrollPos() const;
+    void _numberAddedNodes();
     // The anchor of an object of the page, when the node was already read
     CtChildAnchorPtr _anchorAt(int64_t nodeId, int charOffset) const;
     // Empty when no view shows the table
@@ -313,6 +314,9 @@ private:
     // node skips the full buffer rebuild — used by applyRichCellInPlace which
     // updates the live cell widget directly.
     int64_t _skipNextRebuildNodeId{-1};
+
+    // The last command, undo or redo has put nodes in the tree, that have no number among their siblings yet
+    bool _areNodesAdded{false};
 
     // Node ID whose model was last kept in sync by a clean session end.
     // When beginTextEditSession is called for the same node, the expensive

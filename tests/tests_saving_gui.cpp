@@ -21,8 +21,12 @@
 
 #include "tests_gui_common.h"
 #include "ct_dialogs.h"
+#include "ct_imports.h"
+#include "ct_node_commands.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
+#include "ct_table_ops.h"
+#include "ct_text_commands.h"
 #include "ct_timeline_panel.h"
 #include "ct_timeline_storage.h"
 #include <QMessageBox>
@@ -693,4 +697,344 @@ TEST_F(SavedFormatTest, InACell)
         pCell->get_buffer()->select_range(pCell->get_buffer()->begin(), pCell->get_buffer()->end());
         _pWin->get_ct_actions()->apply_tag_bold();
     });
+}
+
+// ---- Every change is marked for the save, and only the changes
+
+class MarkedChangesTest : public SavingTest
+{
+protected:
+    CtActions* actions() { return _pWin->get_ct_actions(); }
+    CtCommandBridge* bridge() { return _pWin->get_command_bridge(); }
+    bool is_marked() { return _pWin->get_file_save_needed() and _pWin->windowTitle().startsWith("*"); }
+    void show(const CtTreeIter& treeIter) {
+        ASSERT_TRUE(treeIter);
+        _pWin->get_tree_view().set_cursor_safe(treeIter);
+        QApplication::processEvents();
+    }
+    // As the user: a save does nothing when nothing is marked
+    void save_if_marked() { if (is_marked()) { EXPECT_TRUE(_pWin->file_save(false)); } }
+    void delete_node(const CtTreeIter& treeIter) { bridge()->pushNodeCommand(actions()->node_delete_build_command(treeIter)); }
+    int64_t add(const char* parent, const char* name, const char* text = "") {
+        const int64_t nodeId = actions()->node_child_exist_or_create(node(parent), name).get_node_id();
+        if (*text) type(name, text);
+        return nodeId;
+    }
+    static std::string children_of(CtMainWin* pWin, const char* parent) {
+        std::string ret;
+        for (CtTreeIter child = pWin->get_tree_store().get_node_from_node_name(parent).first_child(); child; ++child) ret += child.get_node_name().raw() + " ";
+        return ret;
+    }
+    // From the file, in another window
+    std::string children_in_file(const char* parent) {
+        CtMainWin* const pOther = open_document(_path);
+        const std::string ret = children_of(pOther, parent);
+        close_window(pOther);
+        return ret;
+    }
+    std::string text_in_file(const char* name) {
+        CtMainWin* const pOther = open_document(_path);
+        const CtTreeIter saved = pOther->get_tree_store().get_node_from_node_name(name);
+        const std::string ret = saved ? saved.get_node_text_buffer()->get_text().raw() : "no node";
+        close_window(pOther);
+        return ret;
+    }
+    // A node with the subnodes A, B, C, D and E
+    void add_letters() {
+        add("d", "letters", "x");
+        for (const char* name : {"A", "B", "C", "D", "E"}) add("letters", name, "x");
+        ASSERT_TRUE(_pWin->file_save(false));
+        ASSERT_EQ("A B C D E ", children_in_file("letters"));
+    }
+};
+
+// The steps of the lists of Undo and Redo
+TEST_F(MarkedChangesTest, UndoAndRedoWithTheList)
+{
+    for (const char* text : {"second ", "third "}) {
+        type("d", text);
+        ASSERT_TRUE(_pWin->file_save(false)); // what is typed next is another step
+    }
+    ASSERT_FALSE(is_marked());
+    bridge()->undo(2);
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_EQ(0u, text_in_file("d").find("first "));
+    bridge()->redo(1);
+    EXPECT_TRUE(is_marked());
+    (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "new ");
+    save_if_marked();
+    EXPECT_EQ(0u, text_in_file("d").find("new second first "));
+}
+
+TEST_F(MarkedChangesTest, UndoOfACellWithTheList)
+{
+    show(node("d"));
+    CtCellContent cell;
+    cell.textSpans.emplace_back("cell");
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "Insert table", [&]() {
+        (void)insertObject(pBuffer, pBuffer->begin(), CtTableOps::make_table({{cell}}, 60));
+    });
+    _pWin->show();
+    QApplication::processEvents();
+    auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(pBuffer->begin()));
+    ASSERT_TRUE(pTable);
+    bridge()->beginWidgetEdit(node("d").get_node_id(), pTable, 0, 0);
+    (void)pTable->get_cell_buffer(0, 0)->insert(pTable->get_cell_buffer(0, 0)->begin(), "edited ");
+    bridge()->endWidgetEdit();
+    ASSERT_TRUE(_pWin->file_save(false));
+    ASSERT_FALSE(is_marked());
+    bridge()->undo(1);
+    ASSERT_EQ("cell", pTable->get_cell_buffer(0, 0)->get_text().raw());
+    EXPECT_TRUE(is_marked());
+}
+
+// Pages that were made or changed while another one was shown. The parameter says how
+class TypedAfterASaveTest : public MarkedChangesTest, public ::testing::WithParamInterface<const char*> {};
+
+TEST_P(TypedAfterASaveTest, IsSaved)
+{
+    const std::string how = GetParam();
+    add("d", "parent", "above ");
+    add("parent", "page", "below ");
+    show(node("d"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    const char* name = "page";
+    if ("undone deletion" == how) {
+        delete_node(node("parent"));
+        bridge()->undo(1);
+        show(node("d"));
+    }
+    else if ("duplicate" == how) {
+        show(node("parent"));
+        actions()->node_subnodes_duplicate();
+        CtTreeIter copy = _pWin->curr_tree_iter().first_child();
+        ASSERT_TRUE(copy);
+        bridge()->pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge()->getDocumentModel().get(), copy.get_node_id(), nodePropsFromIter(copy), [&]() {
+            CtNodeProps props = nodePropsFromIter(copy);
+            props.name = "copied";
+            return props;
+        }()));
+        name = "copied";
+    }
+    else if ("import" == how) {
+        std::ofstream{(_folder / "imported.txt").string()} << "imported";
+        CtPlainTextImport importer;
+        const auto pNode = importer.import_file(_folder / "imported.txt");
+        ASSERT_TRUE(pNode);
+        pNode->node_name = "imported";
+        actions()->import_nodes(*pNode, CtTreeIter{});
+        name = "imported";
+    }
+    else {
+        const CtTreeIter page = node("page");
+        const CtNodeContent before = buildContentFromBuffer(page.get_node_text_buffer());
+        CtNodeContent after = before;
+        after.insertText(0, "replaced ", {});
+        auto compound = std::make_unique<CompoundCommand>("Replace");
+        compound->addCommand(std::make_unique<TextEditCommand>(bridge()->getDocumentModel(), page.get_node_id(), before, after, 0, 0));
+        bridge()->executeInNodes(std::move(compound));
+    }
+    ASSERT_NE(node(name).get_node_id(), _pWin->curr_tree_iter().get_node_id());
+    EXPECT_TRUE(is_marked());
+    ASSERT_TRUE(_pWin->file_save(false));
+
+    show(node(name));
+    EXPECT_FALSE(_pWin->get_file_save_needed()) << "only shown";
+    (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "typed ");
+    EXPECT_TRUE(is_marked());
+    EXPECT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ(0u, text_in_file(name).find("typed ")) << text_in_file(name);
+}
+
+INSTANTIATE_TEST_SUITE_P(Saving, TypedAfterASaveTest, ::testing::Values("undone deletion", "duplicate", "import", "replace"));
+
+TEST_F(MarkedChangesTest, DeletionUndoAndRedo)
+{
+    add("d", "parent");
+    add("parent", "page", "below ");
+    show(node("d"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    ASSERT_FALSE(is_marked());
+    delete_node(node("parent"));
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_EQ("no node", text_in_file("page"));
+    bridge()->undo(1);
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_EQ("below ", text_in_file("page"));
+    bridge()->redo(1);
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_EQ("no node", text_in_file("page"));
+}
+
+// The next node can get the number of the deleted one
+TEST_F(MarkedChangesTest, BookmarkOfADeletedNode)
+{
+    const int64_t nodeId = add("d", "page", "text");
+    ASSERT_TRUE(_pWin->get_tree_store().bookmarks_add(nodeId));
+    _pWin->update_window_save_needed(CtSaveNeededUpdType::book);
+    ASSERT_TRUE(_pWin->file_save(false));
+    const auto f_in_file = [&]() { return query(_path, ("SELECT count(*) FROM bookmark WHERE node_id = " + std::to_string(nodeId)).c_str()); };
+    ASSERT_EQ("1|", f_in_file());
+    delete_node(node("page"));
+    type("d", "typed ");
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("0|", f_in_file());
+    bridge()->undo(2);
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("1|", f_in_file());
+}
+
+// The first page of the branch is empty
+TEST_F(MarkedChangesTest, DuplicatedBranch)
+{
+    add("d", "parent");
+    add("parent", "page", "below ");
+    show(node("parent"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    ASSERT_FALSE(is_marked());
+    const std::string numPages = query(_path, "SELECT count(*) FROM node");
+    actions()->node_subnodes_duplicate();
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_NE(numPages, query(_path, "SELECT count(*) FROM node"));
+    bridge()->undo(1);
+    EXPECT_TRUE(is_marked());
+    save_if_marked();
+    EXPECT_EQ(numPages, query(_path, "SELECT count(*) FROM node"));
+}
+
+// ---- The order of the nodes in the file
+
+TEST_F(MarkedChangesTest, NodeAddedAfterDeletions)
+{
+    add_letters();
+    for (const char* name : {"B", "C"}) delete_node(node(name));
+    save_typed("d", "typed ");
+    reopen(_path);
+    add("letters", "F", "x");
+    ASSERT_EQ("A D E F ", children_of(_pWin, "letters"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("A D E F ", children_in_file("letters"));
+}
+
+TEST_F(MarkedChangesTest, NodeMovedAfterDeletions)
+{
+    add_letters();
+    add("letters", "G", "x");
+    for (const char* name : {"B", "C"}) delete_node(node(name));
+    ASSERT_TRUE(_pWin->file_save(false));
+    reopen(_path);
+    show(node("G"));
+    actions()->node_up();
+    ASSERT_EQ("A D G E ", children_of(_pWin, "letters"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("A D G E ", children_in_file("letters"));
+}
+
+// A document of CherryTree, with a node that showed the page of another one: it is written with the first save
+TEST_F(MarkedChangesTest, SharedNodeInAFileWithOtherNumbers)
+{
+    ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, _folder / "shared.ctb"));
+    (void)query(_folder / "shared.ctb", "UPDATE children SET sequence = sequence * 10");
+    reopen(_folder / "shared.ctb");
+    const auto f_top = [](CtMainWin* pWin) {
+        std::string ret;
+        for (CtTreeIter iter = pWin->get_tree_store().get_iter_first(); iter; ++iter) ret += std::to_string(iter.get_node_id()) + " ";
+        return ret;
+    };
+    const std::string before = f_top(_pWin);
+    save_typed("d", "typed ");
+    CtMainWin* const pOther = open_document(_folder / "shared.ctb");
+    EXPECT_EQ(before, f_top(pOther));
+    close_window(pOther);
+}
+
+TEST_F(MarkedChangesTest, NewNodeUndoneAndRedone)
+{
+    add_letters();
+    add("letters", "F");
+    bridge()->undo(1);
+    ASSERT_EQ("A B C D E ", children_of(_pWin, "letters"));
+    bridge()->redo(1);
+    ASSERT_EQ("A B C D E F ", children_of(_pWin, "letters"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("A B C D E F ", children_in_file("letters"));
+}
+
+TEST_F(MarkedChangesTest, BranchUndoneAndRedone)
+{
+    add_letters();
+    show(node("letters"));
+    actions()->node_subnodes_duplicate();
+    bridge()->undo(1);
+    bridge()->redo(1);
+    int64_t copyId{0};
+    for (CtTreeIter child = node("d").first_child(); child; ++child) copyId = child.get_node_id();
+    ASSERT_NE(node("letters").get_node_id(), copyId);
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("1|2|3|4|5|", query(_path, ("SELECT c.sequence FROM children c JOIN node n ON n.node_id = c.node_id WHERE c.father_id = " +
+                                          std::to_string(copyId) + " ORDER BY n.name").c_str()));
+}
+
+TEST_F(MarkedChangesTest, DeletedNodeIsBackBetweenTheOthers)
+{
+    add_letters();
+    delete_node(node("B"));
+    add("letters", "F");
+    bridge()->undo(2);
+    ASSERT_EQ("A B C D E ", children_of(_pWin, "letters"));
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("1|2|3|4|5|", query(_path, ("SELECT sequence FROM children WHERE father_id = " + std::to_string(node("letters").get_node_id()) + " ORDER BY node_id").c_str()));
+}
+
+// ---- A page that cannot be read is not an empty page
+
+class UnreadablePageTest : public MarkedChangesTest
+{
+protected:
+    void SetUp() override {
+        MarkedChangesTest::SetUp();
+        add("d", "parent", "above ");
+        _pageId = add("parent", "page", "below ");
+        show(node("d"));
+        ASSERT_TRUE(_pWin->file_save(false));
+        reopen(_path);
+        show(node("d"));
+        ASSERT_FALSE(node("page").get_node_buffer_already_loaded());
+        set_readable(false);
+    }
+    // Without its row, as with a file that has gone away
+    void set_readable(const bool readable) {
+        const std::string hidden = std::to_string(_pageId + 1000), shown = std::to_string(_pageId);
+        (void)query(_path, ("UPDATE node SET node_id = " + (readable ? shown : hidden) + " WHERE node_id = " + (readable ? hidden : shown)).c_str());
+    }
+    int64_t _pageId{0};
+};
+
+TEST_F(UnreadablePageTest, IsNotDeleted)
+{
+    delete_node(node("parent"));
+    EXPECT_TRUE(node("page"));
+    set_readable(true);
+    if (not node("page")) bridge()->undo(1);
+    type("d", "typed ");
+    EXPECT_TRUE(_pWin->file_save(false));
+    EXPECT_EQ("below ", text_in_file("page"));
+}
+
+TEST_F(UnreadablePageTest, IsNotCopied)
+{
+    const std::string before = children_of(_pWin, "d");
+    show(node("parent"));
+    actions()->node_subnodes_duplicate();
+    EXPECT_EQ(before, children_of(_pWin, "d")) << "a copy without the text";
+    EXPECT_EQ(0, actions()->node_duplicate_cli(_pageId, nullptr));
+    EXPECT_EQ("page ", children_of(_pWin, "parent")) << "a copy without the text";
+    set_readable(true);
+    EXPECT_NE(0, actions()->node_duplicate_cli(_pageId, nullptr));
 }

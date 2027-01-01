@@ -1965,6 +1965,57 @@ TEST_F(ProtectedAreaMoves, ANodeGoesInAndUndo)
     }
 }
 
+// Inside of the area. The parameters: to the right (or to the left), and whether a lock or a save comes first
+class ProtectedAreaMovesInside : public ProtectedAreaMoves, public ::testing::WithParamInterface<std::tuple<bool, bool>> {};
+
+TEST_P(ProtectedAreaMovesInside, MoveAndTextAreKept)
+{
+    const auto [isRight, isLock] = GetParam();
+    // The page has the same place in the list of the area, and the same number among its siblings, before and after
+    const int64_t movedId = add(with_id(isRight ? rootId2 : insideId), "moved", "moved text");
+    const int64_t newParentId = isRight ? insideId : rootId2;
+    protect();
+    ASSERT_TRUE(save());
+    reopen();
+    unlock();
+    type(with_id(movedId), "typed ");
+    move(movedId, newParentId);
+    (void)pWin->curr_buffer()->insert(pWin->curr_buffer()->begin(), "after ");
+    if (isLock) lock();
+    ASSERT_TRUE(pWin->file_save(false));
+    reopen();
+    unlock();
+    EXPECT_EQ(newParentId, parent_of(movedId));
+    EXPECT_EQ("after typed moved text", text(movedId));
+}
+
+INSTANTIATE_TEST_SUITE_P(ProtectedArea, ProtectedAreaMovesInside, ::testing::Combine(::testing::Bool(), ::testing::Bool()));
+
+// Changes in an area that is locked before the next save
+TEST_F(ProtectedAreaMoves, UndoWithTheListBeforeALock)
+{
+    protect();
+    type(with_id(insideId), "typed ");
+    ASSERT_TRUE(save());
+    pWin->get_command_bridge()->undo(1);
+    ASSERT_EQ("puma", text(insideId));
+    lock();
+    unlock();
+    EXPECT_EQ("puma", text(insideId));
+}
+
+TEST_F(ProtectedAreaMoves, TypedAfterAnUndoneDeletionBeforeALock)
+{
+    protect();
+    pWin->get_command_bridge()->pushNodeCommand(actions()->node_delete_build_command(with_id(insideId)));
+    actions()->requested_step_back();
+    ASSERT_TRUE(save());
+    type(with_id(belowId), "typed ");
+    lock();
+    unlock();
+    EXPECT_EQ("typed puma below", text(belowId));
+}
+
 TEST_F(ProtectedAreaMoves, TheAreaMovesBeforeItsFirstSave)
 {
     protect();

@@ -201,6 +201,12 @@ void check_idle(CtAgentCtx& ctx)
     }
 }
 
+// It is not an empty page: nothing may be put in its place
+void check_readable(const CtTreeIter& iter)
+{
+    if (not iter.get_node_text_buffer()) throw CtAgentError{ct_format("The content of node {} cannot be read", iter.get_node_id())};
+}
+
 bool is_current(CtAgentCtx& ctx, const CtTreeIter& iter)
 {
     CtTreeIter currIter = ctx.pWin->curr_tree_iter();
@@ -222,6 +228,7 @@ CtNodeContent content_for_edit(CtAgentCtx& ctx, const CtTreeIter& iter)
     if (iter.get_node_read_only()) {
         throw CtAgentError{ct_format("Node {} is read-only", iter.get_node_id())};
     }
+    check_readable(iter);
     if (is_current(ctx, iter)) {
         // what the user typed so far goes on the undo stack before the agent's edit
         ctx.pBridge->endTextEditSession();
@@ -1302,6 +1309,7 @@ json tool_delete_node(CtAgentCtx& ctx, const json& args)
         if (is_hidden_from_agent(subIter)) {
             throw CtAgentError{ct_format("Node {} has nodes hidden from AI agents in its subtree", nodeId)};
         }
+        check_readable(subIter);
         ++numNodes;
         const CtNodeContent content = node_content(subIter);
         const std::vector<CtAgentObject> objects = objects_of(content);

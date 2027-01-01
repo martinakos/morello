@@ -34,8 +34,11 @@
 #include "ct_text_view.h"
 #include "ct_timeline_grouping.h"
 #include "ct_tree_view.h"
+#include <QApplication>
 #include <QHeaderView>
+#include <QInputMethodEvent>
 #include <QKeyEvent>
+#include <QPointer>
 #include <QScrollBar>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -44,6 +47,30 @@
 
 static constexpr int REPLAY_CYCLE_MS{700};
 static constexpr int HIGHLIGHT_MS{2000};
+
+// What the user does with the keyboard, the mouse or a pen
+static bool is_input(const QEvent* pEvent)
+{
+    switch (pEvent->type()) {
+        case QEvent::KeyPress:
+        case QEvent::ShortcutOverride: {
+            const int key = static_cast<const QKeyEvent*>(pEvent)->key();
+            return key != Qt::Key_Shift and key != Qt::Key_Control and key != Qt::Key_Alt and key != Qt::Key_AltGr and key != Qt::Key_Meta;
+        }
+        case QEvent::InputMethod: {
+            const auto pInput = static_cast<const QInputMethodEvent*>(pEvent);
+            return not pInput->commitString().isEmpty() or not pInput->preeditString().isEmpty();
+        }
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonDblClick:
+        case QEvent::TabletPress:
+        case QEvent::TouchBegin:
+        case QEvent::Drop:
+            return true;
+        default:
+            return false;
+    }
+}
 
 // ---- the list ----
 
@@ -268,6 +295,14 @@ CtTimelinePanel::CtTimelinePanel(CtMainWin* pCtMainWin)
 
 bool CtTimelinePanel::eventFilter(QObject* pObject, QEvent* pEvent)
 {
+    const auto pWidget = qobject_cast<QWidget*>(pObject);
+    if (_isWatchingInput and pWidget and is_input(pEvent) and pWidget != this and not isAncestorOf(pWidget)) {
+        const QPointer<QWidget> pGuard{pWidget};
+        const QWidget* const pWindow = pWidget->window();
+        stop_replay();
+        // It may have been in an object of the past content
+        if (not pGuard or pGuard->window() != pWindow) return true;
+    }
     if (pObject == _pTreeView and QEvent::KeyPress == pEvent->type()) {
         const int key = static_cast<QKeyEvent*>(pEvent)->key();
         if (Qt::Key_Return == key or Qt::Key_Enter == key or Qt::Key_Space == key) {
@@ -613,6 +648,7 @@ bool CtTimelinePanel::_replay_text(const CtTimelineEntry& entry)
     _replay.scrollPos = std::min(_pCtMainWin->text_scroll_pos(), maxAfter);
     _pCtMainWin->text_scroll_to(_replay.scrollPos);
     _highlight_content_change(_replay.beforeContent, _replay.afterContent);
+    _watch_input(true);
     _timer.start(REPLAY_CYCLE_MS);
     return true;
 }
@@ -650,6 +686,7 @@ bool CtTimelinePanel::_replay_drawing(const CtTimelineEntry& entry)
     _show_canvases(_replay.beforeCanvases, &_replay.afterCanvases);
     if (pAfter) _scroll_to_canvas(*pAfter, pBefore);
     else if (pBefore) _scroll_to_canvas(*pBefore, nullptr);
+    _watch_input(true);
     _timer.start(REPLAY_CYCLE_MS);
     return true;
 }
@@ -712,9 +749,19 @@ void CtTimelinePanel::_on_timer()
     }
 }
 
+// The first key or click of the user ends a replay, before it does what it is for: the page has past content
+void CtTimelinePanel::_watch_input(const bool isWatching)
+{
+    if (isWatching == _isWatchingInput) return;
+    _isWatchingInput = isWatching;
+    if (isWatching) qApp->installEventFilter(this);
+    else qApp->removeEventFilter(this);
+}
+
 void CtTimelinePanel::stop_replay()
 {
     _timer.stop();
+    _watch_input(false);
     const ReplayState::Kind kind = _replay.kind;
     if (ReplayState::Kind::None == kind) return;
     CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();

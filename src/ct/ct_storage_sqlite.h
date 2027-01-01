@@ -111,7 +111,8 @@ private:
     void _codeboxes_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const;
     void _tables_from_db(const int64_t node_id, std::vector<CtWidgetDesc>& objects) const;
     std::vector<CtDrawingCanvas> _drawing_canvases_from_db(const int64_t node_id) const;
-    std::list<std::pair<int64_t, int64_t>> _get_children_node_ids_from_db(const int64_t father_id) const;
+    struct ChildRow { int64_t node_id; int64_t master_id; int64_t sequence; };
+    std::list<ChildRow> _get_children_from_db(const int64_t father_id) const;
 
     void _create_all_tables_in_db();
     // The highest number of a node in the protected areas, 0 when the file does not have it

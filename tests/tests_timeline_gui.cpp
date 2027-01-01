@@ -27,7 +27,9 @@
 #include "tests_gui_common.h"
 #include "ct_drawing.h"
 #include "ct_drawing_commands.h"
+#include "ct_dialogs.h"
 #include "ct_image.h"
+#include "ct_menu.h"
 #include "ct_node_commands.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
@@ -35,10 +37,14 @@
 #include "ct_timeline_panel.h"
 #include "ct_timeline_storage.h"
 #include <sqlite3.h>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QScrollBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <algorithm>
 #include <ctime>
+#include <filesystem>
 #include <set>
 
 class TimelineGuiTest : public GuiTest {};
@@ -2367,4 +2373,179 @@ TEST_F(TimelinePlacesTest, HighlightWithoutAReplay)
     EXPECT_TRUE(highlight_covers(_pWin, start + 4));
     EXPECT_FALSE(highlight_covers(_pWin, start + 8));
     panel->stop_replay();
+}
+
+// ---- What the user does during a replay: it ends first
+
+class TimelineInterruptedReplayTest : public TimelineReplayTest
+{
+protected:
+    void SetUp() override {
+        TimelineReplayTest::SetUp();
+        _pWin = open_window();
+        select(_pWin, 1);
+        _pWin->get_command_bridge()->beginTextEditSession(1);
+        add_text(_pWin, "\nolder words ");
+        add_text(_pWin, "newer words ");
+        _now = text();
+    }
+    void TearDown() override { close(_pWin); }
+    CtTimelinePanel* panel() { return _pWin->get_timeline_panel(); }
+    CtTreeIter node() { return _pWin->get_tree_store().get_node_from_node_id(1); }
+    std::string text() { return node().get_node_text_buffer()->get_text().raw(); }
+    // The page has the text of before the first action
+    void start_replay() {
+        panel()->activate_row(timeline_action_index(panel(), 1));
+        drainEvents();
+        ASSERT_TRUE(panel()->isReplaying());
+        ASSERT_EQ(std::string::npos, text().find("older"));
+    }
+    void trigger(const char* command) {
+        _pWin->get_ct_menu().find_action(command)->pAction->trigger();
+        drainEvents();
+    }
+    void wait_for_the_end() { EXPECT_TRUE(QTest::qWaitFor([&]() { return not panel()->isReplaying(); }, 10000)); }
+    CtMainWin*  _pWin{nullptr};
+    std::string _now;
+};
+
+TEST_F(TimelineInterruptedReplayTest, TypedText)
+{
+    start_replay();
+    CtTextView& view = _pWin->get_text_view();
+    GuiEventSimulator::simulate_key_press(&view, Qt::Key_Shift, Qt::ShiftModifier);
+    EXPECT_TRUE(panel()->isReplaying()) << "a key that does nothing";
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+    GuiEventSimulator::simulate_text_typed(&view, "typed");
+    wait_for_the_end();
+    std::string typed = text();
+    const size_t pos = typed.find("typed");
+    ASSERT_NE(std::string::npos, pos) << "the typed text is lost";
+    EXPECT_EQ(_now, typed.erase(pos, 5));
+    _pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(_now, text());
+}
+
+TEST_F(TimelineInterruptedReplayTest, ClickInThePage)
+{
+    start_replay();
+    QTest::mouseClick(_pWin->get_text_view().viewport(), Qt::LeftButton, Qt::NoModifier, QPoint{30, 30});
+    EXPECT_FALSE(panel()->isReplaying());
+    EXPECT_EQ(_now, text());
+}
+
+TEST_F(TimelineInterruptedReplayTest, Undo)
+{
+    start_replay();
+    trigger("act_undo");
+    wait_for_the_end();
+    EXPECT_NE(std::string::npos, text().find("older words "));
+    EXPECT_EQ(std::string::npos, text().find("newer words "));
+}
+
+TEST_F(TimelineInterruptedReplayTest, Format)
+{
+    CtCommandBridge* const pBridge = _pWin->get_command_bridge();
+    const auto stepsBefore = pBridge->getUndoStackDescriptions();
+    start_replay();
+    _pWin->curr_buffer()->select_range(_pWin->curr_buffer()->get_iter_at_offset(0), _pWin->curr_buffer()->get_iter_at_offset(3));
+    trigger("fmt_bold");
+    wait_for_the_end();
+    EXPECT_EQ(_now, text());
+    if (pBridge->getUndoStackDescriptions().size() > stepsBefore.size()) pBridge->undo(1);
+    EXPECT_EQ(stepsBefore, pBridge->getUndoStackDescriptions()) << "steps that the user did not make";
+    EXPECT_EQ(_now, text());
+}
+
+TEST_F(TimelineInterruptedReplayTest, DuplicateNode)
+{
+    start_replay();
+    trigger("tree_dup_node");
+    ASSERT_NE(1, _pWin->curr_tree_iter().get_node_id());
+    EXPECT_EQ(_now, _pWin->curr_buffer()->get_text().raw());
+}
+
+// Another program saves the attached file
+TEST_F(TimelineInterruptedReplayTest, AttachedFile)
+{
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    pBuffer->place_cursor(pBuffer->begin());
+    CtActions* const pActions = _pWin->get_ct_actions();
+    pActions->object_insert(CtImageEmbFile::make_desc("attached.txt", "first", 1), "Insert attached file");
+    const auto f_file = [&]() { return dynamic_cast<CtImageEmbFile*>(get_anchored_widget(pBuffer->begin())); };
+    ASSERT_TRUE(f_file());
+    pActions->curr_file_anchor = f_file();
+    pActions->embfile_open();
+    // older than the file
+    panel()->activate_row(timeline_action_index(panel(), 2));
+    drainEvents();
+    ASSERT_TRUE(panel()->isReplaying());
+    ASSERT_FALSE(f_file());
+    const std::string path = _pWin->get_ct_tmp()->getHiddenFilePath("1-1-" + std::to_string(QCoreApplication::applicationPid()) + "-attached.txt").string();
+    ASSERT_TRUE(fs::is_regular_file(path));
+    ASSERT_TRUE(fs::file_set_contents(path, "second"));
+    std::filesystem::last_write_time(path, std::filesystem::last_write_time(path) + std::chrono::seconds{5});
+    wait_for_the_end();
+    QTest::qWait(700);
+    ASSERT_TRUE(f_file());
+    EXPECT_EQ("second", f_file()->get_raw_blob());
+}
+
+TEST_F(TimelineInterruptedReplayTest, DrawnStroke)
+{
+    CtCommandBridge* const pBridge = _pWin->get_command_bridge();
+    CtDrawingOverlay* const pOverlay = _pWin->get_drawing_overlay();
+    const auto pNode = pBridge->getDocumentModel()->getNodeById(1);
+    CtDrawingCanvas canvas;
+    canvas.x = 40;
+    canvas.y = 40;
+    canvas.width = 300;
+    canvas.height = 250;
+    const size_t canvasIdx = pNode->getDrawingCanvases().size();
+    pBridge->executeCommand(std::make_unique<AddCanvasCommand>(pBridge->getDocumentModel(), 1, canvas));
+    for (const double y : {50.0, 80.0}) {
+        CtDrawingStroke stroke;
+        stroke.type = CtDrawingElementType::Line;
+        stroke.points = {{50, y}, {120, y}};
+        pBridge->executeCommand(std::make_unique<DrawStrokeCommand>(pBridge->getDocumentModel(), 1, canvasIdx, stroke));
+    }
+    const auto f_strokes = [&]() { return pNode->getDrawingCanvases().at(canvasIdx).strokes.size(); };
+    _pWin->text_scroll_to(0);
+    pOverlay->setDrawingMode(true);
+    pOverlay->setCurrentTool(CtDrawingTool::Pencil);
+    drainEvents();
+    panel()->activate_row(timeline_action_index(panel(), 0));
+    drainEvents();
+    ASSERT_TRUE(panel()->isReplaying());
+    ASSERT_EQ(1u, f_strokes());
+    QTest::mousePress(pOverlay, Qt::LeftButton, Qt::NoModifier, {100, 180});
+    for (int x = 110; x <= 160; x += 10) {
+        QMouseEvent move{QEvent::MouseMove, QPointF{QPoint{x, 180}}, QPointF{pOverlay->mapToGlobal(QPoint{x, 180})}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pOverlay, &move);
+    }
+    QTest::mouseRelease(pOverlay, Qt::LeftButton, Qt::NoModifier, {160, 180});
+    wait_for_the_end();
+    ASSERT_EQ(3u, f_strokes()) << "the stroke is lost";
+    pOverlay->setDrawingMode(false);
+    pBridge->undo(1);
+    ASSERT_EQ(2u, f_strokes());
+    EXPECT_EQ(80.0, pNode->getDrawingCanvases().at(canvasIdx).strokes.at(1).points.at(0).y);
+}
+
+// With the question of the program, answered with yes
+TEST_F(TimelineInterruptedReplayTest, DeletedNode)
+{
+    start_replay();
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, []() {
+        if (auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) pBox->button(QMessageBox::Yes)->click();
+    });
+    timer.start(10);
+    CtDialogs::set_no_gui(false);
+    trigger("tree_node_del");
+    CtDialogs::set_no_gui(true);
+    ASSERT_FALSE(node());
+    _pWin->get_command_bridge()->undo(1);
+    ASSERT_TRUE(node());
+    EXPECT_EQ(_now, text());
 }

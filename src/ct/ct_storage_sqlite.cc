@@ -341,11 +341,11 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
         std::unordered_set<int64_t> seen_ids;
         std::function<void(int64_t, const CtTreeIter&)> f_children_from_db;
         f_children_from_db = [&](const int64_t father_id, const CtTreeIter& parent_iter) {
-            int64_t sequence{0};
-            for (const auto& [node_id, master_id] : _get_children_node_ids_from_db(father_id)) {
+            for (const auto& [node_id, master_id, sequence] : _get_children_from_db(father_id)) {
                 if (not seen_ids.insert(node_id).second) throw std::runtime_error("node " + std::to_string(node_id) + " is twice in the tree");
                 CtTreeIter new_iter;
-                const CtNodeData nodeData = _node_from_db(node_id, master_id, ++sequence);
+                // The number of the file, also when there are gaps: only the nodes with another number are written
+                const CtNodeData nodeData = _node_from_db(node_id, master_id, sequence);
                 if (not _isDryRun) {
                     if (master_id > 0) _sharedMasters[node_id] = master_id;
                     new_iter = _pCtMainWin->get_tree_store().append_node(nodeData, parent_iter);
@@ -1120,15 +1120,15 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
     else _write_drawing_canvases_to_db(node_id, _pCtMainWin->get_node_drawing_canvases(tree_iter));
 }
 
-std::list<std::pair<int64_t, int64_t>> CtStorageSqlite::_get_children_node_ids_from_db(const int64_t father_id) const
+std::list<CtStorageSqlite::ChildRow> CtStorageSqlite::_get_children_from_db(const int64_t father_id) const
 {
     // a file of an older version does not have master_id
     const bool has_master_id = not Sqlite3StmtAuto{_pDb, "SELECT master_id FROM children"}.is_bad();
-    CHECKED_STMT(stmt, has_master_id ? "SELECT node_id, master_id FROM children WHERE father_id=? ORDER BY sequence ASC"
-                                     : "SELECT node_id, 0 FROM children WHERE father_id=? ORDER BY sequence ASC");
-    std::list<std::pair<int64_t, int64_t>> node_children;
+    CHECKED_STMT(stmt, has_master_id ? "SELECT node_id, master_id, sequence FROM children WHERE father_id=? ORDER BY sequence ASC"
+                                     : "SELECT node_id, 0, sequence FROM children WHERE father_id=? ORDER BY sequence ASC");
+    std::list<ChildRow> node_children;
     stmt.bind(1, father_id);
-    while (SQLITE_ROW == sqlite3_step(stmt)) node_children.emplace_back(stmt.integer(0), stmt.integer(1));
+    while (SQLITE_ROW == sqlite3_step(stmt)) node_children.push_back(ChildRow{stmt.integer(0), stmt.integer(1), stmt.integer(2)});
     return node_children;
 }
 
@@ -1144,7 +1144,7 @@ void CtStorageSqlite::_remove_db_node_with_children(const int64_t node_id)
     // a protected root takes its encrypted blob with it
     remove_protected_area(node_id);
 
-    for (const auto& child_id_pair : _get_children_node_ids_from_db(node_id)) _remove_db_node_with_children(child_id_pair.first);
+    for (const ChildRow& child : _get_children_from_db(node_id)) _remove_db_node_with_children(child.node_id);
 }
 
 void CtStorageSqlite::_exec_no_callback(const char* sqlCmd) const
@@ -1186,7 +1186,7 @@ void CtStorageSqlite::import_nodes(const fs::path& path, const CtTreeIter& paren
     f_read_children = [&](const int64_t father_id) {
         std::vector<ReadNode> nodes;
         int64_t sequence{0};
-        for (const auto& [node_id, master_id] : _get_children_node_ids_from_db(father_id)) {
+        for (const auto& [node_id, master_id, sequence_in_file] : _get_children_from_db(father_id)) {
             CtNodeData nodeData = _node_from_db(node_id, master_id, ++sequence);
             // the file will be closed
             nodeData.pTextBuffer = _buffer_from_db(master_id > 0 ? master_id : node_id);

@@ -57,6 +57,11 @@ int num_children(const CtDocumentModel& model, const int64_t parentId)
     return parent ? static_cast<int>(parent->getChildren().size()) : 0;
 }
 
+void show_unreadable(const CtString& nodeName, CtMainWin* pCtMainWin)
+{
+    CtDialogs::error_dialog(str::format(_("Failed to retrieve the content of the node '%s'"), nodeName), *pCtMainWin);
+}
+
 } // namespace
 
 // ---- New nodes
@@ -81,6 +86,10 @@ CtTreeIter CtActions::_node_duplicate(const CtTreeIter& sourceIter, const CtStri
 {
     if (not _pCtMainWin->unlock_for_action(sourceIter)) return {}; // the copy would be empty
     CtNodeData nodeData = _pCtMainWin->get_tree_store().get_node_data(sourceIter, true/*loadTextBuffer*/);
+    if (not nodeData.pTextBuffer) {
+        show_unreadable(nodeData.name, _pCtMainWin);
+        return {};
+    }
     if (pNewName) nodeData.name = *pNewName;
     return _node_add_with_data(sourceIter, nodeData, false/*add_as_child*/, select_new);
 }
@@ -195,19 +204,26 @@ void CtActions::node_subnodes_paste2(const CtTreeIter& other_ct_tree_iter, CtMai
     auto compound = std::make_unique<CompoundCommand>("[" + std::to_string(other_ct_tree_iter.get_node_id()) + "] Duplicate node");
     const int64_t topNodeId = treeStore.node_id_get();
     int64_t nextNodeId = topNodeId;
-    std::function<void(const CtTreeIter&, int64_t, int)> f_add;
+    std::function<bool(const CtTreeIter&, int64_t, int)> f_add;
     f_add = [&](const CtTreeIter& sourceIter, const int64_t parentId, const int position) {
         CtNodeData nodeData = pWinToCopyFrom->get_tree_store().get_node_data(sourceIter, true/*loadTextBuffer*/);
+        if (not nodeData.pTextBuffer) {
+            show_unreadable(nodeData.name, _pCtMainWin);
+            return false;
+        }
         nodeData.nodeId = nextNodeId++;
         nodeData.tsCreation = std::time(nullptr);
         nodeData.tsLastSave = nodeData.tsCreation;
-        const CtNodeContent content = nodeData.pTextBuffer ? buildContentFromBuffer(nodeData.pTextBuffer) : CtNodeContent{};
+        const CtNodeContent content = buildContentFromBuffer(nodeData.pTextBuffer);
         compound->addCommand(std::make_unique<AddNodeCommand>(pModel, nodeData.nodeId, parentId, position,
                                                               static_cast<const CtNodeProps&>(nodeData), content, nodeData.drawingCanvases));
         int childPosition{0};
-        for (CtTreeIter childIter = sourceIter.first_child(); childIter; ++childIter) f_add(childIter, nodeData.nodeId, childPosition++);
+        for (CtTreeIter childIter = sourceIter.first_child(); childIter; ++childIter) {
+            if (not f_add(childIter, nodeData.nodeId, childPosition++)) return false;
+        }
+        return true;
     };
-    f_add(other_ct_tree_iter, topParentId, topPosition);
+    if (not f_add(other_ct_tree_iter, topParentId, topPosition)) return;
     bridge.pushNodeCommand(std::move(compound));
 
     if (const CtTreeIter topIter = treeStore.get_node_from_node_id(topNodeId)) {
@@ -293,8 +309,10 @@ void CtActions::node_delete()
     if (count > 1u) message += CtString{"\n\n"} + str::no_markup(_("The node <b>has Children, they will be Deleted too!</b>")) + names;
     if (not CtDialogs::question_dialog(message, *_pCtMainWin)) return;
 
-    _pCtMainWin->get_command_bridge()->pushNodeCommand(node_delete_build_command(currIter));
-    _pCtMainWin->get_timeline_panel()->refresh_names();
+    if (std::unique_ptr<CtCommand> pCommand = node_delete_build_command(currIter)) {
+        _pCtMainWin->get_command_bridge()->pushNodeCommand(std::move(pCommand));
+        _pCtMainWin->get_timeline_panel()->refresh_names();
+    }
 }
 
 std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter& topCtIter)
@@ -306,20 +324,30 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter
     SubtreeSnapshot snap;
     std::set<int64_t> nodeIdsToRemove;
     std::vector<int64_t> bookmarkedIds;
+    bool isUnreadable{false};
     for_each_in_subtree(topCtIter, [&](const CtTreeIter& treeIter, int) {
+        if (isUnreadable) return;
+        const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
+        if (not pBuffer) {
+            // undo would bring it back as an empty page
+            isUnreadable = true;
+            show_unreadable(treeIter.get_node_name(), _pCtMainWin);
+            return;
+        }
         SubtreeSnapshot::Entry entry;
         entry.nodeId = treeIter.get_node_id();
         entry.parentId = node_id_or_root(treeIter.parent());
         entry.sequence = treeIter.get_node_sequence();
         entry.position = treeIter.get_position();
         entry.props = nodePropsFromIter(treeIter);
-        if (const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer()) entry.content = buildContentFromBuffer(pBuffer);
+        entry.content = buildContentFromBuffer(pBuffer);
         entry.drawingCanvases = treeIter.get_drawing_canvases();
         if (const auto node = pModel->getNodeById(entry.nodeId)) node->setContent(entry.content);
         nodeIdsToRemove.insert(entry.nodeId);
         if (treeStore.is_node_bookmarked(entry.nodeId)) bookmarkedIds.push_back(entry.nodeId);
         snap.entries.push_back(std::move(entry));
     });
+    if (isUnreadable) return {};
 
     // The selection stays when it is somewhere else, or it goes to a neighbour
     int64_t nextSelectedId{-1};

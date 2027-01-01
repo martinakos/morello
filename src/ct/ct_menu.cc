@@ -28,6 +28,7 @@
 #include "ct_icons.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_timeline_panel.h"
 #include "ct_tool_strip.h"
 #include <QAction>
 #include <QMenu>
@@ -183,6 +184,7 @@ void CtMenu::_add(CtMenuAction action)
     added.pAction->setObjectName(QString::fromStdString(added.id));
     added.pAction->setStatusTip(QString::fromStdString(added.desc));
     QObject::connect(added.pAction, &QAction::triggered, _pCtMainWin, [this, &added](){
+        _pCtMainWin->get_timeline_panel()->stop_replay(); // the page has past content
         _pCtMainWin->get_tool_strip().before_command(added.id);
         _pCtMainWin->get_ct_actions()->forget_left_table();
         added.run_action();

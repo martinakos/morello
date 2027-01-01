@@ -970,3 +970,22 @@ TEST_F(AgentServerGUI, StoppedWhileTheUserIsAsked)
     EXPECT_FALSE(_server.is_running());
     EXPECT_TRUE(store().get_node_from_node_id(nodeId));
 }
+
+// Its text is not empty: nothing may be put in its place
+TEST_F(AgentServerGUI, PageThatCannotBeRead)
+{
+    const int64_t parentId = call_ok("add_node", {{"name", "Parent"}})["id"].get<int64_t>();
+    const int64_t nodeId = call_ok("add_node", {{"name", "Page"}, {"content", "the text"}, {"parent_id", parentId}})["id"].get<int64_t>();
+    const CtTextBufferPtr pBuffer = store().get_node_from_node_id(nodeId).get_node_text_buffer();
+    const auto f_hide = [&](const bool hidden) { store().get_node_from_node_id(nodeId).set_node_text_buffer(hidden ? CtTextBufferPtr{} : pBuffer, false/*isEdit*/); };
+    f_hide(true); // it has no row in the file
+    EXPECT_NE("", call_err("insert_text", {{"id", nodeId}, {"text", "more"}, {"markdown", false}}));
+    EXPECT_NE("", call_err("delete_node", {{"id", parentId}}));
+    ASSERT_TRUE(store().get_node_from_node_id(nodeId));
+    EXPECT_TRUE(_asked.empty());
+    f_hide(false);
+    EXPECT_EQ("the text", node_text(nodeId));
+    call_ok("insert_text", {{"id", nodeId}, {"text", " more"}, {"markdown", false}});
+    bridge().undo(1);
+    EXPECT_EQ("the text", node_text(nodeId));
+}

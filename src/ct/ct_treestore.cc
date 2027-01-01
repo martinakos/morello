@@ -778,10 +778,9 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
     pTextView->setEnabled(static_cast<bool>(pTextBuffer));
     if (CtOcrScan* const pOcrScan = _pCtMainWin->get_ocr_scan()) pOcrScan->page_shown(pTextBuffer);
     if (not pTextBuffer) return;
-    _curr_node_conn.push_back(pTextBuffer->signal_modified_changed().connect([this, pBuffer = pTextBuffer.get()]() {
-        if (_pCtMainWin->user_active() and pBuffer->get_modified()) {
-            _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
-        }
+    // Each change, and not only the first one: the page may have had others before it was shown
+    _curr_node_conn.push_back(pTextBuffer->signal_changed().connect([this]() {
+        if (_pCtMainWin->user_active()) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
     }));
 }
 

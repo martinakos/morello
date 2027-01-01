@@ -57,9 +57,11 @@ void CtMainWin::update_window_save_not_needed()
 {
     window_title_update(false/*saveNeeded*/);
     _fileSaveNeeded = _backgroundSaveNeeded = false;
-    if (const CtTreeIter treeIter = curr_tree_iter()) {
-        if (const CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer()) pTextBuffer->set_modified(false);
-    }
+    // Also the pages that were changed while another one was shown
+    _uCtTreestore->foreach([](CtTreeIter& treeIter) {
+        if (treeIter.get_node_buffer_already_loaded()) treeIter.get_node_text_buffer()->set_modified(false);
+        return false; /* continue */
+    });
 }
 
 void CtMainWin::update_window_save_needed(const CtSaveNeededUpdType update_type,
