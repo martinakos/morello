@@ -45,6 +45,9 @@
 
 #include <tuple>
 #include <sqlite3.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif // !_WIN32
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -4290,6 +4293,9 @@ TEST_F(ProtectedAreaBackups, BothFolders)
 
 TEST_F(ProtectedAreaBackups, TheUserIsToldWhatIsLeft)
 {
+#ifndef _WIN32
+    if (0u == ::getuid()) GTEST_SKIP() << "root writes everything";
+#endif // !_WIN32
     CtConfig& config = *pWin->get_ct_config();
     const fs::path custom = folder / "custom";
     ASSERT_TRUE(fs::mkdir_with_parents(custom.string()));
@@ -4332,6 +4338,9 @@ TEST_F(ProtectedAreaBackups, NotWithoutTheAreaInTheFile)
 
 TEST_F(ProtectedAreaBackups, NotAfterASaveThatFails)
 {
+#ifndef _WIN32
+    if (0u == ::getuid()) GTEST_SKIP() << "root writes everything";
+#endif // !_WIN32
     protect();
     std::filesystem::permissions(tmpDoc.string(), std::filesystem::perms::owner_read);
     const std::string texts = save_with(Answer::Yes);

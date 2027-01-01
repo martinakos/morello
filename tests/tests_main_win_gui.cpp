@@ -643,6 +643,9 @@ TEST_P(CommandLineTest, TheOpenWindowStillAsks)
     EXPECT_FALSE(CtDialogs::get_no_gui());
     type_in(_pWin, "d", "mine ");
     EXPECT_EQ(1, num_messages([this]() { EXPECT_FALSE(_pWin->close()); }));
+#ifndef _WIN32
+    if (0u == ::getuid()) return; // root writes everything
+#endif // !_WIN32
     std::filesystem::permissions(_path.string(), std::filesystem::perms::owner_read);
     EXPECT_EQ(1, num_messages([this]() { EXPECT_FALSE(_pWin->file_save(false)); })) << "a save that fails without a message";
 }
