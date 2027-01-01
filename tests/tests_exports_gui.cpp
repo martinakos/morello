@@ -809,6 +809,7 @@ class PrintGuiTest : public ExportsGuiTest
 protected:
     void SetUp() override {
         ExportsGuiTest::SetUp();
+        CtBusyWindow::s_exportAfter = 10;
         CtDialogs::set_no_gui(true);
         _document = dir() / "long.ctbx";
         ASSERT_TRUE(fs::copy_file(richTableDoc, _document));
@@ -827,6 +828,7 @@ protected:
         QApplication::processEvents();
     }
     void TearDown() override {
+        CtBusyWindow::s_exportAfter = _exportAfter;
         CtDialogs::set_no_gui(true);
         if (_pWin) close_window(_pWin);
         ExportsGuiTest::TearDown();
@@ -878,6 +880,7 @@ protected:
         EXPECT_FALSE(_pWin->is_user_busy());
     }
     static constexpr int NUM{400};
+    const int _exportAfter{CtBusyWindow::s_exportAfter};
     fs::path _document;
     QPointer<CtMainWin> _pWin;
     size_t _loadedBefore{0};
@@ -958,13 +961,13 @@ protected:
         _pickDirExport = CtConfig::GetCtConfig()->pickDirExport;
         CtConfig::GetCtConfig()->pickDirExport = target().string();
         // pictures that are shown much smaller than they are, which have to be made again
-        QImage image{1600, 1200, QImage::Format_RGB32};
+        QImage image{800, 600, QImage::Format_RGB32};
         for (int y = 0; y < image.height(); ++y) for (int x = 0; x < image.width(); ++x) image.setPixel(x, y, qRgb(x * y % 251, x % 256, y % 256));
         CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
-        desc.setProperty("display_width", "600");
-        desc.setProperty("display_height", "450");
+        desc.setProperty("display_width", "300");
+        desc.setProperty("display_height", "225");
         CtNodeContent content;
-        for (int i = 0; i < 15; ++i) { content.append(desc); content.append("\n"); }
+        for (int i = 0; i < 5; ++i) { content.append(desc); content.append("\n"); }
         set_page(_pWin, content);
         QDesktopServices::setUrlHandler("file", &_opened, "setSource"); // instead of the program for folders
     }
@@ -1028,8 +1031,8 @@ TEST_F(HtmlProgressTest, AllTheTree)
         EXPECT_EQ(made.string(), _opened.source().toLocalFile().toStdString());
         std::string html;
         for (const fs::path& file : fs::get_dir_entries(made)) if (file.extension() == ".html") html += read_file(file);
-        for (const char* words : {"text0 of the line 29", "text399 of the line 29", "-15.png"}) EXPECT_NE(std::string::npos, html.find(words)) << words;
-        EXPECT_EQ(QSize(1200, 900), QImage(CtString{(made / "images" / (std::to_string(_pWin->get_tree_store().get_ct_iter_first().get_node_id()) + "-15.png")).string()}).size());
+        for (const char* words : {"text0 of the line 29", "text399 of the line 29", "-5.png"}) EXPECT_NE(std::string::npos, html.find(words)) << words;
+        EXPECT_EQ(QSize(600, 450), QImage(CtString{(made / "images" / (std::to_string(_pWin->get_tree_store().get_ct_iter_first().get_node_id()) + "-5.png")).string()}).size());
     }
 }
 

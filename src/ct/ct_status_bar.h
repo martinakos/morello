@@ -78,7 +78,7 @@ protected:
 private:
     void _fit_fields();
     QLabel* _add_label(int marginLeft, int marginRight);
-    QToolButton* _add_zoom_button(const char* commandId, const CtString& name, const CtString& toolTip);
+    QToolButton* _add_zoom_button(const char* objectName, const CtString& name, const CtString& toolTip);
     QLabel* _pCursorPos;
     std::array<QLabel*, NumFields> _fields;
     std::array<QFrame*, NumFields> _lines; // before each field

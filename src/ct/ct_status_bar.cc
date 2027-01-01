@@ -77,21 +77,22 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     auto pZoomLayout = new QHBoxLayout{_pZoom};
     pZoomLayout->setContentsMargins(4, 0, 4, 0);
     pZoomLayout->setSpacing(0);
-    QToolButton* const pZoomOut = _add_zoom_button("zoom_out", _("Zoom Out"), _("Make the Page Smaller (Ctrl + Mouse Wheel Down)"));
+    QToolButton* const pZoomOut = _add_zoom_button("status_zoom_out", _("Zoom Out"), _("Make the Page Smaller (Ctrl + Mouse Wheel Down)"));
     pZoomOut->setText(QChar{0x2212}); // as wide as the plus
-    _pZoomLevel = _add_zoom_button("zoom_level", {}, _("Zoom"));
+    _pZoomLevel = _add_zoom_button("status_zoom_level", {}, _("Zoom"));
     auto pZoomMenu = new CtValuesMenu{_pZoomLevel, true/*isAbove*/};
     connect(pZoomMenu, &QMenu::aboutToShow, this, [this, pZoomMenu]() { if (_fZoomMenu) _fZoomMenu(pZoomMenu); });
     _pZoomLevel->setMenu(pZoomMenu);
     _pZoomLevel->setPopupMode(QToolButton::InstantPopup);
     // the buttons stay in their places while the number changes
     _pZoomLevel->setMinimumWidth(fontMetrics().horizontalAdvance("1000%") + 12);
-    QToolButton* const pZoomIn = _add_zoom_button("zoom_in", _("Zoom In"), _("Make the Page Larger (Ctrl + Mouse Wheel Up)"));
+    QToolButton* const pZoomIn = _add_zoom_button("status_zoom_in", _("Zoom In"), _("Make the Page Larger (Ctrl + Mouse Wheel Up)"));
     pZoomIn->setText("+");
     QFont signFont = font();
     signFont.setBold(true);
     signFont.setPointSizeF(signFont.pointSizeF() * 1.5);
-    for (QToolButton* pButton : {pZoomOut, pZoomIn}) {
+    for (const auto& [pButton, commandId] : {std::pair{pZoomOut, "zoom_out"}, std::pair{pZoomIn, "zoom_in"}}) {
+        connect(pButton, &QToolButton::clicked, this, [this, command = std::string{commandId}]() { if (_zoomCb) _zoomCb(command); });
         pButton->setAutoRepeat(true); // while it is held down
         pButton->setFont(signFont);
         pButton->setMinimumWidth(30);
@@ -123,17 +124,16 @@ QLabel* CtStatusBar::_add_label(const int marginLeft, const int marginRight)
     return pLabel;
 }
 
-QToolButton* CtStatusBar::_add_zoom_button(const char* commandId, const CtString& name, const CtString& toolTip)
+QToolButton* CtStatusBar::_add_zoom_button(const char* objectName, const CtString& name, const CtString& toolTip)
 {
     auto pButton = new QToolButton;
-    pButton->setObjectName(QString{"status_"} + commandId);
+    pButton->setObjectName(objectName);
     pButton->setAutoRaise(true);
     pButton->setFocusPolicy(Qt::NoFocus); // the text keeps it
     pButton->setAccessibleName(name);
     pButton->setToolTip(toolTip);
     // the bar is as high as its texts
     pButton->setFixedHeight(fontMetrics().height() + 6);
-    connect(pButton, &QToolButton::clicked, this, [this, commandId]() { if (_zoomCb) _zoomCb(commandId); });
     _pZoom->layout()->addWidget(pButton);
     return pButton;
 }

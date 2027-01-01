@@ -566,6 +566,9 @@ TEST_F(StripFormatTest, ZoomList)
             }
         }
     }
+    // the number has only its list
+    Q_EMIT pLevel->clicked();
+    EXPECT_EQ("200%", pLevel->text());
     // the button itself goes back to the normal size
     click("zoom_reset");
     EXPECT_EQ("100%", pLevel->text());

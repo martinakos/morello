@@ -2927,16 +2927,17 @@ TEST_F(PicturesInStepsTest, SizeOfTheTimeline)
         QWheelEvent wheel{QPointF{20, 20}, pViewport->mapToGlobal(QPointF{20, 20}), QPoint{}, QPoint{0, delta}, Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false};
         QApplication::sendEvent(pViewport, &wheel);
     };
-    for (int i = 0; i < 6; ++i) f_wheel(120);
+    // the header is high enough for a few sizes more
+    for (int i = 0; i < 16; ++i) f_wheel(120);
     const std::vector<int> large = f_sizes();
-    EXPECT_EQ(normal[0] + 6, large[0]);
+    EXPECT_EQ(normal[0] + 16, large[0]);
     for (size_t i = 1; i < normal.size(); ++i) EXPECT_GT(large[i], normal[i]) << i;
-    EXPECT_EQ(normal[0] + 6, pConfig->timelineFontSize) << "for the next start";
+    EXPECT_EQ(normal[0] + 16, pConfig->timelineFontSize) << "for the next start";
 
     // another window has it too
     CtMainWin* const pOther = new_window();
     EXPECT_EQ(large[0], QFontInfo{pOther->get_timeline_panel()->getTreeView().font()}.pointSize());
-    for (int i = 0; i < 8; ++i) f_wheel(-120);
+    for (int i = 0; i < 18; ++i) f_wheel(-120);
     EXPECT_EQ(normal[0] - 2, f_sizes()[0]);
     EXPECT_EQ(normal[0] - 2, QFontInfo{pOther->get_timeline_panel()->getTreeView().font()}.pointSize());
     close_window(pOther);

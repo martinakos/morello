@@ -104,7 +104,7 @@ fs::path CtExport2Html::prepare_html_folder(const fs::path& dir_place, const fs:
 void CtExport2Html::show_progress(const size_t numNodes)
 {
     _numNodes = numNodes;
-    if (not _pCtMainWin->no_gui()) _busy.emplace(_pCtMainWin, 300/*ms*/, false/*withKeyboard*/);
+    if (not _pCtMainWin->no_gui()) _busy.emplace(_pCtMainWin, CtBusyWindow::s_exportAfter, false/*withKeyboard*/);
 }
 
 void CtExport2Html::_step()

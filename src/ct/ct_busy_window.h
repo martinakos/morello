@@ -37,6 +37,9 @@ struct CtExportStopped {};
 class CtBusyWindow : public QObject
 {
 public:
+    // For the exports. The tests make it shorter: a fast computer would end before something is shown
+    static inline int s_exportAfter{300};
+
     // after: in milliseconds. Without the keyboard nothing but the Stop button and Escape arrives in any window:
     // for a work that reads the whole document, which must not change meanwhile
     CtBusyWindow(CtMainWin* pCtMainWin, int after, bool withKeyboard);

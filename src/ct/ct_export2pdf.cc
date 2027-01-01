@@ -1203,7 +1203,7 @@ void CtExport2Pdf::_finish(const fs::path& pdf_filepath, const size_t numNodes, 
     bool isReduced{false};
     {
         std::optional<CtBusyWindow> busy;
-        if (not _pCtMainWin->no_gui()) busy.emplace(_pCtMainWin, 300/*ms*/, false/*withKeyboard*/);
+        if (not _pCtMainWin->no_gui()) busy.emplace(_pCtMainWin, CtBusyWindow::s_exportAfter, false/*withKeyboard*/);
         const auto f_step = [&busy](const size_t done, const size_t total, const CtString& what) {
             if (busy and not busy->step(done, total, what + ": " + std::to_string(done) + " / " + std::to_string(total))) throw CtExportStopped{};
         };
