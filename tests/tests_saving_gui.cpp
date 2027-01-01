@@ -46,6 +46,9 @@
 #include <thread>
 #ifndef _WIN32
 #include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #endif // !_WIN32
 
@@ -2159,6 +2162,25 @@ TEST_F(EndOfTheSessionTest, ProtectedArea)
     EXPECT_NE(std::string::npos, node("d").get_node_text_buffer()->get_text().raw().find("secret "));
 }
 
+#ifndef _WIN32
+// The folder of the preferences can be open to the other users of the computer, and the document not
+TEST_F(EndOfTheSessionTest, OnlyTheUserCanReadTheRescuedCopy)
+{
+    const mode_t oldMask = umask(022);
+    const auto on_scope_exit = scope_guard([oldMask](void*) { (void)umask(oldMask); });
+    _pConfig->autosaveOn = false;
+    _pConfig->timelineEnabled = true;
+    type("d", "typed ");
+    expect_rescued("typed ");
+    const fs::path filepath = rescued().at(0);
+    for (const fs::path& file : {filepath, CtTimelineStorage::get_timeline_file_path(filepath)}) {
+        struct stat info{};
+        ASSERT_EQ(0, stat(file.string().c_str(), &info)) << file.string();
+        EXPECT_EQ(0600u, info.st_mode & 0777u) << file.string();
+    }
+}
+#endif // !_WIN32
+
 TEST_F(EndOfTheSessionTest, NothingToSave)
 {
     const std::string before = query(_path, ALL_ROWS);
@@ -2572,6 +2594,56 @@ TEST_F(EmptyDocumentTest, OpenedWhileAnotherProgramWrites)
     EXPECT_NE(std::string::npos, nodes_of(pOther).find("second "));
     close_window(pOther);
 }
+
+#ifndef _WIN32
+namespace {
+
+// For each end of a write in a document: whether another program could write in it at that moment
+std::vector<bool> s_isOpenToOthers;
+
+int on_commit(void* pDb)
+{
+    const char* const filepath = sqlite3_db_filename(static_cast<sqlite3*>(pDb), "main");
+    if (not str::endswith(filepath, ".ctbx")) return 0;
+    const pid_t child = fork();
+    if (0 == child) {
+        // the lock of sqlite for the one that writes
+        struct flock lock{};
+        lock.l_type = F_WRLCK;
+        lock.l_whence = SEEK_SET;
+        lock.l_start = 0x40000000 + 1;
+        lock.l_len = 1;
+        const int file = open(filepath, O_RDWR);
+        _exit(file >= 0 and 0 == fcntl(file, F_GETLK, &lock) and F_UNLCK != lock.l_type ? 0 : 1);
+    }
+    int status{-1};
+    (void)waitpid(child, &status, 0);
+    s_isOpenToOthers.push_back(0 != status);
+    return 0;
+}
+
+int watch_commits(sqlite3* pDb, char**, const struct sqlite3_api_routines*)
+{
+    (void)sqlite3_commit_hook(pDb, on_commit, pDb);
+    return SQLITE_OK;
+}
+
+} // namespace
+
+// Once the save has looked that no other program has changed the file, none can do it until the end
+TEST_F(EmptyDocumentTest, NoOtherProgramWritesInTheMiddleOfASave)
+{
+    _pConfig->backupCopy = true; // the save opens the file again after the copy
+    type("d", "second ");
+    s_isOpenToOthers.clear();
+    const auto f_watch = reinterpret_cast<void (*)()>(watch_commits);
+    ASSERT_EQ(SQLITE_OK, sqlite3_auto_extension(f_watch));
+    _pWin->get_ct_actions()->file_save();
+    (void)sqlite3_cancel_auto_extension(f_watch);
+    EXPECT_EQ(std::vector<bool>{false}, s_isOpenToOthers);
+    EXPECT_NE(std::string::npos, query(_path, "SELECT txt FROM node WHERE name='d'").find("second "));
+}
+#endif // !_WIN32
 
 // The document that is open is loaded again only when the other program has ended its writing
 TEST_F(EmptyDocumentTest, LoadedAgainAfterTheOtherProgram)

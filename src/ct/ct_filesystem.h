@@ -68,6 +68,8 @@ bool move_file(const path& from, const path& to);
 
 // Who can read and write the file
 void copy_permissions(const path& from, const path& to);
+// The other users of the computer cannot read it
+void make_private(const path& filepath);
 
 // the path as people write it on this system, for menus, titles and messages
 std::string to_show(const path& p);

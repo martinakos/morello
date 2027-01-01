@@ -67,11 +67,13 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
     return true;
 }
 
-/*static*/CtStorageControl::NotedFile CtStorageControl::_look_at(const fs::path& file_path)
+/*static*/CtStorageControl::NotedFile CtStorageControl::_look_at(const fs::path& file_path, QFile* pFile/*= nullptr*/)
 {
     NotedFile ret;
     ret.state = fs::file_state(file_path);
-    QFile file{QString::fromStdString(file_path.string())};
+    QFile own_file;
+    QFile& file = pFile ? *pFile : own_file;
+    file.setFileName(QString::fromStdString(file_path.string()));
     if (file.open(QIODevice::ReadOnly) and file.seek(24)) ret.counter = file.read(4).toStdString();
     return ret;
 }
@@ -355,6 +357,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
     bool has_main_backup{false};
     bool is_testing{false}, is_connected{false};
     bool is_writing{false}; // before it, nothing in the file is from here, and nothing has to be put back
+    QFile looked_at; // stays open until the end of the write
 
     const auto on_scope_exit = scope_guard([this](void*) { _pCtMainWin->status_pop(); });
 
@@ -377,7 +380,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             _storage->reopen_connect();
         }
         _storage->begin_write();
-        if (is_changed_outside()) {
+        if (is_changed_outside(&looked_at)) {
             _storage->cancel_write();
             throw std::runtime_error(changed_outside_text(_file_path));
         }
@@ -423,6 +426,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             // without the file, the connection is the only way to the pages that are not in memory
             if (_storage and is_connected) {
                 _storage->close_connect();
+                looked_at.close(); // Windows does not replace an open file
                 if (has_main_backup and fs::is_regular_file(main_backup)) {
                     if (is_writing) restore_document(main_backup, _file_path, error);
                     else fs::remove(main_backup);
@@ -575,12 +579,12 @@ bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
     return _put_damaged_timeline_aside();
 }
 
-bool CtStorageControl::is_changed_outside() const
+bool CtStorageControl::is_changed_outside(QFile* pFile/*= nullptr*/) const
 {
     if (0 == _noted.state.mtimeMs or not fs::is_regular_file(_file_path)) return false;
     if (_isWriteUnfinished) _finish_failed_write();
     if (_isWriteUnfinished) return false; // it is not in order yet, and another program would have put it in order first
-    const NotedFile now = _look_at(_file_path);
+    const NotedFile now = _look_at(_file_path, pFile);
     if (now.counter.empty() or _noted.counter.empty()) return now.state != _noted.state;
     // some drives give the time in steps of 2 seconds, once the system reads it from them again
     return now.counter != _noted.counter or now.state.size != _noted.state.size or std::abs(now.state.mtimeMs - _noted.state.mtimeMs) > 2000;

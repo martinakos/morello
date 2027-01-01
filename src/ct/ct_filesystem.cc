@@ -287,6 +287,8 @@ bool move_file(const path& from, const path& to)
 
 void copy_permissions(const path& from, const path& to) { (void)QFile::setPermissions(qpath(to), QFile::permissions(qpath(from))); }
 
+void make_private(const path& filepath) { (void)QFile::setPermissions(qpath(filepath), QFile::ReadOwner | QFile::WriteOwner); }
+
 std::string to_show(const path& p) { return QDir::toNativeSeparators(qpath(p)).toStdString(); }
 
 path absolute(const path& p) { return QDir::cleanPath(QFileInfo{qpath(p)}.absoluteFilePath()).toStdString(); }

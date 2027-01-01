@@ -35,6 +35,7 @@
 #include <thread>
 
 class CtMainWin;
+class QFile;
 
 // The open document: what has to be written, saving with a backup, and the timeline file beside it
 class CtStorageControl
@@ -88,8 +89,9 @@ public:
     fs::path get_file_name() const { return _file_path.empty() ? "" : _file_path.filename(); }
     fs::path get_file_dir() const { return _file_path.empty() ? "" : _file_path.parent_path(); }
 
-    // The file is there, and it is not the one that this program has read or written
-    bool is_changed_outside() const;
+    // The file is there, and it is not the one that this program has read or written. In the middle of a write the file
+    // has to stay open in pFile: when a program closes a file, Linux and macOS take away all its locks of this file, also the ones of sqlite
+    bool is_changed_outside(QFile* pFile = nullptr) const;
     // The file as it is now is the one of this document
     void note_file();
     // What Morello does by itself goes into the file at once, without the changes of the user, or else with the next save
@@ -142,7 +144,7 @@ private:
     mutable NotedFile                  _noted;
     mutable bool                       _isWriteUnfinished{false}; // one of this program failed, and sqlite still has to put the old content back
     void _finish_failed_write() const;
-    static NotedFile _look_at(const fs::path& file_path);
+    static NotedFile _look_at(const fs::path& file_path, QFile* pFile = nullptr);
     std::unique_ptr<CtStorageSqlite>   _storage;
     std::unique_ptr<CtTimelineStorage> _timelineStorage;
     CtStorageSyncPending               _syncPending;

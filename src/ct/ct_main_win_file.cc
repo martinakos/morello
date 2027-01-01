@@ -561,6 +561,10 @@ void CtMainWin::file_save_without_questions()
             const fs::path rescued = fs::get_cherrytree_configdir() / name;
             const std::unique_ptr<CtStorageControl> uStorage{CtStorageControl::save_as(this, rescued, error, CtExporting::NONESAVEAS)};
             if (uStorage) {
+                // the document may be in a folder that only the user can open
+                for (const fs::path& file : {rescued, CtTimelineStorage::get_timeline_file_path(rescued)}) {
+                    if (fs::is_regular_file(file)) fs::make_private(file);
+                }
                 _rescuedAs = rescued;
                 _pCtConfig->rescuedDocs[rescued.string()] = _pCtConfig->get_original_of_rescued(filePath).value_or(filePath.string());
                 _pCtConfig->rescuedUntold.insert(rescued.string());
