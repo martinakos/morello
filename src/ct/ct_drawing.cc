@@ -2173,6 +2173,9 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
 
     if (event->button != Qt::LeftButton) return false;
 
+    // The release of the button before did not come here. A line of several clicks goes on
+    if (CtDrawingDragType::None != _dragType) (void)cancelDrag();
+
     int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
     // Outside the canvases a drag makes a canvas, and a click leaves the mode when the button is released
     if (ci < 0 && !_polylineActive && !_bezierActive) {

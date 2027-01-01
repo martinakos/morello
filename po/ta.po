@@ -3036,6 +3036,17 @@ msgstr ""
 "சேமிக்கப்பட்ட ஆவணத்தின் ஒருமைப்பாடு சரிபார்ப்பு (integrity check) தோல்வியடைந்தது. "
 "கோப்பு -> இவ்வாறு சேமி என்பதை முயற்சிக்கவும்"
 
+msgid "Recovered Nodes"
+msgstr "மீட்கப்பட்ட முனைகள்"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "ஆவணம் சேதமடைந்திருந்தது. மரத்தில் இடமில்லாத முனைகள்: %s. அவை இப்போது மரத்தின் இறுதியில் \"%s\" முனையில் உள்ளன; சேமிக்கும்போது அங்கேயே இருக்கும்."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "%s கோப்பைப் படிக்கவோ எழுதவோ முடியவில்லை: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "தரவுத்தளக் கோப்பு %s சிதைந்துள்ளது; கூடுதல் விவரங்களுக்குப் பதிவை பார்க்கவும்."

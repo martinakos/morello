@@ -3038,6 +3038,17 @@ msgstr ""
 "Misslyckad integritetskontroll av det sparade dokumentet. Försök med Arkiv --"
 "> Spara som"
 
+msgid "Recovered Nodes"
+msgstr "Återställda poster"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Dokumentet var skadat. Poster som inte hade någon plats i trädet: %s. De finns nu i posten \"%s\" i slutet av trädet och blir kvar där när du sparar."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Filen %s kunde inte läsas eller skrivas: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "Databasfilen %s är skadad, se loggen för mer detaljerad info."

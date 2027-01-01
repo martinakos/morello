@@ -59,13 +59,13 @@ bool is_entity_at(const std::string& xml, size_t pos)
     return i > nameStart and std::isalpha(static_cast<unsigned char>(xml[nameStart])) and i < xml.size() and xml[i] == ';';
 }
 
-// Escape the bare '&' anywhere and '<' inside attribute values, which older
+// Escape the bare '&' anywhere, and '<' inside attribute values and formulas, which older
 // timeline entries stored unescaped
 std::string repair_unescaped_xml(const std::string& xml)
 {
     std::string out;
     out.reserve(xml.size() + 64);
-    bool inTag{false};
+    bool inTag{false}, isObjectTag{false}, isInObject{false};
     char quote{0};
     for (size_t i = 0; i < xml.size(); ++i) {
         const char ch = xml[i];
@@ -75,10 +75,17 @@ std::string repair_unescaped_xml(const std::string& xml)
         }
         else if (inTag) {
             if (ch == '"' or ch == '\'') quote = ch;
-            else if (ch == '>') inTag = false;
+            else if (ch == '>') {
+                inTag = false;
+                isInObject = isObjectTag and '/' != xml[i - 1];
+            }
         }
         else if (ch == '<') {
+            // the content of this element is never markup
+            if (isInObject and 0 != xml.compare(i, 14, "</encoded_png>")) { out += "&lt;"; continue; }
             inTag = true;
+            isInObject = false;
+            isObjectTag = 0 == xml.compare(i, 12, "<encoded_png");
         }
         if (ch == '&' and not is_entity_at(xml, i)) { out += "&amp;"; continue; }
         out += ch;
@@ -96,6 +103,59 @@ void parse_memory_lenient(CtXmlParser& parser, const CtString& xml)
         ctlog::debug("parse_memory_lenient: retrying on repaired XML");
         parser.parse_memory(CtString{repair_unescaped_xml(xml.raw())});
     }
+}
+
+// <encoded_png> or <codebox>
+CtWidgetDesc object_from_element(const CtXmlElement* pElement)
+{
+    CtWidgetDesc object;
+    if (pElement->get_name() == "codebox") {
+        object.type = CtAnchWidgType::CodeBox;
+    } else if (not pElement->get_attribute_value("anchor").empty()) {
+        object.type = CtAnchWidgType::ImageAnchor;
+    } else if (pElement->get_attribute_value("filename") == CtConst::LATEX_FILENAME) {
+        object.type = CtAnchWidgType::ImageLatex;
+    } else if (pElement->get_attribute_value("filename") == CtConst::HORIZ_LINE_FILENAME) {
+        object.type = CtAnchWidgType::HorizLine;
+    } else if (not pElement->get_attribute_value("filename").empty()) {
+        object.type = CtAnchWidgType::ImageEmbFile;
+    } else {
+        object.type = CtAnchWidgType::ImagePng;
+    }
+    for (const CtXmlAttribute* pAttribute : pElement->get_attributes()) {
+        object.setProperty(pAttribute->get_name(), pAttribute->get_value());
+    }
+    const CtXmlTextNode* pText = pElement->get_child_text();
+    if (pText and not pText->get_content().empty()) {
+        object.contentData = pText->get_content().raw();
+        object.setProperty("_content", object.contentData);
+    }
+    return object;
+}
+
+// Its offsets are converted already: see CtXmlOffsets
+CtCellContent cell_from_element(const CtXmlElement* pCell)
+{
+    CtCellContent cell;
+    for (const CtXmlNode* pNode : pCell->get_children()) {
+        const auto pElement = dynamic_cast<const CtXmlElement*>(pNode);
+        if (not pElement) continue;
+        const std::string name = pElement->get_name();
+        if (name == "rich_text") {
+            std::map<std::string, std::string> attributes;
+            for (const CtXmlAttribute* pAttribute : pElement->get_attributes()) attributes[pAttribute->get_name()] = pAttribute->get_value();
+            const CtXmlTextNode* pText = pElement->get_child_text();
+            cell.textSpans.emplace_back(pText ? str::sanitize_for_editor(pText->get_content()) : CtString{}, attributes);
+        }
+        else if (name == "encoded_png" or name == "codebox") {
+            cell.embeddedWidgets.push_back(object_from_element(pElement));
+        }
+    }
+    if (cell.textSpans.empty() and cell.embeddedWidgets.empty()) {
+        const CtXmlTextNode* pText = pCell->get_child_text();
+        cell.textSpans.emplace_back(pText ? CtString{pText->get_content()} : CtString{});
+    }
+    return cell;
 }
 
 } // namespace
@@ -1083,56 +1143,7 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
                             std::vector<CtCellContent> row;
                             for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
                                 const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
-                                if (cellElem) {
-                                    CtCellContent cellContent;
-                                    for (const CtXmlNode* pChildNode : cellElem->get_children()) {
-                                        const CtXmlElement* childElem = dynamic_cast<const CtXmlElement*>(pChildNode);
-                                        if (!childElem) continue;
-                                        const std::string childName = childElem->get_name();
-                                        if (childName == "rich_text") {
-                                            std::map<std::string, std::string> attrs;
-                                            for (const auto& attr : childElem->get_attributes()) {
-                                                attrs[attr->get_name()] = attr->get_value();
-                                            }
-                                            CtString text;
-                                            const CtXmlTextNode* textNode = childElem->get_child_text();
-                                            if (textNode) text = str::sanitize_for_editor(textNode->get_content());
-                                            cellContent.textSpans.emplace_back(text, attrs);
-                                        }
-                                        else if (childName == "encoded_png" || childName == "codebox") {
-                                            CtWidgetDesc wd;
-                                            if (childName == "encoded_png") {
-                                                if (!childElem->get_attribute_value("anchor").empty()) {
-                                                    wd.type = CtAnchWidgType::ImageAnchor;
-                                                } else if (childElem->get_attribute_value("filename") == "__ct_special.tex") { // CtImageLatex::LatexSpecialFilename
-                                                    wd.type = CtAnchWidgType::ImageLatex;
-                                                } else if (!childElem->get_attribute_value("filename").empty()) {
-                                                    wd.type = CtAnchWidgType::ImageEmbFile;
-                                                } else {
-                                                    wd.type = CtAnchWidgType::ImagePng;
-                                                }
-                                            } else {
-                                                wd.type = CtAnchWidgType::CodeBox;
-                                            }
-                                            for (const auto& attr : childElem->get_attributes()) {
-                                                wd.setProperty(attr->get_name(), attr->get_value());
-                                            }
-                                            const CtXmlTextNode* textNode = childElem->get_child_text();
-                                            if (textNode) {
-                                                wd.contentData = textNode->get_content().raw();
-                                                wd.setProperty("_content", wd.contentData);
-                                            }
-                                            cellContent.embeddedWidgets.push_back(std::move(wd));
-                                        }
-                                    }
-                                    // Fallback: if no children at all, treat as empty
-                                    if (cellContent.textSpans.empty() && cellContent.embeddedWidgets.empty()) {
-                                        const CtXmlTextNode* pTextNode = cellElem->get_child_text();
-                                        const CtString cellText = pTextNode ? pTextNode->get_content() : "";
-                                        cellContent.textSpans.emplace_back(cellText);
-                                    }
-                                    row.push_back(std::move(cellContent));
-                                }
+                                if (cellElem) row.push_back(cell_from_element(cellElem));
                             }
                             if (!row.empty()) {
                                 widget.richTableData.push_back(std::move(row));
@@ -1260,41 +1271,7 @@ CtCellContent CtCellContent::fromXml(const CtString& xml)
         if (!root) return cell;
         CtXmlOffsets::from_file(root);
 
-        for (const CtXmlNode* node : root->get_children()) {
-            const CtXmlElement* elem = dynamic_cast<const CtXmlElement*>(node);
-            if (!elem) continue;
-
-            const std::string name = elem->get_name();
-            if (name == "rich_text") {
-                std::map<std::string, std::string> attrs;
-                for (const auto& attr : elem->get_attributes()) {
-                    attrs[attr->get_name()] = attr->get_value();
-                }
-                CtString text;
-                const CtXmlTextNode* tn = elem->get_child_text();
-                if (tn) text = str::sanitize_for_editor(tn->get_content());
-                cell.textSpans.emplace_back(text, attrs);
-            }
-            else if (name == "encoded_png" || name == "codebox") {
-                CtString childXml;
-                childXml += "<" + name;
-                for (const auto& attr : elem->get_attributes()) {
-                    childXml += " " + attr->get_name() + "=\"" + str::xml_escape(attr->get_value()) + "\"";
-                }
-                const CtXmlTextNode* tn = elem->get_child_text();
-                if (tn && !tn->get_content().empty()) {
-                    childXml += ">" + tn->get_content() + "</" + name + ">";
-                } else {
-                    childXml += "/>";
-                }
-                cell.embeddedWidgets.push_back(CtWidgetDesc::fromXml(childXml));
-            }
-        }
-
-        if (cell.textSpans.empty() && cell.embeddedWidgets.empty()) {
-            const CtXmlTextNode* tn = root->get_child_text();
-            cell.textSpans.emplace_back(tn ? CtString(tn->get_content()) : CtString(""));
-        }
+        cell = cell_from_element(root);
     }
     catch (const std::exception& e) {
         ctlog::error("CtCellContent::fromXml: {}", e.what());
@@ -1337,7 +1314,7 @@ CtString CtWidgetDesc::toXml(int charOffset) const
         const std::string content = getContent();
         if (!content.empty()) {
             xml += ">";
-            xml += content;
+            xml += CtAnchWidgType::ImageLatex == type ? str::xml_escape(content) : content; // the others are base64
             xml += "</encoded_png>";
         } else {
             xml += "/>";
@@ -1426,32 +1403,20 @@ CtWidgetDesc CtWidgetDesc::fromXml(const CtString& xml)
         parse_memory_lenient(parser, wrapped);
         if (!parser) return widget;
 
-        const CtXmlElement* root = parser.get_document()->get_root_node();
+        CtXmlElement* root = parser.get_document()->get_root_node();
         if (!root) return widget;
 
-        const CtXmlElement* element = nullptr;
-        for (const CtXmlNode* node : root->get_children()) {
-            element = dynamic_cast<const CtXmlElement*>(node);
+        CtXmlElement* element = nullptr;
+        for (CtXmlNode* node : root->get_children()) {
+            element = dynamic_cast<CtXmlElement*>(node);
             if (element) break;
         }
         if (!element) return widget;
 
         const std::string nodeName = element->get_name();
 
-        if (nodeName == "encoded_png") {
-            if (!element->get_attribute_value("anchor").empty()) {
-                widget.type = CtAnchWidgType::ImageAnchor;
-            } else if (element->get_attribute_value("filename") == "__ct_special.tex") {
-                widget.type = CtAnchWidgType::ImageLatex;
-            } else if (element->get_attribute_value("filename") == "__ct_horiz_line") {
-                widget.type = CtAnchWidgType::HorizLine;
-            } else if (!element->get_attribute_value("filename").empty()) {
-                widget.type = CtAnchWidgType::ImageEmbFile;
-            } else {
-                widget.type = CtAnchWidgType::ImagePng;
-            }
-        } else if (nodeName == "codebox") {
-            widget.type = CtAnchWidgType::CodeBox;
+        if (nodeName == "encoded_png" || nodeName == "codebox") {
+            return object_from_element(element);
         } else if (nodeName == "table") {
             const CtString isRichStr = element->get_attribute_value("is_rich");
             const CtString isLightStr = element->get_attribute_value("is_light");
@@ -1470,36 +1435,12 @@ CtWidgetDesc CtWidgetDesc::fromXml(const CtString& xml)
 
         if (nodeName == "table") {
             if (widget.type == CtAnchWidgType::TableRich) {
-                for (const CtXmlNode* pNodeRow : element->get_children("row")) {
+                for (CtXmlNode* pNodeRow : element->get_children("row")) {
                     std::vector<CtCellContent> row;
-                    for (const CtXmlNode* pNodeCell : static_cast<const CtXmlElement*>(pNodeRow)->get_children("cell")) {
-                        const CtXmlElement* cellElem = dynamic_cast<const CtXmlElement*>(pNodeCell);
-                        if (!cellElem) continue;
-                        CtString cellXml;
-                        for (const CtXmlNode* child : cellElem->get_children()) {
-                            const CtXmlElement* childElem = dynamic_cast<const CtXmlElement*>(child);
-                            if (!childElem) continue;
-                            // Re-serialize child elements for CtCellContent::fromXml
-                            const std::string cn = childElem->get_name();
-                            cellXml += "<" + cn;
-                            for (const auto& a : childElem->get_attributes()) {
-                                cellXml += " " + a->get_name() + "=\"" + str::xml_escape(a->get_value()) + "\"";
-                            }
-                            const CtXmlTextNode* tn = childElem->get_child_text();
-                            if (tn && !tn->get_content().empty()) {
-                                cellXml += ">" + CtString(cn == "codebox" ? str::xml_escape(tn->get_content()) : tn->get_content().raw()) + "</" + cn + ">";
-                            } else {
-                                cellXml += "/>";
-                            }
-                        }
-                        if (cellXml.empty()) {
-                            const CtXmlTextNode* tn = cellElem->get_child_text();
-                            CtCellContent c;
-                            c.textSpans.emplace_back(tn ? CtString(tn->get_content()) : CtString(""));
-                            row.push_back(std::move(c));
-                        } else {
-                            row.push_back(CtCellContent::fromXml(cellXml));
-                        }
+                    for (CtXmlNode* pNodeCell : static_cast<CtXmlElement*>(pNodeRow)->get_children("cell")) {
+                        const auto pCell = static_cast<CtXmlElement*>(pNodeCell);
+                        CtXmlOffsets::from_file(pCell);
+                        row.push_back(cell_from_element(pCell));
                     }
                     if (!row.empty()) widget.richTableData.push_back(std::move(row));
                 }
@@ -1523,12 +1464,6 @@ CtWidgetDesc CtWidgetDesc::fromXml(const CtString& xml)
                     widget.tableData.insert(widget.tableData.begin(), widget.tableData.back());
                     widget.tableData.pop_back();
                 }
-            }
-        } else {
-            const CtXmlTextNode* tn = element->get_child_text();
-            if (tn && !tn->get_content().empty()) {
-                widget.contentData = tn->get_content().raw();
-                widget.setProperty("_content", widget.contentData);
             }
         }
     }

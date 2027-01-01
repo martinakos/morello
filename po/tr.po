@@ -3040,6 +3040,17 @@ msgstr ""
 "Kaydedilen belgenin bütünlük denetimi başarısız oldu. Dosya-->Farklı Kaydet "
 "Deneyin"
 
+msgid "Recovered Nodes"
+msgstr "Kurtarılan Notlar"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Belge hasarlıydı. Ağaçta yeri olmayan notlar: %s. Artık ağacın sonundaki \"%s\" notunun içindeler ve kaydettiğinizde orada kalırlar."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "%s dosyası okunamadı veya yazılamadı: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "%s veri tabanı dosyası bozuk, daha fazla ayrıntı için detaylara bakın."

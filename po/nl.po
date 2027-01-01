@@ -3044,6 +3044,17 @@ msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Fout bij integriteits check opgeslagen document. Kies Bestand Opslaan als"
 
+msgid "Recovered Nodes"
+msgstr "Herstelde knopen"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Het document was beschadigd. Knopen die geen plaats in de boom hadden: %s. Ze staan nu in de knoop \"%s\" aan het einde van de boom en blijven daar als u opslaat."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Het bestand %s kon niet worden gelezen of geschreven: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

@@ -610,7 +610,8 @@ void CtMainWin::onBeforeNodesDeleted(const int64_t nextSelectedId)
 {
     // The view must not show a page that goes away
     const CtTreeIter nextIter = nextSelectedId > 0 ? _uCtTreestore->get_node_from_node_id(nextSelectedId) : CtTreeIter{};
-    _prevTreeIter = CtTreeIter{};
+    // When the page stays open, no other one is selected, and what is typed in it still has to become a step
+    if (not nextIter or not _prevTreeIter or _prevTreeIter.get_node_id() != nextSelectedId) _prevTreeIter = CtTreeIter{};
     if (nextIter) {
         _pTreeView->set_cursor_safe(nextIter);
         return;

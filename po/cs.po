@@ -3048,6 +3048,17 @@ msgstr ""
 "Nepodařilo se ověřit neporušenost uloženého dokumentu. Zkuste Soubor--"
 ">Uložit jako"
 
+msgid "Recovered Nodes"
+msgstr "Obnovené uzly"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Dokument byl poškozen. Uzly, které neměly místo ve stromu: %s. Nyní jsou v uzlu \"%s\" na jeho konci a po uložení tam zůstanou."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Soubor %s se nepodařilo přečíst nebo zapsat: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

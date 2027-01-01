@@ -79,6 +79,8 @@ public:
     static QSize size_of(const CtWidgetDesc& desc);
     static CtPixbufPtr pixbuf_of(const CtWidgetDesc& desc);          // as it is saved
     static QSize display_size_of(const CtWidgetDesc& desc);
+    // The size that the user gave it. Empty when there is none, or a damaged one
+    static QSize stored_display_size_of(const CtWidgetDesc& desc);
     // For other programs: as it is saved, with at most two pixels for each one of its display size
     static CtPixbufPtr export_pixbuf_of(const CtWidgetDesc& desc);
 

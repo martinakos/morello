@@ -263,6 +263,10 @@ std::string CtStorageSqlite::_database_problems() const
         report += ": " + info + "\n";
     }
     if (SQLITE_BUSY == result or SQLITE_LOCKED == result) return in_use_text(_file_path);
+    // the disk, and not what is in the file
+    for (const int code : {SQLITE_IOERR, SQLITE_FULL, SQLITE_CANTOPEN, SQLITE_READONLY}) {
+        if (code == (result & 0xff)) return str::format(_("The file %s could not be read or written: %s"), fs::to_show(_file_path), sqlite3_errmsg(_pDb));
+    }
     ctlog::error("\n=== Database problems report ===\n{}", report.empty() ? std::string{sqlite3_errmsg(_pDb)} : report);
     return str::format(_("The database file %s is corrupt, see log for more details."), _file_path.string());
 }
@@ -308,12 +312,16 @@ void CtStorageSqlite::test_connection()
 
     auto test_readwrite = [&]() {
         try {
+            // all of it or nothing, as in a save
+            begin_write();
             _exec_no_callback("CREATE TABLE IF NOT EXISTS test_table (id)");
             _exec_no_callback("DROP TABLE IF EXISTS test_table");
+            _exec_no_callback("COMMIT");
             return true;
         }
         catch (std::exception& e) {
             ctlog::debug("{} {}", __FUNCTION__, e.what());
+            cancel_write();
             return false;
         }
     };
@@ -361,6 +369,11 @@ void CtStorageSqlite::_renew_connection(const std::runtime_error& missing, const
 void CtStorageSqlite::begin_write()
 {
     _exec_no_callback("BEGIN IMMEDIATE");
+}
+
+void CtStorageSqlite::finish_failed_write()
+{
+    if (_pDb) (void)sqlite3_exec(_pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
 }
 
 void CtStorageSqlite::cancel_write()
@@ -420,6 +433,29 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
             if (not stmt.row() or stmt.integer(0) > 0) {
                 ctlog::error("{}: {} pages, and no tree", file_path.string(), stmt.integer(0));
                 throw std::runtime_error(str::format(_("The database file %s is corrupt, see log for more details."), file_path.string()));
+            }
+        }
+        else if (not _isDryRun) {
+            _recovered = RecoveredNodes{};
+            const auto lost = _get_lost_nodes(seen_ids);
+            if (not lost.empty()) {
+                const CtNodeData newNode = _new_node_for_the_lost();
+                _recovered.parent_id = newNode.nodeId;
+                std::function<void(int64_t, const CtTreeIter&)> f_add_lost;
+                f_add_lost = [&](const int64_t father_id, const CtTreeIter& parent_iter) {
+                    const auto it = lost.find(father_id);
+                    if (lost.end() == it) return;
+                    int64_t sequence{0};
+                    for (const auto& [node_id, master_id, sequence_in_file] : it->second) {
+                        ctlog::warn("node {} has no place in the tree", node_id);
+                        sequence = 0 == father_id ? sequence + 1 : sequence_in_file;
+                        if (master_id > 0) _sharedMasters[node_id] = master_id;
+                        if (0 == father_id) _recovered.child_ids.push_back(node_id);
+                        ++_recovered.num;
+                        f_add_lost(node_id, _pCtMainWin->get_tree_store().append_node(_node_from_db(node_id, master_id, sequence), parent_iter));
+                    }
+                };
+                f_add_lost(0, _pCtMainWin->get_tree_store().append_node(newNode));
             }
         }
 
@@ -546,8 +582,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
         error = e.what();
         if (_pDb) {
             cancel_write();
-            // after an error of the disk, sqlite puts the old content back the next time that it reads
-            (void)sqlite3_exec(_pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
+            finish_failed_write();
         }
         return false;
     }
@@ -561,8 +596,7 @@ void CtStorageSqlite::vacuum()
         _exec_no_callback("REINDEX");
     }
     catch (const std::exception&) {
-        // after an error of the disk, sqlite puts the content back the next time that it reads
-        (void)sqlite3_exec(_pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
+        finish_failed_write();
         throw;
     }
 }
@@ -732,9 +766,11 @@ CtNodeContent CtStorageSqlite::_content_from_db(const int64_t node_id) const
     }
 
     std::vector<CtWidgetDesc> objects;
-    if (stmt.integer(2)) _codeboxes_from_db(node_id, objects);
-    if (stmt.integer(3)) _tables_from_db(node_id, objects);
-    if (stmt.integer(4)) _images_from_db(node_id, objects);
+    // also the objects that the page does not announce
+    const auto f_is_table = [this](const char* sql) { return not Sqlite3StmtAuto{_pDb, sql}.is_unknown(_pDb); };
+    if (stmt.integer(2) or f_is_table("SELECT node_id FROM codebox")) _codeboxes_from_db(node_id, objects);
+    if (stmt.integer(3) or f_is_table("SELECT node_id FROM grid")) _tables_from_db(node_id, objects);
+    if (stmt.integer(4) or f_is_table("SELECT node_id FROM image")) _images_from_db(node_id, objects);
     std::stable_sort(objects.begin(), objects.end(), [](const CtWidgetDesc& a, const CtWidgetDesc& b) { return a.getCharOffset() < b.getCharOffset(); });
     for (const CtWidgetDesc& desc : objects) {
         // one with a place after the end of the text goes to its end
@@ -927,7 +963,8 @@ std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::ve
         record.nodeId = sqlite3_column_int64(stmt, 0);
         record.envelope.version = sqlite3_column_int(stmt, 1);
         record.envelope.kdfSalt = stmt.blob(2);
-        record.envelope.kdfIterations = static_cast<unsigned>(sqlite3_column_int64(stmt, 3));
+        const int64_t kdfIterations = sqlite3_column_int64(stmt, 3);
+        record.envelope.kdfIterations = kdfIterations < 0 or kdfIterations > CtCrypto::MAX_KDF_ITERATIONS ? 0u : static_cast<unsigned>(kdfIterations);
         record.envelope.iv = stmt.blob(4);
         record.envelope.mac = stmt.blob(5);
         record.envelope.payload = stmt.blob(6);
@@ -1234,6 +1271,78 @@ std::list<CtStorageSqlite::ChildRow> CtStorageSqlite::_get_children_from_db(cons
     return node_children;
 }
 
+std::map<int64_t, std::vector<CtStorageSqlite::ChildRow>> CtStorageSqlite::_get_lost_nodes(const std::unordered_set<int64_t>& seen_ids) const
+{
+    struct LostNode { int64_t father_id; ChildRow row; };
+    std::map<int64_t, LostNode> lostById;
+    const auto f_read = [&](const char* sql) {
+        CHECKED_STMT(stmt, sql);
+        while (stmt.row()) {
+            const int64_t node_id = stmt.integer(0);
+            if (0 != node_id and 0u == seen_ids.count(node_id)) lostById[node_id] = LostNode{stmt.integer(1), ChildRow{node_id, stmt.integer(2), stmt.integer(3)}};
+        }
+    };
+    // a file of an older version does not have master_id
+    if (Sqlite3StmtAuto{_pDb, "SELECT master_id FROM children"}.is_unknown(_pDb)) {
+        f_read("SELECT n.node_id, c.father_id, 0, c.sequence FROM node n LEFT JOIN children c ON c.node_id=n.node_id");
+    }
+    else {
+        f_read("SELECT n.node_id, c.father_id, c.master_id, c.sequence FROM node n LEFT JOIN children c ON c.node_id=n.node_id");
+        // the nodes that show the page of another one have no page of their own
+        f_read("SELECT node_id, father_id, master_id, sequence FROM children WHERE master_id IN (SELECT node_id FROM node)");
+    }
+    std::map<int64_t, std::vector<ChildRow>> childrenOf;
+    for (const auto& [node_id, lost] : lostById) childrenOf[lost.father_id].push_back(lost.row);
+    for (auto& [father_id, rows] : childrenOf) {
+        std::stable_sort(rows.begin(), rows.end(), [](const ChildRow& a, const ChildRow& b) { return a.sequence < b.sequence; });
+    }
+
+    std::map<int64_t, std::vector<ChildRow>> ret;
+    std::unordered_set<int64_t> placed;
+    for (const auto& [node_id, lost] : lostById) {
+        if (0u != placed.count(node_id)) continue;
+        // up to the highest one, or once around when they are below each other
+        int64_t top_id{node_id};
+        std::unordered_set<int64_t> passed{top_id};
+        for (int64_t father_id = lost.father_id; 0u != lostById.count(father_id) and passed.insert(father_id).second; father_id = lostById.at(father_id).father_id) {
+            top_id = father_id;
+        }
+        placed.insert(top_id);
+        ret[0].push_back(lostById.at(top_id).row);
+        std::vector<int64_t> fathers{top_id};
+        while (not fathers.empty()) {
+            const int64_t father_id = fathers.back();
+            fathers.pop_back();
+            const auto it = childrenOf.find(father_id);
+            if (childrenOf.end() == it) continue;
+            for (const ChildRow& row : it->second) {
+                if (not placed.insert(row.node_id).second) continue;
+                ret[father_id].push_back(row);
+                fathers.push_back(row.node_id);
+            }
+        }
+    }
+    return ret;
+}
+
+CtNodeData CtStorageSqlite::_new_node_for_the_lost() const
+{
+    int64_t max_id = _read_protected_max_id();
+    for (const char* sql : {"SELECT MAX(node_id) FROM node", "SELECT MAX(node_id) FROM children"}) {
+        CHECKED_STMT(stmt, sql);
+        if (stmt.row()) max_id = std::max(max_id, stmt.integer(0));
+    }
+    CHECKED_STMT(stmt, "SELECT MAX(sequence) FROM children WHERE father_id=0");
+    CtNodeData nodeData;
+    nodeData.nodeId = max_id + 1;
+    nodeData.sequence = (stmt.row() ? stmt.integer(0) : 0) + 1;
+    nodeData.name = _("Recovered Nodes");
+    nodeData.tsCreation = std::time(nullptr);
+    nodeData.tsLastSave = nodeData.tsCreation;
+    nodeData.pTextBuffer = _pCtMainWin->get_new_text_buffer();
+    return nodeData;
+}
+
 void CtStorageSqlite::_remove_db_node_with_children(const int64_t node_id)
 {
     _exec_bind_int64(TABLE_CODEBOX_DELETE, node_id);
@@ -1284,20 +1393,42 @@ std::vector<CtStorageSqlite::ReadNode> CtStorageSqlite::read_nodes(const fs::pat
     const std::string problems = _database_problems();
     if (not problems.empty()) throw std::runtime_error(problems);
 
+    std::unordered_set<int64_t> seen_ids;
+    const auto f_read_node = [&](const ChildRow& row, const int64_t sequence) {
+        seen_ids.insert(row.node_id);
+        CtNodeData nodeData = _node_from_db(row.node_id, row.master_id, sequence);
+        // the file will be closed
+        nodeData.pTextBuffer = _buffer_from_db(row.master_id > 0 ? row.master_id : row.node_id);
+        if (not nodeData.pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), nodeData.name));
+        return nodeData;
+    };
     std::function<std::vector<ReadNode>(int64_t)> f_read_children;
     f_read_children = [&](const int64_t father_id) {
         std::vector<ReadNode> nodes;
         int64_t sequence{0};
-        for (const auto& [node_id, master_id, sequence_in_file] : _get_children_from_db(father_id)) {
-            CtNodeData nodeData = _node_from_db(node_id, master_id, ++sequence);
-            // the file will be closed
-            nodeData.pTextBuffer = _buffer_from_db(master_id > 0 ? master_id : node_id);
-            if (not nodeData.pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), nodeData.name));
-            nodes.push_back(ReadNode{std::move(nodeData), f_read_children(node_id)});
+        for (const ChildRow& row : _get_children_from_db(father_id)) {
+            CtNodeData nodeData = f_read_node(row, ++sequence);
+            nodes.push_back(ReadNode{std::move(nodeData), f_read_children(row.node_id)});
         }
         return nodes;
     };
     std::vector<ReadNode> nodes = f_read_children(0);
+    const auto lost = _get_lost_nodes(seen_ids);
+    if (not lost.empty()) {
+        std::function<std::vector<ReadNode>(int64_t)> f_read_lost;
+        f_read_lost = [&](const int64_t father_id) {
+            std::vector<ReadNode> lostNodes;
+            const auto it = lost.find(father_id);
+            if (lost.end() == it) return lostNodes;
+            for (const ChildRow& row : it->second) {
+                CtNodeData nodeData = f_read_node(row, static_cast<int64_t>(lostNodes.size()) + 1);
+                lostNodes.push_back(ReadNode{std::move(nodeData), f_read_lost(row.node_id)});
+            }
+            return lostNodes;
+        };
+        CtNodeData newNode = _new_node_for_the_lost();
+        nodes.push_back(ReadNode{std::move(newNode), f_read_lost(0)});
+    }
     _close_db();
     return nodes;
 }

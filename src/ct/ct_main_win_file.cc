@@ -259,6 +259,9 @@ void CtMainWin::_show_document_warnings(const fs::path& filepath)
     if (const size_t numSeparated = _uCtStorage->get_num_separated_shared_nodes()) {
         CtDialogs::info_dialog(str::format(_("Nodes that showed the page of another node: %s. Morello has given each of them a copy of its own, and the file keeps them when it is saved."), numSeparated), *this);
     }
+    if (const size_t numRecovered = _uCtStorage->get_num_recovered_nodes()) {
+        CtDialogs::warning_dialog(str::format(_("The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."), numRecovered, _("Recovered Nodes")), *this);
+    }
     const std::string file_ext = filepath.extension();
     if (file_ext == CtConst::CTDOC_SQLITE_NOENC_LEGACY) {
         CtDialogs::warning_dialog(

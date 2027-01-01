@@ -3041,6 +3041,17 @@ msgstr ""
 "Nem sikerült ellenőrizni a dokumentum integritását. Próbáld a Fájl -> Mentés "
 "másként opciót."
 
+msgid "Recovered Nodes"
+msgstr "Helyreállított csomópontok"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "A dokumentum sérült volt. Csomópontok, amelyeknek nem volt helyük a fában: %s. Most a fa végén, a(z) \"%s\" csomópontban vannak, és mentéskor ott maradnak."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "A(z) %s fájlt nem sikerült beolvasni vagy írni: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

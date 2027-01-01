@@ -2234,6 +2234,26 @@ protected:
     int64_t topId{0}, rootId2{0}, insideId{0}, belowId{0}, outsideId{0};
 };
 
+// The key would be computed for hours
+TEST_F(ProtectedAreaMoves, DamagedNumberOfKeySteps)
+{
+    protect();
+    ASSERT_TRUE(save());
+    for (const char* number : {"-5", "4294967291", "0", "4295567296", "10000001"}) { // the fourth one is 2^32 + 600000
+        SCOPED_TRACE(number);
+        sql(std::string{"UPDATE protected_area SET kdf_iters="} + number);
+        reopen();
+        CtString error;
+        EXPECT_FALSE(pWin->get_protected_areas().unlock(rootId2, "swordfish", error));
+        EXPECT_EQ("Failed to restore the content of the area.", error.raw());
+        EXPECT_TRUE(pWin->get_protected_areas().is_locked(rootId2));
+    }
+    sql("UPDATE protected_area SET kdf_iters=600000");
+    reopen();
+    unlock();
+    EXPECT_EQ("puma", text(insideId));
+}
+
 TEST_F(ProtectedAreaMoves, ANodeLeaves)
 {
     protect();

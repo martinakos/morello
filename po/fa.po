@@ -3037,6 +3037,17 @@ msgstr ""
 "خطا در بررسی سلامت فایل ذخیره شده.از روش رو به رو استفاده بفرمایید. فایل--> "
 "ذخیره به عنوان"
 
+msgid "Recovered Nodes"
+msgstr "گره‌های بازیابی‌شده"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "سند آسیب دیده بود. گره‌هایی که در درخت جایی نداشتند: %s. اکنون در گره \"%s\" در انتهای درخت هستند و هنگام ذخیره همان‌جا می‌مانند."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "خواندن یا نوشتن فایل %s ممکن نشد: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "فایل پایگاه داده %s خراب است،لطفا به تاریخچه مراجعه فرمایید."

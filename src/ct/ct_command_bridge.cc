@@ -827,6 +827,7 @@ void CtCommandBridge::cancelTextEditSession()
 void CtCommandBridge::onCursorMoved()
 {
     if (!_active || !_editSession || !_editSession->isActive()) return;
+    if (isSuppressingTextEdits()) return; // the session is the record of a paste or a cut, which ends it
     if (!_editSession->hasCapturedCommands()) return;
     int64_t nodeId = _editSession->getActiveNodeId();
     endTextEditSession();

@@ -65,6 +65,8 @@ public:
     // From here on no other program writes, until save_treestore() or cancel_write(). Throws when one is writing
     void begin_write();
     void cancel_write();
+    // After an error of the disk, sqlite puts the old content back the next time that it reads. This reads
+    void finish_failed_write();
     // Puts the file of this document in the place of another one
     bool move_to(const fs::path& file_path);
 
@@ -96,6 +98,14 @@ public:
 
     // The nodes that showed the text of another one. Each has now its own copy, not yet in the file
     std::vector<int64_t> get_separated_shared_nodes() const;
+
+    // The nodes of a damaged file that had no place in the tree. They are below a new node at its end, not yet in the file
+    struct RecoveredNodes {
+        int64_t              parent_id{0}; // the new node
+        std::vector<int64_t> child_ids;    // right below it, each one with the nodes that it had
+        size_t               num{0u};      // all of them
+    };
+    const RecoveredNodes& get_recovered_nodes() const { return _recovered; }
 
     // The encrypted blobs of the password protected areas. The table is created
     // on demand so that documents written by older versions gain it silently.
@@ -130,6 +140,10 @@ private:
     std::vector<CtDrawingCanvas> _drawing_canvases_from_db(const int64_t node_id) const;
     struct ChildRow { int64_t node_id; int64_t master_id; int64_t sequence; };
     std::list<ChildRow> _get_children_from_db(const int64_t father_id) const;
+    // By father, the nodes that cannot be reached from the top of the tree. The father is 0 for the highest ones
+    std::map<int64_t, std::vector<ChildRow>> _get_lost_nodes(const std::unordered_set<int64_t>& seen_ids) const;
+    // The node for them
+    CtNodeData _new_node_for_the_lost() const;
 
     void _create_all_tables_in_db();
     // The highest number of a node in the protected areas, 0 when the file does not have it
@@ -160,5 +174,6 @@ private:
     bool             _isDryRun{false};
     // Until the first save, the text of these nodes is the one of another node in the file
     std::unordered_map<int64_t, int64_t> _sharedMasters;
+    RecoveredNodes   _recovered;
     mutable std::unordered_map<std::string, std::unordered_set<std::string>> _drawingFields;
 };

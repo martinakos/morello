@@ -640,6 +640,28 @@ TEST_F(DrawingGuiTest, RightButtonDuringADrag)
     }
 }
 
+// The end of the first drag did not reach the canvas
+TEST_F(DrawingGuiTest, SecondPressDuringADrag)
+{
+    make_canvas();
+    make_rotated_ellipse();
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const std::vector<std::string> undoSteps = undo_steps();
+    for (const CanvasDrag& canvasDrag : CANVAS_DRAGS) {
+        SCOPED_TRACE(canvasDrag.name);
+        pOverlay->setCurrentTool(CtDrawingTool::Scale);
+        click({240, 180}); // selects the ellipse
+        pOverlay->setCurrentTool(canvasDrag.tool);
+        press_and_move(canvasDrag.from, canvasDrag.to);
+        pOverlay->setCurrentTool(CtDrawingTool::Select);
+        click({400, 350}); // an empty place
+        expect_same_canvases(before, canvases());
+        expect_same_canvases(before, pWin->curr_tree_iter().get_drawing_canvases());
+        EXPECT_EQ(undoSteps, undo_steps());
+        if (HasFailure()) return;
+    }
+}
+
 // Each key does the same as without the drag
 TEST_F(DrawingGuiTest, KeysDuringADrag)
 {

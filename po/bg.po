@@ -3042,6 +3042,17 @@ msgstr ""
 "Проверката за цялостност на запазения документ се провали. опитай Файл--"
 ">Запиши като"
 
+msgid "Recovered Nodes"
+msgstr "Възстановени клони"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Документът беше повреден. Клони без място в дървото: %s. Сега те са в клона \"%s\" в края му и остават там, когато запишете."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Файлът %s не можа да бъде прочетен или записан: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

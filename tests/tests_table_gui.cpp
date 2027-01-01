@@ -295,7 +295,97 @@ TEST_F(TableInUseTest, ATableSelectedInThePage)
     EXPECT_EQ("3x2", size_of(SECOND));
 }
 
-// The table is higher than the window. The page goes to the changed place of the cell, also from another place
+// The document is saved and opened again, also through a protected area, the clipboard and the undo
+TEST_F(TableInUseTest, CellWithMarkupInItsText)
+{
+    const fs::path path = fs::path{_dir.path().toStdString()} / "saved.ctbx";
+    const std::string texts[]{"a < b", "#include <stdio.h>", "&lt; <b>&"};
+    set_page("one two three four", {FIRST});
+    CtWidgetDesc desc = table(FIRST)->to_widget_desc(FIRST);
+    desc.richTableData[0][0].textSpans = {CtTextSpan{texts[0]}};
+    desc.richTableData[0][1].textSpans = {CtTextSpan{texts[1]}};
+    desc.richTableData[1][0].textSpans = {CtTextSpan{texts[2]}};
+    CtWidgetDesc formula = CtImageLatex::make_desc("$a < b$ &amp; $c$");
+    formula.setProperty("char_offset", "0");
+    desc.richTableData[1][0].embeddedWidgets = {formula};
+    _pWin->get_ct_actions()->object_change(table(FIRST), desc, "Change");
+    QApplication::processEvents();
+    const auto expect_cells = [&](CtMainWin* pWin, const char* where) {
+        SCOPED_TRACE(where);
+        for (const PlacedObject& object : objects_of(pWin->curr_tree_iter())) {
+            if (CtAnchWidgType::TableRich != object.desc.type) continue;
+            const auto& cells = object.desc.richTableData;
+            EXPECT_EQ(texts[0], cells[0][0].getPlainText());
+            EXPECT_EQ(texts[1], cells[0][1].getPlainText());
+            EXPECT_EQ(texts[2], cells[1][0].getPlainText());
+            ASSERT_EQ(1u, cells[1][0].embeddedWidgets.size());
+            EXPECT_EQ("$a < b$ &amp; $c$", cells[1][0].embeddedWidgets[0].getContent());
+            return;
+        }
+        ADD_FAILURE() << "no table";
+    };
+    expect_cells(_pWin, "in the page");
+    step_back();
+    step_ahead();
+    expect_cells(_pWin, "after undo and redo");
+    go_to_page();
+    buffer()->select_range(buffer()->begin(), buffer()->end());
+    _pWin->clipboard_copy(_pWin->get_text_view());
+    buffer()->select_range(buffer()->begin(), buffer()->end());
+    _pWin->clipboard_paste(_pWin->get_text_view());
+    expect_cells(_pWin, "after a copy and a paste");
+    const int64_t nodeId = _pWin->curr_tree_iter().get_node_id();
+    ASSERT_TRUE(_pWin->file_save_as(path));
+    CtMainWin* const pOther = open_document(path);
+    pOther->get_tree_view().set_cursor_safe(pOther->get_tree_store().get_node_from_node_id(nodeId));
+    expect_cells(pOther, "in the file");
+    close_window(pOther);
+}
+
+// Every button of the mouse, on the text of a cell, on a picture in it, and on the table beside the text
+TEST_F(TableInUseTest, ButtonsOfTheMouseInACell)
+{
+    class Presses : public QObject
+    {
+    public:
+        int count{0};
+        bool eventFilter(QObject*, QEvent* pEvent) override {
+            if (QEvent::MouseButtonPress == pEvent->type() or QEvent::MouseButtonDblClick == pEvent->type()) ++count;
+            return false;
+        }
+    };
+    set_page("one two three four", {FIRST});
+    CtWidgetDesc desc = table(FIRST)->to_widget_desc(FIRST);
+    CtWidgetDesc anchor = CtImageAnchor::make_desc("name");
+    anchor.setProperty("char_offset", "0");
+    desc.richTableData[1][1].embeddedWidgets = {anchor};
+    _pWin->get_ct_actions()->object_change(table(FIRST), desc, "Change");
+    QApplication::processEvents();
+    for (const bool readOnly : {false, true}) {
+        _pWin->get_text_view().setReadOnly(readOnly);
+        for (const Qt::MouseButton button : {Qt::LeftButton, Qt::MiddleButton, Qt::BackButton, Qt::ForwardButton}) {
+            SCOPED_TRACE(std::to_string(button) + (readOnly ? " read only" : ""));
+            CtTableRich* const pTable = table(FIRST);
+            CtTextView* const pCell = pTable->get_cell_view(0, 0);
+            CtTextView* const pOther = pTable->get_cell_view(1, 1);
+            pCell->setReadOnly(readOnly);
+            pOther->setReadOnly(readOnly);
+            Presses presses;
+            pCell->viewport()->installEventFilter(&presses);
+            QTest::mouseClick(pCell->viewport(), button, Qt::NoModifier, QPoint{5, 5});
+            EXPECT_EQ(1, presses.count);
+            QTest::mouseDClick(pCell->viewport(), button, Qt::NoModifier, QPoint{5, 5}); // three: a click and the double one
+            const int inTheText = presses.count;
+            QTest::mouseClick(pTable, button, Qt::NoModifier, pCell->viewport()->mapTo(pTable, QPoint{5, 5}));
+            EXPECT_EQ(inTheText + 1, presses.count);
+            const std::vector<CtAnchoredWidget*> objects = get_anchored_widgets(pOther->get_buffer());
+            ASSERT_EQ(1u, objects.size());
+            if (Qt::LeftButton != button) QTest::mouseClick(objects.front(), button); // the left one opens a window
+            QTest::qWait(10);
+        }
+    }
+}
+
 // Another page is shown while the cursor is in a cell
 TEST_F(TableInUseTest, TheWordInTheCellIsAStepWhenAnotherPageIsShown)
 {
@@ -387,6 +477,7 @@ TEST_F(TableInUseTest, TypedInTheCellAfterAChangeOfAnotherObject)
     expect_page_is_the_model();
 }
 
+// The table is higher than the window. The page goes to the changed place of the cell, also from another place
 TEST_F(TableInUseTest, UndoShowsTheCell)
 {
     CtString text{"first"};

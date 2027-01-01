@@ -296,6 +296,10 @@ TEST(CtCryptoTest, UnsealRejectsMalformedEnvelope)
     CtCrypto::CtEncryptedEnvelope zeroIters = original;
     zeroIters.kdfIterations = 0u;
     EXPECT_FALSE(CtCrypto::unseal(zeroIters, "pw", recovered));
+
+    CtCrypto::CtEncryptedEnvelope tooManyIters = original;
+    tooManyIters.kdfIterations = 4294967291u;
+    EXPECT_FALSE(CtCrypto::unseal(tooManyIters, "pw", recovered));
 }
 
 TEST(CtCryptoTest, DeriveKeyIsDeterministicAndSaltDependent)

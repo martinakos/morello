@@ -3027,6 +3027,17 @@ msgstr "文件已儲存，但無法縮小檔案。"
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "儲存文件完整性檢查失敗，試著「檔案」-->「另存為」"
 
+msgid "Recovered Nodes"
+msgstr "復原的節點"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "文件已損壞。在樹中沒有位置的節點：%s。它們現在位於樹末尾的節點「%s」中，儲存後仍在那裡。"
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "無法讀取或寫入檔案 %s：%s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "資料庫檔案%s已損壞，詳細情況請看日誌."

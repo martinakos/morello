@@ -866,6 +866,97 @@ TEST_F(TypingTest, TickOfAToDoItem)
     expect_page_is_the_model();
 }
 
+// The second press of a double click is on an empty line: Qt moves the cursor without a signal
+TEST_F(TypingTest, PasteAfterADoubleClickOnAnEmptyLine)
+{
+    buffer()->set_text("first line\nsecond line\n");
+    _pWin->text_undo_point(_pWin->get_text_view());
+    CtTextView& view = _pWin->get_text_view();
+    const int end = buffer()->get_char_count();
+    const QPoint onEmpty = view.get_iter_rect(buffer()->get_iter_at_offset(end)).topLeft() + QPoint{1, 1};
+    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, onEmpty + QPoint{30, -3}); // the line above
+    ASSERT_NE(end, buffer()->property_cursor_position());
+    QTest::mouseDClick(view.viewport(), Qt::LeftButton, Qt::NoModifier, onEmpty);
+    ASSERT_EQ(end, view.textCursor().position());
+    EXPECT_EQ(end, buffer()->property_cursor_position());
+    QMimeData mime;
+    mime.setText("pasted words");
+    const size_t steps = bridge().getUndoStackDescriptions().size();
+    (void)_pWin->mime_dropped(view, &mime);
+    EXPECT_EQ("first line\nsecond line\npasted words", text());
+    EXPECT_EQ(steps + 1u, bridge().getUndoStackDescriptions().size());
+    ASSERT_TRUE(bridge().undo());
+    EXPECT_EQ("first line\nsecond line\n", text());
+    ASSERT_TRUE(bridge().redo());
+    EXPECT_EQ("first line\nsecond line\npasted words", text());
+}
+
+// The step of a paste or of a cut is not ended by the cursor
+TEST_F(TypingTest, CursorMovesInTheMiddleOfAPasteOrACut)
+{
+    const std::string before = text();
+    bridge().beginPaste(_letterId, false/*useSnapshotPath*/);
+    (void)buffer()->insert(buffer()->begin(), "pasted ");
+    bridge().onCursorMoved();
+    (void)buffer()->insert(buffer()->begin(), "more ");
+    bridge().endPaste();
+    EXPECT_EQ("more pasted " + before, text());
+    bridge().beginCut(_letterId);
+    (void)buffer()->erase(buffer()->begin(), buffer()->get_iter_at_offset(5));
+    bridge().onCursorMoved();
+    bridge().endCut();
+    EXPECT_EQ("pasted " + before, text());
+    ASSERT_TRUE(bridge().undo());
+    EXPECT_EQ("more pasted " + before, text());
+    ASSERT_TRUE(bridge().undo());
+    EXPECT_EQ(before, text());
+    ASSERT_TRUE(bridge().redo());
+    EXPECT_EQ("more pasted " + before, text());
+}
+
+// Each step back and ahead gives the page as it was, with the formats beside the symbol too
+TEST_F(TypingTest, SymbolsInsteadOfWhatIsTyped)
+{
+    CtNodeProps props;
+    props.name = "Symbols";
+    CtNodeContent content;
+    content.insertText(0, "plain\n", {});
+    content.insertText(6, "bold", {{CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}});
+    content.insertText(10, "red\n\n- item\n", {{CtConst::TAG_FOREGROUND, "#ff0000"}});
+    content.insertText(22, "last", {{CtConst::TAG_WEIGHT, CtConst::TAG_PROP_VAL_HEAVY}});
+    for (const char* typed : {"-> ", "--> ", " -> <- x ", "<-> ", "(c) ", "* ", "[] ", "- -> ", "\"q\" ", "\n=> "}) {
+        for (int offset = 0; offset <= 26; ++offset) {
+            SCOPED_TRACE(std::string{typed} + " at " + std::to_string(offset));
+            _letterId = _pWin->get_tree_store().node_id_get();
+            bridge().pushNodeCommand(std::make_unique<AddNodeCommand>(bridge().getDocumentModel().get(), _letterId, 0, -1, props, content));
+            show(_letterId);
+            bridge().getCommandManager().clear();
+            std::map<size_t, std::string> pages;
+            const auto f_page = [this]() {
+                EXPECT_EQ(text(), text_in_model());
+                return buildContentFromBuffer(node(_letterId).get_node_text_buffer()).toXml().raw();
+            };
+            pages[0] = f_page();
+            place(offset);
+            type(typed);
+            _pWin->text_undo_point(_pWin->get_text_view());
+            const size_t numSteps = steps();
+            ASSERT_LT(0u, numSteps);
+            pages[numSteps] = f_page();
+            while (steps() > 0u) {
+                step_back();
+                const std::string page = f_page();
+                ASSERT_EQ(pages.emplace(steps(), page).first->second, page);
+            }
+            while (steps() < numSteps) {
+                step_ahead();
+                ASSERT_EQ(pages.at(steps()), f_page());
+            }
+            if (HasFailure()) return;
+        }
+    }
+}
+
 // Lines of lists with an alignment, an indent and a heading, that are changed by a click, by Enter and by Tab
 TEST_F(TypingTest, FormatOfListLines)
 {

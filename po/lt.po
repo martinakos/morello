@@ -3045,6 +3045,17 @@ msgstr ""
 "Nepavyko patikrinti išsaugoto failo vientisumo. Bandykite Failas -> "
 "Išsaugoti kaip"
 
+msgid "Recovered Nodes"
+msgstr "Atkurti užrašai"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Dokumentas buvo sugadintas. Užrašai, neturėję vietos medyje: %s. Dabar jie yra užraše \"%s\" medžio gale ir įrašius ten lieka."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Failo %s nepavyko perskaityti arba įrašyti: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

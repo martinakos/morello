@@ -518,8 +518,7 @@ CtPrintPicture CtPrintPages::_picture_of(const CtWidgetDesc& desc) const
     CtPrintPicture picture;
     const CtConfig* const pCtConfig = _pCtConfig;
     if (CtAnchWidgType::ImagePng == desc.type) {
-        QSize size{CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0), CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0)};
-        if (size.isEmpty()) size = CtImagePng::size_of(desc);
+        const QSize size = CtImagePng::display_size_of(desc);
         picture.width = size.width();
         picture.height = size.height();
         if (not desc.getLink().empty()) picture.link = link_attributes(_pCtMainWin, desc.getLink());

@@ -1408,6 +1408,71 @@ TEST_F(AgentServerGUI, TheXmlOfAPageIsAccepted)
     EXPECT_TRUE(_asked.empty()) << _asked.front();
 }
 
+// The page of the user stays open, and what he types next in it is a step
+TEST_F(AgentServerGUI, TypedAfterTheDeletionOfAnotherNode)
+{
+    const int64_t pageId = call_ok("add_node", {{"name", "Page"}, {"content", "text"}})["id"].get<int64_t>();
+    const int64_t nextId = call_ok("add_node", {{"name", "Next"}, {"content", "next"}})["id"].get<int64_t>();
+    for (const bool inCell : {false, true}) {
+        SCOPED_TRACE(inCell ? "in a cell" : "in the page");
+        const int64_t otherId = call_ok("add_node", {{"name", "Other"}, {"content", "other"}})["id"].get<int64_t>();
+        _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(pageId));
+        _pWin->get_text_view().setFocus();
+        if (inCell) {
+            CtTableRich* const pTable = insert_rich_table(_pWin, {{CtCellContent{}, CtCellContent{}}}, 100, 0);
+            _pWin->text_undo_point(_pWin->get_text_view());
+            pTable->set_current_row_column(0, 1);
+            pTable->grab_focus();
+            QApplication::processEvents();
+            ASSERT_TRUE(_pWin->active_text_view().is_table_cell());
+        }
+        call_ok("delete_node", {{"id", otherId}});
+        ASSERT_FALSE(store().get_node_from_node_id(otherId));
+        ASSERT_EQ(pageId, _pWin->curr_tree_iter().get_node_id());
+        const size_t steps = bridge().getUndoStackDescriptions().size();
+        const std::string before = UT::in_short(buildContentFromBuffer(_pWin->curr_buffer()));
+        GuiEventSimulator::simulate_text_typed(&_pWin->active_text_view(), "typed");
+        const std::string after = UT::in_short(buildContentFromBuffer(_pWin->curr_buffer()));
+        ASSERT_NE(before, after);
+        _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(nextId));
+        QApplication::processEvents();
+        EXPECT_EQ(steps + 1u, bridge().getUndoStackDescriptions().size());
+        ASSERT_TRUE(bridge().undo());
+        QApplication::processEvents();
+        EXPECT_EQ(before, UT::in_short(buildContentFromBuffer(store().get_node_from_node_id(pageId).get_node_text_buffer())));
+        ASSERT_TRUE(bridge().redo());
+        EXPECT_EQ(after, UT::in_short(buildContentFromBuffer(store().get_node_from_node_id(pageId).get_node_text_buffer())));
+    }
+}
+
+// The characters of markup in formulas and cells
+TEST_F(AgentServerGUI, MarkupInFormulasAndCells)
+{
+    const int64_t id = call_ok("add_node", {{"name", "Page"}})["id"].get<int64_t>();
+    _pWin->get_tree_view().set_cursor_safe(store().get_node_from_node_id(id));
+    CtWidgetDesc table = CtTableOps::make_table(2, 2, 60);
+    table.richTableData[1][0].textSpans = {CtTextSpan{CtString{"a < b &lt; c"}}};
+    CtWidgetDesc formula = CtImageLatex::make_desc("$a < b & c$");
+    (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->end(), formula);
+    formula.setProperty("char_offset", "3");
+    table.richTableData[1][0].embeddedWidgets = {formula};
+    (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->end(), table);
+    QApplication::processEvents();
+    const std::string before = buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw();
+    const std::string xml = unwrap_note(call_ok("read_node", {{"id", id}, {"format", "xml"}})["xml"].get<std::string>());
+    CtXmlDocument doc;
+    EXPECT_NO_THROW(doc.parse("<node>" + xml + "</node>"));
+    call_ok("set_node_content", {{"id", id}, {"format", "xml"}, {"content", xml}});
+    EXPECT_EQ(before, buildContentFromBuffer(_pWin->curr_buffer()).toXml().raw());
+    const std::vector<PlacedObject> objects = objects_of(store().get_node_from_node_id(id));
+    ASSERT_EQ(2u, objects.size());
+    EXPECT_EQ("$a < b & c$", objects[0].desc.getContent());
+    const CtCellContent& cell = objects[1].desc.richTableData.at(1).at(0);
+    EXPECT_EQ("a < b &lt; c", cell.getPlainText());
+    ASSERT_EQ(1u, cell.embeddedWidgets.size());
+    EXPECT_EQ("$a < b & c$", cell.embeddedWidgets[0].getContent());
+}
+
 // Of an older version, or of another program
 TEST_F(AgentServerGUI, WrongNumbersInAnObjectDoNotStopTheSave)
 {

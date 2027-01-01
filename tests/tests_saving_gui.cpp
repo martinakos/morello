@@ -39,6 +39,7 @@
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <csignal>
 #include <filesystem>
 #include <fstream>
 #include <sqlite3.h>
@@ -1770,6 +1771,203 @@ TEST_F(EmptyDocumentTest, PageWithoutAPlace)
     empty_the_file();
     EXPECT_TRUE(opens(_path));
 }
+
+// Pages that cannot be reached from the top of the tree: they are shown, and no new page takes the number of one of them
+TEST_F(EmptyDocumentTest, PagesWithoutAPlaceAreShown)
+{
+    const int64_t bId = node("b").get_node_id(), dId = node("d").get_node_id();
+    (void)actions()->node_child_exist_or_create(node("d"), "last");
+    type("last", "important text");
+    const int64_t lastId = node("last").get_node_id();
+    ASSERT_TRUE(_pWin->file_save(false));
+    std::map<int64_t, std::string> texts;
+    const auto f_texts = [](CtMainWin* pWin) {
+        std::map<int64_t, std::string> ret;
+        pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            const CtTextBufferPtr pBuffer = treeIter.get_node_text_buffer();
+            ret[treeIter.get_node_id()] = treeIter.get_node_name().raw() + ": " + (pBuffer ? pBuffer->get_text().raw() : "cannot be read");
+            return false; /* continue */
+        });
+        return ret;
+    };
+    const std::map<int64_t, std::string> before = f_texts(_pWin);
+    const std::string b = std::to_string(bId), d = std::to_string(dId), last = std::to_string(lastId);
+    const fs::path good = _folder / "good.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, good));
+    for (const std::string& damage : {"DELETE FROM children WHERE node_id=" + last,
+                                      "DELETE FROM children WHERE node_id IN (" + b + "," + last + ")",
+                                      "UPDATE children SET father_id=99999 WHERE node_id=" + d,
+                                      "UPDATE children SET father_id=NULL WHERE node_id=" + d,
+                                      "UPDATE children SET father_id=node_id WHERE node_id=" + last,
+                                      "UPDATE children SET father_id=" + last + " WHERE node_id=" + d}) {
+        SCOPED_TRACE(damage);
+        ASSERT_TRUE(fs::copy_file(good, _path));
+        (void)query(_path, damage.c_str());
+        const fs::path damaged = _folder / "damaged.ctbx";
+        ASSERT_TRUE(fs::copy_file(_path, damaged));
+        reopen(_path);
+        std::map<int64_t, std::string> shown = f_texts(_pWin);
+        for (const auto& [nodeId, text] : before) EXPECT_EQ(text, shown[nodeId]) << nodeId;
+        (void)actions()->node_child_exist_or_create(CtTreeIter{}, "new");
+        EXPECT_EQ(0u, before.count(node("new").get_node_id())) << "the number of a page of the file";
+        shown = f_texts(_pWin);
+        ASSERT_TRUE(_pWin->file_save(false));
+        EXPECT_EQ(shown, f_texts(_pWin));
+        const std::string nodes = nodes_of(_pWin);
+        EXPECT_EQ(nodes, nodes_in_file());
+        EXPECT_EQ("0|", query(_path, "SELECT count(*) FROM node WHERE node_id NOT IN (SELECT node_id FROM children)"));
+        // an import of the damaged document
+        reopen(good);
+        const size_t num = f_texts(_pWin).size();
+        _pWin->get_ct_storage()->add_nodes_from_storage(damaged, CtTreeIter{});
+        EXPECT_LE(num + before.size(), f_texts(_pWin).size());
+        if (HasFailure()) return;
+    }
+}
+
+// The user is told of it once
+TEST_F(EmptyDocumentTest, MessageAboutPagesWithoutAPlace)
+{
+    (void)query(_path, ("DELETE FROM children WHERE node_id=" + std::to_string(node("d").get_node_id())).c_str());
+    const auto f_open = [this]() { EXPECT_TRUE(_pWin->file_open(_path, "", "")); };
+    EXPECT_NE(std::string::npos, choose({}, f_open).find("Recovered Nodes"));
+    actions()->file_save();
+    EXPECT_NE(std::string::npos, choose({}, f_open).find("Recovered Nodes")) << "nothing was changed, and nothing was saved";
+    save_typed("d", "more ");
+    const std::string nodes = nodes_of(_pWin);
+    EXPECT_EQ(nodes, nodes_in_file());
+    EXPECT_EQ("", choose({}, f_open));
+    EXPECT_TRUE(node("Recovered Nodes"));
+}
+
+// The fields that say which objects a page has are wrong, or empty
+TEST_F(EmptyDocumentTest, ObjectsThatThePageDoesNotAnnounce)
+{
+    const auto f_all = [](CtMainWin* pWin) {
+        std::map<int64_t, std::string> ret;
+        pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            for (const PlacedObject& object : objects_of(treeIter)) {
+                ret[treeIter.get_node_id()] += std::to_string(object.offset) + ":" + std::to_string(static_cast<int>(object.desc.type)) + " ";
+            }
+            return false; /* continue */
+        });
+        return ret;
+    };
+    const auto before = f_all(_pWin);
+    ASSERT_GE(before.size(), 2u);
+    for (const char* value : {"0", "NULL", "''"}) {
+        SCOPED_TRACE(value);
+        (void)query(_path, (std::string{"UPDATE node SET has_codebox="} + value + ", has_table=" + value + ", has_image=" + value).c_str());
+        reopen(_path);
+        EXPECT_EQ(before, f_all(_pWin));
+        for (const auto& [nodeId, objects] : before) {
+            _pWin->get_tree_view().set_cursor_safe(_pWin->get_tree_store().get_node_from_node_id(nodeId));
+            (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->end(), "x");
+        }
+        ASSERT_TRUE(_pWin->file_save(false));
+        reopen(_path);
+        EXPECT_EQ(before, f_all(_pWin));
+    }
+}
+
+// Widths and heights that no object can have are limited, and the page is shown
+TEST_F(EmptyDocumentTest, SizesOutOfRange)
+{
+    _pWin->setWindowState(Qt::WindowNoState);
+    _pWin->resize(963, 630);
+    _pWin->show();
+    const std::string tables = query(_path, "SELECT count(*) FROM grid");
+    ASSERT_NE("0|", tables);
+    const fs::path good = _folder / "good.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, good));
+    for (const char* number : {"2147483647", "-2147483648", "1999999999", "999999999999"}) {
+        SCOPED_TRACE(number);
+        ASSERT_TRUE(fs::copy_file(good, _path));
+        const std::string n{number};
+        (void)query(_path, ("UPDATE grid SET col_min=" + n + ", col_max=" + n + ", txt=replace(txt, '<table ', '<table border_width=\"" + n + "\" row_height_default=\"" + n +
+                            "\" cell_border_widths=\"0,0:" + n + "\" row_heights=\"0:" + n + "\" ')").c_str());
+        (void)query(_path, ("UPDATE image SET display_width=" + n + ", display_height=" + n).c_str());
+        reopen(_path);
+        std::vector<int64_t> ids;
+        _pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            if (not objects_of(treeIter).empty()) ids.push_back(treeIter.get_node_id());
+            return false; /* continue */
+        });
+        ASSERT_FALSE(ids.empty());
+        for (const int64_t nodeId : ids) {
+            const CtTreeIter treeIter = _pWin->get_tree_store().get_node_from_node_id(nodeId);
+            _pWin->get_tree_view().set_cursor_safe(treeIter);
+            QApplication::processEvents();
+            for (CtAnchoredWidget* const pObject : get_anchored_widgets(_pWin->curr_buffer())) {
+                EXPECT_GT(pObject->width(), 0);
+                EXPECT_GT(pObject->height(), 0);
+                QPixmap page{100, 100};
+                pObject->render(&page, QPoint{}, QRegion{0, 0, 100, 100});
+            }
+            for (const PlacedObject& object : objects_of(treeIter)) {
+                if (CtAnchWidgType::ImagePng == object.desc.type) {
+                    EXPECT_LE(CtImagePng::display_size_of(object.desc).width(), 100000);
+                }
+                if (CtAnchWidgType::TableRich != object.desc.type) continue;
+                EXPECT_GE(object.desc.getColWidthDefault(), 0);
+                EXPECT_LE(object.desc.getColWidthDefault(), 100000);
+                const CtTableStyle style = CtTableStyle::fromWidgetDesc(object.desc);
+                for (const int value : {style.borderWidth, style.rowMinHeightDefault}) EXPECT_LE(value, 100000);
+                for (const auto& [cell, value] : style.cellBorderWidths) EXPECT_LE(value, 100000);
+                for (const auto& [row, value] : style.rowMinHeights) EXPECT_LE(value, 100000);
+            }
+            (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->end(), "x");
+        }
+        ASSERT_TRUE(_pWin->file_save(false));
+        EXPECT_EQ(tables, query(_path, "SELECT count(*) FROM grid WHERE col_max BETWEEN 0 AND 100000"));
+    }
+}
+
+#ifdef __linux__
+// There is no room for a save: afterwards the file is not taken for one that another program has changed
+TEST_F(EmptyDocumentTest, NextSaveAfterOneWithoutRoom)
+{
+    std::string lines;
+    for (int i = 0; i < 600; ++i) lines += std::string(59, 'x') + "\n";
+    save_typed("d", lines);
+    const auto previous = std::signal(SIGXFSZ, SIG_IGN);
+    rlimit before{};
+    getrlimit(RLIMIT_FSIZE, &before);
+    CtStorageControl& storage = *_pWin->get_ct_storage();
+    const auto size = static_cast<rlim_t>(fs::file_size(_path));
+    int numFailed{0};
+    for (rlim_t room = 0; room < size + 8192u; room += 16384u) {
+        for (const bool isReadBefore : {false, true}) { // sqlite puts its content in order with the next read
+            SCOPED_TRACE(std::to_string(room) + (isReadBefore ? " read" : ""));
+            type("d", "word ");
+            // a difference of less than 2 seconds does not count
+            std::filesystem::last_write_time(_path.string(), std::filesystem::last_write_time(_path.string()) - std::chrono::seconds{10});
+            storage.note_file();
+            const rlimit limit{room, before.rlim_max};
+            CtString error;
+            setrlimit(RLIMIT_FSIZE, &limit);
+            const bool isSaved = save(error);
+            const bool isChanged = storage.is_changed_outside();
+            setrlimit(RLIMIT_FSIZE, &before);
+            if (isSaved) continue;
+            ++numFailed;
+            EXPECT_FALSE(isChanged);
+            EXPECT_EQ(std::string::npos, error.find("corrupt")) << error;
+            if (isReadBefore) {
+                EXPECT_TRUE(storage.get_storage_entity()->get_nodes_with_images_missing_ocr());
+            }
+            EXPECT_FALSE(storage.is_changed_outside());
+            EXPECT_TRUE(save(error)) << error;
+            if (HasFailure()) room = size + 8192u;
+        }
+    }
+    std::signal(SIGXFSZ, previous);
+    EXPECT_GT(numFailed, 5);
+    // a change of another program is still noticed after it
+    (void)query(_path, "UPDATE node SET name='other' WHERE name='d'");
+    EXPECT_TRUE(storage.is_changed_outside());
+}
+#endif
 
 // ---- The end of the session, when there is nobody to answer a question
 

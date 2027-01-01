@@ -448,7 +448,7 @@ void CtTimelinePanel::load_entries(const std::vector<CtTimelineEntry>& entries)
     const int64_t oldest = static_cast<int64_t>(std::time(nullptr)) - maxUseDays * 24 * 60 * 60;
     std::vector<CtTimelineEntry> kept;
     for (const CtTimelineEntry& entry : sorted) {
-        if (maxUseDays > 0 and currentUseDay - entry.useDay > maxUseDays and entry.timestamp < oldest) continue;
+        if (maxUseDays > 0 and static_cast<int64_t>(currentUseDay) - entry.useDay > maxUseDays and entry.timestamp < oldest) continue;
         kept.push_back(entry);
     }
     _fill_groups(kept);

@@ -3034,6 +3034,17 @@ msgstr "दस्तावेज़ सहेजा गया, लेकिन �
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "सहेजे गए दस्तावेज़ की अखंडता जाँच विफल। फ़ाइल-->इस रूप में सहेजें का प्रयास करें"
 
+msgid "Recovered Nodes"
+msgstr "पुनर्प्राप्त नोड"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "दस्तावेज़ क्षतिग्रस्त था। वे नोड जिनका ट्री में कोई स्थान नहीं था: %s। वे अब ट्री के अंत में नोड \"%s\" में हैं, और सहेजने पर वहीं रहेंगे।"
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "फ़ाइल %s पढ़ी या लिखी नहीं जा सकी: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "डेटाबेस फ़ाइल %s दूषित है, अधिक विवरण के लिए लॉग देखें।"

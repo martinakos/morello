@@ -3050,6 +3050,17 @@ msgstr "El documento se ha guardado, pero no se ha podido reducir el tamaño del
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "Fallo en Integridad del documento a Guardar. Intente -->Guardar Como"
 
+msgid "Recovered Nodes"
+msgstr "Nodos recuperados"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "El documento estaba dañado. Nodos que no tenían lugar en el árbol: %s. Ahora están en el nodo \"%s\", al final del árbol, y se quedan ahí al guardar."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "No se pudo leer o escribir el archivo %s: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

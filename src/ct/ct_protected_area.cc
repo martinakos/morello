@@ -688,7 +688,7 @@ bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password,
     CtTreeIter rootIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (not rootIter) { rError = _("Invalid node."); return false; }
 
-    std::string derivedKey = CtCrypto::derive_key(password,
+    std::string derivedKey = CtCrypto::derive_key(password, // empty when the number of iterations is damaged
                                                   itRecord->second.envelope.kdfSalt,
                                                   itRecord->second.envelope.kdfIterations);
     const auto itKey = _derivedKeys.find(nodeId);
@@ -702,8 +702,8 @@ bool CtProtectedAreas::unlock(const int64_t nodeId, const std::string& password,
     }
     std::string payloadXml;
     if (not CtCrypto::unseal_with_key(itRecord->second.envelope, derivedKey, payloadXml)) {
+        rError = derivedKey.empty() ? _("Failed to restore the content of the area.") : _("Wrong Password");
         CtCrypto::wipe(derivedKey);
-        rError = _("Wrong Password");
         return false;
     }
     bool isRenumbered{false};

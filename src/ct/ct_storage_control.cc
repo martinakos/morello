@@ -131,6 +131,10 @@ static CtString changed_outside_text(const fs::path& file_path)
         const std::vector<int64_t> separated = doc->_storage->get_separated_shared_nodes();
         for (const int64_t node_id : separated) doc->pending_new_db_node(node_id);
         doc->_numSeparated = separated.size();
+        const CtStorageSqlite::RecoveredNodes& recovered = doc->_storage->get_recovered_nodes();
+        if (recovered.num > 0u) doc->pending_new_db_node(recovered.parent_id);
+        for (const int64_t node_id : recovered.child_ids) doc->pending_edit_db_node_hier(node_id);
+        doc->_numRecovered = recovered.num;
 
         // when it is not possible now, the next save tries it again
         if (not doc->hide_protected_content_in_timeline_file()) {
@@ -349,7 +353,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
     // the first save of a document always has one
     const bool need_main_backup = (_pCtConfig->backupCopy and _pCtConfig->backupNum > 0) or not _savedOnce;
     bool has_main_backup{false};
-    bool is_connected{false};
+    bool is_testing{false}, is_connected{false};
     bool is_writing{false}; // before it, nothing in the file is from here, and nothing has to be put back
 
     const auto on_scope_exit = scope_guard([this](void*) { _pCtMainWin->status_pop(); });
@@ -359,6 +363,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
 
         if (is_changed_outside()) throw std::runtime_error(changed_outside_text(_file_path));
         // sqlite could lose connection
+        is_testing = true;
         _storage->test_connection();
         is_connected = true;
         note_file(); // the test writes
@@ -424,6 +429,9 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
                 }
                 _storage->reopen_connect();
                 if (is_writing) note_file();
+            }
+            else if (is_testing) {
+                _finish_failed_write();
             }
         }
         catch (std::exception& e2) { ctlog::error(e2.what()); }
@@ -570,6 +578,8 @@ bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
 bool CtStorageControl::is_changed_outside() const
 {
     if (0 == _noted.state.mtimeMs or not fs::is_regular_file(_file_path)) return false;
+    if (_isWriteUnfinished) _finish_failed_write();
+    if (_isWriteUnfinished) return false; // it is not in order yet, and another program would have put it in order first
     const NotedFile now = _look_at(_file_path);
     if (now.counter.empty() or _noted.counter.empty()) return now.state != _noted.state;
     // some drives give the time in steps of 2 seconds, once the system reads it from them again
@@ -579,6 +589,17 @@ bool CtStorageControl::is_changed_outside() const
 void CtStorageControl::note_file()
 {
     _noted = _look_at(_file_path);
+    _isWriteUnfinished = false;
+}
+
+// A write of this program failed just after the file was compared. It has the old content, with another time
+void CtStorageControl::_finish_failed_write() const
+{
+    _storage->finish_failed_write();
+    const std::string journal = _file_path.string() + "-journal";
+    _isWriteUnfinished = fs::is_regular_file(journal) and fs::file_size(journal) > 0;
+    const NotedFile now = _look_at(_file_path);
+    if (now.counter == _noted.counter and now.state.size == _noted.state.size) _noted = now;
 }
 
 void CtStorageControl::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table)
@@ -594,6 +615,7 @@ void CtStorageControl::write_ocr(const int64_t node_id, const std::string& conte
         }
         catch (const std::exception& e) {
             ctlog::warn("{} node {}: {}", __FUNCTION__, node_id, e.what());
+            _finish_failed_write();
         }
     }
     pending_edit_db_node_buff(node_id);

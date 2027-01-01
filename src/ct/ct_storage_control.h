@@ -106,6 +106,8 @@ public:
     CtStorageSqlite*            get_storage_entity() const { return _storage.get(); }
     // Nodes of an older version that showed the page of another one, and now have their own
     size_t                      get_num_separated_shared_nodes() const { return _numSeparated; }
+    // Nodes of a damaged file that had no place in the tree
+    size_t                      get_num_recovered_nodes() const { return _numRecovered; }
 
     void pending_edit_db_node_prop(const int64_t node_id);
     void pending_edit_db_node_buff(const int64_t node_id);
@@ -137,12 +139,15 @@ private:
         fs::FileState state;
         std::string   counter; // sqlite changes it with each write
     };
-    NotedFile                          _noted;
+    mutable NotedFile                  _noted;
+    mutable bool                       _isWriteUnfinished{false}; // one of this program failed, and sqlite still has to put the old content back
+    void _finish_failed_write() const;
     static NotedFile _look_at(const fs::path& file_path);
     std::unique_ptr<CtStorageSqlite>   _storage;
     std::unique_ptr<CtTimelineStorage> _timelineStorage;
     CtStorageSyncPending               _syncPending;
     size_t                             _numSeparated{0u};
+    size_t                             _numRecovered{0u};
     bool                               _savedOnce{false};
     bool                               _isTimelineRead{false};
 

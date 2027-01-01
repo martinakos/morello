@@ -1097,6 +1097,8 @@ void CtTextView::mouseDoubleClickEvent(QMouseEvent* pEvent)
     _doubleClickTime = pEvent->timestamp();
     _doubleClickPos = pEvent->pos();
     QTextEdit::mouseDoubleClickEvent(pEvent);
+    // On an empty line Qt moves the cursor without a signal
+    _on_view_cursor_moved();
 }
 
 void CtTextView::contextMenuEvent(QContextMenuEvent* pEvent)
@@ -1156,7 +1158,10 @@ bool CtTextView::viewportEvent(QEvent* pEvent)
         else QToolTip::showText(pHelp->globalPos(), QString{_toolTip}.toHtmlEscaped(), viewport());
         return true;
     }
-    return QTextEdit::viewportEvent(pEvent);
+    const bool ret = QTextEdit::viewportEvent(pEvent);
+    // The table passes what it gets to the cell: a button that the text does not use must not come back to the table
+    if (is_table_cell() and dynamic_cast<QMouseEvent*>(pEvent)) pEvent->accept();
+    return ret;
 }
 
 // Dragging text

@@ -194,7 +194,7 @@ static void _parse_key(const std::string& text, CtCellKey& cell)
 }
 static void _parse_value(const std::string& text, std::string& value) { value = text; }
 static void _parse_value(const std::string& text, bool& value) { value = text != "0"; }
-static void _parse_value(const std::string& text, int& value) { value = std::stoi(text); }
+static void _parse_value(const std::string& text, int& value) { value = std::clamp(std::stoi(text), 0, CtWidgetDesc::MAX_SIZE); }
 static void _parse_value(const std::string& text, size_t& value) { value = std::stoul(text); }
 
 // "row,col:value;row,col:value" or "row:value;row:value"
@@ -233,7 +233,7 @@ static void _read_map(const CtWidgetDesc& desc, const char* name, std::map<Key, 
 {
     CtTableStyle style;
     auto text = [&](const char* name, std::string& value) { if (const std::string v = desc.getProperty(name); not v.empty()) value = v; };
-    style.borderWidth = CtStrUtil::stoi_or_default(desc.getProperty("border_width"), style.borderWidth);
+    style.borderWidth = std::clamp(CtStrUtil::stoi_or_default(desc.getProperty("border_width"), style.borderWidth), 0, CtWidgetDesc::MAX_SIZE);
     text("border_color", style.borderColor);
     text("table_bg_color", style.tableBgColor);
     _read_map(desc, "cell_bg_colors", style.cellBgColors);
@@ -241,7 +241,7 @@ static void _read_map(const CtWidgetDesc& desc, const char* name, std::map<Key, 
     _read_map(desc, "cell_border_colors", style.cellBorderColors);
     _read_map(desc, "cell_border_seq", style.cellBorderSeq);
     style.borderSeqCounter = static_cast<size_t>(std::max<int64_t>(0, CtStrUtil::stoll_or_default(desc.getProperty("border_seq_counter"), 0)));
-    style.rowMinHeightDefault = CtStrUtil::stoi_or_default(desc.getProperty("row_height_default"), 0);
+    style.rowMinHeightDefault = std::clamp(CtStrUtil::stoi_or_default(desc.getProperty("row_height_default"), 0), 0, CtWidgetDesc::MAX_SIZE);
     _read_map(desc, "row_heights", style.rowMinHeights);
     text("halign_default", style.tableHAlignDefault);
     text("valign_default", style.tableVAlignDefault);

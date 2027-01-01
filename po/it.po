@@ -3042,6 +3042,17 @@ msgstr ""
 "Controllo di integrità del documento salvato non riuscito. Prova File--"
 ">Salva come"
 
+msgid "Recovered Nodes"
+msgstr "Nodi recuperati"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Il documento era danneggiato. Nodi che non avevano un posto nell'albero: %s. Ora sono nel nodo \"%s\", alla fine dell'albero, e ci restano quando salvi."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Impossibile leggere o scrivere il file %s: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

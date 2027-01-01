@@ -3036,6 +3036,17 @@ msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "저장된 문서의 무결성 검사에 실패했습니다. 파일-->다른 이름으로 저장 시도"
 
+msgid "Recovered Nodes"
+msgstr "복구된 노트"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "문서가 손상되어 있었습니다. 트리에 자리가 없던 노트: %s. 이제 트리 끝의 노트 \"%s\"에 있으며, 저장해도 그곳에 남습니다."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "파일 %s을(를) 읽거나 쓸 수 없습니다: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

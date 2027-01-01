@@ -3041,6 +3041,17 @@ msgstr ""
 "Neuspešno preverjanje celovitosti shranjenega dokumenta. Poskusite Datoteka--"
 ">Shrani kot"
 
+msgid "Recovered Nodes"
+msgstr "Obnovljena vozlišča"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Dokument je bil poškodovan. Vozlišča, ki niso imela mesta v drevesu: %s. Zdaj so v vozlišču \"%s\" na koncu drevesa in tam ostanejo, ko shranite."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Datoteke %s ni bilo mogoče prebrati ali zapisati: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

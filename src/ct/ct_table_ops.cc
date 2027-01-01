@@ -118,7 +118,7 @@ std::vector<int> col_widths(const CtWidgetDesc& table)
     std::vector<int> widths;
     for (const std::string& width : str::split(table.getColWidthsStr(), ",")) {
         const QString text = QString::fromStdString(width).trimmed();
-        if (not text.isEmpty()) widths.push_back(std::max(0, text.toInt()));
+        if (not text.isEmpty()) widths.push_back(std::clamp(text.toInt(), 0, CtWidgetDesc::MAX_SIZE));
     }
     widths.resize(num_cols(table), 0);
     return widths;

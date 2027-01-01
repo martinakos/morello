@@ -102,7 +102,7 @@ void CtImage::paintEvent(QPaintEvent*)
         }
         // It cannot be read, or there is no memory to make it smaller
         if (_scaled.isNull()) {
-            _scaled = CtIcons::pixmap("ct_warning", std::max(16, std::min(pixels.width(), pixels.height()))).scaled(pixels, Qt::KeepAspectRatio);
+            _scaled = CtIcons::pixmap("ct_warning", std::clamp(std::min(pixels.width(), pixels.height()), 16, 1024)).scaled(pixels.boundedTo(QSize{4096, 4096}), Qt::KeepAspectRatio);
         }
         _scaled.setDevicePixelRatio(ratio);
     }
@@ -146,9 +146,8 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
  : CtImage{pContext, desc, pParent}
  , _origSize{size_of(desc)}
 {
-    const int w = CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0);
-    const int h = CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0);
-    _displaySize = w > 0 and h > 0 ? QSize{w, h} : _origSize;
+    const QSize stored = stored_display_size_of(desc);
+    _displaySize = stored.isEmpty() ? _origSize : stored;
     _link_changed();
 }
 
@@ -198,9 +197,15 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
     catch (const std::bad_alloc&) { return CtPixbufPtr{}; }
 }
 
-/*static*/QSize CtImagePng::display_size_of(const CtWidgetDesc& desc)
+/*static*/QSize CtImagePng::stored_display_size_of(const CtWidgetDesc& desc)
 {
     const QSize size{CtStrUtil::stoi_or_default(desc.getProperty("display_width"), 0), CtStrUtil::stoi_or_default(desc.getProperty("display_height"), 0)};
+    return size.width() > CtWidgetDesc::MAX_SIZE or size.height() > CtWidgetDesc::MAX_SIZE ? QSize{} : size;
+}
+
+/*static*/QSize CtImagePng::display_size_of(const CtWidgetDesc& desc)
+{
+    const QSize size = stored_display_size_of(desc);
     return size.isEmpty() ? size_of(desc) : size;
 }
 

@@ -3574,6 +3574,17 @@ msgstr ""
 "\n"
 "Ony basqa atpen saqtaýǵa tyrysyńyz (Faıl-->Basqasha saqtaý...)."
 
+msgid "Recovered Nodes"
+msgstr "Qalpyna keltirilgen butaqtar"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Qujat zaqymdanǵan edi. Aǵashta orny bolmaǵan butaqtar: %s. Olar endi aǵashtyń sońyndaǵy \"%s\" butaǵynda jáne saqtaǵanda sonda qalady."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "%s faılyn oqý nemese jazý múmkin bolmady: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

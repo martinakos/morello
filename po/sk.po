@@ -3043,6 +3043,17 @@ msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr ""
 "Neúspešná kontrola integrity uloženého dokumentu. Skúste Súbor-->Uložiť ako"
 
+msgid "Recovered Nodes"
+msgstr "Obnovené uzly"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Dokument bol poškodený. Uzly, ktoré nemali miesto v strome: %s. Teraz sú v uzle \"%s\" na jeho konci a po uložení tam zostanú."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Súbor %s sa nepodarilo prečítať alebo zapísať: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

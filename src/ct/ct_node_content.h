@@ -48,6 +48,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <map>
@@ -149,7 +150,8 @@ struct CtWidgetDesc {
     std::string getSyntaxHighlighting() const { return getProperty("syntax_highlighting"); }
     bool        isWidthInPixels()       const { const auto v = getProperty("width_in_pixels");    return v == "1" || v == "true"; }
     // Table
-    int         getColWidthDefault()    const { return _intProperty("col_max", 60); }
+    static constexpr int MAX_SIZE{100000}; // of a width or height in pixels. A larger one in a file is a damaged value
+    int         getColWidthDefault()    const { return std::clamp(_intProperty("col_max", 60), 0, MAX_SIZE); }
     std::string getColWidthsStr()       const { return getProperty("col_widths"); }
     // Image/Anchor
     std::string getAnchorName()         const { return getProperty("anchor"); }

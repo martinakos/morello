@@ -20,6 +20,9 @@
  */
 
 #include "ct_node_content.h"
+#include "ct_const.h"
+#include "ct_xml.h"
+#include "ct_xml_helper.h"
 #include "gtest/gtest.h"
 
 // Test basic construction and empty state
@@ -583,4 +586,85 @@ TEST(CtNodeContentTest, AppendIsTheSameAsInsertAtTheEnd)
     twice.append(appended);
     EXPECT_EQ(2u * appended.length(), twice.length());
     EXPECT_EQ(appended.getText() + appended.getText(), twice.getText());
+}
+
+// ── what the cells of a table hold is the same after each way through XML ─
+
+static CtWidgetDesc table_with_cells(const std::vector<CtCellContent>& cells)
+{
+    CtWidgetDesc table{CtAnchWidgType::TableRich};
+    for (const char* name : {"char_offset", "col_min", "col_max"}) table.setProperty(name, "0");
+    table.setProperty("justification", "left");
+    table.richTableData = {{CtCellContent{}}};
+    table.richTableData.front().front().textSpans.emplace_back("head");
+    for (const CtCellContent& cell : cells) table.richTableData.push_back({cell});
+    return table;
+}
+
+static std::string cell_in_short(const CtCellContent& cell)
+{
+    std::string ret = cell.getPlainText().raw();
+    for (const CtWidgetDesc& object : cell.embeddedWidgets) ret += " [" + std::to_string(static_cast<int>(object.type)) + " " + object.getContent() + "]";
+    return ret;
+}
+
+TEST(CellContentTest, MarkupInTheTextsAndObjectsOfACell)
+{
+    std::vector<CtCellContent> cells;
+    for (const char* text : {"plain", "a < b", "x<-y", "<b>bold</b> text", "#include <stdio.h>", "if (a < 3 && b > 2)", "R&D", "&lt; &amp; &#65;", "</rich_text>", "</cell>", "a > b", " <", "]]>"}) {
+        CtCellContent cell;
+        cell.textSpans.emplace_back(text, std::map<std::string, std::string>{{"link", "webs https://example.org/?a=1&b=<2>"}});
+        cells.push_back(cell);
+        for (const CtAnchWidgType type : {CtAnchWidgType::ImageLatex, CtAnchWidgType::CodeBox}) {
+            CtWidgetDesc object{type};
+            object.setProperty("char_offset", "0");
+            if (CtAnchWidgType::ImageLatex == type) object.setProperty("filename", CtConst::LATEX_FILENAME);
+            object.contentData = text;
+            object.setProperty("_content", text);
+            cell.embeddedWidgets = {object};
+            cells.push_back(cell);
+        }
+    }
+    CtCellContent withLine;
+    withLine.textSpans.emplace_back("line");
+    withLine.embeddedWidgets.emplace_back(CtAnchWidgType::HorizLine, std::map<std::string, std::string>{{"char_offset", "0"}, {"filename", CtConst::HORIZ_LINE_FILENAME}});
+    cells.push_back(withLine);
+
+    for (const CtCellContent& cell : cells) {
+        const std::string expected = cell_in_short(cell);
+        const CtWidgetDesc table = table_with_cells({cell});
+        EXPECT_EQ(expected, cell_in_short(CtCellContent::fromXml(cell.toXml()))) << "a cell";
+        // the timeline, and the AI agents
+        const CtWidgetDesc back = CtWidgetDesc::fromXml(table.toXml(0));
+        ASSERT_EQ(2u, back.richTableData.size());
+        EXPECT_EQ(expected, cell_in_short(back.richTableData[1][0])) << "a table";
+        // the XML of a page
+        const CtWidgetDesc ofPage = CtNodeContent::fromXml(table.toXml(0)).getWidgetDescAt(0);
+        ASSERT_EQ(2u, ofPage.richTableData.size());
+        EXPECT_EQ(expected, cell_in_short(ofPage.richTableData[1][0])) << "a page";
+        // a document: the table is read on its own
+        if (not cell.embeddedWidgets.empty() and CtAnchWidgType::CodeBox == cell.embeddedWidgets.front().type) continue; // never written
+        CtXmlDocument doc;
+        CtXmlHelper::object_to_xml(doc.create_root_node("root"), table, CtFileOffset{0});
+        CtXmlDocument part;
+        part.create_root_node_by_import(doc.get_root_node()->get_first_child("table"));
+        std::string xml = part.write_to_string();
+        xml.erase(0, xml.find("?>") + 2);
+        const CtWidgetDesc ofFile = CtWidgetDesc::fromXml(xml);
+        ASSERT_EQ(2u, ofFile.richTableData.size());
+        EXPECT_EQ(expected, cell_in_short(ofFile.richTableData[1][0])) << "a document: " << xml;
+    }
+}
+
+// Timelines have formulas that were written as they are, without "&lt;"
+TEST(CellContentTest, FormulaThatIsNotEscaped)
+{
+    for (const std::string formula : {"$a < b$", "$a<b$ & c", "\\begin{array}{c&c} x <y> \\end{array}", "$a$"}) {
+        const std::string object = "<encoded_png char_offset=\"0\" filename=\"" + std::string{CtConst::LATEX_FILENAME} + "\">" + formula + "</encoded_png>";
+        EXPECT_EQ(formula, CtWidgetDesc::fromXml(object).getContent());
+        const CtCellContent cell = CtCellContent::fromXml("<rich_text>a &lt; b</rich_text>" + object + "<rich_text>end</rich_text>");
+        EXPECT_EQ("a < bend", cell.getPlainText());
+        ASSERT_EQ(1u, cell.embeddedWidgets.size());
+        EXPECT_EQ(formula, cell.embeddedWidgets.front().getContent());
+    }
 }

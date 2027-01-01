@@ -3592,6 +3592,17 @@ msgstr ""
 "\n"
 "Попробуйте сохранить его под другим именем (Файл-->Сохранить как...)"
 
+msgid "Recovered Nodes"
+msgstr "Восстановленные ветви"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "Документ был повреждён. Ветви, у которых не было места в дереве: %s. Теперь они в ветви \"%s\" в конце дерева и останутся там после сохранения."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "Не удалось прочитать или записать файл %s: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr ""

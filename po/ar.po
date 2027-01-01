@@ -3033,6 +3033,17 @@ msgstr "تم حفظ المستند، لكن تعذر تصغير الملف."
 msgid "Failed integrity check of the saved document. Try File-->Save As"
 msgstr "فشل في التحقق من سلامة المستند المحفوظ. حاول ملف-->حفظ بإسم"
 
+msgid "Recovered Nodes"
+msgstr "الأفرع المستعادة"
+
+#, c-format
+msgid "The document was damaged. Nodes that had no place in the tree: %s. They are now in the node \"%s\" at its end, and stay there when you save."
+msgstr "كان المستند تالفًا. أفرع لم يكن لها مكان في الشجرة: %s. هي الآن في الفرع \"%s\" في آخرها، وتبقى هناك عند الحفظ."
+
+#, c-format
+msgid "The file %s could not be read or written: %s"
+msgstr "تعذرت قراءة الملف %s أو الكتابة إليه: %s"
+
 #, c-format
 msgid "The database file %s is corrupt, see log for more details."
 msgstr "قاعدة البيانات %s غير صالحة, راجع سجل البرنامج للمزيد من التفاصيل."
