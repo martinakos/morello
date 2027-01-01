@@ -25,6 +25,8 @@ cp "${BUILD}/morello" "${EXE}"
 strip -x "${EXE}"
 cp -R "${OUT}/install/share" "${RES}/share"
 cp "${ROOT}/license.txt" "${RES}/"
+# made by scripts/get_dictionaries.sh
+cp -R "${BUILD}/hunspell" "${RES}/share/morello/"
 # the texts of the dialogs of Qt, beside the ones of Morello
 QT_TRANSLATIONS="$(qtpaths --query QT_INSTALL_TRANSLATIONS)"
 cp -L "${QT_TRANSLATIONS}"/qtbase_*.qm "${RES}/share/morello/translations/"

@@ -23,6 +23,8 @@ rm -rf "${OUT}" "${OUT}.7z"
 echo "program and its data..."
 cmake --install "${BUILD}" --prefix "$(cygpath -m "${OUT_SYSTEM}")" --strip > /dev/null
 cp "${ROOT}/license.txt" "${OUT}/"
+# made by scripts/get_dictionaries.sh
+cp -r "${BUILD}/hunspell" "${OUT_SYSTEM}/share/morello/"
 
 echo "Qt..."
 windeployqt6 --release --no-translations --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler \

@@ -35,6 +35,8 @@ jobs:
                 -DCMAKE_EXE_LINKER_FLAGS="-L${BREW_PREFIX}/lib" \
                 -DUSE_NCNN=ON -DBUILD_TESTING=OFF
           cmake --build build
+      - name: Get the dictionaries
+        run: scripts/get_dictionaries.sh build
       - name: Make the app and the dmg
         run: |
           mkdir -p logs

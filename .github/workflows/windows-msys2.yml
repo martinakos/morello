@@ -23,6 +23,9 @@ jobs:
       - name: Checkout the submodules
         shell: bash
         run: git submodule update --init --depth 1 src/ncnn src/paddleocr_ncnn src/syntax-highlighting
+      - name: Get the dictionaries
+        shell: bash
+        run: scripts/get_dictionaries.sh build
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
         with:
