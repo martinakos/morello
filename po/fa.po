@@ -461,6 +461,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "پروندهٔ تغییریافته %s است. اگر به آن نیاز دارید، آن را در پوشهٔ دیگری رونوشت کنید: Morello هنگام بسته شدن آن را حذف می‌کند."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "این بخش‌های محافظت‌شده با رمز عبور قفل هستند. گره‌های پنهان در آن‌ها نیز حذف خواهند شد:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "هنگامی که از سیستم خارج شدید یا رایانه را خاموش کردید، آخرین تغییرات شما در سند ذخیره نشده بود. Morello آن‌ها را در یک نسخه ذخیره کرد که اکنون باز است:\n\n%s\n\nفایل اصلی این تغییرات را ندارد:\n\n%s\n\nاز \"ذخیره به عنوان\" استفاده کنید تا به نسخه نام و مکان بدهید."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

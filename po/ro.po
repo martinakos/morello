@@ -466,6 +466,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Fișierul modificat este %s. Copiați-l în alt dosar dacă aveți nevoie de el: Morello îl șterge la închidere."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Aceste zone protejate cu parolă sunt blocate. Nodurile ascunse în ele vor fi de asemenea șterse:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Când v-ați deconectat sau ați oprit calculatorul, ultimele modificări nu erau salvate în document. Morello le-a salvat într-o copie, care este deschisă acum:\n\n%s\n\nFișierul original nu conține aceste modificări:\n\n%s\n\nFolosiți \"Salvează ca\" pentru a da copiei un nume și un loc."
+
 msgid "About Morello"
 msgstr "Despre Morello"
 

@@ -468,6 +468,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Το αλλαγμένο αρχείο είναι το %s. Αντιγράψτε το σε άλλον φάκελο αν το χρειάζεστε: το Morello το διαγράφει όταν κλείνει."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Αυτές οι περιοχές που προστατεύονται με κωδικό είναι κλειδωμένες. Οι κόμβοι που είναι κρυμμένοι σε αυτές θα διαγραφούν επίσης:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Όταν αποσυνδεθήκατε ή τερματίσατε τον υπολογιστή, οι τελευταίες αλλαγές σας δεν είχαν αποθηκευτεί στο έγγραφο. Το Morello τις αποθήκευσε σε ένα αντίγραφο, που είναι τώρα ανοιχτό:\n\n%s\n\nΤο αρχικό αρχείο δεν περιέχει αυτές τις αλλαγές:\n\n%s\n\nΧρησιμοποιήστε το \"Αποθήκευση ως\" για να δώσετε στο αντίγραφο όνομα και θέση."
+
 msgid "About Morello"
 msgstr "Περί Morello"
 

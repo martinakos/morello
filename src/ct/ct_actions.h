@@ -383,8 +383,10 @@ private:
     bool _is_there_table_or_error(const bool to_change = true);
     // Changes the current table as one step for the undo, and goes to a cell of it
     void _table_change(const std::string& description, const std::function<bool(CtWidgetDesc& table, size_t& row, size_t& col)>& f_change, bool keep_focus = false);
-    // The pixels are the same without a picture
-    void _image_change(const CtPixbufPtr& picture, const QSize& size, const std::string& description);
+    // Gives the current picture this content, shown with this size
+    void _image_change(CtWidgetDesc desc, const QSize& origSize, const QSize& size, const std::string& description);
+    // Nothing changes when the picture cannot be read or the new one cannot be made
+    void _image_pixels_change(const std::function<CtPixbufPtr(const CtPixbuf&)>& f_change, const QSize& size, const std::string& description);
     void _table_column_width(const int change);
     void _table_cell_align(const std::string& halign);
     void _object_to_clipboard(CtAnchoredWidget* pWidget, const bool cut);

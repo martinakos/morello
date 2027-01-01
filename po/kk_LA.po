@@ -484,6 +484,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Ózgertilgen faıl: %s. Qajet bolsa, ony basqa qaltaǵa kóshirińiz: Morello jabylǵanda ony joıady."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Qupıa sózben qorǵalǵan bul aımaqtar qulyptaýly. Olardaǵy jasyryn túıinder de joıylady:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Júıeden shyqqanda nemese kompıýterdi óshirgende sońǵy ózgeristerińiz qujatta saqtalmaǵan edi. Morello olardy kóshirmede saqtady, ol qazir ashyq:\n\n%s\n\nBastapqy faılda bul ózgerister joq:\n\n%s\n\nKóshirmege ataý men oryn berý úshin \"Basqasha saqtaý\" komandasyn qoldanyńyz."
+
 msgid "About Morello"
 msgstr "Málimetter"
 

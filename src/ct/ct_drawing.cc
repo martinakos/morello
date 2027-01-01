@@ -397,12 +397,6 @@ void CtDrawingOverlay::setDrawingMode(bool on)
     _drawingMode = on;
     if (not on) {
         (void)cancelDrag();
-        _previewActive = false;
-        _polylineActive = false;
-        _polylinePoints.clear();
-        _bezierActive = false;
-        _bezierPhase = 0;
-        _bezierPoints.clear();
         _textRequest.reset();
         _hideToolbar();
         unsetCursor();
@@ -427,8 +421,8 @@ void CtDrawingOverlay::setDrawingMode(bool on)
 // What is being dragged or drawn is left as it was before
 bool CtDrawingOverlay::cancelDrag()
 {
-    if (CtDrawingDragType::None == _dragType) return false;
-    const bool changesCanvas = CtDrawingDragType::CreateCanvas != _dragType and CtDrawingDragType::SelectBand != _dragType;
+    if (not is_in_the_middle()) return false;
+    const bool changesCanvas = CtDrawingDragType::None != _dragType and CtDrawingDragType::CreateCanvas != _dragType and CtDrawingDragType::SelectBand != _dragType;
     if (changesCanvas and _canvasBeforeDrag and _selectedCanvasIdx >= 0) {
         // The page that is shown can be another one already
         const auto pNode = _dragNode.lock();
@@ -436,11 +430,26 @@ bool CtDrawingOverlay::cancelDrag()
             pNode->getDrawingCanvasesMut()[static_cast<size_t>(_selectedCanvasIdx)] = *_canvasBeforeDrag;
         }
     }
-    if (CtDrawingDragType::Draw == _dragType) _previewActive = false;
+    _previewActive = false;
+    // A line of several clicks
+    _polylineActive = false;
+    _polylinePoints.clear();
+    _bezierActive = false;
+    _bezierPhase = 0;
+    _bezierPoints.clear();
     _dragType = CtDrawingDragType::None;
     _canvasBeforeDrag.reset();
     _redraw();
     return true;
+}
+
+// The chosen strokes and what is half drawn belong to one canvas
+void CtDrawingOverlay::_chooseCanvas(const int canvasIdx)
+{
+    if (canvasIdx == _selectedCanvasIdx) return;
+    (void)cancelDrag();
+    _clearStrokeSelection();
+    _selectedCanvasIdx = canvasIdx;
 }
 
 void CtDrawingOverlay::_cancelAndLeave()
@@ -2144,8 +2153,8 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
         // The menu takes the release of the left button
         (void)cancelDrag();
         int ci = _hitTestCanvas(event->x, event->y, hScroll, vScroll, zoom);
+        _chooseCanvas(ci);
         if (ci >= 0) {
-            _selectedCanvasIdx = ci;
             auto* bridge2 = _pMainWin->get_command_bridge();
             if (bridge2 && bridge2->isActive()) {
                 auto nm = bridge2->getDocumentModel()->getNodeById(_pMainWin->curr_tree_iter().get_node_id());
@@ -2157,8 +2166,6 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
                 }
             }
             _redraw();
-        } else {
-            _selectedCanvasIdx = -1;
         }
         _showContextMenu(event);
         return true;
@@ -2185,10 +2192,8 @@ bool CtDrawingOverlay::_onButtonPress(const PointerEvent* event)
     }
 
     if (_selectedCanvasIdx != ci) {
-        _selectedCanvasIdx = ci;
+        _chooseCanvas(ci);
         _showToolbar();
-    } else {
-        _selectedCanvasIdx = ci;
     }
     setFocus();
 
@@ -3137,7 +3142,7 @@ bool CtDrawingOverlay::_onButtonRelease(const PointerEvent* event)
 
             auto nodeModel = bridge->getDocumentModel()->getNodeById(treeIter.get_node_id());
             if (nodeModel) {
-                _selectedCanvasIdx = static_cast<int>(nodeModel->getDrawingCanvases().size()) - 1;
+                _chooseCanvas(static_cast<int>(nodeModel->getDrawingCanvases().size()) - 1);
                 _showToolbar();
             }
             _pMainWin->update_window_save_needed(CtSaveNeededUpdType::None, true);
@@ -3956,6 +3961,7 @@ void CtDrawingOverlay::_canvasProperties()
 
 void CtDrawingOverlay::_canvasRemove()
 {
+    (void)cancelDrag();
     const CtDrawingCanvas* const pCanvas = _selectedCanvas();
     if (not pCanvas) return;
     CtCommandBridge* const bridge = _pMainWin->get_command_bridge();

@@ -66,9 +66,13 @@ public:
     std::string shown_surface(const std::string& colour) const;
     std::string shown_ink(const std::string& colour, const std::string& behind = "") const;
 
+    // The document of which this file is a copy made at the end of a session, or nothing
+    std::string get_original_of_rescued(const fs::path& filepath) const;
+
     // [state]
     CtRecentDocsRestore                         recentDocsRestore;
     CtRecentDocsFilepaths                       recentDocsFilepaths;
+    std::map<std::string, std::string>          rescuedDocs; // a copy made at the end of a session -> its document
     CtLatestSearches                            latestSearches;
     CtLatestSearches                            latestReplaces;
     int                                         uiListsVersion{UI_LISTS_VERSION}; // of the lists of buttons and of menu entries

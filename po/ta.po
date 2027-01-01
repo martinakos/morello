@@ -458,6 +458,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "மாற்றப்பட்ட கோப்பு %s. உங்களுக்குத் தேவைப்பட்டால் அதை வேறொரு கோப்புறைக்கு நகலெடுக்கவும்: Morello மூடும்போது அதை நீக்குகிறது."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "கடவுச்சொல்லால் பாதுகாக்கப்பட்ட இந்தப் பகுதிகள் பூட்டப்பட்டுள்ளன. அவற்றில் மறைந்துள்ள முனைகளும் நீக்கப்படும்:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "நீங்கள் வெளியேறியபோது அல்லது கணினியை அணைத்தபோது, உங்கள் கடைசி மாற்றங்கள் ஆவணத்தில் சேமிக்கப்படவில்லை. Morello அவற்றை ஒரு நகலில் சேமித்தது, அது இப்போது திறந்துள்ளது:\n\n%s\n\nஅசல் கோப்பில் இந்த மாற்றங்கள் இல்லை:\n\n%s\n\nநகலுக்குப் பெயரும் இடமும் கொடுக்க \"வேறு பெயரில்சேமி\" என்பதைப் பயன்படுத்தவும்."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

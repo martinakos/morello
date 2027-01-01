@@ -50,7 +50,7 @@ The buttons for lines, shapes, and rotate and scale open a menu:
 
 ![The menu with rotate and scale](images/canvas-menu-3.png)
 
-- **Polyline:** click once for each point, and double-click to finish.
+- **Polyline:** click once for each point, and double-click to finish. `Ctrl+Z`, a right-click or a click on another canvas cancels a polyline or a curve that is not finished.
 - **Bezier curve:** when the curve is finished, select it and drag its round handles to change its shape.
 - **Text:** double-click a text with the Text tool to change it.
 

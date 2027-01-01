@@ -461,6 +461,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Spremenjena datoteka je %s. Če jo potrebujete, jo kopirajte v drugo mapo: Morello jo ob zapiranju izbriše."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Ta območja, zaščitena z geslom, so zaklenjena. Vozlišča, ki so v njih skrita, bodo prav tako izbrisana:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Ko ste se odjavili ali izklopili računalnik, vaše zadnje spremembe niso bile shranjene v dokumentu. Morello jih je shranil v kopijo, ki je zdaj odprta:\n\n%s\n\nIzvirna datoteka nima teh sprememb:\n\n%s\n\nZ ukazom \"Shrani kot\" dajte kopiji ime in mesto."
+
 msgid "About Morello"
 msgstr "O Morello aplikaciji"
 

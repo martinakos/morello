@@ -31,6 +31,7 @@
 #include "ct_protected_area.h"
 #include <gtest/gtest.h>
 #include <fstream>
+#include <QClipboard>
 #include <QInputMethodEvent>
 #include <QMessageBox>
 #include <QMimeData>
@@ -898,6 +899,99 @@ TEST_F(TypingTest, FormatOfListLines)
         EXPECT_EQ(after.toXml(), buildContentFromBuffer(buffer()).toXml());
         expect_page_is_the_model();
     }
+}
+
+// What is put at the start of a line has the format of the line, also in the document in memory and after the steps
+TEST_F(TypingTest, FormatAtTheStartOfALine)
+{
+    const std::map<std::string, std::string> format{{"scale", "h2"}, {"justification", "center"}, {"indent", "2"}};
+    CtTextView& view = _pWin->get_text_view();
+    const auto f_key = [&](const int key, const Qt::KeyboardModifiers modifiers = Qt::NoModifier) { GuiEventSimulator::simulate_key_press(&view, key, modifiers); };
+    const auto f_paste = [&]() { GuiEventSimulator::simulate_shortcut(&view, Qt::Key_V, Qt::ControlModifier); };
+    // The document in memory can have two parts with the same format
+    const auto f_letters = [](const CtNodeContent& content) {
+        std::vector<std::pair<char32_t, std::map<std::string, std::string>>> letters;
+        for (const CtContentElement& element : content.getElements()) for (const char32_t c : element.textSpan.text) letters.emplace_back(c, element.textSpan.attributes);
+        return letters;
+    };
+    const auto f_expect_model = [&]() {
+        EXPECT_TRUE(f_letters(bridge().getDocumentModel()->getNodeById(_letterId)->getContent()) == f_letters(buildContentFromBuffer(buffer())))
+            << bridge().getDocumentModel()->getNodeById(_letterId)->getContent().toXml() << "\n" << buildContentFromBuffer(buffer()).toXml();
+    };
+    struct Case { const char* name; std::function<void()> f_change; std::string text; int numPlain; /*positions of the new text without a format*/ };
+    const std::string bullet = _pWin->get_ct_config()->charsListbul[0].raw();
+    for (const Case& test : std::vector<Case>{
+            {"a word", [&]() { type("one"); }, "oneHead", 0},
+            {"two words", [&]() { type("one two "); }, "one two Head", 0},
+            {"input method", [&]() {
+                QInputMethodEvent event;
+                event.setCommitString("one");
+                QApplication::sendEvent(&view, &event);
+            }, "oneHead", 0},
+            {"paste", [&]() { QApplication::clipboard()->setText("one"); f_paste(); }, "oneHead", 0},
+            {"paste lines", [&]() { QApplication::clipboard()->setText("one\ntwo"); f_paste(); }, "one\ntwoHead", 4},
+            {"enter", [&]() { f_key(Qt::Key_Return); }, "\nHead", 1},
+            {"enter and a letter", [&]() { f_key(Qt::Key_Return); type("x"); }, "\nxHead", 1},
+            {"list", [&]() { _pWin->get_ct_actions()->list_bulleted_handler(); }, bullet + " Head", 0},
+            {"symbol", [&]() { type("* "); }, bullet + " Head", 0}}) {
+        for (const std::string before : {"", "a\n"}) {
+            SCOPED_TRACE(std::string{test.name} + ", after '" + before + "'");
+            buffer()->set_text("");
+            buffer()->insert_with_attributes(buffer()->begin(), before + "Head\nend", {});
+            const int start = static_cast<int>(before.size());
+            for (const auto& [property, value] : format) {
+                buffer()->apply_tag_by_name(buffer()->get_tag_table()->name_exist_or_create(property, value), buffer()->get_iter_at_offset(start), buffer()->get_iter_at_offset(start + 4));
+            }
+            _pWin->get_command_bridge()->cancelTextEditSession();
+            bridge().getDocumentModel()->getNodeById(_letterId)->getContent() = buildContentFromBuffer(buffer());
+            bridge().beginTextEditSession(_letterId);
+            const CtNodeContent content = buildContentFromBuffer(buffer());
+            f_expect_model();
+            const size_t stepsBefore = steps();
+            place(start);
+            test.f_change();
+            _pWin->text_undo_point(view);
+            EXPECT_EQ(before + test.text + "\nend", text());
+            const int numNew = static_cast<int>(CtString{test.text}.size()) - 4;
+            for (int i = 0; i < numNew; ++i) {
+                EXPECT_EQ(i < test.numPlain ? (std::map<std::string, std::string>{}) : format, buffer()->get_iter_at_offset(start + i).get_attributes()) << i;
+            }
+            EXPECT_EQ(format, buffer()->get_iter_at_offset(start + numNew).get_attributes());
+            const CtNodeContent after = buildContentFromBuffer(buffer());
+            f_expect_model();
+            ASSERT_GT(steps(), stepsBefore);
+            while (steps() > stepsBefore) {
+                step_back();
+                f_expect_model();
+            }
+            EXPECT_EQ(content.toXml(), buildContentFromBuffer(buffer()).toXml());
+            while (bridge().canRedo()) {
+                step_ahead();
+                f_expect_model();
+            }
+            EXPECT_EQ(after.toXml(), buildContentFromBuffer(buffer()).toXml());
+        }
+    }
+}
+
+// A picture takes the alignment of the line
+TEST_F(TypingTest, ObjectAtTheStartOfALine)
+{
+    const std::map<std::string, std::string> format{{"justification", "center"}};
+    buffer()->set_text("");
+    buffer()->insert_with_attributes(buffer()->begin(), "Head", format);
+    _pWin->text_undo_point(_pWin->get_text_view());
+    place(0);
+    _pWin->get_ct_actions()->object_insert(CtImagePng::make_desc(CtPixbuf::create(20, 20)), "Insert image");
+    const auto f_alignment = [this]() { return buildContentFromBuffer(buffer()).getElements().at(0).widget.getProperty("justification"); };
+    EXPECT_EQ("center", f_alignment());
+    expect_page_is_the_model();
+    step_back();
+    EXPECT_EQ("Head", text());
+    expect_page_is_the_model();
+    step_ahead();
+    EXPECT_EQ("center", f_alignment());
+    expect_page_is_the_model();
 }
 
 // An accent waits for its letter, and the whole page is selected

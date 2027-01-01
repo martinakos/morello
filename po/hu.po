@@ -461,6 +461,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "A megváltozott fájl: %s. Ha szüksége van rá, másolja egy másik mappába: a Morello bezáráskor törli."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Ezek a jelszóval védett területek zárolva vannak. A bennük elrejtett csomópontok is törlődnek:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Amikor kijelentkezett vagy leállította a számítógépet, a legutóbbi módosításai nem voltak elmentve a dokumentumban. A Morello egy másolatba mentette őket, amely most meg van nyitva:\n\n%s\n\nAz eredeti fájl nem tartalmazza ezeket a módosításokat:\n\n%s\n\nA \"Mentés másként\" paranccsal adjon nevet és helyet a másolatnak."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

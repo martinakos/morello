@@ -32,6 +32,8 @@ You can choose a colour from the palette, add your own with **+**, or press **Re
 
 ![The window to choose a colour](images/colour-window.png)
 
+Text that you type or paste at the start of a line takes the heading, alignment and indent of the line.
+
 To use the same format in another place, click the formatted text and press **Copy Format**. Then select the other text and press **Apply Format** (`F7`). **Apply Format** also repeats the last format that you used.
 
 A triple click selects a line. To select the whole paragraph instead, tick **At Triple Click Select the Whole Paragraph** in **Preferences > Text**.

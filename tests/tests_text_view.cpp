@@ -393,6 +393,209 @@ TEST_F(TextViewTest, ListLinesKeepTheirFormat)
     EXPECT_EQ(format, buffer->get_iter_at_line(2).get_attributes());
 }
 
+// What is put at the start of a line takes its heading, alignment and indentation, which the first character decides
+TEST_F(TextViewTest, StartOfALineKeepsItsFormat)
+{
+    using Attributes = std::map<std::string, std::string>;
+    const Attributes format{{"scale", "h2"}, {"justification", "center"}, {"indent", "2"}};
+    Attributes bold = format;
+    bold["weight"] = "heavy";
+    const auto f_alignment = [this](const int line) { return view.document()->findBlockByNumber(line).blockFormat().alignment(); };
+    const auto f_commit = [this](const char* text) {
+        QInputMethodEvent commit;
+        commit.setCommitString(QString::fromUtf8(text));
+        QCoreApplication::sendEvent(&view, &commit);
+    };
+    const std::vector<std::pair<const char*, std::function<void()>>> ways{
+        {"letter", [this]() { type("x"); }},
+        {"input method", [&]() { f_commit("漢字"); }},
+        {"emoji", [this]() { view.insert_typed_text(CtString{"😀"}); }},
+    };
+    for (const auto& [name, f_way] : ways) {
+        for (const std::string before : {"", "a\n", "\n"}) {
+            SCOPED_TRACE(std::string{name} + ", after '" + before + "'");
+            const int start = static_cast<int>(before.size()), line = before.empty() ? 0 : 1;
+            buffer->set_text(before);
+            add("Head", bold);
+            add("\nbelow");
+            cursor(start);
+            f_way();
+            EXPECT_EQ(format, buffer->get_iter_at_offset(start).get_attributes()) << "the bold is of the letters";
+            EXPECT_EQ(Qt::AlignHCenter, f_alignment(line));
+            // and the next letter has the format on both sides
+            const int next = cursor();
+            EXPECT_GT(next, start);
+            type("y");
+            EXPECT_EQ(format, buffer->get_iter_at_offset(next).get_attributes());
+            EXPECT_EQ(bold, buffer->get_iter_at_offset(next + 1).get_attributes());
+            // in the middle and at the end of a line it is as before
+            cursor(next + 3);
+            type("z");
+            EXPECT_EQ(bold, buffer->get_iter_at_offset(next + 3).get_attributes());
+            cursor(buffer->get_char_count());
+            type("z");
+            EXPECT_EQ(Attributes{}, buffer->get_iter_at_offset(buffer->get_char_count() - 1).get_attributes());
+        }
+    }
+    // Enter makes an empty line above, and the heading stays
+    for (const std::string before : {"", "a\n"}) {
+        SCOPED_TRACE(before);
+        const int start = static_cast<int>(before.size()), line = before.empty() ? 0 : 1;
+        buffer->set_text(before);
+        add("Head", format);
+        cursor(start);
+        key(Qt::Key_Return);
+        EXPECT_EQ(before + "\nHead", text());
+        EXPECT_EQ(Attributes{}, buffer->get_iter_at_offset(start).get_attributes());
+        EXPECT_EQ(format, buffer->get_iter_at_offset(start + 1).get_attributes());
+        EXPECT_EQ(Qt::AlignHCenter, f_alignment(line + 1));
+        // what is typed in it is normal text, and Backspace takes the line away again
+        cursor(start);
+        type("x");
+        EXPECT_EQ(Attributes{}, buffer->get_iter_at_offset(start).get_attributes());
+        key(Qt::Key_Backspace);
+        cursor(start + 1);
+        key(Qt::Key_Backspace);
+        EXPECT_EQ(before + "Head", text());
+        EXPECT_EQ(format, buffer->get_iter_at_offset(start).get_attributes());
+        EXPECT_EQ(Qt::AlignHCenter, f_alignment(line));
+    }
+    // A new line of a list, in the middle of a line with a format
+    buffer->set_text("");
+    add("1. one two", format);
+    cursor(6);
+    key(Qt::Key_Return);
+    EXPECT_EQ("1. one\n2.  two", text());
+    EXPECT_EQ(format, buffer->get_iter_at_line(1).get_attributes());
+    // Two lines that become one: each part has its own format, and the first one decides
+    buffer->set_text("plain\n");
+    add("Head", format);
+    cursor(6);
+    key(Qt::Key_Backspace);
+    EXPECT_EQ("plainHead", text());
+    EXPECT_EQ(Attributes{}, buffer->begin().get_attributes());
+    EXPECT_EQ(format, buffer->get_iter_at_offset(5).get_attributes());
+    cursor(5);
+    type("x");
+    EXPECT_EQ(Attributes{}, buffer->get_iter_at_offset(5).get_attributes());
+    // An empty line has a format when its line end has it
+    for (const bool has : {false, true}) {
+        buffer->set_text("a\n");
+        add("\n", has ? format : Attributes{});
+        add("b");
+        cursor(2);
+        type("x");
+        EXPECT_EQ("a\nx\nb", text());
+        EXPECT_EQ(has ? format : Attributes{}, buffer->get_iter_at_offset(2).get_attributes());
+    }
+    // The first letters are replaced
+    buffer->set_text("a\n");
+    add("Head", format);
+    buffer->select_range(buffer->get_iter_at_offset(2), buffer->get_iter_at_offset(4));
+    type("x");
+    EXPECT_EQ("a\nxad", text());
+    EXPECT_EQ(format, buffer->get_iter_at_offset(2).get_attributes());
+    // Text of several lines: only its last one becomes a part of the line
+    buffer->set_text("");
+    add("Head", format);
+    buffer->insert(buffer->begin(), "one\ntwo ");
+    EXPECT_EQ("one\ntwo Head", text());
+    EXPECT_EQ(Attributes{}, buffer->begin().get_attributes());
+    EXPECT_EQ(Attributes{}, buffer->get_iter_at_offset(3).get_attributes());
+    EXPECT_EQ(format, buffer->get_iter_at_offset(4).get_attributes());
+    EXPECT_EQ(format, buffer->get_iter_at_offset(7).get_attributes());
+    // A line becomes a list, and a symbol is made from what is typed
+    for (const char* const after : {"☐ Head", "• Head", "1. Head"}) {
+        buffer->set_text("a\n");
+        add("Head", format);
+        cursor(3);
+        CtList{&config, buffer}.list_handler('1' == after[0] ? CtListType::Number : CtString{after}.startsWith(QString::fromUtf8("☐")) ? CtListType::Todo : CtListType::Bullet);
+        EXPECT_EQ(std::string{"a\n"} + after, text());
+        EXPECT_EQ(format, buffer->get_iter_at_offset(2).get_attributes()) << after;
+    }
+    buffer->set_text("");
+    add("Head", format);
+    cursor(0);
+    type("* ");
+    EXPECT_EQ("• Head", text());
+    EXPECT_EQ(format, buffer->begin().get_attributes());
+    // Tab over selected lines
+    buffer->set_text("");
+    add("Head\nmore", format);
+    buffer->select_range(buffer->begin(), buffer->end());
+    key(Qt::Key_Tab);
+    EXPECT_NE("Head\nmore", text());
+    for (int line = 0; line < 2; ++line) EXPECT_EQ(format, buffer->get_iter_at_line(line).get_attributes()) << line;
+    // before a picture, the alignment of its line
+    CtWidgetDesc desc = CtImagePng::make_desc(picture(20, 20));
+    for (const char* const alignment : {"center", "left"}) {
+        buffer->set_text("");
+        desc.setProperty("justification", alignment);
+        (void)add_object(desc);
+        cursor(0);
+        type("x");
+        EXPECT_EQ((std::string{"left"} == alignment ? Attributes{} : Attributes{{"justification", alignment}}), buffer->begin().get_attributes());
+    }
+}
+
+// A page with one format, without tags
+TEST_F(TextViewTest, StartOfALineOfPlainText)
+{
+    buffer->set_text("a\nb");
+    cursor(2);
+    type("x");
+    EXPECT_EQ("a\nxb", text());
+    EXPECT_EQ("", tag_names(2));
+}
+
+TEST_F(TextViewTest, PasteAtTheStartOfALine)
+{
+    using Attributes = std::map<std::string, std::string>;
+    const Attributes format{{"scale", "h2"}, {"justification", "center"}, {"indent", "2"}};
+    const Attributes right{{"justification", "right"}, {"scale", "h1"}, {"weight", "heavy"}};
+    struct Case { const char* name; std::vector<std::pair<std::string, Attributes>> pasted; Attributes line; std::vector<Attributes> expected; };
+    Attributes rightInLine = format;
+    rightInLine["scale"] = "h1";
+    rightInLine["weight"] = "heavy";
+    for (const Case& test : std::vector<Case>{
+            {"plain text", {{"x", {}}}, format, {format}},
+            {"its own heading, in the line", {{"x", right}}, format, {rightInLine}},
+            {"two formats", {{"x", {}}, {"y", {{"weight", "heavy"}}}}, {{"indent", "1"}}, {{{"indent", "1"}}, {{"indent", "1"}, {"weight", "heavy"}}}},
+            {"a line and a part of one", {{"x\ny", {}}}, format, {{}, {}, format}},
+            {"a whole line", {{"x\n", right}}, format, {right, right}},
+            {"in a plain line", {{"x", right}}, {}, {{{"scale", "h1"}, {"weight", "heavy"}}}}}) {
+        SCOPED_TRACE(test.name);
+        for (const std::string before : {"", "a\n"}) {
+            buffer->set_text(before);
+            add("Head", test.line);
+            CtNodeContent content;
+            for (const auto& [text, attributes] : test.pasted) content.append(CtString{text}, attributes);
+            const int start = static_cast<int>(before.size());
+            const int end = insertContent(buffer, start, content);
+            for (size_t i = 0; i < test.expected.size(); ++i) {
+                EXPECT_EQ(test.expected[i], buffer->get_iter_at_offset(start + static_cast<int>(i)).get_attributes()) << i;
+            }
+            EXPECT_EQ(static_cast<int>(start + test.expected.size()), end);
+            EXPECT_EQ(test.line, buffer->get_iter_at_offset(end).get_attributes());
+        }
+    }
+    // An empty line takes the format of what is pasted, and an object the alignment of its line
+    buffer->set_text("a\n\nb");
+    CtNodeContent content;
+    content.append(CtString{"x"}, right);
+    (void)insertContent(buffer, 2, content);
+    EXPECT_EQ(right, buffer->get_iter_at_offset(2).get_attributes());
+    buffer->set_text("");
+    add("Head", format);
+    CtWidgetDesc desc = CtImagePng::make_desc(picture(20, 20));
+    desc.setProperty("justification", "left");
+    CtNodeContent object;
+    object.append(desc);
+    (void)insertContent(buffer, 0, object);
+    EXPECT_EQ("center", buildContentFromBuffer(buffer).getElements().at(0).widget.getProperty("justification"));
+    EXPECT_EQ(Qt::AlignHCenter, view.document()->firstBlock().blockFormat().alignment());
+}
+
 TEST_F(TextViewTest, LongNumbersAreNoList)
 {
     for (const std::string number : {"2147483647", "2147483648", "9781234567897", "99999999999999999999999"}) {

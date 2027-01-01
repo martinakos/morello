@@ -316,13 +316,18 @@ public:
     using RunFunc = std::function<void(int offset, const CtString& text, const std::map<std::string, std::string>& attributes, const CtChildAnchorPtr& pAnchor)>;
     void for_each_run(int start, int end, const RunFunc& f_run) const;
 
-    // They return the end of the new text. It takes the tags that are on both sides of it
+    // They return the end of the new text. It takes the tags that are on both sides of it. What insert() puts at the start
+    // of a line also takes the format of the line
     CtTextIter insert(const CtTextIter& pos, const CtString& text);
     CtTextIter insert(const CtTextIter& pos, const char32_t c) { return insert(pos, CtString(1u, c)); }
     CtTextIter insert_with_tags_by_name(const CtTextIter& pos, const CtString& text, const std::vector<CtString>& tag_names);
     // Only with these, whatever the text around it has
     CtTextIter insert_with_only_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes);
     CtTextIter insert_with_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes);
+    // The heading, alignment and indentation of the line that starts here. Nothing inside of a line, or when the line has none
+    const std::map<std::string, std::string>& line_attributes_at(int offset) const { return _pTagTable->set_attributes(_with_line_format(0, offset)); }
+    // Of the text that signal_insert() is about
+    const std::map<std::string, std::string>& inserted_attributes() const { return _pTagTable->set_attributes(_insertedSetId); }
     CtTextIter insert_at_cursor(const CtString& text);
     CtTextIter erase(const CtTextIter& start, const CtTextIter& end);
     bool erase_selection();
@@ -388,6 +393,7 @@ private:
     const Line& _line_at(int offset) const;
     const Line::Run* _run_at(int offset) const;
     int _set_at(int offset) const;                       // 0 outside the text
+    int _with_line_format(int setId, int offset) const;
     CtTextIter _insert(const CtTextIter& pos, const CtString& text, int setId);
     void _set_tag(const CtTextTagPtr& pTag, const CtTextIter& start, const CtTextIter& end, bool on);
     void _change_sets(int start, int end, const std::function<int(int)>& f_new_set);
@@ -403,6 +409,7 @@ private:
     int _nextAnchorId{1};
     int _wrappingIndent{0};
     int _formatsRevision{0};
+    int _insertedSetId{0};
     bool _modified{false};
     mutable Line _lines[2];
     mutable int _lineLast{0};

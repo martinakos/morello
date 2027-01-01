@@ -459,6 +459,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "बदली हुई फ़ाइल %s है। यदि आपको इसकी ज़रूरत है, तो इसे किसी दूसरे फ़ोल्डर में कॉपी करें: Morello बंद होते समय इसे हटा देता है।"
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "पासवर्ड से सुरक्षित ये क्षेत्र बंद हैं। इनमें छिपे नोड भी हटा दिए जाएँगे:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "जब आपने लॉग आउट किया या कंप्यूटर बंद किया, तब आपके अंतिम बदलाव दस्तावेज़ में सहेजे नहीं गए थे। Morello ने उन्हें एक प्रति में सहेजा, जो अब खुली है:\n\n%s\n\nमूल फ़ाइल में ये बदलाव नहीं हैं:\n\n%s\n\nप्रति को नाम और जगह देने के लिए \"इस रूप सहेजें\" का उपयोग करें।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

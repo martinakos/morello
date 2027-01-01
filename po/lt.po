@@ -461,6 +461,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Pakeistas failas yra %s. Jei jo reikia, nukopijuokite jį į kitą aplanką: užsidarydama Morello jį ištrina."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Šios slaptažodžiu apsaugotos sritys yra užrakintos. Jose paslėpti mazgai taip pat bus ištrinti:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Kai atsijungėte arba išjungėte kompiuterį, paskutiniai jūsų pakeitimai nebuvo išsaugoti dokumente. Morello juos išsaugojo kopijoje, kuri dabar atverta:\n\n%s\n\nPradiniame faile šių pakeitimų nėra:\n\n%s\n\nNaudokite \"Išsaugoti kaip\", kad suteiktumėte kopijai pavadinimą ir vietą."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

@@ -22,6 +22,7 @@
 #include "ct_actions.h"
 #include "ct_cairo.h"
 #include "ct_command_bridge.h"
+#include "ct_dialogs.h"
 #include "ct_drawing.h"
 #include "ct_drawing_commands.h"
 #include "ct_node_commands.h"
@@ -29,7 +30,9 @@
 #include <QClipboard>
 #include <QFrame>
 #include <QMenu>
+#include <QMessageBox>
 #include <QScrollBar>
+#include <QTimer>
 #include <QToolButton>
 #include <cmath>
 
@@ -786,4 +789,161 @@ TEST_F(DrawingGuiTest, ColoursThatAreNotColoursAreBlack)
     f_colours("#zzzzzz", "#ff0000", Qt::black, Qt::red);
     f_colours("#ffffff", "#1234zz", Qt::white, Qt::black);
     f_colours("#ffffff", "", Qt::white, Qt::black);
+}
+
+// A line with many points or a curve: between its clicks no button is down. What cancels a drag cancels it too,
+// and a line never begins on one canvas and ends on another one
+TEST_F(DrawingGuiTest, StepsAndOtherCanvasesDuringAHalfDrawnLine)
+{
+    make_canvas();
+    drag({550, 100}, {850, 400}); // the second canvas
+    ASSERT_EQ(2u, canvases().size());
+    pOverlay->setCurrentTool(CtDrawingTool::Pencil);
+    drag({200, 200}, {250, 230});
+    drag({200, 300}, {250, 330});
+    undo(); // there is a step to redo
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const std::vector<std::string> undoSteps = undo_steps();
+    const std::vector<std::string> redoSteps = pWin->get_command_bridge()->getRedoStackDescriptions();
+    ASSERT_EQ(1u, redoSteps.size());
+    const auto f_right_click = [this](const QPoint& at) {
+        QTest::mousePress(pOverlay, Qt::RightButton, Qt::NoModifier, at);
+        QApplication::processEvents();
+        if (QWidget* const pMenu = QApplication::activePopupWidget()) pMenu->close();
+        QTest::mouseRelease(pOverlay, Qt::RightButton, Qt::NoModifier, at);
+    };
+    const std::vector<std::pair<const char*, std::function<void()>>> actions{
+        {"undo", [this]() { undo(); }},
+        {"redo", [this]() { redo(); }},
+        {"right click", [&]() { f_right_click({300, 350}); }},
+        {"right click on the other canvas", [&]() { f_right_click({700, 300}); }},
+        {"other canvas", [this]() { click({700, 300}); pOverlay->cancelDrag(); }},
+    };
+    for (const char* const line : {"Polyline", "Bezier Curve"}) {
+        for (const auto& [name, action] : actions) {
+            SCOPED_TRACE(std::string{line} + ", " + name);
+            click({120, 380}); // the first canvas
+            choose(line);
+            click({150, 150});
+            click({300, 180});
+            ASSERT_TRUE(pOverlay->is_in_the_middle());
+            action();
+            EXPECT_FALSE(pOverlay->is_in_the_middle());
+            expect_same_canvases(before, canvases());
+            EXPECT_EQ(undoSteps, undo_steps());
+            EXPECT_EQ(redoSteps, pWin->get_command_bridge()->getRedoStackDescriptions());
+            EXPECT_TRUE(pOverlay->isDrawingMode());
+            if (HasFailure()) return;
+        }
+    }
+    // What is begun on the second canvas after that is complete on it
+    choose("Polyline");
+    click({150, 150});
+    click({600, 200});
+    click({650, 300});
+    click({700, 200});
+    QTest::mouseDClick(pOverlay, Qt::LeftButton, Qt::NoModifier, {700, 200});
+    EXPECT_EQ(1u, canvases()[0].strokes.size());
+    ASSERT_EQ(1u, canvases()[1].strokes.size());
+    ASSERT_EQ(3u, canvases()[1].strokes[0].points.size());
+    EXPECT_DOUBLE_EQ(50, canvases()[1].strokes[0].points[0].x);
+    EXPECT_DOUBLE_EQ(100, canvases()[1].strokes[0].points[0].y);
+}
+
+// The user chose steps: they are undone, and nothing stays half drawn
+TEST_F(DrawingGuiTest, ListOfTheStepsDuringADrawing)
+{
+    make_canvas();
+    pOverlay->setCurrentTool(CtDrawingTool::Pencil);
+    drag({200, 200}, {250, 230});
+    drag({200, 300}, {250, 330});
+    const auto f_choose_first_step = [this]() {
+        for (QMenu* const pMenu : pWin->findChildren<QMenu*>()) {
+            Q_EMIT pMenu->aboutToShow();
+            for (QAction* const pAction : pMenu->actions()) if (pAction->text().contains("Draw stroke")) return pAction->trigger();
+        }
+        ADD_FAILURE() << "no list of the steps";
+    };
+    for (const char* const line : {"Polyline", "Bezier Curve", "Ellipse"}) {
+        SCOPED_TRACE(line);
+        choose(line);
+        ASSERT_EQ(2u, strokes().size());
+        if (std::string{"Ellipse"} == line) press_and_move({150, 150}, {300, 180});
+        else {
+            click({150, 150});
+            click({300, 180});
+        }
+        ASSERT_TRUE(pOverlay->is_in_the_middle());
+        f_choose_first_step();
+        EXPECT_FALSE(pOverlay->is_in_the_middle());
+        EXPECT_EQ(1u, strokes().size());
+        release({300, 180});
+        EXPECT_EQ(1u, strokes().size());
+        redo();
+        if (HasFailure()) return;
+    }
+}
+
+// The button of the toolbar
+TEST_F(DrawingGuiTest, DeleteTheCanvasDuringAHalfDrawnLine)
+{
+    make_canvas();
+    drag({550, 100}, {850, 400});
+    click({120, 380});
+    choose("Polyline");
+    click({150, 150});
+    click({300, 180});
+    QTimer::singleShot(0, pWin, []() {
+        if (auto pQuestion = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) pQuestion->button(QMessageBox::Yes)->click();
+    });
+    CtDialogs::set_no_gui(false);
+    for (QToolButton* pButton : pOverlay->getToolbar()->findChildren<QToolButton*>()) if (pButton->toolTip() == "Delete Drawing Canvas") pButton->click();
+    CtDialogs::set_no_gui(true);
+    ASSERT_EQ(1u, canvases().size());
+    EXPECT_FALSE(pOverlay->is_in_the_middle());
+}
+
+// The numbers of the chosen strokes are those of one canvas
+TEST_F(DrawingGuiTest, AnotherCanvasHasNoChosenStrokes)
+{
+    pWin->activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(pWin));
+    make_canvas();
+    choose("Ellipse");
+    drag({200, 200}, {280, 240});
+    drag({550, 100}, {850, 400}); // the second canvas
+    ASSERT_EQ(2u, canvases().size());
+    drag({600, 200}, {680, 240});
+    const std::vector<CtDrawingCanvas> before = canvases();
+    const auto f_right_click = [this](const QPoint& at) {
+        QTest::mousePress(pOverlay, Qt::RightButton, Qt::NoModifier, at);
+        QApplication::processEvents();
+        if (QWidget* const pMenu = QApplication::activePopupWidget()) pMenu->close();
+        QTest::mouseRelease(pOverlay, Qt::RightButton, Qt::NoModifier, at);
+    };
+    const std::vector<std::pair<const char*, std::function<void()>>> actions{
+        {"header", [this]() { click({700, 115}); }},
+        {"side", [this]() { click({550, 300}); }},
+        {"right click", [&]() { f_right_click({700, 350}); }},
+        {"new canvas", [this]() { drag({100, 450}, {400, 650}); }},
+    };
+    for (const CtDrawingTool tool : {CtDrawingTool::Select, CtDrawingTool::Scale, CtDrawingTool::Rotate}) {
+        for (const auto& [name, action] : actions) {
+            SCOPED_TRACE(std::string{name} + " " + std::to_string(static_cast<int>(tool)));
+            pOverlay->setCurrentTool(CtDrawingTool::Select);
+            click({400, 350}); // nothing
+            click({200, 220}); // the ellipse of the first canvas
+            pOverlay->setCurrentTool(tool);
+            action();
+            CtDrawingOverlay::clearStrokeClipboard();
+            shortcut(Qt::Key_C, Qt::ControlModifier);
+            EXPECT_FALSE(CtDrawingOverlay::hasStrokeClipboard());
+            shortcut(Qt::Key_Delete, Qt::NoModifier);
+            EXPECT_EQ(1u, canvases()[0].strokes.size());
+            EXPECT_EQ(1u, canvases()[1].strokes.size());
+            while (canvases().size() > before.size()) undo();
+            expect_same_canvases(before, canvases());
+            if (HasFailure()) return;
+        }
+    }
 }

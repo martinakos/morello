@@ -31,6 +31,7 @@
 #include "ct_menu.h"
 #include "ct_const.h"
 #include "ct_actions.h"
+#include "ct_agent_server.h"
 #include "ct_command_bridge.h"
 #include "ct_clipboard.h"
 #include "ct_dialogs.h"
@@ -3855,6 +3856,63 @@ TEST_P(ProtectedAreaAttachedFile, MovedOutOfTheArea)
 INSTANTIATE_TEST_SUITE_P(IsInTheFirstPage, ProtectedAreaAttachedFile, ::testing::Bool());
 
 // ---- Copies without encryption
+
+// The hidden pages are named by their area: nobody can see them, and the list of the question cannot show them
+TEST_F(ProtectedAreaSteps, DeleteAboveALockedAreaTellsOfTheHiddenPages)
+{
+    QString text;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (not pBox) return;
+        text = pBox->text();
+        pBox->button(QMessageBox::No)->click();
+    });
+    const auto f_question = [&]() {
+        text.clear();
+        show(topId);
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        actions()->node_delete();
+        CtDialogs::set_no_gui(true);
+        timer.stop();
+        EXPECT_TRUE(with_id(topId));
+        EXPECT_TRUE(text.contains(QString::fromStdString(with_id(topId).get_node_name().raw()))) << text.toStdString();
+        return text.contains("hidden");
+    };
+    EXPECT_FALSE(f_question());
+    protect();
+    ASSERT_TRUE(save());
+    EXPECT_FALSE(f_question()) << "every page is in the list";
+    // The area is not among the first ones of the list
+    for (int i = 0; i < 20; ++i) (void)add(with_id(topId), ("page " + std::to_string(i)).c_str(), "");
+    move(rootId2, outsideId);
+    move(rootId2, topId);
+    lock();
+    EXPECT_TRUE(f_question());
+    EXPECT_TRUE(text.contains(QString::fromStdString(with_id(rootId2).get_node_name().raw()))) << text.toStdString();
+    // No hidden page when the area is elsewhere
+    show(outsideId);
+    unlock();
+    move(rootId2, outsideId);
+    lock();
+    EXPECT_FALSE(f_question());
+}
+
+TEST_F(ProtectedAreaSteps, AnAgentCannotDeleteAboveALockedArea)
+{
+    protect();
+    lock();
+    CtAgentServer::reset_session();
+    CtAgentServer::set_confirm_hook([](const std::string&, const std::vector<std::string>&) { return 1; /*allow*/ });
+    bool isError{false};
+    const std::string result = CtAgentServer::call_tool(pWin, "delete_node", ct_format("{{\"id\":{}}}", topId), isError);
+    CtAgentServer::set_confirm_hook(nullptr);
+    CtAgentServer::reset_session();
+    EXPECT_TRUE(isError) << result;
+    EXPECT_NE(std::string::npos, result.find("locked")) << result;
+    EXPECT_TRUE(with_id(topId));
+}
 
 TEST_F(ProtectedAreaSteps, ACopyOutsideAsksFirst)
 {

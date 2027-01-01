@@ -33,6 +33,7 @@
 #include "ct_i18n.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
+#include "ct_misc_utils.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
@@ -224,6 +225,13 @@ void CtApp::open(const std::vector<std::string>& filepaths, const std::string& n
     const fs::path lastDoc = _pCtConfig->recentDocsFilepaths.front();
     if (fs::exists(lastDoc)) {
         if (not pWin->file_open(lastDoc, node, anchor)) ctlog::warn("Couldn't open file: {}", lastDoc.string());
+        else if (const std::string original = _pCtConfig->get_original_of_rescued(lastDoc); not original.empty()) {
+            // after the start, which does not wait for the answer
+            QTimer::singleShot(0, pWin, [pWin, lastDoc, original]() {
+                CtDialogs::info_dialog(str::format(_("When you logged out or shut down the computer, your last changes were not saved in the document. Morello saved them in a copy, which is open now:\n\n%s\n\nThe original file does not have these changes:\n\n%s\n\nUse \"Save As\" to give the copy a name and a place."),
+                                                   fs::to_show(lastDoc), fs::to_show(original)), *pWin);
+            });
+        }
     }
     else {
         ctlog::info("Last doc not found: {}", lastDoc.string());

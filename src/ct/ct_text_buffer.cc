@@ -629,6 +629,22 @@ int CtTextBuffer::_set_at(const int offset) const
     return pRun ? pRun->setId : 0;
 }
 
+// The tags with the format of the whole line, which its first character decides
+int CtTextBuffer::_with_line_format(int setId, const int offset) const
+{
+    const Line::Run* const pRun = _run_at(offset);
+    if (not pRun or 0 == pRun->setId or _line_at(offset).start != offset) return setId;
+    const bool isObject = pRun->anchorId > 0;
+    const std::vector<CtTextTagPtr> tags = _pTagTable->set_tags(pRun->setId);
+    for (const CtTextTagPtr& pTag : tags) {
+        const bool isHeading = str::startswith(pTag->property_name().raw(), std::string{CtConst::TAG_SCALE} + "_h");
+        // every object has an alignment, also when nobody chose one
+        const bool isAlignment = not pTag->justification.empty() and not (isObject and CtConst::TAG_PROP_VAL_LEFT == pTag->justification);
+        if (isHeading or isAlignment or pTag->indent > 0) setId = _pTagTable->set_with(setId, pTag);
+    }
+    return setId;
+}
+
 CtFileOffset CtTextBuffer::to_file_offset(const int offset) const
 {
     return CtOffset::to_file(_pDoc->toRawText(), offset);
@@ -770,6 +786,7 @@ CtTextIter CtTextBuffer::_insert(const CtTextIter& pos, const CtString& rawText,
     if (text.empty()) return start;
     const int bytes = static_cast<int>(text.bytes());
     _signalWillChange.emit();
+    _insertedSetId = setId;
     _signalInsert._before.emit(start, text, bytes);
     QTextCursor cursor{_pDoc.get()};
     cursor.setPosition(start.get_offset());
@@ -788,7 +805,13 @@ CtTextIter CtTextBuffer::_insert(const CtTextIter& pos, const CtString& rawText,
 CtTextIter CtTextBuffer::insert(const CtTextIter& pos, const CtString& text)
 {
     const int offset = get_iter_at_offset(pos.get_offset()).get_offset();
-    return _insert(pos, text, _pTagTable->set_common(_set_at(offset - 1), _set_at(offset)));
+    const int setId = _pTagTable->set_common(_set_at(offset - 1), _set_at(offset));
+    const int lineSetId = _with_line_format(setId, offset);
+    if (lineSetId == setId) return _insert(pos, text, setId);
+    // Only what is behind the last line end becomes a part of the line
+    const size_t lineEnd = text.rfind("\n");
+    if (CtString::npos == lineEnd) return _insert(pos, text, lineSetId);
+    return _insert(_insert(pos, text.substr(0, lineEnd + 1), setId), text.substr(lineEnd + 1), lineSetId);
 }
 
 CtTextIter CtTextBuffer::insert_with_tags_by_name(const CtTextIter& pos, const CtString& text, const std::vector<CtString>& tag_names)
@@ -818,7 +841,7 @@ CtTextIter CtTextBuffer::insert_with_attributes(const CtTextIter& pos, const CtS
         const auto it = attributes.find(std::string{property});
         if (it != attributes.end() and not it->second.empty()) names.push_back(_pTagTable->name_exist_or_create(it->first, it->second));
     }
-    return names.empty() ? insert(pos, text) : insert_with_tags_by_name(pos, text, names);
+    return insert_with_tags_by_name(pos, text, names);
 }
 
 CtTextIter CtTextBuffer::insert_with_only_attributes(const CtTextIter& pos, const CtString& text, const std::map<std::string, std::string>& attributes)

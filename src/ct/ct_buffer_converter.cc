@@ -187,18 +187,43 @@ int insertContent(const CtTextBufferPtr& buffer, int offset, const CtNodeContent
     batch.beginEditBlock();
     const auto& elements = content.getElements();
     const std::map<std::string, std::string> around = attributes_around(buffer, offset);
+    // What is put at the start of a line takes the format of the line: all that is behind the last line end
+    const std::map<std::string, std::string> ofLine = buffer->line_attributes_at(offset);
+    const CtTextIter place = buffer->get_iter_at_offset(offset);
+    const bool isStartOfText = place.starts_line() and not place.ends_line();
+    int numBefore{0};
+    if (isStartOfText or not ofLine.empty()) {
+        int position{0};
+        for (const CtContentElement& element : elements) {
+            const size_t lineEnd = element.isTextSpan() ? element.textSpan.text.rfind("\n") : CtString::npos;
+            if (CtString::npos != lineEnd) numBefore = position + static_cast<int>(lineEnd) + 1;
+            position += static_cast<int>(element.length());
+        }
+    }
+    const int startOffset = offset;
+    const auto f_insert = [&](const CtString& text, std::map<std::string, std::string> attributes) {
+        if (text.empty()) return;
+        if (offset - startOffset >= numBefore) {
+            if (isStartOfText) for (const char* const property : {CtConst::TAG_JUSTIFICATION, CtConst::TAG_INDENT}) attributes.erase(property);
+            attributes.insert(ofLine.begin(), ofLine.end());
+        }
+        attributes.insert(around.begin(), around.end()); // its own format comes first
+        offset = buffer->insert_with_attributes(buffer->get_iter_at_offset(offset), text, attributes).get_offset();
+    };
     std::map<std::string, std::string> before;
     for (auto it = elements.begin(); it != elements.end(); ++it) {
         if (it->isTextSpan()) {
-            std::map<std::string, std::string> attributes = it->textSpan.attributes;
-            attributes.insert(around.begin(), around.end()); // its own format comes first
-            offset = buffer->insert_with_attributes(buffer->get_iter_at_offset(offset), it->textSpan.text, attributes).get_offset();
+            const CtString& text = it->textSpan.text;
+            const size_t numFirst = std::min(text.size(), static_cast<size_t>(std::max(0, numBefore - (offset - startOffset))));
+            f_insert(text.substr(0, numFirst), it->textSpan.attributes);
+            f_insert(text.substr(numFirst), it->textSpan.attributes);
             before = it->textSpan.attributes;
         }
         else if (it->isWidget()) {
             std::map<std::string, std::string> attributes = attributes_between(before, it, elements.end());
             attributes.insert(around.begin(), around.end());
             attributes = object_attributes(it->widget, attributes);
+            if (const auto itLine = ofLine.find(CtConst::TAG_JUSTIFICATION); itLine != ofLine.end() and offset - startOffset >= numBefore) attributes[itLine->first] = itLine->second;
             (void)buffer->create_child_anchor(buffer->get_iter_at_offset(offset), it->widget, &attributes);
             ++offset;
         }

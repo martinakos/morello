@@ -461,6 +461,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Փոխված նիշքը %s-ն է։ Պատճենեք այն այլ պանակ, եթե ձեզ պետք է. Morello-ն փակվելիս ջնջում է այն։"
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Գաղտնաբառով պաշտպանված այս տիրույթները կողպված են։ Դրանցում թաքնված հանգույցները նույնպես կջնջվեն՝"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Երբ դուք դուրս եկաք համակարգից կամ անջատեցիք համակարգիչը, ձեր վերջին փոփոխությունները պահպանված չէին փաստաթղթում։ Morello-ն դրանք պահպանել է պատճենում, որն այժմ բաց է՝\n\n%s\n\nՍկզբնական ֆայլը չունի այս փոփոխությունները՝\n\n%s\n\nՕգտագործեք \"Պահպանել որպես\"՝ պատճենին անուն և տեղ տալու համար։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

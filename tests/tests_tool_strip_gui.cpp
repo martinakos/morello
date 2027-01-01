@@ -38,6 +38,7 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
+#include <QImageReader>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -2383,6 +2384,53 @@ TEST_F(StripPictureTest, TextShownInAReadOnlyPage)
 }
 
 // The question is about the whole name, with the extension that is added
+// The data of a picture stays as it is when it cannot be read: a part of it is missing, it is of another kind, or it is too large for the memory
+TEST_F(StripPictureTest, ThatCannotBeRead)
+{
+    const int limit = QImageReader::allocationLimit();
+    const auto guard = scope_guard([limit](void*) { QImageReader::setAllocationLimit(limit); });
+    const std::string png = pixbuf(900, 600)->to_png();
+    for (const auto& [name, data] : std::vector<std::pair<const char*, std::string>>{
+            {"damaged", png.substr(0, 40)}, {"another kind", "no picture"}, {"large", png}, {"empty", ""}}) {
+        SCOPED_TRACE(name);
+        QImageReader::setAllocationLimit(1);
+        _pWin->curr_buffer()->set_text("one two three");
+        CtWidgetDesc desc = CtImagePng::make_desc(CtPixbufPtr{});
+        desc.contentData = CtBase64::encode(data);
+        desc.setProperty("_content", desc.contentData);
+        desc.setProperty("display_width", "90");
+        desc.setProperty("display_height", "60");
+        (void)insertObject(_pWin->curr_buffer(), _pWin->curr_buffer()->get_iter_at_offset(OFFSET), desc);
+        QApplication::processEvents();
+        ASSERT_TRUE(picture());
+        ASSERT_FALSE(picture()->get_orig_pixbuf());
+        const std::string content = picture()->to_widget_desc(0).getContent();
+        ASSERT_EQ(CtBase64::encode(data), content);
+        click_picture(picture());
+        const size_t steps = undos();
+        for (const char* const button : {"strip_picture_right", "strip_picture_left", "strip_picture_across", "strip_picture_down", "strip_picture_crop"}) {
+            SCOPED_TRACE(button);
+            click(button);
+            ASSERT_TRUE(picture());
+            EXPECT_EQ(content, picture()->to_widget_desc(0).getContent());
+            EXPECT_EQ((QSize{90, 60}), picture()->get_display_size());
+            EXPECT_EQ(steps, undos());
+            EXPECT_EQ(nullptr, QApplication::overrideCursor());
+        }
+        // The size is no part of the data
+        _pWin->get_ct_actions()->curr_image_anchor = picture();
+        _pWin->get_ct_actions()->image_set_size(QSize{45, 30});
+        ASSERT_TRUE(picture());
+        EXPECT_EQ(content, picture()->to_widget_desc(0).getContent());
+        EXPECT_EQ((QSize{45, 30}), picture()->get_display_size());
+        EXPECT_EQ(steps + 1, undos());
+        _pWin->get_ct_actions()->requested_step_back();
+        ASSERT_TRUE(picture());
+        EXPECT_EQ(content, picture()->to_widget_desc(0).getContent());
+        EXPECT_EQ((QSize{90, 60}), picture()->get_display_size());
+    }
+}
+
 TEST_F(StripPictureTest, SaveAs)
 {
     insert(_pWin->curr_buffer(), OFFSET);

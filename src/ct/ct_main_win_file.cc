@@ -536,7 +536,11 @@ void CtMainWin::file_save_without_questions()
                                      QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss-zzz").toStdString() + ".ctbx";
             const fs::path rescued = fs::get_cherrytree_configdir() / name;
             const std::unique_ptr<CtStorageControl> uStorage{CtStorageControl::save_as(this, rescued, error, CtExporting::NONESAVEAS)};
-            if (uStorage) _rescuedAs = rescued;
+            if (uStorage) {
+                _rescuedAs = rescued;
+                const std::string original = _pCtConfig->get_original_of_rescued(filePath);
+                if (not filePath.empty()) _pCtConfig->rescuedDocs[rescued.string()] = original.empty() ? filePath.string() : original;
+            }
             else ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(error));
         }
     }

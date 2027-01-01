@@ -454,6 +454,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "變更後的檔案是 %s。如果需要，請將其複製到其他資料夾：Morello 關閉時會將其刪除。"
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "這些受密碼保護的區域已鎖定。其中隱藏的節點也會被刪除："
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "您登出或關閉電腦時，最後的變更尚未儲存到文件中。Morello 已將它們儲存到一個副本，該副本現已開啟：\n\n%s\n\n原始檔案沒有這些變更：\n\n%s\n\n請使用「另存為」為副本指定名稱和位置。"
+
 msgid "About Morello"
 msgstr "關於 Morello"
 

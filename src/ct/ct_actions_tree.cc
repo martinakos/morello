@@ -301,7 +301,14 @@ void CtActions::node_delete()
 
     CtString names;
     size_t count{0u};
+    CtString lockedNames;
+    size_t numLocked{0u};
     for_each_in_subtree(currIter, [&](const CtTreeIter& treeIter, const int level) {
+        if (_pCtMainWin->get_protected_areas().is_locked(treeIter.get_node_id())) {
+            ++numLocked;
+            if (numLocked <= 16u) lockedNames += CtString{"\n"} + CtString{_pCtConfig->charsListbul[0]} + " " + treeIter.get_node_name();
+            else if (17u == numLocked) lockedNames += "\n...";
+        }
         ++count;
         if (count <= 16u) {
             names += CtString{"\n"} + str::repeat(" ", level * 3) + CtString{_pCtConfig->charsListbul[0]} + " " + treeIter.get_node_name();
@@ -312,6 +319,8 @@ void CtActions::node_delete()
     });
     CtString message = str::no_markup(str::format(_("Are you sure to <b>Delete the node '%s'?</b>"), currIter.get_node_name()));
     if (count > 1u) message += CtString{"\n\n"} + str::no_markup(_("The node <b>has Children, they will be Deleted too!</b>")) + names;
+    // How many there are is not known without the password
+    if (numLocked > 0u) message += CtString{"\n\n"} + _("These Password Protected Areas are Locked. The nodes that are hidden in them will be Deleted too:") + lockedNames;
     if (not CtDialogs::question_dialog(message, *_pCtMainWin)) return;
 
     if (std::unique_ptr<CtCommand> pCommand = node_delete_build_command(currIter)) {

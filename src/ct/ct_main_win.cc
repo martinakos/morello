@@ -376,6 +376,7 @@ void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
     for (const std::string& description : descriptions) {
         ++count;
         pMenu->addAction(CtMenu::escape_mnemonic(description), this, [this, isUndo, count]() {
+            (void)_pDrawingOverlay->cancelDrag();
             if (isUndo) _uCommandBridge->undo(count);
             else _uCommandBridge->redo(count);
         });

@@ -484,6 +484,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Изменённый файл: %s. Скопируйте его в другую папку, если он вам нужен: Morello удаляет его при закрытии."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Эти области, защищённые паролем, заблокированы. Скрытые в них узлы тоже будут удалены:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Когда вы вышли из системы или выключили компьютер, последние изменения не были сохранены в документе. Morello сохранил их в копии, которая сейчас открыта:\n\n%s\n\nВ исходном файле этих изменений нет:\n\n%s\n\nИспользуйте \"Сохранить как\", чтобы дать копии имя и место."
+
 msgid "About Morello"
 msgstr "Сведения"
 

@@ -500,6 +500,9 @@ TEST_F(ConfigTest, RoundTrip)
     config.recentDocsFilepaths.push_back(fs::path{document});
     config.recentDocsRestore[document].node_path = "3";
     config.recentDocsRestore[document].cursor_pos = CtFileOffset{5};
+    config.rescuedDocs[write("one_rescued_1.ctbx", "")] = document;
+    config.rescuedDocs[path("gone_rescued_2.ctbx")] = document;
+    config.rescuedDocs[write("two_rescued_3.ctbx", "")] = path("two.ctbx");
     config.latestReplaces.push_back(CtString{" spaces "});
     config.set_dark(true);
     config.themeOwnColours[1]["page_background"] = "#123456";
@@ -513,6 +516,7 @@ TEST_F(ConfigTest, RoundTrip)
     ASSERT_TRUE(config.write_to_file(path("one.cfg")));
     CtConfig again{path("one.cfg")};
     EXPECT_EQ(5, again.recentDocsRestore.at(document).cursor_pos.value);
+    EXPECT_EQ((std::map<std::string, std::string>{{path("one_rescued_1.ctbx"), document}, {path("two_rescued_3.ctbx"), path("two.ctbx")}}), again.rescuedDocs);
     EXPECT_EQ(" spaces ", again.latestReplaces.front().raw());
     EXPECT_TRUE(again.is_dark());
     EXPECT_EQ("#123456", again.get_colour(CtThemeColour::PageBackground));

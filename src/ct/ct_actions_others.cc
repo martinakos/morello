@@ -619,18 +619,9 @@ void CtActions::image_copy()   { _object_to_clipboard(curr_image_anchor, false/*
 void CtActions::image_delete() { _object_delete(curr_image_anchor, "Delete image"); }
 void CtActions::image_save()   { _picture_save(curr_image_anchor); }
 
-void CtActions::_image_change(const CtPixbufPtr& picture, const QSize& size, const std::string& description)
+void CtActions::_image_change(CtWidgetDesc desc, const QSize& origSize, const QSize& size, const std::string& description)
 {
-    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
-    if (not picture and size == curr_image_anchor->get_display_size()) return;
-    CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
-    if (picture) {
-        desc.contentData = CtImagePng::make_desc(picture).contentData;
-        desc.properties.erase("ocr_text");
-        desc.properties.erase("ocr_boxes");
-    }
-    const CtPixbufPtr shown = picture ? picture : curr_image_anchor->get_orig_pixbuf();
-    if (size == QSize{shown->get_width(), shown->get_height()}) {
+    if (size == origSize) {
         desc.properties.erase("display_width");
         desc.properties.erase("display_height");
     }
@@ -644,27 +635,47 @@ void CtActions::_image_change(const CtPixbufPtr& picture, const QSize& size, con
     if (pAnchor) curr_image_anchor = dynamic_cast<CtImagePng*>(pAnchor->pObject.get());
 }
 
+void CtActions::_image_pixels_change(const std::function<CtPixbufPtr(const CtPixbuf&)>& f_change, const QSize& size, const std::string& description)
+{
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    {
+        QApplication::setOverrideCursor(Qt::WaitCursor); // a second for a picture of 12 megapixels
+        const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
+        const CtPixbufPtr original = curr_image_anchor->get_orig_pixbuf();
+        const CtPixbufPtr picture = original ? f_change(*original) : CtPixbufPtr{};
+        CtWidgetDesc desc = curr_image_anchor->to_widget_desc(0);
+        desc.contentData = picture ? CtImagePng::make_desc(picture).contentData : std::string{};
+        if (not desc.contentData.empty()) {
+            desc.properties.erase("ocr_text");
+            desc.properties.erase("ocr_boxes");
+            _image_change(desc, QSize{picture->get_width(), picture->get_height()}, size, description);
+            return;
+        }
+    }
+    // It is damaged, or too large for the memory: its data stays as it is
+    CtDialogs::error_dialog(_("Image Format Not Recognized"), *_pCtMainWin);
+}
+
 void CtActions::image_set_size(const QSize& size)
 {
-    _image_change({}, size.expandedTo(QSize{1, 1}), "Image size");
+    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
+    const QSize newSize = size.expandedTo(QSize{1, 1});
+    if (newSize == curr_image_anchor->get_display_size()) return;
+    _image_change(curr_image_anchor->to_widget_desc(0), curr_image_anchor->get_orig_size(), newSize, "Image size");
 }
 
 void CtActions::image_turn(const bool clockwise)
 {
-    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
-    QApplication::setOverrideCursor(Qt::WaitCursor); // a second for a picture of 12 megapixels
-    const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
-    _image_change(curr_image_anchor->get_orig_pixbuf()->rotate_simple(clockwise), curr_image_anchor->get_display_size().transposed(),
-                  clockwise ? "Rotate image right" : "Rotate image left");
+    if (not curr_image_anchor) return;
+    _image_pixels_change([clockwise](const CtPixbuf& picture) { return picture.rotate_simple(clockwise); }, curr_image_anchor->get_display_size().transposed(),
+                         clockwise ? "Rotate image right" : "Rotate image left");
 }
 
 void CtActions::image_flip(const bool horizontal)
 {
-    if (not curr_image_anchor or not _is_curr_node_not_read_only_or_error()) return;
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    const auto on_scope_exit = scope_guard([](void*) { QApplication::restoreOverrideCursor(); });
-    _image_change(curr_image_anchor->get_orig_pixbuf()->flip(horizontal), curr_image_anchor->get_display_size(),
-                  horizontal ? "Flip image horizontally" : "Flip image vertically");
+    if (not curr_image_anchor) return;
+    _image_pixels_change([horizontal](const CtPixbuf& picture) { return picture.flip(horizontal); }, curr_image_anchor->get_display_size(),
+                         horizontal ? "Flip image horizontally" : "Flip image vertically");
 }
 
 // The first time a frame on the page, and the second time the picture is cut to it
@@ -676,7 +687,11 @@ void CtActions::image_crop()
         pCrop->apply();
         return;
     }
-    if (not pImage->get_orig_pixbuf() or not pImage->get_parent_view()) return;
+    if (not pImage->get_parent_view()) return;
+    if (not pImage->get_orig_pixbuf()) {
+        CtDialogs::error_dialog(_("Image Format Not Recognized"), *_pCtMainWin);
+        return;
+    }
     pImage->get_parent_view()->setFocus();
     pImage->select_in_text();
     if (not pImage) return;
@@ -692,7 +707,7 @@ void CtActions::image_crop()
             const QSize size{std::max(1, qRound(1. * shown.width() * crop.width() / pixbuf->get_width())),
                              std::max(1, qRound(1. * shown.height() * crop.height() / pixbuf->get_height()))};
             curr_image_anchor = pImage;
-            _image_change(CtPixbuf::create(pixbuf->image().copy(crop)), size, "Crop image");
+            _image_pixels_change([crop](const CtPixbuf& picture) { return CtPixbuf::create(picture.image().copy(crop)); }, size, "Crop image");
             _pCtMainWin->get_tool_strip().update_states();
         }, Qt::QueuedConnection);
     });

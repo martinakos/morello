@@ -43,7 +43,8 @@ struct MorelloEngine
     int count() { return offset(buf->end()); }
     int lines() { return buf->get_line_count(); }
     int line_offset(const CtTextIter& i) { CtTextIter start = i; start.set_line_offset(0); return offset(i) - offset(start); }
-    void insert(const int offset, const char* text) { buf->insert(iter(offset), text); }
+    // insert() also gives the start of a line the format of the line, which GTK does not do
+    void insert(const int offset, const char* text) { buf->insert_with_tags_by_name(iter(offset), text, {}); }
     void insert_tagged(const int offset, const char* text, const char* name) { tag(name); buf->insert_with_tags_by_name(iter(offset), text, {name}); }
     void erase(const int a, const int b) { buf->erase(iter(a), iter(b)); }
     void insert_object(const int offset) { buf->create_child_anchor(iter(offset)); }

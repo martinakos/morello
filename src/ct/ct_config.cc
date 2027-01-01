@@ -350,6 +350,14 @@ void CtConfig::import_preferences(const CtConfig& other)
     _read_preferences(keyFile);
 }
 
+std::string CtConfig::get_original_of_rescued(const fs::path& filepath) const
+{
+    for (const auto& [rescued, original] : rescuedDocs) {
+        if (filepath == fs::path{rescued} or fs::is_same_file(filepath, rescued)) return original;
+    }
+    return "";
+}
+
 void CtConfig::_write_state(CtKeyFile& keyFile)
 {
     const char* g = "state";
@@ -366,6 +374,12 @@ void CtConfig::_write_state(CtKeyFile& keyFile)
             }
             if (not rememberRecentDocs) break;
             ++i;
+        }
+        i = 0;
+        for (const auto& [rescued, original] : rescuedDocs) {
+            if (not fs::exists(rescued)) continue;
+            keyFile.set_string(g, numbered("rescued_", i), rescued);
+            keyFile.set_string(g, numbered("rescued_of_", i++), original);
         }
     }
     int i{0};
@@ -391,6 +405,12 @@ void CtConfig::_read_state(const CtKeyFile& keyFile)
             recentDocRestore.v_adj_val = keyFile.get_integer(g, numbered("vscr_", i)).value_or(0);
             recentDocsRestore[filepath] = recentDocRestore;
         }
+    }
+    for (int i = 0; ; ++i) {
+        const auto rescued = keyFile.get_string(g, numbered("rescued_", i));
+        const auto original = keyFile.get_string(g, numbered("rescued_of_", i));
+        if (not rescued or not original) break;
+        rescuedDocs[clean_path(*rescued)] = clean_path(*original);
     }
     for (int i = 0; i < latestSearches.maxSize; ++i) {
         const auto pattern = keyFile.get_string(g, numbered("search_", i));

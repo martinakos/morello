@@ -463,6 +463,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Zmenený súbor je %s. Ak ho potrebujete, skopírujte ho do iného priečinka: Morello ho pri zatvorení odstráni."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Tieto oblasti chránené heslom sú zamknuté. Uzly, ktoré sú v nich skryté, budú tiež odstránené:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Keď ste sa odhlásili alebo vypli počítač, vaše posledné zmeny neboli v dokumente uložené. Morello ich uložil do kópie, ktorá je teraz otvorená:\n\n%s\n\nPôvodný súbor tieto zmeny neobsahuje:\n\n%s\n\nPomocou \"Uložiť ako\" dajte kópii názov a miesto."
+
 msgid "About Morello"
 msgstr "O aplikácií Morello"
 

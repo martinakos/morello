@@ -97,6 +97,8 @@ void CtActions::object_insert(CtWidgetDesc desc, const std::string& description)
 
     CtTextView& view = _active_view();
     const CtTextBufferPtr pBuffer = view.get_buffer();
+    const std::map<std::string, std::string>& ofLine = pBuffer->line_attributes_at(pBuffer->get_insert()->get_iter().get_offset());
+    if (const auto it = ofLine.find(CtConst::TAG_JUSTIFICATION); it != ofLine.end()) desc.setProperty(it->first, it->second);
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (view.is_table_cell() or not pBridge->isActive()) {
         _pCtMainWin->text_change(view, CtMainWin::TextChange::Other, description, [&]() {

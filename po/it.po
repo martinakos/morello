@@ -459,6 +459,25 @@ msgid ""
 "deletes it when it closes."
 msgstr "Il file modificato è %s. Lo copi in un'altra cartella se ne ha bisogno: Morello lo elimina alla chiusura."
 
+msgid ""
+"These Password Protected Areas are Locked. The nodes that are hidden in them "
+"will be Deleted too:"
+msgstr "Queste aree protette da password sono bloccate. Anche i nodi nascosti al loro interno verranno eliminati:"
+
+#, c-format
+msgid ""
+"When you logged out or shut down the computer, your last changes were not "
+"saved in the document. Morello saved them in a copy, which is open now:\n"
+"\n"
+"%s\n"
+"\n"
+"The original file does not have these changes:\n"
+"\n"
+"%s\n"
+"\n"
+"Use \"Save As\" to give the copy a name and a place."
+msgstr "Quando è terminata la sessione o è stato spento il computer, le ultime modifiche non erano salvate nel documento. Morello le ha salvate in una copia, che ora è aperta:\n\n%s\n\nIl file originale non contiene queste modifiche:\n\n%s\n\nUsare \"Salva come\" per dare un nome e una posizione alla copia."
+
 msgid "About Morello"
 msgstr "Informazioni su Morello"
 

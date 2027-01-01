@@ -261,24 +261,6 @@ std::vector<CtTextEditSession::TagChange> CtTextEditSession::drainAndCoalesceTag
     return result;
 }
 
-// Attributes of the text inserted at pos: only those of a tag that is set
-// on both sides of pos. A tag that starts or ends exactly at pos does not include the text.
-static std::map<std::string, std::string> attributesForInsertAt(const CtTextIter& pos)
-{
-    CtTextIter prev = pos;
-    if (!prev.backward_char()) {
-        return {};
-    }
-    const auto before = extractAttributesFromIter(prev);
-    auto attrs = extractAttributesFromIter(pos);
-    for (auto it = attrs.begin(); it != attrs.end(); ) {
-        const auto itBefore = before.find(it->first);
-        if (itBefore != before.end() && itBefore->second == it->second) ++it;
-        else it = attrs.erase(it);
-    }
-    return attrs;
-}
-
 void CtTextEditSession::onBufferInsert(const CtTextIter& pos,
                                         const CtString& text, int /*bytes*/)
 {
@@ -289,7 +271,7 @@ void CtTextEditSession::onBufferInsert(const CtTextIter& pos,
     // Note: The insert signal passes 'pos' pointing to the START of the newly inserted text
     // This is the offset we need for undo
     int offset = pos.get_offset();
-    auto attrs = attributesForInsertAt(pos);
+    const std::map<std::string, std::string> attrs = pos.get_buffer()->inserted_attributes();
 
     // Helper to check if text is a special character that should be a separate command
     auto isSpecialChar = [](const CtString& txt) {
