@@ -116,4 +116,4 @@ For other characters, use **Symbol** and **Emoji** in the **Insert** tab. The em
 
 ![A wrong word with a red line, and its menu with suggestions](images/spelling.png)
 
-Choose the language in **Preferences > Text**. On Linux, Morello uses the Hunspell dictionaries of the system. On Debian and Ubuntu each language is a package, such as `hunspell-en-gb` or `hunspell-es`.
+Choose the language in **Preferences > Text**. On Linux, Morello uses the Hunspell dictionaries of the system. On Debian and Ubuntu each language is a package, such as `hunspell-en-gb` or `hunspell-es`. On Windows and macOS, Morello brings dictionaries for 17 languages.
