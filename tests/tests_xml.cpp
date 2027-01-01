@@ -60,6 +60,32 @@ TEST(XmlGroup, errors_and_nodes)
     EXPECT_EQ(parser.get_document()->write_to_string(), other.write_to_string());
 }
 
+// XML has no place for them. Each one is a space, so that the places of the objects stay right
+TEST(XmlGroup, control_characters)
+{
+    const std::string text{"a\x0C" "b\x01\x1F" "c\td\ne\x7F\xEF\xBF\xBF" "f\xF0\x9F\x98\x80"};
+    const std::string spaces{"a b  c\td\ne\x7F f\xF0\x9F\x98\x80"};
+    CtXmlDocument doc;
+    CtXmlElement* const pRoot = doc.create_root_node("r");
+    pRoot->set_attribute("a", text);
+    pRoot->add_child_text(text);
+    const auto f_expect = [&](const std::string& xml) {
+        SCOPED_TRACE(xml);
+        CtXmlDocument read;
+        ASSERT_NO_THROW(read.parse(xml));
+        EXPECT_EQ(spaces, read.get_root_node()->get_attribute_value("a").raw());
+        EXPECT_EQ(spaces, read.get_root_node()->get_child_text()->get_content().raw());
+    };
+    f_expect(doc.write_to_string());
+    // as it is in older files
+    f_expect("<r a=\"a\x0C" "b\x01\x1F" "c&#9;d&#10;e\x7F\xEF\xBF\xBF" "f\xF0\x9F\x98\x80\">" + text + "</r>");
+    f_expect("<r a=\"a&#xC;b&#1;&#x1F;c&#9;d&#10;e&#x7F;&#xFFFF;f&#x1F600;\">a&#12;b&#x1;&#31;c&#x9;d&#xA;e&#127;&#65535;f&#x1F600;</r>");
+    // and other errors are errors
+    CtXmlDocument other;
+    EXPECT_THROW(other.parse("<r>\x0C<b></r>"), CtXmlError);
+    EXPECT_THROW(other.parse(""), CtXmlError);
+}
+
 TEST(StringGroup, positions_and_file_offsets)
 {
     const CtString s{"a\xF0\x9F\x98\x80" "b\xC3\xA9"};

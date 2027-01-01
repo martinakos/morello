@@ -46,7 +46,10 @@
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include <QApplication>
+#include <QDateTime>
+#include <QThread>
 #include <QTimer>
+#include <algorithm>
 #include <ctime>
 
 namespace {
@@ -314,16 +317,16 @@ void CtActions::embfile_open()
         // each opened file has a name of its own, also when two attached files have the same one
         const std::string tmp_name = std::to_string(node_id) + "-" + std::to_string(++_embfiles_opened) + "-" +
             std::to_string(QCoreApplication::applicationPid()) + "-" + file_name;
-        _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), 0, node_id, file_name, ts_creation, blob});
+        _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), {}, node_id, file_name, ts_creation, blob});
         pOpened = &_embfiles_open.back();
     }
     // A change of another program that is not in the page yet stays
-    if (not fs::is_regular_file(pOpened->tmp_filepath) or fs::getmtime(pOpened->tmp_filepath) == pOpened->mod_time) {
+    if (not fs::is_regular_file(pOpened->tmp_filepath) or fs::file_state(pOpened->tmp_filepath) == pOpened->state) {
         if (not fs::file_set_contents(pOpened->tmp_filepath.string(), blob)) {
             CtDialogs::error_dialog(str::format(_("Write to %s Failed"), pOpened->tmp_filepath.string()), *_pCtMainWin);
             return;
         }
-        pOpened->mod_time = fs::getmtime(pOpened->tmp_filepath);
+        pOpened->state = fs::file_state(pOpened->tmp_filepath);
     }
     if (not CtDialogs::get_no_gui()) (void)CtOpen::path(pOpened->tmp_filepath);
     if (not _uEmbfilesTimer) {
@@ -339,14 +342,15 @@ void CtActions::embfile_open()
 
 void CtActions::embfiles_take_changes_before_lock()
 {
-    while (_embfiles_check(true/*isQuiet*/)) {}
+    _embfiles_wait();
+    while (_embfiles_check(true/*isQuiet*/, true/*isLast*/)) {}
 }
 
 bool CtActions::embfiles_take_changes_or_ask()
 {
     int64_t areaId{0};
     for (CtEmbFileOpened& opened : _embfiles_open) {
-        if (not fs::is_regular_file(opened.tmp_filepath) or fs::getmtime(opened.tmp_filepath) == opened.mod_time) continue;
+        if (not fs::is_regular_file(opened.tmp_filepath) or fs::file_state(opened.tmp_filepath) == opened.state) continue;
         if (const int64_t lockedId = _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) {
             areaId = lockedId;
             opened.is_user_told = true;
@@ -355,7 +359,8 @@ bool CtActions::embfiles_take_changes_or_ask()
     if (0 != areaId and not CtDialogs::question_dialog(changed_in_locked_area(_pCtMainWin, areaId) + _("The change will be lost.") + " " + _("Continue anyway?"), *_pCtMainWin)) {
         return false;
     }
-    while (_embfiles_check(false/*isQuiet*/)) {}
+    _embfiles_wait();
+    while (_embfiles_check(false/*isQuiet*/, true/*isLast*/)) {}
     return true;
 }
 
@@ -390,14 +395,33 @@ void CtActions::area_was_locked()
     find_forget_locked();
 }
 
+// The other program may write the file in several parts: it is complete when nothing was written for a moment
+static bool is_being_written(const fs::FileState& state)
+{
+    const int64_t age = QDateTime::currentMSecsSinceEpoch() - state.mtimeMs;
+    return age >= 0 and age < 500;
+}
+
+// Waits shortly for the files that are being written: afterwards they are not looked at any more
+void CtActions::_embfiles_wait()
+{
+    for (int i = 0; i < 40; ++i) {
+        if (std::none_of(_embfiles_open.begin(), _embfiles_open.end(), [](const CtEmbFileOpened& opened) {
+            const fs::FileState state = fs::file_state(opened.tmp_filepath);
+            return state != opened.state and is_being_written(state);
+        })) return;
+        QThread::msleep(50);
+    }
+}
+
 // The attached files that were changed by another program go back to the page
-bool CtActions::_embfiles_check(const bool isQuiet)
+bool CtActions::_embfiles_check(const bool isQuiet, const bool isLast)
 {
     for (size_t i = 0; i < _embfiles_open.size(); ++i) {
         CtEmbFileOpened& opened = _embfiles_open[i];
         if (not fs::is_regular_file(opened.tmp_filepath)) continue; // some programs delete it and write it again
-        const time_t mod_time = fs::getmtime(opened.tmp_filepath);
-        if (mod_time == opened.mod_time) continue;
+        const fs::FileState state = fs::file_state(opened.tmp_filepath);
+        if (state == opened.state or (not isLast and is_being_written(state))) continue;
         // The change waits for the password
         if (const int64_t areaId = _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) {
             if (isQuiet or std::exchange(opened.is_user_told, true)) continue;
@@ -410,7 +434,8 @@ bool CtActions::_embfiles_check(const bool isQuiet)
         std::string content;
         try { content = fs::file_get_contents(opened.tmp_filepath.string()); }
         catch (const std::exception&) { continue; } // the other program is still writing it
-        opened.mod_time = mod_time;
+        if (not isLast and fs::file_state(opened.tmp_filepath) != state) continue;
+        opened.state = state;
         opened.is_user_told = false;
         if (content == opened.last_content) continue;
         // it shows past content in the page

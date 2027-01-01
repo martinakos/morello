@@ -41,12 +41,16 @@ public:
     static CtStorageControl* load_from(CtMainWin* pCtMainWin,
                                        const fs::path& file_path,
                                        CtString& error);
+    // A file that is there is replaced when the new one is complete, and stays as it was after an error. The open
+    // document can only be replaced by the whole document (NONESAVEAS)
     static CtStorageControl* save_as(CtMainWin* pCtMainWin,
                                      const fs::path& file_path,
                                      CtString& error,
                                      const CtExporting export_type,
                                      const int start_offset = 0,
                                      const int end_offset = -1);
+    // Moves the file, with the journal of a program that did not end its writing
+    static bool move_document(const fs::path& from, const fs::path& to);
     // Why the program does not open this file, or empty when it does
     static CtString why_not_supported(const fs::path& file_path);
     static bool document_integrity_check_pass(CtMainWin* pCtMainWin,
@@ -71,12 +75,13 @@ public:
     bool try_reopen(CtString& error);
     CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;
     const fs::path& get_file_path() const { return _file_path; }
-    time_t get_mod_time() const { return _mod_time; }
     fs::path get_file_name() const { return _file_path.empty() ? "" : _file_path.filename(); }
     fs::path get_file_dir() const { return _file_path.empty() ? "" : _file_path.parent_path(); }
 
-    // Another program wrote the file after this one read or wrote it
+    // The file is there, and it is not the one that this program has read or written
     bool is_changed_outside() const;
+    // The file as it is now is the one of this document
+    void note_file();
     // What Morello does by itself goes into the file at once, without the changes of the user, or else with the next save
     void write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table);
     void write_timeline();
@@ -112,7 +117,13 @@ private:
     CtMainWin* const                   _pCtMainWin;
     CtConfig* const                    _pCtConfig;
     fs::path                           _file_path;
-    time_t                             _mod_time{0};
+    // What the file was when this program read or wrote it
+    struct NotedFile {
+        fs::FileState state;
+        std::string   counter; // sqlite changes it with each write
+    };
+    NotedFile                          _noted;
+    static NotedFile _look_at(const fs::path& file_path);
     std::unique_ptr<CtStorageSqlite>   _storage;
     std::unique_ptr<CtTimelineStorage> _timelineStorage;
     CtStorageSyncPending               _syncPending;

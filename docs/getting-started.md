@@ -85,6 +85,8 @@ With the pointer over the tree, `Ctrl` and the wheel change the size of the tree
 
 Before a document is saved, a copy of the file goes to its backups. They are hidden files next to the document, with names like `.notes.ctbx~`. Morello keeps the last three.
 
+When you log out or shut down the computer, Morello saves your changes without asking. A document that has no file yet, or that Morello does not save by itself, goes into a new file with `_rescued_` in its name, in the folder that **File > Preferences > Open Preferences Directory** shows. Morello opens that file at the next start. Use **Save As** to give it a name and a place.
+
 You can change how often the document is saved, how many backups to keep and their folder in **Preferences > General**.
 
 **File > Save and Vacuum** also makes the file smaller, by removing the space that deleted content leaves in it.

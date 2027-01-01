@@ -27,8 +27,14 @@
 bool CtKeyFile::load_from_file(const std::string& filepath)
 {
     if (not fs::is_regular_file(filepath)) return false;
-    load_from_data(fs::file_get_contents(filepath));
-    return true;
+    try {
+        load_from_data(fs::file_get_contents(filepath));
+        return true;
+    }
+    catch (const CtError& e) {
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
+        return false;
+    }
 }
 
 void CtKeyFile::load_from_data(const std::string& data)

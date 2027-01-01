@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "Asiakirjan varmuuskopioissa on yhä tämä sisältö salaamattomana, myös siinä, jonka seuraava tallennus tekee. Jos haluat poistaa ne, tallenna asiakirja ensin."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Toinen ohjelma käyttää tiedostoa %s. Yritä uudelleen."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Toinen ohjelma on muuttanut tiedostoa %s."
+
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 

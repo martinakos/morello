@@ -331,6 +331,7 @@ bool CtMainWin::page_can_change()
 
 void CtMainWin::user_activity()
 {
+    _rescuedAs.clear();
     _uCtProtectedAreas->note_activity();
 }
 
@@ -629,7 +630,7 @@ void CtMainWin::changeEvent(QEvent* pEvent)
 void CtMainWin::closeEvent(QCloseEvent* pEvent)
 {
     if (not _forceExit) {
-        if (not file_save_ask_user()) {
+        if (_rescuedAs.empty() and not file_save_ask_user()) {
             pEvent->ignore();
             return;
         }

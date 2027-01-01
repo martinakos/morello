@@ -129,9 +129,10 @@ public:
     std::string write_to_string() const { return _write(-1); }
     std::string write_to_string_formatted() const { return _write(0); }
 
-    // Throws CtXmlError. Text made only of spaces is kept
+    // Throws CtXmlError. Text made only of spaces is kept. A character that XML has no place for is read as a space
     void parse(const std::string& xml);
 private:
+    void _parse(const std::string& xml);
     std::string _write(const int indent) const;
     std::unique_ptr<CtXmlElement> _uRoot;
 };
@@ -147,9 +148,13 @@ private:
     bool          _parsed{false};
 };
 
+// The UTF-8 text with a space for each character that XML has no place for, e.g. a form feed. No position changes
+std::string ct_xml_valid_text(std::string text);
+
 // The char_offset of the objects in the XML of a page is a number of characters in files,
 // and a QString position in memory. The root has <rich_text> and object children, and each
-// object counts as one. The cells of the tables inside are converted too.
+// object counts as one. The cells of the tables inside are converted too. An object with a
+// place after the end of the text goes to its end.
 namespace CtXmlOffsets {
 void from_file(CtXmlElement* pRoot);
 // For a text and the offsets of the objects in it

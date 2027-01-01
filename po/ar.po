@@ -397,6 +397,14 @@ msgid ""
 "document first."
 msgstr "ما زالت النسخ الاحتياطية للمستند تحتوي على هذا المحتوى دون تشفير، ومعها النسخة التي سينشئها الحفظ التالي. إذا أردت حذفها فاحفظ المستند أولًا."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "الملف %s قيد الاستخدام من قبل برنامج آخر. يرجى المحاولة مرة أخرى."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "قام برنامج آخر بتغيير الملف %s."
+
 msgid "About Morello"
 msgstr "عن البرنامج"
 

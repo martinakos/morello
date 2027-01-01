@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "ドキュメントのバックアップには、この内容が暗号化されずに残っています。次の保存で作られるバックアップも同じです。削除する必要がある場合は、先にドキュメントを保存してください。"
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "ファイル %s は別のプログラムが使用中です。もう一度お試しください。"
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "別のプログラムがファイル %s を変更しました。"
+
 msgid "About Morello"
 msgstr "Morello について"
 

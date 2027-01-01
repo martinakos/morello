@@ -642,6 +642,39 @@ TEST_F(AgentServerGUI, Objects)
     }
 }
 
+// The places of the objects are where they are in the XML, whatever their char_offset says
+TEST_F(AgentServerGUI, ObjectsStayWhereTheXmlHasThem)
+{
+    const int64_t id = call_ok("add_node", {{"name", "Objects"}, {"content", "before\nafter"}, {"markdown", false}})["id"].get<int64_t>();
+    const auto f_page = [&]() {
+        const CtNodeContent content = buildContentFromBuffer(store().get_node_from_node_id(id).get_node_text_buffer());
+        return str::replace(content.getText().raw(), "\xEF\xBF\xBC", "@");
+    };
+    const auto f_table = [](const std::string& attributes, const std::string& cell) {
+        return "<table " + attributes + " is_rich=\"1\" col_min=\"60\" col_max=\"60\" col_widths=\"0\"><row><cell>" + cell + "</cell></row></table>";
+    };
+    const auto f_set = [&](const std::string& xml) { call_ok("set_node_content", {{"id", id}, {"format", "xml"}, {"content", xml}}); };
+    const std::string cell{"<rich_text>cell</rich_text>"};
+    f_set("<rich_text>before</rich_text>" + f_table("char_offset=\"6\"", cell) + "<rich_text>after</rich_text>");
+    EXPECT_EQ("before@after", f_page());
+    // the text before it is longer now, or shorter
+    f_set("<rich_text>much longer before</rich_text>" + f_table("char_offset=\"6\"", cell) + "<rich_text>after</rich_text>");
+    EXPECT_EQ("much longer before@after", f_page());
+    f_set("<rich_text>b</rich_text>" + f_table("char_offset=\"6\"", cell) + "<rich_text>\xF0\x9F\x98\x80</rich_text>" + f_table("char_offset=\"90\"", cell) + "<rich_text>.</rich_text>");
+    EXPECT_EQ("b@\xF0\x9F\x98\x80@.", f_page());
+    // a new one
+    f_set("<rich_text>new</rich_text>" + f_table("", cell) + "<rich_text>after</rich_text>");
+    EXPECT_EQ("new@after", f_page());
+    // and in a cell
+    const std::string image = "<encoded_png char_offset=\"50\" anchor=\"here\"/>";
+    f_set("<rich_text>x</rich_text>" + f_table("", "<rich_text>one</rich_text>" + image + "<rich_text>two</rich_text>"));
+    const CtNodeContent content = buildContentFromBuffer(store().get_node_from_node_id(id).get_node_text_buffer());
+    const std::string xml = content.toXml().raw();
+    EXPECT_NE(std::string::npos, xml.find("char_offset=\"3\"")) << xml;
+    EXPECT_NE(std::string::npos, xml.find("here")) << xml;
+    EXPECT_NE(std::string::npos, xml.find("two")) << xml;
+}
+
 // Headings, small, superscript and subscript are values of one property, and so are monospace and the fonts
 TEST_F(AgentServerGUI, RemoveOneOfTheAttributesThatShareAProperty)
 {

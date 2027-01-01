@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "Varnostne kopije dokumenta še vedno vsebujejo to vsebino brez šifriranja, tudi tista, ki jo naredi naslednje shranjevanje. Če jih morate izbrisati, najprej shranite dokument."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Datoteko %s uporablja drug program. Poskusite znova."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Drug program je spremenil datoteko %s."
+
 msgid "About Morello"
 msgstr "O Morello aplikaciji"
 

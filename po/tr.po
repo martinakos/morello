@@ -400,6 +400,14 @@ msgid ""
 "document first."
 msgstr "Belgenin yedeklerinde bu içerik hâlâ şifresiz duruyor, bir sonraki kaydetmenin oluşturacağı yedekte de. Onları silmeniz gerekiyorsa önce belgeyi kaydedin."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "%s dosyası başka bir program tarafından kullanılıyor. Lütfen tekrar deneyin."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Başka bir program %s dosyasını değiştirdi."
+
 msgid "About Morello"
 msgstr "Morello Hakkında"
 

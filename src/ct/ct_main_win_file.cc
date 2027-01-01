@@ -36,6 +36,7 @@
 #include "ct_timeline_panel.h"
 #include "ct_tool_strip.h"
 #include "ct_tree_view.h"
+#include <QDateTime>
 #include <QFileInfo>
 #include <cmath>
 #include <ctime>
@@ -57,6 +58,7 @@ void CtMainWin::update_window_save_not_needed()
 {
     window_title_update(false/*saveNeeded*/);
     _fileSaveNeeded = _backgroundSaveNeeded = false;
+    _rescuedAs.clear();
     // Also the pages that were changed while another one was shown
     _uCtTreestore->foreach([](CtTreeIter& treeIter) {
         if (treeIter.get_node_buffer_already_loaded()) treeIter.get_node_text_buffer()->set_modified(false);
@@ -68,6 +70,7 @@ void CtMainWin::update_window_save_needed(const CtSaveNeededUpdType update_type,
                                           const bool /*new_machine_state*/,
                                           const CtTreeIter* give_tree_iter)
 {
+    _rescuedAs.clear();
     CtTreeIter treeIter = give_tree_iter ? *give_tree_iter : curr_tree_iter();
     if (treeIter) {
         _nodesEditedSinceLastVisit.insert(treeIter.get_node_id());
@@ -115,11 +118,14 @@ bool CtMainWin::has_document() const
     return not _hasOpenFailed or not _uCtTreestore->empty() or get_file_save_needed();
 }
 
-bool CtMainWin::file_open(const fs::path& filepath,
+bool CtMainWin::file_open(const fs::path& filepath_given,
                           const std::string& node_to_focus,
                           const std::string& anchor_to_focus,
                           const bool is_reload/*= false*/)
 {
+    // the document is the real file, so that a save or a backup does not replace a link to it
+    const fs::path filepath_real = fs::canonical(filepath_given);
+    const fs::path filepath = CtStorageControl::why_not_supported(filepath_real).empty() ? filepath_real : filepath_given;
     if (not fs::exists(filepath)) {
         CtDialogs::error_dialog(str::format(_("The Path %s does Not Exist"), fs::to_show(filepath)), *this);
         return false;
@@ -149,11 +155,17 @@ bool CtMainWin::file_open(const fs::path& filepath,
         if (not uNewStorage) _uCtTreestore->clear();
         return static_cast<bool>(uNewStorage);
     };
+    fs::path filepath_parked;
     if (not f_load()) {
+        if (error_or_warning.raw() == CtStorageSqlite::in_use_text(filepath)) {
+            // it is not damaged
+            CtDialogs::error_dialog(error_or_warning, *this);
+            return false;
+        }
         CtDialogs::error_dialog(str::format(_("Error Parsing the Document:\n\"%s\""), error_or_warning), *this);
         if (not CtDialogs::question_dialog(_("Do you want to Open the Last Backup?"), *this)) return false;
-        const fs::path filepath_parked = CtStorageControl::get_temporary_path(filepath);
-        if (not fs::move_file(filepath, filepath_parked)) {
+        filepath_parked = CtStorageControl::get_temporary_path(filepath);
+        if (not CtStorageControl::move_document(filepath, filepath_parked)) {
             // the damaged file stays, without the copy that may have been made of it
             if (fs::is_regular_file(filepath)) fs::remove(filepath_parked);
             CtDialogs::error_dialog(str::format(_("You Have No Write Access to %s"), filepath.parent_path().string()), *this);
@@ -180,7 +192,7 @@ bool CtMainWin::file_open(const fs::path& filepath,
         }
         if (not uNewStorage) {
             CtDialogs::error_dialog(_("Failed to Load from Backup Data"), *this);
-            fs::move_file(filepath_parked, filepath);
+            CtStorageControl::move_document(filepath_parked, filepath);
             return false;
         }
     }
@@ -223,6 +235,9 @@ bool CtMainWin::file_open(const fs::path& filepath,
     drawings_changed();
     if (_uOcrScan) _uOcrScan->document_opened();
     if (not error_or_warning.empty()) CtDialogs::warning_dialog(error_or_warning, *this);
+    if (not filepath_parked.empty()) {
+        CtDialogs::info_dialog(str::format(_("The file as it was before is now in %s"), fs::to_show(filepath_parked)), *this);
+    }
     if (not is_reload) _show_document_warnings(filepath);
     return true;
 }
@@ -305,6 +320,17 @@ bool CtMainWin::file_save(const bool need_vacuum)
         CtDialogs::error_dialog(str::format(_("Cannot Save: \"%s\" is Read-Only"), fs::to_show(filePath)), *this);
         return false;
     }
+    if (_uCtStorage->is_changed_outside()) {
+        // no other question for this change by itself
+        _fileStateAsked = fs::file_state(filePath);
+        switch (CtDialogs::changed_outside_dialog(*this)) {
+            case CtYesNoCancel::Yes: return file_save_as(filePath);
+            case CtYesNoCancel::No:
+                if (_ask_attached_files_closed()) (void)_file_reload();
+                return false;
+            case CtYesNoCancel::Cancel: return false;
+        }
+    }
     _uCommandBridge->endTextEditSession();
     CtString error;
     const bool ok = _uCtStorage->save(need_vacuum, error);
@@ -318,8 +344,11 @@ bool CtMainWin::file_save(const bool need_vacuum)
     return false;
 }
 
-bool CtMainWin::file_save_as(const fs::path& new_filepath)
+bool CtMainWin::file_save_as(const fs::path& new_filepath_given)
 {
+    const fs::path new_filepath = fs::canonical(new_filepath_given);
+    // The whole document, in the place of what another program has written
+    const bool is_over_itself = fs::is_same_file(new_filepath, _uCtStorage->get_file_path());
     _pTimelinePanel->stop_replay();
     _autoSaveCounter = 0;
     _uCommandBridge->endTextEditSession();
@@ -331,13 +360,13 @@ bool CtMainWin::file_save_as(const fs::path& new_filepath)
         return false;
     }
     // the same place in the new file
-    _pCtConfig->recentDocsFilepaths.move_or_push_front(fs::canonical(new_filepath));
+    _pCtConfig->recentDocsFilepaths.move_or_push_front(new_filepath);
     _pCtConfig->recentDocsRestore[new_filepath.string()] = _curr_doc_restore();
 
     // instead of setting all inner states, it's easier just to re-open file
     uNewStorage.reset();
     update_window_save_not_needed();   // no question about the old file
-    return file_open(new_filepath, ""/*node*/, ""/*anchor*/);
+    return file_open(new_filepath, ""/*node*/, ""/*anchor*/, is_over_itself/*is_reload*/);
 }
 
 void CtMainWin::reset()
@@ -347,7 +376,7 @@ void CtMainWin::reset()
 
     if (_uOcrScan) _uOcrScan->document_closed();
     _uCtActions->find_forget();
-    _modTimeAsked = 0;
+    _fileStateAsked = {};
     CtTreeIter none;
     _uCtTreestore->text_view_apply_textbuffer(none, _pTextView);
     _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));
@@ -383,34 +412,79 @@ void CtMainWin::file_autosave_due()
         return;
     }
     // A document without a file yet would ask for a name in the middle of the work
-    if (get_file_save_needed() and not _uCtStorage->get_file_path().empty()) (void)file_save(false/*need_vacuum*/);
+    if (not get_file_save_needed() or _uCtStorage->get_file_path().empty()) return;
+    // the user decides when another program has changed the file
+    if (not _uCtStorage->is_changed_outside()) (void)file_save(false/*need_vacuum*/);
 }
 
 void CtMainWin::mod_time_check()
 {
     // What the user is in the middle of works with the pages that are there now: the next check is soon
-    if (not user_active() or is_user_busy() or _uCtStorage->get_mod_time() <= 0) return;
+    if (not user_active() or is_user_busy() or not _uCtStorage->is_changed_outside()) return;
     const fs::path file_path = _uCtStorage->get_file_path();
-    if (not fs::exists(file_path) or fs::getmtime(file_path) <= _uCtStorage->get_mod_time()) return;
     // Another program has written the file. The question comes once for each time that it does, and with changes here the user decides
-    const time_t modTime = fs::getmtime(file_path);
-    if (modTime == _modTimeAsked) return;
-    _modTimeAsked = modTime;
+    const fs::FileState state = fs::file_state(file_path);
+    if (state == _fileStateAsked) return;
+    // It may be in the middle of its writing: the next check looks again
+    const int64_t age = QDateTime::currentMSecsSinceEpoch() - state.mtimeMs;
+    if ((age >= 0 and age < 1000) or CtStorageSqlite::is_in_use(file_path)) return;
+    _fileStateAsked = state;
     _pToolStrip->save_waiting_value();
     _pTimelinePanel->stop_replay();
-    const auto on_scope_exit = scope_guard([this](void*) { if (not _uCtStorage->is_changed_outside()) _modTimeAsked = 0; });
+    const auto on_scope_exit = scope_guard([this](void*) { if (not _uCtStorage->is_changed_outside()) _fileStateAsked = {}; });
     if (get_file_save_needed() and _uCtStorage->has_real_changes()) {
         switch (CtDialogs::changed_outside_dialog(*this)) {
-            case CtYesNoCancel::Yes: _uCtActions->file_save(); return;
+            case CtYesNoCancel::Yes: (void)file_save_as(file_path); return;
             case CtYesNoCancel::No: break;
             case CtYesNoCancel::Cancel: return;
         }
         if (not _ask_attached_files_closed()) return;
     }
     else if (not file_save_ask_user()) return;
-    if (file_open(file_path, ""/*node*/, ""/*anchor*/, true/*is_reload*/)) {
-        _pStatusBar->update_status(_("The Document was Reloaded After External Update to CT* File."));
+    (void)_file_reload();
+}
+
+bool CtMainWin::_file_reload()
+{
+    const fs::path file_path = _uCtStorage->get_file_path();
+    if (not file_open(file_path, ""/*node*/, ""/*anchor*/, true/*is_reload*/)) return false;
+    _pStatusBar->update_status(_("The Document was Reloaded After External Update to CT* File."));
+    return true;
+}
+
+void CtMainWin::file_save_without_questions()
+{
+    if (_no_gui or not _rescuedAs.empty()) return;
+    _pToolStrip->save_waiting_value();
+    _pTimelinePanel->stop_replay();
+    _uCtActions->embfiles_take_changes_before_lock();
+    if (not has_document()) return;
+    if (not get_file_save_needed() or not _uCtStorage->has_real_changes()) {
+        _save_background_changes();
+        return;
     }
+    const fs::path filePath = _uCtStorage->get_file_path();
+    CtString error;
+    _uCommandBridge->endTextEditSession();
+    try {
+        // as the autosave does
+        const bool in_place = _pCtConfig->autosaveOn and fs::is_regular_file(filePath) and not _uCtStorage->is_changed_outside() and
+                              QFileInfo{QString::fromStdString(filePath.string())}.isWritable();
+        if (in_place and _uCtStorage->save(false/*need_vacuum*/, error)) update_window_save_not_needed();
+        else {
+            if (in_place) ctlog::error("{}: {}", __FUNCTION__, error);
+            const std::string name = (filePath.empty() ? "document" : filePath.stem()) + "_rescued_" +
+                                     QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss-zzz").toStdString() + ".ctbx";
+            const fs::path rescued = fs::get_cherrytree_configdir() / name;
+            const std::unique_ptr<CtStorageControl> uStorage{CtStorageControl::save_as(this, rescued, error, CtExporting::NONESAVEAS)};
+            if (uStorage) _rescuedAs = rescued;
+            else ctlog::error("{}: {}", __FUNCTION__, error);
+        }
+    }
+    catch (const std::exception& e) {
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
+    }
+    if (const CtTreeIter treeIter = curr_tree_iter()) _uCommandBridge->beginTextEditSession(treeIter.get_node_id());
 }
 
 bool CtMainWin::file_insert_plain_text(const fs::path& filepath)

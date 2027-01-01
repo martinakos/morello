@@ -403,6 +403,14 @@ msgid ""
 "document first."
 msgstr "Die Sicherungskopien des Dokuments enthalten diesen Inhalt weiterhin unverschlüsselt, auch die, die beim nächsten Speichern entsteht. Wenn Sie sie löschen müssen, speichern Sie zuerst das Dokument."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Die Datei %s wird gerade von einem anderen Programm verwendet. Bitte versuchen Sie es erneut."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Ein anderes Programm hat die Datei %s geändert."
+
 msgid "About Morello"
 msgstr "Über Morello"
 

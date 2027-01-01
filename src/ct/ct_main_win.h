@@ -98,6 +98,10 @@ public:
     bool file_save_ask_user();
     bool file_save(const bool need_vacuum);
     bool file_save_as(const fs::path& new_filepath);
+    // The system ends the program. What cannot go into the file of the document goes into a new one in the folder of the configuration
+    void file_save_without_questions();
+    // That file, as long as it has all that is not saved
+    const fs::path& rescued_as() const { return _rescuedAs; }
     bool file_insert_plain_text(const fs::path& filepath);
     void file_autosave_restart();
     // the autosave interval has passed: save now, or once a timeline replay has finished
@@ -272,15 +276,17 @@ private:
     bool _fileSaveNeeded{false};
     bool _backgroundSaveNeeded{false};
     bool _hasOpenFailed{false};
+    fs::path _rescuedAs;
     void _save_background_changes();
     bool _ask_attached_files_closed();
+    bool _file_reload();
     bool _isUpdatingStatusbarInfo{false};
     int  _autoSaveCounter{0};
     CtTreeIter _prevTreeIter;
     struct PagePlace { int cursor; int scroll; };
     std::unordered_map<int64_t, PagePlace> _nodesPlaces;
     std::unordered_set<int64_t>            _nodesEditedSinceLastVisit;
-    time_t _modTimeAsked{0}; // of a change of the file by another program that the user has seen
+    fs::FileState _fileStateAsked; // of a change of the file by another program that the user has seen
     QTimer _timerAutosave, _timerAutosaveAfterReplay, _timerModTime, _timerStatusbar;
 
     CtSignal<void()> _signalAppNewInstance, _signalAppTreeNodeCopy, _signalAppTreeNodePaste, _signalClosed;

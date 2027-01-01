@@ -37,6 +37,7 @@
 #include <chrono>
 #include <functional>
 #include <thread>
+#include <utility>
 
 static const char TABLE_NODE_CREATE[]{"CREATE TABLE node ("
 "node_id INTEGER UNIQUE,"
@@ -208,6 +209,19 @@ public:
 
     operator sqlite3_stmt*() { return _pStmt; }
     bool is_bad() const { return not _pStmt; }
+    // The file has no such table or column, because of its version. Throws when the file cannot be read
+    bool is_unknown(sqlite3* pDb) const {
+        if (_pStmt) return false;
+        if (SQLITE_ERROR == sqlite3_errcode(pDb)) return true;
+        throw std::runtime_error(CtStorageSqlite::ERR_SQLITE_PREPV2 + sqlite3_errmsg(pDb));
+    }
+    // The next row, or false after the last one. Throws when it cannot be read: it must not look like a row that is not there
+    bool row() {
+        const int result = sqlite3_step(_pStmt);
+        if (SQLITE_ROW == result) return true;
+        if (SQLITE_DONE == result) return false;
+        throw std::runtime_error(CtStorageSqlite::ERR_SQLITE_STEP + sqlite3_errmsg(sqlite3_db_handle(_pStmt)));
+    }
 
     std::string text(const int iCol) const {
         const char* pStr = reinterpret_cast<const char*>(sqlite3_column_text(_pStmt, iCol));
@@ -242,13 +256,29 @@ std::string CtStorageSqlite::_database_problems() const
 {
     Sqlite3StmtAuto stmt{_pDb, "PRAGMA quick_check"};
     std::string report;
-    while (not stmt.is_bad() and SQLITE_ROW == sqlite3_step(stmt)) {
+    int result{sqlite3_errcode(_pDb)};
+    while (not stmt.is_bad() and SQLITE_ROW == (result = sqlite3_step(stmt))) {
         const std::string info = stmt.text(0);
         if ("ok" == info and report.empty()) return "";
         report += ": " + info + "\n";
     }
+    if (SQLITE_BUSY == result or SQLITE_LOCKED == result) return in_use_text(_file_path);
     ctlog::error("\n=== Database problems report ===\n{}", report.empty() ? std::string{sqlite3_errmsg(_pDb)} : report);
     return str::format(_("The database file %s is corrupt, see log for more details."), _file_path.string());
+}
+
+/*static*/std::string CtStorageSqlite::in_use_text(const fs::path& file_path)
+{
+    return str::format(_("The file %s is in use by another program. Please try again."), fs::to_show(file_path));
+}
+
+/*static*/bool CtStorageSqlite::is_in_use(const fs::path& file_path)
+{
+    sqlite3* pDb{nullptr};
+    const bool ret = SQLITE_OK == sqlite3_open_v2(file_path.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr) and
+                     SQLITE_BUSY == sqlite3_exec(pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
+    sqlite3_close(pDb);
+    return ret;
 }
 
 CtStorageSqlite::~CtStorageSqlite()
@@ -290,36 +320,65 @@ void CtStorageSqlite::test_connection()
 
     if (_pDb and test_readwrite()) return;
 
-    _close_db();
-    std::this_thread::sleep_for(std::chrono::milliseconds{500}); // a sync program such as Dropbox may block the file
-
-    try {
-        _open_db(_file_path);
-    }
-    catch (std::exception& e) {
-        ctlog::debug("{} {}", __FUNCTION__, e.what());
-        throw f_missing();
-    }
-    if (not test_readwrite()) {
-        throw std::runtime_error(str::format(_("%s write failed - is file blocked by a sync program?"), _file_path.string()));
-    }
-    const std::string problems = _database_problems();
-    if (not problems.empty()) CtDialogs::error_dialog(problems, *_pCtMainWin);
+    _renew_connection(f_missing(), [&]() {
+        if (not test_readwrite()) {
+            throw std::runtime_error(str::format(_("%s write failed - is file blocked by a sync program?"), _file_path.string()));
+        }
+    });
 }
 
 void CtStorageSqlite::try_reopen()
 {
-    _close_db();
+    _renew_connection(std::runtime_error(str::format(_("%s reopen failed - file is missing. Reattach USB drive or shared resource."), _file_path.string())), {});
+}
+
+// The old connection stays when the file is not good: the pages that are not in memory may be only there
+void CtStorageSqlite::_renew_connection(const std::runtime_error& missing, const std::function<void()>& f_test)
+{
     std::this_thread::sleep_for(std::chrono::milliseconds{500}); // a sync program such as Dropbox may block the file
+    sqlite3* const pOld = std::exchange(_pDb, nullptr);
+    _drawingFields.clear();
     try {
-        _open_db(_file_path);
+        try {
+            _open_db(_file_path);
+        }
+        catch (std::exception& e) {
+            ctlog::debug("{} {}", __FUNCTION__, e.what());
+            throw missing;
+        }
+        const std::string problems = _database_problems();
+        if (not problems.empty()) throw std::runtime_error(problems);
+        if (f_test) f_test();
     }
-    catch (std::exception& e) {
-        ctlog::debug("{} {}", __FUNCTION__, e.what());
-        throw std::runtime_error(str::format(_("%s reopen failed - file is missing. Reattach USB drive or shared resource."), _file_path.string()));
+    catch (...) {
+        _close_db();
+        _pDb = pOld;
+        throw;
     }
-    const std::string problems = _database_problems();
-    if (not problems.empty()) CtDialogs::error_dialog(problems, *_pCtMainWin);
+    sqlite3_close(pOld);
+}
+
+void CtStorageSqlite::begin_write()
+{
+    _exec_no_callback("BEGIN IMMEDIATE");
+}
+
+void CtStorageSqlite::cancel_write()
+{
+    (void)sqlite3_exec(_pDb, "ROLLBACK", nullptr, nullptr, nullptr);
+}
+
+bool CtStorageSqlite::move_to(const fs::path& file_path)
+{
+    _close_db();
+    if (not fs::move_file(_file_path, file_path)) return false;
+    // sqlite would put its content into the new document
+    fs::path journal = file_path;
+    journal += "-journal";
+    if (fs::exists(journal)) fs::remove(journal);
+    _file_path = file_path;
+    _open_db(file_path);
+    return true;
 }
 
 bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& error)
@@ -328,12 +387,13 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
     try {
         _file_path = file_path;
         _open_db(file_path);
+        _exec_no_callback("BEGIN"); // no other program writes while the tree is read
         const std::string problems = _database_problems();
         if (not problems.empty()) throw std::runtime_error(problems);
 
         {
             CHECKED_STMT(stmt, "SELECT node_id FROM bookmark ORDER BY sequence ASC");
-            while (SQLITE_ROW == sqlite3_step(stmt)) {
+            while (stmt.row()) {
                 if (not _isDryRun) _pCtMainWin->get_tree_store().bookmarks_add(stmt.integer(0));
             }
         }
@@ -357,7 +417,7 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
         if (seen_ids.empty()) {
             // An empty document has no pages either. With pages it has lost its tree, and a save would lose them
             CHECKED_STMT(stmt, "SELECT count(*) FROM node");
-            if (SQLITE_ROW != sqlite3_step(stmt) or stmt.integer(0) > 0) {
+            if (not stmt.row() or stmt.integer(0) > 0) {
                 ctlog::error("{}: {} pages, and no tree", file_path.string(), stmt.integer(0));
                 throw std::runtime_error(str::format(_("The database file %s is corrupt, see log for more details."), file_path.string()));
             }
@@ -371,6 +431,7 @@ bool CtStorageSqlite::populate_treestore(const fs::path& file_path, CtString& er
             auto areaRecords = read_protected_areas(&staleAreaIds);
             _pCtMainWin->get_protected_areas().load_records(std::move(areaRecords), staleAreaIds, _read_protected_max_id());
         }
+        _exec_no_callback("COMMIT");
         // the file stays open: the text of a page is read when the page is needed
         return true;
     }
@@ -414,7 +475,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
             _file_path = file_path;
         }
         // everything is written, or nothing
-        _exec_no_callback("BEGIN IMMEDIATE");
+        if (sqlite3_get_autocommit(_pDb)) begin_write();
         if (is_new_file) {
             _create_all_tables_in_db();
             if (whole_document) _write_bookmarks_to_db(ct_tree_store.bookmarks_get());
@@ -484,7 +545,7 @@ bool CtStorageSqlite::save_treestore(const fs::path& file_path,
     catch (std::exception& e) {
         error = e.what();
         if (_pDb) {
-            (void)sqlite3_exec(_pDb, "ROLLBACK", nullptr, nullptr, nullptr);
+            cancel_write();
             // after an error of the disk, sqlite puts the old content back the next time that it reads
             (void)sqlite3_exec(_pDb, "SELECT count(*) FROM sqlite_master", nullptr, nullptr, nullptr);
         }
@@ -515,6 +576,8 @@ void CtStorageSqlite::_open_db(const fs::path& path, const bool create/*= false*
         _pDb = nullptr;
         throw std::runtime_error("sqlite3_open: " + error);
     }
+    // another program may have the file for a moment
+    sqlite3_busy_timeout(_pDb, 1500);
     // overwrite what is deleted, so that the text of a node that gets protected does not
     // stay in the file; some sqlite builds have this on by default and others do not
     if (SQLITE_OK != sqlite3_exec(_pDb, "PRAGMA secure_delete=ON", nullptr, nullptr, nullptr)) {
@@ -533,12 +596,12 @@ void CtStorageSqlite::_close_db()
 CtNodeData CtStorageSqlite::_node_from_db(const int64_t node_id, const int64_t master_id, const int64_t sequence) const
 {
     // a file of an older version does not have the times
-    const bool has_times = not Sqlite3StmtAuto{_pDb, "SELECT ts_creation, ts_lastsave FROM node"}.is_bad();
+    const bool has_times = not Sqlite3StmtAuto{_pDb, "SELECT ts_creation, ts_lastsave FROM node"}.is_unknown(_pDb);
     CHECKED_STMT(stmt, has_times ? "SELECT name, tags, is_ro, is_richtxt, level, ts_creation, ts_lastsave FROM node WHERE node_id=?"
                                  : "SELECT name, tags, is_ro, is_richtxt, level, 0, 0 FROM node WHERE node_id=?");
     const int64_t row_id = master_id > 0 ? master_id : node_id;
     stmt.bind(1, row_id);
-    if (SQLITE_ROW != sqlite3_step(stmt)) {
+    if (not stmt.row()) {
         throw std::runtime_error("CtDocSqliteStorage: missing node properties for id " + std::to_string(row_id));
     }
 
@@ -647,7 +710,7 @@ CtNodeContent CtStorageSqlite::_content_from_db(const int64_t node_id) const
     if (not _pDb) throw std::runtime_error("the file is not open");
     CHECKED_STMT(stmt, "SELECT txt, syntax, has_codebox, has_table, has_image FROM node WHERE node_id=?");
     stmt.bind(1, node_id);
-    if (SQLITE_ROW != sqlite3_step(stmt)) throw std::runtime_error("missing node");
+    if (not stmt.row()) throw std::runtime_error("missing node");
 
     const std::string text = stmt.text(0);
     const std::string syntax = stmt.text(1);
@@ -674,7 +737,8 @@ CtNodeContent CtStorageSqlite::_content_from_db(const int64_t node_id) const
     if (stmt.integer(4)) _images_from_db(node_id, objects);
     std::stable_sort(objects.begin(), objects.end(), [](const CtWidgetDesc& a, const CtWidgetDesc& b) { return a.getCharOffset() < b.getCharOffset(); });
     for (const CtWidgetDesc& desc : objects) {
-        content.insertWidget(content.fromFileOffset(CtFileOffset{desc.getCharOffset()}), desc);
+        // one with a place after the end of the text goes to its end
+        content.insertWidget(std::clamp(content.fromFileOffset(CtFileOffset{desc.getCharOffset()}), 0, static_cast<int>(content.length())), desc);
     }
     convertOldObjects(content);
     return content;
@@ -702,7 +766,7 @@ void CtStorageSqlite::_images_from_db(const int64_t node_id, std::vector<CtWidge
     // the last columns are not in files of older versions
     CHECKED_STMT(stmt, "SELECT * FROM image WHERE node_id=? ORDER BY offset ASC");
     stmt.bind(1, node_id);
-    while (SQLITE_ROW == sqlite3_step(stmt)) {
+    while (stmt.row()) {
         CtWidgetDesc desc = _new_object(stmt, stmt.integer(10), stmt.integer(11));
         const std::string anchorName = stmt.text(3);
         const std::string fileName = stmt.text(5);
@@ -750,7 +814,7 @@ void CtStorageSqlite::_codeboxes_from_db(const int64_t node_id, std::vector<CtWi
 {
     CHECKED_STMT(stmt, "SELECT * FROM codebox WHERE node_id=? ORDER BY offset ASC");
     stmt.bind(1, node_id);
-    while (SQLITE_ROW == sqlite3_step(stmt)) {
+    while (stmt.row()) {
         CtWidgetDesc desc = _new_object(stmt, stmt.integer(10), stmt.integer(11));
         desc.type = CtAnchWidgType::CodeBox;
         _set_content(desc, stmt.text(3));
@@ -764,7 +828,7 @@ void CtStorageSqlite::_tables_from_db(const int64_t node_id, std::vector<CtWidge
 {
     CHECKED_STMT(stmt, "SELECT * FROM grid WHERE node_id=? ORDER BY offset ASC");
     stmt.bind(1, node_id);
-    while (SQLITE_ROW == sqlite3_step(stmt)) {
+    while (stmt.row()) {
         const CtWidgetDesc base = _new_object(stmt, stmt.integer(6), stmt.integer(7));
         std::string xml = stmt.text(3);
         const size_t declEnd = xml.find("?>");
@@ -850,16 +914,15 @@ std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::ve
 {
     std::vector<CtProtectedAreaRecord> records;
     Sqlite3StmtAuto checkStmt{_pDb, "SELECT name FROM sqlite_master WHERE type='table' AND name='protected_area'"};
-    if (checkStmt.is_bad() or sqlite3_step(checkStmt) != SQLITE_ROW) {
+    if (checkStmt.is_unknown(_pDb) or not checkStmt.row()) {
         return records; // documents written before this feature simply have no areas
     }
     // the left join lets a missing node row be told apart from a present one
-    Sqlite3StmtAuto stmt{_pDb, "SELECT p.node_id, p.version, p.kdf_salt, p.kdf_iters, p.iv, p.mac, p.payload, p.ts_lastsave,"
-                               " n.node_id IS NOT NULL, IFNULL(n.level,0)"
-                               " FROM protected_area p LEFT JOIN node n ON n.node_id = p.node_id"};
-    if (stmt.is_bad()) return records;
-
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
+    CHECKED_STMT(stmt, "SELECT p.node_id, p.version, p.kdf_salt, p.kdf_iters, p.iv, p.mac, p.payload, p.ts_lastsave,"
+                       " n.node_id IS NOT NULL, IFNULL(n.level,0)"
+                       " FROM protected_area p LEFT JOIN node n ON n.node_id = p.node_id");
+    // without its record, a locked area would look like an empty page
+    while (stmt.row()) {
         CtProtectedAreaRecord record;
         record.nodeId = sqlite3_column_int64(stmt, 0);
         record.envelope.version = sqlite3_column_int(stmt, 1);
@@ -909,7 +972,7 @@ int64_t CtStorageSqlite::_read_protected_max_id() const
 {
     Sqlite3StmtAuto stmt{_pDb, "SELECT MAX(node_id) FROM protected_max_id"};
     // a file of an older version does not have the table
-    return not stmt.is_bad() and SQLITE_ROW == sqlite3_step(stmt) ? stmt.integer(0) : 0;
+    return not stmt.is_unknown(_pDb) and stmt.row() ? stmt.integer(0) : 0;
 }
 
 void CtStorageSqlite::_write_protected_max_id(const int64_t max_id)
@@ -1133,15 +1196,12 @@ void CtStorageSqlite::_write_node_to_db(const CtTreeIter& tree_iter,
 std::list<CtStorageSqlite::ChildRow> CtStorageSqlite::_get_children_from_db(const int64_t father_id) const
 {
     // a file of an older version does not have master_id
-    const bool has_master_id = not Sqlite3StmtAuto{_pDb, "SELECT master_id FROM children"}.is_bad();
+    const bool has_master_id = not Sqlite3StmtAuto{_pDb, "SELECT master_id FROM children"}.is_unknown(_pDb);
     CHECKED_STMT(stmt, has_master_id ? "SELECT node_id, master_id, sequence FROM children WHERE father_id=? ORDER BY sequence ASC"
                                      : "SELECT node_id, 0, sequence FROM children WHERE father_id=? ORDER BY sequence ASC");
     std::list<ChildRow> node_children;
     stmt.bind(1, father_id);
-    int result;
-    while (SQLITE_ROW == (result = sqlite3_step(stmt))) node_children.push_back(ChildRow{stmt.integer(0), stmt.integer(1), stmt.integer(2)});
-    // the nodes that could not be read are not missing nodes
-    if (SQLITE_DONE != result) throw std::runtime_error(ERR_SQLITE_STEP + sqlite3_errmsg(_pDb));
+    while (stmt.row()) node_children.push_back(ChildRow{stmt.integer(0), stmt.integer(1), stmt.integer(2)});
     return node_children;
 }
 
@@ -1183,7 +1243,7 @@ std::vector<CtString> CtStorageSqlite::read_protected_node_names(const fs::path&
     std::vector<CtString> names;
     // a file without areas may not have the table
     Sqlite3StmtAuto stmt{_pDb, "SELECT n.name FROM protected_area p JOIN node n ON n.node_id = p.node_id WHERE n.level & 8 ORDER BY n.name"};
-    while (not stmt.is_bad() and SQLITE_ROW == sqlite3_step(stmt)) names.push_back(stmt.text(0));
+    while (not stmt.is_unknown(_pDb) and stmt.row()) names.push_back(stmt.text(0));
     return names;
 }
 
@@ -1191,6 +1251,7 @@ std::vector<CtStorageSqlite::ReadNode> CtStorageSqlite::read_nodes(const fs::pat
 {
     _file_path = path;
     _open_db(path); // storage is temp so can just open db
+    _exec_no_callback("BEGIN"); // no other program writes while it is read
     const std::string problems = _database_problems();
     if (not problems.empty()) throw std::runtime_error(problems);
 
@@ -1217,7 +1278,7 @@ std::unordered_set<std::string> CtStorageSqlite::_get_table_field_names(const st
     // Only names written in this file must come here
     Sqlite3StmtAuto stmt{_pDb, ("PRAGMA table_info(" + table_name + ")").c_str()};
     std::unordered_set<std::string> fields;
-    while (not stmt.is_bad() and SQLITE_ROW == sqlite3_step(stmt)) fields.insert(stmt.text(1));
+    while (not stmt.is_unknown(_pDb) and stmt.row()) fields.insert(stmt.text(1));
     return fields;
 }
 
@@ -1256,7 +1317,9 @@ std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(const in
 {
     std::vector<CtDrawingCanvas> canvases;
     if (_drawingFields.empty()) {
-        for (const char* table : {"drawing_canvas", "drawing_stroke"}) _drawingFields[table] = _get_table_field_names(table);
+        std::unordered_map<std::string, std::unordered_set<std::string>> fields;
+        for (const char* table : {"drawing_canvas", "drawing_stroke"}) fields[table] = _get_table_field_names(table);
+        _drawingFields = std::move(fields);
     }
     if (_drawingFields.at("drawing_canvas").empty() or _drawingFields.at("drawing_stroke").empty()) return canvases;
 
@@ -1273,7 +1336,7 @@ std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(const in
     CHECKED_STMT(cStmt, sql_canvas.c_str());
     cStmt.bind(1, node_id);
     auto f_double = [](Sqlite3StmtAuto& stmt, const int iCol, double& value) { if (not stmt.is_null(iCol)) value = sqlite3_column_double(stmt, iCol); };
-    while (SQLITE_ROW == sqlite3_step(cStmt)) {
+    while (cStmt.row()) {
         CtDrawingCanvas canvas;
         const int64_t canvasIdx = cStmt.integer(0);
         f_double(cStmt, 1, canvas.x);
@@ -1295,7 +1358,7 @@ std::vector<CtDrawingCanvas> CtStorageSqlite::_drawing_canvases_from_db(const in
         CHECKED_STMT(sStmt, sql_stroke.c_str());
         sStmt.bind(1, node_id);
         sStmt.bind(2, canvasIdx);
-        while (SQLITE_ROW == sqlite3_step(sStmt)) {
+        while (sStmt.row()) {
             CtDrawingStroke stroke;
             stroke.color = sStmt.text(0);
             f_double(sStmt, 1, stroke.lineWidth);

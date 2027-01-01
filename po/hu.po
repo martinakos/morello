@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "A dokumentum biztonsági másolataiban ez a tartalom továbbra is titkosítás nélkül van meg, abban is, amelyet a következő mentés készít. Ha törölni szeretné őket, előbb mentse a dokumentumot."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "A(z) %s fájlt egy másik program használja. Próbálja újra."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Egy másik program megváltoztatta a(z) %s fájlt."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

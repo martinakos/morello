@@ -395,6 +395,14 @@ msgid ""
 "document first."
 msgstr "ஆவணத்தின் காப்புப் பிரதிகளில் இந்த உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது, அடுத்த சேமிப்பு உருவாக்கும் பிரதியிலும் அப்படியே. அவற்றை நீக்க வேண்டுமென்றால், முதலில் ஆவணத்தைச் சேமிக்கவும்."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "%s கோப்பை வேறொரு நிரல் பயன்படுத்துகிறது. மீண்டும் முயற்சிக்கவும்."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "வேறொரு நிரல் %s கோப்பை மாற்றியுள்ளது."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

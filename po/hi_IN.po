@@ -396,6 +396,14 @@ msgid ""
 "document first."
 msgstr "दस्तावेज़ के बैकअप में यह सामग्री अब भी बिना एन्क्रिप्शन के है, उसमें भी जो अगली बार सहेजने पर बनेगा। अगर उन्हें हटाना है, तो पहले दस्तावेज़ को सहेजें।"
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "फ़ाइल %s किसी दूसरे प्रोग्राम द्वारा उपयोग में है। कृपया फिर से प्रयास करें।"
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "किसी दूसरे प्रोग्राम ने फ़ाइल %s को बदल दिया है।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

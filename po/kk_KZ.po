@@ -421,6 +421,14 @@ msgid ""
 "document first."
 msgstr "Құжаттың резервтік көшірмелерінде бұл мазмұн әлі де шифрланбаған, келесі сақтау жасайтын көшірмеде де солай. Оларды жою керек болса, алдымен құжатты сақтаңыз."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "%s файлын басқа бағдарлама пайдалануда. Қайталап көріңіз."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Басқа бағдарлама %s файлын өзгертті."
+
 msgid "About Morello"
 msgstr "Мәліметтер"
 

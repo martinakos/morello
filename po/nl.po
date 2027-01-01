@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "De back-ups van het document hebben deze inhoud nog zonder versleuteling, ook de back-up die bij het volgende opslaan wordt gemaakt. Sla eerst het document op als u ze moet verwijderen."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Het bestand %s is in gebruik door een ander programma. Probeer het opnieuw."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Een ander programma heeft het bestand %s gewijzigd."
+
 msgid "About Morello"
 msgstr "Over Morello"
 

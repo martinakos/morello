@@ -400,6 +400,14 @@ msgid ""
 "document first."
 msgstr "Zálohy dokumentu stále obsahujú tento obsah bez šifrovania, aj tá, ktorú vytvorí ďalšie uloženie. Ak ich potrebujete odstrániť, najprv uložte dokument."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Súbor %s používa iný program. Skúste to znova."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Iný program zmenil súbor %s."
+
 msgid "About Morello"
 msgstr "O aplikácií Morello"
 

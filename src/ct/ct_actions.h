@@ -391,7 +391,8 @@ private:
     bool _link_select();
     void _picture_save(const CtImage* pImage);
     // The first change of an attached file by another program goes back to its page. True when there was one
-    bool _embfiles_check(const bool isQuiet);
+    bool _embfiles_check(const bool isQuiet, const bool isLast = false);
+    void _embfiles_wait();
     void _embfiles_delete_locked();
     // Replaces a part of the text where the user is writing, as one step for the undo
     void _text_replace(const char* description, const int start, const int end, const CtNodeContent& content);
@@ -402,7 +403,7 @@ private:
     // The object may be made again while the file is open: it is found by its name and date
     struct CtEmbFileOpened {
         fs::path    tmp_filepath;
-        time_t      mod_time{0};
+        fs::FileState state; // of the file, when its content was the one of the page
         int64_t     node_id{0};
         std::string file_name;
         std::string ts_creation;

@@ -30,9 +30,11 @@
 #include "ct_text_buffer.h"
 #include "ct_treestore.h"
 #include "ct_types.h"
+#include <functional>
 #include <list>
 #include <optional>
 #include <sqlite3.h>
+#include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -56,6 +58,14 @@ public:
     void reopen_connect();
     void test_connection();
     void try_reopen();
+    // The error for a file that another program has for itself
+    static std::string in_use_text(const fs::path& file_path);
+    static bool is_in_use(const fs::path& file_path);
+    // From here on no other program writes, until save_treestore() or cancel_write(). Throws when one is writing
+    void begin_write();
+    void cancel_write();
+    // Puts the file of this document in the place of another one
+    bool move_to(const fs::path& file_path);
 
     bool populate_treestore(const fs::path& file_path, CtString& error);
     // When it fails, a file that was there stays as it was
@@ -102,6 +112,7 @@ private:
     // Throws when the file is not there, unless it has to be created
     void _open_db(const fs::path& path, const bool create = false);
     void _close_db();
+    void _renew_connection(const std::runtime_error& missing, const std::function<void()>& f_test);
     // Empty when the file is fine
     std::string _database_problems() const;
 

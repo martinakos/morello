@@ -42,7 +42,9 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileOpenEvent>
+#include <QGuiApplication>
 #include <QMouseEvent>
+#include <QSessionManager>
 #include <QTabletEvent>
 #include <QTimer>
 #include <QUrl>
@@ -108,6 +110,8 @@ CtApp::CtApp(CtConfig* pCtConfig, const std::string& session/*= ""*/, QObject* p
  , _uAgentServer{std::make_unique<CtAgentServer>([this]() { return active_window(); }, session)}
 {
     qApp->installEventFilter(this);
+    // The end of the session. A question could stay without an answer until the system kills the program
+    connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) { save_unsaved(); }, Qt::DirectConnection);
 }
 
 CtApp::~CtApp()
@@ -169,7 +173,8 @@ void CtApp::remove_window(CtMainWin* pWin)
 CtMainWin* CtApp::get_window_by_path(const std::string& filepath) const
 {
     for (CtMainWin* pWin : _windows) {
-        if (fs::path{filepath} == pWin->get_ct_storage()->get_file_path()) return pWin;
+        const fs::path document = pWin->get_ct_storage()->get_file_path();
+        if (fs::path{filepath} == document or fs::is_same_file(filepath, document)) return pWin;
     }
     return nullptr;
 }
@@ -225,19 +230,30 @@ void CtApp::open(const std::vector<std::string>& filepaths, const std::string& n
     }
 }
 
+void CtApp::save_unsaved()
+{
+    for (CtMainWin* pWin : _windows) pWin->file_save_without_questions();
+    if (CtMainWin* pWin = active_window()) pWin->config_update_data_from_curr_status();
+    _write_config();
+}
+
 void CtApp::kill()
 {
     _isKilled = true;
     _uAgentServer->stop();
-    // It's too dangerous to try and save the documents while being killed
-    if (CtMainWin* pWin = active_window()) pWin->config_update_data_from_curr_status();
-    _write_config();
+    save_unsaved();
     for (CtMainWin* pWin : _windows) pWin->force_exit() = true;
     QCoreApplication::exit(0);
 }
 
 void CtApp::_write_config()
 {
+    // The next start opens the first one
+    const auto f_first = [this](const CtMainWin* pWin) {
+        if (not pWin->rescued_as().empty()) _pCtConfig->recentDocsFilepaths.move_or_push_front(pWin->rescued_as());
+    };
+    for (const CtMainWin* pWin : _windows) f_first(pWin);
+    if (const CtMainWin* pWin = active_window()) f_first(pWin);
     (void)_pCtConfig->write_to_file();
     _pCtConfig->move_from_tmp();
 }

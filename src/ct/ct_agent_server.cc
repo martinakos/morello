@@ -45,6 +45,7 @@
 #include "ct_text_commands.h"
 #include "ct_timeline_panel.h"
 #include "ct_tree_view.h"
+#include "ct_xml.h"
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
@@ -1054,6 +1055,54 @@ json tool_list_tree(CtAgentCtx& ctx, const json& args)
     return json{{"nodes", std::move(nodes)}, {"count", count}};
 }
 
+// In a cell the objects come after all the texts, and only their char_offset says where they are. Puts them
+// between the texts, as in the page. False when there are none
+bool objects_between_texts(CtXmlElement* pCell)
+{
+    std::vector<CtXmlElement*> texts;
+    std::vector<std::pair<int, CtXmlElement*>> objects;
+    for (CtXmlNode* pNode : pCell->get_children()) {
+        auto pElement = dynamic_cast<CtXmlElement*>(pNode);
+        if (not pElement) return false;
+        if ("rich_text" == pElement->get_name()) texts.push_back(pElement);
+        else objects.emplace_back(pElement->get_attribute_value("char_offset").toInt(), pElement);
+    }
+    if (objects.empty()) return false;
+    std::stable_sort(objects.begin(), objects.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::vector<CtXmlElement*> all;
+    size_t numObjects{0};
+    int offset{0};
+    for (CtXmlElement* pText : texts) {
+        for (; numObjects < objects.size() and objects[numObjects].first <= offset; ++offset) all.push_back(objects[numObjects++].second);
+        all.push_back(pText);
+        if (const CtXmlTextNode* pContent = pText->get_child_text()) offset += CtOffset::num_chars(pContent->get_content());
+    }
+    while (numObjects < objects.size()) all.push_back(objects[numObjects++].second);
+    for (CtXmlElement* pElement : all) {
+        pCell->import_node(pElement);
+        CtXmlNode::remove_node(pElement);
+    }
+    return true;
+}
+
+// The char_offset of the objects of a page, or of a cell, from their place between the texts
+void set_char_offsets(CtXmlElement* pParent)
+{
+    int offset{0};
+    for (CtXmlNode* pNode : pParent->get_children()) {
+        auto pElement = dynamic_cast<CtXmlElement*>(pNode);
+        if (not pElement) continue;
+        if ("rich_text" == pElement->get_name()) {
+            if (const CtXmlTextNode* pText = pElement->get_child_text()) offset += CtOffset::num_chars(pText->get_content());
+            continue;
+        }
+        pElement->set_attribute("char_offset", std::to_string(offset++));
+        for (CtXmlNode* pRow : pElement->get_children("row")) {
+            for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) set_char_offsets(static_cast<CtXmlElement*>(pCell));
+        }
+    }
+}
+
 // the XML of the page of the content, with the data of images and files left out: each of these
 // gets keep="<object index>", and an XML write puts the data back
 std::string xml_for_agent(const CtNodeContent& content)
@@ -1070,7 +1119,28 @@ std::string xml_for_agent(const CtNodeContent& content)
         }
         ++index;
     }
-    return copy.toXml().raw();
+    const std::string xml = copy.toXml().raw();
+    if (std::string::npos == xml.find("<row>")) return xml;
+    CtXmlDocument doc;
+    doc.parse("<node>" + xml + "</node>");
+    bool isMoved{false};
+    for (CtXmlNode* pTable : doc.get_root_node()->get_children("table")) {
+        for (CtXmlNode* pRow : static_cast<CtXmlElement*>(pTable)->get_children("row")) {
+            for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) {
+                isMoved = objects_between_texts(static_cast<CtXmlElement*>(pCell)) or isMoved;
+            }
+        }
+    }
+    if (not isMoved) return xml;
+    std::string ret;
+    for (CtXmlNode* pChild : doc.get_root_node()->get_children()) {
+        CtXmlDocument part;
+        part.create_root_node_by_import(pChild);
+        const std::string written = part.write_to_string();
+        const size_t begin = written.find("?>\n") + 3;
+        ret += written.substr(begin, written.size() - begin - 1);
+    }
+    return ret;
 }
 
 json tool_read_node(CtAgentCtx& ctx, const json& args)
@@ -2343,14 +2413,15 @@ json tool_render_canvas(CtAgentCtx& ctx, const json& args)
 // Content from the XML of a page; the objects with keep="<index>" take the data of the old objects
 CtNodeContent content_from_agent_xml(const std::string& xml, const CtNodeContent& oldContent, std::set<int>& keptIndices)
 {
+    CtXmlDocument doc;
     try {
-        CtXmlParser parser;
-        parser.parse_memory("<node>" + xml + "</node>");
+        doc.parse("<node>" + xml + "</node>");
     }
     catch (const std::exception& e) {
         throw CtAgentError{std::string{"The XML is not well formed: "} + e.what()};
     }
-    CtNodeContent newContent = CtNodeContent::fromXml("<node>" + xml + "</node>");
+    set_char_offsets(doc.get_root_node());
+    CtNodeContent newContent = CtNodeContent::fromXmlElement(doc.get_root_node());
     convertOldObjects(newContent); // code boxes and plain tables
     const std::vector<CtAgentObject> oldObjects = objects_of(oldContent);
     for (const CtAgentObject& object : objects_of(newContent)) {

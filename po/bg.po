@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "Архивите на документа все още съдържат това съдържание без шифроване, включително този, който ще създаде следващото запазване. Ако трябва да ги изтриете, първо запазете документа."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Файлът %s се използва от друга програма. Моля, опитайте отново."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Друга програма е променила файла %s."
+
 msgid "About Morello"
 msgstr "За програмата Morello"
 

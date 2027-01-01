@@ -25,6 +25,7 @@
 #include "ct_misc_utils.h"
 #include "ct_const.h"
 #include "ct_filesystem.h"
+#include "ct_xml.h"
 #include <QMimeDatabase>
 #include <QStringDecoder>
 #include <QTextBoundaryFinder>
@@ -901,7 +902,7 @@ int str::indexOf(const CtString& str, const char32_t uc)
 std::string str::xml_escape(const CtString& text)
 {
     std::string buffer;
-    for (const char ch : text.raw()) {
+    for (const char ch : ct_xml_valid_text(text.raw())) {
         switch (ch) {
             case '&':  buffer += "&amp;";  break;
             case '\"': buffer += "&quot;"; break;
@@ -938,7 +939,9 @@ CtString str::sanitize_bad_symbols(const CtString& xml_content)
 
 CtString str::sanitize_for_editor(const CtString& text)
 {
-    auto f_is_bad = [](const char16_t c) { return '\r' == c or 0x2029 == c or 0xFDD0 == c or 0xFDD1 == c or 0 == c; };
+    auto f_is_bad = [](const char16_t c) {
+        return (c < 0x20 and '\t' != c and '\n' != c) or 0x2029 == c or 0xFDD0 == c or 0xFDD1 == c or c >= 0xFFFE;
+    };
     const auto itFirst = std::find_if(text.cbegin(), text.cend(), [&](const QChar c) { return f_is_bad(c.unicode()); });
     if (itFirst == text.cend()) return text;
     QString ret{text};

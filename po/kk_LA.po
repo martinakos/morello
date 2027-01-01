@@ -421,6 +421,14 @@ msgid ""
 "document first."
 msgstr "Qujattyń rezervtik kóshirmelerinde bul mazmun áli de shıfrlanbaǵan, kelesi saqtaý jasaıtyn kóshirmede de solaı. Olardy joıý kerek bolsa, aldymen qujatty saqtańyz."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "%s faılyn basqa baǵdarlama paıdalanýda. Qaıtalap kórińiz."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Basqa baǵdarlama %s faılyn ózgertti."
+
 msgid "About Morello"
 msgstr "Málimetter"
 

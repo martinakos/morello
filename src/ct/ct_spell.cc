@@ -98,9 +98,12 @@ CtSpell& CtSpell::get()
 CtSpell::CtSpell()
 {
     if (const fs::path path = _user_words_path(); fs::is_regular_file(path)) {
-        for (const CtString& line : str::split(CtString{fs::file_get_contents(path.string())}, "\n")) {
-            if (const QString word = QString{line}.trimmed(); not word.isEmpty()) _knownWords.insert(word);
+        try {
+            for (const CtString& line : str::split(CtString{fs::file_get_contents(path.string())}, "\n")) {
+                if (const QString word = QString{line}.trimmed(); not word.isEmpty()) _knownWords.insert(word);
+            }
         }
+        catch (const CtError& e) { ctlog::error("{}: {}", __FUNCTION__, e.what()); }
     }
 }
 
@@ -195,10 +198,13 @@ void CtSpell::ignore(const CtString& word)
 void CtSpell::add_to_dictionary(const CtString& word)
 {
     const fs::path path = _user_words_path();
-    std::string words = fs::is_regular_file(path) ? fs::file_get_contents(path.string()) : std::string{};
-    if (not words.empty() and '\n' != words.back()) words += '\n';
-    words += CtString{QString{word}.replace(QChar{0x2019}, '\'')}.raw() + "\n";
-    if (not fs::file_set_contents(path.string(), words)) ctlog::error("cannot write {}", path.string());
+    try {
+        std::string words = fs::is_regular_file(path) ? fs::file_get_contents(path.string()) : std::string{};
+        if (not words.empty() and '\n' != words.back()) words += '\n';
+        words += CtString{QString{word}.replace(QChar{0x2019}, '\'')}.raw() + "\n";
+        if (not fs::file_set_contents(path.string(), words)) ctlog::error("cannot write {}", path.string());
+    }
+    catch (const CtError& e) { ctlog::error("{}: {}", __FUNCTION__, e.what()); } // the words in it stay
     ignore(word);
 }
 

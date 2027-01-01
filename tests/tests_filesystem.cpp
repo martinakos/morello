@@ -239,6 +239,14 @@ TEST(FileSystemGroup, move)
     ASSERT_EQ(3, fs::remove_all(test_dir_path2));
 }
 
+#ifdef __linux__
+// Its first bytes belong to no memory: it opens, and the reading fails
+TEST(FileSystemGroup, read_error)
+{
+    EXPECT_THROW((void)fs::file_get_contents("/proc/self/mem"), std::exception);
+}
+#endif // __linux__
+
 TEST(FileSystemGroup, relative)
 {
 #ifdef _WIN32

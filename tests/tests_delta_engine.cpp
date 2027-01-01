@@ -22,10 +22,14 @@
  * MA 02110-1301, USA.
  */
 
+#include "tests_decimals.h"
 #include "ct_delta_engine.h"
+#include "ct_document_model.h"
+#include "ct_drawing_commands.h"
 #include "ct_node_content.h"
 #include "ct_text_commands.h"
 #include "ct_timeline_grouping.h"
+#include "ct_types.h"
 #include "ct_widget_commands.h"
 #include <gtest/gtest.h>
 #include "ct_base.h"
@@ -1051,4 +1055,73 @@ TEST(TimelineGrouping, SizesOfAPictureAndStrokes)
     ASSERT_TRUE(CtDeltaEngine::applyForwardDrawing(canvases, strokes));
     ASSERT_EQ(30u, canvases[0].strokes.size());
     EXPECT_EQ(29., canvases[0].strokes[29].points[0].x);
+}
+
+// ---- Numbers, in a language that writes decimals with a comma
+
+namespace {
+
+// As older versions wrote them there
+std::string with_commas(std::string text)
+{
+    std::replace(text.begin(), text.end(), '.', ',');
+    return text;
+}
+
+} // namespace
+
+TEST(DecimalComma, Drawings)
+{
+    CtDrawingCanvas canvas = UT::drawing_with_decimals();
+    canvas.strokes[1].textContent = "text"; // with_commas() would change the encoded text of others
+    const std::string withPoints = CtDeltaEngine::serializeCanvas(canvas);
+    UT::expect_same_drawing(canvas, CtDeltaEngine::deserializeCanvas(withPoints));
+    UT::expect_same_drawing(canvas, CtDeltaEngine::deserializeCanvas(with_commas(withPoints)));
+    CtDrawingCanvas stroke;
+    stroke.strokes = {canvas.strokes[0]};
+    CtDrawingCanvas read;
+    read.strokes = {CtDeltaEngine::deserializeStroke(with_commas(CtDeltaEngine::serializeStroke(canvas.strokes[0])))};
+    UT::expect_same_drawing(stroke, read);
+
+    if (not UT::set_decimal_comma()) GTEST_SKIP() << "there is no such language here";
+    const auto on_scope_exit = scope_guard([](void*) { UT::set_decimal_point(); });
+    EXPECT_EQ(withPoints, CtDeltaEngine::serializeCanvas(canvas));
+    UT::expect_same_drawing(canvas, CtDeltaEngine::deserializeCanvas(withPoints));
+    UT::expect_same_drawing(canvas, CtDeltaEngine::deserializeCanvas(with_commas(withPoints)));
+}
+
+TEST(DecimalComma, StepsOfADrawing)
+{
+    const auto f_steps = [](const bool isComma) {
+        auto pModel = std::make_shared<CtDocumentModel>();
+        auto pNode = std::make_shared<CtNodeModel>(1);
+        pModel->addNode(pNode, 0);
+        std::vector<CtDrawingCanvas>& canvases = pNode->getDrawingCanvasesMut();
+        canvases = {UT::drawing_with_decimals()};
+        std::vector<std::unique_ptr<CtCommand>> commands;
+        commands.push_back(std::make_unique<MoveCanvasCommand>(pModel, 1, 0, 10.5, 20.25, 11.5, 21.75));
+        commands.push_back(std::make_unique<ResizeCanvasCommand>(pModel, 1, 0, 11.5, 21.75, 300.75, 200.125, 12.5, 22.25, 100.5, 90.25));
+        commands.push_back(std::make_unique<CanvasPropertiesCommand>(pModel, 1, 0, "", "", "", "", 0.25, 0.75, 7.5, 3.25, false, false));
+        commands.push_back(std::make_unique<RotateStrokeCommand>(pModel, 1, 0, 0, 1.25, 2.5));
+        std::vector<std::string> deltas;
+        for (const auto& pCommand : commands) {
+            const std::vector<CtDrawingCanvas> before = canvases;
+            pCommand->execute();
+            const std::vector<CtDrawingCanvas> after = canvases;
+            deltas.push_back(pCommand->serializeDelta());
+            for (const std::string& delta : {deltas.back(), with_commas(deltas.back())}) {
+                SCOPED_TRACE(delta);
+                std::vector<CtDrawingCanvas> replayed = after;
+                EXPECT_TRUE(CtDeltaEngine::applyReverseDrawing(replayed, delta));
+                UT::expect_same_drawing(before[0], replayed[0]);
+                EXPECT_TRUE(CtDeltaEngine::applyForwardDrawing(replayed, delta));
+                UT::expect_same_drawing(after[0], replayed[0]);
+            }
+        }
+        if (isComma) UT::set_decimal_point();
+        return deltas;
+    };
+    const std::vector<std::string> withPoints = f_steps(false);
+    if (not UT::set_decimal_comma()) GTEST_SKIP() << "there is no such language here";
+    EXPECT_EQ(withPoints, f_steps(true));
 }

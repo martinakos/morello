@@ -39,6 +39,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimer>
+#include <filesystem>
 #include <utility>
 #if defined(_WIN32)
 #include <windows.h>
@@ -107,6 +108,8 @@ std::string file_get_contents(const std::string& filepath)
     QFile file{qpath(filepath)};
     if (not file.open(QIODevice::ReadOnly)) throw CtError{"Failed to open file '" + filepath + "': " + file.errorString().toStdString()};
     const QByteArray bytes = file.readAll();
+    // without this, a part of the file would look like the file
+    if (QFileDevice::NoError != file.error()) throw CtError{"Failed to read file '" + filepath + "': " + file.errorString().toStdString()};
     return std::string{bytes.constData(), static_cast<size_t>(bytes.size())};
 }
 
@@ -282,6 +285,8 @@ bool move_file(const path& from, const path& to)
     return copy_file(from, to) and remove(from);
 }
 
+void copy_permissions(const path& from, const path& to) { (void)QFile::setPermissions(qpath(to), QFile::permissions(qpath(from))); }
+
 std::string to_show(const path& p) { return QDir::toNativeSeparators(qpath(p)).toStdString(); }
 
 path absolute(const path& p) { return QDir::cleanPath(QFileInfo{qpath(p)}.absoluteFilePath()).toStdString(); }
@@ -290,6 +295,18 @@ time_t getmtime(const path& p)
 {
     const QFileInfo info{qpath(p)};
     return info.exists() ? static_cast<time_t>(info.lastModified().toSecsSinceEpoch()) : 0;
+}
+
+FileState file_state(const path& p)
+{
+    const QFileInfo info{qpath(p)};
+    return info.exists() ? FileState{info.lastModified().toMSecsSinceEpoch(), info.size()} : FileState{};
+}
+
+bool is_same_file(const path& a, const path& b)
+{
+    std::error_code error;
+    return std::filesystem::equivalent(std::filesystem::u8path(a.string()), std::filesystem::u8path(b.string()), error) and not error;
 }
 
 std::uintmax_t file_size(const path& p)
@@ -557,8 +574,10 @@ static path canonicalize(const std::string& filename, const std::string& relativ
 path canonical(const path& p, const bool resolveSymlink)
 {
     if (resolveSymlink) {
-        const QFileInfo info{qpath(p)};
-        if (info.isSymLink()) return canonicalize(info.symLinkTarget().toStdString());
+        // a link can lead to another link
+        QFileInfo info{qpath(p)};
+        for (int i = 0; i < 40 and info.isSymLink(); ++i) info = QFileInfo{info.symLinkTarget()};
+        return canonicalize(info.filePath().toStdString());
     }
     return canonicalize(p.string());
 }

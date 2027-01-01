@@ -40,6 +40,19 @@ CtString _(const char* text)
     return text and *text ? CtString{QCoreApplication::translate("", text)} : CtString{};
 }
 
+std::string ct_double_to_str(const double value)
+{
+    return QByteArray::number(value, 'f', 6).toStdString();
+}
+
+double ct_double_from_str(const std::string& text)
+{
+    bool ok{false};
+    const double ret = QByteArray::fromStdString(text).replace(',', '.').toDouble(&ok);
+    if (not ok) throw std::invalid_argument{"not a number: " + text};
+    return ret;
+}
+
 std::string CtBase64::encode(const std::string& data)
 {
     return QByteArray::fromRawData(data.data(), static_cast<qsizetype>(data.size())).toBase64().toStdString();

@@ -397,6 +397,14 @@ msgid ""
 "document first."
 msgstr "Dokumentets säkerhetskopior har fortfarande det här innehållet utan kryptering, även den som skapas när du sparar nästa gång. Om du behöver ta bort dem, spara dokumentet först."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Filen %s används av ett annat program. Försök igen."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Ett annat program har ändrat filen %s."
+
 msgid "About Morello"
 msgstr "Om Morello"
 

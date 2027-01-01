@@ -66,6 +66,9 @@ bool copy_file(const path& from, const path& to);
 
 bool move_file(const path& from, const path& to);
 
+// Who can read and write the file
+void copy_permissions(const path& from, const path& to);
+
 // the path as people write it on this system, for menus, titles and messages
 std::string to_show(const path& p);
 
@@ -86,6 +89,18 @@ path canonical(const path& p, const path& base);
 path relative(const path& p, const path& base);
 
 time_t getmtime(const path& p);
+
+// What a file is at a moment, to notice that another program writes it
+struct FileState {
+    int64_t mtimeMs{0}; // milliseconds since 1970, or 0 without a file
+    int64_t size{-1};
+    bool operator==(const FileState& other) const { return mtimeMs == other.mtimeMs and size == other.size; }
+    bool operator!=(const FileState& other) const { return not (*this == other); }
+};
+FileState file_state(const path& p);
+
+// Also when the two paths are different, because of links. False when one is not there
+bool is_same_file(const path& a, const path& b);
 
 std::uintmax_t file_size(const path& p);
 

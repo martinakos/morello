@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "نسخه‌های پشتیبان سند هنوز این محتوا را بدون رمزگذاری دارند، از جمله نسخه‌ای که ذخیرهٔ بعدی می‌سازد. اگر لازم است آن‌ها را حذف کنید، ابتدا سند را ذخیره کنید."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "پروندهٔ %s در حال استفاده توسط برنامهٔ دیگری است. لطفاً دوباره تلاش کنید."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "برنامهٔ دیگری پروندهٔ %s را تغییر داده است."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

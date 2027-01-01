@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "Փաստաթղթի պահուստային նիշքերում այս բովանդակությունը դեռ կա առանց գաղտնագրման, նաև նրանում, որը կստեղծի հաջորդ պահպանումը։ Եթե պետք է ջնջել դրանք, նախ պահպանեք փաստաթուղթը։"
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "%s ֆայլն օգտագործվում է մեկ այլ ծրագրի կողմից։ Խնդրում ենք փորձել կրկին։"
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Մեկ այլ ծրագիր փոխել է %s ֆայլը։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

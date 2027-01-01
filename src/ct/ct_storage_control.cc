@@ -31,6 +31,8 @@
 #include "ct_node_commands.h"
 #include "ct_protected_area.h"
 #include "ct_timeline_panel.h"
+#include <QFile>
+#include <cstdlib>
 
 /*static*/fs::path CtStorageControl::get_temporary_path(const fs::path& file_path)
 {
@@ -49,6 +51,28 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
     if (not fs::move_file(saved_file, file_path)) {
         error += CtString{"\n\n"} + str::format(_("The file as it was before is now in %s"), fs::to_show(saved_file));
     }
+}
+
+/*static*/bool CtStorageControl::move_document(const fs::path& from, const fs::path& to)
+{
+    if (not fs::move_file(from, to)) return false;
+    const std::string journal = from.string() + "-journal";
+    if (fs::is_regular_file(journal)) (void)fs::move_file(journal, to.string() + "-journal");
+    return true;
+}
+
+/*static*/CtStorageControl::NotedFile CtStorageControl::_look_at(const fs::path& file_path)
+{
+    NotedFile ret;
+    ret.state = fs::file_state(file_path);
+    QFile file{QString::fromStdString(file_path.string())};
+    if (file.open(QIODevice::ReadOnly) and file.seek(24)) ret.counter = file.read(4).toStdString();
+    return ret;
+}
+
+static CtString changed_outside_text(const fs::path& file_path)
+{
+    return str::format(_("Another program has changed the file %s."), fs::to_show(file_path));
 }
 
 /*static*/CtStorageControl* CtStorageControl::create_dummy_storage(CtMainWin* pCtMainWin)
@@ -87,8 +111,8 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
 
         auto doc = std::unique_ptr<CtStorageControl>{new CtStorageControl{pCtMainWin}};
         doc->_file_path = file_path;
-        doc->_mod_time = fs::getmtime(file_path);
         doc->_storage = std::move(pStorage);
+        doc->note_file();
 
         // They are written the next time the document is saved, whatever it is saved for
         const std::vector<int64_t> separated = doc->_storage->get_separated_shared_nodes();
@@ -136,7 +160,7 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
 }
 
 /*static*/CtStorageControl* CtStorageControl::save_as(CtMainWin* pCtMainWin,
-                                                      const fs::path& file_path,
+                                                      const fs::path& file_path_given,
                                                       CtString& error,
                                                       const CtExporting export_type,
                                                       const int start_offset/*= 0*/,
@@ -145,33 +169,59 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
     const auto on_scope_exit = scope_guard([&](void*) { pCtMainWin->status_pop(); });
     pCtMainWin->status_push(_("Writing to Disk..."));
 
-    // A file that is replaced comes back when the new one cannot be written
-    const fs::path replaced_file = get_temporary_path(file_path);
-    bool has_replaced_file{false};
-
-    if (fs::is_regular_file(file_path)) {
-        has_replaced_file = fs::move_file(file_path, replaced_file);
-        if (not has_replaced_file) {
-            // the file stays, without the copy that may have been made of it
-            if (fs::is_regular_file(file_path)) fs::remove(replaced_file);
-            error = str::format(_("You Have No Write Access to %s"), file_path.parent_path().string());
-            ctlog::error("{} {}", __FUNCTION__, error);
-            return nullptr;
-        }
+    // a link stays a link
+    const fs::path file_path = fs::canonical(file_path_given);
+    CtStorageControl* const pCurrent = pCtMainWin->get_ct_storage();
+    const bool is_over_itself = pCurrent and fs::is_same_file(file_path, pCurrent->get_file_path());
+    if (is_over_itself and CtExporting::NONESAVEAS != export_type) {
+        error = _("The file/folder in use cannot be overwritten!\nPlease use a different name or location.");
+        return nullptr;
     }
 
+    if (fs::is_regular_file(file_path) and CtStorageSqlite::is_in_use(file_path)) {
+        error = CtStorageSqlite::in_use_text(file_path);
+        return nullptr;
+    }
+
+    // Written beside, and then put in its place: until then a file that is there stays, and this document can be read from it
+    const fs::path new_file = get_temporary_path(file_path);
+    fs::path replaced_file;
     try {
         auto storage = std::make_unique<CtStorageSqlite>(pCtMainWin);
         // will save all data because it's the first time
-        if (not storage->save_treestore(file_path, CtStorageSyncPending{}, error, export_type, start_offset, end_offset)) {
+        if (not storage->save_treestore(new_file, CtStorageSyncPending{}, error, export_type, start_offset, end_offset)) {
+            if (str::startswith(error, "sqlite3_open")) error = str::format(_("You Have No Write Access to %s"), file_path.parent_path().string());
             throw std::runtime_error(error);
         }
 
         auto doc = std::unique_ptr<CtStorageControl>{new CtStorageControl{pCtMainWin}};
+        if (fs::is_regular_file(file_path)) {
+            fs::copy_permissions(file_path, new_file);
+            // what another program has written goes to the backups
+            if (is_over_itself and doc->_pCtConfig->backupCopy and doc->_pCtConfig->backupNum > 0) {
+                CtString problem;
+                replaced_file = get_temporary_path(file_path);
+                if (not document_integrity_check_pass(pCtMainWin, file_path, problem) or not fs::copy_file(file_path, replaced_file)) {
+                    ctlog::warn("{} no backup of {}: {}", __FUNCTION__, file_path.string(), problem);
+                    replaced_file.clear();
+                }
+            }
+        }
+#ifdef _WIN32
+        // an open file cannot be replaced
+        if (is_over_itself and pCurrent->_storage) pCurrent->_storage->close_connect();
+#endif
+        if (not storage->move_to(file_path)) {
+#ifdef _WIN32
+            if (is_over_itself and pCurrent->_storage) pCurrent->_storage->reopen_connect();
+#endif
+            throw std::runtime_error(str::format(_("You Have No Write Access to %s"), file_path.parent_path().string()));
+        }
         doc->_file_path = file_path;
-        doc->_mod_time = fs::getmtime(file_path);
         doc->_storage = std::move(storage);
         doc->_savedOnce = true;
+        doc->note_file();
+        if (not replaced_file.empty()) doc->_backupQueue.push_back(std::make_shared<BackupJob>(BackupJob{file_path.string(), replaced_file.string()}));
 
         const bool whole_document = CtExporting::NONESAVEAS == export_type or CtExporting::ALL_TREE == export_type;
         if (doc->_pCtConfig->timelineEnabled) {
@@ -181,13 +231,13 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
                 doc->_isTimelineRead = doc->_timelineStorage->writeEntries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
             }
         }
-        if (has_replaced_file) fs::remove(replaced_file);
         return doc.release();
     }
     catch (std::exception& e) {
-        if (fs::is_regular_file(file_path)) fs::remove(file_path);
         error = e.what();
-        if (has_replaced_file) restore_document(replaced_file, file_path, error);
+        for (const fs::path& unused : {new_file, replaced_file}) {
+            if (not unused.empty() and fs::is_regular_file(unused)) fs::remove(unused);
+        }
         ctlog::error("{}", error);
         return nullptr;
     }
@@ -211,6 +261,7 @@ bool CtStorageControl::try_reopen(CtString& error)
 {
     try {
         if (not _storage) throw std::runtime_error("storage not initialized");
+        if (is_changed_outside()) throw std::runtime_error(changed_outside_text(_file_path));
         _storage->try_reopen();
         return true;
     }
@@ -223,7 +274,6 @@ bool CtStorageControl::try_reopen(CtString& error)
 
 bool CtStorageControl::save(const bool need_vacuum, CtString& error)
 {
-    _mod_time = 0;
     _pCtMainWin->status_push(_("Writing to Disk..."));
 
     // backup system
@@ -236,18 +286,18 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
     const bool need_main_backup = (_pCtConfig->backupCopy and _pCtConfig->backupNum > 0) or not _savedOnce;
     bool has_main_backup{false};
     bool is_connected{false};
+    bool is_writing{false}; // before it, nothing in the file is from here, and nothing has to be put back
 
-    const auto on_scope_exit = scope_guard([this](void*) {
-        _pCtMainWin->status_pop();
-        _mod_time = fs::getmtime(_file_path);
-    });
+    const auto on_scope_exit = scope_guard([this](void*) { _pCtMainWin->status_pop(); });
 
     try {
         if (_file_path.empty() or not _storage) throw std::runtime_error("storage not initialized");
 
+        if (is_changed_outside()) throw std::runtime_error(changed_outside_text(_file_path));
         // sqlite could lose connection
         _storage->test_connection();
         is_connected = true;
+        note_file(); // the test writes
 
         if (need_main_backup) {
             _storage->close_connect(); // temporary, because of sqlite keeping the file
@@ -257,6 +307,12 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             has_main_backup = true;
             _storage->reopen_connect();
         }
+        _storage->begin_write();
+        if (is_changed_outside()) {
+            _storage->cancel_write();
+            throw std::runtime_error(changed_outside_text(_file_path));
+        }
+        is_writing = true;
         // write the timeline to its separate storage if available
         write_timeline();
         bool is_timeline_hidden = not _syncPending.timeline_to_write;
@@ -280,6 +336,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             _backupQueue.push_back(std::make_shared<BackupJob>(BackupJob{_file_path.string(), main_backup.string()}));
         }
         _savedOnce = true;
+        note_file();
         _pCtMainWin->get_protected_areas().note_saved();
         CtStorageSyncPending still_pending;
         still_pending.fix_db_tables = false;
@@ -296,8 +353,12 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
             // without the file, the connection is the only way to the pages that are not in memory
             if (_storage and is_connected) {
                 _storage->close_connect();
-                if (has_main_backup and fs::is_regular_file(main_backup)) restore_document(main_backup, _file_path, error);
+                if (has_main_backup and fs::is_regular_file(main_backup)) {
+                    if (is_writing) restore_document(main_backup, _file_path, error);
+                    else fs::remove(main_backup);
+                }
                 _storage->reopen_connect();
+                if (is_writing) note_file();
             }
         }
         catch (std::exception& e2) { ctlog::error(e2.what()); }
@@ -434,7 +495,16 @@ bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
 
 bool CtStorageControl::is_changed_outside() const
 {
-    return _mod_time > 0 and fs::getmtime(_file_path) > _mod_time;
+    if (0 == _noted.state.mtimeMs or not fs::is_regular_file(_file_path)) return false;
+    const NotedFile now = _look_at(_file_path);
+    if (now.counter.empty() or _noted.counter.empty()) return now.state != _noted.state;
+    // some drives give the time in steps of 2 seconds, once the system reads it from them again
+    return now.counter != _noted.counter or now.state.size != _noted.state.size or std::abs(now.state.mtimeMs - _noted.state.mtimeMs) > 2000;
+}
+
+void CtStorageControl::note_file()
+{
+    _noted = _look_at(_file_path);
 }
 
 void CtStorageControl::write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table)
@@ -445,7 +515,7 @@ void CtStorageControl::write_ocr(const int64_t node_id, const std::string& conte
     if (hasPlace and not is_changed_outside() and 0u == _pCtMainWin->get_protected_areas().node_ids_owned_by_areas().count(node_id)) {
         try {
             const bool written = _storage->write_ocr(node_id, content, ocr_text, ocr_boxes);
-            _mod_time = fs::getmtime(_file_path);
+            note_file();
             if (written and not in_table) return; // a table is written with its page
         }
         catch (const std::exception& e) {

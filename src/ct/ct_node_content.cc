@@ -1181,7 +1181,7 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
                 // is correct regardless of whether the XML has text and
                 // widgets interleaved or all text first.
                 {
-                    const int charOff = widget.getCharOffset();
+                    const int charOff = std::min(widget.getCharOffset(), static_cast<int>(content.length()));
                     content.insertWidget(charOff, widget);
                 }
             }
@@ -1191,8 +1191,9 @@ CtNodeContent CtNodeContent::fromXmlElement(CtXmlElement* root)
         return content;
     }
     catch (const std::exception& e) {
+        // a part of a page must not look like the page
         ctlog::error("CtNodeContent::fromXmlElement: exception: {}", e.what());
-        return content;
+        throw;
     }
 }
 

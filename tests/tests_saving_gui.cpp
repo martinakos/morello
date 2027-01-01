@@ -19,8 +19,10 @@
  * MA 02110-1301, USA.
  */
 
+#include "tests_decimals.h"
 #include "tests_gui_common.h"
 #include "ct_dialogs.h"
+#include "ct_image.h"
 #include "ct_imports.h"
 #include "ct_node_commands.h"
 #include "ct_protected_area.h"
@@ -38,6 +40,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sqlite3.h>
+#include <thread>
 #ifndef _WIN32
 #include <cerrno>
 #include <unistd.h>
@@ -216,6 +219,7 @@ TEST_P(FailedSaveTest, NothingIsWritten)
     const std::string trigger = "CREATE TRIGGER refuse BEFORE INSERT ON node WHEN NEW.node_id=" + std::to_string(node("e").get_node_id()) +
                                 " BEGIN SELECT RAISE(ABORT, 'refused'); END";
     (void)query(_path, trigger.c_str());
+    _pWin->get_ct_storage()->note_file();
     const std::string before = query(_path, ALL_ROWS);
     CtString error;
     EXPECT_FALSE(save(error));
@@ -224,6 +228,7 @@ TEST_P(FailedSaveTest, NothingIsWritten)
     EXPECT_TRUE(opens(_path));
 
     (void)query(_path, "DROP TRIGGER refuse");
+    _pWin->get_ct_storage()->note_file();
     EXPECT_TRUE(save(error)) << error.raw();
     const std::string after = query(_path, ALL_ROWS);
     EXPECT_NE(before, after);
@@ -362,7 +367,7 @@ TEST_P(NotRestoredTest, TheErrorSaysWhereItIs)
     _pConfig->timelineEnabled = false;
     _pConfig->backupCopy = true;
     fs::path document = _path;
-    if (GetParam()) {
+    if (GetParam()) { // the document that is replaced never leaves its place
         document = _folder / "other.ctbx";
         ASSERT_TRUE(fs::copy_file(_path, document));
     }
@@ -378,6 +383,11 @@ TEST_P(NotRestoredTest, TheErrorSaysWhereItIs)
         });
         set_pwrite(reinterpret_cast<sqlite3_syscall_ptr>(pwrite_close_folder));
         EXPECT_FALSE(GetParam() ? save_as(document, error) : save(error));
+    }
+    if (GetParam()) {
+        EXPECT_TRUE(before == query(document, ALL_ROWS));
+        EXPECT_TRUE(opens(document));
+        return;
     }
     const std::string start = (_folder / document.filename().string()).string();
     const size_t pos = error.raw().rfind(start);
@@ -1014,6 +1024,7 @@ protected:
     void set_readable(const bool readable) {
         const std::string hidden = std::to_string(_pageId + 1000), shown = std::to_string(_pageId);
         (void)query(_path, ("UPDATE node SET node_id = " + (readable ? shown : hidden) + " WHERE node_id = " + (readable ? hidden : shown)).c_str());
+        _pWin->get_ct_storage()->note_file();
     }
     int64_t _pageId{0};
 };
@@ -1097,6 +1108,31 @@ protected:
             else if (auto pFiles = qobject_cast<QFileDialog*>(pModal)) {
                 seen += "file ";
                 if (filepath.empty()) { pFiles->reject(); return; }
+                pFiles->findChild<QLineEdit*>()->setText(QString::fromStdString(filepath.string()));
+                static_cast<QDialog*>(pFiles)->accept();
+            }
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        f();
+        CtDialogs::set_no_gui(true);
+        return seen;
+    }
+    // Chooses this path in the first window for a file, and none in the next one. Gives the messages
+    std::string choose(const fs::path& filepath, const std::function<void()>& f) {
+        std::string seen;
+        bool isChosen{false};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                seen += pBox->text().toStdString() + "\n";
+                QAbstractButton* const pYes = pBox->button(QMessageBox::Yes);
+                (pYes ? pYes : pBox->buttons().at(0))->click();
+            }
+            else if (auto pFiles = qobject_cast<QFileDialog*>(pModal)) {
+                if (isChosen) { pFiles->reject(); return; }
+                isChosen = true;
                 pFiles->findChild<QLineEdit*>()->setText(QString::fromStdString(filepath.string()));
                 static_cast<QDialog*>(pFiles)->accept();
             }
@@ -1384,3 +1420,669 @@ TEST_F(EmptyDocumentTest, PageWithoutAPlace)
     empty_the_file();
     EXPECT_TRUE(opens(_path));
 }
+
+// ---- The end of the session, when there is nobody to answer a question
+
+class EndOfTheSessionTest : public EmptyDocumentTest
+{
+protected:
+    void SetUp() override {
+        EmptyDocumentTest::SetUp();
+        (void)fs::mkdir_with_parents(fs::get_cherrytree_configdir().string());
+        ASSERT_TRUE(rescued().empty());
+        // a window as the user has it
+        close_window(_pWin);
+        _pWin = _app.create_window();
+        reopen(_path);
+    }
+    void TearDown() override {
+        for (const fs::path& filepath : rescued()) {
+            fs::remove(filepath);
+            fs::remove(CtTimelineStorage::get_timeline_file_path(filepath));
+        }
+        _pConfig->autosaveOn = true;
+        EmptyDocumentTest::TearDown();
+    }
+    std::vector<fs::path> rescued() {
+        std::vector<fs::path> ret;
+        for (const auto& entry : std::filesystem::directory_iterator{fs::get_cherrytree_configdir().string()}) {
+            const std::string name = entry.path().filename().string();
+            if (std::string::npos != name.find("_rescued_") and str::endswith(name, ".ctbx")) ret.push_back(entry.path().string());
+        }
+        return ret;
+    }
+    static std::string text_of(const fs::path& filepath) { return query(filepath, "SELECT txt FROM node WHERE name='d'"); }
+    // Nothing is asked, and the changes are in one new file, which opens at the next start
+    void expect_rescued(const std::string& text, const size_t num = 1u) {
+        EXPECT_EQ("", with_answers([this]() { _app.save_unsaved(); }));
+        const std::vector<fs::path> files = rescued();
+        ASSERT_EQ(num, files.size());
+        const fs::path& last = _pConfig->recentDocsFilepaths.front();
+        EXPECT_NE(std::string::npos, last.string().find("_rescued_")) << last.string();
+        EXPECT_NE(std::string::npos, text_of(last).find(text)) << text_of(last);
+        EXPECT_TRUE(opens(last));
+    }
+    // The program goes on, because the user has stopped the end of the session
+    void expect_that_it_goes_on(const std::string& text) {
+        type("d", text);
+        EXPECT_TRUE(_pWin->file_save(false));
+        EXPECT_NE(std::string::npos, text_of(_path).find(text)) << text_of(_path);
+    }
+};
+
+TEST_F(EndOfTheSessionTest, DocumentWithAFile)
+{
+    type("d", "typed ");
+    EXPECT_EQ("", with_answers([this]() { _app.save_unsaved(); }));
+    EXPECT_NE(std::string::npos, text_of(_path).find("typed "));
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    EXPECT_TRUE(rescued().empty());
+    expect_that_it_goes_on("later ");
+}
+
+TEST_F(EndOfTheSessionTest, DocumentWithoutAFile)
+{
+    CtMainWin* const pOther = _app.create_window();
+    (void)pOther->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "d");
+    (void)pOther->curr_buffer()->insert(pOther->curr_buffer()->begin(), "never saved");
+    expect_rescued("never saved");
+    expect_rescued("never saved"); // the same changes once
+    // the system closes the windows after that
+    EXPECT_EQ("", with_answers([this, pOther]() {
+        EXPECT_TRUE(pOther->close());
+        EXPECT_TRUE(_pWin->close());
+    }));
+    EXPECT_NE(std::string::npos, _pConfig->recentDocsFilepaths.front().string().find("_rescued_")) << _pConfig->recentDocsFilepaths.front().string();
+}
+
+TEST_F(EndOfTheSessionTest, ChangedAfterIt)
+{
+    _pConfig->autosaveOn = false;
+    const std::string before = query(_path, ALL_ROWS);
+    type("d", "typed ");
+    expect_rescued("typed ");
+    EXPECT_EQ(before, query(_path, ALL_ROWS)) << "the user saves this document by hand";
+    EXPECT_TRUE(is_marked(_pWin));
+    type("d", "later ");
+    _pWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
+    expect_rescued("later ", 2u);
+    _pWin->user_activity();
+    EXPECT_EQ("question ", with_answers([this]() { EXPECT_TRUE(_pWin->file_save_ask_user()); }));
+    EXPECT_NE(std::string::npos, text_of(_path).find("later typed "));
+    expect_that_it_goes_on("last ");
+}
+
+TEST_F(EndOfTheSessionTest, FileOfAnotherProgram)
+{
+    type("d", "typed ");
+    (void)query(_path, "UPDATE node SET txt='<?xml version=\"1.0\"?><node><rich_text>theirs</rich_text></node>' WHERE name='d'");
+    const std::string theirs = query(_path, ALL_ROWS);
+    expect_rescued("typed ");
+    EXPECT_EQ(theirs, query(_path, ALL_ROWS));
+}
+
+TEST_F(EndOfTheSessionTest, FileIsMissing)
+{
+    type("d", "typed ");
+    fs::remove(_path);
+    expect_rescued("typed ");
+}
+
+TEST_F(EndOfTheSessionTest, FailedSave)
+{
+    (void)query(_path, "CREATE TRIGGER refuse BEFORE UPDATE ON node BEGIN SELECT RAISE(ABORT, 'refused'); END");
+    reopen(_path);
+    type("d", "typed ");
+    expect_rescued("typed ");
+}
+
+// No plain text of it in the new file
+TEST_F(EndOfTheSessionTest, ProtectedArea)
+{
+    _pConfig->autosaveOn = false;
+    protect("d");
+    type("d", "secret ");
+    EXPECT_EQ("", with_answers([this]() { _app.save_unsaved(); }));
+    ASSERT_EQ(1u, rescued().size());
+    const fs::path filepath = rescued()[0];
+    EXPECT_EQ(std::string::npos, fs::file_get_contents(filepath.string()).find("secret "));
+    reopen(filepath);
+    CtString error;
+    ASSERT_TRUE(_pWin->get_protected_areas().unlock(node("d").get_node_id(), "swordfish", error)) << error.raw();
+    EXPECT_NE(std::string::npos, node("d").get_node_text_buffer()->get_text().raw().find("secret "));
+}
+
+TEST_F(EndOfTheSessionTest, NothingToSave)
+{
+    const std::string before = query(_path, ALL_ROWS);
+    EXPECT_EQ("", with_answers([this]() { _app.save_unsaved(); }));
+    EXPECT_TRUE(rescued().empty());
+    EXPECT_EQ(before, query(_path, ALL_ROWS));
+}
+
+// ---- One file with several paths
+
+#ifndef _WIN32 // where a link needs special rights
+class SeveralPathsTest : public EmptyDocumentTest
+{
+protected:
+    void SetUp() override {
+        EmptyDocumentTest::SetUp();
+        _pConfig->timelineEnabled = false;
+        // the pages are more than sqlite keeps in memory, and are read when they are needed
+        save_typed("e", std::string(3000000, 'z'));
+        save_typed("b", std::string(3000000, 'y'));
+        reopen(_path);
+        _number = query(_path, "SELECT count(*) FROM node");
+        _otherFolder = _links.path().toStdString() + "/folder";
+        std::filesystem::create_directory_symlink(_folder.string(), _otherFolder.string());
+        _link = fs::path{_links.path().toStdString()} / "link.ctbx";
+        std::filesystem::create_symlink(_path.string(), _link.string());
+    }
+    void expect_whole(const fs::path& filepath) {
+        ASSERT_GT(fs::file_size(filepath), 6000000u);
+        EXPECT_EQ(_number, query(filepath, "SELECT count(*) FROM node"));
+        EXPECT_NE(std::string::npos, query(filepath, "SELECT substr(txt, 1, 300) FROM node").find("zzz"));
+        EXPECT_TRUE(opens(filepath));
+    }
+    QTemporaryDir _links;
+    fs::path      _otherFolder, _link;
+    std::string   _number;
+};
+
+TEST_F(SeveralPathsTest, SaveAsOverTheOpenDocument)
+{
+    for (const fs::path& other : {_otherFolder / "saved.ctbx", _link}) {
+        SCOPED_TRACE(other.string());
+        const std::string seen = choose(other, [this]() { actions()->file_save_as(); });
+        EXPECT_NE(std::string::npos, seen.find("in use cannot be overwritten")) << seen;
+        expect_whole(_path);
+    }
+    // the exports have the same function below them
+    CtString error;
+    const fs::path other = _otherFolder / "saved.ctbx";
+    EXPECT_FALSE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(_pWin, other, error, CtExporting::ALL_TREE)});
+    EXPECT_FALSE(error.empty());
+    expect_whole(_path);
+    type("d", "later ");
+    ASSERT_TRUE(_pWin->file_save(false));
+    EXPECT_TRUE(save_as(_folder / "other.ctbx", error)) << error.raw();
+    expect_whole(_folder / "other.ctbx");
+}
+
+TEST_F(SeveralPathsTest, SaveAsOverTheDocumentOfAnotherWindow)
+{
+    const fs::path document = _folder / "other.ctbx";
+    ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, document));
+    CtMainWin* const pOther = open_document(document);
+    const std::string before = query(document, ALL_ROWS);
+    const std::string seen = choose(document, [this]() { actions()->file_save_as(); });
+    EXPECT_NE(std::string::npos, seen.find("in use cannot be overwritten")) << seen;
+    EXPECT_EQ(before, query(document, ALL_ROWS));
+    close_window(pOther);
+}
+
+TEST_F(SeveralPathsTest, SaveAsOverALink)
+{
+    const fs::path real = _folder / "real.ctbx";
+    ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, real));
+    fs::remove(_link);
+    std::filesystem::create_symlink(real.string(), _link.string());
+    ASSERT_TRUE(_pWin->file_save_as(_link));
+    EXPECT_TRUE(std::filesystem::is_symlink(_link.string()));
+    expect_whole(real);
+    save_typed("d", "later ");
+    EXPECT_NE(std::string::npos, query(real, "SELECT txt FROM node WHERE name='d'").find("later "));
+}
+
+// The link stays, and the changes go into the real file. The second round: a link to a link
+TEST_F(SeveralPathsTest, FailedSaveOfALink)
+{
+    const fs::path second = fs::path{_links.path().toStdString()} / "second.ctbx";
+    std::filesystem::create_symlink(_link.string(), second.string());
+    for (const fs::path& link : {_link, second}) {
+        SCOPED_TRACE(link.string());
+        (void)query(_path, "CREATE TRIGGER refuse BEFORE INSERT ON node BEGIN SELECT RAISE(ABORT, 'refused'); END");
+        reopen(link);
+        type("d", "refused ");
+        node("d").pending_edit_db_node_prop();
+        EXPECT_FALSE(_pWin->file_save(false));
+        EXPECT_TRUE(std::filesystem::is_symlink(link.string())) << "the link is gone";
+        (void)query(_path, "DROP TRIGGER refuse");
+        reopen(link);
+        const std::string text = "saved in " + link.filename().string();
+        save_typed("d", text);
+        EXPECT_NE(std::string::npos, query(_path, "SELECT txt FROM node WHERE name='d'").find(text));
+    }
+}
+
+// The same document through another path is shown in its window
+TEST_F(SeveralPathsTest, WindowOfTheDocument)
+{
+    EXPECT_EQ(_pWin, _app.get_window_by_path((_otherFolder / "saved.ctbx").string()));
+    EXPECT_EQ(_pWin, _app.get_window_by_path(_link.string()));
+    EXPECT_EQ(_pWin, _app.get_window_by_path(_path.string()));
+    EXPECT_FALSE(_app.get_window_by_path((_folder / "none.ctbx").string()));
+    EXPECT_FALSE(_app.get_window_by_path(UT::testCtbDocPath));
+}
+
+// ---- The file was replaced by one that is not a document. The connection to the old one is the only way to the pages
+
+class ReplacedFileTest : public EmptyDocumentTest, public ::testing::WithParamInterface<const char*>
+{
+protected:
+    void replace() {
+        const std::string kind = GetParam();
+        const fs::path other = _folder / "replacement";
+        if ("half" == kind) {
+            ASSERT_TRUE(fs::copy_file(_path, other));
+            std::filesystem::resize_file(other.string(), std::filesystem::file_size(other.string()) / 2);
+        }
+        else {
+            std::ofstream{other.string(), std::ios::binary} << ("empty" == kind ? "" : "damaged document");
+        }
+        std::filesystem::rename(other.string(), _path.string());
+    }
+};
+INSTANTIATE_TEST_SUITE_P(Saving, ReplacedFileTest, ::testing::Values("empty", "damaged", "half"));
+
+TEST_P(ReplacedFileTest, ThePagesCanStillBeSaved)
+{
+    const std::string pages = query(_path, "SELECT count(*), sum(length(txt)) FROM node WHERE name != 'd'");
+    reopen(_path); // no page is in memory
+    type("d", "mine ");
+    replace();
+    const std::string replacement = fs::file_get_contents(_path.string());
+    EXPECT_FALSE(_pWin->file_save(false));
+    CtString error;
+    EXPECT_FALSE(save(error));
+    EXPECT_EQ(replacement, fs::file_get_contents(_path.string()));
+    EXPECT_FALSE(_pWin->get_ct_storage()->try_reopen(error)); // when a page could not be read
+    const fs::path rescued = _folder / "rescued.ctbx";
+    ASSERT_TRUE(save_as(rescued, error)) << error.raw();
+    EXPECT_NE(std::string::npos, query(rescued, ALL_ROWS).find("mine "));
+    EXPECT_EQ(pages, query(rescued, "SELECT count(*), sum(length(txt)) FROM node WHERE name != 'd'"));
+    // or in its place, when the user wants it
+    std::string seen;
+    EXPECT_EQ("question ", seen = with_answers([this]() { EXPECT_TRUE(_pWin->file_save(false)); })) << seen;
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    EXPECT_EQ(pages, query(_path, "SELECT count(*), sum(length(txt)) FROM node WHERE name != 'd'"));
+    EXPECT_TRUE(opens(_path));
+}
+
+// ---- Errors while a document is read
+
+namespace {
+
+int readsBeforeTheError{-1}; // then one read fails. Less than 0: none
+int numReads{0};
+
+ssize_t pread_error(int fd, void* pData, size_t size, off_t offset)
+{
+    ++numReads;
+    if (0 == readsBeforeTheError--) {
+        errno = EIO;
+        return -1;
+    }
+    return ::pread(fd, pData, size, offset);
+}
+
+void set_pread(sqlite3_syscall_ptr pFunction)
+{
+    sqlite3_vfs* const pVfs = sqlite3_vfs_find(nullptr);
+    for (const char* name : {"pread", "pread64"}) (void)pVfs->xSetSystemCall(pVfs, name, pFunction);
+}
+
+} // namespace
+
+// What is read is complete, or it is an error
+TEST_F(EmptyDocumentTest, ReadErrors)
+{
+    _pConfig->timelineEnabled = false;
+    (void)_pWin->get_ct_actions()->node_child_exist_or_create(node("d"), "below");
+    CtDrawingCanvas canvas;
+    canvas.width = canvas.height = 100;
+    CtDrawingStroke stroke;
+    stroke.points = {{1.5, 2.5}, {3.5, 4.5}};
+    canvas.strokes = {stroke, stroke};
+    CtTreeIter drawn = node("b");
+    drawn.set_drawing_canvases({canvas});
+    drawn.pending_edit_db_node_buff();
+    _pWin->get_command_bridge()->getDocumentModel()->getNodeById(drawn.get_node_id())->getDrawingCanvasesMut() = {canvas};
+    protect("sh");
+    type("d", "more ");
+    ASSERT_TRUE(_pWin->file_save(false));
+
+    // The nodes, or a page that says that it cannot be read
+    const auto f_all = [](CtMainWin* pWin) {
+        std::vector<std::string> ret;
+        pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            std::string page = std::to_string(treeIter.get_node_id()) + "<" + std::to_string(treeIter.parent() ? treeIter.parent().get_node_id() : 0) + " ";
+            page += pWin->get_protected_areas().is_locked(treeIter.get_node_id()) ? "locked " : "";
+            for (const CtDrawingCanvas& each : treeIter.get_drawing_canvases()) page += "canvas" + std::to_string(each.strokes.size()) + " ";
+            const CtTextBufferPtr pBuffer = pWin->get_ct_storage()->get_delayed_text_buffer(treeIter.get_node_id());
+            ret.push_back(page);
+            ret.push_back(pBuffer ? buildContentFromBuffer(pBuffer).toXml().raw() : "error");
+            return false; /* continue */
+        });
+        return ret;
+    };
+    const auto on_scope_exit = scope_guard([](void*) { readsBeforeTheError = -1; set_pread(nullptr); });
+    set_pread(reinterpret_cast<sqlite3_syscall_ptr>(pread_error));
+    std::vector<std::string> expected;
+    {
+        CtMainWin* const pOther = open_document(_path);
+        numReads = 0;
+        expected = f_all(pOther);
+        close_window(pOther);
+    }
+    ASSERT_GE(expected.size(), 18u);
+    numReads = 0;
+    {
+        CtMainWin* const pOther = open_document(_path);
+        (void)f_all(pOther);
+        close_window(pOther);
+    }
+    const int num = numReads;
+    ASSERT_GT(num, 10);
+    int numNotOpened{0}, numPages{0};
+    for (int i = 0; i < num; ++i) {
+        SCOPED_TRACE("read " + std::to_string(i));
+        CtMainWin* const pOther = new_window();
+        readsBeforeTheError = i;
+        if (pOther->file_open(_path, "", "")) {
+            const std::vector<std::string> read = f_all(pOther);
+            readsBeforeTheError = -1;
+            EXPECT_EQ(expected.size(), read.size());
+            for (size_t n = 0; n < std::min(expected.size(), read.size()); ++n) {
+                if ("error" == read[n]) ++numPages;
+                else EXPECT_EQ(expected[n], read[n]);
+            }
+        }
+        else {
+            readsBeforeTheError = -1;
+            ++numNotOpened;
+        }
+        close_window(pOther);
+        if (::testing::Test::HasFailure()) break;
+    }
+    EXPECT_GT(numNotOpened, 0);
+    EXPECT_GT(numPages, 0);
+    EXPECT_TRUE(opens(_path));
+}
+
+// Another program has the document for itself for a moment, or for longer
+TEST_F(EmptyDocumentTest, OpenedWhileAnotherProgramWrites)
+{
+    _pConfig->backupCopy = true;
+    save_typed("d", "second ");
+    reopen(UT::testCtbDocPath); // the backup is in its place
+    std::string backup;
+    CtStorageControl::get_first_backup_file_or_dir(backup, _path.string(), _pConfig);
+    ASSERT_TRUE(fs::is_regular_file(backup));
+    const int numFiles = num_files();
+    CtMainWin* const pOther = new_window();
+    {
+        DbLock lock{_path, "BEGIN EXCLUSIVE"};
+        // one message, and no question about the backup
+        EXPECT_EQ("message ", with_answers([&]() { EXPECT_FALSE(pOther->file_open(_path, "", "")); }));
+        EXPECT_EQ(numFiles, num_files());
+    }
+    auto pLock = std::make_unique<DbLock>(_path, "BEGIN EXCLUSIVE");
+    std::thread otherProgram{[&pLock]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds{300});
+        pLock.reset();
+    }};
+    EXPECT_EQ("", with_answers([&]() { EXPECT_TRUE(pOther->file_open(_path, "", "")); }));
+    otherProgram.join();
+    EXPECT_NE(std::string::npos, nodes_of(pOther).find("second "));
+    close_window(pOther);
+}
+
+// The document that is open is loaded again only when the other program has ended its writing
+TEST_F(EmptyDocumentTest, LoadedAgainAfterTheOtherProgram)
+{
+    reopen(_path);
+    const std::string before = nodes_of(_pWin);
+    {
+        DbLock lock{_path, "BEGIN EXCLUSIVE"};
+        std::filesystem::last_write_time(_path.string(), std::filesystem::file_time_type::clock::now() + std::chrono::seconds{10});
+        EXPECT_EQ("", with_answers([this]() { _pWin->mod_time_check(); }));
+        EXPECT_EQ(before, nodes_of(_pWin));
+        EXPECT_EQ(_path, _pWin->get_ct_storage()->get_file_path());
+    }
+    (void)query(_path, "UPDATE node SET name='theirs' WHERE name='e'");
+    std::filesystem::last_write_time(_path.string(), std::filesystem::file_time_type::clock::now() + std::chrono::seconds{20});
+    EXPECT_EQ("", with_answers([this]() { _pWin->mod_time_check(); }));
+    EXPECT_TRUE(node("theirs"));
+}
+
+// The user is told where the damaged file is
+TEST_F(EmptyDocumentTest, WhereTheDamagedFileIs)
+{
+    _pConfig->backupCopy = true;
+    save_typed("d", "second ");
+    reopen(UT::testCtbDocPath);
+    std::ofstream{_path.string(), std::ios::binary | std::ios::trunc} << "damaged document";
+    CtMainWin* const pOther = new_window();
+    const std::string seen = choose(_path, [&]() { EXPECT_TRUE(pOther->file_open(_path, "", "")); });
+    const std::vector<std::string> damaged = files_with("damaged document");
+    ASSERT_EQ(1u, damaged.size());
+    EXPECT_NE(std::string::npos, seen.find(damaged.front())) << seen;
+    close_window(pOther);
+}
+#endif // !_WIN32
+
+// ---- Characters that XML does not have
+
+class ControlCharactersTest : public EmptyDocumentTest
+{
+protected:
+    const std::string FF{"\x0C"};
+    int64_t add_image_at(const int64_t nodeId, const int offset) {
+        const std::string sql = "INSERT INTO image (node_id, offset, justification, anchor, png) VALUES(" + std::to_string(nodeId) + "," +
+                                std::to_string(offset) + ",'left','here',NULL); UPDATE node SET has_image=1 WHERE node_id=" + std::to_string(nodeId);
+        (void)query(_path, sql.c_str());
+        return nodeId;
+    }
+    void write_page(const int64_t nodeId, const std::string& text) {
+        const std::string sql = "DELETE FROM image WHERE node_id=" + std::to_string(nodeId) + "; UPDATE node SET syntax='custom-colors', has_image=0, has_table=0, "
+            "has_codebox=0, txt='<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<node><rich_text>" + text + "</rich_text></node>\n' WHERE node_id=" + std::to_string(nodeId);
+        (void)query(_path, sql.c_str());
+    }
+    std::string page(const int64_t nodeId) {
+        const CtTextBufferPtr pBuffer = _pWin->get_tree_store().get_node_from_node_id(nodeId).get_node_text_buffer();
+        return pBuffer ? buildContentFromBuffer(pBuffer).getText().raw() : "error";
+    }
+    const std::string OBJECT{"\xEF\xBF\xBC"};
+};
+
+// A page that an older version has written. As the character itself, and as CherryTree writes it
+TEST_F(ControlCharactersTest, PageOfAnOlderVersion)
+{
+    const int64_t id = node("c").get_node_id();
+    for (const std::string& character : {FF, std::string{"\x1B"}, std::string{"\x01"}, std::string{"&#xC;"}, std::string{"&#12;"}, std::string{"\xEF\xBF\xBF"}}) {
+        SCOPED_TRACE(character);
+        write_page(id, "one" + character + "two" + character + "three");
+        (void)add_image_at(id, 13); // at the end
+        reopen(_path);
+        EXPECT_EQ("one two three" + OBJECT, page(id));
+        write_page(id, "one" + character + "two" + character + "three");
+        (void)add_image_at(id, 7);
+        reopen(_path);
+        EXPECT_EQ("one two" + OBJECT + " three", page(id));
+    }
+}
+
+// Or one that has already lost its characters
+TEST_F(ControlCharactersTest, ObjectAfterTheEnd)
+{
+    const int64_t id = node("c").get_node_id();
+    write_page(id, "one two");
+    (void)add_image_at(id, 9);
+    (void)add_image_at(id, 3000);
+    reopen(_path);
+    EXPECT_EQ("one two" + OBJECT + OBJECT, page(id));
+}
+
+TEST_F(ControlCharactersTest, TextFile)
+{
+    const fs::path file = _folder / "text file";
+    std::ofstream{file.string(), std::ios::binary} << "one\x0Ctwo\x1Bthree";
+    reopen(_path);
+    ASSERT_TRUE(_pWin->file_insert_plain_text(file));
+    const int64_t id = _pWin->curr_tree_iter().get_node_id();
+    _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->end());
+    actions()->object_insert(CtImageAnchor::make_desc("here"), "Insert anchor");
+    ASSERT_TRUE(_pWin->file_save(false));
+    reopen(_path);
+    EXPECT_EQ("one two three" + OBJECT, page(id));
+}
+
+// In the cells of a table and in the texts of a drawing
+TEST_F(ControlCharactersTest, TablesAndDrawings)
+{
+    CtTreeIter iter = node("c");
+    const int64_t id = iter.get_node_id();
+    _pWin->get_tree_view().set_cursor_safe(iter);
+    CtWidgetDesc table = CtTableOps::make_table({{CtCellContent{}, CtCellContent{}}, {CtCellContent{}, CtCellContent{}}}, 60);
+    table.richTableData[0][0].textSpans = {CtTextSpan{"a\x0B" "b"}};
+    table.richTableData[1][1].textSpans = {CtTextSpan{"last"}};
+    CtNodeContent content;
+    content.append("before");
+    content.append(table);
+    const CtTextBufferPtr pBuffer = _pWin->get_new_text_buffer();
+    buildBufferFromContent(content, pBuffer);
+    iter.set_node_text_buffer(pBuffer);
+    const auto f_expect_table = [&]() {
+        const std::vector<PlacedObject> objects = objects_of(_pWin->get_tree_store().get_node_from_node_id(id));
+        ASSERT_EQ(1u, objects.size());
+        ASSERT_EQ(2u, objects[0].desc.richTableData.size());
+        ASSERT_EQ(2u, objects[0].desc.richTableData[0].size());
+        EXPECT_EQ("a b", objects[0].desc.richTableData[0][0].getPlainText().raw());
+        EXPECT_EQ("last", objects[0].desc.richTableData[1][1].getPlainText().raw());
+    };
+    CtString error;
+    ASSERT_TRUE(save(error)) << error.raw();
+    reopen(_path);
+    f_expect_table();
+    // as an older version wrote it
+    (void)query(_path, "UPDATE grid SET txt=replace(txt, 'a b', 'a' || char(11) || 'b')");
+    EXPECT_NE(std::string::npos, query(_path, "SELECT txt FROM grid").find("a\x0B" "b"));
+    reopen(_path);
+    f_expect_table();
+}
+
+// The parameter: where the character is
+class ControlCharactersInAnAreaTest : public ControlCharactersTest, public ::testing::WithParamInterface<const char*> {};
+INSTANTIATE_TEST_SUITE_P(Saving, ControlCharactersInAnAreaTest, ::testing::Values("name", "text", "cell", "drawing", "code box", "tags"));
+
+TEST_P(ControlCharactersInAnAreaTest, TheAreaOpensAgain)
+{
+    const std::string where = GetParam();
+    const int64_t id = node("e").get_node_id();
+    if ("code box" == where) {
+        const std::string sql = "INSERT INTO codebox (node_id, offset, justification, txt, syntax, width, height, is_width_pix) VALUES(" + std::to_string(id) +
+                                ",0,'left','a' || char(12) || 'b','c',300,200,1); UPDATE node SET has_codebox=1 WHERE node_id=" + std::to_string(id);
+        (void)query(_path, sql.c_str());
+        reopen(_path);
+    }
+    CtTreeIter iter = _pWin->get_tree_store().get_node_from_node_id(id);
+    _pWin->get_tree_view().set_cursor_safe(iter);
+    if ("name" == where or "tags" == where) {
+        const CtNodeProps oldProps = nodePropsFromIter(iter);
+        CtNodeProps newProps = oldProps;
+        ("name" == where ? newProps.name : newProps.tags) = "a\x0B" "b";
+        bridge()->pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge()->getDocumentModel().get(), id, oldProps, newProps));
+    }
+    else if ("text" == where) _pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "a\x0B" "b");
+    else if ("cell" == where) {
+        CtWidgetDesc table = CtTableOps::make_table({{CtCellContent{}}}, 60);
+        table.richTableData[0][0].textSpans = {CtTextSpan{"a\x0B" "b"}};
+        actions()->object_insert(table, "Insert table");
+    }
+    else if ("drawing" == where) {
+        CtDrawingCanvas canvas;
+        canvas.name = "a\x0B" "b";
+        CtDrawingStroke stroke;
+        stroke.type = CtDrawingElementType::Text;
+        stroke.textContent = "a\x0B" "b";
+        stroke.points = {{1, 2}};
+        canvas.strokes = {stroke};
+        iter.set_drawing_canvases({canvas});
+        bridge()->getDocumentModel()->getNodeById(id)->getDrawingCanvasesMut() = {canvas};
+    }
+    protect("d");
+    const std::string text = page(id);
+    CtString error;
+    CtProtectedAreas& areas = _pWin->get_protected_areas();
+    ASSERT_TRUE(areas.protect(iter, "swordfish", error)) << error.raw();
+    ASSERT_TRUE(_pWin->file_save(false));
+    ASSERT_TRUE(areas.lock(id, error)) << error.raw();
+    ASSERT_TRUE(areas.unlock(id, "swordfish", error)) << error.raw();
+    reopen(_path);
+    ASSERT_TRUE(areas.unlock(id, "swordfish", error)) << error.raw();
+    EXPECT_EQ(str::replace(text, "\x0B", " "), page(id));
+    iter = _pWin->get_tree_store().get_node_from_node_id(id);
+    if ("drawing" == where) {
+        ASSERT_EQ(1u, iter.get_drawing_canvases().size());
+        EXPECT_EQ("a b", iter.get_drawing_canvases()[0].name);
+        EXPECT_EQ("a b", iter.get_drawing_canvases()[0].strokes.at(0).textContent);
+    }
+}
+
+// The encrypted text of an area that an older version has locked
+TEST_F(ControlCharactersTest, AreaOfAnOlderVersion)
+{
+    CtTreeIter iter = node("d");
+    _pWin->get_tree_view().set_cursor_safe(iter);
+    _pWin->curr_buffer()->set_text("one@two");
+    std::string xml = CtProtectedAreaSerial::subtree_to_xml(_pWin, iter);
+    const size_t pos = xml.find("one@two");
+    ASSERT_NE(std::string::npos, pos);
+    xml[pos + 3] = '\x0B';
+    ASSERT_TRUE(CtProtectedAreaSerial::subtree_from_xml(_pWin, xml, iter));
+    EXPECT_EQ("one two", page(iter.get_node_id()));
+}
+
+// ---- Numbers, in a language that writes decimals with a comma
+
+#ifndef _WIN32
+class DecimalCommaTest : public EmptyDocumentTest
+{
+protected:
+    void SetUp() override {
+        EmptyDocumentTest::SetUp();
+        if (not UT::set_decimal_comma()) GTEST_SKIP() << "there is no such language here";
+    }
+    void TearDown() override {
+        UT::set_decimal_point();
+        EmptyDocumentTest::TearDown();
+    }
+};
+
+TEST_F(DecimalCommaTest, DrawingInAnArea)
+{
+    CtTreeIter iter = node("d");
+    const int64_t id = iter.get_node_id();
+    iter.set_drawing_canvases({UT::drawing_with_decimals()});
+    bridge()->getDocumentModel()->getNodeById(id)->getDrawingCanvasesMut() = {UT::drawing_with_decimals()};
+    protect("d");
+    CtString error;
+    CtProtectedAreas& areas = _pWin->get_protected_areas();
+    ASSERT_TRUE(areas.lock(id, error)) << error.raw();
+    ASSERT_TRUE(areas.unlock(id, "swordfish", error)) << error.raw();
+    const auto f_expect = [&]() {
+        const std::vector<CtDrawingCanvas> canvases = _pWin->get_tree_store().get_node_from_node_id(id).get_drawing_canvases();
+        ASSERT_EQ(1u, canvases.size());
+        UT::expect_same_drawing(UT::drawing_with_decimals(), canvases[0]);
+    };
+    f_expect();
+    // and in another language
+    ASSERT_TRUE(_pWin->file_save(false));
+    UT::set_decimal_point();
+    reopen(_path);
+    ASSERT_TRUE(areas.unlock(id, "swordfish", error)) << error.raw();
+    f_expect();
+}
+#endif // !_WIN32

@@ -260,7 +260,13 @@ std::optional<CtWidgetDesc> CtActions::embfile_desc_from_path(const std::string&
         const CtString message = str::format(_("The Maximum Size for Attached Files is %s MB."), _pCtConfig->embfileMaxSize);
         if (not CtDialogs::question_dialog(message + "\n" + _("Do you want to Continue?"), *_pCtMainWin)) return std::nullopt;
     }
-    return CtImageEmbFile::make_desc(fs::path{filepath}.filename(), fs::file_get_contents(filepath), std::time(nullptr));
+    try {
+        return CtImageEmbFile::make_desc(fs::path{filepath}.filename(), fs::file_get_contents(filepath), std::time(nullptr));
+    }
+    catch (const CtError& e) {
+        CtDialogs::error_dialog(str::format(_("The file '%s' could not be imported."), fs::to_show(filepath)) + "\n" + e.what(), *_pCtMainWin);
+        return std::nullopt;
+    }
 }
 
 void CtActions::embfile_insert()

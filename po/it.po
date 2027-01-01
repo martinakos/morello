@@ -396,6 +396,14 @@ msgid ""
 "document first."
 msgstr "Le copie di sicurezza del documento hanno ancora questo contenuto non cifrato, anche quella che creerà il prossimo salvataggio. Se devi eliminarle, salva prima il documento."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Il file %s è in uso da un altro programma. Riprova."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Un altro programma ha modificato il file %s."
+
 msgid "About Morello"
 msgstr "Informazioni su Morello"
 

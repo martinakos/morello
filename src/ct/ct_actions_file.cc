@@ -128,7 +128,12 @@ std::string CtActions::_ask_new_document_path(const fs::path& proposed_name)
         std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
         if (filepath.empty()) return {};
         CtMiscUtil::filepath_extension_fix(CtDocType::SQLite, CtDocEncrypt::False, filepath);
-        if (currDocFilepath == filepath) {
+        bool is_in_use{currDocFilepath == filepath};
+        // also the document of another window, and through another path
+        _pCtMainWin->apply_for_each_window([&](CtMainWin* pWin) {
+            if (fs::is_same_file(filepath, pWin->get_ct_storage()->get_file_path())) is_in_use = true;
+        });
+        if (is_in_use) {
             CtDialogs::warning_dialog(_("The file/folder in use cannot be overwritten!\nPlease use a different name or location."), *_pCtMainWin);
             continue;
         }

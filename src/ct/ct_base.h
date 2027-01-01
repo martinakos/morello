@@ -38,6 +38,11 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+// Numbers in files. They have a point, also in a language that writes decimals with a comma. A comma is read too,
+// because older versions wrote it. Throws std::invalid_argument when the text is not a number
+std::string ct_double_to_str(const double value);
+double ct_double_from_str(const std::string& text);
+
 namespace CtBase64 {
 std::string encode(const std::string& data);
 std::string decode(const std::string& text);

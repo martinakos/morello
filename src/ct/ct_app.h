@@ -65,7 +65,9 @@ public:
     CtCliReply run_command_line(const CtCliRequest& request);
     // Does what is left to do at the start of the program with windows
     void       start();
-    // The system ends the program: without questions, and without saving
+    // The system is about to end the program: saves without questions
+    void       save_unsaved();
+    // The system ends the program: without questions
     void       kill();
     bool       is_killed() const { return _isKilled; }
     // True for the command lines that need no window

@@ -398,6 +398,14 @@ msgid ""
 "document first."
 msgstr "Dokumento atsarginėse kopijose šis turinys vis dar yra nešifruotas, taip pat ir toje, kurią sukurs kitas įrašymas. Jei reikia jas ištrinti, pirmiausia įrašykite dokumentą."
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "Failą %s naudoja kita programa. Bandykite dar kartą."
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "Kita programa pakeitė failą %s."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

@@ -396,6 +396,14 @@ msgid ""
 "document first."
 msgstr "文档的备份中仍有未加密的此内容，下次保存时生成的备份也是如此。如果需要删除这些备份，请先保存文档。"
 
+#, c-format
+msgid "The file %s is in use by another program. Please try again."
+msgstr "文件 %s 正被另一个程序使用。请重试。"
+
+#, c-format
+msgid "Another program has changed the file %s."
+msgstr "另一个程序更改了文件 %s。"
+
 msgid "About Morello"
 msgstr "关于Morello"
 

@@ -24,13 +24,33 @@
 #include <QSaveFile>
 #include <QXmlStreamReader>
 #include <algorithm>
+#include <cstdlib>
 
 namespace {
+
+bool is_forbidden(const unsigned long c)
+{
+    return (c < 0x20 and '\t' != c and '\n' != c and '\r' != c) or 0xFFFE == c or 0xFFFF == c;
+}
+
+// Older versions could write the forbidden characters, and CherryTree writes them as references: "&#xC;"
+std::string without_forbidden(const std::string& xml)
+{
+    std::string ret = ct_xml_valid_text(xml);
+    for (size_t pos = ret.find("&#"); std::string::npos != pos; pos = ret.find("&#", pos + 1)) {
+        const bool isHex = pos + 2 < ret.size() and 'x' == ret[pos + 2];
+        const char* const pDigits = ret.c_str() + pos + (isHex ? 3 : 2);
+        char* pEnd{nullptr};
+        const unsigned long c = std::strtoul(pDigits, &pEnd, isHex ? 16 : 10);
+        if (pEnd > pDigits and ';' == *pEnd and is_forbidden(c)) ret.replace(pos, static_cast<size_t>(pEnd + 1 - ret.c_str()) - pos, " ");
+    }
+    return ret;
+}
 
 // The same characters as libxml2 escapes
 std::string escape(const CtString& text, const bool is_attribute)
 {
-    const std::string in = text.raw();
+    const std::string in = ct_xml_valid_text(text.raw());
     std::string out;
     out.reserve(in.size() + in.size() / 8);
     for (const char c : in) {
@@ -49,6 +69,20 @@ std::string escape(const CtString& text, const bool is_attribute)
 }
 
 } // namespace
+
+std::string ct_xml_valid_text(std::string text)
+{
+    for (size_t i = 0; i < text.size(); ++i) {
+        const auto c = static_cast<unsigned char>(text[i]);
+        if (c < 0x20) {
+            if (is_forbidden(c)) text[i] = ' ';
+        }
+        else if (0xEF == c and i + 2 < text.size() and '\xBF' == text[i + 1] and ('\xBE' == text[i + 2] or '\xBF' == text[i + 2])) {
+            text.replace(i, 3, " "); // U+FFFE and U+FFFF
+        }
+    }
+    return text;
+}
 
 /*static*/void CtXmlNode::remove_node(CtXmlNode* pNode)
 {
@@ -190,6 +224,18 @@ std::string CtXmlDocument::_write(const int indent) const
 
 void CtXmlDocument::parse(const std::string& xml)
 {
+    try {
+        _parse(xml);
+    }
+    catch (const CtXmlError&) {
+        const std::string repaired = without_forbidden(xml);
+        if (repaired == xml) throw;
+        _parse(repaired);
+    }
+}
+
+void CtXmlDocument::_parse(const std::string& xml)
+{
     _uRoot.reset();
     QXmlStreamReader reader{QByteArray::fromRawData(xml.data(), static_cast<qsizetype>(xml.size()))};
     reader.setNamespaceProcessing(false);
@@ -256,7 +302,7 @@ static void convert_tree_from_file(CtXmlElement* pRoot)
         if (const CtXmlAttribute* pOffset = pElement->get_attribute("char_offset")) {
             bool ok{false};
             const int offset = pOffset->get_value().toInt(&ok);
-            if (ok) objects.emplace_back(pElement, offset);
+            objects.emplace_back(pElement, ok ? std::max(0, offset) : static_cast<int>(text.size()));
         }
         for (CtXmlNode* pRow : pElement->get_children("row")) {
             for (CtXmlNode* pCell : static_cast<CtXmlElement*>(pRow)->get_children("cell")) convert_tree_from_file(static_cast<CtXmlElement*>(pCell));
@@ -265,6 +311,8 @@ static void convert_tree_from_file(CtXmlElement* pRoot)
     std::vector<int*> offsets;
     for (auto& object : objects) offsets.push_back(&object.second);
     convert_offsets(text, offsets, false/*to_file*/);
+    std::stable_sort(offsets.begin(), offsets.end(), [](const int* a, const int* b) { return *a < *b; });
+    for (size_t i = 0; i < offsets.size(); ++i) *offsets[i] = std::min(*offsets[i], static_cast<int>(text.size() + i));
     for (const auto& object : objects) object.first->set_attribute("char_offset", std::to_string(object.second));
 }
 
