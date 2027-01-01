@@ -370,6 +370,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Det här steget kan inte ångras eller göras om, eftersom sidans text nu är annorlunda. Sidan förblir som den är."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Det här steget kan inte ångras eller göras om. Ingenting har ändrats."
+
 msgid "About Morello"
 msgstr "Om Morello"
 

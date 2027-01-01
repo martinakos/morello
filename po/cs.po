@@ -373,6 +373,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Tento krok nelze vrátit zpět ani provést znovu, protože text stránky je teď jiný. Stránka zůstává, jak je."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Tento krok nelze vrátit zpět ani provést znovu. Nic se nezměnilo."
+
 msgid "About Morello"
 msgstr "O Morello"
 

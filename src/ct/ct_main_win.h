@@ -128,6 +128,8 @@ public:
     bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
     // Before a node goes below this one, or is copied. False when it stays locked: a node in a locked area would be in no file
     bool   unlock_for_action(const CtTreeIter& treeIter);
+    // The question before a node leaves its protected area
+    bool   confirm_move_out_of_area();
     // The canvases of a page as they are now, also while they are being changed
     std::vector<CtDrawingCanvas> get_node_drawing_canvases(const CtTreeIter& treeIter) const;
     // Shows them again
@@ -193,6 +195,7 @@ public:
     // ---- CtNodeDeletionView
     void onBeforeNodesDeleted(int64_t nextSelectedId) override;
     void onNodesDeleted() override;
+    void takeNodes(int64_t topNodeId, SubtreeSnapshot& rSnap, std::vector<int64_t>& rBookmarkedIds) override;
     void onNodesRestored(int64_t topNodeId,
                          const std::vector<int64_t>& bookmarkedIds,
                          const std::vector<int64_t>& visitedIds,

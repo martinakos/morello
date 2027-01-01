@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Tätä vaihetta ei voi kumota tai toistaa, koska sivun teksti on nyt erilainen. Sivu pysyy ennallaan."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Tätä vaihetta ei voi kumota tai toistaa. Mitään ei muutettu."
+
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 

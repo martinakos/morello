@@ -34,6 +34,8 @@
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
 #include "ct_imports.h"
+#include "ct_buffer_converter.h"
+#include "ct_text_commands.h"
 #include "ct_node_commands.h"
 
 #include <tuple>
@@ -43,6 +45,7 @@
 #include <map>
 #include <algorithm>
 #include <iterator>
+#include <random>
 #include <QDialog>
 #include <QFileDialog>
 #include <QLineEdit>
@@ -1619,6 +1622,30 @@ TEST_F(ProtectedAreaLocked, ACopyIsNotEmpty)
     EXPECT_GT(copy.get_children_node_ids().size(), 0u);
 }
 
+// The password is asked once, after the undo
+TEST_F(ProtectedAreaLocked, BackAfterADeletion)
+{
+    for (const char* const password : {"", "swordfish"}) {
+        SCOPED_TRACE(password);
+        ask_for_the_password();
+        CtString error;
+        ASSERT_TRUE(pWin->get_protected_areas().unlock(rootId, "swordfish", error)) << error.raw();
+        pWin->get_command_bridge()->pushNodeCommand(pWin->get_ct_actions()->node_delete_build_command(with_id(rootId)));
+        pWin->get_protected_areas().lock_all();
+        ASSERT_FALSE(with_id(rootId));
+        pWin->get_tree_view().set_cursor_safe(node("e")); // not read only
+        with_password(password, [this]() { pWin->get_ct_actions()->requested_step_back(); });
+        EXPECT_EQ(1, numQuestions);
+        ASSERT_TRUE(with_id(rootId));
+        EXPECT_EQ(not *password, pWin->get_protected_areas().is_locked(rootId));
+        EXPECT_EQ(not *password, with_id(rootId).get_node_text_buffer()->get_text().empty());
+        EXPECT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
+        EXPECT_EQ(with_id(rootId).get_node_text_buffer(), pWin->get_text_view().get_buffer());
+        ASSERT_TRUE(pWin->file_save(false));
+        EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":"));
+    }
+}
+
 // What is locked cannot come back with undo or redo
 class ProtectedAreaHistory : public ProtectedAreaSaves
 {
@@ -1641,11 +1668,22 @@ TEST_F(ProtectedAreaHistory, DeletedAreaLocks)
     areas.lock_all();
     EXPECT_FALSE(areas.is_unlocked(rootId));
     pWin->get_tree_view().set_cursor_safe(node("e")); // its page can be changed
-    undo_all();
-    EXPECT_FALSE(root());
-    EXPECT_FALSE(node(childName));
+    pWin->get_ct_actions()->requested_step_back();
+    const auto f_expect_locked = [&]() {
+        ASSERT_TRUE(root());
+        EXPECT_TRUE(areas.is_locked(rootId));
+        EXPECT_TRUE(root().get_node_text_buffer()->get_text().empty());
+        EXPECT_FALSE(root().first_child());
+    };
+    f_expect_locked();
+    // The page of node d is read only: not with the action of the user
+    CtCommandBridge& bridge = *pWin->get_command_bridge();
+    EXPECT_TRUE(bridge.undo());
+    f_expect_locked();
     EXPECT_NE(0u, node("d").get_node_text_buffer()->get_text().raw().find("outside")) << "the other changes can still be undone";
-    redo_all();
+    EXPECT_FALSE(bridge.undo());
+    bridge.redo(2);
+    EXPECT_EQ(0u, node("d").get_node_text_buffer()->get_text().raw().find("outside"));
     EXPECT_FALSE(root());
     EXPECT_TRUE(pWin->file_save(false));
 }
@@ -2044,6 +2082,559 @@ TEST_F(ProtectedAreaMoves, TheAreaIsDeletedAndBackBeforeItsFirstSave)
     ASSERT_TRUE(save());
     expect_encrypted_in_file();
 }
+
+// ---- The lock and the list of steps: no text is lost, and no step brings back what is protected
+
+class ProtectedAreaSteps : public ProtectedAreaMoves
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaMoves::SetUp();
+        manager().clear();
+    }
+    CtCommandManager& manager() { return pWin->get_command_bridge()->getCommandManager(); }
+    CtProtectedAreas& areas() { return pWin->get_protected_areas(); }
+    void protect_node(const int64_t nodeId) {
+        CtString error;
+        ASSERT_TRUE(areas().protect(with_id(nodeId), "swordfish", error)) << error.raw();
+    }
+    void unlock_node(const int64_t nodeId) {
+        CtString error;
+        ASSERT_TRUE(areas().unlock(nodeId, "swordfish", error)) << error.raw();
+    }
+    void delete_node(const int64_t nodeId) { pWin->get_command_bridge()->pushNodeCommand(actions()->node_delete_build_command(with_id(nodeId))); }
+    void undo() { actions()->requested_step_back(); }
+    void redo() { actions()->requested_step_ahead(); }
+    void undo_all() { for (int i = 0; i < 20; ++i) undo(); }
+    void redo_all() { for (int i = 0; i < 20; ++i) redo(); }
+    void show(const int64_t nodeId) { pWin->get_tree_view().set_cursor_safe(with_id(nodeId)); }
+};
+
+// The parameter: whether the inner area is locked, and only a save comes after the undo
+class ProtectedAreaNested : public ProtectedAreaSteps, public ::testing::WithParamInterface<bool> {};
+
+TEST_P(ProtectedAreaNested, UndoOfAMovePutsNoAreaInAnother)
+{
+    const bool isInnerLocked = GetParam();
+    const int64_t workId = add(CtTreeIter{}, "work", "worktext"); // with a higher number than the area
+    move(rootId2, workId);
+    protect();
+    if (isInnerLocked) lock();
+    move(rootId2, 0);
+    protect_node(workId);
+    show(outsideId);
+    undo();
+    EXPECT_EQ(0, parent_of(rootId2));
+    if (not isInnerLocked) areas().lock_all();
+    ASSERT_TRUE(save());
+    reopen();
+    unlock_node(workId);
+    ASSERT_TRUE(with_id(rootId2));
+    unlock();
+    EXPECT_EQ("areatext", text(rootId2));
+    EXPECT_EQ("puma", text(insideId));
+    EXPECT_EQ("puma below", text(belowId));
+}
+
+INSTANTIATE_TEST_SUITE_P(IsInnerLocked, ProtectedAreaNested, ::testing::Bool());
+
+TEST_F(ProtectedAreaSteps, UndoOfADeletionPutsNoAreaInAnother)
+{
+    const int64_t workId = add(CtTreeIter{}, "work", "worktext");
+    move(rootId2, workId);
+    protect();
+    delete_node(rootId2);
+    protect_node(workId);
+    show(outsideId);
+    undo();
+    EXPECT_FALSE(with_id(rootId2));
+    // without the protection it is possible again
+    CtString error;
+    ASSERT_TRUE(areas().unprotect(workId, "swordfish", error)) << error.raw();
+    undo();
+    ASSERT_EQ(workId, parent_of(rootId2));
+    ASSERT_TRUE(save());
+    reopen();
+    unlock();
+    EXPECT_EQ("puma", text(insideId));
+}
+
+TEST_F(ProtectedAreaSteps, UndoDoesNotTakeAPageOutWithoutAQuestion)
+{
+    move(outsideId, rootId2);
+    protect();
+    show(topId);
+    undo(); // the question is answered with no
+    EXPECT_EQ(rootId2, parent_of(outsideId));
+    ASSERT_TRUE(save());
+    EXPECT_EQ("", sql("SELECT name FROM node WHERE name = 'outside' OR txt LIKE '%outsidetext%'"));
+
+    // and now with yes
+    int numQuestions{0};
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&numQuestions]() {
+        if (auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) { ++numQuestions; pBox->button(QMessageBox::Yes)->click(); }
+    });
+    timer.start(10);
+    CtDialogs::set_no_gui(false);
+    undo();
+    CtDialogs::set_no_gui(true);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(0, parent_of(outsideId));
+    ASSERT_TRUE(save());
+    EXPECT_EQ("outside|", sql("SELECT name FROM node WHERE name = 'outside'"));
+}
+
+// The parameters: whether the area is locked before it is deleted, and whether the document is saved after the deletion
+class ProtectedAreaNumberOfADeletedOne : public ProtectedAreaSteps, public ::testing::WithParamInterface<std::tuple<bool, bool>> {};
+
+TEST_P(ProtectedAreaNumberOfADeletedOne, IsNotUsedAgain)
+{
+    const auto [isLocked, isSaved] = GetParam();
+    const int64_t testId = add(CtTreeIter{}, "test", "testtext");
+    protect_node(testId);
+    ASSERT_TRUE(save());
+    delete_node(testId);
+    if (isLocked) areas().lock_all();
+    if (isSaved) { ASSERT_TRUE(save()); }
+    // with its content, as a copy
+    show(topId);
+    actions()->node_subnodes_duplicate();
+    const int64_t newId = pWin->curr_tree_iter().get_node_id();
+    ASSERT_NE(topId, newId);
+    EXPECT_NE(testId, newId);
+    EXPECT_EQ(0, areas().enclosing_area_id(with_id(newId)));
+    ASSERT_TRUE(save());
+    reopen();
+    EXPECT_EQ("toptext", text(newId));
+    EXPECT_EQ(3u, with_id(newId).get_children_node_ids().size());
+}
+
+INSTANTIATE_TEST_SUITE_P(LockedAndSaved, ProtectedAreaNumberOfADeletedOne, ::testing::Combine(::testing::Bool(), ::testing::Bool()));
+
+// The parameter: whether the document is saved between the undo and the redo
+class ProtectedAreaInANewNode : public ProtectedAreaSteps, public ::testing::WithParamInterface<bool> {};
+
+TEST_P(ProtectedAreaInANewNode, IsKept)
+{
+    const int64_t privateId = add(CtTreeIter{}, "private", "");
+    const int64_t bankId = add(with_id(privateId), "bank", "banktext");
+    protect_node(bankId);
+    areas().lock_all();
+    show(topId);
+    undo_all();
+    if (GetParam()) { ASSERT_TRUE(save()); }
+    redo_all();
+    ASSERT_TRUE(save());
+    reopen();
+    ASSERT_TRUE(with_id(bankId));
+    EXPECT_EQ(privateId, parent_of(bankId));
+    unlock_node(bankId);
+    EXPECT_EQ("banktext", text(bankId));
+}
+
+TEST_P(ProtectedAreaInANewNode, APlainPageFromTheAreaIsKept)
+{
+    protect();
+    const int64_t publicId = add(CtTreeIter{}, "public", "publictext");
+    move(insideId, publicId);
+    lock();
+    show(topId);
+    undo_all();
+    if (GetParam()) { ASSERT_TRUE(save()); }
+    redo_all();
+    EXPECT_EQ("puma", text(insideId));
+    EXPECT_EQ("puma below", text(belowId));
+    ASSERT_TRUE(save());
+    reopen();
+    EXPECT_EQ("puma", text(insideId));
+    EXPECT_EQ("puma below", text(belowId));
+}
+
+INSTANTIATE_TEST_SUITE_P(IsSaved, ProtectedAreaInANewNode, ::testing::Bool());
+
+TEST_F(ProtectedAreaSteps, TwoMovesOutOfTheAreaMakeNoCircle)
+{
+    protect();
+    move(belowId, 0);
+    move(insideId, belowId);
+    lock();
+    show(topId);
+    undo_all();
+    const auto pModel = pWin->get_command_bridge()->getDocumentModel();
+    for (const int64_t nodeId : {insideId, belowId}) {
+        ASSERT_TRUE(with_id(nodeId));
+        ASSERT_TRUE(pModel->getNodeById(nodeId)->getParent());
+        EXPECT_EQ(parent_of(nodeId), pModel->getNodeById(nodeId)->getParent()->getNodeId());
+    }
+    EXPECT_EQ(belowId, parent_of(insideId));
+    EXPECT_EQ(0, parent_of(belowId));
+}
+
+// The step of the deletion was made while the area was locked
+TEST_F(ProtectedAreaSteps, DeletedAgainAfterTheUnlock)
+{
+    protect();
+    lock();
+    show(outsideId);
+    delete_node(topId);
+    undo();
+    ASSERT_TRUE(with_id(rootId2));
+    unlock();
+    show(outsideId);
+    redo();
+    ASSERT_FALSE(with_id(topId));
+    undo();
+    ASSERT_TRUE(with_id(rootId2));
+    EXPECT_EQ("areatext", text(rootId2));
+    EXPECT_EQ("puma", text(insideId));
+    ASSERT_TRUE(save());
+    reopen();
+    unlock();
+    EXPECT_EQ("areatext", text(rootId2));
+    EXPECT_EQ("puma", text(insideId));
+    EXPECT_EQ("puma below", text(belowId));
+}
+
+// The parameters: whether there is a change of the area that is not saved, and whether the document is saved after the lock
+class ProtectedAreaInADeletedNode : public ProtectedAreaSteps, public ::testing::WithParamInterface<std::tuple<bool, bool>> {};
+
+TEST_P(ProtectedAreaInADeletedNode, IsBackWithThePlainPages)
+{
+    const auto [isTyped, isSaved] = GetParam();
+    protect();
+    ASSERT_TRUE(save());
+    if (isTyped) type(with_id(insideId), "typed ");
+    show(outsideId);
+    delete_node(topId);
+    areas().lock_all();
+    if (isSaved) { ASSERT_TRUE(save()); }
+    undo();
+    ASSERT_TRUE(with_id(topId)) << "the plain page is lost";
+    EXPECT_EQ("toptext", text(topId));
+    ASSERT_TRUE(with_id(rootId2)) << "the area is lost";
+    EXPECT_TRUE(areas().is_locked(rootId2));
+    EXPECT_EQ("", text(rootId2));
+    EXPECT_FALSE(with_id(insideId));
+    ASSERT_TRUE(save());
+    reopen();
+    unlock();
+    EXPECT_EQ("areatext", text(rootId2));
+    EXPECT_EQ(isTyped ? "typed puma" : "puma", text(insideId));
+    EXPECT_EQ("puma below", text(belowId));
+}
+
+INSTANTIATE_TEST_SUITE_P(TypedAndSaved, ProtectedAreaInADeletedNode, ::testing::Combine(::testing::Bool(), ::testing::Bool()));
+
+TEST_F(ProtectedAreaSteps, DeletedPageOfAStepWithThePagesOfAnArea)
+{
+    // one step makes the four pages
+    show(topId);
+    actions()->node_subnodes_duplicate();
+    const int64_t copyId = pWin->curr_tree_iter().get_node_id();
+    const std::vector<int64_t> ids = with_id(copyId).get_children_node_ids();
+    ASSERT_EQ(3u, ids.size());
+    protect_node(ids[2]);
+    move(ids[1], 0);
+    delete_node(ids[0]);
+    ASSERT_FALSE(with_id(ids[0]));
+    areas().lock_all();
+    show(outsideId);
+    undo();
+    ASSERT_TRUE(with_id(ids[0])) << "the plain page is lost";
+    EXPECT_EQ("areatext", text(ids[0]));
+}
+
+// Any order of changes, locks, saves, undo and redo, for each seed the same ones. The text of each page has words
+// that no other page has
+class ProtectedAreaRandomSteps : public ProtectedAreaSteps, public ::testing::WithParamInterface<unsigned>
+{
+protected:
+    struct Page {
+        int64_t parentId{0};
+        int     position{0};
+        std::string name, text;
+        bool operator==(const Page& other) const { return parentId == other.parentId and name == other.name and text == other.text; }
+    };
+    using Pages = std::map<int64_t, Page>;
+
+    int random(const int count) { return static_cast<int>(_engine() % static_cast<unsigned>(count)); }
+    std::string new_word() { return "word" + std::to_string(++_numWords) + "x"; }
+
+    // What the user sees. The document model must have the same tree
+    Pages pages() {
+        Pages ret;
+        const auto pModel = pWin->get_command_bridge()->getDocumentModel();
+        pWin->get_tree_store().foreach([&](CtTreeIter& treeIter) {
+            const int64_t nodeId = treeIter.get_node_id();
+            ret[nodeId] = Page{parent_of(nodeId), treeIter.get_position(), treeIter.get_node_name().raw(), text(nodeId)};
+            const auto pNode = pModel->getNodeById(nodeId);
+            EXPECT_TRUE(pNode and pNode->getParent() and pNode->getParent()->getNodeId() == ret[nodeId].parentId) << nodeId;
+            return false; /* continue */
+        });
+        for (const int64_t areaId : areaIds) if (areas().is_unlocked(areaId) and ret.count(areaId)) lastSeen[areaId] = area_of(ret, areaId);
+        return ret;
+    }
+    static std::string str(const Pages& pages, const bool withPositions = false) {
+        std::string ret;
+        for (const auto& [nodeId, page] : pages) {
+            ret += std::to_string(nodeId) + " below " + std::to_string(page.parentId) + (withPositions ? " at " + std::to_string(page.position) : "") +
+                   " " + page.name + ": " + page.text + "\n";
+        }
+        return ret;
+    }
+    static bool is_below(const Pages& pages, int64_t nodeId, const int64_t topId) {
+        for (auto it = pages.find(nodeId); pages.end() != it; it = pages.find(it->second.parentId)) if (it->second.parentId == topId) return true;
+        return false;
+    }
+    // The root and the pages below it
+    static Pages area_of(const Pages& pages, const int64_t areaId) {
+        Pages ret;
+        for (const auto& [nodeId, page] : pages) if (nodeId == areaId or is_below(pages, nodeId, areaId)) ret[nodeId] = page;
+        if (ret.count(areaId)) { ret[areaId].parentId = 0; ret[areaId].position = 0; } // the area can be moved
+        return ret;
+    }
+    static Pages with_locked(Pages pages, const int64_t areaId) {
+        for (const auto& [nodeId, page] : area_of(pages, areaId)) {
+            if (nodeId == areaId) pages[nodeId].text.clear();
+            else pages.erase(nodeId);
+        }
+        return pages;
+    }
+    int64_t any_page(const std::function<bool(int64_t)>& f_is_right = {}) {
+        std::vector<int64_t> ids;
+        for (const auto& [nodeId, page] : pages()) if (not areas().is_locked(nodeId) and (not f_is_right or f_is_right(nodeId))) ids.push_back(nodeId);
+        return ids.empty() ? 0 : ids[static_cast<size_t>(random(static_cast<int>(ids.size())))];
+    }
+    bool has_area(const int64_t nodeId) {
+        const std::vector<int64_t> below = with_id(nodeId).get_children_node_ids();
+        return areas().is_protected_root(nodeId) or std::any_of(below.begin(), below.end(), [this](const int64_t id) { return areas().is_protected_root(id); });
+    }
+    std::vector<std::string> words(const Pages& pages) {
+        std::vector<std::string> ret;
+        for (const auto& [nodeId, page] : pages) for (const std::string& word : str::split(page.text, " ")) if (str::startswith(word, "word")) ret.push_back(word);
+        return ret;
+    }
+
+    // Undone and done again, it changes nothing
+    void expect_undo_and_redo(const std::string& before, const std::string& after, const bool withPositions) {
+        CtCommandBridge& bridge = *pWin->get_command_bridge();
+        ASSERT_TRUE(bridge.undo());
+        ASSERT_EQ(before, str(pages(), withPositions));
+        ASSERT_TRUE(bridge.redo());
+        ASSERT_EQ(after, str(pages(), withPositions));
+    }
+    // Each step that is on the list can be undone and done again
+    void expect_all_steps() {
+        CtCommandBridge& bridge = *pWin->get_command_bridge();
+        const std::string before = str(pages());
+        std::set<int64_t> lockedIds;
+        for (const int64_t areaId : areaIds) if (areas().is_locked(areaId) and with_id(areaId)) lockedIds.insert(areaId);
+        int num{0};
+        for (; bridge.canUndo(); ++num) {
+            const std::string description = manager().getUndoStackDescriptions().at(0);
+            ASSERT_TRUE(bridge.undo()) << "refused: " << description;
+            for (const int64_t areaId : lockedIds) { ASSERT_TRUE(with_id(areaId)) << "the locked area is gone: " << description; }
+        }
+        for (; num > 0; --num) { ASSERT_TRUE(bridge.redo()) << "refused: " << manager().getRedoStackDescriptions().at(0); }
+        ASSERT_EQ(before, str(pages()));
+    }
+    void change(const char* name, const std::function<void()>& f_change) {
+        log += std::string{name} + ", ";
+        const Pages before = pages();
+        f_change();
+        const Pages after = pages();
+        if (str(before, true) == str(after, true)) return;
+        for (const auto& [nodeId, page] : after) {
+            if (before.count(nodeId)) continue;
+            for (const auto& [areaId, area] : lastSeen) { ASSERT_FALSE(area.count(nodeId) and not before.count(areaId)) << "used again: " << nodeId; }
+            for (const auto& [areaId, area] : hidden) { ASSERT_FALSE(area.count(nodeId) and areas().is_locked(areaId)) << "used again: " << nodeId; }
+        }
+        expect_undo_and_redo(str(before, true), str(after, true), true);
+        lastBefore = before;
+        lastAfter = after;
+    }
+    void lock_area(const int64_t areaId) {
+        if (not areas().is_unlocked(areaId)) return;
+        log += "lock " + std::to_string(areaId) + ", ";
+        const Pages before = pages();
+        hidden[areaId] = lastSeen[areaId];
+        CtString error;
+        ASSERT_TRUE(areas().lock(areaId, error)) << error.raw();
+        ASSERT_EQ(str(with_locked(before, areaId)), str(pages()));
+        for (const auto& [lockedId, area] : hidden) {
+            if (not areas().is_locked(lockedId)) continue;
+            for (const std::string& word : words(area)) {
+                for (const auto& descriptions : {manager().getUndoStackDescriptions(), manager().getRedoStackDescriptions()}) {
+                    for (const std::string& description : descriptions) ASSERT_EQ(std::string::npos, description.find(word)) << description;
+                }
+            }
+        }
+        // The last change can still be undone when it was not in the area
+        if (lastAfter.empty()) return expect_all_steps();
+        const bool wasThere = lastBefore.count(areaId), isStill = lastAfter.count(areaId);
+        const bool isTheSame = not wasThere or not isStill or str(area_of(lastBefore, areaId)) == str(area_of(lastAfter, areaId));
+        const bool isMovedArea = wasThere and isStill and lastBefore[areaId].parentId != lastAfter[areaId].parentId;
+        const bool isAddedArea = not wasThere and isStill;
+        if (isTheSame and not isMovedArea and not isAddedArea) {
+            expect_undo_and_redo(str(with_locked(lastBefore, areaId)), str(with_locked(lastAfter, areaId)), false);
+            lastBefore = with_locked(lastBefore, areaId);
+            lastAfter = with_locked(lastAfter, areaId);
+        }
+        else lastAfter.clear();
+        expect_all_steps();
+    }
+    void unlock_area(const int64_t areaId) {
+        if (not areas().is_locked(areaId) or not with_id(areaId)) return;
+        log += "unlock " + std::to_string(areaId) + ", ";
+        const Pages before = pages();
+        unlock_node(areaId);
+        const Pages after = pages();
+        ASSERT_EQ(str(hidden[areaId]), str(area_of(after, areaId)));
+        ASSERT_EQ(str(before), str(with_locked(after, areaId)));
+        lastAfter.clear();
+    }
+    void step(const bool isUndo) {
+        log += isUndo ? "undo, " : "redo, ";
+        CtCommandBridge& bridge = *pWin->get_command_bridge();
+        const Pages before = pages();
+        const auto f_run = [&](const bool isUndone) { return isUndone ? bridge.undo() : bridge.redo(); };
+        const bool canRun = isUndo ? bridge.canUndo() : bridge.canRedo();
+        if (not f_run(isUndo)) {
+            ASSERT_EQ(str(before, true), str(pages(), true));
+            ASSERT_FALSE(canRun) << "refused";
+            return;
+        }
+        const Pages after = pages();
+        for (const auto& [nodeId, page] : before) {
+            if (isUndo and areas().is_locked(nodeId)) { ASSERT_TRUE(after.count(nodeId)) << "the locked area is gone"; }
+        }
+        ASSERT_TRUE(f_run(not isUndo));
+        ASSERT_EQ(str(before), str(pages()));
+        ASSERT_TRUE(f_run(isUndo));
+        ASSERT_EQ(str(after), str(pages()));
+        lastAfter.clear();
+    }
+    void save_document() {
+        log += "save, ";
+        ASSERT_TRUE(save());
+        const std::string bytes = read_whole_file(tmpDoc);
+        const Pages all = pages();
+        // A copy of a page has the same words, and can be outside of the area
+        Pages plain = all;
+        for (const int64_t areaId : areaIds) plain = with_locked(plain, areaId);
+        const std::vector<std::string> plainWords = words(plain);
+        for (const int64_t areaId : areaIds) {
+            for (const std::string& word : words(areas().is_locked(areaId) ? hidden[areaId] : area_of(all, areaId))) {
+                if (plainWords.end() != std::find(plainWords.begin(), plainWords.end(), word)) continue;
+                ASSERT_EQ(std::string::npos, bytes.find(word)) << "not encrypted: " << word;
+            }
+        }
+    }
+    void reopen_document() {
+        save_document();
+        log += "reopen, ";
+        Pages expected = pages();
+        for (const int64_t areaId : areaIds) {
+            if (areas().is_unlocked(areaId)) hidden[areaId] = lastSeen[areaId];
+            expected = with_locked(expected, areaId);
+        }
+        reopen();
+        lastAfter.clear();
+        ASSERT_EQ(str(expected, true), str(pages(), true));
+    }
+
+    std::mt19937 _engine{GetParam()};
+    int _numWords{0};
+    std::vector<int64_t> areaIds;
+    std::map<int64_t, Pages> lastSeen; // the areas that are not locked, also when they are deleted now
+    std::map<int64_t, Pages> hidden;   // what is in the areas that are locked
+    Pages lastBefore, lastAfter; // of the last change, nothing when there is another step on the list
+    std::string log;
+};
+
+TEST_P(ProtectedAreaRandomSteps, NothingIsLost)
+{
+    protect();
+    areaIds = {rootId, rootId2};
+    const auto f_is_free = [this](const int64_t nodeId) { return not has_area(nodeId); };
+    for (int i = 0; i < 70 and not HasFatalFailure(); ++i) {
+        const int64_t pageId = any_page();
+        if (0 == pageId) break;
+        switch (random(17)) {
+            case 0: case 1: case 2:
+                change("type", [&]() { type(with_id(pageId), (new_word() + " ").c_str()); });
+                break;
+            case 3: case 4:
+                change("add", [&]() {
+                    const std::string name = "node" + std::to_string(i);
+                    (void)actions()->node_child_exist_or_create(0 == random(3) ? CtTreeIter{} : with_id(pageId), name);
+                });
+                break;
+            case 5: case 6:
+                change("delete", [&]() { delete_node(pageId); });
+                break;
+            case 7: case 8: case 9: {
+                const int64_t parentId = 0 == random(4) ? 0 : any_page([&](const int64_t nodeId) {
+                    return nodeId != pageId and not is_below(pages(), nodeId, pageId) and (f_is_free(pageId) or 0 == areas().enclosing_area_id(with_id(nodeId)));
+                });
+                change("move", [&]() { if (parentId != parent_of(pageId)) move(pageId, parentId); });
+                break;
+            }
+            case 10:
+                change("duplicate", [&]() {
+                    if (not f_is_free(pageId) or pages().size() > 40u) return;
+                    show(pageId);
+                    actions()->node_subnodes_duplicate();
+                });
+                break;
+            case 11:
+                change("import", [&]() {
+                    CtImportedNode imported{"imported.txt", "imported" + std::to_string(i)};
+                    const auto f_fill = [this](CtImportedNode& node) {
+                        node.xml_content->create_root_node("root")->add_child("rich_text")->set_child_text(new_word());
+                    };
+                    f_fill(imported);
+                    imported.children.push_back(std::make_unique<CtImportedNode>("below.txt", "below" + std::to_string(i)));
+                    f_fill(*imported.children.back());
+                    actions()->import_nodes(imported, with_id(pageId));
+                });
+                break;
+            case 12:
+                change("replace", [&]() {
+                    auto pCommand = std::make_unique<CompoundCommand>("Replace all");
+                    const auto pModel = pWin->get_command_bridge()->getDocumentModel();
+                    for (const int64_t nodeId : std::set<int64_t>{pageId, any_page(), any_page()}) {
+                        const CtNodeContent before = buildContentFromBuffer(with_id(nodeId).get_node_text_buffer());
+                        CtNodeContent after = before;
+                        after.insertText(0, new_word() + " ", {});
+                        pCommand->addCommand(std::make_unique<TextEditCommand>(pModel, nodeId, before, after, 0, 0, "Replace all"));
+                    }
+                    pCommand->setNodeId(pageId);
+                    pWin->get_command_bridge()->executeInNodes(std::move(pCommand));
+                });
+                break;
+            case 13:
+                lock_area(areaIds[static_cast<size_t>(random(2))]);
+                break;
+            case 14:
+                unlock_area(areaIds[static_cast<size_t>(random(2))]);
+                break;
+            case 15:
+                save_document();
+                break;
+            default: {
+                const bool isUndo = 0 != random(3);
+                for (int num = 1 + random(4); num > 0 and not HasFatalFailure(); --num) step(isUndo);
+            }
+        }
+    }
+    if (not HasFatalFailure()) reopen_document();
+    for (const int64_t areaId : areaIds) if (not HasFatalFailure()) unlock_area(areaId);
+    if (HasFailure()) ADD_FAILURE() << log;
+}
+
+INSTANTIATE_TEST_SUITE_P(Seeds, ProtectedAreaRandomSteps, ::testing::Range(1u, 11u));
 
 // ---- The drawings in the page of the root, after it was locked and unlocked
 

@@ -315,14 +315,13 @@ void CtActions::node_delete()
     }
 }
 
-std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter& topCtIter)
+bool CtActions::node_delete_snapshot(const CtTreeIter& topCtIter, SubtreeSnapshot& rSnap, std::vector<int64_t>& rBookmarkedIds)
 {
     CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
     CtDocumentModel* pModel = _pCtMainWin->get_command_bridge()->getDocumentModel().get();
 
     // What is deleted comes from the pages, that have the changes that were not saved
     SubtreeSnapshot snap;
-    std::set<int64_t> nodeIdsToRemove;
     std::vector<int64_t> bookmarkedIds;
     bool isUnreadable{false};
     for_each_in_subtree(topCtIter, [&](const CtTreeIter& treeIter, int) {
@@ -343,11 +342,28 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter
         entry.content = buildContentFromBuffer(pBuffer);
         entry.drawingCanvases = treeIter.get_drawing_canvases();
         if (const auto node = pModel->getNodeById(entry.nodeId)) node->setContent(entry.content);
-        nodeIdsToRemove.insert(entry.nodeId);
         if (treeStore.is_node_bookmarked(entry.nodeId)) bookmarkedIds.push_back(entry.nodeId);
         snap.entries.push_back(std::move(entry));
     });
-    if (isUnreadable) return {};
+    if (isUnreadable) return false;
+    CtString error;
+    if (not _pCtMainWin->get_protected_areas().seal_changes_below(topCtIter, error)) {
+        CtDialogs::error_dialog(error, *_pCtMainWin);
+        return false;
+    }
+    rSnap = std::move(snap);
+    rBookmarkedIds = std::move(bookmarkedIds);
+    return true;
+}
+
+std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter& topCtIter)
+{
+    CtDocumentModel* pModel = _pCtMainWin->get_command_bridge()->getDocumentModel().get();
+    SubtreeSnapshot snap;
+    std::vector<int64_t> bookmarkedIds;
+    if (not node_delete_snapshot(topCtIter, snap, bookmarkedIds)) return {};
+    std::set<int64_t> nodeIdsToRemove;
+    for (const SubtreeSnapshot::Entry& entry : snap.entries) nodeIdsToRemove.insert(entry.nodeId);
 
     // The selection stays when it is somewhere else, or it goes to a neighbour
     int64_t nextSelectedId{-1};
@@ -388,8 +404,7 @@ bool CtActions::_node_move_protected_check(const CtTreeIter& iter_to_move, const
     }
     // The root of an area takes it along
     if (areas.is_protected_root(iter_to_move.get_node_id())) return true;
-    return CtDialogs::question_dialog(CtString{_("Move out of the Password Protected Area?")} + "\n\n" +
-                                      _("This node and its subnodes will no longer be encrypted."), *_pCtMainWin);
+    return _pCtMainWin->confirm_move_out_of_area();
 }
 
 void CtActions::node_move_after(const CtTreeIter& iter_to_move,

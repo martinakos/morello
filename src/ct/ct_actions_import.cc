@@ -200,6 +200,7 @@ void CtActions::import_nodes(CtImportedNode& imported, const CtTreeIter& parentI
 
     // One step for the undo
     auto compound = std::make_unique<CompoundCommand>("Import " + imported.node_name.raw());
+    compound->setDescriptionOfAPart("Import");
     const std::function<void(const CtImportedNode&, int64_t, int)> f_add = [&](const CtImportedNode& node, const int64_t parentId, const int position) {
         CtNodeProps props;
         props.name = node.node_name;

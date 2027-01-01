@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Šio žingsnio negalima atšaukti ar grąžinti, nes puslapio tekstas dabar kitoks. Puslapis lieka toks, koks yra."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Šio žingsnio negalima atšaukti ar grąžinti. Niekas nepakeista."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

@@ -376,6 +376,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Acest pas nu poate fi anulat sau refăcut, deoarece textul paginii este acum diferit. Pagina rămâne așa cum este."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Acest pas nu poate fi anulat sau refăcut. Nu s-a modificat nimic."
+
 msgid "About Morello"
 msgstr "Despre Morello"
 

@@ -29,6 +29,7 @@
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "tests_gui_common.h"
+#include "ct_command_bridge.h"
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
@@ -207,6 +208,41 @@ TEST_F(ImportsGuiTest, NodesOfAnotherDocument)
     f_count(parent.first_child());
     EXPECT_GT(objects, 0u);
     EXPECT_THROW(_pWin->get_ct_storage()->add_nodes_from_storage(UT::testCtdDocPath, parent), std::runtime_error);
+}
+
+TEST_F(ImportsGuiTest, NodesOfAnotherDocumentAreOneStep)
+{
+    CtCommandBridge& bridge = *_pWin->get_command_bridge();
+    const auto f_nodes = [this]() {
+        std::string ret;
+        _pWin->get_tree_store().foreach([&](CtTreeIter& iter) {
+            ret += std::to_string(iter.get_node_id()) + "<" + (iter.parent() ? iter.parent().get_node_name().raw() : "") + "|" + iter.get_node_name().raw() + "|";
+            ret += buildContentFromBuffer(iter.get_node_text_buffer()).toXml().raw() + "\n";
+            return false;
+        });
+        return ret;
+    };
+    const std::string before = f_nodes();
+    const int64_t oldNotesId = _pWin->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "Old notes").get_node_id();
+    const std::string withoutImport = f_nodes();
+    _pWin->get_ct_storage()->add_nodes_from_storage(fs::path{UT::unitTestsDataDir} / "test_rich_table.ctbx", last_root());
+    CtTreeIter page = _pWin->get_tree_store().get_node_from_node_id(oldNotesId).first_child();
+    ASSERT_TRUE(page);
+    const std::string withImport = f_nodes();
+    _pWin->get_tree_view().set_cursor_safe(page);
+    (void)_pWin->curr_buffer()->insert(_pWin->curr_buffer()->begin(), "typed ");
+    const std::string typed = f_nodes();
+    ASSERT_NE(withImport, typed);
+
+    bridge.undo();
+    EXPECT_EQ(withImport, f_nodes());
+    EXPECT_NE(std::string::npos, bridge.getUndoStackDescriptions().at(0).find("Import"));
+    bridge.undo();
+    EXPECT_EQ(withoutImport, f_nodes());
+    bridge.undo();
+    EXPECT_EQ(before, f_nodes());
+    bridge.redo(3);
+    EXPECT_EQ(typed, f_nodes());
 }
 
 // Nothing is imported when the last node cannot be read

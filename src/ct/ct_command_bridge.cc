@@ -38,7 +38,9 @@
 #include "ct_table.h"
 #include "ct_widgets.h"
 #include <QApplication>
+#include <algorithm>
 #include <functional>
+#include <map>
 #include <set>
 
 // The attribute and the value of a tag name like "weight_heavy" into (attribute, value) pair.
@@ -136,16 +138,6 @@ void CtCommandBridge::registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t pare
 
     for (CtTreeIter child = ctTreeIter.first_child(); child; ++child) {
         registerSubtreeInModel(child, nid);
-    }
-}
-
-void CtCommandBridge::registerNewChildrenInModel(const CtTreeIter& parentIter)
-{
-    if (!_active || !_pMainWin) return;
-    const int64_t parentId = parentIter ? parentIter.get_node_id() : 0;
-    CtTreeIter child = parentIter ? parentIter.first_child() : _pMainWin->get_tree_store().get_iter_first();
-    for (; child; ++child) {
-        if (!_docModel->getNodeById(child.get_node_id())) registerSubtreeInModel(child, parentId);
     }
 }
 
@@ -255,6 +247,7 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
     _currentOp = BridgeOp::None;
     _numberAddedNodes();
     // a command that failed is deleted
+    if (auto pMove = isDone ? dynamic_cast<MoveNodeCommand*>(rawCmd) : nullptr) pMove->setAreas(areaIdBefore, _protectedAreaId(pMove->getNodeId()));
     if (isDone) createTimelineEntry(rawCmd, rawCmd->getNodeId(), TimelineStep::Run, nameBefore, pathBefore, areaIdBefore);
 
     // Restart an edit session so subsequent keystrokes are captured.
@@ -337,13 +330,66 @@ bool CtCommandBridge::redo() { return _undoRedoAndTell(false/*isUndo*/); }
 
 bool CtCommandBridge::_undoRedoAndTell(const bool isUndo)
 {
-    _isStepRefused = false;
+    _stepRefusal = StepRefusal::None;
     const bool isDone = _undoRedo(isUndo);
     resumeCellEdit();
-    if (_isStepRefused) {
+    if (StepRefusal::OtherText == _stepRefusal) {
         CtDialogs::error_dialog(_("This step cannot be undone or redone, because the text of the page is different now. The page stays as it is."), *_pMainWin);
     }
+    else if (StepRefusal::OtherNodes == _stepRefusal) {
+        CtDialogs::error_dialog(_("This step cannot be undone or redone. Nothing was changed."), *_pMainWin);
+    }
     return isDone;
+}
+
+bool CtCommandBridge::_isStepAllowed(const CtCommand& cmd, const bool isUndo)
+{
+    std::vector<CtPlaceChange> changes;
+    cmd.collectPlaceChanges(changes);
+    if (changes.empty()) {
+        std::set<int64_t> nodeIds;
+        cmd.collectNodeIds(nodeIds);
+        const bool areThere = std::all_of(nodeIds.begin(), nodeIds.end(), [this](const int64_t nodeId) { return nullptr != _docModel->getNodeById(nodeId); });
+        if (!areThere) _stepRefusal = StepRefusal::OtherNodes;
+        return areThere;
+    }
+    const CtProtectedAreas& areas = _pMainWin->get_protected_areas();
+    if (!areas.has_any()) return true;
+    if (isUndo) {
+        std::reverse(changes.begin(), changes.end());
+        for (CtPlaceChange& change : changes) std::swap(change.oldParentId, change.newParentId);
+    }
+    // The same rules as for a move by the user. The areas may be others than when the step was made
+    std::map<int64_t, int64_t> newAreaIds;
+    bool isMovedOut{false};
+    for (const CtPlaceChange& change : changes) {
+        if (CtPlaceChange::NOT_IN_TREE == change.newParentId) continue;
+        const auto itParent = newAreaIds.find(change.newParentId);
+        const int64_t newAreaId = newAreaIds.end() != itParent ? itParent->second : _protectedAreaId(change.newParentId);
+        newAreaIds[change.nodeId] = areas.is_protected_root(change.nodeId) ? change.nodeId : newAreaId;
+        const CtTreeIter nodeIter = _pMainWin->get_tree_store().get_node_from_node_id(change.nodeId);
+        const int64_t oldAreaId = areas.enclosing_area_id(nodeIter);
+        if (newAreaId == oldAreaId) continue;
+        if (0 != newAreaId) {
+            std::vector<int64_t> nodeIds = nodeIter ? nodeIter.get_children_node_ids() : std::vector<int64_t>{};
+            nodeIds.push_back(change.nodeId);
+            if (std::any_of(nodeIds.begin(), nodeIds.end(), [&areas](const int64_t nodeId) { return areas.is_protected_root(nodeId); })) {
+                CtDialogs::error_dialog(_("A password protected area cannot contain another one."), *_pMainWin);
+                _stepRefusal = StepRefusal::Told;
+                return false;
+            }
+        }
+        if (0 != oldAreaId && oldAreaId != change.nodeId) isMovedOut = true;
+    }
+    // Asked only when the node was not in this area when it was moved
+    if (const auto pMove = dynamic_cast<const MoveNodeCommand*>(&cmd); isMovedOut && pMove) {
+        const int64_t areaIdThen = isUndo ? pMove->getNewAreaId() : pMove->getOldAreaId();
+        if (areaIdThen != _protectedAreaId(pMove->getNodeId()) && !_pMainWin->confirm_move_out_of_area()) {
+            _stepRefusal = StepRefusal::Told;
+            return false;
+        }
+    }
+    return true;
 }
 
 // A cell keeps the focus after an undo, a redo or a command on nodes: what is typed next is tracked again
@@ -392,6 +438,14 @@ bool CtCommandBridge::_undoRedo(const bool isUndo)
     auto cmd = isUndo ? _commandManager.peekUndoCommand() : _commandManager.peekRedoCommand();
     if (!cmd) {
         ctlog::debug("CtCommandBridge: no command to {}", opName);
+        _currentOp = BridgeOp::None;
+        beginSessionOfPage();
+        return false;
+    }
+
+    const bool isAllowed = _isStepAllowed(*cmd, isUndo);
+    // While the user was asked, a protected area may have been locked, and have dropped the step
+    if (cmd != (isUndo ? _commandManager.peekUndoCommand() : _commandManager.peekRedoCommand()) || !isAllowed) {
         _currentOp = BridgeOp::None;
         beginSessionOfPage();
         return false;
@@ -460,7 +514,8 @@ bool CtCommandBridge::_undoRedo(const bool isUndo)
 
     if (!success) {
         // The model may be out of sync with the page: it is read again
-        _isStepRefused = (isUndo ? _commandManager.undoStackSize() : _commandManager.redoStackSize()) < numSteps;
+        const bool isDropped = (isUndo ? _commandManager.undoStackSize() : _commandManager.redoStackSize()) < numSteps;
+        _stepRefusal = isDropped ? StepRefusal::OtherText : StepRefusal::OtherNodes;
         _lastSyncedNodeId = -1;
         beginSessionOfPage();
         return false;

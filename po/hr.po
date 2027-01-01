@@ -372,6 +372,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Ovaj se korak ne može poništiti ni vratiti jer je tekst stranice sada drugačiji. Stranica ostaje kakva jest."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Ovaj se korak ne može poništiti ni vratiti. Ništa nije promijenjeno."
+
 msgid "About Morello"
 msgstr "O Morellou"
 

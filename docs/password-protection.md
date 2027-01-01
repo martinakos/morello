@@ -38,7 +38,7 @@ When an area is locked, its subnodes disappear from the tree and its page is emp
 
 ![A locked node, and the question for its password](images/locked-area.png)
 
-Locking an area removes its steps from the undo list.
+Locking an area removes its steps from the undo list, and the steps that need them. If you deleted the area, or a node that contains it, undo still brings it back. It is locked then.
 
 ## Change or remove the password
 

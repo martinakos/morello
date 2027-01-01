@@ -61,9 +61,6 @@ public:
     // Register a subtree (properties only) in the document model. Used when a
     // password protected area is unlocked and its nodes reappear in the tree.
     void registerSubtreeInModel(CtTreeIter ctTreeIter, int64_t parentId);
-    // Registers every child of parentIter (root level when invalid) that the
-    // model does not know yet. Used after imports, which create rows of the tree only.
-    void registerNewChildrenInModel(const CtTreeIter& parentIter);
 
     // Get the command manager
     CtCommandManager& getCommandManager() { return _commandManager; }
@@ -130,6 +127,8 @@ public:
             || _currentOp == BridgeOp::ExecutingNodeOp
             || _currentOp == BridgeOp::Replay;
     }
+
+    bool isUndoingOrRedoing() const { return _currentOp == BridgeOp::ExecutingUndo || _currentOp == BridgeOp::ExecutingRedo; }
 
     // Flash animation: set/clear the Replay bridge op to suppress signal handling
     void beginReplay() { _currentOp = BridgeOp::Replay; }
@@ -217,6 +216,9 @@ private:
     // Shared implementation of undo() and redo()
     bool _undoRedo(bool isUndo);
     bool _undoRedoAndTell(bool isUndo);
+    // Whether the step may be undone or redone in the tree and with the protected areas of now.
+    // The user is told or asked
+    bool _isStepAllowed(const CtCommand& cmd, bool isUndo);
 
     // The node in the model, with the content of its buffer. It is added when it is not there
     std::shared_ptr<CtNodeModel> _syncedNode(CtTreeIter& treeIter, bool force);
@@ -282,8 +284,9 @@ private:
     // can distinguish replay from the gap before session restart).
     bool _inCommandExecution{false};
 
-    // The last undo or redo was refused, because the text is different now
-    bool _isStepRefused{false};
+    // Why the last undo or redo was not done. The user was told already when a protected area is the reason
+    enum class StepRefusal { None, OtherText, OtherNodes, Told };
+    StepRefusal _stepRefusal{StepRefusal::None};
 
     // Format change tracking
     int64_t _formatChangeNodeId{0};

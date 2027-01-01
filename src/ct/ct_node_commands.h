@@ -37,6 +37,8 @@ public:
     // nextSelectedId is the node to select, or -1 when no node is left
     virtual void onBeforeNodesDeleted(int64_t nextSelectedId) = 0;
     virtual void onNodesDeleted() = 0;
+    // The nodes as they are now, before they are deleted again. Throws when one cannot be read
+    virtual void takeNodes(int64_t topNodeId, SubtreeSnapshot& rSnap, std::vector<int64_t>& rBookmarkedIds) = 0;
     virtual void onNodesRestored(int64_t topNodeId,
                                  const std::vector<int64_t>& bookmarkedIds,
                                  const std::vector<int64_t>& visitedIds,
@@ -68,7 +70,7 @@ private:
 
 // ─── AddNodeCommand ───────────────────────────────────────────────────────────
 // Undo/redo adding a single node to the tree.
-// execute() creates and attaches the node; undo() removes it.
+// execute() creates and attaches the node; undo() removes it, and keeps it for the redo.
 class AddNodeCommand : public CtCommand {
 public:
     AddNodeCommand(CtDocumentModel* model,
@@ -84,6 +86,7 @@ public:
     std::string getDescription() const override;
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
     std::string getActionType() const override { return "NAd"; }
 
 private:
@@ -112,11 +115,15 @@ public:
 
     void execute() override;
     void undo() override;
+    void redo() override;
     std::string getDescription() const override;
     int64_t getNodeId() const override {
         return _snap.entries.empty() ? -1 : _snap.entries.front().nodeId;
     }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
+    // The root of an area that was deleted with other nodes comes back locked
+    bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea) override;
     std::string getActionType() const override { return "NDe"; }
 
 private:
@@ -141,15 +148,25 @@ public:
                     int64_t newParentId,
                     int newPosition);
 
+    // The protected areas of the node before and after the move, 0 for none
+    void setAreas(int64_t oldAreaId, int64_t newAreaId) { _oldAreaId = oldAreaId; _newAreaId = newAreaId; }
+    int64_t getOldAreaId() const { return _oldAreaId; }
+    int64_t getNewAreaId() const { return _newAreaId; }
+
     void execute() override;
     void undo() override;
     std::string getDescription() const override;
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
     std::string getActionType() const override { return "NMv"; }
 
 private:
+    void _move(int64_t fromParentId, int64_t toParentId, int position);
+
     CtDocumentModel* _model;
+    int64_t _oldAreaId{0};
+    int64_t _newAreaId{0};
     int64_t _nodeId;
     int64_t _oldParentId;
     int _oldPosition;
@@ -172,6 +189,8 @@ public:
     std::string getDescription() const override;
     int64_t getNodeId() const override { return _nodeId; }
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    // The nodes outside of the area are still sorted
+    bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea) override;
     std::string getActionType() const override { return "NMv"; }
 
 private:

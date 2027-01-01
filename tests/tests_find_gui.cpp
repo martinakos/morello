@@ -629,12 +629,20 @@ TEST_F(FindGuiTest, UndoAfterAReplacementInAnAreaThatIsLocked)
     const std::string replaced = "elephant in one, elephant again and dogs ";
     ASSERT_EQ(replaced, text(ids[0]));
     ASSERT_TRUE(areas.lock(ids[3], error)) << error.raw();
+    // Only the part of the page in the area is gone from the step
     CtCommandBridge& bridge = *pWin->get_command_bridge();
-    for (int i = 0; i < 3; ++i) {
-        bridge.undo();
-        EXPECT_EQ(replaced, text(ids[0]));
-        EXPECT_EQ(replaced, bridge.getDocumentModel()->getNodeById(ids[0])->getContent().getText().raw());
-    }
+    const auto f_expect = [&](const std::string& expected) {
+        EXPECT_EQ(expected, text(ids[0]));
+        EXPECT_EQ(expected, bridge.getDocumentModel()->getNodeById(ids[0])->getContent().getText().raw());
+        EXPECT_EQ("", text(ids[3]));
+    };
+    bridge.undo();
+    f_expect("cat in one, Cat again and dogs ");
+    bridge.undo();
+    f_expect("cat in one, Cat again and ");
+    bridge.redo();
+    bridge.redo();
+    f_expect(replaced);
 }
 
 TEST_F(FindGuiTest, ReplaceSeveralWords)

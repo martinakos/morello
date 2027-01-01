@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Deze stap kan niet ongedaan worden gemaakt of opnieuw worden uitgevoerd, omdat de tekst van de pagina nu anders is. De pagina blijft zoals hij is."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Deze stap kan niet ongedaan worden gemaakt of opnieuw worden uitgevoerd. Er is niets gewijzigd."
+
 msgid "About Morello"
 msgstr "Over Morello"
 

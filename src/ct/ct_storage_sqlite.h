@@ -68,8 +68,10 @@ public:
     void vacuum();
     // The names of the nodes of a file that are protected with a password
     std::vector<CtString> read_protected_node_names(const fs::path& path);
-    // All the nodes or, when one cannot be read, none. The content of the protected areas is not imported
-    void import_nodes(const fs::path& path, const CtTreeIter& parent_iter);
+    // The nodes of a file with their pages, to import them. The content of the protected areas is missing.
+    // Throws when one cannot be read
+    struct ReadNode { CtNodeData data; std::vector<ReadNode> children; };
+    std::vector<ReadNode> read_nodes(const fs::path& path);
 
     CtTextBufferPtr get_delayed_text_buffer(const int64_t node_id) const;
     // Whether the file already has the text, the objects and the drawings that the page has now. False if in doubt

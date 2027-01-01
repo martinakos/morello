@@ -368,6 +368,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "பக்கத்தின் உரை இப்போது வேறுபட்டிருப்பதால் இந்தப் படியைச் செயல்தவிர்க்கவோ மீண்டும் செய்யவோ முடியாது. பக்கம் இருப்பது போலவே இருக்கும்."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "இந்தப் படியைச் செயல்தவிர்க்கவோ மீண்டும் செய்யவோ முடியாது. எதுவும் மாற்றப்படவில்லை."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

@@ -376,6 +376,7 @@ void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
         pMenu->addAction(CtMenu::escape_mnemonic(description), this, [this, isUndo, count]() {
             if (isUndo) _uCommandBridge->undo(count);
             else _uCommandBridge->redo(count);
+            (void)unlock_for_action(curr_tree_iter()); // as for requested_step_back
         });
     }
 }

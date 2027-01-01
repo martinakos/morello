@@ -370,6 +370,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "لا يمكن التراجع عن هذه الخطوة أو إعادتها، لأن نص الصفحة مختلف الآن. تبقى الصفحة كما هي."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "لا يمكن التراجع عن هذه الخطوة أو إعادتها. لم يتغير شيء."
+
 msgid "About Morello"
 msgstr "عن البرنامج"
 

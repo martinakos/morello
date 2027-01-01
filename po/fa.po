@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "این مرحله را نمی‌توان واگرد یا دوباره انجام داد، چون متن صفحه اکنون متفاوت است. صفحه همان‌طور که هست می‌ماند."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "این مرحله را نمی‌توان واگرد یا دوباره انجام داد. چیزی تغییر نکرد."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

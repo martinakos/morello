@@ -378,6 +378,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Αυτό το βήμα δεν μπορεί να αναιρεθεί ή να επαναφερθεί, επειδή το κείμενο της σελίδας είναι τώρα διαφορετικό. Η σελίδα μένει όπως είναι."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Αυτό το βήμα δεν μπορεί να αναιρεθεί ή να επαναφερθεί. Δεν άλλαξε τίποτα."
+
 msgid "About Morello"
 msgstr "Περί Morello"
 

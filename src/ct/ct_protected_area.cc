@@ -543,19 +543,28 @@ bool CtProtectedAreas::_reseal_from_tree(const int64_t nodeId, CtString& rError)
     return true;
 }
 
-void CtProtectedAreas::_purge_history(std::set<int64_t> nodeIds)
+void CtProtectedAreas::_purge_history(const int64_t areaId)
 {
     CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge or not pBridge->isActive()) return;
-    CtCommandManager& manager = pBridge->getCommandManager();
-    const CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
-    for (size_t before = 0u; before != nodeIds.size();) {
-        before = nodeIds.size();
-        for (const int64_t nodeId : manager.nodesInCommandsOf(nodeIds)) {
-            if (not treeStore.get_node_from_node_id(nodeId)) nodeIds.insert(nodeId);
-        }
+    std::map<int64_t, int64_t> parentIds;
+    _pCtMainWin->get_tree_store().foreach([&parentIds](CtTreeIter& treeIter) {
+        const CtTreeIter parentIter = treeIter.parent();
+        parentIds[treeIter.get_node_id()] = parentIter ? parentIter.get_node_id() : 0;
+        return false; /* continue */
+    });
+    pBridge->getCommandManager().forgetArea(areaId, parentIds);
+}
+
+bool CtProtectedAreas::seal_changes_below(CtTreeIter topIter, CtString& rError)
+{
+    std::vector<int64_t> nodeIds = _descendant_ids(topIter);
+    nodeIds.push_back(topIter.get_node_id());
+    for (const int64_t nodeId : nodeIds) {
+        if (not is_unlocked(nodeId)) continue;
+        if (_has_changes(_pCtMainWin->get_tree_store().get_node_from_node_id(nodeId)) and not _reseal_from_tree(nodeId, rError)) return false;
     }
-    (void)manager.purgeCommandsForNodes(nodeIds);
+    return true;
 }
 
 void CtProtectedAreas::_forget_key(const int64_t nodeId)
@@ -573,8 +582,8 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
 
     CtTreeIter rootIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
     if (not rootIter) {
-        // Deleted: its text is only in the steps of the undo
-        _purge_history({nodeId});
+        // Deleted: the undo of the deletion brings it back locked. Its encrypted text was made before the deletion
+        _purge_history(nodeId);
         _forget_key(nodeId);
         return true;
     }
@@ -589,13 +598,8 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
     if (isSealedAgain and not _reseal_from_tree(nodeId, rError)) return false;
 
     // Undo must not be able to resurrect the plaintext of nodes that are about
-    // to leave the tree, so every entry touching them goes off both stacks.
-    {
-        std::set<int64_t> purgeIds;
-        purgeIds.insert(nodeId); // the root's own content is cleared too
-        for (const int64_t descendantId : _descendant_ids(rootIter)) purgeIds.insert(descendantId);
-        _purge_history(std::move(purgeIds));
-    }
+    // to leave the tree, and the root's own content is cleared too.
+    _purge_history(nodeId);
 
     // Was the cursor inside the area, the root included? If so it has to leave
     // before the nodes are torn down: BridgeObserver::onNodeDeleted re-selects a

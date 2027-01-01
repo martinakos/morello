@@ -370,6 +370,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "페이지의 텍스트가 지금은 다르기 때문에 이 단계를 실행 취소하거나 다시 실행할 수 없습니다. 페이지는 그대로 유지됩니다."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "이 단계를 실행 취소하거나 다시 실행할 수 없습니다. 아무것도 변경되지 않았습니다."
+
 msgid "About Morello"
 msgstr "Morello 소개"
 

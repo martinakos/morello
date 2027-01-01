@@ -23,10 +23,12 @@
  */
 
 #include "ct_storage_control.h"
+#include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_node_commands.h"
 #include "ct_protected_area.h"
 #include "ct_timeline_panel.h"
 
@@ -503,10 +505,27 @@ void CtStorageControl::add_nodes_from_storage(const fs::path& path, const CtTree
     if (not reason.empty()) throw std::runtime_error(reason);
     if (not fs::is_regular_file(path)) throw std::runtime_error(ct_format("{} not a file", path.string()));
 
-    CtStorageSqlite{_pCtMainWin}.import_nodes(path, parent_iter);
-
-    _pCtMainWin->get_tree_store().nodes_sequences_fix(parent_iter, false);
-    // import_nodes made rows of the tree only; register them in the document model
-    if (auto* pBridge = _pCtMainWin->get_command_bridge()) pBridge->registerNewChildrenInModel(parent_iter);
-    _pCtMainWin->update_window_save_needed();
+    // The tree changes only when everything could be read
+    std::vector<CtStorageSqlite::ReadNode> nodes = CtStorageSqlite{_pCtMainWin}.read_nodes(path);
+    CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
+    CtCommandBridge& bridge = *_pCtMainWin->get_command_bridge();
+    CtDocumentModel* const pModel = bridge.getDocumentModel().get();
+    // One step for the undo
+    auto compound = std::make_unique<CompoundCommand>("Import " + path.filename().string());
+    compound->setDescriptionOfAPart("Import");
+    int64_t nextNodeId = treeStore.node_id_get();
+    std::function<void(std::vector<CtStorageSqlite::ReadNode>&, int64_t, int)> f_add;
+    f_add = [&](std::vector<CtStorageSqlite::ReadNode>& siblings, const int64_t parentId, int position) {
+        for (CtStorageSqlite::ReadNode& node : siblings) {
+            const int64_t nodeId = nextNodeId++;
+            compound->addCommand(std::make_unique<AddNodeCommand>(pModel, nodeId, parentId, position++, static_cast<const CtNodeProps&>(node.data),
+                                                                  buildContentFromBuffer(node.data.pTextBuffer), node.data.drawingCanvases));
+            node.data.pTextBuffer.reset();
+            f_add(node.children, nodeId, 0);
+        }
+    };
+    int position{0};
+    for (CtTreeIter child = parent_iter ? parent_iter.first_child() : treeStore.get_iter_first(); child; ++child) ++position;
+    f_add(nodes, parent_iter ? parent_iter.get_node_id() : 0, position);
+    if (not compound->isEmpty()) bridge.pushNodeCommand(std::move(compound));
 }

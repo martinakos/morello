@@ -364,6 +364,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "此步驟無法撤銷或重做，因為頁面的文字現在已經不同。頁面保持原樣。"
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "此步驟無法撤銷或重做。未做任何變更。"
+
 msgid "About Morello"
 msgstr "關於 Morello"
 

@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Tega koraka ni mogoče razveljaviti ali ponoviti, ker je besedilo strani zdaj drugačno. Stran ostane takšna, kot je."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Tega koraka ni mogoče razveljaviti ali ponoviti. Nič ni bilo spremenjeno."
+
 msgid "About Morello"
 msgstr "O Morello aplikaciji"
 

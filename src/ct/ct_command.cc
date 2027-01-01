@@ -65,6 +65,13 @@ void CtTextAround::check(const CtNodeContent& content, const int start, const in
     checkSameText(_after, content.getText(end, end + MAX_CHARS));
 }
 
+bool CtCommand::forgetArea(const int64_t /*areaId*/, const std::function<bool(int64_t)>& isInArea)
+{
+    std::set<int64_t> nodeIds;
+    collectNodeIds(nodeIds);
+    return std::none_of(nodeIds.begin(), nodeIds.end(), isInArea);
+}
+
 // CompoundCommand implementation
 
 CompoundCommand::CompoundCommand(const std::string& description)
@@ -467,6 +474,34 @@ void CompoundCommand::collectNeededNodeIds(std::set<int64_t>& rNodeIds) const
     }
 }
 
+void CompoundCommand::collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const
+{
+    for (const auto& pCommand : _commands) pCommand->collectPlaceChanges(rChanges);
+}
+
+bool CompoundCommand::keepCommands(const std::function<bool(CtCommand&)>& keep, const bool isUndo)
+{
+    const size_t numBefore = _commands.size();
+    for (size_t i = 0u; i < numBefore; ++i) {
+        std::unique_ptr<CtCommand>& pCommand = _commands[isUndo ? numBefore - 1u - i : i];
+        auto pCompound = dynamic_cast<CompoundCommand*>(pCommand.get());
+        if (not (pCompound and not pCompound->isEmpty() ? pCompound->keepCommands(keep, isUndo) : keep(*pCommand))) pCommand.reset();
+    }
+    _commands.erase(std::remove(_commands.begin(), _commands.end(), nullptr), _commands.end());
+    if (_commands.empty()) return false;
+    if (_commands.size() == numBefore) return true;
+    if (not _descriptionOfAPart.empty()) _description = _descriptionOfAPart;
+    std::set<int64_t> nodeIds;
+    for (const auto& pCommand : _commands) pCommand->collectNodeIds(nodeIds);
+    if (_nodeId > 0 and 0u == nodeIds.count(_nodeId)) {
+        // The place was in the page that is gone
+        _nodeId = _commands.front()->getNodeId();
+        _oldCursorPos = _newCursorPos = -1;
+        _oldScrollPos = _newScrollPos = -1.0;
+    }
+    return true;
+}
+
 std::set<int64_t> CtCommandManager::nodesInCommandsOf(const std::set<int64_t>& nodeIds) const
 {
     std::set<int64_t> ret;
@@ -482,29 +517,145 @@ std::set<int64_t> CtCommandManager::nodesInCommandsOf(const std::set<int64_t>& n
     return ret;
 }
 
-size_t CtCommandManager::purgeCommandsForNodes(const std::set<int64_t>& nodeIds)
+int64_t CtCommandManager::maxNodeId() const
 {
-    if (nodeIds.empty()) return 0u;
-    size_t numPurged{0u};
-    auto f_touchesAny = [&nodeIds](const std::unique_ptr<CtCommand>& pCommand)->bool{
-        if (not pCommand) return false;
-        std::set<int64_t> commandNodeIds;
-        pCommand->collectNeededNodeIds(commandNodeIds);
-        for (const int64_t nodeId : commandNodeIds) {
-            if (0u != nodeIds.count(nodeId)) return true;
+    std::set<int64_t> ids;
+    for (const std::deque<std::unique_ptr<CtCommand>>* pStack : {&_undoStack, &_redoStack}) {
+        for (const std::unique_ptr<CtCommand>& pCommand : *pStack) pCommand->collectNeededNodeIds(ids);
+    }
+    return ids.empty() ? 0 : *ids.rbegin();
+}
+
+namespace {
+
+// Where the nodes are, while the commands are followed one by one without running them
+class NodePlaces
+{
+public:
+    explicit NodePlaces(const std::map<int64_t, int64_t>& parentIds)
+    {
+        for (const auto& [nodeId, parentId] : parentIds) _put(nodeId, parentId);
+    }
+    bool hasNode(const int64_t nodeId) const { return 0 == nodeId or 0u != _parentIds.count(nodeId); }
+    bool isBelowOrSame(int64_t nodeId, const int64_t topId) const
+    {
+        for (size_t i = 0u; i <= _parentIds.size(); ++i) {
+            if (nodeId == topId) return true;
+            const auto it = _parentIds.find(nodeId);
+            if (_parentIds.end() == it) return false;
+            nodeId = it->second;
         }
         return false;
-    };
+    }
+    void follow(const std::vector<CtPlaceChange>& changes)
+    {
+        for (const CtPlaceChange& change : changes) _put(change.nodeId, change.newParentId);
+    }
+    // Nothing is changed when one of them is not possible
+    bool followIfPossible(const std::vector<CtPlaceChange>& changes)
+    {
+        for (size_t i = 0u; i < changes.size(); ++i) {
+            if (_isPossible(changes[i])) {
+                _put(changes[i].nodeId, changes[i].newParentId);
+                continue;
+            }
+            while (i-- > 0u) _put(changes[i].nodeId, changes[i].oldParentId);
+            return false;
+        }
+        return true;
+    }
+
+private:
+    bool _isPossible(const CtPlaceChange& change) const
+    {
+        const auto it = _parentIds.find(change.nodeId);
+        if (change.oldParentId != (_parentIds.end() == it ? CtPlaceChange::NOT_IN_TREE : it->second)) return false;
+        // The nodes below it would go too
+        if (CtPlaceChange::NOT_IN_TREE == change.newParentId) return 0u == _numChildren.count(change.nodeId);
+        return hasNode(change.newParentId) and not isBelowOrSame(change.newParentId, change.nodeId);
+    }
+    void _put(const int64_t nodeId, const int64_t parentId)
+    {
+        const auto it = _parentIds.find(nodeId);
+        if (_parentIds.end() != it) {
+            const auto itNum = _numChildren.find(it->second);
+            if (0 == --itNum->second) _numChildren.erase(itNum);
+            _parentIds.erase(it);
+        }
+        if (CtPlaceChange::NOT_IN_TREE == parentId) return;
+        _parentIds[nodeId] = parentId;
+        ++_numChildren[parentId];
+    }
+    std::map<int64_t, int64_t> _parentIds;
+    std::map<int64_t, int>     _numChildren;
+};
+
+std::vector<CtPlaceChange> place_changes(const CtCommand& command, const bool isUndo)
+{
+    std::vector<CtPlaceChange> changes;
+    command.collectPlaceChanges(changes);
+    if (isUndo) {
+        std::reverse(changes.begin(), changes.end());
+        for (CtPlaceChange& change : changes) std::swap(change.oldParentId, change.newParentId);
+    }
+    return changes;
+}
+
+} // anonymous namespace
+
+void CtCommandManager::forgetArea(const int64_t areaId, const std::map<int64_t, int64_t>& parentIds)
+{
     for (std::deque<std::unique_ptr<CtCommand>>* pStack : {&_undoStack, &_redoStack}) {
-        const size_t sizeBefore = pStack->size();
-        pStack->erase(std::remove_if(pStack->begin(), pStack->end(), f_touchesAny), pStack->end());
-        numPurged += sizeBefore - pStack->size();
+        const bool isUndo = pStack == &_undoStack;
+        // The tree as it was at each step, and as it will be when only the commands that stay are run
+        NodePlaces then{parentIds};
+        std::map<int64_t, int64_t> locked = parentIds;
+        for (auto it = locked.begin(); it != locked.end();) {
+            if (it->first != areaId and then.isBelowOrSame(it->first, areaId)) it = locked.erase(it);
+            else ++it;
+        }
+        NodePlaces now{locked};
+        // The nodes with a change that cannot be undone or redone any more
+        std::set<int64_t> changedIds;
+
+        const auto f_keep = [&](CtCommand& command) {
+            std::set<int64_t> ids, idsInArea;
+            command.collectNeededNodeIds(ids);
+            const auto f_note_area = [&]() {
+                for (const int64_t nodeId : ids) if (then.isBelowOrSame(nodeId, areaId)) idsInArea.insert(nodeId);
+            };
+            f_note_area();
+            then.follow(place_changes(command, isUndo));
+            f_note_area();
+
+            std::set<int64_t> touchedBefore;
+            command.collectNodeIds(touchedBefore);
+            const auto f_is_possible = [&]() {
+                std::set<int64_t> touchedIds;
+                command.collectNodeIds(touchedIds);
+                const std::vector<CtPlaceChange> changes = place_changes(command, isUndo);
+                // The undo of an added node takes its page away. The redo of a deletion takes the page as it is then
+                const bool isAdded = isUndo and std::any_of(changes.begin(), changes.end(), [](const CtPlaceChange& change) {
+                    return CtPlaceChange::NOT_IN_TREE == change.newParentId;
+                });
+                for (const int64_t nodeId : touchedIds) {
+                    if ((changes.empty() or isAdded) and 0u != changedIds.count(nodeId)) return false;
+                    if (changes.empty() and not now.hasNode(nodeId)) return false;
+                }
+                return now.followIfPossible(changes);
+            };
+            if (command.forgetArea(areaId, [&](const int64_t nodeId) { return 0u != idsInArea.count(nodeId); }) and f_is_possible()) return true;
+            // A move does not change the text of the node
+            if (place_changes(command, isUndo).empty()) changedIds.insert(touchedBefore.begin(), touchedBefore.end());
+            return false;
+        };
+        for (auto it = pStack->rbegin(); it != pStack->rend(); ++it) {
+            auto pCompound = dynamic_cast<CompoundCommand*>(it->get());
+            const bool isKept = pCompound and not pCompound->isEmpty() ? pCompound->keepCommands(f_keep, isUndo) : f_keep(**it);
+            if (not isKept) it->reset();
+        }
+        pStack->erase(std::remove(pStack->begin(), pStack->end(), nullptr), pStack->end());
     }
-    if (numPurged > 0u) {
-        ctlog::debug("CtCommandManager: purged {} commands touching {} protected nodes",
-                      numPurged, nodeIds.size());
-    }
-    return numPurged;
 }
 
 void CtCommandManager::clear()

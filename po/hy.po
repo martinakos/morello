@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Այս քայլը հնարավոր չէ հետարկել կամ վերականգնել, քանի որ էջի տեքստն այժմ տարբեր է։ Էջը մնում է այնպես, ինչպես կա։"
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Այս քայլը հնարավոր չէ հետարկել կամ վերականգնել։ Ոչինչ չի փոխվել։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

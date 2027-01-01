@@ -98,6 +98,8 @@ public:
     void node_delete();
     // The command that deletes a node and the ones below it, without asking
     std::unique_ptr<CtCommand> node_delete_build_command(const CtTreeIter& topCtIter);
+    // What the undo of the deletion brings back. False, with a message, when a node cannot be read
+    bool node_delete_snapshot(const CtTreeIter& topCtIter, SubtreeSnapshot& rSnap, std::vector<int64_t>& rBookmarkedIds);
     void node_toggle_read_only();
     void node_toggle_line_wrap();
     void node_protect();

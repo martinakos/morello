@@ -832,6 +832,9 @@ int64_t CtTreeStore::node_id_get() const
 {
     // 0 is never the number of a node. The nodes of a locked area are not in the tree
     int64_t max_node_id = _pCtMainWin->get_protected_areas().max_node_id();
+    // Undo can bring back a node that was deleted, also after a save
+    for (const int64_t area_id : _pCtMainWin->get_protected_areas().area_ids()) max_node_id = std::max(max_node_id, area_id);
+    if (CtCommandBridge* const pBridge = _pCtMainWin->get_command_bridge()) max_node_id = std::max(max_node_id, pBridge->getCommandManager().maxNodeId());
     for (const auto& [node_id, pRow] : _byId) max_node_id = std::max(max_node_id, node_id);
     for (const int64_t node_id : _pCtMainWin->get_ct_storage()->get_storage_sync_pending()->nodes_to_rm_set) {
         max_node_id = std::max(max_node_id, node_id);

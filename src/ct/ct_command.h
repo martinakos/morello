@@ -25,6 +25,8 @@
 
 #include <cstdint>
 #include <deque>
+#include <functional>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <vector>
@@ -34,6 +36,14 @@
 #include "ct_node_content.h"
 
 class CtDocumentModel;
+
+// A node that a command puts in another place of the tree
+struct CtPlaceChange {
+    static constexpr int64_t NOT_IN_TREE{-1};
+    int64_t nodeId{0};
+    int64_t oldParentId{NOT_IN_TREE}; // 0 is the root of the tree
+    int64_t newParentId{NOT_IN_TREE};
+};
 
 // Base class for all commands in the command pattern
 class CtCommand {
@@ -75,6 +85,11 @@ public:
     }
     // Also the parents and the subnodes: all the nodes without which it cannot be undone or redone
     virtual void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const { collectNodeIds(rNodeIds); }
+    // The nodes that it adds, deletes or moves, in the order in which it is done
+    virtual void collectPlaceChanges(std::vector<CtPlaceChange>& /*rChanges*/) const {}
+    // Drops what it keeps of the nodes for which isInArea is true: the password protected area is locked.
+    // False when it cannot be undone or redone without them. By default it can when it does not touch them
+    virtual bool forgetArea(int64_t areaId, const std::function<bool(int64_t)>& isInArea);
     // Timeline position accessors
     virtual std::string getActionType() const { return ""; }
     // A position in the text, as in memory
@@ -163,6 +178,11 @@ public:
     std::string getDescription() const override;
 
     bool isEmpty() const { return _commands.empty(); }
+    // Keeps only the commands for which keep is true. They are asked in the order of a redo, or of an undo.
+    // False when none is left
+    bool keepCommands(const std::function<bool(CtCommand&)>& keep, bool isUndo);
+    // The one to show when a part of the commands is gone, if the other one has the name of a node
+    void setDescriptionOfAPart(const std::string& desc) { _descriptionOfAPart = desc; }
 
     // Node and cursor tracking for bridge integration (used by lightweight text commands)
     void setDescription(const std::string& desc) { _description = desc; }
@@ -180,6 +200,7 @@ public:
     int getDrawingCanvasIdx() const override { return _drawingCanvasIdx; }
     void collectNodeIds(std::set<int64_t>& rNodeIds) const override;
     void collectNeededNodeIds(std::set<int64_t>& rNodeIds) const override;
+    void collectPlaceChanges(std::vector<CtPlaceChange>& rChanges) const override;
 
     // Document model for notification suppression during delta replay
     void setDocumentModel(std::shared_ptr<CtDocumentModel> model) { _docModel = model; }
@@ -195,6 +216,7 @@ public:
 private:
     std::vector<std::unique_ptr<CtCommand>> _commands;
     std::string _description;
+    std::string _descriptionOfAPart;
     int64_t _nodeId{-1};
     int _oldCursorPos{-1};
     int _newCursorPos{-1};
@@ -247,14 +269,16 @@ public:
     // Clear all history
     void clear();
 
-    // Drop every entry that touches one of these nodes, from both stacks.
-    // Used when a password protected area locks: undo must not be able to
-    // resurrect the plaintext of nodes that are no longer in the tree.
-    // Returns how many entries were dropped.
-    size_t purgeCommandsForNodes(const std::set<int64_t>& nodeIds);
+    // A password protected area is about to be locked, or is locked while it is deleted. Drops from both
+    // stacks what is about the nodes that are, or were then, in the area: undo and redo must not bring back
+    // their text. What depends on a dropped command goes too, so that each command that stays finds the
+    // nodes and the text that it has left. parentIds has the parent of each node of the tree, 0 is the root.
+    void forgetArea(int64_t areaId, const std::map<int64_t, int64_t>& parentIds);
 
     // The nodes of the commands that touch one of these nodes
     std::set<int64_t> nodesInCommandsOf(const std::set<int64_t>& nodeIds) const;
+    // The highest number of a node of the commands, 0 when there is none
+    int64_t maxNodeId() const;
 
 private:
     void trimUndoStack();

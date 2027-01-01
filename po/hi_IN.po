@@ -369,6 +369,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "यह चरण पूर्ववत या फिर से नहीं किया जा सकता, क्योंकि पृष्ठ का पाठ अब अलग है। पृष्ठ जैसा है वैसा ही रहता है।"
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "यह चरण पूर्ववत या फिर से नहीं किया जा सकता। कुछ भी नहीं बदला गया।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

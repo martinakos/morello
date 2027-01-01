@@ -60,23 +60,25 @@ CtTextRange whole_lines(const CtConfig* pCtConfig, const CtTextBufferPtr& pBuffe
 
 void CtActions::requested_step_back()
 {
-    if (not _pCtMainWin->curr_tree_iter() or not _is_curr_node_not_read_only_or_error()) return;
+    // No node is selected after the last one was deleted
+    if (_pCtMainWin->curr_tree_iter() and not _is_curr_node_not_read_only_or_error()) return;
     // What is half drawn is not a step yet
     if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canUndo()) return;
-    pBridge->undo();
+    if (not pBridge->undo()) return;
     _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
+    // An area that was deleted can be back, and locked
+    (void)_pCtMainWin->unlock_for_action(_pCtMainWin->curr_tree_iter());
 }
 
 void CtActions::requested_step_ahead()
 {
-    if (not _pCtMainWin->curr_tree_iter() or not _is_curr_node_not_read_only_or_error()) return;
+    if (_pCtMainWin->curr_tree_iter() and not _is_curr_node_not_read_only_or_error()) return;
     if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canRedo()) return;
-    pBridge->redo();
-    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
+    if (pBridge->redo()) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
 }
 
 // ---- Objects

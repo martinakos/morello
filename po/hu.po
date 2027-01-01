@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Ezt a lépést nem lehet visszavonni vagy újra végrehajtani, mert az oldal szövege már más. Az oldal úgy marad, ahogy van."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Ezt a lépést nem lehet visszavonni vagy újra végrehajtani. Semmi sem változott."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

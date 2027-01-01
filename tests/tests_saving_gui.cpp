@@ -1161,6 +1161,21 @@ TEST_F(EmptyDocumentTest, UndoAfterTheSave)
     EXPECT_EQ("", nodes_in_file());
 }
 
+// With the keys of the user, when no node is selected
+TEST_F(EmptyDocumentTest, UndoAndRedoWithoutANode)
+{
+    (void)delete_all();
+    ASSERT_FALSE(_pWin->curr_tree_iter());
+    actions()->requested_step_back();
+    EXPECT_FALSE(_pWin->get_tree_store().empty());
+    EXPECT_TRUE(_pWin->curr_tree_iter());
+    actions()->requested_step_ahead();
+    EXPECT_TRUE(_pWin->get_tree_store().empty());
+    actions()->requested_step_back();
+    ASSERT_FALSE(_pWin->get_tree_store().empty());
+    EXPECT_TRUE(is_marked(_pWin));
+}
+
 TEST_F(EmptyDocumentTest, UndoAfterTheSaveWithAProtectedArea)
 {
     protect("d");

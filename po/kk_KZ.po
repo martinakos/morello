@@ -394,6 +394,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Бұл қадамды болдырмау немесе қайтару мүмкін емес, себебі беттің мәтіні қазір басқаша. Бет сол күйінде қалады."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Бұл қадамды болдырмау немесе қайтару мүмкін емес. Ештеңе өзгертілген жоқ."
+
 msgid "About Morello"
 msgstr "Мәліметтер"
 

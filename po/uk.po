@@ -374,6 +374,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Цей крок не можна скасувати або повернути, бо текст сторінки тепер інший. Сторінка залишається такою, як є."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Цей крок не можна скасувати або повернути. Нічого не змінено."
+
 msgid "About Morello"
 msgstr "Про програму Morello"
 

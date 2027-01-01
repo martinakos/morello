@@ -376,6 +376,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Dieser Schritt kann nicht rückgängig gemacht oder wiederhergestellt werden, weil der Text der Seite jetzt anders ist. Die Seite bleibt, wie sie ist."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Dieser Schritt kann nicht rückgängig gemacht oder wiederhergestellt werden. Es wurde nichts geändert."
+
 msgid "About Morello"
 msgstr "Über Morello"
 

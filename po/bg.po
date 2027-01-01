@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Тази стъпка не може да бъде отменена или върната, защото текстът на страницата вече е различен. Страницата остава, както е."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Тази стъпка не може да бъде отменена или върната. Нищо не е променено."
+
 msgid "About Morello"
 msgstr "За програмата Morello"
 

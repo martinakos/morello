@@ -371,6 +371,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Este paso no se puede deshacer ni rehacer, porque el texto de la página ahora es diferente. La página se queda como está."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Este paso no se puede deshacer ni rehacer. No se ha cambiado nada."
+
 msgid "About Morello"
 msgstr "Acerca de Morello"
 

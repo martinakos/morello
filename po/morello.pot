@@ -396,6 +396,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr ""
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr ""
+
 msgid "About Morello"
 msgstr ""
 

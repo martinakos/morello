@@ -370,6 +370,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Tego kroku nie można cofnąć ani ponowić, ponieważ tekst strony jest teraz inny. Strona pozostaje bez zmian."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Tego kroku nie można cofnąć ani ponowić. Nic nie zostało zmienione."
+
 msgid "About Morello"
 msgstr "Informacje o Morello"
 

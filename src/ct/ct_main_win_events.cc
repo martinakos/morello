@@ -77,6 +77,12 @@ bool CtMainWin::unlock_for_action(const CtTreeIter& treeIter)
     return not _uCtProtectedAreas->is_locked(treeIter.get_node_id());
 }
 
+bool CtMainWin::confirm_move_out_of_area()
+{
+    return CtDialogs::question_dialog(CtString{_("Move out of the Password Protected Area?")} + "\n\n" +
+                                      _("This node and its subnodes will no longer be encrypted."), *this);
+}
+
 void CtMainWin::_on_tree_cursor_changed()
 {
     if (_forceExit) return;
@@ -115,7 +121,8 @@ void CtMainWin::_on_tree_cursor_changed()
     // Landing on a locked protected area asks for its password. On cancel or on a
     // wrong password the selection bounces back, the same way a node whose
     // content cannot be loaded does just below.
-    if (user_active() and not prompt_unlock_if_locked(treeIter)) {
+    // Not in the middle of an undo or redo.
+    if (user_active() and not _uCommandBridge->isUndoingOrRedoing() and not prompt_unlock_if_locked(treeIter)) {
         if (_prevTreeIter and _prevTreeIter.get_node_id() != nodeId) {
             const CtTreeIter prevTreeIter = _prevTreeIter;
             _prevTreeIter = CtTreeIter{};
@@ -560,6 +567,14 @@ void CtMainWin::onBeforeNodesDeleted(const int64_t nextSelectedId)
     }
     _pTreeView->setCurrentIndex(QModelIndex{});
     no_node_is_selected();
+}
+
+void CtMainWin::takeNodes(const int64_t topNodeId, SubtreeSnapshot& rSnap, std::vector<int64_t>& rBookmarkedIds)
+{
+    const CtTreeIter topIter = _uCtTreestore->get_node_from_node_id(topNodeId);
+    if (not topIter or not _uCtActions->node_delete_snapshot(topIter, rSnap, rBookmarkedIds)) {
+        throw std::runtime_error("node " + std::to_string(topNodeId) + " cannot be read");
+    }
 }
 
 void CtMainWin::onNodesDeleted()

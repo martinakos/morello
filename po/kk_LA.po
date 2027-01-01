@@ -394,6 +394,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Bul qadamdy boldyrmaý nemese qaıtarý múmkin emes, sebebi bettiń mátini qazir basqasha. Bet sol kúıinde qalady."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Bul qadamdy boldyrmaý nemese qaıtarý múmkin emes. Eshteńe ózgertilgen joq."
+
 msgid "About Morello"
 msgstr "Málimetter"
 

@@ -373,6 +373,9 @@ msgid ""
 "different now. The page stays as it is."
 msgstr "Sayfanın metni artık farklı olduğu için bu adım geri alınamaz veya yinelenemez. Sayfa olduğu gibi kalır."
 
+msgid "This step cannot be undone or redone. Nothing was changed."
+msgstr "Bu adım geri alınamaz veya yinelenemez. Hiçbir şey değiştirilmedi."
+
 msgid "About Morello"
 msgstr "Morello Hakkında"
 

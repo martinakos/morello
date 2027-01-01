@@ -522,6 +522,94 @@ TEST(NodeCommandsTest, DeleteNodeCmd_RedoRemovesSubtreeAgain)
 
 // ─── MoveNodeCommand ──────────────────────────────────────────────────────────
 
+// The nodes are not the ones that the command has left: nothing is changed, and the command stays on the list
+TEST(NodeCommandsTest, NodeCommandsOfAnotherTreeChangeNothing)
+{
+    CtDocumentModel model;
+    build3LevelTree(model); // root → 1 → 2 → 3
+    CtCommandManager manager;
+    CtNodeContent content;
+    content.append("text");
+    ASSERT_TRUE(manager.executeCommand(std::make_unique<AddNodeCommand>(&model, 4, 1, 0, CtNodeProps{}, CtNodeContent{})));
+    const auto f_expect = [&](const bool isUndo) {
+        ObserverLog log;
+        model.addObserver(&log);
+        const size_t numUndo = manager.undoStackSize(), numRedo = manager.redoStackSize();
+        EXPECT_FALSE(isUndo ? manager.undo() : manager.redo());
+        EXPECT_TRUE(log.events.empty());
+        EXPECT_EQ(numUndo, manager.undoStackSize());
+        EXPECT_EQ(numRedo, manager.redoStackSize());
+        model.removeObserver(&log);
+    };
+    // Another node is below the new one
+    ASSERT_TRUE(model.moveNode(3, 4, 0));
+    f_expect(true);
+    ASSERT_TRUE(model.moveNode(3, 2, 0));
+    // What was written without a step is not lost
+    model.getNodeById(4)->setContent(content);
+    ASSERT_TRUE(manager.undo());
+    ASSERT_TRUE(model.removeNode(1));
+    f_expect(false); // no parent
+    build3LevelTree(model);
+    ASSERT_TRUE(manager.redo());
+    EXPECT_EQ("text", model.getNodeById(4)->getContent().getText().raw());
+
+    ASSERT_TRUE(manager.executeCommand(std::make_unique<MoveNodeCommand>(&model, 4, 1, 0, 0, 0)));
+    ASSERT_TRUE(model.moveNode(4, 3, 0));
+    f_expect(true); // it is in another place
+    ASSERT_TRUE(model.moveNode(4, 0, 0));
+    ASSERT_TRUE(model.moveNode(1, 4, 0));
+    f_expect(true); // below itself
+    ASSERT_TRUE(model.moveNode(1, 0, 1));
+    ASSERT_TRUE(manager.undo());
+    EXPECT_EQ(1, model.getNodeById(4)->getParent()->getNodeId());
+}
+
+// The area 2 locks. Only the pages 1 and 5 are outside of it
+TEST(NodeCommandsTest, CommandManager_ForgetArea)
+{
+    const auto pModel = std::make_shared<CtDocumentModel>();
+    CtDocumentModel& model = *pModel;
+    build3LevelTree(model); // root → 1 → 2 → 3
+    model.addNode(model.createNode(5), 0, -1);
+    CtCommandManager manager;
+    const auto f_edit = [&](const int64_t nodeId, const char* text) {
+        const CtNodeContent before = model.getNodeById(nodeId)->getContent();
+        CtNodeContent after = before;
+        after.insertText(0, text, {});
+        return std::make_unique<TextEditCommand>(pModel, nodeId, before, after, 0, 0, text);
+    };
+    const auto f_text = [&](const int64_t nodeId) { return model.getNodeById(nodeId)->getContent().getText().raw(); };
+    ASSERT_TRUE(manager.executeCommand(f_edit(5, "plain ")));
+    ASSERT_TRUE(manager.executeCommand(f_edit(3, "secret ")));
+    auto compound = std::make_unique<CompoundCommand>("Import secret");
+    compound->setDescriptionOfAPart("Import");
+    compound->setNodeId(3);
+    compound->addCommand(f_edit(1, "one "));
+    compound->addCommand(f_edit(3, "secret2 "));
+    ASSERT_TRUE(manager.executeCommand(std::move(compound)));
+    ASSERT_TRUE(manager.executeCommand(std::make_unique<DeleteNodeCommand>(&model, nullptr, model.snapshotSubtree(1), std::vector<int64_t>{1, 3},
+                                                                           std::vector<int64_t>{}, 0, -1)));
+    manager.forgetArea(2, {{5, 0}});
+    EXPECT_EQ((std::vector<std::string>{"[1] Delete node", "[1] Import", "[5] plain "}), manager.getUndoStackDescriptions());
+    ASSERT_TRUE(manager.undo());
+    EXPECT_EQ("one ", f_text(1));
+    ASSERT_TRUE(model.getNodeById(2));
+    EXPECT_EQ("", f_text(2));
+    EXPECT_FALSE(model.getNodeById(3));
+    ASSERT_TRUE(manager.undo());
+    ASSERT_TRUE(manager.undo());
+    EXPECT_EQ("", f_text(1));
+    EXPECT_EQ("", f_text(5));
+    EXPECT_FALSE(manager.canUndo());
+    // and what can be redone
+    manager.forgetArea(1, {{1, 0}, {2, 1}, {5, 0}});
+    EXPECT_EQ((std::vector<std::string>{"[5] plain ", "[1] Delete node"}), manager.getRedoStackDescriptions());
+    manager.redo(2);
+    EXPECT_EQ("plain ", f_text(5));
+    EXPECT_FALSE(model.getNodeById(1));
+}
+
 TEST(NodeCommandsTest, MoveNodeCmd_ExecuteReordersWithinParent)
 {
     CtDocumentModel model;
