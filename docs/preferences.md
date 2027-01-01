@@ -20,7 +20,7 @@ In this help, **Preferences > Text** means the Text page of that window.
 | Password Protection | When [protected areas](password-protection.md) lock by themselves |
 | Reload Document From Last Session | Opens the last document when Morello starts |
 | Ask Before AI Agents Delete | See [AI agents](ai-agents.md#stay-in-control) |
-| Enable Debug Log | Writes more details to the log file, to report a problem |
+| Enable Debug Log | Writes a file with details of what the program does, to report a problem. It has names of files, and no text of your notes. It starts the next time you start Morello |
 | Language | The language of the program. It changes the next time you start it |
 
 ### Light and dark theme

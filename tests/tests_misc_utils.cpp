@@ -26,7 +26,9 @@
 #include "ct_const.h"
 #include "ct_config.h"
 #include "ct_filesystem.h"
+#include "ct_logging.h"
 #include <QDir>
+#include <QTemporaryDir>
 #include "tests_common.h"
 #include <cstdint>
 #include <thread>
@@ -596,4 +598,35 @@ TEST(MiscUtilsGroup, version_split)
     ASSERT_TRUE(CtStrUtil::version_split("").empty());
     // compared as numbers
     ASSERT_LT(CtStrUtil::version_split("1.9.0"), CtStrUtil::version_split("v1.10.0"));
+}
+
+// The file of the preferences has the details, and the error output does not
+TEST(LogGroup, file_has_its_own_level)
+{
+    const QTemporaryDir dir;
+    const std::string file = dir.filePath("a.log").toStdString();
+    ctlog::set_level(ctlog::Level::warn);
+    EXPECT_FALSE(ctlog::should_log(ctlog::Level::debug));
+    ctlog::set_file(file, ctlog::Level::debug);
+    EXPECT_TRUE(ctlog::should_log(ctlog::Level::debug));
+    EXPECT_FALSE(ctlog::should_log(ctlog::Level::trace));
+    testing::internal::CaptureStderr();
+    ctlog::debug("detail {}", 1);
+    ctlog::warn("warning {}", 2);
+    const std::string output = testing::internal::GetCapturedStderr();
+    ctlog::set_file("");
+    ctlog::set_level(ctlog::Level::info);
+    const std::string log = fs::file_get_contents(file);
+    EXPECT_NE(std::string::npos, log.find("detail 1"));
+    EXPECT_NE(std::string::npos, log.find("warning 2"));
+    EXPECT_EQ(std::string::npos, output.find("detail 1"));
+    EXPECT_NE(std::string::npos, output.find("warning 2"));
+    EXPECT_FALSE(ctlog::should_log(ctlog::Level::debug));
+}
+
+// The name of a node is content
+TEST(LogGroup, error_without_the_name_of_a_node)
+{
+    EXPECT_EQ("a page cannot be read", CtMiscUtil::error_for_log(str::format(_("Failed to retrieve the content of the node '%s'"), "secret")));
+    EXPECT_EQ("disk full", CtMiscUtil::error_for_log("disk full"));
 }

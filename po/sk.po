@@ -394,12 +394,6 @@ msgstr "Odomknite oblasť a zmena sa zapíše do jej stránky."
 msgid "The change will be lost."
 msgstr "Zmena sa stratí."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Zálohy dokumentu stále obsahujú tento obsah bez šifrovania, aj tá, ktorú vytvorí ďalšie uloženie. Ak ich potrebujete odstrániť, najprv uložte dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Súbor %s používa iný program. Skúste to znova."
@@ -407,6 +401,37 @@ msgstr "Súbor %s používa iný program. Skúste to znova."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Iný program zmenil súbor %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Zálohy dokumentu stále obsahujú tento obsah bez šifrovania. Po ďalšom uložení sa Morello opýta, či ich odstrániť."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Odstrániť zálohy bez šifrovania?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokument je uložený a jeho chránená oblasť bola skontrolovaná. Tieto zálohy dokumentu stále majú obsah oblasti bez šifrovania:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Počet súborov: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Priečinok: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Sú v nich aj staršie verzie ostatných uzlov. Odstránené súbory sa nedajú vrátiť."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Tieto zálohy sa nepodarilo prečítať alebo odstrániť. Môžu mať obsah chránenej oblasti bez šifrovania:"
 
 msgid "About Morello"
 msgstr "O aplikácií Morello"

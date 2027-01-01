@@ -391,12 +391,6 @@ msgstr "Lås upp området, så kommer ändringen in på dess sida."
 msgid "The change will be lost."
 msgstr "Ändringen går förlorad."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Dokumentets säkerhetskopior har fortfarande det här innehållet utan kryptering, även den som skapas när du sparar nästa gång. Om du behöver ta bort dem, spara dokumentet först."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Filen %s används av ett annat program. Försök igen."
@@ -404,6 +398,37 @@ msgstr "Filen %s används av ett annat program. Försök igen."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Ett annat program har ändrat filen %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Dokumentets säkerhetskopior har fortfarande det här innehållet utan kryptering. Efter nästa gång du sparar frågar Morello om de ska tas bort."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Ta bort säkerhetskopiorna utan kryptering?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokumentet är sparat och dess skyddade område har kontrollerats. De här säkerhetskopiorna av dokumentet har fortfarande områdets innehåll utan kryptering:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Antal filer: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Mapp: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "De har också äldre versioner av de andra posterna. Borttagna filer kan inte hämtas tillbaka."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "De här säkerhetskopiorna kunde inte läsas eller tas bort. De kan ha det skyddade områdets innehåll utan kryptering:"
 
 msgid "About Morello"
 msgstr "Om Morello"

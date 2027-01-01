@@ -394,12 +394,6 @@ msgstr "Odemkněte oblast a změna se zapíše do její stránky."
 msgid "The change will be lost."
 msgstr "Změna bude ztracena."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Zálohy dokumentu stále obsahují tento obsah bez šifrování, i ta, kterou vytvoří příští uložení. Pokud je potřebujete smazat, nejprve uložte dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Soubor %s používá jiný program. Zkuste to prosím znovu."
@@ -407,6 +401,37 @@ msgstr "Soubor %s používá jiný program. Zkuste to prosím znovu."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Jiný program změnil soubor %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Zálohy dokumentu stále obsahují tento obsah bez šifrování. Po příštím uložení se Morello zeptá, zda je smazat."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Smazat zálohy bez šifrování?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokument je uložen a jeho chráněná oblast byla zkontrolována. Tyto zálohy dokumentu stále mají obsah oblasti bez šifrování:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Počet souborů: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Složka: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Jsou v nich také starší verze ostatních uzlů. Smazané soubory nelze vrátit."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Tyto zálohy se nepodařilo přečíst nebo smazat. Mohou mít obsah chráněné oblasti bez šifrování:"
 
 msgid "About Morello"
 msgstr "O Morello"

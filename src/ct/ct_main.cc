@@ -75,8 +75,9 @@ void start_log()
 #else
     ctlog::set_level(ctlog::Level::warn);
 #endif
+    // The user has asked for the file, to report a problem: it has the details, and the log of the system does not
     if (const std::optional<fs::path> logDir = fs::get_cherrytree_logdir()) {
-        ctlog::set_file((*logDir / (std::string{CtConst::APP_BIN_NAME} + ".log")).string());
+        ctlog::set_file((*logDir / (std::string{CtConst::APP_BIN_NAME} + ".log")).string(), ctlog::Level::debug);
     }
     qInstallMessageHandler(qt_message);
 }

@@ -945,6 +945,35 @@ std::vector<CtProtectedAreaRecord> CtStorageSqlite::read_protected_areas(std::ve
     return records;
 }
 
+/*static*/std::optional<bool> CtStorageSqlite::has_plain_nodes(const fs::path& file_path, const std::map<int64_t, int64_t>& nodes)
+{
+    sqlite3* pDb{nullptr};
+    const auto on_scope_exit = scope_guard([&pDb](void*) { sqlite3_close(pDb); });
+    if (SQLITE_OK != sqlite3_open_v2(file_path.c_str(), &pDb, SQLITE_OPEN_READONLY, nullptr)) return std::nullopt;
+    sqlite3_busy_timeout(pDb, 1500);
+    try {
+        std::set<int64_t> encrypted;
+        {
+            Sqlite3StmtAuto stmt{pDb, "SELECT p.node_id FROM protected_area p JOIN node n ON n.node_id = p.node_id WHERE n.level & 8"};
+            while (not stmt.is_unknown(pDb) and stmt.row()) encrypted.insert(stmt.integer(0));
+        }
+        const bool hasTime = not Sqlite3StmtAuto{pDb, "SELECT ts_creation FROM node"}.is_unknown(pDb);
+        Sqlite3StmtAuto stmt{pDb, hasTime ? "SELECT node_id, ts_creation FROM node" : "SELECT node_id, 0 FROM node"};
+        if (stmt.is_bad()) return std::nullopt;
+        while (stmt.row()) {
+            const auto it = nodes.find(stmt.integer(0));
+            if (nodes.end() == it or 0u != encrypted.count(it->first)) continue;
+            // a deleted node can have had the same number
+            if (0 == it->second or 0 == stmt.integer(1) or stmt.integer(1) == it->second) return true;
+        }
+        return false;
+    }
+    catch (const std::exception& e) {
+        ctlog::warn("{} {}: {}", __FUNCTION__, file_path.string(), e.what());
+        return std::nullopt;
+    }
+}
+
 void CtStorageSqlite::write_protected_area(const CtProtectedAreaRecord& record)
 {
     _exec_no_callback(TABLE_PROTECTED_AREA_CREATE);

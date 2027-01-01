@@ -393,12 +393,6 @@ msgstr "Desbloqueie a área e a alteração passa para a sua página."
 msgid "The change will be lost."
 msgstr "A alteração será perdida."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "As cópias de segurança do documento ainda têm este conteúdo sem cifra, também a que será criada na próxima gravação. Se precisar de as eliminar, guarde primeiro o documento."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "O ficheiro %s está a ser utilizado por outro programa. Tente novamente."
@@ -406,6 +400,37 @@ msgstr "O ficheiro %s está a ser utilizado por outro programa. Tente novamente.
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Outro programa alterou o ficheiro %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "As cópias de segurança do documento ainda têm este conteúdo sem cifra. Depois da próxima gravação, o Morello pergunta se devem ser eliminadas."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Eliminar as cópias de segurança sem cifra?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "O documento está guardado e a sua área protegida foi verificada. Estas cópias de segurança do documento ainda têm o conteúdo da área sem cifra:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Número de ficheiros: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Pasta: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Também têm versões mais antigas dos outros nós. Os ficheiros eliminados não podem ser recuperados."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Não foi possível ler ou eliminar estas cópias de segurança. Podem ter o conteúdo da área protegida sem cifra:"
 
 msgid "About Morello"
 msgstr "Sobre o Morello"

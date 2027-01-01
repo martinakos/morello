@@ -390,12 +390,6 @@ msgstr "解锁该区域后，更改会进入其页面。"
 msgid "The change will be lost."
 msgstr "更改将会丢失。"
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "文档的备份中仍有未加密的此内容，下次保存时生成的备份也是如此。如果需要删除这些备份，请先保存文档。"
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "文件 %s 正被另一个程序使用。请重试。"
@@ -403,6 +397,37 @@ msgstr "文件 %s 正被另一个程序使用。请重试。"
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "另一个程序更改了文件 %s。"
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "文档的备份中仍有未加密的此内容。下次保存后，Morello 会询问是否删除这些备份。"
+
+msgid "Delete the Backups without Encryption?"
+msgstr "要删除未加密的备份吗？"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "文档已保存，其受保护的区域已检查。此文档的以下备份中仍有该区域未加密的内容："
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "文件数：%s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "文件夹：%s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "其中也有其他节点的旧版本。删除的文件无法恢复。"
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "以下备份无法读取或删除，其中可能有受保护区域的未加密内容："
 
 msgid "About Morello"
 msgstr "关于Morello"

@@ -32,6 +32,7 @@
 #include "ct_protected_area.h"
 #include "ct_timeline_panel.h"
 #include <QFile>
+#include <QFileInfo>
 #include <cstdlib>
 
 /*static*/fs::path CtStorageControl::get_temporary_path(const fs::path& file_path)
@@ -137,6 +138,58 @@ static CtString changed_outside_text(const fs::path& file_path)
     return storage.populate_treestore(file_path, error);
 }
 
+static std::string name_of_first_backup(const std::string& file_path)
+{
+    return CtConst::CHAR_DOT + fs::path_get_basename(file_path) + CtConst::CHAR_TILDE;
+}
+
+// Each document has its own folder in the one of the preferences
+static std::string custom_backup_dir(const std::string& file_path, const CtConfig* pCtConfig)
+{
+    std::string hash_dir = file_path;
+    for (const char* separator : {"\\", "/", ":", "?"}) hash_dir = str::replace(hash_dir, separator, "_");
+    return fs::build_filename(pCtConfig->customBackupDir, hash_dir);
+}
+
+std::vector<fs::path> CtStorageControl::get_backup_files()
+{
+    // the last copy may still be on its way to its place
+    const auto pReached = std::make_shared<std::promise<void>>();
+    if (_backupQueue.push_back(std::make_shared<BackupJob>(BackupJob{"", "", pReached}))) pReached->get_future().wait();
+
+    const std::string file_path = _file_path.string();
+    std::vector<std::string> folders{fs::path_get_dirname(file_path)};
+    // also when it is switched off now
+    if (not _pCtConfig->customBackupDir.empty()) folders.push_back(custom_backup_dir(file_path, _pCtConfig));
+    std::vector<fs::path> ret;
+    const auto f_add = [&ret](const std::string& path) {
+        if (const QFileInfo info{QString::fromStdString(path)}; info.isFile() and not info.isSymLink()) ret.push_back(path);
+    };
+    for (const std::string& folder : folders) {
+        const std::string first = fs::build_filename(folder, name_of_first_backup(file_path));
+        // the most that the preferences allow
+        for (size_t i = 0; i < 100u; ++i) f_add(first + std::string(i, '~'));
+        f_add(first.substr(0, first.size() - 1u) + AGENT_BACKUP_EXTENSION);
+    }
+    return ret;
+}
+
+bool CtStorageControl::are_new_areas_in_file() const
+{
+    CtStorageSqlite storage{_pCtMainWin};
+    storage.set_is_dry_run();
+    CtString error;
+    try {
+        if (not storage.populate_treestore(_file_path, error)) throw std::runtime_error(error);
+        const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
+        return areas.are_new_areas_in(storage.read_protected_areas()) and false == CtStorageSqlite::has_plain_nodes(_file_path, areas.get_new_saved_areas().nodes);
+    }
+    catch (const std::exception& e) {
+        ctlog::warn("{}: {}", __FUNCTION__, e.what());
+        return false;
+    }
+}
+
 /*static*/void CtStorageControl::get_first_backup_file_or_dir(std::string& out_first_backup_file_or_dir,
                                                               const std::string& file_or_dir_path,
                                                               const CtConfig* pCtConfig)
@@ -146,9 +199,7 @@ static CtString changed_outside_text(const fs::path& file_path)
     std::string backup_dirname;
     if (pCtConfig->customBackupDirOn and not pCtConfig->customBackupDir.empty()) {
         // backup path in custom dir: /custom_dir/full_file_path/filename.ext~
-        std::string hash_dir = file_or_dir_path;
-        for (const char* separator : {"\\", "/", ":", "?"}) hash_dir = str::replace(hash_dir, separator, "_");
-        backup_dirname = fs::build_filename(pCtConfig->customBackupDir, hash_dir);
+        backup_dirname = custom_backup_dir(file_or_dir_path, pCtConfig);
         if (not fs::mkdir_with_parents(backup_dirname)) {
             ctlog::error("failed to create backup directory: {}", backup_dirname);
             backup_dirname.clear();
@@ -156,7 +207,7 @@ static CtString changed_outside_text(const fs::path& file_path)
     }
     if (backup_dirname.empty()) backup_dirname = fs::path_get_dirname(file_or_dir_path);
     out_first_backup_file_or_dir =
-        fs::build_filename(backup_dirname, CtConst::CHAR_DOT + fs::path_get_basename(file_or_dir_path) + CtConst::CHAR_TILDE);
+        fs::build_filename(backup_dirname, name_of_first_backup(file_or_dir_path));
 }
 
 /*static*/CtStorageControl* CtStorageControl::save_as(CtMainWin* pCtMainWin,
@@ -238,7 +289,7 @@ static CtString changed_outside_text(const fs::path& file_path)
         for (const fs::path& unused : {new_file, replaced_file}) {
             if (not unused.empty() and fs::is_regular_file(unused)) fs::remove(unused);
         }
-        ctlog::error("{}", error);
+        ctlog::error("{}", CtMiscUtil::error_for_log(error));
         return nullptr;
     }
 }
@@ -363,7 +414,7 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
         }
         catch (std::exception& e2) { ctlog::error(e2.what()); }
 
-        ctlog::error("{}", error);
+        ctlog::error("{}", CtMiscUtil::error_for_log(error));
         return false;
     }
 }
@@ -394,6 +445,10 @@ CtStorageControl::~CtStorageControl()
 void CtStorageControl::_backup_thread()
 {
     while (const std::shared_ptr<BackupJob> pJob = _backupQueue.pop_front()) {
+        if (pJob->pReached) {
+            pJob->pReached->set_value();
+            continue;
+        }
         CtString error;
         if (not document_integrity_check_pass(_pCtMainWin, pJob->main_backup, error)) {
             ctlog::error("{} {}", __FUNCTION__, error);

@@ -392,12 +392,6 @@ msgstr "Desbloquee el área y el cambio pasará a su página."
 msgid "The change will be lost."
 msgstr "El cambio se perderá."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Las copias de seguridad del documento todavía tienen este contenido sin cifrar, también la que creará el próximo guardado. Si necesita borrarlas, guarde primero el documento."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Otro programa está usando el archivo %s. Inténtelo de nuevo."
@@ -405,6 +399,37 @@ msgstr "Otro programa está usando el archivo %s. Inténtelo de nuevo."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Otro programa ha cambiado el archivo %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Las copias de seguridad del documento todavía tienen este contenido sin cifrar. Después del próximo guardado, Morello pregunta si desea borrarlas."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "¿Borrar las copias de seguridad sin cifrar?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "El documento está guardado y su área protegida se ha comprobado. Estas copias de seguridad del documento todavía tienen el contenido del área sin cifrar:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Número de archivos: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Carpeta: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "También tienen versiones anteriores de los otros nodos. Los archivos borrados no se pueden recuperar."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "No se pudieron leer o borrar estas copias de seguridad. Pueden tener el contenido del área protegida sin cifrar:"
 
 msgid "About Morello"
 msgstr "Acerca de Morello"

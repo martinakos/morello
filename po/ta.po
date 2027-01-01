@@ -389,12 +389,6 @@ msgstr "பகுதியைத் திறக்கவும், மாற்
 msgid "The change will be lost."
 msgstr "மாற்றம் இழக்கப்படும்."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "ஆவணத்தின் காப்புப் பிரதிகளில் இந்த உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது, அடுத்த சேமிப்பு உருவாக்கும் பிரதியிலும் அப்படியே. அவற்றை நீக்க வேண்டுமென்றால், முதலில் ஆவணத்தைச் சேமிக்கவும்."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "%s கோப்பை வேறொரு நிரல் பயன்படுத்துகிறது. மீண்டும் முயற்சிக்கவும்."
@@ -402,6 +396,37 @@ msgstr "%s கோப்பை வேறொரு நிரல் பயன்ப
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "வேறொரு நிரல் %s கோப்பை மாற்றியுள்ளது."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "ஆவணத்தின் காப்புப் பிரதிகளில் இந்த உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது. அடுத்த சேமிப்புக்குப் பிறகு அவற்றை நீக்கவா என்று Morello கேட்கும்."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "குறியாக்கம் இல்லாத காப்புப் பிரதிகளை நீக்கவா?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "ஆவணம் சேமிக்கப்பட்டது, அதன் பாதுகாக்கப்பட்ட பகுதி சரிபார்க்கப்பட்டது. ஆவணத்தின் இந்தக் காப்புப் பிரதிகளில் பகுதியின் உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "கோப்புகளின் எண்ணிக்கை: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "கோப்புறை: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "மற்ற முனைகளின் பழைய பதிப்புகளும் அவற்றில் உள்ளன. நீக்கிய கோப்புகளை மீட்க முடியாது."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "இந்தக் காப்புப் பிரதிகளைப் படிக்கவோ நீக்கவோ முடியவில்லை. பாதுகாக்கப்பட்ட பகுதியின் உள்ளடக்கம் குறியாக்கம் இல்லாமல் அவற்றில் இருக்கலாம்:"
 
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"

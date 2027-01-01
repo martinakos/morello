@@ -102,6 +102,8 @@ public:
     void file_save_without_questions();
     // That file, as long as it has all that is not saved
     const fs::path& rescued_as() const { return _rescuedAs; }
+    // After a node was protected and the user has saved: the backups from before have it without encryption
+    void offer_to_delete_backups();
     bool file_insert_plain_text(const fs::path& filepath);
     void file_autosave_restart();
     // the autosave interval has passed: save now, or once a timeline replay has finished
@@ -277,6 +279,7 @@ private:
     bool _backgroundSaveNeeded{false};
     bool _hasOpenFailed{false};
     fs::path _rescuedAs;
+    bool     _isSessionEnding{false}; // until the user does something
     void _save_background_changes();
     bool _ask_attached_files_closed();
     bool _file_reload();

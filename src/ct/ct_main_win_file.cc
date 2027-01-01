@@ -40,6 +40,8 @@
 #include <QFileInfo>
 #include <cmath>
 #include <ctime>
+#include <set>
+#include <tuple>
 
 void CtMainWin::window_title_update(std::optional<bool> saveNeeded)
 {
@@ -142,6 +144,7 @@ bool CtMainWin::file_open(const fs::path& filepath_given,
     if (not is_reload and not file_save_ask_user()) return false;
 
     _ensure_curr_doc_in_recent_docs();
+    CtProtectedAreas::NewAreas newAreas = is_reload ? _uCtProtectedAreas->take_new_areas() : CtProtectedAreas::NewAreas{};
     reset(); // before load_from, that fills the tree
     _hasOpenFailed = true; // until it is loaded
 
@@ -198,6 +201,7 @@ bool CtMainWin::file_open(const fs::path& filepath_given,
     }
     _uCtStorage = std::move(uNewStorage);
     _hasOpenFailed = false;
+    _uCtProtectedAreas->put_new_areas(std::move(newAreas));
 
     // The nodes are known to the undo before one of them is shown
     _uCommandBridge->initializeFromExistingDocument();
@@ -271,6 +275,7 @@ bool CtMainWin::file_save_ask_user()
     if (not _ask_attached_files_closed()) return false;
     if (not get_file_save_needed() or not _uCtStorage->has_real_changes()) {
         _save_background_changes();
+        if (not _isSessionEnding) offer_to_delete_backups();
         return true;
     }
     switch (CtDialogs::exit_save_dialog(*this)) {
@@ -295,7 +300,7 @@ void CtMainWin::_save_background_changes()
             const bool ok = _uCtStorage->save(false/*need_vacuum*/, error);
             if (const CtTreeIter treeIter = curr_tree_iter()) _uCommandBridge->beginTextEditSession(treeIter.get_node_id());
             if (ok) update_window_save_not_needed();
-            else ctlog::error("{}: {}", __FUNCTION__, error);
+            else ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(error));
         }
         else {
             _uCtStorage->write_timeline();
@@ -367,6 +372,44 @@ bool CtMainWin::file_save_as(const fs::path& new_filepath_given)
     uNewStorage.reset();
     update_window_save_not_needed();   // no question about the old file
     return file_open(new_filepath, ""/*node*/, ""/*anchor*/, is_over_itself/*is_reload*/);
+}
+
+void CtMainWin::offer_to_delete_backups()
+{
+    const std::map<int64_t, int64_t> nodes = _uCtProtectedAreas->get_new_saved_areas().nodes;
+    if (nodes.empty()) return;
+    if (not _uCtStorage->are_new_areas_in_file()) return; // the backups can be the only files with the content
+    // the ones to delete, and the ones that nobody can tell about
+    const auto f_find = [&]() {
+        std::pair<std::vector<fs::path>, std::vector<fs::path>> ret;
+        for (const fs::path& filepath : _uCtStorage->get_backup_files()) {
+            const std::optional<bool> hasPlain = CtStorageSqlite::has_plain_nodes(filepath, nodes);
+            if (not hasPlain) ret.second.push_back(filepath);
+            else if (*hasPlain) ret.first.push_back(filepath);
+        }
+        return ret;
+    };
+    auto [plain, unknown] = f_find();
+    _uCtProtectedAreas->forget_new_saved_areas(); // asked once
+    if (not plain.empty()) {
+        CtString message = CtString{_("Delete the Backups without Encryption?")} + "\n\n" +
+                           _("The document is saved, and its protected area was checked. These backups of the document still have the content of the area without encryption:") + "\n\n" +
+                           str::format(_("Number of Files: %s"), plain.size()) + "\n";
+        std::set<std::string> folders;
+        for (const fs::path& filepath : plain) folders.insert(fs::to_show(filepath.parent_path()));
+        for (const std::string& folder : folders) message += CtString{str::format(_("Folder: %s"), folder)} + "\n";
+        message += CtString{"\n"} + _("They also have older versions of the other nodes. Deleted files cannot be brought back.");
+        if (not CtDialogs::question_dialog(message, *this, true/*isNoDefault*/)) return;
+        // an autosave meanwhile has given the files other names
+        std::tie(plain, unknown) = f_find();
+        for (const fs::path& filepath : plain) {
+            if (not fs::remove(filepath) or fs::exists(filepath)) unknown.push_back(filepath);
+        }
+    }
+    if (unknown.empty()) return;
+    CtString message = CtString{_("These backups could not be read or deleted. They can have the content of the protected area without encryption:")} + "\n\n";
+    for (const fs::path& filepath : unknown) message += CtString{fs::to_show(filepath)} + "\n";
+    CtDialogs::warning_dialog(message, *this);
 }
 
 void CtMainWin::reset()
@@ -454,6 +497,7 @@ bool CtMainWin::_file_reload()
 
 void CtMainWin::file_save_without_questions()
 {
+    _isSessionEnding = true;
     if (_no_gui or not _rescuedAs.empty()) return;
     _pToolStrip->save_waiting_value();
     _pTimelinePanel->stop_replay();
@@ -472,13 +516,13 @@ void CtMainWin::file_save_without_questions()
                               QFileInfo{QString::fromStdString(filePath.string())}.isWritable();
         if (in_place and _uCtStorage->save(false/*need_vacuum*/, error)) update_window_save_not_needed();
         else {
-            if (in_place) ctlog::error("{}: {}", __FUNCTION__, error);
+            if (in_place) ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(error));
             const std::string name = (filePath.empty() ? "document" : filePath.stem()) + "_rescued_" +
                                      QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss-zzz").toStdString() + ".ctbx";
             const fs::path rescued = fs::get_cherrytree_configdir() / name;
             const std::unique_ptr<CtStorageControl> uStorage{CtStorageControl::save_as(this, rescued, error, CtExporting::NONESAVEAS)};
             if (uStorage) _rescuedAs = rescued;
-            else ctlog::error("{}: {}", __FUNCTION__, error);
+            else ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(error));
         }
     }
     catch (const std::exception& e) {

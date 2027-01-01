@@ -78,7 +78,7 @@ void CtActions::import_nodes_from_ct_file(const fs::path& filepath)
         _pCtMainWin->get_ct_storage()->add_nodes_from_storage(filepath, *parentIter);
     }
     catch (const std::exception& e) {
-        ctlog::error("{}: {}", __FUNCTION__, e.what());
+        ctlog::error("{}: {}", __FUNCTION__, CtMiscUtil::error_for_log(e.what()));
         CtDialogs::error_dialog(CtString{str::format(_("The file '%s' could not be imported."), filepath.string())} + "\n\n" + CtString{e.what()}, *_pCtMainWin);
     }
 }

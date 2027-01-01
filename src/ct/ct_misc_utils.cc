@@ -121,6 +121,16 @@ std::string CtCSV::table_to_csv(const CtStringTable& table)
     return ret_str;
 }
 
+std::string CtMiscUtil::error_for_log(const std::string& error)
+{
+    const std::string text = _("Failed to retrieve the content of the node '%s'");
+    const size_t at = text.find("%s");
+    if (std::string::npos == at) return error;
+    const size_t start = error.find(text.substr(0, at));
+    const bool hasName = std::string::npos != start and std::string::npos != error.find(text.substr(at + 2u), start + at);
+    return hasName ? "a page cannot be read" : error;
+}
+
 std::string CtMiscUtil::get_ct_language()
 {
     std::string retLang{CtConst::LANG_DEFAULT};

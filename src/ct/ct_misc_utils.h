@@ -45,6 +45,9 @@ namespace CtMiscUtil {
 
 std::string get_ct_language();
 
+// The log has no content of the document: without the name of the node that an error can have
+std::string error_for_log(const std::string& error);
+
 std::string get_doc_extension(const CtDocType ctDocType, const CtDocEncrypt ctDocEncrypt);
 
 void filepath_extension_fix(const CtDocType ctDocType, const CtDocEncrypt ctDocEncrypt, std::string& filepath);

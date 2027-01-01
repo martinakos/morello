@@ -30,6 +30,7 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 class CtMainWin;
@@ -145,6 +146,21 @@ public:
     // was removed or the record turned out to be stale. They stay until note_saved
     const std::set<int64_t>& area_ids_to_remove() const { return _areaIdsToRemove; }
 
+    // The protections that the document has since it was opened, for the question about the backups from before them
+    // (CtMainWin::offer_to_delete_backups). For each area, the numbers of its nodes at that time, with their creation
+    struct NewAreas {
+        std::set<int64_t> areaIds;
+        std::map<int64_t, int64_t> nodes;
+    };
+    // Only the ones that are in the file of the document
+    NewAreas get_new_saved_areas() const;
+    // Whether these records, read from the file, have the new areas as they are here
+    bool are_new_areas_in(const std::vector<CtProtectedAreaRecord>& records) const;
+    void forget_new_saved_areas();
+    // The same document is opened again. What was not saved then is not protected in it
+    NewAreas take_new_areas() { return std::exchange(_newAreas, NewAreas{}); }
+    void     put_new_areas(NewAreas newAreas);
+
     // Inactivity relock. The areas lock when the user has done nothing in the window for the time
     // of the preferences. While he is busy with something that works with the pages
     // (CtMainWin::is_user_busy) they stay open, and the time counts from its end.
@@ -170,6 +186,7 @@ private:
     // whether the nodes of an unlocked area changed since it was sealed
     bool _has_changes(CtTreeIter rootIter) const;
 
+    NewAreas          _newAreas;
     std::set<int64_t> _areaIdsToRemove;
     std::set<int64_t> _areaIdsToWrite;                    // sealed since the document was saved, or deleted
     std::map<int64_t, std::vector<int64_t>> _sealedNodes; // the nodes of an area when it was sealed or unlocked

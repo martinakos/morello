@@ -395,12 +395,6 @@ msgstr "Розблокуйте область, і зміна потрапить 
 msgid "The change will be lost."
 msgstr "Зміну буде втрачено."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Резервні копії документа досі містять ці дані без шифрування, зокрема та, яку створить наступне збереження. Якщо їх потрібно видалити, спочатку збережіть документ."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Файл %s використовується іншою програмою. Спробуйте ще раз."
@@ -408,6 +402,37 @@ msgstr "Файл %s використовується іншою програмо
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Інша програма змінила файл %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Резервні копії документа досі містять ці дані без шифрування. Після наступного збереження Morello запитає, чи видалити їх."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Видалити резервні копії без шифрування?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Документ збережено, і його захищену область перевірено. Ці резервні копії документа досі містять дані області без шифрування:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Кількість файлів: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Тека: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "У них є також старіші версії інших гілок. Видалені файли не можна повернути."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Ці резервні копії не вдалося прочитати або видалити. Вони можуть містити дані захищеної області без шифрування:"
 
 msgid "About Morello"
 msgstr "Про програму Morello"

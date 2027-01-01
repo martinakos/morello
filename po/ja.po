@@ -392,12 +392,6 @@ msgstr "領域のロックを解除すると、変更がそのページに入り
 msgid "The change will be lost."
 msgstr "変更は失われます。"
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "ドキュメントのバックアップには、この内容が暗号化されずに残っています。次の保存で作られるバックアップも同じです。削除する必要がある場合は、先にドキュメントを保存してください。"
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "ファイル %s は別のプログラムが使用中です。もう一度お試しください。"
@@ -405,6 +399,37 @@ msgstr "ファイル %s は別のプログラムが使用中です。もう一�
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "別のプログラムがファイル %s を変更しました。"
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "ドキュメントのバックアップには、この内容が暗号化されずに残っています。次の保存のあと、Morello はそれらを削除するかどうかを確認します。"
+
+msgid "Delete the Backups without Encryption?"
+msgstr "暗号化されていないバックアップを削除しますか?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "ドキュメントは保存され、保護された領域は確認されました。このドキュメントの次のバックアップには、領域の内容が暗号化されずに残っています:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "ファイル数: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "フォルダー: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "ほかのノードの古い版も含まれています。削除したファイルは元に戻せません。"
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "次のバックアップは読み取りまたは削除ができませんでした。保護された領域の内容が暗号化されずに含まれている可能性があります:"
 
 msgid "About Morello"
 msgstr "Morello について"

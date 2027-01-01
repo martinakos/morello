@@ -56,7 +56,7 @@ namespace CtDialogs {
 void set_no_gui(bool noGui);
 bool get_no_gui();
 
-bool question_dialog(const CtString& message, QWidget& parent);
+bool question_dialog(const CtString& message, QWidget& parent, const bool isNoDefault = false);
 void info_dialog(const CtString& message, QWidget& parent);
 void warning_dialog(const CtString& message, QWidget& parent);
 void error_dialog(const CtString& message, QWidget& parent);

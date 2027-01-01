@@ -392,12 +392,6 @@ msgstr "Отключете областта и промяната ще влез�
 msgid "The change will be lost."
 msgstr "Промяната ще бъде изгубена."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Архивите на документа все още съдържат това съдържание без шифроване, включително този, който ще създаде следващото запазване. Ако трябва да ги изтриете, първо запазете документа."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Файлът %s се използва от друга програма. Моля, опитайте отново."
@@ -405,6 +399,37 @@ msgstr "Файлът %s се използва от друга програма. 
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Друга програма е променила файла %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Архивите на документа все още съдържат това съдържание без шифроване. След следващото запазване Morello ще попита дали да ги изтрие."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Изтриване на архивите без шифроване?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Документът е запазен и защитената му област е проверена. Тези архиви на документа все още съдържат съдържанието на областта без шифроване:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Брой файлове: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Папка: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "В тях има и по-стари версии на другите клонове. Изтритите файлове не могат да бъдат върнати."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Тези архиви не можаха да бъдат прочетени или изтрити. Възможно е да съдържат съдържанието на защитената област без шифроване:"
 
 msgid "About Morello"
 msgstr "За програмата Morello"

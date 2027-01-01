@@ -392,12 +392,6 @@ msgstr "Oldja fel a területet, és a változás bekerül az oldalára."
 msgid "The change will be lost."
 msgstr "A változás elvész."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "A dokumentum biztonsági másolataiban ez a tartalom továbbra is titkosítás nélkül van meg, abban is, amelyet a következő mentés készít. Ha törölni szeretné őket, előbb mentse a dokumentumot."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "A(z) %s fájlt egy másik program használja. Próbálja újra."
@@ -405,6 +399,37 @@ msgstr "A(z) %s fájlt egy másik program használja. Próbálja újra."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Egy másik program megváltoztatta a(z) %s fájlt."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "A dokumentum biztonsági másolataiban ez a tartalom továbbra is titkosítás nélkül van meg. A következő mentés után a Morello megkérdezi, hogy törölje-e őket."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Törli a titkosítatlan biztonsági másolatokat?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "A dokumentum mentése kész, és a védett területe ellenőrizve lett. A dokumentum alábbi biztonsági másolataiban a terület tartalma továbbra is titkosítás nélkül van meg:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Fájlok száma: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Mappa: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "A többi csomópont régebbi változatai is bennük vannak. A törölt fájlok nem hozhatók vissza."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Ezeket a biztonsági másolatokat nem sikerült elolvasni vagy törölni. Titkosítás nélkül tartalmazhatják a védett terület tartalmát:"
 
 msgid "About Morello"
 msgstr "Morello névjegye"

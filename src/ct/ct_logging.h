@@ -73,10 +73,10 @@ namespace ctlog {
 enum class Level { trace, debug, info, warn, err, critical, off };
 
 const char* level_to_str(const Level level);
-void set_level(const Level level);
+void set_level(const Level level); // of the error output
 bool should_log(const Level level);
-// The messages also go to this file, which is limited in size. Empty: no file
-void set_file(const std::string& filepath);
+// The messages from this level on also go to this file, which is limited in size, whatever set_level says. Empty: no file
+void set_file(const std::string& filepath, const Level level = Level::trace);
 void write(const Level level, const std::string& message);
 
 template<class ...Args> void log(const Level level, const std::string_view f, const Args&... args)

@@ -369,7 +369,7 @@ void backup_before_first_change(CtAgentCtx& ctx)
     std::string backupPath;
     CtStorageControl::get_first_backup_file_or_dir(backupPath, path, ctx.pWin->get_ct_config());
     if (not backupPath.empty() and '~' == backupPath.back()) backupPath.pop_back();
-    backupPath += ".agent-backup";
+    backupPath += CtStorageControl::AGENT_BACKUP_EXTENSION;
     if (fs::exists(backupPath)) (void)fs::remove(backupPath);
     if (not fs::copy_file(path, backupPath)) {
         throw CtAgentError{ct_format("The backup made before the first AI agent change of this session could not be "
@@ -2948,7 +2948,7 @@ std::string CtAgentServer::handle_message(const std::string& message)
         return f_error(std::string{"Invalid arguments: "} + e.what());
     }
     catch (const std::exception& e) {
-        ctlog::error("CtAgentServer: tool {} failed: {}", toolName, e.what());
+        ctlog::error("CtAgentServer: tool {} failed: {}", toolName, CtMiscUtil::error_for_log(e.what()));
         return f_error(std::string{"The tool failed: "} + e.what());
     }
 }

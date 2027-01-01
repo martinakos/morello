@@ -397,12 +397,6 @@ msgstr "Déverrouillez la zone, et la modification ira dans sa page."
 msgid "The change will be lost."
 msgstr "La modification sera perdue."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Les sauvegardes du document contiennent encore ce contenu sans chiffrement, y compris celle que créera le prochain enregistrement. Si vous devez les supprimer, enregistrez d'abord le document."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Le fichier %s est utilisé par un autre programme. Veuillez réessayer."
@@ -410,6 +404,37 @@ msgstr "Le fichier %s est utilisé par un autre programme. Veuillez réessayer."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Un autre programme a modifié le fichier %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Les sauvegardes du document contiennent encore ce contenu sans chiffrement. Après le prochain enregistrement, Morello demande s'il faut les supprimer."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Supprimer les sauvegardes non chiffrées ?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Le document est enregistré et sa zone protégée a été vérifiée. Ces sauvegardes du document contiennent encore le contenu de la zone sans chiffrement :"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Nombre de fichiers : %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Dossier : %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Elles contiennent aussi des versions plus anciennes des autres nœuds. Les fichiers supprimés ne peuvent pas être récupérés."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Ces sauvegardes n'ont pas pu être lues ou supprimées. Elles peuvent contenir le contenu de la zone protégée sans chiffrement :"
 
 msgid "About Morello"
 msgstr "À propos de Morello"

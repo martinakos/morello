@@ -332,6 +332,7 @@ bool CtMainWin::page_can_change()
 void CtMainWin::user_activity()
 {
     _rescuedAs.clear();
+    _isSessionEnding = false;
     _uCtProtectedAreas->note_activity();
 }
 

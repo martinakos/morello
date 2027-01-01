@@ -392,12 +392,6 @@ msgstr "Ապակողպեք տիրույթը, և փոփոխությունը կա�
 msgid "The change will be lost."
 msgstr "Փոփոխությունը կկորչի։"
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Փաստաթղթի պահուստային նիշքերում այս բովանդակությունը դեռ կա առանց գաղտնագրման, նաև նրանում, որը կստեղծի հաջորդ պահպանումը։ Եթե պետք է ջնջել դրանք, նախ պահպանեք փաստաթուղթը։"
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "%s ֆայլն օգտագործվում է մեկ այլ ծրագրի կողմից։ Խնդրում ենք փորձել կրկին։"
@@ -405,6 +399,37 @@ msgstr "%s ֆայլն օգտագործվում է մեկ այլ ծրագրի կ�
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Մեկ այլ ծրագիր փոխել է %s ֆայլը։"
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Փաստաթղթի պահուստային նիշքերում այս բովանդակությունը դեռ կա առանց գաղտնագրման։ Հաջորդ պահպանումից հետո Morello-ն կհարցնի՝ ջնջե՞լ դրանք։"
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Ջնջե՞լ առանց գաղտնագրման պահուստային նիշքերը։"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Փաստաթուղթը պահպանված է, և նրա պաշտպանված տիրույթը ստուգված է։ Փաստաթղթի այս պահուստային նիշքերում տիրույթի բովանդակությունը դեռ կա առանց գաղտնագրման."
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Նիշքերի քանակը՝ %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Պանակ՝ %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Դրանցում կան նաև մյուս ճյուղերի ավելի հին տարբերակները։ Ջնջված նիշքերը հնարավոր չէ վերականգնել։"
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Այս պահուստային նիշքերը հնարավոր չեղավ կարդալ կամ ջնջել։ Դրանցում կարող է լինել պաշտպանված տիրույթի բովանդակությունը՝ առանց գաղտնագրման."
 
 msgid "About Morello"
 msgstr "Morello-ի մասին"

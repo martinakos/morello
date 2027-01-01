@@ -170,7 +170,7 @@ public:
     std::string                                 popupNodeUiList{CtConst::POPUP_NODE_DEFAULT};
     bool                                        autosaveOn{true};
     int                                         autosaveMinutes{10};
-    int                                         protectedAreaLockMinutes{1};
+    int                                         protectedAreaLockMinutes{5};
     bool                                        reloadDocLast{true};
     bool                                        rememberRecentDocs{true};
     bool                                        backupCopy{true};

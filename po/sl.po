@@ -392,12 +392,6 @@ msgstr "Odklenite območje in sprememba bo prešla na njegovo stran."
 msgid "The change will be lost."
 msgstr "Sprememba bo izgubljena."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Varnostne kopije dokumenta še vedno vsebujejo to vsebino brez šifriranja, tudi tista, ki jo naredi naslednje shranjevanje. Če jih morate izbrisati, najprej shranite dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Datoteko %s uporablja drug program. Poskusite znova."
@@ -405,6 +399,37 @@ msgstr "Datoteko %s uporablja drug program. Poskusite znova."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Drug program je spremenil datoteko %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Varnostne kopije dokumenta še vedno vsebujejo to vsebino brez šifriranja. Po naslednjem shranjevanju Morello vpraša, ali naj jih izbriše."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Izbrisati varnostne kopije brez šifriranja?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokument je shranjen in njegovo zaščiteno območje je preverjeno. Te varnostne kopije dokumenta še vedno vsebujejo vsebino območja brez šifriranja:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Število datotek: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Mapa: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "V njih so tudi starejše različice drugih vozlišč. Izbrisanih datotek ni mogoče vrniti."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Teh varnostnih kopij ni bilo mogoče prebrati ali izbrisati. Morda vsebujejo vsebino zaščitenega območja brez šifriranja:"
 
 msgid "About Morello"
 msgstr "O Morello aplikaciji"

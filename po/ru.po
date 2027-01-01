@@ -415,12 +415,6 @@ msgstr "Разблокируйте область, и изменение поп�
 msgid "The change will be lost."
 msgstr "Изменение будет потеряно."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Резервные копии документа всё ещё содержат эти данные без шифрования, в том числе та, которую создаст следующее сохранение. Если их нужно удалить, сначала сохраните документ."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Файл %s используется другой программой. Повторите попытку."
@@ -428,6 +422,37 @@ msgstr "Файл %s используется другой программой. 
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Другая программа изменила файл %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Резервные копии документа всё ещё содержат эти данные без шифрования. После следующего сохранения Morello спросит, удалить ли их."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Удалить резервные копии без шифрования?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Документ сохранён, и его защищённая область проверена. Эти резервные копии документа всё ещё содержат данные области без шифрования:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Количество файлов: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Папка: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "В них есть и старые версии других ветвей. Удалённые файлы нельзя вернуть."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Эти резервные копии не удалось прочитать или удалить. В них могут быть данные защищённой области без шифрования:"
 
 msgid "About Morello"
 msgstr "Сведения"

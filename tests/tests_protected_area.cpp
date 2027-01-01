@@ -3044,6 +3044,20 @@ TEST_F(ProtectedAreaMoves, NoTextIsWrittenToTheLog)
     QTest::qWait(300);
     actions()->find_text_in_all_nodes("zebratext");
     EXPECT_EQ(1u, actions()->find_state().matches.size());
+    // A link has an address, and an error can have the name of the page
+    const std::shared_ptr<CtDocumentModel> pModel = bridge.getDocumentModel();
+    pWin->get_tree_view().set_cursor_safe(with_id(newId));
+    bridge.executeCommand(std::make_unique<ApplyFormatCommand>(pModel, newId, 0, 3, CtConst::TAG_LINK, "webs https://zebra.org"));
+    actions()->requested_step_back();
+    CtTreeIter unreadable = with_id(add(CtTreeIter{}, "zebraplain", "zebratext"));
+    const CtTextBufferPtr pBuffer = unreadable.get_node_text_buffer();
+    pWin->get_tree_view().set_cursor_safe(with_id(outsideId));
+    unreadable.set_node_text_buffer(CtTextBufferPtr{});
+    CtString saveError;
+    EXPECT_FALSE(pWin->get_ct_storage()->save(false, saveError));
+    EXPECT_FALSE(std::unique_ptr<CtStorageControl>{CtStorageControl::save_as(pWin, tmpDoc.parent_path() / "zz.ctbx", saveError, CtExporting::ALL_TREE)});
+    EXPECT_NE(std::string::npos, saveError.find("zebraplain")) << saveError.raw();
+    unreadable.set_node_text_buffer(pBuffer);
     lock();
     ASSERT_TRUE(save());
     reopen();
@@ -3764,6 +3778,7 @@ TEST_P(ProtectedAreaAttachedFile, TheUserIsTold)
 
 TEST_P(ProtectedAreaAttachedFile, QuestionBeforeTheChangeIsLost)
 {
+    areas().forget_new_saved_areas(); // the question about the backups is not for here
     lock();
     bool canClose{false};
     EXPECT_EQ(1, with_messages(true, [&]() { canClose = pWin->file_save_ask_user(); })) << "without a change, only the question about the other programs";
@@ -3839,4 +3854,287 @@ TEST_F(ProtectedAreaSteps, ACopyOutsideAsksFirst)
         show(outsideId);
         EXPECT_EQ("0 1", f_one());
     }
+}
+
+// ---- The backups from before the protection
+
+class ProtectedAreaBackups : public ProtectedAreaSteps
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaSteps::SetUp();
+        CtConfig& config = *pWin->get_ct_config();
+        before = {config.backupCopy, config.customBackupDirOn, config.backupNum, config.customBackupDir};
+        config.backupCopy = true;
+        config.customBackupDirOn = false;
+        config.backupNum = 3;
+        folder = tmpDoc.parent_path();
+        // the last two of the three do not have the page
+        ASSERT_TRUE(save());
+        ASSERT_TRUE(fs::copy_file(tmpDoc, folder / ".saves.ctbx.agent-backup"));
+    }
+    void TearDown() override {
+        CtConfig& config = *pWin->get_ct_config();
+        std::tie(config.backupCopy, config.customBackupDirOn, config.backupNum, config.customBackupDir) = before;
+        ProtectedAreaSteps::TearDown();
+    }
+    enum class Answer { Yes, No, Escape };
+    // Gives the texts of the messages
+    std::string with_answer(const Answer answer, const std::function<void()>& f, const std::function<void()>& f_during = {}) {
+        std::string texts;
+        numQuestions = 0;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            texts += pBox->text().toStdString() + "\n";
+            if (not pBox->button(QMessageBox::Yes)) return pBox->accept();
+            ++numQuestions;
+            EXPECT_EQ(pBox->button(QMessageBox::No), pBox->defaultButton());
+            if (f_during) f_during();
+            if (Answer::Escape == answer) QTest::keyClick(pBox, Qt::Key_Escape);
+            else pBox->button(Answer::Yes == answer ? QMessageBox::Yes : QMessageBox::No)->click();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        f();
+        QTest::qWait(30);
+        CtDialogs::set_no_gui(true);
+        return texts;
+    }
+    std::string save_with(const Answer answer) { return with_answer(answer, [this]() { actions()->file_save(); }); }
+    // The files with the text of the area, without the document
+    std::set<std::string> plain_files(const fs::path& path) {
+        (void)pWin->get_ct_storage()->get_backup_files(); // waits for the last one
+        std::set<std::string> names;
+        for (const auto& entry : std::filesystem::directory_iterator{path.string()}) {
+            if (entry.is_regular_file() and std::string::npos != read_whole_file(fs::path{entry.path().string()}).find("puma")) names.insert(entry.path().filename().string());
+        }
+        return names;
+    }
+    void expect_the_document() {
+        EXPECT_TRUE(fs::is_regular_file(tmpDoc));
+        EXPECT_EQ(std::string::npos, read_whole_file(tmpDoc).find("puma"));
+        reopen();
+        unlock();
+        EXPECT_EQ("puma", text(insideId));
+        EXPECT_EQ("puma below", text(belowId));
+    }
+    const std::set<std::string> allPlain{".saves.ctbx~", ".saves.ctbx~~", ".saves.ctbx.agent-backup"};
+    std::tuple<bool, bool, int, std::string> before;
+    fs::path folder;
+    int numQuestions{0};
+};
+
+TEST_F(ProtectedAreaBackups, Deleted)
+{
+    // Files that are no backups of this document, with the same content
+    const std::set<std::string> others{".saves2.ctbx~", ".other.ctbx~", ".saves.ctbx~copy", ".saves.ctb~", ".saves.ctbx.agent-backup~", "saves_rescued_2026-12-31_10-00-00-000.ctbx",
+                                       "saves.ctbx~", "my saves.ctbx", ".my saves.ctbx~", "Saves.ctbx.agent-backup"};
+    for (const std::string& name : others) ASSERT_TRUE(fs::copy_file(tmpDoc, folder / name));
+    protect();
+    const std::string texts = save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions) << texts;
+    EXPECT_NE(std::string::npos, texts.find(": 3\n")) << texts;
+    EXPECT_NE(std::string::npos, texts.find(fs::to_show(folder) + "\n")) << texts;
+    EXPECT_EQ(others, plain_files(folder));
+    EXPECT_TRUE(fs::is_regular_file(folder / ".saves.ctbx~~~")) << "it is from before the node";
+    type(with_id(outsideId), "more ");
+    EXPECT_EQ("", save_with(Answer::Yes));
+    expect_the_document();
+}
+
+TEST_F(ProtectedAreaBackups, NothingIsDeletedWithoutYes)
+{
+    protect();
+    for (const Answer answer : {Answer::No, Answer::Escape}) {
+        (void)save_with(answer);
+        EXPECT_EQ(1, numQuestions) << "one for each new protection";
+        const std::set<std::string> plain = plain_files(folder);
+        EXPECT_GE(plain.size(), 2u);
+        if (Answer::No == answer) { EXPECT_EQ(allPlain, plain); }
+        CtString error;
+        ASSERT_TRUE(areas().change_password(rootId2, "swordfish", error)) << error.raw();
+        pWin->update_window_save_needed(CtSaveNeededUpdType::book);
+        EXPECT_EQ("", save_with(Answer::Yes));
+        ASSERT_TRUE(areas().unprotect(rootId2, "swordfish", error)) << error.raw();
+        EXPECT_EQ("", save_with(Answer::Yes));
+        protect();
+    }
+}
+
+TEST_F(ProtectedAreaBackups, NoOlderOnes)
+{
+    pWin->get_ct_config()->backupCopy = false;
+    for (const fs::path& filepath : pWin->get_ct_storage()->get_backup_files()) fs::remove(filepath);
+    ASSERT_TRUE(save()); // makes none
+    protect();
+    EXPECT_EQ("", save_with(Answer::Yes));
+    EXPECT_FALSE(pWin->get_file_save_needed());
+}
+
+TEST_F(ProtectedAreaBackups, ProtectionRemovedBeforeTheSave)
+{
+    protect();
+    CtString error;
+    ASSERT_TRUE(areas().unprotect(rootId2, "swordfish", error)) << error.raw();
+    EXPECT_EQ("", save_with(Answer::Yes));
+    EXPECT_TRUE(fs::is_regular_file(folder / ".saves.ctbx.agent-backup"));
+}
+
+// The question waits for the user. The backups that were made meanwhile are encrypted, and stay
+TEST_F(ProtectedAreaBackups, AfterAnAutosave)
+{
+    protect();
+    EXPECT_EQ("", with_answer(Answer::Yes, [this]() { pWin->file_autosave_due(); }));
+    ASSERT_FALSE(pWin->get_file_save_needed());
+    EXPECT_EQ(allPlain, plain_files(folder));
+    type(with_id(outsideId), "more ");
+    EXPECT_EQ("", with_answer(Answer::Yes, [this]() { pWin->file_autosave_due(); }));
+    lock();
+    // nothing is new for the file
+    (void)save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+    EXPECT_TRUE(fs::is_regular_file(folder / ".saves.ctbx~"));
+    expect_the_document();
+}
+
+TEST_F(ProtectedAreaBackups, AutosaveBehindTheQuestion)
+{
+    protect();
+    (void)with_answer(Answer::Yes, [this]() { actions()->file_save(); }, [this]() {
+        type(with_id(outsideId), "more ");
+        pWin->file_autosave_due();
+    });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+    EXPECT_TRUE(fs::is_regular_file(folder / ".saves.ctbx~"));
+}
+
+TEST_F(ProtectedAreaBackups, AtTheCloseAndNotAtTheLogout)
+{
+    protect();
+    ASSERT_TRUE(pWin->file_save(false)); // as an autosave
+    ASSERT_FALSE(pWin->get_file_save_needed());
+    pWin->show();
+    pWin->user_activity();
+    EXPECT_EQ("", with_answer(Answer::Yes, [this]() {
+        pWin->file_save_without_questions();
+        EXPECT_TRUE(pWin->file_save_ask_user());
+    }));
+    EXPECT_EQ(allPlain, plain_files(folder));
+    pWin->user_activity(); // the end of the session was stopped
+    (void)with_answer(Answer::Yes, [this]() { EXPECT_TRUE(pWin->file_save_ask_user()); });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+}
+
+TEST_F(ProtectedAreaBackups, BothFolders)
+{
+    CtConfig& config = *pWin->get_ct_config();
+    const fs::path custom = folder / "custom";
+    ASSERT_TRUE(fs::mkdir_with_parents(custom.string()));
+    config.customBackupDir = custom.string();
+    config.customBackupDirOn = true;
+    std::string first;
+    CtStorageControl::get_first_backup_file_or_dir(first, tmpDoc.string(), &config);
+    const fs::path inCustom = fs::path{first}.parent_path();
+    ASSERT_NE(folder.string(), inCustom.string());
+    protect();
+    const std::string texts = save_with(Answer::Yes);
+    EXPECT_NE(std::string::npos, texts.find(fs::to_show(folder) + "\n")) << texts;
+    EXPECT_NE(std::string::npos, texts.find(fs::to_show(inCustom) + "\n")) << texts;
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+    EXPECT_EQ(std::set<std::string>{}, plain_files(inCustom));
+}
+
+TEST_F(ProtectedAreaBackups, TheUserIsToldWhatIsLeft)
+{
+    CtConfig& config = *pWin->get_ct_config();
+    const fs::path custom = folder / "custom";
+    ASSERT_TRUE(fs::mkdir_with_parents(custom.string()));
+    config.customBackupDir = custom.string();
+    config.customBackupDirOn = true;
+    std::string first;
+    CtStorageControl::get_first_backup_file_or_dir(first, tmpDoc.string(), &config);
+    config.customBackupDirOn = false;
+    ASSERT_TRUE(fs::copy_file(tmpDoc, first));
+    { std::ofstream damaged{first + "~", std::ios::binary}; damaged << "puma, no document any more"; }
+    const std::filesystem::path inCustom{fs::path{first}.parent_path().string()};
+    protect();
+    std::filesystem::permissions(inCustom, std::filesystem::perms::owner_read | std::filesystem::perms::owner_exec);
+    const std::string texts = save_with(Answer::Yes);
+    std::filesystem::permissions(inCustom, std::filesystem::perms::owner_all);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_NE(std::string::npos, texts.find(fs::to_show(first) + "\n")) << texts;
+    EXPECT_NE(std::string::npos, texts.find(fs::to_show(first + "~") + "\n")) << texts;
+    EXPECT_EQ(2u, plain_files(inCustom.string()).size());
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+}
+
+// Another program has put an old version in the place of the document: the backups can be the only ones with the area
+TEST_F(ProtectedAreaBackups, NotWithoutTheAreaInTheFile)
+{
+    ASSERT_TRUE(fs::copy_file(tmpDoc, folder / "old"));
+    protect();
+    ASSERT_TRUE(pWin->file_save(false));
+    ASSERT_TRUE(fs::copy_file(folder / "old", tmpDoc));
+    fs::remove(folder / "old");
+    std::set<std::string> plain = plain_files(folder);
+    EXPECT_EQ("", save_with(Answer::Yes));
+    EXPECT_EQ(plain, plain_files(folder));
+    // damaged
+    { std::ofstream damaged{tmpDoc.string(), std::ios::binary}; damaged << "nothing"; }
+    plain.erase("saves.ctbx");
+    EXPECT_EQ("", save_with(Answer::Yes));
+    EXPECT_EQ(plain, plain_files(folder));
+}
+
+TEST_F(ProtectedAreaBackups, NotAfterASaveThatFails)
+{
+    protect();
+    std::filesystem::permissions(tmpDoc.string(), std::filesystem::perms::owner_read);
+    const std::string texts = save_with(Answer::Yes);
+    std::filesystem::permissions(tmpDoc.string(), std::filesystem::perms::owner_read | std::filesystem::perms::owner_write);
+    EXPECT_EQ(0, numQuestions) << texts;
+    EXPECT_TRUE(fs::is_regular_file(folder / ".saves.ctbx.agent-backup"));
+    (void)save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+}
+
+// The whole document is written over the version of another program, and opened again
+TEST_F(ProtectedAreaBackups, AfterMyChangesOverAnotherVersion)
+{
+    protect();
+    ASSERT_TRUE(pWin->file_save_as(tmpDoc));
+    (void)save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+    expect_the_document();
+}
+
+// It is not encrypted in the document either
+TEST_F(ProtectedAreaBackups, APageThatHasLeftTheArea)
+{
+    protect();
+    move(insideId, 0);
+    (void)save_with(Answer::No);
+    EXPECT_EQ(1, numQuestions);
+    protect_node(insideId);
+    (void)save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+}
+
+// Two protections before one save are one question
+TEST_F(ProtectedAreaBackups, TwoAreas)
+{
+    protect();
+    protect_node(outsideId);
+    (void)save_with(Answer::Yes);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(std::set<std::string>{}, plain_files(folder));
+    EXPECT_EQ("", save_with(Answer::Yes));
 }

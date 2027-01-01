@@ -32,7 +32,7 @@ A protected area locks:
 
 - when you close the document;
 - when you choose **Lock Protected Areas** (`Ctrl+Shift+L`), which locks every area;
-- after 1 minute without activity. Change this in **Preferences > General**, in **Lock Password Protected Areas After**.
+- after 5 minutes without activity. Change this in **Preferences > General**, in **Lock Password Protected Areas After**.
 
 Typing, clicking, scrolling and drawing in Morello are activity. Moving the mouse alone is not. An area does not lock while a window or a menu of Morello is open, while you drag something, or while a search runs. The time counts again from the moment it ends.
 
@@ -66,10 +66,21 @@ When you protect a node, the entries it already has in the timeline are replaced
 ## What is not protected
 
 - **The name of the protected node** stays visible in the tree.
-- **The backups of the document** contain the content of the node without encryption if they were made before you protected it. The first save after you protect it makes one more of them, because it keeps a copy of the file as it was. So save the document first, and then delete them if you need to. They are hidden files next to the document, with names like `.notes.ctbx~`, or in the custom backup folder if you set one.
+- **The backups of the document** contain the content of the node without encryption if they were made before you protected it. Morello offers to delete them: see [below](#backups-from-before-the-protection). They are hidden files next to the document, with names like `.notes.ctbx~`, or in the custom backup folder if you set one.
 - **Copies of the timeline file** (`.timeline`) you made before you protected the node, if the timeline was on.
-- **Copies made for AI agents**, with names ending in `.agent-backup`, if they were made before you protected the node, or before the first save after that.
+- **Copies made for AI agents**, with names ending in `.agent-backup`, if they were made before you protected the node, or before the first save after that. Morello offers to delete them too.
 - **Attached files that you open in another program.** Morello writes a copy without encryption to the temporary folder of the computer. When the area locks, the copy is deleted, unless another program may still have it open. Then it is deleted when you close the document. If Morello crashes, the copy stays there.
+
+### Backups from before the protection
+
+After you protect a node and save the document, Morello checks the saved file and looks for backups that still have the content without encryption. If there are any, it tells you how many and where, and asks whether to delete them. It asks once for each new protection. When the document was saved by itself, the question comes the next time you save or close it.
+
+- **No** deletes nothing. You can delete the files yourself later.
+- **Yes** deletes only these files. They also have the older versions of your other nodes, so after this there may be no backup until the next save.
+
+Morello does not delete other files: copies that you made yourself, a document that you saved under another name, exports, and files named `_rescued_`. It does not find backups in a folder that you no longer use for them.
+
+Deleting a file does not wipe the disk. Special programs can sometimes bring back a deleted file, and copies can also be in the backups of your computer or in a folder that is synchronized.
 
 ## How the content is encrypted
 

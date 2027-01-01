@@ -415,12 +415,6 @@ msgstr "Aımaqtyń qulpyn ashyńyz, sonda ózgeris onyń betine enedi."
 msgid "The change will be lost."
 msgstr "Ózgeris joǵalady."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Qujattyń rezervtik kóshirmelerinde bul mazmun áli de shıfrlanbaǵan, kelesi saqtaý jasaıtyn kóshirmede de solaı. Olardy joıý kerek bolsa, aldymen qujatty saqtańyz."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "%s faılyn basqa baǵdarlama paıdalanýda. Qaıtalap kórińiz."
@@ -428,6 +422,37 @@ msgstr "%s faılyn basqa baǵdarlama paıdalanýda. Qaıtalap kórińiz."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Basqa baǵdarlama %s faılyn ózgertti."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Qujattyń rezervtik kóshirmelerinde bul mazmun áli de shıfrlanbaǵan. Kelesi saqtaýdan keıin Morello olardy joıý kerek pe dep suraıdy."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Shıfrlanbaǵan rezervtik kóshirmelerdi joıý kerek pe?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Qujat saqtaldy, onyń qorǵalǵan aımaǵy tekserildi. Qujattyń myna rezervtik kóshirmelerinde aımaqtyń mazmuny áli de shıfrlanbaǵan:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Faıldar sany: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Qalta: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Olarda basqa tarmaqtardyń eski nusqalary da bar. Joıylǵan faıldardy qaıtarý múmkin emes."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Myna rezervtik kóshirmelerdi oqý nemese joıý múmkin bolmady. Olarda qorǵalǵan aımaqtyń mazmuny shıfrlanbaǵan kúıde bolýy múmkin:"
 
 msgid "About Morello"
 msgstr "Málimetter"

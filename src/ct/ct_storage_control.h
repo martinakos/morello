@@ -28,6 +28,7 @@
 #include "ct_timeline_storage.h"
 #include "ct_treestore.h"
 #include "ct_types.h"
+#include <future>
 #include <memory>
 #include <thread>
 
@@ -37,6 +38,8 @@ class CtMainWin;
 class CtStorageControl
 {
 public:
+    // The copy of the document before the first change by an AI agent, beside the backups
+    static constexpr const char* AGENT_BACKUP_EXTENSION{".agent-backup"};
     static CtStorageControl* create_dummy_storage(CtMainWin* pCtMainWin);
     static CtStorageControl* load_from(CtMainWin* pCtMainWin,
                                        const fs::path& file_path,
@@ -59,6 +62,11 @@ public:
     static void get_first_backup_file_or_dir(std::string& out_first_backup_file_or_dir,
                                              const std::string& file_or_dir_path,
                                              const CtConfig* pCtConfig);
+    // The backups that this program has made of this document, and its copy for the AI agents, in both folders of the preferences.
+    // The ones of the last save are there too
+    std::vector<fs::path> get_backup_files();
+    // The document as it is in its file can be opened, and has the new protected areas
+    bool are_new_areas_in_file() const;
     // For a copy in the same folder. With only the start of the name, because a file system limits its length
     static fs::path get_temporary_path(const fs::path& file_path);
 
@@ -135,7 +143,7 @@ private:
     bool _read_timeline();
 
     // Checks and moves the copies made before each save
-    struct BackupJob { std::string file_path; std::string main_backup; };
+    struct BackupJob { std::string file_path; std::string main_backup; std::shared_ptr<std::promise<void>> pReached{}; };
     ThreadSafeDEQueue<std::shared_ptr<BackupJob>, 1000> _backupQueue;
     std::unique_ptr<std::thread> _pBackupThread;
     void _backup_thread();

@@ -392,12 +392,6 @@ msgstr "Atrakinkite sritį, ir pakeitimas pateks į jos puslapį."
 msgid "The change will be lost."
 msgstr "Pakeitimas bus prarastas."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Dokumento atsarginėse kopijose šis turinys vis dar yra nešifruotas, taip pat ir toje, kurią sukurs kitas įrašymas. Jei reikia jas ištrinti, pirmiausia įrašykite dokumentą."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Failą %s naudoja kita programa. Bandykite dar kartą."
@@ -405,6 +399,37 @@ msgstr "Failą %s naudoja kita programa. Bandykite dar kartą."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Kita programa pakeitė failą %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Dokumento atsarginėse kopijose šis turinys vis dar yra nešifruotas. Po kito įrašymo Morello paklaus, ar jas ištrinti."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Ištrinti nešifruotas atsargines kopijas?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokumentas įrašytas, o jo apsaugota sritis patikrinta. Šiose dokumento atsarginėse kopijose srities turinys vis dar yra nešifruotas:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Failų skaičius: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Aplankas: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Jose yra ir senesnės kitų užrašų versijos. Ištrintų failų negalima sugrąžinti."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Šių atsarginių kopijų nepavyko perskaityti arba ištrinti. Jose gali būti nešifruotas apsaugotos srities turinys:"
 
 msgid "About Morello"
 msgstr "Apie Morello"

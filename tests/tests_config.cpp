@@ -73,6 +73,17 @@ protected:
     QTemporaryDir dir;
 };
 
+// A new user has 5 minutes, and a number that is in the file stays
+TEST_F(ConfigTest, TimeOfTheProtectedAreas)
+{
+    EXPECT_EQ(5, CtConfig{path("new.cfg")}.protectedAreaLockMinutes);
+    const std::string file = write("old.cfg", "[misc]\nprotected_area_lock_val=1\n");
+    CtConfig config{file};
+    EXPECT_EQ(1, config.protectedAreaLockMinutes);
+    EXPECT_TRUE(config.write_to_file(path("copy.cfg")));
+    EXPECT_EQ(1, CtConfig{path("copy.cfg")}.protectedAreaLockMinutes);
+}
+
 TEST_F(ConfigTest, FileOfDocmodel)
 {
     CtConfig config{write("config.cfg",

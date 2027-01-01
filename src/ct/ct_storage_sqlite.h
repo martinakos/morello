@@ -32,6 +32,7 @@
 #include "ct_types.h"
 #include <functional>
 #include <list>
+#include <map>
 #include <optional>
 #include <sqlite3.h>
 #include <stdexcept>
@@ -102,6 +103,9 @@ public:
     // bit, are left over from a removed protection: they are skipped and their
     // ids reported through pStaleIdsOut so the caller can delete the rows.
     std::vector<CtProtectedAreaRecord> read_protected_areas(std::vector<int64_t>* pStaleIdsOut = nullptr) const;
+    // Whether a file has one of these nodes (their number, and when they were created) without encryption.
+    // It only reads the file. nullopt when that is not possible
+    static std::optional<bool> has_plain_nodes(const fs::path& file_path, const std::map<int64_t, int64_t>& nodes);
     void write_protected_area(const CtProtectedAreaRecord& record);
     void remove_protected_area(const int64_t nodeId);
 

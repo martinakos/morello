@@ -397,12 +397,6 @@ msgstr "Entsperren Sie den Bereich, dann kommt die Änderung in seine Seite."
 msgid "The change will be lost."
 msgstr "Die Änderung geht verloren."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Die Sicherungskopien des Dokuments enthalten diesen Inhalt weiterhin unverschlüsselt, auch die, die beim nächsten Speichern entsteht. Wenn Sie sie löschen müssen, speichern Sie zuerst das Dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Die Datei %s wird gerade von einem anderen Programm verwendet. Bitte versuchen Sie es erneut."
@@ -410,6 +404,37 @@ msgstr "Die Datei %s wird gerade von einem anderen Programm verwendet. Bitte ver
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Ein anderes Programm hat die Datei %s geändert."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Die Sicherungskopien des Dokuments enthalten diesen Inhalt weiterhin unverschlüsselt. Nach dem nächsten Speichern fragt Morello, ob sie gelöscht werden sollen."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Die unverschlüsselten Sicherungskopien löschen?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Das Dokument ist gespeichert, und sein geschützter Bereich wurde geprüft. Diese Sicherungskopien des Dokuments enthalten den Inhalt des Bereichs weiterhin unverschlüsselt:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Anzahl der Dateien: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Ordner: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Sie enthalten auch ältere Versionen der anderen Knoten. Gelöschte Dateien können nicht zurückgeholt werden."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Diese Sicherungskopien konnten nicht gelesen oder gelöscht werden. Sie können den Inhalt des geschützten Bereichs unverschlüsselt enthalten:"
 
 msgid "About Morello"
 msgstr "Über Morello"

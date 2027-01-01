@@ -287,6 +287,7 @@ void CtProtectedAreas::clear()
     _records.clear();
     _areaIdsToWrite.clear();
     _areaIdsToRemove.clear(); // another document may have an area with the same number
+    _newAreas = NewAreas{};
     _sealedNodes.clear();
     _maxNodeId = 0;
 }
@@ -507,6 +508,11 @@ bool CtProtectedAreas::protect(CtTreeIter rootIter, const std::string& password,
     _areaIdsToWrite.insert(rootNodeId);
     _note_nodes(rootIter);
     _pCtMainWin->get_tree_store().update_node_aux_icon(rootIter);
+    _newAreas.areaIds.insert(rootNodeId);
+    _newAreas.nodes[rootNodeId] = rootIter.get_node_creating_time();
+    for (const int64_t descendantId : _descendant_ids(rootIter)) {
+        _newAreas.nodes[descendantId] = _pCtMainWin->get_tree_store().get_node_from_node_id(descendantId).get_node_creating_time();
+    }
 
     // the descendants keep living in the tree while the area is unlocked, but
     // their rows must go: from now on they exist only inside the blob
@@ -756,6 +762,7 @@ bool CtProtectedAreas::unprotect(const int64_t nodeId, const std::string& passwo
     _forget_key(nodeId);
     _records.erase(nodeId);
     _areaIdsToWrite.erase(nodeId);
+    _newAreas.areaIds.erase(nodeId);
     // the blob must be deleted from the document as well, otherwise reopening
     // reads it back and the area returns from the dead
     _areaIdsToRemove.insert(nodeId);
@@ -809,6 +816,53 @@ void CtProtectedAreas::note_saved()
         if (_pCtMainWin->get_tree_store().get_node_from_node_id(*it)) it = _areaIdsToWrite.erase(it);
         else ++it;
     }
+}
+
+CtProtectedAreas::NewAreas CtProtectedAreas::get_new_saved_areas() const
+{
+    NewAreas ret;
+    for (const int64_t areaId : _newAreas.areaIds) {
+        if (is_protected_root(areaId) and 0u == _areaIdsToWrite.count(areaId)) ret.areaIds.insert(areaId);
+    }
+    if (ret.areaIds.empty()) return ret;
+    for (const auto& [nodeId, creation] : _newAreas.nodes) {
+        // one that has left its area is in the document without encryption
+        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodeId);
+        if (not treeIter or 0 != enclosing_area_id(treeIter)) ret.nodes[nodeId] = creation;
+    }
+    return ret;
+}
+
+bool CtProtectedAreas::are_new_areas_in(const std::vector<CtProtectedAreaRecord>& records) const
+{
+    for (const int64_t areaId : get_new_saved_areas().areaIds) {
+        const auto it = std::find_if(records.begin(), records.end(), [areaId](const CtProtectedAreaRecord& record) { return areaId == record.nodeId; });
+        if (records.end() == it) return false;
+        const CtCrypto::CtEncryptedEnvelope &inFile = it->envelope, &here = _records.at(areaId).envelope;
+        if (inFile.version != here.version or inFile.kdfIterations != here.kdfIterations or inFile.kdfSalt != here.kdfSalt or inFile.iv != here.iv or
+            inFile.mac != here.mac or inFile.payload != here.payload) return false;
+        const auto itKey = _derivedKeys.find(areaId);
+        if (_derivedKeys.end() == itKey) continue; // locked: only the comparison is possible
+        std::string payloadXml;
+        const bool isReadable = CtCrypto::unseal_with_key(inFile, itKey->second, payloadXml) and not payloadXml.empty();
+        CtCrypto::wipe(payloadXml);
+        if (not isReadable) return false;
+    }
+    return true;
+}
+
+void CtProtectedAreas::forget_new_saved_areas()
+{
+    for (const int64_t areaId : get_new_saved_areas().areaIds) _newAreas.areaIds.erase(areaId);
+    if (_newAreas.areaIds.empty()) _newAreas.nodes.clear();
+}
+
+void CtProtectedAreas::put_new_areas(NewAreas newAreas)
+{
+    for (auto it = newAreas.areaIds.begin(); it != newAreas.areaIds.end();) {
+        it = is_protected_root(*it) ? std::next(it) : newAreas.areaIds.erase(it);
+    }
+    if (not newAreas.areaIds.empty()) _newAreas = std::move(newAreas);
 }
 
 bool CtProtectedAreas::_has_changes(CtTreeIter rootIter) const

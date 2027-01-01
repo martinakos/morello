@@ -391,12 +391,6 @@ msgstr "Odblokuj obszar, a zmiana trafi na jego stronę."
 msgid "The change will be lost."
 msgstr "Zmiana zostanie utracona."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Kopie zapasowe dokumentu nadal zawierają tę treść bez szyfrowania, także ta, którą utworzy następny zapis. Jeśli chcesz je usunąć, najpierw zapisz dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Plik %s jest używany przez inny program. Spróbuj ponownie."
@@ -404,6 +398,37 @@ msgstr "Plik %s jest używany przez inny program. Spróbuj ponownie."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Inny program zmienił plik %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Kopie zapasowe dokumentu nadal zawierają tę treść bez szyfrowania. Po następnym zapisie Morello zapyta, czy je usunąć."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Usunąć kopie zapasowe bez szyfrowania?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokument jest zapisany, a jego chroniony obszar został sprawdzony. Te kopie zapasowe dokumentu nadal zawierają treść obszaru bez szyfrowania:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Liczba plików: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Folder: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Są w nich także starsze wersje innych gałęzi. Usuniętych plików nie można przywrócić."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Nie udało się odczytać lub usunąć tych kopii zapasowych. Mogą zawierać treść chronionego obszaru bez szyfrowania:"
 
 msgid "About Morello"
 msgstr "Informacje o Morello"

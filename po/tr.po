@@ -394,12 +394,6 @@ msgstr "Alanın kilidini açın, değişiklik sayfasına eklenir."
 msgid "The change will be lost."
 msgstr "Değişiklik kaybolacak."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Belgenin yedeklerinde bu içerik hâlâ şifresiz duruyor, bir sonraki kaydetmenin oluşturacağı yedekte de. Onları silmeniz gerekiyorsa önce belgeyi kaydedin."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "%s dosyası başka bir program tarafından kullanılıyor. Lütfen tekrar deneyin."
@@ -407,6 +401,37 @@ msgstr "%s dosyası başka bir program tarafından kullanılıyor. Lütfen tekra
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Başka bir program %s dosyasını değiştirdi."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Belgenin yedeklerinde bu içerik hâlâ şifresiz duruyor. Bir sonraki kaydetmeden sonra Morello bunların silinip silinmeyeceğini sorar."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Şifresiz yedekler silinsin mi?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Belge kaydedildi ve korumalı alanı denetlendi. Belgenin şu yedeklerinde alanın içeriği hâlâ şifresiz duruyor:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Dosya sayısı: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Klasör: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Bunlarda diğer notların eski sürümleri de var. Silinen dosyalar geri getirilemez."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Bu yedekler okunamadı veya silinemedi. Korumalı alanın içeriğini şifresiz olarak barındırıyor olabilirler:"
 
 msgid "About Morello"
 msgstr "Morello Hakkında"

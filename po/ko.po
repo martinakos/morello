@@ -391,12 +391,6 @@ msgstr "영역의 잠금을 해제하면 변경 내용이 해당 페이지에 �
 msgid "The change will be lost."
 msgstr "변경 내용을 잃게 됩니다."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "문서의 백업에는 이 내용이 아직 암호화되지 않은 채로 있으며, 다음 저장 때 만들어지는 백업도 마찬가지입니다. 백업을 삭제해야 한다면 먼저 문서를 저장하십시오."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "다른 프로그램이 %s 파일을 사용하고 있습니다. 다시 시도하십시오."
@@ -404,6 +398,37 @@ msgstr "다른 프로그램이 %s 파일을 사용하고 있습니다. 다시 �
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "다른 프로그램이 %s 파일을 변경했습니다."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "문서의 백업에는 이 내용이 아직 암호화되지 않은 채로 있습니다. 다음에 저장한 뒤 Morello가 백업을 삭제할지 묻습니다."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "암호화되지 않은 백업을 삭제할까요?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "문서가 저장되었고 보호된 영역을 확인했습니다. 이 문서의 다음 백업에는 영역의 내용이 아직 암호화되지 않은 채로 있습니다:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "파일 수: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "폴더: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "다른 노트의 이전 버전도 들어 있습니다. 삭제한 파일은 되돌릴 수 없습니다."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "다음 백업을 읽거나 삭제할 수 없습니다. 보호된 영역의 내용이 암호화되지 않은 채로 있을 수 있습니다:"
 
 msgid "About Morello"
 msgstr "Morello 소개"

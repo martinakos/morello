@@ -84,14 +84,14 @@ int show_message(const QMessageBox::Icon icon, const CtString& title, const CtSt
 void CtDialogs::set_no_gui(const bool noGui) { noGuiFlag = noGui; }
 bool CtDialogs::get_no_gui() { return noGuiFlag; }
 
-bool CtDialogs::question_dialog(const CtString& message, QWidget& parent)
+bool CtDialogs::question_dialog(const CtString& message, QWidget& parent, const bool isNoDefault/*= false*/)
 {
     if (noGuiFlag) {
         ctlog::warn("question, answered no: {}", message);
         return false;
     }
     return QMessageBox::Yes == show_message(QMessageBox::Question, _("Question"), message, parent,
-                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+                                            QMessageBox::Yes | QMessageBox::No, isNoDefault ? QMessageBox::No : QMessageBox::Yes);
 }
 
 void CtDialogs::info_dialog(const CtString& message, QWidget& parent)
@@ -204,8 +204,8 @@ CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& 
                        _("If you lose this password the content cannot be recovered.") + "</b>";
     if (isNewArea) {
         // the first save makes a backup of the file as it is now
-        warning += CtString{"<br><br>"} + _("The backups of the document still have this content without encryption, also the one that the next save makes. "
-                                            "If you need to delete them, save the document first.");
+        warning += CtString{"<br><br>"} + _("The backups of the document still have this content without encryption. After the next save, "
+                                            "Morello asks whether to delete them.");
     }
     auto pWarning = new QLabel{warning};
     pWarning->setWordWrap(true);

@@ -397,12 +397,6 @@ msgstr "Deblocați zona și modificarea va intra în pagina ei."
 msgid "The change will be lost."
 msgstr "Modificarea va fi pierdută."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Copiile de rezervă ale documentului au încă acest conținut necriptat, inclusiv cea pe care o va crea următoarea salvare. Dacă trebuie să le ștergeți, salvați mai întâi documentul."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Fișierul %s este folosit de alt program. Încercați din nou."
@@ -410,6 +404,37 @@ msgstr "Fișierul %s este folosit de alt program. Încercați din nou."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Alt program a modificat fișierul %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Copiile de rezervă ale documentului au încă acest conținut necriptat. După următoarea salvare, Morello întreabă dacă să le șteargă."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Ștergeți copiile de rezervă necriptate?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Documentul este salvat, iar zona lui protejată a fost verificată. Aceste copii de rezervă ale documentului au încă conținutul zonei necriptat:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Număr de fișiere: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Dosar: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Ele au și versiuni mai vechi ale celorlalte noduri. Fișierele șterse nu pot fi aduse înapoi."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Aceste copii de rezervă nu au putut fi citite sau șterse. Ele pot avea conținutul zonei protejate necriptat:"
 
 msgid "About Morello"
 msgstr "Despre Morello"

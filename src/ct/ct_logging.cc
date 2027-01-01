@@ -27,6 +27,7 @@
 #include <QFile>
 #include <QMutex>
 #include <QLocale>
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 
@@ -126,6 +127,7 @@ std::string arg_to_str(const CtFormatArg& a, const FormatSpec& f)
 }
 
 std::atomic<ctlog::Level> g_level{ctlog::Level::info};
+std::atomic<ctlog::Level> g_fileLevel{ctlog::Level::off}; // off without a file
 QMutex g_mutex;
 std::unique_ptr<QFile> g_file;
 const qint64 MAX_LOG_FILE_SIZE{5 * 1024 * 1024};
@@ -176,12 +178,13 @@ const char* level_to_str(const Level level)
 }
 
 void set_level(const Level level) { g_level = level; }
-bool should_log(const Level level) { return level >= g_level.load() and Level::off != level; }
+bool should_log(const Level level) { return Level::off != level and level >= std::min(g_level.load(), g_fileLevel.load()); }
 
-void set_file(const std::string& filepath)
+void set_file(const std::string& filepath, const Level level/*= Level::trace*/)
 {
     const QMutexLocker lock{&g_mutex};
     g_file.reset();
+    g_fileLevel = Level::off;
     if (filepath.empty()) return;
     const QString name = QString::fromStdString(filepath);
     if (QFile::exists(name) and QFile{name}.size() > MAX_LOG_FILE_SIZE) {
@@ -189,15 +192,17 @@ void set_file(const std::string& filepath)
         QFile::rename(name, name + ".1");
     }
     auto file = std::make_unique<QFile>(name);
-    if (file->open(QIODevice::WriteOnly | QIODevice::Append)) g_file = std::move(file);
+    if (not file->open(QIODevice::WriteOnly | QIODevice::Append)) return;
+    g_file = std::move(file);
+    g_fileLevel = level;
 }
 
 void write(const Level level, const std::string& message)
 {
     const std::string line = "[" + QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz").toStdString() + "] [" + level_to_str(level) + "] " + message + "\n";
     const QMutexLocker lock{&g_mutex};
-    std::fputs(line.c_str(), stderr); // the standard output is for the answers to a command line
-    if (g_file) {
+    if (level >= g_level.load()) std::fputs(line.c_str(), stderr); // the standard output is for the answers to a command line
+    if (g_file and level >= g_fileLevel.load()) {
         g_file->write(line.c_str(), static_cast<qint64>(line.size()));
         g_file->flush();
     }

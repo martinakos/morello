@@ -399,12 +399,6 @@ msgstr "Ξεκλειδώστε την περιοχή και η αλλαγή θα
 msgid "The change will be lost."
 msgstr "Η αλλαγή θα χαθεί."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη αυτό το περιεχόμενο χωρίς κρυπτογράφηση, όπως και αυτό που θα δημιουργήσει η επόμενη αποθήκευση. Αν πρέπει να τα διαγράψετε, αποθηκεύστε πρώτα το έγγραφο."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Το αρχείο %s χρησιμοποιείται από άλλο πρόγραμμα. Δοκιμάστε ξανά."
@@ -412,6 +406,37 @@ msgstr "Το αρχείο %s χρησιμοποιείται από άλλο πρ
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Ένα άλλο πρόγραμμα άλλαξε το αρχείο %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη αυτό το περιεχόμενο χωρίς κρυπτογράφηση. Μετά την επόμενη αποθήκευση το Morello ρωτά αν θα διαγραφούν."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Διαγραφή των αντιγράφων ασφαλείας χωρίς κρυπτογράφηση;"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Το έγγραφο αποθηκεύτηκε και η προστατευμένη περιοχή του ελέγχθηκε. Αυτά τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη το περιεχόμενο της περιοχής χωρίς κρυπτογράφηση:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Αριθμός αρχείων: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Φάκελος: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Έχουν επίσης παλαιότερες εκδόσεις των άλλων κόμβων. Τα διαγραμμένα αρχεία δεν επανέρχονται."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Δεν ήταν δυνατή η ανάγνωση ή η διαγραφή αυτών των αντιγράφων ασφαλείας. Μπορεί να έχουν το περιεχόμενο της προστατευμένης περιοχής χωρίς κρυπτογράφηση:"
 
 msgid "About Morello"
 msgstr "Περί Morello"

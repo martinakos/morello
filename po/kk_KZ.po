@@ -415,12 +415,6 @@ msgstr "Аймақтың құлпын ашыңыз, сонда өзгеріс о
 msgid "The change will be lost."
 msgstr "Өзгеріс жоғалады."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Құжаттың резервтік көшірмелерінде бұл мазмұн әлі де шифрланбаған, келесі сақтау жасайтын көшірмеде де солай. Оларды жою керек болса, алдымен құжатты сақтаңыз."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "%s файлын басқа бағдарлама пайдалануда. Қайталап көріңіз."
@@ -428,6 +422,37 @@ msgstr "%s файлын басқа бағдарлама пайдалануда. 
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Басқа бағдарлама %s файлын өзгертті."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Құжаттың резервтік көшірмелерінде бұл мазмұн әлі де шифрланбаған. Келесі сақтаудан кейін Morello оларды жою керек пе деп сұрайды."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Шифрланбаған резервтік көшірмелерді жою керек пе?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Құжат сақталды, оның қорғалған аймағы тексерілді. Құжаттың мына резервтік көшірмелерінде аймақтың мазмұны әлі де шифрланбаған:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Файлдар саны: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Қалта: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "Оларда басқа тармақтардың ескі нұсқалары да бар. Жойылған файлдарды қайтару мүмкін емес."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Мына резервтік көшірмелерді оқу немесе жою мүмкін болмады. Оларда қорғалған аймақтың мазмұны шифрланбаған күйде болуы мүмкін:"
 
 msgid "About Morello"
 msgstr "Мәліметтер"

@@ -393,12 +393,6 @@ msgstr "Otključajte područje i promjena će ući u njegovu stranicu."
 msgid "The change will be lost."
 msgstr "Promjena će biti izgubljena."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "Sigurnosne kopije dokumenta još uvijek imaju ovaj sadržaj bez šifriranja, i ona koju će napraviti sljedeće spremanje. Ako ih trebate izbrisati, prvo spremite dokument."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "Datoteku %s koristi drugi program. Pokušajte ponovno."
@@ -406,6 +400,37 @@ msgstr "Datoteku %s koristi drugi program. Pokušajte ponovno."
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "Drugi program je promijenio datoteku %s."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "Sigurnosne kopije dokumenta još uvijek imaju ovaj sadržaj bez šifriranja. Nakon sljedećeg spremanja Morello pita treba li ih izbrisati."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "Izbrisati sigurnosne kopije bez šifriranja?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "Dokument je spremljen i njegovo zaštićeno područje je provjereno. Ove sigurnosne kopije dokumenta još uvijek imaju sadržaj područja bez šifriranja:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "Broj datoteka: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "Mapa: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "U njima su i starije verzije ostalih čvorova. Izbrisane datoteke ne mogu se vratiti."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "Ove sigurnosne kopije nije bilo moguće pročitati ili izbrisati. Mogu imati sadržaj zaštićenog područja bez šifriranja:"
 
 msgid "About Morello"
 msgstr "O Morellou"

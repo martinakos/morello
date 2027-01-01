@@ -438,8 +438,8 @@ void ApplyFormatCommand::execute()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    ctlog::debug("ApplyFormatCommand: applied {}={} to {} chars at offset {} in node {}",
-                  _attribute, _value, _length, _start, _nodeId);
+    ctlog::debug("ApplyFormatCommand: applied {} to {} chars at offset {} in node {}",
+                  _attribute, _length, _start, _nodeId);
 }
 
 void ApplyFormatCommand::undo()
@@ -457,7 +457,7 @@ void ApplyFormatCommand::undo()
     // Notify observers
     _docModel->notifyNodeChanged(_nodeId);
 
-    ctlog::debug("ApplyFormatCommand: undone format {}={} in node {}", _attribute, _value, _nodeId);
+    ctlog::debug("ApplyFormatCommand: undone format {} in node {}", _attribute, _nodeId);
 }
 
 void ApplyFormatCommand::redo()

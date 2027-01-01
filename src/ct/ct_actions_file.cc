@@ -109,7 +109,11 @@ void CtActions::_file_save(const bool need_vacuum)
 {
     if (not _is_there_document_or_error()) return;
     if (_pCtMainWin->get_ct_storage()->get_file_path().empty()) file_save_as();
-    else (void)_pCtMainWin->file_save(need_vacuum);
+    else {
+        (void)_pCtMainWin->file_save(need_vacuum);
+        // also when an autosave has written it before
+        if (not _pCtMainWin->get_file_save_needed()) _pCtMainWin->offer_to_delete_backups();
+    }
 }
 
 void CtActions::file_new()

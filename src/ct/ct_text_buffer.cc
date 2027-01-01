@@ -802,7 +802,7 @@ CtTextIter CtTextBuffer::insert_with_tags_by_name(const CtTextIter& pos, const C
             tags.push_back(pTag);
         }
         else {
-            ctlog::warn("{} no tag '{}'", __FUNCTION__, name);
+            ctlog::warn("{} no tag '{}'", __FUNCTION__, name.raw().substr(0, name.raw().find(' '))); // after it, a link has its address
         }
     }
     const CtTextIter end = _insert(pos, text, setId);
@@ -968,7 +968,7 @@ void CtTextBuffer::apply_tag_by_name(const CtString& name, const CtTextIter& sta
 {
     const CtTextTagPtr pTag = _pTagTable->lookup(name);
     if (pTag) apply_tag(pTag, start, end);
-    else ctlog::warn("{} no tag '{}'", __FUNCTION__, name);
+    else ctlog::warn("{} no tag '{}'", __FUNCTION__, name.raw().substr(0, name.raw().find(' '))); // after it, a link has its address
 }
 
 void CtTextBuffer::remove_tag_by_name(const CtString& name, const CtTextIter& start, const CtTextIter& end)

@@ -392,12 +392,6 @@ msgstr "قفل بخش را باز کنید تا تغییر به صفحهٔ آن 
 msgid "The change will be lost."
 msgstr "تغییر از دست خواهد رفت."
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "نسخه‌های پشتیبان سند هنوز این محتوا را بدون رمزگذاری دارند، از جمله نسخه‌ای که ذخیرهٔ بعدی می‌سازد. اگر لازم است آن‌ها را حذف کنید، ابتدا سند را ذخیره کنید."
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "پروندهٔ %s در حال استفاده توسط برنامهٔ دیگری است. لطفاً دوباره تلاش کنید."
@@ -405,6 +399,37 @@ msgstr "پروندهٔ %s در حال استفاده توسط برنامهٔ د�
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "برنامهٔ دیگری پروندهٔ %s را تغییر داده است."
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "نسخه‌های پشتیبان سند هنوز این محتوا را بدون رمزگذاری دارند. پس از ذخیرهٔ بعدی، Morello می‌پرسد که آیا حذف شوند."
+
+msgid "Delete the Backups without Encryption?"
+msgstr "نسخه‌های پشتیبان بدون رمزگذاری حذف شوند؟"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "سند ذخیره شد و بخش محافظت‌شدهٔ آن بررسی شد. این نسخه‌های پشتیبان سند هنوز محتوای آن بخش را بدون رمزگذاری دارند:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "تعداد پرونده‌ها: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "پوشه: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "نسخه‌های قدیمی‌تر گره‌های دیگر هم در آن‌هاست. پرونده‌های حذف‌شده را نمی‌توان بازگرداند."
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "این نسخه‌های پشتیبان خوانده یا حذف نشدند. ممکن است محتوای بخش محافظت‌شده را بدون رمزگذاری داشته باشند:"
 
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"

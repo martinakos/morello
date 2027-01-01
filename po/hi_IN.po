@@ -390,12 +390,6 @@ msgstr "क्षेत्र को खोलें, फिर बदलाव 
 msgid "The change will be lost."
 msgstr "बदलाव खो जाएगा।"
 
-msgid ""
-"The backups of the document still have this content without encryption, also "
-"the one that the next save makes. If you need to delete them, save the "
-"document first."
-msgstr "दस्तावेज़ के बैकअप में यह सामग्री अब भी बिना एन्क्रिप्शन के है, उसमें भी जो अगली बार सहेजने पर बनेगा। अगर उन्हें हटाना है, तो पहले दस्तावेज़ को सहेजें।"
-
 #, c-format
 msgid "The file %s is in use by another program. Please try again."
 msgstr "फ़ाइल %s किसी दूसरे प्रोग्राम द्वारा उपयोग में है। कृपया फिर से प्रयास करें।"
@@ -403,6 +397,37 @@ msgstr "फ़ाइल %s किसी दूसरे प्रोग्रा
 #, c-format
 msgid "Another program has changed the file %s."
 msgstr "किसी दूसरे प्रोग्राम ने फ़ाइल %s को बदल दिया है।"
+
+msgid ""
+"The backups of the document still have this content without encryption. "
+"After the next save, Morello asks whether to delete them."
+msgstr "दस्तावेज़ के बैकअप में यह सामग्री अब भी बिना एन्क्रिप्शन के है। अगली बार सहेजने के बाद Morello पूछेगा कि उन्हें हटाना है या नहीं।"
+
+msgid "Delete the Backups without Encryption?"
+msgstr "बिना एन्क्रिप्शन वाले बैकअप हटाएँ?"
+
+msgid ""
+"The document is saved, and its protected area was checked. These backups of "
+"the document still have the content of the area without encryption:"
+msgstr "दस्तावेज़ सहेज लिया गया है और उसके सुरक्षित क्षेत्र की जाँच हो गई है। दस्तावेज़ के इन बैकअप में क्षेत्र की सामग्री अब भी बिना एन्क्रिप्शन के है:"
+
+#, c-format
+msgid "Number of Files: %s"
+msgstr "फ़ाइलों की संख्या: %s"
+
+#, c-format
+msgid "Folder: %s"
+msgstr "फ़ोल्डर: %s"
+
+msgid ""
+"They also have older versions of the other nodes. Deleted files cannot be "
+"brought back."
+msgstr "इनमें दूसरे नोड के पुराने संस्करण भी हैं। हटाई गई फ़ाइलें वापस नहीं लाई जा सकतीं।"
+
+msgid ""
+"These backups could not be read or deleted. They can have the content of the "
+"protected area without encryption:"
+msgstr "ये बैकअप पढ़े या हटाए नहीं जा सके। इनमें सुरक्षित क्षेत्र की सामग्री बिना एन्क्रिप्शन के हो सकती है:"
 
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
