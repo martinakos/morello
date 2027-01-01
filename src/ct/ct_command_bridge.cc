@@ -227,11 +227,13 @@ void CtCommandBridge::pushNodeCommand(std::unique_ptr<CtCommand> cmd)
 
     // Flush any in-progress text or widget edit session before executing a
     // structural node operation, so the sessions land on the stack in order.
-    if (_editSession && _editSession->isActive()) {
-        endTextEditSession();
-    }
+    // The end of a widget edit begins a session of the page: it must not take the
+    // changes that the command makes in the page as something typed.
     if (_widgetEditNodeId != 0) {
         endWidgetEdit();
+    }
+    if (_editSession && _editSession->isActive()) {
+        endTextEditSession();
     }
 
     // the node's name and path before a delete removes it
@@ -1552,7 +1554,7 @@ void CtCommandBridge::BridgeObserver::onNodeMoved(int64_t nodeId, int64_t newPar
     movedIter.pending_edit_db_node_hier();
 
     treeStore.nodes_sequences_fix(CtTreeIter{}, true/*process_children*/);
-    win.get_tree_view().set_cursor_safe(movedIter);
+    if (!_bridge->_staysOnPage) win.get_tree_view().set_cursor_safe(movedIter);
     win.update_window_save_needed();
 }
 

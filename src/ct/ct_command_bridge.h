@@ -202,6 +202,8 @@ public:
 
     void setPendingCursorPos(int pos) { _pendingCursorPos = pos; }
     void setPendingScrollPos(double pos) { _pendingScrollPos = pos; }
+    // A node that is moved meanwhile is not shown: the change is not of the user
+    void setStaysOnPage(bool stays) { _staysOnPage = stays; }
 
     // Changes the content of a cell in the model and in the page, without building the
     // page again: the cell keeps the focus
@@ -328,6 +330,7 @@ private:
 
     // The last command, undo or redo has put nodes in the tree, that have no number among their siblings yet
     bool _areNodesAdded{false};
+    bool _staysOnPage{false};
 
     // Node ID whose model was last kept in sync by a clean session end.
     // When beginTextEditSession is called for the same node, the expensive

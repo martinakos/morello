@@ -31,7 +31,7 @@ Images and files come from local paths only. URLs are refused: download the file
 
 ## update_object
 
-- image: `path` (a new picture), `width` and/or `height` (display size; with one side given the other keeps the proportions), `link`.
+- image: `path` (a new picture, which asks the user because the old one goes), `width` and/or `height` (display size; with one side given the other keeps the proportions), `link`.
 - latex: `content`. anchor: `name`.
 - Tables use `edit_table` (topic `tables`).
 

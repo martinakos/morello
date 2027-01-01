@@ -92,7 +92,7 @@ jobs:
         shell: powershell
         run: |
           $exe = (Resolve-Path 'build\*_win64_portable\ucrt64\bin\morello.exe').Path
-          $document = 'tests\data\test_document.ctb'
+          $document = 'tests\data\test_rich_table.ctbx'
           # settings left by the checks before
           Remove-Item "$env:LOCALAPPDATA\morello\config.cfg" -ErrorAction SilentlyContinue
           $env:PATH = 'C:\Windows\System32;C:\Windows;' + (Split-Path (Get-Command python).Source)

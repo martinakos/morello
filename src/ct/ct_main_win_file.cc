@@ -144,6 +144,7 @@ bool CtMainWin::file_open(const fs::path& filepath_given,
     if (not is_reload and not file_save_ask_user()) return false;
 
     _ensure_curr_doc_in_recent_docs();
+    const int64_t sameDocumentId = is_reload or filepath == _uCtStorage->get_file_path() ? _documentId : 0;
     CtProtectedAreas::NewAreas newAreas = is_reload ? _uCtProtectedAreas->take_new_areas() : CtProtectedAreas::NewAreas{};
     reset(); // before load_from, that fills the tree
     _hasOpenFailed = true; // until it is loaded
@@ -201,6 +202,7 @@ bool CtMainWin::file_open(const fs::path& filepath_given,
     }
     _uCtStorage = std::move(uNewStorage);
     _hasOpenFailed = false;
+    if (sameDocumentId > 0) _documentId = sameDocumentId;
     _uCtProtectedAreas->put_new_areas(std::move(newAreas));
 
     // The nodes are known to the undo before one of them is shown
@@ -381,10 +383,14 @@ bool CtMainWin::file_save_as(const fs::path& new_filepath_given)
     // instead of setting all inner states, it's easier just to re-open file
     const fs::path old_filepath = _uCtStorage->get_file_path();
     const CtString timeline_message = uNewStorage->take_timeline_message();
+    const int64_t documentId = _documentId;
     uNewStorage.reset();
     update_window_save_not_needed();   // no question about the old file
     const bool is_open = file_open(new_filepath, ""/*node*/, ""/*anchor*/, is_over_itself/*is_reload*/);
-    if (is_open) _uCtActions->embfiles_saved_as(old_filepath, _uCtStorage->get_file_path());
+    if (is_open) {
+        _documentId = documentId;
+        _uCtActions->embfiles_saved_as(old_filepath, _uCtStorage->get_file_path());
+    }
     _show_timeline_message(timeline_message);
     return is_open;
 }
@@ -427,11 +433,18 @@ void CtMainWin::offer_to_delete_backups()
     CtDialogs::warning_dialog(message, *this);
 }
 
+/*static*/int64_t CtMainWin::_new_document_id()
+{
+    static int64_t s_last{0};
+    return ++s_last;
+}
+
 void CtMainWin::reset()
 {
     auto on_scope_exit = scope_guard([this](void*) { user_active() = true; });
     user_active() = false;
 
+    _documentId = _new_document_id();
     if (_uOcrScan) _uOcrScan->document_closed();
     _uCtActions->find_forget();
     _fileStateAsked = {};

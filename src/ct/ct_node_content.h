@@ -142,26 +142,26 @@ struct CtWidgetDesc {
     bool hasRichTableData() const { return !richTableData.empty(); }
 
     // Typed accessors — avoid stoi/bool-string conversions at every callsite
-    int         getCharOffset()         const { return std::stoi(getProperty("char_offset", "0")); }
+    int         getCharOffset()         const { return _intProperty("char_offset", 0); }
     std::string getJustification()      const { return getProperty("justification", "left"); }
     std::string getContent()            const { return !contentData.empty() ? contentData : getProperty("_content"); }
     // CodeBox
     std::string getSyntaxHighlighting() const { return getProperty("syntax_highlighting"); }
     bool        isWidthInPixels()       const { const auto v = getProperty("width_in_pixels");    return v == "1" || v == "true"; }
     // Table
-    int         getColWidthDefault()    const { return std::stoi(getProperty("col_max", "60")); }
+    int         getColWidthDefault()    const { return _intProperty("col_max", 60); }
     std::string getColWidthsStr()       const { return getProperty("col_widths"); }
     // Image/Anchor
     std::string getAnchorName()         const { return getProperty("anchor"); }
     std::string getAnchorState()        const { return getProperty("state"); }
     // EmbFile
     std::string getFileName()           const { return getProperty("filename"); }
-    int64_t     getFileTime()           const { return static_cast<int64_t>(std::stoll(getProperty("time", "0"))); }
+    int64_t     getFileTime()           const { return _int64Property("time"); }
     // Png
     std::string getLink()               const { return getProperty("link"); }
     // Widget timestamps
-    int64_t      getTsCreation()         const { return static_cast<int64_t>(std::stoll(getProperty("ts_creation", "0"))); }
-    int64_t      getTsLastSave()         const { return static_cast<int64_t>(std::stoll(getProperty("ts_lastsave", "0"))); }
+    int64_t      getTsCreation()         const { return _int64Property("ts_creation"); }
+    int64_t      getTsLastSave()         const { return _int64Property("ts_lastsave"); }
 
     bool operator==(const CtWidgetDesc& other) const {
         return type == other.type &&
@@ -173,6 +173,11 @@ struct CtWidgetDesc {
 
     CtString toXml(int charOffset = -1) const;
     static CtWidgetDesc fromXml(const CtString& xml);
+
+private:
+    // The default also for something that is not a number: a wrong value in a file does not stop a save
+    int     _intProperty(const char* key, int defaultValue) const;
+    int64_t _int64Property(const char* key) const;
 };
 
 // Content element - either a text span or a widget

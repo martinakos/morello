@@ -134,6 +134,8 @@ public:
     void   user_activity();
     // In the middle of something that works with the pages: a window or a menu that is open, a drag, a search
     bool   is_user_busy() const;
+    // Tells the documents apart that this window and the others show. The same one when it is loaded again or saved as another file
+    int64_t document_id() const { return _documentId; }
     // Asks for the password when the node is a locked protected area. True when the node can be shown
     bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
     // Before a node goes below this one, or is copied. False when it stays locked: a node in a locked area would be in no file
@@ -280,6 +282,8 @@ private:
     bool _fileSaveNeeded{false};
     bool _backgroundSaveNeeded{false};
     bool _hasOpenFailed{false};
+    static int64_t _new_document_id();
+    int64_t _documentId{_new_document_id()};
     fs::path _rescuedAs;
     bool     _isSessionEnding{false}; // until the user does something
     void _save_background_changes();

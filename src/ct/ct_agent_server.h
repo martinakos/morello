@@ -25,9 +25,11 @@
 #include <QObject>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
+class CtJson;
 class CtMainWin;
 class QLocalServer;
 class QLocalSocket;
@@ -39,6 +41,9 @@ class QLocalSocket;
 // per line, between its standard input and output and that socket. The requests run in the
 // thread of the user interface. Every change is a command, so it can be undone and shows in
 // the timeline like an edit by the user.
+//
+// An agent stays with the document that it used first, whatever window the user goes to: it knows
+// the nodes only by their numbers, and another document has the same numbers.
 class CtAgentServer : public QObject
 {
 public:
@@ -59,8 +64,10 @@ public:
     // The command that registers the server in an agent, e.g. "claude"
     static std::string add_command(const std::string& agentProgram);
 
-    // Handles one JSON-RPC message, returns the reply (empty for a notification)
-    std::string handle_message(const std::string& message);
+    struct Client;
+    // Handles one JSON-RPC message, returns the reply (empty for a notification). Without a client it is
+    // the one of this object
+    std::string handle_message(const std::string& message, const std::shared_ptr<Client>& client = nullptr);
 
     // Runs one tool on a window. argsJson is a JSON object, the result a JSON document;
     // rIsError is set when the tool refused, the result is then {"error": "..."}
@@ -82,9 +89,12 @@ public:
     static void reset_session();
 
 private:
-    void _read_client(QLocalSocket* pSocket);
+    void _read_client(QLocalSocket* pSocket, const std::shared_ptr<Client>& agent);
+    CtMainWin* _window_for(Client& rClient, const std::string& toolName, const CtJson& args);
+    std::string _call_tool_for(Client& rClient, const std::string& toolName, const CtJson& args, bool& rIsError);
 
     const std::function<CtMainWin*()> _f_window;
     const std::string _session;
+    const std::unique_ptr<Client> _uOwnClient;
     QLocalServer* _pServer{nullptr};
 };

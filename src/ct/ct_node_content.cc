@@ -26,6 +26,7 @@
 #include <stdexcept>
 #include "ct_xml.h"
 #include "ct_logging.h"
+#include "ct_misc_utils.h"
 
 // Forward declarations to avoid including heavy headers
 class CtMainWin;
@@ -1299,6 +1300,16 @@ CtCellContent CtCellContent::fromXml(const CtString& xml)
         ctlog::error("CtCellContent::fromXml: {}", e.what());
     }
     return cell;
+}
+
+int CtWidgetDesc::_intProperty(const char* key, int defaultValue) const
+{
+    return CtStrUtil::stoi_or_default(getProperty(key), defaultValue);
+}
+
+int64_t CtWidgetDesc::_int64Property(const char* key) const
+{
+    return CtStrUtil::stoll_or_default(getProperty(key), 0);
 }
 
 CtString CtWidgetDesc::toXml(int charOffset) const

@@ -47,7 +47,7 @@ jobs:
           find html -name '*.html' | grep -q .
           find pdf -name '*.pdf' -size +10k | grep -q .
           cd ..
-          xvfb-run -a python3 scripts/ci_agent_access.py check/squashfs-root/AppRun check/document.ctb
+          xvfb-run -a python3 scripts/ci_agent_access.py check/squashfs-root/AppRun tests/data/test_rich_table.ctbx
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:

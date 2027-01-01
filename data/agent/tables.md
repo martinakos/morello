@@ -3,7 +3,7 @@
 Insert a table with `insert_object` (kind `table`, property `rows`). Change it with `edit_table`, giving `object_index`, `expect_kind` and a list of `operations`. The operations apply in order, as one undo step; each sees the rows and columns left by the ones before. Rows and columns count from 0, and row 0 is the header.
 
 - The text of cells is inline Markdown (`**bold**`, `_italic_`, `` `code` ``, links). With `markdown: false` it is taken as it is, and with `language` (`Python`, `C++`, `Bash`…) it is code with the colors of that language.
-- A cell can hold images and other objects. Replacing the text of such a cell removes them, so it asks the user.
+- A cell can hold images and other objects. They show in the text as `⟦kind …⟧` without an index, and `read_node` lists them in `objects_in_cells` of the table. Replacing the text of such a cell removes them, so it asks the user.
 - Per-cell styles (colors, borders, alignment) follow their cells when rows or columns are inserted, deleted or moved.
 
 ## Operations

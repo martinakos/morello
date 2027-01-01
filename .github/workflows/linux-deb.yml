@@ -101,7 +101,7 @@ jobs:
           find txt -name '*.txt' | grep -q .
           find pdf -name '*.pdf' -size +10k | grep -q .
       - name: Check that an AI agent can use the program
-        run: xvfb-run -a python3 scripts/ci_agent_access.py /usr/bin/morello document.ctb
+        run: xvfb-run -a python3 scripts/ci_agent_access.py /usr/bin/morello tests/data/test_rich_table.ctbx
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')
         run: |

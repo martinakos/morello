@@ -206,7 +206,7 @@ CtLinkEntry CtMiscUtil::get_link_entry_from_property(const CtString& link)
 {
     CtLinkEntry link_entry{};
     std::vector<CtString> link_vec = str::split(link, " ");
-    if (link_vec.empty()) return link_entry;
+    if (link_vec.size() < 2) return link_entry; // a type without its target
     if (CtConst::LINK_TYPE_WEBS == link_vec[0]) {
         link_entry.type = CtLinkType::Webs;
         CtString webs_url = link_vec[1];
@@ -233,7 +233,7 @@ CtLinkEntry CtMiscUtil::get_link_entry_from_property(const CtString& link)
     }
     else if (CtConst::LINK_TYPE_NODE == link_vec[0]) {
         link_entry.type = CtLinkType::Node;
-        link_entry.node_id = std::stol(link_vec[1]);
+        link_entry.node_id = CtStrUtil::stoll_or_default(link_vec[1], 0);
         if (link_vec.size() >= 3) {
             if (link_vec.size() == 3) link_entry.anch = link_vec[2];
             else link_entry.anch = link.substr(link_vec[0].size() + link_vec[1].size() + 2);
