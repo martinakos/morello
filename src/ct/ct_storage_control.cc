@@ -25,15 +25,20 @@
 #include "ct_storage_control.h"
 #include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
+#include "ct_dialogs.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
 #include "ct_node_commands.h"
 #include "ct_protected_area.h"
 #include "ct_timeline_panel.h"
+#include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <algorithm>
 #include <cstdlib>
+#include <tuple>
+#include <utility>
 
 /*static*/fs::path CtStorageControl::get_temporary_path(const fs::path& file_path)
 {
@@ -69,6 +74,13 @@ static void restore_document(const fs::path& saved_file, const fs::path& file_pa
     QFile file{QString::fromStdString(file_path.string())};
     if (file.open(QIODevice::ReadOnly) and file.seek(24)) ret.counter = file.read(4).toStdString();
     return ret;
+}
+
+/*static*/std::set<std::string> CtStorageControl::_toldTimelineFiles, CtStorageControl::_toldTimelineTexts;
+
+static CtString old_text_in_timeline_file()
+{
+    return _("This file can still have old text of your protected nodes, without encryption. You can delete the file when you do not need its history.");
 }
 
 static CtString changed_outside_text(const fs::path& file_path)
@@ -120,7 +132,10 @@ static CtString changed_outside_text(const fs::path& file_path)
         for (const int64_t node_id : separated) doc->pending_new_db_node(node_id);
         doc->_numSeparated = separated.size();
 
-        (void)doc->hide_protected_content_in_timeline_file();
+        // when it is not possible now, the next save tries it again
+        if (not doc->hide_protected_content_in_timeline_file()) {
+            for (const int64_t area_id : pCtMainWin->get_protected_areas().area_ids()) doc->_syncPending.timeline_nodes_to_hide[area_id] = area_id;
+        }
         if (doc->_pCtConfig->timelineEnabled) (void)doc->_read_timeline();
         return doc.release();
     }
@@ -276,11 +291,9 @@ bool CtStorageControl::are_new_areas_in_file() const
 
         const bool whole_document = CtExporting::NONESAVEAS == export_type or CtExporting::ALL_TREE == export_type;
         if (doc->_pCtConfig->timelineEnabled) {
-            doc->_timelineStorage = CtTimelineStorage::open(file_path);
-            if (doc->_timelineStorage) {
-                // also when there are none: the file may be there, from a document overwritten
-                doc->_isTimelineRead = doc->_timelineStorage->writeEntries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
-            }
+            // also when there are none: the file may be there, from a document overwritten
+            doc->_isTimelineRead = doc->_write_timeline_entries(whole_document ? pCtMainWin->get_timeline_panel()->get_all_entries() : std::vector<CtTimelineEntry>{});
+            if (not doc->_isTimelineRead) doc->_note_timeline_problem(TimelineProblem::File);
         }
         return doc.release();
     }
@@ -365,11 +378,12 @@ bool CtStorageControl::save(const bool need_vacuum, CtString& error)
         }
         is_writing = true;
         // write the timeline to its separate storage if available
-        write_timeline();
-        bool is_timeline_hidden = not _syncPending.timeline_to_write;
-        if (not _timelineStorage and not _syncPending.timeline_nodes_to_hide.empty()) {
+        bool is_timeline_hidden = write_timeline();
+        // the panel has only entries without the text of these nodes, but its entries are not always the ones of the file
+        if (is_timeline_hidden and not (_timelineStorage and _isTimelineRead) and not _syncPending.timeline_nodes_to_hide.empty()) {
             is_timeline_hidden = hide_protected_content_in_timeline_file(_syncPending.timeline_nodes_to_hide);
         }
+        if (not is_timeline_hidden and not _syncPending.timeline_nodes_to_hide.empty()) _note_timeline_problem(TimelineProblem::OldText);
         if (not _storage->save_treestore(_file_path, _syncPending, error, CtExporting::NONESAVE)) {
             throw std::runtime_error(error);
         }
@@ -527,6 +541,7 @@ void CtStorageControl::pending_edit_db_timeline()
 void CtStorageControl::pending_hide_timeline_nodes(const std::vector<int64_t>& node_ids, const int64_t area_id)
 {
     for (const int64_t node_id : node_ids) _syncPending.timeline_nodes_to_hide[node_id] = area_id;
+    _toldTimelineTexts.erase(_file_path.string());
 }
 
 bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unordered_map<int64_t, int64_t>& area_by_node)
@@ -540,12 +555,16 @@ bool CtStorageControl::hide_protected_content_in_timeline_file(const std::unorde
         if (not fs::is_regular_file(CtTimelineStorage::get_timeline_file_path(_file_path))) return true;
         pOpenedHere = CtTimelineStorage::open(_file_path);
         pTimelineStorage = pOpenedHere.get();
-        if (not pTimelineStorage) return false;
     }
     bool is_read{false};
     std::vector<CtTimelineEntry> entries = pTimelineStorage->readEntries(&is_read);
-    if (not is_read) return false;
-    return not areas.hide_timeline_content(entries, area_by_node) or pTimelineStorage->writeEntries(entries);
+    if (is_read) {
+        if (not areas.hide_timeline_content(entries, area_by_node) or pTimelineStorage->writeEntries(entries)) return true;
+        _note_timeline_problem(TimelineProblem::OldText);
+    }
+    if (not pTimelineStorage->is_damaged()) return false;
+    pOpenedHere.reset();
+    return _put_damaged_timeline_aside();
 }
 
 bool CtStorageControl::is_changed_outside() const
@@ -581,26 +600,105 @@ void CtStorageControl::write_ocr(const int64_t node_id, const std::string& conte
     if (hasPlace) _pCtMainWin->background_save_needed();
 }
 
-void CtStorageControl::write_timeline()
+bool CtStorageControl::write_timeline()
 {
-    if (not _timelineStorage or not _syncPending.timeline_to_write) return;
+    if (not _syncPending.timeline_to_write or not _storage or (not _timelineStorage and not _pCtConfig->timelineEnabled)) return true;
     // The panel does not have the entries of a file that could not be read, and they would be lost
-    if (not _isTimelineRead and not _read_timeline()) return;
-    if (_timelineStorage->writeEntries(_pCtMainWin->get_timeline_panel()->get_all_entries())) _syncPending.timeline_to_write = false;
+    const auto f_write = [this]() { return _write_timeline_entries(_pCtMainWin->get_timeline_panel()->get_all_entries()); };
+    bool is_written = (_isTimelineRead or _read_timeline()) and f_write();
+    // the new file may have entries of another computer
+    if (not is_written and _timelineStorage and _timelineStorage->is_replaced()) is_written = _read_timeline() and f_write();
+    if (is_written) {
+        _syncPending.timeline_to_write = false;
+        _timelineProblem = TimelineProblem::None;
+        return true;
+    }
+    _note_timeline_problem(TimelineProblem::File);
+    return false;
+}
+
+bool CtStorageControl::_write_timeline_entries(const std::vector<CtTimelineEntry>& entries)
+{
+    if (_timelineStorage and _timelineStorage->writeEntries(entries)) return true;
+    if (_timelineStorage and _timelineStorage->is_replaced()) return false;
+    // It may have been opened when it could only be read
+    if (not _timelineStorage or not _timelineStorage->is_damaged()) {
+        _timelineStorage = CtTimelineStorage::open(_file_path);
+        if (_timelineStorage->writeEntries(entries)) return true;
+    }
+    if (not _timelineStorage->is_damaged() or not _put_damaged_timeline_aside()) return false;
+    _timelineStorage = CtTimelineStorage::open(_file_path);
+    return _timelineStorage->writeEntries(entries);
+}
+
+bool CtStorageControl::_put_damaged_timeline_aside()
+{
+    if (CtDialogs::get_no_gui()) return false; // nobody would be told
+    const fs::path timeline_file = CtTimelineStorage::get_timeline_file_path(_file_path);
+    // Another program may be in the middle of writing it, e.g. one that keeps two folders the same. The next time is soon enough
+    const int64_t age = QDateTime::currentMSecsSinceEpoch() - fs::file_state(timeline_file).mtimeMs;
+    if (age >= 0 and age < 5000) return false;
+    const fs::path aside = timeline_file.string() + ".damaged_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss-zzz").toStdString();
+    _timelineStorage.reset(); // an open file cannot be moved on Windows
+    if (not move_document(timeline_file, aside)) {
+        ctlog::error("{} -> {}", timeline_file.string(), aside.string());
+        return false;
+    }
+    if (_isTimelineRead) pending_edit_db_timeline(); // all of it goes in the new file
+    _timelineProblem = TimelineProblem::None;
+    _timelineMessage = str::format(_("The timeline file of this document is damaged. It is now in %s, and the timeline goes on in a new file."), fs::to_show(aside));
+    if (_pCtMainWin->get_protected_areas().has_any() or not _syncPending.timeline_nodes_to_hide.empty()) {
+        _timelineMessage += CtString{"\n\n"} + old_text_in_timeline_file();
+    }
+    return true;
+}
+
+void CtStorageControl::_note_timeline_problem(const TimelineProblem problem)
+{
+    // a document that is only read has no history to lose
+    if (not QFileInfo{QString::fromStdString(_file_path.string())}.isWritable()) return;
+    _timelineProblem = std::max(_timelineProblem, problem);
+}
+
+CtString CtStorageControl::take_timeline_message()
+{
+    if (CtDialogs::get_no_gui()) return {}; // it waits for somebody who reads it
+    CtString message = std::exchange(_timelineMessage, CtString{});
+    const TimelineProblem problem = std::exchange(_timelineProblem, TimelineProblem::None);
+    const bool is_old_text = TimelineProblem::OldText == problem;
+    if (TimelineProblem::None == problem or not (is_old_text ? _toldTimelineTexts : _toldTimelineFiles).insert(_file_path.string()).second) return message;
+    _toldTimelineFiles.insert(_file_path.string());
+    if (not message.empty()) message += "\n\n";
+    message += str::format(_("The timeline file %s could not be read or written. The document itself is not affected. Morello tries it again at each save, and until then the new entries of the timeline are not in the file."),
+                           fs::to_show(CtTimelineStorage::get_timeline_file_path(_file_path)));
+    if (is_old_text) message += CtString{"\n\n"} + old_text_in_timeline_file();
+    return message;
+}
+
+void CtStorageControl::timeline_switched_on()
+{
+    if (_storage and not _isTimelineRead) (void)_read_timeline();
 }
 
 bool CtStorageControl::_read_timeline()
 {
-    auto pTimelineStorage = CtTimelineStorage::open(_file_path);
-    if (not pTimelineStorage) return false;
-    _timelineStorage = std::move(pTimelineStorage);
+    _timelineStorage = CtTimelineStorage::open(_file_path);
     std::vector<CtTimelineEntry> entries = _timelineStorage->readEntries(&_isTimelineRead);
+    if (not _isTimelineRead and _timelineStorage->is_damaged() and _put_damaged_timeline_aside()) {
+        _timelineStorage = CtTimelineStorage::open(_file_path);
+        entries = _timelineStorage->readEntries(&_isTimelineRead);
+    }
     if (not _isTimelineRead) return false;
     // Not in the panel either, when the file could not be changed
     if (_pCtMainWin->get_protected_areas().hide_timeline_content(entries, _syncPending.timeline_nodes_to_hide)) pending_edit_db_timeline();
     if (entries.empty()) return true;
     CtTimelinePanel* const pPanel = _pCtMainWin->get_timeline_panel();
     const std::vector<CtTimelineEntry> newer = pPanel->get_all_entries();
+    // The panel has entries of the file already when another program has replaced it
+    const auto f_key = [](const CtTimelineEntry& entry) { return std::make_tuple(entry.nodeId, entry.timestamp, entry.actionType, entry.actionDescription); };
+    std::set<std::tuple<int64_t, int64_t, std::string, std::string>> known;
+    for (const CtTimelineEntry& entry : newer) known.insert(f_key(entry));
+    entries.erase(std::remove_if(entries.begin(), entries.end(), [&](const CtTimelineEntry& entry) { return 0u != known.count(f_key(entry)); }), entries.end());
     entries.insert(entries.begin(), newer.begin(), newer.end());
     pPanel->load_entries(entries);
     return true;

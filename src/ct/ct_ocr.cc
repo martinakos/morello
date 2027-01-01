@@ -133,6 +133,8 @@ CtOcrData read_picture(OCR::OCREngine& engine, const std::string& data)
     const QImage picture = QImage::fromData(QByteArray::fromStdString(data)).convertToFormat(QImage::Format_BGR888);
     // A picture that cannot be read counts as one without text: it is not tried again each time
     if (picture.isNull()) return {"", "0,0"};
+    // A line has no text, and the library would read memory outside of it
+    if (picture.width() < 2 or picture.height() < 2) return {"", std::to_string(picture.width()) + "," + std::to_string(picture.height())};
     const cv::Mat image{picture.height(), picture.width(), CV_8UC3, const_cast<uchar*>(picture.constBits()), static_cast<size_t>(picture.bytesPerLine())};
     std::vector<OCR::OCRResult> results;
     {
@@ -208,7 +210,10 @@ void CtOcrReader::_thread_func()
     _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
     setlocale(LC_CTYPE, ".UTF-8");
 #endif
-    const std::unique_ptr<OCR::OCREngine> uEngine = make_engine(_modelDir);
+    // An exception that leaves the thread ends the program
+    std::unique_ptr<OCR::OCREngine> uEngine;
+    try { uEngine = make_engine(_modelDir); }
+    catch (const std::exception& e) { ctlog::error("OCR: {}", e.what()); }
     if (not uEngine) {
         ctlog::error("OCR: the models in {} do not work", _modelDir);
         QMetaObject::invokeMethod(this, [this]() { _failed(); }, Qt::QueuedConnection);
@@ -224,7 +229,13 @@ void CtOcrReader::_thread_func()
             work = std::move(_queue.front());
             _queue.pop_front();
         }
-        CtOcrData data = read_picture(*uEngine, CtBase64::decode(work.content));
+        CtOcrData data;
+        try { data = read_picture(*uEngine, CtBase64::decode(work.content)); }
+        catch (const std::exception& e) {
+            // E.g. a line of text longer than 32767 pixels. It counts as a picture without text, so that it is not tried again each time
+            ctlog::error("OCR: a picture of the node {} cannot be read: {}", work.nodeId, e.what());
+            data = {"", "0,0"};
+        }
         // Not called when this object is not there any more
         QMetaObject::invokeMethod(this, [this, work = std::move(work), data = std::move(data)]() { _done(work, data); }, Qt::QueuedConnection);
     }

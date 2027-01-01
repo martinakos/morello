@@ -311,13 +311,13 @@ void CtActions::embfile_open()
     const std::string ts_creation = desc.getProperty("ts_creation");
     CtEmbFileOpened* pOpened{nullptr};
     for (CtEmbFileOpened& opened : _embfiles_open) {
-        if (node_id == opened.node_id and file_name == opened.file_name and ts_creation == opened.ts_creation and blob == opened.last_content) pOpened = &opened;
+        if (_embfile_is_here(opened) and node_id == opened.node_id and file_name == opened.file_name and ts_creation == opened.ts_creation and blob == opened.last_content) pOpened = &opened;
     }
     if (not pOpened) {
         // each opened file has a name of its own, also when two attached files have the same one
         const std::string tmp_name = std::to_string(node_id) + "-" + std::to_string(++_embfiles_opened) + "-" +
             std::to_string(QCoreApplication::applicationPid()) + "-" + file_name;
-        _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), {}, node_id, file_name, ts_creation, blob});
+        _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_storage()->get_file_path(), _pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), {}, node_id, file_name, ts_creation, blob, {std::hash<std::string>{}(blob)}});
         pOpened = &_embfiles_open.back();
     }
     // A change of another program that is not in the page yet stays
@@ -340,8 +340,86 @@ void CtActions::embfile_open()
     }
 }
 
+bool CtActions::_embfile_is_here(const CtEmbFileOpened& opened) const
+{
+    return opened.document == _pCtMainWin->get_ct_storage()->get_file_path();
+}
+
+void CtActions::embfiles_saved_as(const fs::path& from, const fs::path& to)
+{
+    for (CtEmbFileOpened& opened : _embfiles_open) {
+        if (opened.document == from) opened.document = to;
+    }
+}
+
+int CtActions::_embfile_rank(const CtEmbFileOpened& opened, const CtWidgetDesc& desc, const bool isInItsPage) const
+{
+    const bool isName = CtImageEmbFile::sanitize_filename(desc.getFileName()).string() == opened.file_name;
+    const bool isTime = desc.getProperty("ts_creation") == opened.ts_creation;
+    if (not isTime and not (isName and isInItsPage)) return 0; // in another page it can be another file with the same content
+    const std::string content = CtBase64::decode(desc.getContent());
+    const bool isContent = content == opened.last_content;
+    // or another one with the same name. Undo can bring back an older content
+    if (not isInItsPage and not isContent and 0u == opened.past_contents.count(std::hash<std::string>{}(content))) return 0;
+    if (isName and isContent) return isTime ? 4 : 3;
+    if (isName) return isTime ? 2 : 0;
+    return isContent ? 1 : 0; // the undo of a rename
+}
+
+int CtActions::_embfile_best_rank(const CtEmbFileOpened& opened, const CtTextBufferPtr& pBuffer, const bool isInItsPage) const
+{
+    int best{0};
+    if (not pBuffer) return best;
+    const auto f_look = [&](const CtWidgetDesc& desc) {
+        if (CtAnchWidgType::ImageEmbFile == desc.type) best = std::max(best, _embfile_rank(opened, desc, isInItsPage));
+    };
+    for (const CtChildAnchorPtr& pAnchor : pBuffer->get_child_anchors()) {
+        // the data of large pictures is not needed
+        const CtEmbeddedObject* const pObject = pAnchor->pObject.get();
+        if (pObject ? not dynamic_cast<const CtImageEmbFile*>(pObject) and not dynamic_cast<const CtTableRich*>(pObject)
+                    : CtAnchWidgType::ImageEmbFile != pAnchor->desc.type and CtAnchWidgType::TableRich != pAnchor->desc.type) continue;
+        const CtWidgetDesc desc = pAnchor->widget_desc(0);
+        f_look(desc);
+        for (const auto& row : desc.richTableData) {
+            for (const CtCellContent& cell : row) {
+                for (const CtWidgetDesc& embedded : cell.embeddedWidgets) f_look(embedded);
+            }
+        }
+    }
+    return best;
+}
+
+bool CtActions::_embfile_follow(CtEmbFileOpened& opened)
+{
+    CtTreeStore& treeStore = _pCtMainWin->get_tree_store();
+    if (const CtTreeIter treeIter = treeStore.get_node_from_node_id(opened.node_id)) {
+        if (_embfile_best_rank(opened, treeIter.get_node_text_buffer(), true/*isInItsPage*/) > 0) return true;
+    }
+    // A page where it was pasted is in memory
+    int best{0};
+    treeStore.foreach([&](CtTreeIter& treeIter) {
+        const int rank = treeIter.get_node_buffer_already_loaded() ? _embfile_best_rank(opened, treeIter.get_node_text_buffer(), false/*isInItsPage*/) : 0;
+        if (rank > best) {
+            best = rank;
+            opened.node_id = treeIter.get_node_id();
+        }
+        return false; /* continue */
+    });
+    return best > 0;
+}
+
+/*static*/CtString CtActions::_embfile_without_place(const CtEmbFileOpened& opened)
+{
+    return CtString{str::format(_("The attached file '%s' was changed in another program, but it is not in the document any more."), opened.file_name)} + "\n\n" +
+           str::format(_("The changed file is %s. Copy it to another folder if you need it: Morello deletes it when it closes."), fs::to_show(opened.tmp_filepath));
+}
+
 void CtActions::embfiles_take_changes_before_lock()
 {
+    // the page where it is now may be the one that is locked
+    for (CtEmbFileOpened& opened : _embfiles_open) {
+        if (_embfile_is_here(opened) and 0 == _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) (void)_embfile_follow(opened);
+    }
     _embfiles_wait();
     while (_embfiles_check(true/*isQuiet*/, true/*isLast*/)) {}
 }
@@ -350,10 +428,14 @@ bool CtActions::embfiles_take_changes_or_ask()
 {
     int64_t areaId{0};
     for (CtEmbFileOpened& opened : _embfiles_open) {
-        if (not fs::is_regular_file(opened.tmp_filepath) or fs::file_state(opened.tmp_filepath) == opened.state) continue;
+        if (not _embfile_is_here(opened) or not fs::is_regular_file(opened.tmp_filepath) or fs::file_state(opened.tmp_filepath) == opened.state) continue;
         if (const int64_t lockedId = _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) {
             areaId = lockedId;
             opened.is_user_told = true;
+        }
+        else if (not _embfile_follow(opened)) {
+            opened.is_user_told = true;
+            if (not CtDialogs::question_dialog(_embfile_without_place(opened) + "\n\n" + _("Continue anyway?"), *_pCtMainWin)) return false;
         }
     }
     if (0 != areaId and not CtDialogs::question_dialog(changed_in_locked_area(_pCtMainWin, areaId) + _("The change will be lost.") + " " + _("Continue anyway?"), *_pCtMainWin)) {
@@ -419,6 +501,7 @@ bool CtActions::_embfiles_check(const bool isQuiet, const bool isLast)
 {
     for (size_t i = 0; i < _embfiles_open.size(); ++i) {
         CtEmbFileOpened& opened = _embfiles_open[i];
+        if (not _embfile_is_here(opened)) continue;
         if (not fs::is_regular_file(opened.tmp_filepath)) continue; // some programs delete it and write it again
         const fs::FileState state = fs::file_state(opened.tmp_filepath);
         if (state == opened.state or (not isLast and is_being_written(state))) continue;
@@ -428,18 +511,27 @@ bool CtActions::_embfiles_check(const bool isQuiet, const bool isLast)
             CtDialogs::warning_dialog(changed_in_locked_area(_pCtMainWin, areaId) + _("Unlock the area, and the change goes into its page."), *_pCtMainWin);
             return false;
         }
-        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
-        if (not treeIter) continue; // undo can bring it back
-        if (isQuiet and treeIter.get_node_read_only()) continue;
+        if (opened.is_user_told and not _embfile_follow(opened)) continue; // undo can bring it back
         std::string content;
         try { content = fs::file_get_contents(opened.tmp_filepath.string()); }
         catch (const std::exception&) { continue; } // the other program is still writing it
         if (not isLast and fs::file_state(opened.tmp_filepath) != state) continue;
-        opened.state = state;
-        opened.is_user_told = false;
-        if (content == opened.last_content) continue;
+        if (content == opened.last_content) {
+            opened.state = state;
+            continue;
+        }
         // it shows past content in the page
         _pCtMainWin->get_timeline_panel()->stop_replay();
+        if (not _embfile_follow(opened)) {
+            if (isQuiet) continue;
+            opened.is_user_told = true;
+            CtDialogs::warning_dialog(_embfile_without_place(opened), *_pCtMainWin);
+            return false;
+        }
+        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
+        if (isQuiet and treeIter.get_node_read_only()) continue;
+        opened.state = state;
+        opened.is_user_told = false;
 
         if (treeIter.get_node_read_only()) {
             CtDialogs::warning_dialog(_("Cannot Edit Attached File in Read Only Node."), *_pCtMainWin);
@@ -449,12 +541,14 @@ bool CtActions::_embfiles_check(const bool isQuiet, const bool isLast)
         if (_pCtMainWin->curr_tree_iter().get_node_id() != opened.node_id) continue;
 
         CtImageEmbFile* pFound{nullptr};
+        int best{0};
         const auto f_look = [&](const CtTextBufferPtr& pBuffer) {
             for (CtAnchoredWidget* pWidget : get_anchored_widgets(pBuffer)) {
                 auto pFile = dynamic_cast<CtImageEmbFile*>(pWidget);
-                if (not pFile or pFile->get_file_name().string() != opened.file_name) continue;
-                if (pFile->to_widget_desc(0).getProperty("ts_creation") != opened.ts_creation and pFile->get_raw_blob() != opened.last_content) continue;
-                if (not pFound or pFile->get_raw_blob() == opened.last_content) pFound = pFile;
+                const int rank = pFile ? _embfile_rank(opened, pFile->to_widget_desc(0), true/*isInItsPage*/) : 0;
+                if (rank <= best) continue;
+                best = rank;
+                pFound = pFile;
             }
         };
         const CtTextBufferPtr pPage = _pCtMainWin->get_text_view().get_buffer();
@@ -470,6 +564,8 @@ bool CtActions::_embfiles_check(const bool isQuiet, const bool isLast)
         }
         if (not pFound) continue;
         opened.last_content = content;
+        opened.past_contents.insert(std::hash<std::string>{}(content));
+        opened.file_name = pFound->get_file_name().string(); // the undo of a rename
         const CtWidgetDesc fresh = CtImageEmbFile::make_desc(opened.file_name, content, std::time(nullptr));
         CtWidgetDesc desc = pFound->to_widget_desc(0);
         desc.contentData = fresh.contentData;

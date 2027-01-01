@@ -76,11 +76,7 @@ static const char TABLE_SELECT[]{
 {
     auto storage = std::unique_ptr<CtTimelineStorage>(new CtTimelineStorage());
     fs::path dbPath = get_timeline_file_path(docPath);
-    if (!storage->_open_db(dbPath)) {
-        return nullptr;
-    }
-    storage->_create_table();
-    storage->_drop_old_deleted_data();
+    if (storage->_open_db(dbPath) && storage->_create_table()) storage->_drop_old_deleted_data();
     return storage;
 }
 
@@ -99,6 +95,8 @@ bool CtTimelineStorage::_open_db(const fs::path& dbPath)
         if (_pDb) { sqlite3_close(_pDb); _pDb = nullptr; }
         return false;
     }
+    // another program may use it for a moment
+    sqlite3_busy_timeout(_pDb, 200);
     // overwrite what is deleted, so that removed text does not stay in the file
     sqlite3_exec(_pDb, "PRAGMA secure_delete=ON", nullptr, nullptr, nullptr);
     return true;
@@ -122,16 +120,30 @@ void CtTimelineStorage::_drop_old_deleted_data()
     }
 }
 
-void CtTimelineStorage::_create_table()
+void CtTimelineStorage::_failed(const char* what)
 {
-    if (!_pDb) return;
-    char* errMsg = nullptr;
-    int rc = sqlite3_exec(_pDb, TABLE_CREATE, nullptr, nullptr, &errMsg);
-    if (rc != SQLITE_OK) {
-        ctlog::error("CtTimelineStorage: create table failed: {}", errMsg ? errMsg : "unknown");
-        if (errMsg) sqlite3_free(errMsg);
-        return;
+    _lastError = sqlite3_extended_errcode(_pDb);
+    ctlog::error("CtTimelineStorage: {} failed: {}", what, sqlite3_errmsg(_pDb));
+}
+
+bool CtTimelineStorage::is_damaged() const
+{
+    return SQLITE_CORRUPT == (_lastError & 0xff) || SQLITE_NOTADB == (_lastError & 0xff);
+}
+
+bool CtTimelineStorage::is_replaced() const
+{
+    return SQLITE_READONLY_DBMOVED == _lastError;
+}
+
+bool CtTimelineStorage::_create_table()
+{
+    if (!_pDb) return false;
+    if (sqlite3_exec(_pDb, TABLE_CREATE, nullptr, nullptr, nullptr) != SQLITE_OK) {
+        _failed("create table");
+        return false;
     }
+    char* errMsg = nullptr;
     std::set<std::string> columns;
     sqlite3_stmt* stmt = nullptr;
     if (sqlite3_prepare_v2(_pDb, "PRAGMA table_info(timeline)", -1, &stmt, nullptr) == SQLITE_OK) {
@@ -147,15 +159,17 @@ void CtTimelineStorage::_create_table()
             if (errMsg) { sqlite3_free(errMsg); errMsg = nullptr; }
         }
     }
+    return true;
 }
 
 bool CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries)
 {
     if (!_pDb) return false;
+    _lastError = SQLITE_OK;
 
     auto f_exec = [this](const char* sql) {
         if (sqlite3_exec(_pDb, sql, nullptr, nullptr, nullptr) == SQLITE_OK) return true;
-        ctlog::error("CtTimelineStorage: {} failed: {}", sql, sqlite3_errmsg(_pDb));
+        _failed(sql);
         return false;
     };
     if (!f_exec("BEGIN IMMEDIATE")) return false;
@@ -163,7 +177,7 @@ bool CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries
 
     sqlite3_stmt* stmt = nullptr;
     if (written && sqlite3_prepare_v2(_pDb, TABLE_INSERT, -1, &stmt, nullptr) != SQLITE_OK) {
-        ctlog::error("CtTimelineStorage: prepare insert failed: {}", sqlite3_errmsg(_pDb));
+        _failed("prepare insert");
         written = false;
     }
 
@@ -188,7 +202,7 @@ bool CtTimelineStorage::writeEntries(const std::vector<CtTimelineEntry>& entries
         sqlite3_bind_text(stmt, 12, e.nodeName.c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_bind_text(stmt, 13, e.nodePath.c_str(), -1, SQLITE_TRANSIENT);
         if (sqlite3_step(stmt) != SQLITE_DONE) {
-            ctlog::error("CtTimelineStorage: insert step failed: {}", sqlite3_errmsg(_pDb));
+            _failed("insert step");
             written = false;
         }
         sqlite3_reset(stmt);
@@ -206,11 +220,12 @@ std::vector<CtTimelineEntry> CtTimelineStorage::readEntries(bool* pIsRead/*= nul
     std::vector<CtTimelineEntry> entries;
     if (pIsRead) *pIsRead = false;
     if (!_pDb) return entries;
+    _lastError = SQLITE_OK;
 
     sqlite3_stmt* stmt = nullptr;
     int rc = sqlite3_prepare_v2(_pDb, TABLE_SELECT, -1, &stmt, nullptr);
     if (rc != SQLITE_OK) {
-        ctlog::error("CtTimelineStorage: prepare select failed: {}", sqlite3_errmsg(_pDb));
+        _failed("prepare select");
         return entries;
     }
 
@@ -238,7 +253,7 @@ std::vector<CtTimelineEntry> CtTimelineStorage::readEntries(bool* pIsRead/*= nul
         entries.push_back(std::move(e));
     }
     sqlite3_finalize(stmt);
-    if (rc != SQLITE_DONE) ctlog::error("CtTimelineStorage: select failed: {}", sqlite3_errmsg(_pDb));
+    if (rc != SQLITE_DONE) _failed("select");
     if (pIsRead) *pIsRead = rc == SQLITE_DONE;
     return entries;
 }

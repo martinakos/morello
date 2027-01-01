@@ -444,9 +444,11 @@ void CtTimelinePanel::load_entries(const std::vector<CtTimelineEntry>& entries)
     std::stable_sort(sorted.begin(), sorted.end(), [](const CtTimelineEntry& a, const CtTimelineEntry& b) {
         return a.timestamp > b.timestamp;
     });
+    // Each computer counts its own days of use: an entry of another one can look old, and is not older than its real age
+    const int64_t oldest = static_cast<int64_t>(std::time(nullptr)) - maxUseDays * 24 * 60 * 60;
     std::vector<CtTimelineEntry> kept;
     for (const CtTimelineEntry& entry : sorted) {
-        if (maxUseDays > 0 and currentUseDay - entry.useDay > maxUseDays) continue;
+        if (maxUseDays > 0 and currentUseDay - entry.useDay > maxUseDays and entry.timestamp < oldest) continue;
         kept.push_back(entry);
     }
     _fill_groups(kept);

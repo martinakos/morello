@@ -76,5 +76,7 @@ You can scroll the page during a replay, or change its zoom with `Ctrl` and the 
 
 The timeline is a separate file next to the document, with `.timeline` added to its name. If you copy only the document, the copy has no history.
 
+A problem with this file does not affect the document. If the file cannot be read or written, for example because another program is using it, Morello tells you once and tries again at each save. If it is damaged, Morello gives it a new name that ends in `.timeline.damaged_` and the date, tells you the name, and starts a new file.
+
 {: .warning }
 The timeline file is not encrypted, and it contains text you typed. It does not contain text from [password-protected areas](password-protection.md#protected-areas-in-the-timeline): changes there are listed only as **Protected**.

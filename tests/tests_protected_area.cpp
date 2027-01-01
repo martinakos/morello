@@ -32,6 +32,7 @@
 #include "ct_const.h"
 #include "ct_actions.h"
 #include "ct_command_bridge.h"
+#include "ct_clipboard.h"
 #include "ct_dialogs.h"
 #include "ct_drawing.h"
 #include "ct_image.h"
@@ -3797,6 +3798,58 @@ TEST_P(ProtectedAreaAttachedFile, TheCopyGoesWithTheDocument)
 {
     reopen();
     EXPECT_EQ("no file", on_disk());
+}
+
+// It was opened in a plain page, and moved into the area
+TEST_P(ProtectedAreaAttachedFile, MovedIntoTheArea)
+{
+    show(outsideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    actions()->object_insert(CtImageEmbFile::make_desc("plain.txt", "first", 1), "Insert attached file");
+    open_file();
+    copy = pWin->get_ct_tmp()->getHiddenFilePath(std::to_string(outsideId) + "-2-" + std::to_string(QCoreApplication::applicationPid()) + "-plain.txt");
+    ASSERT_EQ("first", on_disk());
+    actions()->curr_file_anchor = attached();
+    actions()->embfile_cut();
+    show(nodeId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    CtClipboard{pWin}.paste(pWin->get_text_view());
+    ASSERT_EQ("plain.txt", attached()->get_file_name().string());
+    // a change just before the lock
+    write_file("second");
+    lock();
+    EXPECT_EQ("no file", on_disk());
+    unlock();
+    EXPECT_EQ("second", in_page());
+    // a change while it is locked
+    open_file();
+    ASSERT_EQ("second", on_disk());
+    lock();
+    write_file("third");
+    const auto f_wait = []() { QTest::qWait(CHECK); };
+    EXPECT_EQ(1, with_messages(true, f_wait));
+    EXPECT_EQ(std::string::npos, lastMessage.find("plain.txt")) << lastMessage;
+    unlock();
+    QTest::qWait(CHECK);
+    EXPECT_EQ("third", in_page());
+}
+
+// It was opened in the area, and moved out of it
+TEST_P(ProtectedAreaAttachedFile, MovedOutOfTheArea)
+{
+    show(nodeId);
+    actions()->curr_file_anchor = attached();
+    actions()->embfile_cut();
+    show(outsideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    CtClipboard{pWin}.paste(pWin->get_text_view());
+    ASSERT_TRUE(attached());
+    lock();
+    write_file("second");
+    EXPECT_EQ(0, with_messages(true, []() { QTest::qWait(CHECK); }));
+    show(outsideId);
+    ASSERT_TRUE(attached());
+    EXPECT_EQ("second", attached()->get_raw_blob());
 }
 
 INSTANTIATE_TEST_SUITE_P(IsInTheFirstPage, ProtectedAreaAttachedFile, ::testing::Bool());

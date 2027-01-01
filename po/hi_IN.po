@@ -429,6 +429,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "ये बैकअप पढ़े या हटाए नहीं जा सके। इनमें सुरक्षित क्षेत्र की सामग्री बिना एन्क्रिप्शन के हो सकती है:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "इस दस्तावेज़ की समयरेखा फ़ाइल क्षतिग्रस्त है। वह अब %s में है, और समयरेखा एक नई फ़ाइल में जारी है।"
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "समयरेखा फ़ाइल %s पढ़ी या लिखी नहीं जा सकी। दस्तावेज़ पर कोई असर नहीं पड़ा है। Morello हर बार सहेजने पर फिर से कोशिश करता है, और तब तक समयरेखा की नई प्रविष्टियाँ फ़ाइल में नहीं हैं।"
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "इस फ़ाइल में अब भी आपके सुरक्षित नोड का पुराना पाठ बिना एन्क्रिप्शन के हो सकता है। यदि आपको इसका इतिहास नहीं चाहिए, तो आप फ़ाइल हटा सकते हैं।"
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "संलग्न फ़ाइल '%s' किसी दूसरे प्रोग्राम में बदली गई, लेकिन वह अब दस्तावेज़ में नहीं है।"
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "बदली हुई फ़ाइल %s है। यदि आपको इसकी ज़रूरत है, तो इसे किसी दूसरे फ़ोल्डर में कॉपी करें: Morello बंद होते समय इसे हटा देता है।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

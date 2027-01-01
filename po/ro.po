@@ -436,6 +436,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Aceste copii de rezervă nu au putut fi citite sau șterse. Ele pot avea conținutul zonei protejate necriptat:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Fișierul cronologiei acestui document este deteriorat. Acum se află în %s, iar cronologia continuă într-un fișier nou."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Fișierul cronologiei %s nu a putut fi citit sau scris. Documentul în sine nu este afectat. Morello încearcă din nou la fiecare salvare, iar până atunci intrările noi ale cronologiei nu sunt în fișier."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Acest fișier poate avea încă text vechi din nodurile dumneavoastră protejate, fără criptare. Puteți șterge fișierul dacă nu aveți nevoie de istoricul lui."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Fișierul atașat '%s' a fost modificat în alt program, dar nu mai este în document."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Fișierul modificat este %s. Copiați-l în alt dosar dacă aveți nevoie de el: Morello îl șterge la închidere."
+
 msgid "About Morello"
 msgstr "Despre Morello"
 

@@ -249,6 +249,8 @@ public:
     void embfiles_take_changes_before_lock();
     // Before the document is closed. False when the user does not want to lose a change that has to wait for the password of its area
     bool embfiles_take_changes_or_ask();
+    // The document has another file now, and the attached files that are open belong to it
+    void embfiles_saved_as(const fs::path& from, const fs::path& to);
     // Deletes the copies of the attached files of the protected areas: the document is closed
     void embfiles_forget_protected();
     void latex_edit();
@@ -400,16 +402,25 @@ private:
 
     CtExportOptions _export_options;
 
-    // The object may be made again while the file is open: it is found by its name and date
+    // The object may be made again while the file is open, also in another page: it is found by its name, date and content
     struct CtEmbFileOpened {
+        fs::path    document;
         fs::path    tmp_filepath;
         fs::FileState state; // of the file, when its content was the one of the page
         int64_t     node_id{0};
         std::string file_name;
         std::string ts_creation;
         std::string last_content;
-        bool        is_user_told{false}; // that the change has to wait for the password of the area
+        std::set<size_t> past_contents; // hashes of all the contents that it has had
+        bool        is_user_told{false}; // that the change has to wait for the password of the area, or that there is no place for it
     };
+    bool    _embfile_is_here(const CtEmbFileOpened& opened) const;
+    // How well an attached file of a page fits: 0 when it is another one
+    int     _embfile_rank(const CtEmbFileOpened& opened, const CtWidgetDesc& desc, const bool isInItsPage) const;
+    int     _embfile_best_rank(const CtEmbFileOpened& opened, const CtTextBufferPtr& pBuffer, const bool isInItsPage) const;
+    // The page that has it now, which it remembers. False when no page has it
+    bool    _embfile_follow(CtEmbFileOpened& opened);
+    static CtString _embfile_without_place(const CtEmbFileOpened& opened);
     std::vector<CtEmbFileOpened> _embfiles_open;
     std::unique_ptr<QTimer> _uEmbfilesTimer;
 

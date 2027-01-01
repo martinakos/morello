@@ -30,6 +30,8 @@
 #include "ct_types.h"
 #include <future>
 #include <memory>
+#include <set>
+#include <string>
 #include <thread>
 
 class CtMainWin;
@@ -92,7 +94,12 @@ public:
     void note_file();
     // What Morello does by itself goes into the file at once, without the changes of the user, or else with the next save
     void write_ocr(const int64_t node_id, const std::string& content, const std::string& ocr_text, const std::string& ocr_boxes, const bool in_table);
-    void write_timeline();
+    // False when entries wait for the next time, because the timeline file could not be read or written
+    bool write_timeline();
+    // The timeline was switched on in the preferences: its entries in the file go in the panel
+    void timeline_switched_on();
+    // What the user has to know about the timeline file, or empty. Once for each document and session
+    CtString take_timeline_message();
     // False when all the changes were undone: a save would write what the file already has. True if in doubt
     bool has_real_changes() const;
     const CtStorageSyncPending* get_storage_sync_pending() const { return &_syncPending; }
@@ -141,6 +148,20 @@ private:
 
     // Puts the entries of the timeline file in the panel, below the ones that are there
     bool _read_timeline();
+    // Replaces the entries of the timeline file, and starts a new file when it is damaged
+    bool _write_timeline_entries(const std::vector<CtTimelineEntry>& entries);
+    // Gives a damaged timeline file another name. False when it stays where it is
+    bool _put_damaged_timeline_aside();
+    enum class TimelineProblem {
+        None,
+        File,    // the entries are not in the file
+        OldText  // the file still has text of nodes that are protected now
+    };
+    void _note_timeline_problem(const TimelineProblem problem);
+    TimelineProblem _timelineProblem{TimelineProblem::None};
+    CtString        _timelineMessage;
+    // The files that the user knows about, and the ones with old text, in all windows
+    static std::set<std::string> _toldTimelineFiles, _toldTimelineTexts;
 
     // Checks and moves the copies made before each save
     struct BackupJob { std::string file_path; std::string main_backup; std::shared_ptr<std::promise<void>> pReached{}; };

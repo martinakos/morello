@@ -25,12 +25,14 @@
 #include "ct_image.h"
 #include "ct_imports.h"
 #include "ct_node_commands.h"
+#include "ct_pref_dlg.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
 #include "ct_table_ops.h"
 #include "ct_text_commands.h"
 #include "ct_timeline_panel.h"
 #include "ct_timeline_storage.h"
+#include <QCheckBox>
 #include <QFileDialog>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -628,6 +630,354 @@ TEST_F(LockedTimelineTest, HistoryIsKeptWhenItCannotBeRead)
             EXPECT_GE(pos, last) << text;
             last = pos;
         }
+    }
+}
+
+// ---- A timeline file that cannot be read or written
+
+class TimelineFileTest : public LockedTimelineTest
+{
+protected:
+    void SetUp() override {
+        LockedTimelineTest::SetUp();
+        QObject::connect(&_timer, &QTimer::timeout, [this]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            _messages.push_back(pBox->text().toStdString());
+            pBox->accept();
+        });
+        _timer.start(5);
+        CtDialogs::set_no_gui(false); // as in the program
+    }
+    void TearDown() override {
+        CtDialogs::set_no_gui(true);
+        LockedTimelineTest::TearDown();
+    }
+    // The texts of the messages that come, each one answered with Ok
+    std::vector<std::string> messages(const std::function<void()>& f_action) {
+        _messages.clear();
+        f_action();
+        return _messages;
+    }
+    // Opens another one, that has a message of its own
+    void close_document() {
+        CtDialogs::set_no_gui(true);
+        ASSERT_TRUE(_pWin->file_open(UT::testCtbDocPath, "", ""));
+        CtDialogs::set_no_gui(false);
+    }
+    // Written some time ago
+    void damage(const std::string& content) {
+        ASSERT_TRUE(fs::file_set_contents(_timeline.string(), content));
+        std::filesystem::last_write_time(_timeline.string(), std::filesystem::file_time_type::clock::now() - std::chrono::hours{1});
+    }
+    // The names of the damaged files that were kept
+    std::vector<std::string> kept() {
+        std::vector<std::string> ret;
+        for (const auto& entry : std::filesystem::directory_iterator{_folder.string()}) {
+            if (0u == entry.path().string().find(_timeline.string() + ".damaged")) ret.push_back(entry.path().string());
+        }
+        return ret;
+    }
+    std::string text_in_file(const char* name) { return query(_path, (std::string{"SELECT txt FROM node WHERE name='"} + name + "'").c_str()); }
+    void set_writable(const fs::path& filepath, const bool on) {
+        using std::filesystem::perms;
+        std::filesystem::permissions(filepath.string(), on ? perms::owner_read | perms::owner_write : perms::owner_read);
+    }
+private:
+    QTimer                   _timer;
+    std::vector<std::string> _messages;
+};
+
+class DamagedTimelineTest : public TimelineFileTest, public ::testing::WithParamInterface<const char*>
+{
+protected:
+    std::string damaged() const {
+        const std::string whole = fs::file_get_contents(_timeline.string());
+        const std::string kind = GetParam();
+        if ("text" == kind) return std::string(5000, 'x');
+        if ("half" == kind) return whole.substr(0, whole.size() / 2);
+        std::string ret = whole;
+        std::fill(ret.begin() + 100, ret.end(), 'x');
+        return ret;
+    }
+};
+INSTANTIATE_TEST_SUITE_P(Saving, DamagedTimelineTest, ::testing::Values("text", "half", "only the start is right"));
+
+TEST_P(DamagedTimelineTest, IsKeptAndTold)
+{
+    close_document();
+    const std::string content = damaged();
+    damage(content);
+    const std::vector<std::string> told = messages([this]() { ASSERT_TRUE(_pWin->file_open(_path, "", "")); });
+    ASSERT_EQ(1u, kept().size());
+    EXPECT_EQ(content, fs::file_get_contents(kept()[0]));
+    ASSERT_EQ(1u, told.size());
+    EXPECT_NE(std::string::npos, told[0].find(kept()[0])) << told[0];
+
+    // the history goes on in a new file, without other messages
+    EXPECT_TRUE(messages([this]() {
+        save_typed("d", "heron");
+        save_typed("d", "stork");
+        close_document();
+        ASSERT_TRUE(_pWin->file_open(_path, "", ""));
+    }).empty());
+    for (const std::string& entries : {timeline_in_file(), timeline_in_panel()}) {
+        EXPECT_NE(std::string::npos, entries.find("heron"));
+        EXPECT_NE(std::string::npos, entries.find("stork"));
+    }
+    EXPECT_EQ(1u, kept().size());
+}
+
+// The window has the whole history, and the new file gets it
+TEST_P(DamagedTimelineTest, WhileTheDocumentIsOpen)
+{
+    damage(damaged());
+    const std::vector<std::string> told = messages([this]() { save_typed("d", "heron"); });
+    ASSERT_EQ(1u, kept().size());
+    ASSERT_EQ(1u, told.size());
+    EXPECT_NE(std::string::npos, told[0].find(kept()[0])) << told[0];
+    EXPECT_NE(std::string::npos, text_in_file("d").find("heron"));
+    EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
+    EXPECT_NE(std::string::npos, timeline_in_file().find("ocelot"));
+}
+
+TEST_P(DamagedTimelineTest, WithAProtectedArea)
+{
+    protect("b");
+    ASSERT_TRUE(_pWin->file_save(false));
+    for (const bool isOn : {true, false}) {
+        SCOPED_TRACE(isOn);
+        close_document();
+        damage(damaged());
+        _pConfig->timelineEnabled = isOn;
+        const size_t before = kept().size();
+        const std::vector<std::string> told = messages([this]() { ASSERT_TRUE(_pWin->file_open(_path, "", "")); });
+        EXPECT_EQ(before + 1u, kept().size());
+        ASSERT_EQ(1u, told.size());
+        EXPECT_NE(std::string::npos, told[0].find("without encryption")) << told[0];
+    }
+}
+
+// The history of the open document does not go into the damaged file of the one that is overwritten
+TEST_P(DamagedTimelineTest, SaveAsOverItsDocument)
+{
+    const fs::path other = _folder / "other.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, other));
+    const std::string content = damaged();
+    const fs::path otherTimeline = CtTimelineStorage::get_timeline_file_path(other);
+    ASSERT_TRUE(fs::file_set_contents(otherTimeline.string(), content));
+    std::filesystem::last_write_time(otherTimeline.string(), std::filesystem::file_time_type::clock::now() - std::chrono::hours{1});
+    const std::vector<std::string> told = messages([&]() { ASSERT_TRUE(_pWin->file_save_as(other)); });
+    EXPECT_EQ(1u, told.size());
+    EXPECT_NE(std::string::npos, query(otherTimeline, "SELECT action_description FROM timeline").find("ocelot"));
+    EXPECT_NE(std::string::npos, timeline_in_panel().find("ocelot"));
+}
+
+// Nobody would be told
+TEST_P(DamagedTimelineTest, StaysWhenThereIsNoWindow)
+{
+    close_document();
+    const std::string content = damaged();
+    damage(content);
+    CtDialogs::set_no_gui(true);
+    ASSERT_TRUE(opens(_path));
+    CtDialogs::set_no_gui(false);
+    EXPECT_TRUE(kept().empty());
+    EXPECT_EQ(content, fs::file_get_contents(_timeline.string()));
+    EXPECT_EQ(1u, messages([this]() { ASSERT_TRUE(_pWin->file_open(_path, "", "")); }).size());
+}
+
+// Another program may be in the middle of its writing
+TEST_F(TimelineFileTest, HalfWrittenByAnotherProgram)
+{
+    const std::string whole = fs::file_get_contents(_timeline.string());
+    close_document();
+    ASSERT_TRUE(fs::file_set_contents(_timeline.string(), whole.substr(0, whole.size() / 2)));
+    ASSERT_TRUE(_pWin->file_open(_path, "", ""));
+    EXPECT_TRUE(kept().empty());
+    ASSERT_TRUE(fs::file_set_contents(_timeline.string(), whole));
+    save_typed("d", "heron");
+    EXPECT_TRUE(kept().empty());
+    EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
+    EXPECT_NE(std::string::npos, timeline_in_file().find("ocelot"));
+}
+
+TEST_F(TimelineFileTest, LockedIsToldOnceAndNeverMoved)
+{
+    const std::string content = fs::file_get_contents(_timeline.string());
+    for (const char* begin : {"BEGIN IMMEDIATE", "BEGIN EXCLUSIVE"}) {
+        SCOPED_TRACE(begin);
+        DbLock lock{_timeline, begin};
+        std::vector<std::string> told = messages([this]() { reopen(_path); });
+        EXPECT_TRUE(told.empty()); // nothing is lost yet
+        told = messages([this]() { save_typed("d", "heron"); save_typed("d", "stork"); });
+        EXPECT_EQ("BEGIN IMMEDIATE" == std::string{begin} ? 1u : 0u, told.size()) << "once for each document";
+        if (not told.empty()) {
+            EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+        }
+        EXPECT_NE(std::string::npos, text_in_file("d").find("stork"));
+        EXPECT_EQ(content, fs::file_get_contents(_timeline.string()));
+    }
+    EXPECT_TRUE(kept().empty());
+    save_typed("e", "crane");
+    for (const char* text : {"crane", "stork", "heron", "ocelot"}) EXPECT_NE(std::string::npos, timeline_in_file().find(text)) << text;
+}
+
+#ifndef _WIN32
+TEST_F(TimelineFileTest, NotWritable)
+{
+    if (0u == ::getuid()) GTEST_SKIP() << "root writes everything";
+    set_writable(_timeline, false);
+    reopen(_path);
+    const std::vector<std::string> told = messages([this]() { save_typed("d", "heron"); save_typed("d", "stork"); });
+    ASSERT_EQ(1u, told.size());
+    EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+    EXPECT_EQ(std::string::npos, told[0].find("without encryption")) << told[0];
+    EXPECT_NE(std::string::npos, text_in_file("d").find("stork"));
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    set_writable(_timeline, true);
+    save_typed("e", "crane");
+    for (const char* text : {"crane", "stork", "heron", "ocelot"}) EXPECT_NE(std::string::npos, timeline_in_file().find(text)) << text;
+}
+
+// It cannot even be opened when the document is opened
+TEST_F(TimelineFileTest, NotReadable)
+{
+    if (0u == ::getuid()) GTEST_SKIP() << "root reads everything";
+    close_document();
+    std::filesystem::permissions(_timeline.string(), std::filesystem::perms::none);
+    EXPECT_TRUE(messages([this]() { ASSERT_TRUE(_pWin->file_open(_path, "", "")); }).empty());
+    EXPECT_EQ(1u, messages([this]() { save_typed("d", "heron"); save_typed("d", "stork"); }).size());
+    set_writable(_timeline, true);
+    save_typed("e", "crane");
+    for (const char* text : {"crane", "stork", "heron", "ocelot"}) EXPECT_NE(std::string::npos, timeline_in_file().find(text)) << text;
+}
+
+// A visit of a page is only in the history: it is written when the document is closed
+TEST_F(TimelineFileTest, ToldAtTheClose)
+{
+    if (0u == ::getuid()) GTEST_SKIP() << "root writes everything";
+    set_writable(_timeline, false);
+    reopen(_path);
+    _pWin->get_timeline_panel()->add_visit(node("e"));
+    EXPECT_EQ(1u, messages([this]() { EXPECT_TRUE(_pWin->file_save_ask_user()); }).size());
+    // a document that is only read has no history
+    set_writable(_path, false);
+    reopen(_path);
+    _pWin->get_timeline_panel()->add_visit(node("b"));
+    EXPECT_TRUE(messages([this]() { EXPECT_TRUE(_pWin->file_save_ask_user()); }).empty());
+    set_writable(_path, true);
+    set_writable(_timeline, true);
+}
+
+// The other program has deleted the file
+TEST_F(TimelineFileTest, Deleted)
+{
+    ASSERT_TRUE(fs::remove(_timeline));
+    EXPECT_TRUE(messages([this]() { save_typed("d", "heron"); }).empty());
+    ASSERT_TRUE(fs::is_regular_file(_timeline));
+    EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
+    EXPECT_NE(std::string::npos, timeline_in_file().find("ocelot"));
+}
+#endif // !_WIN32
+
+class ProtectedTimelineTest : public TimelineFileTest, public ::testing::WithParamInterface<std::tuple<bool, const char*>> {};
+INSTANTIATE_TEST_SUITE_P(Saving, ProtectedTimelineTest, ::testing::Combine(::testing::Bool(), ::testing::Values("BEGIN IMMEDIATE", "BEGIN EXCLUSIVE")));
+
+// The user believes that the text is protected
+TEST_P(ProtectedTimelineTest, TheUserIsToldThatTheTextIsStillThere)
+{
+    _pConfig->timelineEnabled = std::get<0>(GetParam());
+    reopen(_path);
+    {
+        DbLock lock{_timeline, std::get<1>(GetParam())};
+        // a message that came before says nothing about the text
+        EXPECT_EQ(_pConfig->timelineEnabled ? 1u : 0u, messages([this]() { save_typed("d", "heron"); }).size());
+        for (const char* name : {"b", "e"}) {
+            SCOPED_TRACE(name);
+            protect(name);
+            const std::vector<std::string> told = messages([this]() {
+                ASSERT_TRUE(_pWin->file_save(false));
+                save_typed("d", "stork");
+            });
+            ASSERT_EQ(1u, told.size());
+            EXPECT_NE(std::string::npos, told[0].find(_timeline.string())) << told[0];
+            EXPECT_NE(std::string::npos, told[0].find("without encryption")) << told[0];
+        }
+    }
+    EXPECT_NE(std::string::npos, timeline_in_file().find("ocelot"));
+    EXPECT_TRUE(messages([this]() { save_typed("d", "crane"); }).empty());
+    EXPECT_EQ(std::string::npos, timeline_in_file().find("ocelot"));
+}
+
+// ---- The timeline is switched on while the document is open
+
+TEST_F(LockedTimelineTest, SwitchedOn)
+{
+    _pConfig->timelineEnabled = false;
+    reopen(_path);
+    save_typed("d", "not recorded");
+    EXPECT_EQ(std::string::npos, timeline_in_panel().find("ocelot"));
+    CtPrefDlg dialog{_pWin};
+    auto pEnable = dialog.findChild<QCheckBox*>("timeline_enabled");
+    ASSERT_TRUE(pEnable);
+    pEnable->setChecked(true);
+    EXPECT_NE(std::string::npos, timeline_in_panel().find("ocelot"));
+    save_typed("d", "heron");
+    // again, with everything there already
+    pEnable->setChecked(false);
+    pEnable->setChecked(true);
+    save_typed("d", "stork");
+    const std::string entries = timeline_in_panel();
+    EXPECT_EQ(entries.find("ocelot"), entries.rfind("ocelot"));
+    EXPECT_EQ(entries, timeline_in_file());
+    reopen(_path);
+    for (const char* text : {"stork", "heron", "ocelot", "first"}) EXPECT_NE(std::string::npos, timeline_in_panel().find(text)) << text;
+    EXPECT_EQ(std::string::npos, timeline_in_panel().find("not recorded"));
+}
+
+TEST_F(LockedTimelineTest, SwitchedOnWithoutAFile)
+{
+    _pConfig->timelineEnabled = false;
+    ASSERT_TRUE(_pWin->file_save_as(_folder / "other.ctbx"));
+    CtMainWin* const pNew = new_window(); // a document that was never saved
+    CtPrefDlg dialog{_pWin};
+    dialog.findChild<QCheckBox*>("timeline_enabled")->setChecked(true);
+    save_typed("d", "heron");
+    _path = _folder / "other.ctbx";
+    EXPECT_NE(std::string::npos, timeline_in_file().find("heron"));
+    close_window(pNew);
+}
+
+// ---- A document that is used on two computers: each one counts its own days of use
+
+TEST_F(LockedTimelineTest, EntriesOfAnotherComputer)
+{
+    const int useDay = _pConfig->timelineUseDay;
+    const auto on_scope_exit = scope_guard([&](void*) { _pConfig->timelineUseDay = useDay; });
+    ASSERT_TRUE(_pWin->file_open(UT::testCtbDocPath, "", ""));
+    const auto f_entry = [&](const char* description, const int daysAgo, const int day) {
+        CtTimelineEntry entry;
+        entry.nodeId = 1;
+        entry.timestamp = std::time(nullptr) - daysAgo * 24 * 60 * 60 - 60;
+        entry.useDay = day;
+        entry.actionType = "INS";
+        entry.actionDescription = description;
+        return entry;
+    };
+    // the newest first
+    ASSERT_TRUE(CtTimelineStorage::open(_path)->writeEntries({f_entry("their new one", 0, 5), f_entry("their later one", 29, 4), f_entry("their old one", 31, 3),
+                                                              f_entry("my rare one", 60, 80), f_entry("my old one", 90, 60)}));
+    _pConfig->timelineUseDay = 100;
+    _pConfig->timelineMaxUseDays = 30;
+    ASSERT_TRUE(_pWin->file_open(_path, "", ""));
+    save_typed("d", "heron");
+    for (const std::string& entries : {timeline_in_panel(), timeline_in_file()}) {
+        EXPECT_NE(std::string::npos, entries.find("their new one"));
+        EXPECT_NE(std::string::npos, entries.find("their later one"));
+        EXPECT_EQ(std::string::npos, entries.find("their old one"));
+        EXPECT_NE(std::string::npos, entries.find("my rare one")) << "30 days of use, that are more days of the calendar";
+        EXPECT_EQ(std::string::npos, entries.find("my old one"));
     }
 }
 

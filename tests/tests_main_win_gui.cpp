@@ -25,6 +25,7 @@
 #include "tests_gui_common.h"
 #include "ct_clipboard.h"
 #include "ct_image.h"
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPointer>
@@ -74,6 +75,7 @@ protected:
                 return;
             }
             ++numMessages;
+            _lastMessage = pBox->text().toStdString();
             pBox->button(button)->click();
         });
         timer.start(10);
@@ -83,6 +85,7 @@ protected:
         return numMessages;
     }
 
+    std::string   _lastMessage;
     QTemporaryDir _dir;
     fs::path      _path;
     QPointer<CtMainWin> _pWin;
@@ -281,6 +284,69 @@ protected:
     }
     CtImageEmbFile* attached() { return dynamic_cast<CtImageEmbFile*>(get_anchored_widget(_pWin->curr_buffer()->begin())); }
     std::string in_page() { return attached() ? attached()->get_raw_blob() : "no attached file"; }
+    CtActions* actions() { return _pWin->get_ct_actions(); }
+    // The start of the page
+    void show(const char* name) {
+        _pWin->get_tree_view().set_cursor_safe(node(name));
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+    }
+    void cut() {
+        show("e");
+        actions()->curr_file_anchor = attached();
+        actions()->embfile_cut();
+        ASSERT_FALSE(attached());
+    }
+    void paste(const char* name) {
+        show(name);
+        CtClipboard{_pWin}.paste(_pWin->get_text_view());
+    }
+    void rename(const char* name) {
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            if (not pDialog) return;
+            pDialog->findChild<QLineEdit*>()->setText(name);
+            pDialog->accept();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        actions()->curr_file_anchor = attached();
+        actions()->embfile_rename();
+        CtDialogs::set_no_gui(true);
+        ASSERT_EQ(name, attached()->get_file_name().string());
+    }
+    // The other program writes the file, and Morello looks at it
+    void write_file(const std::string& content) {
+        const auto before = std::filesystem::last_write_time(_copy);
+        std::ofstream{_copy} << content;
+        std::filesystem::last_write_time(_copy, before + std::chrono::seconds{5});
+    }
+    void change_file(const std::string& content) {
+        write_file(content);
+        QTest::qWait(CHECK);
+    }
+    // Closes the document, with this answer to the question about the file. The first question is about the other programs
+    bool with_question(const QMessageBox::StandardButton button) {
+        int num{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            if (QAbstractButton* const pSave = pBox->button(QMessageBox::Save)) return pSave->click();
+            if (1 == num++) {
+                _lastMessage = pBox->text().toStdString();
+                pBox->button(button)->click();
+            }
+            else pBox->button(QMessageBox::Yes)->click();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        _lastMessage.clear();
+        const bool ret = _pWin->file_save_ask_user();
+        CtDialogs::set_no_gui(true);
+        return ret;
+    }
+    static constexpr int CHECK{1300}; // two rounds of the timer of the files
 
     std::string _copy;
 };
@@ -328,6 +394,123 @@ TEST_F(AttachedFileTest, ClosedWhileItIsWritten)
     EXPECT_EQ(1, with_answer(QMessageBox::Save, [this]() { EXPECT_TRUE(_pWin->file_save_ask_user()); }));
     otherProgram.join();
     EXPECT_EQ("half and the rest", in_page());
+}
+
+TEST_F(AttachedFileTest, MovedToAnotherPage)
+{
+    cut();
+    paste("b");
+    change_file("second");
+    EXPECT_EQ("second", in_page());
+    // and back again, with undo: the paste, the change and the cut
+    for (int i = 0; i < 3; ++i) actions()->requested_step_back();
+    show("e");
+    ASSERT_EQ("first", in_page());
+    change_file("third");
+    EXPECT_EQ("third", in_page());
+    EXPECT_EQ("e", _pWin->curr_tree_iter().get_node_name());
+}
+
+TEST_F(AttachedFileTest, MovedToACellAndItsPageDeleted)
+{
+    cut();
+    show("b");
+    (void)insert_rich_table(_pWin, {{CtCellContent{}, CtCellContent{}}}, 100, 0);
+    auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->begin()));
+    ASSERT_TRUE(pTable);
+    pTable->set_current_row_column(0, 1);
+    pTable->grab_focus();
+    CtClipboard{_pWin}.paste(pTable->curr_cell_text_view());
+    _pWin->get_command_bridge()->endTextEditSession();
+    const int64_t nodeId = node("e").get_node_id();
+    _pWin->get_command_bridge()->pushNodeCommand(actions()->node_delete_build_command(node("e")));
+    ASSERT_FALSE(_pWin->get_tree_store().get_node_from_node_id(nodeId));
+    show("d");
+    change_file("second");
+    show("b");
+    const std::vector<PlacedObject> objects = objects_of(_pWin->curr_tree_iter());
+    ASSERT_FALSE(objects.empty());
+    const auto& embedded = objects.front().desc.richTableData.at(0).at(1).embeddedWidgets;
+    ASSERT_EQ(1u, embedded.size());
+    EXPECT_EQ("second", CtBase64::decode(embedded[0].getContent()));
+}
+
+TEST_F(AttachedFileTest, ClosedAfterItWasMoved)
+{
+    cut();
+    paste("b");
+    write_file("second");
+    EXPECT_EQ(1, with_answer(QMessageBox::Save, [this]() { EXPECT_TRUE(_pWin->file_save_ask_user()); }));
+    show("b");
+    EXPECT_EQ("second", in_page());
+}
+
+TEST_F(AttachedFileTest, UndoOfTheNewName)
+{
+    rename("table.txt");
+    actions()->requested_step_back();
+    ASSERT_EQ("sheet.txt", attached()->get_file_name().string());
+    change_file("second");
+    EXPECT_EQ("second", in_page());
+    actions()->requested_step_back();
+    actions()->requested_step_ahead();
+    change_file("third");
+    EXPECT_EQ("third", in_page());
+}
+
+// A file that was attached twice, in the same second
+TEST_F(AttachedFileTest, NotAnotherFile)
+{
+    show("b");
+    actions()->object_insert(CtImageEmbFile::make_desc("sheet.txt", "other", 1), "Insert attached file");
+    cut();
+    int numMessages = with_answer(QMessageBox::Ok, [this]() { change_file("second"); });
+    EXPECT_EQ(1, numMessages);
+    show("b");
+    EXPECT_EQ("other", in_page());
+}
+
+// The user is told once, and can still take the file or undo the deletion
+TEST_F(AttachedFileTest, Deleted)
+{
+    actions()->curr_file_anchor = attached();
+    actions()->embfile_delete();
+    ASSERT_FALSE(attached());
+    EXPECT_EQ(1, with_answer(QMessageBox::Ok, [this]() { change_file("second"); QTest::qWait(CHECK); }));
+    EXPECT_NE(std::string::npos, _lastMessage.find(_copy)) << _lastMessage;
+    EXPECT_EQ("second", fs::file_get_contents(_copy));
+    // the question at the close
+    EXPECT_FALSE(with_question(QMessageBox::No));
+    EXPECT_NE(std::string::npos, _lastMessage.find(_copy)) << _lastMessage;
+    EXPECT_TRUE(with_question(QMessageBox::Yes));
+    actions()->requested_step_back();
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", in_page());
+}
+
+// The nodes of another document have the same numbers
+TEST_F(AttachedFileTest, OpenedInAnotherDocument)
+{
+    const fs::path other = _path.parent_path() / "other.ctbx";
+    ASSERT_TRUE(fs::copy_file(_path, other));
+    ASSERT_TRUE(_pWin->file_save(false));
+    // yes, the other programs are closed
+    const auto f_open = [this](const fs::path& path, const char* name) {
+        (void)with_answer(QMessageBox::Yes, [&]() { ASSERT_TRUE(_pWin->file_open(path, name, "")); });
+    };
+    f_open(other, "b");
+    show("b");
+    EXPECT_EQ(0, with_answer(QMessageBox::Ok, [this]() { change_file("second"); }));
+    EXPECT_EQ("b", _pWin->curr_tree_iter().get_node_name());
+    // the first one again, and under another name
+    f_open(_path, "e");
+    QTest::qWait(CHECK);
+    show("e");
+    EXPECT_EQ("second", in_page());
+    (void)with_answer(QMessageBox::Yes, [this]() { ASSERT_TRUE(_pWin->file_save_as(_path.parent_path() / "again.ctbx")); });
+    change_file("third");
+    show("e");
+    EXPECT_EQ("third", in_page());
 }
 
 #ifndef _WIN32
@@ -415,3 +598,88 @@ TEST_F(MainWinTest, DroppedNodes)
     for (int i = 0; i < 5; ++i) pActions->requested_step_back();
     EXPECT_EQ("x1 x2 x3 ", f_below("x"));
 }
+
+// ---- Commands from the command line, while windows are open
+
+class CommandLineTest : public MainWinTest, public ::testing::WithParamInterface<std::vector<const char*>>
+{
+protected:
+    void SetUp() override {
+        MainWinTest::SetUp();
+        const fs::path folder = _path.parent_path();
+        ASSERT_TRUE(fs::copy_file(UT::testCtbDocPath, folder / "other.ctbx"));
+        ASSERT_TRUE(fs::file_set_contents((folder / "damaged.ctbx").string(), "this is not a document"));
+        ASSERT_TRUE(fs::file_set_contents((folder / "old.ctd").string(), "<cherrytree/>"));
+        QStringList args;
+        for (const char* arg : GetParam()) args << arg;
+        _request = {args, QString::fromStdString(folder.string())};
+        CtDialogs::set_no_gui(false); // as in the program
+    }
+    void TearDown() override {
+        CtDialogs::set_no_gui(true);
+        MainWinTest::TearDown();
+    }
+    // Answers each question and message with Cancel or Ok, and gives their number
+    static int num_messages(const std::function<void()>& f_action) {
+        int ret{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            ++ret;
+            pBox->reject();
+        });
+        timer.start(10);
+        f_action();
+        return ret;
+    }
+    CtCliRequest _request;
+};
+
+TEST_P(CommandLineTest, TheOpenWindowStillAsks)
+{
+    EXPECT_EQ(0, num_messages([this]() { (void)_app.run_command_line(_request); })) << "nobody may be there to answer it";
+    EXPECT_EQ(1u, _app.get_windows().size());
+    EXPECT_FALSE(CtDialogs::get_no_gui());
+    type_in(_pWin, "d", "mine ");
+    EXPECT_EQ(1, num_messages([this]() { EXPECT_FALSE(_pWin->close()); }));
+    std::filesystem::permissions(_path.string(), std::filesystem::perms::owner_read);
+    EXPECT_EQ(1, num_messages([this]() { EXPECT_FALSE(_pWin->file_save(false)); })) << "a save that fails without a message";
+}
+
+// The command arrives while the open window waits for an answer
+TEST_P(CommandLineTest, DuringAQuestion)
+{
+    type_in(_pWin, "d", "mine ");
+    bool isRun{false};
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (not pBox) return;
+        if (not isRun) {
+            isRun = true;
+            (void)_app.run_command_line(_request);
+            EXPECT_EQ(pBox, QApplication::activeModalWidget());
+        }
+        else pBox->button(QMessageBox::Save)->click();
+    });
+    timer.start(10);
+    EXPECT_TRUE(_pWin->file_save_ask_user());
+    timer.stop();
+    EXPECT_TRUE(isRun);
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+    EXPECT_FALSE(CtDialogs::get_no_gui());
+}
+
+INSTANTIATE_TEST_SUITE_P(Commands, CommandLineTest, ::testing::Values(
+    std::vector<const char*>{"-x", "out", "other.ctbx"},
+    std::vector<const char*>{"-t", "out", "other.ctbx"},
+    std::vector<const char*>{"-p", "out", "other.ctbx"},
+    std::vector<const char*>{"-t", "out", "missing.ctbx", "damaged.ctbx", "old.ctd"},
+    std::vector<const char*>{"-t", "out", "other.ctbx", "damaged.ctbx"},
+    std::vector<const char*>{"-t", "other.ctbx/folder", "other.ctbx"}, // it cannot be written there
+    std::vector<const char*>{"-x", "other.ctbx/folder", "other.ctbx"},
+    std::vector<const char*>{"-p", "other.ctbx/folder", "other.ctbx"},
+    std::vector<const char*>{"-i", "1", "--duplicate", "other.ctbx"},
+    std::vector<const char*>{"-i", "999999", "--duplicate", "other.ctbx"},
+    std::vector<const char*>{"-i", "1", "--duplicate", "damaged.ctbx"}));

@@ -30,6 +30,7 @@
 #include "ct_open.h"
 #include "ct_protected_area.h"
 #include "ct_spell.h"
+#include "ct_storage_control.h"
 #include "ct_timeline_panel.h"
 #include <QButtonGroup>
 #include <QCheckBox>
@@ -653,6 +654,7 @@ void CtPrefDlg::_page_timeline(QVBoxLayout* pPage)
     QCheckBox* pEnable = _check(pPage, _("Enable Timeline"), _pConfig->timelineEnabled, [this, pOptions]() {
         pOptions->setEnabled(_pConfig->timelineEnabled);
         _for_each_window([this](CtMainWin* pWin) {
+            if (_pConfig->timelineEnabled) pWin->get_ct_storage()->timeline_switched_on();
             pWin->show_hide_timeline_panel(_pConfig->timelinePanelVisible);
             pWin->menu_rebuild_tool_strip();
         });

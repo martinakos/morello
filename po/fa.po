@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "این نسخه‌های پشتیبان خوانده یا حذف نشدند. ممکن است محتوای بخش محافظت‌شده را بدون رمزگذاری داشته باشند:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "پروندهٔ خط زمان این سند آسیب دیده است. اکنون در %s است و خط زمان در پرونده‌ای تازه ادامه می‌یابد."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "پروندهٔ خط زمان %s خوانده یا نوشته نشد. خود سند آسیبی ندیده است. Morello در هر ذخیره دوباره تلاش می‌کند و تا آن زمان ورودی‌های تازهٔ خط زمان در پرونده نیستند."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "این پرونده هنوز ممکن است متن قدیمی گره‌های محافظت‌شدهٔ شما را بدون رمزگذاری داشته باشد. اگر به تاریخچهٔ آن نیاز ندارید، می‌توانید پرونده را حذف کنید."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "پروندهٔ پیوست '%s' در برنامهٔ دیگری تغییر کرد، اما دیگر در سند نیست."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "پروندهٔ تغییریافته %s است. اگر به آن نیاز دارید، آن را در پوشهٔ دیگری رونوشت کنید: Morello هنگام بسته شدن آن را حذف می‌کند."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

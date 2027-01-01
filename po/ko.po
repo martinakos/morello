@@ -430,6 +430,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "다음 백업을 읽거나 삭제할 수 없습니다. 보호된 영역의 내용이 암호화되지 않은 채로 있을 수 있습니다:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "이 문서의 타임라인 파일이 손상되었습니다. 파일은 이제 %s에 있으며, 타임라인은 새 파일에서 계속됩니다."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "타임라인 파일 %s을(를) 읽거나 쓸 수 없습니다. 문서 자체에는 영향이 없습니다. Morello는 저장할 때마다 다시 시도하며, 그때까지 타임라인의 새 항목은 파일에 없습니다."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "이 파일에는 보호된 노트의 이전 텍스트가 암호화되지 않은 채 남아 있을 수 있습니다. 기록이 필요하지 않으면 파일을 삭제해도 됩니다."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "첨부 파일 '%s'이(가) 다른 프로그램에서 변경되었지만 더 이상 문서에 없습니다."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "변경된 파일은 %s입니다. 필요하면 다른 폴더에 복사하세요. Morello는 닫힐 때 이 파일을 삭제합니다."
+
 msgid "About Morello"
 msgstr "Morello 소개"
 

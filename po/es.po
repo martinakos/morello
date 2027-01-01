@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "No se pudieron leer o borrar estas copias de seguridad. Pueden tener el contenido del área protegida sin cifrar:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "El archivo de la cronología de este documento está dañado. Ahora está en %s, y la cronología continúa en un archivo nuevo."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "No se pudo leer o escribir el archivo de la cronología %s. El documento en sí no está afectado. Morello lo intenta de nuevo cada vez que se guarda, y hasta entonces las entradas nuevas de la cronología no están en el archivo."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Este archivo todavía puede tener texto antiguo de sus nodos protegidos, sin cifrar. Puede eliminar el archivo si no necesita su historial."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "El archivo adjunto '%s' se modificó en otro programa, pero ya no está en el documento."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "El archivo modificado es %s. Cópielo a otra carpeta si lo necesita: Morello lo elimina al cerrarse."
+
 msgid "About Morello"
 msgstr "Acerca de Morello"
 

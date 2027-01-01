@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Այս պահուստային նիշքերը հնարավոր չեղավ կարդալ կամ ջնջել։ Դրանցում կարող է լինել պաշտպանված տիրույթի բովանդակությունը՝ առանց գաղտնագրման."
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Այս փաստաթղթի պատմության նիշքը վնասված է։ Այն այժմ %s հասցեում է, իսկ պատմությունը շարունակվում է նոր նիշքում։"
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "%s պատմության նիշքը հնարավոր չեղավ կարդալ կամ գրել։ Բուն փաստաթուղթը չի տուժել։ Morello-ն նորից է փորձում ամեն պահպանման ժամանակ, իսկ մինչ այդ պատմության նոր գրառումները նիշքում չեն։"
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Այս նիշքում դեռ կարող է լինել ձեր պաշտպանված ճյուղերի հին տեքստը՝ առանց գաղտնագրման։ Կարող եք ջնջել նիշքը, եթե դրա պատմությունը ձեզ պետք չէ։"
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Կցված '%s' նիշքը փոխվել է այլ ծրագրում, բայց այն այլևս փաստաթղթում չէ։"
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Փոխված նիշքը %s-ն է։ Պատճենեք այն այլ պանակ, եթե ձեզ պետք է. Morello-ն փակվելիս ջնջում է այն։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

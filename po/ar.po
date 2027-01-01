@@ -430,6 +430,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "تعذّرت قراءة هذه النسخ الاحتياطية أو حذفها. قد تحتوي على محتوى المنطقة المحمية دون تشفير:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "ملف الجدول الزمني لهذا المستند تالف. وهو الآن في %s، ويستمر الجدول الزمني في ملف جديد."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "تعذرت قراءة ملف الجدول الزمني %s أو الكتابة فيه. لم يتأثر المستند نفسه. يحاول Morello ذلك مرة أخرى عند كل حفظ، وحتى ذلك الحين لا تكون الإدخالات الجديدة للجدول الزمني في الملف."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "قد يحتوي هذا الملف على نص قديم من فروعك المحمية دون تشفير. يمكنك حذف الملف إذا لم تكن بحاجة إلى سجله."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "تغيّر الملف المرفق '%s' في برنامج آخر، لكنه لم يعد موجودًا في المستند."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "الملف الذي تغيّر هو %s. انسخه إلى مجلد آخر إذا كنت بحاجة إليه: يحذفه Morello عند إغلاقه."
+
 msgid "About Morello"
 msgstr "عن البرنامج"
 

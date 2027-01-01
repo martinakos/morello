@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "次のバックアップは読み取りまたは削除ができませんでした。保護された領域の内容が暗号化されずに含まれている可能性があります:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "このドキュメントのタイムラインファイルは破損しています。ファイルは %s に移動され、タイムラインは新しいファイルで続きます。"
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "タイムラインファイル %s を読み書きできませんでした。ドキュメント自体に影響はありません。Morello は保存のたびに再試行します。それまで、タイムラインの新しい項目はファイルに入りません。"
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "このファイルには、保護されたノードの古いテキストが暗号化されずに残っている可能性があります。履歴が不要な場合は、このファイルを削除できます。"
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "添付ファイル '%s' が別のプログラムで変更されましたが、もうドキュメント内にありません。"
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "変更されたファイルは %s です。必要な場合は別のフォルダーにコピーしてください。Morello は終了時にこのファイルを削除します。"
+
 msgid "About Morello"
 msgstr "Morello について"
 

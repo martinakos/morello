@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Šių atsarginių kopijų nepavyko perskaityti arba ištrinti. Jose gali būti nešifruotas apsaugotos srities turinys:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Šio dokumento laiko juostos failas sugadintas. Dabar jis yra %s, o laiko juosta tęsiama naujame faile."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Laiko juostos failo %s nepavyko perskaityti arba įrašyti. Pats dokumentas nepaveiktas. Morello bando iš naujo kiekvieną kartą įrašant, o iki tol naujų laiko juostos įrašų faile nėra."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Šiame faile vis dar gali būti seno jūsų apsaugotų užrašų teksto be šifravimo. Failą galite ištrinti, jei jo istorijos nereikia."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Pridėtas failas '%s' buvo pakeistas kitoje programoje, bet jo dokumente nebėra."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Pakeistas failas yra %s. Jei jo reikia, nukopijuokite jį į kitą aplanką: užsidarydama Morello jį ištrina."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

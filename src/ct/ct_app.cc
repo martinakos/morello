@@ -28,6 +28,7 @@
 #include "ct_agent_server.h"
 #include "ct_config.h"
 #include "ct_const.h"
+#include "ct_dialogs.h"
 #include "ct_filesystem.h"
 #include "ct_i18n.h"
 #include "ct_logging.h"
@@ -318,6 +319,8 @@ bool CtApp::eventFilter(QObject* pObject, QEvent* pEvent)
 CtCliReply CtApp::run_command_line(const CtCliRequest& request)
 {
     const auto f_wrong = [](const std::string& error) { return CtCliReply{CLI_WRONG_USE, "", error + "\n"}; };
+    // A window without a user interface switches the dialogs off: the windows that are open need them again
+    const auto on_scope_exit = scope_guard([no_gui = CtDialogs::get_no_gui()](void*) { CtDialogs::set_no_gui(no_gui); });
 
     QCommandLineParser parser;
     add_options(parser);

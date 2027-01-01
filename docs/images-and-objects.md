@@ -94,7 +94,7 @@ Morello needs a LaTeX program on your computer to draw the formula. On Debian an
 
 ## Attached files
 
-**File** puts a copy of a file in the document. Double-click it to open it with the program of your system. Morello notices when you save the file in that program, and updates the copy in the document.
+**File** puts a copy of a file in the document. Double-click it to open it with the program of your system. Morello notices when you save the file in that program, and updates the copy in the document, also when you have moved it to another page. If it is not in the document any more, Morello tells you where the changed file is, so that you can keep it.
 
 Right-click the file to save it in a folder or to rename it.
 

@@ -61,7 +61,7 @@ An area cannot contain another protected area. If you move or copy a node out of
 
 If the [timeline](undo-and-timeline.md#timeline) is on, it lists what you do in an area under the name of the protected node, as **Protected** for changes and **Visited** for pages you opened. It does not store the text or the names of the subnodes, and there is nothing to replay.
 
-When you protect a node, the entries it already has in the timeline are replaced in the same way.
+When you protect a node, the entries it already has in the timeline are replaced in the same way. If the timeline file cannot be changed at that moment, or is damaged, Morello tells you that it can still have the old text, and where it is.
 
 ## What is not protected
 

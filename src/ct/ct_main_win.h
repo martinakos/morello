@@ -240,6 +240,7 @@ private:
     void _ensure_curr_doc_in_recent_docs();
     CtRecentDocRestore _curr_doc_restore() const;
     void _show_document_warnings(const fs::path& filepath);
+    void _show_timeline_message(const CtString& message);
     void _build_undo_menu(QMenu* pMenu, bool isUndo);
     void _fill_spell_menu(QMenu* pMenu, CtTextView& view, int start, int end);
     void _build_recent_docs_menu(QMenu* pMenu);

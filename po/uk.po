@@ -434,6 +434,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Ці резервні копії не вдалося прочитати або видалити. Вони можуть містити дані захищеної області без шифрування:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Файл історії цього документа пошкоджено. Тепер він у %s, а історія продовжується в новому файлі."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Не вдалося прочитати або записати файл історії %s. Самого документа це не стосується. Morello повторює спробу під час кожного збереження, а доти нових записів історії у файлі немає."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "У цьому файлі все ще може бути старий текст ваших захищених гілок без шифрування. Файл можна видалити, якщо його історія вам не потрібна."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Вкладений файл '%s' змінено в іншій програмі, але його вже немає в документі."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Змінений файл: %s. Скопіюйте його в іншу теку, якщо він вам потрібен: Morello видаляє його під час закриття."
+
 msgid "About Morello"
 msgstr "Про програму Morello"
 

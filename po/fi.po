@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Näitä varmuuskopioita ei voitu lukea tai poistaa. Niissä voi olla suojatun alueen sisältö salaamattomana:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Tämän asiakirjan aikajanatiedosto on vioittunut. Se on nyt sijainnissa %s, ja aikajana jatkuu uudessa tiedostossa."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Aikajanatiedostoa %s ei voitu lukea tai kirjoittaa. Tämä ei vaikuta itse asiakirjaan. Morello yrittää uudelleen jokaisella tallennuksella, ja siihen asti aikajanan uudet merkinnät eivät ole tiedostossa."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Tässä tiedostossa voi yhä olla suojattujen solmujesi vanhaa tekstiä salaamattomana. Voit poistaa tiedoston, jos et tarvitse sen historiaa."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Liitetiedostoa '%s' muutettiin toisessa ohjelmassa, mutta se ei ole enää asiakirjassa."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Muutettu tiedosto on %s. Kopioi se toiseen kansioon, jos tarvitset sitä: Morello poistaa sen sulkeutuessaan."
+
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 

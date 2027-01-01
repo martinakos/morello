@@ -431,6 +431,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Ezeket a biztonsági másolatokat nem sikerült elolvasni vagy törölni. Titkosítás nélkül tartalmazhatják a védett terület tartalmát:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "A dokumentum idővonalfájlja sérült. Most itt található: %s, az idővonal pedig új fájlban folytatódik."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Az idővonalfájlt (%s) nem lehetett olvasni vagy írni. Magát a dokumentumot ez nem érinti. A Morello minden mentéskor újra megpróbálja, és addig az idővonal új bejegyzései nincsenek a fájlban."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Ez a fájl még tartalmazhatja a védett csomópontok régi szövegét titkosítás nélkül. Ha nincs szüksége az előzményeire, törölheti a fájlt."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "A(z) '%s' csatolt fájl megváltozott egy másik programban, de már nincs a dokumentumban."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "A megváltozott fájl: %s. Ha szüksége van rá, másolja egy másik mappába: a Morello bezáráskor törli."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

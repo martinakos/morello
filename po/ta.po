@@ -428,6 +428,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "இந்தக் காப்புப் பிரதிகளைப் படிக்கவோ நீக்கவோ முடியவில்லை. பாதுகாக்கப்பட்ட பகுதியின் உள்ளடக்கம் குறியாக்கம் இல்லாமல் அவற்றில் இருக்கலாம்:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "இந்த ஆவணத்தின் காலவரிசைக் கோப்பு சேதமடைந்துள்ளது. அது இப்போது %s இல் உள்ளது, காலவரிசை புதிய கோப்பில் தொடர்கிறது."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "காலவரிசைக் கோப்பு %s ஐப் படிக்கவோ எழுதவோ முடியவில்லை. ஆவணம் பாதிக்கப்படவில்லை. ஒவ்வொரு முறை சேமிக்கும்போதும் Morello மீண்டும் முயற்சிக்கிறது, அதுவரை காலவரிசையின் புதிய பதிவுகள் கோப்பில் இல்லை."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "இந்தக் கோப்பில் உங்கள் பாதுகாக்கப்பட்ட முனைகளின் பழைய உரை குறியாக்கம் இல்லாமல் இன்னும் இருக்கலாம். அதன் வரலாறு தேவையில்லை என்றால் கோப்பை நீக்கலாம்."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "இணைக்கப்பட்ட கோப்பு '%s' வேறொரு நிரலில் மாற்றப்பட்டது, ஆனால் அது இப்போது ஆவணத்தில் இல்லை."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "மாற்றப்பட்ட கோப்பு %s. உங்களுக்குத் தேவைப்பட்டால் அதை வேறொரு கோப்புறைக்கு நகலெடுக்கவும்: Morello மூடும்போது அதை நீக்குகிறது."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

@@ -300,6 +300,33 @@ private:
     QTemporaryDir _dir{QDir::tempPath() + "/ct_models_XXXXXX"};
 };
 
+std::string to_content(const QImage& image)
+{
+    QByteArray png;
+    QBuffer buffer{&png};
+    image.save(&buffer, "PNG");
+    return png.toBase64().toStdString();
+}
+
+// One line of text, from one end of the picture to the other
+std::string long_text_picture(const int width, const int height)
+{
+    const int length = std::max(width, height), thickness = std::min(width, height);
+    QImage image{width, height, QImage::Format_RGB32};
+    image.fill(Qt::white);
+    QPainter painter{&image};
+    QFont font;
+    font.setPixelSize(thickness * 7 / 10);
+    painter.setFont(font);
+    if (height > width) {
+        painter.translate(width, 0);
+        painter.rotate(90);
+    }
+    painter.drawText(QRect{0, 0, length, thickness}, Qt::AlignVCenter, QString{"HELLO world 123 "}.repeated(length / thickness));
+    painter.end();
+    return to_content(image);
+}
+
 } // namespace
 
 // Reads pictures without a window
@@ -356,6 +383,35 @@ TEST_F(OcrReaderTest, BrokenPictureIsNotTriedAgain)
     const CtOcrData data = read(CtBase64::encode("this is no picture"));
     EXPECT_EQ("", std::string{data.text});
     EXPECT_EQ("0,0", data.boxes);
+}
+
+// The library cannot draw a line of text of more than 32767 pixels
+TEST_F(OcrReaderTest, VeryLongTextDoesNotStopTheOthers)
+{
+    std::vector<CtOcrData> results;
+    CtOcrReader reader{CtOcrReader::model_dir(), [&](int64_t, const std::string&, const CtOcrData& data) { results.push_back(data); },
+                       []() { ADD_FAILURE() << "the models do not work"; }};
+    reader.enqueue(1, long_text_picture(33000, 20));
+    reader.enqueue(2, long_text_picture(60, 40000));
+    reader.enqueue(3, test_picture("ocr_test_invoice.png"));
+    EXPECT_TRUE(run_events_until(60000, [&]{ return 3u == results.size(); }));
+    ASSERT_EQ(3u, results.size());
+    for (int i = 0; i < 2; ++i) {
+        EXPECT_EQ("", std::string{results[i].text});
+        EXPECT_EQ("0,0", results[i].boxes);
+    }
+    EXPECT_NE(std::string::npos, std::string{results[2].text}.find("12345"));
+}
+
+TEST_F(OcrReaderTest, ThinPictures)
+{
+    for (const QSize& size : {QSize{1, 1}, QSize{1, 300}, QSize{300, 1}, QSize{2, 2}, QSize{2, 300}, QSize{300, 2}}) {
+        QImage image{size, QImage::Format_RGB32};
+        image.fill(Qt::black);
+        const CtOcrData data = read(to_content(image));
+        EXPECT_EQ("", std::string{data.text});
+        EXPECT_EQ(ct_format("{},{}", size.width(), size.height()), data.boxes);
+    }
 }
 
 TEST_F(OcrReaderTest, BoxesTellWhereEachLineIs)
@@ -548,6 +604,31 @@ TEST_F(OcrScanGui, NewPictureIsReadAndUndoKeepsTheText)
     EXPECT_NE(std::string::npos, f_text().find("12345")) << f_text();
     _pWin->get_ct_actions()->requested_step_back();
     EXPECT_EQ("no picture", f_text());
+}
+
+// It is not tried again at each start
+TEST_F(OcrScanGui, PictureThatCannotBeReadIsReadOnce)
+{
+    open_scan_document(0);
+    const fs::path filepath = _pWin->get_ct_storage()->get_file_path();
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    CtWidgetDesc desc{CtAnchWidgType::ImagePng};
+    desc.contentData = long_text_picture(33000, 20);
+    _pWin->text_change(_pWin->get_text_view(), CtMainWin::TextChange::Other, "Insert image", [&]() { (void)insertObject(pBuffer, pBuffer->get_iter_at_offset(4), desc); });
+    const auto f_boxes = [&]() {
+        const std::vector<PlacedObject> objects = objects_of(_pWin->curr_tree_iter());
+        return objects.empty() ? std::string{"no picture"} : std::string{objects.front().desc.getProperty("ocr_boxes")};
+    };
+    EXPECT_EQ("", f_boxes());
+    EXPECT_TRUE(run_events_until(30000, [&]{ return "0,0" == f_boxes(); })) << f_boxes();
+    ASSERT_TRUE(_pWin->file_save(false));
+    close_now();
+    _pWin = _app.create_window(false/*no_gui*/);
+    ASSERT_TRUE(_pWin->file_open(filepath, "typing", ""));
+    EXPECT_EQ("0,0", f_boxes());
+    const auto missing = _pWin->get_ct_storage()->get_storage_entity()->get_nodes_with_images_missing_ocr();
+    ASSERT_TRUE(missing.has_value());
+    EXPECT_TRUE(missing->empty());
 }
 
 TEST_F(OcrScanGui, DamagedModels)

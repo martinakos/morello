@@ -243,7 +243,13 @@ bool CtMainWin::file_open(const fs::path& filepath_given,
         CtDialogs::info_dialog(str::format(_("The file as it was before is now in %s"), fs::to_show(filepath_parked)), *this);
     }
     if (not is_reload) _show_document_warnings(filepath);
+    _show_timeline_message(_uCtStorage->take_timeline_message());
     return true;
+}
+
+void CtMainWin::_show_timeline_message(const CtString& message)
+{
+    if (not message.empty()) CtDialogs::warning_dialog(message, *this);
 }
 
 void CtMainWin::_show_document_warnings(const fs::path& filepath)
@@ -275,7 +281,10 @@ bool CtMainWin::file_save_ask_user()
     if (not _ask_attached_files_closed()) return false;
     if (not get_file_save_needed() or not _uCtStorage->has_real_changes()) {
         _save_background_changes();
-        if (not _isSessionEnding) offer_to_delete_backups();
+        if (not _isSessionEnding) {
+            _show_timeline_message(_uCtStorage->take_timeline_message());
+            offer_to_delete_backups();
+        }
         return true;
     }
     switch (CtDialogs::exit_save_dialog(*this)) {
@@ -343,6 +352,7 @@ bool CtMainWin::file_save(const bool need_vacuum)
     if (ok) {
         update_window_save_not_needed();
         if (not error.empty()) CtDialogs::warning_dialog(error, *this);
+        _show_timeline_message(_uCtStorage->take_timeline_message());
         return true;
     }
     CtDialogs::error_dialog(error, *this);
@@ -369,9 +379,14 @@ bool CtMainWin::file_save_as(const fs::path& new_filepath_given)
     _pCtConfig->recentDocsRestore[new_filepath.string()] = _curr_doc_restore();
 
     // instead of setting all inner states, it's easier just to re-open file
+    const fs::path old_filepath = _uCtStorage->get_file_path();
+    const CtString timeline_message = uNewStorage->take_timeline_message();
     uNewStorage.reset();
     update_window_save_not_needed();   // no question about the old file
-    return file_open(new_filepath, ""/*node*/, ""/*anchor*/, is_over_itself/*is_reload*/);
+    const bool is_open = file_open(new_filepath, ""/*node*/, ""/*anchor*/, is_over_itself/*is_reload*/);
+    if (is_open) _uCtActions->embfiles_saved_as(old_filepath, _uCtStorage->get_file_path());
+    _show_timeline_message(timeline_message);
+    return is_open;
 }
 
 void CtMainWin::offer_to_delete_backups()

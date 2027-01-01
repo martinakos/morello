@@ -438,6 +438,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Δεν ήταν δυνατή η ανάγνωση ή η διαγραφή αυτών των αντιγράφων ασφαλείας. Μπορεί να έχουν το περιεχόμενο της προστατευμένης περιοχής χωρίς κρυπτογράφηση:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Το αρχείο χρονολογίου αυτού του εγγράφου είναι κατεστραμμένο. Βρίσκεται τώρα στο %s και το χρονολόγιο συνεχίζεται σε νέο αρχείο."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Δεν ήταν δυνατή η ανάγνωση ή η εγγραφή του αρχείου χρονολογίου %s. Το ίδιο το έγγραφο δεν επηρεάζεται. Το Morello δοκιμάζει ξανά σε κάθε αποθήκευση και μέχρι τότε οι νέες καταχωρίσεις του χρονολογίου δεν βρίσκονται στο αρχείο."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Αυτό το αρχείο μπορεί να έχει ακόμα παλιό κείμενο των προστατευμένων κόμβων σας χωρίς κρυπτογράφηση. Μπορείτε να διαγράψετε το αρχείο αν δεν χρειάζεστε το ιστορικό του."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Το συνημμένο αρχείο '%s' άλλαξε σε άλλο πρόγραμμα, αλλά δεν βρίσκεται πια στο έγγραφο."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Το αλλαγμένο αρχείο είναι το %s. Αντιγράψτε το σε άλλον φάκελο αν το χρειάζεστε: το Morello το διαγράφει όταν κλείνει."
+
 msgid "About Morello"
 msgstr "Περί Morello"
 

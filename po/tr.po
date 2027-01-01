@@ -433,6 +433,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "Bu yedekler okunamadı veya silinemedi. Korumalı alanın içeriğini şifresiz olarak barındırıyor olabilirler:"
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "Bu belgenin zaman çizelgesi dosyası hasarlı. Dosya artık %s konumunda ve zaman çizelgesi yeni bir dosyada devam ediyor."
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "Zaman çizelgesi dosyası %s okunamadı veya yazılamadı. Belgenin kendisi etkilenmedi. Morello her kaydetmede yeniden dener ve o zamana kadar zaman çizelgesinin yeni girdileri dosyada bulunmaz."
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "Bu dosyada korumalı notlarınızın eski metni hâlâ şifrelenmemiş olarak bulunabilir. Geçmişine ihtiyacınız yoksa dosyayı silebilirsiniz."
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "Ekli '%s' dosyası başka bir programda değiştirildi, ancak artık belgede değil."
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "Değiştirilen dosya: %s. İhtiyacınız varsa başka bir klasöre kopyalayın: Morello kapanırken onu siler."
+
 msgid "About Morello"
 msgstr "Morello Hakkında"
 

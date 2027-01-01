@@ -429,6 +429,36 @@ msgid ""
 "protected area without encryption:"
 msgstr "以下备份无法读取或删除，其中可能有受保护区域的未加密内容："
 
+#, c-format
+msgid ""
+"The timeline file of this document is damaged. It is now in %s, and the "
+"timeline goes on in a new file."
+msgstr "此文档的时间线文件已损坏。它现在位于 %s，时间线将在新文件中继续。"
+
+#, c-format
+msgid ""
+"The timeline file %s could not be read or written. The document itself is "
+"not affected. Morello tries it again at each save, and until then the new "
+"entries of the timeline are not in the file."
+msgstr "无法读取或写入时间线文件 %s。文档本身不受影响。Morello 会在每次保存时重试，在此之前，时间线的新条目不在文件中。"
+
+msgid ""
+"This file can still have old text of your protected nodes, without "
+"encryption. You can delete the file when you do not need its history."
+msgstr "此文件中可能仍有受保护节点的旧文字，且未加密。如果不需要其历史记录，可以删除此文件。"
+
+#, c-format
+msgid ""
+"The attached file '%s' was changed in another program, but it is not in the "
+"document any more."
+msgstr "附件“%s”在其他程序中被更改，但它已不在文档中。"
+
+#, c-format
+msgid ""
+"The changed file is %s. Copy it to another folder if you need it: Morello "
+"deletes it when it closes."
+msgstr "更改后的文件是 %s。如果需要，请将其复制到其他文件夹：Morello 关闭时会将其删除。"
+
 msgid "About Morello"
 msgstr "关于Morello"
 
