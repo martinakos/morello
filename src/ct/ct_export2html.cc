@@ -87,15 +87,9 @@ CtExport2Html::CtExport2Html(CtMainWin* pCtMainWin)
 {
 }
 
-bool CtExport2Html::prepare_html_folder(fs::path dir_place, fs::path new_folder, const bool export_overwrite, fs::path& export_path)
+fs::path CtExport2Html::prepare_html_folder(const fs::path& dir_place, const fs::path& new_folder, const bool export_overwrite)
 {
-    if (dir_place.empty()) {
-        dir_place = CtDialogs::folder_select_dialog(_pCtMainWin, _pCtConfig->pickDirExport);
-        if (dir_place.empty()) return false;
-    }
-    new_folder = CtMiscUtil::clean_from_chars_not_for_filename(new_folder.string()) + "_HTML";
-    new_folder = fs::prepare_export_folder(dir_place, new_folder, export_overwrite);
-    _export_dir = dir_place / new_folder;
+    _export_dir = dir_place / fs::prepare_export_folder(dir_place, new_folder, export_overwrite);
     _images_dir = _export_dir / "images";
     _embed_dir = _export_dir / "EmbeddedFiles";
     _res_dir = _export_dir / "res";
@@ -104,8 +98,20 @@ bool CtExport2Html::prepare_html_folder(fs::path dir_place, fs::path new_folder,
     }
     copy_shared_file("styles5.css", _res_dir);
     copy_shared_file("script3.js", _res_dir);
-    export_path = _export_dir;
-    return true;
+    return _export_dir;
+}
+
+void CtExport2Html::show_progress(const size_t numNodes)
+{
+    _numNodes = numNodes;
+    if (not _pCtMainWin->no_gui()) _busy.emplace(_pCtMainWin, 300/*ms*/, false/*withKeyboard*/);
+}
+
+void CtExport2Html::_step()
+{
+    if (not _busy) return;
+    const CtString text = _("Export To HTML") + CtString{": "} + std::to_string(_numDone) + " / " + std::to_string(_numNodes);
+    if (not _busy->step(_numDone, _numNodes, text)) throw CtExportStopped{};
 }
 
 void CtExport2Html::_write_file(const fs::path& filepath, const CtString& html_text) const
@@ -117,6 +123,7 @@ void CtExport2Html::_write_file(const fs::path& filepath, const CtString& html_t
 
 CtString CtExport2Html::_get_page_html(const CtTreeIter& tree_iter, const int sel_start, const int sel_end, const bool single_file)
 {
+    _step();
     const CtTextBufferPtr pTextBuffer = tree_iter.get_node_text_buffer();
     if (not pTextBuffer) throw std::runtime_error(str::format(_("Failed to retrieve the content of the node '%s'"), tree_iter.get_node_name()));
     const int start = std::max(0, sel_start);
@@ -130,7 +137,9 @@ CtString CtExport2Html::_get_page_html(const CtTreeIter& tree_iter, const int se
         if (i + 1u < node_lines.size() or not node_lines[i].empty()) html_text += _wrap_html_line(node_lines[i], rtl_for_lines[i]);
     }
     // The canvases float over the page, they are not a part of the selected text
-    return sel_end < 0 ? html_text + _get_canvases_html(tree_iter, page) : html_text;
+    if (sel_end < 0) html_text += _get_canvases_html(tree_iter, page);
+    ++_numDone;
+    return html_text;
 }
 
 void CtExport2Html::node_export_to_html(const CtTreeIter& tree_iter,
@@ -299,6 +308,7 @@ CtString CtExport2Html::_get_text_html(const CtTextBufferPtr& pBuffer, const int
         }
     };
     for (const CtWidgetDesc& desc : get_objects(pBuffer, start, end)) {
+        _step();
         f_headings_until(desc.getCharOffset());
         html_text += html_process_slot(_pCtConfig, _pCtMainWin, from, desc.getCharOffset(), pBuffer, page.single_file);
         html_text += _get_object_html(desc, page);
@@ -343,31 +353,34 @@ CtString CtExport2Html::_get_embfile_html(const CtWidgetDesc& desc, const CtTree
 
 CtString CtExport2Html::_get_image_html(const CtWidgetDesc& desc, Page& page)
 {
-    CtPixbufPtr pixbuf;
-    if (CtAnchWidgType::ImagePng == desc.type) pixbuf = CtImagePng::export_pixbuf_of(desc);
-    else if (CtAnchWidgType::ImageLatex == desc.type) pixbuf = CtImageLatex::get_latex_image(_pCtConfig, desc.getContent());
-    else pixbuf = CtPixbuf::create(CtIcons::file_icon(desc.getFileName()).pixmap(QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize}).toImage());
-    if (not pixbuf) return {};
-
+    std::string png;
     CtString size;
-    if (CtAnchWidgType::ImagePng == desc.type) {
+    if (CtAnchWidgType::ImagePng != desc.type) {
+        const CtPixbufPtr pixbuf = CtAnchWidgType::ImageLatex == desc.type ? CtImageLatex::get_latex_image(_pCtConfig, desc.getContent()) :
+            CtPixbuf::create(CtIcons::file_icon(desc.getFileName()).pixmap(QSize{CtConfig::embfileIconSize, CtConfig::embfileIconSize}).toImage());
+        if (pixbuf) png = pixbuf->to_png();
+    }
+    else {
+        QSize ofPicture;
+        png = CtImagePng::export_png_of(desc, ofPicture);
         const QSize shown = CtImagePng::display_size_of(desc);
-        if (shown != QSize{pixbuf->get_width(), pixbuf->get_height()}) {
+        if (shown != ofPicture) {
             size = " width=\"" + std::to_string(shown.width()) + "\" height=\"" + std::to_string(shown.height()) + "\"";
         }
     }
+    if (png.empty()) return {};
     CtString image_html;
     if (page.pNode) {
         ++page.images_count;
         const std::string image_name = std::to_string(page.pNode->get_node_id()) + "-" + std::to_string(page.images_count) + ".png";
-        if (not pixbuf->save((_images_dir / image_name).string())) {
+        if (not fs::file_set_contents((_images_dir / image_name).string(), png)) {
             throw std::runtime_error(str::format(_("Write to %s Failed"), (_images_dir / image_name).string()));
         }
         const CtString src = "images/" + image_name;
         image_html = "<img src=\"" + src + "\" alt=\"" + src + "\"" + size + " />";
     }
     else {
-        image_html = "<img src=\"data:image/png;base64," + CtBase64::encode(pixbuf->to_png()) + "\"" + size + " />";
+        image_html = "<img src=\"data:image/png;base64," + CtBase64::encode(png) + "\"" + size + " />";
     }
     const CtString link = CtAnchWidgType::ImagePng == desc.type ? CtString{desc.getLink()} : CtString{};
     if (not link.empty()) {

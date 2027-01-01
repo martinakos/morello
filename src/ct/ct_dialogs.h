@@ -67,6 +67,10 @@ CtYesNoCancel changed_outside_dialog(QWidget& parent);
 // Whether to write over a file that is there
 bool replace_file_dialog(const fs::path& filepath, QWidget& parent);
 
+// A window of Qt, such as the ones for the printer, gets the margins of the other windows, and the width that
+// its texts and fields need: Qt opens it with the width of the part that is shown first
+void fit_dialog_of_qt(QDialog& dialog);
+
 // Ask for the password of an existing protected area. Empty means cancelled.
 CtString ask_area_password_dialog(const CtString& nodeName, QWidget& parent);
 
@@ -133,6 +137,7 @@ struct CtFileSelectArgs
     std::vector<CtString> filter_pattern;
     bool                  overwrite_confirmation{true};
     std::string           extension; // for a file to save: it is added when the name has none, with its dot
+    CtString              title;     // for a file to save, when it is not the usual one
 };
 // An empty path means cancelled
 std::string file_select_dialog(QWidget* pParentWin, const CtFileSelectArgs& args);

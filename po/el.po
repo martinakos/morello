@@ -1545,6 +1545,16 @@ msgstr "Εκτύπωση..."
 msgid "Print"
 msgstr "Εκτύπωση"
 
+msgid "Preparing the Pages"
+msgstr "Προετοιμασία σελίδων"
+
+msgid "Printing"
+msgstr "Εκτύπωση"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Το έγγραφο έχει μόνο %s σελίδες."
+
 msgid "Preferences"
 msgstr "Ιδιότητες"
 

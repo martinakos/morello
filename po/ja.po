@@ -1535,6 +1535,16 @@ msgstr "印刷(_R)..."
 msgid "Print"
 msgstr "印刷"
 
+msgid "Preparing the Pages"
+msgstr "ページを準備しています"
+
+msgid "Printing"
+msgstr "印刷しています"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "このドキュメントは %s ページしかありません。"
+
 msgid "Preferences"
 msgstr "設定"
 

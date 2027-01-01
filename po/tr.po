@@ -1535,6 +1535,16 @@ msgstr "Yazdır..."
 msgid "Print"
 msgstr "Yazdır"
 
+msgid "Preparing the Pages"
+msgstr "Sayfalar hazırlanıyor"
+
+msgid "Printing"
+msgstr "Yazdırılıyor"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Belgede yalnızca %s sayfa var."
+
 msgid "Preferences"
 msgstr "Seçenekler"
 

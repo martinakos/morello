@@ -1530,6 +1530,16 @@ msgstr "ط_باعة..."
 msgid "Print"
 msgstr "طباعة"
 
+msgid "Preparing the Pages"
+msgstr "جارٍ تحضير الصفحات"
+
+msgid "Printing"
+msgstr "جارٍ الطباعة"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "يحتوي المستند على %s صفحات فقط."
+
 msgid "Preferences"
 msgstr "إعدادات"
 

@@ -37,6 +37,8 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPrintDialog>
+#include <QPrinter>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QSpinBox>
@@ -683,3 +685,29 @@ TEST_F(StyleGuiTest, PasswordWindows)
     EXPECT_EQ("secret", CtDialogs::ask_area_password_dialog("Diary", *_pWin).raw());
     EXPECT_TRUE(_wasInDialog);
 }
+
+#if !defined(_WIN32) && !defined(__APPLE__) // there the system draws it
+// The window of the printer, with and without its options
+TEST_F(StyleGuiTest, TextsOfThePrintWindowAreNotCut)
+{
+    QPrinter printer{QPrinter::HighResolution};
+    QPrintDialog dialog{&printer};
+    dialog.setMinMax(1, 12);
+    dialog.setOptions(QAbstractPrintDialog::PrintPageRange | QAbstractPrintDialog::PrintToFile | QAbstractPrintDialog::PrintCollateCopies);
+    CtDialogs::fit_dialog_of_qt(dialog);
+    dialog.show();
+    QPushButton* pOptions{nullptr};
+    for (QPushButton* const pButton : dialog.findChildren<QPushButton*>()) if (pButton->text().contains(">>")) pOptions = pButton;
+    ASSERT_TRUE(pOptions);
+    for (const bool withOptions : {false, true}) {
+        SCOPED_TRACE(withOptions);
+        if (withOptions) pOptions->click();
+        QApplication::processEvents();
+        EXPECT_EQ(withOptions, static_cast<bool>(dialog.findChild<QWidget*>("gbPrintRange")->isVisible()));
+        for (const QWidget* const pWidget : dialog.findChildren<QWidget*>()) {
+            if (not pWidget->isVisible() or 0 == pWidget->minimumSizeHint().width()) continue;
+            EXPECT_GE(pWidget->width(), pWidget->minimumSizeHint().width()) << pWidget->metaObject()->className() << " " << pWidget->objectName().toStdString();
+        }
+    }
+}
+#endif // !_WIN32 && !__APPLE__

@@ -25,6 +25,7 @@
 #include "ct_actions.h"
 #include "ct_buffer_converter.h"
 #include "ct_command_bridge.h"
+#include "ct_busy_window.h"
 #include "ct_const.h"
 #include "ct_dialogs.h"
 #include "ct_image.h"
@@ -44,52 +45,6 @@
 #include <set>
 #include <utility>
 #include <climits>
-
-namespace {
-
-// The window does not answer to the user, except for the Stop button, while a long search goes on
-class BusyWindow
-{
-public:
-    BusyWindow(CtMainWin* pCtMainWin, const int after) : _pCtMainWin{pCtMainWin}, _after{after} { _timer.start(); }
-    ~BusyWindow() {
-        if (_shown) {
-            _set_enabled(true);
-            _pCtMainWin->get_status_bar().set_progress_visible(false);
-        }
-    }
-    // False when the user wants to stop
-    bool step(const size_t done, const size_t total, const size_t found) {
-        if (_timer.elapsed() < (_shown ? std::min(100, _after) : _after)) return true;
-        CtStatusBar& statusBar = _pCtMainWin->get_status_bar();
-        if (not _shown) {
-            _shown = true;
-            statusBar.set_progress_stop(false);
-            statusBar.set_progress_visible(true);
-            _set_enabled(false);
-        }
-        statusBar.set_progress(total > 0u ? static_cast<double>(done) / static_cast<double>(total) : 0.0, std::to_string(found));
-        QApplication::processEvents();
-        _timer.restart();
-        return not statusBar.is_progress_stop();
-    }
-private:
-    void _set_enabled(const bool enabled) {
-        if (not enabled) _pFocus = QApplication::focusWidget();
-        _pCtMainWin->get_tree_view().setEnabled(enabled);
-        _pCtMainWin->get_text_view().setEnabled(enabled);
-        _pCtMainWin->get_tool_strip().setEnabled(enabled);
-        if (QDialog* const pDialog = _pCtMainWin->get_ct_actions()->find_state().pDialog) pDialog->setEnabled(enabled);
-        if (enabled and _pFocus) _pFocus->setFocus();
-    }
-    CtMainWin* const  _pCtMainWin;
-    const int         _after;
-    QElapsedTimer     _timer;
-    QPointer<QWidget> _pFocus;
-    bool              _shown{false};
-};
-
-} // namespace
 
 // ---- What the menu starts
 
@@ -191,8 +146,8 @@ void CtActions::find_start()
     std::vector<CtFindMatch> found; // the list shows the ones of before until the end
     CtString error;
     {
-        BusyWindow busy{_pCtMainWin, _findState.busyAfter};
-        for (size_t i = 0u; i < nodes.size() and busy.step(i, nodes.size(), found.size()) and not _findState.isAbandoned; ++i) {
+        CtBusyWindow busy{_pCtMainWin, _findState.busyAfter, true/*withKeyboard*/};
+        for (size_t i = 0u; i < nodes.size() and busy.step(i, nodes.size(), std::to_string(found.size())) and not _findState.isAbandoned; ++i) {
             if (0 != _pCtMainWin->get_protected_areas().locked_area_of(nodes[i])) {
                 _findState.skippedLocked = true; // it was locked meanwhile
                 continue;

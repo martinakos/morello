@@ -1543,6 +1543,16 @@ msgstr "Ti_părește..."
 msgid "Print"
 msgstr "Tipărește"
 
+msgid "Preparing the Pages"
+msgstr "Se pregătesc paginile"
+
+msgid "Printing"
+msgstr "Se tipărește"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Documentul are doar %s pagini."
+
 msgid "Preferences"
 msgstr "Preferințe"
 

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "ct_busy_window.h"
 #include "ct_cairo.h"
 #include "ct_drawing_types.h"
 #include "ct_filesystem.h"
@@ -40,6 +41,7 @@
 
 class CtConfig;
 class CtMainWin;
+class CtScreenPage;
 
 // The size of the paper and its margins, for the printer and for the PDF files
 namespace CtPageSetup {
@@ -107,7 +109,8 @@ private:
 class CtPrintPages
 {
 public:
-    CtPrintPages(CtMainWin* pCtMainWin, const QPageLayout& pageLayout);
+    // f_alive is called often while the pages are made, and can throw
+    CtPrintPages(CtMainWin* pCtMainWin, const QPageLayout& pageLayout, std::function<void()> f_alive = {});
     ~CtPrintPages();
 
     // Without a selection, sel_end is negative
@@ -121,8 +124,9 @@ public:
     QSizeF paper_size() const { return _paper; }           // in points
     // pLinkTargets is null when the links are not wanted
     void draw_page(CtCairo& cr, int page) const { _draw_page(cr, page, nullptr); }
-    // Throws std::runtime_error
-    void write_pdf(const fs::path& filepath) const;
+    // Only these pages, in this order, when there are some. f_page is called before each one, with how many are done, and
+    // can throw: then a file that was there stays. Throws std::runtime_error
+    void write_pdf(const fs::path& filepath, const std::vector<int>& pages = {}, const std::function<void(size_t)>& f_page = {}) const;
 
 private:
     using DrawFunc = std::function<void(CtCairo& cr, const std::set<std::string>* pLinkTargets)>;
@@ -130,9 +134,16 @@ private:
     // f_draw gets the top of its place
     void _place(double height, const std::function<DrawFunc(double y)>& f_draw);
     void _add_text(const std::shared_ptr<CtPrintText>& pText, double indent, const std::string& alignment);
+    // Something of the page that is over the canvases, or below them: where it is in the window and where it is printed
+    struct Item { QRectF screen; int page; QRectF paper; bool isOneLine; };
+    // The text between two offsets, that was just printed from the line first of the paper on
+    void _note_text(const CtPrintText& text, int start, int end, double indent);
+    // Starts a page when a canvas that begins in this text would not fit in the rest of this one
+    void _keep_canvases_whole(int start, int end);
+    void _add_canvases(const std::vector<CtDrawingCanvas>& canvases);
+    void _draw_canvas(const CtDrawingCanvas& canvas, int page, const QRectF& paper, double fromTop, double toBottom);
     void _add_buffer(const CtTextBufferPtr& pBuffer, int start, int end, int64_t node_id, const std::string& first_dest);
-    void _add_table(const CtWidgetDesc& table, double indent, const std::string& alignment);
-    void _add_canvas(const CtDrawingCanvas& canvas);
+    void _add_table(const CtWidgetDesc& table, int offset, double indent, const std::string& alignment);
     void _add_rule(double indent);
     void _add_dest(CtPrintText& text, const std::string& name);
     CtPrintPicture _picture_of(const CtWidgetDesc& desc) const;
@@ -146,6 +157,13 @@ private:
     double _y{0};                        // where the next line starts
     std::set<std::string> _linkTargets;
     bool _picturesReduced{false};
+    std::function<void()> _fAlive;
+    struct PlacedLine { int page; double y; };
+    std::vector<PlacedLine> _placed;     // the lines of the last text
+    // of the node that is being added, when it has canvases
+    std::unique_ptr<CtScreenPage> _uScreen;
+    std::vector<CtDrawingCanvas> _canvases;
+    std::vector<Item> _items;            // from the top to the bottom
 };
 
 class CtExport2Pdf
@@ -153,14 +171,15 @@ class CtExport2Pdf
 public:
     explicit CtExport2Pdf(CtMainWin* pCtMainWin) : _pCtMainWin{pCtMainWin} {}
 
-    // An empty path is for the printer, that the user chooses. They throw std::runtime_error
+    // An empty path is for the printer, that the user chooses. They throw std::runtime_error, and CtExportStopped
     void node_export_print(const fs::path& pdf_filepath, const CtTreeIter& tree_iter, const CtExportOptions& options, int sel_start, int sel_end);
     void node_and_subnodes_export_print(const fs::path& pdf_filepath, const CtTreeIter& tree_iter, const CtExportOptions& options);
     void tree_export_print(const fs::path& pdf_filepath, const CtExportOptions& options);
 
 private:
     void _nodes_export_print(const fs::path& pdf_filepath, const std::vector<CtTreeIter>& top_nodes, const CtExportOptions& options);
-    void _finish(const fs::path& pdf_filepath, const std::function<void(CtPrintPages& pages)>& f_add);
+    // f_add calls its second parameter for each node that is done
+    void _finish(const fs::path& pdf_filepath, size_t numNodes, const std::function<void(CtPrintPages& pages, const std::function<void()>& f_done)>& f_add);
 
     CtMainWin* const _pCtMainWin;
 };

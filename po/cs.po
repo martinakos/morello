@@ -1538,6 +1538,16 @@ msgstr "_Tisk..."
 msgid "Print"
 msgstr "Tisk"
 
+msgid "Preparing the Pages"
+msgstr "Příprava stránek"
+
+msgid "Printing"
+msgstr "Tisk"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Dokument má pouze %s stránek."
+
 msgid "Preferences"
 msgstr "Nastavení"
 

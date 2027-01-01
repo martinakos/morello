@@ -47,6 +47,7 @@
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
+#include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -174,6 +175,31 @@ static QLineEdit* password_field(QVBoxLayout* pLayout, const CtString& name, QLi
         for (QLineEdit* pField : pEntry->window()->findChildren<QLineEdit*>()) pField->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
     });
     return pEntry;
+}
+
+void CtDialogs::fit_dialog_of_qt(QDialog& dialog)
+{
+    for (QWidget* const pWidget : dialog.findChildren<QWidget*>()) pWidget->ensurePolished();
+    for (QGroupBox* const pBox : dialog.findChildren<QGroupBox*>()) {
+        if (pBox->layout()) pBox->layout()->setContentsMargins(12, 8, 12, 12);
+    }
+    for (QTabWidget* const pTabs : dialog.findChildren<QTabWidget*>()) {
+        for (int i = 0; i < pTabs->count(); ++i) {
+            if (QLayout* const pPage = pTabs->widget(i)->layout()) {
+                pPage->setContentsMargins(12, 8, 12, 12);
+                pPage->setSpacing(12);
+            }
+        }
+    }
+    QLayout* const pLayout = dialog.layout();
+    if (not pLayout) return;
+    constexpr int margin{16};
+    pLayout->setContentsMargins(margin, 12, margin, margin);
+    pLayout->setSpacing(12);
+    int width{0};
+    // also the parts that are not shown yet
+    for (const QWidget* const pPart : dialog.findChildren<QWidget*>(QString{}, Qt::FindDirectChildrenOnly)) width = std::max(width, pPart->sizeHint().width());
+    dialog.setMinimumWidth(width + 2 * margin);
 }
 
 CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, QWidget& parent)
@@ -650,7 +676,7 @@ std::string CtDialogs::file_save_as_dialog(QWidget* pParentWin, const CtFileSele
     // With an extension to add, the question comes here: the window of the system does not know the whole name
     const bool confirmsHere = not args.extension.empty();
     while (true) {
-        std::string filepath = QFileDialog::getSaveFileName(pParentWin, _("Save File as"), proposed, name_filter(args), nullptr,
+        std::string filepath = QFileDialog::getSaveFileName(pParentWin, args.title.empty() ? CtString{_("Save File as")} : args.title, proposed, name_filter(args), nullptr,
             args.overwrite_confirmation and not confirmsHere ? QFileDialog::Options{} : QFileDialog::DontConfirmOverwrite).toStdString();
         if (filepath.empty() or not confirmsHere) return filepath;
         if (not QString::fromStdString(filepath).endsWith(QString::fromStdString(args.extension), Qt::CaseInsensitive)) filepath += args.extension;

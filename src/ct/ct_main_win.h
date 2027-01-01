@@ -134,6 +134,9 @@ public:
     void   user_activity();
     // In the middle of something that works with the pages: a window or a menu that is open, a drag, a search
     bool   is_user_busy() const;
+    // A work that reads a whole document, such as a print. No window asks something meanwhile
+    static void work_started() { ++s_numWorks; }
+    static void work_ended() { --s_numWorks; }
     // The same for the changes of an AI agent: the window with the commands to connect it does not count
     bool   is_user_busy_for_agents() const;
     // Tells the documents apart that this window and the others show. The same one when it is loaded again or saved as another file
@@ -283,6 +286,7 @@ private:
     CtToolStrip*           _pToolStrip{nullptr};
 
     bool _userActive{true};
+    static inline int s_numWorks{0};
     bool _forceExit{false};
     bool _fileSaveNeeded{false};
     bool _backgroundSaveNeeded{false};

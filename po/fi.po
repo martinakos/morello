@@ -1537,6 +1537,16 @@ msgstr "T_ulosta"
 msgid "Print"
 msgstr "Tulosta"
 
+msgid "Preparing the Pages"
+msgstr "Valmistellaan sivuja"
+
+msgid "Printing"
+msgstr "Tulostetaan"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Asiakirjassa on vain %s sivua."
+
 msgid "Preferences"
 msgstr "Asetukset"
 

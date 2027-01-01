@@ -1535,6 +1535,16 @@ msgstr "I_spis..."
 msgid "Print"
 msgstr "Ispis"
 
+msgid "Preparing the Pages"
+msgstr "Priprema stranica"
+
+msgid "Printing"
+msgstr "Ispis"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Dokument ima samo %s stranica."
+
 msgid "Preferences"
 msgstr "Postavke"
 

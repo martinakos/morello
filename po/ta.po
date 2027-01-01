@@ -1531,6 +1531,16 @@ msgstr "அச்சிடு..."
 msgid "Print"
 msgstr "அச்சிடு"
 
+msgid "Preparing the Pages"
+msgstr "பக்கங்கள் தயாராகின்றன"
+
+msgid "Printing"
+msgstr "அச்சிடப்படுகிறது"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "ஆவணத்தில் %s பக்கங்கள் மட்டுமே உள்ளன."
+
 msgid "Preferences"
 msgstr "விருப்பத்தேர்வுகள்"
 

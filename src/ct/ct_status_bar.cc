@@ -38,6 +38,8 @@ namespace {
 constexpr int CURSOR_POS_WIDTH{84};
 }
 
+static constexpr int PROGRESS_WIDTH{420}; // at most
+
 CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
  : QFrame{pParent}
 {
@@ -97,10 +99,11 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     pLayout->addWidget(_pZoom);
     _pProgressBar = new QProgressBar;
     _pProgressBar->setRange(0, 1000);
-    _pProgressBar->setMaximumWidth(300);
+    _pProgressBar->setMaximumWidth(PROGRESS_WIDTH);
     _pProgressBar->setAlignment(Qt::AlignCenter);
     pLayout->addWidget(_pProgressBar);
     _pStopButton = new QToolButton;
+    _pStopButton->setObjectName("progress_stop");
     _pStopButton->setAutoRaise(true);
     _pStopButton->setIcon(CtIcons::command_icon("ct_stop"));
     _pStopButton->setToolTip(_("Stop"));
@@ -243,14 +246,24 @@ void CtStatusBar::set_ocr_text(const CtString& text)
     _pOcr->setVisible(not text.empty());
 }
 
+bool CtStatusBar::is_stop_button(const QObject* pObject) const { return pObject == _pStopButton; }
+
 void CtStatusBar::set_progress_visible(const bool visible)
 {
     _pProgressBar->setVisible(visible);
     _pStopButton->setVisible(visible);
+    if (not visible) _pProgressBar->setMinimumWidth(0);
+    _fit_fields();
 }
 
 void CtStatusBar::set_progress(const double fraction, const CtString& text)
 {
     _pProgressBar->setValue(static_cast<int>(1000 * fraction));
     _pProgressBar->setFormat(QString{text}.replace("%", "%%"));
+    // as wide as its text. It does not get smaller again, so that it does not move all the time
+    const int width = std::min(PROGRESS_WIDTH, _pProgressBar->fontMetrics().horizontalAdvance(text) + 24);
+    if (width > _pProgressBar->minimumWidth()) {
+        _pProgressBar->setMinimumWidth(width);
+        _fit_fields();
+    }
 }

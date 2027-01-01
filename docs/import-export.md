@@ -33,8 +33,10 @@ To put the data of a CSV file in a table, press **From CSV File** in the [Insert
 
 PDF and HTML look like the page in the editor. They keep tables, drawing canvases, paragraph alignment and links between nodes.
 
+- A **PDF**, a print or an **HTML** export of a large document takes a while. The status bar shows how far it is. **Stop** beside it, or `Esc`, ends it.
 - **PDF** is always made at 100% size, whatever the zoom. A table that is too wide for the page is made smaller, and the text around it keeps its size.
-- **HTML** uses the page colours of the light theme. It can be one file, or one file for each node with the tree beside it.
+- **Drawing canvases** are over the same text, picture or table row as in the window, in a PDF and in a print. In HTML they come after the text of their page.
+- **HTML** uses the page colours of the light theme. All the nodes can be in one page, with **Single File**, or each node in a page of its own, with the tree beside it. The export is always a folder, because the pictures, the attached files and the styles are files of their own. You choose its name and place.
 
 ![The HTML export of a document in a web browser, with the tree on the left](images/html-export.png)
 

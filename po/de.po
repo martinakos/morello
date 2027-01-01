@@ -1545,6 +1545,16 @@ msgstr "_Drucken..."
 msgid "Print"
 msgstr "Drucken"
 
+msgid "Preparing the Pages"
+msgstr "Seiten werden vorbereitet"
+
+msgid "Printing"
+msgstr "Wird gedruckt"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Das Dokument hat nur %s Seiten."
+
 msgid "Preferences"
 msgstr "Einstellungen"
 

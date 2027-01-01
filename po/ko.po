@@ -1532,6 +1532,16 @@ msgstr "인쇄...(_R)"
 msgid "Print"
 msgstr "인쇄"
 
+msgid "Preparing the Pages"
+msgstr "페이지 준비 중"
+
+msgid "Printing"
+msgstr "인쇄 중"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "이 문서는 %s페이지뿐입니다."
+
 msgid "Preferences"
 msgstr "설정"
 

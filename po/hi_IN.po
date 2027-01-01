@@ -1529,6 +1529,16 @@ msgstr "प्_रिंट..."
 msgid "Print"
 msgstr "प्रिंट"
 
+msgid "Preparing the Pages"
+msgstr "पृष्ठ तैयार किए जा रहे हैं"
+
+msgid "Printing"
+msgstr "मुद्रण हो रहा है"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "दस्तावेज़ में केवल %s पृष्ठ हैं।"
+
 msgid "Preferences"
 msgstr "पसंद"
 

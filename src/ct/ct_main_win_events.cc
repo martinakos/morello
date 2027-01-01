@@ -341,7 +341,7 @@ bool CtMainWin::_is_user_busy(const QWidget* const pModalWindow, const int numWi
 {
     // The program itself is one event loop. A window, a drag and a download have another one inside of it
     return QThread::currentThread()->loopLevel() > 1 + numWindows or pModalWindow or QApplication::activePopupWidget() or
-           Qt::NoButton != QApplication::mouseButtons() or _pDrawingOverlay->is_in_the_middle() or _uCtActions->find_state().isRunning;
+           Qt::NoButton != QApplication::mouseButtons() or _pDrawingOverlay->is_in_the_middle() or _uCtActions->find_state().isRunning or s_numWorks > 0;
 }
 
 bool CtMainWin::is_user_busy() const

@@ -1597,6 +1597,16 @@ msgstr "Mór"
 
 msgid "Print"
 msgstr ""
+
+msgid "Preparing the Pages"
+msgstr "Better daıyndalýda"
+
+msgid "Printing"
+msgstr "Basyp shyǵarylýda"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Qujatta tek %s bet bar."
 "Mór\n"
 "\n"
 "Qujattyń móriniń parametrleri teńsheý"

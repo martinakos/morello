@@ -1535,6 +1535,16 @@ msgstr "Spausdinti..."
 msgid "Print"
 msgstr "Spausdinti"
 
+msgid "Preparing the Pages"
+msgstr "Ruošiami puslapiai"
+
+msgid "Printing"
+msgstr "Spausdinama"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Dokumente yra tik %s psl."
+
 msgid "Preferences"
 msgstr "Nustatymai"
 

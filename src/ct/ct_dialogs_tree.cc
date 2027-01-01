@@ -416,8 +416,8 @@ CtExporting CtDialogs::selnode_selnodeandsub_alltree_dialog(QWidget& parent,
     QRadioButton* pAllTree = f_radio(_("All the Tree"));
     pNode->setChecked(true);
     std::vector<std::pair<QCheckBox*, bool*>> options;
-    const auto f_option = [&](const CtString& label, bool* pValue) {
-        if (not pValue) return;
+    const auto f_option = [&](const CtString& label, bool* pValue) -> QCheckBox* {
+        if (not pValue) return nullptr;
         if (options.size() < 2u) { // the name is for all, the others are for the pages of an export
             auto pLine = new QFrame;
             pLine->setFrameShape(QFrame::HLine);
@@ -427,11 +427,23 @@ CtExporting CtDialogs::selnode_selnodeandsub_alltree_dialog(QWidget& parent,
         pCheck->setChecked(*pValue);
         pLayout->addWidget(pCheck);
         options.emplace_back(pCheck, pValue);
+        return pCheck;
     };
-    f_option(_("Include Node Name"), last_include_node_name);
-    f_option(_("Links Tree in Every Page"), last_index_in_page);
+    QCheckBox* const pName = f_option(_("Include Node Name"), last_include_node_name);
+    QCheckBox* const pLinksTree = f_option(_("Links Tree in Every Page"), last_index_in_page);
     f_option(_("New Node in New Page"), last_new_node_page);
-    f_option(_("Single File"), last_single_file);
+    QCheckBox* const pSingleFile = f_option(_("Single File"), last_single_file);
+    if (pName and pLinksTree and pSingleFile) {
+        // A single page of HTML has no tree, and it has the names of its nodes always. One node alone may have no name
+        const auto f_update = [=]() {
+            const bool isSingle = pSingleFile->isChecked();
+            pLinksTree->setEnabled(not isSingle);
+            pName->setEnabled(not isSingle or not (pNodeAndSub->isChecked() or pAllTree->isChecked()));
+        };
+        QObject::connect(pSingleFile, &QCheckBox::toggled, &dialog, f_update);
+        for (const QRadioButton* pRadio : {pNodeAndSub, pAllTree}) QObject::connect(pRadio, &QRadioButton::toggled, &dialog, f_update);
+        f_update();
+    }
 
     const bool accepted = run_ok_cancel(dialog, pLayout);
     for (const auto& [pCheck, pValue] : options) *pValue = pCheck->isChecked();

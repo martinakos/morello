@@ -1537,6 +1537,16 @@ msgstr "Imp_rime..."
 msgid "Print"
 msgstr "Imprime"
 
+msgid "Preparing the Pages"
+msgstr "Preparando as páginas"
+
+msgid "Printing"
+msgstr "Imprimindo"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "O documento tem apenas %s páginas."
+
 msgid "Preferences"
 msgstr "Preferências"
 

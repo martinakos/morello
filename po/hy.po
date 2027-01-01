@@ -1534,6 +1534,16 @@ msgstr "_Տպել..."
 msgid "Print"
 msgstr "Տպել"
 
+msgid "Preparing the Pages"
+msgstr "Էջերի պատրաստում"
+
+msgid "Printing"
+msgstr "Տպում"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Փաստաթուղթն ունի միայն %s էջ։"
+
 msgid "Preferences"
 msgstr "Ընտրանքներ"
 

@@ -1534,6 +1534,16 @@ msgstr "_Drukuj..."
 msgid "Print"
 msgstr "Drukuj"
 
+msgid "Preparing the Pages"
+msgstr "Przygotowywanie stron"
+
+msgid "Printing"
+msgstr "Drukowanie"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Liczba stron w dokumencie to tylko %s."
+
 msgid "Preferences"
 msgstr "Ustawienia"
 

@@ -68,6 +68,7 @@ public:
     void set_progress(double fraction, const CtString& text);
     void set_progress_stop(bool stop) { _progressStop = stop; }
     bool is_progress_stop() const { return _progressStop; }
+    bool is_stop_button(const QObject* pObject) const;
 
 protected:
     void resizeEvent(QResizeEvent* pEvent) override;

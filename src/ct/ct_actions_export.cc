@@ -43,6 +43,7 @@ void CtActions::export_print_page_setup()
     QPrinter printer{QPrinter::HighResolution};
     printer.setPageLayout(CtPageSetup::load());
     QPageSetupDialog dialog{&printer, _pCtMainWin};
+    CtDialogs::fit_dialog_of_qt(dialog);
     if (QDialog::Accepted != dialog.exec()) return;
     if (not CtPageSetup::save(printer.pageLayout())) {
         CtDialogs::error_dialog(str::format(_("Write to %s Failed"), fs::get_cherrytree_print_page_setup_cfg_filepath().string()), *_pCtMainWin);
@@ -199,6 +200,9 @@ bool CtActions::_export_print(const bool save_to_pdf, const fs::path& auto_path,
         else if (CtExporting::CURRENT_NODE_AND_SUBNODES == export_type) export2pdf.node_and_subnodes_export_print(pdf_filepath, _pCtMainWin->curr_tree_iter(), _export_options);
         else export2pdf.tree_export_print(pdf_filepath, _export_options);
     }
+    catch (const CtExportStopped&) {
+        return false;
+    }
     catch (const std::exception& e) {
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);
         return false;
@@ -214,16 +218,33 @@ bool CtActions::_export_to_html(const fs::path& auto_path, const bool auto_overw
     if (CtExporting::NONESAVE == export_type) return false;
     if (not _protected_areas_ask_before_export(export_type)) return false;
     const bool all_tree = CtExporting::ALL_TREE == export_type;
-    const fs::path folder_name = all_tree ? _pCtMainWin->get_ct_storage()->get_file_name() : fs::path{CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter())};
-    fs::path html_path;
+    const std::string name = all_tree ? _pCtMainWin->get_ct_storage()->get_file_name().string() : CtMiscUtil::get_node_hierarchical_name(_pCtMainWin->curr_tree_iter());
+    fs::path html_path = auto_path / (CtMiscUtil::clean_from_chars_not_for_filename(name) + "_HTML");
+    if (auto_path.empty()) {
+        // An export is always several files, in a folder of their own
+        CtDialogs::CtFileSelectArgs args{};
+        args.curr_folder = fs::is_directory(_pCtConfig->pickDirExport) ? _pCtConfig->pickDirExport : fs::get_home_dir();
+        args.curr_file_name = fs::prepare_export_folder(args.curr_folder, html_path, false/*overwrite_existing*/);
+        args.overwrite_confirmation = false; // a folder that is there stays as it is
+        args.title = _("Export To HTML");
+        html_path = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
+        if (html_path.empty()) return false;
+        _pCtConfig->pickDirExport = html_path.parent_path().string();
+    }
     try {
         CtExport2Html export2html{_pCtMainWin};
-        if (not export2html.prepare_html_folder(auto_path, folder_name, auto_overwrite, html_path)) return false;
+        html_path = export2html.prepare_html_folder(html_path.parent_path(), html_path.filename(), auto_overwrite);
+        export2html.show_progress(all_tree ? _pCtMainWin->get_tree_store().nodes_count() :
+            CtExporting::CURRENT_NODE_AND_SUBNODES == export_type ? 1u + _pCtMainWin->curr_tree_iter().get_children_node_ids().size() : 1u);
         if (not all_tree and CtExporting::CURRENT_NODE_AND_SUBNODES != export_type) {
             export2html.node_export_to_html(_pCtMainWin->curr_tree_iter(), _export_options, "", start, end);
         }
         else if (_export_options.single_file) export2html.nodes_all_export_to_single_html(all_tree, _export_options);
         else export2html.nodes_all_export_to_multiple_html(all_tree, _export_options);
+    }
+    catch (const CtExportStopped&) {
+        (void)fs::remove_all(html_path); // it was made for this export, and has only a part of the pages
+        return false;
     }
     catch (const std::exception& e) {
         CtDialogs::error_dialog(e.what(), *_pCtMainWin);

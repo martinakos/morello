@@ -25,12 +25,14 @@
 #pragma once
 
 #include "ct_buffer_converter.h"
+#include "ct_busy_window.h"
 #include "ct_config.h"
 #include "ct_filesystem.h"
 #include "ct_headings.h"
 #include "ct_treestore.h"
 #include "ct_types.h"
 #include <list>
+#include <optional>
 #include <set>
 
 class CtMainWin;
@@ -47,14 +49,16 @@ public:
                                       const CtTextBufferPtr& curr_buffer,
                                       const bool single_file);
 
+    // The exports of nodes show how far they are from now on, and throw CtExportStopped when the user stops them
+    void     show_progress(size_t numNodes);
     void     node_export_to_html(const CtTreeIter& tree_iter, const CtExportOptions& options, const CtString& index, const int sel_start, const int sel_end);
     void     nodes_all_export_to_multiple_html(const bool all_tree, const CtExportOptions& options);
     void     nodes_all_export_to_single_html(const bool all_tree, const CtExportOptions& options);
     // For the clipboard: the pictures are inside the text
     CtString selection_export_to_html(const CtTextBufferPtr& text_buffer, const CtTextIter& start_iter, const CtTextIter& end_iter);
     CtString table_export_to_html(const CtWidgetDesc& table);
-    // False when the user does not choose a folder
-    bool     prepare_html_folder(fs::path dir_place, fs::path new_folder, const bool export_overwrite, fs::path& export_path);
+    // Makes the folder of the export, and gives its path: without overwrite it gets a number when there is one with this name
+    fs::path prepare_html_folder(const fs::path& dir_place, const fs::path& new_folder, const bool export_overwrite);
 
     static std::string link_process_filepath(const std::string& filepath_raw, const std::string& relative_to, const bool forHtml);
     static std::string link_process_folderpath(const std::string& folderpath_raw, const std::string& relative_to, const bool forHtml);
@@ -75,6 +79,7 @@ private:
     CtString _get_canvases_html(const CtTreeIter& tree_iter, Page& page);
     CtString _get_table_html(const CtWidgetDesc& table, Page& page);
     CtString _get_doc_css() const;
+    void     _step();
     CtString _get_node_icon_html(const CtTreeIter& tree_iter);
     void     _tree_links_text_iter(const CtTreeIter& tree_iter, CtString& tree_links_text, const bool index_in_page);
     void     _write_file(const fs::path& filepath, const CtString& html_text) const;
@@ -101,4 +106,6 @@ private:
     fs::path _res_dir;
     std::set<std::string> _exported_icon_names;
     std::set<std::string> _embfile_names; // in lower case
+    std::optional<CtBusyWindow> _busy;
+    size_t _numNodes{0}, _numDone{0};
 };

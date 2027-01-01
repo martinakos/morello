@@ -83,6 +83,8 @@ public:
     static QSize stored_display_size_of(const CtWidgetDesc& desc);
     // For other programs: as it is saved, with at most two pixels for each one of its display size
     static CtPixbufPtr export_pixbuf_of(const CtWidgetDesc& desc);
+    // The same, as a PNG file. Empty when it cannot be read
+    static std::string export_png_of(const CtWidgetDesc& desc, QSize& size);
 
     CtPixbufPtr get_orig_pixbuf() const override;
     QSize get_display_size() const override { return _displaySize; }

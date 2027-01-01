@@ -1536,6 +1536,16 @@ msgstr "Afd_rukken..."
 msgid "Print"
 msgstr "Afdrukken"
 
+msgid "Preparing the Pages"
+msgstr "Pagina's voorbereiden"
+
+msgid "Printing"
+msgstr "Bezig met afdrukken"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Het document heeft maar %s pagina's."
+
 msgid "Preferences"
 msgstr "Instellingen"
 

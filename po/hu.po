@@ -1535,6 +1535,16 @@ msgstr "_Nyomtatás..."
 msgid "Print"
 msgstr "Nyomtatás"
 
+msgid "Preparing the Pages"
+msgstr "Oldalak előkészítése"
+
+msgid "Printing"
+msgstr "Nyomtatás"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "A dokumentum csak %s oldalas."
+
 msgid "Preferences"
 msgstr "Beállítások"
 

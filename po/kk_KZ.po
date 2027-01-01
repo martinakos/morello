@@ -1596,6 +1596,16 @@ msgstr "Мөр"
 
 msgid "Print"
 msgstr ""
+
+msgid "Preparing the Pages"
+msgstr "Беттер дайындалуда"
+
+msgid "Printing"
+msgstr "Басып шығарылуда"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Құжатта тек %s бет бар."
 "Мөр\n"
 "\n"
 "Құжаттың мөрiнiң параметрлерi теңшеу"

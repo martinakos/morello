@@ -212,6 +212,20 @@ CtImagePng::CtImagePng(CtPageContext* pContext, const CtWidgetDesc& desc, QWidge
     return limited == size ? pixbuf : pixbuf->scale_simple(limited.width(), limited.height());
 }
 
+/*static*/std::string CtImagePng::export_png_of(const CtWidgetDesc& desc, QSize& size)
+{
+    size = size_of(desc);
+    if (size == size.boundedTo(2 * display_size_of(desc))) {
+        // The file as it is in the document: making it again takes much longer. A whole one ends with an IEND block
+        std::string content = CtBase64::decode(desc.getContent());
+        if (content.size() > 24u and 0 == content.compare(1, 3, "PNG") and 0 == content.compare(content.size() - 8u, 4, "IEND")) return content;
+    }
+    const CtPixbufPtr pixbuf = export_pixbuf_of(desc);
+    if (not pixbuf) return {};
+    size = QSize{pixbuf->get_width(), pixbuf->get_height()};
+    return pixbuf->to_png();
+}
+
 CtPixbufPtr CtImagePng::get_orig_pixbuf() const
 {
     if (not _rOrigPixbuf) _rOrigPixbuf = pixbuf_of(_desc);

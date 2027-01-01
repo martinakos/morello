@@ -1535,6 +1535,16 @@ msgstr "_Tiskaj..."
 msgid "Print"
 msgstr "Tiskaj"
 
+msgid "Preparing the Pages"
+msgstr "Priprava strani"
+
+msgid "Printing"
+msgstr "Tiskanje"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Število strani v dokumentu je samo %s."
+
 msgid "Preferences"
 msgstr "Nastavitve"
 

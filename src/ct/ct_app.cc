@@ -33,6 +33,7 @@
 #include "ct_i18n.h"
 #include "ct_logging.h"
 #include "ct_main_win.h"
+#include "ct_status_bar.h"
 #include "ct_misc_utils.h"
 #include "ct_protected_area.h"
 #include "ct_storage_control.h"
@@ -285,7 +286,10 @@ void CtApp::kill()
     _isKilled = true;
     _uAgentServer->stop();
     save_unsaved();
-    for (CtMainWin* pWin : _windows) pWin->force_exit() = true;
+    for (CtMainWin* pWin : _windows) {
+        pWin->force_exit() = true;
+        pWin->get_status_bar().set_progress_stop(true); // of a print that goes on
+    }
     QCoreApplication::exit(0);
 }
 

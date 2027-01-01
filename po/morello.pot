@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 13:14+0100\n"
+"POT-Creation-Date: 2027-01-01 20:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1162,6 +1162,19 @@ msgstr ""
 msgid "The Printer Does Not Work"
 msgstr ""
 
+msgid "Preparing the Pages"
+msgstr ""
+
+msgid "Printing"
+msgstr ""
+
+msgid "Export To PDF"
+msgstr ""
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr ""
+
 msgid "Warning: One or More Images Were Reduced to Enter the Page!"
 msgstr ""
 
@@ -2306,9 +2319,6 @@ msgid "Export"
 msgstr ""
 
 msgid "Export To _PDF"
-msgstr ""
-
-msgid "Export To PDF"
 msgstr ""
 
 msgid "Export To _HTML"

@@ -1599,6 +1599,16 @@ msgstr "Печать"
 
 msgid "Print"
 msgstr ""
+
+msgid "Preparing the Pages"
+msgstr "Подготовка страниц"
+
+msgid "Printing"
+msgstr "Печать"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Число страниц в документе: всего %s."
 "Печать\n"
 "\n"
 "Настроить параметры печати документа"

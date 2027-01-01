@@ -1529,6 +1529,16 @@ msgstr "打印(_R)"
 msgid "Print"
 msgstr "打印"
 
+msgid "Preparing the Pages"
+msgstr "正在准备页面"
+
+msgid "Printing"
+msgstr "正在打印"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "此文档只有 %s 页。"
+
 msgid "Preferences"
 msgstr "设置"
 

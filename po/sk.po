@@ -1539,6 +1539,16 @@ msgstr "Tlač.."
 msgid "Print"
 msgstr "Tlač"
 
+msgid "Preparing the Pages"
+msgstr "Príprava strán"
+
+msgid "Printing"
+msgstr "Tlačí sa"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Dokument má iba %s strán."
+
 msgid "Preferences"
 msgstr "Nastavenia"
 

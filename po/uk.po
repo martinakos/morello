@@ -1536,6 +1536,16 @@ msgstr "Друк..."
 msgid "Print"
 msgstr "Друк"
 
+msgid "Preparing the Pages"
+msgstr "Підготовка сторінок"
+
+msgid "Printing"
+msgstr "Друк"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Кількість сторінок у документі: лише %s."
+
 msgid "Preferences"
 msgstr "Налаштування"
 

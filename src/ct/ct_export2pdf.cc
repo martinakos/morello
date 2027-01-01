@@ -26,6 +26,7 @@
 #include "ct_headings.h"
 #include "ct_buffer_converter.h"
 #include "ct_config.h"
+#include "ct_dialogs.h"
 #include "ct_drawing.h"
 #include "ct_icons.h"
 #include "ct_image.h"
@@ -33,6 +34,7 @@
 #include "ct_logging.h"
 #include "ct_main_win.h"
 #include "ct_misc_utils.h"
+#include "ct_screen_page.h"
 #include "ct_status_bar.h"
 #include "ct_table_ops.h"
 #include "ct_table_style.h"
@@ -459,12 +461,13 @@ void CtPrintText::draw_line(CtCairo& cr, const size_t idx, const double x, const
 
 // ---- CtPrintPages
 
-CtPrintPages::CtPrintPages(CtMainWin* pCtMainWin, const QPageLayout& pageLayout)
+CtPrintPages::CtPrintPages(CtMainWin* pCtMainWin, const QPageLayout& pageLayout, std::function<void()> f_alive/*= {}*/)
  : _pCtMainWin{pCtMainWin}
  , _pCtConfig{pCtMainWin->get_ct_config()}
  , _pContext{new_pango_context()}
  , _paper{pageLayout.fullRect(QPageLayout::Point).size()}
  , _area{pageLayout.paintRect(QPageLayout::Point)}
+ , _fAlive{std::move(f_alive)}
 {
 }
 
@@ -497,10 +500,13 @@ void CtPrintPages::_place(const double height, const std::function<DrawFunc(doub
 
 void CtPrintPages::_add_text(const std::shared_ptr<CtPrintText>& pText, const double indent, const std::string& alignment)
 {
+    if (_fAlive) _fAlive();
     const double width = std::max(50.0, _area.width() - indent);
     if (pText->lay_out(width, width, _area.height() * 0.95, alignment)) _picturesReduced = true;
+    _placed.clear();
     for (size_t i = 0; i < pText->lines().size(); ++i) {
         _place(pText->lines()[i].height, [&](const double y) {
+            _placed.push_back({size() - 1, y});
             return [pText, i, indent, y](CtCairo& cr, const std::set<std::string>* pLinkTargets) { pText->draw_line(cr, i, indent, y, pLinkTargets); };
         });
     }
@@ -553,8 +559,12 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
     double indent{0};
     std::string alignment;
     bool line_empty{true};       // nothing in this line of the document yet
-    const auto f_end_line = [&]() {
+    int line_start{start};       // of what is in pText
+    const auto f_end_line = [&](const int line_end) {
+        if (_uScreen) _keep_canvases_whole(line_start, line_end);
         _add_text(pText, indent, alignment);
+        if (_uScreen) _note_text(*pText, line_start, line_end, indent);
+        line_start = line_end;
         pText = f_new();
         line_empty = true;
     };
@@ -575,9 +585,10 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
         if (pAnchor) {
             const CtWidgetDesc desc = pAnchor->widget_desc(0);
             if (CtAnchWidgType::TableRich == desc.type or CtAnchWidgType::HorizLine == desc.type) {
-                if (not line_empty) f_end_line();
+                if (not line_empty) f_end_line(offset);
                 f_line_style();
-                if (CtAnchWidgType::TableRich == desc.type) _add_table(desc, indent, alignment.empty() ? desc.getJustification() : alignment);
+                line_start = offset + 1;
+                if (CtAnchWidgType::TableRich == desc.type) _add_table(desc, offset, indent, alignment.empty() ? desc.getJustification() : alignment);
                 else _add_rule(indent);
                 line_empty = true;
                 after_block = true;
@@ -600,7 +611,8 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
             if (i > 0) {
                 offset += static_cast<int>(lines[i - 1].size()) + 1;
                 if (after_block) after_block = false;
-                else f_end_line();
+                else f_end_line(offset - 1);
+                line_start = offset;
             }
             if (lines[i].isEmpty()) {
                 // An empty line may still have the tags of the alignment
@@ -613,7 +625,7 @@ void CtPrintPages::_add_buffer(const CtTextBufferPtr& pBuffer, const int start, 
             pText->add_text(lines[i], attributes, link);
         }
     });
-    if (not line_empty) f_end_line();
+    if (not line_empty) f_end_line(end);
 }
 
 void CtPrintPages::add_node(const CtTreeIter& tree_iter, const bool include_node_name, const int sel_start, const int sel_end)
@@ -630,11 +642,14 @@ void CtPrintPages::add_node(const CtTreeIter& tree_iter, const bool include_node
         _add_text(pTitle, 0, "");
         _add_text(std::make_shared<CtPrintText>(_pCtConfig, _pContext), 0, "");
     }
+    if (sel_end < 0) _canvases = tree_iter.get_drawing_canvases();
+    _canvases.erase(std::remove_if(_canvases.begin(), _canvases.end(), [](const CtDrawingCanvas& canvas) { return canvas.width <= 0.0 or canvas.height <= 0.0; }), _canvases.end());
+    if (not _canvases.empty()) _uScreen = std::make_unique<CtScreenPage>(_pCtMainWin, tree_iter);
     _add_buffer(pBuffer, std::max(0, sel_start), sel_end < 0 ? pBuffer->get_char_count() : sel_end, tree_iter.get_node_id(), include_node_name ? "" : dest);
-    if (sel_end < 0) {
-        // The canvases float over the page: they go after its text
-        for (const CtDrawingCanvas& canvas : tree_iter.get_drawing_canvases()) _add_canvas(canvas);
-    }
+    if (_uScreen) _add_canvases(_canvases);
+    _uScreen.reset();
+    _canvases.clear();
+    _items.clear();
 }
 
 void CtPrintPages::add_contents(const std::vector<CtTreeIter>& top_nodes)
@@ -670,19 +685,179 @@ void CtPrintPages::_add_rule(const double indent)
     });
 }
 
-void CtPrintPages::_add_canvas(const CtDrawingCanvas& canvas)
+// ---- The canvases, over the same text as in the window
+
+void CtPrintPages::_note_text(const CtPrintText& text, const int start, const int end, const double indent)
 {
-    if (canvas.width <= 0.0 or canvas.height <= 0.0) return;
-    const double scale = std::min({1.0, _area.width() / canvas.width, _area.height() / canvas.height});
-    if (scale < 0.999) _picturesReduced = true;
+    const CtScreenPage::Place shown = _uScreen->place_of_text(start, end);
+    const std::vector<CtPrintText::Line>& lines = text.lines();
+    double total{0.0};
+    for (const CtPrintText::Line& line : lines) total += line.height;
+    // one item for the lines that are on the same page, with its part of the height in the window
+    double before{0.0};
+    for (size_t i = 0; i < lines.size();) {
+        const size_t first = i;
+        double height{0.0}, left{lines[i].x}, right{lines[i].x + lines[i].width};
+        for (; i < lines.size() and _placed[i].page == _placed[first].page; ++i) {
+            height += lines[i].height;
+            left = std::min(left, lines[i].x);
+            right = std::max(right, lines[i].x + lines[i].width);
+        }
+        const double top = _placed[first].y, bottom = _placed[i - 1].y + lines[i - 1].height + LINE_SPACE;
+        QRectF screen = shown.rect;
+        if (total > 0.0) {
+            screen.setTop(shown.rect.top() + shown.rect.height() * before / total);
+            screen.setHeight(shown.rect.height() * height / total);
+        }
+        before += height;
+        _items.push_back({screen, _placed[first].page, QRectF{QPointF{indent + left, top}, QPointF{indent + right, bottom}}, shown.isOneLine and 1u == lines.size()});
+    }
+}
+
+void CtPrintPages::_keep_canvases_whole(const int start, const int end)
+{
+    // the text on paper is a little smaller than in the window, and the pictures are not
+    constexpr double SIZE_ON_PAPER{0.9};
+    const QRectF text = _uScreen->place_of_text(start, end).rect;
+    for (const CtDrawingCanvas& canvas : _canvases) {
+        if (canvas.y < text.top() or canvas.y >= text.bottom()) continue;
+        const double needed = (canvas.y + canvas.height - text.top()) * SIZE_ON_PAPER;
+        if (_y > 0 and needed <= _area.height() and _y + needed > _area.height()) return new_page();
+    }
+}
+
+// paper is the place of the whole canvas. Only the part between these heights is drawn
+void CtPrintPages::_draw_canvas(const CtDrawingCanvas& canvas, const int page, const QRectF& paper, const double fromTop, const double toBottom)
+{
     const auto pCanvas = std::make_shared<CtDrawingCanvas>(canvas);
-    _place(canvas.height * scale, [&](const double y) {
-        return [pCanvas, scale, y](CtCairo& cr, const std::set<std::string>*) {
-            cr.save();
-            CtDrawingOverlay::render_for_export(cr, *pCanvas, 0.0, y, scale);
-            cr.restore();
-        };
+    const QRectF part{-_area.x(), fromTop, _paper.width(), toBottom - fromTop};
+    _pages.at(static_cast<size_t>(page)).push_back([pCanvas, paper, part](CtCairo& cr, const std::set<std::string>*) {
+        cr.save();
+        cr.rectangle(part.x(), part.y(), part.width(), part.height());
+        cr.clip();
+        cr.translate(paper.x(), paper.y());
+        cr.scale(paper.width() / pCanvas->width, paper.height() / pCanvas->height);
+        CtDrawingOverlay::render_for_export(cr, *pCanvas, 0.0, 0.0, 1.0);
+        cr.restore();
     });
+}
+
+void CtPrintPages::_add_canvases(const std::vector<CtDrawingCanvas>& canvases)
+{
+    const double scale = _uScreen->text_scale();
+    const double margin = _uScreen->margin();
+    const double screenEnd = _items.empty() ? margin : _items.back().screen.bottom();
+    const double paperEnd = _y; // on the last page
+    const int lastPage = size() - 1;
+    // What comes after this node is below its canvases
+    const auto f_ends_at = [this](const int page, const double y) { if (page == size() - 1) _y = std::max(_y, std::min(y, _area.height())); };
+    std::vector<const CtDrawingCanvas*> below; // those after the end of the text
+    for (const CtDrawingCanvas& canvas : canvases) {
+        const QRectF shown{canvas.x, canvas.y, canvas.width, canvas.height};
+        std::vector<const Item*> items;
+        for (const Item& item : _items) if (item.screen.bottom() > shown.top() and item.screen.top() < shown.bottom()) items.push_back(&item);
+        if (items.empty()) {
+            below.push_back(&canvas);
+            continue;
+        }
+        // A frame around a word that touches the line above or below it is not cut because of that
+        constexpr double TOUCHES{14.0};
+        const auto f_is_touched = [&](const int page) {
+            double covered{0.0};
+            for (const Item* const pItem : items) if (pItem->page == page) covered += pItem->screen.intersected(QRectF{pItem->screen.left(), shown.top(), pItem->screen.width(), shown.height()}).height();
+            return covered < TOUCHES;
+        };
+        if (items.front()->page != items.back()->page and f_is_touched(items.front()->page)) {
+            for (const int page = items.front()->page; items.front()->page == page;) items.erase(items.begin());
+        }
+        if (items.front()->page != items.back()->page and f_is_touched(items.back()->page)) {
+            for (const int page = items.back()->page; items.back()->page == page;) items.pop_back();
+        }
+        for (size_t i = 0; i < items.size();) {
+            // the part of it that is over the text of one page
+            const size_t first = i;
+            const int page = items[i]->page;
+            while (i < items.size() and items[i]->page == page) ++i;
+            const auto f_y = [&](const double y) {
+                const Item* pItem = items[first];
+                for (size_t n = first; n < i and items[n]->screen.top() <= y; ++n) pItem = items[n];
+                if (y > pItem->screen.bottom()) return pItem->paper.bottom() + (y - pItem->screen.bottom()) * scale;
+                if (y < pItem->screen.top()) return pItem->paper.top() - (pItem->screen.top() - y) * scale;
+                return pItem->paper.top() + (y - pItem->screen.top()) * pItem->paper.height() / std::max(1.0, pItem->screen.height());
+            };
+            const double from = 0u == first ? shown.top() : items[first]->screen.top();
+            const double to = items.size() == i ? shown.bottom() : items[i - 1]->screen.bottom();
+            const double top = f_y(from), bottom = f_y(to);
+            double scaleY = to > from ? (bottom - top) / (to - from) : scale;
+
+            // sideways it follows what it covers most
+            const Item* pBelow{nullptr};
+            double most{0.0};
+            for (size_t n = first; n < i; ++n) {
+                const QRectF covered = items[n]->screen.intersected(shown);
+                if (covered.width() * covered.height() <= most) continue;
+                most = covered.width() * covered.height();
+                pBelow = items[n];
+            }
+            if (not pBelow) pBelow = items[first];
+            double scaleX = pBelow->isOneLine and pBelow->screen.width() > 20.0 ? pBelow->paper.width() / pBelow->screen.width() : scale;
+            double x = pBelow->paper.left() + (shown.left() - pBelow->screen.left()) * scaleX;
+            // a little wider or higher keeps it over its text. More than that and a circle is no circle any more
+            if (scaleX / scaleY > 1.3 or scaleY / scaleX > 1.3) scaleX = scaleY = std::min(scaleX, scaleY);
+            if (shown.width() * scaleX > _area.width()) {
+                const double smaller = _area.width() / (shown.width() * scaleX);
+                scaleX *= smaller;
+                scaleY *= smaller;
+                _picturesReduced = true;
+            }
+            x = std::clamp(x, -_area.x(), std::max(-_area.x(), _area.width() - shown.width() * scaleX));
+            const QRectF paper{x, top - (from - shown.top()) * scaleY, shown.width() * scaleX, shown.height() * scaleY};
+            const double end = items.size() == i ? paper.bottom() : bottom;
+            // a little of it can be in the margins of the paper
+            const bool isInMargin = items.size() == i and end <= _area.height() + TOUCHES;
+            _draw_canvas(canvas, page, paper, 0u == first ? paper.top() : top, isInMargin ? end : std::min(end, _area.height()));
+            if (isInMargin) {
+                f_ends_at(page, end);
+                continue;
+            }
+            // what goes beyond the end of the page is on the next one
+            if (items.size() != i) continue;
+            int nextPage{page};
+            for (double done = _area.height(); end > done; done += _area.height()) {
+                ++nextPage;
+                while (nextPage >= size()) new_page();
+                _draw_canvas(canvas, nextPage, paper.translated(0.0, -done), 0.0, std::min(end - done, _area.height()));
+            }
+            f_ends_at(nextPage, end - (nextPage - page) * _area.height());
+        }
+    }
+    if (below.empty()) return;
+
+    // Together, as they are in the window, for an arrow from one to the other
+    double top{below.front()->y}, bottom{0.0}, right{0.0};
+    for (const CtDrawingCanvas* const pCanvas : below) {
+        top = std::min(top, pCanvas->y);
+        bottom = std::max(bottom, pCanvas->y + pCanvas->height);
+        right = std::max(right, pCanvas->x + pCanvas->width - margin);
+    }
+    const double fitting = std::min(scale, _area.width() / std::max(1.0, right));
+    if (fitting < scale * 0.999) _picturesReduced = true;
+    const double height = (bottom - top) * fitting;
+    const double wanted = (size() - 1 == lastPage ? paperEnd : _y) + (top - screenEnd) * fitting;
+    double start = std::max(wanted, 0.0);
+    if (start + height > _area.height()) {
+        if (_y > 0 and height <= _area.height()) new_page();
+        start = height <= _area.height() ? 0.0 : std::min(start, std::max(0.0, _area.height() - 50.0));
+    }
+    const int firstPage = size() - 1;
+    for (int n = 0; n * _area.height() < start + height; ++n) {
+        while (firstPage + n >= size()) new_page();
+        for (const CtDrawingCanvas* const pCanvas : below) {
+            const QRectF paper{(pCanvas->x - margin) * fitting, start + (pCanvas->y - top) * fitting - n * _area.height(), pCanvas->width * fitting, pCanvas->height * fitting};
+            if (paper.bottom() > 0.0 and paper.top() < _area.height()) _draw_canvas(*pCanvas, firstPage + n, paper, std::max(0.0, paper.top()), std::min(paper.bottom(), _area.height()));
+        }
+        _y = std::min(_area.height(), start + height - n * _area.height() + LINE_SPACE);
+    }
 }
 
 namespace {
@@ -742,7 +917,7 @@ struct PrintTable
 
 } // namespace
 
-void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, const std::string& alignment)
+void CtPrintPages::_add_table(const CtWidgetDesc& table, const int offset, const double indent, const std::string& alignment)
 {
     const size_t numRows = CtTableOps::num_rows(table);
     const size_t numCols = CtTableOps::num_cols(table);
@@ -752,6 +927,7 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
     const CtTextBufferPtr pBuffer = _pCtMainWin->get_new_text_buffer();
     pTable->rows.resize(numRows);
     for (size_t row = 0; row < numRows; ++row) {
+        if (_fAlive) _fAlive();
         for (size_t col = 0; col < numCols; ++col) {
             PrintTable::Cell cell;
             cell.pText = std::make_shared<CtPrintText>(_pCtConfig, _pContext);
@@ -812,6 +988,7 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
     if (CtConst::TAG_PROP_VAL_CENTER == alignment) x += (available - drawnWidth) / 2;
     else if (CtConst::TAG_PROP_VAL_RIGHT == alignment) x += available - drawnWidth;
 
+    if (_uScreen) _keep_canvases_whole(offset, offset + 1);
     // As many rows as there is room for on each page, always with the header above them
     size_t next{1};
     bool headerDrawn{false};
@@ -842,6 +1019,7 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
             height = pTable->rowHeights[row] * scale;
             end = row + 1;
         }
+        const bool isFirstPart = not headerDrawn;
         headerDrawn = true;
         if (height > _area.height()) {
             partScale = scale * _area.height() / height;
@@ -849,6 +1027,15 @@ void CtPrintPages::_add_table(const CtWidgetDesc& table, const double indent, co
             _picturesReduced = true;
         }
         _place(height, [&](const double y) {
+            if (_uScreen) {
+                double rowY{y};
+                for (const size_t row : part) {
+                    const double rowHeight = pTable->rowHeights[row] * partScale;
+                    // the header above the other parts is not in the window
+                    if (row > 0u or isFirstPart) _items.push_back({_uScreen->rect_of_row(offset, row), size() - 1, QRectF{x, rowY, pTable->width() * partScale, rowHeight}, true});
+                    rowY += rowHeight;
+                }
+            }
             return [pTable, part, x, y, partScale](CtCairo& cr, const std::set<std::string>* pLinkTargets) {
                 cr.save();
                 cr.translate(x, y);
@@ -889,7 +1076,7 @@ void CtPrintPages::_draw_page(CtCairo& cr, const int page, const std::set<std::s
     cr.restore();
 }
 
-void CtPrintPages::write_pdf(const fs::path& filepath) const
+void CtPrintPages::write_pdf(const fs::path& filepath, const std::vector<int>& pages/*= {}*/, const std::function<void(size_t)>& f_page/*= {}*/) const
 {
     const auto f_fail = [&filepath](const std::string& reason) {
         throw std::runtime_error(str::format(_("Write to %s Failed"), filepath.string()) + (reason.empty() ? "" : "\n" + reason));
@@ -904,9 +1091,19 @@ void CtPrintPages::write_pdf(const fs::path& filepath) const
     std::string error;
     {
         CtCairo cr{pSurface};
-        for (int page = 0; page < size(); ++page) {
-            _draw_page(cr, page, &_linkTargets);
-            cairo_show_page(cr.cobj());
+        const size_t num = pages.empty() ? _pages.size() : pages.size();
+        try {
+            for (size_t i = 0; i < num; ++i) {
+                if (f_page) f_page(i);
+                // a link to a page that is not there, or that is there two times, is an error
+                _draw_page(cr, pages.empty() ? static_cast<int>(i) : pages[i], pages.empty() ? &_linkTargets : nullptr);
+                cairo_show_page(cr.cobj());
+            }
+        }
+        catch (...) {
+            cairo_surface_finish(pSurface);
+            cairo_surface_destroy(pSurface);
+            throw; // the file that was there stays
         }
         error = cr.error();
     }
@@ -919,68 +1116,125 @@ void CtPrintPages::write_pdf(const fs::path& filepath) const
 
 // ---- CtExport2Pdf
 
-static void print_pages(CtMainWin* pCtMainWin, const CtPrintPages& pages, const QPageLayout& pageLayout)
+// The printer, or the file, that the user chooses. None when the window is cancelled
+static std::unique_ptr<QPrinter> ask_printer(CtMainWin* pCtMainWin, const QPageLayout& pageLayout, int& first, int& last)
 {
-    if (pCtMainWin->no_gui()) return;
     static QString s_printerName; // the last one that was used
-    QPrinter printer{QPrinter::HighResolution};
-    if (not s_printerName.isEmpty()) printer.setPrinterName(s_printerName);
-    printer.setPageLayout(pageLayout);
-    printer.setFullPage(true);
-    QPrintDialog dialog{&printer, pCtMainWin};
-    dialog.setMinMax(1, pages.size());
+    auto uPrinter = std::make_unique<QPrinter>(QPrinter::HighResolution);
+    if (not s_printerName.isEmpty()) uPrinter->setPrinterName(s_printerName);
+    uPrinter->setPageLayout(pageLayout);
+    uPrinter->setFullPage(true);
+    QPrintDialog dialog{uPrinter.get(), pCtMainWin};
+    // the number of pages is not known yet: to count them takes long in a large document
+    constexpr int MAX_PAGE{99999};
+    dialog.setMinMax(1, MAX_PAGE);
     dialog.setOptions(QAbstractPrintDialog::PrintPageRange | QAbstractPrintDialog::PrintToFile | QAbstractPrintDialog::PrintCollateCopies);
-    if (QDialog::Accepted != dialog.exec()) return;
-    s_printerName = printer.printerName();
-    printer.setFullPage(true);
-
-    int first{1}, last{pages.size()};
+    CtDialogs::fit_dialog_of_qt(dialog);
+    if (QDialog::Accepted != dialog.exec()) return {};
+    s_printerName = uPrinter->printerName();
+    uPrinter->setFullPage(true);
+    first = 1;
+    last = MAX_PAGE;
     if (QAbstractPrintDialog::PageRange == dialog.printRange()) {
-        first = std::max(1, printer.fromPage());
-        if (printer.toPage() > 0) last = std::min(last, printer.toPage());
+        first = std::max(1, uPrinter->fromPage());
+        if (uPrinter->toPage() > 0) last = std::max(first, uPrinter->toPage());
     }
-    if (QPrinter::LastPageFirst == printer.pageOrder()) std::swap(first, last);
+    return uPrinter;
+}
+
+// The pages to print, one after the other
+static std::vector<int> pages_to_print(const QPrinter& printer, const int first, const int last, const int copies)
+{
+    std::vector<int> pages;
+    for (int page = first; page <= last; ++page) pages.push_back(page - 1);
+    if (QPrinter::LastPageFirst == printer.pageOrder()) std::reverse(pages.begin(), pages.end());
+    std::vector<int> ret;
+    if (copies <= 1 or printer.collateCopies()) {
+        for (int copy = 0; copy < std::max(1, copies); ++copy) ret.insert(ret.end(), pages.begin(), pages.end());
+    }
+    else {
+        for (const int page : pages) ret.insert(ret.end(), static_cast<size_t>(copies), page);
+    }
+    return ret;
+}
+
+static void print_pages(const CtPrintPages& pages, QPrinter& printer, const std::vector<int>& toPrint, const std::function<void(size_t)>& f_page)
+{
     QPainter painter;
     if (not painter.begin(&printer)) throw std::runtime_error(_("The Printer Does Not Work"));
     // Each page is painted as a picture: the printer gets the same page that the PDF file has
     const double dpi = std::clamp(printer.resolution(), 150, 300);
-    const int step = first <= last ? 1 : -1;
-    const int copies = printer.supportsMultipleCopies() ? 1 : std::max(1, printer.copyCount());
-    bool started{false};
-    for (int copy = 0; copy < copies; ++copy) {
-        for (int page = first; page != last + step; page += step) {
-            if (started) printer.newPage();
-            started = true;
+    try {
+        for (size_t i = 0; i < toPrint.size(); ++i) {
+            f_page(i);
+            if (i > 0) printer.newPage();
             QImage image{(pages.paper_size() * dpi / 72.0).toSize(), QImage::Format_ARGB32_Premultiplied};
             image.fill(Qt::white);
             {
                 CtCairo cr{image};
                 cr.scale(dpi / 72.0, dpi / 72.0);
-                pages.draw_page(cr, page - 1);
+                pages.draw_page(cr, toPrint[i]);
             }
             const QRectF paper = printer.pageLayout().fullRectPixels(printer.resolution());
             painter.drawImage(QRectF{QPointF{0, 0}, image.size().scaled(paper.size().toSize(), Qt::KeepAspectRatio)}, image);
         }
     }
+    catch (...) {
+        printer.abort(); // nothing is printed
+        throw;
+    }
     painter.end();
     if (QPrinter::Error == printer.printerState()) throw std::runtime_error(_("The Printer Does Not Work"));
 }
 
-void CtExport2Pdf::_finish(const fs::path& pdf_filepath, const std::function<void(CtPrintPages& pages)>& f_add)
+void CtExport2Pdf::_finish(const fs::path& pdf_filepath, const size_t numNodes, const std::function<void(CtPrintPages& pages, const std::function<void()>& f_done)>& f_add)
 {
-    const QPageLayout pageLayout = CtPageSetup::load();
-    CtPrintPages pages{_pCtMainWin, pageLayout};
-    f_add(pages);
-    if (pdf_filepath.empty()) print_pages(_pCtMainWin, pages, pageLayout);
-    else pages.write_pdf(pdf_filepath);
-    if (pages.pictures_reduced()) {
-        _pCtMainWin->get_status_bar().update_status(_("Warning: One or More Images Were Reduced to Enter the Page!"));
+    QPageLayout pageLayout = CtPageSetup::load();
+    std::unique_ptr<QPrinter> uPrinter;
+    int first{1}, last{1};
+    if (pdf_filepath.empty()) {
+        if (_pCtMainWin->no_gui()) return;
+        uPrinter = ask_printer(_pCtMainWin, pageLayout, first, last);
+        if (not uPrinter) return;
+        // the paper can be another one now
+        pageLayout.setPageSize(uPrinter->pageLayout().pageSize(), pageLayout.minimumMargins());
+        pageLayout.setOrientation(uPrinter->pageLayout().orientation());
     }
+    bool isReduced{false};
+    {
+        std::optional<CtBusyWindow> busy;
+        if (not _pCtMainWin->no_gui()) busy.emplace(_pCtMainWin, 300/*ms*/, false/*withKeyboard*/);
+        const auto f_step = [&busy](const size_t done, const size_t total, const CtString& what) {
+            if (busy and not busy->step(done, total, what + ": " + std::to_string(done) + " / " + std::to_string(total))) throw CtExportStopped{};
+        };
+        size_t done{0};
+        const CtString preparing = _("Preparing the Pages"), printing = _("Printing"), writing = _("Export To PDF");
+        CtPrintPages pages{_pCtMainWin, pageLayout, [&]() { f_step(done, numNodes, preparing); }};
+        f_add(pages, [&done]() { ++done; });
+        if (not uPrinter) {
+            pages.write_pdf(pdf_filepath, {}, [&](const size_t page) { f_step(page, static_cast<size_t>(pages.size()), writing); });
+        }
+        else {
+            if (first > pages.size()) throw std::runtime_error(str::format(_("The document has only %s pages."), pages.size()));
+            const bool isFile = QPrinter::PdfFormat == uPrinter->outputFormat() and not uPrinter->outputFileName().isEmpty();
+            const int copies = not isFile and uPrinter->supportsMultipleCopies() ? 1 : uPrinter->copyCount();
+            const std::vector<int> toPrint = pages_to_print(*uPrinter, first, std::min(last, pages.size()), copies);
+            const auto f_page = [&](const size_t page) { f_step(page, toPrint.size(), printing); };
+            // a file gets the text as text, as in an export: it is smaller, and much faster than pages that are pictures
+            if (isFile) {
+                const bool isAll = 1 == copies and 1 == first and last >= pages.size() and QPrinter::FirstPageFirst == uPrinter->pageOrder();
+                pages.write_pdf(fs::path{uPrinter->outputFileName().toStdString()}, isAll ? std::vector<int>{} : toPrint, f_page);
+            }
+            else print_pages(pages, *uPrinter, toPrint, f_page);
+        }
+        isReduced = pages.pictures_reduced();
+    }
+    if (isReduced) _pCtMainWin->get_status_bar().update_status(_("Warning: One or More Images Were Reduced to Enter the Page!"));
 }
 
 void CtExport2Pdf::node_export_print(const fs::path& pdf_filepath, const CtTreeIter& tree_iter, const CtExportOptions& options, const int sel_start, const int sel_end)
 {
-    _finish(pdf_filepath, [&](CtPrintPages& pages) { pages.add_node(tree_iter, options.include_node_name, sel_start, sel_end); });
+    _finish(pdf_filepath, 1u, [&](CtPrintPages& pages, const std::function<void()>&) { pages.add_node(tree_iter, options.include_node_name, sel_start, sel_end); });
 }
 
 void CtExport2Pdf::node_and_subnodes_export_print(const fs::path& pdf_filepath, const CtTreeIter& tree_iter, const CtExportOptions& options)
@@ -997,7 +1251,13 @@ void CtExport2Pdf::tree_export_print(const fs::path& pdf_filepath, const CtExpor
 
 void CtExport2Pdf::_nodes_export_print(const fs::path& pdf_filepath, const std::vector<CtTreeIter>& top_nodes, const CtExportOptions& options)
 {
-    _finish(pdf_filepath, [&](CtPrintPages& pages) {
+    size_t numNodes{0};
+    std::function<void(const CtTreeIter&)> f_count = [&](const CtTreeIter& tree_iter) {
+        ++numNodes;
+        for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_count(child);
+    };
+    for (const CtTreeIter& tree_iter : top_nodes) f_count(tree_iter);
+    _finish(pdf_filepath, numNodes, [&](CtPrintPages& pages, const std::function<void()>& f_done) {
         // A single page has nothing to go to
         if (top_nodes.size() > 1 or (not top_nodes.empty() and top_nodes.front().first_child())) pages.add_contents(top_nodes);
         bool first{true};
@@ -1006,6 +1266,7 @@ void CtExport2Pdf::_nodes_export_print(const fs::path& pdf_filepath, const std::
             else if (options.new_node_page) pages.new_page();
             else pages.add_space();
             pages.add_node(tree_iter, options.include_node_name);
+            f_done();
             for (CtTreeIter child = tree_iter.first_child(); child; ++child) f_node(child);
         };
         for (const CtTreeIter& tree_iter : top_nodes) f_node(tree_iter);

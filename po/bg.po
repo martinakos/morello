@@ -1537,6 +1537,16 @@ msgstr "Печат..."
 msgid "Print"
 msgstr "Печат"
 
+msgid "Preparing the Pages"
+msgstr "Подготвяне на страниците"
+
+msgid "Printing"
+msgstr "Отпечатване"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Документът има само %s страници."
+
 msgid "Preferences"
 msgstr "Настроики"
 

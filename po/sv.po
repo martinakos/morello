@@ -1532,6 +1532,16 @@ msgstr "Skriv _ut..."
 msgid "Print"
 msgstr "Skriv ut"
 
+msgid "Preparing the Pages"
+msgstr "Förbereder sidorna"
+
+msgid "Printing"
+msgstr "Skriver ut"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Dokumentet har bara %s sidor."
+
 msgid "Preferences"
 msgstr "Inställningar"
 

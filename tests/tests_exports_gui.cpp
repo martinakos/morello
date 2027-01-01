@@ -26,11 +26,30 @@
 #include "ct_parser.h"
 #include "ct_storage_xml.h"
 #include "ct_table_ops.h"
+#include "ct_dialogs.h"
+#include "ct_object_host.h"
+#include "ct_status_bar.h"
+#include "ct_table.h"
+#include "ct_text_view.h"
 #include "tests_gui_common.h"
+#include <QDesktopServices>
+#include <QFileDialog>
+#include <QLineEdit>
+#include <QCheckBox>
+#include <QMessageBox>
+#include <QPointer>
+#include <QPrintDialog>
+#include <QPrinter>
 #include <QProcess>
+#include <QProgressBar>
+#include <QRadioButton>
 #include <QRegularExpression>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTextBrowser>
+#include <QTimer>
+#include <QToolButton>
 #include <QUrl>
 #include <regex>
 #ifdef __linux__
@@ -286,6 +305,72 @@ TEST_F(ExportsGuiTest, PdfLinks)
     close_window(pWin);
 }
 
+// In the window with what to export, the options that do nothing cannot be chosen
+TEST_F(ExportsGuiTest, OptionsOfASingleFile)
+{
+    CtMainWin* pWin = open_document(richTableDoc);
+    bool name{true}, linksTree{true}, singleFile{false};
+    int numShown{0};
+    CtDialogs::set_no_gui(false);
+    // the widgets of the window, in their order
+    const auto f_show = [&](bool* pLinksTree, const std::function<void(const QList<QRadioButton*>&, const QList<QCheckBox*>&)>& f_check) {
+        QTimer::singleShot(0, pWin, [&]() {
+            auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            ASSERT_TRUE(pDialog);
+            f_check(pDialog->findChildren<QRadioButton*>(), pDialog->findChildren<QCheckBox*>());
+            ++numShown;
+            pDialog->accept();
+        });
+        (void)CtDialogs::selnode_selnodeandsub_alltree_dialog(*pWin, true/*also_selection*/, &name, nullptr, pLinksTree, &singleFile);
+    };
+    f_show(&linksTree, [](const QList<QRadioButton*>& nodes, const QList<QCheckBox*>& options) {
+        ASSERT_EQ(4, nodes.size());
+        ASSERT_EQ(3, options.size());
+        for (const bool isSingle : {false, true, false, true}) {
+            options[2]->setChecked(isSingle);
+            for (int i = 0; i < 4; ++i) {
+                SCOPED_TRACE(std::to_string(i) + (isSingle ? " one file" : " files"));
+                nodes[i]->setChecked(true);
+                EXPECT_EQ(not isSingle or i < 2, options[0]->isEnabled()); // the name of one node alone
+                EXPECT_EQ(not isSingle, options[1]->isEnabled());
+                EXPECT_TRUE(options[2]->isEnabled());
+            }
+        }
+    });
+    // they keep their values, and it is the same when the window opens again
+    EXPECT_TRUE(name and linksTree and singleFile);
+    f_show(&linksTree, [](const QList<QRadioButton*>&, const QList<QCheckBox*>& options) { EXPECT_FALSE(options[1]->isEnabled()); });
+    // in a single file of plain text, the names can be left out
+    f_show(nullptr, [](const QList<QRadioButton*>& nodes, const QList<QCheckBox*>& options) {
+        ASSERT_EQ(2, options.size());
+        nodes[3]->setChecked(true);
+        EXPECT_TRUE(options[0]->isEnabled());
+    });
+    CtDialogs::set_no_gui(true);
+    EXPECT_EQ(3, numShown);
+    close_window(pWin);
+}
+
+// A picture goes to HTML as it is in the document, and a damaged one is made again or left out
+TEST_F(ExportsGuiTest, PicturesAsTheyAre)
+{
+    QImage image{64, 48, QImage::Format_RGB32};
+    image.fill(Qt::red);
+    const CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+    const std::string png = CtBase64::decode(desc.getContent());
+    QSize size;
+    EXPECT_EQ(png, CtImagePng::export_png_of(desc, size));
+    EXPECT_EQ(image.size(), size);
+    CtWidgetDesc small = desc;
+    small.setProperty("display_width", "16");
+    small.setProperty("display_height", "12");
+    EXPECT_EQ(QSize(32, 24), QImage::fromData(QByteArray::fromStdString(CtImagePng::export_png_of(small, size))).size());
+    EXPECT_EQ(QSize(32, 24), size);
+    CtWidgetDesc damaged = desc;
+    damaged.contentData = CtBase64::encode(png.substr(0, 30));
+    EXPECT_EQ("", CtImagePng::export_png_of(damaged, size));
+}
+
 // The links of a table of contents go to the headings, that have no anchor
 TEST_F(ExportsGuiTest, LinksToHeadings)
 {
@@ -374,7 +459,7 @@ TEST_F(ExportsGuiTest, PdfOfPictureAndCanvas)
         }
     }
     EXPECT_GT(red, 300000);
-    EXPECT_GT(green, 50000);
+    EXPECT_GT(green, 30000); // over a picture that is smaller on paper, and as much smaller
     pages.write_pdf(dir() / "pictures.pdf");
     EXPECT_NE(std::string::npos, pdf_content(dir() / "pictures.pdf").find("(http://picture.com)"));
     close_window(pWin);
@@ -715,3 +800,540 @@ TEST_F(ExportsGuiTest, PdfWithoutRoomForTheEnd)
     close_window(pWin);
 }
 #endif
+
+// ---- A print of a long document: it goes on in a window that answers
+
+#if !defined(_WIN32) && !defined(__APPLE__) // there the system draws the window of the printer
+class PrintGuiTest : public ExportsGuiTest
+{
+protected:
+    void SetUp() override {
+        ExportsGuiTest::SetUp();
+        CtDialogs::set_no_gui(true);
+        _document = dir() / "long.ctbx";
+        ASSERT_TRUE(fs::copy_file(richTableDoc, _document));
+        _pWin = _app.create_window(false/*no_gui*/);
+        ASSERT_TRUE(_pWin->file_open(_document, "", ""));
+        _pWin->resize(900, 600);
+        _pWin->show();
+        for (int i = 0; i < NUM; ++i) {
+            (void)_pWin->get_ct_actions()->node_child_exist_or_create(CtTreeIter{}, "page" + std::to_string(i));
+            std::string lines;
+            for (int line = 0; line < 30; ++line) lines += "text" + std::to_string(i) + " of the line " + std::to_string(line) + "\n";
+            _pWin->curr_buffer()->set_text(lines);
+        }
+        ASSERT_TRUE(_pWin->file_save(false));
+        ASSERT_TRUE(_pWin->file_open(_document, "", "", true/*is_reload*/));
+        QApplication::processEvents();
+    }
+    void TearDown() override {
+        CtDialogs::set_no_gui(true);
+        if (_pWin) close_window(_pWin);
+        ExportsGuiTest::TearDown();
+    }
+    size_t num_loaded() {
+        size_t num{0};
+        _pWin->get_tree_store().foreach([&num](CtTreeIter& treeIter) { num += treeIter.get_node_buffer_already_loaded() ? 1u : 0u; return false; });
+        return num;
+    }
+    QWidget* progress() { return _pWin->get_status_bar().findChild<QProgressBar*>(); }
+    // Chooses the whole tree with a new page for each node, and a PDF file. f_during is called while it is printed
+    void print(const fs::path& filepath, const std::function<void()>& f_during = {}, const int first = 0, const int last = 0) {
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pPrint = qobject_cast<QPrintDialog*>(pModal)) {
+                _loadedBefore = num_loaded();
+                pPrint->findChild<QLineEdit*>("filename")->setText(CtString{filepath.string()});
+                if (first > 0) {
+                    pPrint->findChild<QRadioButton*>("printRange")->setChecked(true);
+                    pPrint->findChild<QSpinBox*>("to")->setValue(last);
+                    pPrint->findChild<QSpinBox*>("from")->setValue(first);
+                }
+                pPrint->accept();
+            }
+            else if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                if (QAbstractButton* const pYes = pBox->button(QMessageBox::Yes)) return pYes->click(); // to write over a file
+                _message += pBox->text();
+                pBox->buttons().at(0)->click();
+            }
+            else if (auto pDialog = qobject_cast<QDialog*>(pModal)) {
+                pDialog->findChildren<QRadioButton*>().at(3)->setChecked(true); // the whole tree
+                pDialog->accept();
+            }
+            else if (progress()->isVisible()) {
+                const QString text = static_cast<QProgressBar*>(progress())->text();
+                _shown.insert(text);
+                EXPECT_GE(progress()->width(), progress()->fontMetrics().horizontalAdvance(text)) << text.toStdString();
+                if (f_during) f_during();
+            }
+        });
+        timer.start(5);
+        CtDialogs::set_no_gui(false);
+        _pWin->get_ct_actions()->export_print();
+        CtDialogs::set_no_gui(true);
+        // everything is as before
+        EXPECT_FALSE(progress()->isVisible());
+        EXPECT_TRUE(_pWin->get_text_view().isEnabled());
+        EXPECT_FALSE(_pWin->is_user_busy());
+    }
+    static constexpr int NUM{400};
+    fs::path _document;
+    QPointer<CtMainWin> _pWin;
+    size_t _loadedBefore{0};
+    std::set<QString> _shown;
+    QString _message;
+};
+
+TEST_F(PrintGuiTest, ToAFile)
+{
+    const fs::path filepath = dir() / "print.pdf";
+    print(filepath);
+    EXPECT_LT(_loadedBefore, 5u) << "the window of the printer comes before the pages are made";
+    EXPECT_GE(_shown.size(), 2u);
+    for (const QString& text : _shown) EXPECT_TRUE(text.contains(" / ")) << text.toStdString();
+    const CtString text = pdf_text(filepath);
+    if (text.empty()) GTEST_SKIP() << "no pdftotext";
+    for (const char* words : {"text0 of the line 29", "text200 of the line 0", "text399 of the line 29"}) EXPECT_NE(CtString::npos, text.find(words)) << words;
+    EXPECT_LT(fs::file_size(filepath), 3000000u) << "the pages are text, and no pictures";
+}
+
+TEST_F(PrintGuiTest, SomePages)
+{
+    const fs::path filepath = dir() / "print.pdf";
+    print(filepath, {}, 20, 22);
+    const CtString text = pdf_text(filepath);
+    if (text.empty()) GTEST_SKIP() << "no pdftotext";
+    for (const char* page : {"20/", "21/", "22/"}) EXPECT_NE(CtString::npos, text.find(page)) << page;
+    for (const char* page : {"19/", "23/"}) EXPECT_EQ(CtString::npos, text.find(page)) << page;
+    // more than there are
+    fs::remove(filepath);
+    print(filepath, {}, 90000, 90001);
+    EXPECT_TRUE(_message.contains("pages")) << _message.toStdString();
+    EXPECT_FALSE(fs::exists(filepath));
+}
+
+// A file that was there stays when the user stops
+TEST_F(PrintGuiTest, StopWithEscapeAndWithTheButton)
+{
+    const fs::path filepath = dir() / "print.pdf";
+    ASSERT_TRUE(fs::file_set_contents(filepath.string(), "the file of before"));
+    const std::vector<std::function<void()>> stops{
+        [this]() { QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Escape); },
+        [this]() { QTest::mouseClick(_pWin->get_status_bar().findChild<QToolButton*>("progress_stop"), Qt::LeftButton); },
+        [this]() { _pWin->close(); }};
+    for (size_t i = 0; i < stops.size(); ++i) {
+        SCOPED_TRACE(i);
+        print(filepath, stops[i]);
+        ASSERT_TRUE(_pWin and _pWin->isVisible());
+        EXPECT_EQ("the file of before", fs::file_get_contents(filepath.string()));
+        EXPECT_EQ("", _message.toStdString());
+    }
+}
+
+// Nothing that the user types or clicks meanwhile changes the document
+TEST_F(PrintGuiTest, NothingChangesMeanwhile)
+{
+    const std::string before = _pWin->curr_buffer()->get_text().raw();
+    const size_t nodes = _pWin->get_tree_store().nodes_count();
+    print(dir() / "print.pdf", [this]() {
+        EXPECT_TRUE(_pWin->is_user_busy());
+        QTest::keyClicks(&_pWin->get_text_view(), "x");
+        QTest::keyClick(_pWin.data(), Qt::Key_N, Qt::ControlModifier);
+        QTest::keyClick(_pWin.data(), Qt::Key_Z, Qt::ControlModifier);
+    });
+    EXPECT_GE(_shown.size(), 2u);
+    EXPECT_EQ(before, _pWin->curr_buffer()->get_text().raw());
+    EXPECT_EQ(nodes, _pWin->get_tree_store().nodes_count());
+    EXPECT_FALSE(_pWin->get_file_save_needed());
+}
+
+// The same for an export to HTML
+class HtmlProgressTest : public PrintGuiTest
+{
+protected:
+    void SetUp() override {
+        PrintGuiTest::SetUp();
+        ASSERT_TRUE(fs::mkdir_with_parents(target().string()));
+        _pickDirExport = CtConfig::GetCtConfig()->pickDirExport;
+        CtConfig::GetCtConfig()->pickDirExport = target().string();
+        // pictures that are shown much smaller than they are, which have to be made again
+        QImage image{1600, 1200, QImage::Format_RGB32};
+        for (int y = 0; y < image.height(); ++y) for (int x = 0; x < image.width(); ++x) image.setPixel(x, y, qRgb(x * y % 251, x % 256, y % 256));
+        CtWidgetDesc desc = CtImagePng::make_desc(CtPixbuf::create(image));
+        desc.setProperty("display_width", "600");
+        desc.setProperty("display_height", "450");
+        CtNodeContent content;
+        for (int i = 0; i < 15; ++i) { content.append(desc); content.append("\n"); }
+        set_page(_pWin, content);
+        QDesktopServices::setUrlHandler("file", &_opened, "setSource"); // instead of the program for folders
+    }
+    void TearDown() override {
+        QDesktopServices::unsetUrlHandler("file");
+        CtConfig::GetCtConfig()->pickDirExport = _pickDirExport;
+        PrintGuiTest::TearDown();
+    }
+    fs::path target() { return dir() / "to"; }
+    void export_html(const bool singleFile, const std::function<void()>& f_during = {}) {
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QWidget* const pModal = QApplication::activeModalWidget();
+            if (auto pFolder = qobject_cast<QFileDialog*>(pModal)) {
+                auto pName = pFolder->findChild<QLineEdit*>("fileNameEdit");
+                _proposed = pName->text();
+                if (not _name.isEmpty()) pName->setText(_name);
+                QMetaObject::invokeMethod(pFolder, "accept");
+            }
+            else if (auto pBox = qobject_cast<QMessageBox*>(pModal)) {
+                _message += pBox->text();
+                pBox->buttons().at(0)->click();
+            }
+            else if (auto pDialog = qobject_cast<QDialog*>(pModal)) {
+                pDialog->findChildren<QRadioButton*>().at(3)->setChecked(true); // the whole tree
+                pDialog->findChildren<QCheckBox*>().last()->setChecked(singleFile);
+                pDialog->accept();
+            }
+            else if (progress()->isVisible()) {
+                _shown.insert(static_cast<QProgressBar*>(progress())->text());
+                if (f_during) f_during();
+            }
+        });
+        timer.start(5);
+        CtDialogs::set_no_gui(false);
+        _pWin->get_ct_actions()->export_to_html();
+        CtDialogs::set_no_gui(true);
+        EXPECT_EQ("", _message.toStdString());
+        EXPECT_FALSE(progress()->isVisible());
+        EXPECT_TRUE(_pWin->get_text_view().isEnabled());
+        EXPECT_FALSE(_pWin->is_user_busy());
+    }
+    std::string _pickDirExport;
+    fs::path folder() { return target() / "long.ctbx_HTML"; }
+    QTextBrowser _opened;
+    QString _proposed;
+    QString _name; // empty for the proposed one
+};
+
+TEST_F(HtmlProgressTest, AllTheTree)
+{
+    for (const bool singleFile : {false, true}) {
+        SCOPED_TRACE(singleFile);
+        _shown.clear();
+        _opened.setSource(QUrl{});
+        export_html(singleFile);
+        EXPECT_GE(_shown.size(), 2u);
+        for (const QString& text : _shown) EXPECT_TRUE(text.contains(" / " + QString::number(_pWin->get_tree_store().nodes_count()))) << text.toStdString();
+        const fs::path made = singleFile ? target() / "long.ctbx_HTML002" : folder();
+        EXPECT_EQ(made.filename().string(), fs::path{_proposed.toStdString()}.filename().string());
+        EXPECT_EQ(made.string(), _opened.source().toLocalFile().toStdString());
+        std::string html;
+        for (const fs::path& file : fs::get_dir_entries(made)) if (file.extension() == ".html") html += read_file(file);
+        for (const char* words : {"text0 of the line 29", "text399 of the line 29", "-15.png"}) EXPECT_NE(std::string::npos, html.find(words)) << words;
+        EXPECT_EQ(QSize(1200, 900), QImage(CtString{(made / "images" / (std::to_string(_pWin->get_tree_store().get_ct_iter_first().get_node_id()) + "-15.png")).string()}).size());
+    }
+}
+
+// The user writes another name, and maybe another place
+TEST_F(HtmlProgressTest, NameOfTheFolder)
+{
+    const fs::path other = dir() / "other";
+    ASSERT_TRUE(fs::mkdir_with_parents(other.string()));
+    _name = "My pages";
+    export_html(false);
+    EXPECT_TRUE(fs::is_regular_file(target() / "My pages" / "index.html"));
+    EXPECT_FALSE(fs::exists(folder()));
+    _name = CtString{(other / "v1.0 notes").string()};
+    export_html(true);
+    EXPECT_TRUE(fs::is_regular_file(other / "v1.0 notes" / "index.html"));
+    EXPECT_EQ((other / "v1.0 notes").string(), _opened.source().toLocalFile().toStdString());
+    EXPECT_EQ(other.string(), CtConfig::GetCtConfig()->pickDirExport);
+}
+
+// Nothing stays of an export that was stopped, and an older one is as it was
+TEST_F(HtmlProgressTest, Stop)
+{
+    ASSERT_TRUE(fs::mkdir_with_parents(folder().string()));
+    ASSERT_TRUE(fs::file_set_contents((folder() / "index.html").string(), "the export of before"));
+    const std::vector<std::function<void()>> stops{
+        [this]() { QTest::keyClick(&_pWin->get_text_view(), Qt::Key_Escape); },
+        [this]() { QTest::mouseClick(_pWin->get_status_bar().findChild<QToolButton*>("progress_stop"), Qt::LeftButton); },
+        [this]() { _pWin->close(); }};
+    for (size_t i = 0; i < stops.size(); ++i) {
+        for (const bool singleFile : {false, true}) {
+            SCOPED_TRACE(std::to_string(i) + (singleFile ? " one file" : " files"));
+            export_html(singleFile, stops[i]);
+            ASSERT_TRUE(_pWin and _pWin->isVisible());
+            EXPECT_TRUE(_opened.source().isEmpty());
+            EXPECT_EQ(1u, fs::get_dir_entries(target()).size());
+            EXPECT_EQ("the export of before", read_file(folder() / "index.html"));
+        }
+    }
+}
+#endif // !_WIN32 && !__APPLE__
+
+// ---- The drawings are printed over the same text as in the window
+
+class CanvasPrintTest : public ExportsGuiTest
+{
+protected:
+    void SetUp() override {
+        ExportsGuiTest::SetUp();
+        _rtFont = config()->rtFont;
+        _pWin = open_shown(richTableDoc);
+        _pWin->resize(1100, 700);
+        _pWin->get_tree_view().set_cursor_safe(tree_iter());
+        QApplication::processEvents();
+    }
+    void TearDown() override {
+        config()->rtFont = _rtFont;
+        close_window(_pWin);
+        ExportsGuiTest::TearDown();
+    }
+    CtConfig* config() { return CtConfig::GetCtConfig(); }
+    CtTreeIter tree_iter() { return _pWin->get_tree_store().get_ct_iter_first(); }
+    CtTextView& view() { return _pWin->get_text_view(); }
+    void set_content(const CtNodeContent& content, const bool isWrapped = true) {
+        tree_iter().set_node_line_wrap(isWrapped);
+        view().set_line_wrap(isWrapped);
+        set_page(_pWin, content);
+        view().finish_layout();
+        QApplication::processEvents();
+    }
+    static void add_lines(CtNodeContent& content, const int num) {
+        for (int i = 0; i < num; ++i) content.append("line " + std::to_string(i) + (0 == i % 5 ? " with many more words, so many that the line has to be wrapped in the window and also on the paper, at another word, as it happens in all the notes of real people who write a lot" : "") + "\n");
+    }
+    // A word with a red background
+    static void add_mark(CtNodeContent& content) { content.append("MARK", {{"background", "#ff0000"}}); }
+    // Where the word is, as the places of the canvases
+    QRectF mark() {
+        const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+        const int offset = static_cast<int>(pBuffer->get_slice(pBuffer->begin(), pBuffer->end()).find("MARK"));
+        const QRect first = view().get_iter_rect(pBuffer->get_iter_at_offset(offset)), last = view().get_iter_rect(pBuffer->get_iter_at_offset(offset + 3));
+        const QRectF rect = QRectF{first.united(last)}.translated(view().scroll_offset());
+        const double zoom = _pWin->get_rt_zoom_scale_factor();
+        return QRectF{rect.topLeft() / zoom, rect.size() / zoom};
+    }
+    // A green frame, 6 pixels wide, inside of this place
+    static CtDrawingCanvas frame(const QRectF& rect) {
+        CtDrawingCanvas canvas;
+        canvas.x = rect.x();
+        canvas.y = rect.y();
+        canvas.width = rect.width();
+        canvas.height = rect.height();
+        canvas.cornerRadius = 0;
+        canvas.bgOpacity = 0;
+        CtDrawingStroke stroke;
+        stroke.type = CtDrawingElementType::Rectangle;
+        stroke.color = "#00ff00";
+        stroke.lineWidth = 6;
+        stroke.points = {{3, 3}, {rect.width() - 3, rect.height() - 3}};
+        canvas.strokes = {stroke};
+        return canvas;
+    }
+    struct Found { QRect red, green; };
+    // What each page has of both colours
+    std::vector<Found> print(const std::vector<CtDrawingCanvas>& canvases, const bool isTwice = false) {
+        tree_iter().set_drawing_canvases(canvases);
+        CtPrintPages pages{_pWin, CtPageSetup::load()};
+        pages.add_node(tree_iter(), false);
+        if (isTwice) pages.add_node(tree_iter(), false);
+        std::vector<Found> ret;
+        for (int page = 0; page < pages.size(); ++page) {
+            QImage image{pages.paper_size().toSize(), QImage::Format_ARGB32_Premultiplied};
+            image.fill(Qt::white);
+            {
+                CtCairo cr{image};
+                pages.draw_page(cr, page);
+            }
+            Found found;
+            for (int y = 0; y < image.height(); ++y) {
+                const auto pLine = reinterpret_cast<const QRgb*>(image.constScanLine(y));
+                for (int x = 0; x < image.width(); ++x) {
+                    const QRgb c = pLine[x];
+                    if (qRed(c) > 200 and qGreen(c) < 60 and qBlue(c) < 60) found.red = found.red.united(QRect{x, y, 1, 1});
+                    if (qGreen(c) > 200 and qRed(c) < 60 and qBlue(c) < 60) found.green = found.green.united(QRect{x, y, 1, 1});
+                }
+            }
+            ret.push_back(found);
+        }
+        _picturesReduced = pages.pictures_reduced();
+        return ret;
+    }
+    // The frame is around the red place, and not much larger
+    void expect_around(const std::vector<Found>& pages) {
+        int num{0};
+        for (const Found& page : pages) {
+            EXPECT_EQ(page.red.isNull(), page.green.isNull()) << "on the same page";
+            if (page.red.isNull()) continue;
+            ++num;
+            EXPECT_TRUE(page.green.adjusted(-1, -1, 1, 1).contains(page.red)) << page.green.x() << "," << page.green.y() << " " << page.green.width() << "x" << page.green.height() << " around "
+                                                  << page.red.x() << "," << page.red.y() << " " << page.red.width() << "x" << page.red.height();
+            EXPECT_LT(page.green.width(), page.red.width() + 32);
+            EXPECT_LT(page.green.height(), page.red.height() + 32);
+        }
+        EXPECT_EQ(1, num);
+    }
+    static constexpr int ROOM{9};
+    CtString _rtFont;
+    CtMainWin* _pWin{nullptr};
+    bool _picturesReduced{false};
+};
+
+// At many places of the page, also just before and after the end of a sheet
+TEST_F(CanvasPrintTest, FrameAroundAWord)
+{
+    for (const int lines : {0, 1, 6, 17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 75}) {
+        SCOPED_TRACE(lines);
+        CtNodeContent content;
+        add_lines(content, lines);
+        content.append("some words before the ");
+        add_mark(content);
+        content.append(" and after it\n");
+        add_lines(content, 4);
+        set_content(content);
+        expect_around(print({frame(mark().adjusted(-ROOM, -ROOM, ROOM, ROOM))}));
+        if (HasFailure()) return;
+    }
+}
+
+TEST_F(CanvasPrintTest, OtherLines)
+{
+    for (const std::map<std::string, std::string>& attributes : std::vector<std::map<std::string, std::string>>{
+             {{"justification", "center"}}, {{"justification", "right"}}, {{"indent", "2"}}, {{"scale", "h1"}}}) {
+        SCOPED_TRACE(attributes.begin()->first + " " + attributes.begin()->second);
+        CtNodeContent content;
+        add_lines(content, 7);
+        content.append("words ", attributes);
+        auto marked = attributes;
+        marked["background"] = "#ff0000";
+        content.append("MARK", marked);
+        content.append(" words\n", attributes);
+        set_content(content);
+        expect_around(print({frame(mark().adjusted(-ROOM, -ROOM, ROOM, ROOM))}));
+    }
+}
+
+// The places of the drawings are the ones without zoom. In a narrow window, or without wrapping, the lines end elsewhere
+TEST_F(CanvasPrintTest, ZoomAndWidthOfTheWindow)
+{
+    CtNodeContent content;
+    add_lines(content, 22);
+    add_mark(content);
+    content.append(" at the start\n");
+    for (const int width : {700, 1500}) {
+        for (const bool isWrapped : {true, false}) {
+            for (const int zoomSteps : {0, 8, -4}) {
+                SCOPED_TRACE(std::to_string(width) + " " + std::to_string(isWrapped) + " " + std::to_string(zoomSteps));
+                _pWin->resize(width, 700);
+                QApplication::processEvents();
+                set_content(content, isWrapped);
+                for (int i = 0; i < std::abs(zoomSteps); ++i) _pWin->zoom_text(zoomSteps > 0);
+                view().finish_layout();
+                QApplication::processEvents();
+                const auto pages = print({frame(mark().adjusted(-ROOM, -ROOM, ROOM, ROOM))});
+                _pWin->zoom_text(std::nullopt);
+                expect_around(pages);
+                if (HasFailure()) return;
+            }
+        }
+    }
+}
+
+// In a picture, and on a row of a table that goes on on the next page
+TEST_F(CanvasPrintTest, PicturesAndTables)
+{
+    const auto f_rect = [this](const CtAnchWidgType type) {
+        for (const CtChildAnchorPtr& pAnchor : _pWin->curr_buffer()->get_child_anchors()) {
+            if (pAnchor->desc.type != type and pAnchor->widget_desc(0).type != type) continue;
+            return QRectF{view().get_object_host()->anchor_rect(_pWin->curr_buffer()->get_iter_at_child_anchor(pAnchor))}.translated(view().scroll_offset());
+        }
+        return QRectF{};
+    };
+    QImage image{400, 300, QImage::Format_RGB32};
+    image.fill(Qt::white);
+    for (int y = 200; y < 230; ++y) for (int x = 300; x < 350; ++x) image.setPixelColor(x, y, Qt::red);
+    for (const int lines : {3, 25, 33, 38}) {
+        SCOPED_TRACE(lines);
+        CtNodeContent content;
+        add_lines(content, lines);
+        content.append(CtImagePng::make_desc(CtPixbuf::create(image)));
+        content.append("\n");
+        add_lines(content, 3);
+        set_content(content);
+        const QRectF picture = f_rect(CtAnchWidgType::ImagePng);
+        expect_around(print({frame(QRectF{picture.x() + 300, picture.y() + 200, 50, 30}.adjusted(-ROOM, -ROOM, ROOM, ROOM))}));
+        if (HasFailure()) return;
+    }
+    for (const size_t row : {0u, 4u, 20u, 39u}) {
+        SCOPED_TRACE(row);
+        CtNodeContent content;
+        add_lines(content, 12);
+        std::vector<std::vector<CtCellContent>> cells(40, std::vector<CtCellContent>(2));
+        for (size_t i = 0; i < cells.size(); ++i) cells[i][0].textSpans.emplace_back(CtString{"row " + std::to_string(i)}, i == row ? std::map<std::string, std::string>{{"background", "#ff0000"}} : std::map<std::string, std::string>{});
+        content.append(CtTableOps::make_table(cells, 100));
+        content.append("\n");
+        set_content(content);
+        const auto pTable = dynamic_cast<CtTableRich*>(get_anchored_widget(_pWin->curr_buffer()->get_iter_at_child_anchor(_pWin->curr_buffer()->get_child_anchors().at(0))));
+        ASSERT_TRUE(pTable);
+        const QRectF table = f_rect(CtAnchWidgType::TableRich);
+        const CtTextView* const pCell = pTable->get_cell_view(row, 0);
+        const QRectF cell{table.topLeft() + pCell->mapTo(pTable, QPoint{0, 0}), pCell->size()};
+        // the text takes a part of its cell
+        const std::vector<Found> pages = print({frame(cell.adjusted(-ROOM, -ROOM, ROOM, ROOM))});
+        // the header is above each part of the table, and the drawing only above the first one
+        int num{0};
+        for (const Found& page : pages) {
+            if (page.green.isNull()) continue;
+            ++num;
+            EXPECT_TRUE(page.green.contains(page.red)) << page.green.y() << " " << page.green.height() << " around " << page.red.y() << " " << page.red.height();
+            EXPECT_LT(page.green.height(), page.red.height() + 40);
+        }
+        EXPECT_EQ(1, num);
+        if (HasFailure()) return;
+    }
+}
+
+// After the end of the text, and in a page without text. The next page starts below it
+TEST_F(CanvasPrintTest, BelowTheText)
+{
+    for (const int lines : {0, 2, 36}) {
+        SCOPED_TRACE(lines);
+        CtNodeContent content;
+        add_lines(content, lines);
+        set_content(content);
+        const double end = view().document()->size().height();
+        CtDrawingCanvas first = frame({100, end + 50, 100, 60}), second = frame({300, end + 90, 100, 60});
+        second.strokes[0].color = "#ff0000";
+        const std::vector<Found> pages = print({first, second}, true/*isTwice*/);
+        int num{0};
+        for (const Found& page : pages) {
+            EXPECT_EQ(page.red.isNull(), page.green.isNull());
+            if (page.red.isNull()) continue;
+            ++num;
+            // one beside the other as in the window. Two times on one page they are together in these places
+            EXPECT_NEAR(150, page.red.left() - page.green.left(), 3);
+            EXPECT_GT(page.red.bottom(), page.green.bottom());
+        }
+        EXPECT_GE(num, 1);
+    }
+}
+
+// Higher and wider than the paper: all of it is printed, inside the paper
+TEST_F(CanvasPrintTest, LargerThanThePaper)
+{
+    CtNodeContent content;
+    add_lines(content, 90);
+    set_content(content);
+    const std::vector<Found> pages = print({frame({20, 300, 3000, 1900})});
+    EXPECT_TRUE(_picturesReduced);
+    int num{0};
+    for (const Found& page : pages) num += page.green.isNull() ? 0 : 1;
+    EXPECT_GE(num, 1);
+    const QSize paper = QPageLayout{CtPageSetup::load()}.fullRect(QPageLayout::Point).size().toSize();
+    for (const Found& page : pages) EXPECT_TRUE(page.green.isNull() or (page.green.left() > 0 and page.green.right() < paper.width() - 1));
+    // one that is only too high goes on on the next sheet
+    const std::vector<Found> high = print({frame({20, 300, 300, 1900})});
+    num = 0;
+    for (const Found& page : high) num += page.green.isNull() ? 0 : 1;
+    EXPECT_GE(num, 2);
+}

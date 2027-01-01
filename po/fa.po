@@ -1532,6 +1532,16 @@ msgstr "چاپ..."
 msgid "Print"
 msgstr "چاپ"
 
+msgid "Preparing the Pages"
+msgstr "در حال آماده‌سازی صفحه‌ها"
+
+msgid "Printing"
+msgstr "در حال چاپ"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "سند فقط %s صفحه دارد."
+
 msgid "Preferences"
 msgstr "تنظیمات"
 

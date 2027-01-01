@@ -1536,6 +1536,16 @@ msgstr "Stam_pa..."
 msgid "Print"
 msgstr "Stampa"
 
+msgid "Preparing the Pages"
+msgstr "Preparazione delle pagine"
+
+msgid "Printing"
+msgstr "Stampa in corso"
+
+#, c-format
+msgid "The document has only %s pages."
+msgstr "Il documento ha solo %s pagine."
+
 msgid "Preferences"
 msgstr "Preferenze"
 
