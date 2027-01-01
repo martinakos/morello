@@ -30,6 +30,7 @@
 #include <QDir>
 #include <QTemporaryDir>
 #include "tests_common.h"
+#include <limits>
 #include <cstdint>
 #include <thread>
 #include <clocale>
@@ -592,12 +593,21 @@ TEST(MiscUtilsGroup, version_split)
 {
     using Version = std::vector<int64_t>;
     // the program and a release tag
-    ASSERT_EQ((Version{1, 0, 0}), CtStrUtil::version_split("1.0.0"));
-    ASSERT_EQ((Version{1, 12, 3}), CtStrUtil::version_split("v1.12.3"));
+    constexpr int64_t FINAL{std::numeric_limits<int64_t>::max()};
+    ASSERT_EQ((Version{1, 0, 0, FINAL}), CtStrUtil::version_split("1.0.0"));
+    ASSERT_EQ((Version{1, 12, 3, FINAL}), CtStrUtil::version_split("v1.12.3"));
+    ASSERT_EQ((Version{1, 0, 0, 1}), CtStrUtil::version_split("v1.0.0-beta1"));
+    ASSERT_TRUE(CtStrUtil::version_split("1.0.0-beta").empty());
+    ASSERT_TRUE(CtStrUtil::version_split("1.0.0~beta1").empty());
+    ASSERT_FALSE(CtStrUtil::version_split(CtConst::CT_VERSION).empty());
     ASSERT_TRUE(CtStrUtil::version_split("1.7.4+docmodel23").empty());
     ASSERT_TRUE(CtStrUtil::version_split("").empty());
     // compared as numbers
     ASSERT_LT(CtStrUtil::version_split("1.9.0"), CtStrUtil::version_split("v1.10.0"));
+    // a beta is before its final version, and after the version before
+    ASSERT_LT(CtStrUtil::version_split("1.0.0-beta2"), CtStrUtil::version_split("1.0.0-beta10"));
+    ASSERT_LT(CtStrUtil::version_split("1.0.0-beta10"), CtStrUtil::version_split("v1.0.0"));
+    ASSERT_LT(CtStrUtil::version_split("1.0.0"), CtStrUtil::version_split("v1.0.1-beta1"));
 }
 
 // The file of the preferences has the details, and the error output does not

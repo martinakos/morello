@@ -5,7 +5,8 @@
 #define MyAppPublisher "Martin Tosas"
 #define MyAppURL "https://github.com/martinakos/morello"
 #define MyAppExeName "morello.exe"
-#define MyAppVersion GetVersionNumbersString('..\build\morello.exe')
+; MyAppVersion, such as 1.0.0 or 1.0.0-beta1
+#include "..\build\generated\version.iss"
 #define MyAppFolder "..\build\morello_" + MyAppVersion + "_win64_portable"
 
 [Setup]

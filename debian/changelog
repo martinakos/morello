@@ -1,5 +1,5 @@
-morello (1.0.0-1) unstable; urgency=low
+morello (1.0.0~beta1-1) unstable; urgency=low
 
-  * First release of Morello, a version of cherrytree-docmodel built with Qt
+  * First test release of Morello, a version of cherrytree-docmodel built with Qt
 
  -- martinakos <martinakos@users.noreply.github.com>  Sat, 26 Dec 2026 03:30:00 +0100

@@ -13,7 +13,7 @@ echo "build..."
 cmake -S "${ROOT}" -B "${BUILD}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_NCNN=ON -DBUILD_TESTING=OFF
 cmake --build "${BUILD}"
 
-VERSION="$(sed -n 's/^#define PACKAGE_VERSION_WINDOWS_STR "\(.*\)"$/\1/p' "${BUILD}/generated/config.h")"
+VERSION="$(sed -n 's/^#define PACKAGE_VERSION "\(.*\)"$/\1/p' "${BUILD}/generated/config.h")"
 OUT="${BUILD}/morello_${VERSION}_win64_portable"
 # the program finds its data from the name of this folder
 OUT_SYSTEM="${OUT}/ucrt64"

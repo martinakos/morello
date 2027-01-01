@@ -2,11 +2,17 @@ cmake_minimum_required(VERSION 3.18)
 
 project(morello C CXX)
 
-# The version comes from the first entry of debian/changelog
+# The version comes from the first entry of debian/changelog: 1.0.0, or 1.0.0~beta1 for 1.0.0-beta1
 file(READ "${CMAKE_SOURCE_DIR}/debian/changelog" CHANGELOG)
-string(REGEX MATCH "morello +\\(([0-9]+)\\.([0-9]+)\\.([0-9]+)[-)]" _ "${CHANGELOG}")
-set(CT_VERSION ${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3})
-string(REPLACE "." "," CT_VERSION_WINDOWS "${CT_VERSION}.0")
+if(NOT CHANGELOG MATCHES "^morello +\\(([0-9]+\\.[0-9]+\\.[0-9]+)(~(beta[0-9]+))?[-)]")
+  message(FATAL_ERROR "No version in the first entry of debian/changelog")
+endif()
+set(CT_VERSION_NUMBERS "${CMAKE_MATCH_1}")
+set(CT_VERSION "${CMAKE_MATCH_1}")
+if(CMAKE_MATCH_3)
+  string(APPEND CT_VERSION "-${CMAKE_MATCH_3}")
+endif()
+string(REPLACE "." "," CT_VERSION_WINDOWS "${CT_VERSION_NUMBERS}.0")
 message(STATUS "Morello version ${CT_VERSION}")
 
 option(USE_NCNN "Text recognition in images (OCR), with PaddleOCR, ncnn and OpenCV" OFF)
@@ -43,6 +49,8 @@ include(GNUInstallDirs)
 set(MORELLO_DATA_INSTALL "${CMAKE_INSTALL_DATADIR}/morello")
 
 configure_file(${CMAKE_SOURCE_DIR}/config.h.cmake ${CMAKE_BINARY_DIR}/generated/config.h)
+# for the installer of Windows
+file(WRITE ${CMAKE_BINARY_DIR}/generated/version.iss "#define MyAppVersion \"${CT_VERSION}\"\n")
 
 if(WITH_ASAN)
   add_compile_options(-fsanitize=address -fno-omit-frame-pointer -g)

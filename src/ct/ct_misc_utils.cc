@@ -30,6 +30,7 @@
 #include <QRegularExpression>
 #include <QStringDecoder>
 #include <QTextBoundaryFinder>
+#include <limits>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -449,12 +450,14 @@ std::vector<int> CtStrUtil::gstring_split_to_int(const char* inStr, const char* 
 
 std::vector<int64_t> CtStrUtil::version_split(const std::string& text)
 {
-    static const auto re = CtRegex::create("^v?(\\d+)\\.(\\d+)\\.(\\d+)$");
+    static const auto re = CtRegex::create("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-beta(\\d+))?$");
     const CtString searched{text}; // match refers to it
     CtMatchInfo match;
     if (not re->match(searched, match)) return {};
     std::vector<int64_t> version;
     for (int i = 1; i <= 3; ++i) version.push_back(std::stoll(match.fetch(i)));
+    const std::string beta = match.fetch(4);
+    version.push_back(beta.empty() ? std::numeric_limits<int64_t>::max() : std::stoll(beta));
     return version;
 }
 

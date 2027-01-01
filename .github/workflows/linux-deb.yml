@@ -46,7 +46,8 @@ jobs:
           mkdir -p artifacts
           ARCH="$(dpkg --print-architecture)"
           for f in ../morello_*_"${ARCH}".deb; do
-            cp "$f" "artifacts/$(basename "$f" "_${ARCH}.deb")_${{ matrix.label }}_${ARCH}.deb"
+            # GitHub allows no ~ in the name of a file: 1.0.0~beta1 is 1.0.0-beta1 there
+            cp "$f" "artifacts/$(basename "$f" "_${ARCH}.deb" | tr '~' '-')_${{ matrix.label }}_${ARCH}.deb"
           done
       - name: Upload artifact
         uses: actions/upload-artifact@v7

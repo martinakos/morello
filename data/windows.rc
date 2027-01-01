@@ -21,7 +21,7 @@ BEGIN
             VALUE "LegalTrademarks2", ""
             VALUE "OriginalFilename", "morello.exe"
             VALUE "ProductName",      "Morello"
-            VALUE "ProductVersion",   PACKAGE_VERSION_WINDOWS_STR
+            VALUE "ProductVersion",   PACKAGE_VERSION
         END
     END
     BLOCK "VarFileInfo"

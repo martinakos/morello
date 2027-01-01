@@ -114,7 +114,7 @@ uint32_t guint32_from_hex_chars(const char* hexChars, uint8_t numChars);
 
 std::vector<int> gstring_split_to_int(const char* inStr, const char* delimiter, int max_tokens=-1);
 
-// 1.0.0 or v1.0.0 as numbers, empty for something else
+// 1.0.0, v1.0.0 or 1.0.0-beta1 as four numbers, where a beta is less than its final version. Empty for something else
 std::vector<int64_t> version_split(const std::string& text);
 
 template<class type>
