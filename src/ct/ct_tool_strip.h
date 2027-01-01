@@ -176,7 +176,7 @@ class CtToolStrip : public QWidget
 public:
     using FillMenu = std::function<void(QMenu*)>;
 
-    CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const FillMenu& fRedoMenu, const FillMenu& fRecentDocsMenu);
+    CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const FillMenu& fRedoMenu, const FillMenu& fRecentDocsMenu, const FillMenu& fZoomMenu);
 
     // Again from the configuration: other buttons, icon size, font or colours
     void rebuild();
@@ -224,7 +224,7 @@ private:
     QIcon          _icon(const std::string& commandId, const std::string& image) const;
     CtStripButton* _new_button(const std::string& commandId, bool withLabel = true);
     CtStripButton* _new_list_button(const std::string& id, const std::string* pMenuItems);
-    CtStripButton* _new_menu_button(CtStripButton* pButton, const FillMenu& fFill, bool split);
+    CtStripButton* _new_menu_button(CtStripButton* pButton, const FillMenu& fFill, bool split, QMenu* pMenu = nullptr);
     void           _build_top_row(QHBoxLayout* pRow);
     CtStripPage*   _new_page(const std::string& tabId);
     void           _build_page(const std::string& tabId, const std::string& uiList);
@@ -273,7 +273,7 @@ private:
 
     CtMainWin* const _pCtMainWin;
     CtConfig* const  _pCtConfig;
-    const FillMenu   _fUndoMenu, _fRedoMenu, _fRecentDocsMenu;
+    const FillMenu   _fUndoMenu, _fRedoMenu, _fRecentDocsMenu, _fZoomMenu;
 
     QWidget*        _pRoot{nullptr};
     QToolButton*    _pLogo{nullptr};

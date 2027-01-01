@@ -27,6 +27,7 @@
 
 #include "ct_page_context.h"
 #include "ct_types.h"
+#include <QPointer>
 #include <QTextEdit>
 #include <QTimer>
 #include <memory>
@@ -75,6 +76,17 @@ public:
     // Nothing when the spelling is not checked
     CtSpellHighlighter* get_spell() const { return _uSpell.get(); }
     void show_rect(const QRect& rect);
+
+    // A line of the page, or of a cell of a table in it, and the height of the view where a point of it is
+    struct Place {
+        QPointer<const QWidget> pView; // a CtTextView
+        int    offset{0};
+        double part{0.0}; // of the height of the line, from its top
+        int    y{0};
+    };
+    Place get_place_at(const QPoint& pos) const;
+    // Scrolls until the point is at its height again, after the size of the text has changed
+    void scroll_place_back(const Place& place);
     bool cursor_is_in_first_line() const;
     bool cursor_is_in_last_line() const;
     void insert_typed_text(const CtString& text);
@@ -131,6 +143,8 @@ private:
     void _apply_margins();
     void _give_width_to_aligned_lines();
     void _apply_minimum_extent();
+    // Top and height of the line, in the viewport
+    std::pair<double, double> _line_span(int offset) const;
     void _apply_buffer_cursor();
     void _on_view_cursor_moved();
     bool _handle_tab(bool backwards);

@@ -38,6 +38,8 @@
 #include "ct_timeline_storage.h"
 #include <sqlite3.h>
 #include <QComboBox>
+#include <QFontInfo>
+#include <QHeaderView>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -2900,4 +2902,61 @@ TEST_F(PicturesInStepsTest, OtherChanges)
         EXPECT_TRUE(shown == (std::set<size_t>{_pages[_pages.size() - 1u - i], _pages[_pages.size() - 2u - i]})) << i;
     }
     expect_steps();
+}
+
+// The size of the text of the timeline, as the one of the tree
+TEST_F(PicturesInStepsTest, SizeOfTheTimeline)
+{
+    CtConfig* const pConfig = _pWin->get_ct_config();
+    const auto on_scope_exit = scope_guard([pConfig](void*) { pConfig->timelineFontSize = 0; });
+    pConfig->timelineFontSize = 0;
+    panel()->apply_zoom();
+    add_text(_pWin, "word ");
+    _pWin->show_hide_timeline_panel(true);
+    drainEvents();
+    QTreeView& view = panel()->getTreeView();
+    const auto f_sizes = [&view]() {
+        drainEvents();
+        return std::vector<int>{QFontInfo{view.font()}.pointSize(), view.visualRect(view.model()->index(0, 1)).height(), view.header()->height(), view.iconSize().width(),
+                                view.header()->sectionSize(0), view.header()->sectionSize(1), view.header()->sectionSize(2)};
+    };
+    const std::string page = pConfig->rtFont.raw(), tree = pConfig->treeFont.raw();
+    const std::vector<int> normal = f_sizes();
+    const auto f_wheel = [&view](const int delta) {
+        QWidget* const pViewport = view.viewport();
+        QWheelEvent wheel{QPointF{20, 20}, pViewport->mapToGlobal(QPointF{20, 20}), QPoint{}, QPoint{0, delta}, Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false};
+        QApplication::sendEvent(pViewport, &wheel);
+    };
+    for (int i = 0; i < 6; ++i) f_wheel(120);
+    const std::vector<int> large = f_sizes();
+    EXPECT_EQ(normal[0] + 6, large[0]);
+    for (size_t i = 1; i < normal.size(); ++i) EXPECT_GT(large[i], normal[i]) << i;
+    EXPECT_EQ(normal[0] + 6, pConfig->timelineFontSize) << "for the next start";
+
+    // another window has it too
+    CtMainWin* const pOther = new_window();
+    EXPECT_EQ(large[0], QFontInfo{pOther->get_timeline_panel()->getTreeView().font()}.pointSize());
+    for (int i = 0; i < 8; ++i) f_wheel(-120);
+    EXPECT_EQ(normal[0] - 2, f_sizes()[0]);
+    EXPECT_EQ(normal[0] - 2, QFontInfo{pOther->get_timeline_panel()->getTreeView().font()}.pointSize());
+    close_window(pOther);
+
+    // the keys, when it has the focus
+    view.setFocus();
+    QTest::keyClick(&view, Qt::Key_Plus, Qt::ControlModifier);
+    EXPECT_EQ(normal[0] - 1, f_sizes()[0]);
+    QTest::keyClick(&view, Qt::Key_Minus, Qt::ControlModifier);
+    EXPECT_EQ(normal[0] - 2, f_sizes()[0]);
+    QTest::keyClick(&view, Qt::Key_0, Qt::ControlModifier);
+    const std::vector<int> back = f_sizes();
+    for (size_t i = 0; i < normal.size(); ++i) EXPECT_NEAR(normal[i], back[i], 2) << i;
+    EXPECT_EQ(0, pConfig->timelineFontSize);
+    EXPECT_EQ(page, pConfig->rtFont.raw());
+    EXPECT_EQ(tree, pConfig->treeFont.raw());
+    // in the tree the same keys are for the tree
+    _pWin->get_tree_view().setFocus();
+    QTest::keyClick(&_pWin->get_tree_view(), Qt::Key_Plus, Qt::ControlModifier);
+    EXPECT_EQ(page, pConfig->rtFont.raw()) << "TREE KEYS";
+    EXPECT_NE(tree, pConfig->treeFont.raw()) << "TREE KEYS";
+    QTest::keyClick(&_pWin->get_tree_view(), Qt::Key_Minus, Qt::ControlModifier);
 }

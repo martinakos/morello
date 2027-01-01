@@ -52,11 +52,16 @@ public:
 
     // 1.0 is the size chosen in the preferences
     double get_rt_zoom_scale_factor() const;
-    // Without a value it goes back to the size chosen in the preferences
-    void zoom_text(std::optional<bool> is_increase);
+    // Without a value it goes back to the size chosen in the preferences. The line at this place of the screen stays
+    // there; without a place, the one of the cursor
+    void zoom_text(std::optional<bool> is_increase, std::optional<QPoint> globalPos = std::nullopt);
+    // 100 is the size chosen in the preferences. The line of the cursor stays in its place
+    void zoom_text_to(int percent);
     // Reads the fonts and the colours of the configuration
     void apply_fonts();
     virtual void on_zoom_changed() {}
+    // Called before the zoom changes. What it gives is called after it, and scrolls the pages
+    virtual std::function<void()> keep_place_in_zoom(const std::optional<QPoint>& /*globalPos*/) { return {}; }
 
     virtual bool page_is_read_only() const { return false; }
     // The user wants to change the page. When it is not possible it says why
@@ -95,6 +100,11 @@ public:
     virtual void object_clicked(CtAnchoredWidget*, Qt::MouseButton, bool /*double_click*/, const QPoint& /*globalPos*/) {}
     // The object itself changed something that is saved
     virtual void object_changed(CtAnchoredWidget*) {}
+
+private:
+    void _remember_normal_font_sizes();
+    bool _has_monospace_font() const;
+    void _set_font_sizes(double size, double monospaceSize, const std::optional<QPoint>& globalPos);
 
 protected:
     CtConfig* const _pCtConfig;

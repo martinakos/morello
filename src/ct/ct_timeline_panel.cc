@@ -37,6 +37,7 @@
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
+#include <QFontInfo>
 #include <QHeaderView>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
@@ -44,8 +45,10 @@
 #include <QScrollBar>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <cmath>
 #include <ctime>
 #include <limits>
+#include <utility>
 
 static constexpr int REPLAY_CYCLE_MS{700};
 static constexpr int HIGHLIGHT_MS{2000};
@@ -288,7 +291,9 @@ CtTimelinePanel::CtTimelinePanel(CtMainWin* pCtMainWin)
     pHeader->setStretchLastSection(true);
     connect(_pTreeView, &QTreeView::clicked, this, &CtTimelinePanel::activate_row);
     _pTreeView->installEventFilter(this);
+    _pTreeView->viewport()->installEventFilter(this);
     update_show_icons();
+    apply_zoom();
 
     auto pLayout = new QVBoxLayout{this};
     pLayout->setContentsMargins(0, 0, 0, 0);
@@ -308,6 +313,26 @@ bool CtTimelinePanel::eventFilter(QObject* pObject, QEvent* pEvent)
         // It may have been in an object of the past content
         if (not pGuard or pGuard->window() != pWindow) return true;
     }
+    if (pObject == _pTreeView->viewport() and QEvent::Wheel == pEvent->type()) {
+        const auto pWheel = static_cast<QWheelEvent*>(pEvent);
+        if (pWheel->modifiers() & Qt::ControlModifier) {
+            if (0 != pWheel->angleDelta().y()) _pCtMainWin->zoom_timeline(pWheel->angleDelta().y() > 0);
+            return true;
+        }
+    }
+    if (pObject == _pTreeView and (QEvent::KeyPress == pEvent->type() or QEvent::ShortcutOverride == pEvent->type())) {
+        // the same keys change the size of the page, when the cursor is there
+        const auto pKey = static_cast<QKeyEvent*>(pEvent);
+        if (Qt::ControlModifier == (pKey->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))) {
+            const bool isPress = QEvent::KeyPress == pEvent->type();
+            switch (pKey->key()) {
+                case Qt::Key_Plus: case Qt::Key_Equal: if (isPress) _pCtMainWin->zoom_timeline(true); pEvent->accept(); return true;
+                case Qt::Key_Minus: if (isPress) _pCtMainWin->zoom_timeline(false); pEvent->accept(); return true;
+                case Qt::Key_0: if (isPress) _pCtMainWin->zoom_timeline(std::nullopt); pEvent->accept(); return true;
+                default: break;
+            }
+        }
+    }
     if (pObject == _pTreeView and QEvent::KeyPress == pEvent->type()) {
         const int key = static_cast<QKeyEvent*>(pEvent)->key();
         if (Qt::Key_Return == key or Qt::Key_Enter == key or Qt::Key_Space == key) {
@@ -321,6 +346,29 @@ bool CtTimelinePanel::eventFilter(QObject* pObject, QEvent* pEvent)
 void CtTimelinePanel::update_show_icons()
 {
     _pTreeView->setColumnHidden(CtTimelineModel::ColIcon, not _pCtMainWin->get_ct_config()->timelineShowIcons);
+}
+
+/*static*/int CtTimelinePanel::normal_font_size()
+{
+    return static_cast<int>(std::lround(QFontInfo{QApplication::font()}.pointSizeF()));
+}
+
+void CtTimelinePanel::apply_zoom()
+{
+    const int size = _pCtMainWin->get_ct_config()->timelineFontSize;
+    const double before = std::exchange(_zoom, size > 0 ? static_cast<double>(size) / normal_font_size() : 1.0);
+    QFont font = QApplication::font();
+    if (size > 0) font.setPointSize(size);
+    _pTreeView->setFont(font);
+    const auto f_zoomed = [this](const int length) { return static_cast<int>(std::lround(length * _zoom)); };
+    _pTreeView->setIconSize(QSize{f_zoomed(20), f_zoomed(20)});
+    QHeaderView* const pHeader = _pTreeView->header();
+    pHeader->setFont(font);
+    pHeader->resizeSection(CtTimelineModel::ColIcon, f_zoomed(32));
+    // the user may have changed these
+    for (const int column : {CtTimelineModel::ColNode, CtTimelineModel::ColOperation}) {
+        pHeader->resizeSection(column, static_cast<int>(std::lround(pHeader->sectionSize(column) * _zoom / before)));
+    }
 }
 
 void CtTimelinePanel::_changed()

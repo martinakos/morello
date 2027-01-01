@@ -31,6 +31,7 @@
 #include <vector>
 
 class QLabel;
+class QMenu;
 class QProgressBar;
 class QToolButton;
 
@@ -56,8 +57,10 @@ public:
 
     void new_cursor_pos(int r, int c);
     void update_zoom_level(int zoomPercent);
-    // With zoom_out, zoom_reset or zoom_in, the commands of the buttons around the zoom and of the zoom itself
+    // With zoom_out or zoom_in, the commands of the buttons around the zoom
     void set_zoom_callback(std::function<void(const std::string& commandId)> cb) { _zoomCb = std::move(cb); }
+    // For the list that the zoom itself opens
+    void set_zoom_menu_filler(std::function<void(QMenu*)> f_fill) { _fZoomMenu = std::move(f_fill); }
     void set_canvas_editing(bool on);
     void set_ocr_text(const CtString& text);
 
@@ -89,6 +92,7 @@ private:
     std::vector<CtString> _msgStack;
     std::function<void()> _restoreFieldsCb;
     std::function<void(const std::string& commandId)> _zoomCb;
+    std::function<void(QMenu*)> _fZoomMenu;
     int _r{-1};
     int _c{-1};
     bool _progressStop{false};

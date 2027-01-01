@@ -30,6 +30,8 @@
 #include <QKeyEvent>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QScreen>
+#include <algorithm>
 #include <functional>
 
 namespace {
@@ -39,6 +41,24 @@ constexpr int ICON_GAP{6};
 constexpr int BAR_MARGIN{3};
 
 } // namespace
+
+// ---- CtValuesMenu
+
+CtValuesMenu::CtValuesMenu(QWidget* pButton, const bool isAbove)
+ : QMenu{pButton}
+ , _isAbove{isAbove}
+{
+}
+
+void CtValuesMenu::showEvent(QShowEvent* pEvent)
+{
+    const QRect ofScreen = screen()->availableGeometry();
+    const QPoint ofButton = parentWidget()->mapToGlobal(QPoint{0, 0});
+    const int left = ofButton.x() + (parentWidget()->width() - width()) / 2;
+    const int top = ofButton.y() - height();
+    move(std::max(ofScreen.left(), std::min(left, ofScreen.right() + 1 - width())), _isAbove and top >= ofScreen.top() ? top : y());
+    QMenu::showEvent(pEvent);
+}
 
 // ---- CtToggleButton
 

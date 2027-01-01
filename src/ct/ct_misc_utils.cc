@@ -712,7 +712,7 @@ double CtFontUtil::get_font_size_d(const CtString& fontStr)
 CtString CtFontUtil::get_font_str(const CtString& fontFamily, const double fontSize)
 {
     // If size is whole, emit as integer for backward-compatible config files.
-    // Otherwise emit one decimal — Pango parses "Family 11.5" natively.
+    // Otherwise emit one decimal, or two when one is not exact, such as 125% of 11.
     if (std::abs(fontSize - std::round(fontSize)) < 0.001) {
         return fontFamily + CtConst::CHAR_SPACE + std::to_string((int)std::round(fontSize));
     }
@@ -720,7 +720,8 @@ CtString CtFontUtil::get_font_str(const CtString& fontFamily, const double fontS
     // unlike snprintf("%.1f"). Pango font-description parsing requires '.'
     // (e.g. "Sans 11,5" gets parsed as size 5 in a comma-decimal locale),
     // so use fmt to stay locale-independent.
-    return fontFamily + CtConst::CHAR_SPACE + ct_format("{:.1f}", fontSize);
+    const bool isOneExact = std::abs(10. * fontSize - std::round(10. * fontSize)) < 0.01;
+    return fontFamily + CtConst::CHAR_SPACE + (isOneExact ? ct_format("{:.1f}", fontSize) : ct_format("{:.2f}", fontSize));
 }
 
 static constexpr size_t RGB24_STR_SIZE = 8; // "#rrggbb" and the end

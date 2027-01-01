@@ -25,11 +25,14 @@
 #include "tests_gui_common.h"
 #include "ct_clipboard.h"
 #include "ct_image.h"
+#include "ct_table_ops.h"
+#include <QElapsedTimer>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPointer>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QTemporaryDir>
 #include <chrono>
 #include <QTimer>
@@ -692,3 +695,202 @@ INSTANTIATE_TEST_SUITE_P(Commands, CommandLineTest, ::testing::Values(
     std::vector<const char*>{"-i", "1", "--duplicate", "other.ctbx"},
     std::vector<const char*>{"-i", "999999", "--duplicate", "other.ctbx"},
     std::vector<const char*>{"-i", "1", "--duplicate", "damaged.ctbx"}));
+
+// ---- The zoom of the page: what the user looks at stays where it is
+
+class ZoomTest : public MainWinTest
+{
+protected:
+    void SetUp() override {
+        MainWinTest::SetUp();
+        _rtFont = config()->rtFont;
+        _rtResetFontSize = config()->rtResetFontSize;
+        config()->rtFont = "Sans 12";
+        config()->rtResetFontSize = 12;
+        _pWin->update_theme();
+        _pWin->setWindowState(Qt::WindowNoState);
+        _pWin->resize(900, 700);
+        _pWin->show();
+        _pWin->get_tree_view().set_cursor_safe(node("d"));
+        // lines of all heights, a long table, a picture, and text again
+        CtNodeContent content;
+        const auto f_lines = [&content](const char* name, const int num) {
+            for (int i = 0; i < num; ++i) {
+                const CtString line = std::string{name} + std::to_string(i) + (0 == i % 7 ? " and it goes on with many more words, so that it needs several lines of the page, and other ones after each change of the zoom" : "");
+                content.append(line, 0 == i % 10 ? std::map<std::string, std::string>{{"scale", "h1"}} : std::map<std::string, std::string>{});
+                content.append("\n");
+            }
+        };
+        f_lines("first", 60);
+        std::vector<std::vector<CtCellContent>> cells;
+        for (int i = 0; i < 40; ++i) {
+            cells.emplace_back(2u);
+            for (int line = 0; line < 1 + i % 4; ++line) cells.back()[0].textSpans.emplace_back(CtString{"cell" + std::to_string(i) + "_" + std::to_string(line) + "\n"});
+        }
+        content.append(CtTableOps::make_table(cells, 200));
+        content.append("\n");
+        f_lines("middle", 30);
+        QImage image{300, 400, QImage::Format_RGB32};
+        image.fill(Qt::red);
+        content.append(CtImagePng::make_desc(CtPixbuf::create(image)));
+        content.append("\n");
+        f_lines("last", 60);
+        _pWin->curr_buffer()->erase(_pWin->curr_buffer()->begin(), _pWin->curr_buffer()->end());
+        (void)insertContent(_pWin->curr_buffer(), 0, content);
+        _pWin->curr_buffer()->place_cursor(_pWin->curr_buffer()->begin());
+        QApplication::processEvents();
+        view().finish_layout();
+        QApplication::processEvents();
+    }
+    void TearDown() override {
+        config()->rtFont = _rtFont;
+        config()->rtResetFontSize = _rtResetFontSize;
+        MainWinTest::TearDown();
+    }
+    CtConfig* config() { return CtConfig::GetCtConfig(); }
+    CtTextView& view() { return _pWin->get_text_view(); }
+    QScrollBar* bar() { return view().verticalScrollBar(); }
+    void wheel(const QPoint& at, const int delta) {
+        // as from the system: to the widget that is there, such as a cell
+        QWidget* const pChild = view().viewport()->childAt(at);
+        QWidget* const pTarget = pChild ? pChild : view().viewport();
+        const QPoint global = view().viewport()->mapToGlobal(at);
+        QWheelEvent event{QPointF{pTarget->mapFromGlobal(global)}, QPointF{global}, QPoint{}, QPoint{0, delta}, Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false};
+        QApplication::sendEvent(pTarget, &event);
+        QApplication::processEvents();
+    }
+    // A line of the page, or of a cell, and where its middle is in the view
+    struct Line {
+        QPointer<CtTextView> pView;
+        int offset{0};
+        int y(const CtTextView& page) const {
+            return pView->viewport()->mapTo(page.viewport(), pView->get_iter_rect(pView->get_buffer()->get_iter_at_offset(offset)).center()).y();
+        }
+    };
+    Line line_at(const QPoint& at) {
+        CtTextView* pView = &view();
+        for (QWidget* pWidget = view().viewport()->childAt(at); pWidget and pWidget != view().viewport(); pWidget = pWidget->parentWidget()) {
+            if (auto pCell = qobject_cast<CtTextView*>(pWidget)) { pView = pCell; break; }
+        }
+        return Line{pView, pView->get_iter_at(pView->viewport()->mapFrom(view().viewport(), at)).get_offset()};
+    }
+    CtString _rtFont;
+    int      _rtResetFontSize{0};
+};
+
+// The line below the pointer, in the text, in a table and beside a picture
+TEST_F(ZoomTest, LineBelowThePointerStays)
+{
+    const int height = view().viewport()->height();
+    for (const double part : {0.1, 0.3, 0.45, 0.6, 0.7, 0.9}) {
+        for (const int y : {30, height / 2, height - 30}) {
+            SCOPED_TRACE(std::to_string(part) + " at " + std::to_string(y));
+            _pWin->zoom_text(std::nullopt);
+            QApplication::processEvents();
+            bar()->setValue(static_cast<int>(bar()->maximum() * part));
+            QApplication::processEvents();
+            const QPoint at{60, y};
+            const Line line = line_at(at);
+            const int before = line.y(view());
+            for (const int delta : {120, -120}) {
+                for (int i = 0; i < 8; ++i) {
+                    wheel(at, delta);
+                    // a larger line is not in the same place with all its height
+                    EXPECT_NEAR(before, line.y(view()), 12) << delta << " " << i;
+                }
+            }
+            if (HasFailure()) return;
+        }
+    }
+}
+
+// The page of a window that was never scrolled stays at its start
+TEST_F(ZoomTest, StartOfThePageStays)
+{
+    bar()->setValue(0);
+    for (const int delta : {120, 120, 120, -120, -120, -120, -120}) {
+        wheel({60, view().viewport()->height() / 2}, delta);
+        EXPECT_EQ(0, bar()->value());
+    }
+}
+
+// The keys keep the line of the cursor, or the first one when the cursor is not shown
+TEST_F(ZoomTest, KeysKeepTheLineOfTheCursor)
+{
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    const int offset = static_cast<int>(pBuffer->get_text().find("last20"));
+    pBuffer->place_cursor(pBuffer->get_iter_at_offset(offset));
+    view().scroll_to(pBuffer->get_iter_at_offset(offset), 0.4);
+    QApplication::processEvents();
+    const auto f_zoom = [&](const Line& line, const char* what) {
+        SCOPED_TRACE(what);
+        const int before = line.y(view());
+        for (const int key : {Qt::Key_Plus, Qt::Key_Plus, Qt::Key_Plus, Qt::Key_Plus, Qt::Key_Minus, Qt::Key_Minus, Qt::Key_Minus, Qt::Key_Minus, Qt::Key_Minus, Qt::Key_0}) {
+            QTest::keyClick(&view(), static_cast<Qt::Key>(key), Qt::ControlModifier);
+            QApplication::processEvents();
+            EXPECT_NEAR(before, line.y(view()), 12) << key;
+        }
+    };
+    view().setFocus();
+    f_zoom(Line{&view(), offset}, "cursor");
+    EXPECT_EQ(offset, pBuffer->property_cursor_position());
+    bar()->setValue(bar()->maximum() / 3);
+    QApplication::processEvents();
+    f_zoom(line_at({40, 3}), "first line");
+}
+
+// Another window with another document keeps its place too
+TEST_F(ZoomTest, TheOtherWindowStays)
+{
+    CtMainWin* const pOther = open_shown(UT::testCtbDocPath);
+    pOther->get_tree_view().set_cursor_safe(pOther->get_tree_store().get_node_from_node_name("d"));
+    std::string lines;
+    for (int i = 0; i < 300; ++i) lines += "line" + std::to_string(i) + "\n";
+    pOther->curr_buffer()->set_text(lines);
+    QApplication::processEvents();
+    CtTextView& other = pOther->get_text_view();
+    other.finish_layout();
+    other.verticalScrollBar()->setValue(other.verticalScrollBar()->maximum() / 2);
+    QApplication::processEvents();
+    const Line line{&other, other.get_iter_at({5, 5}).get_offset()};
+    const int before = line.y(other);
+    for (int i = 0; i < 6; ++i) wheel({60, 200}, 120);
+    EXPECT_NEAR(before, line.y(other), 12);
+    close_window(pOther);
+}
+
+// A size from the list
+TEST_F(ZoomTest, SizeOfTheListKeepsThePlace)
+{
+    const CtTextBufferPtr pBuffer = _pWin->curr_buffer();
+    const int offset = static_cast<int>(pBuffer->get_text().find("last20"));
+    pBuffer->place_cursor(pBuffer->get_iter_at_offset(offset));
+    for (const int percent : {200, 50, 300, 25, 100}) {
+        view().scroll_to(pBuffer->get_iter_at_offset(offset), 0.4);
+        QApplication::processEvents();
+        const Line line{&view(), offset};
+        const int before = line.y(view());
+        _pWin->zoom_text_to(percent);
+        QApplication::processEvents();
+        EXPECT_NEAR(before, line.y(view()), 30) << percent;
+    }
+}
+
+// A page that is as long as a book: each step of the wheel has to be quick
+TEST_F(ZoomTest, LongPage)
+{
+    std::string lines;
+    for (int i = 0; i < 5000; ++i) lines += "line " + std::to_string(i) + " with some more words in it\n";
+    _pWin->curr_buffer()->set_text(lines);
+    QApplication::processEvents();
+    view().finish_layout();
+    bar()->setValue(bar()->maximum() / 2);
+    QApplication::processEvents();
+    const Line line = line_at({60, 300});
+    const int before = line.y(view());
+    QElapsedTimer timer;
+    timer.start();
+    for (const int delta : {120, 120, 120, -120, -120, -120}) wheel({60, 300}, delta);
+    EXPECT_LT(timer.elapsed() / 6, 1000); // 60 ms on a computer of 2026
+    EXPECT_NEAR(before, line.y(view()), 12);
+}

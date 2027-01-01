@@ -113,6 +113,9 @@ public:
 
     void refresh_names();
     void update_show_icons();
+    // The text, the columns and the icons get the size of the config
+    void apply_zoom();
+    static int normal_font_size();
     // The name and path stored with the newest action on the node; false when none
     bool find_node_name(int64_t nodeId, std::string& name, std::string& path) const { return _pModel->find_node_name(nodeId, name, path); }
 
@@ -196,6 +199,7 @@ private:
     CtTimelineModel* _pModel{nullptr};
     QTimer           _timer;
     bool             _isWatchingInput{false};
+    double           _zoom{1.0};
     ReplayState      _replay;
     // the timeline itself is opening a node: not a visit
     bool _selectingNode{false};

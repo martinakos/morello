@@ -75,9 +75,11 @@ You can [change the buttons and the menus](preferences.md#toolbar).
 
 ## Zoom
 
-Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **-** and **+** at the right end of the status bar. Text, images and tables change size together. `Ctrl+0`, or a click on the number between **-** and **+**, goes back to the normal size.
+Hold `Ctrl` and turn the mouse wheel, press `Ctrl++` and `Ctrl+-`, or use **-** and **+** at the right end of the status bar. Text, images and tables change size together, and the text below the pointer stays in its place. `Ctrl+0` goes back to the normal size.
 
-With the pointer over the tree, `Ctrl` and the wheel change the size of the tree.
+A click on the number between **-** and **+** opens a list of sizes, from 50% to 200%. The arrow of the **100%** button in the **View** tab opens the same list.
+
+With the pointer over the tree or the [timeline](undo-and-timeline.md#timeline), `Ctrl` and the wheel change the size of that part. After you click in one of them, `Ctrl++`, `Ctrl+-` and `Ctrl+0` work for it too. Both keep their size the next time you start Morello.
 
 ## Saving
 

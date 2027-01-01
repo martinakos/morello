@@ -234,6 +234,10 @@ TEST(MiscUtilsGroup, getFontFractionalPt)
     ASSERT_NEAR(11.5, CtFontUtil::get_font_size_d(
         CtFontUtil::get_font_str(CtString{"Sans"}, 11.5)), 0.001);
 
+    // Two decimals when one is not exact
+    ASSERT_STREQ("Sans 13.75", CtFontUtil::get_font_str(CtString{"Sans"}, 13.75).c_str());
+    ASSERT_NEAR(13.75, CtFontUtil::get_font_size_d("Sans 13.75"), 0.001);
+
     // get_font_size (int) truncates fractional values; verifies int callers
     // still see something sensible.
     ASSERT_EQ(11, CtFontUtil::get_font_size("Sans 11.5"));

@@ -99,6 +99,7 @@ public:
     int                                         timelineReplayCycles{3};
     std::string                                 timelineHighlightColor{"#f9f06b"};
     bool                                        timelineShowIcons{true};
+    int                                         timelineFontSize{0}; // 0 for the one of the program
     bool                                        timelineShowVisits{true};
     int                                         timelineUseDay{0};
     std::string                                 timelineLastOpenDate;

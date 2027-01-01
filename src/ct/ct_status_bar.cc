@@ -23,6 +23,7 @@
  */
 
 #include "ct_status_bar.h"
+#include "ct_dialog_widgets.h"
 #include "ct_icons.h"
 #include "ct_misc_utils.h"
 #include <QEvent>
@@ -76,7 +77,11 @@ CtStatusBar::CtStatusBar(QWidget* pParent/*= nullptr*/)
     pZoomLayout->setSpacing(0);
     QToolButton* const pZoomOut = _add_zoom_button("zoom_out", _("Zoom Out"), _("Make the Page Smaller (Ctrl + Mouse Wheel Down)"));
     pZoomOut->setText(QChar{0x2212}); // as wide as the plus
-    _pZoomLevel = _add_zoom_button("zoom_reset", {}, _("Show the Page at its Normal Size (Ctrl+0)"));
+    _pZoomLevel = _add_zoom_button("zoom_level", {}, _("Zoom"));
+    auto pZoomMenu = new CtValuesMenu{_pZoomLevel, true/*isAbove*/};
+    connect(pZoomMenu, &QMenu::aboutToShow, this, [this, pZoomMenu]() { if (_fZoomMenu) _fZoomMenu(pZoomMenu); });
+    _pZoomLevel->setMenu(pZoomMenu);
+    _pZoomLevel->setPopupMode(QToolButton::InstantPopup);
     // the buttons stay in their places while the number changes
     _pZoomLevel->setMinimumWidth(fontMetrics().horizontalAdvance("1000%") + 12);
     QToolButton* const pZoomIn = _add_zoom_button("zoom_in", _("Zoom In"), _("Make the Page Larger (Ctrl + Mouse Wheel Up)"));

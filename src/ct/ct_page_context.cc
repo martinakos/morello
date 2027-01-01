@@ -57,33 +57,55 @@ void CtPageContext::apply_fonts()
     _pTagTable->update_from_config();
 }
 
-void CtPageContext::zoom_text(const std::optional<bool> is_increase)
+void CtPageContext::_remember_normal_font_sizes()
+{
+    if (0 == _pCtConfig->rtResetFontSize) _pCtConfig->rtResetFontSize = static_cast<int>(std::round(CtFontUtil::get_font_size_d(_pCtConfig->rtFont)));
+    if (_has_monospace_font() and 0 == _pCtConfig->msResetFontSize) {
+        _pCtConfig->msResetFontSize = static_cast<int>(std::round(CtFontUtil::get_font_size_d(_pCtConfig->monospaceFont)));
+    }
+}
+
+bool CtPageContext::_has_monospace_font() const
+{
+    return _pCtConfig->msDedicatedFont and not _pCtConfig->monospaceFont.empty();
+}
+
+void CtPageContext::zoom_text(const std::optional<bool> is_increase, const std::optional<QPoint> globalPos/*= std::nullopt*/)
 {
     constexpr double ZOOM_STEP_PT{0.5};
     // Below this part of the normal size the text cannot be read
     constexpr double ZOOM_OUT_MIN_RATIO{0.10};
 
-    const double size_pre = CtFontUtil::get_font_size_d(_pCtConfig->rtFont);
-    const bool dedicated_mono = _pCtConfig->msDedicatedFont and not _pCtConfig->monospaceFont.empty();
-    const double size_ms_pre = dedicated_mono ? CtFontUtil::get_font_size_d(_pCtConfig->monospaceFont) : 0.0;
-    double size_new{0.0}, size_ms_new{0.0};
-    if (0 == _pCtConfig->rtResetFontSize) _pCtConfig->rtResetFontSize = static_cast<int>(std::round(size_pre));
-    if (dedicated_mono and 0 == _pCtConfig->msResetFontSize) _pCtConfig->msResetFontSize = static_cast<int>(std::round(size_ms_pre));
-    if (is_increase.has_value()) {
-        const double step = is_increase.value() ? ZOOM_STEP_PT : -ZOOM_STEP_PT;
-        size_new = size_pre + step;
-        if (dedicated_mono) size_ms_new = std::max(1.0, size_ms_pre + step);
-        if (not is_increase.value() and size_new < ZOOM_OUT_MIN_RATIO * _pCtConfig->rtResetFontSize) return;
+    if (not is_increase.has_value()) {
+        zoom_text_to(100);
+        return;
     }
-    else {
-        size_new = _pCtConfig->rtResetFontSize;
-        if (dedicated_mono) size_ms_new = _pCtConfig->msResetFontSize;
-        if (size_new == size_pre and size_ms_new == size_ms_pre) return;
-    }
-    _pCtConfig->rtFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->rtFont), size_new);
-    if (size_ms_new > 0.0) _pCtConfig->monospaceFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->monospaceFont), size_ms_new);
+    _remember_normal_font_sizes();
+    const double step = is_increase.value() ? ZOOM_STEP_PT : -ZOOM_STEP_PT;
+    const double size = CtFontUtil::get_font_size_d(_pCtConfig->rtFont) + step;
+    if (not is_increase.value() and size < ZOOM_OUT_MIN_RATIO * _pCtConfig->rtResetFontSize) return;
+    _set_font_sizes(size, _has_monospace_font() ? CtFontUtil::get_font_size_d(_pCtConfig->monospaceFont) + step : 0., globalPos);
+}
+
+void CtPageContext::zoom_text_to(const int percent)
+{
+    _remember_normal_font_sizes();
+    _set_font_sizes(_pCtConfig->rtResetFontSize * percent / 100., _has_monospace_font() ? _pCtConfig->msResetFontSize * percent / 100. : 0., std::nullopt);
+}
+
+// The monospace one is for when it has a font of its own
+void CtPageContext::_set_font_sizes(const double size, double monospaceSize, const std::optional<QPoint>& globalPos)
+{
+    const bool withMonospace = _has_monospace_font();
+    monospaceSize = std::max(1., monospaceSize);
+    if (size == CtFontUtil::get_font_size_d(_pCtConfig->rtFont) and
+        (not withMonospace or monospaceSize == CtFontUtil::get_font_size_d(_pCtConfig->monospaceFont))) return;
+    _pCtConfig->rtFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->rtFont), size);
+    if (withMonospace) _pCtConfig->monospaceFont = CtFontUtil::get_font_str(CtFontUtil::get_font_family(_pCtConfig->monospaceFont), monospaceSize);
+    const std::function<void()> f_keep_place = keep_place_in_zoom(globalPos);
     apply_fonts();
     on_zoom_changed();
+    if (f_keep_place) f_keep_place();
 }
 
 void CtPageContext::apply_tag_to_selection(CtTextView& view, const std::string& property, const std::string& value)

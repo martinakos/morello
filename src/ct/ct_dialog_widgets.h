@@ -25,6 +25,7 @@
 #include "ct_types.h"
 #include <QToolButton>
 #include <QLineEdit>
+#include <QMenu>
 #include <set>
 #include <vector>
 
@@ -49,6 +50,21 @@ private:
     void _make_icon();
     const std::string _icon;
     const bool        _inChoiceBar;
+};
+
+// The list of a button that shows one of its values: each one has its middle below the middle of the button
+class CtValuesMenu : public QMenu
+{
+    Q_OBJECT
+public:
+    // isAbove: it opens upwards, also when there is room below the button
+    CtValuesMenu(QWidget* pButton, bool isAbove);
+
+protected:
+    void showEvent(QShowEvent* pEvent) override;
+
+private:
+    const bool _isAbove;
 };
 
 // The words that are given to a node. Each one is in a box with a button to remove it, and the next one is written after them

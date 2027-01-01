@@ -177,11 +177,13 @@ public:
     void show_hide_tree_view(bool visible);
     void show_hide_timeline_panel(bool visible);
     void zoom_tree(const std::optional<bool> is_increase);
+    void zoom_timeline(std::optional<bool> is_increase);
     void tree_node_paste_from_other_window(CtMainWin* pWinToCopyFrom, const int64_t nodeIdToCopyFrom);
     void open_recent_document(const std::string& filepath);
 
     // ---- CtPageContext
     void on_zoom_changed() override;
+    std::function<void()> keep_place_in_zoom(const std::optional<QPoint>& globalPos) override;
     bool page_is_read_only() const override;
     bool page_can_change() override;
     void text_will_change(CtTextView& view) override;
@@ -248,6 +250,7 @@ private:
     void _build_undo_menu(QMenu* pMenu, bool isUndo);
     void _fill_spell_menu(QMenu* pMenu, CtTextView& view, int start, int end);
     void _build_recent_docs_menu(QMenu* pMenu);
+    void _build_zoom_menu(QMenu* pMenu);
 
     struct CursorPlace {
         const CtTextBuffer* pBuffer{nullptr};

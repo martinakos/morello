@@ -153,6 +153,7 @@ template<class Visitor> void CtConfig::_for_each_preference(Visitor&& visit)
     visit(g, "timeline_replay_cycles", timelineReplayCycles);
     visit(g, "timeline_highlight_color", timelineHighlightColor);
     visit(g, "timeline_show_icons", timelineShowIcons);
+    visit(g, "timeline_font_size", timelineFontSize);
     visit(g, "timeline_show_visits", timelineShowVisits);
     visit(g, "agent_confirm_deletions", agentConfirmDeletions);
     visit(g, "tool_strip_icon_size", toolStripIconSize);

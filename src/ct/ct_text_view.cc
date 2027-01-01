@@ -366,6 +366,40 @@ void CtTextView::scroll_to(const CtTextIter& iter, const double margin/*= TEXT_S
     else if (rect.left() > width) horizontalScrollBar()->setValue(horizontalScrollBar()->value() + rect.left() - width + 10);
 }
 
+std::pair<double, double> CtTextView::_line_span(const int offset) const
+{
+    const QTextBlock block = document()->findBlock(offset);
+    const QRectF rect = document()->documentLayout()->blockBoundingRect(block);
+    const double top = rect.top() - scroll_offset().y();
+    const QTextLine line = block.layout() ? block.layout()->lineForTextPosition(offset - block.position()) : QTextLine{};
+    return line.isValid() ? std::pair{top + line.y(), line.height()} : std::pair{top, rect.height()};
+}
+
+CtTextView::Place CtTextView::get_place_at(const QPoint& pos) const
+{
+    const CtTextView* pView = this;
+    for (const QWidget* pWidget = viewport()->childAt(pos); pWidget and pWidget != viewport(); pWidget = pWidget->parentWidget()) {
+        if (const auto pCell = qobject_cast<const CtTextView*>(pWidget)) {
+            pView = pCell;
+            break;
+        }
+    }
+    const QPoint inView = pView->viewport()->mapFrom(viewport(), pos);
+    const int offset = pView->get_iter_at(inView).get_offset();
+    const auto [top, height] = pView->_line_span(offset);
+    return Place{pView, offset, height > 0.0 ? std::clamp((inView.y() - top) / height, 0.0, 1.0) : 0.0, pos.y()};
+}
+
+void CtTextView::scroll_place_back(const Place& place)
+{
+    finish_layout();
+    const auto pView = qobject_cast<const CtTextView*>(place.pView.data());
+    if (not pView) return;
+    const auto [top, height] = pView->_line_span(place.offset);
+    const double y = pView->viewport()->mapTo(viewport(), QPoint{0, 0}).y() + top + place.part * height;
+    verticalScrollBar()->setValue(verticalScrollBar()->value() + static_cast<int>(std::lround(y - place.y)));
+}
+
 void CtTextView::show_rect(const QRect& rect)
 {
     const auto f_scroll = [](QScrollBar* pBar, const int start, const int end, const int size) {
@@ -1122,7 +1156,7 @@ void CtTextView::contextMenuEvent(QContextMenuEvent* pEvent)
 void CtTextView::wheelEvent(QWheelEvent* pEvent)
 {
     if (pEvent->modifiers() & Qt::ControlModifier) {
-        if (0 != pEvent->angleDelta().y()) _pContext->zoom_text(pEvent->angleDelta().y() > 0);
+        if (0 != pEvent->angleDelta().y()) _pContext->zoom_text(pEvent->angleDelta().y() > 0, pEvent->globalPosition().toPoint());
         pEvent->accept();
         return;
     }

@@ -45,6 +45,7 @@
 #include <QGuiApplication>
 #include <QMenu>
 #include <QScreen>
+#include <QScrollBar>
 #include <QSplitter>
 #include <QVBoxLayout>
 #include <cmath>
@@ -90,6 +91,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pStatusBar = new CtStatusBar;
     _pStatusBar->set_restore_callback([this]() { update_selected_node_statusbar_info(); });
     _pStatusBar->set_zoom_callback([this](const std::string& commandId) { _uCtMenu->find_action(commandId)->pAction->trigger(); });
+    _pStatusBar->set_zoom_menu_filler([this](QMenu* pMenu) { _build_zoom_menu(pMenu); });
     pLayout->addWidget(_pStatusBar);
     setCentralWidget(pCentral);
 
@@ -118,7 +120,8 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
     _pToolStrip = new CtToolStrip{this,
         [this](QMenu* pMenu) { _build_undo_menu(pMenu, true/*isUndo*/); },
         [this](QMenu* pMenu) { _build_undo_menu(pMenu, false/*isUndo*/); },
-        [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); }};
+        [this](QMenu* pMenu) { _build_recent_docs_menu(pMenu); },
+        [this](QMenu* pMenu) { _build_zoom_menu(pMenu); }};
     pLayout->insertWidget(0, _pToolStrip);
     _pTreeView->signal_cursor_will_change().connect([this]() { _pToolStrip->save_waiting_value(); });
 
@@ -226,6 +229,27 @@ void CtMainWin::on_zoom_changed()
     });
 }
 
+std::function<void()> CtMainWin::keep_place_in_zoom(const std::optional<QPoint>& globalPos)
+{
+    std::vector<std::pair<QPointer<CtTextView>, CtTextView::Place>> places;
+    apply_for_each_window([&](CtMainWin* pWin) {
+        CtTextView& view = pWin->get_text_view();
+        // at the start of the page, the start stays
+        if (not view.get_buffer() or 0 == view.verticalScrollBar()->value()) return;
+        QPoint pos{40, 0}; // in the first cell, when there is a table
+        const QRect shown = view.viewport()->rect();
+        if (pWin == this and globalPos) pos = view.viewport()->mapFromGlobal(*globalPos);
+        else if (const QRect cursor = view.get_iter_rect(view.get_buffer()->get_iter_at_offset(view.get_buffer()->property_cursor_position())); shown.contains(cursor.center())) {
+            pos = cursor.center();
+        }
+        pos = QPoint{std::clamp(pos.x(), 0, std::max(0, shown.width() - 1)), std::clamp(pos.y(), 0, std::max(0, shown.height() - 1))};
+        places.emplace_back(&view, view.get_place_at(pos));
+    });
+    return [places]() {
+        for (const auto& [pView, place] : places) if (pView) pView->scroll_place_back(place);
+    };
+}
+
 void CtMainWin::drawings_changed()
 {
     _pDrawingOverlay->refresh();
@@ -247,6 +271,16 @@ void CtMainWin::zoom_tree(const std::optional<bool> is_increase)
         pWin->get_tree_store().update_nodes_icon();
         pWin->get_tree_view().apply_config();
     });
+}
+
+void CtMainWin::zoom_timeline(const std::optional<bool> is_increase)
+{
+    const int normal = CtTimelinePanel::normal_font_size();
+    const int size_pre = _pCtConfig->timelineFontSize > 0 ? _pCtConfig->timelineFontSize : normal;
+    const int size_new = is_increase.has_value() ? std::clamp(size_pre + (is_increase.value() ? 1 : -1), 6, 72) : normal;
+    if (size_new == size_pre) return;
+    _pCtConfig->timelineFontSize = size_new == normal ? 0 : size_new;
+    apply_for_each_window([](CtMainWin* pWin) { pWin->get_timeline_panel()->apply_zoom(); });
 }
 
 void CtMainWin::update_node_zoom_label()
@@ -380,6 +414,15 @@ void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
             if (isUndo) _uCommandBridge->undo(count);
             else _uCommandBridge->redo(count);
         });
+    }
+}
+
+// The list of the 100% button of the strip and of the number in the status bar
+void CtMainWin::_build_zoom_menu(QMenu* pMenu)
+{
+    pMenu->clear();
+    for (const int percent : {50, 75, 100, 125, 150, 200}) {
+        pMenu->addAction(QString{"%1%"}.arg(percent), this, [this, percent]() { zoom_text_to(percent); });
     }
 }
 

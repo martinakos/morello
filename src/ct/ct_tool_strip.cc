@@ -22,6 +22,7 @@
 #include "ct_tool_strip.h"
 #include "ct_actions.h"
 #include "ct_config.h"
+#include "ct_dialog_widgets.h"
 #include "ct_dialogs.h"
 #include "ct_icons.h"
 #include "ct_main_win.h"
@@ -593,12 +594,13 @@ void CtStripPage::resizeEvent(QResizeEvent* pEvent)
     return name;
 }
 
-CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const FillMenu& fRedoMenu, const FillMenu& fRecentDocsMenu)
+CtToolStrip::CtToolStrip(CtMainWin* pCtMainWin, const FillMenu& fUndoMenu, const FillMenu& fRedoMenu, const FillMenu& fRecentDocsMenu, const FillMenu& fZoomMenu)
  : _pCtMainWin{pCtMainWin}
  , _pCtConfig{pCtMainWin->get_ct_config()}
  , _fUndoMenu{fUndoMenu}
  , _fRedoMenu{fRedoMenu}
  , _fRecentDocsMenu{fRecentDocsMenu}
+ , _fZoomMenu{fZoomMenu}
 {
     setObjectName("tool_strip");
     _timerStates.setSingleShot(true);
@@ -670,6 +672,7 @@ CtStripButton* CtToolStrip::_new_button(const std::string& commandId, const bool
     if ("act_undo" == commandId) _new_menu_button(pButton, _fUndoMenu, true/*split*/);
     else if ("act_redo" == commandId) _new_menu_button(pButton, _fRedoMenu, true/*split*/);
     else if ("ct_open_file" == commandId) _new_menu_button(pButton, _fRecentDocsMenu, true/*split*/);
+    else if ("zoom_reset" == commandId) _new_menu_button(pButton, _fZoomMenu, true/*split*/, new CtValuesMenu{pButton, false/*isAbove*/});
     _buttons[commandId].push_back(pButton);
     return pButton;
 }
@@ -710,9 +713,9 @@ CtStripButton* CtToolStrip::_new_list_button(const std::string& id, const std::s
 }
 
 // With a list to choose from. When it is split, the button does something without the list too
-CtStripButton* CtToolStrip::_new_menu_button(CtStripButton* pButton, const FillMenu& fFill, const bool split)
+CtStripButton* CtToolStrip::_new_menu_button(CtStripButton* pButton, const FillMenu& fFill, const bool split, QMenu* pMenu/*= nullptr*/)
 {
-    auto pMenu = new QMenu{pButton};
+    if (not pMenu) pMenu = new QMenu{pButton};
     if (fFill) connect(pMenu, &QMenu::aboutToShow, pMenu, [pMenu, fFill]() {
         pMenu->clear();
         fFill(pMenu);

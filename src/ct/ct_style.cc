@@ -21,6 +21,7 @@
 
 #include "ct_style.h"
 #include "ct_config.h"
+#include "ct_dialog_widgets.h"
 #include "ct_icons.h"
 #include "ct_text_buffer.h"
 #include <QAbstractItemView>
@@ -573,6 +574,7 @@ QSize CtStyle::sizeFromContents(const ContentsType type, const QStyleOption* pOp
                 const int content = std::max(pItem->fontMetrics.height(), pItem->icon.isNull() ? 0 : INDICATOR_SIZE);
                 return QSize{contentsSize.width(), std::max(MENU_ITEM_HEIGHT, content + 6)};
             }
+            if (qobject_cast<const CtValuesMenu*>(pWidget)) return QSize{contentsSize.width() + 20, std::max(MENU_ITEM_HEIGHT, contentsSize.height() + 6)};
             // the width of the text comes with a tab for the shortcut
             const int shortcut = pItem->text.contains('\t') ? 24 : 0;
             return QSize{contentsSize.width() + MENU_ICON_COLUMN + shortcut + (QStyleOptionMenuItem::SubMenu == pItem->menuItemType ? 28 : 12),
@@ -908,6 +910,11 @@ void CtStyle::_draw_menu_item(const QStyleOption* pOption, QPainter* pPainter, c
     pPainter->setFont(pItem->font);
     pPainter->setPen(text);
     const int flags = Qt::AlignVCenter | Qt::TextSingleLine | Qt::TextDontClip | (proxy()->styleHint(SH_UnderlineShortcut, pOption, pWidget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic);
+    if (qobject_cast<const CtValuesMenu*>(pWidget)) {
+        pPainter->drawText(rect, flags | Qt::AlignHCenter, pItem->text);
+        pPainter->restore();
+        return;
+    }
     const qsizetype tab = pItem->text.indexOf('\t');
     const QRect textPlace = f_place(rect.x() + MENU_ICON_COLUMN, rect.width() - MENU_ICON_COLUMN - 9);
     pPainter->drawText(textPlace, flags | static_cast<int>(visualAlignment(pItem->direction, Qt::AlignLeft)), tab < 0 ? pItem->text : pItem->text.left(tab));

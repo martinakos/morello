@@ -139,7 +139,7 @@ TEST_F(ToolStripTest, ItsDefaultButtonsHaveALineIconAndAName)
             EXPECT_FALSE(pButton->text().isEmpty()) << id;
             EXPECT_LE(pButton->text().size(), 14) << id;
             EXPECT_FALSE(pButton->icon().isNull()) << id;
-            EXPECT_EQ(nullptr != pSubItems, nullptr != pButton->menu()) << id;
+            EXPECT_EQ(nullptr != pSubItems or "zoom_reset" == id, nullptr != pButton->menu()) << id;
             // the ones that only open a menu have the name of the menu
             EXPECT_EQ(pAction->pAction ? pAction->pAction->toolTip() : QString{CtMenu::mnemonic_remove(pAction->name)}, pButton->toolTip()) << id;
             EXPECT_EQ(Qt::NoFocus, pButton->focusPolicy()) << id;
@@ -510,7 +510,7 @@ TEST_F(StripFormatTest, ZoomButtons)
 TEST_F(StripFormatTest, ZoomInTheStatusBar)
 {
     const auto f_button = [this](const char* name) { return _pWin->get_status_bar().findChild<QToolButton*>(name); };
-    QToolButton* const pLevel = f_button("status_zoom_reset");
+    QToolButton* const pLevel = f_button("status_zoom_level");
     const auto f_shown = [this]() { return QString{"%1%"}.arg(qRound(100. * _pWin->get_rt_zoom_scale_factor())); };
     EXPECT_EQ("100%", pLevel->text());
     const QRect place = f_button("status_zoom_in")->geometry();
@@ -522,13 +522,91 @@ TEST_F(StripFormatTest, ZoomInTheStatusBar)
     QApplication::processEvents();
     EXPECT_EQ(place, f_button("status_zoom_in")->geometry());
     EXPECT_TRUE(_pWin->get_text_view().hasFocus());
-    QTest::mouseClick(pLevel, Qt::LeftButton);
-    EXPECT_DOUBLE_EQ(1.0, _pWin->get_rt_zoom_scale_factor());
+    _pWin->zoom_text(std::nullopt);
+    EXPECT_EQ("100%", pLevel->text());
     QTest::mouseClick(f_button("status_zoom_out"), Qt::LeftButton);
     EXPECT_LT(_pWin->get_rt_zoom_scale_factor(), 1.0);
     EXPECT_EQ(f_shown(), pLevel->text());
-    QTest::mouseClick(pLevel, Qt::LeftButton);
+    _pWin->zoom_text(std::nullopt);
+}
+
+// The 100% button and the number in the status bar have the same list
+TEST_F(StripFormatTest, ZoomList)
+{
+    const CtString rtFont = _pConfig->rtFont, monospaceFont = _pConfig->monospaceFont;
+    const int rtResetFontSize = _pConfig->rtResetFontSize, msResetFontSize = _pConfig->msResetFontSize;
+    const bool msDedicatedFont = _pConfig->msDedicatedFont;
+    const QStringList levels{"50%", "75%", "100%", "125%", "150%", "200%"};
+    strip().set_current_tab("view");
+    QApplication::processEvents();
+    QToolButton* const pLevel = _pWin->get_status_bar().findChild<QToolButton*>("status_zoom_level");
+    ASSERT_TRUE(pLevel);
+    const auto f_actions = [](const QToolButton* pButton) {
+        Q_EMIT pButton->menu()->aboutToShow();
+        return pButton->menu()->actions();
+    };
+    _pConfig->msDedicatedFont = true;
+    _pConfig->monospaceFont = "Monospace 9";
+    _pConfig->msResetFontSize = 9;
+    // also sizes of which a part has two decimals
+    for (const int size : {9, 11, 12}) {
+        _pConfig->rtResetFontSize = size;
+        _pConfig->rtFont = "Sans " + std::to_string(size);
+        for (const QToolButton* pButton : std::initializer_list<const QToolButton*>{strip().get_button("zoom_reset"), pLevel}) {
+            for (int i = 0; i < levels.size(); ++i) {
+                SCOPED_TRACE(pButton->objectName().toStdString() + " " + levels.at(i).toStdString() + " of " + std::to_string(size));
+                const QList<QAction*> actions = f_actions(pButton);
+                ASSERT_EQ(levels.size(), actions.size());
+                EXPECT_EQ(levels.at(i), actions.at(i)->text());
+                actions.at(i)->trigger();
+                const double factor = levels.at(i).chopped(1).toInt() / 100.;
+                EXPECT_DOUBLE_EQ(factor, _pWin->get_rt_zoom_scale_factor());
+                EXPECT_DOUBLE_EQ(9 * factor, CtFontUtil::get_font_size_d(_pConfig->monospaceFont));
+                EXPECT_EQ(levels.at(i), pLevel->text());
+            }
+        }
+    }
+    // the button itself goes back to the normal size
+    click("zoom_reset");
     EXPECT_EQ("100%", pLevel->text());
+    _pConfig->rtFont = rtFont;
+    _pConfig->rtResetFontSize = rtResetFontSize;
+    _pConfig->monospaceFont = monospaceFont;
+    _pConfig->msResetFontSize = msResetFontSize;
+    _pConfig->msDedicatedFont = msDedicatedFont;
+    _pWin->update_theme();
+}
+
+TEST_F(StripFormatTest, PlaceOfTheZoomLists)
+{
+    // with room below the window too
+    _pWin->setWindowState(Qt::WindowNoState);
+    _pWin->resize(780, 450);
+    _pWin->move(0, 0);
+    QApplication::processEvents();
+    strip().set_current_tab("view");
+    QApplication::processEvents();
+    QToolButton* const pLevel = _pWin->get_status_bar().findChild<QToolButton*>("status_zoom_level");
+    CtStripButton* const pReset = strip().get_button("zoom_reset");
+    ASSERT_TRUE(pLevel and pReset);
+    for (QToolButton* pButton : {pLevel, static_cast<QToolButton*>(pReset)}) {
+        SCOPED_TRACE(pButton->objectName().toStdString());
+        QRect ofMenu;
+        QTimer::singleShot(200, pButton, [&]() {
+            ofMenu = pButton->menu()->geometry();
+            pButton->menu()->close();
+        });
+        QTest::mouseClick(pButton, Qt::LeftButton, {}, pButton == pReset ? pReset->arrow_area().center() : pButton->rect().center());
+        ASSERT_TRUE(QTest::qWaitFor([&]() { return not ofMenu.isNull(); }, 3000));
+        const QRect ofButton{pButton->mapToGlobal(QPoint{0, 0}), pButton->size()};
+        if (pButton == pLevel) EXPECT_EQ(ofButton.top(), ofMenu.bottom() + 1);
+        else EXPECT_GE(ofMenu.top(), ofButton.center().y());
+        EXPECT_GT(ofMenu.height(), 6 * 10);
+        // the numbers are in the middle of the list, and have no column for icons before them
+        EXPECT_NEAR(ofButton.center().x(), ofMenu.center().x(), 1);
+        EXPECT_LE(ofMenu.width(), pButton->menu()->fontMetrics().horizontalAdvance("200%") + 30);
+    }
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return _pWin->get_text_view().hasFocus(); }, 1000));
 }
 
 TEST_F(StripFormatTest, ButtonsAboveTheTree)
