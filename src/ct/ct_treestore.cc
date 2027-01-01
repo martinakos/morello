@@ -771,7 +771,7 @@ void CtTreeStore::text_view_apply_textbuffer(CtTreeIter& treeIter, CtTextView* p
         if (CtOcrScan* const pOcrScan = _pCtMainWin->get_ocr_scan()) pOcrScan->page_shown(CtTextBufferPtr{});
         return;
     }
-    ctlog::debug("Node {} > {}", treeIter.get_node_id(), treeIter.get_node_name());
+    ctlog::debug("Node {}", treeIter.get_node_id());
 
     const CtTextBufferPtr pTextBuffer = treeIter.get_node_text_buffer();
     pTextView->set_line_wrap(treeIter.get_node_line_wrap());

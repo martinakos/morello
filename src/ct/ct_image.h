@@ -46,7 +46,6 @@ public:
     virtual QSize get_display_size() const = 0;
     // Where the picture is, below the line of text
     QRect get_picture_rect() const;
-    bool save(const fs::path& filepath) const;
 
 protected:
     void paintEvent(QPaintEvent* pEvent) override;

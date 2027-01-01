@@ -664,7 +664,7 @@ CtNodeContent CtStorageSqlite::_content_from_db(const int64_t node_id) const
     const size_t declEnd = str::startswith(text, "<?xml") ? text.find("?>") : std::string::npos;
     const bool no_text = std::string::npos == text.find_first_not_of(" \t\r\n", std::string::npos == declEnd ? 0 : declEnd + 2);
     if (not no_text) {
-        if (not CtXmlHelper::safe_parse_memory(parser, text)) throw std::runtime_error("xml read: " + text);
+        if (not CtXmlHelper::safe_parse_memory(parser, text)) throw std::runtime_error("xml read");
         content = CtNodeContent::fromXmlElement(parser.get_document()->get_root_node());
     }
 
@@ -772,7 +772,7 @@ void CtStorageSqlite::_tables_from_db(const int64_t node_id, std::vector<CtWidge
         CtWidgetDesc desc = CtWidgetDesc::fromXml(xml);
         if (CtAnchWidgType::None == desc.type or (not desc.hasTableData() and not desc.hasRichTableData())) {
             // Its place must stay taken, or all the objects after it would move
-            ctlog::error("!! table xml read: {}", xml);
+            ctlog::error("!! table xml read");
             desc = CtWidgetDesc{CtAnchWidgType::TableHeavy};
             desc.tableData = {{CtString{xml}}};
         }

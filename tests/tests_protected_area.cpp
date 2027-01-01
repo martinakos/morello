@@ -33,6 +33,9 @@
 #include "ct_actions.h"
 #include "ct_command_bridge.h"
 #include "ct_dialogs.h"
+#include "ct_drawing.h"
+#include "ct_image.h"
+#include "ct_status_bar.h"
 #include "ct_imports.h"
 #include "ct_buffer_converter.h"
 #include "ct_text_commands.h"
@@ -46,13 +49,23 @@
 #include <algorithm>
 #include <iterator>
 #include <random>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFileDialog>
+#include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTimer>
+#include <QToolButton>
+#include <QTreeView>
+#include <QWheelEvent>
 
 // ── protecting a node is persisted, and marked in the level bitfield ───────
 
@@ -1540,6 +1553,8 @@ protected:
         QObject::connect(&timer, &QTimer::timeout, [&]() {
             auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
             if (not pDialog) return;
+            auto pBox = qobject_cast<QMessageBox*>(pDialog);
+            if (pBox and pBox->button(QMessageBox::Yes) and *password) return pBox->button(QMessageBox::Yes)->click(); // the copy is not encrypted
             ++numQuestions;
             if (pDialog->objectName() != "ask_password" or not *password) return pDialog->reject();
             pDialog->findChild<QLineEdit*>()->setText(password);
@@ -1622,28 +1637,183 @@ TEST_F(ProtectedAreaLocked, ACopyIsNotEmpty)
     EXPECT_GT(copy.get_children_node_ids().size(), 0u);
 }
 
-// The password is asked once, after the undo
-TEST_F(ProtectedAreaLocked, BackAfterADeletion)
+// The file that the first save after the protection replaces has the text without encryption, and it becomes a backup
+TEST_F(ProtectedAreaLocked, BackupsStillHaveTheText)
 {
-    for (const char* const password : {"", "swordfish"}) {
-        SCOPED_TRACE(password);
+    CtConfig* const pConfig = pWin->get_ct_config();
+    const auto backupCopy = pConfig->backupCopy;
+    const auto customBackupDirOn = pConfig->customBackupDirOn;
+    pConfig->backupCopy = true;
+    pConfig->customBackupDirOn = false;
+    const auto f_num_backups_with = [this](const std::string& text) {
+        int num{0};
+        for (const auto& entry : std::filesystem::directory_iterator{tmpDoc.parent_path().string()}) {
+            if (std::string::npos == entry.path().filename().string().find('~')) continue;
+            std::ifstream file{entry.path(), std::ios::binary};
+            if (std::string::npos != std::string{std::istreambuf_iterator<char>{file}, {}}.find(text)) ++num;
+        }
+        return num;
+    };
+    pWin->get_tree_view().set_cursor_safe(node("d"));
+    type(node("d"), "backuptext");
+    ASSERT_TRUE(pWin->file_save(false));
+    ASSERT_EQ(0, f_num_backups_with("backuptext"));
+    QString note;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (not pDialog) return;
+        for (const QLabel* pLabel : pDialog->findChildren<QLabel*>()) note += pLabel->text();
+        for (QLineEdit* pField : pDialog->findChildren<QLineEdit*>()) pField->setText("swordfish");
+        pDialog->accept();
+    });
+    timer.start(10);
+    CtDialogs::set_no_gui(false);
+    pWin->get_ct_actions()->node_protect();
+    timer.stop();
+    CtDialogs::set_no_gui(true);
+    ASSERT_TRUE(pWin->get_protected_areas().is_protected_root(node("d").get_node_id()));
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_TRUE(QTest::qWaitFor([&]() { return 1 == f_num_backups_with("backuptext"); }, 5000)) << "the documentation and the window say that it is there";
+    EXPECT_TRUE(note.contains("The backups of the document")) << note.toStdString();
+    pConfig->backupCopy = backupCopy;
+    pConfig->customBackupDirOn = customBackupDirOn;
+}
+
+// The parameter: what brings the area back or selects it
+enum class StepWay { Undo, List, Redo };
+class ProtectedAreaBackLocked : public ProtectedAreaLocked, public ::testing::WithParamInterface<StepWay>
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaLocked::SetUp();
         ask_for_the_password();
-        CtString error;
-        ASSERT_TRUE(pWin->get_protected_areas().unlock(rootId, "swordfish", error)) << error.raw();
-        pWin->get_command_bridge()->pushNodeCommand(pWin->get_ct_actions()->node_delete_build_command(with_id(rootId)));
-        pWin->get_protected_areas().lock_all();
-        ASSERT_FALSE(with_id(rootId));
+        pWin->resize(900, 700);
+        pWin->show();
+        CtActions* const pActions = pWin->get_ct_actions();
+        CtCommandBridge& bridge = *pWin->get_command_bridge();
+        if (StepWay::Redo == GetParam()) {
+            pActions->node_move_after(with_id(rootId), node("e"));
+            ASSERT_TRUE(bridge.undo());
+        }
+        else {
+            CtString error;
+            ASSERT_TRUE(pWin->get_protected_areas().unlock(rootId, "swordfish", error)) << error.raw();
+            bridge.pushNodeCommand(pActions->node_delete_build_command(with_id(rootId)));
+            pWin->get_protected_areas().lock_all();
+            ASSERT_FALSE(with_id(rootId));
+        }
         pWin->get_tree_view().set_cursor_safe(node("e")); // not read only
-        with_password(password, [this]() { pWin->get_ct_actions()->requested_step_back(); });
-        EXPECT_EQ(1, numQuestions);
+        with_password("", [this]() { step(); });
+        EXPECT_EQ(0, numQuestions) << "the user has not opened the area";
         ASSERT_TRUE(with_id(rootId));
-        EXPECT_EQ(not *password, pWin->get_protected_areas().is_locked(rootId));
-        EXPECT_EQ(not *password, with_id(rootId).get_node_text_buffer()->get_text().empty());
+        EXPECT_TRUE(is_locked());
         EXPECT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
+        EXPECT_EQ("", page());
         EXPECT_EQ(with_id(rootId).get_node_text_buffer(), pWin->get_text_view().get_buffer());
-        ASSERT_TRUE(pWin->file_save(false));
-        EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":"));
     }
+    void step() {
+        if (StepWay::Undo == GetParam()) return pWin->get_ct_actions()->requested_step_back();
+        if (StepWay::Redo == GetParam()) return pWin->get_ct_actions()->requested_step_ahead();
+        for (QMenu* const pMenu : pWin->findChildren<QMenu*>()) {
+            Q_EMIT pMenu->aboutToShow();
+            for (QAction* const pAction : pMenu->actions()) if (pAction->text().contains("Delete node")) return pAction->trigger();
+        }
+        ADD_FAILURE() << "no list of the steps";
+    }
+    void click(const int64_t nodeId) {
+        CtTreeView& tree = pWin->get_tree_view();
+        QTest::mouseClick(tree.viewport(), Qt::LeftButton, Qt::NoModifier, tree.visualRect(pWin->get_tree_store().to_index(with_id(nodeId))).center());
+    }
+    bool is_locked() { return pWin->get_protected_areas().is_locked(rootId); }
+    std::string page() { return pWin->curr_buffer()->get_text().raw(); }
+};
+
+TEST_P(ProtectedAreaBackLocked, AClickAsks)
+{
+    with_password("", [this]() { click(rootId); });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_TRUE(is_locked());
+    EXPECT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
+    with_password("swordfish", [this]() { click(rootId); });
+    EXPECT_EQ(1, numQuestions);
+    ASSERT_FALSE(is_locked());
+    EXPECT_NE("", page());
+    EXPECT_FALSE(with_id(rootId).get_children_node_ids().empty());
+    with_password("swordfish", [this]() { click(rootId); });
+    EXPECT_EQ(0, numQuestions) << "it is open";
+    // what is typed now is a step
+    const std::string before = page();
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    GuiEventSimulator::simulate_text_typed(&pWin->get_text_view(), "new");
+    EXPECT_EQ("new" + before, page());
+    pWin->get_ct_actions()->requested_step_back();
+    EXPECT_EQ(before, page());
+}
+
+TEST_P(ProtectedAreaBackLocked, EnterInTheTreeAsks)
+{
+    with_password("swordfish", [this]() { QTest::keyClick(&pWin->get_tree_view(), Qt::Key_Return); });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_FALSE(is_locked());
+}
+
+// After another node was shown it asks as always, and once
+TEST_P(ProtectedAreaBackLocked, AnotherNodeFirst)
+{
+    const int64_t otherId = node("e").get_node_id();
+    with_password("", [this, otherId]() { click(otherId); });
+    EXPECT_EQ(0, numQuestions);
+    EXPECT_EQ(otherId, pWin->curr_tree_iter().get_node_id());
+    with_password("", [this]() { click(rootId); });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(otherId, pWin->curr_tree_iter().get_node_id());
+}
+
+TEST_P(ProtectedAreaBackLocked, NothingIsTyped)
+{
+    const std::string before = node("e").get_node_text_buffer()->get_text().raw();
+    const size_t numSteps = pWin->get_command_bridge()->getUndoStackDescriptions().size();
+    GuiEventSimulator::simulate_text_typed(&pWin->get_text_view(), "new");
+    pWin->text_undo_point(pWin->get_text_view());
+    EXPECT_EQ("", page());
+    EXPECT_EQ(before, node("e").get_node_text_buffer()->get_text().raw());
+    EXPECT_EQ(numSteps, pWin->get_command_bridge()->getUndoStackDescriptions().size());
+    ASSERT_TRUE(pWin->file_save(false));
+    EXPECT_NE(std::string::npos, area_in_file(tmpDoc).find(childName.raw() + ":"));
+}
+
+// The other direction works while the locked node is the one that is shown
+TEST_P(ProtectedAreaBackLocked, TheNextStep)
+{
+    CtActions* const pActions = pWin->get_ct_actions();
+    const bool isRedo = StepWay::Redo == GetParam();
+    with_password("", [&]() { isRedo ? pActions->requested_step_back() : pActions->requested_step_ahead(); });
+    EXPECT_EQ(0, numQuestions);
+    if (isRedo) EXPECT_NE(node("e").get_node_id(), with_id(rootId).parent() ? with_id(rootId).parent().get_node_id() : 0);
+    else EXPECT_FALSE(with_id(rootId));
+}
+
+INSTANTIATE_TEST_SUITE_P(Steps, ProtectedAreaBackLocked, ::testing::Values(StepWay::Undo, StepWay::List, StepWay::Redo),
+                         [](const auto& info) { return StepWay::Undo == info.param ? "Undo" : StepWay::List == info.param ? "List" : "Redo"; });
+
+// After a lock the first page of the area is the selected one already
+TEST_F(ProtectedAreaLocked, AClickAfterTheLockAsks)
+{
+    ask_for_the_password();
+    pWin->resize(900, 700);
+    pWin->show();
+    CtString error;
+    ASSERT_TRUE(pWin->get_protected_areas().unlock(rootId, "swordfish", error)) << error.raw();
+    pWin->get_tree_view().set_cursor_safe(node(childName));
+    pWin->get_protected_areas().lock_all();
+    ASSERT_EQ(rootId, pWin->curr_tree_iter().get_node_id());
+    CtTreeView& tree = pWin->get_tree_view();
+    with_password("swordfish", [&]() {
+        QTest::mouseClick(tree.viewport(), Qt::LeftButton, Qt::NoModifier, tree.visualRect(pWin->get_tree_store().to_index(with_id(rootId))).center());
+    });
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_FALSE(pWin->get_protected_areas().is_locked(rootId));
 }
 
 // What is locked cannot come back with undo or redo
@@ -2833,3 +3003,840 @@ TEST_P(ProtectedAreaTakenNumber, TheNodeOfTheAreaGetsAnother)
 }
 
 INSTANTIATE_TEST_SUITE_P(SavedAndDeleted, ProtectedAreaTakenNumber, ::testing::Combine(::testing::Bool(), ::testing::Bool()));
+
+// ---- The log
+
+// The log of a program that was started from the desktop is kept by the system, without encryption
+TEST_F(ProtectedAreaMoves, NoTextIsWrittenToTheLog)
+{
+    const fs::path logFile = pWin->get_ct_tmp()->getHiddenDirPath("UT_LOG") / "all.log";
+    ctlog::set_file(logFile.string());
+    ctlog::set_level(ctlog::Level::trace);
+    const auto on_exit = scope_guard([](void*) {
+        ctlog::set_level(ctlog::Level::info);
+        ctlog::set_file("");
+    });
+    protect();
+    CtTextView& view = pWin->get_text_view();
+    pWin->get_tree_view().set_cursor_safe(with_id(insideId));
+    GuiEventSimulator::simulate_text_typed(&view, "zebrapin quokkaword\n");
+    pWin->text_undo_point(view);
+    pWin->curr_buffer()->select_range(pWin->curr_buffer()->get_iter_at_offset(0), pWin->curr_buffer()->get_iter_at_offset(5));
+    actions()->apply_tag_bold();
+    actions()->object_insert(CtImageAnchor::make_desc("zebraanchor"), "Insert anchor");
+    CtTableRich* const pTable = insert_rich_table(pWin, {{CtCellContent{}, CtCellContent{}}}, 60, 0);
+    pTable->set_current_row_column(0, 0);
+    pTable->grab_focus();
+    GuiEventSimulator::simulate_text_typed(&pTable->curr_cell_text_view(), "zebracell ");
+    for (int i = 0; i < 8; ++i) actions()->requested_step_back();
+    for (int i = 0; i < 8; ++i) actions()->requested_step_ahead();
+    const int64_t newId = add(with_id(rootId2), "zebranode", "zebratext");
+    const CtNodeProps oldProps = nodePropsFromIter(with_id(newId));
+    CtNodeProps newProps = oldProps;
+    newProps.name = "zebraname";
+    CtCommandBridge& bridge = *pWin->get_command_bridge();
+    bridge.pushNodeCommand(std::make_unique<EditNodePropertiesCommand>(bridge.getDocumentModel().get(), newId, oldProps, newProps));
+    actions()->requested_step_back();
+    actions()->requested_step_ahead();
+    // A formula with an error, and a search
+    ASSERT_TRUE(save());
+    actions()->object_insert(CtImageLatex::make_desc("\\zebraformula{"), "Insert LaTeX");
+    QTest::qWait(300);
+    actions()->find_text_in_all_nodes("zebratext");
+    EXPECT_EQ(1u, actions()->find_state().matches.size());
+    lock();
+    ASSERT_TRUE(save());
+    reopen();
+    const std::string log = read_whole_file(logFile);
+    EXPECT_FALSE(log.empty());
+    for (const char* const word : {"zebra", "quokka", "puma"}) {
+        const size_t at = log.find(word);
+        EXPECT_EQ(std::string::npos, at) << log.substr(std::max<size_t>(at, 150u) - 150u, 300u);
+    }
+}
+
+// ---- The time without activity, and what the user is in the middle of
+
+class ProtectedAreaIdle : public ProtectedAreaSteps
+{
+protected:
+    static constexpr int MINUTE{300}; // milliseconds
+
+    void SetUp() override {
+        ProtectedAreaSteps::SetUp();
+        pWin->resize(900, 700);
+        pWin->show();
+        protect();
+        ASSERT_TRUE(save());
+        areas().msPerMinute = MINUTE;
+        areas().timer_restart();
+    }
+    bool is_locked() { return areas().is_locked(rootId2); }
+    // It is locked some time after the user has stopped
+    bool is_locked_soon() {
+        QElapsedTimer timer;
+        timer.start();
+        while (not is_locked() and timer.elapsed() < 8 * MINUTE) QTest::qWait(20);
+        return is_locked();
+    }
+    // While the user does this again and again
+    void expect_open_during(const std::function<void()>& f_do) {
+        areas().timer_restart();
+        QElapsedTimer timer;
+        timer.start();
+        while (timer.elapsed() < 3 * MINUTE) {
+            f_do();
+            QTest::qWait(MINUTE / 10);
+            ASSERT_FALSE(is_locked()) << "after " << timer.elapsed() << " ms";
+        }
+        EXPECT_TRUE(is_locked_soon());
+    }
+    // An action whose windows stay open for longer than the time of the lock. As in the program, it runs in an event loop.
+    // The answers are for the windows one after the other, and the last one is for the rest too
+    void with_windows(const std::function<void()>& f_action, const std::vector<std::function<void(QDialog*)>>& answers) {
+        QPointer<QDialog> pLast;
+        QElapsedTimer opened;
+        size_t num{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            QDialog* pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            for (QWidget* const pWidget : QApplication::topLevelWidgets()) {
+                if (not pDialog and pWidget->isVisible()) pDialog = qobject_cast<QDialog*>(pWidget);
+            }
+            if (not pDialog) return;
+            if (pDialog != pLast) {
+                pLast = pDialog;
+                opened.start();
+            }
+            if (opened.elapsed() < 3 * MINUTE) return;
+            wasOpen = wasOpen and not is_locked();
+            pLast = nullptr;
+            answers[std::min(num++, answers.size() - 1u)](pDialog);
+        });
+        timer.start(10);
+        numWindows = 0;
+        wasOpen = true;
+        CtDialogs::set_no_gui(false);
+        areas().timer_restart();
+        QEventLoop loop;
+        QTimer::singleShot(0, &loop, [&]() {
+            f_action();
+            loop.quit();
+        });
+        loop.exec();
+        CtDialogs::set_no_gui(true);
+        numWindows = num;
+        EXPECT_TRUE(wasOpen) << "the area was locked behind the window";
+    }
+    static void accept(QDialog* pDialog) { pDialog->accept(); }
+    static std::function<void(QDialog*)> write(const char* text) {
+        return [text](QDialog* pDialog) {
+            pDialog->findChild<QLineEdit*>()->setText(text);
+            pDialog->accept();
+        };
+    }
+    static std::function<void(QDialog*)> file(const fs::path& filepath) {
+        return [filepath](QDialog* pDialog) {
+            pDialog->findChild<QLineEdit*>("fileNameEdit")->setText(QString::fromStdString(filepath.string()));
+            pDialog->accept();
+        };
+    }
+    static void yes(QDialog* pDialog) { qobject_cast<QMessageBox*>(pDialog)->button(QMessageBox::Yes)->click(); }
+    std::string anchor_at(const int offset) {
+        auto pAnchor = dynamic_cast<CtImageAnchor*>(get_anchored_widget(pWin->curr_buffer()->get_iter_at_offset(offset)));
+        return pAnchor ? pAnchor->get_anchor_name().raw() : "none";
+    }
+    fs::path new_folder(const char* name) { return pWin->get_ct_tmp()->getHiddenDirPath(name); }
+    bool   wasOpen{true};
+    size_t numWindows{0};
+};
+
+TEST_F(ProtectedAreaIdle, Typing)
+{
+    show(insideId);
+    expect_open_during([this]() { GuiEventSimulator::simulate_char_typed(&pWin->get_text_view(), 'a'); });
+}
+
+TEST_F(ProtectedAreaIdle, InputMethod)
+{
+    show(insideId);
+    expect_open_during([this]() {
+        QInputMethodEvent composing{"ka", {}};
+        QApplication::sendEvent(&pWin->get_text_view(), &composing);
+        QInputMethodEvent final;
+        final.setCommitString("か");
+        QApplication::sendEvent(&pWin->get_text_view(), &final);
+    });
+}
+
+TEST_F(ProtectedAreaIdle, Scrolling)
+{
+    show(insideId);
+    expect_open_during([this]() {
+        QWidget* const pViewport = pWin->get_text_view().viewport();
+        const QPointF at{50, 50};
+        QWheelEvent wheel{at, pViewport->mapToGlobal(at), {}, {0, -120}, Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false};
+        QApplication::sendEvent(pViewport, &wheel);
+    });
+}
+
+TEST_F(ProtectedAreaIdle, WindowOfTheSearch)
+{
+    show(insideId);
+    actions()->find_in_multiple_nodes_act("nothing");
+    expect_open_during([this]() { QTest::keyClicks(actions()->find_state().pDialog->findChild<QComboBox*>("search_for"), "a"); });
+}
+
+TEST_F(ProtectedAreaIdle, AnotherWindowOfTheProgram)
+{
+    CtMainWin* const pOther = new_window();
+    pOther->show();
+    areas().timer_restart();
+    QElapsedTimer timer;
+    timer.start();
+    while (not is_locked() and timer.elapsed() < 8 * MINUTE) {
+        QTest::mouseClick(pOther->get_text_view().viewport(), Qt::LeftButton);
+        QTest::qWait(20);
+    }
+    EXPECT_TRUE(is_locked());
+    close_window(pOther);
+}
+
+// The full time since the last activity, and not since the last minute
+TEST_F(ProtectedAreaIdle, TimeOfThePreferences)
+{
+    int& minutes = pWin->get_ct_config()->protectedAreaLockMinutes;
+    const int before = std::exchange(minutes, 3);
+    const auto on_exit = scope_guard([&](void*) { minutes = before; });
+    show(insideId);
+    areas().timer_restart();
+    QTest::qWait(MINUTE * 9 / 10);
+    QElapsedTimer timer;
+    timer.start();
+    GuiEventSimulator::simulate_char_typed(&pWin->get_text_view(), 'a');
+    while (not is_locked() and timer.elapsed() < 8 * MINUTE) QTest::qWait(5);
+    EXPECT_TRUE(is_locked());
+    EXPECT_GE(timer.elapsed(), 3 * MINUTE);
+    EXPECT_LE(timer.elapsed(), 5 * MINUTE);
+}
+
+// ---- A window that is open
+
+TEST_F(ProtectedAreaIdle, ChangeInAWindow)
+{
+    show(insideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    actions()->object_insert(CtImageAnchor::make_desc("old"), "Insert anchor");
+    ASSERT_EQ("old", anchor_at(0));
+    actions()->curr_anchor_anchor = dynamic_cast<CtImageAnchor*>(get_anchored_widget(pWin->curr_buffer()->begin()));
+    with_windows([this]() { actions()->anchor_edit(); }, {write("new")});
+    EXPECT_EQ(1u, numWindows);
+    EXPECT_EQ("new", anchor_at(0));
+    EXPECT_TRUE(is_locked_soon());
+}
+
+TEST_F(ProtectedAreaIdle, NewObject)
+{
+    show(rootId2);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    with_windows([this]() { actions()->anchor_handle(); }, {write("new")});
+    EXPECT_TRUE(is_locked_soon());
+    unlock();
+    show(rootId2);
+    EXPECT_EQ("new", anchor_at(0));
+}
+
+TEST_F(ProtectedAreaIdle, NewNode)
+{
+    show(insideId);
+    with_windows([this]() { actions()->node_add(); }, {write("fresh")});
+    const CtTreeIter fresh = node("fresh");
+    ASSERT_TRUE(fresh);
+    EXPECT_EQ(rootId2, parent_of(fresh.get_node_id()));
+}
+
+TEST_F(ProtectedAreaIdle, DeletedNode)
+{
+    show(belowId);
+    with_windows([this]() { actions()->node_delete(); }, {yes});
+    ASSERT_TRUE(with_id(insideId));
+    EXPECT_FALSE(with_id(belowId));
+    undo();
+    EXPECT_EQ("puma below", text(belowId));
+}
+
+TEST_F(ProtectedAreaIdle, PropertiesOfANode)
+{
+    show(insideId);
+    with_windows([this]() { actions()->node_edit(); }, {write("renamed")});
+    ASSERT_TRUE(with_id(insideId));
+    EXPECT_EQ("renamed", with_id(insideId).get_node_name().raw());
+}
+
+TEST_F(ProtectedAreaIdle, NewParent)
+{
+    show(belowId);
+    with_windows([this]() { actions()->node_change_father(); }, {[this](QDialog* pDialog) {
+        pDialog->findChild<CtTreeView*>()->set_cursor_safe(with_id(outsideId));
+        pDialog->accept();
+    }, yes});
+    EXPECT_EQ(2u, numWindows);
+    EXPECT_EQ(outsideId, parent_of(belowId));
+    EXPECT_EQ(topId, parent_of(rootId2));
+}
+
+TEST_F(ProtectedAreaIdle, ParentOfAnImport)
+{
+    const fs::path filepath = new_folder("UT_IDLE") / "imported.txt";
+    ASSERT_TRUE(fs::file_set_contents(filepath.string(), "imported text"));
+    show(insideId);
+    with_windows([this]() { actions()->import_node_from_plaintext_file(); }, {file(filepath), [](QDialog* pDialog) {
+        pDialog->findChildren<QRadioButton*>().at(1)->setChecked(true);
+        pDialog->accept();
+    }});
+    EXPECT_EQ(2u, numWindows);
+    ASSERT_TRUE(node("imported"));
+    EXPECT_EQ(insideId, parent_of(node("imported").get_node_id()));
+}
+
+// The steps for the undo must not have the text of the page
+TEST_F(ProtectedAreaIdle, Link)
+{
+    for (const bool isCancelled : {true, false}) {
+        show(rootId2);
+        pWin->curr_buffer()->select_range(pWin->curr_buffer()->get_iter_at_offset(0), pWin->curr_buffer()->get_iter_at_offset(4));
+        with_windows([this]() { actions()->apply_tag_link(); }, {[isCancelled](QDialog* pDialog) {
+            for (QLineEdit* const pEdit : pDialog->findChildren<QLineEdit*>()) if (pEdit->isVisible()) pEdit->setText("https://www.example.org");
+            isCancelled ? pDialog->reject() : pDialog->accept();
+        }});
+        ASSERT_TRUE(is_locked_soon());
+        show(outsideId);
+        EXPECT_FALSE(manager().canUndo());
+        undo();
+        EXPECT_EQ("", text(rootId2));
+        unlock();
+        EXPECT_EQ("areatext", text(rootId2));
+        EXPECT_EQ(not isCancelled, with_id(rootId2).get_node_text_buffer()->begin().get_attributes().count("link") > 0);
+        areas().timer_restart();
+    }
+}
+
+// The area is locked by another way in the middle of a change
+TEST_F(ProtectedAreaIdle, LockInTheMiddleOfAChange)
+{
+    show(rootId2);
+    pWin->text_change(pWin->get_text_view(), CtMainWin::TextChange::Other, "Insert link", [this]() { lock(); });
+    show(outsideId);
+    EXPECT_FALSE(manager().canUndo());
+    undo();
+    EXPECT_EQ("", text(rootId2));
+}
+
+TEST_F(ProtectedAreaIdle, PictureInAFile)
+{
+    show(insideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    QImage image{40, 30, QImage::Format_ARGB32};
+    image.fill(Qt::red);
+    actions()->object_insert(CtImagePng::make_desc(std::make_shared<CtPixbuf>(image)), "Insert image");
+    actions()->curr_image_anchor = dynamic_cast<CtImagePng*>(get_anchored_widget(pWin->curr_buffer()->begin()));
+    ASSERT_TRUE(actions()->curr_image_anchor);
+    const fs::path filepath = new_folder("UT_IDLE") / "picture.png";
+    with_windows([this]() { actions()->image_save(); }, {file(filepath)});
+    EXPECT_EQ(QSize(40, 30), QImage{QString::fromStdString(filepath.string())}.size());
+}
+
+// The widget of the picture goes away while the window is open
+TEST_F(ProtectedAreaIdle, PictureOfAPageThatIsShownAgain)
+{
+    show(outsideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    QImage image{40, 30, QImage::Format_ARGB32};
+    image.fill(Qt::red);
+    actions()->object_insert(CtImagePng::make_desc(std::make_shared<CtPixbuf>(image)), "Insert image");
+    actions()->curr_image_anchor = dynamic_cast<CtImagePng*>(get_anchored_widget(pWin->curr_buffer()->begin()));
+    const fs::path filepath = new_folder("UT_IDLE") / "picture.png";
+    QTimer::singleShot(MINUTE, pWin, [this]() { pWin->re_load_current_buffer(); });
+    with_windows([this]() { actions()->image_save(); }, {file(filepath)});
+    EXPECT_FALSE(actions()->curr_image_anchor);
+    EXPECT_EQ(QSize(40, 30), QImage{QString::fromStdString(filepath.string())}.size());
+}
+
+TEST_F(ProtectedAreaIdle, Export)
+{
+    const fs::path filepath = new_folder("UT_IDLE") / "exported.txt";
+    with_windows([this]() { actions()->export_to_txt(); }, {[](QDialog* pDialog) {
+        for (QRadioButton* const pRadio : pDialog->findChildren<QRadioButton*>()) pRadio->setChecked(true); // the last one is all the tree
+        for (QCheckBox* const pCheck : pDialog->findChildren<QCheckBox*>()) pCheck->setChecked(true);
+        pDialog->accept();
+    }, file(filepath)});
+    EXPECT_EQ(2u, numWindows);
+    const std::string exported = read_whole_file(filepath);
+    EXPECT_NE(std::string::npos, exported.find("areatext")) << exported;
+    EXPECT_NE(std::string::npos, exported.find("puma below")) << exported;
+}
+
+// Such as the download of the pictures of a page that is pasted
+TEST_F(ProtectedAreaIdle, LoopWithoutAWindow)
+{
+    show(insideId);
+    bool wasLocked{true};
+    with_windows([&]() {
+        QEventLoop loop;
+        QTimer::singleShot(4 * MINUTE, &loop, &QEventLoop::quit);
+        loop.exec(QEventLoop::ExcludeUserInputEvents);
+        wasLocked = is_locked();
+    }, {accept});
+    EXPECT_FALSE(wasLocked);
+    EXPECT_TRUE(is_locked_soon());
+}
+
+TEST_F(ProtectedAreaIdle, OpenMenu)
+{
+    QMenu menu{pWin};
+    menu.addAction("one");
+    menu.popup(pWin->mapToGlobal(QPoint{20, 20}));
+    ASSERT_EQ(&menu, QApplication::activePopupWidget());
+    QTest::qWait(4 * MINUTE);
+    EXPECT_FALSE(is_locked());
+    menu.close();
+    EXPECT_TRUE(is_locked_soon());
+}
+
+// Another program writes the document while a window is open
+TEST_F(ProtectedAreaIdle, DocumentWrittenByAnotherProgram)
+{
+    show(outsideId);
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    actions()->object_insert(CtImageAnchor::make_desc("old"), "Insert anchor");
+    ASSERT_TRUE(save());
+    actions()->curr_anchor_anchor = dynamic_cast<CtImageAnchor*>(get_anchored_widget(pWin->curr_buffer()->begin()));
+    std::filesystem::last_write_time(tmpDoc.string(), std::filesystem::last_write_time(tmpDoc.string()) + std::chrono::seconds{5});
+    QTimer::singleShot(MINUTE, pWin, [this]() { pWin->mod_time_check(); });
+    with_windows([this]() { actions()->anchor_edit(); }, {write("new")});
+    EXPECT_EQ("new", anchor_at(0));
+}
+
+// ---- A drawing
+
+class ProtectedAreaIdleDrawing : public ProtectedAreaIdle
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaIdle::SetUp();
+        show(rootId2);
+        pOverlay = pWin->get_drawing_overlay();
+        pOverlay->setDrawingMode(true);
+        ASSERT_TRUE(pOverlay->isDrawingMode());
+        drag({60, 60}, {460, 360});
+        ASSERT_EQ("0 ", drawn());
+        pOverlay->setCurrentTool(CtDrawingTool::Pencil);
+        drag({100, 100}, {150, 150});
+        ASSERT_EQ("1 ", drawn());
+    }
+    void press(const QPoint& at) { QTest::mousePress(pOverlay, Qt::LeftButton, Qt::NoModifier, at); }
+    void release(const QPoint& at) { QTest::mouseRelease(pOverlay, Qt::LeftButton, Qt::NoModifier, at); }
+    void move_to(const QPoint& to) {
+        QMouseEvent event{QEvent::MouseMove, QPointF{to}, QPointF{pOverlay->mapToGlobal(to)}, Qt::NoButton, Qt::LeftButton, Qt::NoModifier};
+        QApplication::sendEvent(pOverlay, &event);
+    }
+    void drag(const QPoint& from, const QPoint& to) {
+        press(from);
+        for (int i = 1; i <= 4; ++i) move_to(from + (to - from) * i / 4);
+        release(to);
+    }
+    // The number of strokes in each canvas
+    std::string drawn() {
+        std::string ret;
+        for (const CtDrawingCanvas& canvas : pWin->get_node_drawing_canvases(with_id(rootId2))) ret += std::to_string(canvas.strokes.size()) + " ";
+        return ret;
+    }
+    CtDrawingOverlay* pOverlay{nullptr};
+};
+
+TEST_F(ProtectedAreaIdleDrawing, IsActivity)
+{
+    expect_open_during([this]() { drag({100, 200}, {150, 210}); });
+}
+
+TEST_F(ProtectedAreaIdleDrawing, OneLongStroke)
+{
+    press({100, 200});
+    for (int i = 0; i < 8; ++i) {
+        QTest::qWait(MINUTE / 2);
+        move_to({110 + 5 * i, 200});
+    }
+    EXPECT_FALSE(is_locked());
+    QTest::qWait(3 * MINUTE); // the button is still down
+    EXPECT_FALSE(is_locked());
+    release({150, 200});
+    EXPECT_EQ("2 ", drawn());
+    EXPECT_TRUE(is_locked_soon());
+    unlock();
+    EXPECT_EQ("2 ", drawn());
+}
+
+TEST_F(ProtectedAreaIdleDrawing, TextInAWindow)
+{
+    pOverlay->setCurrentTool(CtDrawingTool::Text);
+    press({200, 200});
+    with_windows([this]() { release({200, 200}); }, {write("label")});
+    EXPECT_EQ(1u, numWindows);
+    EXPECT_EQ("2 ", drawn());
+}
+
+TEST_F(ProtectedAreaIdleDrawing, TheLockEndsIt)
+{
+    ASSERT_TRUE(save());
+    ASSERT_TRUE(is_locked_soon());
+    EXPECT_FALSE(pOverlay->isDrawingMode());
+    pOverlay->setDrawingMode(true);
+    drag({100, 100}, {400, 300});
+    EXPECT_EQ("", drawn()) << "it would be in no file";
+    undo_all();
+    redo_all();
+    EXPECT_EQ("", drawn());
+    unlock();
+    EXPECT_EQ("1 ", drawn());
+}
+
+// The user locks it in the middle of a drag, and with a half drawn line
+TEST_F(ProtectedAreaIdleDrawing, LockInTheMiddle)
+{
+    ASSERT_TRUE(save());
+    press({100, 200});
+    move_to({200, 200});
+    actions()->tree_lock_protected_areas();
+    ASSERT_TRUE(is_locked());
+    move_to({250, 200});
+    release({250, 200});
+    EXPECT_EQ("", drawn());
+    unlock();
+    EXPECT_EQ("1 ", drawn());
+}
+
+TEST_F(ProtectedAreaIdleDrawing, ReadOnlyEndsIt)
+{
+    actions()->node_toggle_read_only();
+    EXPECT_FALSE(pOverlay->isDrawingMode());
+    drag({100, 200}, {150, 210});
+    EXPECT_EQ("1 ", drawn());
+}
+
+// ---- The matches of a search
+
+TEST_F(ProtectedAreaIdle, MatchesOfALockedArea)
+{
+    show(outsideId);
+    actions()->find_text_in_all_nodes("text");
+    CtFindState& state = actions()->find_state();
+    const auto f_nodes = [&state]() {
+        std::set<int64_t> ret;
+        for (const CtFindMatch& match : state.matches) ret.insert(match.node_id);
+        return ret;
+    };
+    EXPECT_EQ((std::set<int64_t>{topId, rootId2, outsideId}), f_nodes());
+    actions()->find_text_in_all_nodes("puma");
+    EXPECT_EQ((std::set<int64_t>{insideId, belowId}), f_nodes());
+    ASSERT_TRUE(state.pDialog);
+    auto pList = state.pDialog->findChild<QTreeView*>("matches");
+    EXPECT_EQ(2, pList->model()->rowCount());
+    lock();
+    EXPECT_TRUE(state.matches.empty());
+    EXPECT_EQ(0, pList->model()->rowCount());
+    EXPECT_TRUE(state.skippedLocked) << "the window says that something is missing";
+    actions()->find_allmatchesdialog_restore();
+    EXPECT_EQ(0, pList->model()->rowCount());
+
+    // The ones of other pages stay, with their ticks
+    unlock();
+    actions()->find_text_in_all_nodes("text");
+    state.pDialog->findChild<QToolButton*>("replace_mode")->setChecked(true);
+    QAbstractItemModel* const pModel = pList->model();
+    ASSERT_EQ(3, pModel->rowCount());
+    ASSERT_TRUE(pModel->setData(pModel->index(2, 0), Qt::Unchecked, Qt::CheckStateRole));
+    lock();
+    EXPECT_EQ((std::set<int64_t>{topId, outsideId}), f_nodes());
+    ASSERT_EQ(2, pModel->rowCount());
+    EXPECT_EQ(Qt::Checked, pModel->index(0, 0).data(Qt::CheckStateRole).toInt());
+    EXPECT_EQ(Qt::Unchecked, pModel->index(1, 0).data(Qt::CheckStateRole).toInt());
+}
+
+// The user locks the area while the search is going on
+TEST_F(ProtectedAreaIdle, LockDuringASearch)
+{
+    show(outsideId);
+    CtFindState& state = actions()->find_state();
+    state.busyAfter = 0;
+    for (int i = 0; i < 20; ++i) add(with_id(rootId2), ("page" + std::to_string(i)).c_str(), "text");
+    show(outsideId);
+    // the bar shows how many were found: the ones of "top", of the first page of the area and of some of its pages
+    auto pBar = pWin->get_status_bar().findChild<QProgressBar*>();
+    ASSERT_TRUE(pBar);
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() { if (state.isRunning and pBar->format().toInt() > 3) lock(); });
+    timer.start(0);
+    actions()->find_text_in_all_nodes("text");
+    timer.stop();
+    ASSERT_TRUE(is_locked());
+    for (const CtFindMatch& match : state.matches) EXPECT_TRUE(topId == match.node_id or outsideId == match.node_id);
+    EXPECT_TRUE(state.skippedLocked);
+}
+
+// A click on a match in the first page of the area, and Cancel at the question for the password
+TEST_F(ProtectedAreaIdle, MatchWithoutThePassword)
+{
+    CtFindMatch match;
+    match.node_id = rootId2;
+    match.start = 2;
+    match.end = 6;
+    lock();
+    ASSERT_TRUE(save());
+    close_window(pWin);
+    pWin = _app.create_window(false/*no_gui*/);
+    ASSERT_TRUE(pWin->file_open(tmpDoc, "outside", ""));
+    ASSERT_EQ(outsideId, pWin->curr_tree_iter().get_node_id());
+    pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+    QTimer timer;
+    int numQuestions{0};
+    QObject::connect(&timer, &QTimer::timeout, [&numQuestions]() {
+        if (auto pDialog = qobject_cast<QDialog*>(QApplication::activeModalWidget())) { ++numQuestions; pDialog->reject(); }
+    });
+    timer.start(10);
+    CtDialogs::set_no_gui(false);
+    actions()->find_show_match(match);
+    CtDialogs::set_no_gui(true);
+    EXPECT_EQ(1, numQuestions);
+    EXPECT_EQ(outsideId, pWin->curr_tree_iter().get_node_id());
+    EXPECT_FALSE(pWin->curr_buffer()->get_has_selection());
+}
+
+// ---- The attached files that are open in another program
+
+// The parameter: whether the file is in the first page of the area
+class ProtectedAreaAttachedFile : public ProtectedAreaIdle, public ::testing::WithParamInterface<bool>
+{
+protected:
+    void SetUp() override {
+        ProtectedAreaIdle::SetUp();
+        areas().msPerMinute = 600 * 1000;
+        areas().timer_restart();
+        nodeId = GetParam() ? rootId2 : insideId;
+        show(nodeId);
+        pWin->curr_buffer()->place_cursor(pWin->curr_buffer()->begin());
+        actions()->object_insert(CtImageEmbFile::make_desc("sheet.txt", "first", 1), "Insert attached file");
+        ASSERT_TRUE(save());
+        open_file();
+        const std::string name = std::to_string(nodeId) + "-1-" + std::to_string(QCoreApplication::applicationPid()) + "-sheet.txt";
+        copy = pWin->get_ct_tmp()->getHiddenFilePath(name);
+        ASSERT_EQ("first", on_disk());
+    }
+    CtImageEmbFile* attached() { return dynamic_cast<CtImageEmbFile*>(get_anchored_widget(pWin->curr_buffer()->begin())); }
+    void open_file() {
+        ASSERT_TRUE(attached());
+        actions()->curr_file_anchor = attached();
+        actions()->embfile_open();
+    }
+    std::string on_disk() { return fs::is_regular_file(copy) ? read_whole_file(copy) : "no file"; }
+    // The other program
+    void write_file(const char* content) {
+        const bool isThere = fs::is_regular_file(copy);
+        const auto before = isThere ? std::filesystem::last_write_time(copy.string()) : std::filesystem::file_time_type::clock::now();
+        ASSERT_TRUE(fs::file_set_contents(copy.string(), content));
+        std::filesystem::last_write_time(copy.string(), before + std::chrono::seconds{5});
+    }
+    std::string in_page() {
+        show(nodeId);
+        return attached() ? attached()->get_raw_blob() : "no attached file";
+    }
+    // Answers with yes or no, and gives the number of the questions
+    int with_messages(const bool isYes, const std::function<void()>& f_do) {
+        int num{0};
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, [&]() {
+            auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (not pBox) return;
+            ++num;
+            lastMessage = pBox->text().toStdString();
+            if (QAbstractButton* const pButton = pBox->button(isYes ? QMessageBox::Yes : QMessageBox::No)) pButton->click();
+            else pBox->accept();
+        });
+        timer.start(10);
+        CtDialogs::set_no_gui(false);
+        f_do();
+        CtDialogs::set_no_gui(true);
+        return num;
+    }
+    static constexpr int CHECK{1300}; // two rounds of the timer of the files
+    int64_t  nodeId{0};
+    fs::path copy;
+    std::string lastMessage;
+};
+
+TEST_P(ProtectedAreaAttachedFile, ChangeWhileItIsLocked)
+{
+    lock();
+    write_file("second");
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", on_disk());
+    unlock();
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", in_page());
+    ASSERT_TRUE(save());
+    reopen();
+    unlock();
+    EXPECT_EQ("second", in_page());
+}
+
+TEST_P(ProtectedAreaAttachedFile, ChangeJustBeforeTheLock)
+{
+    write_file("second");
+    lock();
+    EXPECT_EQ("no file", on_disk());
+    unlock();
+    EXPECT_EQ("second", in_page());
+}
+
+TEST_P(ProtectedAreaAttachedFile, OpenedAgainBeforeTheChangeIsTaken)
+{
+    lock();
+    write_file("second");
+    QTest::qWait(CHECK);
+    unlock();
+    show(nodeId);
+    open_file();
+    EXPECT_EQ("second", on_disk());
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", in_page());
+}
+
+TEST_P(ProtectedAreaAttachedFile, TheCopyGoesAtTheLock)
+{
+    lock();
+    EXPECT_EQ("no file", on_disk());
+    unlock();
+    show(nodeId);
+    open_file();
+    EXPECT_EQ("first", on_disk());
+    write_file("second");
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", in_page());
+    lock();
+    EXPECT_EQ("no file", on_disk());
+}
+
+// LibreOffice has a file beside the one that is open, and cannot save when the open one is not there any more
+TEST_P(ProtectedAreaAttachedFile, TheCopyStaysWhileAnotherProgramHasIt)
+{
+    const fs::path lockFile = copy.parent_path() / (".~lock." + copy.filename().string() + "#");
+    ASSERT_TRUE(fs::file_set_contents(lockFile.string(), "user"));
+    lock();
+    EXPECT_EQ("first", on_disk());
+    QTest::qWait(CHECK);
+    EXPECT_EQ("first", on_disk());
+    write_file("second");
+    (void)fs::remove(lockFile);
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", on_disk()) << "the change is not in the page yet";
+    unlock();
+    QTest::qWait(CHECK);
+    EXPECT_EQ("second", in_page());
+
+    ASSERT_TRUE(fs::file_set_contents(lockFile.string(), "user"));
+    lock();
+    (void)fs::remove(lockFile);
+    QTest::qWait(CHECK);
+    EXPECT_EQ("no file", on_disk());
+}
+
+TEST_P(ProtectedAreaAttachedFile, TheUserIsTold)
+{
+    lock();
+    EXPECT_EQ(0, with_messages(true, []() { QTest::qWait(CHECK); }));
+    write_file("second");
+    EXPECT_EQ(1, with_messages(true, []() { QTest::qWait(2 * CHECK); }));
+    EXPECT_NE(std::string::npos, lastMessage.find("'area'")) << lastMessage;
+    EXPECT_EQ(std::string::npos, lastMessage.find("sheet")) << "the name of the file is protected too";
+    unlock();
+    EXPECT_EQ(0, with_messages(true, []() { QTest::qWait(CHECK); }));
+    EXPECT_EQ("second", in_page());
+}
+
+TEST_P(ProtectedAreaAttachedFile, QuestionBeforeTheChangeIsLost)
+{
+    lock();
+    bool canClose{false};
+    EXPECT_EQ(1, with_messages(true, [&]() { canClose = pWin->file_save_ask_user(); })) << "without a change, only the question about the other programs";
+    EXPECT_TRUE(canClose);
+    write_file("second");
+    QTest::qWait(CHECK);
+    pWin->update_window_save_not_needed();
+    EXPECT_GE(with_messages(false, [&]() { canClose = pWin->file_save_ask_user(); }), 1);
+    EXPECT_FALSE(canClose);
+    EXPECT_EQ(2, with_messages(true, [&]() { canClose = pWin->file_save_ask_user(); }));
+    EXPECT_NE(std::string::npos, lastMessage.find("'area'")) << lastMessage;
+    EXPECT_TRUE(canClose);
+}
+
+TEST_P(ProtectedAreaAttachedFile, TheCopyGoesWithTheDocument)
+{
+    reopen();
+    EXPECT_EQ("no file", on_disk());
+}
+
+INSTANTIATE_TEST_SUITE_P(IsInTheFirstPage, ProtectedAreaAttachedFile, ::testing::Bool());
+
+// ---- Copies without encryption
+
+TEST_F(ProtectedAreaSteps, ACopyOutsideAsksFirst)
+{
+    protect();
+    ASSERT_TRUE(save());
+    int numQuestions{0};
+    bool isYes{false};
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&]() {
+        auto pBox = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (not pBox) return;
+        ++numQuestions;
+        pBox->button(isYes ? QMessageBox::Yes : QMessageBox::No)->click();
+    });
+    timer.start(10);
+    const auto f_num_nodes = [this]() {
+        int num{0};
+        pWin->get_tree_store().foreach([&num](CtTreeIter&) { ++num; return false; });
+        return num;
+    };
+    const auto f_do = [&](const std::function<void()>& f_copy) {
+        const int before = f_num_nodes();
+        numQuestions = 0;
+        CtDialogs::set_no_gui(false);
+        f_copy();
+        CtDialogs::set_no_gui(true);
+        return std::to_string(numQuestions) + " " + std::to_string(f_num_nodes() - before);
+    };
+    const auto f_one = [&]() { return f_do([this]() { actions()->node_duplicate(); }); };
+    const auto f_branch = [&]() { return f_do([this]() { actions()->node_subnodes_duplicate(); }); };
+    for (const bool yes : {false, true}) {
+        isYes = yes;
+        show(rootId2);
+        EXPECT_EQ(yes ? "1 1" : "1 0", f_one());
+        show(rootId2);
+        EXPECT_EQ(yes ? "1 " + std::to_string(1u + with_id(rootId2).get_children_node_ids().size()) : "1 0", f_branch());
+        // a page of the area, copied to the end of the tree
+        EXPECT_EQ(yes ? "1 2" : "1 0", f_do([this]() {
+            show(outsideId);
+            actions()->node_subnodes_paste2(with_id(insideId), pWin);
+        }));
+        // a node with the area below it
+        show(topId);
+        EXPECT_EQ(0u, f_branch().find("1 "));
+        // no question when nothing leaves the area
+        show(insideId);
+        EXPECT_EQ("0 1", f_one());
+        show(insideId);
+        EXPECT_EQ("0 2", f_branch());
+        show(outsideId);
+        EXPECT_EQ("0 1", f_one());
+    }
+}

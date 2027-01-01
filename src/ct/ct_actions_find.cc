@@ -193,6 +193,10 @@ void CtActions::find_start()
     {
         BusyWindow busy{_pCtMainWin, _findState.busyAfter};
         for (size_t i = 0u; i < nodes.size() and busy.step(i, nodes.size(), found.size()) and not _findState.isAbandoned; ++i) {
+            if (0 != _pCtMainWin->get_protected_areas().locked_area_of(nodes[i])) {
+                _findState.skippedLocked = true; // it was locked meanwhile
+                continue;
+            }
             const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(nodes[i]);
             if (not treeIter) continue; // deleted meanwhile
             try {
@@ -207,6 +211,7 @@ void CtActions::find_start()
     if (_findState.isAbandoned) return;
     _findState.matches = std::move(found);
     CtDialogs::search_dialog_matches(_pCtMainWin, _findOptions, _findState);
+    find_forget_locked();
     if (not error.empty()) CtDialogs::error_dialog(error, *_pCtMainWin);
 }
 
@@ -217,6 +222,22 @@ void CtActions::find_forget()
     _findState.matches.clear();
     _findState.lastType = CtFindState::Type::None;
     _findState.shownText.clear();
+}
+
+void CtActions::find_forget_locked()
+{
+    std::vector<size_t> kept;
+    std::vector<CtFindMatch> matches;
+    for (size_t i = 0u; i < _findState.matches.size(); ++i) {
+        if (0 != _pCtMainWin->get_protected_areas().locked_area_of(_findState.matches[i].node_id)) continue;
+        kept.push_back(i);
+        matches.push_back(_findState.matches[i]);
+    }
+    if (kept.size() == _findState.matches.size()) return;
+    _findState.matches = std::move(matches);
+    _findState.skippedLocked = true;
+    _findState.shownText.clear();
+    CtDialogs::search_dialog_matches_kept(_findState, kept);
 }
 
 // The nodes to search, in the order of the tree
@@ -337,8 +358,8 @@ std::optional<size_t> CtActions::find_replace(const std::vector<size_t>& chosen,
         try {
             now = _find_in_node(treeIter, *finder);
         }
-        catch (const std::exception& e) {
-            ctlog::error("{}", e.what());
+        catch (const std::exception&) {
+            ctlog::error("node {} cannot be searched", nodeId);
         }
         isAsFound = std::equal(now.begin(), now.end(), all.begin() + static_cast<std::ptrdiff_t>(first), all.begin() + static_cast<std::ptrdiff_t>(last));
         if (not isAsFound) break;
@@ -403,6 +424,8 @@ void CtActions::find_show_match(const CtFindMatch& match)
     find_clear_highlights();
     const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
     if (not currIter or currIter.get_node_id() != match.node_id) _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
+    // Without the password of its area another page is shown
+    if (_pCtMainWin->curr_tree_iter() != treeIter or _pCtMainWin->get_protected_areas().is_locked(match.node_id)) return;
     CtTextView& page = _pCtMainWin->get_text_view();
     const CtTextBufferPtr pBuffer = page.get_buffer();
     if (not pBuffer) return;

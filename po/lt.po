@@ -374,6 +374,30 @@ msgstr "Šio žingsnio negalima atšaukti ar grąžinti, nes puslapio tekstas da
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Šio žingsnio negalima atšaukti ar grąžinti. Niekas nepakeista."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Kopijuoti iš slaptažodžiu apsaugotos srities?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopija nebus šifruojama."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Pridėtas failas buvo pakeistas kitoje programoje, bet jo slaptažodžiu apsaugota sritis '%s' yra užrakinta."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Atrakinkite sritį, ir pakeitimas pateks į jos puslapį."
+
+msgid "The change will be lost."
+msgstr "Pakeitimas bus prarastas."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Dokumento atsarginėse kopijose šis turinys vis dar yra nešifruotas, taip pat ir toje, kurią sukurs kitas įrašymas. Jei reikia jas ištrinti, pirmiausia įrašykite dokumentą."
+
 msgid "About Morello"
 msgstr "Apie Morello"
 

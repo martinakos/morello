@@ -164,6 +164,15 @@ public:
         _make_groups();
         endResetModel();
     }
+    // Only these ones of before are left
+    void keep(const std::vector<size_t>& kept) {
+        beginResetModel();
+        std::vector<bool> ticked;
+        for (const size_t i : kept) ticked.push_back(i < _ticked.size() and _ticked[i]);
+        _ticked = std::move(ticked);
+        _make_groups();
+        endResetModel();
+    }
     // The ticks of all the matches. The view has to be painted again
     void set_all_ticked(const bool on) {
         _ticked.assign(_matches.size(), on);
@@ -448,6 +457,7 @@ public:
     void show_matches();
     // Without a search: its nodes are of a document that is closed
     void forget();
+    void keep(const std::vector<size_t>& kept);
     void done(int result) override;
 
 protected:
@@ -1001,6 +1011,14 @@ void SearchDialog::forget()
     _update();
 }
 
+void SearchDialog::keep(const std::vector<size_t>& kept)
+{
+    _pModel->keep(kept);
+    _pView->expandAll();
+    _show_notes();
+    _update();
+}
+
 void SearchDialog::_search()
 {
     _searchAgain.stop();
@@ -1160,6 +1178,11 @@ void CtDialogs::search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, C
 void CtDialogs::search_dialog_forget(CtFindState& state)
 {
     if (state.pDialog) static_cast<SearchDialog*>(state.pDialog.data())->forget();
+}
+
+void CtDialogs::search_dialog_matches_kept(CtFindState& state, const std::vector<size_t>& kept)
+{
+    if (state.pDialog) static_cast<SearchDialog*>(state.pDialog.data())->keep(kept);
 }
 
 void CtDialogs::search_dialog_matches(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state)

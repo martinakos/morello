@@ -397,6 +397,30 @@ msgstr "Этот шаг нельзя отменить или вернуть, п�
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Этот шаг нельзя отменить или вернуть. Ничего не изменено."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Скопировать за пределы области, защищённой паролем?"
+
+msgid "The copy will not be encrypted."
+msgstr "Копия не будет зашифрована."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Вложенный файл был изменён в другой программе, но его область '%s', защищённая паролем, заблокирована."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Разблокируйте область, и изменение попадёт на её страницу."
+
+msgid "The change will be lost."
+msgstr "Изменение будет потеряно."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Резервные копии документа всё ещё содержат эти данные без шифрования, в том числе та, которую создаст следующее сохранение. Если их нужно удалить, сначала сохраните документ."
+
 msgid "About Morello"
 msgstr "Сведения"
 

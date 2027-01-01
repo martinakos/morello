@@ -134,6 +134,7 @@ void CtActions::_object_delete(CtAnchoredWidget* pWidget, const std::string& des
 void CtActions::_picture_save(const CtImage* pImage)
 {
     if (not pImage) return;
+    const CtPixbufPtr picture = pImage->get_orig_pixbuf(); // the widget may go away while the window is open
     CtDialogs::CtFileSelectArgs args{};
     args.curr_folder = _pCtConfig->pickDirImg;
     args.filter_name = _("PNG Image");
@@ -142,7 +143,7 @@ void CtActions::_picture_save(const CtImage* pImage)
     const std::string filepath = CtDialogs::file_save_as_dialog(_pCtMainWin, args);
     if (filepath.empty()) return;
     _pCtConfig->pickDirImg = fs::path{filepath}.parent_path().string();
-    if (not pImage->save(filepath)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
+    if (not picture or not picture->save(filepath)) CtDialogs::error_dialog(str::format(_("Write to %s Failed"), filepath), *_pCtMainWin);
 }
 
 // ---- Links in the text
@@ -272,6 +273,13 @@ void CtActions::current_node_scroll_to_anchor(const CtString& anchor_name)
 
 // ---- Attached files
 
+// Without the name of the file, that is protected too
+static CtString changed_in_locked_area(CtMainWin* pCtMainWin, const int64_t areaId)
+{
+    return CtString{str::format(_("An attached file was changed in another program, but its password protected area '%s' is locked."),
+                                pCtMainWin->get_tree_store().get_node_name_from_node_id(areaId))} + "\n\n";
+}
+
 void CtActions::embfile_cut()    { _object_to_clipboard(curr_file_anchor, true/*cut*/); }
 void CtActions::embfile_copy()   { _object_to_clipboard(curr_file_anchor, false/*cut*/); }
 void CtActions::embfile_delete() { _object_delete(curr_file_anchor, "Delete attached file"); }
@@ -309,40 +317,108 @@ void CtActions::embfile_open()
         _embfiles_open.push_back(CtEmbFileOpened{_pCtMainWin->get_ct_tmp()->getHiddenFilePath(tmp_name), 0, node_id, file_name, ts_creation, blob});
         pOpened = &_embfiles_open.back();
     }
-    if (not fs::file_set_contents(pOpened->tmp_filepath.string(), blob)) {
-        CtDialogs::error_dialog(str::format(_("Write to %s Failed"), pOpened->tmp_filepath.string()), *_pCtMainWin);
-        return;
+    // A change of another program that is not in the page yet stays
+    if (not fs::is_regular_file(pOpened->tmp_filepath) or fs::getmtime(pOpened->tmp_filepath) == pOpened->mod_time) {
+        if (not fs::file_set_contents(pOpened->tmp_filepath.string(), blob)) {
+            CtDialogs::error_dialog(str::format(_("Write to %s Failed"), pOpened->tmp_filepath.string()), *_pCtMainWin);
+            return;
+        }
+        pOpened->mod_time = fs::getmtime(pOpened->tmp_filepath);
     }
-    pOpened->mod_time = fs::getmtime(pOpened->tmp_filepath);
     if (not CtDialogs::get_no_gui()) (void)CtOpen::path(pOpened->tmp_filepath);
     if (not _uEmbfilesTimer) {
         _uEmbfilesTimer = std::make_unique<QTimer>();
-        QObject::connect(_uEmbfilesTimer.get(), &QTimer::timeout, _uEmbfilesTimer.get(), [this]() { _embfiles_check(); });
+        QObject::connect(_uEmbfilesTimer.get(), &QTimer::timeout, _uEmbfilesTimer.get(), [this]() {
+            if (_pCtMainWin->is_user_busy()) return;
+            (void)_embfiles_check(false/*isQuiet*/);
+            _embfiles_delete_locked();
+        });
         _uEmbfilesTimer->start(500);
     }
 }
 
+void CtActions::embfiles_take_changes_before_lock()
+{
+    while (_embfiles_check(true/*isQuiet*/)) {}
+}
+
+bool CtActions::embfiles_take_changes_or_ask()
+{
+    int64_t areaId{0};
+    for (CtEmbFileOpened& opened : _embfiles_open) {
+        if (not fs::is_regular_file(opened.tmp_filepath) or fs::getmtime(opened.tmp_filepath) == opened.mod_time) continue;
+        if (const int64_t lockedId = _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) {
+            areaId = lockedId;
+            opened.is_user_told = true;
+        }
+    }
+    if (0 != areaId and not CtDialogs::question_dialog(changed_in_locked_area(_pCtMainWin, areaId) + _("The change will be lost.") + " " + _("Continue anyway?"), *_pCtMainWin)) {
+        return false;
+    }
+    while (_embfiles_check(false/*isQuiet*/)) {}
+    return true;
+}
+
+void CtActions::embfiles_forget_protected()
+{
+    const CtProtectedAreas& areas = _pCtMainWin->get_protected_areas();
+    if (not areas.has_any()) return;
+    _embfiles_open.erase(std::remove_if(_embfiles_open.begin(), _embfiles_open.end(), [&](const CtEmbFileOpened& opened) {
+        if (0 == areas.locked_area_of(opened.node_id) and 0 == areas.enclosing_area_id(_pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id))) return false;
+        if (fs::is_regular_file(opened.tmp_filepath)) (void)fs::remove(opened.tmp_filepath);
+        return true;
+    }), _embfiles_open.end());
+}
+
+// The copies are not encrypted. One with a change that is not in the page stays, and so does one that is open:
+// programs like LibreOffice have a file of their own beside it then, and cannot save when it was deleted
+void CtActions::_embfiles_delete_locked()
+{
+    for (const CtEmbFileOpened& opened : _embfiles_open) {
+        if (not fs::is_regular_file(opened.tmp_filepath) or 0 == _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) continue;
+        try {
+            if (fs::get_dir_entries(opened.tmp_filepath.parent_path()).size() > 1u) continue;
+            if (fs::file_get_contents(opened.tmp_filepath.string()) == opened.last_content) (void)fs::remove(opened.tmp_filepath);
+        }
+        catch (const std::exception&) {} // another program has it: the next round tries it again
+    }
+}
+
+void CtActions::area_was_locked()
+{
+    _embfiles_delete_locked();
+    find_forget_locked();
+}
+
 // The attached files that were changed by another program go back to the page
-void CtActions::_embfiles_check()
+bool CtActions::_embfiles_check(const bool isQuiet)
 {
     for (size_t i = 0; i < _embfiles_open.size(); ++i) {
         CtEmbFileOpened& opened = _embfiles_open[i];
         if (not fs::is_regular_file(opened.tmp_filepath)) continue; // some programs delete it and write it again
         const time_t mod_time = fs::getmtime(opened.tmp_filepath);
         if (mod_time == opened.mod_time) continue;
-        opened.mod_time = mod_time;
+        // The change waits for the password
+        if (const int64_t areaId = _pCtMainWin->get_protected_areas().locked_area_of(opened.node_id)) {
+            if (isQuiet or std::exchange(opened.is_user_told, true)) continue;
+            CtDialogs::warning_dialog(changed_in_locked_area(_pCtMainWin, areaId) + _("Unlock the area, and the change goes into its page."), *_pCtMainWin);
+            return false;
+        }
+        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
+        if (not treeIter) continue; // undo can bring it back
+        if (isQuiet and treeIter.get_node_read_only()) continue;
         std::string content;
         try { content = fs::file_get_contents(opened.tmp_filepath.string()); }
-        catch (const std::exception& ex) { ctlog::warn("{}: {}", opened.tmp_filepath.string(), ex.what()); continue; }
+        catch (const std::exception&) { continue; } // the other program is still writing it
+        opened.mod_time = mod_time;
+        opened.is_user_told = false;
         if (content == opened.last_content) continue;
         // it shows past content in the page
         _pCtMainWin->get_timeline_panel()->stop_replay();
 
-        const CtTreeIter treeIter = _pCtMainWin->get_tree_store().get_node_from_node_id(opened.node_id);
-        if (not treeIter) continue;
         if (treeIter.get_node_read_only()) {
             CtDialogs::warning_dialog(_("Cannot Edit Attached File in Read Only Node."), *_pCtMainWin);
-            return;
+            return false;
         }
         _pCtMainWin->get_tree_view().set_cursor_safe(treeIter);
         if (_pCtMainWin->curr_tree_iter().get_node_id() != opened.node_id) continue;
@@ -375,8 +451,9 @@ void CtActions::_embfiles_check()
         desc.setProperty("time", fresh.getProperty("time"));
         object_change(pFound, desc, "Update attached file");
         _pCtMainWin->get_status_bar().update_status(_("Attached File Automatically Updated:") + CtConst::CHAR_SPACE + opened.file_name);
-        return; // the next one, in the next round
+        return true; // the next one, in the next round
     }
+    return false;
 }
 
 void CtActions::embfile_rename()

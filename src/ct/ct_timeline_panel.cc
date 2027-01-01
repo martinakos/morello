@@ -618,7 +618,7 @@ bool CtTimelinePanel::_replay_text(const CtTimelineEntry& entry)
         // the ones without data did not change the text
         if (not CtDeltaEngine::isReplayable(pAction->deltaData)) continue;
         if (not CtDeltaEngine::applyReverse(content, pAction->deltaData)) {
-            ctlog::warn("Timeline: '{}' cannot be taken back", pAction->actionDescription);
+            ctlog::warn("Timeline: a change of node {} cannot be taken back", pAction->nodeId);
             return false;
         }
     }
@@ -674,7 +674,7 @@ bool CtTimelinePanel::_replay_drawing(const CtTimelineEntry& entry)
         if (pAction == actions.back()) replay.afterCanvases = canvases;
         if (not CtDeltaEngine::isDrawingDelta(pAction->deltaData)) continue;
         if (not CtDeltaEngine::applyReverseDrawing(canvases, pAction->deltaData)) {
-            ctlog::warn("Timeline: '{}' cannot be taken back", pAction->actionDescription);
+            ctlog::warn("Timeline: a change of node {} cannot be taken back", pAction->nodeId);
             return false;
         }
     }

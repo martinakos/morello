@@ -373,6 +373,30 @@ msgstr "Tego kroku nie można cofnąć ani ponowić, ponieważ tekst strony jest
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Tego kroku nie można cofnąć ani ponowić. Nic nie zostało zmienione."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Skopiować poza obszar chroniony hasłem?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopia nie będzie szyfrowana."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Załączony plik został zmieniony w innym programie, ale jego obszar chroniony hasłem '%s' jest zablokowany."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Odblokuj obszar, a zmiana trafi na jego stronę."
+
+msgid "The change will be lost."
+msgstr "Zmiana zostanie utracona."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Kopie zapasowe dokumentu nadal zawierają tę treść bez szyfrowania, także ta, którą utworzy następny zapis. Jeśli chcesz je usunąć, najpierw zapisz dokument."
+
 msgid "About Morello"
 msgstr "Informacje o Morello"
 

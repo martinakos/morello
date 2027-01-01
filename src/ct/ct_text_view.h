@@ -79,6 +79,8 @@ public:
     bool cursor_is_in_last_line() const;
     void insert_typed_text(const CtString& text);
     void delete_text(bool forward, bool whole_word);
+    // What an input method is composing goes into the text
+    void commit_composition();
     void select_paragraph(CtTextIter iter);
     void select_line(const QPoint& pos);
 

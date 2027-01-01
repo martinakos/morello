@@ -458,7 +458,7 @@ std::string download_file(const std::string& filepath,
         return scheme + "://" + CtString{authority}.lowercase().raw();
     };
 
-    ctlog::debug("fs::download_file: start downloading {}", filepath);
+    ctlog::debug("fs::download_file: start downloading");
     const std::string requested_origin = get_http_origin(filepath);
     if (requested_origin.empty()) {
         ctlog::error("fs::download_file: not an address of a web server");

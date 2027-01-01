@@ -372,6 +372,30 @@ msgstr "Questo passo non può essere annullato né ripetuto, perché il testo de
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Questo passo non può essere annullato né ripetuto. Non è stato modificato nulla."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Copiare fuori dall'area protetta da password?"
+
+msgid "The copy will not be encrypted."
+msgstr "La copia non sarà cifrata."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Un file allegato è stato modificato in un altro programma, ma la sua area protetta da password '%s' è bloccata."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Sblocca l'area e la modifica andrà nella sua pagina."
+
+msgid "The change will be lost."
+msgstr "La modifica andrà persa."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Le copie di sicurezza del documento hanno ancora questo contenuto non cifrato, anche quella che creerà il prossimo salvataggio. Se devi eliminarle, salva prima il documento."
+
 msgid "About Morello"
 msgstr "Informazioni su Morello"
 

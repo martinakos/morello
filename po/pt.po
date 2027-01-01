@@ -375,6 +375,30 @@ msgstr "Este passo não pode ser desfeito nem refeito, porque o texto da página
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Este passo não pode ser desfeito nem refeito. Nada foi alterado."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Copiar para fora da área protegida por palavra-passe?"
+
+msgid "The copy will not be encrypted."
+msgstr "A cópia não será cifrada."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Um ficheiro anexado foi alterado noutro programa, mas a sua área protegida por palavra-passe '%s' está bloqueada."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Desbloqueie a área e a alteração passa para a sua página."
+
+msgid "The change will be lost."
+msgstr "A alteração será perdida."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "As cópias de segurança do documento ainda têm este conteúdo sem cifra, também a que será criada na próxima gravação. Se precisar de as eliminar, guarde primeiro o documento."
+
 msgid "About Morello"
 msgstr "Sobre o Morello"
 

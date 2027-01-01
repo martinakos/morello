@@ -373,6 +373,30 @@ msgstr "Det här steget kan inte ångras eller göras om, eftersom sidans text n
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Det här steget kan inte ångras eller göras om. Ingenting har ändrats."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Kopiera ut ur det lösenordsskyddade området?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopian kommer inte att vara krypterad."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "En bifogad fil ändrades i ett annat program, men dess lösenordsskyddade område '%s' är låst."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Lås upp området, så kommer ändringen in på dess sida."
+
+msgid "The change will be lost."
+msgstr "Ändringen går förlorad."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Dokumentets säkerhetskopior har fortfarande det här innehållet utan kryptering, även den som skapas när du sparar nästa gång. Om du behöver ta bort dem, spara dokumentet först."
+
 msgid "About Morello"
 msgstr "Om Morello"
 

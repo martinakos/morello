@@ -58,23 +58,28 @@ CtTextRange whole_lines(const CtConfig* pCtConfig, const CtTextBufferPtr& pBuffe
 
 } // namespace
 
+bool CtActions::_is_step_allowed_or_error()
+{
+    const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+    // No node is selected after the last one was deleted. A step that brings a locked area back selects it, and the next step
+    // is in another place
+    if (not treeIter or _pCtMainWin->get_protected_areas().is_locked(treeIter.get_node_id())) return true;
+    return _is_curr_node_not_read_only_or_error();
+}
+
 void CtActions::requested_step_back()
 {
-    // No node is selected after the last one was deleted
-    if (_pCtMainWin->curr_tree_iter() and not _is_curr_node_not_read_only_or_error()) return;
+    if (not _is_step_allowed_or_error()) return;
     // What is half drawn is not a step yet
     if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canUndo()) return;
-    if (not pBridge->undo()) return;
-    _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
-    // An area that was deleted can be back, and locked
-    (void)_pCtMainWin->unlock_for_action(_pCtMainWin->curr_tree_iter());
+    if (pBridge->undo()) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::nbuf);
 }
 
 void CtActions::requested_step_ahead()
 {
-    if (_pCtMainWin->curr_tree_iter() and not _is_curr_node_not_read_only_or_error()) return;
+    if (not _is_step_allowed_or_error()) return;
     if (_pCtMainWin->get_drawing_overlay()->cancelDrag()) return;
     CtCommandBridge* pBridge = _pCtMainWin->get_command_bridge();
     if (not pBridge->canRedo()) return;

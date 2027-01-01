@@ -72,7 +72,7 @@ CtString ask_area_password_dialog(const CtString& nodeName, QWidget& parent);
 
 // Ask twice for a new protected area password, with the warning that losing it
 // loses the content. Empty means cancelled.
-CtString new_area_password_dialog(const CtString& nodeName, QWidget& parent);
+CtString new_area_password_dialog(const CtString& nodeName, QWidget& parent, bool isNewArea = true);
 
 // ---- ct_dialogs_gen_purp.cc
 
@@ -195,6 +195,8 @@ void search_dialog(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState&
 // The same window with the matches of the last search
 void search_dialog_matches(CtMainWin* pCtMainWin, CtSearchOptions& options, CtFindState& state);
 void search_dialog_forget(CtFindState& state);
+// Some matches went away. These are the places of the other ones in the list of before
+void search_dialog_matches_kept(CtFindState& state, const std::vector<size_t>& kept);
 
 // ---- ct_dialogs_anch_widg.cc
 

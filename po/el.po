@@ -381,6 +381,30 @@ msgstr "Αυτό το βήμα δεν μπορεί να αναιρεθεί ή ν
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Αυτό το βήμα δεν μπορεί να αναιρεθεί ή να επαναφερθεί. Δεν άλλαξε τίποτα."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Αντιγραφή έξω από την περιοχή που προστατεύεται με κωδικό;"
+
+msgid "The copy will not be encrypted."
+msgstr "Το αντίγραφο δεν θα είναι κρυπτογραφημένο."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Ένα συνημμένο αρχείο άλλαξε σε άλλο πρόγραμμα, αλλά η περιοχή του '%s' που προστατεύεται με κωδικό είναι κλειδωμένη."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Ξεκλειδώστε την περιοχή και η αλλαγή θα μπει στη σελίδα της."
+
+msgid "The change will be lost."
+msgstr "Η αλλαγή θα χαθεί."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Τα αντίγραφα ασφαλείας του εγγράφου έχουν ακόμη αυτό το περιεχόμενο χωρίς κρυπτογράφηση, όπως και αυτό που θα δημιουργήσει η επόμενη αποθήκευση. Αν πρέπει να τα διαγράψετε, αποθηκεύστε πρώτα το έγγραφο."
+
 msgid "About Morello"
 msgstr "Περί Morello"
 

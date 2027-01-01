@@ -374,6 +374,30 @@ msgstr "Deze stap kan niet ongedaan worden gemaakt of opnieuw worden uitgevoerd,
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Deze stap kan niet ongedaan worden gemaakt of opnieuw worden uitgevoerd. Er is niets gewijzigd."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Uit het met een wachtwoord beveiligde gebied kopiëren?"
+
+msgid "The copy will not be encrypted."
+msgstr "De kopie wordt niet versleuteld."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Een bijgevoegd bestand is in een ander programma gewijzigd, maar het met een wachtwoord beveiligde gebied '%s' is vergrendeld."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Ontgrendel het gebied, dan komt de wijziging in de pagina ervan."
+
+msgid "The change will be lost."
+msgstr "De wijziging gaat verloren."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "De back-ups van het document hebben deze inhoud nog zonder versleuteling, ook de back-up die bij het volgende opslaan wordt gemaakt. Sla eerst het document op als u ze moet verwijderen."
+
 msgid "About Morello"
 msgstr "Over Morello"
 

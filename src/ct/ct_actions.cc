@@ -57,7 +57,9 @@ bool CtActions::_is_there_document_or_error()
 bool CtActions::_is_curr_node_not_read_only_or_error()
 {
     if (not _pCtMainWin->page_is_read_only()) return true;
-    CtDialogs::error_dialog(_("The Selected Node is Read Only."), *_pCtMainWin);
+    const CtTreeIter treeIter = _pCtMainWin->curr_tree_iter();
+    const bool isLocked = treeIter and _pCtMainWin->get_protected_areas().is_locked(treeIter.get_node_id());
+    CtDialogs::error_dialog(isLocked ? _("This Password Protected Area is Locked.") : _("The Selected Node is Read Only."), *_pCtMainWin);
     return false;
 }
 

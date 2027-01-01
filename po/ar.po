@@ -373,6 +373,30 @@ msgstr "لا يمكن التراجع عن هذه الخطوة أو إعادته�
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "لا يمكن التراجع عن هذه الخطوة أو إعادتها. لم يتغير شيء."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "هل تريد النسخ إلى خارج المنطقة المحمية بكلمة مرور؟"
+
+msgid "The copy will not be encrypted."
+msgstr "لن تكون النسخة مشفّرة."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "تغيّر ملف مرفق في برنامج آخر، لكن منطقته '%s' المحمية بكلمة مرور مقفلة."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "افتح قفل المنطقة، فينتقل التغيير إلى صفحتها."
+
+msgid "The change will be lost."
+msgstr "سيضيع التغيير."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "ما زالت النسخ الاحتياطية للمستند تحتوي على هذا المحتوى دون تشفير، ومعها النسخة التي سينشئها الحفظ التالي. إذا أردت حذفها فاحفظ المستند أولًا."
+
 msgid "About Morello"
 msgstr "عن البرنامج"
 

@@ -374,6 +374,30 @@ msgstr "ページのテキストが変わっているため、この操作は元
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "この操作は元に戻すこともやり直すこともできません。何も変更されていません。"
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "パスワードで保護された領域の外へコピーしますか?"
+
+msgid "The copy will not be encrypted."
+msgstr "コピーは暗号化されません。"
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "添付ファイルが別のプログラムで変更されましたが、パスワードで保護された領域 '%s' はロックされています。"
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "領域のロックを解除すると、変更がそのページに入ります。"
+
+msgid "The change will be lost."
+msgstr "変更は失われます。"
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "ドキュメントのバックアップには、この内容が暗号化されずに残っています。次の保存で作られるバックアップも同じです。削除する必要がある場合は、先にドキュメントを保存してください。"
+
 msgid "About Morello"
 msgstr "Morello について"
 

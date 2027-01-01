@@ -125,6 +125,9 @@ CtTreeView::CtTreeView(CtConfig* pCtConfig, QWidget* pParent/*= nullptr*/)
     // a long name goes on to the right, with a scroll bar
     header()->setStretchLastSection(true);
     header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    connect(this, &QAbstractItemView::clicked, this, [this](const QModelIndex& index) {
+        if (_isPressOnCurrent and index == currentIndex()) _signalCurrentClicked.emit();
+    });
     apply_config();
 }
 
@@ -373,6 +376,7 @@ void CtTreeView::mousePressEvent(QMouseEvent* pEvent)
         pEvent->accept();
         return;
     }
+    _isPressOnCurrent = currentIndex().isValid() and indexAt(pEvent->pos()) == currentIndex();
     QTreeView::mousePressEvent(pEvent);
 }
 

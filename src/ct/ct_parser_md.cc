@@ -624,6 +624,6 @@ void CtMDParser::feed(const CtString& buffer)
     }
     catch (std::exception& e) {
         _lastError = e.what();
-        ctlog::error("Exception while parsing '{}': {}", buffer.c_str(), e.what());
+        ctlog::error("{}: {}", __FUNCTION__, e.what());
     }
 }

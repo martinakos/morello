@@ -376,6 +376,30 @@ msgstr "Tento krok nelze vrátit zpět ani provést znovu, protože text stránk
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Tento krok nelze vrátit zpět ani provést znovu. Nic se nezměnilo."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Kopírovat mimo oblast chráněnou heslem?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopie nebude šifrovaná."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Přiložený soubor byl změněn v jiném programu, ale jeho oblast '%s' chráněná heslem je zamčená."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Odemkněte oblast a změna se zapíše do její stránky."
+
+msgid "The change will be lost."
+msgstr "Změna bude ztracena."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Zálohy dokumentu stále obsahují tento obsah bez šifrování, i ta, kterou vytvoří příští uložení. Pokud je potřebujete smazat, nejprve uložte dokument."
+
 msgid "About Morello"
 msgstr "O Morello"
 

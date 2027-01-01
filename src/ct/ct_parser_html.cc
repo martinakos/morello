@@ -155,7 +155,9 @@ void CtHtml2Xml::feed(const CtString& html)
     _slot_style_id = -1;
     _slot_styles_cache.clear();
 
+#if defined(DEBUG_HTML_PARSING)
     ctlog::debug("{}", html.c_str());
+#endif /*DEBUG_HTML_PARSING*/
 
     const CtString doctype = "<!DOCTYPE HTML";
     const CtString html_lower = CtString{html}.lowercase();
@@ -673,7 +675,7 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
     // 2. trying to download (only for http/https URLs and if not already decoded)
     if (not image_good and (str::startswith(img_path, "http://") or str::startswith(img_path, "https://"))) {
         image_good = insert_image(CtPixbuf::create_from_data(fs::download_file(img_path, _image_referrer, _use_image_origin_as_referrer)));
-        if (not image_good) ctlog::warn("no image in what '{}' gave", img_path);
+        if (not image_good) ctlog::warn("no image in what a web server gave");
     }
 
     // 3. trying to load from disk (only during file import where _local_dir is set)
@@ -706,7 +708,7 @@ void CtHtml2Xml::_insert_image(std::string img_path, std::string trailing_chars)
         if (!trailing_chars.empty())
             _rich_text_serialize(trailing_chars);
     } else {
-        ctlog::error("Failed to load image {}", img_path);
+        ctlog::error("Failed to load an image");
     }
 
     if (_f_status) _f_status("");

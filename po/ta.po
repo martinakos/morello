@@ -371,6 +371,30 @@ msgstr "பக்கத்தின் உரை இப்போது வேற
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "இந்தப் படியைச் செயல்தவிர்க்கவோ மீண்டும் செய்யவோ முடியாது. எதுவும் மாற்றப்படவில்லை."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "கடவுச்சொல்லால் பாதுகாக்கப்பட்ட பகுதியிலிருந்து வெளியே நகலெடுக்கவா?"
+
+msgid "The copy will not be encrypted."
+msgstr "நகல் குறியாக்கப்படாது."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "இணைக்கப்பட்ட கோப்பு வேறொரு நிரலில் மாற்றப்பட்டது, ஆனால் கடவுச்சொல்லால் பாதுகாக்கப்பட்ட அதன் பகுதி '%s' பூட்டப்பட்டுள்ளது."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "பகுதியைத் திறக்கவும், மாற்றம் அதன் பக்கத்தில் சேரும்."
+
+msgid "The change will be lost."
+msgstr "மாற்றம் இழக்கப்படும்."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "ஆவணத்தின் காப்புப் பிரதிகளில் இந்த உள்ளடக்கம் இன்னும் குறியாக்கம் இல்லாமல் உள்ளது, அடுத்த சேமிப்பு உருவாக்கும் பிரதியிலும் அப்படியே. அவற்றை நீக்க வேண்டுமென்றால், முதலில் ஆவணத்தைச் சேமிக்கவும்."
+
 msgid "About Morello"
 msgstr "செர்ரிமர பற்றி"
 

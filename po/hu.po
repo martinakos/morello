@@ -374,6 +374,30 @@ msgstr "Ezt a lépést nem lehet visszavonni vagy újra végrehajtani, mert az o
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Ezt a lépést nem lehet visszavonni vagy újra végrehajtani. Semmi sem változott."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Másolja a jelszóval védett területen kívülre?"
+
+msgid "The copy will not be encrypted."
+msgstr "A másolat nem lesz titkosítva."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Egy csatolt fájl megváltozott egy másik programban, de a jelszóval védett területe ('%s') zárolva van."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Oldja fel a területet, és a változás bekerül az oldalára."
+
+msgid "The change will be lost."
+msgstr "A változás elvész."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "A dokumentum biztonsági másolataiban ez a tartalom továbbra is titkosítás nélkül van meg, abban is, amelyet a következő mentés készít. Ha törölni szeretné őket, előbb mentse a dokumentumot."
+
 msgid "About Morello"
 msgstr "Morello névjegye"
 

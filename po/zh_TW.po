@@ -367,6 +367,30 @@ msgstr "此步驟無法撤銷或重做，因為頁面的文字現在已經不同
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "此步驟無法撤銷或重做。未做任何變更。"
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "要複製到受密碼保護的區域之外嗎？"
+
+msgid "The copy will not be encrypted."
+msgstr "副本不會加密。"
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "附加檔案在其他程式中被變更，但其受密碼保護的區域「%s」已鎖定。"
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "解鎖該區域後，變更會進入其頁面。"
+
+msgid "The change will be lost."
+msgstr "變更將會遺失。"
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "文件的備份中仍有未加密的此內容，下次儲存時產生的備份也是如此。如果需要刪除這些備份，請先儲存文件。"
+
 msgid "About Morello"
 msgstr "關於 Morello"
 

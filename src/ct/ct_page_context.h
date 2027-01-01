@@ -61,7 +61,6 @@ public:
     virtual bool page_is_read_only() const { return false; }
     // The user wants to change the page. When it is not possible it says why
     virtual bool page_can_change() { return not page_is_read_only(); }
-    virtual void user_activity() {}
 
     // The user is about to write in it
     virtual void text_will_change(CtTextView&) {}

@@ -120,12 +120,6 @@ void CtImage::hideEvent(QHideEvent* pEvent)
     CtAnchoredWidget::hideEvent(pEvent);
 }
 
-bool CtImage::save(const fs::path& filepath) const
-{
-    const CtPixbufPtr pixbuf = get_orig_pixbuf();
-    return pixbuf and pixbuf->save(filepath.string());
-}
-
 static void set_content(CtWidgetDesc& desc, const std::string& content)
 {
     desc.contentData = content;
@@ -521,8 +515,10 @@ static bool run_latex_program(const char* name, const QStringList& args, const Q
 #endif
     args << "formula.tex";
     if (not run_latex_program("latex", args, folder.path()) or not fs::is_regular_file(base + "dvi")) {
+        // The other errors have a part of the formula
         const std::string error = fs::is_regular_file(base + "log") ? getErrorFromLog(fs::file_get_contents(base + "log")) : "";
-        if (not error.empty()) ctlog::error("!! LaTeX: {}", error);
+        const size_t end = error.find("' not found");
+        ctlog::error("!! LaTeX: {}", std::string::npos == end ? "error in a formula" : error.substr(0, end + 11));
         return s_images[key] = CtIcons::pixbuf("ct_bug", 48);
     }
     if (not run_latex_program("dvipng", {"-q", "-T", "tight", "-D", QString::number(dpi), "formula.dvi", "-o", "formula.png"}, folder.path())

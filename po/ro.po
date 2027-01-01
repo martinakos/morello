@@ -379,6 +379,30 @@ msgstr "Acest pas nu poate fi anulat sau refăcut, deoarece textul paginii este 
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Acest pas nu poate fi anulat sau refăcut. Nu s-a modificat nimic."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Copiați în afara zonei protejate cu parolă?"
+
+msgid "The copy will not be encrypted."
+msgstr "Copia nu va fi criptată."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Un fișier atașat a fost modificat în alt program, dar zona lui protejată cu parolă '%s' este blocată."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Deblocați zona și modificarea va intra în pagina ei."
+
+msgid "The change will be lost."
+msgstr "Modificarea va fi pierdută."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Copiile de rezervă ale documentului au încă acest conținut necriptat, inclusiv cea pe care o va crea următoarea salvare. Dacă trebuie să le ștergeți, salvați mai întâi documentul."
+
 msgid "About Morello"
 msgstr "Despre Morello"
 

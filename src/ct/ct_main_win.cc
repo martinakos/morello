@@ -95,6 +95,7 @@ CtMainWin::CtMainWin(const bool no_gui, CtConfig* pCtConfig, CtTmp* pCtTmp, cons
 
     _pTreeView->set_tree_store(_uCtTreestore.get());
     _pTreeView->signal_cursor_changed().connect([this]() { _on_tree_cursor_changed(); });
+    _pTreeView->signal_current_clicked().connect([this]() { (void)unlock_for_action(curr_tree_iter()); });
     _pTreeView->signal_key_press().connect([this](QKeyEvent* pEvent) { return _on_tree_key_press(pEvent); });
     _pTreeView->signal_zoom().connect([this](const bool bigger) { zoom_tree(bigger); });
     _pTreeView->signal_node_dropped().connect([this](const CtTreeIter& movedIter, const CtTreeIter& targetIter, const CtTreeView::DropPlace place, const bool shift) {
@@ -160,6 +161,7 @@ CtMainWin::~CtMainWin()
     _userActive = false;
     _forceExit = true;
     _uOcrScan.reset();
+    _uCtActions->embfiles_forget_protected();
     // The views first: they give the data of the objects back to the text
     _pTextView->set_buffer(CtTextBufferPtr{});
     _pTreeView->set_tree_store(nullptr);
@@ -376,7 +378,6 @@ void CtMainWin::_build_undo_menu(QMenu* pMenu, const bool isUndo)
         pMenu->addAction(CtMenu::escape_mnemonic(description), this, [this, isUndo, count]() {
             if (isUndo) _uCommandBridge->undo(count);
             else _uCommandBridge->redo(count);
-            (void)unlock_for_action(curr_tree_iter()); // as for requested_step_back
         });
     }
 }

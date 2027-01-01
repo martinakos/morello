@@ -88,6 +88,8 @@ public:
     bool isDrawingMode() const { return _drawingMode; }
     // False when nothing is being dragged
     bool cancelDrag();
+    // Something is being dragged or drawn, or a line with several points is not finished
+    bool is_in_the_middle() const { return CtDrawingDragType::None != _dragType or _polylineActive or _bezierActive; }
 
     void resetSelection();
     void refresh();

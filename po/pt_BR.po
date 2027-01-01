@@ -375,6 +375,30 @@ msgstr "Esta etapa não pode ser desfeita nem refeita, porque o texto da página
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Esta etapa não pode ser desfeita nem refeita. Nada foi alterado."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Copiar para fora da área protegida por senha?"
+
+msgid "The copy will not be encrypted."
+msgstr "A cópia não será criptografada."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Um arquivo anexado foi alterado em outro programa, mas sua área protegida por senha '%s' está bloqueada."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Desbloqueie a área e a alteração vai para a página dela."
+
+msgid "The change will be lost."
+msgstr "A alteração será perdida."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "As cópias de segurança do documento ainda têm este conteúdo sem criptografia, inclusive a que o próximo salvamento criará. Se precisar excluí-las, salve primeiro o documento."
+
 msgid "About Morello"
 msgstr "Sobre o Morello"
 

@@ -124,12 +124,17 @@ public:
     void   resetPrevTreeIter() { _prevTreeIter = CtTreeIter{}; }
     // The last node was deleted
     void   no_node_is_selected();
+    // An event of the keyboard, the mouse or an input method in this window or in one that belongs to it
+    void   user_activity();
+    // In the middle of something that works with the pages: a window or a menu that is open, a drag, a search
+    bool   is_user_busy() const;
     // Asks for the password when the node is a locked protected area. True when the node can be shown
     bool   prompt_unlock_if_locked(const CtTreeIter& treeIter);
     // Before a node goes below this one, or is copied. False when it stays locked: a node in a locked area would be in no file
     bool   unlock_for_action(const CtTreeIter& treeIter);
     // The question before a node leaves its protected area
     bool   confirm_move_out_of_area();
+    bool   confirm_copy_out_of_area();
     // The canvases of a page as they are now, also while they are being changed
     std::vector<CtDrawingCanvas> get_node_drawing_canvases(const CtTreeIter& treeIter) const;
     // Shows them again
@@ -169,7 +174,6 @@ public:
     void on_zoom_changed() override;
     bool page_is_read_only() const override;
     bool page_can_change() override;
-    void user_activity() override;
     void text_will_change(CtTextView& view) override;
     void text_undo_point(CtTextView& view) override;
     void format_change(CtTextView& view, const char* name, const std::function<void()>& f_change) override;

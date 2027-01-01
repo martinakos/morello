@@ -143,3 +143,5 @@ if(WIN32)
   target_include_directories(morello PRIVATE ${CMAKE_SOURCE_DIR}/icons)
 endif()
 target_link_libraries(morello PRIVATE morello_shared)
+# The packages of Debian and Ubuntu have a build type of their own, None. Only a debug build has the messages for developers
+target_compile_definitions(morello PRIVATE $<$<CONFIG:Debug>:CT_DEBUG_BUILD>)

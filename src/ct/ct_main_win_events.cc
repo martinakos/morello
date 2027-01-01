@@ -51,6 +51,7 @@
 #include <QMimeData>
 #include <QPointer>
 #include <QScrollBar>
+#include <QThread>
 #include <cmath>
 
 // Shared by the selection in the tree and by the opening of a document, so both behave the same
@@ -81,6 +82,11 @@ bool CtMainWin::confirm_move_out_of_area()
 {
     return CtDialogs::question_dialog(CtString{_("Move out of the Password Protected Area?")} + "\n\n" +
                                       _("This node and its subnodes will no longer be encrypted."), *this);
+}
+
+bool CtMainWin::confirm_copy_out_of_area()
+{
+    return CtDialogs::question_dialog(CtString{_("Copy out of the Password Protected Area?")} + "\n\n" + _("The copy will not be encrypted."), *this);
 }
 
 void CtMainWin::_on_tree_cursor_changed()
@@ -219,6 +225,10 @@ bool CtMainWin::_on_tree_key_press(QKeyEvent* pEvent)
             _pTreeView->set_row_expanded(treeIter, true);
             return true;
         case Qt::Key_Return: case Qt::Key_Enter:
+            if (_uCtProtectedAreas->is_locked(treeIter.get_node_id())) {
+                if (unlock_for_action(treeIter)) _pTreeView->set_row_expanded(treeIter, true);
+                return true;
+            }
             _pTreeView->set_row_expanded(treeIter, not _pTreeView->row_expanded(treeIter));
             return true;
         case Qt::Key_Tab: case Qt::Key_Backtab:
@@ -322,6 +332,13 @@ bool CtMainWin::page_can_change()
 void CtMainWin::user_activity()
 {
     _uCtProtectedAreas->note_activity();
+}
+
+bool CtMainWin::is_user_busy() const
+{
+    // The program itself is one event loop. A window, a drag and a download have another one inside of it
+    return QThread::currentThread()->loopLevel() > 1 or QApplication::activeModalWidget() or QApplication::activePopupWidget() or
+           Qt::NoButton != QApplication::mouseButtons() or _pDrawingOverlay->is_in_the_middle() or _uCtActions->find_state().isRunning;
 }
 
 void CtMainWin::text_will_change(CtTextView& view)

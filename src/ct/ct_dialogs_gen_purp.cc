@@ -189,7 +189,7 @@ CtString CtDialogs::ask_area_password_dialog(const CtString& nodeName, QWidget& 
     return run_ok_cancel(dialog, pLayout) ? CtString{pEntry->text()} : CtString{};
 }
 
-CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& parent)
+CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& parent, const bool isNewArea/*= true*/)
 {
     if (noGuiFlag) return {};
     QDialog dialog{&parent};
@@ -200,8 +200,14 @@ CtString CtDialogs::new_area_password_dialog(const CtString& nodeName, QWidget& 
     auto pLayout = new QVBoxLayout{&dialog};
     QLineEdit* const pEntry1 = password_field(pLayout, _("Password"));
     QLineEdit* const pEntry2 = password_field(pLayout, _("Repeat Password"), pEntry1);
-    auto pWarning = new QLabel{CtString{_("This node and all its subnodes will be encrypted in the document.")} + "<br><b>" +
-                               _("If you lose this password the content cannot be recovered.") + "</b>"};
+    CtString warning = CtString{_("This node and all its subnodes will be encrypted in the document.")} + "<br><b>" +
+                       _("If you lose this password the content cannot be recovered.") + "</b>";
+    if (isNewArea) {
+        // the first save makes a backup of the file as it is now
+        warning += CtString{"<br><br>"} + _("The backups of the document still have this content without encryption, also the one that the next save makes. "
+                                            "If you need to delete them, save the document first.");
+    }
+    auto pWarning = new QLabel{warning};
     pWarning->setWordWrap(true);
     // only as high as its lines
     pWarning->ensurePolished();

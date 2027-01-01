@@ -86,7 +86,7 @@ void CompoundCommand::addCommand(std::unique_ptr<CtCommand> cmd)
 
 void CompoundCommand::execute()
 {
-    ctlog::debug("Executing CompoundCommand: {}", _description);
+    ctlog::debug("Executing CompoundCommand: {} steps, node {}", _commands.size(), _nodeId);
     size_t numExecuted = 0;
     try {
         for (auto& cmd : _commands) {
@@ -97,14 +97,14 @@ void CompoundCommand::execute()
     catch (...) {
         // Undo the steps that did run, in reverse, so a failure in the middle
         // does not leave the model with a partially applied group.
-        ctlog::error("CompoundCommand '{}': step {} of {} failed, rolling back",
-                      _description, numExecuted + 1, _commands.size());
+        ctlog::error("CompoundCommand of node {}: step {} of {} failed, rolling back",
+                      _nodeId, numExecuted + 1, _commands.size());
         for (size_t i = numExecuted; i > 0; --i) {
             try {
                 _commands[i - 1]->undo();
             }
             catch (const std::exception& e) {
-                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i, e.what());
+                ctlog::error("CompoundCommand of node {}: rollback of step {} failed: {}", _nodeId, i, e.what());
             }
         }
         throw;
@@ -113,7 +113,7 @@ void CompoundCommand::execute()
 
 void CompoundCommand::undo()
 {
-    ctlog::info("CompoundCommand::undo - desc='{}', {} sub-commands", _description, _commands.size());
+    ctlog::info("CompoundCommand::undo - node {}, {} sub-commands", _nodeId, _commands.size());
 
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
@@ -124,13 +124,13 @@ void CompoundCommand::undo()
     }
     catch (...) {
         // Nothing is half undone: the steps that were undone are done again
-        ctlog::error("CompoundCommand '{}': undo of step {} of {} failed, rolling back", _description, numLeft, _commands.size());
+        ctlog::error("CompoundCommand of node {}: undo of step {} of {} failed, rolling back", _nodeId, numLeft, _commands.size());
         for (size_t i = numLeft; i < _commands.size(); ++i) {
             try {
                 _commands[i]->redo();
             }
             catch (const std::exception& e) {
-                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i + 1, e.what());
+                ctlog::error("CompoundCommand of node {}: rollback of step {} failed: {}", _nodeId, i + 1, e.what());
             }
         }
         // Re-enable notifications even if exception occurred
@@ -144,7 +144,7 @@ void CompoundCommand::undo()
 
 void CompoundCommand::redo()
 {
-    ctlog::info("CompoundCommand::redo - desc='{}', {} sub-commands", _description, _commands.size());
+    ctlog::info("CompoundCommand::redo - node {}, {} sub-commands", _nodeId, _commands.size());
 
     // Suppress notifications during delta replay to avoid intermediate buffer rebuilds
     if (_docModel) _docModel->suppressNotifications(true);
@@ -155,13 +155,13 @@ void CompoundCommand::redo()
     }
     catch (...) {
         // Nothing is half done, as in execute()
-        ctlog::error("CompoundCommand '{}': redo of step {} of {} failed, rolling back", _description, numDone + 1, _commands.size());
+        ctlog::error("CompoundCommand of node {}: redo of step {} of {} failed, rolling back", _nodeId, numDone + 1, _commands.size());
         for (size_t i = numDone; i > 0; --i) {
             try {
                 _commands[i - 1]->undo();
             }
             catch (const std::exception& e) {
-                ctlog::error("CompoundCommand '{}': rollback of step {} failed: {}", _description, i, e.what());
+                ctlog::error("CompoundCommand of node {}: rollback of step {} failed: {}", _nodeId, i, e.what());
             }
         }
         // Re-enable notifications even if exception occurred
@@ -283,7 +283,7 @@ bool CtCommandManager::executeCommand(std::unique_ptr<CtCommand> cmd)
     catch (const std::exception& e) {
         // CompoundCommand::execute rolls back the steps it had applied before
         // rethrowing, so the model is not left half way; the command is dropped.
-        ctlog::error("Command execution failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command execution failed: node {} - {}", cmd->getNodeId(), e.what());
         return false;
     }
 }
@@ -295,7 +295,7 @@ void CtCommandManager::addCommandToStack(std::unique_ptr<CtCommand> cmd)
         return;
     }
 
-    ctlog::debug("Adding command to stack without executing: {}", cmd->getDescription());
+    ctlog::debug("Adding command to stack without executing: node {}", cmd->getNodeId());
 
     // Clear redo stack (new action invalidates redo history)
     _redoStack.clear();
@@ -317,7 +317,7 @@ bool CtCommandManager::undo()
     auto cmd = std::move(_undoStack.back());
     _undoStack.pop_back();
 
-    ctlog::info("CtCommandManager: Undoing command: {}", cmd->getDescription());
+    ctlog::info("CtCommandManager: Undoing command: node {}", cmd->getNodeId());
 
     try {
         cmd->undo();
@@ -326,11 +326,11 @@ bool CtCommandManager::undo()
         return true;
     }
     catch (const CtTextChangedError& e) {
-        ctlog::error("Command undo refused: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command undo refused: node {} - {}", cmd->getNodeId(), e.what());
         return false;
     }
     catch (const std::exception& e) {
-        ctlog::error("Command undo failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command undo failed: node {} - {}", cmd->getNodeId(), e.what());
         // Push back onto undo stack so the command isn't lost.
         _undoStack.push_back(std::move(cmd));
         return false;
@@ -347,7 +347,7 @@ bool CtCommandManager::redo()
     auto cmd = std::move(_redoStack.back());
     _redoStack.pop_back();
 
-    ctlog::debug("Redoing command: {}", cmd->getDescription());
+    ctlog::debug("Redoing command: node {}", cmd->getNodeId());
 
     try {
         cmd->redo();
@@ -356,11 +356,11 @@ bool CtCommandManager::redo()
         return true;
     }
     catch (const CtTextChangedError& e) {
-        ctlog::error("Command redo refused: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command redo refused: node {} - {}", cmd->getNodeId(), e.what());
         return false;
     }
     catch (const std::exception& e) {
-        ctlog::error("Command redo failed: {} - {}", cmd->getDescription(), e.what());
+        ctlog::error("Command redo failed: node {} - {}", cmd->getNodeId(), e.what());
         // Push back onto redo stack so the command isn't lost.  Batch redo
         // stops on the first failure, so this won't cause an infinite loop.
         _redoStack.push_back(std::move(cmd));

@@ -373,6 +373,30 @@ msgstr "페이지의 텍스트가 지금은 다르기 때문에 이 단계를 �
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "이 단계를 실행 취소하거나 다시 실행할 수 없습니다. 아무것도 변경되지 않았습니다."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "비밀번호로 보호된 영역 밖으로 복사할까요?"
+
+msgid "The copy will not be encrypted."
+msgstr "복사본은 암호화되지 않습니다."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "첨부 파일이 다른 프로그램에서 변경되었지만, 비밀번호로 보호된 영역 '%s'이(가) 잠겨 있습니다."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "영역의 잠금을 해제하면 변경 내용이 해당 페이지에 들어갑니다."
+
+msgid "The change will be lost."
+msgstr "변경 내용을 잃게 됩니다."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "문서의 백업에는 이 내용이 아직 암호화되지 않은 채로 있으며, 다음 저장 때 만들어지는 백업도 마찬가지입니다. 백업을 삭제해야 한다면 먼저 문서를 저장하십시오."
+
 msgid "About Morello"
 msgstr "Morello 소개"
 

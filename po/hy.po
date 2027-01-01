@@ -374,6 +374,30 @@ msgstr "Այս քայլը հնարավոր չէ հետարկել կամ վերա
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Այս քայլը հնարավոր չէ հետարկել կամ վերականգնել։ Ոչինչ չի փոխվել։"
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Պատճենե՞լ գաղտնաբառով պաշտպանված տիրույթից դուրս։"
+
+msgid "The copy will not be encrypted."
+msgstr "Պատճենը գաղտնագրված չի լինի։"
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Կցված նիշքը փոխվել է այլ ծրագրում, բայց գաղտնաբառով պաշտպանված նրա '%s' տիրույթը կողպված է։"
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Ապակողպեք տիրույթը, և փոփոխությունը կանցնի նրա էջ։"
+
+msgid "The change will be lost."
+msgstr "Փոփոխությունը կկորչի։"
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Փաստաթղթի պահուստային նիշքերում այս բովանդակությունը դեռ կա առանց գաղտնագրման, նաև նրանում, որը կստեղծի հաջորդ պահպանումը։ Եթե պետք է ջնջել դրանք, նախ պահպանեք փաստաթուղթը։"
+
 msgid "About Morello"
 msgstr "Morello-ի մասին"
 

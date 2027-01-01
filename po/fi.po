@@ -374,6 +374,30 @@ msgstr "Tätä vaihetta ei voi kumota tai toistaa, koska sivun teksti on nyt eri
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Tätä vaihetta ei voi kumota tai toistaa. Mitään ei muutettu."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Kopioidaanko pois salasanalla suojatulta alueelta?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopiota ei salata."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Liitetiedostoa muutettiin toisessa ohjelmassa, mutta sen salasanalla suojattu alue '%s' on lukittu."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Avaa alueen lukitus, niin muutos siirtyy sen sivulle."
+
+msgid "The change will be lost."
+msgstr "Muutos menetetään."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Asiakirjan varmuuskopioissa on yhä tämä sisältö salaamattomana, myös siinä, jonka seuraava tallennus tekee. Jos haluat poistaa ne, tallenna asiakirja ensin."
+
 msgid "About Morello"
 msgstr "Tietoja Morello:stä"
 

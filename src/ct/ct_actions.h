@@ -66,6 +66,7 @@ public:
     bool _is_tree_not_empty_or_error();
     bool _is_there_document_or_error();
     bool _is_curr_node_not_read_only_or_error();
+    bool _is_step_allowed_or_error();
     bool _is_there_text_selection_or_error();
 
     // ---- ct_actions_file.cc
@@ -244,6 +245,12 @@ public:
     void embfile_save();
     void embfile_open();
     void embfile_rename();
+    // The page has to be there for a change that another program has made
+    void embfiles_take_changes_before_lock();
+    // Before the document is closed. False when the user does not want to lose a change that has to wait for the password of its area
+    bool embfiles_take_changes_or_ask();
+    // Deletes the copies of the attached files of the protected areas: the document is closed
+    void embfiles_forget_protected();
     void latex_edit();
     void latex_cut();
     void latex_copy();
@@ -304,6 +311,9 @@ public:
     void find_start();
     // The document is closed: its matches go away, and a search that is going on stops
     void find_forget();
+    // An area was locked: its matches and the copies of its attached files go away
+    void area_was_locked();
+    void find_forget_locked();
     // As the search in several nodes with the options of the last one, for the field of the tool strip
     void find_text_in_all_nodes(const CtString& text); // without the limits of the last search
     // Changes these matches of the last search in one step, that one undo takes back. Returns how many have changed.
@@ -380,7 +390,9 @@ private:
     // The text of the link under the mouse is selected. False when there is no link
     bool _link_select();
     void _picture_save(const CtImage* pImage);
-    void _embfiles_check();
+    // The first change of an attached file by another program goes back to its page. True when there was one
+    bool _embfiles_check(const bool isQuiet);
+    void _embfiles_delete_locked();
     // Replaces a part of the text where the user is writing, as one step for the undo
     void _text_replace(const char* description, const int start, const int end, const CtNodeContent& content);
     void _text_selection_change_case(const char change_type);
@@ -395,6 +407,7 @@ private:
         std::string file_name;
         std::string ts_creation;
         std::string last_content;
+        bool        is_user_told{false}; // that the change has to wait for the password of the area
     };
     std::vector<CtEmbFileOpened> _embfiles_open;
     std::unique_ptr<QTimer> _uEmbfilesTimer;
@@ -404,6 +417,8 @@ private:
     CtTreeIter _node_add(const bool add_as_child);
     CtTreeIter _node_add_with_data(const CtTreeIter& curr_iter, CtNodeData& nodeData, const bool add_as_child, const bool select_new = true);
     CtTreeIter _node_duplicate(const CtTreeIter& sourceIter, const CtString* pNewName, const bool select_new);
+    // The question before a node is copied from a protected area to a parent outside of it: the copy is not encrypted
+    bool _node_copy_protected_check(const CtTreeIter& sourceIter, const CtTreeIter& father_iter, bool withSubnodes, CtMainWin* pSourceWin = nullptr);
     bool _node_move_protected_check(const CtTreeIter& iter_to_move, const CtTreeIter& father_iter);
     void _node_change_father_to(const CtTreeIter& father_iter);
     void _node_go(const int step);

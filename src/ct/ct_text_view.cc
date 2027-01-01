@@ -37,6 +37,7 @@
 #include <QClipboard>
 #include <QDrag>
 #include <QHelpEvent>
+#include <QInputMethod>
 #include <QMimeData>
 #include <QPainter>
 #include <QScrollBar>
@@ -442,7 +443,6 @@ bool CtTextView::event(QEvent* pEvent)
 
 void CtTextView::keyPressEvent(QKeyEvent* pEvent)
 {
-    _pContext->user_activity();
     if (not _pBuffer or _signalKeyPress.emit(pEvent)) return;
     const bool ctrl = pEvent->modifiers() & Qt::ControlModifier;
     const bool alt = pEvent->modifiers() & Qt::AltModifier;
@@ -557,6 +557,21 @@ void CtTextView::inputMethodEvent(QInputMethodEvent* pEvent)
     }
     QInputMethodEvent composing{pEvent->preeditString(), pEvent->attributes()};
     QTextEdit::inputMethodEvent(&composing);
+}
+
+void CtTextView::commit_composition()
+{
+    const auto f_composed = [this]() {
+        const QTextLayout* const pLayout = textCursor().block().layout();
+        return pLayout ? pLayout->preeditAreaText() : QString{};
+    };
+    if (f_composed().isEmpty()) return;
+    QGuiApplication::inputMethod()->commit();
+    if (const QString composed = f_composed(); not composed.isEmpty()) {
+        QInputMethodEvent event;
+        event.setCommitString(composed);
+        inputMethodEvent(&event);
+    }
 }
 
 void CtTextView::delete_text(const bool forward, const bool whole_word)
@@ -937,7 +952,6 @@ bool CtTextView::_smart_home_end(QKeyEvent* pEvent)
 
 void CtTextView::mousePressEvent(QMouseEvent* pEvent)
 {
-    _pContext->user_activity();
     if (not _pBuffer) return;
     if (_primaryTimer.isActive()) _share_selection();
     const QPoint pos = pEvent->pos();

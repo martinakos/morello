@@ -242,10 +242,11 @@ void CtMainWin::_show_document_warnings(const fs::path& filepath)
 
 bool CtMainWin::_ask_attached_files_closed()
 {
-    return not _uCtActions->get_were_embfiles_opened() or
-           CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
-                                      _("Quit the External Applications Before Quit Morello.") + "\n\n" +
-                                      _("Did you Quit the External Applications?"), *this);
+    if (not _uCtActions->get_were_embfiles_opened()) return true;
+    if (not CtDialogs::question_dialog(CtString{_("Temporary Files were Created and Opened with External Applications.")} + "\n\n" +
+                                       _("Quit the External Applications Before Quit Morello.") + "\n\n" +
+                                       _("Did you Quit the External Applications?"), *this)) return false;
+    return _uCtActions->embfiles_take_changes_or_ask();
 }
 
 bool CtMainWin::file_save_ask_user()
@@ -350,6 +351,7 @@ void CtMainWin::reset()
     CtTreeIter none;
     _uCtTreestore->text_view_apply_textbuffer(none, _pTextView);
     _uCtStorage.reset(CtStorageControl::create_dummy_storage(this));
+    _uCtActions->embfiles_forget_protected();
     _uCtProtectedAreas->clear(); // a new document has no protected areas yet
     _uCommandBridge->resetForNewDocument();
 
@@ -386,7 +388,8 @@ void CtMainWin::file_autosave_due()
 
 void CtMainWin::mod_time_check()
 {
-    if (not user_active() or _uCtStorage->get_mod_time() <= 0) return;
+    // What the user is in the middle of works with the pages that are there now: the next check is soon
+    if (not user_active() or is_user_busy() or _uCtStorage->get_mod_time() <= 0) return;
     const fs::path file_path = _uCtStorage->get_file_path();
     if (not fs::exists(file_path) or fs::getmtime(file_path) <= _uCtStorage->get_mod_time()) return;
     // Another program has written the file. The question comes once for each time that it does, and with changes here the user decides

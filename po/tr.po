@@ -376,6 +376,30 @@ msgstr "Sayfanın metni artık farklı olduğu için bu adım geri alınamaz vey
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Bu adım geri alınamaz veya yinelenemez. Hiçbir şey değiştirilmedi."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Parola korumalı alanın dışına kopyalansın mı?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopya şifrelenmeyecek."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Ekli bir dosya başka bir programda değiştirildi, ancak parola korumalı alanı '%s' kilitli."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Alanın kilidini açın, değişiklik sayfasına eklenir."
+
+msgid "The change will be lost."
+msgstr "Değişiklik kaybolacak."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Belgenin yedeklerinde bu içerik hâlâ şifresiz duruyor, bir sonraki kaydetmenin oluşturacağı yedekte de. Onları silmeniz gerekiyorsa önce belgeyi kaydedin."
+
 msgid "About Morello"
 msgstr "Morello Hakkında"
 

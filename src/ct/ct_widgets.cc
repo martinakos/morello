@@ -101,7 +101,6 @@ void CtAnchoredWidget::set_selected(const bool selected)
 void CtAnchoredWidget::mousePressEvent(QMouseEvent* pEvent)
 {
     pEvent->accept(); // the text below must not take it
-    _pContext->user_activity();
     if (_pParentView) _pParentView->setFocus(Qt::MouseFocusReason);
     select_in_text();
     _pContext->object_clicked(this, pEvent->button(), false/*double_click*/, pEvent->globalPosition().toPoint());

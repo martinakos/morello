@@ -42,6 +42,8 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileOpenEvent>
+#include <QMouseEvent>
+#include <QTabletEvent>
 #include <QTimer>
 #include <QUrl>
 #include <algorithm>
@@ -240,11 +242,33 @@ void CtApp::_write_config()
     _pCtConfig->move_from_tmp();
 }
 
+// What the user does with the keyboard, an input method, the mouse, a pen or a finger. To move the mouse alone is nothing
+static bool is_activity(const QEvent* pEvent)
+{
+    switch (pEvent->type()) {
+        case QEvent::KeyPress: case QEvent::ShortcutOverride: case QEvent::InputMethod: case QEvent::MouseButtonPress: case QEvent::MouseButtonRelease:
+        case QEvent::MouseButtonDblClick: case QEvent::Wheel: case QEvent::TabletPress: case QEvent::TabletRelease: case QEvent::TouchBegin:
+        case QEvent::TouchUpdate: case QEvent::TouchEnd: case QEvent::Drop: return true;
+        case QEvent::MouseMove: return Qt::NoButton != static_cast<const QMouseEvent*>(pEvent)->buttons();
+        case QEvent::TabletMove: return Qt::NoButton != static_cast<const QTabletEvent*>(pEvent)->buttons();
+        default: return false;
+    }
+}
+
 bool CtApp::eventFilter(QObject* pObject, QEvent* pEvent)
 {
     if (QEvent::WindowActivate == pEvent->type()) {
         const auto it = std::find(_windows.begin(), _windows.end(), pObject);
         if (it != _windows.end()) _pActiveWindow = *it;
+    }
+    else if (is_activity(pEvent)) {
+        // The windows that a document has opened belong to it
+        for (auto pWidget = qobject_cast<QWidget*>(pObject); pWidget; pWidget = pWidget->window()->parentWidget()) {
+            const auto it = std::find(_windows.begin(), _windows.end(), pWidget->window());
+            if (it == _windows.end()) continue;
+            (*it)->user_activity();
+            break;
+        }
     }
     else if (QEvent::FileOpen == pEvent->type()) {
         // macOS: a document was double-clicked in the Finder

@@ -434,7 +434,7 @@ CtNodeContent CtClipboard::_content_from_uris(const std::vector<CtString>& uris)
             }
         }
         else {
-            ctlog::debug("'{}' not dir or file", file_path);
+            ctlog::debug("not dir or file");
         }
     }
     return content;

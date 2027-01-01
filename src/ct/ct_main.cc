@@ -70,10 +70,10 @@ void qt_message(const QtMsgType type, const QMessageLogContext&, const QString& 
 
 void start_log()
 {
-#ifdef NDEBUG
-    ctlog::set_level(ctlog::Level::warn);
-#else
+#ifdef CT_DEBUG_BUILD
     ctlog::set_level(ctlog::Level::debug);
+#else
+    ctlog::set_level(ctlog::Level::warn);
 #endif
     if (const std::optional<fs::path> logDir = fs::get_cherrytree_logdir()) {
         ctlog::set_file((*logDir / (std::string{CtConst::APP_BIN_NAME} + ".log")).string());

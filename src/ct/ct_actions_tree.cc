@@ -73,7 +73,10 @@ void CtActions::node_child_add()
 
 void CtActions::node_duplicate()
 {
-    if (_is_there_selected_node_or_error()) (void)_node_duplicate(_pCtMainWin->curr_tree_iter(), nullptr, true/*select_new*/);
+    if (not _is_there_selected_node_or_error()) return;
+    const CtTreeIter currIter = _pCtMainWin->curr_tree_iter();
+    if (not _node_copy_protected_check(currIter, currIter.parent(), false/*withSubnodes*/)) return;
+    (void)_node_duplicate(currIter, nullptr, true/*select_new*/);
 }
 
 int64_t CtActions::node_duplicate_cli(const int64_t source_node_id, const CtString* pNewName)
@@ -183,6 +186,8 @@ void CtActions::node_subnodes_duplicate()
 
 void CtActions::node_subnodes_paste2(const CtTreeIter& other_ct_tree_iter, CtMainWin* pWinToCopyFrom)
 {
+    const CtTreeIter besideIter = _pCtMainWin->curr_tree_iter();
+    if (not _node_copy_protected_check(other_ct_tree_iter, besideIter ? besideIter.parent() : CtTreeIter{}, true/*withSubnodes*/, pWinToCopyFrom)) return;
     // What is in a locked area would be missing in the copy
     std::vector<int64_t> lockedIds;
     for_each_in_subtree(other_ct_tree_iter, [&](const CtTreeIter& treeIter, int) {
@@ -384,6 +389,15 @@ std::unique_ptr<CtCommand> CtActions::node_delete_build_command(const CtTreeIter
 }
 
 // ---- Moves
+
+bool CtActions::_node_copy_protected_check(const CtTreeIter& sourceIter, const CtTreeIter& father_iter, const bool withSubnodes, CtMainWin* pSourceWin/*= nullptr*/)
+{
+    if (father_iter and 0 != _pCtMainWin->get_protected_areas().enclosing_area_id(father_iter)) return true;
+    const CtProtectedAreas& areas = (pSourceWin ? pSourceWin : _pCtMainWin)->get_protected_areas();
+    bool isProtected = 0 != areas.enclosing_area_id(sourceIter);
+    if (withSubnodes) for_each_in_subtree(sourceIter, [&](const CtTreeIter& treeIter, int) { isProtected = isProtected or areas.is_protected_root(treeIter.get_node_id()); });
+    return not isProtected or _pCtMainWin->confirm_copy_out_of_area();
+}
 
 // A move that crosses the border of a password protected area changes whether the node is encrypted
 bool CtActions::_node_move_protected_check(const CtTreeIter& iter_to_move, const CtTreeIter& father_iter)
@@ -641,7 +655,7 @@ void CtActions::node_change_password()
         CtDialogs::error_dialog(error, *_pCtMainWin);
         return;
     }
-    const CtString newPassword = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin);
+    const CtString newPassword = CtDialogs::new_area_password_dialog(treeIter.get_node_name(), *_pCtMainWin, false/*isNewArea*/);
     if (newPassword.empty()) return;
     if (not areas.change_password(nodeId, newPassword, error)) {
         CtDialogs::error_dialog(error, *_pCtMainWin);

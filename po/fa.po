@@ -374,6 +374,30 @@ msgstr "این مرحله را نمی‌توان واگرد یا دوباره ا
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "این مرحله را نمی‌توان واگرد یا دوباره انجام داد. چیزی تغییر نکرد."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "به بیرون از بخش محافظت‌شده با رمز عبور کپی شود؟"
+
+msgid "The copy will not be encrypted."
+msgstr "نسخهٔ کپی رمزگذاری نخواهد شد."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "یک پروندهٔ پیوست در برنامهٔ دیگری تغییر کرد، اما بخش محافظت‌شدهٔ آن '%s' قفل است."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "قفل بخش را باز کنید تا تغییر به صفحهٔ آن برود."
+
+msgid "The change will be lost."
+msgstr "تغییر از دست خواهد رفت."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "نسخه‌های پشتیبان سند هنوز این محتوا را بدون رمزگذاری دارند، از جمله نسخه‌ای که ذخیرهٔ بعدی می‌سازد. اگر لازم است آن‌ها را حذف کنید، ابتدا سند را ذخیره کنید."
+
 msgid "About Morello"
 msgstr "درباره 'درخت گیلاس'"
 

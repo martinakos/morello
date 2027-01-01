@@ -20,6 +20,7 @@
  */
 
 #include "ct_command_bridge.h"
+#include "ct_drawing.h"
 #include "ct_text_view.h"
 #include "ct_tree_view.h"
 #include "ct_buffer_converter.h"
@@ -475,8 +476,7 @@ bool CtCommandBridge::_undoRedo(const bool isUndo)
         }
     }
 
-    ctlog::debug("CtCommandBridge::{} - about to {} '{}' for node {}",
-                  opName, opName, cmd->getDescription(), affectedNodeId);
+    ctlog::debug("CtCommandBridge::{} - for node {}", opName, affectedNodeId);
 
     const int64_t areaIdBefore = _protectedAreaId(affectedNodeId);
     _inCommandExecution = true;
@@ -1222,7 +1222,8 @@ void CtCommandBridge::_endCaptureSnapshot(const std::string& description)
 {
     const CtTreeIter treeIter = _pMainWin->get_tree_store().get_node_from_node_id(_captureNodeId);
     const CtTextBufferPtr buffer = treeIter ? treeIter.get_node_text_buffer() : CtTextBufferPtr{};
-    if (buffer) {
+    // The page of an area that was locked meanwhile is empty now, and the undo must not bring its text back
+    if (buffer && !_pMainWin->get_protected_areas().is_locked(_captureNodeId)) {
         const CtNodeContent finalContent = buildContentFromBuffer(buffer);
         if (!(_captureInitialContent == finalContent)) {
             addCommandToStack(std::make_unique<TextEditCommand>(
@@ -1602,6 +1603,7 @@ void CtCommandBridge::BridgeObserver::onNodePropertiesChanged(
     if (currIter && currIter.get_node_id() == nodeId) {
         win.update_selected_node_statusbar_info();
         win.get_text_view().change_line_wrap(newProps.lineWrap);
+        if (newProps.isReadOnly and win.get_drawing_overlay()->isDrawingMode()) win.get_drawing_overlay()->setDrawingMode(false);
     }
     win.update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &treeIter);
 }

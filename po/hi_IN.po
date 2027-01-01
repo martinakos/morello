@@ -372,6 +372,30 @@ msgstr "यह चरण पूर्ववत या फिर से नही
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "यह चरण पूर्ववत या फिर से नहीं किया जा सकता। कुछ भी नहीं बदला गया।"
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "पासवर्ड से सुरक्षित क्षेत्र से बाहर कॉपी करें?"
+
+msgid "The copy will not be encrypted."
+msgstr "कॉपी एन्क्रिप्ट नहीं होगी।"
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "एक संलग्न फ़ाइल किसी दूसरे प्रोग्राम में बदली गई, लेकिन पासवर्ड से सुरक्षित उसका क्षेत्र '%s' बंद है।"
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "क्षेत्र को खोलें, फिर बदलाव उसके पृष्ठ में चला जाएगा।"
+
+msgid "The change will be lost."
+msgstr "बदलाव खो जाएगा।"
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "दस्तावेज़ के बैकअप में यह सामग्री अब भी बिना एन्क्रिप्शन के है, उसमें भी जो अगली बार सहेजने पर बनेगा। अगर उन्हें हटाना है, तो पहले दस्तावेज़ को सहेजें।"
+
 msgid "About Morello"
 msgstr "चेरी ट्री के बारे में"
 

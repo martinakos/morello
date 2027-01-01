@@ -20,6 +20,7 @@
  */
 
 #include "ct_protected_area.h"
+#include "ct_drawing.h"
 #include "ct_main_win.h"
 #include "ct_storage_xml.h"
 #include "ct_command_bridge.h"
@@ -28,6 +29,7 @@
 #include "ct_storage_control.h"
 #include "ct_text_view.h"
 #include "ct_timeline_panel.h"
+#include "ct_tool_strip.h"
 #include "ct_misc_utils.h"
 
 #include <algorithm>
@@ -35,6 +37,7 @@
 #include <limits>
 #include <optional>
 #include <ctime>
+#include "ct_actions.h"
 #include "ct_buffer_converter.h"
 #include "ct_xml_helper.h"
 
@@ -124,7 +127,7 @@ std::string subtree_to_xml(CtMainWin* pCtMainWin, CtTreeIter& rootIter)
         return xmlDoc.write_to_string();
     }
     catch (std::exception& e) {
-        ctlog::error("!! {} {}", __FUNCTION__, e.what());
+        ctlog::error("!! {} node {}", __FUNCTION__, rootIter.get_node_id());
         return std::string{};
     }
 }
@@ -233,7 +236,7 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
         return true;
     }
     catch (std::exception& e) {
-        ctlog::error("!! {} {}", __FUNCTION__, e.what());
+        ctlog::error("!! {} node {}", __FUNCTION__, rootIter.get_node_id());
         return false;
     }
 }
@@ -245,15 +248,8 @@ bool subtree_from_xml(CtMainWin* pCtMainWin, const std::string& xmlText, CtTreeI
 CtProtectedAreas::CtProtectedAreas(CtMainWin* pCtMainWin)
  : _pCtMainWin{pCtMainWin}
 {
-    _lockTimer.setInterval(60*1000); // the idle time is counted in minutes
-    QObject::connect(&_lockTimer, &QTimer::timeout, [this]() {
-        if (++_idleMinutes < _pCtMainWin->get_ct_config()->protectedAreaLockMinutes) return;
-        _idleMinutes = 0;
-        if (not _derivedKeys.empty()) {
-            ctlog::debug("protected areas: relocking after {} idle min", _pCtMainWin->get_ct_config()->protectedAreaLockMinutes);
-            lock_all();
-        }
-    });
+    _lockTimer.setSingleShot(true);
+    QObject::connect(&_lockTimer, &QTimer::timeout, [this]() { _lock_when_idle(); });
 }
 
 void CtProtectedAreas::load_records(std::vector<CtProtectedAreaRecord> records,
@@ -309,6 +305,16 @@ int64_t CtProtectedAreas::enclosing_area_id(CtTreeIter iter) const
         const int64_t nodeId = iter.get_node_id();
         if (is_protected_root(nodeId)) return nodeId;
         iter = iter.parent();
+    }
+    return 0;
+}
+
+int64_t CtProtectedAreas::locked_area_of(const int64_t nodeId) const
+{
+    if (is_locked(nodeId)) return nodeId;
+    if (_pCtMainWin->get_tree_store().get_node_from_node_id(nodeId)) return 0;
+    for (const auto& [areaId, nodeIds] : _sealedNodes) {
+        if (is_locked(areaId) and std::find(nodeIds.begin(), nodeIds.end(), nodeId) != nodeIds.end()) return areaId;
     }
     return 0;
 }
@@ -585,10 +591,17 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
         // Deleted: the undo of the deletion brings it back locked. Its encrypted text was made before the deletion
         _purge_history(nodeId);
         _forget_key(nodeId);
+        _pCtMainWin->get_ct_actions()->area_was_locked();
         return true;
     }
 
-    // Typing in progress ends here, while its node is still in the tree
+    // What the user is in the middle of ends here, while its node is still in the tree
+    _pCtMainWin->get_ct_actions()->embfiles_take_changes_before_lock();
+    _pCtMainWin->get_tool_strip().save_waiting_value();
+    _pCtMainWin->active_text_view().commit_composition();
+    if (_pCtMainWin->get_drawing_overlay()->isDrawingMode() and nodeId == enclosing_area_id(_pCtMainWin->curr_tree_iter())) {
+        _pCtMainWin->get_drawing_overlay()->setDrawingMode(false);
+    }
     if (auto* pBridge = _pCtMainWin->get_command_bridge()) {
         pBridge->endWidgetEdit();
         pBridge->endTextEditSession();
@@ -651,6 +664,7 @@ bool CtProtectedAreas::lock(const int64_t nodeId, CtString& rError)
         }
     }
 
+    _pCtMainWin->get_ct_actions()->area_was_locked();
     // What was only read is in the file already
     if (isSealedAgain) _pCtMainWin->update_window_save_needed(CtSaveNeededUpdType::npro, false/*new_machine_state*/, &rootIter);
     return true;
@@ -807,23 +821,42 @@ bool CtProtectedAreas::_has_changes(CtTreeIter rootIter) const
            std::any_of(nodeIds.begin(), nodeIds.end(), [&pending](const int64_t nodeId) { return 0u != pending.count(nodeId); });
 }
 
+int CtProtectedAreas::_lock_time() const
+{
+    return std::max(0, _pCtMainWin->get_ct_config()->protectedAreaLockMinutes) * msPerMinute;
+}
+
+void CtProtectedAreas::_lock_when_idle()
+{
+    if (_derivedKeys.empty()) return; // the next unlock starts it again
+    // Someone is there when a window is closed or a drag ends, also when the window belongs to the system
+    const bool isBusy = _pCtMainWin->is_user_busy();
+    if (isBusy) note_activity();
+    const qint64 left = _lock_time() - _idleTime.elapsed();
+    if (left > 0) {
+        _lockTimer.start(static_cast<int>(isBusy ? std::min<qint64>(left, 1000) : left));
+        return;
+    }
+    ctlog::debug("protected areas: relocking after {} idle min", _pCtMainWin->get_ct_config()->protectedAreaLockMinutes);
+    lock_all();
+    if (not _derivedKeys.empty()) timer_restart(); // one could not be encrypted
+}
+
 void CtProtectedAreas::timer_stop()
 {
     _lockTimer.stop();
-    _idleMinutes = 0;
 }
 
 void CtProtectedAreas::timer_restart()
 {
     timer_stop();
+    note_activity();
     if (_records.empty()) return; // nothing to relock in this document
-    const int lockMinutes = _pCtMainWin->get_ct_config()->protectedAreaLockMinutes;
-    if (lockMinutes < 1) {
+    if (0 == _lock_time()) {
         ctlog::debug("protected areas: inactivity relock disabled");
         return;
     }
-    ctlog::debug("protected areas: relock after {} idle min", lockMinutes);
-    _lockTimer.start();
+    _lockTimer.start(_lock_time());
 }
 
 bool CtProtectedAreas::change_password(const int64_t nodeId, const std::string& newPassword, CtString& rError)

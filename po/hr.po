@@ -375,6 +375,30 @@ msgstr "Ovaj se korak ne može poništiti ni vratiti jer je tekst stranice sada 
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Ovaj se korak ne može poništiti ni vratiti. Ništa nije promijenjeno."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Kopirati izvan područja zaštićenog lozinkom?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kopija neće biti šifrirana."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Priložena datoteka promijenjena je u drugom programu, ali njezino područje '%s' zaštićeno lozinkom je zaključano."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Otključajte područje i promjena će ući u njegovu stranicu."
+
+msgid "The change will be lost."
+msgstr "Promjena će biti izgubljena."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Sigurnosne kopije dokumenta još uvijek imaju ovaj sadržaj bez šifriranja, i ona koju će napraviti sljedeće spremanje. Ako ih trebate izbrisati, prvo spremite dokument."
+
 msgid "About Morello"
 msgstr "O Morellou"
 

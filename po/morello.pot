@@ -399,6 +399,30 @@ msgstr ""
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr ""
 
+msgid "Copy out of the Password Protected Area?"
+msgstr ""
+
+msgid "The copy will not be encrypted."
+msgstr ""
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr ""
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr ""
+
+msgid "The change will be lost."
+msgstr ""
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr ""
+
 msgid "About Morello"
 msgstr ""
 

@@ -397,6 +397,30 @@ msgstr "Bul qadamdy boldyrmaý nemese qaıtarý múmkin emes, sebebi bettiń má
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Bul qadamdy boldyrmaý nemese qaıtarý múmkin emes. Eshteńe ózgertilgen joq."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Qupıa sózben qorǵalǵan aımaqtan tys kóshirý kerek pe?"
+
+msgid "The copy will not be encrypted."
+msgstr "Kóshirme shıfrlanbaıdy."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Tirkelgen faıl basqa baǵdarlamada ózgertildi, biraq onyń qupıa sózben qorǵalǵan '%s' aımaǵy qulyptaýly."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Aımaqtyń qulpyn ashyńyz, sonda ózgeris onyń betine enedi."
+
+msgid "The change will be lost."
+msgstr "Ózgeris joǵalady."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Qujattyń rezervtik kóshirmelerinde bul mazmun áli de shıfrlanbaǵan, kelesi saqtaý jasaıtyn kóshirmede de solaı. Olardy joıý kerek bolsa, aldymen qujatty saqtańyz."
+
 msgid "About Morello"
 msgstr "Málimetter"
 

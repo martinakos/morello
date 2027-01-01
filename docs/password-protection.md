@@ -24,7 +24,7 @@ If you lose the password, the content cannot be recovered.
 
 The area stays unlocked after you protect it, until it is locked.
 
-Before you protect a node, read [what is not protected](#what-is-not-protected). Backup copies made earlier still have the content without encryption.
+Before you protect a node, read [what is not protected](#what-is-not-protected). The backups of the document still have the content without encryption.
 
 ## Lock and unlock
 
@@ -34,11 +34,13 @@ A protected area locks:
 - when you choose **Lock Protected Areas** (`Ctrl+Shift+L`), which locks every area;
 - after 1 minute without activity. Change this in **Preferences > General**, in **Lock Password Protected Areas After**.
 
-When an area is locked, its subnodes disappear from the tree and its page is empty. Select the node and type the password to unlock it.
+Typing, clicking, scrolling and drawing in Morello are activity. Moving the mouse alone is not. An area does not lock while a window or a menu of Morello is open, while you drag something, or while a search runs. The time counts again from the moment it ends.
+
+When an area is locked, its subnodes disappear from the tree and its page is empty. Click the node and type the password to unlock it.
 
 ![A locked node, and the question for its password](images/locked-area.png)
 
-Locking an area removes its steps from the undo list, and the steps that need them. If you deleted the area, or a node that contains it, undo still brings it back. It is locked then.
+Locking an area removes its steps from the undo list, and the steps that need them. If you deleted the area, or a node that contains it, undo still brings it back. It comes back locked, and Morello asks for the password when you click the node.
 
 ## Change or remove the password
 
@@ -46,13 +48,14 @@ Use **Change Subtree Password** or **Remove Password Protection** in the same su
 
 ## While an area is locked
 
-- **Search** skips it, and the results tell you so.
+- **Search** skips it, and the results tell you so. Matches of an earlier search that are inside the area leave the list.
 - **Export** leaves its content out. You are warned first and can cancel. In an [export to a Morello document](import-export.md#export-to-pdf-and-html) with the subnodes, the area is included and stays encrypted.
 - **Delete** is refused until you unlock it.
 - **Adding, moving or importing** nodes into it, or duplicating it, asks for the password first.
+- **A change to an attached file** that you make in another program waits, and goes into the page after you unlock the area.
 - **AI agents** cannot read or change it.
 
-An area cannot contain another protected area. If you move a node out of an area, you are asked to confirm, because the node is no longer encrypted.
+An area cannot contain another protected area. If you move or copy a node out of an area, you are asked to confirm, because outside the area it is not encrypted.
 
 ## Protected areas in the timeline
 
@@ -63,9 +66,10 @@ When you protect a node, the entries it already has in the timeline are replaced
 ## What is not protected
 
 - **The name of the protected node** stays visible in the tree.
-- **Backup copies made before you protected the node** contain its content without encryption. They are hidden files next to the document, with names like `.notes.ctbx~`, or in the custom backup folder if you set one. Delete them if you need to.
+- **The backups of the document** contain the content of the node without encryption if they were made before you protected it. The first save after you protect it makes one more of them, because it keeps a copy of the file as it was. So save the document first, and then delete them if you need to. They are hidden files next to the document, with names like `.notes.ctbx~`, or in the custom backup folder if you set one.
 - **Copies of the timeline file** (`.timeline`) you made before you protected the node, if the timeline was on.
-- **Copies made for AI agents**, with names ending in `.agent-backup`, if they were made before you protected the node.
+- **Copies made for AI agents**, with names ending in `.agent-backup`, if they were made before you protected the node, or before the first save after that.
+- **Attached files that you open in another program.** Morello writes a copy without encryption to the temporary folder of the computer. When the area locks, the copy is deleted, unless another program may still have it open. Then it is deleted when you close the document. If Morello crashes, the copy stays there.
 
 ## How the content is encrypted
 

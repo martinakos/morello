@@ -208,7 +208,7 @@ CtLinkEntry CtMiscUtil::get_link_entry_from_property(const CtString& link)
             }
         }
         if (webs_url_clean != webs_url) {
-            ctlog::warn("stripped control characters from webs URL: '{}'", webs_url.raw());
+            ctlog::warn("stripped control characters from a webs URL");
         }
         link_entry.webs = webs_url_clean;
     }

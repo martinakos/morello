@@ -379,6 +379,30 @@ msgstr "Cette étape ne peut pas être annulée ni rétablie, car le texte de la
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Cette étape ne peut pas être annulée ni rétablie. Rien n'a été modifié."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Copier hors de la zone protégée par mot de passe ?"
+
+msgid "The copy will not be encrypted."
+msgstr "La copie ne sera pas chiffrée."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Un fichier joint a été modifié dans un autre programme, mais sa zone protégée par mot de passe '%s' est verrouillée."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Déverrouillez la zone, et la modification ira dans sa page."
+
+msgid "The change will be lost."
+msgstr "La modification sera perdue."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Les sauvegardes du document contiennent encore ce contenu sans chiffrement, y compris celle que créera le prochain enregistrement. Si vous devez les supprimer, enregistrez d'abord le document."
+
 msgid "About Morello"
 msgstr "À propos de Morello"
 

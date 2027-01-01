@@ -398,6 +398,11 @@ void CtDrawingOverlay::setDrawingMode(bool on)
     if (not on) {
         (void)cancelDrag();
         _previewActive = false;
+        _polylineActive = false;
+        _polylinePoints.clear();
+        _bezierActive = false;
+        _bezierPhase = 0;
+        _bezierPoints.clear();
         _textRequest.reset();
         _hideToolbar();
         unsetCursor();

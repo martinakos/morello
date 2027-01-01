@@ -24,6 +24,7 @@
 #include "ct_crypto.h"
 #include "ct_types.h"
 #include "ct_treestore.h"
+#include <QElapsedTimer>
 #include <QTimer>
 #include <map>
 #include <set>
@@ -91,6 +92,9 @@ public:
     bool   is_locked(const int64_t nodeId) const { return is_protected_root(nodeId) and not is_unlocked(nodeId); }
     // the protected root at or above this node, 0 when the node is not in an area
     int64_t enclosing_area_id(CtTreeIter iter) const;
+    // The locked area that has the content of this node: its root, or the one that the node was in when it was
+    // locked. 0 when there is none
+    int64_t locked_area_of(const int64_t nodeId) const;
     std::vector<int64_t> area_ids() const;
     // The highest number that is known of a node in the areas, also while they are locked. In a document of
     // an older version it is not known until they are unlocked
@@ -141,12 +145,13 @@ public:
     // was removed or the record turned out to be stale. They stay until note_saved
     const std::set<int64_t>& area_ids_to_remove() const { return _areaIdsToRemove; }
 
-    // Inactivity relock. The timer ticks once a minute and counts idle minutes;
-    // note_activity() resets the count and is called from the key press, text
-    // view and tree selection handlers.
+    // Inactivity relock. The areas lock when the user has done nothing in the window for the time
+    // of the preferences. While he is busy with something that works with the pages
+    // (CtMainWin::is_user_busy) they stay open, and the time counts from its end.
     void timer_restart();
     void timer_stop();
-    void note_activity() { _idleMinutes = 0; }
+    void note_activity() { _idleTime.start(); }
+    int msPerMinute{60*1000}; // shorter in the tests
 
 private:
     // collects the ids of every node below rootIter, deepest last
@@ -158,6 +163,8 @@ private:
     // Undo and redo must not bring back the text of the area
     void _purge_history(const int64_t areaId);
     void _forget_key(const int64_t nodeId);
+    void _lock_when_idle();
+    int _lock_time() const; // milliseconds, 0 for never
     // the area has these nodes now, in the tree and in its encrypted text
     void _note_nodes(const CtTreeIter& rootIter);
     // whether the nodes of an unlocked area changed since it was sealed
@@ -170,7 +177,7 @@ private:
 
     CtMainWin* const _pCtMainWin;
     QTimer _lockTimer;
-    int _idleMinutes{0};
+    QElapsedTimer _idleTime;
     std::map<int64_t, CtProtectedAreaRecord> _records;
     std::map<int64_t, std::string>           _derivedKeys; // unlocked areas only
 };

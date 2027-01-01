@@ -397,6 +397,30 @@ msgstr "Бұл қадамды болдырмау немесе қайтару м�
 msgid "This step cannot be undone or redone. Nothing was changed."
 msgstr "Бұл қадамды болдырмау немесе қайтару мүмкін емес. Ештеңе өзгертілген жоқ."
 
+msgid "Copy out of the Password Protected Area?"
+msgstr "Құпия сөзбен қорғалған аймақтан тыс көшіру керек пе?"
+
+msgid "The copy will not be encrypted."
+msgstr "Көшірме шифрланбайды."
+
+#, c-format
+msgid ""
+"An attached file was changed in another program, but its password protected "
+"area '%s' is locked."
+msgstr "Тіркелген файл басқа бағдарламада өзгертілді, бірақ оның құпия сөзбен қорғалған '%s' аймағы құлыптаулы."
+
+msgid "Unlock the area, and the change goes into its page."
+msgstr "Аймақтың құлпын ашыңыз, сонда өзгеріс оның бетіне енеді."
+
+msgid "The change will be lost."
+msgstr "Өзгеріс жоғалады."
+
+msgid ""
+"The backups of the document still have this content without encryption, also "
+"the one that the next save makes. If you need to delete them, save the "
+"document first."
+msgstr "Құжаттың резервтік көшірмелерінде бұл мазмұн әлі де шифрланбаған, келесі сақтау жасайтын көшірмеде де солай. Оларды жою керек болса, алдымен құжатты сақтаңыз."
+
 msgid "About Morello"
 msgstr "Мәліметтер"
 
